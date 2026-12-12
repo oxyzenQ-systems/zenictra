@@ -1,15 +1,42 @@
-[workspace]
-members = [
-    ".",
-    "ebpf"
-]
-resolver = "2"
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+# zenictra — the userspace package.
+#
+# Single-package layout (the zylaxion shape): this manifest declares
+# no [workspace] table, and the eBPF crate under ebpf/ is a DETACHED
+# workspace (its own Cargo.toml carries an empty [workspace] table).
+# The boundary is the stable/nightly law: every cargo invocation from
+# this directory resolves this file's 1.98.1 stable pin, never the
+# ebpf/ nightly pin — and no root-level build (build.sh check-all,
+# the gatekeepers) ever enters the nightly path. The eBPF object is
+# built standalone from inside ebpf/ (see the ebpf crate's own
+# header); from the M0 loader on, the root build script stages it
+# into the binary the way the zylaxion lane does.
 
 [package]
 name = "zenictra"
 version = "0.1.0"
-edition = "2021"
-authors = ["rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>"]
+# One edition across the tree (the 2024 floor is Rust 1.85; the
+# pinned toolchain rides far above it). Bumps are owner-owned.
+edition = "2024"
+# The MSRV contract, pinned to the exact toolchain the
+# rust-toolchain.toml beside this file installs. Bumping either half
+# of the pair is a two-file change: this field and that channel —
+# never one alone, or the declared floor and the tested floor drift
+# apart.
+rust-version = "1.98.1"
+# Both doors, the SPDX-honest expression: the registry never has to
+# resolve the LicenseRef-* namespace; the commercial door ships as
+# COMMERCIAL_LICENSE.md beside this manifest.
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
+authors = ["rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>"]
 repository = "https://github.com/oxyzenQ-systems/zenictra"
 description = "Kernel-level floating interface for Wayland. Pure eBPF input tap."
+readme = "README.md"
+
+# Auto-discovery controls (the zelynic Pattern-C discipline): a
+# stray tests/ or benches/ directory can never silently become a
+# target the gate lane did not vet. Neither exists in this package.
+autotests = false
+autobenches = false

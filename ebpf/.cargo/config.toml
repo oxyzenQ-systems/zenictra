@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+# Build defaults for the pure-Rust eBPF crate.
+# With this file in place the dedicated build is simply:
+#
+#   cd ebpf && cargo build --release
+#
+# How the pieces fit (the zylaxion lineage's validated trio, carried
+# over unchanged):
+#   - [build].target selects the repo-local bpfel-unknown-none.json
+#     spec clone: identical to the tier-3 builtin except
+#     `atomic-cas: true`, which unblocks core's 64-bit atomic RMW
+#     (fetch_add). The builtin spec still carries the pre-5.12
+#     `atomic-cas: false` even though the ISA (BPF_ATOMIC, Linux
+#     5.12+) and the kernels zenictra targets both support it. The
+#     file stem keeps the artifact directory at
+#     target/bpfel-unknown-none/.
+#   - [unstable].build-std compiles core from source; nightly only.
+#   - The target spec pins linker-flavor "bpf", so rustc invokes
+#     bpf-linker from PATH as the default linker. Hiding bpf-linker
+#     from PATH fails the build with "error: linker 'bpf-linker' not
+#     found" — no silent fallback.
+#
+# BTF / debug info (aya-build parity flags) are NOT enabled by
+# default: the tap targets a single exported kernel function and
+# needs no CO-RE introspection; the loader resolves the attach BTF
+# id from the running kernel's vmlinux BTF at load time. To build
+# with BTF:
+#   RUSTFLAGS='-Cdebuginfo=2 -Clink-arg=--btf' cargo build --release
+
+[build]
+target = "bpfel-unknown-none.json"
+# The LLVM BPF backend selects the atomic RMW instructions
+# (BPF_ATOMIC fetch-add) only at cpu v3 — and v3 bytecode (alu32,
+# kernel 5.1+) sits well inside the kernels zenictra targets. This
+# applies to direct builds with a clean environment (cd ebpf &&
+# cargo build); every route into this crate keeps the same tier.
+rustflags = ["-C", "target-cpu=v3"]
+
+[unstable]
+build-std = ["core"]
+json-target-spec = true

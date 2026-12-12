@@ -1,0 +1,147 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# =============================================================================
+# CI Pipeline — the code-push build estate
+# =============================================================================
+#
+# Every push burns this lane — no path filter, no branch filter (the
+# estate's unfiltered posture): a filtered lane can always be
+# blindsided by a change its globs never named, and a missed break
+# buys a red main. pull_request stays (the fast lane owns PR
+# verdicts). Toolchain: no rustup override anywhere — the
+# rust-toolchain.toml pins govern every cargo invocation, so every
+# lane tests the exact toolchain the MSRV contract promises.
+#
+# Two lanes, mirroring the stable/nightly boundary law:
+#   check — the root lane: the whole gate IS `build.sh check-all -q`,
+#           the same invocation a local contributor runs; one
+#           contract, one place.
+#   ebpf  — the kernel-side lane: the detached ebpf/ workspace on
+#           its own dated nightly, cross-compiled to
+#           bpfel-unknown-none with -Z build-std=core and linked by
+#           the pinned bpf-linker, plus the repo-hygiene gate
+#           (gate-keepers.sh) and the ELF structure validation.
+#           No system packages: aya-ebpf is pure Rust and the
+#           object needs no host headers.
+
+---
+name: Dragon Guard - CI
+
+"on":
+  push:
+  pull_request:
+  # Manual trigger from the Actions tab.
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+# Rapid pushes to the same ref cancel the superseded run instead of
+# queueing a duplicate full build.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: build.sh check-all -q
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, estate SHA pin
+        with:
+          # pull_request context checks out the PR's own head commit,
+          # never GitHub's synthetic merge preview.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.ref }}
+          # The checkout token never outlives this step.
+          persist-credentials: false
+
+      - name: Install the pinned stable toolchain
+        run: |
+          # The root lane is stable-only: 1.98.1 with rustfmt +
+          # clippy, exactly what rust-toolchain.toml pins. The
+          # explicit install keeps the lane deterministic instead of
+          # relying on rustup's auto-install resolution.
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+
+      - name: Run quality gate (build.sh check-all)
+        run: ./scripts/build.sh check-all -q
+
+  ebpf:
+    name: eBPF tap build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, estate SHA pin
+        with:
+          # Same head-commit law as the check job: build the commit
+          # the session authored, never the platform-signed preview.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.ref }}
+          persist-credentials: false
+
+      - name: Restore the eBPF build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-${{ runner.os }}-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-${{ runner.os }}-
+
+      - name: Install the pinned toolchains and bpf-linker
+        run: |
+          # The root lane's pin (gate-keepers section 1 verifies it):
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          # The eBPF lane's prerequisites (idempotent, reads the
+          # pins from their repo files):
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Run gate-keepers (repo hygiene)
+        run: ./scripts/gate-keepers.sh
+
+      - name: Check eBPF crate formatting
+        run: cargo fmt --all -- --check
+        working-directory: ebpf
+
+      - name: Build the tap (bpfel-unknown-none, build-std core)
+        run: cargo build --release --locked
+        working-directory: ebpf
+
+      - name: Validate the ELF object structure
+        run: |
+          set -euo pipefail
+          OBJECT="ebpf/target/bpfel-unknown-none/release/zenictra-tap"
+          test -s "$OBJECT" || {
+            echo "FAIL: the tap object is absent at $OBJECT — the build above claims success;"
+            echo "listing what cargo actually produced under ebpf/target:"
+            find ebpf/target -maxdepth 3 -name 'zenictra*' 2>/dev/null || true
+            exit 1
+          }
+          MAGIC=$(dd if="$OBJECT" bs=1 count=4 2>/dev/null | od -An -tx1 | tr -d ' \n')
+          test "$MAGIC" = "7f454c46" || {
+            echo "FAIL: $OBJECT is not ELF (magic: $MAGIC)"
+            exit 1
+          }
+          # -SW: the wide render. Plain -S truncates section names to
+          # 17 columns ("fentry/in[...]") and a full-name grep can
+          # never match.
+          SECTIONS=$(readelf -SW "$OBJECT")
+          echo "$SECTIONS" | grep -qw license || {
+            echo "FAIL: no license section — the kernel would refuse the program"; echo "$SECTIONS"; exit 1
+          }
+          # The pipeline-validation placeholder's program section is
+          # fentry/input_event (the contracted attach point). The M0
+          # tap adds the maps sections; this check grows with it.
+          echo "$SECTIONS" | grep -q 'fentry/input_event' || {
+            echo "FAIL: no fentry/input_event program section — the tap cannot attach"
+            echo "$SECTIONS"
+            exit 1
+          }
+          echo "eBPF object structural validation: OK"

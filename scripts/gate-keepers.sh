@@ -1,0 +1,291 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# OS: Linux only — zenictra is a Linux eBPF tool; no other OS is supported.
+#
+# zenictra gate-keepers — the pre-commit / pre-push gate orchestrator.
+#
+# Every section is a hard gate: a non-zero exit anywhere fails the run.
+# All warnings are failures; none are ignored. Run it before every
+# commit; CI (Dragon Guard) runs the cargo lane via build.sh
+# check-all and this gate's full run on the eBPF lane of every push.
+#
+# Sections:
+#   1. Build prerequisites (rustup, the stable pin + components, the
+#      ebpf nightly pin + components, bpf-linker — the tools
+#      ./scripts/dev/bootstrap-ebpf.sh installs)
+#   2. File permissions (the exact 644/755 contract, shebang parity)
+#   3. SPDX headers (the SPDX form on every code/config/doc file)
+#   4. Version mirror (root Cargo.toml version == ebpf/Cargo.toml
+#      version, the provenance law; plus the MSRV pairing — the root
+#      rust-version field must equal the stable toolchain channel)
+#   5. Manifest hygiene (package names, the bin name, repository
+#      URLs — the anti copy-paste-drift gate)
+#   6. Name casing (lowercase zenictra in every context; the
+#      ZENICTRA_* identifier family is the only exception)
+#   7. Language discipline (English-only tree: non-Latin script sweep
+#      + emoji sweep over every tracked file)
+#
+# Usage:
+#   bash scripts/gate-keepers.sh
+#
+# Platform: UNIX-only (bash, git, python3). Not for Windows cmd.exe.
+
+set -uo pipefail
+
+# No interpreter this script spawns may leave bytecode beside it.
+export PYTHONDONTWRITEBYTECODE=1
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT" || exit 1
+
+if [ -t 1 ]; then
+    GREEN=$'\033[0;32m'
+    YELLOW=$'\033[1;33m'
+    RED=$'\033[0;31m'
+    NC=$'\033[0m'
+else
+    GREEN=""
+    YELLOW=""
+    RED=""
+    NC=""
+fi
+
+ok() { echo -e "${GREEN}[gate-keepers]${NC} $1"; }
+die() {
+    echo -e "${RED}[gate-keepers]${NC} $1" >&2
+    exit 1
+}
+
+fail=0
+section_fail() {
+    echo -e "${RED}[gate-keepers] FAIL ${1}${NC} $2" >&2
+    fail=1
+}
+
+# ── [1/7] Build prerequisites ───────────────────────────────────────────────
+echo "==> [1/7] build prerequisites"
+
+STABLE_PIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' rust-toolchain.toml | head -n 1)"
+EBPF_PIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' ebpf/rust-toolchain.toml | head -n 1)"
+BPF_LINKER_VERSION="0.11.1"
+LOCAL_BIN="${HOME}/.local/bin"
+
+command -v rustup >/dev/null 2>&1 ||
+    die "[1] rustup is not installed — get it from https://rustup.rs first."
+[ -n "$STABLE_PIN" ] || die "[1] could not read the stable channel from rust-toolchain.toml."
+[ -n "$EBPF_PIN" ] || die "[1] could not read the ebpf channel from ebpf/rust-toolchain.toml."
+
+rustup toolchain list 2>/dev/null | grep -q "^${STABLE_PIN}-" ||
+    section_fail 1 "stable pin ${STABLE_PIN} is not installed"
+rustup toolchain list 2>/dev/null | grep -q "^${EBPF_PIN}-" ||
+    section_fail 1 "ebpf nightly pin ${EBPF_PIN} is not installed"
+
+for pin in "${STABLE_PIN}" "${EBPF_PIN}"; do
+    listing="$(rustup component list --toolchain "${pin}" 2>/dev/null || true)"
+    case "$pin" in
+    "${STABLE_PIN}") want="rustfmt clippy" ;;
+    *) want="rust-src rustfmt" ;;
+    esac
+    for component in $want; do
+        grep -qE "^${component}(-[^ ]*)?[[:space:]]+\(installed\)" <<<"${listing}" ||
+            section_fail 1 "${component} is missing on toolchain ${pin}"
+    done
+done
+
+LINKER_RESOLVED=""
+if command -v bpf-linker >/dev/null 2>&1; then
+    LINKER_RESOLVED="$(command -v bpf-linker)"
+elif [ -x "${LOCAL_BIN}/bpf-linker" ]; then
+    LINKER_RESOLVED="${LOCAL_BIN}/bpf-linker"
+fi
+if [ -n "$LINKER_RESOLVED" ]; then
+    reported="$("${LINKER_RESOLVED}" --version 2>/dev/null || echo unknown)"
+    [[ "${reported}" == *"${BPF_LINKER_VERSION}"* ]] ||
+        section_fail 1 "bpf-linker at ${LINKER_RESOLVED} reports '${reported}', expected ${BPF_LINKER_VERSION}"
+else
+    section_fail 1 "bpf-linker ${BPF_LINKER_VERSION} is not on PATH"
+fi
+
+[ "$fail" -eq 0 ] && ok "[1] stable ${STABLE_PIN} (rustfmt, clippy), ebpf ${EBPF_PIN} (rust-src, rustfmt), bpf-linker ${BPF_LINKER_VERSION}: all present"
+[ "$fail" -ne 0 ] && echo -e "${YELLOW}[gate-keepers]${NC} [1] run ./scripts/dev/bootstrap-ebpf.sh and re-run this gate." >&2
+
+# ── [2/7] File permissions (644/755, shebang parity) ────────────────────────
+echo "==> [2/7] file permissions (644/755)"
+
+while IFS= read -r line; do
+    meta="${line%%$'\t'*}"
+    path="${line#*$'\t'}"
+    mode="${meta%% *}"
+    case "$mode" in
+    100644 | 100755) ;;
+    *)
+        section_fail 2 "${path}: unexpected git mode ${mode}"
+        continue
+        ;;
+    esac
+    case "$path" in
+    *.sh)
+        [ "$mode" = "100755" ] ||
+            section_fail 2 "${path}: a shell script must carry mode 755"
+        ;;
+    *)
+        [ "$mode" = "100644" ] ||
+            section_fail 2 "${path}: only shell scripts may carry 755 (mode ${mode})"
+        ;;
+    esac
+    if [ "$mode" = "100755" ]; then
+        [ "$(head -c 2 "$path" 2>/dev/null)" = '#!' ] ||
+            section_fail 2 "${path}: 755 without a shebang on the first line"
+    fi
+done < <(git ls-files -s)
+
+[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang"
+
+# ── [3/7] SPDX headers ──────────────────────────────────────────────────────
+echo "==> [3/7] SPDX headers"
+
+while IFS= read -r -d '' path; do
+    case "$path" in
+    *.rs | *.toml | *.sh | *.yml | *.yaml | *.md) ;;
+    *) continue ;;
+    esac
+    case "$path" in
+    LICENSE | Cargo.lock | */Cargo.lock) continue ;;
+    esac
+    header="$(head -n 5 "$path")"
+    if ! grep -q 'SPDX-FileCopyrightText:' <<<"${header}"; then
+        section_fail 3 "${path}: no SPDX-FileCopyrightText line in the first 5 lines"
+    fi
+    if ! grep -q 'SPDX-License-Identifier:' <<<"${header}"; then
+        section_fail 3 "${path}: no SPDX-License-Identifier line in the first 5 lines"
+    fi
+done < <(git ls-files -z)
+
+[ "$fail" -eq 0 ] && ok "[3] SPDX headers: present on every code/config/doc file"
+
+# ── [4/7] Version mirror + MSRV pairing ─────────────────────────────────────
+echo "==> [4/7] version mirror"
+
+ROOT_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
+EBPF_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' ebpf/Cargo.toml | head -n 1)"
+RUST_VERSION="$(sed -n 's/^rust-version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
+
+[ -n "$ROOT_VERSION" ] || die "[4] could not read the root version."
+if [ "$ROOT_VERSION" != "$EBPF_VERSION" ]; then
+    section_fail 4 "version mirror broken: root ${ROOT_VERSION} vs ebpf ${EBPF_VERSION} — the object ships inside the binary, a drifting label is a provenance hole"
+fi
+if [ "$RUST_VERSION" != "$STABLE_PIN" ]; then
+    section_fail 4 "MSRV pairing broken: rust-version ${RUST_VERSION} vs toolchain channel ${STABLE_PIN} — bump both in one change"
+fi
+
+[ "$fail" -eq 0 ] && ok "[4] version mirror intact (${ROOT_VERSION}) and MSRV pairing intact (${RUST_VERSION})"
+
+# ── [5/7] Manifest hygiene ───────────────────────────────────────────────────
+echo "==> [5/7] manifest hygiene"
+
+expect() {
+    # expect <file> <key> <expected value>
+    local value
+    value="$(sed -n "s/^$2 = \"\([^\"]*\)\".*/\1/p" "$1" | head -n 1)"
+    if [ "$value" != "$3" ]; then
+        section_fail 5 "$1: $2 is '${value}', expected '$3'"
+    fi
+}
+
+expect Cargo.toml name zenictra
+expect Cargo.toml repository https://github.com/oxyzenQ-systems/zenictra
+expect ebpf/Cargo.toml name zenictra-ebpf
+expect ebpf/Cargo.toml repository https://github.com/oxyzenQ-systems/zenictra
+
+BIN_NAME="$(grep -A3 '^\[\[bin\]\]' ebpf/Cargo.toml | sed -n 's/^name = "\([^"]*\)".*/\1/p' | head -n 1)"
+if [ "$BIN_NAME" != "zenictra-tap" ]; then
+    section_fail 5 "ebpf/Cargo.toml: [[bin]] name is '${BIN_NAME}', expected 'zenictra-tap'"
+fi
+
+[ "$fail" -eq 0 ] && ok "[5] manifests: package names, bin name, and repository URLs all name this tree"
+
+# ── [6/7] Name casing ───────────────────────────────────────────────────────
+echo "==> [6/7] name casing"
+
+# The patterns are assembled from halves so this gate's own source
+# never matches itself.
+BAD_MIXED='Zeni''ctra'
+BAD_UPPER='ZENI''CTRA'
+
+if git grep -nI -e "${BAD_MIXED}" -- . >/dev/null 2>&1; then
+    git grep -nI -e "${BAD_MIXED}" -- . | while IFS= read -r hit; do
+        section_fail 6 "mixed-case project name: ${hit}"
+    done
+    fail=1
+fi
+if git grep -nIE -e "${BAD_UPPER}([^_]|$)" -- . >/dev/null 2>&1; then
+    git grep -nIE -e "${BAD_UPPER}([^_]|$)" -- . | while IFS= read -r hit; do
+        section_fail 6 "uppercase project name outside the identifier family: ${hit}"
+    done
+    fail=1
+fi
+
+[ "$fail" -eq 0 ] && ok "[6] the project name is lowercase in every context"
+
+# ── [7/7] Language discipline ───────────────────────────────────────────────
+echo "==> [7/7] language discipline (English-only tree)"
+
+python3 - <<'PYEOF'
+import subprocess
+import sys
+
+# Allowed: ASCII, Latin-1 Supplement, Latin Extended-A/B, the
+# General Punctuation block minus the zero-width characters, and
+# the box-drawing block the estate's comment banners use. Blocked:
+# every other script (Indonesian text, CJK, Cyrillic, Greek, ...),
+# arrows, dingbats, and every emoji family.
+def allowed(cp):
+    if cp <= 0x24F:
+        return True
+    if 0x2000 <= cp <= 0x206F and not (0x200B <= cp <= 0x200F):
+        return True
+    if 0x2500 <= cp <= 0x257F:
+        return True
+    return False
+
+out = subprocess.check_output(["git", "ls-files", "-z"])
+violations = []
+for raw in out.split(b"\0"):
+    if not raw:
+        continue
+    path = raw.decode("utf-8", "replace")
+    try:
+        with open(path, "rb") as handle:
+            data = handle.read()
+    except OSError:
+        continue
+    if b"\0" in data:
+        continue  # binary artifact, not language
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        violations.append((path, 0, "not valid UTF-8"))
+        continue
+    for lineno, line in enumerate(text.splitlines(), 1):
+        for ch in line:
+            if not allowed(ord(ch)):
+                violations.append(
+                    (path, lineno, "U+{0:04X} {1!r} is outside the Latin+English palette".format(ord(ch), ch))
+                )
+
+if violations:
+    for path, lineno, msg in violations:
+        print("FAIL [7] {0}:{1}: {2}".format(path, lineno, msg), file=sys.stderr)
+    sys.exit(1)
+PYEOF
+[ $? -ne 0 ] && fail=1
+
+[ "$fail" -eq 0 ] && ok "[7] language: every tracked file stays inside the English/Latin palette, no emoji"
+
+# ── Verdict ─────────────────────────────────────────────────────────────────
+if [ "$fail" -ne 0 ]; then
+    die "one or more gates failed — fix them before committing."
+fi
+
+ok "all gates passed."

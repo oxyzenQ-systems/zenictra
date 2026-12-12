@@ -1,2 +1,21 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+# Default toolchain: pinned to 1.98.1 (with rustfmt + clippy).
+#
+# Pinned to a specific version instead of "stable" so a future
+# stable release cannot silently break the build. The channel
+# mirrors the MSRV in Cargo.toml (rust-version = "1.98.1") — bump
+# both together in one change, then run the gates:
+#   ./scripts/build.sh check-all -q
+#   ./scripts/gate-keepers.sh
+#
+# The eBPF crate under ebpf/ carries its own dated nightly pin
+# (ebpf/rust-toolchain.toml); builds in this directory never
+# resolve this file, and builds inside ebpf/ never resolve it
+# either — the stable/nightly boundary is a directory law.
+
 [toolchain]
 channel = "1.98.1"
+profile = "minimal"
+components = ["rustfmt", "clippy"]

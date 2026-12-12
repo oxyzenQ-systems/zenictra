@@ -1,5 +1,28 @@
+# Build artifacts
 /target
 /ebpf/target
-*.o
 
+# Rust formatter backups
+**/*.rs.bk
+
+# Debug symbols (MSVC)
+*.pdb
+
+# AI agent artifacts
+worklog.md
+codex/
+agent/
+agent-ctx/
+.aider*
+.cline*
+.cursor/
+.fabric/
+.gemini/
+.mcp*
+.roo/
+.supermaven/
+.vale/
+
+# Session-local backup scratch (observed in the initial scaffold
+# session; ignored defensively)
 /.git.sha1-backup/

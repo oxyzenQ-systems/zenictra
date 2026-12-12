@@ -1,56 +1,63 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
-# The pure-Rust eBPF crate (night-improve-23; night-improve-25 restores
-# the approved plan): ONE binary, the tap.
+# The pure-Rust eBPF crate: ONE binary, the tap.
 #
-# zylaxion-tap — a passive kernel-side probe on the exported
-# input_event() function (fentry when vmlinux BTF is present, kprobe
-# otherwise) that gates keyboard events against pinned maps and
-# publishes presses and releases to a pinned ring buffer. It is the
+# zenictra-tap — a passive kernel-side probe on the exported
+# input_event() function (fentry; the kprobe fallback arrives with
+# the M0 loader chain) that gates keyboard events against pinned
+# maps and publishes presses to a pinned ring buffer. It is the
 # entire kernel side of the daemonless architecture: the tap is
 # passive (no evdev grab, no /dev/input access, no udev rules), the
-# control plane lives in the pinned maps the userspace loader opens by
-# name, and the player is woken only for mapped keys while the sound
-# is enabled.
+# control plane lives in the pinned maps the userspace loader opens
+# by name, and the player is woken only while the gate is on.
 #
-# The crate is a DETACHED WORKSPACE on purpose (the zelynic
+# The crate is a DETACHED WORKSPACE on purpose (the zylaxion
 # discipline): the empty [workspace] table keeps it outside the root
 # package's build graph, so the default stable-toolchain build
 # (build.sh check-all, the gatekeepers) never enters the nightly
-# path. The toolchain comes from THIS directory's rust-toolchain.toml
-# (the dated nightly pin); any cargo with cwd inside ebpf/ resolves
-# it automatically. Direct build:
+# path. The toolchain comes from THIS directory's
+# rust-toolchain.toml (the dated nightly pin); any cargo with cwd
+# inside ebpf/ resolves it automatically. Direct build:
 #
 #   cd ebpf && cargo build --release
 #
 # The version mirrors the ROOT crate's version on purpose (the
-# zelynic provenance law): the object ships inside the binary, so a
-# drifting version label would be a provenance hole. The bump is
-# owner-owned like every other version field.
+# provenance law the zylaxion lineage carries): the object ships
+# inside the binary, so a drifting version label would be a
+# provenance hole. The bump is owner-owned like every other version
+# field.
+#
+# STAGE NOTE (night-init-engine-1): src/main.rs is currently the
+# pipeline-validation placeholder — a minimal fentry probe that
+# proves the toolchain/target/linker lane produces a loadable BPF
+# object. The M0 task replaces it with the contracted tap (the
+# EV_KEY keydown gate for A-Z and F8; no text, no statistics).
 
 [package]
 name = "zenictra-ebpf"
-version = "80.6.3"
+version = "0.1.0"
 edition = "2024"
 publish = false
-# night-arc-gems.3: the sibling manifests name BOTH doors — the same
-# SPDX-honest dual expression the root manifest carries (night-release-2:
-# `LicenseRef-*` is the locally defined namespace the registry never has
-# to resolve; bare `Commercial` is not SPDX and the registry answers
-# 400). A single-door field here advertised a license the tree does not
-# carry alone — every manifest states the same two-door contract.
+# The sibling manifests name BOTH doors — the same SPDX-honest dual
+# expression the root manifest carries: the LicenseRef-* namespace
+# is locally defined and the registry never has to resolve it; bare
+# `Commercial` is not SPDX. A single-door field here advertised a
+# license the tree does not carry alone — every manifest states the
+# same two-door contract.
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
 repository = "https://github.com/oxyzenQ-systems/zenictra"
-description = "Pure-Rust eBPF tap (fentry/kprobe on input_event) for zenictra, cross-compiled with aya-ebpf and embedded by the userspace loader."
+description = "Pure-Rust eBPF tap (fentry on input_event) for zenictra, cross-compiled with aya-ebpf and embedded by the userspace loader."
 
 [dependencies]
-# night-enhance-1: 0.2.1 -> 0.3, the upstream pairing of the aya 0.16
-# userspace pin (aya-obj 0.6 rides the same release train).
+# The aya-ebpf 0.3 line — the upstream pairing of the aya 0.16
+# userspace pin the M0 loader will carry (aya-obj 0.6 rides the
+# same release train), the pair the zylaxion lineage validated on
+# this exact nightly/bpf-linker pin.
 aya-ebpf = "0.3"
 
 [[bin]]
-name = "zylaxion-tap"
+name = "zenictra-tap"
 path = "src/main.rs"
 
 [workspace]
