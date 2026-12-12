@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+# The pure-Rust eBPF crate (night-improve-23; night-improve-25 restores
+# the approved plan): ONE binary, the tap.
+#
+# zylaxion-tap — a passive kernel-side probe on the exported
+# input_event() function (fentry when vmlinux BTF is present, kprobe
+# otherwise) that gates keyboard events against pinned maps and
+# publishes presses and releases to a pinned ring buffer. It is the
+# entire kernel side of the daemonless architecture: the tap is
+# passive (no evdev grab, no /dev/input access, no udev rules), the
+# control plane lives in the pinned maps the userspace loader opens by
+# name, and the player is woken only for mapped keys while the sound
+# is enabled.
+#
+# The crate is a DETACHED WORKSPACE on purpose (the zelynic
+# discipline): the empty [workspace] table keeps it outside the root
+# package's build graph, so the default stable-toolchain build
+# (build.sh check-all, the gatekeepers) never enters the nightly
+# path. The toolchain comes from THIS directory's rust-toolchain.toml
+# (the dated nightly pin); any cargo with cwd inside ebpf/ resolves
+# it automatically. Direct build:
+#
+#   cd ebpf && cargo build --release
+#
+# The version mirrors the ROOT crate's version on purpose (the
+# zelynic provenance law): the object ships inside the binary, so a
+# drifting version label would be a provenance hole. The bump is
+# owner-owned like every other version field.
+
+[package]
+name = "zenictra-ebpf"
+version = "80.6.3"
+edition = "2024"
+publish = false
+# night-arc-gems.3: the sibling manifests name BOTH doors — the same
+# SPDX-honest dual expression the root manifest carries (night-release-2:
+# `LicenseRef-*` is the locally defined namespace the registry never has
+# to resolve; bare `Commercial` is not SPDX and the registry answers
+# 400). A single-door field here advertised a license the tree does not
+# carry alone — every manifest states the same two-door contract.
+license = "AGPL-3.0-only OR LicenseRef-Commercial"
+repository = "https://github.com/oxyzenQ-systems/zenictra"
+description = "Pure-Rust eBPF tap (fentry/kprobe on input_event) for zenictra, cross-compiled with aya-ebpf and embedded by the userspace loader."
+
+[dependencies]
+# night-enhance-1: 0.2.1 -> 0.3, the upstream pairing of the aya 0.16
+# userspace pin (aya-obj 0.6 rides the same release train).
+aya-ebpf = "0.3"
+
+[[bin]]
+name = "zylaxion-tap"
+path = "src/main.rs"
+
+[workspace]

@@ -1,0 +1,15 @@
+[workspace]
+members = [
+    ".",
+    "ebpf"
+]
+resolver = "2"
+
+[package]
+name = "zenictra"
+version = "0.1.0"
+edition = "2021"
+authors = ["rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>"]
+license = "AGPL-3.0-only OR LicenseRef-Commercial"
+repository = "https://github.com/oxyzenQ-systems/zenictra"
+description = "Kernel-level floating interface for Wayland. Pure eBPF input tap."
