@@ -18,3 +18,11 @@ pub mod embedded;
 pub mod filter;
 pub mod loader;
 pub mod pin;
+
+// The Kani lane's harnesses (night-independent-3, the proven-laws
+// move): the pure laws quantified in
+// .github/workflows/kani.yml. cfg(kani) keeps them invisible to
+// every build, test, and lint lane — the harnesses compile under
+// the verifier only, exactly like the zylaxion lineage's shape.
+#[cfg(kani)]
+mod kani_proofs;

@@ -1,0 +1,150 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
+#
+# Dragon Guard - Kani (night-independent-3): the proven-laws lane.
+# The bounded-model-checking verifier compiles the pure law harnesses
+# in src/ebpf/kani_proofs.rs — eight of them across three families —
+# and proves each invariant over the WHOLE reachable input space, not
+# a sampled slice of it. Unit tests sample; this lane quantifies.
+#
+# The laws the lane proves (each named in the harness module's own
+# doc): the 6.6 kernel floor verdict equals the numeric (major, minor)
+# law over the symbolic release space, the rc suffix never moves a
+# verdict, the component parser reads leading digits only, the
+# observation domain is EXACTLY the written evdev rows plus F8, the
+# filter and the keys table cannot drift, and every letter glyph
+# stays inside the 5-bit row domain with one case-folded shape.
+#
+# The lane rides push and PR unfiltered (the estate's blind posture —
+# no path filter, no branch filter, the same shape ci.yml and
+# miri.yml carry), and workflow_dispatch is the on-demand full run.
+# No schedule rides the test lanes.
+#
+# The build prerequisites ride the same pair every root-crate lane
+# carries: the bootstrap provides the dated nightly pin and bpf-linker
+# that build.rs's nested staging hard-requires — a Kani build compiles
+# the same build.rs as every other lane, so a missing prerequisite is
+# a red verifier run with no proof in it. No apt surface: the pure
+# stack needs no host headers.
+#
+# Solver-boundedness is a design law here, not a hope: every symbolic
+# string the harnesses walk is a one- or two-digit release component
+# (the zylaxion string-walking lesson, applied at harness-writing
+# time), so every family measures seconds-scale and the twelve-minute
+# cap is headroom, not a cliff. A leg that outmeasures its cap still
+# goes red — the honest signal that a reshape regressed the verifier.
+#
+# The loom verdict (the other half of the proven-datapath pitch,
+# answered honestly, the zylaxion shape kept): NO loom. The
+# concurrency surface is the player's own poll loop plus the kernel
+# ring buffer — no hand-rolled lock-free algorithm to prove — and the
+# ring's ordering laws are pinned by the unit suite and the burst
+# probes. A loom dependency here would model-check the vendors'
+# internals, not this tree's code: theater, not proof. The Kani half
+# is the honest half and it is wired below.
+
+---
+name: Dragon Guard - Kani
+
+"on":
+  push:
+  pull_request:
+  # Manual trigger from the Actions tab — the on-demand full run.
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+# Rapid pushes to the same ref cancel the superseded run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kani:
+    name: prove ${{ matrix.family.name }}
+    runs-on: ubuntu-24.04
+    # A cap, not a speed claim — the owner's hard number: twelve
+    # minutes per leg, no compromise. The proofs are bounded by
+    # construction (the harnesses' own input domains).
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        family:
+          - name: floor-laws (the 6.6 floor verdict family)
+            args: >-
+              --harness ebpf::kani_proofs::proofs::floor_verdict_matches_the_numeric_law
+              --harness ebpf::kani_proofs::proofs::floor_verdict_reads_two_digit_minors
+              --harness ebpf::kani_proofs::proofs::rc_suffix_never_moves_a_verdict
+              --harness ebpf::kani_proofs::proofs::component_number_reads_leading_digits
+          - name: filter-laws (the observation-domain family)
+            args: >-
+              --harness ebpf::kani_proofs::proofs::the_observation_domain_is_exactly_the_written_domain
+              --harness ebpf::kani_proofs::proofs::the_filter_and_the_keys_table_cannot_drift
+          - name: glyph-laws (the render-domain family)
+            args: >-
+              --harness ebpf::kani_proofs::proofs::every_letter_glyph_stays_in_the_row_domain
+              --harness ebpf::kani_proofs::proofs::case_folds_to_one_glyph_shape
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          # The checkout token never outlives this step.
+          persist-credentials: false
+
+      - name: Harden the runner DNS
+        run: |
+          # The zejtron night recipe, adopted for the same fleet: the
+          # public resolvers go IN FRONT of /etc/resolv.conf —
+          # appending would fall past glibc's three-slot MAXNS window.
+          # This lane needs it for the kani toolchain download.
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      - name: Restore the eBPF build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-${{ runner.os }}-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-${{ runner.os }}-
+
+      - name: Restore the Kani verifier cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ~/.kani
+          key: kani-verifier-0.68.0-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Install the pinned toolchains and bpf-linker
+        run: |
+          # The root lane's pin (gate-keepers section 1 verifies it):
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          # The Kani build compiles the same build.rs every lane runs,
+          # so the nested nightly staging needs its prerequisites:
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # v1.1 SHA pin (the line-length law keeps the long-form comment
+      # above the use; the bare "# v1.1" token rides the pin line
+      # itself so the actions-pin health sweep enlists it). The version
+      # is pinned with the bundle cache above — 'latest' would float
+      # under a fixed cache key. The args ride the matrix family:
+      # --exact plus the family's fully qualified harness names, so
+      # each leg proves exactly its own laws and nothing else (the
+      # multi-filter semantics are the verifier's own documented
+      # contract: one --harness flag per harness).
+      - name: Install the Kani verifier and prove the family
+        uses: model-checking/kani-github-action@f838096619a707b0f6b2118cf435eaccfa33e51f  # v1.1
+        with:
+          kani-version: '0.68.0'
+          args: --output-format terse --exact ${{ matrix.family.args }}

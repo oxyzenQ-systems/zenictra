@@ -41,6 +41,12 @@ readme = "README.md"
 autotests = false
 autobenches = false
 
+[lints.rust]
+# The verifier lane's cfg name (the zylaxion shape): kani_proofs.rs
+# compiles under cfg(kani) only, and the registry below keeps the
+# -D-warnings lanes from reading that verifier-only cfg as unexpected.
+unexpected_cfgs = { level = "allow", check-cfg = ['cfg(kani)'] }
+
 [dependencies]
 # The userspace half of the pure-Rust eBPF stack (the zylaxion
 # lineage's validated pairing): aya 0.16 rides the same release train
