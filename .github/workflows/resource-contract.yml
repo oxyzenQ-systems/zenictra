@@ -1,0 +1,156 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
+#
+# =============================================================================
+# Dragon Guard - Resource Contract (night-independent-3)
+# =============================================================================
+#
+# The contract lane: the compiled release binary measured end-to-end
+# on a real kernel against the resource contracts the tree publishes
+# — cold start, idle CPU, sustained and burst CPU, RSS peak and
+# stability, self-exit, and the kernel-side resident cost of the tap.
+# The zylaxion estate's realtime contract, ported to this tree's
+# shape; the phase walk, the sentinel relay (RRC-RESULT /
+# RRC-CONTRACT / RRC-VERDICT), the JSON report artifact, and the
+# honesty discipline (a dimension that cannot be measured is a named
+# SKIP, never a faked number) all ride in the engine's own doc.
+#
+# Two jobs:
+#   selftest — the rootless parser tier: the instrument proves itself
+#              before the instrument proves the player.
+#   session  — the full measurement on the root lane: attach, the
+#              headless sway seat, the player phases, the drain. The
+#              verdict step greps the RRC-VERDICT sentinel; the JSON
+#              evidence uploads as an artifact.
+#
+# The fixtures ride the proof battery's own idiom: sway + grim from
+# the archive (the hardened apt pair), the eBPF bootstrap for the
+# nested staging, the pinned toolchains. Triggers are unfiltered
+# (push + PR + dispatch) — the blind posture every lane carries.
+#
+# The contract ceilings are first-contract values by name: the
+# standing head's measured numbers are the calibration data, and
+# tightening is a measured follow-up, never a wish.
+
+---
+name: Dragon Guard - Resource Contract
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  selftest:
+    name: the instrument proves itself (rootless)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          persist-credentials: false
+
+      - name: Run the parser selftest
+        run: python3 scripts/resource-contract/resource_contract_selftest.py
+
+  session:
+    name: the resource contract session (root lane)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          persist-credentials: false
+
+      - name: Harden the runner DNS
+        run: |
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      - name: Install the compositor seat (sway) and uinput
+        run: |
+          # The proof battery's apt idiom, hardened whole: the fast
+          # path installs from the image's own lists and never runs
+          # `apt-get update`; only a failed fast path earns the update
+          # lane, and the update attempts run with the third-party
+          # image repos disabled (the packages.microsoft.com 403
+          # class). Three named attempts inside their own budgets.
+          APT_OPTS=(-o Acquire::Retries=5 -o Acquire::http::Timeout=45)
+          if sudo timeout 120 apt-get "${APT_OPTS[@]}" install -y -qq sway grim; then
+            echo "apt: the fast path landed (the image's lists held)"
+          else
+            echo "apt: the fast path failed - disable the third-party repos, then the update lane"
+            sudo find /etc/apt/sources.list.d -maxdepth 1 -type f \
+              \( -name '*.list' -o -name '*.sources' \) \
+              ! -iname '*ubuntu*' ! -iname '*archive*' \
+              -exec mv -- {} {}.disabled \; 2>/dev/null || true
+            landed=""
+            for attempt in 1 2 3; do
+              echo "--- apt attempt $attempt: update + install ---"
+              if sudo timeout 240 apt-get "${APT_OPTS[@]}" update \
+                && sudo timeout 600 apt-get "${APT_OPTS[@]}" install -y -qq sway grim; then
+                landed="attempt $attempt"
+                break
+              fi
+              if [ "$attempt" = 3 ]; then
+                echo "::error::apt stalled on all three named attempts"
+                exit 1
+              fi
+              sleep 20
+            done
+            echo "apt: landed on $landed"
+          fi
+
+      - name: Restore the eBPF build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-${{ runner.os }}-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-${{ runner.os }}-
+
+      - name: Install the pinned toolchains and bpf-linker
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build the release binary
+        run: cargo build --release --locked
+
+      - name: Run the resource contract session (root)
+        run: |
+          # The session exits nonzero on any red row (the engine owns
+          # the verdict; the RRC-VERDICT sentinel on stdout is the
+          # relay the log reader greps — the report JSON below is the
+          # machine-readable evidence, uploaded even on a red run).
+          sudo -n env PYTHONDONTWRITEBYTECODE=1 \
+            python3 scripts/resource-contract/resource_contract.py \
+            --binary target/release/zenictra --user "$(id -un)" \
+            --report /tmp/zenictra-rrc-report.json
+
+      - name: Upload the machine-readable evidence
+        uses: actions/upload-artifact@cf430e030ddb4ef0fa0e10b76a966a5e28a59cf0  # v7, estate SHA pin
+        if: always()
+        with:
+          name: resource-contract-report
+          path: /tmp/zenictra-rrc-report.json
+          if-no-files-found: warn
+          retention-days: 7
