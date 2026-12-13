@@ -28,11 +28,14 @@
 # provenance hole. The bump is owner-owned like every other version
 # field.
 #
-# STAGE NOTE (night-init-engine-1): src/main.rs is currently the
-# pipeline-validation placeholder — a minimal fentry probe that
-# proves the toolchain/target/linker lane produces a loadable BPF
-# object. The M0 task replaces it with the contracted tap (the
-# EV_KEY keydown gate for A-Z and F8; no text, no statistics).
+# STAGE NOTE (night-init-engine-2): src/main.rs is the contracted M0
+# tap — the EV_KEY keydown gate for A-Z and F8 (the filter is the
+# single-source src/ebpf/filter.rs, included here via #[path] and
+# pinned by the userspace tests), the two-slot control map (the gate
+# plus the player pid), and the 16 KiB events ring buffer. The
+# pipeline-validation placeholder it replaced proved the lane; this
+# body is the product. The userspace loader (src/ebpf/loader.rs)
+# embeds the built object via the root build.rs staging lane.
 
 [package]
 name = "zenictra-ebpf"

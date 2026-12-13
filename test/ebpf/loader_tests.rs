@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+// Tests for the loader lane (src/ebpf/loader.rs): the wire contracts
+// the userspace side shares with the kernel side, and the pure kernel
+// facts the attach pre-flight reads. No real-path lane runs inside a
+// test (no loading, no pinning) — those ride the target-machine lane.
+
+use super::*;
+
+#[test]
+fn the_ring_record_is_the_16_byte_wire_shape() {
+    // repr(C): ts_us at 0 (8 bytes), keycode at 8, value at 12 —
+    // 16 bytes, naturally aligned, no trailing pad. The identical
+    // shape on both sides is the contract; this pins the userspace
+    // half against drift.
+    assert_eq!(std::mem::size_of::<KeyRingEvent>(), 16);
+    assert_eq!(std::mem::align_of::<KeyRingEvent>(), 8);
+    let event = KeyRingEvent {
+        ts_us: 1,
+        keycode: 30,
+        value: 1,
+    };
+    assert_eq!(event.keycode, 30);
+}
+
+#[test]
+fn the_control_slots_mirror_the_kernel_side() {
+    // ebpf/src/main.rs names the same two slots in control_slots;
+    // keep both sides in lockstep (the loader writes, the kernel
+    // gate reads).
+    assert_eq!(control::ENABLED, 0);
+    assert_eq!(control::PLAYER_PID, 1);
+}
+
+#[test]
+fn the_kernel_floor_admits_the_floor_itself_and_every_newer_kernel() {
+    assert!(kernel_floor_verdict(Some("5.15.0-arch1-1")).is_none());
+    assert!(kernel_floor_verdict(Some("5.16.0")).is_none());
+    assert!(kernel_floor_verdict(Some("6.12.0-arch1-1")).is_none());
+}
+
+#[test]
+fn the_kernel_floor_refuses_older_kernels() {
+    let verdict = kernel_floor_verdict(Some("5.14.0"));
+    assert!(verdict.is_some(), "5.14 is below the 5.15 floor");
+    assert!(kernel_floor_verdict(Some("5.10.0")).is_some());
+    assert!(kernel_floor_verdict(Some("4.19.0")).is_some());
+}
+
+#[test]
+fn the_kernel_floor_refuses_unparsable_releases_honestly() {
+    assert!(kernel_floor_verdict(Some("")).is_some());
+    assert!(kernel_floor_verdict(Some("not-a-kernel")).is_some());
+    assert!(
+        kernel_floor_verdict(None).is_some(),
+        "an unreadable release cannot be verified — the safe direction refuses"
+    );
+}

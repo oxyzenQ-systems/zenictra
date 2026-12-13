@@ -10,5 +10,9 @@ present in the available workspace, so its contents could not be
 migrated — add them here when the source becomes available.
 
 Pipeline notes live in
-[audit-night-init-engine-1.md](audit-night-init-engine-1.md); the
-project contract lives in the README.
+[audit-night-init-engine-1.md](audit-night-init-engine-1.md); the M0
+terminal spike (the tap, the lifecycle verbs, the staging build
+script) is recorded in
+[audit-night-init-engine-2.md](audit-night-init-engine-2.md) together
+with the owner's on-host acceptance checklist. The project contract
+lives in the README.

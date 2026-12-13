@@ -40,3 +40,20 @@ readme = "README.md"
 # target the gate lane did not vet. Neither exists in this package.
 autotests = false
 autobenches = false
+
+[dependencies]
+# The userspace half of the pure-Rust eBPF stack (the zylaxion
+# lineage's validated pairing): aya 0.16 rides the same release train
+# as the aya-ebpf 0.3 pin the ebpf/ crate carries, and the embedded
+# object the loader pins is built against exactly that pair.
+aya = "0.16"
+# The CLI surface: the five verbs (attach/on/off/detach/status).
+clap = { version = "4", features = ["derive"] }
+# The audited nix API surface (the zylaxion lane): signal
+# (sigaction, kill), poll (the player's forever block), user (the
+# hand-over recipient), fs (access — the detach pre-flight). feature
+# list = exactly the used gates.
+nix = { version = "0.31", features = ["signal", "poll", "user", "fs"] }
+# The raw BPF syscalls in src/ebpf/bpf_syscall.rs — the one place the
+# typed API surface of aya cannot reach (the fentry link pin lane).
+libc = "0.2"

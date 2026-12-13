@@ -3,8 +3,19 @@
 
 //! zenictra userspace library.
 //!
-//! The M0 loader lands here: the attach/on/off/detach lifecycle
-//! over the pinned eBPF objects (see the project contract in
-//! README.md). Until then this crate exists to keep the stable
-//! 1.98.1 lane of the pipeline honest — the root package builds,
-//! formats, and clippies green.
+//! The attach/on/off/detach lifecycle over the pinned eBPF objects
+//! (see the project contract in README.md):
+//!
+//! - [`ebpf`] — the loader lane: the embedded tap, the pin
+//!   discipline, and the wire contracts shared with the kernel side.
+//! - [`commands`] — the CLI verbs, each printing its own summary.
+//! - [`keys`] — the evdev letter table the player renders.
+//!
+//! The eBPF crate under ebpf/ compiles two of these modules
+//! (`ebpf::args`, `ebpf::filter`) via `#[path]` — the single-source
+//! discipline; those files stay pure core Rust for exactly that
+//! reason.
+
+pub mod commands;
+pub mod ebpf;
+pub mod keys;

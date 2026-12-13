@@ -18,12 +18,18 @@
 #                            usable. Enable it with:
 #                              cargo install cargo-audit
 #
-# The eBPF crate under ebpf/ is NOT part of this gate: it is a
-# detached workspace on its own dated nightly pin, and the default
-# stable-toolchain lane must never enter the nightly path (the
-# stable/nightly boundary law). The eBPF lane builds standalone:
-#   cd ebpf && cargo build --release
-# and CI (Dragon Guard) proves it on every push.
+# The eBPF boundary (the stable/nightly law, M0 shape): the ebpf/
+# crate under ebpf/ is a detached workspace on its own dated nightly
+# pin, and the ROOT manifest never resolves it — the stable lane's
+# resolution stays stable-only. Since the M0 loader (build.rs), the
+# root build DOES stage the eBPF object: build.rs drives a NESTED
+# cargo invocation (rustup run <pin> cargo, cwd inside ebpf/) and
+# embeds the built object into the binary — so this gate needs the
+# eBPF prerequisites too (./scripts/dev/bootstrap-ebpf.sh), and a
+# first-ever run pays the nested build (~1 min; the ebpf/target
+# cache makes every later run fast). The standalone lane still
+# exists unchanged:   cd ebpf && cargo build --release
+# and CI (Dragon Guard) proves both lanes on every push.
 #
 # -q / --quiet is the essentials-only shape: the per-step banners
 # are suppressed, verdict-bearing lines still emit. A quiet run

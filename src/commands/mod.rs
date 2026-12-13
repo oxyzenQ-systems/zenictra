@@ -1,0 +1,12 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+//! The CLI verbs. Every verb prints its own summary and returns a
+//! process exit code; `main` stays a thin dispatch.
+
+pub mod attach;
+pub mod detach;
+pub mod off;
+pub mod on;
+pub mod player;
+pub mod status;

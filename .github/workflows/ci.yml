@@ -61,13 +61,26 @@ jobs:
           # The checkout token never outlives this step.
           persist-credentials: false
 
-      - name: Install the pinned stable toolchain
+      - name: Restore the eBPF build cache
+        uses: actions/cache@55cc8345863c7cc4e66a329aec7e433d2d1c52a9 # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-${{ runner.os }}-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-${{ runner.os }}-
+
+      - name: Install the pinned toolchains and bpf-linker
         run: |
-          # The root lane is stable-only: 1.98.1 with rustfmt +
-          # clippy, exactly what rust-toolchain.toml pins. The
-          # explicit install keeps the lane deterministic instead of
-          # relying on rustup's auto-install resolution.
+          # The root lane's pin (gate-keepers section 1 verifies it):
           rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          # The M0 root build stages the eBPF object via build.rs (a
+          # nested nightly cross-build inside ebpf/), so the root
+          # lane needs the eBPF prerequisites too — the same
+          # bootstrap the eBPF lane runs (idempotent, reads the pins
+          # from their repo files).
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Run quality gate (build.sh check-all)
         run: ./scripts/build.sh check-all -q
@@ -136,11 +149,16 @@ jobs:
           echo "$SECTIONS" | grep -qw license || {
             echo "FAIL: no license section — the kernel would refuse the program"; echo "$SECTIONS"; exit 1
           }
-          # The pipeline-validation placeholder's program section is
-          # fentry/input_event (the contracted attach point). The M0
-          # tap adds the maps sections; this check grows with it.
+          # The M0 tap: the fentry program section (the contracted
+          # attach point) and the maps section (the control array +
+          # the events ring buffer — the loader opens both by name).
           echo "$SECTIONS" | grep -q 'fentry/input_event' || {
             echo "FAIL: no fentry/input_event program section — the tap cannot attach"
+            echo "$SECTIONS"
+            exit 1
+          }
+          echo "$SECTIONS" | grep -q '\.maps' || {
+            echo "FAIL: no .maps section — the M0 control plane (control + events) is missing"
             echo "$SECTIONS"
             exit 1
           }

@@ -1,21 +1,41 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
-// night-init-engine-1: the pipeline-validation placeholder.
+// zenictra eBPF tap, the pure-Rust BPF source (night-init-engine-2:
+// the placeholder body is gone; this is the contracted M0 tap).
 //
-// This file exists so the eBPF lane proves itself end to end on
-// real toolchains: the pinned nightly, the JSON target spec, -Z
-// build-std=core, and bpf-linker producing a loadable BPF ELF
-// object with the contracted attach section. The M0 task replaces
-// the body with the contracted tap: an EV_KEY keydown gate for A-Z
-// and F8 against the pinned control map, publishing presses to the
-// pinned ring buffer — never text, never statistics (see the
-// project contract in README.md).
+// One program, one job: watch the kernel's input core deliver
+// keyboard events and — ONLY while the gate is on and the key is in
+// the observation domain — publish a 16-byte record to a ring buffer
+// the player drains. There is no daemon, no config, no IPC: the
+// control plane is two pinned maps the userspace verbs open by name.
+//
+//   control  (Array<u32>)   — the control plane. Slot 0: the gate
+//                             (1 while `on`); slot 1: the player pid.
+//                             The kernel reads ONLY slot 0 — the gate
+//                             is the whole cost of `off`. Introspectable
+//                             with stock bpftool.
+//   events   (RingBuf)      — the event stream: keydown records the
+//                             player drains via poll(2).
+//
+// No stats map, no keymap map, no notice lane: the M0 contract names
+// the control map and the ring buffer as the only kernel state, and
+// the filter (the letters A-Z plus F8) is compiled in, not written at
+// runtime — nothing observes what the tap does not name.
 //
 // The tap is PASSIVE by construction: a probe on the exported
-// input_event() function takes nothing away from the input path —
-// no evdev grab, no /dev/input access, no udev rules, no
-// interference with libinput or the compositor.
+// input_event() function takes nothing away from the input path — no
+// evdev grab, no /dev/input access, no udev rules, no interference
+// with libinput or the compositor, and device hotplug/suspend/resume
+// never matter because no device fd exists.
+//
+// One attach lane, the contract's law: fentry on input_event() via
+// the BTF trampoline (BPF_PROG_TYPE_TRACING). Aya resolves the
+// attach_btf_id at load time from /sys/kernel/btf/vmlinux. There is
+// NO fallback chain — an attach that cannot ride this lane fails with
+// the reason printed and nothing half-attached (the README's project
+// contract: "if the attach fails, print the reason and exit — there
+// is no fallback lane").
 //
 // The zero-warning law (the zylaxion lineage): every build of the
 // kernel side fails on the first warning.
@@ -23,16 +43,146 @@
 #![no_main]
 #![deny(warnings)]
 
-use aya_ebpf::{macros::fentry, programs::FEntryContext};
+use aya_ebpf::{
+    helpers::bpf_ktime_get_ns,
+    macros::{fentry, map},
+    maps::{Array, RingBuf},
+    programs::FEntryContext,
+};
 
-/// The BTF lane's program: section `fentry/input_event` — the
-/// loader resolves the attach_btf_id from vmlinux BTF at load time
-/// (the kprobe fallback arrives with the M0 loader chain). The
-/// placeholder body returns 0 and touches nothing; the M0 tap
-/// replaces it.
+// The argument shim, single-sourced: the userspace crate owns the
+// file (so its tests run in every gate lane) and this crate compiles
+// the very same bytes via #[path]. See src/ebpf/args.rs for the
+// contract and the discipline.
+#[path = "../../src/ebpf/args.rs"]
+mod args;
+
+// The key filter, single-sourced the same way: the observation domain
+// (EV_KEY keydown, A-Z, F8) is a pure function the userspace tests
+// pin. See src/ebpf/filter.rs.
+#[path = "../../src/ebpf/filter.rs"]
+mod filter;
+
+use args::InputEventArgs;
+
+/// Control map slots (the index contract with the userspace loader —
+/// src/ebpf/loader.rs reads and writes the same slots; keep both
+/// sides in lockstep).
+pub mod control_slots {
+    /// 1 while the player runs. The kernel gate reads ONLY this slot.
+    pub const ENABLED: u32 = 0;
+    /// The player process pid — `off` reads it to wake the player.
+    /// The kernel never reads it (a userspace-only slot).
+    pub const PLAYER_PID: u32 = 1;
+}
+
+/// The ring buffer record — layout contract with the userspace
+/// player (src/ebpf/loader.rs KeyRingEvent). 16 bytes, naturally
+/// aligned: repr(C) puts ts_us at 0 and the two u32s at 8/12 — the
+/// identical shape on both sides is the contract (same repr, same
+/// field order, same Rust ABI).
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct KeyRingEvent {
+    /// CLOCK_MONOTONIC microseconds (bpf_ktime_get_ns / 1000).
+    pub ts_us: u64,
+    /// The evdev keycode (e.g. KEY_A = 30).
+    pub keycode: u32,
+    /// 1 = press (the keydown-only rule filters the rest in-kernel).
+    pub value: u32,
+}
+
+// The static names ARE the userspace contract (the loader opens each
+// map by name), so they stay lowercase exactly like the object's
+// symbols; the allow attribute suppresses the non-upper-case globals
+// lint for that reason.
+
+#[allow(non_upper_case_globals)]
+#[map]
+static control: Array<u32> = Array::with_max_entries(2, 0);
+
+#[allow(non_upper_case_globals)]
+#[map]
+static events: RingBuf = RingBuf::with_byte_size(16384, 0);
+
+/// The fentry program: the BTF trampoline calls this at
+/// input_event()'s entry with the arguments exposed as register-width
+/// slots. Section `fentry/input_event` — the loader resolves the
+/// attach_btf_id from vmlinux BTF at load time.
 #[fentry(function = "input_event")]
-fn fentry_input_event(_ctx: FEntryContext) -> i32 {
-    0
+fn fentry_input_event(ctx: FEntryContext) -> i32 {
+    // The one unsafe block lives inside `tap` — see its contract
+    // note. The verifier re-proves the whole body at load time.
+    tap(fentry_args(&ctx))
+}
+
+/// The fentry lane's extraction: the trampoline's typed argument
+/// slots, read through the same shim the userspace tests pin. The
+/// reads are the aya-ebpf API contract (slot array in, value out —
+/// the trampoline guarantees the slot count matches the function's
+/// prototype, which the BTF that loaded this program vouches for).
+fn fentry_args(ctx: &FEntryContext) -> InputEventArgs {
+    InputEventArgs::from_btf_slots(ctx.arg(0), ctx.arg(1), ctx.arg(2), ctx.arg(3))
+}
+
+/// The tap body. Every aya-ebpf call inside (map reads, the ktime
+/// helper, the ringbuf reservation) is an `unsafe fn` — the unsafe
+/// block below is that API contract, nothing more: every operation is
+/// bounds-checked (map lookups return Option) and the verifier
+/// re-proves the whole thing at load time anyway.
+///
+/// Filter order (cheapest early-out first, the zylaxion lesson):
+/// event type, then keydown, then the gate, then the observation
+/// domain. With the gate off the whole cost is three branches.
+fn tap(a: InputEventArgs) -> i32 {
+    // SAFETY: the tap body's helper calls are aya-ebpf's own unsafe
+    // surface, driven only on bounds-checked reads (the args shim
+    // hands over plain values); the verifier re-proves the body at
+    // load time.
+    unsafe {
+        // EV_KEY (0x01) is the only event type observed.
+        if a.kind != filter::EV_KEY {
+            return 0;
+        }
+
+        // Keydown only: releases and autorepeat die here, in the
+        // kernel — the player is never woken for them.
+        if a.value != filter::KEYDOWN {
+            return 0;
+        }
+
+        // The kernel-side gate: with the gate off, NOTHING reaches the
+        // player — no ringbuf reservation, no wakeup. The whole cost
+        // of `off` is this branch.
+        let Some(enabled) = control.get(control_slots::ENABLED) else {
+            return 0;
+        };
+        if *enabled != 1 {
+            return 0;
+        }
+
+        // The observation domain: the letters A-Z plus F8. Every other
+        // keycode dies here — the tap records nothing about it.
+        if !filter::is_observed_key(a.code) {
+            return 0;
+        }
+
+        // Publish to the ring buffer. A failed reservation (buffer
+        // full — the player stalled longer than 16 KiB of keystrokes)
+        // drops the event silently: dropping is always preferable to
+        // blocking the input path. The reservation derefs to
+        // MaybeUninit — write() completes the record before submit().
+        if let Some(mut entry) = events.reserve::<KeyRingEvent>(0) {
+            entry.write(KeyRingEvent {
+                ts_us: bpf_ktime_get_ns() / 1000,
+                keycode: a.code,
+                value: a.value as u32,
+            });
+            entry.submit(0);
+        }
+
+        0
+    }
 }
 
 #[cfg(not(test))]
@@ -41,15 +191,14 @@ fn panic(_info: &core::panic::PanicInfo) -> ! {
     loop {}
 }
 
-// The license section must stay the literal string "GPL": the
-// kernel verifier's gpl-only helper gate matches that family of
-// strings, and an "AGPL" spelling is not on its list — a mismatch
-// here would fail the program at load time on a real host. This is
-// the kernel's naming convention for helper access, not the
-// project's license: zenictra's source carries both doors
-// (AGPL-3.0-only, or the Commercial License for closed-source use),
-// and the string below is the knob that unlocks the gpl-only
-// helpers the M0 tap needs.
+// The license section must stay the literal string "GPL": the kernel
+// verifier's gpl-only helper gate matches that family of strings, and
+// an "AGPL" spelling is not on its list — a mismatch here would fail
+// the program at load time on a real host. This is the kernel's
+// naming convention for helper access, not the project's license:
+// zenictra's source carries both doors (AGPL-3.0-only, or the
+// Commercial License for closed-source use), and the string below is
+// the knob that unlocks the gpl-only helpers the tap needs.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = "license")]
 static LICENSE: [u8; 4] = *b"GPL\0";

@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+//! The kernel-side key filter — the tap's observation domain,
+//! single-sourced (the same discipline `args.rs` carries).
+//!
+//! The M0 contract (README, the project contract): `EV_KEY` keydown,
+//! the letters A-Z, and F8. Nothing else. The filter is a pure
+//! function over the keycode so the userspace tests pin the exact
+//! domain the kernel enforces — the written domain and the tested
+//! domain cannot drift.
+//!
+//! Single-source discipline: the userspace crate owns this file; the
+//! ebpf crate includes the very same bytes via `#[path]` (`mod filter`
+//! in ebpf/src/main.rs). Pure core Rust only — the file compiles in a
+//! `no_std` BPF program and in the tested userspace library alike.
+
+/// `EV_KEY` from linux/input-event-codes.h — the only event type the
+/// tap observes.
+pub const EV_KEY: u32 = 0x01;
+
+/// The keydown value: only presses pass the tap. Release (0) never
+/// reaches the player, and autorepeat (2) is filtered in the kernel
+/// exactly like the libinput parity rule the zylaxion lineage set.
+pub const KEYDOWN: i32 = 1;
+
+/// `KEY_F8` (66) — the edit-mode key. The tap passes it through with
+/// the letters; what the player does with it is a userspace decision.
+pub const KEY_F8: u32 = 66;
+
+/// True when `code` is one of the letter keycodes the tap observes.
+///
+/// The evdev letter layout (linux/input-event-codes.h) is three
+/// contiguous rows, not one range:
+///
+/// - `KEY_Q..=KEY_P` (16..=25) — the top row,
+/// - `KEY_A..=KEY_L` (30..=38) — the home row,
+/// - `KEY_Z..=KEY_M` (44..=50) — the bottom row.
+///
+/// Everything between those rows is not a letter (Enter 28, the
+/// shifts 42/54, Space 57, CapsLock 58) and dies in the kernel — the
+/// tap is never woken for it.
+#[allow(dead_code, reason = "the production caller lives in the ebpf crate")]
+pub fn is_letter(code: u32) -> bool {
+    (16..=25).contains(&code) || (30..=38).contains(&code) || (44..=50).contains(&code)
+}
+
+/// True when `code` is inside the M0 observation domain: the letters
+/// A-Z plus F8. This is the exact predicate the tap applies after the
+/// gate check — the kernel-side answer to "should this key reach the
+/// player".
+#[allow(dead_code, reason = "the production caller lives in the ebpf crate")]
+pub fn is_observed_key(code: u32) -> bool {
+    is_letter(code) || code == KEY_F8
+}
+
+#[cfg(test)]
+#[path = "../../test/ebpf/filter_tests.rs"]
+mod tests;
