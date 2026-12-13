@@ -85,6 +85,23 @@ GUEST_USER = "zed"
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
+
+
+def _pin_plane_row(ledger: Ledger, when: str) -> None:
+    """The pin plane's survival bracket: root lists the pins and the
+    bpffs mount IDs at one timestamp, so a vanished pin directory is
+    named between two brackets instead of guessed at."""
+    rc, out = run(["ls", "-la", "/sys/fs/bpf/zenictra"], timeout=15)
+    mounts = ""
+    try:
+        for line in open("/proc/mountinfo", encoding="utf-8"):
+            if "/sys/fs/bpf" in line:
+                mounts += line.split(" - ")[0].strip() + " | "
+    except OSError:
+        pass
+    detail = f"pins[{out[:150] if rc == 0 else f'ls rc={rc}: {out[:100]}'}] mounts[{mounts[:150]}]"
+    ledger.info(f"the pin plane {when}", detail)
+
 def _env_probes(ledger: Ledger) -> None:
     with Step(ledger, "environment probes"):
         release = ""
@@ -226,8 +243,12 @@ def full(binary: str, user: str) -> int:
 
     # The journey walks every refusal shape and LEAVES THE TAP
     # PLANTED (the orchestration law: the seat-bound batteries after
-    # it ride the pins it planted; the drain owns the detach).
+    # it ride the pins it planted; the drain owns the detach). The
+    # bracket rows below timestamp the pin plane's survival: a pin
+    # directory that vanishes between them is an unlink nobody ran,
+    # and the mount IDs name the mount each view rode.
     journey_battery(ledger, binary, user)
+    _pin_plane_row(ledger, "after the journey")
 
     from pr_inject import UinputKeyboard  # the proof estate's injector
 
@@ -281,6 +302,7 @@ def full(binary: str, user: str) -> int:
                 print(tail, flush=True)
         seat.stop()
 
+    _pin_plane_row(ledger, "after the seat batteries")
     static_battery(ledger, binary, REPO_ROOT, root_lane=True)
     repro_battery(ledger, REPO_ROOT)
     btf_battery(ledger, binary, REPO_ROOT, root_lane=True)

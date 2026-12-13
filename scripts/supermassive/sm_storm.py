@@ -53,14 +53,16 @@ def _pin_facts() -> str:
         if line and "unable to resolve host" not in line
     ]
     mount = ""
+    mounts = 0
     try:
         for line in open("/proc/mounts", encoding="utf-8"):
             if "/sys/fs/bpf" in line:
                 mount = line.strip()
-                break
+                mounts += 1
     except OSError:
         pass
-    return f"pinstat [{'; '.join(lines) or '(empty)'}] mount [{mount}]"
+    return (f"pinstat [{'; '.join(lines) or '(empty)'}] "
+            f"mount [{mount}] bpf-mounts [{mounts}]")
 
 
 
