@@ -64,6 +64,17 @@ docs/audit-night-independent-3.md):
   UNPRIVILEGED_BPF_STANCE, EBPF_ONLY_VS_DAEMON, BRANDING,
   CREDIBILITY, and the docs index — written from this tree's own
   facts, every claim naming its instrument.
+- The fleet's verification, live: twelve of thirteen lanes green on
+  the standing head (the dated record carries the run ids), the
+  kernel matrix's six legs green end to end - the 5.4/5.15/6.1
+  refusal witnesses AND the 6.6/6.8/head full batteries - the arm64
+  battery green, the two-host reproducible chain byte-identical,
+  the proof battery PASS (29 probes), the resource contract session
+  PASS, the supermassive whole-chaos PASS on the runner. The Kani
+  lane rides a hand dispatch (its runs are minutes long and the fix
+  pushes kept cancelling them mid-flight); its verdict is the
+  recorded observation, and a red there is core-adjacent, named as
+  such.
 
 ### night-independent-2 (2026-12-13) — the infra fleet completion
 

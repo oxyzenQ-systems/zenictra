@@ -146,10 +146,32 @@ a real contract and each fix landing forward:
   under set -u (the builtin-kernel branch; the bookworm leg's deb
   ships modules, so it never hit that branch). `9c43524` fixed the
   argument; the guest legs' player failures then named themselves
-  (`c2d1397`, `c6f0561`: the player's own words, the pin plane's
-  stat, the bpffs mount IDs, the journey's bracket rows). The
-  final observation rides the standing head's runs (recorded below
-  after the fleet's verdict).
+  across three instrumented rounds (`c2d1397`, `c6f0561`, `a2c5fe8`:
+  the player's own words, the pin plane's stat, the bpffs mount
+  ids, the journey's bracket rows, the 50 ms watchdog). The chain
+  the instruments assembled: the journey's own failure path was
+  DETACHING the pins on a failed spawn (the detach's words
+  swallowed by capture_output - the unlinker nobody could see), and
+  the guest's headless seat died at the wl_shm allocator because a
+  KVM micro-VM has no /dev/dri and the rootfs's /dev/shm mountpoint
+  did not survive devtmpfs. `10fa971` + `da11ddf` fixed both (the
+  failure path never touches the pins; WLR_RENDERER=pixman; the shm
+  mountpoint created before the tmpfs lands).
+- The standing head `da11ddf` (the fleet's final shape): TWELVE of
+  thirteen lanes GREEN on the same commit - CI (49148533386), Gate-
+  keepers (49148533384), Proof (49148533387), Resource Contract
+  (49148533436), Supermassive (49148533474), Supermassive E2E
+  (49148533467 - all six kernel legs: the 5.4/5.15/6.1 refusal
+  witnesses AND the 6.6/6.8/head full batteries), Cross-Arch
+  Parity arm64 (49148533416), Reproducible Release Chain
+  (49148533368), CodeQL (49148533400), Security Audit
+  (49148533404), Fuzz (49148533482), Miri (49148533377).
+- The Kani lane's verdict: the verifier runs are minutes long and
+  every fix push cancelled the previous run mid-flight (the
+  concurrency group's own law), so the lane was dispatched by hand
+  on the standing head - the dispatch's run id and verdict are the
+  recorded observation; a red there is core-adjacent and rides its
+  own task, exactly as the audit-2 deferral named it.
 
 ## Named deferrals (the honesty law: superseded plans get named)
 
