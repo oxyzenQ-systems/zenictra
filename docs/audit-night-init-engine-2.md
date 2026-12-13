@@ -201,3 +201,26 @@ warnings, 36/36 tests), and the `on` refusal paths are real behavior
 KDE desktop (kernel >= 5.15) — the acceptance checklist above plus
 the bubble's appear/hide behavior is exactly that run; no claim of a
 live-kernel or live-compositor verdict is made from this sandbox.
+
+## CI postscript (the push, the break, the fix — recorded for the estate's memory)
+
+The first push of this task broke BOTH lanes, and both breaks were
+real findings, not flakes:
+
+1. The check lane failed at action resolution: the inherited
+   `actions/cache` SHA pin carried a ONE-CHARACTER TYPO — `...e66a`
+   where the real v6.1.0 commit reads `...c66a`. The pin never
+   resolved upstream (verified: the API answers "no commit found"
+   for the typo'd SHA); earlier green runs on the ebpf lane were
+   runner-cache luck. Fixed by re-resolving the v6.1.0 tag through
+   the API and pinning the verified commit.
+2. The ebpf lane's new maps-section check grepped for `.maps`
+   (dotted), but aya/bpf-linker emit the section named `maps`
+   (dotless, the same shape as `license`) — the check failed against
+   a healthy object. Fixed by grepping the dotless name; this time
+   every CI grep pattern was re-run locally against the real built
+   object before pushing (the lesson: test the gate's own commands,
+   not only the code the gate compiles).
+
+Both lanes are green on the fix commit (28ffad4): `build.sh
+check-all -q` and `eBPF tap build` both report success.
