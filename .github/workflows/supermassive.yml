@@ -1,0 +1,139 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
+#
+# =============================================================================
+# Dragon Guard - Supermassive (night-independent-3)
+# =============================================================================
+#
+# The whole-chaos lane on the runner: the compiled release binary
+# driven by the supermassive engine through the lifecycle journey
+# (every refusal shape named), one shared headless sway seat, the tap
+# metrics over the whole observation domain with latency percentiles,
+# the bubble render metrics (dirty cells, density, entropy, cadence —
+# the A/B instrument), the 500-key storm with the lifecycle churn,
+# the idle witness, the static and repro and BTF batteries, and the
+# no-residue drain. The zylaxion supermassive shape, zenictra's
+# content: no audio lanes exist here (there is no audio engine to
+# drive), and the sm_ux battery is named-skipped in the engine's own
+# doc (the M2 polish pass is its future home).
+#
+# The verdict relay: the engine's MASS-VERDICT sentinel grepped from
+# the log (the same contract the VM lanes carry — one sentinel shape
+# everywhere).
+#
+# Triggers ride unfiltered (push + PR + dispatch) — the blind posture
+# every lane carries. No schedule rides the test lanes.
+
+---
+name: Dragon Guard - Supermassive
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  supermassive:
+    name: the whole chaos (root lane)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          persist-credentials: false
+
+      - name: Harden the runner DNS
+        run: |
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      - name: Install the compositor seat (sway, grim) and uinput
+        run: |
+          # The proof battery's apt idiom, hardened whole: the fast
+          # path installs from the image's own lists; only a failed
+          # fast path earns the update lane, with the third-party
+          # image repos disabled. Three named attempts inside their
+          # own budgets.
+          APT_OPTS=(-o Acquire::Retries=5 -o Acquire::http::Timeout=45)
+          if sudo timeout 120 apt-get "${APT_OPTS[@]}" install -y -qq sway grim; then
+            echo "apt: the fast path landed (the image's lists held)"
+          else
+            echo "apt: the fast path failed - disable the third-party repos, then the update lane"
+            sudo find /etc/apt/sources.list.d -maxdepth 1 -type f \
+              \( -name '*.list' -o -name '*.sources' \) \
+              ! -iname '*ubuntu*' ! -iname '*archive*' \
+              -exec mv -- {} {}.disabled \; 2>/dev/null || true
+            landed=""
+            for attempt in 1 2 3; do
+              echo "--- apt attempt $attempt: update + install ---"
+              if sudo timeout 240 apt-get "${APT_OPTS[@]}" update \
+                && sudo timeout 600 apt-get "${APT_OPTS[@]}" install -y -qq sway grim; then
+                landed="attempt $attempt"
+                break
+              fi
+              if [ "$attempt" = 3 ]; then
+                echo "::error::apt stalled on all three named attempts"
+                exit 1
+              fi
+              sleep 20
+            done
+            echo "apt: landed on $landed"
+          fi
+          # The uinput module rides the runner kernel; the node must
+          # exist and the module must be loaded (the runner image
+          # carries it builtin or as a loadable module).
+          sudo modprobe uinput 2>/dev/null || true
+          test -e /dev/uinput || sudo mknod /dev/uinput c 10 1
+          test -w /dev/uinput || sudo chmod 666 /dev/uinput
+          echo "uinput surface: $(test -e /dev/uinput && echo present)"
+
+      - name: Restore the eBPF build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-${{ runner.os }}-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-${{ runner.os }}-
+
+      - name: Install the pinned toolchains and bpf-linker
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build the release binary
+        run: cargo build --release --locked
+
+      - name: The engine self-test first (the instrument proves itself)
+        run: |
+          # The rootless lane refuses root, so the self-test rides a
+          # non-root shell explicitly.
+          sudo -n -u "$(id -un 2>/dev/null || echo runner)" \
+            env PYTHONDONTWRITEBYTECODE=1 \
+            python3 scripts/supermassive/supermassive-test.py --self-test \
+            --binary target/release/zenictra
+
+      - name: Run the whole chaos (root lane)
+        run: |
+          # The engine exits nonzero on any red row; the MASS-VERDICT
+          # sentinel rides the log above (the relay's shape, one
+          # contract everywhere).
+          sudo -n env PYTHONDONTWRITEBYTECODE=1 \
+            python3 scripts/supermassive/supermassive-test.py --full \
+            --binary target/release/zenictra --user "$(id -un)"

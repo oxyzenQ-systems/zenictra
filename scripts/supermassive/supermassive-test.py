@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+"""supermassive — the whole E2E battery (night-independent-3).
+
+The zenictra supermassive engine, the zelynic lineage's shape: one
+Python engine, two lanes.
+
+  --self-test [--binary PATH]   the rootless lane: the static battery
+                                (the binary's identity as bytes, the
+                                tree's laws as bytes), the repro
+                                chain's surfaces, the BTF surface —
+                                everything honest without a tap, a
+                                seat, or root. Runs anywhere,
+                                including a sandbox.
+  --full     --binary PATH      the root lane (the runner job and the
+                                micro-VM's init both call this): the
+                                whole chaos — env probes, the
+                                lifecycle journey with every refusal
+                                shape named, one shared headless sway
+                                seat, the tap metrics (26 letters,
+                                latency percentiles), the bubble
+                                render metrics (dirty cells, density,
+                                entropy, cadence), the 500-key storm
+                                with the lifecycle churn, the idle
+                                witness, and the no-residue drain.
+
+Every probe lands on one ledger; the ledger prints a human row and
+the MASS-RESULT sentinel per probe plus one final MASS-VERDICT line
+(the CI relay — the serial console carries them, the e2e lane's
+Verdict step greps them; the VM cannot pass exit codes through
+qemu).
+
+Exit: 0 only when every row passed. The --full lane is strict: a SKIP
+there means an environment the battery demanded is absent, which the
+guest contract does not accept (the init stages everything the engine
+needs; a missing piece is an assembly bug, never a skip).
+
+The named skip (the honesty law): the zylaxion engine's sm_ux battery
+has NO zenictra analog — zenictra's CLI is five verbs with no palette
+or spinner layer to audit, and inventing a UX surface to audit would
+be theater. The M2 polish pass is that battery's future home.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+import time
+
+# The root-owned pycache guard: a supermassive run under sudo makes
+# CPython drop __pycache__/<module>.cpython-*.pyc files owned by root
+# beside these scripts, and the later plain-user `rm -rf` of the tree
+# then dies with "Permission denied". Suppress the bytecode caches at
+# the source — this process and every python child it spawns.
+sys.dont_write_bytecode = True
+os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from sm_btf import battery as btf_battery  # noqa: E402
+from sm_bubble import battery as bubble_battery  # noqa: E402
+from sm_env import (  # noqa: E402
+    bpffs_mounted,
+    btf_present,
+    compositor_surface,
+    is_root,
+    kernel_floor_ok,
+    lockdown_blocks_bpf,
+    run,
+    uinput_present,
+)
+from sm_idle import battery as idle_battery  # noqa: E402
+from sm_journey import battery as journey_battery  # noqa: E402
+from sm_repro import battery as repro_battery  # noqa: E402
+from sm_report import Ledger, Step  # noqa: E402
+from sm_seat import Seat  # noqa: E402
+from sm_static import battery as static_battery  # noqa: E402
+from sm_storm import battery as storm_battery  # noqa: E402
+from sm_tap import battery as tap_battery  # noqa: E402
+
+GUEST_USER = "zed"
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def _env_probes(ledger: Ledger) -> None:
+    with Step(ledger, "environment probes"):
+        release = ""
+        try:
+            with open("/proc/sys/kernel/osrelease", encoding="utf-8") as fh:
+                release = fh.read().strip()
+        except OSError:
+            pass
+        if release and kernel_floor_ok(release):
+            ledger.pass_row(
+                f"kernel {release} meets the 6.6 LTS floor",
+                f"parsed {release.split('-')[0]}",
+            )
+        else:
+            ledger.fail_row(
+                "kernel meets the 6.6 LTS floor",
+                f"uname={release or 'unreadable'} (below-floor hosts ride the "
+                "refusal witness path, never this battery)",
+            )
+
+        if bpffs_mounted():
+            ledger.pass_row("bpffs is mounted at /sys/fs/bpf", "the pin surface lives")
+        else:
+            ledger.fail_row(
+                "bpffs is mounted at /sys/fs/bpf",
+                "attach cannot pin — mount -t bpf bpf /sys/fs/bpf",
+            )
+
+        if btf_present():
+            ledger.pass_row("vmlinux BTF is present", "the fentry chain resolves")
+        else:
+            ledger.fail_row(
+                "vmlinux BTF is present",
+                "the fentry lane has no type graph to resolve from",
+            )
+
+        if lockdown_blocks_bpf():
+            ledger.fail_row(
+                "kernel lockdown does not withdraw BPF",
+                "confidentiality mode blocks every bpf(2) surface",
+            )
+        else:
+            ledger.pass_row("kernel lockdown does not withdraw BPF", "")
+
+        if uinput_present():
+            ledger.pass_row("/dev/uinput exists", "the injection surface lives")
+        else:
+            ledger.fail_row(
+                "/dev/uinput exists",
+                "the injector has no virtual device to type on",
+            )
+
+        if compositor_surface():
+            ledger.pass_row("sway and grim are installed", "the seat fixtures live")
+        else:
+            ledger.fail_row(
+                "sway and grim are installed",
+                "the seat cannot come up (the full lane's assembly bug, never a skip)",
+            )
+
+        rc, out = run(["which", "sudo"])
+        if rc == 0:
+            ledger.pass_row("sudo is available for the user lanes", "")
+        else:
+            ledger.fail_row("sudo is available for the user lanes",
+                            "the handover lanes need it")
+
+
+def _ensure_user(ledger: Ledger, user: str) -> None:
+    with Step(ledger, f"the real user ({user})"):
+        rc, out = run(["id", "-u", user])
+        if rc != 0:
+            rc, out = run(["useradd", "-m", "-s", "/bin/bash", user], timeout=30)
+            if rc != 0:
+                ledger.fail_row(
+                    f"the real user {user} exists",
+                    f"useradd rc={rc}: {out[:100]}",
+                )
+                return
+        ledger.pass_row(f"the real user {user} exists", "")
+
+        # The no-input-group law rides here as a fact: the tap is the
+        # only keyboard path, and the user stays OUT of `input`.
+        rc, groups = run(["id", "-nG", user])
+        if rc == 0 and "input" not in groups.split():
+            ledger.pass_row(
+                f"{user} holds the no-input-group law",
+                f"groups: {groups[:80]}",
+            )
+        else:
+            ledger.fail_row(
+                f"{user} holds the no-input-group law",
+                f"groups={groups[:80]} (the `input` group is banned by contract)",
+            )
+
+
+def self_test(binary: str) -> int:
+    """The rootless lane: everything honest without a tap or root."""
+    ledger = Ledger("supermassive self-test (rootless)")
+    if is_root():
+        print(
+            "the self-test lane refuses root — it proves the unprivileged "
+            "surface; use --full on the root lane"
+        )
+        return 2
+    static_battery(ledger, binary, REPO_ROOT, root_lane=False)
+    repro_battery(ledger, REPO_ROOT)
+    btf_battery(ledger, binary, REPO_ROOT, root_lane=False)
+    return ledger.finish()
+
+
+def full(binary: str, user: str) -> int:
+    """The root lane: the whole chaos, in order."""
+    ledger = Ledger("supermassive full battery (the whole chaos)")
+    ledger.strict_skips = True
+    if not is_root():
+        print("the full battery requires root — the guest init runs it as PID 1's child")
+        return 2
+
+    _env_probes(ledger)
+    _ensure_user(ledger, user)
+
+    # The journey plants the tap and walks every refusal shape.
+    journey_battery(ledger, binary, user)
+
+    from pr_inject import UinputKeyboard  # the proof estate's injector
+
+    seat = Seat(user)
+    seat_up = seat.start()
+    if seat_up is None:
+        ledger.fail_row("the shared compositor seat comes up",
+                        "no wayland socket after 20 s")
+        ledger.finish()
+        return 1
+    runtime_dir, display = seat_up
+    ledger.pass_row(
+        "the shared compositor seat comes up",
+        f"headless sway on '{display}' for the whole battery",
+    )
+    # The seat rides the environment: the journey's seat-bound verbs
+    # and every Popen below inherit it.
+    os.environ["XDG_RUNTIME_DIR"] = runtime_dir
+    os.environ["WAYLAND_DISPLAY"] = display
+
+    os.makedirs("/tmp/zenmass-shots", exist_ok=True)
+    try:
+        with UinputKeyboard() as injector:
+            tap_battery(ledger, binary, seat.env_for(), injector)
+            bubble_battery(ledger, binary, user, runtime_dir, display,
+                           "/tmp/zenmass-shots", injector)
+            storm_battery(ledger, binary, user, runtime_dir, display, injector)
+
+        # The idle witness on a fresh player: spawn, park, sample, drain.
+        player = subprocess.Popen(
+            seat.env_for() + [binary, "on"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        deadline = time.monotonic() + 10
+        pid = None
+        while time.monotonic() < deadline:
+            rc, out = run(["ps", "-eo", "pid,user,cmd", "--no-headers"])
+            pid = None
+            for line in out.splitlines():
+                parts = line.split(None, 2)
+                if len(parts) == 3 and parts[1] == user \
+                        and parts[2].strip().endswith("zenictra on"):
+                    pid = int(parts[0])
+                    break
+            if pid:
+                break
+            time.sleep(0.05)
+        if pid:
+            idle_battery(ledger, pid)
+            run(["sudo", "-n", "-u", user, "-E", binary, "off"])
+            player.wait(timeout=15)
+        else:
+            ledger.fail_row("the idle witness player spawns", "no player process")
+            player.kill()
+    finally:
+        seat.stop()
+
+    static_battery(ledger, binary, REPO_ROOT, root_lane=True)
+    repro_battery(ledger, REPO_ROOT)
+    btf_battery(ledger, binary, REPO_ROOT, root_lane=True)
+
+    with Step(ledger, "the drain leaves no residue"):
+        residue = os.path.isdir("/sys/fs/bpf/zenictra") and os.listdir(
+            "/sys/fs/bpf/zenictra"
+        )
+        if not residue:
+            ledger.pass_row(
+                "the whole chaos leaves no kernel residue",
+                "/sys/fs/bpf/zenictra absent after the full walk",
+            )
+        else:
+            ledger.fail_row(
+                "the whole chaos leaves no kernel residue",
+                f"surviving pins: {residue}",
+            )
+    return ledger.finish()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        prog="supermassive-test.py",
+        description="the zenictra supermassive E2E engine (night-independent-3)",
+    )
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument(
+        "--self-test",
+        action="store_true",
+        help="the rootless lane: the static battery + the repro surfaces + the BTF surface",
+    )
+    mode.add_argument(
+        "--full",
+        action="store_true",
+        help="the root lane: the whole chaos (the runner job and the micro-VM init call this)",
+    )
+    parser.add_argument(
+        "--binary",
+        default=None,
+        help="the zenictra binary under test (default: target/release/zenictra)",
+    )
+    parser.add_argument(
+        "--user",
+        default=None,
+        help="the session user (default: the guest's zed)",
+    )
+    args = parser.parse_args()
+
+    binary = args.binary
+    if not binary:
+        binary = os.path.join(REPO_ROOT, "target", "release", "zenictra")
+    binary = os.path.abspath(binary)
+    if not os.path.isfile(binary) or not os.access(binary, os.X_OK):
+        print(f"the binary under test is missing or not executable: {binary}")
+        print("build it first (cargo build --release) or pass --binary PATH")
+        return 2
+
+    user = args.user or GUEST_USER
+    print(f"supermassive — binary under test: {binary}")
+    print(f"supermassive — repo root: {REPO_ROOT}")
+    if args.self_test:
+        return self_test(binary)
+    return full(binary, user)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

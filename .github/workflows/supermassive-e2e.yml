@@ -1,0 +1,560 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
+#
+# =============================================================================
+# Dragon Guard - Supermassive E2E (night-independent-3, the KVM matrix)
+# =============================================================================
+#
+# The kernel-matrix lane: the REAL binary booted on REAL kernels
+# inside KVM micro-VMs, the whole battery on the above-floor legs and
+# the refusal witness walk on the below-floor ones. This is the leg
+# the floor's own record pointed at ("deliberately deferred until the
+# estate's KVM matrix era" — the era is now):
+#
+#   - below-floor-5.4  (focal GA, frozen)  — the refusal witness,
+#     the deepest below-floor seat the estate keeps;
+#   - below-floor-5.15 (jammy GA, frozen)  — the M0-era floor
+#     refusing under the new law;
+#   - below-floor-6.1  (bookworm pin)      — the superseded
+#     night-independent-1 floor refusing live (the pinned
+#     supersession case, as bytes and as behavior);
+#   - floor-6.6        (mainline pin)      — the 6.6 LTS line
+#     itself: the FULL battery, the floor's own live seat;
+#   - lts-6.8          (noble GA, frozen)  — the LTS-span witness,
+#     the full battery;
+#   - latest           (noble head, dynamic) — the archive's head,
+#     the full battery on whatever the archive serves this week.
+#
+# The machine shapes the zelynic doctrine named: /dev/kvm is a GitHub
+# runner guarantee, but the node ships 0660 root:kvm — the job opens
+# it explicitly and re-asserts at the point of use. KVM's -cpu host
+# passthrough is the speed; the pinned artifacts and the frozen GA
+# pockets are the determinism. The verdict relay is the sentinel
+# contract: the guest's init (scripts/ci/zenictra-init.sh) prints
+# MASS-RESULT rows plus one final MASS-VERDICT line on the serial
+# console; the Verdict step greps them (a VM cannot pass exit codes
+# through qemu). ALL verdict lines must agree (the engine prints its
+# own MASS-VERDICT too — a bare PASS grep was the coupling hole the
+# zelynic PROOF 7 run named).
+#
+# The supply-chain law rides the pin table: every foreign-distro
+# artifact is fetched, sha256-verified, and the pin table below is
+# the ONLY legal way the artifacts change. The 6.1 and 6.6 pins are
+# the zylaxion estate's own live-verified artifacts (the same
+# maintainer identity stages the same kernel bytes in both estates —
+# the pins were verified live against the artifacts they stage).
+
+---
+name: Dragon Guard - Supermassive E2E
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  payload:
+    name: build the payload (the release shape)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          persist-credentials: false
+
+      - name: Harden the runner DNS
+        run: |
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      - name: Restore the eBPF build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-${{ runner.os }}-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-${{ runner.os }}-
+
+      - name: Install the pinned toolchains and bpf-linker
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build the release v3 shape payload (the from-source law)
+        env:
+          RUSTFLAGS: >-
+            -C target-cpu=x86-64-v3 -C link-arg=-Wl,-z,now
+            --remap-path-prefix=${HOME}/.cargo=redacted
+            --remap-path-prefix=${GITHUB_WORKSPACE}=redacted
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu
+
+      - name: Upload the payload artifact
+        uses: actions/upload-artifact@cf430e030ddb4ef0fa0e10b76a966a5e28a59cf0  # v7, estate SHA pin
+        with:
+          name: zenictra-payload
+          path: target/x86_64-unknown-linux-gnu/release/zenictra
+          if-no-files-found: error
+          retention-days: 7
+
+  vm:
+    name: ${{ matrix.leg.title }}
+    runs-on: ubuntu-24.04
+    needs: payload
+    # Sized to the measured records, not inherited (the zelynic
+    # timeout doctrine): the warm leg lands in minutes; 10 is the
+    # fail-fast line.
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        leg:
+          - title: supermassive e2e - below the floor (the 5.4 refusal witness)
+            pocket: below-floor
+          - title: supermassive e2e - below the floor (the 5.15 M0-era witness)
+            pocket: floor-5.15
+          - title: supermassive e2e - below the floor (the superseded 6.1 witness)
+            pocket: lts-6.1
+          - title: supermassive e2e - the floor's own seat (the 6.6 mainline full battery)
+            pocket: lts-6.6
+          - title: supermassive e2e - LTS span (the 6.8 noble GA full battery)
+            pocket: lts-6.8
+          - title: supermassive e2e - the archive's head (the latest full battery)
+            pocket: latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          persist-credentials: false
+
+      - name: Verify KVM
+        run: |
+          # The zelynic doctrine, verbatim: /dev/kvm is a GitHub runner
+          # guarantee, but the node ships 0660 root:kvm — the job
+          # opens it explicitly. TCG is NOT the fallback: this lane
+          # measures real attach latency inside a real VM, and TCG's
+          # -cpu qemu64 cannot deliver it (KVM's -cpu host passthrough
+          # is what makes the witness honest).
+          test -e /dev/kvm || {
+            echo "FAIL: /dev/kvm is absent — this runner image cannot boot the micro-VM"
+            exit 1
+          }
+          test -w /dev/kvm || sudo chmod 666 /dev/kvm
+          test -w /dev/kvm || {
+            echo "FAIL: /dev/kvm is not usable by the runner user even after chmod"
+            ls -l /dev/kvm
+            exit 1
+          }
+          echo "KVM: /dev/kvm present and usable"
+
+      - name: Harden the runner DNS
+        run: |
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      - name: Install qemu + cpio + zstd
+        run: |
+          # The bail budget matters: the payload here is a real
+          # download (qemu-system-x86 is large), so its bail is inside
+          # its own kill timer. cpio is preinstalled; the fetch is
+          # qemu-system-x86's. zstd decompresses the staged modules.
+          APT_OPTS=(-o Acquire::Retries=5 -o Acquire::http::Timeout=45)
+          if sudo timeout 300 apt-get "${APT_OPTS[@]}" install -y -qq \
+              --no-install-recommends qemu-system-x86 cpio zstd; then
+            echo "apt: the fast path landed (the image's lists held)"
+          else
+            echo "apt: the fast path failed - disable the third-party repos, then the update lane"
+            sudo find /etc/apt/sources.list.d -maxdepth 1 -type f \
+              \( -name '*.list' -o -name '*.sources' \) \
+              ! -iname '*ubuntu*' ! -iname '*archive*' \
+              -exec mv -- {} {}.disabled \; 2>/dev/null || true
+            landed=""
+            for attempt in 1 2 3; do
+              echo "--- apt attempt $attempt: update + install ---"
+              if sudo timeout 240 apt-get "${APT_OPTS[@]}" update \
+                && sudo timeout 600 apt-get "${APT_OPTS[@]}" install -y -qq \
+                     --no-install-recommends qemu-system-x86 cpio zstd; then
+                landed="attempt $attempt"
+                break
+              fi
+              if [ "$attempt" = 3 ]; then
+                echo "::error::apt stalled on all three named attempts"
+                exit 1
+              fi
+              sleep 20
+            done
+            echo "apt: landed on $landed"
+          fi
+
+      - name: Download the payload artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8, estate SHA pin
+        with:
+          name: zenictra-payload
+          path: payload
+
+      - name: Resolve the guest kernel version (${{ matrix.leg.pocket }})
+        id: kver
+        run: |
+          set -euo pipefail
+          # The frozen GA pockets never drift (the archive freezes the
+          # suite), so one cache key per pocket serves until the
+          # staging law itself changes. The latest pocket resolves
+          # fresh every run — that is the dynamic doctrine — and keys
+          # its cache on the resolved version.
+          if [ "${{ matrix.leg.pocket }}" = "latest" ]; then
+            landed=""
+            for attempt in 1 2 3; do
+              echo "pocket update attempt $attempt (the latest resolve)"
+              if sudo timeout 240 apt-get -o Acquire::Retries=5 \
+                  -o Acquire::http::Timeout=45 update -qq; then
+                landed="attempt $attempt"
+                break
+              fi
+              echo "pocket update attempt $attempt died inside its budget"
+              if [ "$attempt" = 3 ]; then
+                echo "::error::the latest-pocket update stalled on all three named attempts"
+                exit 1
+              fi
+              sleep 20
+            done
+            echo "pocket update landed on $landed"
+            PATTERN='linux-image-unsigned-[0-9]+\.[0-9]+\.0-[0-9]+-generic'
+            IMG=$(apt-cache search --names-only "$PATTERN" 2>/dev/null \
+              | grep -oE 'linux-image-unsigned-[0-9.]+-[0-9]+-generic' \
+              | sort -uV | tail -1 || true)
+            if test -z "$IMG"; then
+              echo "FAIL: no kernel image resolved for the latest pocket"
+              apt-cache search --names-only 'linux-image-unsigned' | head -5 || true
+              exit 1
+            fi
+            echo "resolved: $IMG"
+            echo "kver=${IMG#linux-image-unsigned-}" >> "$GITHUB_OUTPUT"
+          else
+            echo "kver=frozen" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore the guest kernel staging cache
+        id: kfloor-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: /tmp/kfloor/stage
+          key: zenictra-kfloor-${{ matrix.leg.pocket }}-${{ steps.kver.outputs.kver }}
+
+      - name: Fetch and stage the guest kernel (${{ matrix.leg.pocket }})
+        if: steps.kfloor-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/kfloor/stage/mods
+          cd /tmp/kfloor
+          pocket_update() {
+            local list="$1" attempt
+            for attempt in 1 2 3; do
+              echo "pocket update attempt $attempt: $list"
+              if sudo timeout 240 apt-get -o Acquire::Retries=5 \
+                  -o Acquire::http::Timeout=45 update \
+                  -o Dir::Etc::sourcelist="$list" \
+                  -o Dir::Etc::sourceparts=/dev/null \
+                  -o APT::Get::List-Cleanup=0; then
+                return 0
+              fi
+              echo "pocket update attempt $attempt for $list died inside its budget"
+              sleep 20
+            done
+            echo "FAIL: the pocket update never landed in three attempts"
+            return 1
+          }
+          # The pin table (the ONLY legal way the foreign artifacts
+          # change): the superseded 6.1 bookworm witness and the 6.6
+          # mainline floor seat ride the zylaxion estate's
+          # live-verified artifacts, sha256-pinned here verbatim.
+          PIN_URL=""
+          PIN_MURL=""
+          if [ "${{ matrix.leg.pocket }}" = "lts-6.1" ]; then
+            PIN_URL="https://deb.debian.org/debian/pool/main/l/linux/linux-image-6.1.0-50-amd64-unsigned_6.1.176-1_amd64.deb"
+            PIN_SHA="439422e41d2dbb840b60b81e3bf5e5955bfa56b7a8c268aec83c9ff882d421e6"
+            PIN_NAME="bookworm-6.1.0-50-amd64.deb"
+          elif [ "${{ matrix.leg.pocket }}" = "lts-6.6" ]; then
+            PIN_URL="https://kernel.ubuntu.com/mainline/v6.6.162/amd64/linux-image-unsigned-6.6.162-0606162-generic_6.6.162-0606162.202611062058_amd64.deb"
+            PIN_SHA="27cfdb026649c460f12da23d7835da65b73dae95b0141bf17b3f6af93fb2bfc9"
+            PIN_NAME="mainline-6.6.162-image.deb"
+            PIN_MURL="https://kernel.ubuntu.com/mainline/v6.6.162/amd64/linux-modules-6.6.162-0606162-generic_6.6.162-0606162.202611062058_amd64.deb"
+            PIN_MSHA="8f897923673feec6dd7ea20ea0febc881d8cc71cd3986359c40522dd574a1601"
+            PIN_MNAME="mainline-6.6.162-modules.deb"
+          fi
+          if [ -n "$PIN_URL" ]; then
+            ARTIFACT="/tmp/kfloor/$PIN_NAME"
+            curl -fsSL --retry 5 --retry-all-errors \
+              --connect-timeout 30 --max-time 300 \
+              -o "$ARTIFACT" "$PIN_URL"
+            echo "$PIN_SHA  $ARTIFACT" | sha256sum -c -
+            if [ -n "$PIN_MURL" ]; then
+              MODART="/tmp/kfloor/$PIN_MNAME"
+              curl -fsSL --retry 5 --retry-all-errors \
+                --connect-timeout 30 --max-time 300 \
+                -o "$MODART" "$PIN_MURL"
+              echo "$PIN_MSHA  $MODART" | sha256sum -c -
+            fi
+            mkdir -p pkg
+            dpkg-deb -x "$ARTIFACT" pkg
+            if [ -n "$PIN_MURL" ]; then
+              dpkg-deb -x "$MODART" pkg
+            fi
+            echo "pinned artifact: $PIN_NAME (sha256 verified)"
+          elif [ "${{ matrix.leg.pocket }}" = "floor-5.15" ]; then
+            # jammy main ONLY — the GA suite, frozen by archive
+            # policy (the floor leg's law: jammy-updates is
+            # deliberately NOT configured, its weekly ABI bumps
+            # would drag the seat off the release-day kernel).
+            echo "deb http://archive.ubuntu.com/ubuntu/ jammy main" \
+              | sudo tee /etc/apt/sources.list.d/jammy-floor.list >/dev/null
+            pocket_update /etc/apt/sources.list.d/jammy-floor.list
+            PATTERN='linux-image-unsigned-5\.15\.0-[0-9]+-generic'
+          elif [ "${{ matrix.leg.pocket }}" = "lts-6.8" ]; then
+            # noble main ONLY — the GA suite, frozen by archive
+            # policy, one series after the floor leg's law.
+            echo "deb http://archive.ubuntu.com/ubuntu/ noble main" \
+              | sudo tee /etc/apt/sources.list.d/noble-6.8.list >/dev/null
+            pocket_update /etc/apt/sources.list.d/noble-6.8.list
+            PATTERN='linux-image-unsigned-6\.8\.0-[0-9]+-generic'
+          elif [ "${{ matrix.leg.pocket }}" = "below-floor" ]; then
+            # focal main ONLY — the same frozen-pocket law, the
+            # deepest below-floor seat the estate keeps.
+            echo "deb http://archive.ubuntu.com/ubuntu/ focal main" \
+              | sudo tee /etc/apt/sources.list.d/focal-below-floor.list >/dev/null
+            pocket_update /etc/apt/sources.list.d/focal-below-floor.list
+            PATTERN='linux-image-unsigned-5\.4\.0-[0-9]+-generic'
+          else
+            # The latest pocket's apt update already ran in the
+            # resolve step; only the pattern differs here.
+            PATTERN='linux-image-unsigned-[0-9]+\.[0-9]+\.0-[0-9]+-generic'
+          fi
+          # The ubuntu-pocket machinery only runs when no pinned
+          # foreign artifact owns this leg.
+          if [ -z "$PIN_URL" ]; then
+            IMG=$(apt-cache search --names-only "$PATTERN" 2>/dev/null \
+              | grep -oE 'linux-image-unsigned-[0-9.]+-[0-9]+-generic' \
+              | sort -uV | tail -1 || true)
+            if test -z "$IMG"; then
+              echo "FAIL: no kernel image resolved for the ${{ matrix.leg.pocket }} pocket"
+              apt-cache search --names-only 'linux-image-unsigned' | head -5 || true
+              exit 1
+            fi
+            echo "resolved: $IMG"
+            KVER="${IMG#linux-image-unsigned-}"
+            download_deb() {
+              local pkg="$1" attempt
+              for attempt in 1 2 3; do
+                echo "download attempt $attempt: $pkg"
+                if sudo timeout 600 apt-get -o Acquire::Retries=5 \
+                    -o Acquire::http::Timeout=45 download "$pkg"; then
+                  return 0
+                fi
+                echo "attempt $attempt for $pkg died inside its budget"
+              done
+              echo "FAIL: $pkg never landed in three attempts"
+              return 1
+            }
+            download_deb "linux-image-unsigned-$KVER"
+            # The below-floor legs fetch the image deb ONLY (the
+            # refusal walk needs no module chain); every live leg
+            # fetches the module set its battery loads.
+            if [ "${{ matrix.leg.pocket }}" != "below-floor" ]; then
+              download_deb "linux-modules-$KVER"
+              if ! download_deb "linux-modules-extra-$KVER"; then
+                echo "note: no linux-modules-extra for $KVER — the modules deb carries the full set"
+              fi
+            fi
+            for deb in linux-image-unsigned-*_amd64.deb linux-modules-*_amd64.deb; do
+              [ -e "$deb" ] || continue
+              dpkg-deb -x "$deb" pkg
+            done
+          fi
+          # The generalized vmlinuz discovery: Debian and Ubuntu
+          # mainline put the image in boot/ — one find serves every
+          # shape, the ubuntu pockets unchanged.
+          VMLINUZ=$(find pkg -type f \( -name 'vmlinuz-*' -o -name 'vmlinuz' \) | head -1)
+          test -n "$VMLINUZ" || {
+            echo "FAIL: no vmlinuz in the staged kernel artifacts"
+            find pkg -name 'vmlinuz*' | head -5 || true
+            exit 1
+          }
+          cp "$VMLINUZ" /tmp/kfloor/stage/vmlinuz
+          # The staged module chain rides the SAME kernel's module
+          # tree (same-suite vermagic by construction): uinput is
+          # staged when the artifact ships it as a module; the ubuntu
+          # GA kernels and the 6.6 mainline artifact build the input
+          # chain INTO vmlinuz (modules.builtin carries it) — the
+          # init's soft-fail insmod walk covers both shapes.
+          MODDIR=$(find pkg -type d -name 'kernel' -path '*modules*' | head -1)
+          if [ -n "$MODDIR" ]; then
+            find "$(dirname "$MODDIR")" -name 'uinput.ko*' -exec cp {} /tmp/kfloor/stage/mods/ \; 2>/dev/null || true
+          fi
+          echo "staged: vmlinuz + $(ls /tmp/kfloor/stage/mods 2>/dev/null | wc -l) staged module(s)"
+
+      - name: Restore the rootfs base tree cache
+        id: rootfs-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: /tmp/kfloor/rootfs-base.tar
+          # The workflow file's own hash is part of the key: the base
+          # tree's package chain lives in the build step below, so any
+          # edit to this workflow or the guest init re-builds it.
+          key: rootfs-noble-${{ hashFiles('**/supermassive-e2e.yml', 'scripts/ci/zenictra-init.sh') }}
+          restore-keys: |
+            rootfs-noble-
+
+      - name: Build the rootfs base tree (ubuntu:24.04)
+        if: steps.rootfs-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          cd /tmp/kfloor
+          # A retried step on the same runner instance hits the
+          # container-name conflict — clear any survivor first.
+          docker rm -f zenictra-rootfs >/dev/null 2>&1 || true
+          # The rootfs container does not inherit the host file the
+          # DNS guard step fixed. Explicit resolvers ride with the
+          # container.
+          docker run --dns 1.1.1.1 --dns 8.8.8.8 \
+            --name zenictra-rootfs -d ubuntu:24.04 sleep infinity
+          docker exec zenictra-rootfs timeout 240 apt-get -o Acquire::Retries=5 \
+            -o Acquire::http::Timeout=45 update -qq
+          # python3: the engine. sudo + passwd: the real-user lane.
+          # kmod: the insmod chain. sway + grim: the seat fixtures
+          # (the FULL battery rides its own headless compositor
+          # inside the VM). iproute2: the init's loopback bring-up.
+          # linux-tools-generic: the versioned bpftool binary.
+          docker exec zenictra-rootfs timeout 900 apt-get -o Acquire::Retries=5 \
+            -o Acquire::http::Timeout=45 install -y -qq \
+            --no-install-recommends python3 sudo kmod passwd iproute2 \
+            sway grim linux-tools-generic
+          docker exec zenictra-rootfs python3 -c 'import sys; assert sys.version_info >= (3, 10)'
+          docker export zenictra-rootfs -o rootfs-base.tar
+          docker rm -f zenictra-rootfs >/dev/null 2>&1 || true
+
+      - name: Assemble the initramfs rootfs
+        run: |
+          set -euo pipefail
+          cd /tmp/kfloor
+          mkdir -p rootfs
+          tar -xf rootfs-base.tar -C rootfs
+          mkdir -p rootfs/opt/zenictra/modules
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C rootfs/opt/zenictra
+          cp "$GITHUB_WORKSPACE/payload/zenictra" rootfs/opt/zenictra/zenictra
+          # The artifact round-trip does not carry the executable bit
+          # (the upload zip stores the plain 0644) — the mode is
+          # restored explicitly, the from-source law's bytes keep the
+          # bytes honest and this lane keeps the mode honest.
+          chmod 755 rootfs/opt/zenictra/zenictra
+          test -x rootfs/opt/zenictra/zenictra
+          # The below-floor legs stage no modules (the empty mods dir
+          # is the honest shape there) — the glob guard keeps the cp
+          # from failing on nothing to copy.
+          if compgen -G "/tmp/kfloor/stage/mods/*.ko*" > /dev/null; then
+            cp /tmp/kfloor/stage/mods/*.ko* rootfs/opt/zenictra/modules/
+          fi
+          cp "$GITHUB_WORKSPACE/scripts/ci/zenictra-init.sh" rootfs/init
+          chmod +x rootfs/init
+          # The guest's Unix shape: the whole tree belongs to root
+          # (the guest's sudo refuses non-root-owned /etc/sudoers —
+          # the zelynic assembly lesson, kept verbatim).
+          sudo chown -hR root:root rootfs
+          # PID 1 needs a console to exec onto before devtmpfs lands.
+          sudo rm -f rootfs/dev/console
+          sudo mknod -m 600 rootfs/dev/console c 5 1
+          ( cd rootfs && sudo find . -print0 | sudo cpio --null -o -H newc ) | gzip -1 > initrd.gz
+          echo "initramfs: $(du -h initrd.gz | cut -f1)"
+
+      - name: Boot the micro-VM and run the battery
+        run: |
+          set -euo pipefail
+          cd /tmp/kfloor
+          # The envelope, sized to the runner (the guest is a
+          # micro-VM, not a sandbox escape: a fraction of the host).
+          CORES=$(nproc)
+          TOTAL_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+          SMP=$(( CORES > 4 ? 4 : CORES ))
+          MEM=$(( TOTAL_MB > 6144 ? 6144 : TOTAL_MB - 512 ))
+          echo "envelope: $SMP vCPU / $MEM MB (of $CORES cores / $TOTAL_MB MB on the runner)"
+          set +e
+          # The guest budget, sized to the measured record: the whole
+          # in-VM battery runs in a few minutes on every leg; 900 s
+          # is generous over a first boot, and a wedged guest can
+          # never burn the job budget past it.
+          #
+          # The KVM permission re-assert at the point of use (the
+          # preflight's chmod does not survive mid-lane apt work —
+          # installing qemu-system-x86 re-triggers the node's udev
+          # rules and /dev/kvm reverts to 0660 root:kvm).
+          test -w /dev/kvm || sudo chmod 666 /dev/kvm
+          test -w /dev/kvm || {
+            echo "FAIL: /dev/kvm unusable at boot time even after chmod"
+            ls -l /dev/kvm
+            exit 1
+          }
+          timeout 900 qemu-system-x86_64 \
+            -machine q35,accel=kvm -cpu host \
+            -m "$MEM" -smp "$SMP" \
+            -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
+            -kernel /tmp/kfloor/stage/vmlinuz \
+            -initrd initrd.gz \
+            -append "console=ttyS0 panic=-1 massleg=${{ matrix.leg.pocket }}" \
+            -nographic -no-reboot 2>&1 | tee vm.log
+          QEMU_RC=${PIPESTATUS[0]}
+          set -e
+          # rc 0 = a natural poweroff; rc 1 = the guest's deliberate
+          # isa-debug-exit (the verdict itself rides the MASS-*
+          # sentinel lines, so the Verdict step stays the authority).
+          if test "$QEMU_RC" -ne 0 && test "$QEMU_RC" -ne 1; then
+            echo "FAIL: qemu exited $QEMU_RC — log tail:"
+            tail -40 vm.log
+            exit 1
+          fi
+          exit 0
+
+      - name: Verdict
+        run: |
+          set -euo pipefail
+          cd /tmp/kfloor
+          echo "── supermassive e2e verdicts (${{ matrix.leg.pocket }} pocket) ──"
+          grep -E '^MASS-(RESULT|VERDICT)' vm.log || true
+          # The coupling fix, kept verbatim: the engine prints its own
+          # internal MASS-VERDICT line, so a bare PASS grep was
+          # satisfiable even when the init's probes FAILED. ALL
+          # verdict lines must agree now: a PASS line present, a FAIL
+          # line absent.
+          grep -q '^MASS-VERDICT: PASS' vm.log
+          if grep -q '^MASS-VERDICT: FAIL' vm.log; then
+            echo "FAIL: a MASS-VERDICT line disagrees — the init probes gate the lane"
+            exit 1
+          fi
+          echo "OK: the chain proven on ${{ matrix.leg.title }}"
+
+      - name: Battery inventory (the step summary)
+        if: always()
+        run: |
+          cd /tmp/kfloor
+          {
+            echo "## supermassive E2E — ${{ matrix.leg.title }}"
+            echo
+            echo '```'
+            grep -E '^MASS-(RESULT|VERDICT)' vm.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

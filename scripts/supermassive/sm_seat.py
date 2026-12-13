@@ -1,0 +1,101 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+"""The shared compositor seat (night-independent-3).
+
+One headless sway session for the whole full battery — the proof
+battery's own fixture shape (the compositor runs as the session user,
+not above it), brought up once and torn down once, so every seat-bound
+battery (the tap metrics, the bubble render metrics, the idle
+witness, the storm) rides the same seat without re-rolling the
+compositor dice per module.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.dont_write_bytecode = True
+
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_PROOF_DIR = os.path.join(_REPO_ROOT, "scripts", "proof")
+SWAY_CONF = os.path.join(_PROOF_DIR, "sway.conf")
+
+if _PROOF_DIR not in sys.path:
+    sys.path.insert(0, _PROOF_DIR)
+
+
+def wait_display(runtime_dir: str, timeout: float = 20.0) -> str | None:
+    """The display name sway actually bound (the hint, or a socket)."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            for name in sorted(os.listdir(runtime_dir)):
+                if name.startswith("wayland-"):
+                    return name
+        except OSError:
+            pass
+        time.sleep(0.1)
+    return None
+
+
+class Seat:
+    """The headless sway session, owned by the battery orchestrator."""
+
+    def __init__(self, user: str) -> None:
+        self.user = user
+        self.workdir: str | None = None
+        self.runtime_dir: str | None = None
+        self.display: str | None = None
+        self.sway: subprocess.Popen | None = None
+
+    def start(self) -> tuple[str, str] | None:
+        """Bring the seat up; (runtime_dir, display) or None on a red seat."""
+        if not os.path.exists(SWAY_CONF):
+            raise RuntimeError(f"the sway fixture is missing: {SWAY_CONF}")
+        self.workdir = tempfile.mkdtemp(prefix="zenmass-")
+        self.runtime_dir = os.path.join(self.workdir, "run")
+        os.mkdir(self.runtime_dir)
+        subprocess.run(["chown", "-R", self.user, self.workdir], check=True, timeout=15)
+        os.chmod(self.runtime_dir, 0o700)
+        env = dict(os.environ)
+        env["XDG_RUNTIME_DIR"] = self.runtime_dir
+        self.sway = subprocess.Popen(
+            ["sudo", "-n", "-u", self.user, "-E",
+             f"XDG_RUNTIME_DIR={self.runtime_dir}",
+             "WLR_BACKENDS=headless",
+             "WLR_LIBINPUT_NO_DEVICES=1",
+             "sway", "-c", SWAY_CONF],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        display = wait_display(self.runtime_dir)
+        if display is None:
+            self.stop()
+            return None
+        self.display = display
+        return self.runtime_dir, display
+
+    def env_for(self) -> list[str]:
+        """The sudo env-assignment prefix that lands a verb on the seat."""
+        return [
+            "sudo", "-n", "-u", self.user, "-E",
+            f"XDG_RUNTIME_DIR={self.runtime_dir}",
+            f"WAYLAND_DISPLAY={self.display}",
+        ]
+
+    def stop(self) -> None:
+        if self.sway is not None and self.sway.poll() is None:
+            self.sway.send_signal(signal.SIGTERM)
+            try:
+                self.sway.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                self.sway.kill()
+        if self.workdir:
+            shutil.rmtree(self.workdir, ignore_errors=True)
+            self.workdir = None
