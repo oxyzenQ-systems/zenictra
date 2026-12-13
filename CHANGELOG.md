@@ -64,8 +64,13 @@ Security Audit. The proof battery's verdict on the new head: PASS,
 every injected keydown is observed, the tap-to-player path is fast,
 the 60-key burst drops nothing. The two clock lanes were dispatched
 by hand and greened (the maintenance scan_only verdict over the
-three locks, the hygiene sweep's honest empty queue). The full run
-ledger lives in docs/audit-night-independent-2.md.
+three locks, the hygiene sweep's honest empty queue). The first
+ledger commit's Proof lane then failed at apt-get update - the
+runner image's packages.microsoft.com repo answering 403 "no
+longer signed", the zylaxion-documented third-party-repo class -
+and the hardened apt idiom landed (b7c1c12): the standing head's
+fleet is fully green. The full run ledger lives in
+docs/audit-night-independent-2.md.
 
 ### night-frontier, the live verdict (2026-12-13, later)
 

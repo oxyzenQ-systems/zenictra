@@ -201,3 +201,21 @@ itself. The ledger, exactly as it happened:
    language law on one arrow glyph) — commit c2fe528 is that fix,
    and the nine-section verdict after it is green locally. The
    gates policed their own author; that is the point of them.
+5. The ledger commit itself (eb008bf) rode the same fleet: six
+   lanes green, the Proof lane FAILED at apt-get update — the
+   runner image's packages.microsoft.com noble repo answered 403
+   "no longer signed", the exact third-party-repo failure the
+   zylaxion kani lane documents and armors against (the same step
+   had passed at 14:53 on a different runner). Not a battery
+   failure; a missing armor plate. Commit b7c1c12 lands the
+   hardened idiom (the fast path installs from the image's lists,
+   only a failed fast path earns the update lane, the update
+   attempts run with the third-party repos disabled, three named
+   attempts inside their own kill timers).
+6. The standing head is b7c1c12: **all seven push lanes green** —
+   CI (actions/runs/49126290527), CodeQL (49126290596), Fuzz
+   (49126290614), Gate-keepers (49126290702), Miri (49126290643),
+   Proof (49126290600), Security Audit (49126290669). The
+   observation obligation is met: every lane of every push in this
+   task was observed to completion, and the standing state of main
+   is a fully green fleet.
