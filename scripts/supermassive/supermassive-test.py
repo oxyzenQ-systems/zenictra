@@ -100,6 +100,19 @@ class PinWatchdog(threading.Thread):
         self.stop_event = threading.Event()
         self.events: list[str] = []
 
+    def _mount_ids(self) -> str:
+        """The bpffs mount ids this process's namespace sees, at the
+        moment of the transition: a changed id is a remount nobody
+        ran, the same id with vanished pins is an unlink nobody ran."""
+        ids = []
+        try:
+            for line in open("/proc/mountinfo", encoding="utf-8"):
+                if "/sys/fs/bpf" in line:
+                    ids.append(line.split(" - ")[0].strip())
+        except OSError:
+            ids.append("(mountinfo unreadable)")
+        return "; ".join(ids) or "(none)"
+
     def run(self) -> None:
         import time as _t
 
@@ -111,8 +124,9 @@ class PinWatchdog(threading.Thread):
                               timeout=10)
                 recent = [l for l in out.splitlines() if "zenictra" in l or "sway" in l]
                 self.events.append(
-                    f"{'VANISHED' if existed else 'APPEARED'} at +{_t.monotonic():.2f}: "
-                    f"{'; '.join(recent[-6:])[:220]}"
+                    f"{'VANISHED' if existed else 'APPEARED'} at +{_t.monotonic():.2f} "
+                    f"mounts[{self._mount_ids()}]: "
+                    f"{'; '.join(recent[-6:])[:200]}"
                 )
                 existed = now
             self.stop_event.wait(0.05)
