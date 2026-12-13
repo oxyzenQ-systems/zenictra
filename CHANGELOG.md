@@ -10,6 +10,16 @@ landed, what it proved, what it deliberately did not.
 
 ## 0.1.0 (2026-12-13) — the M0 estate
 
+### night-frontier, the live verdict (2026-12-13, later)
+
+The standing head (4a0729a) burned every lane green — CI,
+Gate-keepers, Security Audit, Proof — with the proof battery's
+verdict unchanged in shape: PASS, 29 probes, zero skips, median
+0.1 ms / max 0.3 ms (bound 200 ms), burst 60/60 with zero
+dropped, no kernel residue. The floor-parse change is invisible
+to the runner's three-part release, as designed; the unit suite
+owns the rc shapes.
+
 ### night-frontier-3 (2026-12-13) — the floor-verdict parse honesty
 
 - kernel_floor_verdict parsed each version component as a whole

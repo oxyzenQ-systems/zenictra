@@ -93,3 +93,31 @@ compositor seat):
   arrives with M2's configurable styling, where the config
   file — not a hardcoded swap — is the design surface the owner
   asked for.
+
+## The CI verdict — the live acceptance
+
+The pass landed as four commits (three tasks plus the honest
+repo-description correction); the standing head 4a0729a burned
+every lane green:
+
+    Dragon Guard - CI: success
+    Dragon Guard - Gate-keepers: success
+    Dragon Guard - Security Audit: success
+    Dragon Guard - Proof: success
+
+The proof lane's verdict rows on 4a0729a (the behavior change
+rode the battery, per the no-claims-without-proof law):
+
+    PROOF-VERDICT: PASS (29 probe(s), 0 skipped)
+    the tap-to-player path is fast — median 0.1 ms, max 0.3 ms (bound 200 ms)
+    the ring buffer keeps every event under burst — 60 injected, 60 observed, zero dropped
+    the kernel holds no zenictra residue
+
+Against the standing before-verdict on main (median 0.0 ms,
+max 1.7 ms, 60/60): same probe count, zero skips, latencies
+well inside the bound on both sides — the floor-parse change is
+invisible to the runner's three-part release, exactly as
+designed; the unit suite owns the new shapes. The first push
+(61b7591) was superseded mid-run by the correction push —
+GitHub's lane concurrency cancelled the older runs; the head's
+runs are the verdict that counts.
