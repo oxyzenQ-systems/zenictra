@@ -29,9 +29,27 @@ if _PROOF_DIR not in sys.path:
 
 from pr_inject import UinputKeyboard, _letter_codes  # noqa: E402
 from pr_window import _PlayerReader  # noqa: E402
+from sm_env import run  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 
 STORM_SIZE = 500
+
+
+def _pin_facts() -> str:
+    """The pin plane's ownership facts at the moment of a failed spawn:
+    the modes, the owners, and the bpffs mount line - the read/write
+    polarity the control map needs, named as bytes."""
+    rc, out = run(["sudo", "-n", "ls", "-l", "/sys/fs/bpf/zenictra"], timeout=15)
+    mount = ""
+    try:
+        for line in open("/proc/mounts", encoding="utf-8"):
+            if "/sys/fs/bpf" in line:
+                mount = line.strip()
+                break
+    except OSError:
+        pass
+    return f"pins [{out[:90]}] mount [{mount[:70]}]"
+
 
 
 def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
@@ -52,7 +70,8 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
                 led.fail_row(
                     "the player spawns for the storm",
                     f"the gate-on banner never arrived within 10 s; "
-                    f"the player's own words: {reader.text[-1][-160:] if reader.text else '(none)'}",
+                    f"the player's own words: {reader.text[-1][-160:] if reader.text else '(none)'}; "
+                    f"{_pin_facts()}",
                 )
                 return
             time.sleep(0.5)
