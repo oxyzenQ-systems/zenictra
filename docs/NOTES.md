@@ -20,5 +20,8 @@ lives in the README.
 The total infra pass (kernel floor 6.1, the serde family law, the
 supply-chain CI pair, the proof battery) is recorded in
 [audit-night-independent-1.md](audit-night-independent-1.md); the
+fleet completion (the fuzz, miri, codeql, maintenance, pr-hygiene
+lanes, the gates growth, and the commit-time hook) is recorded in
+[audit-night-independent-2.md](audit-night-independent-2.md); the
 living laws are [RULES.md](RULES.md) and
 [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md).

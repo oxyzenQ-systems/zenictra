@@ -36,7 +36,11 @@ inventory — one law, one line, one gate.
 | English-only tree: Latin palette, no emoji | gate-keepers section 7 |
 | Pinned toolchains: stable 1.98.1 for the root, dated nightly for the ebpf crate | rust-toolchain.toml files + gate-keepers section 1 |
 | CI is unfiltered: every push burns every lane | The workflows carry no path filters |
-| Action pins are release-commit SHAs | The checkout/cache pins across the workflows |
+| Action pins are release-commit SHAs, freshness swept with honest skips | The checkout/cache pins across the workflows + scripts/gates/check-actions-pins.sh (gate-keepers section 9; warn default, strict blocks only on a known-stale verdict) |
+| The fuzz include law: every path-included fuzz source stays crate-import-free | fuzz/Cargo.toml's shape contract + the fuzz.yml precheck |
+| The miri admission law: filesystem/kernel-ABI tests stay outside the audited families or carry the named miri ignore | scripts/lib/miri.sh (the MIRI_AUDIT_MODULES boundary) + the cfg_attr(miri, ignore) discipline |
+| The weekly lock refresh ships as a pull request, never a push; the bot namespace expires | maintenance.yml + scripts/dev/update-deps.sh; pr-hygiene.yml closes chore/deps-YYYY-MM-DD past its window |
+| Commit time runs its own gate: the version mirror, the staged permissions law, the pin sweep advisory | .githooks/pre-commit → scripts/gates/check-commit-gate.sh, self-installed by gate-keepers section 0 |
 
 ## The honesty laws
 

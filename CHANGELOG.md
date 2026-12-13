@@ -10,6 +10,50 @@ landed, what it proved, what it deliberately did not.
 
 ## 0.1.0 (2026-12-13) — the M0 estate
 
+### night-independent-2 (2026-12-13) — the infra fleet completion
+
+The zylaxion total-infra parity finished, sized honestly to this
+estate (the dated record: docs/audit-night-independent-2.md):
+
+- The fuzz lane: a separate fuzz workspace whose three targets
+  path-include the exact pure sources the binary ships (keys.rs,
+  ebpf/filter.rs, overlay/font.rs) — the keycode table's F8
+  coherence and renderability, the observation-domain predicate's
+  exact composition, the glyph table's 5-bit row domain. Local
+  smoke: 3.3M/3.5M/3.5M execs, zero crashes (the first build caught
+  a real harness bug — the renderability law named the wrong
+  module — fixed to span both included sources).
+- The miri lane: scripts/lib/miri.sh (the audited pure families,
+  the admission law, the target/miri-stamp contract) dispatched by
+  build.sh miri, miri.yml the CI surface. Local verdict: PASSED,
+  25 tests, 0 fail. The admission law caught the player's kill(2)
+  test on the first run — it carries the named miri ignore now.
+- The CodeQL lane: the Rust security analysis, unfiltered, the one
+  moving-tag exception named (codeql-action).
+- The maintenance lane: Sunday 03:00 UTC (10:00 WIB), the scan_only
+  dispatch, update-deps.sh refreshing EVERY tracked lock, the drift
+  shipped as a pull request (chore/deps-YYYY-MM-DD) gated by
+  check-all before the branch pushes.
+- The pr-hygiene lane: the daily 03:30 UTC sweep that expires the
+  un-merged weekly namespace, honesty rules carried whole.
+- The gates growth: gate-keepers.sh at nine sections — section 0
+  self-installs core.hooksPath=.githooks (the commit-time gate:
+  check-commit-gate.sh runs the version mirror and the staged
+  permissions law fail-closed, the actions-pin sweep advisory), and
+  section 9 is the actions-pin freshness engine
+  (check-actions-pins.sh: warn default, honest skips, CURRENT
+  verdicts cached). The authenticated sweep reported 4/4 pins
+  current; the hook fired live on every commit of this task.
+- The docs estate completion: CODE_OF_CONDUCT.md, CLA.md, QA.md
+  (zenictra-shaped, not copies), the README/RULES/NOTES sync.
+
+Named deferrals, each needing content that does not exist yet
+(copied files would be the gimmick): the Kani lane (needs a proofs
+module), the release-era lanes (release/reproducible/
+resource-contract/crates-io — need the artifacts era), and the
+supermassive-e2e KVM kernel matrix (the below-floor leg; the proof
+battery already owns the above-floor runner verdict).
+
 ### night-frontier, the live verdict (2026-12-13, later)
 
 The standing head (4a0729a) burned every lane green — CI,

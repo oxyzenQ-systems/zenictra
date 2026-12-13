@@ -50,11 +50,15 @@ The locked decisions every milestone builds against:
   bpf-linker. The version mirrors the root package (the provenance
   law).
 - `scripts/` — the gates and the proof estate: `build.sh` (the
-  stable lane's local CI), `gate-keepers.sh` + `gates/` (the
-  wholesale non-code gates, the serde family law among them),
-  `dev/bootstrap-ebpf.sh` (the one-command host bootstrap), and
-  `proof/` (the python proof battery: tap lifecycle, floating
-  window, latency — the no-claims-without-proof lane).
+  stable lane's local CI, plus the `miri` UB-verification runner in
+  `lib/miri.sh`), `gate-keepers.sh` + `gates/` (the wholesale
+  non-code gates, the serde family law and the actions-pin freshness
+  sweep among them, and the commit-time gate the pre-commit hook
+  execs), `dev/bootstrap-ebpf.sh` (the one-command host bootstrap)
+  and `dev/update-deps.sh` (the weekly every-lock refresh),
+  `ci/pr-hygiene.sh` (the weekly PR expiry sweep), and `proof/` (the
+  python proof battery: tap lifecycle, floating window, latency —
+  the no-claims-without-proof lane).
 - `docs/` — the law and the records: the kernel compatibility law,
   the rules, the dated task audits.
 
@@ -150,7 +154,14 @@ CI (Dragon Guard) runs, on every push: the stable gate via
 `build.sh check-all -q` and the eBPF lane standalone (ci.yml); the
 supply-chain pair — cargo-audit over every lock and the cargo-deny
 graph gate (audit.yml); the wholesale non-code gates plus the lint
-quad (gate-keepers.yml); and the proof battery (proof.yml).
+quad (gate-keepers.yml); the proof battery (proof.yml); the CodeQL
+Rust analysis (codeql.yml); the Miri UB verification of the pure
+core (miri.yml); and the fuzz regression net over the pure
+observation surfaces (fuzz.yml). On the clock: the weekly lock
+refresh opens its pull request on Sunday 03:00 UTC (maintenance.yml)
+and the daily pr-hygiene sweep expires the un-merged weekly
+namespace (pr-hygiene.yml). Every lane's findings stay in the run
+log or the Security tab — never in a claim.
 
 ## Roadmap
 
