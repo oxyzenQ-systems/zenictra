@@ -78,8 +78,41 @@ jobs:
       - name: Install the compositor seats (sway, grim) and uinput
         run: |
           APT_OPTS="-o Acquire::Retries=5 -o Acquire::http::Timeout=45"
-          sudo apt-get "${APT_OPTS}" update
-          sudo apt-get "${APT_OPTS}" install -y sway grim
+          # The hardened apt idiom (the zylaxion kani lane's live
+          # evidence, caught on this lane's own second run: the runner
+          # image's packages.microsoft.com noble repo answers 403
+          # "no longer signed" on a bad day, and a plain apt-get
+          # update dies at that third-party repo before sway is ever
+          # fetched). The fast path installs from the image's own
+          # lists and never runs update; only a FAILED fast path
+          # earns the update lane, and the update attempts run with
+          # the third-party image repos disabled - this lane's
+          # payload (sway, grim) lives in the ubuntu archive, so a
+          # broken extra repo cannot sink it again.
+          if sudo timeout 120 apt-get "${APT_OPTS}" install -y sway grim; then
+            echo "apt: the fast path landed (the image's lists held)"
+          else
+            echo "apt: the fast path failed - disable the third-party repos, then the update lane, three named attempts"
+            sudo find /etc/apt/sources.list.d -maxdepth 1 -type f \
+              \( -name '*.list' -o -name '*.sources' \) \
+              ! -iname '*ubuntu*' ! -iname '*archive*' \
+              -exec mv -- {} {}.disabled \; 2>/dev/null || true
+            landed=""
+            for attempt in 1 2 3; do
+              echo "--- apt attempt $attempt: update + install ---"
+              if sudo timeout 240 apt-get "${APT_OPTS}" update \
+                && sudo timeout 300 apt-get "${APT_OPTS}" install -y sway grim; then
+                landed="attempt $attempt"
+                break
+              fi
+              if [ "$attempt" = 3 ]; then
+                echo "::error::apt stalled on all three named attempts"
+                exit 1
+              fi
+              sleep 20
+            done
+            echo "apt: landed on $landed"
+          fi
           sway --version
           # grim 1.4 has no --version flag — its getopt CLI rejects
           # unknown options with exit 1, so presence is the check
