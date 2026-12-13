@@ -77,6 +77,11 @@ mount_surfaces() {
         # The loopback (the engine's user lanes need a resolver-free
         # localhost at most; bring it up, fail soft).
         ip link set lo up 2>/dev/null || true
+        # The guest's name, so sudo's own resolution never drowns a
+        # probe's verdict in hostname noise (the live finding: every
+        # diagnostic's first line was "unable to resolve host (none)").
+        hostname zenictra-guest 2>/dev/null || true
+        printf '127.0.0.1\tlocalhost\tzenictra-guest\n' > /etc/hosts 2>/dev/null || true
 }
 
 kernel_release() {

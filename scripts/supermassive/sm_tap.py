@@ -38,8 +38,20 @@ LATENCY_BOUND_MS = 200.0
 def _pin_facts() -> str:
     """The pin plane's ownership facts at the moment of a failed spawn:
     the modes, the owners, and the bpffs mount line - the read/write
-    polarity the control map needs, named as bytes."""
-    rc, out = run(["sudo", "-n", "ls", "-l", "/sys/fs/bpf/zenictra"], timeout=15)
+    polarity the control map needs, named as bytes. The sudo warning
+    lines are stripped (the guest's hostname noise drowns the verdict
+    otherwise) and the ls verdict rides UNTRUNCATED: the difference
+    between ENOENT and EACCES on the pin directory IS the diagnosis."""
+    rc, out = run(
+        ["sudo", "-n", "stat", "-c", "%A %U:%G %n",
+         "/sys/fs/bpf", "/sys/fs/bpf/zenictra",
+         "/sys/fs/bpf/zenictra/control", "/sys/fs/bpf/zenictra/events"],
+        timeout=15,
+    )
+    lines = [
+        line for line in out.splitlines()
+        if line and "unable to resolve host" not in line
+    ]
     mount = ""
     try:
         for line in open("/proc/mounts", encoding="utf-8"):
@@ -48,7 +60,7 @@ def _pin_facts() -> str:
                 break
     except OSError:
         pass
-    return f"pins [{out[:90]}] mount [{mount[:70]}]"
+    return f"pinstat [{'; '.join(lines) or '(empty)'}] mount [{mount}]"
 
 
 
