@@ -92,10 +92,12 @@ jobs:
           # four harnesses rode that compile past the twelve-minute
           # wall on the family's first full run). Every leg its own
           # runner, its own cap, its own named verdict.
-          - name: floor-verdict-laws (the 6.6 floor verdict corpus)
-            timeout: 20
+          - name: floor-verdict-laws (the 13-release corpus, the deep leg)
+            timeout: 30
             args: >-
               --harness ebpf::kani_proofs::proofs::floor_verdict_matches_the_numeric_law
+          - name: floor-two-digit-laws (the two-digit boundary cells)
+            args: >-
               --harness ebpf::kani_proofs::proofs::floor_verdict_reads_two_digit_minors
           - name: floor-parse-laws (the rc suffix and the digit parse)
             args: >-
