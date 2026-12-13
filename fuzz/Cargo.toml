@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+# The fuzz lane's workspace (night-independent-2, the zylaxion shape
+# ported to this estate: the fuzzer/hacker-mode regression net, on CI
+# so the owner never has to be lazy locally). A separate cargo
+# workspace on purpose: the fuzzer's dependency graph (libfuzzer-sys
+# and its bundled runtime) never touches the main crate's Cargo.lock,
+# and the main crate's stable/MSRV lanes never see the fuzzer's
+# nightly-only needs. The two never build together - the root
+# manifest is a single package, this directory is its own workspace
+# root, and .github/workflows/fuzz.yml is the only automation that
+# enters here.
+#
+# The crate under test is NOT a path dependency: zenictra is a
+# bin-plus-lib crate whose library carries the Wayland stack, and
+# pulling the whole library into the fuzzer's build graph would drag
+# wayland-client under the sanitizer for no gain. Instead each target
+# path-includes the exact pure source it protects - the harness
+# compiles the same src/keys.rs, src/ebpf/filter.rs and
+# src/overlay/font.rs bytes the binary ships, so a guarantee the lane
+# proves is a guarantee the binary carries, with no harness drift and
+# no copied grammar. Every included file is std-only and
+# crate-import-free (the include law: an included file must compile
+# standalone - no `crate::` paths; the one exception inside the
+# included files is the `#[cfg(test)]` test-module wiring, which the
+# fuzz build never compiles; filter.rs's dead-code allows are part of
+# the cross-crate single-source contract and ride the harness build
+# harmlessly). The eBPF kernel-side program is deliberately not
+# fuzzed: it runs behind the kernel verifier, not in userspace. The
+# loader lane (src/ebpf/loader.rs) is excluded by the same shape law:
+# its grammar lives beside the /proc and libc surfaces, so it cannot
+# path-include standalone - its floor-parse verdicts stay pinned by
+# the unit suite.
+#
+# The committed seed anchors (fuzz/seeds/) ride the zylaxion tracked-
+# definition law: hand-built inputs the workflow copies into the
+# working corpus before every run, so the fuzzer starts inside the
+# observation domain from run one instead of rediscovering the evdev
+# keycode rows byte by byte. The corpus the fuzzer grows stays
+# untracked (the fuzz/.gitignore law) - a seed is a contract, a
+# discovery is not.
+
+[package]
+name = "zenictra-fuzz"
+version = "0.1.0"
+publish = false
+edition = "2024"
+
+# The marker cargo-fuzz itself demands (it refuses to drive a
+# manifest without it - the guard against fuzzing the wrong crate).
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[[bin]]
+name = "keys_letter"
+path = "fuzz_targets/keys_letter.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "filter_domain"
+path = "fuzz_targets/filter_domain.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "font_glyph"
+path = "fuzz_targets/font_glyph.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

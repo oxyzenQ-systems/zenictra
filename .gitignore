@@ -2,6 +2,14 @@
 /target
 /ebpf/target
 
+# The fuzz lane's grown corpus (a seed is a contract, a discovery is
+# not - the seeds are tracked under fuzz/seeds/, the discoveries are
+# not) and its workspace-scoped build tree.
+/fuzz/corpus
+/fuzz/coverage
+/fuzz/Artifacts
+/fuzz/target
+
 # Rust formatter backups
 **/*.rs.bk
 

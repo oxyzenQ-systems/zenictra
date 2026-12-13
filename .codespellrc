@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 [codespell]
-skip = .git,target,Cargo.lock,./third_party
+skip = .git,target,Cargo.lock,./third_party,./fuzz/seeds
 quiet-level = 3
 # The project vocabulary the dictionary does not carry: owner names,
 # the project name, and the toolchain vocabulary the estate rides.
