@@ -106,7 +106,7 @@ jobs:
         run: cargo build --release --locked --target x86_64-unknown-linux-gnu
 
       - name: Upload the payload artifact
-        uses: actions/upload-artifact@cf430e030ddb4ef0fa0e10b76a966a5e28a59cf0  # v7, estate SHA pin
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, estate SHA pin
         with:
           name: zenictra-payload
           path: target/x86_64-unknown-linux-gnu/release/zenictra

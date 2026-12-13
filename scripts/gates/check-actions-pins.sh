@@ -147,12 +147,17 @@ def latest_release_commit(repo):
     return sha, None
 
 # ── collect the pins ────────────────────────────────────────────────────
+# EVERY occurrence verdicts on its own sha (the night-independent-3
+# lesson, live: a first-wins collapse hid one stale pin behind
+# another file's fresh one, and an invalid sha can only be seen by
+# asking the repo whether the commit exists at all).
 pins = {}
 workflows = sorted(Path(".github/workflows").glob("*.yml"))
 for workflow in workflows:
     text = workflow.read_text(encoding="utf-8", errors="replace")
     for repo, sha in PIN_RE.findall(text):
-        pins.setdefault(repo, sha)
+        pins.setdefault(repo, {})
+        pins[repo][sha] = pins[repo].get(sha, 0) + 1
 
 if not pins:
     print("[actions-pins] no SHA pins found under .github/workflows - nothing to sweep")
@@ -178,26 +183,49 @@ if cache_file.is_file():
 # ── resolve, classify, report ───────────────────────────────────────────
 rows = []
 cached_current = {}
+latest_sha_cache = {}
 for repo in sorted(pins):
-    sha = pins[repo]
-    verdict = None
-    reason = None
-    if cached.get(repo, {}).get("latest_sha") == sha or cached.get(repo, {}).get(
-        "verdict"
-    ) == "current":
-        verdict = "current"
-        latest = cached[repo].get("latest_sha", sha)
-    else:
-        latest, reason = latest_release_commit(repo)
-        if latest is None:
-            verdict = "skip"
-        elif latest == sha:
+    for sha in sorted(pins[repo]):
+        verdict = None
+        reason = None
+        cache_key = f"{repo}@{sha}"
+        if cached.get(cache_key, {}).get(
+            "latest_sha"
+        ) == sha or cached.get(cache_key, {}).get("verdict") == "current":
             verdict = "current"
+            latest = cached[cache_key].get("latest_sha", sha)
         else:
-            verdict = "behind"
-    if verdict == "current":
-        cached_current[repo] = {"verdict": "current", "latest_sha": latest or sha}
-    rows.append((repo, sha[:12], (latest or "-")[:12], verdict, reason or ""))
+            latest, reason = latest_sha_cache.get(repo, (None, None))
+            if repo not in latest_sha_cache:
+                latest, reason = latest_release_commit(repo)
+                latest_sha_cache[repo] = (latest, reason)
+            if latest is None:
+                verdict = "skip"
+            elif latest == sha:
+                verdict = "current"
+            else:
+                # The sha is not the latest release commit — but does
+                # it EXIST on the repo at all? A pin that resolves
+                # nowhere is a broken lane waiting for its first run
+                # (the live finding: an invalid sha rode nine green
+                # pushes because the step carrying it never fired).
+                status, _ = api_get(
+                    f"https://api.github.com/repos/{repo}/commits/{sha}"
+                )
+                if status in (404, 422):
+                    verdict = "unknown"
+                    reason = (
+                        "the pinned sha does not exist on the upstream "
+                        "repo (a broken pin, worse than behind)"
+                    )
+                else:
+                    verdict = "behind"
+        if verdict == "current":
+            cached_current[cache_key] = {
+                "verdict": "current",
+                "latest_sha": latest or sha,
+            }
+        rows.append((repo, sha[:12], (latest or "-")[:12], verdict, reason or ""))
 
 width = max(len(r[0]) for r in rows) + 2
 print(f"[actions-pins] mode={mode} pins={len(rows)} (cache: {len(cached_current)} current)")
@@ -219,11 +247,20 @@ except OSError:
     pass  # the cache is an optimization, never a verdict
 
 behind = [r for r in rows if r[3] == "behind"]
+unknown = [r for r in rows if r[3] == "unknown"]
 skipped = [r for r in rows if r[3] == "skip"]
 if skipped:
     print(
         f"[actions-pins] {len(skipped)} verdict(s) unreachable - honest skips, nothing blocked"
     )
+if unknown:
+    print(
+        f"[actions-pins] {len(unknown)} pin(s) UNKNOWN - the pinned sha does not "
+        "exist upstream; a broken pin is a red lane waiting for its first run, "
+        "and blocks in every mode",
+        file=sys.stderr,
+    )
+    sys.exit(1)
 if mode == "strict" and behind:
     print(f"[actions-pins] STRICT: {len(behind)} pin(s) behind upstream - blocking", file=sys.stderr)
     sys.exit(1)

@@ -105,7 +105,7 @@ jobs:
           echo "host ${{ matrix.host }}: the recipe completed - the verify job owns the cmp"
 
       - name: Upload the host binary
-        uses: actions/upload-artifact@cf430e030ddb4ef0fa0e10b76a966a5e28a59cf0  # v7, estate SHA pin
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, estate SHA pin
         with:
           name: reproducible-zenictra-${{ matrix.host }}
           path: |
