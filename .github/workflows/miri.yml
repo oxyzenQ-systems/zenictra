@@ -1,0 +1,155 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# =============================================================================
+# DRAGON GUARD - MIRI — undefined-behavior verification of the pure-Rust core
+# =============================================================================
+#
+# The runner contract (night-independent-2, the zylaxion mature shape
+# ported to this estate): the scope logic lives in the repo
+# (scripts/lib/miri.sh, dispatched by ./scripts/build.sh miri), and
+# this workflow only installs the toolchain and calls it with
+# --no-install - one implementation, two surfaces: a contributor runs
+# the same command locally, and the stamp file contract
+# (target/miri-stamp) means CI's verdict and the local banner read
+# from the same source of truth.
+#
+# Scope: the audited pure families (MIRI_AUDIT_MODULES in
+# scripts/lib/miri.sh) - the verb decision core, the input-event BTF
+# slot contract, the observation-domain predicate, the evdev keycode
+# table, and the bubble/font pixel math - the pure surfaces where an
+# unsafe-adjacent refactor would first lie. The admission law lives
+# with the list: a test that reads /proc, /sys, or the filesystem,
+# spawns processes or threads, or calls the foreign libc ABI must
+# never enter the families without #[cfg_attr(miri, ignore =
+# "reason")] - it keeps running NATIVELY in every other lane (ci.yml's
+# cargo test and the proof battery own the filesystem and kernel
+# surface). The loader and pin families stay outside the scope by the
+# same boundary law: they are the kernel-object estate.
+#
+# The push and pull_request triggers STAY (the owner's contract is a
+# fast UB net on every code push, not an absent one): UNFILTERED (the
+# estate's unfiltered posture - no path filter, no branch filter,
+# the same blind posture every push-triggered lane carries), and
+# workflow_dispatch is the on-demand deep check.
+#
+# Zero-warning posture: the audited families are the zero-warning
+# crate's own tests - clippy -D warnings already rides check-all, so
+# a warning that would reach the interpreted build fails there first.
+#
+# The build prerequisites mirror the compile lanes: the root build
+# stages the eBPF object through build.rs (the nested nightly lane),
+# so the bootstrap runs before any compile time is spent - the same
+# ebpf-build cache the ci.yml lanes ride. No system packages: the
+# pure families need no host headers.
+#
+# The interpreted run is bounded by the fail-fast cap below; a burden
+# test that slips past the admission law dies loudly inside it
+# instead of hanging the runner.
+
+name: Dragon Guard - Miri
+
+on:
+  push:
+  pull_request:
+  # Manual trigger from the Actions tab.
+  workflow_dispatch:
+
+# Least privilege: the job only reads the repo.
+permissions:
+  contents: read
+
+# Rapid pushes to the same ref cancel the superseded run instead of
+# queueing a duplicate miri build.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  miri:
+    name: Miri UB verification (the audited pure families)
+    runs-on: ubuntu-24.04
+    # A fail-fast cap, not a speed claim: the interpreted suite runs
+    # the audited pure families - small by construction, so the cap
+    # exists to catch a runaway interpreted run (a burden test that
+    # slipped past the admission law), not the normal shape.
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          # The checkout token never outlives this step - no later
+          # step can read it back.
+          persist-credentials: false
+
+      # Harden the runner DNS: the public resolvers go IN FRONT of
+      # /etc/resolv.conf - the runner's Azure resolver serves dead
+      # ubuntu.com zones on a bad day, and the bootstrap's toolchain
+      # fetches below ride on a healthy resolver (the proof lane's
+      # recipe; appending would fall past glibc's three-slot MAXNS
+      # window and the dead resolver would still be tried first).
+      - name: Harden the runner DNS
+        run: |
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      # The moving `nightly` tag with the miri component - the
+      # interpreter build rides nightly by construction; the
+      # rust-toolchain.toml stable pin stays the shipping contract and
+      # is NOT overridden for the normal lanes.
+      - name: Install nightly + miri
+        run: rustup toolchain install nightly --profile minimal --component miri
+
+      - name: Restore the eBPF build prerequisites cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-${{ runner.os }}-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-${{ runner.os }}-
+
+      - name: Install the eBPF build prerequisites
+        run: |
+          # The root build's build.rs stages the tap object through
+          # the nested nightly lane - the bootstrap is the canonical
+          # installer, the same pair every root-crate lane carries.
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Cache cargo registry & build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: miri-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            miri-
+
+      # The interpreted run: the audited pure families under miri's
+      # engine, through the same runner a contributor uses locally.
+      # --no-install is the CI contract: the pinned toolchain above is
+      # the only nightly this lane may ride, so a missing component
+      # must fail loudly rather than silently download a moving one.
+      - name: Run Miri (scripts/build.sh miri --no-install)
+        run: |
+          ./scripts/build.sh miri --no-install
+
+      # The failure evidence outlives the runner: the interpreted log
+      # (which test, which allocation, which borrow).
+      - name: Upload Miri log on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, estate SHA pin
+        with:
+          name: miri-log
+          path: target/miri-log.txt
+          retention-days: 30

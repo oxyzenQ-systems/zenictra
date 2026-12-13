@@ -25,7 +25,15 @@ fn an_open_gate_with_our_own_pid_keeps_playing() {
     assert_eq!(exit_verdict(1, 42, 42), None);
 }
 
+// The miri admission law (scripts/lib/miri.sh): this test probes the
+// process table through kill(2) - a foreign libc function the
+// interpreter cannot run. It keeps running natively in every other
+// lane (ci.yml's cargo test owns the verdict there).
 #[test]
+#[cfg_attr(
+    miri,
+    ignore = "calls the foreign libc kill(2) - not interpretable under miri"
+)]
 fn this_process_is_alive_and_pid_zero_is_not() {
     let me = std::process::id();
     assert!(pid_is_alive(me));

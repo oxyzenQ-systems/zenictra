@@ -6,6 +6,7 @@
 # zenictra build gatekeeper — local CI before commit/push.
 # Usage:
 #   ./scripts/build.sh check-all [-q]
+#   ./scripts/build.sh miri [--filter <pat>] [--no-install] [--full]
 #
 # check-all runs five checks in order:
 #   1. cargo fmt --check   — formatting must be clean.
@@ -41,6 +42,17 @@
 # -q / --quiet is the essentials-only shape: the per-step banners
 # are suppressed, verdict-bearing lines still emit. A quiet run
 # that ends silently is a green run.
+#
+# miri (night-independent-2, the zylaxion runner shape ported):
+# the undefined-behavior verification of the pure-Rust test
+# families. The runner logic lives in scripts/lib/miri.sh (the
+# audited-families list, the admission law, the stamp file
+# target/miri-stamp) - one implementation, two surfaces: a
+# contributor runs this same command locally that CI runs
+# (.github/workflows/miri.yml installs the nightly + miri
+# toolchain and calls this runner with --no-install). A stamp
+# banner rides every invocation: VERIFIED / STALE / FAILED /
+# NEVER RUN, read from the same file CI's verdict writes.
 
 set -euo pipefail
 
@@ -58,8 +70,37 @@ case "$MODE" in
         # spelling work unchanged.
         shift || true
         ;;
+    miri)
+        # The Miri UB verification runner (the logic lives in
+        # scripts/lib/miri.sh; this branch owns the flag parsing).
+        shift || true
+        while [ "$#" -gt 0 ]; do
+            case "$1" in
+            --filter)
+                [ "$#" -ge 2 ] || {
+                    echo "Usage: miri --filter <pattern>" >&2
+                    exit 2
+                }
+                MIRI_FILTER="$2"
+                shift 2
+                ;;
+            --no-install)
+                MIRI_NO_INSTALL=1
+                shift
+                ;;
+            --full)
+                MIRI_FULL=1
+                shift
+                ;;
+            *)
+                echo "Usage: ./scripts/build.sh check-all [-q] | miri [--filter <pat>] [--no-install] [--full]" >&2
+                exit 2
+                ;;
+            esac
+        done
+        ;;
     *)
-        echo "Usage: ./scripts/build.sh check-all [-q]" >&2
+        echo "Usage: ./scripts/build.sh check-all [-q] | miri [--filter <pat>] [--no-install] [--full]" >&2
         exit 1
         ;;
 esac
@@ -68,6 +109,16 @@ esac
 if [ "${1:-}" = "-q" ] || [ "${1:-}" = "--quiet" ]; then
     QUIET=1
 fi
+
+# The Miri module rides every invocation: the stamp banner (quiet
+# under -q) and, in miri mode, the audited-scope run itself. One
+# implementation, two surfaces - the contributor and CI share it.
+. "${SCRIPT_DIR}/lib/miri.sh"
+if [ "$MODE" = "miri" ]; then
+    run_miri
+    exit 0
+fi
+show_miri_status
 
 banner() {
     # Verdict-bearing lines always emit; step banners honor -q.
