@@ -19,8 +19,11 @@ tool, not a product. Linux only." The old shape scoped the
 kernel level onto the overlay — a userspace layer-shell surface;
 the new one scopes each claim onto what it names. Every echo
 site moved in one change (README, Cargo.toml, the CLI about
-line, CONTRIBUTING, NOTICE); the GitHub repository description
-followed via the API.
+line, CONTRIBUTING, NOTICE). The GitHub repository description
+did NOT move: the session's token carries contents-write, not
+administration — PATCH /repos answered "Resource not accessible
+by personal access token" — the owner's one click in the
+repository settings completes that echo.
 
 ### night-frontier-2 — the stale-reference sweep
 

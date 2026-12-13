@@ -51,8 +51,11 @@ landed, what it proved, what it deliberately did not.
   same session that finalized the wording.
 - Every echo site moved in the same change: the README tagline,
   the Cargo.toml description, the CLI about line with its doc
-  comment, CONTRIBUTING's opening echo, NOTICE's identity line,
-  and the GitHub repository description (via the API).
+  comment, CONTRIBUTING's opening echo, NOTICE's identity line.
+  The GitHub repository description did not move — the session's
+  token carries contents-write, not administration (PATCH /repos
+  was refused); the owner's one click in the repository settings
+  completes that echo.
 
 ### night-independent-1 (2026-12-13) — the total infra pass
 
