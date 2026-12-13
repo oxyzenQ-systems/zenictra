@@ -105,7 +105,12 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
                 time.sleep(0.005)
             inject_s = time.monotonic() - t0
 
-            observed = reader.wait_letters(STORM_SIZE, timeout=30.0)
+                        # The wait window rides the ENVIRONMENT's print rate, not
+            # the runner's: the guest VM renders each letter through
+            # sway at a fraction of the runner's pace (the measured
+            # ~16 letters/s), so 500 letters need a window sized to
+            # the slowest honest seat - 60s, named, not guessed.
+            observed = reader.wait_letters(STORM_SIZE, timeout=60.0)
             if observed >= STORM_SIZE:
                 led.pass_row(
                     "the storm rides the ring buffer with zero drops",

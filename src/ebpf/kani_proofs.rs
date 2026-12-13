@@ -89,20 +89,27 @@ mod proofs {
     /// unit suite's pins.
     #[kani::proof]
     fn floor_verdict_matches_the_numeric_law() {
-        let index: usize = kani::any();
-        kani::assume(index < RELEASE_CORPUS.len());
-        let release = RELEASE_CORPUS[index];
-        let admits = kernel_floor_verdict(Some(release)).is_none();
-        let (major, minor) = (corpus_major(release), corpus_minor(release));
-        let meets = (major, minor) >= (6, 6);
-        assert!(
-            admits == meets,
-            "the 6.6 floor verdict must equal the numeric law for {release}"
-        );
-        // The superseded night-independent-1 floor is a pinned refusal
-        // under the new law (the compatibility record's history entry).
-        if (major, minor) == (6, 1) {
-            assert!(kernel_floor_verdict(Some(release)).is_some());
+        // The corpus walks by CONCRETE iteration: every entry is a
+        // concrete string, every scan a concrete proof the solver
+        // unrolls in nanoseconds. The symbolic-index shape forced the
+        // solver to reason over the corpus contents as fully symbolic
+        // bytes - the measurement that outlasted three honest fixes
+        // (the corpus, the flattening, the borrow) before this one
+        // landed. Same coverage: every corpus entry, every law.
+        for release in RELEASE_CORPUS {
+            let admits = kernel_floor_verdict(Some(release)).is_none();
+            let (major, minor) = (corpus_major(release), corpus_minor(release));
+            let meets = (major, minor) >= (6, 6);
+            assert!(
+                admits == meets,
+                "the 6.6 floor verdict must equal the numeric law for {release}"
+            );
+            // The superseded night-independent-1 floor is a pinned
+            // refusal under the new law (the compatibility record's
+            // history entry).
+            if (major, minor) == (6, 1) {
+                assert!(kernel_floor_verdict(Some(release)).is_some());
+            }
         }
     }
 
@@ -113,16 +120,15 @@ mod proofs {
 
     #[kani::proof]
     fn floor_verdict_reads_two_digit_minors() {
-        let index: usize = kani::any();
-        kani::assume(index < TWO_DIGIT_CORPUS.len());
-        let release = TWO_DIGIT_CORPUS[index];
-        let bytes = release.as_bytes();
-        let minor = 10 * u32::from(bytes[2] - b'0') + u32::from(bytes[3] - b'0');
-        let admits = kernel_floor_verdict(Some(release)).is_none();
-        assert!(
-            admits == (minor >= 6),
-            "the 6.6 floor verdict must follow the parsed two-digit minor {release}"
-        );
+        for release in TWO_DIGIT_CORPUS {
+            let bytes = release.as_bytes();
+            let minor = 10 * u32::from(bytes[2] - b'0') + u32::from(bytes[3] - b'0');
+            let admits = kernel_floor_verdict(Some(release)).is_none();
+            assert!(
+                admits == (minor >= 6),
+                "the 6.6 floor verdict must follow the parsed two-digit minor {release}"
+            );
+        }
     }
 
     const RC_BARE_CORPUS: [&str; 3] = ["6.5", "6.6", "6.9"];
@@ -133,15 +139,13 @@ mod proofs {
     /// refusing, over the floor's own boundary cells.
     #[kani::proof]
     fn rc_suffix_never_moves_a_verdict() {
-        let index: usize = kani::any();
-        kani::assume(index < RC_BARE_CORPUS.len());
-        let bare = RC_BARE_CORPUS[index];
-        let rc = RC_SUFFIXED_CORPUS[index];
-        assert_eq!(
-            kernel_floor_verdict(Some(bare)).is_none(),
-            kernel_floor_verdict(Some(rc)).is_none(),
-            "an rc suffix must not move the floor verdict of {bare}"
-        );
+        for (bare, rc) in RC_BARE_CORPUS.iter().zip(RC_SUFFIXED_CORPUS.iter()) {
+            assert_eq!(
+                kernel_floor_verdict(Some(bare)).is_none(),
+                kernel_floor_verdict(Some(rc)).is_none(),
+                "an rc suffix must not move the floor verdict of {bare}"
+            );
+        }
     }
 
     const DIGIT_CORPUS: [&str; 4] = ["0", "3", "6", "9"];
@@ -154,14 +158,14 @@ mod proofs {
     /// enough to overflow u32 answers None, never a wrapped lie.
     #[kani::proof]
     fn component_number_reads_leading_digits() {
-        let index: usize = kani::any();
-        kani::assume(index < DIGIT_CORPUS.len());
-        let value = DIGIT_CORPUS[index]
-            .bytes()
-            .map(|b| u32::from(b - b'0'))
-            .fold(0u32, |acc, d| acc * 10 + d);
-        assert_eq!(component_number(DIGIT_CORPUS[index]), Some(value));
-        assert_eq!(component_number(DIGIT_SUFFIXED_CORPUS[index]), Some(value));
+        for (bare, suffixed) in DIGIT_CORPUS.iter().zip(DIGIT_SUFFIXED_CORPUS.iter()) {
+            let value = bare
+                .bytes()
+                .map(|b| u32::from(b - b'0'))
+                .fold(0u32, |acc, d| acc * 10 + d);
+            assert_eq!(component_number(bare), Some(value));
+            assert_eq!(component_number(suffixed), Some(value));
+        }
         assert_eq!(component_number("4294967296"), None);
         assert_eq!(component_number("99-rc5"), Some(99));
     }
