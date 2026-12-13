@@ -140,12 +140,42 @@ program), `sudo bpftool map dump pinned /sys/fs/bpf/zenictra/control`
 
 ## Known deferred work (deliberate, not forgotten)
 
-- The layer-shell bubble spike (task 3), then the combined M0 (task
-  4): after the owner's M0-terminal validation on the target host —
-  the task's own sequencing ("prove it on your desktop first").
+- The layer-shell bubble spike (task 3) landed in this same task run
+  (see the section below); the combined M0 (task 4) follows after the
+  owner validates both halves on the target host.
 - The audit-1 doc deferred "the kprobe fallback program" to the M0
   loader chain; that item is superseded by the project contract
   (fentry is the only lane — a fallback chain would violate the
   "no fallback lane" law). It is excluded, not forgotten.
 - uinput injection (M1), the bubble position file (M2), the signed
   commits ruleset: after M0 proves stable on the target host.
+
+## The layer-shell spike (task 3, landed)
+
+The compositor problem, isolated from the kernel problem exactly as
+the task ordered:
+
+- third_party/wlr-layer-shell-unstable-v1.xml — the vendored
+  wlr-protocols master copy (zwlr_layer_shell_v1/zwlr_layer_surface_v1
+  v4, the protocol KDE KWin implements). The bindings are generated
+  at compile time by the wayland-scanner macros (the same inline
+  generation shape the wayland-client crate uses for its core
+  protocol), with the stable xdg-shell's xdg_popup imported from the
+  wayland-protocols crate for the layer surface's get_popup request.
+- src/overlay/ — font.rs (the embedded 5x7 A-Z glyphs, pinned by
+  tests), bubble.rs (the renderer — pure render_bubble, unit-tested
+  geometry — plus the Wayland state machine: bind, empty input
+  region, Top layer, anchor+margin, exclusive_zone(-1), keyboard
+  interactivity None, the configure/ack ordering, the classified
+  BubbleError vocabulary), and the `Bubble` handle the spike and the
+  player share (socket fd + read lane exposed for poll integration).
+- src/bin/overlay-spike.rs (the zenictra-overlay-spike binary): the
+  timed sequence — "A" 3 s, hidden 2 s, "A" 3 s, clean exit — with a
+  classified refusal when no Wayland session exists.
+
+Verified here: the whole tree compiles, clippy/fmt/test green (36
+tests including the renderer geometry and the font table), and the
+spike binary's no-compositor refusal is real behavior. The visual
+sequence itself needs the owner's KDE desktop — run
+`zenictra-overlay-spike` and watch the appear/hide/appear cycle; that
+verdict cannot come from this sandbox and is not claimed.

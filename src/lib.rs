@@ -19,3 +19,4 @@
 pub mod commands;
 pub mod ebpf;
 pub mod keys;
+pub mod overlay;

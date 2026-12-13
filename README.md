@@ -87,6 +87,22 @@ Kernel state is inspectable with stock bpftool: the pin directory
 `/sys/fs/bpf/zenictra/` carries `tap` (program), `tap_link` (link),
 `control` (gate + player pid), `events` (ring buffer).
 
+## The overlay spike (task 3, the compositor problem alone)
+
+The layer-shell bubble, standalone, on the desktop:
+
+    zenictra-overlay-spike
+
+It connects to the session's Wayland compositor, raises a Top-layer
+surface (anchored top-left, margin, `exclusive_zone(-1)`, no keyboard
+interactivity, an EMPTY input region so clicks pass through), and
+walks a timed sequence: bubble "A" visible 3 s, hidden 2 s, visible
+again 3 s, then a clean exit. The bubble itself is software-rendered
+(memfd + wl_shm, a filled circle, a ring border, and the embedded
+5x7 letter glyphs — no toolkit, no font dependency). The protocol
+bindings are generated at compile time from the vendored
+wlr-protocols XML (third_party/).
+
 ## Gates
 
     ./scripts/build.sh check-all -q

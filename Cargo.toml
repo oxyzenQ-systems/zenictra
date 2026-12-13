@@ -57,3 +57,15 @@ nix = { version = "0.31", features = ["signal", "poll", "user", "fs"] }
 # The raw BPF syscalls in src/ebpf/bpf_syscall.rs — the one place the
 # typed API surface of aya cannot reach (the fentry link pin lane).
 libc = "0.2"
+wayland-protocols = { version = "0.32", default-features = false, features = ["client", "staging"] }
+wayland-client = "0.31"
+wayland-scanner = "0.31"
+bitflags = "2"
+wayland-backend = "0.3"
+
+# The layer-shell spike binary (night-init-engine-2, task 3): the
+# compositor-protocol proof, deliberately separate from the eBPF
+# lane — it needs no privileges, only a Wayland session.
+[[bin]]
+name = "zenictra-overlay-spike"
+path = "src/bin/overlay-spike.rs"
