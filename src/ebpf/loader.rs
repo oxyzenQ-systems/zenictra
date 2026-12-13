@@ -409,12 +409,12 @@ pub fn kernel_release() -> Option<String> {
 /// vocabulary the attach chain speaks.
 pub fn kernel_floor_verdict(release: Option<&str>) -> Option<AttachError> {
     crate::ebpf::floor::kernel_floor_verdict(release).map(|verdict| match verdict {
-        crate::ebpf::floor::FloorVerdict::TooOld { release } => {
-            AttachError::KernelTooOld { release }
-        }
-        crate::ebpf::floor::FloorVerdict::Unverifiable { detail } => {
-            AttachError::Unknown { detail }
-        }
+        crate::ebpf::floor::FloorVerdict::TooOld { release } => AttachError::KernelTooOld {
+            release: release.to_string(),
+        },
+        crate::ebpf::floor::FloorVerdict::Unverifiable { detail } => AttachError::Unknown {
+            detail: detail.to_string(),
+        },
     })
 }
 

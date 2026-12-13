@@ -11,13 +11,20 @@
 //! refusal vocabulary; the unit suite pins both sides; the Kani
 //! harnesses quantify the boundary corpus here.
 
-/// The floor verdict, classified: `TooOld` carries the release the
+/// The floor verdict, classified: `TooOld` borrows the release the
 /// kernel named; `Unverifiable` covers the unreadable-release shape
-/// (the safe direction refuses).
+/// (the safe direction refuses). The borrow is the verifier lane's
+/// own contract: every byte the verdict carries rides the CALLER's
+/// release string, so the bounded-model checker reasons about zero
+/// heap allocations on the whole path (the live measurement: the
+/// `to_string()` per return path was the floor legs' twelve-minute
+/// wall - allocation reasoning with a symbolic index is what the
+/// solver suffocated on, after the corpus, the flattening, and the
+/// compile cache had all landed).
 #[derive(Debug)]
-pub enum FloorVerdict {
-    TooOld { release: String },
-    Unverifiable { detail: String },
+pub enum FloorVerdict<'a> {
+    TooOld { release: &'a str },
+    Unverifiable { detail: &'a str },
 }
 
 /// The 6.6 floor verdict (the night-independent-3 law): `Some`
@@ -27,12 +34,11 @@ pub enum FloorVerdict {
 /// two-part shape the merge window builds) gets the verdict of its
 /// line instead of a bogus below-floor refusal; a digit-free
 /// component still refuses, the safe direction.
-pub fn kernel_floor_verdict(release: Option<&str>) -> Option<FloorVerdict> {
+pub fn kernel_floor_verdict(release: Option<&str>) -> Option<FloorVerdict<'_>> {
     let Some(release) = release else {
         return Some(FloorVerdict::Unverifiable {
             detail: "kernel release is not readable from /proc/sys/kernel/osrelease - the \
-                     6.6 floor cannot be verified"
-                .to_string(),
+                     6.6 floor cannot be verified",
         });
     };
     // The manual scan (the verifier lane's own lesson, landed in the
@@ -43,21 +49,15 @@ pub fn kernel_floor_verdict(release: Option<&str>) -> Option<FloorVerdict> {
     // parses 13, "6.13-rc5" parses 13, the shapes the unit suite pins.
     let bytes = release.as_bytes();
     let Some(dot) = bytes.iter().position(|&b| b == b'.') else {
-        return Some(FloorVerdict::TooOld {
-            release: release.to_string(),
-        });
+        return Some(FloorVerdict::TooOld { release });
     };
     let major = component_number(&release[..dot]);
     let minor = component_number(&release[dot + 1..]);
     let (Some(major), Some(minor)) = (major, minor) else {
-        return Some(FloorVerdict::TooOld {
-            release: release.to_string(),
-        });
+        return Some(FloorVerdict::TooOld { release });
     };
     if (major, minor) < (6, 6) {
-        return Some(FloorVerdict::TooOld {
-            release: release.to_string(),
-        });
+        return Some(FloorVerdict::TooOld { release });
     }
     None
 }
