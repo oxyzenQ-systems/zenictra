@@ -7,7 +7,7 @@
 # Usage:
 #   ./scripts/build.sh check-all [-q]
 #
-# check-all runs four checks in order:
+# check-all runs five checks in order:
 #   1. cargo fmt --check   — formatting must be clean.
 #   2. cargo clippy        — zero warnings allowed (-D warnings).
 #   3. cargo test          — all unit + doc tests must pass.
@@ -17,6 +17,13 @@
 #                            failing, so a fresh dev environment is
 #                            usable. Enable it with:
 #                              cargo install cargo-audit
+#   5. cargo deny          — the graph gate (deny.toml): the serde
+#                            family tripwire, the crates.io-only
+#                            sources law, the wildcard refusal. The
+#                            same soft-skip-when-absent contract as
+#                            cargo-audit (the hard verdict lives in
+#                            the Security Audit CI lane). Enable it
+#                            with:  cargo install cargo-deny
 #
 # The eBPF boundary (the stable/nightly law, M0 shape): the ebpf/
 # crate under ebpf/ is a detached workspace on its own dated nightly
@@ -82,7 +89,7 @@ else
     cargo test --manifest-path "$MANIFEST"
 fi
 
-banner "==> [4/4] cargo audit (supply-chain CVE scan)"
+banner "==> [4/5] cargo audit (supply-chain CVE scan)"
 if command -v cargo-audit >/dev/null 2>&1; then
     # Run cargo-audit against EVERY tracked Cargo.lock (root and
     # ebpf/) — the same surface CI owns, so the local gate can never
@@ -97,6 +104,22 @@ if command -v cargo-audit >/dev/null 2>&1; then
 else
     echo "    WARNING  cargo-audit not installed, skipping security scan."
     echo "    Install with:  cargo install cargo-audit"
+    echo "    Then re-run:   ./scripts/build.sh check-all"
+fi
+
+banner "==> [5/5] cargo deny (the graph gate)"
+if command -v cargo-deny >/dev/null 2>&1; then
+    # --locked is a global flag on cargo-deny: the gate reads the
+    # committed lockfile and never resolves a fresh one mid-verdict.
+    # advisories (yanked), bans (the serde family tripwire,
+    # wildcards), sources (crates.io-only) — deny.toml is the law's
+    # home. The detached ebpf/ workspace is resolved by a different
+    # law: scripts/gates/check-dep-bans.sh (gate-keepers section 8).
+    (cd "$WORKSPACE_ROOT" && cargo deny --locked check advisories bans sources)
+    echo "    OK  the graph shape holds."
+else
+    echo "    WARNING  cargo-deny not installed, skipping the graph gate."
+    echo "    Install with:  cargo install cargo-deny"
     echo "    Then re-run:   ./scripts/build.sh check-all"
 fi
 

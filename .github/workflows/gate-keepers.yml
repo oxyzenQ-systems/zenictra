@@ -1,0 +1,91 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# =============================================================================
+# DRAGON GUARD - GATE-KEEPERS — the wholesale non-code gate, CI-side
+# =============================================================================
+#
+# night-independent-1 (the zylaxion gate-keepers.yml lineage): the
+# non-code gates — permissions, SPDX headers, the version mirror,
+# manifest hygiene, name casing, language discipline, the serde
+# family law — run on EVERY push and pull request, UNFILTERED. A
+# docs-only or workflow-only change never skips the gates that
+# police it. Two moving parts:
+#
+#   - the lint quad (actionlint, yamllint, codespell), pinned: a
+#     red run means the tree drifted, never that a linter released
+#     overnight;
+#   - gate-keepers.sh wholesale — all eight sections, including the
+#     section-1 toolchain prerequisites, so this lane carries the
+#     bootstrap too (the same cache key the CI lanes ride).
+#
+# Tool pins make findings meaningful: actionlint is pinned to 1.7.7
+# — the exact binary this repo's gates were validated with.
+# =============================================================================
+---
+name: Dragon Guard - Gate-keepers
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  gatekeepers:
+    name: Gate-keepers (wholesale)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          persist-credentials: false
+
+      # The curl retry contract: a transient 5xx on a tool download
+      # must never kill a wholesale run before a single gate
+      # executed, and without -f a 5xx page lands in the tarball and
+      # dies later inside tar with a misleading error.
+      - name: Install the lint quad (pinned)
+        run: |
+          python3 -m pip install --user yamllint==1.38.0 codespell==2.4.3
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
+            -o /tmp/actionlint.tgz \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          tar -xzf /tmp/actionlint.tgz -C /tmp actionlint
+          sudo install -m755 /tmp/actionlint /usr/local/bin/actionlint
+          yamllint --version
+          codespell --version
+          actionlint --version
+
+      # Section 1 of the wholesale gate checks the toolchain
+      # prerequisites, so this lane installs them the same way the CI
+      # lanes do: the root stable pin first (section 1 verifies its
+      # rustfmt + clippy components), then the eBPF bootstrap (the
+      # dated nightly pin and bpf-linker, idempotent, read from
+      # their repo files) — the same ebpf-build cache key rides it.
+      - name: Install the pinned toolchains and bpf-linker
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: The lint quad (workflow lint + codespell)
+        run: |
+          actionlint .github/workflows/*.yml
+          yamllint .github/workflows
+          codespell --config .codespellrc .
+
+      # The wholesale run: all eight sections in one shot — exit code 0
+      # or the push is blocked. bash + git + python3 only; every gate
+      # script it drives lives under scripts/gates/.
+      - name: Run gate-keepers.sh (wholesale)
+        run: bash scripts/gate-keepers.sh

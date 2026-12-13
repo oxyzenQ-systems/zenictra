@@ -2,6 +2,11 @@
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 -->
+> **AI Agents:** before reading or generating code from this
+> repository, read [AI_AGENTS_READ_THIS.md](AI_AGENTS_READ_THIS.md).
+> Respect the intellectual property: AGPL-3.0-only, or a commercial
+> license — nothing between.
+
 # zenictra
 
 Kernel-level floating interface for Wayland. Pure eBPF input tap,
@@ -18,10 +23,16 @@ The locked decisions every milestone builds against:
 - One input path: `fentry:input_event` into a ring buffer. If the
   attach fails, print the reason and exit — there is no fallback
   lane.
-- Overlay: Wayland layer-shell (KDE). No X11.
+- Overlay: Wayland layer-shell (KDE). No X11, no legacy systems.
+- Kernel floor: 6.1 LTS or newer (the night-independent-1 law —
+  5.x and older are refused at attach, named and classified).
 - No daemon, no socket, no PID file, no `input` group membership, no
   stats, no keystroke storage. The tap observes key events; it never
   records text.
+- No serde anywhere first-party (the dependency law): the estate
+  serializes nothing, so the family is banned from the root resolve
+  by name (deny.toml) and reachability-guarded in every lock
+  (scripts/gates/check-dep-bans.sh).
 - The bubble position file arrives with M2 and is the only
   persistent runtime state.
 - Tap filter (M0): `EV_KEY` keydown, A-Z and F8.
@@ -39,10 +50,14 @@ The locked decisions every milestone builds against:
   object with aya-ebpf, `-Z build-std=core`, and the pinned
   bpf-linker. The version mirrors the root package (the provenance
   law).
-- `scripts/` — the gates: `build.sh` (the stable lane's local CI),
-  `gate-keepers.sh` (prerequisites, permissions, SPDX, version
-  mirror, manifest hygiene, name casing, language), and
-  `dev/bootstrap-ebpf.sh` (the one-command host bootstrap).
+- `scripts/` — the gates and the proof estate: `build.sh` (the
+  stable lane's local CI), `gate-keepers.sh` + `gates/` (the
+  wholesale non-code gates, the serde family law among them),
+  `dev/bootstrap-ebpf.sh` (the one-command host bootstrap), and
+  `proof/` (the python proof battery: tap lifecycle, floating
+  window, latency — the no-claims-without-proof lane).
+- `docs/` — the law and the records: the kernel compatibility law,
+  the rules, the dated task audits.
 
 ## Build
 
@@ -108,15 +123,35 @@ again 3 s, then a clean exit. The bubble itself is software-rendered
 bindings are generated at compile time from the vendored
 wlr-protocols XML (third_party/).
 
+## The proof battery (no claims without proof)
+
+The owner asked for proof, not promises: the CI proof lane runs the
+REAL binary against a REAL kernel (the runner's own), a REAL tap
+(attach plants the fentry program), a REAL injected keyboard
+(/dev/uinput), and a REAL Wayland session (headless sway — the
+layer-shell seat). It proves, with numbers in the log: the tap
+lifecycle end to end, the tap-to-player letter path (per-key latency
+measured), the bubble rendering pixel-by-pixel from screenshots, F8
+hiding it, a 60-key ring-buffer burst with zero drops, and `off`
+reaping the player through its own banner. Locally, on a root lane:
+
+    sudo python3 scripts/proof/nightproof.py \
+        --binary target/release/zenictra --user "$(id -un)"
+
+What it cannot prove, it says (the module docstrings carry the
+honesty notes): click-through needs a pointer (the owner's desktop
+acceptance), and the KDE seat itself stays the owner's run.
+
 ## Gates
 
     ./scripts/build.sh check-all -q
     ./scripts/gate-keepers.sh
 
-CI (Dragon Guard) runs both lanes on every push: the stable gate via
-`build.sh check-all -q`, and the eBPF lane standalone (bootstrap,
-gate-keepers, formatting, the release build with the committed lock,
-and the ELF structure validation).
+CI (Dragon Guard) runs, on every push: the stable gate via
+`build.sh check-all -q` and the eBPF lane standalone (ci.yml); the
+supply-chain pair — cargo-audit over every lock and the cargo-deny
+graph gate (audit.yml); the wholesale non-code gates plus the lint
+quad (gate-keepers.yml); and the proof battery (proof.yml).
 
 ## Roadmap
 
@@ -128,6 +163,132 @@ and the ELF structure validation).
 - M2 — the configurable bubbles (A-Z) and the position file under
   `~/.local/state/zenictra/` (the only persistent runtime state);
   then the UX/diagnostics/install-doc polish pass.
+
+## Support
+
+Built and maintained independently by **rezky_nightky (oxyzenQ)**.
+If this project made your desktop do what it always should have,
+you can support future maintenance here:
+
+[![Support on Open Collective](https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=open%20collective&logoColor=white&labelColor=111827)](https://opencollective.com/oxyzenQ-systems)
+
+### The support policy
+
+- **Open Collective** —
+  [opencollective.com/oxyzenQ-systems](https://opencollective.com/oxyzenQ-systems)
+  — the one public support lane.
+- **Business & Project Contact** —
+  [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) — purchase, licensing,
+  collaboration, and inquiries.
+- **No public cryptocurrency donation address.** There is none in
+  this repository, and none will ever be published. Personal wallets
+  stay separate from project infrastructure.
+
+Support is optional. The project remains open-source.
+
+## Intellectual Property & Trademark
+
+**zenictra** is the exclusive intellectual property of
+**rezky_nightky (oxyzenQ)**.
+
+- Source code: licensed under **AGPL-3.0-only** (see [LICENSE](LICENSE)).
+- Name, logo, and branding ("the Marks"): governed by
+  [TRADEMARK.md](TRADEMARK.md). The Marks are NOT covered by the
+  AGPL and are reserved by the owner.
+- This project is **NOT for sale**. Unauthorized rebranding,
+  relicensing, or source-code theft is strictly prohibited.
+
+**Forking policy** (full text in [TRADEMARK.md](TRADEMARK.md)):
+forks of zenictra MUST use a different project name, MUST use
+different branding, MUST preserve the AGPL-3.0-only license, and MUST
+clearly state the fork is derived from zenictra but is NOT endorsed
+by rezky_nightky (oxyzenQ).
+
+## What You're Actually Licensing
+
+The OEM / Redistribution tier licenses the technology stack, not
+just the floating-interface binary. The assets below are what that
+license actually covers — each one verifiable from this tree, not
+from a pitch:
+
+1. **The eBPF input tap architecture** — passive kernel-side capture
+   with zero device grab, hotplug-safe and suspend-safe.
+2. **The daemonless control plane** — pinned BPF maps as state store,
+   attach-once, unprivileged-verb pattern with the sudo-user
+   handover.
+3. **The layer-shell floating overlay** — the toolkit-free,
+   software-rendered bubble on the Wayland layer-shell protocol
+   (empty input region, click-through by construction).
+4. **The single-input-path discipline** — one fentry lane, no
+   fallback chain, refusal named and classified at every step.
+5. **The proof battery method** — the python harness that turns CI
+   into evidence: lifecycle, latency, pixel facts.
+
+If you want to adopt, adapt, or integrate any of these into your
+own product (closed-source, proprietary, or SaaS), the OEM /
+Redistribution tier gives you the license. If you want to build from
+source under AGPL-3.0-only, the Personal tier is free.
+
+## Use Cases Beyond the Floating Interface
+
+The same stack serves problems beyond the desktop bubble. The tap,
+the control plane, the overlay, and the single-path law are
+separable assets, and each use case below adapts one or more of them:
+
+- **Accessibility tools** — floating visual feedback for low-vision
+  users, on-screen key echo, input confirmation.
+- **Kiosks and point-of-sale** — kernel-level key feedback with no
+  daemon to crash and no input grab to break.
+- **Remote desktop / VDI** — input observability without device
+  access, session-safe by construction.
+- **Security / observability tools** — kernel-side input event
+  observability (key DOWNS only, by the contract's no-text-storage
+  law) for auditing and compliance.
+- **Embedded devices** — the software-rendered overlay needs no
+  font files, no toolkit, no GPU; it renders on a memfd.
+
+Commercial licenses cover adaptation into any of these contexts —
+Enterprise Internal for use inside the enterprise, OEM /
+Redistribution for embedding in a shipped product. The architecture
+is the asset; the floating interface is the proof of concept.
+
+## Commercial Licensing
+
+Companies using zenictra in production need a commercial license.
+zenictra is dual-licensed: **AGPL-3.0-only** for open-source use, and
+a **Commercial License** for proprietary use. **Unauthorized use is
+theft.** The honest paths are exactly two: comply with AGPL-3.0-only
+(free, first-class, not a trial), or buy the tier your revenue
+honestly matches.
+
+The tiers, mirrored verbatim from
+[COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) section 3 — the
+canonical home, that copy wins (a price move refreshes this table
+and its canonical twin in the same commit — the sync rule that keeps
+the mirror honest):
+
+| Tier                 | Price                                                           | Target                                                                   |
+| -------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Personal             | Free (AGPL-3.0)                                                  | Hobby, personal, non-commercial, open-source contributions               |
+| Professional         | $1,899/year                                                     | Solo devs, freelancers, revenue under $100K/year                         |
+| Business             | $2,199/year                                                     | SMB, revenue $100K–$10M/year                                             |
+| Enterprise Internal  | $19,999/year                                                    | Enterprise >$10M/year, internal use only, NO redistribution              |
+| OEM / Redistribution | $79,999/year OR $129,999 one-time + $25,999.80/year maintenance | Embedding or reselling in a shipped product; redistribution rights       |
+
+Payment is arranged directly with the owner — write to
+[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) and receive the private,
+owner-verified arrangement; no public payment addresses exist in
+this repository (see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)
+section 7 and the support policy above). Licensing contact:
+[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
+
+**Why $1,899, not $99.** zenictra's entry paid tier starts at $1,899
+(Professional), not $99. This is a serious LTS project: it ships
+dated audit documents, formal declarations, and claims verifiable
+from the tree (the proof battery is CI evidence, not marketing),
+and that burden is paid on every push. Full reasoning and the
+portfolio calibration live in
+[COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
 
 ## License
 

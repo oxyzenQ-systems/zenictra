@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# =============================================================================
+# DRAGON GUARD - SECURITY AUDIT — the supply-chain watch
+# =============================================================================
+#
+# night-independent-1 (the zylaxion audit.yml lineage, sized to
+# zenictra's two-lock estate): the supply-chain verdict moves out of
+# build.sh's advisory steps into its own scanner workflow, on every
+# push and pull request — the estate's unfiltered posture (no path
+# filter, no branch filter; a manifest-adjacent change the globs
+# never named — a vendored lock, a workspace split — could ride
+# straight past a filtered scanner). No schedule: the test lanes
+# wake on commits alone.
+#
+# Two scanners, two axes:
+#   - cargo-audit (the CVE axis): --deny warnings over EVERY tracked
+#     Cargo.lock (root + ebpf/), the same surface build.sh's [4/5]
+#     advisory step and the dep-ban gate read — so the lanes can
+#     never split their verdict on a sibling lock.
+#   - cargo-deny (the GRAPH axis, deny.toml at the root): the
+#     poisoned-patch class the CVE watch cannot catch on day zero —
+#     a hostile release with no advisory entry yet — is answered on
+#     the graph-shape axis: crates.io-only sources, yanked releases
+#     denied, wildcard requirements refused, and the serde family
+#     tripwire (the night-independent-1 law: the root resolve is
+#     banned from the family BY NAME).
+#
+# The local gate (build.sh check-all) runs both as advisory steps
+# (soft skip when the binary is absent); THIS lane owns the hard
+# verdict. The ebpf/ workspace's passenger family (aya-ebpf ->
+# aya-build -> cargo_metadata) is guarded by a different law —
+# scripts/gates/check-dep-bans.sh in the Gate-keepers lane.
+# =============================================================================
+---
+name: Dragon Guard - Security Audit
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  audit:
+    name: Supply-chain CVE scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        run: rustup default stable
+
+      - name: Install cargo-audit
+        # Pinned: the scanner is part of the verdict, and its CLI is a
+        # contract (--deny warnings; 0.23 reshaped the flags once
+        # already) — a bump is deliberate.
+        run: cargo install cargo-audit --locked --version 0.23.0
+
+      - name: Run cargo audit
+        # Every tracked lock, fail-fast: the first red lock stops the
+        # step with the lockfile named in the echo right above it.
+        run: |
+          while IFS= read -r -d '' lock; do
+            echo "cargo audit: ${lock}"
+            cargo audit --deny warnings --file "${lock}"
+          done < <(git ls-files -z -- '*Cargo.lock')
+
+  deny:
+    name: Supply-chain graph gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        run: rustup default stable
+
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --locked
+
+      - name: Run cargo deny
+        # --locked is a global flag on cargo-deny: the gate reads the
+        # committed lockfile and never resolves a fresh one
+        # mid-verdict. advisories (yanked), bans (the serde family
+        # tripwire, wildcards), sources (crates.io-only).
+        run: cargo deny --locked check advisories bans sources

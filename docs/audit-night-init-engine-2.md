@@ -224,3 +224,16 @@ real findings, not flakes:
 
 Both lanes are green on the fix commit (28ffad4): `build.sh
 check-all -q` and `eBPF tap build` both report success.
+
+## Postscript (night-independent-1, 2026-12-13)
+
+The floor this audit records as 5.15 was raised to 6.1 by
+night-independent-1 (the owner's law: no 5.x, no legacy systems).
+The 5.15 references above are this document's contemporaneous
+record; the living law is docs/KERNEL_COMPATIBILITY.md. Two of this
+document's deferred items also resolved there: deny.toml /
+cargo-deny landed (the serde family law), and the owner's
+M0 acceptance gains a CI sibling — the proof battery
+(scripts/proof/, the Dragon Guard - Proof lane) runs the same
+lifecycle against a real kernel, a real uinput keyboard, and a
+headless sway seat on every push.

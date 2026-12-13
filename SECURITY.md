@@ -1,0 +1,61 @@
+<!--
+  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+-->
+# zenictra Security Policy
+
+zenictra attaches into the kernel and observes input events. That
+sentence carries the whole security posture: this document states the
+contract, what the tool refuses to do by design, and how to report.
+
+## The security contract
+
+These are the project's locked laws (README, "Project contract") —
+they are security decisions, not conveniences:
+
+- **Passive tap, zero device access.** The eBPF program hooks
+  `fentry:input_event` and observes key events in a ring buffer. It
+  never opens `/dev/input/event*`, never grabs a device, never
+  writes into the input stream (until M1's uinput lane — and that
+  lane is a separate, explicit, user-visible virtual device).
+- **Key DOWNS only, no text storage.** The in-kernel filter admits
+  `EV_KEY` keydowns of A-Z and F8 — the observation domain. There is
+  no keystroke buffer, no stats map, no persistence of anything
+  observed. The bubble position file (M2, under
+  `~/.local/state/zenictra/`) is the only runtime state the
+  project will ever carry.
+- **No daemon, no socket, no PID file.** Nothing for an attacker to
+  talk to. The lifecycle is verbs (`attach`/`on`/`off`/`detach`),
+  the state lives in pinned BPF maps owned by the kernel.
+- **One input path, no fallback chain.** If `fentry:input_event`
+  cannot attach (kernel below the 6.1 floor, lockdown active, BTF
+  missing, bpffs unmounted), attach names the exact reason and
+  exits. There is no silent downgrade lane that would quietly
+  weaken the tap's posture.
+- **Unprivileged verbs are read-mostly.** `on`/`off`/`status` open
+  the pinned maps; `attach` hands the pins to the invoking sudo
+  user. The player needs no privileges, no `input` group, no
+  udev rules.
+- **No telemetry, no network.** The binary contacts nobody. CI
+  fetches toolchains; the product does not.
+
+## Kernel prerequisites (the honest refusals)
+
+- Linux **6.1 LTS or newer** (the night-independent-1 law; 5.x and
+  older are refused — no legacy systems).
+- `CONFIG_DEBUG_INFO_BTF=y` (the fentry lane resolves its target
+  from `/sys/kernel/btf/vmlinux`).
+- bpffs mounted at `/sys/fs/bpf`.
+- Lockdown not active in a mode that blocks BPF program load
+  (integrity/confidentiality both refuse, named honestly).
+
+## Reporting a vulnerability
+
+Email **[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me)** with
+"zenictra security" in the subject. Include the commit SHA you
+audited and a reproduction. Reports are answered in the order they
+arrive; a fix lands with the normal gates (the full battery runs on
+every push — the proof lane included) and credit in the change log
+unless you ask to stay anonymous.
+
+**Do not open public issues for unconfirmed vulnerabilities.**

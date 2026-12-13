@@ -23,8 +23,10 @@
 //! ## The pre-flight
 //!
 //! Before anything loads, the kernel facts are probed and classified:
-//! root privileges, the 5.15 kernel floor, the lockdown posture, the
-//! bpffs mount, and readable vmlinux BTF. Each refusal names the
+//! root privileges, the 6.1 kernel floor (the night-independent-1
+//! law: no 5.x and no legacy kernels — the 6.1 LTS line is the
+//! floor), the lockdown posture, the bpffs mount, and readable
+//! vmlinux BTF. Each refusal names the
 //! exact fix, the same verdicts the hardening pass re-checks.
 //!
 //! ## Ownership model
@@ -93,7 +95,7 @@ pub struct KeyRingEvent {
 pub enum AttachError {
     /// Attach needs root; the invoking user is not root.
     NotRoot,
-    /// The running kernel is below the 5.15 floor.
+    /// The running kernel is below the 6.1 floor.
     KernelTooOld { release: String },
     /// Kernel lockdown is active in a mode that blocks BPF program
     /// load.
@@ -127,8 +129,8 @@ impl core::fmt::Display for AttachError {
             ),
             AttachError::KernelTooOld { release } => write!(
                 f,
-                "kernel {release} is below the 5.15 minimum — zenictra is eBPF-only, \
-                 upgrade the kernel"
+                "kernel {release} is below the 6.1 minimum — zenictra is eBPF-only, \
+                 upgrade the kernel (no 5.x, no legacy systems)"
             ),
             AttachError::LockdownActive => write!(
                 f,
@@ -392,14 +394,14 @@ pub fn kernel_release() -> Option<String> {
         .map(|s| s.trim().to_string())
 }
 
-/// The 5.15 floor verdict: `Some(classified refusal)` when the kernel
-/// is too old or the release is unreadable, `None` when the floor
-/// holds.
+/// The 6.1 floor verdict (the night-independent-1 law): `Some(classified
+/// refusal)` when the kernel is too old or the release is unreadable,
+/// `None` when the floor holds.
 pub fn kernel_floor_verdict(release: Option<&str>) -> Option<AttachError> {
     let Some(release) = release else {
         return Some(AttachError::Unknown {
             detail: "kernel release is not readable from /proc/sys/kernel/osrelease — the \
-                     5.15 floor cannot be verified"
+                     6.1 floor cannot be verified"
                 .to_string(),
         });
     };
@@ -414,7 +416,7 @@ pub fn kernel_floor_verdict(release: Option<&str>) -> Option<AttachError> {
             release: release.to_string(),
         });
     };
-    if (major, minor) < (5, 15) {
+    if (major, minor) < (6, 1) {
         return Some(AttachError::KernelTooOld {
             release: release.to_string(),
         });

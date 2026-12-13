@@ -25,6 +25,9 @@
 #      ZENICTRA_* identifier family is the only exception)
 #   7. Language discipline (English-only tree: non-Latin script sweep
 #      + emoji sweep over every tracked file)
+#   8. Dependency bans (the serde family law across every tracked
+#      Cargo.lock — scripts/gates/check-dep-bans.sh; reachability-
+#      guarded, no first-party serde anywhere)
 #
 # Usage:
 #   bash scripts/gate-keepers.sh
@@ -63,8 +66,8 @@ section_fail() {
     fail=1
 }
 
-# ── [1/7] Build prerequisites ───────────────────────────────────────────────
-echo "==> [1/7] build prerequisites"
+# ── [1/8] Build prerequisites ───────────────────────────────────────────────
+echo "==> [1/8] build prerequisites"
 
 STABLE_PIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' rust-toolchain.toml | head -n 1)"
 EBPF_PIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' ebpf/rust-toolchain.toml | head -n 1)"
@@ -110,8 +113,8 @@ fi
 [ "$fail" -eq 0 ] && ok "[1] stable ${STABLE_PIN} (rustfmt, clippy), ebpf ${EBPF_PIN} (rust-src, rustfmt), bpf-linker ${BPF_LINKER_VERSION}: all present"
 [ "$fail" -ne 0 ] && echo -e "${YELLOW}[gate-keepers]${NC} [1] run ./scripts/dev/bootstrap-ebpf.sh and re-run this gate." >&2
 
-# ── [2/7] File permissions (644/755, shebang parity) ────────────────────────
-echo "==> [2/7] file permissions (644/755)"
+# ── [2/8] File permissions (644/755, shebang parity) ────────────────────────
+echo "==> [2/8] file permissions (644/755)"
 
 while IFS= read -r line; do
     meta="${line%%$'\t'*}"
@@ -142,12 +145,12 @@ done < <(git ls-files -s)
 
 [ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang"
 
-# ── [3/7] SPDX headers ──────────────────────────────────────────────────────
-echo "==> [3/7] SPDX headers"
+# ── [3/8] SPDX headers ──────────────────────────────────────────────────────
+echo "==> [3/8] SPDX headers"
 
 while IFS= read -r -d '' path; do
     case "$path" in
-    *.rs | *.toml | *.sh | *.yml | *.yaml | *.md) ;;
+    *.rs | *.toml | *.sh | *.yml | *.yaml | *.md | *.py) ;;
     *) continue ;;
     esac
     case "$path" in
@@ -164,8 +167,8 @@ done < <(git ls-files -z)
 
 [ "$fail" -eq 0 ] && ok "[3] SPDX headers: present on every code/config/doc file"
 
-# ── [4/7] Version mirror + MSRV pairing ─────────────────────────────────────
-echo "==> [4/7] version mirror"
+# ── [4/8] Version mirror + MSRV pairing ─────────────────────────────────────
+echo "==> [4/8] version mirror"
 
 ROOT_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
 EBPF_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' ebpf/Cargo.toml | head -n 1)"
@@ -181,8 +184,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[4] version mirror intact (${ROOT_VERSION}) and MSRV pairing intact (${RUST_VERSION})"
 
-# ── [5/7] Manifest hygiene ───────────────────────────────────────────────────
-echo "==> [5/7] manifest hygiene"
+# ── [5/8] Manifest hygiene ───────────────────────────────────────────────────
+echo "==> [5/8] manifest hygiene"
 
 expect() {
     # expect <file> <key> <expected value>
@@ -205,8 +208,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[5] manifests: package names, bin name, and repository URLs all name this tree"
 
-# ── [6/7] Name casing ───────────────────────────────────────────────────────
-echo "==> [6/7] name casing"
+# ── [6/8] Name casing ───────────────────────────────────────────────────────
+echo "==> [6/8] name casing"
 
 # The patterns are assembled from halves so this gate's own source
 # never matches itself.
@@ -228,8 +231,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[6] the project name is lowercase in every context"
 
-# ── [7/7] Language discipline ───────────────────────────────────────────────
-echo "==> [7/7] language discipline (English-only tree)"
+# ── [7/8] Language discipline ───────────────────────────────────────────────
+echo "==> [7/8] language discipline (English-only tree)"
 
 python3 - <<'PYEOF'
 import subprocess
@@ -282,6 +285,19 @@ PYEOF
 [ $? -ne 0 ] && fail=1
 
 [ "$fail" -eq 0 ] && ok "[7] language: every tracked file stays inside the English/Latin palette, no emoji"
+
+# ── [8/8] Dependency bans (the serde family law) ─────────────────────────────
+echo "==> [8/8] dependency bans (the serde family law)"
+
+# night-independent-1: the owner's family law, enforced. Root lock
+# banned outright, ebpf lock admitted only through the guarded
+# upstream chain (aya-ebpf -> aya-build -> cargo_metadata) — the
+# reachability discipline lives inside the gate script.
+if bash scripts/gates/check-dep-bans.sh; then
+    ok "[8] dependency bans: no first-party serde anywhere in the lock estate"
+else
+    section_fail 8 "the serde family law was violated — see the findings above"
+fi
 
 # ── Verdict ─────────────────────────────────────────────────────────────────
 if [ "$fail" -ne 0 ]; then

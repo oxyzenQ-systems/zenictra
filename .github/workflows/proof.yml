@@ -1,0 +1,112 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# =============================================================================
+# DRAGON GUARD - PROOF — the runner-host battery, the owner's no-3
+# =============================================================================
+#
+# night-independent-1 (the owner's explicit ask): PROOF that zenictra
+# runs, before the owner ever tries it on the local machine — the
+# opposite of a gimmick claim. This lane runs the REAL binary
+# against REAL seats, on every push:
+#
+#   - a REAL kernel: the runner's own (6.8-class, above the 6.1
+#     floor the loader enforces);
+#   - a REAL tap: `sudo zenictra attach` plants the fentry:input_event
+#     program, pins the control plane, hands the pins to the user;
+#   - a REAL injected keyboard: /dev/uinput emits keydowns that ride
+#     the kernel's input_event() — the exact function the tap hooks;
+#   - a REAL Wayland session: headless sway (the layer-shell seat),
+#     and the player's bubble rendered onto it, proven by screenshots
+#     decoded and compared pixel-by-pixel in pure python;
+#   - MEASURED performance: per-key tap->player latency and a 60-key
+#     ring-buffer burst, every number in the log.
+#
+# The battery's own honesty law: every row states the fact it proved
+# (PROOF-RESULT sentinel lines, PROOF-VERDICT rollup), and what it
+# cannot prove it says so in the module docstrings (click-through
+# needs a pointer; the KDE seat itself stays the owner's desktop
+# acceptance). The battery lives in scripts/proof/ — python3 stdlib
+# only, no pip lane, no evdev dependency.
+#
+# Runner facts this lane depends on: passwordless sudo, kernel with
+# BTF (ubuntu-24.04 carries it), the uinput module, and apt carrying
+# sway + grim (universe). Every failure mode is a named verdict in
+# the log — never a silent skip.
+# =============================================================================
+---
+name: Dragon Guard - Proof
+
+"on":
+  push:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  proof:
+    name: python proof battery (tap + bubble + perf)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.ref }}
+          persist-credentials: false
+
+      - name: Harden the runner DNS
+        run: |
+          # The estate recipe: the runner's Azure resolver serves
+          # dead answers for the ubuntu.com zones only — the public
+          # resolvers go IN FRONT of /etc/resolv.conf so every
+          # network consumer downstream (the apt lane below, the
+          # bootstrap, the crates.io fetches) heals.
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      - name: Install the compositor seats (sway, grim) and uinput
+        run: |
+          APT_OPTS="-o Acquire::Retries=5 -o Acquire::http::Timeout=45"
+          sudo apt-get "${APT_OPTS}" update
+          sudo apt-get "${APT_OPTS}" install -y sway grim
+          sway --version
+          grim --version
+          sudo modprobe uinput
+          test -e /dev/uinput && echo "uinput: present"
+
+      - name: Restore the eBPF build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-${{ runner.os }}-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-${{ runner.os }}-
+
+      - name: Install the pinned toolchains and bpf-linker
+        run: |
+          # The root lane's pin (gate-keepers section 1 verifies it):
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          # The eBPF prerequisites — the root build stages the tap
+          # object via build.rs (the nested nightly lane):
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build the release binary (embeds the tap object)
+        run: cargo build --release --locked
+
+      - name: Run the proof battery (root lane)
+        run: |
+          sudo python3 scripts/proof/nightproof.py \
+            --binary target/release/zenictra --user runner

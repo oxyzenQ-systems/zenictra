@@ -16,3 +16,9 @@ script) is recorded in
 [audit-night-init-engine-2.md](audit-night-init-engine-2.md) together
 with the owner's on-host acceptance checklist. The project contract
 lives in the README.
+
+The total infra pass (kernel floor 6.1, the serde family law, the
+supply-chain CI pair, the proof battery) is recorded in
+[audit-night-independent-1.md](audit-night-independent-1.md); the
+living laws are [RULES.md](RULES.md) and
+[KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md).

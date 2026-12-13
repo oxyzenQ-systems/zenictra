@@ -35,15 +35,21 @@ fn the_control_slots_mirror_the_kernel_side() {
 
 #[test]
 fn the_kernel_floor_admits_the_floor_itself_and_every_newer_kernel() {
-    assert!(kernel_floor_verdict(Some("5.15.0-arch1-1")).is_none());
-    assert!(kernel_floor_verdict(Some("5.16.0")).is_none());
+    // The night-independent-1 law: the 6.1 LTS line is the floor —
+    // 6.1 admits, every newer 6.x/7.x admits, and the former M0-era
+    // 5.15 floor is now below it (no 5.x, no legacy systems).
+    assert!(kernel_floor_verdict(Some("6.1.0-arch1-1")).is_none());
+    assert!(kernel_floor_verdict(Some("6.8.0-1018-azure")).is_none());
     assert!(kernel_floor_verdict(Some("6.12.0-arch1-1")).is_none());
+    assert!(kernel_floor_verdict(Some("7.0.0-42-default")).is_none());
 }
 
 #[test]
 fn the_kernel_floor_refuses_older_kernels() {
-    let verdict = kernel_floor_verdict(Some("5.14.0"));
-    assert!(verdict.is_some(), "5.14 is below the 5.15 floor");
+    let verdict = kernel_floor_verdict(Some("6.0.0"));
+    assert!(verdict.is_some(), "6.0 sits below the 6.1 LTS floor");
+    assert!(kernel_floor_verdict(Some("5.15.0-97-generic")).is_some());
+    assert!(kernel_floor_verdict(Some("5.14.0")).is_some());
     assert!(kernel_floor_verdict(Some("5.10.0")).is_some());
     assert!(kernel_floor_verdict(Some("4.19.0")).is_some());
 }

@@ -1,0 +1,56 @@
+<!--
+  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+-->
+# Changelog
+
+Dated, honest, and owner-written. Versions are bumped by the owner
+only; the format follows the estate's free-form standard: what
+landed, what it proved, what it deliberately did not.
+
+## 0.1.0 (2026-12-13) — the M0 estate
+
+### night-independent-1 (2026-12-13) — the total infra pass
+
+- The kernel floor moved to 6.1 LTS (the owner's law: no 5.x, no
+  legacy systems) — the attach pre-flight, the tests, and every doc
+  now state the 6.1 floor.
+- The serde family law landed, enforced two ways: deny.toml (the
+  name tripwire on the root resolve) and
+  scripts/gates/check-dep-bans.sh (the reachability law over every
+  tracked lock; the ebpf lock's passengers ride upstream's
+  aya-build chain only — the documented carve-out).
+- The supply-chain pair in CI: audit.yml (cargo-audit over every
+  lock, cargo-deny graph gate) and build.sh's advisory [5/5]
+  cargo-deny step.
+- The wholesale non-code gate in CI: gate-keepers.yml (the lint quad
+  — actionlint, yamllint, codespell, pinned — plus the full
+  gate-keepers.sh, now 8 sections with the dep-ban law).
+- The proof battery: scripts/proof/ — the python harness that runs
+  the REAL binary against a REAL kernel, a REAL uinput keyboard,
+  and a REAL headless sway seat: the tap lifecycle, per-key latency
+  measurements, the bubble's pixel facts from screenshots, the F8
+  hide, a 60-key ring burst, and the off/detach cleanup. CI runs it
+  on every push (proof.yml).
+- The commercial and support estate, at portfolio parity:
+  COMMERCIAL_LICENSE.md with the published pricing ladder,
+  README's support/IP/licensing sections, SECURITY.md,
+  TRADEMARK.md, CONTRIBUTING.md, AI_AGENTS_READ_THIS.md, NOTICE,
+  FUNDING.yml (Open Collective).
+
+### night-init-engine-2 (2026-12-13) — the M0 vertical
+
+- The M0 terminal spike through the combined M0: the attach/on/off/
+  detach lifecycle with the fentry:input_event tap, the pinned
+  control plane (gate + player pid), the EV_KEY A-Z + F8 kernel
+  filter, the ring-buffer player with the terminal diagnostic lane,
+  and the layer-shell bubble as the product renderer (the overlay
+  spike landed separately first, as ordered). See
+  docs/audit-night-init-engine-2.md for the honest verification
+  matrix.
+
+### night-init-engine-1 (2026-12-13) — the pipeline
+
+- The build pipeline: the detached ebpf workspace on its dated
+  nightly pin, the bpf-linker staging, the bootstrap script, the
+  first gates and CI. See docs/audit-night-init-engine-1.md.

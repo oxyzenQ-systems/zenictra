@@ -105,3 +105,11 @@ Skipped, with reason:
 - The kprobe fallback program: the M0 loader chain.
 - deny.toml / cargo-deny: with the first real dependency estate.
 - The b3sum manifest digest tool: with the ebpf-prebuilt lane.
+
+## Postscript (night-independent-1, 2026-12-13)
+
+The dependency-estate items this audit deferred (deny.toml,
+cargo-deny) landed with night-independent-1 as the serde family
+law — see docs/audit-night-independent-1.md. The kprobe fallback
+item above was later superseded by the project contract itself
+(one fentry lane, no fallback chain), as audit-2 already records.

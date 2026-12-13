@@ -1,0 +1,48 @@
+<!--
+  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+-->
+# zenictra rules — the law inventory
+
+The laws this estate runs under, each with its enforcement seat.
+The README carries the contract narrative; this file is the
+inventory — one law, one line, one gate.
+
+## The product laws
+
+| Law | Enforcement |
+| --- | --- |
+| One input path: `fentry:input_event` -> ring buffer; no fallback chain | The loader has no second lane; the attach refusal vocabulary is the only alternative output |
+| Kernel floor 6.1 LTS; no 5.x, no legacy systems | `kernel_floor_verdict` (unit-pinned) + the attach pre-flight |
+| No X11, no legacy display lanes | The overlay is layer-shell only; there is no X11 code to drift back to |
+| Lifecycle verbs only: attach (root, once per boot), on/off (user), detach | `src/commands/` — there is no daemon to run instead |
+| The tap is passive: no device grab, no `/dev/input` access, no udev | The eBPF program never opens a device; M1's uinput lane is a separate explicit virtual device |
+| Key DOWNS only (A-Z, F8); no key text ever persisted | The in-kernel filter (`src/ebpf/filter.rs`) + the ring record shape; zero storage code exists |
+| The bubble position file (M2) is the ONLY runtime state | Nothing else writes to disk — an audit lane enforces it in the hardening pass |
+| Lockdown, BTF, bpffs refusals are classified and named | `AttachError` — every refusal names the cause and the fix |
+
+## The estate laws
+
+| Law | Enforcement |
+| --- | --- |
+| No serde anywhere first-party | deny.toml (root resolve, by name) + scripts/gates/check-dep-bans.sh (every lock, reachability) + gate-keepers section 8 |
+| crates.io-only sources; yanked denied; wildcards refused | deny.toml + audit.yml (the hard CI verdict) + build.sh [5/5] (the advisory local step) |
+| The stable/nightly boundary: the root lane never enters the nightly path | The detached ebpf workspace; `build.rs`'s nested lane is the only crossing, and it is env-cleaned and pinned |
+| Version mirror: root Cargo.toml version == ebpf version; MSRV == the stable pin | gate-keepers section 4 |
+| File modes: 644 everywhere, 755 only for shell scripts with shebangs | gate-keepers section 2 |
+| SPDX headers on every code/config/doc file | gate-keepers section 3 |
+| Manifests name this tree (package names, bin name, repository URL) | gate-keepers section 5 |
+| Lowercase zenictra everywhere (the ZENICTRA_* identifier family excepted) | gate-keepers section 6 |
+| English-only tree: Latin palette, no emoji | gate-keepers section 7 |
+| Pinned toolchains: stable 1.98.1 for the root, dated nightly for the ebpf crate | rust-toolchain.toml files + gate-keepers section 1 |
+| CI is unfiltered: every push burns every lane | The workflows carry no path filters |
+| Action pins are release-commit SHAs | The checkout/cache pins across the workflows |
+
+## The honesty laws
+
+| Law | Enforcement |
+| --- | --- |
+| No claims without proof — behavior changes ride the proof battery | .github/workflows/proof.yml runs scripts/proof/ on every push |
+| A row states the fact it proved, not a smiley | The Ledger discipline (pr_report.py) |
+| What a lane cannot prove, it says in its own docstring | The proof modules' honesty notes |
+| Audit docs are dated records — superseded laws get named, not silently rewritten | The KERNEL_COMPATIBILITY floor history section |
