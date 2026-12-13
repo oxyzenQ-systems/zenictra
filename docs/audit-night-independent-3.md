@@ -123,7 +123,7 @@ a real contract and each fix landing forward:
   occurrence verdicts on its own sha; an upstream-nonexistent sha
   is the UNKNOWN verdict, blocking in every mode).
 - `7f15d16` (the lint quad's two findings: SC2034's unused
-  variable, SC2012's ls-over-wc) → `35fab80` (the encoded-flags
+  variable, SC2012's ls-over-wc) -> `35fab80` (the encoded-flags
   leak: CARGO_ENCODED_RUSTFLAGS, which cargo prefers over the plain
   var, carried kani's --kani-compiler and the release matrix's
   x86-64-v3 into the nested eBPF lane; build.rs's env-cleaned
@@ -132,11 +132,11 @@ a real contract and each fix landing forward:
   reproducible chain went GREEN with the fix: byte-identical
   binaries on independent hosts.
 - `9c43524` (the orchestration law: the journey leaves the pins
-  planted) → the supermassive runner lane's seat batteries rode the
+  planted) -> the supermassive runner lane's seat batteries rode the
   planted pins; `098865e` (the takeover spawns instead of blocking,
   the idle pair compares the last keyed frame, the instruments
-  gained their voices) → `d85ddce` (the pin-plane facts ride the
-  failed spawn) → the runner lane went GREEN (the whole chaos:
+  gained their voices) -> `d85ddce` (the pin-plane facts ride the
+  failed spawn) -> the runner lane went GREEN (the whole chaos:
   journey, metrics, storm, idle, static, repro, BTF, drain).
 - The E2E kernel matrix: the 6.1 bookworm witness leg proved the
   whole chain LIVE on the first attempt — attach refusing with the
