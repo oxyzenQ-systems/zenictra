@@ -54,3 +54,15 @@ landed, what it proved, what it deliberately did not.
 - The build pipeline: the detached ebpf workspace on its dated
   nightly pin, the bpf-linker staging, the bootstrap script, the
   first gates and CI. See docs/audit-night-init-engine-1.md.
+
+### night-independent-1, the live verdict (2026-12-13, later)
+
+The proof lane (proof.yml) is green on the runner kernel after five
+live iterations that found and fixed: a grim presence-probe trap,
+the injector's uinput base letter ('U' read from the header), the
+bubble's two-queue split (the configure starved — the bubble never
+rendered), and the player's dangling wake-pipe fds (a recycled-fd
+spin that never exited on off). The standing verdict: 29 probes
+green, zero skips — tap lifecycle, injected letters (median latency
+0.0 ms, max 1.7 ms), the bubble pixel-proven (5024 px), F8 hidden
+(0 px residue), the 60-key burst (zero drops), off/detach clean.

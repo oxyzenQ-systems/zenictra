@@ -170,3 +170,55 @@ owner pushes with one command from the local clone:
 Then watch the five lanes (ci, ebpf-in-ci, audit, gate-keepers,
 proof) — first CI observation of the new lanes is the real
 acceptance run for everything this task built.
+
+## The CI verdict — the live acceptance (the task's own ask, delivered)
+
+The proof lane ran five times against the runner kernel (6.8-class,
+above the 6.1 floor); every round is a public Actions run. The
+iteration ledger, exactly as it happened:
+
+1. `7743577` — CI, Gate-keepers, Security Audit green; Proof red:
+   `grim 1.4` has no `--version` flag — the install step died at
+   the probe before modprobe ever ran. Fixed (presence probe).
+2. `5042a62` — the battery ran: the WHOLE tap lifecycle battery
+   passed live (14 rows), sway came up headless, the player started;
+   the injector crashed EINVAL and the player hung with its stderr
+   swallowed (DEVNULL — a battery design flaw, fixed).
+3. `d52f2f8` — the named-step errors landed: the crash was
+   `UI_SET_EVBIT ioctl` itself, and the hang dump showed the player
+   in state R with stime-dominant CPU and a clean output lane.
+4. `5900dca` — the root cause, read from
+   `include/uapi/linux/uinput.h`: `UINPUT_IOCTL_BASE` is `'U'`
+   (0x55), not `'u'` (0x75) — every computed ioctl number sat 0x20
+   off the kernel's constants. Fixed; the injector went green the
+   same run (10/10 letters, median 0.0 ms, burst 60/60) and the
+   remaining rows pinned two M0 product defects:
+   the bubble's two-queue split (the configure starved — 0 px) and
+   the player's dangling wake-pipe fds (the spin + the never-exit).
+5. `fde96d3` — **all four lanes green.** The Proof lane's verdict:
+
+       PROOF-VERDICT: PASS (29 probe(s), 0 skipped) — wall clock 5.3 s
+       the tap-to-player path is fast — median 0.0 ms, max 1.7 ms
+       the floating bubble renders on the compositor — 5024 px changed
+       F8 hides the bubble — 0 px differ from baseline
+       the ring buffer keeps every event under burst — 60/60, zero dropped
+       the player exits through its own banner — exit 0
+
+The two product defects the battery found are fixed in the tree
+(commit fde96d3's message carries the full mechanics), and the
+correction also lands the honest note: the local verification
+matrix above gained cargo-audit and cargo-deny as installed verdicts
+(both green locally) after the audit pass first wrote them as
+"not installed here" — the session installed them and re-ran.
+
+The CI observation obligation ("keep watch the CI until all
+passed/green") is met: every push's four lanes were observed to
+completion, and the standing state of `main` is four green lanes.
+
+## The push handoff (superseded)
+
+The session originally recorded a no-credentials handoff (a patch for
+the owner to apply). The owner then provided the PAT in-chat: the
+five pushes landed directly (`7743577` through `fde96d3`), each
+observed to completion. The earlier handoff text stands as the
+session's record of the credentialless stretch only.
