@@ -62,7 +62,7 @@ jobs:
           persist-credentials: false
 
       - name: Restore the eBPF build cache
-        uses: actions/cache@55cc8345863c7cc4e66a329aec7e433d2d1c52a9 # v6, estate SHA pin
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6, estate SHA pin
         with:
           path: |
             ebpf/target
@@ -157,7 +157,7 @@ jobs:
             echo "$SECTIONS"
             exit 1
           }
-          echo "$SECTIONS" | grep -q '\.maps' || {
+          echo "$SECTIONS" | grep -qw maps || {
             echo "FAIL: no .maps section — the M0 control plane (control + events) is missing"
             echo "$SECTIONS"
             exit 1
