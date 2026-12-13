@@ -63,3 +63,18 @@ fn the_kernel_floor_refuses_unparsable_releases_honestly() {
         "an unreadable release cannot be verified — the safe direction refuses"
     );
 }
+
+#[test]
+fn the_kernel_floor_reads_rc_shaped_releases_by_their_numeric_prefix() {
+    // A git-built rc kernel reports the two-part shape ("6.13-rc5",
+    // "6.13-rc5+" with LOCALVERSION_AUTO): the numeric prefix carries
+    // the verdict, a suffix never does.
+    assert!(kernel_floor_verdict(Some("6.13-rc5")).is_none());
+    assert!(kernel_floor_verdict(Some("6.13-rc5+")).is_none());
+    assert!(kernel_floor_verdict(Some("6.8-rc1")).is_none());
+    // The below-floor rc shape refuses exactly like its released twin.
+    assert!(kernel_floor_verdict(Some("5.15-rc4")).is_some());
+    // A digit-free component stays a refusal — the safe direction.
+    assert!(kernel_floor_verdict(Some("6.rc")).is_some());
+    assert!(kernel_floor_verdict(Some("rc.1")).is_some());
+}

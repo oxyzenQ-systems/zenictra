@@ -10,6 +10,20 @@ landed, what it proved, what it deliberately did not.
 
 ## 0.1.0 (2026-12-13) — the M0 estate
 
+### night-frontier-3 (2026-12-13) — the floor-verdict parse honesty
+
+- kernel_floor_verdict parsed each version component as a whole
+  u32, so a two-part rc release ("6.13-rc5" — the shape a git
+  build of the merge window reports) failed the parse and was
+  refused as "below the 6.1 minimum": a false claim about a
+  kernel above the floor, in the estate's own classified-refusal
+  vocabulary. Each component now reads by its leading digits —
+  the way the distro three-part shapes always parsed — and a
+  suffix can never change the verdict. Digit-free components
+  refuse exactly as before (the safe direction). The suite grew
+  36 -> 37, pinning the rc shapes, the below-floor rc shape,
+  and the digit-free refusals.
+
 ### night-frontier-2 (2026-12-13) — the stale-reference sweep
 
 - ebpf/Cargo.toml still promised "the kprobe fallback arrives

@@ -396,7 +396,11 @@ pub fn kernel_release() -> Option<String> {
 
 /// The 6.1 floor verdict (the night-independent-1 law): `Some(classified
 /// refusal)` when the kernel is too old or the release is unreadable,
-/// `None` when the floor holds.
+/// `None` when the floor holds. Each version component reads by its
+/// leading digits, so a git-built rc release ("6.13-rc5" — the two-part
+/// shape the merge window builds) gets the verdict of its line instead
+/// of a bogus below-floor refusal; a digit-free component still refuses,
+/// the safe direction.
 pub fn kernel_floor_verdict(release: Option<&str>) -> Option<AttachError> {
     let Some(release) = release else {
         return Some(AttachError::Unknown {
@@ -411,7 +415,7 @@ pub fn kernel_floor_verdict(release: Option<&str>) -> Option<AttachError> {
             release: release.to_string(),
         });
     };
-    let (Ok(major), Ok(minor)) = (major.parse::<u32>(), minor.parse::<u32>()) else {
+    let (Some(major), Some(minor)) = (component_number(major), component_number(minor)) else {
         return Some(AttachError::KernelTooOld {
             release: release.to_string(),
         });
@@ -422,6 +426,17 @@ pub fn kernel_floor_verdict(release: Option<&str>) -> Option<AttachError> {
         });
     }
     None
+}
+
+/// The numeric prefix of one dot-separated release component: the
+/// leading ASCII digits, so "13-rc5" reads 13 the same way "13" does — a
+/// suffix never changes the verdict. An empty or digit-free component is
+/// not a kernel version and answers `None` (the refusal lane).
+fn component_number(component: &str) -> Option<u32> {
+    let digits_end = component
+        .find(|c: char| !c.is_ascii_digit())
+        .unwrap_or(component.len());
+    component.get(..digits_end)?.parse::<u32>().ok()
 }
 
 /// True when kernel lockdown is active in a mode that blocks BPF
