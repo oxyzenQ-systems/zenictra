@@ -38,7 +38,13 @@ import time
 sys.dont_write_bytecode = True
 
 # ── The kernel ABI constants (linux/uinput.h, linux/input.h) ────────────────
-UI_IOCTYPE = ord("u")
+# UINPUT_IOCTL_BASE is 'U' (0x55) — capital U. The first live run
+# failed every uinput ioctl with EINVAL because this file carried
+# ord("u") (0x75): every computed number sat 0x20 off the kernel's
+# constants, the switch fell through to its default -EINVAL, and the
+# named-step errors pinpointed the first mismatching call. The ABI is
+# read from the header, not from memory.
+UI_IOCTYPE = ord("U")
 
 _IOC_NRBITS = 8
 _IOC_TYPEBITS = 8

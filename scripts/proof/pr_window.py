@@ -112,6 +112,12 @@ class _PlayerReader:
             if "player stopped" in "".join(self.text):
                 self.player_stopped.set()
 
+    def snapshot(self) -> str:
+        """The player's accumulated output, truncated — the hang's
+        own words (eprintln spam, a panic, or telling silence)."""
+        text = "".join(self.text)
+        return repr(text[-400:]) if text else "(no output beyond the banner lane)"
+
     def count_letters(self) -> int:
         return len(self.letters)
 
@@ -143,7 +149,9 @@ class _PlayerReader:
 def _player_diag() -> str:
     """The live kernel's answer to 'where is the player stuck': every
     zenictra/sudo process's state, wchan (the kernel function it sleeps
-    in), and pending/blocked signals. As root this sees everything."""
+    in), pending/blocked signals, and CPU time — the R-with-zero-wchan
+    shape of the first live runs named a busy loop, and utime puts a
+    number on it. As root this sees everything."""
     try:
         proc = subprocess.run(
             ["ps", "-eo", "pid,ppid,user,stat,wchan:26,cmd", "--no-headers"],
@@ -172,7 +180,15 @@ def _player_diag() -> str:
                     sig += " " + status_line.strip()
         except OSError:
             pass
-        blocked.append(f"pid {pid} wchan={wchan}{sig}")
+        cpu = ""
+        try:
+            # fields 14/15 of /proc/<pid>/stat: utime, stime (clock
+            # ticks) — the number that separates a spin from a sleep.
+            stat_fields = open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()
+            cpu = f" utime={int(stat_fields[11])} stime={int(stat_fields[12])}"
+        except (OSError, ValueError, IndexError):
+            pass
+        blocked.append(f"pid {pid} wchan={wchan}{cpu}{sig}")
     return " | ".join(f"{line.strip()}" for line in lines) + \
         " || " + " ; ".join(blocked) if lines else "(no matching processes)"
 
@@ -536,7 +552,8 @@ def _off_rows(
         else:
             ledger.fail_row(
                 "the player exits through its own banner",
-                f"the player never printed its stop banner — live state: {_player_diag()}",
+                f"the player never printed its stop banner — live state: {_player_diag()}"
+                f" — the player's own output so far: {reader.snapshot()}",
             )
         try:
             player.wait(timeout=10)

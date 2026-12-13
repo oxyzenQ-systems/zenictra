@@ -98,10 +98,17 @@ lane):
   refusal (rc 1, the honest shape), the unprivileged read-back,
   detach + residue + the idempotent second detach, 5 rapid cycles.
 - `pr_inject.py` — the uinput virtual keyboard (ioctls packed by
-  hand, ABI verified: input_event 24 B, uinput_user_dev 1116 B,
-  UI_SET_EVBIT 0x40047564, UI_SET_KEYBIT 0x40047565, DEV_CREATE
-  0x7501 — a first-cut NRBITS slip was caught and fixed BY the ABI
-  test, exactly why the test exists).
+  hand, ABI read from the kernel headers: input_event 24 B,
+  uinput_user_dev 1116 B, uinput_setup 92 B, UI_SET_EVBIT
+  0x40045564, UI_SET_KEYBIT 0x40045565, DEV_CREATE 0x5501 —
+  UINPUT_IOCTL_BASE is 'U', capital, 0x55). Two slips on the way
+  taught the lesson twice: the first-cut NRBITS=0 slip was caught
+  by the local ABI test, and the 'u'-vs-'U' base slip survived the
+  local "verification" because that check asserted the computed
+  values against themselves — a circular check proves nothing. The
+  live runner caught it (every uinput ioctl EINVAL — the kernel's
+  unknown-cmd fallthrough); the values are now read from
+  include/uapi/linux/uinput.h, not from memory.
 - `pr_png.py` — the pure-python PNG reader (all five filters, RGB/
   RGBA/gray, interlace refused loudly) + the region diff. Selftest
   validated 15 decode shapes against a real encoder roundtrip.
@@ -133,7 +140,8 @@ Verified for real, in this session, on this machine:
   filters + the diff arithmetic) against a real encoder
   roundtrip — the generator bug that produced the first failure
   was the TEST's, and the second failure was a real ABI slip in
-  pr_inject (fixed, re-verified).
+  pr_inject (fixed, re-verified — and then the live runner found
+  the deeper one the circular local check had blessed).
 - The proof modules import cleanly; the entry's refusal lanes
   smoke-tested (non-root refused, missing binary refused).
 - Syntax/lint surface: every .py AST-clean; the yml files carry
