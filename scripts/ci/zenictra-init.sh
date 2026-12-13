@@ -55,7 +55,13 @@ guest_exit() {
         # makes qemu exit with status 1 — the rc the workflow's boot
         # step accepts as the guest's deliberate exit, the MASS-*
         # sentinel lines being the verdict that matters.
+        # The serial console's drain window (the live finding: the
+        # final MASS-VERDICT line races the kernel's own panic output
+        # once the exit port fires, and the interleaved line fails the
+        # verdict step's grep - the relay must land cleanly before the
+        # trigger, on every leg, every boot).
         sync
+        sleep 2
         if [ -w /dev/port ]; then
                 echo -ne '\x00' > /dev/port 2>/dev/null \
                         && return 0
