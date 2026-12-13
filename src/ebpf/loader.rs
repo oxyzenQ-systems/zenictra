@@ -409,13 +409,21 @@ pub fn kernel_floor_verdict(release: Option<&str>) -> Option<AttachError> {
                 .to_string(),
         });
     };
-    let mut parts = release.split('.');
-    let (Some(major), Some(minor)) = (parts.next(), parts.next()) else {
+    // The manual scan (the verifier lane's own lesson, landed in the
+    // datapath: the iterator machinery's memory bombs are exactly what
+    // a bounded-model checker suffocates on, and the flattening costs
+    // the binary nothing). The FIRST dot splits major from minor; the
+    // minor reads its leading digits and stops — "6.13.5-generic"
+    // parses 13, "6.13-rc5" parses 13, the shapes the unit suite pins.
+    let bytes = release.as_bytes();
+    let Some(dot) = bytes.iter().position(|&b| b == b'.') else {
         return Some(AttachError::KernelTooOld {
             release: release.to_string(),
         });
     };
-    let (Some(major), Some(minor)) = (component_number(major), component_number(minor)) else {
+    let major = component_number(&release[..dot]);
+    let minor = component_number(&release[dot + 1..]);
+    let (Some(major), Some(minor)) = (major, minor) else {
         return Some(AttachError::KernelTooOld {
             release: release.to_string(),
         });
@@ -431,15 +439,25 @@ pub fn kernel_floor_verdict(release: Option<&str>) -> Option<AttachError> {
 /// The numeric prefix of one dot-separated release component: the
 /// leading ASCII digits, so "13-rc5" reads 13 the same way "13" does — a
 /// suffix never changes the verdict. An empty or digit-free component is
-/// not a kernel version and answers `None` (the refusal lane).
-/// `pub` for the verifier lane: the Kani harnesses prove the parse law
-/// over the whole symbolic digit space (the unit suite pins it by
-/// sample).
+/// not a kernel version and answers `None` (the refusal lane); a
+/// component whose digits overflow u32 answers `None` too (the parse
+/// lane's own safe direction). `pub` for the verifier lane: the Kani
+/// harnesses prove the parse law over the whole symbolic digit space
+/// (the unit suite pins it by sample).
 pub fn component_number(component: &str) -> Option<u32> {
-    let digits_end = component
-        .find(|c: char| !c.is_ascii_digit())
-        .unwrap_or(component.len());
-    component.get(..digits_end)?.parse::<u32>().ok()
+    let mut value: u32 = 0;
+    let mut digits = 0usize;
+    for &byte in component.as_bytes() {
+        if !(byte as char).is_ascii_digit() {
+            break;
+        }
+        value = value.checked_mul(10)?.checked_add(u32::from(byte - b'0'))?;
+        digits += 1;
+    }
+    if digits == 0 {
+        return None;
+    }
+    Some(value)
 }
 
 /// True when kernel lockdown is active in a mode that blocks BPF
