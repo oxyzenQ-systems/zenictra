@@ -81,7 +81,11 @@ jobs:
           sudo apt-get "${APT_OPTS}" update
           sudo apt-get "${APT_OPTS}" install -y sway grim
           sway --version
-          grim --version
+          # grim 1.4 has no --version flag — its getopt CLI rejects
+          # unknown options with exit 1, so presence is the check
+          # (the first live run caught this: the lane died at the
+          # version probe before modprobe ever ran).
+          command -v grim
           sudo modprobe uinput
           test -e /dev/uinput && echo "uinput: present"
 
