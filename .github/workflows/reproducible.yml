@@ -1,0 +1,148 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
+#
+# =============================================================================
+# Dragon Guard - Reproducible Release Chain (night-independent-3)
+# =============================================================================
+#
+# The claim: the published release bytes are the bytes an independent
+# host rebuilds from source — the "modified build without a trace"
+# class retires here. The lane is the two-host instrument:
+#
+#   host a and host b (independent runner nodes, cold caches, --locked
+#   deps, the SAME pinned recipe scripts/release/repro-build.sh) each
+#   build one pass and upload the binary; the verify job downloads
+#   both and `cmp`s them byte-for-byte. Byte-identical is the only
+#   passing verdict — sha equality is the claim, cmp is the proof.
+#
+# The recipe carries the determinism:
+#   - toolchain: rust-toolchain.toml (1.98.1) + the dated nightly and
+#     bpf-linker the nested eBPF staging needs (the bootstrap);
+#   - epoch: SOURCE_DATE_EPOCH = the HEAD commit timestamp;
+#   - flags: the release matrix's own string (v3, full RELRO, redacted
+#     path prefixes) — the release bytes and the rebuilt bytes are the
+#     same bytes, not merely each internally stable;
+#   - build.rs's nested staging is deterministic by construction (the
+#     outer RUSTFLAGS never enter it — the stable/nightly boundary
+#     law);
+#   - no shared build cache between the hosts: the lockfile is the
+#     only shared input.
+#
+# Triggers: push (unfiltered — the estate's blind posture; on a plain
+# branch push the lane proves the chain, on a tag push it proves the
+# exact bytes being released) and workflow_dispatch (the on-demand
+# run). No schedule rides the test lanes.
+#
+# The local half of the same proof lives in the recipe itself:
+#   scripts/release/repro-build.sh --cold-two-pass
+# (one host, two cold builds, cmp) — documented in VERIFY_RELEASE.md.
+
+---
+name: Dragon Guard - Reproducible Release Chain
+
+"on":
+  push:
+  workflow_dispatch: {}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: reproducible chain - build (host ${{ matrix.host }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [a, b]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          persist-credentials: false
+
+      - name: Harden the runner DNS
+        run: |
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      - name: Install the pinned toolchains
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+
+      - name: Restore the eBPF build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-${{ runner.os }}-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-${{ runner.os }}-
+
+      - name: Install the eBPF build prerequisites
+        run: |
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Run the reproducible recipe (one cold pass)
+        run: ./scripts/release/repro-build.sh
+
+      - name: Record the host sha verdict
+        run: |
+          sha256sum reproducible-zenictra | tee "host-${{ matrix.host }}.sha256"
+          echo "host ${{ matrix.host }}: the recipe completed - the verify job owns the cmp"
+
+      - name: Upload the host binary
+        uses: actions/upload-artifact@cf430e030ddb4ef0fa0e10b76a966a5e28a59cf0  # v7, estate SHA pin
+        with:
+          name: reproducible-zenictra-${{ matrix.host }}
+          path: |
+            reproducible-zenictra
+            host-${{ matrix.host }}.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  verify:
+    name: reproducible chain - byte-for-byte verify
+    needs: [build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Download host a artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8, estate SHA pin
+        with:
+          name: reproducible-zenictra-a
+          path: host-a
+
+      - name: Download host b artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8, estate SHA pin
+        with:
+          name: reproducible-zenictra-b
+          path: host-b
+
+      - name: Compare byte-for-byte
+        run: |
+          set -euo pipefail
+          echo "=== host verdicts (the recorded shas) ==="
+          cat host-a/host-a.sha256 host-b/host-b.sha256
+          if cmp -s host-a/reproducible-zenictra host-b/reproducible-zenictra; then
+            echo "REPRODUCIBLE RELEASE CHAIN: PASS - two independent hosts produced byte-identical binaries"
+            sha256sum host-a/reproducible-zenictra host-b/reproducible-zenictra
+          else
+            echo "REPRODUCIBLE RELEASE CHAIN: FAIL - the two hosts differ"
+            echo "The first divergences (the recipe, not the claim, owns the fix):"
+            cmp -l host-a/reproducible-zenictra host-b/reproducible-zenictra | head -20 || true
+            exit 1
+          fi

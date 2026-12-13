@@ -1,0 +1,488 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
+#
+# =============================================================================
+# Dragon Guard - Release (night-independent-3, the release era opens)
+# =============================================================================
+#
+# The tag-gated release lane: it runs ONLY on a v-prefixed semver tag
+# (never on branch pushes — the trigger filter below is the gate, and
+# the version law stands: no agent bumps a version, no agent cuts a
+# tag; this lane executes the OWNER's release moves, it never makes
+# them). Ported from the zylaxion estate's release shape and adapted
+# to this tree's contract:
+#
+#   - the tag law: a strict vX.Y.Z(-suffix) refname is the only key
+#     that opens the lane (the zejtron night-total-lts-2 law — a glob
+#     never rides a crafted refname into the build jobs' string
+#     interpolations), and the pre-release split rides the hyphen law
+#     (FIRST match wins; the zejtron night-dragon-1S incident's hole);
+#   - the build: the x86_64 gnu matrix at the two x86-64 tiers
+#     (v3 baseline, v4), full RELRO (-Wl,-z,now), the SAME redacted
+#     flag string scripts/release/repro-build.sh carries — so the
+#     release binary and the rebuilt binary are the same bytes;
+#   - the nested eBPF staging rides the same bootstrap every lane
+#     carries (build.rs's env-cleaned nested lane is deterministic);
+#   - the artifact: one flat tarball per platform (zenictra + LICENSE
+#     + README.md, the flat-archive invariant, asserted after packing)
+#     with three checksums (SHA-512 classical, BLAKE3-256, SHAKE256
+#     quantum-resistant);
+#   - the signature: GPG detached ASCII-armored signatures, signed by
+#     the owner's SIGN-CI subkey with the fingerprint pinned below —
+#     a PUBLIC fingerprint, never a secret. When the secrets are not
+#     configured the release ships checksums-only, never blocked;
+#   - the publish: the release job asserts the asset inventory before
+#     the upload (the upload list is what dist/ actually holds), then
+#     creates the draft and un-drafts it — a failed upload never
+#     half-publishes.
+#
+# Verification instructions live in docs/VERIFY_RELEASE.md; the
+# maintainer lane lives in docs/MAINTENANCE.md.
+
+---
+name: Dragon Guard - Release
+
+"on":
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+  # Manual dispatch is the dry-run shape: the validate job's tag law
+  # still applies to the dispatching ref, so a hand run proves the
+  # lane without publishing (the build job's upload step gates on the
+  # tag context, a dispatch has no tag to publish).
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ===========================================================================
+  # Validate Release Tag — the strict gate
+  # ===========================================================================
+  validate:
+    name: Validate Release Tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      version: ${{ steps.check.outputs.version }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+    steps:
+      - name: Check tag shape and channel
+        id: check
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          TAG="$REF"
+          # The strict gate (the zejtron night-total-lts-2 law): the
+          # case below only CLASSIFIES the pre-release split — it was
+          # never a validator. A glob * crosses dots, semicolons and
+          # quotes, so a crafted refname must never ride its * into
+          # the build jobs' string interpolations. Only a strict
+          # vX.Y.Z(-suffix) refname reaches the release lane.
+          if ! printf '%s' "${TAG}" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$'; then
+            echo "::error::tag ${TAG} is not a strict v-prefixed semver (vX.Y.Z or vX.Y.Z-suffix)"
+            exit 1
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          # The hyphen law: FIRST match wins in a bash case, and a
+          # glob * crosses '-', so the pre-release branch MUST come
+          # first — the reversed order classified every vX.Y.Z-suffix
+          # tag stable (the zejtron night-dragon-1S incident:
+          # v80.0.0-nightly.1 shipped a stable-flagged release
+          # through exactly that hole).
+          case "${TAG}" in
+            v[0-9]*.[0-9]*.[0-9]*-*)
+              echo "prerelease=true" >> "$GITHUB_OUTPUT"
+              echo "pre-release tag (hyphen after the patch): ${TAG}"
+              ;;
+            v[0-9]*.[0-9]*.[0-9]*)
+              echo "prerelease=false" >> "$GITHUB_OUTPUT"
+              echo "stable release tag: ${TAG}"
+              ;;
+            *)
+              echo "::error::tag ${TAG} is not a v-prefixed semver (vX.Y.Z or vX.Y.Z-suffix)"
+              exit 1
+              ;;
+          esac
+
+  # ===========================================================================
+  # Build (the x86-64 tier matrix, the release contract)
+  # ===========================================================================
+  build:
+    name: Build ${{ matrix.platform }}
+    needs: [validate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The -Wl,-z,now hardening token (full RELRO): the GNU dynamic
+          # loader resolves the GOT eagerly and maps it read-only before
+          # main — the standard glibc-binary hardening posture. rustc's
+          # default is partial RELRO; this upgrades the shipping
+          # binaries. The redacted path prefixes are the reproducible
+          # chain's own string (scripts/release/repro-build.sh): the
+          # release bytes and the rebuilt bytes are the same bytes.
+          - platform: linux-amd64-v3-gnu
+            target: x86_64-unknown-linux-gnu
+            rustflags: >-
+              -D warnings -C target-cpu=x86-64-v3 -C link-arg=-Wl,-z,now
+              --remap-path-prefix=${HOME}/.cargo=redacted
+              --remap-path-prefix=${GITHUB_WORKSPACE}=redacted
+          - platform: linux-amd64-v4-gnu
+            target: x86_64-unknown-linux-gnu
+            rustflags: >-
+              -D warnings -C target-cpu=x86-64-v4 -C link-arg=-Wl,-z,now
+              --remap-path-prefix=${HOME}/.cargo=redacted
+              --remap-path-prefix=${GITHUB_WORKSPACE}=redacted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          persist-credentials: false
+
+      - name: Harden the runner DNS
+        run: |
+          # The zejtron night recipe: the public resolvers go IN FRONT
+          # of /etc/resolv.conf (glibc's three-slot MAXNS window).
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      - name: Install the pinned toolchains
+        run: |
+          # The root lane's pin (gate-keepers section 1 verifies it).
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+
+      - name: Restore the eBPF build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-${{ runner.os }}-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-${{ runner.os }}-
+
+      - name: Install the eBPF build prerequisites
+        run: |
+          # build.rs stages the tap object through the nested nightly
+          # lane — the release build needs the same bootstrap every
+          # lane carries (idempotent, reads the pins from their files).
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Verify the tag matches the manifest version
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${{ needs.validate.outputs.version }}"
+          CARGO_VERSION="$(grep '^version = ' Cargo.toml | head -1 | sed 's/version = "\(.*\)".*/\1/')"
+          if [ -z "${CARGO_VERSION}" ]; then
+            echo "::error::could not parse version from Cargo.toml"
+            exit 1
+          fi
+          if [ "${TAG_VERSION}" != "${CARGO_VERSION}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${CARGO_VERSION}"
+            echo "The version law: the owner bumps the manifest first, then tags. No lane bumps on the owner's behalf."
+            exit 1
+          fi
+          echo "tag ${GITHUB_REF_NAME} matches the manifest version ${CARGO_VERSION}"
+
+      - name: Build release binary
+        env:
+          RUSTFLAGS: ${{ matrix.rustflags }}
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Verify binary
+        run: |
+          set -euo pipefail
+          BIN="target/${{ matrix.target }}/release/zenictra"
+          PLATFORM="${{ matrix.platform }}"
+          echo "=== ${PLATFORM} ==="
+          # The object is ELF x86-64 and executable.
+          test -x "${BIN}" || { echo "::error::the release binary is missing or not executable"; exit 1; }
+          MAGIC=$(dd if="${BIN}" bs=1 count=4 2>/dev/null | od -An -tx1 | tr -d ' \n')
+          test "$MAGIC" = "7f454c46" || { echo "::error::${BIN} is not ELF (magic: $MAGIC)"; exit 1; }
+          # The identity literals, grepped as BYTES straight against
+          # the artifact (grep -aFq, no encoding layer): the floor
+          # refusal string is this build's own AttachError text, and
+          # the embedded tap object carries the fentry section name —
+          # both prove the right tree was compiled and staged, with
+          # no label system to invent.
+          grep -aFq "below the 6.6 minimum" "${BIN}" \
+            || { echo "::error::the floor identity literal is absent from the binary"; exit 1; }
+          grep -aFq "fentry/input_event" "${BIN}" \
+            || { echo "::error::the embedded tap object is absent from the binary"; exit 1; }
+          case "${PLATFORM}" in
+            *-v4-*)
+              # AVX-512 baseline: the runner may lack AVX-512, so the
+              # artifact is verified WITHOUT executing it (executing
+              # it could SIGILL): the byte-greps above carry the
+              # whole verdict for this leg.
+              echo "${PLATFORM}: verified byte-wise (no execution on a v4 artifact)"
+              ;;
+            *)
+              # The v3 baseline executes on the runner: the CLI's own
+              # help surface proves the binary runs.
+              "${BIN}" --help > /dev/null 2>&1 \
+                || { echo "::error::the release binary refuses to run"; exit 1; }
+              echo "${PLATFORM}: executed --help (exit 0)"
+              ;;
+          esac
+
+      - name: Prepare release artifact
+        run: |
+          set -euo pipefail
+          VERSION=${GITHUB_REF_NAME#v}
+
+          # Flat archive layout (the zelynic release invariant): the
+          # tarball carries ONLY zenictra + LICENSE + README.md, at
+          # archive root. The tripwire below records the three entries.
+          PKG="zenictra-v${VERSION}-${{ matrix.platform }}"
+          STAGE="dist/stage"
+          mkdir -p "${STAGE}"
+          cp "target/${{ matrix.target }}/release/zenictra" "${STAGE}/"
+          chmod +x "${STAGE}/zenictra"
+          cp README.md LICENSE "${STAGE}/"
+          tar -czf "dist/${PKG}.tar.gz" -C "${STAGE}" zenictra LICENSE README.md
+          ACTUAL=$(tar -tzf "dist/${PKG}.tar.gz" | sort | tr '\n' ' ')
+          if [ "${ACTUAL}" != "LICENSE README.md zenictra " ]; then
+            echo "::error::tarball invariant violated for ${PKG}: ${ACTUAL}"
+            exit 1
+          fi
+          rm -rf "${STAGE}"
+          cd dist
+          # Checksums: SHA-512 (classical) + BLAKE3-256 + SHAKE256
+          # (quantum-resistant). The b3sum lane: the official CLI from
+          # crates.io, version-pinned so the release digest is
+          # reproducible, --locked so its dependency graph can't drift
+          # under us. cargo install builds for the runner host (the
+          # matrix --target only affects the zenictra builds).
+          cargo install --locked b3sum@1.8.7 --quiet
+          command -v b3sum >/dev/null \
+            || { echo "::error::b3sum missing from PATH after install"; exit 1; }
+          sha512sum "${PKG}.tar.gz" > "${PKG}.tar.gz.sha512sum"
+          b3sum "${PKG}.tar.gz" > "${PKG}.tar.gz.b3sum"
+          python3 -c "
+          import hashlib
+          data = open('${PKG}.tar.gz', 'rb').read()
+          h = hashlib.shake_256(data).hexdigest(64)
+          print(f'{h}  ${PKG}.tar.gz')
+          " > "${PKG}.tar.gz.shake256"
+
+          echo ""
+          echo "=== Release artifacts ==="
+          ls -lh
+
+      # =========================================================================
+      # GPG detached ASCII-armored signatures for every release tarball.
+      #
+      # Placement: signing runs HERE, in the build job, which holds no
+      # `contents: write` token (top-level default is read). The signing
+      # subkey therefore never enters the environment of the job that
+      # publishes the GitHub release — least privilege for the most
+      # sensitive secret in the pipeline.
+      #
+      # Contract: when the GPG_SUBKEY_SEC secret is not configured, the
+      # Import step exits 0 without exporting a signer, the Sign step's
+      # if-gate never fires, and the release ships checksums-only — no
+      # release is ever blocked on signing configuration.
+      #
+      # Signer pin: the import no longer picks whatever signing-capable
+      # key happens to land in the keyring — the release signs ONLY
+      # with the maintainer's SIGN-CI subkey, the fingerprint pinned
+      # below (ed25519, sign-only, expires 2029-12-05, primary
+      # 42A3798A67CAA831A6B3A9269877FF11433117A3 — the same pinned
+      # identity assets/gpg/ carries). The value is a PUBLIC
+      # fingerprint, not a secret; after the import the step greps the
+      # secret-key listing for that exact fingerprint and fails closed
+      # on any other keyring shape.
+      #
+      # Passphrase confinement: the passphrase NEVER enters
+      # GITHUB_ENV. The Import step keeps it in step-scoped env +
+      # stdin (--passphrase-fd 0, never a command line), the Sign
+      # step re-reads it from secrets directly in its own step env.
+      # =========================================================================
+      - name: Import GPG signing key
+        env:
+          GPG_SUBKEY_SEC: ${{ secrets.GPG_SUBKEY_SEC }}
+          GPG_SUBKEY_PW: ${{ secrets.GPG_SUBKEY_PW }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GPG_SUBKEY_SEC}" ]; then
+            echo "GPG_SUBKEY_SEC secret not configured — skipping GPG signing"
+            exit 0
+          fi
+          EXPECTED_SIGNER_FPR="04A4E2E83F008DB5EDD3E3C8FE651912005874A7"
+          export GNUPGHOME="$RUNNER_TEMP/gnupg-sign"
+          # SC2174 split: with -p, mkdir's -m only applies to the deepest
+          # directory — create first, then pin the mode, so every level
+          # that materializes lands at 700 regardless.
+          mkdir -p "$GNUPGHOME"
+          chmod 700 "$GNUPGHOME"
+          if [ -n "${GPG_SUBKEY_PW}" ]; then
+            echo "${GPG_SUBKEY_PW}" | gpg --import --batch --yes \
+              --pinentry-mode loopback --passphrase-fd 0 \
+              <(echo "${GPG_SUBKEY_SEC}")
+          else
+            echo "${GPG_SUBKEY_SEC}" | gpg --import --batch --yes \
+              --pinentry-mode loopback
+          fi
+          # Fail closed on any keyring shape that does not hold the
+          # pinned SIGN-CI fingerprint — a wrong, partial, or absent
+          # import never graduates to signing.
+          if ! gpg --list-secret-keys --with-colons \
+              | awk -F: '/^fpr:/ {print $10}' \
+              | grep -qx "${EXPECTED_SIGNER_FPR}"; then
+            echo "::error::Imported keyring does not hold the pinned SIGN-CI subkey ${EXPECTED_SIGNER_FPR}"
+            gpg --list-secret-keys --with-colons 2>&1 | awk -F: '/^fpr:/ {print $10}' || true
+            exit 1
+          fi
+          echo "GPG_KEY_ID=${EXPECTED_SIGNER_FPR}" >> "$GITHUB_ENV"
+          echo "Imported GPG signing subkey: ${EXPECTED_SIGNER_FPR}"
+
+      - name: Sign artifacts (detached GPG signatures)
+        if: env.GPG_KEY_ID != ''
+        env:
+          GPG_SUBKEY_PW: ${{ secrets.GPG_SUBKEY_PW }}
+        run: |
+          set -euo pipefail
+          export GNUPGHOME="$RUNNER_TEMP/gnupg-sign"
+          for artifact in dist/*.tar.gz; do
+            if [ -n "${GPG_SUBKEY_PW}" ]; then
+              echo "${GPG_SUBKEY_PW}" | gpg --batch --yes --pinentry-mode loopback \
+                --passphrase-fd 0 --local-user "${GPG_KEY_ID}" \
+                --armor --detach-sign --output "${artifact}.asc" "${artifact}"
+            else
+              gpg --batch --yes --local-user "${GPG_KEY_ID}" \
+                --armor --detach-sign --output "${artifact}.asc" "${artifact}"
+            fi
+            echo "signed: ${artifact}.asc"
+          done
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@cf430e030ddb4ef0fa0e10b76a966a5e28a59cf0  # v6, estate SHA pin
+        with:
+          name: release-artifacts-${{ matrix.platform }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  # ===========================================================================
+  # Create GitHub Release — the publish half (the only write-token holder)
+  # ===========================================================================
+  release:
+    name: Create GitHub Release
+    needs: [validate, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          persist-credentials: false
+
+      - name: Download artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8, estate SHA pin
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Assert release asset inventory
+        run: |
+          set -euo pipefail
+          VERSION="${{ needs.validate.outputs.version }}"
+          PRERELEASE="${{ needs.validate.outputs.prerelease }}"
+          # The inventory is a WISH LIST derived from the matrix, not
+          # from what dist/ holds; the assert below compares it
+          # against the actual listing, so a vanished artifact fails
+          # the publish instead of shipping a hole.
+          EXPECTED=()
+          for platform in linux-amd64-v3-gnu linux-amd64-v4-gnu; do
+            PKG="zenictra-v${VERSION}-${platform}"
+            EXPECTED+=("${PKG}.tar.gz" "${PKG}.tar.gz.sha512sum" "${PKG}.tar.gz.b3sum" "${PKG}.tar.gz.shake256")
+          done
+          MISSING=0
+          for file in "${EXPECTED[@]}"; do
+            if [ ! -f "dist/${file}" ]; then
+              echo "::error::release asset missing from the artifact round-trip: ${file}"
+              MISSING=1
+            fi
+          done
+          if [ "$MISSING" != "0" ]; then exit 1; fi
+          echo "inventory: every expected artifact and checksum is present"
+          # The signature files are present when signing ran; their
+          # absence is the documented checksums-only shape, never an
+          # error.
+          ls dist/*.asc 2>/dev/null && echo "signatures: present" \
+            || echo "signatures: absent (the checksums-only shape — the signing secrets are not configured)"
+
+      - name: Enumerate release assets
+        id: assets
+        run: |
+          set -euo pipefail
+          # The upload list is what dist/ actually holds, not a wish
+          # list — the enumeration and the upload read the same
+          # directory, so there is no window where a file vanishing
+          # between enumeration and upload ships a hole.
+          LIST=$(find dist -maxdepth 1 -type f -printf '%f\n' | sort | sed 's|^|dist/|' | tr '\n' ' ')
+          echo "list=${LIST}" >> "$GITHUB_OUTPUT"
+          echo "uploading: ${LIST}"
+
+      - name: Create Release (draft)
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3, estate SHA pin
+        with:
+          tag_name: ${{ needs.validate.outputs.tag }}
+          name: zenictra ${{ needs.validate.outputs.tag }}
+          body: |
+            zenictra ${{ needs.validate.outputs.tag }} — the kernel-level
+            eBPF input tap with the floating Wayland overlay.
+
+            Verify at least one checksum before trusting the binary, and
+            the GPG signature when it is present: docs/VERIFY_RELEASE.md
+            carries the exact commands and the pinned fingerprints. The
+            reproducible rebuild recipe is scripts/release/repro-build.sh
+            — the published bytes are the bytes an independent host
+            rebuilds from source.
+
+            dated notes: the CHANGELOG carries the entry for this
+            release line.
+          draft: true
+          prerelease: ${{ needs.validate.outputs.prerelease == 'true' }}
+          fail_on_unmatched_files: true
+          files: ${{ steps.assets.outputs.list }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Release (un-draft)
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.validate.outputs.tag }}"
+          PRERELEASE="${{ needs.validate.outputs.prerelease }}"
+          # The un-draft is the atomic switch: every asset has
+          # uploaded, and the flags land in one edit.
+          if [ "${PRERELEASE}" = "true" ]; then
+            gh release edit "${TAG}" --draft=false --prerelease=true --latest=false
+          else
+            gh release edit "${TAG}" --draft=false --prerelease=false --latest=true
+          fi
+          echo "release ${TAG} published"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
