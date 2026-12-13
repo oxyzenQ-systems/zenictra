@@ -23,5 +23,9 @@ supply-chain CI pair, the proof battery) is recorded in
 fleet completion (the fuzz, miri, codeql, maintenance, pr-hygiene
 lanes, the gates growth, and the commit-time hook) is recorded in
 [audit-night-independent-2.md](audit-night-independent-2.md); the
+floor move to 6.6 LTS, the proven-laws lane, the release era, the
+resource contract, the supermassive engine, the KVM kernel matrix,
+and the cross-arch battery are recorded in
+[audit-night-independent-3.md](audit-night-independent-3.md); the
 living laws are [RULES.md](RULES.md) and
 [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md).

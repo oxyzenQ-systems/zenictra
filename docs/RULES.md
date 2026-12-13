@@ -27,6 +27,11 @@ inventory — one law, one line, one gate.
 | --- | --- |
 | No serde anywhere first-party | deny.toml (root resolve, by name) + scripts/gates/check-dep-bans.sh (every lock, reachability) + gate-keepers section 8 |
 | crates.io-only sources; yanked denied; wildcards refused | deny.toml + audit.yml (the hard CI verdict) + build.sh [5/5] (the advisory local step) |
+| The release lanes are tag-gated and owner-owned: no agent bumps, tags, or publishes | release.yml's strict v-semver tag law, crates-io.yml's parity gate, and the no-bump law the commit gate polices |
+| The release signer is pinned by fingerprint, or the release ships checksums-only | release.yml's fail-closed SIGN-CI import + assets/gpg/ (the pinned maintainer identity) |
+| The guest kernels change only through the pin table | supermassive-e2e.yml's sha256-pinned foreign artifacts + the frozen GA pockets |
+| Every kernel claim rides the KVM matrix | supermassive-e2e.yml: the full battery on the 6.6/6.8/head legs, the refusal witness on the 5.4/5.15/6.1 legs |
+| No resource claim without the contract session | resource-contract.yml (the RRC-VERDICT sentinel); the first-contract ceilings are calibration-open, tightened from the measured ledger, never by wish |
 | The stable/nightly boundary: the root lane never enters the nightly path | The detached ebpf workspace; `build.rs`'s nested lane is the only crossing, and it is env-cleaned and pinned |
 | Version mirror: root Cargo.toml version == ebpf version; MSRV == the stable pin | gate-keepers section 4 |
 | File modes: 644 everywhere, 755 only for shell scripts with shebangs | gate-keepers section 2 |
@@ -47,6 +52,7 @@ inventory — one law, one line, one gate.
 | Law | Enforcement |
 | --- | --- |
 | No claims without proof — behavior changes ride the proof battery | .github/workflows/proof.yml runs scripts/proof/ on every push |
+| What a lane cannot measure, it SKIPs with the reason named — never a faked number | the resource contract and supermassive engines' honesty discipline (the SKIP rows name the missing instrument) |
 | A row states the fact it proved, not a smiley | The Ledger discipline (pr_report.py) |
 | What a lane cannot prove, it says in its own docstring | The proof modules' honesty notes |
 | Audit docs are dated records — superseded laws get named, not silently rewritten | The KERNEL_COMPATIBILITY floor history section |

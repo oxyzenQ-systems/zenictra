@@ -56,11 +56,20 @@ The locked decisions every milestone builds against:
   sweep among them, and the commit-time gate the pre-commit hook
   execs), `dev/bootstrap-ebpf.sh` (the one-command host bootstrap)
   and `dev/update-deps.sh` (the weekly every-lock refresh),
-  `ci/pr-hygiene.sh` (the weekly PR expiry sweep), and `proof/` (the
-  python proof battery: tap lifecycle, floating window, latency —
-  the no-claims-without-proof lane).
+  `ci/pr-hygiene.sh` (the weekly PR expiry sweep) and
+  `ci/zenictra-init.sh` (the KVM guest's PID 1), `release/` (the
+  reproducible-build recipe and the publish gate's CI watcher),
+  `resource-contract/` (the RRC session: cold start, idle/sustained
+  /burst CPU, RSS, self-exit, tap memory — the RRC-VERDICT sentinel),
+  `supermassive/` (the whole-chaos E2E engine: journey, tap metrics,
+  render metrics, storm, idle, static, repro, BTF — the MASS-VERDICT
+  sentinel), and `proof/` (the python proof battery: tap lifecycle,
+  floating window, latency — the no-claims-without-proof lane).
 - `docs/` — the law and the records: the kernel compatibility law,
-  the rules, the dated task audits.
+  the rules, the philosophy, the maintenance handbook, the
+  credibility ledger, the FAQ, the glossary, the release
+  verification record, and the dated task audits ([docs/README.md](docs/README.md)
+  is the index).
 
 ## Build
 
@@ -154,14 +163,27 @@ CI (Dragon Guard) runs, on every push: the stable gate via
 `build.sh check-all -q` and the eBPF lane standalone (ci.yml); the
 supply-chain pair — cargo-audit over every lock and the cargo-deny
 graph gate (audit.yml); the wholesale non-code gates plus the lint
-quad (gate-keepers.yml); the proof battery (proof.yml); the CodeQL
-Rust analysis (codeql.yml); the Miri UB verification of the pure
-core (miri.yml); and the fuzz regression net over the pure
-observation surfaces (fuzz.yml). On the clock: the weekly lock
-refresh opens its pull request on Sunday 03:00 UTC (maintenance.yml)
-and the daily pr-hygiene sweep expires the un-merged weekly
-namespace (pr-hygiene.yml). Every lane's findings stay in the run
-log or the Security tab — never in a claim.
+quad (gate-keepers.yml); the proof battery (proof.yml); the Kani
+bounded-model-checking lane over the pure laws (kani.yml); the
+resource contract session — cold start, idle/sustained/burst CPU,
+RSS, self-exit, tap memory (resource-contract.yml); the
+supermassive whole-chaos lane — the lifecycle journey, the tap
+metrics over all 26 letters, the bubble render metrics, the
+500-key storm, the idle witness, the static and repro and BTF
+batteries (supermassive.yml); the KVM kernel matrix — the full
+battery on 6.6/6.8/head guests, the refusal witness on
+5.4/5.15/6.1 guests (supermassive-e2e.yml); the whole proof
+battery again on the arm64 runner (cross-arch-parity.yml); the
+CodeQL Rust analysis (codeql.yml); the Miri UB verification of the
+pure core (miri.yml); and the fuzz regression net over the pure
+observation surfaces (fuzz.yml). The release era is tag-gated and
+dormant until the owner cuts a tag: the strict-tag Release lane
+(release.yml), the two-host reproducible chain (reproducible.yml),
+and the CI-gated crates.io publish (crates-io.yml). On the clock:
+the weekly lock refresh opens its pull request on Sunday 03:00 UTC
+(maintenance.yml) and the daily pr-hygiene sweep expires the
+un-merged weekly namespace (pr-hygiene.yml). Every lane's findings
+stay in the run log or the Security tab — never in a claim.
 
 ## Roadmap
 

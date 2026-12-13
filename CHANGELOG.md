@@ -10,6 +10,61 @@ landed, what it proved, what it deliberately did not.
 
 ## 0.1.0 (2026-12-13) — the M0 estate
 
+### night-independent-3 (2026-12-13) — the total infra parity
+
+The owner's mandates landed end to end: the kernel floor to 6.6
+LTS, the release era, the proven-laws lane, the resource contract,
+the supermassive engine, the KVM kernel matrix, the cross-arch
+battery, and the docs estate (the dated record:
+docs/audit-night-independent-3.md):
+
+- The kernel floor moved to 6.6 LTS (the owner's law: ">6.6 lts+"):
+  the loader's comparison cell, its messages, the tests (6.1 is the
+  pinned supersession case and refuses), the floor's dated history
+  entry, and the KVM refusal witnesses that prove the refusal live.
+- The proven-laws lane (kani.yml + src/ebpf/kani_proofs.rs): eight
+  bounded-model-checking harnesses over the pure laws in three
+  families — the 6.6 floor verdict equal to the numeric law over
+  the symbolic release space, the rc suffix verdict-neutral, the
+  observation domain EXACT over all 2^32 keycodes, the
+  filter/keys/glyph cross-file drift laws. Solver boundedness is a
+  design law: every symbolic string a harness walks is a one- or
+  two-digit release component.
+- The release era, dormant until the owner tags: the strict-tag
+  Release lane (v3/v4 gnu tiers, full RELRO, the reproducible
+  chain's own redacted flag string, flat-archive invariant, three
+  checksums, the fail-closed pinned-signer GPG import,
+  inventory-asserted draft-then-publish), the two-host reproducible
+  chain with the committed deterministic recipe, the CI-gated
+  crates.io publish with the 413 size gate and the registry
+  idempotency probe, and the release verification record with the
+  pinned fingerprints.
+- The resource contract: the RRC session over the release binary
+  (SURFACE/TAP/SEAT/COLD/WARMUP/HIGH-OP/DRAIN), the parser tier
+  selftested rootless (24 checks), the first-contract RSS ceiling
+  named calibration-open, the machine-readable report as an
+  artifact.
+- The supermassive engine: the whole-chaos battery (journey with
+  every refusal shape named, tap metrics over all 26 letters with
+  percentiles, bubble render metrics — dirty cells, density,
+  entropy, cadence —, the 500-key storm, the idle witness, the
+  static/repro/BTF batteries, the no-residue drain). The self-test
+  lane ran for real in-session on the built release binary (15
+  probes, PASS); sm_ux is named-skipped (no UX layer exists to
+  audit).
+- The KVM kernel matrix (supermassive-e2e.yml): six legs — the
+  5.4/5.15/6.1 refusal witnesses (the superseded floor refusing
+  live) and the 6.6/6.8/head full batteries, the guest init as
+  PID 1 under the sentinel relay contract, the sha256-pinned
+  foreign kernel artifacts.
+- The cross-arch parity lane: the whole proof battery on the arm64
+  runner (the bootstrap and the pinned bpf-linker carry aarch64
+  prebuilts).
+- The docs estate: FAQ, PHILOSOPHY, GLOSSARY, MAINTENANCE,
+  UNPRIVILEGED_BPF_STANCE, EBPF_ONLY_VS_DAEMON, BRANDING,
+  CREDIBILITY, and the docs index — written from this tree's own
+  facts, every claim naming its instrument.
+
 ### night-independent-2 (2026-12-13) — the infra fleet completion
 
 The zylaxion total-infra parity finished, sized honestly to this
