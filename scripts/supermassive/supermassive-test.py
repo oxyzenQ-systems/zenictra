@@ -103,15 +103,26 @@ class PinWatchdog(threading.Thread):
     def _mount_ids(self) -> str:
         """The bpffs mount ids this process's namespace sees, at the
         moment of the transition: a changed id is a remount nobody
-        ran, the same id with vanished pins is an unlink nobody ran."""
+        ran, the same id with vanished pins is an unlink nobody ran.
+        The raw error rides the verdict (a transient mountinfo failure
+        during mount-table churn is itself evidence)."""
         ids = []
-        try:
-            for line in open("/proc/mountinfo", encoding="utf-8"):
-                if "/sys/fs/bpf" in line:
-                    ids.append(line.split(" - ")[0].strip())
-        except OSError:
-            ids.append("(mountinfo unreadable)")
-        return "; ".join(ids) or "(none)"
+        err = ""
+        for attempt in range(3):
+            try:
+                ids = [
+                    line.split(" - ")[0].strip()
+                    for line in open("/proc/self/mountinfo", encoding="utf-8")
+                    if "/sys/fs/bpf" in line
+                ]
+                err = ""
+                break
+            except OSError as exc:
+                err = f"{type(exc).__name__}: {exc}"
+                time.sleep(0.05)
+        if err:
+            return f"(mountinfo error: {err})"
+        return "; ".join(ids) or "(no bpffs mount in this namespace)"
 
     def run(self) -> None:
         import time as _t
