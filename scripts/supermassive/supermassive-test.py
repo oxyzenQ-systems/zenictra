@@ -271,6 +271,14 @@ def full(binary: str, user: str) -> int:
             ledger.fail_row("the idle witness player spawns", "no player process")
             player.kill()
     finally:
+        # The compositor's own words on any red battery: a seat that
+        # died mid-chaos names itself here (the guest legs have no
+        # other window into sway).
+        if ledger.failures and seat.sway_log_path:
+            tail = seat.log_tail()
+            if tail.strip():
+                print(f"── the seat's own words (the sway log tail) ──────", flush=True)
+                print(tail, flush=True)
         seat.stop()
 
     static_battery(ledger, binary, REPO_ROOT, root_lane=True)

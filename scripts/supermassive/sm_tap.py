@@ -44,8 +44,11 @@ def battery(led: Ledger, binary: str, seat_env: list[str],
             assert player.stdout is not None
             reader = _PlayerReader(player.stdout.fileno())
             if not reader.gate_on_seen.wait(10):
-                led.fail_row("the player spawns for the metrics window",
-                             "the gate-on banner never arrived within 10 s")
+                led.fail_row(
+                    "the player spawns for the metrics window",
+                    f"the gate-on banner never arrived within 10 s; "
+                    f"the player's own words: {reader.text[-1][-160:] if reader.text else '(none)'}",
+                )
                 return
             time.sleep(0.5)
 

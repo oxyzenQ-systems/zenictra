@@ -150,12 +150,24 @@ def battery(led: Ledger, binary: str, user: str) -> None:
         first.wait(timeout=5)
         # The takeover rides the seat (the player needs the compositor
         # to start; a bare sudo -u drops the seat env and the takeover
-        # fails at the bubble door — the live finding the first fleet
-        # run named).
-        takeover = subprocess.run(seat_env + [binary, "on"],
-                                  capture_output=True, text=True, timeout=15)
-        rc, out = takeover.returncode, (takeover.stdout + takeover.stderr).strip()
-        new_pid = _player_pid(user) if rc == 0 else None
+        # dies at the bubble door - the live finding the first fleet
+        # run named). The player is a FOREGROUND verb: the takeover is
+        # a SPAWN whose liveness is polled, never a blocking run (a
+        # blocking run waits out the whole player lifetime and dies on
+        # its own timeout - the second live finding).
+        takeover = subprocess.Popen(seat_env + [binary, "on"],
+                                    stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.DEVNULL)
+        rc = None
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            rc = takeover.poll()
+            new_pid = _player_pid(user)
+            if new_pid or rc is not None:
+                break
+            time.sleep(0.05)
+        if rc is None and new_pid:
+            rc = 0  # the player lives; the spawn succeeded
         if rc == 0 and new_pid:
             led.pass_row(
                 "a stale pid slot is taken over cleanly",
@@ -164,9 +176,13 @@ def battery(led: Ledger, binary: str, user: str) -> None:
         else:
             led.fail_row(
                 "a stale pid slot is taken over cleanly",
-                f"rc={rc}: {out[:90]}",
+                f"rc={rc}: the takeover spawn never reached a living player",
             )
         subprocess.run(seat_env + [binary, "off"], capture_output=True, timeout=30)
+        try:
+            takeover.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            takeover.kill()
 
     # NOTE (the orchestration law, night-independent-3's live finding):
     # the journey LEAVES THE TAP PLANTED. It ends with the takeover's

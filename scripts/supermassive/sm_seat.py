@@ -53,6 +53,7 @@ class Seat:
         self.runtime_dir: str | None = None
         self.display: str | None = None
         self.sway: subprocess.Popen | None = None
+        self.sway_log_path: str | None = None
 
     def start(self) -> tuple[str, str] | None:
         """Bring the seat up; (runtime_dir, display) or None on a red seat."""
@@ -63,23 +64,50 @@ class Seat:
         os.mkdir(self.runtime_dir)
         subprocess.run(["chown", "-R", self.user, self.workdir], check=True, timeout=15)
         os.chmod(self.runtime_dir, 0o700)
-        env = dict(os.environ)
-        env["XDG_RUNTIME_DIR"] = self.runtime_dir
+        # The compositor's own words, kept: a seat that dies mid-battery
+        # names itself here (the runner lane has no other window into
+        # sway's failure modes).
+        self.sway_log_path = os.path.join(self.workdir, "sway.log")
+        sway_log = open(self.sway_log_path, "w+b")
         self.sway = subprocess.Popen(
             ["sudo", "-n", "-u", self.user, "-E",
              f"XDG_RUNTIME_DIR={self.runtime_dir}",
              "WLR_BACKENDS=headless",
              "WLR_LIBINPUT_NO_DEVICES=1",
              "sway", "-c", SWAY_CONF],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stdout=sway_log,
+            stderr=subprocess.STDOUT,
         )
         display = wait_display(self.runtime_dir)
         if display is None:
+            self._log_tail()
+            self.stop()
+            return None
+        if self.sway.poll() is not None:
+            # The socket may exist while sway is already dying; a dead
+            # seat owns every later battery's red. Name it now.
+            self._log_tail()
             self.stop()
             return None
         self.display = display
         return self.runtime_dir, display
+
+    def _log_tail(self) -> None:
+        try:
+            tail = open(self.sway_log_path, "rb").read()[-600:].decode(
+                "utf-8", "replace"
+            )
+            print(f"sway log tail: {tail}", flush=True)
+        except OSError:
+            pass
+
+    def log_tail(self) -> str:
+        try:
+            return open(self.sway_log_path, "rb").read()[-600:].decode(
+                "utf-8", "replace"
+            )
+        except OSError:
+            return "(the sway log is gone)"
 
     def env_for(self) -> list[str]:
         """The sudo env-assignment prefix that lands a verb on the seat."""

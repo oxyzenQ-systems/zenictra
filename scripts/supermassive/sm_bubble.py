@@ -110,8 +110,11 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
             assert player.stdout is not None
             reader = _PlayerReader(player.stdout.fileno())
             if not reader.gate_on_seen.wait(10):
-                led.fail_row("the player spawns for the render window",
-                             "the gate-on banner never arrived within 10 s")
+                led.fail_row(
+                    "the player spawns for the render window",
+                    f"the gate-on banner never arrived within 10 s; "
+                    f"the player's own words: {reader.text[-1][-160:] if reader.text else '(none)'}",
+                )
                 return
             time.sleep(1.0)  # the first paint settle
 
@@ -163,11 +166,17 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
             time.sleep(0.5)
             idle = os.path.join(shots, "mass-idle.png")
             _shot(user, runtime_dir, display, idle)
-            idle_cells, _, _ = _region_metrics(base, idle)
+            # The flicker check compares the idle shot against the LAST
+            # KEYED FRAME, not the baseline: the bubble holds its last
+            # letter until a new key or F8, so the idle delta against
+            # the baseline is the bubble's own presence (5024 px), not
+            # flicker - the live finding the second fleet run named.
+            last_frame = os.path.join(shots, "mass-frame-4.png")
+            idle_cells, _, _ = _region_metrics(last_frame, idle)
             if idle_cells == 0:
                 led.pass_row(
                     "the idle pair is a clean frame (no flicker)",
-                    "0 px differ from the baseline without a keystroke",
+                    "0 px differ from the last keyed frame without a keystroke",
                 )
             else:
                 led.fail_row(
