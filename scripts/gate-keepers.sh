@@ -11,6 +11,9 @@
 # check-all and this gate's full run on the eBPF lane of every push.
 #
 # Sections:
+#   0. Pre-commit hook self-install (the wiring, not a check:
+#      core.hooksPath=.githooks, so every commit runs the commit
+#      gate even when the wholesale gates are forgotten)
 #   1. Build prerequisites (rustup, the stable pin + components, the
 #      ebpf nightly pin + components, bpf-linker — the tools
 #      ./scripts/dev/bootstrap-ebpf.sh installs)
@@ -28,6 +31,10 @@
 #   8. Dependency bans (the serde family law across every tracked
 #      Cargo.lock — scripts/gates/check-dep-bans.sh; reachability-
 #      guarded, no first-party serde anywhere)
+#   9. Actions pins health (the remote freshness sweep over every
+#      `uses:` SHA pin — scripts/gates/check-actions-pins.sh; warn
+#      by default, honest skips offline, strict blocks only on a
+#      known-stale verdict)
 #
 # Usage:
 #   bash scripts/gate-keepers.sh
@@ -66,8 +73,23 @@ section_fail() {
     fail=1
 }
 
-# ── [1/8] Build prerequisites ───────────────────────────────────────────────
-echo "==> [1/8] build prerequisites"
+# ── [0/9] Pre-commit hook self-install (the wiring, not a check) ───────────
+echo "==> [0/9] pre-commit hook self-install"
+
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    hook_path="$(git config --local core.hooksPath 2>/dev/null || true)"
+    if [ "$hook_path" = ".githooks" ]; then
+        ok "[0] core.hooksPath already .githooks - the commit gate is active"
+    else
+        git config --local core.hooksPath .githooks
+        ok "[0] core.hooksPath=.githooks - every commit now runs the commit gate"
+    fi
+else
+    echo -e "${YELLOW}[gate-keepers]${NC} [0] not inside a git work tree - hook self-install skipped"
+fi
+
+# ── [1/9] Build prerequisites ───────────────────────────────────────────────
+echo "==> [1/9] build prerequisites"
 
 STABLE_PIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' rust-toolchain.toml | head -n 1)"
 EBPF_PIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' ebpf/rust-toolchain.toml | head -n 1)"
@@ -113,8 +135,8 @@ fi
 [ "$fail" -eq 0 ] && ok "[1] stable ${STABLE_PIN} (rustfmt, clippy), ebpf ${EBPF_PIN} (rust-src, rustfmt), bpf-linker ${BPF_LINKER_VERSION}: all present"
 [ "$fail" -ne 0 ] && echo -e "${YELLOW}[gate-keepers]${NC} [1] run ./scripts/dev/bootstrap-ebpf.sh and re-run this gate." >&2
 
-# ── [2/8] File permissions (644/755, shebang parity) ────────────────────────
-echo "==> [2/8] file permissions (644/755)"
+# ── [2/9] File permissions (644/755, shebang parity) ────────────────────────
+echo "==> [2/9] file permissions (644/755)"
 
 while IFS= read -r line; do
     meta="${line%%$'\t'*}"
@@ -132,6 +154,13 @@ while IFS= read -r line; do
         [ "$mode" = "100755" ] ||
             section_fail 2 "${path}: a shell script must carry mode 755"
         ;;
+    .githooks/pre-commit)
+        # The named extension-less exception: git requires the hook
+        # at .githooks/pre-commit with no extension, executable
+        # (night-independent-2, the zylaxion commit-gate shape).
+        [ "$mode" = "100755" ] ||
+            section_fail 2 "${path}: the pre-commit hook must carry mode 755"
+        ;;
     *)
         [ "$mode" = "100644" ] ||
             section_fail 2 "${path}: only shell scripts may carry 755 (mode ${mode})"
@@ -143,10 +172,10 @@ while IFS= read -r line; do
     fi
 done < <(git ls-files -s)
 
-[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang"
+[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the pre-commit hook excepted by name"
 
-# ── [3/8] SPDX headers ──────────────────────────────────────────────────────
-echo "==> [3/8] SPDX headers"
+# ── [3/9] SPDX headers ──────────────────────────────────────────────────────
+echo "==> [3/9] SPDX headers"
 
 while IFS= read -r -d '' path; do
     case "$path" in
@@ -167,8 +196,8 @@ done < <(git ls-files -z)
 
 [ "$fail" -eq 0 ] && ok "[3] SPDX headers: present on every code/config/doc file"
 
-# ── [4/8] Version mirror + MSRV pairing ─────────────────────────────────────
-echo "==> [4/8] version mirror"
+# ── [4/9] Version mirror + MSRV pairing ─────────────────────────────────────
+echo "==> [4/9] version mirror"
 
 ROOT_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
 EBPF_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' ebpf/Cargo.toml | head -n 1)"
@@ -184,8 +213,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[4] version mirror intact (${ROOT_VERSION}) and MSRV pairing intact (${RUST_VERSION})"
 
-# ── [5/8] Manifest hygiene ───────────────────────────────────────────────────
-echo "==> [5/8] manifest hygiene"
+# ── [5/9] Manifest hygiene ───────────────────────────────────────────────────
+echo "==> [5/9] manifest hygiene"
 
 expect() {
     # expect <file> <key> <expected value>
@@ -208,8 +237,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[5] manifests: package names, bin name, and repository URLs all name this tree"
 
-# ── [6/8] Name casing ───────────────────────────────────────────────────────
-echo "==> [6/8] name casing"
+# ── [6/9] Name casing ───────────────────────────────────────────────────────
+echo "==> [6/9] name casing"
 
 # The patterns are assembled from halves so this gate's own source
 # never matches itself.
@@ -231,8 +260,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[6] the project name is lowercase in every context"
 
-# ── [7/8] Language discipline ───────────────────────────────────────────────
-echo "==> [7/8] language discipline (English-only tree)"
+# ── [7/9] Language discipline ───────────────────────────────────────────────
+echo "==> [7/9] language discipline (English-only tree)"
 
 python3 - <<'PYEOF'
 import subprocess
@@ -258,6 +287,14 @@ for raw in out.split(b"\0"):
     if not raw:
         continue
     path = raw.decode("utf-8", "replace")
+    # The binary-fixture exception (night-independent-2): the fuzz
+    # lane's seed anchors are deliberately raw byte shapes (the
+    # wire's little-endian u32s), not text - the wire bytes are the
+    # contract there, the English-palette law does not apply. Their
+    # directory is the declared boundary; the targets and manifests
+    # around them stay fully policed.
+    if path.startswith("fuzz/seeds/"):
+        continue
     try:
         with open(path, "rb") as handle:
             data = handle.read()
@@ -286,8 +323,8 @@ PYEOF
 
 [ "$fail" -eq 0 ] && ok "[7] language: every tracked file stays inside the English/Latin palette, no emoji"
 
-# ── [8/8] Dependency bans (the serde family law) ─────────────────────────────
-echo "==> [8/8] dependency bans (the serde family law)"
+# ── [8/9] Dependency bans (the serde family law) ─────────────────────────────
+echo "==> [8/9] dependency bans (the serde family law)"
 
 # night-independent-1: the owner's family law, enforced. Root lock
 # banned outright, ebpf lock admitted only through the guarded
@@ -297,6 +334,21 @@ if bash scripts/gates/check-dep-bans.sh; then
     ok "[8] dependency bans: no first-party serde anywhere in the lock estate"
 else
     section_fail 8 "the serde family law was violated — see the findings above"
+fi
+
+# ── [9/9] Actions pins health (the remote freshness sweep) ─────────────────
+echo "==> [9/9] actions pins health (honest skips offline; warn by default)"
+
+# night-independent-2: the SHA-pins law's automatic seat. The engine
+# classifies every `uses:` SHA pin against upstream releases; the
+# default warn mode never blocks, an unreachable verdict is an honest
+# skip (never a fake "current"), and strict mode blocks only on a
+# KNOWN-stale verdict - a remote fact cannot fail-close a wholesale
+# run it cannot see.
+if bash scripts/gates/check-actions-pins.sh; then
+    ok "[9] actions pins health: the sweep reported (see above)"
+else
+    section_fail 9 "the actions-pin health sweep blocked (strict mode on a known-stale pin)"
 fi
 
 # ── Verdict ─────────────────────────────────────────────────────────────────

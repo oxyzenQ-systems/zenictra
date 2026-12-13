@@ -14,7 +14,7 @@
 #   - the lint quad (actionlint, yamllint, codespell), pinned: a
 #     red run means the tree drifted, never that a linter released
 #     overnight;
-#   - gate-keepers.sh wholesale — all eight sections, including the
+#   - gate-keepers.sh wholesale — all nine sections, including the
 #     section-1 toolchain prerequisites, so this lane carries the
 #     bootstrap too (the same cache key the CI lanes ride).
 #
@@ -44,6 +44,13 @@ jobs:
     name: Gate-keepers (wholesale)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      # The actions-pin health sweep (section 9) reads the GitHub API;
+      # the per-run token lifts the read off the shared 60 req/hour
+      # anonymous pool, so the sweep returns parsed verdicts instead
+      # of honest skips on a busy hosted-runner egress. No standing
+      # secret: the workflow's own token only.
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
@@ -84,7 +91,7 @@ jobs:
           yamllint .github/workflows
           codespell --config .codespellrc .
 
-      # The wholesale run: all eight sections in one shot — exit code 0
+      # The wholesale run: all nine sections in one shot — exit code 0
       # or the push is blocked. bash + git + python3 only; every gate
       # script it drives lives under scripts/gates/.
       - name: Run gate-keepers.sh (wholesale)
