@@ -17,7 +17,7 @@
 //! with a NULL name (aya's `FEntry::attach` shape: the kernel routes
 //! a tracing program with a null name to `bpf_tracing_prog_attach`,
 //! which binds the link to the program's load-time `attach_btf_id`).
-//! Kernel 5.5+, well inside the 6.1 floor. The lane ends with
+//! Kernel 5.5+, well inside the 6.6 floor. The lane ends with
 //! `BPF_OBJ_PIN` — the pin file keeps the link alive in the kernel
 //! even after all fds are closed and the process exits. Removing the
 //! pin file detaches.

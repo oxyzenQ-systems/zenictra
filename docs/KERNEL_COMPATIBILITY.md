@@ -11,12 +11,12 @@ re-litigates it as a zenictra bug later.
 
 ## The kernel floor
 
-zenictra requires **Linux 6.1 or newer** (the night-independent-1
-law, the owner's call: no 5.x, no legacy kernels — the 6.1 LTS line
-is the floor). The attach chain probes the kernel's own surfaces at
+zenictra requires **Linux 6.6 or newer** (the night-independent-3
+law, the owner's call: no 6.5-and-older, no legacy kernels — the 6.6
+LTS line is the floor). The attach chain probes the kernel's own surfaces at
 attach time and refuses honestly when anything is missing:
 
-- the kernel floor (6.1 — `attach` names the exact release it saw),
+- the kernel floor (6.6 — `attach` names the exact release it saw),
 - kernel lockdown (integrity or confidentiality both refuse),
 - the bpffs mount at `/sys/fs/bpf`,
 - readable vmlinux BTF (`/sys/kernel/btf/vmlinux`) — the fentry
@@ -27,12 +27,13 @@ The floor is not a paper number: the CI proof lane
 runner kernel (a 6.8-class kernel — above the floor) on every push:
 the tap lifecycle, the injected-keyboard letter path with latency
 measurements, the bubble's pixel facts, the ring burst. The
-below-floor direction (a 5.x kernel refusing every verb with the
-floor named) is enforced by the loader's own pre-flight and pinned
-by the unit tests over `kernel_floor_verdict`; a live below-floor
-CI leg (booting a real 5.x kernel, the way the zylaxion estate does
-it) is deliberately deferred until the estate's KVM matrix era —
-the refusal code path is the same classified lane the tests cover.
+below-floor direction (an older kernel refusing every verb with the
+floor named) is enforced by the loader's own pre-flight, pinned by
+the unit tests over `kernel_floor_verdict`, and witnessed LIVE by
+night-independent-3's supermassive-e2e lane: the KVM micro-VM legs
+boot real below-floor kernels (5.15 jammy GA, 6.1 bookworm — the
+superseded floor) and assert the named refusal on each, beside the
+live legs on 6.6 mainline, 6.8 noble GA, and the archive head.
 
 ## History of the floor
 
@@ -43,6 +44,15 @@ the refusal code path is the same classified lane the tests cover.
   docs moved in the same change; the audit records for the M0 era
   still describe 5.15 as their contemporaneous fact, superseded by
   this entry.
+- night-independent-3 (2026-12-13) raised it to 6.6 LTS per the
+  owner's mandate ("minimum support kernel itu versi >6.6 lts+").
+  The comparison cell, its messages, the tests (6.1 now refuses —
+  the pinned supersession case), and the docs moved in the same
+  change; the 6.1 references in the night-independent-1 records and
+  the CHANGELOG are contemporaneous facts, superseded by this
+  entry. The below-floor KVM witness legs the supermassive-e2e lane
+  boots (5.15 jammy GA, 6.1 bookworm) now witness the 6.6 refusal
+  live in CI.
 
 ## Wayland seats
 

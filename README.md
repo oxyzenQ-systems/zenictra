@@ -23,8 +23,8 @@ The locked decisions every milestone builds against:
   attach fails, print the reason and exit — there is no fallback
   lane.
 - Overlay: Wayland layer-shell (KDE). No X11, no legacy systems.
-- Kernel floor: 6.1 LTS or newer (the night-independent-1 law —
-  5.x and older are refused at attach, named and classified).
+- Kernel floor: 6.6 LTS or newer (the night-independent-3 law —
+  6.5 and older are refused at attach, named and classified).
 - No daemon, no socket, no PID file, no `input` group membership, no
   stats, no keystroke storage. The tap observes key events; it never
   records text.

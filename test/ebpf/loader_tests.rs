@@ -35,10 +35,11 @@ fn the_control_slots_mirror_the_kernel_side() {
 
 #[test]
 fn the_kernel_floor_admits_the_floor_itself_and_every_newer_kernel() {
-    // The night-independent-1 law: the 6.1 LTS line is the floor —
-    // 6.1 admits, every newer 6.x/7.x admits, and the former M0-era
-    // 5.15 floor is now below it (no 5.x, no legacy systems).
-    assert!(kernel_floor_verdict(Some("6.1.0-arch1-1")).is_none());
+    // The night-independent-3 law: the 6.6 LTS line is the floor —
+    // 6.6 admits, every newer 6.x/7.x admits, and the former
+    // night-independent-1 6.1 floor is now below it (no 6.5-and-older,
+    // no legacy systems).
+    assert!(kernel_floor_verdict(Some("6.6.0-arch1-1")).is_none());
     assert!(kernel_floor_verdict(Some("6.8.0-1018-azure")).is_none());
     assert!(kernel_floor_verdict(Some("6.12.0-arch1-1")).is_none());
     assert!(kernel_floor_verdict(Some("7.0.0-42-default")).is_none());
@@ -46,8 +47,12 @@ fn the_kernel_floor_admits_the_floor_itself_and_every_newer_kernel() {
 
 #[test]
 fn the_kernel_floor_refuses_older_kernels() {
-    let verdict = kernel_floor_verdict(Some("6.0.0"));
-    assert!(verdict.is_some(), "6.0 sits below the 6.1 LTS floor");
+    let verdict = kernel_floor_verdict(Some("6.5.0"));
+    assert!(verdict.is_some(), "6.5 sits below the 6.6 LTS floor");
+    // The superseded night-independent-1 floor (6.1) refuses under the
+    // new law — the history entry in KERNEL_COMPATIBILITY.md names it.
+    assert!(kernel_floor_verdict(Some("6.1.0-arch1-1")).is_some());
+    assert!(kernel_floor_verdict(Some("6.0.0")).is_some());
     assert!(kernel_floor_verdict(Some("5.15.0-97-generic")).is_some());
     assert!(kernel_floor_verdict(Some("5.14.0")).is_some());
     assert!(kernel_floor_verdict(Some("5.10.0")).is_some());
@@ -72,8 +77,13 @@ fn the_kernel_floor_reads_rc_shaped_releases_by_their_numeric_prefix() {
     assert!(kernel_floor_verdict(Some("6.13-rc5")).is_none());
     assert!(kernel_floor_verdict(Some("6.13-rc5+")).is_none());
     assert!(kernel_floor_verdict(Some("6.8-rc1")).is_none());
-    // The below-floor rc shape refuses exactly like its released twin.
+    // A 6.6-rc build rides the 6.6 line's numeric prefix — the floor
+    // admits it the same way it admits the 6.6.0 release.
+    assert!(kernel_floor_verdict(Some("6.6-rc1")).is_none());
+    // The below-floor rc shapes refuse exactly like their released
+    // twins (5.15 and the superseded 6.1 line).
     assert!(kernel_floor_verdict(Some("5.15-rc4")).is_some());
+    assert!(kernel_floor_verdict(Some("6.5-rc9")).is_some());
     // A digit-free component stays a refusal — the safe direction.
     assert!(kernel_floor_verdict(Some("6.rc")).is_some());
     assert!(kernel_floor_verdict(Some("rc.1")).is_some());

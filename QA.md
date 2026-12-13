@@ -46,20 +46,25 @@ doing the same job.
 
 ## Q2 — What exactly is the kernel floor, and where is it enforced?
 
-**6.1 LTS, exact.** 5.x and older are refused at attach — named and
-classified, never silently degraded. Three seats enforce one law:
+**6.6 LTS, exact.** 6.5 and older are refused at attach — named and
+classified, never silently degraded. Four seats enforce one law:
 
 1. The attach pre-flight: `kernel_floor_verdict`
    (`src/ebpf/loader.rs`) reads the release, parses each component by
    its leading digits (an rc suffix like `6.13-rc5` gets its line's
    verdict, the night-frontier-3 fix), and returns a classified
-   refusal below `(6, 1)`.
-2. The unit suite: the floor tests pin 6.1 admit, 6.8/6.12/7.0 admit,
-   6.0 and every 5.x refuse, digit-free components refuse (the safe
+   refusal below `(6, 6)`.
+2. The unit suite: the floor tests pin 6.6 admit, 6.8/6.12/7.0 admit,
+   6.5, 6.0, and every 5.x refuse — including 6.1, the superseded
+   night-independent-1 floor — digit-free components refuse (the safe
    direction), and the rc shapes parse (`test/ebpf/loader_tests.rs`).
 3. The proof battery: the live CI lane runs on the runner's
    6.8-class kernel, above the floor by construction
    (`.github/workflows/proof.yml`).
+4. The KVM witnesses: the supermassive-e2e lane boots real below-floor
+   kernels (5.15 jammy GA, 6.1 bookworm) and asserts the live refusal,
+   beside the live legs on 6.6 mainline, 6.8 noble GA, and the archive
+   head (`.github/workflows/supermassive-e2e.yml`).
 
 The floor's history is a dated record, not a silent rewrite:
 `docs/KERNEL_COMPATIBILITY.md` carries the 5.15-era facts and the

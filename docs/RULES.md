@@ -13,7 +13,7 @@ inventory — one law, one line, one gate.
 | Law | Enforcement |
 | --- | --- |
 | One input path: `fentry:input_event` -> ring buffer; no fallback chain | The loader has no second lane; the attach refusal vocabulary is the only alternative output |
-| Kernel floor 6.1 LTS; no 5.x, no legacy systems | `kernel_floor_verdict` (unit-pinned) + the attach pre-flight |
+| Kernel floor 6.6 LTS; no 6.5-and-older, no legacy systems | `kernel_floor_verdict` (unit-pinned) + the attach pre-flight |
 | No X11, no legacy display lanes | The overlay is layer-shell only; there is no X11 code to drift back to |
 | Lifecycle verbs only: attach (root, once per boot), on/off (user), detach | `src/commands/` — there is no daemon to run instead |
 | The tap is passive: no device grab, no `/dev/input` access, no udev | The eBPF program never opens a device; M1's uinput lane is a separate explicit virtual device |
