@@ -83,14 +83,17 @@ def _tree_facts(led: Ledger, repo_root: str) -> None:
             "the root lock resolves zero serde-family members",
             f"hits: {serde_hits}" if serde_hits else "grep over Cargo.lock",
         )
-        # The floor comparison cell, as source bytes: one law, one cell.
-        loader_src = os.path.join(repo_root, "src", "ebpf", "loader.rs")
+        # The floor comparison cell, as source bytes: one law, one
+        # cell - the cell lives in the pure floor module (the
+        # verifier lane's own module), and the loader wraps its
+        # verdicts (night-independent-3's extraction).
+        floor_src = os.path.join(repo_root, "src", "ebpf", "floor.rs")
         try:
-            src = open(loader_src, encoding="utf-8").read()
+            src = open(floor_src, encoding="utf-8").read()
         except OSError:
             src = ""
         (led.pass_row if "(major, minor) < (6, 6)" in src else led.fail_row)(
-            "the loader's floor cell reads (6, 6)",
+            "the floor module's cell reads (6, 6)",
             "the night-independent-3 comparison, as source bytes",
         )
         # Every workflow rides SHA pins (the estate's freshness law).
