@@ -28,6 +28,7 @@ domain members (plus KEY_F8, the one non-letter the domain admits).
 
 from __future__ import annotations
 
+import errno
 import fcntl
 import os
 import struct
@@ -68,6 +69,13 @@ UI_SET_KEYBIT = _IOC(_IOC_WRITE, 101, 4)
 UI_DEV_CREATE = _IOC(_IOC_NONE, 1, 0)
 UI_DEV_DESTROY = _IOC(_IOC_NONE, 2, 0)
 
+# The MODERN setup protocol (uinput.h, kernel 4.4+): UI_DEV_SETUP
+# supersedes the legacy uinput_user_dev write. The struct is tiny —
+# input_id + name[80] + ff_effects_max (the abs arrays moved to
+# UI_ABS_SETUP, which a keyboard does not carry).
+UI_DEV_SETUP = _IOC(_IOC_WRITE, 3, 92)
+_UINPUT_SETUP = struct.Struct("=4H80sI")
+
 EV_SYN = 0x00
 EV_KEY = 0x01
 SYN_REPORT = 0x00
@@ -104,10 +112,16 @@ def letter_for_code(code: int) -> str | None:
 # u16 code, s32 value — 24 bytes, '=' packing (no padding).
 _INPUT_EVENT = struct.Struct("=QQHHi")
 
-# struct uinput_user_dev: char name[80], u16 bustype/vendor/product/
-# version, s32 ff_effects_max, s32 absmax/min/fuzz/flat[64] —
-# 80 + 8 + 4 + 4*64*4 = 1116 bytes, '=' packing.
+# struct uinput_user_dev (the LEGACY setup, written to the fd):
+# char name[80], u16 bustype/vendor/product/version, s32
+# ff_effects_max, s32 absmax/min/fuzz/flat[64] — 1116 bytes.
 _UINPUT_USER_DEV = struct.Struct("=80s4Hi64i64i64i64i")
+
+
+def _step(name: str, exc: OSError) -> OSError:
+    """Re-raise a syscall failure with the step named — the crash row
+    then pinpoints the exact ABI call that refused."""
+    return OSError(exc.errno, f"{name}: {exc.strerror}")
 
 
 class UinputKeyboard:
@@ -120,22 +134,51 @@ class UinputKeyboard:
         self.fd: int | None = None
 
     def __enter__(self) -> "UinputKeyboard":
-        self.fd = os.open("/dev/uinput", os.O_RDWR | os.O_NONBLOCK)
-        fcntl.ioctl(self.fd, UI_SET_EVBIT, EV_KEY)
-        for code in self.keybits:
-            fcntl.ioctl(self.fd, UI_SET_KEYBIT, code)
-        setup = _UINPUT_USER_DEV.pack(
-            b"zenictra-proof-injector".ljust(80, b"\x00"),
-            0x06,  # BUS_VIRTUAL
-            0x1,
-            0x1,
-            0x1,
-            0,
-            *[0] * 256,
-        )
-        os.write(self.fd, setup)
-        fcntl.ioctl(self.fd, UI_DEV_CREATE)
+        try:
+            self.fd = os.open("/dev/uinput", os.O_RDWR | os.O_NONBLOCK)
+        except OSError as exc:
+            raise _step("open /dev/uinput", exc) from exc
+        try:
+            fcntl.ioctl(self.fd, UI_SET_EVBIT, EV_KEY)
+        except OSError as exc:
+            raise _step("UI_SET_EVBIT ioctl (EV_KEY)", exc) from exc
+        try:
+            for code in self.keybits:
+                fcntl.ioctl(self.fd, UI_SET_KEYBIT, code)
+        except OSError as exc:
+            raise _step(f"UI_SET_KEYBIT ioctl (code {code})", exc) from exc
+        self._setup_device()
+        try:
+            fcntl.ioctl(self.fd, UI_DEV_CREATE)
+        except OSError as exc:
+            raise _step("UI_DEV_CREATE ioctl", exc) from exc
         return self
+
+    def _setup_device(self) -> None:
+        """Name the device and move the state to setup-complete.
+
+        The modern UI_DEV_SETUP ioctl first (uinput.h's own law); the
+        legacy 1116-byte write is the documented EINVAL fallback for
+        kernels that predate the ioctl."""
+        name = b"zenictra-proof-injector".ljust(80, b"\x00")
+        try:
+            setup = _UINPUT_SETUP.pack(
+                0x06, 0x1, 0x1, 0x1,  # BUS_VIRTUAL, vendor, product, version
+                name,
+                0,                    # ff_effects_max
+            )
+            fcntl.ioctl(self.fd, UI_DEV_SETUP, bytearray(setup))
+            return
+        except OSError as exc:
+            if exc.errno != errno.EINVAL:
+                raise _step("UI_DEV_SETUP ioctl (the modern lane)", exc) from exc
+        try:
+            legacy = _UINPUT_USER_DEV.pack(
+                name, 0x06, 0x1, 0x1, 0x1, 0, *[0] * 256
+            )
+            os.write(self.fd, legacy)
+        except OSError as exc:
+            raise _step("the legacy uinput_user_dev write", exc) from exc
 
     def __exit__(self, exc_type, exc, tb) -> bool:
         if self.fd is not None:
@@ -149,7 +192,12 @@ class UinputKeyboard:
 
     def _event(self, etype: int, code: int, value: int) -> None:
         assert self.fd is not None
-        os.write(self.fd, _INPUT_EVENT.pack(0, 0, etype, code, value))
+        try:
+            os.write(self.fd, _INPUT_EVENT.pack(0, 0, etype, code, value))
+        except OSError as exc:
+            raise _step(
+                f"an input_event write (type {etype}, code {code})", exc
+            ) from exc
 
     def press(self, code: int) -> None:
         """One keydown: EV_KEY value 1 + SYN_REPORT — the exact event

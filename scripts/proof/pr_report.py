@@ -21,6 +21,7 @@ desktop acceptance may not).
 from __future__ import annotations
 
 import sys
+import traceback
 
 # The root-owned pycache guard (the zylaxion night-cafe-1 law, the
 # same discipline the whole battery carries): a direct run of this
@@ -119,9 +120,13 @@ class Step:
 
     def __exit__(self, exc_type, exc, tb) -> bool:
         if exc is not None:
-            self.ledger.fail_row(
-                f"{self.name}: the stage crashed",
-                f"{exc_type.__name__}: {exc}",
-            )
+            # The full traceback rides the crash row: a bare
+            # "OSError: Invalid argument" hides WHICH call refused;
+            # the stack names the exact line (the first live run's
+            # lesson — the crash row is the diagnosis seat).
+            detail = f"{exc_type.__name__}: {exc}"
+            if exc.__traceback__ is not None:
+                detail += "\n" + traceback.format_exc().strip()[:1200]
+            self.ledger.fail_row(f"{self.name}: the stage crashed", detail)
             return True  # swallow: the ledger owns the verdict
         return False

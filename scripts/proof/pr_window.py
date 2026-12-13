@@ -140,6 +140,43 @@ class _PlayerReader:
         return None
 
 
+def _player_diag() -> str:
+    """The live kernel's answer to 'where is the player stuck': every
+    zenictra/sudo process's state, wchan (the kernel function it sleeps
+    in), and pending/blocked signals. As root this sees everything."""
+    try:
+        proc = subprocess.run(
+            ["ps", "-eo", "pid,ppid,user,stat,wchan:26,cmd", "--no-headers"],
+            capture_output=True, text=True, timeout=15,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return "(the ps snapshot failed)"
+    lines = [
+        line for line in proc.stdout.splitlines()
+        if "zenictra" in line or "sudo" in line or "sway" in line
+    ]
+    blocked = []
+    for line in lines:
+        try:
+            pid = int(line.split()[0])
+        except (ValueError, IndexError):
+            continue
+        try:
+            wchan = open(f"/proc/{pid}/wchan").read().strip()
+        except OSError:
+            wchan = "-"
+        sig = ""
+        try:
+            for status_line in open(f"/proc/{pid}/status"):
+                if status_line.startswith(("State:", "SigPnd:", "SigBlk:")):
+                    sig += " " + status_line.strip()
+        except OSError:
+            pass
+        blocked.append(f"pid {pid} wchan={wchan}{sig}")
+    return " | ".join(f"{line.strip()}" for line in lines) + \
+        " || " + " ; ".join(blocked) if lines else "(no matching processes)"
+
+
 def _env_user(user: str, runtime_dir: str, display: str = DISPLAY_HINT) -> list[str]:
     return [
         "sudo", "-u", user, "--",
@@ -283,7 +320,10 @@ def _battery_with_session(
         player = subprocess.Popen(
             _env_user(handover_user, runtime_dir, display) + [binary, "on"],
             stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
+            # The player's eprintln diagnostics (poll errors, bubble
+            # errors, panics) ride the SAME stream the reader consumes —
+            # the first live run lost the hang's answer to DEVNULL.
+            stderr=subprocess.STDOUT,
         )
         assert player.stdout is not None
         reader = _PlayerReader(player.stdout.fileno())
@@ -306,8 +346,14 @@ def _battery_with_session(
             _off_rows(ledger, binary, handover_user, reader, player)
         finally:
             if player.poll() is None:
-                player.kill()
-                player.wait(timeout=10)
+                # sudo relays SIGTERM to the zenictra child; the kill is
+                # the last resort. The verdict above is already honest.
+                player.terminate()
+                try:
+                    player.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    player.kill()
+                    player.wait(timeout=10)
 
 
 def _latency_rows(ledger: Ledger, reader: "_PlayerReader") -> None:
@@ -490,10 +536,13 @@ def _off_rows(
         else:
             ledger.fail_row(
                 "the player exits through its own banner",
-                "the player never printed its stop banner",
+                f"the player never printed its stop banner — live state: {_player_diag()}",
             )
         try:
             player.wait(timeout=10)
             ledger.pass_row("the player process is reaped", f"exit {player.returncode}")
         except subprocess.TimeoutExpired:
-            ledger.fail_row("the player process is reaped", "still running 10 s after off")
+            ledger.fail_row(
+                "the player process is reaped",
+                f"still running 10 s after off — live state: {_player_diag()}",
+            )
