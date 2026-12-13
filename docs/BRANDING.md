@@ -22,7 +22,7 @@ identifier family (`ZENICTRA_*`), which is uppercase by the shell's
 own convention.
 
 When one word is needed for the CLI surface or a config path, it is
-`zenictra` — never `Zenictra`, never `Zenictra!`, never an acronym.
+`zenictra` — never capitalized, never stylized, never an acronym.
 
 ## The Binary and the Verbs
 

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 # OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
 #
-# ZENICTRA PACKAGE SIZE CHECK (night-independent-3, the 413 law)
+# zenictra package size check (night-independent-3, the 413 law)
 #
 # The gate the crates.io publish lane runs BEFORE the upload: the
 # publish tarball's byte count must stay strictly under the crates.io
