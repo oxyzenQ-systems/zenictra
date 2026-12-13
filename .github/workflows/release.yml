@@ -409,7 +409,6 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="${{ needs.validate.outputs.version }}"
-          PRERELEASE="${{ needs.validate.outputs.prerelease }}"
           # The inventory is a WISH LIST derived from the matrix, not
           # from what dist/ holds; the assert below compares it
           # against the actual listing, so a vanished artifact fails

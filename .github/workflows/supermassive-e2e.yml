@@ -407,7 +407,7 @@ jobs:
           if [ -n "$MODDIR" ]; then
             find "$(dirname "$MODDIR")" -name 'uinput.ko*' -exec cp {} /tmp/kfloor/stage/mods/ \; 2>/dev/null || true
           fi
-          echo "staged: vmlinuz + $(ls /tmp/kfloor/stage/mods 2>/dev/null | wc -l) staged module(s)"
+          echo "staged: vmlinuz + $(find /tmp/kfloor/stage/mods -type f 2>/dev/null | wc -l) staged module(s)"
 
       - name: Restore the rootfs base tree cache
         id: rootfs-cache
