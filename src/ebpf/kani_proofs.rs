@@ -36,7 +36,7 @@
 #[cfg(kani)]
 mod proofs {
     use crate::ebpf::filter::{KEY_F8, is_letter, is_observed_key};
-    use crate::ebpf::loader::{component_number, kernel_floor_verdict};
+    use crate::ebpf::floor::{component_number, kernel_floor_verdict};
     use crate::keys::letter_for_keycode;
     use crate::overlay::font::{GLYPH_H, GLYPH_W, glyph};
 

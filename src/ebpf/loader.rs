@@ -401,63 +401,21 @@ pub fn kernel_release() -> Option<String> {
 /// shape the merge window builds) gets the verdict of its line instead
 /// of a bogus below-floor refusal; a digit-free component still refuses,
 /// the safe direction.
+/// The 6.6 floor verdict (the night-independent-3 law): `Some(classified
+/// refusal)` when the kernel is too old or the release is unreadable,
+/// `None` when the floor holds. The pure parse lane lives in
+/// [`crate::ebpf::floor`] (std-only, the verifier lane's own module);
+/// this wrapper translates its verdicts into the attach refusal
+/// vocabulary the attach chain speaks.
 pub fn kernel_floor_verdict(release: Option<&str>) -> Option<AttachError> {
-    let Some(release) = release else {
-        return Some(AttachError::Unknown {
-            detail: "kernel release is not readable from /proc/sys/kernel/osrelease — the \
-                     6.6 floor cannot be verified"
-                .to_string(),
-        });
-    };
-    // The manual scan (the verifier lane's own lesson, landed in the
-    // datapath: the iterator machinery's memory bombs are exactly what
-    // a bounded-model checker suffocates on, and the flattening costs
-    // the binary nothing). The FIRST dot splits major from minor; the
-    // minor reads its leading digits and stops — "6.13.5-generic"
-    // parses 13, "6.13-rc5" parses 13, the shapes the unit suite pins.
-    let bytes = release.as_bytes();
-    let Some(dot) = bytes.iter().position(|&b| b == b'.') else {
-        return Some(AttachError::KernelTooOld {
-            release: release.to_string(),
-        });
-    };
-    let major = component_number(&release[..dot]);
-    let minor = component_number(&release[dot + 1..]);
-    let (Some(major), Some(minor)) = (major, minor) else {
-        return Some(AttachError::KernelTooOld {
-            release: release.to_string(),
-        });
-    };
-    if (major, minor) < (6, 6) {
-        return Some(AttachError::KernelTooOld {
-            release: release.to_string(),
-        });
-    }
-    None
-}
-
-/// The numeric prefix of one dot-separated release component: the
-/// leading ASCII digits, so "13-rc5" reads 13 the same way "13" does — a
-/// suffix never changes the verdict. An empty or digit-free component is
-/// not a kernel version and answers `None` (the refusal lane); a
-/// component whose digits overflow u32 answers `None` too (the parse
-/// lane's own safe direction). `pub` for the verifier lane: the Kani
-/// harnesses prove the parse law over the whole symbolic digit space
-/// (the unit suite pins it by sample).
-pub fn component_number(component: &str) -> Option<u32> {
-    let mut value: u32 = 0;
-    let mut digits = 0usize;
-    for &byte in component.as_bytes() {
-        if !(byte as char).is_ascii_digit() {
-            break;
+    crate::ebpf::floor::kernel_floor_verdict(release).map(|verdict| match verdict {
+        crate::ebpf::floor::FloorVerdict::TooOld { release } => {
+            AttachError::KernelTooOld { release }
         }
-        value = value.checked_mul(10)?.checked_add(u32::from(byte - b'0'))?;
-        digits += 1;
-    }
-    if digits == 0 {
-        return None;
-    }
-    Some(value)
+        crate::ebpf::floor::FloorVerdict::Unverifiable { detail } => {
+            AttachError::Unknown { detail }
+        }
+    })
 }
 
 /// True when kernel lockdown is active in a mode that blocks BPF
