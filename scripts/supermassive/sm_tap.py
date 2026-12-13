@@ -65,23 +65,28 @@ def battery(led: Ledger, binary: str, seat_env: list[str],
                     return
                 latencies.append((seen - t0) * 1000.0)
 
-            delivered = reader.count_letters()
-            if delivered >= 26:
-                led.pass_row(
-                    "the tap delivers every observed letter",
-                    f"26/26 letters typed, {delivered} counted by the player",
-                )
-            else:
-                led.fail_row(
-                    "the tap delivers every observed letter",
-                    f"26 typed, only {delivered} counted",
-                )
-                return
-
             latencies.sort()
             p50 = latencies[len(latencies) // 2]
             p95 = latencies[max(0, int(len(latencies) * 0.95) - 1)]
             worst = latencies[-1]
+            delivered = len(latencies)
+            # The delivery measure is the AWAIT COUNT, not the queue
+            # depth: await_letter CONSUMES each row it answers (the
+            # reader's own contract), so a queue depth of 0 after 26
+            # successful awaits is 26 deliveries, not zero (the live
+            # finding the first fleet run named).
+            if delivered >= 26:
+                led.pass_row(
+                    "the tap delivers every observed letter",
+                    f"26/26 letters typed, {delivered} awaited by the player",
+                )
+            else:
+                led.fail_row(
+                    "the tap delivers every observed letter",
+                    f"26 typed, only {delivered} awaited",
+                )
+                return
+
             if worst < LATENCY_BOUND_MS:
                 led.pass_row(
                     "the tap-to-player path is fast across the whole domain",

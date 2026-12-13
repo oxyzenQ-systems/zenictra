@@ -148,7 +148,13 @@ def battery(led: Ledger, binary: str, user: str) -> None:
         # stale-pid contract).
         os.kill(pid, signal.SIGKILL)
         first.wait(timeout=5)
-        rc, out = _run_as(user, [binary, "on"], timeout=15)
+        # The takeover rides the seat (the player needs the compositor
+        # to start; a bare sudo -u drops the seat env and the takeover
+        # fails at the bubble door — the live finding the first fleet
+        # run named).
+        takeover = subprocess.run(seat_env + [binary, "on"],
+                                  capture_output=True, text=True, timeout=15)
+        rc, out = takeover.returncode, (takeover.stdout + takeover.stderr).strip()
         new_pid = _player_pid(user) if rc == 0 else None
         if rc == 0 and new_pid:
             led.pass_row(

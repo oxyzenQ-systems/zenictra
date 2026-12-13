@@ -92,6 +92,12 @@ def _region_metrics(base: str, other: str) -> tuple[int, float, float]:
 def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
             display: str, shots: str, injector: UinputKeyboard) -> None:
     with Step(led, "the bubble render metrics ride the live seat"):
+        # The shots dir rides the seat's own workdir (user-owned): grim
+        # runs AS THE USER, and a root-owned path fails the write before
+        # the shutter ever fires (the live finding the first fleet run
+        # named).
+        os.makedirs(shots, exist_ok=True)
+        subprocess.run(["chown", "-R", user, shots], check=True, timeout=15)
         player = subprocess.Popen(
             ["sudo", "-n", "-u", user, "-E",
              f"XDG_RUNTIME_DIR={runtime_dir}",

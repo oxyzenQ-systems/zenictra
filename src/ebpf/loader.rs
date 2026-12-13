@@ -432,7 +432,10 @@ pub fn kernel_floor_verdict(release: Option<&str>) -> Option<AttachError> {
 /// leading ASCII digits, so "13-rc5" reads 13 the same way "13" does — a
 /// suffix never changes the verdict. An empty or digit-free component is
 /// not a kernel version and answers `None` (the refusal lane).
-fn component_number(component: &str) -> Option<u32> {
+/// `pub` for the verifier lane: the Kani harnesses prove the parse law
+/// over the whole symbolic digit space (the unit suite pins it by
+/// sample).
+pub fn component_number(component: &str) -> Option<u32> {
     let digits_end = component
         .find(|c: char| !c.is_ascii_digit())
         .unwrap_or(component.len());

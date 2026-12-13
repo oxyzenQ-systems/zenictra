@@ -107,7 +107,7 @@ stage_modules() {
         # (the mainline 6.6 pin's modules.builtin carries it).
         local mods_dir="/opt/zenictra/modules"
         if [ ! -d "$mods_dir" ] || ! ls "$mods_dir"/*.ko* >/dev/null 2>&1; then
-                note "the staged module chain is absent (builtin kernel)"
+                note "the staged module chain is absent (builtin kernel)" "PASS"
                 return 0
         fi
         local ko
