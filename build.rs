@@ -178,10 +178,14 @@ fn preflight(ebpf_dir: &Path) {
 /// invocation is correct even without the config. Environment: the
 /// parent's RUSTC/RUSTC_WRAPPER are poison for the sub-build (the
 /// stable compiler would compile build-std core); the inherited
-/// RUSTFLAGS are dropped and the v3 codegen level is forced onto the
-/// clean slate. --locked keeps the committed Cargo.lock authoritative;
-/// stdio is inherited so the nested compiler output streams through
-/// to the build log.
+/// RUSTFLAGS are dropped — INCLUDING the encoded variants, which
+/// cargo prefers over the plain var and which the verifier and
+/// release lanes set (night-independent-3's live finding: kani's
+/// --kani-compiler and the release matrix's x86-64-v3 both reached
+/// the nested bpf-linker through CARGO_ENCODED_RUSTFLAGS) — and the
+/// v3 codegen level is forced onto the clean slate. --locked keeps
+/// the committed Cargo.lock authoritative; stdio is inherited so the
+/// nested compiler output streams through to the build log.
 fn run_nested_ebpf_build(ebpf_dir: &Path) {
     let toolchain = ebpf_toolchain();
     let mut nested = Command::new("rustup");
@@ -201,6 +205,8 @@ fn run_nested_ebpf_build(ebpf_dir: &Path) {
         .env_remove("RUSTC_WORKSPACE_WRAPPER")
         .env_remove("RUSTC_WRAPPER")
         .env_remove("RUSTFLAGS")
+        .env_remove("CARGO_ENCODED_RUSTFLAGS")
+        .env_remove("CARGO_TARGET_BPFEL_UNKNOWN_NONE_RUSTFLAGS")
         .env("RUSTFLAGS", "-C target-cpu=v3");
     let status = nested.status().unwrap_or_else(|e| {
         panic!(

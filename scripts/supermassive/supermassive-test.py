@@ -207,11 +207,6 @@ def full(binary: str, user: str) -> int:
     _env_probes(ledger)
     _ensure_user(ledger, user)
 
-    # The journey plants the tap and walks every refusal shape.
-    journey_battery(ledger, binary, user)
-
-    from pr_inject import UinputKeyboard  # the proof estate's injector
-
     seat = Seat(user)
     seat_up = seat.start()
     if seat_up is None:
@@ -229,8 +224,19 @@ def full(binary: str, user: str) -> int:
     os.environ["XDG_RUNTIME_DIR"] = runtime_dir
     os.environ["WAYLAND_DISPLAY"] = display
 
+    # The journey walks every refusal shape and LEAVES THE TAP
+    # PLANTED (the orchestration law: the seat-bound batteries after
+    # it ride the pins it planted; the drain owns the detach).
+    journey_battery(ledger, binary, user)
+
+    from pr_inject import UinputKeyboard  # the proof estate's injector
+
     os.makedirs("/tmp/zenmass-shots", exist_ok=True)
     try:
+        # Clear the journey's leftover player (off is idempotent by
+        # contract): the seat batteries spawn their own players.
+        run(seat.env_for() + [binary, "off"])
+
         with UinputKeyboard() as injector:
             tap_battery(ledger, binary, seat.env_for(), injector)
             bubble_battery(ledger, binary, user, runtime_dir, display,
@@ -259,7 +265,7 @@ def full(binary: str, user: str) -> int:
             time.sleep(0.05)
         if pid:
             idle_battery(ledger, pid)
-            run(["sudo", "-n", "-u", user, "-E", binary, "off"])
+            run(seat.env_for() + [binary, "off"])
             player.wait(timeout=15)
         else:
             ledger.fail_row("the idle witness player spawns", "no player process")
@@ -272,18 +278,25 @@ def full(binary: str, user: str) -> int:
     btf_battery(ledger, binary, REPO_ROOT, root_lane=True)
 
     with Step(ledger, "the drain leaves no residue"):
+        # off once more (idempotent), then the two-detach walk: the
+        # first reaps, the second is the honest no-op, the kernel
+        # keeps nothing.
+        run(seat.env_for() + [binary, "off"])
+        rc, out = run([binary, "detach"])
+        rc2, out2 = run([binary, "detach"])
         residue = os.path.isdir("/sys/fs/bpf/zenictra") and os.listdir(
             "/sys/fs/bpf/zenictra"
         )
-        if not residue:
+        if rc == 0 and rc2 == 0 and not residue:
             ledger.pass_row(
                 "the whole chaos leaves no kernel residue",
+                "two detaches honest (the second the no-op), "
                 "/sys/fs/bpf/zenictra absent after the full walk",
             )
         else:
             ledger.fail_row(
                 "the whole chaos leaves no kernel residue",
-                f"surviving pins: {residue}",
+                f"rc={rc}/{rc2} surviving pins: {residue}",
             )
     return ledger.finish()
 

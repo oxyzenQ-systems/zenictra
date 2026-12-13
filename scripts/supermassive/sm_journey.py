@@ -162,21 +162,11 @@ def battery(led: Ledger, binary: str, user: str) -> None:
             )
         subprocess.run(seat_env + [binary, "off"], capture_output=True, timeout=30)
 
-    with Step(led, "the idempotent detach"):
-        try:
-            proc = subprocess.run([binary, "detach"], capture_output=True,
-                                  text=True, timeout=30)
-            rc, out = proc.returncode, (proc.stdout + proc.stderr).strip()
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            rc, out = 127, f"{type(exc).__name__}: {exc}"
-        residue = os.path.isdir(PIN_DIR) and os.listdir(PIN_DIR)
-        if rc == 0 and not residue:
-            led.pass_row(
-                "second detach is idempotent honest",
-                f"{out[:70]} - no pins present",
-            )
-        else:
-            led.fail_row(
-                "second detach is idempotent honest",
-                f"rc={rc} residue={residue}",
-            )
+    # NOTE (the orchestration law, night-independent-3's live finding):
+    # the journey LEAVES THE TAP PLANTED. It ends with the takeover's
+    # player drained by `off`, never with a detach — the seat-bound
+    # batteries after it ride the pins this walk planted, and the
+    # idempotent second detach plus the residue probe belong to the
+    # orchestrator's drain, after the whole chaos. An early detach here
+    # left every later battery refusing `on` (the gate's control map
+    # gone) — the exact failure the first fleet run named.
