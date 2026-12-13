@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 # OS: Linux only — zenictra is a Linux eBPF tool; no other OS is supported.
 #
-# ZENICTRA ACTIONS-PIN HEALTH CHECK (night-independent-2, the zylaxion
+# zenictra actions-pin health check (night-independent-2, the zylaxion
 # engine's final form sized to this repo)
 #
 # The actions-pin freshness contract: every `uses:` pin in

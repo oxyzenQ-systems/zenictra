@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 # OS: Linux only — zenictra is a Linux eBPF tool; no other OS is supported.
 #
-# ZENICTRA BUILD MODULE: miri (night-independent-2, the zylaxion
+# zenictra build module: miri (night-independent-2, the zylaxion
 # runner shape ported to this estate).
 #
 # Miri (the undefined-behavior detector) integration: the stamp file

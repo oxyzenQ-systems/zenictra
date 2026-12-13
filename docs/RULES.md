@@ -40,7 +40,7 @@ inventory — one law, one line, one gate.
 | The fuzz include law: every path-included fuzz source stays crate-import-free | fuzz/Cargo.toml's shape contract + the fuzz.yml precheck |
 | The miri admission law: filesystem/kernel-ABI tests stay outside the audited families or carry the named miri ignore | scripts/lib/miri.sh (the MIRI_AUDIT_MODULES boundary) + the cfg_attr(miri, ignore) discipline |
 | The weekly lock refresh ships as a pull request, never a push; the bot namespace expires | maintenance.yml + scripts/dev/update-deps.sh; pr-hygiene.yml closes chore/deps-YYYY-MM-DD past its window |
-| Commit time runs its own gate: the version mirror, the staged permissions law, the pin sweep advisory | .githooks/pre-commit → scripts/gates/check-commit-gate.sh, self-installed by gate-keepers section 0 |
+| Commit time runs its own gate: the version mirror, the staged permissions law, the pin sweep advisory | .githooks/pre-commit -> scripts/gates/check-commit-gate.sh, self-installed by gate-keepers section 0 |
 
 ## The honesty laws
 

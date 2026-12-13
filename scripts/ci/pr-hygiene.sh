@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 # OS: Linux only — zenictra is a Linux eBPF tool; no other OS is supported.
 #
-# ZENICTRA PR-HYGIENE SWEEP (night-independent-2, the zylaxion shape
+# zenictra pr-hygiene sweep (night-independent-2, the zylaxion shape
 # ported to this estate)
 #
 # The un-blessed weekly PR expiry law: a bot-authored weekly

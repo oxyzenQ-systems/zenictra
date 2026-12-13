@@ -35,7 +35,7 @@ have real content today and names the ones that still do not.
 ## What landed (one task, one commit, the hook live)
 
 1. `c2e0ba0` — the docs estate completion: CODE_OF_CONDUCT.md,
-   CLA.md, QA.md. Zenictra-shaped, not zylaxion copies: the CoC
+   CLA.md, QA.md. zenictra-shaped, not zylaxion copies: the CoC
    carries the honesty-laws clause (a fake verdict is theft of
    trust), the CLA carries the zenictra gate contract (kernel floor,
    serde ban, proof battery, commit shape, the no-bump law), QA.md

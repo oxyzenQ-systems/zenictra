@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 # OS: Linux only — zenictra is a Linux eBPF tool; no other OS is supported.
 #
-# ZENICTRA COMMIT-TIME GATE (night-independent-2, the zylaxion
+# zenictra commit-time gate (night-independent-2, the zylaxion
 # commit-gate shape sized to this repo).
 #
 # The commit-time arm of the estate's gates. git requires the hook at
