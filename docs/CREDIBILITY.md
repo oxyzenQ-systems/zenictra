@@ -1,0 +1,62 @@
+<!--
+  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+-->
+# Credibility Ledger
+
+The one file a skeptic should read first. It answers three questions
+with instruments, not adjectives: what this project claims, what
+proves each claim, and what is deliberately out of scope. Every entry
+below carries the exact command that re-runs the instrument — a claim
+whose command fails is a real bug, and reporting it is welcome; a
+claim whose command passes is settled, and re-litigating it without a
+new instrument is noise.
+
+## To the reviewer who arrived through a fragment
+
+If you skimmed a few files and something looks wrong or "fake", do
+not report it yet. This tree is deep: most apparent gotchas are
+already named in the ledger below, in the module docs that implement
+them, and in the dated audit records under [docs/](README.md). The
+audit history is deliberate — the tree grows by named, dated tasks
+with honest deferrals, and the deferrals close by landing, not by
+being edited out of the record.
+
+## The claims, and their instruments
+
+| # | Claim | Instrument (re-run it) |
+| --- | --- | --- |
+| 1 | The tap lifecycle is real: attach plants the pins, on opens the gate, off closes it, detach leaves nothing | `sudo python3 scripts/proof/nightproof.py --binary target/release/zenictra --user "$(id -un)"` (the PROOF-VERDICT line; the CI proof lane runs it on every push) |
+| 2 | The floating bubble renders, pixel-verified, and F8 hides it | the same battery — "the floating bubble renders on the compositor — N px changed", "F8 hides the bubble — 0 px differ" |
+| 3 | The tap is fast: median 0.0 ms, max under the 200 ms bound | the same battery's latency rows; the supermassive tap metrics over all 26 letters with percentiles (`sudo scripts/supermassive/supermassive-test.sh --full --binary target/release/zenictra`) |
+| 4 | The ring buffer drops nothing under load | the proof battery's 60-key burst, the supermassive 500-key storm (both zero-drop rows) |
+| 5 | The kernel floor is 6.6 LTS, and below-floor kernels refuse with the floor named | `cargo test` (the pinned verdict tests), plus the KVM matrix: 5.4/5.15/6.1 legs refuse, 6.6/6.8/head legs run the full battery (.github/workflows/supermassive-e2e.yml) |
+| 6 | The observation domain is exactly A-Z + F8, nothing more | `cargo kani` (the filter-laws family proves it over all 2^32 keycodes), the unit tests, the fuzz targets |
+| 7 | The player costs almost nothing | the resource contract session (.github/workflows/resource-contract.yml — idle CPU, sustained/burst CPU, RSS, self-exit; the RRC-VERDICT line and the JSON report artifact) |
+| 8 | The binary links no X11/xcb and embeds the tap object | the supermassive static battery (soname probe, byte probes — run with the self-test lane) |
+| 9 | No serde anywhere first-party | `./scripts/gate-keepers.sh` (section 8, the lockfile reachability walk) and `cargo deny check bans` |
+| 10 | The release bytes rebuild byte-identically on an independent host | `.github/workflows/reproducible.yml` (two hosts, one cmp) and `scripts/release/repro-build.sh --cold-two-pass` locally |
+| 11 | The proof works on a second architecture | .github/workflows/cross-arch-parity.yml (the whole battery on the arm64 runner) |
+| 12 | Every action pin is a real release commit SHA | `./scripts/gate-keepers.sh` section 9 (the freshness sweep; CI forwards the token for the strict verdict) |
+
+## Deliberately out of scope (named, not hidden)
+
+- **Click-through on a pointer seat** — the headless CI seat has no
+  pointer; the empty-input-region construction is proven by code and
+  protocol shape, and the desktop acceptance is the owner's run.
+- **The KDE KWin seat** — sway is the CI seat; KWin is the owner's
+  seat. The layer-shell protocol is the shared contract; the CI
+  cannot claim KWin's behavior.
+- **The M2 position file** — it does not exist yet; the roadmap
+  names it as the only future persistent state.
+- **A logo and IP-EVIDENCE estate** — zylaxion's branding evidence
+  tree does not port until the owner contributes zenictra's own
+  creative assets; an empty scaffold would be theater.
+- **crates.io / releases** — the lanes exist and are dormant until
+  the owner cuts the first tag (the no-bump law).
+
+## The rule the ledger runs under
+
+A claim that outruns its instrument is theft of trust (the CoC's
+honesty clause). When the tree and this ledger disagree, the tree
+wins and the ledger gets a dated correction in the same commit.

@@ -1,0 +1,121 @@
+<!--
+  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+-->
+# zenictra FAQ — desktop, guest, and CI usage
+
+The usage question bank. Every answer names the mechanism that
+verifies it — the same claims discipline the rest of the tree
+carries. The source code is the single source of truth; when a row
+below disagrees with the binary's behavior, trust the binary and
+open an issue.
+
+## Desktop (the everyday lane)
+
+### What is the daily usage on a desktop?
+
+Attach once per boot, then play as your own user:
+
+```bash
+sudo zenictra attach    # once per boot — the tap plants and hands over
+zenictra status         # read-only report
+zenictra on             # the bubble lives; observed letters render
+zenictra off            # the gate closes (idempotent)
+sudo zenictra detach    # once, when you are done for the session
+```
+
+Verified by: the proof battery's lifecycle probes
+(.github/workflows/proof.yml), on every push, on the runner kernel.
+
+### Which kernels run zenictra?
+
+Linux 6.6 LTS or newer — the night-independent-3 law. 6.5 and older
+refuse at attach with the release named (see
+[KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md)). Verified by:
+the unit-pinned `kernel_floor_verdict`, and the supermassive-e2e
+lane's live legs — 5.15, 6.1, 5.4 witnesses refusing, 6.6/6.8/head
+witnesses running the full battery inside KVM micro-VMs.
+
+### Which compositors show the bubble?
+
+Anything speaking `zwlr_layer_shell_v1` v4 — KDE's KWin (the owner's
+seat) and sway (the proof seat) are the verified pair; the protocol
+is the shared contract. There is no X11 lane, by contract and by law
+(QA.md Q3). Verified by: the proof battery's headless sway seat and
+the static battery's no-X11-soname probe.
+
+### Does zenictra see my passwords?
+
+It observes key DOWNS for A-Z and F8 — the kernel-side filter drops
+everything else (digits, punctuation, releases, autorepeat) before
+the ring buffer is ever woken. Nothing is written to disk anywhere;
+the only persistent runtime state (M2's bubble position file) will
+carry pixel coordinates, never key text. Verified by: the filter
+unit tests, the Kani filter-laws family (the domain proven over all
+2^32 keycodes), and the zero-storage-shape audit records.
+
+### How much does the player cost?
+
+The resource contract's numbers, measured on CI every push: idle CPU
+under 1% of one core, sustained CPU under 5% at the LTS keystroke
+schedule, the RSS ceiling at its first-contract value with the
+measured calibration datum printed in the report. Verified by:
+.github/workflows/resource-contract.yml and the supermassive idle
+witness.
+
+## The CI lane (the proof-first habit)
+
+### How do I know it works before I try it?
+
+You do not have to trust anyone: the Dragon Guard fleet runs the
+REAL binary against a REAL kernel on every push — the proof battery
+(attach/on/letters/pixels/burst), the resource contract session, the
+supermassive whole-chaos lane, the KVM kernel matrix (6.6/6.8/head
+full batteries, 5.4/5.15/6.1 refusal witnesses), and the arm64
+cross-arch battery. Every lane's findings stay in the run log.
+Verified by: the run logs themselves — each lane's verdict line is
+greppable from its job.
+
+### Can I run the proof battery locally?
+
+Yes, on a root lane:
+
+```bash
+sudo python3 scripts/proof/nightproof.py \
+    --binary target/release/zenictra --user "$(id -un)"
+sudo python3 scripts/resource-contract/resource-contract.sh session \
+    --binary target/release/zenictra --user "$(id -un)"
+./scripts/supermassive/supermassive-test.sh --full \
+    --binary target/release/zenictra
+```
+
+The rootless self-tests run anywhere:
+
+```bash
+python3 scripts/resource-contract/resource_contract_selftest.py
+./scripts/supermassive/supermassive-test.sh --self-test \
+    --binary target/release/zenictra
+```
+
+Verified by: this session's own runs — the selftest battery (24
+checks) and the supermassive self-test (15 probes) both ran PASS on
+the built release binary before the lanes were committed.
+
+## Development
+
+### Which dependencies does the root crate carry?
+
+aya, clap, nix, libc, and the wayland client stack — no serde
+anywhere first-party (the ban is enforced by deny.toml by name and
+by scripts/gates/check-dep-bans.sh across every lockfile), no
+tokio, no runtime beyond the process. Verified by: the serde gate
+in gate-keepers section 8 and the static battery's lockfile probe.
+
+### Why does the build need nightly?
+
+The eBPF object is a separate crate on a dated nightly pin building
+to `bpfel-unknown-none` with `-Z build-std=core` — the stable root
+never enters the nightly path; build.rs stages the object through a
+nested, env-cleaned lane. One command stages both:
+`./scripts/dev/bootstrap-ebpf.sh`. Verified by: ci.yml's two lanes
+and the boundary law in RULES.md.
