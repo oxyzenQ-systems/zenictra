@@ -74,6 +74,7 @@ class Seat:
              f"XDG_RUNTIME_DIR={self.runtime_dir}",
              "WLR_BACKENDS=headless",
              "WLR_LIBINPUT_NO_DEVICES=1",
+             "WLR_RENDERER=pixman",
              "sway", "-c", SWAY_CONF],
             stdout=sway_log,
             stderr=subprocess.STDOUT,

@@ -138,8 +138,12 @@ def battery(led: Ledger, binary: str, user: str) -> None:
                 break
             time.sleep(0.05)
         if not pid:
+            # The orchestration law: the pins STAY PLANTED on a failed
+            # spawn (the drain owns the detach). The first fleet run's
+            # failure path detached here, and every later battery died
+            # on the vanished pins - the unlinker nobody could see
+            # because capture_output swallowed the detach's own words.
             led.fail_row("the first player lives", "no player process")
-            subprocess.run([binary, "detach"], capture_output=True, timeout=30)
             return
 
         rc, out = _run_as(user, [binary, "on"], timeout=10)
