@@ -76,12 +76,17 @@ The lifecycle, once per boot then per session:
     zenictra off            # close the gate (idempotent)
     sudo zenictra detach    # remove every pin
 
-`on` runs the terminal player in the foreground: observed letters
-print inline (typing-like), F8 prints `[F8]`; Ctrl+C or `off` (from
-another terminal) stops it — every exit path closes the gate and
-clears the player pid slot. `attach` hands the pins to the invoking
-sudo user, so `on`/`off`/`status` run unprivileged. A second `on`
-while a player lives refuses; a stale pid slot is taken over.
+`on` runs the player in the foreground: the Wayland bubble is the
+product renderer (observed letters show on the bubble; the terminal
+print stays as the M0 diagnostic lane), F8 hides the bubble (the
+provisional M0 semantics — the M2 edit mode replaces it), and Ctrl+C
+or `off` (from another terminal) stops it — every exit path closes
+the gate and clears the player pid slot, including a display-server
+disconnect. `attach` hands the pins to the invoking sudo user, so
+`on`/`off`/`status` run unprivileged. A second `on` while a player
+lives refuses; a stale pid slot is taken over. `on` needs a Wayland
+session — the bubble is the renderer and cannot start without a
+compositor.
 
 Kernel state is inspectable with stock bpftool: the pin directory
 `/sys/fs/bpf/zenictra/` carries `tap` (program), `tap_link` (link),
@@ -115,13 +120,14 @@ and the ELF structure validation).
 
 ## Roadmap
 
-- M0 — DONE (terminal half): the attach/on/off/detach lifecycle, the
-  `EV_KEY` A-Z + F8 gate, the pinned control map and ring buffer,
-  letters echoed to the terminal.
-- M0 overlay — the Wayland layer-shell bubble spike (a separate
-  binary first, then the player drives it).
-- Later — uinput injection (M1), the bubble position file (M2, the
-  only persistent runtime state).
+- M0 — DONE: the attach/on/off/detach lifecycle, the `EV_KEY` A-Z +
+  F8 gate, the pinned control map and ring buffer, the layer-shell
+  bubble rendering observed letters (the terminal print rides along
+  as the diagnostic lane).
+- M1 — uinput injection for the pointer actions the bubble needs.
+- M2 — the configurable bubbles (A-Z) and the position file under
+  `~/.local/state/zenictra/` (the only persistent runtime state);
+  then the UX/diagnostics/install-doc polish pass.
 
 ## License
 

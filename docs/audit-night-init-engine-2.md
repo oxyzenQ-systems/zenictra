@@ -179,3 +179,25 @@ spike binary's no-compositor refusal is real behavior. The visual
 sequence itself needs the owner's KDE desktop — run
 `zenictra-overlay-spike` and watch the appear/hide/appear cycle; that
 verdict cannot come from this sandbox and is not claimed.
+
+## The combined M0 (task 4, landed)
+
+The player now renders into the bubble: the loop polls [the ring fd,
+the signal wake pipe, the compositor socket] in one forever block;
+keydown records drive `bubble.show(letter)` (the terminal print stays
+as the diagnostic lane), F8 hides the bubble (the provisional M0
+toggle — the M2 edit mode replaces it), and any bubble failure or
+compositor close exits through the classified
+`ExitReason::DisplayGone`. The start order in `on` is the task's own
+acceptance criterion: the control map, the foreign-player check, the
+bubble, and the ring all open BEFORE the gate flips, so a player that
+fails to start never leaves the gate open — and the cleanup lane
+(gate=0, pid=0) runs on every exit path.
+
+Verified here: the whole tree compiles green (fmt, clippy -D
+warnings, 36/36 tests), and the `on` refusal paths are real behavior
+(not attached / no Wayland session). The full lifecycle
+`attach -> on -> press A/F8 -> off -> detach` needs the owner's
+KDE desktop (kernel >= 5.15) — the acceptance checklist above plus
+the bubble's appear/hide behavior is exactly that run; no claim of a
+live-kernel or live-compositor verdict is made from this sandbox.

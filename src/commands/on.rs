@@ -1,13 +1,16 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
-//! `zenictra on` — open the gate and run the terminal player in the
-//! foreground (the M0 shape: the player lives only while `on` runs).
+//! `zenictra on` — open the gate and run the player in the foreground
+//! (the M0 shape: the player lives only while `on` runs).
 //!
-//! The start order is the contract: BOTH maps open and the ring
-//! handle exists BEFORE the gate flips — a player that fails to start
-//! never leaves the gate open (the exit path always cleans the gate,
-//! the task's own acceptance criterion).
+//! The start order is the contract: the control map, the foreign-
+//! player check, the Wayland bubble, and the ring buffer all open
+//! BEFORE the gate flips — a player that fails to start never leaves
+//! the gate open (the exit path always cleans the gate, the task's
+//! own acceptance criterion). The bubble is a hard requirement here:
+//! the bubble IS the M0 product renderer, and a session without a
+//! Wayland compositor cannot host it — the honest refusal names that.
 //!
 //! A foreign live player refuses the verb (one player at a time; the
 //! replacement lane is `off` first). A stale pid slot (a crashed
@@ -19,6 +22,7 @@ use super::off::open_control_array;
 use super::player;
 use crate::ebpf::loader::control;
 use crate::ebpf::pin;
+use crate::overlay::bubble::Bubble;
 
 /// Open the pinned events ring buffer (the player's event stream).
 fn open_events_ring() -> Result<RingBuf<MapData>, String> {
@@ -68,8 +72,18 @@ pub fn run() -> i32 {
         }
     }
 
-    // 3. The ring opens BEFORE the gate flips — a player that cannot
-    //    read events never opens the gate (fail-before-start).
+    // 3. The bubble: the M0 renderer, opened BEFORE the gate flips
+    //    (a player that cannot render never opens the gate).
+    let mut bubble = match Bubble::connect() {
+        Ok(bubble) => bubble,
+        Err(e) => {
+            eprintln!("zenictra: the Wayland bubble cannot start: {e}");
+            return 1;
+        }
+    };
+
+    // 4. The ring opens BEFORE the gate flips too (fail-before-start:
+    //    a player that cannot read events never opens the gate).
     let mut events = match open_events_ring() {
         Ok(ring) => ring,
         Err(e) => {
@@ -78,7 +92,7 @@ pub fn run() -> i32 {
         }
     };
 
-    // 4. Open the gate and register this process. The writes are
+    // 5. Open the gate and register this process. The writes are
     //    ordered: the pid first, then the gate — a window where the
     //    gate is open but the pid slot is empty would leave `off`
     //    without a bell. From this point on, EVERY exit path cleans
@@ -96,18 +110,21 @@ pub fn run() -> i32 {
         return 1;
     }
 
-    println!("gate: on — the player prints observed letters (Ctrl+C stops it)");
-    let reason = player::run(&mut control, &mut events, my_pid_u32);
+    println!(
+        "gate: on — the bubble renders observed letters (F8 hides it; Ctrl+C or `off` \
+         stops the player)"
+    );
+    let reason = player::run(&mut control, &mut events, &mut bubble, my_pid_u32);
 
-    // 5. The cleanup lane: the gate closes and the pid slot clears on
-    //    EVERY exit path — signal, `off` from another terminal, or a
-    //    player failure. Idempotent writes: another verb may have
-    //    written the same zeros already.
+    // 6. The cleanup lane: the gate closes and the pid slot clears on
+    //    EVERY exit path — signal, `off` from another terminal, a
+    //    player failure, or the display server going away. Idempotent
+    //    writes: another verb may have written the same zeros already.
     let zero: u32 = 0;
     if let Err(e) = control.set(control::ENABLED, &zero, 0) {
         eprintln!(
-            "zenictra: WARNING: closing the gate on exit failed: {e} — run \
-                   `zenictra off` by hand"
+            "zenictra: WARNING: closing the gate on exit failed: {e} — run `zenictra off` \
+             by hand"
         );
     }
     if let Ok(pid) = control.get(&control::PLAYER_PID, 0)
@@ -116,7 +133,7 @@ pub fn run() -> i32 {
     {
         eprintln!(
             "zenictra: WARNING: clearing the player pid slot failed — the next `on` \
-                   handles the stale slot"
+             handles the stale slot"
         );
     }
 

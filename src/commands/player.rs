@@ -1,30 +1,40 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
-//! The terminal player — the M0 rendering lane: observed keydowns
-//! printed to the terminal as they arrive from the kernel ring
-//! buffer.
+//! The player — the M0 rendering lane: observed keydowns flow from
+//! the kernel ring buffer into the Wayland bubble (and, as a
+//! diagnostic lane during M0 validation, to the terminal as well).
 //!
-//! The loop (the zylaxion bridge shape, minus the audio machinery):
+//! The loop (the zylaxion bridge shape, plus the compositor socket):
 //! block in a FOREVER poll(2) over [the ring fd, the signal wake
-//! pipe] — no timer, no busy-wait, zero idle CPU. The ring wakes on
-//! a keydown record; the wake pipe wakes on SIGINT/SIGTERM/SIGUSR1
-//! (the self-pipe lane: a signal handler may only write a byte, and
-//! the poll wakes).
+//! pipe, the compositor's socket] — no timer, no busy-wait, zero
+//! idle CPU. The ring wakes on a keydown record; the wake pipe wakes
+//! on SIGINT/SIGTERM/SIGUSR1 (the self-pipe lane: a signal handler
+//! may only write a byte, and the poll wakes); the compositor socket
+//! wakes on configure/closed events.
 //!
 //! SIGUSR1 is `off`'s bell: after it, the gate reads 0 and the player
 //! exits through its own cleanup lane (the caller — `on` — owns the
-//! cleanup writes). SIGINT/SIGTERM take the same exit: the loop
-//! returns, `on` closes the gate and clears the pid slot.
+//! cleanup writes). SIGINT/SIGTERM take the same exit. A broken
+//! display-server connection (compositor closed the surface, socket
+//! died, protocol error) exits through [`ExitReason::DisplayGone`] —
+//! the task's "shutdown on display server disconnect" lane.
+//!
+//! F8's M0 semantics (provisional, replaced by the M2 edit mode): a
+//! visibility toggle — F8 hides the bubble, the next observed letter
+//! shows it again. The tap passes F8 through with the letters
+//! (the contract); what the player does with it is a userspace
+//! decision, and this is the honest minimal one.
 
 use std::io::Write as _;
-use std::os::fd::{AsFd as _, BorrowedFd};
+use std::os::fd::{AsFd as _, AsRawFd as _, BorrowedFd};
 
 use aya::maps::{Array, MapData, RingBuf};
 use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
 
 use crate::ebpf::loader::{KeyRingEvent, control};
 use crate::keys;
+use crate::overlay::bubble::{Bubble, BubbleError};
 
 /// True when `pid` names a live process (kill(pid, 0) — the
 /// permission-neutral liveness probe; EPERM means alive too).
@@ -54,6 +64,9 @@ pub enum ExitReason {
     GateClosed,
     /// The pid slot names another process — this player was replaced.
     Replaced,
+    /// The display-server connection broke or the compositor closed
+    /// the layer surface.
+    DisplayGone,
 }
 
 impl core::fmt::Display for ExitReason {
@@ -62,6 +75,7 @@ impl core::fmt::Display for ExitReason {
             ExitReason::Terminated => write!(f, "terminated"),
             ExitReason::GateClosed => write!(f, "gate closed by `off`"),
             ExitReason::Replaced => write!(f, "replaced by another player"),
+            ExitReason::DisplayGone => write!(f, "the display server went away"),
         }
     }
 }
@@ -103,8 +117,6 @@ impl WakePipe {
     }
 }
 
-use std::os::fd::AsRawFd as _;
-
 // The write half, published for the signal handlers. A one-shot
 // player: the static lives exactly as long as the process lane that
 // uses it, and the handler only ever calls write(2) — the one
@@ -145,31 +157,32 @@ fn install_handlers(pipe: &WakePipe) {
     }
 }
 
-/// Run the player loop until a signal or `off` ends it. Returns the
-/// exit reason the caller prints.
-///
-/// The loop's one IO subtlety: the gate re-check happens ONLY on a
-/// signal wake. A `off` whose SIGUSR1 is lost leaves this player
-/// alive-but-silent (the gate is closed; nothing arrives) until the
-/// next signal — the honest M0 posture, documented here so the
-/// hardening pass can name it when it tightens the lane.
+/// Run the player loop until a signal, `off`, or the display server
+/// ends it. Returns the exit reason the caller prints. Every bubble
+/// error inside the loop maps to [`ExitReason::DisplayGone`] — the
+/// renderer's failure is the shutdown lane, and the caller's cleanup
+/// (the gate close, the pid clear) still runs.
 pub fn run(
     control: &mut Array<MapData, u32>,
     events: &mut RingBuf<MapData>,
+    bubble: &mut Bubble,
     my_pid: u32,
 ) -> ExitReason {
+    // The compositor socket's raw fd, stable for the connection's
+    // lifetime — polled beside the ring and the wake pipe.
+    let wl_fd = bubble.socket_fd().as_raw_fd();
     let Some(pipe) = WakePipe::new() else {
         // A pipe(2) refusal is an exotic sandbox. The player still
         // runs — the poll gains a 100 ms cap and a verdict check on
         // every wake as the shutdown lane.
         eprintln!(
             "zenictra: the signal wake pipe is unavailable — Ctrl+C stops the \
-                   player within 100 ms"
+             player within 100 ms"
         );
-        return poll_loop(control, events, my_pid, None);
+        return poll_loop(control, events, bubble, wl_fd, my_pid, None);
     };
     install_handlers(&pipe);
-    let reason = poll_loop(control, events, my_pid, Some(pipe.read_fd));
+    let reason = poll_loop(control, events, bubble, wl_fd, my_pid, Some(pipe.read_fd));
     // The handlers go back to default before the exit path runs, so
     // the cleanup writes below can be interrupted the normal way.
     WAKE_WRITE_FD.store(-1, std::sync::atomic::Ordering::Relaxed);
@@ -190,13 +203,18 @@ fn read_verdict(control: &mut Array<MapData, u32>, my_pid: u32) -> Option<ExitRe
 }
 
 /// The core poll loop. `wake_fd` is Some(pipe read end) in the
-/// forever-block shape, None in the capped shape.
+/// forever-block shape, None in the capped shape. The fd layout:
+/// [ring, wake?, compositor socket] — the wake slot is index 1 when
+/// present, the compositor slot is always last.
 fn poll_loop(
     control: &mut Array<MapData, u32>,
     events: &mut RingBuf<MapData>,
+    bubble: &mut Bubble,
+    wl_fd: i32,
     my_pid: u32,
     wake_fd: Option<i32>,
 ) -> ExitReason {
+    let mut bubble_visible = false;
     loop {
         // Drain everything available first. A short record is
         // skipped, never failed — the tap stays truthful.
@@ -218,20 +236,44 @@ fn poll_loop(
             // contract the debug_assert names, and the item outlives
             // the read.
             let raw = unsafe { &*(item.as_ptr() as *const KeyRingEvent) };
-            print_event(raw.keycode, raw.value);
+            match render_event(raw.keycode, raw.value, bubble, &mut bubble_visible) {
+                Ok(()) => {}
+                Err(BubbleError::Closed) | Err(BubbleError::Disconnected(_)) => {
+                    return ExitReason::DisplayGone;
+                }
+                // The setup-class errors cannot occur post-connect.
+                Err(e) => {
+                    eprintln!("zenictra: the bubble errored: {e} — stopping the player");
+                    return ExitReason::DisplayGone;
+                }
+            }
         }
 
-        // Block until the ring rings or a signal wakes. With the wake
-        // pipe this is a FOREVER BLOCK (no timer; the process's
-        // teardown writes one byte and the poll wakes). Without the
-        // pipe (pipe(2) refused — an exotic sandbox) the 100 ms cap
-        // stays as the shutdown lane.
-        let mut fds: Vec<PollFd> = Vec::with_capacity(2);
+        // The compositor's own state: a closed surface ends the
+        // player (the bubble cannot come back).
+        if bubble.is_closed() {
+            return ExitReason::DisplayGone;
+        }
+
+        // Block until the ring rings, a signal wakes, or the
+        // compositor speaks. With the wake pipe this is a FOREVER
+        // BLOCK (no timer). Without the pipe (pipe(2) refused — an
+        // exotic sandbox) the 100 ms cap stays as the shutdown lane.
+        let mut fds: Vec<PollFd> = Vec::with_capacity(3);
         fds.push(PollFd::new(events.as_fd(), PollFlags::POLLIN));
+        let wake_idx = wake_fd.is_some() as usize;
         if let Some(fd) = wake_fd {
+            // SAFETY: the wake fd is the live pipe read end this loop
+            // owns (the WakePipe outlives the loop).
             let borrowed: BorrowedFd<'_> = unsafe { BorrowedFd::borrow_raw(fd) };
             fds.push(PollFd::new(borrowed, PollFlags::POLLIN));
         }
+        // SAFETY: the compositor fd is the live connection socket the
+        // Bubble owns (it outlives the loop).
+        let wl_borrowed: BorrowedFd<'_> = unsafe { BorrowedFd::borrow_raw(wl_fd) };
+        fds.push(PollFd::new(wl_borrowed, PollFlags::POLLIN));
+        let wl_idx = fds.len() - 1;
+
         let timeout = if wake_fd.is_some() {
             PollTimeout::NONE
         } else {
@@ -239,40 +281,50 @@ fn poll_loop(
         };
         match poll(&mut fds, timeout) {
             Ok(_) => {
-                // The capped shape (no wake pipe): a timer or an event
-                // woke the poll — re-check the verdict on EVERY wake
-                // (the timer is the shutdown lane), then loop; the
-                // loop top drains whatever events arrived.
-                if wake_fd.is_none() {
-                    if let Some(reason) = read_verdict(control, my_pid) {
-                        return reason;
+                match wake_fd {
+                    Some(wake) => {
+                        if fds[wake_idx]
+                            .revents()
+                            .is_some_and(|f| f.intersects(PollFlags::POLLIN))
+                        {
+                            // Drain the wake byte, then read the control map —
+                            // the map is the authority, the signal is only the
+                            // bell.
+                            let mut byte = [0u8; 8];
+                            // SAFETY: a plain read(2) on the pipe read end.
+                            unsafe {
+                                let _ = libc::read(
+                                    wake,
+                                    byte.as_mut_ptr() as *mut libc::c_void,
+                                    byte.len(),
+                                );
+                            }
+                            if let Some(reason) = read_verdict(control, my_pid) {
+                                return reason;
+                            }
+                        }
                     }
-                    continue;
+                    // The capped shape (no wake pipe): a timer or an event
+                    // woke the poll — re-check the verdict on EVERY wake
+                    // (the timer is the shutdown lane).
+                    None => {
+                        if let Some(reason) = read_verdict(control, my_pid) {
+                            return reason;
+                        }
+                    }
                 }
-                if fds.len() > 1
-                    && fds[1]
-                        .revents()
-                        .is_some_and(|f| f.intersects(PollFlags::POLLIN))
+                // The compositor slot: configure/closed events (and
+                // the round-trips of our own show/hide requests). The
+                // wake slot above may have fired in the same poll —
+                // this read is independent of it.
+                if fds[wl_idx]
+                    .revents()
+                    .is_some_and(|f| f.intersects(PollFlags::POLLIN))
+                    && bubble.read_socket().is_err()
                 {
-                    // Drain the wake byte, then read the control map —
-                    // the map is the authority, the signal is only the
-                    // bell.
-                    let mut byte = [0u8; 8];
-                    // SAFETY: a plain read(2) on the pipe read end
-                    // (wake_fd is this poll slot's fd, still live).
-                    unsafe {
-                        let _ = libc::read(
-                            wake_fd.expect("the wake fd accompanies the wake slot"),
-                            byte.as_mut_ptr() as *mut libc::c_void,
-                            byte.len(),
-                        );
-                    }
-                    if let Some(reason) = read_verdict(control, my_pid) {
-                        return reason;
-                    }
+                    return ExitReason::DisplayGone;
                 }
-                // Otherwise the events slot answered — the loop top
-                // drains it.
+                // The ring slot (index 0) — the loop top drains it.
             }
             Err(nix::errno::Errno::EINTR) => {
                 // With the wake pipe, SA_RESTART re-runs the poll and
@@ -291,22 +343,39 @@ fn poll_loop(
     }
 }
 
-/// Print one observed event: the letter inline (typing-like), F8 as
-/// its marker. Keydowns only — the kernel already filtered the rest.
-fn print_event(keycode: u32, value: u32) {
+/// Render one observed event: the bubble is the product renderer, the
+/// terminal print is the M0 diagnostic lane. Letters show the bubble;
+/// F8 hides it (the provisional M0 semantics — the M2 edit mode
+/// replaces this). Keydowns only — the kernel already filtered the
+/// rest.
+fn render_event(
+    keycode: u32,
+    value: u32,
+    bubble: &mut Bubble,
+    bubble_visible: &mut bool,
+) -> Result<(), BubbleError> {
     if value != 1 {
-        return;
+        return Ok(());
     }
     if let Some(letter) = keys::letter_for_keycode(keycode) {
         print!("{letter}");
+        let _ = std::io::stdout().flush();
+        *bubble_visible = true;
+        bubble.show(letter)?;
     } else if keys::is_f8(keycode) {
         print!("[F8]");
+        let _ = std::io::stdout().flush();
+        if *bubble_visible {
+            bubble.hide()?;
+            *bubble_visible = false;
+        }
     } else {
         // An observed-domain keycode with no letter and not F8 is a
         // filter/test drift — print the honest marker, never a lie.
         print!("[{keycode}]");
+        let _ = std::io::stdout().flush();
     }
-    let _ = std::io::stdout().flush();
+    Ok(())
 }
 
 #[cfg(test)]
