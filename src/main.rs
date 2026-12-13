@@ -17,11 +17,12 @@ fn main() {
     std::process::exit(code);
 }
 
-/// zenictra — kernel-level floating interface for Wayland.
+/// zenictra — pure kernel-level eBPF input tap, floating Wayland
+/// overlay.
 #[derive(Parser)]
 #[command(
     name = "zenictra",
-    about = "Kernel-level floating interface for Wayland. Pure eBPF input tap.",
+    about = "Pure kernel-level eBPF input tap with a floating Wayland overlay. Zero daemon, zero X11.",
     version
 )]
 struct Cli {

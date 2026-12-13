@@ -9,9 +9,8 @@
 
 # zenictra
 
-Kernel-level floating interface for Wayland. Pure eBPF input tap,
-zero daemon. Personal weapon, not a product. Linux, KDE, Wayland
-only — no X11.
+Pure kernel-level eBPF input tap, floating Wayland overlay. Zero
+daemon, zero X11. Personal tool, not a product. Linux only.
 
 ## Project contract
 

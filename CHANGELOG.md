@@ -10,6 +10,23 @@ landed, what it proved, what it deliberately did not.
 
 ## 0.1.0 (2026-12-13) — the M0 estate
 
+### night-frontier-1 (2026-12-13) — the LTS description lands
+
+- The description the owner finalized in session: "Pure
+  kernel-level eBPF input tap, floating Wayland overlay. Zero
+  daemon, zero X11. Personal tool, not a product. Linux only."
+  Each claim now scopes what it names — the kernel level is the
+  tap's (the overlay is a userspace layer-shell surface, not a
+  kernel one), and the platform clause split carries Wayland
+  with the overlay while Linux stands alone (eBPF and uinput
+  are Linux-only whatever the display server runs). "Personal
+  weapon" became "Personal tool" — the owner's own edit from the
+  same session that finalized the wording.
+- Every echo site moved in the same change: the README tagline,
+  the Cargo.toml description, the CLI about line with its doc
+  comment, CONTRIBUTING's opening echo, NOTICE's identity line,
+  and the GitHub repository description (via the API).
+
 ### night-independent-1 (2026-12-13) — the total infra pass
 
 - The kernel floor moved to 6.1 LTS (the owner's law: no 5.x, no

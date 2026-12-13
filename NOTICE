@@ -3,7 +3,8 @@
 
 # NOTICE
 
-zenictra — a kernel-level floating interface for Wayland.
+zenictra — a pure kernel-level eBPF input tap with a floating
+Wayland overlay.
 
 Copyright 2025-2026 rezky_nightky (oxyzenQ)
 

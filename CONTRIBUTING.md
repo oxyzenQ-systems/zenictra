@@ -4,7 +4,7 @@
 -->
 # Contributing to zenictra
 
-Personal weapon, not a product — but the gates are the gates, and
+Personal tool, not a product — but the gates are the gates, and
 they are the same for everyone, the owner included.
 
 ## The one-command setup
