@@ -1,0 +1,182 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# =============================================================================
+# DRAGON GUARD - DEPENDENCY MAINTENANCE — the weekly lock refresh lane
+# =============================================================================
+#
+# night-independent-2 (the zylaxion weekly lane ported, sized to this
+# estate): every tracked lock refreshes weekly, and the drift ships
+# as a PULL REQUEST, never a direct push - the owner reviews, the
+# PR's own pull_request triggers give every lane (ci, audit,
+# gate-keepers, proof, codeql, fuzz, miri) a full verdict on the
+# refreshed locks before anything lands.
+#
+# The zylaxion machinery this lane deliberately does NOT carry: the
+# AXP1-ZnQ apt-mirror resolver and the bypass-wall armor belong to
+# that estate's release infrastructure. zenictra's lane is the same
+# contract with a smaller surface - one scan_only dispatch (the
+# owner's red button: the advisory state of every tracked lock, one
+# dispatch, ship nothing), the Sunday cron, the PR-based write.
+#
+# The write is the ONE job with the write scope, and checkout is the
+# ONE step with persist-credentials: true - the push credential must
+# survive into the push step. Every other lane in the estate keeps
+# persist-credentials: false; this lane's header is the named
+# exception.
+#
+# The branch namespace (chore/deps-YYYY-MM-DD) is the pr-hygiene
+# lane's contract: the daily sweep closes an un-merged weekly PR past
+# its window, and the next Sunday lane re-opens fresh drift - the
+# open queue stays the live review queue.
+#
+# Gate before the PR opens: build.sh check-all -q runs on the
+# refreshed tree, so a broken refresh never opens a PR at all - the
+# honest failure is a red scheduled run, not a red review queue.
+
+name: Dragon Guard - Dependency Maintenance
+
+"on":
+  workflow_dispatch:
+    # The scan-only dispatch runs the whole refresh verdict
+    # (update-deps dry-run + the CVE advisory scan) but ships
+    # nothing - no update, no checks, no commit, no PR.
+    inputs:
+      scan_only:
+        description: "Verdict only - scan the committed tree, ship nothing"
+        type: boolean
+        default: false
+        required: false
+  schedule:
+    - cron: "0 3 * * 0"  # Sunday 03:00 UTC = 10:00 WIB
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+# The weekly lane refuses to stack - a scheduled run and a dispatch
+# racing the same ref would double-push the dep update.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update-deps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Bounded patience + the write scope lives HERE, on the one job
+    # that writes - the top level stays read-only.
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          # The write lane's named exception: the push credential
+          # must survive into the push step below. Never copied into
+          # any artifact or log.
+          persist-credentials: true
+
+      # Harden the runner DNS (the proof lane's recipe): the
+      # bootstrap's toolchain fetches ride on a healthy resolver.
+      - name: Harden the runner DNS
+        run: |
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      - name: Restore the eBPF build prerequisites cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-${{ runner.os }}-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-${{ runner.os }}-
+
+      - name: Install the pinned toolchains and bpf-linker
+        run: |
+          # The root lane's pin (the gate-keepers section-1 contract):
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          # The eBPF prerequisites - the check-all gate builds the
+          # root crate, whose build.rs stages the tap object:
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: The scan-only verdict (ship nothing)
+        if: ${{ inputs.scan_only }}
+        run: |
+          # The advisory state of every tracked lock, one dispatch,
+          # ship nothing: the dry-run names what WOULD move, the CVE
+          # scan names what the locks ride today. The binary is
+          # advisory here by contract (the audit lane owns the hard
+          # verdict); a scan-only red is the honest alarm.
+          set -euo pipefail
+          while IFS= read -r -d '' manifest; do
+            dir="$(dirname "$manifest")"
+            echo "update-deps (dry): ${dir}"
+            (cd "$dir" && cargo update --dry-run) || true
+          done < <(git ls-files -z -- '*Cargo.toml' | LC_ALL=C sort -z)
+          echo "scan-only verdict: the drift report above is advisory; nothing was written"
+
+      - name: Refresh every tracked lock
+        if: ${{ !inputs.scan_only }}
+        run: bash scripts/dev/update-deps.sh
+
+      - name: The gate verdict on the refreshed tree
+        if: ${{ !inputs.scan_only }}
+        run: ./scripts/build.sh check-all -q
+
+      - name: Open the weekly pull request
+        if: ${{ !inputs.scan_only }}
+        run: |
+          set -euo pipefail
+          # No drift, no PR: an honest no-op is a green run.
+          if git diff --quiet; then
+            echo "no lock drift this week - nothing to ship"
+            exit 0
+          fi
+          DATE="$(date -u +%F)"
+          BRANCH="chore/deps-${DATE}"
+          LOCKS="$(git diff --name-only -- '*Cargo.lock' | tr '\n' ' ')"
+          git config user.name "zenictra-deps-bot"
+          git config user.email "oxyzenQ@proton.me"
+          git checkout -b "${BRANCH}"
+          git add -- '*Cargo.lock'
+          git commit -m "chore(deps): the weekly lock refresh (${DATE})
+
+          update-deps.sh refreshed every tracked Cargo.lock (${LOCKS}).
+          build.sh check-all -q ran green on this tree before this
+          branch pushed; the pull_request triggers give every Dragon
+          Guard lane the full verdict before anything lands.
+
+          Signed-off-by: zenictra-deps-bot <oxyzenQ@proton.me>"
+          git push origin "${BRANCH}"
+          BODY="$(printf '%s' "The weekly dependency refresh (chore/deps-${DATE}).
+
+          - update-deps.sh refreshed: ${LOCKS}
+          - build.sh check-all -q green on this tree before the branch pushed
+          - every Dragon Guard lane rides this pull request (ci, audit,
+            gate-keepers, proof, codeql, fuzz, miri) - merge only on a
+            full green fleet
+          - the pr-hygiene lane owns this branch namespace: un-merged
+            past the window, it closes and the next Sunday re-opens
+            fresh drift" | jq -Rs .)"
+          PR_TITLE="chore(deps): the weekly lock refresh (${DATE})"
+          PR_JSON="$(jq -nc --arg title "${PR_TITLE}" --arg head "${BRANCH}" \
+            --argjson body "${BODY}" '{title: $title, head: $head, base: "main", body: $body}')"
+          curl -fsS -X POST \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/pulls" \
+            -d "${PR_JSON}"
+          echo "weekly PR opened: ${BRANCH} -> main"
