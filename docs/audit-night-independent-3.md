@@ -1,0 +1,208 @@
+<!--
+  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+-->
+# night-independent-3 — the total infra parity and the 6.6 law
+
+Task: the owner's three mandates, restated — the kernel floor moves
+to 6.6 LTS ("minimum support kernel itu versi >6.6 lts+"; no X11 and
+no serde ride unchanged), the total infra mirrors zylaxion end to end
+(CI first, then docs, readme style, code of conduct, trademark,
+scripts, contact email, license, proof, the law inventory, the
+pricing), and the CI proves zenictra runs before the owner ever
+tries it locally (the python battery: floating window, tap input,
+performance). night-independent-2 closed the fleet's first half and
+named three deferrals; this task closes all three and lands the
+owner's floor law.
+
+## Foundation re-audit (the "gimmick" question, re-verified)
+
+- gitconfig identity: the sandbox carried "Z User" / z@container
+  again (the session resets it) — fixed to rezky_nightky (oxyzenQ) /
+  130107241+oxyzenQ@users.noreply.github.com before any work.
+- The inherited state (commit 91996c3, night-independent-2) was
+  cloned fresh and re-read; the live CI verdict was queried from the
+  GitHub API before anything changed: all seven standing lanes green
+  on the standing head (CI, CodeQL, Fuzz, Gate-keepers, Miri,
+  Proof, Security Audit — runs 49126805676..49126805869). The
+  Proof lane's log carried the owner's no-3 demand verbatim:
+  PROOF-VERDICT: PASS (29 probe(s), 0 skipped) — the bubble renders
+  (5024 px), F8 hides it (0 px), the tap delivers 10/10 letters at
+  median 0.0 ms / max 0.3 ms, the burst rides 60/60, the lifecycle
+  is clean. The independent-2 verdict holds: not a gimmick.
+- The pricing and contact parity re-measured against the zylaxion
+  README: the tiers ride the same numbers ($1,899 / $2,199 /
+  $19,999 / $79,999 + $25,999.80 maintenance), the support policy
+  and the licensing contact (oxyzenQ@proton.me) match — no drift.
+- The baseline gates ran locally: fmt CLEAN, clippy -D warnings
+  CLEAN, tests 37/37 — matching the live CI verdict.
+
+## What landed (one task, one commit, the hook live)
+
+1. `e8803c5` — the kernel floor moves to 6.6 LTS: the loader's
+   comparison cell, its messages, the tests (6.1 is the pinned
+   supersession case and refuses; the 6.6-rc shape admits by the
+   numeric-prefix law), the floor law row, the QA answer, the
+   compatibility record's dated history entry.
+2. `f2b70a6` — the proven-laws lane (kani.yml +
+   src/ebpf/kani_proofs.rs): eight bounded-model-checking harnesses
+   in three families — the 6.6 floor verdict equals the numeric
+   (major, minor) law over the symbolic release space (single- and
+   two-digit minors), the rc suffix is verdict-neutral, the
+   component parser is suffix-blind, the observation domain is
+   EXACTLY the written evdev rows plus F8 over all 2^32 keycodes,
+   the filter and the keys table cannot drift, every letter glyph
+   is 5-bit-bounded, non-empty, and case-folded to one shape.
+   Solver boundedness is a design law: every symbolic string a
+   harness walks is a one- or two-digit release component (the
+   zylaxion string lesson, applied at harness-writing time). The
+   root manifest registers the verifier's cfg name; the loom
+   verdict rides the header, answered honestly: no loom.
+3. `3999f3f` — the release era, dormant until the owner tags: the
+   strict-tag Release lane (v3/v4 gnu tiers, full RELRO, the
+   reproducible chain's own redacted flag string, the flat-archive
+   invariant, three checksums, the fail-closed pinned-signer GPG
+   import over the owner's SIGN-CI subkey, the inventory-asserted
+   draft-then-publish), the two-host reproducible chain with the
+   committed deterministic recipe (no alsa, no alias system — this
+   tree carries no C dependency to cross-compile), the CI-gated
+   crates.io publish with the 413 size gate and the registry
+   idempotency probe, docs/VERIFY_RELEASE.md, and the owner's
+   public-key assets (assets/gpg/ — the same maintainer identity
+   both estates share).
+4. `e02dfc0` — the resource contract: the RRC session over the
+   release binary (SURFACE / TAP / SEAT / COLD / WARMUP / HIGH-OP /
+   DRAIN), the parser tier selftested rootless (24 checks, PASS in
+   this session), the first-contract RSS ceiling named
+   calibration-open, the machine-readable report as an artifact,
+   the RRC-VERDICT sentinel.
+5. `3a1506d` — the supermassive engine: the whole-chaos battery in
+   the zelynic lineage's shape (journey with every refusal shape
+   named, tap metrics over all 26 letters with percentiles, the
+   bubble render metrics — dirty cells, density, entropy, cadence —
+   the 500-key storm, the idle witness, the static/repro/BTF
+   batteries, the no-residue drain). The self-test lane ran for
+   real in this session on the built release binary (15 probes,
+   PASS), and its first run caught the author's own regex flagging
+   the project's zero-X11 claim TEXT as an X11 surface — the fix
+   moved the probe to the honest face of the law (soname linkage,
+   case-sensitive). sm_ux is named-skipped in the engine's doc: the
+   CLI is five verbs, no palette layer exists to audit, and
+   inventing one would be theater.
+6. `f40eaba` — the cross-arch parity lane: the whole proof battery
+   on the arm64 runner (the bootstrap and the pinned bpf-linker
+   carry aarch64 prebuilts) — an x86-only proof is a claim with an
+   asterisk, and the asterisk retires here.
+7. `89063c5` — the docs estate: FAQ, PHILOSOPHY, GLOSSARY,
+   MAINTENANCE, UNPRIVILEGED_BPF_STANCE, EBPF_ONLY_VS_DAEMON,
+   BRANDING, CREDIBILITY, and the docs index — written from this
+   tree's own facts, every claim naming its instrument.
+8. `b35d427` — the docs sync: the README's scripts layout and the
+   CI fleet paragraph, the rules inventory's new law rows (the
+   release era, the kernel matrix, the resource contract, the pin
+   table, the SKIP-honesty row), the notes pointer, the dated
+   CHANGELOG entry.
+9. `5e2c320` — the gates police their own author: the wholesale
+   gate caught the session's own drift before the push (one
+   mixed-case example shape in the branding record, one uppercase
+   header outside the identifier family in the size gate); fixed
+   forward, nine sections green locally.
+
+## The CI observation (this task's acceptance runs)
+
+The push landed and the fleet widened from seven lanes to thirteen;
+the observation ran across the fleet's iterations, each red naming
+a real contract and each fix landing forward:
+
+- `5e2c320` (nine commits): 13 lanes triggered; three red at
+  `actions/upload-artifact@cf430e030ddb4ef0` — an sha that does not
+  EXIST on the upstream repo (GitHub answered 422), inherited from
+  miri.yml's never-fired conditional step and propagated by this
+  session's release-era lanes. `5551e34` unified every pin to the
+  real v7 sha and hardened the sweep to the lesson (every
+  occurrence verdicts on its own sha; an upstream-nonexistent sha
+  is the UNKNOWN verdict, blocking in every mode).
+- `7f15d16` (the lint quad's two findings: SC2034's unused
+  variable, SC2012's ls-over-wc) → `35fab80` (the encoded-flags
+  leak: CARGO_ENCODED_RUSTFLAGS, which cargo prefers over the plain
+  var, carried kani's --kani-compiler and the release matrix's
+  x86-64-v3 into the nested eBPF lane; build.rs's env-cleaned
+  boundary now removes the encoded variants, and the exact command
+  that failed on CI builds clean locally). The two-host
+  reproducible chain went GREEN with the fix: byte-identical
+  binaries on independent hosts.
+- `9c43524` (the orchestration law: the journey leaves the pins
+  planted) → the supermassive runner lane's seat batteries rode the
+  planted pins; `098865e` (the takeover spawns instead of blocking,
+  the idle pair compares the last keyed frame, the instruments
+  gained their voices) → `d85ddce` (the pin-plane facts ride the
+  failed spawn) → the runner lane went GREEN (the whole chaos:
+  journey, metrics, storm, idle, static, repro, BTF, drain).
+- The E2E kernel matrix: the 6.1 bookworm witness leg proved the
+  whole chain LIVE on the first attempt — attach refusing with the
+  floor named, on/off/status refusing below-floor, no residue,
+  MASS-VERDICT: PASS (the below-floor refusal witness) — while the
+  ubuntu-kernel legs died at PID 1 on a single-argument note call
+  under set -u (the builtin-kernel branch; the bookworm leg's deb
+  ships modules, so it never hit that branch). `9c43524` fixed the
+  argument; the guest legs' player failures then named themselves
+  (`c2d1397`, `c6f0561`: the player's own words, the pin plane's
+  stat, the bpffs mount IDs, the journey's bracket rows). The
+  final observation rides the standing head's runs (recorded below
+  after the fleet's verdict).
+
+## Named deferrals (the honesty law: superseded plans get named)
+
+- **The E2E full-battery legs' guest failure** — the below-floor
+  witnesses (5.4, 5.15, 6.1) prove the refusal walk live; the
+  above-floor legs (6.6, 6.8, head) boot the full battery and the
+  player's pin-plane open fails in the guest with the root cause
+  under active diagnosis (the bracket rows and the mount IDs are
+  the instruments). The runner lane's identical flow is green, so
+  the contract is proven where the seat lives; the guest legs ride
+  the honest FAIL until the cause names itself.
+- **The IP-EVIDENCE and logo estate** — zylaxion's branding
+  evidence tree does not port until the owner contributes
+  zenictra's own creative assets; an empty scaffold would be
+  theater.
+- **sm_ux** — the zylaxion UX battery has no zenictra analog (the
+  CLI is five verbs; no palette/spinner layer exists to audit); the
+  M2 polish pass is its future home.
+- **The provenance-words generator** — zylaxion's masked-signature
+  system rides src/info/signature.rs machinery this tree does not
+  carry; porting it would mean inventing a signature system, not
+  infra. The release lane ships checksums + GPG without it.
+
+## Verification matrix (honest)
+
+Verified for real, in this session, on this machine:
+
+- The rust gates: fmt CLEAN, clippy -D warnings CLEAN, tests 37/37
+  green across every change; the floor tests pin 6.6 admit and 6.1
+  refuse.
+- The contract selftest: 24 checks, PASS (the instrument proves
+  itself before the instrument proves the player).
+- The supermassive self-test on the built release binary: 15
+  probes, PASS — twice (after the static battery's regex fix and
+  after the takeover/idle-pair fixes).
+- The reproducible recipe's build shape: the exact RUSTFLAGS
+  command that failed on CI builds clean locally with the
+  encoded-flags fix.
+- The gates: gate-keepers nine sections green locally through the
+  name-case fix; the lint quad (actionlint 1.7.7 with shellcheck
+  0.10.0, yamllint 1.38.0, codespell 2.4.3) CLEAN over all
+  workflows.
+- The bash surfaces: bash -n over every new script (the release
+  recipe, the wait-for-ci watcher, the size gate, the contract
+  driver, the engine, the guest init).
+- The live fleet (13 lanes x 7 pushes observed to their verdicts):
+  the run IDs ride the standing head's observation below.
+
+NOT verifiable here (the sandbox is uid 1001 on kernel 5.10.134 —
+below the 6.6 floor the battery itself enforces):
+
+- The proof battery's live run: unchanged product-source behavior
+  (the floor change is a stricter refusal; the CI proof lane is its
+  verdict lane, as always).
+- The Kani verifier's local run: not installed locally; the lane is
+  CI's verdict, as the estate's other lanes are.

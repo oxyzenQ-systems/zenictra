@@ -86,7 +86,18 @@ def battery(led: Ledger, binary: str, user: str) -> None:
         if rc == 0 and {"tap", "tap_link", "control", "events"}.issubset(set(pins)):
             led.pass_row(
                 "attach plants every pin and hands them to the user",
-                f"pins: {','.join(pins)}",
+                f"pins: {','.join(pins)}; attach said: {out[:140]}",
+            )
+            # The write polarity, probed the moment the pins land: the
+            # recipient must open the control map for WRITE (the gate
+            # is a write), and a read-only handover is the silent
+            # shape every later on would die on.
+            rcw, outw = _run_as(user, ["/usr/bin/test", "-w",
+                                       f"{PIN_DIR}/control"])
+            rcw2, _ = _run_as(user, ["/usr/bin/test", "-w", PIN_DIR])
+            led.info(
+                "the recipient's write polarity",
+                f"control writable={rcw == 0}, pin dir writable={rcw2 == 0}",
             )
         else:
             led.fail_row(

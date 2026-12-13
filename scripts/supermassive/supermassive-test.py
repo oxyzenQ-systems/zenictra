@@ -48,6 +48,7 @@ import argparse
 import os
 import subprocess
 import sys
+import threading
 import time
 
 # The root-owned pycache guard: a supermassive run under sudo makes
@@ -86,6 +87,39 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 
 
 
+
+
+
+class PinWatchdog(threading.Thread):
+    """Samples the pin directory every 50 ms and records every vanish
+    with the concurrent process snapshot: an unlink nobody ran names
+    itself by its timestamp and its neighbours."""
+
+    def __init__(self) -> None:
+        super().__init__(daemon=True)
+        self.stop_event = threading.Event()
+        self.events: list[str] = []
+
+    def run(self) -> None:
+        import time as _t
+
+        existed = os.path.isdir("/sys/fs/bpf/zenictra")
+        while not self.stop_event.is_set():
+            now = os.path.isdir("/sys/fs/bpf/zenictra")
+            if now != existed:
+                rc, out = run(["ps", "-eo", "pid,user,etimes,cmd", "--no-headers"],
+                              timeout=10)
+                recent = [l for l in out.splitlines() if "zenictra" in l or "sway" in l]
+                self.events.append(
+                    f"{'VANISHED' if existed else 'APPEARED'} at +{_t.monotonic():.2f}: "
+                    f"{'; '.join(recent[-6:])[:220]}"
+                )
+                existed = now
+            self.stop_event.wait(0.05)
+
+    def halt(self) -> None:
+        self.stop_event.set()
+        self.join(timeout=2)
 
 def _pin_plane_row(ledger: Ledger, when: str) -> None:
     """The pin plane's survival bracket: root lists the pins and the
@@ -247,6 +281,8 @@ def full(binary: str, user: str) -> int:
     # bracket rows below timestamp the pin plane's survival: a pin
     # directory that vanishes between them is an unlink nobody ran,
     # and the mount IDs name the mount each view rode.
+    watchdog = PinWatchdog()
+    watchdog.start()
     journey_battery(ledger, binary, user)
     _pin_plane_row(ledger, "after the journey")
 
@@ -292,6 +328,9 @@ def full(binary: str, user: str) -> int:
             ledger.fail_row("the idle witness player spawns", "no player process")
             player.kill()
     finally:
+        watchdog.halt()
+        for event in watchdog.events:
+            ledger.info("the pin-plane watchdog", event)
         # The compositor's own words on any red battery: a seat that
         # died mid-chaos names itself here (the guest legs have no
         # other window into sway).
