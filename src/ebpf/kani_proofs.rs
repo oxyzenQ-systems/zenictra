@@ -53,43 +53,75 @@ mod proofs {
             || code == KEY_F8
     }
 
-    /// The kernel floor law over the full single-digit space: the
+    /// The concrete release corpus the floor laws walk: every
+    /// (major 4..=9, minor 0..=9) pair as a CONCRETE string, indexed
+    /// symbolically. Solver-boundedness is the design law (the
+    /// family's first measurement round outmeasured its cap on the
+    /// format! machinery - the digit walk inside Display is what the
+    /// solver drowned in; the corpus removes the machinery and keeps
+    /// the WHOLE space: every pair still gets its verdict).
+    const RELEASE_CORPUS: [&str; 60] = [
+        "4.0", "4.1", "4.2", "4.3", "4.4", "4.5", "4.6", "4.7", "4.8", "4.9", "5.0", "5.1", "5.2",
+        "5.3", "5.4", "5.5", "5.6", "5.7", "5.8", "5.9", "6.0", "6.1", "6.2", "6.3", "6.4", "6.5",
+        "6.6", "6.7", "6.8", "6.9", "7.0", "7.1", "7.2", "7.3", "7.4", "7.5", "7.6", "7.7", "7.8",
+        "7.9", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5", "8.6", "8.7", "8.8", "8.9", "9.0", "9.1",
+        "9.2", "9.3", "9.4", "9.5", "9.6", "9.7", "9.8", "9.9",
+    ];
+
+    fn corpus_major(release: &str) -> u32 {
+        (release.as_bytes()[0] - b'0') as u32
+    }
+
+    fn corpus_minor(release: &str) -> u32 {
+        (release.as_bytes()[2] - b'0') as u32
+    }
+
+    /// The kernel floor law over the full single-digit corpus: the
     /// verdict admits the release exactly when its (major, minor)
-    /// pair meets the 6.6 LTS floor. The major walks 4..=9 (below,
-    /// at, and above the floor), the minor walks every digit.
+    /// pair meets the 6.6 LTS floor - every pair, quantified.
     #[kani::proof]
     fn floor_verdict_matches_the_numeric_law() {
-        let major_digit: char = kani::any();
-        let minor_digit: char = kani::any();
-        kani::assume(('4'..='9').contains(&major_digit));
-        kani::assume(('0'..='9').contains(&minor_digit));
-        let release = format!("{major_digit}.{minor_digit}");
-        let admits = kernel_floor_verdict(Some(&release)).is_none();
-        let meets = major_digit > '6' || (major_digit == '6' && minor_digit >= '6');
+        let index: usize = kani::any();
+        kani::assume(index < RELEASE_CORPUS.len());
+        let release = RELEASE_CORPUS[index];
+        let admits = kernel_floor_verdict(Some(release)).is_none();
+        let (major, minor) = (corpus_major(release), corpus_minor(release));
+        let meets = (major, minor) >= (6, 6);
         assert!(
             admits == meets,
             "the 6.6 floor verdict must equal the numeric law for {release}"
         );
         // The superseded night-independent-1 floor is a pinned refusal
         // under the new law (the compatibility record's history entry).
-        if major_digit == '6' && minor_digit == '1' {
-            assert!(kernel_floor_verdict(Some(&release)).is_some());
+        if (major, minor) == (6, 1) {
+            assert!(kernel_floor_verdict(Some(release)).is_some());
         }
     }
 
-    /// The floor law over the two-digit minor space: "6.{c}{d}" admits
-    /// exactly when 10*(c - '0') + (d - '0') is at least 6 — the first
-    /// LTS-level boundary case (6.06 and below refuse, 6.06's first
-    /// two-digit line admits).
+    /// The floor law over the two-digit minor corpus: "6.{tens}{ones}"
+    /// admits exactly when the parsed minor is at least 6 - the whole
+    /// 100-pair space, concrete strings, symbolic index.
+    const TWO_DIGIT_CORPUS: [&str; 100] = [
+        "6.00", "6.01", "6.02", "6.03", "6.04", "6.05", "6.06", "6.07", "6.08", "6.09", "6.10",
+        "6.11", "6.12", "6.13", "6.14", "6.15", "6.16", "6.17", "6.18", "6.19", "6.20", "6.21",
+        "6.22", "6.23", "6.24", "6.25", "6.26", "6.27", "6.28", "6.29", "6.30", "6.31", "6.32",
+        "6.33", "6.34", "6.35", "6.36", "6.37", "6.38", "6.39", "6.40", "6.41", "6.42", "6.43",
+        "6.44", "6.45", "6.46", "6.47", "6.48", "6.49", "6.50", "6.51", "6.52", "6.53", "6.54",
+        "6.55", "6.56", "6.57", "6.58", "6.59", "6.60", "6.61", "6.62", "6.63", "6.64", "6.65",
+        "6.66", "6.67", "6.68", "6.69", "6.70", "6.71", "6.72", "6.73", "6.74", "6.75", "6.76",
+        "6.77", "6.78", "6.79", "6.80", "6.81", "6.82", "6.83", "6.84", "6.85", "6.86", "6.87",
+        "6.88", "6.89", "6.90", "6.91", "6.92", "6.93", "6.94", "6.95", "6.96", "6.97", "6.98",
+        "6.99",
+    ];
+
     #[kani::proof]
     fn floor_verdict_reads_two_digit_minors() {
-        let tens: char = kani::any();
-        let ones: char = kani::any();
-        kani::assume(('0'..='9').contains(&tens));
-        kani::assume(('0'..='9').contains(&ones));
-        let minor = 10 * (tens as u32 - '0' as u32) + (ones as u32 - '0' as u32);
-        let release = format!("6.{tens}{ones}");
-        let admits = kernel_floor_verdict(Some(&release)).is_none();
+        let index: usize = kani::any();
+        kani::assume(index < TWO_DIGIT_CORPUS.len());
+        let release = TWO_DIGIT_CORPUS[index];
+        let bytes = release.as_bytes();
+        let minor = 10 * u32::from(bytes[2] - b'0') + u32::from(bytes[3] - b'0');
+        let admits = kernel_floor_verdict(Some(release)).is_none();
         assert!(
             admits == (minor >= 6),
             "the 6.6 floor verdict must follow the parsed two-digit minor {release}"
@@ -99,15 +131,26 @@ mod proofs {
     /// The rc law: a suffix never moves a verdict. Both directions —
     /// an admitting line stays admitting ("-rc5"), a refusing line
     /// stays refusing, over the symbolic single-digit space.
+    const RC_BARE_CORPUS: [&str; 10] = [
+        "6.0", "6.1", "6.2", "6.3", "6.4", "6.5", "6.6", "6.7", "6.8", "6.9",
+    ];
+    const RC_SUFFIXED_CORPUS: [&str; 10] = [
+        "6.0-rc5", "6.1-rc5", "6.2-rc5", "6.3-rc5", "6.4-rc5", "6.5-rc5", "6.6-rc5", "6.7-rc5",
+        "6.8-rc5", "6.9-rc5",
+    ];
+
+    /// The rc law: a suffix never moves a verdict. Both directions -
+    /// an admitting line stays admitting, a refusing line stays
+    /// refusing, over the whole single-digit corpus.
     #[kani::proof]
     fn rc_suffix_never_moves_a_verdict() {
-        let minor: char = kani::any();
-        kani::assume(('0'..='9').contains(&minor));
-        let bare = format!("6.{minor}");
-        let rc = format!("{bare}-rc5");
+        let index: usize = kani::any();
+        kani::assume(index < RC_BARE_CORPUS.len());
+        let bare = RC_BARE_CORPUS[index];
+        let rc = RC_SUFFIXED_CORPUS[index];
         assert_eq!(
-            kernel_floor_verdict(Some(&bare)).is_none(),
-            kernel_floor_verdict(Some(&rc)).is_none(),
+            kernel_floor_verdict(Some(bare)).is_none(),
+            kernel_floor_verdict(Some(rc)).is_none(),
             "an rc suffix must not move the floor verdict of {bare}"
         );
     }
@@ -115,15 +158,21 @@ mod proofs {
     /// The component parse law, the round-trip direction: the number
     /// a single digit parses to is that digit, and a suffix never
     /// changes it.
+    const DIGIT_CORPUS: [&str; 10] = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    const DIGIT_SUFFIXED_CORPUS: [&str; 10] = [
+        "0-rc5", "1-rc5", "2-rc5", "3-rc5", "4-rc5", "5-rc5", "6-rc5", "7-rc5", "8-rc5", "9-rc5",
+    ];
+
+    /// The component parse law, the round-trip direction: the number
+    /// a single digit parses to is that digit, and a suffix never
+    /// changes it - the whole digit corpus, concrete strings.
     #[kani::proof]
     fn component_number_reads_leading_digits() {
-        let digit: char = kani::any();
-        kani::assume(('0'..='9').contains(&digit));
-        let value = digit as u32 - '0' as u32;
-        let bare = digit.to_string();
-        let suffixed = format!("{bare}-rc5");
-        assert_eq!(component_number(&bare), Some(value));
-        assert_eq!(component_number(&suffixed), Some(value));
+        let index: usize = kani::any();
+        kani::assume(index < DIGIT_CORPUS.len());
+        let value = index as u32;
+        assert_eq!(component_number(DIGIT_CORPUS[index]), Some(value));
+        assert_eq!(component_number(DIGIT_SUFFIXED_CORPUS[index]), Some(value));
     }
 
     /// The observation-domain law: the compiled predicate
