@@ -28,12 +28,16 @@
 # a red verifier run with no proof in it. No apt surface: the pure
 # stack needs no host headers.
 #
-# Solver-boundedness is a design law here, not a hope: every symbolic
-# string the harnesses walk is a one- or two-digit release component
-# (the zylaxion string-walking lesson, applied at harness-writing
-# time), so every family measures seconds-scale and the twelve-minute
-# cap is headroom, not a cliff. A leg that outmeasures its cap still
-# goes red — the honest signal that a reshape regressed the verifier.
+# Solver-boundedness is a design law here, not a hope: the harnesses
+# carry NO format! machinery at all (the corpus-index pattern - the
+# whole symbolic string space walks as concrete corpus entries), and
+# the micro-matrix split gives every family its own runner, its own
+# verifier compile, and its own twelve-minute cap - the measured
+# shape after the family's first full run (the four-harness floor
+# leg rode its cold compile past the wall; the split is the zylaxion
+# night-frontier-Z7 lesson landed here). A leg that outmeasures its
+# cap still goes red - the honest signal that a reshape regressed
+# the verifier.
 #
 # The loom verdict (the other half of the proven-datapath pitch,
 # answered honestly, the zylaxion shape kept): NO loom. The
@@ -77,10 +81,18 @@ jobs:
       fail-fast: false
       matrix:
         family:
-          - name: floor-laws (the 6.6 floor verdict family)
+          # The micro-matrix split (the zylaxion night-frontier-Z7
+          # shape, measured here: the verifier's own compile of the
+          # crate costs minutes per cold leg, and the floor family's
+          # four harnesses rode that compile past the twelve-minute
+          # wall on the family's first full run). Every leg its own
+          # runner, its own cap, its own named verdict.
+          - name: floor-verdict-laws (the 6.6 floor verdict corpus)
             args: >-
               --harness ebpf::kani_proofs::proofs::floor_verdict_matches_the_numeric_law
               --harness ebpf::kani_proofs::proofs::floor_verdict_reads_two_digit_minors
+          - name: floor-parse-laws (the rc suffix and the digit parse)
+            args: >-
               --harness ebpf::kani_proofs::proofs::rc_suffix_never_moves_a_verdict
               --harness ebpf::kani_proofs::proofs::component_number_reads_leading_digits
           - name: filter-laws (the observation-domain family)
@@ -124,6 +136,15 @@ jobs:
           path: |
             ~/.kani
           key: kani-verifier-0.68.0-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Restore the verifier's compile cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            target/kani
+          key: kani-target-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'src/**/*.rs', 'build.rs') }}
+          restore-keys: |
+            kani-target-${{ runner.os }}-
 
       - name: Install the pinned toolchains and bpf-linker
         run: |
