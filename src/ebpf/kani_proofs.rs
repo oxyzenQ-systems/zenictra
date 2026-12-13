@@ -102,7 +102,7 @@ mod proofs {
             let meets = (major, minor) >= (6, 6);
             assert!(
                 admits == meets,
-                "the 6.6 floor verdict must equal the numeric law for {release}"
+                "the floor verdict must equal the numeric law"
             );
             // The superseded night-independent-1 floor is a pinned
             // refusal under the new law (the compatibility record's
@@ -126,7 +126,7 @@ mod proofs {
             let admits = kernel_floor_verdict(Some(release)).is_none();
             assert!(
                 admits == (minor >= 6),
-                "the 6.6 floor verdict must follow the parsed two-digit minor {release}"
+                "the floor verdict must follow the parsed two-digit minor"
             );
         }
     }
@@ -143,7 +143,7 @@ mod proofs {
             assert_eq!(
                 kernel_floor_verdict(Some(bare)).is_none(),
                 kernel_floor_verdict(Some(rc)).is_none(),
-                "an rc suffix must not move the floor verdict of {bare}"
+                "an rc suffix must not move the floor verdict"
             );
         }
     }
