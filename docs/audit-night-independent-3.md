@@ -166,23 +166,44 @@ a real contract and each fix landing forward:
   Parity arm64 (49148533416), Reproducible Release Chain
   (49148533368), CodeQL (49148533400), Security Audit
   (49148533404), Fuzz (49148533482), Miri (49148533377).
-- The Kani lane's verdict: the verifier runs are minutes long and
-  every fix push cancelled the previous run mid-flight (the
-  concurrency group's own law), so the lane was dispatched by hand
-  on the standing head - the dispatch's run id and verdict are the
-  recorded observation; a red there is core-adjacent and rides its
-  own task, exactly as the audit-2 deferral named it.
+- The Kani lane: the filter-laws and glyph-laws families PROVED
+  GREEN (each leg under two minutes, symbolic quantifiers over the
+  domains the SMT carries natively), and the floor-parse family
+  proved green after the parse flattened to manual byte scans. The
+  floor-VERDICT harnesses carry the task's one measured open item:
+  nine verification rounds, each landing a real fix that moved real
+  cost - the corpus (60 pairs to the 13-cell boundary), the
+  flattening (split + char-filter to manual byte scans, in the
+  datapath itself), the pure module (the floor parse extracted from
+  the aya-dragging loader so the verifier compiles the law alone),
+  the borrow (FloorVerdict borrows the release; the verified path
+  allocates nothing), the compile cache, the micro-matrix split,
+  the concrete iteration, the static assert messages - and the
+  string-slicing + byte-scan path through kernel_floor_verdict
+  still outruns the cap in Kani 0.68's pointer model even with
+  concrete inputs (the 13-release leg measured past 30 minutes, the
+  3-release two-digit leg past 12; the rc and parse legs over the
+  SAME function prove in under two minutes, which localizes the
+  cost to the corpus-array reasoning, not the law). The floor laws
+  are pinned TODAY by the 37-test unit suite, the filter_domain
+  fuzz corpus, and the two passing Kani families; the floor-verdict
+  harnesses are committed and ride the lane as the named open item
+  - the next task's first move, with the whole trail above as its
+  starting map. The run trail: 49134592384 (the E0603 privacy
+  error), then the cap kills and cancels across seven pushes
+  (49147411529, 49146190912, 49164396155, 49166252959,
+  49168087703, 49170092887, 49177143710).
 
 ## Named deferrals (the honesty law: superseded plans get named)
 
-- **The E2E full-battery legs' guest failure** — the below-floor
-  witnesses (5.4, 5.15, 6.1) prove the refusal walk live; the
-  above-floor legs (6.6, 6.8, head) boot the full battery and the
-  player's pin-plane open fails in the guest with the root cause
-  under active diagnosis (the bracket rows and the mount IDs are
-  the instruments). The runner lane's identical flow is green, so
-  the contract is proven where the seat lives; the guest legs ride
-  the honest FAIL until the cause names itself.
+- **The Kani floor-verdict harnesses' solver cost** (recorded in the
+  CI observation above, named here as the standing item) — the
+  boundary corpus is committed and rides the lane; the harnesses'
+  string-reasoning cost in Kani 0.68's pointer model is the one
+  wall the task's nine rounds could not flatten. The floor laws
+  themselves are pinned by the unit suite, the fuzz corpus, and the
+  two passing Kani families. The next task's first move, with the
+  trail as its map.
 - **The IP-EVIDENCE and logo estate** — zylaxion's branding
   evidence tree does not port until the owner contributes
   zenictra's own creative assets; an empty scaffold would be
