@@ -558,3 +558,16 @@ jobs:
             grep -E '^MASS-(RESULT|VERDICT)' vm.log || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          # The compositor's own words ride the summary on a red leg:
+          # the seat's early allocation failures scroll past the log
+          # tail the engine prints, and the next fix needs them.
+          if grep -q '^MASS-VERDICT: FAIL' vm.log; then
+            {
+              echo
+              echo '### the seat errors (the sway log lines)'
+              echo
+              echo '```'
+              grep -E 'ERROR' vm.log | head -20 || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

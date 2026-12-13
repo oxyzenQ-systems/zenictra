@@ -71,7 +71,12 @@ mount_surfaces() {
         mount -t proc proc /proc 2>/dev/null || true
         mount -t sysfs sys /sys 2>/dev/null || true
         mount -t devtmpfs dev /dev 2>/dev/null || true
-        mount -t tmpfs shm /dev/shm 2>/dev/null || true
+        # The shm mountpoint: devtmpfs creates device nodes only, and
+        # the docker-exported rootfs's /dev is masked by it at boot -
+        # the directory must exist before the tmpfs lands on it (the
+        # live finding: the seat's wl_shm allocator died with it).
+        mkdir -p /dev/shm 2>/dev/null || true
+        mount -t tmpfs -o mode=1777 shm /dev/shm 2>/dev/null || true
         mount -t tmpfs run /run 2>/dev/null || true
         mount -t tmpfs tmp /tmp 2>/dev/null || true
         # The loopback (the engine's user lanes need a resolver-free
