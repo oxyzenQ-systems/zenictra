@@ -1,0 +1,129 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
+#
+# =============================================================================
+# Dragon Guard - Cross-Arch Parity (arm64) (night-independent-3)
+# =============================================================================
+#
+# The multi-arch verdict, zenictra's content: the zylaxion estate's
+# cross-arch lane carries its rates-parity harness across arches; this
+# tree has no rates to compare — its whole PROOF BATTERY is the
+# multi-arch surface. So the lane runs the REAL battery on the REAL
+# arm64 runner: a real arm64 kernel with BTF, a real arm64 fentry
+# tap (BPF bytecode is arch-independent; the host's aya loader, the
+# pinned bpf-linker, and the bootstrap all carry aarch64 prebuilts),
+# a real injected keyboard, and a real headless sway seat — the same
+# pixel facts, the same latency numbers, the same ring burst, on a
+# second architecture. An x86-only proof is a claim with an asterisk;
+# this lane retires the asterisk.
+#
+# Triggers ride unfiltered (push + PR + dispatch). The fixture set
+# and the apt idiom are the proof battery's own.
+
+---
+name: Dragon Guard - Cross-Arch Parity (arm64)
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch: {}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parity:
+    name: the whole proof battery on arm64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          # The head-commit law: build the commit the session authored.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.ref }}
+          persist-credentials: false
+
+      - name: Harden the runner DNS
+        run: |
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      - name: Install the compositor seats (sway, grim) and uinput
+        run: |
+          # The hardened apt idiom, the proof lane's own: the fast
+          # path installs from the image's lists; only a failed fast
+          # path earns the update lane, with the third-party repos
+          # disabled. Three named attempts inside their own budgets.
+          APT_OPTS=(-o Acquire::Retries=5 -o Acquire::http::Timeout=45)
+          if sudo timeout 120 apt-get "${APT_OPTS[@]}" install -y sway grim; then
+            echo "apt: the fast path landed (the image's lists held)"
+          else
+            echo "apt: the fast path failed - disable the third-party repos, then the update lane"
+            sudo find /etc/apt/sources.list.d -maxdepth 1 -type f \
+              \( -name '*.list' -o -name '*.sources' \) \
+              ! -iname '*ubuntu*' ! -iname '*archive*' \
+              -exec mv -- {} {}.disabled \; 2>/dev/null || true
+            landed=""
+            for attempt in 1 2 3; do
+              echo "--- apt attempt $attempt: update + install ---"
+              if sudo timeout 240 apt-get "${APT_OPTS[@]}" update \
+                && sudo timeout 600 apt-get "${APT_OPTS[@]}" install -y sway grim; then
+                landed="attempt $attempt"
+                break
+              fi
+              if [ "$attempt" = 3 ]; then
+                echo "::error::apt stalled on all three named attempts"
+                exit 1
+              fi
+              sleep 20
+            done
+            echo "apt: landed on $landed"
+          fi
+          sudo modprobe uinput 2>/dev/null || true
+          test -e /dev/uinput || sudo mknod /dev/uinput c 10 1
+          sudo chmod 666 /dev/uinput
+          echo "arm64 kernel: $(uname -r) (BTF: $(test -e /sys/kernel/btf/vmlinux && echo present || echo ABSENT))"
+
+      - name: Restore the eBPF build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: ebpf-build-arm64-${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}
+          restore-keys: |
+            ebpf-build-arm64-
+
+      - name: Install the pinned toolchains and bpf-linker
+        run: |
+          # The aarch64 prebuilts ride the bootstrap (the same script
+          # the x86 lanes run — the bpf-linker asset picks the host
+          # arch itself).
+          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build the release binary (embeds the tap object)
+        run: cargo build --release --locked
+
+      - name: Run the proof battery (root lane, arm64)
+        run: |
+          # The same battery the x86 proof lane runs — the tap
+          # lifecycle, the injected keyboard with latency, the bubble
+          # pixel facts, the ring burst — on a second architecture.
+          # What it cannot prove, it says (the module docstrings
+          # carry the honesty notes, unchanged across arches).
+          sudo env PYTHONDONTWRITEBYTECODE=1 \
+            python3 scripts/proof/nightproof.py \
+            --binary target/release/zenictra --user "$(id -un)"
