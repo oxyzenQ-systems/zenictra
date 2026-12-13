@@ -119,9 +119,15 @@ impl Bubble {
         let (globals, queue) = registry_queue_init::<BubbleState>(&conn)
             .map_err(|e| BubbleError::NoCompositor(e.to_string()))?;
 
+        // ONE queue: the registry's own. Binding the surface stack on
+        // a second, never-dispatched queue starved the layer-surface's
+        // configure (the bubble stayed unconfigured forever — the
+        // first live CI run's 0-px render verdict); the handle from the
+        // SAME queue roundtrips and dispatches with everything else.
+        let qh = queue.handle();
         let mut bubble = Self {
             queue,
-            state: BubbleState::new(&globals, &conn)?,
+            state: BubbleState::new(&globals, &qh)?,
             conn,
         };
         // Drive the initial exchange: the registry globals, the
@@ -274,31 +280,32 @@ impl BubbleState {
     /// Bind the globals and build the surface stack (the layer-shell
     /// setup: empty input region, Top layer, anchor + margin,
     /// exclusive_zone(-1), no keyboard interactivity, size, commit).
-    fn new(globals: &GlobalList, conn: &Connection) -> Result<Self, BubbleError> {
-        let qh = conn.new_event_queue::<Self>().handle();
-
+    /// Every proxy binds on the caller's queue handle — the one queue
+    /// the Bubble dispatches (the two-queue shape starves the
+    /// configure).
+    fn new(globals: &GlobalList, qh: &QueueHandle<Self>) -> Result<Self, BubbleError> {
         let compositor: wl_compositor::WlCompositor =
             globals
-                .bind(&qh, 1..=6, ())
+                .bind(qh, 1..=6, ())
                 .map_err(|_| BubbleError::MissingGlobal {
                     name: "wl_compositor",
                 })?;
         let shm: wl_shm::WlShm = globals
-            .bind(&qh, 1..=1, ())
+            .bind(qh, 1..=1, ())
             .map_err(|_| BubbleError::MissingGlobal { name: "wl_shm" })?;
         let layer_shell: shell::ZwlrLayerShellV1 =
             globals
-                .bind(&qh, 1..=4, ())
+                .bind(qh, 1..=4, ())
                 .map_err(|_| BubbleError::MissingGlobal {
                     name: "zwlr_layer_shell_v1",
                 })?;
 
-        let surface = compositor.create_surface(&qh, ());
+        let surface = compositor.create_surface(qh, ());
 
         // The EMPTY input region: the bubble is click-through in this
         // mode. A region with no rectangles lets every pointer event
         // fall through to whatever sits below the surface.
-        let empty_region: wl_region::WlRegion = compositor.create_region(&qh, ());
+        let empty_region: wl_region::WlRegion = compositor.create_region(qh, ());
         surface.set_input_region(Some(&empty_region));
         empty_region.destroy();
 
@@ -307,7 +314,7 @@ impl BubbleState {
             None,
             shell::Layer::Top,
             "zenictra".to_string(),
-            &qh,
+            qh,
             (),
         );
         layer_surface.set_anchor(layer_surface::Anchor::Top.union(layer_surface::Anchor::Left));
@@ -321,7 +328,7 @@ impl BubbleState {
         surface.commit();
 
         Ok(Self {
-            qh,
+            qh: qh.clone(),
             surface,
             layer_surface,
             buffer: None,

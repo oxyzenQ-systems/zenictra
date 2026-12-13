@@ -96,24 +96,23 @@ pub fn exit_verdict(gate: u32, pid_slot: u32, my_pid: u32) -> Option<ExitReason>
 }
 
 /// The signal wake lane: a pipe the handler writes one byte into.
-/// Built before the handlers install; the fds leak into the process
-/// (a one-shot player — the process exits after the loop).
+/// Built before the handlers install. The pipe OWNS its descriptors:
+/// storing the raw numbers (letting the OwnedFds close at new()'s
+/// return) dangles them — a recycled fd number (the bubble's memfd,
+/// say) then answers poll(2) as always-ready and the handler's byte
+/// lands in a stranger — the spin the first live CI runs caught
+/// (state R, stime-dominated, the wake never processed).
 struct WakePipe {
-    read_fd: i32,
-    write_fd: i32,
+    read_fd: std::os::fd::OwnedFd,
+    write_fd: std::os::fd::OwnedFd,
 }
 
 impl WakePipe {
     fn new() -> Option<Self> {
-        let Ok((read_fd, write_fd)) =
+        let (read_fd, write_fd) =
             nix::unistd::pipe2(nix::fcntl::OFlag::O_CLOEXEC | nix::fcntl::OFlag::O_NONBLOCK)
-        else {
-            return None;
-        };
-        Some(Self {
-            read_fd: read_fd.as_raw_fd(),
-            write_fd: write_fd.as_raw_fd(),
-        })
+                .ok()?;
+        Some(Self { read_fd, write_fd })
     }
 }
 
@@ -140,7 +139,10 @@ extern "C" fn signal_handler(_sig: libc::c_int) {
 /// Install the wake handlers: SIGINT, SIGTERM (termination) and
 /// SIGUSR1 (off's bell) all write the wake byte.
 fn install_handlers(pipe: &WakePipe) {
-    WAKE_WRITE_FD.store(pipe.write_fd, std::sync::atomic::Ordering::Relaxed);
+    WAKE_WRITE_FD.store(
+        pipe.write_fd.as_raw_fd(),
+        std::sync::atomic::Ordering::Relaxed,
+    );
     let action = nix::sys::signal::SigAction::new(
         nix::sys::signal::SigHandler::Handler(signal_handler),
         nix::sys::signal::SaFlags::SA_RESTART,
@@ -182,7 +184,7 @@ pub fn run(
         return poll_loop(control, events, bubble, wl_fd, my_pid, None);
     };
     install_handlers(&pipe);
-    let reason = poll_loop(control, events, bubble, wl_fd, my_pid, Some(pipe.read_fd));
+    let reason = poll_loop(control, events, bubble, wl_fd, my_pid, Some(&pipe.read_fd));
     // The handlers go back to default before the exit path runs, so
     // the cleanup writes below can be interrupted the normal way.
     WAKE_WRITE_FD.store(-1, std::sync::atomic::Ordering::Relaxed);
@@ -202,7 +204,7 @@ fn read_verdict(control: &mut Array<MapData, u32>, my_pid: u32) -> Option<ExitRe
     }
 }
 
-/// The core poll loop. `wake_fd` is Some(pipe read end) in the
+/// The core poll loop. `wake` is Some(pipe read end) in the
 /// forever-block shape, None in the capped shape. The fd layout:
 /// [ring, wake?, compositor socket] — the wake slot is index 1 when
 /// present, the compositor slot is always last.
@@ -212,7 +214,7 @@ fn poll_loop(
     bubble: &mut Bubble,
     wl_fd: i32,
     my_pid: u32,
-    wake_fd: Option<i32>,
+    wake: Option<&std::os::fd::OwnedFd>,
 ) -> ExitReason {
     let mut bubble_visible = false;
     loop {
@@ -261,12 +263,12 @@ fn poll_loop(
         // exotic sandbox) the 100 ms cap stays as the shutdown lane.
         let mut fds: Vec<PollFd> = Vec::with_capacity(3);
         fds.push(PollFd::new(events.as_fd(), PollFlags::POLLIN));
-        let wake_idx = wake_fd.is_some() as usize;
-        if let Some(fd) = wake_fd {
-            // SAFETY: the wake fd is the live pipe read end this loop
-            // owns (the WakePipe outlives the loop).
-            let borrowed: BorrowedFd<'_> = unsafe { BorrowedFd::borrow_raw(fd) };
-            fds.push(PollFd::new(borrowed, PollFlags::POLLIN));
+        let wake_idx = wake.is_some() as usize;
+        if let Some(wake) = wake {
+            // The wake fd is the live pipe read end the caller's
+            // WakePipe owns (it outlives the loop) — polled through
+            // its AsFd impl, never a borrowed raw number.
+            fds.push(PollFd::new(wake.as_fd(), PollFlags::POLLIN));
         }
         // SAFETY: the compositor fd is the live connection socket the
         // Bubble owns (it outlives the loop).
@@ -274,14 +276,14 @@ fn poll_loop(
         fds.push(PollFd::new(wl_borrowed, PollFlags::POLLIN));
         let wl_idx = fds.len() - 1;
 
-        let timeout = if wake_fd.is_some() {
+        let timeout = if wake.is_some() {
             PollTimeout::NONE
         } else {
             PollTimeout::from(100u16)
         };
         match poll(&mut fds, timeout) {
             Ok(_) => {
-                match wake_fd {
+                match wake {
                     Some(wake) => {
                         if fds[wake_idx]
                             .revents()
@@ -291,10 +293,11 @@ fn poll_loop(
                             // the map is the authority, the signal is only the
                             // bell.
                             let mut byte = [0u8; 8];
-                            // SAFETY: a plain read(2) on the pipe read end.
+                            // SAFETY: a plain read(2) on the pipe read end
+                            // this loop's caller owns.
                             unsafe {
                                 let _ = libc::read(
-                                    wake,
+                                    wake.as_raw_fd(),
                                     byte.as_mut_ptr() as *mut libc::c_void,
                                     byte.len(),
                                 );
@@ -331,7 +334,7 @@ fn poll_loop(
                 // the byte the handler wrote answers it — loop. Without
                 // the pipe there is no byte, and a signal that
                 // interrupted the poll IS the exit lane.
-                if wake_fd.is_none() {
+                if wake.is_none() {
                     return ExitReason::Terminated;
                 }
             }
