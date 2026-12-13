@@ -4,8 +4,8 @@
 # The pure-Rust eBPF crate: ONE binary, the tap.
 #
 # zenictra-tap — a passive kernel-side probe on the exported
-# input_event() function (fentry; the kprobe fallback arrives with
-# the M0 loader chain) that gates keyboard events against pinned
+# input_event() function (fentry — the one lane; there is no
+# fallback chain) that gates keyboard events against pinned
 # maps and publishes presses to a pinned ring buffer. It is the
 # entire kernel side of the daemonless architecture: the tap is
 # passive (no evdev grab, no /dev/input access, no udev rules), the

@@ -10,6 +10,19 @@ landed, what it proved, what it deliberately did not.
 
 ## 0.1.0 (2026-12-13) — the M0 estate
 
+### night-frontier-2 (2026-12-13) — the stale-reference sweep
+
+- ebpf/Cargo.toml still promised "the kprobe fallback arrives
+  with the M0 loader chain" — a plan the one-lane law killed
+  before it shipped: there is no fallback lane, and a manifest
+  must not advertise one. The parenthetical now states the law
+  instead of the dead plan.
+- src/ebpf/bpf_syscall.rs and src/ebpf/args.rs still named the
+  M0-era 5.15 floor that night-independent-1 raised to 6.1. The
+  audit records keep their dated 5.15 facts (the honesty law:
+  superseded laws get named, not rewritten); the living comments
+  do not, and now read 6.1.
+
 ### night-frontier-1 (2026-12-13) — the LTS description lands
 
 - The description the owner finalized in session: "Pure

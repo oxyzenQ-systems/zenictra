@@ -4,7 +4,7 @@
 //! The input-event argument shim — the four arguments of the kernel's
 //! exported `input_event()` function, the one contract the tap reads.
 //!
-//! The kernel ABI (drivers/input/input.c, stable across the 5.15 floor
+//! The kernel ABI (drivers/input/input.c, stable across the 6.1 floor
 //! and every kernel since):
 //!
 //! ```text
