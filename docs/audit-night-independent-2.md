@@ -163,4 +163,41 @@ gate-keepers, proof) must stay green, and the new lanes (codeql,
 fuzz, miri) must verdict on their first run — plus the dispatch
 verdicts of the two clock lanes (maintenance scan_only, pr-hygiene)
 fired by hand so neither waits a week for its cron to prove
-itself. The final section of this file carries the run ledger.
+itself. The ledger, exactly as it happened:
+
+1. The push landed (`3d2ce5c..c2fe528`, nine commits) and **all
+   seven push lanes went green on the first run** — no iteration
+   was needed:
+   - Dragon Guard - CI — success — actions/runs/49124212453
+   - Dragon Guard - CodeQL — success (first analysis) — actions/runs/49124212513
+   - Dragon Guard - Fuzz — success (3 targets x 60s) — actions/runs/49124212471
+   - Dragon Guard - Gate-keepers — success (nine sections) — actions/runs/49124212461
+   - Dragon Guard - Miri — success (first interpreted run) — actions/runs/49124212523
+   - Dragon Guard - Proof — success — actions/runs/49124212455
+   - Dragon Guard - Security Audit — success — actions/runs/49124212444
+2. The Proof lane's verdict on the new head, read from the run log:
+
+       PROOF-VERDICT: PASS (29 probe(s), 0 skipped)
+       the floating bubble renders on the compositor — PASS
+       F8 hides the bubble — PASS
+       every injected keydown is observed by the player — PASS
+       the tap-to-player path is fast — PASS
+       the ring buffer keeps every event under burst (60/60) — PASS
+       the player exits through its own banner — PASS
+
+   The owner's no-3 demand (CI proves the floating window, the tap
+   input, and the performance before the owner ever tries it
+   locally) holds on the new head, not just the inherited one.
+3. The two clock lanes, dispatched by hand, both green:
+   - Dragon Guard - Dependency Maintenance (scan_only) — success —
+     actions/runs/49125303119; the log carries the dry drift
+     verdict over all three lock surfaces (root, ebpf, fuzz) and
+     the honest "nothing was written" close.
+   - Dragon Guard - PR Hygiene — success — actions/runs/49125305665
+     (the sweep walked an empty queue: "queue empty - nothing to
+     sweep" is the honest shape of a repo with no bot PRs yet).
+4. The wholesale gate caught this session's own drift before the
+   push (the name-casing law on four new script headers, the
+   language law on one arrow glyph) — commit c2fe528 is that fix,
+   and the nine-section verdict after it is green locally. The
+   gates policed their own author; that is the point of them.

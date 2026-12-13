@@ -54,6 +54,19 @@ resource-contract/crates-io — need the artifacts era), and the
 supermassive-e2e KVM kernel matrix (the below-floor leg; the proof
 battery already owns the above-floor runner verdict).
 
+### night-independent-2, the live verdict (2026-12-13, later)
+
+The push landed and all seven push lanes went green on the FIRST
+run — CI, CodeQL (first analysis), Fuzz (three sessions),
+Gate-keepers (nine sections), Miri (first interpreted run), Proof,
+Security Audit. The proof battery's verdict on the new head: PASS,
+29 probes, zero skips — the floating bubble renders, F8 hides it,
+every injected keydown is observed, the tap-to-player path is fast,
+the 60-key burst drops nothing. The two clock lanes were dispatched
+by hand and greened (the maintenance scan_only verdict over the
+three locks, the hygiene sweep's honest empty queue). The full run
+ledger lives in docs/audit-night-independent-2.md.
+
 ### night-frontier, the live verdict (2026-12-13, later)
 
 The standing head (4a0729a) burned every lane green — CI,
