@@ -46,13 +46,17 @@ owner's floor law.
    compatibility record's dated history entry.
 2. `f2b70a6` — the proven-laws lane (kani.yml +
    src/ebpf/kani_proofs.rs): eight bounded-model-checking harnesses
-   in three families — the 6.6 floor verdict equals the numeric
-   (major, minor) law over the symbolic release space (single- and
-   two-digit minors), the rc suffix is verdict-neutral, the
-   component parser is suffix-blind, the observation domain is
-   EXACTLY the written evdev rows plus F8 over all 2^32 keycodes,
-   the filter and the keys table cannot drift, every letter glyph
-   is 5-bit-bounded, non-empty, and case-folded to one shape.
+   in three families (the per-cell reshape of the continuation
+   section later widened the lane to twenty-two proofs — the eight
+   this commit landed are the six symbolic harnesses plus the two
+   corpus walks the reshape retired) — the 6.6 floor verdict equals
+   the numeric (major, minor) law over the symbolic release space
+   (single- and two-digit minors), the rc suffix is
+   verdict-neutral, the component parser is suffix-blind, the
+   observation domain is EXACTLY the written evdev rows plus F8
+   over all 2^32 keycodes, the filter and the keys table cannot
+   drift, every letter glyph is 5-bit-bounded, non-empty, and
+   case-folded to one shape.
    Solver boundedness is a design law: every symbolic string a
    harness walks is a one- or two-digit release component (the
    zylaxion string lesson, applied at harness-writing time). The
@@ -194,6 +198,47 @@ a real contract and each fix landing forward:
   (49147411529, 49146190912, 49164396155, 49166252959,
   49168087703, 49170092887, 49177143710).
 
+## The continuation: the standing item closes
+
+The Kani floor-verdict harnesses' solver cost - the deferral
+above's open half - fell to the reshape the trail was pointing at:
+the corpus no longer walks as one harness iterating an array, it
+rides ONE HARNESS PER CELL (macro-generated): a literal release,
+literal numbers, a static assert message. No corpus array, no
+byte indexing - the two shapes the pointer model multiplied
+through nine rounds (and the walk's own byte helpers were
+panic-shaped outside their corpus: a three-char cell reads
+bytes[3] out of bounds, a "6.6.1" cell reads the dot and
+underflows). The workflow enumerates all sixteen cells by name,
+and the twelve-minute cap - the owner's own number - returns to
+every leg.
+
+Measured locally before the push, Kani 0.68.0 installed in this
+sandbox: the 13-cell leg 0.34 s of solver time, the two-digit leg
+0.34 s, the six symbolic harnesses 1.3 s - twenty-two proofs
+green on a machine whose kernel sits below the floor the law
+refuses. The first push's one red: actionlint 1.7.7 reads the
+matrix object shape, and no leg defined the timeout property once
+the carve-out died (the quad was not installed locally for that
+push - it is now: actionlint 1.7.7, yamllint 1.38.0, codespell
+2.4.3, all clean on this machine before the second push). The fix
+names the deep leg's twelve minutes in the matrix itself.
+
+The fleet's final shape on `e20f656` - THIRTEEN of thirteen
+lanes GREEN on the same commit, the Kani lane's first full
+green: CI (49241815810), Gate-keepers (49241815928), Proof
+(49241815740), Kani (49241815868 - five legs, 65-81 s each: the
+13-cell deep leg 81 s where thirty minutes once died), Resource
+Contract (49241815833), Supermassive (49241815838), Supermassive
+E2E (49241815825), Cross-Arch Parity arm64 (49241815971),
+Reproducible Release Chain (49241816079), CodeQL (49241815828),
+Security Audit (49241815892), Fuzz (49241815875), Miri
+(49241815814). The shipped binary carries zero delta (the whole
+change rides the verifier-only cfg): the product lanes re-proved
+the datapath on the same push - the proof battery's probes, the
+whole chaos, the contract session, the kernel matrix's six legs -
+the A/B the benchmark law asks for, answered by the fleet itself.
+
 ## Named deferrals (the honesty law: superseded plans get named)
 
 - **The Kani floor-verdict harnesses' solver cost** (recorded in the
@@ -203,7 +248,9 @@ a real contract and each fix landing forward:
   wall the task's nine rounds could not flatten. The floor laws
   themselves are pinned by the unit suite, the fuzz corpus, and the
   two passing Kani families. The next task's first move, with the
-  trail as its map.
+  trail as its map. CLOSED by the continuation section above: the
+  per-cell reshape landed (one harness per cell, literal inputs),
+  every leg green under the universal twelve-minute cap.
 - **The IP-EVIDENCE and logo estate** — zylaxion's branding
   evidence tree does not port until the owner contributes
   zenictra's own creative assets; an empty scaffold would be
@@ -247,5 +294,8 @@ below the 6.6 floor the battery itself enforces):
 - The proof battery's live run: unchanged product-source behavior
   (the floor change is a stricter refusal; the CI proof lane is its
   verdict lane, as always).
-- The Kani verifier's local run: not installed locally; the lane is
-  CI's verdict, as the estate's other lanes are.
+- The Kani verifier's local run: CLOSED with the continuation - the
+  verifier is installed in this sandbox now (Kani 0.68.0, CBMC
+  6.11.0), and all twenty-two proofs ran green locally before the
+  push (the timings ride the continuation section). The lane in CI
+  stays the recorded verdict.

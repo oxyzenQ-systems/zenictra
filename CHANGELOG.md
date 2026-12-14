@@ -22,14 +22,18 @@ docs/audit-night-independent-3.md):
   the loader's comparison cell, its messages, the tests (6.1 is the
   pinned supersession case and refuses), the floor's dated history
   entry, and the KVM refusal witnesses that prove the refusal live.
-- The proven-laws lane (kani.yml + src/ebpf/kani_proofs.rs): eight
-  bounded-model-checking harnesses over the pure laws in three
-  families — the 6.6 floor verdict equal to the numeric law over
-  the symbolic release space, the rc suffix verdict-neutral, the
-  observation domain EXACT over all 2^32 keycodes, the
-  filter/keys/glyph cross-file drift laws. Solver boundedness is a
-  design law: every symbolic string a harness walks is a one- or
-  two-digit release component.
+- The proven-laws lane (kani.yml + src/ebpf/kani_proofs.rs):
+  twenty-two bounded-model-checking proofs in five legs — six
+  symbolic harnesses (the 6.6 floor verdict equal to the numeric
+  law, the rc suffix verdict-neutral, the observation domain EXACT
+  over all 2^32 keycodes, the filter/keys/glyph cross-file drift
+  laws) plus sixteen boundary cells riding ONE HARNESS PER CELL (a
+  literal release, literal numbers - the corpus-array walk's
+  solver wall retired with the per-cell reshape, the twelve-minute
+  cap universal). Solver boundedness is a design law: every
+  symbolic string a harness walks is a one- or two-digit release
+  component, and no harness body carries a corpus array or a
+  byte index.
 - The release era, dormant until the owner tags: the strict-tag
   Release lane (v3/v4 gnu tiers, full RELRO, the reproducible
   chain's own redacted flag string, flat-archive invariant, three
@@ -64,17 +68,16 @@ docs/audit-night-independent-3.md):
   UNPRIVILEGED_BPF_STANCE, EBPF_ONLY_VS_DAEMON, BRANDING,
   CREDIBILITY, and the docs index — written from this tree's own
   facts, every claim naming its instrument.
-- The fleet's verification, live: twelve of thirteen lanes green on
+- The fleet's verification, live: THIRTEEN of thirteen lanes green on
   the standing head (the dated record carries the run ids), the
   kernel matrix's six legs green end to end - the 5.4/5.15/6.1
   refusal witnesses AND the 6.6/6.8/head full batteries - the arm64
   battery green, the two-host reproducible chain byte-identical,
   the proof battery PASS (29 probes), the resource contract session
-  PASS, the supermassive whole-chaos PASS on the runner. The Kani
-  lane rides a hand dispatch (its runs are minutes long and the fix
-  pushes kept cancelling them mid-flight); its verdict is the
-  recorded observation, and a red there is core-adjacent, named as
-  such.
+  PASS, the supermassive whole-chaos PASS on the runner, and the
+  Kani lane's first full green (five legs, 65-81 s each - the deep
+  leg's 30-minute carve-out retired with the corpus-array walk it
+  measured).
 
 ### night-independent-2 (2026-12-13) — the infra fleet completion
 
