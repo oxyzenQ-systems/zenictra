@@ -14,7 +14,95 @@ the running cycle under `## [Unreleased]` at the bottom.
 
 ## [Released]
 
+v0.2.0
 v0.1.0
+
+## [v0.2.0] — the machine setup estate — 2026-12-14
+
+### night-infra-1 (2026-12-15) - the machine setup estate: the one-command installer, the version manager, the parity gates
+
+The zylaxion maturity port, sized to this tree's truth: the owner's
+mandates — infra setup one-click install-on-my-machine, the version
+bump machinery, the dependency maintenance update — land as the
+family's standard shapes (the dated record:
+docs/audit-night-infra-1.md):
+
+- The build shapes become named (the build-from-source law, the
+  zylaxion night-dragon-maintenance-3 standard): `.cargo/config.toml`
+  carries the pro- alias family — pro-native-gnu (the host dev
+  tier), pro-linux-amd64-gnu (the portable baseline),
+  pro-linux-amd64-v3-gnu / pro-linux-amd64-v4-gnu (the two release
+  matrix legs) — and the root Cargo.toml gains the profile estate
+  ([profile.release] at fat LTO + codegen-units 1 + strip, the
+  alias profiles inheriting it unchanged), so no script lane ever
+  rides a bare `cargo build --release`. The parity contract is
+  held by a new gate (scripts/gates/check-release-parity.sh):
+  each matrix leg's -C codegen tokens in the alias must equal
+  release.yml's matrix rustflags — green on its first run, both
+  legs, and wired as gate-keepers section 11.
+- The one-command installer (scripts/package/
+  install-on-my-machine.sh + uninstall.sh, the zejtron family
+  shape): CPU-level detection (x86-64 v3/v4) picks the
+  parity-checked alias, the binary lands in /usr/bin/, and the
+  systemd estate installs with it — assets/zenictra-attach.service
+  (the boot oneshot that plants the tap every boot; NOT a daemon)
+  and assets/zenictra-handover.{path,service} (the first-login
+  hand-over that re-runs the attach so the boot pins land owned by
+  the desktop user — the loader's hand-over lane already spoke
+  this protocol; the units only drive it). The estate-honest
+  difference from the zylaxion installer: zenictra has NO
+  prebuilt eBPF lane (the tap object is source-built at build
+  time, never committed), so the one-command promise includes the
+  prerequisites — the installer runs the bootstrap when the eBPF
+  lane is missing, and the next-steps block names the ONE account
+  permission `on` asks (the uinput group). The uninstaller
+  sweeps the binary seats (/usr/bin, ~/.local/bin,
+  ~/.cargo/bin), the units, and the kernel side (detach), and
+  PRESERVES the live config by default (the bubbles are the
+  owner's, not the installer's) — --purge removes them.
+- The version manager (scripts/dev/version-to.sh, the zylaxion
+  shape adapted): one command moves the root manifest, every
+  own-version sibling manifest (the scan discovers ebpf/ and
+  fuzz/, never names them), every sibling's own Cargo.lock
+  (two-speed offline/online resync, verified per entry), the
+  README version surface (probed honestly — none exists to
+  rewrite), and the CHANGELOG ledger; --commit rides the release
+  commit with its tagline. The prebuilt-lane refresh of the
+  zylaxion bump is replaced by the source-build law: nothing
+  committed, nothing to regenerate. The after-the-fact arm is a
+  new gate (scripts/gates/check-version-parity.sh, wired as
+  section 12) and two batteries — the changelog carry battery and
+  the sibling-scan battery (ten fixtures each, functions
+  extracted verbatim from the shipped script, wired as section
+  13) — all green on the shipped tree.
+- The ledger adoption: the CHANGELOG migrates to the family's
+  ledger format — the `## [Released]` list, each release's own
+  section, the running cycle under `## [Unreleased]` - and the
+  0.1.0 record moves under `## [v0.1.0] — the M0 estate —
+  2026-12-13` unchanged (its prose is history; only its heading
+  shape moves).
+- The dependency maintenance update rides the one recipe
+  (scripts/dev/update-deps.sh): all three tracked lock surfaces
+  (root, ebpf, fuzz) refreshed through the recipe this cycle —
+  zero packages moved, every lock already at its latest
+  MSRV-compatible versions (the tree was bootstrapped fresh), and
+  cargo-check clean on the checked tree. The weekly maintenance
+  lane (maintenance.yml) keeps running the same recipe on its
+  Sunday seat.
+- The doc surface brought current with the estate: the maintenance
+  handbook gains the version ladder (the one sanctioned bump tool,
+  its five lanes), the gate-keepers section table (1-13, the
+  unwired-gate law named), and the release moves ride the bump; the
+  README gains the release-shapes section (the alias law), the
+  one-command install, and the uninstall; CONTRIBUTING names the
+  sanctioned bump tool and the alias law; the law inventory gains
+  the bump-tool row and the alias-law row; the docs index and NOTES
+  pointer chains carry the new record (docs/
+  audit-night-infra-1.md).
+- The bump: v0.2.0 (the owner's call) — the first release of the
+  machine setup era, cut by the version manager itself: the
+  ledger line, the detail carry, the manifests, the locks, one
+  command.
 
 ## [v0.1.0] — the M0 estate — 2026-12-13
 
@@ -503,87 +591,3 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
-### night-infra-1 (2026-12-15) - the machine setup estate: the one-command installer, the version manager, the parity gates
-
-The zylaxion maturity port, sized to this tree's truth: the owner's
-mandates — infra setup one-click install-on-my-machine, the version
-bump machinery, the dependency maintenance update — land as the
-family's standard shapes (the dated record:
-docs/audit-night-infra-1.md):
-
-- The build shapes become named (the build-from-source law, the
-  zylaxion night-dragon-maintenance-3 standard): `.cargo/config.toml`
-  carries the pro- alias family — pro-native-gnu (the host dev
-  tier), pro-linux-amd64-gnu (the portable baseline),
-  pro-linux-amd64-v3-gnu / pro-linux-amd64-v4-gnu (the two release
-  matrix legs) — and the root Cargo.toml gains the profile estate
-  ([profile.release] at fat LTO + codegen-units 1 + strip, the
-  alias profiles inheriting it unchanged), so no script lane ever
-  rides a bare `cargo build --release`. The parity contract is
-  held by a new gate (scripts/gates/check-release-parity.sh):
-  each matrix leg's -C codegen tokens in the alias must equal
-  release.yml's matrix rustflags — green on its first run, both
-  legs, and wired as gate-keepers section 11.
-- The one-command installer (scripts/package/
-  install-on-my-machine.sh + uninstall.sh, the zejtron family
-  shape): CPU-level detection (x86-64 v3/v4) picks the
-  parity-checked alias, the binary lands in /usr/bin/, and the
-  systemd estate installs with it — assets/zenictra-attach.service
-  (the boot oneshot that plants the tap every boot; NOT a daemon)
-  and assets/zenictra-handover.{path,service} (the first-login
-  hand-over that re-runs the attach so the boot pins land owned by
-  the desktop user — the loader's hand-over lane already spoke
-  this protocol; the units only drive it). The estate-honest
-  difference from the zylaxion installer: zenictra has NO
-  prebuilt eBPF lane (the tap object is source-built at build
-  time, never committed), so the one-command promise includes the
-  prerequisites — the installer runs the bootstrap when the eBPF
-  lane is missing, and the next-steps block names the ONE account
-  permission `on` asks (the uinput group). The uninstaller
-  sweeps the binary seats (/usr/bin, ~/.local/bin,
-  ~/.cargo/bin), the units, and the kernel side (detach), and
-  PRESERVES the live config by default (the bubbles are the
-  owner's, not the installer's) — --purge removes them.
-- The version manager (scripts/dev/version-to.sh, the zylaxion
-  shape adapted): one command moves the root manifest, every
-  own-version sibling manifest (the scan discovers ebpf/ and
-  fuzz/, never names them), every sibling's own Cargo.lock
-  (two-speed offline/online resync, verified per entry), the
-  README version surface (probed honestly — none exists to
-  rewrite), and the CHANGELOG ledger; --commit rides the release
-  commit with its tagline. The prebuilt-lane refresh of the
-  zylaxion bump is replaced by the source-build law: nothing
-  committed, nothing to regenerate. The after-the-fact arm is a
-  new gate (scripts/gates/check-version-parity.sh, wired as
-  section 12) and two batteries — the changelog carry battery and
-  the sibling-scan battery (ten fixtures each, functions
-  extracted verbatim from the shipped script, wired as section
-  13) — all green on the shipped tree.
-- The ledger adoption: the CHANGELOG migrates to the family's
-  ledger format — the `## [Released]` list, each release's own
-  section, the running cycle under `## [Unreleased]` - and the
-  0.1.0 record moves under `## [v0.1.0] — the M0 estate —
-  2026-12-13` unchanged (its prose is history; only its heading
-  shape moves).
-- The dependency maintenance update rides the one recipe
-  (scripts/dev/update-deps.sh): all three tracked lock surfaces
-  (root, ebpf, fuzz) refreshed through the recipe this cycle —
-  zero packages moved, every lock already at its latest
-  MSRV-compatible versions (the tree was bootstrapped fresh), and
-  cargo-check clean on the checked tree. The weekly maintenance
-  lane (maintenance.yml) keeps running the same recipe on its
-  Sunday seat.
-- The doc surface brought current with the estate: the maintenance
-  handbook gains the version ladder (the one sanctioned bump tool,
-  its five lanes), the gate-keepers section table (1-13, the
-  unwired-gate law named), and the release moves ride the bump; the
-  README gains the release-shapes section (the alias law), the
-  one-command install, and the uninstall; CONTRIBUTING names the
-  sanctioned bump tool and the alias law; the law inventory gains
-  the bump-tool row and the alias-law row; the docs index and NOTES
-  pointer chains carry the new record (docs/
-  audit-night-infra-1.md).
-- The bump: v0.2.0 (the owner's call) — the first release of the
-  machine setup era, cut by the version manager itself: the
-  ledger line, the detail carry, the manifests, the locks, one
-  command.
