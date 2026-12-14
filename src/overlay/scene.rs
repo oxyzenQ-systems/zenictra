@@ -489,6 +489,10 @@ struct SceneState {
     /// The pointer's last known position (edit mode only — play mode
     /// receives no pointer events by construction).
     pointer: Option<(f64, f64)>,
+    /// True once the seat's capability event advertised a pointer and
+    /// the pointer object was bound. The capability may re-announce;
+    /// the bind happens exactly once per scene.
+    pointer_bound: bool,
     /// The edit flag (the ring color and the input region both ride
     /// it).
     edit_mode: bool,
@@ -544,8 +548,12 @@ impl SceneState {
         // The seat is OPTIONAL: a session without one still renders
         // (play mode needs no pointer), it just cannot edit. The
         // refusal for a seatless session would be a lie — the bubbles
-        // work, the drag does not.
-        let seat: Option<wl_seat::WlSeat> = globals.bind(qh, 1..=9, ()).ok();
+        // work, the drag does not. The seat is only BOUND here: the
+        // pointer object itself waits for the seat's capability
+        // event (a get_pointer on a seat that never advertised one
+        // is a protocol error — the headless CI seats advertise
+        // none, and the first M2 push died on exactly that).
+        let _seat: Option<wl_seat::WlSeat> = globals.bind(qh, 1..=9, ()).ok();
 
         let surface = compositor.create_surface(qh, ());
 
@@ -580,12 +588,6 @@ impl SceneState {
         layer.set_size(0, 0);
         surface.commit();
 
-        // The pointer rides the seat when there is one (the edit
-        // mode's grab/drag/drop lane).
-        if let Some(seat) = &seat {
-            seat.get_pointer(qh, ());
-        }
-
         let style = SceneStyle {
             gradient_start: config.global.gradient_start,
             gradient_end: config.global.gradient_end,
@@ -611,6 +613,7 @@ impl SceneState {
             drag: None,
             drops: Vec::new(),
             pointer: None,
+            pointer_bound: false,
             edit_mode: false,
             hidden: false,
             style,
@@ -841,16 +844,30 @@ impl Dispatch<wl_region::WlRegion, ()> for SceneState {
 
 impl Dispatch<wl_seat::WlSeat, ()> for SceneState {
     fn event(
-        _state: &mut Self,
-        _proxy: &wl_seat::WlSeat,
-        _event: wl_seat::Event,
+        state: &mut Self,
+        proxy: &wl_seat::WlSeat,
+        event: wl_seat::Event,
         _data: &(),
         _conn: &Connection,
-        _qhandle: &QueueHandle<Self>,
+        qhandle: &QueueHandle<Self>,
     ) {
-        // Capabilities never change mid-session for this scene: the
-        // pointer was bound at connect, and a seat that loses it
-        // simply stops delivering edits.
+        // The pointer is bound ONLY when the seat advertises the
+        // capability — the Wayland contract: get_pointer on a seat
+        // that never had one is a protocol error that kills the whole
+        // connection (the headless CI seats advertise none, and the
+        // first M2 push lost every player spawn to exactly that).
+        // The edit lane simply stays closed on a pointerless seat;
+        // play mode is unaffected — it receives no pointer events by
+        // construction. Bound exactly once, whatever the seat
+        // re-announces.
+        if let wl_seat::Event::Capabilities { capabilities } = event
+            && let wayland_client::WEnum::Value(caps) = capabilities
+            && caps.contains(wl_seat::Capability::Pointer)
+            && !state.pointer_bound
+        {
+            state.pointer_bound = true;
+            proxy.get_pointer(qhandle, ());
+        }
     }
 }
 
