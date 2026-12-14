@@ -10,6 +10,33 @@ landed, what it proved, what it deliberately did not.
 
 ## 0.1.0 (2026-12-13) — the M0 estate
 
+### night-independent-3 re-verification (2026-12-14) — the source-only law armed
+
+The fresh-session verification pass over the standing head, and
+the hunt's one real find (the dated record:
+docs/audit-night-independent-3.md):
+
+- The live fleet re-verified before any change: thirteen of
+  thirteen lanes green on 99f1f1d; the proof battery's verdict
+  re-read from the log archive (PASS, 29 probes, 0 skipped — the
+  bubble renders 5024 px, F8 hides it, the burst rides 60/60); the
+  pricing and contact parity re-measured against zylaxion cell for
+  cell. The claim held: not a gimmick.
+- The find: fourteen committed .pyc files (two __pycache__
+  directories) had ridden the ledger commit itself past every
+  standing gate — the .gitignore parity gap (zylaxion's rule never
+  ported), the language sweep's designed binary-skip, and the
+  spawn-side-only PYTHONDONTWRITEBYTECODE guard, each named.
+- The fix: the residue removed; the zylaxion .gitignore rule
+  landed; gate-keepers section 2 gained the tracked-bytecode sweep
+  (proven by its own A/B: RED with fourteen findings on the
+  residue, GREEN after the removal; no section renumbering);
+  RULES.md carries the law row.
+- The fix commit's fleet: thirteen of thirteen lanes green on the
+  first run (ad6d13c), the proof battery's numbers identical to
+  the standing head's — the zero-delta prediction answered by the
+  fleet, the benchmark law's A/B.
+
 ### night-independent-3 (2026-12-13) — the total infra parity
 
 The owner's mandates landed end to end: the kernel floor to 6.6

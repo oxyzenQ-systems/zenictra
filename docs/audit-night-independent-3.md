@@ -392,3 +392,32 @@ this change (zero delta on the shipped binary - the change rides
 is answered by the fleet itself re-proving the datapath on the
 push, the estate's standing precedent. The push's fleet verdict
 rides the ledger commit below.
+
+## The re-verification fleet (2026-12-14): the ledger
+
+The fix commit `ad6d13c` burned the whole fleet on its first run
+and every lane went GREEN without a single forward fix - THIRTEEN
+of thirteen on the same commit: CI (49269237496), Gate-keepers
+(49269237443, the tracked-bytecode sweep's first live CI
+verdict), Proof (49269237476), Kani (49269237449), Miri
+(49269237412), Fuzz (49269237462), CodeQL (49269237507), Security
+Audit (49269237403), Reproducible Release Chain (49269237488),
+Resource Contract (49269237446), Supermassive (49269237506),
+Supermassive E2E (49269237470, all six kernel legs), Cross-Arch
+Parity arm64 (49269237563).
+
+The proof battery's verdict on the new head, re-read from the run
+archive: PASS, 29 probes, 0 skipped - the numbers identical to
+the standing head's (10/10 letters observed, the 5024 px bubble
+render, the 60/60 burst with zero drops): the zero-delta
+prediction the product-source-untouched change made, answered by
+the fleet itself - the A/B the benchmark law asks for.
+
+The lesson this observation adds to the estate's record: the
+residue was found by a session that re-ran the owner's own
+question ("verify complete works or gimmick") against the fleet's
+greenest commit - and the green fleet hid it, because every
+standing gate was green AND the residue was there. A green fleet
+proves what its instruments measure; the hunt's job is to find
+what they do not. The tracked-bytecode sweep is now one of the
+instruments.
