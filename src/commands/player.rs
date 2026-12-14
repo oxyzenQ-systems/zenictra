@@ -1,40 +1,45 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
-//! The player — the M0 rendering lane: observed keydowns flow from
-//! the kernel ring buffer into the Wayland bubble (and, as a
-//! diagnostic lane during M0 validation, to the terminal as well).
+//! The player — the M2 orchestration core: observed key events flow
+//! from the kernel ring buffer into the scene (press feedback) and
+//! into the virtual pointer (the injection lane — tap and hold at
+//! the bubble's coordinates); F8 toggles the edit mode; a drag
+//! release persists the bubble's new home into the config file.
 //!
 //! The loop (the zylaxion bridge shape, plus the compositor socket):
 //! block in a FOREVER poll(2) over [the ring fd, the signal wake
 //! pipe, the compositor's socket] — no timer, no busy-wait, zero
-//! idle CPU. The ring wakes on a keydown record; the wake pipe wakes
+//! idle CPU. The ring wakes on a key record; the wake pipe wakes
 //! on SIGINT/SIGTERM/SIGUSR1 (the self-pipe lane: a signal handler
 //! may only write a byte, and the poll wakes); the compositor socket
-//! wakes on configure/closed events.
+//! wakes on configure/closed/pointer events.
 //!
 //! SIGUSR1 is `off`'s bell: after it, the gate reads 0 and the player
 //! exits through its own cleanup lane (the caller — `on` — owns the
 //! cleanup writes). SIGINT/SIGTERM take the same exit. A broken
 //! display-server connection (compositor closed the surface, socket
-//! died, protocol error) exits through [`ExitReason::DisplayGone`] —
-//! the task's "shutdown on display server disconnect" lane.
+//! died, protocol error) exits through [`ExitReason::DisplayGone`]
+//! — the task's "shutdown on display server disconnect" lane.
 //!
-//! F8's M0 semantics (provisional, replaced by the M2 edit mode): a
-//! visibility toggle — F8 hides the bubble, the next observed letter
-//! shows it again. The tap passes F8 through with the letters
-//! (the contract); what the player does with it is a userspace
-//! decision, and this is the honest minimal one.
+//! The one-button law: the virtual pointer carries ONE button, so
+//! overlapping hold gestures share it — the button lifts when the
+//! LAST held key lifts (a tap injected mid-hold interleaves its
+//! click; the hold's release stays harmless). Plan the bubbles
+//! accordingly — the honest limit of one virtual mouse.
 
+use std::collections::BTreeSet;
 use std::io::Write as _;
 use std::os::fd::{AsFd as _, AsRawFd as _, BorrowedFd};
 
 use aya::maps::{Array, MapData, RingBuf};
 use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
 
+use crate::config::Config;
 use crate::ebpf::loader::{KeyRingEvent, control};
+use crate::inject::Injector;
 use crate::keys;
-use crate::overlay::bubble::{Bubble, BubbleError};
+use crate::overlay::scene::{BubbleError, Scene};
 
 /// True when `pid` names a live process (kill(pid, 0) — the
 /// permission-neutral liveness probe; EPERM means alive too).
@@ -160,19 +165,30 @@ fn install_handlers(pipe: &WakePipe) {
 }
 
 /// Run the player loop until a signal, `off`, or the display server
-/// ends it. Returns the exit reason the caller prints. Every bubble
+/// ends it. Returns the exit reason the caller prints. Every scene
 /// error inside the loop maps to [`ExitReason::DisplayGone`] — the
 /// renderer's failure is the shutdown lane, and the caller's cleanup
-/// (the gate close, the pid clear) still runs.
+/// (the gate close, the pid clear) still runs. Injection errors are
+/// NOT shutdown lanes: they print and the player stays up (a
+/// transient write hiccup must not kill a session).
 pub fn run(
     control: &mut Array<MapData, u32>,
     events: &mut RingBuf<MapData>,
-    bubble: &mut Bubble,
+    scene: &mut Scene,
+    injector: &Injector,
+    config: &mut Config,
     my_pid: u32,
 ) -> ExitReason {
     // The compositor socket's raw fd, stable for the connection's
     // lifetime — polled beside the ring and the wake pipe.
-    let wl_fd = bubble.socket_fd().as_raw_fd();
+    let wl_fd = scene.socket_fd().as_raw_fd();
+    let mut session = Session {
+        scene,
+        injector,
+        config,
+        edit_mode: false,
+        held: BTreeSet::new(),
+    };
     let Some(pipe) = WakePipe::new() else {
         // A pipe(2) refusal is an exotic sandbox. The player still
         // runs — the poll gains a 100 ms cap and a verdict check on
@@ -181,14 +197,36 @@ pub fn run(
             "zenictra: the signal wake pipe is unavailable — Ctrl+C stops the \
              player within 100 ms"
         );
-        return poll_loop(control, events, bubble, wl_fd, my_pid, None);
+        return poll_loop(control, events, &mut session, wl_fd, my_pid, None);
     };
     install_handlers(&pipe);
-    let reason = poll_loop(control, events, bubble, wl_fd, my_pid, Some(&pipe.read_fd));
+    let reason = poll_loop(
+        control,
+        events,
+        &mut session,
+        wl_fd,
+        my_pid,
+        Some(&pipe.read_fd),
+    );
     // The handlers go back to default before the exit path runs, so
     // the cleanup writes below can be interrupted the normal way.
     WAKE_WRITE_FD.store(-1, std::sync::atomic::Ordering::Relaxed);
     reason
+}
+
+/// The player's live state, bundled: the lanes it drives (scene,
+/// injector, config) and the session-local bookkeeping (the edit
+/// flag, the held hold-keys).
+struct Session<'a> {
+    scene: &'a mut Scene,
+    injector: &'a Injector,
+    config: &'a mut Config,
+    /// The edit mode (F8 toggles; the input region and the ring
+    /// color ride it).
+    edit_mode: bool,
+    /// The held hold-keys — the one-button law's bookkeeping (the
+    /// virtual button lifts when the LAST held key lifts).
+    held: BTreeSet<char>,
 }
 
 /// Read the control plane and hand back the exit verdict, if any.
@@ -211,12 +249,11 @@ fn read_verdict(control: &mut Array<MapData, u32>, my_pid: u32) -> Option<ExitRe
 fn poll_loop(
     control: &mut Array<MapData, u32>,
     events: &mut RingBuf<MapData>,
-    bubble: &mut Bubble,
+    session: &mut Session<'_>,
     wl_fd: i32,
     my_pid: u32,
     wake: Option<&std::os::fd::OwnedFd>,
 ) -> ExitReason {
-    let mut bubble_visible = false;
     loop {
         // Drain everything available first. A short record is
         // skipped, never failed — the tap stays truthful.
@@ -238,22 +275,26 @@ fn poll_loop(
             // contract the debug_assert names, and the item outlives
             // the read.
             let raw = unsafe { &*(item.as_ptr() as *const KeyRingEvent) };
-            match render_event(raw.keycode, raw.value, bubble, &mut bubble_visible) {
+            match handle_key_event(session, raw.keycode, raw.value) {
                 Ok(()) => {}
                 Err(BubbleError::Closed) | Err(BubbleError::Disconnected(_)) => {
                     return ExitReason::DisplayGone;
                 }
                 // The setup-class errors cannot occur post-connect.
                 Err(e) => {
-                    eprintln!("zenictra: the bubble errored: {e} — stopping the player");
+                    eprintln!("zenictra: the scene errored: {e} — stopping the player");
                     return ExitReason::DisplayGone;
                 }
             }
         }
 
+        // The drag lane's output: every completed drop persists to
+        // the config file (the ONLY write the player ever makes).
+        persist_drops(session);
+
         // The compositor's own state: a closed surface ends the
-        // player (the bubble cannot come back).
-        if bubble.is_closed() {
+        // player (the scene cannot come back).
+        if session.scene.is_closed() {
             return ExitReason::DisplayGone;
         }
 
@@ -271,7 +312,7 @@ fn poll_loop(
             fds.push(PollFd::new(wake.as_fd(), PollFlags::POLLIN));
         }
         // SAFETY: the compositor fd is the live connection socket the
-        // Bubble owns (it outlives the loop).
+        // Scene owns (it outlives the loop).
         let wl_borrowed: BorrowedFd<'_> = unsafe { BorrowedFd::borrow_raw(wl_fd) };
         fds.push(PollFd::new(wl_borrowed, PollFlags::POLLIN));
         let wl_idx = fds.len() - 1;
@@ -316,17 +357,20 @@ fn poll_loop(
                         }
                     }
                 }
-                // The compositor slot: configure/closed events (and
-                // the round-trips of our own show/hide requests). The
-                // wake slot above may have fired in the same poll —
-                // this read is independent of it.
+                // The compositor slot: configure/closed/pointer events
+                // (a drag's motion stream rides this slot). The wake
+                // slot above may have fired in the same poll — this
+                // read is independent of it.
                 if fds[wl_idx]
                     .revents()
                     .is_some_and(|f| f.intersects(PollFlags::POLLIN))
-                    && bubble.read_socket().is_err()
+                    && session.scene.read_socket().is_err()
                 {
                     return ExitReason::DisplayGone;
                 }
+                // A pointer wake may have completed a drag — persist
+                // it before the next block.
+                persist_drops(session);
                 // The ring slot (index 0) — the loop top drains it.
             }
             Err(nix::errno::Errno::EINTR) => {
@@ -346,34 +390,62 @@ fn poll_loop(
     }
 }
 
-/// Render one observed event: the bubble is the product renderer, the
-/// terminal print is the M0 diagnostic lane. Letters show the bubble;
-/// F8 hides it (the provisional M0 semantics — the M2 edit mode
-/// replaces this). The tap now carries presses AND releases (the M2
-/// value law — a hold bubble needs both halves); the diagnostic lane
-/// still acts on presses only, and the release half is consumed
-/// silently here until the injection lane consumes it.
-fn render_event(
+/// Handle one observed key event: the injection lane (tap and hold
+/// at the bubble's coordinates), the press feedback (the scene
+/// brightens the bubble while its key is down), and the edit-mode
+/// toggle (F8, down edge only). The terminal print stays as the
+/// diagnostic lane. Injection failures print and the player stays
+/// up; scene failures are the shutdown lane (the caller maps them to
+/// [`ExitReason::DisplayGone`]).
+fn handle_key_event(
+    session: &mut Session<'_>,
     keycode: u32,
     value: u32,
-    bubble: &mut Bubble,
-    bubble_visible: &mut bool,
 ) -> Result<(), BubbleError> {
-    if value != 1 {
-        return Ok(());
-    }
     if let Some(letter) = keys::letter_for_keycode(keycode) {
-        print!("{letter}");
-        let _ = std::io::stdout().flush();
-        *bubble_visible = true;
-        bubble.show(letter)?;
-    } else if keys::is_f8(keycode) {
-        print!("[F8]");
-        let _ = std::io::stdout().flush();
-        if *bubble_visible {
-            bubble.hide()?;
-            *bubble_visible = false;
+        if value == 1 {
+            // The down half: the injection plus the press feedback.
+            print!("{letter}");
+            let _ = std::io::stdout().flush();
+            if let Some(bubble) = session.config.bubble_for_key(letter) {
+                let (x, y) = (bubble.x, bubble.y);
+                let result = match bubble.mode {
+                    crate::config::BubbleMode::Tap => session.injector.tap(x, y),
+                    crate::config::BubbleMode::Hold => session.injector.press(x, y).map(|()| {
+                        session.held.insert(letter);
+                    }),
+                };
+                if let Err(e) = result {
+                    // Not a shutdown lane: the write hiccup names
+                    // itself and the session continues.
+                    eprintln!("zenictra: the click for '{letter}' failed: {e}");
+                }
+                session.scene.set_pressed(letter, true)?;
+            }
+        } else if value == 0 {
+            // The up half: hold bubbles release (the one-button law:
+            // only when the LAST held key lifts), every bubble drops
+            // its press feedback.
+            if let Some(bubble) = session.config.bubble_for_key(letter)
+                && bubble.mode == crate::config::BubbleMode::Hold
+            {
+                session.held.remove(&letter);
+                if session.held.is_empty()
+                    && let Err(e) = session.injector.release()
+                {
+                    eprintln!("zenictra: the release failed: {e}");
+                }
+            }
+            session.scene.set_pressed(letter, false)?;
         }
+    } else if keys::is_f8(keycode) && value == 1 {
+        // The edit-mode toggle, down edge only. Edit mode flips the
+        // input region (play: click-through; edit: the bubbles drag)
+        // and brightens the rings.
+        session.edit_mode = !session.edit_mode;
+        print!("[{}]", if session.edit_mode { "edit" } else { "play" });
+        let _ = std::io::stdout().flush();
+        session.scene.set_edit(session.edit_mode)?;
     } else {
         // An observed-domain keycode with no letter and not F8 is a
         // filter/test drift — print the honest marker, never a lie.
@@ -381,6 +453,24 @@ fn render_event(
         let _ = std::io::stdout().flush();
     }
     Ok(())
+}
+
+/// Persist the completed drags: the scene hands out (key, x, y)
+/// drops, the config takes the positions, the file is regenerated.
+/// A failed save is not fatal — the live session keeps the new
+/// position; the file keeps the old one, and the refusal names it.
+fn persist_drops(session: &mut Session<'_>) {
+    for (key, x, y) in session.scene.take_drops() {
+        if session.config.set_position(key, x, y) {
+            match session.config.save() {
+                Ok(()) => println!("\nzenictra: bubble '{key}' saved at ({x}, {y})"),
+                Err(e) => eprintln!(
+                    "\nzenictra: the drag-save failed: {e} — '{key}' stays at the new \
+                     place for this session only"
+                ),
+            }
+        }
+    }
 }
 
 #[cfg(test)]

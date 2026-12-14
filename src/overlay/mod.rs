@@ -18,13 +18,10 @@
 //!   vendored protocol XML lives in third_party/).
 //! - [`font`] — the embedded 5x7 letter glyphs (A-Z), no font
 //!   dependency.
-//! - [`bubble`] — the M0 single-bubble renderer and its Wayland
-//!   state machine (the spike's lane until the M2 switch retires it).
-//! - [`scene`] — the M2 scene: every configured bubble on ONE
-//!   surface, the purple gradient, the input-region modes, and the
-//!   pointer drag lane — the product renderer the player drives.
+//! - [`scene`] — the scene: every configured bubble on ONE surface,
+//!   the purple gradient, the input-region modes, and the pointer
+//!   drag lane — the product renderer the player drives.
 
-pub mod bubble;
 pub mod font;
 pub mod protocol;
 pub mod scene;

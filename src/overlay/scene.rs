@@ -38,7 +38,48 @@ use wayland_client::protocol::{
 };
 use wayland_client::{Connection, Dispatch, EventQueue, QueueHandle};
 
-use super::bubble::BubbleError;
+/// Every classified failure of the overlay lane. `Disconnected` is
+/// the display-server-gone verdict the player treats as a shutdown
+/// signal; the rest are setup failures.
+#[derive(Debug)]
+pub enum BubbleError {
+    /// No Wayland compositor on the other end of WAYLAND_DISPLAY.
+    NoCompositor(String),
+    /// The compositor does not advertise a required global.
+    MissingGlobal {
+        /// The interface name, exactly as the registry prints it.
+        name: &'static str,
+    },
+    /// The compositor closed the layer surface.
+    Closed,
+    /// The display-server connection broke (or a protocol error).
+    Disconnected(String),
+}
+
+impl core::fmt::Display for BubbleError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            BubbleError::NoCompositor(detail) => write!(
+                f,
+                "no Wayland compositor is reachable ({detail}) — is this a Wayland session \
+                 (WAYLAND_DISPLAY set, KDE Plasma)?"
+            ),
+            BubbleError::MissingGlobal { name } => write!(
+                f,
+                "the compositor does not advertise {name} — the bubbles cannot live there"
+            ),
+            BubbleError::Closed => {
+                write!(f, "the compositor closed the layer surface")
+            }
+            BubbleError::Disconnected(detail) => {
+                write!(f, "the display-server connection broke: {detail}")
+            }
+        }
+    }
+}
+
+impl std::error::Error for BubbleError {}
+
 use super::font;
 use crate::config::{Config, Rgb};
 use crate::inject::BTN_LEFT;

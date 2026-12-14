@@ -34,8 +34,7 @@
 use std::time::{Duration, Instant};
 
 use zenictra::config::Config;
-use zenictra::overlay::bubble::BubbleError;
-use zenictra::overlay::scene::Scene;
+use zenictra::overlay::scene::{BubbleError, Scene};
 
 fn main() {
     match run() {

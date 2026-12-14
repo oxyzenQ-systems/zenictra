@@ -2,15 +2,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 //! `zenictra on` — open the gate and run the player in the foreground
-//! (the M0 shape: the player lives only while `on` runs).
+//! (the player lives only while `on` runs).
 //!
 //! The start order is the contract: the control map, the foreign-
-//! player check, the Wayland bubble, and the ring buffer all open
-//! BEFORE the gate flips — a player that fails to start never leaves
-//! the gate open (the exit path always cleans the gate, the task's
-//! own acceptance criterion). The bubble is a hard requirement here:
-//! the bubble IS the M0 product renderer, and a session without a
-//! Wayland compositor cannot host it — the honest refusal names that.
+//! player check, the config, the scene, the virtual pointer, and the
+//! ring buffer all open BEFORE the gate flips — a player that fails
+//! to start never leaves the gate open (the exit path always cleans
+//! the gate, the task's own acceptance criterion). The scene is a
+//! hard requirement (a session without a Wayland compositor cannot
+//! host the bubbles) and so is the virtual pointer (a session
+//! without uinput write access cannot click) — both refusals name
+//! the fix.
 //!
 //! A foreign live player refuses the verb (one player at a time; the
 //! replacement lane is `off` first). A stale pid slot (a crashed
@@ -20,9 +22,11 @@ use aya::maps::{Map, MapData, RingBuf};
 
 use super::off::open_control_array;
 use super::player;
+use crate::config::Config;
 use crate::ebpf::loader::control;
 use crate::ebpf::pin;
-use crate::overlay::bubble::Bubble;
+use crate::inject::Injector;
+use crate::overlay::scene::Scene;
 
 /// Open the pinned events ring buffer (the player's event stream).
 fn open_events_ring() -> Result<RingBuf<MapData>, String> {
@@ -72,18 +76,56 @@ pub fn run() -> i32 {
         }
     }
 
-    // 3. The bubble: the M0 renderer, opened BEFORE the gate flips
-    //    (a player that cannot render never opens the gate).
-    let mut bubble = match Bubble::connect() {
-        Ok(bubble) => bubble,
+    // 3. The config: the bubbles and their places. A missing file is
+    //    the first-run shape (the default movement square plants
+    //    itself); an unparseable file refuses with the line number.
+    let mut config = match Config::load() {
+        Ok(config) => config,
         Err(e) => {
-            eprintln!("zenictra: the Wayland bubble cannot start: {e}");
+            eprintln!("zenictra: {e}");
+            return 1;
+        }
+    };
+    println!(
+        "zenictra: {} bubbles from {}",
+        config.bubbles.len(),
+        Config::path()
+            .map(|p| p.display().to_string())
+            .unwrap_or_else(|_| "the config path".to_string())
+    );
+
+    // 4. The scene: the product renderer, opened BEFORE the gate
+    //    flips (a player that cannot render never opens the gate).
+    let mut scene = match Scene::connect(&config) {
+        Ok(scene) => scene,
+        Err(e) => {
+            eprintln!("zenictra: the Wayland scene cannot start: {e}");
+            return 1;
+        }
+    };
+    println!(
+        "zenictra: the scene is live on a {}x{} canvas — F8 enters edit mode (press a \
+         bubble, drag it, release to save); play mode is click-through",
+        scene.width(),
+        scene.height()
+    );
+
+    // 5. The virtual pointer: the injection lane, opened BEFORE the
+    //    gate flips too (fail-before-start: a player that cannot
+    //    click never opens the gate). The axes span the scene's
+    //    canvas, so every on-screen bubble is reachable.
+    let injector = match Injector::create(
+        scene.width().saturating_sub(1),
+        scene.height().saturating_sub(1),
+    ) {
+        Ok(injector) => injector,
+        Err(e) => {
+            eprintln!("zenictra: {e}");
             return 1;
         }
     };
 
-    // 4. The ring opens BEFORE the gate flips too (fail-before-start:
-    //    a player that cannot read events never opens the gate).
+    // 6. The ring opens BEFORE the gate flips as well.
     let mut events = match open_events_ring() {
         Ok(ring) => ring,
         Err(e) => {
@@ -92,7 +134,7 @@ pub fn run() -> i32 {
         }
     };
 
-    // 5. Open the gate and register this process. The writes are
+    // 7. Open the gate and register this process. The writes are
     //    ordered: the pid first, then the gate — a window where the
     //    gate is open but the pid slot is empty would leave `off`
     //    without a bell. From this point on, EVERY exit path cleans
@@ -111,12 +153,19 @@ pub fn run() -> i32 {
     }
 
     println!(
-        "gate: on — the bubble renders observed letters (F8 hides it; Ctrl+C or `off` \
-         stops the player)"
+        "gate: on — press a letter, the virtual pointer clicks its bubble (hold keys hold \
+         the button); Ctrl+C or `off` stops the player"
     );
-    let reason = player::run(&mut control, &mut events, &mut bubble, my_pid_u32);
+    let reason = player::run(
+        &mut control,
+        &mut events,
+        &mut scene,
+        &injector,
+        &mut config,
+        my_pid_u32,
+    );
 
-    // 6. The cleanup lane: the gate closes and the pid slot clears on
+    // 8. The cleanup lane: the gate closes and the pid slot clears on
     //    EVERY exit path — signal, `off` from another terminal, a
     //    player failure, or the display server going away. Idempotent
     //    writes: another verb may have written the same zeros already.
