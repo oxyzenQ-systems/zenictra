@@ -44,7 +44,7 @@ index is the map, the files are the territory.
   development.
 - [GLOSSARY.md](GLOSSARY.md) — the shared vocabulary, defined once.
 - [BRANDING.md](BRANDING.md) — the name law, the marks (the frozen
-  master logo their newest seat), the house voice.
+  master logo among them), the house voice.
 
 ## The dated records
 
