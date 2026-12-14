@@ -10,6 +10,65 @@ landed, what it proved, what it deliberately did not.
 
 ## 0.1.0 (2026-12-13) — the M0 estate
 
+### night-vision-1 (2026-12-14) — the owner vision build-out (M1 + M2)
+
+The owner's product vision landed end to end: zenictra is now the
+personal multi-typing macro tool the discussions specified — a
+config of bubbles, keys that click them through one virtual pointer,
+and an edit mode that persists drags (the dated record:
+docs/audit-night-vision-1.md):
+
+- The config file (`~/.config/zenictra/zenictra.toml`, XDG
+  respected) landed with a HAND-WRITTEN TOML subset parser and
+  writer — the serde family stays banned and the estate
+  serializes nothing (30 tests pin the parser, the bands, and the
+  round-trip). The bands are the owner's spec: at most 100 bubbles,
+  one per key a..z, opacity 0.1..=1.0, size_px 12..=64, tap|hold
+  modes, pixel coordinates. A missing file plants the default
+  movement square on first `on`; the example file carries the
+  W/A/S/D-hold + Q-tap shape.
+- The tap's value law moved to M2: presses AND releases pass
+  (autorepeat still dies in-kernel) — a hold bubble needs the up
+  half. Single-sourced in filter.rs, pinned by the userspace tests,
+  and re-embedded through the nested nightly build.
+- The injection lane (M1): ONE virtual pointer — a kernel-created
+  uinput device with absolute axes spanning the session's output
+  plus BTN_LEFT (the ydotool shape, the only aiming that works on
+  Wayland). tap() = move+press+release; press()/release() are the
+  hold halves; the axis guard refuses out-of-range aims; the open
+  refusal names the uinput-group fix. The five uinput ioctl
+  numbers are spelled with their _IOW/_IO derivation (libc does not
+  export them on every target).
+- The scene (the renderer): every configured bubble on ONE
+  fullscreen layer-shell surface — the purple gradient (#a855f7
+  into the config's grey), the config's opacity through
+  premultiplied ARGB, the letter scaled to fit, the press
+  brightening, the grab wearing a white ring, the edit ring
+  brightened. Play mode is click-through by construction (the
+  empty input region precedes the first frame). The edit mode
+  flips the input region, the pointer drags (hit-test pinned, the
+  grab offset kept, the clamp law shared with placement), and a
+  release hands (key, x, y) drops to the player, which persists
+  them into the config file — the only write the player ever makes.
+- The player switch: `on` loads the config, raises the scene,
+  creates the virtual pointer, opens the ring — all BEFORE the gate
+  flips (fail-before-start; every refusal names its fix). F8
+  toggles the edit mode; the one-button law bookkeeps the held set
+  (the virtual button lifts when the LAST held key lifts). The M0
+  single-bubble lane retired (bubble.rs deleted; BubbleError lives
+  in the scene; the spike rides the scene on the default layout).
+- The proof battery grew the click battery: pr_click.py reads
+  zenictra-virtual-pointer's EVDEV NODE back — tap = ABS(700,300) +
+  BTN_LEFT 1 -> 0; hold = pressed until the keyup; the one-button
+  law byte for byte. pr_window.py rides the M2 semantics (startup
+  render, pressed-vs-released pair, F8 flip + restore) and grants
+  /dev/uinput the way the owner's uinput group does.
+- Deliberately not claimed: the compositor's consumption of the
+  injected pointer and the KWin seat (the owner's acceptance run);
+  overlapping gestures share one button by the one-button law —
+  named, not hidden.
+
+
 ### night-independent-3 re-verification (2026-12-14) — the source-only law armed
 
 The fresh-session verification pass over the standing head, and

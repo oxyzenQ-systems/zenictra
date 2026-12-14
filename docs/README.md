@@ -47,6 +47,9 @@ index is the map, the files are the territory.
 - `audit-night-*.md` — the task records: what landed, what was
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
-  superseded by the living law files.
+  superseded by the living law files. The newest:
+  [audit-night-vision-1.md](audit-night-vision-1.md) — the owner
+  vision build-out (the config, the virtual pointer, the scene, the
+  edit mode, the click battery).
 - [NOTES.md](NOTES.md) — the free-form working notes and the pointer
   chain between the records.

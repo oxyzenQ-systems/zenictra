@@ -32,9 +32,17 @@ The locked decisions every milestone builds against:
   serializes nothing, so the family is banned from the root resolve
   by name (deny.toml) and reachability-guarded in every lock
   (scripts/gates/check-dep-bans.sh).
-- The bubble position file arrives with M2 and is the only
-  persistent runtime state.
-- Tap filter (M0): `EV_KEY` keydown, A-Z and F8.
+- The config file (`~/.config/zenictra/zenictra.toml`) is the only
+  persistent runtime state: hand-editable bubbles (key, place,
+  tap/hold) and the look; a drag release regenerates it. Nothing
+  else ever writes a byte.
+- Tap filter (M2): `EV_KEY` press AND release, A-Z and F8 — a hold
+  bubble needs both halves; autorepeat (2) dies in the kernel.
+- The injection lane is ONE virtual pointer: a kernel-created uinput
+  device with absolute axes plus BTN_LEFT (the ydotool shape — the
+  only aiming that works on Wayland, where no client learns where
+  the pointer is). Writing `/dev/uinput` needs the `uinput` group:
+  the ONE permission `on` asks of the owner's account.
 
 ## Repository layout
 
@@ -93,44 +101,75 @@ Either lane produces the same object at
 stages it into `OUT_DIR/zenictra-tap.o` for the loader's
 `include_bytes`.
 
-## The M0 CLI (terminal player)
+## The CLI (the macro engine)
 
 The lifecycle, once per boot then per session:
 
     sudo zenictra attach    # load the tap, pin the control plane
     zenictra status         # read-only report
-    zenictra on             # open the gate, print observed letters
+    zenictra on             # the bubbles go live, the keys click
     zenictra off            # close the gate (idempotent)
     sudo zenictra detach    # remove every pin
 
-`on` runs the player in the foreground: the Wayland bubble is the
-product renderer (observed letters show on the bubble; the terminal
-print stays as the M0 diagnostic lane), F8 hides the bubble (the
-provisional M0 semantics — the M2 edit mode replaces it), and Ctrl+C
-or `off` (from another terminal) stops it — every exit path closes
-the gate and clears the player pid slot, including a display-server
-disconnect. `attach` hands the pins to the invoking sudo user, so
-`on`/`off`/`status` run unprivileged. A second `on` while a player
-lives refuses; a stale pid slot is taken over. `on` needs a Wayland
-session — the bubble is the renderer and cannot start without a
-compositor.
+`on` loads the config (`~/.config/zenictra/zenictra.toml`; a missing
+file plants the default movement square and names the path), raises
+the scene — every configured bubble on one click-through layer-shell
+surface, the purple gradient at the configured opacity — creates the
+virtual pointer, opens the gate, and runs the player in the
+foreground. From there:
+
+- **Play mode** — press a key with a bubble, the virtual pointer
+  clicks at that bubble's coordinates. `mode = "tap"` is one click
+  per press; `mode = "hold"` presses on keydown and releases on
+  keyup (the last held key lifts the button — one virtual mouse,
+  one gesture at a time). The bubble brightens while its key is
+  down. Play mode is click-through by construction: an empty input
+  region precedes the first frame, so a game under the bubbles
+  never loses a click to the overlay.
+- **Edit mode (F8)** — the input region flips on, the rings
+  brighten, and a bubble pressed with the pointer drags; releasing
+  the button saves the new coordinates straight into the config
+  file (deterministically regenerated — hand edits survive as
+  values, comments do not survive a drag-save). F8 again returns
+  to play mode.
+- Ctrl+C or `off` (from another terminal) stops the player — every
+  exit path closes the gate and clears the player pid slot,
+  including a display-server disconnect. A second `on` while a
+  player lives refuses; a stale pid slot is taken over. `on` needs
+  a Wayland session and `/dev/uinput` write access (the `uinput`
+  group — `sudo usermod -aG uinput $USER`, then log out and back
+  in); both refusals name the fix.
 
 Kernel state is inspectable with stock bpftool: the pin directory
 `/sys/fs/bpf/zenictra/` carries `tap` (program), `tap_link` (link),
 `control` (gate + player pid), `events` (ring buffer).
 
+## The config
+
+`~/.config/zenictra/zenictra.toml` (XDG respected). The bands: at
+most 100 bubbles, one bubble per key `a`..`z`, opacity 0.1..=1.0,
+size_px 12..=64, coordinates are output pixels. The example file
+([assets/zenictra.toml.example](assets/zenictra.toml.example))
+carries the shape: the W/A/S/D hold square for a game's movement
+keys and a Q tap bubble over a browser button. In-game, lower the
+opacity — the overlay must not eat your eyesight. The parser is
+hand-written (the serde law): the zenictra SUBSET of TOML, and
+anything outside the subset refuses with the line number and the
+reason.
+
 ## The overlay spike (task 3, the compositor problem alone)
 
-The layer-shell bubble, standalone, on the desktop:
+The layer-shell scene, standalone, on the desktop:
 
     zenictra-overlay-spike
 
 It connects to the session's Wayland compositor, raises a Top-layer
-surface (anchored top-left, margin, `exclusive_zone(-1)`, no keyboard
-interactivity, an EMPTY input region so clicks pass through), and
-walks a timed sequence: bubble "A" visible 3 s, hidden 2 s, visible
-again 3 s, then a clean exit. The bubble itself is software-rendered
-(memfd + wl_shm, a filled circle, a ring border, and the embedded
+surface (anchored to the whole output, `exclusive_zone(-1)`, no
+keyboard interactivity, an EMPTY input region so clicks pass
+through), and walks a timed sequence on the DEFAULT layout (no
+config file is read or planted): visible 3 s, hidden 2 s, visible
+again 3 s, then a clean exit. The scene is software-rendered
+(memfd + wl_shm, the purple gradient, the ring border, the embedded
 5x7 letter glyphs — no toolkit, no font dependency). The protocol
 bindings are generated at compile time from the vendored
 wlr-protocols XML (third_party/).
@@ -143,16 +182,22 @@ REAL binary against a REAL kernel (the runner's own), a REAL tap
 (/dev/uinput), and a REAL Wayland session (headless sway — the
 layer-shell seat). It proves, with numbers in the log: the tap
 lifecycle end to end, the tap-to-player letter path (per-key latency
-measured), the bubble rendering pixel-by-pixel from screenshots, F8
-hiding it, a 60-key ring-buffer burst with zero drops, and `off`
-reaping the player through its own banner. Locally, on a root lane:
+measured), the scene rendering pixel-by-pixel from screenshots
+(at startup, under a press, under the edit-mode flip), a 60-key
+ring-buffer burst with zero drops, and `off` reaping the player
+through its own banner. The click battery reads the virtual
+pointer's evdev node back: a tap keydown lands ABS(coords) +
+BTN_LEFT 1 -> 0, a hold keydown presses until the keyup, and the
+one-button law holds byte for byte ('a' down + 'w' down + 'a' up
+keeps the button; 'w' up releases it). Locally, on a root lane:
 
     sudo python3 scripts/proof/nightproof.py \
         --binary target/release/zenictra --user "$(id -un)"
 
 What it cannot prove, it says (the module docstrings carry the
-honesty notes): click-through needs a pointer (the owner's desktop
-acceptance), and the KDE seat itself stays the owner's run.
+honesty notes): the compositor's consumption of the injected pointer
+(the owner's desktop acceptance), and the KDE seat itself stays the
+owner's run.
 
 ## Gates
 
@@ -187,14 +232,19 @@ stay in the run log or the Security tab — never in a claim.
 
 ## Roadmap
 
-- M0 — DONE: the attach/on/off/detach lifecycle, the `EV_KEY` A-Z +
-  F8 gate, the pinned control map and ring buffer, the layer-shell
-  bubble rendering observed letters (the terminal print rides along
-  as the diagnostic lane).
-- M1 — uinput injection for the pointer actions the bubble needs.
-- M2 — the configurable bubbles (A-Z) and the position file under
-  `~/.local/state/zenictra/` (the only persistent runtime state);
-  then the UX/diagnostics/install-doc polish pass.
+- M0 — DONE: the attach/on/off/detach lifecycle, the `EV_KEY` gate,
+  the pinned control map and ring buffer, the layer-shell rendering.
+- M1 — DONE: the uinput injection lane — one virtual pointer with
+  absolute axes and BTN_LEFT; the tap carries press AND release so
+  hold mode has both halves.
+- M2 — DONE: the configurable bubbles (the serde-free TOML config,
+  up to 100, tap/hold modes, the purple gradient at the configured
+  opacity) and the edit mode — F8 flips it, a drag release persists
+  the coordinates into the config file (the only persistent runtime
+  state).
+- M3 — candidates, deliberately uncommitted: a per-bubble size
+  override, multi-output support, and whatever the owner's first
+  real session teaches. Nothing here is a promise.
 
 ## Support
 

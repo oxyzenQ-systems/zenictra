@@ -46,13 +46,28 @@ the static battery's no-X11-soname probe.
 
 ### Does zenictra see my passwords?
 
-It observes key DOWNS for A-Z and F8 — the kernel-side filter drops
-everything else (digits, punctuation, releases, autorepeat) before
-the ring buffer is ever woken. Nothing is written to disk anywhere;
-the only persistent runtime state (M2's bubble position file) will
-carry pixel coordinates, never key text. Verified by: the filter
-unit tests, the Kani filter-laws family (the domain proven over all
-2^32 keycodes), and the zero-storage-shape audit records.
+It observes key PRESSES AND RELEASES for A-Z and F8 — the
+kernel-side filter drops everything else (digits, punctuation,
+autorepeat) before the ring buffer is ever woken. The release half
+exists so a hold bubble knows when to lift the virtual button; the
+letters themselves are never stored anywhere. The only persistent
+runtime state is the config file
+(`~/.config/zenictra/zenictra.toml`): pixel coordinates, colors,
+and modes — never key text. Verified by: the filter unit tests, the
+Kani filter-laws family (the domain proven over all 2^32 keycodes),
+and the zero-storage-shape audit records.
+
+### Where do the clicks come from?
+
+From one virtual pointer zenictra creates in the kernel
+(`/dev/uinput`, named `zenictra-virtual-pointer`): absolute axes
+plus BTN_LEFT, the ydotool shape. A key press becomes
+absolute-motion + button events at the bubble's coordinates — the
+compositor treats them like any pointer device. Writing
+`/dev/uinput` needs the `uinput` group (one permission, named in
+the README and in the injector's own refusal). Verified by: the
+click battery, which reads the virtual pointer's evdev node back
+(tap, hold, and the one-button law, byte for byte).
 
 ### How much does the player cost?
 
