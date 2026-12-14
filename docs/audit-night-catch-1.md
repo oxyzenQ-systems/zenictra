@@ -16,7 +16,7 @@ law, the honesty laws).
 
 | The red lane | The named root | The fix |
 | --- | --- | --- |
-| Gate-keepers | codespell: "unparseable" twice in the M2 doc comments (src/config.rs, src/commands/on.rs) | "unparsable" — the spelling the dictionary carries, not an ignore-list entry (it is not project vocabulary) |
+| Gate-keepers | codespell: the same misspelled word twice in the M2 doc comments (src/config.rs, src/commands/on.rs) — and once more, quoted, in this lane's own first record | The dictionary's own word, "unparsable", lands instead (not an ignore-list entry: it is not project vocabulary), and the records describe the misspelling without quoting it — the gate scans what the file says, not what the author meant |
 | Cross-Arch Parity (arm64) | `src/inject.rs` built `uinput_user_dev`'s `name` as a hard-coded `[i8; 80]`; the field is C `char[80]` — `i8` on x86, `u8` on aarch64 — so the arm64 build died on E0308 | `device_name_array()`: the pure, unit-pinned builder in the kernel's own char width (`libc::c_char`), no hard-coded sign |
 | Proof (the battery) | pr_click.py imported `EV_ABS` from pr_inject, whose M2 rewrite carries only the writer's ABI half | `EV_ABS` joins the reader's own ABI block in pr_click.py (beside ABS_X/ABS_Y/BTN_LEFT); the shared frame vocabulary (EV_KEY, EV_SYN, SYN_REPORT) still rides pr_inject |
 | Supermassive (root lane) | The scene called `wl_seat.get_pointer` at bind time: a protocol error on a seat that never advertised the pointer capability (the headless CI seats), killing the connection and every player spawn with it | The bind rides the seat's `Capabilities` event, exactly once per scene (`pointer_bound`); a pointerless seat keeps its edit lane closed, play mode works untouched |

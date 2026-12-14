@@ -16,9 +16,13 @@ The first `night-vision-1` push burned five of the thirteen lanes;
 this lane names each root and fixes it at the layer that owns it
 (the dated record: docs/audit-night-catch-1.md). No law moved:
 
-- Gate-keepers (codespell): two "unparseable" spellings in the M2
-  doc comments (config.rs, on.rs) — now "unparsable", the word the
-  dictionary carries.
+- Gate-keepers (codespell): the same misspelled word twice in the M2
+  doc comments (config.rs, on.rs) — the dictionary's own word,
+  "unparsable", lands instead (not an ignore-list entry: it is not
+  project vocabulary). The same word then appeared QUOTED in this
+  lane's own records; the second gate-keepers catch rewrote the
+  quotes out of the tree — the gate scans what the file says, not
+  what the author meant.
 - Cross-Arch Parity (arm64): the injector built its device name as
   a hard-coded `[i8; 80]`, but `uinput_user_dev`'s `name` is C
   `char[80]` — signed on x86, UNSIGNED on aarch64, so the arm64
