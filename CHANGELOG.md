@@ -58,6 +58,54 @@ this lane names each root and fixes it at the layer that owns it
   (sway spawn, tap, click readback) belong to the CI lanes this
   push re-burns.
 
+The second wave — the render rows, and one real bug behind them:
+
+- The first fixes held (players spawn on every seat now); the red
+  moved one layer deeper, to the render rows. A throwaway probe
+  branch (probe/render-catch, four pushes, deleted after) replayed
+  the batteries' exact fixtures while KEEPING what the standing
+  lanes throw away — the screenshots, the player's own words, and
+  finally the reader's internal state, logged call by call. The
+  findings, each named at the layer that owns it (the dated record:
+  docs/audit-night-catch-1.md):
+  - pr_window's A_REGION packed width/height into diff_region's
+    documented (x0, y0, x1, y1) convention — every render row
+    compared an EMPTY range while the probe's kept shots showed the
+    bubbles painting exactly at their proof coordinates. The region
+    packs the convention it was documented to carry; row 1 now
+    measures 1804 px of real bubble.
+  - The row-2 ghost: the await's clock started AFTER the press plus
+    the keyboard's UI_DEV_DESTROY (a slow sysfs teardown) while the
+    player answers in under a millisecond — the await discarded the
+    already-arrived letter as stale and timed out on a letter the
+    reader held. The clock now starts before the stimulus, the
+    contract every other caller already kept, and await_letter's
+    docstring names it.
+  - sm_bubble sampled the retired M1 spike's top-left corner while
+    the M2 scene plants its bubbles elsewhere. The engine now
+    plants a known row after the journey (five tap bubbles, q..t,
+    in the seat's own config home — the proof fleet's
+    battery-owned-config discipline) and the battery samples that
+    exact window with exactly those keys.
+  - The micro-VM's hand-made /dev/uinput node is root-only; the
+    E2E legs' players died at the injector door with the honest,
+    named refusal. The engine makes the uinput grant itself — the
+    mode bit, named in the ledger, the CI shape of the owner's
+    documented uinput group.
+  - ONE REAL PRODUCT BUG: set_edit wired only the state's edit
+    flag; the style snapshot's flag — the one the pure renderer
+    reads for the ring color — never flipped, so the edit ring
+    never brightened. The pure tests could not see it (they set
+    the style field by hand); the live battery did. One setter,
+    both flags.
+- The close: 13/13 Dragon Guard lanes green on the pushed head —
+  the full proof battery on x86 and arm64, the whole supermassive
+  chaos on the runner, and the FULL battery on the 6.6/6.8/latest
+  guest kernels through the KVM E2E legs. The probe branch is
+  deleted; the method it stood for stays in the audit doc: keep
+  what the lane looked at, and replay the claim with the evidence
+  in hand.
+
 ### night-vision-1 (2026-12-14) — the owner vision build-out (M1 + M2)
 
 The owner's product vision landed end to end: zenictra is now the

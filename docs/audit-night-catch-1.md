@@ -39,6 +39,23 @@ law, the honesty laws).
   verified against the probe, so the row keeps its honest reason
   with no change.
 
+## The second wave: the render rows, and one real bug behind them
+
+The first fixes held (the players spawn on every seat now), and the
+lanes' failures moved one layer deeper: the render rows. A throwaway
+probe branch (probe/render-catch, four pushes, deleted after) replayed
+the batteries' exact fixtures while KEEPING what the standing lanes
+throw away - the screenshots, the player's own words, and finally the
+reader's internal state, logged call by call. The findings:
+
+| The failing claim | The named root | The fix |
+| --- | --- | --- |
+| "the bubble did not render - 0 px changed" (both arches) | The scene rendered all along (the probe's kept shots show the bubbles exactly at their proof coordinates, the press brightening). pr_window's A_REGION packed width/height into diff_region's documented (x0, y0, x1, y1) convention - every render row compared an EMPTY range | A_REGION packs the convention it was documented to carry; row 1 now measures 1804 px of real bubble |
+| "the 'a' that must brighten its bubble never arrived" (both arches, 5 s silence while the pipe provably worked) | await_letter's logger caught it in the act: the letter WAS in the deque. Row 2 captured the await's clock AFTER the press plus the keyboard's UI_DEV_DESTROY (a slow sysfs teardown) while the player answers in under a millisecond - the already-arrived letter was discarded as stale | The clock starts BEFORE the stimulus (the contract every other caller already kept); await_letter's docstring names the contract |
+| sm_bubble: "0/5 frames moved", "entropy flat" (runner + all E2E legs) | The battery sampled the retired M1 spike's top-left corner while the M2 scene plants its bubbles elsewhere - a flat empty window on every frame | The engine plants a known row after the journey (five tap bubbles, q..t, in the seat's config home - the proof fleet's own battery-owned-config discipline) and the battery samples that exact window with exactly those keys |
+| E2E legs: every player spawn refused at the injector door | The micro-VM's hand-made /dev/uinput node is root-only (the init's chmod 600); the runner's workflow step makes its own node writable, which is why only the VM legs burned | The engine makes the uinput grant itself - the mode bit, named in the ledger, the CI shape of the owner's documented uinput group |
+| "F8 flips the edit mode - 0 px on both diffs" (ONE REAL PRODUCT BUG) | set_edit wired only the state's flag; the style snapshot's flag - the one the pure renderer reads for the ring color - never flipped. The markers printed, the input region flipped, the ring never brightened. The pure tests could not see it (they set the style field by hand) | One setter, both flags (src/overlay/scene.rs), with the trap named in the comment |
+
 ## What was verified on this machine (the honest list)
 
 - `cargo fmt --check` green; `cargo clippy --all-targets --
@@ -55,11 +72,17 @@ law, the honesty laws).
   gate hook self-installed for the series.
 - The proof fleet's full import chain green locally (the exact
   ImportError the lane died on).
-- NOT verifiable in this container (named, not hidden): no
-  compositor, no /dev/uinput, no CAP_BPF — the live seat verdicts
-  (player spawn on a pointerless seat, the click readback, the
-  storm, the E2E legs) belong to the CI lanes this push re-burns,
-  and to the owner's KDE desktop.
+- The live verdicts, burned and green on the CI lanes at the close
+  of this catch (13/13, every Dragon Guard lane): the full proof
+  battery on x86 and arm64 (startup render 1804 px, the press
+  feedback, the F8 flip, the click readback from the virtual
+  pointer's own evdev node, the 60-key burst), the whole supermassive
+  chaos on the runner, and the FULL battery on the 6.6 / 6.8 /
+  latest guest kernels through the KVM E2E legs.
+- NOT verifiable in this container (named, not hidden): the owner's
+  KDE acceptance run — the compositor's consumption of the injected
+  pointer, the drag against a real pointer-bearing seat, and the
+  overlay over a live game. Those belong to the owner's desktop.
 
 ## The commits (the micro-commit ledger)
 
@@ -71,3 +94,24 @@ law, the honesty laws).
 5. the seat owns the session's config home (sm_seat.py +
    supermassive-test.py)
 6. the ledger records the catch (this file + the CHANGELOG)
+7. the records stop quoting the misspelling (this file + the
+   CHANGELOG - the gate caught the lane's own prose)
+8. the window battery's detector learns its own convention
+   (pr_window.py: A_REGION + the latency rows' releases)
+9. the bubble metrics ride the planted row (supermassive-test.py +
+   sm_bubble.py)
+10. the row-2 ghost is named (pr_window.py: the await's clock)
+11. the engine makes its own uinput grant (supermassive-test.py)
+12. the edit ring's flag was wired only halfway (scene.rs)
+13. the ledger closes (this file + the CHANGELOG, the 13/13 record)
+
+## The close
+
+13/13 Dragon Guard lanes green on the pushed head - the board the
+first M2 push burned five lanes on, and the second wave burned
+three more - and the probe branch deleted after it named its
+ghosts. The method, for whoever meets the next one: when a lane
+claims a failure, keep what the lane looked at (the shots, the
+player's own words, the reader's own state) and replay the claim
+with the evidence in hand - the honesty laws were written for
+exactly this.
