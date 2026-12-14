@@ -1,0 +1,964 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+//! The overlay scene — every configured bubble on ONE layer-shell
+//! surface: the product renderer the M2 player drives.
+//!
+//! The protocol flow (the layer-shell law, the [`super::bubble`]
+//! shape grown to the owner's spec):
+//!
+//! 1. bind `wl_compositor`, `wl_shm`, `zwlr_layer_shell_v1` (and
+//!    `wl_seat` when the session advertises one — the edit mode's
+//!    pointer lane rides it);
+//! 2. create the surface, give it an EMPTY input region — play mode
+//!    is click-through by construction (the owner's first law: the
+//!    bubbles must never steal a game click);
+//! 3. `get_layer_surface` on the Top layer, anchored to ALL four
+//!    edges with `set_size(0, 0)` — the compositor answers with the
+//!    output's full size, which is both the scene's canvas and the
+//!    virtual pointer's aim domain;
+//! 4. render every configured bubble from the config at its pixel
+//!    coordinates — the purple gradient (the brand), the shared
+//!    opacity, the letter in the middle;
+//! 5. repaint on state changes (presses, drags, edit flips); the
+//!    idle frame costs nothing (the buffer only rewrites on change,
+//!    and the player's poll loop is the only driver).
+//!
+//! This module knows nothing about eBPF, persistence, or the
+//! injection lane. The edit-mode pointer lane hands completed drags
+//! out as drops — `(key, x, y)` tuples the caller persists.
+
+use std::collections::BTreeSet;
+use std::os::fd::{AsFd as _, AsRawFd as _, BorrowedFd, FromRawFd as _, OwnedFd};
+
+use wayland_client::globals::{GlobalList, GlobalListContents, registry_queue_init};
+use wayland_client::protocol::{
+    wl_buffer, wl_compositor, wl_pointer, wl_region, wl_registry, wl_seat, wl_shm, wl_shm_pool,
+    wl_surface,
+};
+use wayland_client::{Connection, Dispatch, EventQueue, QueueHandle};
+
+use super::bubble::BubbleError;
+use super::font;
+use crate::config::{Config, Rgb};
+use crate::inject::BTN_LEFT;
+
+/// The letter ink: near-white (alpha applied at paint time).
+const LETTER_INK: Rgb = Rgb {
+    r: 0xF2,
+    g: 0xF4,
+    b: 0xF8,
+};
+
+/// The black the play-mode ring darkens toward, and the white the
+/// pressed fill brightens toward — the two blend poles the renderer
+/// walks.
+const BLACK: Rgb = Rgb {
+    r: 0x00,
+    g: 0x00,
+    b: 0x00,
+};
+const WHITE: Rgb = Rgb {
+    r: 0xFF,
+    g: 0xFF,
+    b: 0xFF,
+};
+
+/// One frame's worth of scene state, flat and pure: what
+/// [`render_scene`] paints. The Wayland half builds this and hands
+/// it over; the function never touches a proxy.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SceneStyle {
+    /// The gradient's top color (the brand purple).
+    pub gradient_start: Rgb,
+    /// The gradient's bottom color (the grey).
+    pub gradient_end: Rgb,
+    /// The whole-scene alpha, 0.1..=1.0.
+    pub opacity: f64,
+    /// The bubble edge length, 12..=64 pixels.
+    pub size: i32,
+    /// True while the edit mode is up (the ring brightens).
+    pub edit_mode: bool,
+}
+
+/// Paint the whole scene into one ARGB8888 (premultiplied) buffer:
+/// every bubble at its pixel coordinates, transparent everywhere
+/// else. Pure — the scene tests pin the pixels.
+///
+/// The bubbles are the config's own type: key, place, mode. `pressed`
+/// names the keys currently held down (the visual feedback), and
+/// `grabbed` names the key mid-drag (the white ring).
+pub fn render_scene(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    bubbles: &[crate::config::Bubble],
+    pressed: &[char],
+    grabbed: Option<char>,
+    style: &SceneStyle,
+) {
+    for bubble in bubbles {
+        paint_bubble(pixels, width, height, bubble, pressed, grabbed, style);
+    }
+}
+
+/// Paint one bubble: the gradient circle, the ring, the letter —
+/// clipped to the buffer (a bubble dragged past the edge paints its
+/// visible part and nothing else).
+fn paint_bubble(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    bubble: &crate::config::Bubble,
+    pressed: &[char],
+    grabbed: Option<char>,
+    style: &SceneStyle,
+) {
+    let size = style.size;
+    let center = f64::from(size) / 2.0;
+    let radius = center;
+    let ring_w = (size / 12).max(2) as f64;
+    let is_pressed = pressed.contains(&bubble.key);
+    let is_grabbed = grabbed == Some(bubble.key);
+
+    // The palette: the vertical gradient walk (start at the top,
+    // end at the bottom), brightened under the key's press, with the
+    // ring chosen by the scene's mode.
+    let (mut top, mut bottom) = (style.gradient_start, style.gradient_end);
+    if is_pressed {
+        top = top.lerp(WHITE, 0.25);
+        bottom = bottom.lerp(WHITE, 0.25);
+    }
+    let ring = if is_grabbed {
+        WHITE
+    } else if style.edit_mode {
+        top.lerp(WHITE, 0.45)
+    } else {
+        top.lerp(BLACK, 0.35)
+    };
+    let ring_grab_extra = if is_grabbed { 1.0 } else { 0.0 };
+
+    // The glyph scale: the letter must fit inside the fill (the ring
+    // plus a pixel of breathing room on each side).
+    let inner = size - (ring_w as i32 * 2) - 4;
+    let glyph_scale = (inner / font::GLYPH_H as i32).max(1);
+    let glyph_w = font::GLYPH_W as i32 * glyph_scale;
+    let glyph_h = font::GLYPH_H as i32 * glyph_scale;
+
+    // The bounding box, clipped to the buffer.
+    let x0 = bubble.x.clamp(0, width);
+    let x1 = (bubble.x + size).clamp(0, width);
+    let y0 = bubble.y.clamp(0, height);
+    let y1 = (bubble.y + size).clamp(0, height);
+
+    for py in y0..y1 {
+        for px in x0..x1 {
+            // The pixel's position in the bubble's own frame.
+            let lx = px - bubble.x;
+            let ly = py - bubble.y;
+            let dx = f64::from(lx) + 0.5 - center;
+            let dy = f64::from(ly) + 0.5 - center;
+            let dist = (dx * dx + dy * dy).sqrt();
+            let color = if dist > radius {
+                // Outside the circle: nothing (the buffer is already
+                // transparent here — the scene never overwrites).
+                None
+            } else if dist > radius - ring_w - ring_grab_extra {
+                Some(ring)
+            } else {
+                // The gradient: t walks 0.0 (top) .. 1.0 (bottom).
+                let t = (f64::from(ly) + 0.5) / f64::from(size);
+                Some(top.lerp(bottom, t))
+            };
+            let Some(mut color) = color else { continue };
+            // The letter over the fill: the glyph box sits centered,
+            // and a set glyph pixel answers the ink.
+            let gx0 = (size - glyph_w) / 2;
+            let gy0 = (size - glyph_h) / 2;
+            let in_glyph = lx >= gx0 && lx < gx0 + glyph_w && ly >= gy0 && ly < gy0 + glyph_h;
+            if in_glyph && let Some(glyph) = font::glyph(bubble.key) {
+                let col = ((lx - gx0) / glyph_scale) as u32;
+                let row = glyph[((ly - gy0) / glyph_scale) as usize];
+                if row & (1 << (font::GLYPH_W - 1 - col)) != 0 {
+                    color = LETTER_INK;
+                }
+            }
+            let index = (py * width + px) as usize;
+            if index < pixels.len() {
+                pixels[index] = premultiplied(color, style.opacity);
+            }
+        }
+    }
+}
+
+/// One ARGB8888 (premultiplied) pixel: the color at the scene's
+/// opacity. Premultiplication is the wl_shm contract — R/G/B carry
+/// their alpha already.
+fn premultiplied(color: Rgb, opacity: f64) -> u32 {
+    let a = ((opacity.clamp(0.0, 1.0)) * 255.0).round() as u32;
+    let m = |channel: u8| -> u32 { (u32::from(channel) * a + 127) / 255 };
+    (a << 24) | (m(color.r) << 16) | (m(color.g) << 8) | m(color.b)
+}
+
+/// The completed drags queue: the edit lane's only output. `(key,
+/// x, y)` — the bubble's key and the top-left corner it was dropped
+/// at. The caller persists them.
+pub type Drops = Vec<(char, i32, i32)>;
+
+/// The grab's hit-test: the topmost bubble under the pointer, or
+/// none. Later bubbles paint on top, so the search walks the list
+/// backwards. Pure — the scene tests pin it.
+pub fn hit_test(bubbles: &[crate::config::Bubble], size: i32, px: i32, py: i32) -> Option<char> {
+    bubbles
+        .iter()
+        .rev()
+        .find(|b| px >= b.x && px < b.x + size && py >= b.y && py < b.y + size)
+        .map(|b| b.key)
+}
+
+/// Clamp a bubble's top-left corner into an output of `width` x
+/// `height`: a bubble never parks past the edge. The drag's clamp
+/// and the initial placement share the law. Pure.
+pub fn clamp_pos(x: i32, y: i32, width: i32, height: i32, size: i32) -> (i32, i32) {
+    (
+        x.clamp(0, (width - size).max(0)),
+        y.clamp(0, (height - size).max(0)),
+    )
+}
+
+/// A drag in progress: the grabbed bubble and the grab offset (the
+/// pointer's position inside the bubble when the button went down —
+/// the bubble keeps that offset for the whole drag, which is what
+/// makes the grab feel attached to the cursor).
+struct Drag {
+    key: char,
+    offset_x: i32,
+    offset_y: i32,
+}
+
+/// The scene handle: the connection, the event queue, and the state
+/// in one owned object. The player drives it beside the ring-buffer
+/// poll (the socket fd and the read lane are exposed for exactly
+/// that); the spike drives it standalone.
+pub struct Scene {
+    conn: Connection,
+    queue: EventQueue<SceneState>,
+    state: SceneState,
+}
+
+impl Scene {
+    /// Connect, build the layer surface over the WHOLE output, and
+    /// place every configured bubble. Returns once the first
+    /// configure was acked and the bubbles are on screen.
+    pub fn connect(config: &Config) -> Result<Self, BubbleError> {
+        let conn =
+            Connection::connect_to_env().map_err(|e| BubbleError::NoCompositor(e.to_string()))?;
+        let (globals, queue) = registry_queue_init::<SceneState>(&conn)
+            .map_err(|e| BubbleError::NoCompositor(e.to_string()))?;
+
+        // ONE queue (the bubble lane's lesson: a second, never-
+        // dispatched queue starves the configure).
+        let qh = queue.handle();
+        let mut scene = Self {
+            queue,
+            state: SceneState::new(&globals, &qh, config)?,
+            conn,
+        };
+        scene
+            .queue
+            .roundtrip(&mut scene.state)
+            .map_err(|e| BubbleError::Disconnected(e.to_string()))?;
+        // The bubbles render on the first configure; the roundtrip
+        // above has dispatched it. One explicit repaint keeps the
+        // contract (an already-painted scene repaints identical
+        // pixels — harmless).
+        scene.state.repaint()?;
+        scene
+            .conn
+            .flush()
+            .map_err(|e| BubbleError::Disconnected(e.to_string()))?;
+        Ok(scene)
+    }
+
+    /// The output width the compositor configured (the aim domain's
+    /// X ceiling for the injection lane).
+    pub fn width(&self) -> i32 {
+        self.state.width
+    }
+
+    /// The output height (the aim domain's Y ceiling).
+    pub fn height(&self) -> i32 {
+        self.state.height
+    }
+
+    /// How many bubbles the scene carries (the player's startup
+    /// report).
+    pub fn bubble_count(&self) -> usize {
+        self.state.bubbles.len()
+    }
+
+    /// Flip the edit mode: the input region grows from empty (play:
+    /// every click falls through to the game) to the whole output
+    /// (edit: the pointer events arrive and the bubbles drag). The
+    /// ring brightens while the mode is up.
+    pub fn set_edit(&mut self, edit: bool) -> Result<(), BubbleError> {
+        if self.state.closed {
+            return Err(BubbleError::Closed);
+        }
+        if self.state.edit_mode == edit {
+            return Ok(());
+        }
+        self.state.edit_mode = edit;
+        self.state.apply_input_region()?;
+        self.state.repaint()?;
+        self.conn
+            .flush()
+            .map_err(|e| BubbleError::Disconnected(e.to_string()))
+    }
+
+    /// Press feedback: the bubble brightens while its key is down
+    /// (both modes; a tap's press is one frame's worth, a hold's
+    /// press rides the whole hold).
+    pub fn set_pressed(&mut self, key: char, down: bool) -> Result<(), BubbleError> {
+        if self.state.closed {
+            return Err(BubbleError::Closed);
+        }
+        let changed = if down {
+            self.state.pressed.insert(key)
+        } else {
+            self.state.pressed.remove(&key)
+        };
+        if !changed {
+            return Ok(());
+        }
+        self.state.repaint()?;
+        self.conn
+            .flush()
+            .map_err(|e| BubbleError::Disconnected(e.to_string()))
+    }
+
+    /// Take the completed drags since the last call — the edit lane's
+    /// output, the persistence contract.
+    pub fn take_drops(&mut self) -> Drops {
+        std::mem::take(&mut self.state.drops)
+    }
+
+    /// True when the compositor closed the surface (or the
+    /// connection died) — the caller's shutdown verdict.
+    pub fn is_closed(&self) -> bool {
+        self.state.closed
+    }
+
+    /// The compositor connection's socket — for callers that poll
+    /// [this fd, their own fds] in one loop.
+    pub fn socket_fd(&self) -> BorrowedFd<'_> {
+        let raw = self
+            .conn
+            .prepare_read()
+            .expect("the single-threaded queue always prepares")
+            .connection_fd()
+            .as_raw_fd();
+        // SAFETY: the raw fd is the connection's socket, owned by
+        // self.conn, which outlives the returned borrow (the borrow
+        // is tied to &self).
+        unsafe { BorrowedFd::borrow_raw(raw) }
+    }
+
+    /// Flush pending requests to the compositor.
+    pub fn flush(&self) -> Result<(), BubbleError> {
+        self.conn
+            .flush()
+            .map_err(|e| BubbleError::Disconnected(e.to_string()))
+    }
+
+    /// Run the handlers for events already read into the queue.
+    pub fn dispatch_pending(&mut self) -> Result<usize, BubbleError> {
+        self.queue.dispatch_pending(&mut self.state).map_err(|e| {
+            self.state.closed = true;
+            BubbleError::Disconnected(e.to_string())
+        })
+    }
+
+    /// Read compositor events from the socket and dispatch them (one
+    /// batch — call from a poll wake on [`Self::socket_fd`]).
+    pub fn read_socket(&mut self) -> Result<usize, BubbleError> {
+        let Some(guard) = self.conn.prepare_read() else {
+            // Another thread is mid-read; our batch arrives with its
+            // dispatch.
+            return Ok(0);
+        };
+        guard
+            .read()
+            .map_err(|e| BubbleError::Disconnected(e.to_string()))?;
+        self.dispatch_pending()
+    }
+}
+
+/// The compositor-visible state: every proxy plus the buffer, the
+/// bubbles, and the edit lane. Not Clone — one surface, one state.
+struct SceneState {
+    qh: QueueHandle<Self>,
+    surface: wl_surface::WlSurface,
+    layer: super::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV1,
+    compositor: wl_compositor::WlCompositor,
+    buffer: Option<wl_buffer::WlBuffer>,
+    shm: wl_shm::WlShm,
+    pool: Option<wl_shm_pool::WlShmPool>,
+    mapping: Option<ShmMapping>,
+    width: i32,
+    height: i32,
+    /// True after the first configure was acked (the layer-shell
+    /// contract: no buffer may attach before that).
+    configured: bool,
+    closed: bool,
+    /// The scene's bubbles — LIVE positions (a drag moves the live
+    /// copy; the caller persists the drop).
+    bubbles: Vec<crate::config::Bubble>,
+    /// The keys currently down (press feedback).
+    pressed: BTreeSet<char>,
+    /// The drag in progress, if any.
+    drag: Option<Drag>,
+    /// The completed drags, waiting for [`Scene::take_drops`].
+    drops: Drops,
+    /// The pointer's last known position (edit mode only — play mode
+    /// receives no pointer events by construction).
+    pointer: Option<(f64, f64)>,
+    /// The edit flag (the ring color and the input region both ride
+    /// it).
+    edit_mode: bool,
+    style: SceneStyle,
+}
+
+/// A memfd-backed, mmap-ed ARGB8888 pixel buffer shared with the
+/// compositor through wl_shm (the bubble lane's shape, sized to the
+/// whole output).
+struct ShmMapping {
+    ptr: *mut u8,
+    len: usize,
+}
+
+// SAFETY: the mapping is only ever touched from the thread that owns
+// the Scene (single-threaded event queue).
+unsafe impl Send for ShmMapping {}
+unsafe impl Sync for ShmMapping {}
+
+impl Drop for ShmMapping {
+    fn drop(&mut self) {
+        // SAFETY: the pointer and length are exactly what mmap
+        // returned; the pool (dropped before this, per the field
+        // order in SceneState) no longer references the memory.
+        unsafe {
+            libc::munmap(self.ptr as *mut libc::c_void, self.len);
+        }
+    }
+}
+
+impl SceneState {
+    fn new(
+        globals: &GlobalList,
+        qh: &QueueHandle<Self>,
+        config: &Config,
+    ) -> Result<Self, BubbleError> {
+        let compositor: wl_compositor::WlCompositor =
+            globals
+                .bind(qh, 1..=6, ())
+                .map_err(|_| BubbleError::MissingGlobal {
+                    name: "wl_compositor",
+                })?;
+        let shm: wl_shm::WlShm = globals
+            .bind(qh, 1..=1, ())
+            .map_err(|_| BubbleError::MissingGlobal { name: "wl_shm" })?;
+        let shell: super::protocol::zwlr_layer_shell_v1::ZwlrLayerShellV1 = globals
+            .bind(qh, 1..=4, ())
+            .map_err(|_| BubbleError::MissingGlobal {
+                name: "zwlr_layer_shell_v1",
+            })?;
+        // The seat is OPTIONAL: a session without one still renders
+        // (play mode needs no pointer), it just cannot edit. The
+        // refusal for a seatless session would be a lie — the bubbles
+        // work, the drag does not.
+        let seat: Option<wl_seat::WlSeat> = globals.bind(qh, 1..=9, ()).ok();
+
+        let surface = compositor.create_surface(qh, ());
+
+        // The EMPTY input region: play mode is click-through before
+        // the first frame ever lands (the owner's first law). The
+        // edit mode swaps in the whole output later.
+        let empty_region: wl_region::WlRegion = compositor.create_region(qh, ());
+        surface.set_input_region(Some(&empty_region));
+        empty_region.destroy();
+
+        let layer = shell.get_layer_surface(
+            &surface,
+            None,
+            super::protocol::zwlr_layer_shell_v1::Layer::Top,
+            "zenictra".to_string(),
+            qh,
+            (),
+        );
+        // Anchored to ALL four edges with size (0, 0): the
+        // compositor fills the output and configures with its full
+        // size — the scene's canvas.
+        let edges = super::protocol::zwlr_layer_surface_v1::Anchor::Top
+            .union(super::protocol::zwlr_layer_surface_v1::Anchor::Left)
+            .union(super::protocol::zwlr_layer_surface_v1::Anchor::Right)
+            .union(super::protocol::zwlr_layer_surface_v1::Anchor::Bottom);
+        layer.set_anchor(edges);
+        layer.set_margin(0, 0, 0, 0);
+        layer.set_exclusive_zone(-1);
+        layer.set_keyboard_interactivity(
+            super::protocol::zwlr_layer_surface_v1::KeyboardInteractivity::None,
+        );
+        layer.set_size(0, 0);
+        surface.commit();
+
+        // The pointer rides the seat when there is one (the edit
+        // mode's grab/drag/drop lane).
+        if let Some(seat) = &seat {
+            seat.get_pointer(qh, ());
+        }
+
+        let style = SceneStyle {
+            gradient_start: config.global.gradient_start,
+            gradient_end: config.global.gradient_end,
+            opacity: config.global.opacity,
+            size: config.global.size_px,
+            edit_mode: false,
+        };
+        Ok(Self {
+            qh: qh.clone(),
+            surface,
+            layer,
+            compositor,
+            buffer: None,
+            shm,
+            pool: None,
+            mapping: None,
+            width: 0,
+            height: 0,
+            configured: false,
+            closed: false,
+            bubbles: config.bubbles.clone(),
+            pressed: BTreeSet::new(),
+            drag: None,
+            drops: Vec::new(),
+            pointer: None,
+            edit_mode: false,
+            style,
+        })
+    }
+
+    /// The whole output's input region (edit mode): the pointer
+    /// events arrive everywhere, the bubbles drag, the game below
+    /// waits its turn.
+    fn apply_input_region(&mut self) -> Result<(), BubbleError> {
+        let region = self.compositor.create_region(&self.qh, ());
+        region.add(0, 0, self.width, self.height);
+        self.surface.set_input_region(Some(&region));
+        region.destroy();
+        self.surface.commit();
+        Ok(())
+    }
+
+    /// Render the scene and present it. Legal any time after the
+    /// first configure (before it, this is a no-op — the configure
+    /// handler calls back).
+    fn repaint(&mut self) -> Result<(), BubbleError> {
+        if !self.configured || self.closed {
+            return Ok(());
+        }
+        self.ensure_buffer()?;
+        {
+            let mapping = self.mapping.as_ref().ok_or_else(|| {
+                BubbleError::Disconnected(
+                    "rendering without a buffer — an internal ordering bug".to_string(),
+                )
+            })?;
+            let len = mapping.len;
+            // SAFETY: the mapping covers exactly `len` bytes (mmap'd
+            // and ftruncate'd to that size); this call is on the only
+            // thread that touches it.
+            let pixels =
+                unsafe { core::slice::from_raw_parts_mut(mapping.ptr as *mut u32, len / 4) };
+            // The transparent reset first: bubbles vanish when they
+            // move (a drag must not smear).
+            pixels.fill(0x00_00_00_00);
+            let pressed: Vec<char> = self.pressed.iter().copied().collect();
+            let grabbed = self.drag.as_ref().map(|d| d.key);
+            render_scene(
+                pixels,
+                self.width,
+                self.height,
+                &self.bubbles,
+                &pressed,
+                grabbed,
+                &self.style,
+            );
+        }
+        let buffer = self.buffer.as_ref().expect("ensure_buffer created it");
+        self.surface.attach(Some(buffer), 0, 0);
+        self.surface.damage_buffer(0, 0, self.width, self.height);
+        self.surface.commit();
+        Ok(())
+    }
+
+    /// Create (or re-create, on a resize) the shm pool + buffer +
+    /// mapping for the configured size.
+    fn ensure_buffer(&mut self) -> Result<(), BubbleError> {
+        if self.width <= 0 || self.height <= 0 {
+            return Ok(());
+        }
+        if self.mapping.is_some() && self.buffer.is_some() {
+            return Ok(());
+        }
+        let len = (self.width * self.height * 4) as usize;
+        let fd = memfd(len)?;
+        // SAFETY: a fresh anonymous mapping of exactly `len` bytes;
+        // the fd is ours (memfd) and the length is the ftruncate'd
+        // size.
+        let ptr = unsafe {
+            libc::mmap(
+                core::ptr::null_mut(),
+                len,
+                libc::PROT_READ | libc::PROT_WRITE,
+                libc::MAP_SHARED,
+                fd.as_raw_fd(),
+                0,
+            )
+        };
+        if ptr == libc::MAP_FAILED {
+            return Err(BubbleError::Disconnected(
+                "the scene's shared-memory buffer could not be mapped".to_string(),
+            ));
+        }
+        let pool = self.shm.create_pool(fd.as_fd(), len as i32, &self.qh, ());
+        let buffer = pool.create_buffer(
+            0,
+            self.width,
+            self.height,
+            self.width * 4,
+            wl_shm::Format::Argb8888,
+            &self.qh,
+            (),
+        );
+        self.pool = Some(pool);
+        self.buffer = Some(buffer);
+        self.mapping = Some(ShmMapping {
+            ptr: ptr as *mut u8,
+            len,
+        });
+        Ok(())
+    }
+
+    /// Drop the buffer stack (a resize's first step: the old pool
+    /// was sized for the old output).
+    fn drop_buffer(&mut self) {
+        if let Some(buffer) = &self.buffer {
+            buffer.destroy();
+        }
+        self.buffer = None;
+        self.pool = None;
+        self.mapping = None;
+    }
+}
+
+/// One memfd ftruncate'd to `len` bytes — the wl_shm pool's backing.
+fn memfd(len: usize) -> Result<OwnedFd, BubbleError> {
+    // SAFETY: a plain memfd_create call with a NUL-terminated name;
+    // the returned fd is checked immediately.
+    let fd = unsafe { libc::memfd_create(c"zenictra-scene".as_ptr(), libc::MFD_CLOEXEC) };
+    if fd < 0 {
+        return Err(BubbleError::Disconnected(
+            "the scene's shared-memory buffer could not be created".to_string(),
+        ));
+    }
+    // SAFETY: the fd is valid (checked above) and owned from here.
+    let fd = unsafe { OwnedFd::from_raw_fd(fd) };
+    // SAFETY: a plain ftruncate over our own fd.
+    if unsafe { libc::ftruncate(fd.as_raw_fd(), len as libc::off_t) } < 0 {
+        return Err(BubbleError::Disconnected(
+            "the scene's shared-memory buffer could not be sized".to_string(),
+        ));
+    }
+    Ok(fd)
+}
+
+// ── The Wayland dispatch surface ─────────────────────────────────────────
+
+impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for SceneState {
+    fn event(
+        _state: &mut Self,
+        _proxy: &wl_registry::WlRegistry,
+        _event: wl_registry::Event,
+        _data: &GlobalListContents,
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+impl Dispatch<wl_compositor::WlCompositor, ()> for SceneState {
+    fn event(
+        _state: &mut Self,
+        _proxy: &wl_compositor::WlCompositor,
+        _event: wl_compositor::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+impl Dispatch<wl_shm::WlShm, ()> for SceneState {
+    fn event(
+        _state: &mut Self,
+        _proxy: &wl_shm::WlShm,
+        _event: wl_shm::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+impl Dispatch<wl_shm_pool::WlShmPool, ()> for SceneState {
+    fn event(
+        _state: &mut Self,
+        _proxy: &wl_shm_pool::WlShmPool,
+        _event: wl_shm_pool::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+impl Dispatch<wl_buffer::WlBuffer, ()> for SceneState {
+    fn event(
+        _state: &mut Self,
+        _proxy: &wl_buffer::WlBuffer,
+        _event: wl_buffer::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+impl Dispatch<wl_surface::WlSurface, ()> for SceneState {
+    fn event(
+        _state: &mut Self,
+        _proxy: &wl_surface::WlSurface,
+        _event: wl_surface::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+impl Dispatch<wl_region::WlRegion, ()> for SceneState {
+    fn event(
+        _state: &mut Self,
+        _proxy: &wl_region::WlRegion,
+        _event: wl_region::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+impl Dispatch<wl_seat::WlSeat, ()> for SceneState {
+    fn event(
+        _state: &mut Self,
+        _proxy: &wl_seat::WlSeat,
+        _event: wl_seat::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+        // Capabilities never change mid-session for this scene: the
+        // pointer was bound at connect, and a seat that loses it
+        // simply stops delivering edits.
+    }
+}
+
+impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
+    fn event(
+        state: &mut Self,
+        _proxy: &wl_pointer::WlPointer,
+        event: wl_pointer::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+        match event {
+            wl_pointer::Event::Enter {
+                surface_x,
+                surface_y,
+                ..
+            } => {
+                state.pointer = Some((surface_x, surface_y));
+            }
+            wl_pointer::Event::Motion {
+                surface_x,
+                surface_y,
+                ..
+            } => {
+                state.pointer = Some((surface_x, surface_y));
+                // The drag lane: the grabbed bubble follows the
+                // pointer, keeping its grab offset. A repaint per
+                // motion — the edit mode is not the hot path, the
+                // input path never runs it (play mode receives no
+                // pointer events at all).
+                if let Some(drag) = &state.drag {
+                    let (px, py) = state.pointer.expect("just set above");
+                    let key = drag.key;
+                    if let Some(bubble) = state.bubbles.iter_mut().find(|b| b.key == key) {
+                        let (nx, ny) = clamp_pos(
+                            (px as i32) - drag.offset_x,
+                            (py as i32) - drag.offset_y,
+                            state.width,
+                            state.height,
+                            state.style.size,
+                        );
+                        bubble.x = nx;
+                        bubble.y = ny;
+                    }
+                    if state.repaint().is_err() {
+                        state.closed = true;
+                    }
+                }
+            }
+            wl_pointer::Event::Button {
+                button,
+                state: button_state,
+                ..
+            } => {
+                if button != BTN_LEFT as u32 {
+                    return;
+                }
+                match button_state {
+                    wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed) => {
+                        // The grab: the topmost bubble under the
+                        // pointer (the hit-test is the pinned pure
+                        // helper).
+                        let Some((px, py)) = state.pointer else {
+                            return;
+                        };
+                        let (px, py) = (px as i32, py as i32);
+                        let size = state.style.size;
+                        let Some(key) = hit_test(&state.bubbles, size, px, py) else {
+                            return;
+                        };
+                        if let Some(bubble) = state.bubbles.iter().find(|b| b.key == key) {
+                            state.drag = Some(Drag {
+                                key,
+                                offset_x: px - bubble.x,
+                                offset_y: py - bubble.y,
+                            });
+                        }
+                        if state.repaint().is_err() {
+                            state.closed = true;
+                        }
+                    }
+                    wayland_client::WEnum::Value(wl_pointer::ButtonState::Released) => {
+                        // The drop: the drag's result is the
+                        // persistence contract.
+                        if let Some(drag) = state.drag.take() {
+                            if let Some(bubble) = state.bubbles.iter().find(|b| b.key == drag.key) {
+                                state.drops.push((bubble.key, bubble.x, bubble.y));
+                            }
+                            if state.repaint().is_err() {
+                                state.closed = true;
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            wl_pointer::Event::Leave { .. } => {
+                // The pointer left the output: a mid-air drag lands
+                // where it was last seen (the drop keeps the last
+                // position — nothing is invented).
+                state.pointer = None;
+                if let Some(drag) = state.drag.take() {
+                    if let Some(bubble) = state.bubbles.iter().find(|b| b.key == drag.key) {
+                        state.drops.push((bubble.key, bubble.x, bubble.y));
+                    }
+                    if state.repaint().is_err() {
+                        state.closed = true;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<super::protocol::zwlr_layer_shell_v1::ZwlrLayerShellV1, ()> for SceneState {
+    fn event(
+        _state: &mut Self,
+        _proxy: &super::protocol::zwlr_layer_shell_v1::ZwlrLayerShellV1,
+        _event: super::protocol::zwlr_layer_shell_v1::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+impl Dispatch<super::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV1, ()> for SceneState {
+    fn event(
+        state: &mut Self,
+        _proxy: &super::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV1,
+        event: super::protocol::zwlr_layer_surface_v1::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+        match event {
+            super::protocol::zwlr_layer_surface_v1::Event::Configure {
+                serial,
+                width,
+                height,
+            } => {
+                state.layer.ack_configure(serial);
+                state.configured = true;
+                if width > 0 && height > 0 {
+                    let new_w = width as i32;
+                    let new_h = height as i32;
+                    if new_w != state.width || new_h != state.height {
+                        state.width = new_w;
+                        state.height = new_h;
+                        // A resize (or the first size) re-sizes the
+                        // canvas: the buffer stack is rebuilt and the
+                        // bubbles are clamped back on screen.
+                        state.drop_buffer();
+                        let size = state.style.size;
+                        for bubble in &mut state.bubbles {
+                            let (x, y) = clamp_pos(bubble.x, bubble.y, new_w, new_h, size);
+                            bubble.x = x;
+                            bubble.y = y;
+                        }
+                        if state.edit_mode {
+                            // The input region is output-sized too.
+                            let _ = state.apply_input_region();
+                        }
+                    }
+                }
+                if state.configured {
+                    let _ = state.repaint();
+                }
+            }
+            super::protocol::zwlr_layer_surface_v1::Event::Closed => {
+                state.closed = true;
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_tests.rs"]
+mod tests;

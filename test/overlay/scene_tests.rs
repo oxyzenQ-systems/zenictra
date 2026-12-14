@@ -1,0 +1,277 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+//! The scene lane's tests — the pure renderer and the grab/clamp
+//! laws, pinned pixel by pixel. The Wayland half is compositor-gated
+//! hardware; the proof battery drives the real surface.
+
+use super::*;
+use crate::config::{Bubble, BubbleMode, Rgb};
+
+/// The default look: the brand purple fading to grey, 80% opacity,
+/// 48 px bubbles.
+fn style() -> SceneStyle {
+    SceneStyle {
+        gradient_start: Rgb {
+            r: 0xa8,
+            g: 0x55,
+            b: 0xf7,
+        },
+        gradient_end: Rgb {
+            r: 0x80,
+            g: 0x80,
+            b: 0x80,
+        },
+        opacity: 0.8,
+        size: 48,
+        edit_mode: false,
+    }
+}
+
+fn bubble(key: char, x: i32, y: i32) -> Bubble {
+    Bubble {
+        key,
+        x,
+        y,
+        mode: BubbleMode::Hold,
+    }
+}
+
+/// A black, empty 100x50 canvas.
+fn canvas() -> (Vec<u32>, i32, i32) {
+    (vec![0xFF_00_00_00; 100 * 50], 100, 50)
+}
+
+#[test]
+fn the_corner_stays_transparent_and_the_center_is_fill() {
+    let (mut pixels, w, h) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, &style());
+    // (1, 1) is inside the circle (the corner of the square is not).
+    assert_ne!(pixels[(w + 1) as usize], 0, "inside the circle paints");
+    // (0, 0) is outside the circle (the rounded corner).
+    assert_eq!(pixels[0], 0xFF_00_00_00, "the square's corner stays");
+}
+
+#[test]
+fn the_gradient_walks_start_to_end() {
+    let (mut pixels, w, _h) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    let s = style();
+    render_scene(&mut pixels, w, 50, &bubbles, &[], None, &s);
+    // The center column: top-of-bubble vs bottom-of-bubble pixels,
+    // both fill (not ring), straddling the gradient.
+    let cx = 24;
+    // Non-glyph fill pixels: the glyph box spans y 6..41, the ring
+    // starts at radius 20 from the center — y=4 and y=43 are the
+    // deepest fill rows above and below the glyph.
+    let top = pixels[(4 * w + cx) as usize];
+    let bottom = pixels[(43 * w + cx) as usize];
+    let alpha = |p: u32| p >> 24;
+    assert!(alpha(top) > 0, "painted pixels carry alpha");
+    // The top pixel is the start color's violet (red and blue both
+    // lead green); the bottom pixel is the end color's grey.
+    let red = |p: u32| (p >> 16) & 0xFF;
+    let green = |p: u32| (p >> 8) & 0xFF;
+    let blue = |p: u32| p & 0xFF;
+    assert!(
+        red(top) > green(top) && blue(top) > green(top),
+        "the top of the gradient is violet"
+    );
+    let grey_drift = |p: u32| red(p).abs_diff(green(p)) + blue(p).abs_diff(green(p));
+    // The gradient walks toward the grey: the bottom fill pixel's
+    // channel spread collapses toward zero (the fill zone ends at
+    // the ring, so t never quite reaches 1.0 — the drift there is a
+    // fraction of the top's violet spread).
+    let top_spread = grey_drift(top);
+    let bottom_spread = grey_drift(bottom);
+    assert!(
+        bottom_spread < 60 && bottom_spread < top_spread / 2,
+        "the gradient walks violet to grey (top spread {top_spread}, bottom spread \
+         {bottom_spread})"
+    );
+}
+
+#[test]
+fn opacity_sets_the_alpha_and_premultiplies() {
+    let (mut pixels, w, _h) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    render_scene(&mut pixels, w, 50, &bubbles, &[], None, &style());
+    let p = pixels[(24 * w + 24) as usize];
+    let alpha = p >> 24;
+    assert_eq!(alpha, 204, "0.8 * 255 = 204");
+    // Premultiplied: every channel <= alpha.
+    assert!((p >> 16) & 0xFF <= alpha);
+    assert!((p >> 8) & 0xFF <= alpha);
+    assert!(p & 0xFF <= alpha);
+}
+
+#[test]
+fn press_brightens_the_fill() {
+    let (mut pixels_a, w, h) = canvas();
+    let (mut pixels_b, _, _) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, &style());
+    render_scene(&mut pixels_b, w, h, &bubbles, &['a'], None, &style());
+    assert_ne!(
+        pixels_a[(3 * w + 24) as usize],
+        pixels_b[(3 * w + 24) as usize],
+        "press changes the fill (a pixel above the glyph box)"
+    );
+}
+
+#[test]
+fn the_grabbed_bubble_wears_the_white_ring() {
+    let (mut pixels_a, w, h) = canvas();
+    let (mut pixels_b, _, _) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, &style());
+    render_scene(&mut pixels_b, w, h, &bubbles, &[], Some('a'), &style());
+    // A ring pixel: on the horizontal midline, one pixel inside the
+    // circle's edge.
+    let ring_y = 24;
+    let ring_x = 2;
+    let play = pixels_a[(ring_y * w + ring_x) as usize];
+    let grab = pixels_b[(ring_y * w + ring_x) as usize];
+    assert_ne!(play, grab, "the grab repaints the ring");
+    let alpha = grab >> 24;
+    let red = (grab >> 16) & 0xFF;
+    assert!(
+        red == alpha && (grab >> 8) & 0xFF == alpha && grab & 0xFF == alpha,
+        "the grabbed ring is white (premultiplied: channels == alpha)"
+    );
+}
+
+#[test]
+fn edit_mode_brightens_the_ring() {
+    let (mut pixels_a, w, h) = canvas();
+    let (mut pixels_b, _, _) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    let mut edit = style();
+    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, &edit);
+    edit.edit_mode = true;
+    render_scene(&mut pixels_b, w, h, &bubbles, &[], None, &edit);
+    assert_ne!(
+        pixels_a[(24 * w + 2) as usize],
+        pixels_b[(24 * w + 2) as usize],
+        "the ring answers the mode"
+    );
+}
+
+#[test]
+fn bubbles_clip_at_the_buffer_edge_without_panicking() {
+    let (mut pixels, w, h) = canvas();
+    // Half off the right edge and half off the bottom.
+    let bubbles = [bubble('a', 80, 0), bubble('b', 0, 40), bubble('c', 90, 45)];
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, &style());
+    // Bubble 'a' at (80, 0) spans x 80..128 — the buffer clips it at
+    // 100: x=99 paints, x=79 (left of the bubble) does not.
+    assert_ne!(
+        pixels[(24 * w + 99) as usize],
+        0xFF_00_00_00,
+        "the visible part paints"
+    );
+    assert_eq!(
+        pixels[(24 * w + 79) as usize],
+        0xFF_00_00_00,
+        "left of the bubble stays"
+    );
+}
+
+#[test]
+fn a_moved_bubble_repaints_cleanly() {
+    // The scene renderer paints over an existing frame: a bubble
+    // that moved must not smear its old shape.
+    let (mut pixels, w, h) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, &style());
+    // The "drag": clear, then repaint at the new spot (what the
+    // scene's repaint does — it fills transparent first).
+    pixels.iter_mut().for_each(|p| *p = 0);
+    let moved = [bubble('a', 40, 10)];
+    render_scene(&mut pixels, w, h, &moved, &[], None, &style());
+    assert_eq!(
+        pixels[(24 * w + 24) as usize],
+        0,
+        "the old spot is empty after the reset"
+    );
+    assert_ne!(pixels[(34 * w + 64) as usize], 0, "the new spot paints");
+}
+
+#[test]
+fn hit_test_walks_topmost_first() {
+    // Three boxes, deliberately overlapping at (45, 45): a spans
+    // 0..48, c spans 30..78 on both axes.
+    let bubbles = [bubble('a', 0, 0), bubble('b', 60, 10), bubble('c', 30, 40)];
+    let s = 48;
+    assert_eq!(hit_test(&bubbles, s, 5, 5), Some('a'));
+    assert_eq!(hit_test(&bubbles, s, 70, 15), Some('b'));
+    assert_eq!(hit_test(&bubbles, s, 40, 45), Some('c'));
+    assert_eq!(
+        hit_test(&bubbles, s, 45, 45),
+        Some('c'),
+        "the overlap answers the top (later bubbles paint later)"
+    );
+    assert_eq!(
+        hit_test(&bubbles, s, 100, 100),
+        None,
+        "outside every bubble"
+    );
+    // Exactly on the edge: the box is half-open [x, x+size).
+    assert_eq!(hit_test(&bubbles, s, 48, 24), None);
+    assert_eq!(hit_test(&bubbles, s, 47, 24), Some('a'));
+}
+
+#[test]
+fn clamp_pos_keeps_bubbles_on_screen() {
+    assert_eq!(clamp_pos(-10, -10, 800, 600, 48), (0, 0));
+    assert_eq!(clamp_pos(5000, 5000, 800, 600, 48), (800 - 48, 600 - 48));
+    assert_eq!(
+        clamp_pos(100, 200, 800, 600, 48),
+        (100, 200),
+        "in-range stays"
+    );
+    // A bubble bigger than the output clamps to the corner, never
+    // to a negative.
+    assert_eq!(clamp_pos(5, 5, 30, 30, 48), (0, 0));
+}
+
+#[test]
+fn the_letter_paints_its_ink() {
+    let (mut pixels, w, _h) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    render_scene(&mut pixels, w, 50, &bubbles, &[], None, &style());
+    // The 'a' glyph has set pixels in its middle rows — at least one
+    // pixel in the glyph box must answer the near-white ink.
+    let alpha = (0.8_f64 * 255.0).round() as u32;
+    let ink = (alpha << 24)
+        | (((0xF2 * alpha + 127) / 255) << 16)
+        | (((0xF4 * alpha + 127) / 255) << 8)
+        | ((0xF8 * alpha + 127) / 255);
+    assert!(
+        pixels[..100 * 50].contains(&ink),
+        "the letter's ink appears in the frame"
+    );
+}
+
+#[test]
+fn the_style_carries_the_config_bands() {
+    // The scene style is the config's global table, verbatim.
+    let config = Config::parse(
+        "[global]\nopacity = 0.5\ngradient_start = \"#ff0000\"\ngradient_end = \
+         \"#0000ff\"\nsize_px = 24\n\n[[bubbles]]\nkey = \"z\"\nx = 3\ny = 4\nmode = \
+         \"tap\"\n",
+    )
+    .expect("parses");
+    let s = SceneStyle {
+        gradient_start: config.global.gradient_start,
+        gradient_end: config.global.gradient_end,
+        opacity: config.global.opacity,
+        size: config.global.size_px,
+        edit_mode: false,
+    };
+    assert_eq!(s.size, 24);
+    assert_eq!(s.opacity, 0.5);
+    assert_eq!(s.gradient_start.r, 0xFF);
+    assert_eq!(s.gradient_end.b, 0xFF);
+}
