@@ -7,7 +7,9 @@ the owner's desktop, CI runs it against a REAL kernel (the runner's
 own, above the 6.1 floor), a REAL eBPF tap (fentry on input_event,
 planted by the same `attach` the owner runs), a REAL injected
 keyboard (uinput), and a REAL Wayland compositor (headless sway, the
-layer-shell seat). Every row lands on the ledger; PROOF-VERDICT is
+layer-shell seat). The M2 lane adds the click battery: key ->
+tap -> player -> virtual pointer, read back from the injected
+device's evdev node. Every row lands on the ledger; PROOF-VERDICT is
 the rollup the CI lane relays.
 
 Run lane (root, the same shape CI runs):
@@ -30,6 +32,7 @@ sys.dont_write_bytecode = True
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from pr_click import battery as click_battery  # noqa: E402
 from pr_report import Ledger, Step  # noqa: E402
 from pr_tap import battery as tap_battery  # noqa: E402
 from pr_window import battery as window_battery  # noqa: E402
@@ -103,13 +106,10 @@ def main() -> int:
             "yes" if os.path.exists("/dev/uinput") else "no",
         )
 
+    sway_conf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sway.conf")
     tap_battery(ledger, binary, args.user)
-    window_battery(
-        ledger,
-        binary,
-        args.user,
-        os.path.join(os.path.dirname(os.path.abspath(__file__)), "sway.conf"),
-    )
+    window_battery(ledger, binary, args.user, sway_conf)
+    click_battery(ledger, binary, args.user, sway_conf)
 
     ledger.info("wall clock", f"{time.monotonic() - started:.1f} s")
     return ledger.finish()

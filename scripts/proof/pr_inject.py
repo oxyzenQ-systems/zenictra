@@ -212,6 +212,13 @@ class UinputKeyboard:
         self._event(EV_KEY, code, 1)
         self._event(EV_SYN, SYN_REPORT, 0)
 
+    def release(self, code: int) -> None:
+        """One keyup: EV_KEY value 0 + SYN_REPORT — the release half
+        the M2 value law carries to the player (a hold bubble's
+        release lives exactly here)."""
+        self._event(EV_KEY, code, 0)
+        self._event(EV_SYN, SYN_REPORT, 0)
+
     def tap(self, code: int, hold_ms: int = 5) -> None:
         """A full press/release pair with a hold between them."""
         self.press(code)

@@ -1,33 +1,41 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
-"""The floating-window battery (night-independent-1).
+"""The floating-window battery (night-independent-1, the M2 shape).
 
 The compositor half of the proof: a REAL Wayland session (headless
 sway, the layer-shell compositor the KDE lane shares its protocol
 with), a REAL kernel tap (planted by the same attach the owner
 runs), a REAL injected keyboard (uinput), and the player's own
-bubble as the object under test. What this battery proves, in
+SCENE as the object under test. What this battery proves, in
 order:
 
   1. the compositor session comes up headless (the proof's stage);
-  2. `zenictra on` starts the player against that session;
+  2. `zenictra on` starts the player against that session, with a
+     battery-owned config (XDG_CONFIG_HOME) the assertions pin;
   3. an injected keydown travels kernel -> fentry tap -> ring
      buffer -> player, and the player prints the letter (the
      diagnostic lane) — measured, for the latency rows;
-  4. the bubble RENDERS: screenshots differ in the bubble's
-     anchored region exactly when a letter is observed (pixel
-     facts, not claims — decoded by the pure-python reader);
-  5. F8 hides the bubble — the region returns to baseline;
-  6. a 60-key burst rides the ring buffer without a drop;
-  7. `off` wakes the player and it exits clean through its own
+  4. the scene RENDERS at startup: the configured bubbles are on
+     screen before any key arrives (pixel facts, not claims —
+     decoded by the pure-python reader);
+  5. a keydown brightens its bubble and the keyup restores it (the
+     press feedback, compared against the released frame — the
+     injected pointer parks the proof seat's cursor inside the
+     region, so the pair comparison cancels the cursor and keeps
+     only the bubble's own change);
+  6. F8 flips the edit mode — the ring repaints, and flipping back
+     restores the play-mode frame exactly;
+  7. a 60-key burst rides the ring buffer without a drop;
+  8. `off` wakes the player and it exits clean through its own
      banner;
-  8. detach leaves no residue.
+  9. detach leaves no residue.
 
-What this battery cannot prove and does not claim: the click-through
-of the bubble's empty input region (no pointer exists in a headless
-session — the owner's desktop acceptance owns that verdict), and
-the KDE KWin compositor itself (sway is the proof seat; the
-layer-shell protocol is the shared contract).
+The click pipeline itself (key -> tap -> player -> virtual pointer)
+has its own battery: pr_click.py reads the virtual pointer's evdev
+node. What THIS battery cannot prove and does not claim: the
+pointer events arriving (no pointer seat consumer is asserted here —
+see pr_click) and the KDE KWin compositor itself (sway is the proof
+seat; the layer-shell protocol is the shared contract).
 """
 
 from __future__ import annotations
@@ -61,12 +69,38 @@ from pr_tap import _run, _run_as_user  # noqa: E402
 # behavior).
 DISPLAY_HINT = "zenproof"
 
-# The bubble's anchored geometry (src/overlay/bubble.rs): an 80x80
-# bubble at a 24 px margin from the top-left corner. The proof region
-# adds rendering headroom.
-BUBBLE_REGION = (0, 0, 150, 150)
-REGION_CHANGED_MIN = 300      # px that must differ when the bubble shows
-REGION_CHANGED_MAX = 250      # px that may differ when it is hidden
+# The proof seat's output is 1280x720 (sway.conf). The proof config
+# (written to a battery-owned XDG_CONFIG_HOME) parks one hold bubble
+# at (300, 400) and one tap bubble at (700, 300): fixed homes the
+# pixel regions below pin, with headroom.
+PROOF_CONFIG = """\
+# zenictra proof config (night-vision-1): the window battery's fixed
+# layout. Written by the battery, never by hand.
+
+[global]
+opacity = 0.9
+gradient_start = "#a855f7"
+gradient_end = "#808080"
+size_px = 48
+
+[[bubbles]]
+key = "a"
+x = 300
+y = 400
+mode = "hold"
+
+[[bubbles]]
+key = "q"
+x = 700
+y = 300
+mode = "tap"
+"""
+
+# The 'a' bubble's region: the bubble is 48 px at (300, 400); the
+# region adds headroom for the ring and the brightened states.
+A_REGION = (280, 380, 100, 100)
+REGION_CHANGED_MIN = 300      # px that must differ when the scene answers
+REGION_QUIET_MAX = 250        # px that may differ when it must not
 LETTER_LATENCY_MAX_S = 0.200  # the generous CI bound (path is sub-ms)
 BURST_KEYS = 60
 BURST_GAP_S = 0.003
@@ -104,7 +138,7 @@ class _PlayerReader:
             for ch in text:
                 if "a" <= ch <= "z":
                     self.letters.append((ch, arrival))
-            if "[F8]" in self._tail:
+            if "[edit]" in self._tail or "[play]" in self._tail:
                 self.f8_seen.set()
                 self._tail = ""
             if "gate: on" in "".join(self.text):
@@ -248,13 +282,33 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
 
         workdir = tempfile.mkdtemp(prefix="zenproof-")
         runtime_dir = os.path.join(workdir, "run")
+        config_dir = os.path.join(workdir, "config")
         shots = os.path.join(workdir, "shots")
         os.mkdir(runtime_dir)
         os.mkdir(shots)
+        os.makedirs(os.path.join(config_dir, "zenictra"))
+        with open(os.path.join(config_dir, "zenictra", "zenictra.toml"), "w") as fh:
+            fh.write(PROOF_CONFIG)
         subprocess.run(
             ["chown", "-R", handover_user, workdir], check=True, timeout=15
         )
         os.chmod(runtime_dir, 0o700)
+
+        # The uinput grant: on the owner's desktop this is the
+        # documented `uinput` group membership; on the proof lane the
+        # same access rides the mode bit (root's own grant, named in
+        # the ledger — the player's injector refusal is the honest
+        # alternative and it must not fire here).
+        try:
+            os.chmod("/dev/uinput", 0o666)
+            ledger.info(
+                "the uinput grant",
+                "/dev/uinput opened to the player (the CI shape of the owner's "
+                "uinput group)",
+            )
+        except OSError as exc:
+            ledger.fail_row("the uinput grant", f"chmod /dev/uinput failed: {exc}")
+            return
 
         sway_log = open(os.path.join(workdir, "sway.log"), "w+b")
         sway = subprocess.Popen(
@@ -294,7 +348,7 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
             )
 
             _battery_with_session(
-                ledger, binary, handover_user, runtime_dir, display, shots
+                ledger, binary, handover_user, runtime_dir, display, shots, config_dir
             )
         finally:
             # The compositor teardown: SIGTERM to sway, then the dir.
@@ -331,12 +385,14 @@ def _battery_with_session(
     runtime_dir: str,
     display: str,
     shots: str,
+    config_dir: str,
 ) -> None:
     with Step(ledger, "the player starts against the session"):
         player = subprocess.Popen(
-            _env_user(handover_user, runtime_dir, display) + [binary, "on"],
+            _env_user(handover_user, runtime_dir, display)
+            + [f"XDG_CONFIG_HOME={config_dir}", binary, "on"],
             stdout=subprocess.PIPE,
-            # The player's eprintln diagnostics (poll errors, bubble
+            # The player's eprintln diagnostics (poll errors, scene
             # errors, panics) ride the SAME stream the reader consumes —
             # the first live run lost the hang's answer to DEVNULL.
             stderr=subprocess.STDOUT,
@@ -346,18 +402,19 @@ def _battery_with_session(
         if not reader.gate_on_seen.wait(10.0):
             ledger.fail_row(
                 "`on` starts the player against the live compositor",
-                "the gate-on banner never arrived within 10 s",
+                "the gate-on banner never arrived within 10 s — "
+                f"the player's own output: {reader.snapshot()}",
             )
             player.kill()
             return
         ledger.pass_row(
             "`on` starts the player against the live compositor",
-            "the gate-on banner arrived; the bubble lives on the Top layer",
+            "the gate-on banner arrived; the scene lives on the Top layer",
         )
 
         try:
             _latency_rows(ledger, reader)
-            _bubble_rows(ledger, handover_user, runtime_dir, display, shots, reader)
+            _scene_rows(ledger, handover_user, runtime_dir, display, shots, reader)
             _burst_rows(ledger, reader)
             _off_rows(ledger, binary, handover_user, reader, player)
         finally:
@@ -409,9 +466,10 @@ def _latency_rows(ledger: Ledger, reader: "_PlayerReader") -> None:
 
 
 def _press_f8(reader: "_PlayerReader") -> bool:
-    """One F8 keydown, awaited on the player's [F8] marker. The event
-    is cleared BEFORE the press so a stale marker from an earlier
-    stage can never satisfy this wait (the race-free order)."""
+    """One F8 keydown, awaited on the player's [edit]/[play] marker
+    (the M2 edit-mode toggle's diagnostic print). The event is
+    cleared BEFORE the press so a stale marker from an earlier stage
+    can never satisfy this wait (the race-free order)."""
     reader.f8_seen.clear()
     with UinputKeyboard() as keyboard:
         keyboard.press(KEY_F8)
@@ -420,7 +478,7 @@ def _press_f8(reader: "_PlayerReader") -> bool:
     return got
 
 
-def _bubble_rows(
+def _scene_rows(
     ledger: Ledger,
     handover_user: str,
     runtime_dir: str,
@@ -428,85 +486,117 @@ def _bubble_rows(
     shots: str,
     reader: "_PlayerReader",
 ) -> None:
-    with Step(ledger, "the bubble renders — pixel facts"):
+    with Step(ledger, "the scene renders — pixel facts"):
         shot_base = os.path.join(shots, "base.png")
-        shot_show = os.path.join(shots, "show.png")
-        shot_hide = os.path.join(shots, "hide.png")
+        shot_pressed = os.path.join(shots, "pressed.png")
+        shot_released = os.path.join(shots, "released.png")
+        shot_edit = os.path.join(shots, "edit.png")
+        shot_play2 = os.path.join(shots, "play2.png")
 
-        # The latency stage above left the bubble showing its last
-        # letter — hide it FIRST so the baseline is bubble-free.
-        if not _press_f8(reader):
-            ledger.fail_row(
-                "the bubble renders — pixel facts",
-                "the settling F8 (hide-what-showed) never arrived on the marker",
-            )
-            return
-
-        # Baseline: the player is live, the bubble hidden.
+        # Baseline: the player is live in play mode — the configured
+        # bubbles sit at their proof coordinates, no key has arrived.
         if not _grim_retry(handover_user, runtime_dir, display, shot_base):
             ledger.fail_row(
-                "the bubble renders — pixel facts",
+                "the scene renders — pixel facts",
                 "grim failed on the baseline shot",
             )
             return
 
-        # Show a letter: an injected 'a' (code 30, the home row's
-        # first letter) renders the bubble with that letter.
-        show_code = 30
-        show_letter = letter_for_code(show_code)
-        sent = time.monotonic()
-        with UinputKeyboard() as keyboard:
-            keyboard.press(show_code)
-        if reader.await_letter(show_letter, sent, 5.0) is None:
+        # Row 1: the scene rendered at startup — the warm shot (taken
+        # BEFORE `on`) differs from the baseline exactly where the
+        # 'a' bubble lives.
+        _, _, _, warm_rows = read_png(os.path.join(shots, "warm.png"))
+        _, _, _, base_rows = read_png(shot_base)
+        startup = diff_region(warm_rows, base_rows, A_REGION)
+        if startup > REGION_CHANGED_MIN:
+            ledger.pass_row(
+                "the scene renders the configured bubbles at startup",
+                f"{startup} px changed in the 'a' bubble's region "
+                "(48 px bubble at (300, 400)) — before any key arrived",
+            )
+        else:
             ledger.fail_row(
-                "the bubble renders — pixel facts",
-                f"the '{show_letter}' that must render the bubble never arrived",
+                "the scene renders the configured bubbles at startup",
+                f"only {startup} px changed — the bubble did not render",
+            )
+
+        # Row 2: the press feedback — 'a' keydown brightens the
+        # bubble, the keyup restores it. The pair comparison cancels
+        # the proof seat's cursor (the injected pointer parked it
+        # inside the region; it sits in BOTH frames).
+        with UinputKeyboard() as keyboard:
+            keyboard.press(30)
+        if reader.await_letter("a", time.monotonic(), 5.0) is None:
+            ledger.fail_row(
+                "the scene renders — pixel facts",
+                "the 'a' that must brighten its bubble never arrived",
             )
             return
         time.sleep(SETTLE_S)
-        if not _grim(handover_user, runtime_dir, display, shot_show):
+        if not _grim(handover_user, runtime_dir, display, shot_pressed):
             ledger.fail_row(
-                "the bubble renders — pixel facts",
-                "grim failed on the shown shot",
+                "the scene renders — pixel facts",
+                "grim failed on the pressed shot",
             )
             return
-
-        _, _, _, base_rows = read_png(shot_base)
-        _, _, _, show_rows = read_png(shot_show)
-        changed = diff_region(base_rows, show_rows, BUBBLE_REGION)
-        if changed > REGION_CHANGED_MIN:
+        with UinputKeyboard() as keyboard:
+            keyboard.release(30)
+        time.sleep(SETTLE_S)
+        if not _grim(handover_user, runtime_dir, display, shot_released):
+            ledger.fail_row(
+                "the scene renders — pixel facts",
+                "grim failed on the released shot",
+            )
+            return
+        _, _, _, pressed_rows = read_png(shot_pressed)
+        _, _, _, released_rows = read_png(shot_released)
+        feedback = diff_region(pressed_rows, released_rows, A_REGION)
+        if feedback > REGION_CHANGED_MIN:
             ledger.pass_row(
-                "the floating bubble renders on the compositor",
-                f"{changed} px changed in the anchored region "
-                "(80x80 bubble at the 24 px margin)",
+                "the press feedback brightens the bubble and the keyup restores it",
+                f"{feedback} px differ between the pressed and released frames",
             )
         else:
             ledger.fail_row(
-                "the floating bubble renders on the compositor",
-                f"only {changed} px changed — the bubble did not render",
+                "the press feedback brightens the bubble and the keyup restores it",
+                f"only {feedback} px differ — the press feedback did not answer",
             )
 
-        # Hide: F8 hides the bubble; the region returns to baseline.
+        # Row 3: the edit mode — F8 repaints the ring, F8 again
+        # restores the play frame exactly.
         if not _press_f8(reader):
             ledger.fail_row(
-                "F8 hides the bubble",
-                "the [F8] marker never arrived on the diagnostic lane",
+                "F8 flips the edit mode",
+                "the [edit] marker never arrived on the diagnostic lane",
             )
             return
-        if not _grim(handover_user, runtime_dir, display, shot_hide):
-            ledger.fail_row("F8 hides the bubble", "grim failed on the hidden shot")
+        if not _grim(handover_user, runtime_dir, display, shot_edit):
+            ledger.fail_row("F8 flips the edit mode", "grim failed on the edit shot")
             return
-        _, _, _, hide_rows = read_png(shot_hide)
-        residue = diff_region(base_rows, hide_rows, BUBBLE_REGION)
-        if residue < REGION_CHANGED_MAX:
+        if not _press_f8(reader):
+            ledger.fail_row(
+                "F8 flips the edit mode",
+                "the [play] marker never arrived on the diagnostic lane",
+            )
+            return
+        if not _grim(handover_user, runtime_dir, display, shot_play2):
+            ledger.fail_row("F8 flips the edit mode", "grim failed on the play shot")
+            return
+        _, _, _, edit_rows = read_png(shot_edit)
+        _, _, _, play2_rows = read_png(shot_play2)
+        edited = diff_region(base_rows, edit_rows, A_REGION)
+        restored = diff_region(base_rows, play2_rows, A_REGION)
+        if edited > REGION_CHANGED_MIN and restored < REGION_QUIET_MAX:
             ledger.pass_row(
-                "F8 hides the bubble",
-                f"{residue} px differ from baseline — the region is back",
+                "F8 flips the edit mode",
+                f"{edited} px repainted under the edit ring; the play frame restored "
+                f"({restored} px from baseline)",
             )
         else:
             ledger.fail_row(
-                "F8 hides the bubble",
-                f"{residue} px still differ from baseline — the bubble stayed",
+                "F8 flips the edit mode",
+                f"edit diff {edited} px, restore diff {restored} px — the mode flip did "
+                "not repaint (or did not restore)",
             )
 
 
