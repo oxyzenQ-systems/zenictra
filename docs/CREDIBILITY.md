@@ -33,12 +33,13 @@ being edited out of the record.
 | 5 | The kernel floor is 6.6 LTS, and below-floor kernels refuse with the floor named | `cargo test` (the pinned verdict tests), plus the KVM matrix: 5.4/5.15/6.1 legs refuse, 6.6/6.8/head legs run the full battery (.github/workflows/supermassive-e2e.yml) |
 | 6 | The observation domain is exactly A-Z press+release + F8, nothing more | `cargo kani` (the filter-laws family proves it over all 2^32 keycodes), the unit tests, the fuzz targets |
 | 7 | A key press becomes a real click at the bubble's coordinates: tap, hold, and the one-button law, byte for byte | the click battery — pr_click.py reads zenictra-virtual-pointer's evdev node (ABS + BTN_LEFT 1 -> 0; quiet while held; last-key-out releases) |
-| 7 | The player costs almost nothing | the resource contract session (.github/workflows/resource-contract.yml — idle CPU, sustained/burst CPU, RSS, self-exit; the RRC-VERDICT line and the JSON report artifact) |
-| 8 | The binary links no X11/xcb and embeds the tap object | the supermassive static battery (soname probe, byte probes — run with the self-test lane) |
-| 9 | No serde anywhere first-party | `./scripts/gate-keepers.sh` (section 8, the lockfile reachability walk) and `cargo deny check bans` |
-| 10 | The release bytes rebuild byte-identically on an independent host | `.github/workflows/reproducible.yml` (two hosts, one cmp) and `scripts/release/repro-build.sh --cold-two-pass` locally |
-| 11 | The proof works on a second architecture | .github/workflows/cross-arch-parity.yml (the whole battery on the arm64 runner) |
-| 12 | Every action pin is a real release commit SHA | `./scripts/gate-keepers.sh` section 9 (the freshness sweep; CI forwards the token for the strict verdict) |
+| 8 | The player costs almost nothing | the resource contract session (.github/workflows/resource-contract.yml — idle CPU, sustained/burst CPU, RSS, self-exit; the RRC-VERDICT line and the JSON report artifact) |
+| 9 | The binary links no X11/xcb and embeds the tap object | the supermassive static battery (soname probe, byte probes — run with the self-test lane) |
+| 10 | No serde anywhere first-party | `./scripts/gate-keepers.sh` (section 8, the lockfile reachability walk) and `cargo deny check bans` |
+| 11 | The release bytes rebuild byte-identically on an independent host | `.github/workflows/reproducible.yml` (two hosts, one cmp) and `scripts/release/repro-build.sh --cold-two-pass` locally |
+| 12 | The proof works on a second architecture | .github/workflows/cross-arch-parity.yml (the whole battery on the arm64 runner) |
+| 13 | Every action pin is a real release commit SHA | `./scripts/gate-keepers.sh` section 9 (the freshness sweep; CI forwards the token for the strict verdict) |
+| 14 | The master identity is owner-contributed, frozen for the project's lifetime, and integrity-pinned under three hash lanes | `./scripts/gate-keepers.sh` section 10 (the BLAKE3, SHA-512, and SHAKE256 lanes over IP-EVIDENCE/ plus the frozen master's byte-identity with the active asset); the live-estate sidecars verify with `b3sum -c assets/signature.b3sum` |
 
 ## Deliberately out of scope (named, not hidden)
 
@@ -53,9 +54,11 @@ being edited out of the record.
   events; the desktop moving the cursor and clicking is
   compositor-standard behavior, and the acceptance run is the
   owner's.
-- **A logo and IP-EVIDENCE estate** — zylaxion's branding evidence
-  tree does not port until the owner contributes zenictra's own
-  creative assets; an empty scaffold would be theater.
+- **The README's rendered look on a given host** — the logo's
+  260px seat renders through whatever image pipeline the reader's
+  platform carries (GitHub's included); the committed bytes are the
+  contract, and the three lanes in `gate-keepers` section 10 verify
+  those, not any host's rendering of them.
 - **crates.io / releases** — the lanes exist and are dormant until
   the owner cuts the first tag (the no-bump law).
 

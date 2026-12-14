@@ -15,8 +15,12 @@ any right to the Marks.
 ## 1. The Marks
 
 - The word "zenictra" as a project, product, or tool name.
-- The logo artwork and any future visual identity assets shipped in
-  this repository.
+- The logo artwork: the frozen master identity
+  `assets/zenictra-original-logo-2026.png` and any future visual
+  identity assets shipped in this repository. The freeze, the
+  provenance record, and the enforced integrity lanes live under
+  [docs/MASTER-ASSET-GOVERNANCE.md](docs/MASTER-ASSET-GOVERNANCE.md)
+  and [IP-EVIDENCE/](IP-EVIDENCE/README.md).
 
 ## 2. Permitted use
 

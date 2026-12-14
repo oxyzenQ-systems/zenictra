@@ -22,6 +22,10 @@ index is the map, the files are the territory.
 - [EBPF_ONLY_VS_DAEMON.md](EBPF_ONLY_VS_DAEMON.md) — the honest cost
   accounting of the eBPF-only architecture: the wins with their
   verifying instruments, the costs with their remainders.
+- [MASTER-ASSET-GOVERNANCE.md](MASTER-ASSET-GOVERNANCE.md) — the
+  visual identity's permanent standard: one approved master, frozen
+  for the project's lifetime, with the provenance record
+  (`IP-EVIDENCE/`) and the gate that enforces the freeze.
 
 ## The instruments' records
 
@@ -39,8 +43,8 @@ index is the map, the files are the territory.
 - [FAQ.md](FAQ.md) — the usage question bank: desktop, CI, and
   development.
 - [GLOSSARY.md](GLOSSARY.md) — the shared vocabulary, defined once.
-- [BRANDING.md](BRANDING.md) — the name law, the marks, the house
-  voice.
+- [BRANDING.md](BRANDING.md) — the name law, the marks (the frozen
+  master logo their newest seat), the house voice.
 
 ## The dated records
 
@@ -48,8 +52,8 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
-  [audit-night-vision-1.md](audit-night-vision-1.md) — the owner
-  vision build-out (the config, the virtual pointer, the scene, the
-  edit mode, the click battery).
+  [audit-night-catch-1.md](audit-night-catch-1.md) — the first M2
+  push's CI catch: five red lanes (then three more), each root
+  named and fixed at the layer that owns it.
 - [NOTES.md](NOTES.md) — the free-form working notes and the pointer
   chain between the records.

@@ -35,12 +35,16 @@ surface and do not get renamed between releases.
 
 ## The Marks
 
-The name, the logo (when one ships, governed by
-[TRADEMARK.md](../TRADEMARK.md)), and the phrase family around them
-are the owner's marks — NOT covered by the AGPL license that covers
-the source. Forks MUST use a different name and different branding,
-MUST preserve the license, and MUST state clearly that they are
-derived from zenictra but not endorsed by rezky_nightky (oxyzenQ).
+The name, the logo (shipped: the frozen master
+`assets/zenictra-original-logo-2026.png`, governed by
+[TRADEMARK.md](../TRADEMARK.md), frozen under
+[MASTER-ASSET-GOVERNANCE.md](MASTER-ASSET-GOVERNANCE.md), provenance
+in [IP-EVIDENCE/](../IP-EVIDENCE/README.md)), and the phrase family
+around them are the owner's marks — NOT covered by the AGPL license
+that covers the source. Forks MUST use a different name and different
+branding, MUST preserve the license, and MUST state clearly that they
+are derived from zenictra but not endorsed by rezky_nightky
+(oxyzenQ).
 
 ## The House Voice
 

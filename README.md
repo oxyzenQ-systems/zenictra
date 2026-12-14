@@ -7,10 +7,33 @@
 > Respect the intellectual property: AGPL-3.0-only, or a commercial
 > license — nothing between.
 
-# zenictra
+<p align="center">
+  <img src="assets/zenictra-original-logo-2026.png" alt="zenictra logo" width="260">
+</p>
 
-Pure kernel-level eBPF input tap, floating Wayland overlay. Zero
-daemon, zero X11. Personal tool, not a product. Linux only.
+<h1 align="center">zenictra</h1>
+
+<p align="center">
+  <strong>Kernel-level macro engine for Wayland, tapped by pure eBPF, clicked by one virtual pointer. Zero daemon. Zero X11.</strong>
+</p>
+
+<p align="center">
+  Macro automation for Linux on Wayland, decided in the kernel. A passive eBPF input tap hears every keystroke; a floating layer-shell field of draggable bubbles turns each bound key into a click at screen coordinates through one virtual pointer. Personal tool, not a product.
+</p>
+
+<div align="center">
+
+> Press any key that owns a bubble. Let the mouse rest.
+> The kernel hears the press — one virtual pointer takes the click.
+> No daemon runs between them, because none exists.
+
+</div>
+
+<p align="center">
+  <a href="https://opencollective.com/oxyzenQ-systems">
+    <img src="https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=open%20collective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
+  </a>
+</p>
 
 ## Project contract
 
@@ -76,8 +99,17 @@ The locked decisions every milestone builds against:
 - `docs/` — the law and the records: the kernel compatibility law,
   the rules, the philosophy, the maintenance handbook, the
   credibility ledger, the FAQ, the glossary, the release
-  verification record, and the dated task audits ([docs/README.md](docs/README.md)
-  is the index).
+  verification record, the asset-governance standard
+  ([docs/README.md](docs/README.md) is the index).
+- `assets/` — the shipped assets: the frozen master logo (the
+  identity, under
+  [docs/MASTER-ASSET-GOVERNANCE.md](docs/MASTER-ASSET-GOVERNANCE.md)),
+  its three-lane integrity sidecars, the release-signing trust
+  anchors, and the config example.
+- `IP-EVIDENCE/` — the master identity's provenance record: the
+  raw pick, the selected master's byte-identical twin, the human
+  record, the decision log, the conversion recipe, and the
+  triple-hash manifests ([IP-EVIDENCE/README.md](IP-EVIDENCE/README.md)).
 
 ## Build
 
@@ -276,7 +308,10 @@ Support is optional. The project remains open-source.
 - Source code: licensed under **AGPL-3.0-only** (see [LICENSE](LICENSE)).
 - Name, logo, and branding ("the Marks"): governed by
   [TRADEMARK.md](TRADEMARK.md). The Marks are NOT covered by the
-  AGPL and are reserved by the owner.
+  AGPL and are reserved by the owner. The master identity's
+  provenance record and its enforced freeze live in
+  [IP-EVIDENCE/](IP-EVIDENCE/README.md) under
+  [docs/MASTER-ASSET-GOVERNANCE.md](docs/MASTER-ASSET-GOVERNANCE.md).
 - This project is **NOT for sale**. Unauthorized rebranding,
   relicensing, or source-code theft is strictly prohibited.
 
@@ -376,3 +411,16 @@ portfolio calibration live in
 
 AGPL-3.0-only OR Commercial — see [LICENSE](LICENSE) and
 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
+
+---
+
+© 2026 rezky_nightky (oxyzenQ). All rights reserved. zenictra and the
+zenictra logo are trademarks of rezky_nightky (oxyzenQ).
+
+<p align="center">
+  <em>No daemon. No X11. No reaching for the mouse. Just keys.</em>
+</p>
+
+<p align="center">
+  <em>built with curiosity</em>
+</p>
