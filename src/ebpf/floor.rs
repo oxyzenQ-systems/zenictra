@@ -88,7 +88,7 @@ pub fn component_number(component: &str) -> Option<u32> {
     let mut i = 0usize;
     while i < bytes.len() {
         let byte = bytes[i];
-        if !(b'0'..=b'9').contains(&byte) {
+        if !byte.is_ascii_digit() {
             break;
         }
         value = value.checked_mul(10)?.checked_add(u32::from(byte - b'0'))?;
