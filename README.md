@@ -14,7 +14,7 @@
 <h1 align="center">zenictra</h1>
 
 <p align="center">
-  <strong>Kernel-level macro engine for Wayland, tapped by pure eBPF, clicked by one virtual pointer. Zero daemon. Zero X11.</strong>
+  <strong>Kernel-level macro engine for Wayland, tapped by pure eBPF, clicked by one virtual pointer. Zero daemon.</strong>
 </p>
 
 <p align="center">
