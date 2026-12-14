@@ -25,7 +25,7 @@
 //! `$XDG_CONFIG_HOME/zenictra/zenictra.toml`, or `~/.config/...`
 //! when XDG is unset. A missing file is a FIRST-RUN shape: the
 //! player plants the default layout (four hold bubbles, the
-//! movement square) and names the path it wrote. An unparseable
+//! movement square) and names the path it wrote. An unparsable
 //! file is a hard refusal naming the line — a half-applied config
 //! would place bubbles the owner did not ask for.
 //!

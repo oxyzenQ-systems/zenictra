@@ -78,7 +78,7 @@ pub fn run() -> i32 {
 
     // 3. The config: the bubbles and their places. A missing file is
     //    the first-run shape (the default movement square plants
-    //    itself); an unparseable file refuses with the line number.
+    //    itself); an unparsable file refuses with the line number.
     let mut config = match Config::load() {
         Ok(config) => config,
         Err(e) => {
