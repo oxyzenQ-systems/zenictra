@@ -300,6 +300,29 @@ def full(binary: str, user: str) -> int:
     _env_probes(ledger)
     _ensure_user(ledger, user)
 
+    # The uinput grant (the M2 injection lane's one permission): on
+    # the owner's desktop this is the documented `uinput` group
+    # membership; on the CI seats the same access rides the mode bit
+    # - the proof fleet's own grant shape, named in the ledger. The
+    # runner's workflow step makes the node writable; the micro-VM's
+    # hand-made node is root-only (the init's chmod 600), and every
+    # player spawn died at the injector door (the named refusal)
+    # before the gate banner ever arrived - the first M2 E2E legs'
+    # five red rows.
+    try:
+        os.chmod("/dev/uinput", 0o666)
+        ledger.info(
+            "the uinput grant",
+            "/dev/uinput opened to the session user (the CI shape of the "
+            "owner's uinput group)",
+        )
+    except OSError as exc:
+        ledger.fail_row(
+            "the uinput grant",
+            f"the grant failed: {exc} — the injector has no virtual device "
+            "to type on",
+        )
+
     seat = Seat(user)
     seat_up = seat.start()
     if seat_up is None:
