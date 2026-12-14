@@ -18,6 +18,8 @@
 #      ebpf nightly pin + components, bpf-linker — the tools
 #      ./scripts/dev/bootstrap-ebpf.sh installs)
 #   2. File permissions (the exact 644/755 contract, shebang parity)
+#      + the tracked-bytecode sweep (the engine estate is source,
+#      never bytecode)
 #   3. SPDX headers (the SPDX form on every code/config/doc file)
 #   4. Version mirror (root Cargo.toml version == ebpf/Cargo.toml
 #      version, the provenance law; plus the MSRV pairing — the root
@@ -135,8 +137,8 @@ fi
 [ "$fail" -eq 0 ] && ok "[1] stable ${STABLE_PIN} (rustfmt, clippy), ebpf ${EBPF_PIN} (rust-src, rustfmt), bpf-linker ${BPF_LINKER_VERSION}: all present"
 [ "$fail" -ne 0 ] && echo -e "${YELLOW}[gate-keepers]${NC} [1] run ./scripts/dev/bootstrap-ebpf.sh and re-run this gate." >&2
 
-# ── [2/9] File permissions (644/755, shebang parity) ────────────────────────
-echo "==> [2/9] file permissions (644/755)"
+# ── [2/9] File permissions (644/755, shebang parity) + bytecode ─────────────
+echo "==> [2/9] file permissions (644/755) + the tracked-bytecode sweep"
 
 while IFS= read -r line; do
     meta="${line%%$'\t'*}"
@@ -172,7 +174,20 @@ while IFS= read -r line; do
     fi
 done < <(git ls-files -s)
 
-[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the pre-commit hook excepted by name"
+# The tracked-bytecode sweep (the source-only law): the engine
+# estate is python source, never bytecode. A __pycache__ directory
+# or a .pyc file in the tracked set is committed build residue —
+# the failure mode is real, not theoretical (fourteen .pyc files
+# rode the night-independent-3 ledger commit past every standing
+# gate: the language sweep skips binaries by design, and the
+# spawn-side PYTHONDONTWRITEBYTECODE guard cannot see files a
+# previous session already committed). The .gitignore rule and
+# this sweep landed together with the removal.
+while IFS= read -r path; do
+    section_fail 2 "${path}: tracked python bytecode — the engine estate is source, never bytecode"
+done < <(git ls-files -- '*__pycache__*' '*.pyc')
+
+[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the pre-commit hook excepted by name; no tracked python bytecode"
 
 # ── [3/9] SPDX headers ──────────────────────────────────────────────────────
 echo "==> [3/9] SPDX headers"

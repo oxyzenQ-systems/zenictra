@@ -35,6 +35,7 @@ inventory — one law, one line, one gate.
 | The stable/nightly boundary: the root lane never enters the nightly path | The detached ebpf workspace; `build.rs`'s nested lane is the only crossing, and it is env-cleaned and pinned |
 | Version mirror: root Cargo.toml version == ebpf version; MSRV == the stable pin | gate-keepers section 4 |
 | File modes: 644 everywhere, 755 only for shell scripts with shebangs | gate-keepers section 2 |
+| The python estate is source, never bytecode (no `__pycache__`, no `.pyc` in the tracked set) | .gitignore (the zylaxion rule) + gate-keepers section 2 (the tracked-bytecode sweep) |
 | SPDX headers on every code/config/doc file | gate-keepers section 3 |
 | Manifests name this tree (package names, bin name, repository URL) | gate-keepers section 5 |
 | Lowercase zenictra everywhere (the ZENICTRA_* identifier family excepted) | gate-keepers section 6 |

@@ -299,3 +299,96 @@ below the 6.6 floor the battery itself enforces):
   6.11.0), and all twenty-two proofs ran green locally before the
   push (the timings ride the continuation section). The lane in CI
   stays the recorded verdict.
+
+## The re-verification (2026-12-14): the live verdict re-proven, the bytecode residue hunted
+
+A fresh session re-ran the owner's three mandates as a verification
+pass (the "works or gimmick" question, asked again before the owner
+ever touches a local machine), against the standing head `99f1f1d`:
+
+- The gitconfig identity was re-checked first, as the session law
+  demands: the sandbox carried "Z User" / z@container again (the
+  session resets it), fixed to rezky_nightky (oxyzenQ) /
+  130107241+oxyzenQ@users.noreply.github.com before any work.
+- The live fleet, queried from the GitHub API before any change:
+  THIRTEEN of thirteen lanes GREEN on the standing head - CI
+  (49243425823), CodeQL (49243425784), Cross-Arch Parity arm64
+  (49243425861), Fuzz (49243425862), Gate-keepers (49243425813),
+  Kani (49243425950), Miri (49243425812), Proof (49243425844),
+  Reproducible Release Chain (49243425888), Resource Contract
+  (49243425912), Security Audit (49243425820), Supermassive
+  (49243425917), Supermassive E2E (49243425854).
+- The Proof lane's log re-read from the downloaded archive, not
+  from memory: PROOF-VERDICT: PASS (29 probe(s), 0 skipped) - the
+  bubble renders (5024 px changed in the anchored region, the 80x80
+  bubble at the 24 px margin), F8 hides it (0 px differ from
+  baseline), the tap delivers 10/10 letters with the per-key
+  latency measured, the burst rides 60/60 with zero drops, the
+  lifecycle, the drain, and the no-residue checks all green. The
+  independent-2 verdict holds under re-verification: not a gimmick.
+- The pricing and contact parity re-measured: the tier tables in
+  both COMMERCIAL_LICENSE.md files match cell for cell ($1,899 /
+  $2,199 / $19,999 / $79,999 OR $129,999 one-time +
+  $25,999.80/year maintenance), and both support lanes ride the
+  same two doors (opencollective.com/oxyzenQ-systems,
+  oxyzenQ@proton.me). No drift.
+- The standing deferrals re-read and re-affirmed: the IP-EVIDENCE
+  and logo estate still needs the owner's own creative assets (an
+  empty scaffold would be theater), sm_ux still has no palette
+  layer to audit (the CLI is five verbs), and the provenance-words
+  generator still rides signature machinery this tree does not
+  carry. Skipping them remains the honest shape.
+
+The hunt then audited the standing head's own tree - and found the
+residue every standing gate had missed: FOURTEEN .pyc files under
+scripts/resource-contract/__pycache__/ and
+scripts/supermassive/__pycache__/, committed by the ledger commit
+itself (99f1f1d, the very commit that declared the lane's first
+full green). The failure chain, named honestly:
+
+1. .gitignore carried no __pycache__/.pyc rule - the one line
+   zylaxion's tree has carried since its own engine landed ("the
+   supermassive engine is source, never bytecode"), the parity
+   gap this estate's audit had never measured.
+2. The spawn-side PYTHONDONTWRITEBYTECODE guard (gate-keepers.sh,
+   bootstrap-ebpf.sh) only stops interpreters the gates themselves
+   spawn from leaving bytecode beside them - it cannot see files a
+   previous session's python runs already wrote and a later
+   `git add -A` swept in.
+3. The language sweep skips binary files by design ("binary
+   artifact, not language") - correct for its law, blind for this
+   one.
+4. No gate swept the tracked set for bytecode. The residue rode
+   the fleet's greenest commit unnoticed.
+
+The fix (one unit, one commit, no over-engineering):
+
+1. The fourteen .pyc files removed from the tracked set (git rm,
+   both __pycache__ directories whole).
+2. .gitignore gains the zylaxion rule verbatim in spirit:
+   __pycache__/ and *.pyc ignored, the same comment shape, the
+   engine estate's own words.
+3. gate-keepers.sh section 2 - the section that already owns the
+   tracked-file shape law - gains the tracked-bytecode sweep: any
+   __pycache__ path or .pyc file in `git ls-files` fails the
+   section. No section renumbering: every RULES.md row and every
+   workflow reference to "gate-keepers section N" stays valid.
+4. RULES.md gains the law row (one law, one line, one enforcement
+   seat); this dated record and the CHANGELOG carry the sync.
+
+The sweep's own A/B, run for real in this session before the
+removal was staged: RED on the standing head (fourteen findings,
+one per residue file - the exact failure the sweep was armed
+against), GREEN after the removal (zero findings). The gate is
+proven against the failure it was built from, not just against a
+clean tree.
+
+Honest limits of this session's local lane: the sandbox rides
+kernel 5.10.134 (below the 6.6 floor - the runtime battery refuses
+by design, as it must) and carries no sudo, so the runtime proof
+lanes stay CI's verdict; and the product source is untouched by
+this change (zero delta on the shipped binary - the change rides
+.gitignore, the gate script, and docs), so the benchmark law's A/B
+is answered by the fleet itself re-proving the datapath on the
+push, the estate's standing precedent. The push's fleet verdict
+rides the ledger commit below.

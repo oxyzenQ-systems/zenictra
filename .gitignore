@@ -34,3 +34,7 @@ agent-ctx/
 # Session-local backup scratch (observed in the initial scaffold
 # session; ignored defensively)
 /.git.sha1-backup/
+
+# Python bytecode (the engine estate is source, never bytecode)
+__pycache__/
+*.pyc
