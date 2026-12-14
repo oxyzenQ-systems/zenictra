@@ -11,9 +11,9 @@ CONTRACT between those poles:
 
   - a keyed letter change is a dirty frame (cells > 0);
   - an idle pair is a clean frame (cells == 0 — no flicker);
-  - density stays inside the render shape (a filled bubble is a
-    minority of the region — the 80x80 bubble inside the sampled
-    area), never a smear across the screen;
+  - density stays inside the render shape (the planted five-bubble
+    row is a minority of the sampled window), never a smear across
+    the screen;
   - entropy > 0 (structured content, not a flat fill);
   - the update cadence tracks the injected keys (no dropped renders).
 
@@ -44,9 +44,16 @@ from pr_png import read_png  # noqa: E402
 from pr_window import _PlayerReader  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 
-# The sampled window: the top-left corner where the bubble anchors
-# (top-left anchored, the 24 px margin — the spike's own shape).
-SAMPLE_W = 160
+# The sampled window: the planted row (supermassive-test.py's
+# MASS_CONFIG) parks five tap bubbles along y = 560, x = 100..388;
+# the window covers them all with ring-and-brighten headroom. The
+# layout and this window are one contract - change them together.
+# (The M1 shape sampled the top-left corner where the retired spike
+# anchored; the M2 scene plants the movement square elsewhere and
+# the first M2 run read a flat empty window for every frame.)
+SAMPLE_X0 = 80
+SAMPLE_Y0 = 500
+SAMPLE_W = 320
 SAMPLE_H = 160
 
 
@@ -65,13 +72,13 @@ def _region_metrics(base: str, other: str) -> tuple[int, float, float]:
     """(dirty cells, density, entropy) over the sampled region."""
     w, h, bpp, rows = read_png(other)
     bw, bh, _, brows = read_png(base)
-    region_w = min(SAMPLE_W, w, bw)
-    region_h = min(SAMPLE_H, h, bh)
+    region_w = max(0, min(SAMPLE_W, w - SAMPLE_X0, bw - SAMPLE_X0))
+    region_h = max(0, min(SAMPLE_H, h - SAMPLE_Y0, bh - SAMPLE_Y0))
     changed = 0
     total = region_w * region_h
     hist = [0] * 16
-    for y in range(region_h):
-        for x in range(region_w):
+    for y in range(SAMPLE_Y0, SAMPLE_Y0 + region_h):
+        for x in range(SAMPLE_X0, SAMPLE_X0 + region_w):
             if rows[y][x] != brows[y][x]:
                 changed += 1
             px = rows[y][x]
@@ -126,19 +133,20 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
             (base_changed, base_density, base_ent) = _region_metrics(base, base)
             led.pass_row(
                 "the baseline decodes and samples",
-                f"region {SAMPLE_W}x{SAMPLE_H} over the anchored corner",
+                f"region {SAMPLE_W}x{SAMPLE_H} at ({SAMPLE_X0}, {SAMPLE_Y0}) "
+                "over the planted row",
             )
 
-            codes = _letter_codes()
+            codes = [16, 17, 18, 19, 20]  # q..t - the planted row
             dirty_frames = 0
             cadence_hits = 0
             densities: list[float] = []
             entropies: list[float] = []
-            for i in range(5):
+            for i, code in enumerate(codes):
                 t0 = time.monotonic()
-                injector.press(codes[(i * 7) % len(codes)])
+                injector.press(code)
                 reader.await_letter(
-                    _expect_letter(codes[(i * 7) % len(codes)]),
+                    _expect_letter(code),
                     since=t0, timeout=2.0,
                 )
                 time.sleep(0.35)  # the frame lands
