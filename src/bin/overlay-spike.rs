@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
-//! The overlay spike — the layer-shell bubble, standalone, on the
-//! owner's KDE Wayland desktop (night-init-engine-2, task 3).
+//! The overlay spike — the layer-shell SCENE, standalone, on the
+//! owner's KDE Wayland desktop (night-init-engine-2, task 3; the M2
+//! switch keeps the lane, the single bubble grew into the scene).
 //!
 //! Deliberately separate from the eBPF lane: this binary proves the
 //! compositor-protocol problem (layer-shell, shm rendering, the
@@ -11,15 +12,18 @@
 //!
 //!     zenictra-overlay-spike
 //!
-//! The sequence it walks (timed, self-reporting):
+//! The sequence it walks (timed, self-reporting), on the DEFAULT
+//! layout (no config file is read or planted — the spike proves the
+//! protocol, not the configuration):
 //!
-//!   1. connect, surface up (Top layer, anchored top-left, margin,
-//!      exclusive_zone(-1), no keyboard interactivity, EMPTY input
-//!      region — clicks land on whatever is below);
-//!   2. show the bubble with "A" for 3 seconds;
-//!   3. hide it for 2 seconds (the bubble vanishes, the surface
+//!   1. connect, surface up (Top layer, anchored to the whole
+//!      output, exclusive_zone(-1), no keyboard interactivity, EMPTY
+//!      input region — clicks land on whatever is below), every
+//!      default bubble visible;
+//!   2. visible for 3 seconds;
+//!   3. hidden for 2 seconds (the buffer detaches, the surface
 //!      stays);
-//!   4. show it again for 3 seconds;
+//!   4. visible again for 3 seconds;
 //!   5. a clean destroy + flush, then exit 0.
 //!
 //! On any display-server break (compositor gone, protocol error) the
@@ -29,7 +33,9 @@
 
 use std::time::{Duration, Instant};
 
-use zenictra::overlay::bubble::{Bubble, BubbleError};
+use zenictra::config::Config;
+use zenictra::overlay::bubble::BubbleError;
+use zenictra::overlay::scene::Scene;
 
 fn main() {
     match run() {
@@ -45,37 +51,42 @@ fn main() {
 }
 
 fn run() -> Result<(), BubbleError> {
-    let mut bubble = Bubble::connect()?;
+    // The default layout, never the config file: the spike's side
+    // effects end at its own surface.
+    let config = Config::default_config();
+    let mut scene = Scene::connect(&config)?;
     println!(
-        "overlay spike: connected, layer surface up (Top, top-left anchor, \
-              click-through, exclusive_zone -1)"
+        "overlay spike: connected, layer surface up (Top, whole-output anchor, \
+              click-through, exclusive_zone -1), {} bubbles live on a {}x{} canvas",
+        scene.bubble_count(),
+        scene.width(),
+        scene.height()
     );
 
-    // Phase 1: show "A" for 3 seconds.
-    bubble.show('A')?;
-    println!("overlay spike: the bubble shows 'A' for 3 s — check the desktop");
-    dispatch_for(&mut bubble, Duration::from_secs(3))?;
+    // Phase 1: visible for 3 seconds.
+    println!("overlay spike: the scene shows for 3 s — check the desktop");
+    dispatch_for(&mut scene, Duration::from_secs(3))?;
 
-    // Phase 2: hide for 2 seconds.
-    bubble.hide()?;
-    println!("overlay spike: the bubble is hidden for 2 s — it should be gone");
-    dispatch_for(&mut bubble, Duration::from_secs(2))?;
+    // Phase 2: hidden for 2 seconds.
+    scene.set_hidden(true)?;
+    println!("overlay spike: the scene is hidden for 2 s — it should be gone");
+    dispatch_for(&mut scene, Duration::from_secs(2))?;
 
-    // Phase 3: show again for 3 seconds.
-    bubble.show('A')?;
-    println!("overlay spike: the bubble shows 'A' again for 3 s");
-    dispatch_for(&mut bubble, Duration::from_secs(3))?;
+    // Phase 3: visible again for 3 seconds.
+    scene.set_hidden(false)?;
+    println!("overlay spike: the scene shows again for 3 s");
+    dispatch_for(&mut scene, Duration::from_secs(3))?;
 
     Ok(())
 }
 
 /// Dispatch compositor events until `span` has elapsed (the spike's
 /// clock; also the lane that observes `closed` and disconnects).
-fn dispatch_for(bubble: &mut Bubble, span: Duration) -> Result<(), BubbleError> {
+fn dispatch_for(scene: &mut Scene, span: Duration) -> Result<(), BubbleError> {
     let deadline = Instant::now() + span;
     loop {
-        bubble.flush()?;
-        if bubble.is_closed() {
+        scene.flush()?;
+        if scene.is_closed() {
             return Err(BubbleError::Closed);
         }
         let remaining = deadline.saturating_duration_since(Instant::now());
@@ -85,14 +96,14 @@ fn dispatch_for(bubble: &mut Bubble, span: Duration) -> Result<(), BubbleError> 
         let ms = i32::try_from(remaining.as_millis().min(i32::MAX as u128)).unwrap_or(i32::MAX);
         // One poll over the compositor socket with the remaining time:
         // readable events dispatch now, the timeout walks the clock.
-        let mut fds = [nix_poll_fd(bubble.socket_fd())];
+        let mut fds = [nix_poll_fd(scene.socket_fd())];
         match nix::poll::poll(&mut fds, nix::poll::PollTimeout::from(ms_max(ms))) {
             Ok(_) => {
                 if fds[0]
                     .revents()
                     .is_some_and(|f| f.intersects(nix::poll::PollFlags::POLLIN))
                 {
-                    bubble.read_socket()?;
+                    scene.read_socket()?;
                 }
             }
             Err(nix::errno::Errno::EINTR) => {}

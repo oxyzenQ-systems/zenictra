@@ -343,6 +343,31 @@ impl Scene {
         std::mem::take(&mut self.state.drops)
     }
 
+    /// Hide the whole scene: the buffer detaches and the surface
+    /// presents nothing (the M0 spike's hide phase, the diagnostic
+    /// lane's eyes-off mode). `set_hidden(false)` repaints.
+    pub fn set_hidden(&mut self, hidden: bool) -> Result<(), BubbleError> {
+        if self.state.closed {
+            return Err(BubbleError::Closed);
+        }
+        if self.state.hidden == hidden {
+            return Ok(());
+        }
+        self.state.hidden = hidden;
+        if hidden {
+            self.state.surface.attach(None, 0, 0);
+            self.state.surface.commit();
+            self.conn
+                .flush()
+                .map_err(|e| BubbleError::Disconnected(e.to_string()))
+        } else {
+            self.state.repaint()?;
+            self.conn
+                .flush()
+                .map_err(|e| BubbleError::Disconnected(e.to_string()))
+        }
+    }
+
     /// True when the compositor closed the surface (or the
     /// connection died) — the caller's shutdown verdict.
     pub fn is_closed(&self) -> bool {
@@ -426,6 +451,8 @@ struct SceneState {
     /// The edit flag (the ring color and the input region both ride
     /// it).
     edit_mode: bool,
+    /// The hidden flag (the buffer detaches; presentation stops).
+    hidden: bool,
     style: SceneStyle,
 }
 
@@ -544,6 +571,7 @@ impl SceneState {
             drops: Vec::new(),
             pointer: None,
             edit_mode: false,
+            hidden: false,
             style,
         })
     }
@@ -562,9 +590,10 @@ impl SceneState {
 
     /// Render the scene and present it. Legal any time after the
     /// first configure (before it, this is a no-op — the configure
-    /// handler calls back).
+    /// handler calls back). While hidden, a repaint only refreshes
+    /// the buffer — presentation stays off until `set_hidden(false)`.
     fn repaint(&mut self) -> Result<(), BubbleError> {
-        if !self.configured || self.closed {
+        if !self.configured || self.closed || self.hidden {
             return Ok(());
         }
         self.ensure_buffer()?;
