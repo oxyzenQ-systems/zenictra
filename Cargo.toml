@@ -75,3 +75,48 @@ wayland-backend = "0.3"
 [[bin]]
 name = "zenictra-overlay-spike"
 path = "src/bin/overlay-spike.rs"
+
+# ── the release contract and its alias profiles (night-infra-1, the
+#    zylaxion profile estate ported) ─────────────────────────────
+#
+# [profile.release] is the shipping optimization tier every release
+# leg inherits (release.yml, the reproducible recipe, the aliases).
+# The zylaxion posture, ported whole: fat LTO + codegen-units 1
+# cross-crate-inline and GC across the aya/clap/wayland boundaries
+# the thin tier keeps sealed, shrinking both the shipped binary and
+# the text pages the resident player faults in — with strip
+# carrying the final size cut. Same opt-level tier, no rustflags
+# change: the release-parity contract reads -C tokens, and every
+# build shape inherits this file.
+[profile.release]
+opt-level = 3
+debug = false
+strip = true
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+overflow-checks = false
+incremental = false
+
+# The host-CPU dev profile backing the `cargo pro-native-gnu` alias
+# (.cargo/config.toml [alias]). Inherits release unchanged — the
+# alias injects -C target-cpu=native, so the binary is the same
+# optimization tier as the release package, tuned to the build host.
+# Own profile dir keeps the artifact in
+# target/x86_64-unknown-linux-gnu/pro-native-gnu/, never clobbering
+# a release-shape build.
+[profile.pro-native-gnu]
+inherits = "release"
+
+# The arch-baseline release profiles backing the
+# `cargo pro-linux-amd64-v3-gnu` / `pro-linux-amd64-v4-gnu` aliases.
+# Inherits release unchanged — the alias injects -C target-cpu and
+# the -Wl,-z,now full-RELRO token; the optimization tier is the
+# release contract release.yml's matrix ships. Own profile dirs keep
+# the artifacts isolated, never clobbering each other or a plain
+# release build.
+[profile.pro-linux-amd64-v3-gnu]
+inherits = "release"
+
+[profile.pro-linux-amd64-v4-gnu]
+inherits = "release"

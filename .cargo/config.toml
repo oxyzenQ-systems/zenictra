@@ -1,0 +1,125 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+# zenictra cargo configuration — the zylaxion alias lineage, the
+# night-infra-1 port (the owner's pro- family naming law; glibc is
+# the only libc any alias targets).
+#
+# Alias grammar: every build path starts from "pro-", shaped
+# pro-(os)-(arch)-(cpu)-libc. The live shapes:
+#
+#   pro-native-gnu            host CPU, dynamic glibc (desktop dev)
+#   pro-linux-amd64-gnu       portable x86_64 baseline, dynamic glibc
+#   pro-linux-amd64-v3-gnu    x86-64-v3 tier, dynamic glibc
+#   pro-linux-amd64-v4-gnu    x86-64-v4 tier, dynamic glibc
+#
+# The build-from-source law (the zylaxion night-dragon-maintenance-3
+# standard, ported): every script lane that builds the product rides
+# a named, parity-checked alias — never a bare `cargo build
+# --release`. The parity contract between these aliases and the
+# release matrix is held by scripts/gates/check-release-parity.sh,
+# which compares the -C codegen tokens (the target-cpu tier AND the
+# full-RELRO hardening token) against .github/workflows/release.yml.
+#
+# The estate-honest difference from the zylaxion shape: zenictra
+# carries no compile-time build-label subsystem (no src/info/build.rs
+# env! reader, no Build: line in -V), so these aliases carry NO
+# env.ZENICTRA_BUILD stamp — the parity contract here is the -C
+# token set, nothing else. The label law is zylaxion's answer to a
+# question zenictra has not asked yet.
+#
+# The x86-64-v3/v4 tiers are the two legs of the release matrix
+# (release.yml): a local `cargo pro-linux-amd64-v3-gnu` reproduces
+# the release artifact's optimization tier exactly (minus the -D
+# warnings lint token the release lane adds via matrix env — a
+# local build has no business failing on warnings — and the
+# reproducibility remap prefixes that ride the release recipe's
+# RUSTFLAGS channel). The pro-native-gnu shape is the desktop dev
+# tier: the host's own CPU, never a shipping shape. The
+# pro-linux-amd64-gnu baseline is the below-v3 fallback the
+# installer builds when a host carries no v3 flags — honest about
+# being below the release matrix's floor.
+#
+# No file-level rustflags, and no [target.*] rustflags table either:
+# each alias carries its -C tokens as per-invocation --config
+# build.rustflags overrides (a global [build] mutation would leak
+# into plain `cargo build`). The target-level shadow trap
+# (target.rustflags silently ignoring build.rustflags) cannot fire
+# here by construction — this file defines no [target.*] rustflags.
+#
+# Backing profiles live in the root Cargo.toml
+# ([profile.pro-native-gnu] and the [profile.pro-linux-amd64-*]
+# blocks) — each inherits [profile.release] unchanged, so every
+# alias binary is the release optimization tier and lands in its own
+# target/ directory, never clobbering another shape or the plain
+# target/release/ a bare dev build owns.
+[alias]
+# Host-CPU native glibc build (the dev tier). Compiles for the exact
+# host CPU (-C target-cpu=native), dynamic linking, full release
+# optimization tier. Lands in
+# target/x86_64-unknown-linux-gnu/pro-native-gnu/zenictra (own
+# profile dir — a native build never clobbers
+# target/x86_64-unknown-linux-gnu/release/zenictra).
+pro-native-gnu = [
+  "build",
+  "--profile",
+  "pro-native-gnu",
+  "--target",
+  "x86_64-unknown-linux-gnu",
+  "--config",
+  "build.rustflags=[\"-C\",\"target-cpu=native\",\"-C\",\"link-arg=-Wl,-z,now\"]",
+]
+
+# The portable baseline gnu shape (no CPU floor): the release
+# optimization tier on the shipping triple, runnable on every
+# x86_64 host. Below the release matrix's v3 floor — the shape
+# scripts/package/install-on-my-machine.sh builds when the host
+# carries no v3 flags. With --target the binary lands in
+# target/x86_64-unknown-linux-gnu/release/zenictra, isolated from
+# any native-profile build.
+pro-linux-amd64-gnu = [
+  "build",
+  "--release",
+  "--target",
+  "x86_64-unknown-linux-gnu",
+]
+
+# ── the arch-baseline release aliases (the zylaxion pro-linux
+#    lineage, night-infra-1 port) ─────────────────────────────────
+#
+# Owner contract: `cargo pro-linux-amd64-v3-gnu` /
+# `pro-linux-amd64-v4-gnu` compile the EXACT release shapes
+# release.yml ships (the two gnu legs, the only legs the matrix
+# has). Each alias carries its own profile so the two artifacts
+# land in separate target dirs and never clobber each other or a
+# plain release build.
+#
+# The rustflags ride via --config build.rustflags (a
+# per-invocation override, never a global [build] mutation — plain
+# `cargo build` stays untouched). The -D warnings lint token is
+# deliberately OUT of the aliases (a local build has no business
+# failing on warnings); the parity contract between these aliases
+# and the release matrix is held by
+# scripts/gates/check-release-parity.sh, which compares the full
+# -C token set — the codegen tokens AND the full-RELRO hardening
+# token (-Wl,-z,now: GOT resolved eagerly, mapped read-only before
+# main; the glibc dynamic-binary hardening posture the release
+# legs ship).
+pro-linux-amd64-v3-gnu = [
+  "build",
+  "--profile",
+  "pro-linux-amd64-v3-gnu",
+  "--target",
+  "x86_64-unknown-linux-gnu",
+  "--config",
+  "build.rustflags=[\"-C\",\"target-cpu=x86-64-v3\",\"-C\",\"link-arg=-Wl,-z,now\"]",
+]
+pro-linux-amd64-v4-gnu = [
+  "build",
+  "--profile",
+  "pro-linux-amd64-v4-gnu",
+  "--target",
+  "x86_64-unknown-linux-gnu",
+  "--config",
+  "build.rustflags=[\"-C\",\"target-cpu=x86-64-v4\",\"-C\",\"link-arg=-Wl,-z,now\"]",
+]
