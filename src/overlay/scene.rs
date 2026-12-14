@@ -350,6 +350,15 @@ impl Scene {
             return Ok(());
         }
         self.state.edit_mode = edit;
+        // The flag lives TWICE by design - once in the state (the
+        // input region and the resize path), once in the style
+        // snapshot the pure renderer reads for the ring color - and
+        // the FIRST M2 push wired only the state half: the markers
+        // printed, the input region flipped, and the ring never
+        // brightened (the window battery's F8 row caught it live;
+        // the pure tests could not, they set the style field by
+        // hand). One setter, both flags, always.
+        self.state.style.edit_mode = edit;
         self.state.apply_input_region()?;
         self.state.repaint()?;
         self.conn
