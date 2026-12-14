@@ -99,6 +99,12 @@ jobs:
           # wall on the family's first full run). Every leg its own
           # runner, its own cap, its own named verdict.
           - name: floor-verdict-laws (the 13 boundary cells, one harness each)
+            # The retired exception's seat, kept at the owner's own
+            # number: the per-cell reshape carried this leg back under
+            # the twelve-minute wall it was once carved out past (and
+            # the field's presence keeps the timeout expression's
+            # matrix type honest for actionlint).
+            timeout: 12
             args: >-
               --harness ebpf::kani_proofs::proofs::floor_verdict_cell_4_0
               --harness ebpf::kani_proofs::proofs::floor_verdict_cell_5_9
