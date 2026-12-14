@@ -4,9 +4,12 @@
 #
 # Dragon Guard - Kani (night-independent-3): the proven-laws lane.
 # The bounded-model-checking verifier compiles the pure law harnesses
-# in src/ebpf/kani_proofs.rs — eight of them across three families —
-# and proves each invariant over the WHOLE reachable input space, not
-# a sampled slice of it. Unit tests sample; this lane quantifies.
+# in src/ebpf/kani_proofs.rs - twenty-two of them across the matrix's
+# five legs - and proves each invariant, not a sampled slice of it.
+# Unit tests sample; this lane quantifies or, where the law is a
+# concrete boundary cell, it proves the cell whole: the floor corpus
+# rides ONE HARNESS PER CELL (a literal release, literal numbers), so
+# the pointer model meets neither a corpus array nor a byte index.
 #
 # The laws the lane proves (each named in the harness module's own
 # doc): the 6.6 kernel floor verdict equals the numeric (major, minor)
@@ -29,15 +32,18 @@
 # stack needs no host headers.
 #
 # Solver-boundedness is a design law here, not a hope: the harnesses
-# carry NO format! machinery at all (the corpus-index pattern - the
-# whole symbolic string space walks as concrete corpus entries), and
-# the micro-matrix split gives every family its own runner, its own
-# verifier compile, and its own twelve-minute cap - the measured
-# shape after the family's first full run (the four-harness floor
-# leg rode its cold compile past the wall; the split is the zylaxion
-# night-frontier-Z7 lesson landed here). A leg that outmeasures its
-# cap still goes red - the honest signal that a reshape regressed
-# the verifier.
+# carry NO format! machinery at all, and the floor corpus walks as
+# one harness per cell - the corpus-array shape (one harness
+# iterating the cells, its helpers reading the corpus strings by
+# byte index) outmeasured every cap it was given across nine rounds
+# (the zylaxion string lesson landed at the end: the array iteration
+# and the panic-capable index reads multiply the pointer model's
+# search state; the per-cell legs ride the same twelve-minute cap as
+# every other family). The micro-matrix split gives every family its
+# own runner, its own verifier compile, and its own named verdict -
+# the split is the zylaxion night-frontier-Z7 lesson landed here. A
+# leg that outmeasures its cap still goes red - the honest signal
+# that a reshape regressed the verifier.
 #
 # The loom verdict (the other half of the proven-datapath pitch,
 # answered honestly, the zylaxion shape kept): NO loom. The
@@ -73,14 +79,14 @@ jobs:
   kani:
     name: prove ${{ matrix.family.name }}
     runs-on: ubuntu-24.04
-    # A cap, not a speed claim — the owner's hard number: twelve
-    # minutes per leg, no compromise, with the ONE measured exception:
-    # the floor-verdict leg walks 13 concrete releases through the
-    # verdict function and measured 12m16s on its first concrete run
-    # (killed AT the line, the solver's tail unproven) — its cap is
-    # twenty minutes, the measured record plus headroom, named here.
-    # The proofs are bounded by construction (the harnesses' own
-    # input domains).
+    # A cap, not a speed claim - the owner's hard number: twelve
+    # minutes per leg, no compromise. The ONE measured exception is
+    # RETIRED: the floor-verdict leg's thirty-minute carve-out
+    # measured the corpus-array walk that no longer exists (the
+    # corpus rides one harness per cell now, so the deep leg carries
+    # the same seconds-scale shape as every green family). The
+    # proofs are bounded by construction (the harnesses' own input
+    # domains).
     timeout-minutes: ${{ matrix.family.timeout || 12 }}
     strategy:
       fail-fast: false
@@ -92,13 +98,26 @@ jobs:
           # four harnesses rode that compile past the twelve-minute
           # wall on the family's first full run). Every leg its own
           # runner, its own cap, its own named verdict.
-          - name: floor-verdict-laws (the 13-release corpus, the deep leg)
-            timeout: 30
+          - name: floor-verdict-laws (the 13 boundary cells, one harness each)
             args: >-
-              --harness ebpf::kani_proofs::proofs::floor_verdict_matches_the_numeric_law
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_4_0
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_5_9
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_6_0
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_6_1
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_6_5
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_6_59
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_6_6
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_6_7
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_6_9
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_7_0
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_8_9
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_9_9
+              --harness ebpf::kani_proofs::proofs::floor_verdict_cell_6_6_1
           - name: floor-two-digit-laws (the two-digit boundary cells)
             args: >-
-              --harness ebpf::kani_proofs::proofs::floor_verdict_reads_two_digit_minors
+              --harness ebpf::kani_proofs::proofs::two_digit_cell_6_59
+              --harness ebpf::kani_proofs::proofs::two_digit_cell_6_60
+              --harness ebpf::kani_proofs::proofs::two_digit_cell_6_61
           - name: floor-parse-laws (the rc suffix and the digit parse)
             args: >-
               --harness ebpf::kani_proofs::proofs::rc_suffix_never_moves_a_verdict

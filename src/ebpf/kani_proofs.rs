@@ -27,11 +27,19 @@
 //! verifier compiles is the same one every lane runs, so the kani job
 //! carries the same eBPF bootstrap the ci.yml lanes do.
 //!
-//! Solver-boundedness (the zylaxion string lesson, applied): every
-//! symbolic string this lane walks is a one- or two-digit release
-//! component, so the Display digit walk the verifier unrolls stays
-//! inside seconds-scale measurement; no harness hands the solver an
-//! unbounded string.
+//! Solver-boundedness (the zylaxion string lesson, applied twice):
+//! every symbolic string this lane walks is a one- or two-digit
+//! release component, so the Display digit walk the verifier
+//! unrolls stays inside seconds-scale measurement; and the floor
+//! corpus rides ONE HARNESS PER CELL - a literal release, literal
+//! numbers, no corpus array, no byte indexing in a harness body.
+//! The corpus-array walk this replaces (one harness iterating the
+//! cells, its helpers reading release.as_bytes()[0]/[2]/[3]) was
+//! the lane's measured wall: the array iteration and the
+//! panic-capable index reads multiply their search state through
+//! the verifier's pointer model, and the legs outmeasured every
+//! cap they were given (twelve, twenty, and thirty minutes, nine
+//! rounds). Same coverage, one verdict per cell.
 
 #[cfg(kani)]
 mod proofs {
@@ -53,83 +61,131 @@ mod proofs {
             || code == KEY_F8
     }
 
-    /// The concrete release corpus the floor laws walk: every
-    /// (major 4..=9, minor 0..=9) pair as a CONCRETE string, indexed
-    /// symbolically. Solver-boundedness is the design law (the
-    /// family's first measurement round outmeasured its cap on the
-    /// format! machinery - the digit walk inside Display is what the
-    /// The boundary-exhaustive corpus the floor law walks: EVERY cell
-    /// of the verdict's boundary semantics, as a CONCRETE string
-    /// indexed symbolically - below the floor on every flank (4.x,
-    /// 5.x, 6.0-6.5, the two-digit 6.59), at the floor (6.6), above
-    /// it (6.7, 6.9, 7.0, 8.9, 9.9), and the superseded 6.1. The
-    /// measurement history is the honesty here: the full 60-pair
-    /// corpus and the format! construction both outmeasured the cap
-    /// (the solver materializes each corpus element as its own
-    /// symbolic string), so the corpus carries the boundary cells -
-    /// the cells the numeric law's verdict actually turns at - and
-    /// the unit suite pins the interior cells by sample.
-    const RELEASE_CORPUS: [&str; 13] = [
-        "4.0", "5.9", "6.0", "6.1", "6.5", "6.59", "6.6", "6.7", "6.9", "7.0", "8.9", "9.9",
-        "6.6.1",
-    ];
-
-    fn corpus_major(release: &str) -> u32 {
-        (release.as_bytes()[0] - b'0') as u32
-    }
-
-    fn corpus_minor(release: &str) -> u32 {
-        let bytes = release.as_bytes();
-        u32::from(bytes[2] - b'0') * 10 + u32::from(bytes[3] - b'0')
-    }
-
-    /// The kernel floor law over the boundary corpus: the verdict
-    /// admits exactly the releases at or above the 6.6 LTS floor -
-    /// every boundary cell, quantified; the interior cells ride the
+    /// One boundary cell of the 6.6 floor law: the verdict of ONE
+    /// concrete release against the numeric law over its written
+    /// (major, minor). The measurement history is the honesty here
+    /// (the ledger's nine rounds, the standing item closed): the
+    /// corpus-array walk - one harness iterating the cells, its
+    /// helpers reading release.as_bytes()[0]/[2]/[3] - was the
+    /// solver's wall, and the walk's byte helpers were also
+    /// panic-shaped outside their own corpus (a three-char cell
+    /// reads bytes[3] out of bounds; a "6.6.1" cell reads the dot
+    /// and underflows). One harness per cell, a literal release,
+    /// literal numbers, a static assert message: no corpus array,
+    /// no byte indexing, nothing for the pointer model to
+    /// multiply. Same coverage - every boundary cell the numeric
+    /// law's verdict turns at - and the interior cells ride the
     /// unit suite's pins.
-    #[kani::proof]
-    fn floor_verdict_matches_the_numeric_law() {
-        // The corpus walks by CONCRETE iteration: every entry is a
-        // concrete string, every scan a concrete proof the solver
-        // unrolls in nanoseconds. The symbolic-index shape forced the
-        // solver to reason over the corpus contents as fully symbolic
-        // bytes - the measurement that outlasted three honest fixes
-        // (the corpus, the flattening, the borrow) before this one
-        // landed. Same coverage: every corpus entry, every law.
-        for release in RELEASE_CORPUS {
-            let admits = kernel_floor_verdict(Some(release)).is_none();
-            let (major, minor) = (corpus_major(release), corpus_minor(release));
-            let meets = (major, minor) >= (6, 6);
-            assert!(
-                admits == meets,
-                "the floor verdict must equal the numeric law"
-            );
-            // The superseded night-independent-1 floor is a pinned
-            // refusal under the new law (the compatibility record's
-            // history entry).
-            if (major, minor) == (6, 1) {
-                assert!(kernel_floor_verdict(Some(release)).is_some());
+    macro_rules! floor_verdict_cell {
+        ($(#[$doc:meta])* $name:ident, $release:literal, $major:literal, $minor:literal) => {
+            $(#[$doc])*
+            #[kani::proof]
+            fn $name() {
+                let admits = kernel_floor_verdict(Some($release)).is_none();
+                let meets = ($major, $minor) >= (6, 6);
+                assert!(
+                    admits == meets,
+                    "the floor verdict must equal the numeric law"
+                );
             }
-        }
+        };
     }
 
-    /// The two-digit boundary corpus: the cells the two-digit law's
-    /// verdict turns at - 6.59 refuses, 6.60 and 6.61 admit (the
-    /// boundary sits at the parsed minor 6, two digits or one).
-    const TWO_DIGIT_CORPUS: [&str; 3] = ["6.59", "6.60", "6.61"];
+    floor_verdict_cell!(
+        /// The below-floor major flank: 4.x refuses.
+        floor_verdict_cell_4_0, "4.0", 4, 0
+    );
+    floor_verdict_cell!(
+        /// The below-floor major flank: 5.x refuses.
+        floor_verdict_cell_5_9, "5.9", 5, 9
+    );
+    floor_verdict_cell!(
+        /// The minor flank at zero: 6.0 refuses.
+        floor_verdict_cell_6_0, "6.0", 6, 0
+    );
+    floor_verdict_cell!(
+        /// The superseded night-independent-1 floor: 6.1 stays a
+        /// refusal under the 6.6 law (the compatibility record's own
+        /// history entry, now a proven cell).
+        floor_verdict_cell_6_1, "6.1", 6, 1
+    );
+    floor_verdict_cell!(
+        /// The last one-digit below-floor minor: 6.5 refuses.
+        floor_verdict_cell_6_5, "6.5", 6, 5
+    );
+    floor_verdict_cell!(
+        /// The two-digit minor reads as the whole number: 6.59
+        /// admits (minor 59 - a first-digit-only parse regression
+        /// would refuse this cell).
+        floor_verdict_cell_6_59, "6.59", 6, 59
+    );
+    floor_verdict_cell!(
+        /// The floor itself: 6.6 admits.
+        floor_verdict_cell_6_6, "6.6", 6, 6
+    );
+    floor_verdict_cell!(
+        /// One minor above the floor: 6.7 admits.
+        floor_verdict_cell_6_7, "6.7", 6, 7
+    );
+    floor_verdict_cell!(
+        /// The one-digit minor ceiling: 6.9 admits.
+        floor_verdict_cell_6_9, "6.9", 6, 9
+    );
+    floor_verdict_cell!(
+        /// The major rollover: 7.0 admits.
+        floor_verdict_cell_7_0, "7.0", 7, 0
+    );
+    floor_verdict_cell!(
+        /// The high-major flank: 8.9 admits.
+        floor_verdict_cell_8_9, "8.9", 8, 9
+    );
+    floor_verdict_cell!(
+        /// The corner cell: 9.9 admits.
+        floor_verdict_cell_9_9, "9.9", 9, 9
+    );
+    floor_verdict_cell!(
+        /// The patch-suffix shape: 6.6.1 admits as its line (6, 6) -
+        /// the minor component reads its leading digits and the
+        /// suffix never moves the number.
+        floor_verdict_cell_6_6_1, "6.6.1", 6, 6
+    );
 
-    #[kani::proof]
-    fn floor_verdict_reads_two_digit_minors() {
-        for release in TWO_DIGIT_CORPUS {
-            let bytes = release.as_bytes();
-            let minor = 10 * u32::from(bytes[2] - b'0') + u32::from(bytes[3] - b'0');
-            let admits = kernel_floor_verdict(Some(release)).is_none();
-            assert!(
-                admits == (minor >= 6),
-                "the floor verdict must follow the parsed two-digit minor"
-            );
-        }
+    /// One boundary cell of the two-digit minor law: the verdict of
+    /// ONE concrete two-digit release against its parsed whole
+    /// number. The corpus walk this replaces - bytes[2]/bytes[3]
+    /// indexing over an iterated array - was the leg's own wall:
+    /// three cells were enough to outmeasure the twelve-minute cap,
+    /// every index read a fresh dimension in the pointer model's
+    /// search space. The cells pin the same regression as before: a
+    /// parse that reads only the minor's first digit refuses a
+    /// release whose whole-number minor admits.
+    macro_rules! two_digit_minor_cell {
+        ($(#[$doc:meta])* $name:ident, $release:literal, $minor:literal) => {
+            $(#[$doc])*
+            #[kani::proof]
+            fn $name() {
+                let admits = kernel_floor_verdict(Some($release)).is_none();
+                assert!(
+                    admits == ($minor >= 6),
+                    "the floor verdict must follow the parsed two-digit minor"
+                );
+            }
+        };
     }
+
+    two_digit_minor_cell!(
+        /// The two-digit whole-number cell: 6.59 admits - minor 59
+        /// is the whole number, not its first digit.
+        two_digit_cell_6_59, "6.59", 59
+    );
+    two_digit_minor_cell!(
+        /// The two-digit floor shape: 6.60 admits (minor 60).
+        two_digit_cell_6_60, "6.60", 60
+    );
+    two_digit_minor_cell!(
+        /// The two-digit floor shape, one above: 6.61 admits.
+        two_digit_cell_6_61, "6.61", 61
+    );
 
     const RC_BARE_CORPUS: [&str; 3] = ["6.5", "6.6", "6.9"];
     const RC_SUFFIXED_CORPUS: [&str; 3] = ["6.5-rc5", "6.6-rc5", "6.9-rc5"];
