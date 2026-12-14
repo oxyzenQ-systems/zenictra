@@ -51,6 +51,7 @@ class Seat:
         self.user = user
         self.workdir: str | None = None
         self.runtime_dir: str | None = None
+        self.config_dir: str | None = None
         self.display: str | None = None
         self.sway: subprocess.Popen | None = None
         self.sway_log_path: str | None = None
@@ -62,8 +63,19 @@ class Seat:
         self.workdir = tempfile.mkdtemp(prefix="zenmass-")
         self.runtime_dir = os.path.join(self.workdir, "run")
         os.mkdir(self.runtime_dir)
+        # The session's config home (the M2 config law: the player
+        # seeds a config at spawn and the drag-save regenerates it).
+        # The engine's own HOME must never decide where that lands:
+        # the micro-VM's init runs with HOME="/" and a sudo -E spawn
+        # inherits it, which parked the config at /.config and killed
+        # every player spawn (the E2E legs' live catch). The seat
+        # owns the config home the way it owns the runtime dir —
+        # chowned with the workdir, torn down with it.
+        self.config_dir = os.path.join(self.workdir, "config")
+        os.mkdir(self.config_dir)
         subprocess.run(["chown", "-R", self.user, self.workdir], check=True, timeout=15)
         os.chmod(self.runtime_dir, 0o700)
+        os.chmod(self.config_dir, 0o700)
         # The compositor's own words, kept: a seat that dies mid-battery
         # names itself here (the runner lane has no other window into
         # sway's failure modes).
@@ -111,10 +123,15 @@ class Seat:
             return "(the sway log is gone)"
 
     def env_for(self) -> list[str]:
-        """The sudo env-assignment prefix that lands a verb on the seat."""
+        """The sudo env-assignment prefix that lands a verb on the seat.
+
+        The config home rides with the seat (never the engine's own
+        HOME): every player verb seeds or loads its bubbles from the
+        session's own config dir."""
         return [
             "sudo", "-n", "-u", self.user, "-E",
             f"XDG_RUNTIME_DIR={self.runtime_dir}",
+            f"XDG_CONFIG_HOME={self.config_dir}",
             f"WAYLAND_DISPLAY={self.display}",
         ]
 

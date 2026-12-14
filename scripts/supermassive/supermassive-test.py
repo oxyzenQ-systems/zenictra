@@ -299,6 +299,12 @@ def full(binary: str, user: str) -> int:
     # and every Popen below inherit it.
     os.environ["XDG_RUNTIME_DIR"] = runtime_dir
     os.environ["WAYLAND_DISPLAY"] = display
+    # The session's config home rides the environment too (the M2
+    # config law): the sudo -E spawns below inherit it, so the
+    # players' seeded configs and drag-saves land in the seat's own
+    # dir — never in the engine's HOME (the micro-VM init runs with
+    # HOME="/", the live E2E catch the first M2 push named).
+    os.environ["XDG_CONFIG_HOME"] = seat.config_dir
 
     # The journey walks every refusal shape and LEAVES THE TAP
     # PLANTED (the orchestration law: the seat-bound batteries after
