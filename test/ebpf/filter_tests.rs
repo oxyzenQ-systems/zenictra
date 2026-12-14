@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 // Tests for the kernel-side key filter (src/ebpf/filter.rs). The
-// observation domain is the M0 contract itself — EV_KEY keydown,
-// A-Z, F8 — and these tests pin the exact domain the kernel enforces.
+// observation domain is the M2 contract itself — EV_KEY press AND
+// release, A-Z, F8, autorepeat dying in-kernel — and these tests pin
+// the exact domain the kernel enforces.
 
 use super::*;
 
@@ -13,6 +14,20 @@ fn constants_match_the_kernel_headers() {
     assert_eq!(EV_KEY, 0x01);
     assert_eq!(KEY_F8, 66);
     assert_eq!(KEYDOWN, 1);
+    assert_eq!(KEYUP, 0);
+}
+
+#[test]
+fn presses_and_releases_pass_autorepeat_dies() {
+    // The M2 value law: a hold bubble needs BOTH halves of the key
+    // event — down (1) opens the press, up (0) closes it. Autorepeat
+    // (2) is the kernel's echo of a held key and dies here; any other
+    // value is not a key event the player asked for.
+    assert!(is_observed_value(KEYDOWN));
+    assert!(is_observed_value(KEYUP));
+    assert!(!is_observed_value(2), "autorepeat never reaches the player");
+    assert!(!is_observed_value(3));
+    assert!(!is_observed_value(-1));
 }
 
 #[test]

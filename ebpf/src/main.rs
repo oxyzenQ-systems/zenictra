@@ -15,13 +15,14 @@
 //                             The kernel reads ONLY slot 0 — the gate
 //                             is the whole cost of `off`. Introspectable
 //                             with stock bpftool.
-//   events   (RingBuf)      — the event stream: keydown records the
-//                             player drains via poll(2).
+//   events   (RingBuf)      — the event stream: press and release
+//                             records the player drains via poll(2).
 //
-// No stats map, no keymap map, no notice lane: the M0 contract names
+// No stats map, no keymap map, no notice lane: the M2 contract names
 // the control map and the ring buffer as the only kernel state, and
-// the filter (the letters A-Z plus F8) is compiled in, not written at
-// runtime — nothing observes what the tap does not name.
+// the filter (the letters A-Z plus F8, presses AND releases) is
+// compiled in, not written at runtime — nothing observes what the
+// tap does not name.
 //
 // The tap is PASSIVE by construction: a probe on the exported
 // input_event() function takes nothing away from the input path — no
@@ -88,7 +89,9 @@ pub struct KeyRingEvent {
     pub ts_us: u64,
     /// The evdev keycode (e.g. KEY_A = 30).
     pub keycode: u32,
-    /// 1 = press (the keydown-only rule filters the rest in-kernel).
+    /// 1 = press, 0 = release (the M2 value law: a hold bubble needs
+    /// both halves; autorepeat (2) never reaches the player — the
+    /// filter died in-kernel).
     pub value: u32,
 }
 
@@ -132,7 +135,7 @@ fn fentry_args(ctx: &FEntryContext) -> InputEventArgs {
 /// re-proves the whole thing at load time anyway.
 ///
 /// Filter order (cheapest early-out first, the zylaxion lesson):
-/// event type, then keydown, then the gate, then the observation
+/// event type, then value, then the gate, then the observation
 /// domain. With the gate off the whole cost is three branches.
 fn tap(a: InputEventArgs) -> i32 {
     // SAFETY: the tap body's helper calls are aya-ebpf's own unsafe
@@ -145,9 +148,10 @@ fn tap(a: InputEventArgs) -> i32 {
             return 0;
         }
 
-        // Keydown only: releases and autorepeat die here, in the
-        // kernel — the player is never woken for them.
-        if a.value != filter::KEYDOWN {
+        // Press (1) and release (0) both pass — the hold-mode
+        // contract's two halves. Autorepeat (2) and everything else
+        // dies here, in the kernel — the player is never woken for it.
+        if !filter::is_observed_value(a.value) {
             return 0;
         }
 

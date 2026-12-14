@@ -85,7 +85,8 @@ pub struct KeyRingEvent {
     pub ts_us: u64,
     /// The evdev keycode (e.g. KEY_A = 30).
     pub keycode: u32,
-    /// 1 = press (the keydown-only rule filters the rest in-kernel).
+    /// 1 = press, 0 = release (the M2 value law: both halves reach
+    /// the player; autorepeat (2) died in-kernel).
     pub value: u32,
 }
 

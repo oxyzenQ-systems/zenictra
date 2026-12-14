@@ -349,8 +349,10 @@ fn poll_loop(
 /// Render one observed event: the bubble is the product renderer, the
 /// terminal print is the M0 diagnostic lane. Letters show the bubble;
 /// F8 hides it (the provisional M0 semantics — the M2 edit mode
-/// replaces this). Keydowns only — the kernel already filtered the
-/// rest.
+/// replaces this). The tap now carries presses AND releases (the M2
+/// value law — a hold bubble needs both halves); the diagnostic lane
+/// still acts on presses only, and the release half is consumed
+/// silently here until the injection lane consumes it.
 fn render_event(
     keycode: u32,
     value: u32,

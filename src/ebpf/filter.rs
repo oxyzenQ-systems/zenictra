@@ -4,11 +4,14 @@
 //! The kernel-side key filter — the tap's observation domain,
 //! single-sourced (the same discipline `args.rs` carries).
 //!
-//! The M0 contract (README, the project contract): `EV_KEY` keydown,
-//! the letters A-Z, and F8. Nothing else. The filter is a pure
-//! function over the keycode so the userspace tests pin the exact
-//! domain the kernel enforces — the written domain and the tested
-//! domain cannot drift.
+//! The M2 contract (README, the project contract): `EV_KEY` press
+//! AND release, the letters A-Z, and F8 — autorepeat (value 2) dies
+//! in the kernel. The release half is the hold-mode contract: a hold
+//! bubble presses the button on keydown and releases it on keyup, so
+//! the tap must carry BOTH halves of the key event. The filter is a
+//! pure function over the keycode and the value so the userspace
+//! tests pin the exact domain the kernel enforces — the written
+//! domain and the tested domain cannot drift.
 //!
 //! Single-source discipline: the userspace crate owns this file; the
 //! ebpf crate includes the very same bytes via `#[path]` (`mod filter`
@@ -19,10 +22,22 @@
 /// tap observes.
 pub const EV_KEY: u32 = 0x01;
 
-/// The keydown value: only presses pass the tap. Release (0) never
-/// reaches the player, and autorepeat (2) is filtered in the kernel
-/// exactly like the libinput parity rule the zylaxion lineage set.
+/// The keydown value: a press. With the M2 value law a release (0)
+/// passes too — a hold bubble needs the up half — while autorepeat
+/// (2) is filtered in the kernel exactly like the libinput parity
+/// rule the zylaxion lineage set.
 pub const KEYDOWN: i32 = 1;
+
+/// The keyup value: a release. The hold-mode contract's second half.
+pub const KEYUP: i32 = 0;
+
+/// True when `value` is one of the two EV_KEY states the tap carries
+/// to the player: the press (1) and the release (0). Autorepeat (2)
+/// and every other value die here, in the kernel.
+#[allow(dead_code, reason = "the production caller lives in the ebpf crate")]
+pub fn is_observed_value(value: i32) -> bool {
+    value == KEYDOWN || value == KEYUP
+}
 
 /// `KEY_F8` (66) — the edit-mode key. The tap passes it through with
 /// the letters; what the player does with it is a userspace decision.
