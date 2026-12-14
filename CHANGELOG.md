@@ -10,6 +10,61 @@ landed, what it proved, what it deliberately did not.
 
 ## 0.1.0 (2026-12-13) — the M0 estate
 
+### night-art-master-1 (2026-12-15) — the master identity lands: the logo, the evidence estate, the freeze
+
+The owner contributes the 2026 original artwork and the identity
+estate ports from the sibling zylaxion standard, sized to this
+tree's truth (the dated record: docs/audit-night-art-master-1.md).
+Six commits, one task:
+
+- The artwork lane: the raw pick (1,162,455 bytes, 1254x1254)
+  enters verbatim; the active master
+  `assets/zenictra-original-logo-2026.png` takes the family's
+  round-corner canvas (1254x1254, the 68px corner radius recipe,
+  `assets/tools.md`) - corners transparent, edges and interior
+  opaque, verified at the exact arc geometry.
+- The integrity lanes: the live-estate sidecars
+  (`signature.b3sum`, `signature.sha512sum`, `signature.shake256`)
+  pin every active asset; the anchor rows hash byte-identically
+  with the zylaxion registry on all three lanes, so the two
+  ledgers cross-pin each other on the shared trust anchors.
+- The provenance record: `IP-EVIDENCE/` opens with the raw pick's
+  verbatim archive, the selected master's byte-identical twin, the
+  human record, the decision log, the conversion recipe (with the
+  Pillow render-lane honesty note), the timeline, and the
+  triple-hash manifests over seven evidence files - 7/7 on all
+  three lanes. The archive seat stays honestly empty (no
+  superseded state exists; an empty scaffold would be theater).
+- The freeze becomes law: `scripts/gates/check-evidence-hashes.sh`
+  (structure + three lanes + the master's byte-identity, first run
+  green) and the one recalculation recipe
+  `scripts/dev/generate-evidence-manifests.sh` land; gate-keepers
+  grows to ten sections with the honest skip contract (b3sum
+  absent locally warns and skips), and the Dragon Guard lane
+  installs the sha256-pinned b3sum 1.8.7 so the evidence seat
+  never sleeps on a push. RULES gains the freeze's rows;
+  MAINTENANCE's pin table grows to three tables.
+- The tree wears the identity: the README takes the family header
+  shape (the centered master at the 260px seat, the tagline, the
+  blockquote, the linked badge, the trademark footer), the layout
+  gains the `assets/` and `IP-EVIDENCE/` rows, and the trademark
+  section points at the governance page and the provenance record.
+- The ledger closes the standing deferral the right way - by
+  landing: the logo/IP-EVIDENCE claim enters the credibility table
+  with its instrument (gate section 10), the rendered-look honesty
+  note replaces the out-of-scope row, and a numbering bug found on
+  the way (row 7 twice, the tail rows off by one) is fixed with
+  the same edit. The docs index's stale newest pointer is healed
+  to the current newest.
+- Verified on this machine: the three evidence lanes read back
+  clean (b3sum -c, sha512sum -c, the explicit-squeeze SHAKE256
+  check), the evidence gate green on its first run, the sidecar
+  lanes green, and the wholesale gates green with the new section.
+  The live lane verdicts belong to the CI lanes this push
+  re-burns. Docs/assets only: no code, no lockfile, no law that
+  the cargo lanes police moved - the A/B benchmark is skipped by
+  the estate's own rule.
+
 ### night-catch-1 (2026-12-14) — the first M2 push's CI catch: five red lanes, five named roots
 
 The first `night-vision-1` push burned five of the thirteen lanes;

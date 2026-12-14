@@ -52,8 +52,8 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
-  [audit-night-catch-1.md](audit-night-catch-1.md) — the first M2
-  push's CI catch: five red lanes (then three more), each root
-  named and fixed at the layer that owns it.
+  [audit-night-art-master-1.md](audit-night-art-master-1.md) — the
+  master identity lands: the logo, the evidence estate, the
+  enforced freeze.
 - [NOTES.md](NOTES.md) — the free-form working notes and the pointer
   chain between the records.

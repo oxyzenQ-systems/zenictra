@@ -27,5 +27,15 @@ floor move to 6.6 LTS, the proven-laws lane, the release era, the
 resource contract, the supermassive engine, the KVM kernel matrix,
 and the cross-arch battery are recorded in
 [audit-night-independent-3.md](audit-night-independent-3.md); the
+owner vision build-out (the config, the virtual pointer, the
+scene, the edit mode) is recorded in
+[audit-night-vision-1.md](audit-night-vision-1.md) and its CI catch
+in [audit-night-catch-1.md](audit-night-catch-1.md); the master
+identity estate (the logo, the evidence system, the enforced
+freeze) is recorded in
+[audit-night-art-master-1.md](audit-night-art-master-1.md), with the
+governance standard in
+[MASTER-ASSET-GOVERNANCE.md](MASTER-ASSET-GOVERNANCE.md) and the
+provenance record in [IP-EVIDENCE/](../IP-EVIDENCE/README.md); the
 living laws are [RULES.md](RULES.md) and
 [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md).
