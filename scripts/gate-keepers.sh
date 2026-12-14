@@ -46,6 +46,14 @@
 #      scripts/gates/check-release-parity.sh: each release matrix
 #      leg's -C codegen tokens in the .cargo/config.toml alias must
 #      equal release.yml's matrix rustflags)
+#  12. Version parity (the read-only CI arm of the bump —
+#      scripts/gates/check-version-parity.sh: the root version vs
+#      every own-version sibling manifest and lock, discovered the
+#      way scripts/dev/version-to.sh discovers them)
+#  13. Version-to batteries (the bump's regression tests —
+#      scripts/dev/test-version-to-changelog.sh: the ledger carry
+#      lane, ten fixtures; scripts/dev/test-version-to-sibling-scan.sh:
+#      the adaptive discovery lane, ten fixtures)
 #
 # Usage:
 #   bash scripts/gate-keepers.sh
@@ -411,6 +419,42 @@ if bash scripts/gates/check-release-parity.sh; then
     ok "[11] release parity: every live matrix leg's -C tokens equal its alias's"
 else
     section_fail 11 "the alias/matrix parity gate failed — see the findings above"
+fi
+
+# ── [12/13] Version parity (the read-only CI arm of the bump) ────────────────
+echo "==> [12/13] version parity (the read-only CI arm of the bump)"
+
+# night-infra-1: between bumps, the root version must equal every
+# own-version sibling manifest the bump's scan discovers, every
+# sibling lock its manifest, and the root lock the root package —
+# the gate imports the bump's own scan functions, so the two can
+# never disagree about what a lane is.
+if bash scripts/gates/check-version-parity.sh; then
+    ok "[12] version parity: root, every sibling manifest, and every lock agree"
+else
+    section_fail 12 "the version parity gate failed — see the findings above"
+fi
+
+# ── [13/13] Version-to batteries (the bump's regression tests) ───────────────
+echo "==> [13/13] version-to batteries (the bump's regression tests)"
+
+# night-infra-1: the bump lane is code, and code regresses — the
+# carry battery (ten fixtures over the ledger line and the
+# [Unreleased] carry: placement, verbatim body, idempotence, refusal
+# shapes) and the discovery battery (ten fixtures over the sibling
+# scan: deep lanes, /target//vendor//.git invisibility, deterministic
+# rewrites). Both green means the one sanctioned bump tool still
+# moves every lane it claims to move. The batteries print their own
+# fixture verdicts; the orchestrator shows them through.
+if bash scripts/dev/test-version-to-changelog.sh; then
+    ok "[13] version-to changelog battery: green"
+else
+    section_fail 13 "the changelog carry battery failed — run scripts/dev/test-version-to-changelog.sh for the findings"
+fi
+if bash scripts/dev/test-version-to-sibling-scan.sh; then
+    ok "[13] version-to sibling-scan battery: green"
+else
+    section_fail 13 "the sibling-scan battery failed — run scripts/dev/test-version-to-sibling-scan.sh for the findings"
 fi
 
 # ── Verdict ─────────────────────────────────────────────────────────────────
