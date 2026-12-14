@@ -98,7 +98,13 @@ mode = "tap"
 
 # The 'a' bubble's region: the bubble is 48 px at (300, 400); the
 # region adds headroom for the ring and the brightened states.
-A_REGION = (280, 380, 100, 100)
+# diff_region's own convention is (x0, y0, x1, y1) EXCLUSIVE-END —
+# the M2 rewrite first packed width/height here, every render row
+# compared an empty range, and the lanes read "0 px changed — the
+# bubble did not render" while the probe branch's kept shots showed
+# the bubbles painted exactly where they should be (the detector's
+# convention bug, not the renderer's).
+A_REGION = (280, 380, 380, 480)
 REGION_CHANGED_MIN = 300      # px that must differ when the scene answers
 REGION_QUIET_MAX = 250        # px that may differ when it must not
 LETTER_LATENCY_MAX_S = 0.200  # the generous CI bound (path is sub-ms)
@@ -446,6 +452,15 @@ def _latency_rows(ledger: Ledger, reader: "_PlayerReader") -> None:
                     )
                     return
                 latencies.append(arrival - sent)
+                # The key is RELEASED before the next press: a
+                # latency probe holds nothing. The first M2 run
+                # pressed ten keys and let the keyboard die with
+                # them down — the kernel's destroy-time release
+                # synthesis raced the row-2 await on both arches;
+                # the probe branch replayed the arrival at +11 ms
+                # over a quiet fixture, so the quiet fixture is
+                # what the battery keeps.
+                keyboard.release(code)
         ledger.pass_row(
             "every injected keydown is observed by the player",
             f"{len(codes)}/{len(codes)} letters printed by the diagnostic lane",
