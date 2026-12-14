@@ -1,0 +1,59 @@
+# Copyright (C) 2026 rezky_nightky
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# systemd SYSTEM oneshot unit for zenictra's kernel-side tap
+# (the daemonless architecture, the zylaxion attach-unit lineage
+# ported by night-infra-1).
+#
+# This is NOT a daemon: Type=oneshot runs the boot sequence only
+# while it runs `zenictra attach` — loading the tap, hooking
+# fentry/input_event, and pinning the control plane to bpffs —
+# then exits and stays dead. What remains resident is the kernel
+# side only: one passive BPF program and a handful of pinned maps,
+# zero processes.
+#
+# Install to:
+#   /etc/systemd/system/zenictra-attach.service
+#
+# Enable (runs once at every boot, because bpffs pins do not
+# survive a reboot):
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now zenictra-attach
+#
+# After it runs, the regular verbs are unprivileged (the player
+# and the overlay need only the uinput group):
+#   zenictra on
+#
+# The attach hands the pins to the invoking sudo user. This unit
+# runs as plain root at boot — BEFORE anyone logs in — so there
+# is no recipient yet and the pins stay root-owned (the
+# hand-over lane in src/ebpf/loader.rs resolves $SUDO_USER first,
+# then /run/user). The sibling hand-over units close that gap:
+# zenictra-handover.path fires at the first /run/user/<uid> and
+# re-runs `zenictra attach`, which resolves the desktop user and
+# hands the pins over. Without them, `sudo zenictra attach` from
+# your session does the same by hand (it heals in place — no
+# detach needed).
+
+[Unit]
+Description=zenictra eBPF tap attach (oneshot, not a daemon)
+Documentation=https://github.com/oxyzenQ-systems/zenictra
+# The tap needs bpffs mounted and the input subsystem up.
+After=systemd-remount-fs.service
+Wants=systemd-remount-fs.service
+
+[Service]
+Type=oneshot
+# Leave unset: attach must run as root to load and pin the tap (a
+# non-root attach cannot plant anything). The pin hand-over does not
+# need User= — it resolves the desktop user from $SUDO_USER or from
+# /run/user.
+ExecStart=/usr/bin/zenictra attach
+# A failed attach (locked-down kernel, missing bpffs) must be visible,
+# never silently retried into a loop.
+RemainAfterExit=no
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

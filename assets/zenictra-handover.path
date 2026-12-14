@@ -1,0 +1,41 @@
+# Copyright (C) 2026 rezky_nightky
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# systemd SYSTEM path unit for zenictra's pin hand-over
+# (the zylaxion night-dinner-19 unit lineage, ported by
+# night-infra-1). The boot oneshot (zenictra-attach.service) runs
+# BEFORE anyone logs in, so the pins it plants are root-owned;
+# this watch fires when the first desktop runtime directory appears
+# under /run/user (systemd-logind creates it at the user's first
+# login) and starts zenictra-handover.service, whose `zenictra
+# attach` hands the pins to that desktop user. Zero-touch: boot,
+# log in, `zenictra on` — no manual attach in between.
+#
+# The glob speaks the same uid law as the attach's recipient filter
+# (the desktop_recipient lane in src/ebpf/loader.rs resolves uid >=
+# 1000): a greeter or service runtime directory (system uid range,
+# e.g. /run/user/120 on GDM hosts) must NOT fire this watch — the
+# attach would find no desktop recipient, and with
+# RemainAfterExit=yes the spent start keeps the unit active so the
+# REAL login's trigger becomes a no-op, leaving the pins
+# root-owned. Four-plus digits starting 1-9 never match the system
+# uid range and always match the desktop range.
+#
+# Install to:
+#   /etc/systemd/system/zenictra-handover.path
+#
+# Enable (together with the service unit, done by
+# scripts/package/install-on-my-machine.sh):
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now zenictra-handover.path
+
+[Unit]
+Description=zenictra pin hand-over trigger (the first desktop /run/user entry)
+Documentation=https://github.com/oxyzenQ-systems/zenictra
+
+[Path]
+PathExistsGlob=/run/user/[1-9][0-9][0-9][0-9]*
+Unit=zenictra-handover.service
+
+[Install]
+WantedBy=multi-user.target

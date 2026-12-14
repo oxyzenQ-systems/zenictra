@@ -1,0 +1,38 @@
+# Copyright (C) 2026 rezky_nightky
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# systemd SYSTEM oneshot unit for zenictra's pin hand-over
+# (the zylaxion night-dinner-19 unit lineage, ported by
+# night-infra-1). NOT a daemon: it runs `zenictra attach` once
+# when the trigger unit (zenictra-handover.path) fires — the first
+# /run/user/<uid> desktop runtime after boot — and the attach's
+# idempotent lane hands the root-owned boot pins to that desktop
+# user (or plants the tap fresh if the boot attach failed: the
+# same run is the self-heal).
+#
+# RemainAfterExit=yes is load-bearing, not cosmetic: a path unit
+# re-evaluates its watch at every re-arm, and PathExistsGlob stays
+# true for the whole login session — a oneshot that goes inactive
+# after each run gets re-fired immediately, in a loop, until the
+# start limit trips ("Start request repeated too quickly"). Staying
+# active (exited) turns every later trigger into a no-op start job:
+# the hand-over runs once per boot, at the first desktop login —
+# exactly what the Description promises.
+#
+# Install to:
+#   /etc/systemd/system/zenictra-handover.service
+#
+# Enabled together with zenictra-handover.path by
+# scripts/package/install-on-my-machine.sh.
+
+[Unit]
+Description=zenictra pin hand-over at the first desktop login (oneshot)
+Documentation=https://github.com/oxyzenQ-systems/zenictra
+After=systemd-remount-fs.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/zenictra attach
+RemainAfterExit=yes
+StandardOutput=journal
+StandardError=journal
