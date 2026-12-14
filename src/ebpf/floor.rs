@@ -42,13 +42,24 @@ pub fn kernel_floor_verdict(release: Option<&str>) -> Option<FloorVerdict<'_>> {
         });
     };
     // The manual scan (the verifier lane's own lesson, landed in the
-    // datapath: the iterator machinery's memory bombs are exactly what
-    // a bounded-model checker suffocates on, and the flattening costs
-    // the binary nothing). The FIRST dot splits major from minor; the
-    // minor reads its leading digits and stops - "6.13.5-generic"
-    // parses 13, "6.13-rc5" parses 13, the shapes the unit suite pins.
+    // datapath: the ITERATOR ADAPTERS are the memory bombs - position(),
+    // for-in over bytes, the trait machinery under them - and while
+    // loops over raw indices are what the pointer model carries; the
+    // zylaxion scans are while loops, and now these are too). The
+    // FIRST dot splits major from minor; the minor reads its leading
+    // digits and stops - "6.13.5-generic" parses 13, "6.13-rc5"
+    // parses 13, the shapes the unit suite pins.
     let bytes = release.as_bytes();
-    let Some(dot) = bytes.iter().position(|&b| b == b'.') else {
+    let mut dot: Option<usize> = None;
+    let mut i = 0usize;
+    while i < bytes.len() {
+        if bytes[i] == b'.' {
+            dot = Some(i);
+            break;
+        }
+        i += 1;
+    }
+    let Some(dot) = dot else {
         return Some(FloorVerdict::TooOld { release });
     };
     let major = component_number(&release[..dot]);
@@ -71,14 +82,18 @@ pub fn kernel_floor_verdict(release: Option<&str>) -> Option<FloorVerdict<'_>> {
 /// lane: the Kani harnesses prove the parse law over the boundary
 /// corpus (the unit suite pins it by sample).
 pub fn component_number(component: &str) -> Option<u32> {
+    let bytes = component.as_bytes();
     let mut value: u32 = 0;
     let mut digits = 0usize;
-    for &byte in component.as_bytes() {
-        if !(byte as char).is_ascii_digit() {
+    let mut i = 0usize;
+    while i < bytes.len() {
+        let byte = bytes[i];
+        if !(b'0'..=b'9').contains(&byte) {
             break;
         }
         value = value.checked_mul(10)?.checked_add(u32::from(byte - b'0'))?;
         digits += 1;
+        i += 1;
     }
     if digits == 0 {
         return None;
