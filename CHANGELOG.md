@@ -10,6 +10,50 @@ landed, what it proved, what it deliberately did not.
 
 ## 0.1.0 (2026-12-13) — the M0 estate
 
+### night-catch-1 (2026-12-14) — the first M2 push's CI catch: five red lanes, five named roots
+
+The first `night-vision-1` push burned five of the thirteen lanes;
+this lane names each root and fixes it at the layer that owns it
+(the dated record: docs/audit-night-catch-1.md). No law moved:
+
+- Gate-keepers (codespell): two "unparseable" spellings in the M2
+  doc comments (config.rs, on.rs) — now "unparsable", the word the
+  dictionary carries.
+- Cross-Arch Parity (arm64): the injector built its device name as
+  a hard-coded `[i8; 80]`, but `uinput_user_dev`'s `name` is C
+  `char[80]` — signed on x86, UNSIGNED on aarch64, so the arm64
+  build died on `expected [u8; 80], found [i8; 80]`. The name now
+  builds in the kernel's own char width (`libc::c_char`), as a
+  pure unit-pinned builder; the local `cargo check --target
+  aarch64-unknown-linux-gnu` walks the same verdict as the lane.
+- Proof (the python battery): pr_click.py still imported `EV_ABS`
+  from pr_inject, whose M2 rewrite carries only the writer's half
+  of the ABI. `EV_ABS` is the reader's own constant (the click's
+  aim half) and now lives in pr_click's local ABI block, beside
+  ABS_X/ABS_Y/BTN_LEFT; the full fleet import chain is green
+  locally (the exact failure the lane died on).
+- Supermassive + Supermassive E2E (one Rust root, one harness
+  root, both killed every player spawn):
+  - The scene called `wl_seat.get_pointer` at bind time — a
+    protocol error on a seat that never advertised the pointer
+    capability (the headless CI seats advertise none), which kills
+    the whole connection. The bind now rides the seat's capability
+    event, exactly once per scene; a pointerless session simply
+    keeps its edit lane closed while play mode works untouched.
+  - The E2E legs ran the engine under a micro-VM init whose HOME is
+    "/", and the `sudo -E` player spawns inherit it — so the M2
+    config seed parked itself at `/.config/zenictra` and every
+    player refused to start. The shared seat now owns a session
+    config home (chowned with the workdir, torn down with it) and
+    every spawn carries `XDG_CONFIG_HOME` explicitly — the same
+    discipline the proof battery's own fixtures already rode.
+- Verified on this machine: cargo fmt --check, clippy
+  `--all-targets -D warnings`, 82/82 unit tests (the name builder
+  gained one), codespell clean, gate-keepers 9/9, the proof fleet
+  import chain, and the aarch64 cross-check. The live seat verdicts
+  (sway spawn, tap, click readback) belong to the CI lanes this
+  push re-burns.
+
 ### night-vision-1 (2026-12-14) — the owner vision build-out (M1 + M2)
 
 The owner's product vision landed end to end: zenictra is now the
