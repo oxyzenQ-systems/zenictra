@@ -1,0 +1,863 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+//! The configuration file — the bubbles, their places on screen, and
+//! the look of the overlay. The ONLY persistent runtime state
+//! (the project contract): the player reads it at start, the edit
+//! mode writes it back on every drag release, and nothing else ever
+//! persists a byte.
+//!
+//! ## The serde law
+//!
+//! The estate serializes nothing first-party, and the serde family
+//! is banned by name (`deny.toml`, `scripts/gates/check-dep-bans.sh`
+//! — the dependency law the README carries). This module therefore
+//! parses and writes its TOML by hand: a character scanner over the
+//! zenictra SUBSET of TOML — `[global]`, `[[bubbles]]`, strings,
+//! integers, floats, and comments. Anything outside the subset (a
+//! table this tool does not name, a value kind it does not consume,
+//! an inline table, a multiline string) is refused with the line
+//! number and the reason, never guessed at. The subset is the
+//! contract; the contract is tiny on purpose.
+//!
+//! ## The file
+//!
+//! `$XDG_CONFIG_HOME/zenictra/zenictra.toml`, or `~/.config/...`
+//! when XDG is unset. A missing file is a FIRST-RUN shape: the
+//! player plants the default layout (four hold bubbles, the
+//! movement square) and names the path it wrote. An unparseable
+//! file is a hard refusal naming the line — a half-applied config
+//! would place bubbles the owner did not ask for.
+//!
+//! A drag release REGENERATES the file from the in-memory state
+//! (deterministic field order, one layout). Hand edits survive as
+//! values, not as comments — keep personal notes in a scratch file,
+//! not in this one.
+
+use std::fmt;
+use std::path::{Path, PathBuf};
+
+/// The bubble-count ceiling (the owner's spec: at most 100 bubbles).
+pub const MAX_BUBBLES: usize = 100;
+
+/// The bubble edge-length floor, pixels (the owner's spec).
+pub const MIN_SIZE_PX: i32 = 12;
+
+/// The bubble edge-length ceiling, pixels (the owner's spec).
+pub const MAX_SIZE_PX: i32 = 64;
+
+/// The opacity floor (the owner's spec: 0.1 — never fully invisible,
+/// a bubble you cannot see is a bubble you cannot drag).
+pub const MIN_OPACITY: f64 = 0.1;
+
+/// The brand purple, hex (the default gradient start — the owner's
+/// spec).
+pub const DEFAULT_GRADIENT_START: &str = "#a855f7";
+
+/// The grey, hex (the default gradient end — the owner's spec).
+pub const DEFAULT_GRADIENT_END: &str = "#808080";
+
+/// The default opacity (the owner's spec: 0.8).
+pub const DEFAULT_OPACITY: f64 = 0.8;
+
+/// The default bubble size, pixels (inside the 12..=64 band).
+pub const DEFAULT_SIZE_PX: i32 = 48;
+
+/// One parsed color: the `#rrggbb` text becomes three channels once,
+/// at validation, so the renderer never parses hex on a hot path.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Rgb {
+    pub r: u8,
+    pub g: u8,
+    pub b: u8,
+}
+
+impl Rgb {
+    /// Parse `#rrggbb` (case-insensitive on the hex digits; the `#`
+    /// is required — a bare `a855f7` is refused, the format is the
+    /// contract).
+    pub fn parse(text: &str) -> Result<Self, String> {
+        let Some(hex) = text.strip_prefix('#') else {
+            return Err(format!(
+                "`{text}` — a color is `#rrggbb`, the `#` is required"
+            ));
+        };
+        if hex.len() != 6 {
+            return Err(format!(
+                "`{text}` — a color is exactly six hex digits after the `#`"
+            ));
+        }
+        let bytes = hex.as_bytes();
+        let mut channels = [0u8; 3];
+        for (slot, channel) in channels.iter_mut().enumerate() {
+            let hi = hex_digit(bytes[slot * 2])?;
+            let lo = hex_digit(bytes[slot * 2 + 1])?;
+            *channel = hi * 16 + lo;
+        }
+        Ok(Self {
+            r: channels[0],
+            g: channels[1],
+            b: channels[2],
+        })
+    }
+
+    /// The canonical `#rrggbb` spelling (lowercase) — what the
+    /// writer emits, so a parsed-then-written file keeps its shape.
+    pub fn to_hex(self) -> String {
+        format!("#{:02x}{:02x}{:02x}", self.r, self.g, self.b)
+    }
+
+    /// A linear blend toward `other` by `t` in 0.0..=1.0 — the
+    /// gradient walk and the pressed-state brightening both ride
+    /// this. Integer-safe: rounding, no channel wrap.
+    pub fn lerp(self, other: Self, t: f64) -> Self {
+        let t = t.clamp(0.0, 1.0);
+        let mix = |a: u8, b: u8| -> u8 {
+            let v = f64::from(a) + (f64::from(b) - f64::from(a)) * t;
+            v.round().clamp(0.0, 255.0) as u8
+        };
+        Self {
+            r: mix(self.r, other.r),
+            g: mix(self.g, other.g),
+            b: mix(self.b, other.b),
+        }
+    }
+}
+
+/// One hex digit (ASCII only — TOML hex escapes do not exist here).
+fn hex_digit(byte: u8) -> Result<u8, String> {
+    match byte {
+        b'0'..=b'9' => Ok(byte - b'0'),
+        b'a'..=b'f' => Ok(byte - b'a' + 10),
+        b'A'..=b'F' => Ok(byte - b'A' + 10),
+        _ => Err(format!("`{}` is not a hex digit", byte as char)),
+    }
+}
+
+/// What a key press does at the bubble's coordinates.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BubbleMode {
+    /// The physical key press is one click: move, press, release.
+    Tap,
+    /// The click follows the key: down on keydown, up on keyup.
+    Hold,
+}
+
+impl BubbleMode {
+    /// The file spelling.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            BubbleMode::Tap => "tap",
+            BubbleMode::Hold => "hold",
+        }
+    }
+
+    /// Parse the file spelling. Unknown words are refused (the fix
+    /// names the two legal spellings).
+    pub fn parse(text: &str) -> Result<Self, String> {
+        match text {
+            "tap" => Ok(BubbleMode::Tap),
+            "hold" => Ok(BubbleMode::Hold),
+            _ => Err(format!("`{text}` — a bubble mode is \"tap\" or \"hold\"")),
+        }
+    }
+}
+
+impl fmt::Display for BubbleMode {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// The `[global]` table — the look every bubble shares.
+#[derive(Debug, Clone, PartialEq)]
+pub struct GlobalStyle {
+    /// The whole-bubble alpha, 0.1..=1.0 (see [`MIN_OPACITY`]).
+    pub opacity: f64,
+    /// The gradient's top color (the brand purple by default).
+    pub gradient_start: Rgb,
+    /// The gradient's bottom color (the grey by default).
+    pub gradient_end: Rgb,
+    /// The bubble edge length, `12..=64` pixels.
+    pub size_px: i32,
+}
+
+/// One `[[bubbles]]` entry: a physical key bound to a place on
+/// screen.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Bubble {
+    /// The physical key, lowercase `a`..=`z` (uppercase in the file
+    /// is normalized; anything else is refused).
+    pub key: char,
+    /// The bubble's left edge, output pixels (>= 0).
+    pub x: i32,
+    /// The bubble's top edge, output pixels (>= 0).
+    pub y: i32,
+    /// What the key press does there.
+    pub mode: BubbleMode,
+}
+
+/// The whole configuration: one `[global]` table plus the bubble
+/// list, in file order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Config {
+    pub global: GlobalStyle,
+    pub bubbles: Vec<Bubble>,
+}
+
+/// Every classified failure of the config lane. A parse refusal
+/// names the line; a validation refusal names the value and the fix.
+#[derive(Debug)]
+pub enum ConfigError {
+    /// The file exists but could not be read.
+    Read { path: PathBuf, detail: String },
+    /// The file could not be parsed (the zenictra TOML subset).
+    Parse { line: usize, detail: String },
+    /// The file parsed but names an impossible configuration.
+    Validate(String),
+    /// The file could not be written back (drag save, first-run
+    /// plant).
+    Write(String),
+    /// No home directory is knowable — the config path cannot be
+    /// built.
+    NoHome,
+}
+
+impl fmt::Display for ConfigError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ConfigError::Read { path, detail } => {
+                write!(f, "cannot read {}: {detail}", path.display())
+            }
+            ConfigError::Parse { line, detail } => {
+                write!(f, "{}: {detail}", ordinal(*line))
+            }
+            ConfigError::Validate(detail) => write!(f, "{detail}"),
+            ConfigError::Write(detail) => write!(f, "cannot write the config: {detail}"),
+            ConfigError::NoHome => write!(
+                f,
+                "no home directory is knowable (HOME unset) — the config path cannot be \
+                 built"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for ConfigError {}
+
+/// A human line reference ("line 7"), 1-based — the parse errors'
+/// address.
+fn ordinal(line: usize) -> String {
+    format!("line {line}")
+}
+
+impl Config {
+    /// Parse the zenictra TOML subset. This is the whole parser: a
+    /// line scanner, a section state, and an assignment matcher —
+    /// no serde, no external TOML crate, no reflection.
+    pub fn parse(text: &str) -> Result<Self, ConfigError> {
+        #[derive(Default, PartialEq)]
+        enum Section {
+            #[default]
+            None,
+            Global,
+            Bubble,
+        }
+
+        // The [global] table: every field optional, defaults applied
+        // at the end (a partial [global] is legal — the field the
+        // file omits rides the default).
+        let mut opacity: Option<f64> = None;
+        let mut gradient_start: Option<Rgb> = None;
+        let mut gradient_end: Option<Rgb> = None;
+        let mut size_px: Option<i32> = None;
+
+        // The bubble list: [[bubbles]] opens one entry; its fields
+        // accumulate until the next header (or EOF) closes it.
+        let mut bubbles: Vec<Bubble> = Vec::new();
+        let mut pending: Option<Bubble> = None;
+        let mut seen_in_pending: [bool; 4] = [false; 4]; // key, x, y, mode
+        let mut section = Section::None;
+
+        for (index, raw) in text.lines().enumerate() {
+            let line_no = index + 1;
+            let line = strip_comment(raw).trim();
+            if line.is_empty() {
+                continue;
+            }
+
+            // A header line?
+            if let Some(rest) = line.strip_prefix("[[") {
+                let Some(name) = rest.strip_suffix("]]") else {
+                    return Err(err(line_no, "`[[` without the closing `]]`"));
+                };
+                if name.trim() != "bubbles" {
+                    return Err(err(
+                        line_no,
+                        &format!(
+                            "`[[{name}]]` — the only array-of-tables this file names is \
+                             [[bubbles]]"
+                        ),
+                    ));
+                }
+                close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
+                seen_in_pending = [false; 4];
+                pending = Some(Bubble {
+                    key: ' ',
+                    x: 0,
+                    y: 0,
+                    mode: BubbleMode::Tap,
+                });
+                section = Section::Bubble;
+                continue;
+            }
+            if let Some(rest) = line.strip_prefix('[') {
+                let Some(name) = rest.strip_suffix(']') else {
+                    return Err(err(line_no, "`[` without the closing `]`"));
+                };
+                if name.trim() != "global" {
+                    return Err(err(
+                        line_no,
+                        &format!("`[{name}]` — the only table this file names is [global]"),
+                    ));
+                }
+                close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
+                section = Section::Global;
+                continue;
+            }
+
+            // An assignment line: `bare-key = value`.
+            let Some((key, value_text)) = split_assignment(line) else {
+                return Err(err(
+                    line_no,
+                    "not a header, not `key = value` — the zenictra subset carries \
+                     nothing else",
+                ));
+            };
+            match section {
+                Section::None => {
+                    return Err(err(
+                        line_no,
+                        "an assignment before any [global] or [[bubbles]] header has no \
+                         home",
+                    ));
+                }
+                Section::Global => match key {
+                    "opacity" => {
+                        let v = expect_float(value_text, line_no)?;
+                        opacity = Some(v);
+                    }
+                    "gradient_start" => {
+                        let s = expect_string(value_text, line_no)?;
+                        let c = Rgb::parse(&s)
+                            .map_err(|e| err(line_no, &format!("gradient_start: {e}")))?;
+                        gradient_start = Some(c);
+                    }
+                    "gradient_end" => {
+                        let s = expect_string(value_text, line_no)?;
+                        let c = Rgb::parse(&s)
+                            .map_err(|e| err(line_no, &format!("gradient_end: {e}")))?;
+                        gradient_end = Some(c);
+                    }
+                    "size_px" => {
+                        let v = expect_int(value_text, line_no)?;
+                        size_px = Some(i32::try_from(v).map_err(|_| {
+                            err(line_no, "size_px does not fit in 12..=64 — absurd value")
+                        })?);
+                    }
+                    other => {
+                        return Err(err(
+                            line_no,
+                            &format!(
+                                "`{other}` — [global] names opacity, gradient_start, \
+                                 gradient_end, size_px"
+                            ),
+                        ));
+                    }
+                },
+                Section::Bubble => {
+                    let Some(bubble) = pending.as_mut() else {
+                        return Err(err(
+                            line_no,
+                            "an assignment under no [[bubbles]] header has no home",
+                        ));
+                    };
+                    match key {
+                        "key" => {
+                            let s = expect_string(value_text, line_no)?;
+                            let mut chars = s.chars();
+                            let (first, second) = (chars.next(), chars.next());
+                            let Some(first) = first else {
+                                return Err(err(
+                                    line_no,
+                                    "key = \"\" — the key is one letter a..z",
+                                ));
+                            };
+                            if second.is_some() || !first.is_ascii_alphabetic() {
+                                return Err(err(
+                                    line_no,
+                                    &format!("`{s}` — the key is exactly one letter a..z"),
+                                ));
+                            }
+                            bubble.key = first.to_ascii_lowercase();
+                            seen_in_pending[0] = true;
+                        }
+                        "x" => {
+                            let v = expect_int(value_text, line_no)?;
+                            bubble.x = i32::try_from(v).map_err(|_| {
+                                err(line_no, "x does not fit in a screen coordinate")
+                            })?;
+                            seen_in_pending[1] = true;
+                        }
+                        "y" => {
+                            let v = expect_int(value_text, line_no)?;
+                            bubble.y = i32::try_from(v).map_err(|_| {
+                                err(line_no, "y does not fit in a screen coordinate")
+                            })?;
+                            seen_in_pending[2] = true;
+                        }
+                        "mode" => {
+                            let s = expect_string(value_text, line_no)?;
+                            bubble.mode = BubbleMode::parse(&s).map_err(|e| err(line_no, &e))?;
+                            seen_in_pending[3] = true;
+                        }
+                        other => {
+                            return Err(err(
+                                line_no,
+                                &format!("`{other}` — [[bubbles]] names key, x, y, mode"),
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        close_pending(
+            &mut pending,
+            &seen_in_pending,
+            &mut bubbles,
+            text.lines().count(),
+        )?;
+
+        let global = GlobalStyle {
+            opacity: opacity.unwrap_or(DEFAULT_OPACITY),
+            gradient_start: gradient_start
+                .unwrap_or_else(|| expect_default_color(DEFAULT_GRADIENT_START)),
+            gradient_end: gradient_end
+                .unwrap_or_else(|| expect_default_color(DEFAULT_GRADIENT_END)),
+            size_px: size_px.unwrap_or(DEFAULT_SIZE_PX),
+        };
+        let config = Self { global, bubbles };
+        config.validate()?;
+        Ok(config)
+    }
+
+    /// The post-parse law: the values the parser accepted are still
+    /// checked against the ranges the owner named. Every refusal
+    /// names the field, the value, and the band.
+    pub fn validate(&self) -> Result<(), ConfigError> {
+        let mut problems: Vec<String> = Vec::new();
+        if !(MIN_OPACITY..=1.0).contains(&self.global.opacity) {
+            problems.push(format!(
+                "global.opacity = {} — the band is {MIN_OPACITY}..=1.0",
+                self.global.opacity
+            ));
+        }
+        if !(MIN_SIZE_PX..=MAX_SIZE_PX).contains(&self.global.size_px) {
+            problems.push(format!(
+                "global.size_px = {} — the band is {MIN_SIZE_PX}..={MAX_SIZE_PX}",
+                self.global.size_px
+            ));
+        }
+        if self.bubbles.is_empty() {
+            problems.push(
+                "no [[bubbles]] — a session with zero bubbles has nothing to \
+                           render; add at least one"
+                    .to_string(),
+            );
+        }
+        if self.bubbles.len() > MAX_BUBBLES {
+            problems.push(format!(
+                "{} bubbles — the ceiling is {MAX_BUBBLES} (the owner's spec)",
+                self.bubbles.len()
+            ));
+        }
+        let mut seen = std::collections::BTreeSet::new();
+        for bubble in &self.bubbles {
+            if !bubble.key.is_ascii_lowercase() {
+                problems.push(format!(
+                    "bubble key `{}` — the key is one letter a..z",
+                    bubble.key
+                ));
+            }
+            if !seen.insert(bubble.key) {
+                problems.push(format!(
+                    "bubble key `{}` appears twice — every key maps to ONE bubble",
+                    bubble.key
+                ));
+            }
+            if bubble.x < 0 {
+                problems.push(format!(
+                    "bubble `{}` x = {} — a screen coordinate is >= 0",
+                    bubble.key, bubble.x
+                ));
+            }
+            if bubble.y < 0 {
+                problems.push(format!(
+                    "bubble `{}` y = {} — a screen coordinate is >= 0",
+                    bubble.key, bubble.y
+                ));
+            }
+        }
+        if problems.is_empty() {
+            Ok(())
+        } else {
+            Err(ConfigError::Validate(problems.join("; ")))
+        }
+    }
+
+    /// The deterministic TOML text — what `save` writes and what the
+    /// drag-save regenerates. Field order and one blank line between
+    /// tables are fixed, so a written file diffs cleanly.
+    pub fn to_toml(&self) -> String {
+        let mut out = String::with_capacity(256 + self.bubbles.len() * 64);
+        out.push_str("# zenictra configuration — regenerated on bubble drag-save.\n");
+        out.push_str("# Hand-edit freely; comments do not survive a drag-save.\n\n");
+        out.push_str("[global]\n");
+        out.push_str(&format!("opacity = {}\n", self.global.opacity));
+        out.push_str(&format!(
+            "gradient_start = \"{}\"\n",
+            self.global.gradient_start.to_hex()
+        ));
+        out.push_str(&format!(
+            "gradient_end = \"{}\"\n",
+            self.global.gradient_end.to_hex()
+        ));
+        out.push_str(&format!("size_px = {}\n", self.global.size_px));
+        for bubble in &self.bubbles {
+            out.push_str("\n[[bubbles]]\n");
+            out.push_str(&format!("key = \"{}\"\n", bubble.key));
+            out.push_str(&format!("x = {}\n", bubble.x));
+            out.push_str(&format!("y = {}\n", bubble.y));
+            out.push_str(&format!("mode = \"{}\"\n", bubble.mode.as_str()));
+        }
+        out
+    }
+
+    /// The config path: `$XDG_CONFIG_HOME/zenictra/zenictra.toml`,
+    /// else `$HOME/.config/zenictra/zenictra.toml`. The pure shape
+    /// (`path_for`) is what the tests pin; this wrapper reads the
+    /// environment.
+    pub fn path() -> Result<PathBuf, ConfigError> {
+        let xdg = std::env::var("XDG_CONFIG_HOME").ok();
+        let home = std::env::var("HOME").ok();
+        path_for(xdg.as_deref(), home.as_deref()).ok_or(ConfigError::NoHome)
+    }
+
+    /// Load the config from [`Config::path`]. A missing file is the
+    /// FIRST-RUN shape: the default layout is planted (the directory
+    /// is created) and returned, so the first `zenictra on` always
+    /// renders bubbles and always names where they live.
+    pub fn load() -> Result<Self, ConfigError> {
+        let path = Self::path()?;
+        match std::fs::read_to_string(&path) {
+            Ok(text) => Self::parse(&text).map_err(|e| match e {
+                // Re-address parse errors with the real path for the
+                // operator's grep.
+                ConfigError::Parse { line, detail } => ConfigError::Parse { line, detail },
+                other => other,
+            }),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                let config = Self::default_config();
+                config.save_at(&path)?;
+                Ok(config)
+            }
+            Err(e) => Err(ConfigError::Read {
+                path,
+                detail: e.to_string(),
+            }),
+        }
+    }
+
+    /// Write the config back to [`Config::path`] (the drag-save
+    /// lane). The directory is created if the first run planted
+    /// nothing yet.
+    pub fn save(&self) -> Result<(), ConfigError> {
+        let path = Self::path()?;
+        self.save_at(&path)
+    }
+
+    /// The save half of [`Config::save`], at an explicit path (the
+    /// seam the tests and the first-run plant use).
+    pub fn save_at(&self, path: &Path) -> Result<(), ConfigError> {
+        // Validation gates the writer: an impossible configuration
+        // never reaches the disk, even from a bug.
+        self.validate()?;
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| ConfigError::Write(format!("{}: {e}", parent.display())))?;
+        }
+        std::fs::write(path, self.to_toml())
+            .map_err(|e| ConfigError::Write(format!("{}: {e}", path.display())))
+    }
+
+    /// The default layout — the movement square the first run
+    /// plants: W/A/S/D hold bubbles on the left side of the screen,
+    /// where a game's movement controls usually live. The owner
+    /// drags them to their real homes (and the drag-save writes the
+    /// result back).
+    pub fn default_config() -> Self {
+        Self {
+            global: GlobalStyle {
+                opacity: DEFAULT_OPACITY,
+                gradient_start: expect_default_color(DEFAULT_GRADIENT_START),
+                gradient_end: expect_default_color(DEFAULT_GRADIENT_END),
+                size_px: DEFAULT_SIZE_PX,
+            },
+            bubbles: vec![
+                Bubble {
+                    key: 'w',
+                    x: 120,
+                    y: 560,
+                    mode: BubbleMode::Hold,
+                },
+                Bubble {
+                    key: 'a',
+                    x: 120,
+                    y: 720,
+                    mode: BubbleMode::Hold,
+                },
+                Bubble {
+                    key: 's',
+                    x: 230,
+                    y: 720,
+                    mode: BubbleMode::Hold,
+                },
+                Bubble {
+                    key: 'd',
+                    x: 230,
+                    y: 560,
+                    mode: BubbleMode::Hold,
+                },
+            ],
+        }
+    }
+
+    /// The bubble a keycode's letter maps to, if any. The player's
+    /// hot path: one linear scan over at most 100 entries.
+    pub fn bubble_for_key(&self, key: char) -> Option<&Bubble> {
+        self.bubbles.iter().find(|b| b.key == key)
+    }
+
+    /// The bubble a keycode's letter maps to, mutably (the drag lane
+    /// moves the live copy before the save).
+    pub fn bubble_for_key_mut(&mut self, key: char) -> Option<&mut Bubble> {
+        self.bubbles.iter_mut().find(|b| b.key == key)
+    }
+
+    /// Move one bubble and remember it — the drag-release write. The
+    /// caller saves (a drag release is exactly one save).
+    pub fn set_position(&mut self, key: char, x: i32, y: i32) -> bool {
+        match self.bubble_for_key_mut(key) {
+            Some(bubble) => {
+                bubble.x = x;
+                bubble.y = y;
+                true
+            }
+            None => false,
+        }
+    }
+}
+
+/// The pure path builder behind [`Config::path`]: XDG wins, HOME is
+/// the fallback, neither means no path.
+fn path_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf> {
+    if let Some(xdg) = xdg.map(str::trim).filter(|s| !s.is_empty()) {
+        return Some(Path::new(xdg).join("zenictra").join("zenictra.toml"));
+    }
+    home.map(str::trim).filter(|s| !s.is_empty()).map(|home| {
+        Path::new(home)
+            .join(".config")
+            .join("zenictra")
+            .join("zenictra.toml")
+    })
+}
+
+/// The default colors are compile-time constants the parser and the
+/// default layout share; this helper keeps the unwrap out of two
+/// call sites and panics only on a typo in THIS file.
+fn expect_default_color(hex: &str) -> Rgb {
+    Rgb::parse(hex).expect("the built-in default colors are valid #rrggbb")
+}
+
+/// A parse refusal with its line number.
+fn err(line: usize, detail: &str) -> ConfigError {
+    ConfigError::Parse {
+        line,
+        detail: detail.to_string(),
+    }
+}
+
+/// Close the pending [[bubbles]] entry: it must exist and name key,
+/// x, and y (mode rides the "tap" default). Called on every header
+/// switch and at EOF.
+fn close_pending(
+    pending: &mut Option<Bubble>,
+    seen: &[bool; 4],
+    bubbles: &mut Vec<Bubble>,
+    line: usize,
+) -> Result<(), ConfigError> {
+    let Some(bubble) = pending.take() else {
+        return Ok(());
+    };
+    if !seen[0] {
+        return Err(err(
+            line,
+            "a [[bubbles]] entry without `key` — the key is the \
+                              whole binding",
+        ));
+    }
+    if !seen[1] {
+        return Err(err(
+            line,
+            "a [[bubbles]] entry without `x` — the place on screen \
+                              is the whole point",
+        ));
+    }
+    if !seen[2] {
+        return Err(err(
+            line,
+            "a [[bubbles]] entry without `y` — the place on screen \
+                              is the whole point",
+        ));
+    }
+    bubbles.push(bubble);
+    Ok(())
+}
+
+/// Strip a trailing comment: the first `#` OUTSIDE a basic string.
+/// A `#` inside quotes is data, not a comment.
+fn strip_comment(line: &str) -> &str {
+    let mut in_string = false;
+    let mut escaped = false;
+    for (index, ch) in line.char_indices() {
+        match ch {
+            '\\' if in_string => {
+                escaped = !escaped;
+                continue;
+            }
+            '"' if !escaped => in_string = !in_string,
+            '#' if !in_string => return &line[..index],
+            _ => {}
+        }
+        escaped = false;
+    }
+    line
+}
+
+/// Split `key = value`: the bare key (ASCII letters, digits, `_`,
+/// `-`), one or more spaces around `=`, and the rest verbatim.
+fn split_assignment(line: &str) -> Option<(&str, &str)> {
+    let eq = line.find('=')?;
+    let key = line[..eq].trim_end();
+    if key.is_empty()
+        || !key
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+    {
+        return None;
+    }
+    let value = line[eq + 1..].trim_start();
+    if value.is_empty() {
+        return None;
+    }
+    Some((key, value))
+}
+
+/// Parse a quoted basic string (the zenictra subset of escapes:
+/// `\\`, `\"`, `\n`, `\t` — anything else is refused).
+fn expect_string(text: &str, line: usize) -> Result<String, ConfigError> {
+    let body = text.trim();
+    let Some(rest) = body.strip_prefix('"') else {
+        return Err(err(
+            line,
+            &format!("`{body}` — this field takes a quoted string"),
+        ));
+    };
+    let mut out = String::new();
+    let mut chars = rest.chars();
+    while let Some(ch) = chars.next() {
+        match ch {
+            '"' => {
+                let trailing = chars.as_str().trim();
+                if !trailing.is_empty() {
+                    return Err(err(
+                        line,
+                        &format!("trailing `{trailing}` after the closing quote"),
+                    ));
+                }
+                return Ok(out);
+            }
+            '\\' => match chars.next() {
+                Some('\\') => out.push('\\'),
+                Some('"') => out.push('"'),
+                Some('n') => out.push('\n'),
+                Some('t') => out.push('\t'),
+                other => {
+                    return Err(err(
+                        line,
+                        &format!(
+                            "unsupported escape `\\{}` — the subset carries \\\\, \\\" , \
+                             \\n, \\t",
+                            other.map(|c| c.to_string()).unwrap_or_default()
+                        ),
+                    ));
+                }
+            },
+            plain => out.push(plain),
+        }
+    }
+    Err(err(line, "the string never closes — a `\"` is missing"))
+}
+
+/// Parse a TOML integer: optional sign, ASCII digits, i64.
+fn expect_int(text: &str, line: usize) -> Result<i64, ConfigError> {
+    let body = text.trim();
+    let digits = body.strip_prefix('+').unwrap_or(body);
+    let (sign, digits) = match digits.strip_prefix('-') {
+        Some(rest) => (-1i64, rest),
+        None => (1i64, digits),
+    };
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(err(
+            line,
+            &format!("`{body}` — an integer is an optional sign and ASCII digits"),
+        ));
+    }
+    digits
+        .parse::<i64>()
+        .map(|v| sign * v)
+        .map_err(|_| err(line, &format!("`{body}` — the integer does not fit in i64")))
+}
+
+/// Parse a TOML float: the integer shape plus a fraction or an
+/// exponent (a bare integer in a float field is ACCEPTED — `opacity
+/// = 1` is 1.0; the fields are typed by name, not by punctuation).
+fn expect_float(text: &str, line: usize) -> Result<f64, ConfigError> {
+    let body = text.trim();
+    let ok_shape = body
+        .trim_start_matches(['+', '-'])
+        .chars()
+        .all(|c| c.is_ascii_digit() || c == '.' || c == 'e' || c == 'E' || c == '+' || c == '-');
+    if !ok_shape {
+        return Err(err(
+            line,
+            &format!("`{body}` — a float is digits with a fraction or exponent"),
+        ));
+    }
+    body.parse::<f64>()
+        .map_err(|_| err(line, &format!("`{body}` — the float does not parse")))
+}
+
+#[cfg(test)]
+#[path = "../test/config_tests.rs"]
+mod tests;

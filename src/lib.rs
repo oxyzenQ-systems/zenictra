@@ -9,6 +9,9 @@
 //! - [`ebpf`] — the loader lane: the embedded tap, the pin
 //!   discipline, and the wire contracts shared with the kernel side.
 //! - [`commands`] — the CLI verbs, each printing its own summary.
+//! - [`config`] — the bubble configuration file: the hand-written
+//!   TOML subset (the serde law), the validation bands, and the
+//!   drag-save write-back.
 //! - [`keys`] — the evdev letter table the player renders.
 //!
 //! The eBPF crate under ebpf/ compiles two of these modules
@@ -17,6 +20,7 @@
 //! reason.
 
 pub mod commands;
+pub mod config;
 pub mod ebpf;
 pub mod keys;
 pub mod overlay;

@@ -1,0 +1,52 @@
+# zenictra configuration — the example layout.
+#
+# Copy this file to $XDG_CONFIG_HOME/zenictra/zenictra.toml (or
+# ~/.config/zenictra/zenictra.toml) — or just run `zenictra on` once:
+# a missing file is planted with the default movement square.
+#
+# The game shape below: W/A/S/D hold bubbles on the left (hold the
+# physical key, the virtual pointer presses and holds the button
+# under the bubble — a movement key in an Android game on Waydroid),
+# and a Q tap bubble over a browser button (one press = one click —
+# close the tab without the mouse trip).
+#
+# The bands: opacity 0.1..=1.0, size_px 12..=64, at most 100
+# bubbles, one bubble per key a..z, coordinates are output pixels.
+# In-game, lower opacity keeps the overlay out of your eyesight.
+
+[global]
+opacity = 0.8
+gradient_start = "#a855f7"
+gradient_end = "#808080"
+size_px = 48
+
+[[bubbles]]
+key = "w"
+x = 120
+y = 560
+mode = "hold"
+
+[[bubbles]]
+key = "a"
+x = 120
+y = 720
+mode = "hold"
+
+[[bubbles]]
+key = "s"
+x = 230
+y = 720
+mode = "hold"
+
+[[bubbles]]
+key = "d"
+x = 230
+y = 560
+mode = "hold"
+
+# The browser shortcut: one press closes the focused tab.
+[[bubbles]]
+key = "q"
+x = 1600
+y = 90
+mode = "tap"

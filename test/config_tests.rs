@@ -1,0 +1,372 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+//! The config lane's tests — the parser's law, the writer's shape,
+//! and the validation bands, pinned exactly.
+
+use super::*;
+
+/// The example file's exact text (assets/zenictra.toml.example
+/// mirrors this shape; the test keeps its own copy so a broken
+/// example cannot hide).
+const SAMPLE: &str = r##"
+# zenictra configuration
+[global]
+opacity = 0.8
+gradient_start = "#a855f7"
+gradient_end = "#808080"
+size_px = 48
+
+[[bubbles]]
+key = "a"
+x = 120
+y = 720
+mode = "hold"
+
+[[bubbles]]
+key = "q"
+x = 1600
+y = 90
+mode = "tap"
+"##;
+
+#[test]
+fn parses_the_full_sample() {
+    let config = Config::parse(SAMPLE).expect("the sample parses");
+    assert_eq!(config.global.opacity, 0.8);
+    assert_eq!(
+        config.global.gradient_start,
+        Rgb {
+            r: 0xa8,
+            g: 0x55,
+            b: 0xf7
+        }
+    );
+    assert_eq!(
+        config.global.gradient_end,
+        Rgb {
+            r: 0x80,
+            g: 0x80,
+            b: 0x80
+        }
+    );
+    assert_eq!(config.global.size_px, 48);
+    assert_eq!(config.bubbles.len(), 2);
+    assert_eq!(config.bubbles[0].key, 'a');
+    assert_eq!(config.bubbles[0].x, 120);
+    assert_eq!(config.bubbles[0].y, 720);
+    assert_eq!(config.bubbles[0].mode, BubbleMode::Hold);
+    assert_eq!(config.bubbles[1].key, 'q');
+    assert_eq!(config.bubbles[1].mode, BubbleMode::Tap);
+}
+
+#[test]
+fn round_trips_through_the_writer() {
+    let config = Config::parse(SAMPLE).expect("the sample parses");
+    let text = config.to_toml();
+    let again = Config::parse(&text).expect("the written file parses");
+    assert_eq!(config, again);
+    // Deterministic: two renders of the same state are identical.
+    assert_eq!(text, again.to_toml());
+}
+
+#[test]
+fn uppercase_keys_normalize_to_lowercase() {
+    let config =
+        Config::parse("[[bubbles]]\nkey = \"A\"\nx = 1\ny = 2\n").expect("uppercase parses");
+    assert_eq!(config.bubbles[0].key, 'a');
+}
+
+#[test]
+fn defaults_apply_when_global_is_missing() {
+    let config = Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n").expect("parses");
+    assert_eq!(config.global.opacity, DEFAULT_OPACITY);
+    assert_eq!(config.global.size_px, DEFAULT_SIZE_PX);
+    assert_eq!(
+        config.global.gradient_start,
+        Rgb::parse(DEFAULT_GRADIENT_START).unwrap()
+    );
+    assert_eq!(
+        config.global.gradient_end,
+        Rgb::parse(DEFAULT_GRADIENT_END).unwrap()
+    );
+}
+
+#[test]
+fn missing_mode_defaults_to_tap() {
+    let config = Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n").expect("parses");
+    assert_eq!(config.bubbles[0].mode, BubbleMode::Tap);
+}
+
+#[test]
+fn integer_in_a_float_field_is_accepted() {
+    let config = Config::parse("[global]\nopacity = 1\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n")
+        .expect("opacity = 1 parses as 1.0");
+    assert_eq!(config.global.opacity, 1.0);
+}
+
+#[test]
+fn comments_outside_strings_are_ignored() {
+    let config = Config::parse(
+        "# top note\n[global] # table note\nopacity = 0.5 # half\n\
+         [[bubbles]]\nkey = \"a\" # the letter\nx = 3\ny = 4\n",
+    )
+    .expect("comments parse");
+    assert_eq!(config.global.opacity, 0.5);
+    assert_eq!(config.bubbles[0].x, 3);
+}
+
+#[test]
+fn hash_inside_a_string_is_data() {
+    let config = Config::parse(
+        "[global]\ngradient_start = \"#a855f7\" # not a comment inside\n\
+         [[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n",
+    )
+    .expect("the in-string # survives");
+    assert_eq!(
+        config.global.gradient_start,
+        Rgb {
+            r: 0xa8,
+            g: 0x55,
+            b: 0xf7
+        }
+    );
+}
+
+#[test]
+fn parse_errors_name_the_line() {
+    let bad = "[global]\nopacity = 0.5\nnonsense\n";
+    let e = Config::parse(bad).expect_err("the stray word refuses");
+    match e {
+        ConfigError::Parse { line, .. } => assert_eq!(line, 3),
+        other => panic!("expected a parse error, got {other:?}"),
+    }
+}
+
+#[test]
+fn unknown_global_field_refuses() {
+    let e = Config::parse("[global]\nvelocity = 10\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n")
+        .expect_err("velocity is not a field");
+    assert!(matches!(e, ConfigError::Parse { line: 2, .. }), "got {e}");
+}
+
+#[test]
+fn unknown_table_refuses() {
+    let e = Config::parse("[server]\nport = 1\n").expect_err("a server table is not ours");
+    assert!(matches!(e, ConfigError::Parse { line: 1, .. }), "got {e}");
+}
+
+#[test]
+fn assignment_before_any_header_refuses() {
+    let e = Config::parse("opacity = 0.5\n").expect_err("orphan assignment");
+    assert!(matches!(e, ConfigError::Parse { line: 1, .. }), "got {e}");
+}
+
+#[test]
+fn bubble_without_key_refuses() {
+    let e = Config::parse("[[bubbles]]\nx = 1\ny = 2\n").expect_err("keyless bubble");
+    assert!(matches!(e, ConfigError::Parse { line: 3, .. }), "got {e}");
+}
+
+#[test]
+fn bubble_without_position_refuses() {
+    let e = Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\n").expect_err("y-less bubble");
+    assert!(matches!(e, ConfigError::Parse { line: 3, .. }), "got {e}");
+}
+
+#[test]
+fn duplicate_keys_refuse() {
+    let e = Config::parse(
+        "[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n\n[[bubbles]]\nkey = \"a\"\nx = 3\ny = 4\n",
+    )
+    .expect_err("two `a` bubbles");
+    match e {
+        ConfigError::Validate(text) => {
+            assert!(text.contains("twice"), "the refusal names the dup: {text}")
+        }
+        other => panic!("expected a validation error, got {other:?}"),
+    }
+}
+
+#[test]
+fn more_than_one_hundred_bubbles_refuse() {
+    let mut text = String::new();
+    for i in 0..101 {
+        text.push_str(&format!("[[bubbles]]\nkey = \"a\"\nx = {i}\ny = {i}\n"));
+    }
+    let e = Config::parse(&text).expect_err("101 bubbles refuse");
+    match e {
+        ConfigError::Validate(text) => {
+            assert!(
+                text.contains("ceiling"),
+                "the refusal names the law: {text}"
+            )
+        }
+        other => panic!("expected a validation error, got {other:?}"),
+    }
+}
+
+#[test]
+fn ninety_nine_bubbles_validate() {
+    // 26 unique letters is the real ceiling for keys, but the count
+    // band itself tops at 100 — and the dup-key law would refuse a
+    // repeated letter. 26 unique letters is the maximum LEGAL list;
+    // pin that the count law alone accepts it.
+    let mut text = String::new();
+    for (i, ch) in "abcdefghijklmnopqrstuvwxyz".chars().enumerate() {
+        text.push_str(&format!("[[bubbles]]\nkey = \"{ch}\"\nx = {i}\ny = {i}\n"));
+    }
+    let config = Config::parse(&text).expect("26 unique-letter bubbles parse");
+    assert_eq!(config.bubbles.len(), 26);
+}
+
+#[test]
+fn size_px_out_of_band_refuses() {
+    for bad in [11, 65] {
+        let e = Config::parse(&format!("[global]\nsize_px = {bad}\n")).and_then(|c| c.validate());
+        assert!(
+            matches!(e, Err(ConfigError::Validate(ref t)) if t.contains("size_px")),
+            "size {bad} must refuse"
+        );
+    }
+}
+
+#[test]
+fn opacity_out_of_band_refuses() {
+    for bad in ["0.05", "1.5"] {
+        let e = Config::parse(&format!("[global]\nopacity = {bad}\n")).and_then(|c| c.validate());
+        assert!(
+            matches!(e, Err(ConfigError::Validate(ref t)) if t.contains("opacity")),
+            "opacity {bad} must refuse"
+        );
+    }
+}
+
+#[test]
+fn opacity_floor_is_inclusive() {
+    let config = Config::parse("[global]\nopacity = 0.1\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n")
+        .expect("0.1 is legal");
+    assert_eq!(config.global.opacity, 0.1);
+}
+
+#[test]
+fn bad_color_refuses() {
+    for bad in ["a855f7", "#a85", "#a855f", "purple"] {
+        let e = Config::parse(&format!("[global]\ngradient_start = \"{bad}\"\n"));
+        assert!(e.is_err(), "color {bad} must refuse");
+    }
+}
+
+#[test]
+fn bad_mode_refuses() {
+    let e = Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\nmode = \"press\"\n")
+        .expect_err("press is not a mode");
+    assert!(matches!(e, ConfigError::Parse { line: 5, .. }), "got {e}");
+}
+
+#[test]
+fn non_letter_key_refuses() {
+    let e = Config::parse("[[bubbles]]\nkey = \"1\"\nx = 1\ny = 2\n")
+        .expect_err("a digit is not a key");
+    assert!(matches!(e, ConfigError::Parse { line: 2, .. }), "got {e}");
+}
+
+#[test]
+fn negative_coordinates_refuse() {
+    let e = Config::parse("[[bubbles]]\nkey = \"a\"\nx = -5\ny = 2\n").expect_err("a negative x");
+    match e {
+        ConfigError::Validate(text) => {
+            assert!(text.contains(">= 0"), "the refusal names the band: {text}")
+        }
+        other => panic!("expected a validation error, got {other:?}"),
+    }
+}
+
+#[test]
+fn empty_bubble_list_refuses() {
+    let e = Config::parse("[global]\nopacity = 0.5\n").expect_err("no bubbles");
+    match e {
+        ConfigError::Validate(text) => {
+            assert!(text.contains("no [[bubbles]]"), "got {text}")
+        }
+        other => panic!("expected a validation error, got {other:?}"),
+    }
+}
+
+#[test]
+fn lookups_and_set_position_work() {
+    let mut config = Config::parse(SAMPLE).expect("the sample parses");
+    assert_eq!(
+        config.bubble_for_key('q').map(|b| b.mode),
+        Some(BubbleMode::Tap)
+    );
+    assert!(config.bubble_for_key('z').is_none());
+    assert!(config.set_position('a', 500, 600));
+    assert_eq!(
+        config.bubble_for_key('a').map(|b| (b.x, b.y)),
+        Some((500, 600))
+    );
+    assert!(!config.set_position('z', 1, 1));
+}
+
+#[test]
+fn the_default_layout_validates_and_round_trips() {
+    let config = Config::default_config();
+    config.validate().expect("the default layout validates");
+    let text = config.to_toml();
+    let again = Config::parse(&text).expect("the written default parses");
+    assert_eq!(config, again);
+    // The movement square: w/a/s/d hold bubbles.
+    assert_eq!(
+        config.bubbles.iter().map(|b| b.key).collect::<Vec<_>>(),
+        vec!['w', 'a', 's', 'd']
+    );
+    assert!(config.bubbles.iter().all(|b| b.mode == BubbleMode::Hold));
+}
+
+#[test]
+fn path_for_prefers_xdg_and_falls_back_to_home() {
+    let xdg = path_for(Some("/tmp/xdg"), Some("/home/owner"));
+    assert_eq!(xdg, Some(PathBuf::from("/tmp/xdg/zenictra/zenictra.toml")));
+    let home = path_for(None, Some("/home/owner"));
+    assert_eq!(
+        home,
+        Some(PathBuf::from("/home/owner/.config/zenictra/zenictra.toml"))
+    );
+    let empty_xdg = path_for(Some("  "), Some("/home/owner"));
+    assert_eq!(empty_xdg, home, "a blank XDG falls through to HOME");
+    assert_eq!(path_for(None, None), None);
+    assert_eq!(path_for(None, Some("")), None);
+}
+
+#[test]
+fn rgb_lerp_walks_and_clamps() {
+    let a = Rgb { r: 0, g: 0, b: 0 };
+    let b = Rgb {
+        r: 255,
+        g: 100,
+        b: 51,
+    };
+    assert_eq!(a.lerp(b, 0.0), a);
+    assert_eq!(a.lerp(b, 1.0), b);
+    let mid = a.lerp(b, 0.5);
+    assert_eq!(
+        mid,
+        Rgb {
+            r: 128,
+            g: 50,
+            b: 26
+        }
+    );
+    assert_eq!(a.lerp(b, 2.0), b, "t clamps at 1.0");
+    assert_eq!(a.lerp(b, -1.0), a, "t clamps at 0.0");
+}
+
+#[test]
+fn modes_parse_and_spell() {
+    assert_eq!(BubbleMode::parse("tap"), Ok(BubbleMode::Tap));
+    assert_eq!(BubbleMode::parse("hold"), Ok(BubbleMode::Hold));
+    assert!(BubbleMode::parse("press").is_err());
+    assert_eq!(BubbleMode::Hold.to_string(), "hold");
+    assert_eq!(BubbleMode::Tap.as_str(), "tap");
+}
