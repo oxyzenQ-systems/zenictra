@@ -173,7 +173,17 @@ class _PlayerReader:
         """The arrival time of the next `ch` after `since`, or None
         on timeout. Letters older than `since` are skipped; a fresh
         non-matching letter is consumed (the batteries inject one
-        awaited key at a time, so nothing else arrives in between)."""
+        awaited key at a time, so nothing else arrives in between).
+
+        The caller's contract: `since` is captured BEFORE the
+        stimulus, never after. The player can print the letter in
+        under a millisecond while the caller's own after-the-press
+        bookkeeping (a device destroy is a slow sysfs teardown) still
+        runs — a since captured after the press discards the very
+        letter it waits for and the await times out on a letter the
+        reader already holds. The row-2 ghost the probe's logger
+        caught was exactly that: the letter in the deque, discarded
+        as stale, a five-second wait for the already-arrived."""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             while self.letters:
@@ -539,9 +549,14 @@ def _scene_rows(
         # bubble, the keyup restores it. The pair comparison cancels
         # the proof seat's cursor (the injected pointer parked it
         # inside the region; it sits in BOTH frames).
+        # The press's clock starts BEFORE the stimulus (await_letter's
+        # own contract): the player answers in under a millisecond,
+        # while a since captured after the press-plus-destroy would
+        # discard the already-arrived letter as stale.
+        press_since = time.monotonic()
         with UinputKeyboard() as keyboard:
             keyboard.press(30)
-        if reader.await_letter("a", time.monotonic(), 5.0) is None:
+        if reader.await_letter("a", press_since, 5.0) is None:
             ledger.fail_row(
                 "the scene renders — pixel facts",
                 "the 'a' that must brighten its bubble never arrived",
