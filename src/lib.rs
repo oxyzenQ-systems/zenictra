@@ -12,6 +12,8 @@
 //! - [`config`] — the bubble configuration file: the hand-written
 //!   TOML subset (the serde law), the validation bands, and the
 //!   drag-save write-back.
+//! - [`inject`] — the virtual pointer: the uinput device the
+//!   bubbles click with (tap and hold, absolute axes).
 //! - [`keys`] — the evdev letter table the player renders.
 //!
 //! The eBPF crate under ebpf/ compiles two of these modules
@@ -22,5 +24,6 @@
 pub mod commands;
 pub mod config;
 pub mod ebpf;
+pub mod inject;
 pub mod keys;
 pub mod overlay;

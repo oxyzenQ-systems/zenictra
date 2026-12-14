@@ -1,0 +1,102 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+//! The injection lane's tests — the pure contract only. The device
+//! itself (/dev/uinput) is root-gated hardware, so the unit lane
+//! pins the encoding and the guard logic; the real device is the
+//! proof battery's job (the no-claims-without-proof lane).
+
+use super::*;
+
+#[test]
+fn constants_match_the_kernel_headers() {
+    // linux/input-event-codes.h and linux/uinput.h — the ABI the
+    // injector writes against.
+    assert_eq!(EV_SYN, 0x00);
+    assert_eq!(EV_KEY, 0x01);
+    assert_eq!(EV_ABS, 0x03);
+    assert_eq!(SYN_REPORT, 0);
+    assert_eq!(ABS_X, 0x00);
+    assert_eq!(ABS_Y, 0x01);
+    assert_eq!(BTN_LEFT, 0x110);
+}
+
+#[test]
+fn encoded_events_are_24_byte_le_frames() {
+    let frame = encode_event(EV_KEY, BTN_LEFT, 1);
+    // The timeval is zeroed (the kernel stamps its own).
+    assert!(
+        frame[..16].iter().all(|b| *b == 0),
+        "the timeval stays zero"
+    );
+    // Type, code, value: little-endian at the documented offsets.
+    assert_eq!(&frame[16..18], &EV_KEY.to_le_bytes());
+    assert_eq!(&frame[18..20], &BTN_LEFT.to_le_bytes());
+    assert_eq!(&frame[20..24], &1i32.to_le_bytes());
+
+    let move_frame = encode_event(EV_ABS, ABS_Y, 1234);
+    assert_eq!(&move_frame[16..18], &EV_ABS.to_le_bytes());
+    assert_eq!(&move_frame[18..20], &ABS_Y.to_le_bytes());
+    assert_eq!(&move_frame[20..24], &1234i32.to_le_bytes());
+
+    let release = encode_event(EV_KEY, BTN_LEFT, 0);
+    assert_eq!(&release[20..24], &0i32.to_le_bytes());
+}
+
+#[test]
+fn a_tap_sequence_encodes_as_move_press_release() {
+    // The tap mode's three frames, spelled out in order — this is the
+    // sequence the device emits for one click.
+    let tap = [
+        encode_event(EV_ABS, ABS_X, 100),
+        encode_event(EV_ABS, ABS_Y, 200),
+        encode_event(EV_SYN, SYN_REPORT, 0),
+        encode_event(EV_KEY, BTN_LEFT, 1),
+        encode_event(EV_SYN, SYN_REPORT, 0),
+        encode_event(EV_KEY, BTN_LEFT, 0),
+        encode_event(EV_SYN, SYN_REPORT, 0),
+    ];
+    assert_eq!(tap.len(), 7);
+    assert_eq!(&tap[0][20..24], &100i32.to_le_bytes());
+    assert_eq!(&tap[1][20..24], &200i32.to_le_bytes());
+}
+
+#[test]
+fn error_messages_name_the_fix() {
+    // The Open refusal carries the group-fix recipe — the one
+    // permission the player needs.
+    let text = InjectError::Open("permission denied".to_string()).to_string();
+    assert!(
+        text.contains("uinput"),
+        "the refusal names the group: {text}"
+    );
+    assert!(
+        text.contains("usermod"),
+        "the refusal names the command: {text}"
+    );
+
+    let text = InjectError::OutOfRange {
+        x: -1,
+        y: 2,
+        max_x: 100,
+        max_y: 200,
+    }
+    .to_string();
+    assert!(
+        text.contains("(-1, 2)"),
+        "the refusal names the point: {text}"
+    );
+}
+
+#[test]
+fn out_of_range_names_both_axes() {
+    let e = InjectError::OutOfRange {
+        x: 5000,
+        y: 0,
+        max_x: 1919,
+        max_y: 1079,
+    }
+    .to_string();
+    assert!(e.contains("1919"), "the refusal names the x ceiling: {e}");
+    assert!(e.contains("1079"), "the refusal names the y ceiling: {e}");
+}
