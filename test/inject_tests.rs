@@ -100,3 +100,25 @@ fn out_of_range_names_both_axes() {
     assert!(e.contains("1919"), "the refusal names the x ceiling: {e}");
     assert!(e.contains("1079"), "the refusal names the y ceiling: {e}");
 }
+
+#[test]
+fn the_device_name_rides_the_kernel_char_width() {
+    // libc::c_char is i8 on x86 and u8 on aarch64: the pure builder
+    // is pinned by CONTENT (the bytes land in order, the C-string
+    // tail stays zero) while the arm64 parity lane owns the type
+    // check itself (the first M2 push died there on a hard-coded
+    // `[i8; 80]`).
+    let name = device_name_array().expect("the name is well under 80 bytes");
+    let bytes = DEVICE_NAME.as_bytes();
+    assert!(bytes.len() < 80, "the name keeps a NUL of room");
+    for (slot, byte) in name.iter().zip(bytes) {
+        // The cast reinterprets, never mangles: every name byte is
+        // ASCII (below 128, sign-free in either char width).
+        assert_eq!(*slot as u8, *byte, "the name bytes land in order");
+    }
+    let tail = &name[bytes.len()..];
+    assert!(
+        tail.iter().all(|&c| c == 0),
+        "the name's C-string tail stays zero"
+    );
+}

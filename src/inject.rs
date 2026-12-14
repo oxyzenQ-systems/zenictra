@@ -123,6 +123,27 @@ impl core::fmt::Display for InjectError {
 
 impl std::error::Error for InjectError {}
 
+/// The device name as the kernel's own char width, the pure builder
+/// the tests pin. `uinput_user_dev`'s `name` field is `char[80]` in
+/// C, and C `char` is SIGNED on x86 but UNSIGNED on aarch64 —
+/// `libc::c_char` is that field's type on every target, so the name
+/// is never built as a hard-coded `i8` (the arm64 parity lane's
+/// live catch: the first M2 push failed to build on aarch64 with
+/// "expected `[u8; 80]`, found `[i8; 80]`").
+fn device_name_array() -> Result<[libc::c_char; 80], InjectError> {
+    let bytes = DEVICE_NAME.as_bytes();
+    if bytes.len() >= 80 {
+        return Err(InjectError::Setup(
+            "the device name is too long".to_string(),
+        ));
+    }
+    let mut name = [0 as libc::c_char; 80];
+    for (slot, byte) in name.iter_mut().zip(bytes) {
+        *slot = *byte as libc::c_char;
+    }
+    Ok(name)
+}
+
 /// One event frame's bytes — the pure encoder the tests pin. A
 /// `libc::input_event` is 24 bytes on a 64-bit host: a 16-byte
 /// timeval (zeroed — the kernel stamps its own), the u16 type, the
@@ -206,18 +227,8 @@ impl Injector {
     /// [`UI_DEV_CREATE`] ioctl arms it: the kernel's oldest and most
     /// portable contract).
     fn commit_setup(&self, max_x: i32, max_y: i32) -> Result<(), InjectError> {
-        let mut name = [0i8; 80];
-        let bytes = DEVICE_NAME.as_bytes();
-        if bytes.len() >= name.len() {
-            return Err(InjectError::Setup(
-                "the device name is too long".to_string(),
-            ));
-        }
-        for (slot, byte) in name.iter_mut().zip(bytes) {
-            *slot = *byte as i8;
-        }
         let setup = libc::uinput_user_dev {
-            name,
+            name: device_name_array()?,
             id: libc::input_id {
                 bustype: 0x03,   // BUS_USB (linux/hid.h) — the identity
                 vendor: 0x1d6b,  // the Linux Foundation's vendor id,
