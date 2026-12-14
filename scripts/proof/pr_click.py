@@ -55,7 +55,6 @@ import time
 sys.dont_write_bytecode = True
 
 from pr_inject import (  # noqa: E402
-    EV_ABS,
     EV_KEY,
     EV_SYN,
     SYN_REPORT,
@@ -70,7 +69,12 @@ from pr_window import (  # noqa: E402
 )
 
 # linux/input-event-codes.h / linux/uinput.h — the ABI the reader
-# walks.
+# walks. EV_ABS is the READER's own constant (the click's aim half,
+# mouse-only); pr_inject carries only the writer's shared half —
+# EV_KEY, EV_SYN, SYN_REPORT, the frame vocabulary both directions
+# speak (the import the first M2 push forgot to re-check when the
+# writer's module was trimmed).
+EV_ABS = 0x03
 ABS_X = 0x00
 ABS_Y = 0x01
 BTN_LEFT = 0x110
