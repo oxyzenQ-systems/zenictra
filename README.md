@@ -85,14 +85,16 @@ The locked decisions every milestone builds against:
   `lib/miri.sh`), `gate-keepers.sh` + `gates/` (the wholesale
   non-code gates, the serde family law and the actions-pin freshness
   sweep among them, and the commit-time gate the pre-commit hook
-  execs), `dev/bootstrap-ebpf.sh` (the one-command host bootstrap)
-  and `dev/update-deps.sh` (the weekly every-lock refresh),
-  `ci/pr-hygiene.sh` (the weekly PR expiry sweep) and
-  `ci/zenictra-init.sh` (the KVM guest's PID 1), `release/` (the
-  reproducible-build recipe and the publish gate's CI watcher),
-  `resource-contract/` (the RRC session: cold start, idle/sustained
-  /burst CPU, RSS, self-exit, tap memory — the RRC-VERDICT sentinel),
-  `supermassive/` (the whole-chaos E2E engine: journey, tap metrics,
+  execs), `dev/bootstrap-ebpf.sh` (the one-command host bootstrap),
+  `dev/update-deps.sh` (the weekly every-lock refresh), and
+  `dev/version-to.sh` (the owner's one-command version bump, with
+  `lib/ux_palette.sh` the shared palette), `package/` (the
+  install-on-my-machine + uninstall pair), `ci/pr-hygiene.sh`
+  (the weekly PR expiry sweep) and `ci/zenictra-init.sh` (the KVM
+  guest's PID 1), `release/` (the reproducible-build recipe and the
+  publish gate's CI watcher), `resource-contract/` (the RRC session:
+  cold start, idle/sustained/burst CPU, RSS, self-exit, tap memory —
+  the RRC-VERDICT sentinel), `supermassive/` (the whole-chaos E2E engine: journey, tap metrics,
   render metrics, storm, idle, static, repro, BTF — the MASS-VERDICT
   sentinel), and `proof/` (the python proof battery: tap lifecycle,
   floating window, latency — the no-claims-without-proof lane).
@@ -132,6 +134,44 @@ Either lane produces the same object at
 `ebpf/target/bpfel-unknown-none/release/zenictra-tap`; the root build
 stages it into `OUT_DIR/zenictra-tap.o` for the loader's
 `include_bytes`.
+
+### The release shapes (the build-from-source law)
+
+Every shipping build rides a named, parity-checked cargo alias
+(`.cargo/config.toml`, the pro- family naming law; glibc is the
+only libc any alias targets) — never a bare `cargo build --release`:
+
+    cargo pro-native-gnu            # the host CPU dev tier (desktop)
+    cargo pro-linux-amd64-gnu        # the portable x86_64 baseline
+    cargo pro-linux-amd64-v3-gnu    # the x86-64-v3 release tier
+    cargo pro-linux-amd64-v4-gnu    # the x86-64-v4 release tier
+
+The v3/v4 aliases reproduce the release artifact's optimization
+tier exactly (the `-C target-cpu` tier plus the `-Wl,-z,now`
+full-RELRO hardening — the contract `scripts/gates/check-release-parity.sh`
+holds against the release matrix), each into its own profile seat
+under `target/x86_64-unknown-linux-gnu/`, never clobbering a plain
+build. The `pro-linux-amd64-gnu` baseline is the below-v3 fallback
+the installer builds when a host carries no v3 flags — honest
+about being below the release matrix's floor.
+
+### One-command install
+
+The installer detects the CPU's x86-64 level, readies the eBPF
+source-build prerequisites when missing, builds the matching
+parity-checked shape, and lands the system destinations — the
+binary to `/usr/bin`, the boot oneshot and the login hand-over to
+`/etc/systemd/system`:
+
+    ./scripts/package/install-on-my-machine.sh
+
+### Uninstall
+
+    sudo ./scripts/package/uninstall.sh
+
+`sudo zenictra detach` unpins the kernel side; the uninstaller
+sweeps the binary seats, the units, and the kernel side, and
+preserves the live config by default (`--purge` removes it).
 
 ## The CLI (the macro engine)
 

@@ -12,22 +12,82 @@ gates exist, not to run the levers.
 ## The version law
 
 No agent bumps a version, no agent cuts a tag, no agent publishes —
-the owner alone moves the release surface. The commit gate checks
-the version mirror (root Cargo.toml == ebpf/Cargo.toml == the MSRV
-pairing) on every commit; the release lanes verify the tag matches
-the manifest before anything builds.
+the owner alone moves the release surface, through the single
+sanctioned tool (`scripts/dev/version-to.sh`, night-infra-1):
+
+```bash
+./scripts/dev/version-to.sh v0.2.0 --tagline "the machine setup estate" --commit
+```
+
+What it does (all lanes verified in-situ):
+
+1. Validates the version shape (strict v-semver).
+2. Rewrites the root manifest and every own-version sibling
+   manifest the scan discovers, wherever it sits (today `ebpf/`
+   and `fuzz/`, each carrying its own `version =` line; discovery
+   is dynamic — a manifest added tomorrow rides the next bump
+   with zero script changes — and segment-scoped: any `/target/`,
+   `/vendor/` or `/.git/` path component is excluded at any depth).
+3. Syncs the root `Cargo.lock` and every touched sibling's own
+   lock (two-speed offline/online resync), then verifies every
+   member's lock entry actually moved.
+4. Writes the `## [Released]` ledger line into CHANGELOG.md and
+   CARRIES the release detail: the notes the cycle accumulated
+   under `## [Unreleased]` move verbatim into the version's own
+   section (`## [vX.Y.Z] — tagline — date`), spliced directly
+   under the `[Released]` ledger. Probed honestly: a missing file,
+   a missing anchor, an already-recorded version, or an ambiguous
+   ledger warns and writes nothing — a ledger this tool did not
+   create is not one it rewrites. The README version surface is
+   probed the same way (none exists — the honest no-surface
+   verdict is the expected steady state).
+5. `--commit` rides the release commit with its tagline.
+
+The MSRV pairing (the root `rust-version` must equal the stable
+channel pin) moves only when the toolchain pin moves. The commit
+gate checks the version mirror (root Cargo.toml == ebpf/Cargo.toml)
+on every commit; the release lanes verify the tag matches the
+manifest before anything builds.
 
 ## The local gates
 
 ```bash
 ./scripts/build.sh check-all -q    # fmt, clippy -D warnings, tests, the eBPF build
-./scripts/gate-keepers.sh          # the nine wholesale sections + the lint quad
+./scripts/gate-keepers.sh          # the thirteen wholesale sections
 ```
 
 The pre-commit hook (gate-keepers section 0 self-installs it) runs
 the commit gate: the version mirror, the staged permissions law
 (644 files, 755 shebang scripts), and the actions-pin freshness
 sweep (advisory at commit time, the CI lane owns the strict verdict).
+
+The sections and their home gates:
+
+| # | Section | Gate |
+|---|---------|------|
+| 1 | Build prerequisites (rustup pins, components, bpf-linker) | inline in `gate-keepers.sh` |
+| 2 | File permissions (644/755, shebang parity) + the bytecode sweep | inline |
+| 3 | SPDX headers | inline |
+| 4 | Version mirror + MSRV pairing | inline |
+| 5 | Manifest hygiene (names, bin, repository URLs) | inline |
+| 6 | Name casing (the lowercase law) | inline |
+| 7 | Language discipline (English-only tree, no emoji) | inline |
+| 8 | Dependency bans (the serde family law) | `scripts/gates/check-dep-bans.sh` |
+| 9 | Actions pins health (the remote freshness sweep) | `scripts/gates/check-actions-pins.sh` |
+| 10 | Evidence hashes (the master identity's freeze) | `scripts/gates/check-evidence-hashes.sh` |
+| 11 | Release parity (the alias/matrix optimization-tier contract) | `scripts/gates/check-release-parity.sh` |
+| 12 | Version parity (the read-only CI arm of the bump) | `scripts/gates/check-version-parity.sh` |
+| 13 | Version-to batteries (the bump's regression tests) | `scripts/dev/test-version-to-changelog.sh` + `test-version-to-sibling-scan.sh` |
+
+A new gate joins this table and the orchestrator in the same commit —
+a gate that is not wired is a wish, not a gate.
+
+Before pushing a tag, run the parity pair locally:
+
+```bash
+bash scripts/gates/check-release-parity.sh   # the alias/matrix -C token contract
+bash scripts/gates/check-version-parity.sh    # root == every sibling manifest and lock
+```
 
 ## The dependency refresh
 
@@ -57,10 +117,12 @@ answers the question you are asking.
 
 ## Cutting a release (the owner's moves, in order)
 
-1. Bump the version in BOTH manifests (root + ebpf/) and the MSRV
-   pairing only if the toolchain pin moved — the two-file rule, never
-   one alone.
-2. Commit with the estate's message shape, let the fleet run green.
+1. Bump through the one command — `./scripts/dev/version-to.sh
+   vX.Y.Z --tagline "..." --commit` moves the root manifest, both
+   sibling manifests, every lock, and the CHANGELOG ledger with
+   its carry in one change (the tool above; the two-file rule it
+   replaces is still the law it enforces — never one file alone).
+2. The commit rides with its tagline; let the fleet run green.
 3. Tag `vX.Y.Z` (strict v-semver; a hyphen suffix marks the
    pre-release — the hyphen law classifies it).
 4. The Release lane builds the v3/v4 gnu artifacts, the three

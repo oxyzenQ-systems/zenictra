@@ -32,8 +32,9 @@ index is the map, the files are the territory.
 - [VERIFY_RELEASE.md](VERIFY_RELEASE.md) — how to verify a release:
   the three checksums, the pinned GPG identity, the reproducible
   rebuild.
-- [MAINTENANCE.md](MAINTENANCE.md) — the maintainer lane: the gates,
-  the lock refresh, the release moves, the contract ceilings.
+- [MAINTENANCE.md](MAINTENANCE.md) — the maintainer lane: the
+  version ladder (the one sanctioned bump tool), the gates, the
+  lock refresh, the release moves, the contract ceilings.
 - [CREDIBILITY.md](CREDIBILITY.md) — the one file a skeptic reads
   first: every claim with its re-runnable instrument, the
   deliberately-out-of-scope list.
@@ -52,6 +53,9 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-infra-1.md](audit-night-infra-1.md) — the machine
+  setup estate lands: the named build shapes, the one-command
+  installer, the version manager, the parity gates. Before it:
   [audit-night-art-master-1.md](audit-night-art-master-1.md) — the
   master identity lands: the logo, the evidence estate, the
   enforced freeze.

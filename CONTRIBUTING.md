@@ -20,12 +20,15 @@ the binary through a nested nightly build inside `ebpf/`.
 ## Build and verify
 
     cargo build                  # the stable lane (embeds the tap object)
+    cargo pro-native-gnu        # the host-CPU dev tier (the named alias law)
     cd ebpf && cargo build --release   # the nightly lane, standalone
     ./scripts/build.sh check-all -q    # fmt, clippy, tests, audit, deny
-    ./scripts/gate-keepers.sh          # permissions, SPDX, versions, casing, language, dep bans
+    ./scripts/gate-keepers.sh          # the thirteen wholesale sections
 
 Every check is a hard gate locally — same contract CI runs on every
-push.
+push. Shipping shapes are the parity-checked pro- aliases only
+(`.cargo/config.toml`; never a bare `cargo build --release` for
+anything you intend to install).
 
 ## The proof battery (when you touch behavior)
 
@@ -54,7 +57,10 @@ is a claim, not a change.
   other executable bits.
 - **SPDX headers** on every code/config/doc file.
 - **Version bumps are owner-owned** — never bump a version in a
-  contribution.
+  contribution; versions move only by the Owner's hand through the
+  single sanctioned tool (`scripts/dev/version-to.sh`), and a
+  contribution that touches a version field is rejected by the
+  commit gate.
 
 ## Commit discipline
 

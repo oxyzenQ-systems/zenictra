@@ -37,5 +37,9 @@ freeze) is recorded in
 governance standard in
 [MASTER-ASSET-GOVERNANCE.md](MASTER-ASSET-GOVERNANCE.md) and the
 provenance record in [IP-EVIDENCE/](../IP-EVIDENCE/README.md); the
+machine-setup estate (the named build shapes, the one-command
+installer, the version manager, the dependency maintenance) is
+recorded in [audit-night-infra-1.md](audit-night-infra-1.md), with
+the maintainer levers in [MAINTENANCE.md](MAINTENANCE.md); the
 living laws are [RULES.md](RULES.md) and
 [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md).

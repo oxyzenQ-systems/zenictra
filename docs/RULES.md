@@ -34,6 +34,8 @@ inventory — one law, one line, one gate.
 | No resource claim without the contract session | resource-contract.yml (the RRC-VERDICT sentinel); the first-contract ceilings are calibration-open, tightened from the measured ledger, never by wish |
 | The stable/nightly boundary: the root lane never enters the nightly path | The detached ebpf workspace; `build.rs`'s nested lane is the only crossing, and it is env-cleaned and pinned |
 | Version mirror: root Cargo.toml version == ebpf version; MSRV == the stable pin | gate-keepers section 4 |
+| Versions move only through the one sanctioned bump tool; between bumps the root equals every own-version sibling manifest and lock | scripts/dev/version-to.sh (the write, owner-run) + scripts/gates/check-version-parity.sh at gate-keepers section 12 (the read-only arm); the bump's regression batteries ride gate-keepers section 13 |
+| Every shipping build rides a named, parity-checked alias — never a bare `cargo build --release`; each alias's -C codegen tokens equal the release matrix leg's | .cargo/config.toml (the pro- family) + scripts/gates/check-release-parity.sh at gate-keepers section 11 (the alias/matrix optimization-tier contract) |
 | File modes: 644 everywhere, 755 only for shell scripts with shebangs | gate-keepers section 2 |
 | The python estate is source, never bytecode (no `__pycache__`, no `.pyc` in the tracked set) | .gitignore (the zylaxion rule) + gate-keepers section 2 (the tracked-bytecode sweep) |
 | SPDX headers on every code/config/doc file | gate-keepers section 3 |
