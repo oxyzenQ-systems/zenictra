@@ -84,7 +84,9 @@ ledger. Never tighten by wish; never leave a measured breach red.
 
 ## The pin tables
 
-Two supply-chain tables are the ONLY legal way their artifacts
+Three supply-chain tables are the ONLY legal way their artifacts
 change, each change with a documented cause: the b3sum version in
-release.yml, and the kernel pins in supermassive-e2e.yml. Everything
-else rides the lockfiles and the freshness sweep.
+release.yml, the pinned b3sum binary in gate-keepers.yml (the
+evidence hash lane's CLI, sha256-pinned), and the kernel pins in
+supermassive-e2e.yml. Everything else rides the lockfiles and the
+freshness sweep.

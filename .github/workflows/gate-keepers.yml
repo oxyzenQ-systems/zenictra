@@ -14,7 +14,7 @@
 #   - the lint quad (actionlint, yamllint, codespell), pinned: a
 #     red run means the tree drifted, never that a linter released
 #     overnight;
-#   - gate-keepers.sh wholesale — all nine sections, including the
+#   - gate-keepers.sh wholesale — all ten sections, including the
 #     section-1 toolchain prerequisites, so this lane carries the
 #     bootstrap too (the same cache key the CI lanes ride).
 #
@@ -91,7 +91,21 @@ jobs:
           yamllint .github/workflows
           codespell --config .codespellrc .
 
-      # The wholesale run: all nine sections in one shot — exit code 0
+      # The evidence hash lane (night-art-master-1, gate section 10)
+      # needs the canonical BLAKE3 CLI; pinned and sha256-pinned
+      # like every other tool here, so the lane never sleeps on a push.
+      - name: Install b3sum (pinned 1.8.7)
+        run: |
+          B3SUM_VERSION="1.8.7"
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
+            -o /tmp/b3sum \
+            "https://github.com/BLAKE3-team/BLAKE3/releases/download/${B3SUM_VERSION}/b3sum_linux_x64_bin"
+          B3SUM_SHA="5519d827b4ac438e2492e0b99e19484fa5191d34fc20b0174ebe41d3dbf9eca1"
+          echo "${B3SUM_SHA}  /tmp/b3sum" | sha256sum -c -
+          sudo install -m755 /tmp/b3sum /usr/local/bin/b3sum
+          b3sum --version
+
+      # The wholesale run: all ten sections in one shot — exit code 0
       # or the push is blocked. bash + git + python3 only; every gate
       # script it drives lives under scripts/gates/.
       - name: Run gate-keepers.sh (wholesale)

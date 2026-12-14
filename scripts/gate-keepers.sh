@@ -37,6 +37,11 @@
 #      `uses:` SHA pin — scripts/gates/check-actions-pins.sh; warn
 #      by default, honest skips offline, strict blocks only on a
 #      known-stale verdict)
+#  10. Evidence hashes (the asset-governance freeze's enforcement
+#      seat — scripts/gates/check-evidence-hashes.sh: three
+#      independent hash lanes over the IP-EVIDENCE provenance record
+#      plus the frozen master's byte-identity with its active copy;
+#      docs/MASTER-ASSET-GOVERNANCE.md names the standard)
 #
 # Usage:
 #   bash scripts/gate-keepers.sh
@@ -75,8 +80,8 @@ section_fail() {
     fail=1
 }
 
-# ── [0/9] Pre-commit hook self-install (the wiring, not a check) ───────────
-echo "==> [0/9] pre-commit hook self-install"
+# ── [0/10] Pre-commit hook self-install (the wiring, not a check) ───────────
+echo "==> [0/10] pre-commit hook self-install"
 
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     hook_path="$(git config --local core.hooksPath 2>/dev/null || true)"
@@ -90,8 +95,8 @@ else
     echo -e "${YELLOW}[gate-keepers]${NC} [0] not inside a git work tree - hook self-install skipped"
 fi
 
-# ── [1/9] Build prerequisites ───────────────────────────────────────────────
-echo "==> [1/9] build prerequisites"
+# ── [1/10] Build prerequisites ───────────────────────────────────────────────
+echo "==> [1/10] build prerequisites"
 
 STABLE_PIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' rust-toolchain.toml | head -n 1)"
 EBPF_PIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' ebpf/rust-toolchain.toml | head -n 1)"
@@ -137,8 +142,8 @@ fi
 [ "$fail" -eq 0 ] && ok "[1] stable ${STABLE_PIN} (rustfmt, clippy), ebpf ${EBPF_PIN} (rust-src, rustfmt), bpf-linker ${BPF_LINKER_VERSION}: all present"
 [ "$fail" -ne 0 ] && echo -e "${YELLOW}[gate-keepers]${NC} [1] run ./scripts/dev/bootstrap-ebpf.sh and re-run this gate." >&2
 
-# ── [2/9] File permissions (644/755, shebang parity) + bytecode ─────────────
-echo "==> [2/9] file permissions (644/755) + the tracked-bytecode sweep"
+# ── [2/10] File permissions (644/755, shebang parity) + bytecode ─────────────
+echo "==> [2/10] file permissions (644/755) + the tracked-bytecode sweep"
 
 while IFS= read -r line; do
     meta="${line%%$'\t'*}"
@@ -189,8 +194,8 @@ done < <(git ls-files -- '*__pycache__*' '*.pyc')
 
 [ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the pre-commit hook excepted by name; no tracked python bytecode"
 
-# ── [3/9] SPDX headers ──────────────────────────────────────────────────────
-echo "==> [3/9] SPDX headers"
+# ── [3/10] SPDX headers ──────────────────────────────────────────────────────
+echo "==> [3/10] SPDX headers"
 
 while IFS= read -r -d '' path; do
     case "$path" in
@@ -211,8 +216,8 @@ done < <(git ls-files -z)
 
 [ "$fail" -eq 0 ] && ok "[3] SPDX headers: present on every code/config/doc file"
 
-# ── [4/9] Version mirror + MSRV pairing ─────────────────────────────────────
-echo "==> [4/9] version mirror"
+# ── [4/10] Version mirror + MSRV pairing ─────────────────────────────────────
+echo "==> [4/10] version mirror"
 
 ROOT_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
 EBPF_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' ebpf/Cargo.toml | head -n 1)"
@@ -228,8 +233,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[4] version mirror intact (${ROOT_VERSION}) and MSRV pairing intact (${RUST_VERSION})"
 
-# ── [5/9] Manifest hygiene ───────────────────────────────────────────────────
-echo "==> [5/9] manifest hygiene"
+# ── [5/10] Manifest hygiene ───────────────────────────────────────────────────
+echo "==> [5/10] manifest hygiene"
 
 expect() {
     # expect <file> <key> <expected value>
@@ -252,8 +257,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[5] manifests: package names, bin name, and repository URLs all name this tree"
 
-# ── [6/9] Name casing ───────────────────────────────────────────────────────
-echo "==> [6/9] name casing"
+# ── [6/10] Name casing ───────────────────────────────────────────────────────
+echo "==> [6/10] name casing"
 
 # The patterns are assembled from halves so this gate's own source
 # never matches itself.
@@ -275,8 +280,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[6] the project name is lowercase in every context"
 
-# ── [7/9] Language discipline ───────────────────────────────────────────────
-echo "==> [7/9] language discipline (English-only tree)"
+# ── [7/10] Language discipline ───────────────────────────────────────────────
+echo "==> [7/10] language discipline (English-only tree)"
 
 python3 - <<'PYEOF'
 import subprocess
@@ -338,8 +343,8 @@ PYEOF
 
 [ "$fail" -eq 0 ] && ok "[7] language: every tracked file stays inside the English/Latin palette, no emoji"
 
-# ── [8/9] Dependency bans (the serde family law) ─────────────────────────────
-echo "==> [8/9] dependency bans (the serde family law)"
+# ── [8/10] Dependency bans (the serde family law) ─────────────────────────────
+echo "==> [8/10] dependency bans (the serde family law)"
 
 # night-independent-1: the owner's family law, enforced. Root lock
 # banned outright, ebpf lock admitted only through the guarded
@@ -351,8 +356,8 @@ else
     section_fail 8 "the serde family law was violated — see the findings above"
 fi
 
-# ── [9/9] Actions pins health (the remote freshness sweep) ─────────────────
-echo "==> [9/9] actions pins health (honest skips offline; warn by default)"
+# ── [9/10] Actions pins health (the remote freshness sweep) ─────────────────
+echo "==> [9/10] actions pins health (honest skips offline; warn by default)"
 
 # night-independent-2: the SHA-pins law's automatic seat. The engine
 # classifies every `uses:` SHA pin against upstream releases; the
@@ -364,6 +369,29 @@ if bash scripts/gates/check-actions-pins.sh; then
     ok "[9] actions pins health: the sweep reported (see above)"
 else
     section_fail 9 "the actions-pin health sweep blocked (strict mode on a known-stale pin)"
+fi
+
+# ── [10/10] Evidence hashes (IP-EVIDENCE) ────────────────────────────────────
+echo "==> [10/10] evidence hashes (the master identity's integrity lanes)"
+
+# night-art-master-1: the asset-governance standard's enforcement
+# seat (docs/MASTER-ASSET-GOVERNANCE.md). Three independent hash
+# lanes over the IP-EVIDENCE provenance record plus the frozen
+# master's byte-identity with its active copy — one recipe writes
+# the manifests (scripts/dev/generate-evidence-manifests.sh), so a
+# hand-edited manifest or an edited master byte fails here before it
+# can reach main. The skip contract matches the estate's wholesale
+# rule (the zylaxion section-15 shape): b3sum or python3 absent
+# locally warns and skips, the CI seat installs the pinned 1.8.7
+# tool so the lane never sleeps on a push.
+if command -v b3sum >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+    if bash scripts/gates/check-evidence-hashes.sh; then
+        ok "[10] evidence hashes: three lanes verify, the frozen master is intact"
+    else
+        section_fail 10 "the evidence hash gate failed — see the findings above"
+    fi
+else
+    echo -e "${YELLOW}[gate-keepers]${NC} [10] SKIP: b3sum or python3 not installed — the CI seat installs the pinned 1.8.7 tool so this lane never sleeps on a push (locally: cargo install b3sum)." >&2
 fi
 
 # ── Verdict ─────────────────────────────────────────────────────────────────

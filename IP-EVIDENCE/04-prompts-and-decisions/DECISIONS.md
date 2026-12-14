@@ -26,3 +26,8 @@ expression of each decision.
    record (this directory's evidence system), the triple-hash
    manifests, and the governance page are installed. The enforcement
    gate rides this series and lands in the decision below.
+5. **Enforce the freeze** (this commit): the evidence gate
+   (`scripts/gates/check-evidence-hashes.sh`), the one recalculation
+   recipe (`scripts/dev/generate-evidence-manifests.sh`), and
+   gate-keepers section 10 land - the freeze becomes a rule the build
+   enforces, not a sentence in a document.

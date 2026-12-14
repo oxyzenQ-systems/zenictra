@@ -47,6 +47,8 @@ inventory — one law, one line, one gate.
 | The miri admission law: filesystem/kernel-ABI tests stay outside the audited families or carry the named miri ignore | scripts/lib/miri.sh (the MIRI_AUDIT_MODULES boundary) + the cfg_attr(miri, ignore) discipline |
 | The weekly lock refresh ships as a pull request, never a push; the bot namespace expires | maintenance.yml + scripts/dev/update-deps.sh; pr-hygiene.yml closes chore/deps-YYYY-MM-DD past its window |
 | Commit time runs its own gate: the version mirror, the staged permissions law, the pin sweep advisory | .githooks/pre-commit -> scripts/gates/check-commit-gate.sh, self-installed by gate-keepers section 0 |
+| The master identity is owner-approved and frozen for the project's lifetime: no redesign, no regeneration, no reinterpretation; only technically necessary conversions that preserve the identity | docs/MASTER-ASSET-GOVERNANCE.md + gate-keepers section 10 (the three hash lanes over IP-EVIDENCE/ plus the byte-identity of the frozen master with its active copy) |
+| Two registries, different bytes by design: the sidecars pin the live assets/ estate, the evidence manifests pin the provenance record | assets/signature.* + IP-EVIDENCE/manifests/ (the digest-refresh ritual, assets/tools.md; the one recalculation recipe, scripts/dev/generate-evidence-manifests.sh) |
 
 ## The honesty laws
 
