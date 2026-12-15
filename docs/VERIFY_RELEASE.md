@@ -26,7 +26,11 @@ distribution with an x86-64-v3 CPU, no distribution package is a
 prerequisite. Verify the static posture yourself after unpacking:
 
     readelf -l zenictra | grep INTERP || echo "static — no dynamic loader"
-    ldd zenictra   # must refuse: "not a dynamic executable"
+    readelf -d zenictra | grep NEEDED || echo "static — names no shared library"
+
+(Both must print nothing — the ABI truth; `ldd`'s refusal text varies
+with the binary shape, static-pie prints "statically linked", so the
+readelf pair is the stable instrument.)
 
 Each archive is the flat invariant the release lane asserts before it
 ships: the binary, the LICENSE, and the README.md, at archive root —

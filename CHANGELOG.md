@@ -46,7 +46,7 @@ the same tree lineage, its work lands here as the shipped bytes):
   bakes its whole libc in — the estate-honest split from zylaxion,
   whose dynamic pipewire/alsa stack demands glibc);
 - the static posture is verified where it ships: no INTERP program
-  header, ldd refuses the binary — in the release lane, the e2e
+  header, no DT_NEEDED entry — in the release lane, the e2e
   payload, and the reproducible chain alike;
 - the release tarball: zenictra-v1.0.0-alpha.2-linux-amd64-v3-musl
   .tar.gz, three checksums (SHA-512, BLAKE3, SHAKE256), the pinned
@@ -74,7 +74,8 @@ program header, `ldd` refuses it.
   leg's eager-RELRO token (-Wl,-z,now) retires with it — a static
   binary has no GOT for it to protect; the ASLR posture rides
   static-pie itself. The static contract is VERIFIED in the lane
-  (no INTERP program header + ldd's refusal), never assumed.
+  (no INTERP program header + no DT_NEEDED entry — the ABI truth,
+  phrasing-independent), never assumed.
 - The alias estate renames with it: pro-linux-amd64-v3-gnu ->
   pro-linux-amd64-v3-musl (own profile seat, parity-checked), and
   pro-native-gnu stays the desktop dev tier (dynamic glibc, never

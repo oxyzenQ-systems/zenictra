@@ -156,16 +156,19 @@ jobs:
         run: |
           set -euo pipefail
           # The reproduced bytes must BE the shipping shape: no INTERP
-          # program header, ldd refuses the binary. Reproducibility of
-          # the wrong shape would be a perfect reproduction of a
-          # mistake — the shape is verified on the same bytes the cmp
-          # just blessed.
+          # program header, no DT_NEEDED entry — the ABI truth,
+          # phrasing-independent (ldd's refusal TEXT varies with the
+          # binary shape: static non-PIE says "not a dynamic
+          # executable", static-pie says "statically linked" — the
+          # first live run's false red). Reproducibility of the wrong
+          # shape would be a perfect reproduction of a mistake — the
+          # shape is verified on the same bytes the cmp just blessed.
           if readelf -l host-a/reproducible-zenictra | grep -q INTERP; then
             echo "::error::the reproduced binary carries an INTERP program header — not the static musl shape"
             exit 1
           fi
-          if ! ldd host-a/reproducible-zenictra 2>&1 | grep -q "not a dynamic executable"; then
-            echo "::error::the reproduced binary is dynamic — not the static musl shape"
+          if readelf -d host-a/reproducible-zenictra | grep -q NEEDED; then
+            echo "::error::the reproduced binary carries DT_NEEDED entries — a dynamic binary, not the static musl shape"
             exit 1
           fi
-          echo "the reproduced bytes are the static musl shape (no INTERP, ldd refused)"
+          echo "the reproduced bytes are the static musl shape (no INTERP, no DT_NEEDED)"

@@ -231,17 +231,22 @@ jobs:
           test "$MAGIC" = "7f454c46" || { echo "::error::${BIN} is not ELF (magic: $MAGIC)"; exit 1; }
           # The static contract, verified where it ships: no INTERP
           # program header (every dynamically linked binary carries
-          # one — the loader path), and ldd refuses the binary as
-          # non-dynamic. Either violation is the wrong shape, loud.
+          # one — the loader path) and no DT_NEEDED entry (a dynamic
+          # binary always names its shared libraries; a static-pie
+          # musl binary has a .dynamic section for self-relocation
+          # but NEEDS nothing). The ABI truth, phrasing-independent —
+          # ldd's refusal TEXT varies with the binary shape (static
+          # non-PIE says "not a dynamic executable", static-pie says
+          # "statically linked"), so the readelf pair is the check.
           if readelf -l "${BIN}" | grep -q INTERP; then
             echo "::error::${BIN} carries an INTERP program header — not the static musl shape"
             exit 1
           fi
-          if ! ldd "${BIN}" 2>&1 | grep -q "not a dynamic executable"; then
-            echo "::error::ldd reports a dynamic binary — not the static musl shape"
+          if readelf -d "${BIN}" | grep -q NEEDED; then
+            echo "::error::${BIN} carries DT_NEEDED entries — a dynamic binary, not the static musl shape"
             exit 1
           fi
-          echo "${PLATFORM}: statically linked (no INTERP, ldd refused) — the musl shape verified"
+          echo "${PLATFORM}: statically linked (no INTERP, no DT_NEEDED) — the musl shape verified"
           # The identity literals, grepped as BYTES straight against
           # the artifact (grep -aFq, no encoding layer): the floor
           # refusal string is this build's own AttachError text, and
