@@ -7,6 +7,9 @@ quiet-level = 3
 # The project vocabulary the dictionary does not carry: owner names,
 # the project name, and the toolchain vocabulary the estate rides.
 # paeth: the PNG filter's name (Alan Paeth) — pr_png.py carries the
-# predictor. The vendored third_party/ protocol XML is skipped whole
-# (upstream text, not ours to edit).
-ignore-words-list = rezky,nightky,oxyzenq,zenictra,procfs,symlink,symlinks,rustfmt,clippy,uptodate,bpffs,evdev,uinput,paeth
+# predictor. fpr: the GPG --with-colons field the sign lanes parse
+# (/^fpr:/ is the protocol's own string) and the fingerprint
+# shorthand the stamp suite's comments ride — renaming either is
+# renaming the protocol. The vendored third_party/ protocol XML is
+# skipped whole (upstream text, not ours to edit).
+ignore-words-list = rezky,nightky,oxyzenq,zenictra,procfs,symlink,symlinks,rustfmt,clippy,uptodate,bpffs,evdev,uinput,paeth,fpr

@@ -355,7 +355,9 @@ jobs:
           SIG_REPORT="$("${BIN}" sig || true)"
           if ! printf '%s' "${SIG_REPORT}" | grep -Fq "SIGNATURE: AUTHENTIC (6/6 depths verified)" \
              && ! printf '%s' "${SIG_REPORT}" | grep -Fq "SIGNATURE: UNSIGNED (5/6 depths verified)"; then
-            echo "::error::the sig ladder verdict is neither AUTHENTIC (6/6) nor the honest UNSIGNED (5/6) class — TAMPERED or malformed:"
+            MSG="the sig ladder verdict is neither AUTHENTIC (6/6)"
+            MSG="${MSG} nor the honest UNSIGNED (5/6) class — TAMPERED or malformed:"
+            echo "::error::${MSG}"
             printf '%s\n' "${SIG_REPORT}"
             exit 1
           fi

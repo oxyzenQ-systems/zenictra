@@ -94,12 +94,26 @@ autobenches = false
 include = [
     "src/**",
     "build.rs",
+    # The stamp suite's build modules (night-signature-advanced-1):
+    # build.rs names all five lanes via #[path = "build/..."], so the
+    # bytes must ride the package or a registry tarball cannot compile
+    # its own build script at all (the alpha.4 publish run's live
+    # verdict: couldn't read build/vcs.rs, exit 101).
+    "build/*.rs",
     "ebpf-prebuilt/**",
     "test/**",
     "third_party/**",
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",
+    # The commit-signature pin's fingerprint: build/gpg.rs (the D5
+    # stamp) and the runtime attest policy (src/ebpf/attest/mod.rs)
+    # both include_str! it at compile time, so the bytes must ride the
+    # package or a registry tarball build cannot compile. The armored
+    # public key stays a repo-side lane on purpose — a tarball build
+    # has no HEAD to verify, and the lane fail-closes to the honest
+    # no-vcs state instead of carrying verifier material it cannot use.
+    "assets/gpg/pinned-maintainer-fpr.txt",
     "README.md",
     "LICENSE",
     "NOTICE",
