@@ -18,9 +18,12 @@
 #     never rides a crafted refname into the build jobs' string
 #     interpolations), and the pre-release split rides the hyphen law
 #     (FIRST match wins; the zejtron night-dragon-1S incident's hole);
-#   - the build: the single x86-64-v3 gnu leg (the v3-only shipping
+#   - the build: the single x86-64-v3 musl leg (the v3-only shipping
 #     contract, night-independent-4 — no v4 tier, no below-v3 tier),
-#     full RELRO (-Wl,-z,now), the SAME redacted
+#     FULLY STATIC (static-pie: no dynamic loader, no glibc version
+#     floor — zenictra is pure Rust and carries no libc the host must
+#     have; the estate-honest split from the zylaxion shape, whose
+#     dynamic pipewire/alsa stack demands glibc), the SAME redacted
 #     flag string scripts/release/repro-build.sh carries — so the
 #     release binary and the rebuilt binary are the same bytes;
 #   - the nested eBPF staging rides the same bootstrap every lane
@@ -131,17 +134,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The -Wl,-z,now hardening token (full RELRO): the GNU dynamic
-          # loader resolves the GOT eagerly and maps it read-only before
-          # main — the standard glibc-binary hardening posture. rustc's
-          # default is partial RELRO; this upgrades the shipping
-          # binaries. The redacted path prefixes are the reproducible
-          # chain's own string (scripts/release/repro-build.sh): the
-          # release bytes and the rebuilt bytes are the same bytes.
-          - platform: linux-amd64-v3-gnu
-            target: x86_64-unknown-linux-gnu
+          # The musl static contract: zenictra is pure Rust (aya,
+          # clap, nix, the pure-Rust wayland backend — no C dependency
+          # anywhere in the graph), so the musl target's
+          # self-contained linking bakes the CRT and libc into the
+          # binary itself: no dynamic loader, no INTERP header, no
+          # glibc version floor, one file that runs on every
+          # distribution. rustc's musl default is static-pie — static
+          # AND ASLR-mapped — which supersedes the gnu leg's eager-
+          # RELRO token (-Wl,-z,now: a GOT dance a static binary has
+          # no GOT for). The static posture is VERIFIED below (no
+          # INTERP + ldd's refusal), never assumed. The redacted path
+          # prefixes are the reproducible chain's own string
+          # (scripts/release/repro-build.sh): the release bytes and
+          # the rebuilt bytes are the same bytes.
+          - platform: linux-amd64-v3-musl
+            target: x86_64-unknown-linux-musl
             rustflags: >-
-              -D warnings -C target-cpu=x86-64-v3 -C link-arg=-Wl,-z,now
+              -D warnings -C target-cpu=x86-64-v3
               --remap-path-prefix=${HOME}/.cargo=redacted
               --remap-path-prefix=${GITHUB_WORKSPACE}=redacted
 
@@ -164,6 +174,12 @@ jobs:
         run: |
           # The root lane's pin (gate-keepers section 1 verifies it).
           rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          # The musl std for the shipping target, from rustup itself
+          # (the exact rust-std the 1.98.1 pin carries). No musl-gcc
+          # anywhere: the tree is pure Rust, rustc's self-contained
+          # linking supplies the whole musl runtime from the rust-std
+          # component.
+          rustup target add x86_64-unknown-linux-musl --toolchain 1.98.1
 
       - name: Restore the eBPF build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
@@ -213,6 +229,19 @@ jobs:
           test -x "${BIN}" || { echo "::error::the release binary is missing or not executable"; exit 1; }
           MAGIC=$(dd if="${BIN}" bs=1 count=4 2>/dev/null | od -An -tx1 | tr -d ' \n')
           test "$MAGIC" = "7f454c46" || { echo "::error::${BIN} is not ELF (magic: $MAGIC)"; exit 1; }
+          # The static contract, verified where it ships: no INTERP
+          # program header (every dynamically linked binary carries
+          # one — the loader path), and ldd refuses the binary as
+          # non-dynamic. Either violation is the wrong shape, loud.
+          if readelf -l "${BIN}" | grep -q INTERP; then
+            echo "::error::${BIN} carries an INTERP program header — not the static musl shape"
+            exit 1
+          fi
+          if ! ldd "${BIN}" 2>&1 | grep -q "not a dynamic executable"; then
+            echo "::error::ldd reports a dynamic binary — not the static musl shape"
+            exit 1
+          fi
+          echo "${PLATFORM}: statically linked (no INTERP, ldd refused) — the musl shape verified"
           # The identity literals, grepped as BYTES straight against
           # the artifact (grep -aFq, no encoding layer): the floor
           # refusal string is this build's own AttachError text, and
@@ -400,7 +429,7 @@ jobs:
           # against the actual listing, so a vanished artifact fails
           # the publish instead of shipping a hole.
           EXPECTED=()
-          for platform in linux-amd64-v3-gnu; do
+          for platform in linux-amd64-v3-musl; do
             PKG="zenictra-v${VERSION}-${platform}"
             EXPECTED+=("${PKG}.tar.gz" "${PKG}.tar.gz.sha512sum" "${PKG}.tar.gz.b3sum" "${PKG}.tar.gz.shake256")
           done

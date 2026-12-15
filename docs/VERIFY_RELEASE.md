@@ -17,7 +17,16 @@ One archive ships — the x86-64-v3 tier is the only one the release
 matrix compiles (the v3-only shipping contract, night-independent-4).
 The tarball name carries the platform tier the build matrix compiled:
 
-    zenictra-v<VERSION>-linux-amd64-v3-gnu.tar.gz
+    zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz
+
+The binary inside is **fully static** (`static-pie` musl: no dynamic
+loader, no glibc version floor — zenictra is pure Rust, so the whole
+musl runtime is baked into the file). It runs on any Linux
+distribution with an x86-64-v3 CPU, no distribution package is a
+prerequisite. Verify the static posture yourself after unpacking:
+
+    readelf -l zenictra | grep INTERP || echo "static — no dynamic loader"
+    ldd zenictra   # must refuse: "not a dynamic executable"
 
 Each archive is the flat invariant the release lane asserts before it
 ships: the binary, the LICENSE, and the README.md, at archive root —
@@ -32,15 +41,15 @@ nothing else.
 
 ## Verify a checksum
 
-    sha512sum -c zenictra-v<VERSION>-linux-amd64-v3-gnu.tar.gz.sha512sum
+    sha512sum -c zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.sha512sum
 
 or, for BLAKE3:
 
-    b3sum -c zenictra-v<VERSION>-linux-amd64-v3-gnu.tar.gz.b3sum
+    b3sum -c zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.b3sum
 
 or, for SHAKE256 (the digest is 64 hex bytes):
 
-    python3 -c "import hashlib; d=open('zenictra-v<VERSION>-linux-amd64-v3-gnu.tar.gz','rb').read(); print(hashlib.shake_256(d).hexdigest(64))"
+    python3 -c "import hashlib; d=open('zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz','rb').read(); print(hashlib.shake_256(d).hexdigest(64))"
 
 and compare the output against the `.shake256` file's first field.
 
@@ -59,8 +68,8 @@ Import the public key from this repository (the same bytes the release
 lane trusts) and verify:
 
     gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
-    gpg --verify zenictra-v<VERSION>-linux-amd64-v3-gnu.tar.gz.asc \
-        zenictra-v<VERSION>-linux-amd64-v3-gnu.tar.gz
+    gpg --verify zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.asc \
+        zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz
 
 The verify output must name the pinned SIGN-CI subkey
 (`04A4E2E83F008DB5EDD3E3C8FE651912005874A7`) as the signature key. A

@@ -70,6 +70,25 @@ pub const UI_DEV_CREATE: u64 = 0x5501;
 /// UI_DEV_DESTROY — _IO('U', 2): destroy the device.
 pub const UI_DEV_DESTROY: u64 = 0x5502;
 
+// The ioctl request in the type this target's `libc::ioctl`
+// declares. One ABI number, two header dialects: glibc types the
+// request `unsigned long` (`c_ulong`), musl types it `int`
+// (`c_int` — musl's own `int ioctl(int, int, ...)`). Every uinput
+// request number spelled above is a small fixed constant that fits
+// both, so the cast is value-preserving on either side. The static
+// musl release shape (night-supercharger-musl) is what surfaced the
+// dialect split — the gnu build never saw it.
+#[cfg(target_env = "musl")]
+fn ioctl_request(request: u64) -> libc::c_int {
+    request as libc::c_int
+}
+
+/// The glibc half of the request dialect (see the musl twin above).
+#[cfg(not(target_env = "musl"))]
+fn ioctl_request(request: u64) -> libc::c_ulong {
+    request as libc::c_ulong
+}
+
 /// ABS_CNT (linux/input-event-codes.h): ABS_MAX (0x3f) + 1 — the
 /// absmax/absmin array length in `uinput_setup`.
 pub const ABS_CNT: usize = 0x40;
@@ -200,7 +219,7 @@ impl Injector {
         injector.commit_setup(max_x, max_y)?;
         // SAFETY: the ioctl requests device creation on the setup
         // fd; failure is checked and classified.
-        let rc = unsafe { libc::ioctl(injector.fd.as_raw_fd(), UI_DEV_CREATE) };
+        let rc = unsafe { libc::ioctl(injector.fd.as_raw_fd(), ioctl_request(UI_DEV_CREATE)) };
         if rc < 0 {
             return Err(InjectError::Create(
                 std::io::Error::last_os_error().to_string(),
@@ -213,7 +232,7 @@ impl Injector {
     fn set_bit(&self, request: u64, bit: u64) -> Result<(), InjectError> {
         // SAFETY: the UI_SET_* ioctls take the bit as the ioctl
         // argument; the fd is the setup fd this struct owns.
-        let rc = unsafe { libc::ioctl(self.fd.as_raw_fd(), request, bit) };
+        let rc = unsafe { libc::ioctl(self.fd.as_raw_fd(), ioctl_request(request), bit) };
         if rc < 0 {
             return Err(InjectError::Setup(
                 std::io::Error::last_os_error().to_string(),
@@ -350,7 +369,7 @@ impl Drop for Injector {
         // means the fd died earlier, and the kernel cleans its own
         // device when the fd closes.
         unsafe {
-            libc::ioctl(self.fd.as_raw_fd(), UI_DEV_DESTROY);
+            libc::ioctl(self.fd.as_raw_fd(), ioctl_request(UI_DEV_DESTROY));
         }
     }
 }

@@ -143,18 +143,26 @@ stages it into `OUT_DIR/zenictra-tap.o` for the loader's
 ### The release shapes (the build-from-source law)
 
 Every shipping build rides a named, parity-checked cargo alias
-(`.cargo/config.toml`, the pro- family naming law; glibc is the
-only libc any alias targets) — never a bare `cargo build --release`:
+(`.cargo/config.toml`, the pro- family naming law; the shipping
+libc is **musl** — fully static, `static-pie`: zenictra is pure
+Rust, so the binary carries its whole libc and needs no dynamic
+loader, no glibc version floor, and no distribution package to run
+— the estate-honest split from the zylaxion shape, whose dynamic
+pipewire/alsa stack demands glibc) — never a bare
+`cargo build --release`:
 
-    cargo pro-native-gnu            # the host CPU dev tier (desktop)
-    cargo pro-linux-amd64-v3-gnu    # the x86-64-v3 release tier (the
-                                    # only shipping tier)
+    cargo pro-native-gnu              # the host CPU dev tier (desktop,
+                                      # dynamic glibc, never shipped)
+    cargo pro-linux-amd64-v3-musl     # the x86-64-v3 static-musl release
+                                      # tier (the only shipping tier)
 
 The v3 alias reproduces the release artifact's optimization
-tier exactly (the `-C target-cpu` tier plus the `-Wl,-z,now`
-full-RELRO hardening — the contract `scripts/gates/check-release-parity.sh`
-holds against the release matrix) into its own profile seat
-under `target/x86_64-unknown-linux-gnu/`, never clobbering a plain
+tier exactly (the `-C target-cpu` tier — the contract
+`scripts/gates/check-release-parity.sh` holds against the release
+matrix; the static posture is the musl target's own default and the
+release lane verifies it: no `INTERP` header, `ldd` refuses the
+binary) into its own profile seat
+under `target/x86_64-unknown-linux-musl/`, never clobbering a plain
 build. There is no below-v3 shape: the package supports the
 x86-64-v3 baseline and above only (the v3-only shipping contract),
 and the installer refuses a pre-v3 host loud instead of building a

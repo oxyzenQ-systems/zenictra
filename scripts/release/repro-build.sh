@@ -12,12 +12,13 @@
 #
 # What is pinned on every host that runs this recipe:
 #   - toolchain: rust-toolchain.toml (1.98.1, the repo's single version
-#     source), the x86_64-unknown-linux-gnu target, and the dated
+#     source), the x86_64-unknown-linux-musl target (rustup — the
+#     exact rust-std the pin carries), and the dated
 #     nightly + bpf-linker the nested eBPF staging needs (the
 #     bootstrap installs both);
 #   - epoch: SOURCE_DATE_EPOCH = the HEAD commit timestamp (git log -1
 #     %ct), the reproducible-builds standard;
-#   - flags: -C target-cpu=x86-64-v3 + full RELRO (-Wl,-z,now) +
+#   - flags: -C target-cpu=x86-64-v3 +
 #     redacted path prefixes (${HOME}/.cargo and the work tree never
 #     enter the bytes). The SAME flag string the release matrix
 #     carries — so a rebuilt binary and a release binary are the same
@@ -28,12 +29,19 @@
 #     pinned lane (the stable/nightly boundary law), so the embedded
 #     tap object cannot drift with the host's environment.
 #
-# Honesty notes (recorded, not hidden): the shape is the glibc dynamic
-# release contract — no musl, no static CRT, because the tree carries
-# no C dependency to cross-compile (pure Rust; the libc crate ships
-# declared bindings, not C sources). The recipe is the identity
-# instrument, not a new release shape; zero new release surface ships
-# with this lane.
+# Honesty notes (recorded, not hidden): the shape is the STATIC musl
+# release contract (night-supercharger-musl) — static-pie, no
+# dynamic loader, no glibc floor. The tree carries no C dependency
+# (pure Rust; the libc crate ships declared bindings, not C
+# sources), so rustc's self-contained linking supplies the whole
+# musl runtime from the rust-std component and no host musl-gcc is
+# needed. Static makes the reproducibility contract TIGHTER than the
+# gnu shape it replaced: the bytes carry no host glibc version at
+# all. No RELRO token rides the flags — a static binary has no GOT
+# for -Wl,-z,now to protect; the release lane verifies the static
+# posture (no INTERP + ldd's refusal) instead. The recipe is the
+# identity instrument, not a new release shape; zero new release
+# surface ships with this lane.
 #
 # Usage:
 #   scripts/release/repro-build.sh                  # one build (the CI lane)
@@ -45,7 +53,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-TARGET="x86_64-unknown-linux-gnu"
+TARGET="x86_64-unknown-linux-musl"
 BIN_REL="target/${TARGET}/release/zenictra"
 
 # The tree must present ONE state to the build: a dirty work tree
@@ -76,7 +84,7 @@ export CARGO_INCREMENTAL=0
 echo "repro epoch: SOURCE_DATE_EPOCH=$EPOCH (HEAD commit time, the reproducible-builds pin)"
 
 # -- the pinned flag composition (the release matrix's own string) --
-export RUSTFLAGS="-C target-cpu=x86-64-v3 -C link-arg=-Wl,-z,now --remap-path-prefix=${HOME}/.cargo=redacted --remap-path-prefix=$(pwd)=redacted"
+export RUSTFLAGS="-C target-cpu=x86-64-v3 --remap-path-prefix=${HOME}/.cargo=redacted --remap-path-prefix=$(pwd)=redacted"
 echo "repro flags: $RUSTFLAGS"
 
 build_once() {

@@ -20,9 +20,10 @@
 #   - toolchain: rust-toolchain.toml (1.98.1) + the dated nightly and
 #     bpf-linker the nested eBPF staging needs (the bootstrap);
 #   - epoch: SOURCE_DATE_EPOCH = the HEAD commit timestamp;
-#   - flags: the release matrix's own string (v3, full RELRO, redacted
-#     path prefixes) — the release bytes and the rebuilt bytes are the
-#     same bytes, not merely each internally stable;
+#   - flags: the release matrix's own string (v3, the static musl
+#     shape, redacted path prefixes) — the release bytes and the
+#     rebuilt bytes are the same bytes, not merely each internally
+#     stable;
 #   - build.rs's nested staging is deterministic by construction (the
 #     outer RUSTFLAGS never enter it — the stable/nightly boundary
 #     law);
@@ -81,6 +82,10 @@ jobs:
       - name: Install the pinned toolchains
         run: |
           rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          # The musl std for the shipping target (rustup — the exact
+          # rust-std the pin carries; no musl-gcc needed anywhere,
+          # the tree is pure Rust and rustc self-contains the link).
+          rustup target add x86_64-unknown-linux-musl --toolchain 1.98.1
 
       - name: Restore the eBPF build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
@@ -146,3 +151,21 @@ jobs:
             cmp -l host-a/reproducible-zenictra host-b/reproducible-zenictra | head -20 || true
             exit 1
           fi
+
+      - name: Assert the static musl shape
+        run: |
+          set -euo pipefail
+          # The reproduced bytes must BE the shipping shape: no INTERP
+          # program header, ldd refuses the binary. Reproducibility of
+          # the wrong shape would be a perfect reproduction of a
+          # mistake — the shape is verified on the same bytes the cmp
+          # just blessed.
+          if readelf -l host-a/reproducible-zenictra | grep -q INTERP; then
+            echo "::error::the reproduced binary carries an INTERP program header — not the static musl shape"
+            exit 1
+          fi
+          if ! ldd host-a/reproducible-zenictra 2>&1 | grep -q "not a dynamic executable"; then
+            echo "::error::the reproduced binary is dynamic — not the static musl shape"
+            exit 1
+          fi
+          echo "the reproduced bytes are the static musl shape (no INTERP, ldd refused)"

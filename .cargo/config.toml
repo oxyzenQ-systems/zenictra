@@ -2,23 +2,26 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 # zenictra cargo configuration — the zylaxion alias lineage, the
-# night-infra-1 port (the owner's pro- family naming law; glibc is
-# the only libc any alias targets).
+# night-infra-1 port (the owner's pro- family naming law; the
+# shipping libc is musl, the static-pie shape — the estate-honest
+# split from zylaxion, whose dynamic pipewire/alsa stack demands
+# glibc; zenictra is pure Rust and bakes its libc in).
 #
 # Alias grammar: every build path starts from "pro-", shaped
 # pro-(os)-(arch)-(cpu)-libc. The live shapes:
 #
-#   pro-native-gnu            host CPU, dynamic glibc (desktop dev)
-#   pro-linux-amd64-v3-gnu    x86-64-v3 tier, dynamic glibc (the
-#                             only shipping tier)
+#   pro-native-gnu              host CPU, dynamic glibc (desktop dev;
+#                               never a shipping shape)
+#   pro-linux-amd64-v3-musl     x86-64-v3 tier, static musl (the only
+#                               shipping tier)
 #
 # The build-from-source law (the zylaxion night-dragon-maintenance-3
 # standard, ported): every script lane that builds the product rides
 # a named, parity-checked alias — never a bare `cargo build
 # --release`. The parity contract between these aliases and the
 # release matrix is held by scripts/gates/check-release-parity.sh,
-# which compares the -C codegen tokens (the target-cpu tier AND the
-# full-RELRO hardening token) against .github/workflows/release.yml.
+# which compares the -C codegen tokens (the target-cpu tier) against
+# .github/workflows/release.yml.
 #
 # The estate-honest difference from the zylaxion shape: zenictra
 # carries no compile-time build-label subsystem (no src/info/build.rs
@@ -29,15 +32,20 @@
 #
 # The x86-64-v3 tier is the one release-matrix leg (release.yml,
 # the v3-only contract of night-independent-4): a local
-# `cargo pro-linux-amd64-v3-gnu` reproduces the release artifact's
+# `cargo pro-linux-amd64-v3-musl` reproduces the release artifact's
 # optimization tier exactly (minus the -D warnings lint token the
 # release lane adds via matrix env — a local build has no business
 # failing on warnings — and the reproducibility remap prefixes
-# that ride the release recipe's RUSTFLAGS channel). The
-# pro-native-gnu shape is the desktop dev tier: the host's own
-# CPU, never a shipping shape. There is no below-v3 shape: the
-# package supports x86-64-v3 and above only, so the installer
-# refuses a pre-v3 host loud instead of building a quieter tier
+# that ride the release recipe's RUSTFLAGS channel). The musl
+# shape itself is the target's own default (static-pie: no dynamic
+# loader, no glibc floor, ASLR-mapped) — no hardening token rides
+# the flags, because a static binary has no GOT for the -Wl,-z,now
+# dance the dynamic gnu shape carried, and the release lane VERIFIES
+# the static posture (no INTERP + ldd's refusal) instead of
+# assuming it. The pro-native-gnu shape is the desktop dev tier:
+# the host's own CPU, never a shipping shape. There is no below-v3
+# shape: the package supports x86-64-v3 and above only, so the
+# installer refuses a pre-v3 host loud instead of building a quieter tier
 # the release matrix never shipped.
 #
 # No file-level rustflags, and no [target.*] rustflags table either:
@@ -71,10 +79,11 @@ pro-native-gnu = [
 ]
 
 # ── the arch-baseline release alias (the zylaxion pro-linux
-#    lineage, night-infra-1 port) ─────────────────────────────────
+#    lineage, night-infra-1 port; the static musl shape,
+#    night-supercharger-musl) ─────────────────────────────────────
 #
-# Owner contract: `cargo pro-linux-amd64-v3-gnu` compiles the EXACT
-# release shape release.yml ships (the one gnu leg, the only leg
+# Owner contract: `cargo pro-linux-amd64-v3-musl` compiles the EXACT
+# release shape release.yml ships (the one musl leg, the only leg
 # the matrix has). The alias carries its own profile so the
 # artifact lands in its own target dir and never clobbers a plain
 # release build.
@@ -85,17 +94,17 @@ pro-native-gnu = [
 # deliberately OUT of the aliases (a local build has no business
 # failing on warnings); the parity contract between these aliases
 # and the release matrix is held by
-# scripts/gates/check-release-parity.sh, which compares the full
-# -C token set — the codegen tokens AND the full-RELRO hardening
-# token (-Wl,-z,now: GOT resolved eagerly, mapped read-only before
-# main; the glibc dynamic-binary hardening posture the release
-# legs ship).
-pro-linux-amd64-v3-gnu = [
+# scripts/gates/check-release-parity.sh, which compares the -C
+# token set (the target-cpu tier). The static posture needs no
+# flag of its own: static-pie is the musl target's own default,
+# and the release lane verifies it (no INTERP + ldd's refusal)
+# instead of assuming it.
+pro-linux-amd64-v3-musl = [
   "build",
   "--profile",
-  "pro-linux-amd64-v3-gnu",
+  "pro-linux-amd64-v3-musl",
   "--target",
-  "x86_64-unknown-linux-gnu",
+  "x86_64-unknown-linux-musl",
   "--config",
-  "build.rustflags=[\"-C\",\"target-cpu=x86-64-v3\",\"-C\",\"link-arg=-Wl,-z,now\"]",
+  "build.rustflags=[\"-C\",\"target-cpu=x86-64-v3\"]",
 ]

@@ -125,7 +125,9 @@ answers the question you are asking.
 2. The commit rides with its tagline; let the fleet run green.
 3. Tag `vX.Y.Z` (strict v-semver; a hyphen suffix marks the
    pre-release — the hyphen law classifies it).
-4. The Release lane builds the v3/v4 gnu artifacts, the three
+4. The Release lane builds the v3 static-musl artifact (the one
+   musl leg — the shipping shape is fully static, no glibc floor),
+   the three
    checksums, and (when the signing secrets are configured) the
    pinned-signer GPG signatures; the release job asserts the
    inventory, ships the draft, and publishes.

@@ -35,8 +35,9 @@
 # form — the matrix-side extraction reads the folded line that
 # follows the marker, the same tokens a bump will actually ship.
 #
-# The platform list covers the LIVE matrix leg — the single gnu
-# leg (the v3-only shipping contract, night-independent-4). If a
+# The platform list covers the LIVE matrix leg — the single musl
+# static-pie leg (the v3-only shipping contract, night-independent-4;
+# the static shape, night-supercharger-musl). If a
 # leg ever joins the matrix, its
 # id joins PLATFORMS and its alias appears here — the gate grows
 # with the matrix or it lies.
@@ -59,7 +60,7 @@ cd "$REPO_ROOT"
 FAILED=0
 
 # The live release platforms (the matrix ids release.yml owns).
-PLATFORMS="linux-amd64-v3-gnu"
+PLATFORMS="linux-amd64-v3-musl"
 
 for platform in $PLATFORMS; do
         # ── Matrix side: the folded rustflags line inside release.yml's

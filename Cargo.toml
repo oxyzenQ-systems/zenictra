@@ -181,11 +181,13 @@ incremental = false
 inherits = "release"
 
 # The arch-baseline release profile backing the
-# `cargo pro-linux-amd64-v3-gnu` alias. Inherits release unchanged —
-# the alias injects -C target-cpu and the -Wl,-z,now full-RELRO
-# token; the optimization tier is the release contract release.yml's
-# matrix ships (the one v3 leg — the v3-only contract,
-# night-independent-4). Own profile dir keeps the artifact
-# isolated, never clobbering another shape or a plain release build.
-[profile.pro-linux-amd64-v3-gnu]
+# `cargo pro-linux-amd64-v3-musl` alias. Inherits release unchanged —
+# the alias injects -C target-cpu=x86-64-v3 and rides the musl
+# target's own static-pie default (the static shape IS the shipping
+# contract, night-supercharger-musl); the optimization tier is the
+# release contract release.yml's matrix ships (the one v3 leg — the
+# v3-only contract, night-independent-4). Own profile dir keeps the
+# artifact isolated, never clobbering another shape or a plain
+# release build.
+[profile.pro-linux-amd64-v3-musl]
 inherits = "release"

@@ -40,10 +40,13 @@
 #
 # Build shape (the build-from-source law — no bare
 # `cargo build --release` anywhere in the script lanes; the
-# v3-only shipping contract of night-independent-4):
-#   x86-64-v3 or v4               -> cargo pro-linux-amd64-v3-gnu
+# v3-only shipping contract of night-independent-4, the static
+# musl shape of night-supercharger-musl):
+#   x86-64-v3 or v4               -> cargo pro-linux-amd64-v3-musl
 #                                    (v4 hardware runs the v3 shape:
-#                                    v3 is a capability subset of v4)
+#                                    v3 is a capability subset of v4;
+#                                    the binary is static-pie musl —
+#                                    no glibc floor on any distro)
 #   x86-64 below v3, non-amd64    -> refused loud: the release
 #                                    matrix ships the v3 tier only
 #
@@ -200,9 +203,20 @@ case "${ARCH}:${LEVEL}" in
     x86_64:v4|x86_64:v3)
         # v4 hardware runs the v3 shape (v3 is a capability subset
         # of v4) — and the v3 shape is the ONLY shipping tier.
-        echo ">> [3/6] Building the x86-64-v3 release shape (cargo pro-linux-amd64-v3-gnu --locked)"
-        cargo pro-linux-amd64-v3-gnu --locked
-        BIN="target/x86_64-unknown-linux-gnu/pro-linux-amd64-v3-gnu/${PROJECT_NAME}"
+        echo ">> [3/6] Building the x86-64-v3 static-musl release shape (cargo pro-linux-amd64-v3-musl --locked)"
+        # The musl std for the shipping target (idempotent — rustup
+        # exits 0 when present; the toolchain pin governs the
+        # rust-toolchain.toml override). No musl-gcc anywhere: the
+        # tree is pure Rust, rustc's self-contained linking supplies
+        # the whole musl runtime from the rust-std component.
+        if command -v rustup >/dev/null 2>&1; then
+            rustup target add x86_64-unknown-linux-musl --toolchain 1.98.1
+        else
+            echo "error: rustup not found — the shipping target's musl std installs through rustup." >&2
+            exit 1
+        fi
+        cargo pro-linux-amd64-v3-musl --locked
+        BIN="target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/${PROJECT_NAME}"
         ;;
     x86_64:base)
         echo "error: this host is x86-64 below v3 — zenictra supports the x86-64-v3 baseline and above only." >&2
@@ -210,7 +224,7 @@ case "${ARCH}:${LEVEL}" in
         exit 1
         ;;
     *)
-        echo "error: no shipping shape exists for ${ARCH} — zenictra ships the amd64 (x86_64) gnu shape only." >&2
+        echo "error: no shipping shape exists for ${ARCH} — zenictra ships the amd64 (x86_64) static-musl shape only." >&2
         echo "  build the host dev tier manually if you must: cargo build --release --locked" >&2
         exit 1
         ;;

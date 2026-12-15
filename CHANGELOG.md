@@ -18,7 +18,53 @@ v1.0.0-alpha.1
 v0.2.0
 v0.1.0
 
-## [v1.0.0-alpha.1] — the uaccess grant, the v3-only contract, and the registry lane made real — 2026-12-15
+## [v1.0.0-alpha.1] — the uaccess grant, the v3-only contract, the static musl release, and the registry lane made real — 2026-12-15
+
+### night-supercharger-musl (2026-12-15) - the release goes fully static (musl); the estate's libc split from zylaxion becomes law
+
+The owner's supercharger mandate: the release is musl, not glibc —
+and the estate-honest reason it CAN be: zylaxion's dynamic
+pipewire/alsa stack demands glibc, zenictra is pure Rust (aya,
+clap, nix, the pure-Rust wayland backend — no C dependency anywhere
+in the graph) and bakes its whole libc into the binary. The
+shipping shape becomes static-pie musl; zylaxion keeps its glibc
+shape. Verified locally BEFORE the commit: the alias binary is
+static-pie-linked, stripped, 1.7M, `zenictra -V` runs, no INTERP
+program header, `ldd` refuses it.
+
+- The release matrix ships one leg: linux-amd64-v3-musl
+  (x86_64-unknown-linux-musl, -C target-cpu=x86-64-v3). The gnu
+  leg's eager-RELRO token (-Wl,-z,now) retires with it — a static
+  binary has no GOT for it to protect; the ASLR posture rides
+  static-pie itself. The static contract is VERIFIED in the lane
+  (no INTERP program header + ldd's refusal), never assumed.
+- The alias estate renames with it: pro-linux-amd64-v3-gnu ->
+  pro-linux-amd64-v3-musl (own profile seat, parity-checked), and
+  pro-native-gnu stays the desktop dev tier (dynamic glibc, never
+  shipped). The parity gate compares the target-cpu token set —
+  green.
+- The reproducible recipe (scripts/release/repro-build.sh) carries
+  the same flag string on the musl target, and the two-host chain
+  verifies the reproduced bytes ARE the static shape —
+  reproducibility of the wrong shape would be a perfect
+  reproduction of a mistake.
+- The e2e payload builds the shipping shape (static musl) so the
+  KVM kernel matrix tests what the release ships — the payload
+  verifies its own static posture before the VMs boot it, and
+  static is the only shape that boots identically in every VM
+  pocket whatever userspace the guest image carries.
+- The installer builds through the renamed alias (idempotent
+  rustup target add for the musl std; no musl-gcc anywhere —
+  rustc's self-contained linking supplies the whole runtime from
+  the rust-std component).
+- One portability finding the gnu build could never see: musl's
+  headers type ioctl(2)'s request `int` where glibc types it
+  `unsigned long` — src/inject.rs now carries a cfg-paired
+  request-dialect conversion, value-preserving on both sides (every
+  uinput request number is a small fixed constant).
+- The docs (README, VERIFY_RELEASE, MAINTENANCE) carry the new
+  shape and the user-verifiable static checks; the release
+  tarball is zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.
 
 ### night-independent-4 (2026-12-15) - the uaccess grant, the v3-only contract, and the registry lane made real
 
