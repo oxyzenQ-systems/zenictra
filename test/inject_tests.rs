@@ -63,16 +63,20 @@ fn a_tap_sequence_encodes_as_move_press_release() {
 
 #[test]
 fn error_messages_name_the_fix() {
-    // The Open refusal carries the group-fix recipe — the one
+    // The Open refusal carries the uaccess-rule recipe — the one
     // permission the player needs.
     let text = InjectError::Open("permission denied".to_string()).to_string();
     assert!(
         text.contains("uinput"),
-        "the refusal names the group: {text}"
+        "the refusal names the device: {text}"
     );
     assert!(
-        text.contains("usermod"),
-        "the refusal names the command: {text}"
+        text.contains("udev"),
+        "the refusal names the grant lane: {text}"
+    );
+    assert!(
+        text.contains("rules.d"),
+        "the refusal names the rule path: {text}"
     );
 
     let text = InjectError::OutOfRange {

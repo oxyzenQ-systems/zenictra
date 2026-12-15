@@ -21,7 +21,8 @@
 #   sudo systemctl enable --now zenictra-attach
 #
 # After it runs, the regular verbs are unprivileged (the player
-# and the overlay need only the uinput group):
+# and the overlay need only the udev uaccess grant on /dev/uinput,
+# scripts/package/60-zenictra-uinput.rules):
 #   zenictra on
 #
 # The attach hands the pins to the invoking sudo user. This unit

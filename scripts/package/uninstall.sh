@@ -4,11 +4,13 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 #
 # Uninstall zenictra: binary + the tap's boot oneshot + the login
-# hand-over units + a kernel-side sweep (night-infra-1, the zylaxion
-# night-improve-23 uninstaller lineage ported).
+# hand-over units + the udev uaccess rule + a kernel-side sweep
+# (night-infra-1, the zylaxion night-improve-23 uninstaller lineage
+# ported; the udev rule arm is night-independent-4).
 # Auto-detects and removes from all known locations:
 #   binary:    /usr/bin/, ~/.local/bin/, ~/.cargo/bin/ (the cargo
 #              install lane)
+#   udev rule: /etc/udev/rules.d/60-zenictra-uinput.rules
 #   oneshot:   /etc/systemd/system/zenictra-attach.service
 #   hand-over: /etc/systemd/system/zenictra-handover.{path,service}
 #   kernel:    the pinned tap (sudo zenictra detach)
@@ -109,6 +111,20 @@ fi
 remove_at "/etc/systemd/system/${PROJECT_NAME}-attach.service" yes
 remove_at "/etc/systemd/system/${PROJECT_NAME}-handover.service" yes
 remove_at "/etc/systemd/system/${PROJECT_NAME}-handover.path" yes
+
+# The udev rule: removing it revokes the grant lane for future
+# sessions (an ACL already applied stays until logout - logind
+# clears it with the session; a reboot clears it in every case).
+remove_at "/etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules" yes
+if [[ -e "/etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules" ]]; then
+    echo "   (the rule file survived - check the sudo escalation above)"
+else
+    if command -v udevadm >/dev/null 2>&1; then
+        sudo udevadm control --reload-rules 2>/dev/null &&
+            echo "   udev rules reloaded (the grant lane is closed)" ||
+            echo "   (udev reload skipped - no udevadm or no sudo; the rule file is gone either way)"
+    fi
+fi
 
 # The live config: preserved by default (the bubbles are yours);
 # --purge removes them.

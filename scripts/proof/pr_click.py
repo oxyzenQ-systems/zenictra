@@ -251,7 +251,7 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
         try:
             os.chmod("/dev/uinput", 0o666)
             ledger.info("the uinput grant", "/dev/uinput opened to the player (the CI \
-                        shape of the owner's uinput group)")
+                        shape of the desktop's udev uaccess rule)")
         except OSError as exc:
             ledger.fail_row("the uinput grant", f"chmod /dev/uinput failed: {exc}")
             return

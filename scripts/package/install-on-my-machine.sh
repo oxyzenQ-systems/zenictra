@@ -7,8 +7,15 @@
 # night-master-2 installer lineage ported): detect the CPU's x86-64
 # microarchitecture level, build the matching parity-checked
 # release shape through the cargo aliases, install the binary to
-# /usr/bin/ and the boot oneshot + the login hand-over to
+# /usr/bin/, the udev uaccess rule for /dev/uinput to
+# /etc/udev/rules.d/, and the boot oneshot + the login hand-over to
 # /etc/systemd/system/.
+#
+# The udev rule is the ONE permission the daily verbs need
+# (night-independent-4): logind grants the active seat user a write
+# ACL on /dev/uinput (TAG+="uaccess"), scoped to the session - no
+# permanent group membership, no sudo afterward, no /dev/input
+# read access anywhere.
 #
 # There are no mode flags on purpose. One machine, one posture: the
 # system-wide install. This is the installer (the family keeps one —
@@ -57,6 +64,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ATTACH_UNIT_SRC="${REPO_ROOT}/assets/${PROJECT_NAME}-attach.service"
 HANDOVER_PATH_SRC="${REPO_ROOT}/assets/${PROJECT_NAME}-handover.path"
 HANDOVER_SERVICE_SRC="${REPO_ROOT}/assets/${PROJECT_NAME}-handover.service"
+UDEV_RULE_SRC="${REPO_ROOT}/scripts/package/60-${PROJECT_NAME}-uinput.rules"
 BOOTSTRAP="${REPO_ROOT}/scripts/dev/bootstrap-ebpf.sh"
 
 usage() {
@@ -67,6 +75,10 @@ One command, no flags: detect the CPU level (amd64 v3/v4), ready the
 eBPF source-build prerequisites when missing, build the matching
 release shape, and install:
   binary    -> /usr/bin/${PROJECT_NAME}
+  udev rule -> /etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules
+               (TAG+="uaccess": logind grants the active seat user
+               write ACL on /dev/uinput - no group membership,
+               no sudo for the daily verbs)
   oneshot   -> /etc/systemd/system/${PROJECT_NAME}-attach.service
                (enabled: plants the kernel-side tap at every boot)
   hand-over -> /etc/systemd/system/${PROJECT_NAME}-handover.{path,service}
@@ -76,8 +88,8 @@ release shape, and install:
 The build runs as the current user; sudo escalates only the install
 steps. The eBPF prerequisites (the dated nightly pin + bpf-linker
 0.11.1) install through scripts/dev/bootstrap-ebpf.sh when missing.
-After the install, \`on\` additionally asks the ONE account
-permission: membership in the uinput group.
+After the install, \`on\` additionally needs the ONE permission:
+the udev uaccess rule on /dev/uinput, planted by this script.
 EOF
 }
 
@@ -154,6 +166,10 @@ if [[ ! -f "${HANDOVER_PATH_SRC}" || ! -f "${HANDOVER_SERVICE_SRC}" ]]; then
     echo "error: required files not found: ${HANDOVER_PATH_SRC} / ${HANDOVER_SERVICE_SRC}" >&2
     exit 1
 fi
+if [[ ! -f "${UDEV_RULE_SRC}" ]]; then
+    echo "error: required file not found: ${UDEV_RULE_SRC}" >&2
+    exit 1
+fi
 if ! command -v cargo >/dev/null 2>&1; then
     echo "error: cargo not found on PATH." >&2
     echo "  install the Rust toolchain first (download, inspect, then run):" >&2
@@ -174,21 +190,21 @@ else
     "${BOOTSTRAP}"
 fi
 
-echo ">> [2/5] CPU: ${ARCH}, x86-64 level: ${LEVEL}"
+echo ">> [2/6] CPU: ${ARCH}, x86-64 level: ${LEVEL}"
 BIN=""
 case "${ARCH}:${LEVEL}" in
     x86_64:v4)
-        echo ">> [3/5] Building the x86-64-v4 release shape (cargo pro-linux-amd64-v4-gnu --locked)"
+        echo ">> [3/6] Building the x86-64-v4 release shape (cargo pro-linux-amd64-v4-gnu --locked)"
         cargo pro-linux-amd64-v4-gnu --locked
         BIN="target/x86_64-unknown-linux-gnu/pro-linux-amd64-v4-gnu/${PROJECT_NAME}"
         ;;
     x86_64:v3)
-        echo ">> [3/5] Building the x86-64-v3 release shape (cargo pro-linux-amd64-v3-gnu --locked)"
+        echo ">> [3/6] Building the x86-64-v3 release shape (cargo pro-linux-amd64-v3-gnu --locked)"
         cargo pro-linux-amd64-v3-gnu --locked
         BIN="target/x86_64-unknown-linux-gnu/pro-linux-amd64-v3-gnu/${PROJECT_NAME}"
         ;;
     x86_64:base)
-        echo ">> [3/5] Building the baseline release shape (cargo pro-linux-amd64-gnu --locked — no v3/v4 flags detected)"
+        echo ">> [3/6] Building the baseline release shape (cargo pro-linux-amd64-gnu --locked — no v3/v4 flags detected)"
         cargo pro-linux-amd64-gnu --locked
         BIN="target/x86_64-unknown-linux-gnu/release/${PROJECT_NAME}"
         ;;
@@ -204,7 +220,7 @@ if [[ ! -f "${BIN}" ]]; then
     exit 1
 fi
 
-echo ">> [4/5] Installing the binary to /usr/bin/"
+echo ">> [4/6] Installing the binary to /usr/bin/"
 # Clean any stale user-local binary first so nothing shadows /usr/bin
 # (the cargo install lane lands in ~/.cargo/bin — swept by the
 # uninstaller, never produced here).
@@ -216,7 +232,31 @@ fi
 "${SUDO}" install -Dm755 "${BIN}" "/usr/bin/${PROJECT_NAME}"
 echo "   installed: /usr/bin/${PROJECT_NAME}"
 
-echo ">> [5/5] Installing the boot oneshot + the login hand-over to /etc/systemd/system/"
+echo ">> [5/6] Installing the udev uaccess rule for /dev/uinput"
+# The one permission the daily verbs need: logind grants the active
+# seat user a write ACL on the node (TAG+="uaccess"). No group
+# membership, no sudo afterward - the rule IS the grant. Reload
+# applies the new rules without a reboot; the trigger wakes only
+# the uinput device so the ACL lands in place, nothing else on the
+# system is re-triggered.
+"${SUDO}" install -Dm644 "${UDEV_RULE_SRC}" \
+    "/etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules"
+if "${SUDO}" modprobe uinput 2>/dev/null; then
+    echo "   kernel module: uinput loaded"
+else
+    echo "   (modprobe skipped - the module may be built in; \`on\` refuses loud if the node never appears)"
+fi
+if [[ -e /sys/class/misc/uinput ]]; then
+    if "${SUDO}" udevadm trigger /sys/class/misc/uinput >/dev/null 2>&1; then
+        echo "   installed: /etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules (applied - verify: getfacl /dev/uinput)"
+    else
+        echo "   installed: /etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules (the trigger failed - log out and back in for logind to apply the ACL)"
+    fi
+else
+    echo "   installed: /etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules (the ACL lands the moment /dev/uinput appears)"
+fi
+
+echo ">> [6/6] Installing the boot oneshot + the login hand-over to /etc/systemd/system/"
 # The system oneshot plants the kernel-side tap at every boot (bpffs
 # pins do not survive a reboot). A oneshot, not a daemon: it runs
 # `zenictra attach`, exits, and stays dead.
@@ -264,8 +304,8 @@ fi
 echo "Next steps:"
 echo "  - Plant the tap now (the oneshot is enabled for future boots):"
 echo "      sudo systemctl start ${PROJECT_NAME}-attach"
-echo "  - Then, as your user — the ONE account permission \`on\` asks:"
-echo "      sudo usermod -aG uinput \$USER   # then log out and back in"
+echo "  - Then, as your user — the ONE permission \`on\` asks (planted above):"
+echo "      getfacl /dev/uinput   # the active seat user must show rw-"
 echo "      ${PROJECT_NAME} on"
 echo "  - The bubbles live in ~/.config/zenictra/zenictra.toml"
 echo "    (hand-editable; the shape ships in assets/zenictra.toml.example)"

@@ -64,8 +64,9 @@ From one virtual pointer zenictra creates in the kernel
 plus BTN_LEFT, the ydotool shape. A key press becomes
 absolute-motion + button events at the bubble's coordinates — the
 compositor treats them like any pointer device. Writing
-`/dev/uinput` needs the `uinput` group (one permission, named in
-the README and in the injector's own refusal). Verified by: the
+`/dev/uinput` needs the udev uaccess rule (one permission — the
+`60-zenictra-uinput.rules` grant, named in the README and in the
+injector's own refusal). Verified by: the
 click battery, which reads the virtual pointer's evdev node back
 (tap, hold, and the one-button law, byte for byte).
 

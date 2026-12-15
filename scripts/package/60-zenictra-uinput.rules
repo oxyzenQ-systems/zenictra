@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+
+# zenictra's /dev/uinput access grant (night-independent-4).
+#
+# The injector lane writes /dev/uinput: one virtual pointer (absolute
+# axes + BTN_LEFT) the player steers from the eBPF tap's keydowns.
+# This rule asks systemd-logind to grant the ACTIVE seat user a
+# read/write ACL on the node while the session lives (TAG+="uaccess"),
+# which keeps the daily verbs groupless:
+#
+#   - no permanent group membership (the `uinput` group is a forever
+#     grant held by every login; uaccess is scoped to the user who is
+#     active on a local seat, and it disappears at logout);
+#   - no sudo for `on` / `off`;
+#   - no `/dev/input` read access anywhere (the tap hears keystrokes
+#     through eBPF, never through the evdev nodes).
+#
+# Install:
+#   sudo cp scripts/package/60-zenictra-uinput.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#
+# Verify (an active desktop session shows the session user's ACL):
+#   getfacl /dev/uinput
+#
+# uaccess is applied by systemd-logind, not by udev itself: the ACL
+# lands on the user active on a local seat. Over SSH (no seat) the
+# ACL stays absent and `on` refuses loud with the fix named - the
+# designed failure, never a fallback.
+
+KERNEL=="uinput", TAG+="uaccess"

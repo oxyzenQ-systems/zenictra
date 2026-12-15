@@ -101,8 +101,9 @@ impl core::fmt::Display for InjectError {
         match self {
             InjectError::Open(detail) => write!(
                 f,
-                "cannot open {DEVICE_PATH}: {detail} — add yourself to the uinput group \
-                 (sudo usermod -aG uinput $USER, then log out and back in) or run `on` \
+                "cannot open {DEVICE_PATH}: {detail} — install the udev uaccess rule \
+                 (sudo cp scripts/package/60-zenictra-uinput.rules /etc/udev/rules.d/, then \
+                 sudo udevadm control --reload-rules && sudo udevadm trigger) or run `on` \
                  through sudo"
             ),
             InjectError::Setup(detail) => write!(f, "the virtual pointer setup failed: {detail}"),

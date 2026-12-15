@@ -208,9 +208,12 @@ foreground. From there:
   exit path closes the gate and clears the player pid slot,
   including a display-server disconnect. A second `on` while a
   player lives refuses; a stale pid slot is taken over. `on` needs
-  a Wayland session and `/dev/uinput` write access (the `uinput`
-  group — `sudo usermod -aG uinput $USER`, then log out and back
-  in); both refusals name the fix.
+  a Wayland session and `/dev/uinput` write access (the udev
+  uaccess rule — `sudo cp scripts/package/60-zenictra-uinput.rules
+  /etc/udev/rules.d/ && sudo udevadm control --reload-rules &&
+  sudo udevadm trigger`, then log out and back in; no group
+  membership, no sudo after that — the installer plants it);
+  both refusals name the fix.
 
 Kernel state is inspectable with stock bpftool: the pin directory
 `/sys/fs/bpf/zenictra/` carries `tap` (program), `tap_link` (link),

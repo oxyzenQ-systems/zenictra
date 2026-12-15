@@ -314,7 +314,7 @@ def full(binary: str, user: str) -> int:
         ledger.info(
             "the uinput grant",
             "/dev/uinput opened to the session user (the CI shape of the "
-            "owner's uinput group)",
+            "desktop's udev uaccess rule)",
         )
     except OSError as exc:
         ledger.fail_row(

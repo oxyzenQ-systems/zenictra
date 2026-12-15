@@ -16,8 +16,10 @@ they are security decisions, not conveniences:
 - **Passive tap, zero device access.** The eBPF program hooks
   `fentry:input_event` and observes key events in a ring buffer. It
   never opens `/dev/input/event*`, never grabs a device, never
-  writes into the input stream (until M1's uinput lane — and that
-  lane is a separate, explicit, user-visible virtual device).
+  writes into the input stream. The one output lane is the
+  injector's own virtual pointer (`/dev/uinput`, named
+  `zenictra-virtual-pointer`): a device the project creates, never
+  a captured one.
 - **Key DOWNS only, no text storage.** The in-kernel filter admits
   `EV_KEY` keydowns of A-Z and F8 — the observation domain. There is
   no keystroke buffer, no stats map, no persistence of anything
@@ -28,20 +30,22 @@ they are security decisions, not conveniences:
   talk to. The lifecycle is verbs (`attach`/`on`/`off`/`detach`),
   the state lives in pinned BPF maps owned by the kernel.
 - **One input path, no fallback chain.** If `fentry:input_event`
-  cannot attach (kernel below the 6.1 floor, lockdown active, BTF
+  cannot attach (kernel below the 6.6 floor, lockdown active, BTF
   missing, bpffs unmounted), attach names the exact reason and
   exits. There is no silent downgrade lane that would quietly
   weaken the tap's posture.
 - **Unprivileged verbs are read-mostly.** `on`/`off`/`status` open
   the pinned maps; `attach` hands the pins to the invoking sudo
-  user. The player needs no privileges, no `input` group, no
-  udev rules.
+  user. The player needs no privileges and no group membership:
+  the `/dev/uinput` grant rides the uaccess udev rule (the active
+  seat user, scoped to the session, never `/dev/input`), planted
+  by the installer and removable by the uninstaller.
 - **No telemetry, no network.** The binary contacts nobody. CI
   fetches toolchains; the product does not.
 
 ## Kernel prerequisites (the honest refusals)
 
-- Linux **6.1 LTS or newer** (the night-independent-1 law; 5.x and
+- Linux **6.6 LTS or newer** (the night-independent-3 law; 6.5 and
   older are refused — no legacy systems).
 - `CONFIG_DEBUG_INFO_BTF=y` (the fentry lane resolves its target
   from `/sys/kernel/btf/vmlinux`).
