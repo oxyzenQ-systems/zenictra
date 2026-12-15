@@ -476,20 +476,29 @@ fn handle_key_event(
             // the input region (play: click-through; edit: the
             // bubbles' own boxes drag) and brightens the rings.
             session.edit_mode = !session.edit_mode;
-            print!("[{}]", if session.edit_mode { "edit" } else { "play" });
-            let _ = std::io::stdout().flush();
             if session.edit_mode {
                 // The drag law, announced where the session already
-                // speaks: the grab is a HOLD — press on the bubble,
-                // keep the button down, move anywhere, release to
-                // drop. A bare double-click holds nothing and moves
-                // nothing; the live session hit exactly that.
+                // speaks: press on the bubble, keep the button down,
+                // move anywhere, release to drop. A bare double-click
+                // holds nothing and moves nothing; the live session
+                // hit exactly that. The hint prints BEFORE the mode
+                // marker on purpose: the marker must stay the
+                // toggle's LAST print — the proof battery's marker
+                // reader keeps a 16-char tail of the stdout stream,
+                // and a marker followed by a long line falls out of
+                // that window the moment the pipe coalesces both
+                // flushes (the Proof lane caught exactly that: the
+                // [edit] wait timed out, the session stayed in edit
+                // mode, and the burst below it went silent under the
+                // edit lane).
                 println!(
                     "zenictra: edit mode — press and HOLD a bubble to drag it, release to \
                      drop; F8 back to play"
                 );
                 let _ = std::io::stdout().flush();
             }
+            print!("[{}]", if session.edit_mode { "edit" } else { "play" });
+            let _ = std::io::stdout().flush();
             if session.edit_mode && !session.held.is_empty() {
                 // The held button must not survive into the edit
                 // lane: the play-mode click completes honestly (the

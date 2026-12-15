@@ -880,6 +880,26 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-edit-hint-2 (2026-12-15) — the hint yields the line to the mode marker
+
+- The Proof lane caught hint-1 live (the run's only red): the
+  battery's marker reader (`pr_window.py` `_PlayerReader._read`)
+  keeps a 16-char tail of the player's stdout and fires the F8
+  `f8_seen` event when `[edit]`/`[play]` lands inside it — the
+  contract is "the mode marker is the toggle's last print". hint-1
+  printed the law AFTER the marker on the same stream, and the two
+  flushes coalesced into one pipe chunk: the marker sat 90+ chars
+  behind the tail's window, the `[edit]` wait timed out, the row
+  failed early, the session STAYED in edit mode, and the burst below
+  it went silent under the edit lane (60 injected, 0 observed — the
+  letter silence working exactly as night-edit-lane-1 built it, as
+  the wrong side of a stuck mode). The hint now prints BEFORE the
+  marker, so the marker is again the toggle's final token; the
+  marker-first contract is named in the comment (the battery's tail
+  is evidence infrastructure — the product honors it, the evidence
+  does not bend). The exit toggle never carried a hint; `[play]`
+  was and stays the last print on the way out.
+
 ### night-edit-hint-1 (2026-12-15) — the edit entry announces the drag law
 
 - The owner's live report ("double click on the bubble, it won't
