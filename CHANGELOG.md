@@ -14,13 +14,50 @@ the running cycle under `## [Unreleased]` at the bottom.
 
 ## [Released]
 
+v1.0.0-alpha.2
 v1.0.0-alpha.1
 v0.2.0
 v0.1.0
 
-## [v1.0.0-alpha.1] — the uaccess grant, the v3-only contract, the static musl release, and the registry lane made real — 2026-12-15
+## [v1.0.0-alpha.2] — the static musl release — 2026-12-15
 
-### night-supercharger-musl (2026-12-15) - the release goes fully static (musl); the estate's libc split from zylaxion becomes law
+### the name law, and the first real ship (2026-12-15)
+
+The v1.0.0-alpha.1 tag name is platform-locked: the prior session's
+recovery deleted a published release to free its tag, and GitHub's
+released-tag-name protection has declined the name's re-creation
+through every programmatic shape since (annotated, lightweight,
+API-ref — the fresh-name probe stays accepted; both probes deleted
+immediately). The estate's own record named the two doors: the
+owner's hand, or the sanctioned next prerelease. This ship takes
+the sanctioned door: the tree carries v1.0.0-alpha.2 and it is the
+FIRST release that actually reaches the public — no tag, release,
+or registry version ever shipped under the alpha.1 name.
+
+### what alpha.2 ships (2026-12-15)
+
+The static musl release (the full record rides the
+night-supercharger-musl subsection below, in the alpha.1 section —
+the same tree lineage, its work lands here as the shipped bytes):
+
+- one release leg: linux-amd64-v3-musl — x86-64-v3, fully static
+  (static-pie musl: no dynamic loader, no glibc version floor, no
+  distribution package prerequisite; zenictra is pure Rust and
+  bakes its whole libc in — the estate-honest split from zylaxion,
+  whose dynamic pipewire/alsa stack demands glibc);
+- the static posture is verified where it ships: no INTERP program
+  header, ldd refuses the binary — in the release lane, the e2e
+  payload, and the reproducible chain alike;
+- the release tarball: zenictra-v1.0.0-alpha.2-linux-amd64-v3-musl
+  .tar.gz, three checksums (SHA-512, BLAKE3, SHAKE256), the pinned
+  SIGN-CI GPG signature when the secrets are configured;
+- the crates.io publish rides the same tag: 1.0.0-alpha.2 on top
+  of the 0.0.1 name-reservation placeholder, same crate, same
+  owner.
+
+## [v1.0.0-alpha.1] — the uaccess grant, the v3-only contract, and the registry lane made real — 2026-12-15
+
+### night-supercharger-musl (2026-12-15) - the release goes fully static (musl); the estate's libc split from zylaxion becomes law (the bytes ship as alpha.2 — the alpha.1 name never reached the public)
 
 The owner's supercharger mandate: the release is musl, not glibc —
 and the estate-honest reason it CAN be: zylaxion's dynamic
