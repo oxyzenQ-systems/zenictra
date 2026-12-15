@@ -41,5 +41,8 @@ machine-setup estate (the named build shapes, the one-command
 installer, the version manager, the dependency maintenance) is
 recorded in [audit-night-infra-1.md](audit-night-infra-1.md), with
 the maintainer levers in [MAINTENANCE.md](MAINTENANCE.md); the
+release machinery's registry lane, the tag lanes' first live runs,
+and the honest recovery are recorded in
+[audit-night-independent-4.md](audit-night-independent-4.md); the
 living laws are [RULES.md](RULES.md) and
 [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md).

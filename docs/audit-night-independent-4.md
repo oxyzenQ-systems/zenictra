@@ -235,3 +235,63 @@ crates-io publish was recoverable by fixing its own two latent
 defects first; the release deletion traded a recoverable red for a
 locked name. The lesson rides the record so the next tag cut
 verifies its lanes before touching a published release.
+
+## The alpha.4 cut (the session's continuation: the push, the watch, the recovery)
+
+The machine-setup law re-proved at session start: the sandbox reset
+the gitconfig identity again — re-established to rezky_nightky
+(oxyzenQ) / 130107241+oxyzenQ@users.noreply.github.com with the
+owner's fine-grained PAT (the API's own verdict: authenticated as
+oxyzenQ, contents write on zenictra), and every commit below rides
+that identity with the commit gate live.
+
+The pending night-signature-advanced-1 tree (three commits, the
+annotated alpha.4 tag among them) pushed to main for real:
+44ea941..936e112, the tag object byte-identical on both sides, 28
+Dragon Guard runs on the head. The board: twelve green lanes, the
+Release lane green with the full five-asset estate published, and
+two honest reds — the tag lanes' first execution on the signature
+tree surfaced two latent lanes:
+
+- crates.io publish: the verify build died at build.rs:82 (couldn't
+  read build/vcs.rs, exit 101). The include allowlist predates the
+  stamp suite: the tarball's build script names five
+  #[path = "build/..."] modules it does not carry, and the pinned
+  fingerprint (build/gpg.rs's and src/ebpf/attest/mod.rs's
+  compile-time include_str!) misses one line behind. The fix ports
+  the sibling's exact include shape (build/*.rs +
+  assets/gpg/pinned-maintainer-fpr.txt; the armored key stays a
+  repo-side lane on the fail-close law), proven locally by the
+  registry lane's own standard: the packed extract builds a
+  complete running zenictra 1.0.0-alpha.4 on plain stable with
+  bpf-linker absent from PATH — -V renders the masked matrix
+  status=verified, sig renders the ladder with the honest exit
+  contract (the tarball's D5 row fail-closes to the no-VCS-evidence
+  state the sibling's law documents; a tarball carries no
+  .cargo_vcs_info.json under the include-list regime, and the
+  armored key's absence reports no-key, never a guess).
+- Gate-keepers: the lint quad returned the honest pair. First the
+  sig-class gate's ::error line tripped the yamllint 120 law
+  (138 > 120) — red on an otherwise green board; the message hoists
+  into two assignments, the emitted verdict text byte-identical.
+  And the step's bash -e order died at yamllint, masking the SECOND
+  failure one command behind: the pinned codespell 2.4.3 flags fpr
+  in 27 places across the stamp suite (build/gpg.rs, the attest
+  policy, the tests). fpr is the GPG --with-colons field the sign
+  lanes parse (/^fpr:/ is the protocol's own string, unrenamable)
+  and the fingerprint shorthand the suite's comments ride — the
+  word joins the project-vocabulary ignore list beside
+  bpffs/evdev/uinput, the estate's own precedent for domain terms.
+  Both fixes ride main as commit 3c41fcc (the commit gate re-proved
+  the mirror and the staged modes on it, and the pinned quad runs
+  clean on the fixed tree: actionlint 1.7.7, yamllint 1.38.0,
+  codespell 2.4.3).
+
+The recovery law held where alpha.1's lesson taught it: the release
+object exists, so the tag is final — no re-cut, no deletion (the
+locked-name cost is named in this record). alpha.4's registry leg
+is therefore honestly absent: the version never reached crates.io
+(the idempotency probe's 404 is the record), the GitHub release
+stands with its verified estate, and the registry leg rides the
+next sanctioned cut packaging from the fixed include list. The
+record rides CHANGELOG.md's alpha.4 section.

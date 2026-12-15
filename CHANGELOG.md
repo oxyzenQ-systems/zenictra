@@ -88,6 +88,48 @@ signed commits ride the release tag, the same binary grammar reads
 AUTHENTIC (6/6) — the verdict upgrade needs no code change, only the
 signed-commit provenance it verifies.
 
+### the alpha.4 tag's first live runs — two latent lanes, the honest recovery (2026-12-15)
+
+The v1.0.0-alpha.4 tag was the signature tree's first execution of
+both tag-event lanes, and each returned a verdict worth its bytes:
+
+- The registry lane went red at the verify build: couldn't read
+  build/vcs.rs (build.rs:82, exit 101) — the include allowlist
+  predates the stamp suite, so the tarball carried a build script
+  naming five `#[path = "build/..."]` modules it did not carry, with
+  the pinned fingerprint (the D5 stamp's and the attest policy's
+  compile-time include_str!) missing one line behind. The fix ports
+  the sibling's exact shape: build/*.rs and
+  assets/gpg/pinned-maintainer-fpr.txt ride; the armored public key
+  stays a repo-side lane on the fail-close law (a tarball build has
+  no HEAD to verify). The local proof, by the registry lane's own
+  standard: the packed extract builds a complete running
+  zenictra 1.0.0-alpha.4 on plain stable with bpf-linker absent from
+  PATH — -V renders the masked matrix status=verified, sig renders
+  the ladder with the honest exit contract.
+- The release lane went green end to end (the release object, the
+  full five-asset estate, the materialized -V surface, the
+  sig-class gate). Gate-keepers returned the honest pair: the
+  sig-class gate's ::error line tripped the yamllint 120 law
+  (138 > 120) — and the step's bash -e order died there, masking
+  the next failure one command behind: the pinned codespell 2.4.3
+  flags fpr in 27 places across the stamp suite. fpr is the GPG
+  --with-colons field the sign lanes parse (/^fpr:/ is the
+  protocol's own string, unrenamable) — it joins the
+  project-vocabulary ignore list beside bpffs/evdev/uinput. The
+  ::error message hoists into two assignments; the emitted verdict
+  text is byte-identical.
+- The registry verdict for alpha.4 itself: NOT published — the
+  version never reached crates.io (the idempotency probe's own 404
+  is the record), the tag's lanes ran on the pre-fix tree, and the
+  no-re-cut law holds (a tag whose release object exists is final;
+  the alpha.1 lesson). The GitHub release stands verified; the
+  registry leg rides the next sanctioned cut, which packages from
+  the fixed include list. The fixes ride main as one commit whose
+  own gate re-proved the mirror, the staged modes, and the pinned
+  lint quad clean (actionlint 1.7.7, yamllint 1.38.0, codespell
+  2.4.3).
+
 ## [v1.0.0-alpha.3] — the redacted static musl release — 2026-12-15
 
 ### the byte-compare that caught a pre-existing leak (2026-12-15)
