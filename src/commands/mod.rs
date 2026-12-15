@@ -9,4 +9,5 @@ pub mod detach;
 pub mod off;
 pub mod on;
 pub mod player;
+pub mod sig;
 pub mod status;

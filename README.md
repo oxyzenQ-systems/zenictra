@@ -196,6 +196,11 @@ The lifecycle, once per boot then per session:
     zenictra off            # close the gate (idempotent)
     sudo zenictra detach    # remove every pin
 
+Provenance, offline on every downloaded binary:
+
+    zenictra -V             # the build facts + the masked signature
+    zenictra sig            # the six-depth provenance ladder, verdict-gated
+
 `on` loads the config (`~/.config/zenictra/zenictra.toml`; a missing
 file plants the default movement square and names the path), raises
 the scene — every configured bubble on one click-through layer-shell

@@ -80,6 +80,59 @@ The verify output must name the pinned SIGN-CI subkey
 signature naming anything else is not this project's signature —
 report it.
 
+## Verify the binary's own signature surface
+
+The artifact carries its own provenance (night-signature-advanced-1,
+the family's masked depth matrix): the ownership claim rides masked
+u64 words in the binary — a `strings`/`rg` sweep over the artifact
+finds no plaintext identity to strip — and materializes only on the
+version-report surface. Two commands, both offline:
+
+    ./zenictra -V
+
+renders the full report: the build label (`pro-<platform>` on a
+release download, `local-...` on a self-built binary), the build
+time, the materialized `Signature:` line, the `Depth-matrix:` line
+(`fp=` fingerprint, `status=verified`, the `b3:` anchor, the storage
+layers), the copyright, the license, and the source URL. A pristine
+build reports `status=verified`; `status=tampered` means the masked
+layers no longer recompute their own fingerprints and anchor — do
+not trust the binary.
+
+    ./zenictra sig
+
+renders the six-depth ladder over the artifact's own provenance:
+
+    D0 runtime-identity   the materialized manifest's identity claim
+    D1 embedded-marker    the masked authors layer binds to it
+    D2 anchor-integrity   the blake3 anchor recomputes from the bytes
+    D3 binary-self-hash   the running image's own blake3 fingerprint
+                          (compare it against the release `.b3sum`
+                          digest of the archive you unpacked — it is
+                          a fingerprint, never a self-verifying seal)
+    D4 tap-object         the embedded eBPF object re-hashes to the
+                          build-time stamp
+    D5 commit-signature   the build's verified verdict over the
+                          commit the binary was built from
+
+The verdict classes, exactly as the family renders them:
+
+- `SIGNATURE: AUTHENTIC (6/6 depths verified)` — every depth verified,
+  including the maintainer-signed commit; exit 0.
+- `SIGNATURE: UNSIGNED (5/6 depths verified)` — every integrity depth
+  (D0-D4) verified, and the provenance chain stops at an unbound
+  commit: a missing GPG signature is a missing provenance link, not a
+  modification (exit 1). A build from a commit the maintainer signed
+  reads AUTHENTIC; check D5's own row for the exact state.
+- `SIGNATURE: TAMPERED (D<n> <depth> — <reason>)` — an integrity depth
+  refused, a foreign signer, or a failed cryptographic check (exit
+  1). Do not trust the binary; report it.
+
+The release lane runs both surfaces on every artifact it ships: the
+`-V` identity greps and the sig verdict gate live in
+`.github/workflows/release.yml`'s verify step — the published bytes
+are the bytes whose ladder CI watched render.
+
 ## Reproducible rebuild
 
 The published bytes are the bytes an independent host rebuilds from

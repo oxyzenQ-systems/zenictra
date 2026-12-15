@@ -240,6 +240,15 @@ jobs:
           echo "RUSTFLAGS=${FLAGS}" >> "$GITHUB_ENV"
 
       - name: Build release binary
+        env:
+          # ZENICTRA_BUILD stamps the release platform id into the
+          # binary's canonical build label (info::build::build_label):
+          # a downloaded artifact self-reports `pro-<platform>` on its
+          # `Build:` line, a local build reports `local-...` — the
+          # night-dragon-maintenance-T1 grammar the sibling estate
+          # ships. The verify step below greps the materialized -V
+          # line for exactly this label.
+          ZENICTRA_BUILD: pro-${{ matrix.platform }}
         run: cargo build --release --locked --target ${{ matrix.target }}
 
       - name: Verify binary
@@ -297,6 +306,61 @@ jobs:
           "${BIN}" --help > /dev/null 2>&1 \
             || { echo "::error::the release binary refuses to run"; exit 1; }
           echo "${PLATFORM}: executed --help (exit 0)"
+          # The version report's MATERIALIZED surface (night-signature-
+          # advanced-1): the ownership claim exists only as masked u64
+          # words in .rodata, so the artifact bytes cannot be grepped
+          # for the identity — the -V output materializes it, and
+          # THESE greps are the release lane's identity proof. The
+          # -V exit 0 and the pinned Build label, the tag version,
+          # the build-time grammar, the manifest, the verified
+          # depth-matrix status and the license bytes all ride the
+          # same report.
+          VERSION="${GITHUB_REF_NAME#v}"
+          "${BIN}" -V || { echo "::error::the version report refuses to render"; exit 1; }
+          "${BIN}" -V | grep -F "Build: pro-${PLATFORM}" \
+            || { echo "::error::Expected 'Build: pro-${PLATFORM}' in -V"; exit 1; }
+          "${BIN}" -V | grep -F "zenictra: v${VERSION}" \
+            || { echo "::error::Expected 'zenictra: v${VERSION}' in -V (Cargo.toml/tag drift)"; exit 1; }
+          "${BIN}" -V | grep -F "Build-time: " \
+            || { echo "::error::Expected 'Build-time:' line in -V"; exit 1; }
+          "${BIN}" -V | grep -F "Signature: Pure eBPF builtin" \
+            || { echo "::error::Expected 'Signature:' line in -V"; exit 1; }
+          "${BIN}" -V | grep -F "Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)" \
+            || { echo "::error::Expected materialized signature manifest in -V"; exit 1; }
+          "${BIN}" -V | grep -F "status=verified" \
+            || { echo "::error::Expected Depth-matrix status=verified in -V"; exit 1; }
+          "${BIN}" -V | grep -F "License: AGPL-3.0-only OR Commercial" \
+            || { echo "::error::Expected license bytes in -V"; exit 1; }
+          echo "${PLATFORM}: materialized -V surface verified (identity, depth-matrix, license)"
+          # The sig ladder's verdict gate (night-netrunner-Z1): the
+          # ladder runs over the artifact's OWN provenance — D0-D4 are
+          # artifact bytes (identity, layers, anchor, self-hash, tap
+          # object) and MUST pass on any pristine build; the D5
+          # commit-signature row reports the BUILD's verified verdict,
+          # so the verdict class tracks whether the release commit
+          # carries the maintainer's GPG signature:
+          #   AUTHENTIC (6/6) — signed-commit builds (the zylaxion
+          #     estate's steady state; the owner signs the release
+          #     commits on the key-holding host);
+          #   UNSIGNED (5/6) — the honest missing-link class
+          #     (night-dragon-fly-1): every integrity depth verifies,
+          #     the provenance chain stops at an unbound commit —
+          #     a fact the report states, never hides.
+          # TAMPERED — any integrity depth refused, a foreign signer,
+          #   or a failed cryptographic check: the release DIES here.
+          # The captured form (sig exits 1 on the unsigned class;
+          # pipefail would turn that exit into a failure before the
+          # grep) reads the report text and gates on the CLASS, the
+          # same string the test tree pins (test/commands/sig_tests.rs).
+          SIG_REPORT="$("${BIN}" sig || true)"
+          if ! printf '%s' "${SIG_REPORT}" | grep -Fq "SIGNATURE: AUTHENTIC (6/6 depths verified)" \
+             && ! printf '%s' "${SIG_REPORT}" | grep -Fq "SIGNATURE: UNSIGNED (5/6 depths verified)"; then
+            echo "::error::the sig ladder verdict is neither AUTHENTIC (6/6) nor the honest UNSIGNED (5/6) class — TAMPERED or malformed:"
+            printf '%s\n' "${SIG_REPORT}"
+            exit 1
+          fi
+          printf '%s\n' "${SIG_REPORT}" | grep -F "verdict: SIGNATURE:"
+          echo "${PLATFORM}: sig ladder verdict verified (D0-D4 integrity depths all pass)"
 
       - name: Prepare release artifact
         run: |

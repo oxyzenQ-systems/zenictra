@@ -2,10 +2,36 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 //! The zenictra CLI — a thin dispatch over the verbs.
+//!
+//! The `-V` / `--version` surface (night-improve-13, the zelynic
+//! reference contract): intercepted when it is the FIRST argument —
+//! the documented invocation shape (`zenictra -V`) — so the version
+//! report renders through the brand lane (purple TTY header; the clap
+//! path shares one body via [`zenictra::cli`]), instead of clap's
+//! plain dump. Any other position falls through to clap, whose own
+//! version rendering carries the same report body — the two surfaces
+//! cannot drift on facts.
 
 use clap::{Parser, Subcommand};
+use zenictra::cli;
 
 fn main() {
+    // -V / --version (night-improve-13): intercepted when it is the
+    // FIRST argument — the documented invocation shape (`zenictra -V`)
+    // — so the version report renders through the brand lane (purple
+    // TTY header; the clap path shares one body), instead of clap's
+    // plain dump. Any other position falls through to clap, whose own
+    // version rendering carries the same report body (the two
+    // surfaces share one body via cli::version_body, they cannot
+    // drift on facts).
+    if std::env::args()
+        .nth(1)
+        .is_some_and(|a| a == "-V" || a == "--version")
+    {
+        cli::print_version_report();
+        std::process::exit(0);
+    }
+
     let cli = Cli::parse();
     let code = match cli.command {
         Commands::Attach => zenictra::commands::attach::run(),
@@ -13,17 +39,25 @@ fn main() {
         Commands::Off => zenictra::commands::off::run(),
         Commands::Detach => zenictra::commands::detach::run(),
         Commands::Status => zenictra::commands::status::run(),
+        Commands::Sig => {
+            zenictra::commands::sig::cmd_sig();
+            0
+        }
     };
     std::process::exit(code);
 }
 
 /// zenictra — pure kernel-level eBPF input tap, floating Wayland
 /// overlay.
+///
+/// The `version` attribute carries the full version report (the brand
+/// header plus the build-facts body) through clap's own rendering —
+/// one body with the intercepted `-V` surface, zero drift.
 #[derive(Parser)]
 #[command(
     name = "zenictra",
     about = "Pure kernel-level eBPF input tap with a floating Wayland overlay. Zero daemon, zero X11.",
-    version
+    version = cli::long_version()
 )]
 struct Cli {
     #[command(subcommand)]
@@ -43,4 +77,12 @@ enum Commands {
     Detach,
     /// Report the tap, the gate, and the player (read-only).
     Status,
+    /// Render the provenance depth-matrix report
+    /// (night-signature-advanced-1): the six verification depths over
+    /// the masked signature layers — runtime identity, layer binding,
+    /// the blake3 anchor recompute, the running image's own self-hash
+    /// fingerprint, the embedded tap object, and the commit-signature
+    /// binding. Only AUTHENTIC exits 0; UNSIGNED and TAMPERED exit 1,
+    /// so release lanes and scripts gate on the verdict's exit code.
+    Sig,
 }

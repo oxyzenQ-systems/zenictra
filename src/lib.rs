@@ -9,6 +9,12 @@
 //! - [`ebpf`] — the loader lane: the embedded tap, the pin
 //!   discipline, and the wire contracts shared with the kernel side.
 //! - [`commands`] — the CLI verbs, each printing its own summary.
+//! - [`cli`] — the version report: the brand header plus the
+//!   build-facts body the `-V` surface leads with.
+//! - [`info`] — the binary's self-knowledge: the build facts and the
+//!   masked provenance depth matrix (night-signature-advanced-1).
+//! - [`output`] — the color/lane system (errors, warnings, brand
+//!   tiers), one palette, one gate per stream.
 //! - [`config`] — the bubble configuration file: the hand-written
 //!   TOML subset (the serde law), the validation bands, and the
 //!   drag-save write-back.
@@ -21,9 +27,12 @@
 //! discipline; those files stay pure core Rust for exactly that
 //! reason.
 
+pub mod cli;
 pub mod commands;
 pub mod config;
 pub mod ebpf;
+pub mod info;
 pub mod inject;
 pub mod keys;
+pub mod output;
 pub mod overlay;

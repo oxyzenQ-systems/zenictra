@@ -132,6 +132,18 @@ clap = { version = "4", features = ["derive"] }
 # hand-over recipient), fs (access — the detach pre-flight). feature
 # list = exactly the used gates.
 nix = { version = "0.31", features = ["signal", "poll", "user", "fs"] }
+# night-signature-advanced-1: the depth-matrix anchor's runtime recompute
+# (the masked provenance seal, src/info/signature.rs) and the sig
+# report's binary-self-hash. The anchor recompute runs on every -V and
+# the self-hash reads the whole release artifact, the surface where
+# blake3's speed is load-bearing. default-features = false and the
+# "pure" feature keep blake3's build.rs from compiling ANY C/asm path
+# (the C toolchain probe is a supply-chain surface this tree refuses;
+# the "std" + "pure" pair is the documented pure-Rust configuration —
+# and the C path would also drag a libc dependency the static musl
+# contract refuses). Pure-Rust blake3 is still fast at this scale
+# (~0.5 GB/s class).
+blake3 = { version = "1", default-features = false, features = ["std", "pure"] }
 # The raw BPF syscalls in src/ebpf/bpf_syscall.rs — the one place the
 # typed API surface of aya cannot reach (the fentry link pin lane).
 libc = "0.2"
