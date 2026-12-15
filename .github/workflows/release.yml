@@ -427,9 +427,25 @@ jobs:
           # list — the enumeration and the upload read the same
           # directory, so there is no window where a file vanishing
           # between enumeration and upload ships a hole.
-          LIST=$(find dist -maxdepth 1 -type f -printf '%f\n' | sort | sed 's|^|dist/|' | tr '\n' ' ')
-          echo "list=${LIST}" >> "$GITHUB_OUTPUT"
-          echo "uploading: ${LIST}"
+          LIST="$(find dist -maxdepth 1 -type f | sort)"
+          if [ -z "${LIST}" ]; then
+            echo "::error::no release assets found in dist/ — the inventory step must never upload an empty set"
+            exit 1
+          fi
+          echo "uploading:"
+          echo "${LIST}"
+          # The MULTILINE output form (the zylaxion shape): a newline-
+          # separated list, one path per line. The former port collapsed
+          # the list with tr '\n' ' ', so the upload input received ONE
+          # space-joined pattern that matched nothing and
+          # fail_on_unmatched_files refused the release — the first
+          # live run's red, fixed to the shape the sibling has shipped
+          # since v80.
+          {
+            echo "list<<EOF"
+            echo "${LIST}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Create Release (draft)
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3, estate SHA pin

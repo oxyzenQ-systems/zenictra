@@ -51,6 +51,14 @@ and the tree carries v1.0.0-alpha.1.
 - The vendored wlr layer-shell XML rides the registry tarball (the
   live extract finding: the wayland-scanner macros panic without
   it).
+- The first release cut surfaced two latent tag-lane defects (both
+  lanes had never executed anywhere before): the wait-for-ci poll's
+  f-string expressions carried escaped quotes (a syntax error on
+  every CPython), and the release asset enumeration collapsed its
+  list to one space-joined pattern that matched nothing. Both fixed
+  on the repaired head the tag re-cuts from; the record rides
+  docs/audit-night-independent-4.md.
+
 - SECURITY.md loses two stale lines (the 6.1 floor -> the 6.6 law;
   "no udev rules" -> the uaccess grant) and the bump lane learns to
   carry the prebuilt manifest it now stales.

@@ -158,3 +158,32 @@ absent from PATH — `zenictra 0.2.0` printed, then re-proven at
 - The softprops/action-gh-release pin is one refresh behind the
   action's latest SHA (the advisory sweep's honest report); the
   estate pin law is owner-owned, so the sweep reports and waits.
+
+## The first release cut (the tag exposed two more latent lanes)
+
+The first `v1.0.0-alpha.1` tag was the crates.io and release lanes'
+FIRST live execution ever (the repo carried no tags before this
+task) - and it surfaced two latent defects the standing board could
+never see:
+
+- `scripts/release/wait-for-ci.sh`: the embedded poll parsed the
+  runs API with an f-string that carried escaped quotes inside its
+  expressions - a syntax error on every CPython (backslash escapes
+  are banned inside f-string expressions; pre-3.12 bans the bare
+  quote too). The lane had never executed anywhere before the tag.
+  Fixed by hoisting the subscripts out of the expressions; the
+  fixed script's first live verdict is the honest red on the
+  broken tag itself, then green on the repaired cut.
+- The release asset enumeration collapsed its list with
+  `tr '\n' ' '`, so the upload input received ONE space-joined
+  pattern, matched nothing, and `fail_on_unmatched_files` refused
+  the release (the build, the binary verification, and the GPG
+  import had all succeeded - the lane died at the upload). Fixed to
+  the zylaxion multiline-output shape (one path per line through
+  the heredoc delimiter form) plus an empty-inventory refusal.
+
+The recovery is the honest one: the red tag was deleted (one minute
+old, zero consumers, no release object ever created - the draft
+step had refused), the fixes land on main with this record, and the
+tag re-cuts on the repaired head so the release the owner verifies
+is built from the tree that carries the fixes.

@@ -62,11 +62,20 @@ family = [r for r in runs if r.get("name", "").startswith("Dragon Guard")]
 if not family:
     print("EMPTY")
 else:
-    bad = [r for r in family if r["conclusion"] not in ("success",)]
-    pending = [r for r in family if r["status"] not in ("completed",)]
+    bad = [r for r in family if r.get("conclusion") not in ("success",)]
+    pending = [r for r in family if r.get("status") not in ("completed",)]
     if bad:
         for r in bad:
-            print(f"FAILED {r[\"name\"]} ({r[\"conclusion\"]}) {r[\"html_url\"]}")
+            # The subscripts live OUTSIDE the f-string expressions: a
+            # quote inside an f-string expression is a syntax error on
+            # every CPython (a backslash escape is banned outright,
+            # and pre-3.12 forbids even the bare quote). The first
+            # live run died exactly there - the tag-lane bug the
+            # first release cut surfaced.
+            name = r["name"]
+            conclusion = r["conclusion"]
+            url = r["html_url"]
+            print(f"FAILED {name} ({conclusion}) {url}")
     elif pending:
         print(f"PENDING {len(pending)} lane(s) still running")
     else:
