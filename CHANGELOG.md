@@ -14,11 +14,79 @@ the running cycle under `## [Unreleased]` at the bottom.
 
 ## [Released]
 
+v1.0.0-alpha.4
 v1.0.0-alpha.3
 v1.0.0-alpha.2
 v1.0.0-alpha.1
 v0.2.0
 v0.1.0
+
+## [v1.0.0-alpha.4] — 2026-12-15
+
+### night-signature-advanced-1, the family's masked depth matrix (2026-12-15)
+
+The `-V` / `sig` surfaces render the zylaxion estate's exact family
+shape over zenictra's own provenance layers — the port the owner
+asked for after the alpha.3 end-to-end verification (the
+`unrecognized subcommand 'sig'` gap, the bare `zenictra 1.0.0-alpha.3`
+version line next to the sibling's full banner).
+
+What landed:
+
+- the masked provenance layers (D0/D1/D2): the ownership claim embeds
+  as opaque XOR-masked u64 words (`scripts/release/
+  generate-provenance-words.py`, zenictra's own seeds and its own
+  `zenictra/depth-matrix/v1` anchor domain), materializes on `-V`
+  only, and seals with the blake3 anchor over the framed clear
+  payload — `strings ./zenictra | grep rezky` finds nothing, and a
+  patched word breaks `status=verified` by name.
+- the `-V` report: brand header, the build-facts body (`Build:`,
+  `Build-time:` — the Hinnant clock, no time crate —, `Signature:`,
+  `Depth-matrix:`, `Copyright`, `License:`, `Source:`), one shared
+  body for the intercepted `-V` path and clap's own rendering.
+- `zenictra sig`: the six-depth ladder — runtime identity, layer
+  binding, anchor integrity, the running image's own blake3
+  self-hash, the embedded tap object against its build-time stamp,
+  and the build's commit-signature verdict — with the family's
+  three-state rows (`pass` / `unavailable` / `refused`) and the
+  verdict classes AUTHENTIC (6/6, exit 0), UNSIGNED (5/6, the honest
+  missing-provenance-link class, exit 1) and TAMPERED (named first
+  refusing depth, exit 1).
+- the build stamps (night-frontier-2B + night-dragon-maintenance-T1):
+  the three-step commit-sha chain (git, then `GITHUB_SHA`, then
+  `.cargo_vcs_info.json`), the dirty-tree suffix, the
+  `SOURCE_DATE_EPOCH`-honoring build time (the reproducible chain's
+  own bytes carry the same stamp), the lockfile fingerprint, the
+  `ZENICTRA_BUILD` label (release.yml stamps `pro-<platform>`), and
+  the GPG commit-signature verdict verified in an isolated throwaway
+  keyring against the repo's own pinned public key (build/gpg.rs).
+- the supply-chain anchor gate (night-netrunner-Z1): the loader
+  re-hashes the embedded tap object against the build-time
+  `ZENICTRA_TAP_OBJECT_B3` stamp and refuses an unsealed object
+  BEFORE any probe or syscall — the same verdict the sig ladder's D4
+  row renders, one core in `src/ebpf/attest`, so the report and the
+  gate can never disagree.
+- the transparency log (night-netrunner-Z1): every successful attach
+  appends one hash-chained record (timestamp, commit, tap digest,
+  signature state, chain step) to
+  `/var/lib/zenictra/attestation.log` — replayable by any reader,
+  edited lines named by number, fail-open (the log is evidence, not
+  a gate).
+- the registry lane's prebuilt object now verifies its manifest
+  blake3 pin at build time (the dependency-free blake3 lives in
+  build/blake3.rs; the committed-time gate already enforced the pin).
+- the release lane's verify step greps the MATERIALIZED `-V` surface
+  (the build label, the tag version, the manifest, `status=verified`,
+  the license bytes) and gates the sig verdict on the class —
+  AUTHENTIC or the honest UNSIGNED pass; TAMPERED dies before
+  publish.
+
+Honest state of D5: this cycle's commits carry no GPG signature (the
+key-holding host signs the estate's releases; the ladder reports the
+fact as UNSIGNED (5/6), never hides it). When the maintainer's
+signed commits ride the release tag, the same binary grammar reads
+AUTHENTIC (6/6) — the verdict upgrade needs no code change, only the
+signed-commit provenance it verifies.
 
 ## [v1.0.0-alpha.3] — the redacted static musl release — 2026-12-15
 
@@ -765,69 +833,4 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 
 ## [Unreleased]
-
-### night-signature-advanced-1, the family's masked depth matrix (2026-12-15)
-
-The `-V` / `sig` surfaces render the zylaxion estate's exact family
-shape over zenictra's own provenance layers — the port the owner
-asked for after the alpha.3 end-to-end verification (the
-`unrecognized subcommand 'sig'` gap, the bare `zenictra 1.0.0-alpha.3`
-version line next to the sibling's full banner).
-
-What landed:
-
-- the masked provenance layers (D0/D1/D2): the ownership claim embeds
-  as opaque XOR-masked u64 words (`scripts/release/
-  generate-provenance-words.py`, zenictra's own seeds and its own
-  `zenictra/depth-matrix/v1` anchor domain), materializes on `-V`
-  only, and seals with the blake3 anchor over the framed clear
-  payload — `strings ./zenictra | grep rezky` finds nothing, and a
-  patched word breaks `status=verified` by name.
-- the `-V` report: brand header, the build-facts body (`Build:`,
-  `Build-time:` — the Hinnant clock, no time crate —, `Signature:`,
-  `Depth-matrix:`, `Copyright`, `License:`, `Source:`), one shared
-  body for the intercepted `-V` path and clap's own rendering.
-- `zenictra sig`: the six-depth ladder — runtime identity, layer
-  binding, anchor integrity, the running image's own blake3
-  self-hash, the embedded tap object against its build-time stamp,
-  and the build's commit-signature verdict — with the family's
-  three-state rows (`pass` / `unavailable` / `refused`) and the
-  verdict classes AUTHENTIC (6/6, exit 0), UNSIGNED (5/6, the honest
-  missing-provenance-link class, exit 1) and TAMPERED (named first
-  refusing depth, exit 1).
-- the build stamps (night-frontier-2B + night-dragon-maintenance-T1):
-  the three-step commit-sha chain (git, then `GITHUB_SHA`, then
-  `.cargo_vcs_info.json`), the dirty-tree suffix, the
-  `SOURCE_DATE_EPOCH`-honoring build time (the reproducible chain's
-  own bytes carry the same stamp), the lockfile fingerprint, the
-  `ZENICTRA_BUILD` label (release.yml stamps `pro-<platform>`), and
-  the GPG commit-signature verdict verified in an isolated throwaway
-  keyring against the repo's own pinned public key (build/gpg.rs).
-- the supply-chain anchor gate (night-netrunner-Z1): the loader
-  re-hashes the embedded tap object against the build-time
-  `ZENICTRA_TAP_OBJECT_B3` stamp and refuses an unsealed object
-  BEFORE any probe or syscall — the same verdict the sig ladder's D4
-  row renders, one core in `src/ebpf/attest`, so the report and the
-  gate can never disagree.
-- the transparency log (night-netrunner-Z1): every successful attach
-  appends one hash-chained record (timestamp, commit, tap digest,
-  signature state, chain step) to
-  `/var/lib/zenictra/attestation.log` — replayable by any reader,
-  edited lines named by number, fail-open (the log is evidence, not
-  a gate).
-- the registry lane's prebuilt object now verifies its manifest
-  blake3 pin at build time (the dependency-free blake3 lives in
-  build/blake3.rs; the committed-time gate already enforced the pin).
-- the release lane's verify step greps the MATERIALIZED `-V` surface
-  (the build label, the tag version, the manifest, `status=verified`,
-  the license bytes) and gates the sig verdict on the class —
-  AUTHENTIC or the honest UNSIGNED pass; TAMPERED dies before
-  publish.
-
-Honest state of D5: this cycle's commits carry no GPG signature (the
-key-holding host signs the estate's releases; the ladder reports the
-fact as UNSIGNED (5/6), never hides it). When the maintainer's
-signed commits ride the release tag, the same binary grammar reads
-AUTHENTIC (6/6) — the verdict upgrade needs no code change, only the
-signed-commit provenance it verifies.
 
