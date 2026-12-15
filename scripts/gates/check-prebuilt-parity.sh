@@ -3,8 +3,8 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # OS: Linux only - zenictra is a Linux eBPF tool; no other OS is supported.
 #
-# ZENICTRA PREBUILT eBPF PARITY CHECK (night-independent-4, the
-# zylaxion night-improve-31 gate shape ported).
+# The prebuilt eBPF parity check (night-independent-4, the zylaxion
+# night-improve-31 gate shape ported).
 #
 # Guards the ebpf-prebuilt/ lane - the maintainer-built object that
 # makes a registry extract (`cargo install zenictra`, the crates.io

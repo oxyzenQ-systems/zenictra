@@ -4,30 +4,29 @@
 //! Build script — stage the eBPF tap object into OUT_DIR (the
 //! zylaxion lane, trimmed to zenictra's shape).
 //!
-//! TWO lanes, chosen by one fact — does `ebpf/Cargo.toml` exist:
+//! TWO lanes, chosen by one fact — does `ebpf/Cargo.toml` exist.
 //!
-//!   1. THE SOURCE-BUILD LANE (every git checkout, every CI lane):
-//!   the pure-Rust eBPF object is cross-compiled by a NESTED cargo
-//!   invocation under the ebpf/ directory's own dated nightly pin
-//!   (rustup run <pin> cargo), then staged into OUT_DIR as
-//!   `zenictra-tap.o` — the bytes the loader embeds via
-//!   include_bytes!. The root manifest's resolution stays
-//!   stable-only (the stable/nightly boundary law): the nested
-//!   build is a separate process, never a workspace edge.
+//! THE SOURCE-BUILD LANE (every git checkout, every CI lane): the
+//! pure-Rust eBPF object is cross-compiled by a NESTED cargo
+//! invocation under the ebpf/ directory's own dated nightly pin
+//! (rustup run <pin> cargo), then staged into OUT_DIR as
+//! `zenictra-tap.o` — the bytes the loader embeds via
+//! include_bytes!. The root manifest's resolution stays stable-only
+//! (the stable/nightly boundary law): the nested build is a separate
+//! process, never a workspace edge.
 //!
-//!   2. THE REGISTRY LANE (a `cargo package` / `cargo install`
-//!   extract only): cargo's package walk cannot carry a nested
-//!   package, so the extract carries no ebpf/ tree at all. The
-//!   maintainer-built object staged by
-//!   scripts/dev/regenerate-ebpf-prebuilt.sh (the one writer, whose
-//!   manifest pins the exact ebpf/ tree it was built from) is read
-//!   from ebpf-prebuilt/, structurally validated, and staged into
-//!   the same OUT_DIR path — a plain stable toolchain builds the
-//!   full binary, no nightly, no bpf-linker. The lane's integrity
-//!   law lives in scripts/gates/check-prebuilt-parity.sh (the
-//!   wholesale gate runs it on every push); build.rs verifies what
-//!   it can without dependencies — the manifest's size pin and the
-//!   ELF structure — and refuses loud otherwise.
+//! THE REGISTRY LANE (a `cargo package` / `cargo install` extract
+//! only): cargo's package walk cannot carry a nested package, so the
+//! extract carries no ebpf/ tree at all. The maintainer-built object
+//! staged by scripts/dev/regenerate-ebpf-prebuilt.sh (the one
+//! writer, whose manifest pins the exact ebpf/ tree it was built
+//! from) is read from ebpf-prebuilt/, structurally validated, and
+//! staged into the same OUT_DIR path — a plain stable toolchain
+//! builds the full binary, no nightly, no bpf-linker. The lane's
+//! integrity law lives in scripts/gates/check-prebuilt-parity.sh
+//! (the wholesale gate runs it on every push); build.rs verifies
+//! what it can without dependencies — the manifest's size pin and
+//! the ELF structure — and refuses loud otherwise.
 //!
 //! Prerequisites of the source-build lane (the bootstrap installs
 //! both):
@@ -216,15 +215,15 @@ fn stage_prebuilt(manifest_dir: &Path) {
             staged.display()
         )
     });
-    if let Some(expected) = pinned_size {
-        if data.len() as u64 != expected {
-            panic!(
-                "{} is {} bytes but the manifest pins {expected} — the staged copy does not match \
-                 its own provenance; regenerate the lane: ./scripts/dev/regenerate-ebpf-prebuilt.sh",
-                staged.display(),
-                data.len()
-            );
-        }
+    if let Some(expected) = pinned_size
+        && data.len() as u64 != expected
+    {
+        panic!(
+            "{} is {} bytes but the manifest pins {expected} — the staged copy does not match \
+             its own provenance; regenerate the lane: ./scripts/dev/regenerate-ebpf-prebuilt.sh",
+            staged.display(),
+            data.len()
+        );
     }
     validate_and_stage(&data, manifest_dir);
 }
