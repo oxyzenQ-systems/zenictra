@@ -101,12 +101,26 @@ jobs:
           ./scripts/dev/bootstrap-ebpf.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Build the release v3 static-musl shape payload (the from-source law)
+      - name: Compose the payload RUSTFLAGS (the bash-expanded redaction prefixes)
         env:
-          RUSTFLAGS: >-
+          MATRIX_RUSTFLAGS: >-
             -C target-cpu=x86-64-v3
             --remap-path-prefix=${HOME}/.cargo=redacted
             --remap-path-prefix=${GITHUB_WORKSPACE}=redacted
+        run: |
+          set -euo pipefail
+          # Same law as the release lane's compose step: an Actions
+          # env: value carries ${HOME} literally, so a remap written
+          # there matches nothing and the payload bakes the runner's
+          # absolute paths in. Composed in bash, where both variables
+          # expand, then pinned into GITHUB_ENV.
+          FLAGS="${MATRIX_RUSTFLAGS}"
+          FLAGS="${FLAGS//\$\{HOME\}/${HOME}}"
+          FLAGS="${FLAGS//\$\{GITHUB_WORKSPACE\}/${GITHUB_WORKSPACE}}"
+          echo "composed RUSTFLAGS: ${FLAGS}"
+          echo "RUSTFLAGS=${FLAGS}" >> "$GITHUB_ENV"
+
+      - name: Build the release v3 static-musl shape payload (the from-source law)
         run: cargo build --release --locked --target x86_64-unknown-linux-musl
 
       - name: Verify the payload is the static shape
@@ -128,6 +142,13 @@ jobs:
             exit 1
           fi
           echo "payload: statically linked (no INTERP, no DT_NEEDED) — the musl shape verified"
+          # The redaction contract on the payload too: zero host paths
+          # embedded, the same bytes-shape the release ships.
+          if strings -a "${BIN}" | grep -q "/home/"; then
+            echo "::error::the payload embeds host paths — a redaction prefix failed to expand"
+            exit 1
+          fi
+          echo "payload: redaction verified (zero host paths embedded)"
 
       - name: Upload the payload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, estate SHA pin

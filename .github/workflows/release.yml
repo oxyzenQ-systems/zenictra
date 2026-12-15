@@ -214,9 +214,32 @@ jobs:
           fi
           echo "tag ${GITHUB_REF_NAME} matches the manifest version ${CARGO_VERSION}"
 
-      - name: Build release binary
+      - name: Compose the release RUSTFLAGS (the bash-expanded redaction prefixes)
         env:
-          RUSTFLAGS: ${{ matrix.rustflags }}
+          MATRIX_RUSTFLAGS: ${{ matrix.rustflags }}
+        run: |
+          set -euo pipefail
+          # The redaction prefixes must be REAL paths at rustc time.
+          # An Actions env: value carries ${HOME} and
+          # ${GITHUB_WORKSPACE} LITERALLY (the runner never shell-
+          # expands env values), so a remap written directly into the
+          # matrix env matches nothing and the binary bakes the
+          # runner's absolute paths in — the first live musl release's
+          # byte-compare proved it (74 /home/runner/... strings
+          # embedded; the reproducible chain's redacted bytes
+          # unmatchable; the gnu era carried the same defect unmet).
+          # Composed HERE, in bash, where both variables expand — the
+          # exact expansion the repro recipe's export performs — and
+          # pinned into GITHUB_ENV for the build step. The matrix's
+          # rustflags stay the documented token source (the parity
+          # gate reads them from the YAML).
+          FLAGS="${MATRIX_RUSTFLAGS}"
+          FLAGS="${FLAGS//\$\{HOME\}/${HOME}}"
+          FLAGS="${FLAGS//\$\{GITHUB_WORKSPACE\}/${GITHUB_WORKSPACE}}"
+          echo "composed RUSTFLAGS: ${FLAGS}"
+          echo "RUSTFLAGS=${FLAGS}" >> "$GITHUB_ENV"
+
+      - name: Build release binary
         run: cargo build --release --locked --target ${{ matrix.target }}
 
       - name: Verify binary
@@ -247,6 +270,16 @@ jobs:
             exit 1
           fi
           echo "${PLATFORM}: statically linked (no INTERP, no DT_NEEDED) — the musl shape verified"
+          # The redaction contract, verified on the bytes: the binary
+          # embeds ZERO host paths (the reproducible recipe's bytes
+          # carry none). A single /home/ string means a remap prefix
+          # failed to expand — the build-machine layout leaks into the
+          # published artifact and the rebuild-equality claim dies.
+          if strings -a "${BIN}" | grep -q "/home/"; then
+            echo "::error::the release binary embeds host paths — a redaction prefix failed to expand"
+            exit 1
+          fi
+          echo "${PLATFORM}: redaction verified (zero host paths embedded)"
           # The identity literals, grepped as BYTES straight against
           # the artifact (grep -aFq, no encoding layer): the floor
           # refusal string is this build's own AttachError text, and

@@ -14,10 +14,49 @@ the running cycle under `## [Unreleased]` at the bottom.
 
 ## [Released]
 
+v1.0.0-alpha.3
 v1.0.0-alpha.2
 v1.0.0-alpha.1
 v0.2.0
 v0.1.0
+
+## [v1.0.0-alpha.3] — the redacted static musl release — 2026-12-15
+
+### the byte-compare that caught a pre-existing leak (2026-12-15)
+
+alpha.2's release shipped, and the end-to-end verification went one
+step deeper than any earlier release's: the shipped binary's sha was
+compared against the reproducible chain's bytes on the SAME commit —
+and they differed. The bisect (local builds isolating each flag and
+epoch, byte-region analysis, string extraction) found the cause, and
+it is OLDER than the musl migration: the release matrix's
+rustflags ride an Actions `env:` value, and GitHub Actions passes
+`${HOME}` / `${GITHUB_WORKSPACE}` through env values LITERALLY — the
+runner never shell-expands them. The redaction prefixes therefore
+matched nothing, and every release binary since the first gnu cut
+embedded the build machine's absolute paths (74 `/home/runner/...`
+strings in alpha.2's artifact — the reproducible chain's bytes carry
+ZERO; its recipe exports in bash, where the variables expand). The
+rebuild-equality claim in VERIFY_RELEASE.md was never true for any
+released binary; no lane had ever compared the two before. alpha.2's
+published bytes stay exactly as shipped (crates.io versions are
+permanent; the GitHub release tarball stays up with this record) —
+the defect is a build-hygiene leak, not a runtime defect: the binary
+verified static, execution-proven, checksummed, and signed.
+
+### what alpha.3 fixes (2026-12-15)
+
+- The release lane composes its RUSTFLAGS in a bash step — where
+  `${HOME}` and `${GITHUB_WORKSPACE}` expand exactly like the
+  reproducible recipe's export — and pins the composed string into
+  GITHUB_ENV. The matrix's rustflags stay the documented token
+  source the parity gate reads. The e2e payload lane carries the
+  same compose law.
+- The redaction contract is now a VERIFIED lane step, not an
+  assumption: the release verify greps the shipped binary for
+  `/home/` and fails loud on a single hit (the payload verify
+  carries the same check). The rebuild-equality claim in
+  VERIFY_RELEASE.md becomes true as stated for alpha.3 onward.
 
 ## [v1.0.0-alpha.2] — the static musl release — 2026-12-15
 
