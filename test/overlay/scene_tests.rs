@@ -236,6 +236,30 @@ fn clamp_pos_keeps_bubbles_on_screen() {
     assert_eq!(clamp_pos(5, 5, 30, 30, 48), (0, 0));
 }
 
+// The input-region law (night-input-ratchet-1): the region helper is
+// mode-aware. The first edit trip wrote the whole output on BOTH
+// transitions — play never regained its click-through, and window
+// switching stayed dead until the player died. The branch lives in
+// the pure helper now, pinned both ways.
+
+#[test]
+fn the_play_region_is_empty() {
+    assert!(
+        input_rects(false, 800, 600).is_empty(),
+        "play mode: every click falls through — the empty region"
+    );
+}
+
+#[test]
+fn the_edit_region_covers_the_output() {
+    assert_eq!(input_rects(true, 800, 600), vec![(0, 0, 800, 600)]);
+    assert_eq!(
+        input_rects(true, 0, 0),
+        vec![(0, 0, 0, 0)],
+        "the degenerate pre-configure output still answers one rect"
+    );
+}
+
 #[test]
 fn the_letter_paints_its_ink() {
     let (mut pixels, w, _h) = canvas();

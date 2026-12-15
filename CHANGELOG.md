@@ -880,6 +880,22 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-input-ratchet-1 (2026-12-15) — the play lane regains its click-through after the first edit trip
+
+- The owner's live report ("can't switch window from terminal to
+  browser, must turn zenictra off first") traced to a one-way
+  ratchet in the overlay's input-region lane: `apply_input_region`
+  wrote the whole-output region on BOTH edit transitions, so the
+  first F8 round-trip (edit in, edit out) left the play-mode overlay
+  swallowing every click on the output — the empty click-through
+  region never came back, and window switching stayed dead until the
+  player died. The region rects are now the pure `input_rects`
+  helper (`src/overlay/scene.rs`): play is the EMPTY region (the
+  owner's first law, click-through by construction, restored every
+  time), edit covers the output. Pinned both ways by the scene
+  tests (`the_play_region_is_empty`,
+  `the_edit_region_covers_the_output`).
+
 ### night-edit-lane-1 (2026-12-15) — the edit lane silences the injection crossfire
 
 - The owner's live session hit it on the first edit attempt: while

@@ -267,6 +267,24 @@ pub fn clamp_pos(x: i32, y: i32, width: i32, height: i32, size: i32) -> (i32, i3
     )
 }
 
+/// The input region's rectangles, by mode — the pure half of the
+/// region law, pinned by the scene tests. Play mode is the EMPTY
+/// region (the empty `wl_region`: every click falls through to the
+/// windows below — `set_input_region(None)` would be the OPPOSITE,
+/// the whole surface accepting input). The edit mode covers the
+/// whole output: the pointer events arrive everywhere and the
+/// bubbles drag. The mode branch lives here and only here — the
+/// first edit trip wrote the whole output on BOTH transitions and
+/// the play lane never regained its click-through (the one-way
+/// ratchet the live session hit: window switching stayed dead until
+/// the player died).
+fn input_rects(edit_mode: bool, width: i32, height: i32) -> Vec<(i32, i32, i32, i32)> {
+    match edit_mode {
+        true => vec![(0, 0, width, height)],
+        false => Vec::new(),
+    }
+}
+
 /// A drag in progress: the grabbed bubble and the grab offset (the
 /// pointer's position inside the bubble when the button went down —
 /// the bubble keeps that offset for the whole drag, which is what
@@ -629,12 +647,16 @@ impl SceneState {
         })
     }
 
-    /// The whole output's input region (edit mode): the pointer
-    /// events arrive everywhere, the bubbles drag, the game below
-    /// waits its turn.
+    /// The mode's input region, applied to the surface: play mode is
+    /// the EMPTY region (every click falls through — the owner's
+    /// first law), the edit mode covers the whole output (the pointer
+    /// arrives and the bubbles drag). The rects are the pure
+    /// [`input_rects`] law; this half only writes them.
     fn apply_input_region(&mut self) -> Result<(), BubbleError> {
         let region = self.compositor.create_region(&self.qh, ());
-        region.add(0, 0, self.width, self.height);
+        for (x, y, w, h) in input_rects(self.edit_mode, self.width, self.height) {
+            region.add(x, y, w, h);
+        }
         self.surface.set_input_region(Some(&region));
         region.destroy();
         self.surface.commit();
