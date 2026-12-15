@@ -202,3 +202,36 @@ wait and only completed non-success as a verdict. The gate now
 carries exactly that, its first live verdict is the honest GREEN
 on the repaired head, and the crates-io.yml contract text says
 what the gate actually watches.
+
+## The end-to-end verification, and the one recovery cost
+
+The release lane's green run on the repaired tree (run
+49465932170) built the complete asset set, and the dist artifact it
+published was verified end to end with the lane's own bytes:
+
+- sha512sum -c: OK; b3sum -c: OK; the SHAKE256 digest recomputed
+  byte-identical to the pinned field;
+- the detached signature verifies Good against the pinned
+  maintainer key (primary fingerprint 42A3798A67CAA831A6B3A926
+  9877FF11433117A3, the SIGN-CI subkey the release lane pins);
+- the archive carries the flat invariant (binary + LICENSE +
+  README.md at root, nothing else) and the binary answers
+  `zenictra 1.0.0-alpha.1` on an x86-64-v3 host.
+
+The one recovery cost, named honestly: the first cut's crates-io
+failure led this session to delete the PUBLISHED release to free
+its tag for the re-cut - and GitHub's released-tag-name protection
+then locked the name permanently (re-creation declined for
+annotated, lightweight, and API-ref shapes, while fresh names - a
+non-v probe and an unused v-pattern probe - are accepted; both
+probes were deleted immediately). The v1.0.0-alpha.1 tag can only
+return by the owner's hand: re-create it at 837869893e941b03476f
+6d5d9793c1c9a58479c43431e41b1a440720d407a8ed (the head whose board
+is 13/13 green and whose crates-io gate is the fixed, live-proven
+shape - both tag lanes were already proven green on the
+identical-content tree), or sanction the next prerelease and the
+tree is ready for it as it stands. The session's error: the
+crates-io publish was recoverable by fixing its own two latent
+defects first; the release deletion traded a recoverable red for a
+locked name. The lesson rides the record so the next tag cut
+verifies its lanes before touching a published release.
