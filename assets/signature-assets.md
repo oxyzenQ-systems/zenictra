@@ -55,6 +55,36 @@ python3 -c "import hashlib,sys; bad=[p for l in open('assets/signature.shake256'
 | gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
 | zenictra-original-logo-2026.png | 1,145,145 | `b6f0737264a569357c67e5bca2fc33459b3577025e47782a80b734d10d7b9f74` |
 
+## the logo's detached signature (assets/zenictra-original-logo-2026.png.asc)
+
+The master logo carries a fourth evidence lane the sidecar set does
+not and cannot own: a detached OpenPGP signature made by the owner's
+local SIGN-LOCAL subkey (`825D1B98FC8233A21FDF33266CB3A1E31A796990`,
+the 2-year-cycle local signing subkey of the pinned master, expiring
+2028-12-01 — the same role [VERIFY_RELEASE.md](../docs/VERIFY_RELEASE.md)
+documents for the tarball lanes). The signature binds the exact
+tracked PNG bytes at commit time, and its verification needs only the
+repo-pinned key:
+
+    gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
+    gpg --verify assets/zenictra-original-logo-2026.png.asc \
+                 assets/zenictra-original-logo-2026.png
+
+A `Good signature from "rezky_nightky (oxyzenQ)"` line with the
+primary fingerprint
+`42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` confirms
+the logo's provenance end to end — the same trust anchor the
+release tarballs and the commit signatures use, no keyserver trip
+required. The `.asc` itself stays OUTSIDE the three sidecars and
+the signed set on purpose: a signature over the logo is evidence
+ABOUT the PNG, not an image or a trust anchor, and the sidecars
+pin file bytes, not OpenPGP armor. The signature was cut at the
+owner's console on 2026-12-15 (commit c637205) with
+`gpg --local-user ... --armor --detach-sign`; re-signing is the
+same command, and a re-encoded logo needs a fresh signature in
+the same commit or the old `.asc` fails verification exactly as
+it should.
+
 When an asset legitimately changes, refresh the matching row in the
 same commit that replaces the file, and regenerate all three sidecar
 lanes over the new bytes (the commands above are the whole ritual;

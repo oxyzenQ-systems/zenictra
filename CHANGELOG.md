@@ -880,3 +880,24 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-signature-1 (2026-12-15) — the asset signature lane and the registry verdict contract
+
+- The master logo's detached OpenPGP signature
+  (`assets/zenictra-original-logo-2026.png.asc`, commit c637205):
+  cut with the owner's local SIGN-LOCAL subkey
+  (`825D1B98FC8233A21FDF33266CB3A1E31A796990`, the 2-year-cycle
+  local signing subkey of the pinned master, expiring 2028-12-01),
+  verified live against the repo-pinned key (Good signature, primary
+  fingerprint 42A3...17A3), and documented with the verification
+  ritual in assets/signature-assets.md (the zelynic dff6e1aa shape:
+  the .asc stays outside the three sidecars on purpose).
+- The registry verdict contract, written once in
+  docs/VERIFY_RELEASE.md and pointed at from the README (the zelynic
+  b7e33bb shape): `cargo install zenictra` then `zenictra sig`
+  answers TAMPERED, exit 1, by design — D5 refuses the no-VCS
+  snapshot while D0-D4 pass from the embedded evidence. Proven live
+  from a `cargo package` extract (no .git), and from the sibling's
+  published registry binary (zelynic 80.6.0 from crates.io: 4/6
+  TAMPERED — the D4 proof-pack miss plus the D5 no-vcs refusal —
+  exactly as its own contract documents).
+

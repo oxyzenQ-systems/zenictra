@@ -165,6 +165,39 @@ package size gate measured the real tarball against the crates.io
 upload cap, and a re-pushed tag is an honest no-op (the registry
 already holding the version ends the lane without a second upload).
 
+### The sig verdict contract for this channel
+
+A registry build reports what the registry can prove, and the honest
+answer is the fail-closed one: `cargo install zenictra` then
+`zenictra sig` answers **TAMPERED, exit 1 — by design, never a
+defect** (verified live from a `cargo package` extract with no
+`.git`, the registry's own physics). D0-D4 all pass: the masked
+identity layers, the anchor, the self-hash, and the tap-object stamp
+are embedded in the binary and carry their own evidence — nothing
+rides beside it, so unlike the sibling's proof-pack lane nothing is
+missing here. D5 refuses by name: "built from a source snapshot
+without VCS evidence - the commit signature cannot be verified
+here". A crates.io source tarball carries no `.git` directory, so
+the commit-signature binding has nothing to verify at build time;
+the build stamps that state and the row refuses it. The verdict law
+stays fail-closed: the registry build is never diluted into an
+"unverified" tier, and the report itself names the exact missing
+evidence. The `-V` surface stays honest the same way: the masked
+layers still read `status=verified` and the Build line reads
+`local-linux-amd64-gnu (unknown)` — the absent commit named, never
+guessed.
+
+The full verdict ladder, for contrast: the 6/6 AUTHENTIC lane is the
+maintainer-signed build (a git checkout whose HEAD carries the
+pinned maintainer key's signature, verified at build time in an
+isolated keyring); the 5/6 UNSIGNED lane is a real-commit build
+whose HEAD carries no GPG signature — a missing provenance link,
+not a modification; the registry's no-VCS refusal is tampering-class
+(there is no commit to bind, only a snapshot to trust blind), so it
+reads TAMPERED and names D5. One contract, three honest states; the
+source is the truth (`src/ebpf/attest/mod.rs` is the policy the row
+renders).
+
 ## The rule of the lane
 
 What the lane cannot prove, it says: the checksums-only shape (no

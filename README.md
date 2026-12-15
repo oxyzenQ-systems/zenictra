@@ -201,6 +201,15 @@ Provenance, offline on every downloaded binary:
     zenictra -V             # the build facts + the masked signature
     zenictra sig            # the six-depth provenance ladder, verdict-gated
 
+One expectation to carry before checking provenance on a registry
+install: `zenictra sig` there answers TAMPERED, exit 1, by design —
+D5 refuses because a crates.io source snapshot carries no `.git`, so
+the commit-signature binding has nothing to verify at build time,
+while the embedded depths (D0-D4) all pass. The 6/6 AUTHENTIC lane
+is the maintainer-signed build; the contract is written once in
+[docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) (the registry
+surface's sig verdict contract).
+
 `on` loads the config (`~/.config/zenictra/zenictra.toml`; a missing
 file plants the default movement square and names the path), raises
 the scene — every configured bubble on one click-through layer-shell
