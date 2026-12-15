@@ -651,14 +651,28 @@ echo -e "  ${GREEN}OK${NC} scripts/build.sh    -> auto (reads from Cargo.toml)"
 # --- Binary reads from Cargo.toml via env!("CARGO_PKG_VERSION"), no update needed ---
 echo -e "  ${GREEN}OK${NC} Binary (zenictra)   -> auto (reads from Cargo.toml)"
 
-# --- The source-build law: nothing else stales ---
-# No committed eBPF object exists (the tap is built from source at
-# build time, never committed), so the manifest rewrite this run
-# performed leaves no binary artifact behind to regenerate — the
-# version mirror (gate-keepers section 4) and the parity gate
-# (scripts/gates/check-version-parity.sh) hold the after-the-fact
-# verdict.
-echo -e "  ${GREEN}OK${NC} eBPF lane           -> source-built, no committed object to refresh (the source-build law)"
+# --- The registry lane rides the bump (night-independent-4, the
+#     zylaxion night-dinner-8 shape ported): the manifest rewrite
+#     this run performed changed ebpf/Cargo.toml, and
+#     ebpf-prebuilt/manifest.toml pins that tree (the tree hash AND
+#     the [contract] version) — the lane regenerates through the
+#     one-writer script and the parity gate re-verifies the fresh
+#     pins, so the object a registry install embeds can never lag
+#     the sources it claims to carry.
+PREBUILT_TOUCHED=0
+if bash scripts/gates/check-prebuilt-parity.sh >/dev/null 2>&1; then
+    echo -e "  ${GREEN}OK${NC} ebpf-prebuilt/     -> lane pins still in parity"
+else
+    echo -e "  ${YELLOW}..${NC} ebpf-prebuilt/     -> lane pin stale on the bumped tree — auto-refreshing through the one-writer regenerate"
+    if ./scripts/dev/regenerate-ebpf-prebuilt.sh >/dev/null 2>&1 \
+        && bash scripts/gates/check-prebuilt-parity.sh >/dev/null 2>&1; then
+        echo -e "  ${GREEN}OK${NC} ebpf-prebuilt/     -> lane regenerated in parity (commit ./ebpf/ + ./ebpf-prebuilt/ together)"
+        PREBUILT_TOUCHED=1
+    else
+        echo -e "  ${YELLOW}!${NC} ebpf-prebuilt/     -> the refresh did not complete — finish by hand and commit the lane with its sources:"
+        echo "    ./scripts/dev/bootstrap-ebpf.sh && ./scripts/dev/regenerate-ebpf-prebuilt.sh"
+    fi
+fi
 
 echo ""
 echo -e "${GREEN}Version updated to v${NEW_VERSION}${NC}"
@@ -667,6 +681,7 @@ echo -e "${GREEN}Version updated to v${NEW_VERSION}${NC}"
 # must never hint a partial `git add`.
 STAGE_FILES=(Cargo.toml Cargo.lock CHANGELOG.md)
 [ "${README_HITS:-0}" -gt 0 ] && STAGE_FILES+=(README.md)
+[ "${PREBUILT_TOUCHED:-0}" -eq 1 ] && STAGE_FILES+=(ebpf-prebuilt/manifest.toml ebpf-prebuilt/zenictra-tap.o)
 for f in "${SIBLING_TOUCHED[@]:-}"; do
     [ -n "$f" ] && STAGE_FILES+=("$f")
 done

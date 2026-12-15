@@ -14,8 +14,46 @@ the running cycle under `## [Unreleased]` at the bottom.
 
 ## [Released]
 
+v1.0.0-alpha.1
 v0.2.0
 v0.1.0
+
+## [v1.0.0-alpha.1] — the uaccess grant, the v3-only contract, and the registry lane made real — 2026-12-15
+
+### night-independent-4 (2026-12-15) - the uaccess grant, the v3-only contract, and the registry lane made real
+
+The owner's five mandates, landed and proven (the dated record:
+docs/audit-night-independent-4.md): the daily verbs lose their last
+group membership, the release output collapses to one v3 package,
+the registry lane stops being a promise and starts being a fact,
+and the tree carries v1.0.0-alpha.1.
+
+- The /dev/uinput grant moves to the udev uaccess rule (the REV 5/6
+  law): scripts/package/60-zenictra-uinput.rules plants a
+  session-scoped logind ACL for the active seat user - no permanent
+  group, no sudo for `on`, no `/dev/input` read anywhere. The
+  installer plants it (step 5/6), the uninstaller removes it, and
+  the injector's refusal names the rule recipe.
+- The release contract becomes v3-only: the release matrix, the
+  alias estate, the parity gate, the installer's CPU floor, and the
+  docs all carry one shipping tier - and every release artifact is
+  now execution-proven (`--help` runs on the runner; the byte-wise
+  v4 arm is gone with the tier).
+- The crates.io lane stops being structurally dead: cargo's package
+  walk cannot carry the nested ebpf/ package, so the first tag
+  would have panicked the publish's verify build. The zylaxion
+  ebpf-prebuilt shape lands - the one-writer regenerate script, the
+  blake3-pinned manifest, the dual-lane build.rs, the parity battery
+  (wholesale gate section 13), the pinned reference b3sum in the
+  bootstrap - and the packed extract now builds a complete running
+  binary on the stable toolchain alone (proven locally, bpf-linker
+  absent from PATH).
+- The vendored wlr layer-shell XML rides the registry tarball (the
+  live extract finding: the wayland-scanner macros panic without
+  it).
+- SECURITY.md loses two stale lines (the 6.1 floor -> the 6.6 law;
+  "no udev rules" -> the uaccess grant) and the bump lane learns to
+  carry the prebuilt manifest it now stales.
 
 ## [v0.2.0] — the machine setup estate — 2026-12-14
 
