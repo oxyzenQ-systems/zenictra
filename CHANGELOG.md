@@ -880,6 +880,23 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-edit-region-1 (2026-12-15) — the edit lane's input region shrinks to the bubbles themselves
+
+- The owner's "dynamic" order, delivered: the edit mode's input
+  region is now EXACTLY the bubbles' own boxes (the pure
+  `input_rects` helper grew the bubble list), not the whole output.
+  Presses on the bubbles arrive and the drag lane works; every other
+  pixel stays with the windows below — the browser, the terminal,
+  Alt-Tab all keep answering while the edit mode is up. Mid-drag the
+  button's implicit grab keeps the event stream on the surface
+  wherever the pointer goes (the Wayland law), and the drop lane now
+  re-applies the region so the settled bubble's NEW box is the one
+  that grabs — without it, the next press would land on the OLD rect
+  while the new home passed clicks through (both the button release
+  and the mid-air `Leave` drop follow the law). Pinned by
+  `the_edit_region_is_exactly_the_bubbles` (two bubbles, and the
+  zero-bubble case: even the edit mode stays click-through).
+
 ### night-input-ratchet-1 (2026-12-15) — the play lane regains its click-through after the first edit trip
 
 - The owner's live report ("can't switch window from terminal to

@@ -236,27 +236,37 @@ fn clamp_pos_keeps_bubbles_on_screen() {
     assert_eq!(clamp_pos(5, 5, 30, 30, 48), (0, 0));
 }
 
-// The input-region law (night-input-ratchet-1): the region helper is
-// mode-aware. The first edit trip wrote the whole output on BOTH
-// transitions — play never regained its click-through, and window
-// switching stayed dead until the player died. The branch lives in
-// the pure helper now, pinned both ways.
+// The input-region law (night-input-ratchet-1, then
+// night-edit-region-1): the region helper is mode-aware. The first
+// edit trip wrote the whole output on BOTH transitions — play never
+// regained its click-through, and window switching stayed dead until
+// the player died. The branch lives in the pure helper now, pinned
+// both ways; the edit side is exactly the bubbles' own boxes, so
+// editing never blocks the desktop.
 
 #[test]
 fn the_play_region_is_empty() {
+    let bubbles = [bubble('a', 10, 20), bubble('b', 100, 200)];
     assert!(
-        input_rects(false, 800, 600).is_empty(),
+        input_rects(false, &bubbles, 48).is_empty(),
         "play mode: every click falls through — the empty region"
     );
 }
 
 #[test]
-fn the_edit_region_covers_the_output() {
-    assert_eq!(input_rects(true, 800, 600), vec![(0, 0, 800, 600)]);
+fn the_edit_region_is_exactly_the_bubbles() {
+    let bubbles = [bubble('a', 10, 20), bubble('b', 100, 200)];
     assert_eq!(
-        input_rects(true, 0, 0),
-        vec![(0, 0, 0, 0)],
-        "the degenerate pre-configure output still answers one rect"
+        input_rects(true, &bubbles, 48),
+        vec![(10, 20, 48, 48), (100, 200, 48, 48)],
+        "edit mode: the bubbles' own boxes, nothing else — the rest of \
+         the screen stays with the windows below"
+    );
+    assert_eq!(
+        input_rects(true, &[], 48),
+        Vec::<(i32, i32, i32, i32)>::new(),
+        "no bubbles, no input region — even the edit mode stays \
+         click-through"
     );
 }
 

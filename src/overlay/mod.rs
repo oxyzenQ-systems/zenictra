@@ -10,8 +10,10 @@
 //! `zwlr_layer_shell_v1` surface (the protocol KDE Wayland ships, the
 //! same lane the KDE panels use), `exclusive_zone(-1)`, keyboard
 //! interactivity off, and — in play mode — an EMPTY input region so
-//! clicks pass through to whatever is below. The edit mode flips the
-//! input region to the whole output and drags bubbles.
+//! clicks pass through to whatever is below. The edit mode swaps the
+//! region to the bubbles' own boxes: the bubbles drag and the rest
+//! of the desktop stays clickable — the overlay never blocks the
+//! session in either mode.
 //!
 //! Layout:
 //! - [`protocol`] — the generated `zwlr_layer_shell_v1` bindings (the

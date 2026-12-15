@@ -225,14 +225,20 @@ foreground. From there:
   down. Play mode is click-through by construction: an empty input
   region precedes the first frame, so a game under the bubbles
   never loses a click to the overlay.
-- **Edit mode (F8)** — the input region flips on, the rings
-  brighten, and a bubble pressed with the pointer drags; releasing
-  the button saves the new coordinates straight into the config
-  file (deterministically regenerated — hand edits survive as
-  values, comments do not survive a drag-save). Letters are silent
-  while the mode is up — the drag lane owns the pointer (a letter
-  press there would teleport the virtual pointer onto the bubble
-  and the two pointers would fight). F8 again returns to play mode.
+- **Edit mode (F8)** — the input region swaps to the bubbles' own
+  boxes (the rest of the desktop stays clickable — editing never
+  blocks the session), the rings brighten, and a bubble pressed and
+  HELD with the pointer drags; releasing the button drops it and
+  saves the new coordinates straight into the config file
+  (deterministically regenerated — hand edits survive as values,
+  comments do not survive a drag-save). A bare double-click holds
+  nothing and moves nothing — the entry print announces the law:
+  press and HOLD, move, release. Mid-drag the button's implicit grab
+  keeps the bubble following the pointer wherever it goes. Letters
+  are silent while the mode is up — the drag lane owns the pointer
+  (a letter press there would teleport the virtual pointer onto the
+  bubble and the two pointers would fight). F8 again returns to play
+  mode and the empty click-through region comes back.
 - Ctrl+C or `off` (from another terminal) stops the player — every
   exit path closes the gate and clears the player pid slot,
   including a display-server disconnect. A second `on` while a

@@ -271,16 +271,25 @@ pub fn clamp_pos(x: i32, y: i32, width: i32, height: i32, size: i32) -> (i32, i3
 /// region law, pinned by the scene tests. Play mode is the EMPTY
 /// region (the empty `wl_region`: every click falls through to the
 /// windows below — `set_input_region(None)` would be the OPPOSITE,
-/// the whole surface accepting input). The edit mode covers the
-/// whole output: the pointer events arrive everywhere and the
-/// bubbles drag. The mode branch lives here and only here — the
+/// the whole surface accepting input). The edit mode is EXACTLY the
+/// bubbles' own boxes: the presses on the bubbles arrive and the
+/// drag lane works, while every other pixel stays with the windows
+/// below — editing never blocks the desktop (the owner's dynamic
+/// law). Mid-drag the button's implicit grab keeps the event stream
+/// on the surface wherever the pointer goes, so the moving bubble
+/// needs no region updates in flight; the drop re-applies the
+/// settled rects. The mode branch lives here and only here — the
 /// first edit trip wrote the whole output on BOTH transitions and
 /// the play lane never regained its click-through (the one-way
 /// ratchet the live session hit: window switching stayed dead until
 /// the player died).
-fn input_rects(edit_mode: bool, width: i32, height: i32) -> Vec<(i32, i32, i32, i32)> {
+fn input_rects(
+    edit_mode: bool,
+    bubbles: &[crate::config::Bubble],
+    size: i32,
+) -> Vec<(i32, i32, i32, i32)> {
     match edit_mode {
-        true => vec![(0, 0, width, height)],
+        true => bubbles.iter().map(|b| (b.x, b.y, size, size)).collect(),
         false => Vec::new(),
     }
 }
@@ -356,10 +365,10 @@ impl Scene {
         self.state.bubbles.len()
     }
 
-    /// Flip the edit mode: the input region grows from empty (play:
-    /// every click falls through to the game) to the whole output
-    /// (edit: the pointer events arrive and the bubbles drag). The
-    /// ring brightens while the mode is up.
+    /// Flip the edit mode: the input region swaps between empty
+    /// (play: every click falls through) and the bubbles' own boxes
+    /// (edit: the bubbles drag, the rest of the desktop stays
+    /// clickable). The ring brightens while the mode is up.
     pub fn set_edit(&mut self, edit: bool) -> Result<(), BubbleError> {
         if self.state.closed {
             return Err(BubbleError::Closed);
@@ -649,12 +658,13 @@ impl SceneState {
 
     /// The mode's input region, applied to the surface: play mode is
     /// the EMPTY region (every click falls through — the owner's
-    /// first law), the edit mode covers the whole output (the pointer
-    /// arrives and the bubbles drag). The rects are the pure
-    /// [`input_rects`] law; this half only writes them.
+    /// first law), the edit mode is exactly the bubbles' own boxes
+    /// (the drag lane works, the desktop stays clickable — the
+    /// owner's dynamic law). The rects are the pure [`input_rects`]
+    /// law; this half only writes them.
     fn apply_input_region(&mut self) -> Result<(), BubbleError> {
         let region = self.compositor.create_region(&self.qh, ());
-        for (x, y, w, h) in input_rects(self.edit_mode, self.width, self.height) {
+        for (x, y, w, h) in input_rects(self.edit_mode, &self.bubbles, self.style.size) {
             region.add(x, y, w, h);
         }
         self.surface.set_input_region(Some(&region));
@@ -988,6 +998,13 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                             if let Some(bubble) = state.bubbles.iter().find(|b| b.key == drag.key) {
                                 state.drops.push((bubble.key, bubble.x, bubble.y));
                             }
+                            // The dropped bubble's box moved: the
+                            // input region follows it home, or the
+                            // next press lands on the OLD rect while
+                            // the NEW home passes clicks through.
+                            if state.apply_input_region().is_err() {
+                                state.closed = true;
+                            }
                             if state.repaint().is_err() {
                                 state.closed = true;
                             }
@@ -1004,6 +1021,12 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 if let Some(drag) = state.drag.take() {
                     if let Some(bubble) = state.bubbles.iter().find(|b| b.key == drag.key) {
                         state.drops.push((bubble.key, bubble.x, bubble.y));
+                    }
+                    // The same follow-the-box law as the button
+                    // release: the settled bubble's rect is the
+                    // region's truth.
+                    if state.apply_input_region().is_err() {
+                        state.closed = true;
                     }
                     if state.repaint().is_err() {
                         state.closed = true;
