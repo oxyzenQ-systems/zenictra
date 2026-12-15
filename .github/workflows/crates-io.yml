@@ -10,10 +10,13 @@
 # same strict tag law the release lane enforces) publishes the
 # zenictra crate to crates.io. The contract, in order:
 #
-#   1. the CI gate: the tagged commit's Dragon Guard board must be
-#      fully green BEFORE the publish attempt (wait-for-ci.sh — a tag
-#      never publishes ahead of its own CI; a red board is a refused
-#      publish, never a retry-around);
+#   1. the CI gate: the tagged commit's branch CI lane (ci.yml) must
+#      be completed success BEFORE the publish attempt (wait-for-ci.sh
+#      — a tag never publishes ahead of its own CI; a red board is a
+#      refused publish, never a retry-around). The tag-event lanes
+#      run in parallel and carry their own verdicts; the gate watches
+#      the branch CI only (the zylaxion shape, the second live run's
+#      correction).
 #   2. the parity law: the tag version must equal the manifest
 #      version (the owner bumps first, then tags — no lane bumps on
 #      the owner's behalf);
@@ -68,7 +71,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # The gate: every Dragon Guard lane on the tagged commit must
+          # The gate: the branch CI (ci.yml) on the tagged commit must
           # be completed success before the publish job starts. The
           # script is the same one a maintainer runs before a manual
           # publish — one contract, one place.

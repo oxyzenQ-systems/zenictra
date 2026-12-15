@@ -3,26 +3,28 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 # OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
 #
-# wait-for-ci.sh — the publish gate's watcher (night-independent-3).
+# wait-for-ci.sh — the publish gate's watcher (night-independent-3,
+# semantics corrected to the zylaxion shape in night-independent-4).
 # crates-io.yml's gate job runs this BEFORE any publish attempt: the
 # estate's law is that a tag never publishes ahead of its own CI —
-# the release era rides the same fleet every push rides, so the gate
-# polls the tagged commit's runs through the API and releases only on
-# a fully green board. A red or timed-out board is a refused publish,
-# never a retry-around.
+# the gate polls the tagged commit's BRANCH CI lane (ci.yml) through
+# the API and releases only on its green verdict. The tag-event
+# lanes (Release, the publish itself, the tag legs) run IN PARALLEL
+# with this gate and carry their own verdicts; counting them would
+# be self-defeating — the board can never be all-green while the
+# gate still polls (the second live run's finding, fixed to the
+# sibling's proven shape). A red or timed-out CI lane is a refused
+# publish, never a retry-around.
 #
-# The poll reads completed runs only: a queued lane is a wait, not a
-# verdict. The estate's lane names are matched by their workflow
-# names (the "Dragon Guard - " family), so adding a lane to the tree
-# widens the gate without editing this script — the gate follows the
-# fleet, not a wish list.
+# The poll reads the ci.yml runs only, matched by their workflow
+# path, not by name: a rename of the lane never silences the gate.
 #
 # Usage:
 #   scripts/release/wait-for-ci.sh --sha <commit> [--timeout 900]
 #
-# Exit: 0 when every Dragon Guard run on <sha> is completed success,
-# 1 on any failure or on timeout. Requires GITHUB_TOKEN in the env
-# (the calling workflow exports the job's own token) and curl/jq-free
+# Exit: 0 when the ci.yml run on <sha> is completed success, 1 on
+# any failure or on timeout. Requires GITHUB_TOKEN in the env (the
+# calling workflow exports the job's own token) and curl/jq-free
 # parsing (python3, the runner's own).
 
 set -euo pipefail
@@ -58,12 +60,19 @@ while :; do
 import json, sys
 data = json.load(sys.stdin)
 runs = data.get("workflow_runs", [])
-family = [r for r in runs if r.get("name", "").startswith("Dragon Guard")]
+# The gate waits for the BRANCH CI lane only (the ci.yml run on the
+# tagged commit, the zylaxion shape). The other Dragon Guard lanes
+# on a tag push run IN PARALLEL with this gate - Release, the
+# publish itself, the tag-event legs - so counting them would be
+# self-defeating: the board can never be all-green while the gate
+# still polls. The tag lanes carry their own verdicts; this gate
+# carries one: the code the tag points at passed the branch CI.
+family = [r for r in runs if r.get("path") == ".github/workflows/ci.yml"]
 if not family:
     print("EMPTY")
 else:
-    bad = [r for r in family if r.get("conclusion") not in ("success",)]
-    pending = [r for r in family if r.get("status") not in ("completed",)]
+    pending = [r for r in family if r.get("status") != "completed"]
+    bad = [r for r in family if r.get("status") == "completed" and r.get("conclusion") != "success"]
     if bad:
         for r in bad:
             # The subscripts live OUTSIDE the f-string expressions: a

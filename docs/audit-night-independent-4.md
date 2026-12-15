@@ -187,3 +187,18 @@ old, zero consumers, no release object ever created - the draft
 step had refused), the fixes land on main with this record, and the
 tag re-cuts on the repaired head so the release the owner verifies
 is built from the tree that carries the fixes.
+
+## The second live run (the gate's own semantics)
+
+The re-cut tag ran the fixed script and hit the gate's SECOND
+latent defect: it counted every Dragon Guard run on the tagged
+commit - including the tag-event lanes that run IN PARALLEL with
+the gate (Release, the publish itself) - so the board could never
+be all-green while the gate still polled, and pending runs were
+read as failures (conclusion None into the bad bucket). The proven
+sibling shape is one lane: the branch CI (ci.yml) on the tagged
+commit, matched by workflow path, with pending classified as a
+wait and only completed non-success as a verdict. The gate now
+carries exactly that, its first live verdict is the honest GREEN
+on the repaired head, and the crates-io.yml contract text says
+what the gate actually watches.

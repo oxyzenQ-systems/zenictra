@@ -59,6 +59,12 @@ and the tree carries v1.0.0-alpha.1.
   on the repaired head the tag re-cuts from; the record rides
   docs/audit-night-independent-4.md.
 
+- The publish gate's own semantics were corrected on its second
+  live run: the watcher now reads the branch CI lane (ci.yml,
+  matched by workflow path) instead of every Dragon Guard run on
+  the tagged commit - the tag-event lanes run in parallel with the
+  gate and could never be all-green while it polled.
+
 - SECURITY.md loses two stale lines (the 6.1 floor -> the 6.6 law;
   "no udev rules" -> the uaccess grant) and the bump lane learns to
   carry the prebuilt manifest it now stales.
