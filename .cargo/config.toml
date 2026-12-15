@@ -9,9 +9,8 @@
 # pro-(os)-(arch)-(cpu)-libc. The live shapes:
 #
 #   pro-native-gnu            host CPU, dynamic glibc (desktop dev)
-#   pro-linux-amd64-gnu       portable x86_64 baseline, dynamic glibc
-#   pro-linux-amd64-v3-gnu    x86-64-v3 tier, dynamic glibc
-#   pro-linux-amd64-v4-gnu    x86-64-v4 tier, dynamic glibc
+#   pro-linux-amd64-v3-gnu    x86-64-v3 tier, dynamic glibc (the
+#                             only shipping tier)
 #
 # The build-from-source law (the zylaxion night-dragon-maintenance-3
 # standard, ported): every script lane that builds the product rides
@@ -28,17 +27,18 @@
 # token set, nothing else. The label law is zylaxion's answer to a
 # question zenictra has not asked yet.
 #
-# The x86-64-v3/v4 tiers are the two legs of the release matrix
-# (release.yml): a local `cargo pro-linux-amd64-v3-gnu` reproduces
-# the release artifact's optimization tier exactly (minus the -D
-# warnings lint token the release lane adds via matrix env — a
-# local build has no business failing on warnings — and the
-# reproducibility remap prefixes that ride the release recipe's
-# RUSTFLAGS channel). The pro-native-gnu shape is the desktop dev
-# tier: the host's own CPU, never a shipping shape. The
-# pro-linux-amd64-gnu baseline is the below-v3 fallback the
-# installer builds when a host carries no v3 flags — honest about
-# being below the release matrix's floor.
+# The x86-64-v3 tier is the one release-matrix leg (release.yml,
+# the v3-only contract of night-independent-4): a local
+# `cargo pro-linux-amd64-v3-gnu` reproduces the release artifact's
+# optimization tier exactly (minus the -D warnings lint token the
+# release lane adds via matrix env — a local build has no business
+# failing on warnings — and the reproducibility remap prefixes
+# that ride the release recipe's RUSTFLAGS channel). The
+# pro-native-gnu shape is the desktop dev tier: the host's own
+# CPU, never a shipping shape. There is no below-v3 shape: the
+# package supports x86-64-v3 and above only, so the installer
+# refuses a pre-v3 host loud instead of building a quieter tier
+# the release matrix never shipped.
 #
 # No file-level rustflags, and no [target.*] rustflags table either:
 # each alias carries its -C tokens as per-invocation --config
@@ -70,29 +70,14 @@ pro-native-gnu = [
   "build.rustflags=[\"-C\",\"target-cpu=native\",\"-C\",\"link-arg=-Wl,-z,now\"]",
 ]
 
-# The portable baseline gnu shape (no CPU floor): the release
-# optimization tier on the shipping triple, runnable on every
-# x86_64 host. Below the release matrix's v3 floor — the shape
-# scripts/package/install-on-my-machine.sh builds when the host
-# carries no v3 flags. With --target the binary lands in
-# target/x86_64-unknown-linux-gnu/release/zenictra, isolated from
-# any native-profile build.
-pro-linux-amd64-gnu = [
-  "build",
-  "--release",
-  "--target",
-  "x86_64-unknown-linux-gnu",
-]
-
-# ── the arch-baseline release aliases (the zylaxion pro-linux
+# ── the arch-baseline release alias (the zylaxion pro-linux
 #    lineage, night-infra-1 port) ─────────────────────────────────
 #
-# Owner contract: `cargo pro-linux-amd64-v3-gnu` /
-# `pro-linux-amd64-v4-gnu` compile the EXACT release shapes
-# release.yml ships (the two gnu legs, the only legs the matrix
-# has). Each alias carries its own profile so the two artifacts
-# land in separate target dirs and never clobber each other or a
-# plain release build.
+# Owner contract: `cargo pro-linux-amd64-v3-gnu` compiles the EXACT
+# release shape release.yml ships (the one gnu leg, the only leg
+# the matrix has). The alias carries its own profile so the
+# artifact lands in its own target dir and never clobbers a plain
+# release build.
 #
 # The rustflags ride via --config build.rustflags (a
 # per-invocation override, never a global [build] mutation — plain
@@ -113,13 +98,4 @@ pro-linux-amd64-v3-gnu = [
   "x86_64-unknown-linux-gnu",
   "--config",
   "build.rustflags=[\"-C\",\"target-cpu=x86-64-v3\",\"-C\",\"link-arg=-Wl,-z,now\"]",
-]
-pro-linux-amd64-v4-gnu = [
-  "build",
-  "--profile",
-  "pro-linux-amd64-v4-gnu",
-  "--target",
-  "x86_64-unknown-linux-gnu",
-  "--config",
-  "build.rustflags=[\"-C\",\"target-cpu=x86-64-v4\",\"-C\",\"link-arg=-Wl,-z,now\"]",
 ]

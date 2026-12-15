@@ -48,6 +48,9 @@ The locked decisions every milestone builds against:
 - Overlay: Wayland layer-shell (KDE). No X11, no legacy systems.
 - Kernel floor: 6.6 LTS or newer (the night-independent-3 law —
   6.5 and older are refused at attach, named and classified).
+- CPU floor: x86-64-v3, and the release output is that one v3
+  package only (the night-independent-4 contract — no v4 tier, no
+  below-v3 tier; a pre-v3 host is refused loud by the installer).
 - No daemon, no socket, no PID file, no `input` group membership, no
   stats, no keystroke storage. The tap observes key events; it never
   records text.
@@ -142,18 +145,18 @@ Every shipping build rides a named, parity-checked cargo alias
 only libc any alias targets) — never a bare `cargo build --release`:
 
     cargo pro-native-gnu            # the host CPU dev tier (desktop)
-    cargo pro-linux-amd64-gnu        # the portable x86_64 baseline
-    cargo pro-linux-amd64-v3-gnu    # the x86-64-v3 release tier
-    cargo pro-linux-amd64-v4-gnu    # the x86-64-v4 release tier
+    cargo pro-linux-amd64-v3-gnu    # the x86-64-v3 release tier (the
+                                    # only shipping tier)
 
-The v3/v4 aliases reproduce the release artifact's optimization
+The v3 alias reproduces the release artifact's optimization
 tier exactly (the `-C target-cpu` tier plus the `-Wl,-z,now`
 full-RELRO hardening — the contract `scripts/gates/check-release-parity.sh`
-holds against the release matrix), each into its own profile seat
+holds against the release matrix) into its own profile seat
 under `target/x86_64-unknown-linux-gnu/`, never clobbering a plain
-build. The `pro-linux-amd64-gnu` baseline is the below-v3 fallback
-the installer builds when a host carries no v3 flags — honest
-about being below the release matrix's floor.
+build. There is no below-v3 shape: the package supports the
+x86-64-v3 baseline and above only (the v3-only shipping contract),
+and the installer refuses a pre-v3 host loud instead of building a
+tier the release matrix never shipped.
 
 ### One-command install
 

@@ -33,20 +33,19 @@
 # ~/.local/bin, no sudo) before the build, so the same command that
 # installs the binary also readies the machine that builds it.
 #
-# Build shapes, by detection result (the build-from-source law — no
-# bare `cargo build --release` anywhere in the script lanes):
-#   x86-64-v4 (full AVX-512 set) -> cargo pro-linux-amd64-v4-gnu
-#   x86-64-v3 (AVX2/FMA/BMI set) -> cargo pro-linux-amd64-v3-gnu
-#   x86-64 below v3              -> cargo pro-linux-amd64-gnu (the
-#                                   portable baseline shape, below
-#                                   the release matrix's v3 floor)
-#   anything else (non-amd64)    -> refused: the shipping shapes are
-#                                   the amd64 gnu aliases only
+# Build shape (the build-from-source law — no bare
+# `cargo build --release` anywhere in the script lanes; the
+# v3-only shipping contract of night-independent-4):
+#   x86-64-v3 or v4               -> cargo pro-linux-amd64-v3-gnu
+#                                    (v4 hardware runs the v3 shape:
+#                                    v3 is a capability subset of v4)
+#   x86-64 below v3, non-amd64    -> refused loud: the release
+#                                    matrix ships the v3 tier only
 #
-# The v3/v4 lanes reuse the exact aliases .cargo/config.toml defines,
+# The v3 lane reuses the exact alias .cargo/config.toml defines,
 # so a locally installed binary is the same optimization tier
-# release.yml ships - no ad-hoc RUSTFLAGS here, the aliases are the
-# contract-checked shapes (scripts/gates/check-release-parity.sh
+# release.yml ships - no ad-hoc RUSTFLAGS here, the alias is the
+# contract-checked shape (scripts/gates/check-release-parity.sh
 # holds the cross-file equality).
 #
 # Run WITHOUT sudo: the build always runs as the current user; sudo is
@@ -71,8 +70,8 @@ usage() {
     cat <<EOF
 Usage: $0
 
-One command, no flags: detect the CPU level (amd64 v3/v4), ready the
-eBPF source-build prerequisites when missing, build the matching
+One command, no flags: verify the CPU meets the x86-64-v3 floor,
+ready the eBPF source-build prerequisites when missing, build the
 release shape, and install:
   binary    -> /usr/bin/${PROJECT_NAME}
   udev rule -> /etc/udev/rules.d/60-${PROJECT_NAME}-uinput.rules
@@ -193,23 +192,20 @@ fi
 echo ">> [2/6] CPU: ${ARCH}, x86-64 level: ${LEVEL}"
 BIN=""
 case "${ARCH}:${LEVEL}" in
-    x86_64:v4)
-        echo ">> [3/6] Building the x86-64-v4 release shape (cargo pro-linux-amd64-v4-gnu --locked)"
-        cargo pro-linux-amd64-v4-gnu --locked
-        BIN="target/x86_64-unknown-linux-gnu/pro-linux-amd64-v4-gnu/${PROJECT_NAME}"
-        ;;
-    x86_64:v3)
+    x86_64:v4|x86_64:v3)
+        # v4 hardware runs the v3 shape (v3 is a capability subset
+        # of v4) — and the v3 shape is the ONLY shipping tier.
         echo ">> [3/6] Building the x86-64-v3 release shape (cargo pro-linux-amd64-v3-gnu --locked)"
         cargo pro-linux-amd64-v3-gnu --locked
         BIN="target/x86_64-unknown-linux-gnu/pro-linux-amd64-v3-gnu/${PROJECT_NAME}"
         ;;
     x86_64:base)
-        echo ">> [3/6] Building the baseline release shape (cargo pro-linux-amd64-gnu --locked — no v3/v4 flags detected)"
-        cargo pro-linux-amd64-gnu --locked
-        BIN="target/x86_64-unknown-linux-gnu/release/${PROJECT_NAME}"
+        echo "error: this host is x86-64 below v3 — zenictra supports the x86-64-v3 baseline and above only." >&2
+        echo "  the release matrix ships no below-v3 tier and the installer builds no quiet fallback." >&2
+        exit 1
         ;;
     *)
-        echo "error: no parity-checked alias exists for ${ARCH} — zenictra ships the amd64 gnu shapes only." >&2
+        echo "error: no shipping shape exists for ${ARCH} — zenictra ships the amd64 (x86_64) gnu shape only." >&2
         echo "  build the host dev tier manually if you must: cargo build --release --locked" >&2
         exit 1
         ;;

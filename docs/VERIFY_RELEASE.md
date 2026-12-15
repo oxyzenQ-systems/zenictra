@@ -13,10 +13,11 @@ when it is present.
 
 ## Artifacts
 
+One archive ships — the x86-64-v3 tier is the only one the release
+matrix compiles (the v3-only shipping contract, night-independent-4).
 The tarball name carries the platform tier the build matrix compiled:
 
     zenictra-v<VERSION>-linux-amd64-v3-gnu.tar.gz
-    zenictra-v<VERSION>-linux-amd64-v4-gnu.tar.gz
 
 Each archive is the flat invariant the release lane asserts before it
 ships: the binary, the LICENSE, and the README.md, at archive root —

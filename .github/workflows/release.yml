@@ -18,8 +18,9 @@
 #     never rides a crafted refname into the build jobs' string
 #     interpolations), and the pre-release split rides the hyphen law
 #     (FIRST match wins; the zejtron night-dragon-1S incident's hole);
-#   - the build: the x86_64 gnu matrix at the two x86-64 tiers
-#     (v3 baseline, v4), full RELRO (-Wl,-z,now), the SAME redacted
+#   - the build: the single x86-64-v3 gnu leg (the v3-only shipping
+#     contract, night-independent-4 — no v4 tier, no below-v3 tier),
+#     full RELRO (-Wl,-z,now), the SAME redacted
 #     flag string scripts/release/repro-build.sh carries — so the
 #     release binary and the rebuilt binary are the same bytes;
 #   - the nested eBPF staging rides the same bootstrap every lane
@@ -143,12 +144,6 @@ jobs:
               -D warnings -C target-cpu=x86-64-v3 -C link-arg=-Wl,-z,now
               --remap-path-prefix=${HOME}/.cargo=redacted
               --remap-path-prefix=${GITHUB_WORKSPACE}=redacted
-          - platform: linux-amd64-v4-gnu
-            target: x86_64-unknown-linux-gnu
-            rustflags: >-
-              -D warnings -C target-cpu=x86-64-v4 -C link-arg=-Wl,-z,now
-              --remap-path-prefix=${HOME}/.cargo=redacted
-              --remap-path-prefix=${GITHUB_WORKSPACE}=redacted
 
     steps:
       - name: Checkout repository
@@ -228,22 +223,13 @@ jobs:
             || { echo "::error::the floor identity literal is absent from the binary"; exit 1; }
           grep -aFq "fentry/input_event" "${BIN}" \
             || { echo "::error::the embedded tap object is absent from the binary"; exit 1; }
-          case "${PLATFORM}" in
-            *-v4-*)
-              # AVX-512 baseline: the runner may lack AVX-512, so the
-              # artifact is verified WITHOUT executing it (executing
-              # it could SIGILL): the byte-greps above carry the
-              # whole verdict for this leg.
-              echo "${PLATFORM}: verified byte-wise (no execution on a v4 artifact)"
-              ;;
-            *)
-              # The v3 baseline executes on the runner: the CLI's own
-              # help surface proves the binary runs.
-              "${BIN}" --help > /dev/null 2>&1 \
-                || { echo "::error::the release binary refuses to run"; exit 1; }
-              echo "${PLATFORM}: executed --help (exit 0)"
-              ;;
-          esac
+          # The v3 baseline executes on the runner: the CLI's own
+          # help surface proves the binary runs (the single shipping
+          # tier, night-independent-4 — every artifact is
+          # execution-proven, none is verified byte-wise only).
+          "${BIN}" --help > /dev/null 2>&1 \
+            || { echo "::error::the release binary refuses to run"; exit 1; }
+          echo "${PLATFORM}: executed --help (exit 0)"
 
       - name: Prepare release artifact
         run: |
@@ -414,7 +400,7 @@ jobs:
           # against the actual listing, so a vanished artifact fails
           # the publish instead of shipping a hole.
           EXPECTED=()
-          for platform in linux-amd64-v3-gnu linux-amd64-v4-gnu; do
+          for platform in linux-amd64-v3-gnu; do
             PKG="zenictra-v${VERSION}-${platform}"
             EXPECTED+=("${PKG}.tar.gz" "${PKG}.tar.gz.sha512sum" "${PKG}.tar.gz.b3sum" "${PKG}.tar.gz.shake256")
           done
