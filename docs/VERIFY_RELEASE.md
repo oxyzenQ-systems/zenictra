@@ -84,9 +84,11 @@ report it.
 
 The artifact carries its own provenance (night-signature-advanced-1,
 the family's masked depth matrix): the ownership claim rides masked
-u64 words in the binary — a `strings`/`rg` sweep over the artifact
-finds no plaintext identity to strip — and materializes only on the
-version-report surface. Two commands, both offline:
+u64 words in the binary — no printable ASCII run of four or more
+bytes exists in either masked layer, so a `strings`/`rg` sweep has
+no claim wording to strip (the public Copyright and Source credit
+lines ride plain by the sibling's precedent, `src/cli.rs`) — and
+materializes only on the version-report surface. Two commands, both offline:
 
     ./zenictra -V
 

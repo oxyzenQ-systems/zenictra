@@ -16,8 +16,10 @@
 //!       chunked into little-endian u64 words and XOR-masked with a
 //!       splitmix64 stream keyed by `MANIFEST_SEED`. At rest: opaque
 //!       integers in source and in `.rodata` — no printable run of four
-//!       or more bytes exists anywhere in the masked words, so
-//!       `strings ./zenictra | grep rezky` finds nothing.
+//!       or more bytes exists anywhere in the masked words, so a
+//!       `strings(1)` sweep has no claim wording to latch onto (the
+//!       public Copyright and Source credit lines ride plain by the
+//!       sibling's precedent — `src/cli.rs`).
 //!
 //!   D1  `MASKED_AUTHORS_WORDS` — the Copyright-line authors string,
 //!       masked the same way under the independent `AUTHORS_SEED`. Two

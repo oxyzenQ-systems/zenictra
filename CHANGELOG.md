@@ -38,8 +38,12 @@ What landed:
   generate-provenance-words.py`, zenictra's own seeds and its own
   `zenictra/depth-matrix/v1` anchor domain), materializes on `-V`
   only, and seals with the blake3 anchor over the framed clear
-  payload — `strings ./zenictra | grep rezky` finds nothing, and a
-  patched word breaks `status=verified` by name.
+  payload — at rest the claim exists only as masked words (no
+  printable ASCII run of four or more bytes in either layer, the
+  `masked_words_are_strings_invisible` pin), while the public
+  Copyright and Source credit lines ride plain by the sibling's
+  precedent (`src/cli.rs`), and a patched word breaks
+  `status=verified` by name.
 - the `-V` report: brand header, the build-facts body (`Build:`,
   `Build-time:` — the Hinnant clock, no time crate —, `Signature:`,
   `Depth-matrix:`, `Copyright`, `License:`, `Source:`), one shared

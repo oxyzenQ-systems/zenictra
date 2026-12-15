@@ -39,7 +39,9 @@ fn masked_words_are_strings_invisible() {
     // The at-rest invisibility contract, pinned mechanically:
     // strings(1) reports runs of four or more printable ASCII bytes.
     // Every byte of every masked word (both layers) must stay below
-    // that floor, so a thief's grep over the artifact finds nothing.
+    // that floor, so the at-rest claim wording never forms a run a
+    // thief's grep could latch onto (the public Copyright and Source
+    // credit lines ride plain by the sibling's precedent, src/cli.rs).
     let layers: [&[u64]; 2] = [&MASKED_MANIFEST_WORDS, &MASKED_AUTHORS_WORDS];
     for words in layers {
         for word in words.iter() {

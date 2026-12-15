@@ -68,7 +68,9 @@ const COPYRIGHT_LINE: &str = "Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)";
 /// (night-signature-advanced-1). The ownership claim does NOT exist
 /// as plaintext in the binary: it rides masked u64 words and
 /// materializes at runtime, so a thief's `strings(1)`/`rg` sweep over
-/// the artifact finds nothing to strip. The line label `Signature:`
+/// the artifact finds no claim wording to strip (the public Copyright
+/// and Source credit lines ride plain by the sibling's precedent).
+/// The line label `Signature:`
 /// stays a static prefix so scripts keep their grep handle
 /// (`zenictra -V | grep Signature`); the release verification legs
 /// grep the materialized `-V` output, not the artifact bytes (see
