@@ -65,7 +65,13 @@ if [ -n "$(git status --porcelain)" ]; then
 fi
 
 # -- tools, each failure named with its fix --
-for tool in cargo rustup sha256sum cmp; do
+# gpg rides the list for the commit-signature stamp lane
+# (build/gpg.rs): the D5 stamp classifies the release commit's
+# signature, and a signed-commit build verified by the release host
+# must verify the SAME verdict here or the bytes drift. An unsigned
+# commit never spawns a keyring (the cat-file probe answers first),
+# so the tool is a prerequisite of honesty, not of every run.
+for tool in cargo rustup sha256sum cmp gpg; do
     command -v "$tool" >/dev/null 2>&1 || {
         echo "REPRO FAIL: missing tool '$tool'"
         exit 1
@@ -86,6 +92,15 @@ echo "repro epoch: SOURCE_DATE_EPOCH=$EPOCH (HEAD commit time, the reproducible-
 # -- the pinned flag composition (the release matrix's own string) --
 export RUSTFLAGS="-C target-cpu=x86-64-v3 --remap-path-prefix=${HOME}/.cargo=redacted --remap-path-prefix=$(pwd)=redacted"
 echo "repro flags: $RUSTFLAGS"
+
+# -- the canonical build label (night-signature-advanced-1) --
+# release.yml stamps ZENICTRA_BUILD=pro-<platform> on the release
+# build; the recipe stamps the SAME label so the rebuilt bytes stay
+# the release bytes (info::build::build_label rides both - the
+# reproducible chain's byte-equality claim covers every stamp input,
+# the label among them). The value is the one live matrix leg.
+export ZENICTRA_BUILD="pro-linux-amd64-v3-musl"
+echo "repro label: $ZENICTRA_BUILD"
 
 build_once() {
     local label="$1" dest="$2"
