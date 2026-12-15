@@ -22,15 +22,20 @@
 # the zejtron shape: install-on-my-machine + uninstall, no install.sh
 # sibling); the portable lanes are the GitHub release tarballs.
 #
-# The estate-honest difference from the zylaxion installer: zenictra
-# has NO prebuilt eBPF lane — the tap object is built from source at
-# build time, never committed (the source-build law; build.rs drives
-# the nested nightly cross-compile and stages the object into the
-# binary). The one-command promise therefore includes the
-# prerequisites: when the eBPF lane is not bootstrapped, this script
-# runs scripts/dev/bootstrap-ebpf.sh itself (idempotent — installs
-# the dated nightly pin and the checksum-pinned bpf-linker into
-# ~/.local/bin, no sudo) before the build, so the same command that
+# The estate-honest difference from the zylaxion installer: the
+# checkout this script runs from ALWAYS source-builds the tap (the
+# source-build law for the checkout lane — build.rs drives the
+# nested nightly cross-compile and stages the object into the
+# binary; there is no bare-object shortcut here). The committed
+# ebpf-prebuilt/ lane serves the REGISTRY lane only — cargo's
+# package walk cannot carry the nested ebpf/ package, so the crates
+# tarball carries the manifest-pinned object instead — and this
+# installer never reads it. The one-command promise therefore
+# includes the prerequisites: when the eBPF lane is not
+# bootstrapped, this script runs scripts/dev/bootstrap-ebpf.sh
+# itself (idempotent — installs the dated nightly pin, the
+# checksum-pinned bpf-linker, and the pinned b3sum into the user's
+# bin dirs, no sudo) before the build, so the same command that
 # installs the binary also readies the machine that builds it.
 #
 # Build shape (the build-from-source law — no bare

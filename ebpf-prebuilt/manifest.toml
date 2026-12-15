@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+#
+# zenictra prebuilt eBPF object manifest (night-independent-4, the
+# zylaxion night-improve-23 shape; schema 2 - the digest algorithm
+# is blake3). Regenerated ONLY by
+# scripts/dev/regenerate-ebpf-prebuilt.sh - the one writer of the
+# lane; scripts/gates/check-prebuilt-parity.sh enforces the pins
+# through the same script's read-only --check verdict, and build.rs's
+# registry lane stages the object into a registry extract only (a
+# git checkout never reads this directory - its ebpf/ tree exists,
+# so the source-build lane wins). ebpf_tree_blake3 pins the exact
+# ebpf/ source tree the object was built from: the blake3 over the
+# LC_ALL=C byte-sorted (NUL-separated) b3sum listing of the
+# git-tracked ebpf/ files - one "digest  path" line per file, list
+# hashed as a whole. The [contract] version is the version mirror
+# law: it must equal the root Cargo.toml and ebpf/Cargo.toml
+# versions, and the --check verdict fails when the three disagree.
+# These are the bytes a registry-install build embeds.
+
+schema = 2
+generated = "2026-12-15T04:14:40Z"
+toolchain = "nightly-2026-09-18"
+bpf_linker = "0.11.1"
+ebpf_tree_blake3 = "29072641998f1dd1470344fb732542102dd8895968628b6fb7afa0d12528c384"
+built_by = "rezky_nightky <130107241+oxyzenQ@users.noreply.github.com>"
+
+[[object]]
+name = "zenictra-tap"
+blake3 = "edfe44fedb6bc1231e7d9f4647d86c0ab6ebc85d5d52b12f9afecd81a22cf77f"
+size = 2032
+
+[contract]
+# The attach chain the loader plants (src/ebpf/loader.rs: exactly
+# ONE lane, fentry - no fallback chain), documented for the registry
+# consumer; a chain change rewrites this list in the same commit
+# that changes the ebpf/ tree.
+attach_targets = ["fentry:input_event"]
+version = "0.2.0"

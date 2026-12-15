@@ -27,9 +27,11 @@
 #   5. the publish: cargo publish with the token secret; a missing
 #      token is a named refusal, never a partial publish.
 #
-# The verify build cargo publish runs needs the same eBPF bootstrap
-# every lane carries (build.rs's nested staging), so the prerequisites
-# ride the pinned pair.
+# The verify build cargo publish runs stages the tap object from
+# ebpf-prebuilt/ (the registry lane — the object the one-writer
+# regenerate script built and pinned), so it compiles on the stable
+# toolchain alone: no nightly, no bpf-linker anywhere near the
+# publish.
 
 ---
 name: Dragon Guard - crates.io publish
@@ -90,16 +92,15 @@ jobs:
             sudo cat /etc/resolv.conf
           } | sudo tee /etc/resolv.conf > /dev/null
 
-      - name: Install the pinned toolchains
+      - name: Install the pinned stable toolchain
         run: |
+          # The verify build cargo publish runs needs NO eBPF
+          # prerequisites (night-independent-4): the registry extract
+          # carries no ebpf/ tree (cargo's package walk cannot carry
+          # the nested package), so build.rs takes the registry lane
+          # and stages the manifest-pinned object from ebpf-prebuilt/
+          # — the stable toolchain alone builds the full binary.
           rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
-
-      - name: Install the eBPF build prerequisites
-        run: |
-          # cargo publish's verify build compiles the same build.rs as
-          # every lane — the nested nightly staging needs its pins.
-          ./scripts/dev/bootstrap-ebpf.sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Verify tag matches Cargo.toml version
         run: |

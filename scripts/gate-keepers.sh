@@ -50,7 +50,10 @@
 #      scripts/gates/check-version-parity.sh: the root version vs
 #      every own-version sibling manifest and lock, discovered the
 #      way scripts/dev/version-to.sh discovers them)
-#  13. Version-to batteries (the bump's regression tests —
+#  13. Prebuilt eBPF parity (the registry lane's provenance pins —
+#      scripts/gates/check-prebuilt-parity.sh: the ebpf-prebuilt/
+#      object vs the ebpf/ tree it claims to carry)
+#  14. Version-to batteries (the bump's regression tests —
 #      scripts/dev/test-version-to-changelog.sh: the ledger carry
 #      lane, ten fixtures; scripts/dev/test-version-to-sibling-scan.sh:
 #      the adaptive discovery lane, ten fixtures)
@@ -92,8 +95,8 @@ section_fail() {
     fail=1
 }
 
-# ── [0/13] Pre-commit hook self-install (the wiring, not a check) ───────────
-echo "==> [0/13] pre-commit hook self-install"
+# ── [0/14] Pre-commit hook self-install (the wiring, not a check) ───────────
+echo "==> [0/14] pre-commit hook self-install"
 
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     hook_path="$(git config --local core.hooksPath 2>/dev/null || true)"
@@ -107,8 +110,8 @@ else
     echo -e "${YELLOW}[gate-keepers]${NC} [0] not inside a git work tree - hook self-install skipped"
 fi
 
-# ── [1/13] Build prerequisites ───────────────────────────────────────────────
-echo "==> [1/13] build prerequisites"
+# ── [1/14] Build prerequisites ───────────────────────────────────────────────
+echo "==> [1/14] build prerequisites"
 
 STABLE_PIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' rust-toolchain.toml | head -n 1)"
 EBPF_PIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' ebpf/rust-toolchain.toml | head -n 1)"
@@ -154,8 +157,8 @@ fi
 [ "$fail" -eq 0 ] && ok "[1] stable ${STABLE_PIN} (rustfmt, clippy), ebpf ${EBPF_PIN} (rust-src, rustfmt), bpf-linker ${BPF_LINKER_VERSION}: all present"
 [ "$fail" -ne 0 ] && echo -e "${YELLOW}[gate-keepers]${NC} [1] run ./scripts/dev/bootstrap-ebpf.sh and re-run this gate." >&2
 
-# ── [2/13] File permissions (644/755, shebang parity) + bytecode ─────────────
-echo "==> [2/13] file permissions (644/755) + the tracked-bytecode sweep"
+# ── [2/14] File permissions (644/755, shebang parity) + bytecode ─────────────
+echo "==> [2/14] file permissions (644/755) + the tracked-bytecode sweep"
 
 while IFS= read -r line; do
     meta="${line%%$'\t'*}"
@@ -206,8 +209,8 @@ done < <(git ls-files -- '*__pycache__*' '*.pyc')
 
 [ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the pre-commit hook excepted by name; no tracked python bytecode"
 
-# ── [3/13] SPDX headers ──────────────────────────────────────────────────────
-echo "==> [3/13] SPDX headers"
+# ── [3/14] SPDX headers ──────────────────────────────────────────────────────
+echo "==> [3/14] SPDX headers"
 
 while IFS= read -r -d '' path; do
     case "$path" in
@@ -228,8 +231,8 @@ done < <(git ls-files -z)
 
 [ "$fail" -eq 0 ] && ok "[3] SPDX headers: present on every code/config/doc file"
 
-# ── [4/13] Version mirror + MSRV pairing ─────────────────────────────────────
-echo "==> [4/13] version mirror"
+# ── [4/14] Version mirror + MSRV pairing ─────────────────────────────────────
+echo "==> [4/14] version mirror"
 
 ROOT_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
 EBPF_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' ebpf/Cargo.toml | head -n 1)"
@@ -245,8 +248,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[4] version mirror intact (${ROOT_VERSION}) and MSRV pairing intact (${RUST_VERSION})"
 
-# ── [5/13] Manifest hygiene ───────────────────────────────────────────────────
-echo "==> [5/13] manifest hygiene"
+# ── [5/14] Manifest hygiene ───────────────────────────────────────────────────
+echo "==> [5/14] manifest hygiene"
 
 expect() {
     # expect <file> <key> <expected value>
@@ -269,8 +272,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[5] manifests: package names, bin name, and repository URLs all name this tree"
 
-# ── [6/13] Name casing ───────────────────────────────────────────────────────
-echo "==> [6/13] name casing"
+# ── [6/14] Name casing ───────────────────────────────────────────────────────
+echo "==> [6/14] name casing"
 
 # The patterns are assembled from halves so this gate's own source
 # never matches itself.
@@ -292,8 +295,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[6] the project name is lowercase in every context"
 
-# ── [7/13] Language discipline ───────────────────────────────────────────────
-echo "==> [7/13] language discipline (English-only tree)"
+# ── [7/14] Language discipline ───────────────────────────────────────────────
+echo "==> [7/14] language discipline (English-only tree)"
 
 python3 - <<'PYEOF'
 import subprocess
@@ -355,8 +358,8 @@ PYEOF
 
 [ "$fail" -eq 0 ] && ok "[7] language: every tracked file stays inside the English/Latin palette, no emoji"
 
-# ── [8/13] Dependency bans (the serde family law) ─────────────────────────────
-echo "==> [8/13] dependency bans (the serde family law)"
+# ── [8/14] Dependency bans (the serde family law) ─────────────────────────────
+echo "==> [8/14] dependency bans (the serde family law)"
 
 # night-independent-1: the owner's family law, enforced. Root lock
 # banned outright, ebpf lock admitted only through the guarded
@@ -368,8 +371,8 @@ else
     section_fail 8 "the serde family law was violated — see the findings above"
 fi
 
-# ── [9/13] Actions pins health (the remote freshness sweep) ─────────────────
-echo "==> [9/13] actions pins health (honest skips offline; warn by default)"
+# ── [9/14] Actions pins health (the remote freshness sweep) ─────────────────
+echo "==> [9/14] actions pins health (honest skips offline; warn by default)"
 
 # night-independent-2: the SHA-pins law's automatic seat. The engine
 # classifies every `uses:` SHA pin against upstream releases; the
@@ -383,8 +386,8 @@ else
     section_fail 9 "the actions-pin health sweep blocked (strict mode on a known-stale pin)"
 fi
 
-# ── [10/13] Evidence hashes (IP-EVIDENCE) ────────────────────────────────────
-echo "==> [10/13] evidence hashes (the master identity's integrity lanes)"
+# ── [10/14] Evidence hashes (IP-EVIDENCE) ────────────────────────────────────
+echo "==> [10/14] evidence hashes (the master identity's integrity lanes)"
 
 # night-art-master-1: the asset-governance standard's enforcement
 # seat (docs/MASTER-ASSET-GOVERNANCE.md). Three independent hash
@@ -406,8 +409,8 @@ else
     echo -e "${YELLOW}[gate-keepers]${NC} [10] SKIP: b3sum or python3 not installed — the CI seat installs the pinned 1.8.7 tool so this lane never sleeps on a push (locally: cargo install b3sum)." >&2
 fi
 
-# ── [11/13] Release parity (the alias/matrix optimization-tier contract) ────
-echo "==> [11/13] release parity (the alias/matrix optimization-tier contract)"
+# ── [11/14] Release parity (the alias/matrix optimization-tier contract) ────
+echo "==> [11/14] release parity (the alias/matrix optimization-tier contract)"
 
 # night-infra-1: the build-from-source law's enforcement seat. Every
 # release matrix leg in .github/workflows/release.yml must ride a
@@ -421,8 +424,8 @@ else
     section_fail 11 "the alias/matrix parity gate failed — see the findings above"
 fi
 
-# ── [12/13] Version parity (the read-only CI arm of the bump) ────────────────
-echo "==> [12/13] version parity (the read-only CI arm of the bump)"
+# ── [12/14] Version parity (the read-only CI arm of the bump) ────────────────
+echo "==> [12/14] version parity (the read-only CI arm of the bump)"
 
 # night-infra-1: between bumps, the root version must equal every
 # own-version sibling manifest the bump's scan discovers, every
@@ -435,8 +438,24 @@ else
     section_fail 12 "the version parity gate failed — see the findings above"
 fi
 
-# ── [13/13] Version-to batteries (the bump's regression tests) ───────────────
-echo "==> [13/13] version-to batteries (the bump's regression tests)"
+# ── [13/14] Prebuilt eBPF parity (the registry lane's provenance pins) ──────
+echo "==> [13/14] prebuilt eBPF parity (the registry lane's provenance pins)"
+
+# night-independent-4: the ebpf-prebuilt/ lane carries the
+# maintainer-built tap object a registry extract stages (cargo's
+# package walk cannot carry the nested ebpf/ package). Its pins —
+# the tree hash, the object blake3 + size, the toolchain pin, the
+# version mirror, the BTF-free posture — are enforced here on every
+# push, so the shipped object can never silently fall behind the
+# sources it claims to carry.
+if bash scripts/gates/check-prebuilt-parity.sh; then
+    ok "[13] prebuilt parity: the registry lane matches the ebpf/ tree and the pins hold"
+else
+    section_fail 13 "the prebuilt parity gate failed — regenerate the lane: ./scripts/dev/regenerate-ebpf-prebuilt.sh"
+fi
+
+# ── [14/14] Version-to batteries (the bump's regression tests) ───────────────
+echo "==> [14/14] version-to batteries (the bump's regression tests)"
 
 # night-infra-1: the bump lane is code, and code regresses — the
 # carry battery (ten fixtures over the ledger line and the
@@ -447,14 +466,14 @@ echo "==> [13/13] version-to batteries (the bump's regression tests)"
 # moves every lane it claims to move. The batteries print their own
 # fixture verdicts; the orchestrator shows them through.
 if bash scripts/dev/test-version-to-changelog.sh; then
-    ok "[13] version-to changelog battery: green"
+    ok "[14] version-to changelog battery: green"
 else
-    section_fail 13 "the changelog carry battery failed — run scripts/dev/test-version-to-changelog.sh for the findings"
+    section_fail 14 "the changelog carry battery failed — run scripts/dev/test-version-to-changelog.sh for the findings"
 fi
 if bash scripts/dev/test-version-to-sibling-scan.sh; then
-    ok "[13] version-to sibling-scan battery: green"
+    ok "[14] version-to sibling-scan battery: green"
 else
-    section_fail 13 "the sibling-scan battery failed — run scripts/dev/test-version-to-sibling-scan.sh for the findings"
+    section_fail 14 "the sibling-scan battery failed — run scripts/dev/test-version-to-sibling-scan.sh for the findings"
 fi
 
 # ── Verdict ─────────────────────────────────────────────────────────────────

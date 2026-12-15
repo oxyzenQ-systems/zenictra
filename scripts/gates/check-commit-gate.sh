@@ -32,11 +32,14 @@
 #      and a gate that blocks a commit on facts it cannot reach would
 #      be a dishonest gate).
 #
-# The zenictra shape note: zylaxion's commit gate also arms a prebuilt
-# eBPF parity heal. zenictra has NO prebuilt lane - the tap object is
-# source-built at build time (build.rs, the nested nightly lane), so
-# there is no committed artifact to drift. The object freshness the
-# binary carries is proven per build, not per commit.
+# The zenictra shape note: the commit gate arms the prebuilt lane's
+# --check verdict as an ADVISORY row (warn mode, like the actions
+# pin sweep below) — the ebpf-prebuilt/ lane serves the REGISTRY
+# lane only (a git checkout source-builds; the wholesale gate runs
+# the full parity battery on every push), and its verdict needs the
+# pinned b3sum, which a fresh clone may not carry yet. An honest
+# skip is reported, never silent: the wholesale gate is the real
+# verdict.
 #
 # The escape hatch is git's own --no-verify (skips any local hook - a
 # git contract, not a hole here: the wholesale push gate and CI still
@@ -104,7 +107,17 @@ else
     echo "OK: staged permissions hold the 644/755 contract"
 fi
 
-# ── 3. the actions-pin freshness sweep (advisory, warn mode) ──────────────
+# ── 3. the prebuilt lane verdict (advisory, warn mode) ────────────────
+# The registry lane's pins, re-checked at commit time when the digest
+# tool is present. An advisory row: a stale lane here is caught for
+# sure by the wholesale gate (gate-keepers section 13) on push.
+if bash scripts/dev/regenerate-ebpf-prebuilt.sh --check; then
+    :
+else
+    echo "WARN: the prebuilt lane is stale or unreadable (advisory) - regenerate: ./scripts/dev/regenerate-ebpf-prebuilt.sh"
+fi
+
+# ── 4. the actions-pin freshness sweep (advisory, warn mode) ─────────────
 if ! bash scripts/gates/check-actions-pins.sh; then
     GATE_FAILED=1
 fi

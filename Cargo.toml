@@ -11,8 +11,13 @@
 # ebpf/ nightly pin — and no root-level build (build.sh check-all,
 # the gatekeepers) ever enters the nightly path. The eBPF object is
 # built standalone from inside ebpf/ (see the ebpf crate's own
-# header); from the M0 loader on, the root build script stages it
-# into the binary the way the zylaxion lane does.
+# header); the root build script stages it into the binary — from
+# the nested nightly build on a git checkout, or from the
+# ebpf-prebuilt/ lane on a registry extract (cargo's package walk
+# cannot carry the nested package; the maintainer-built object and
+# its provenance manifest ride the tarball instead, and the stable
+# toolchain alone builds the full binary — the zylaxion registry
+# lane).
 
 [package]
 name = "zenictra"
@@ -34,12 +39,79 @@ authors = ["rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>"]
 repository = "https://github.com/oxyzenQ-systems/zenictra"
 description = "Pure kernel-level eBPF input tap with a floating Wayland overlay. Zero daemon, zero X11."
 readme = "README.md"
+# The build script is named explicitly (the zylaxion manifest
+# shape): it is the eBPF staging lane, not an optional extra.
+build = "build.rs"
+# Registry-grade manifest completeness (the zylaxion package-data
+# pattern): only live registry buckets — command-line-utilities is
+# the primary terminal-binary bucket, os::linux-apis names the
+# kernel-facing lane.
+keywords = ["macro", "automation", "input", "wayland", "ebpf"]
+categories = ["command-line-utilities", "os::linux-apis"]
+# Deliberately NO `documentation` field: docs.rs cannot host this
+# crate — its build runs build.rs, which cross-compiles the eBPF
+# tap (rustup nightly + bpf-linker are hard prerequisites docs.rs
+# does not provide). A documentation link would be a dead link;
+# the honest surface is the repository itself.
 
 # Auto-discovery controls (the zelynic Pattern-C discipline): a
 # stray tests/ or benches/ directory can never silently become a
 # target the gate lane did not vet. Neither exists in this package.
 autotests = false
 autobenches = false
+
+# The publish allowlist (the zylaxion night-dinner-11 shape):
+# include-mode, not exclude-mode — an allowlist fails closed (a new
+# top-level file stays out of the tarball until it is judged here).
+# Three contracts shaped this list:
+#
+#   1. the registry lane (the zylaxion night-improve-23 shape):
+#      cargo's package walk cannot carry the nested ebpf/ package —
+#      ebpf/ is therefore DELIBERATELY not listed: its AGPL source
+#      rides the git checkout and the GitHub release archives, while
+#      ebpf-prebuilt/ carries the maintainer-built tap object and its
+#      provenance manifest (the tree, toolchain, and blake3 pins —
+#      scripts/gates/check-prebuilt-parity.sh enforces them on every
+#      push), so build.rs's registry lane stages a complete object on
+#      a plain stable toolchain and `cargo install zenictra` builds
+#      without nightly or bpf-linker.
+#   2. the #[path]-wired test tree (Pattern C): the unit tests
+#      live in test/ and are included from the src modules, so
+#      `cargo test` on an extract compiles only with test/ present.
+#   3. scripts/ stays out: the bootstrap the build script names
+#      (scripts/dev/bootstrap-ebpf.sh) serves the source-build lane
+#      on a git checkout — the registry lane needs no prerequisites
+#      beyond the stable toolchain. assets/ stays out too: nothing
+#      embeds it at compile time and the example config shape is a
+#      repo-side file (IP-EVIDENCE likewise never rides the
+#      tarball).
+#   4. the vendored protocol definition rides (night-independent-4's
+#      live extract finding): src/overlay/protocol.rs hands
+#      third_party/wlr-layer-shell-unstable-v1.xml straight to
+#      wayland-scanner's proc macros — a registry extract without
+#      the file panics the macro and the build dies. Everything the
+#      compile-time surface names must ride the tarball.
+include = [
+    "src/**",
+    "build.rs",
+    "ebpf-prebuilt/**",
+    "test/**",
+    "third_party/**",
+    "Cargo.toml",
+    "Cargo.lock",
+    "rust-toolchain.toml",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "TRADEMARK.md",
+    "COMMERCIAL_LICENSE.md",
+    "CLA.md",
+    "QA.md",
+    "docs/*.md",
+]
 
 [lints.rust]
 # The verifier lane's cfg name (the zylaxion shape): kani_proofs.rs

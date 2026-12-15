@@ -4,18 +4,37 @@
 //! Build script — stage the eBPF tap object into OUT_DIR (the
 //! zylaxion lane, trimmed to zenictra's shape).
 //!
-//! The pure-Rust eBPF object is cross-compiled by a NESTED cargo
-//! invocation under the ebpf/ directory's own dated nightly pin
-//! (rustup run <pin> cargo), then staged into OUT_DIR as
-//! `zenictra-tap.o` — the bytes the loader embeds via
-//! include_bytes!. The root manifest's resolution stays stable-only
-//! (the stable/nightly boundary law): the nested build is a separate
-//! process, never a workspace edge.
+//! TWO lanes, chosen by one fact — does `ebpf/Cargo.toml` exist:
 //!
-//! Prerequisites (the bootstrap installs both):
+//!   1. THE SOURCE-BUILD LANE (every git checkout, every CI lane):
+//!   the pure-Rust eBPF object is cross-compiled by a NESTED cargo
+//!   invocation under the ebpf/ directory's own dated nightly pin
+//!   (rustup run <pin> cargo), then staged into OUT_DIR as
+//!   `zenictra-tap.o` — the bytes the loader embeds via
+//!   include_bytes!. The root manifest's resolution stays
+//!   stable-only (the stable/nightly boundary law): the nested
+//!   build is a separate process, never a workspace edge.
+//!
+//!   2. THE REGISTRY LANE (a `cargo package` / `cargo install`
+//!   extract only): cargo's package walk cannot carry a nested
+//!   package, so the extract carries no ebpf/ tree at all. The
+//!   maintainer-built object staged by
+//!   scripts/dev/regenerate-ebpf-prebuilt.sh (the one writer, whose
+//!   manifest pins the exact ebpf/ tree it was built from) is read
+//!   from ebpf-prebuilt/, structurally validated, and staged into
+//!   the same OUT_DIR path — a plain stable toolchain builds the
+//!   full binary, no nightly, no bpf-linker. The lane's integrity
+//!   law lives in scripts/gates/check-prebuilt-parity.sh (the
+//!   wholesale gate runs it on every push); build.rs verifies what
+//!   it can without dependencies — the manifest's size pin and the
+//!   ELF structure — and refuses loud otherwise.
+//!
+//! Prerequisites of the source-build lane (the bootstrap installs
+//! both):
 //!   ./scripts/dev/bootstrap-ebpf.sh
-//! A missing prerequisite is a LOUD failure naming the fix — there is
-//! no dormant binary and no silent skip.
+//! A missing prerequisite is a LOUD failure naming the fix — there
+//! is no dormant binary and no silent skip. The registry lane has
+//! no prerequisites beyond the stable toolchain.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -59,14 +78,35 @@ fn ebpf_toolchain() -> String {
 const BPF_LINKER_VERSION: &str = "0.11.1";
 
 /// The nested cargo build's artifact, published under the ebpf/
-/// target directory.
+/// target directory (the source-build lane).
 const TAP_BUILT_ARTIFACT: &str = "zenictra-tap";
 
-/// The staged name inside OUT_DIR — the loader embeds exactly this.
+/// The staged name inside OUT_DIR — the loader embeds exactly this
+/// (both lanes stage under it).
 const TAP_STAGED_OBJECT: &str = "zenictra-tap.o";
+
+/// The registry lane's staged object (the maintainer-built bytes the
+/// regenerate script wrote) and its provenance manifest.
+const PREBUILT_DIR: &str = "ebpf-prebuilt";
+const PREBUILT_OBJECT: &str = "ebpf-prebuilt/zenictra-tap.o";
+const PREBUILT_MANIFEST: &str = "ebpf-prebuilt/manifest.toml";
 
 fn main() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    // The lane selector, one fact: does the nested package exist. A
+    // git checkout and every CI lane carry it (source build); a
+    // registry extract never does (cargo's package walk drops the
+    // nested package) and takes the staged prebuilt object instead.
+    if manifest_dir.join("ebpf").join("Cargo.toml").exists() {
+        stage_source_built(&manifest_dir);
+    } else {
+        stage_prebuilt(&manifest_dir);
+    }
+}
+
+/// The source-build lane: the nested nightly cross-compile, exactly
+/// the shape every git-checkout build has always taken.
+fn stage_source_built(manifest_dir: &Path) {
     let ebpf_dir = manifest_dir.join("ebpf");
 
     // The freshness contract: the nested cargo owns ebpf/target; this
@@ -108,16 +148,99 @@ fn main() {
             artifact.display()
         )
     });
-    if let Err(problem) = validate_ebpf_object(&data) {
+    validate_and_stage(&data, manifest_dir);
+}
+
+/// The registry lane: stage the maintainer-built object from
+/// ebpf-prebuilt/ (no ebpf/ tree exists in a registry extract —
+/// cargo's package walk cannot carry the nested package). Verifies
+/// what a dependency-free build script can — the manifest's size
+/// pin and the bytes' ELF structure — and refuses loud otherwise;
+/// the hash pins are the committed-time law
+/// (scripts/gates/check-prebuilt-parity.sh, run by the wholesale
+/// gate on every push).
+fn stage_prebuilt(manifest_dir: &Path) {
+    println!("cargo:rerun-if-changed={PREBUILT_OBJECT}");
+    println!("cargo:rerun-if-changed={PREBUILT_MANIFEST}");
+
+    let staged = manifest_dir.join(PREBUILT_DIR).join("zenictra-tap.o");
+    let manifest = manifest_dir.join(PREBUILT_DIR).join("manifest.toml");
+
+    let manifest_text = std::fs::read_to_string(&manifest).unwrap_or_else(|e| {
         panic!(
-            "the eBPF object {} failed structural validation ({problem}) — the artifact is \
-             damaged; remove ebpf/target and rebuild",
-            artifact.display()
+            "cannot read {} — the registry extract's prebuilt lane has no provenance manifest: {e}. \
+             Build from a git checkout instead (./scripts/dev/bootstrap-ebpf.sh first)",
+            manifest.display()
+        )
+    });
+    // The [[object]] row for the tap: name, blake3, size. The size
+    // pin is what build.rs can verify without dependencies; the
+    // blake3 pin is parsed alongside it so a truncated manifest row
+    // is loud here too (the committed-time gate enforces the value).
+    let mut pinned_size: Option<u64> = None;
+    let mut pinned_blake3 = String::new();
+    let mut in_object_row = false;
+    for line in manifest_text.lines() {
+        let trimmed = line.trim();
+        if trimmed == "[[object]]" {
+            in_object_row = true;
+            continue;
+        }
+        if trimmed.starts_with('[') && trimmed != "[[object]]" {
+            in_object_row = false;
+            continue;
+        }
+        if !in_object_row {
+            continue;
+        }
+        if let Some(rest) = trimmed.strip_prefix("size = ") {
+            pinned_size = rest.trim().parse::<u64>().ok();
+        }
+        if let Some(rest) = trimmed.strip_prefix("blake3 = ") {
+            pinned_blake3 = rest.trim().trim_matches('"').to_string();
+        }
+    }
+    if pinned_blake3.is_empty() || pinned_size.is_none() {
+        panic!(
+            "{} carries no complete [[object]] row (name/blake3/size) — the prebuilt lane's \
+             provenance is broken; regenerate it: ./scripts/dev/regenerate-ebpf-prebuilt.sh",
+            manifest.display()
+        )
+    }
+
+    let data = std::fs::read(&staged).unwrap_or_else(|e| {
+        panic!(
+            "cannot read {} — the registry extract's prebuilt object is missing: {e}. \
+             The object is written only by ./scripts/dev/regenerate-ebpf-prebuilt.sh on a \
+             full checkout; build from a git checkout instead",
+            staged.display()
+        )
+    });
+    if let Some(expected) = pinned_size {
+        if data.len() as u64 != expected {
+            panic!(
+                "{} is {} bytes but the manifest pins {expected} — the staged copy does not match \
+                 its own provenance; regenerate the lane: ./scripts/dev/regenerate-ebpf-prebuilt.sh",
+                staged.display(),
+                data.len()
+            );
+        }
+    }
+    validate_and_stage(&data, manifest_dir);
+}
+
+/// The shared tail of both lanes: validate the object's ELF
+/// structure and stage it into OUT_DIR under the loader's name.
+fn validate_and_stage(data: &[u8], _manifest_dir: &Path) {
+    if let Err(problem) = validate_ebpf_object(data) {
+        panic!(
+            "the staged eBPF object failed structural validation ({problem}) — the artifact is \
+             damaged; regenerate the prebuilt lane or rebuild from source",
         );
     }
     let out_dir = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"));
     let dst = out_dir.join(TAP_STAGED_OBJECT);
-    std::fs::write(&dst, &data)
+    std::fs::write(&dst, data)
         .unwrap_or_else(|e| panic!("failed to stage {} into OUT_DIR: {e}", dst.display()));
 }
 

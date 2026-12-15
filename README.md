@@ -124,8 +124,10 @@ build script stages the eBPF object into the binary):
 
     ./scripts/dev/bootstrap-ebpf.sh
 
-Userspace (the stable lane; embeds the eBPF object via a nested
-nightly build — see build.rs):
+Userspace (the stable lane; a git checkout embeds the eBPF object
+via a nested nightly build — see build.rs; a registry extract
+stages the manifest-pinned object from `ebpf-prebuilt/` instead, so
+`cargo install` needs the stable toolchain only):
 
     cargo build
 
