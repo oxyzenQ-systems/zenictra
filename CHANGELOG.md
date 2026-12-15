@@ -880,6 +880,31 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-description-1 (2026-12-15) — the total description lands
+
+- The owner's chat order, applied as the project's one total
+  description: "Kernel-level macro engine for Wayland, tapped by
+  pure eBPF, clicked by one virtual pointer. Zero daemon. Boring and
+  serious." Every echo site moved in one change: the README tagline,
+  the Cargo.toml description, the CLI about line, the crate doc
+  comment, NOTICE, and the release body template
+  (.github/workflows/release.yml) — the one echo frontier-1 left on
+  the table. The registry echo cannot move in the tree: crates.io
+  still serves the alpha.3 metadata (alpha.4 never published), and
+  the new description rides the owner's next publish (alpha.5+).
+  The GitHub repository description did NOT move: the session's
+  token carries contents-write, not administration — PATCH /repos
+  answered "Resource not accessible by personal access token" (the
+  night-frontier-1 precedent) — the owner's one click in the
+  repository settings completes that echo.
+- Deliberately untouched: the PHILOSOPHY epigraph (the "quiet kernel
+  witness" motif — its own device, not the description), the
+  GLOSSARY term definitions (what the mechanism is, not how the
+  project speaks), the COMMERCIAL_LICENSE constraint enumeration
+  ("zero daemon, no device grab, Wayland-only" — the legal scope,
+  not the description), and every dated record (the CHANGELOG
+  history, the audits — superseded facts get named, not rewritten).
+
 ### night-signature-1 (2026-12-15) — the asset signature lane and the registry verdict contract
 
 - The master logo's detached OpenPGP signature

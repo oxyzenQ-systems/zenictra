@@ -47,8 +47,9 @@ fn main() {
     std::process::exit(code);
 }
 
-/// zenictra — pure kernel-level eBPF input tap, floating Wayland
-/// overlay.
+/// zenictra — Kernel-level macro engine for Wayland, tapped by pure
+/// eBPF, clicked by one virtual pointer. Zero daemon. Boring and
+/// serious.
 ///
 /// The `version` attribute carries the full version report (the brand
 /// header plus the build-facts body) through clap's own rendering —
@@ -56,7 +57,7 @@ fn main() {
 #[derive(Parser)]
 #[command(
     name = "zenictra",
-    about = "Pure kernel-level eBPF input tap with a floating Wayland overlay. Zero daemon, zero X11.",
+    about = "Kernel-level macro engine for Wayland, tapped by pure eBPF, clicked by one virtual pointer. Zero daemon. Boring and serious.",
     version = cli::long_version()
 )]
 struct Cli {

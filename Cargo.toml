@@ -37,7 +37,7 @@ rust-version = "1.98.1"
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
 authors = ["rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>"]
 repository = "https://github.com/oxyzenQ-systems/zenictra"
-description = "Pure kernel-level eBPF input tap with a floating Wayland overlay. Zero daemon, zero X11."
+description = "Kernel-level macro engine for Wayland, tapped by pure eBPF, clicked by one virtual pointer. Zero daemon. Boring and serious."
 readme = "README.md"
 # The build script is named explicitly (the zylaxion manifest
 # shape): it is the eBPF staging lane, not an optional extra.
