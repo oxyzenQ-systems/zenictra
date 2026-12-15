@@ -105,7 +105,7 @@ pub fn run() -> i32 {
     };
     println!(
         "zenictra: the scene is live on a {}x{} canvas — F8 enters edit mode (press a \
-         bubble, drag it, release to save); play mode is click-through",
+         bubble, drag it, release to save; letters stay silent); play mode is click-through",
         scene.width(),
         scene.height()
     );

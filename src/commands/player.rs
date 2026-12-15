@@ -6,6 +6,10 @@
 //! into the virtual pointer (the injection lane — tap and hold at
 //! the bubble's coordinates); F8 toggles the edit mode; a drag
 //! release persists the bubble's new home into the config file.
+//! While the edit mode is up the injection lane is silent — the
+//! drag lane owns the pointer; a letter press there would teleport
+//! the virtual pointer onto the bubble and the two pointers would
+//! fight.
 //!
 //! The loop (the zylaxion bridge shape, plus the compositor socket):
 //! block in a FOREVER poll(2) over [the ring fd, the signal wake
@@ -390,69 +394,147 @@ fn poll_loop(
     }
 }
 
-/// Handle one observed key event: the injection lane (tap and hold
-/// at the bubble's coordinates), the press feedback (the scene
-/// brightens the bubble while its key is down), and the edit-mode
-/// toggle (F8, down edge only). The terminal print stays as the
-/// diagnostic lane. Injection failures print and the player stays
-/// up; scene failures are the shutdown lane (the caller maps them to
+/// The key event's lane decision — pure, so the suite pins the law
+/// and the handler only carries the IO. The laws:
+/// - a letter outside the edit mode is the injection lane (the down
+///   half injects, the up half releases the hold),
+/// - a letter INSIDE the edit mode is silence: a press there would
+///   teleport the absolute pointer onto the bubble and the drag
+///   lane would grab it — the phantom-drag crossfire (every letter
+///   press while editing became a phantom drag-and-save, and a
+///   hold-keyup fired a phantom release that could drop a real
+///   drag mid-flight),
+/// - F8 toggles on the down edge only; the release and the
+///   autorepeat are silence (the observed domain by design,
+///   `src/ebpf/filter.rs`) — never a drift mark,
+/// - anything else the tap admits is the honest drift mark.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum KeyLane {
+    /// The injection lane (a letter's down/up halves in play mode).
+    Inject,
+    /// The event is heard but drives nothing.
+    Silent,
+    /// The edit-mode toggle (F8, down edge).
+    Toggle,
+    /// An observed-domain stranger — the honest drift mark.
+    Drift,
+}
+
+/// Classify one observed key event into its lane.
+fn lane_for(edit_mode: bool, is_letter: bool, is_f8: bool, value: u32) -> KeyLane {
+    if is_letter {
+        if edit_mode {
+            return KeyLane::Silent;
+        }
+        return match value {
+            // The down and the up halves both ride the injection
+            // lane; autorepeat (value 2) dies here.
+            0 | 1 => KeyLane::Inject,
+            _ => KeyLane::Silent,
+        };
+    }
+    if is_f8 {
+        return match value {
+            1 => KeyLane::Toggle,
+            _ => KeyLane::Silent,
+        };
+    }
+    KeyLane::Drift
+}
+
+/// Handle one observed key event: route it through [`lane_for`] —
+/// the injection lane (tap and hold at the bubble's coordinates,
+/// play mode only), the press feedback (the scene brightens the
+/// bubble while its key is down), and the edit-mode toggle (F8, down
+/// edge only). The terminal print stays as the diagnostic lane.
+/// Injection failures print and the player stays up; scene failures
+/// are the shutdown lane (the caller maps them to
 /// [`ExitReason::DisplayGone`]).
 fn handle_key_event(
     session: &mut Session<'_>,
     keycode: u32,
     value: u32,
 ) -> Result<(), BubbleError> {
-    if let Some(letter) = keys::letter_for_keycode(keycode) {
-        if value == 1 {
-            // The down half: the injection plus the press feedback.
-            print!("{letter}");
+    let letter = keys::letter_for_keycode(keycode);
+    match lane_for(
+        session.edit_mode,
+        letter.is_some(),
+        keys::is_f8(keycode),
+        value,
+    ) {
+        KeyLane::Silent => Ok(()),
+        KeyLane::Drift => {
+            // An observed-domain keycode with no letter and not F8
+            // is a filter/test drift — print the honest marker,
+            // never a lie.
+            print!("[{keycode}]");
             let _ = std::io::stdout().flush();
-            if let Some(bubble) = session.config.bubble_for_key(letter) {
-                let (x, y) = (bubble.x, bubble.y);
-                let result = match bubble.mode {
-                    crate::config::BubbleMode::Tap => session.injector.tap(x, y),
-                    crate::config::BubbleMode::Hold => session.injector.press(x, y).map(|()| {
-                        session.held.insert(letter);
-                    }),
-                };
-                if let Err(e) = result {
-                    // Not a shutdown lane: the write hiccup names
-                    // itself and the session continues.
-                    eprintln!("zenictra: the click for '{letter}' failed: {e}");
-                }
-                session.scene.set_pressed(letter, true)?;
-            }
-        } else if value == 0 {
-            // The up half: hold bubbles release (the one-button law:
-            // only when the LAST held key lifts), every bubble drops
-            // its press feedback.
-            if let Some(bubble) = session.config.bubble_for_key(letter)
-                && bubble.mode == crate::config::BubbleMode::Hold
-            {
-                session.held.remove(&letter);
-                if session.held.is_empty()
-                    && let Err(e) = session.injector.release()
-                {
-                    eprintln!("zenictra: the release failed: {e}");
-                }
-            }
-            session.scene.set_pressed(letter, false)?;
+            Ok(())
         }
-    } else if keys::is_f8(keycode) && value == 1 {
-        // The edit-mode toggle, down edge only. Edit mode flips the
-        // input region (play: click-through; edit: the bubbles drag)
-        // and brightens the rings.
-        session.edit_mode = !session.edit_mode;
-        print!("[{}]", if session.edit_mode { "edit" } else { "play" });
-        let _ = std::io::stdout().flush();
-        session.scene.set_edit(session.edit_mode)?;
-    } else {
-        // An observed-domain keycode with no letter and not F8 is a
-        // filter/test drift — print the honest marker, never a lie.
-        print!("[{keycode}]");
-        let _ = std::io::stdout().flush();
+        KeyLane::Toggle => {
+            // The edit-mode toggle, down edge only. Edit mode flips
+            // the input region (play: click-through; edit: the
+            // bubbles drag) and brightens the rings.
+            session.edit_mode = !session.edit_mode;
+            print!("[{}]", if session.edit_mode { "edit" } else { "play" });
+            let _ = std::io::stdout().flush();
+            if session.edit_mode && !session.held.is_empty() {
+                // The held button must not survive into the edit
+                // lane: the play-mode click completes honestly (the
+                // release lands in click-through, on the app it was
+                // pressed on), and the drag lane receives a clean
+                // pointer — a held virtual button would fight every
+                // drag.
+                if let Err(e) = session.injector.release() {
+                    eprintln!("zenictra: the hold release on entering edit failed: {e}");
+                }
+                session.held.clear();
+            }
+            session.scene.set_edit(session.edit_mode)?;
+            Ok(())
+        }
+        KeyLane::Inject => {
+            // lane_for guarantees: a letter, outside the edit mode,
+            // value 0 or 1 (pinned by the lane tests).
+            let letter = letter.expect("the inject lane implies a letter");
+            if value == 1 {
+                // The down half: the injection plus the press feedback.
+                print!("{letter}");
+                let _ = std::io::stdout().flush();
+                if let Some(bubble) = session.config.bubble_for_key(letter) {
+                    let (x, y) = (bubble.x, bubble.y);
+                    let result = match bubble.mode {
+                        crate::config::BubbleMode::Tap => session.injector.tap(x, y),
+                        crate::config::BubbleMode::Hold => session.injector.press(x, y).map(|()| {
+                            session.held.insert(letter);
+                        }),
+                    };
+                    if let Err(e) = result {
+                        // Not a shutdown lane: the write hiccup names
+                        // itself and the session continues.
+                        eprintln!("zenictra: the click for '{letter}' failed: {e}");
+                    }
+                    session.scene.set_pressed(letter, true)?;
+                }
+            } else {
+                // The up half: hold bubbles release (the one-button
+                // law: only when the LAST held key lifts), every
+                // bubble drops its press feedback.
+                if let Some(bubble) = session.config.bubble_for_key(letter)
+                    && bubble.mode == crate::config::BubbleMode::Hold
+                {
+                    session.held.remove(&letter);
+                    if session.held.is_empty()
+                        && let Err(e) = session.injector.release()
+                    {
+                        eprintln!("zenictra: the release failed: {e}");
+                    }
+                }
+                session.scene.set_pressed(letter, false)?;
+            }
+            Ok(())
+        }
     }
-    Ok(())
 }
 
 /// Persist the completed drags: the scene hands out (key, x, y)

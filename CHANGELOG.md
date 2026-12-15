@@ -880,6 +880,40 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-edit-lane-1 (2026-12-15) — the edit lane silences the injection crossfire
+
+- The owner's live session hit it on the first edit attempt: while
+  the edit mode was up, the injection lane kept firing — a letter
+  press teleported the absolute pointer onto the bubble and the
+  drag lane (the input region open) grabbed it, so every letter
+  press while editing became a phantom drag-and-save (the capture:
+  'w' saved at (52, 499) three times, each save exactly where the
+  previous one left the bubble), a hold-keyup fired a phantom
+  release that could drop a real drag mid-flight, and a deliberate
+  drag kept losing to the teleports. The pure classifier (`lane_for`)
+  now routes a letter in the edit mode to silence — no injection, no
+  held mutation, no print; the drag lane owns the pointer while it
+  is up, and the handler carries only the IO its lane names.
+- Entering the edit mode releases a held button first: the
+  play-mode click completes honestly (the release lands in
+  click-through, on the app it was pressed on), then the input
+  region opens with a clean pointer — a held virtual button would
+  have fought every drag.
+- The F8 release and autorepeat now classify as silence: the
+  release rides the observed domain by design (the filter passes F8
+  press AND release), so the honest drift mark must not fire for it
+  — the `[edit][66]` noise on every F8 press is gone; the marker
+  stays for a genuine observed-domain stranger.
+- Play mode is untouched: the classifier routes the same events to
+  the same halves it always did, pinned on both sides by the lane
+  tests (`the_edit_mode_swallows_the_letter_lane`,
+  `the_play_mode_keeps_the_injection_lane`,
+  `the_f8_toggle_rides_the_down_edge_only`,
+  `an_observed_domain_stranger_is_the_drift_mark`). Verified: the
+  lane tests + check-all + gate-keepers green in the sandbox; the
+  live edit-drag verdict belongs to the owner's compositor seat and
+  the CI battery.
+
 ### night-description-1 (2026-12-15) — the total description lands
 
 - The owner's chat order, applied as the project's one total

@@ -43,3 +43,54 @@ fn this_process_is_alive_and_pid_zero_is_not() {
     // process-table question either way.
     assert!(!pid_is_alive(4_000_000_000));
 }
+
+// The lane classifier (night-edit-lane-1): one pure decision the
+// handler routes through — pinned here so the crossfire laws cannot
+// regress.
+
+#[test]
+fn the_edit_mode_swallows_the_letter_lane() {
+    // While editing, the drag lane owns the pointer: any letter, any
+    // value, silence — no injection, no held mutation, no phantom
+    // release, no print.
+    for value in [0, 1, 2] {
+        assert_eq!(lane_for(true, true, false, value), KeyLane::Silent);
+    }
+}
+
+#[test]
+fn the_play_mode_keeps_the_injection_lane() {
+    assert_eq!(lane_for(false, true, false, 1), KeyLane::Inject);
+    assert_eq!(lane_for(false, true, false, 0), KeyLane::Inject);
+    assert_eq!(
+        lane_for(false, true, false, 2),
+        KeyLane::Silent,
+        "autorepeat dies in the classifier, as it dies in the filter"
+    );
+}
+
+#[test]
+fn the_f8_toggle_rides_the_down_edge_only() {
+    assert_eq!(lane_for(false, false, true, 1), KeyLane::Toggle);
+    assert_eq!(
+        lane_for(true, false, true, 1),
+        KeyLane::Toggle,
+        "the way back out of the edit mode is the same down edge"
+    );
+    assert_eq!(
+        lane_for(false, false, true, 0),
+        KeyLane::Silent,
+        "the F8 release is silence — never the [66] drift mark"
+    );
+    assert_eq!(
+        lane_for(false, false, true, 2),
+        KeyLane::Silent,
+        "autorepeat never toggles the mode"
+    );
+}
+
+#[test]
+fn an_observed_domain_stranger_is_the_drift_mark() {
+    assert_eq!(lane_for(false, false, false, 1), KeyLane::Drift);
+    assert_eq!(lane_for(true, false, false, 0), KeyLane::Drift);
+}

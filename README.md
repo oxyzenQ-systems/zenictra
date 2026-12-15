@@ -229,8 +229,10 @@ foreground. From there:
   brighten, and a bubble pressed with the pointer drags; releasing
   the button saves the new coordinates straight into the config
   file (deterministically regenerated — hand edits survive as
-  values, comments do not survive a drag-save). F8 again returns
-  to play mode.
+  values, comments do not survive a drag-save). Letters are silent
+  while the mode is up — the drag lane owns the pointer (a letter
+  press there would teleport the virtual pointer onto the bubble
+  and the two pointers would fight). F8 again returns to play mode.
 - Ctrl+C or `off` (from another terminal) stops the player — every
   exit path closes the gate and clears the player pid slot,
   including a display-server disconnect. A second `on` while a
