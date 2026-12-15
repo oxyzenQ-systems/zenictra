@@ -901,3 +901,24 @@ green, zero skips — tap lifecycle, injected letters (median latency
   TAMPERED — the D4 proof-pack miss plus the D5 no-vcs refusal —
   exactly as its own contract documents).
 
+### night-depth-cleanup-Z-1 (2026-12-15) — the digest-refresh ritual tracks the detached-signature law
+
+- assets/tools.md: the SHAKE256 sidecar ritual selected by suffix
+  (`.png`, `.asc`, `.txt` over the whole assets tree) — the shape
+  that predated the master logo's detached signature. After commit
+  c637205 the glob matches the logo's `.png.asc` too, and the ritual
+  verbatim drifts from the committed three-row sidecar. The
+  selection now names exactly the set the b3sum and sha512sum lanes
+  select (the gpg trust anchors plus the tracked png masters), so
+  all three lanes stay one set and the detached signature stays
+  outside it — the law signature-assets.md carries. Verified live:
+  the fixed ritual reproduces the committed
+  `assets/signature.shake256` byte-for-byte, and the triple-lane
+  check reads all OK.
+- The whole-tree docs/comments sweep (the archives excluded): zero
+  stale version references, zero dead file references, zero residual
+  overclaims, zero TODO/FIXME markers; the verdict-class and
+  fingerprint tells consistent everywhere; the no-vcs registry
+  verdict pinned by tests at the policy, ladder, and stamp layers.
+  The tree reads clean.
+

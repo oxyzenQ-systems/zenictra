@@ -29,8 +29,15 @@ b3sum assets/gpg/* assets/zenictra-*.png > assets/signature.b3sum
 sha512sum assets/gpg/* assets/zenictra-*.png > assets/signature.sha512sum
 python3 - <<'EOF'
 import hashlib, pathlib
-files = sorted(p for p in pathlib.Path('assets').glob('**/*')
-               if p.is_file() and p.suffix in ('.png', '.asc', '.txt'))
+# The same set the b3sum and sha512sum lanes select above: the gpg
+# trust anchors and the tracked png masters. A detached asset
+# signature (*.png.asc) is evidence ABOUT a pinned file, never a
+# pinned file itself, so it stays outside the sidecar set
+# (signature-assets.md carries the law).
+files = sorted(
+    p for p in list(pathlib.Path('assets/gpg').glob('*'))
+    + list(pathlib.Path('assets').glob('zenictra-*.png'))
+    if p.is_file())
 out = '\n'.join(f'{hashlib.shake_256(p.read_bytes()).hexdigest(64)}  {p}' for p in files)
 pathlib.Path('assets/signature.shake256').write_text(out + '\n')
 EOF
