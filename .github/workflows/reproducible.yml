@@ -168,7 +168,7 @@ jobs:
             exit 1
           fi
           if readelf -d host-a/reproducible-zenictra | grep -q NEEDED; then
-            echo "::error::the reproduced binary carries DT_NEEDED entries — a dynamic binary, not the static musl shape"
+            echo "::error::the reproduced binary carries DT_NEEDED — a dynamic binary, not the static musl shape"
             exit 1
           fi
           echo "the reproduced bytes are the static musl shape (no INTERP, no DT_NEEDED)"
