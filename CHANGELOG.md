@@ -880,6 +880,20 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-edit-hint-1 (2026-12-15) — the edit entry announces the drag law
+
+- The owner's live report ("double click on the bubble, it won't
+  move") was the drag law's discovery gap, not a dead drag lane: the
+  grab is a HOLD (press on the bubble, keep the button down, move,
+  release to drop) — a bare double-click holds nothing and moves
+  nothing, and the mode never said so. Entering the edit mode now
+  prints the law where the session already speaks (the terminal):
+  "zenictra: edit mode — press and HOLD a bubble to drag it, release
+  to drop; F8 back to play". The README's edit-mode paragraph
+  carries the same sentence (landed with night-edit-region-1's
+  paragraph rework). The double-click-and-hold shape the owner
+  described works unchanged: the second press is the grab.
+
 ### night-edit-region-1 (2026-12-15) — the edit lane's input region shrinks to the bubbles themselves
 
 - The owner's "dynamic" order, delivered: the edit mode's input

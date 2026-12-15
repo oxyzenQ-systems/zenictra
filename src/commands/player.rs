@@ -474,10 +474,22 @@ fn handle_key_event(
         KeyLane::Toggle => {
             // The edit-mode toggle, down edge only. Edit mode flips
             // the input region (play: click-through; edit: the
-            // bubbles drag) and brightens the rings.
+            // bubbles' own boxes drag) and brightens the rings.
             session.edit_mode = !session.edit_mode;
             print!("[{}]", if session.edit_mode { "edit" } else { "play" });
             let _ = std::io::stdout().flush();
+            if session.edit_mode {
+                // The drag law, announced where the session already
+                // speaks: the grab is a HOLD — press on the bubble,
+                // keep the button down, move anywhere, release to
+                // drop. A bare double-click holds nothing and moves
+                // nothing; the live session hit exactly that.
+                println!(
+                    "zenictra: edit mode — press and HOLD a bubble to drag it, release to \
+                     drop; F8 back to play"
+                );
+                let _ = std::io::stdout().flush();
+            }
             if session.edit_mode && !session.held.is_empty() {
                 // The held button must not survive into the edit
                 // lane: the play-mode click completes honestly (the
