@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The kernel floor's pure parse lane (night-independent-3): the
 //! 6.6 LTS verdict over the release string, as a STANDALONE module -

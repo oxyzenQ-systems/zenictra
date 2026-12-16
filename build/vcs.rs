@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The commit-sha chain (night-dragon-maintenance-T1, the sibling
 //! zejtron lineage, ported to zenictra's build lane): the three-step

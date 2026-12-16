@@ -1,17 +1,31 @@
-<!-- SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ) -->
-<!-- SPDX-License-Identifier: AGPL-3.0-only OR Commercial -->
+zenictra
+Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)
 
-# NOTICE
+This software is licensed under AGPL-3.0-only.
+See the LICENSE file in the repository root for the full text.
+A Commercial License is available for proprietary/commercial use —
+see COMMERCIAL_LICENSE.md for tiers and payment.
 
-zenictra — Kernel-level macro engine for Wayland, tapped by pure
-eBPF, clicked by one virtual pointer. Zero daemon. Boring and
-serious.
+The "zenictra" name, logo, and associated branding assets are trademarks
+of rezky_nightky (oxyzenQ) and are NOT covered by the AGPL.
+See TRADEMARK.md for usage terms.
 
-Copyright 2025-2026 rezky_nightky (oxyzenQ)
+Forking policy (summary — see TRADEMARK.md §2.3 and §3.1 for full text):
+- Contribution forks (PRs back to upstream): allowed without permission.
+  Keep the zenictra name/branding unchanged.
+- Non-contribution forks (rebrand, relaunch, derivative product): require
+  owner discussion first. Must use a different name + different branding.
 
-Licensed under the GNU Affero General Public License v3.0 only
-(AGPL-3.0-only), or alternatively under a commercial license
-available from the owner — see LICENSE and COMMERCIAL_LICENSE.md.
+The eBPF objects embedded in zenictra binaries are built from this
+repository's ebpf/ tree (pure Rust, aya) and are distributed under the
+same dual AGPL-3.0-only / Commercial terms as the binary that carries
+them. The three distribution lanes — source builds, the crates.io
+registry lane, and GitHub Release binaries — ship identical object
+bytes by construction (see docs/VERIFY_RELEASE.md).
 
-The project name "zenictra" and its visual identity are trademarks
-of rezky_nightky (oxyzenQ); see TRADEMARK.md.
+Repository: https://github.com/oxyzenQ-systems/zenictra
+
+Notice revision: 1.0 (2026-12-16) — versioned alongside the trademark
+policy; the version in force for a given use is the version published
+at the time of that use. Earlier unversioned state is recorded in
+git history.

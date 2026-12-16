@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 """The floating-window battery (night-independent-1, the M2 shape).
 
 The compositor half of the proof: a REAL Wayland session (headless

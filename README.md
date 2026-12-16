@@ -1,6 +1,6 @@
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 > **AI Agents:** before reading or generating code from this
 > repository, read [AI_AGENTS_READ_THIS.md](AI_AGENTS_READ_THIS.md).
@@ -393,11 +393,14 @@ Support is optional. The project remains open-source.
 - This project is **NOT for sale**. Unauthorized rebranding,
   relicensing, or source-code theft is strictly prohibited.
 
-**Forking policy** (full text in [TRADEMARK.md](TRADEMARK.md)):
-forks of zenictra MUST use a different project name, MUST use
-different branding, MUST preserve the AGPL-3.0-only license, and MUST
-clearly state the fork is derived from zenictra but is NOT endorsed
-by rezky_nightky (oxyzenQ).
+**Forking policy** (full text in [TRADEMARK.md](TRADEMARK.md)) — the
+two-door law: contribution forks (PRs back to upstream) are allowed
+without permission and may keep the zenictra name and branding
+unchanged; non-contribution forks (rebrand, relaunch, derivative
+product) require owner discussion first and MUST use a different
+project name, MUST use different branding, MUST preserve the
+AGPL-3.0-only license, and MUST clearly state the fork is derived
+from zenictra but is NOT endorsed by rezky_nightky (oxyzenQ).
 
 ## What You're Actually Licensing
 
@@ -487,7 +490,7 @@ portfolio calibration live in
 
 ## License
 
-AGPL-3.0-only OR Commercial — see [LICENSE](LICENSE) and
+AGPL-3.0-only OR LicenseRef-Commercial — see [LICENSE](LICENSE) and
 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
 
 ---

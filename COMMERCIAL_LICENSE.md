@@ -1,8 +1,14 @@
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 # zenictra Commercial License
+
+> **License version 1.0** (2026-12-16) — the first versioned revision
+> of this offer. Each revision carries its date and a change note in
+> the pricing notes below; the repository's git history is the
+> revision record, and the version in force for a given purchase is
+> the version published at the time of that purchase.
 
 zenictra is dual-licensed:
 
@@ -290,5 +296,26 @@ scope. Keep it; it is the proof of your commercial rights.
 - **Licensing email**: [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me)
 - **GitHub**: [@oxyzenQ](https://github.com/oxyzenQ)
 
-For trademark matters, see [TRADEMARK.md](TRADEMARK.md) — commercial
-licensing and trademark licensing are separate.
+For frequently asked questions, see
+[docs/LICENSING_FAQ.md](docs/LICENSING_FAQ.md). For trademark matters,
+see [TRADEMARK.md](TRADEMARK.md) — commercial licensing and trademark
+licensing are separate.
+
+<!-- ZENICTRA_DISCLAIMER -->
+<!--
+  Documentation Disclaimer — read before relying on any data point.
+
+  This document may contain stale data, hardcoded counts, or outdated
+  file paths and symbol names. Maintainers update source code but may
+  forget to sync every doc — perfect sync across every .md file is a
+  known maintenance burden with diminishing returns.
+
+  Source code (`src/**/*.rs`, `ebpf/src/**/*.rs`) is the single source of
+  truth. Always cross-check against the actual source files before
+  relying on any specific number (target count, LOC, rate bound),
+  file path, function name, or config key.
+
+  If you find a discrepancy, please open a PR — the doc is wrong, not
+  the source.
+-->
+

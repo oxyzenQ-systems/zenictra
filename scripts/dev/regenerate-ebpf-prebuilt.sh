@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # OS: Linux only - zenictra is a Linux eBPF tool; no other OS is
 # supported (the object is a bpfel ELF; the recipe is git + b3sum +
@@ -257,7 +257,7 @@ install -m 644 "$BUILT_OBJECT" "$STAGED_OBJECT"
 
 cat >"$MANIFEST" <<EOF
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
 # zenictra prebuilt eBPF object manifest (night-independent-4, the
 # zylaxion night-improve-23 shape; schema 2 - the digest algorithm

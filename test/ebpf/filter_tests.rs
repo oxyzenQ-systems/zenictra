@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 // Tests for the kernel-side key filter (src/ebpf/filter.rs). The
 // observation domain is the M2 contract itself — EV_KEY press AND

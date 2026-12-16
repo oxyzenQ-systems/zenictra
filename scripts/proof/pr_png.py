@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 """A minimal PNG reader (night-independent-1) — the battery's eyes.
 
 Pure stdlib (zlib + struct): the screenshot lane needs pixel facts,

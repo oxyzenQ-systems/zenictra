@@ -1,6 +1,6 @@
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 # Changelog
 
@@ -879,6 +879,60 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 
 ## [Unreleased]
+
+### night-master-hardening-1 (2026-12-16) — the legal framework hardened to the portfolio's LTS standard
+
+- The whole legal layer was lifted to the mature reference shape the
+  estate's flagship carries, sized to zenictra's own facts — the
+  pre-lock audit found the framework one generation behind its own
+  manifests: Cargo.toml and ebpf/Cargo.toml already stated
+  `AGPL-3.0-only OR LicenseRef-Commercial` while 187 tracked files
+  still carried the bare `OR Commercial` expression. The convention
+  is now one expression tree-wide, zero residual (bare `Commercial`
+  is not SPDX; the LicenseRef-* namespace is locally defined and
+  needs no registry resolution).
+- LICENSE is the canonical GNU AGPL-3.0 text (the FSF's own
+  formatting, byte-for-byte the reference file), replacing the
+  re-wrapped variant. No hash manifest pins the file; the packaging
+  include list is unchanged.
+- NOTICE is rewritten to the versioned one-page form: the license
+  pointer, the trademark pointer, the two-door forking summary
+  (§2.3/§3.1 of the new trademark policy), the embedded-eBPF-object
+  clause with the three distribution lanes, the repository URL, and
+  the revision footer — Notice revision 1.0 (2026-12-16).
+- TRADEMARK.md is the full versioned policy (v1.0, 2026-12-16):
+  ownership with the IP-EVIDENCE provenance record named, permitted
+  uses (attribution, unmodified redistribution, contribution forks —
+  "unchanged" made mechanically checkable through
+  assets/signature-assets.md's three checksums and the
+  IP-EVIDENCE manifests), the approval-required class, the two
+  fork doors (§4a/§4b), enforcement, and contact. The old file's
+  substance survives verbatim where it was already law; the new
+  sections close what it left implicit.
+- COMMERCIAL_LICENSE.md gains the versioned revision header (the
+  price-move notes below are its change ledger) and the closing
+  documentation disclaimer; its pricing, payment, and tier content
+  is zenictra's own and stands unchanged.
+- CLA.md gains §5 Notification and the gate-backed §6 Acceptance
+  (renumbered from the old §5/§6); the acceptance is now enforced,
+  not wished: `.github/workflows/cla-dco.yml` runs
+  scripts/ci/cla-dco-gate.sh on every pull request, whose verdict
+  is fixture-proven by `--self-test` (11/11 cases green locally).
+  Exemptions are the owner's PRs, bot PRs, and the cla-exempt
+  label.
+- docs/LICENSING_FAQ.md is ported (the reference document's
+  question set, answered with zenictra's tiers, prices, and
+  payment law — the tier table there points at the license's own
+  matrix as the single home of the numbers, and the year-3
+  perpetual crossover is recomputed for zenictra's ladder).
+- `.github/actions/harden-dns` is transplanted (the poisoned-
+  resolver doctrine, L1+L2) as the shared composite action the
+  new lane uses.
+- Docs sync: the README's forking-policy summary now states the
+  two-door law, its pricing mirror re-verified against the
+  canonical table line-for-line, and every touched document
+  carries the closing disclaimer marker the estate's flagship
+  uses.
 
 ### night-edit-hint-2 (2026-12-15) — the hint yields the line to the mode marker
 

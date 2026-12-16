@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The generated client-side bindings of the wlr layer-shell
 //! protocol, `zwlr_layer_shell_v1` (v4) and `zwlr_layer_surface_v1`

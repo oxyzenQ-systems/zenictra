@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The version report (night-improve-13, the zelynic reference
 //! contract, ported to zenictra's surface): brand header
@@ -36,7 +36,7 @@ pub(crate) const ABOUT: &str = env!("CARGO_PKG_DESCRIPTION");
 /// expression names both doors in the same bytes: AGPL-3.0-only, or
 /// the Commercial License for closed-source use — the exact string
 /// the manifest's license field and every file header carry.
-pub(crate) const LICENSE_LINE: &str = "License: AGPL-3.0-only OR Commercial";
+pub(crate) const LICENSE_LINE: &str = "License: AGPL-3.0-only OR LicenseRef-Commercial";
 
 /// The `Copyright` line as ONE contiguous literal (night-ux-orion-2,
 /// the owner's masterclass form): no colon after the Copyright word

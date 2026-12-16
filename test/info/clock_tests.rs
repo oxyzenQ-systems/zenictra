@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 // clock_tests.rs — the info/clock.rs test pins, relocated from the inline module (night-improve-18,
 // the zelynic Pattern C test tree: every *.rs test file lives
