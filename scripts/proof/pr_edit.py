@@ -41,6 +41,7 @@ a hand's double-click versus the injected 60 ms gap — the window is
 from __future__ import annotations
 
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -53,12 +54,10 @@ from pr_inject import (  # noqa: E402
     KEY_F8,
     UinputKeyboard,
     UinputMouse,
-    _letter_codes,
-    letter_for_code,
 )
 from pr_png import diff_region, read_png  # noqa: E402
 from pr_report import Ledger, Step  # noqa: E402
-from pr_tap import _run, _run_as_user  # noqa: E402
+from pr_tap import _run  # noqa: E402
 from pr_window import (  # noqa: E402
     _env_user,
     _wait_display,
@@ -107,8 +106,7 @@ DROP_POINT = (700, 460)
 
 # The rebind letters: KEY_B is the owner's own example ("gue click
 # keyboard B buat gantiin A"). 'b' is free in the proof config.
-KEY_Q = 16  # KEY_Q — the bubble's own key, the rebind's target
-KEY_B = 48  # KEY_B — the new binding
+KEY_B = 48  # KEY_B — the owner's own example letter (press b, the bubble becomes b)
 
 
 def _press_f8(reader: "_PlayerReader") -> bool:
@@ -120,30 +118,6 @@ def _press_f8(reader: "_PlayerReader") -> bool:
     got = reader.f8_seen.wait(5.0)
     time.sleep(SETTLE_S)
     return got
-
-
-def _region_has_bubble(
-    ledger: Ledger,
-    handover_user: str,
-    runtime_dir: str,
-    display: str,
-    shot: str,
-    region: tuple[int, int, int, int],
-    baseline_rows,
-    row_name: str,
-) -> bool:
-    """A fresh grim shot differs from the baseline inside `region` —
-    the pixel fact that a bubble (or a carried bubble's motion)
-    painted there."""
-    if not _grim(handover_user, runtime_dir, display, shot):
-        ledger.fail_row(row_name, f"grim failed on {shot}")
-        return False
-    _, _, _, rows = read_png(shot)
-    changed = diff_region(baseline_rows, rows, region)
-    if changed >= REGION_CHANGED_MIN:
-        return True
-    ledger.fail_row(row_name, f"only {changed} px changed in {region}")
-    return False
 
 
 def _grim(user: str, runtime_dir: str, display: str, shot: str) -> bool:
@@ -200,8 +174,28 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
                 f"no wayland socket in {runtime_dir} after 20 s (sway pid {sway.pid})",
             )
             return
-        ledger.info("sway bound the display", display)
-        _edit_rows(ledger, binary, handover_user, runtime_dir, display, shots, config_path)
+            ledger.info("sway bound the display", display)
+
+            # The warm shot: the sway-empty frame BEFORE any player —
+            # the baseline the bubble's own paint must differ from
+            # (the pr_window shape; the render row needs the empty
+            # canvas, not a second player frame).
+            if not _grim_retry(
+                handover_user, runtime_dir, display,
+                os.path.join(shots, "warm.png"),
+            ):
+                ledger.fail_row(
+                    "the edit battery's compositor session comes up",
+                    "sway is up but grim never answered",
+                )
+                return
+            ledger.pass_row(
+                "the edit battery's compositor session comes up",
+                f"headless sway on '{display}' + a screenshot-capable output",
+            )
+            _edit_rows(
+                ledger, binary, handover_user, runtime_dir, display, shots, config_path
+            )
     finally:
         if sway.poll() is None:
             sway.send_signal(signal.SIGTERM)
@@ -210,7 +204,6 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
             except subprocess.TimeoutExpired:
                 sway.kill()
         sway_log.close()
-        import shutil
         shutil.rmtree(workdir, ignore_errors=True)
 
     with Step(ledger, "the edit battery leaves no residue"):
@@ -260,44 +253,70 @@ def _edit_rows(
             "the gate-on banner arrived; the 'q' bubble lives at (300, 220)",
         )
 
-        # Baseline: the bubble painted at its proof coordinates.
+        # Baseline: the bubble painted at its proof coordinates — the
+        # warm (sway-empty) frame differs from the player frame
+        # exactly inside the bubble's region. The comparison is
+        # POLLED: the player's first frame may not have landed when
+        # the first grim answers, so the pair is re-shot until the
+        # region answers or the deadline lapses (the CI catch: the
+        # first push compared a single pre-paint frame and read 0 px
+        # changed — a false FAIL the player never earned).
         shot_base = os.path.join(shots, "base.png")
-        if not _grim_retry(handover_user, runtime_dir, display, shot_base):
-            ledger.fail_row("the edit battery's baseline shot", "grim never answered")
+        _, _, _, warm_rows = read_png(os.path.join(shots, "warm.png"))
+        startup = 0
+        deadline = time.monotonic() + 10.0
+        while time.monotonic() < deadline:
+            if not _grim(handover_user, runtime_dir, display, shot_base):
+                ledger.fail_row("the edit battery's baseline shot", "grim failed")
+                return
+            _, _, _, base_rows = read_png(shot_base)
+            startup = diff_region(warm_rows, base_rows, BUBBLE_REGION)
+            if startup >= REGION_CHANGED_MIN:
+                break
+            time.sleep(0.25)
+        if startup >= REGION_CHANGED_MIN:
+            ledger.pass_row(
+                "the bubble renders at its proof home",
+                f"{startup} px changed in the bubble's region (48 px at (300, 220)) — "
+                "the player is live in play mode",
+            )
+        else:
+            ledger.fail_row(
+                "the bubble renders at its proof home",
+                f"only {startup} px changed over 10 s — the bubble did not render",
+            )
             return
-        _, _, _, base_rows = read_png(shot_base)
-        if diff_region(
-            read_png(os.path.join(shots, "warm.png"))[3]
-            if os.path.exists(os.path.join(shots, "warm.png"))
-            else base_rows,
-            base_rows,
-            BUBBLE_REGION,
-        ) >= REGION_CHANGED_MIN or _region_has_bubble(
-            ledger, handover_user, runtime_dir, display,
-            os.path.join(shots, "solo.png"), BUBBLE_REGION, base_rows,
-            "the bubble renders at its proof home",
-        ):
-            pass
 
-        # Row 1: F8 enters the edit mode — the ring repaints.
+        # Row 1: F8 enters the edit mode — the ring repaints (polled
+        # the same way: the repaint rides the player's own event
+        # loop, a hair after the [edit] marker's flush).
         if not _press_f8(reader):
             ledger.fail_row(
                 "F8 enters the edit mode", "the [edit] marker never arrived"
             )
             return
         shot_edit = os.path.join(shots, "edit.png")
-        if not _grim(handover_user, runtime_dir, display, shot_edit):
-            ledger.fail_row("F8 enters the edit mode", "grim failed")
-            return
-        _, _, _, edit_rows = read_png(shot_edit)
-        if diff_region(base_rows, edit_rows, BUBBLE_REGION) >= REGION_CHANGED_MIN:
+        edited = 0
+        edit_rows = None
+        deadline = time.monotonic() + 10.0
+        while time.monotonic() < deadline:
+            if not _grim(handover_user, runtime_dir, display, shot_edit):
+                ledger.fail_row("F8 enters the edit mode", "grim failed")
+                return
+            _, _, _, edit_rows = read_png(shot_edit)
+            edited = diff_region(base_rows, edit_rows, BUBBLE_REGION)
+            if edited >= REGION_CHANGED_MIN:
+                break
+            time.sleep(0.25)
+        if edited >= REGION_CHANGED_MIN:
             ledger.pass_row(
                 "F8 enters the edit mode",
-                "the ring repainted under the edit brightening",
+                f"{edited} px repainted under the edit brightening",
             )
         else:
             ledger.fail_row(
-                "F8 enters the edit mode", "the edit ring never repainted"
+                "F8 enters the edit mode",
+                f"only {edited} px repainted over 10 s — the edit ring never answered",
             )
             return
 
@@ -357,24 +376,43 @@ def _carry_rows(
             time.sleep(SETTLE_S)
             # Mid-carry proof: the bubble left its home (the old box
             # is empty) and paints at the pointer (the drop region
-            # differs from the baseline).
+            # differs from the baseline) — polled the same way, the
+            # attach and the following repaint both ride the player's
+            # event loop.
             shot_mid = os.path.join(shots, "carry.png")
-            if not _grim(handover_user, runtime_dir, display, shot_mid):
-                ledger.fail_row("the bubble follows the cursor", "grim failed")
-                return
-            _, _, _, mid_rows = read_png(shot_mid)
-            left_home = diff_region(base_rows, mid_rows, BUBBLE_REGION)
-            at_pointer = diff_region(base_rows, mid_rows, DROP_REGION)
-            # The drop: a click parks it there.
+            left_home = 0
+            at_pointer = 0
+            deadline = time.monotonic() + 10.0
+            while time.monotonic() < deadline:
+                if not _grim(handover_user, runtime_dir, display, shot_mid):
+                    ledger.fail_row("the bubble follows the cursor", "grim failed")
+                    return
+                _, _, _, mid_rows = read_png(shot_mid)
+                left_home = diff_region(base_rows, mid_rows, BUBBLE_REGION)
+                at_pointer = diff_region(base_rows, mid_rows, DROP_REGION)
+                if left_home >= REGION_CHANGED_MIN and at_pointer >= REGION_CHANGED_MIN:
+                    break
+                time.sleep(0.25)
+            # The drop: a click parks it there. The parked state rides
+        # the player's own event loop — poll the pair until the drop
+        # region answers or the deadline lapses (the first post-click
+        # frame may predate the player's repaint).
             mouse.click(*DROP_POINT)
         time.sleep(SETTLE_S)
         shot_drop = os.path.join(shots, "drop.png")
-        if not _grim(handover_user, runtime_dir, display, shot_drop):
-            ledger.fail_row("the click drops the bubble", "grim failed")
-            return
-        _, _, _, drop_rows = read_png(shot_drop)
+        at_drop = 0
+        drop_rows = None
+        deadline = time.monotonic() + 10.0
+        while time.monotonic() < deadline:
+            if not _grim(handover_user, runtime_dir, display, shot_drop):
+                ledger.fail_row("the click drops the bubble", "grim failed")
+                return
+            _, _, _, drop_rows = read_png(shot_drop)
+            at_drop = diff_region(base_rows, drop_rows, DROP_REGION)
+            if at_drop >= REGION_CHANGED_MIN:
+                break
+            time.sleep(0.25)
         home_after_drop = diff_region(base_rows, drop_rows, BUBBLE_REGION)
-        at_drop = diff_region(base_rows, drop_rows, DROP_REGION)
         if left_home >= REGION_CHANGED_MIN and at_pointer >= REGION_CHANGED_MIN:
             ledger.pass_row(
                 "the double-click attaches the bubble to the cursor",
@@ -434,44 +472,41 @@ def _rebind_rows(
         with UinputMouse() as mouse:
             mouse.click(*DROP_POINT)
         time.sleep(SETTLE_S)
-        # The rebind: press 'b'.
+        # The rebind: press 'b'. The player's own marker gates the
+        # file read — the rebind line is printed after the config's
+        # in-memory write and before the F8 settle save, so the
+        # marker says the rebind landed; the settle save then writes
+        # the file (row 6 proves that write itself).
         with UinputKeyboard() as keyboard:
             keyboard.press(KEY_B)
-        time.sleep(SETTLE_S)
-        # File facts: the config carries key = "b" at the drop point.
-        try:
-            text = open(config_path).read()
-        except OSError as exc:
-            ledger.fail_row("the rebind writes the config", f"read failed: {exc}")
-            return
-        has_b = 'key = "b"' in text
-        has_q = 'key = "q"' in text
-        # Pixel facts: the glyph on screen is the lowercase b shape
-        # (the bubble re-rendered at the drop point with the new
-        # letter — the frame differs from the pre-rebind drop frame
-        # inside the glyph's own box).
-        shot_rebind = os.path.join(shots, "rebind.png")
-        if not _grim(handover_user, runtime_dir, display, shot_rebind):
-            ledger.fail_row("the rebind repaints the glyph", "grim failed")
-            return
-        _, _, _, rebind_rows = read_png(shot_rebind)
-        # The glyph box at the drop point (48 px bubble, the 5x7
-        # glyph scaled to the inner box): the tight center region.
-        glyph_region = (694, 454, 706, 466)
-        glyph_change = diff_region(base_rows, rebind_rows, glyph_region)
-        if has_b and not has_q:
-            ledger.pass_row(
-                "the rebind writes the config",
-                'the file carries key = "b" (the q binding is gone)',
-            )
-        else:
-            ledger.fail_row(
-                "the rebind writes the config",
-                f'has_b={has_b} has_q={has_q} — the file did not take the rebind',
-            )
-        # The stdout printed the rebind line.
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline and "is now bound to" not in "".join(
+            reader.text
+        ):
+            time.sleep(0.05)
+        # File facts: the F8 settle save (row 6 below) writes the
+        # rebind; here the in-memory rebind is proven by the marker.
         out = "".join(reader.text)
-        if "is now bound to" in out:
+        rebind_line_seen = "is now bound to" in out
+        # Pixel facts: the glyph on screen is the lowercase b shape
+        # — the bubble re-rendered at the drop point with the new
+        # letter. The glyph box at the drop point (48 px bubble, the
+        # 5x7 glyph scaled to the inner box): the tight center
+        # region, polled until the rekey's repaint answers.
+        shot_rebind = os.path.join(shots, "rebind.png")
+        glyph_change = 0
+        glyph_region = (694, 454, 706, 466)
+        deadline = time.monotonic() + 10.0
+        while time.monotonic() < deadline:
+            if not _grim(handover_user, runtime_dir, display, shot_rebind):
+                ledger.fail_row("the rebind repaints the glyph", "grim failed")
+                return
+            _, _, _, rebind_rows = read_png(shot_rebind)
+            glyph_change = diff_region(drop_rows, rebind_rows, glyph_region)
+            if glyph_change > 0:
+                break
+            time.sleep(0.25)
+        if rebind_line_seen:
             ledger.pass_row(
                 "the rebind announces itself",
                 "the player's stdout printed the rebind line",
@@ -481,6 +516,17 @@ def _rebind_rows(
                 "the rebind announces itself",
                 f"no rebind line in the player's output: {reader.snapshot()}",
             )
+        if glyph_change > 0:
+            ledger.pass_row(
+                "the rebind repaints the glyph",
+                f"{glyph_change} px of the glyph box changed — the lowercase 'b' shape "
+                "replaced the 'q' shape at the drop point",
+            )
+        else:
+            ledger.fail_row(
+                "the rebind repaints the glyph",
+                "the glyph box never changed — the rekey never repainted",
+            )
 
 
 def _save_row(ledger: Ledger, reader: "_PlayerReader", config_path: str) -> None:
@@ -488,11 +534,19 @@ def _save_row(ledger: Ledger, reader: "_PlayerReader", config_path: str) -> None
         if not _press_f8(reader):
             ledger.fail_row("F8 saves the edit session", "the [play] marker never arrived")
             return
-        try:
-            text = open(config_path).read()
-        except OSError as exc:
-            ledger.fail_row("F8 saves the edit session", f"read failed: {exc}")
-            return
+        # The settle save rides the player's exit-from-edit lane —
+        # poll the file until it carries the settled state.
+        text = ""
+        deadline = time.monotonic() + 10.0
+        while time.monotonic() < deadline:
+            try:
+                text = open(config_path).read()
+            except OSError as exc:
+                ledger.fail_row("F8 saves the edit session", f"read failed: {exc}")
+                return
+            if 'key = "b"' in text and "x = 676" in text:
+                break
+            time.sleep(0.25)
         # The drop point's top-left: the bubble centered at (700, 460)
         # parks its box at (676, 436).
         ok_x = "x = 676" in text

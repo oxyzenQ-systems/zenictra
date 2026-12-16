@@ -918,7 +918,16 @@ green, zero skips — tap lifecycle, injected letters (median latency
   carry / drop / rebind lanes on the real headless sway seat, and
   the verdicts are pixel facts (grim screenshots, region diffs)
   plus file facts (the config's key/x/y rows) plus the player's
-  own stdout. nightproof runs it as the fourth battery.
+  own stdout. nightproof runs it as the fourth battery. The
+  first CI run caught the battery's own two races - the warm
+  shot was never taken before the player started (the render row
+  compared the player frame against itself: 0 px changed), and
+  every pixel row trusted the first post-event grim frame (the
+  player's repaint lands a hair after the event flush). Both
+  lanes now poll the pair against a deadline, and the rebind
+  row gates on the player's own marker instead of a blind
+  sleep. The CI catch is the battery working exactly as
+  designed: the failure was in the proof, not the product.
 - The letters-are-silent-while-editing law is retired with the
   drag lane it was written for: the rebind lane replaces it, and
   the phantom crossfire the silence guarded against stays guarded
