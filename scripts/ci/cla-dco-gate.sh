@@ -51,6 +51,11 @@ OWNER_LOGINS="rezky_nightky oxyzenQ"
 # The exemption label — the owner-granted lane.
 EXEMPT_LABEL="cla-exempt"
 
+# The live-mode EXIT trap runs after `live()` returns. Keep its path at
+# script scope so `set -u` cannot invalidate a function-local variable
+# before cleanup runs.
+CLA_DCO_TMP_DIR=""
+
 # ── the verdict function ────────────────────────────────────────────
 # Reads pr.json, commits.json, comments.json from $1 and decides.
 gate_verdict() {
@@ -186,20 +191,19 @@ self_test() {
 
 # ── live mode: fetch the PR shapes, then the same verdict ───────────
 live() {
-	local tmp
 	for var in PR_NUMBER GH_TOKEN GITHUB_REPOSITORY; do
 		if [ -z "${!var:-}" ]; then
 			echo "::error::live mode needs ${var} in the environment (the CI workflow sets all three)"
 			exit 2
 		fi
 	done
-	tmp="$(mktemp -d)"
-	trap 'rm -rf "$tmp"' EXIT
-	gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" >"${tmp}/pr.json"
-	gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/commits" >"${tmp}/commits.json"
-	gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" >"${tmp}/comments.json"
-	echo "CLA/DCO gate: PR #${PR_NUMBER} — $(jq 'length' "${tmp}/commits.json") commit(s), $(jq 'length' "${tmp}/comments.json") comment(s)"
-	gate_verdict "$tmp"
+	CLA_DCO_TMP_DIR="$(mktemp -d)"
+	trap 'rm -rf "$CLA_DCO_TMP_DIR"' EXIT
+	gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" >"${CLA_DCO_TMP_DIR}/pr.json"
+	gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/commits" >"${CLA_DCO_TMP_DIR}/commits.json"
+	gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" >"${CLA_DCO_TMP_DIR}/comments.json"
+	echo "CLA/DCO gate: PR #${PR_NUMBER} — $(jq 'length' "${CLA_DCO_TMP_DIR}/commits.json") commit(s), $(jq 'length' "${CLA_DCO_TMP_DIR}/comments.json") comment(s)"
+	gate_verdict "$CLA_DCO_TMP_DIR"
 }
 
 case "${1:-}" in

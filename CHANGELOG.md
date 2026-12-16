@@ -1020,6 +1020,19 @@ green, zero skips — tap lifecycle, injected letters (median latency
   canonical table line-for-line, and every touched document
   carries the closing disclaimer marker the estate's flagship
   uses.
+- The live gate's cleanup trap rode the function scope it cannot
+  survive (the zylaxium fc1b8a0 catch, ported identical): `live()`
+  built its work dir in a function-local `tmp` and armed the EXIT
+  trap on it — a trap that fires after the function returns, when
+  the local is gone and `set -u` reads it unbound. The port had
+  carried the pre-fix shape, so a live run's PASS verdict still
+  exited 1 (the trap's rm -rf on the unbound name) and the work
+  dir with the PR's JSON shapes leaked. The path now lives at
+  script scope (CLA_DCO_TMP_DIR) and the EXIT trap cleans it; the
+  proof is the A/B live-mode harness (a stub gh feeding the same
+  shapes): pre-fix exits 1 with the dir left behind, fixed exits 0
+  with nothing left in /tmp, and the self-test matrix still holds
+  11/11.
 
 ### night-edit-hint-2 (2026-12-15) — the hint yields the line to the mode marker
 
