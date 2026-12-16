@@ -952,6 +952,16 @@ green, zero skips — tap lifecycle, injected letters (median latency
   24h law lives on in lane-expiry.sh, and its branch-delete seat
   lives on in the janitor sweep. No open pull request existed at
   the migration (verified live: the queue was empty).
+- The static battery's SHA-pin probe gains the local-composite-
+  action exemption the port demanded: `uses: ./.github/actions/...`
+  carries no remote identity to pin against — its bytes ride the
+  commit itself, so the tree hash IS its pin (the same integrity law
+  the evidence manifests enforce); only a remote ref can drift, so
+  only a remote ref must carry the `@`. The whole-chaos lane's
+  "every workflow action rides a SHA pin" row now reads "every
+  remote uses: carries @, local actions ride the tree", and the
+  wholesale gate's own pin sweep (gate-keepers section 9) already
+  held the same shape.
 - Docs sync: the README lane inventory and the on-the-clock
   paragraph, docs/MAINTENANCE.md's dependency-refresh section, and
   docs/RULES.md's lane law row now describe the ship + janitor

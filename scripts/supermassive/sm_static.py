@@ -97,6 +97,12 @@ def _tree_facts(led: Ledger, repo_root: str) -> None:
             "the night-independent-3 comparison, as source bytes",
         )
         # Every workflow rides SHA pins (the estate's freshness law).
+        # The one exemption is the local composite action
+        # (`uses: ./.github/actions/...`): it carries no remote
+        # identity to pin against — its bytes ride the commit itself,
+        # so the tree hash IS its pin, the same integrity law the
+        # evidence manifests enforce. Only a remote ref can drift, so
+        # only a remote ref must carry the @.
         wf_dir = os.path.join(repo_root, ".github", "workflows")
         unpinned = []
         if os.path.isdir(wf_dir):
@@ -106,11 +112,11 @@ def _tree_facts(led: Ledger, repo_root: str) -> None:
                 text = open(os.path.join(wf_dir, name), encoding="utf-8").read()
                 uses = re.findall(r"uses:\s*(\S+)", text)
                 for use in uses:
-                    if "@" not in use:
+                    if "@" not in use and not use.startswith("./"):
                         unpinned.append(f"{name}: {use}")
         (led.pass_row if not unpinned else led.fail_row)(
             "every workflow action rides a SHA pin",
-            f"unpinned: {unpinned[:4]}" if unpinned else "every uses: carries @",
+            f"unpinned: {unpinned[:4]}" if unpinned else "every remote uses: carries @, local actions ride the tree",
         )
 
 
