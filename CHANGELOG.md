@@ -880,6 +880,33 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-depth-cleanup-Z-2 (2026-12-16) — the residue sweep after the hardening and the infra pair
+
+- The fmt residue the SPDX sweep left in the tree's one
+  rustfmt-governed spot: test/cli/version_report_tests.rs's license
+  line assert grew past the 100-column shape when the convention
+  lengthened the string, and check-all's cargo fmt --check refused
+  the tree (the CI catch - the local gate seat that owns this run
+  is the fmt lane, now part of the local battery too). Wrapped to
+  rustfmt's shape; cargo fmt --all --check is clean tree-wide and
+  the release probe's license line stays the contiguous bytes every
+  lane greps (src constant and all three test rows name the same
+  string).
+- The documentation index (docs/README.md) gains the licensing FAQ
+  row - the hardening commit ported the file and the index is the
+  map: one line per file, one claim per file.
+- The residual sweep over the living tree (the dated audit records
+  excluded, history stays as written): zero pr-hygiene references
+  outside the two seats that name it truthfully (the working notes'
+  pointer to the dated audit that recorded it, and the maintenance
+  workflow's supersession note); zero chore/deps-YYYY-MM-DD
+  namespace references in living docs; the CLA/DCO, licensing, and
+  lane references in README, CONTRIBUTING, QA, docs/FAQ,
+  docs/CREDIBILITY, and the docs index each verified against the
+  files and scripts they name (every path exists, every section
+  anchor resolves, the pricing mirror matches the canonical table
+  line-for-line).
+
 ### night-master-infra-1 (2026-12-16) — the dependency lane ships itself (the zejtron machinery, bit-to-bit)
 
 - The weekly lock refresh gains the zero-secret ship lane the

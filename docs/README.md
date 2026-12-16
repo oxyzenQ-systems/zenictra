@@ -43,6 +43,9 @@ index is the map, the files are the territory.
 
 - [FAQ.md](FAQ.md) — the usage question bank: desktop, CI, and
   development.
+- [LICENSING_FAQ.md](LICENSING_FAQ.md) — the licensing question
+  bank: who needs a commercial license, which tier, how the two
+  locks (source license and Marks) open.
 - [GLOSSARY.md](GLOSSARY.md) — the shared vocabulary, defined once.
 - [BRANDING.md](BRANDING.md) — the name law, the marks (the frozen
   master logo among them), the house voice.
