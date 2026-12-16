@@ -370,3 +370,61 @@ fn modes_parse_and_spell() {
     assert_eq!(BubbleMode::Hold.to_string(), "hold");
     assert_eq!(BubbleMode::Tap.as_str(), "tap");
 }
+
+// The rebind lane (night-masterclass-1): the edit mode's key
+// reassignment, pinned pure — the same box and mode, a new key, and
+// honest collisions.
+
+#[test]
+fn rebind_moves_the_key_and_keeps_the_box() {
+    let mut config = Config::parse(
+        "[global]\nopacity = 0.8\n\n[[bubbles]]\nkey = \"a\"\nx = 300\ny = 400\nmode = \
+         \"hold\"\n",
+    )
+    .expect("parses");
+    config.rebind('a', 'b').expect("a free letter rebinds");
+    let bubble = config
+        .bubble_for_key('b')
+        .expect("the bubble answers to b now");
+    assert_eq!((bubble.x, bubble.y), (300, 400));
+    assert_eq!(bubble.mode, BubbleMode::Hold);
+    assert!(
+        config.bubble_for_key('a').is_none(),
+        "the old key no longer answers"
+    );
+    assert!(config.validate().is_ok(), "the rebinding validates");
+}
+
+#[test]
+fn rebind_refuses_a_collision() {
+    let mut config = Config::parse(
+        "[global]\nopacity = 0.8\n\n[[bubbles]]\nkey = \"a\"\nx = 10\ny = 20\nmode = \
+         \"tap\"\n\n[[bubbles]]\nkey = \"b\"\nx = 30\ny = 40\nmode = \"tap\"\n",
+    )
+    .expect("parses");
+    assert!(
+        config.rebind('a', 'b').is_err(),
+        "every key maps to ONE bubble — the collision refuses"
+    );
+    // Nothing moved: both bubbles keep their keys.
+    assert!(config.bubble_for_key('a').is_some());
+    assert!(config.bubble_for_key('b').is_some());
+}
+
+#[test]
+fn rebind_refuses_the_same_key_and_a_stranger() {
+    let mut config = Config::parse(
+        "[global]\nopacity = 0.8\n\n[[bubbles]]\nkey = \"a\"\nx = 10\ny = 20\nmode = \
+         \"tap\"\n",
+    )
+    .expect("parses");
+    assert!(
+        config.rebind('a', 'a').is_err(),
+        "a same-key rebind is a no-op refusal"
+    );
+    assert!(
+        config.rebind('z', 'q').is_err(),
+        "a bubble that is not there refuses"
+    );
+    assert!(config.bubble_for_key('a').is_some(), "nothing changed");
+}

@@ -135,7 +135,7 @@ jobs:
           - name: glyph-laws (the render-domain family)
             args: >-
               --harness ebpf::kani_proofs::proofs::every_letter_glyph_stays_in_the_row_domain
-              --harness ebpf::kani_proofs::proofs::case_folds_to_one_glyph_shape
+              --harness ebpf::kani_proofs::proofs::lowercase_answers_the_lowercase_table
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin

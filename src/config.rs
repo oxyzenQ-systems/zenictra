@@ -4,7 +4,8 @@
 //! The configuration file — the bubbles, their places on screen, and
 //! the look of the overlay. The ONLY persistent runtime state
 //! (the project contract): the player reads it at start, the edit
-//! mode writes it back on every drag release, and nothing else ever
+//! mode writes it back on every carry drop and F8 settle, and
+//! nothing else ever
 //! persists a byte.
 //!
 //! ## The serde law
@@ -29,7 +30,8 @@
 //! file is a hard refusal naming the line — a half-applied config
 //! would place bubbles the owner did not ask for.
 //!
-//! A drag release REGENERATES the file from the in-memory state
+//! A carry drop or an F8 settle REGENERATES the file from the
+//! in-memory state
 //! (deterministic field order, one layout). Hand edits survive as
 //! values, not as comments — keep personal notes in a scratch file,
 //! not in this one.
@@ -47,7 +49,7 @@ pub const MIN_SIZE_PX: i32 = 12;
 pub const MAX_SIZE_PX: i32 = 64;
 
 /// The opacity floor (the owner's spec: 0.1 — never fully invisible,
-/// a bubble you cannot see is a bubble you cannot drag).
+/// a bubble you cannot see is a bubble you cannot carry).
 pub const MIN_OPACITY: f64 = 0.1;
 
 /// The brand purple, hex (the default gradient start — the owner's
@@ -215,7 +217,7 @@ pub enum ConfigError {
     Parse { line: usize, detail: String },
     /// The file parsed but names an impossible configuration.
     Validate(String),
-    /// The file could not be written back (drag save, first-run
+    /// The file could not be written back (carry save, first-run
     /// plant).
     Write(String),
     /// No home directory is knowable — the config path cannot be
@@ -648,14 +650,14 @@ impl Config {
         self.bubbles.iter().find(|b| b.key == key)
     }
 
-    /// The bubble a keycode's letter maps to, mutably (the drag lane
+    /// The bubble a keycode's letter maps to, mutably (the carry lane
     /// moves the live copy before the save).
     pub fn bubble_for_key_mut(&mut self, key: char) -> Option<&mut Bubble> {
         self.bubbles.iter_mut().find(|b| b.key == key)
     }
 
-    /// Move one bubble and remember it — the drag-release write. The
-    /// caller saves (a drag release is exactly one save).
+    /// Move one bubble and remember it — the carry-drop write. The
+    /// caller saves (a carry drop is exactly one save).
     pub fn set_position(&mut self, key: char, x: i32, y: i32) -> bool {
         match self.bubble_for_key_mut(key) {
             Some(bubble) => {
@@ -664,6 +666,36 @@ impl Config {
                 true
             }
             None => false,
+        }
+    }
+
+    /// Rebind one bubble to a new key (the edit mode's rebind lane,
+    /// night-masterclass-1): the bubble keyed `from` becomes keyed
+    /// `to` — the same box, the same mode, the new letter's glyph.
+    /// A collision refuses honestly (another bubble already answers
+    /// to `to`: every key maps to ONE bubble, the validation law);
+    /// a same-key rebind is a no-op refusal the caller prints
+    /// before ever calling here. The caller saves.
+    pub fn rebind(&mut self, from: char, to: char) -> Result<(), ConfigError> {
+        if from == to {
+            return Err(ConfigError::Validate(format!(
+                "bubble '{from}' already answers to '{to}'"
+            )));
+        }
+        if self.bubble_for_key(to).is_some() {
+            return Err(ConfigError::Validate(format!(
+                "key '{to}' is already bound — every key maps to ONE bubble; rebind the \
+                 other bubble first or pick a free letter"
+            )));
+        }
+        match self.bubble_for_key_mut(from) {
+            Some(bubble) => {
+                bubble.key = to;
+                Ok(())
+            }
+            None => Err(ConfigError::Validate(format!(
+                "bubble '{from}' is not in this configuration"
+            ))),
         }
     }
 }

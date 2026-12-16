@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  Macro automation for Linux on Wayland, decided in the kernel. A passive eBPF input tap hears every keystroke; a floating layer-shell field of draggable bubbles turns each bound key into a click at screen coordinates through one virtual pointer. Personal tool, not a product.
+  Macro automation for Linux on Wayland, decided in the kernel. A passive eBPF input tap hears every keystroke; a floating layer-shell field of carryable bubbles (double-click grabs, click drops, a letter rebinds) turns each bound key into a click at the bubble's center through one virtual pointer. Personal tool, not a product.
 </p>
 
 <div align="center">
@@ -60,7 +60,8 @@ The locked decisions every milestone builds against:
   (scripts/gates/check-dep-bans.sh).
 - The config file (`~/.config/zenictra/zenictra.toml`) is the only
   persistent runtime state: hand-editable bubbles (key, place,
-  tap/hold) and the look; a drag release regenerates it. Nothing
+  tap/hold) and the look; a carry drop or an F8 settle regenerates
+  it. Nothing
   else ever writes a byte.
 - Tap filter (M2): `EV_KEY` press AND release, A-Z and F8 — a hold
   bubble needs both halves; autorepeat (2) dies in the kernel.
@@ -231,18 +232,23 @@ foreground. From there:
   never loses a click to the overlay.
 - **Edit mode (F8)** — the input region swaps to the bubbles' own
   boxes (the rest of the desktop stays clickable — editing never
-  blocks the session), the rings brighten, and a bubble pressed and
-  HELD with the pointer drags; releasing the button drops it and
-  saves the new coordinates straight into the config file
-  (deterministically regenerated — hand edits survive as values,
-  comments do not survive a drag-save). A bare double-click holds
-  nothing and moves nothing — the entry print announces the law:
-  press and HOLD, move, release. Mid-drag the button's implicit grab
-  keeps the bubble following the pointer wherever it goes. Letters
-  are silent while the mode is up — the drag lane owns the pointer
-  (a letter press there would teleport the virtual pointer onto the
-  bubble and the two pointers would fight). F8 again returns to play
-  mode and the empty click-through region comes back.
+  blocks the session) and the rings brighten. The grab law: a
+  DOUBLE-CLICK on a bubble attaches it to the cursor — it follows
+  the pointer wherever it goes (the whole output turns into the
+  input region while one is carried, so a carried bubble never
+  escapes); a CLICK drops it exactly where the pointer is, and it
+  stays put; the drop saves the new coordinates straight into the
+  config file (deterministically regenerated — hand edits survive as
+  values, comments do not survive a drag-save). A letter press while
+  the mode is up REBINDS the selected bubble (double-click `a`, press
+  `b`, and the bubble `a` becomes `b` — same place, same mode, the
+  lowercase `b` glyph; a collision refuses honestly: every key maps
+  to one bubble). F8 again settles the session — anything still
+  carried parks where it stands, every carry and rebind persists,
+  and the empty click-through region comes back. The injection lane
+  is silent while the mode is up (a letter press there would
+  otherwise teleport the virtual pointer onto the bubble and the two
+  pointers would fight).
 - Ctrl+C or `off` (from another terminal) stops the player — every
   exit path closes the gate and clears the player pid slot,
   including a display-server disconnect. A second `on` while a
@@ -356,7 +362,8 @@ stay in the run log or the Security tab — never in a claim.
   hold mode has both halves.
 - M2 — DONE: the configurable bubbles (the serde-free TOML config,
   up to 100, tap/hold modes, the purple gradient at the configured
-  opacity) and the edit mode — F8 flips it, a drag release persists
+  opacity) and the edit mode — F8 flips it, a carry drop or an F8
+  settle persists
   the coordinates into the config file (the only persistent runtime
   state).
 - M3 — candidates, deliberately uncommitted: a per-bubble size

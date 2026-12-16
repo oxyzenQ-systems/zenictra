@@ -121,7 +121,7 @@ fn press_brightens_the_fill() {
 }
 
 #[test]
-fn the_grabbed_bubble_wears_the_white_ring() {
+fn the_carried_bubble_wears_the_white_ring() {
     let (mut pixels_a, w, h) = canvas();
     let (mut pixels_b, _, _) = canvas();
     let bubbles = [bubble('a', 0, 0)];
@@ -237,19 +237,26 @@ fn clamp_pos_keeps_bubbles_on_screen() {
 }
 
 // The input-region law (night-input-ratchet-1, then
-// night-edit-region-1): the region helper is mode-aware. The first
-// edit trip wrote the whole output on BOTH transitions — play never
-// regained its click-through, and window switching stayed dead until
-// the player died. The branch lives in the pure helper now, pinned
-// both ways; the edit side is exactly the bubbles' own boxes, so
-// editing never blocks the desktop.
+// night-edit-region-1, then night-masterclass-1): the region helper
+// is mode- and carry-aware. The first edit trip wrote the whole
+// output on BOTH transitions — play never regained its click-through,
+// and window switching stayed dead until the player died. The branch
+// lives in the pure helper now, pinned every way; the edit side is
+// exactly the bubbles' own boxes while nothing is carried, and the
+// WHOLE output while one is (the owner's grab law: a carried bubble
+// must never escape the cursor), so editing never blocks the desktop
+// except for the one bubble in hand.
 
 #[test]
 fn the_play_region_is_empty() {
     let bubbles = [bubble('a', 10, 20), bubble('b', 100, 200)];
     assert!(
-        input_rects(false, &bubbles, 48).is_empty(),
+        input_rects(false, &bubbles, 48, 1280, 720, false).is_empty(),
         "play mode: every click falls through — the empty region"
+    );
+    assert!(
+        input_rects(false, &bubbles, 48, 1280, 720, true).is_empty(),
+        "play mode ignores the carry state — the carry only exists in edit mode"
     );
 }
 
@@ -257,17 +264,68 @@ fn the_play_region_is_empty() {
 fn the_edit_region_is_exactly_the_bubbles() {
     let bubbles = [bubble('a', 10, 20), bubble('b', 100, 200)];
     assert_eq!(
-        input_rects(true, &bubbles, 48),
+        input_rects(true, &bubbles, 48, 1280, 720, false),
         vec![(10, 20, 48, 48), (100, 200, 48, 48)],
-        "edit mode: the bubbles' own boxes, nothing else — the rest of \
-         the screen stays with the windows below"
+        "edit mode, nothing carried: the bubbles' own boxes, nothing \
+         else — the rest of the screen stays with the windows below"
     );
     assert_eq!(
-        input_rects(true, &[], 48),
+        input_rects(true, &[], 48, 1280, 720, false),
         Vec::<(i32, i32, i32, i32)>::new(),
         "no bubbles, no input region — even the edit mode stays \
          click-through"
     );
+}
+
+#[test]
+fn the_carry_region_is_the_whole_output() {
+    let bubbles = [bubble('a', 10, 20)];
+    assert_eq!(
+        input_rects(true, &bubbles, 48, 1280, 720, true),
+        vec![(0, 0, 1280, 720)],
+        "a carried bubble owns the whole output's input — it follows \
+         the cursor wherever the pointer goes, never escapes"
+    );
+}
+
+#[test]
+fn the_double_click_law() {
+    // The pure verdict: a second press on the SAME bubble inside the
+    // window attaches it; different bubbles, a first press only, or a
+    // lapsed window never do.
+    assert!(
+        is_double_click(Some('a'), Some('a'), true),
+        "second press on the same bubble, inside the window"
+    );
+    assert!(
+        !is_double_click(None, Some('a'), true),
+        "a first press is never a double-click"
+    );
+    assert!(
+        !is_double_click(Some('a'), Some('a'), false),
+        "a lapsed window is two singles"
+    );
+    assert!(
+        !is_double_click(Some('a'), Some('b'), true),
+        "presses on two different bubbles are two singles"
+    );
+    assert!(
+        !is_double_click(Some('a'), None, true),
+        "a press and a miss are not a double-click"
+    );
+}
+
+#[test]
+fn the_click_center_law() {
+    // The injection's aim point is the bubble's CENTER, not its
+    // corner — the owner aims with the visible circle.
+    assert_eq!(click_center(300, 400, 48), (324, 424));
+    assert_eq!(click_center(0, 0, 12), (6, 6));
+    assert_eq!(click_center(700, 300, 48), (724, 324));
+    // Odd sizes: integer center, always inside the box.
+    let (cx, cy) = click_center(0, 0, 13);
+    assert_eq!((cx, cy), (6, 6));
+    assert!(cx < 13 && cy < 13);
 }
 
 #[test]

@@ -376,10 +376,13 @@ def _tap_row(ledger: Ledger, node: str) -> None:
                 keyboard.press(KEY_Q)
             events = reader.collect(EVENT_WINDOW_S)[start:]
             motion = PointerReader.motion(events)
-            if motion != (700, 300):
+            # The click-center law (night-masterclass-1): the aim
+            # point is the bubble's CENTER (724, 324) — the corner
+            # (700, 300) missed the owner's X button by half a bubble.
+            if motion != (724, 324):
                 ledger.fail_row(
                     "a tap bubble clicks at its coordinates",
-                    f"the motion to the bubble never landed (got {motion}) — "
+                    f"the motion to the bubble's center never landed (got {motion}) — "
                     f"events: {_summarize(events)}",
                 )
                 return
@@ -391,8 +394,8 @@ def _tap_row(ledger: Ledger, node: str) -> None:
                 return
             ledger.pass_row(
                 "a tap bubble clicks at its coordinates",
-                "'q' keydown -> ABS(700, 300) + BTN_LEFT 1 -> 0, read back from the "
-                "virtual pointer's evdev node",
+                "'q' keydown -> ABS(724, 324) — the bubble's CENTER — + BTN_LEFT 1 -> 0, "
+                "read back from the virtual pointer's evdev node",
             )
         finally:
             reader.close()
@@ -415,10 +418,10 @@ def _hold_row(ledger: Ledger, node: str) -> None:
                         f"events: {_summarize(events)}",
                     )
                     return
-                if PointerReader.motion(events) != (300, 400):
+                if PointerReader.motion(events) != (324, 424):
                     ledger.fail_row(
                         "a hold bubble holds while the key is down",
-                        f"the motion to the bubble never landed — events: "
+                        f"the motion to the bubble's center never landed — events: "
                         f"{_summarize(events)}",
                     )
                     return

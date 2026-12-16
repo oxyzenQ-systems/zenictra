@@ -4,12 +4,14 @@
 //! The player — the M2 orchestration core: observed key events flow
 //! from the kernel ring buffer into the scene (press feedback) and
 //! into the virtual pointer (the injection lane — tap and hold at
-//! the bubble's coordinates); F8 toggles the edit mode; a drag
-//! release persists the bubble's new home into the config file.
-//! While the edit mode is up the injection lane is silent — the
-//! drag lane owns the pointer; a letter press there would teleport
-//! the virtual pointer onto the bubble and the two pointers would
-//! fight.
+//! the bubble's CENTER); F8 toggles the edit mode (in: double-click
+//! attaches a bubble to the cursor, a click drops it, a letter press
+//! rebinds the selected bubble; out: the settle lane persists every
+//! carry and rebind). While the edit mode is up the injection lane
+//! is silent — the carry lane owns the pointer; a letter press there
+//! rebinds instead of injecting (a press would otherwise teleport
+//! the absolute pointer onto the bubble and the two pointers would
+//! fight).
 //!
 //! The loop (the zylaxion bridge shape, plus the compositor socket):
 //! block in a FOREVER poll(2) over [the ring fd, the signal wake
@@ -292,7 +294,7 @@ fn poll_loop(
             }
         }
 
-        // The drag lane's output: every completed drop persists to
+        // The carry lane's output: every completed drop persists to
         // the config file (the ONLY write the player ever makes).
         persist_drops(session);
 
@@ -362,7 +364,7 @@ fn poll_loop(
                     }
                 }
                 // The compositor slot: configure/closed/pointer events
-                // (a drag's motion stream rides this slot). The wake
+                // (a carry's motion stream rides this slot). The wake
                 // slot above may have fired in the same poll — this
                 // read is independent of it.
                 if fds[wl_idx]
@@ -372,7 +374,7 @@ fn poll_loop(
                 {
                     return ExitReason::DisplayGone;
                 }
-                // A pointer wake may have completed a drag — persist
+                // A pointer wake may have completed a carry — persist
                 // it before the next block.
                 persist_drops(session);
                 // The ring slot (index 0) — the loop top drains it.
@@ -398,12 +400,12 @@ fn poll_loop(
 /// and the handler only carries the IO. The laws:
 /// - a letter outside the edit mode is the injection lane (the down
 ///   half injects, the up half releases the hold),
-/// - a letter INSIDE the edit mode is silence: a press there would
-///   teleport the absolute pointer onto the bubble and the drag
-///   lane would grab it — the phantom-drag crossfire (every letter
-///   press while editing became a phantom drag-and-save, and a
-///   hold-keyup fired a phantom release that could drop a real
-///   drag mid-flight),
+/// - a letter INSIDE the edit mode is the rebind lane (the owner's
+///   night-masterclass-1 law: press `b` while a bubble is selected
+///   and that bubble becomes `b`) — a press there would otherwise
+///   teleport the absolute pointer onto the bubble and the carry
+///   lane would grab it (the phantom-drag crossfire the old
+///   silence law was written against; rebind injects nothing),
 /// - F8 toggles on the down edge only; the release and the
 ///   autorepeat are silence (the observed domain by design,
 ///   `src/ebpf/filter.rs`) — never a drift mark,
@@ -412,6 +414,9 @@ fn poll_loop(
 enum KeyLane {
     /// The injection lane (a letter's down/up halves in play mode).
     Inject,
+    /// The rebind lane (a letter's down half in edit mode, when a
+    /// bubble is selected for rebinding).
+    Rebind,
     /// The event is heard but drives nothing.
     Silent,
     /// The edit-mode toggle (F8, down edge).
@@ -424,7 +429,12 @@ enum KeyLane {
 fn lane_for(edit_mode: bool, is_letter: bool, is_f8: bool, value: u32) -> KeyLane {
     if is_letter {
         if edit_mode {
-            return KeyLane::Silent;
+            return match value {
+                // The down half rides the rebind lane; the up half
+                // and autorepeat are silence (a rebind is one press).
+                1 => KeyLane::Rebind,
+                _ => KeyLane::Silent,
+            };
         }
         return match value {
             // The down and the up halves both ride the injection
@@ -474,14 +484,15 @@ fn handle_key_event(
         KeyLane::Toggle => {
             // The edit-mode toggle, down edge only. Edit mode flips
             // the input region (play: click-through; edit: the
-            // bubbles' own boxes drag) and brightens the rings.
+            // bubbles' own boxes attach and carry) and brightens the
+            // rings.
             session.edit_mode = !session.edit_mode;
             if session.edit_mode {
-                // The drag law, announced where the session already
-                // speaks: press on the bubble, keep the button down,
-                // move anywhere, release to drop. A bare double-click
-                // holds nothing and moves nothing; the live session
-                // hit exactly that. The hint prints BEFORE the mode
+                // The grab law, announced where the session already
+                // speaks: double-click a bubble to attach it to the
+                // cursor, click anywhere to drop it there, press a
+                // letter to rebind the selected bubble, F8 to save and
+                // return to play. The hint prints BEFORE the mode
                 // marker on purpose: the marker must stay the
                 // toggle's LAST print — the proof battery's marker
                 // reader keeps a 16-char tail of the stdout stream,
@@ -492,8 +503,9 @@ fn handle_key_event(
                 // mode, and the burst below it went silent under the
                 // edit lane).
                 println!(
-                    "zenictra: edit mode — press and HOLD a bubble to drag it, release to \
-                     drop; F8 back to play"
+                    "zenictra: edit mode — double-click a bubble to grab it (it follows the \
+                     cursor), click to drop it, press a letter to rebind the selected bubble, \
+                     F8 saves and returns to play"
                 );
                 let _ = std::io::stdout().flush();
             }
@@ -503,16 +515,70 @@ fn handle_key_event(
                 // The held button must not survive into the edit
                 // lane: the play-mode click completes honestly (the
                 // release lands in click-through, on the app it was
-                // pressed on), and the drag lane receives a clean
+                // pressed on), and the carry lane receives a clean
                 // pointer — a held virtual button would fight every
-                // drag.
+                // carry.
                 if let Err(e) = session.injector.release() {
                     eprintln!("zenictra: the hold release on entering edit failed: {e}");
                 }
                 session.held.clear();
             }
+            if !session.edit_mode {
+                // Leaving the edit mode is the settle lane: a bubble
+                // still mid-carry parks where it stands and its
+                // settled place joins the drops the loop-top persists
+                // (the owner's law — F8 saves), and any pending
+                // rebind edits land in the config file in the same
+                // settle write.
+                session.scene.settle_carry();
+                persist_drops(session);
+                match session.config.save() {
+                    Ok(()) => println!("\nzenictra: the edit session saved"),
+                    Err(e) => eprintln!(
+                        "\nzenictra: the edit-session save failed: {e} — the changes stay \
+                         for this session only"
+                    ),
+                }
+            }
             session.scene.set_edit(session.edit_mode)?;
             Ok(())
+        }
+        KeyLane::Rebind => {
+            // lane_for guarantees: a letter, inside the edit mode,
+            // value 1 (the down edge — pinned by the lane tests).
+            let letter = letter.expect("the rebind lane implies a letter");
+            // The rebind target: the carried bubble, else the last
+            // clicked one inside its window. No selection: the honest
+            // hint, not a phantom rebind of whatever came last.
+            let Some(target) = session.scene.selected_key() else {
+                println!("\nzenictra: press a bubble first — the rebind needs a selected bubble");
+                let _ = std::io::stdout().flush();
+                return Ok(());
+            };
+            if target == letter {
+                println!("\nzenictra: bubble '{target}' already answers to '{letter}'");
+                let _ = std::io::stdout().flush();
+                return Ok(());
+            }
+            match session.config.rebind(target, letter) {
+                Ok(()) => {
+                    println!("\nzenictra: bubble '{target}' is now bound to '{letter}'");
+                    let _ = std::io::stdout().flush();
+                    // The scene's live bubble list follows the config:
+                    // the next repaint renders the new letter (the
+                    // glyph) at the same place. A scene failure here is
+                    // the shutdown lane like every other scene write.
+                    session.scene.rekey_bubble(target, letter)?;
+                    Ok(())
+                }
+                Err(e) => {
+                    // A collision (another bubble already answers to
+                    // the letter) refuses without touching anything.
+                    println!("\nzenictra: {e}");
+                    let _ = std::io::stdout().flush();
+                    Ok(())
+                }
+            }
         }
         KeyLane::Inject => {
             // lane_for guarantees: a letter, outside the edit mode,
@@ -520,15 +586,26 @@ fn handle_key_event(
             let letter = letter.expect("the inject lane implies a letter");
             if value == 1 {
                 // The down half: the injection plus the press feedback.
+                // The click lands at the bubble's CENTER (the
+                // click-center law, night-masterclass-1): the owner
+                // aims with the visible circle — a corner click missed
+                // the X button by half the bubble, the center click
+                // lands where the eye aims.
                 print!("{letter}");
                 let _ = std::io::stdout().flush();
                 if let Some(bubble) = session.config.bubble_for_key(letter) {
-                    let (x, y) = (bubble.x, bubble.y);
+                    let (cx, cy) = crate::overlay::scene::click_center(
+                        bubble.x,
+                        bubble.y,
+                        session.config.global.size_px,
+                    );
                     let result = match bubble.mode {
-                        crate::config::BubbleMode::Tap => session.injector.tap(x, y),
-                        crate::config::BubbleMode::Hold => session.injector.press(x, y).map(|()| {
-                            session.held.insert(letter);
-                        }),
+                        crate::config::BubbleMode::Tap => session.injector.tap(cx, cy),
+                        crate::config::BubbleMode::Hold => {
+                            session.injector.press(cx, cy).map(|()| {
+                                session.held.insert(letter);
+                            })
+                        }
                     };
                     if let Err(e) = result {
                         // Not a shutdown lane: the write hiccup names
@@ -558,7 +635,7 @@ fn handle_key_event(
     }
 }
 
-/// Persist the completed drags: the scene hands out (key, x, y)
+/// Persist the completed carries: the scene hands out (key, x, y)
 /// drops, the config takes the positions, the file is regenerated.
 /// A failed save is not fatal — the live session keeps the new
 /// position; the file keeps the old one, and the refusal names it.

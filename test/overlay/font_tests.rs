@@ -16,9 +16,16 @@ fn every_letter_answers_a_glyph() {
 }
 
 #[test]
-fn case_folds_to_the_same_glyph() {
-    assert_eq!(glyph('a'), glyph('A'));
-    assert_eq!(glyph('z'), glyph('Z'));
+fn lowercase_answers_the_lowercase_table() {
+    // night-masterclass-1: a bubble bound to `b` renders the
+    // LOWERCASE shape — the owner's UX law. Case no longer folds.
+    for c in 'a'..='z' {
+        assert_ne!(
+            glyph(c),
+            glyph(c.to_ascii_uppercase()),
+            "{c} must render its lowercase shape, not the uppercase one"
+        );
+    }
 }
 
 #[test]
@@ -40,15 +47,37 @@ fn every_glyph_is_non_empty_and_in_domain() {
             assert_eq!(row & !0b01_1111, 0, "{c} has a row wider than 5 bits");
         }
     }
+    for c in 'a'..='z' {
+        let g = glyph(c).expect("covered by the first test");
+        let lit: u32 = g.iter().map(|row| row.count_ones()).sum();
+        assert!(lit > 0, "lowercase {c} renders nothing");
+        for row in g {
+            assert_eq!(
+                row & !0b01_1111,
+                0,
+                "lowercase {c} has a row wider than 5 bits"
+            );
+        }
+    }
 }
 
 #[test]
 fn the_glyphs_are_pairwise_distinct() {
     // 26 letters must not collapse onto fewer shapes (a copy-paste
-    // error in the table would fail here).
-    let mut seen = std::collections::HashSet::new();
-    for c in 'A'..='Z' {
-        assert!(seen.insert(glyph(c).unwrap()), "{c} duplicates a glyph");
+    // error in the table would fail here) — both tables.
+    for table in ["uppercase", "lowercase"] {
+        let range = if table == "uppercase" {
+            'A'..='Z'
+        } else {
+            'a'..='z'
+        };
+        let mut seen = std::collections::HashSet::new();
+        for c in range {
+            assert!(
+                seen.insert(glyph(c).unwrap()),
+                "{table} {c} duplicates a glyph"
+            );
+        }
+        assert_eq!(seen.len(), 26, "{table} table collapsed");
     }
-    assert_eq!(seen.len(), 26);
 }

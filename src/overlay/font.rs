@@ -7,7 +7,10 @@
 //!
 //! The glyphs are the classic public-domain 5x7 letter shapes,
 //! hand-checked row by row; the test tree pins that every letter is
-//! present, non-empty, and uses only the 5-bit row domain.
+//! present, non-empty, uses only the 5-bit row domain, and that the
+//! LOWERCASE table is what the lowercase letters answer — the
+//! bubbles print lowercase (the masterclass UX law: the config's
+//! keys are lowercase, the glyph is lowercase, nothing shouts).
 
 /// The glyph width of the embedded font, in pixels.
 pub const GLYPH_W: u32 = 5;
@@ -16,42 +19,22 @@ pub const GLYPH_W: u32 = 5;
 pub const GLYPH_H: u32 = 7;
 
 /// The letter `c` as 7 row bytes (the low 5 bits of each byte are
-/// the row, MSB left). Lowercase and uppercase both answer the
-/// uppercase glyph; everything else answers `None`.
+/// the row, MSB left). LOWERCASE letters answer the lowercase glyph
+/// table (night-masterclass-1: the owner's UX law — a bubble bound
+/// to `b` shows `b`, not `B`); uppercase letters still answer the
+/// classic shapes so the table stays reachable, but nothing in the
+/// product renders uppercase anymore. Everything else answers
+/// `None`.
 pub fn glyph(c: char) -> Option<[u8; 7]> {
     let index = match c {
-        'a' | 'A' => 0,
-        'b' | 'B' => 1,
-        'c' | 'C' => 2,
-        'd' | 'D' => 3,
-        'e' | 'E' => 4,
-        'f' | 'F' => 5,
-        'g' | 'G' => 6,
-        'h' | 'H' => 7,
-        'i' | 'I' => 8,
-        'j' | 'J' => 9,
-        'k' | 'K' => 10,
-        'l' | 'L' => 11,
-        'm' | 'M' => 12,
-        'n' | 'N' => 13,
-        'o' | 'O' => 14,
-        'p' | 'P' => 15,
-        'q' | 'Q' => 16,
-        'r' | 'R' => 17,
-        's' | 'S' => 18,
-        't' | 'T' => 19,
-        'u' | 'U' => 20,
-        'v' | 'V' => 21,
-        'w' | 'W' => 22,
-        'x' | 'X' => 23,
-        'y' | 'Y' => 24,
-        'z' | 'Z' => 25,
+        'a'..='z' => return Some(LOWERCASE[c as usize - 'a' as usize]),
+        'A'..='Z' => c as usize - 'A' as usize,
         _ => return None,
     };
     Some(GLYPHS[index])
 }
 
-/// The 26 glyphs, row-major, MSB left, low 5 bits per row.
+/// The 26 UPPERCASE glyphs, row-major, MSB left, low 5 bits per row.
 const GLYPHS: [[u8; 7]; 26] = [
     // A
     [
@@ -156,6 +139,121 @@ const GLYPHS: [[u8; 7]; 26] = [
     // Z
     [
         0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0b11111,
+    ],
+];
+
+/// The 26 LOWERCASE glyphs, row-major, MSB left, low 5 bits per row
+/// (night-masterclass-1). The classic public-domain 5x7 lowercase
+/// shapes, hand-checked row by row: descenders (g, j, p, q, y) ride
+/// the full 7 rows, ascenders (b, d, f, h, k, l) top out at row 0,
+/// and the x-height letters leave rows 0-1 blank so the visual
+/// baseline reads. The test tree pins presence, non-emptiness, the
+/// 5-bit domain, pairwise distinctness, and that lowercase answers
+/// THIS table (not the uppercase one).
+const LOWERCASE: [[u8; 7]; 26] = [
+    // a
+    [
+        0b00000, 0b00000, 0b01110, 0b00001, 0b01111, 0b10001, 0b01111,
+    ],
+    // b
+    [
+        0b10000, 0b10000, 0b11100, 0b10010, 0b10010, 0b10010, 0b11100,
+    ],
+    // c
+    [
+        0b00000, 0b00000, 0b01110, 0b10001, 0b10000, 0b10001, 0b01110,
+    ],
+    // d
+    [
+        0b00001, 0b00001, 0b01111, 0b10001, 0b10001, 0b10001, 0b01111,
+    ],
+    // e
+    [
+        0b00000, 0b00000, 0b01110, 0b10001, 0b11111, 0b10000, 0b01110,
+    ],
+    // f
+    [
+        0b00110, 0b01001, 0b01000, 0b11100, 0b01000, 0b01000, 0b01000,
+    ],
+    // g
+    [
+        0b00000, 0b01111, 0b10001, 0b10001, 0b01111, 0b00001, 0b01110,
+    ],
+    // h
+    [
+        0b10000, 0b10000, 0b11100, 0b10010, 0b10010, 0b10010, 0b10010,
+    ],
+    // i
+    [
+        0b00100, 0b00000, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100,
+    ],
+    // j
+    [
+        0b00010, 0b00000, 0b00010, 0b00010, 0b00010, 0b10010, 0b01100,
+    ],
+    // k
+    [
+        0b10000, 0b10000, 0b10010, 0b10100, 0b11000, 0b10100, 0b10010,
+    ],
+    // l
+    [
+        0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100,
+    ],
+    // m
+    [
+        0b00000, 0b00000, 0b11110, 0b10101, 0b10101, 0b10101, 0b10101,
+    ],
+    // n
+    [
+        0b00000, 0b00000, 0b11100, 0b10010, 0b10010, 0b10010, 0b10010,
+    ],
+    // o
+    [
+        0b00000, 0b00000, 0b01110, 0b10001, 0b10001, 0b10001, 0b01110,
+    ],
+    // p
+    [
+        0b00000, 0b11100, 0b10010, 0b10010, 0b11100, 0b10000, 0b10000,
+    ],
+    // q
+    [
+        0b00000, 0b01111, 0b10001, 0b10001, 0b01111, 0b00001, 0b00001,
+    ],
+    // r
+    [
+        0b00000, 0b00000, 0b10110, 0b11001, 0b10000, 0b10000, 0b10000,
+    ],
+    // s
+    [
+        0b00000, 0b00000, 0b01111, 0b10000, 0b01110, 0b00001, 0b11110,
+    ],
+    // t
+    [
+        0b01000, 0b01000, 0b11100, 0b01000, 0b01000, 0b01001, 0b00110,
+    ],
+    // u
+    [
+        0b00000, 0b00000, 0b10010, 0b10010, 0b10010, 0b10011, 0b01101,
+    ],
+    // v
+    [
+        0b00000, 0b00000, 0b10001, 0b10001, 0b10001, 0b01010, 0b00100,
+    ],
+    // w
+    [
+        0b00000, 0b00000, 0b10001, 0b10101, 0b10101, 0b10101, 0b01010,
+    ],
+    // x
+    [
+        0b00000, 0b00000, 0b10010, 0b10010, 0b01100, 0b10010, 0b10010,
+    ],
+    // y
+    [
+        0b00000, 0b10010, 0b10010, 0b10010, 0b01110, 0b00010, 0b11100,
+    ],
+    // z
+    [
+        0b00000, 0b00000, 0b11111, 0b00010, 0b00100, 0b01000, 0b11111,
     ],
 ];
 

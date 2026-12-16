@@ -11,18 +11,21 @@
 //! same lane the KDE panels use), `exclusive_zone(-1)`, keyboard
 //! interactivity off, and — in play mode — an EMPTY input region so
 //! clicks pass through to whatever is below. The edit mode swaps the
-//! region to the bubbles' own boxes: the bubbles drag and the rest
-//! of the desktop stays clickable — the overlay never blocks the
-//! session in either mode.
+//! region to the bubbles' own boxes (the whole output while one is
+//! carried): the bubbles attach, carry, and drop, and the rest of the
+//! desktop stays clickable — the overlay never blocks the session in
+//! either mode.
 //!
 //! Layout:
 //! - [`protocol`] — the generated `zwlr_layer_shell_v1` bindings (the
 //!   vendored protocol XML lives in third_party/).
-//! - [`font`] — the embedded 5x7 letter glyphs (A-Z), no font
-//!   dependency.
+//! - [`font`] — the embedded 5x7 letter glyphs (lowercase a-z and
+//!   uppercase A-Z, the lowercase table is what the bubbles render),
+//!   no font dependency.
 //! - [`scene`] — the scene: every configured bubble on ONE surface,
 //!   the purple gradient, the input-region modes, and the pointer
-//!   drag lane — the product renderer the player drives.
+//!   carry lane (double-click attaches, click drops) — the product
+//!   renderer the player drives.
 
 pub mod font;
 pub mod protocol;

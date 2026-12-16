@@ -19,7 +19,8 @@
 //! - the drift law: the filter's domain and the keys table agree —
 //!   every observed keycode names a letter and every letter renders;
 //! - the glyph law: every letter glyph stays inside the 5-bit row
-//!   domain, is non-empty, and case folds to one shape.
+//!   domain, is non-empty, and the two case tables are DISTINCT
+//!   (lowercase answers the lowercase table - night-masterclass-1).
 //!
 //! The harnesses run under `cargo kani` (.github/workflows/kani.yml);
 //! they compile under nothing else — `cfg(kani)` keeps them invisible
@@ -265,38 +266,51 @@ mod proofs {
         }
     }
 
-    /// The glyph law: every uppercase letter renders a non-empty
-    /// glyph whose rows stay inside the 5-bit row domain, the row
-    /// count is the documented GLYPH_H, and the width constant
-    /// carries the 5-bit contract the renderer shifts by.
+    /// The glyph law: every letter in EITHER case renders a
+    /// non-empty glyph whose rows stay inside the 5-bit row domain,
+    /// the row count is the documented GLYPH_H, and the width
+    /// constant carries the 5-bit contract the renderer shifts by.
     #[kani::proof]
     fn every_letter_glyph_stays_in_the_row_domain() {
         let index: u8 = kani::any();
         kani::assume(index < 26);
-        let letter = (b'A' + index) as char;
-        let rows = glyph(letter).expect("every A-Z letter renders");
-        assert_eq!(rows.len(), GLYPH_H as usize);
-        let mut non_empty = false;
-        for row in rows {
-            assert!(
-                row < (1u8 << GLYPH_W),
-                "a glyph row escaped the 5-bit domain"
-            );
-            if row != 0 {
-                non_empty = true;
+        let upper = (b'A' + index) as char;
+        let lower = (b'a' + index) as char;
+        for letter in [upper, lower] {
+            let rows = glyph(letter).expect("every letter renders");
+            assert_eq!(rows.len(), GLYPH_H as usize);
+            let mut non_empty = false;
+            for row in rows {
+                assert!(
+                    row < (1u8 << GLYPH_W),
+                    "a glyph row escaped the 5-bit domain"
+                );
+                if row != 0 {
+                    non_empty = true;
+                }
             }
+            assert!(non_empty, "a letter glyph rendered empty");
         }
-        assert!(non_empty, "a letter glyph rendered empty");
     }
 
-    /// The case-fold law: lowercase and uppercase fold to ONE glyph —
-    /// the renderer never carries two letter shapes per letter.
+    /// The case law (night-masterclass-1): lowercase answers the
+    /// lowercase table — the fold is gone, the bubble bound to `b`
+    /// renders the lowercase `b` shape. The two tables are
+    /// distinct for every letter (a copy-paste collapse of either
+    /// table onto the other fails here).
     #[kani::proof]
-    fn case_folds_to_one_glyph_shape() {
+    fn lowercase_answers_the_lowercase_table() {
         let index: u8 = kani::any();
         kani::assume(index < 26);
         let upper = (b'A' + index) as char;
         let lower = (b'a' + index) as char;
-        assert_eq!(glyph(upper), glyph(lower));
+        assert_ne!(
+            glyph(upper),
+            glyph(lower),
+            "case folded - the lowercase table collapsed onto the uppercase one"
+        );
+        // Both are non-empty 5-bit shapes (the domain law above owns
+        // the full walk; this row pins the table identity only).
+        assert!(glyph(lower).is_some());
     }
 }

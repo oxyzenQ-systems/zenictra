@@ -20,16 +20,17 @@
 //! 4. render every configured bubble from the config at its pixel
 //!    coordinates — the purple gradient (the brand), the shared
 //!    opacity, the letter in the middle;
-//! 5. repaint on state changes (presses, drags, edit flips); the
+//! 5. repaint on state changes (presses, carries, edit flips); the
 //!    idle frame costs nothing (the buffer only rewrites on change,
 //!    and the player's poll loop is the only driver).
 //!
 //! This module knows nothing about eBPF, persistence, or the
-//! injection lane. The edit-mode pointer lane hands completed drags
+//! injection lane. The edit-mode pointer lane hands completed carries
 //! out as drops — `(key, x, y)` tuples the caller persists.
 
 use std::collections::BTreeSet;
 use std::os::fd::{AsFd as _, AsRawFd as _, BorrowedFd, FromRawFd as _, OwnedFd};
+use std::sync::OnceLock;
 
 use wayland_client::globals::{GlobalList, GlobalListContents, registry_queue_init};
 use wayland_client::protocol::{
@@ -128,7 +129,7 @@ pub struct SceneStyle {
 ///
 /// The bubbles are the config's own type: key, place, mode. `pressed`
 /// names the keys currently held down (the visual feedback), and
-/// `grabbed` names the key mid-drag (the white ring).
+/// `carried` names the key mid-carry (the white ring).
 pub fn render_scene(
     pixels: &mut [u32],
     width: i32,
@@ -144,7 +145,7 @@ pub fn render_scene(
 }
 
 /// Paint one bubble: the gradient circle, the ring, the letter —
-/// clipped to the buffer (a bubble dragged past the edge paints its
+/// clipped to the buffer (a bubble carried past the edge paints its
 /// visible part and nothing else).
 fn paint_bubble(
     pixels: &mut [u32],
@@ -241,9 +242,13 @@ fn premultiplied(color: Rgb, opacity: f64) -> u32 {
     (a << 24) | (m(color.r) << 16) | (m(color.g) << 8) | m(color.b)
 }
 
-/// The completed drags queue: the edit lane's only output. `(key,
-/// x, y)` — the bubble's key and the top-left corner it was dropped
-/// at. The caller persists them.
+/// The double-click window, whole milliseconds (the owner's grab law:
+/// two presses inside this span on the same bubble attach it).
+const DOUBLE_CLICK_WINDOW_MS: u128 = 500;
+
+/// The completed carries queue: the edit lane's only output. `(key,
+/// x, y)` — the bubble's key and the top-left corner it settled at.
+/// The caller persists them.
 pub type Drops = Vec<(char, i32, i32)>;
 
 /// The grab's hit-test: the topmost bubble under the pointer, or
@@ -258,7 +263,7 @@ pub fn hit_test(bubbles: &[crate::config::Bubble], size: i32, px: i32, py: i32) 
 }
 
 /// Clamp a bubble's top-left corner into an output of `width` x
-/// `height`: a bubble never parks past the edge. The drag's clamp
+/// `height`: a bubble never parks past the edge. The carry's clamp
 /// and the initial placement share the law. Pure.
 pub fn clamp_pos(x: i32, y: i32, width: i32, height: i32, size: i32) -> (i32, i32) {
     (
@@ -272,36 +277,67 @@ pub fn clamp_pos(x: i32, y: i32, width: i32, height: i32, size: i32) -> (i32, i3
 /// region (the empty `wl_region`: every click falls through to the
 /// windows below — `set_input_region(None)` would be the OPPOSITE,
 /// the whole surface accepting input). The edit mode is EXACTLY the
-/// bubbles' own boxes: the presses on the bubbles arrive and the
-/// drag lane works, while every other pixel stays with the windows
-/// below — editing never blocks the desktop (the owner's dynamic
-/// law). Mid-drag the button's implicit grab keeps the event stream
-/// on the surface wherever the pointer goes, so the moving bubble
-/// needs no region updates in flight; the drop re-applies the
-/// settled rects. The mode branch lives here and only here — the
-/// first edit trip wrote the whole output on BOTH transitions and
-/// the play lane never regained its click-through (the one-way
-/// ratchet the live session hit: window switching stayed dead until
-/// the player died).
+/// bubbles' own boxes while NO bubble is carried (the presses on the
+/// bubbles arrive and the rest of the desktop stays clickable —
+/// editing never blocks the desktop, the owner's dynamic law),
+/// and the WHOLE output while one is carried mid-air (the owner's
+/// grab law: a carried bubble must never escape the cursor, even
+/// carried out past its own box — the whole-output region keeps
+/// every motion and the drop-click arriving on the surface). The
+/// mode branch lives here and only here — the first edit trip wrote
+/// the whole output on BOTH transitions and the play lane never
+/// regained its click-through (the one-way ratchet the live session
+/// hit: window switching stayed dead until the player died).
 fn input_rects(
     edit_mode: bool,
     bubbles: &[crate::config::Bubble],
     size: i32,
+    width: i32,
+    height: i32,
+    carrying: bool,
 ) -> Vec<(i32, i32, i32, i32)> {
-    match edit_mode {
-        true => bubbles.iter().map(|b| (b.x, b.y, size, size)).collect(),
-        false => Vec::new(),
+    match (edit_mode, carrying) {
+        // Play mode: click-through, always.
+        (false, _) => Vec::new(),
+        // Edit mode, bubble carried: the whole output is input — the
+        // carry owns the pointer wherever it goes.
+        (true, true) => vec![(0, 0, width.max(0), height.max(0))],
+        // Edit mode, nothing carried: exactly the bubbles' boxes.
+        (true, false) => bubbles.iter().map(|b| (b.x, b.y, size, size)).collect(),
     }
 }
 
-/// A drag in progress: the grabbed bubble and the grab offset (the
-/// pointer's position inside the bubble when the button went down —
-/// the bubble keeps that offset for the whole drag, which is what
-/// makes the grab feel attached to the cursor).
-struct Drag {
+/// One press's double-click verdict, pure — the owner's grab law
+/// (night-masterclass-1). A double-click is a second press on the
+/// SAME bubble within the window, both presses inside that bubble's
+/// box (a first click on `a` and a second on `b` is two singles, not
+/// a grab). The bubble's center is the drop target the press law
+/// below rides.
+fn is_double_click(first: Option<char>, second: Option<char>, within: bool) -> bool {
+    first.is_some() && first == second && within
+}
+
+/// The click law's center: the bubble is a circle of `size` px; the
+/// click lands at its CENTER, not its top-left corner — the owner
+/// aims with the visible circle (the X button lived at the center's
+/// right, the corner click missed it by up to half the bubble;
+/// night-masterclass-1's money fix). Pure, pinned by the tests.
+pub fn click_center(x: i32, y: i32, size: i32) -> (i32, i32) {
+    (x + size / 2, y + size / 2)
+}
+
+/// The owner's grab law (night-masterclass-1): a bubble is carried,
+/// not dragged. Double-click a bubble and it ATTACHES to the cursor
+/// (every motion moves it, offset-free — it rides under the pointer,
+/// centered); click anywhere to drop it there (the release persists
+/// the new home through the player's drops queue). No button needs
+/// holding; no implicit grab applies (the attach lane re-applies the
+/// whole-output input region so the surface receives the follow
+/// motions and the drop click wherever the pointer goes).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Carry {
+    /// The carried bubble's key.
     key: char,
-    offset_x: i32,
-    offset_y: i32,
 }
 
 /// The scene handle: the connection, the event queue, and the state
@@ -367,8 +403,11 @@ impl Scene {
 
     /// Flip the edit mode: the input region swaps between empty
     /// (play: every click falls through) and the bubbles' own boxes
-    /// (edit: the bubbles drag, the rest of the desktop stays
-    /// clickable). The ring brightens while the mode is up.
+    /// (edit: the bubbles attach and carry, the rest of the desktop
+    /// stays clickable). The ring brightens while the mode is up. A
+    /// mid-carry flip parks the carried bubble where it stands (the
+    /// drop is already persisted by then — the player's F8-settle
+    /// lane calls this on the way OUT of edit mode only).
     pub fn set_edit(&mut self, edit: bool) -> Result<(), BubbleError> {
         if self.state.closed {
             return Err(BubbleError::Closed);
@@ -414,7 +453,69 @@ impl Scene {
             .map_err(|e| BubbleError::Disconnected(e.to_string()))
     }
 
-    /// Take the completed drags since the last call — the edit lane's
+    /// The bubble the rebind lane targets: the carried bubble when one
+    /// is attached (rebind mid-carry — the owner's flow), else the
+    /// last-clicked bubble while its double-click window stands, else
+    /// none (the rebind lane is silent until the owner selects).
+    pub fn selected_key(&self) -> Option<char> {
+        if let Some(carry) = self.state.carry {
+            return Some(carry.key);
+        }
+        // The last click still inside the window: a rebindable
+        // selection. A lapsed window answers none — the selection
+        // aged out and the honest answer is "nothing selected".
+        let now = SceneState::now_ms();
+        if now.saturating_sub(self.state.last_click_ms) <= DOUBLE_CLICK_WINDOW_MS {
+            return self.state.last_click;
+        }
+        None
+    }
+
+    /// Settle a carry without dropping it elsewhere: the carried
+    /// bubble parks exactly where it stands and its place joins the
+    /// drops queue (the F8-exit settle lane — the owner's save law).
+    pub fn settle_carry(&mut self) {
+        if let Some(carry) = self.state.carry.take() {
+            if let Some(bubble) = self.state.bubbles.iter().find(|b| b.key == carry.key) {
+                self.state.drops.push((bubble.key, bubble.x, bubble.y));
+            }
+            if self.state.apply_input_region().is_err() {
+                self.state.closed = true;
+            }
+            if self.state.repaint().is_err() {
+                self.state.closed = true;
+            }
+        }
+        // A lapsed selection ages out with the settle too.
+        self.state.last_click = None;
+        self.state.last_click_ms = 0;
+    }
+
+    /// The rebind lane's write: the bubble keyed `from` becomes keyed
+    /// `to` (the same box, the same mode, the new letter's glyph).
+    /// The config already refused the collision; this half only
+    /// follows it. The carry follows the rekey (a carried bubble
+    /// rebinds mid-flight — the owner's flow).
+    pub fn rekey_bubble(&mut self, from: char, to: char) -> Result<(), BubbleError> {
+        if self.state.closed {
+            return Err(BubbleError::Closed);
+        }
+        if let Some(bubble) = self.state.bubbles.iter_mut().find(|b| b.key == from) {
+            bubble.key = to;
+        }
+        if self.state.carry == Some(Carry { key: from }) {
+            self.state.carry = Some(Carry { key: to });
+        }
+        if self.state.last_click == Some(from) {
+            self.state.last_click = Some(to);
+        }
+        self.state.repaint()?;
+        self.conn
+            .flush()
+            .map_err(|e| BubbleError::Disconnected(e.to_string()))
+    }
+
+    /// Take the completed carries since the last call — the edit lane's
     /// output, the persistence contract.
     pub fn take_drops(&mut self) -> Drops {
         std::mem::take(&mut self.state.drops)
@@ -513,15 +614,21 @@ struct SceneState {
     /// contract: no buffer may attach before that).
     configured: bool,
     closed: bool,
-    /// The scene's bubbles — LIVE positions (a drag moves the live
+    /// The scene's bubbles — LIVE positions (a carry moves the live
     /// copy; the caller persists the drop).
     bubbles: Vec<crate::config::Bubble>,
     /// The keys currently down (press feedback).
     pressed: BTreeSet<char>,
-    /// The drag in progress, if any.
-    drag: Option<Drag>,
-    /// The completed drags, waiting for [`Scene::take_drops`].
+    /// The carried bubble (edit mode's attach lane), if any.
+    carry: Option<Carry>,
+    /// The completed carries, waiting for [`Scene::take_drops`].
     drops: Drops,
+    /// The last single press's hit (double-click detection: the
+    /// first click's bubble key, cleared when the window lapses).
+    last_click: Option<char>,
+    /// The clock of the last press (monotonic ms, edit mode's
+    /// double-click window bookkeeping).
+    last_click_ms: u128,
     /// The pointer's last known position (edit mode only — play mode
     /// receives no pointer events by construction).
     pointer: Option<(f64, f64)>,
@@ -562,6 +669,54 @@ impl Drop for ShmMapping {
 }
 
 impl SceneState {
+    /// The carry lane's follow: the carried bubble's box centers
+    /// under the pointer (the click-center law's inverse — the
+    /// bubble parks where a click would land at its own center),
+    /// clamped on screen, then repaints. Called on every motion
+    /// while carrying.
+    fn carry_follow(&mut self) {
+        let Some((px, py)) = self.pointer else {
+            return;
+        };
+        let Some(carry) = self.carry else {
+            return;
+        };
+        let (px, py) = (px as i32, py as i32);
+        let size = self.style.size;
+        let (x, y) = clamp_pos(px - size / 2, py - size / 2, self.width, self.height, size);
+        if let Some(bubble) = self.bubbles.iter_mut().find(|b| b.key == carry.key) {
+            bubble.x = x;
+            bubble.y = y;
+        }
+        if self.repaint().is_err() {
+            self.closed = true;
+        }
+    }
+
+    /// The carry lane's drop: the click parks the carried bubble
+    /// exactly where the pointer is (the same center law), the
+    /// settled place lands in the drops queue, and the input region
+    /// returns to the bubbles' own boxes (the desktop is clickable
+    /// again — the drop IS the persist signal).
+    fn drop_carry(&mut self) {
+        let Some(carry) = self.carry.take() else {
+            return;
+        };
+        self.carry_follow();
+        if let Some(bubble) = self.bubbles.iter().find(|b| b.key == carry.key) {
+            self.drops.push((bubble.key, bubble.x, bubble.y));
+        }
+        // The settled bubble's box moved: the input region follows it
+        // home, or the next press lands on the OLD rect while the NEW
+        // home passes clicks through.
+        if self.apply_input_region().is_err() {
+            self.closed = true;
+        }
+        if self.repaint().is_err() {
+            self.closed = true;
+        }
+    }
+
     fn new(
         globals: &GlobalList,
         qh: &QueueHandle<Self>,
@@ -584,7 +739,7 @@ impl SceneState {
         // The seat is OPTIONAL: a session without one still renders
         // (play mode needs no pointer), it just cannot edit. The
         // refusal for a seatless session would be a lie — the bubbles
-        // work, the drag does not. The seat is only BOUND here: the
+        // work, the carry does not. The seat is only BOUND here: the
         // pointer object itself waits for the seat's capability
         // event (a get_pointer on a seat that never advertised one
         // is a protocol error — the headless CI seats advertise
@@ -646,8 +801,10 @@ impl SceneState {
             closed: false,
             bubbles: config.bubbles.clone(),
             pressed: BTreeSet::new(),
-            drag: None,
+            carry: None,
             drops: Vec::new(),
+            last_click: None,
+            last_click_ms: 0,
             pointer: None,
             pointer_bound: false,
             edit_mode: false,
@@ -658,19 +815,36 @@ impl SceneState {
 
     /// The mode's input region, applied to the surface: play mode is
     /// the EMPTY region (every click falls through — the owner's
-    /// first law), the edit mode is exactly the bubbles' own boxes
-    /// (the drag lane works, the desktop stays clickable — the
-    /// owner's dynamic law). The rects are the pure [`input_rects`]
-    /// law; this half only writes them.
+    /// first law), the edit mode is the bubbles' own boxes while
+    /// nothing is carried (the desktop stays clickable — the owner's
+    /// dynamic law) and the WHOLE output while one is (the carried
+    /// bubble never escapes the cursor). The rects are the pure
+    /// [`input_rects`] law; this half only writes them.
     fn apply_input_region(&mut self) -> Result<(), BubbleError> {
         let region = self.compositor.create_region(&self.qh, ());
-        for (x, y, w, h) in input_rects(self.edit_mode, &self.bubbles, self.style.size) {
+        for (x, y, w, h) in input_rects(
+            self.edit_mode,
+            &self.bubbles,
+            self.style.size,
+            self.width,
+            self.height,
+            self.carry.is_some(),
+        ) {
             region.add(x, y, w, h);
         }
         self.surface.set_input_region(Some(&region));
         region.destroy();
         self.surface.commit();
         Ok(())
+    }
+
+    /// The monotonic clock the double-click window reads, in whole
+    /// milliseconds. A plain Instant, not a syscall per event — the
+    /// press lane reads it once per click.
+    fn now_ms() -> u128 {
+        use std::time::Instant;
+        static START: OnceLock<Instant> = OnceLock::new();
+        START.get_or_init(Instant::now).elapsed().as_millis()
     }
 
     /// Render the scene and present it. Legal any time after the
@@ -695,17 +869,17 @@ impl SceneState {
             let pixels =
                 unsafe { core::slice::from_raw_parts_mut(mapping.ptr as *mut u32, len / 4) };
             // The transparent reset first: bubbles vanish when they
-            // move (a drag must not smear).
+            // move (a carry must not smear).
             pixels.fill(0x00_00_00_00);
             let pressed: Vec<char> = self.pressed.iter().copied().collect();
-            let grabbed = self.drag.as_ref().map(|d| d.key);
+            let carried = self.carry.map(|c| c.key);
             render_scene(
                 pixels,
                 self.width,
                 self.height,
                 &self.bubbles,
                 &pressed,
-                grabbed,
+                carried,
                 &self.style,
             );
         }
@@ -935,28 +1109,13 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 ..
             } => {
                 state.pointer = Some((surface_x, surface_y));
-                // The drag lane: the grabbed bubble follows the
-                // pointer, keeping its grab offset. A repaint per
-                // motion — the edit mode is not the hot path, the
-                // input path never runs it (play mode receives no
-                // pointer events at all).
-                if let Some(drag) = &state.drag {
-                    let (px, py) = state.pointer.expect("just set above");
-                    let key = drag.key;
-                    if let Some(bubble) = state.bubbles.iter_mut().find(|b| b.key == key) {
-                        let (nx, ny) = clamp_pos(
-                            (px as i32) - drag.offset_x,
-                            (py as i32) - drag.offset_y,
-                            state.width,
-                            state.height,
-                            state.style.size,
-                        );
-                        bubble.x = nx;
-                        bubble.y = ny;
-                    }
-                    if state.repaint().is_err() {
-                        state.closed = true;
-                    }
+                // The carry lane: the carried bubble rides UNDER the
+                // pointer, centered — no grab offset, no math to feel
+                // attached. A repaint per motion (the edit mode is not
+                // the hot path; play mode receives no pointer events
+                // at all).
+                if state.carry.is_some() {
+                    state.carry_follow();
                 }
             }
             wl_pointer::Event::Button {
@@ -969,69 +1128,64 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 }
                 match button_state {
                     wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed) => {
-                        // The grab: the topmost bubble under the
-                        // pointer (the hit-test is the pinned pure
-                        // helper).
+                        // The carry lane's drop: a click while carrying
+                        // parks the bubble at the click's point (its box
+                        // centers there, clamped on screen) and hands
+                        // the settled place to the drops queue.
+                        if state.carry.is_some() {
+                            state.drop_carry();
+                            return;
+                        }
+                        // The grab law: a press inside the double-click
+                        // window on the SAME bubble attaches it. The
+                        // verdict is the pure helper's; this half keeps
+                        // the clock and the last press's hit.
                         let Some((px, py)) = state.pointer else {
                             return;
                         };
                         let (px, py) = (px as i32, py as i32);
                         let size = state.style.size;
-                        let Some(key) = hit_test(&state.bubbles, size, px, py) else {
-                            return;
-                        };
-                        if let Some(bubble) = state.bubbles.iter().find(|b| b.key == key) {
-                            state.drag = Some(Drag {
-                                key,
-                                offset_x: px - bubble.x,
-                                offset_y: py - bubble.y,
-                            });
-                        }
-                        if state.repaint().is_err() {
-                            state.closed = true;
-                        }
-                    }
-                    wayland_client::WEnum::Value(wl_pointer::ButtonState::Released) => {
-                        // The drop: the drag's result is the
-                        // persistence contract.
-                        if let Some(drag) = state.drag.take() {
-                            if let Some(bubble) = state.bubbles.iter().find(|b| b.key == drag.key) {
-                                state.drops.push((bubble.key, bubble.x, bubble.y));
-                            }
-                            // The dropped bubble's box moved: the
-                            // input region follows it home, or the
-                            // next press lands on the OLD rect while
-                            // the NEW home passes clicks through.
+                        let hit = hit_test(&state.bubbles, size, px, py);
+                        let now = Self::now_ms();
+                        let within =
+                            now.saturating_sub(state.last_click_ms) <= DOUBLE_CLICK_WINDOW_MS;
+                        if is_double_click(state.last_click, hit, within) {
+                            state.carry = Some(Carry { key: hit.unwrap() });
+                            state.last_click = None;
+                            state.last_click_ms = 0;
+                            // The whole-output region: the carried
+                            // bubble follows the cursor wherever it
+                            // goes, even out past its own box.
                             if state.apply_input_region().is_err() {
                                 state.closed = true;
                             }
+                            state.carry_follow();
                             if state.repaint().is_err() {
                                 state.closed = true;
                             }
+                            return;
                         }
+                        // A single press: bookkeeping for the next
+                        // press's window. Nothing attaches yet.
+                        state.last_click = hit;
+                        state.last_click_ms = now;
+                    }
+                    wayland_client::WEnum::Value(wl_pointer::ButtonState::Released) => {
+                        // The attach lane owns no button state — the
+                        // release of the double-click's second press
+                        // is silence (the carry persists; the drop is
+                        // the NEXT press, wherever the owner clicks).
                     }
                     _ => {}
                 }
             }
             wl_pointer::Event::Leave { .. } => {
-                // The pointer left the output: a mid-air drag lands
-                // where it was last seen (the drop keeps the last
-                // position — nothing is invented).
+                // The pointer left the output's surface: the last
+                // known position stands (nothing is invented), the
+                // carry persists — the whole-output region is the
+                // surface's whole canvas, so a Leave here is the
+                // compositor's edge case, not the owner's lane.
                 state.pointer = None;
-                if let Some(drag) = state.drag.take() {
-                    if let Some(bubble) = state.bubbles.iter().find(|b| b.key == drag.key) {
-                        state.drops.push((bubble.key, bubble.x, bubble.y));
-                    }
-                    // The same follow-the-box law as the button
-                    // release: the settled bubble's rect is the
-                    // region's truth.
-                    if state.apply_input_region().is_err() {
-                        state.closed = true;
-                    }
-                    if state.repaint().is_err() {
-                        state.closed = true;
-                    }
-                }
             }
             _ => {}
         }

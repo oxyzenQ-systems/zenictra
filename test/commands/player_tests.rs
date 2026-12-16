@@ -44,18 +44,23 @@ fn this_process_is_alive_and_pid_zero_is_not() {
     assert!(!pid_is_alive(4_000_000_000));
 }
 
-// The lane classifier (night-edit-lane-1): one pure decision the
-// handler routes through — pinned here so the crossfire laws cannot
-// regress.
+// The lane classifier (night-edit-lane-1, then night-masterclass-1):
+// one pure decision the handler routes through — pinned here so the
+// crossfire laws cannot regress.
 
 #[test]
-fn the_edit_mode_swallows_the_letter_lane() {
-    // While editing, the drag lane owns the pointer: any letter, any
-    // value, silence — no injection, no held mutation, no phantom
-    // release, no print.
-    for value in [0, 1, 2] {
-        assert_eq!(lane_for(true, true, false, value), KeyLane::Silent);
-    }
+fn the_edit_mode_letters_ride_the_rebind_lane() {
+    // While editing, a letter's down half is the rebind lane (the
+    // owner's law: press `b` while a bubble is selected and that
+    // bubble becomes `b`); the up half and autorepeat stay silent —
+    // no injection, no held mutation, no phantom release.
+    assert_eq!(lane_for(true, true, false, 1), KeyLane::Rebind);
+    assert_eq!(lane_for(true, true, false, 0), KeyLane::Silent);
+    assert_eq!(
+        lane_for(true, true, false, 2),
+        KeyLane::Silent,
+        "autorepeat never rebinds — one press, one rebind"
+    );
 }
 
 #[test]

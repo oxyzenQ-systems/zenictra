@@ -880,6 +880,50 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterclass-1 (2026-12-16) — the owner's four defects, fixed and proven (the McLaren pass)
+
+- The click-center law: a key press now clicks the bubble's CENTER,
+  not its top-left corner. The corner click was the money defect -
+  the bubble parked over a window's X button missed it by up to
+  half the bubble (the eye aims with the visible circle; the
+  injector aimed at the corner). click_center (src/overlay/
+  scene.rs, pure, pinned by the unit suite) is the single law both
+  the tap and hold paths ride; pr_click's motion rows now pin the
+  center coordinates (724, 324) and (324, 424) - read back from
+  the virtual pointer's own evdev node, not asserted from hope.
+- The grab law: a DOUBLE-CLICK attaches a bubble to the cursor
+  (it follows wherever the pointer goes - the whole output turns
+  into the input region while one is carried, so it never
+  escapes), and a CLICK drops it exactly there and it stays put.
+  The old lane was press-and-HOLD drag; the owner's flow is
+  double-click and carry, and a bare double-click moved nothing.
+  The 500 ms double-click window, the same-bubble verdict, and
+  the region's three shapes (empty / boxes / whole output) are the
+  pure helpers the unit suite pins.
+- The rebind lane: a letter press while editing REBINDS the
+  selected bubble (double-click a, press b - the bubble a becomes
+  b at the same place, same mode, the lowercase glyph). A collision
+  refuses honestly (every key maps to ONE bubble); a no-selection
+  press prints the honest hint instead of a phantom rebind. F8
+  leaving the edit mode settles the session: a carried bubble
+  parks where it stands, every carry and rebind persists in the one
+  settle save.
+- The lowercase law: the bubbles render LOWERCASE glyphs (a bubble
+  bound to b shows b, not B) - 26 hand-drawn 5x7 lowercase shapes
+  join the font, the glyph() fold is gone, and the unit suite pins
+  that lowercase answers the lowercase table.
+- The proof battery grows the edit battery (scripts/proof/
+  pr_edit.py): a REAL uinput mouse (absolute axes + button, the
+  same ABI the player's injector rides) drives the double-click /
+  carry / drop / rebind lanes on the real headless sway seat, and
+  the verdicts are pixel facts (grim screenshots, region diffs)
+  plus file facts (the config's key/x/y rows) plus the player's
+  own stdout. nightproof runs it as the fourth battery.
+- The letters-are-silent-while-editing law is retired with the
+  drag lane it was written for: the rebind lane replaces it, and
+  the phantom crossfire the silence guarded against stays guarded
+  (the rebind injects nothing - lane_for pins the routing).
+
 ### night-depth-cleanup-Z-2 (2026-12-16) — the residue sweep after the hardening and the infra pair
 
 - The fmt residue the SPDX sweep left in the tree's one
