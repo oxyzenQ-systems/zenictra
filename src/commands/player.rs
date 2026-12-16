@@ -509,8 +509,6 @@ fn handle_key_event(
                 );
                 let _ = std::io::stdout().flush();
             }
-            print!("[{}]", if session.edit_mode { "edit" } else { "play" });
-            let _ = std::io::stdout().flush();
             if session.edit_mode && !session.held.is_empty() {
                 // The held button must not survive into the edit
                 // lane: the play-mode click completes honestly (the
@@ -529,7 +527,12 @@ fn handle_key_event(
                 // settled place joins the drops the loop-top persists
                 // (the owner's law — F8 saves), and any pending
                 // rebind edits land in the config file in the same
-                // settle write.
+                // settle write. The settle print rides BEFORE the
+                // mode marker (the same law the entry hint rides: the
+                // marker must stay the toggle's LAST print — the
+                // proof battery's marker reader keeps a 16-char tail
+                // of the stdout stream, and any line printed after
+                // the marker pushes it out of that window).
                 session.scene.settle_carry();
                 persist_drops(session);
                 match session.config.save() {
@@ -539,7 +542,10 @@ fn handle_key_event(
                          for this session only"
                     ),
                 }
+                let _ = std::io::stdout().flush();
             }
+            print!("[{}]", if session.edit_mode { "edit" } else { "play" });
+            let _ = std::io::stdout().flush();
             session.scene.set_edit(session.edit_mode)?;
             Ok(())
         }
