@@ -880,6 +880,56 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-master-infra-1 (2026-12-16) — the dependency lane ships itself (the zejtron machinery, bit-to-bit)
+
+- The weekly lock refresh gains the zero-secret ship lane the
+  reference estate runs: maintenance.yml is the validate + ship
+  pair now. The validate job refreshes every tracked lock
+  (scripts/dev/update-deps.sh), proves the refreshed tree with
+  build.sh check-all -q, and uploads the validated lane as an
+  artifact; the ship job (contents/pull-requests/actions write on
+  the job token alone — no stored token, no bypass actor) restores
+  the lane out-of-tree, commits it, and hands it to
+  scripts/ci/ship-dependency-lane.sh: supersede every stale lane,
+  push the branch, open the pull request, approve the pending
+  pull_request run, dispatch the fast lane on the branch, arm
+  auto-merge (REBASE - one of the two merge methods the quality
+  ruleset allows), and ride the watchdog - green merges the lane,
+  red closes it and deletes the branch with one decision left to
+  the owner. The repo facts the design needs were verified before
+  the port: the ruleset's required check is literally
+  `build.sh check-all -q` (the ci.yml job name), auto-merge is
+  enabled, and ci.yml checks out the pull request's own head
+  commit.
+- The parity rider (night-zen-2, the reference estate's
+  second-order fix) rides the validate job: a sweep that moves
+  ebpf/Cargo.lock lags the ebpf-prebuilt manifest pin, and a
+  lock-only lane would ship a stale provenance pin. The rider
+  proves the lane with regenerate-ebpf-prebuilt.sh --check first
+  and rebuilds only when the pin lags, so the prebuilt lane rides
+  the artifact and a sweep never ships a lane it cannot prove.
+- The never-linger law is closed on the day scale:
+  .github/workflows/lane-janitor.yml (daily 03:00 UTC, the estate's
+  one clock hour) opens with scripts/ci/lane-expiry.sh - every open
+  chore/deps-weekly- pull request older than 86400s (the owner's
+  24h number) closes with an explanatory comment; the draft and
+  unreadable-clock guards never close what cannot be proven stale -
+  and then scripts/ci/lane-janitor.sh sweeps every lane branch no
+  open pull request claims (the open-pull guard and the 90-minute
+  tip-age guard keep a live ship untouched; the deletion rides the
+  git refs endpoint, the nested-name law). The workflow_dispatch
+  input is the owner's instant expiry lever.
+- The retired pr-hygiene lane (workflow + script) is superseded by
+  exactly these two passes: its namespace regex
+  (chore/deps-YYYY-MM-DD) never matched the ship lane's family, its
+  24h law lives on in lane-expiry.sh, and its branch-delete seat
+  lives on in the janitor sweep. No open pull request existed at
+  the migration (verified live: the queue was empty).
+- Docs sync: the README lane inventory and the on-the-clock
+  paragraph, docs/MAINTENANCE.md's dependency-refresh section, and
+  docs/RULES.md's lane law row now describe the ship + janitor
+  contract; the dated audit records stay as written (history).
+
 ### night-master-hardening-1 (2026-12-16) — the legal framework hardened to the portfolio's LTS standard
 
 - The whole legal layer was lifted to the mature reference shape the

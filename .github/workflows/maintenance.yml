@@ -6,32 +6,62 @@
 #
 # night-independent-2 (the zylaxion weekly lane ported, sized to this
 # estate): every tracked lock refreshes weekly, and the drift ships
-# as a PULL REQUEST, never a direct push - the owner reviews, the
-# PR's own pull_request triggers give every lane (ci, audit,
-# gate-keepers, proof, codeql, fuzz, miri) a full verdict on the
-# refreshed locks before anything lands.
+# as a PULL REQUEST, never a direct push - the PR's own pull_request
+# triggers give every lane (ci, audit, gate-keepers, proof, codeql,
+# fuzz, miri) a full verdict on the refreshed locks before anything
+# lands.
 #
-# The zylaxion machinery this lane deliberately does NOT carry: the
-# AXP1-ZnQ apt-mirror resolver and the bypass-wall armor belong to
-# that estate's release infrastructure. zenictra's lane is the same
-# contract with a smaller surface - one scan_only dispatch (the
-# owner's red button: the advisory state of every tracked lock, one
-# dispatch, ship nothing), the Sunday cron, the PR-based write.
+# night-master-infra-1 (the zejtron ship lane, ported bit-to-bit and
+# sized to this estate): the lane pull request now ships itself. The
+# zero-secret ship opens the lane, approves its own pending
+# pull_request run, dispatches the fast lane on the branch, arms
+# auto-merge (REBASE - one of the two methods the quality ruleset
+# allows), and rides a watchdog to the verdict: green merges the lane
+# automatically, red closes it and deletes the branch with one
+# decision left to the owner (CALL OWNER). The whole contract rides
+# the Actions job token - no stored token, no bypass actor, no
+# secret to leak. The three GitHub facts the design rides (the
+# approval-required state on job-token pull requests, the
+# workflow_dispatch exception, the auto-delete gap on job-token
+# merges) live in scripts/ci/ship-dependency-lane.sh. The never-
+# linger law is closed on both ends: the daily lane janitor
+# (.github/workflows/lane-janitor.yml, 03:00 UTC) expires every open
+# lane pull request older than one day (the owner's 24h number -
+# an unapproved lane cannot sit open for weeks) and sweeps every
+# lane branch no open pull request claims, and the supersede pass
+# at the head of every ship closes and deletes every stale lane
+# before shipping, so at most one lane pull request exists at any
+# time.
 #
-# The write is the ONE job with the write scope, and checkout is the
-# ONE step with persist-credentials: true - the push credential must
-# survive into the push step. Every other lane in the estate keeps
-# persist-credentials: false; this lane's header is the named
-# exception.
+# night-zen-2 (the parity rider, the reference estate's second-order
+# fix): a sweep that moves ebpf/Cargo.lock changes the ebpf/ tree
+# hash, so the ebpf-prebuilt manifest pin lags and a lock-only lane
+# would ship a stale provenance pin - exactly the shape the
+# prebuilt-parity gate exists to refuse. The rider proves the lane
+# right after the manifest walk (the ONE WRITER's read-only --check
+# verdict first, the writer only when the pin lags), so a sweep
+# never ships a lane it cannot prove. The gate lives in the
+# pre-commit hook and CI's wholesale run; ephemeral bot runners
+# carry no hook, so the rider is the seat that holds here.
 #
-# The branch namespace (chore/deps-YYYY-MM-DD) is the pr-hygiene
-# lane's contract: the daily sweep closes an un-merged weekly PR past
-# its window, and the next Sunday lane re-opens fresh drift - the
-# open queue stays the live review queue.
+# The write is the ONE job with the write scope (the ship), and its
+# checkout is the ONE step with persist-credentials: true - the push
+# credential must survive into the ship script's push step. Every
+# other lane in the estate keeps persist-credentials: false; this
+# lane's header is the named exception.
+#
+# The branch namespace (chore/deps-weekly-YYYY-MM-DD) is the lane
+# family the ship, the expiry pass, and the janitor sweep all
+# match - one spelling, one definition each side (the scripts own
+# the prefix). The retired chore/deps-YYYY-MM-DD namespace and its
+# pr-hygiene sweep are superseded by the ship's supersede pass and
+# the janitor's expiry pass; no open pull request existed at the
+# migration.
 #
 # Gate before the PR opens: build.sh check-all -q runs on the
-# refreshed tree, so a broken refresh never opens a PR at all - the
-# honest failure is a red scheduled run, not a red review queue.
+# refreshed tree inside the validate job, so a broken refresh never
+# opens a pull request at all - the honest failure is a red
+# scheduled run, not a red review queue.
 
 name: Dragon Guard - Dependency Maintenance
 
@@ -49,51 +79,45 @@ name: Dragon Guard - Dependency Maintenance
   schedule:
     - cron: "0 3 * * 0"  # Sunday 03:00 UTC = 10:00 WIB
 
+permissions:
+  contents: read
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   CARGO_TERM_COLOR: always
 
-permissions:
-  contents: read
-
 # The weekly lane refuses to stack - a scheduled run and a dispatch
-# racing the same ref would double-push the dep update.
+# racing the same ref would double-ship the dep update, and a
+# cancelled ship job could strand a lane pull request mid-watchdog.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: maintenance-deps-weekly-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  update-deps:
+  validate:
+    name: Maintenance deps weekly validate
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    # Bounded patience + the write scope lives HERE, on the one job
-    # that writes - the top level stays read-only.
     permissions:
-      contents: write
-      pull-requests: write
-    env:
-      GITHUB_TOKEN: ${{ github.token }}
-      GITHUB_REPOSITORY: ${{ github.repository }}
+      contents: read
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
 
     steps:
-      - name: Checkout
+      - name: Checkout default branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
         with:
-          # The write lane's named exception: the push credential
-          # must survive into the push step below. Never copied into
-          # any artifact or log.
-          persist-credentials: true
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          fetch-depth: 1
 
-      # Harden the runner DNS (the proof lane's recipe): the
-      # bootstrap's toolchain fetches ride on a healthy resolver.
-      - name: Harden the runner DNS
-        run: |
-          {
-            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
-            sudo cat /etc/resolv.conf
-          } | sudo tee /etc/resolv.conf > /dev/null
+      # Harden the runner DNS (the poisoned-resolver defense, the
+      # composite action the hardening commit transplanted).
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
 
       - name: Restore the eBPF build prerequisites cache
+        if: inputs.scan_only != true
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
         with:
           path: |
@@ -103,6 +127,7 @@ jobs:
             ebpf-build-${{ runner.os }}-
 
       - name: Install the pinned toolchains and bpf-linker
+        if: inputs.scan_only != true
         run: |
           # The root lane's pin (the gate-keepers section-1 contract):
           rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
@@ -131,52 +156,196 @@ jobs:
         if: ${{ !inputs.scan_only }}
         run: bash scripts/dev/update-deps.sh
 
-      - name: The gate verdict on the refreshed tree
-        if: ${{ !inputs.scan_only }}
-        run: ./scripts/build.sh check-all -q
-
-      - name: Open the weekly pull request
-        if: ${{ !inputs.scan_only }}
+      # The parity rider (night-zen-2): prove the prebuilt pin right
+      # after the refresh, where the eBPF toolchain already lives -
+      # the ONE WRITER's read-only verdict first, the writer only
+      # when the pin lags, and a writer failure fails the job.
+      - name: Carry the prebuilt lane (parity rider)
+        if: inputs.scan_only != true
+        shell: bash
         run: |
-          set -euo pipefail
-          # No drift, no PR: an honest no-op is a green run.
+          set -Eeuo pipefail
+          if ./scripts/dev/regenerate-ebpf-prebuilt.sh --check; then
+            echo "Prebuilt lane already in parity with the ebpf/ tree"
+          else
+            echo "Prebuilt pin lags the swept tree - the ONE WRITER rebuilds"
+            ./scripts/dev/regenerate-ebpf-prebuilt.sh
+          fi
+
+      # The allow-list is exactly the paths the sweep owns - every
+      # tracked lockfile and the prebuilt lane the rider just proved -
+      # so the staging wall keeps its shape.
+      - name: Enforce the validated diff
+        if: ${{ !inputs.scan_only }}
+        id: changes
+        shell: bash
+        run: |
+          set -Eeuo pipefail
           if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "no lock drift this week - nothing to ship"
             exit 0
           fi
-          DATE="$(date -u +%F)"
-          BRANCH="chore/deps-${DATE}"
-          LOCKS="$(git diff --name-only -- '*Cargo.lock' | tr '\n' ' ')"
+
+          git diff --name-only | tee /tmp/changed-files.txt
+          if grep -vE '(^|/)Cargo\.lock$|^ebpf-prebuilt/' /tmp/changed-files.txt; then
+            echo "::error::Auto-update may only modify Cargo.lock files and the prebuilt lane"
+            exit 1
+          fi
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: The gate verdict on the refreshed tree
+        if: steps.changes.outputs.changed == 'true'
+        run: ./scripts/build.sh check-all -q
+
+      # The artifact is the validated lane - every tracked lockfile
+      # and the prebuilt lane the rider just proved (the ! target
+      # negation keeps cache-restored build output out). The ship job
+      # has no toolchain and must never rebuild.
+      - name: Upload validated dependency lane
+        if: steps.changes.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, estate SHA pin
+        with:
+          name: validated-dependency-lane
+          path: |
+            **/Cargo.lock
+            ebpf-prebuilt/**
+            !**/target/**
+          if-no-files-found: error
+
+  ship:
+    name: Maintenance deps weekly ship
+    runs-on: ubuntu-24.04
+    # The ship rides the dispatched fast lane (its own 15-minute
+    # budget) part of the way to the merge verdict through the
+    # watchdog; 20 stays the generous class this lane always ran.
+    timeout-minutes: 20
+    needs: validate
+    # The scan-only dispatch ships nothing - and the unset `changed`
+    # output of a skipped diff step would block this job anyway; the
+    # explicit guard keeps the law stated, not implied.
+    if: needs.validate.outputs.changed == 'true' && inputs.scan_only != true
+    permissions:
+      # The zero-secret law: the ship rides the Actions job token
+      # alone. contents:write pushes the lane branch and lets
+      # auto-merge land it; pull-requests:write opens, closes and
+      # merges the lane pull request; actions:write dispatches the
+      # fast lane on the branch and approves its pending
+      # pull_request run. No stored token, no bypass actor - the
+      # lane merges through the same ruleset as every human.
+      contents: write
+      pull-requests: write
+      actions: write
+
+    env:
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      GITHUB_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          ref: ${{ env.DEFAULT_BRANCH }}
+          fetch-depth: 1
+          # The checkout keeps its job-token credentials - the ship
+          # lane pushes its lane branch with the same token
+          # (contents:write above). This job never touches the
+          # default branch directly.
+
+      # The artifacts land OUTSIDE the work tree (RUNNER_TEMP),
+      # never in an in-tree staging directory - an in-tree download
+      # could let the commit step sweep restored build output into
+      # the repo. The lane artifact carries the whole validated
+      # lane: every tracked lockfile and the prebuilt lane.
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+
+      - name: Download validated dependency lane
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8, estate SHA pin
+        with:
+          name: validated-dependency-lane
+          path: ${{ runner.temp }}/validated-dependency-lane
+
+      - name: Restore the validated lane and commit it
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          # Restore the validated lane from the out-of-tree artifact -
+          # every tracked lockfile by copy, the prebuilt lane by
+          # rsync --delete so a retired object cannot linger in the
+          # checkout. --checksum defeats the size+mtime quick check:
+          # a same-size same-mtime content change (a fresh checkout
+          # and a fresh download land in the same second) must never
+          # be silently skipped. Staging stays exact-path: the walked
+          # lockfiles plus the lane, never a glob.
+          lane_dir="${RUNNER_TEMP}/validated-dependency-lane"
+          find "$lane_dir" -name Cargo.lock -type f | while IFS= read -r artifact_file; do
+            rel="${artifact_file#"$lane_dir"/}"
+            cp "$artifact_file" "$rel"
+          done
+          rsync -a --delete --checksum "$lane_dir/ebpf-prebuilt/" ebpf-prebuilt/
+
+          if git diff --quiet; then
+            echo "Validated lane is already current"
+            exit 0
+          fi
+
+          git diff --name-only | tee /tmp/changed-files.txt
+          if grep -vE '(^|/)Cargo\.lock$|^ebpf-prebuilt/' /tmp/changed-files.txt; then
+            echo "::error::Ship job may only modify Cargo.lock files and the prebuilt lane"
+            exit 1
+          fi
+
           git config user.name "zenictra-deps-bot"
           git config user.email "oxyzenQ@proton.me"
-          git checkout -b "${BRANCH}"
-          git add -- '*Cargo.lock'
-          git commit -m "chore(deps): the weekly lock refresh (${DATE})
+          # The exact lockfile paths from the refresh walk plus the
+          # prebuilt lane - the set the validate job proved, nothing
+          # else can match.
+          find . -name Cargo.lock -type f -not -path '*/target/*' -print0 \
+            | xargs -0 -r git add --
+          # The prebuilt lane rides as a directory: rsync --delete
+          # may have retired files there, and only a directory add
+          # stages the deletions beside the modifications.
+          git add -- ebpf-prebuilt
+          git commit -m "chore(deps): the weekly lock refresh
 
-          update-deps.sh refreshed every tracked Cargo.lock (${LOCKS}).
-          build.sh check-all -q ran green on this tree before this
-          branch pushed; the pull_request triggers give every Dragon
-          Guard lane the full verdict before anything lands.
+          update-deps.sh refreshed every tracked Cargo.lock; the
+          parity rider proved the prebuilt lane against the swept
+          ebpf/ tree; build.sh check-all -q ran green on this tree
+          before this branch pushed. The pull_request triggers give
+          every Dragon Guard lane the full verdict; the required
+          check green merges this lane automatically, red closes it
+          with one decision left to the owner.
 
           Signed-off-by: zenictra-deps-bot <oxyzenQ@proton.me>"
-          git push origin "${BRANCH}"
-          BODY="$(printf '%s' "The weekly dependency refresh (chore/deps-${DATE}).
 
-          - update-deps.sh refreshed: ${LOCKS}
-          - build.sh check-all -q green on this tree before the branch pushed
-          - every Dragon Guard lane rides this pull request (ci, audit,
-            gate-keepers, proof, codeql, fuzz, miri) - merge only on a
-            full green fleet
-          - the pr-hygiene lane owns this branch namespace: un-merged
-            past the window, it closes and the next Sunday re-opens
-            fresh drift" | jq -Rs .)"
-          PR_TITLE="chore(deps): the weekly lock refresh (${DATE})"
-          PR_JSON="$(jq -nc --arg title "${PR_TITLE}" --arg head "${BRANCH}" \
-            --argjson body "${BODY}" '{title: $title, head: $head, base: "main", body: $body}')"
-          curl -fsS -X POST \
-            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/pulls" \
-            -d "${PR_JSON}"
-          echo "weekly PR opened: ${BRANCH} -> main"
+      - name: Write the lane pull request body
+        shell: bash
+        run: |
+          {
+            echo "The weekly dependency refresh - the validated lane (auto-merge armed)."
+            echo
+            echo "- validation run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- update-deps.sh refreshed every tracked lock; the parity rider proved the prebuilt lane"
+            echo "- build.sh check-all -q green on this tree before the branch pushed"
+            echo "- green required check merges the lane automatically"
+            echo "- red required check closes and deletes the lane automatically (CALL OWNER)"
+            echo "- the merged branch is deleted by the ship itself or the daily lane janitor"
+            echo "- an open lane unresolved after one day expires: closed and swept by the daily lane hygiene pass"
+          } > "${RUNNER_TEMP}/lane-pr-body.md"
+
+      # The shipping lifecycle - supersede any stale lane pull
+      # request, push the lane branch, open the pull request,
+      # approve and dispatch the fast lane on the branch, arm
+      # auto-merge, and ride the watchdog to the verdict. The whole
+      # contract lives in scripts/ci/ship-dependency-lane.sh.
+      - name: Ship the lane (supersede, branch, pull request, dispatch, auto-merge, watchdog)
+        shell: bash
+        run: |
+          ./scripts/ci/ship-dependency-lane.sh \
+            --head "chore/deps-weekly-$(date -u +%Y-%m-%d)" \
+            --base "${DEFAULT_BRANCH}" \
+            --title "chore(deps): the weekly lock refresh ($(date -u +%Y-%m-%d))" \
+            --body-file "${RUNNER_TEMP}/lane-pr-body.md"

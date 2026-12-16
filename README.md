@@ -92,8 +92,12 @@ The locked decisions every milestone builds against:
   `dev/update-deps.sh` (the weekly every-lock refresh), and
   `dev/version-to.sh` (the owner's one-command version bump, with
   `lib/ux_palette.sh` the shared palette), `package/` (the
-  install-on-my-machine + uninstall pair), `ci/pr-hygiene.sh`
-  (the weekly PR expiry sweep) and `ci/zenictra-init.sh` (the KVM
+  install-on-my-machine + uninstall pair), `ci/ship-dependency-lane.sh`
+  (the zero-secret weekly lane ship: pull request, fast-lane
+  dispatch, auto-merge, watchdog), `ci/lane-expiry.sh` +
+  `ci/lane-janitor.sh` (the daily lane hygiene passes: the 24h
+  expiry, the branch sweep) and `ci/cla-dco-gate.sh` (the CLA/DCO
+  acceptance gate), `ci/zenictra-init.sh` (the KVM
   guest's PID 1), `release/` (the reproducible-build recipe and the
   publish gate's CI watcher), `resource-contract/` (the RRC session:
   cold start, idle/sustained/burst CPU, RSS, self-exit, tap memory —
@@ -335,9 +339,12 @@ observation surfaces (fuzz.yml). The release era is tag-gated and
 dormant until the owner cuts a tag: the strict-tag Release lane
 (release.yml), the two-host reproducible chain (reproducible.yml),
 and the CI-gated crates.io publish (crates-io.yml). On the clock:
-the weekly lock refresh opens its pull request on Sunday 03:00 UTC
-(maintenance.yml) and the daily pr-hygiene sweep expires the
-un-merged weekly namespace (pr-hygiene.yml). Every lane's findings
+the weekly lock refresh ships itself on Sunday 03:00 UTC
+(maintenance.yml: the ship arms auto-merge on the lane pull request
+- green merges it, red closes and deletes it) and the daily lane
+janitor (lane-janitor.yml) expires an unresolved lane pull request
+after its one-day window and sweeps every lane branch no open pull
+request claims. Every lane's findings
 stay in the run log or the Security tab — never in a claim.
 
 ## Roadmap
