@@ -906,6 +906,32 @@ green, zero skips — tap lifecycle, injected letters (median latency
   files and scripts they name (every path exists, every section
   anchor resolves, the pricing mirror matches the canonical table
   line-for-line).
+- The re-verification pass over the first pass's own claim (the
+  honest second look): the hardening entry's "zero residual" did
+  not hold the tree - thirteen files still carried pre-hardening
+  header shapes, and the sweep that missed them was the sweep that
+  declared them clean. Nine files rode the bare `OR Commercial`
+  expression (the whole ebpf/ subtree's four - config, manifest,
+  toolchain, and the tap source itself - plus five IP-EVIDENCE
+  records, the trademark provenance among them), three systemd
+  units carried the legacy `Copyright (C)` form under a single
+  AGPL-3.0-only license, and the config example carried no header
+  at all. All thirteen now carry the tree-wide dual expression and
+  the canonical copyright form; the only bare-expression mention
+  left standing is this ledger's own dated record of the convention
+  change.
+- The escape hatch closed behind them, not just the symptom:
+  gate-keepers section 3 had checked only that an identifier line
+  was PRESENT, never what it said, and its file-type case missed
+  .service/.path/.rules/.conf entirely - exactly how the unit files
+  drifted. The section now enforces the reference estate's
+  check-headers law inline: the expression must be the tree-wide
+  AGPL-3.0-only OR LicenseRef-Commercial, the copyright line the
+  canonical SPDX-FileCopyrightText form, exactly one identifier
+  line per file (a duplicate is parse ambiguity to every compliance
+  scanner), every *.sh the OS line, and the case gained the four
+  config types. RULES.md's section-3 row names the strengthened
+  law.
 
 ### night-master-infra-1 (2026-12-16) — the dependency lane ships itself (the zejtron machinery, bit-to-bit)
 

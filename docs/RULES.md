@@ -38,7 +38,7 @@ inventory — one law, one line, one gate.
 | Every shipping build rides a named, parity-checked alias — never a bare `cargo build --release`; each alias's -C codegen tokens equal the release matrix leg's | .cargo/config.toml (the pro- family) + scripts/gates/check-release-parity.sh at gate-keepers section 11 (the alias/matrix optimization-tier contract) |
 | File modes: 644 everywhere, 755 only for shell scripts with shebangs | gate-keepers section 2 |
 | The python estate is source, never bytecode (no `__pycache__`, no `.pyc` in the tracked set) | .gitignore (the zylaxion rule) + gate-keepers section 2 (the tracked-bytecode sweep) |
-| SPDX headers on every code/config/doc file | gate-keepers section 3 |
+| SPDX headers on every code/config/doc file: one expression (AGPL-3.0-only OR LicenseRef-Commercial), the canonical copyright form, exactly one identifier line; every *.sh carries the OS line | gate-keepers section 3 |
 | Manifests name this tree (package names, bin name, repository URL) | gate-keepers section 5 |
 | Lowercase zenictra everywhere (the ZENICTRA_* identifier family excepted) | gate-keepers section 6 |
 | English-only tree: Latin palette, no emoji | gate-keepers section 7 |
