@@ -932,6 +932,20 @@ green, zero skips — tap lifecycle, injected letters (median latency
   scanner), every *.sh the OS line, and the case gained the four
   config types. RULES.md's section-3 row names the strengthened
   law.
+- The CI catch on the header fix itself: the wholesale battery
+  refused the first push of the thirteen header edits. The
+  evidence manifests (IP-EVIDENCE/manifests/, three lanes) pin the
+  evidence files' bytes - a header-byte change is a covered change
+  with a named recalculation recipe, not a free edit - and the
+  prebuilt manifest's ebpf_tree_blake3 pins the ebpf/ tree the
+  object was built from (section 13's lag). The evidence manifests
+  regenerated through the one recipe (scripts/dev/
+  generate-evidence-manifests.sh, the digest-refresh ritual), all
+  three lanes re-verified 7/7 with the frozen master
+  byte-identical; the prebuilt lane rides the maintenance lane's
+  parity rider - the ONE WRITER rebuilds on the CI toolchain and
+  ships the rebuilt lane as the validated pull request the design
+  intends, the same self-heal a lock sweep rides.
 
 ### night-master-infra-1 (2026-12-16) — the dependency lane ships itself (the zejtron machinery, bit-to-bit)
 
