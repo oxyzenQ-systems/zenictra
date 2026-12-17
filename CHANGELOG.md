@@ -941,6 +941,24 @@ ask: verify the nanosecond-precision claim, honestly.
   grab-jitter and arrow rows (the diagonal, the pointer's wire
   untouched), the edit battery's two gesture rows (seat-level
   right-clicks entering and saving through the mode markers).
+- The fleet earned its keep twice before the green. Round 1: the
+  fuzz include law caught font.rs importing crate::config (the
+  fuzz harnesses compile the file standalone — the font now owns
+  its own ArrowKind and the bridge lives in the scene), and the
+  first-configure gap surfaced (the configure handler applied the
+  input region only in edit mode, so the play-mode rings never
+  landed — the surface kept the empty region from its setup
+  commit). Round 2: the palette gate caught a literal arrow in the
+  ArrowKind doc, and the gesture row itself clicked the ring where
+  the 'q' bubble STARTED — the drag rows had moved it long before,
+  so the clicks fell on empty desktop; the row now clicks the
+  bubble that is live at its point in the flow. The verdict this
+  entry can honestly claim: 30/30 check-runs green on 6fe4534,
+  58 proof rows PASS on both x86_64 and aarch64 — including the
+  ring gesture ("no terminal, no key"), the grab-jitter law
+  ("X 324 -> 323 -> 324 ahead of the down"), and the diagonal
+  ("no button, no axes"). The desktop feel stays the owner's
+  verdict on the next pull.
 
 ### night-masterclass-5 (2026-12-17) — the edit mode leaves the keyboard, and the drag law answers the chess report
 
