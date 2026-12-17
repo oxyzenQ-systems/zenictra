@@ -108,7 +108,7 @@ DROP_REGION = (656, 416, 746, 506)
 # (the release point (900, 300) minus the grab offset (18, 18)).
 DRAG2_REGION = (862, 262, 952, 352)
 # The double-click lane's target region: the bubble parked at
-# (476, 572) (the click (500, 600) minus the center offset (24, 24)).
+# (476, 576) (the click (500, 600) minus the center offset (24, 24)).
 DROP2_REGION = (456, 552, 546, 642)
 REGION_CHANGED_MIN = 300      # px that must differ when the scene answers
 REGION_QUIET_MAX = 250        # px that may differ when it must not
@@ -161,10 +161,10 @@ GRAB2_POINT = (709, 469)
 DRAG2_POINT = (900, 300)
 # The double-click lane: the bubble at (882, 282) has its center at
 # (906, 306); the walk ends at (500, 600) and the parking click
-# leaves the bubble at (476, 572).
+# leaves the bubble at (476, 576).
 CENTER2 = (906, 306)
 DROP2_POINT = (500, 600)
-# The ring pixel once the bubble parks at (476, 572): the parking
+# The ring pixel once the bubble parks at (476, 576): the parking
 # click's own fact (white while carried, amber once parked).
 PARK_RING = (477, 595, 480, 598)
 
@@ -672,7 +672,7 @@ def _edit_rows(
         # Row: the second save — the parked place persists.
         _save_row(
             ledger, reader, config_path, "the second save persists the parked place",
-            'key = "b"', 476, 572,
+            'key = "b"', 476, 576,
             "the click (500, 600) minus the center offset (24, 24)",
         )
     finally:
