@@ -312,6 +312,7 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
         config_path = os.path.join(config_dir, "zenictra", "zenictra.toml")
         with open(config_path, "w") as fh:
             fh.write(PROOF_CONFIG)
+        os.chmod(config_path, 0o600)
         subprocess.run(
             ["chown", "-R", handover_user, workdir], check=True, timeout=15
         )

@@ -368,6 +368,11 @@ def full(binary: str, user: str) -> int:
     os.makedirs(planted_dir, exist_ok=True)
     with open(os.path.join(planted_dir, "zenictra.toml"), "w") as fh:
         fh.write(MASS_CONFIG)
+    # night-masterzen-4: the product now refuses a group/world-writable
+    # config (the path-security law), and a runner umask of 002 can
+    # leave this write group-writable — the battery obeys the law it
+    # proves.
+    os.chmod(os.path.join(planted_dir, "zenictra.toml"), 0o600)
     subprocess.run(["chown", "-R", user, seat.config_dir], check=True, timeout=15)
 
     from pr_inject import UinputKeyboard  # the proof estate's injector

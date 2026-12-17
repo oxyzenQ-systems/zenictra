@@ -309,6 +309,9 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
         os.makedirs(os.path.join(config_dir, "zenictra"))
         with open(os.path.join(config_dir, "zenictra", "zenictra.toml"), "w") as fh:
             fh.write(PROOF_CONFIG)
+        # night-masterzen-4: the product now refuses a group/world-
+        # writable config — the battery obeys its own law.
+        os.chmod(os.path.join(config_dir, "zenictra", "zenictra.toml"), 0o600)
         subprocess.run(
             ["chown", "-R", handover_user, workdir], check=True, timeout=15
         )

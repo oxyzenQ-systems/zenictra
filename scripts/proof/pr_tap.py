@@ -29,7 +29,9 @@ sys.dont_write_bytecode = True
 from pr_report import Ledger, Step  # noqa: E402
 
 PIN_DIR = "/sys/fs/bpf/zenictra"
-PIN_NAMES = ("tap", "tap_link", "control", "events")
+# night-masterzen-4: the dropped ledger rides the control plane —
+# the overflow counter the player polls for the anti-tornado resync.
+PIN_NAMES = ("tap", "tap_link", "control", "events", "dropped")
 
 
 def _run(binary: str, args: list[str], sudo_user: str | None = None) -> tuple[int, str]:

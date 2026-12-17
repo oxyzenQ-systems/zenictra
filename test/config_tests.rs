@@ -576,6 +576,24 @@ fn the_path_security_law_holds() {
     // stale-temp retry lane).
     let target = dir.join("atomic.toml");
     config.save_at(&target).expect("the first atomic save");
+    // The saved mode is EXPLICIT 0600, never the umask's accident
+    // (round 1's CI catch: a umask-002 runner left the save
+    // group-writable and the next load refused it as planted).
+    {
+        let prev = unsafe { libc::umask(0o000) };
+        let loose_target = dir.join("umask-probe.toml");
+        config
+            .save_at(&loose_target)
+            .expect("the save under a permissive umask");
+        unsafe { libc::umask(prev) };
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&loose_target)
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777;
+        assert_eq!(mode, 0o600, "the save lands 0600 even under umask 000");
+    }
     config.save_at(&target).expect("the second atomic save");
     let text = std::fs::read_to_string(&target).expect("the saved file");
     assert!(text.contains("[[bubbles]]"), "the content landed");

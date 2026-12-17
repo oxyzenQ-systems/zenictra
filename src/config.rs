@@ -803,6 +803,22 @@ impl Config {
             }
             Err(e) => return Err(ConfigError::Write(format!("{}: {e}", tmp_path.display()))),
         };
+        // The mode is EXPLICIT, never the umask's accident (round
+        // 1's catch: a runner with umask 002 left the saved config
+        // group-writable, and the very next load refused it as a
+        // planted file — the product's own save must obey its own
+        // law). 0600: the config belongs to the user alone.
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mut perms = tmp_file
+                .metadata()
+                .map_err(|e| ConfigError::Write(format!("{}: {e}", tmp_path.display())))?
+                .permissions();
+            perms.set_mode(0o600);
+            tmp_file
+                .set_permissions(perms)
+                .map_err(|e| ConfigError::Write(format!("{}: {e}", tmp_path.display())))?;
+        }
         let outcome: std::io::Result<()> = (|| {
             use std::io::Write;
             tmp_file.write_all(text.as_bytes())?;
