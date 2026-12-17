@@ -475,11 +475,13 @@ pub fn press_verdict(carrying: bool, selected: Option<char>, hit: Option<char>) 
     }
 }
 
-/// The release law while a bubble is carried
-/// (night-masterzen-2): the release ALWAYS settles the carry where
-/// it stands. The carry exists ONLY while the button is held — no
-/// attach-without-hold, ever (the retired double-click lane's
-/// free-cursor follow was the owner's tornado; see [`Carry`]).
+// The release law while a bubble is carried
+// (night-masterzen-2): the release ALWAYS settles the carry where
+// it stands. The carry exists ONLY while the button is held — no
+// attach-without-hold, ever (the retired double-click lane's
+// free-cursor follow was the owner's tornado; see the Carry doc).
+// The law lives in the pointer dispatch's release arm — a plain
+// comment here because it documents a behavior, not an item.
 
 /// The grab offset: where the pointer holds the bubble, in the
 /// bubble's own frame (pointer minus top-left). The carry keeps it
@@ -1709,22 +1711,32 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 // click). The press never reaches the bubble lanes
                 // while the menu stands.
                 if state.menu_open {
-                    if let Some((sx, sy)) = state.pointer {
-                        let (px, py) = (sx as i32, sy as i32);
-                        let size = state.style.size;
-                        let pills = menu_pill_rects(console_home(state.width, size), size);
-                        if in_rect(px, py, pills[0]) && !state.edit_mode {
-                            // The edit option: enter the edit mode.
-                            state.edit_toggle_pending = true;
-                        } else if in_rect(px, py, pills[1]) && state.edit_mode {
-                            // The save option: settle and return to
-                            // play (the same toggle, the other
-                            // direction).
-                            state.edit_toggle_pending = true;
+                    // Only PRESSES resolve the menu: the release of
+                    // the very click that opened it must not close
+                    // it again (round 1's catch — the pills never
+                    // painted because the release shut the menu the
+                    // press had just opened).
+                    if matches!(
+                        button_state,
+                        wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)
+                    ) {
+                        if let Some((sx, sy)) = state.pointer {
+                            let (px, py) = (sx as i32, sy as i32);
+                            let size = state.style.size;
+                            let pills = menu_pill_rects(console_home(state.width, size), size);
+                            if in_rect(px, py, pills[0]) && !state.edit_mode {
+                                // The edit option: enter the edit mode.
+                                state.edit_toggle_pending = true;
+                            } else if in_rect(px, py, pills[1]) && state.edit_mode {
+                                // The save option: settle and return to
+                                // play (the same toggle, the other
+                                // direction).
+                                state.edit_toggle_pending = true;
+                            }
                         }
+                        state.menu_open = false;
+                        state.chrome_changed();
                     }
-                    state.menu_open = false;
-                    state.chrome_changed();
                     return;
                 }
                 // Play mode: the pass-through lane. A left gesture
