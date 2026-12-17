@@ -49,12 +49,16 @@ drifts between docs is a bug.
   click-through), and in the edit mode (`zenictra edit`, the ring
   gesture, or the console bubble) the
   region swaps to the bubbles' own boxes and the rings brighten.
-- **the console bubble** — the ">_-" corner bubble
-  (night-masterzen-2, the owner's ask): reserved chrome, never a
-  config bubble — no key, no binding, never dragged, never
+- **the console bubble** — the ">_-" bubble
+  (night-masterzen-2, movable since night-masterzen-3): reserved
+  chrome, never a config bubble — no key, no binding, never
   colliding with the bubble list. Its click opens the two-pill
-  option menu (edit / save); the open menu is modal and any click
-  resolves it. The retired double-click's replacement.
+  option menu (edit / save; modal, any click resolves it) — the
+  retired double-click's replacement. In the edit mode it is
+  DRAGGABLE under the bubble grab law (press, walk, release parks
+  it; a click that never leaves the floor opens the menu instead),
+  its place persists as `console_x`/`console_y`, and the menu
+  follows it (flipping above, clamping at edges).
 - **the tornado** — the retired double-click flow's KWin verdict:
   a carry attached to a free cursor (no button held) with the
   whole-output region swallowing every click while the overlay

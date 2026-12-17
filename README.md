@@ -260,13 +260,21 @@ foreground. From there:
   1.5 s on any ring, counted by a pure cadence law; a pointer-locked
   game never delivers those events, so the gesture cannot fire
   mid-game). And since night-masterzen-2 there is the CONSOLE
-  BUBBLE: the ">_-" corner bubble — always on screen, never part
-  of the config, never colliding with the bubble list (reserved
+  BUBBLE: the ">_-" bubble — always on screen, never part
+  of the config's bubble list, never colliding with it (reserved
   chrome) — whose click opens a two-pill option menu: `edit`
   enters the mode, `save` settles the session and returns. The
   open menu is modal (any click resolves it), the pill that does
   not apply to the current mode renders dimmed, and a click on
-  anything but a pill just closes it. The input region swaps to
+  anything but a pill just closes it. Since night-masterzen-3 the
+  console is MOVABLE (the owner's ask): in the edit mode press it
+  and walk with the button held — it parks wherever the release
+  lands under the same grab law a bubble carries (a click that
+  never leaves a few pixels still opens the menu), the place
+  persists in the config (`console_x` / `console_y` under
+  `[global]`, written by the drag-save), and the option menu
+  follows it — the pill stack flips above the console when it
+  parks low and clamps at the output's edges. The input region swaps to
   the bubbles' own
   boxes (the rest of the desktop stays clickable — editing never
   blocks the session) and the rings brighten. The grab law: a PRESS

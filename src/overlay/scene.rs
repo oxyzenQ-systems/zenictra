@@ -155,6 +155,7 @@ pub fn render_scene(
     grabbed: Option<char>,
     selected: Option<char>,
     menu_open: bool,
+    console: (i32, i32),
     style: &SceneStyle,
 ) {
     for bubble in bubbles {
@@ -162,12 +163,12 @@ pub fn render_scene(
             pixels, width, height, bubble, pressed, grabbed, selected, style,
         );
     }
-    // The chrome: the ">_-" console bubble in its reserved corner,
-    // and the option pills while the menu stands open
-    // (night-masterzen-2).
-    paint_console(pixels, width, height, style);
+    // The chrome: the ">_-" console bubble at its live parked place
+    // (night-masterzen-3: wherever the owner dragged it), and the
+    // option pills while the menu stands open (night-masterzen-2).
+    paint_console(pixels, width, height, console, style);
     if menu_open {
-        paint_pills(pixels, width, height, style);
+        paint_pills(pixels, width, height, console, style);
     }
 }
 
@@ -176,9 +177,15 @@ pub fn render_scene(
 /// circle craft as a bubble (gradient fill, ring, centered ink),
 /// but a THREE-symbol strip instead of one letter, and no key, no
 /// press state, no selection: chrome never takes a bubble's state.
-fn paint_console(pixels: &mut [u32], width: i32, height: i32, style: &SceneStyle) {
+fn paint_console(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    console: (i32, i32),
+    style: &SceneStyle,
+) {
     let size = style.size;
-    let (bx, by) = console_home(width, size);
+    let (bx, by) = console;
     let center = f64::from(size) / 2.0;
     let radius = center;
     let ring_w = (size / 12).max(2) as f64;
@@ -248,9 +255,15 @@ fn paint_console(pixels: &mut [u32], width: i32, height: i32, style: &SceneStyle
 /// apply to the current mode renders dimmed (edit while already
 /// editing, save with nothing to save): the eye sees what the
 /// click would do.
-fn paint_pills(pixels: &mut [u32], width: i32, height: i32, style: &SceneStyle) {
+fn paint_pills(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    console: (i32, i32),
+    style: &SceneStyle,
+) {
     let size = style.size;
-    let pills = menu_pill_rects(console_home(width, size), size);
+    let pills = menu_pill_rects(console, size, width, height);
     let texts = ["edit", "save"];
     let dimmed = [style.edit_mode, !style.edit_mode];
     for (i, &(x, y, w, h)) in pills.iter().enumerate() {
@@ -266,8 +279,13 @@ fn paint_pills(pixels: &mut [u32], width: i32, height: i32, style: &SceneStyle) 
         // columns — scaled to the pill's height.
         let scale = ((h - 8) / 7).max(1);
         let word_w = 23 * scale;
-        let gx0 = x + (w - word_w) / 2;
-        let gy0 = y + (h - font::GLYPH_H as i32 * scale) / 2;
+        // The word box in the PILL'S OWN FRAME (lx/ly below are
+        // pill-frame: px - x, py - y). The first draft added x/y
+        // here and the word never painted — the mixed frames made
+        // `lx >= gx0` always false at any canvas size
+        // (night-masterzen-3, the owner's "empty pills" report).
+        let gx0 = (w - word_w) / 2;
+        let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
 
         let x0 = x.clamp(0, width);
         let x1 = (x + w).clamp(0, width);
@@ -543,10 +561,50 @@ pub const MENU_PILL_H: i32 = 30;
 /// The option menu's vertical gap, px.
 pub const MENU_PILL_GAP: i32 = 8;
 
+/// The console's click floor, in pointer pixels
+/// (night-masterzen-3): a press on the console that stays inside
+/// this neighborhood is a CLICK (the release opens the option
+/// menu); one that leaves it is a DRAG (the release parks it).
+/// The same jitter-floor idea the retired bubble lane once used,
+/// at the scale of a deliberate hand movement.
+pub const CONSOLE_CLICK_FLOOR_PX: f64 = 4.0;
+
+/// The console bubble's live drag state (night-masterzen-3): the
+/// press that grabbed it, its grab offset, and the click-or-drag
+/// verdict. The console follows the BUBBLE grab law — the carry
+/// exists only while the button is held, and the release ALWAYS
+/// settles: a click (inside the floor) opens the option menu, a
+/// drag (outside it) parks it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ConsoleCarry {
+    /// The grab offset, X (pointer minus the console's top-left).
+    pub offset_x: i32,
+    /// The grab offset, Y.
+    pub offset_y: i32,
+    /// The pointer's position at the press — the click-or-drag
+    /// anchor.
+    pub press_x: f64,
+    pub press_y: f64,
+    /// True once the pointer left the click floor: this stroke is a
+    /// drag, not a click.
+    pub dragging: bool,
+}
+
+/// True once the pointer left the press point's neighborhood — the
+/// console carry's click-or-drag verdict. Pure.
+pub fn console_dragging(px: f64, py: f64, press_x: f64, press_y: f64) -> bool {
+    let dx = px - press_x;
+    let dy = py - press_y;
+    dx * dx + dy * dy >= CONSOLE_CLICK_FLOOR_PX * CONSOLE_CLICK_FLOOR_PX
+}
+
 /// The console bubble's home: the top-right corner, reserved. The
 /// ">_-" bubble is CHROME, not a config bubble — it has no key, no
-/// binding, cannot be dragged or rebound, and never collides with
-/// the bubble list by construction. Pure, pinned by the tests.
+/// binding, and never collides with the bubble list by
+/// construction. Since night-masterzen-3 it is MOVABLE: the config
+/// parks it wherever the owner dragged it, and this corner is the
+/// default a fresh install falls back to. Pure, pinned by the
+/// tests.
 pub fn console_home(width: i32, size: i32) -> (i32, i32) {
     (
         (width - size - CONSOLE_MARGIN_PX).max(CONSOLE_MARGIN_PX),
@@ -561,19 +619,40 @@ pub fn console_box(width: i32, size: i32) -> (i32, i32, i32, i32) {
 }
 
 /// The option menu's two pills, right-aligned under the console
-/// bubble: [0] = edit, [1] = save. Pure, pinned by the tests.
-pub fn menu_pill_rects(console: (i32, i32), size: i32) -> [(i32, i32, i32, i32); 2] {
-    let x = console.0 + size - MENU_PILL_W;
-    let y0 = console.1 + size + MENU_PILL_GAP;
-    [
-        (x, y0, MENU_PILL_W, MENU_PILL_H),
-        (
-            x,
-            y0 + MENU_PILL_H + MENU_PILL_GAP,
-            MENU_PILL_W,
-            MENU_PILL_H,
-        ),
-    ]
+/// bubble at its LIVE position (night-masterzen-3): [0] = edit,
+/// [1] = save. The stack flips ABOVE the console when it parks too
+/// low for both pills below, and the column clamps to the output
+/// when it parks near an edge — the menu follows the bubble
+/// wherever the owner drags it, and never falls off the screen.
+/// Pure, pinned by the tests.
+pub fn menu_pill_rects(
+    console: (i32, i32),
+    size: i32,
+    width: i32,
+    height: i32,
+) -> [(i32, i32, i32, i32); 2] {
+    let x = (console.0 + size - MENU_PILL_W).clamp(0, (width - MENU_PILL_W).max(0));
+    let below = console.1 + size + MENU_PILL_GAP;
+    if height - below >= MENU_PILL_H * 2 + MENU_PILL_GAP {
+        [
+            (x, below, MENU_PILL_W, MENU_PILL_H),
+            (
+                x,
+                below + MENU_PILL_H + MENU_PILL_GAP,
+                MENU_PILL_W,
+                MENU_PILL_H,
+            ),
+        ]
+    } else {
+        // Flipped: save just above the console, edit above save —
+        // the edit pill stays the upper one.
+        let save_y = console.1 - MENU_PILL_GAP - MENU_PILL_H;
+        let edit_y = save_y - MENU_PILL_H - MENU_PILL_GAP;
+        [
+            (x, edit_y.max(0), MENU_PILL_W, MENU_PILL_H),
+            (x, save_y.max(0), MENU_PILL_W, MENU_PILL_H),
+        ]
+    }
 }
 
 /// True when the pixel is inside the rect (half-open, the input
@@ -618,7 +697,7 @@ fn input_rects(inputs: &RegionInputs<'_>) -> Vec<(i32, i32, i32, i32)> {
         // output's input.
         return vec![(0, 0, inputs.width.max(0), inputs.height.max(0))];
     }
-    let console = console_box(inputs.width, inputs.size);
+    let console = (inputs.console.0, inputs.console.1, inputs.size, inputs.size);
     if inputs.edit_mode {
         // The bubbles' boxes plus the console's.
         let mut rects: Vec<(i32, i32, i32, i32)> = inputs
@@ -639,6 +718,10 @@ fn input_rects(inputs: &RegionInputs<'_>) -> Vec<(i32, i32, i32, i32)> {
 /// The input-region law's inputs, NAMED (night-masterzen-2: the
 /// fourth boolean arrived, and positional booleans breed
 /// transposition bugs — the pins now read like the law).
+/// `console` is the console bubble's LIVE position
+/// (night-masterzen-3) and `carrying` covers BOTH carries — a
+/// carried bubble and a dragged console each own the whole output
+/// while mid-air.
 pub struct RegionInputs<'a> {
     pub edit_mode: bool,
     pub bubbles: &'a [crate::config::Bubble],
@@ -648,6 +731,7 @@ pub struct RegionInputs<'a> {
     pub carrying: bool,
     pub pass_through: bool,
     pub menu_open: bool,
+    pub console: (i32, i32),
 }
 
 /// One bubble's interactive ring, as four thin rects forming a
@@ -898,6 +982,13 @@ impl Scene {
         self.state.apply_input_region()
     }
 
+    /// The parked console's config write, handed to the player —
+    /// exactly the drops queue's shape (night-masterzen-3). A
+    /// console drop is one save.
+    pub fn take_console_drop(&mut self) -> Option<(i32, i32)> {
+        self.state.console_drop.take()
+    }
+
     /// Settle a carry without dropping it elsewhere: the carried
     /// bubble parks exactly where it stands and its place joins the
     /// drops queue (the edit-exit settle lane — the owner's save law).
@@ -1123,6 +1214,24 @@ struct SceneState {
     /// under the ">_-" corner bubble while the owner picks. Modal —
     /// any press resolves it.
     menu_open: bool,
+    /// The console bubble's LIVE position (night-masterzen-3): the
+    /// config's parked place once the configure sized the output,
+    /// the reserved top-right corner when the file never placed
+    /// it, and wherever the owner is dragging it mid-stroke.
+    console: (i32, i32),
+    /// The config's parked console place, verbatim (the live
+    /// position's first-configure seed).
+    console_from_config: Option<(i32, i32)>,
+    /// True once the first configure parked the console (the seed
+    /// happens once; a resize only re-clamps the live position).
+    console_set: bool,
+    /// The console bubble's live drag (night-masterzen-3) — see
+    /// [`ConsoleCarry`]. The carry exists only while the button is
+    /// held.
+    console_carry: Option<ConsoleCarry>,
+    /// The parked console's config write, queued for the player
+    /// exactly like a bubble's drop.
+    console_drop: Option<(i32, i32)>,
 }
 
 /// One play-mode pointer replay (night-masterzen-1): the pass-through
@@ -1257,6 +1366,60 @@ impl SceneState {
         }
     }
 
+    /// The console carry's follow (night-masterzen-3): every motion
+    /// while the button is held moves the console by the grab
+    /// offset, clamped to the output — the same law
+    /// [`carry_follow`](Self::carry_follow) walks a carried bubble
+    /// through. The first motion outside the click floor flips the
+    /// stroke's verdict to a drag; inside it, the press is still a
+    /// click and the console stays put.
+    fn console_follow(&mut self) {
+        let Some(carry) = self.console_carry else {
+            return;
+        };
+        let Some((px, py)) = self.pointer else {
+            return;
+        };
+        if !carry.dragging && !console_dragging(px, py, carry.press_x, carry.press_y) {
+            return;
+        }
+        let (x, y) = clamp_pos(
+            px as i32 - carry.offset_x,
+            py as i32 - carry.offset_y,
+            self.width,
+            self.height,
+            self.style.size,
+        );
+        self.console_carry = Some(ConsoleCarry {
+            dragging: true,
+            ..carry
+        });
+        self.console = (x, y);
+        if self.repaint().is_err() {
+            self.closed = true;
+        }
+    }
+
+    /// The console carry's settle (night-masterzen-3): the release
+    /// ALWAYS resolves the stroke — a DRAG parks the console at its
+    /// live place and queues the config write (exactly a bubble's
+    /// drop); a CLICK (inside the floor) opens the option menu.
+    fn settle_console(&mut self) {
+        if let Some(carry) = self.console_carry.take() {
+            if carry.dragging {
+                self.console_drop = Some(self.console);
+            } else {
+                self.menu_open = true;
+            }
+        }
+        if self.apply_input_region().is_err() {
+            self.closed = true;
+        }
+        if self.repaint().is_err() {
+            self.closed = true;
+        }
+    }
+
     fn new(
         globals: &GlobalList,
         qh: &QueueHandle<Self>,
@@ -1356,6 +1519,14 @@ impl SceneState {
             pass_through: false,
             clock: std::time::Instant::now(),
             menu_open: false,
+            // The console's live position waits for the first
+            // configure (the output's size is the corner's other
+            // half); the config's parked place seeds it there.
+            console: config.console.unwrap_or((0, 0)),
+            console_from_config: config.console,
+            console_set: false,
+            console_carry: None,
+            console_drop: None,
         })
     }
 
@@ -1374,9 +1545,13 @@ impl SceneState {
             size: self.style.size,
             width: self.width,
             height: self.height,
-            carrying: self.carry.is_some(),
+            // EITHER carry owns the whole output while mid-air: a
+            // dragged bubble and a dragged console are the same
+            // grab law (night-masterzen-3).
+            carrying: self.carry.is_some() || self.console_carry.is_some(),
             pass_through: self.pass_through,
             menu_open: self.menu_open,
+            console: self.console,
         }) {
             region.add(x, y, w, h);
         }
@@ -1433,6 +1608,7 @@ impl SceneState {
                 carried,
                 self.selected,
                 self.menu_open,
+                self.console,
                 &self.style,
             );
         }
@@ -1673,9 +1849,12 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 }
                 // The carry lane: while a bubble is carried (the
                 // button held, under the implicit grab), every motion
-                // moves it by the grab offset.
+                // moves it by the grab offset; the dragged console
+                // follows the same law (night-masterzen-3).
                 if state.carry.is_some() {
                     state.carry_follow();
+                } else if state.console_carry.is_some() {
+                    state.console_follow();
                 }
             }
             wl_pointer::Event::Button {
@@ -1723,7 +1902,8 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                         if let Some((sx, sy)) = state.pointer {
                             let (px, py) = (sx as i32, sy as i32);
                             let size = state.style.size;
-                            let pills = menu_pill_rects(console_home(state.width, size), size);
+                            let pills =
+                                menu_pill_rects(state.console, size, state.width, state.height);
                             if in_rect(px, py, pills[0]) && !state.edit_mode {
                                 // The edit option: enter the edit mode.
                                 state.edit_toggle_pending = true;
@@ -1752,7 +1932,20 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                         wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed) => {
                             if let Some((sx, sy)) = state.pointer {
                                 let (px, py) = (sx as i32, sy as i32);
-                                if in_rect(px, py, console_box(state.width, state.style.size)) {
+                                if in_rect(
+                                    px,
+                                    py,
+                                    (
+                                        state.console.0,
+                                        state.console.1,
+                                        state.style.size,
+                                        state.style.size,
+                                    ),
+                                ) {
+                                    // A play-mode press on the console is
+                                    // a click — the option menu opens.
+                                    // (Dragging it is the edit mode's
+                                    // lane.)
                                     state.menu_open = true;
                                     state.chrome_changed();
                                     return;
@@ -1771,9 +1964,15 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                     }
                     return;
                 }
-                // Edit mode: the console opens the option menu here
-                // too (the save exit), but a press while carrying
-                // parks the carried bubble first — the drag
+                // Edit mode: the console bubble is DRAGGABLE chrome
+                // (night-masterzen-3, the owner's ask) under the
+                // same grab law a bubble carries. A press on it
+                // starts a CONSOLE CARRY — the click-or-drag verdict
+                // rides the release: an unmoved press (inside the
+                // click floor) is a CLICK and opens the option menu,
+                // a press that left the floor is a DRAG and parks it
+                // wherever the pointer led. A press while a BUBBLE
+                // carry is mid-air parks the bubble first — the drag
                 // completes, the console reads the next press.
                 if state.carry.is_none()
                     && matches!(
@@ -1784,15 +1983,41 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                     && in_rect(
                         sx as i32,
                         sy as i32,
-                        console_box(state.width, state.style.size),
+                        (
+                            state.console.0,
+                            state.console.1,
+                            state.style.size,
+                            state.style.size,
+                        ),
                     )
                 {
-                    state.menu_open = true;
-                    state.chrome_changed();
+                    let (offset_x, offset_y) =
+                        grab_offset(sx as i32, sy as i32, state.console.0, state.console.1);
+                    state.console_carry = Some(ConsoleCarry {
+                        offset_x,
+                        offset_y,
+                        press_x: sx,
+                        press_y: sy,
+                        dragging: false,
+                    });
+                    // The grabbed console owns the whole output while
+                    // it is held mid-air — the same never-escape law
+                    // a carried bubble carries.
+                    if state.apply_input_region().is_err() {
+                        state.closed = true;
+                    }
                     return;
                 }
                 match button_state {
                     wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed) => {
+                        // A press while the console is mid-air
+                        // completes ITS stroke first (the Drop law's
+                        // mirror): the bubble lane reads the next
+                        // press, never a stacked carry.
+                        if state.console_carry.is_some() {
+                            state.settle_console();
+                            return;
+                        }
                         let Some((sx, sy)) = state.pointer else {
                             return;
                         };
@@ -1853,10 +2078,18 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                     // tornado, see [`Carry`]). A drag parks at the
                     // pointer; a click-on-selected parks where it
                     // already is — the same one-line law covers both.
+                    // The console's carry settles the same way
+                    // (night-masterzen-3): a drag parks it, a click
+                    // opens the option menu.
                     wayland_client::WEnum::Value(wl_pointer::ButtonState::Released)
                         if state.carry.is_some() =>
                     {
                         state.drop_carry();
+                    }
+                    wayland_client::WEnum::Value(wl_pointer::ButtonState::Released)
+                        if state.console_carry.is_some() =>
+                    {
+                        state.settle_console();
                     }
                     _ => {}
                 }
@@ -1921,6 +2154,24 @@ impl Dispatch<super::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV1, ()> fo
                             let (x, y) = clamp_pos(bubble.x, bubble.y, new_w, new_h, size);
                             bubble.x = x;
                             bubble.y = y;
+                        }
+                        // The console bubble (night-masterzen-3): the
+                        // FIRST configure parks it — the config's
+                        // place clamped to the output, or the
+                        // reserved top-right corner when the file
+                        // never placed it. Later configures only
+                        // re-clamp the live position: a parked
+                        // console never snaps back to the corner.
+                        if !state.console_set {
+                            state.console = match state.console_from_config {
+                                Some((x, y)) => clamp_pos(x, y, new_w, new_h, size),
+                                None => console_home(new_w, size),
+                            };
+                            state.console_set = true;
+                        } else {
+                            let (x, y) =
+                                clamp_pos(state.console.0, state.console.1, new_w, new_h, size);
+                            state.console = (x, y);
                         }
                         // The input region follows the configure in
                         // EVERY mode (night-masterzen-1's catch):

@@ -16,6 +16,8 @@ opacity = 0.8
 gradient_start = "#a855f7"
 gradient_end = "#808080"
 size_px = 48
+console_x = 640
+console_y = 40
 
 [[bubbles]]
 key = "a"
@@ -29,6 +31,41 @@ x = 1600
 y = 90
 mode = "tap"
 "##;
+
+#[test]
+fn the_console_place_parses_parks_and_persists() {
+    // night-masterzen-3: the ">_-" bubble is movable chrome — its
+    // parked place is a pair of [global] keys, refused when half,
+    // silent when never parked, and written by the drag-save.
+    let config = Config::parse(SAMPLE).expect("the sample parses");
+    assert_eq!(config.console, Some((640, 40)), "the parked place parses");
+    assert_eq!(
+        Config::parse(SAMPLE.replace("\nconsole_y = 40", "").as_str())
+            .unwrap_err()
+            .to_string(),
+        "console_x without console_y — the console's place is a pair, give both (or \
+         neither, for the reserved corner)",
+        "half a pair is an honest refusal"
+    );
+    // A file that never parked it stays silent (None — the scene
+    // falls back to the reserved top-right corner).
+    let bare = Config::parse("[global]\nsize_px = 48\n\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 1\n")
+        .expect("the bare file parses");
+    assert_eq!(bare.console, None, "no console keys, no park");
+    assert!(
+        !bare.to_toml().contains("console_x"),
+        "an unparked console writes no lines"
+    );
+    // set_console parks it; the regenerated file carries the pair.
+    let mut parked = bare.clone();
+    parked.set_console(300, 200);
+    assert_eq!(parked.console, Some((300, 200)));
+    let text = parked.to_toml();
+    assert!(text.contains("console_x = 300"), "{text}");
+    assert!(text.contains("console_y = 200"), "{text}");
+    let reloaded = Config::parse(&text).expect("the regenerated file parses");
+    assert_eq!(reloaded.console, Some((300, 200)), "the place round-trips");
+}
 
 #[test]
 fn parses_the_full_sample() {

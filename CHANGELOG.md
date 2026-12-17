@@ -880,6 +880,50 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterzen-3 (2026-12-17) — the empty pills, the stuck knight, and the movable console
+
+The owner graded masterzen-2 6/10 with three reports: the option
+menu showed two EMPTY pills (no "edit", no "save" inside), the
+chess knight stuck on its second move until a real click on the
+piece reset the game, and the console bubble should not be fixed
+to the corner — it should move with the rest.
+
+- The empty pills, a coordinate-frame bug found by the owner's
+  eye: the pill's word box was computed in the CANVAS frame but
+  compared against the PILL's own frame pixels — never true at
+  any canvas size, so the words never painted anywhere (the
+  battery had counted BOX pixels, and any pill-shaped diff
+  passed). The word box lives in the pill's own frame now,
+  exactly the way a bubble's letter box does, and the unit suite
+  counts the WORDS' INK pixels inside each pill at the owner's
+  own 1920x1200.
+- The stuck knight, the one-button law's blind side: a HOLD
+  keydown while the button was down was already a pure aim, but a
+  TAP bubble's keydown still interleaved its full click — the wire
+  carried BTN 1 ... BTN 1 BTN 0 while the drag held the button,
+  the double-down an engine chokes on. The chess flow bit it
+  (hold on the piece, tap at the target): the game's button state
+  desynced and the knight stuck until a real click reset it. The
+  law now covers EVERY bubble keydown mid-hold: a tap aims too,
+  never owns the button, and its click is impossible while the
+  button is down. The click battery pins it on the raw evdev
+  node (no BTN event mid-hold, the aim walks, one press one
+  release for the whole stroke).
+- The movable console, the owner's ask: the ">_-" bubble parks
+  wherever the owner drags it. In the edit mode it carries the
+  bubble grab law — press, walk with the button held, release
+  parks (a press that never leaves the 4 px click floor is a
+  CLICK and opens the option menu instead); the place persists as
+  console_x/console_y under [global] (half a pair is an honest
+  parse refusal, an unparked console writes no lines, the
+  drag-save writes both), the config's place seeds the first
+  configure clamped to the output, and the option menu follows
+  the parked chrome — the pill stack flips above a low-parked
+  console and clamps at the edges. Either carry — a dragged
+  bubble or a dragged console — owns the whole output mid-air,
+  and a press while the console is mid-air completes ITS stroke
+  first (the Drop law's mirror).
+
 ### night-masterzen-2 (2026-12-17) — the tornado retired, and the ">_-" console bubble
 
 The owner's desktop report: trying to edit-save with a double-click

@@ -33,6 +33,15 @@ What this battery proves, in order:
      keeps the button down (the LAST held key lifts the button) —
      'w' up is the release that lands, and the whole stroke carries
      exactly one press and one release on the wire: a human drag;
+  4b. the one-button law WIDENED (night-masterzen-3, the owner's
+     stuck knight): a TAP keydown mid-hold ('a' down, then the tap
+     bubble 'q') is a pure aim too — no BTN event on the wire
+     while the drag holds the button, the aim walks to the tap
+     bubble's center, and the hold's own keyup releases. The first
+     draft let the tap interleave its full click (BTN 1 ... BTN 1
+     BTN 0 — the double-down an engine chokes on) and the owner's
+     knight stuck on its second move until a real click on the
+     piece reset the game;
   5. the grab-jitter law (night-masterzen-1): a second grab at the
      SAME pixel still carries motion ahead of its down (X jitters
      323 and back, Y's no-op stays dropped) — the owner's stuck
@@ -410,6 +419,7 @@ def _click_rows(
         _tap_row(ledger, node)
         _hold_row(ledger, node)
         _one_button_row(ledger, node)
+        _tap_mid_hold_row(ledger, node)
         _grab_jitter_row(ledger, node)
         _arrow_row(ledger, node)
         _off_row(ledger, binary, handover_user, reader, player)
@@ -622,6 +632,75 @@ def _one_button_row(ledger: Ledger, node: str) -> None:
                 "'a' down + 'w' walks a pure aim (X 384 — Y already 424, the "
                 "kernel drops the no-op axis write) + 'a' up keeps the "
                 "button; 'w' up releases — one down, motions, one up on the wire",
+            )
+        finally:
+            reader.close()
+
+
+def _tap_mid_hold_row(ledger: Ledger, node: str) -> None:
+    """Row 4b (night-masterzen-3): the one-button law widened — a
+    TAP keydown while a hold drag holds the button is a PURE AIM
+    too. The first draft let the tap interleave its full click and
+    the wire carried BTN 1 ... BTN 1 BTN 0 while the drag held the
+    button — the double-down an engine chokes on: the owner's
+    knight stuck on its second move until a real click on the piece
+    reset the game."""
+    with Step(ledger, "a tap keydown mid-hold is a pure aim"):
+        reader = PointerReader(node)
+        try:
+            start = len(reader.collect(0.1))
+            with UinputKeyboard() as keyboard:
+                keyboard.press(KEY_A)   # 'a' down -> the button down at its center
+                reader.collect(0.4)
+                # The tap window starts AFTER 'a's own press settled
+                # (the one-button row's own lesson).
+                after_a = len(reader.events)
+                keyboard.press(KEY_Q)   # 'q' down (a TAP bubble) mid-hold
+                tapped = reader.collect(0.4)[after_a:]
+                if any((t, c) == (EV_KEY, BTN_LEFT) for (t, c, v) in tapped):
+                    ledger.fail_row(
+                        "a tap keydown mid-hold is a pure aim",
+                        "the 'q' keydown emitted BTN_LEFT while the hold drag held "
+                        "the button — the tap's click is impossible while the button "
+                        "is down; only the aim may ride",
+                    )
+                    return
+                # The aim walks to the tap bubble's center (724, 324).
+                walk_x = next(
+                    (v for (t, c, v) in tapped if (t, c) == (EV_ABS, ABS_X)), None
+                )
+                if walk_x != 724:
+                    ledger.fail_row(
+                        "a tap keydown mid-hold is a pure aim",
+                        f"the walk never aimed at the 'q' bubble's center — "
+                        f"events: {_summarize(tapped)}",
+                    )
+                    return
+                keyboard.release(KEY_A)  # 'a' up -> THE release (the tap never owned it)
+                tail = reader.collect(EVENT_WINDOW_S)
+                if not PointerReader.button_released(tail):
+                    ledger.fail_row(
+                        "a tap keydown mid-hold is a pure aim",
+                        "'a' up never released the button — the tap keydown must "
+                        "never own it",
+                    )
+                    return
+            # The whole stroke: exactly ONE press and ONE release.
+            stroke = reader.events[start:]
+            presses = sum(1 for e in stroke if e == (EV_KEY, BTN_LEFT, 1))
+            releases = sum(1 for e in stroke if e == (EV_KEY, BTN_LEFT, 0))
+            if presses != 1 or releases != 1:
+                ledger.fail_row(
+                    "a tap keydown mid-hold is a pure aim",
+                    f"the stroke carried {presses} presses and {releases} releases — "
+                    "a human drag is exactly one of each",
+                )
+                return
+            ledger.pass_row(
+                "a tap keydown mid-hold is a pure aim",
+                "'a' down holds the button; 'q' down (a TAP bubble) walks a pure aim "
+                "to (724, 324) with NO BTN event on the wire; 'a' up releases — "
+                "one down, motions, one up, exactly as a human drag",
             )
         finally:
             reader.close()

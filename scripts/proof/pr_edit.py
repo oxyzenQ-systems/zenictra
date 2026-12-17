@@ -57,7 +57,15 @@ while no edit law ran).
      the only bubble-owned interactive pixels there, so the
      gesture's reach is itself the proof of the play-mode ring
      region), and three more save the session and return through the
-     settle lane's own banner.
+     settle lane's own banner;
+  10. the MOVABLE CONSOLE (night-masterzen-3, the owner's ask) —
+     the ">_-" bubble parks wherever the owner drags it: a press
+     and a held walk park it at (640, 40) (the pixel facts: the
+     new region paints, the corner empties), the drop persists
+     through the same save lane a bubble's drop rides (file facts:
+     console_x = 640, console_y = 40), and the option menu follows
+     the parked chrome — the pills paint under the NEW place and
+     its save pill settles the session.
 
 What this battery cannot prove and does not claim: the KDE KWin
 compositor itself (sway is the proof seat; the layer-shell protocol
@@ -178,6 +186,14 @@ CONSOLE_CENTER = (1244, 36)
 MENU_REGION = (1172, 68, 1268, 136)
 EDIT_PILL_CENTER = (1220, 83)
 SAVE_PILL_CENTER = (1220, 121)
+# The movable console (night-masterzen-3): the drag target parks it
+# at (640, 40) — the center the drag ends on, the region it paints
+# into, and the menu's pills under the NEW place.
+CONSOLE2_CENTER = (664, 64)
+CONSOLE2_REGION = (640, 40, 688, 88)
+MENU2_REGION = (592, 96, 688, 164)
+EDIT2_PILL_CENTER = (640, 111)
+SAVE2_PILL_CENTER = (640, 149)
 # The grab point of the first drag: inside the bubble, 9 px off its
 # top-left corner — NOT the center. A re-centering attach would move
 # the bubble by 15 px here; the grab offset keeps it still.
@@ -228,6 +244,9 @@ ROWS = (
     "the console menu's save option saves and returns",
     "the ring gesture toggles the edit mode",
     "the ring gesture saves and returns",
+    "the console bubble drags to its new place",
+    "the console's new place persists",
+    "the menu follows the parked console",
 )
 
 
@@ -822,6 +841,91 @@ def _edit_rows(
             "the ring gesture saves and returns",
             "three right-clicks again: the [play] marker arrived and the "
             "settle lane saved the session",
+        )
+
+        # Rows (night-masterzen-3): the movable console — the ">_-"
+        # bubble parks wherever the owner drags it, and the menu
+        # follows. The drag is the bubble grab law carried to
+        # chrome: press, walk with the button held, release parks;
+        # an unmoved click opens the menu instead.
+        if not _toggle_edit(reader, binary, handover_user):
+            ledger.fail_row(
+                "the console bubble drags to its new place",
+                "the [edit] marker never arrived for the console rows",
+            )
+            return
+        before_drag = snap()
+        pointer.press()
+        pointer.walk(CONSOLE_CENTER, CONSOLE2_CENTER)
+        time.sleep(SETTLE_S)
+        pointer.release()
+        time.sleep(SETTLE_S)
+        parked_rows, parked_paint = poll(CONSOLE2_REGION, before_drag)
+        old_corner = -1
+        if parked_rows is not None:
+            old_corner = diff_region(before_drag, parked_rows, MENU_REGION)
+        if (
+            parked_rows is None
+            or parked_paint < REGION_CHANGED_MIN
+            or old_corner > REGION_QUIET_MAX
+        ):
+            ledger.fail_row(
+                "the console bubble drags to its new place",
+                f"park-region diff {parked_paint} px, old-corner diff {old_corner} px — "
+                "the console never followed the held walk",
+            )
+            return
+        ledger.pass_row(
+            "the console bubble drags to its new place",
+            f"{parked_paint} px painted at (640, 40) and the corner emptied "
+            f"({old_corner} px) — the console parked where the walk led",
+        )
+
+        # Row: the parked place persists (the console drop rides the
+        # same save lane a bubble's drop rides).
+        text = config_path.read_text(encoding="utf-8")
+        if "console_x = 640" not in text or "console_y = 40" not in text:
+            ledger.fail_row(
+                "the console's new place persists",
+                "the config file never carried console_x = 640 / console_y = 40",
+            )
+            return
+        ledger.pass_row(
+            "the console's new place persists",
+            "console_x = 640, console_y = 40 — one drop, one save, one file",
+        )
+
+        # Row: the menu follows the parked console — a click at the
+        # NEW place opens the option menu under it, and its save pill
+        # settles the session and returns.
+        reader.marker_seen.clear()
+        pre_menu2 = snap()
+        pointer.click(*CONSOLE2_CENTER)
+        menu2_rows, menu2_paint = poll(MENU2_REGION, pre_menu2, deadline_s=5.0)
+        if menu2_rows is None or menu2_paint < REGION_CHANGED_MIN:
+            ledger.fail_row(
+                "the menu follows the parked console",
+                f"menu-region diff {menu2_paint} px at the new place — the pills "
+                "never painted there",
+            )
+            return
+        pointer.click(*SAVE2_PILL_CENTER)
+        if not reader.marker_seen.wait(5.0):
+            ledger.fail_row(
+                "the menu follows the parked console",
+                "the [play] marker never arrived on the new place's save pill",
+            )
+            return
+        if "the edit session saved" not in "".join(reader.text):
+            ledger.fail_row(
+                "the menu follows the parked console",
+                "the settle lane never saved the session",
+            )
+            return
+        ledger.pass_row(
+            "the menu follows the parked console",
+            f"{menu2_paint} px of pills painted under (640, 40) and its save pill "
+            "settled the session — the menu followed the chrome",
         )
     finally:
         if pointer is not None:

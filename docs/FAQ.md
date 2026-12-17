@@ -180,23 +180,64 @@ no-op stays dropped).
 ### How do I edit bubbles without opening a terminal?
 
 Since night-masterzen-2: click the ">_-" bubble — the console
-bubble pinned to the top-right corner. It is CHROME, not a config
-bubble (no key, no binding, cannot be dragged or rebound, never
-collides with the bubble list), and its click opens a two-pill
-option menu: `edit` enters the edit mode, `save` settles the
-session and returns to play. The open menu is modal (any click
-resolves it), the pill that does not apply to the current mode
-renders dimmed, and a click anywhere else just closes it. Two
-older lanes still work beside it: three right-clicks on any
-bubble's ring (within 1.5 s) toggle the mode — the rings are the
-only bubble-owned interactive pixels in play mode, the centers
-and everything else stay click-through, and a left click that does
-land on a ring is replayed on the virtual pointer so the app
-below still receives it — and `zenictra edit` stays as the
-scriptable terminal lane. Verified by: the edit battery's console
-rows (the pills paint, the edit pill enters, the save pill
-returns through the settle lane's own banner) and the two gesture
-rows.
+bubble, parked in the top-right corner until you move it. It is
+CHROME, not a config bubble (no key, no binding, never collides
+with the bubble list), and its click opens a two-pill option
+menu: `edit` enters the edit mode, `save` settles the session and
+returns to play. The open menu is modal (any click resolves it),
+the pill that does not apply to the current mode renders dimmed,
+and a click anywhere else just closes it. Since night-masterzen-3
+the console is MOVABLE (the owner's ask): in the edit mode,
+press it and walk with the button held — it parks wherever the
+release lands, the place persists in the config (`console_x` /
+`console_y`), and the option menu follows it (the pill stack
+flips above the console when it parks low, and clamps at the
+edges). A press that never leaves a few pixels is a click — the
+menu opens instead. Two older lanes still work beside it: three
+right-clicks on any bubble's ring (within 1.5 s) toggle the mode —
+the rings are the only bubble-owned interactive pixels in play
+mode, the centers and everything else stay click-through, and a
+left click that does land on a ring is replayed on the virtual
+pointer so the app below still receives it — and `zenictra edit`
+stays as the scriptable terminal lane. Verified by: the edit
+battery's console rows (the pills paint, the edit pill enters,
+the save pill returns, the drag parks and persists, the menu
+follows) and the two gesture rows.
+
+### Why did the option menu show two empty pills?
+
+That was a coordinate-frame bug (night-masterzen-3), found by the
+owner's eye and pinned by an ink test at the owner's own canvas.
+The pills' word box was computed in the CANVAS frame (the pill's
+screen origin plus the word's offset) but compared against the
+PILL's own frame pixels — the comparison could never be true at
+any canvas size, so "edit" and "save" never painted, on any
+machine, and the battery never caught it because it counted BOX
+pixels (any pill-shaped diff passed). The law since: the word box
+lives in the pill's own frame, exactly the way a bubble's letter
+box does — and the unit suite now counts the WORDS' ink pixels
+inside each pill, at 1920x1200. The ">_-" face never had the bug
+(its frames matched); it was only ever the pills.
+
+### Why did my knight stick on its second move until I clicked the
+piece with the real mouse?
+
+That was the one-button law's blind side
+(night-masterzen-3). The virtual pointer carries ONE button, and
+the law already made a HOLD keydown while the button was down a
+pure aim — but a TAP bubble's keydown still interleaved its full
+click, so the wire carried BTN 1 ... BTN 1 BTN 0 while the drag
+held the button: the double-down a human never produces and an
+engine chokes on. The chess flow bit it exactly: hold `a` on the
+piece (down at a), tap `c` at the target (the second down) — the
+game's button state desynced and the knight stuck at `a` until a
+real click on the piece reset it. The law since: EVERY bubble
+keydown while the button is down is a pure aim — a tap keydown
+walks the pointer to its bubble and never owns the button; its
+click is impossible while the button is down. Verified by: the
+click battery's tap-mid-hold row (no BTN event on the wire while
+the drag holds the button, the aim walks, the hold's own keyup
+releases).
 
 ### Why did my cursor shake until I forced `off`? (the retired
 double-click)

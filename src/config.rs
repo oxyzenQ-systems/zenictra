@@ -264,11 +264,16 @@ pub struct Bubble {
 }
 
 /// The whole configuration: one `[global]` table plus the bubble
-/// list, in file order.
+/// list, in file order. `console` carries the console bubble's
+/// parked place (night-masterzen-3: the ">_-" bubble is movable
+/// chrome — dragged in the edit mode, persisted here like any
+/// bubble's drop); `None` means the file never placed it and the
+/// scene parks it in the reserved top-right corner.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Config {
     pub global: GlobalStyle,
     pub bubbles: Vec<Bubble>,
+    pub console: Option<(i32, i32)>,
 }
 
 /// Every classified failure of the config lane. A parse refusal
@@ -337,6 +342,16 @@ impl Config {
         let mut gradient_start: Option<Rgb> = None;
         let mut gradient_end: Option<Rgb> = None;
         let mut size_px: Option<i32> = None;
+
+        // The console's parked place (night-masterzen-3): the ">_-"
+        // bubble is movable chrome — one pair of keys under [global].
+        // Half a pair is a refusal (an honest config mistake); a
+        // missing pair is the default (the reserved top-right
+        // corner). No parse-time bounds check: the screen size is
+        // the scene's knowledge, not the file's — the scene clamps
+        // on the configure.
+        let mut console_x: Option<i32> = None;
+        let mut console_y: Option<i32> = None;
 
         // The bubble list: [[bubbles]] opens one entry; its fields
         // accumulate until the next header (or EOF) closes it.
@@ -434,12 +449,24 @@ impl Config {
                             err(line_no, "size_px does not fit in 12..=64 — absurd value")
                         })?);
                     }
+                    "console_x" => {
+                        let v = expect_int(value_text, line_no)?;
+                        console_x = Some(i32::try_from(v).map_err(|_| {
+                            err(line_no, "console_x does not fit a screen — absurd value")
+                        })?);
+                    }
+                    "console_y" => {
+                        let v = expect_int(value_text, line_no)?;
+                        console_y = Some(i32::try_from(v).map_err(|_| {
+                            err(line_no, "console_y does not fit a screen — absurd value")
+                        })?);
+                    }
                     other => {
                         return Err(err(
                             line_no,
                             &format!(
                                 "`{other}` — [global] names opacity, gradient_start, \
-                                 gradient_end, size_px"
+                                 gradient_end, size_px, console_x, console_y"
                             ),
                         ));
                     }
@@ -523,7 +550,29 @@ impl Config {
                 .unwrap_or_else(|| expect_default_color(DEFAULT_GRADIENT_END)),
             size_px: size_px.unwrap_or(DEFAULT_SIZE_PX),
         };
-        let config = Self { global, bubbles };
+        let console = match (console_x, console_y) {
+            (Some(x), Some(y)) => Some((x, y)),
+            (None, None) => None,
+            (Some(_), None) => {
+                return Err(ConfigError::Validate(
+                    "console_x without console_y — the console's place is a pair, give \
+                     both (or neither, for the reserved corner)"
+                        .to_string(),
+                ));
+            }
+            (None, Some(_)) => {
+                return Err(ConfigError::Validate(
+                    "console_y without console_x — the console's place is a pair, give \
+                     both (or neither, for the reserved corner)"
+                        .to_string(),
+                ));
+            }
+        };
+        let config = Self {
+            global,
+            bubbles,
+            console,
+        };
         config.validate()?;
         Ok(config)
     }
@@ -610,6 +659,13 @@ impl Config {
             self.global.gradient_end.to_hex()
         ));
         out.push_str(&format!("size_px = {}\n", self.global.size_px));
+        // The console's parked place (night-masterzen-3): written
+        // only once it left the reserved corner (a fresh install's
+        // file stays lean; the corner is the silent default).
+        if let Some((x, y)) = self.console {
+            out.push_str(&format!("console_x = {x}\n"));
+            out.push_str(&format!("console_y = {y}\n"));
+        }
         for bubble in &self.bubbles {
             out.push_str("\n[[bubbles]]\n");
             out.push_str(&format!("key = \"{}\"\n", bubble.key));
@@ -698,6 +754,9 @@ impl Config {
                 gradient_end: expect_default_color(DEFAULT_GRADIENT_END),
                 size_px: DEFAULT_SIZE_PX,
             },
+            // The console parks in the reserved top-right corner
+            // until the owner drags it (night-masterzen-3).
+            console: None,
             bubbles: vec![
                 Bubble {
                     key: 'w',
@@ -754,6 +813,13 @@ impl Config {
             }
             None => false,
         }
+    }
+
+    /// Park the console bubble and remember it — the console carry's
+    /// drop write (night-masterzen-3). The caller saves (a console
+    /// drop is exactly one save, the same lane a bubble drop rides).
+    pub fn set_console(&mut self, x: i32, y: i32) {
+        self.console = Some((x, y));
     }
 
     /// Rebind one bubble to a new key (the edit mode's rebind lane,

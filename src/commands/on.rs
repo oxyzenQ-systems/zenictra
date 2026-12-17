@@ -104,11 +104,11 @@ pub fn run() -> i32 {
         }
     };
     println!(
-        "zenictra: the scene is live on a {}x{} canvas — the '>_-' corner bubble holds \
-         the edit/save options (click it, click a pill; `zenictra edit` or three \
-         right-clicks on a bubble's ring work too); play mode is click-through except \
-         the rings and the console, a key press clicks the bubble's center, and an \
-         arrow bubble holds its arrow key",
+        "zenictra: the scene is live on a {}x{} canvas — the '>_-' console bubble holds \
+         the edit/save options (click it, click a pill) and parks wherever you drag it \
+         in edit mode (`zenictra edit` or three right-clicks on a bubble's ring work \
+         too); play mode is click-through except the rings and the console, a key \
+         press clicks the bubble's center, and an arrow bubble holds its arrow key",
         scene.width(),
         scene.height()
     );

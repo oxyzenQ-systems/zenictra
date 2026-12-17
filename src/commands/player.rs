@@ -36,12 +36,16 @@
 //!
 //! The one-button law: the virtual pointer carries ONE button, so
 //! overlapping hold gestures share it — the button lifts when the
-//! LAST held key lifts, and a hold keydown while the button is
-//! already down is a PURE AIM (the drag walk, night-masterclass-5:
-//! the raw shape stays a human drag — one down, motions, one up).
-//! A tap injected mid-hold interleaves its click; the hold's release
-//! stays harmless. Plan the bubbles accordingly — the honest limit of
-//! one virtual mouse.
+//! LAST held key lifts, and ANY bubble keydown while the button is
+//! already down is a PURE AIM (the drag walk, night-masterclass-5;
+//! widened in night-masterzen-3 to the tap bubbles too: the raw
+//! shape stays a human drag — one down, motions, one up — because a
+//! second BTN down while the drag holds the button is the
+//! double-down an engine chokes on; the owner's knight stuck on its
+//! second move until a real click reset the game). A tap keydown
+//! mid-hold aims too and never owns the button — its click is
+//! impossible while the button is down. Plan the bubbles accordingly
+//! — the honest limit of one virtual mouse.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write as _;
@@ -585,8 +589,9 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
             "zenictra: edit mode — press a bubble to select it (green ring), press the \
              selected bubble and hold to drag it (release drops it — the release ALWAYS \
              settles, the carry never outlives the button), press a letter to rebind \
-             the selected bubble, and the '>_-' corner bubble holds the edit/save \
-             options (click it, click a pill)"
+             the selected bubble, and the '>_-' console bubble is draggable chrome \
+             (click it for the edit/save options, hold and move it to park it \
+             anywhere — the menu follows)"
         );
         let _ = std::io::stdout().flush();
     }
@@ -743,27 +748,36 @@ fn handle_key_event(
                             bubble.y,
                             session.config.global.size_px,
                         );
-                        let result = match bubble.mode {
-                            crate::config::BubbleMode::Tap => session.injector.tap(cx, cy),
-                            crate::config::BubbleMode::Hold if !session.held.is_empty() => {
-                                // The drag lane (the owner's
-                                // night-masterclass-5 chess ask): the
-                                // button is already down — another held
-                                // key owns it — so this keydown is a PURE
-                                // AIM. The pointer walks to this bubble
-                                // with the button held, and the raw evdev
-                                // shape stays a human drag: ONE down,
-                                // motions, ONE up. A second BTN_LEFT 1 on
-                                // the wire would hand the game engine a
-                                // double-down it can choke on.
-                                session.injector.aim(cx, cy).map(|()| {
+                        let result = if !session.held.is_empty() {
+                            // The drag walk (night-masterzen-3 widened
+                            // the law): the button is already down —
+                            // another held key owns it — so EVERY
+                            // bubble keydown here is a PURE AIM, a
+                            // TAP bubble's included. The first draft
+                            // let a tap interleave its full click and
+                            // the wire carried BTN 1 ... BTN 1 BTN 0
+                            // while the drag held the button — the
+                            // double-down a human never produces and
+                            // an engine chokes on: the owner's knight
+                            // stuck on its second move until a real
+                            // click on the piece reset the game. A
+                            // HOLD key joins the held set (its keyup
+                            // may own the release); a TAP key does
+                            // not own the button — its click is
+                            // impossible while the button is down.
+                            session.injector.aim(cx, cy).map(|()| {
+                                if bubble.mode == crate::config::BubbleMode::Hold {
                                     session.held.insert(letter);
-                                })
-                            }
-                            crate::config::BubbleMode::Hold => {
-                                session.injector.press(cx, cy).map(|()| {
-                                    session.held.insert(letter);
-                                })
+                                }
+                            })
+                        } else {
+                            match bubble.mode {
+                                crate::config::BubbleMode::Tap => session.injector.tap(cx, cy),
+                                crate::config::BubbleMode::Hold => {
+                                    session.injector.press(cx, cy).map(|()| {
+                                        session.held.insert(letter);
+                                    })
+                                }
                             }
                         };
                         if let Err(e) = result {
@@ -807,6 +821,8 @@ fn handle_key_event(
 /// drops, the config takes the positions, the file is regenerated.
 /// A failed save is not fatal — the live session keeps the new
 /// position; the file keeps the old one, and the refusal names it.
+/// The console bubble's drop rides the same lane
+/// (night-masterzen-3): one drop, one save, one banner.
 fn persist_drops(session: &mut Session<'_>) {
     for (key, x, y) in session.scene.take_drops() {
         if session.config.set_position(key, x, y) {
@@ -817,6 +833,16 @@ fn persist_drops(session: &mut Session<'_>) {
                      place for this session only"
                 ),
             }
+        }
+    }
+    if let Some((x, y)) = session.scene.take_console_drop() {
+        session.config.set_console(x, y);
+        match session.config.save() {
+            Ok(()) => println!("\nzenictra: the console bubble saved at ({x}, {y})"),
+            Err(e) => eprintln!(
+                "\nzenictra: the console save failed: {e} — it stays at the new place \
+                 for this session only"
+            ),
         }
     }
 }
