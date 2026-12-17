@@ -222,6 +222,7 @@ fn install_handlers(pipe: &WakePipe) {
 pub fn run(
     control: &mut Array<MapData, u32>,
     events: &mut RingBuf<MapData>,
+    dropped: &mut Option<Array<MapData, u64>>,
     scene: &mut Scene,
     injector: &Injector,
     config: &mut Config,
@@ -246,20 +247,44 @@ pub fn run(
             "zenictra: the signal wake pipe is unavailable — Ctrl+C stops the \
              player within 100 ms"
         );
-        return poll_loop(control, events, &mut session, wl_fd, my_pid, None);
+        return poll_loop(
+            control,
+            events,
+            dropped,
+            &mut session,
+            wl_fd,
+            my_pid,
+            None,
+            &mut None,
+        );
     };
     install_handlers(&pipe);
+    let mut dropped_seen: Option<u64> = None;
     let reason = poll_loop(
         control,
         events,
+        dropped,
         &mut session,
         wl_fd,
         my_pid,
         Some(&pipe.read_fd),
+        &mut dropped_seen,
     );
     // The handlers go back to default before the exit path runs, so
     // the cleanup writes below can be interrupted the normal way.
     WAKE_WRITE_FD.store(-1, std::sync::atomic::Ordering::Relaxed);
+    // THE EXIT RESYNC (night-masterzen-4, the anti-tornado law):
+    // whatever the reason — Ctrl+C mid-hold, `off` with a key down,
+    // a compositor death — the desktop NEVER inherits a held button
+    // or a walked arrow. The player's exit is a full release.
+    if !session.held.is_empty() {
+        let _ = injector.release();
+    }
+    let held_arrows: Vec<(char, u16)> = session.held_arrows.iter().map(|(k, v)| (*k, *v)).collect();
+    session.held_arrows.clear();
+    for (_, code) in held_arrows {
+        let _ = injector.release_key(code);
+    }
     reason
 }
 
@@ -300,17 +325,83 @@ fn read_verdict(control: &mut Array<MapData, u32>, my_pid: u32) -> Option<ExitRe
 /// forever-block shape, None in the capped shape. The fd layout:
 /// [ring, wake?, compositor socket] — the wake slot is index 1 when
 /// present, the compositor slot is always last.
+/// Read the tap's overflow ledger
+/// (`dropped`, night-masterzen-4) and resync when it grew. A
+/// ring-full drop is silent on the event stream — the tap could
+/// not enqueue the record — so this counter is the ONLY witness.
+/// The first read seeds the baseline (a take-over player must not
+/// resync on the crashed player's history); every growth after
+/// that means an event is MISSING, and a missing release leaks the
+/// held button — the exact shape of the owner's tornado. Nothing
+/// held can be trusted once an event is lost: the button lifts,
+/// every held arrow lifts, the books clear. A visible hiccup,
+/// never a stuck desktop.
+fn check_overflow_ledger(
+    ledger: &mut Array<MapData, u64>,
+    seen: &mut Option<u64>,
+    session: &mut Session<'_>,
+) {
+    let Ok(count) = ledger.get(&0, 0) else {
+        return;
+    };
+    let grew = match *seen {
+        None => {
+            *seen = Some(count);
+            false
+        }
+        Some(prev) if count > prev => true,
+        _ => false,
+    };
+    if grew {
+        let lost = count - seen.unwrap_or(0);
+        *seen = Some(count);
+        resync_held_state(session, lost);
+    }
+}
+
+/// Lift EVERYTHING the player holds (night-masterzen-4, the
+/// anti-tornado resync): the shared button and every held arrow,
+/// with their press feedback cleared. Best-effort writes — a
+/// failed release is named by the wire itself (the next press
+/// re-establishes state), and the books clear regardless.
+fn resync_held_state(session: &mut Session<'_>, lost: u64) {
+    let held: Vec<char> = session.held.iter().copied().collect();
+    if !held.is_empty() {
+        let _ = session.injector.release();
+        for letter in held {
+            let _ = session.scene.set_pressed(letter, false);
+        }
+        session.held.clear();
+    }
+    let held_arrows: Vec<(char, u16)> = session.held_arrows.iter().map(|(k, v)| (*k, *v)).collect();
+    session.held_arrows.clear();
+    for (letter, code) in held_arrows {
+        let _ = session.injector.release_key(code);
+        let _ = session.scene.set_pressed(letter, false);
+    }
+    eprintln!(
+        "zenictra: the tap overflowed ({lost} event(s) lost) — nothing held can be \
+         trusted; the button and every held arrow lifted (the anti-tornado resync)"
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
 fn poll_loop(
     control: &mut Array<MapData, u32>,
     events: &mut RingBuf<MapData>,
+    dropped: &mut Option<Array<MapData, u64>>,
     session: &mut Session<'_>,
     wl_fd: i32,
     my_pid: u32,
     wake: Option<&std::os::fd::OwnedFd>,
+    dropped_seen: &mut Option<u64>,
 ) -> ExitReason {
     loop {
         // Drain everything available first. A short record is
         // skipped, never failed — the tap stays truthful.
+        if let Some(ledger) = dropped.as_mut() {
+            check_overflow_ledger(ledger, dropped_seen, session);
+        }
         while let Some(item) = events.next() {
             if item.len() < std::mem::size_of::<KeyRingEvent>() {
                 continue;

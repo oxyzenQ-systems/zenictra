@@ -19,16 +19,16 @@
 # These are the bytes a registry-install build embeds.
 
 schema = 2
-generated = "2026-12-17T08:51:07Z"
+generated = "2026-12-17T18:54:37Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "f515373e7a38d538690fe95d7a82cc99f895befcc6ff176686cf986df1310920"
+ebpf_tree_blake3 = "077470d1566ec5f35afc638c75ccb01135b2ba8069e5a3ac3242c572f341ad1c"
 built_by = "rezky_nightky <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
 name = "zenictra-tap"
-blake3 = "9acce64b94d193e08d6bfcaffce3adfb328d50602f9bc359d1f2d389c33ca089"
-size = 2024
+blake3 = "6285cdbc3644127f377c1606bf1ca91870b8fbd69976957918cd703c125e469b"
+size = 2192
 
 [contract]
 # The attach chain the loader plants (src/ebpf/loader.rs: exactly

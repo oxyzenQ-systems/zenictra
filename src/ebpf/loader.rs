@@ -441,6 +441,17 @@ fn plant(btf: &Btf) -> Result<(), AttachError> {
             path: format!("{} ({e})", pin::PIN_MAP_EVENTS),
         })?;
 
+    // The overflow ledger pins as-is (zeroed by the kernel; the
+    // player polls it, night-masterzen-4).
+    bpf.take_map("dropped")
+        .ok_or_else(|| AttachError::Unknown {
+            detail: "the tap object carries no 'dropped' map".to_string(),
+        })?
+        .pin(pin::PIN_MAP_DROPPED)
+        .map_err(|e| AttachError::PinFailed {
+            path: format!("{} ({e})", pin::PIN_MAP_DROPPED),
+        })?;
+
     Ok(())
 }
 

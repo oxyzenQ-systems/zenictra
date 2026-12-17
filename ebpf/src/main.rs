@@ -106,7 +106,18 @@ static control: Array<u32> = Array::with_max_entries(2, 0);
 
 #[allow(non_upper_case_globals)]
 #[map]
-static events: RingBuf = RingBuf::with_byte_size(16384, 0);
+static events: RingBuf = RingBuf::with_byte_size(65536, 0);
+
+// The overflow ledger (night-masterzen-4, the owner's tornado): a
+// failed reservation used to drop the event SILENTLY — a lost
+// RELEASE leaked the held button on the virtual pointer and the
+// desktop dragged until a real click reset it. The tap still
+// drops (blocking the input path is never an option) but it
+// COUNTS: the player reads this ledger every loop and resyncs the
+// whole held state the moment it grows. One entry, grow-only.
+#[allow(non_upper_case_globals)]
+#[map]
+static dropped: Array<u64> = Array::with_max_entries(1, 0);
 
 /// The fentry program: the BTF trampoline calls this at
 /// input_event()'s entry with the arguments exposed as register-width
@@ -172,10 +183,14 @@ fn tap(a: InputEventArgs) -> i32 {
         }
 
         // Publish to the ring buffer. A failed reservation (buffer
-        // full — the player stalled longer than 16 KiB of keystrokes)
-        // drops the event silently: dropping is always preferable to
-        // blocking the input path. The reservation derefs to
-        // MaybeUninit — write() completes the record before submit().
+        // full — the player stalled longer than 64 KiB of
+        // keystrokes) drops the event: dropping is always
+        // preferable to blocking the input path, but since
+        // night-masterzen-4 the drop is COUNTED — the player
+        // resyncs everything it holds the moment the ledger grows,
+        // so a lost release can never leave the button held. The
+        // reservation derefs to MaybeUninit — write() completes the
+        // record before submit().
         if let Some(mut entry) = events.reserve::<KeyRingEvent>(0) {
             entry.write(KeyRingEvent {
                 ts_us: bpf_ktime_get_ns() / 1000,
@@ -183,6 +198,12 @@ fn tap(a: InputEventArgs) -> i32 {
                 value: a.value as u32,
             });
             entry.submit(0);
+        } else if let Some(count) = dropped.get_ptr_mut(0) {
+            // SAFETY: the pointer is the map's own entry at index
+            // 0, valid for the program's lifetime; this branch is
+            // the only writer, and the reader treats the value as a
+            // grow-only ledger.
+            *count += 1;
         }
 
         0

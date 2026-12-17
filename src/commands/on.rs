@@ -18,7 +18,7 @@
 //! replacement lane is `off` first). A stale pid slot (a crashed
 //! player) is taken over.
 
-use aya::maps::{Map, MapData, RingBuf};
+use aya::maps::{Array, Map, MapData, RingBuf};
 
 use super::off::open_control_array;
 use super::player;
@@ -27,6 +27,28 @@ use crate::ebpf::loader::control;
 use crate::ebpf::pin;
 use crate::inject::Injector;
 use crate::overlay::scene::Scene;
+
+/// Open the pinned overflow ledger (the dropped-event counter,
+/// night-masterzen-4). BEST-EFFORT: a tap attached before this map
+/// existed carries no pin, and the honest answer is None — the
+/// player then runs the pre-ledger shape (the resync simply never
+/// fires; the exit resync still holds). A pin that is not an array
+/// map refuses honestly.
+fn open_dropped_ledger() -> Result<Option<Array<MapData, u64>>, String> {
+    // No pin: a tap attached before night-masterzen-4 carries no
+    // ledger — the honest answer is None (the resync never fires;
+    // the exit resync still holds). A pin that exists but fails to
+    // open refuses honestly.
+    if !std::path::Path::new(pin::PIN_MAP_DROPPED).exists() {
+        return Ok(None);
+    }
+    let data = MapData::from_pin(pin::PIN_MAP_DROPPED)
+        .map_err(|e| format!("cannot open the pinned dropped map: {e}"))?;
+    let owned = Map::Array(data);
+    Array::try_from(owned)
+        .map(Some)
+        .map_err(|e| format!("the pinned dropped map is not an array: {e}"))
+}
 
 /// Open the pinned events ring buffer (the player's event stream).
 fn open_events_ring() -> Result<RingBuf<MapData>, String> {
@@ -159,9 +181,17 @@ pub fn run() -> i32 {
         "gate: on — press a letter, the virtual pointer clicks its bubble (hold keys hold \
          the button); Ctrl+C or `off` stops the player"
     );
+    let mut dropped = match open_dropped_ledger() {
+        Ok(ledger) => ledger,
+        Err(e) => {
+            eprintln!("zenictra: {e}");
+            return 1;
+        }
+    };
     let reason = player::run(
         &mut control,
         &mut events,
+        &mut dropped,
         &mut scene,
         &injector,
         &mut config,

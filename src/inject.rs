@@ -214,6 +214,66 @@ pub const AIM_SETTLE_MS: u64 = 15;
 /// (see [`Injector::click_schedule`]).
 pub const CLICK_HOLD_MS: u64 = 40;
 
+/// The busy-spin tail of the precise wait, whole nanoseconds
+/// (night-masterzen-4, the owner's gaming ask): the scheduler wakes
+/// a sleeping thread with up to ~a millisecond of jitter; the spin
+/// tightens the landing to microseconds on any kernel, RT or not.
+/// A 200 µs tail costs nothing measurable on a modern core and
+/// buys the precision the gaming lane asked for.
+pub const SPIN_TAIL_NS: u64 = 200_000;
+
+/// The precise wait (night-masterzen-4): nanoseconds, not
+/// milliseconds. `clock_nanosleep` to the ABSOLUTE deadline
+/// (`TIMER_ABSTIME` — every wait targets its own point on the
+/// clock, so drift never accumulates the way a chain of relative
+/// sleeps does), then a busy spin over the last [`SPIN_TAIL_NS`].
+/// The click battery measures the press-to-release gap on the raw
+/// evdev timestamps and pins the error under two milliseconds on
+/// CI's shared runners — locally it lands in the tens of
+/// microseconds.
+pub fn pause_ns(ns: u64) {
+    if ns == 0 {
+        return;
+    }
+    let start = now_ns();
+    let deadline = start.saturating_add(ns);
+    let sleep_until = deadline.saturating_sub(SPIN_TAIL_NS);
+    if sleep_until > start {
+        // SAFETY: clock_nanosleep reads the timespec by reference
+        // and writes nothing (the remainder pointer is NULL); the
+        // clock id and flags are the constants the kernel defines.
+        let req = libc::timespec {
+            tv_sec: (sleep_until / 1_000_000_000) as libc::time_t,
+            tv_nsec: (sleep_until % 1_000_000_000) as libc::c_long,
+        };
+        unsafe {
+            libc::clock_nanosleep(
+                libc::CLOCK_MONOTONIC,
+                libc::TIMER_ABSTIME,
+                &req,
+                std::ptr::null_mut(),
+            );
+        }
+    }
+    while now_ns() < deadline {
+        std::hint::spin_loop();
+    }
+}
+
+/// `CLOCK_MONOTONIC` now, nanoseconds — the VDSO-backed read costs
+/// ~20 ns and never traps.
+fn now_ns() -> u64 {
+    // SAFETY: timespec is written by the call itself; the return
+    // value is checked and the struct is only read after a success.
+    let mut ts = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    let rc = unsafe { libc::clock_gettime(libc::CLOCK_MONOTONIC, &mut ts) };
+    debug_assert_eq!(rc, 0, "CLOCK_MONOTONIC is always available on Linux");
+    (ts.tv_sec as u64) * 1_000_000_000 + u64::try_from(ts.tv_nsec).unwrap_or(0)
+}
+
 /// The virtual pointer: one uinput device, created at session start,
 /// destroyed on drop. Single-threaded by contract — the player's
 /// event loop is the only caller. Since night-masterzen-1 the device
@@ -438,7 +498,7 @@ impl Injector {
 
     /// Sleep for a schedule pause.
     fn pause(ms: u64) {
-        std::thread::sleep(std::time::Duration::from_millis(ms));
+        pause_ns(ms * 1_000_000);
     }
 
     /// Move the pointer to (x, y) — the aim frame. Both axes ride ONE

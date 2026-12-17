@@ -7,11 +7,18 @@
 # ~/.config/zenictra/zenictra.toml) — or just run `zenictra on` once:
 # a missing file is planted with the default movement square.
 #
-# The game shape below: W/A/S/D hold bubbles on the left (hold the
-# physical key, the virtual pointer presses and holds the button
-# under the bubble — a movement key in an Android game on Waydroid),
-# and a Q tap bubble over a browser button (one press = one click —
-# close the tab without the mouse trip).
+# THE BUBBLE KINDS (the `inject` line decides):
+#   - POINTER bubble (no `inject` line, the default): the bubble
+#     owns a place on screen — a key press clicks that place on the
+#     virtual pointer (`mode = "tap"` = one click per press,
+#     `mode = "hold"` = press-and-hold the button; hold two hold
+#     keys in a row and the pointer DRAGS from the first to the
+#     second).
+#   - ARROW bubble (`inject = "up"` / "down" / "left" / "right"): the
+#     key press holds the matching ARROW KEY on the virtual
+#     keyboard — the FPS movement pad. Hold `w` and the character
+#     walks up; hold `w` + `d` and it walks diagonally. No mouse in
+#     the loop. An arrow bubble wants `mode = "hold"`.
 #
 # The bands: opacity 0.1..=1.0, size_px 12..=64, at most 100
 # bubbles, one bubble per key a..z, coordinates are output pixels.
@@ -28,33 +35,52 @@ size_px = 48
 # console_x = 1220
 # console_y = 12
 
+# ── The movement square: four HOLD bubbles, each holding its
+#    matching ARROW KEY (the FPS pad — PUBG/FF/Dota-ready) ──────
 [[bubbles]]
 key = "w"
 x = 120
 y = 560
 mode = "hold"
+inject = "up"
 
 [[bubbles]]
 key = "a"
 x = 120
 y = 720
 mode = "hold"
+inject = "left"
 
 [[bubbles]]
 key = "s"
 x = 230
 y = 720
 mode = "hold"
+inject = "down"
 
 [[bubbles]]
 key = "d"
 x = 230
 y = 560
 mode = "hold"
+inject = "right"
 
-# The browser shortcut: one press closes the focused tab.
+# ── The pointer lane ────────────────────────────────────────────
+# Q is a TAP POINTER bubble: no `inject` line (the pointer is the
+# default), one press = one click at its place — the browser tab
+# closes without a mouse trip. Drag it in the edit mode wherever
+# the game needs its clicks.
 [[bubbles]]
 key = "q"
 x = 1600
 y = 90
 mode = "tap"
+
+# A HOLD POINTER bubble (uncomment to add one): press-and-hold the
+# button at its place — the chess lane (hold the piece's key, then
+# the target's key, and the pointer drags between them).
+#[[bubbles]]
+#key = "e"
+#x = 900
+#y = 600
+#mode = "hold"

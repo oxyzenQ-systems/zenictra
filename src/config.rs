@@ -35,6 +35,29 @@
 //! (deterministic field order, one layout). Hand edits survive as
 //! values, not as comments — keep personal notes in a scratch file,
 //! not in this one.
+//!
+//! ## The path-security law (night-masterzen-4, the cosmostrix
+//! reference)
+//!
+//! The config lives in ONE place: the user's own
+//! `~/.config/zenictra/zenictra.toml` (an ABSOLUTE `XDG_CONFIG_HOME`
+//! may redirect the root — a relative value is refused, it would
+//! move the file and every drag-save's writes wherever the CWD
+//! points). The read is size-capped (a planted multi-gigabyte file
+//! never OOMs the loader), the file must be owned by the running
+//! user, and it may not be group- or world-writable — a config
+//! someone else owns or everyone may write is a planted config, and
+//! it is refused by name. The write is ATOMIC: a temp file created
+//! with O_EXCL (never written through a planted symlink), fsynced,
+//! and renamed into place — a crash mid-save never leaves a
+//! half-written file, and the reader on the other end sees either
+//! the old config or the new one, never a torn one. The same
+//! accepted residual as the reference project stands, documented
+//! honestly: the checks are LEXICAL/stat-based by design, and a
+//! symlink planted INSIDE the user's own config directory is not
+//! chased — planting it already required write access to that
+//! directory, at which point the attacker holds strictly stronger
+//! primitives (the shell's own rc files).
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -697,7 +720,14 @@ impl Config {
     /// renders bubbles and always names where they live.
     pub fn load() -> Result<Self, ConfigError> {
         let path = Self::path()?;
-        match std::fs::read_to_string(&path) {
+        Self::load_at(&path)
+    }
+
+    /// The load half at an explicit path (the seam the tests use):
+    /// the path-security read, then the parse; a missing file is
+    /// the first-run shape (the default layout plants itself).
+    pub fn load_at(path: &Path) -> Result<Self, ConfigError> {
+        match read_config_file(path) {
             Ok(text) => Self::parse(&text).map_err(|e| match e {
                 // Re-address parse errors with the real path for the
                 // operator's grep.
@@ -706,11 +736,11 @@ impl Config {
             }),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
                 let config = Self::default_config();
-                config.save_at(&path)?;
+                config.save_at(path)?;
                 Ok(config)
             }
             Err(e) => Err(ConfigError::Read {
-                path,
+                path: path.to_owned(),
                 detail: e.to_string(),
             }),
         }
@@ -725,17 +755,71 @@ impl Config {
     }
 
     /// The save half of [`Config::save`], at an explicit path (the
-    /// seam the tests and the first-run plant use).
+    /// seam the tests and the first-run plant use). ATOMIC since
+    /// night-masterzen-4 (the cosmostrix pattern): the text lands
+    /// in a temp file created with O_EXCL (a planted symlink at
+    /// the predictable temp name is never written through —
+    /// create_new refuses to follow a pre-existing entry), is
+    /// fsynced, and is renamed into place. POSIX `rename(2)` is
+    /// atomic: a reader — or a crash — sees either the old config
+    /// or the new one, never a torn one. A stale temp from a
+    /// crashed run whose pid was recycled is unlinked (unlink drops
+    /// the link itself, it never follows it) and the create is
+    /// retried exactly once; a failed write cleans its own temp
+    /// up.
     pub fn save_at(&self, path: &Path) -> Result<(), ConfigError> {
         // Validation gates the writer: an impossible configuration
         // never reaches the disk, even from a bug.
         self.validate()?;
-        if let Some(parent) = path.parent() {
+        let parent = path.parent().filter(|p| !p.as_os_str().is_empty());
+        if let Some(parent) = parent {
             std::fs::create_dir_all(parent)
                 .map_err(|e| ConfigError::Write(format!("{}: {e}", parent.display())))?;
         }
-        std::fs::write(path, self.to_toml())
-            .map_err(|e| ConfigError::Write(format!("{}: {e}", path.display())))
+        let text = self.to_toml();
+        let pid = std::process::id();
+        let tmp_path = parent.unwrap_or_else(|| Path::new(".")).join(format!(
+            "{}.tmp.{pid}",
+            path.file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("zenictra.toml")
+        ));
+        let mut tmp_file = match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&tmp_path)
+        {
+            Ok(file) => file,
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                // A stale temp (a crashed run, the pid recycled):
+                // unlink — the LINK, never its target — and retry
+                // the exclusive create once.
+                let _ = std::fs::remove_file(&tmp_path);
+                std::fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&tmp_path)
+                    .map_err(|e| ConfigError::Write(format!("{}: {e}", tmp_path.display())))?
+            }
+            Err(e) => return Err(ConfigError::Write(format!("{}: {e}", tmp_path.display()))),
+        };
+        let outcome: std::io::Result<()> = (|| {
+            use std::io::Write;
+            tmp_file.write_all(text.as_bytes())?;
+            // fsync the SAME handle the write rode (opening the
+            // path again would race the entry). A failed sync still
+            // lets the rename proceed — the data is in the page
+            // cache; only the rename's own failure fails the save.
+            let _ = tmp_file.sync_all();
+            drop(tmp_file);
+            std::fs::rename(&tmp_path, path)
+        })();
+        if outcome.is_err() {
+            // Best-effort cleanup: a failed save never strands a
+            // temp file in the config directory.
+            let _ = std::fs::remove_file(&tmp_path);
+        }
+        outcome.map_err(|e| ConfigError::Write(format!("{}: {e}", path.display())))
     }
 
     /// The default layout — the movement square the first run
@@ -855,8 +939,69 @@ impl Config {
 
 /// The pure path builder behind [`Config::path`]: XDG wins, HOME is
 /// the fallback, neither means no path.
+/// The config file's hard size cap (night-masterzen-4, the
+/// cosmostrix path-security law): a runaway or planted oversized
+/// file never OOMs the loader. One mebibyte is ~10,000 bubbles —
+/// the parser's own ceiling is far lower.
+pub const CONFIG_FILE_MAX_BYTES: u64 = 1 << 20;
+
+/// Read the config file under the path-security law
+/// (night-masterzen-4): owned by the running user, writable by
+/// nobody else, and size-capped through `Read::take` (bounded
+/// syscalls — no stat-then-read TOCTOU; a file growing past the
+/// cap mid-read is still bounded, and MAX+1 is read so "at the
+/// cap" and "past the cap" are distinguishable without a second
+/// stat). `NotFound` passes through untouched (the first-run
+/// shape's own lane).
+fn read_config_file(path: &Path) -> std::io::Result<String> {
+    // Ownership and mode, BEFORE the bytes: the config belongs to
+    // the user alone. A foreign owner (root, another user, a
+    // planted file) or a group/world-writable mode is a planted
+    // config — refused by name. A missing file falls through to
+    // the open (NotFound below), which the first-run lane owns.
+    if let Ok(md) = std::fs::metadata(path) {
+        use std::os::unix::fs::MetadataExt;
+        let euid = nix::unistd::geteuid().as_raw();
+        if md.uid() != euid {
+            return Err(std::io::Error::other(format!(
+                "owned by uid {} — this process runs as {euid}; a config someone \
+                 else owns is a planted config",
+                md.uid()
+            )));
+        }
+        if md.mode() & 0o022 != 0 {
+            return Err(std::io::Error::other(
+                "group- or world-writable — the config directory is not a shared \
+                 notepad; chmod the file down (go-w)",
+            ));
+        }
+    }
+    let file = std::fs::File::open(path)?;
+    let mut buf = String::new();
+    {
+        use std::io::Read;
+        file.take(CONFIG_FILE_MAX_BYTES + 1)
+            .read_to_string(&mut buf)?;
+    }
+    if buf.len() as u64 > CONFIG_FILE_MAX_BYTES {
+        return Err(std::io::Error::other(format!(
+            "the config exceeds the {} byte cap — treating as unreadable (defaults \
+             or a hand fix apply)",
+            CONFIG_FILE_MAX_BYTES
+        )));
+    }
+    Ok(buf)
+}
+
 fn path_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf> {
     if let Some(xdg) = xdg.map(str::trim).filter(|s| !s.is_empty()) {
+        // The path-security law (night-masterzen-4): the XDG
+        // redirect must be ABSOLUTE — a relative value would move
+        // the config, and every drag-save's writes, wherever the
+        // current working directory happens to point. Refused.
+        if !Path::new(xdg).is_absolute() {
+            return None;
+        }
         return Some(Path::new(xdg).join("zenictra").join("zenictra.toml"));
     }
     home.map(str::trim).filter(|s| !s.is_empty()).map(|home| {

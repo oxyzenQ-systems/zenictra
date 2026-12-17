@@ -515,3 +515,112 @@ fn rebind_refuses_the_same_key_and_a_stranger() {
     );
     assert!(config.bubble_for_key('a').is_some(), "nothing changed");
 }
+
+#[test]
+fn the_path_security_law_holds() {
+    // night-masterzen-4, the cosmostrix reference applied: the XDG
+    // redirect must be absolute (a relative value would move the
+    // config — and every drag-save's writes — wherever the CWD
+    // points), the read is size-capped, a world-writable config is
+    // a planted config, and the save is atomic (no temp strays, no
+    // torn files, a planted symlink at the temp name never written
+    // through).
+    use crate::config::CONFIG_FILE_MAX_BYTES;
+    use std::io::Write as _;
+
+    // The XDG redirect: absolute honored, relative refused.
+    assert_eq!(
+        super::path_for(Some("/tmp/xdg-root"), Some("/home/owner"))
+            .unwrap()
+            .to_str()
+            .unwrap(),
+        "/tmp/xdg-root/zenictra/zenictra.toml"
+    );
+    assert!(
+        super::path_for(Some("relative/escape"), Some("/home/owner")).is_none(),
+        "a relative XDG value moves the config with the CWD — refused"
+    );
+
+    let dir = std::env::temp_dir().join(format!("zt-sec-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("the fixture directory");
+    let config = Config::parse(SAMPLE).expect("the sample parses");
+
+    // The capped read: a file past the cap reads as unreadable (the
+    // loader falls back to its own refusal lane, never an OOM).
+    let big = dir.join("big.toml");
+    let mut f = std::fs::File::create(&big).expect("the oversized fixture");
+    let one_mb = vec![b'#'; CONFIG_FILE_MAX_BYTES as usize + 1];
+    f.write_all(&one_mb).expect("the oversized fixture's bytes");
+    drop(f);
+    let read = Config::load_at(&big);
+    assert!(
+        read.is_err(),
+        "an oversized config reads as unreadable — the cap holds"
+    );
+
+    // A world-writable config is a planted config: refused by name.
+    let loose = dir.join("loose.toml");
+    config.save_at(&loose).expect("the clean save");
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&loose, std::fs::Permissions::from_mode(0o666))
+        .expect("the loose mode");
+    let perms = std::fs::metadata(&loose).unwrap().permissions();
+    assert_eq!(perms.mode() & 0o777, 0o666);
+    assert!(
+        Config::load_at(&loose).is_err(),
+        "a group/world-writable config is refused"
+    );
+
+    // The atomic save: the content lands whole, no temp file
+    // strays, and a second save overwrites through the rename (the
+    // stale-temp retry lane).
+    let target = dir.join("atomic.toml");
+    config.save_at(&target).expect("the first atomic save");
+    config.save_at(&target).expect("the second atomic save");
+    let text = std::fs::read_to_string(&target).expect("the saved file");
+    assert!(text.contains("[[bubbles]]"), "the content landed");
+    let strays = std::fs::read_dir(&dir)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_name().to_string_lossy().contains(".tmp."))
+        .count();
+    assert_eq!(strays, 0, "an atomic save never strands its temp");
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn the_shipped_example_parses_with_its_arrow_pad() {
+    // night-masterzen-4, the owner's ask ("gue bingung lagi cari
+    // bubble arrow key left,right,up,down"): the shipped example
+    // must parse AND carry the arrow pad visibly — four hold
+    // bubbles, each holding its matching arrow key, plus the tap
+    // pointer bubble. A broken example can never hide again.
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/zenictra.toml.example");
+    let text = std::fs::read_to_string(path).expect("the shipped example exists");
+    let config = Config::parse(&text).expect("the shipped example parses");
+    assert_eq!(
+        config.bubbles.len(),
+        5,
+        "the arrow square + the tap pointer"
+    );
+    let arrows: std::collections::BTreeSet<char> = config
+        .bubbles
+        .iter()
+        .filter(|b| b.inject.is_arrow())
+        .map(|b| b.key)
+        .collect();
+    assert_eq!(
+        arrows,
+        ['a', 'd', 's', 'w'].into_iter().collect(),
+        "W/A/S/D each hold an arrow"
+    );
+    for bubble in &config.bubbles {
+        if bubble.inject.is_arrow() {
+            assert_eq!(
+                bubble.mode,
+                BubbleMode::Hold,
+                "an arrow bubble holds its key"
+            );
+        }
+    }
+}

@@ -30,13 +30,15 @@ fn fixture(names: &[&str]) -> PathBuf {
 
 #[test]
 fn the_pin_inventory_names_the_m0_control_plane() {
-    // The M0 contract: the link, the program, the control map, the
-    // events ring — four pins, link first (the removal order).
-    assert_eq!(ALL_PINS.len(), 4);
+    // The M0 contract plus the night-masterzen-4 ledger: the link,
+    // the program, the control map, the events ring, the dropped
+    // ledger — five pins, link first (the removal order).
+    assert_eq!(ALL_PINS.len(), 5);
     assert_eq!(ALL_PINS[0], "/sys/fs/bpf/zenictra/tap_link");
     assert_eq!(ALL_PINS[1], "/sys/fs/bpf/zenictra/tap");
     assert_eq!(ALL_PINS[2], "/sys/fs/bpf/zenictra/control");
     assert_eq!(ALL_PINS[3], "/sys/fs/bpf/zenictra/events");
+    assert_eq!(ALL_PINS[4], "/sys/fs/bpf/zenictra/dropped");
     assert_eq!(PIN_DIR, "/sys/fs/bpf/zenictra");
 }
 

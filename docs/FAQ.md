@@ -204,6 +204,28 @@ battery's console rows (the pills paint, the edit pill enters,
 the save pill returns, the drag parks and persists, the menu
 follows) and the two gesture rows.
 
+### What protects the config file itself?
+
+The path-security law, night-masterzen-4, written after the
+owner's cosmostrix reference. The config lives in exactly one
+place: `~/.config/zenictra/zenictra.toml` (an ABSOLUTE
+`XDG_CONFIG_HOME` may redirect the root — a relative value is
+refused, it would move the file and every drag-save's writes
+wherever the CWD points). The read is size-capped at 1 MiB (a
+planted oversized file never OOMs the loader — the read is
+take()-bounded, no stat-then-read TOCTOU), the file must be owned
+by the running user, and it may not be group- or world-writable:
+a config someone else owns or everyone may write is a planted
+config, refused by name. The save is ATOMIC: a temp file created
+with O_EXCL (a symlink planted at the predictable temp name is
+never written through), fsynced, and renamed into place — a crash
+mid-save never leaves a torn file, and a reader sees either the
+old config or the new one. One accepted residual, the same stance
+the reference project documents: a symlink planted INSIDE your
+own config directory is not chased — planting it already required
+write access to your directory, at which point your shell's own
+rc files are the stronger target.
+
 ### Why did the option menu show two empty pills?
 
 That was a coordinate-frame bug (night-masterzen-3), found by the
@@ -218,6 +240,27 @@ lives in the pill's own frame, exactly the way a bubble's letter
 box does — and the unit suite now counts the WORDS' ink pixels
 inside each pill, at 1920x1200. The ">_-" face never had the bug
 (its frames matched); it was only ever the pills.
+
+### The tornado came back once more — where does it live NOW?
+
+Night-masterzen-4 hunted the last known family. Two real lanes
+were found and closed. First, the tap could DROP events silently:
+when the ring buffer filled (the player stalled longer than the
+ring's keystroke backlog), a failed reservation threw the event
+away — and a lost RELEASE leaked the held button on the virtual
+pointer forever. The desktop dragged until a real click reset it,
+which is exactly the reported shape. The tap still drops (it must
+never block the input path) but it COUNTS the drops in a ledger
+map now; the player polls the ledger and, the moment it grows,
+lifts the button and every held arrow in one honest resync — a
+visible hiccup, never a stuck desktop. The ring also grew from
+16 KiB to 64 KiB (~4000 keystrokes of headroom). Second, the exit
+lane: the player exiting mid-hold (Ctrl+C with a key down, `off`
+in the middle of a drag) used to let the virtual pointer's device
+teardown speak for itself — the exit is now a full release of
+everything held, on every exit path. If the cursor ever sticks
+again after this build, the shape is new: note what you held, what
+the game did, and whether the banner printed "the tap overflowed".
 
 ### Why did my knight stick on its second move until I clicked the
 piece with the real mouse?

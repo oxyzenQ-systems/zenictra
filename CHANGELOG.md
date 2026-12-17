@@ -880,6 +880,49 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterzen-4 (2026-12-17) — the last tornado lane, the config's walls, and the nanosecond clock
+
+The owner graded masterzen-3 8/10 and named the last asks: the
+tornado still lived somewhere, the config example hid the arrow
+pad, the engine should be depth-gaming-ready (realtime,
+nanoseconds, hardening, LTS), and the config file's path security
+should follow the mature cosmostrix reference.
+
+- The tornado's last known lane, closed twice over. The tap could
+  DROP events silently (a full ring buffer refused the reservation
+  and the event vanished) — a lost RELEASE leaked the held button
+  and the desktop dragged until a real click, the exact reported
+  shape. The tap still drops (blocking the input path is never an
+  option) but it COUNTS: a dropped-events ledger map the player
+  polls every loop, and the moment it grows the player lifts the
+  button and every held arrow in one honest resync. The ring
+  itself grew 16 KiB -> 64 KiB (~4000 keystrokes of headroom), and
+  the player's exit became a full release of everything held on
+  every exit path — Ctrl+C mid-hold, `off` mid-drag, a compositor
+  death: the desktop never inherits a held button.
+- The config's walls (the cosmostrix reference applied): the file
+  lives in exactly one place (~/.config/zenictra, an ABSOLUTE
+  XDG_CONFIG_HOME may redirect the root, a relative value is
+  refused); the read is size-capped at 1 MiB through take() (no
+  stat-then-read TOCTOU); a foreign-owned or group/world-writable
+  config is a planted config and is refused by name; the save is
+  atomic (O_EXCL temp + fsync on the same handle + rename, one
+  retry over a stale temp, self-cleaning on failure). The
+  accepted symlink residual is documented honestly, the reference
+  project's own stance.
+- The nanosecond clock (the gaming lane's ask): the injector's
+  pauses are now precise waits — clock_nanosleep to the ABSOLUTE
+  deadline (no drift accumulation) plus a busy spin over the last
+  200 us. The click battery measures the press-to-release gap on
+  the kernel's own evdev timestamps across 8 taps and pins the
+  worst error under 2 ms; the schedule's shape itself is unchanged
+  (a human drag, not a machine burst).
+- The example file grew the arrow pad in plain sight: W/A/S/D
+  hold bubbles each carrying its inject line (up / left / down /
+  right), the pointer-vs-arrow law in one comment block, and a
+  unit pin that the shipped example always parses with its arrow
+  pad intact.
+
 ### night-masterzen-3 (2026-12-17) — the empty pills, the stuck knight, and the movable console
 
 The owner graded masterzen-2 6/10 with three reports: the option

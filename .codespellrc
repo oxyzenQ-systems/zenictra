@@ -12,4 +12,4 @@ quiet-level = 3
 # shorthand the stamp suite's comments ride — renaming either is
 # renaming the protocol. The vendored third_party/ protocol XML is
 # skipped whole (upstream text, not ours to edit).
-ignore-words-list = rezky,nightky,oxyzenq,zenictra,procfs,symlink,symlinks,rustfmt,clippy,uptodate,bpffs,evdev,uinput,paeth,fpr
+ignore-words-list = Dota, rezky,nightky,oxyzenq,zenictra,procfs,symlink,symlinks,rustfmt,clippy,uptodate,bpffs,evdev,uinput,paeth,fpr

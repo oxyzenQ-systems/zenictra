@@ -23,6 +23,12 @@ What this battery proves, in order:
      zenictra-virtual-pointer, lives while the player lives);
   2. a tap bubble clicks: the 'q' keydown produces ABS_X=700,
      ABS_Y=300, BTN_LEFT 1, BTN_LEFT 0 — one click at the bubble;
+  2b. THE PRECISE WAIT (night-masterzen-4, the owner's gaming
+     ask): the press-to-release gap on the kernel's own evdev
+     timestamps lands within 2 ms of the schedule's 40 ms hold on
+     every one of 8 taps — the nanosecond clock
+     (clock_nanosleep TIMER_ABSTIME + a 200 us busy-spin tail)
+     holds the click's shape under a shared runner's jitter;
   3. a hold bubble holds: the 'a' keydown produces BTN_LEFT 1 at
      (300, 400), NO release while the key stays down, and the
      release rides the keyup;
@@ -158,6 +164,9 @@ inject = "right"
 
 # The evdev keycode map the assertions ride (linux/input-event-codes.h).
 KEY_A = 30
+# The click schedule's hold pause (mirrors inject.rs's CLICK_HOLD_MS
+# — the timing row's target).
+CLICK_HOLD_MS = 40
 KEY_W = 17
 KEY_Q = 16
 KEY_Z = 44
@@ -417,6 +426,7 @@ def _click_rows(
             )
 
         _tap_row(ledger, node)
+        _timing_row(ledger, node)
         _hold_row(ledger, node)
         _one_button_row(ledger, node)
         _tap_mid_hold_row(ledger, node)
@@ -492,6 +502,55 @@ def _tap_row(ledger: Ledger, node: str) -> None:
                 "the tap is paced, not instant",
                 f"aim -> press {aim_to_press} ms, press -> release {press_to_release} ms "
                 "(kernel stamps) — the aim settles and the button is held before it lifts",
+            )
+        finally:
+            reader.close()
+
+
+def _timing_row(ledger: Ledger, node: str) -> None:
+    """Row 2b (night-masterzen-4, the owner's gaming ask): the
+    precise wait. The click schedule's hold pause is 40 ms; the
+    press-to-release gap on the kernel's own evdev timestamps must
+    land within 2 ms of it on every tap — the old millisecond
+    `thread::sleep` wandered with the scheduler, and the gaming
+    lane (the owner's PUBG/FF/Dota/PB depth testing) asked for
+    the nanosecond clock: clock_nanosleep to the absolute
+    deadline, then a busy spin over the last 200 us."""
+    with Step(ledger, "the precise wait lands the hold gap within 2 ms"):
+        reader = PointerReader(node)
+        try:
+            with UinputKeyboard() as keyboard:
+                gaps = []
+                for _ in range(8):
+                    start = len(reader.events)
+                    keyboard.press(KEY_Q)
+                    events = reader.collect(EVENT_WINDOW_S)[start:]
+                    gap = reader.gap_ms(
+                        events, (EV_KEY, BTN_LEFT, 1), (EV_KEY, BTN_LEFT, 0)
+                    )
+                    if gap is None:
+                        ledger.fail_row(
+                            "the precise wait lands the hold gap within 2 ms",
+                            "a tap never produced its press+release pair",
+                        )
+                        return
+                    gaps.append(gap)
+            errors = [abs(g - CLICK_HOLD_MS) for g in gaps]
+            worst = max(errors)
+            mean = sum(errors) / len(errors)
+            if worst > 2.0:
+                ledger.fail_row(
+                    "the precise wait lands the hold gap within 2 ms",
+                    f"the worst gap error is {worst:.2f} ms (gaps: "
+                    + ", ".join(f"{g:.1f}" for g in gaps)
+                    + ") — the wait wandered past the pin",
+                )
+                return
+            ledger.pass_row(
+                "the precise wait lands the hold gap within 2 ms",
+                f"8 gaps in [{min(gaps):.1f}, {max(gaps):.1f}] ms around "
+                f"{CLICK_HOLD_MS} ms — worst error {worst:.2f} ms, mean {mean:.2f} ms "
+                "(clock_nanosleep + the 200 us spin tail)",
             )
         finally:
             reader.close()

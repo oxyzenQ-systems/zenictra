@@ -23,14 +23,25 @@ pub const PIN_PROG: &str = "/sys/fs/bpf/zenictra/tap";
 pub const PIN_LINK: &str = "/sys/fs/bpf/zenictra/tap_link";
 
 /// Map pins — the control plane. The kernel reads `control` (the
-/// gate); the player opens `events`; every surface is introspectable
+/// gate); the player opens `events` and `dropped` (the overflow
+/// ledger, night-masterzen-4); every surface is introspectable
 /// with stock bpftool.
 pub const PIN_MAP_CONTROL: &str = "/sys/fs/bpf/zenictra/control";
 pub const PIN_MAP_EVENTS: &str = "/sys/fs/bpf/zenictra/events";
+/// The overflow ledger's pin (night-masterzen-4): the dropped-event
+/// counter the player polls to resync held state after a ring-full
+/// drop.
+pub const PIN_MAP_DROPPED: &str = "/sys/fs/bpf/zenictra/dropped";
 
 /// Every pin the attach lane plants, in removal order (link first —
 /// unlinking the link detaches the tap; maps and program last).
-pub const ALL_PINS: [&str; 4] = [PIN_LINK, PIN_PROG, PIN_MAP_CONTROL, PIN_MAP_EVENTS];
+pub const ALL_PINS: [&str; 5] = [
+    PIN_LINK,
+    PIN_PROG,
+    PIN_MAP_CONTROL,
+    PIN_MAP_EVENTS,
+    PIN_MAP_DROPPED,
+];
 
 /// True when every pin of a complete attach exists. A partial pin set
 /// (a crashed attach, a manual rm) reads as NOT attached — `attach`

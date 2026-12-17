@@ -49,6 +49,24 @@ drifts between docs is a bug.
   click-through), and in the edit mode (`zenictra edit`, the ring
   gesture, or the console bubble) the
   region swaps to the bubbles' own boxes and the rings brighten.
+- **the dropped ledger** (night-masterzen-4) — the tap's overflow
+  counter: a failed ringbuf reservation (the ring full) drops the
+  event AND increments the ledger. The player polls it every loop;
+  growth means an event is missing, and a missing release leaks the
+  held button — so the player lifts the button and every held
+  arrow in one resync. A visible hiccup, never a stuck desktop.
+  Pinned at `/sys/fs/bpf/zenictra/dropped`.
+- **the atomic save** (night-masterzen-4) — the config write's
+  shape: a temp file created O_EXCL (never written through a
+  planted symlink), fsynced on the same handle, renamed into
+  place. A crash mid-save leaves either the old file or the new
+  one, never a torn one; a failed save unlinks its own temp.
+- **the precise wait** (night-masterzen-4) — the injector's pause
+  engine: `clock_nanosleep` to the ABSOLUTE deadline (no drift
+  accumulation) plus a busy spin over the last 200 us (the
+  scheduler's wakeup jitter is ~a millisecond; the spin tightens
+  the landing to microseconds). The click battery pins the
+  press-to-release gap within 2 ms of the schedule.
 - **the console bubble** — the ">_-" bubble
   (night-masterzen-2, movable since night-masterzen-3): reserved
   chrome, never a config bubble — no key, no binding, never

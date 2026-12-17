@@ -481,6 +481,44 @@ project name, MUST use different branding, MUST preserve the
 AGPL-3.0-only license, and MUST clearly state the fork is derived
 from zenictra but is NOT endorsed by rezky_nightky (oxyzenQ).
 
+## The Config's Walls (night-masterzen-4, the cosmostrix reference)
+
+The bubbles live in exactly one file: `~/.config/zenictra/
+zenictra.toml` (an ABSOLUTE `XDG_CONFIG_HOME` may redirect the
+root; a relative value is refused — it would move the file and
+every drag-save's writes wherever the CWD points). The read is
+size-capped at 1 MiB with no stat-then-read TOCTOU, the file must
+be owned by the running user, and it may not be group- or
+world-writable — a config someone else owns or everyone may write
+is a planted config, refused by name. The write is atomic: an
+O_EXCL temp file (a symlink planted at the predictable temp name
+is never written through), fsynced on the same handle, renamed
+into place — a crash mid-save leaves either the old file or the
+new one, never a torn one. One accepted residual, documented
+honestly (the reference project's own stance): a symlink planted
+inside your own config directory is not chased — planting it
+already required write access to that directory, where your
+shell's rc files are the stronger target.
+
+## The Reliability Lane (night-masterzen-4 — LTS hardening)
+
+Three laws close the last known "stuck until a real click" lane.
+**The dropped ledger**: the eBPF tap never blocks the input path,
+so a full ring buffer drops the event — but a lost key release
+leaked the held button forever (the desktop dragged until a real
+click). The tap now counts every drop in a ledger map the player
+polls every loop; the moment it grows, the player lifts the button
+and every held arrow in one honest resync. The ring's headroom
+grew to 64 KiB (~4000 keystrokes). **The exit resync**: every
+player exit path — Ctrl+C mid-hold, `off` mid-drag, a compositor
+death — releases everything held; the desktop never inherits a
+stuck button. **The precise wait**: the injector's pauses are
+nanosecond clock_nanosleep (TIMER_ABSTIME, no drift accumulation)
+plus a 200 µs busy-spin tail, and the click battery pins the
+press-to-release gap within 2 ms of the schedule on the kernel's
+own evdev timestamps — the shape a human drag holds, at the
+precision the gaming lane asked for.
+
 ## What You're Actually Licensing
 
 The OEM / Redistribution tier licenses the technology stack, not
