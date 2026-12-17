@@ -895,7 +895,8 @@ def _edit_rows(
 
         # Row: the parked place persists (the console drop rides the
         # same save lane a bubble's drop rides).
-        text = config_path.read_text(encoding="utf-8")
+        with open(config_path, encoding="utf-8") as fh:
+            text = fh.read()
         if "console_x = 640" not in text or "console_y = 40" not in text:
             ledger.fail_row(
                 "the console's new place persists",
