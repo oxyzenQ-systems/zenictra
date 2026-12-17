@@ -53,14 +53,18 @@ _DISPLAY = 1
 _REGISTRY = 2
 _FIRST_FREE = 3
 
-# The requests this client sends, in their protocol XMLs' opcode order.
+# The requests this client sends. An opcode is the request's INDEX
+# among its interface's requests in the protocol XML - not its `since`
+# version (wl_registry.bind is since 3 and opcode 0; reading the two
+# apart cost a CI round). Read from wayland.xml and wlroots 0.17's
+# wlr-virtual-pointer-unstable-v1.xml; the selftest pins the table.
 _DISPLAY_SYNC = 0
 _DISPLAY_GET_REGISTRY = 1
-_REGISTRY_BIND = 3
+_REGISTRY_BIND = 0
 _MANAGER_CREATE_VIRTUAL_POINTER = 0
-_POINTER_MOTION_ABSOLUTE = 0
-_POINTER_BUTTON = 1
-_POINTER_FRAME = 3
+_POINTER_MOTION_ABSOLUTE = 1
+_POINTER_BUTTON = 2
+_POINTER_FRAME = 4
 
 # The events this client can receive, as argument signatures in their
 # protocol XMLs' order: u = uint, s = a length-prefixed string.
@@ -429,7 +433,7 @@ def _selftest() -> bool:
     # hold the codec to the real format - the first CI run lost the seat
     # to exactly that string word.
     bind = bytes.fromhex(
-        "02000000" "03002000" "07000000" "08000000"
+        "02000000" "00002000" "07000000" "08000000"
         "776c5f73" "65617400" "01000000" "04000000"
     )
     check(
@@ -444,6 +448,16 @@ def _selftest() -> bool:
     except SeatPointerError:
         refused = True
     check("a string length that leaves out the NUL is refused", refused)
+    # The opcodes as the protocol XMLs order their requests: wl_display
+    # sync, get_registry; wl_registry bind; the manager's
+    # create_virtual_pointer; the pointer's motion_absolute, button,
+    # frame.
+    check(
+        "the request opcodes are the XMLs' request indexes",
+        (_DISPLAY_SYNC, _DISPLAY_GET_REGISTRY, _REGISTRY_BIND,
+         _MANAGER_CREATE_VIRTUAL_POINTER, _POINTER_MOTION_ABSOLUTE,
+         _POINTER_BUTTON, _POINTER_FRAME) == (0, 1, 0, 0, 1, 2, 4),
+    )
 
     for label, fail_create in (("the lane", False), ("the protocol-error lane", True)):
         workdir = tempfile.mkdtemp(prefix="zenptr-")

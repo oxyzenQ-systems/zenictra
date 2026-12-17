@@ -979,7 +979,10 @@ causes, each fixed at its root.
   libwayland's own marshalling rules by a literal message (its
   first CI run lost the seat to a string length that left out the
   terminating NUL, which a fake built on the same codec could not
-  see), and gate-keepers section 2 runs it on every seat.
+  see) and the request opcodes pinned to the protocol XMLs' request
+  order (its second CI run sent bind as opcode 3, its `since`
+  version, instead of its index 0), and gate-keepers section 2 runs
+  it on every seat.
 - Two guards so a hollow proof cannot pass again. A battery now
   DECLARES its rows to the ledger (Ledger.require); at the verdict
   every promised row that never concluded is a FAIL by name
