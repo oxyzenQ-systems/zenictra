@@ -382,6 +382,14 @@ class UinputMouse:
             time.sleep(0.02)
         self.click(tx, ty)
 
+    def rest(self, x: int, y: int, settle_s: float = 0.15) -> None:
+        """Move to the pixel and let the seat deliver the motion
+        BEFORE any button follows it. The press goes to the surface
+        under the pointer at press time, and that focus is the
+        compositor's answer to a motion it has already read."""
+        self._to(x, y)
+        time.sleep(settle_s)
+
     def hold(self, x: int, y: int) -> None:
         """Move to the pixel and press the button — it stays down."""
         self._to(x, y)

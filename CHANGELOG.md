@@ -943,8 +943,8 @@ causes, each fixed at its root.
 - The edit battery (scripts/proof/pr_edit.py) is rebuilt and now
   runs: seventeen declared rows - the player starts, the bubble
   renders, F8 enters, a press selects (the ring pixel changes), the
-  attach moves the glyph zero pixels, the bubble follows the HELD
-  pointer, the release drops it (the ring returns from white to
+  attach moves the bubble's rim zero pixels, the bubble follows the
+  HELD pointer, the release drops it (the ring returns from white to
   amber) and it stays put, a letter press 1.5 s after the drop with
   no fresh click rebinds it (stdout and glyph), a second drag
   grabbed 18 px off the corner parks the bubble at
@@ -953,6 +953,16 @@ causes, each fixed at its root.
   parks, and the second save persists exactly (476, 572). The
   click battery gains a pacing row: the kernel's own evdev stamps
   show the aim-to-press and press-to-release gaps.
+- The battery arms its mouse. Its first CI run failed the press row
+  by zero pixels: the click was written into the uinput mouse in
+  the same instant the device was created, before udev and libinput
+  handed it to sway and before the player bound a pointer on the
+  seat's re-announced capability - a click nobody read. The battery
+  now waits for the compositor's own word (swaymsg get_seats
+  advertising a pointer, then the client's bind round trip) before
+  the first gesture, rests the pointer on its target before every
+  press, and reads the attach row on the bubble's rim, a box clear
+  of the seat's cursor image.
 - Two guards so a hollow proof cannot pass again. A battery now
   DECLARES its rows to the ledger (Ledger.require); at the verdict
   every promised row that never concluded is a FAIL by name

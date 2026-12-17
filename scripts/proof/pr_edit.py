@@ -15,8 +15,9 @@ the CI run went green on two residue rows while no edit law ran).
      the ring pixel changes between the edit frame and the frame
      after one click);
   2. the ATTACH never moves the bubble — a press on the selected
-     bubble at an off-center point holds it there: the glyph box is
-     pixel-identical before and after the press (the grab offset
+     bubble at an off-center point holds it there: the rim box (the
+     circle's left edge) is pixel-identical before and after the press
+     (the grab offset
      law; night-masterclass-1 re-centered the bubble under the
      pointer and every grab jumped);
   3. the bubble FOLLOWS THE HELD POINTER — the drag walks the mouse
@@ -108,6 +109,14 @@ DROP2_REGION = (456, 552, 546, 642)
 REGION_CHANGED_MIN = 300      # px that must differ when the scene answers
 REGION_QUIET_MAX = 250        # px that may differ when it must not
 SETTLE_S = 0.5                # the commit + repaint settle
+# A fresh uinput mouse reaches the seat only after udev and libinput
+# have taken it in, and the player binds its wl_pointer when the seat
+# re-announces the pointer capability. A click written before that
+# lands in a device nobody is reading yet (the first CI run of this
+# battery lost exactly that click). The battery waits for sway's own
+# answer, then gives the client's bind its round trip.
+SEAT_READY_S = 10.0           # the wait for the seat to advertise a pointer
+POINTER_BIND_S = 0.5          # the client's bind after the advertise
 
 # The injected gestures' waypoints (absolute mouse coordinates on
 # the 1280x720 output).
@@ -116,10 +125,13 @@ BUBBLE_CENTER = (324, 244)    # the bubble's center
 # circle's edge on the horizontal midline (the ring is 4 px wide,
 # the edge at 24 px from the center).
 RING_PIXEL = (301, 243, 304, 246)
-# The glyph box at the bubble's home (the 5x7 glyph scaled 5x inside
-# the 48 px bubble: 25x35 px centered) — the ink moves if the bubble
-# moves, the ring colour never reaches it.
-GLYPH_HOME = (312, 228, 335, 259)
+# The rim box at the bubble's home: the left edge of the circle
+# (ring and fill) on the horizontal midline, frame columns 0-5. The
+# ink of the glyph would tell the same story, but the glyph sits
+# under the seat's cursor image once the pointer is on the bubble —
+# the rim box stays clear of the cursor at both pointer stations of
+# the attach row. A one-pixel move of the bubble shifts the rim.
+RIM_HOME = (300, 236, 306, 252)
 # The grab point of the first drag: inside the bubble, 9 px off its
 # top-left corner — NOT the center. A re-centering attach would move
 # the bubble by 15 px here; the grab offset keeps it still.
@@ -226,6 +238,43 @@ def _poll_change(
             break
         time.sleep(0.25)
     return rows, changed
+
+
+def _seat_advertises_pointer(user: str, runtime_dir: str) -> bool:
+    """sway's own word over its IPC socket: does the seat hold a
+    pointer yet? False when swaymsg never answered (the caller keeps
+    polling, and the deadline names it)."""
+    try:
+        sockets = [
+            name
+            for name in os.listdir(runtime_dir)
+            if name.startswith("sway-ipc.") and name.endswith(".sock")
+        ]
+    except OSError:
+        return False
+    if not sockets:
+        return False
+    cmd = [
+        "sudo", "-u", user, "--",
+        "env", f"XDG_RUNTIME_DIR={runtime_dir}",
+        "swaymsg", "-s", os.path.join(runtime_dir, sockets[0]), "-r", "-t", "get_seats",
+    ]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return proc.returncode == 0 and "pointer" in proc.stdout
+
+
+def _mouse_ready(user: str, runtime_dir: str) -> bool:
+    """True once the compositor's seat owns the battery's mouse."""
+    deadline = time.monotonic() + SEAT_READY_S
+    while time.monotonic() < deadline:
+        if _seat_advertises_pointer(user, runtime_dir):
+            time.sleep(POINTER_BIND_S)
+            return True
+        time.sleep(0.1)
+    return False
 
 
 def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> None:
@@ -402,18 +451,32 @@ def _edit_rows(
 
         # Row: a press selects — one click at the center, the ring
         # turns amber.
+        seat_note = "the seat advertised the pointer"
         with UinputMouse() as mouse:
+            if not _mouse_ready(handover_user, runtime_dir):
+                ledger.fail_row(
+                    "a press selects the bubble",
+                    f"the seat never advertised a pointer within {SEAT_READY_S:.0f} s — "
+                    "the mouse never reached the compositor",
+                )
+                return
+            mouse.rest(*BUBBLE_CENTER)
             mouse.click(*BUBBLE_CENTER)
         sel_rows, ring = poll(RING_PIXEL, edit_rows, floor=1, deadline_s=5.0)
+        bubble_change = -1
+        if sel_rows is not None:
+            bubble_change = diff_region(edit_rows, sel_rows, BUBBLE_REGION)
         if sel_rows is None or ring < 1:
             ledger.fail_row(
                 "a press selects the bubble",
-                f"the ring pixel changed by {ring} px — the press did not select",
+                f"the ring pixel changed by {ring} px and the bubble's whole box by "
+                f"{bubble_change} px ({seat_note}) — the press did not select",
             )
             return
         ledger.pass_row(
             "a press selects the bubble",
-            f"{ring} px of the ring pixel changed — the amber selection ring",
+            f"{ring} px of the ring pixel changed — the amber selection ring "
+            f"({seat_note})",
         )
 
         # Rows: the held drag, ONE mouse device for the whole gesture
@@ -422,23 +485,30 @@ def _edit_rows(
         # SELECTED bubble at an off-center point attaches it; the
         # glyph must not move.
         with UinputMouse() as mouse:
+            if not _mouse_ready(handover_user, runtime_dir):
+                ledger.fail_row(
+                    "the attach never moves the bubble",
+                    "the seat lost its pointer — the second mouse never reached the compositor",
+                )
+                return
+            mouse.rest(*GRAB_POINT)
             mouse.hold(*GRAB_POINT)
             time.sleep(SETTLE_S)
             attach_rows = snap()
             if attach_rows is None:
                 return
-            glyph_shift = diff_region(sel_rows, attach_rows, GLYPH_HOME)
+            rim_shift = diff_region(sel_rows, attach_rows, RIM_HOME)
             ring_white = diff_region(sel_rows, attach_rows, RING_PIXEL)
-            if glyph_shift == 0 and ring_white >= 1:
+            if rim_shift == 0 and ring_white >= 1:
                 ledger.pass_row(
                     "the attach never moves the bubble",
-                    f"0 px of the glyph box moved at the attach (grab offset kept); "
+                    f"0 px of the rim box moved at the attach (grab offset kept); "
                     f"{ring_white} px of the ring turned white — carried",
                 )
             else:
                 ledger.fail_row(
                     "the attach never moves the bubble",
-                    f"{glyph_shift} px of the glyph box moved at the attach "
+                    f"{rim_shift} px of the rim box moved at the attach "
                     f"(ring change {ring_white} px) — the bubble jumped",
                 )
                 return
@@ -536,6 +606,13 @@ def _edit_rows(
         # press attaches (the bubble is still selected), the walk
         # moves it, the release parks it at release minus offset.
         with UinputMouse() as mouse:
+            if not _mouse_ready(handover_user, runtime_dir):
+                ledger.fail_row(
+                    "the second drag keeps its grab offset",
+                    "the seat lost its pointer — the third mouse never reached the compositor",
+                )
+                return
+            mouse.rest(*GRAB2_POINT)
             mouse.drag(GRAB2_POINT, DRAG2_POINT)
         drag_rows, at_drag = poll(DRAG2_REGION, warm_rows)
         left_drop = -1
@@ -571,6 +648,13 @@ def _edit_rows(
         # settle; the double-click selects then attaches, the free
         # cursor (no button) walks the bubble, a click parks it.
         with UinputMouse() as mouse:
+            if not _mouse_ready(handover_user, runtime_dir):
+                ledger.fail_row(
+                    "the double-click attaches the bubble to the cursor",
+                    "the seat lost its pointer — the fourth mouse never reached the compositor",
+                )
+                return
+            mouse.rest(*CENTER2)
             mouse.double_click(*CENTER2)
             time.sleep(SETTLE_S)
             _walk(mouse, CENTER2, DROP2_POINT)
