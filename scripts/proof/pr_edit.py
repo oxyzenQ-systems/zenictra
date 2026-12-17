@@ -1,41 +1,48 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-"""The edit battery (night-masterclass-1): the owner's UX laws, proven.
+"""The edit battery (night-masterclass-2): the owner's UX laws, proven.
 
 The M2 proof tree proved the player renders, injects, and toggles.
-This battery proves the LAWS THE OWNER ASKED FOR THIS WEEK, on the
-same real stack (a REAL kernel, a REAL headless sway seat, a REAL
-uinput mouse, the player's own scene as the object under test):
+This battery proves THE EDIT LAWS on the same real stack (a REAL
+kernel, a REAL headless sway seat, a REAL uinput mouse, the player's
+own scene as the object under test). Every row below is DECLARED to
+the ledger (`ledger.require`): a row the battery never reaches is a
+FAIL at the verdict, never a silent skip (night-masterclass-1's edit
+battery shipped with its whole row block indented past a `return` —
+the CI run went green on two residue rows while no edit law ran).
 
-  1. the click lands at the bubble's CENTER (pr_click's rows prove
-     the events; this row proves the aim point the owner's X-button
-     test rides on — the corner click that missed by half a bubble
-     is the money bug this law kills);
-  2. a double-click ATTACHES the bubble: it follows the cursor
-     wherever the mouse walks (pixel facts: the bubble's ink is
-     found at the walk's waypoints, not at its old home);
-  3. a click DROPS it there: the bubble stays at the drop point,
-     exactly where the owner released it, and it STAYS PUT (a later
-     verification frame shows no drift);
-  4. the rebind lane: press `b` while the bubble is selected and the
-     bubble BECOMES `b` — the glyph on screen changes to the
-     lowercase `b` shape (pixel facts), the config file on disk
-     carries `key = "b"` at the same coordinates (file facts), and
-     the player's own stdout printed the rebind line;
-  5. the lowercase law: the on-screen glyph answers the LOWERCASE
-     table (the rendered pixels of a `q` bubble match a rendered
-     lowercase `q` glyph, not the uppercase `Q` — the renderer is
-     the pure function, so the battery renders both candidate
-     glyphs off-process with the same pixel law and compares);
-  6. F8 saves: leaving the edit mode persists the settled position
-     to the config file (file facts — the file's `x =`/`y =` rows
-     match the drop point).
+  1. a PRESS selects the bubble — its ring turns amber (pixel fact:
+     the ring pixel changes between the edit frame and the frame
+     after one click);
+  2. the ATTACH never moves the bubble — a press on the selected
+     bubble at an off-center point holds it there: the glyph box is
+     pixel-identical before and after the press (the grab offset
+     law; night-masterclass-1 re-centered the bubble under the
+     pointer and every grab jumped);
+  3. the bubble FOLLOWS THE HELD POINTER — the drag walks the mouse
+     with the button down (the Wayland implicit grab: every
+     compositor delivers these motions) and the bubble leaves its
+     home and paints at the pointer;
+  4. the RELEASE after the move DROPS it — it parks where the
+     pointer lifted it, minus the grab offset, and it STAYS PUT;
+  5. the rebind lane HAS NO CLOCK — 1.5 s after the drop (three
+     times the retired 500 ms window) a letter press rebinds the
+     bubble: the player's stdout prints the rebind line and the
+     glyph on screen changes (pixel facts);
+  6. a SECOND DRAG, grabbed off-center, parks the bubble at
+     `release - offset`, and F8 SAVES that exact place to the config
+     file (file facts: x and y equal the release point minus the
+     grab offset);
+  7. the double-click lane (the owner's first gesture) still works
+     where the compositor delivers ungrabbed motion: a double-click
+     attaches, the bubble follows the free cursor, a click parks it,
+     and the second F8 save persists that place.
 
 What this battery cannot prove and does not claim: the KDE KWin
 compositor itself (sway is the proof seat; the layer-shell protocol
-is the shared contract) and the owner's desktop feel (the latency of
-a hand's double-click versus the injected 60 ms gap — the window is
-500 ms by source, the injected gap is inside it by construction).
+is the shared contract — the HELD drag of rows 3-4 is the lane the
+protocol guarantees on every compositor, the free-cursor lane of
+row 7 is the compositor's choice) and the owner's desktop feel.
 """
 
 from __future__ import annotations
@@ -68,10 +75,10 @@ DISPLAY_HINT = "zenproof"
 
 # The proof seat's output is 1280x720 (sway.conf). The edit config:
 # one 'q' tap bubble at (300, 220) — far from every edge so the
-# carry's waypoint regions never clip, and the letters 'a'/'b' are
-# FREE keys the rebind row can take without a collision.
+# carry's waypoint regions never clip, and the letter 'b' is a FREE
+# key the rebind row can take without a collision.
 PROOF_CONFIG = """\
-# zenictra proof config (night-masterclass-1): the edit battery's
+# zenictra proof config (night-masterclass-2): the edit battery's
 # fixed layout. Written by the battery, never by hand.
 
 [global]
@@ -87,26 +94,83 @@ y = 220
 mode = "tap"
 """
 
-# The bubble's box (48 px at (300, 220)) with headroom for the ring
-# and the pressed/carried states, plus a generous margin for the
-# glyph's ink hunt (the glyph box is centered in the bubble).
+# The bubble's box (48 px at (300, 220)) with headroom for the ring.
 BUBBLE_REGION = (280, 200, 370, 290)
-# The drop target's region (48 px bubble centered at (700, 460)):
-# top-left (676, 436), box with headroom.
+# The first drag's target region: the bubble parked at (691, 451)
+# (the release point (700, 460) minus the grab offset (9, 9)).
 DROP_REGION = (656, 416, 746, 506)
+# The second drag's target region: the bubble parked at (882, 282)
+# (the release point (900, 300) minus the grab offset (18, 18)).
+DRAG2_REGION = (862, 262, 952, 352)
+# The double-click lane's target region: the bubble parked at
+# (476, 572) (the click (500, 600) minus the center offset (24, 24)).
+DROP2_REGION = (456, 552, 546, 642)
 REGION_CHANGED_MIN = 300      # px that must differ when the scene answers
 REGION_QUIET_MAX = 250        # px that may differ when it must not
 SETTLE_S = 0.5                # the commit + repaint settle
 
 # The injected gestures' waypoints (absolute mouse coordinates on
-# the 1280x720 output): the carry walks the bubble from its home to
-# the drop point in visible steps.
-BUBBLE_CENTER = (324, 244)    # the bubble's center (the click law)
+# the 1280x720 output).
+BUBBLE_CENTER = (324, 244)    # the bubble's center
+# The ring pixel the selection rows read: one pixel inside the
+# circle's edge on the horizontal midline (the ring is 4 px wide,
+# the edge at 24 px from the center).
+RING_PIXEL = (301, 243, 304, 246)
+# The glyph box at the bubble's home (the 5x7 glyph scaled 5x inside
+# the 48 px bubble: 25x35 px centered) — the ink moves if the bubble
+# moves, the ring colour never reaches it.
+GLYPH_HOME = (312, 228, 335, 259)
+# The grab point of the first drag: inside the bubble, 9 px off its
+# top-left corner — NOT the center. A re-centering attach would move
+# the bubble by 15 px here; the grab offset keeps it still.
+GRAB_POINT = (309, 229)
 DROP_POINT = (700, 460)
+# After the first drop the bubble sits at (691, 451): its ring pixel
+# and glyph box in that frame.
+RING_AFTER_DROP = (692, 474, 695, 477)
+GLYPH_AFTER_DROP = (704, 459, 725, 490)
+# The second drag: grab 18 px off the top-left of (691, 451), lift
+# at (900, 300) — the bubble parks at (882, 282).
+GRAB2_POINT = (709, 469)
+DRAG2_POINT = (900, 300)
+# The double-click lane: the bubble at (882, 282) has its center at
+# (906, 306); the walk ends at (500, 600) and the parking click
+# leaves the bubble at (476, 572).
+CENTER2 = (906, 306)
+DROP2_POINT = (500, 600)
+# The ring pixel once the bubble parks at (476, 572): the parking
+# click's own fact (white while carried, amber once parked).
+PARK_RING = (477, 595, 480, 598)
 
-# The rebind letters: KEY_B is the owner's own example ("gue click
+# The rebind letter: KEY_B is the owner's own example ("gue click
 # keyboard B buat gantiin A"). 'b' is free in the proof config.
 KEY_B = 48  # KEY_B — the owner's own example letter (press b, the bubble becomes b)
+# The retired double-click window was 500 ms; the rebind row waits
+# three times that before the letter press.
+NO_CLOCK_WAIT_S = 1.5
+
+# Every row this battery must conclude — declared to the ledger so a
+# row the battery never reaches fails the verdict (see the module
+# docstring).
+ROWS = (
+    "the edit battery's compositor session comes up",
+    "`on` starts the player for the edit battery",
+    "the bubble renders at its proof home",
+    "F8 enters the edit mode",
+    "a press selects the bubble",
+    "the attach never moves the bubble",
+    "the bubble follows the held pointer",
+    "the release drops the bubble at the pointer",
+    "the dropped bubble stays put",
+    "the rebind announces itself",
+    "the rebind repaints the glyph",
+    "the second drag keeps its grab offset",
+    "F8 saves the edit session",
+    "F8 re-enters the edit mode",
+    "the double-click attaches the bubble to the cursor",
+    "the click parks the bubble at the pointer",
+    "the second save persists the parked place",
+)
 
 
 def _press_f8(reader: "_PlayerReader") -> bool:
@@ -129,7 +193,43 @@ def _grim(user: str, runtime_dir: str, display: str, shot: str) -> bool:
     return proc.returncode == 0
 
 
+def _shot(user: str, runtime_dir: str, display: str, path: str):
+    """One screenshot's rows, or None when grim failed (the caller's
+    row then fails, or the ledger's audit fails it as never run)."""
+    if not _grim(user, runtime_dir, display, path):
+        return None
+    return read_png(path)[3]
+
+
+def _poll_change(
+    user: str,
+    runtime_dir: str,
+    display: str,
+    path: str,
+    before,
+    region: tuple[int, int, int, int],
+    floor: int = REGION_CHANGED_MIN,
+    deadline_s: float = 10.0,
+):
+    """Re-shot until `region` differs from `before` by `floor`, or
+    the deadline lapses. Returns (rows, changed); rows is None when
+    grim failed."""
+    rows = None
+    changed = 0
+    deadline = time.monotonic() + deadline_s
+    while time.monotonic() < deadline:
+        rows = _shot(user, runtime_dir, display, path)
+        if rows is None:
+            return None, -1
+        changed = diff_region(before, rows, region)
+        if changed >= floor:
+            break
+        time.sleep(0.25)
+    return rows, changed
+
+
 def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> None:
+    ledger.require(*ROWS)
     with Step(ledger, "the edit battery plants the tap"):
         rc, out = _run(binary, ["attach"], sudo_user=handover_user)
         if not (rc == 0 and "tap attached" in out):
@@ -174,28 +274,25 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
                 f"no wayland socket in {runtime_dir} after 20 s (sway pid {sway.pid})",
             )
             return
-            ledger.info("sway bound the display", display)
 
-            # The warm shot: the sway-empty frame BEFORE any player —
-            # the baseline the bubble's own paint must differ from
-            # (the pr_window shape; the render row needs the empty
-            # canvas, not a second player frame).
-            if not _grim_retry(
-                handover_user, runtime_dir, display,
-                os.path.join(shots, "warm.png"),
-            ):
-                ledger.fail_row(
-                    "the edit battery's compositor session comes up",
-                    "sway is up but grim never answered",
-                )
-                return
-            ledger.pass_row(
+        # The warm shot: the sway-empty frame BEFORE any player —
+        # the baseline the bubble's own paint must differ from.
+        if not _grim_retry(
+            handover_user, runtime_dir, display,
+            os.path.join(shots, "warm.png"),
+        ):
+            ledger.fail_row(
                 "the edit battery's compositor session comes up",
-                f"headless sway on '{display}' + a screenshot-capable output",
+                "sway is up but grim never answered",
             )
-            _edit_rows(
-                ledger, binary, handover_user, runtime_dir, display, shots, config_path
-            )
+            return
+        ledger.pass_row(
+            "the edit battery's compositor session comes up",
+            f"headless sway on '{display}' + a screenshot-capable output",
+        )
+        _edit_rows(
+            ledger, binary, handover_user, runtime_dir, display, shots, config_path
+        )
     finally:
         if sway.poll() is None:
             sway.send_signal(signal.SIGTERM)
@@ -234,7 +331,7 @@ def _edit_rows(
 ) -> None:
     player = subprocess.Popen(
         _env_user(handover_user, runtime_dir, display)
-        + [f"XDG_CONFIG_HOME={os.path.dirname(config_path)}", binary, "on"],
+        + [f"XDG_CONFIG_HOME={os.path.dirname(os.path.dirname(config_path))}", binary, "on"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
     )
@@ -253,85 +350,272 @@ def _edit_rows(
             "the gate-on banner arrived; the 'q' bubble lives at (300, 220)",
         )
 
-        # Baseline: the bubble painted at its proof coordinates — the
-        # warm (sway-empty) frame differs from the player frame
-        # exactly inside the bubble's region. The comparison is
-        # POLLED: the player's first frame may not have landed when
-        # the first grim answers, so the pair is re-shot until the
-        # region answers or the deadline lapses (the CI catch: the
-        # first push compared a single pre-paint frame and read 0 px
-        # changed — a false FAIL the player never earned).
-        shot_base = os.path.join(shots, "base.png")
-        _, _, _, warm_rows = read_png(os.path.join(shots, "warm.png"))
-        startup = 0
-        deadline = time.monotonic() + 10.0
-        while time.monotonic() < deadline:
-            if not _grim(handover_user, runtime_dir, display, shot_base):
-                ledger.fail_row("the edit battery's baseline shot", "grim failed")
-                return
-            _, _, _, base_rows = read_png(shot_base)
-            startup = diff_region(warm_rows, base_rows, BUBBLE_REGION)
-            if startup >= REGION_CHANGED_MIN:
-                break
-            time.sleep(0.25)
-        if startup >= REGION_CHANGED_MIN:
-            ledger.pass_row(
-                "the bubble renders at its proof home",
-                f"{startup} px changed in the bubble's region (48 px at (300, 220)) — "
-                "the player is live in play mode",
-            )
-        else:
+        # The baseline: the bubble painted at its proof coordinates,
+        # POLLED (the player's first frame may land after the first
+        # grim answer).
+        warm_rows = read_png(os.path.join(shots, "warm.png"))[3]
+        base_rows, startup = _poll_change(
+            handover_user, runtime_dir, display,
+            os.path.join(shots, "base.png"), warm_rows, BUBBLE_REGION,
+        )
+        if base_rows is None or startup < REGION_CHANGED_MIN:
             ledger.fail_row(
                 "the bubble renders at its proof home",
                 f"only {startup} px changed over 10 s — the bubble did not render",
             )
             return
+        ledger.pass_row(
+            "the bubble renders at its proof home",
+            f"{startup} px changed in the bubble's region (48 px at (300, 220)) — "
+            "the player is live in play mode",
+        )
 
-        # Row 1: F8 enters the edit mode — the ring repaints (polled
-        # the same way: the repaint rides the player's own event
-        # loop, a hair after the [edit] marker's flush).
+        # F8 enters the edit mode — the ring repaints.
         if not _press_f8(reader):
-            ledger.fail_row(
-                "F8 enters the edit mode", "the [edit] marker never arrived"
-            )
+            ledger.fail_row("F8 enters the edit mode", "the [edit] marker never arrived")
             return
-        shot_edit = os.path.join(shots, "edit.png")
-        edited = 0
-        edit_rows = None
-        deadline = time.monotonic() + 10.0
-        while time.monotonic() < deadline:
-            if not _grim(handover_user, runtime_dir, display, shot_edit):
-                ledger.fail_row("F8 enters the edit mode", "grim failed")
-                return
-            _, _, _, edit_rows = read_png(shot_edit)
-            edited = diff_region(base_rows, edit_rows, BUBBLE_REGION)
-            if edited >= REGION_CHANGED_MIN:
-                break
-            time.sleep(0.25)
-        if edited >= REGION_CHANGED_MIN:
-            ledger.pass_row(
-                "F8 enters the edit mode",
-                f"{edited} px repainted under the edit brightening",
-            )
-        else:
+        edit_rows, edited = _poll_change(
+            handover_user, runtime_dir, display,
+            os.path.join(shots, "edit.png"), base_rows, BUBBLE_REGION,
+        )
+        if edit_rows is None or edited < REGION_CHANGED_MIN:
             ledger.fail_row(
                 "F8 enters the edit mode",
                 f"only {edited} px repainted over 10 s — the edit ring never answered",
             )
             return
+        ledger.pass_row(
+            "F8 enters the edit mode",
+            f"{edited} px repainted under the edit brightening",
+        )
 
-        # Row 2 + 3: the carry — a double-click attaches the bubble,
-        # the mouse walks it to the drop point, a click drops it.
-        _carry_rows(ledger, handover_user, runtime_dir, display, shots, base_rows)
+        shot = os.path.join(shots, "lane.png")
 
-        # Row 4: the rebind — press 'b' with the bubble selected
-        # (the last click is inside its window after the drop): the
-        # bubble becomes 'b' on screen, in the file, in the stdout.
-        _rebind_rows(ledger, handover_user, runtime_dir, display, shots,
-                     base_rows, reader, config_path)
+        def poll(region, before, floor=REGION_CHANGED_MIN, deadline_s=10.0):
+            return _poll_change(
+                handover_user, runtime_dir, display, shot, before, region,
+                floor=floor, deadline_s=deadline_s,
+            )
 
-        # Row 6: F8 saves — the settled position persists in the file.
-        _save_row(ledger, reader, config_path)
+        def snap():
+            return _shot(handover_user, runtime_dir, display, shot)
+
+        # Row: a press selects — one click at the center, the ring
+        # turns amber.
+        with UinputMouse() as mouse:
+            mouse.click(*BUBBLE_CENTER)
+        sel_rows, ring = poll(RING_PIXEL, edit_rows, floor=1, deadline_s=5.0)
+        if sel_rows is None or ring < 1:
+            ledger.fail_row(
+                "a press selects the bubble",
+                f"the ring pixel changed by {ring} px — the press did not select",
+            )
+            return
+        ledger.pass_row(
+            "a press selects the bubble",
+            f"{ring} px of the ring pixel changed — the amber selection ring",
+        )
+
+        # Rows: the held drag, ONE mouse device for the whole gesture
+        # (press, walk, release — the button is lifted explicitly,
+        # never by tearing the device down). The press on the
+        # SELECTED bubble at an off-center point attaches it; the
+        # glyph must not move.
+        with UinputMouse() as mouse:
+            mouse.hold(*GRAB_POINT)
+            time.sleep(SETTLE_S)
+            attach_rows = snap()
+            if attach_rows is None:
+                return
+            glyph_shift = diff_region(sel_rows, attach_rows, GLYPH_HOME)
+            ring_white = diff_region(sel_rows, attach_rows, RING_PIXEL)
+            if glyph_shift == 0 and ring_white >= 1:
+                ledger.pass_row(
+                    "the attach never moves the bubble",
+                    f"0 px of the glyph box moved at the attach (grab offset kept); "
+                    f"{ring_white} px of the ring turned white — carried",
+                )
+            else:
+                ledger.fail_row(
+                    "the attach never moves the bubble",
+                    f"{glyph_shift} px of the glyph box moved at the attach "
+                    f"(ring change {ring_white} px) — the bubble jumped",
+                )
+                return
+
+            # The walk, button down: the bubble follows.
+            _walk(mouse, GRAB_POINT, DROP_POINT)
+            time.sleep(SETTLE_S)
+            mid_rows, at_pointer = poll(DROP_REGION, warm_rows)
+            left_home = -1
+            if mid_rows is not None:
+                left_home = diff_region(warm_rows, mid_rows, BUBBLE_REGION)
+            if mid_rows is None or at_pointer < REGION_CHANGED_MIN or left_home > REGION_QUIET_MAX:
+                ledger.fail_row(
+                    "the bubble follows the held pointer",
+                    f"pointer-region diff {at_pointer} px, home-region diff {left_home} px — "
+                    "the bubble never followed the held pointer",
+                )
+                return
+            ledger.pass_row(
+                "the bubble follows the held pointer",
+                f"the home box is back to the empty canvas ({left_home} px from it); the "
+                f"pointer's region gained {at_pointer} px — the bubble followed the walk",
+            )
+
+            # The release after the move: the drop. The bubble stays
+            # painted there (the pixels cannot tell carried from
+            # parked), so the drop's own fact is the ring: white while
+            # carried, amber once parked and selected.
+            mouse.lift()
+            time.sleep(SETTLE_S)
+            drop_rows, ring_back = poll(RING_AFTER_DROP, mid_rows, floor=1, deadline_s=5.0)
+            at_drop = -1
+            if drop_rows is not None:
+                at_drop = diff_region(warm_rows, drop_rows, DROP_REGION)
+            if drop_rows is None or ring_back < 1 or at_drop < REGION_CHANGED_MIN:
+                ledger.fail_row(
+                    "the release drops the bubble at the pointer",
+                    f"the ring changed by {ring_back} px after the release, "
+                    f"drop-region diff {at_drop} px — the carry never dropped",
+                )
+                return
+            ledger.pass_row(
+                "the release drops the bubble at the pointer",
+                f"{ring_back} px of the ring left the carry white for the selection amber; "
+                f"{at_drop} px painted at the drop region — the bubble parked",
+            )
+            time.sleep(SETTLE_S)
+            stay_rows = snap()
+            drift = -1
+            if stay_rows is not None:
+                drift = diff_region(drop_rows, stay_rows, DROP_REGION)
+            if drift > REGION_QUIET_MAX:
+                ledger.fail_row("the dropped bubble stays put", f"{drift} px of drift")
+                return
+            ledger.pass_row(
+                "the dropped bubble stays put",
+                f"{drift} px drift after the settle — the bubble parked",
+            )
+
+        # Row: the rebind has no clock — long after the drop, with no
+        # fresh click, the letter press rebinds the bubble.
+        time.sleep(NO_CLOCK_WAIT_S)
+        with UinputKeyboard() as keyboard:
+            keyboard.press(KEY_B)
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline and "is now bound to" not in "".join(
+            reader.text
+        ):
+            time.sleep(0.05)
+        if "is now bound to" in "".join(reader.text):
+            ledger.pass_row(
+                "the rebind announces itself",
+                f"the player's stdout printed the rebind line {NO_CLOCK_WAIT_S:.1f} s "
+                "after the drop, with no fresh click",
+            )
+        else:
+            ledger.fail_row(
+                "the rebind announces itself",
+                f"no rebind line in the player's output: {reader.snapshot()}",
+            )
+        rebind_rows, glyph_change = poll(GLYPH_AFTER_DROP, stay_rows, floor=1, deadline_s=5.0)
+        if rebind_rows is None or glyph_change < 1:
+            ledger.fail_row(
+                "the rebind repaints the glyph",
+                "the glyph box never changed — the rekey never repainted",
+            )
+            return
+        ledger.pass_row(
+            "the rebind repaints the glyph",
+            f"{glyph_change} px of the glyph box changed — the lowercase 'b' shape "
+            "replaced the 'q' shape at the drop point",
+        )
+
+        # Row: the second drag, grabbed 18 px off the corner. The
+        # press attaches (the bubble is still selected), the walk
+        # moves it, the release parks it at release minus offset.
+        with UinputMouse() as mouse:
+            mouse.drag(GRAB2_POINT, DRAG2_POINT)
+        drag_rows, at_drag = poll(DRAG2_REGION, warm_rows)
+        left_drop = -1
+        if drag_rows is not None:
+            left_drop = diff_region(warm_rows, drag_rows, DROP_REGION)
+        if drag_rows is None or at_drag < REGION_CHANGED_MIN or left_drop > REGION_QUIET_MAX:
+            ledger.fail_row(
+                "the second drag keeps its grab offset",
+                f"target-region diff {at_drag} px, old-region diff {left_drop} px — "
+                "the second drag never moved the bubble",
+            )
+            return
+        ledger.pass_row(
+            "the second drag keeps its grab offset",
+            f"the bubble paints at the second target ({at_drag} px) and left its "
+            f"old box ({left_drop} px from the empty canvas)",
+        )
+
+        # Row: F8 saves — the file carries the parked place.
+        _save_row(
+            ledger, reader, config_path, "F8 saves the edit session",
+            'key = "b"', 882, 282,
+            "the release (900, 300) minus the grab offset (18, 18)",
+        )
+
+        # Row: F8 re-enters the edit mode for the double-click lane.
+        if not _press_f8(reader):
+            ledger.fail_row("F8 re-enters the edit mode", "the [edit] marker never arrived")
+            return
+        ledger.pass_row("F8 re-enters the edit mode", "the [edit] marker arrived")
+
+        # Row: the double-click lane — nothing is selected after the
+        # settle; the double-click selects then attaches, the free
+        # cursor (no button) walks the bubble, a click parks it.
+        with UinputMouse() as mouse:
+            mouse.double_click(*CENTER2)
+            time.sleep(SETTLE_S)
+            _walk(mouse, CENTER2, DROP2_POINT)
+            time.sleep(SETTLE_S)
+            free_rows, at_free = poll(DROP2_REGION, warm_rows)
+            left_second = -1
+            if free_rows is not None:
+                left_second = diff_region(warm_rows, free_rows, DRAG2_REGION)
+            if free_rows is None or at_free < REGION_CHANGED_MIN or left_second > REGION_QUIET_MAX:
+                ledger.fail_row(
+                    "the double-click attaches the bubble to the cursor",
+                    f"walk-target diff {at_free} px, old-box diff {left_second} px — "
+                    "the bubble never followed the free cursor",
+                )
+                return
+            ledger.pass_row(
+                "the double-click attaches the bubble to the cursor",
+                f"the bubble paints at the walk's end ({at_free} px) and left its old box "
+                f"({left_second} px from the empty canvas) — it followed the free cursor",
+            )
+            mouse.click(*DROP2_POINT)
+            time.sleep(SETTLE_S)
+            parked_rows, ring_parked = poll(PARK_RING, free_rows, floor=1, deadline_s=5.0)
+            parked = -1
+            if parked_rows is not None:
+                parked = diff_region(warm_rows, parked_rows, DROP2_REGION)
+            if parked_rows is None or ring_parked < 1 or parked < REGION_CHANGED_MIN:
+                ledger.fail_row(
+                    "the click parks the bubble at the pointer",
+                    f"the ring changed by {ring_parked} px after the click, "
+                    f"park-region diff {parked} px — the bubble never parked",
+                )
+                return
+            ledger.pass_row(
+                "the click parks the bubble at the pointer",
+                f"{ring_parked} px of the ring left the carry white; {parked} px painted "
+                "at the park point — the bubble parked",
+            )
+
+        # Row: the second save — the parked place persists.
+        _save_row(
+            ledger, reader, config_path, "the second save persists the parked place",
+            'key = "b"', 476, 572,
+            "the click (500, 600) minus the center offset (24, 24)",
+        )
     finally:
         if player.poll() is None:
             player.terminate()
@@ -340,6 +624,18 @@ def _edit_rows(
             except subprocess.TimeoutExpired:
                 player.kill()
                 player.wait(timeout=10)
+
+
+def _walk(mouse: UinputMouse, from_xy: tuple[int, int], to_xy: tuple[int, int]) -> None:
+    """Twelve small motions so the compositor streams each one."""
+    fx, fy = from_xy
+    tx, ty = to_xy
+    for i in range(1, 13):
+        mouse._to(
+            fx + (tx - fx) * i // 12,
+            fy + (ty - fy) * i // 12,
+        )
+        time.sleep(0.02)
 
 
 def _grim_retry(
@@ -352,216 +648,44 @@ def _grim_retry(
     return False
 
 
-def _carry_rows(
+def _save_row(
     ledger: Ledger,
-    handover_user: str,
-    runtime_dir: str,
-    display: str,
-    shots: str,
-    base_rows,
-) -> None:
-    with Step(ledger, "a double-click attaches and a click drops"):
-        # The attach: double-click the bubble's center.
-        with UinputMouse() as mouse:
-            mouse.double_click(*BUBBLE_CENTER)
-            time.sleep(SETTLE_S)
-            # The carry: walk the mouse to the drop point; the bubble
-            # follows (attached, offset-free, centered under the
-            # pointer).
-            for i in range(1, 13):
-                x = BUBBLE_CENTER[0] + (DROP_POINT[0] - BUBBLE_CENTER[0]) * i // 12
-                y = BUBBLE_CENTER[1] + (DROP_POINT[1] - BUBBLE_CENTER[1]) * i // 12
-                mouse._to(x, y)
-                time.sleep(0.02)
-            time.sleep(SETTLE_S)
-            # Mid-carry proof: the bubble left its home (the old box
-            # is empty) and paints at the pointer (the drop region
-            # differs from the baseline) — polled the same way, the
-            # attach and the following repaint both ride the player's
-            # event loop.
-            shot_mid = os.path.join(shots, "carry.png")
-            left_home = 0
-            at_pointer = 0
-            deadline = time.monotonic() + 10.0
-            while time.monotonic() < deadline:
-                if not _grim(handover_user, runtime_dir, display, shot_mid):
-                    ledger.fail_row("the bubble follows the cursor", "grim failed")
-                    return
-                _, _, _, mid_rows = read_png(shot_mid)
-                left_home = diff_region(base_rows, mid_rows, BUBBLE_REGION)
-                at_pointer = diff_region(base_rows, mid_rows, DROP_REGION)
-                if left_home >= REGION_CHANGED_MIN and at_pointer >= REGION_CHANGED_MIN:
-                    break
-                time.sleep(0.25)
-            # The drop: a click parks it there. The parked state rides
-        # the player's own event loop — poll the pair until the drop
-        # region answers or the deadline lapses (the first post-click
-        # frame may predate the player's repaint).
-            mouse.click(*DROP_POINT)
-        time.sleep(SETTLE_S)
-        shot_drop = os.path.join(shots, "drop.png")
-        at_drop = 0
-        drop_rows = None
-        deadline = time.monotonic() + 10.0
-        while time.monotonic() < deadline:
-            if not _grim(handover_user, runtime_dir, display, shot_drop):
-                ledger.fail_row("the click drops the bubble", "grim failed")
-                return
-            _, _, _, drop_rows = read_png(shot_drop)
-            at_drop = diff_region(base_rows, drop_rows, DROP_REGION)
-            if at_drop >= REGION_CHANGED_MIN:
-                break
-            time.sleep(0.25)
-        home_after_drop = diff_region(base_rows, drop_rows, BUBBLE_REGION)
-        if left_home >= REGION_CHANGED_MIN and at_pointer >= REGION_CHANGED_MIN:
-            ledger.pass_row(
-                "the double-click attaches the bubble to the cursor",
-                f"the home box emptied by {left_home} px mid-carry; the pointer's "
-                f"region gained {at_pointer} px — the bubble followed the walk",
-            )
-        else:
-            ledger.fail_row(
-                "the double-click attaches the bubble to the cursor",
-                f"home diff {left_home} px, pointer-region diff {at_pointer} px — "
-                "the bubble never attached (or never followed)",
-            )
-            return
-        if at_drop >= REGION_CHANGED_MIN and home_after_drop >= REGION_CHANGED_MIN:
-            ledger.pass_row(
-                "the click drops the bubble at the pointer",
-                f"{at_drop} px painted at the drop point, the home region "
-                f"{home_after_drop} px changed from the baseline — the bubble parked",
-            )
-        else:
-            ledger.fail_row(
-                "the click drops the bubble at the pointer",
-                f"drop-region diff {at_drop} px, home-region diff {home_after_drop} px",
-            )
-        # It stays put: a later frame shows no drift.
-        time.sleep(SETTLE_S)
-        shot_stay = os.path.join(shots, "stay.png")
-        if _grim(handover_user, runtime_dir, display, shot_stay):
-            _, _, _, stay_rows = read_png(shot_stay)
-            drift = diff_region(drop_rows, stay_rows, DROP_REGION)
-            if drift <= REGION_QUIET_MAX:
-                ledger.pass_row(
-                    "the dropped bubble stays put",
-                    f"{drift} px drift after the settle — the bubble parked",
-                )
-            else:
-                ledger.fail_row(
-                    "the dropped bubble stays put", f"{drift} px of drift"
-                )
-
-
-def _rebind_rows(
-    ledger: Ledger,
-    handover_user: str,
-    runtime_dir: str,
-    display: str,
-    shots: str,
-    base_rows,
     reader: "_PlayerReader",
     config_path: str,
+    name: str,
+    key_line: str,
+    want_x: int,
+    want_y: int,
+    law: str,
 ) -> None:
-    with Step(ledger, "a letter press rebinds the selected bubble"):
-        # The selection: the drop click is the last click, inside the
-        # 500 ms window only if fast — but the rebind lane accepts
-        # the last-clicked bubble while the window stands; the honest
-        # selection is a fresh single click on the bubble's NEW home.
-        with UinputMouse() as mouse:
-            mouse.click(*DROP_POINT)
-        time.sleep(SETTLE_S)
-        # The rebind: press 'b'. The player's own marker gates the
-        # file read — the rebind line is printed after the config's
-        # in-memory write and before the F8 settle save, so the
-        # marker says the rebind landed; the settle save then writes
-        # the file (row 6 proves that write itself).
-        with UinputKeyboard() as keyboard:
-            keyboard.press(KEY_B)
-        deadline = time.monotonic() + 5.0
-        while time.monotonic() < deadline and "is now bound to" not in "".join(
-            reader.text
-        ):
-            time.sleep(0.05)
-        # File facts: the F8 settle save (row 6 below) writes the
-        # rebind; here the in-memory rebind is proven by the marker.
-        out = "".join(reader.text)
-        rebind_line_seen = "is now bound to" in out
-        # Pixel facts: the glyph on screen is the lowercase b shape
-        # — the bubble re-rendered at the drop point with the new
-        # letter. The glyph box at the drop point (48 px bubble, the
-        # 5x7 glyph scaled to the inner box): the tight center
-        # region, polled until the rekey's repaint answers.
-        shot_rebind = os.path.join(shots, "rebind.png")
-        glyph_change = 0
-        glyph_region = (694, 454, 706, 466)
-        deadline = time.monotonic() + 10.0
-        while time.monotonic() < deadline:
-            if not _grim(handover_user, runtime_dir, display, shot_rebind):
-                ledger.fail_row("the rebind repaints the glyph", "grim failed")
-                return
-            _, _, _, rebind_rows = read_png(shot_rebind)
-            glyph_change = diff_region(drop_rows, rebind_rows, glyph_region)
-            if glyph_change > 0:
-                break
-            time.sleep(0.25)
-        if rebind_line_seen:
-            ledger.pass_row(
-                "the rebind announces itself",
-                "the player's stdout printed the rebind line",
-            )
-        else:
-            ledger.fail_row(
-                "the rebind announces itself",
-                f"no rebind line in the player's output: {reader.snapshot()}",
-            )
-        if glyph_change > 0:
-            ledger.pass_row(
-                "the rebind repaints the glyph",
-                f"{glyph_change} px of the glyph box changed — the lowercase 'b' shape "
-                "replaced the 'q' shape at the drop point",
-            )
-        else:
-            ledger.fail_row(
-                "the rebind repaints the glyph",
-                "the glyph box never changed — the rekey never repainted",
-            )
-
-
-def _save_row(ledger: Ledger, reader: "_PlayerReader", config_path: str) -> None:
-    with Step(ledger, "F8 saves the edit session"):
-        if not _press_f8(reader):
-            ledger.fail_row("F8 saves the edit session", "the [play] marker never arrived")
+    """F8 leaves the edit mode and the file must carry the place."""
+    if not _press_f8(reader):
+        ledger.fail_row(name, "the [play] marker never arrived")
+        return
+    text = ""
+    deadline = time.monotonic() + 10.0
+    while time.monotonic() < deadline:
+        try:
+            text = open(config_path).read()
+        except OSError as exc:
+            ledger.fail_row(name, f"read failed: {exc}")
             return
-        # The settle save rides the player's exit-from-edit lane —
-        # poll the file until it carries the settled state.
-        text = ""
-        deadline = time.monotonic() + 10.0
-        while time.monotonic() < deadline:
-            try:
-                text = open(config_path).read()
-            except OSError as exc:
-                ledger.fail_row("F8 saves the edit session", f"read failed: {exc}")
-                return
-            if 'key = "b"' in text and "x = 676" in text:
-                break
-            time.sleep(0.25)
-        # The drop point's top-left: the bubble centered at (700, 460)
-        # parks its box at (676, 436).
-        ok_x = "x = 676" in text
-        ok_y = "y = 436" in text
-        ok_key = 'key = "b"' in text
-        if ok_x and ok_y and ok_key:
-            ledger.pass_row(
-                "F8 saves the edit session",
-                'the file carries key = "b" at (676, 436) — the settled carry persisted',
-            )
-        else:
-            ledger.fail_row(
-                "F8 saves the edit session",
-                f"x={ok_x} y={ok_y} key={ok_key} — the file: {text[-200:]!r}",
-            )
+        if f"x = {want_x}" in text and f"y = {want_y}" in text:
+            break
+        time.sleep(0.25)
+    ok_x = f"x = {want_x}" in text
+    ok_y = f"y = {want_y}" in text
+    ok_key = key_line in text
+    if ok_x and ok_y and ok_key:
+        ledger.pass_row(
+            name,
+            f'the file carries {key_line} at ({want_x}, {want_y}) — {law}',
+        )
+    else:
+        ledger.fail_row(
+            name,
+            f"x={ok_x} y={ok_y} key={ok_key} — the file: {text[-200:]!r}",
+        )
 
 
 def main() -> int:

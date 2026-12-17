@@ -179,6 +179,25 @@ pub fn encode_event(event_type: u16, code: u16, value: i32) -> [u8; 24] {
     bytes
 }
 
+/// One step of the click schedule: what is written (or paused) and
+/// the pause that follows it, in whole milliseconds. Pure data — the
+/// tests pin the list [`Injector::tap`] runs.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ClickStep {
+    /// The step's name, as the tap loop matches it.
+    pub step: &'static str,
+    /// The pause after the step, whole milliseconds (zero for the
+    /// writes).
+    pub pause_ms: u64,
+}
+
+/// The pause between the aim frame and the press, whole milliseconds
+/// (see [`Injector::click_schedule`]).
+pub const AIM_SETTLE_MS: u64 = 15;
+/// The pause between the press and the release, whole milliseconds
+/// (see [`Injector::click_schedule`]).
+pub const CLICK_HOLD_MS: u64 = 40;
+
 /// The virtual pointer: one uinput device, created at session start,
 /// destroyed on drop. Single-threaded by contract — the player's
 /// event loop is the only caller.
@@ -313,16 +332,28 @@ impl Injector {
 
     /// Write one event frame: the event plus its SYN_REPORT.
     fn emit(&self, event_type: u16, code: u16, value: i32) -> Result<(), InjectError> {
-        let mut frame = [0u8; 48];
-        frame[..24].copy_from_slice(&encode_event(event_type, code, value));
-        frame[24..].copy_from_slice(&encode_event(EV_SYN, SYN_REPORT, 0));
-        // SAFETY: a plain write(2) of two input_events over the
+        self.emit_frame(&[encode_event(event_type, code, value)])
+    }
+
+    /// Write one event frame out of one or two events: the events
+    /// plus one SYN_REPORT closing the frame (a 24-byte header each,
+    /// three at most — the aim frame's two axes plus the report).
+    fn emit_frame(&self, events: &[[u8; 24]]) -> Result<(), InjectError> {
+        let mut frame = [0u8; 72];
+        let mut len = 0;
+        for event in events {
+            frame[len..len + 24].copy_from_slice(event);
+            len += 24;
+        }
+        frame[len..len + 24].copy_from_slice(&encode_event(EV_SYN, SYN_REPORT, 0));
+        len += 24;
+        // SAFETY: a plain write(2) of the input_events over the
         // created device's fd.
         let written = unsafe {
             libc::write(
                 self.fd.as_raw_fd(),
                 frame.as_ptr().cast::<libc::c_void>(),
-                frame.len(),
+                len,
             )
         };
         if written < 0 {
@@ -333,25 +364,92 @@ impl Injector {
         Ok(())
     }
 
-    /// Move the pointer to (x, y) — the aim frame.
-    fn move_to(&self, x: i32, y: i32) -> Result<(), InjectError> {
-        self.emit(EV_ABS, ABS_X, x)?;
-        self.emit(EV_ABS, ABS_Y, y)
+    /// The click schedule, pure — the tests pin it, and [`Injector::tap`]
+    /// RUNS it. A tap is never three writes in one instant
+    /// (night-masterclass-1's tap moved, pressed and released inside a
+    /// few microseconds, all stamped with the same millisecond): the
+    /// aim frame lands, the pointer SETTLES (the compositor places
+    /// the cursor and the window under it takes the pointer focus),
+    /// the press lands, the button is HELD, the release lands.
+    /// Toolkits read the press and the release apart by their
+    /// timestamps; a zero-length click is the one shape a real button
+    /// never produces. The pauses are estimates, chosen well under a
+    /// human key tap: the settle spans most of a 60 Hz frame, the hold
+    /// outlasts two.
+    pub fn click_schedule() -> [ClickStep; 5] {
+        [
+            ClickStep {
+                step: "move",
+                pause_ms: 0,
+            },
+            ClickStep {
+                step: "settle",
+                pause_ms: AIM_SETTLE_MS,
+            },
+            ClickStep {
+                step: "press",
+                pause_ms: 0,
+            },
+            ClickStep {
+                step: "hold",
+                pause_ms: CLICK_HOLD_MS,
+            },
+            ClickStep {
+                step: "release",
+                pause_ms: 0,
+            },
+        ]
     }
 
-    /// Tap mode: move, press, release — one click at the bubble.
+    /// Sleep for a schedule pause.
+    fn pause(ms: u64) {
+        std::thread::sleep(std::time::Duration::from_millis(ms));
+    }
+
+    /// Move the pointer to (x, y) — the aim frame. Both axes ride ONE
+    /// frame: two frames would show the compositor an intermediate
+    /// position (new X, old Y) and every window along that corner a
+    /// hover it never asked for.
+    fn move_to(&self, x: i32, y: i32) -> Result<(), InjectError> {
+        self.emit_frame(&[
+            encode_event(EV_ABS, ABS_X, x),
+            encode_event(EV_ABS, ABS_Y, y),
+        ])
+    }
+
+    /// Aim and settle: the move plus the settle pause every click
+    /// rides (tap and hold alike — the hold's own duration is the
+    /// owner's key hold).
+    fn aim(&self, x: i32, y: i32) -> Result<(), InjectError> {
+        self.move_to(x, y)?;
+        Self::pause(AIM_SETTLE_MS);
+        Ok(())
+    }
+
+    /// Tap mode: the click schedule, step by step — move, settle,
+    /// press, hold, release.
     pub fn tap(&self, x: i32, y: i32) -> Result<(), InjectError> {
         self.check(x, y)?;
-        self.move_to(x, y)?;
-        self.emit(EV_KEY, BTN_LEFT, 1)?;
-        self.emit(EV_KEY, BTN_LEFT, 0)
+        for step in Self::click_schedule() {
+            match step.step {
+                "move" => self.move_to(x, y)?,
+                "settle" | "hold" => Self::pause(step.pause_ms),
+                "press" => self.emit(EV_KEY, BTN_LEFT, 1)?,
+                "release" => self.emit(EV_KEY, BTN_LEFT, 0)?,
+                // The schedule is a fixed array of known steps; the
+                // arm exists so a new step can never run unhandled.
+                other => return Err(InjectError::Setup(format!("unknown click step {other}"))),
+            }
+        }
+        Ok(())
     }
 
-    /// Hold mode, down half: move and press. The matching
-    /// [`Injector::release`] closes it.
+    /// Hold mode, down half: move, settle and press. The matching
+    /// [`Injector::release`] closes it (the owner's key hold is the
+    /// pause).
     pub fn press(&self, x: i32, y: i32) -> Result<(), InjectError> {
         self.check(x, y)?;
-        self.move_to(x, y)?;
+        self.aim(x, y)?;
         self.emit(EV_KEY, BTN_LEFT, 1)
     }
 

@@ -24,8 +24,9 @@
 //!   no font dependency.
 //! - [`scene`] — the scene: every configured bubble on ONE surface,
 //!   the purple gradient, the input-region modes, and the pointer
-//!   carry lane (double-click attaches, click drops) — the product
-//!   renderer the player drives.
+//!   carry lane (a press selects, a press on the selected bubble
+//!   attaches it under the implicit grab, the release after a move
+//!   drops it) — the product renderer the player drives.
 
 pub mod font;
 pub mod protocol;

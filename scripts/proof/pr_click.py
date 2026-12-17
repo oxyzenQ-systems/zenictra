@@ -169,6 +169,11 @@ class PointerReader:
     def __init__(self, node: str) -> None:
         self.fd = os.open(node, os.O_RDONLY | os.O_NONBLOCK)
         self.events: list[tuple[int, int, int]] = []
+        # The kernel's own stamp per event, in whole milliseconds —
+        # the player writes zeroed timevals, so every stamp here is
+        # the moment the kernel took the event (the click schedule's
+        # pauses show up as gaps between stamps).
+        self.stamps: list[int] = []
 
     def close(self) -> None:
         if self.fd is not None:
@@ -177,8 +182,8 @@ class PointerReader:
 
     def collect(self, window_s: float) -> list[tuple[int, int, int]]:
         """Drain the node for `window_s` seconds, appending every
-        event (timevals dropped — the assertions ride type/code/
-        value only)."""
+        event (the stamp rides in the parallel `stamps` list — the
+        assertions ride type/code/value)."""
         deadline = time.monotonic() + window_s
         while True:
             remaining = deadline - time.monotonic()
@@ -194,12 +199,28 @@ class PointerReader:
             if not chunk:
                 break
             for offset in range(0, len(chunk) - INPUT_EVENT.size + 1, INPUT_EVENT.size):
-                _, _, etype, code, value = INPUT_EVENT.unpack_from(chunk, offset)
+                sec, usec, etype, code, value = INPUT_EVENT.unpack_from(chunk, offset)
                 self.events.append((etype, code, value))
+                self.stamps.append(sec * 1000 + usec // 1000)
         return self.events
 
     def since(self, index: int) -> list[tuple[int, int, int]]:
         return self.events[index:]
+
+    def gap_ms(self, events: list[tuple[int, int, int]], first: tuple[int, int, int],
+               then: tuple[int, int, int]) -> int | None:
+        """The kernel-stamped gap, whole milliseconds, between the
+        first `first` event in `events` and the first `then` event
+        AFTER it; None when either is missing. `events` must be a
+        suffix of the reader's own list (the `since` shape)."""
+        offset = len(self.events) - len(events)
+        start = next((i for i, e in enumerate(events) if e == first), None)
+        if start is None:
+            return None
+        end = next((i for i, e in enumerate(events) if i > start and e == then), None)
+        if end is None:
+            return None
+        return self.stamps[offset + end] - self.stamps[offset + start]
 
     @staticmethod
     def has_button(events: list[tuple[int, int, int]], value: int) -> bool:
@@ -396,6 +417,34 @@ def _tap_row(ledger: Ledger, node: str) -> None:
                 "a tap bubble clicks at its coordinates",
                 "'q' keydown -> ABS(724, 324) — the bubble's CENTER — + BTN_LEFT 1 -> 0, "
                 "read back from the virtual pointer's evdev node",
+            )
+            # The click schedule (night-masterclass-2): the aim lands,
+            # the pointer settles, the press lands, the button is
+            # held, the release lands. The kernel's own stamps prove
+            # the two pauses — a zero-length click is the shape the
+            # owner's browser and IDE did not take smoothly. The floors
+            # sit under the schedule's constants on purpose (a stamp
+            # rounds down to whole milliseconds).
+            aim_to_press = reader.gap_ms(events, (EV_ABS, ABS_Y, 324), (EV_KEY, BTN_LEFT, 1))
+            press_to_release = reader.gap_ms(events, (EV_KEY, BTN_LEFT, 1), (EV_KEY, BTN_LEFT, 0))
+            if aim_to_press is None or aim_to_press < 8:
+                ledger.fail_row(
+                    "the tap is paced, not instant",
+                    f"the press landed {aim_to_press} ms after the aim frame — "
+                    f"events: {_summarize(events)}",
+                )
+                return
+            if press_to_release is None or press_to_release < 20:
+                ledger.fail_row(
+                    "the tap is paced, not instant",
+                    f"the release landed {press_to_release} ms after the press — "
+                    f"events: {_summarize(events)}",
+                )
+                return
+            ledger.pass_row(
+                "the tap is paced, not instant",
+                f"aim -> press {aim_to_press} ms, press -> release {press_to_release} ms "
+                "(kernel stamps) — the aim settles and the button is held before it lifts",
             )
         finally:
             reader.close()

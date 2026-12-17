@@ -62,6 +62,44 @@ fn a_tap_sequence_encodes_as_move_press_release() {
 }
 
 #[test]
+fn the_click_schedule_spaces_move_press_and_release() {
+    // The schedule the tap loop runs: the aim, a settle, the press,
+    // a hold, the release — in that order, with the two pauses
+    // between the three writes and none after the release (the next
+    // key's click must not inherit a delay).
+    let schedule = Injector::click_schedule();
+    let names: Vec<&str> = schedule.iter().map(|step| step.step).collect();
+    assert_eq!(names, ["move", "settle", "press", "hold", "release"]);
+    let pauses: Vec<u64> = schedule.iter().map(|step| step.pause_ms).collect();
+    assert_eq!(
+        pauses,
+        [0, AIM_SETTLE_MS, 0, CLICK_HOLD_MS, 0],
+        "only the settle and the hold pause"
+    );
+    // Both pauses are real (a zero pause is the old instant click)
+    // and bounded: the whole tap stays far under a human key tap.
+    assert!(pauses[1] >= 8, "the settle spans most of a 60 Hz frame");
+    assert!(pauses[3] >= 25, "the hold outlasts a 60 Hz frame");
+    assert!(pauses[1] + pauses[3] <= 100, "the tap stays imperceptible");
+}
+
+#[test]
+fn the_aim_frame_carries_both_axes() {
+    // One aim frame: ABS_X and ABS_Y share a single SYN_REPORT (72
+    // bytes: two events plus the report) — no intermediate corner.
+    let aim = [
+        encode_event(EV_ABS, ABS_X, 324),
+        encode_event(EV_ABS, ABS_Y, 424),
+        encode_event(EV_SYN, SYN_REPORT, 0),
+    ];
+    assert_eq!(aim.len() * 24, 72);
+    assert_eq!(&aim[0][16..18], &EV_ABS.to_le_bytes());
+    assert_eq!(&aim[0][18..20], &ABS_X.to_le_bytes());
+    assert_eq!(&aim[1][18..20], &ABS_Y.to_le_bytes());
+    assert_eq!(&aim[2][16..18], &EV_SYN.to_le_bytes());
+}
+
+#[test]
 fn error_messages_name_the_fix() {
     // The Open refusal carries the uaccess-rule recipe — the one
     // permission the player needs.

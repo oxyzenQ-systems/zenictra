@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  Macro automation for Linux on Wayland, decided in the kernel. A passive eBPF input tap hears every keystroke; a floating layer-shell field of carryable bubbles (double-click grabs, click drops, a letter rebinds) turns each bound key into a click at the bubble's center through one virtual pointer. Personal tool, not a product.
+  Macro automation for Linux on Wayland, decided in the kernel. A passive eBPF input tap hears every keystroke; a floating layer-shell field of carryable bubbles (press to select, press-and-hold to drag, a letter rebinds) turns each bound key into a click at the bubble's center through one virtual pointer. Personal tool, not a product.
 </p>
 
 <div align="center">
@@ -232,23 +232,34 @@ foreground. From there:
   never loses a click to the overlay.
 - **Edit mode (F8)** — the input region swaps to the bubbles' own
   boxes (the rest of the desktop stays clickable — editing never
-  blocks the session) and the rings brighten. The grab law: a
-  DOUBLE-CLICK on a bubble attaches it to the cursor — it follows
-  the pointer wherever it goes (the whole output turns into the
-  input region while one is carried, so a carried bubble never
-  escapes); a CLICK drops it exactly where the pointer is, and it
-  stays put; the drop saves the new coordinates straight into the
-  config file (deterministically regenerated — hand edits survive as
-  values, comments do not survive a drag-save). A letter press while
-  the mode is up REBINDS the selected bubble (double-click `a`, press
-  `b`, and the bubble `a` becomes `b` — same place, same mode, the
-  lowercase `b` glyph; a collision refuses honestly: every key maps
-  to one bubble). F8 again settles the session — anything still
-  carried parks where it stands, every carry and rebind persists,
-  and the empty click-through region comes back. The injection lane
-  is silent while the mode is up (a letter press there would
-  otherwise teleport the virtual pointer onto the bubble and the two
-  pointers would fight).
+  blocks the session) and the rings brighten. The grab law: a PRESS
+  on a bubble SELECTS it (the amber ring — the rebind lane's target,
+  and it stays selected until another bubble is pressed, the empty
+  scene is pressed, or the mode ends; there is no clock on it). A
+  press on the SELECTED bubble attaches it where it stands — the
+  pointer holds it at the point it was pressed, so nothing jumps —
+  and while the button is held every motion moves it (the Wayland
+  implicit grab: the compositor delivers every motion to the
+  surface that saw the press, on every compositor). The RELEASE
+  after a move drops it there and it stays put; the whole output is
+  the input region while one is carried, so a carried bubble never
+  escapes. A double-click attaches too: the bubble then follows the
+  cursor with no button held and the next press parks it — that
+  half depends on the compositor delivering ungrabbed motion to the
+  surface, which the protocol leaves to the compositor (sway does;
+  a KWin session reported the bubble staying put), so press-and-hold
+  is the gesture to rely on. The drop saves the new coordinates
+  straight into the config file (deterministically regenerated —
+  hand edits survive as values, comments do not survive a
+  drag-save). A letter press while the mode is up REBINDS the
+  selected bubble (press `a`, press `b`, and the bubble `a` becomes
+  `b` — same place, same mode, the lowercase `b` glyph; a collision
+  refuses honestly: every key maps to one bubble). F8 again settles
+  the session — anything still carried parks where it stands, every
+  carry and rebind persists, and the empty click-through region
+  comes back. The injection lane is silent while the mode is up (a
+  letter press there would otherwise teleport the virtual pointer
+  onto the bubble and the two pointers would fight).
 - Ctrl+C or `off` (from another terminal) stops the player — every
   exit path closes the gate and clears the player pid slot,
   including a display-server disconnect. A second `on` while a

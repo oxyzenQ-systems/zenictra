@@ -4,10 +4,11 @@
 //! The player — the M2 orchestration core: observed key events flow
 //! from the kernel ring buffer into the scene (press feedback) and
 //! into the virtual pointer (the injection lane — tap and hold at
-//! the bubble's CENTER); F8 toggles the edit mode (in: double-click
-//! attaches a bubble to the cursor, a click drops it, a letter press
-//! rebinds the selected bubble; out: the settle lane persists every
-//! carry and rebind). While the edit mode is up the injection lane
+//! the bubble's CENTER, on a paced click schedule); F8 toggles the
+//! edit mode (in: a press selects a bubble, a press on the selected
+//! bubble attaches it to the pointer under the implicit grab, the
+//! release after a move drops it, a letter press rebinds the
+//! selection; out: the settle lane persists every carry and rebind). While the edit mode is up the injection lane
 //! is silent — the carry lane owns the pointer; a letter press there
 //! rebinds instead of injecting (a press would otherwise teleport
 //! the absolute pointer onto the bubble and the two pointers would
@@ -489,23 +490,26 @@ fn handle_key_event(
             session.edit_mode = !session.edit_mode;
             if session.edit_mode {
                 // The grab law, announced where the session already
-                // speaks: double-click a bubble to attach it to the
-                // cursor, click anywhere to drop it there, press a
-                // letter to rebind the selected bubble, F8 to save and
-                // return to play. The hint prints BEFORE the mode
-                // marker on purpose: the marker must stay the
-                // toggle's LAST print — the proof battery's marker
-                // reader keeps a 16-char tail of the stdout stream,
-                // and a marker followed by a long line falls out of
-                // that window the moment the pipe coalesces both
-                // flushes (the Proof lane caught exactly that: the
-                // [edit] wait timed out, the session stayed in edit
-                // mode, and the burst below it went silent under the
-                // edit lane).
+                // speaks: press a bubble to select it, press the
+                // selected bubble and HOLD to drag it (the release
+                // after a move drops it; a double-click attaches it
+                // too — it then follows the cursor and the next press
+                // parks it), press a letter to rebind the selected
+                // bubble, F8 to save and return to play. The hint
+                // prints BEFORE the mode marker on purpose: the marker
+                // must stay the toggle's LAST print — the proof
+                // battery's marker reader keeps a 16-char tail of the
+                // stdout stream, and a marker followed by a long line
+                // falls out of that window the moment the pipe
+                // coalesces both flushes (the Proof lane caught
+                // exactly that: the [edit] wait timed out, the session
+                // stayed in edit mode, and the burst below it went
+                // silent under the edit lane).
                 println!(
-                    "zenictra: edit mode — double-click a bubble to grab it (it follows the \
-                     cursor), click to drop it, press a letter to rebind the selected bubble, \
-                     F8 saves and returns to play"
+                    "zenictra: edit mode — press a bubble to select it (amber ring), press the \
+                     selected bubble and hold to drag it (release drops it), double-click also \
+                     attaches it, press a letter to rebind the selected bubble, F8 saves and \
+                     returns to play"
                 );
                 let _ = std::io::stdout().flush();
             }
@@ -553,9 +557,12 @@ fn handle_key_event(
             // lane_for guarantees: a letter, inside the edit mode,
             // value 1 (the down edge — pinned by the lane tests).
             let letter = letter.expect("the rebind lane implies a letter");
-            // The rebind target: the carried bubble, else the last
-            // clicked one inside its window. No selection: the honest
-            // hint, not a phantom rebind of whatever came last.
+            // The rebind target: the carried bubble, else the
+            // selection (the last bubble pressed in the edit mode —
+            // it stands until the owner selects another, presses the
+            // empty scene, or leaves the mode; there is no clock on
+            // it). No selection: the honest hint, not a phantom
+            // rebind of whatever came last.
             let Some(target) = session.scene.selected_key() else {
                 println!("\nzenictra: press a bubble first — the rebind needs a selected bubble");
                 let _ = std::io::stdout().flush();

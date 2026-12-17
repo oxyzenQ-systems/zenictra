@@ -364,9 +364,11 @@ class UinputMouse:
         self.click(x, y)
 
     def carry(self, from_xy: tuple[int, int], to_xy: tuple[int, int]) -> None:
-        """The owner's flow as one gesture: a double-click attaches
+        """The owner's first flow as one gesture: a double-click attaches
         the bubble, motions walk it to the target, a final click
-        drops it."""
+        drops it. The motions ride UNGRABBED (no button is down): a
+        compositor may or may not deliver them to the surface — the
+        held drag below is the lane every compositor guarantees."""
         fx, fy = from_xy
         tx, ty = to_xy
         self.double_click(fx, fy)
@@ -379,6 +381,34 @@ class UinputMouse:
             )
             time.sleep(0.02)
         self.click(tx, ty)
+
+    def hold(self, x: int, y: int) -> None:
+        """Move to the pixel and press the button — it stays down."""
+        self._to(x, y)
+        self._event(EV_KEY, BTN_LEFT, 1)
+        self._syn()
+
+    def lift(self) -> None:
+        """Release the button."""
+        self._event(EV_KEY, BTN_LEFT, 0)
+        self._syn()
+
+    def drag(self, from_xy: tuple[int, int], to_xy: tuple[int, int]) -> None:
+        """The held drag as one gesture: press at the grab point, walk
+        the pointer with the button down (the Wayland implicit grab:
+        every motion is delivered to the surface that saw the press),
+        release at the target."""
+        fx, fy = from_xy
+        tx, ty = to_xy
+        self.hold(fx, fy)
+        steps = 12
+        for i in range(1, steps + 1):
+            self._to(
+                fx + (tx - fx) * i // steps,
+                fy + (ty - fy) * i // steps,
+            )
+            time.sleep(0.02)
+        self.lift()
 
 
 def main() -> int:

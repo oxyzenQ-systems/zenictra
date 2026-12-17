@@ -207,7 +207,19 @@ while IFS= read -r path; do
     section_fail 2 "${path}: tracked python bytecode — the engine estate is source, never bytecode"
 done < <(git ls-files -- '*__pycache__*' '*.pyc')
 
-[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the pre-commit hook excepted by name; no tracked python bytecode"
+# The proof-reachability sweep (night-masterclass-2): a proof
+# battery's rows must be statements Python can reach. The failure
+# mode is real, not theoretical: the edit battery's whole row block
+# shipped indented past a `return`, the CI run printed two residue
+# rows, counted no failure and went green while no edit law ran. The
+# sweep is static (no seat, no root), so it runs on every seat.
+if python3 scripts/proof/audit_reachability.py scripts/proof/*.py; then
+    :
+else
+    section_fail 2 "a proof battery carries statements Python can never reach — see the findings above"
+fi
+
+[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the pre-commit hook excepted by name; no tracked python bytecode; every proof battery's rows reachable"
 
 # ── [3/14] SPDX headers ──────────────────────────────────────────────────────
 echo "==> [3/14] SPDX headers"

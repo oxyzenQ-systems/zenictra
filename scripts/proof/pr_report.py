@@ -46,6 +46,26 @@ class Ledger:
         self.failures = 0
         self.skips = 0
         self.strict_skips = False
+        # The rows a battery PROMISED to conclude (see `require`).
+        self.required: list[str] = []
+
+    def require(self, *names: str) -> None:
+        """Promise that this battery concludes each named row.
+
+        The guard against the silent skip: night-masterclass-1's edit
+        battery had its whole row block indented past a `return`, so
+        the CI run printed two residue rows, counted no failure and
+        went green while NOT ONE edit law was ever proven. A battery
+        that promises its rows and then never reaches them now fails
+        at `finish()` — one missing row is one FAIL row, by name."""
+        self.required.extend(names)
+
+    def audit_required(self) -> None:
+        """Fail every promised row that never concluded."""
+        concluded = {name for (_kind, name, _detail) in self.rows}
+        for name in self.required:
+            if name not in concluded:
+                self.fail_row(name, "the row never ran — the battery skipped it")
 
     def pass_row(self, name: str, detail: str = "") -> None:
         self._emit("PASS", name, detail)
@@ -99,6 +119,7 @@ class Ledger:
 
     def finish(self) -> int:
         """Print the verdict, return the process exit code."""
+        self.audit_required()
         print(self.verdict_line(), flush=True)
         if self.failures:
             return 1

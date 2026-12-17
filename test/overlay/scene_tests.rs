@@ -46,7 +46,7 @@ fn canvas() -> (Vec<u32>, i32, i32) {
 fn the_corner_stays_transparent_and_the_center_is_fill() {
     let (mut pixels, w, h) = canvas();
     let bubbles = [bubble('a', 0, 0)];
-    render_scene(&mut pixels, w, h, &bubbles, &[], None, &style());
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &style());
     // (1, 1) is inside the circle (the corner of the square is not).
     assert_ne!(pixels[(w + 1) as usize], 0, "inside the circle paints");
     // (0, 0) is outside the circle (the rounded corner).
@@ -58,7 +58,7 @@ fn the_gradient_walks_start_to_end() {
     let (mut pixels, w, _h) = canvas();
     let bubbles = [bubble('a', 0, 0)];
     let s = style();
-    render_scene(&mut pixels, w, 50, &bubbles, &[], None, &s);
+    render_scene(&mut pixels, w, 50, &bubbles, &[], None, None, &s);
     // The center column: top-of-bubble vs bottom-of-bubble pixels,
     // both fill (not ring), straddling the gradient.
     let cx = 24;
@@ -96,7 +96,7 @@ fn the_gradient_walks_start_to_end() {
 fn opacity_sets_the_alpha_and_premultiplies() {
     let (mut pixels, w, _h) = canvas();
     let bubbles = [bubble('a', 0, 0)];
-    render_scene(&mut pixels, w, 50, &bubbles, &[], None, &style());
+    render_scene(&mut pixels, w, 50, &bubbles, &[], None, None, &style());
     let p = pixels[(24 * w + 24) as usize];
     let alpha = p >> 24;
     assert_eq!(alpha, 204, "0.8 * 255 = 204");
@@ -111,8 +111,8 @@ fn press_brightens_the_fill() {
     let (mut pixels_a, w, h) = canvas();
     let (mut pixels_b, _, _) = canvas();
     let bubbles = [bubble('a', 0, 0)];
-    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, &style());
-    render_scene(&mut pixels_b, w, h, &bubbles, &['a'], None, &style());
+    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, None, &style());
+    render_scene(&mut pixels_b, w, h, &bubbles, &['a'], None, None, &style());
     assert_ne!(
         pixels_a[(3 * w + 24) as usize],
         pixels_b[(3 * w + 24) as usize],
@@ -125,8 +125,17 @@ fn the_carried_bubble_wears_the_white_ring() {
     let (mut pixels_a, w, h) = canvas();
     let (mut pixels_b, _, _) = canvas();
     let bubbles = [bubble('a', 0, 0)];
-    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, &style());
-    render_scene(&mut pixels_b, w, h, &bubbles, &[], Some('a'), &style());
+    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, None, &style());
+    render_scene(
+        &mut pixels_b,
+        w,
+        h,
+        &bubbles,
+        &[],
+        Some('a'),
+        None,
+        &style(),
+    );
     // A ring pixel: on the horizontal midline, one pixel inside the
     // circle's edge.
     let ring_y = 24;
@@ -148,9 +157,9 @@ fn edit_mode_brightens_the_ring() {
     let (mut pixels_b, _, _) = canvas();
     let bubbles = [bubble('a', 0, 0)];
     let mut edit = style();
-    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, &edit);
+    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, None, &edit);
     edit.edit_mode = true;
-    render_scene(&mut pixels_b, w, h, &bubbles, &[], None, &edit);
+    render_scene(&mut pixels_b, w, h, &bubbles, &[], None, None, &edit);
     assert_ne!(
         pixels_a[(24 * w + 2) as usize],
         pixels_b[(24 * w + 2) as usize],
@@ -163,7 +172,7 @@ fn bubbles_clip_at_the_buffer_edge_without_panicking() {
     let (mut pixels, w, h) = canvas();
     // Half off the right edge and half off the bottom.
     let bubbles = [bubble('a', 80, 0), bubble('b', 0, 40), bubble('c', 90, 45)];
-    render_scene(&mut pixels, w, h, &bubbles, &[], None, &style());
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &style());
     // Bubble 'a' at (80, 0) spans x 80..128 — the buffer clips it at
     // 100: x=99 paints, x=79 (left of the bubble) does not.
     assert_ne!(
@@ -184,12 +193,12 @@ fn a_moved_bubble_repaints_cleanly() {
     // that moved must not smear its old shape.
     let (mut pixels, w, h) = canvas();
     let bubbles = [bubble('a', 0, 0)];
-    render_scene(&mut pixels, w, h, &bubbles, &[], None, &style());
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &style());
     // The "drag": clear, then repaint at the new spot (what the
     // scene's repaint does — it fills transparent first).
     pixels.iter_mut().for_each(|p| *p = 0);
     let moved = [bubble('a', 40, 10)];
-    render_scene(&mut pixels, w, h, &moved, &[], None, &style());
+    render_scene(&mut pixels, w, h, &moved, &[], None, None, &style());
     assert_eq!(
         pixels[(24 * w + 24) as usize],
         0,
@@ -289,29 +298,114 @@ fn the_carry_region_is_the_whole_output() {
 }
 
 #[test]
-fn the_double_click_law() {
-    // The pure verdict: a second press on the SAME bubble inside the
-    // window attaches it; different bubbles, a first press only, or a
-    // lapsed window never do.
-    assert!(
-        is_double_click(Some('a'), Some('a'), true),
-        "second press on the same bubble, inside the window"
+fn the_press_law_has_no_clock() {
+    // The pure verdict (night-masterclass-2). A first press on a
+    // bubble selects it; a press on the SAME bubble again attaches it
+    // whenever it comes — nothing in the signature carries a time.
+    assert_eq!(
+        press_verdict(false, None, Some('a')),
+        Press::Select(Some('a')),
+        "a first press selects the bubble under the pointer"
     );
-    assert!(
-        !is_double_click(None, Some('a'), true),
-        "a first press is never a double-click"
+    assert_eq!(
+        press_verdict(false, Some('a'), Some('a')),
+        Press::Attach,
+        "a press on the selected bubble attaches it"
     );
-    assert!(
-        !is_double_click(Some('a'), Some('a'), false),
-        "a lapsed window is two singles"
+    assert_eq!(
+        press_verdict(false, Some('a'), Some('b')),
+        Press::Select(Some('b')),
+        "a press on another bubble moves the selection"
     );
-    assert!(
-        !is_double_click(Some('a'), Some('b'), true),
-        "presses on two different bubbles are two singles"
+    assert_eq!(
+        press_verdict(false, Some('a'), None),
+        Press::Select(None),
+        "a press on the empty scene clears the selection"
     );
+    assert_eq!(
+        press_verdict(false, None, None),
+        Press::Select(None),
+        "a press on an empty, unselected scene selects nothing"
+    );
+    assert_eq!(
+        press_verdict(true, Some('a'), Some('a')),
+        Press::Drop,
+        "a press while carrying parks the bubble"
+    );
+    assert_eq!(
+        press_verdict(true, None, None),
+        Press::Drop,
+        "the press while carrying parks it wherever it lands"
+    );
+}
+
+#[test]
+fn the_release_law_drops_only_after_a_motion() {
+    // Press-drag-release is the drop; a release without any motion
+    // keeps the carry attached (the double-click flow).
+    assert!(release_drops(true), "a release after motion drops");
     assert!(
-        !is_double_click(Some('a'), None, true),
-        "a press and a miss are not a double-click"
+        !release_drops(false),
+        "a release without motion keeps the carry"
+    );
+}
+
+#[test]
+fn the_grab_offset_law() {
+    // The bubble is held where it was pressed: the offset is the
+    // pointer minus the bubble's top-left, signed either way.
+    assert_eq!(grab_offset(324, 244, 300, 220), (24, 24));
+    assert_eq!(grab_offset(301, 221, 300, 220), (1, 1));
+    assert_eq!(grab_offset(700, 460, 724, 484), (-24, -24));
+    // The attach never moves the bubble: with the press position and
+    // its own offset the carried position IS the bubble's home.
+    assert_eq!(carry_pos(324, 244, 24, 24, 1280, 720, 48), (300, 220));
+    // A 100 px move of the pointer moves the bubble by exactly 100 px.
+    assert_eq!(carry_pos(424, 344, 24, 24, 1280, 720, 48), (400, 320));
+    // Clamped at the output's edges.
+    assert_eq!(carry_pos(10, 10, 24, 24, 1280, 720, 48), (0, 0));
+    assert_eq!(carry_pos(1279, 719, 24, 24, 1280, 720, 48), (1232, 672));
+}
+
+#[test]
+fn the_selected_bubble_wears_the_amber_ring() {
+    let (mut pixels_a, w, h) = canvas();
+    let (mut pixels_b, _, _) = canvas();
+    let (mut pixels_c, _, _) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    let mut edit = style();
+    edit.edit_mode = true;
+    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, None, &edit);
+    render_scene(&mut pixels_b, w, h, &bubbles, &[], None, Some('a'), &edit);
+    render_scene(
+        &mut pixels_c,
+        w,
+        h,
+        &bubbles,
+        &[],
+        Some('a'),
+        Some('a'),
+        &edit,
+    );
+    let ring = (24 * w + 2) as usize;
+    let plain = pixels_a[ring];
+    let selected = pixels_b[ring];
+    let carried = pixels_c[ring];
+    assert_ne!(plain, selected, "the selection repaints the ring");
+    let alpha = selected >> 24;
+    let premul = |channel: u32| (channel * alpha + 127) / 255;
+    assert_eq!(
+        selected,
+        (alpha << 24) | (premul(0xF5) << 16) | (premul(0xA6) << 8) | premul(0x23),
+        "the selected ring is amber (premultiplied)"
+    );
+    // The carry outranks the selection: a carried bubble is white.
+    let carried_alpha = carried >> 24;
+    assert!(
+        (carried >> 16) & 0xFF == carried_alpha
+            && (carried >> 8) & 0xFF == carried_alpha
+            && carried & 0xFF == carried_alpha,
+        "the carried ring stays white"
     );
 }
 
@@ -332,7 +426,7 @@ fn the_click_center_law() {
 fn the_letter_paints_its_ink() {
     let (mut pixels, w, _h) = canvas();
     let bubbles = [bubble('a', 0, 0)];
-    render_scene(&mut pixels, w, 50, &bubbles, &[], None, &style());
+    render_scene(&mut pixels, w, 50, &bubbles, &[], None, None, &style());
     // The 'a' glyph has set pixels in its middle rows — at least one
     // pixel in the glyph box must answer the near-white ink.
     let alpha = (0.8_f64 * 255.0).round() as u32;

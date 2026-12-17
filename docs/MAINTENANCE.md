@@ -66,7 +66,7 @@ The sections and their home gates:
 | # | Section | Gate |
 |---|---------|------|
 | 1 | Build prerequisites (rustup pins, components, bpf-linker) | inline in `gate-keepers.sh` |
-| 2 | File permissions (644/755, shebang parity) + the bytecode sweep | inline |
+| 2 | File permissions (644/755, shebang parity) + the bytecode sweep + the proof-reachability sweep | inline + `scripts/proof/audit_reachability.py` |
 | 3 | SPDX headers | inline |
 | 4 | Version mirror + MSRV pairing | inline |
 | 5 | Manifest hygiene (names, bin, repository URLs) | inline |

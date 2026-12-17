@@ -880,6 +880,89 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterclass-2 (2026-12-17) — the edit lane rebuilt on the implicit grab, and a hollow proof caught
+
+The owner ran night-masterclass-1 on the desktop (KDE Plasma 6.8.4,
+KWin, Wayland) and reported the same defects: F8 editing and saving
+still failed, the bubble never attached to the cursor, and the
+click was not smooth in every application. The session log said
+why: every saved carry landed a few pixels from the bubble's home,
+and most letter presses answered "press a bubble first". Three
+causes, each fixed at its root.
+
+- The press law has no clock. night-masterclass-1 judged a carry by
+  two presses inside 500 ms and a rebind by a click inside the same
+  window. A human "press the bubble, then press the letter" is
+  slower than that, and the attach cleared the selection, so the
+  rebind lane refused honestly and often. The law is now
+  press_verdict (src/overlay/scene.rs, pure): a press SELECTS the
+  bubble under the pointer (the amber ring), a press on the
+  selected bubble ATTACHES it whenever it comes, a press while
+  carrying parks it, a press on the empty scene clears the
+  selection. The selection stands until another bubble is pressed,
+  the empty scene is pressed, or F8 leaves the mode - there is no
+  time window anywhere in the lane.
+- The carry rides the implicit grab with a grab offset. The old
+  carry re-centered the bubble under the pointer on attach (every
+  grab moved the bubble by the distance between the press and its
+  center - the small jump) and then relied on UNGRABBED motion
+  reaching the surface after the release. That delivery is the
+  compositor's choice, not the protocol's promise, and on the
+  owner's KWin session the carried bubble never left the few pixels
+  around its home. The bubble is now held at the point it was
+  pressed (grab_offset / carry_pos, pure: the attach moves it zero
+  pixels), follows every motion while the button is down (the
+  Wayland implicit grab - a compositor delivers every motion to the
+  surface that saw the press), and the release after a move drops
+  it. A release without a move keeps it attached, so the
+  double-click flow (attach, follow the free cursor, press to park)
+  still works where the compositor delivers ungrabbed motion. The
+  KWin compositor itself was NOT reproduced or tested: the sandbox
+  has no KWin, no root and no /dev/uinput. What is proven is the
+  lane the protocol guarantees on every compositor.
+- The click is paced. The tap moved, pressed and released inside a
+  few microseconds, all stamped with the same millisecond - a
+  click shape no real button produces. The injector now runs
+  click_schedule (src/inject.rs, the same list the unit suite pins):
+  both aim axes in ONE frame (no intermediate corner), a 15 ms
+  settle, the press, a 40 ms hold, the release. A tap now costs
+  about 55 ms more than before; no benchmark suite exists in this
+  repository, so that figure is the schedule's arithmetic, not a
+  measurement. Whether this removes the owner's "not smooth in
+  Brave and the IDE" report is unverified until the owner retries.
+- A CORRECTION to the night-masterclass-1 entry below. It says the
+  edit battery drives the double-click / carry / drop / rebind
+  lanes on the sway seat. It did not. The battery's whole row block
+  sat indented past a return statement, so the CI run printed two
+  residue rows, counted no failure, and went green while not one
+  edit law was ever proven; the entry's "the failure was in the
+  proof, not the product" was true only of the window and click
+  batteries. The unreachable-block bug also carried a wrong
+  XDG_CONFIG_HOME (one directory too deep, so the player would have
+  loaded its default config instead of the proof layout).
+- The edit battery (scripts/proof/pr_edit.py) is rebuilt and now
+  runs: seventeen declared rows - the player starts, the bubble
+  renders, F8 enters, a press selects (the ring pixel changes), the
+  attach moves the glyph zero pixels, the bubble follows the HELD
+  pointer, the release drops it (the ring returns from white to
+  amber) and it stays put, a letter press 1.5 s after the drop with
+  no fresh click rebinds it (stdout and glyph), a second drag
+  grabbed 18 px off the corner parks the bubble at
+  release-minus-offset and F8 saves exactly (882, 282) to the file,
+  F8 re-enters, the double-click lane follows the free cursor and
+  parks, and the second save persists exactly (476, 572). The
+  click battery gains a pacing row: the kernel's own evdev stamps
+  show the aim-to-press and press-to-release gaps.
+- Two guards so a hollow proof cannot pass again. A battery now
+  DECLARES its rows to the ledger (Ledger.require); at the verdict
+  every promised row that never concluded is a FAIL by name
+  (scripts/proof/pr_report.py). And gate-keepers section 2 runs a
+  static reachability sweep over every proof battery
+  (scripts/proof/audit_reachability.py): a statement Python can
+  never execute fails the gate on every seat, before any CI run.
+  The sweep was run against the shipped shape of the edit battery
+  and fails on it by line number.
+
 ### night-masterclass-1 (2026-12-16) — the owner's four defects, fixed and proven (the McLaren pass)
 
 - The click-center law: a key press now clicks the bubble's CENTER,
