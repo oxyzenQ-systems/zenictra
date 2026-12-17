@@ -16,9 +16,9 @@ reaches is a FAIL at the verdict, never a silent skip
 indented past a `return` — the CI run went green on two residue rows
 while no edit law ran).
 
-  1. a PRESS selects the bubble — its ring turns amber (pixel fact:
-     the ring pixel changes between the edit frame and the frame
-     after one click);
+  1. a PRESS selects the bubble — its ring turns the selection green
+     (pixel fact: the ring pixel changes between the edit frame and
+     the frame after one click);
   2. the ATTACH never moves the bubble — a press on the selected
      bubble at an off-center point holds it there: a box of pure
      fill inside the circle is pixel-identical before and after the
@@ -133,7 +133,7 @@ RING_PIXEL = (301, 243, 304, 246)
 # compositor's own cursor image at the press point — is pixel
 # identical before and after the attach. The row first read the rim
 # box instead, but the rim IS the ring, and the attach flips the ring
-# amber -> white by design: the first CI run measured 82 px of "rim
+# green -> white by design: the first CI run measured 82 px of "rim
 # moved" — the exact count of the ring's own pixels in that box —
 # while the bubble sat still at its home (and the ring pixel the
 # same row reads for the white changed by its exact 9). A one-pixel
@@ -165,7 +165,7 @@ DRAG2_POINT = (900, 300)
 CENTER2 = (906, 306)
 DROP2_POINT = (500, 600)
 # The ring pixel once the bubble parks at (476, 576): the parking
-# click's own fact (white while carried, amber once parked).
+# click's own fact (white while carried, green once parked).
 PARK_RING = (477, 595, 480, 598)
 
 # The rebind letter: KEY_B is the owner's own example ("gue click
@@ -442,7 +442,7 @@ def _edit_rows(
             return
 
         # Row: a press selects — one click at the center, the ring
-        # turns amber.
+        # turns the selection green.
         time.sleep(POINTER_BIND_S)
         # The aim move first: the compositor's enter (the surface
         # focus and the pointer's coordinates) answers it; the press
@@ -472,7 +472,7 @@ def _edit_rows(
             return
         ledger.pass_row(
             "a press selects the bubble",
-            f"{ring} px of the ring pixel changed — the amber selection ring "
+            f"{ring} px of the ring pixel changed — the green selection ring "
             f"({seat_note})",
         )
 
@@ -523,7 +523,7 @@ def _edit_rows(
         # The release after the move: the drop. The bubble stays
         # painted there (the pixels cannot tell carried from
         # parked), so the drop's own fact is the ring: white while
-        # carried, amber once parked and selected.
+        # carried, green once parked and selected.
         pointer.release()
         time.sleep(SETTLE_S)
         drop_rows, ring_back = poll(RING_AFTER_DROP, mid_rows, floor=1, deadline_s=5.0)
@@ -539,7 +539,7 @@ def _edit_rows(
             return
         ledger.pass_row(
             "the release drops the bubble at the pointer",
-            f"{ring_back} px of the ring left the carry white for the selection amber; "
+            f"{ring_back} px of the ring left the carry white for the selection green; "
             f"{at_drop} px painted at the drop region — the bubble parked",
         )
         time.sleep(SETTLE_S)

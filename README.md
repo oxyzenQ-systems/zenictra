@@ -233,7 +233,7 @@ foreground. From there:
 - **Edit mode (F1)** — the input region swaps to the bubbles' own
   boxes (the rest of the desktop stays clickable — editing never
   blocks the session) and the rings brighten. The grab law: a PRESS
-  on a bubble SELECTS it (the amber ring — the rebind lane's target,
+  on a bubble SELECTS it (the green ring — the rebind lane's target,
   and it stays selected until another bubble is pressed, the empty
   scene is pressed, or the mode ends; there is no clock on it). A
   press on the SELECTED bubble attaches it where it stands — the

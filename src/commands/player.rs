@@ -531,7 +531,7 @@ fn handle_key_event(
                 // mode, and the burst below it went silent under the
                 // edit lane).
                 println!(
-                    "zenictra: edit mode — press a bubble to select it (amber ring), press the \
+                    "zenictra: edit mode — press a bubble to select it (green ring), press the \
                      selected bubble and hold to drag it (release drops it), double-click also \
                      attaches it to the cursor (the next click parks it), press a letter to \
                      rebind the selected bubble, F1 saves and returns to play"

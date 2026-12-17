@@ -105,14 +105,16 @@ const WHITE: Rgb = Rgb {
     b: 0xFF,
 };
 
-/// The selection ring: amber. A single press on a bubble selects it
+/// The selection ring: green. A single press on a bubble selects it
 /// (the rebind lane's target); the ring is the only indicator, so it
 /// must differ from every other ring the scene paints — the play
-/// dark, the edit bright, the carry white.
-const AMBER: Rgb = Rgb {
-    r: 0xF5,
-    g: 0xA6,
-    b: 0x23,
+/// dark, the edit bright, the carry white — and from the brand
+/// purple the fill wears (the owner's night-masterclass-4 ask: the
+/// edit signal is green, done/normal stays the purple brand).
+const SELECTION_GREEN: Rgb = Rgb {
+    r: 0x22,
+    g: 0xC5,
+    b: 0x5E,
 };
 
 /// One frame's worth of scene state, flat and pure: what
@@ -139,7 +141,7 @@ pub struct SceneStyle {
 /// The bubbles are the config's own type: key, place, mode. `pressed`
 /// names the keys currently held down (the visual feedback), `carried`
 /// names the key mid-carry (the white ring), and `selected` names the
-/// rebind lane's target (the amber ring — it stays until another
+/// rebind lane's target (the green ring — it stays until another
 /// bubble is selected, the empty scene is pressed, or the mode ends).
 // The frame is one flat value: eight fields of one scene, not a design
 // smell (the paint twin below carries the same allowance).
@@ -193,7 +195,7 @@ fn paint_bubble(
     let ring = if is_grabbed {
         WHITE
     } else if selected == Some(bubble.key) {
-        AMBER
+        SELECTION_GREEN
     } else if style.edit_mode {
         top.lerp(WHITE, 0.45)
     } else {
@@ -424,7 +426,7 @@ pub fn click_center(x: i32, y: i32, size: i32) -> (i32, i32) {
 
 /// The owner's grab law (night-masterclass-2): a bubble is carried
 /// with a GRAB OFFSET, under the pointer's implicit grab. Press a
-/// bubble to select it (the amber ring); press the selected bubble
+/// bubble to select it (the green ring); press the selected bubble
 /// and it attaches where it stands — the pointer holds it at the
 /// point it was pressed, no jump — and every motion while the button
 /// is down moves it (the Wayland implicit grab: a compositor delivers
@@ -759,7 +761,7 @@ struct SceneState {
     carry: Option<Carry>,
     /// The completed carries, waiting for [`Scene::take_drops`].
     drops: Drops,
-    /// The edit mode's selection: the last bubble pressed (the amber
+    /// The edit mode's selection: the last bubble pressed (the green
     /// ring, the rebind lane's target). It stands until another
     /// bubble is pressed, the empty scene is pressed, or the mode
     /// ends — there is no clock on it.

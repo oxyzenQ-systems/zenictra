@@ -396,7 +396,7 @@ fn the_grab_offset_law() {
 }
 
 #[test]
-fn the_selected_bubble_wears_the_amber_ring() {
+fn the_selected_bubble_wears_the_green_ring() {
     let (mut pixels_a, w, h) = canvas();
     let (mut pixels_b, _, _) = canvas();
     let (mut pixels_c, _, _) = canvas();
@@ -424,8 +424,13 @@ fn the_selected_bubble_wears_the_amber_ring() {
     let premul = |channel: u32| (channel * alpha + 127) / 255;
     assert_eq!(
         selected,
-        (alpha << 24) | (premul(0xF5) << 16) | (premul(0xA6) << 8) | premul(0x23),
-        "the selected ring is amber (premultiplied)"
+        (alpha << 24) | (premul(0x22) << 16) | (premul(0xC5) << 8) | premul(0x5E),
+        "the selected ring is the selection green (premultiplied)"
+    );
+    assert_ne!(
+        selected,
+        (alpha << 24) | (premul(0xA8) << 16) | (premul(0x55) << 8) | premul(0xF7),
+        "the selection ring must not read as the brand purple"
     );
     // The carry outranks the selection: a carried bubble is white.
     let carried_alpha = carried >> 24;
