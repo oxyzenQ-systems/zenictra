@@ -179,20 +179,44 @@ no-op stays dropped).
 
 ### How do I edit bubbles without opening a terminal?
 
-Three right-clicks on any bubble's ring (within 1.5 s) toggle the
-edit mode; three more save the session and return to play. The
-rings are the ONLY interactive pixels in play mode — the bubble
-centers and everything else stay click-through — and a left click
-that does land on a ring is replayed on the virtual pointer so the
-app below still receives it (a ring is an affordance, never a dead
-pixel). The gesture cannot fire mid-game: a pointer-locked game
-( shooters, anything with a captured cursor) never delivers
-clicks to the overlay at all, and the cadence needs three presses
-inside 1.5 s on the rings themselves. `zenictra edit` stays as the
-scriptable lane; the gesture is the hand lane. Verified by: the
-edit battery's two gesture rows (seat-level right-clicks entering
-and saving through the mode markers) and the pure cadence law's
-unit pins.
+Since night-masterzen-2: click the ">_-" bubble — the console
+bubble pinned to the top-right corner. It is CHROME, not a config
+bubble (no key, no binding, cannot be dragged or rebound, never
+collides with the bubble list), and its click opens a two-pill
+option menu: `edit` enters the edit mode, `save` settles the
+session and returns to play. The open menu is modal (any click
+resolves it), the pill that does not apply to the current mode
+renders dimmed, and a click anywhere else just closes it. Two
+older lanes still work beside it: three right-clicks on any
+bubble's ring (within 1.5 s) toggle the mode — the rings are the
+only bubble-owned interactive pixels in play mode, the centers
+and everything else stay click-through, and a left click that does
+land on a ring is replayed on the virtual pointer so the app
+below still receives it — and `zenictra edit` stays as the
+scriptable terminal lane. Verified by: the edit battery's console
+rows (the pills paint, the edit pill enters, the save pill
+returns through the settle lane's own banner) and the two gesture
+rows.
+
+### Why did my cursor shake until I forced `off`? (the retired
+double-click)
+
+That was night-masterzen-2's diagnosis and the lane's retirement
+certificate. The old double-click flow attached the carried bubble
+to a FREE cursor — the release without motion kept the carry, no
+button held — and asked the compositor to keep delivering ungrabbed
+motion to the surface. On the owner's KWin desktop that state was
+the reported tornado: the cursor thrashed near the bubble, the
+whole-output input region swallowed every click (moving the mouse
+"did nothing"), and `zenictra off` was the only way out. The law
+since: the release ALWAYS settles the carry — the carry exists
+ONLY while the button is held, never past it. There is no
+attach-without-hold, no hand-jitter floor, and no free-cursor
+following anywhere in the code anymore; the held drag (press,
+walk, release) is the one carry lane, the one the Wayland protocol
+guarantees on every compositor. Verified by: the edit battery's
+held-walk row (the drag parks the bubble at the release, button
+held the whole way) and the retired law's absence from the wire.
 
 ### Can bubbles move my game character?
 

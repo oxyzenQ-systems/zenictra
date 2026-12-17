@@ -46,9 +46,21 @@ drifts between docs is a bug.
   memfd circle with the embedded 5x7 glyphs (a letter, or an arrow
   since night-masterzen-1); in play mode only the outer RING BAND
   takes input (the gesture lane — centers and everything else stay
-  click-through), and in the edit mode
-  (`zenictra edit` or the ring gesture) the
+  click-through), and in the edit mode (`zenictra edit`, the ring
+  gesture, or the console bubble) the
   region swaps to the bubbles' own boxes and the rings brighten.
+- **the console bubble** — the ">_-" corner bubble
+  (night-masterzen-2, the owner's ask): reserved chrome, never a
+  config bubble — no key, no binding, never dragged, never
+  colliding with the bubble list. Its click opens the two-pill
+  option menu (edit / save); the open menu is modal and any click
+  resolves it. The retired double-click's replacement.
+- **the tornado** — the retired double-click flow's KWin verdict:
+  a carry attached to a free cursor (no button held) with the
+  whole-output region swallowing every click while the overlay
+  thrashed per-motion, until `off`. The law since
+  night-masterzen-2: the release ALWAYS settles the carry — it
+  exists only while the button is held.
 - **the ring gesture** — three right-clicks on a bubble's ring
   within 1.5 s toggles the edit mode (night-masterzen-1, the
   owner's ask: no terminal, no key); the pure cadence law decides,

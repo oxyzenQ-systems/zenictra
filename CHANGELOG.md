@@ -880,6 +880,55 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterzen-2 (2026-12-17) — the tornado retired, and the ">_-" console bubble
+
+The owner's desktop report: trying to edit-save with a double-click
+put the cursor through a tornado — it thrashed stuck near the
+bubble, moving the mouse anywhere did nothing, and `zenictra off`
+was the only way out. The ask that replaced it: a dedicated
+floating bubble that shows edit/save options when clicked —
+easy, masterclass simple — with the ">_-" face, built so it can
+never collide with the real bubbles.
+
+- The tornado, diagnosed in code and retired: the old
+  double-click flow kept the carried bubble ATTACHED to a free
+  cursor (an unmoved release kept the carry, no button held) and
+  asked the compositor to keep delivering ungrabbed motion — the
+  compositor's choice, and the owner's KWin answered with the
+  thrash (the whole-output input region swallowing every click
+  while the surface committed per motion). The law since: the
+  release ALWAYS settles the carry; the carry exists only while
+  the button is held. The hand-jitter floor and its moved-verdict
+  died with the lane (nothing left to verdict), and the held
+  press-drag-release — the one lane the Wayland protocol
+  guarantees on every compositor — is the only carry lane that
+  remains.
+- The console bubble: the ">_-" bubble pinned to the top-right
+  corner — reserved chrome, never a config bubble (no key, no
+  binding, never dragged or rebound, never colliding with the
+  bubble list by construction). Its click opens a two-pill option
+  menu: `edit` enters the edit mode, `save` settles the session
+  and returns. The open menu is modal (any click resolves it, a
+  click on anything but a pill just closes it), and the pill that
+  does not apply to the current mode renders dimmed. Three new
+  glyphs ('>', '_', '-') in a separate font table; the letter
+  laws untouched.
+- The battery follows the new truth: the double-click/park rows
+  are gone, the walk they served rides the held drag (a select
+  click, an attach press, the walk, the settling release), and
+  three console rows prove the chrome end to end — the pills
+  paint, the edit pill enters, the save pill returns through the
+  settle lane's own banner. The region law grew its fourth
+  boolean and finally became a NAMED struct (RegionInputs —
+  positional booleans breed transposition bugs), with the console
+  box in every mode and the modal menu as the whole output. 162
+  unit tests pass (the geometry pins, the modal pin, the region
+  rewrite; the render canvas widened to the proof output so the
+  console paints far from every assertion).
+- The session opened on another sandbox recycle (the /tmp
+  toolchain and the rustup home vanish between days now — the
+  bootstrap re-ran in the background while the surgery proceeded).
+
 ### night-masterzen-1 (2026-12-17) — the ns audit, the stuck reverse drag, the ring gesture, and the arrow pad
 
 The owner graded masterclass-5 9/10, reported the chess drag WORKED

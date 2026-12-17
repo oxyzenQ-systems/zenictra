@@ -259,7 +259,15 @@ foreground. From there:
   the overlay's own pointer lane (three right-presses within
   1.5 s on any ring, counted by a pure cadence law; a pointer-locked
   game never delivers those events, so the gesture cannot fire
-  mid-game). The input region swaps to the bubbles' own
+  mid-game). And since night-masterzen-2 there is the CONSOLE
+  BUBBLE: the ">_-" corner bubble — always on screen, never part
+  of the config, never colliding with the bubble list (reserved
+  chrome) — whose click opens a two-pill option menu: `edit`
+  enters the mode, `save` settles the session and returns. The
+  open menu is modal (any click resolves it), the pill that does
+  not apply to the current mode renders dimmed, and a click on
+  anything but a pill just closes it. The input region swaps to
+  the bubbles' own
   boxes (the rest of the desktop stays clickable — editing never
   blocks the session) and the rings brighten. The grab law: a PRESS
   on a bubble SELECTS it (the green ring — the rebind lane's target,
@@ -269,21 +277,11 @@ foreground. From there:
   pointer holds it at the point it was pressed, so nothing jumps —
   and while the button is held every motion moves it (the Wayland
   implicit grab: the compositor delivers every motion to the
-  surface that saw the press, on every compositor). The RELEASE
-  after a real drag drops it there and it stays put — the carry only
-  counts as moved once the pointer leaves a 12 px neighborhood of
-  its grab point (the hand-jitter floor), so a double-click's own
-  wobble can never drop the bubble mid-gesture; the whole output is
+  surface that saw the press, on every compositor). THE RELEASE
+  ALWAYS SETTLES the carry where it stands: the carry exists ONLY
+  while the button is held, never past it. The whole output is
   the input region while one is carried, so a carried bubble never
-  escapes. A double-click attaches too: the bubble then follows the
-  cursor with no button held and the next click parks it — that
-  half depends on the compositor delivering ungrabbed motion to the
-  surface, which the protocol leaves to the compositor (sway, the
-  proof seat, does; the earlier KWin report of the bubble staying
-  put is most plausibly the unflushed pointer-repaint buffer this
-  session fixed — the carried bubble rendered frozen until ~60
-  motions accumulated — not KWin refusing motion; press-and-hold
-  remains the gesture every compositor guarantees). The drop saves
+  escapes. The drop saves
   the new coordinates
   straight into the config file (deterministically regenerated —
   hand edits survive as values, comments do not survive a
