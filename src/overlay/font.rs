@@ -38,19 +38,29 @@ pub fn glyph(c: char) -> Option<[u8; 7]> {
 /// directions, the same 5x7 domain the letter glyphs live in
 /// (MSB left, low 5 bits per row). A separate table — the letter
 /// laws (the Kani glyph proofs, the case tables) stay untouched.
-pub fn arrow_glyph(inject: crate::config::BubbleInject) -> [u8; 7] {
-    use crate::config::BubbleInject as B;
-    match inject {
-        B::Pointer | B::ArrowUp => [
+/// The kind is font-local on purpose: the fuzz include law keeps
+/// this file crate-import-free (the fuzz harnesses compile it
+/// standalone), so the config→kind bridge lives in the scene.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArrowKind {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+pub fn arrow_glyph(kind: ArrowKind) -> [u8; 7] {
+    match kind {
+        ArrowKind::Up => [
             0b00100, 0b01110, 0b10101, 0b00100, 0b00100, 0b00100, 0b00100,
         ],
-        B::ArrowDown => [
+        ArrowKind::Down => [
             0b00100, 0b00100, 0b00100, 0b00100, 0b10101, 0b01110, 0b00100,
         ],
-        B::ArrowLeft => [
+        ArrowKind::Left => [
             0b00100, 0b01000, 0b10000, 0b11111, 0b10000, 0b01000, 0b00100,
         ],
-        B::ArrowRight => [
+        ArrowKind::Right => [
             0b00100, 0b00010, 0b00001, 0b11111, 0b00001, 0b00010, 0b00100,
         ],
     }

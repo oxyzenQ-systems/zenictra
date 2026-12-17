@@ -245,10 +245,9 @@ fn paint_bubble(
             // direction it moves a character — the direction is
             // what the eye needs mid-game), a pointer bubble its
             // trigger letter.
-            let glyph = if bubble.inject.is_arrow() {
-                Some(font::arrow_glyph(bubble.inject))
-            } else {
-                font::glyph(bubble.key)
+            let glyph = match arrow_kind(bubble.inject) {
+                Some(kind) => Some(font::arrow_glyph(kind)),
+                None => font::glyph(bubble.key),
             };
             if in_glyph && let Some(glyph) = glyph {
                 let col = ((lx - gx0) / glyph_scale) as u32;
@@ -461,6 +460,22 @@ fn ring_rects(bubbles: &[crate::config::Bubble], size: i32) -> Vec<(i32, i32, i3
         rects.push((b.x + size - band, b.y + band, band, inner));
     }
     rects
+}
+
+/// The arrow a bubble injects, as the font's drawing kind — `None`
+/// for a pointer bubble. The bridge lives here because the fuzz
+/// include law keeps font.rs crate-import-free (the harnesses
+/// compile it standalone).
+fn arrow_kind(inject: crate::config::BubbleInject) -> Option<crate::overlay::font::ArrowKind> {
+    use crate::config::BubbleInject as B;
+    use crate::overlay::font::ArrowKind;
+    match inject {
+        B::Pointer => None,
+        B::ArrowUp => Some(ArrowKind::Up),
+        B::ArrowDown => Some(ArrowKind::Down),
+        B::ArrowLeft => Some(ArrowKind::Left),
+        B::ArrowRight => Some(ArrowKind::Right),
+    }
 }
 
 /// The click law's center: the bubble is a circle of `size` px; the
@@ -1618,10 +1633,18 @@ impl Dispatch<super::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV1, ()> fo
                             bubble.x = x;
                             bubble.y = y;
                         }
-                        if state.edit_mode {
-                            // The input region is output-sized too.
-                            let _ = state.apply_input_region();
-                        }
+                        // The input region follows the configure in
+                        // EVERY mode (night-masterzen-1's catch):
+                        // the play mode's RINGS must be applied at
+                        // the first configure too — the scene ships
+                        // with the empty region the surface setup
+                        // commits, and the first live run of the
+                        // ring gesture proved the gap (three
+                        // right-clicks on a ring that was still
+                        // click-through). The edit side needs it as
+                        // before (the region is output-sized while
+                        // carried).
+                        let _ = state.apply_input_region();
                     }
                 }
                 if state.configured {
