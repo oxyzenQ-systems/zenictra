@@ -154,10 +154,14 @@ CURSOR_PARK = (1000, 660)
 POINTER_AIM_S = 0.1             # the enter after the aim move
 CLICK_BOX = (300, 220, 348, 268)  # the bubble's box: the cursor's footprint
 # The ring gesture's click point (night-masterzen-1): the top band of
-# the 'q' bubble's ring — x centered, y inside the outer 12 px band
-# the play-mode input region carries (the centers stay
-# click-through, so the gesture must land ON the ring).
-RING_CLICK_PX = (324, 226)
+# the bubble that is LIVE at the gesture rows — the 'b' bubble parked
+# at (476, 576) by the second save (x centered, y inside the outer
+# 12 px band the play-mode input region carries; the centers stay
+# click-through, so the gesture must land ON the ring). The first
+# CI round of this row clicked where the 'q' bubble STARTED — the
+# drag rows had long since moved it, and the click fell on the
+# empty desktop.
+RING_CLICK_PX = (500, 581)
 # The grab point of the first drag: inside the bubble, 9 px off its
 # top-left corner — NOT the center. A re-centering attach would move
 # the bubble by 15 px here; the grab offset keeps it still.

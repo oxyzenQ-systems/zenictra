@@ -40,7 +40,7 @@ pub fn glyph(c: char) -> Option<[u8; 7]> {
 /// laws (the Kani glyph proofs, the case tables) stay untouched.
 /// The kind is font-local on purpose: the fuzz include law keeps
 /// this file crate-import-free (the fuzz harnesses compile it
-/// standalone), so the config→kind bridge lives in the scene.
+/// standalone), so the config-to-kind bridge lives in the scene.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ArrowKind {
     Up,
