@@ -17,9 +17,9 @@
 //! arithmetic changes what the kernel admits. The domain laws,
 //! fuzzed over the whole u32 space:
 //!
-//! - `is_observed_key` is exactly `is_letter || code == KEY_F8` (the
+//! - `is_observed_key` is exactly `is_letter || code == KEY_F1` (the
 //!   composed predicate never outruns its parts),
-//! - F8 is observed even though it is not a letter (the edit key
+//! - F1 is observed even though it is not a letter (the edit key
 //!   rides the tap without being a letter),
 //! - the event-type and keydown ABI pins stay the constants the
 //!   kernel contract names.
@@ -52,19 +52,19 @@ fuzz_target!(|data: &[u8]| {
     // the letter predicate plus the edit key.
     assert_eq!(
         filter::is_observed_key(code),
-        filter::is_letter(code) || code == filter::KEY_F8,
-        "is_observed_key drifted from is_letter || F8 for code {code}"
+        filter::is_letter(code) || code == filter::KEY_F1,
+        "is_observed_key drifted from is_letter || F1 for code {code}"
     );
 
-    // The edit-key law: F8 rides the tap without being a letter.
-    if code == filter::KEY_F8 {
+    // The edit-key law: F1 rides the tap without being a letter.
+    if code == filter::KEY_F1 {
         assert!(
             !filter::is_letter(code),
-            "F8 counted as a letter - the edit key is not in the rows"
+            "F1 counted as a letter - the edit key is not in the rows"
         );
         assert!(
             filter::is_observed_key(code),
-            "F8 stopped being observed - the edit key must ride the tap"
+            "F1 stopped being observed - the edit key must ride the tap"
         );
     }
 

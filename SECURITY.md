@@ -21,10 +21,10 @@ they are security decisions, not conveniences:
   `zenictra-virtual-pointer`): a device the project creates, never
   a captured one.
 - **Key DOWNS only, no text storage.** The in-kernel filter admits
-  `EV_KEY` keydowns of A-Z and F8 — the observation domain. There is
+  `EV_KEY` keydowns of A-Z and F1 — the observation domain. There is
   no keystroke buffer, no stats map, no persistence of anything
-  observed. The bubble position file (M2, under
-  `~/.local/state/zenictra/`) is the only runtime state the
+  observed. The bubble config file (M2, under
+  `~/.config/zenictra/zenictra.toml`) is the only runtime state the
   project will ever carry.
 - **No daemon, no socket, no PID file.** Nothing for an attacker to
   talk to. The lifecycle is verbs (`attach`/`on`/`off`/`detach`),

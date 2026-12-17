@@ -37,20 +37,20 @@ fn non_letters_have_no_letter() {
 }
 
 #[test]
-fn f8_is_the_only_non_letter_the_domain_carries() {
-    assert!(is_f8(66));
-    assert!(!is_f8(59));
-    assert!(!is_f8(67));
-    assert!(!is_f8(30));
+fn f1_is_the_only_non_letter_the_domain_carries() {
+    assert!(is_f1(59));
+    assert!(!is_f1(66));
+    assert!(!is_f1(60));
+    assert!(!is_f1(30));
 }
 
 #[test]
 fn every_letter_keycode_renders_a_letter() {
     // The filter's letter domain and the render table must agree:
-    // every keycode the kernel admits renders a letter or the F8
+    // every keycode the kernel admits renders a letter or the F1
     // marker — no orphan reaches the player.
     for code in 16..=50 {
-        let rendered = letter_for_keycode(code).is_some() || is_f8(code);
+        let rendered = letter_for_keycode(code).is_some() || is_f1(code);
         let observed = crate::ebpf::filter::is_observed_key(code);
         if observed {
             assert!(

@@ -29,7 +29,7 @@ refusal names its cause and its fix.
 
 ## 2. The kernel does the filtering
 
-The letter-and-F8 domain is enforced in the kernel, before the ring
+The letter-and-F1 domain is enforced in the kernel, before the ring
 buffer is woken. The tap is never woken for anything the player
 cannot display. This is not an optimization first and a privacy
 property second — it is both, and the order matters: the cheapest

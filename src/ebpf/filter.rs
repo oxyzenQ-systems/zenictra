@@ -5,7 +5,7 @@
 //! single-sourced (the same discipline `args.rs` carries).
 //!
 //! The M2 contract (README, the project contract): `EV_KEY` press
-//! AND release, the letters A-Z, and F8 — autorepeat (value 2) dies
+//! AND release, the letters A-Z, and F1 — autorepeat (value 2) dies
 //! in the kernel. The release half is the hold-mode contract: a hold
 //! bubble presses the button on keydown and releases it on keyup, so
 //! the tap must carry BOTH halves of the key event. The filter is a
@@ -39,9 +39,10 @@ pub fn is_observed_value(value: i32) -> bool {
     value == KEYDOWN || value == KEYUP
 }
 
-/// `KEY_F8` (66) — the edit-mode key. The tap passes it through with
-/// the letters; what the player does with it is a userspace decision.
-pub const KEY_F8: u32 = 66;
+/// `KEY_F1` (59) — the edit-mode key (the owner's night-masterclass-3
+/// ask: F1 over F8). The tap passes it through with the letters;
+/// what the player does with it is a userspace decision.
+pub const KEY_F1: u32 = 59;
 
 /// True when `code` is one of the letter keycodes the tap observes.
 ///
@@ -61,12 +62,12 @@ pub fn is_letter(code: u32) -> bool {
 }
 
 /// True when `code` is inside the M0 observation domain: the letters
-/// A-Z plus F8. This is the exact predicate the tap applies after the
+/// A-Z plus F1. This is the exact predicate the tap applies after the
 /// gate check — the kernel-side answer to "should this key reach the
 /// player".
 #[allow(dead_code, reason = "the production caller lives in the ebpf crate")]
 pub fn is_observed_key(code: u32) -> bool {
-    is_letter(code) || code == KEY_F8
+    is_letter(code) || code == KEY_F1
 }
 
 #[cfg(test)]

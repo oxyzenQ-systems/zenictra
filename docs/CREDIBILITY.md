@@ -27,11 +27,11 @@ being edited out of the record.
 | # | Claim | Instrument (re-run it) |
 | --- | --- | --- |
 | 1 | The tap lifecycle is real: attach plants the pins, on opens the gate, off closes it, detach leaves nothing | `sudo python3 scripts/proof/nightproof.py --binary target/release/zenictra --user "$(id -un)"` (the PROOF-VERDICT line; the CI proof lane runs it on every push) |
-| 2 | The scene renders the configured bubbles, pixel-verified: at startup, under a press, under the F8 edit flip | the same battery — "the scene renders the configured bubbles at startup — N px changed", "the press feedback brightens the bubble...", "F8 flips the edit mode — N px repainted... restored" |
+| 2 | The scene renders the configured bubbles, pixel-verified: at startup, under a press, under the F1 edit flip | the same battery — "the scene renders the configured bubbles at startup — N px changed", "the press feedback brightens the bubble...", "F1 flips the edit mode — N px repainted... restored" |
 | 3 | The tap is fast: median 0.0 ms, max under the 200 ms bound | the same battery's latency rows; the supermassive tap metrics over all 26 letters with percentiles (`sudo scripts/supermassive/supermassive-test.sh --full --binary target/release/zenictra`) |
 | 4 | The ring buffer drops nothing under load | the proof battery's 60-key burst, the supermassive 500-key storm (both zero-drop rows) |
 | 5 | The kernel floor is 6.6 LTS, and below-floor kernels refuse with the floor named | `cargo test` (the pinned verdict tests), plus the KVM matrix: 5.4/5.15/6.1 legs refuse, 6.6/6.8/head legs run the full battery (.github/workflows/supermassive-e2e.yml) |
-| 6 | The observation domain is exactly A-Z press+release + F8, nothing more | `cargo kani` (the filter-laws family proves it over all 2^32 keycodes), the unit tests, the fuzz targets |
+| 6 | The observation domain is exactly A-Z press+release + F1, nothing more | `cargo kani` (the filter-laws family proves it over all 2^32 keycodes), the unit tests, the fuzz targets |
 | 7 | A key press becomes a real click at the bubble's coordinates: tap, hold, and the one-button law, byte for byte | the click battery — pr_click.py reads zenictra-virtual-pointer's evdev node (ABS + BTN_LEFT 1 -> 0; quiet while held; last-key-out releases) |
 | 8 | The player costs almost nothing | the resource contract session (.github/workflows/resource-contract.yml — idle CPU, sustained/burst CPU, RSS, self-exit; the RRC-VERDICT line and the JSON report artifact) |
 | 9 | The binary links no X11/xcb and embeds the tap object | the supermassive static battery (soname probe, byte probes — run with the self-test lane) |

@@ -60,10 +60,10 @@ The locked decisions every milestone builds against:
   (scripts/gates/check-dep-bans.sh).
 - The config file (`~/.config/zenictra/zenictra.toml`) is the only
   persistent runtime state: hand-editable bubbles (key, place,
-  tap/hold) and the look; a carry drop or an F8 settle regenerates
+  tap/hold) and the look; a carry drop or an F1 settle regenerates
   it. Nothing
   else ever writes a byte.
-- Tap filter (M2): `EV_KEY` press AND release, A-Z and F8 — a hold
+- Tap filter (M2): `EV_KEY` press AND release, A-Z and F1 — a hold
   bubble needs both halves; autorepeat (2) dies in the kernel.
 - The injection lane is ONE virtual pointer: a kernel-created uinput
   device with absolute axes plus BTN_LEFT (the ydotool shape — the
@@ -230,7 +230,7 @@ foreground. From there:
   down. Play mode is click-through by construction: an empty input
   region precedes the first frame, so a game under the bubbles
   never loses a click to the overlay.
-- **Edit mode (F8)** — the input region swaps to the bubbles' own
+- **Edit mode (F1)** — the input region swaps to the bubbles' own
   boxes (the rest of the desktop stays clickable — editing never
   blocks the session) and the rings brighten. The grab law: a PRESS
   on a bubble SELECTS it (the amber ring — the rebind lane's target,
@@ -241,20 +241,25 @@ foreground. From there:
   and while the button is held every motion moves it (the Wayland
   implicit grab: the compositor delivers every motion to the
   surface that saw the press, on every compositor). The RELEASE
-  after a move drops it there and it stays put; the whole output is
+  after a real drag drops it there and it stays put — the carry only
+  counts as moved once the pointer leaves a 12 px neighborhood of
+  its grab point (the hand-jitter floor), so a double-click's own
+  wobble can never drop the bubble mid-gesture; the whole output is
   the input region while one is carried, so a carried bubble never
   escapes. A double-click attaches too: the bubble then follows the
-  cursor with no button held and the next press parks it — that
+  cursor with no button held and the next click parks it — that
   half depends on the compositor delivering ungrabbed motion to the
-  surface, which the protocol leaves to the compositor (sway does;
-  a KWin session reported the bubble staying put), so press-and-hold
-  is the gesture to rely on. The drop saves the new coordinates
+  surface, which the protocol leaves to the compositor (sway, the
+  proof seat, does; the earlier KWin report of the bubble staying
+  put traced to the pointer-repaint flush bug below, fixed, not to
+  KWin refusing motion — but press-and-hold remains the gesture
+  every compositor guarantees). The drop saves the new coordinates
   straight into the config file (deterministically regenerated —
   hand edits survive as values, comments do not survive a
   drag-save). A letter press while the mode is up REBINDS the
   selected bubble (press `a`, press `b`, and the bubble `a` becomes
   `b` — same place, same mode, the lowercase `b` glyph; a collision
-  refuses honestly: every key maps to one bubble). F8 again settles
+  refuses honestly: every key maps to one bubble). F1 again settles
   the session — anything still carried parks where it stands, every
   carry and rebind persists, and the empty click-through region
   comes back. The injection lane is silent while the mode is up (a
@@ -373,7 +378,7 @@ stay in the run log or the Security tab — never in a claim.
   hold mode has both halves.
 - M2 — DONE: the configurable bubbles (the serde-free TOML config,
   up to 100, tap/hold modes, the purple gradient at the configured
-  opacity) and the edit mode — F8 flips it, a carry drop or an F8
+  opacity) and the edit mode — F1 flips it, a carry drop or an F1
   settle persists
   the coordinates into the config file (the only persistent runtime
   state).

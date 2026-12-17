@@ -6,7 +6,8 @@ The renderer measured as an instrument: per-frame dirty cells from
 screenshot diffs, the pixel density of the bubble region, the
 luminance entropy of its content, and the update cadence under a
 paced key stream. The proof battery proves the bubble renders (5024
-px changed) and F8 hides it; this battery measures the RENDER
+px changed) and the F1 edit flip repaints its ring; this battery
+measures the RENDER
 CONTRACT between those poles:
 
   - a keyed letter change is a dirty frame (cells > 0);
@@ -176,7 +177,7 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
             _shot(user, runtime_dir, display, idle)
             # The flicker check compares the idle shot against the LAST
             # KEYED FRAME, not the baseline: the bubble holds its last
-            # letter until a new key or F8, so the idle delta against
+            # letter until a new key or F1, so the idle delta against
             # the baseline is the bubble's own presence (5024 px), not
             # flicker - the live finding the second fleet run named.
             last_frame = os.path.join(shots, "mass-frame-4.png")

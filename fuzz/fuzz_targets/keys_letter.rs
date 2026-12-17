@@ -15,8 +15,8 @@
 //! must answer Some or None, never a panic, and its three admitted
 //! facts must hold for the whole input space:
 //!
-//! - `is_f8` is exactly the code-66 test (no off-by-one drift),
-//! - F8 itself is never a letter (the edit key and the letter rows
+//! - `is_f1` is exactly the code-59 test (no off-by-one drift),
+//! - F1 itself is never a letter (the edit key and the letter rows
 //!   are disjoint domains),
 //! - every letter the table answers has a glyph in the embedded font
 //!   (the player can render what the table admits).
@@ -52,17 +52,17 @@ fuzz_target!(|data: &[u8]| {
     // The contract: Some or None, never a panic.
     let letter = keys::letter_for_keycode(code);
 
-    // The F8 coherence law: is_f8 is exactly the code-66 test, and
+    // The F1 coherence law: is_f1 is exactly the code-59 test, and
     // the edit key never renders as a letter.
     assert_eq!(
-        keys::is_f8(code),
-        code == 66,
-        "is_f8 drifted from the code-66 test for code {code}"
+        keys::is_f1(code),
+        code == 59,
+        "is_f1 drifted from the code-59 test for code {code}"
     );
-    if code == 66 {
+    if code == 59 {
         assert!(
             letter.is_none(),
-            "F8 answered a letter - the edit key and the letter rows are disjoint domains"
+            "F1 answered a letter - the edit key and the letter rows are disjoint domains"
         );
     }
 

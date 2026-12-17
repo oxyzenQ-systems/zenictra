@@ -72,7 +72,7 @@ SWAY_CONF = os.path.join(
 
 EV_KEY = 0x01
 SYN_REPORT = 0
-KEY_F8 = 66
+KEY_F1 = 59
 # The evdev letter rows (linux/input-event-codes.h) — the same three
 # rows the tap's filter admits, so the injector types exactly the
 # domain the tap observes.
@@ -265,7 +265,7 @@ class Injector:
             for base, top in LETTER_ROWS:
                 for code in range(base, top + 1):
                     fcntl.ioctl(fd, 0x40045572, code)  # UI_SET_KEYBIT
-            fcntl.ioctl(fd, 0x40045572, KEY_F8)
+            fcntl.ioctl(fd, 0x40045572, KEY_F1)
             # uinput_user_dev: name[80], bustype/type/vendor/product/version,
             # ff_effects_max, then the abs arrays the legacy setup write
             # expects (zeroed — the device is keys-only).

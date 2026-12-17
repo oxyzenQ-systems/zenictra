@@ -31,7 +31,9 @@ fn from_btf_slots_is_the_abi_shape_of_input_event() {
 
 #[test]
 fn from_btf_slots_is_copy_and_pure() {
-    let a = InputEventArgs::from_btf_slots(1, 1, 66, 1);
+    // A press of KEY_F1 (59, the edit key) — any event shape works,
+    // the pin is the Copy semantics.
+    let a = InputEventArgs::from_btf_slots(1, 1, 59, 1);
     let b = a;
     assert_eq!(a, b, "the shim is plain Copy data, no hidden state");
 }

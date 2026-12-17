@@ -4,7 +4,7 @@
 //! The configuration file — the bubbles, their places on screen, and
 //! the look of the overlay. The ONLY persistent runtime state
 //! (the project contract): the player reads it at start, the edit
-//! mode writes it back on every carry drop and F8 settle, and
+//! mode writes it back on every carry drop and F1 settle, and
 //! nothing else ever
 //! persists a byte.
 //!
@@ -30,7 +30,7 @@
 //! file is a hard refusal naming the line — a half-applied config
 //! would place bubbles the owner did not ask for.
 //!
-//! A carry drop or an F8 settle REGENERATES the file from the
+//! A carry drop or an F1 settle REGENERATES the file from the
 //! in-memory state
 //! (deterministic field order, one layout). Hand edits survive as
 //! values, not as comments — keep personal notes in a scratch file,

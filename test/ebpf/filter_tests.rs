@@ -3,16 +3,16 @@
 
 // Tests for the kernel-side key filter (src/ebpf/filter.rs). The
 // observation domain is the M2 contract itself — EV_KEY press AND
-// release, A-Z, F8, autorepeat dying in-kernel — and these tests pin
+// release, A-Z, F1, autorepeat dying in-kernel — and these tests pin
 // the exact domain the kernel enforces.
 
 use super::*;
 
 #[test]
 fn constants_match_the_kernel_headers() {
-    // linux/input-event-codes.h: EV_KEY is 0x01, KEY_F8 is 66.
+    // linux/input-event-codes.h: EV_KEY is 0x01, KEY_F1 is 59.
     assert_eq!(EV_KEY, 0x01);
-    assert_eq!(KEY_F8, 66);
+    assert_eq!(KEY_F1, 59);
     assert_eq!(KEYDOWN, 1);
     assert_eq!(KEYUP, 0);
 }
@@ -63,20 +63,20 @@ fn the_non_letter_neighbors_inside_the_ranges_are_excluded() {
 }
 
 #[test]
-fn f8_is_observed_but_not_a_letter() {
-    assert!(is_observed_key(KEY_F8));
+fn f1_is_observed_but_not_a_letter() {
+    assert!(is_observed_key(KEY_F1));
     assert!(
-        !is_letter(KEY_F8),
-        "F8 rides the tap, but it is not a letter"
+        !is_letter(KEY_F1),
+        "F1 rides the tap, but it is not a letter"
     );
 }
 
 #[test]
-fn function_keys_other_than_f8_are_not_observed() {
-    for code in [59, 60, 61, 62, 63, 64, 65, 67, 68, 69, 70] {
+fn function_keys_other_than_f1_are_not_observed() {
+    for code in [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70] {
         assert!(
             !is_observed_key(code),
-            "only F8 is observed among the function keys, not {code}"
+            "only F1 is observed among the function keys, not {code}"
         );
     }
 }

@@ -15,7 +15,7 @@
 # doc): the 6.6 kernel floor verdict equals the numeric (major, minor)
 # law over the symbolic release space, the rc suffix never moves a
 # verdict, the component parser reads leading digits only, the
-# observation domain is EXACTLY the written evdev rows plus F8, the
+# observation domain is EXACTLY the written evdev rows plus F1, the
 # filter and the keys table cannot drift, and every letter glyph
 # stays inside the 5-bit row domain with one case-folded shape.
 #

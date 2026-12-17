@@ -521,7 +521,7 @@ impl Scene {
     /// (edit: the bubbles attach and carry, the rest of the desktop
     /// stays clickable). The ring brightens while the mode is up. A
     /// mid-carry flip parks the carried bubble where it stands (the
-    /// drop is already persisted by then — the player's F8-settle
+    /// drop is already persisted by then — the player's F1-settle
     /// lane calls this on the way OUT of edit mode only).
     pub fn set_edit(&mut self, edit: bool) -> Result<(), BubbleError> {
         if self.state.closed {
@@ -536,8 +536,8 @@ impl Scene {
         // snapshot the pure renderer reads for the ring color - and
         // the FIRST M2 push wired only the state half: the markers
         // printed, the input region flipped, and the ring never
-        // brightened (the window battery's F8 row caught it live;
-        // the pure tests could not, they set the style field by
+        // brightened (the window battery's edit-flip row caught it
+        // live; the pure tests could not, they set the style field by
         // hand). One setter, both flags, always.
         self.state.style.edit_mode = edit;
         self.state.apply_input_region()?;
@@ -583,7 +583,7 @@ impl Scene {
 
     /// Settle a carry without dropping it elsewhere: the carried
     /// bubble parks exactly where it stands and its place joins the
-    /// drops queue (the F8-exit settle lane — the owner's save law).
+    /// drops queue (the F1-exit settle lane — the owner's save law).
     /// The selection clears with it: a new edit session starts
     /// unselected.
     pub fn settle_carry(&mut self) {

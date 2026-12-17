@@ -29,7 +29,7 @@
 # field.
 #
 # STAGE NOTE (night-init-engine-2): src/main.rs is the contracted M0
-# tap — the EV_KEY keydown gate for A-Z and F8 (the filter is the
+# tap — the EV_KEY keydown gate for A-Z and F1 (the filter is the
 # single-source src/ebpf/filter.rs, included here via #[path] and
 # pinned by the userspace tests), the two-slot control map (the gate
 # plus the player pid), and the 16 KiB events ring buffer. The

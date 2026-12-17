@@ -15,7 +15,7 @@
 //! - the component parse law: `component_number` reads leading
 //!   digits, and a suffix never changes the number;
 //! - the observation-domain law: `is_observed_key` is exactly the
-//!   written domain (three evdev letter rows plus F8), nothing more;
+//!   written domain (three evdev letter rows plus F1), nothing more;
 //! - the drift law: the filter's domain and the keys table agree —
 //!   every observed keycode names a letter and every letter renders;
 //! - the glyph law: every letter glyph stays inside the 5-bit row
@@ -44,7 +44,7 @@
 
 #[cfg(kani)]
 mod proofs {
-    use crate::ebpf::filter::{KEY_F8, is_letter, is_observed_key};
+    use crate::ebpf::filter::{KEY_F1, is_letter, is_observed_key};
     use crate::ebpf::floor::{component_number, kernel_floor_verdict};
     use crate::keys::letter_for_keycode;
     use crate::overlay::font::{GLYPH_H, GLYPH_W, glyph};
@@ -59,7 +59,7 @@ mod proofs {
         (ROW_TOP.0..=ROW_TOP.1).contains(&code)
             || (ROW_HOME.0..=ROW_HOME.1).contains(&code)
             || (ROW_BOTTOM.0..=ROW_BOTTOM.1).contains(&code)
-            || code == KEY_F8
+            || code == KEY_F1
     }
 
     /// One boundary cell of the 6.6 floor law: the verdict of ONE
@@ -228,7 +228,7 @@ mod proofs {
     }
     /// The observation-domain law: the compiled predicate
     /// (`is_observed_key`) is EXACTLY the written domain — the three
-    /// evdev letter rows plus F8. A drift on any of the 2^32 keycodes
+    /// evdev letter rows plus F1. A drift on any of the 2^32 keycodes
     /// is a red verifier run, not a missed test.
     #[kani::proof]
     fn the_observation_domain_is_exactly_the_written_domain() {
@@ -236,23 +236,23 @@ mod proofs {
         let in_letter_rows = (ROW_TOP.0..=ROW_TOP.1).contains(&code)
             || (ROW_HOME.0..=ROW_HOME.1).contains(&code)
             || (ROW_BOTTOM.0..=ROW_BOTTOM.1).contains(&code);
-        // The letters are the three rows and nothing else; F8 is not a
+        // The letters are the three rows and nothing else; F1 is not a
         // letter (the keys table answers None for it), and the observed
-        // domain is the letters plus F8, exactly.
+        // domain is the letters plus F1, exactly.
         assert_eq!(is_letter(code), in_letter_rows);
-        assert_eq!(is_observed_key(code), in_letter_rows || code == KEY_F8);
-        assert!(!is_letter(KEY_F8));
+        assert_eq!(is_observed_key(code), in_letter_rows || code == KEY_F1);
+        assert!(!is_letter(KEY_F1));
     }
 
     /// The drift law: the filter's domain and the keys table agree.
     /// For every keycode the filter admits, the keys table names a
-    /// letter A-Z whose glyph renders; for F8 the table answers None
+    /// letter A-Z whose glyph renders; for F1 the table answers None
     /// by contract (it is not a letter; the player owns its meaning).
     #[kani::proof]
     fn the_filter_and_the_keys_table_cannot_drift() {
         let code: u32 = kani::any();
         kani::assume(is_observed_key(code));
-        if code == KEY_F8 {
+        if code == KEY_F1 {
             assert!(letter_for_keycode(code).is_none());
         } else {
             let letter = letter_for_keycode(code);

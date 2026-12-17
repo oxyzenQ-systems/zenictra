@@ -44,13 +44,13 @@ drifts between docs is a bug.
   open, the bubble renders observed letters, Ctrl+C or `off` ends it.
 - **the bubble** — the layer-shell overlay: a software-rendered
   memfd circle with the embedded 5x7 letter glyphs, empty input
-  region (click-through by construction), F8 hides it (the
-  provisional M0 semantics).
+  region (click-through by construction); in the edit mode (F1) the
+  region swaps to the bubbles' own boxes and the rings brighten.
 - **the gate** — the control map's enabled bit; `on` opens it,
   `off` closes it (idempotent).
-- **the observation domain** — A-Z keydowns plus F8, and nothing
+- **the observation domain** — A-Z keydowns plus F1, and nothing
   else: three evdev letter rows (16..=25, 30..=38, 44..=50) plus
-  keycode 66, enforced in the kernel.
+  keycode 59, enforced in the kernel.
 
 ## The estate
 

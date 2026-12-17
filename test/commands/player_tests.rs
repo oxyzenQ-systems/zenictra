@@ -75,7 +75,7 @@ fn the_play_mode_keeps_the_injection_lane() {
 }
 
 #[test]
-fn the_f8_toggle_rides_the_down_edge_only() {
+fn the_f1_toggle_rides_the_down_edge_only() {
     assert_eq!(lane_for(false, false, true, 1), KeyLane::Toggle);
     assert_eq!(
         lane_for(true, false, true, 1),
@@ -85,7 +85,7 @@ fn the_f8_toggle_rides_the_down_edge_only() {
     assert_eq!(
         lane_for(false, false, true, 0),
         KeyLane::Silent,
-        "the F8 release is silence — never the [66] drift mark"
+        "the F1 release is silence — never the [59] drift mark"
     );
     assert_eq!(
         lane_for(false, false, true, 2),

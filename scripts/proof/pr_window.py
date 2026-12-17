@@ -23,7 +23,7 @@ order:
      injected pointer parks the proof seat's cursor inside the
      region, so the pair comparison cancels the cursor and keeps
      only the bubble's own change);
-  6. F8 flips the edit mode — the ring repaints, and flipping back
+  6. F1 flips the edit mode — the ring repaints, and flipping back
      restores the play-mode frame exactly;
   7. a 60-key burst rides the ring buffer without a drop;
   8. `off` wakes the player and it exits clean through its own
@@ -53,7 +53,7 @@ from collections import deque
 sys.dont_write_bytecode = True
 
 from pr_inject import (  # noqa: E402
-    KEY_F8,
+    KEY_F1,
     UinputKeyboard,
     _letter_codes,
     letter_for_code,
@@ -120,7 +120,7 @@ class _PlayerReader:
 
     def __init__(self, fd: int) -> None:
         self.letters: deque[tuple[str, float]] = deque()
-        self.f8_seen = threading.Event()
+        self.f1_seen = threading.Event()
         self.gate_on_seen = threading.Event()
         self.player_stopped = threading.Event()
         self.text: list[str] = []
@@ -145,7 +145,7 @@ class _PlayerReader:
                 if "a" <= ch <= "z":
                     self.letters.append((ch, arrival))
             if "[edit]" in self._tail or "[play]" in self._tail:
-                self.f8_seen.set()
+                self.f1_seen.set()
                 self._tail = ""
             if "gate: on" in "".join(self.text):
                 self.gate_on_seen.set()
@@ -490,15 +490,15 @@ def _latency_rows(ledger: Ledger, reader: "_PlayerReader") -> None:
             )
 
 
-def _press_f8(reader: "_PlayerReader") -> bool:
-    """One F8 keydown, awaited on the player's [edit]/[play] marker
+def _press_f1(reader: "_PlayerReader") -> bool:
+    """One F1 keydown, awaited on the player's [edit]/[play] marker
     (the M2 edit-mode toggle's diagnostic print). The event is
     cleared BEFORE the press so a stale marker from an earlier stage
     can never satisfy this wait (the race-free order)."""
-    reader.f8_seen.clear()
+    reader.f1_seen.clear()
     with UinputKeyboard() as keyboard:
-        keyboard.press(KEY_F8)
-    got = reader.f8_seen.wait(5.0)
+        keyboard.press(KEY_F1)
+    got = reader.f1_seen.wait(5.0)
     time.sleep(SETTLE_S)
     return got
 
@@ -592,25 +592,25 @@ def _scene_rows(
                 f"only {feedback} px differ — the press feedback did not answer",
             )
 
-        # Row 3: the edit mode — F8 repaints the ring, F8 again
+        # Row 3: the edit mode — F1 repaints the ring, F1 again
         # restores the play frame exactly.
-        if not _press_f8(reader):
+        if not _press_f1(reader):
             ledger.fail_row(
-                "F8 flips the edit mode",
+                "F1 flips the edit mode",
                 "the [edit] marker never arrived on the diagnostic lane",
             )
             return
         if not _grim(handover_user, runtime_dir, display, shot_edit):
-            ledger.fail_row("F8 flips the edit mode", "grim failed on the edit shot")
+            ledger.fail_row("F1 flips the edit mode", "grim failed on the edit shot")
             return
-        if not _press_f8(reader):
+        if not _press_f1(reader):
             ledger.fail_row(
-                "F8 flips the edit mode",
+                "F1 flips the edit mode",
                 "the [play] marker never arrived on the diagnostic lane",
             )
             return
         if not _grim(handover_user, runtime_dir, display, shot_play2):
-            ledger.fail_row("F8 flips the edit mode", "grim failed on the play shot")
+            ledger.fail_row("F1 flips the edit mode", "grim failed on the play shot")
             return
         _, _, _, edit_rows = read_png(shot_edit)
         _, _, _, play2_rows = read_png(shot_play2)
@@ -618,13 +618,13 @@ def _scene_rows(
         restored = diff_region(base_rows, play2_rows, A_REGION)
         if edited > REGION_CHANGED_MIN and restored < REGION_QUIET_MAX:
             ledger.pass_row(
-                "F8 flips the edit mode",
+                "F1 flips the edit mode",
                 f"{edited} px repainted under the edit ring; the play frame restored "
                 f"({restored} px from baseline)",
             )
         else:
             ledger.fail_row(
-                "F8 flips the edit mode",
+                "F1 flips the edit mode",
                 f"edit diff {edited} px, restore diff {restored} px — the mode flip did "
                 "not repaint (or did not restore)",
             )

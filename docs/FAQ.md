@@ -46,7 +46,7 @@ the static battery's no-X11-soname probe.
 
 ### Does zenictra see my passwords?
 
-It observes key PRESSES AND RELEASES for A-Z and F8 — the
+It observes key PRESSES AND RELEASES for A-Z and F1 — the
 kernel-side filter drops everything else (digits, punctuation,
 autorepeat) before the ring buffer is ever woken. The release half
 exists so a hold bubble knows when to lift the virtual button; the

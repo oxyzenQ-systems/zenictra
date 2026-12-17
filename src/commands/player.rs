@@ -4,7 +4,7 @@
 //! The player — the M2 orchestration core: observed key events flow
 //! from the kernel ring buffer into the scene (press feedback) and
 //! into the virtual pointer (the injection lane — tap and hold at
-//! the bubble's CENTER, on a paced click schedule); F8 toggles the
+//! the bubble's CENTER, on a paced click schedule); F1 toggles the
 //! edit mode (in: a press selects a bubble, a press on the selected
 //! bubble attaches it to the pointer under the implicit grab, the
 //! release after a move drops it, a letter press rebinds the
@@ -228,7 +228,7 @@ struct Session<'a> {
     scene: &'a mut Scene,
     injector: &'a Injector,
     config: &'a mut Config,
-    /// The edit mode (F8 toggles; the input region and the ring
+    /// The edit mode (F1 toggles; the input region and the ring
     /// color ride it).
     edit_mode: bool,
     /// The held hold-keys — the one-button law's bookkeeping (the
@@ -407,7 +407,7 @@ fn poll_loop(
 ///   teleport the absolute pointer onto the bubble and the carry
 ///   lane would grab it (the phantom-drag crossfire the old
 ///   silence law was written against; rebind injects nothing),
-/// - F8 toggles on the down edge only; the release and the
+/// - F1 toggles on the down edge only; the release and the
 ///   autorepeat are silence (the observed domain by design,
 ///   `src/ebpf/filter.rs`) — never a drift mark,
 /// - anything else the tap admits is the honest drift mark.
@@ -420,14 +420,14 @@ enum KeyLane {
     Rebind,
     /// The event is heard but drives nothing.
     Silent,
-    /// The edit-mode toggle (F8, down edge).
+    /// The edit-mode toggle (F1, down edge).
     Toggle,
     /// An observed-domain stranger — the honest drift mark.
     Drift,
 }
 
 /// Classify one observed key event into its lane.
-fn lane_for(edit_mode: bool, is_letter: bool, is_f8: bool, value: u32) -> KeyLane {
+fn lane_for(edit_mode: bool, is_letter: bool, is_f1: bool, value: u32) -> KeyLane {
     if is_letter {
         if edit_mode {
             return match value {
@@ -444,7 +444,7 @@ fn lane_for(edit_mode: bool, is_letter: bool, is_f8: bool, value: u32) -> KeyLan
             _ => KeyLane::Silent,
         };
     }
-    if is_f8 {
+    if is_f1 {
         return match value {
             1 => KeyLane::Toggle,
             _ => KeyLane::Silent,
@@ -456,7 +456,7 @@ fn lane_for(edit_mode: bool, is_letter: bool, is_f8: bool, value: u32) -> KeyLan
 /// Handle one observed key event: route it through [`lane_for`] —
 /// the injection lane (tap and hold at the bubble's coordinates,
 /// play mode only), the press feedback (the scene brightens the
-/// bubble while its key is down), and the edit-mode toggle (F8, down
+/// bubble while its key is down), and the edit-mode toggle (F1, down
 /// edge only). The terminal print stays as the diagnostic lane.
 /// Injection failures print and the player stays up; scene failures
 /// are the shutdown lane (the caller maps them to
@@ -470,12 +470,12 @@ fn handle_key_event(
     match lane_for(
         session.edit_mode,
         letter.is_some(),
-        keys::is_f8(keycode),
+        keys::is_f1(keycode),
         value,
     ) {
         KeyLane::Silent => Ok(()),
         KeyLane::Drift => {
-            // An observed-domain keycode with no letter and not F8
+            // An observed-domain keycode with no letter and not F1
             // is a filter/test drift — print the honest marker,
             // never a lie.
             print!("[{keycode}]");
@@ -491,25 +491,26 @@ fn handle_key_event(
             if session.edit_mode {
                 // The grab law, announced where the session already
                 // speaks: press a bubble to select it, press the
-                // selected bubble and HOLD to drag it (the release
-                // after a move drops it; a double-click attaches it
-                // too — it then follows the cursor and the next press
-                // parks it), press a letter to rebind the selected
-                // bubble, F8 to save and return to play. The hint
-                // prints BEFORE the mode marker on purpose: the marker
-                // must stay the toggle's LAST print — the proof
-                // battery's marker reader keeps a 16-char tail of the
-                // stdout stream, and a marker followed by a long line
-                // falls out of that window the moment the pipe
-                // coalesces both flushes (the Proof lane caught
-                // exactly that: the [edit] wait timed out, the session
-                // stayed in edit mode, and the burst below it went
-                // silent under the edit lane).
+                // selected bubble and hold to drag it (the release
+                // after a real drag drops it; a double-click also
+                // attaches it to the cursor — it follows the free
+                // cursor and the next click parks it), press a letter
+                // to rebind the selected bubble, F1 to save and
+                // return to play. The hint prints BEFORE the mode
+                // marker on purpose: the marker must stay the
+                // toggle's LAST print — the proof battery's marker
+                // reader keeps a 16-char tail of the stdout stream,
+                // and a marker followed by a long line falls out of
+                // that window the moment the pipe coalesces both
+                // flushes (the Proof lane caught exactly that: the
+                // [edit] wait timed out, the session stayed in edit
+                // mode, and the burst below it went silent under the
+                // edit lane).
                 println!(
                     "zenictra: edit mode — press a bubble to select it (amber ring), press the \
                      selected bubble and hold to drag it (release drops it), double-click also \
-                     attaches it, press a letter to rebind the selected bubble, F8 saves and \
-                     returns to play"
+                     attaches it to the cursor (the next click parks it), press a letter to \
+                     rebind the selected bubble, F1 saves and returns to play"
                 );
                 let _ = std::io::stdout().flush();
             }
@@ -529,7 +530,7 @@ fn handle_key_event(
                 // Leaving the edit mode is the settle lane: a bubble
                 // still mid-carry parks where it stands and its
                 // settled place joins the drops the loop-top persists
-                // (the owner's law — F8 saves), and any pending
+                // (the owner's law — F1 saves), and any pending
                 // rebind edits land in the config file in the same
                 // settle write. The settle print rides BEFORE the
                 // mode marker (the same law the entry hint rides: the
