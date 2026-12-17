@@ -880,6 +880,67 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterclass-5 (2026-12-17) — the edit mode leaves the keyboard, and the drag law answers the chess report
+
+The owner graded the masterclass-4 desktop session 9/10 and asked
+for two things: the edit/save lane must leave F1 (the key collides
+with every app that owns it — a browser opens its help on it
+first) for a terminal verb — "open a terminal for `zenictra
+edit/save` and nothing else" — and the isolated click was still
+not smooth on chess.com: the knight selected but never moved, and
+the game later aborted. Was there a masterclass method beyond the
+click?
+
+- The edit mode rides the terminal now: `zenictra edit` rings
+  SIGUSR2 on the live player (the same shape `off` rides with
+  SIGUSR1 — the verb owns nothing, the player owns the toggle and
+  its banner), one call enters the mode, the next saves the
+  session and returns to play, the player stays live throughout.
+  F1 leaves the tap's observation domain — the kernel never wakes
+  for it again, the key goes back to the apps that own it, and the
+  observation story is letters-only, stricter than it ever was.
+  The whole pin chain followed: filter tests, keys tests, the Kani
+  domain law (letters exactly, over the full 2^32 keycode space),
+  both fuzz targets, and the player's wake-law pins. 157 unit
+  tests, zero warnings.
+- The drag law answers the chess report. The honest split: the
+  click WAS precise (chess.com's selection highlight proved the
+  press landed on the knight), but click-click demands TWO
+  pixel-exact presses on ~75 px squares, and the OLD hold-mode
+  wire shape wrote BTN_LEFT 1 a second time on a keydown while the
+  button was already held — a double-down no human input produces,
+  and game engines are the pickiest readers of input shape. A
+  hold-bubble keydown while another held key owns the button is
+  now a PURE AIM (Injector::aim goes public: move plus settle, no
+  press), so the full stroke on the wire is a human drag: ONE down
+  at the grab bubble, motions to every walked bubble, ONE up at
+  the last. The chess recipe: both bubbles hold-mode, press-hold
+  the piece's key, press the target's key, release — a real
+  OS-level drag, the gesture chess UIs treat as primary. The
+  abort was chess.com's own rule for a non-moving player.
+- Two CI rounds taught the drag row real kernel facts, both caught
+  by the fleet itself: first the row's own walk window sliced from
+  before the grab and read 'a's own press as the walk's (a false
+  positive, identical on both arches); then the real one — the
+  proof bubbles share the same Y, and the kernel's input core DROPS
+  a no-op axis write, so the walk legitimately carried ABS_X only.
+  The row now pins the honest shape: X reaches the walked center,
+  any forwarded Y must agree, no button event on the walk, and the
+  whole stroke is exactly one press and one release.
+- Every battery now drives the REAL edit verb: pr_edit's
+  enter/save/re-enter rows, pr_window's mode-flip row, and the
+  whole fleet's texts (the supermassive render battery, the
+  resource contract's keybit, the Kani lane comment, the
+  settle-lane docs) name the terminal lane. The prebuilt object is
+  regenerated in lockstep (2032 -> 2024 bytes — the filter shrank
+  with the domain). The FAQ carries the chess answer and the
+  center-pixel law; README and the glossary follow.
+- The verdict this entry can honestly claim: 30/30 check-runs
+  green on 0782d99, the proof battery's 54 rows PASS on both x86_64
+  and aarch64 — including the drag-law stroke row with its honest
+  message. The desktop feel stays the owner's verdict on the next
+  pull.
+
 ### night-masterclass-4 (2026-12-17) — the wake byte's signal, the green ring, and the KRunner answer
 
 The owner ran the masterclass-3 desktop build and reported the
