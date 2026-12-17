@@ -37,20 +37,24 @@ fn non_letters_have_no_letter() {
 }
 
 #[test]
-fn f1_is_the_only_non_letter_the_domain_carries() {
-    assert!(is_f1(59));
-    assert!(!is_f1(66));
-    assert!(!is_f1(60));
-    assert!(!is_f1(30));
+fn f1_left_the_domain_with_the_terminal_edit_lane() {
+    // night-masterclass-5: the edit mode rides `zenictra edit`
+    // (SIGUSR2), so F1 (59) is just another non-letter again — the
+    // render table answers None and the filter never admits it.
+    assert_eq!(letter_for_keycode(59), None, "F1 renders no letter");
+    assert!(
+        !crate::ebpf::filter::is_observed_key(59),
+        "F1 must not ride the tap anymore — the edit lane is terminal-side"
+    );
 }
 
 #[test]
 fn every_letter_keycode_renders_a_letter() {
     // The filter's letter domain and the render table must agree:
-    // every keycode the kernel admits renders a letter or the F1
-    // marker — no orphan reaches the player.
+    // every keycode the kernel admits renders a letter — no orphan
+    // reaches the player.
     for code in 16..=50 {
-        let rendered = letter_for_keycode(code).is_some() || is_f1(code);
+        let rendered = letter_for_keycode(code).is_some();
         let observed = crate::ebpf::filter::is_observed_key(code);
         if observed {
             assert!(

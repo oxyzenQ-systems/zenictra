@@ -37,6 +37,7 @@ fn main() {
         Commands::Attach => zenictra::commands::attach::run(),
         Commands::On => zenictra::commands::on::run(),
         Commands::Off => zenictra::commands::off::run(),
+        Commands::Edit => zenictra::commands::edit::run(),
         Commands::Detach => zenictra::commands::detach::run(),
         Commands::Status => zenictra::commands::status::run(),
         Commands::Sig => {
@@ -74,6 +75,14 @@ enum Commands {
     On,
     /// Close the gate, idempotent; wakes the player (regular user).
     Off,
+    /// Toggle the live player's edit mode from the terminal
+    /// (night-masterclass-5: the edit mode left the keyboard — F1
+    /// collided with every app that owns it, browsers first). One
+    /// call enters the edit mode (the green selection rings); the
+    /// next call saves the session and returns to play. The player
+    /// stays live the whole time (regular user, same binary as the
+    /// running player).
+    Edit,
     /// Detach the kernel tap: remove every pin (root or pin owner).
     Detach,
     /// Report the tap, the gate, and the player (read-only).

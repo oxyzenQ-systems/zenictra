@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 // Tests for the kernel-side key filter (src/ebpf/filter.rs). The
-// observation domain is the M2 contract itself — EV_KEY press AND
-// release, A-Z, F1, autorepeat dying in-kernel — and these tests pin
-// the exact domain the kernel enforces.
+// observation domain is the contract itself — EV_KEY press AND
+// release, A-Z, autorepeat dying in-kernel (F1 left the domain in
+// night-masterclass-5, when the edit mode moved to the terminal
+// lane) — and these tests pin the exact domain the kernel enforces.
 
 use super::*;
 
 #[test]
 fn constants_match_the_kernel_headers() {
-    // linux/input-event-codes.h: EV_KEY is 0x01, KEY_F1 is 59.
+    // linux/input-event-codes.h: EV_KEY is 0x01.
     assert_eq!(EV_KEY, 0x01);
-    assert_eq!(KEY_F1, 59);
     assert_eq!(KEYDOWN, 1);
     assert_eq!(KEYUP, 0);
 }
@@ -63,20 +63,25 @@ fn the_non_letter_neighbors_inside_the_ranges_are_excluded() {
 }
 
 #[test]
-fn f1_is_observed_but_not_a_letter() {
-    assert!(is_observed_key(KEY_F1));
+fn f1_is_filtered_like_every_other_non_letter() {
+    // night-masterclass-5: the edit mode rides `zenictra edit`
+    // (SIGUSR2) and F1 (59) left the observation domain — the key
+    // goes back to the apps that own it (a browser's help, first)
+    // and the tap never wakes for it.
     assert!(
-        !is_letter(KEY_F1),
-        "F1 rides the tap, but it is not a letter"
+        !is_observed_key(59),
+        "F1 must not ride the tap anymore — the edit lane is terminal-side"
     );
+    assert!(!is_letter(59), "F1 is not a letter");
 }
 
 #[test]
-fn function_keys_other_than_f1_are_not_observed() {
-    for code in [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70] {
+fn no_function_key_is_observed() {
+    // F1 through F11: none of them ride the tap.
+    for code in [59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70] {
         assert!(
             !is_observed_key(code),
-            "only F1 is observed among the function keys, not {code}"
+            "no function key is observed, not {code}"
         );
     }
 }

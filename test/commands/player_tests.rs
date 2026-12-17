@@ -80,10 +80,10 @@ fn the_edit_mode_letters_ride_the_rebind_lane() {
     // owner's law: press `b` while a bubble is selected and that
     // bubble becomes `b`); the up half and autorepeat stay silent —
     // no injection, no held mutation, no phantom release.
-    assert_eq!(lane_for(true, true, false, 1), KeyLane::Rebind);
-    assert_eq!(lane_for(true, true, false, 0), KeyLane::Silent);
+    assert_eq!(lane_for(true, true, 1), KeyLane::Rebind);
+    assert_eq!(lane_for(true, true, 0), KeyLane::Silent);
     assert_eq!(
-        lane_for(true, true, false, 2),
+        lane_for(true, true, 2),
         KeyLane::Silent,
         "autorepeat never rebinds — one press, one rebind"
     );
@@ -91,37 +91,41 @@ fn the_edit_mode_letters_ride_the_rebind_lane() {
 
 #[test]
 fn the_play_mode_keeps_the_injection_lane() {
-    assert_eq!(lane_for(false, true, false, 1), KeyLane::Inject);
-    assert_eq!(lane_for(false, true, false, 0), KeyLane::Inject);
+    assert_eq!(lane_for(false, true, 0), KeyLane::Inject);
+    assert_eq!(lane_for(false, true, 1), KeyLane::Inject);
     assert_eq!(
-        lane_for(false, true, false, 2),
+        lane_for(false, true, 2),
         KeyLane::Silent,
         "autorepeat dies in the classifier, as it dies in the filter"
     );
 }
 
 #[test]
-fn the_f1_toggle_rides_the_down_edge_only() {
-    assert_eq!(lane_for(false, false, true, 1), KeyLane::Toggle);
-    assert_eq!(
-        lane_for(true, false, true, 1),
-        KeyLane::Toggle,
-        "the way back out of the edit mode is the same down edge"
+fn the_edit_toggle_rides_the_terminal_lane_not_a_key() {
+    // night-masterclass-5: F1 left the tap's domain (it collided
+    // with every app that owns it — browsers open their help first),
+    // so `zenictra edit` rings SIGUSR2 and the player toggles the
+    // mode itself. The classifier no longer carries a toggle lane;
+    // the wake byte is the bell, pinned here beside its family.
+    assert!(
+        wake_is_edit_toggle(&[libc::SIGUSR2 as u8]),
+        "the SIGUSR2 bell toggles the edit mode"
     );
-    assert_eq!(
-        lane_for(false, false, true, 0),
-        KeyLane::Silent,
-        "the F1 release is silence — never the [59] drift mark"
+    assert!(
+        !wake_is_edit_toggle(&[libc::SIGUSR1 as u8]),
+        "off's bell never toggles the edit mode"
     );
-    assert_eq!(
-        lane_for(false, false, true, 2),
-        KeyLane::Silent,
-        "autorepeat never toggles the mode"
-    );
+    assert!(!wake_is_edit_toggle(&[]), "an empty wake toggles nothing");
+    // The termination family stays untouched: a SIGINT queued with
+    // the edit bell still terminates (the terminal's own stop wins).
+    assert!(wake_is_termination(&[
+        libc::SIGUSR2 as u8,
+        libc::SIGINT as u8
+    ]));
 }
 
 #[test]
 fn an_observed_domain_stranger_is_the_drift_mark() {
-    assert_eq!(lane_for(false, false, false, 1), KeyLane::Drift);
-    assert_eq!(lane_for(true, false, false, 0), KeyLane::Drift);
+    assert_eq!(lane_for(false, false, 1), KeyLane::Drift);
+    assert_eq!(lane_for(true, false, 0), KeyLane::Drift);
 }

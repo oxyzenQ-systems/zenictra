@@ -15,7 +15,8 @@
 //! - the component parse law: `component_number` reads leading
 //!   digits, and a suffix never changes the number;
 //! - the observation-domain law: `is_observed_key` is exactly the
-//!   written domain (three evdev letter rows plus F1), nothing more;
+//!   written domain (three evdev letter rows, nothing more — F1 left
+//!   the domain in night-masterclass-5);
 //! - the drift law: the filter's domain and the keys table agree —
 //!   every observed keycode names a letter and every letter renders;
 //! - the glyph law: every letter glyph stays inside the 5-bit row
@@ -44,7 +45,7 @@
 
 #[cfg(kani)]
 mod proofs {
-    use crate::ebpf::filter::{KEY_F1, is_letter, is_observed_key};
+    use crate::ebpf::filter::{is_letter, is_observed_key};
     use crate::ebpf::floor::{component_number, kernel_floor_verdict};
     use crate::keys::letter_for_keycode;
     use crate::overlay::font::{GLYPH_H, GLYPH_W, glyph};
@@ -54,13 +55,6 @@ mod proofs {
     const ROW_TOP: (u32, u32) = (16, 25);
     const ROW_HOME: (u32, u32) = (30, 38);
     const ROW_BOTTOM: (u32, u32) = (44, 50);
-
-    fn in_written_domain(code: u32) -> bool {
-        (ROW_TOP.0..=ROW_TOP.1).contains(&code)
-            || (ROW_HOME.0..=ROW_HOME.1).contains(&code)
-            || (ROW_BOTTOM.0..=ROW_BOTTOM.1).contains(&code)
-            || code == KEY_F1
-    }
 
     /// One boundary cell of the 6.6 floor law: the verdict of ONE
     /// concrete release against the numeric law over its written
@@ -228,42 +222,37 @@ mod proofs {
     }
     /// The observation-domain law: the compiled predicate
     /// (`is_observed_key`) is EXACTLY the written domain — the three
-    /// evdev letter rows plus F1. A drift on any of the 2^32 keycodes
-    /// is a red verifier run, not a missed test.
+    /// evdev letter rows, nothing else. A drift on any of the 2^32
+    /// keycodes is a red verifier run, not a missed test.
     #[kani::proof]
     fn the_observation_domain_is_exactly_the_written_domain() {
         let code: u32 = kani::any();
         let in_letter_rows = (ROW_TOP.0..=ROW_TOP.1).contains(&code)
             || (ROW_HOME.0..=ROW_HOME.1).contains(&code)
             || (ROW_BOTTOM.0..=ROW_BOTTOM.1).contains(&code);
-        // The letters are the three rows and nothing else; F1 is not a
-        // letter (the keys table answers None for it), and the observed
-        // domain is the letters plus F1, exactly.
+        // The letters are the three rows and nothing else; the
+        // observed domain is the letters, exactly (F1 left the
+        // domain in night-masterclass-5 — the edit mode rides
+        // `zenictra edit` now, and the tap never wakes for it).
         assert_eq!(is_letter(code), in_letter_rows);
-        assert_eq!(is_observed_key(code), in_letter_rows || code == KEY_F1);
-        assert!(!is_letter(KEY_F1));
+        assert_eq!(is_observed_key(code), in_letter_rows);
     }
 
     /// The drift law: the filter's domain and the keys table agree.
     /// For every keycode the filter admits, the keys table names a
-    /// letter A-Z whose glyph renders; for F1 the table answers None
-    /// by contract (it is not a letter; the player owns its meaning).
+    /// letter A-Z whose glyph renders.
     #[kani::proof]
     fn the_filter_and_the_keys_table_cannot_drift() {
         let code: u32 = kani::any();
         kani::assume(is_observed_key(code));
-        if code == KEY_F1 {
-            assert!(letter_for_keycode(code).is_none());
-        } else {
-            let letter = letter_for_keycode(code);
-            assert!(letter.is_some(), "the keys table lost keycode {code}");
-            let letter = letter.unwrap();
-            assert!(
-                ('A'..='Z').contains(&letter.to_ascii_uppercase()),
-                "keycode {code} maps outside A-Z"
-            );
-            assert!(glyph(letter).is_some(), "letter {letter} does not render");
-        }
+        let letter = letter_for_keycode(code);
+        assert!(letter.is_some(), "the keys table lost keycode {code}");
+        let letter = letter.unwrap();
+        assert!(
+            ('A'..='Z').contains(&letter.to_ascii_uppercase()),
+            "keycode {code} maps outside A-Z"
+        );
+        assert!(glyph(letter).is_some(), "letter {letter} does not render");
     }
 
     /// The glyph law: every letter in EITHER case renders a

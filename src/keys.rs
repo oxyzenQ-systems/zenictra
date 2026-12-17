@@ -6,12 +6,6 @@
 //! evdev layout (linux/input-event-codes.h): three contiguous rows,
 //! not one range.
 
-/// True when `code` is KEY_F1 (59) — the only non-letter the M0
-/// observation domain carries (the edit-mode key).
-pub fn is_f1(code: u32) -> bool {
-    code == 59
-}
-
 /// The letter for an evdev keycode, `None` for everything else.
 ///
 /// The rows (linux/input-event-codes.h):

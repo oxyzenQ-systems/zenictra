@@ -17,10 +17,12 @@
 //! arithmetic changes what the kernel admits. The domain laws,
 //! fuzzed over the whole u32 space:
 //!
-//! - `is_observed_key` is exactly `is_letter || code == KEY_F1` (the
-//!   composed predicate never outruns its parts),
-//! - F1 is observed even though it is not a letter (the edit key
-//!   rides the tap without being a letter),
+//! - `is_observed_key` is exactly `is_letter` (the composed
+//!   predicate never outruns its parts; the domain is letters-only
+//!   since night-masterclass-5, when the edit mode moved to the
+//!   terminal lane and F1 left the domain),
+//! - F1 is filtered like every other non-letter (the key goes back
+//!   to the apps that own it, browsers' help first),
 //! - the event-type and keydown ABI pins stay the constants the
 //!   kernel contract names.
 //!
@@ -49,22 +51,23 @@ fuzz_target!(|data: &[u8]| {
     let code = u32::from_le_bytes([*a, *b, *c, *d]);
 
     // The domain law, fuzzed: the observation predicate is exactly
-    // the letter predicate plus the edit key.
+    // the letter predicate, nothing else.
     assert_eq!(
         filter::is_observed_key(code),
-        filter::is_letter(code) || code == filter::KEY_F1,
-        "is_observed_key drifted from is_letter || F1 for code {code}"
+        filter::is_letter(code),
+        "is_observed_key drifted from is_letter for code {code}"
     );
 
-    // The edit-key law: F1 rides the tap without being a letter.
-    if code == filter::KEY_F1 {
+    // The F1 law: the edit mode rides `zenictra edit` (SIGUSR2), so
+    // F1 is filtered exactly like every other non-letter.
+    if code == 59 {
         assert!(
             !filter::is_letter(code),
-            "F1 counted as a letter - the edit key is not in the rows"
+            "F1 counted as a letter - it is not in the rows"
         );
         assert!(
-            filter::is_observed_key(code),
-            "F1 stopped being observed - the edit key must ride the tap"
+            !filter::is_observed_key(code),
+            "F1 still rides the tap - it left the domain in night-masterclass-5"
         );
     }
 

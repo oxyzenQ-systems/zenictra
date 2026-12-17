@@ -12,12 +12,12 @@
 //! The player renders whatever letter the tap's filter admits, and
 //! the keycode rides in from the kernel as an arbitrary u32 - a
 //! hostile or corrupted event stream can feed any number. The table
-//! must answer Some or None, never a panic, and its three admitted
+//! must answer Some or None, never a panic, and its two admitted
 //! facts must hold for the whole input space:
 //!
-//! - `is_f1` is exactly the code-59 test (no off-by-one drift),
-//! - F1 itself is never a letter (the edit key and the letter rows
-//!   are disjoint domains),
+//! - F1 (59) is never a letter (it left the observation domain in
+//!   night-masterclass-5, when the edit mode moved to the terminal
+//!   lane - the table answers None for it),
 //! - every letter the table answers has a glyph in the embedded font
 //!   (the player can render what the table admits).
 //!
@@ -33,11 +33,11 @@
 // table because the renderability law spans both: the letter the
 // table admits must have a glyph the renderer can draw.
 #[allow(dead_code)]
-#[path = "../../src/keys.rs"]
-mod keys;
-#[allow(dead_code)]
 #[path = "../../src/overlay/font.rs"]
 mod font;
+#[allow(dead_code)]
+#[path = "../../src/keys.rs"]
+mod keys;
 
 use libfuzzer_sys::fuzz_target;
 
@@ -52,17 +52,12 @@ fuzz_target!(|data: &[u8]| {
     // The contract: Some or None, never a panic.
     let letter = keys::letter_for_keycode(code);
 
-    // The F1 coherence law: is_f1 is exactly the code-59 test, and
-    // the edit key never renders as a letter.
-    assert_eq!(
-        keys::is_f1(code),
-        code == 59,
-        "is_f1 drifted from the code-59 test for code {code}"
-    );
+    // The F1 law: the edit mode rides `zenictra edit` now, so F1 is
+    // just another non-letter - the table must answer None for it.
     if code == 59 {
         assert!(
             letter.is_none(),
-            "F1 answered a letter - the edit key and the letter rows are disjoint domains"
+            "F1 answered a letter - it left the domain in night-masterclass-5"
         );
     }
 

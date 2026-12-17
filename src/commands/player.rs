@@ -16,15 +16,19 @@
 //!
 //! The loop (the zylaxion bridge shape, plus the compositor socket):
 //! block in a FOREVER poll(2) over [the ring fd, the signal wake
-//! pipe, the compositor's socket] — no timer, no busy-wait, zero
-//! idle CPU. The ring wakes on a key record; the wake pipe wakes
-//! on SIGINT/SIGTERM/SIGUSR1 (the self-pipe lane: a signal handler
-//! may only write a byte, and the poll wakes); the compositor socket
-//! wakes on configure/closed/pointer events.
+//! pipe, the compositor's socket] — the zero-CPU shape while idle
+//! CPU. The ring wakes on a key record; the wake pipe wakes
+//! on SIGINT/SIGTERM/SIGUSR1/SIGUSR2 (the self-pipe lane: a signal
+//! handler may only write a byte, and the poll wakes); the
+//! compositor socket wakes on configure/closed/pointer events.
 //!
 //! SIGUSR1 is `off`'s bell: after it, the gate reads 0 and the player
 //! exits through its own cleanup lane (the caller — `on` — owns the
-//! cleanup writes). SIGINT/SIGTERM take the same exit. A broken
+//! cleanup writes). SIGINT/SIGTERM take the same exit. SIGUSR2 is
+//! `edit`'s bell — the live player toggles its edit mode and keeps
+//! playing (night-masterclass-5: the edit mode left the keyboard,
+//! where F1 collided with every app that owns it, for the terminal
+//! lane). A broken
 //! display-server connection (compositor closed the surface, socket
 //! died, protocol error) exits through [`ExitReason::DisplayGone`]
 //! — the task's "shutdown on display server disconnect" lane.
@@ -123,6 +127,15 @@ pub fn wake_is_termination(wake_bytes: &[u8]) -> bool {
     wake_bytes.contains(&(libc::SIGINT as u8)) || wake_bytes.contains(&(libc::SIGTERM as u8))
 }
 
+/// The edit lane's own bell: SIGUSR2 — `zenictra edit` rings it, the
+/// live player toggles its edit mode. Pure so the suite pins the
+/// law alongside the termination family (night-masterclass-5: the
+/// edit mode moved off the keyboard — F1 collided with every app
+/// that owns it, browsers first — onto the terminal lane).
+pub fn wake_is_edit_toggle(wake_bytes: &[u8]) -> bool {
+    wake_bytes.contains(&(libc::SIGUSR2 as u8))
+}
+
 /// The signal wake lane: a pipe the handler writes one byte into.
 /// Built before the handlers install. The pipe OWNS its descriptors:
 /// storing the raw numbers (letting the OwnedFds close at new()'s
@@ -167,8 +180,9 @@ extern "C" fn signal_handler(sig: libc::c_int) {
     }
 }
 
-/// Install the wake handlers: SIGINT, SIGTERM (termination) and
-/// SIGUSR1 (off's bell) all write the wake byte.
+/// Install the wake handlers: SIGINT, SIGTERM (termination),
+/// SIGUSR1 (off's bell) and SIGUSR2 (the edit toggle's bell) all
+/// write the wake byte — the signal's own number.
 fn install_handlers(pipe: &WakePipe) {
     WAKE_WRITE_FD.store(
         pipe.write_fd.as_raw_fd(),
@@ -179,7 +193,7 @@ fn install_handlers(pipe: &WakePipe) {
         nix::sys::signal::SaFlags::SA_RESTART,
         nix::sys::signal::SigSet::empty(),
     );
-    for sig in [libc::SIGINT, libc::SIGTERM, libc::SIGUSR1] {
+    for sig in [libc::SIGINT, libc::SIGTERM, libc::SIGUSR1, libc::SIGUSR2] {
         let sig = nix::sys::signal::Signal::try_from(sig).expect("a known signal number");
         unsafe {
             // SAFETY: the handler is an extern "C" fn writing one byte
@@ -374,6 +388,15 @@ fn poll_loop(
                             if wake_is_termination(&byte[..n]) {
                                 return ExitReason::Terminated;
                             }
+                            if wake_is_edit_toggle(&byte[..n])
+                                && let Err(e) = toggle_edit(session)
+                            {
+                                // The edit toggle's scene half is the
+                                // same shutdown lane every scene error
+                                // rides.
+                                eprintln!("zenictra: the edit toggle errored: {e}");
+                                return ExitReason::DisplayGone;
+                            }
                             if let Some(reason) = read_verdict(control, my_pid) {
                                 return reason;
                             }
@@ -431,10 +454,10 @@ fn poll_loop(
 ///   teleport the absolute pointer onto the bubble and the carry
 ///   lane would grab it (the phantom-drag crossfire the old
 ///   silence law was written against; rebind injects nothing),
-/// - F1 toggles on the down edge only; the release and the
-///   autorepeat are silence (the observed domain by design,
-///   `src/ebpf/filter.rs`) — never a drift mark,
-/// - anything else the tap admits is the honest drift mark.
+/// - anything else the tap admits is the honest drift mark (the
+///   domain is letters only since night-masterclass-5 — the edit
+///   mode left the keyboard for the terminal lane, so a non-letter
+///   reaching the ring is filter/test drift by definition).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum KeyLane {
     /// The injection lane (a letter's down/up halves in play mode).
@@ -444,14 +467,12 @@ enum KeyLane {
     Rebind,
     /// The event is heard but drives nothing.
     Silent,
-    /// The edit-mode toggle (F1, down edge).
-    Toggle,
     /// An observed-domain stranger — the honest drift mark.
     Drift,
 }
 
 /// Classify one observed key event into its lane.
-fn lane_for(edit_mode: bool, is_letter: bool, is_f1: bool, value: u32) -> KeyLane {
+fn lane_for(edit_mode: bool, is_letter: bool, value: u32) -> KeyLane {
     if is_letter {
         if edit_mode {
             return match value {
@@ -468,20 +489,86 @@ fn lane_for(edit_mode: bool, is_letter: bool, is_f1: bool, value: u32) -> KeyLan
             _ => KeyLane::Silent,
         };
     }
-    if is_f1 {
-        return match value {
-            1 => KeyLane::Toggle,
-            _ => KeyLane::Silent,
-        };
-    }
     KeyLane::Drift
+}
+
+/// Toggle the edit mode — the SIGUSR2 lane `zenictra edit` rings
+/// (the owner's night-masterclass-5 law: the edit mode rides the
+/// terminal, not a key — F1 collided with every app that owns it,
+/// browsers opening their help first). Edit mode flips the input
+/// region (play: click-through; edit: the bubbles' own boxes attach
+/// and carry) and brightens the rings.
+fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
+    session.edit_mode = !session.edit_mode;
+    if session.edit_mode {
+        // The grab law, announced where the session already speaks:
+        // press a bubble to select it, press the selected bubble and
+        // hold to drag it (the release after a real drag drops it; a
+        // double-click also attaches it to the cursor — it follows
+        // the free cursor and the next click parks it), press a
+        // letter to rebind the selected bubble, `zenictra edit`
+        // saves and returns to play. The hint prints BEFORE the
+        // mode marker on purpose: the marker must stay the toggle's
+        // LAST print — the proof battery's marker reader keeps a
+        // 16-char tail of the stdout stream, and a marker followed
+        // by a long line falls out of that window the moment the
+        // pipe coalesces both flushes (the Proof lane caught exactly
+        // that: the [edit] wait timed out, the session stayed in
+        // edit mode, and the burst below it went silent under the
+        // edit lane).
+        println!(
+            "zenictra: edit mode — press a bubble to select it (green ring), press the \
+             selected bubble and hold to drag it (release drops it), double-click also \
+             attaches it to the cursor (the next click parks it), press a letter to \
+             rebind the selected bubble, `zenictra edit` saves and returns to play"
+        );
+        let _ = std::io::stdout().flush();
+    }
+    if session.edit_mode && !session.held.is_empty() {
+        // The held button must not survive into the edit lane: the
+        // play-mode click completes honestly (the release lands in
+        // click-through, on the app it was pressed on), and the
+        // carry lane receives a clean pointer — a held virtual
+        // button would fight every carry.
+        if let Err(e) = session.injector.release() {
+            eprintln!("zenictra: the hold release on entering edit failed: {e}");
+        }
+        session.held.clear();
+    }
+    if !session.edit_mode {
+        // Leaving the edit mode is the settle lane: a bubble still
+        // mid-carry parks where it stands and its settled place
+        // joins the drops the loop-top persists (the owner's law —
+        // the edit exit saves), and any pending rebind edits land in
+        // the config file in the same settle write. The settle
+        // print rides BEFORE the mode marker (the same law the entry
+        // hint rides: the marker must stay the toggle's LAST print —
+        // the proof battery's marker reader keeps a 16-char tail of
+        // the stdout stream, and any line printed after the marker
+        // pushes it out of that window).
+        session.scene.settle_carry();
+        persist_drops(session);
+        match session.config.save() {
+            Ok(()) => println!("\nzenictra: the edit session saved"),
+            Err(e) => eprintln!(
+                "\nzenictra: the edit-session save failed: {e} — the changes stay \
+                 for this session only"
+            ),
+        }
+        let _ = std::io::stdout().flush();
+    }
+    print!("[{}]", if session.edit_mode { "edit" } else { "play" });
+    let _ = std::io::stdout().flush();
+    session.scene.set_edit(session.edit_mode)?;
+    Ok(())
 }
 
 /// Handle one observed key event: route it through [`lane_for`] —
 /// the injection lane (tap and hold at the bubble's coordinates,
-/// play mode only), the press feedback (the scene brightens the
-/// bubble while its key is down), and the edit-mode toggle (F1, down
-/// edge only). The terminal print stays as the diagnostic lane.
+/// play mode only) and the press feedback (the scene brightens the
+/// bubble while its key is down). The edit mode itself no longer
+/// rides a key: `zenictra edit` rings SIGUSR2 and [`toggle_edit`]
+/// answers. The terminal print stays as the diagnostic lane.
 /// Injection failures print and the player stays up; scene failures
 /// are the shutdown lane (the caller maps them to
 /// [`ExitReason::DisplayGone`]).
@@ -491,91 +578,13 @@ fn handle_key_event(
     value: u32,
 ) -> Result<(), BubbleError> {
     let letter = keys::letter_for_keycode(keycode);
-    match lane_for(
-        session.edit_mode,
-        letter.is_some(),
-        keys::is_f1(keycode),
-        value,
-    ) {
+    match lane_for(session.edit_mode, letter.is_some(), value) {
         KeyLane::Silent => Ok(()),
         KeyLane::Drift => {
-            // An observed-domain keycode with no letter and not F1
-            // is a filter/test drift — print the honest marker,
-            // never a lie.
+            // An observed-domain keycode with no letter is filter or
+            // test drift — print the honest marker, never a lie.
             print!("[{keycode}]");
             let _ = std::io::stdout().flush();
-            Ok(())
-        }
-        KeyLane::Toggle => {
-            // The edit-mode toggle, down edge only. Edit mode flips
-            // the input region (play: click-through; edit: the
-            // bubbles' own boxes attach and carry) and brightens the
-            // rings.
-            session.edit_mode = !session.edit_mode;
-            if session.edit_mode {
-                // The grab law, announced where the session already
-                // speaks: press a bubble to select it, press the
-                // selected bubble and hold to drag it (the release
-                // after a real drag drops it; a double-click also
-                // attaches it to the cursor — it follows the free
-                // cursor and the next click parks it), press a letter
-                // to rebind the selected bubble, F1 to save and
-                // return to play. The hint prints BEFORE the mode
-                // marker on purpose: the marker must stay the
-                // toggle's LAST print — the proof battery's marker
-                // reader keeps a 16-char tail of the stdout stream,
-                // and a marker followed by a long line falls out of
-                // that window the moment the pipe coalesces both
-                // flushes (the Proof lane caught exactly that: the
-                // [edit] wait timed out, the session stayed in edit
-                // mode, and the burst below it went silent under the
-                // edit lane).
-                println!(
-                    "zenictra: edit mode — press a bubble to select it (green ring), press the \
-                     selected bubble and hold to drag it (release drops it), double-click also \
-                     attaches it to the cursor (the next click parks it), press a letter to \
-                     rebind the selected bubble, F1 saves and returns to play"
-                );
-                let _ = std::io::stdout().flush();
-            }
-            if session.edit_mode && !session.held.is_empty() {
-                // The held button must not survive into the edit
-                // lane: the play-mode click completes honestly (the
-                // release lands in click-through, on the app it was
-                // pressed on), and the carry lane receives a clean
-                // pointer — a held virtual button would fight every
-                // carry.
-                if let Err(e) = session.injector.release() {
-                    eprintln!("zenictra: the hold release on entering edit failed: {e}");
-                }
-                session.held.clear();
-            }
-            if !session.edit_mode {
-                // Leaving the edit mode is the settle lane: a bubble
-                // still mid-carry parks where it stands and its
-                // settled place joins the drops the loop-top persists
-                // (the owner's law — F1 saves), and any pending
-                // rebind edits land in the config file in the same
-                // settle write. The settle print rides BEFORE the
-                // mode marker (the same law the entry hint rides: the
-                // marker must stay the toggle's LAST print — the
-                // proof battery's marker reader keeps a 16-char tail
-                // of the stdout stream, and any line printed after
-                // the marker pushes it out of that window).
-                session.scene.settle_carry();
-                persist_drops(session);
-                match session.config.save() {
-                    Ok(()) => println!("\nzenictra: the edit session saved"),
-                    Err(e) => eprintln!(
-                        "\nzenictra: the edit-session save failed: {e} — the changes stay \
-                         for this session only"
-                    ),
-                }
-                let _ = std::io::stdout().flush();
-            }
-            print!("[{}]", if session.edit_mode { "edit" } else { "play" });
-            let _ = std::io::stdout().flush();
-            session.scene.set_edit(session.edit_mode)?;
             Ok(())
         }
         KeyLane::Rebind => {
