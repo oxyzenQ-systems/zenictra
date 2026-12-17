@@ -101,7 +101,7 @@ beneath the click, not an aiming error. That is the reported
 
 The desktop-side levers (zenictra cannot reach them, honestly):
 
-- System Settings → Search → Plasma Search → uncheck "Enable
+- System Settings -> Search -> Plasma Search -> uncheck "Enable
   KRunner" (KRunner's own wrench button, left of its search box,
   opens the same page): typing on the desktop then does nothing.
 - Upstream's own state: as of KRunner 6.30 the type-on-desktop
