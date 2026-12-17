@@ -189,6 +189,7 @@ SAVE_PILL_CENTER = (1220, 121)
 # The movable console (night-masterzen-3): the drag target parks it
 # at (640, 40) — the center the drag ends on, the region it paints
 # into, and the menu's pills under the NEW place.
+CONSOLE_REGION = (1220, 12, 1268, 60)
 CONSOLE2_CENTER = (664, 64)
 CONSOLE2_REGION = (640, 40, 688, 88)
 MENU2_REGION = (592, 96, 688, 164)
@@ -855,6 +856,13 @@ def _edit_rows(
             )
             return
         before_drag = snap()
+        # Round 1's catch: the press without a move first landed
+        # wherever the previous row left the pointer — ON a still-
+        # selected bubble, and the walk dragged the BUBBLE while
+        # the console never moved. The move comes first; the press
+        # lands on the console itself.
+        pointer.move(*CONSOLE_CENTER)
+        time.sleep(POINTER_AIM_S)
         pointer.press()
         pointer.walk(CONSOLE_CENTER, CONSOLE2_CENTER)
         time.sleep(SETTLE_S)
@@ -863,7 +871,7 @@ def _edit_rows(
         parked_rows, parked_paint = poll(CONSOLE2_REGION, before_drag)
         old_corner = -1
         if parked_rows is not None:
-            old_corner = diff_region(before_drag, parked_rows, MENU_REGION)
+            old_corner = diff_region(before_drag, parked_rows, CONSOLE_REGION)
         if (
             parked_rows is None
             or parked_paint < REGION_CHANGED_MIN

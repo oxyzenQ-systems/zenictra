@@ -2097,12 +2097,16 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
             // The pointer left the surface: a press or a motion
             // that follows carries fresh coordinates (the enter),
             // so the stale ones are dropped — EXCEPT mid-carry: a
-            // carried bubble keeps its last known pointer (the
-            // follow must never fall back to an invented position
-            // and park the bubble at the output's corner). Under
-            // the implicit grab the compositor keeps delivering
-            // to the surface that saw the press anyway.
-            wl_pointer::Event::Leave { .. } if state.carry.is_none() => {
+            // carried bubble OR a dragged console keeps its last
+            // known pointer (the follow must never fall back to an
+            // invented position and park the carry at the output's
+            // corner — night-masterzen-3 widened the law to the
+            // console carry). Under the implicit grab the
+            // compositor keeps delivering to the surface that saw
+            // the press anyway.
+            wl_pointer::Event::Leave { .. }
+                if state.carry.is_none() && state.console_carry.is_none() =>
+            {
                 state.pointer = None;
             }
             _ => {}
