@@ -28,7 +28,10 @@ order:
   7. a 60-key burst rides the ring buffer without a drop;
   8. `off` wakes the player and it exits clean through its own
      banner;
-  9. detach leaves no residue.
+  9. Ctrl+C stops a second player session outright — SIGINT exits
+     through the player's own termination banner, no `off`, no
+     second terminal (the owner's night-masterclass-4 report);
+  10. detach leaves no residue.
 
 The click pipeline itself (key -> tap -> player -> virtual pointer)
 has its own battery: pr_click.py reads the virtual pointer's evdev
@@ -433,6 +436,7 @@ def _battery_with_session(
             _scene_rows(ledger, handover_user, runtime_dir, display, shots, reader)
             _burst_rows(ledger, reader)
             _off_rows(ledger, binary, handover_user, reader, player)
+            _sigint_rows(ledger, binary, handover_user, runtime_dir, display, config_dir)
         finally:
             if player.poll() is None:
                 # sudo relays SIGTERM to the zenictra child; the kill is
@@ -683,3 +687,77 @@ def _off_rows(
                 "the player process is reaped",
                 f"still running 10 s after off — live state: {_player_diag()}",
             )
+
+
+def _sigint_rows(
+    ledger: Ledger,
+    binary: str,
+    handover_user: str,
+    runtime_dir: str,
+    display: str,
+    config_dir: str,
+) -> None:
+    """Ctrl+C's own lane (night-masterclass-4): the terminal's SIGINT
+    must stop the player outright — no second terminal, no `off`. A
+    second session for it: the main session's player already exited
+    through `off` above, and the gate it closed lets this fresh `on`
+    start clean."""
+    with Step(ledger, "Ctrl+C stops a second session outright"):
+        player = subprocess.Popen(
+            _env_user(handover_user, runtime_dir, display)
+            + [f"XDG_CONFIG_HOME={config_dir}", binary, "on"],
+            stdout=subprocess.PIPE,
+            # The player's eprintln diagnostics ride the same stream
+            # the reader consumes (the first-session shape above).
+            stderr=subprocess.STDOUT,
+        )
+        assert player.stdout is not None
+        reader = _PlayerReader(player.stdout.fileno())
+        try:
+            if not reader.gate_on_seen.wait(10.0):
+                ledger.fail_row(
+                    "Ctrl+C stops the player",
+                    "the second session's gate-on banner never arrived — "
+                    f"the player's own output: {reader.snapshot()}",
+                )
+                return
+            # The terminal's ^C delivers SIGINT to the foreground
+            # player; the battery delivers the same signal to the
+            # same process — the player's own lane is under test.
+            os.kill(player.pid, signal.SIGINT)
+            if not reader.player_stopped.wait(10.0):
+                ledger.fail_row(
+                    "Ctrl+C stops the player",
+                    "SIGINT never stopped the player — live state: "
+                    f"{_player_diag()} — the player's own output: {reader.snapshot()}",
+                )
+                return
+            if "player stopped (terminated)" not in "".join(reader.text):
+                ledger.fail_row(
+                    "Ctrl+C stops the player",
+                    "the player stopped but not through its own termination "
+                    f"banner — output: {reader.snapshot()}",
+                )
+                return
+            ledger.pass_row(
+                "Ctrl+C stops the player",
+                "'player stopped (terminated)' — SIGINT exited without `off`",
+            )
+            try:
+                player.wait(timeout=10)
+                ledger.pass_row(
+                    "the Ctrl+C'd player is reaped", f"exit {player.returncode}"
+                )
+            except subprocess.TimeoutExpired:
+                ledger.fail_row(
+                    "the Ctrl+C'd player is reaped",
+                    f"still running 10 s after SIGINT — live state: {_player_diag()}",
+                )
+        finally:
+            if player.poll() is None:
+                player.terminate()
+                try:
+                    player.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    player.kill()
+                    player.wait(timeout=10)

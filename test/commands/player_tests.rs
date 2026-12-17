@@ -25,6 +25,32 @@ fn an_open_gate_with_our_own_pid_keeps_playing() {
     assert_eq!(exit_verdict(1, 42, 42), None);
 }
 
+#[test]
+fn the_termination_signals_exit_outright() {
+    // Ctrl+C's lane (night-masterclass-4): SIGINT and SIGTERM exit
+    // regardless of the control map — the terminal's own stop must
+    // never depend on it. The old anonymous byte read the map alone
+    // after every wake; for SIGINT the map still held gate=1 and our
+    // own pid, the verdict answered None, and Ctrl+C exited nothing.
+    assert!(
+        wake_is_termination(&[libc::SIGINT as u8]),
+        "SIGINT terminates outright"
+    );
+    assert!(
+        wake_is_termination(&[libc::SIGTERM as u8]),
+        "SIGTERM terminates outright"
+    );
+    assert!(
+        wake_is_termination(&[libc::SIGUSR1 as u8, libc::SIGINT as u8]),
+        "a SIGINT queued behind off's bell still terminates"
+    );
+    assert!(
+        !wake_is_termination(&[libc::SIGUSR1 as u8]),
+        "off's bell alone is only a bell — the map is the authority"
+    );
+    assert!(!wake_is_termination(&[]), "an empty wake is spurious");
+}
+
 // The miri admission law (scripts/lib/miri.sh): this test probes the
 // process table through kill(2) - a foreign libc function the
 // interpreter cannot run. It keeps running natively in every other

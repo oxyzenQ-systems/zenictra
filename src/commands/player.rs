@@ -107,6 +107,22 @@ pub fn exit_verdict(gate: u32, pid_slot: u32, my_pid: u32) -> Option<ExitReason>
     None
 }
 
+/// The wake bytes' verdict: a termination signal — SIGINT, the
+/// terminal's own Ctrl+C, or SIGTERM — exits OUTRIGHT, never mind
+/// the control map; every other wake byte is off's bell (SIGUSR1),
+/// and there the map is the authority (a bare bell with the gate
+/// open is a spurious wake). Pure so the suite pins the law.
+///
+/// The byte used to be anonymous: every wake drained one byte and
+/// read the map alone, and for SIGINT the map still held gate=1 with
+/// our own pid — the verdict answered None and the loop ran on. The
+/// owner had to open a second terminal for `off`, whose SIGUSR1
+/// worked only because `off` flips the gate BEFORE it rings the
+/// bell. The signal's number is the byte now (night-masterclass-4).
+pub fn wake_is_termination(wake_bytes: &[u8]) -> bool {
+    wake_bytes.contains(&(libc::SIGINT as u8)) || wake_bytes.contains(&(libc::SIGTERM as u8))
+}
+
 /// The signal wake lane: a pipe the handler writes one byte into.
 /// Built before the handlers install. The pipe OWNS its descriptors:
 /// storing the raw numbers (letting the OwnedFds close at new()'s
@@ -134,15 +150,18 @@ impl WakePipe {
 // async-signal-safe thing it needs.
 static WAKE_WRITE_FD: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(-1);
 
-extern "C" fn signal_handler(_sig: libc::c_int) {
+extern "C" fn signal_handler(sig: libc::c_int) {
     // SAFETY: write(2) is async-signal-safe; the fd is a live pipe
     // write end published below, and a full pipe (impossible — one
     // byte per signal with a 64 KiB pipe) would simply drop the byte
-    // while the poll still wakes on the earlier one.
+    // while the poll still wakes on the earlier one. The byte IS the
+    // signal's number: the loop reads it to tell the terminal's own
+    // stop (SIGINT/SIGTERM — exit outright) from off's bell
+    // (SIGUSR1 — the control map stays the authority there).
     unsafe {
         let fd = WAKE_WRITE_FD.load(std::sync::atomic::Ordering::Relaxed);
         if fd >= 0 {
-            let byte = 1u8;
+            let byte = sig as u8;
             let _ = libc::write(fd, &byte as *const u8 as *const libc::c_void, 1);
         }
     }
@@ -337,18 +356,23 @@ fn poll_loop(
                             .revents()
                             .is_some_and(|f| f.intersects(PollFlags::POLLIN))
                         {
-                            // Drain the wake byte, then read the control map —
-                            // the map is the authority, the signal is only the
-                            // bell.
+                            // Drain the wake bytes — each byte is the
+                            // signal's number. A termination signal
+                            // exits outright; off's bell defers to
+                            // the control map (the authority there).
                             let mut byte = [0u8; 8];
                             // SAFETY: a plain read(2) on the pipe read end
                             // this loop's caller owns.
-                            unsafe {
-                                let _ = libc::read(
+                            let n = unsafe {
+                                libc::read(
                                     wake.as_raw_fd(),
                                     byte.as_mut_ptr() as *mut libc::c_void,
                                     byte.len(),
-                                );
+                                )
+                            };
+                            let n = usize::try_from(n).unwrap_or(0).min(byte.len());
+                            if wake_is_termination(&byte[..n]) {
+                                return ExitReason::Terminated;
                             }
                             if let Some(reason) = read_verdict(control, my_pid) {
                                 return reason;
