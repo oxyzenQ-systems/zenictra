@@ -82,7 +82,7 @@ impl std::error::Error for BubbleError {}
 
 use super::font;
 use crate::config::{Config, Rgb};
-use crate::inject::BTN_LEFT;
+use crate::inject::{BTN_LEFT, BTN_RIGHT};
 
 /// The letter ink: near-white (alpha applied at paint time).
 const LETTER_INK: Rgb = Rgb {
@@ -241,7 +241,16 @@ fn paint_bubble(
             let gx0 = (size - glyph_w) / 2;
             let gy0 = (size - glyph_h) / 2;
             let in_glyph = lx >= gx0 && lx < gx0 + glyph_w && ly >= gy0 && ly < gy0 + glyph_h;
-            if in_glyph && let Some(glyph) = font::glyph(bubble.key) {
+            // The glyph: an arrow bubble carries its ARROW (the
+            // direction it moves a character — the direction is
+            // what the eye needs mid-game), a pointer bubble its
+            // trigger letter.
+            let glyph = if bubble.inject.is_arrow() {
+                Some(font::arrow_glyph(bubble.inject))
+            } else {
+                font::glyph(bubble.key)
+            };
+            if in_glyph && let Some(glyph) = glyph {
                 let col = ((lx - gx0) / glyph_scale) as u32;
                 let row = glyph[((ly - gy0) / glyph_scale) as usize];
                 if row & (1 << (font::GLYPH_W - 1 - col)) != 0 {
@@ -381,21 +390,29 @@ pub fn clamp_pos(x: i32, y: i32, width: i32, height: i32, size: i32) -> (i32, i3
 }
 
 /// The input region's rectangles, by mode — the pure half of the
-/// region law, pinned by the scene tests. Play mode is the EMPTY
-/// region (the empty `wl_region`: every click falls through to the
-/// windows below — `set_input_region(None)` would be the OPPOSITE,
-/// the whole surface accepting input). The edit mode is EXACTLY the
+/// region law, pinned by the scene tests. The edit mode is EXACTLY the
 /// bubbles' own boxes while NO bubble is carried (the presses on the
 /// bubbles arrive and the rest of the desktop stays clickable —
 /// editing never blocks the desktop, the owner's dynamic law),
 /// and the WHOLE output while one is carried mid-air (the owner's
 /// grab law: a carried bubble must never escape the cursor, even
 /// carried out past its own box — the whole-output region keeps
-/// every motion and the drop-click arriving on the surface). The
-/// mode branch lives here and only here — the first edit trip wrote
-/// the whole output on BOTH transitions and the play lane never
-/// regained its click-through (the one-way ratchet the live session
-/// hit: window switching stayed dead until the player died).
+/// every motion and the drop-click arriving on the surface).
+///
+/// The input region's pure law — every mode branch lives here and
+/// only here (the first edit trip wrote the whole output on BOTH
+/// transitions and the play lane never regained its click-through —
+/// the one-way ratchet the live session hit: window switching stayed
+/// dead until the player died).
+///
+/// Since night-masterzen-1 the PLAY mode carries the bubbles' RING
+/// DONUTS instead of nothing: the right-click edit gesture's lane
+/// ("3-4 right-clicks near a bubble" — the owner's ask). The centers
+/// and everything between the bubbles stay click-through, so every
+/// click the product itself injects (always at a bubble's center)
+/// and every app click outside a ring passes untouched. During a
+/// pass-through replay the region is EMPTY regardless of mode: the
+/// synthetic press must fall through to the app below.
 fn input_rects(
     edit_mode: bool,
     bubbles: &[crate::config::Bubble],
@@ -403,16 +420,47 @@ fn input_rects(
     width: i32,
     height: i32,
     carrying: bool,
+    pass_through: bool,
 ) -> Vec<(i32, i32, i32, i32)> {
+    if pass_through {
+        // The replay window: the overlay must not intercept the
+        // synthetic gesture it is replaying.
+        return Vec::new();
+    }
     match (edit_mode, carrying) {
-        // Play mode: click-through, always.
-        (false, _) => Vec::new(),
+        // Play mode: the rings only — the gesture's affordance.
+        (false, _) => ring_rects(bubbles, size),
         // Edit mode, bubble carried: the whole output is input — the
         // carry owns the pointer wherever it goes.
         (true, true) => vec![(0, 0, width.max(0), height.max(0))],
         // Edit mode, nothing carried: exactly the bubbles' boxes.
         (true, false) => bubbles.iter().map(|b| (b.x, b.y, size, size)).collect(),
     }
+}
+
+/// One bubble's interactive ring, as four thin rects forming a
+/// donut: the outer `size` square minus the inner hole. The band is
+/// a quarter of the bubble (12 px on the default 48) — wide enough
+/// to click by hand, thin enough that a chess piece grab aimed at
+/// the board between two bubbles never lands on it. Pure, pinned by
+/// the scene tests.
+fn ring_rects(bubbles: &[crate::config::Bubble], size: i32) -> Vec<(i32, i32, i32, i32)> {
+    let band = size / 4;
+    let inner = (size - 2 * band).max(0);
+    let mut rects = Vec::with_capacity(bubbles.len() * 4);
+    for b in bubbles {
+        if band <= 0 || inner <= 0 {
+            // Degenerate sizes: no ring, fully click-through (the
+            // honest fallback for a config the ranges already
+            // refuse).
+            continue;
+        }
+        rects.push((b.x, b.y, size, band));
+        rects.push((b.x, b.y + size - band, size, band));
+        rects.push((b.x, b.y + band, band, inner));
+        rects.push((b.x + size - band, b.y + band, band, inner));
+    }
+    rects
 }
 
 /// The click law's center: the bubble is a circle of `size` px; the
@@ -581,6 +629,45 @@ impl Scene {
             return Some(carry.key);
         }
         self.state.selected
+    }
+
+    /// Take the edit gesture's verdict (night-masterzen-1): true
+    /// exactly once when three right-presses landed inside the
+    /// gesture window. The player's loop top drains it and runs the
+    /// mode toggle — the scene never flips the mode itself.
+    pub fn take_edit_toggle(&mut self) -> bool {
+        std::mem::take(&mut self.state.edit_toggle_pending)
+    }
+
+    /// Take the pending play-mode pointer replays (the pass-through
+    /// lane). The player executes them on the injector: a Press
+    /// first calls [`Scene::begin_pass_through`], a Release ends
+    /// with [`Scene::end_pass_through`].
+    pub fn take_pointer_replays(&mut self) -> Vec<PointerReplay> {
+        std::mem::take(&mut self.state.pointer_replays)
+    }
+
+    /// Empty the input region for a replay press (the synthetic
+    /// gesture must fall through to the app below). The real
+    /// gesture's implicit grab keeps delivering its events here
+    /// regardless — Wayland routes the held button's motion and
+    /// release to the surface that saw the press.
+    pub fn begin_pass_through(&mut self) -> Result<(), BubbleError> {
+        if self.state.pass_through {
+            return Ok(());
+        }
+        self.state.pass_through = true;
+        self.state.apply_input_region()
+    }
+
+    /// End the pass-through window: the rings (or the edit boxes)
+    /// come back.
+    pub fn end_pass_through(&mut self) -> Result<(), BubbleError> {
+        if !self.state.pass_through {
+            return Ok(());
+        }
+        self.state.pass_through = false;
+        self.state.apply_input_region()
     }
 
     /// Settle a carry without dropping it elsewhere: the carried
@@ -766,8 +853,9 @@ struct SceneState {
     /// bubble is pressed, the empty scene is pressed, or the mode
     /// ends — there is no clock on it.
     selected: Option<char>,
-    /// The pointer's last known position (edit mode only — play mode
-    /// receives no pointer events by construction).
+    /// The pointer's last known position. Play mode receives ring
+    /// events since night-masterzen-1 (the gesture lane) — not only
+    /// the edit mode's carries.
     pointer: Option<(f64, f64)>,
     /// True once the seat's capability event advertised a pointer and
     /// the pointer object was bound. The capability may re-announce;
@@ -779,6 +867,74 @@ struct SceneState {
     /// The hidden flag (the buffer detaches; presentation stops).
     hidden: bool,
     style: SceneStyle,
+    /// The right-click cadence's press times, ms since the scene's
+    /// clock started (the edit gesture, night-masterzen-1 — the
+    /// owner's ask: three right-clicks near a bubble, no terminal,
+    /// no key).
+    right_presses: std::collections::VecDeque<u64>,
+    /// The cadence's verdict, waiting for the player's loop top (the
+    /// scene cannot toggle the mode itself — the session owns it).
+    edit_toggle_pending: bool,
+    /// The play-mode pass-through replays, waiting for the player
+    /// (the scene does not own the injector). A real gesture that
+    /// landed on a ring is replayed on the virtual pointer so the
+    /// app below receives it.
+    pointer_replays: Vec<PointerReplay>,
+    /// True between a replayed press and its release — the motions
+    /// in that window ride the replay too (the implicit grab keeps
+    /// delivering them here).
+    replaying: bool,
+    /// True while the player empties the input region for a replay
+    /// press (the synthetic press must fall through to the app
+    /// below). The flag feeds [`input_rects`]; the player restores
+    /// it on the release.
+    pass_through: bool,
+    /// The scene's own clock, the cadence window's timebase.
+    clock: std::time::Instant,
+}
+
+/// One play-mode pointer replay (night-masterzen-1): the pass-through
+/// lane. A real gesture that landed on a bubble's ring is replayed on
+/// the virtual pointer while the overlay's input region is
+/// temporarily empty — the app below receives the click (or the
+/// drag, motion for motion) it aimed at, ~15 ms later.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum PointerReplay {
+    /// The button went down at (x, y): region empties, then the
+    /// synthetic press.
+    Press(i32, i32),
+    /// The pointer moved while the button was down: the synthetic
+    /// walk (the same pure aim the drag law rides).
+    Motion(i32, i32),
+    /// The button came up: the synthetic release, then the region
+    /// returns.
+    Release,
+}
+
+/// The edit gesture's window, whole milliseconds (night-masterzen-1,
+/// the owner's ask: "3-4 right-clicks near a bubble"). Three presses
+/// inside this window toggle the mode.
+pub const GESTURE_WINDOW_MS: u64 = 1500;
+/// The edit gesture's press count.
+pub const GESTURE_CLICKS: usize = 3;
+
+/// The edit gesture's pure law: push the fresh right-press time,
+/// drop the entries older than the window, and fire exactly when the
+/// count reaches [`GESTURE_CLICKS`] — firing clears the list, so the
+/// fourth click of a happy hand never double-toggles. Pure over the
+/// press list and the clock's reading, pinned by the scene tests.
+pub fn right_cadence(presses: &mut std::collections::VecDeque<u64>, now_ms: u64) -> bool {
+    while let Some(&first) = presses.front()
+        && now_ms.saturating_sub(first) > GESTURE_WINDOW_MS
+    {
+        presses.pop_front();
+    }
+    presses.push_back(now_ms);
+    if presses.len() >= GESTURE_CLICKS {
+        presses.clear();
+        return true;
+    }
+    false
 }
 
 /// A memfd-backed, mmap-ed ARGB8888 pixel buffer shared with the
@@ -961,6 +1117,12 @@ impl SceneState {
             edit_mode: false,
             hidden: false,
             style,
+            right_presses: std::collections::VecDeque::new(),
+            edit_toggle_pending: false,
+            pointer_replays: Vec::new(),
+            replaying: false,
+            pass_through: false,
+            clock: std::time::Instant::now(),
         })
     }
 
@@ -980,6 +1142,7 @@ impl SceneState {
             self.width,
             self.height,
             self.carry.is_some(),
+            self.pass_through,
         ) {
             region.add(x, y, w, h);
         }
@@ -1252,6 +1415,15 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 ..
             } => {
                 state.pointer = Some((surface_x, surface_y));
+                // The play-mode pass-through replay walk: a gesture
+                // that started on a ring replays its motions on the
+                // virtual pointer too (the implicit grab delivers
+                // every motion of the held button here).
+                if !state.edit_mode && state.replaying {
+                    state
+                        .pointer_replays
+                        .push(PointerReplay::Motion(surface_x as i32, surface_y as i32));
+                }
                 // The carry lane: while a bubble is carried, every
                 // motion moves it by the grab offset (under the
                 // implicit grab the compositor delivers every motion
@@ -1268,7 +1440,50 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 state: button_state,
                 ..
             } => {
+                // The edit gesture rides the RIGHT button
+                // (night-masterzen-1, the owner's ask: three
+                // right-clicks near a bubble, in either mode — the
+                // play mode's rings carry it, the edit mode's boxes
+                // include them). The pure cadence law decides.
+                if button == BTN_RIGHT as u32 {
+                    if matches!(
+                        button_state,
+                        wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)
+                    ) && right_cadence(
+                        &mut state.right_presses,
+                        state.clock.elapsed().as_millis() as u64,
+                    ) {
+                        state.edit_toggle_pending = true;
+                    }
+                    return;
+                }
                 if button != BTN_LEFT as u32 {
+                    return;
+                }
+                // Play mode: the pass-through lane. A left gesture
+                // that landed on a ring is replayed on the virtual
+                // pointer (the player drains the queue and empties
+                // the input region for the synthetic press), so the
+                // app below receives the click or drag it aimed at
+                // — a ring is an affordance, never a dead pixel.
+                if !state.edit_mode {
+                    match button_state {
+                        wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed) => {
+                            if let Some((sx, sy)) = state.pointer {
+                                state.replaying = true;
+                                state
+                                    .pointer_replays
+                                    .push(PointerReplay::Press(sx as i32, sy as i32));
+                            }
+                        }
+                        wayland_client::WEnum::Value(wl_pointer::ButtonState::Released)
+                            if state.replaying =>
+                        {
+                            state.replaying = false;
+                            state.pointer_replays.push(PointerReplay::Release);
+                        }
+                        _ => {}
+                    }
                     return;
                 }
                 match button_state {

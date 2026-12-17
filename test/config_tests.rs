@@ -71,6 +71,56 @@ fn round_trips_through_the_writer() {
 }
 
 #[test]
+fn the_inject_lane_parses_and_round_trips() {
+    // night-masterzen-1: the arrow bubbles. A bubble without the
+    // line stays a pointer bubble (every existing config is valid);
+    // the four arrows parse; the writer stays silent about the
+    // pointer default and spells the arrows back.
+    let plain = Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n")
+        .expect("a bubble without inject parses");
+    assert_eq!(plain.bubbles[0].inject, BubbleInject::Pointer);
+
+    let arrows = Config::parse(
+        "[[bubbles]]\nkey = \"w\"\nx = 1\ny = 2\nmode = \"hold\"\ninject = \"up\"\n\n\
+         [[bubbles]]\nkey = \"d\"\nx = 3\ny = 4\nmode = \"hold\"\ninject = \"right\"\n",
+    )
+    .expect("the arrow spellings parse");
+    assert_eq!(arrows.bubbles[0].inject, BubbleInject::ArrowUp);
+    assert_eq!(arrows.bubbles[1].inject, BubbleInject::ArrowRight);
+    assert!(arrows.bubbles[0].inject.is_arrow());
+    assert!(arrows.bubbles[1].inject.is_arrow());
+    assert!(!plain.bubbles[0].inject.is_arrow());
+
+    let text = arrows.to_toml();
+    assert!(
+        text.contains("inject = \"up\"\n") && text.contains("inject = \"right\"\n"),
+        "the writer spells the arrow lines"
+    );
+    assert!(
+        !Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\ninject = \"pointer\"\n")
+            .expect("the explicit pointer spelling parses")
+            .bubbles[0]
+            .inject
+            .is_arrow(),
+        "the explicit default is still the pointer"
+    );
+    let again = Config::parse(&text).expect("the written arrows parse");
+    assert_eq!(arrows, again, "the arrow lane round-trips");
+}
+
+#[test]
+fn the_inject_lane_refuses_unknown_spellings() {
+    let e = Config::parse(
+        "[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\nmode = \"hold\"\ninject = \"sideways\"\n",
+    )
+    .expect_err("sideways is not a direction");
+    assert!(
+        e.to_string().contains("sideways"),
+        "the refusal names the bad spelling: {e}"
+    );
+}
+
+#[test]
 fn uppercase_keys_normalize_to_lowercase() {
     let config =
         Config::parse("[[bubbles]]\nkey = \"A\"\nx = 1\ny = 2\n").expect("uppercase parses");

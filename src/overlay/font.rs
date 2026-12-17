@@ -34,6 +34,28 @@ pub fn glyph(c: char) -> Option<[u8; 7]> {
     Some(GLYPHS[index])
 }
 
+/// The arrow bubbles' own ink (night-masterzen-1): the four
+/// directions, the same 5x7 domain the letter glyphs live in
+/// (MSB left, low 5 bits per row). A separate table — the letter
+/// laws (the Kani glyph proofs, the case tables) stay untouched.
+pub fn arrow_glyph(inject: crate::config::BubbleInject) -> [u8; 7] {
+    use crate::config::BubbleInject as B;
+    match inject {
+        B::Pointer | B::ArrowUp => [
+            0b00100, 0b01110, 0b10101, 0b00100, 0b00100, 0b00100, 0b00100,
+        ],
+        B::ArrowDown => [
+            0b00100, 0b00100, 0b00100, 0b00100, 0b10101, 0b01110, 0b00100,
+        ],
+        B::ArrowLeft => [
+            0b00100, 0b01000, 0b10000, 0b11111, 0b10000, 0b01000, 0b00100,
+        ],
+        B::ArrowRight => [
+            0b00100, 0b00010, 0b00001, 0b11111, 0b00001, 0b00010, 0b00100,
+        ],
+    }
+}
+
 /// The 26 UPPERCASE glyphs, row-major, MSB left, low 5 bits per row.
 const GLYPHS: [[u8; 7]; 26] = [
     // A

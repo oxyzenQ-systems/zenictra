@@ -53,6 +53,22 @@ pub const ABS_X: u16 = 0x00;
 pub const ABS_Y: u16 = 0x01;
 /// BTN_LEFT — the button every bubble presses (0x110).
 pub const BTN_LEFT: u16 = 0x110;
+/// BTN_RIGHT (0x111) — the right button, observed by the OVERLAY's
+/// own pointer lane since night-masterzen-1 (the edit gesture: three
+/// right-clicks on a bubble's ring). The tap's kernel filter never
+/// sees pointer buttons — this constant names the Wayland wire code
+/// the scene's pointer events carry.
+pub const BTN_RIGHT: u16 = 0x111;
+/// KEY_UP (103) — the first arrow key the device carries since
+/// night-masterzen-1 (the arrow-bubble lane: a hold bubble whose
+/// keydown holds a real arrow key, so a game character moves).
+pub const KEY_UP: u16 = 103;
+/// KEY_DOWN (108) — linux/input-event-codes.h.
+pub const KEY_DOWN: u16 = 108;
+/// KEY_LEFT (105) — linux/input-event-codes.h.
+pub const KEY_LEFT: u16 = 105;
+/// KEY_RIGHT (106) — linux/input-event-codes.h.
+pub const KEY_RIGHT: u16 = 106;
 
 // The uinput request numbers (linux/uinput.h). The libc crate does
 // not export these on every target, so the stable ABI values are
@@ -200,11 +216,18 @@ pub const CLICK_HOLD_MS: u64 = 40;
 
 /// The virtual pointer: one uinput device, created at session start,
 /// destroyed on drop. Single-threaded by contract — the player's
-/// event loop is the only caller.
+/// event loop is the only caller. Since night-masterzen-1 the device
+/// carries the four arrow keys beside the axes and the button: the
+/// arrow-bubble lane injects real key events (an FPS character
+/// walks), and the button/axes stay the click lane.
 pub struct Injector {
     fd: OwnedFd,
     max_x: i32,
     max_y: i32,
+    /// The last position a move frame wrote, for the grab-jitter law
+    /// ([`Injector::press`]). Interior mutability because every
+    /// write entry takes `&self` (the single-threaded contract).
+    last: std::cell::Cell<(i32, i32)>,
 }
 
 impl Injector {
@@ -228,11 +251,23 @@ impl Injector {
         }
         // SAFETY: the fd is valid (checked above) and owned from here.
         let fd = unsafe { OwnedFd::from_raw_fd(fd) };
-        let injector = Self { fd, max_x, max_y };
+        let injector = Self {
+            fd,
+            max_x,
+            max_y,
+            // The sentinel: no move has landed yet, so the first
+            // press can never be a no-op motion.
+            last: std::cell::Cell::new((i32::MIN, i32::MIN)),
+        };
         injector.set_bit(UI_SET_EVBIT, EV_SYN as u64)?;
         injector.set_bit(UI_SET_EVBIT, EV_KEY as u64)?;
         injector.set_bit(UI_SET_EVBIT, EV_ABS as u64)?;
         injector.set_bit(UI_SET_KEYBIT, BTN_LEFT as u64)?;
+        // The arrow keys (the arrow-bubble lane, night-masterzen-1).
+        injector.set_bit(UI_SET_KEYBIT, KEY_UP as u64)?;
+        injector.set_bit(UI_SET_KEYBIT, KEY_DOWN as u64)?;
+        injector.set_bit(UI_SET_KEYBIT, KEY_LEFT as u64)?;
+        injector.set_bit(UI_SET_KEYBIT, KEY_RIGHT as u64)?;
         injector.set_bit(UI_SET_ABSBIT, ABS_X as u64)?;
         injector.set_bit(UI_SET_ABSBIT, ABS_Y as u64)?;
         injector.commit_setup(max_x, max_y)?;
@@ -411,6 +446,7 @@ impl Injector {
     /// position (new X, old Y) and every window along that corner a
     /// hover it never asked for.
     fn move_to(&self, x: i32, y: i32) -> Result<(), InjectError> {
+        self.last.set((x, y));
         self.emit_frame(&[
             encode_event(EV_ABS, ABS_X, x),
             encode_event(EV_ABS, ABS_Y, y),
@@ -452,10 +488,51 @@ impl Injector {
     /// Hold mode, down half: move, settle and press. The matching
     /// [`Injector::release`] closes it (the owner's key hold is the
     /// pause).
+    ///
+    /// The grab-jitter law (night-masterzen-1, the owner's
+    /// chess report): a press at the pointer's CURRENT position
+    /// would carry no motion of its own — the kernel's input core
+    /// drops a no-op axis write — leaving a button-down with no
+    /// fresh pointermove since the last button-up. That is the wire
+    /// shape a human never produces, and it is the shape that stuck
+    /// the owner's reverse drag: the second grab at the same square
+    /// refused to move until the real mouse stirred the hover. So a
+    /// same-position grab jitters one pixel and back first — the
+    /// settle a human hand always makes — guaranteeing two
+    /// forwarded motion frames ahead of the down.
     pub fn press(&self, x: i32, y: i32) -> Result<(), InjectError> {
         self.check(x, y)?;
+        if self.last.get() == (x, y) {
+            // One axis moved and moved back is enough; X is the
+            // choice. x == 0 jitters UP instead (a clipped write on
+            // a one-pixel axis self-heals as a dropped no-op).
+            let jx = if x > 0 { x - 1 } else { x + 1 };
+            self.move_to(jx, y)?;
+            Self::pause(AIM_SETTLE_MS);
+        }
         self.aim(x, y)?;
         self.emit(EV_KEY, BTN_LEFT, 1)
+    }
+
+    /// The arrow-key lane, down half (night-masterzen-1): hold a real
+    /// key — the four arrows the device carries. Unlike the button,
+    /// keys are independent: two held arrows walk a diagonal, which
+    /// is exactly what an FPS needs.
+    pub fn press_key(&self, code: u16) -> Result<(), InjectError> {
+        self.emit(EV_KEY, code, 1)
+    }
+
+    /// The arrow-key lane, up half.
+    pub fn release_key(&self, code: u16) -> Result<(), InjectError> {
+        self.emit(EV_KEY, code, 0)
+    }
+
+    /// The arrow-key lane, tap mode: press, hold for the click
+    /// schedule's hold pause, release — the key twin of [`Injector::tap`].
+    pub fn tap_key(&self, code: u16) -> Result<(), InjectError> {
+        self.press_key(code)?;
+        Self::pause(CLICK_HOLD_MS);
+        self.release_key(code)
     }
 
     /// Hold mode, up half: release the button.

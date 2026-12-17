@@ -34,6 +34,7 @@ fn bubble(key: char, x: i32, y: i32) -> Bubble {
         x,
         y,
         mode: BubbleMode::Hold,
+        inject: crate::config::BubbleInject::Pointer,
     }
 }
 
@@ -257,15 +258,50 @@ fn clamp_pos_keeps_bubbles_on_screen() {
 // except for the one bubble in hand.
 
 #[test]
-fn the_play_region_is_empty() {
+fn the_play_region_is_the_bubbles_rings() {
+    // night-masterzen-1: the play mode carries the RING DONUTS — the
+    // right-click edit gesture's lane — instead of nothing. The
+    // donut is the outer quarter-band: four thin rects around an
+    // empty center, so a click aimed at a bubble's CENTER (every
+    // click the product injects) still falls through.
     let bubbles = [bubble('a', 10, 20), bubble('b', 100, 200)];
+    assert_eq!(
+        input_rects(false, &bubbles, 48, 1280, 720, false, false),
+        vec![
+            // 'a': the donut — band 12, inner 24.
+            (10, 20, 48, 12),
+            (10, 56, 48, 12),
+            (10, 32, 12, 24),
+            (46, 32, 12, 24),
+            // 'b': the same shape at its home.
+            (100, 200, 48, 12),
+            (100, 236, 48, 12),
+            (100, 212, 12, 24),
+            (136, 212, 12, 24),
+        ],
+        "play mode: the rings only — the gesture's affordance, every \
+         center still click-through"
+    );
+    assert_eq!(
+        input_rects(false, &[], 48, 1280, 720, true, false),
+        Vec::<(i32, i32, i32, i32)>::new(),
+        "no bubbles, no rings — nothing to intercept"
+    );
+}
+
+#[test]
+fn the_pass_through_replay_empties_the_region() {
+    // The replay window: while the player replays a real gesture that
+    // landed on a ring, the region is EMPTY regardless of mode — the
+    // synthetic press must fall through to the app below.
+    let bubbles = [bubble('a', 10, 20)];
     assert!(
-        input_rects(false, &bubbles, 48, 1280, 720, false).is_empty(),
-        "play mode: every click falls through — the empty region"
+        input_rects(false, &bubbles, 48, 1280, 720, false, true).is_empty(),
+        "play mode, replaying: empty — the synthetic press falls through"
     );
     assert!(
-        input_rects(false, &bubbles, 48, 1280, 720, true).is_empty(),
-        "play mode ignores the carry state — the carry only exists in edit mode"
+        input_rects(true, &bubbles, 48, 1280, 720, true, true).is_empty(),
+        "even a carried bubble's whole-output region yields to the replay"
     );
 }
 
@@ -273,13 +309,13 @@ fn the_play_region_is_empty() {
 fn the_edit_region_is_exactly_the_bubbles() {
     let bubbles = [bubble('a', 10, 20), bubble('b', 100, 200)];
     assert_eq!(
-        input_rects(true, &bubbles, 48, 1280, 720, false),
+        input_rects(true, &bubbles, 48, 1280, 720, false, false),
         vec![(10, 20, 48, 48), (100, 200, 48, 48)],
         "edit mode, nothing carried: the bubbles' own boxes, nothing \
          else — the rest of the screen stays with the windows below"
     );
     assert_eq!(
-        input_rects(true, &[], 48, 1280, 720, false),
+        input_rects(true, &[], 48, 1280, 720, false, false),
         Vec::<(i32, i32, i32, i32)>::new(),
         "no bubbles, no input region — even the edit mode stays \
          click-through"
@@ -290,10 +326,44 @@ fn the_edit_region_is_exactly_the_bubbles() {
 fn the_carry_region_is_the_whole_output() {
     let bubbles = [bubble('a', 10, 20)];
     assert_eq!(
-        input_rects(true, &bubbles, 48, 1280, 720, true),
+        input_rects(true, &bubbles, 48, 1280, 720, true, false),
         vec![(0, 0, 1280, 720)],
         "a carried bubble owns the whole output's input — it follows \
          the cursor wherever the pointer goes, never escapes"
+    );
+}
+
+#[test]
+fn the_right_cadence_fires_on_three_presses_inside_the_window() {
+    // The edit gesture's pure law (night-masterzen-1): three right
+    // presses inside GESTURE_WINDOW_MS toggle, the firing clears the
+    // list (a happy fourth click never double-toggles), and presses
+    // older than the window drop.
+    let mut presses = std::collections::VecDeque::new();
+    assert!(
+        !right_cadence(&mut presses, 0),
+        "one press is not a gesture"
+    );
+    assert!(!right_cadence(&mut presses, 400), "two presses: not yet");
+    assert!(
+        right_cadence(&mut presses, 800),
+        "three presses inside the window: the gesture fires"
+    );
+    assert!(
+        !right_cadence(&mut presses, 900),
+        "the firing cleared the list — a fourth press starts over"
+    );
+    // The window: a press older than GESTURE_WINDOW_MS drops.
+    let mut slow = std::collections::VecDeque::new();
+    assert!(!right_cadence(&mut slow, 0));
+    assert!(!right_cadence(&mut slow, GESTURE_WINDOW_MS + 10));
+    assert!(
+        !right_cadence(&mut slow, GESTURE_WINDOW_MS + 20),
+        "the first press aged out — two fresh presses are not a gesture"
+    );
+    assert!(
+        right_cadence(&mut slow, GESTURE_WINDOW_MS + 30),
+        "a third inside the window fires"
     );
 }
 

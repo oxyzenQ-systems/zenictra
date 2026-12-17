@@ -171,6 +171,67 @@ impl fmt::Display for BubbleMode {
     }
 }
 
+/// What a key press injects at the bubble (night-masterzen-1). The
+/// original lane is the pointer click; the arrow bubbles inject real
+/// KEY_UP/DOWN/LEFT/RIGHT events instead — a hold arrow bubble
+/// holds the arrow down while its key is held, which is how an FPS
+/// character walks without touching the mouse.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BubbleInject {
+    /// The click at the bubble's coordinates (the default; a bubble
+    /// without an `inject` line is a pointer bubble).
+    Pointer,
+    /// Inject KEY_UP.
+    ArrowUp,
+    /// Inject KEY_DOWN.
+    ArrowDown,
+    /// Inject KEY_LEFT.
+    ArrowLeft,
+    /// Inject KEY_RIGHT.
+    ArrowRight,
+}
+
+impl BubbleInject {
+    /// The file spelling.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            BubbleInject::Pointer => "pointer",
+            BubbleInject::ArrowUp => "up",
+            BubbleInject::ArrowDown => "down",
+            BubbleInject::ArrowLeft => "left",
+            BubbleInject::ArrowRight => "right",
+        }
+    }
+
+    /// True for the four arrow spellings (the renderer and the
+    /// player's inject lane branch on this).
+    pub fn is_arrow(self) -> bool {
+        !matches!(self, BubbleInject::Pointer)
+    }
+
+    /// Parse the file spelling. Unknown words are refused with the
+    /// five legal spellings named.
+    pub fn parse(text: &str) -> Result<Self, String> {
+        match text {
+            "pointer" => Ok(BubbleInject::Pointer),
+            "up" => Ok(BubbleInject::ArrowUp),
+            "down" => Ok(BubbleInject::ArrowDown),
+            "left" => Ok(BubbleInject::ArrowLeft),
+            "right" => Ok(BubbleInject::ArrowRight),
+            _ => Err(format!(
+                "`{text}` — a bubble injects \"pointer\", \"up\", \"down\", \"left\" or \
+                 \"right\""
+            )),
+        }
+    }
+}
+
+impl fmt::Display for BubbleInject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
 /// The `[global]` table — the look every bubble shares.
 #[derive(Debug, Clone, PartialEq)]
 pub struct GlobalStyle {
@@ -197,6 +258,9 @@ pub struct Bubble {
     pub y: i32,
     /// What the key press does there.
     pub mode: BubbleMode,
+    /// What the key press injects (night-masterzen-1): the pointer
+    /// click, or one of the four arrow keys.
+    pub inject: BubbleInject,
 }
 
 /// The whole configuration: one `[global]` table plus the bubble
@@ -309,6 +373,9 @@ impl Config {
                     x: 0,
                     y: 0,
                     mode: BubbleMode::Tap,
+                    // A bubble without an `inject` line is a pointer
+                    // bubble — every existing config stays valid.
+                    inject: BubbleInject::Pointer,
                 });
                 section = Section::Bubble;
                 continue;
@@ -423,10 +490,18 @@ impl Config {
                             bubble.mode = BubbleMode::parse(&s).map_err(|e| err(line_no, &e))?;
                             seen_in_pending[3] = true;
                         }
+                        "inject" => {
+                            // Optional by design (night-masterzen-1):
+                            // no seen bit — a bubble without the line
+                            // is a pointer bubble.
+                            let s = expect_string(value_text, line_no)?;
+                            bubble.inject =
+                                BubbleInject::parse(&s).map_err(|e| err(line_no, &e))?;
+                        }
                         other => {
                             return Err(err(
                                 line_no,
-                                &format!("`{other}` — [[bubbles]] names key, x, y, mode"),
+                                &format!("`{other}` — [[bubbles]] names key, x, y, mode, inject"),
                             ));
                         }
                     }
@@ -541,6 +616,11 @@ impl Config {
             out.push_str(&format!("x = {}\n", bubble.x));
             out.push_str(&format!("y = {}\n", bubble.y));
             out.push_str(&format!("mode = \"{}\"\n", bubble.mode.as_str()));
+            // The pointer default stays silent: old files never see a
+            // new line, and the arrow lines are the only novelty.
+            if bubble.inject.is_arrow() {
+                out.push_str(&format!("inject = \"{}\"\n", bubble.inject.as_str()));
+            }
         }
         out
     }
@@ -604,9 +684,12 @@ impl Config {
 
     /// The default layout — the movement square the first run
     /// plants: W/A/S/D hold bubbles on the left side of the screen,
-    /// where a game's movement controls usually live. The owner
-    /// drags them to their real homes (and the drag-save writes the
-    /// result back).
+    /// where a game's movement controls usually live. Since
+    /// night-masterzen-1 each holds its matching ARROW key (the
+    /// FPS movement pad: press-and-hold `w` and the character walks
+    /// up — no mouse in the loop); a pointer bubble is one deleted
+    /// `inject` line away. The owner drags them to their real homes
+    /// (and the drag-save writes the result back).
     pub fn default_config() -> Self {
         Self {
             global: GlobalStyle {
@@ -621,24 +704,28 @@ impl Config {
                     x: 120,
                     y: 560,
                     mode: BubbleMode::Hold,
+                    inject: BubbleInject::ArrowUp,
                 },
                 Bubble {
                     key: 'a',
                     x: 120,
                     y: 720,
                     mode: BubbleMode::Hold,
+                    inject: BubbleInject::ArrowLeft,
                 },
                 Bubble {
                     key: 's',
                     x: 230,
                     y: 720,
                     mode: BubbleMode::Hold,
+                    inject: BubbleInject::ArrowDown,
                 },
                 Bubble {
                     key: 'd',
                     x: 230,
                     y: 560,
                     mode: BubbleMode::Hold,
+                    inject: BubbleInject::ArrowRight,
                 },
             ],
         }

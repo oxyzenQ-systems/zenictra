@@ -43,7 +43,7 @@
 //! stays harmless. Plan the bubbles accordingly — the honest limit of
 //! one virtual mouse.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write as _;
 use std::os::fd::{AsFd as _, AsRawFd as _, BorrowedFd};
 
@@ -232,6 +232,7 @@ pub fn run(
         config,
         edit_mode: false,
         held: BTreeSet::new(),
+        held_arrows: BTreeMap::new(),
     };
     let Some(pipe) = WakePipe::new() else {
         // A pipe(2) refusal is an exotic sandbox. The player still
@@ -260,7 +261,7 @@ pub fn run(
 
 /// The player's live state, bundled: the lanes it drives (scene,
 /// injector, config) and the session-local bookkeeping (the edit
-/// flag, the held hold-keys).
+/// flag, the held hold-keys, the held arrow keys).
 struct Session<'a> {
     scene: &'a mut Scene,
     injector: &'a Injector,
@@ -271,6 +272,11 @@ struct Session<'a> {
     /// The held hold-keys — the one-button law's bookkeeping (the
     /// virtual button lifts when the LAST held key lifts).
     held: BTreeSet<char>,
+    /// The held arrow keys (night-masterzen-1): the letter key that
+    /// holds each arrow, mapped to its key code. Unlike the button,
+    /// arrow keys are independent — two held arrows walk a diagonal
+    /// — so the bookkeeping is per key, not a shared set.
+    held_arrows: BTreeMap<char, u16>,
 }
 
 /// Read the control plane and hand back the exit verdict, if any.
@@ -335,6 +341,46 @@ fn poll_loop(
         // The carry lane's output: every completed drop persists to
         // the config file (the ONLY write the player ever makes).
         persist_drops(session);
+
+        // The ring gesture's verdict (night-masterzen-1): three
+        // right-clicks on the bubbles' rings toggle the edit mode —
+        // the scene counts, the session toggles.
+        if session.scene.take_edit_toggle()
+            && let Err(e) = toggle_edit(session)
+        {
+            eprintln!("zenictra: the edit toggle errored: {e}");
+            return ExitReason::DisplayGone;
+        }
+
+        // The pass-through lane: a real gesture that landed on a
+        // ring is replayed on the virtual pointer, the region empty
+        // for the press and back for the release — the app below
+        // receives the click or drag it aimed at.
+        for replay in session.scene.take_pointer_replays() {
+            match replay {
+                crate::overlay::scene::PointerReplay::Press(x, y) => {
+                    if let Err(e) = session.scene.begin_pass_through() {
+                        eprintln!("zenictra: the pass-through region failed: {e}");
+                    }
+                    if let Err(e) = session.injector.press(x, y) {
+                        eprintln!("zenictra: the pass-through press failed: {e}");
+                    }
+                }
+                crate::overlay::scene::PointerReplay::Motion(x, y) => {
+                    if let Err(e) = session.injector.aim(x, y) {
+                        eprintln!("zenictra: the pass-through walk failed: {e}");
+                    }
+                }
+                crate::overlay::scene::PointerReplay::Release => {
+                    if let Err(e) = session.injector.release() {
+                        eprintln!("zenictra: the pass-through release failed: {e}");
+                    }
+                    if let Err(e) = session.scene.end_pass_through() {
+                        eprintln!("zenictra: the region restore failed: {e}");
+                    }
+                }
+            }
+        }
 
         // The compositor's own state: a closed surface ends the
         // player (the scene cannot come back).
@@ -496,6 +542,21 @@ fn lane_for(edit_mode: bool, is_letter: bool, value: u32) -> KeyLane {
     KeyLane::Drift
 }
 
+/// The arrow a bubble injects, as the kernel's key code — `None` for
+/// a pointer bubble. Pure, the ABI translation living beside its
+/// lane (the config names the semantics, the injector's constants
+/// the codes).
+fn arrow_code(inject: crate::config::BubbleInject) -> Option<u16> {
+    use crate::config::BubbleInject as B;
+    match inject {
+        B::Pointer => None,
+        B::ArrowUp => Some(crate::inject::KEY_UP),
+        B::ArrowDown => Some(crate::inject::KEY_DOWN),
+        B::ArrowLeft => Some(crate::inject::KEY_LEFT),
+        B::ArrowRight => Some(crate::inject::KEY_RIGHT),
+    }
+}
+
 /// Toggle the edit mode — the SIGUSR2 lane `zenictra edit` rings
 /// (the owner's night-masterclass-5 law: the edit mode rides the
 /// terminal, not a key — F1 collided with every app that owns it,
@@ -524,7 +585,8 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
             "zenictra: edit mode — press a bubble to select it (green ring), press the \
              selected bubble and hold to drag it (release drops it), double-click also \
              attaches it to the cursor (the next click parks it), press a letter to \
-             rebind the selected bubble, `zenictra edit` saves and returns to play"
+             rebind the selected bubble, `zenictra edit` or three right-clicks on a \
+             ring saves and returns to play"
         );
         let _ = std::io::stdout().flush();
     }
@@ -538,6 +600,16 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
             eprintln!("zenictra: the hold release on entering edit failed: {e}");
         }
         session.held.clear();
+    }
+    if session.edit_mode && !session.held_arrows.is_empty() {
+        // The same law for the arrow keys: a stuck arrow would walk
+        // the character forever while the owner edits bubbles.
+        for (letter, code) in session.held_arrows.clone() {
+            if let Err(e) = session.injector.release_key(code) {
+                eprintln!("zenictra: the arrow release for '{letter}' failed: {e}");
+            }
+        }
+        session.held_arrows.clear();
     }
     if !session.edit_mode {
         // Leaving the edit mode is the settle lane: a bubble still
@@ -645,53 +717,83 @@ fn handle_key_event(
                 print!("{letter}");
                 let _ = std::io::stdout().flush();
                 if let Some(bubble) = session.config.bubble_for_key(letter) {
-                    let (cx, cy) = crate::overlay::scene::click_center(
-                        bubble.x,
-                        bubble.y,
-                        session.config.global.size_px,
-                    );
-                    let result = match bubble.mode {
-                        crate::config::BubbleMode::Tap => session.injector.tap(cx, cy),
-                        crate::config::BubbleMode::Hold if !session.held.is_empty() => {
-                            // The drag lane (the owner's
-                            // night-masterclass-5 chess ask): the
-                            // button is already down — another held
-                            // key owns it — so this keydown is a PURE
-                            // AIM. The pointer walks to this bubble
-                            // with the button held, and the raw evdev
-                            // shape stays a human drag: ONE down,
-                            // motions, ONE up. A second BTN_LEFT 1 on
-                            // the wire would hand the game engine a
-                            // double-down it can choke on.
-                            session.injector.aim(cx, cy).map(|()| {
-                                session.held.insert(letter);
-                            })
+                    if let Some(code) = arrow_code(bubble.inject) {
+                        // The arrow-bubble lane (night-masterzen-1): the
+                        // key press injects a real ARROW key, not a
+                        // click — the FPS movement pad. Keys are
+                        // independent (no one-button law): a hold arrow
+                        // rides its keydown, two held arrows walk a
+                        // diagonal.
+                        let result = match bubble.mode {
+                            crate::config::BubbleMode::Hold => {
+                                session.injector.press_key(code).map(|()| {
+                                    session.held_arrows.insert(letter, code);
+                                })
+                            }
+                            crate::config::BubbleMode::Tap => session.injector.tap_key(code),
+                        };
+                        if let Err(e) = result {
+                            // Not a shutdown lane: the write hiccup names
+                            // itself and the session continues.
+                            eprintln!("zenictra: the arrow key for '{letter}' failed: {e}");
                         }
-                        crate::config::BubbleMode::Hold => {
-                            session.injector.press(cx, cy).map(|()| {
-                                session.held.insert(letter);
-                            })
+                    } else {
+                        let (cx, cy) = crate::overlay::scene::click_center(
+                            bubble.x,
+                            bubble.y,
+                            session.config.global.size_px,
+                        );
+                        let result = match bubble.mode {
+                            crate::config::BubbleMode::Tap => session.injector.tap(cx, cy),
+                            crate::config::BubbleMode::Hold if !session.held.is_empty() => {
+                                // The drag lane (the owner's
+                                // night-masterclass-5 chess ask): the
+                                // button is already down — another held
+                                // key owns it — so this keydown is a PURE
+                                // AIM. The pointer walks to this bubble
+                                // with the button held, and the raw evdev
+                                // shape stays a human drag: ONE down,
+                                // motions, ONE up. A second BTN_LEFT 1 on
+                                // the wire would hand the game engine a
+                                // double-down it can choke on.
+                                session.injector.aim(cx, cy).map(|()| {
+                                    session.held.insert(letter);
+                                })
+                            }
+                            crate::config::BubbleMode::Hold => {
+                                session.injector.press(cx, cy).map(|()| {
+                                    session.held.insert(letter);
+                                })
+                            }
+                        };
+                        if let Err(e) = result {
+                            // Not a shutdown lane: the write hiccup names
+                            // itself and the session continues.
+                            eprintln!("zenictra: the click for '{letter}' failed: {e}");
                         }
-                    };
-                    if let Err(e) = result {
-                        // Not a shutdown lane: the write hiccup names
-                        // itself and the session continues.
-                        eprintln!("zenictra: the click for '{letter}' failed: {e}");
                     }
                     session.scene.set_pressed(letter, true)?;
                 }
             } else {
                 // The up half: hold bubbles release (the one-button
-                // law: only when the LAST held key lifts), every
+                // law: only when the LAST held key lifts), hold arrows
+                // release their key (independent, no shared law), every
                 // bubble drops its press feedback.
-                if let Some(bubble) = session.config.bubble_for_key(letter)
-                    && bubble.mode == crate::config::BubbleMode::Hold
-                {
-                    session.held.remove(&letter);
-                    if session.held.is_empty()
-                        && let Err(e) = session.injector.release()
-                    {
-                        eprintln!("zenictra: the release failed: {e}");
+                if let Some(bubble) = session.config.bubble_for_key(letter) {
+                    if let Some(code) = arrow_code(bubble.inject) {
+                        if bubble.mode == crate::config::BubbleMode::Hold
+                            && session.held_arrows.remove(&letter) == Some(code)
+                            && let Err(e) = session.injector.release_key(code)
+                        {
+                            eprintln!("zenictra: the arrow release failed: {e}");
+                        }
+                    } else if bubble.mode == crate::config::BubbleMode::Hold {
+                        session.held.remove(&letter);
+                        if session.held.is_empty()
+                            && let Err(e) = session.injector.release()
+                        {
+                            eprintln!("zenictra: the release failed: {e}");
+                        }
                     }
                 }
                 session.scene.set_pressed(letter, false)?;
