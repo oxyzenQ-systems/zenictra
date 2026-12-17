@@ -748,7 +748,22 @@ def _edit_rows(
             "the edit pill entered the edit mode — one click, no terminal, no key",
         )
         reader.marker_seen.clear()
+        # Round 2's catch on arm64: the console click and the save
+        # pill's click ran back to back, and the pill's press raced
+        # the modal region's COMMIT — the pill's box is interactive
+        # only once the player's whole-output region lands, and the
+        # press fell through to the app below (the [play] marker
+        # never arrived). The paint wait is the sync: a human sees
+        # the menu before clicking a pill.
+        pre_menu = snap()
         pointer.click(*CONSOLE_CENTER)
+        open_rows, open_paint = poll(MENU_REGION, pre_menu, deadline_s=5.0)
+        if open_rows is None or open_paint < REGION_CHANGED_MIN:
+            ledger.fail_row(
+                "the console menu's save option saves and returns",
+                f"the second open never painted (menu-region diff {open_paint} px)",
+            )
+            return
         pointer.click(*SAVE_PILL_CENTER)
         if not reader.marker_seen.wait(5.0):
             ledger.fail_row(
