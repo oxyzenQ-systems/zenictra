@@ -880,6 +880,70 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterclass-4 (2026-12-17) — the wake byte's signal, the green ring, and the KRunner answer
+
+The owner ran the masterclass-3 desktop build and reported the
+drag lane working — then three asks: Ctrl+C does nothing to the
+foreground player (a second terminal and `off` were the only way
+out), the edit indicator should be GREEN (the amber read as
+'yellow'; done/normal stays the purple brand #a855f7), and the
+bubble clicks "collide with krunner" — its window pops above the
+panel exactly when a bubble key is pressed, and clicks at the
+terminal's close button only sometimes land.
+
+- Ctrl+C was a real bug, caught in the pure core. The wake byte
+  was anonymous — every signal wrote the same 1 — and after every
+  wake the loop read the control map alone. For SIGINT the map
+  still held gate=1 with the player's own pid, the verdict
+  answered None, and the loop ran on; `off` worked only because it
+  flips the gate BEFORE ringing its SIGUSR1 bell. The handler now
+  writes the signal's number as the byte, and the new pure law
+  (wake_is_termination) exits outright on SIGINT or SIGTERM
+  regardless of the map — the terminal's own stop must never
+  depend on the control plane. Pinned by unit cells and proven end
+  to end by a new window-battery row: a second session, a real
+  SIGINT to the player pid, the 'player stopped (terminated)'
+  banner, a reaped exit — green on both x86_64 and aarch64.
+- The selection ring is green (SELECTION_GREEN, #22C55E). The
+  owner's law: the edit/move signal is green, done/normal stays the
+  purple brand the gradient already wears. The one-indicator law
+  holds — the green stays distinct from the play dark, the edit
+  bright, the carry white, and now also from the brand purple
+  itself: the unit test pins the exact premultiplied bytes AND
+  asserts the selected ring can never read as the purple. The
+  hint, the battery texts, and the README follow.
+- The KRunner collision is named honestly in the FAQ (the
+  two-halves answer). A bubble press is a CLICK half and a KEY
+  half. The click half is precise and isolated by construction —
+  one exact pixel, a click-through overlay, the exact evdev bytes
+  proven by the click battery. The key half is never consumed,
+  and by the estate's own law it never will be: the tap is passive
+  (no grab, no blocking — the same posture that makes "it never
+  records text" provable). On Plasma, when no window holds
+  keyboard focus — for example right after a bubble's click closed
+  the last focused window — Plasma routes the typed letter into
+  KRunner's desktop search (KDE bug 318538), KRunner's floating
+  window pops above the panel, and if the bubble's pixel sits
+  under it the next click lands on KRunner: a z-order change
+  beneath the click, not an aiming error. The FAQ names the
+  desktop-side levers (System Settings -> Search -> Plasma Search;
+  KRunner 6.30's type-on-desktop cannot be fully disabled while
+  KRunner stays enabled, per the KDE brainstorm threads; removing
+  the krunner package breaks the plasma-workspace login — the
+  owner's own crash round trip) and the practical habit: fire at
+  a focused window's buttons.
+- One CI catch on the way up, honestly owed to the gate: the
+  language discipline lane caught the FAQ's settings path riding
+  Unicode arrows (U+2192) — outside the estate's Latin+English
+  palette; the house convention is ASCII '->', and the palette
+  check now reads 0 violations over the whole tracked tree.
+- The verdict this entry can honestly claim: 30/30 check-runs
+  green on e4bd86a, the whole proof battery on both architectures
+  (54 PASS rows, including the new Ctrl+C row), every gate, Kani,
+  Miri, the fuzz targets, the supermassive KVM legs, and the
+  reproducible chain. The desktop feel stays the owner's verdict
+  on the next pull.
+
 ### night-masterclass-3 (2026-12-17) — the flush law, the hand-jitter floor, and F1: the whole edit lane proven in CI
 
 The owner re-ran the desktop session (KDE Plasma 6.8.4, KWin, kernel
