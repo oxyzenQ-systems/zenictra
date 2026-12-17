@@ -347,12 +347,6 @@ class SeatPointer:
         self.press()
         self.release()
 
-    def double_click(self, x: int, y: int, gap_s: float = 0.06) -> None:
-        """Two clicks in place."""
-        self.click(x, y)
-        time.sleep(gap_s)
-        self.click(x, y)
-
     def hold(self, x: int, y: int) -> None:
         """Move to the pixel and press the button - it stays down."""
         self.move(x, y)

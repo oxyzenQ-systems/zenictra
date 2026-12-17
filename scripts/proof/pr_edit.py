@@ -39,23 +39,31 @@ while no edit law ran).
      place to the config
      file (file facts: x and y equal the release point minus the
      grab offset);
-  7. the double-click lane (the owner's first gesture) still works
-     where the compositor delivers ungrabbed motion: a double-click
-     attaches (the hand-jitter floor keeps the second release from
-     dropping it), the bubble follows the free cursor, a click parks
-     it, and the second edit-exit save persists that place;
-  8. the RING GESTURE (night-masterzen-1) — three right-clicks on a
+  7. the held walk (night-masterzen-2) — the retired double-click
+     lane's walk, now on the lane the protocol guarantees: press,
+     walk with the button down, release parks it. The old lane kept
+     the carry attached to a FREE cursor (no button held) after an
+     unmoved release; on the owner's KWin desktop that was the
+     cursor tornado (the whole-output region swallowed every click
+     until `off`), so the release now ALWAYS settles the carry —
+     and the second edit-exit save persists the walked place;
+  8. the CONSOLE BUBBLE (night-masterzen-2, the owner's ask) — the
+     ">_-" corner bubble: a click opens the option menu (the pills
+     paint under the corner), the EDIT pill enters the edit mode,
+     the SAVE pill settles the session and returns through its own
+     banner — one visible switch, no terminal, no gesture;
+  9. the RING GESTURE (night-masterzen-1) — three right-clicks on a
      bubble's ring enter the edit mode from play mode (the rings are
-     the only interactive pixels there, so the gesture's reach is
-     itself the proof of the play-mode ring region), and three more
-     save the session and return through the settle lane's own
-     banner.
+     the only bubble-owned interactive pixels there, so the
+     gesture's reach is itself the proof of the play-mode ring
+     region), and three more save the session and return through the
+     settle lane's own banner.
 
 What this battery cannot prove and does not claim: the KDE KWin
 compositor itself (sway is the proof seat; the layer-shell protocol
-is the shared contract — the HELD drag of rows 3-4 is the lane the
-protocol guarantees on every compositor, the free-cursor lane of
-row 7 is the compositor's choice), a kernel evdev pointer (the
+is the shared contract — the HELD drag is the one lane the protocol
+guarantees on every compositor, and since night-masterzen-2 it is
+the ONLY carry lane that remains), a kernel evdev pointer (the
 motions and buttons are protocol requests, not /dev/input events),
 and the owner's desktop feel.
 """
@@ -162,6 +170,14 @@ CLICK_BOX = (300, 220, 348, 268)  # the bubble's box: the cursor's footprint
 # drag rows had long since moved it, and the click fell on the
 # empty desktop.
 RING_CLICK_PX = (500, 581)
+# The console chrome (night-masterzen-2): the ">_-" bubble's center
+# (home (1220, 12) + 24), the option pills' union region, and the two
+# pill centers (EDIT on top, SAVE below, right-aligned under the
+# console).
+CONSOLE_CENTER = (1244, 36)
+MENU_REGION = (1172, 68, 1268, 136)
+EDIT_PILL_CENTER = (1220, 83)
+SAVE_PILL_CENTER = (1220, 121)
 # The grab point of the first drag: inside the bubble, 9 px off its
 # top-left corner — NOT the center. A re-centering attach would move
 # the bubble by 15 px here; the grab offset keeps it still.
@@ -180,10 +196,6 @@ DRAG2_POINT = (900, 300)
 # leaves the bubble at (476, 576).
 CENTER2 = (906, 306)
 DROP2_POINT = (500, 600)
-# The ring pixel once the bubble parks at (476, 576): the parking
-# click's own fact (white while carried, green once parked).
-PARK_RING = (477, 595, 480, 598)
-
 # The rebind letter: KEY_B is the owner's own example ("gue click
 # keyboard B buat gantiin A"). 'b' is free in the proof config.
 KEY_B = 48  # KEY_B — the owner's own example letter (press b, the bubble becomes b)
@@ -209,9 +221,11 @@ ROWS = (
     "the second drag keeps its grab offset",
     "the edit command saves the edit session",
     "the edit command re-enters the edit mode",
-    "the double-click attaches the bubble to the cursor",
-    "the click parks the bubble at the pointer",
-    "the second save persists the parked place",
+    "the held walk parks the bubble at the release",
+    "the second save persists the walked place",
+    "the console bubble opens the option menu",
+    "the console menu's edit option enters the edit mode",
+    "the console menu's save option saves and returns",
     "the ring gesture toggles the edit mode",
     "the ring gesture saves and returns",
 )
@@ -647,8 +661,7 @@ def _edit_rows(
             "the release (900, 300) minus the grab offset (18, 18)",
         )
 
-        # Row: the edit command re-enters the mode for the
-        # double-click lane.
+        # Row: the edit command re-enters the mode for the walk row.
         if not _toggle_edit(reader, binary, handover_user):
             ledger.fail_row(
                 "the edit command re-enters the edit mode",
@@ -659,58 +672,100 @@ def _edit_rows(
             "the edit command re-enters the edit mode", "the [edit] marker arrived"
         )
 
-        # Row: the double-click lane — nothing is selected after the
-        # settle; the double-click selects then attaches, the free
-        # cursor (no button) walks the bubble, a click parks it. The
-        # motions of this walk are UNGRABBED (no button is down):
-        # whether a compositor delivers them to the surface is its own
-        # choice, and the held drag above is the lane the protocol
-        # guarantees on every compositor.
-        pointer.double_click(*CENTER2)
+        # Row (night-masterzen-2): the retired double-click lane's
+        # walk, now on the lane the protocol GUARANTEES — the held
+        # drag. The old lane attached the bubble to a free cursor
+        # (no button held) and asked the compositor to keep
+        # delivering ungrabbed motion; the owner's KWin desktop
+        # answered with the cursor tornado (the whole-output region
+        # swallowing every click while the overlay thrashed), and
+        # `zenictra off` was the only way out. The release ALWAYS
+        # settle the carry now — press, walk with the button down,
+        # release parks it. (A click first selects the bubble: the
+        # settle cleared the selection, and only a press on the
+        # SELECTED bubble attaches.)
+        pointer.click(*CENTER2)
         time.sleep(SETTLE_S)
+        pointer.press()
         pointer.walk(CENTER2, DROP2_POINT)
         time.sleep(SETTLE_S)
-        free_rows, at_free = poll(DROP2_REGION, warm_rows)
-        left_second = -1
-        if free_rows is not None:
-            left_second = diff_region(warm_rows, free_rows, DRAG2_REGION)
-        if free_rows is None or at_free < REGION_CHANGED_MIN or left_second > REGION_QUIET_MAX:
-            ledger.fail_row(
-                "the double-click attaches the bubble to the cursor",
-                f"walk-target diff {at_free} px, old-box diff {left_second} px — "
-                "the bubble never followed the free cursor",
-            )
-            return
-        ledger.pass_row(
-            "the double-click attaches the bubble to the cursor",
-            f"the bubble paints at the walk's end ({at_free} px) and left its old box "
-            f"({left_second} px from the empty canvas) — it followed the free cursor",
-        )
-        pointer.click(*DROP2_POINT)
+        pointer.release()
         time.sleep(SETTLE_S)
-        parked_rows, ring_parked = poll(PARK_RING, free_rows, floor=1, deadline_s=5.0)
-        parked = -1
-        if parked_rows is not None:
-            parked = diff_region(warm_rows, parked_rows, DROP2_REGION)
-        if parked_rows is None or ring_parked < 1 or parked < REGION_CHANGED_MIN:
+        walked_rows, at_walk = poll(DROP2_REGION, warm_rows)
+        left_second = -1
+        if walked_rows is not None:
+            left_second = diff_region(warm_rows, walked_rows, DRAG2_REGION)
+        if walked_rows is None or at_walk < REGION_CHANGED_MIN or left_second > REGION_QUIET_MAX:
             ledger.fail_row(
-                "the click parks the bubble at the pointer",
-                f"the ring changed by {ring_parked} px after the click, "
-                f"park-region diff {parked} px — the bubble never parked",
+                "the held walk parks the bubble at the release",
+                f"walk-target diff {at_walk} px, old-box diff {left_second} px — "
+                "the bubble never followed the held walk",
             )
             return
         ledger.pass_row(
-            "the click parks the bubble at the pointer",
-            f"{ring_parked} px of the ring left the carry white; {parked} px painted "
-            "at the park point — the bubble parked",
+            "the held walk parks the bubble at the release",
+            f"the bubble paints at the walk's end ({at_walk} px) and left its old box "
+            f"({left_second} px from the empty canvas) — the button was held the whole way",
         )
 
-        # Row: the second save — the parked place persists.
+        # Row: the second save — the walked place persists.
         _save_row(
             ledger, reader, binary, handover_user, config_path,
-            "the second save persists the parked place",
+            "the second save persists the walked place",
             'key = "b"', 476, 576,
-            "the click (500, 600) minus the center offset (24, 24)",
+            "the release (500, 600) minus the center offset (24, 24)",
+        )
+
+        # Rows (night-masterzen-2): the console bubble — the ">_-"
+        # corner bubble is the edit/save switch the owner asked for
+        # (the retired double-click's replacement). The player is in
+        # PLAY mode here: the click on the console opens the option
+        # menu (the pills paint under the corner), the EDIT pill
+        # enters the mode, and the SAVE pill settles and returns.
+        before_menu = snap()
+        pointer.click(*CONSOLE_CENTER)
+        menu_rows, menu_paint = poll(MENU_REGION, before_menu, deadline_s=5.0)
+        if menu_rows is None or menu_paint < REGION_CHANGED_MIN:
+            ledger.fail_row(
+                "the console bubble opens the option menu",
+                f"menu-region diff {menu_paint} px — the pills never painted",
+            )
+            return
+        ledger.pass_row(
+            "the console bubble opens the option menu",
+            f"{menu_paint} px of option pills painted under the '>_-' bubble",
+        )
+        reader.marker_seen.clear()
+        pointer.click(*EDIT_PILL_CENTER)
+        if not reader.marker_seen.wait(5.0):
+            ledger.fail_row(
+                "the console menu's edit option enters the edit mode",
+                "the [edit] marker never arrived on the edit pill's click",
+            )
+            return
+        ledger.pass_row(
+            "the console menu's edit option enters the edit mode",
+            "the edit pill entered the edit mode — one click, no terminal, no key",
+        )
+        reader.marker_seen.clear()
+        pointer.click(*CONSOLE_CENTER)
+        pointer.click(*SAVE_PILL_CENTER)
+        if not reader.marker_seen.wait(5.0):
+            ledger.fail_row(
+                "the console menu's save option saves and returns",
+                "the [play] marker never arrived on the save pill's click",
+            )
+            return
+        if "the edit session saved" not in "".join(reader.text):
+            ledger.fail_row(
+                "the console menu's save option saves and returns",
+                "the settle lane never saved the session",
+            )
+            return
+        ledger.pass_row(
+            "the console menu's save option saves and returns",
+            "the save pill settled the session and returned to play through its own "
+            "banner",
         )
 
         # Rows (night-masterzen-1): the ring gesture — three
