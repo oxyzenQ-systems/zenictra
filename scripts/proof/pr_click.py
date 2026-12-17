@@ -516,8 +516,14 @@ def _one_button_row(ledger: Ledger, node: str) -> None:
             with UinputKeyboard() as keyboard:
                 keyboard.press(KEY_A)   # 'a' down  -> button down at (300, 400)
                 reader.collect(0.4)
+                # The walk window starts AFTER 'a's own press settled:
+                # slicing from `start` would read 'a's legitimate
+                # BTN_LEFT 1 as the walk's (the first CI run of this
+                # row failed exactly there — the false positive both
+                # arches named identically).
+                after_a = len(reader.events)
                 keyboard.press(KEY_W)   # 'w' down  -> the walk aims at (360, 400)
-                walked = reader.collect(0.4)[start:]
+                walked = reader.collect(0.4)[after_a:]
                 # The drag law (night-masterclass-5): 'w' down while
                 # 'a' holds the button must be a PURE AIM — the motion
                 # lands, and NOT one more BTN_LEFT 1 rides the wire
