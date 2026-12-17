@@ -20,8 +20,8 @@ while no edit law ran).
      the ring pixel changes between the edit frame and the frame
      after one click);
   2. the ATTACH never moves the bubble — a press on the selected
-     bubble at an off-center point holds it there: the rim box (the
-     circle's left edge) is pixel-identical before and after the
+     bubble at an off-center point holds it there: a box of pure
+     fill inside the circle is pixel-identical before and after the
      press (the grab offset law; night-masterclass-1 re-centered the
      bubble under the pointer and every grab jumped);
   3. the bubble FOLLOWS THE HELD POINTER — the drag walks the pointer
@@ -128,13 +128,18 @@ BUBBLE_CENTER = (324, 244)    # the bubble's center
 # circle's edge on the horizontal midline (the ring is 4 px wide,
 # the edge at 24 px from the center).
 RING_PIXEL = (301, 243, 304, 246)
-# The rim box at the bubble's home: the left edge of the circle
-# (ring and fill) on the horizontal midline, frame columns 0-5. The
-# ink of the glyph would tell the same story, but the glyph sits
-# under the seat's cursor image once the pointer is on the bubble —
-# the rim box stays clear of the cursor at both pointer stations of
-# the attach row. A one-pixel move of the bubble shifts the rim.
-RIM_HOME = (300, 236, 306, 252)
+# The position fact of the attach: a box of pure FILL — the gradient
+# interior, clear of the ring band, of the glyph ink, and of the
+# compositor's own cursor image at the press point — is pixel
+# identical before and after the attach. The row first read the rim
+# box instead, but the rim IS the ring, and the attach flips the ring
+# amber -> white by design: the first CI run measured 82 px of "rim
+# moved" — the exact count of the ring's own pixels in that box —
+# while the bubble sat still at its home (and the ring pixel the
+# same row reads for the white changed by its exact 9). A one-pixel
+# move of the bubble shifts every fill pixel: 0 px moved = the grab
+# offset kept.
+FILL_HOME = (336, 241, 342, 248)
 # The station the pointer is parked at while a row reads pixels:
 # far from every bubble and every drop region, so the compositor's
 # own cursor never covers what a row measures.
@@ -473,24 +478,24 @@ def _edit_rows(
 
         # Rows: the held drag, ONE pointer for the whole gesture
         # (press, walk, release). The press on the SELECTED bubble at
-        # an off-center point attaches it; the rim must not move.
+        # an off-center point attaches it; the fill must not move.
         pointer.hold(*GRAB_POINT)
         time.sleep(SETTLE_S)
         attach_rows = snap()
         if attach_rows is None:
             return
-        rim_shift = diff_region(sel_rows, attach_rows, RIM_HOME)
+        fill_shift = diff_region(sel_rows, attach_rows, FILL_HOME)
         ring_white = diff_region(sel_rows, attach_rows, RING_PIXEL)
-        if rim_shift == 0 and ring_white >= 1:
+        if fill_shift == 0 and ring_white >= 1:
             ledger.pass_row(
                 "the attach never moves the bubble",
-                f"0 px of the rim box moved at the attach (grab offset kept); "
+                f"0 px of the fill box moved at the attach (grab offset kept); "
                 f"{ring_white} px of the ring turned white — carried",
             )
         else:
             ledger.fail_row(
                 "the attach never moves the bubble",
-                f"{rim_shift} px of the rim box moved at the attach "
+                f"{fill_shift} px of the fill box moved at the attach "
                 f"(ring change {ring_white} px) — the bubble jumped",
             )
             return
