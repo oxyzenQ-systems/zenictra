@@ -60,11 +60,13 @@ The locked decisions every milestone builds against:
   (scripts/gates/check-dep-bans.sh).
 - The config file (`~/.config/zenictra/zenictra.toml`) is the only
   persistent runtime state: hand-editable bubbles (key, place,
-  tap/hold) and the look; a carry drop or an F1 settle regenerates
-  it. Nothing
+  tap/hold) and the look; a carry drop or an edit-exit settle
+  regenerates it. Nothing
   else ever writes a byte.
-- Tap filter (M2): `EV_KEY` press AND release, A-Z and F1 — a hold
-  bubble needs both halves; autorepeat (2) dies in the kernel.
+- Tap filter (M2): `EV_KEY` press AND release, A-Z — a hold
+  bubble needs both halves; autorepeat (2) dies in the kernel
+  (letters only, since the edit mode moved to the terminal lane:
+  F1 goes back to the apps that own it).
 - The injection lane is ONE virtual pointer: a kernel-created uinput
   device with absolute axes plus BTN_LEFT (the ydotool shape — the
   only aiming that works on Wayland, where no client learns where
@@ -233,7 +235,10 @@ foreground. From there:
   consumed (the tap is passive by law) — on KDE that half meets
   Plasma's desktop search when no window holds focus; see the
   FAQ's KRunner answer before aiming bubbles at close buttons.
-- **Edit mode (F1)** — the input region swaps to the bubbles' own
+- **Edit mode (`zenictra edit`)** — from a terminal, not a key: F1
+  collided with every app that owns it (a browser opens its help
+  first), so the mode rides SIGUSR2 — the verb rings the live player,
+  the player owns the toggle and its banner. The input region swaps to the bubbles' own
   boxes (the rest of the desktop stays clickable — editing never
   blocks the session) and the rings brighten. The grab law: a PRESS
   on a bubble SELECTS it (the green ring — the rebind lane's target,
@@ -264,7 +269,8 @@ foreground. From there:
   drag-save). A letter press while the mode is up REBINDS the
   selected bubble (press `a`, press `b`, and the bubble `a` becomes
   `b` — same place, same mode, the lowercase `b` glyph; a collision
-  refuses honestly: every key maps to one bubble). F1 again settles
+  refuses honestly: every key maps to one bubble). `zenictra edit`
+  again settles
   the session — anything still carried parks where it stands, every
   carry and rebind persists, and the empty click-through region
   comes back. The injection lane is silent while the mode is up (a
@@ -383,8 +389,9 @@ stay in the run log or the Security tab — never in a claim.
   hold mode has both halves.
 - M2 — DONE: the configurable bubbles (the serde-free TOML config,
   up to 100, tap/hold modes, the purple gradient at the configured
-  opacity) and the edit mode — F1 flips it, a carry drop or an F1
-  settle persists
+  opacity) and the edit mode — `zenictra edit` toggles it (the
+  terminal lane, since night-masterclass-5), a carry drop or an
+  edit-exit settle persists
   the coordinates into the config file (the only persistent runtime
   state).
 - M3 — candidates, deliberately uncommitted: a per-bubble size

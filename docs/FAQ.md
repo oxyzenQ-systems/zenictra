@@ -46,11 +46,14 @@ the static battery's no-X11-soname probe.
 
 ### Does zenictra see my passwords?
 
-It observes key PRESSES AND RELEASES for A-Z and F1 — the
-kernel-side filter drops everything else (digits, punctuation,
-autorepeat) before the ring buffer is ever woken. The release half
-exists so a hold bubble knows when to lift the virtual button; the
-letters themselves are never stored anywhere. The only persistent
+It observes key PRESSES AND RELEASES for A-Z — the letters only,
+since the edit mode moved to the terminal lane in
+night-masterclass-5 (F1 left the domain: the key goes back to the
+apps that own it, a browser's help first). The kernel-side filter
+drops everything else (digits, punctuation,
+autorepeat, F1) before the ring buffer is ever woken. The release
+half exists so a hold bubble knows when to lift the virtual button;
+the letters themselves are never stored anywhere. The only persistent
 runtime state is the config file
 (`~/.config/zenictra/zenictra.toml`): pixel coordinates, colors,
 and modes — never key text. Verified by: the filter unit tests, the
@@ -122,6 +125,44 @@ Verified by: the click battery (the click half's exactness) and
 the filter's zero-blocking shape (the key half's passivity — the
 tap's own lane); the Plasma behavior is cited upstream, not
 reproducible in this repo's CI.
+
+### Why did my chess knight stay put? (the click-click vs the drag)
+
+The owner's chess.com report, honestly split into its parts:
+
+- The CLICK itself was precise — chess.com's own selection highlight
+  answered, so the press landed on the knight. What click-click
+  demands is TWO pixel-exact presses: the piece's square AND the
+  target square. A board square is roughly 75 px; a bubble placed
+  by eye can have its center a few pixels off the intended square,
+  and a press one square off is not a slower move — it is a wrong
+  move (or a deselect). The center-pixel law is the fix on the
+  owner's side: in the edit mode, center the bubble's circle ON the
+  square it must click.
+- The WIRE shape was the deeper problem, now a law: before
+  night-masterclass-5, a hold-bubble keydown while another hold key
+  was already down wrote BTN_LEFT 1 a SECOND time — a double-down
+  no human input ever produces, and game engines are the pickiest
+  readers of input shape. The drag law now makes that keydown a PURE
+  AIM (the pointer walks with the button held; the raw evdev shape
+  is one down, motions, one up), proven by the click battery's
+  whole-stroke row: exactly one press and one release on the wire.
+- The ALTERNATIVE method for game targets (the masterclass answer):
+  use the DRAG, not click-click. Set the piece bubble AND the target
+  bubble to `mode = "hold"`, then press-and-hold the piece's key,
+  press the target's key (the pointer walks there with the button
+  down), and release — a real OS-level drag stroke, the gesture
+  chess UIs (chess.com, lichess) treat as primary. One precise pixel
+  (the piece) starts the move; the drop square rides the same
+  stroke.
+- The abort was chess.com's own rule: a player who stops moving
+  (testing click-click that never completed a move) looks exactly
+  like an abandoned game. That is the game's honest verdict on a
+  test session, not a zenictra behavior.
+
+Verified by: the click battery's one-button/drag row (the whole
+stroke on the virtual pointer's evdev node: no second press on the
+walk, the motion lands, one press and one release in total).
 
 ### How much does the player cost?
 

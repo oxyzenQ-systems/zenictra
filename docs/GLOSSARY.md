@@ -44,13 +44,16 @@ drifts between docs is a bug.
   open, the bubble renders observed letters, Ctrl+C or `off` ends it.
 - **the bubble** — the layer-shell overlay: a software-rendered
   memfd circle with the embedded 5x7 letter glyphs, empty input
-  region (click-through by construction); in the edit mode (F1) the
+  region (click-through by construction); in the edit mode
+  (`zenictra edit`, the terminal lane) the
   region swaps to the bubbles' own boxes and the rings brighten.
 - **the gate** — the control map's enabled bit; `on` opens it,
   `off` closes it (idempotent).
-- **the observation domain** — A-Z keydowns plus F1, and nothing
-  else: three evdev letter rows (16..=25, 30..=38, 44..=50) plus
-  keycode 59, enforced in the kernel.
+- **the observation domain** — the A-Z keydowns, and nothing
+  else: three evdev letter rows (16..=25, 30..=38, 44..=50),
+  enforced in the kernel (letters only since
+  night-masterclass-5 — F1 left the domain when the edit mode
+  moved to `zenictra edit`).
 
 ## The estate
 
