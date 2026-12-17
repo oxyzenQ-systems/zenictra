@@ -880,6 +880,93 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterclass-3 (2026-12-17) — the flush law, the hand-jitter floor, and F1: the whole edit lane proven in CI
+
+The owner re-ran the desktop session (KDE Plasma 6.8.4, KWin, kernel
+6.18.67-cachyos-lts) and split the report: the F8 edit/rebind/save
+lanes now worked (the masterclass-2 rebuild held on the real
+desktop), but the double-click still never attached the bubble to the
+cursor — it "stays stuck in place" — the hold-drag was "very hard",
+and the ask changed: F1 for the edit key. Two root causes, both real,
+both in the pointer lane; plus the key swap; plus three honest CI
+catches on the way to 30/30 green.
+
+- The flush law (the stuck bubble). The wayland client backend
+  buffers every request until an explicit flush, and no
+  pointer-event path ever issued one. The seat's get_pointer —
+  queued the moment a late pointer capability was announced — sat in
+  the out-buffer forever, so the compositor had no wl_pointer to
+  deliver to and every pointer event died unread. That is why the
+  proof seat's press row had been red since night-masterclass-2 (the
+  headless seat gains its pointer only when the battery's virtual
+  pointer attaches; the owner's desktop worked because its seat owns
+  a pointer from boot, so the bind rode the startup roundtrip). The
+  same law froze every pointer-driven repaint — the amber selection
+  ring, the carry's follow — until 4 KiB of commits filled the
+  out-buffer, so on a live desktop a carried bubble rendered stuck
+  at its home for the first ~60 motions of a drag and then caught up
+  in a burst: the "stuck in place" the owner reported, and the
+  likeliest author of masterclass-2's "the bubble never left the few
+  pixels around its home on KWin" note — that report was this bug,
+  not KWin refusing ungrabbed motion. One law, one place:
+  dispatch_pending flushes after its handlers run (src/overlay/
+  scene.rs). A USB mouse plugged in after `on` binds never — this
+  was a live-desktop bug too, not a CI-only one.
+- The hand-jitter floor (the double-click that never stuck). A human
+  double-click jitters a few pixels between its second press and the
+  release; the moved verdict tripped on ANY motion, so the second
+  release always dropped the carry the double-click had just
+  attached. The carry now anchors the pointer position at the attach
+  and only counts as moved once the pointer leaves a 12 px
+  neighborhood of it (CARRY_MOVE_FLOOR_PX / carry_moved, pure, pinned
+  by its own test cells). A deliberate drag out-travels the floor by
+  an order of magnitude, so the release-after-drag still drops; a
+  double-click's wobble stays inside, so the attach sticks, the
+  bubble follows the free cursor, and the next click parks it.
+- F1 is the edit key (the owner's ask). The kernel-side filter admits
+  keycode 59 (KEY_F1) instead of 66 (KEY_F8): the observation domain,
+  its unit tests, its two fuzz targets, and its Kani harnesses moved
+  atomically, the proof batteries press F1 through the same uinput
+  keyboard, and the prebuilt tap object was regenerated with the
+  repo's own pinned pair (nightly-2026-09-18, bpf-linker 0.11.1
+  verified against the committed sha256) — the first CI round caught
+  the stale tree pin, as the parity gate is designed to. Every
+  banner and doc that names the edit key follows; the dated history
+  keeps its F8 mentions by design.
+- The CI catches, honestly owed to the gates. Round 1: the press row
+  went green for the first time (the flush law proven: 9 px of ring
+  pixel), and the attach row failed — reading the rim box, which IS
+  the ring, whose amber -> white flip is by design; the measured
+  "82 px moved" was the exact count of the ring's own pixels in that
+  box (verified geometrically: an actual 15 px jump reads 76 px,
+  fewer than the color flip), and the row as written could never
+  pass — its ring pixel sits inside the rim box, so "rim still" and
+  "ring changed" were mutually exclusive. The row now reads a box of
+  pure gradient fill (color-stable across the attach, clear of the
+  glyph ink and the compositor's cursor): 0 px moved means the grab
+  offset kept. Round 2: 21 of 22 rows passed and the last row failed
+  on its own constant — the parking click at (500, 600) with the
+  grab offset (24, 24) parks at (476, 576), the file said exactly
+  that, and the row expected 572. Arithmetic slip in the battery,
+  not the product.
+- The verdict this entry can honestly claim. On ba247f1: 30/30
+  check-runs green — the whole proof battery on x86_64 AND aarch64
+  (both running the full 22-row edit battery: the player starts, the
+  bubble renders, F1 enters, a press selects, the attach moves the
+  fill zero pixels, the bubble follows the held pointer, the release
+  drops it and it stays, the rebind announces and repaints, the
+  second drag keeps its offset, F1 saves exactly (882, 282), F1
+  re-enters, the double-click attaches on the free cursor, the click
+  parks it, the second save persists exactly (476, 576)), the eBPF
+  tap build, the wholesale gate-keepers, Kani, Miri, the three fuzz
+  targets, the five supermassive KVM legs, CodeQL, the CVE scan, the
+  reproducible chain, and the resource contract. What no CI lane can
+  claim: the owner's KWin desktop feel — the flush law and the floor
+  explain both reported desktop symptoms, the press/attach/follow/
+  drop/double-click lanes are proven on a real headless sway seat on
+  both architectures, and the desktop verdict stays the owner's to
+  make on the next `git pull`.
+
 ### night-masterclass-2 (2026-12-17) — the edit lane rebuilt on the implicit grab, and a hollow proof caught
 
 The owner ran night-masterclass-1 on the desktop (KDE Plasma 6.8.4,

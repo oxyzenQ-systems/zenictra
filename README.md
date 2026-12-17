@@ -251,9 +251,11 @@ foreground. From there:
   half depends on the compositor delivering ungrabbed motion to the
   surface, which the protocol leaves to the compositor (sway, the
   proof seat, does; the earlier KWin report of the bubble staying
-  put traced to the pointer-repaint flush bug below, fixed, not to
-  KWin refusing motion — but press-and-hold remains the gesture
-  every compositor guarantees). The drop saves the new coordinates
+  put is most plausibly the unflushed pointer-repaint buffer this
+  session fixed — the carried bubble rendered frozen until ~60
+  motions accumulated — not KWin refusing motion; press-and-hold
+  remains the gesture every compositor guarantees). The drop saves
+  the new coordinates
   straight into the config file (deterministically regenerated —
   hand edits survive as values, comments do not survive a
   drag-save). A letter press while the mode is up REBINDS the
