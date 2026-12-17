@@ -662,11 +662,34 @@ impl Scene {
     }
 
     /// Run the handlers for events already read into the queue.
+    ///
+    /// The flush law: a dispatched handler may queue requests of its
+    /// own — the seat's `get_pointer` when a pointer capability is
+    /// announced mid-session, a pointer handler's repaint commits —
+    /// and the client backend buffers every request until an
+    /// explicit flush (a full out-buffer is the only other thing
+    /// that empties it). Without this flush, the `get_pointer` for a
+    /// pointer that appears after startup (a headless seat's virtual
+    /// pointer; a USB mouse plugged in mid-session) never reaches
+    /// the compositor, so the compositor has no wl_pointer to
+    /// deliver to and every pointer event dies unread — the proof
+    /// seat's press row, red since night-masterclass-2 while the
+    /// owner's desktop worked (its seat owns a pointer from boot, so
+    /// the bind rides the startup roundtrip). And on a live desktop
+    /// the pointer-driven repaints (the selection ring, the carry's
+    /// follow) froze in the buffer until it filled — the carried
+    /// bubble sticking at its home through a whole drag, the exact
+    /// "stuck in place" the owner reported.
     pub fn dispatch_pending(&mut self) -> Result<usize, BubbleError> {
-        self.queue.dispatch_pending(&mut self.state).map_err(|e| {
+        let dispatched = self.queue.dispatch_pending(&mut self.state).map_err(|e| {
             self.state.closed = true;
             BubbleError::Disconnected(e.to_string())
-        })
+        })?;
+        self.conn.flush().map_err(|e| {
+            self.state.closed = true;
+            BubbleError::Disconnected(e.to_string())
+        })?;
+        Ok(dispatched)
     }
 
     /// Read compositor events from the socket and dispatch them (one
