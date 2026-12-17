@@ -229,7 +229,10 @@ foreground. From there:
   one gesture at a time). The bubble brightens while its key is
   down. Play mode is click-through by construction: an empty input
   region precedes the first frame, so a game under the bubbles
-  never loses a click to the overlay.
+  never loses a click to the overlay. The letter itself is never
+  consumed (the tap is passive by law) — on KDE that half meets
+  Plasma's desktop search when no window holds focus; see the
+  FAQ's KRunner answer before aiming bubbles at close buttons.
 - **Edit mode (F1)** — the input region swaps to the bubbles' own
   boxes (the rest of the desktop stays clickable — editing never
   blocks the session) and the rings brighten. The grab law: a PRESS

@@ -70,6 +70,59 @@ injector's own refusal). Verified by: the
 click battery, which reads the virtual pointer's evdev node back
 (tap, hold, and the one-button law, byte for byte).
 
+### Why does KRunner appear when I press a bubble key?
+
+The click and the key are two halves, and only one of them is
+zenictra's to isolate:
+
+- The CLICK half is precise and isolated by construction: it goes
+  to ONE exact pixel (the bubble's center), the overlay itself is
+  click-through (an empty input region — the bubble never steals
+  its own click), and the click battery proves the exact
+  ABS_X/ABS_Y + BTN_LEFT bytes on the virtual pointer's own evdev
+  node. Whatever window is topmost at that pixel receives it —
+  that is correct pointer semantics.
+- The KEY half is not consumed, and by law it never will be: the
+  tap is PASSIVE (no device grab, no key blocking — the RULES.md
+  posture that makes "it never records text" provable). The letter
+  still reaches whatever holds keyboard focus.
+
+On KDE Plasma those halves interact: when NO window holds keyboard
+focus — for example right after a bubble's click closed the last
+focused window — Plasma routes typed letters into KRunner's
+desktop search, which pops its floating window over the top of the
+screen. That behavior is upstream's own, documented in KDE bug
+318538 ("Krunner grabs all key presses when no application has
+focus", https://bugs.kde.org/show_bug.cgi?id=318538). If the
+bubble's pixel then sits under KRunner's window, the click lands
+on KRunner instead of the intended button — a z-order change
+beneath the click, not an aiming error. That is the reported
+"collision with krunner".
+
+The desktop-side levers (zenictra cannot reach them, honestly):
+
+- System Settings → Search → Plasma Search → uncheck "Enable
+  KRunner" (KRunner's own wrench button, left of its search box,
+  opens the same page): typing on the desktop then does nothing.
+- Upstream's own state: as of KRunner 6.30 the type-on-desktop
+  behavior itself cannot be fully disabled while KRunner stays
+  enabled — the KDE brainstorm threads record it
+  (https://discuss.kde.org/t/disable-typing-on-desktop/50091 and
+  https://discuss.kde.org/t/please-bring-back-type-ahead-search-option-for-the-desktop/44849).
+- Do NOT remove the krunner package to "fix" this: it is part of
+  the plasma-workspace session, and removing it on Arch breaks the
+  graphical login (the owner's own crash-and-reinstall round trip).
+- The practical habit: fire bubbles at a FOCUSED window's buttons
+  (the letter then types harmlessly into that window, the click
+  lands on it); after a click closes the window, focus falls to the
+  desktop — press the next bubble key only after focusing the next
+  target, or dismiss KRunner first (Esc).
+
+Verified by: the click battery (the click half's exactness) and
+the filter's zero-blocking shape (the key half's passivity — the
+tap's own lane); the Plasma behavior is cited upstream, not
+reproducible in this repo's CI.
+
 ### How much does the player cost?
 
 The resource contract's numbers, measured on CI every push: idle CPU
