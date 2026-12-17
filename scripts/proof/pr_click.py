@@ -27,11 +27,12 @@ What this battery proves, in order:
      (300, 400), NO release while the key stays down, and the
      release rides the keyup;
   4. the one-button law AND the drag law: 'a' down + 'w' down walks
-     a PURE AIM (the motion to the 'w' bubble's center lands, and
-     NOT one more BTN_LEFT 1 rides the wire) + 'a' up keeps the
-     button down (the LAST held key lifts the button) — 'w' up is
-     the release that lands, and the whole stroke carries exactly
-     one press and one release on the wire: a human drag;
+     a PURE AIM (the X axis reaches the 'w' bubble's center, and NOT
+     one more BTN_LEFT 1 rides the wire — Y already sits at the
+     center and the kernel drops the no-op axis write) + 'a' up
+     keeps the button down (the LAST held key lifts the button) —
+     'w' up is the release that lands, and the whole stroke carries
+     exactly one press and one release on the wire: a human drag;
   5. `off` wakes the player and it exits clean through its own
      banner; detach leaves no residue.
 
@@ -536,7 +537,19 @@ def _one_button_row(ledger: Ledger, node: str) -> None:
                         "button was already held — the walk must be a pure aim",
                     )
                     return
-                if PointerReader.motion(walked) != (384, 424):
+                # The walk's motion: X reaches the 'w' bubble's center
+                # (384). Y needs no event of its own — it already sits
+                # at 424 from the grab's own frame, and the kernel's
+                # input core DROPS a no-op axis write (the second CI
+                # round named exactly that: the walk carried ABS_X
+                # only). A kernel that DID forward the unchanged Y
+                # must say 424; either way the pointer sits at the
+                # 'w' center when the release lands.
+                walk_x = next(
+                    (v for (t, c, v) in walked if (t, c) == (EV_ABS, ABS_X)), None
+                )
+                walk_y = [v for (t, c, v) in walked if (t, c) == (EV_ABS, ABS_Y)]
+                if walk_x != 384 or any(v != 424 for v in walk_y):
                     ledger.fail_row(
                         "one virtual button: the last held key lifts it",
                         "the walk never aimed at the 'w' bubble's center — "
@@ -573,7 +586,8 @@ def _one_button_row(ledger: Ledger, node: str) -> None:
                 return
             ledger.pass_row(
                 "one virtual button: the last held key lifts it",
-                "'a' down + 'w' walks a pure aim at (384, 424) + 'a' up keeps the "
+                "'a' down + 'w' walks a pure aim (X 384 — Y already 424, the "
+                "kernel drops the no-op axis write) + 'a' up keeps the "
                 "button; 'w' up releases — one down, motions, one up on the wire",
             )
         finally:
