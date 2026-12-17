@@ -351,6 +351,34 @@ fn the_release_law_drops_only_after_a_motion() {
 }
 
 #[test]
+fn the_carry_floor_swallows_the_hand_jitter() {
+    // The double-click's own jitter — a few px of wobble between
+    // the second press and its release — must not flip the carry's
+    // moved verdict, or the release drops the bubble mid-double-click
+    // and the attach never sticks (the owner's exact complaint).
+    assert!(
+        !carry_moved(324.0, 244.0, 324.0, 244.0),
+        "no motion is no drag"
+    );
+    assert!(
+        !carry_moved(326.0, 246.0, 324.0, 244.0),
+        "a 2-3 px wobble is a double-click, not a drag"
+    );
+    assert!(
+        !carry_moved(330.0, 252.0, 324.0, 244.0),
+        "6-8 px of jitter stays inside the floor"
+    );
+    assert!(
+        carry_moved(324.0 + CARRY_MOVE_FLOOR_PX, 244.0, 324.0, 244.0),
+        "the floor itself trips the moved verdict"
+    );
+    assert!(
+        carry_moved(900.0, 300.0, 309.0, 229.0),
+        "a real drag out-travels the floor"
+    );
+}
+
+#[test]
 fn the_grab_offset_law() {
     // The bubble is held where it was pressed: the offset is the
     // pointer minus the bubble's top-left, signed either way.

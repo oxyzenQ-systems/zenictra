@@ -300,12 +300,32 @@ pub fn press_verdict(carrying: bool, selected: Option<char>, hit: Option<char>) 
 }
 
 /// One release's verdict while a bubble is carried: a release after
-/// the pointer MOVED is the drop (the ordinary press-drag-release);
-/// a release without any motion keeps the carry (the owner's flow:
-/// double-click, the bubble is attached, it then follows the cursor
-/// ungrabbed, the next press parks it).
+/// the pointer left the grab point's neighborhood (the
+/// [`CARRY_MOVE_FLOOR_PX`] floor — see [`carry_moved`]) is the drop
+/// (the ordinary press-drag-release); a release inside it keeps the
+/// carry (the owner's flow: double-click, the bubble is attached, it
+/// then follows the cursor ungrabbed, the next press parks it).
 pub fn release_drops(moved: bool) -> bool {
     moved
+}
+
+/// The hand-jitter floor, in pointer pixels: a carry only counts as
+/// MOVED once the pointer travels at least this far from the point
+/// the attach pressed. A human double-click jitters a few pixels
+/// between its second press and the release; without the floor that
+/// jitter flips the carry's moved verdict and the release drops the
+/// bubble mid-double-click — the attach never sticks, the owner's
+/// exact complaint (night-masterclass-3). A deliberate drag
+/// out-travels the floor by an order of magnitude, so the
+/// release-after-drag still drops.
+pub const CARRY_MOVE_FLOOR_PX: f64 = 12.0;
+
+/// True once the pointer left the grab point's neighborhood — the
+/// carry's moved verdict, floored against hand jitter. Pure.
+pub fn carry_moved(px: f64, py: f64, grab_x: f64, grab_y: f64) -> bool {
+    let dx = px - grab_x;
+    let dy = py - grab_y;
+    dx * dx + dy * dy >= CARRY_MOVE_FLOOR_PX * CARRY_MOVE_FLOOR_PX
 }
 
 /// The grab offset: where the pointer holds the bubble, in the
@@ -424,8 +444,14 @@ pub struct Carry {
     offset_x: i32,
     /// The grab offset, Y.
     offset_y: i32,
-    /// True once a motion moved the pointer during this carry (the
-    /// release's drop verdict reads it).
+    /// The pointer's position at the attach — the anchor the
+    /// hand-jitter floor ([`carry_moved`]) measures every later
+    /// motion against.
+    grab_x: f64,
+    grab_y: f64,
+    /// True once the pointer left the grab point's neighborhood (the
+    /// release's drop verdict reads it; the floor keeps a
+    /// double-click's own jitter from tripping it).
     moved: bool,
 }
 
@@ -1223,16 +1249,16 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 surface_y,
                 ..
             } => {
-                let moved = state.pointer != Some((surface_x, surface_y));
                 state.pointer = Some((surface_x, surface_y));
                 // The carry lane: while a bubble is carried, every
                 // motion moves it by the grab offset (under the
                 // implicit grab the compositor delivers every motion
-                // here). A repaint per motion (the edit mode is not
-                // the hot path, play mode receives no pointer events
-                // at all).
+                // here). The moved verdict reads the hand-jitter
+                // floor — a double-click's own wobble must not turn
+                // its second release into a drop.
                 if let Some(carry) = &mut state.carry {
-                    carry.moved |= moved;
+                    carry.moved |=
+                        carry_moved(surface_x, surface_y, carry.grab_x, carry.grab_y);
                     state.carry_follow();
                 }
             }
@@ -1246,10 +1272,10 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 }
                 match button_state {
                     wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed) => {
-                        let Some((px, py)) = state.pointer else {
+                        let Some((sx, sy)) = state.pointer else {
                             return;
                         };
-                        let (px, py) = (px as i32, py as i32);
+                        let (px, py) = (sx as i32, sy as i32);
                         let size = state.style.size;
                         let hit = hit_test(&state.bubbles, size, px, py);
                         match press_verdict(state.carry.is_some(), state.selected, hit) {
@@ -1275,6 +1301,8 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                         key,
                                         offset_x,
                                         offset_y,
+                                        grab_x: sx,
+                                        grab_y: sy,
                                         moved: false,
                                     });
                                     if state.apply_input_region().is_err() {
