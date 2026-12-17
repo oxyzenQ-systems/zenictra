@@ -134,6 +134,12 @@ RING_PIXEL = (301, 243, 304, 246)
 # the rim box stays clear of the cursor at both pointer stations of
 # the attach row. A one-pixel move of the bubble shifts the rim.
 RIM_HOME = (300, 236, 306, 252)
+# The station the pointer is parked at while a row reads pixels:
+# far from every bubble and every drop region, so the compositor's
+# own cursor never covers what a row measures.
+CURSOR_PARK = (1000, 660)
+POINTER_AIM_S = 0.1             # the enter after the aim move
+CLICK_BOX = (300, 220, 348, 268)  # the bubble's box: the cursor's footprint
 # The grab point of the first drag: inside the bubble, 9 px off its
 # top-left corner — NOT the center. A re-centering attach would move
 # the bubble by 15 px here; the grab offset keeps it still.
@@ -432,16 +438,30 @@ def _edit_rows(
         # Row: a press selects — one click at the center, the ring
         # turns amber.
         time.sleep(POINTER_BIND_S)
+        # The aim move first: the compositor's enter (the surface
+        # focus and the pointer's coordinates) answers it; the press
+        # then lands on a surface the player already holds focused.
+        pointer.move(*BUBBLE_CENTER)
+        time.sleep(POINTER_AIM_S)
         pointer.click(*BUBBLE_CENTER)
+        aimed_rows = snap()
+        # The cursor is parked before the read: the compositor draws
+        # it where the click landed, over the bubble's own pixels.
+        pointer.move(*CURSOR_PARK)
         sel_rows, ring = poll(RING_PIXEL, edit_rows, floor=1, deadline_s=5.0)
         bubble_change = -1
         if sel_rows is not None:
             bubble_change = diff_region(edit_rows, sel_rows, BUBBLE_REGION)
         if sel_rows is None or ring < 1:
+            click_box = -1
+            if aimed_rows is not None:
+                click_box = diff_region(edit_rows, aimed_rows, CLICK_BOX)
             ledger.fail_row(
                 "a press selects the bubble",
                 f"the ring pixel changed by {ring} px and the bubble's whole box by "
-                f"{bubble_change} px ({seat_note}) — the press did not select",
+                f"{bubble_change} px with the pointer parked at {CURSOR_PARK}; the "
+                f"bubble's box changed by {click_box} px right after the click "
+                f"({seat_note}) — the press did not select",
             )
             return
         ledger.pass_row(
