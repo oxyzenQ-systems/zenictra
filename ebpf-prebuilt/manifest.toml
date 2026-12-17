@@ -19,15 +19,15 @@
 # These are the bytes a registry-install build embeds.
 
 schema = 2
-generated = "2026-12-16T19:06:52Z"
+generated = "2026-12-17T07:06:34Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "7bbd1d7b4151131443417af2ad8fa8f2ebfc75ae5359baadce0df7618ba0e51f"
-built_by = "unknown identity (no git config)"
+ebpf_tree_blake3 = "f515373e7a38d538690fe95d7a82cc99f895befcc6ff176686cf986df1310920"
+built_by = "rezky_nightky <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
 name = "zenictra-tap"
-blake3 = "edfe44fedb6bc1231e7d9f4647d86c0ab6ebc85d5d52b12f9afecd81a22cf77f"
+blake3 = "9f499ec5f0d9a0bcd5f2242bea0a351f572f94163148c9b197101a9e50ee68ba"
 size = 2032
 
 [contract]
