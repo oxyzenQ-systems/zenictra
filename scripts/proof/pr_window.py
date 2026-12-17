@@ -23,8 +23,10 @@ order:
      injected pointer parks the proof seat's cursor inside the
      region, so the pair comparison cancels the cursor and keeps
      only the bubble's own change);
-  6. F1 flips the edit mode — the ring repaints, and flipping back
-     restores the play-mode frame exactly;
+  6. the edit command flips the edit mode — the ring repaints, and
+     flipping back restores the play-mode frame exactly (the edit
+     mode rides `zenictra edit` since night-masterclass-5, not a
+     key);
   7. a 60-key burst rides the ring buffer without a drop;
   8. `off` wakes the player and it exits clean through its own
      banner;
@@ -56,7 +58,6 @@ from collections import deque
 sys.dont_write_bytecode = True
 
 from pr_inject import (  # noqa: E402
-    KEY_F1,
     UinputKeyboard,
     _letter_codes,
     letter_for_code,
@@ -123,7 +124,7 @@ class _PlayerReader:
 
     def __init__(self, fd: int) -> None:
         self.letters: deque[tuple[str, float]] = deque()
-        self.f1_seen = threading.Event()
+        self.marker_seen = threading.Event()
         self.gate_on_seen = threading.Event()
         self.player_stopped = threading.Event()
         self.text: list[str] = []
@@ -148,7 +149,7 @@ class _PlayerReader:
                 if "a" <= ch <= "z":
                     self.letters.append((ch, arrival))
             if "[edit]" in self._tail or "[play]" in self._tail:
-                self.f1_seen.set()
+                self.marker_seen.set()
                 self._tail = ""
             if "gate: on" in "".join(self.text):
                 self.gate_on_seen.set()
@@ -433,7 +434,9 @@ def _battery_with_session(
 
         try:
             _latency_rows(ledger, reader)
-            _scene_rows(ledger, handover_user, runtime_dir, display, shots, reader)
+            _scene_rows(
+                ledger, binary, handover_user, runtime_dir, display, shots, reader
+            )
             _burst_rows(ledger, reader)
             _off_rows(ledger, binary, handover_user, reader, player)
             _sigint_rows(ledger, binary, handover_user, runtime_dir, display, config_dir)
@@ -494,21 +497,31 @@ def _latency_rows(ledger: Ledger, reader: "_PlayerReader") -> None:
             )
 
 
-def _press_f1(reader: "_PlayerReader") -> bool:
-    """One F1 keydown, awaited on the player's [edit]/[play] marker
-    (the M2 edit-mode toggle's diagnostic print). The event is
-    cleared BEFORE the press so a stale marker from an earlier stage
-    can never satisfy this wait (the race-free order)."""
-    reader.f1_seen.clear()
-    with UinputKeyboard() as keyboard:
-        keyboard.press(KEY_F1)
-    got = reader.f1_seen.wait(5.0)
+def _toggle_edit(
+    reader: "_PlayerReader",
+    binary: str,
+    handover_user: str,
+) -> bool:
+    """One `zenictra edit` run, awaited on the player's [edit]/[play]
+    marker (the edit-mode toggle's diagnostic print). Night-
+    masterclass-5: the edit mode left the keyboard — F1 collided
+    with every app that owns it — so the battery drives the REAL
+    verb through the same lane the owner's terminal rides (SIGUSR2
+    on the live player). The event is cleared BEFORE the run so a
+    stale marker from an earlier stage can never satisfy this wait
+    (the race-free order)."""
+    reader.marker_seen.clear()
+    rc, out = _run_as_user(binary, ["edit"], handover_user)
+    if rc != 0:
+        return False
+    got = reader.marker_seen.wait(5.0)
     time.sleep(SETTLE_S)
     return got
 
 
 def _scene_rows(
     ledger: Ledger,
+    binary: str,
     handover_user: str,
     runtime_dir: str,
     display: str,
@@ -596,25 +609,29 @@ def _scene_rows(
                 f"only {feedback} px differ — the press feedback did not answer",
             )
 
-        # Row 3: the edit mode — F1 repaints the ring, F1 again
-        # restores the play frame exactly.
-        if not _press_f1(reader):
+        # Row 3: the edit mode — `zenictra edit` repaints the ring,
+        # the command again restores the play frame exactly.
+        if not _toggle_edit(reader, binary, handover_user):
             ledger.fail_row(
-                "F1 flips the edit mode",
+                "the edit command flips the edit mode",
                 "the [edit] marker never arrived on the diagnostic lane",
             )
             return
         if not _grim(handover_user, runtime_dir, display, shot_edit):
-            ledger.fail_row("F1 flips the edit mode", "grim failed on the edit shot")
-            return
-        if not _press_f1(reader):
             ledger.fail_row(
-                "F1 flips the edit mode",
+                "the edit command flips the edit mode", "grim failed on the edit shot"
+            )
+            return
+        if not _toggle_edit(reader, binary, handover_user):
+            ledger.fail_row(
+                "the edit command flips the edit mode",
                 "the [play] marker never arrived on the diagnostic lane",
             )
             return
         if not _grim(handover_user, runtime_dir, display, shot_play2):
-            ledger.fail_row("F1 flips the edit mode", "grim failed on the play shot")
+            ledger.fail_row(
+                "the edit command flips the edit mode", "grim failed on the play shot"
+            )
             return
         _, _, _, edit_rows = read_png(shot_edit)
         _, _, _, play2_rows = read_png(shot_play2)
@@ -622,13 +639,13 @@ def _scene_rows(
         restored = diff_region(base_rows, play2_rows, A_REGION)
         if edited > REGION_CHANGED_MIN and restored < REGION_QUIET_MAX:
             ledger.pass_row(
-                "F1 flips the edit mode",
+                "the edit command flips the edit mode",
                 f"{edited} px repainted under the edit ring; the play frame restored "
                 f"({restored} px from baseline)",
             )
         else:
             ledger.fail_row(
-                "F1 flips the edit mode",
+                "the edit command flips the edit mode",
                 f"edit diff {edited} px, restore diff {restored} px — the mode flip did "
                 "not repaint (or did not restore)",
             )

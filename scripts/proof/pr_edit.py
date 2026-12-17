@@ -35,14 +35,15 @@ while no edit law ran).
      bubble: the player's stdout prints the rebind line and the
      glyph on screen changes (pixel facts);
   6. a SECOND DRAG, grabbed off-center, parks the bubble at
-     `release - offset`, and F1 SAVES that exact place to the config
+     `release - offset`, and the edit-exit command SAVES that exact
+     place to the config
      file (file facts: x and y equal the release point minus the
      grab offset);
   7. the double-click lane (the owner's first gesture) still works
      where the compositor delivers ungrabbed motion: a double-click
      attaches (the hand-jitter floor keeps the second release from
      dropping it), the bubble follows the free cursor, a click parks
-     it, and the second F1 save persists that place.
+     it, and the second edit-exit save persists that place.
 
 What this battery cannot prove and does not claim: the KDE KWin
 compositor itself (sway is the proof seat; the layer-shell protocol
@@ -65,11 +66,11 @@ import time
 
 sys.dont_write_bytecode = True
 
-from pr_inject import KEY_F1, UinputKeyboard  # noqa: E402
+from pr_inject import UinputKeyboard  # noqa: E402
 from pr_pointer import SeatPointer, SeatPointerError  # noqa: E402
 from pr_png import diff_region, read_png  # noqa: E402
 from pr_report import Ledger, Step  # noqa: E402
-from pr_tap import _run  # noqa: E402
+from pr_tap import _run, _run_as_user  # noqa: E402
 from pr_window import (  # noqa: E402
     _env_user,
     _wait_display,
@@ -182,7 +183,7 @@ ROWS = (
     "the edit battery's compositor session comes up",
     "`on` starts the player for the edit battery",
     "the bubble renders at its proof home",
-    "F1 enters the edit mode",
+    "the edit command enters the edit mode",
     "a press selects the bubble",
     "the attach never moves the bubble",
     "the bubble follows the held pointer",
@@ -191,21 +192,29 @@ ROWS = (
     "the rebind announces itself",
     "the rebind repaints the glyph",
     "the second drag keeps its grab offset",
-    "F1 saves the edit session",
-    "F1 re-enters the edit mode",
+    "the edit command saves the edit session",
+    "the edit command re-enters the edit mode",
     "the double-click attaches the bubble to the cursor",
     "the click parks the bubble at the pointer",
     "the second save persists the parked place",
 )
 
 
-def _press_f1(reader: "_PlayerReader") -> bool:
-    """One F1 keydown, awaited on the player's [edit]/[play] marker
-    (the same race-free order pr_window rides: clear before press)."""
-    reader.f1_seen.clear()
-    with UinputKeyboard() as keyboard:
-        keyboard.press(KEY_F1)
-    got = reader.f1_seen.wait(5.0)
+def _toggle_edit(
+    reader: "_PlayerReader",
+    binary: str,
+    handover_user: str,
+) -> bool:
+    """One `zenictra edit` run, awaited on the player's [edit]/[play]
+    marker (night-masterclass-5: the edit mode left the keyboard —
+    the battery drives the REAL verb, the same SIGUSR2 lane the
+    owner's terminal rides; the race-free order pr_window uses: the
+    event clears before the run)."""
+    reader.marker_seen.clear()
+    rc, out = _run_as_user(binary, ["edit"], handover_user)
+    if rc != 0:
+        return False
+    got = reader.marker_seen.wait(5.0)
     time.sleep(SETTLE_S)
     return got
 
@@ -397,9 +406,12 @@ def _edit_rows(
             "the player is live in play mode",
         )
 
-        # F1 enters the edit mode — the ring repaints.
-        if not _press_f1(reader):
-            ledger.fail_row("F1 enters the edit mode", "the [edit] marker never arrived")
+        # The edit command enters the edit mode — the ring repaints.
+        if not _toggle_edit(reader, binary, handover_user):
+            ledger.fail_row(
+                "the edit command enters the edit mode",
+                "the [edit] marker never arrived",
+            )
             return
         edit_rows, edited = _poll_change(
             handover_user, runtime_dir, display,
@@ -407,12 +419,12 @@ def _edit_rows(
         )
         if edit_rows is None or edited < REGION_CHANGED_MIN:
             ledger.fail_row(
-                "F1 enters the edit mode",
+                "the edit command enters the edit mode",
                 f"only {edited} px repainted over 10 s — the edit ring never answered",
             )
             return
         ledger.pass_row(
-            "F1 enters the edit mode",
+            "the edit command enters the edit mode",
             f"{edited} px repainted under the edit brightening",
         )
 
@@ -610,18 +622,25 @@ def _edit_rows(
             f"old box ({left_drop} px from the empty canvas)",
         )
 
-        # Row: F1 saves — the file carries the parked place.
+        # Row: the edit-exit saves — the file carries the parked place.
         _save_row(
-            ledger, reader, config_path, "F1 saves the edit session",
+            ledger, reader, binary, handover_user, config_path,
+            "the edit command saves the edit session",
             'key = "b"', 882, 282,
             "the release (900, 300) minus the grab offset (18, 18)",
         )
 
-        # Row: F1 re-enters the edit mode for the double-click lane.
-        if not _press_f1(reader):
-            ledger.fail_row("F1 re-enters the edit mode", "the [edit] marker never arrived")
+        # Row: the edit command re-enters the mode for the
+        # double-click lane.
+        if not _toggle_edit(reader, binary, handover_user):
+            ledger.fail_row(
+                "the edit command re-enters the edit mode",
+                "the [edit] marker never arrived",
+            )
             return
-        ledger.pass_row("F1 re-enters the edit mode", "the [edit] marker arrived")
+        ledger.pass_row(
+            "the edit command re-enters the edit mode", "the [edit] marker arrived"
+        )
 
         # Row: the double-click lane — nothing is selected after the
         # settle; the double-click selects then attaches, the free
@@ -671,7 +690,8 @@ def _edit_rows(
 
         # Row: the second save — the parked place persists.
         _save_row(
-            ledger, reader, config_path, "the second save persists the parked place",
+            ledger, reader, binary, handover_user, config_path,
+            "the second save persists the parked place",
             'key = "b"', 476, 576,
             "the click (500, 600) minus the center offset (24, 24)",
         )
@@ -700,6 +720,8 @@ def _grim_retry(
 def _save_row(
     ledger: Ledger,
     reader: "_PlayerReader",
+    binary: str,
+    handover_user: str,
     config_path: str,
     name: str,
     key_line: str,
@@ -707,8 +729,9 @@ def _save_row(
     want_y: int,
     law: str,
 ) -> None:
-    """F1 leaves the edit mode and the file must carry the place."""
-    if not _press_f1(reader):
+    """The edit-exit command leaves the edit mode and the file must
+    carry the place."""
+    if not _toggle_edit(reader, binary, handover_user):
         ledger.fail_row(name, "the [play] marker never arrived")
         return
     text = ""

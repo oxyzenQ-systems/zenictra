@@ -23,7 +23,9 @@ rows, linux/input-event-codes.h): 16..25 = qwertyuiop,
 30..38 = asdfghjkl, 44..50 = zxcvbnm. Keycodes outside those rows
 are NOT in the tap's observation domain — injecting one proves
 nothing but the kernel filter working, so the battery only injects
-domain members (plus KEY_F1, the one non-letter the domain admits).
+domain members (the letters — and only the letters, since
+night-masterclass-5: the edit mode rides `zenictra edit` now and
+F1 left the domain).
 """
 
 from __future__ import annotations
@@ -86,8 +88,6 @@ EV_SYN = 0x00
 EV_KEY = 0x01
 SYN_REPORT = 0x00
 
-KEY_F1 = 59
-
 # The observation domain's letter rows (mirrors src/keys.rs, the
 # three evdev rows from linux/input-event-codes.h).
 ROWS = (
@@ -134,9 +134,7 @@ class UinputKeyboard:
     """A virtual keyboard: a context-managed /dev/uinput device."""
 
     def __init__(self, keybits: list[int] | None = None) -> None:
-        self.keybits = (
-            keybits if keybits is not None else _letter_codes() + [KEY_F1]
-        )
+        self.keybits = keybits if keybits is not None else _letter_codes()
         self.fd: int | None = None
 
     def __enter__(self) -> "UinputKeyboard":
