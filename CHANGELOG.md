@@ -953,16 +953,30 @@ causes, each fixed at its root.
   parks, and the second save persists exactly (476, 572). The
   click battery gains a pacing row: the kernel's own evdev stamps
   show the aim-to-press and press-to-release gaps.
-- The battery arms its mouse. Its first CI run failed the press row
-  by zero pixels: the click was written into the uinput mouse in
-  the same instant the device was created, before udev and libinput
-  handed it to sway and before the player bound a pointer on the
-  seat's re-announced capability - a click nobody read. The battery
-  now waits for the compositor's own word (swaymsg get_seats
-  advertising a pointer, then the client's bind round trip) before
-  the first gesture, rests the pointer on its target before every
-  press, and reads the attach row on the bubble's rim, a box clear
-  of the seat's cursor image.
+- The battery's pointer is a virtual pointer on the compositor's
+  seat, not a uinput mouse. The first two CI runs of the rebuilt
+  battery failed the press row: the seat never advertised a
+  pointer. The cause is in wlroots' source, not in a race: the
+  proof seat boots sway with WLR_BACKENDS=headless, and wlroots
+  creates ONLY the backends named there. The session owns no
+  libinput backend, so no /dev/uinput mouse can ever reach the
+  seat - it has no pointer device, advertises no pointer
+  capability, and the player, by the Wayland contract, never binds
+  a wl_pointer. The night-masterclass-1 entry's "REAL uinput
+  mouse" never reached the compositor either. The battery now puts
+  a zwlr_virtual_pointer_v1 on the seat
+  (scripts/proof/pr_pointer.py, a hand-written Wayland client):
+  sway adds it to the seat as an input device, which raises the
+  pointer capability, and every motion and button rides the
+  compositor's own seat dispatch - the focus by input region, the
+  enter and motion events, the implicit grab - with a round trip
+  after each request. Every gesture is therefore a protocol fact,
+  not a kernel evdev fact; the evdev lane stays proven on the
+  player's own injector in the click battery. The attach row reads
+  the bubble's rim, a box clear of the seat's cursor image. The
+  codec has a selftest against a fake compositor on a socket
+  (`python3 scripts/proof/pr_pointer.py --selftest`), and
+  gate-keepers section 2 runs it on every seat.
 - Two guards so a hollow proof cannot pass again. A battery now
   DECLARES its rows to the ledger (Ledger.require); at the verdict
   every promised row that never concluded is a FAIL by name

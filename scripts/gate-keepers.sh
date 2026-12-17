@@ -219,7 +219,20 @@ else
     section_fail 2 "a proof battery carries statements Python can never reach — see the findings above"
 fi
 
-[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the pre-commit hook excepted by name; no tracked python bytecode; every proof battery's rows reachable"
+# The proof pointer's codec (night-masterclass-2): the edit battery's
+# pointer speaks the Wayland wire format by hand against the virtual
+# pointer protocol, and a wrong word would surface only on a CI
+# seat, ten minutes in. The selftest runs the codec against a fake
+# compositor on a socket (no seat, no root), so it runs here too.
+pointer_selftest="$(python3 scripts/proof/pr_pointer.py --selftest)"
+printf '%s\n' "$pointer_selftest" | grep -v '^PASS: '
+if printf '%s\n' "$pointer_selftest" | grep -q '^SELFTEST-VERDICT: PASS$'; then
+    :
+else
+    section_fail 2 "the proof pointer's codec failed its selftest — see the findings above"
+fi
+
+[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the pre-commit hook excepted by name; no tracked python bytecode; every proof battery's rows reachable; the proof pointer's codec proves itself"
 
 # ── [3/14] SPDX headers ──────────────────────────────────────────────────────
 echo "==> [3/14] SPDX headers"

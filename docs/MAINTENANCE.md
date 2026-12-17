@@ -66,7 +66,7 @@ The sections and their home gates:
 | # | Section | Gate |
 |---|---------|------|
 | 1 | Build prerequisites (rustup pins, components, bpf-linker) | inline in `gate-keepers.sh` |
-| 2 | File permissions (644/755, shebang parity) + the bytecode sweep + the proof-reachability sweep | inline + `scripts/proof/audit_reachability.py` |
+| 2 | File permissions (644/755, shebang parity) + the bytecode sweep + the proof-reachability sweep + the proof pointer's codec selftest | inline + `scripts/proof/audit_reachability.py` + `scripts/proof/pr_pointer.py` |
 | 3 | SPDX headers | inline |
 | 4 | Version mirror + MSRV pairing | inline |
 | 5 | Manifest hygiene (names, bin, repository URLs) | inline |
@@ -117,6 +117,7 @@ never does.
 | supermassive (full) | `sudo scripts/supermassive/supermassive-test.sh --full --binary target/release/zenictra` | `MASS-VERDICT: PASS` |
 | supermassive (rootless) | `scripts/supermassive/supermassive-test.sh --self-test --binary target/release/zenictra` | `MASS-VERDICT: PASS` |
 | the contract selftest | `python3 scripts/resource-contract/resource_contract_selftest.py` | `SELFTEST-VERDICT: PASS` |
+| the proof pointer's codec | `python3 scripts/proof/pr_pointer.py --selftest` | `SELFTEST-VERDICT: PASS` |
 
 The fleet runs them all on every push; locally, run the one that
 answers the question you are asking.
