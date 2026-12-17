@@ -77,6 +77,7 @@ _EVENTS = {
 _HEADER = struct.Struct("<II")
 _U32 = struct.Struct("<I")
 _BUTTON_LEFT = 0x110                     # BTN_LEFT, linux/input-event-codes.h
+_BUTTON_RIGHT = 0x111                   # BTN_RIGHT, linux/input-event-codes.h
 _BUTTON_RELEASED = 0                     # WL_POINTER_BUTTON_STATE_RELEASED
 _BUTTON_PRESSED = 1                      # WL_POINTER_BUTTON_STATE_PRESSED
 
@@ -314,6 +315,31 @@ class SeatPointer:
         )
         self._send(self.pointer_id, _POINTER_FRAME)
         self._sync()
+
+    def press_right(self) -> None:
+        """Press the RIGHT button (night-masterzen-1: the edit
+        gesture's wire — three right-clicks on a bubble's ring)."""
+        self._send(
+            self.pointer_id, _POINTER_BUTTON,
+            ("u", _now_ms()), ("u", _BUTTON_RIGHT), ("u", _BUTTON_PRESSED),
+        )
+        self._send(self.pointer_id, _POINTER_FRAME)
+        self._sync()
+
+    def release_right(self) -> None:
+        """Release the right button."""
+        self._send(
+            self.pointer_id, _POINTER_BUTTON,
+            ("u", _now_ms()), ("u", _BUTTON_RIGHT), ("u", _BUTTON_RELEASED),
+        )
+        self._send(self.pointer_id, _POINTER_FRAME)
+        self._sync()
+
+    def click_right(self, x: int, y: int) -> None:
+        """One right-click at the pixel: move, press, release."""
+        self.move(x, y)
+        self.press_right()
+        self.release_right()
 
     def click(self, x: int, y: int) -> None:
         """One click at the pixel: move, press, release."""

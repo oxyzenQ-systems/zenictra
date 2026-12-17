@@ -33,7 +33,17 @@ What this battery proves, in order:
      keeps the button down (the LAST held key lifts the button) —
      'w' up is the release that lands, and the whole stroke carries
      exactly one press and one release on the wire: a human drag;
-  5. `off` wakes the player and it exits clean through its own
+  5. the grab-jitter law (night-masterzen-1): a second grab at the
+     SAME pixel still carries motion ahead of its down (X jitters
+     323 and back, Y's no-op stays dropped) — the owner's stuck
+     reverse-drag named the no-motion down as the shape a game
+     engine refuses;
+  6. the arrow bubbles (night-masterzen-1): a hold arrow presses a
+     real arrow key and the release lifts it, two held arrows ride
+     together (the FPS diagonal) and lift independently, and the
+     key lane never touches the pointer's wire (no button, no
+     axes);
+  7. `off` wakes the player and it exits clean through its own
      banner; detach leaves no residue.
 
 What this battery cannot prove and does not claim: the compositor's
@@ -121,12 +131,33 @@ key = "q"
 x = 700
 y = 300
 mode = "tap"
+
+[[bubbles]]
+key = "z"
+x = 500
+y = 500
+mode = "hold"
+inject = "up"
+
+[[bubbles]]
+key = "x"
+x = 560
+y = 500
+mode = "hold"
+inject = "right"
 """
 
 # The evdev keycode map the assertions ride (linux/input-event-codes.h).
 KEY_A = 30
 KEY_W = 17
 KEY_Q = 16
+KEY_Z = 44
+KEY_X = 45
+
+# The arrow codes the arrow bubbles inject (the wire side):
+# KEY_UP 103, KEY_RIGHT 106.
+ARROW_UP = 103
+ARROW_RIGHT = 106
 
 # Reading windows: the injection path is sub-millisecond; the windows
 # are CI-generous.
@@ -379,6 +410,8 @@ def _click_rows(
         _tap_row(ledger, node)
         _hold_row(ledger, node)
         _one_button_row(ledger, node)
+        _grab_jitter_row(ledger, node)
+        _arrow_row(ledger, node)
         _off_row(ledger, binary, handover_user, reader, player)
     finally:
         if player.poll() is None:
@@ -589,6 +622,133 @@ def _one_button_row(ledger: Ledger, node: str) -> None:
                 "'a' down + 'w' walks a pure aim (X 384 — Y already 424, the "
                 "kernel drops the no-op axis write) + 'a' up keeps the "
                 "button; 'w' up releases — one down, motions, one up on the wire",
+            )
+        finally:
+            reader.close()
+
+
+def _grab_jitter_row(ledger: Ledger, node: str) -> None:
+    """Row 5 (night-masterzen-1): the grab-jitter law — the second
+    grab at the SAME pixel still carries motion ahead of its down.
+    The owner's stuck reverse-drag named the shape: a down with no
+    fresh pointermove since the last up is what a human never
+    produces (the kernel drops a no-op axis write), and chess engines
+    refuse to move on it."""
+    with Step(ledger, "a same-position grab still carries motion"):
+        reader = PointerReader(node)
+        try:
+            with UinputKeyboard() as keyboard:
+                keyboard.press(KEY_A)    # the grab at the 'a' center
+                reader.collect(0.4)
+                keyboard.release(KEY_A)  # the drop — the pointer stays
+                after_up = len(reader.events)
+                keyboard.press(KEY_A)    # the REVERSE grab: same pixel
+                window = reader.collect(0.4)[after_up:]
+            down = (EV_KEY, BTN_LEFT, 1)
+            if down not in window:
+                ledger.fail_row(
+                    "a same-position grab still carries motion",
+                    "the second grab never pressed the button",
+                )
+                return
+            # The jitter: X moves one pixel and back (both frames the
+            # kernel forwards), Y was already correct and never rides
+            # (the no-op axis drop). The down must land AFTER the
+            # motion — the settle a human hand makes.
+            if (EV_ABS, ABS_X, 323) not in window or (EV_ABS, ABS_X, 324) not in window:
+                ledger.fail_row(
+                    "a same-position grab still carries motion",
+                    f"the jitter never landed — events: {_summarize(window)}",
+                )
+                return
+            down_at = window.index(down)
+            if not any(i < down_at for i, e in enumerate(window) if e[0] == EV_ABS):
+                ledger.fail_row(
+                    "a same-position grab still carries motion",
+                    "the down preceded the motion — the wire is a no-motion press",
+                )
+                return
+            if any(e[0] == EV_ABS and e[1] == ABS_Y for e in window):
+                ledger.fail_row(
+                    "a same-position grab still carries motion",
+                    "a Y event rode the jitter — the kernel drops the no-op axis",
+                )
+                return
+            ledger.pass_row(
+                "a same-position grab still carries motion",
+                "the second grab jitters X 324 -> 323 -> 324 ahead of the down "
+                "(Y already 424, no-op dropped) — every down rides fresh motion",
+            )
+        finally:
+            reader.close()
+
+
+def _arrow_row(ledger: Ledger, node: str) -> None:
+    """Row 6 (night-masterzen-1): the arrow bubbles — a hold arrow
+    presses a real arrow key and the release lifts it; two held
+    arrows ride together (the FPS diagonal); the pointer's wire
+    (button, axes) stays untouched by the key lane."""
+    with Step(ledger, "an arrow bubble holds a real arrow key"):
+        reader = PointerReader(node)
+        try:
+            with UinputKeyboard() as keyboard:
+                start = len(reader.collect(0.1))
+                keyboard.press(KEY_Z)     # 'z' -> inject = "up"
+                down = reader.collect(0.4)[start:]
+                if (EV_KEY, ARROW_UP, 1) not in down:
+                    ledger.fail_row(
+                        "an arrow bubble holds a real arrow key",
+                        "KEY_UP never landed — "
+                        f"events: {_summarize(down)}",
+                    )
+                    return
+                if PointerReader.button_pressed(down) or any(
+                    e[0] == EV_ABS for e in down
+                ):
+                    ledger.fail_row(
+                        "an arrow bubble holds a real arrow key",
+                        "the key lane touched the pointer's wire — "
+                        f"events: {_summarize(down)}",
+                    )
+                    return
+                keyboard.release(KEY_Z)
+                lift = reader.collect(0.4)
+                if (EV_KEY, ARROW_UP, 0) not in lift:
+                    ledger.fail_row(
+                        "an arrow bubble holds a real arrow key",
+                        "the release never lifted KEY_UP",
+                    )
+                    return
+                # The diagonal: both arrows held at once.
+                keyboard.press(KEY_Z)
+                keyboard.press(KEY_X)     # 'x' -> inject = "right"
+                both = reader.collect(0.4)
+                if (EV_KEY, ARROW_UP, 1) not in both or (EV_KEY, ARROW_RIGHT, 1) not in both:
+                    ledger.fail_row(
+                        "an arrow bubble holds a real arrow key",
+                        f"the diagonal never held both keys — events: {_summarize(both)}",
+                    )
+                    return
+                keyboard.release(KEY_Z)  # 'up' lifts, 'right' stays held
+                mid = reader.collect(0.4)
+                if (EV_KEY, ARROW_UP, 0) not in mid or (EV_KEY, ARROW_RIGHT, 0) in mid:
+                    ledger.fail_row(
+                        "an arrow bubble holds a real arrow key",
+                        "the independent lift misbehaved — events: {_summarize(mid)}",
+                    )
+                    return
+                keyboard.release(KEY_X)
+                end = reader.collect(0.4)
+                if (EV_KEY, ARROW_RIGHT, 0) not in end:
+                    ledger.fail_row(
+                        "an arrow bubble holds a real arrow key",
+                        "the last arrow never lifted",
+                    )
+                    return
+            ledger.pass_row(
+                "an arrow bubble holds a real arrow key",
+                "'z' holds KEY_UP, 'x' holds KEY_RIGHT, both ride together "
+                "(the diagonal) and lift independently — no button, no axes",
             )
         finally:
             reader.close()

@@ -43,7 +43,13 @@ while no edit law ran).
      where the compositor delivers ungrabbed motion: a double-click
      attaches (the hand-jitter floor keeps the second release from
      dropping it), the bubble follows the free cursor, a click parks
-     it, and the second edit-exit save persists that place.
+     it, and the second edit-exit save persists that place;
+  8. the RING GESTURE (night-masterzen-1) — three right-clicks on a
+     bubble's ring enter the edit mode from play mode (the rings are
+     the only interactive pixels there, so the gesture's reach is
+     itself the proof of the play-mode ring region), and three more
+     save the session and return through the settle lane's own
+     banner.
 
 What this battery cannot prove and does not claim: the KDE KWin
 compositor itself (sway is the proof seat; the layer-shell protocol
@@ -147,6 +153,11 @@ FILL_HOME = (336, 241, 342, 248)
 CURSOR_PARK = (1000, 660)
 POINTER_AIM_S = 0.1             # the enter after the aim move
 CLICK_BOX = (300, 220, 348, 268)  # the bubble's box: the cursor's footprint
+# The ring gesture's click point (night-masterzen-1): the top band of
+# the 'q' bubble's ring — x centered, y inside the outer 12 px band
+# the play-mode input region carries (the centers stay
+# click-through, so the gesture must land ON the ring).
+RING_CLICK_PX = (324, 226)
 # The grab point of the first drag: inside the bubble, 9 px off its
 # top-left corner — NOT the center. A re-centering attach would move
 # the bubble by 15 px here; the grab offset keeps it still.
@@ -197,6 +208,8 @@ ROWS = (
     "the double-click attaches the bubble to the cursor",
     "the click parks the bubble at the pointer",
     "the second save persists the parked place",
+    "the ring gesture toggles the edit mode",
+    "the ring gesture saves and returns",
 )
 
 
@@ -694,6 +707,47 @@ def _edit_rows(
             "the second save persists the parked place",
             'key = "b"', 476, 576,
             "the click (500, 600) minus the center offset (24, 24)",
+        )
+
+        # Rows (night-masterzen-1): the ring gesture — three
+        # right-clicks on a bubble's ring toggle the edit mode. The
+        # player is back in PLAY mode here, where the rings are the
+        # ONLY interactive pixels (the centers and the empty desktop
+        # stay click-through), so the gesture's reach is itself the
+        # proof of the play-mode ring region.
+        reader.marker_seen.clear()
+        for _ in range(3):
+            pointer.click_right(*RING_CLICK_PX)
+        if not reader.marker_seen.wait(5.0):
+            ledger.fail_row(
+                "the ring gesture toggles the edit mode",
+                "the [edit] marker never arrived on three ring right-clicks",
+            )
+            return
+        ledger.pass_row(
+            "the ring gesture toggles the edit mode",
+            "three right-clicks on the bubble's ring entered the edit mode — "
+            "no terminal, no key",
+        )
+        reader.marker_seen.clear()
+        for _ in range(3):
+            pointer.click_right(*RING_CLICK_PX)
+        if not reader.marker_seen.wait(5.0):
+            ledger.fail_row(
+                "the ring gesture saves and returns",
+                "the [play] marker never arrived on the second gesture",
+            )
+            return
+        if "the edit session saved" not in "".join(reader.text):
+            ledger.fail_row(
+                "the ring gesture saves and returns",
+                "the settle lane never saved the session",
+            )
+            return
+        ledger.pass_row(
+            "the ring gesture saves and returns",
+            "three right-clicks again: the [play] marker arrived and the "
+            "settle lane saved the session",
         )
     finally:
         if pointer is not None:
