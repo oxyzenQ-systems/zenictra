@@ -4,8 +4,9 @@
 //! The player — the M2 orchestration core: observed key events flow
 //! from the kernel ring buffer into the scene (press feedback) and
 //! into the virtual pointer (the injection lane — tap and hold at
-//! the bubble's CENTER, on a paced click schedule); F1 toggles the
-//! edit mode (in: a press selects a bubble, a press on the selected
+//! the bubble's CENTER, on a paced click schedule); `zenictra edit`
+//! toggles the edit mode over the SIGUSR2 lane (in: a press selects
+//! a bubble, a press on the selected
 //! bubble attaches it to the pointer under the implicit grab, the
 //! release after a move drops it, a letter press rebinds the
 //! selection; out: the settle lane persists every carry and rebind). While the edit mode is up the injection lane
@@ -35,9 +36,12 @@
 //!
 //! The one-button law: the virtual pointer carries ONE button, so
 //! overlapping hold gestures share it — the button lifts when the
-//! LAST held key lifts (a tap injected mid-hold interleaves its
-//! click; the hold's release stays harmless). Plan the bubbles
-//! accordingly — the honest limit of one virtual mouse.
+//! LAST held key lifts, and a hold keydown while the button is
+//! already down is a PURE AIM (the drag walk, night-masterclass-5:
+//! the raw shape stays a human drag — one down, motions, one up).
+//! A tap injected mid-hold interleaves its click; the hold's release
+//! stays harmless. Plan the bubbles accordingly — the honest limit of
+//! one virtual mouse.
 
 use std::collections::BTreeSet;
 use std::io::Write as _;
@@ -261,8 +265,8 @@ struct Session<'a> {
     scene: &'a mut Scene,
     injector: &'a Injector,
     config: &'a mut Config,
-    /// The edit mode (F1 toggles; the input region and the ring
-    /// color ride it).
+    /// The edit mode (the SIGUSR2 lane toggles it; the input region
+    /// and the ring color ride it).
     edit_mode: bool,
     /// The held hold-keys — the one-button law's bookkeeping (the
     /// virtual button lifts when the LAST held key lifts).
@@ -648,6 +652,21 @@ fn handle_key_event(
                     );
                     let result = match bubble.mode {
                         crate::config::BubbleMode::Tap => session.injector.tap(cx, cy),
+                        crate::config::BubbleMode::Hold if !session.held.is_empty() => {
+                            // The drag lane (the owner's
+                            // night-masterclass-5 chess ask): the
+                            // button is already down — another held
+                            // key owns it — so this keydown is a PURE
+                            // AIM. The pointer walks to this bubble
+                            // with the button held, and the raw evdev
+                            // shape stays a human drag: ONE down,
+                            // motions, ONE up. A second BTN_LEFT 1 on
+                            // the wire would hand the game engine a
+                            // double-down it can choke on.
+                            session.injector.aim(cx, cy).map(|()| {
+                                session.held.insert(letter);
+                            })
+                        }
                         crate::config::BubbleMode::Hold => {
                             session.injector.press(cx, cy).map(|()| {
                                 session.held.insert(letter);

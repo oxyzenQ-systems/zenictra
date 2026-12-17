@@ -26,9 +26,12 @@ What this battery proves, in order:
   3. a hold bubble holds: the 'a' keydown produces BTN_LEFT 1 at
      (300, 400), NO release while the key stays down, and the
      release rides the keyup;
-  4. the one-button law: 'a' down + 'w' down + 'a' up keeps the
+  4. the one-button law AND the drag law: 'a' down + 'w' down walks
+     a PURE AIM (the motion to the 'w' bubble's center lands, and
+     NOT one more BTN_LEFT 1 rides the wire) + 'a' up keeps the
      button down (the LAST held key lifts the button) — 'w' up is
-     the release that lands;
+     the release that lands, and the whole stroke carries exactly
+     one press and one release on the wire: a human drag;
   5. `off` wakes the player and it exits clean through its own
      banner; detach leaves no residue.
 
@@ -502,8 +505,10 @@ def _hold_row(ledger: Ledger, node: str) -> None:
 
 
 def _one_button_row(ledger: Ledger, node: str) -> None:
-    """Row 4: the one-button law — the LAST held key lifts the
-    button."""
+    """Row 4: the one-button law AND the drag law — the LAST held
+    key lifts the button, and a keydown while the button is held is
+    a pure aim (the raw shape is a human drag: one down, motions,
+    one up)."""
     with Step(ledger, "one virtual button: the last held key lifts it"):
         reader = PointerReader(node)
         try:
@@ -511,8 +516,27 @@ def _one_button_row(ledger: Ledger, node: str) -> None:
             with UinputKeyboard() as keyboard:
                 keyboard.press(KEY_A)   # 'a' down  -> button down at (300, 400)
                 reader.collect(0.4)
-                keyboard.press(KEY_W)   # 'w' down  -> press moves to (360, 400)
-                reader.collect(0.4)
+                keyboard.press(KEY_W)   # 'w' down  -> the walk aims at (360, 400)
+                walked = reader.collect(0.4)[start:]
+                # The drag law (night-masterclass-5): 'w' down while
+                # 'a' holds the button must be a PURE AIM — the motion
+                # lands, and NOT one more BTN_LEFT 1 rides the wire
+                # (a double-down is the shape a game engine chokes on;
+                # the raw bytes are what the reader proves with).
+                if PointerReader.button_pressed(walked):
+                    ledger.fail_row(
+                        "one virtual button: the last held key lifts it",
+                        "the 'w' keydown emitted a second BTN_LEFT 1 while the "
+                        "button was already held — the walk must be a pure aim",
+                    )
+                    return
+                if PointerReader.motion(walked) != (384, 424):
+                    ledger.fail_row(
+                        "one virtual button: the last held key lifts it",
+                        "the walk never aimed at the 'w' bubble's center — "
+                        f"events: {_summarize(walked)}",
+                    )
+                    return
                 keyboard.release(KEY_A) # 'a' up    -> the button STAYS down
                 quiet = reader.collect(QUIET_WINDOW_S)
                 if PointerReader.button_released(quiet):
@@ -529,9 +553,22 @@ def _one_button_row(ledger: Ledger, node: str) -> None:
                         "'w' up (the last held key) never released the button",
                     )
                     return
+            # The whole stroke's raw shape: exactly ONE button press
+            # and ONE release — a human drag on the wire.
+            stroke = reader.events[start:]
+            presses = sum(1 for e in stroke if e == (EV_KEY, BTN_LEFT, 1))
+            releases = sum(1 for e in stroke if e == (EV_KEY, BTN_LEFT, 0))
+            if presses != 1 or releases != 1:
+                ledger.fail_row(
+                    "one virtual button: the last held key lifts it",
+                    f"the stroke carried {presses} presses and {releases} releases — "
+                    "a human drag is exactly one of each",
+                )
+                return
             ledger.pass_row(
                 "one virtual button: the last held key lifts it",
-                "'a' down + 'w' down + 'a' up keeps the button; 'w' up releases",
+                "'a' down + 'w' walks a pure aim at (384, 424) + 'a' up keeps the "
+                "button; 'w' up releases — one down, motions, one up on the wire",
             )
         finally:
             reader.close()

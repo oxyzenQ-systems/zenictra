@@ -419,8 +419,13 @@ impl Injector {
 
     /// Aim and settle: the move plus the settle pause every click
     /// rides (tap and hold alike — the hold's own duration is the
-    /// owner's key hold).
-    fn aim(&self, x: i32, y: i32) -> Result<(), InjectError> {
+    /// owner's key hold). Public since night-masterclass-5: the drag
+    /// lane walks it — a hold-bubble keydown while the button is
+    /// already down is a PURE aim (the pointer moves with the
+    /// button held), so the raw evdev shape stays a human drag: ONE
+    /// down, motions, ONE up.
+    pub fn aim(&self, x: i32, y: i32) -> Result<(), InjectError> {
+        self.check(x, y)?;
         self.move_to(x, y)?;
         Self::pause(AIM_SETTLE_MS);
         Ok(())
