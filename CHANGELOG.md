@@ -975,8 +975,11 @@ causes, each fixed at its root.
   player's own injector in the click battery. The attach row reads
   the bubble's rim, a box clear of the seat's cursor image. The
   codec has a selftest against a fake compositor on a socket
-  (`python3 scripts/proof/pr_pointer.py --selftest`), and
-  gate-keepers section 2 runs it on every seat.
+  (`python3 scripts/proof/pr_pointer.py --selftest`), held to
+  libwayland's own marshalling rules by a literal message (its
+  first CI run lost the seat to a string length that left out the
+  terminating NUL, which a fake built on the same codec could not
+  see), and gate-keepers section 2 runs it on every seat.
 - Two guards so a hollow proof cannot pass again. A battery now
   DECLARES its rows to the ledger (Ledger.require); at the verdict
   every promised row that never concluded is a FAIL by name

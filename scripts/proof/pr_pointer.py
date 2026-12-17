@@ -88,7 +88,9 @@ def _pad4(raw: bytes) -> bytes:
 def encode(obj: int, opcode: int, args: tuple) -> bytes:
     """One message on the wire. An argument is (kind, value) with kind
     'u' (uint), 'i' (int), 'n' (a new object id, sent as a uint) or
-    's' (a length-prefixed string padded to the word boundary)."""
+    's' (a string: a uint length that COUNTS the terminating NUL,
+    then the bytes and the NUL, padded to the word boundary - the
+    rule libwayland's connection.c marshals and verifies)."""
     body = b""
     for kind, value in args:
         if kind == "u" or kind == "n":
@@ -97,7 +99,7 @@ def encode(obj: int, opcode: int, args: tuple) -> bytes:
             body += struct.pack("<i", value)
         elif kind == "s":
             raw = value.encode("utf-8")
-            body += _U32.pack(len(raw)) + _pad4(raw + b"\0")
+            body += _U32.pack(len(raw) + 1) + _pad4(raw + b"\0")
         else:
             raise SeatPointerError(f"unknown argument kind {kind!r}")
     size = _HEADER.size + len(body)
@@ -135,10 +137,12 @@ def decode_args(signature: str, body: bytes) -> list:
                 raise SeatPointerError("a string argument without its length")
             (length,) = _U32.unpack_from(body, offset)
             offset += _U32.size
-            if offset + length + 1 > len(body):
+            if length == 0 or offset + length > len(body):
                 raise SeatPointerError("a string argument longer than its message")
-            values.append(body[offset:offset + length].decode("utf-8", "replace"))
-            offset += len(_pad4(body[offset:offset + length + 1]))
+            if body[offset + length - 1] != 0:
+                raise SeatPointerError("a string argument without its terminating NUL")
+            values.append(body[offset:offset + length - 1].decode("utf-8", "replace"))
+            offset += len(_pad4(body[offset:offset + length]))
         else:
             if offset + _U32.size > len(body):
                 raise SeatPointerError("a word argument beyond its message")
@@ -416,6 +420,30 @@ def _selftest() -> bool:
         nonlocal ok
         print(("PASS: " if condition else "FAIL: ") + label)
         ok = ok and condition
+
+    # The wire bytes of one bind, written out by hand from libwayland's
+    # rules (connection.c): the second word is size << 16 | opcode with
+    # the size counting the 8-byte header (object 2, opcode 3, 32
+    # bytes), and a string length that counts the terminating NUL. The
+    # fake compositor shares this module's codec, so only a literal can
+    # hold the codec to the real format - the first CI run lost the seat
+    # to exactly that string word.
+    bind = bytes.fromhex(
+        "02000000" "03002000" "07000000" "08000000"
+        "776c5f73" "65617400" "01000000" "04000000"
+    )
+    check(
+        "the wire bytes of a bind match libwayland's format",
+        encode(_REGISTRY, _REGISTRY_BIND, (("u", 7), ("s", "wl_seat"), ("u", 1), ("n", 4))) == bind
+        and decode_args("usun", bind[8:]) == [7, "wl_seat", 1, 4],
+    )
+    short = bind[:12] + bytes.fromhex("07000000") + bind[16:]
+    try:
+        decode_args("usun", short)
+        refused = False
+    except SeatPointerError:
+        refused = True
+    check("a string length that leaves out the NUL is refused", refused)
 
     for label, fail_create in (("the lane", False), ("the protocol-error lane", True)):
         workdir = tempfile.mkdtemp(prefix="zenptr-")
