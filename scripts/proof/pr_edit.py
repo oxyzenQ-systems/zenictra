@@ -872,10 +872,14 @@ def _edit_rows(
         old_corner = -1
         if parked_rows is not None:
             old_corner = diff_region(before_drag, parked_rows, CONSOLE_REGION)
+        # BOTH diffs must be BIG: the console paints at the new place
+        # AND the corner empties (round 2's catch — the row inherited
+        # the bubble rows' quiet-corner assertion and failed a drag
+        # that worked: 1789 px painted, 1804 px left the corner).
         if (
             parked_rows is None
             or parked_paint < REGION_CHANGED_MIN
-            or old_corner > REGION_QUIET_MAX
+            or old_corner < REGION_CHANGED_MIN
         ):
             ledger.fail_row(
                 "the console bubble drags to its new place",
@@ -885,8 +889,8 @@ def _edit_rows(
             return
         ledger.pass_row(
             "the console bubble drags to its new place",
-            f"{parked_paint} px painted at (640, 40) and the corner emptied "
-            f"({old_corner} px) — the console parked where the walk led",
+            f"{parked_paint} px painted at (640, 40) and {old_corner} px left the "
+            "corner — the console parked where the walk led",
         )
 
         # Row: the parked place persists (the console drop rides the
