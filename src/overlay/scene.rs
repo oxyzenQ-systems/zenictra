@@ -1257,8 +1257,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 // floor — a double-click's own wobble must not turn
                 // its second release into a drop.
                 if let Some(carry) = &mut state.carry {
-                    carry.moved |=
-                        carry_moved(surface_x, surface_y, carry.grab_x, carry.grab_y);
+                    carry.moved |= carry_moved(surface_x, surface_y, carry.grab_x, carry.grab_y);
                     state.carry_follow();
                 }
             }
