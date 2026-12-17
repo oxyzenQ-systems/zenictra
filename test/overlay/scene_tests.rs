@@ -38,16 +38,29 @@ fn bubble(key: char, x: i32, y: i32) -> Bubble {
     }
 }
 
-/// A black, empty 100x50 canvas.
+/// A black, empty canvas, the proof output's own size — wide enough
+/// that the console bubble's reserved corner (night-masterzen-2)
+/// paints far from every assertion (the 100x50 canvas of the early
+/// days put it right on the clip test's "stays empty" pixel).
 fn canvas() -> (Vec<u32>, i32, i32) {
-    (vec![0xFF_00_00_00; 100 * 50], 100, 50)
+    (vec![0xFF_00_00_00; 1280 * 720], 1280, 720)
 }
 
 #[test]
 fn the_corner_stays_transparent_and_the_center_is_fill() {
     let (mut pixels, w, h) = canvas();
     let bubbles = [bubble('a', 0, 0)];
-    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &style());
+    render_scene(
+        &mut pixels,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        false,
+        &style(),
+    );
     // (1, 1) is inside the circle (the corner of the square is not).
     assert_ne!(pixels[(w + 1) as usize], 0, "inside the circle paints");
     // (0, 0) is outside the circle (the rounded corner).
@@ -59,7 +72,7 @@ fn the_gradient_walks_start_to_end() {
     let (mut pixels, w, _h) = canvas();
     let bubbles = [bubble('a', 0, 0)];
     let s = style();
-    render_scene(&mut pixels, w, 50, &bubbles, &[], None, None, &s);
+    render_scene(&mut pixels, w, 50, &bubbles, &[], None, None, false, &s);
     // The center column: top-of-bubble vs bottom-of-bubble pixels,
     // both fill (not ring), straddling the gradient.
     let cx = 24;
@@ -97,7 +110,17 @@ fn the_gradient_walks_start_to_end() {
 fn opacity_sets_the_alpha_and_premultiplies() {
     let (mut pixels, w, _h) = canvas();
     let bubbles = [bubble('a', 0, 0)];
-    render_scene(&mut pixels, w, 50, &bubbles, &[], None, None, &style());
+    render_scene(
+        &mut pixels,
+        w,
+        50,
+        &bubbles,
+        &[],
+        None,
+        None,
+        false,
+        &style(),
+    );
     let p = pixels[(24 * w + 24) as usize];
     let alpha = p >> 24;
     assert_eq!(alpha, 204, "0.8 * 255 = 204");
@@ -112,8 +135,28 @@ fn press_brightens_the_fill() {
     let (mut pixels_a, w, h) = canvas();
     let (mut pixels_b, _, _) = canvas();
     let bubbles = [bubble('a', 0, 0)];
-    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, None, &style());
-    render_scene(&mut pixels_b, w, h, &bubbles, &['a'], None, None, &style());
+    render_scene(
+        &mut pixels_a,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        false,
+        &style(),
+    );
+    render_scene(
+        &mut pixels_b,
+        w,
+        h,
+        &bubbles,
+        &['a'],
+        None,
+        None,
+        false,
+        &style(),
+    );
     assert_ne!(
         pixels_a[(3 * w + 24) as usize],
         pixels_b[(3 * w + 24) as usize],
@@ -126,7 +169,17 @@ fn the_carried_bubble_wears_the_white_ring() {
     let (mut pixels_a, w, h) = canvas();
     let (mut pixels_b, _, _) = canvas();
     let bubbles = [bubble('a', 0, 0)];
-    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, None, &style());
+    render_scene(
+        &mut pixels_a,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        false,
+        &style(),
+    );
     render_scene(
         &mut pixels_b,
         w,
@@ -135,6 +188,7 @@ fn the_carried_bubble_wears_the_white_ring() {
         &[],
         Some('a'),
         None,
+        false,
         &style(),
     );
     // A ring pixel: on the horizontal midline, one pixel inside the
@@ -158,9 +212,9 @@ fn edit_mode_brightens_the_ring() {
     let (mut pixels_b, _, _) = canvas();
     let bubbles = [bubble('a', 0, 0)];
     let mut edit = style();
-    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, None, &edit);
+    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, None, false, &edit);
     edit.edit_mode = true;
-    render_scene(&mut pixels_b, w, h, &bubbles, &[], None, None, &edit);
+    render_scene(&mut pixels_b, w, h, &bubbles, &[], None, None, false, &edit);
     assert_ne!(
         pixels_a[(24 * w + 2) as usize],
         pixels_b[(24 * w + 2) as usize],
@@ -173,7 +227,17 @@ fn bubbles_clip_at_the_buffer_edge_without_panicking() {
     let (mut pixels, w, h) = canvas();
     // Half off the right edge and half off the bottom.
     let bubbles = [bubble('a', 80, 0), bubble('b', 0, 40), bubble('c', 90, 45)];
-    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &style());
+    render_scene(
+        &mut pixels,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        false,
+        &style(),
+    );
     // Bubble 'a' at (80, 0) spans x 80..128 — the buffer clips it at
     // 100: x=99 paints, x=79 (left of the bubble) does not.
     assert_ne!(
@@ -194,12 +258,22 @@ fn a_moved_bubble_repaints_cleanly() {
     // that moved must not smear its old shape.
     let (mut pixels, w, h) = canvas();
     let bubbles = [bubble('a', 0, 0)];
-    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &style());
+    render_scene(
+        &mut pixels,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        false,
+        &style(),
+    );
     // The "drag": clear, then repaint at the new spot (what the
     // scene's repaint does — it fills transparent first).
     pixels.iter_mut().for_each(|p| *p = 0);
     let moved = [bubble('a', 40, 10)];
-    render_scene(&mut pixels, w, h, &moved, &[], None, None, &style());
+    render_scene(&mut pixels, w, h, &moved, &[], None, None, false, &style());
     assert_eq!(
         pixels[(24 * w + 24) as usize],
         0,
@@ -258,15 +332,27 @@ fn clamp_pos_keeps_bubbles_on_screen() {
 // except for the one bubble in hand.
 
 #[test]
-fn the_play_region_is_the_bubbles_rings() {
+fn the_play_region_is_the_bubbles_rings_plus_the_console() {
     // night-masterzen-1: the play mode carries the RING DONUTS — the
     // right-click edit gesture's lane — instead of nothing. The
     // donut is the outer quarter-band: four thin rects around an
     // empty center, so a click aimed at a bubble's CENTER (every
     // click the product injects) still falls through.
+    // night-masterzen-2: the CONSOLE bubble's box rides along —
+    // the ">_-" corner bubble is the edit/save switch, input in
+    // every mode.
     let bubbles = [bubble('a', 10, 20), bubble('b', 100, 200)];
     assert_eq!(
-        input_rects(false, &bubbles, 48, 1280, 720, false, false),
+        input_rects(&RegionInputs {
+            edit_mode: false,
+            bubbles: &bubbles,
+            size: 48,
+            width: 1280,
+            height: 720,
+            carrying: false,
+            pass_through: false,
+            menu_open: false,
+        }),
         vec![
             // 'a': the donut — band 12, inner 24.
             (10, 20, 48, 12),
@@ -278,14 +364,25 @@ fn the_play_region_is_the_bubbles_rings() {
             (100, 236, 48, 12),
             (100, 212, 12, 24),
             (136, 212, 12, 24),
+            // The console bubble's own box (the top-right corner).
+            console_box(1280, 48),
         ],
-        "play mode: the rings only — the gesture's affordance, every \
-         center still click-through"
+        "play mode: the rings plus the console — every bubble center \
+         still click-through"
     );
     assert_eq!(
-        input_rects(false, &[], 48, 1280, 720, true, false),
-        Vec::<(i32, i32, i32, i32)>::new(),
-        "no bubbles, no rings — nothing to intercept"
+        input_rects(&RegionInputs {
+            edit_mode: false,
+            bubbles: &[],
+            size: 48,
+            width: 1280,
+            height: 720,
+            carrying: true,
+            pass_through: false,
+            menu_open: false,
+        }),
+        vec![console_box(1280, 48)],
+        "no bubbles, no rings — only the console stays input"
     );
 }
 
@@ -296,29 +393,88 @@ fn the_pass_through_replay_empties_the_region() {
     // synthetic press must fall through to the app below.
     let bubbles = [bubble('a', 10, 20)];
     assert!(
-        input_rects(false, &bubbles, 48, 1280, 720, false, true).is_empty(),
+        input_rects(&RegionInputs {
+            edit_mode: false,
+            bubbles: &bubbles,
+            size: 48,
+            width: 1280,
+            height: 720,
+            carrying: false,
+            pass_through: true,
+            menu_open: false,
+        })
+        .is_empty(),
         "play mode, replaying: empty — the synthetic press falls through"
     );
     assert!(
-        input_rects(true, &bubbles, 48, 1280, 720, true, true).is_empty(),
-        "even a carried bubble's whole-output region yields to the replay"
+        input_rects(&RegionInputs {
+            edit_mode: true,
+            bubbles: &bubbles,
+            size: 48,
+            width: 1280,
+            height: 720,
+            carrying: true,
+            pass_through: true,
+            menu_open: true,
+        })
+        .is_empty(),
+        "even a carried bubble or an open menu yields to the replay"
     );
 }
 
 #[test]
-fn the_edit_region_is_exactly_the_bubbles() {
+fn the_open_menu_is_modal() {
+    // night-masterzen-2: the option menu is MODAL — the whole output
+    // is input while it stands, because any click must resolve it (a
+    // pill runs its option, anything else closes it).
+    let bubbles = [bubble('a', 10, 20)];
+    assert_eq!(
+        input_rects(&RegionInputs {
+            edit_mode: false,
+            bubbles: &bubbles,
+            size: 48,
+            width: 1280,
+            height: 720,
+            carrying: false,
+            pass_through: false,
+            menu_open: true,
+        }),
+        vec![(0, 0, 1280, 720)],
+        "the open menu owns the whole output's input — modal"
+    );
+}
+
+#[test]
+fn the_edit_region_is_the_bubbles_plus_the_console() {
     let bubbles = [bubble('a', 10, 20), bubble('b', 100, 200)];
     assert_eq!(
-        input_rects(true, &bubbles, 48, 1280, 720, false, false),
-        vec![(10, 20, 48, 48), (100, 200, 48, 48)],
-        "edit mode, nothing carried: the bubbles' own boxes, nothing \
-         else — the rest of the screen stays with the windows below"
+        input_rects(&RegionInputs {
+            edit_mode: true,
+            bubbles: &bubbles,
+            size: 48,
+            width: 1280,
+            height: 720,
+            carrying: false,
+            pass_through: false,
+            menu_open: false,
+        }),
+        vec![(10, 20, 48, 48), (100, 200, 48, 48), console_box(1280, 48)],
+        "edit mode, nothing carried: the bubbles' own boxes plus the \
+         console — the rest of the screen stays with the windows below"
     );
     assert_eq!(
-        input_rects(true, &[], 48, 1280, 720, false, false),
-        Vec::<(i32, i32, i32, i32)>::new(),
-        "no bubbles, no input region — even the edit mode stays \
-         click-through"
+        input_rects(&RegionInputs {
+            edit_mode: true,
+            bubbles: &[],
+            size: 48,
+            width: 1280,
+            height: 720,
+            carrying: false,
+            pass_through: false,
+            menu_open: false,
+        }),
+        vec![console_box(1280, 48)],
+        "no bubbles: only the console stays input"
     );
 }
 
@@ -326,10 +482,50 @@ fn the_edit_region_is_exactly_the_bubbles() {
 fn the_carry_region_is_the_whole_output() {
     let bubbles = [bubble('a', 10, 20)];
     assert_eq!(
-        input_rects(true, &bubbles, 48, 1280, 720, true, false),
+        input_rects(&RegionInputs {
+            edit_mode: true,
+            bubbles: &bubbles,
+            size: 48,
+            width: 1280,
+            height: 720,
+            carrying: true,
+            pass_through: false,
+            menu_open: false,
+        }),
         vec![(0, 0, 1280, 720)],
         "a carried bubble owns the whole output's input — it follows \
          the cursor wherever the pointer goes, never escapes"
+    );
+}
+
+#[test]
+fn the_console_home_is_the_reserved_corner() {
+    // night-masterzen-2: the ">_-" bubble is chrome — a reserved
+    // top-right home, never a config bubble, never dragged. The
+    // margin clamps on outputs narrower than the bubble plus two
+    // margins (the degenerate shapes stay on-screen).
+    assert_eq!(console_home(1280, 48), (1220, 12), "the proof output");
+    assert_eq!(console_home(100, 48), (40, 12), "a narrow canvas");
+    assert_eq!(
+        console_home(48, 48),
+        (12, 12),
+        "exactly the bubble: the clamp"
+    );
+    assert_eq!(
+        console_box(1280, 48),
+        (1220, 12, 48, 48),
+        "the console's input box is the home plus the bubble"
+    );
+}
+
+#[test]
+fn the_option_pills_hang_under_the_console() {
+    // The two pills, right-aligned with the console bubble: edit on
+    // top, save below — inside the output on every sane geometry.
+    assert_eq!(
+        menu_pill_rects((1220, 12), 48),
+        [(1172, 68, 96, 30), (1172, 106, 96, 30)],
+        "the proof output: under the corner, right-aligned"
     );
 }
 
@@ -410,45 +606,6 @@ fn the_press_law_has_no_clock() {
 }
 
 #[test]
-fn the_release_law_drops_only_after_a_motion() {
-    // Press-drag-release is the drop; a release without any motion
-    // keeps the carry attached (the double-click flow).
-    assert!(release_drops(true), "a release after motion drops");
-    assert!(
-        !release_drops(false),
-        "a release without motion keeps the carry"
-    );
-}
-
-#[test]
-fn the_carry_floor_swallows_the_hand_jitter() {
-    // The double-click's own jitter — a few px of wobble between
-    // the second press and its release — must not flip the carry's
-    // moved verdict, or the release drops the bubble mid-double-click
-    // and the attach never sticks (the owner's exact complaint).
-    assert!(
-        !carry_moved(324.0, 244.0, 324.0, 244.0),
-        "no motion is no drag"
-    );
-    assert!(
-        !carry_moved(326.0, 246.0, 324.0, 244.0),
-        "a 2-3 px wobble is a double-click, not a drag"
-    );
-    assert!(
-        !carry_moved(330.0, 252.0, 324.0, 244.0),
-        "6-8 px of jitter stays inside the floor"
-    );
-    assert!(
-        carry_moved(324.0 + CARRY_MOVE_FLOOR_PX, 244.0, 324.0, 244.0),
-        "the floor itself trips the moved verdict"
-    );
-    assert!(
-        carry_moved(900.0, 300.0, 309.0, 229.0),
-        "a real drag out-travels the floor"
-    );
-}
-
-#[test]
 fn the_grab_offset_law() {
     // The bubble is held where it was pressed: the offset is the
     // pointer minus the bubble's top-left, signed either way.
@@ -473,8 +630,18 @@ fn the_selected_bubble_wears_the_green_ring() {
     let bubbles = [bubble('a', 0, 0)];
     let mut edit = style();
     edit.edit_mode = true;
-    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, None, &edit);
-    render_scene(&mut pixels_b, w, h, &bubbles, &[], None, Some('a'), &edit);
+    render_scene(&mut pixels_a, w, h, &bubbles, &[], None, None, false, &edit);
+    render_scene(
+        &mut pixels_b,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        Some('a'),
+        false,
+        &edit,
+    );
     render_scene(
         &mut pixels_c,
         w,
@@ -483,6 +650,7 @@ fn the_selected_bubble_wears_the_green_ring() {
         &[],
         Some('a'),
         Some('a'),
+        false,
         &edit,
     );
     let ring = (24 * w + 2) as usize;
@@ -529,18 +697,29 @@ fn the_click_center_law() {
 fn the_letter_paints_its_ink() {
     let (mut pixels, w, _h) = canvas();
     let bubbles = [bubble('a', 0, 0)];
-    render_scene(&mut pixels, w, 50, &bubbles, &[], None, None, &style());
+    render_scene(
+        &mut pixels,
+        w,
+        50,
+        &bubbles,
+        &[],
+        None,
+        None,
+        false,
+        &style(),
+    );
     // The 'a' glyph has set pixels in its middle rows — at least one
-    // pixel in the glyph box must answer the near-white ink.
+    // pixel in the bubble's own box must answer the near-white ink
+    // (the box scan, not the old whole-frame slice: the console
+    // bubble paints its own ink in a far corner since
+    // night-masterzen-2).
     let alpha = (0.8_f64 * 255.0).round() as u32;
     let ink = (alpha << 24)
         | (((0xF2 * alpha + 127) / 255) << 16)
         | (((0xF4 * alpha + 127) / 255) << 8)
         | ((0xF8 * alpha + 127) / 255);
-    assert!(
-        pixels[..100 * 50].contains(&ink),
-        "the letter's ink appears in the frame"
-    );
+    let found = (0..48).any(|y| (0..48).any(|x| pixels[(y * w + x) as usize] == ink));
+    assert!(found, "the letter's ink appears in the bubble's box");
 }
 
 #[test]

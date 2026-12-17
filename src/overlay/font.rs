@@ -66,6 +66,27 @@ pub fn arrow_glyph(kind: ArrowKind) -> [u8; 7] {
     }
 }
 
+/// The console bubble's three symbols (night-masterzen-2): '>',
+/// '_' and '-' — the terminal-prompt face ">_-" the owner asked
+/// for. The same 5x7 domain as the letters (MSB left, low 5 bits
+/// per row); a separate table so the letter laws stay untouched.
+/// The fuzz include law keeps this file crate-import-free, which
+/// is why this answers a char and not a scene-side type.
+pub fn symbol_glyph(c: char) -> Option<[u8; 7]> {
+    match c {
+        '>' => Some([
+            0b10000, 0b01000, 0b00100, 0b00010, 0b00100, 0b01000, 0b10000,
+        ]),
+        '_' => Some([
+            0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b11111,
+        ]),
+        '-' => Some([
+            0b00000, 0b00000, 0b00000, 0b01110, 0b00000, 0b00000, 0b00000,
+        ]),
+        _ => None,
+    }
+}
+
 /// The 26 UPPERCASE glyphs, row-major, MSB left, low 5 bits per row.
 const GLYPHS: [[u8; 7]; 26] = [
     // A

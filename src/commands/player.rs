@@ -583,10 +583,10 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
         // edit lane).
         println!(
             "zenictra: edit mode — press a bubble to select it (green ring), press the \
-             selected bubble and hold to drag it (release drops it), double-click also \
-             attaches it to the cursor (the next click parks it), press a letter to \
-             rebind the selected bubble, `zenictra edit` or three right-clicks on a \
-             ring saves and returns to play"
+             selected bubble and hold to drag it (release drops it — the release ALWAYS \
+             settles, the carry never outlives the button), press a letter to rebind \
+             the selected bubble, and the '>_-' corner bubble holds the edit/save \
+             options (click it, click a pill)"
         );
         let _ = std::io::stdout().flush();
     }
