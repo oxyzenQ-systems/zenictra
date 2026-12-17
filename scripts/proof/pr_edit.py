@@ -351,7 +351,14 @@ def _edit_rows(
 ) -> None:
     player = subprocess.Popen(
         _env_user(handover_user, runtime_dir, display)
-        + [f"XDG_CONFIG_HOME={os.path.dirname(os.path.dirname(config_path))}", binary, "on"],
+        # WAYLAND_DEBUG: the player's own wire account (the enter and
+        # the button the compositor really sent it) rides its output.
+        + [
+            f"XDG_CONFIG_HOME={os.path.dirname(os.path.dirname(config_path))}",
+            "WAYLAND_DEBUG=1",
+            binary,
+            "on",
+        ],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
     )
@@ -456,12 +463,17 @@ def _edit_rows(
             click_box = -1
             if aimed_rows is not None:
                 click_box = diff_region(edit_rows, aimed_rows, CLICK_BOX)
+            wire = [
+                line[:200]
+                for line in str(reader.snapshot()).splitlines()
+                if "pointer" in line or "wl_seat" in line
+            ][-16:]
             ledger.fail_row(
                 "a press selects the bubble",
                 f"the ring pixel changed by {ring} px and the bubble's whole box by "
                 f"{bubble_change} px with the pointer parked at {CURSOR_PARK}; the "
                 f"bubble's box changed by {click_box} px right after the click "
-                f"({seat_note}) — the press did not select",
+                f"({seat_note}) — the press did not select; the wire: {' | '.join(wire)}",
             )
             return
         ledger.pass_row(
