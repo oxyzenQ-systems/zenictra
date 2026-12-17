@@ -43,10 +43,24 @@ drifts between docs is a bug.
 - **the player** — the `on` verb's foreground process: the gate is
   open, the bubble renders observed letters, Ctrl+C or `off` ends it.
 - **the bubble** — the layer-shell overlay: a software-rendered
-  memfd circle with the embedded 5x7 letter glyphs, empty input
-  region (click-through by construction); in the edit mode
-  (`zenictra edit`, the terminal lane) the
+  memfd circle with the embedded 5x7 glyphs (a letter, or an arrow
+  since night-masterzen-1); in play mode only the outer RING BAND
+  takes input (the gesture lane — centers and everything else stay
+  click-through), and in the edit mode
+  (`zenictra edit` or the ring gesture) the
   region swaps to the bubbles' own boxes and the rings brighten.
+- **the ring gesture** — three right-clicks on a bubble's ring
+  within 1.5 s toggles the edit mode (night-masterzen-1, the
+  owner's ask: no terminal, no key); the pure cadence law decides,
+  and a pointer-locked game never delivers the events at all.
+- **the arrow bubble** — a bubble with `inject = "up" | "down" |
+  "left" | "right"` (night-masterzen-1): its keydown holds the
+  real arrow key on the virtual device instead of clicking — the
+  FPS movement pad; two held arrows walk a diagonal.
+- **the grab-jitter law** — a grab at the pointer's current
+  position jitters one pixel and back before its down
+  (night-masterzen-1): a no-motion button-down is the wire shape no
+  human produces, and the kernel drops the no-op axis write anyway.
 - **the gate** — the control map's enabled bit; `on` opens it,
   `off` closes it (idempotent).
 - **the observation domain** — the A-Z keydowns, and nothing

@@ -60,7 +60,9 @@ The locked decisions every milestone builds against:
   (scripts/gates/check-dep-bans.sh).
 - The config file (`~/.config/zenictra/zenictra.toml`) is the only
   persistent runtime state: hand-editable bubbles (key, place,
-  tap/hold) and the look; a carry drop or an edit-exit settle
+  tap/hold, and since night-masterzen-1 what the key INJECTS — the
+  pointer click or one of the four arrow keys) and the look; a
+  carry drop or an edit-exit settle
   regenerates it. Nothing
   else ever writes a byte.
 - Tap filter (M2): `EV_KEY` press AND release, A-Z — a hold
@@ -229,16 +231,35 @@ foreground. From there:
   per press; `mode = "hold"` presses on keydown and releases on
   keyup (the last held key lifts the button — one virtual mouse,
   one gesture at a time). The bubble brightens while its key is
-  down. Play mode is click-through by construction: an empty input
-  region precedes the first frame, so a game under the bubbles
-  never loses a click to the overlay. The letter itself is never
+  down. Play mode is click-through by construction at every
+  bubble's CENTER and everywhere the bubbles are not; the only
+  interactive pixels are the bubbles' outer RING BANDS (the edit
+  gesture's lane, night-masterzen-1 — a left click that lands on a
+  ring is replayed on the virtual pointer so the app below still
+  receives it, and a game's pointer lock never touches the
+  overlay), so a game under the bubbles
+  never loses a click to the overlay. A grab at the pointer's own
+  position jitters one pixel first (the grab-jitter law: a
+  no-motion button-down is the wire shape no human produces, and
+  it is the shape the owner's reverse chess drag stuck on). An
+  ARROW bubble (`inject = "up" | "down" | "left" | "right"`,
+  night-masterzen-1) injects the real arrow key instead of a
+  click: a hold arrow rides its keydown and keyup, two held
+  arrows walk a diagonal, and the default movement square (W/A/S/D)
+  ships with them — press-and-hold `w` and the FPS character walks
+  up. The letter itself is never
   consumed (the tap is passive by law) — on KDE that half meets
   Plasma's desktop search when no window holds focus; see the
   FAQ's KRunner answer before aiming bubbles at close buttons.
-- **Edit mode (`zenictra edit`)** — from a terminal, not a key: F1
+- **Edit mode (`zenictra edit`, or three right-clicks on a bubble's
+  ring)** — from a terminal OR the desktop, not a key: F1
   collided with every app that owns it (a browser opens its help
-  first), so the mode rides SIGUSR2 — the verb rings the live player,
-  the player owns the toggle and its banner. The input region swaps to the bubbles' own
+  first), so the verb rides SIGUSR2 — it rings the live player,
+  the player owns the toggle and its banner — and the gesture rides
+  the overlay's own pointer lane (three right-presses within
+  1.5 s on any ring, counted by a pure cadence law; a pointer-locked
+  game never delivers those events, so the gesture cannot fire
+  mid-game). The input region swaps to the bubbles' own
   boxes (the rest of the desktop stays clickable — editing never
   blocks the session) and the rings brighten. The grab law: a PRESS
   on a bubble SELECTS it (the green ring — the rebind lane's target,
@@ -336,7 +357,14 @@ through its own banner. The click battery reads the virtual
 pointer's evdev node back: a tap keydown lands ABS(coords) +
 BTN_LEFT 1 -> 0, a hold keydown presses until the keyup, and the
 one-button law holds byte for byte ('a' down + 'w' down + 'a' up
-keeps the button; 'w' up releases it). Locally, on a root lane:
+keeps the button; 'w' up releases it); the drag walk is a pure aim
+(one down, motions, one up), a same-position grab jitters one pixel
+ahead of its down (the grab-jitter law), and an arrow bubble holds
+its real arrow key while two held arrows ride a diagonal with the
+pointer's wire untouched. The edit battery drives the edit mode
+through the real verb AND the ring gesture: three seat-level
+right-clicks on a bubble's ring enter the mode, three more save the
+session and return. Locally, on a root lane:
 
     sudo python3 scripts/proof/nightproof.py \
         --binary target/release/zenictra --user "$(id -un)"
@@ -389,8 +417,11 @@ stay in the run log or the Security tab — never in a claim.
   hold mode has both halves.
 - M2 — DONE: the configurable bubbles (the serde-free TOML config,
   up to 100, tap/hold modes, the purple gradient at the configured
-  opacity) and the edit mode — `zenictra edit` toggles it (the
-  terminal lane, since night-masterclass-5), a carry drop or an
+  opacity, the arrow injects since night-masterzen-1 — the default
+  movement square holds the four arrows) and the edit mode —
+  `zenictra edit` or the ring gesture toggles it (the
+  terminal lane, since night-masterclass-5; the ring gesture is
+  night-masterzen-1), a carry drop or an
   edit-exit settle persists
   the coordinates into the config file (the only persistent runtime
   state).

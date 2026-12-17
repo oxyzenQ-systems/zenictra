@@ -159,10 +159,71 @@ The owner's chess.com report, honestly split into its parts:
   (testing click-click that never completed a move) looks exactly
   like an abandoned game. That is the game's honest verdict on a
   test session, not a zenictra behavior.
+- THE REVERSE DRAG'S STUCK REPORT (night-masterzen-1, closed): the
+  owner's first drag moved the knight, the drag BACK refused until
+  the real mouse stirred — and the wire named the shape. A grab at
+  the pointer's own position carries no motion of its own (the
+  kernel drops a no-op axis write), so the second down arrived with
+  no fresh pointermove since the drop: the exact shape a human hand
+  never produces. The grab-jitter law now precedes every
+  same-position press with a one-pixel jitter and back — two
+  kernel-forwarded motion frames ahead of the down, the settle a
+  human hand always makes. Proven by the click battery's
+  grab-jitter row.
 
 Verified by: the click battery's one-button/drag row (the whole
 stroke on the virtual pointer's evdev node: no second press on the
-walk, the motion lands, one press and one release in total).
+walk, the motion lands, one press and one release in total) and the
+grab-jitter row (X jitters 323 -> 324 ahead of the second down, Y's
+no-op stays dropped).
+
+### How do I edit bubbles without opening a terminal?
+
+Three right-clicks on any bubble's ring (within 1.5 s) toggle the
+edit mode; three more save the session and return to play. The
+rings are the ONLY interactive pixels in play mode — the bubble
+centers and everything else stay click-through — and a left click
+that does land on a ring is replayed on the virtual pointer so the
+app below still receives it (a ring is an affordance, never a dead
+pixel). The gesture cannot fire mid-game: a pointer-locked game
+( shooters, anything with a captured cursor) never delivers
+clicks to the overlay at all, and the cadence needs three presses
+inside 1.5 s on the rings themselves. `zenictra edit` stays as the
+scriptable lane; the gesture is the hand lane. Verified by: the
+edit battery's two gesture rows (seat-level right-clicks entering
+and saving through the mode markers) and the pure cadence law's
+unit pins.
+
+### Can bubbles move my game character?
+
+Since night-masterzen-1: yes — an ARROW bubble injects the real
+arrow key instead of a click. Set `inject = "up"` (or `"down"`,
+`"left"`, `"right"`) on a hold bubble, press-and-hold its key, and
+the character walks; two held arrows walk a diagonal. The default
+movement square (W/A/S/D on a fresh install) ships with the four
+arrows — hold `w` and the character walks up. Delete the `inject`
+line to get the pointer click back. The four arrow keycodes ride
+the virtual device beside the axes and the button (the kernel-side
+tap still observes LETTERS ONLY — the arrow lane is pure output,
+the privacy story is untouched). Verified by: the click battery's
+arrow rows (KEY_UP and KEY_RIGHT on the wire, held together and
+lifted independently, no button, no axes).
+
+### Does zenictra have nanosecond precision?
+
+No — and it never claimed it. The night-masterzen-1 audit grepped
+every surface (README, FAQ, glossary, changelog, sources, scripts,
+workflows, tests, fuzz) for a nanosecond claim and found exactly
+one `nano` in the whole tree: a test-fixture directory name built
+from `Duration::as_nanos()` — a uniqueness stamp, not a precision
+claim. What the estate actually measures: per-key latency with a
+nanosecond-resolution CLOCK read at millisecond honesty (the
+reader thread's wakeup and the pipe add ms-scale noise), and the
+click pacing on the kernel's own microsecond evdev stamps,
+reported in whole milliseconds. A nanosecond-precision claim on
+this pipeline would be a gimmick — which is why every doc and
+every battery row speaks milliseconds, and the clock's resolution
+is never presented as the measurement's accuracy.
 
 ### How much does the player cost?
 

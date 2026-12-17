@@ -880,6 +880,68 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterzen-1 (2026-12-17) — the ns audit, the stuck reverse drag, the ring gesture, and the arrow pad
+
+The owner graded masterclass-5 9/10, reported the chess drag WORKED
+(the knight jumped, no mouse) but the REVERSE drag stuck until the
+real mouse stirred, asked for the edit/save lane to become "3-4
+right-clicks near a bubble" instead of a terminal verb, and asked
+for arrow-key bubbles to move FPS characters. Plus the standing
+ask: verify the nanosecond-precision claim, honestly.
+
+- The ns audit's verdict: NO nanosecond claim exists anywhere in
+  the estate — the audit grepped every surface (README, FAQ,
+  glossary, changelog, sources, scripts, workflows, tests, fuzz)
+  and found exactly one `nano` in the tree: a test-fixture name
+  built from `Duration::as_nanos()` — a uniqueness stamp, not a
+  precision claim. What the estate measures is per-key latency on
+  a nanosecond-resolution clock read at millisecond honesty, and
+  click pacing on the kernel's microsecond evdev stamps reported
+  in whole milliseconds. A ns claim on this pipeline would be a
+  gimmick; the FAQ now says so permanently, so the question never
+  floats again.
+- The stuck reverse drag, named and closed: a grab at the
+  pointer's own position carries no motion (the kernel drops a
+  no-op axis write), so the second down arrived with no fresh
+  pointermove since the drop — the wire shape no human produces.
+  The grab-jitter law: a same-position press jitters one pixel
+  and back first (two kernel-forwarded motion frames, the settle
+  a hand always makes), proven by the click battery's grab-jitter
+  row (X 323 -> 324 ahead of the down, Y's no-op dropped).
+- The arrow bubbles: `inject = "up" | "down" | "left" | "right"`
+  on a bubble makes its key hold a real arrow key on the virtual
+  device (KEY_UP/DOWN/LEFT/RIGHT keybits beside the axes and the
+  button) instead of a click. Hold arrows are independent — two
+  held arrows walk a diagonal — and the DEFAULT movement square
+  ships with the four arrows: hold `w` and the FPS character
+  walks up. The kernel-side tap still observes LETTERS ONLY; the
+  privacy story is untouched. Arrow bubbles render their arrow
+  glyph (four new 5x7 patterns in a separate table — the Kani
+  letter-glyph laws stay exactly as they were).
+- The ring gesture: three right-clicks on a bubble's ring within
+  1.5 s toggles the edit mode — the play-mode input region now
+  carries the bubbles' outer RING BANDS (a quarter of the bubble,
+  12 px on the default 48) and nothing else; every center stays
+  click-through. A LEFT click that lands on a ring is replayed on
+  the virtual pointer (region emptied for the synthetic press,
+  motions walked, release restores) so the app below still
+  receives it — a ring is an affordance, never a dead pixel. The
+  gesture cannot fire mid-game: a pointer-locked game never
+  delivers clicks to the overlay at all, and the cadence is a
+  pure law (three presses inside the window, firing clears — a
+  happy fourth click never double-toggles). `zenictra edit`
+  stays as the scriptable lane.
+- The session itself hit a mid-flight sandbox recycle: /tmp and
+  the rustup home vanished between commands (two "clean" checks
+  were cargo not found, filtered out by an over-eager grep — the
+  recovery re-ran the bootstrap and re-verified with raw output
+  before trusting anything). 161 unit tests pass, the prebuilt
+  object is untouched (the ebpf tree did not change), and the
+  fleet's batteries carry the new rows: the click battery's
+  grab-jitter and arrow rows (the diagonal, the pointer's wire
+  untouched), the edit battery's two gesture rows (seat-level
+  right-clicks entering and saving through the mode markers).
+
 ### night-masterclass-5 (2026-12-17) — the edit mode leaves the keyboard, and the drag law answers the chess report
 
 The owner graded the masterclass-4 desktop session 9/10 and asked
