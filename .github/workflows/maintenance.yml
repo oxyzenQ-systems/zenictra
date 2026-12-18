@@ -354,7 +354,7 @@ jobs:
           fi
 
           git config user.name "zenictra-deps-bot"
-          git config user.email "oxyzenQ@proton.me"
+          git config user.email "130107241+oxyzenQ@users.noreply.github.com"
           # The exact lockfile paths from the refresh walk plus the
           # prebuilt lane - the set the validate job proved, nothing
           # else can match.
@@ -374,7 +374,7 @@ jobs:
           check green merges this lane automatically, red closes it
           with one decision left to the owner.
 
-          Signed-off-by: zenictra-deps-bot <oxyzenQ@proton.me>"
+          Signed-off-by: zenictra-deps-bot <130107241+oxyzenQ@users.noreply.github.com>"
 
       - name: Write the lane pull request body
         shell: bash
