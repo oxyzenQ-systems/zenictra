@@ -465,7 +465,10 @@ Support is optional. The project remains open-source.
 - Source code: licensed under **AGPL-3.0-only** (see [LICENSE](LICENSE)).
 - Name, logo, and branding ("the Marks"): governed by
   [TRADEMARK.md](TRADEMARK.md). The Marks are NOT covered by the
-  AGPL and are reserved by the owner. The master identity's
+  AGPL and are reserved by the owner. The signed-name origin record
+  (the authorship declaration of the zenictra name, with its first
+  documented adoption and its OpenTimestamps receipt) lives in
+  [BRAND_ORIGIN.md](BRAND_ORIGIN.md). The master identity's
   provenance record and its enforced freeze live in
   [IP-EVIDENCE/](IP-EVIDENCE/README.md) under
   [docs/MASTER-ASSET-GOVERNANCE.md](docs/MASTER-ASSET-GOVERNANCE.md).

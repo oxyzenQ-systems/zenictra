@@ -33,6 +33,8 @@ The name **"zenictra"** and all associated logos, icons, artwork, and visual ide
 
 The zenictra logo was created through AI-assisted generation under the direct, original creative direction and specific prompting of the owner. The provenance record — the human design contributions, the prompt and decision ledger, and the byte-level evidence manifests — is frozen in [IP-EVIDENCE/](IP-EVIDENCE/README.md) and [docs/MASTER-ASSET-GOVERNANCE.md](docs/MASTER-ASSET-GOVERNANCE.md). It is claimed and used exclusively as the brand identity (Trademark) of this project.
 
+The signed-name origin record — the authorship declaration of the zenictra name itself, with its first documented adoption and the provenance-chain pointers — lives in [BRAND_ORIGIN.md](BRAND_ORIGIN.md); the ownership claim in this section is backed by that record.
+
 This project is NOT for sale. Source-code theft, rebranding, or re-distribution under a different license without the express written consent of rezky_nightky (oxyzenQ) is strictly prohibited.
 
 Use of the Marks is permitted only as described in this policy. All other uses require prior written consent.

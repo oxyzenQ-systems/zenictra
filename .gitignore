@@ -13,6 +13,10 @@
 # Rust formatter backups
 **/*.rs.bk
 
+# Editor and tooling backups: *.bak is session debris by definition -
+# the committed record is the truth, a .bak beside it is noise
+*.bak
+
 # Debug symbols (MSVC)
 *.pdb
 

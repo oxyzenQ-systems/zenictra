@@ -880,6 +880,40 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterclass-branding-1 (2026-12-18) — the brand origin record, bound and timestamped
+
+- BRAND_ORIGIN.md (the zyntralium reference's record shape, sized to
+  this estate): the signed-name origin record for the zenictra brand
+  - the creator and maintainer declaration, the first documented
+  adoption (2026-12-18, stated honestly as the record's own date:
+  the name's earlier use rides the dated CHANGELOG lineage, this
+  record is the earliest provenance-bound declaration of the name,
+  and no earlier date is invented for it), the origin statement (a
+  declaration of origin and use, never a trademark registration),
+  and the provenance-chain map (TRADEMARK.md's ownership claim,
+  the IP-EVIDENCE vault, assets/signature-assets.md, the pinned
+  maintainer GPG anchors, docs/VERIFY_RELEASE.md's runtime ladder).
+- BRAND_ORIGIN.md.ots: the real OpenTimestamps receipt, stamped at
+  commit time - the file's SHA-256
+  (14ef675d03e480e3c7681e41ae5891fe92ecbc4260491195c5ddc6eb18278c0a)
+  is bound to four calendar
+  attestations (alice, bob, finney, catallaxy) pending confirmation
+  in the Bitcoin blockchain; the owner upgrades it with `ots upgrade`
+  once the block lands and `ots verify` answers the verdict. The
+  timestamp binds the document to a time; it does not prove
+  authorship - the GPG signature does that, and it stays the owner's
+  act by design (this record is committed unsigned by the working
+  session, the DCO trailer carries the session's authorship, and the
+  owner's -S commit / -s tag binds it to the maintainer key).
+- The docs sync: TRADEMARK.md section 1 and the README's
+  Intellectual Property & Trademark section now point at the origin
+  record (the provenance chain is discoverable from the surfaces a
+  reader actually opens); .gitignore carries the *.bak law (session
+  debris never rides the tree). Deliberately untouched: the name's
+  spelling laws (BRANDING.md owns them), every dated historical
+  record, and the version ledger - no version bump, no tag; the
+  owner's signature and the release cadence stay the owner's moves.
+
 ### night-master-infra-1 (2026-12-18) — the nanosecond proof made executable, and the lane hygiene reunified with the zylaxion family
 
 - The nanosecond claim moved from prose to executable rows (the
