@@ -548,7 +548,7 @@ dependencies = [
 
 [[package]]
 name = "zenictra"
-version = "1.0.0-alpha.4"
+version = "1.0.0-rc.1"
 dependencies = [
  "aya",
  "bitflags",
