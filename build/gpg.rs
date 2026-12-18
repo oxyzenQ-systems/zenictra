@@ -87,14 +87,18 @@ pub(super) fn stamp_commit_signature() {
 fn classify_head_signature(manifest_dir: &std::path::Path) -> String {
     // The commit object itself answers the unsigned question — no
     // keyring, no gpg, one git probe (the empirical shape: a signed
-    // commit carries a `gpgsig ` header line, continuations indented).
+    // commit carries a `gpgsig ` header line on the sha-1 object
+    // format, a `gpgsig-sha256 ` header line on the sha-256 object
+    // format — THIS tree's shape, where the sha-1-only probe stamped
+    // a signed, GitHub-verified release commit `unsigned`;
+    // continuations indented either way).
     let commit_object = match git_stdout(manifest_dir, &["cat-file", "commit", "HEAD"]) {
         Some(text) => text,
         None => return "no-vcs".to_string(),
     };
     if !commit_object
         .lines()
-        .any(|line| line.starts_with("gpgsig "))
+        .any(|line| line.starts_with("gpgsig ") || line.starts_with("gpgsig-sha256 "))
     {
         return "unsigned".to_string();
     }
