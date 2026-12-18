@@ -24,6 +24,46 @@ v0.1.0
 
 ## [v1.0.0-rc.1] — 2026-12-18
 
+### night-masterclass-elegance-1 (2026-12-18) — the nanosecond verdict proven twice, and the deps bot stopped publishing the private address
+
+- The verification (the owner's ask: prove the nanosecond claim
+  honestly or name it a gimmick): the wait chain re-audited
+  arithmetic-step by arithmetic-step — `now_ns` is a raw u64 VDSO
+  read, the `TIMER_ABSTIME` timespec split is exact by definition,
+  the schedule's ms-to-ns step is an exact x1,000,000 multiply, no
+  float or rounding sits anywhere on the path, and every failure
+  mode (a sleeping wakeup, an EINTR race, a preempted spin) can
+  only LENGTHEN a wait, never shorten it. The claim stayed exactly
+  as wide as its executable proof — no prose row claims more than
+  the three inject rows pin — so the verdict is NOT a gimmick, and
+  the no-over-engineering law closed the session with zero engine
+  changes. The full record lives in
+  docs/audit-night-masterclass-elegance-1.md.
+- Verified live, twice. The suite ran green on this session's tree
+  (169 passed, 0 failed; the inject lane's 11 rows and all three
+  nanosecond rows among them), and an independent C harness — no
+  Rust, no shared code, the same two claims re-measured — landed a
+  21 ns minimum clock step across 4000 reads, +112/+146/+95 ns
+  overshoot on 250 us/2 ms/5 ms waits (never early), and a 113 ns
+  median / 239 ns p95 landing over 200 runs on the session's quiet
+  2-core VM. CI re-proves the Rust rows on shared runners against
+  the pinned 1 ms / 2 ms bounds; this host's margin is evidence the
+  bounds are honest, not tight.
+- The hygiene fix (the owner's violation report): the maintenance
+  ship job authored its weekly lane commits as
+  `zenictra-deps-bot <oxyzenQ@proton.me>` — the git identity and
+  the DCO trailer both — publishing the private address in every
+  automated commit's public trailer (first seen on commit 52f8455).
+  Both seats now carry the owner's public GitHub noreply identity
+  (130107241+oxyzenQ@users.noreply.github.com): attribution holds,
+  the DCO gate's sign-off regex is satisfied, the leak is closed.
+  Deliberately untouched: the licensing contact rows (README,
+  SECURITY, CLA, COMMERCIAL_LICENSE, TRADEMARK,
+  AI_AGENTS_READ_THIS) and the signature estate's identity (the
+  AUTHORS_ORACLE pins, the provenance generator) — those are the
+  published, fingerprint-bound public surfaces; only the automation
+  seat leaked.
+
 ### night-masterclass-branding-1 (2026-12-18) — the brand origin record, bound and timestamped
 
 - BRAND_ORIGIN.md (the zyntralium reference's record shape, sized to
