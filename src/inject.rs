@@ -242,8 +242,11 @@ pub fn pause_ns(ns: u64) {
         // SAFETY: clock_nanosleep reads the timespec by reference
         // and writes nothing (the remainder pointer is NULL); the
         // clock id and flags are the constants the kernel defines.
+        // libc::time_t is deprecated upstream; musl 1.2+ and every
+        // supported target define it as i64, and a narrower field now
+        // fails to compile instead of silently truncating.
         let req = libc::timespec {
-            tv_sec: (sleep_until / 1_000_000_000) as libc::time_t,
+            tv_sec: (sleep_until / 1_000_000_000) as i64,
             tv_nsec: (sleep_until % 1_000_000_000) as libc::c_long,
         };
         unsafe {
