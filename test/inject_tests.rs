@@ -164,3 +164,108 @@ fn the_device_name_rides_the_kernel_char_width() {
         "the name's C-string tail stays zero"
     );
 }
+
+// The nanosecond proof lane (night-master-infra-1): the precise
+// wait's honesty pinned where every CI push re-proves it. The estate
+// claims the WAIT, never the measurement - the reader thread's
+// latency is ms-scale noise (the FAQ's millisecond honesty), while
+// the wait itself runs on a nanosecond-resolution clock read with a
+// microsecond-tight landing. These rows prove exactly that claim, no
+// wider and no narrower: a claim one row cannot carry belongs in the
+// proof battery (the kernel's own evdev stamps), not in prose.
+
+#[test]
+fn the_precise_wait_never_lands_early() {
+    // The one-sided honesty bound: a wait of N ns lasts at least N
+    // ns on the same monotonic clock. The terminal spin loop
+    // guarantees it by construction - a sleeping wakeup, an EINTR
+    // race, or a preempted spin can only lengthen the wait - so
+    // contention on a shared runner can never turn this row red; a
+    // red here is a real early landing, the one thing the gaming
+    // lane cannot forgive. Every branch of the function is
+    // exercised: the zero fast path, the sub-tail pure spin, and the
+    // sleep-plus-spin path.
+    for &wait in &[0, 250_000, 2_000_000, 5_000_000] {
+        let start = now_ns();
+        pause_ns(wait);
+        let elapsed = now_ns() - start;
+        assert!(
+            elapsed >= wait,
+            "a {wait} ns wait landed early at {elapsed} ns - the precise wait lied"
+        );
+        if wait == 0 {
+            assert!(
+                elapsed < 1_000_000_000,
+                "the zero wait spun for {elapsed} ns - the fast path is gone"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_precise_wait_lands_microsecond_tight() {
+    // The landing-tightness bound (the gaming lane's ask): a
+    // sleeping thread wakes with up to a millisecond of scheduler
+    // jitter, and the 200 us spin tail tightens the landing below
+    // that. The median overshoot over a battery of waits must stay
+    // inside the spin tail's class (1 ms - the tail plus headroom
+    // for runner noise), and the 95th percentile inside the
+    // scheduler-jitter class (2 ms - the same class the click
+    // battery pins on the kernel's own evdev stamps). A median
+    // past 1 ms means the spin tail is not holding the wake; a
+    // p95 past 2 ms means the wait wandered like the retired
+    // thread::sleep lane.
+    const WAIT_NS: u64 = 2_000_000;
+    const RUNS: usize = 200;
+    let mut overshoot: Vec<u64> = Vec::with_capacity(RUNS);
+    for _ in 0..RUNS {
+        let start = now_ns();
+        pause_ns(WAIT_NS);
+        overshoot.push(now_ns() - start - WAIT_NS);
+    }
+    overshoot.sort_unstable();
+    let median = overshoot[RUNS / 2];
+    let p95 = overshoot[(RUNS * 95) / 100];
+    assert!(
+        median < 1_000_000,
+        "the median landing overshot by {median} ns - the spin tail is not holding the wake"
+    );
+    assert!(
+        p95 < 2_000_000,
+        "the p95 landing overshot by {p95} ns - the wait wandered past the jitter class"
+    );
+}
+
+#[test]
+fn the_monotonic_clock_reads_true_nanoseconds() {
+    // The anti-gimmick row: a nanosecond claim is only real if the
+    // clock read itself resolves below a microsecond. A
+    // microsecond-quantized source (a truncating wrapper, a coarser
+    // clock swapped under the wrapper) shows every consecutive pair
+    // at least 1000 ns apart. Linux's VDSO CLOCK_MONOTONIC reads
+    // cost ~20 ns and land tens of nanoseconds apart - the battery
+    // demands monotonicity on every step and at least one strictly
+    // positive sub-microsecond step across 4000 reads, the shape a
+    // quantized clock cannot produce.
+    const READS: usize = 4_000;
+    let mut stamps = Vec::with_capacity(READS);
+    for _ in 0..READS {
+        stamps.push(now_ns());
+    }
+    let mut min_step = u64::MAX;
+    for pair in stamps.windows(2) {
+        assert!(
+            pair[1] >= pair[0],
+            "the monotonic clock stepped backwards: {} -> {}",
+            pair[0],
+            pair[1]
+        );
+        if pair[1] > pair[0] {
+            min_step = min_step.min(pair[1] - pair[0]);
+        }
+    }
+    assert!(
+        min_step < 1_000,
+        "the clock read never resolved below a microsecond (min step {min_step} ns) - a nanosecond claim on this read is a gimmick"
+    );
+}

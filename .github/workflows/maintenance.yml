@@ -28,10 +28,14 @@
 # (.github/workflows/lane-janitor.yml, 03:00 UTC) expires every open
 # lane pull request older than one day (the owner's 24h number -
 # an unapproved lane cannot sit open for weeks) and sweeps every
-# lane branch no open pull request claims, and the supersede pass
+# lane branch no open pull request claims, the supersede pass
 # at the head of every ship closes and deletes every stale lane
 # before shipping, so at most one lane pull request exists at any
-# time.
+# time, and (night-master-infra-1, the zylaxion bit-to-bit seat) the
+# weekly queue-reset job below runs the expiry pass and the janitor
+# sweep on EVERY run of this workflow - a schedule GitHub has not
+# registered cannot be the only seat that closes an unapproved lane,
+# so the queue resets weekly even on a scheduler-silent day.
 #
 # night-zen-2 (the parity rider, the reference estate's second-order
 # fix): a sweep that moves ebpf/Cargo.lock changes the ebpf/ tree
@@ -50,13 +54,14 @@
 # other lane in the estate keeps persist-credentials: false; this
 # lane's header is the named exception.
 #
-# The branch namespace (chore/deps-weekly-YYYY-MM-DD) is the lane
-# family the ship, the expiry pass, and the janitor sweep all
-# match - one spelling, one definition each side (the scripts own
-# the prefix). The retired chore/deps-YYYY-MM-DD namespace and its
-# pr-hygiene sweep are superseded by the ship's supersede pass and
-# the janitor's expiry pass; no open pull request existed at the
-# migration.
+# The branch namespace (chore/deps-YYYY-MM-DD, the zylaxion dated
+# family) is the lane family the ship, the expiry pass, and the
+# janitor sweep all match - one spelling, one definition each side
+# (the scripts own the exact regex, chore/(rust-)?deps-YYYY-MM-DD).
+# The retired chore/deps-weekly-YYYY-MM-DD namespace reunified with
+# the zylaxion dated family (night-master-infra-1, the bit-to-bit
+# port); the ship's supersede prefix still covers the old spelling,
+# so a legacy lane branch is superseded and swept like any other.
 #
 # Gate before the PR opens: build.sh check-all -q runs on the
 # refreshed tree inside the validate job, so a broken refresh never
@@ -214,13 +219,63 @@ jobs:
             !**/target/**
           if-no-files-found: error
 
+  # night-master-infra-1, the weekly queue reset (the supersede law's
+  # second seat, the zylaxion bit-to-bit port): the daily Lane Janitor
+  # workflow is the law's first seat, but a schedule GitHub has not
+  # yet registered cannot be the only one - this estate and the
+  # zejtron reference both missed a daily anchor after their janitor
+  # lanes landed (the observation: zero schedule-event runs at the
+  # anchor minute). This job therefore runs the same two passes
+  # (scripts/ci/lane-expiry.sh, then scripts/ci/lane-janitor.sh - the
+  # default one-day TTL) over the open queue on EVERY run of this
+  # workflow - changed week or no-change week alike - so a lane pull
+  # request the owner never blessed closes here and the queue resets
+  # weekly even on a scheduler-silent day. It is never a ship
+  # precondition (the ship job does not need it and the two jobs
+  # could run in parallel), the fresh pull request this run may open
+  # is minutes old and inside the TTL by construction, and a sweep
+  # whose enumeration is refused fails this job red - the failure
+  # names itself, the ship is untouched.
+  queue-reset:
+    name: Weekly queue reset (the supersede law)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      # The close-and-comment, branch-delete and expiry-comment
+      # seats - the same scopes the daily lane rides.
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      # The expiry pass runs first, so a pull request it closes has
+      # its head branch swept by the branch pass in the same run -
+      # the branch is unclaimed the moment the pull request closes.
+      - name: Expire the lane pull requests the TTL leaves behind
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./scripts/ci/lane-expiry.sh
+
+      - name: Sweep the lane branches no open pull request claims
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./scripts/ci/lane-janitor.sh
+
   ship:
     name: Maintenance deps weekly ship
     runs-on: ubuntu-24.04
     # The ship rides the dispatched fast lane (its own 15-minute
-    # budget) part of the way to the merge verdict through the
-    # watchdog; 20 stays the generous class this lane always ran.
-    timeout-minutes: 20
+    # budget) to the merge verdict through the shared lane-watchdog
+    # engine (scripts/ci/lane-watchdog.sh, its 1050-second witness
+    # window covers the whole fast-lane budget); 30 keeps the
+    # generous class this lane always ran above that window.
+    timeout-minutes: 30
     needs: validate
     # The scan-only dispatch ships nothing - and the unset `changed`
     # output of a skipped diff step would block this job anyway; the
@@ -333,19 +388,21 @@ jobs:
             echo "- green required check merges the lane automatically"
             echo "- red required check closes and deletes the lane automatically (CALL OWNER)"
             echo "- the merged branch is deleted by the ship itself or the daily lane janitor"
-            echo "- an open lane unresolved after one day expires: closed and swept by the daily lane hygiene pass"
+            echo "- an open lane unresolved after one day expires: closed and swept by the"
+            echo "  daily lane hygiene pass or the weekly queue reset"
           } > "${RUNNER_TEMP}/lane-pr-body.md"
 
       # The shipping lifecycle - supersede any stale lane pull
       # request, push the lane branch, open the pull request,
       # approve and dispatch the fast lane on the branch, arm
-      # auto-merge, and ride the watchdog to the verdict. The whole
-      # contract lives in scripts/ci/ship-dependency-lane.sh.
+      # auto-merge, and ride the shared lane-watchdog engine to the
+      # verdict. The whole contract lives in
+      # scripts/ci/ship-dependency-lane.sh.
       - name: Ship the lane (supersede, branch, pull request, dispatch, auto-merge, watchdog)
         shell: bash
         run: |
           ./scripts/ci/ship-dependency-lane.sh \
-            --head "chore/deps-weekly-$(date -u +%Y-%m-%d)" \
+            --head "chore/deps-$(date -u +%Y-%m-%d)" \
             --base "${DEFAULT_BRANCH}" \
             --title "chore(deps): the weekly lock refresh ($(date -u +%Y-%m-%d))" \
             --body-file "${RUNNER_TEMP}/lane-pr-body.md"

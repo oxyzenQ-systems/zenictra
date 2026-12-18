@@ -28,18 +28,19 @@
 #    ruleset allows) is evaluated server-side: it fires the moment
 #    the required check on the pull request concludes green, with no
 #    human in the loop. The owner's Sunday verdict is then: green
-#    merges, red closes (the watchdog below), nothing waits.
+#    merges, red closes (the shared lane-watchdog engine), nothing
+#    waits.
 #
 # 3. GitHub's "Automatically delete head branches" setting never
 #    fires for a merge the job token performs: the GITHUB_TOKEN is
 #    an app installation token and the setting honors user and
 #    merge-queue merges only - proven live when lane pull request #8
 #    merged on 2026-12-10 and the branch survived its own green
-#    merge. So the ship deletes the lane branch with its own hand
-#    on the merge it observes (the watchdog below), and the lane
-#    janitor (scripts/ci/lane-janitor.sh, daily 03:00 UTC) owns a
-#    merge that outlives the watchdog window: the branch never
-#    outlives the day.
+#    merge. So the watchdog (scripts/ci/lane-watchdog.sh, the
+#    zylaxion bit-to-bit engine) deletes the lane branch with its
+#    own hand on the merge it observes, and the lane janitor
+#    (scripts/ci/lane-janitor.sh, daily 03:00 UTC) owns a merge that
+#    outlives the witness window: the branch never outlives the day.
 #
 # The never-linger law: a failed pass may leave a lane pull request
 # or a lane branch behind - the supersede step closes and deletes
@@ -49,12 +50,16 @@
 # seats (the watchdog, the janitor) keep a merged branch from ever
 # lingering longer than a day. And (night-independent-8) an open
 # lane pull request outlives nothing either: the expiry pass
-# (scripts/ci/lane-expiry.sh, riding the same daily janitor run)
-# closes every open lane pull request older than the expiry TTL
-# (default 86400 seconds, one day) with an explanatory comment, so
-# a lane whose required check never concludes - the approval nobody
-# clicks, the arming that never fired, the watchdog that died - is
-# closed and swept within a day, not a week.
+# (scripts/ci/lane-expiry.sh, riding the same daily janitor run and
+# the maintenance lane's weekly queue-reset seat) closes every open
+# lane pull request older than the expiry TTL (default 86400
+# seconds, one day) with an explanatory comment, so a lane whose
+# required check never concludes - the approval nobody clicks, the
+# arming that never fired, the watchdog that died - is closed and
+# swept within a day, not a week. The watchdog itself never parks a
+# lane silently (the zero-parked-PR law): a window timeout exits
+# green only when auto-merge still stands armed server-side, and a
+# lane neither armed nor ended fails visibly.
 #
 # The script must run from the repository root of the checked-out
 # default branch with the lane commit already made (it pushes the
@@ -116,13 +121,15 @@ fi
 API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
 # The lane prefix every supersede step treats as its own (the branch
 # spelling belongs to this script; the workflow passes it through).
-LANE_PREFIX="chore/deps-weekly-"
+# The dated family shape chore/deps-YYYY-MM-DD (the zylaxion
+# family the expiry and janitor scripts judge with their exact
+# regex) - and the prefix also covers the retired chore/deps-weekly-
+# branches, so a legacy lane is superseded and swept like any other.
+LANE_PREFIX="chore/deps-"
 # The quality ruleset's one required status check - the fast lane's
 # job name (ci.yml names the job so a reader can copy the name into a
 # terminal). The watchdog reads this context off the lane commit.
 REQUIRED_CHECK="build.sh check-all -q"
-WATCHDOG_TIMEOUT="${WATCHDOG_TIMEOUT:-720}"
-POLL_INTERVAL="${POLL_INTERVAL:-30}"
 
 api() { # api <method> <path> [json-data]
 	local method="$1" path="$2" data="${3:-}"
@@ -158,7 +165,7 @@ api GET "/pulls?state=open&per_page=100" |
 	python3 -c '
 import json, sys
 for pr in json.load(sys.stdin):
-    if pr["head"]["ref"].startswith("chore/deps-weekly-"):
+    if pr["head"]["ref"].startswith("chore/deps-"):
         print(pr["number"])
 ' |
 	while read -r stale_pr; do
@@ -255,94 +262,23 @@ print(json.dumps({
 	echo "::warning::auto-merge arming was refused - the watchdog direct-merge fallback owns the merge"
 fi
 
-echo "== The watchdog (green merges, red closes) =="
-# Polls the lane pull request: merged means done; a green required
-# check that auto-merge somehow did not merge means merge directly
-# (the ruleset evaluates a direct merge identically); a concluded
-# non-green required check means close the pull request, delete the
-# branch, and fail the lane loudly (CALL OWNER - the owner decides
-# the sweep, never the bot). A timeout leaves the armed pull request
-# standing: auto-merge is server-side and needs no live workflow.
-deadline=$(($(date +%s) + WATCHDOG_TIMEOUT))
-green_polls=0
-while :; do
-	state="$(api GET "/pulls/${pr_number}")"
-	if [[ -n "$(printf '%s' "$state" | json_value 'data.get("merged_at") or ""')" ]]; then
-		echo "the lane pull request #${pr_number} is merged"
-		# night-independent-4, the merged-lane linger fix (fact 3):
-		# GitHub's auto-delete setting never fires for a job-token
-		# merge, so the branch is deleted here by the ship's own
-		# hand, while the run is still alive to see the merge. A
-		# refusal is loud, never fatal - the lane janitor's daily
-		# pass owns the branch from there.
-		# The deletion rides the git refs endpoint (the
-		# nested-name law, night-independent-8's out-hunt): the
-		# branches endpoint does not resolve a nested branch
-		# name in its deletion path - raw and URL-encoded
-		# forms both answer 404 - while DELETE
-		# /git/refs/heads/<name> resolves every nested shape
-		# (proven live, 2026-12-11).
-		if api DELETE "/git/refs/heads/${head_branch}" >/dev/null 2>&1; then
-			echo "deleted the merged lane branch ${head_branch}"
-		else
-			echo "::warning::the merged lane branch ${head_branch} refused deletion - the lane janitor owns it"
-		fi
-		exit 0
-	fi
-	verdict="$(api GET "/commits/${head_sha}/check-runs" |
-		python3 -c '
-import json, sys
-required = sys.argv[1]
-runs = [r for r in json.load(sys.stdin)["check_runs"] if r["name"] == required]
-conclusions = [r.get("conclusion") for r in runs]
-if "success" in conclusions:
-    print("GREEN")
-elif any(c in ("failure", "cancelled", "timed_out", "startup_failure") for c in conclusions):
-    print("RED")
-else:
-    print("PENDING")
-' "$REQUIRED_CHECK")"
-	case "$verdict" in
-	GREEN)
-		green_polls=$((green_polls + 1))
-		if ((green_polls >= 3)); then
-			merge_attempt="$(api PUT "/pulls/${pr_number}/merge" \
-				'{"merge_method":"rebase"}' 2>&1 || true)"
-			if printf '%s' "$merge_attempt" | json_value 'bool(data.get("merged"))' | grep -q True; then
-				echo "merged the lane pull request #${pr_number} directly (auto-merge did not fire)"
-				# The same fact-3 deletion as the merged path above: a
-				# direct merge is still a job-token merge, so the branch
-				# goes by the ship's own hand, not GitHub's setting.
-				# The same nested-name law as the seat
-				# above: the git refs endpoint resolves
-				# the hierarchical lane name, the
-				# branches endpoint does not.
-				if api DELETE "/git/refs/heads/${head_branch}" >/dev/null 2>&1; then
-					echo "deleted the merged lane branch ${head_branch}"
-				else
-					echo "::warning::the merged lane branch ${head_branch} refused deletion - the lane janitor owns it"
-				fi
-				exit 0
-			fi
-			echo "direct merge deferred (auto-merge still pending): ${merge_attempt}"
-		else
-			echo "required check is green, waiting for auto-merge (poll ${green_polls})"
-		fi
-		;;
-	RED)
-		api PATCH "/pulls/${pr_number}" '{"state":"closed"}' >/dev/null || true
-		api DELETE "/branches/${head_branch}" >/dev/null 2>&1 || true
-		echo "::error::the lane pull request #${pr_number} failed its required check - closed and the branch deleted. CALL OWNER: read the red fast-lane run, decide the sweep."
-		exit 1
-		;;
-	PENDING)
-		echo "required check pending on ${head_sha:0:10}"
-		;;
-	esac
-	if (($(date +%s) >= deadline)); then
-		echo "watchdog timeout after ${WATCHDOG_TIMEOUT}s - auto-merge stays armed server-side;"
-		echo "pull request #${pr_number} merges itself when the required check concludes"
-		exit 0
-	fi
-	sleep "$POLL_INTERVAL"
-done
+echo "== The watchdog (the shared lane-watchdog engine, night-master-infra-1) =="
+# The verdict seat is the zylaxion bit-to-bit engine
+# (scripts/ci/lane-watchdog.sh, the zejtron port of night-independent-
+# 7's post-ship witness). Inside its own wall (WITNESS_WINDOW, 1050
+# seconds - long enough for the fast lane's 15-minute budget) it
+# watches for BOTH endings of the lane pull request: on MERGED it
+# deletes the branch by its own hand (fact 3) and dispatches the gate
+# onto the base branch if the merge commit carries no check runs; on
+# CLOSED it confirms and leaves; on a red required-check conclusion
+# it closes the pull request, deletes the branch, and fails loudly
+# (CALL OWNER); on a window timeout it exits green only when
+# auto-merge still stands armed server-side, and a lane neither armed
+# nor ended fails visibly - parked lanes never exit green (the
+# zero-parked-PR law). Exit codes pass straight through: 0 the lane
+# ended or stands armed, 1 red or parked.
+REPO="${GITHUB_REPOSITORY}"
+GH_TOKEN="${GITHUB_TOKEN}"
+export REPO GH_TOKEN PR_NUMBER="${pr_number}" PR_BRANCH="${head_branch}"
+export REQUIRED_CHECK
+bash scripts/ci/lane-watchdog.sh

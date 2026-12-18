@@ -26,7 +26,7 @@ name: Dragon Guard - Lane Janitor
 # state whose approval was refused, an auto-merge arming that never
 # fired, a watchdog that died) lingered until the next Sunday
 # supersede: up to a week. The pass closes every open lane pull
-# request of the chore/deps-weekly- family (never a human one) older
+# request of the chore/deps-YYYY-MM-DD family (never a human one) older
 # than the expiry TTL (default 86400 seconds, one day - the owner's
 # number) with an explanatory comment, and the branch sweep riding
 # the same run deletes its head branch - the never-linger law now

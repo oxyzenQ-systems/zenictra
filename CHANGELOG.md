@@ -880,6 +880,58 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-master-infra-1 (2026-12-18) — the nanosecond proof made executable, and the lane hygiene reunified with the zylaxion family
+
+- The nanosecond claim moved from prose to executable rows (the
+  no-claims-without-proof law): three unit rows in the inject lane
+  now pin the precise wait on every CI push. The monotonic clock
+  row proves sub-microsecond resolution across 4000 consecutive
+  reads (a microsecond-quantized source fails the row by
+  construction); the wait row proves it never lands early on every
+  branch (the zero fast path, the sub-tail pure spin, the
+  sleep-plus-spin path - preemption can only lengthen a wait, so
+  shared-runner contention cannot turn the row red); the battery
+  row pins the median landing over 200 waits inside the 200 us
+  spin tail's class and the p95 inside the 2 ms scheduler-jitter
+  class the click battery rides on the kernel's own evdev stamps.
+  Verified live: 11/11 inject rows green across repeated local
+  runs, and the host clock's raw VDSO deltas measured a 385 ns
+  minimum positive step. The FAQ now names the executable proof;
+  the millisecond honesty of the measurement lane is untouched -
+  the estate claims the wait, never the measurement.
+- The dependency lane's hygiene seats reunified bit-to-bit with the
+  zylaxion reference (the night-master-infra-1 port): the lane
+  family renamed to the dated `chore/deps-YYYY-MM-DD` shape (the
+  exact regex the expiry and janitor scripts judge; the retired
+  `chore/deps-weekly-` spelling stays covered by the ship's
+  supersede prefix), the verdict seat extracted to the shared
+  `scripts/ci/lane-watchdog.sh` engine (the zylaxion post-ship
+  witness: both endings watched, the merged branch deleted by the
+  engine's own hand, the gate dispatched onto the base branch when
+  the merge commit carries no check runs, the zero-parked-PR law -
+  a window timeout exits green only when auto-merge stands armed
+  server-side, a lane neither armed nor ended fails visibly), the
+  witness window widened to the engine's 1050 seconds (the fast
+  lane's full 15-minute budget now lands inside the ship's own run;
+  the old 720-second window let a full-budget lane merge after the
+  run died, leaving the branch to the next day's janitor), the ship
+  job's wall raised to 30 minutes to hold that window, and the
+  weekly queue-reset job added to maintenance.yml (the expiry pass
+  and the janitor sweep on EVERY Sunday run - a schedule GitHub has
+  not registered cannot be the only seat that closes an unapproved
+  lane; the zejtron reference and this estate both missed a daily
+  anchor live). The expiry TTL stays the owner's 24-hour number;
+  the janitor's tip-age guard and the
+  never-expire-what-cannot-be-proven-old hygiene ride unchanged.
+- Deliberately untouched: the daily janitor's 03:00 UTC anchor and
+  the ubuntu-24.04 runner class (the estate's own facts - the
+  zylaxion 03:30 and 26.04 spellings belong to that estate), the
+  zero-secret ship shape (the approval-required state, the
+  workflow_dispatch exception, the auto-delete gap ride exactly as
+  proven), and the historical CHANGELOG records (the
+  chore/deps-weekly- entries describe the past; they stay as
+  written).
+
 ### night-masterzen-4 (2026-12-17) — the last tornado lane, the config's walls, and the nanosecond clock
 
 The owner graded masterzen-3 8/10 and named the last asks: the

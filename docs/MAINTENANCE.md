@@ -99,12 +99,17 @@ The weekly lane (maintenance.yml, Sunday 03:00 UTC) runs the same
 script and ships the drift through the zero-secret ship lane: the
 validate job proves the locks and the prebuilt parity, then
 `scripts/ci/ship-dependency-lane.sh` opens the lane pull request
-from `chore/deps-weekly-YYYY-MM-DD`, arms auto-merge, and rides the
-watchdog — green merges the lane, red closes and deletes it. The
-daily janitor (lane-janitor.yml, 03:00 UTC) expires an unresolved
-lane pull request past its one-day window (scripts/ci/lane-expiry.sh)
-and sweeps every lane branch no open pull request claims
-(scripts/ci/lane-janitor.sh). A manual run must ship the same shape:
+from `chore/deps-YYYY-MM-DD` (the zylaxion dated family, the exact
+regex the hygiene scripts judge), arms auto-merge, and rides the
+shared watchdog engine (scripts/ci/lane-watchdog.sh) — green merges
+the lane, red closes and deletes it, a window timeout exits green
+only when auto-merge still stands armed. The daily janitor
+(lane-janitor.yml, 03:00 UTC) expires an unresolved lane pull request
+past its one-day window (scripts/ci/lane-expiry.sh) and sweeps every
+lane branch no open pull request claims (scripts/ci/lane-janitor.sh);
+the maintenance lane's weekly queue-reset job runs the same two
+passes on every Sunday run, so the queue resets even on a
+scheduler-silent day. A manual run must ship the same shape:
 a pull request, never a push — the lane never lingers, human work
 never does.
 

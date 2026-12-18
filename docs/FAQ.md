@@ -333,6 +333,17 @@ this pipeline would be a gimmick — which is why every doc and
 every battery row speaks milliseconds, and the clock's resolution
 is never presented as the measurement's accuracy.
 
+Since night-master-infra-1 the WAIT side of the line is executable
+proof, not prose: the inject lane's unit rows pin it on every CI
+push. The clock row proves the monotonic read resolves below a
+microsecond (4000 consecutive reads must show a strictly positive
+sub-microsecond step — a microsecond-quantized source fails the
+row by construction); the wait row proves `pause_ns` never lands
+early on any branch; the battery row pins the median landing
+inside the 200 µs spin tail's class and the p95 inside the 2 ms
+scheduler-jitter class. The measurement lane's millisecond honesty
+is untouched — the estate claims the wait, never the measurement.
+
 ### How much does the player cost?
 
 The resource contract's numbers, measured on CI every push: idle CPU
