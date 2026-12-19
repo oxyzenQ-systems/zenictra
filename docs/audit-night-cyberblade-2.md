@@ -130,6 +130,61 @@ pointer-lane halves still apply (the replay press, the edit carry).
   game's to answer, not the wire's), and the in-game chat letter
   passthrough (unchanged law: the tap is passive).
 
+## The landing — the CI board on the pushed tree (2026-12-20)
+
+The four commits plus two battery-repair commits landed on
+origin/main as `2e45a30`, and the full board answered: thirteen
+workflows, zero pending, zero red — the CI lane (check-all), the
+gate-keepers, fuzz, Kani, Miri, CodeQL, the audit/deny lanes, the
+reproducible release chain, the supermassive static battery, the
+supermassive-e2e KVM matrix, the resource contract, the cross-arch
+parity battery (the whole proof battery on the arm64 runner), and
+the proof battery itself. The battery's own words, on the real
+kernel, from the landed run:
+
+- The virtual touchscreen registers (`/dev/input/event3`) beside
+  the virtual pointer (`event2`), both named as the code declares.
+- The tap row: `'q' keydown -> slot 2, tracking id 1, the touch at
+  (724, 324) — the bubble's CENTER — + BTN_TOUCH 1 -> 0, read back
+  from the virtual touchscreen's evdev node`.
+- The precise wait, the touch twin: `8 gaps in [40.0, 40.0] ms
+  around 40 ms — worst error 0.00 ms` — the nanosecond wait holds
+  the touch rhythm exactly.
+- The multitouch row: `'a' down + 'w' down = slots 0 and 1 both
+  live (tracking ids rode apart, one BTN_TOUCH 1); 'a' up lifts
+  slot 0 alone (BTN_TOUCH stays 1); 'w' up lifts the last —
+  independent fingers, the phone shape`.
+- The aim-jump retirement: `'a', 'w', 'q' keydowns -> three
+  touches on the touchscreen's slots; the pointer's evdev node
+  stayed at zero events — no motion, no swipe, no aim jump` — the
+  owner's Free Fire bug is dead on the wire itself.
+
+The landing needed two battery repairs, both diagnostic-first and
+both recorded in their commit messages: the device scan's
+handlers-line tokenizer never matched a device whose evdev node is
+its FIRST (only) handler — the pointer always carried kbd/mouse
+handlers ahead of it, the touchscreen does not, and the glued
+`Handlers=event5` position went unseen until the pushed diagnostic
+dumped the runner's own /proc and closed the case in one cycle;
+and the touch scans had to learn the kernel's protocol-B dedup —
+the input core drops a no-op ABS_MT_SLOT or position write, so a
+lift frame on a current slot carries only the tracking-id reset
+and BTN_TOUCH, and repeated taps at one coordinate carry only the
+fresh tracking ids — the scans now walk the wire statefully,
+anchoring the timing gaps on the one axis that always changes.
+
+One transient, named honestly: the resource contract run failed
+once on the landed tree (`no player process within 20 s` — the
+player died at 67 ms with its stderr discarded by the fixture's
+DEVNULL), then passed on the immediate re-run on the same commit
+with the same binary. The identical Rust tree was green on the two
+earlier pushes of this session, and the green run's own
+root-lane injector row shows the same surface refusing setup
+(`/dev/uinput refused setup` in a PASSING run) — the RC's uinput
+surface is flaky on the runners independent of this change. The
+fixture's cold-start row still discards the player's stderr; a
+capture lane there is future battery work, not this night's.
+
 ## What deliberately did not change
 
 - The pointer lane's replay/arrow/edit behavior (inject.rs's public

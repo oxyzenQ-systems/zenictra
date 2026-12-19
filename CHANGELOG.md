@@ -2100,13 +2100,19 @@ speaks the phone's own wire:
   one-pointer lane), CREDIBILITY row 7, the glossary (v3S, the
   multitouch law, the aim-jump retirement), QA's proof lane.
 - Verified: nine new unit rows pin the protocol frames (184
-  green total), clippy/fmt clean, and the battery's CI run owns
-  the wire proof on the real kernel. NOT proven here, said
-  plainly: the Waydroid/Android consumption of the touchscreen's
-  touches — the owner's in-game run owns that verdict (the same
-  acceptance split the pointer lane has always carried), and the
-  ARM-only game's pointer ceiling above 26 slots is the
-  consumer's law, not the wire's.
+  green total), clippy/fmt clean, and the landed tree's CI board
+  is fully green — thirteen workflows, zero red, including the
+  proof battery on BOTH arches: the touchscreen registers beside
+  the pointer, the multitouch row proves two simultaneous touches
+  with each lift its own and exactly one BTN_TOUCH 1/0 in the
+  stroke, the precise wait holds the touch gap at worst 0.00 ms
+  over 8 taps, and the aim-jump retirement row proves the pointer's
+  evdev node stays at ZERO events while bubbles press. NOT proven
+  here, said plainly: the Waydroid/Android consumption of the
+  touchscreen's touches — the owner's in-game run owns that
+  verdict (the same acceptance split the pointer lane has always
+  carried), and the ARM-only game's pointer ceiling above 26 slots
+  is the consumer's law, not the wire's.
 
 See docs/audit-night-cyberblade-2.md for the full record.
 
