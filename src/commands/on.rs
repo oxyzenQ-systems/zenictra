@@ -5,14 +5,15 @@
 //! (the player lives only while `on` runs).
 //!
 //! The start order is the contract: the control map, the foreign-
-//! player check, the config, the scene, the virtual pointer, and the
-//! ring buffer all open BEFORE the gate flips — a player that fails
-//! to start never leaves the gate open (the exit path always cleans
-//! the gate, the task's own acceptance criterion). The scene is a
-//! hard requirement (a session without a Wayland compositor cannot
-//! host the bubbles) and so is the virtual pointer (a session
-//! without uinput write access cannot click) — both refusals name
-//! the fix.
+//! player check, the config, the scene, the virtual pointer, the
+//! virtual touchscreen (zenictra-v3S — every bubble's own touch
+//! slot), and the ring buffer all open BEFORE the gate flips — a
+//! player that fails to start never leaves the gate open (the exit
+//! path always cleans the gate, the task's own acceptance
+//! criterion). The scene is a hard requirement (a session without a
+//! Wayland compositor cannot host the bubbles) and so are both
+//! virtual devices (a session without uinput write access cannot
+//! touch or click) — every refusal names the fix.
 //!
 //! A foreign live player refuses the verb (one player at a time; the
 //! replacement lane is `off` first). A stale pid slot (a crashed
@@ -26,6 +27,7 @@ use crate::config::Config;
 use crate::ebpf::loader::control;
 use crate::ebpf::pin;
 use crate::inject::Injector;
+use crate::mtouch::MultiTouch;
 use crate::overlay::scene::Scene;
 
 /// Open the pinned overflow ledger (the dropped-event counter,
@@ -130,7 +132,8 @@ pub fn run() -> i32 {
          the edit/save options (click it, click a pill) and parks wherever you drag it \
          in edit mode (`zenictra edit` or three right-clicks on a bubble's ring work \
          too); play mode is click-through except the rings and the console, a key \
-         press clicks the bubble's center, and an arrow bubble holds its arrow key",
+         press touches the bubble's center on the virtual touchscreen (its own slot, \
+         no aim jump — two bubbles hold together), and an arrow bubble holds its arrow key",
         scene.width(),
         scene.height()
     );
@@ -144,6 +147,25 @@ pub fn run() -> i32 {
         scene.height().saturating_sub(1),
     ) {
         Ok(injector) => injector,
+        Err(e) => {
+            eprintln!("zenictra: {e}");
+            return 1;
+        }
+    };
+
+    // 5b. The virtual touchscreen: zenictra-v3S's touch lane (one
+    //     multitouch slot per bubble), opened BEFORE the gate flips
+    //     for the same fail-before-start law — a player that cannot
+    //     touch never opens the gate. The slots are the config's
+    //     bubbles one each, the axes span the same canvas, and the
+    //     grant is the pointer's own (one `/dev/uinput` node, one
+    //     group, two devices).
+    let touch = match MultiTouch::create(
+        scene.width().saturating_sub(1),
+        scene.height().saturating_sub(1),
+        config.bubbles.len(),
+    ) {
+        Ok(touch) => touch,
         Err(e) => {
             eprintln!("zenictra: {e}");
             return 1;
@@ -178,8 +200,9 @@ pub fn run() -> i32 {
     }
 
     println!(
-        "gate: on — press a letter, the virtual pointer clicks its bubble (hold keys hold \
-         the button); Ctrl+C or `off` stops the player"
+        "gate: on — press a letter, its bubble takes the touch on the virtual touchscreen \
+         (hold keys hold the touch, two bubbles hold together — independent fingers); \
+         Ctrl+C or `off` stops the player"
     );
     let mut dropped = match open_dropped_ledger() {
         Ok(ledger) => ledger,
@@ -194,6 +217,7 @@ pub fn run() -> i32 {
         &mut dropped,
         &mut scene,
         &injector,
+        &touch,
         &mut config,
         my_pid_u32,
     );

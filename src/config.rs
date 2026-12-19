@@ -902,6 +902,17 @@ impl Config {
         self.bubbles.iter_mut().find(|b| b.key == key)
     }
 
+    /// The bubble's touch slot (zenictra-v3S, night-cyberblade-2):
+    /// the bubble's ORDER in the list is its multitouch identity —
+    /// slot i is bubble i, one touch slot per bubble on the virtual
+    /// touchscreen. The order is stable for the session's life (a
+    /// rebind swaps the letter in place, a carry keeps the position —
+    /// neither moves a bubble in the list), so the slot the player
+    /// reads here never drifts from the device's slots.
+    pub fn slot_for_key(&self, key: char) -> Option<usize> {
+        self.bubbles.iter().position(|b| b.key == key)
+    }
+
     /// Move one bubble and remember it — the carry-drop write. The
     /// caller saves (a carry drop is exactly one save).
     pub fn set_position(&mut self, key: char, x: i32, y: i32) -> bool {

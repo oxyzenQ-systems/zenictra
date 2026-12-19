@@ -3,17 +3,23 @@
 
 //! The player — the M2 orchestration core: observed key events flow
 //! from the kernel ring buffer into the scene (press feedback) and
-//! into the virtual pointer (the injection lane — tap and hold at
-//! the bubble's CENTER, on a paced click schedule); `zenictra edit`
-//! toggles the edit mode over the SIGUSR2 lane (in: a press selects
+//! into the virtual touchscreen (the touch lane, zenictra-v3S — every
+//! bubble presses its OWN slot at the bubble's CENTER: tap mode is
+//! one touch down and up on a paced schedule, hold mode is down on
+//! keydown and up on keyup, and N bubbles are N simultaneous,
+//! independent touches); `zenictra edit` toggles the edit mode over
+//! the SIGUSR2 lane (in: a press selects
 //! a bubble, a press on the selected
 //! bubble attaches it to the pointer under the implicit grab, the
 //! release after a move drops it, a letter press rebinds the
-//! selection; out: the settle lane persists every carry and rebind). While the edit mode is up the injection lane
-//! is silent — the carry lane owns the pointer; a letter press there
+//! selection; out: the settle lane persists every carry and rebind). While the edit mode is up the touch lane
+//! is silent — every active touch lifts (the books drop atomically),
+//! the carry lane owns the pointer; a letter press there
 //! rebinds instead of injecting (a press would otherwise teleport
 //! the absolute pointer onto the bubble and the two pointers would
-//! fight).
+//! fight). The virtual pointer still carries the ring pass-through
+//! replays and the arrow-key lane in play mode (the v3S split:
+//! two virtual devices, one grant — see [`crate::mtouch`]).
 //!
 //! The loop (the zylaxion bridge shape, plus the compositor socket):
 //! block in a FOREVER poll(2) over [the ring fd, the signal wake
@@ -34,18 +40,28 @@
 //! died, protocol error) exits through [`ExitReason::DisplayGone`]
 //! — the task's "shutdown on display server disconnect" lane.
 //!
-//! The one-button law: the virtual pointer carries ONE button, so
-//! overlapping hold gestures share it — the button lifts when the
-//! LAST held key lifts, and ANY bubble keydown while the button is
-//! already down is a PURE AIM (the drag walk, night-masterclass-5;
-//! widened in night-masterzen-3 to the tap bubbles too: the raw
-//! shape stays a human drag — one down, motions, one up — because a
-//! second BTN down while the drag holds the button is the
-//! double-down an engine chokes on; the owner's knight stuck on its
-//! second move until a real click reset the game). A tap keydown
-//! mid-hold aims too and never owns the button — its click is
-//! impossible while the button is down. Plan the bubbles accordingly
-//! — the honest limit of one virtual mouse.
+//! The one-button law, RETIRED FOR PLAY MODE (zenictra-v3S,
+//! night-cyberblade-2): the play mode's bubbles ride the virtual
+//! touchscreen, where every bubble owns a touch slot — two held
+//! bubbles are two touches on one screen, exactly the phone shape,
+//! with no shared button and no drag walk (the old law's ghosts
+//! stay documented for the POINTER lane, where they still hold:
+//! the pass-through replay is one gesture by nature, and the edit
+//! mode is a single carried bubble). The old law, for the record:
+//! the virtual pointer carries ONE button, so overlapping hold
+//! gestures shared it — the button lifted when the LAST held key
+//! lifted, and ANY bubble keydown while the button was already
+//! down was a PURE AIM (the drag walk, night-masterclass-5, widened
+//! in night-masterzen-3 to the tap bubbles: the raw shape stayed a
+//! human drag — one down, motions, one up — because a second BTN
+//! down while the drag held the button was the double-down an
+//! engine choked on; the owner's knight stuck on its second move
+//! until a real click reset the game). The aim-jump accident the
+//! old lane could not escape: a second bubble's press had to WALK
+//! the one pointer to the new bubble first, and a game read that
+//! walk as a swipe — the owner's Free Fire aim snapped toward the
+//! last bubble. The touch lane retires it by construction: a touch
+//! needs no motion frame at all.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write as _;
@@ -58,6 +74,7 @@ use crate::config::Config;
 use crate::ebpf::loader::{KeyRingEvent, control};
 use crate::inject::Injector;
 use crate::keys;
+use crate::mtouch::MultiTouch;
 use crate::overlay::scene::{BubbleError, Scene};
 
 /// True when `pid` names a live process (kill(pid, 0) — the
@@ -219,12 +236,14 @@ fn install_handlers(pipe: &WakePipe) {
 /// (the gate close, the pid clear) still runs. Injection errors are
 /// NOT shutdown lanes: they print and the player stays up (a
 /// transient write hiccup must not kill a session).
+#[allow(clippy::too_many_arguments)]
 pub fn run(
     control: &mut Array<MapData, u32>,
     events: &mut RingBuf<MapData>,
     dropped: &mut Option<Array<MapData, u64>>,
     scene: &mut Scene,
     injector: &Injector,
+    touch: &MultiTouch,
     config: &mut Config,
     my_pid: u32,
 ) -> ExitReason {
@@ -234,6 +253,7 @@ pub fn run(
     let mut session = Session {
         scene,
         injector,
+        touch,
         config,
         edit_mode: false,
         held: BTreeSet::new(),
@@ -275,10 +295,12 @@ pub fn run(
     WAKE_WRITE_FD.store(-1, std::sync::atomic::Ordering::Relaxed);
     // THE EXIT RESYNC (night-masterzen-4, the anti-tornado law):
     // whatever the reason — Ctrl+C mid-hold, `off` with a key down,
-    // a compositor death — the desktop NEVER inherits a held button
-    // or a walked arrow. The player's exit is a full release.
+    // a compositor death — the desktop NEVER inherits a held finger
+    // or a walked arrow. The player's exit is a full release on both
+    // virtual devices (and a device's own death releases its own
+    // button besides — the Drop teardown).
     if !session.held.is_empty() {
-        let _ = injector.release();
+        let _ = session.touch.lift_all();
     }
     let held_arrows: Vec<(char, u16)> = session.held_arrows.iter().map(|(k, v)| (*k, *v)).collect();
     session.held_arrows.clear();
@@ -289,17 +311,22 @@ pub fn run(
 }
 
 /// The player's live state, bundled: the lanes it drives (scene,
-/// injector, config) and the session-local bookkeeping (the edit
-/// flag, the held hold-keys, the held arrow keys).
+/// injector, touchscreen, config) and the session-local bookkeeping
+/// (the edit flag, the held hold-keys, the held arrow keys).
 struct Session<'a> {
     scene: &'a mut Scene,
     injector: &'a Injector,
+    /// The virtual touchscreen (zenictra-v3S): every play-mode
+    /// pointer bubble presses its own touch slot.
+    touch: &'a MultiTouch,
     config: &'a mut Config,
     /// The edit mode (the SIGUSR2 lane toggles it; the input region
     /// and the ring color ride it).
     edit_mode: bool,
-    /// The held hold-keys — the one-button law's bookkeeping (the
-    /// virtual button lifts when the LAST held key lifts).
+    /// The held hold-keys (zenictra-v3S: the letters whose touch
+    /// slots are down — the book the exit resync, the edit-entry
+    /// lift, and the overflow lift-all read; every bubble lifts its
+    /// OWN slot now, the old one-button counting law is retired).
     held: BTreeSet<char>,
     /// The held arrow keys (night-masterzen-1): the letter key that
     /// holds each arrow, mapped to its key code. Unlike the button,
@@ -365,14 +392,15 @@ fn check_overflow_ledger(
 /// failed release is named by the wire itself (the next press
 /// re-establishes state), and the books clear regardless.
 fn resync_held_state(session: &mut Session<'_>, lost: u64) {
-    let held: Vec<char> = session.held.iter().copied().collect();
-    if !held.is_empty() {
-        let _ = session.injector.release();
-        for letter in held {
-            let _ = session.scene.set_pressed(letter, false);
-        }
-        session.held.clear();
+    // The touch lane lifts atomically (the lift-all frame drops
+    // every slot in one report) — the books follow.
+    if let Err(e) = session.touch.lift_all() {
+        eprintln!("zenictra: the touch lift-all failed: {e}");
     }
+    for letter in session.held.iter().copied().collect::<Vec<char>>() {
+        let _ = session.scene.set_pressed(letter, false);
+    }
+    session.held.clear();
     let held_arrows: Vec<(char, u16)> = session.held_arrows.iter().map(|(k, v)| (*k, *v)).collect();
     session.held_arrows.clear();
     for (letter, code) in held_arrows {
@@ -381,7 +409,7 @@ fn resync_held_state(session: &mut Session<'_>, lost: u64) {
     }
     eprintln!(
         "zenictra: the tap overflowed ({lost} event(s) lost) — nothing held can be \
-         trusted; the button and every held arrow lifted (the anti-tornado resync)"
+         trusted; every touch, the button, and every held arrow lifted (the anti-tornado resync)"
     );
 }
 
@@ -687,13 +715,14 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
         let _ = std::io::stdout().flush();
     }
     if session.edit_mode && !session.held.is_empty() {
-        // The held button must not survive into the edit lane: the
-        // play-mode click completes honestly (the release lands in
-        // click-through, on the app it was pressed on), and the
-        // carry lane receives a clean pointer — a held virtual
-        // button would fight every carry.
-        if let Err(e) = session.injector.release() {
-            eprintln!("zenictra: the hold release on entering edit failed: {e}");
+        // No held touch may survive into the edit lane (the v3S
+        // shape of the old held-button law): the touches lift
+        // ATOMICALLY (the lift-all frame drops every slot in one
+        // report) and the carry lane receives a clean pointer and a
+        // clean screen — a held finger would fight every carry and
+        // every click.
+        if let Err(e) = session.touch.lift_all() {
+            eprintln!("zenictra: the touch lift on entering edit failed: {e}");
         }
         session.held.clear();
     }
@@ -736,8 +765,8 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
 }
 
 /// Handle one observed key event: route it through [`lane_for`] —
-/// the injection lane (tap and hold at the bubble's coordinates,
-/// play mode only) and the press feedback (the scene brightens the
+/// the touch lane (every bubble presses its own multitouch slot in
+/// play mode) and the press feedback (the scene brightens the
 /// bubble while its key is down). The edit mode itself no longer
 /// rides a key: `zenictra edit` rings SIGUSR2 and [`toggle_edit`]
 /// answers. The terminal print stays as the diagnostic lane.
@@ -812,15 +841,25 @@ fn handle_key_event(
                 // lands where the eye aims.
                 print!("{letter}");
                 let _ = std::io::stdout().flush();
-                if let Some(bubble) = session.config.bubble_for_key(letter) {
-                    if let Some(code) = arrow_code(bubble.inject) {
+                if let Some(slot) = session.config.slot_for_key(letter) {
+                    let (bubble_x, bubble_y, bubble_mode, bubble_inject) = {
+                        let bubble = session
+                            .config
+                            .bubbles
+                            .get(slot)
+                            .expect("slot_for_key found the bubble in this list");
+                        (bubble.x, bubble.y, bubble.mode, bubble.inject)
+                    };
+                    if let Some(code) = arrow_code(bubble_inject) {
                         // The arrow-bubble lane (night-masterzen-1): the
                         // key press injects a real ARROW key, not a
-                        // click — the FPS movement pad. Keys are
-                        // independent (no one-button law): a hold arrow
-                        // rides its keydown, two held arrows walk a
-                        // diagonal.
-                        let result = match bubble.mode {
+                        // touch — the FPS movement pad. Keys are
+                        // independent: a hold arrow rides its keydown,
+                        // two held arrows walk a diagonal. The arrow
+                        // lane still rides the pointer device (the v3S
+                        // split: keys are the pointer's, touches are
+                        // the touchscreen's).
+                        let result = match bubble_mode {
                             crate::config::BubbleMode::Hold => {
                                 session.injector.press_key(code).map(|()| {
                                     session.held_arrows.insert(letter, code);
@@ -834,70 +873,67 @@ fn handle_key_event(
                             eprintln!("zenictra: the arrow key for '{letter}' failed: {e}");
                         }
                     } else {
+                        // The touch lane (zenictra-v3S): the bubble's OWN
+                        // slot takes the touch at the bubble's CENTER
+                        // (the click-center law, night-masterclass-1 —
+                        // the eye aims at the circle, the touch lands
+                        // at its center). No aim, no settle, no motion
+                        // frame: the touch lands where it lives, so no
+                        // swipe can be read from the wire and the aim
+                        // never jumps (the owner's Free Fire law). The
+                        // retired one-button/drag-walk branch used to
+                        // walk the one pointer here — the touchscreen
+                        // made it obsolete: every bubble is its own
+                        // finger.
                         let (cx, cy) = crate::overlay::scene::click_center(
-                            bubble.x,
-                            bubble.y,
+                            bubble_x,
+                            bubble_y,
                             session.config.global.size_px,
                         );
-                        let result = if !session.held.is_empty() {
-                            // The drag walk (night-masterzen-3 widened
-                            // the law): the button is already down —
-                            // another held key owns it — so EVERY
-                            // bubble keydown here is a PURE AIM, a
-                            // TAP bubble's included. The first draft
-                            // let a tap interleave its full click and
-                            // the wire carried BTN 1 ... BTN 1 BTN 0
-                            // while the drag held the button — the
-                            // double-down a human never produces and
-                            // an engine chokes on: the owner's knight
-                            // stuck on its second move until a real
-                            // click on the piece reset the game. A
-                            // HOLD key joins the held set (its keyup
-                            // may own the release); a TAP key does
-                            // not own the button — its click is
-                            // impossible while the button is down.
-                            session.injector.aim(cx, cy).map(|()| {
-                                if bubble.mode == crate::config::BubbleMode::Hold {
+                        let result = match bubble_mode {
+                            crate::config::BubbleMode::Tap => session.touch.tap(slot, cx, cy),
+                            crate::config::BubbleMode::Hold => {
+                                session.touch.press(slot, cx, cy).map(|()| {
                                     session.held.insert(letter);
-                                }
-                            })
-                        } else {
-                            match bubble.mode {
-                                crate::config::BubbleMode::Tap => session.injector.tap(cx, cy),
-                                crate::config::BubbleMode::Hold => {
-                                    session.injector.press(cx, cy).map(|()| {
-                                        session.held.insert(letter);
-                                    })
-                                }
+                                })
                             }
                         };
                         if let Err(e) = result {
                             // Not a shutdown lane: the write hiccup names
                             // itself and the session continues.
-                            eprintln!("zenictra: the click for '{letter}' failed: {e}");
+                            eprintln!("zenictra: the touch for '{letter}' failed: {e}");
                         }
                     }
                     session.scene.set_pressed(letter, true)?;
                 }
             } else {
-                // The up half: hold bubbles release (the one-button
-                // law: only when the LAST held key lifts), hold arrows
+                // The up half: hold bubbles lift their OWN touch slot
+                // (the v3S law: every bubble's keyup lifts its own
+                // finger — the one-button "last held key" law is
+                // retired, two held bubbles are two touches and the
+                // first to lift never disturbs the other), hold arrows
                 // release their key (independent, no shared law), every
                 // bubble drops its press feedback.
-                if let Some(bubble) = session.config.bubble_for_key(letter) {
-                    if let Some(code) = arrow_code(bubble.inject) {
-                        if bubble.mode == crate::config::BubbleMode::Hold
+                if let Some(slot) = session.config.slot_for_key(letter) {
+                    let (bubble_mode, bubble_inject) = {
+                        let bubble = session
+                            .config
+                            .bubbles
+                            .get(slot)
+                            .expect("slot_for_key found the bubble in this list");
+                        (bubble.mode, bubble.inject)
+                    };
+                    if let Some(code) = arrow_code(bubble_inject) {
+                        if bubble_mode == crate::config::BubbleMode::Hold
                             && session.held_arrows.remove(&letter) == Some(code)
                             && let Err(e) = session.injector.release_key(code)
                         {
                             eprintln!("zenictra: the arrow release failed: {e}");
                         }
-                    } else if bubble.mode == crate::config::BubbleMode::Hold {
+                    } else if bubble_mode == crate::config::BubbleMode::Hold {
                         session.held.remove(&letter);
-                        if session.held.is_empty()
-                            && let Err(e) = session.injector.release()
-                        {
-                            eprintln!("zenictra: the release failed: {e}");
+                        if let Err(e) = session.touch.lift(slot) {
+                            eprintln!("zenictra: the touch lift for '{letter}' failed: {e}");
                         }
                     }
                 }
