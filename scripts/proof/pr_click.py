@@ -455,6 +455,27 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
                 )
 
 
+def _device_list_snapshot() -> str:
+    """The raw input-device list at a scan's failure — the ground
+    truth the next row rides on (the /proc name/handler lines, plus
+    the sysfs names as the cross-check), bounded for the ledger."""
+    try:
+        proc = open("/proc/bus/input/devices").read()
+    except OSError as exc:
+        proc = f"(unavailable: {exc})"
+    try:
+        names = sorted(
+            open(entry.path + "/name").read().strip()
+            for entry in os.scandir("/sys/class/input")
+            if entry.is_dir() and entry.name.startswith("input")
+            and os.path.exists(entry.path + "/name")
+        )
+        sysfs = "; ".join(names)
+    except OSError as exc:
+        sysfs = f"(unavailable: {exc})"
+    return f"/proc: {proc[:1800]!r} || sysfs names: {sysfs[:600]!r}"
+
+
 def _click_rows(
     ledger: Ledger,
     binary: str,
@@ -491,7 +512,8 @@ def _click_rows(
                 ledger.fail_row(
                     "zenictra's virtual touchscreen exists",
                     "no zenictra-virtual-touchscreen device appeared in /proc/bus/input/devices "
-                    "within 15 s — the player's own output: "
+                    "within 15 s — the device list: "
+                    f"{_device_list_snapshot()} — the player's own output: "
                     f"{reader.snapshot()}",
                 )
                 return
@@ -506,8 +528,8 @@ def _click_rows(
                 ledger.fail_row(
                     "zenictra's virtual pointer exists",
                     "no zenictra-virtual-pointer device appeared in /proc/bus/input/devices "
-                    "within 15 s — the player's own output: "
-                    f"{reader.snapshot()}",
+                    f"within 15 s — the device list: {_device_list_snapshot()} — "
+                    f"the player's own output: {reader.snapshot()}",
                 )
                 return
             ledger.pass_row(
