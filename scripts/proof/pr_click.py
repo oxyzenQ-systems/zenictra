@@ -232,7 +232,18 @@ def _scan_once(name: str) -> str | None:
             name_line = line
         elif line.startswith("H: Handlers=") and name_line is not None:
             if name in name_line:
-                for token in line.split():
+                # The handlers ride ONE space-separated list behind the
+                # "H: Handlers=" prefix — and the FIRST handler is
+                # GLUED to the prefix ("Handlers=event5"), the rest
+                # stand alone ("kbd mouse1 event4"). The pointer device
+                # always carries kbd/mouse handlers ahead of its evdev
+                # node, so the event token always stood alone and the
+                # glued position never mattered — until the
+                # touchscreen arrived: its evdev node IS its only
+                # handler, the event name lands glued to the prefix,
+                # and a bare line.split() never sees it. The prefix is
+                # stripped before the split; both shapes match.
+                for token in line[len("H: Handlers=") :].split():
                     if token.startswith("event"):
                         return f"/dev/input/{token}"
             name_line = None
