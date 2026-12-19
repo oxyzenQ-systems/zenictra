@@ -35,6 +35,22 @@ boot real below-floor kernels (5.15 jammy GA, 6.1 bookworm — the
 superseded floor) and assert the named refusal on each, beside the
 live legs on 6.6 mainline, 6.8 noble GA, and the archive head.
 
+## The status report's support row
+
+`zenictra status` carries the same verdict at report time (the
+night-masterclass-elegance-1 second session): the `kernel:` row
+re-runs the four probes read-only — the 6.6 floor over the release
+string, lockdown, the bpffs mount, readable vmlinux BTF — and prints
+`verified supported` only when all four hold, naming the first failing
+probe in the attach order otherwise. The floor verdict comes from the
+same pure parse lane the attach chain and the proofs run
+(`src/ebpf/floor.rs`) — the status row invents no new check; it
+re-words the existing one. The BTF probe is the cheap form: the
+loader parses the BTF in full at attach, the status row answers its
+readability from the kernel's own access check. No stats surface
+rides this row: the M2 contract keeps the control map and the ring
+buffer as the only kernel state.
+
 ## History of the floor
 
 - The M0-era floor was 5.15 (night-init-engine-2's loader
