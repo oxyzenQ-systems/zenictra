@@ -56,15 +56,16 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-masterclass-elegance-3.md](audit-night-masterclass-elegance-3.md)
+  — the third elegance session: the status report proven live (the
+  refusal path on a below-floor host), the zylaxion verbose example
+  answered row by row, the telemetry refusal held. Before it:
   [audit-night-masterclass-elegance-2.md](audit-night-masterclass-elegance-2.md)
   — the second elegance session: the status report carries the
   family shape (the kernel verdict row, the pin count, the
-  introspection hint). Before it:
+  introspection hint). Before that:
   [audit-night-masterclass-elegance-1.md](audit-night-masterclass-elegance-1.md)
   — the nanosecond verdict proven twice, and the deps bot's address
-  leak closed. Before that:
-  [audit-night-infra-1.md](audit-night-infra-1.md) — the machine
-  setup estate lands: the named build shapes, the one-command
-  installer, the version manager, the parity gates.
+  leak closed.
 - [NOTES.md](NOTES.md) — the free-form working notes and the pointer
   chain between the records.

@@ -48,12 +48,15 @@ the maintainer levers in [MAINTENANCE.md](MAINTENANCE.md); the
 release machinery's registry lane, the tag lanes' first live runs,
 and the honest recovery are recorded in
 [audit-night-independent-4.md](audit-night-independent-4.md); the
-two elegance sessions — the nanosecond verdict proven twice with
+three elegance sessions — the nanosecond verdict proven twice with
 the deps bot's address leak closed, then the status report
 carrying the family shape (the kernel verdict row, the pin count,
-the introspection hint) — are recorded in
-[audit-night-masterclass-elegance-1.md](audit-night-masterclass-elegance-1.md)
+the introspection hint), then the report proven live and the
+zylaxion verbose example answered (the telemetry refusal held) —
+are recorded in
+[audit-night-masterclass-elegance-1.md](audit-night-masterclass-elegance-1.md),
+[audit-night-masterclass-elegance-2.md](audit-night-masterclass-elegance-2.md),
 and
-[audit-night-masterclass-elegance-2.md](audit-night-masterclass-elegance-2.md);
+[audit-night-masterclass-elegance-3.md](audit-night-masterclass-elegance-3.md);
 the living laws are [RULES.md](RULES.md) and
 [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md).

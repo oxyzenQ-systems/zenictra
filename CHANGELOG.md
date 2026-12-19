@@ -1965,6 +1965,36 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterclass-elegance-1, the third session (2026-12-19) — the status report proven live, and the zylaxion verbose example answered
+
+- The live honesty test: `zenictra status` run on a below-floor
+  host (kernel 5.10, unprivileged, no pins) prints the refusal by
+  name — `kernel: 5.10.134-... (below the 6.6 floor — attach
+  refuses)`, `tap: not attached (no pins...)`, exit 1 — never a
+  fake `verified supported`. The supported direction is proven
+  where it runs: the proof battery on the runner kernel every
+  push, the KVM matrix on the 6.6/6.8/head legs. Six unit rows pin
+  every verdict text byte-for-byte, including the anti-drift tap
+  row (5 pins read from pin::ALL_PINS); the player row is a
+  control-map read plus a signal-0 liveness probe with the
+  stale-slot wording for a dead pid.
+- The owner's zylaxion `status --verbose` example, evaluated row
+  by row (docs/audit-night-masterclass-elegance-3.md): the family
+  shape is fully adopted (kernel verdict row, tap row with the pin
+  count, player row, introspection closer); the audio rows are
+  domain-specific; the telemetry block stays refused — the M2
+  contract keeps the control map and the ring buffer as the only
+  kernel state, and the owner's own side-channel analysis of the
+  zylaxion output (an accumulated keystroke distribution behind a
+  readable pin, with no window anchor) is exactly the reason. The
+  skipped conveniences are named and refused with reasons: no
+  --verbose flag, no per-pin listing row, no player-uptime window
+  (nothing accumulates here to anchor), no --dump-control wrapper
+  (the introspection row names the stock bpftool instrument
+  instead of duplicating it).
+- Verdict: nothing to fix, nothing to adopt — the report is at
+  peak for its contract. Docs only; no code change.
+
 ### night-depth-cleanup-Z-3 (2026-12-19) — the end-to-end depth cleaning: source code is the truth
 
 - The verification pass (the owner's ask: prove the estate's
