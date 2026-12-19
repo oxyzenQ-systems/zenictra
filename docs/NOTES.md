@@ -58,5 +58,10 @@ are recorded in
 [audit-night-masterclass-elegance-2.md](audit-night-masterclass-elegance-2.md),
 and
 [audit-night-masterclass-elegance-3.md](audit-night-masterclass-elegance-3.md);
+the registry provenance lane — the authored release-commit carrier a
+crates.io install names its exact source commit through on this
+sha256-format repository, the repo-root law over the git probes, and
+the owner's Waydroid + Free Fire acceptance record — is recorded in
+[audit-night-cyberblade-1.md](audit-night-cyberblade-1.md);
 the living laws are [RULES.md](RULES.md) and
 [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md).

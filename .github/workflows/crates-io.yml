@@ -30,6 +30,14 @@
 #   5. the publish: cargo publish with the token secret; a missing
 #      token is a named refusal, never a partial publish.
 #
+# The packaged provenance law (night-cyberblade-1): the tag's own
+# commit id rides the tarball. This repository's sha256 object
+# format blocks cargo's native `.cargo_vcs_info.json` embedding
+# (libgit2 cannot open it), so the lane authors
+# assets/release-commit.txt (--write) and the gate verifies the
+# tarball names the checkout's HEAD before the upload — a registry
+# install reports its exact source commit, not "unknown".
+#
 # The verify build cargo publish runs stages the tap object from
 # ebpf-prebuilt/ (the registry lane — the object the one-writer
 # regenerate script built and pinned), so it compiles on the stable
@@ -125,6 +133,16 @@ jobs:
             exit 1
           fi
           echo "Publishing zenictra ${CARGO_VERSION} to crates.io"
+
+      - name: Author the packaged provenance (night-cyberblade-1)
+        # This repository's sha256 object format blocks cargo's native
+        # `.cargo_vcs_info.json` embedding (libgit2 cannot open it), so
+        # the lane carries the release commit id itself: the exact HEAD
+        # id is authored into assets/release-commit.txt here, rides the
+        # tarball through the include allowlist, and a registry
+        # install's build chain reads it — the published crate names
+        # its source commit, not "unknown".
+        run: python3 scripts/gates/check-package-vcs.py --write
 
       - name: Check publish checkout format
         run: python3 scripts/gates/check-package-vcs.py --check-repo

@@ -42,3 +42,12 @@ agent-ctx/
 # Python bytecode (the engine estate is source, never bytecode)
 __pycache__/
 *.pyc
+
+# The authored registry provenance lane (night-cyberblade-1): the
+# publish lane writes the release commit id here before packaging
+# (scripts/gates/check-package-vcs.py --write). It rides the
+# tarball through the manifest's include allowlist — verified live:
+# cargo's git-blind sha256 walk packages an include-listed file even
+# when ignored — and never the index; the commit it names is
+# already pinned by the tag itself.
+/assets/release-commit.txt

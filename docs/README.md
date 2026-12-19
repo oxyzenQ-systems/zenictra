@@ -56,6 +56,12 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-cyberblade-1.md](audit-night-cyberblade-1.md)
+  — the registry provenance lane (the authored release-commit
+  carrier that makes a crates.io install name its exact source
+  commit on this sha256-format repository, and the repo-root law
+  that closed two foreign-sha poison paths) plus the owner's
+  Waydroid + Free Fire acceptance run, recorded. Before it:
   [audit-night-masterclass-elegance-3.md](audit-night-masterclass-elegance-3.md)
   — the third elegance session: the status report proven live (the
   refusal path on a below-floor host), the zylaxion verbose example

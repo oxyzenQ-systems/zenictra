@@ -140,6 +140,18 @@ stages the manifest-pinned object from `ebpf-prebuilt/` instead, so
 
     cargo build
 
+A registry extract also names its exact source commit: the publish
+lane authors `assets/release-commit.txt` (this repository's sha256
+object format blocks cargo's native `.cargo_vcs_info.json`
+embedding — libgit2 cannot open it), the file rides the tarball
+through the include allowlist, and the build chain's registry step
+reads it, so `zenictra -V` on a `cargo install` build reports the
+release commit instead of `unknown`. The lane and its gate:
+`python3 scripts/gates/check-package-vcs.py --write` then the
+default verify mode (the publish workflow runs both on every tag);
+the registry-lane simulation that proved the whole path is recorded
+in [docs/audit-night-cyberblade-1.md](docs/audit-night-cyberblade-1.md).
+
 eBPF object standalone (the nightly lane — run from inside ebpf/):
 
     cd ebpf && cargo build --release
@@ -380,8 +392,16 @@ session and return. Locally, on a root lane:
 
 What it cannot prove, it says (the module docstrings carry the
 honesty notes): the compositor's consumption of the injected pointer
-(the owner's desktop acceptance), and the KDE seat itself stays the
-owner's run.
+and the KDE seat itself stay the owner's run — and that owner's run
+has now happened on the real target and is recorded (2026-12-19,
+the published v1.0.0, Waydroid on amd64 through the libhoudini
+translation layer, Free Fire): a bubble planted over the run-sprint
+button and bound to `a` moves the character on the keydown and holds
+it to the keyup; fire and jump likewise; and the letter passthrough
+behaves as the tap-passive law predicts — a focused text field (the
+in-game chat) receives the letters, so the owner disables the
+bubbles to type. The record and its scope live in
+[docs/audit-night-cyberblade-1.md](docs/audit-night-cyberblade-1.md).
 
 ## Gates
 

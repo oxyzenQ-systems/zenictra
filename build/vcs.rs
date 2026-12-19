@@ -2,34 +2,109 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The commit-sha chain (night-dragon-maintenance-T1, the sibling
-//! zejtron lineage, ported to zenictra's build lane): the three-step
-//! commit-sha resolution so a registry install never reports a bare
-//! "unknown", plus the dirty-tree verdict that keeps a dirty work
-//! tree from presenting itself as the clean commit
-//! (night-depth-hardening-1).
+//! zejtron lineage, ported to zenictra's build lane; recomposed by
+//! night-cyberblade-1): the commit-sha resolution so a registry
+//! install never reports a bare "unknown", plus the dirty-tree
+//! verdict that keeps a dirty work tree from presenting itself as
+//! the clean commit (night-depth-hardening-1).
 //!
 //! The chain, first hit wins — see the step each lane serves:
-//!   1. `git rev-parse --short=7 HEAD` — local/git checkouts;
-//!   2. `GITHUB_SHA` env — CI environments (full 40-hex sha,
-//!      normalized to the same 7-char short shape);
-//!   3. `.cargo_vcs_info.json` — registry tarball builds (`cargo
-//!      install zenictra`): cargo materializes this file beside the
-//!      manifest when it packs the crate, carrying the sha of the
-//!      commit the release was cut from, so builds without a `.git`
-//!      directory still recover the real commit.
+//!   1. `git rev-parse --short=7 HEAD` — local/git checkouts, under
+//!      the repo-root law below (the git CLI reads this repository's
+//!      sha256 object format fine; only cargo's libgit2 lane
+//!      cannot);
+//!   2. `.cargo_vcs_info.json` — the native registry-tarball lane:
+//!      cargo materializes the file beside the manifest when it
+//!      packs a crate from a checkout its libgit2 can open, so a
+//!      build without a `.git` directory still recovers the commit.
+//!      Dead on this repository today: the object format is sha256,
+//!      which cargo's libgit2 discovery cannot open, so the file is
+//!      never written — the published v1.0.0 tarball rode crates.io
+//!      with no vcs document at all, the live finding that spawned
+//!      night-cyberblade-1. Kept intact: a checkout migrated to
+//!      sha1 revives the step untouched;
+//!   3. `assets/release-commit.txt` — the authored registry lane
+//!      (night-cyberblade-1): the publish lane writes the exact
+//!      release commit id into the file before `cargo package`
+//!      (scripts/gates/check-package-vcs.py --write — the name
+//!      cannot be `.cargo_vcs_info.json`, cargo reserves it), the
+//!      manifest's include allowlist carries it into the tarball
+//!      (verified live: cargo's git-blind sha256 walk packages an
+//!      include-listed file even when gitignored), and a registry
+//!      extract — no `.git`, no vcs document — reads it here.
 //!
-//! One normalizer keeps the three sources in one canonical lowercase
-//! 7-char shape, and "unknown" survives only when all three steps
-//! fail (a tarball built from a non-git source, unreachable in the
-//! shipping pipeline).
+//! The retired lane: the `GITHUB_SHA` env step (the ported chain's
+//! second step) is gone. Ambient CI identity is not package
+//! provenance — a third-party runner that installs zenictra from the
+//! registry inside its own workflow carries THAT project's commit
+//! in the env, and the stamp would name a foreign sha. This repo's
+//! own CI lanes always build from git checkouts, where the first
+//! step answers anyway and the env step never decided anything;
+//! what it could still decide, it decided wrong.
+//!
+//! The repo-root law (found live in the registry-lane simulation):
+//! git's discovery walks UP from the working directory, so a bare
+//! `git rev-parse HEAD` from a registry extract
+//! (~/.cargo/registry/src/...) answers whatever repository first
+//! encloses it — the dotfiles-managed home is the standing example —
+//! and would stamp a foreign commit (and its dirt) over the real
+//! provenance chain. Both git probes therefore ask for the
+//! discovered repo's root first and treat anything that is not
+//! exactly the package root (the package root IS the repo root,
+//! build.rs's documented convention) as "no git here": the chain
+//! falls to its registry steps, and build/gpg.rs's signature
+//! classifier answers its honest no-vcs state instead of naming a
+//! foreign HEAD.
+//!
+//! One normalizer keeps the sources in one canonical lowercase
+//! 7-char shape, and "unknown" survives only when every step fails
+//! (a tarball built from a non-git source with no authored
+//! carrier, unreachable in the shipping pipeline).
 
 use std::process::Command;
 
+/// The repo-root law's probe (night-cyberblade-1): `git rev-parse
+/// --show-toplevel` answers the repository discovery's root for this
+/// working directory, and the law accepts the answer only when it is
+/// exactly the package root — the package root IS the repo root (the
+/// documented convention the rerun wiring already assumes). Any other
+/// root (the enclosing-dotfiles-home shape a registry extract can
+/// build inside) means "no git here": the chain's registry steps
+/// answer instead of a foreign sha, and gpg.rs's classifier answers
+/// its no-vcs state. Also `false` when git is absent or discovery
+/// fails — a missing answer is a missing answer, never a guess.
+pub(super) fn git_toplevel_is_package_root() -> bool {
+    let Ok(manifest_dir) = std::env::var("CARGO_MANIFEST_DIR") else {
+        return false;
+    };
+    let manifest_dir = std::path::PathBuf::from(manifest_dir);
+    let Ok(out) = Command::new("git")
+        .args(["rev-parse", "--show-toplevel"])
+        .output()
+    else {
+        return false;
+    };
+    if !out.status.success() {
+        return false;
+    }
+    let Ok(toplevel) = String::from_utf8(out.stdout) else {
+        return false;
+    };
+    let canonical =
+        |path: &std::path::Path| std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    canonical(std::path::Path::new(toplevel.trim())) == canonical(&manifest_dir)
+}
+
 /// First step of the commit-sha chain: `git rev-parse --short=7 HEAD`
-/// from the repo root. Returns `None` when git is absent, fails
-/// (no `.git` — a registry extract), or answers something other than
-/// usable hex.
+/// from the repo root — under the repo-root law, so a repository that
+/// merely encloses the package directory (a dotfiles home around a
+/// registry extract) cannot answer for this package. Returns `None`
+/// when git is absent, fails, answers a foreign root, or says
+/// something other than usable hex.
 pub(super) fn git_short_sha() -> Option<String> {
+    if !git_toplevel_is_package_root() {
+        return None;
+    }
     let output = Command::new("git")
         .args(["rev-parse", "--short=7", "HEAD"])
         .output()
@@ -41,12 +116,6 @@ pub(super) fn git_short_sha() -> Option<String> {
 
     let stdout = String::from_utf8(output.stdout).ok()?;
     normalize_short_sha(&stdout)
-}
-
-/// Second step of the commit-sha chain: a full sha from the CI env
-/// (`GITHUB_SHA`), normalized to the same 7-char short shape.
-pub(super) fn env_short_sha(var: &str) -> Option<String> {
-    normalize_short_sha(&std::env::var(var).ok()?)
 }
 
 /// Parses the `sha1` field out of a `.cargo_vcs_info.json` document.
@@ -81,9 +150,14 @@ pub(super) fn packaged_vcs_sha() -> Option<String> {
 /// `git status --porcelain` output is non-empty when any tracked file
 /// differs from HEAD or any untracked file is present — build outputs
 /// live in .gitignore'd paths, so a normal build tree stays clean.
-/// `None` when git is absent or fails — the packaged lane answers
-/// instead.
+/// Under the repo-root law (night-cyberblade-1): a repository that
+/// merely encloses the package directory cannot donate its dirt
+/// either. `None` when git is absent, fails, or answers a foreign
+/// root — the packaged lane answers instead.
 pub(super) fn git_tree_dirty() -> Option<bool> {
+    if !git_toplevel_is_package_root() {
+        return None;
+    }
     let output = Command::new("git")
         .args(["status", "--porcelain"])
         .output()
@@ -125,14 +199,37 @@ fn parse_vcs_dirty_json(text: &str) -> Option<bool> {
     }
 }
 
-/// Shared chain normalizer: a sha is usable when it is 7..=40 ASCII
-/// hex characters; the short form is the first 7, lowercased — one
-/// canonical shape across all three chain sources. Rejects everything
-/// else (`HEAD`, empty, truncated, non-hex noise).
+/// Fourth step of the commit-sha chain (night-cyberblade-1): read
+/// the authored `assets/release-commit.txt` from the package root.
+/// The file is written by the publish lane's provenance step
+/// (scripts/gates/check-package-vcs.py --write) because this
+/// repository's sha256 object format blocks cargo's native
+/// `.cargo_vcs_info.json` embedding — libgit2 cannot open the repo,
+/// and the reserved name cannot be authored by hand — so the lane
+/// carries the release commit id on the one surface cargo will
+/// package: a plainly-named, include-listed, gitignored file. The
+/// document is the bare commit id and nothing else: the whole
+/// trimmed text must be one usable hex token, so a two-line note or
+/// a stale comment answers `None` instead of a garbage stamp.
+/// Returns `None` when the file is missing — every dev checkout,
+/// where the git lane answered first anyway.
+pub(super) fn authored_release_sha() -> Option<String> {
+    let manifest_dir =
+        std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
+    let text = std::fs::read_to_string(manifest_dir.join("assets/release-commit.txt")).ok()?;
+    normalize_short_sha(text.trim())
+}
+
+/// Shared chain normalizer: a sha is usable when it is 7..=64 ASCII
+/// hex characters — 40 hex is a sha1 object id, 64 hex is this
+/// repository's sha256 object id (the authored release-commit file
+/// carries full ids of either shape); the short form is the first 7,
+/// lowercased — one canonical shape across all the chain sources.
+/// Rejects everything else (`HEAD`, empty, truncated, non-hex noise).
 pub(super) fn normalize_short_sha(s: &str) -> Option<String> {
     let n = s.trim();
     let len = n.len();
-    if !(7..=40).contains(&len) || !n.bytes().all(|b| b.is_ascii_hexdigit()) {
+    if !(7..=64).contains(&len) || !n.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
     let short: String = n.chars().take(7).collect();
@@ -226,17 +323,49 @@ mod tests {
             normalize_short_sha("  a1adb97b91fbb32bd5f22bd85b8dbf2870ea53c1\n").as_deref(),
             Some("a1adb97")
         );
+        // The 64-hex ceiling — a full sha256 object id, the shape this
+        // repository's commits and the authored carrier actually
+        // carry (night-cyberblade-1's band widening).
+        assert_eq!(
+            normalize_short_sha("ED75CA61F1F05DA8788C0C04CD81094294707AEFF173D800ACB4369D38AAC5C3")
+                .as_deref(),
+            Some("ed75ca6")
+        );
+    }
+
+    #[test]
+    fn authored_commit_document_parses_the_bare_id_only() {
+        // The lane's write shape: one full sha256 commit id with a
+        // trailing newline — trimmed to the one token it is.
+        assert_eq!(
+            normalize_short_sha(
+                "ed75ca61f1f05da8788c0c04cd81094294707aeff173d800acb4369d38aac5c3\n"
+            )
+            .as_deref(),
+            Some("ed75ca6")
+        );
+        // A document carrying anything past the one token — a note,
+        // a comment, a second line — is refused whole, never
+        // partially parsed into a garbage stamp.
+        assert_eq!(
+            normalize_short_sha(
+                "ed75ca61f1f05da8788c0c04cd81094294707aeff173d800acb4369d38aac5c3\n# a note\n"
+            ),
+            None
+        );
+        // An empty authored file answers nothing.
+        assert_eq!(normalize_short_sha("\n"), None);
     }
 
     #[test]
     fn normalize_short_sha_rejects_out_of_band_shapes() {
-        // Below the 7-char floor, above the 40-hex ceiling, the
+        // Below the 7-char floor, above the 64-hex ceiling, the
         // detached-submodule literal `HEAD`, and hex-adjacent noise.
         for candidate in [
             "",
             "a1adb9",
             "HEAD",
-            "a1adb97b91fbb32bd5f22bd85b8dbf2870ea53c1ff",
+            "a1adb97b91fbb32bd5f22bd85b8dbf2870ea53c1fffffffffffffffffffffffff",
         ] {
             assert!(
                 normalize_short_sha(candidate).is_none(),

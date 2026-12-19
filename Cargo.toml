@@ -114,6 +114,18 @@ include = [
     # has no HEAD to verify, and the lane fail-closes to the honest
     # no-vcs state instead of carrying verifier material it cannot use.
     "assets/gpg/pinned-maintainer-fpr.txt",
+    # The registry provenance carrier (night-cyberblade-1): the
+    # publish lane authors this file — the exact release commit id —
+    # before `cargo package` (scripts/gates/check-package-vcs.py
+    # --write), because this repository's sha256 object format blocks
+    # cargo's native `.cargo_vcs_info.json` embedding (libgit2 cannot
+    # open it, and the reserved name cannot be authored by hand
+    # either). Include-listed and gitignored at once — verified live:
+    # cargo's git-blind sha256 walk packages an include-listed file
+    # even when ignored. build/vcs.rs's fourth chain step reads it on
+    # a registry extract, and scripts/gates/check-package-vcs.py
+    # verifies the packaged tarball names the checkout's HEAD.
+    "assets/release-commit.txt",
     "README.md",
     "LICENSE",
     "NOTICE",

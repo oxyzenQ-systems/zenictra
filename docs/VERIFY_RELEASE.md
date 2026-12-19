@@ -182,10 +182,18 @@ the commit-signature binding has nothing to verify at build time;
 the build stamps that state and the row refuses it. The verdict law
 stays fail-closed: the registry build is never diluted into an
 "unverified" tier, and the report itself names the exact missing
-evidence. The `-V` surface stays honest the same way: the masked
-layers still read `status=verified` and the Build line reads
-`local-linux-amd64-gnu (unknown)` — the absent commit named, never
-guessed.
+evidence. The `-V` surface stays honest the same way: the masked layers still
+read `status=verified`, and since night-cyberblade-1 the Build line
+names the release commit — `local-linux-amd64-gnu (<short id>)` —
+recovered from the authored provenance carrier
+`assets/release-commit.txt` the publish lane writes and the include
+allowlist ships (this repository's sha256 object format blocks
+cargo's native `.cargo_vcs_info.json` embedding; the lane's gate is
+`scripts/gates/check-package-vcs.py`, and the live registry-lane
+simulation is recorded in
+[audit-night-cyberblade-1.md](audit-night-cyberblade-1.md)).
+`unknown` survives only from a source snapshot without the carrier
+— the absent commit named, never guessed.
 
 The full verdict ladder, for contrast: the 6/6 AUTHENTIC lane is the
 maintainer-signed build (a git checkout whose HEAD carries the

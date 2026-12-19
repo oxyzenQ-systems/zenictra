@@ -59,8 +59,11 @@ const PINNED_KEY: &str = "assets/gpg/maintainer-9877FF11433117A3.asc";
 ///                      object itself answers), so the common
 ///                      unsigned case never spawns a keyring.
 ///   no-vcs             no git checkout answered (registry tarball
-///                      builds) — nothing to verify, stated as
-///                      such, never guessed.
+///                      builds — and, night-cyberblade-1's root
+///                      law, any build whose directory merely sits
+///                      inside a foreign repository, the
+///                      dotfiles-home shape) — nothing to verify,
+///                      stated as such, never guessed.
 ///   unavailable        git or gpg could not run on this machine —
 ///                      the verifier's own degraded state.
 ///
@@ -85,6 +88,17 @@ pub(super) fn stamp_commit_signature() {
 /// The full classification, one pass, pure over the shell facts (the
 /// probe-verified status shapes live in the classifier's comments).
 fn classify_head_signature(manifest_dir: &std::path::Path) -> String {
+    // The repo-root law first (night-cyberblade-1): git's discovery
+    // walks UP from the working directory, so a registry extract
+    // that merely sits inside some enclosing repository (the
+    // dotfiles-home shape) would otherwise answer the probes below
+    // with the foreign HEAD — naming a foreign commit's signature
+    // state over this package's honest no-vcs. The package root IS
+    // the repo root (build.rs's documented convention); any other
+    // discovered root means there is no VCS for THIS package.
+    if !super::vcs::git_toplevel_is_package_root() {
+        return "no-vcs".to_string();
+    }
     // The commit object itself answers the unsigned question — no
     // keyring, no gpg, one git probe (the empirical shape: a signed
     // commit carries a `gpgsig ` header line on the sha-1 object

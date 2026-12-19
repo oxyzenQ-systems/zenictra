@@ -2056,3 +2056,56 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cyberblade-1 (2026-12-20) — the registry commit-id lane, and the Waydroid acceptance recorded
+
+- The live finding: the published v1.0.0 tarball rode crates.io
+  with no commit id at all (a `cargo install` build answered
+  GIT_HASH `unknown`), while the serde and zyntralium controls
+  carry theirs — zyntralium's names its own HEAD exactly. Root
+  cause, proven by a four-probe matrix on cargo 1.98.1: this
+  repository's sha256 object format is invisible to cargo's
+  libgit2 VCS discovery, so `.cargo_vcs_info.json` is never
+  embedded (and the reserved name cannot be authored by hand; an
+  include-listed, gitignored file does ride the tarball through
+  cargo's git-blind walk; no dirty refusal applies either).
+- The fix — the authored registry lane: the publish lane writes
+  the exact release commit id into `assets/release-commit.txt`
+  (scripts/gates/check-package-vcs.py --write, a new workflow step
+  ahead of the size gate), the manifest's include allowlist ships
+  it, and build/vcs.rs reads it as the chain's registry step (the
+  normalizer's hex band widened to the 64-hex ids this repo's
+  commits actually carry). check-package-vcs.py rewritten
+  dual-lane: native vcs document on a sha1 checkout, authored
+  carrier on this one, both must name HEAD — the night-focus-1
+  SHA-1-only requirement (which would have kept every future
+  publish red on this sha256 checkout) retired. The answer to the
+  owner's question: the installer needs no VCS — the publish lane
+  carries the commit id for it.
+- Two poison paths found live in the registry-lane simulation and
+  closed by the repo-root law (`git rev-parse --show-toplevel`
+  must equal the package root, or the git probes answer nothing):
+  a registry extract inside an enclosing repository (the
+  dotfiles-managed home) would stamp the foreign repo's commit
+  and dirt, and the GITHUB_SHA env lane — ambient CI identity, not
+  package provenance — would stamp a third-party runner's own
+  commit on an in-workflow `cargo install`. The env lane is
+  retired; the git and dirty probes are root-scoped; and
+  build/gpg.rs's signature classifier answers its honest no-vcs
+  state instead of naming a foreign HEAD.
+- Verified live on this machine: the standalone build.rs suite
+  (21 rows green), the real `cargo package` carrying the carrier
+  with the gate matching HEAD, and the full registry-lane
+  simulation — extract, build, `-V` — reporting
+  `Build: local-linux-amd64-gnu (ed75ca6)`, the exact release
+  commit, clean.
+- The owner's acceptance run recorded (2026-12-19, the published
+  v1.0.0, Waydroid on amd64 through libhoudini, Free Fire): the
+  run-sprint bubble bound to `a` runs the character to the keyup,
+  fire and jump likewise, and the letter passthrough behaves as
+  the tap-passive law predicts (the in-game chat receives the
+  letters). README and the credibility ledger now carry the
+  record with its scope kept honest — an owner's run, not a CI
+  instrument.
+
+See docs/audit-night-cyberblade-1.md for the full record.
+

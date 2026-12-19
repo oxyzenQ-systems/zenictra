@@ -40,12 +40,16 @@ being edited out of the record.
 | 12 | The proof works on a second architecture | .github/workflows/cross-arch-parity.yml (the whole battery on the arm64 runner) |
 | 13 | Every action pin is a real release commit SHA | `./scripts/gate-keepers.sh` section 9 (the freshness sweep; CI forwards the token for the strict verdict) |
 | 14 | The master identity is owner-contributed, frozen for the project's lifetime, and integrity-pinned under three hash lanes | `./scripts/gate-keepers.sh` section 10 (the BLAKE3, SHA-512, and SHAKE256 lanes over IP-EVIDENCE/ plus the frozen master's byte-identity with the active asset); the live-estate sidecars verify with `b3sum -c assets/signature.b3sum` |
+| 15 | A registry install reports its exact source commit on `-V` | `python3 scripts/gates/check-package-vcs.py` after `bash scripts/gates/check-package-size.sh` (the publish lane runs both per tag); the full registry-lane simulation — package, extract, build, `-V` — is recorded in [audit-night-cyberblade-1.md](audit-night-cyberblade-1.md) |
 
 ## Deliberately out of scope (named, not hidden)
 
 - **Click-through on a pointer seat** — the headless CI seat has no
   pointer; the empty-input-region construction is proven by code and
-  protocol shape, and the desktop acceptance is the owner's run.
+  protocol shape, and the desktop acceptance is the owner's run —
+  now recorded (2026-12-19, Waydroid + Free Fire on the published
+  v1.0.0, [audit-night-cyberblade-1.md](audit-night-cyberblade-1.md))
+  while the CI scope stays as stated.
 - **The KDE KWin seat** — sway is the CI seat; KWin is the owner's
   seat. The layer-shell protocol is the shared contract; the CI
   cannot claim KWin's behavior.
@@ -53,7 +57,11 @@ being edited out of the record.
   click battery proves zenictra's virtual pointer EMITS the right
   events; the desktop moving the cursor and clicking is
   compositor-standard behavior, and the acceptance run is the
-  owner's.
+  owner's — recorded 2026-12-19 (Waydroid + Free Fire: the
+  run-sprint, fire, and jump rows,
+  [audit-night-cyberblade-1.md](audit-night-cyberblade-1.md)). A
+  dated owner's record, not a re-runnable instrument, and stated as
+  exactly that.
 - **The README's rendered look on a given host** — the logo's
   260px seat renders through whatever image pipeline the reader's
   platform carries (GitHub's included); the committed bytes are the

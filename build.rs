@@ -10,8 +10,11 @@
 //!
 //! - `GIT_HASH` — the short commit hash the crate was built from
 //!   (consumed by the version report's `Build:` line), resolved by
-//!   the three-step commit-sha chain (night-dragon-maintenance-T1;
-//!   the chain lives in build/vcs.rs). A dirty work tree appends
+//!   the three-step commit-sha chain recomposed by
+//!   night-cyberblade-1 (the root-scoped git lane, cargo's native
+//!   vcs document, and the authored registry carrier; the ambient
+//!   CI-env lane retired — the chain lives in build/vcs.rs). A
+//!   dirty work tree appends
 //!   `-dirty` so it can never present itself as the clean commit
 //!   (night-depth-hardening-1).
 //! - `ZENICTRA_BUILD_TIME` — the UTC build timestamp, computed by
@@ -178,10 +181,10 @@ fn main() {
 
     // The commit-sha resolution chain, first hit wins (the module doc
     // names the lane each step serves). One normalizer keeps the
-    // three sources in one canonical 7-char lowercase shape.
+    // sources in one canonical 7-char lowercase shape.
     let hash = vcs::git_short_sha()
-        .or_else(|| vcs::env_short_sha("GITHUB_SHA"))
         .or_else(vcs::packaged_vcs_sha)
+        .or_else(vcs::authored_release_sha)
         .unwrap_or_else(|| "unknown".to_string());
 
     // night-depth-hardening-1: provenance precision. A dirty work
@@ -205,6 +208,12 @@ fn main() {
     // stale verdict: the file only exists on tarball builds, and its
     // bytes are the third chain source's whole truth.
     println!("cargo:rerun-if-changed=.cargo_vcs_info.json");
+    // The authored lane's carrier, watched for the same reason
+    // (night-cyberblade-1): the file exists only in a publish-lane
+    // checkout and its package extracts, and its bytes are the
+    // fourth chain source's whole truth — a dev tree and a package
+    // extract must never share one stale verdict either.
+    println!("cargo:rerun-if-changed=assets/release-commit.txt");
 
     // The UTC build timestamp (Hinnant civil-from-days, std clock only
     // — no time crate). Consumed by info::build::build_time().
