@@ -1,72 +1,86 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-"""The click battery (night-vision-1): key -> tap -> player -> CLICK.
+"""The click battery (night-vision-1; the v3S rewrite, night-cyberblade-2):
+key -> tap -> player -> TOUCH.
 
 The macro engine's whole pipeline, proven end to end on a REAL
 kernel with a REAL compositor session: a physical key is injected
 through one uinput keyboard, the fentry tap observes it, the player
-maps it to its configured bubble, and zenictra's own virtual pointer
-(`/dev/uinput`, the ydotool shape) emits the absolute-motion and
-button events the bubble's coordinates name. The proof READS THOSE
-EVENTS BACK from the virtual pointer's evdev node — the injection
-lane's own output, byte for byte, not a screenshot of a hope.
+maps it to its configured bubble, and zenictra's own virtual
+TOUCHSCREEN (`/dev/uinput`, Linux MT protocol B) emits the touch
+events the bubble's coordinates name — one slot per bubble, no
+motion anywhere on the wire. The proof READS THOSE EVENTS BACK
+from the touchscreen's evdev node — the touch lane's own output,
+byte for byte, not a screenshot of a hope.
 
 The proof config (PROOF_CONFIG, written to a battery-owned
 XDG_CONFIG_HOME): an 'a' hold bubble at (300, 400), a 'w' hold
-bubble at (360, 400), and a 'q' tap bubble at (700, 300) — three
-bubbles whose coordinates, modes, and behaviors the assertions
-below pin exactly.
+bubble at (360, 400), a 'q' tap bubble at (700, 300), and the two
+arrow bubbles 'z' (up) and 'x' (right) — five bubbles whose
+coordinates, modes, and behaviors the assertions below pin
+exactly. The slot map rides the config's order: a=0, w=1, q=2,
+z=3, x=4.
 
 What this battery proves, in order:
 
-  1. zenictra's virtual pointer exists (the kernel device, named
-     zenictra-virtual-pointer, lives while the player lives);
-  2. a tap bubble clicks: the 'q' keydown produces ABS_X=700,
-     ABS_Y=300, BTN_LEFT 1, BTN_LEFT 0 — one click at the bubble;
-  2b. THE PRECISE WAIT (night-masterzen-4, the owner's gaming
-     ask): the press-to-release gap on the kernel's own evdev
+  1. zenictra's two virtual devices exist: the multitouch
+     touchscreen (zenictra-virtual-touchscreen, the bubbles' lane
+     since zenictra-v3S) and the pointer (zenictra-virtual-pointer,
+     the replay and arrow-key lane);
+  2. a tap bubble touches: the 'q' keydown produces ABS_MT_SLOT=2,
+     a fresh positive ABS_MT_TRACKING_ID, the position (724, 324 —
+     the bubble's CENTER), BTN_TOUCH 1 then 0 — and NOT ONE motion
+     event (no ABS_X/ABS_Y ever rides the touchscreen: a touch
+     lands where it lives);
+  2b. THE PRECISE WAIT (night-masterzen-4, the owner's gaming ask):
+     the touch-down -> touch-up gap on the kernel's own evdev
      timestamps lands within 2 ms of the schedule's 40 ms hold on
      every one of 8 taps — the nanosecond clock
-     (clock_nanosleep TIMER_ABSTIME + a 200 us busy-spin tail)
-     holds the click's shape under a shared runner's jitter;
-  3. a hold bubble holds: the 'a' keydown produces BTN_LEFT 1 at
-     (300, 400), NO release while the key stays down, and the
-     release rides the keyup;
-  4. the one-button law AND the drag law: 'a' down + 'w' down walks
-     a PURE AIM (the X axis reaches the 'w' bubble's center, and NOT
-     one more BTN_LEFT 1 rides the wire — Y already sits at the
-     center and the kernel drops the no-op axis write) + 'a' up
-     keeps the button down (the LAST held key lifts the button) —
-     'w' up is the release that lands, and the whole stroke carries
-     exactly one press and one release on the wire: a human drag;
-  4b. the one-button law WIDENED (night-masterzen-3, the owner's
-     stuck knight): a TAP keydown mid-hold ('a' down, then the tap
-     bubble 'q') is a pure aim too — no BTN event on the wire
-     while the drag holds the button, the aim walks to the tap
-     bubble's center, and the hold's own keyup releases. The first
-     draft let the tap interleave its full click (BTN 1 ... BTN 1
-     BTN 0 — the double-down an engine chokes on) and the owner's
-     knight stuck on its second move until a real click on the
-     piece reset the game;
-  5. the grab-jitter law (night-masterzen-1): a second grab at the
-     SAME pixel still carries motion ahead of its down (X jitters
-     323 and back, Y's no-op stays dropped) — the owner's stuck
-     reverse-drag named the no-motion down as the shape a game
-     engine refuses;
+     (clock_nanosleep TIMER_ABSTIME + a 200 us busy-spin tail) holds
+     the touch's shape exactly as it held the click's;
+  3. a hold bubble holds: the 'a' keydown plants slot 0's touch at
+     (324, 424), NO lift while the key stays down, and the lift
+     rides the keyup;
+  4. THE MULTITOUCH LAW (zenictra-v3S, night-cyberblade-2 — the
+     retired one-button law's replacement): 'a' down + 'w' down are
+     TWO SIMULTANEOUS touches (slots 0 and 1 both carrying fresh
+     tracking ids, exactly one BTN_TOUCH 1 on the wire), 'a' up
+     lifts slot 0 ALONE with BTN_TOUCH still 1 (the button rides the
+     LAST touch, not the last key), and 'w' up lifts the last — the
+     phone shape, independent fingers, two bubbles held together;
+  5. THE AIM-JUMP RETIREMENT (the owner's Free Fire report, the
+     reason v3S exists): while bubble keydowns land ('a', 'w',
+     'q'), the POINTER's evdev node sees ZERO events — the old
+     lane walked the one pointer to each bubble before pressing,
+     and the game under the overlay read that walk as a swipe,
+     snapping the aim at wherever the last bubble sat; a touch
+     needs no motion frame, so no wire can carry a swipe anymore;
   6. the arrow bubbles (night-masterzen-1): a hold arrow presses a
      real arrow key and the release lifts it, two held arrows ride
-     together (the FPS diagonal) and lift independently, and the
-     key lane never touches the pointer's wire (no button, no
-     axes);
+     together (the FPS diagonal), and the key lane never writes a
+     button or an axis on the pointer's wire;
   7. `off` wakes the player and it exits clean through its own
      banner; detach leaves no residue.
 
 What this battery cannot prove and does not claim: the compositor's
-consumption of the injected pointer (the desktop moving the cursor
-to (700, 300) and clicking there is compositor-standard behavior —
-the owner's KDE desktop acceptance owns that verdict), and the KDE
-KWin compositor itself (sway is the proof seat; the layer-shell
-protocol is the shared contract).
+(or the Android container's) consumption of the injected touch —
+the owner's desktop/waydroid acceptance run owns that verdict, the
+same split the pointer lane has always carried — and the KWin
+compositor itself (sway is the proof seat; the layer-shell protocol
+is the shared contract).
+
+The retired rows, for the record (the laws they pinned are the
+touchscreen's prey): the one-button law and the drag walk ('a' +
+'w' keydowns shared ONE pointer button — the walk was a pure aim
+and the LAST held key lifted the button; v3S gives every bubble
+its own slot, so the row's question is answered by the multitouch
+law instead), the tap-mid-hold row (a tap's click was impossible
+while the drag held the button; a tap's touch now rides its own
+slot beside the held one), and the grab-jitter row (a no-motion
+button-down was the wire shape a game refused — a touch-down with
+no motion is the natural touchscreen shape, nothing to jitter; the
+jitter law stays alive in the pointer lane's replay press, which
+this battery no longer drives).
 """
 
 from __future__ import annotations
@@ -98,8 +112,8 @@ from pr_window import (  # noqa: E402
 )
 
 # linux/input-event-codes.h / linux/uinput.h — the ABI the reader
-# walks. EV_ABS is the READER's own constant (the click's aim half,
-# mouse-only); pr_inject carries only the writer's shared half —
+# walks. EV_ABS is the READER's own constant (the pointer lane's
+# motion half); pr_inject carries only the writer's shared half —
 # EV_KEY, EV_SYN, SYN_REPORT, the frame vocabulary both directions
 # speak (the import the first M2 push forgot to re-check when the
 # writer's module was trimmed).
@@ -108,14 +122,25 @@ ABS_X = 0x00
 ABS_Y = 0x01
 BTN_LEFT = 0x110
 
+# The multitouch protocol-B half (zenictra-v3S, mirrors src/mtouch.rs):
+# the slot selector, the tracking identity (-1 is the inactive
+# marker), the position axes, and the contact button.
+ABS_MT_SLOT = 0x2F
+ABS_MT_TRACKING_ID = 0x39
+ABS_MT_POSITION_X = 0x35
+ABS_MT_POSITION_Y = 0x36
+BTN_TOUCH = 0x14A
+
 # The 64-bit C layout of `struct input_event`: a 16-byte timeval
 # (zeroed by uinput writers), u16 type, u16 code, i32 value — 24
 # bytes, no padding.
 INPUT_EVENT = struct.Struct("llHHi")
 
-# The virtual pointer's kernel name (src/inject.rs DEVICE_NAME — the
-# same string the injector writes into its setup).
+# The virtual devices' kernel names (src/inject.rs DEVICE_NAME and
+# src/mtouch.rs DEVICE_NAME — the same strings the players write
+# into their setups).
 POINTER_NAME = "zenictra-virtual-pointer"
+TOUCHSCREEN_NAME = "zenictra-virtual-touchscreen"
 
 # The proof config: three bubbles, fixed homes, both modes. The
 # coordinates sit well inside the proof seat's 1280x720 output.
@@ -183,20 +208,20 @@ EVENT_WINDOW_S = 3.0
 QUIET_WINDOW_S = 0.3
 
 
-def _find_pointer_node(timeout: float = 15.0) -> str | None:
-    """The evdev node of zenictra's virtual pointer: the device list
-    is polled until the player's uinput device registers (instant in
-    practice; CI-generous by contract)."""
+def _find_node(name: str, timeout: float = 15.0) -> str | None:
+    """The evdev node of one of zenictra's virtual devices: the device
+    list is polled until the player's uinput device registers (instant
+    in practice; CI-generous by contract)."""
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        node = _scan_once()
+        node = _scan_once(name)
         if node is not None:
             return node
         time.sleep(0.1)
     return None
 
 
-def _scan_once() -> str | None:
+def _scan_once(name: str) -> str | None:
     try:
         text = open("/proc/bus/input/devices").read()
     except OSError:
@@ -206,7 +231,7 @@ def _scan_once() -> str | None:
         if line.startswith("N: Name="):
             name_line = line
         elif line.startswith("H: Handlers=") and name_line is not None:
-            if POINTER_NAME in name_line:
+            if name in name_line:
                 for token in line.split():
                     if token.startswith("event"):
                         return f"/dev/input/{token}"
@@ -214,10 +239,11 @@ def _scan_once() -> str | None:
     return None
 
 
-class PointerReader:
-    """A raw evdev reader on the virtual pointer's node: events land
-    in a list, assertions scan them. Root-gated (the battery runs on
-    the root lane)."""
+class EvdevReader:
+    """A raw evdev reader on any of zenictra's virtual devices' nodes
+    (the touchscreen's or the pointer's): events land in a list,
+    assertions scan them. Root-gated (the battery runs on the root
+    lane)."""
 
     def __init__(self, node: str) -> None:
         self.fd = os.open(node, os.O_RDONLY | os.O_NONBLOCK)
@@ -281,11 +307,11 @@ class PointerReader:
 
     @staticmethod
     def button_pressed(events: list[tuple[int, int, int]]) -> bool:
-        return PointerReader.has_button(events, 1)
+        return EvdevReader.has_button(events, 1)
 
     @staticmethod
     def button_released(events: list[tuple[int, int, int]]) -> bool:
-        return PointerReader.has_button(events, 0)
+        return EvdevReader.has_button(events, 0)
 
     @staticmethod
     def motion(events: list[tuple[int, int, int]]) -> tuple[int, int] | None:
@@ -294,6 +320,53 @@ class PointerReader:
         if x is None or y is None:
             return None
         return x, y
+
+
+def _touch_down(
+    events: list[tuple[int, int, int]], slot: int, x: int, y: int, from_idx: int = 0
+) -> tuple[int | None, int]:
+    """The ordered touch-down scan: the slot selector, a fresh
+    positive tracking id, then the position pair — IN that order (the
+    protocol-B frame law). Returns (tracking_id, index just past the
+    frame's Y event), or (None, from_idx) when any leg is missing."""
+    def _index_of(pred, start):
+        for i in range(start, len(events)):
+            if pred(events[i]):
+                return i
+        return None
+
+    i_slot = _index_of(lambda e: e == (EV_ABS, ABS_MT_SLOT, slot), from_idx)
+    if i_slot is None:
+        return None, from_idx
+    i_tid = _index_of(
+        lambda e: (e[0], e[1]) == (EV_ABS, ABS_MT_TRACKING_ID) and e[2] >= 1,
+        i_slot + 1,
+    )
+    if i_tid is None:
+        return None, from_idx
+    i_x = _index_of(lambda e: e == (EV_ABS, ABS_MT_POSITION_X, x), i_tid + 1)
+    if i_x is None:
+        return None, from_idx
+    i_y = _index_of(lambda e: e == (EV_ABS, ABS_MT_POSITION_Y, y), i_x + 1)
+    if i_y is None:
+        return None, from_idx
+    return events[i_tid][2], i_y + 1
+
+
+def _touch_lift(
+    events: list[tuple[int, int, int]], slot: int, from_idx: int = 0
+) -> int | None:
+    """The touch-lift scan: the slot selector immediately followed by
+    the inactive marker (-1) — the lift frame's own adjacency. Returns
+    the marker's index, None when the slot never lifted."""
+    for i in range(from_idx, len(events) - 1):
+        if events[i] == (EV_ABS, ABS_MT_SLOT, slot) and events[i + 1] == (
+            EV_ABS,
+            ABS_MT_TRACKING_ID,
+            -1,
+        ):
+            return i + 1
+    return None
 
 
 def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> None:
@@ -408,11 +481,27 @@ def _click_rows(
             return
         ledger.pass_row(
             "`on` starts the player with the proof config",
-            "the gate-on banner arrived; three bubbles live at their proof coordinates",
+            "the gate-on banner arrived; five bubbles live at their proof coordinates "
+            "(three pointer bubbles, two arrow bubbles)",
         )
 
+        with Step(ledger, "zenictra's virtual touchscreen exists"):
+            touch_node = _find_node(TOUCHSCREEN_NAME)
+            if touch_node is None:
+                ledger.fail_row(
+                    "zenictra's virtual touchscreen exists",
+                    "no zenictra-virtual-touchscreen device appeared in /proc/bus/input/devices "
+                    "within 15 s — the player's own output: "
+                    f"{reader.snapshot()}",
+                )
+                return
+            ledger.pass_row(
+                "zenictra's virtual touchscreen exists",
+                f"the kernel multitouch device registered at {touch_node}",
+            )
+
         with Step(ledger, "zenictra's virtual pointer exists"):
-            node = _find_pointer_node()
+            node = _find_node(POINTER_NAME)
             if node is None:
                 ledger.fail_row(
                     "zenictra's virtual pointer exists",
@@ -423,15 +512,14 @@ def _click_rows(
                 return
             ledger.pass_row(
                 "zenictra's virtual pointer exists",
-                f"the kernel device registered at {node}",
+                f"the kernel device registered at {node} (the replay and arrow-key lane)",
             )
 
-        _tap_row(ledger, node)
-        _timing_row(ledger, node)
-        _hold_row(ledger, node)
-        _one_button_row(ledger, node)
-        _tap_mid_hold_row(ledger, node)
-        _grab_jitter_row(ledger, node)
+        _tap_row(ledger, touch_node)
+        _timing_row(ledger, touch_node)
+        _hold_row(ledger, touch_node)
+        _multitouch_row(ledger, touch_node)
+        _aim_jump_row(ledger, touch_node, node)
         _arrow_row(ledger, node)
         _off_row(ledger, binary, handover_user, reader, player)
     finally:
@@ -445,64 +533,75 @@ def _click_rows(
 
 
 def _tap_row(ledger: Ledger, node: str) -> None:
-    """Row 2: the 'q' tap bubble — one keydown, one click at
-    (700, 300)."""
-    with Step(ledger, "a tap bubble clicks at its coordinates"):
-        reader = PointerReader(node)
+    """Row 2: the 'q' tap bubble — one keydown, one touch at the
+    bubble's CENTER (724, 324) on the bubble's own slot, and not one
+    motion event anywhere on the wire."""
+    with Step(ledger, "a tap bubble touches at its coordinates"):
+        reader = EvdevReader(node)
         try:
             start = len(reader.collect(0.1))
             with UinputKeyboard() as keyboard:
                 keyboard.press(KEY_Q)
             events = reader.collect(EVENT_WINDOW_S)[start:]
-            motion = PointerReader.motion(events)
-            # The click-center law (night-masterclass-1): the aim
-            # point is the bubble's CENTER (724, 324) — the corner
-            # (700, 300) missed the owner's X button by half a bubble.
-            if motion != (724, 324):
+            # The click-center law (night-masterclass-1), the touch
+            # twin: the touch lands at the bubble's CENTER (724,
+            # 324) — the corner (700, 300) missed the owner's X
+            # button by half a bubble.
+            tid, _ = _touch_down(events, 2, 724, 324)
+            if tid is None:
                 ledger.fail_row(
-                    "a tap bubble clicks at its coordinates",
-                    f"the motion to the bubble's center never landed (got {motion}) — "
+                    "a tap bubble touches at its coordinates",
+                    "the touch-down never landed at the bubble's center on the bubble's own "
+                    f"slot — events: {_summarize(events)}",
+                )
+                return
+            if (EV_KEY, BTN_TOUCH, 1) not in events or (EV_KEY, BTN_TOUCH, 0) not in events:
+                ledger.fail_row(
+                    "a tap bubble touches at its coordinates",
+                    f"the BTN_TOUCH pair never landed — events: {_summarize(events)}",
+                )
+                return
+            if _touch_lift(events, 2) is None:
+                ledger.fail_row(
+                    "a tap bubble touches at its coordinates",
+                    f"the tap never lifted its slot — events: {_summarize(events)}",
+                )
+                return
+            # The no-motion law (zenictra-v3S): no legacy motion
+            # axis ever rides the touchscreen — the wire cannot
+            # carry a swipe the protocol never wrote.
+            if any((t, c) == (EV_ABS, ABS_X) or (t, c) == (EV_ABS, ABS_Y) for (t, c, v) in events):
+                ledger.fail_row(
+                    "a tap bubble touches at its coordinates",
+                    f"a legacy motion axis rode the touchscreen — a swipe could be read — "
                     f"events: {_summarize(events)}",
                 )
                 return
-            if not (PointerReader.button_pressed(events) and PointerReader.button_released(events)):
-                ledger.fail_row(
-                    "a tap bubble clicks at its coordinates",
-                    f"the press+release pair never landed — events: {_summarize(events)}",
-                )
-                return
             ledger.pass_row(
-                "a tap bubble clicks at its coordinates",
-                "'q' keydown -> ABS(724, 324) — the bubble's CENTER — + BTN_LEFT 1 -> 0, "
-                "read back from the virtual pointer's evdev node",
+                "a tap bubble touches at its coordinates",
+                f"'q' keydown -> slot 2, tracking id {tid}, the touch at (724, 324) — the "
+                "bubble's CENTER — + BTN_TOUCH 1 -> 0, read back from the virtual "
+                "touchscreen's evdev node",
             )
-            # The click schedule (night-masterclass-2): the aim lands,
-            # the pointer settles, the press lands, the button is
-            # held, the release lands. The kernel's own stamps prove
-            # the two pauses — a zero-length click is the shape the
-            # owner's browser and IDE did not take smoothly. The floors
-            # sit under the schedule's constants on purpose (a stamp
-            # rounds down to whole milliseconds).
-            aim_to_press = reader.gap_ms(events, (EV_ABS, ABS_Y, 324), (EV_KEY, BTN_LEFT, 1))
-            press_to_release = reader.gap_ms(events, (EV_KEY, BTN_LEFT, 1), (EV_KEY, BTN_LEFT, 0))
-            if aim_to_press is None or aim_to_press < 8:
+            # The touch is paced, not instant (night-masterclass-2's
+            # law, the touch twin): the touch-down lands, the touch
+            # is HELD, the lift lands. A zero-length touch is the
+            # same wire shape a real button never produced; the
+            # kernel's own stamps prove the pause.
+            gap = reader.gap_ms(
+                events, (EV_ABS, ABS_MT_POSITION_Y, 324), (EV_ABS, ABS_MT_TRACKING_ID, -1)
+            )
+            if gap is None or gap < 8:
                 ledger.fail_row(
-                    "the tap is paced, not instant",
-                    f"the press landed {aim_to_press} ms after the aim frame — "
-                    f"events: {_summarize(events)}",
-                )
-                return
-            if press_to_release is None or press_to_release < 20:
-                ledger.fail_row(
-                    "the tap is paced, not instant",
-                    f"the release landed {press_to_release} ms after the press — "
-                    f"events: {_summarize(events)}",
+                    "the touch is paced, not instant",
+                    f"the lift landed {gap} ms after the touch-down — a zero-length touch "
+                    f"is the shape a real button never produces — events: {_summarize(events)}",
                 )
                 return
             ledger.pass_row(
-                "the tap is paced, not instant",
-                f"aim -> press {aim_to_press} ms, press -> release {press_to_release} ms "
-                "(kernel stamps) — the aim settles and the button is held before it lifts",
+                "the touch is paced, not instant",
+                f"touch-down -> lift {gap} ms (kernel stamps) — the touch is held before "
+                "it lifts",
             )
         finally:
             reader.close()
@@ -510,15 +609,15 @@ def _tap_row(ledger: Ledger, node: str) -> None:
 
 def _timing_row(ledger: Ledger, node: str) -> None:
     """Row 2b (night-masterzen-4, the owner's gaming ask): the
-    precise wait. The click schedule's hold pause is 40 ms; the
-    press-to-release gap on the kernel's own evdev timestamps must
-    land within 2 ms of it on every tap — the old millisecond
-    `thread::sleep` wandered with the scheduler, and the gaming
-    lane (the owner's PUBG/FF/Dota/PB depth testing) asked for
-    the nanosecond clock: clock_nanosleep to the absolute
-    deadline, then a busy spin over the last 200 us."""
-    with Step(ledger, "the precise wait lands the hold gap within 2 ms"):
-        reader = PointerReader(node)
+    precise wait, the touch twin. The touch schedule's hold pause
+    is 40 ms; the touch-down -> lift gap on the kernel's own evdev
+    timestamps must land within 2 ms of it on every one of 8 taps —
+    the same nanosecond wait (clock_nanosleep to the absolute
+    deadline, then a busy spin over the last 200 us) the pointer
+    lane's clicks always rode; the touch lane rides the very same
+    wait, and this row re-proves it there."""
+    with Step(ledger, "the precise wait lands the touch gap within 2 ms"):
+        reader = EvdevReader(node)
         try:
             with UinputKeyboard() as keyboard:
                 gaps = []
@@ -527,12 +626,14 @@ def _timing_row(ledger: Ledger, node: str) -> None:
                     keyboard.press(KEY_Q)
                     events = reader.collect(EVENT_WINDOW_S)[start:]
                     gap = reader.gap_ms(
-                        events, (EV_KEY, BTN_LEFT, 1), (EV_KEY, BTN_LEFT, 0)
+                        events,
+                        (EV_ABS, ABS_MT_POSITION_Y, 324),
+                        (EV_ABS, ABS_MT_TRACKING_ID, -1),
                     )
                     if gap is None:
                         ledger.fail_row(
-                            "the precise wait lands the hold gap within 2 ms",
-                            "a tap never produced its press+release pair",
+                            "the precise wait lands the touch gap within 2 ms",
+                            "a tap never produced its touch-down + lift pair",
                         )
                         return
                     gaps.append(gap)
@@ -541,285 +642,215 @@ def _timing_row(ledger: Ledger, node: str) -> None:
             mean = sum(errors) / len(errors)
             if worst > 2.0:
                 ledger.fail_row(
-                    "the precise wait lands the hold gap within 2 ms",
+                    "the precise wait lands the touch gap within 2 ms",
                     f"the worst gap error is {worst:.2f} ms (gaps: "
                     + ", ".join(f"{g:.1f}" for g in gaps)
                     + ") — the wait wandered past the pin",
                 )
                 return
             ledger.pass_row(
-                "the precise wait lands the hold gap within 2 ms",
+                "the precise wait lands the touch gap within 2 ms",
                 f"8 gaps in [{min(gaps):.1f}, {max(gaps):.1f}] ms around "
                 f"{CLICK_HOLD_MS} ms — worst error {worst:.2f} ms, mean {mean:.2f} ms "
-                "(clock_nanosleep + the 200 us spin tail)",
+                "(clock_nanosleep + the 200 us spin tail, the touch lane rides the same "
+                "wait)",
             )
         finally:
             reader.close()
 
 
 def _hold_row(ledger: Ledger, node: str) -> None:
-    """Row 3: the 'a' hold bubble — the button follows the key, both
-    halves."""
+    """Row 3: the 'a' hold bubble — the touch follows the key, both
+    halves, on the bubble's own slot."""
     with Step(ledger, "a hold bubble holds while the key is down"):
-        reader = PointerReader(node)
+        reader = EvdevReader(node)
         try:
             start = len(reader.collect(0.1))
             with UinputKeyboard() as keyboard:
                 keyboard.press(KEY_A)
                 events = reader.collect(EVENT_WINDOW_S)[start:]
-                if not PointerReader.button_pressed(events):
+                tid, _ = _touch_down(events, 0, 324, 424)
+                if tid is None:
                     ledger.fail_row(
                         "a hold bubble holds while the key is down",
-                        "the keydown never pressed the button — "
-                        f"events: {_summarize(events)}",
+                        "the keydown never planted the touch at the bubble's center on "
+                        f"the bubble's own slot — events: {_summarize(events)}",
                     )
                     return
-                if PointerReader.motion(events) != (324, 424):
+                if (EV_KEY, BTN_TOUCH, 1) not in events:
                     ledger.fail_row(
                         "a hold bubble holds while the key is down",
-                        f"the motion to the bubble's center never landed — events: "
-                        f"{_summarize(events)}",
+                        f"BTN_TOUCH never landed on the first touch — events: {_summarize(events)}",
                     )
                     return
-                # The key is STILL down: the button must be too. The
-                # quiet window proves the release did not ride along.
+                # The key is STILL down: the touch must be too. The
+                # quiet window proves the lift did not ride along.
                 quiet = reader.collect(QUIET_WINDOW_S)
-                if PointerReader.button_released(quiet):
+                if (EV_KEY, BTN_TOUCH, 0) in quiet or _touch_lift(quiet, 0) is not None:
                     ledger.fail_row(
                         "a hold bubble holds while the key is down",
-                        "the button released while the key stayed down",
+                        "the touch lifted while the key stayed down",
                     )
                     return
                 keyboard.release(KEY_A)
                 tail = reader.collect(EVENT_WINDOW_S)
-                if not PointerReader.button_released(tail):
+                if _touch_lift(tail, 0) is None or (EV_KEY, BTN_TOUCH, 0) not in tail:
                     ledger.fail_row(
                         "a hold bubble holds while the key is down",
-                        "the keyup never released the button — "
-                        f"events: {_summarize(tail)}",
+                        f"the keyup never lifted the touch — events: {_summarize(tail)}",
                     )
                     return
             ledger.pass_row(
                 "a hold bubble holds while the key is down",
-                "'a' keydown -> BTN_LEFT 1 at (300, 400), quiet while held, "
-                "keyup -> BTN_LEFT 0",
+                f"'a' keydown -> slot 0, tracking id {tid}, the touch at (324, 424), "
+                "quiet while held, keyup -> tracking id -1 + BTN_TOUCH 0",
             )
         finally:
             reader.close()
 
 
-def _one_button_row(ledger: Ledger, node: str) -> None:
-    """Row 4: the one-button law AND the drag law — the LAST held
-    key lifts the button, and a keydown while the button is held is
-    a pure aim (the raw shape is a human drag: one down, motions,
-    one up)."""
-    with Step(ledger, "one virtual button: the last held key lifts it"):
-        reader = PointerReader(node)
+def _multitouch_row(ledger: Ledger, node: str) -> None:
+    """Row 4 (zenictra-v3S, night-cyberblade-2 — the retired
+    one-button law's replacement): 'a' down + 'w' down are TWO
+    SIMULTANEOUS touches, each on its own slot, and each lift is its
+    own: 'a' up lifts slot 0 with BTN_TOUCH still 1 ('w' still
+    holds), and the whole stroke carries exactly one BTN_TOUCH 1 and
+    one BTN_TOUCH 0. The phone shape: two independent fingers —
+    the run-and-jump lane the owner asked for."""
+    with Step(ledger, "two held bubbles are two simultaneous touches"):
+        reader = EvdevReader(node)
         try:
             start = len(reader.collect(0.1))
             with UinputKeyboard() as keyboard:
-                keyboard.press(KEY_A)   # 'a' down  -> button down at (300, 400)
+                keyboard.press(KEY_A)   # 'a' down -> slot 0's touch at (324, 424)
                 reader.collect(0.4)
-                # The walk window starts AFTER 'a's own press settled:
-                # slicing from `start` would read 'a's legitimate
-                # BTN_LEFT 1 as the walk's (the first CI run of this
-                # row failed exactly there — the false positive both
-                # arches named identically).
+                # The second-touch window starts AFTER 'a's own touch
+                # settled (the one-button row's own lesson: slicing
+                # from `start` would read 'a's legitimate BTN_TOUCH 1
+                # as the second touch's).
                 after_a = len(reader.events)
-                keyboard.press(KEY_W)   # 'w' down  -> the walk aims at (360, 400)
-                walked = reader.collect(0.4)[after_a:]
-                # The drag law (night-masterclass-5): 'w' down while
-                # 'a' holds the button must be a PURE AIM — the motion
-                # lands, and NOT one more BTN_LEFT 1 rides the wire
-                # (a double-down is the shape a game engine chokes on;
-                # the raw bytes are what the reader proves with).
-                if PointerReader.button_pressed(walked):
+                keyboard.press(KEY_W)   # 'w' down WHILE 'a' holds -> slot 1's touch
+                both = reader.collect(0.4)[after_a:]
+                tid_w, _ = _touch_down(both, 1, 384, 424)
+                if tid_w is None:
                     ledger.fail_row(
-                        "one virtual button: the last held key lifts it",
-                        "the 'w' keydown emitted a second BTN_LEFT 1 while the "
-                        "button was already held — the walk must be a pure aim",
+                        "two held bubbles are two simultaneous touches",
+                        "the 'w' keydown never planted its own touch on its own slot — "
+                        f"events: {_summarize(both)}",
                     )
                     return
-                # The walk's motion: X reaches the 'w' bubble's center
-                # (384). Y needs no event of its own — it already sits
-                # at 424 from the grab's own frame, and the kernel's
-                # input core DROPS a no-op axis write (the second CI
-                # round named exactly that: the walk carried ABS_X
-                # only). A kernel that DID forward the unchanged Y
-                # must say 424; either way the pointer sits at the
-                # 'w' center when the release lands.
-                walk_x = next(
-                    (v for (t, c, v) in walked if (t, c) == (EV_ABS, ABS_X)), None
-                )
-                walk_y = [v for (t, c, v) in walked if (t, c) == (EV_ABS, ABS_Y)]
-                if walk_x != 384 or any(v != 424 for v in walk_y):
+                # The first-touch law: the second touch's down must NOT
+                # re-assert BTN_TOUCH (the button already rides).
+                if any(e == (EV_KEY, BTN_TOUCH, 1) for e in both):
                     ledger.fail_row(
-                        "one virtual button: the last held key lifts it",
-                        "the walk never aimed at the 'w' bubble's center — "
-                        f"events: {_summarize(walked)}",
+                        "two held bubbles are two simultaneous touches",
+                        "the second touch re-asserted BTN_TOUCH — the first-touch law "
+                        "is broken",
                     )
                     return
-                keyboard.release(KEY_A) # 'a' up    -> the button STAYS down
-                quiet = reader.collect(QUIET_WINDOW_S)
-                if PointerReader.button_released(quiet):
+                # Slot independence: 'w's keydown must not disturb 'a's
+                # touch (the old one-button lane would have walked the
+                # one pointer right over it).
+                if _touch_lift(both, 0) is not None:
                     ledger.fail_row(
-                        "one virtual button: the last held key lifts it",
-                        "'a' up released the button while 'w' stayed down",
+                        "two held bubbles are two simultaneous touches",
+                        "'w's keydown lifted 'a's touch — the slots are not independent",
                     )
                     return
-                keyboard.release(KEY_W) # 'w' up    -> THE release
+                keyboard.release(KEY_A)  # 'a' up -> slot 0 lifts ALONE
+                mid = reader.collect(0.4)
+                if _touch_lift(mid, 0) is None:
+                    ledger.fail_row(
+                        "two held bubbles are two simultaneous touches",
+                        "'a' up never lifted its own slot",
+                    )
+                    return
+                # The last-touch law: BTN_TOUCH stays 1 while 'w' holds.
+                if any(e == (EV_KEY, BTN_TOUCH, 0) for e in mid):
+                    ledger.fail_row(
+                        "two held bubbles are two simultaneous touches",
+                        "'a's lift dropped BTN_TOUCH while 'w' still held — the "
+                        "last-touch law is broken",
+                    )
+                    return
+                keyboard.release(KEY_W)  # 'w' up -> THE last lift
                 tail = reader.collect(EVENT_WINDOW_S)
-                if not PointerReader.button_released(tail):
+                if _touch_lift(tail, 1) is None or (EV_KEY, BTN_TOUCH, 0) not in tail:
                     ledger.fail_row(
-                        "one virtual button: the last held key lifts it",
-                        "'w' up (the last held key) never released the button",
+                        "two held bubbles are two simultaneous touches",
+                        f"the last touch never lifted — events: {_summarize(tail)}",
                     )
                     return
-            # The whole stroke's raw shape: exactly ONE button press
-            # and ONE release — a human drag on the wire.
+            # The whole stroke's raw shape: exactly ONE BTN_TOUCH 1 and
+            # ONE BTN_TOUCH 0 — the phone's own discipline, the two
+            # touches riding between them.
             stroke = reader.events[start:]
-            presses = sum(1 for e in stroke if e == (EV_KEY, BTN_LEFT, 1))
-            releases = sum(1 for e in stroke if e == (EV_KEY, BTN_LEFT, 0))
-            if presses != 1 or releases != 1:
+            downs = sum(1 for e in stroke if e == (EV_KEY, BTN_TOUCH, 1))
+            ups = sum(1 for e in stroke if e == (EV_KEY, BTN_TOUCH, 0))
+            if downs != 1 or ups != 1:
                 ledger.fail_row(
-                    "one virtual button: the last held key lifts it",
-                    f"the stroke carried {presses} presses and {releases} releases — "
-                    "a human drag is exactly one of each",
+                    "two held bubbles are two simultaneous touches",
+                    f"the stroke carried {downs} touch-downs and {ups} touch-ups — the "
+                    "phone shape is exactly one of each",
                 )
                 return
             ledger.pass_row(
-                "one virtual button: the last held key lifts it",
-                "'a' down + 'w' walks a pure aim (X 384 — Y already 424, the "
-                "kernel drops the no-op axis write) + 'a' up keeps the "
-                "button; 'w' up releases — one down, motions, one up on the wire",
+                "two held bubbles are two simultaneous touches",
+                f"'a' down + 'w' down = slots 0 and 1 both live (tracking ids rode apart, "
+                "one BTN_TOUCH 1); 'a' up lifts slot 0 alone (BTN_TOUCH stays 1); 'w' up "
+                "lifts the last — independent fingers, the phone shape",
             )
         finally:
             reader.close()
 
 
-def _tap_mid_hold_row(ledger: Ledger, node: str) -> None:
-    """Row 4b (night-masterzen-3): the one-button law widened — a
-    TAP keydown while a hold drag holds the button is a PURE AIM
-    too. The first draft let the tap interleave its full click and
-    the wire carried BTN 1 ... BTN 1 BTN 0 while the drag held the
-    button — the double-down an engine chokes on: the owner's
-    knight stuck on its second move until a real click on the piece
-    reset the game."""
-    with Step(ledger, "a tap keydown mid-hold is a pure aim"):
-        reader = PointerReader(node)
+def _aim_jump_row(ledger: Ledger, touch_node: str, pointer_node: str) -> None:
+    """Row 5 (night-cyberblade-2, the owner's Free Fire report — the
+    reason v3S exists): the aim jump is retired. The old single-
+    pointer lane WALKED the one pointer to each bubble before
+    pressing it, and the game under the overlay read that walk as a
+    swipe: the owner's aim snapped toward wherever the last bubble
+    sat whenever a fire button landed mid-aim. A touch needs no
+    motion frame at all — so this row pins the whole retirement:
+    bubbles press, touches land, and the POINTER's own evdev node
+    records ZERO events."""
+    with Step(ledger, "a bubble press never moves the pointer"):
+        touch = EvdevReader(touch_node)
+        pointer = EvdevReader(pointer_node)
         try:
-            start = len(reader.collect(0.1))
+            touch.collect(0.1)
+            pointer.collect(0.1)
             with UinputKeyboard() as keyboard:
-                keyboard.press(KEY_A)   # 'a' down -> the button down at its center
-                reader.collect(0.4)
-                # The tap window starts AFTER 'a's own press settled
-                # (the one-button row's own lesson).
-                after_a = len(reader.events)
-                keyboard.press(KEY_Q)   # 'q' down (a TAP bubble) mid-hold
-                tapped = reader.collect(0.4)[after_a:]
-                if any((t, c) == (EV_KEY, BTN_LEFT) for (t, c, v) in tapped):
-                    ledger.fail_row(
-                        "a tap keydown mid-hold is a pure aim",
-                        "the 'q' keydown emitted BTN_LEFT while the hold drag held "
-                        "the button — the tap's click is impossible while the button "
-                        "is down; only the aim may ride",
-                    )
-                    return
-                # The aim walks to the tap bubble's center (724, 324).
-                walk_x = next(
-                    (v for (t, c, v) in tapped if (t, c) == (EV_ABS, ABS_X)), None
-                )
-                if walk_x != 724:
-                    ledger.fail_row(
-                        "a tap keydown mid-hold is a pure aim",
-                        f"the walk never aimed at the 'q' bubble's center — "
-                        f"events: {_summarize(tapped)}",
-                    )
-                    return
-                keyboard.release(KEY_A)  # 'a' up -> THE release (the tap never owned it)
-                tail = reader.collect(EVENT_WINDOW_S)
-                if not PointerReader.button_released(tail):
-                    ledger.fail_row(
-                        "a tap keydown mid-hold is a pure aim",
-                        "'a' up never released the button — the tap keydown must "
-                        "never own it",
-                    )
-                    return
-            # The whole stroke: exactly ONE press and ONE release.
-            stroke = reader.events[start:]
-            presses = sum(1 for e in stroke if e == (EV_KEY, BTN_LEFT, 1))
-            releases = sum(1 for e in stroke if e == (EV_KEY, BTN_LEFT, 0))
-            if presses != 1 or releases != 1:
+                keyboard.press(KEY_A)
+                keyboard.press(KEY_W)
+                keyboard.press(KEY_Q)     # the tap completes on its own
+                keyboard.release(KEY_A)
+                keyboard.release(KEY_W)
+            touched = touch.collect(EVENT_WINDOW_S)
+            if (EV_KEY, BTN_TOUCH, 1) not in touched or (EV_KEY, BTN_TOUCH, 0) not in touched:
                 ledger.fail_row(
-                    "a tap keydown mid-hold is a pure aim",
-                    f"the stroke carried {presses} presses and {releases} releases — "
-                    "a human drag is exactly one of each",
+                    "a bubble press never moves the pointer",
+                    "the touches never landed on the touchscreen — "
+                    f"events: {_summarize(touched)}",
                 )
                 return
-            ledger.pass_row(
-                "a tap keydown mid-hold is a pure aim",
-                "'a' down holds the button; 'q' down (a TAP bubble) walks a pure aim "
-                "to (724, 324) with NO BTN event on the wire; 'a' up releases — "
-                "one down, motions, one up, exactly as a human drag",
-            )
+            moved = pointer.collect(QUIET_WINDOW_S)
+            if moved:
+                ledger.fail_row(
+                    "a bubble press never moves the pointer",
+                    f"the pointer wrote events while bubbles pressed — the teleport-swipe "
+                    f"is back: {_summarize(moved)}",
+                )
+                return
         finally:
-            reader.close()
-
-
-def _grab_jitter_row(ledger: Ledger, node: str) -> None:
-    """Row 5 (night-masterzen-1): the grab-jitter law — the second
-    grab at the SAME pixel still carries motion ahead of its down.
-    The owner's stuck reverse-drag named the shape: a down with no
-    fresh pointermove since the last up is what a human never
-    produces (the kernel drops a no-op axis write), and chess engines
-    refuse to move on it."""
-    with Step(ledger, "a same-position grab still carries motion"):
-        reader = PointerReader(node)
-        try:
-            with UinputKeyboard() as keyboard:
-                keyboard.press(KEY_A)    # the grab at the 'a' center
-                reader.collect(0.4)
-                keyboard.release(KEY_A)  # the drop — the pointer stays
-                after_up = len(reader.events)
-                keyboard.press(KEY_A)    # the REVERSE grab: same pixel
-                window = reader.collect(0.4)[after_up:]
-            down = (EV_KEY, BTN_LEFT, 1)
-            if down not in window:
-                ledger.fail_row(
-                    "a same-position grab still carries motion",
-                    "the second grab never pressed the button",
-                )
-                return
-            # The jitter: X moves one pixel and back (both frames the
-            # kernel forwards), Y was already correct and never rides
-            # (the no-op axis drop). The down must land AFTER the
-            # motion — the settle a human hand makes.
-            if (EV_ABS, ABS_X, 323) not in window or (EV_ABS, ABS_X, 324) not in window:
-                ledger.fail_row(
-                    "a same-position grab still carries motion",
-                    f"the jitter never landed — events: {_summarize(window)}",
-                )
-                return
-            down_at = window.index(down)
-            if not any(i < down_at for i, e in enumerate(window) if e[0] == EV_ABS):
-                ledger.fail_row(
-                    "a same-position grab still carries motion",
-                    "the down preceded the motion — the wire is a no-motion press",
-                )
-                return
-            if any(e[0] == EV_ABS and e[1] == ABS_Y for e in window):
-                ledger.fail_row(
-                    "a same-position grab still carries motion",
-                    "a Y event rode the jitter — the kernel drops the no-op axis",
-                )
-                return
-            ledger.pass_row(
-                "a same-position grab still carries motion",
-                "the second grab jitters X 324 -> 323 -> 324 ahead of the down "
-                "(Y already 424, no-op dropped) — every down rides fresh motion",
-            )
-        finally:
-            reader.close()
+            touch.close()
+            pointer.close()
+        ledger.pass_row(
+            "a bubble press never moves the pointer",
+            "'a', 'w', 'q' keydowns -> three touches on the touchscreen's slots; the "
+            "pointer's evdev node stayed at zero events — no motion, no swipe, no aim "
+            "jump",
+        )
 
 
 def _arrow_row(ledger: Ledger, node: str) -> None:
@@ -828,7 +859,7 @@ def _arrow_row(ledger: Ledger, node: str) -> None:
     arrows ride together (the FPS diagonal); the pointer's wire
     (button, axes) stays untouched by the key lane."""
     with Step(ledger, "an arrow bubble holds a real arrow key"):
-        reader = PointerReader(node)
+        reader = EvdevReader(node)
         try:
             with UinputKeyboard() as keyboard:
                 start = len(reader.collect(0.1))
@@ -841,7 +872,7 @@ def _arrow_row(ledger: Ledger, node: str) -> None:
                         f"events: {_summarize(down)}",
                     )
                     return
-                if PointerReader.button_pressed(down) or any(
+                if EvdevReader.button_pressed(down) or any(
                     e[0] == EV_ABS for e in down
                 ):
                     ledger.fail_row(
