@@ -20,8 +20,10 @@ they are security decisions, not conveniences:
   injector's own virtual pointer (`/dev/uinput`, named
   `zenictra-virtual-pointer`): a device the project creates, never
   a captured one.
-- **Key DOWNS only, no text storage.** The in-kernel filter admits
-  `EV_KEY` keydowns of A-Z and F1 — the observation domain. There is
+- **Letters only, no text storage.** The in-kernel filter admits
+  `EV_KEY` presses and releases of the letters A-Z — the observation
+  domain (F1 left it with the terminal edit lane, night-masterclass-5).
+  There is
   no keystroke buffer, no stats map, no persistence of anything
   observed. The bubble config file (M2, under
   `~/.config/zenictra/zenictra.toml`) is the only runtime state the

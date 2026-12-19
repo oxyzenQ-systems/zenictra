@@ -29,7 +29,7 @@ refusal names its cause and its fix.
 
 ## 2. The kernel does the filtering
 
-The letter-and-F1 domain is enforced in the kernel, before the ring
+The letters-only domain is enforced in the kernel, before the ring
 buffer is woken. The tap is never woken for anything the player
 cannot display. This is not an optimization first and a privacy
 property second — it is both, and the order matters: the cheapest
@@ -41,7 +41,7 @@ zylaxion's daemonless bet is zenictra's birthright: the pinned BPF
 maps ARE the state store, `attach` plants them once per boot and
 hands them to the invoking user, and the player lives only while
 `on` holds the gate. No PID files, no sockets, no watchdog, no
-persistent runtime state (M2's bubble position file is the single
+persistent runtime state (M2's bubble config file is the single
 documented exception). A process that does not exist cannot crash,
 leak, or be exploited while idle — see
 [EBPF_ONLY_VS_DAEMON.md](EBPF_ONLY_VS_DAEMON.md) for the honest cost
@@ -68,7 +68,8 @@ marketing.
 
 ## 6. Minimal dependencies, easy to audit
 
-The root crate carries aya, clap, nix, libc, and the wayland client
+The root crate carries aya, clap, nix, blake3 (the masked
+provenance seal's hash lane), libc, and the wayland client
 stack. The serde family is banned by name (the estate serializes
 nothing); the eBPF lane's four aya-build passengers are documented,
 version-exact, and shape-guarded. A dependency is a security

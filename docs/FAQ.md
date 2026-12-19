@@ -395,7 +395,8 @@ the built release binary before the lanes were committed.
 
 ### Which dependencies does the root crate carry?
 
-aya, clap, nix, libc, and the wayland client stack — no serde
+aya, clap, nix, blake3 (the masked provenance seal's hash lane),
+libc, and the wayland client stack — no serde
 anywhere first-party (the ban is enforced by deny.toml by name and
 by scripts/gates/check-dep-bans.sh across every lockfile), no
 tokio, no runtime beyond the process. Verified by: the serde gate

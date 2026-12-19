@@ -31,7 +31,8 @@ drifts between docs is a bug.
   refuse at attach with the release named (`kernel_floor_verdict`).
 - **the pin plane** — `/sys/fs/bpf/zenictra/`: `tap` (program),
   `tap_link` (link), `control` (gate + player pid), `events` (ring
-  buffer). Inspectable with stock bpftool.
+  buffer), `dropped` (the overflow ledger). Inspectable with stock
+  bpftool.
 - **the handover** — the SUDO_USER contract: attach runs as root and
   leaves the pins readable by the invoking user, so `on`/`off`/
   `status` run unprivileged.
@@ -97,8 +98,8 @@ drifts between docs is a bug.
   human produces, and the kernel drops the no-op axis write anyway.
 - **the gate** — the control map's enabled bit; `on` opens it,
   `off` closes it (idempotent).
-- **the observation domain** — the A-Z keydowns, and nothing
-  else: three evdev letter rows (16..=25, 30..=38, 44..=50),
+- **the observation domain** — the A-Z presses and releases, and
+  nothing else: three evdev letter rows (16..=25, 30..=38, 44..=50),
   enforced in the kernel (letters only since
   night-masterclass-5 — F1 left the domain when the edit mode
   moved to `zenictra edit`).

@@ -34,7 +34,7 @@ anything you intend to install).
 
     sudo python3 scripts/proof/nightproof.py --binary target/release/zenictra --user "$(id -un)"
 
-Runs the real lifecycle against your live kernel (6.1+), injects a
+Runs the real lifecycle against your live kernel (6.6+), injects a
 real virtual keyboard, and — if a compositor session is available —
 renders the bubble on a headless seat and compares pixels. CI runs
 it on every push; a behavior change without the battery's green run
@@ -48,8 +48,8 @@ is a claim, not a change.
   root resolve by name (deny.toml) and reachability-guarded in
   every lock (scripts/gates/check-dep-bans.sh). The ebpf lock's
   passengers ride upstream's aya-build chain only.
-- **Kernel floor 6.1** — 5.x is legacy; no compatibility lanes for
-  it, ever.
+- **Kernel floor 6.6 LTS** — 6.5 and older are legacy; no
+  compatibility lanes for it, ever.
 - **Wayland only** — no X11, no legacy display paths.
 - **One input path** — `fentry:input_event` into the ring buffer;
   no fallback chain, no secondary observation lane.

@@ -29,10 +29,12 @@
 # field.
 #
 # STAGE NOTE (night-init-engine-2): src/main.rs is the contracted M0
-# tap — the EV_KEY keydown gate for A-Z and F1 (the filter is the
-# single-source src/ebpf/filter.rs, included here via #[path] and
-# pinned by the userspace tests), the two-slot control map (the gate
-# plus the player pid), and the 16 KiB events ring buffer. The
+# tap — the EV_KEY press-and-release gate for the letters A-Z (the
+# filter is the single-source src/ebpf/filter.rs, included here via
+# #[path] and pinned by the userspace tests; F1 left the domain in
+# night-masterclass-5), the two-slot control map (the gate plus the
+# player pid), the events ring buffer (64 KiB since
+# night-masterzen-4), and the drop-count ledger map. The
 # pipeline-validation placeholder it replaced proved the lane; this
 # body is the product. The userspace loader (src/ebpf/loader.rs)
 # embeds the built object via the root build.rs staging lane.

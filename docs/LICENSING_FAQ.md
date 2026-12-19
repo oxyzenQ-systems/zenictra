@@ -32,8 +32,8 @@ Tiers follow your total annual revenue:
 | > $10M, internal use only          | Enterprise Internal                  |
 | Embedding in a shipped product     | OEM / Redistribution                 |
 
-The tier prices are not echoed here: the license's own matrix
-([COMMERCIAL_LICENSE.md](../COMMERCIAL_LICENSE.md)) is their one
+The tier matrix is not echoed here: the license's own matrix
+([COMMERCIAL_LICENSE.md](../COMMERCIAL_LICENSE.md)) is its one
 home, so it can never drift between copies.
 
 Redistribution under your own terms is the OEM / Redistribution tier

@@ -139,7 +139,9 @@ unexpected_cfgs = { level = "allow", check-cfg = ['cfg(kani)'] }
 # as the aya-ebpf 0.3 pin the ebpf/ crate carries, and the embedded
 # object the loader pins is built against exactly that pair.
 aya = "0.16"
-# The CLI surface: the five verbs (attach/on/off/detach/status).
+# The CLI surface: the seven verbs (attach/on/off/edit/detach/
+# status/sig — edit since night-masterclass-5, sig since
+# night-signature-advanced-1).
 clap = { version = "4", features = ["derive"] }
 # The audited nix API surface (the zylaxion lane): signal
 # (sigaction, kill), poll (the player's forever block), user (the

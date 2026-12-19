@@ -20,6 +20,10 @@ lives in the README.
 The total infra pass (kernel floor 6.1, the serde family law, the
 supply-chain CI pair, the proof battery) is recorded in
 [audit-night-independent-1.md](audit-night-independent-1.md); the
+improve-and-fix pass that followed the description-finalizing chat
+(the LTS description, the stale-reference sweep, the floor-verdict
+parse honesty — three tasks, three commits) is recorded in
+[audit-night-frontier-1.md](audit-night-frontier-1.md); the
 fleet completion (the fuzz, miri, codeql, maintenance, pr-hygiene
 lanes, the gates growth, and the commit-time hook) is recorded in
 [audit-night-independent-2.md](audit-night-independent-2.md); the
@@ -44,5 +48,12 @@ the maintainer levers in [MAINTENANCE.md](MAINTENANCE.md); the
 release machinery's registry lane, the tag lanes' first live runs,
 and the honest recovery are recorded in
 [audit-night-independent-4.md](audit-night-independent-4.md); the
-living laws are [RULES.md](RULES.md) and
+two elegance sessions — the nanosecond verdict proven twice with
+the deps bot's address leak closed, then the status report
+carrying the family shape (the kernel verdict row, the pin count,
+the introspection hint) — are recorded in
+[audit-night-masterclass-elegance-1.md](audit-night-masterclass-elegance-1.md)
+and
+[audit-night-masterclass-elegance-2.md](audit-night-masterclass-elegance-2.md);
+the living laws are [RULES.md](RULES.md) and
 [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md).

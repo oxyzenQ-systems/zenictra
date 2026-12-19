@@ -26,12 +26,15 @@ When one word is needed for the CLI surface or a config path, it is
 
 ## The Binary and the Verbs
 
-The five verbs are lowercase and permanent: `attach`, `on`, `off`,
-`detach`, `status`. The overlay spike binary is
-`zenictra-overlay-spike` — one hyphen, all lowercase. The pin plane
-is `/sys/fs/bpf/zenictra/`; the state home (M2) is
-`~/.local/state/zenictra/`. These names are part of the contract
-surface and do not get renamed between releases.
+The seven verbs are lowercase and permanent: `attach`, `on`, `off`,
+`edit`, `detach`, `status`, `sig` (`edit` since
+night-masterclass-5, `sig` since night-signature-advanced-1). The
+overlay spike binary is `zenictra-overlay-spike` — one hyphen, all
+lowercase. The pin plane is `/sys/fs/bpf/zenictra/`; the only
+persistent state is the config file
+`~/.config/zenictra/zenictra.toml` (XDG respected — there is no
+state home; nothing else ever writes a byte). These names are part
+of the contract surface and do not get renamed between releases.
 
 ## The Marks
 

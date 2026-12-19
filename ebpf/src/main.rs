@@ -20,7 +20,7 @@
 //
 // No stats map, no keymap map, no notice lane: the M2 contract names
 // the control map and the ring buffer as the only kernel state, and
-// the filter (the letters A-Z plus F1, presses AND releases) is
+// the filter (the letters A-Z, presses AND releases) is
 // compiled in, not written at runtime — nothing observes what the
 // tap does not name.
 //
@@ -59,8 +59,9 @@ use aya_ebpf::{
 mod args;
 
 // The key filter, single-sourced the same way: the observation domain
-// (EV_KEY keydown, A-Z, F1) is a pure function the userspace tests
-// pin. See src/ebpf/filter.rs.
+// (EV_KEY press and release, the letters A-Z — F1 left the domain in
+// night-masterclass-5, when the edit mode moved to the terminal lane)
+// is a pure function the userspace tests pin. See src/ebpf/filter.rs.
 #[path = "../../src/ebpf/filter.rs"]
 mod filter;
 
@@ -176,8 +177,9 @@ fn tap(a: InputEventArgs) -> i32 {
             return 0;
         }
 
-        // The observation domain: the letters A-Z plus F1. Every other
-        // keycode dies here — the tap records nothing about it.
+        // The observation domain: the letters A-Z. Every other keycode
+        // (F1 among them, since night-masterclass-5) dies here — the
+        // tap records nothing about it.
         if !filter::is_observed_key(a.code) {
             return 0;
         }

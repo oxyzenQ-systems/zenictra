@@ -1965,3 +1965,60 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-depth-cleanup-Z-3 (2026-12-19) — the end-to-end depth cleaning: source code is the truth
+
+- The verification pass (the owner's ask: prove the estate's
+  precision is real, not gimmick): every path reference in the
+  27 cleanup-scope docs was checked against the tree (144 unique
+  refs, one genuinely dead: QA's src/overlay/bubble.rs, the
+  renderer has lived in scene.rs since the overlay split); the
+  lockfile re-counted (65 crates, QA said 60); the runnable
+  instruments executed live — gate-keepers all 14 sections green,
+  build.sh check-all -q green inside the two-minute budget (175
+  tests, 0 failed, the eBPF object staged through the nested
+  nightly lane), the contract selftest 24 rows PASS, the proof
+  pointer's codec selftest PASS. The gates are real; the residue
+  below was wording that lagged the code, never code that lagged
+  the claims.
+- The F1 residue sweep: the observation domain has been
+  letters-only since night-masterclass-5, but nine surfaces still
+  named F1 — three comments in ebpf/src/main.rs, the ebpf
+  manifest's stage note (which also carried the superseded 16 KiB
+  ring size and missed the overflow ledger), the RULES law row,
+  two CREDIBILITY ledger rows, the EBPF-only win row, the
+  PHILOSOPHY domain sentence, the SECURITY contract bullet, and
+  the GLOSSARY entry. All now state the filter's truth: EV_KEY
+  presses and releases of A-Z, nothing else. No behavior change.
+- The pin-plane inventory: the README's bpftool list and the
+  GLOSSARY's pin plane said four pins; the dropped-ledger pin
+  (night-masterzen-4) makes five, and status prints that count
+  from pin::ALL_PINS. Both inventories now name it.
+- The verb and state surface: BRANDING.md and the clap comment in
+  Cargo.toml said "the five verbs"; the Commands enum carries
+  seven (edit since night-masterclass-5, sig since
+  night-signature-advanced-1). BRANDING.md also named a state home
+  at ~/.local/state/zenictra/ that nothing in the tree references;
+  the only persistent state is the config file.
+- The floor law residue: CONTRIBUTING's proof-battery line and
+  law list still said 6.1+ (attach refuses 6.1); QA's local-run
+  line said the same; QA and both KERNEL_COMPATIBILITY witness
+  lists omitted the 5.4 focal GA refusal leg the supermassive-e2e
+  matrix actually boots. All now state the 6.6 law and the
+  six-pocket matrix.
+- The mirrored use-case bullet (README and COMMERCIAL_LICENSE)
+  said "key DOWNS only"; the domain is press AND release of the
+  letters, and the no-storage law never depended on the downs-only
+  reading. Both mirrors now say what the filter admits.
+- The dependency lists in PHILOSOPHY section 6 and the FAQ now
+  name blake3 (first-party since night-signature-advanced-1);
+  PHILOSOPHY's state exception says "bubble config file" (the
+  file carries keys, places, modes, injects, and the look);
+  LICENSING_FAQ's not-echoed sentence says "tier matrix", which is
+  what it means.
+- The records index (docs/README.md) said the newest audit was
+  night-infra-1; the two elegance sessions landed after it and are
+  now the named newest. NOTES.md's pointer chain gained the three
+  records it never carried: frontier-1 and both elegance sessions.
+  This entry rides the same commit, the ledger-first convention
+  every night task follows.
+

@@ -16,9 +16,9 @@ focused: one question, one honest answer, no padding.
 
 ## Q1 — How big is the dependency tree, and what is the no-bloat policy?
 
-The root resolve carries **60 lockfile crates** (`Cargo.lock` name
-count, re-measured at this pass), and the standing contract is that
-every one of them earns its place:
+The root resolve carries **65 lockfile crates** (`Cargo.lock` name
+count, re-measured at the night-depth-cleanup-Z-3 pass), and the
+standing contract is that every one of them earns its place:
 
 - **No serde anywhere first-party.** The family is banned by name in
   the root resolve (`deny.toml`) and reachability-guarded in every
@@ -37,7 +37,7 @@ every one of them earns its place:
   the `client` + `staging` gates the bubble uses.
 - **The rendering has zero dependencies** — the font is 26 embedded
   5x7 glyphs (`src/overlay/font.rs`), the bubble is software-rendered
-  over a memfd (`src/overlay/bubble.rs`). No toolkit, no font files,
+  over a memfd (`src/overlay/scene.rs`). No toolkit, no font files,
   no GPU.
 
 When a dependency cannot avoid being pulled, the honest move is to
@@ -62,9 +62,9 @@ classified, never silently degraded. Four seats enforce one law:
    6.8-class kernel, above the floor by construction
    (`.github/workflows/proof.yml`).
 4. The KVM witnesses: the supermassive-e2e lane boots real below-floor
-   kernels (5.15 jammy GA, 6.1 bookworm) and asserts the live refusal,
-   beside the live legs on 6.6 mainline, 6.8 noble GA, and the archive
-   head (`.github/workflows/supermassive-e2e.yml`).
+   kernels (5.4 focal GA, 5.15 jammy GA, 6.1 bookworm) and asserts the
+   live refusal, beside the live legs on 6.6 mainline, 6.8 noble GA,
+   and the archive head (`.github/workflows/supermassive-e2e.yml`).
 
 The floor's history is a dated record, not a silent rewrite:
 `docs/KERNEL_COMPATIBILITY.md` carries the 5.15-era facts and the
@@ -115,7 +115,7 @@ whole control surface, and there is no second one to drift.
 
 ## Q5 — How do I verify the proof battery on my own machine?
 
-Root lane, a 6.1+ kernel, and a Wayland session:
+Root lane, a 6.6+ kernel (the floor law), and a Wayland session:
 
     ./scripts/dev/bootstrap-ebpf.sh
     cargo build --release --locked

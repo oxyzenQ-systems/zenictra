@@ -56,11 +56,15 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-masterclass-elegance-2.md](audit-night-masterclass-elegance-2.md)
+  — the second elegance session: the status report carries the
+  family shape (the kernel verdict row, the pin count, the
+  introspection hint). Before it:
+  [audit-night-masterclass-elegance-1.md](audit-night-masterclass-elegance-1.md)
+  — the nanosecond verdict proven twice, and the deps bot's address
+  leak closed. Before that:
   [audit-night-infra-1.md](audit-night-infra-1.md) — the machine
   setup estate lands: the named build shapes, the one-command
-  installer, the version manager, the parity gates. Before it:
-  [audit-night-art-master-1.md](audit-night-art-master-1.md) — the
-  master identity lands: the logo, the evidence estate, the
-  enforced freeze.
+  installer, the version manager, the parity gates.
 - [NOTES.md](NOTES.md) — the free-form working notes and the pointer
   chain between the records.

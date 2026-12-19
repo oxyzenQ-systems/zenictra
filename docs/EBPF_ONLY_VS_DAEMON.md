@@ -36,7 +36,7 @@ open.
 | No device grab, no `/dev/input` access, no udev rules | the tap reads the kernel's own `input_event` call site — the filter law, proven over all 2^32 keycodes by the Kani lane |
 | No socket to secure, no D-Bus policy to write | the pin plane is the only control surface; `ls /sys/fs/bpf/zenictra/` IS the API inventory |
 | Unprivileged control without a daemon | the SUDO_USER handover — `on`/`off`/`status` run as the user against pins root planted |
-| Kernel-side filtering (nothing leaves the kernel) | the in-kernel A-Z+F1 filter; the ring buffer is never woken for refused keys |
+| Kernel-side filtering (nothing leaves the kernel) | the in-kernel A-Z filter; the ring buffer is never woken for refused keys |
 | One boot-time verb | `attach` once, then user verbs forever — the lifecycle journey battery walks every shape live |
 
 ## 3. The Costs (each kept, none hidden)

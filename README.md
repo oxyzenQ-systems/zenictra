@@ -316,7 +316,10 @@ foreground. From there:
 
 Kernel state is inspectable with stock bpftool: the pin directory
 `/sys/fs/bpf/zenictra/` carries `tap` (program), `tap_link` (link),
-`control` (gate + player pid), `events` (ring buffer).
+`control` (gate + player pid), `events` (ring buffer), and `dropped`
+(the overflow ledger, night-masterzen-4 — the drop count the player
+polls to resync held state; `zenictra status` prints the pin count
+from the same inventory, five pins under a complete attach).
 
 ## The config
 
@@ -560,8 +563,8 @@ separable assets, and each use case below adapts one or more of them:
 - **Remote desktop / VDI** — input observability without device
   access, session-safe by construction.
 - **Security / observability tools** — kernel-side input event
-  observability (key DOWNS only, by the contract's no-text-storage
-  law) for auditing and compliance.
+  observability (letters only, press and release — never text, by
+  the contract's no-storage law) for auditing and compliance.
 - **Embedded devices** — the software-rendered overlay needs no
   font files, no toolkit, no GPU; it renders on a memfd.
 

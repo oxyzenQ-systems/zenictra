@@ -31,9 +31,10 @@ below-floor direction (an older kernel refusing every verb with the
 floor named) is enforced by the loader's own pre-flight, pinned by
 the unit tests over `kernel_floor_verdict`, and witnessed LIVE by
 night-independent-3's supermassive-e2e lane: the KVM micro-VM legs
-boot real below-floor kernels (5.15 jammy GA, 6.1 bookworm — the
-superseded floor) and assert the named refusal on each, beside the
-live legs on 6.6 mainline, 6.8 noble GA, and the archive head.
+boot real below-floor kernels (5.4 focal GA, 5.15 jammy GA, 6.1
+bookworm — the superseded floor) and assert the named refusal on
+each, beside the live legs on 6.6 mainline, 6.8 noble GA, and the
+archive head.
 
 ## The status report's support row
 
@@ -67,8 +68,8 @@ buffer as the only kernel state.
   change; the 6.1 references in the night-independent-1 records and
   the CHANGELOG are contemporaneous facts, superseded by this
   entry. The below-floor KVM witness legs the supermassive-e2e lane
-  boots (5.15 jammy GA, 6.1 bookworm) now witness the 6.6 refusal
-  live in CI.
+  boots (5.4 focal GA, 5.15 jammy GA, 6.1 bookworm) now witness the
+  6.6 refusal live in CI.
 
 ## Wayland seats
 
