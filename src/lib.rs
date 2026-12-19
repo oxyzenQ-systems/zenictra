@@ -19,7 +19,11 @@
 //!   TOML subset (the serde law), the validation bands, and the
 //!   drag-save write-back.
 //! - [`inject`] — the virtual pointer: the uinput device the
-//!   bubbles click with (tap and hold, absolute axes).
+//!   ring replays and the arrow keys ride (tap and hold, absolute
+//!   axes).
+//! - [`mtouch`] — the virtual touchscreen: the uinput multitouch
+//!   device every bubble presses with (zenictra-v3S — one touch
+//!   slot per bubble, Linux MT protocol B).
 //! - [`keys`] — the evdev letter table the player renders.
 //!
 //! The eBPF crate under ebpf/ compiles two of these modules
@@ -34,5 +38,6 @@ pub mod ebpf;
 pub mod info;
 pub mod inject;
 pub mod keys;
+pub mod mtouch;
 pub mod output;
 pub mod overlay;

@@ -1,0 +1,214 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+//! The touch lane's tests — the pure contract only. The device
+//! itself (/dev/uinput) is root-gated hardware, so the unit lane
+//! pins the protocol frames and the guard logic; the real device is
+//! the proof battery's job (the no-claims-without-proof lane — the
+//! click battery reads the touchscreen's own evdev node back).
+
+use super::*;
+
+/// Decode one encoded event back into its (type, code, value) — the
+/// assertions' eyes on the wire.
+fn decode(event: &[u8; 24]) -> (u16, u16, i32) {
+    (
+        u16::from_le_bytes([event[16], event[17]]),
+        u16::from_le_bytes([event[18], event[19]]),
+        i32::from_le_bytes([event[20], event[21], event[22], event[23]]),
+    )
+}
+
+#[test]
+fn constants_match_the_kernel_headers() {
+    // linux/input-event-codes.h — the multitouch protocol-B ABI the
+    // touchscreen writes against.
+    assert_eq!(ABS_MT_SLOT, 0x2f);
+    assert_eq!(ABS_MT_TRACKING_ID, 0x39);
+    assert_eq!(ABS_MT_POSITION_X, 0x35);
+    assert_eq!(ABS_MT_POSITION_Y, 0x36);
+    assert_eq!(BTN_TOUCH, 0x14a);
+}
+
+#[test]
+fn a_touch_down_carries_slot_identity_place_and_the_first_touch_flag() {
+    // The down frame, in protocol-B order: the slot first, the fresh
+    // tracking id, the position, and BTN_TOUCH only when the screen
+    // was empty behind the press. NO motion event rides the frame —
+    // a touch lands where it lives, and that absence is the
+    // aim-jump retirement itself.
+    let events = touch_down_events(2, 7, 724, 324, true);
+    let wire: Vec<(u16, u16, i32)> = events.iter().map(decode).collect();
+    assert_eq!(
+        wire,
+        vec![
+            (EV_ABS, ABS_MT_SLOT, 2),
+            (EV_ABS, ABS_MT_TRACKING_ID, 7),
+            (EV_ABS, ABS_MT_POSITION_X, 724),
+            (EV_ABS, ABS_MT_POSITION_Y, 324),
+            (EV_KEY, BTN_TOUCH, 1),
+        ],
+        "the down frame is slot, tracking id, position, and the first-touch flag"
+    );
+
+    // A second concurrent touch rides NO button event.
+    let mid = touch_down_events(1, 8, 384, 424, false);
+    assert!(!mid.iter().any(|e| decode(e).0 == EV_KEY));
+    // And no frame ever carries the pointer's motion axes — the
+    // wire cannot hold a swipe the protocol never wrote.
+    assert!(
+        !events
+            .iter()
+            .chain(mid.iter())
+            .any(|e| matches!(decode(e), (t, c, _) if t == EV_ABS && c < ABS_MT_SLOT)),
+        "no legacy motion axis ever rides the touch frames"
+    );
+}
+
+#[test]
+fn a_touch_lift_resets_the_identity_only() {
+    // The up frame: the slot, the inactive marker, and BTN_TOUCH only
+    // when the last touch lifts. No position rides a lift — the
+    // contact ended where it lived.
+    let events = touch_up_events(3, false);
+    let wire: Vec<(u16, u16, i32)> = events.iter().map(decode).collect();
+    assert_eq!(
+        wire,
+        vec![(EV_ABS, ABS_MT_SLOT, 3), (EV_ABS, ABS_MT_TRACKING_ID, -1),],
+        "a mid-flight lift is exactly the slot and the inactive marker"
+    );
+
+    let last = touch_up_events(3, true);
+    let wire: Vec<(u16, u16, i32)> = last.iter().map(decode).collect();
+    assert_eq!(
+        wire,
+        vec![
+            (EV_ABS, ABS_MT_SLOT, 3),
+            (EV_ABS, ABS_MT_TRACKING_ID, -1),
+            (EV_KEY, BTN_TOUCH, 0),
+        ],
+        "the last lift adds the button's 0"
+    );
+}
+
+#[test]
+fn the_btn_touch_edge_law() {
+    // BTN_TOUCH rides the first down and the last up — the phone's
+    // own discipline, pinned where no device is needed.
+    assert!(btn_touch_on_down(0));
+    assert!(!btn_touch_on_down(1));
+    assert!(!btn_touch_on_down(2));
+    assert!(btn_touch_on_lift(0));
+    assert!(!btn_touch_on_lift(1));
+    assert!(!btn_touch_on_lift(2));
+}
+
+#[test]
+fn tracking_ids_advance_and_wrap_clean() {
+    // Monotonic inside the band, and the wrap lands on 1 — never 0
+    // (a slot index lookalike), never -1 (the inactive marker).
+    assert_eq!(advance_tracking_id(0), 1);
+    assert_eq!(advance_tracking_id(1), 2);
+    assert_eq!(advance_tracking_id(TRACKING_ID_MAX - 1), TRACKING_ID_MAX);
+    assert_eq!(advance_tracking_id(TRACKING_ID_MAX), 1);
+    let mut id = 0;
+    for _ in 0..100_000 {
+        id = advance_tracking_id(id);
+        assert!((1..=TRACKING_ID_MAX).contains(&id), "id {id} left the band");
+    }
+}
+
+#[test]
+fn the_lift_all_frame_resets_every_slot_in_one_report() {
+    // The anti-tornado lift: every slot's identity reset, the
+    // button's 0 — one frame, the whole book gone.
+    let events = lift_all_events(4, true);
+    let wire: Vec<(u16, u16, i32)> = events.iter().map(decode).collect();
+    assert_eq!(
+        wire,
+        vec![
+            (EV_ABS, ABS_MT_SLOT, 0),
+            (EV_ABS, ABS_MT_TRACKING_ID, -1),
+            (EV_ABS, ABS_MT_SLOT, 1),
+            (EV_ABS, ABS_MT_TRACKING_ID, -1),
+            (EV_ABS, ABS_MT_SLOT, 2),
+            (EV_ABS, ABS_MT_TRACKING_ID, -1),
+            (EV_ABS, ABS_MT_SLOT, 3),
+            (EV_ABS, ABS_MT_TRACKING_ID, -1),
+            (EV_KEY, BTN_TOUCH, 0),
+        ],
+        "the lift-all walks every slot then lifts the button"
+    );
+    // The frame law holds at the letter-domain ceiling: 26 slots
+    // ride one report inside the writer's buffer law.
+    let worst = lift_all_events(26, true);
+    assert_eq!(worst.len(), 26 * 2 + 1);
+    assert!(worst.len() < crate::inject::MAX_FRAME_EVENTS);
+}
+
+#[test]
+fn the_device_name_rides_the_kernel_char_width() {
+    // The shared builder (the arm64 parity lane's law — C `char` is
+    // i8 on x86 and u8 on aarch64, and the name is never built as a
+    // hard-coded either).
+    let name = name_array(DEVICE_NAME).expect("the name is well under 80 bytes");
+    let bytes = DEVICE_NAME.as_bytes();
+    assert!(bytes.len() < 80, "the name keeps a NUL of room");
+    for (slot, byte) in name.iter().zip(bytes) {
+        assert_eq!(*slot as u8, *byte, "the name bytes land in order");
+    }
+    let tail = &name[bytes.len()..];
+    assert!(
+        tail.iter().all(|&c| c == 0),
+        "the name's C-string tail stays zero"
+    );
+}
+
+#[test]
+fn error_messages_name_the_fix() {
+    // The Open refusal carries the same uaccess-rule recipe the
+    // pointer lane's does — one grant, two devices.
+    let text = TouchError::Open("permission denied".to_string()).to_string();
+    assert!(
+        text.contains("uinput"),
+        "the refusal names the device: {text}"
+    );
+    assert!(
+        text.contains("udev"),
+        "the refusal names the grant lane: {text}"
+    );
+    assert!(
+        text.contains("rules.d"),
+        "the refusal names the rule path: {text}"
+    );
+
+    let text = TouchError::Setup("zero slots".to_string()).to_string();
+    assert!(
+        text.contains("virtual touchscreen"),
+        "the refusal names the touchscreen: {text}"
+    );
+}
+
+#[test]
+fn out_of_range_names_both_axes_and_slots() {
+    let e = TouchError::OutOfRange {
+        x: 5000,
+        y: 0,
+        max_x: 1919,
+        max_y: 1079,
+    }
+    .to_string();
+    assert!(e.contains("1919"), "the refusal names the x ceiling: {e}");
+    assert!(e.contains("1079"), "the refusal names the y ceiling: {e}");
+
+    let e = TouchError::SlotOutOfRange { slot: 7, slots: 3 }.to_string();
+    assert!(e.contains("7"), "the refusal names the slot: {e}");
+    assert!(
+        e.contains("2"),
+        "the refusal names the last legal slot: {e}"
+    );
+    assert!(
+        e.contains("touchscreen"),
+        "the refusal names the device: {e}"
+    );
+}

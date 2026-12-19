@@ -1,16 +1,22 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The injection lane — the virtual pointer the bubble presses with.
+//! The injection lane — the virtual pointer (the replay, arrow, and
+//! edit device).
 //!
 //! The macro engine's output half: a kernel-created virtual input
 //! device (`/dev/uinput`) that carries ABSOLUTE pointer axes plus the
-//! left button. The player opens it once per session; every observed
-//! key then becomes a real input event at the bubble's coordinates —
-//! tap mode: move, press, release; hold mode: move and press on
-//! keydown, release on keyup. No X11, no synthetic-event daemon, no
-//! `/dev/input` grabs: the device is created by the kernel, named
-//! after the tool, and lives exactly as long as the player does.
+//! left button. Since zenictra-v3S (night-cyberblade-2) the play
+//! mode's own bubble presses ride the multitouch twin
+//! ([`crate::mtouch`], one touch slot per bubble — no motion, no
+//! swipe, no aim jump); THIS device stays the pointer lane: the
+//! ring pass-through replays (a real gesture replayed with its
+//! motion), the arrow keys (the FPS walk pad), and the edit mode's
+//! own gesture surface. The player opens both devices once per
+//! session, on the same `/dev/uinput` grant, and both live exactly
+//! as long as the player does. No X11, no synthetic-event daemon, no
+//! `/dev/input` grabs: the devices are created by the kernel, named
+//! after the tool, and die with the player.
 //!
 //! ## Why absolute
 //!
@@ -160,24 +166,147 @@ impl core::fmt::Display for InjectError {
 impl std::error::Error for InjectError {}
 
 /// The device name as the kernel's own char width, the pure builder
-/// the tests pin. `uinput_user_dev`'s `name` field is `char[80]` in
-/// C, and C `char` is SIGNED on x86 but UNSIGNED on aarch64 —
-/// `libc::c_char` is that field's type on every target, so the name
-/// is never built as a hard-coded `i8` (the arm64 parity lane's
-/// live catch: the first M2 push failed to build on aarch64 with
-/// "expected `[u8; 80]`, found `[i8; 80]`").
-fn device_name_array() -> Result<[libc::c_char; 80], InjectError> {
-    let bytes = DEVICE_NAME.as_bytes();
+/// the tests pin (shared with the touchscreen twin, `mtouch.rs` —
+/// one builder, two names). `uinput_user_dev`'s `name` field is
+/// `char[80]` in C, and C `char` is SIGNED on x86 but UNSIGNED on
+/// aarch64 — `libc::c_char` is that field's type on every target,
+/// so the name is never built as a hard-coded `i8` (the arm64 parity
+/// lane's live catch: the first M2 push failed to build on aarch64
+/// with "expected `[u8; 80]`, found `[i8; 80]`").
+pub(crate) fn name_array(name: &str) -> Result<[libc::c_char; 80], InjectError> {
+    let bytes = name.as_bytes();
     if bytes.len() >= 80 {
         return Err(InjectError::Setup(
             "the device name is too long".to_string(),
         ));
     }
-    let mut name = [0 as libc::c_char; 80];
-    for (slot, byte) in name.iter_mut().zip(bytes) {
+    let mut buffer = [0 as libc::c_char; 80];
+    for (slot, byte) in buffer.iter_mut().zip(bytes) {
         *slot = *byte as libc::c_char;
     }
-    Ok(name)
+    Ok(buffer)
+}
+
+/// The pointer's own name through the shared builder (the tests'
+/// stable entry point).
+fn device_name_array() -> Result<[libc::c_char; 80], InjectError> {
+    name_array(DEVICE_NAME)
+}
+
+// The uinput primitives, shared by the pointer and the touchscreen
+// (night-cyberblade-2, the v3S split): one open, one set-bit, one
+// create, one destroy, one setup write, one event-frame write — the
+// raw syscall wire exists ONCE, and both devices' lanes wrap it in
+// their own honest error vocabulary. Every function returns the
+// operating system's own `io::Error` (already classified by the
+// syscall it failed on); the caller names the device and the fix.
+
+/// Open the uinput node for a new virtual device.
+pub(crate) fn open_node() -> Result<OwnedFd, std::io::Error> {
+    // SAFETY: a plain open(2) with O_WRONLY|O_CLOEXEC|O_NONBLOCK on
+    // the fixed uinput node (the C-string literal carries its own
+    // NUL — a `&str` pointer would not); the fd is checked before use.
+    let fd = unsafe {
+        libc::open(
+            c"/dev/uinput".as_ptr(),
+            libc::O_WRONLY | libc::O_CLOEXEC | libc::O_NONBLOCK,
+        )
+    };
+    if fd < 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    // SAFETY: the fd is valid (checked above) and owned from here.
+    Ok(unsafe { OwnedFd::from_raw_fd(fd) })
+}
+
+/// One uinput capability bit (UI_SET_* ioctl) on a setup fd.
+pub(crate) fn set_bit(fd: &OwnedFd, request: u64, bit: u64) -> Result<(), std::io::Error> {
+    // SAFETY: the UI_SET_* ioctls take the bit as the ioctl
+    // argument; the fd is the setup fd the caller owns.
+    let rc = unsafe { libc::ioctl(fd.as_raw_fd(), ioctl_request(request), bit) };
+    if rc < 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+/// Arm the setup with UI_DEV_CREATE (the device answers events only
+/// after this ioctl).
+pub(crate) fn create_device(fd: &OwnedFd) -> Result<(), std::io::Error> {
+    // SAFETY: the ioctl requests device creation on the setup fd;
+    // failure is checked and classified.
+    let rc = unsafe { libc::ioctl(fd.as_raw_fd(), ioctl_request(UI_DEV_CREATE)) };
+    if rc < 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+/// Destroy the device (UI_DEV_DESTROY) — the teardown half the
+/// `Drop` impls ride, best-effort by contract.
+pub(crate) fn destroy_device(fd: &OwnedFd) {
+    // SAFETY: the ioctl requests device destruction on the fd the
+    // caller owns; the caller closes it right after. Best-effort: a
+    // failure here means the fd died earlier, and the kernel cleans
+    // its own device when the fd closes.
+    unsafe {
+        libc::ioctl(fd.as_raw_fd(), ioctl_request(UI_DEV_DESTROY));
+    }
+}
+
+/// Write a `uinput_user_dev` setup struct over the setup fd (the
+/// classic write-based setup the kernel's oldest and most portable
+/// uinput contract arms).
+pub(crate) fn write_setup(
+    fd: &OwnedFd,
+    setup: &libc::uinput_user_dev,
+) -> Result<(), std::io::Error> {
+    // SAFETY: a plain write(2) of the setup struct over the setup
+    // fd; the byte length is the struct's own.
+    let written = unsafe {
+        libc::write(
+            fd.as_raw_fd(),
+            std::ptr::addr_of!(*setup).cast::<libc::c_void>(),
+            std::mem::size_of::<libc::uinput_user_dev>(),
+        )
+    };
+    if written < 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+/// The largest frame any lane writes, events excluding the closing
+/// SYN_REPORT (the shared writer's buffer law): the pointer's frames
+/// are three events at most; the touchscreen's lift-all carries two
+/// events per slot plus BTN_TOUCH — 26 slots (the letter domain's
+/// ceiling) top out at 54, and the law rounds to 64.
+pub(crate) const MAX_FRAME_EVENTS: usize = 64;
+
+/// Write one event frame: the events plus one SYN_REPORT closing the
+/// frame, on the created device's fd.
+pub(crate) fn write_frame(fd: &OwnedFd, events: &[[u8; 24]]) -> Result<(), std::io::Error> {
+    debug_assert!(
+        events.len() < MAX_FRAME_EVENTS,
+        "a frame of {0} events would tear the buffer law (max {MAX_FRAME_EVENTS} including the SYN_REPORT)",
+        events.len(),
+    );
+    let mut frame = [0u8; MAX_FRAME_EVENTS * 24];
+    let mut len = 0;
+    for event in events {
+        frame[len..len + 24].copy_from_slice(event);
+        len += 24;
+    }
+    frame[len..len + 24].copy_from_slice(&encode_event(EV_SYN, SYN_REPORT, 0));
+    len += 24;
+    // SAFETY: a plain write(2) of the input_events over the created
+    // device's fd; `len` counts exactly the bytes copied above.
+    let written =
+        unsafe { libc::write(fd.as_raw_fd(), frame.as_ptr().cast::<libc::c_void>(), len) };
+    if written < 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(())
 }
 
 /// One event frame's bytes — the pure encoder the tests pin. A
@@ -299,21 +428,7 @@ impl Injector {
     /// range is the aim domain — a bubble outside it is a config bug
     /// the injector refuses rather than a click the kernel clips.
     pub fn create(max_x: i32, max_y: i32) -> Result<Self, InjectError> {
-        // SAFETY: a plain open(2) with O_WRONLY|O_CLOEXEC on the fixed
-        // uinput node; the fd is checked before use.
-        let fd = unsafe {
-            libc::open(
-                c"/dev/uinput".as_ptr(),
-                libc::O_WRONLY | libc::O_CLOEXEC | libc::O_NONBLOCK,
-            )
-        };
-        if fd < 0 {
-            return Err(InjectError::Open(
-                std::io::Error::last_os_error().to_string(),
-            ));
-        }
-        // SAFETY: the fd is valid (checked above) and owned from here.
-        let fd = unsafe { OwnedFd::from_raw_fd(fd) };
+        let fd = open_node().map_err(|e| InjectError::Open(e.to_string()))?;
         let injector = Self {
             fd,
             max_x,
@@ -322,40 +437,30 @@ impl Injector {
             // press can never be a no-op motion.
             last: std::cell::Cell::new((i32::MIN, i32::MIN)),
         };
-        injector.set_bit(UI_SET_EVBIT, EV_SYN as u64)?;
-        injector.set_bit(UI_SET_EVBIT, EV_KEY as u64)?;
-        injector.set_bit(UI_SET_EVBIT, EV_ABS as u64)?;
-        injector.set_bit(UI_SET_KEYBIT, BTN_LEFT as u64)?;
+        set_bit(&injector.fd, UI_SET_EVBIT, EV_SYN as u64)
+            .map_err(|e| InjectError::Setup(e.to_string()))?;
+        set_bit(&injector.fd, UI_SET_EVBIT, EV_KEY as u64)
+            .map_err(|e| InjectError::Setup(e.to_string()))?;
+        set_bit(&injector.fd, UI_SET_EVBIT, EV_ABS as u64)
+            .map_err(|e| InjectError::Setup(e.to_string()))?;
+        set_bit(&injector.fd, UI_SET_KEYBIT, BTN_LEFT as u64)
+            .map_err(|e| InjectError::Setup(e.to_string()))?;
         // The arrow keys (the arrow-bubble lane, night-masterzen-1).
-        injector.set_bit(UI_SET_KEYBIT, KEY_UP as u64)?;
-        injector.set_bit(UI_SET_KEYBIT, KEY_DOWN as u64)?;
-        injector.set_bit(UI_SET_KEYBIT, KEY_LEFT as u64)?;
-        injector.set_bit(UI_SET_KEYBIT, KEY_RIGHT as u64)?;
-        injector.set_bit(UI_SET_ABSBIT, ABS_X as u64)?;
-        injector.set_bit(UI_SET_ABSBIT, ABS_Y as u64)?;
+        set_bit(&injector.fd, UI_SET_KEYBIT, KEY_UP as u64)
+            .map_err(|e| InjectError::Setup(e.to_string()))?;
+        set_bit(&injector.fd, UI_SET_KEYBIT, KEY_DOWN as u64)
+            .map_err(|e| InjectError::Setup(e.to_string()))?;
+        set_bit(&injector.fd, UI_SET_KEYBIT, KEY_LEFT as u64)
+            .map_err(|e| InjectError::Setup(e.to_string()))?;
+        set_bit(&injector.fd, UI_SET_KEYBIT, KEY_RIGHT as u64)
+            .map_err(|e| InjectError::Setup(e.to_string()))?;
+        set_bit(&injector.fd, UI_SET_ABSBIT, ABS_X as u64)
+            .map_err(|e| InjectError::Setup(e.to_string()))?;
+        set_bit(&injector.fd, UI_SET_ABSBIT, ABS_Y as u64)
+            .map_err(|e| InjectError::Setup(e.to_string()))?;
         injector.commit_setup(max_x, max_y)?;
-        // SAFETY: the ioctl requests device creation on the setup
-        // fd; failure is checked and classified.
-        let rc = unsafe { libc::ioctl(injector.fd.as_raw_fd(), ioctl_request(UI_DEV_CREATE)) };
-        if rc < 0 {
-            return Err(InjectError::Create(
-                std::io::Error::last_os_error().to_string(),
-            ));
-        }
+        create_device(&injector.fd).map_err(|e| InjectError::Create(e.to_string()))?;
         Ok(injector)
-    }
-
-    /// One uinput capability bit (UI_SET_* ioctl).
-    fn set_bit(&self, request: u64, bit: u64) -> Result<(), InjectError> {
-        // SAFETY: the UI_SET_* ioctls take the bit as the ioctl
-        // argument; the fd is the setup fd this struct owns.
-        let rc = unsafe { libc::ioctl(self.fd.as_raw_fd(), ioctl_request(request), bit) };
-        if rc < 0 {
-            return Err(InjectError::Setup(
-                std::io::Error::last_os_error().to_string(),
-            ));
-        }
-        Ok(())
     }
 
     /// Write the device's identity and axis ranges (the classic
@@ -388,23 +493,7 @@ impl Injector {
             absfuzz: [0; ABS_CNT],
             absflat: [0; ABS_CNT],
         };
-        // SAFETY: a plain write(2) of the setup struct over the
-        // setup fd; the byte length is the struct's own.
-        let written = unsafe {
-            libc::write(
-                self.fd.as_raw_fd(),
-                std::ptr::addr_of!(setup)
-                    .cast::<libc::uinput_user_dev>()
-                    .cast::<libc::c_void>(),
-                std::mem::size_of::<libc::uinput_user_dev>(),
-            )
-        };
-        if written < 0 {
-            return Err(InjectError::Setup(
-                std::io::Error::last_os_error().to_string(),
-            ));
-        }
-        Ok(())
+        write_setup(&self.fd, &setup).map_err(|e| InjectError::Setup(e.to_string()))
     }
 
     /// The axis range the device was created with (the session's
@@ -435,31 +524,10 @@ impl Injector {
 
     /// Write one event frame out of one or two events: the events
     /// plus one SYN_REPORT closing the frame (a 24-byte header each,
-    /// three at most — the aim frame's two axes plus the report).
+    /// three at most — the aim frame's two axes plus the report), on
+    /// the shared writer both virtual devices ride.
     fn emit_frame(&self, events: &[[u8; 24]]) -> Result<(), InjectError> {
-        let mut frame = [0u8; 72];
-        let mut len = 0;
-        for event in events {
-            frame[len..len + 24].copy_from_slice(event);
-            len += 24;
-        }
-        frame[len..len + 24].copy_from_slice(&encode_event(EV_SYN, SYN_REPORT, 0));
-        len += 24;
-        // SAFETY: a plain write(2) of the input_events over the
-        // created device's fd.
-        let written = unsafe {
-            libc::write(
-                self.fd.as_raw_fd(),
-                frame.as_ptr().cast::<libc::c_void>(),
-                len,
-            )
-        };
-        if written < 0 {
-            return Err(InjectError::Write(
-                std::io::Error::last_os_error().to_string(),
-            ));
-        }
-        Ok(())
+        write_frame(&self.fd, events).map_err(|e| InjectError::Write(e.to_string()))
     }
 
     /// The click schedule, pure — the tests pin it, and [`Injector::tap`]
@@ -606,14 +674,10 @@ impl Injector {
 
 impl Drop for Injector {
     fn drop(&mut self) {
-        // SAFETY: the ioctl requests device destruction on the fd
-        // this struct owns; the fd then closes itself (the OwnedFd
-        // field drops after this runs). Best-effort: a failure here
-        // means the fd died earlier, and the kernel cleans its own
-        // device when the fd closes.
-        unsafe {
-            libc::ioctl(self.fd.as_raw_fd(), ioctl_request(UI_DEV_DESTROY));
-        }
+        // The destroy is best-effort by the shared primitive's own
+        // contract; the fd then closes itself (the OwnedFd field
+        // drops after this runs).
+        destroy_device(&self.fd);
     }
 }
 
