@@ -126,8 +126,14 @@ jobs:
           fi
           echo "Publishing zenictra ${CARGO_VERSION} to crates.io"
 
+      - name: Check publish checkout format
+        run: python3 scripts/gates/check-package-vcs.py --check-repo
+
       - name: Package size gate (the crates.io 413 law)
         run: bash scripts/gates/check-package-size.sh
+
+      - name: Verify packaged VCS metadata
+        run: python3 scripts/gates/check-package-vcs.py
 
       - name: Idempotency probe (the registry may already hold this version)
         env:
