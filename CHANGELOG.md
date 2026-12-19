@@ -2107,5 +2107,22 @@ green, zero skips — tap lifecycle, injected letters (median latency
   record with its scope kept honest — an owner's run, not a CI
   instrument.
 
+- The landing, re-verified (2026-12-20): the tree landed as
+  `1f5d7f2` on origin/main and the battery re-ran on the exact
+  landed commit — the build.rs suite 21 green, the carrier
+  authored with the landed HEAD and matched by the gate in the
+  packaged tarball, the size gate green (383498 bytes), and both
+  registry-lane simulation lanes answering `Build:
+  local-linux-amd64-gnu (1f5d7f2)`: the clean-directory extract,
+  and the poison-path extract inside a foreign repository (no
+  foreign sha, no dirt — the repo-root law held). The CI board on
+  the landed commit: thirteen runs, all green. Surfaced and
+  recorded: the v1.0.1 tag push had refused at the OLD gate's
+  SHA-1 requirement (`found sha256`, run 50525209160) — the
+  exact refusal this lane retired — and the registry still holds
+  no 1.0.1 (404, max 1.0.0), so the tag must be re-cut on the
+  landed tree (parity already holds) or the carrier starts with
+  the next version's tag forward.
+
 See docs/audit-night-cyberblade-1.md for the full record.
 

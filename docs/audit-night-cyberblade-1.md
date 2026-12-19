@@ -157,6 +157,56 @@ scope stays honest — an owner's dated run on one host, not a
 re-runnable CI instrument; the CI battery still proves what it
 proved, and the KDE seat row is untouched.
 
+## The landing — the same session continued (2026-12-20)
+
+The tree above landed on origin/main as `1f5d7f2` (a fast-forward
+from `ed75ca6`, pushed by the owner's fresh PAT after the prior
+token expired). The owner then asked the only question that
+matters about a provenance claim: does it work, or is it a
+gimmick. The battery re-ran on the exact landed commit, and
+every row answered green:
+
+- The standalone build.rs suite: 21 rows green on the landed
+  tree, zero failures.
+- The authored carrier: `--write` authored
+  `1f5d7f2f868757e244e62add0a9a330d6d1326ef03712d3807ed52d053f2bd0e`
+  (the exact landed HEAD), `cargo package` shipped it inside the
+  tarball, the gate's default mode matched the tarball's carrier
+  to HEAD, and the size gate answered green (383498 bytes, 3
+  percent of the cap).
+- The full registry-lane simulation, both lanes. The clean
+  directory extract (the registry install shape) built and
+  answered `Build: local-linux-amd64-gnu (1f5d7f2)` — the exact
+  landed commit. The poison-path lane — the extract planted
+  inside a foreign git repository whose own HEAD awaited the
+  leak — answered the same `(1f5d7f2)`, clean: no foreign sha,
+  no dirt. The repo-root law held on the landed tree.
+- The CI board on `1f5d7f2`: thirteen runs, all completed
+  success — zero pending, zero red.
+
+The landing also surfaced two facts, recorded here because
+they decide the owner's next move:
+
+- **Why 1.0.1 never published.** The v1.0.1 tag push on
+  2026-12-19 ran the publish lane at the tag's own tree
+  (`ed75ca6`), and it refused at the OLD `--check-repo` step
+  with `Cargo VCS discovery requires a SHA-1 checkout for this
+  publish lane; found sha256` (run 50525209160) — the exact
+  requirement this session rewrote the gate to retire. The
+  registry confirms the consequence: 1.0.1 is a 404 on
+  crates.io, max_version 1.0.0. The old gate was not merely
+  inconvenient; it had already kept a real release red.
+- **The owner's move, stated plainly.** The tag sits on the
+  pre-lane tree, and a tag event runs the workflow from the
+  tag's own tree — so re-pushing v1.0.1 as-is re-runs the OLD
+  lane and refuses again. To publish 1.0.1 with its commit id:
+  re-cut the tag on the landed tree (delete and re-tag; the
+  parity law already holds, the manifest is 1.0.1), or let the
+  carrier start with the next version's tag forward. One
+  honest caveat: the `CRATES_IO_TOKEN` secret has never been
+  reached by any run so far — the old refusal sat upstream of
+  the publish step — so its presence is untested.
+
 ## What deliberately did not change
 
 - The published v1.0.0 tarball: crates.io history is immutable; the
