@@ -2056,6 +2056,60 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cyberblade-2 (2026-12-20) — zenictra-v3S, the independent-channel architecture: the virtual touchscreen
+
+The owner's Free Fire report named the single-pointer lane's
+design limit: a second bubble's press had to WALK the one pointer
+to the new bubble first, the game read the walk as a swipe, and
+the aim snapped toward the last bubble; two held bubbles were one
+gesture by law. The phone never had that problem — so zenictra now
+speaks the phone's own wire:
+
+- src/mtouch.rs — the virtual touchscreen: a kernel-created uinput
+  device speaking Linux MT protocol B (one slot per bubble, a
+  fresh tracking id per press, the position pinned at the bubble's
+  center, BTN_TOUCH on the first down and the last lift, the
+  lift-all frame for the anti-tornado resyncs). NO motion ever
+  rides the wire — a touch lands where it lives, so no swipe can
+  be read from it and the aim jump is retired by construction.
+  inject.rs refactored to shared uinput primitives: one
+  open/set-bit/create/destroy/setup-write/frame-write wire for
+  both devices, each lane keeping its own honest error vocabulary.
+- The player rides the touchscreen: every play-mode pointer bubble
+  presses its OWN slot (tap: one paced touch; hold: down on
+  keydown, lift on keyup), the one-button law and the drag walk
+  are retired for play mode (N bubbles are N simultaneous
+  touches), the arrow keys and the ring pass-through replays keep
+  the pointer device, and the edit-mode entry, the overflow resync,
+  and the exit resync all drop every active touch atomically.
+- The proof battery follows: the click battery's rows re-aimed at
+  the touchscreen's evdev node — the tap row (slot, tracking id,
+  the center position, the BTN_TOUCH pair, no motion axis), the
+  precise wait re-proven on the touch gap, the hold row, the
+  MULTITOUCH row (two simultaneous touches, each lift its own,
+  exactly one BTN_TOUCH 1 and one 0 in the stroke), and the
+  AIM-JUMP RETIREMENT row (the pointer's evdev node at zero
+  events while bubbles press). The retired rows (one-button +
+  drag walk, tap-mid-hold, grab-jitter) are documented with their
+  laws' new homes; the grab-jitter law stays alive in the pointer
+  lane's replay press.
+- Docs synced: README (the v3S play-mode contract, the proof
+  battery description, the tagline), FAQ (the touches' origin,
+  the chess answers under the multitouch law — click-click is the
+  native phone method now, the two-bubble drag retired with the
+  one-pointer lane), CREDIBILITY row 7, the glossary (v3S, the
+  multitouch law, the aim-jump retirement), QA's proof lane.
+- Verified: nine new unit rows pin the protocol frames (184
+  green total), clippy/fmt clean, and the battery's CI run owns
+  the wire proof on the real kernel. NOT proven here, said
+  plainly: the Waydroid/Android consumption of the touchscreen's
+  touches — the owner's in-game run owns that verdict (the same
+  acceptance split the pointer lane has always carried), and the
+  ARM-only game's pointer ceiling above 26 slots is the
+  consumer's law, not the wire's.
+
+See docs/audit-night-cyberblade-2.md for the full record.
+
 ### night-cyberblade-1 (2026-12-20) — the registry commit-id lane, and the Waydroid acceptance recorded
 
 - The live finding: the published v1.0.0 tarball rode crates.io

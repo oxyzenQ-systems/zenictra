@@ -32,7 +32,7 @@ being edited out of the record.
 | 4 | The ring buffer drops nothing under load | the proof battery's 60-key burst, the supermassive 500-key storm (both zero-drop rows) |
 | 5 | The kernel floor is 6.6 LTS, and below-floor kernels refuse with the floor named | `cargo test` (the pinned verdict tests), plus the KVM matrix: 5.4/5.15/6.1 legs refuse, 6.6/6.8/head legs run the full battery (.github/workflows/supermassive-e2e.yml) |
 | 6 | The observation domain is exactly A-Z press+release, nothing more | `cargo kani` (the filter-laws family proves it over all 2^32 keycodes), the unit tests, the fuzz targets |
-| 7 | A key press becomes a real click at the bubble's coordinates: tap, hold, and the one-button law, byte for byte | the click battery — pr_click.py reads zenictra-virtual-pointer's evdev node (ABS + BTN_LEFT 1 -> 0; quiet while held; last-key-out releases) |
+| 7 | A key press becomes a real touch at the bubble's coordinates: tap, hold, and the multitouch law, byte for byte (zenictra-v3S) | the click battery — pr_click.py reads zenictra-virtual-touchscreen's evdev node (ABS_MT_SLOT + tracking id + position + BTN_TOUCH 1 -> 0; quiet while held; two bubbles hold together, each lift its own) and pins the aim-jump retirement (the pointer's node stays at zero events during bubble presses) |
 | 8 | The player costs almost nothing | the resource contract session (.github/workflows/resource-contract.yml — idle CPU, sustained/burst CPU, RSS, self-exit; the RRC-VERDICT line and the JSON report artifact) |
 | 9 | The binary links no X11/xcb and embeds the tap object | the supermassive static battery (soname probe, byte probes — run with the self-test lane) |
 | 10 | No serde anywhere first-party | `./scripts/gate-keepers.sh` (section 8, the lockfile reachability walk) and `cargo deny check bans` |
@@ -53,10 +53,12 @@ being edited out of the record.
 - **The KDE KWin seat** — sway is the CI seat; KWin is the owner's
   seat. The layer-shell protocol is the shared contract; the CI
   cannot claim KWin's behavior.
-- **The compositor's consumption of the injected pointer** — the
-  click battery proves zenictra's virtual pointer EMITS the right
-  events; the desktop moving the cursor and clicking is
-  compositor-standard behavior, and the acceptance run is the
+- **The compositor's (or the Android container's) consumption of the
+  injected touch** — the
+  click battery proves zenictra's virtual devices EMIT the right
+  events (the touchscreen's MT bytes, the pointer's silence during
+  bubble presses); the container turning them into game touches is
+  container-standard behavior, and the acceptance run is the
   owner's — recorded 2026-12-19 (Waydroid + Free Fire: the
   run-sprint, fire, and jump rows,
   [audit-night-cyberblade-1.md](audit-night-cyberblade-1.md)). A

@@ -67,7 +67,7 @@ drifts between docs is a bug.
   accumulation) plus a busy spin over the last 200 us (the
   scheduler's wakeup jitter is ~a millisecond; the spin tightens
   the landing to microseconds). The click battery pins the
-  press-to-release gap within 2 ms of the schedule.
+  touch-down -> touch-lift gap within 2 ms of the schedule.
 - **the console bubble** — the ">_-" bubble
   (night-masterzen-2, movable since night-masterzen-3): reserved
   chrome, never a config bubble — no key, no binding, never
@@ -96,6 +96,27 @@ drifts between docs is a bug.
   position jitters one pixel and back before its down
   (night-masterzen-1): a no-motion button-down is the wire shape no
   human produces, and the kernel drops the no-op axis write anyway.
+  Alive on the POINTER lane (the replay press); the touch lane
+  never jitters — a touch-down with no motion is the natural
+  touchscreen shape (zenictra-v3S).
+- **zenictra-v3S, the independent-channel architecture**
+  (night-cyberblade-2) — the play mode's device split: the virtual
+  TOUCHSCREEN (a Linux multitouch device, one slot per bubble, no
+  motion ever on the wire) takes every bubble press, while the
+  virtual POINTER keeps the ring pass-through replays, the arrow
+  keys, and the edit gestures. Retired with it: the one-button law
+  and the drag walk for play mode (N bubbles are N simultaneous
+  touches), and the aim jump (a touch needs no motion frame, so no
+  swipe can be read from the wire — the owner's Free Fire law).
+- **the multitouch law** (zenictra-v3S) — every bubble owns its
+  touch slot: 'a' down + 'w' down are two simultaneous touches
+  (exactly one BTN_TOUCH 1), each keyup lifts its own slot, and
+  BTN_TOUCH 0 rides the LAST lift. The phone's own discipline.
+- **the aim-jump retirement** (zenictra-v3S) — the pointer's
+  evdev node records ZERO events while bubbles press: the old
+  single-pointer lane walked the pointer to each bubble first, and
+  a game read the walk as a swipe (the owner's Free Fire report);
+  a touch lands where it lives, so no walk exists.
 - **the gate** — the control map's enabled bit; `on` opens it,
   `off` closes it (idempotent).
 - **the observation domain** — the A-Z presses and releases, and

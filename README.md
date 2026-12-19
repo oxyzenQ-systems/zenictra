@@ -14,17 +14,18 @@
 <h1 align="center">zenictra</h1>
 
 <p align="center">
-  <strong>Kernel-level macro engine for Wayland, tapped by pure eBPF, clicked by one virtual pointer. Zero daemon. Boring and serious.</strong>
+  <strong>Kernel-level macro engine for Wayland, tapped by pure eBPF, touched by one virtual touchscreen. Zero daemon. Boring and serious.</strong>
 </p>
 
 <p align="center">
-  Macro automation for Linux on Wayland, decided in the kernel. A passive eBPF input tap hears every keystroke; a floating layer-shell field of carryable bubbles (press to select, press-and-hold to drag, a letter rebinds) turns each bound key into a click at the bubble's center through one virtual pointer. Personal tool, not a product.
+  Macro automation for Linux on Wayland, decided in the kernel. A passive eBPF input tap hears every keystroke; a floating layer-shell field of carryable bubbles (press to select, press-and-hold to drag, a letter rebinds) turns each bound key into a touch at the bubble's center on one virtual touchscreen — every bubble its own multitouch finger (zenictra-v3S). Personal tool, not a product.
 </p>
 
 <div align="center">
 
 > Press any key that owns a bubble. Let the mouse rest.
-> The kernel hears the press — one virtual pointer takes the click.
+> The kernel hears the press — one virtual touchscreen takes the touch,
+> every bubble its own finger.
 > No daemon runs between them, because none exists.
 
 </div>
@@ -69,10 +70,16 @@ The locked decisions every milestone builds against:
   bubble needs both halves; autorepeat (2) dies in the kernel
   (letters only, since the edit mode moved to the terminal lane:
   F1 goes back to the apps that own it).
-- The injection lane is ONE virtual pointer: a kernel-created uinput
-  device with absolute axes plus BTN_LEFT (the ydotool shape — the
-  only aiming that works on Wayland, where no client learns where
-  the pointer is). Writing `/dev/uinput` needs the `uinput` group:
+- The injection lane is TWO virtual devices on one grant (the v3S
+  split): the multitouch touchscreen every bubble presses with — a
+  kernel-created uinput device speaking Linux MT protocol B (one
+  slot per bubble, a fresh tracking id per press, no motion ever —
+  no swipe can be read from the wire, no aim jump), and the virtual
+  pointer — a kernel-created uinput device with absolute axes plus
+  BTN_LEFT (the ydotool shape — the only aiming that works on
+  Wayland, where no client learns where the pointer is) carrying
+  the ring pass-through replays and the arrow keys. Writing
+  `/dev/uinput` needs the `uinput` group:
   the ONE permission `on` asks of the owner's account.
 
 ## Repository layout
@@ -235,28 +242,40 @@ surface's sig verdict contract).
 file plants the default movement square and names the path), raises
 the scene — every configured bubble on one click-through layer-shell
 surface, the purple gradient at the configured opacity — creates the
-virtual pointer, opens the gate, and runs the player in the
-foreground. From there:
+virtual pointer and the virtual touchscreen (zenictra-v3S: one
+multitouch slot per bubble, the same `/dev/uinput` grant), opens the
+gate, and runs the player in the foreground. From there:
 
-- **Play mode** — press a key with a bubble, the virtual pointer
-  clicks at that bubble's coordinates. `mode = "tap"` is one click
-  per press; `mode = "hold"` presses on keydown and releases on
-  keyup (the last held key lifts the button — one virtual mouse,
-  one gesture at a time). The bubble brightens while its key is
-  down. Play mode is click-through by construction at every
+- **Play mode (zenictra-v3S, the independent-channel architecture)**
+  — press a key with a bubble, and the bubble's OWN finger lands on
+  the virtual touchscreen at that bubble's center. `mode = "tap"` is
+  one touch per press; `mode = "hold"` plants the touch on keydown
+  and lifts it on keyup — every bubble owns its multitouch slot, so N
+  held bubbles are N simultaneous, independent touches (the phone
+  shape — the old "one virtual mouse, one gesture at a time" limit
+  is retired for play mode: run and jump and fire hold together).
+  The bubble brightens while its key is
+down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
+  lives, so the game under the overlay can never read a bubble press
+  as a swipe — the aim-jump accident the single-pointer lane could
+  not escape (the owner's Free Fire report) is dead by construction,
+  and the POINTER device is never moved by a bubble press. Play mode
+  is click-through by construction at every
   bubble's CENTER and everywhere the bubbles are not; the only
   interactive pixels are the bubbles' outer RING BANDS (the edit
   gesture's lane, night-masterzen-1 — a left click that lands on a
   ring is replayed on the virtual pointer so the app below still
   receives it, and a game's pointer lock never touches the
   overlay), so a game under the bubbles
-  never loses a click to the overlay. A grab at the pointer's own
-  position jitters one pixel first (the grab-jitter law: a
-  no-motion button-down is the wire shape no human produces, and
-  it is the shape the owner's reverse chess drag stuck on). An
+  never loses a click to the overlay. A replayed grab at the
+  pointer's own position jitters one pixel first (the grab-jitter
+  law, the pointer lane's replay half: a no-motion button-down is
+  the wire shape no human produces — a touch-down needs no jitter,
+  a touchscreen has no hover). An
   ARROW bubble (`inject = "up" | "down" | "left" | "right"`,
-  night-masterzen-1) injects the real arrow key instead of a
-  click: a hold arrow rides its keydown and keyup, two held
+  night-masterzen-1) injects the real arrow key on the POINTER
+  device instead of a touch: a hold arrow rides its keydown and
+  keyup, two held
   arrows walk a diagonal, and the default movement square (W/A/S/D)
   ships with them — press-and-hold `w` and the FPS character walks
   up. The letter itself is never
@@ -375,17 +394,23 @@ measured), the scene rendering pixel-by-pixel from screenshots
 (at startup, under a press, under the edit-mode flip), a 60-key
 ring-buffer burst with zero drops, and `off` reaping the player
 through its own banner. The click battery reads the virtual
-pointer's evdev node back: a tap keydown lands ABS(coords) +
-BTN_LEFT 1 -> 0, a hold keydown presses until the keyup, and the
-one-button law holds byte for byte ('a' down + 'w' down + 'a' up
-keeps the button; 'w' up releases it); the drag walk is a pure aim
-(one down, motions, one up), a same-position grab jitters one pixel
-ahead of its down (the grab-jitter law), and an arrow bubble holds
-its real arrow key while two held arrows ride a diagonal with the
-pointer's wire untouched. The edit battery drives the edit mode
-through the real verb AND the ring gesture: three seat-level
-right-clicks on a bubble's ring enter the mode, three more save the
-session and return. Locally, on a root lane:
+TOUCHSCREEN's evdev node back (zenictra-v3S): a tap keydown lands
+ABS_MT_SLOT + a fresh tracking id + the position at the bubble's
+center + BTN_TOUCH 1 -> 0 with no motion axis anywhere on the wire,
+a hold keydown plants the touch until the keyup, and the
+MULTITOUCH law holds byte for byte ('a' down + 'w' down are two
+SIMULTANEOUS touches on their own slots with exactly one BTN_TOUCH
+1; 'a' up lifts its own slot alone, the button staying 1 until the
+last touch lifts — the phone shape, the retired one-button law's
+replacement); the AIM-JUMP RETIREMENT is pinned on the wire itself
+('a', 'w', 'q' keydowns while the pointer's evdev node records
+ZERO events — the old lane's teleport-walk that the game read as a
+swipe is gone by construction), and an arrow bubble holds its real
+arrow key on the pointer device while two held arrows ride a
+diagonal with the pointer's wire untouched. The edit battery drives
+the edit mode through the real verb AND the ring gesture: three
+seat-level right-clicks on a bubble's ring enter the mode, three
+more save the session and return. Locally, on a root lane:
 
     sudo python3 scripts/proof/nightproof.py \
         --binary target/release/zenictra --user "$(id -un)"
@@ -443,7 +468,9 @@ stay in the run log or the Security tab — never in a claim.
   the pinned control map and ring buffer, the layer-shell rendering.
 - M1 — DONE: the uinput injection lane — one virtual pointer with
   absolute axes and BTN_LEFT; the tap carries press AND release so
-  hold mode has both halves.
+  hold mode has both halves. Superseded for play mode by the v3S
+  multitouch lane (night-cyberblade-2): the pointer stays the
+  replay/arrow/edit device while the touchscreen takes the bubbles.
 - M2 — DONE: the configurable bubbles (the serde-free TOML config,
   up to 100, tap/hold modes, the purple gradient at the configured
   opacity, the arrow injects since night-masterzen-1 — the default
@@ -533,16 +560,19 @@ Three laws close the last known "stuck until a real click" lane.
 so a full ring buffer drops the event — but a lost key release
 leaked the held button forever (the desktop dragged until a real
 click). The tap now counts every drop in a ledger map the player
-polls every loop; the moment it grows, the player lifts the button
-and every held arrow in one honest resync. The ring's headroom
+polls every loop; the moment it grows, the player lifts every
+touch, and every held arrow in one honest resync (the lift-all
+frame drops every slot in one report). The ring's headroom
 grew to 64 KiB (~4000 keystrokes). **The exit resync**: every
 player exit path — Ctrl+C mid-hold, `off` mid-drag, a compositor
 death — releases everything held; the desktop never inherits a
-stuck button. **The precise wait**: the injector's pauses are
+stuck button or a held finger. **The precise wait**: the touch
+lane's pauses are
 nanosecond clock_nanosleep (TIMER_ABSTIME, no drift accumulation)
 plus a 200 µs busy-spin tail, and the click battery pins the
-press-to-release gap within 2 ms of the schedule on the kernel's
-own evdev timestamps — the shape a human drag holds, at the
+touch-down -> touch-lift gap within 2 ms of the schedule on the
+kernel's
+own evdev timestamps — the shape a human tap holds, at the
 precision the gaming lane asked for.
 
 ## What You're Actually Licensing

@@ -60,31 +60,39 @@ and modes — never key text. Verified by: the filter unit tests, the
 Kani filter-laws family (the domain proven over all 2^32 keycodes),
 and the zero-storage-shape audit records.
 
-### Where do the clicks come from?
+### Where do the touches come from?
 
-From one virtual pointer zenictra creates in the kernel
-(`/dev/uinput`, named `zenictra-virtual-pointer`): absolute axes
-plus BTN_LEFT, the ydotool shape. A key press becomes
-absolute-motion + button events at the bubble's coordinates — the
-compositor treats them like any pointer device. Writing
+From one virtual touchscreen zenictra creates in the kernel
+(`/dev/uinput`, named `zenictra-virtual-touchscreen`): a Linux
+multitouch device (MT protocol B) where every bubble owns ONE touch
+slot — a key press becomes a touch-down at the bubble's center
+(slot, fresh tracking id, position, BTN_TOUCH), the keyup becomes
+the lift, and N bubbles are N simultaneous independent touches
+(zenictra-v3S). NO motion ever rides the wire — a touch lands
+where it lives, so the game below can never read a bubble press as
+a swipe. Beside it rides the virtual pointer
+(`zenictra-virtual-pointer`, absolute axes plus BTN_LEFT — the
+ydotool shape) for the ring pass-through replays and the arrow
+keys; the two devices share one grant. Writing
 `/dev/uinput` needs the udev uaccess rule (one permission — the
 `60-zenictra-uinput.rules` grant, named in the README and in the
 injector's own refusal). Verified by: the
-click battery, which reads the virtual pointer's evdev node back
-(tap, hold, and the one-button law, byte for byte).
+click battery, which reads the touchscreen's evdev node back
+(the tap, hold, and multitouch laws, byte for byte).
 
 ### Why does KRunner appear when I press a bubble key?
 
 The click and the key are two halves, and only one of them is
 zenictra's to isolate:
 
-- The CLICK half is precise and isolated by construction: it goes
+- The TOUCH half is precise and isolated by construction: it goes
   to ONE exact pixel (the bubble's center), the overlay itself is
   click-through (an empty input region — the bubble never steals
-  its own click), and the click battery proves the exact
-  ABS_X/ABS_Y + BTN_LEFT bytes on the virtual pointer's own evdev
+  its own touch), and the click battery proves the exact
+  ABS_MT_SLOT + tracking-id + position + BTN_TOUCH bytes on the
+  virtual touchscreen's own evdev
   node. Whatever window is topmost at that pixel receives it —
-  that is correct pointer semantics.
+  that is correct touchscreen semantics.
 - The KEY half is not consumed, and by law it never will be: the
   tap is PASSIVE (no device grab, no key blocking — the RULES.md
   posture that makes "it never records text" provable). The letter
@@ -121,7 +129,7 @@ The desktop-side levers (zenictra cannot reach them, honestly):
   desktop — press the next bubble key only after focusing the next
   target, or dismiss KRunner first (Esc).
 
-Verified by: the click battery (the click half's exactness) and
+Verified by: the click battery (the touch half's exactness) and
 the filter's zero-blocking shape (the key half's passivity — the
 tap's own lane); the Plasma behavior is cited upstream, not
 reproducible in this repo's CI.
@@ -139,22 +147,29 @@ The owner's chess.com report, honestly split into its parts:
   move (or a deselect). The center-pixel law is the fix on the
   owner's side: in the edit mode, center the bubble's circle ON the
   square it must click.
-- The WIRE shape was the deeper problem, now a law: before
+- The WIRE shape was the deeper problem — until zenictra-v3S retired
+  the whole lane it lived on: before
   night-masterclass-5, a hold-bubble keydown while another hold key
   was already down wrote BTN_LEFT 1 a SECOND time — a double-down
   no human input ever produces, and game engines are the pickiest
-  readers of input shape. The drag law now makes that keydown a PURE
-  AIM (the pointer walks with the button held; the raw evdev shape
-  is one down, motions, one up), proven by the click battery's
-  whole-stroke row: exactly one press and one release on the wire.
-- The ALTERNATIVE method for game targets (the masterclass answer):
-  use the DRAG, not click-click. Set the piece bubble AND the target
-  bubble to `mode = "hold"`, then press-and-hold the piece's key,
-  press the target's key (the pointer walks there with the button
-  down), and release — a real OS-level drag stroke, the gesture
-  chess UIs (chess.com, lichess) treat as primary. One precise pixel
-  (the piece) starts the move; the drop square rides the same
-  stroke.
+  readers of input shape. The drag law then made that keydown a PURE
+  AIM (the pointer walked with the button held; the raw evdev shape
+  was one down, motions, one up). SINCE v3S (night-cyberblade-2) the
+  question is gone at the root: every bubble owns its multitouch
+  slot, so a hold key and a tap key are two touches on two slots —
+  no shared button to double-press, no walk to a second bubble. The
+  click battery's multitouch row proves the new wire: two
+  simultaneous touches, exactly one BTN_TOUCH 1 and one 0 in the
+  whole stroke.
+- THE METHOD NOW (the v3S answer): click-click is the native phone
+  method — tap the piece bubble, tap the target bubble: two
+  independent touches, the exact shape a touchscreen chess UI
+  (chess.com, lichess in phone mode) reads every day. The DRAG
+  method (hold the piece key, hold the target key — the pointer
+  walk) retired with the one-pointer lane: a touch cannot be walked
+  to another bubble's position, so two hold bubbles are now two
+  held touches, not a drag. The center-pixel law below still owns
+  the precision half.
 - The abort was chess.com's own rule: a player who stops moving
   (testing click-click that never completed a move) looks exactly
   like an abandoned game. That is the game's honest verdict on a
@@ -165,17 +180,19 @@ The owner's chess.com report, honestly split into its parts:
   the pointer's own position carries no motion of its own (the
   kernel drops a no-op axis write), so the second down arrived with
   no fresh pointermove since the drop: the exact shape a human hand
-  never produces. The grab-jitter law now precedes every
-  same-position press with a one-pixel jitter and back — two
+  never produces. The grab-jitter law still precedes every
+  same-position press on the POINTER lane (the replay half) with a
+  one-pixel jitter and back — two
   kernel-forwarded motion frames ahead of the down, the settle a
-  human hand always makes. Proven by the click battery's
-  grab-jitter row.
+  human hand always makes. The bubble half of the problem is
+  retired with v3S: a touch-down with no motion is the NATURAL
+  touchscreen shape (a phone finger lands where it taps), so the
+  touch lane never jitters and never needs to.
 
-Verified by: the click battery's one-button/drag row (the whole
-stroke on the virtual pointer's evdev node: no second press on the
-walk, the motion lands, one press and one release in total) and the
-grab-jitter row (X jitters 323 -> 324 ahead of the second down, Y's
-no-op stays dropped).
+Verified by: the multitouch row's retirement (the historical
+  one-button/drag row — the whole-stroke shape — is retired with
+  the law it pinned; the grab-jitter row stays alive in the
+  pointer lane's replay press, which the battery no longer drives).
 
 ### How do I edit bubbles without opening a terminal?
 
@@ -252,11 +269,12 @@ pointer forever. The desktop dragged until a real click reset it,
 which is exactly the reported shape. The tap still drops (it must
 never block the input path) but it COUNTS the drops in a ledger
 map now; the player polls the ledger and, the moment it grows,
-lifts the button and every held arrow in one honest resync — a
+lifts every touch and every held arrow in one honest resync (the
+lift-all frame drops every slot in one report) — a
 visible hiccup, never a stuck desktop. The ring also grew from
 16 KiB to 64 KiB (~4000 keystrokes of headroom). Second, the exit
 lane: the player exiting mid-hold (Ctrl+C with a key down, `off`
-in the middle of a drag) used to let the virtual pointer's device
+in the middle of a hold) used to let the virtual devices'
 teardown speak for itself — the exit is now a full release of
 everything held, on every exit path. If the cursor ever sticks
 again after this build, the shape is new: note what you held, what
@@ -266,7 +284,8 @@ the game did, and whether the banner printed "the tap overflowed".
 piece with the real mouse?
 
 That was the one-button law's blind side
-(night-masterzen-3). The virtual pointer carries ONE button, and
+(night-masterzen-3), closed then and retired whole by zenictra-v3S.
+The virtual pointer carried ONE button, and
 the law already made a HOLD keydown while the button was down a
 pure aim — but a TAP bubble's keydown still interleaved its full
 click, so the wire carried BTN 1 ... BTN 1 BTN 0 while the drag
@@ -274,13 +293,14 @@ held the button: the double-down a human never produces and an
 engine chokes on. The chess flow bit it exactly: hold `a` on the
 piece (down at a), tap `c` at the target (the second down) — the
 game's button state desynced and the knight stuck at `a` until a
-real click on the piece reset it. The law since: EVERY bubble
-keydown while the button is down is a pure aim — a tap keydown
-walks the pointer to its bubble and never owns the button; its
-click is impossible while the button is down. Verified by: the
-click battery's tap-mid-hold row (no BTN event on the wire while
-the drag holds the button, the aim walks, the hold's own keyup
-releases).
+real click on the piece reset it. The law since was: EVERY bubble
+keydown while the button was down was a pure aim. SINCE v3S
+(night-cyberblade-2) the shape cannot exist: the hold key and the
+tap key are two touches on two slots — the tap's touch rides beside
+the held one, no button to double-press, no walk to the target
+bubble. Verified by: the click battery's multitouch row (two
+simultaneous touches, exactly one BTN_TOUCH 1 and one 0 across
+the whole stroke).
 
 ### Why did my cursor shake until I forced `off`? (the retired
 double-click)
@@ -310,8 +330,9 @@ arrow key instead of a click. Set `inject = "up"` (or `"down"`,
 the character walks; two held arrows walk a diagonal. The default
 movement square (W/A/S/D on a fresh install) ships with the four
 arrows — hold `w` and the character walks up. Delete the `inject`
-line to get the pointer click back. The four arrow keycodes ride
-the virtual device beside the axes and the button (the kernel-side
+line to get the touch back. The four arrow keycodes ride the
+POINTER device (the v3S split: keys are the pointer's, touches are
+the touchscreen's — the kernel-side
 tap still observes LETTERS ONLY — the arrow lane is pure output,
 the privacy story is untouched). Verified by: the click battery's
 arrow rows (KEY_UP and KEY_RIGHT on the wire, held together and

@@ -93,7 +93,8 @@ filter, the estate law in `docs/RULES.md`):
   the bubble, screenshots are decoded and compared pixel-by-pixel in
   pure python (`scripts/proof/`), and the log carries the PROOF-RESULT
   rows with measured numbers (per-key latency, the ring-buffer burst,
-  the pixel facts).
+  the pixel facts, the touchscreen's multitouch bytes and the
+  aim-jump retirement).
 
 What the battery cannot prove, it says in its own docstrings:
 click-through needs a pointer, and the KDE seat stays the owner's
