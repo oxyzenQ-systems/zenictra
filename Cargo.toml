@@ -21,7 +21,7 @@
 
 [package]
 name = "zenictra"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 # One edition across the tree (the 2024 floor is Rust 1.85; the
 # pinned toolchain rides far above it). Bumps are owner-owned.
 edition = "2024"
