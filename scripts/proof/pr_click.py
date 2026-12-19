@@ -367,17 +367,48 @@ def _touch_down(
 def _touch_lift(
     events: list[tuple[int, int, int]], slot: int, from_idx: int = 0
 ) -> int | None:
-    """The touch-lift scan: the slot selector immediately followed by
-    the inactive marker (-1) — the lift frame's own adjacency. Returns
-    the marker's index, None when the slot never lifted."""
-    for i in range(from_idx, len(events) - 1):
-        if events[i] == (EV_ABS, ABS_MT_SLOT, slot) and events[i + 1] == (
-            EV_ABS,
-            ABS_MT_TRACKING_ID,
-            -1,
-        ):
-            return i + 1
+    """The touch-lift scan, protocol-B STATEFUL — the kernel's input
+    core drops a NO-OP ABS_MT_SLOT write (the slot is already
+    current), so a lift frame on the wire often carries ONLY the
+    tracking-id reset and BTN_TOUCH: the slot rides the state the
+    last forwarded slot event left (the same no-op-drop law the old
+    pointer rows pinned for the pointer's axes). The walker tracks
+    the current slot through the window (the down frame's slot
+    event, when the kernel forwarded it) and reports the -1 marker
+    that lands on `slot`; a window that never saw a slot event is
+    the repeated-tap shape — the -1 rides the state the window
+    opened with, and the rows sequence their slots so it is never
+    the wrong finger."""
+    current = None
+    for i in range(from_idx, len(events)):
+        t, c, v = events[i]
+        if (t, c) == (EV_ABS, ABS_MT_SLOT):
+            current = v
+        elif (t, c) == (EV_ABS, ABS_MT_TRACKING_ID) and v == -1:
+            if current is None or current == slot:
+                return i
     return None
+
+
+def _tap_gaps_ms(reader: "EvdevReader", events: list[tuple[int, int, int]]) -> list[int]:
+    """The tap gaps on the kernel's own stamps, tracking-id anchored:
+    on repeated taps at one coordinate the kernel's no-op axis drop
+    erases the position and slot events after the first press, so
+    ONLY the tracking id (fresh every press) and BTN_TOUCH carry the
+    rhythm — the walk pairs each live id with the -1 that follows
+    it. `events` must be a suffix of the reader's own list."""
+    offset = len(reader.events) - len(events)
+    gaps: list[int] = []
+    live: int | None = None
+    for i, (t, c, v) in enumerate(events):
+        if (t, c) != (EV_ABS, ABS_MT_TRACKING_ID):
+            continue
+        if v >= 1:
+            live = i
+        elif v == -1 and live is not None:
+            gaps.append(reader.stamps[offset + i] - reader.stamps[offset + live])
+            live = None
+    return gaps
 
 
 def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> None:
@@ -620,11 +651,19 @@ def _tap_row(ledger: Ledger, node: str) -> None:
             # law, the touch twin): the touch-down lands, the touch
             # is HELD, the lift lands. A zero-length touch is the
             # same wire shape a real button never produced; the
-            # kernel's own stamps prove the pause.
-            gap = reader.gap_ms(
-                events, (EV_ABS, ABS_MT_POSITION_Y, 324), (EV_ABS, ABS_MT_TRACKING_ID, -1)
-            )
-            if gap is None or gap < 8:
+            # kernel's own stamps prove the pause. The gap rides the
+            # tracking-id pair — the one axis that changes every
+            # press, so the no-op drop can never erase it.
+            gaps = _tap_gaps_ms(reader, events)
+            if not gaps:
+                ledger.fail_row(
+                    "the touch is paced, not instant",
+                    "the tap never produced its touch-down + lift pair — events: "
+                    f"{_summarize(events)}",
+                )
+                return
+            gap = gaps[0]
+            if gap < 8:
                 ledger.fail_row(
                     "the touch is paced, not instant",
                     f"the lift landed {gap} ms after the touch-down — a zero-length touch "
@@ -653,23 +692,24 @@ def _timing_row(ledger: Ledger, node: str) -> None:
         reader = EvdevReader(node)
         try:
             with UinputKeyboard() as keyboard:
-                gaps = []
+                gaps: list[int] = []
                 for _ in range(8):
                     start = len(reader.events)
                     keyboard.press(KEY_Q)
                     events = reader.collect(EVENT_WINDOW_S)[start:]
-                    gap = reader.gap_ms(
-                        events,
-                        (EV_ABS, ABS_MT_POSITION_Y, 324),
-                        (EV_ABS, ABS_MT_TRACKING_ID, -1),
+                    # The repeated-tap shape: after the first press the
+                    # kernel's no-op axis drop erases the slot and
+                    # position events, so the gap anchors ride the
+                    # tracking-id pair — the only rhythm axes that
+                    # always change.
+                    gaps.extend(_tap_gaps_ms(reader, events))
+                if len(gaps) < 8:
+                    ledger.fail_row(
+                        "the precise wait lands the touch gap within 2 ms",
+                        f"the taps produced {len(gaps)} touch-down + lift pairs — events: "
+                        f"{_summarize(events)}",
                     )
-                    if gap is None:
-                        ledger.fail_row(
-                            "the precise wait lands the touch gap within 2 ms",
-                            "a tap never produced its touch-down + lift pair",
-                        )
-                        return
-                    gaps.append(gap)
+                    return
             errors = [abs(g - CLICK_HOLD_MS) for g in gaps]
             worst = max(errors)
             mean = sum(errors) / len(errors)
