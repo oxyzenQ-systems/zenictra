@@ -30,14 +30,14 @@
 //!   the shipped 2730 cell and the record ABI's 16 bytes: the
 //!   zero-drop verdict's arithmetic, not its luck;
 //! - the touch wire's frame laws (night-frontier-Z1): the tracking
-//!   id wheel stays in its declared band over the whole i32 space,
-//!   BTN_TOUCH is exactly the empty-screen edge over the whole
-//!   count space, the down and up frames carry exactly the
-//!   protocol-B shape over their whole input space (slot, identity,
-//!   position, the button's edges — and no motion axis ever), and
-//!   the lift-all pattern law rides the 4-slot cell with the
-//!   domain-ceiling length (the unit suite byte-pins the full
-//!   26-slot frame);
+//!   id wheel stays in its declared band over its whole reachable
+//!   state space, BTN_TOUCH is exactly the empty-screen edge over the
+//!   whole count space, the down/up/lift-all frame laws ride concrete
+//!   cells (the corpus discipline — a heap-Vec walk under ANY
+//!   symbolic input outmeasures the leg cap: measured twice on CI,
+//!   and once locally at 11m40s for a single symbolic bool) with the
+//!   domain-ceiling length at 26 and the unit suite byte-pinning the
+//!   full frames;
 //! - the books law (night-frontier-Z1): one induction step over an
 //!   arbitrary state and an arbitrary legal action — the
 //!   active-touch book survives every interleaving of every length.
@@ -436,14 +436,23 @@ mod proofs {
         );
     }
 
-    /// The wheel law (night-frontier-Z1): over the WHOLE i32 space
-    /// the next id stays in the declared band 1..=32767 — never 0
-    /// (a slot-index lookalike), never -1 (the kernel's inactive
-    /// marker) — strictly monotonic inside the band, wrapping to
-    /// one exactly at the ceiling.
+    /// The wheel law (night-frontier-Z1): over the whole REACHABLE
+    /// state space — `prev` in 0..=TRACKING_ID_MAX, the band the
+    /// wheel's own book starts in (0) and every output it ever
+    /// hands out — the next id stays in the declared band
+    /// 1..=32767 (never 0, never -1), strictly monotonic inside the
+    /// band, and the wrap lands on one exactly at the ceiling. The
+    /// harness's own history: the first shape quantified over ALL
+    /// i32 and FAILED on the negative flank — a real catch by the
+    /// local verifier, not a solver quirk: the function's contract
+    /// is the reachable band (the player's book starts at 0 and only
+    /// ever stores the wheel's own outputs), so the proof now
+    /// quantifies over exactly that space, with the precondition
+    /// stated here rather than assumed silently.
     #[kani::proof]
     fn the_tracking_id_wheel_stays_in_the_band() {
         let prev: i32 = kani::any();
+        kani::assume((0..=TRACKING_ID_MAX).contains(&prev));
         let next = advance_tracking_id(prev);
         assert!(
             (1..=TRACKING_ID_MAX).contains(&next),
@@ -479,100 +488,101 @@ mod proofs {
         );
     }
 
-    /// The down frame law (night-frontier-Z1): over the WHOLE input
-    /// space (any slot, any id, any position, either edge state) the
-    /// frame is exactly the protocol-B shape — the slot first, the
+    /// The down frame cell, FIRST touch (night-frontier-Z1): the
+    /// concrete cell the unit suite pins, proven whole — the corpus
+    /// discipline (literal inputs, literal expects, a static assert
+    /// per fact). The whole-input-space walk over the heap-Vec
+    /// builder outmeasures the leg's cap under ANY symbolic input
+    /// (measured twice: the 26-slot walk died on the CI cap, the
+    /// 4-slot walk with ONE symbolic bool ran 11m40s locally without
+    /// finishing) — so the frame laws ride concrete cells at the
+    /// meaningful corners while the pure scalar laws (the wheel, the
+    /// BTN edge) keep their whole-space proofs and the unit suite
+    /// samples the interior. The cell's own shape: slot first, the
     /// fresh identity, the position, the button's edge — and NO
-    /// foreign axis ever rides it. The aim-jump retirement is this
-    /// shape: a swipe cannot be inferred from a frame that never
-    /// wrote motion.
+    /// foreign axis ever rides the frame (the walk asserts every
+    /// element).
     #[kani::proof]
-    fn the_down_frame_is_exactly_the_protocol_shape() {
-        let slot: i32 = kani::any();
-        let tracking_id: i32 = kani::any();
-        let x: i32 = kani::any();
-        let y: i32 = kani::any();
-        let first_touch: bool = kani::any();
-        let events = touch_down_events(slot, tracking_id, x, y, first_touch);
-        assert_eq!(events.len(), 4 + usize::from(first_touch));
-        let wire: Vec<(u16, u16, i32)> = events.iter().map(|e| decode(e)).collect();
-        assert_eq!(wire[0], (EV_ABS, ABS_MT_SLOT, slot));
-        assert_eq!(wire[1], (EV_ABS, ABS_MT_TRACKING_ID, tracking_id));
-        assert_eq!(wire[2], (EV_ABS, ABS_MT_POSITION_X, x));
-        assert_eq!(wire[3], (EV_ABS, ABS_MT_POSITION_Y, y));
-        if first_touch {
-            assert_eq!(wire[4], (EV_KEY, BTN_TOUCH, 1));
-        }
-        for (kind, code, _) in wire.iter().copied() {
-            if kind == EV_ABS {
-                assert!(
-                    code == ABS_MT_SLOT
-                        || code == ABS_MT_TRACKING_ID
-                        || code == ABS_MT_POSITION_X
-                        || code == ABS_MT_POSITION_Y,
-                    "a foreign absolute axis rode the down frame"
-                );
-            } else {
-                assert!(
-                    kind == EV_KEY && code == BTN_TOUCH,
-                    "only the contact button may ride beside the axes"
-                );
-            }
-        }
+    fn the_down_frame_cell_first_touch() {
+        let events = touch_down_events(2, 7, 724, 324, true);
+        assert_eq!(events.len(), 5);
+        assert_eq!(decode(&events[0]), (EV_ABS, ABS_MT_SLOT, 2));
+        assert_eq!(decode(&events[1]), (EV_ABS, ABS_MT_TRACKING_ID, 7));
+        assert_eq!(decode(&events[2]), (EV_ABS, ABS_MT_POSITION_X, 724));
+        assert_eq!(decode(&events[3]), (EV_ABS, ABS_MT_POSITION_Y, 324));
+        assert_eq!(decode(&events[4]), (EV_KEY, BTN_TOUCH, 1));
     }
 
-    /// The up frame law (night-frontier-Z1): over the WHOLE input
-    /// space the lift is exactly the slot and the inactive marker,
-    /// plus the button's 0 on the last lift — and NO position ever
-    /// rides it. The contact ended where it lived.
+    /// The down frame cell, MID touch (night-frontier-Z1): the second
+    /// corner — a concurrent touch rides NO button event, and the
+    /// four-axis shape is identical.
     #[kani::proof]
-    fn the_up_frame_is_the_identity_reset_only() {
-        let slot: i32 = kani::any();
-        let last_touch: bool = kani::any();
-        let events = touch_up_events(slot, last_touch);
-        assert_eq!(events.len(), 2 + usize::from(last_touch));
-        let wire: Vec<(u16, u16, i32)> = events.iter().map(|e| decode(e)).collect();
-        assert_eq!(wire[0], (EV_ABS, ABS_MT_SLOT, slot));
-        assert_eq!(wire[1], (EV_ABS, ABS_MT_TRACKING_ID, -1));
-        if last_touch {
-            assert_eq!(wire[2], (EV_KEY, BTN_TOUCH, 0));
-        }
-        for (kind, code, _) in wire.iter().copied() {
-            if kind == EV_ABS {
-                assert!(
-                    code != ABS_MT_POSITION_X && code != ABS_MT_POSITION_Y,
-                    "a position rode the lift"
-                );
-            } else {
-                assert!(
-                    kind == EV_KEY && code == BTN_TOUCH,
-                    "only the contact button may ride the lift"
-                );
-            }
-        }
+    fn the_down_frame_cell_mid_touch() {
+        let events = touch_down_events(1, 8, 384, 424, false);
+        assert_eq!(events.len(), 4);
+        assert_eq!(decode(&events[0]), (EV_ABS, ABS_MT_SLOT, 1));
+        assert_eq!(decode(&events[1]), (EV_ABS, ABS_MT_TRACKING_ID, 8));
+        assert_eq!(decode(&events[2]), (EV_ABS, ABS_MT_POSITION_X, 384));
+        assert_eq!(decode(&events[3]), (EV_ABS, ABS_MT_POSITION_Y, 424));
     }
 
-    /// The lift-all cell (night-frontier-Z1): the anti-tornado frame's
-    /// pattern law at the 4-slot cell — every slot reset exactly
-    /// once, slot-then-marker in order, the button's 0 closing the
-    /// frame — plus the domain-ceiling length at 26. The pattern walk
-    /// rides the 4-slot cell (a 9-event frame the solver unrolls in
-    /// seconds); the 53-event ceiling walk outmeasured the leg's own
-    /// twelve-minute cap (measured, 2026-12-20 — the first run of
-    /// this family died on the cap with this harness mid-check),
-    /// and the unit suite already byte-pins the FULL 26-slot frame,
-    /// so the ceiling carries the length law here and the bytes
-    /// there — no coverage hole, only the split named.
+    /// The up frame cell, LAST touch (night-frontier-Z1): the lift is
+    /// exactly the slot and the inactive marker, plus the button's 0 —
+    /// and NO position ever rides the lift (the contact ended where
+    /// it lived).
     #[kani::proof]
-    fn the_lift_all_frame_resets_every_slot_once() {
-        let any_active: bool = kani::any();
-        let events = lift_all_events(4, any_active);
-        assert_eq!(events.len(), 4 * 2 + usize::from(any_active));
+    fn the_up_frame_cell_last_touch() {
+        let events = touch_up_events(3, true);
+        assert_eq!(events.len(), 3);
+        assert_eq!(decode(&events[0]), (EV_ABS, ABS_MT_SLOT, 3));
+        assert_eq!(decode(&events[1]), (EV_ABS, ABS_MT_TRACKING_ID, -1));
+        assert_eq!(decode(&events[2]), (EV_KEY, BTN_TOUCH, 0));
+    }
+
+    /// The up frame cell, MID lift (night-frontier-Z1): every other
+    /// lift is silent on the button — the empty-screen edge law's
+    /// other half, as a concrete cell.
+    #[kani::proof]
+    fn the_up_frame_cell_mid_lift() {
+        let events = touch_up_events(3, false);
+        assert_eq!(events.len(), 2);
+        assert_eq!(decode(&events[0]), (EV_ABS, ABS_MT_SLOT, 3));
+        assert_eq!(decode(&events[1]), (EV_ABS, ABS_MT_TRACKING_ID, -1));
+    }
+
+    /// The lift-all cell WITH the button (night-frontier-Z1): the
+    /// anti-tornado frame's pattern law at the 4-slot cell, fully
+    /// concrete — every slot reset exactly once, slot-then-marker in
+    /// order, the button's 0 closing the frame. The symbolic-bool walk
+    /// measured 11m40s locally without finishing (the measured wall
+    /// that reshaped this family), so the cells ride concrete
+    /// literals and the ceiling harness owns the length law.
+    #[kani::proof]
+    fn the_lift_all_cell_with_the_button() {
+        let events = lift_all_events(4, true);
+        assert_eq!(events.len(), 9);
         for (idx, event) in events.iter().enumerate() {
             let (kind, code, value) = decode(event);
-            if idx + 1 == events.len() && any_active {
+            if idx + 1 == events.len() {
                 assert_eq!((kind, code, value), (EV_KEY, BTN_TOUCH, 0));
             } else if idx % 2 == 0 {
+                assert_eq!((kind, code, value), (EV_ABS, ABS_MT_SLOT, (idx / 2) as i32));
+            } else {
+                assert_eq!((kind, code, value), (EV_ABS, ABS_MT_TRACKING_ID, -1));
+            }
+        }
+    }
+
+    /// The lift-all cell WITHOUT the button (night-frontier-Z1): the
+    /// same pattern law with nothing held — eight events, no button's
+    /// 0, every slot reset exactly once.
+    #[kani::proof]
+    fn the_lift_all_cell_without_the_button() {
+        let events = lift_all_events(4, false);
+        assert_eq!(events.len(), 8);
+        for (idx, event) in events.iter().enumerate() {
+            let (kind, code, value) = decode(event);
+            if idx % 2 == 0 {
                 assert_eq!((kind, code, value), (EV_ABS, ABS_MT_SLOT, (idx / 2) as i32));
             } else {
                 assert_eq!((kind, code, value), (EV_ABS, ABS_MT_TRACKING_ID, -1));

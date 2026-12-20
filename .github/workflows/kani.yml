@@ -4,7 +4,7 @@
 #
 # Dragon Guard - Kani (night-independent-3): the proven-laws lane.
 # The bounded-model-checking verifier compiles the pure law harnesses
-# in src/ebpf/kani_proofs.rs - thirty-three of them across the matrix's
+# in src/ebpf/kani_proofs.rs - thirty-six of them across the matrix's
 # eight legs - and proves each invariant, not a sampled slice of it.
 # Unit tests sample; this lane quantifies or, where the law is a
 # concrete boundary cell, it proves the cell whole: the floor corpus
@@ -159,9 +159,12 @@ jobs:
             args: >-
               --harness ebpf::kani_proofs::proofs::the_tracking_id_wheel_stays_in_the_band
               --harness ebpf::kani_proofs::proofs::btn_touch_is_exactly_the_empty_screen_edge
-              --harness ebpf::kani_proofs::proofs::the_down_frame_is_exactly_the_protocol_shape
-              --harness ebpf::kani_proofs::proofs::the_up_frame_is_the_identity_reset_only
-              --harness ebpf::kani_proofs::proofs::the_lift_all_frame_resets_every_slot_once
+              --harness ebpf::kani_proofs::proofs::the_down_frame_cell_first_touch
+              --harness ebpf::kani_proofs::proofs::the_down_frame_cell_mid_touch
+              --harness ebpf::kani_proofs::proofs::the_up_frame_cell_last_touch
+              --harness ebpf::kani_proofs::proofs::the_up_frame_cell_mid_lift
+              --harness ebpf::kani_proofs::proofs::the_lift_all_cell_with_the_button
+              --harness ebpf::kani_proofs::proofs::the_lift_all_cell_without_the_button
               --harness ebpf::kani_proofs::proofs::the_lift_all_frame_holds_the_domain_ceiling
           - name: touch-books-law (the interleaving induction family, night-frontier-Z1)
             args: >-

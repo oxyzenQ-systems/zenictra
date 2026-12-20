@@ -62,17 +62,22 @@ instruments that can fail:
    Instruments: the tap battery's budget rows in the supermassive
    full lane (runner, arm64, and the KVM legs alike).
 3. **The touch wire machine-checked** — the MT protocol B laws the
-   proof battery pins byte-for-byte are now proven whole-space: the
-   tracking-id wheel stays in its declared band over the whole i32
-   space; BTN_TOUCH is exactly the empty-screen edge over the whole
-   count space; the down and up frames carry exactly the protocol
-   shape over their whole input space (and no motion axis ever —
-   the aim-jump retirement as an invariant, not a test); the
-   lift-all pattern law rides the 4-slot cell with the domain-ceiling
-   length (the unit suite byte-pins the full 26-slot frame); and the
-   books law rides an induction step — one arbitrary state, one
-   arbitrary legal action, the invariant preserved — which owns
-   every interleaving of every length. Instruments: the Kani lane's
+   proof battery pins byte-for-byte are now proven with the shapes
+   the solver can walk honestly: the tracking-id wheel stays in its
+   band over its whole REACHABLE state space (the local verifier
+   caught the first shape quantifying outside the function's real
+   contract on the negative flank — a genuine catch, fixed with the
+   precondition stated); BTN_TOUCH is exactly the empty-screen edge
+   over the whole count space; the down/up/lift-all frame laws ride
+   concrete cells (the corpus discipline — a heap-Vec walk under ANY
+   symbolic input outmeasures the twelve-minute cap: measured twice
+   on CI, and once locally at 11m40s for a single symbolic bool)
+   with the domain-ceiling length at 26 and the unit suite
+   byte-pinning the full frames; and the books law rides an
+   induction step — one arbitrary state, one arbitrary legal
+   action, the invariant preserved — which owns every interleaving
+   of every length. All fourteen of the new harnesses PROVED
+   locally (1m57s) on the installed verifier before the push. Instruments: the Kani lane's
    `touch-frame-laws` and `touch-books-law` families
    (.github/workflows/kani.yml), plus the unit suite's cells.
 

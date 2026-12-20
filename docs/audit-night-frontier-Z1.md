@@ -87,28 +87,36 @@ text.
 ## C — the touch wire machine-checked
 
 The click battery pins the v3S wire byte-for-byte; the Kani lane now
-proves the wire's laws whole-space (seven harnesses across the
-frame and books families):
+proves the wire's laws in the shapes the solver can walk honestly
+(fourteen harnesses across the three new families, all PROVED locally
+in 1m57s on the installed verifier before the push):
 
-- `the_tracking_id_wheel_stays_in_the_band` — whole i32 space: the
-  next id is always in 1..=32767 (never 0, never the inactive
-  marker), strictly monotonic inside the band, wrapping to one.
+- `the_tracking_id_wheel_stays_in_the_band` — the whole REACHABLE
+  state space (prev in 0..=32767, the band the wheel's own book
+  starts in and every output it ever hands out): the next id is
+  always in 1..=32767 (never 0, never the inactive marker),
+  strictly monotonic inside the band, wrapping to one. The
+  harness's own history is a catch: the first shape quantified over
+  ALL i32 and FAILED on the negative flank — a genuine verifier
+  catch by the LOCAL run, not a solver quirk (a negative `prev` is
+  outside the function's contract — the wheel never receives one) —
+  fixed with the precondition assumed and stated in the harness
+  doc.
 - `btn_touch_is_exactly_the_empty_screen_edge` — whole count space:
   the button rides the first touch down and the last touch up, and
   nothing between.
-- `the_down_frame_is_exactly_the_protocol_shape` — whole input space:
-  slot first, fresh identity, position, the button's edge — and NO
-  foreign absolute axis ever (the aim-jump retirement as an
-  invariant).
-- `the_up_frame_is_the_identity_reset_only` — whole input space: the
-  lift is the slot and the inactive marker, the button's 0 on the
-  last lift, and NO position ever.
-- `the_lift_all_frame_resets_every_slot_once` — the pattern law at
-  the 4-slot cell (a 9-event frame the solver unrolls in seconds)
-  plus `the_lift_all_frame_holds_the_domain_ceiling` — the 26-slot
-  length law; the unit suite byte-pins the FULL 26-slot frame, so
-  the split is named, not a coverage hole (the 53-event walk
-  outmeasured the leg's own cap — measured, below).
+- The frame laws ride CONCRETE CELLS (the corpus discipline — see
+  the fourth catch below for the measurement that reshaped them):
+  `the_down_frame_cell_first_touch` / `_mid_touch` (slot first, fresh
+  identity, position, the button's edge — no foreign axis ever,
+  every element asserted), `the_up_frame_cell_last_touch` /
+  `_mid_lift` (the lift is the slot and the inactive marker, the
+  button's 0 on the last lift, and NO position ever),
+  `the_lift_all_cell_with_the_button` / `_without_the_button` (the
+  anti-tornado pattern walk at the 4-slot cell), and
+  `the_lift_all_frame_holds_the_domain_ceiling` (the 26-slot length
+  law; the unit suite byte-pins the FULL 26-slot frame — the split
+  is named, not a coverage hole).
 - `the_books_survive_every_legal_interleaving` — the deepest cut: one
   induction step over an arbitrary state (the active count equals
   the held count, the wheel in band) and an arbitrary legal action
@@ -160,13 +168,17 @@ local verification, and it ran to completion:
 - the wholesale `gate-keepers.sh`: ALL sections green, including
   the prebuilt parity gate and the version-mirror battery.
 
-What stays CI-carried (the honest remainder): the Kani proofs
-themselves (the verifier is not installed here — the nine new
-harnesses prove on the kani lane's eight legs), the proof battery,
+What stays CI-carried (the honest remainder): the proof battery
 and both supermassive lanes (the budget rows and the construction
-row burn on real kernels with real seats). The board is watched to
-green before this record closes; any red is fixed in the open —
-and two were, then a third in the open loop:
+row burn on real kernels with real seats) — the Kani proofs
+themselves now run locally too: the verifier was installed mid-
+session through the same crates.io lane the CI action drives
+(kani-verifier 0.68.0), the walls were measured here (below), and
+all fourteen new harnesses PROVED locally in 1m57s before the
+final push; the CI legs remain the authoritative re-run on clean
+checkouts. The board is watched to green before this record closes;
+any red is fixed in the open —
+and two were, then a third, then a fourth, each in the open loop:
 
 - the kani lane's first run went red on a genuine blind spot of
   this posture (a parse error inside cfg(kani) code — an `as usize
@@ -207,6 +219,22 @@ and two were, then a third in the open loop:
   keeps byte-pinning the full 26-slot frame. The claim shape in
   every doc now states the windows, never the theoretical
   cross-product.
+- the fourth catch closed the loop the honest way: the verifier
+  itself was installed locally (kani-verifier 0.68.0 through the
+  crates.io lane, the same install the CI action drives), and the
+  wall was MEASURED here — the 4-slot lift-all cell with a SINGLE
+  symbolic bool ran 11m40s without finishing (CBMC alive at the
+  kill), while its fully-concrete twins and the whole reshaped
+  family proved in seconds — so the frame laws now ride CONCRETE
+  CELLS (the floor-corpus discipline: literal inputs, literal
+  expects), the run also caught a REAL harness bug before the CI
+  could: the wheel harness quantified over all i32 and failed on
+  the negative flank — a state the wheel never receives — fixed
+  with the reachable-band precondition stated in the harness doc.
+  All fourteen new harnesses then PROVED locally in 1m57s before
+  the push. The local posture now carries the verifier itself,
+  closing the session's own named blind spot ("the verifier is not
+  installed here" was true for two catches too long).
 
 ## The docs synced
 

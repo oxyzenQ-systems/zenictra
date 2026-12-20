@@ -2159,7 +2159,18 @@ surface, the kernel state, or the version:
   rides the 4-slot cell with the domain-ceiling length, and the unit
   suite keeps byte-pinning the full 26-slot frame. Every doc's claim
   shape now states the windows, never the theoretical
-  cross-product.
+  cross-product. The fourth catch closed the loop the honest way:
+  the verifier itself was installed locally (kani-verifier 0.68.0
+  through the crates.io lane the CI action drives), the wall was
+  MEASURED here — the 4-slot lift-all cell with a single symbolic
+  bool ran 11m40s without finishing while its fully-concrete twins
+  proved in seconds — so the frame laws ride concrete cells now
+  (the floor-corpus discipline), and the local run caught a REAL
+  harness bug before CI could: the wheel harness quantified over
+  all i32 and failed on the negative flank, a state the wheel
+  never receives — fixed with the reachable-band precondition
+  stated in the harness doc. All fourteen new harnesses PROVED
+  locally in 1m57s before the push.
 
 See docs/audit-night-frontier-Z1.md for the full record.
 
