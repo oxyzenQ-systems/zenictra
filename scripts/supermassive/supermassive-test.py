@@ -24,7 +24,12 @@ Python engine, two lanes.
                                 strace instrument, night-frontier-Z2),
                                 the bubble render metrics (dirty cells,
                                 density, entropy, cadence), the 500-key
-                                storm with the lifecycle churn, the idle
+                                storm with the lifecycle churn, the
+                                input churn around the tap and — on
+                                the guest legs only — the ACPI S3
+                                freeze/thaw under the tap (the
+                                environment survival,
+                                night-frontier-Z3), the idle
                                 witness, and the no-residue drain.
 
 Every probe lands on one ledger; the ledger prints a human row and
@@ -83,6 +88,7 @@ from sm_report import Ledger, Step  # noqa: E402
 from sm_seat import Seat  # noqa: E402
 from sm_static import battery as static_battery  # noqa: E402
 from sm_storm import battery as storm_battery  # noqa: E402
+from sm_survival import hotplug_battery, suspend_battery  # noqa: E402
 from sm_tap import battery as tap_battery  # noqa: E402
 
 GUEST_USER = "zed"
@@ -396,6 +402,15 @@ def full(binary: str, user: str) -> int:
             bubble_battery(ledger, binary, user, runtime_dir, display,
                            "/tmp/zenmass-shots", injector)
             storm_battery(ledger, binary, user, runtime_dir, display, injector)
+            # The environment survival (night-frontier-Z3): input
+            # devices churn around the tap (a second keyboard's
+            # plug/unplug rounds, and one destroyed mid-press), and
+            # — on the guest legs, where the init arms
+            # ZENMASS_SUSPEND — one REAL ACPI S3 freeze/thaw with a
+            # hold carried across it. The runner lane carries the
+            # hotplug rows live and the suspend row's named note.
+            hotplug_battery(ledger, binary, seat.env_for(), injector)
+            suspend_battery(ledger, binary, user, seat.env_for(), injector)
 
         # The idle witness on a fresh player: spawn, park, sample, drain.
         player = subprocess.Popen(

@@ -76,6 +76,23 @@ drifts between docs is a bug.
   band (1000) is the fail line, stated as a band, never a law.
   Instruments: the tap battery's verifier rows (sm_tap.py), riding
   the runner lane and every full-battery KVM leg.
+- **the environment survival** (night-frontier-Z3) — the two
+  environment claims, instrumented: the tap is hotplug-safe
+  (input devices churn around it — plug/unplug rounds and a
+  keyboard destroyed mid-press — and the delivery stays whole,
+  every letter counted, the dropped ledger at zero) and
+  suspend-safe on the kernel's own S3 path (a REAL ACPI
+  freeze/thaw with an RTC alarm wake, a held touch carried across
+  it, and the pins the SAME objects after the thaw — the object
+  ids read from the pins' own fdinfo — with the post-thaw letter
+  arriving and the held touch lifting on the wire). The suspend
+  row rides the KVM legs only, armed by the guest's own init
+  after the kernel's power surface proves out (ZENMASS_SUSPEND);
+  the runner lane carries the named note instead — a CI
+  hypervisor nobody owns is nobody's to freeze. Instruments: the
+  survival battery (sm_survival.py), the guest's S3 gate
+  (zenictra-init.sh), and the local dry-run's controls
+  (scripts/dev/dryrun-survival.py).
 - **the handover** — the SUDO_USER contract: attach runs as root and
   leaves the pins readable by the invoking user, so `on`/`off`/
   `status` run unprivileged.

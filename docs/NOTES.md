@@ -75,6 +75,11 @@ lifecycle pinned exact (K = 3, under the stock strace) and the
 verifier's admission cost pinned per kernel leg (the fdinfo
 verified_insns row, the LTS-drift signal) — is recorded in
 [audit-night-frontier-Z2.md](audit-night-frontier-Z2.md); the
+environment-survival pass — "hotplug-safe and suspend-safe"
+instrumented (the input churn around the tap, and the REAL ACPI
+S3 freeze/thaw with a held touch carried across it on the KVM
+legs) — is recorded in
+[audit-night-frontier-Z3.md](audit-night-frontier-Z3.md); the
 estate's depth inventory (landed, deferred, refused for good) lives
 in [INNOVATIONS.md](INNOVATIONS.md); the living laws are
 [RULES.md](RULES.md) and

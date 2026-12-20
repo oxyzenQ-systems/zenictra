@@ -162,6 +162,30 @@ mount_bpffs() {
         fi
 }
 
+arm_suspend_row() {
+        # The survival battery's S3 gate (night-frontier-Z3): the
+        # freeze/thaw row runs ONLY where the guest owns its own
+        # power plane — the micro-VM legs, never a CI hypervisor
+        # nobody controls. The init is the gate's authority: it
+        # arms ZENMASS_SUSPEND only when the kernel's own power
+        # surface carries a real S3 (the mem state listed AND an
+        # RTC wake alarm — the battery's own wake source). A leg
+        # without the surface stays unarmed and the row rides the
+        # named note instead; the gate probing BEFORE the battery
+        # is what makes the row's post-freeze probe a verdict: an
+        # armed leg whose surface then vanishes is a red
+        # contradiction, never a quiet skip.
+        local state="/sys/power/state" wakealarm="/sys/class/rtc/rtc0/wakealarm"
+        if grep -qw mem "$state" 2>/dev/null \
+                && [ -w "$wakealarm" ]; then
+                export ZENMASS_SUSPEND=1
+                note "the S3 surface arms the suspend row" "PASS"
+        else
+                note "the S3 surface arms the suspend row" \
+                        "FAIL (no mem state or no RTC wake alarm on this leg — the row rides the named note)"
+        fi
+}
+
 install_payload() {
         # The install step: the payload lands at /usr/bin/zenictra the
         # way a release tarball lands it, the guest's own disk owning
@@ -237,10 +261,17 @@ main() {
         local release; release="$(kernel_release)"
         if meets_floor "$release"; then
                 note "kernel ${release} rides the FULL battery" "PASS"
+                # The S3 gate rides the FULL lane only: the
+                # below-floor refusal walk never spawns a player,
+                # so the suspend row has nothing to survive.
+                arm_suspend_row
                 # The full chaos: the engine's own MASS rows ride the
                 # serial console under the same contract. The battery
                 # owns the seat, the metrics, the storm, and the
-                # drain; its rc is the init's rc.
+                # drain; its rc is the init's rc. ZENMASS_SUSPEND
+                # rides the environment through the .sh door (the
+                # export above is this shell's own; supermassive-
+                # test.sh execs python3 with it inherited).
                 /opt/zenictra/scripts/supermassive/supermassive-test.sh \
                         --full --binary /usr/bin/zenictra --user zed
                 local engine_rc=$?

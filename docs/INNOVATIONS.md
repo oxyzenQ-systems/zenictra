@@ -24,6 +24,71 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z3 (2026-12-20) — the environment-survival pass
+
+The owner approved the out-hunt's finding: the README's licensing
+claim "hotplug-safe and suspend-safe" rode architectural
+reasoning with no instrument behind it — the one claim in the
+tree that violated the estate's own no-claims-without-proof law,
+sitting in the section a license buyer reads first. Both words
+now carry instruments that can fail, riding the existing
+supermassive lanes with no new verb, no new flag, no new kernel
+state, no version bump:
+
+1. **The input churn rows** (every seat: the runner lane and
+   every full-battery KVM leg) — a second keyboard plugs in,
+   types, and unplugs in rounds around the tap, and one keyboard
+   is destroyed mid-press (the yanked-dongle shape: a keydown
+   whose release never exists). The rows pin, empirically: the
+   surviving keyboard's letter arrives after every churn round,
+   the churn's own letter is counted in the reader (the whole
+   story, both directions — the ring is FIFO, the count is the
+   witness), the destroyed keyboard's press arrived exactly once
+   with its missing release changing nothing, and the dropped
+   ledger brackets the whole churn at zero. The tap's
+   ahead-of-every-device posture (fentry on input_event itself)
+   stops being an argument and becomes a measured fact.
+   Instruments: the survival battery
+   (scripts/supermassive/sm_survival.py, hotplug_battery), riding
+   the runner lane and the KVM guests' rootfs.
+2. **The suspend row** (the KVM legs only, the ZENMASS_SUSPEND
+   gate) — one REAL ACPI S3 suspend-to-memory with an RTC alarm
+   wake, performed by the guest itself on the q35 machine the e2e
+   lane boots: the init arms the flag only after the kernel's own
+   power surface proves out (the mem state listed AND an RTC wake
+   alarm present), the battery arms the alarm, writes
+   /sys/power/state, and the write blocks through the freeze —
+   the monotonic clock's jump is the sleep's own proof (a no-op
+   write returns instantly with the clock standing; the
+   classifier refuses it). Across the freeze rides a HELD touch
+   (the hold row's own planted config), and after the thaw four
+   claims pin: the pin plane's object ids are the SAME objects
+   (map_id/prog_id read from the pins' own fdinfo through
+   bpf(BPF_OBJ_GET) — the sm_tap verifier row's own lane; a
+   re-created object would carry a new id and the row names it),
+   the delivery survives (a post-thaw letter arrives — the ring
+   buffer's wakeup and the player's loop both carried), the held
+   touch lifts on the wire (the post-thaw keyup's BTN_TOUCH 0
+   edge, read raw from the touchscreen's evdev node — no stuck
+   finger survives the resume), and the dropped ledger never
+   grew. The runner lane never suspends a hypervisor it does not
+   own: the row rides a named NOTE there (printed, never
+   counted), and the guest legs carry the verdicts.
+   Instruments: the survival battery (suspend_battery), the
+   guest's S3 gate (scripts/ci/zenictra-init.sh arm_suspend_row),
+   and the local dry-run's controls
+   (scripts/dev/dryrun-survival.py: the S3 classifier over a fake
+   sysfs tree — thawed, absent, refused-with-reason, the no-op
+   write caught — plus the dropped row's three arithmetics and
+   the id-drift comparison).
+
+Honest limits, stated in the audit record: the row proves the
+GUEST's S3 path (the kernel's own suspend/resume under the tap),
+not physical-hardware firmware; and it proves the tap and the
+player survive, not the compositor's internal resume state
+machine. Full session record:
+[audit-night-frontier-Z3.md](audit-night-frontier-Z3.md).
+
 ### night-frontier-Z2 (2026-12-21) — the countable-precision pass
 
 The owner approved the vault's two remaining deferred moves; both

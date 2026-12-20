@@ -2056,6 +2056,79 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z3 (2026-12-20) — the environment-survival pass: "hotplug-safe and suspend-safe" instrumented
+
+The owner approved the out-hunt's single finding: the README's
+licensing claim "hotplug-safe and suspend-safe" was the tree's one
+claim without an instrument — architecture's word, sitting in the
+section a license buyer reads first. Both words now carry
+instruments that can fail; none grows the CLI surface, the kernel
+state, or the version:
+
+- The input churn rows (every seat): a new battery module
+  (scripts/supermassive/sm_survival.py, hotplug_battery) drives a
+  second keyboard through ten plug/unplug rounds around the live
+  tap and destroys one keyboard mid-press (the yanked-dongle
+  shape — a keydown whose release never exists). The rows pin,
+  empirically: the surviving keyboard's letter arrives after
+  every round, the churn's own letter is counted in the reader
+  (the churn letter 'a' is deliberately NOT the awaited letter
+  'q' — the ring is FIFO and the total count tells the whole
+  story in both directions), the destroyed keyboard's press
+  arrived exactly once with its missing release changing nothing,
+  and the dropped ledger — read through bpf(BPF_MAP_LOOKUP_ELEM)
+  on the pin's own fd, the sm_tap discipline — brackets the whole
+  churn at zero. The fentry-ahead-of-every-device posture stops
+  being an argument and becomes a measured fact.
+- The suspend row (the KVM legs, the ZENMASS_SUSPEND gate): the
+  guest performs one REAL ACPI S3 suspend-to-memory with an RTC
+  alarm wake on the q35 machine the e2e lane boots. The guest's
+  init (scripts/ci/zenictra-init.sh, arm_suspend_row) arms the
+  flag only after the kernel's own power surface proves out —
+  the mem state listed in /sys/power/state AND the RTC wake alarm
+  present — so an armed leg whose surface then vanishes mid-run
+  is a red contradiction, never a quiet skip. The battery plants
+  its own hold row (one hold bubble, one tap bubble — the
+  pr_click battery-owned-config discipline), plants the hold's
+  touch on the touchscreen wire BEFORE the freeze, and after the
+  thaw four claims pin: the pin plane's object ids are the SAME
+  objects (map_id/prog_id read from the pins' own fdinfo through
+  bpf(BPF_OBJ_GET) — a re-created object would carry a new id),
+  the post-thaw letter arrives (the ring buffer's wakeup and the
+  player's loop both survived), the held touch lifts on the wire
+  (the post-thaw keyup's BTN_TOUCH 0 edge, read raw from the
+  touchscreen's evdev node — no stuck finger survives the
+  resume), and the dropped ledger never grew. The freeze itself
+  is classified, not assumed: the monotonic clock's jump across
+  the blocked state write is the sleep's own proof, and a no-op
+  write (instant return, clock standing) is a refused cycle —
+  red, never a pass. The runner lane never suspends a hypervisor
+  it does not own: the row rides a named NOTE there (printed,
+  never counted — a SKIP would be wrong twice over: the full lane
+  is strict, and the runner's posture is a standing fact, not a
+  missing instrument).
+- Verified locally before the push (the sandbox kernel is below
+  the 6.6 floor, so the full battery stays CI-carried — the
+  standing posture): the Python compile of the new module and the
+  edited engine and init; the full engine import chain with both
+  batteries wired; the reachability audit over every touched
+  python file; the bash syntax of the edited init; and the local
+  dry-run (scripts/dev/dryrun-survival.py) whose twelve controls
+  all behave — the S3 classifier over a fake sysfs tree names
+  absent, refused-with-reason, catches the no-op mem write, and
+  names a real freeze thawed; the dropped row passes on a clean
+  ledger and fails red when the ledger grows or the read is
+  lost; the id-drift comparison names a re-created program. The
+  first live runs of the rows land in the CI logs on this push;
+  the board is watched to green before the record closes.
+- Docs synced: INNOVATIONS.md (the Z3 row under Landed), RULES.md
+  (one honesty-law row), CREDIBILITY.md (claims 21-22 with
+  instruments), README.md (the licensing claim's instrument pin,
+  the scripts inventory, the lane inventory), and the audit
+  record (audit-night-frontier-Z3.md).
+
+See docs/audit-night-frontier-Z3.md for the full record.
+
 ### night-frontier-Z2 (2026-12-21) — the countable-precision pass: the syscall economy of one touch pinned exact, the verifier's admission cost pinned per kernel leg
 
 The owner approved the vault's two remaining deferred moves (D and

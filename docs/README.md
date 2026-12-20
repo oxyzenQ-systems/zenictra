@@ -60,6 +60,12 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-frontier-Z3.md](audit-night-frontier-Z3.md)
+  — the environment-survival pass: "hotplug-safe and
+  suspend-safe" instrumented (the input churn around the tap — a
+  keyboard destroyed mid-press, the delivery whole — and the
+  REAL ACPI S3 freeze/thaw with a held touch carried across it,
+  the pins the same objects after the thaw). Before it:
   [audit-night-frontier-Z2.md](audit-night-frontier-Z2.md)
   — the countable-precision pass: the syscall economy of one
   touch lifecycle pinned exact (K = 3 syscalls — two whole-frame
