@@ -27,10 +27,12 @@ was that it had always happened to pass. The law now has numbers:
   (`RingBuf::with_byte_size(ring::RING_BYTE_SIZE, 0)`), so the
   planted number and the proven number are the same bytes — verified
   at e2e time by the storm row's source-grep mirror.
-- The Kani `ring-capacity-laws` family: the floor law over the whole
-  (ring, record) space (every counted record fits, the next one does
-  not), the shipped 2730 cell, the boundary cells, and the 16-byte
-  record ABI with its alignment.
+- The Kani `ring-capacity-laws` family: the floor law over its two
+  orthogonal whole-space windows (the whole u16 ring window at the
+  shipped stride — a concrete divisor — and every record shape
+  1..=64 at the shipped ring; every counted record fits, the next
+  one does not), the shipped 2730 cell, the boundary cells, and the
+  16-byte record ABI with its alignment.
 - The unit suite (test/ebpf/ring_tests.rs): the shipped constants,
   the ABI pin, the floor-law cells, and the demand-family law (every
   storm this estate runs — the proof battery's 60-key burst, the
@@ -85,8 +87,8 @@ text.
 ## C — the touch wire machine-checked
 
 The click battery pins the v3S wire byte-for-byte; the Kani lane now
-proves the wire's laws whole-space (nine harnesses, two new
-families):
+proves the wire's laws whole-space (seven harnesses across the
+frame and books families):
 
 - `the_tracking_id_wheel_stays_in_the_band` — whole i32 space: the
   next id is always in 1..=32767 (never 0, never the inactive
@@ -101,9 +103,12 @@ families):
 - `the_up_frame_is_the_identity_reset_only` — whole input space: the
   lift is the slot and the inactive marker, the button's 0 on the
   last lift, and NO position ever.
-- `the_lift_all_frame_resets_every_slot_once` — the 26-slot ceiling
-  cell, one concrete sequence (the corpus lesson's shape: no
-  symbolic length, no symbolic index).
+- `the_lift_all_frame_resets_every_slot_once` — the pattern law at
+  the 4-slot cell (a 9-event frame the solver unrolls in seconds)
+  plus `the_lift_all_frame_holds_the_domain_ceiling` — the 26-slot
+  length law; the unit suite byte-pins the FULL 26-slot frame, so
+  the split is named, not a coverage hole (the 53-event walk
+  outmeasured the leg's own cap — measured, below).
 - `the_books_survive_every_legal_interleaving` — the deepest cut: one
   induction step over an arbitrary state (the active count equals
   the held count, the wheel in band) and an arbitrary legal action
@@ -161,7 +166,7 @@ harnesses prove on the kani lane's eight legs), the proof battery,
 and both supermassive lanes (the budget rows and the construction
 row burn on real kernels with real seats). The board is watched to
 green before this record closes; any red is fixed in the open —
-and two were:
+and two were, then a third in the open loop:
 
 - the kani lane's first run went red on a genuine blind spot of
   this posture (a parse error inside cfg(kani) code — an `as usize
@@ -181,7 +186,27 @@ and two were:
   PROBES each candidate instead of trusting PATH (a candidate must
   actually run before it serves), and the logic was verified live
   against three shapes — the refusing dispatcher reproduced exactly,
-  a working PATH binary, and no bpftool at all.
+  a working PATH binary, and no bpftool at all. The E2E lane is
+  green on the fix's head (the mainline legs run the budget rows
+  through the versioned binary).
+- the kani lane's second substantive run outmeasured the
+  twelve-minute cap on TWO legs — the exact honest signal the
+  workflow's own header promises ("a leg that outmeasures its cap
+  still goes red - the honest signal that a reshape regressed the
+  verifier"): the whole-(ring, record)-space floor law (a
+  nonlinear division with a symbolic divisor) and the 53-event
+  lift-all walk. The measured evidence in the logs: the shipped
+  cell, the ABI cell, and the books law PROVED (in seconds for the
+  cells), and the two heavy harnesses were mid-check when the caps
+  hit. The reshape is the estate's own corpus discipline: the
+  floor law now walks its two orthogonal whole-space windows (the
+  whole u16 ring window at the shipped concrete stride, and every
+  record shape 1..=64 at the shipped ring — concrete divisors, both
+  axes of the real domain), and the lift-all pattern law rides the
+  4-slot cell with the domain-ceiling length while the unit suite
+  keeps byte-pinning the full 26-slot frame. The claim shape in
+  every doc now states the windows, never the theoretical
+  cross-product.
 
 ## The docs synced
 

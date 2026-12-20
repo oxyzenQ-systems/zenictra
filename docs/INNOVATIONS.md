@@ -38,12 +38,14 @@ instruments that can fail:
    lossless by construction, however instantaneously it arrives.
    Instruments: `src/ebpf/ring.rs` (the shared constants, included
    `#[path]` by the ebpf crate — the `filter.rs` discipline), the
-   Kani ring-capacity family (the floor law proven over the whole
-   (ring, record) space, the shipped 2730 cell, the 16-byte record
-   ABI), the unit suite's cells, and the storm battery's construction
-   row, which re-derives the capacity from the source literals and
-   asserts the storm's whole demand (1000 records, even as one
-   instantaneous burst) rides under it with 1730 records of margin.
+   Kani ring-capacity family (the floor law proven over its two
+   orthogonal whole-space windows — every ring size at the shipped
+   record shape, and every record shape at the shipped ring — plus
+   the shipped 2730 cell and the record ABI), the unit suite's cells,
+   and the storm battery's construction row, which re-derives the
+   capacity from the source literals and asserts the storm's whole
+   demand (1000 records, even as one instantaneous burst) rides under
+   it with 1730 records of margin.
    The sustained half stays honest: a rate past the consumer's drain
    is the kernel's own backpressure — counted in the dropped ledger,
    healed by the anti-tornado resync, never a silent loss.
@@ -66,7 +68,8 @@ instruments that can fail:
    count space; the down and up frames carry exactly the protocol
    shape over their whole input space (and no motion axis ever —
    the aim-jump retirement as an invariant, not a test); the
-   26-slot lift-all frame resets every slot exactly once; and the
+   lift-all pattern law rides the 4-slot cell with the domain-ceiling
+   length (the unit suite byte-pins the full 26-slot frame); and the
    books law rides an induction step — one arbitrary state, one
    arbitrary legal action, the invariant preserved — which owns
    every interleaving of every length. Instruments: the Kani lane's

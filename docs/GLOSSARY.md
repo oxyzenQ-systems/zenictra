@@ -38,10 +38,11 @@ drifts between docs is a bug.
   bytes of ring data, 16-byte records on the 8-byte kernel header —
   a 24-byte stride, floor-divided). A demand under the capacity is
   lossless by construction however instantaneously it arrives
-  (`src/ebpf/ring.rs`, single-sourced; proven whole-space by the
-  kani lane's ring-capacity family; re-derived at e2e time by the
-  storm battery's construction row). The sustained half of the law:
-  a rate past the consumer's drain is the counted ledger plus the
+  (`src/ebpf/ring.rs`, single-sourced; the floor law proven over its
+  two orthogonal whole-space windows by the kani lane's
+  ring-capacity family; re-derived at e2e time by the storm
+  battery's construction row). The sustained half of the law: a
+  rate past the consumer's drain is the counted ledger plus the
   anti-tornado resync — honest backpressure, never a silent loss.
 - **the per-event kernel budget** (night-frontier-Z1) — the tap's
   fentry body as a counted straight line: the xlated instruction

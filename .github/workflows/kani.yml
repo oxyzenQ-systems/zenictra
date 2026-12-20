@@ -4,7 +4,7 @@
 #
 # Dragon Guard - Kani (night-independent-3): the proven-laws lane.
 # The bounded-model-checking verifier compiles the pure law harnesses
-# in src/ebpf/kani_proofs.rs - thirty-one of them across the matrix's
+# in src/ebpf/kani_proofs.rs - thirty-three of them across the matrix's
 # eight legs - and proves each invariant, not a sampled slice of it.
 # Unit tests sample; this lane quantifies or, where the law is a
 # concrete boundary cell, it proves the cell whole: the floor corpus
@@ -21,8 +21,12 @@
 # filter and the keys table cannot drift, and every letter glyph
 # stays inside the 5-bit row domain with one case-folded shape —
 # plus the night-frontier-Z1 depth families: the ring's
-# burst-capacity floor law over the whole (ring, record) space with
-# the shipped 2730-record cell and the 16-byte record ABI, the
+# burst-capacity floor law over its two orthogonal whole-space
+# windows (the whole u16 ring window at the shipped stride, and
+# every record shape at the shipped ring — the theoretical
+# cross-product with a symbolic divisor outmeasures the leg cap,
+# measured, so the lane walks the two real axes) with the shipped
+# 2730-record cell and the 16-byte record ABI, the
 # touch wire's MT protocol B frame laws (the tracking-id wheel band,
 # the BTN_TOUCH edge, the down/up/lift-all frames — no motion axis
 # ever), and the books law's induction step (every legal
@@ -147,7 +151,8 @@ jobs:
               --harness ebpf::kani_proofs::proofs::lowercase_answers_the_lowercase_table
           - name: ring-capacity-laws (the zero-drop arithmetic family, night-frontier-Z1)
             args: >-
-              --harness ebpf::kani_proofs::proofs::the_burst_capacity_is_the_floor_of_the_stride_fit
+              --harness ebpf::kani_proofs::proofs::the_floor_law_over_the_ring_window_at_the_shipped_stride
+              --harness ebpf::kani_proofs::proofs::the_floor_law_over_the_record_window_at_the_shipped_ring
               --harness ebpf::kani_proofs::proofs::the_shipped_ring_capacity_is_the_construction_number
               --harness ebpf::kani_proofs::proofs::the_record_layout_is_the_shared_sixteen_byte_abi
           - name: touch-frame-laws (the MT protocol B frame family, night-frontier-Z1)
@@ -157,6 +162,7 @@ jobs:
               --harness ebpf::kani_proofs::proofs::the_down_frame_is_exactly_the_protocol_shape
               --harness ebpf::kani_proofs::proofs::the_up_frame_is_the_identity_reset_only
               --harness ebpf::kani_proofs::proofs::the_lift_all_frame_resets_every_slot_once
+              --harness ebpf::kani_proofs::proofs::the_lift_all_frame_holds_the_domain_ceiling
           - name: touch-books-law (the interleaving induction family, night-frontier-Z1)
             args: >-
               --harness ebpf::kani_proofs::proofs::the_books_survive_every_legal_interleaving

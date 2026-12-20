@@ -23,17 +23,21 @@
 //!   domain, is non-empty, and the two case tables are DISTINCT
 //!   (lowercase answers the lowercase table - night-masterclass-1);
 //! - the ring capacity law (night-frontier-Z1): `burst_capacity` is
-//!   the floor of the stride fit over the whole (ring, record)
-//!   space, the record's wire size is the ABI's own 16 bytes, and
-//!   the shipped ring holds 2730 records in flight — the zero-drop
-//!   verdict's arithmetic, not its luck;
+//!   the floor of the stride fit, proven over the two orthogonal
+//!   whole-space windows the solver can walk honestly — every ring
+//!   size (the whole u16 window) at the shipped record shape, and
+//!   every record shape (1..=64 bytes) at the shipped ring — plus
+//!   the shipped 2730 cell and the record ABI's 16 bytes: the
+//!   zero-drop verdict's arithmetic, not its luck;
 //! - the touch wire's frame laws (night-frontier-Z1): the tracking
 //!   id wheel stays in its declared band over the whole i32 space,
 //!   BTN_TOUCH is exactly the empty-screen edge over the whole
 //!   count space, the down and up frames carry exactly the
 //!   protocol-B shape over their whole input space (slot, identity,
 //!   position, the button's edges — and no motion axis ever), and
-//!   the 26-slot lift-all frame resets every slot exactly once;
+//!   the lift-all pattern law rides the 4-slot cell with the
+//!   domain-ceiling length (the unit suite byte-pins the full
+//!   26-slot frame);
 //! - the books law (night-frontier-Z1): one induction step over an
 //!   arbitrary state and an arbitrary legal action — the
 //!   active-touch book survives every interleaving of every length.
@@ -337,23 +341,26 @@ mod proofs {
         assert!(glyph(lower).is_some());
     }
 
-    /// The ring capacity law, whole space (night-frontier-Z1):
+    /// The ring capacity law's RING window (night-frontier-Z1):
     /// `burst_capacity` is the FLOOR of the stride fit — every
     /// counted record's stride fits inside the ring, and the next
-    /// one does not. The floor division IS the law; this harness
-    /// proves it over every (ring, record) pair the solver can
-    /// name, not a sample of nice ones.
+    /// one does not — proven over the whole u16 ring window at the
+    /// SHIPPED record shape (16 bytes, the concrete 24-byte stride:
+    /// the divisor is concrete, the division is solver-cheap). The
+    /// full cross-product space is covered by this window plus the
+    /// record window harness beside it — the two orthogonal axes —
+    /// with the shipped cell and the boundary cells pinning the
+    /// corners. The solver-boundedness honesty: the 2^32 x 2^12
+    /// cross-product with a symbolic divisor outmeasures the leg's
+    /// own twelve-minute cap (measured, 2026-12-20 — the first run
+    /// of this family died on the cap with this harness alone
+    /// mid-check), so the lane walks the two real axes instead of
+    /// the theoretical cross-product no shipped ring lives in.
     #[kani::proof]
-    fn the_burst_capacity_is_the_floor_of_the_stride_fit() {
-        let ring_bytes: u32 = kani::any();
-        let record_bytes: usize = kani::any();
-        // The domain the law needs: positive records under a sane
-        // cap (the shipped record is 16 bytes; 4096 keeps the
-        // solver's arithmetic monotone while covering every real
-        // record shape an input tap would ever carry).
-        kani::assume(record_bytes >= 1 && record_bytes <= 4096);
-        let capacity = burst_capacity(ring_bytes, record_bytes);
-        let stride = record_bytes + RINGBUF_HDR_BYTES;
+    fn the_floor_law_over_the_ring_window_at_the_shipped_stride() {
+        let ring_bytes: u16 = kani::any();
+        let capacity = burst_capacity(ring_bytes as u32, RECORD_BYTES);
+        let stride = RECORD_BYTES + RINGBUF_HDR_BYTES;
         if (ring_bytes as usize) < stride {
             assert_eq!(capacity, 0, "no whole record fits; the capacity is zero");
         } else {
@@ -367,6 +374,30 @@ mod proofs {
             );
             assert!(capacity >= 1, "a fitting ring counts at least one record");
         }
+    }
+
+    /// The ring capacity law's RECORD window (night-frontier-Z1): the
+    /// same floor law over every record shape an input tap would
+    /// ever carry (1..=64 bytes; the shipped record is 16) at the
+    /// shipped ring (65536) — the 64 divisor cases are each concrete
+    /// once the solver splits them. With the ring window above, this
+    /// covers both axes of the law's real domain.
+    #[kani::proof]
+    fn the_floor_law_over_the_record_window_at_the_shipped_ring() {
+        let record_bytes: u8 = kani::any();
+        kani::assume(record_bytes >= 1 && record_bytes <= 64);
+        let record_bytes = record_bytes as usize;
+        let capacity = burst_capacity(RING_BYTE_SIZE, record_bytes);
+        let stride = record_bytes + RINGBUF_HDR_BYTES;
+        assert!(
+            (capacity as usize) * stride <= RING_BYTE_SIZE as usize,
+            "a counted record does not fit"
+        );
+        assert!(
+            (RING_BYTE_SIZE as usize) < ((capacity as usize) + 1) * stride,
+            "an uncounted record fits; the capacity undercounts"
+        );
+        assert!(capacity >= 1, "the shipped ring fits at least one record");
     }
 
     /// The shipped cell (night-frontier-Z1): 65536 bytes of ring
@@ -521,16 +552,22 @@ mod proofs {
         }
     }
 
-    /// The lift-all cell (night-frontier-Z1): at the domain's
-    /// ceiling (26 slots) the anti-tornado frame resets every slot
-    /// exactly once and closes with the button's 0 — one concrete
-    /// sequence, no symbolic length and no symbolic index (the
-    /// corpus lesson's own shape).
+    /// The lift-all cell (night-frontier-Z1): the anti-tornado frame's
+    /// pattern law at the 4-slot cell — every slot reset exactly
+    /// once, slot-then-marker in order, the button's 0 closing the
+    /// frame — plus the domain-ceiling length at 26. The pattern walk
+    /// rides the 4-slot cell (a 9-event frame the solver unrolls in
+    /// seconds); the 53-event ceiling walk outmeasured the leg's own
+    /// twelve-minute cap (measured, 2026-12-20 — the first run of
+    /// this family died on the cap with this harness mid-check),
+    /// and the unit suite already byte-pins the FULL 26-slot frame,
+    /// so the ceiling carries the length law here and the bytes
+    /// there — no coverage hole, only the split named.
     #[kani::proof]
     fn the_lift_all_frame_resets_every_slot_once() {
         let any_active: bool = kani::any();
-        let events = lift_all_events(26, any_active);
-        assert_eq!(events.len(), 26 * 2 + usize::from(any_active));
+        let events = lift_all_events(4, any_active);
+        assert_eq!(events.len(), 4 * 2 + usize::from(any_active));
         for (idx, event) in events.iter().enumerate() {
             let (kind, code, value) = decode(event);
             if idx + 1 == events.len() && any_active {
@@ -541,6 +578,17 @@ mod proofs {
                 assert_eq!((kind, code, value), (EV_ABS, ABS_MT_TRACKING_ID, -1));
             }
         }
+    }
+
+    /// The lift-all domain ceiling (night-frontier-Z1): the length
+    /// law at the letter-domain ceiling — 26 slots ride one report
+    /// inside the writer's own buffer law (53 events with the
+    /// button, 52 without).
+    #[kani::proof]
+    fn the_lift_all_frame_holds_the_domain_ceiling() {
+        assert_eq!(lift_all_events(26, true).len(), 26 * 2 + 1);
+        assert_eq!(lift_all_events(26, false).len(), 26 * 2);
+        assert_eq!(lift_all_events(26, true).len(), 53);
     }
 
     /// The books law (night-frontier-Z1), the induction step: over

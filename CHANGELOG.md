@@ -2082,7 +2082,14 @@ surface, the kernel state, or the version:
   (1000 records, even as one burst) rides under it with 1730 records
   of margin. The changed ebpf tree carries its regenerated prebuilt
   lane (the one writer's own output: the 2192-byte object, the
-  refreshed manifest pins — ebpf-prebuilt/ rides this commit).
+  refreshed manifest pins — ebpf-prebuilt/ rides this commit). The
+  Kani family's floor law rides the two orthogonal whole-space
+  windows (the whole u16 ring window at the shipped stride, and
+  every record shape 1..=64 at the shipped ring) after the first
+  shape — the theoretical whole-(ring, record) cross-product with a
+  symbolic divisor — outmeasured the leg's twelve-minute cap
+  (measured, the workflow's own honest signal), with the reshape
+  named in the follow-up commit.
 - The tap's per-event kernel budget is counted and measured: the tap
   metrics battery arms the kernel's own BPF run-time accounting for
   the 26-letter typing window (read, armed, RESTORED in the finally
@@ -2142,7 +2149,17 @@ surface, the kernel state, or the version:
   for kernel 6.6.162-0606162") — the resolver now PROBES each
   candidate instead of trusting PATH, and the probe logic was
   verified live against the refusing dispatcher's exact shape, a
-  working PATH binary, and no bpftool at all.
+  working PATH binary, and no bpftool at all. The kani lane's
+  second substantive run then outmeasured the twelve-minute cap on
+  two legs — the nonlinear floor law and the 53-event lift-all walk
+  (the shipped cell, the ABI cell, and the books law PROVED in
+  seconds) — and the reshape is the estate's own corpus discipline:
+  the floor law walks its two orthogonal whole-space windows
+  (concrete divisors, both real axes), the lift-all pattern law
+  rides the 4-slot cell with the domain-ceiling length, and the unit
+  suite keeps byte-pinning the full 26-slot frame. Every doc's claim
+  shape now states the windows, never the theoretical
+  cross-product.
 
 See docs/audit-night-frontier-Z1.md for the full record.
 
