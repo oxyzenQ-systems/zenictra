@@ -71,7 +71,15 @@ verb, no new flag, no new kernel state, no version bump:
    silently changes the admission cost is named on every push before
    a user meets it. Instruments: the tap battery's verifier rows
    (sm_tap.py), riding the same typing window as the Z1 budget
-   rows.
+   rows. The first measured readings (the drift signal's day-one
+   baseline, straight off the green runs' logs): the economy row
+   pins K = 3 identically on every seat (the runner's
+   7.0.0-1018-aws, the 6.6.162 floor leg, the 6.8.0-155 noble leg,
+   the 7.0.0-44 head leg — "5 touches typed cost exactly 10 writes
+   and 5 clock_nanosleep"), and the admission cost reads 65 on
+   the 7.0 kernels (runner and head leg) against 70 on the 6.6
+   and 6.8 LTS legs — the per-kernel verifier difference the row
+   exists to publish, visible on day one.
 
 Full session record:
 [audit-night-frontier-Z2.md](audit-night-frontier-Z2.md).

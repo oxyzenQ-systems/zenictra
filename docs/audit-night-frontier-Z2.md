@@ -169,6 +169,32 @@ record deliberately does not invent) land in the CI logs on the
 pushed commit; the board is watched to green before this record
 closes, and any red is fixed in the open.
 
+## The board's verdict, and the first measured numbers
+
+The board is GREEN: 13 runs, none red, on the fix's head (the
+first push's runner lane caught the verifier row's fd-holder flaw
+— the open loop above — and the second push closed it). The
+instruments' first measured readings, straight off the green runs'
+logs (the numbers the row will drift against):
+
+- **The syscall economy, K = 3 pinned on every seat**: the runner
+  (7.0.0-1018-aws), the 6.6.162 floor leg, the 6.8.0-155 noble
+  leg, and the 7.0.0-44 head leg all read identically — "5 touches
+  typed cost exactly 10 writes and 5 clock_nanosleep" — the count
+  is the count, every kernel, every seat the lanes carry.
+- **The admission cost, the LTS-drift signal's first readings**
+  (verified_insns over the 62-insn xlated image):
+  7.0.0-1018-aws (the runner) — **65**;
+  6.6.162-0606162-generic (the floor leg) — **70**;
+  6.8.0-155-generic (the noble GA leg) — **70**;
+  7.0.0-44-generic (the archive's head leg) — **65**.
+  The drift signal is real on day one: the 7.0 kernels walk the
+  same 62-insn image in 65 processed instructions while the 6.6
+  and 6.8 LTS kernels walk it in 70 — the per-kernel verifier
+  difference this row exists to publish, already visible between
+  the legs, and any future LTS bump that moves these numbers moves
+  them on the board, in the open.
+
 ## The docs synced
 
 - [INNOVATIONS.md](INNOVATIONS.md) — D and E moved from deferred

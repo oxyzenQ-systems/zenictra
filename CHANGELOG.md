@@ -2140,7 +2140,14 @@ surface, the kernel state, or the version:
   economy, the admission cost), NOTES.md, the docs index, and the
   audit record (audit-night-frontier-Z2.md).
 
-See docs/audit-night-frontier-Z2.md for the full record.
+See docs/audit-night-frontier-Z2.md for the full record. The board
+closed GREEN (13 runs, none red) with the instruments' first
+measured readings off the green logs: the economy row pins K = 3
+identically on every seat (the runner's 7.0.0-1018-aws, the 6.6.162
+floor leg, the 6.8.0-155 noble leg, the 7.0.0-44 head leg), and the
+admission cost reads 65 on the 7.0 kernels against 70 on the 6.6
+and 6.8 LTS legs over the same 62-insn image — the LTS-drift
+signal, visible on day one.
 
 ### night-frontier-Z1 (2026-12-20) — the proof-depth pass: the zero-drop law as arithmetic, the per-event budget counted, the touch wire machine-checked
 
