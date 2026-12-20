@@ -51,6 +51,28 @@ drifts between docs is a bug.
   and restored after), the ceiling's margin labeled conservative —
   an engineering assumption, stated as one. Instruments: the tap
   battery's budget rows, through the stock bpftool.
+- **the syscall economy** (night-frontier-Z2) — the touch
+  lifecycle's own cost, counted with a finger: K = 3 syscalls per
+  COMPLETE touch (press to lift) — two whole-frame write(2)s on the
+  touchscreen (144 B down, 96 B lift, every event in one write) and
+  one clock_nanosleep (the hold) — with zero ioctls, zero reads, no
+  third write on the device fd. Pinned by the stock strace, exactly,
+  per run: 5 keys = 10 writes + 5 sleeps, or the row goes red. The
+  loop's own bookkeeping (poll wakes, bpf book lookups) rides an
+  observed NOTE row only — the compositor's wake pattern is not
+  this estate's contract. Instruments: the syscall economy battery
+  (sm_economy.py).
+- **the admission cost** (night-frontier-Z2) — the verifier's own
+  price for admitting the tap on a given kernel: verified_insns,
+  the count of instructions the verifier PROCESSED (read from the
+  program fd's fdinfo — v5.16's own field, commit aba64c7da983),
+  pinned per push per kernel leg beside the program's xlated image
+  count. The published number is the LTS-drift signal (a bump that
+  changes the admission cost is named before a user meets it); the
+  labeled engineering band (1000) is the fail line, stated as a
+  band, never a law. Instruments: the tap battery's verifier rows
+  (sm_tap.py), riding the runner lane and every full-battery KVM
+  leg.
 - **the handover** — the SUDO_USER contract: attach runs as root and
   leaves the pins readable by the invoking user, so `on`/`off`/
   `status` run unprivileged.

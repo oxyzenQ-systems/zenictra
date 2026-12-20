@@ -24,6 +24,54 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z2 (2026-12-21) — the countable-precision pass
+
+The owner approved the vault's two remaining deferred moves; both
+landed with instruments that can fail, riding the existing
+supermassive lanes (the runner lane and the KVM legs) with no new
+verb, no new flag, no new kernel state, no version bump:
+
+1. **The syscall economy contract** — the exact syscall count per
+   COMPLETE touch lifecycle (press to ABS_MT frames to lift),
+   pinned by the stock strace: every touch costs exactly K = 3
+   syscalls — two write(2) calls on the touchscreen (one whole
+   down frame, 144 bytes, six 24-byte events; one whole lift
+   frame, 96 bytes, four events) and one clock_nanosleep (the
+   40 ms hold) — and NOTHING else: no per-touch ioctl, no read on
+   the device, no third write. The count is not an average and not
+   a band: 5 typed keys must produce exactly 10 writes and 5
+   sleeps, every run, every kernel. The counting window rides the
+   trace itself ([after UI_DEV_CREATE on the touchscreen fd .. the
+   last lift-frame write], so setup and teardown never pollute
+   it), and the loop's own bookkeeping (the poll wakes and the bpf
+   book lookups — the delivery, not the touch) rides an observed
+   NOTE row, honestly not pinned: the compositor's wake pattern is
+   not this estate's contract. Instruments: the syscall economy
+   battery (`scripts/supermassive/sm_economy.py`, its own player
+   spawn under the stock tracer), staged by the runner lane and
+   the KVM guest's rootfs.
+2. **The verifier-contract row on the KVM legs** — the kernel's own
+   admission cost for the loaded program, pinned per push per
+   kernel leg: verified_insns, the verifier's own
+   processed-instruction count, read from the program fd's fdinfo
+   (the field commit aba64c7da983 landed in v5.16 — every
+   floor-leg kernel carries it; bpftool does not print it yet, so
+   the kernel's own fdinfo surface IS the instrument). The row
+   pins: exactly one tracing-family program held, its id
+   cross-checked against the bpftool budget row's own program,
+   the admission cost nonzero and at least the whole final image
+   (the verifier never admits an image it never walked), and
+   inside a LABELED engineering band (1000 processed instructions
+   for a straight line whose xlated image is 62 — a labeled
+   band, stated as one, never a law). The published number is
+   the LTS-drift signal: an LTS bump that silently changes the
+   admission cost is named on every push before a user meets it.
+   Instruments: the tap battery's verifier rows (sm_tap.py),
+   riding the same typing window as the Z1 budget rows.
+
+Full session record:
+[audit-night-frontier-Z2.md](audit-night-frontier-Z2.md).
+
 ### night-frontier-Z1 (2026-12-20) — the proof-depth pass
 
 The owner approved three deepening moves; all three landed with
@@ -100,18 +148,10 @@ Full session record:
 
 ## Deferred (awaiting the owner's word — not yet approved)
 
-The vault's remaining moves, shaped and waiting; none is started
-until the owner names it:
-
-- **The syscall economy contract** — the exact syscall count per
-  touch lifecycle (press to ABS_MT frames to lift), pinned by a
-  strace instrument in the battery. Small, honest, and only worth
-  landing when the owner wants the number published.
-- **The verifier-contract row on the KVM legs** — the per-leg
-  verifier instruction budget (the admission cost the loader pays
-  on each kernel) pinned per push, so an LTS bump that changes the
-  admission cost is named before a user meets it. Rides the
-  supermassive-e2e lane's existing legs.
+The vault is empty: every shaped move has now either landed with its
+instrument (Z1's A/B/C, Z2's D/E) or is refused for good below.
+A new deferred row only appears when the owner asks for a new depth
+the estate does not yet carry.
 
 ## Refused for good (the never-list — do not research here)
 

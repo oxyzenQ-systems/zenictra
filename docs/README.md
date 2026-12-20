@@ -60,6 +60,13 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-frontier-Z2.md](audit-night-frontier-Z2.md)
+  — the countable-precision pass: the syscall economy of one
+  touch lifecycle pinned exact (K = 3 syscalls — two whole-frame
+  writes and the one hold sleep, nothing else on the device, under
+  the stock strace) and the verifier's admission cost pinned per
+  kernel leg (the fdinfo verified_insns row — the LTS-drift
+  signal, published every push). Before it:
   [audit-night-frontier-Z1.md](audit-night-frontier-Z1.md)
   — the proof-depth pass: the zero-drop law as arithmetic (the
   ring's derived 2730-record capacity), the per-event kernel

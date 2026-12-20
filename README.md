@@ -114,7 +114,9 @@ The locked decisions every milestone builds against:
   publish gate's CI watcher), `resource-contract/` (the RRC session:
   cold start, idle/sustained/burst CPU, RSS, self-exit, tap memory —
   the RRC-VERDICT sentinel), `supermassive/` (the whole-chaos E2E engine: journey, tap metrics
-  (latency percentiles plus the per-event kernel budget), the
+  (latency percentiles plus the per-event kernel budget and the
+  verifier-contract row), the syscall economy of one touch
+  lifecycle (the exact syscall count, pinned under the stock strace), the
   zero-drop arithmetic on the storm, render metrics, idle, static,
   repro, BTF — the MASS-VERDICT sentinel), and `proof/` (the python proof battery: tap lifecycle,
   floating window, latency — the no-claims-without-proof lane).
@@ -459,7 +461,12 @@ resource contract session — cold start, idle/sustained/burst CPU,
 RSS, self-exit, tap memory (resource-contract.yml); the
 supermassive whole-chaos lane — the lifecycle journey, the tap
 metrics over all 26 letters with the per-event kernel budget
-(counted instructions beside the kernel's own run-time clock), the
+(counted instructions beside the kernel's own run-time clock) and
+the verifier-contract row (the admission cost pinned per kernel leg
+from the program fd's own fdinfo — the LTS-drift signal, published
+every push), the syscall economy of one touch lifecycle (K = 3
+syscalls exact: two whole-frame writes and the one hold sleep,
+nothing else on the device, under the stock strace), the
 bubble render metrics, the
 500-key storm with its zero-drop arithmetic, the idle witness, the
 static and repro and BTF

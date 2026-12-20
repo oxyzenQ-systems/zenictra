@@ -2056,6 +2056,76 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z2 (2026-12-21) — the countable-precision pass: the syscall economy of one touch pinned exact, the verifier's admission cost pinned per kernel leg
+
+The owner approved the vault's two remaining deferred moves (D and
+E; the vault is empty now). Both landed as instruments that can
+fail, riding the existing supermassive lanes; none grows the CLI
+surface, the kernel state, or the version:
+
+- The syscall economy of one touch lifecycle is exact, not an
+  adjective: a new battery (scripts/supermassive/sm_economy.py)
+  spawns its own player under the stock strace, types the five
+  planted tap-mode keys through the real kernel filter, and pins
+  the count from the trace itself — K = 3 syscalls per COMPLETE
+  touch (press to ABS_MT frames to lift): exactly two write(2)
+  calls on the touchscreen (one whole 144-byte down frame, one
+  whole 96-byte lift frame — every event in one write) and exactly
+  one clock_nanosleep (the 40 ms hold), with zero ioctls, zero
+  reads, and no third write on the device fd inside the
+  trace-anchored window (from UI_DEV_CREATE to the last lift
+  write — setup and teardown never pollute it). Five keys must
+  produce exactly 10 writes and 5 sleeps, every run, every kernel:
+  the count is not an average and not a band. The loop's own
+  bookkeeping (poll wakes, bpf book lookups) rides an observed NOTE
+  row, honestly not pinned — the compositor's wake pattern is not
+  this estate's contract, and the ring's own consume stays mmap
+  (zero syscalls per record is the point). strace joins the runner
+  lane's apt set and the KVM guest's rootfs build.
+- The verifier's admission cost is pinned per kernel leg per push:
+  the tap battery's new verifier row reads verified_insns — the
+  verifier's own processed-instruction count — from the live
+  program fd's fdinfo (v5.16's own field, commit aba64c7da983; the
+  kernel-side spelling was read from the v6.6 source before the
+  parser was written; bpftool does not print it yet, so the
+  kernel's fdinfo surface IS the instrument — no wrapper, no
+  second load, no log capture). The row pins: exactly one
+  tracing-family program held, its id cross-checked against the
+  bpftool budget row's own program, the count nonzero and at
+  least the whole final image (the verifier never admits an image
+  it never walked), and inside a labeled engineering band of 1000
+  processed instructions (16x the straight line's 62-insn xlated
+  image — a band, stated as one, never a law). The published
+  number — the kernel release beside the count, on the runner lane
+  and every full-battery KVM leg — is the LTS-drift signal: a bump
+  that silently changes the admission cost is named before a user
+  meets it.
+- Verified locally before the push (the sandbox kernel is below
+  the 6.6 floor, so the full battery stays CI-carried — the
+  standing posture): the Python compile of the three edited
+  battery modules and the engine import with the economy battery
+  wired; the live dry-run of the economy parser against synthetic
+  strace fixtures in BOTH spellings (symbolic BTN_TOUCH and raw
+  0x14a) pinning exactly, with all three negative controls
+  FAILING as designed (the per-event write lane, the split-frame
+  drift, the stray mid-lifecycle ioctl); the live dry-run of the
+  verifier rows against a synthetic fdinfo in the kernel's own
+  output shape (the healthy case pins, six breach shapes — two
+  programs, wrong type, short walk, zero fill, past the band, id
+  mismatch — each fail with the breach named); the YAML parse of
+  both edited workflows; and the wholesale gate-keepers green end
+  to end. The first measured admission costs per leg land in the
+  CI logs on this commit's runs; the board is watched to green
+  before the record closes.
+- Docs synced: INNOVATIONS.md (D and E moved to landed; the vault
+  is empty), RULES.md (two honesty-law rows), CREDIBILITY.md
+  (claims 19-20 with instruments), README.md (the scripts
+  inventory and the lane inventory), GLOSSARY.md (the syscall
+  economy, the admission cost), NOTES.md, the docs index, and the
+  audit record (audit-night-frontier-Z2.md).
+
+See docs/audit-night-frontier-Z2.md for the full record.
+
 ### night-frontier-Z1 (2026-12-20) — the proof-depth pass: the zero-drop law as arithmetic, the per-event budget counted, the touch wire machine-checked
 
 The owner approved three depth innovations from the vault (A, B, C;

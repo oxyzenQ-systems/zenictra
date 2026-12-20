@@ -69,8 +69,13 @@ in [audit-night-cyberblade-2.md](audit-night-cyberblade-2.md); the
 proof-depth pass — the zero-drop law as arithmetic (the ring's
 derived capacity), the per-event kernel budget counted and measured,
 and the touch wire machine-checked whole-space — is recorded in
-[audit-night-frontier-Z1.md](audit-night-frontier-Z1.md), with the
-estate's depth inventory (landed, deferred, refused for good) living
+[audit-night-frontier-Z1.md](audit-night-frontier-Z1.md); the
+countable-precision pass — the syscall economy of one touch
+lifecycle pinned exact (K = 3, under the stock strace) and the
+verifier's admission cost pinned per kernel leg (the fdinfo
+verified_insns row, the LTS-drift signal) — is recorded in
+[audit-night-frontier-Z2.md](audit-night-frontier-Z2.md); the
+estate's depth inventory (landed, deferred, refused for good) lives
 in [INNOVATIONS.md](INNOVATIONS.md); the living laws are
 [RULES.md](RULES.md) and
 [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md).
