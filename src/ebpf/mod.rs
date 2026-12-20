@@ -5,8 +5,10 @@
 //! contracts shared with the kernel side.
 //!
 //! Layout (the zylaxion lineage's module law):
-//! - [`args`] / [`filter`] — the single-source files the ebpf crate
-//!   `#[path]`-includes and the test tree pins.
+//! - [`args`] / [`filter`] / [`ring`] — the single-source files the
+//!   ebpf crate `#[path]`-includes and the test tree pins (the
+//!   ring's own arithmetic is the zero-drop law's construction,
+//!   night-frontier-Z1).
 //! - [`pin`] — pin path constants + presence/cleanup helpers.
 //! - [`embedded`] — aligned embedding of the tap object.
 //! - [`bpf_syscall`] — the raw-syscall fentry link lane.
@@ -23,6 +25,7 @@ pub mod filter;
 pub mod floor;
 pub mod loader;
 pub mod pin;
+pub mod ring;
 
 // The Kani lane's harnesses (night-independent-3, the proven-laws
 // move): the pure laws quantified in

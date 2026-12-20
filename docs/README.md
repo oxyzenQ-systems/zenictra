@@ -38,6 +38,10 @@ index is the map, the files are the territory.
 - [CREDIBILITY.md](CREDIBILITY.md) — the one file a skeptic reads
   first: every claim with its re-runnable instrument, the
   deliberately-out-of-scope list.
+- [INNOVATIONS.md](INNOVATIONS.md) — the estate's depth ledger:
+  every deepening move with its instrument, the deferred awaiting
+  the owner's word, and the refused-for-good never-list (the bar a
+  depth move must clear).
 
 ## The reader's maps
 
@@ -56,6 +60,18 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-frontier-Z1.md](audit-night-frontier-Z1.md)
+  — the proof-depth pass: the zero-drop law as arithmetic (the
+  ring's derived 2730-record capacity), the per-event kernel
+  budget counted and measured (the xlated straight line beside
+  the kernel's own run-time clock), and the touch wire
+  machine-checked whole-space (the MT protocol B frame laws and
+  the books over every legal interleaving). Before it:
+  [audit-night-cyberblade-2.md](audit-night-cyberblade-2.md)
+  — zenictra-v3S, the independent-channel architecture: the
+  virtual touchscreen (one slot per bubble, the multitouch law,
+  the owner's beta run and the consumer ceiling recorded). Before
+  it:
   [audit-night-cyberblade-1.md](audit-night-cyberblade-1.md)
   — the registry provenance lane (the authored release-commit
   carrier that makes a crates.io install name its exact source

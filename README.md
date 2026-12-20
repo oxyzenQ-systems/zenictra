@@ -113,9 +113,10 @@ The locked decisions every milestone builds against:
   guest's PID 1), `release/` (the reproducible-build recipe and the
   publish gate's CI watcher), `resource-contract/` (the RRC session:
   cold start, idle/sustained/burst CPU, RSS, self-exit, tap memory —
-  the RRC-VERDICT sentinel), `supermassive/` (the whole-chaos E2E engine: journey, tap metrics,
-  render metrics, storm, idle, static, repro, BTF — the MASS-VERDICT
-  sentinel), and `proof/` (the python proof battery: tap lifecycle,
+  the RRC-VERDICT sentinel), `supermassive/` (the whole-chaos E2E engine: journey, tap metrics
+  (latency percentiles plus the per-event kernel budget), the
+  zero-drop arithmetic on the storm, render metrics, idle, static,
+  repro, BTF — the MASS-VERDICT sentinel), and `proof/` (the python proof battery: tap lifecycle,
   floating window, latency — the no-claims-without-proof lane).
 - `docs/` — the law and the records: the kernel compatibility law,
   the rules, the philosophy, the maintenance handbook, the
@@ -449,12 +450,19 @@ CI (Dragon Guard) runs, on every push: the stable gate via
 supply-chain pair — cargo-audit over every lock and the cargo-deny
 graph gate (audit.yml); the wholesale non-code gates plus the lint
 quad (gate-keepers.yml); the proof battery (proof.yml); the Kani
-bounded-model-checking lane over the pure laws (kani.yml); the
+bounded-model-checking lane over the pure laws (kani.yml) — since
+night-frontier-Z1 that includes the ring's capacity arithmetic and
+the touch wire itself: the MT protocol B frame laws, the
+tracking-id wheel, the BTN_TOUCH edge, and the books over every
+legal interleaving, all machine-checked whole-space; the
 resource contract session — cold start, idle/sustained/burst CPU,
 RSS, self-exit, tap memory (resource-contract.yml); the
 supermassive whole-chaos lane — the lifecycle journey, the tap
-metrics over all 26 letters, the bubble render metrics, the
-500-key storm, the idle witness, the static and repro and BTF
+metrics over all 26 letters with the per-event kernel budget
+(counted instructions beside the kernel's own run-time clock), the
+bubble render metrics, the
+500-key storm with its zero-drop arithmetic, the idle witness, the
+static and repro and BTF
 batteries (supermassive.yml); the KVM kernel matrix — the full
 battery on 6.6/6.8/head guests, the refusal witness on
 5.4/5.15/6.1 guests (supermassive-e2e.yml); the whole proof
@@ -573,8 +581,13 @@ leaked the held button forever (the desktop dragged until a real
 click). The tap now counts every drop in a ledger map the player
 polls every loop; the moment it grows, the player lifts every
 touch, and every held arrow in one honest resync (the lift-all
-frame drops every slot in one report). The ring's headroom
-grew to 64 KiB (~4000 keystrokes). **The exit resync**: every
+frame drops every slot in one report). The ring's headroom is 64 KiB
+of data — 2730 records in flight by the derived arithmetic
+(src/ebpf/ring.rs, single-sourced: the ring's burst capacity), so a
+demand under that capacity is lossless BY CONSTRUCTION however
+instantaneously it arrives — the sustained half is the counted
+ledger itself, the honest backpressure that never loses silently.
+**The exit resync**: every
 player exit path — Ctrl+C mid-hold, `off` mid-drag, a compositor
 death — releases everything held; the desktop never inherits a
 stuck button or a held finger. **The precise wait**: the touch

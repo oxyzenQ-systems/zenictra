@@ -14,16 +14,18 @@ from __future__ import annotations
 
 import os
 import random
+import re
 import subprocess
 import sys
 import time
 
 sys.dont_write_bytecode = True
 
-_PROOF_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-    "scripts", "proof",
+_REPO_ROOT = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 )
+
+_PROOF_DIR = os.path.join(_REPO_ROOT, "scripts", "proof")
 if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
@@ -33,6 +35,33 @@ from sm_env import run  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 
 STORM_SIZE = 500
+
+# The zero-drop law's own numbers, read from the tap's source of truth
+# (src/ebpf/ring.rs — the single-sourced constants the kernel side
+# compiles, night-frontier-Z1). A drift between this mirror and the
+# source is a FAIL with the diff named: the law's constants cannot
+# drift silently.
+_RING_SOURCE = os.path.join(_REPO_ROOT, "src", "ebpf", "ring.rs")
+_RING_CONSTS = ("RING_BYTE_SIZE", "RECORD_BYTES", "RINGBUF_HDR_BYTES")
+
+
+def _ring_capacity() -> tuple[int, int, int, str]:
+    """(capacity in records, stride in bytes, ring bytes, drift
+    detail) — the arithmetic the construction row asserts, derived
+    from the very literals the ebpf crate compiles. An empty drift
+    detail means the mirror matched the source."""
+    try:
+        src = open(_RING_SOURCE, encoding="utf-8").read()
+    except OSError as exc:
+        return 0, 0, 0, f"{_RING_SOURCE} unreadable: {exc}"
+    found: dict[str, int] = {}
+    for name in _RING_CONSTS:
+        match = re.search(rf"pub const {name}: u(?:32|size) = (\d+);", src)
+        if match is None:
+            return 0, 0, 0, f"the {name} literal vanished from src/ebpf/ring.rs"
+        found[name] = int(match.group(1))
+    stride = found["RECORD_BYTES"] + found["RINGBUF_HDR_BYTES"]
+    return found["RING_BYTE_SIZE"] // stride, stride, found["RING_BYTE_SIZE"], ""
 
 
 def _pin_facts() -> str:
@@ -123,6 +152,45 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
                     f"{STORM_SIZE} injected, only {observed} observed "
                     f"({STORM_SIZE - observed} dropped)",
                 )
+
+            # The law's own arithmetic (night-frontier-Z1): the verdict
+            # above is the construction's own, not luck — the ring's
+            # capacity is derived from the same single-sourced
+            # constants the kernel side compiles, and the storm's whole
+            # demand rides under it even as ONE instantaneous burst.
+            capacity, stride, ring_bytes, drift = _ring_capacity()
+            demand = STORM_SIZE * 2  # press and release each ride their own record
+            if drift:
+                led.fail_row(
+                    "the zero-drop verdict is the construction's own",
+                    drift,
+                )
+            elif demand <= capacity:
+                led.pass_row(
+                    "the zero-drop verdict is the construction's own",
+                    f"the ring holds {capacity} records in flight "
+                    f"(stride {stride} B, ring {ring_bytes} B); the storm's "
+                    f"whole demand is {demand} records even as one "
+                    f"instantaneous burst — under the capacity with "
+                    f"{capacity - demand} records of margin; a demand past "
+                    "the capacity trips the counted ledger and the "
+                    "anti-tornado resync, never a silent loss",
+                )
+            else:
+                led.fail_row(
+                    "the zero-drop verdict is the construction's own",
+                    f"the storm's demand ({demand} records) exceeds the "
+                    f"ring's derived capacity ({capacity} records) — the "
+                    "constants drifted or the ring shrank under the storm",
+                )
+            led.info(
+                "the sustained half of the law",
+                "a rate past the consumer's drain is the kernel's honest "
+                "backpressure: the counted ledger grows and the resync "
+                "lifts everything held — the 6.8 leg's 214-drop finding "
+                "under an unpaced injector was that shape, never a silent "
+                "loss",
+            )
         finally:
             # off is idempotent by contract: the drain lands once,
             # whatever the storm did above.

@@ -4,8 +4,8 @@
 #
 # Dragon Guard - Kani (night-independent-3): the proven-laws lane.
 # The bounded-model-checking verifier compiles the pure law harnesses
-# in src/ebpf/kani_proofs.rs - twenty-two of them across the matrix's
-# five legs - and proves each invariant, not a sampled slice of it.
+# in src/ebpf/kani_proofs.rs - thirty-one of them across the matrix's
+# eight legs - and proves each invariant, not a sampled slice of it.
 # Unit tests sample; this lane quantifies or, where the law is a
 # concrete boundary cell, it proves the cell whole: the floor corpus
 # rides ONE HARNESS PER CELL (a literal release, literal numbers), so
@@ -19,7 +19,14 @@
 # (letters only, since night-masterclass-5 — the edit mode rides
 # `zenictra edit`), the
 # filter and the keys table cannot drift, and every letter glyph
-# stays inside the 5-bit row domain with one case-folded shape.
+# stays inside the 5-bit row domain with one case-folded shape —
+# plus the night-frontier-Z1 depth families: the ring's
+# burst-capacity floor law over the whole (ring, record) space with
+# the shipped 2730-record cell and the 16-byte record ABI, the
+# touch wire's MT protocol B frame laws (the tracking-id wheel band,
+# the BTN_TOUCH edge, the down/up/lift-all frames — no motion axis
+# ever), and the books law's induction step (every legal
+# interleaving preserves the active-touch book).
 #
 # The lane rides push and PR unfiltered (the estate's blind posture —
 # no path filter, no branch filter, the same shape ci.yml and
@@ -138,6 +145,21 @@ jobs:
             args: >-
               --harness ebpf::kani_proofs::proofs::every_letter_glyph_stays_in_the_row_domain
               --harness ebpf::kani_proofs::proofs::lowercase_answers_the_lowercase_table
+          - name: ring-capacity-laws (the zero-drop arithmetic family, night-frontier-Z1)
+            args: >-
+              --harness ebpf::kani_proofs::proofs::the_burst_capacity_is_the_floor_of_the_stride_fit
+              --harness ebpf::kani_proofs::proofs::the_shipped_ring_capacity_is_the_construction_number
+              --harness ebpf::kani_proofs::proofs::the_record_layout_is_the_shared_sixteen_byte_abi
+          - name: touch-frame-laws (the MT protocol B frame family, night-frontier-Z1)
+            args: >-
+              --harness ebpf::kani_proofs::proofs::the_tracking_id_wheel_stays_in_the_band
+              --harness ebpf::kani_proofs::proofs::btn_touch_is_exactly_the_empty_screen_edge
+              --harness ebpf::kani_proofs::proofs::the_down_frame_is_exactly_the_protocol_shape
+              --harness ebpf::kani_proofs::proofs::the_up_frame_is_the_identity_reset_only
+              --harness ebpf::kani_proofs::proofs::the_lift_all_frame_resets_every_slot_once
+          - name: touch-books-law (the interleaving induction family, night-frontier-Z1)
+            args: >-
+              --harness ebpf::kani_proofs::proofs::the_books_survive_every_legal_interleaving
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin

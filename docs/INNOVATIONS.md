@@ -1,0 +1,144 @@
+<!--
+  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+-->
+# The innovation ledger
+
+The estate's depth inventory. The README carries the contract
+narrative and [RULES.md](RULES.md) carries the law inventory; this
+file carries the DEPTH ledger — every deepening move the estate has
+made, the instrument that proves it, and the honest status of
+everything else. It exists so that research never walks a road the
+estate has already refused, and so that a reader who arrived through
+a fragment can see at a glance what is proven, what is deferred
+awaiting the owner's word, and what is refused for good.
+
+The discipline the ledger runs under (the mariana rule): depth is
+PROOF, not features. An innovation qualifies only if it deepens what
+already exists — no new verb, no new flag, no new surface — and
+lands with an instrument that can FAIL. An idea that cannot re-run
+its own proof is marketing, not depth; an idea that widens the
+surface is an expansion, not a deepening, and belongs to a major
+version the owner alone decides. Every landed row below states its
+instrument and the day its verdict last ran.
+
+## Landed (proven, with its instrument)
+
+### night-frontier-Z1 (2026-12-20) — the proof-depth pass
+
+The owner approved three deepening moves; all three landed with
+instruments that can fail:
+
+1. **The zero-drop law as arithmetic, not observation** — the 500-key
+   storm's zero-drop outcome was an empirical surprise; it is now a
+   derived consequence. The ring's capacity is computed from
+   single-sourced constants (65536 bytes of ring data, 16-byte
+   records on an 8-byte kernel header — a 24-byte stride, 2730 whole
+   records in flight), and every demand under that capacity is
+   lossless by construction, however instantaneously it arrives.
+   Instruments: `src/ebpf/ring.rs` (the shared constants, included
+   `#[path]` by the ebpf crate — the `filter.rs` discipline), the
+   Kani ring-capacity family (the floor law proven over the whole
+   (ring, record) space, the shipped 2730 cell, the 16-byte record
+   ABI), the unit suite's cells, and the storm battery's construction
+   row, which re-derives the capacity from the source literals and
+   asserts the storm's whole demand (1000 records, even as one
+   instantaneous burst) rides under it with 1730 records of margin.
+   The sustained half stays honest: a rate past the consumer's drain
+   is the kernel's own backpressure — counted in the dropped ledger,
+   healed by the anti-tornado resync, never a silent loss.
+2. **The per-event kernel budget, counted and measured** — the tap's
+   fentry body is a straight line the verifier admits (no loops to
+   walk), so per-event work is bounded by a body that cannot walk.
+   The battery reads the loaded program's xlated instruction count
+   through the stock bpftool (named, never wrapped) and the kernel's
+   own run-time accounting (`bpf_stats_enabled`, armed for the
+   typing window and restored after — the leave-no-residue law holds
+   for sysctls too), and asserts the measured average rides under
+   the counted ceiling with the margin labeled conservative — an
+   engineering margin, stated as one, never sold as a law.
+   Instruments: the tap battery's budget rows in the supermassive
+   full lane (runner, arm64, and the KVM legs alike).
+3. **The touch wire machine-checked** — the MT protocol B laws the
+   proof battery pins byte-for-byte are now proven whole-space: the
+   tracking-id wheel stays in its declared band over the whole i32
+   space; BTN_TOUCH is exactly the empty-screen edge over the whole
+   count space; the down and up frames carry exactly the protocol
+   shape over their whole input space (and no motion axis ever —
+   the aim-jump retirement as an invariant, not a test); the
+   26-slot lift-all frame resets every slot exactly once; and the
+   books law rides an induction step — one arbitrary state, one
+   arbitrary legal action, the invariant preserved — which owns
+   every interleaving of every length. Instruments: the Kani lane's
+   `touch-frame-laws` and `touch-books-law` families
+   (.github/workflows/kani.yml), plus the unit suite's cells.
+
+Full session record:
+[audit-night-frontier-Z1.md](audit-night-frontier-Z1.md).
+
+### Earlier depth moves (recorded where they landed)
+
+- The nanosecond verdict (the resource contract's latency discipline)
+  — [audit-night-masterclass-elegance-1.md](audit-night-masterclass-elegance-1.md).
+- The proven-laws lane itself (Kani over the pure laws: floor, parse,
+  domain, drift, glyph) —
+  [audit-night-independent-3.md](audit-night-independent-3.md).
+- The counted-drop ledger and the anti-tornado resync —
+  [audit-night-masterzen-2.md](audit-night-masterzen-2.md) and
+  [audit-night-masterzen-4.md](audit-night-masterzen-4.md).
+- The reproducible build, the KVM kernel matrix, the cross-arch
+  battery, the evidence freeze — see [NOTES.md](NOTES.md)'s record
+  chain.
+
+## Deferred (awaiting the owner's word — not yet approved)
+
+The vault's remaining moves, shaped and waiting; none is started
+until the owner names it:
+
+- **The syscall economy contract** — the exact syscall count per
+  touch lifecycle (press to ABS_MT frames to lift), pinned by a
+  strace instrument in the battery. Small, honest, and only worth
+  landing when the owner wants the number published.
+- **The verifier-contract row on the KVM legs** — the per-leg
+  verifier instruction budget (the admission cost the loader pays
+  on each kernel) pinned per push, so an LTS bump that changes the
+  admission cost is named before a user meets it. Rides the
+  supermassive-e2e lane's existing legs.
+
+## Refused for good (the never-list — do not research here)
+
+Each refusal below is a standing law with its seat named in
+[RULES.md](RULES.md); re-proposing any of them is re-litigating a
+settled decision without a new instrument:
+
+- **Telemetry or accumulation of any kind** — the M2 side-channel
+  law: no keystroke distribution, no per-pin listing, no uptime
+  window, no dump wrapper. The control map and the ring buffer are
+  the ONLY kernel state.
+- **A second input path** — no kprobe shadow, no fallback lane, no
+  compatibility shim behind a feature flag. One path, done
+  perfectly, or a named refusal.
+- **New CLI surface of any kind** — no new verb, subcommand, or
+  flag; deepening rides inside the existing five verbs (the
+  minor-bump-only law; a major bump is the owner's decision alone).
+- **The serde family, X11, a daemon, sockets, watchdogs, storage
+  beyond the config file, device grabs, `/dev/input` access, udev
+  rules, motion on the touch wire** — the estate laws, each with its
+  gate.
+- **Loom-based concurrency proofs** — the concurrency surface is the
+  player's poll loop plus the kernel's ring buffer; there is no
+  hand-rolled lock-free algorithm in this tree to model-check, so a
+  loom dependency would prove the vendors' internals, not this
+  tree's code — theater, not proof (the kani.yml header's own
+  verdict, kept here so the answer survives).
+
+## The bar a new depth move must clear
+
+1. It deepens what exists (no surface growth of any kind).
+2. It carries an instrument that can fail, and the instrument rides
+   a CI lane that runs it on every push.
+3. Its claims name their scopes: what is proven whole-space, what is
+   a labeled engineering margin, what stays empirical and why.
+4. It syncs RULES.md, CREDIBILITY.md, the CHANGELOG, and this ledger
+   in the same commit it lands in — a depth move without its record
+   is a rumor, not an asset.

@@ -62,6 +62,15 @@ the registry provenance lane — the authored release-commit carrier a
 crates.io install names its exact source commit through on this
 sha256-format repository, the repo-root law over the git probes, and
 the owner's Waydroid + Free Fire acceptance record — is recorded in
-[audit-night-cyberblade-1.md](audit-night-cyberblade-1.md);
-the living laws are [RULES.md](RULES.md) and
+[audit-night-cyberblade-1.md](audit-night-cyberblade-1.md); the v3S
+touch architecture — the virtual touchscreen, the independent
+channels, the click battery re-aimed at the touch wire — is recorded
+in [audit-night-cyberblade-2.md](audit-night-cyberblade-2.md); the
+proof-depth pass — the zero-drop law as arithmetic (the ring's
+derived capacity), the per-event kernel budget counted and measured,
+and the touch wire machine-checked whole-space — is recorded in
+[audit-night-frontier-Z1.md](audit-night-frontier-Z1.md), with the
+estate's depth inventory (landed, deferred, refused for good) living
+in [INNOVATIONS.md](INNOVATIONS.md); the living laws are
+[RULES.md](RULES.md) and
 [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md).

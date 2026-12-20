@@ -65,6 +65,17 @@ mod args;
 #[path = "../../src/ebpf/filter.rs"]
 mod filter;
 
+// The ring's own arithmetic, single-sourced the same way
+// (night-frontier-Z1): the byte size planted below is the same
+// number the userspace tests, the kani lane's capacity laws, and
+// the supermassive storm row's construction verdict read — the
+// zero-drop law is arithmetic now, not an empirical surprise. See
+// src/ebpf/ring.rs for the law's two halves (the burst half is
+// lossless by construction; the sustained half is the counted
+// ledger plus the anti-tornado resync, never a silent loss).
+#[path = "../../src/ebpf/ring.rs"]
+mod ring;
+
 use args::InputEventArgs;
 
 /// Control map slots (the index contract with the userspace loader —
@@ -107,7 +118,7 @@ static control: Array<u32> = Array::with_max_entries(2, 0);
 
 #[allow(non_upper_case_globals)]
 #[map]
-static events: RingBuf = RingBuf::with_byte_size(65536, 0);
+static events: RingBuf = RingBuf::with_byte_size(ring::RING_BYTE_SIZE, 0);
 
 // The overflow ledger (night-masterzen-4, the owner's tornado): a
 // failed reservation used to drop the event SILENTLY — a lost
@@ -185,8 +196,10 @@ fn tap(a: InputEventArgs) -> i32 {
         }
 
         // Publish to the ring buffer. A failed reservation (buffer
-        // full — the player stalled longer than 64 KiB of
-        // keystrokes) drops the event: dropping is always
+        // full — the player stalled past the ring's own capacity:
+        // 2730 records in flight, the derived number, not a guess —
+        // see src/ebpf/ring.rs, the burst/sustained law) drops the
+        // event: dropping is always
         // preferable to blocking the input path, but since
         // night-masterzen-4 the drop is COUNTED — the player
         // resyncs everything it holds the moment the ledger grows,

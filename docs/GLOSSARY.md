@@ -33,6 +33,23 @@ drifts between docs is a bug.
   `tap_link` (link), `control` (gate + player pid), `events` (ring
   buffer), `dropped` (the overflow ledger). Inspectable with stock
   bpftool.
+- **the burst capacity** (night-frontier-Z1) — the zero-drop law's
+  own number: the ring holds 2730 whole records in flight (65536
+  bytes of ring data, 16-byte records on the 8-byte kernel header —
+  a 24-byte stride, floor-divided). A demand under the capacity is
+  lossless by construction however instantaneously it arrives
+  (`src/ebpf/ring.rs`, single-sourced; proven whole-space by the
+  kani lane's ring-capacity family; re-derived at e2e time by the
+  storm battery's construction row). The sustained half of the law:
+  a rate past the consumer's drain is the counted ledger plus the
+  anti-tornado resync — honest backpressure, never a silent loss.
+- **the per-event kernel budget** (night-frontier-Z1) — the tap's
+  fentry body as a counted straight line: the xlated instruction
+  count (static, no loops to walk) beside the kernel's own measured
+  run-time average (`bpf_stats_enabled`, armed for the typing window
+  and restored after), the ceiling's margin labeled conservative —
+  an engineering assumption, stated as one. Instruments: the tap
+  battery's budget rows, through the stock bpftool.
 - **the handover** — the SUDO_USER contract: attach runs as root and
   leaves the pins readable by the invoking user, so `on`/`off`/
   `status` run unprivileged.

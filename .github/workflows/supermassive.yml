@@ -62,15 +62,18 @@ jobs:
             sudo cat /etc/resolv.conf
           } | sudo tee /etc/resolv.conf > /dev/null
 
-      - name: Install the compositor seat (sway, grim) and uinput
+      - name: Install the compositor seat (sway, grim), uinput, and bpftool
         run: |
           # The proof battery's apt idiom, hardened whole: the fast
           # path installs from the image's own lists; only a failed
           # fast path earns the update lane, with the third-party
           # image repos disabled. Three named attempts inside their
-          # own budgets.
+          # own budgets. linux-tools-generic rides since
+          # night-frontier-Z1: the tap battery's per-event budget
+          # rows read the loaded program through the stock bpftool
+          # (named, never wrapped — the runner's PATH binary serves).
           APT_OPTS=(-o Acquire::Retries=5 -o Acquire::http::Timeout=45)
-          if sudo timeout 120 apt-get "${APT_OPTS[@]}" install -y -qq sway grim; then
+          if sudo timeout 120 apt-get "${APT_OPTS[@]}" install -y -qq sway grim linux-tools-generic; then
             echo "apt: the fast path landed (the image's lists held)"
           else
             echo "apt: the fast path failed - disable the third-party repos, then the update lane"
@@ -82,7 +85,7 @@ jobs:
             for attempt in 1 2 3; do
               echo "--- apt attempt $attempt: update + install ---"
               if sudo timeout 240 apt-get "${APT_OPTS[@]}" update \
-                && sudo timeout 600 apt-get "${APT_OPTS[@]}" install -y -qq sway grim; then
+                && sudo timeout 600 apt-get "${APT_OPTS[@]}" install -y -qq sway grim linux-tools-generic; then
                 landed="attempt $attempt"
                 break
               fi

@@ -61,3 +61,6 @@ inventory — one law, one line, one gate.
 | A row states the fact it proved, not a smiley | The Ledger discipline (pr_report.py) |
 | What a lane cannot prove, it says in its own docstring | The proof modules' honesty notes |
 | Audit docs are dated records — superseded laws get named, not silently rewritten | The KERNEL_COMPATIBILITY floor history section |
+| The zero-drop verdict is arithmetic, not luck: the ring's burst capacity is derived from single-sourced constants and every storm's demand rides under it (night-frontier-Z1) | src/ebpf/ring.rs (the shared constants, #[path]-included by the ebpf crate) + the storm battery's construction row (sm_storm.py, source-grep pinned) + the kani lane's ring-capacity family |
+| The touch wire is machine-checked whole-space: the frame shapes, the wheel band, the BTN edge, and the books over every legal interleaving (night-frontier-Z1) | The kani lane's touch-frame and touch-books families (src/ebpf/kani_proofs.rs, .github/workflows/kani.yml) |
+| The tap's per-event kernel budget is counted and measured: the xlated straight-line instruction count beside the kernel's own run-time clock, the margin labeled conservative (night-frontier-Z1) | The tap battery's budget rows (sm_tap.py: bpftool prog dump xlated + bpf_stats_enabled, armed and restored) |

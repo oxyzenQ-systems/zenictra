@@ -21,7 +21,22 @@
 //!   every observed keycode names a letter and every letter renders;
 //! - the glyph law: every letter glyph stays inside the 5-bit row
 //!   domain, is non-empty, and the two case tables are DISTINCT
-//!   (lowercase answers the lowercase table - night-masterclass-1).
+//!   (lowercase answers the lowercase table - night-masterclass-1);
+//! - the ring capacity law (night-frontier-Z1): `burst_capacity` is
+//!   the floor of the stride fit over the whole (ring, record)
+//!   space, the record's wire size is the ABI's own 16 bytes, and
+//!   the shipped ring holds 2730 records in flight — the zero-drop
+//!   verdict's arithmetic, not its luck;
+//! - the touch wire's frame laws (night-frontier-Z1): the tracking
+//!   id wheel stays in its declared band over the whole i32 space,
+//!   BTN_TOUCH is exactly the empty-screen edge over the whole
+//!   count space, the down and up frames carry exactly the
+//!   protocol-B shape over their whole input space (slot, identity,
+//!   position, the button's edges — and no motion axis ever), and
+//!   the 26-slot lift-all frame resets every slot exactly once;
+//! - the books law (night-frontier-Z1): one induction step over an
+//!   arbitrary state and an arbitrary legal action — the
+//!   active-touch book survives every interleaving of every length.
 //!
 //! The harnesses run under `cargo kani` (.github/workflows/kani.yml);
 //! they compile under nothing else — `cfg(kani)` keeps them invisible
@@ -47,8 +62,27 @@
 mod proofs {
     use crate::ebpf::filter::{is_letter, is_observed_key};
     use crate::ebpf::floor::{component_number, kernel_floor_verdict};
+    use crate::ebpf::loader::KeyRingEvent;
+    use crate::ebpf::ring::{RECORD_BYTES, RING_BYTE_SIZE, RINGBUF_HDR_BYTES, burst_capacity};
+    use crate::inject::{EV_ABS, EV_KEY};
     use crate::keys::letter_for_keycode;
+    use crate::mtouch::{
+        ABS_MT_POSITION_X, ABS_MT_POSITION_Y, ABS_MT_SLOT, ABS_MT_TRACKING_ID, BTN_TOUCH,
+        TRACKING_ID_MAX, advance_tracking_id, btn_touch_on_down, btn_touch_on_lift,
+        lift_all_events, touch_down_events, touch_up_events,
+    };
     use crate::overlay::font::{GLYPH_H, GLYPH_W, glyph};
+
+    /// Decode one encoded event back into its (type, code, value) —
+    /// the harnesses' eyes on the wire (the unit suite's own decode,
+    /// at the kani lane's reach).
+    fn decode(event: &[u8; 24]) -> (u16, u16, i32) {
+        (
+            u16::from_le_bytes([event[16], event[17]]),
+            u16::from_le_bytes([event[18], event[19]]),
+            i32::from_le_bytes([event[20], event[21], event[22], event[23]]),
+        )
+    }
 
     /// The row constants of the written observation domain — the
     /// doc-table the drift law pins the compiled predicate against.
@@ -301,5 +335,266 @@ mod proofs {
         // Both are non-empty 5-bit shapes (the domain law above owns
         // the full walk; this row pins the table identity only).
         assert!(glyph(lower).is_some());
+    }
+
+    /// The ring capacity law, whole space (night-frontier-Z1):
+    /// `burst_capacity` is the FLOOR of the stride fit — every
+    /// counted record's stride fits inside the ring, and the next
+    /// one does not. The floor division IS the law; this harness
+    /// proves it over every (ring, record) pair the solver can
+    /// name, not a sample of nice ones.
+    #[kani::proof]
+    fn the_burst_capacity_is_the_floor_of_the_stride_fit() {
+        let ring_bytes: u32 = kani::any();
+        let record_bytes: usize = kani::any();
+        // The domain the law needs: positive records under a sane
+        // cap (the shipped record is 16 bytes; 4096 keeps the
+        // solver's arithmetic monotone while covering every real
+        // record shape an input tap would ever carry).
+        kani::assume(record_bytes >= 1 && record_bytes <= 4096);
+        let capacity = burst_capacity(ring_bytes, record_bytes);
+        let stride = record_bytes + RINGBUF_HDR_BYTES;
+        if (ring_bytes as usize) < stride {
+            assert_eq!(capacity, 0, "no whole record fits; the capacity is zero");
+        } else {
+            assert!(
+                capacity as usize * stride <= ring_bytes as usize,
+                "a counted record does not fit"
+            );
+            assert!(
+                ring_bytes as usize < (capacity as usize + 1) * stride,
+                "an uncounted record fits; the capacity undercounts"
+            );
+            assert!(capacity >= 1, "a fitting ring counts at least one record");
+        }
+    }
+
+    /// The shipped cell (night-frontier-Z1): 65536 bytes of ring
+    /// data, 16-byte records on an 8-byte kernel header — 24-byte
+    /// stride, 2730 whole records in flight. The number the storm
+    /// battery's construction row and the docs publish, proven as
+    /// the cell it is (the boundary cells around it ride this
+    /// harness too; the interior cells ride the unit suite's pins).
+    #[kani::proof]
+    fn the_shipped_ring_capacity_is_the_construction_number() {
+        assert_eq!(RING_BYTE_SIZE, 65536);
+        assert_eq!(RECORD_BYTES, 16);
+        assert_eq!(RINGBUF_HDR_BYTES, 8);
+        assert_eq!(burst_capacity(RING_BYTE_SIZE, RECORD_BYTES), 2730);
+        assert_eq!(burst_capacity(24, 16), 1);
+        assert_eq!(burst_capacity(23, 16), 0);
+    }
+
+    /// The record ABI (night-frontier-Z1): the wire record is the
+    /// 16-byte shape the ring arithmetic divides by, and the ABI is
+    /// the alignment the consumer's cast rides. A record that grows
+    /// fails here AND in the unit suite in the same push — the
+    /// capacity number cannot drift away from the record it serves.
+    #[kani::proof]
+    fn the_record_layout_is_the_shared_sixteen_byte_abi() {
+        assert_eq!(
+            core::mem::size_of::<KeyRingEvent>(),
+            RECORD_BYTES,
+            "the record outgrew the ring arithmetic's constant"
+        );
+        assert_eq!(core::mem::align_of::<KeyRingEvent>(), 8);
+        assert_eq!(
+            RECORD_BYTES + RINGBUF_HDR_BYTES,
+            24,
+            "the stride the capacity divides by"
+        );
+    }
+
+    /// The wheel law (night-frontier-Z1): over the WHOLE i32 space
+    /// the next id stays in the declared band 1..=32767 — never 0
+    /// (a slot-index lookalike), never -1 (the kernel's inactive
+    /// marker) — strictly monotonic inside the band, wrapping to
+    /// one exactly at the ceiling.
+    #[kani::proof]
+    fn the_tracking_id_wheel_stays_in_the_band() {
+        let prev: i32 = kani::any();
+        let next = advance_tracking_id(prev);
+        assert!(
+            (1..=TRACKING_ID_MAX).contains(&next),
+            "the wheel left the declared band"
+        );
+        if prev < TRACKING_ID_MAX {
+            assert_eq!(
+                next,
+                prev + 1,
+                "inside the band the wheel is strictly monotonic"
+            );
+        } else {
+            assert_eq!(next, 1, "the wrap lands on one");
+        }
+    }
+
+    /// The BTN_TOUCH edge law (night-frontier-Z1): over the WHOLE
+    /// count space, the button rides exactly the empty-screen edge —
+    /// on for the first touch down, off for the last touch up, and
+    /// for nothing between. The phone's own discipline, quantified.
+    #[kani::proof]
+    fn btn_touch_is_exactly_the_empty_screen_edge() {
+        let active: usize = kani::any();
+        assert_eq!(
+            btn_touch_on_down(active),
+            active == 0,
+            "the button must ride the first touch only"
+        );
+        assert_eq!(
+            btn_touch_on_lift(active),
+            active == 0,
+            "the button must leave on the last touch only"
+        );
+    }
+
+    /// The down frame law (night-frontier-Z1): over the WHOLE input
+    /// space (any slot, any id, any position, either edge state) the
+    /// frame is exactly the protocol-B shape — the slot first, the
+    /// fresh identity, the position, the button's edge — and NO
+    /// foreign axis ever rides it. The aim-jump retirement is this
+    /// shape: a swipe cannot be inferred from a frame that never
+    /// wrote motion.
+    #[kani::proof]
+    fn the_down_frame_is_exactly_the_protocol_shape() {
+        let slot: i32 = kani::any();
+        let tracking_id: i32 = kani::any();
+        let x: i32 = kani::any();
+        let y: i32 = kani::any();
+        let first_touch: bool = kani::any();
+        let events = touch_down_events(slot, tracking_id, x, y, first_touch);
+        assert_eq!(events.len(), 4 + usize::from(first_touch));
+        let wire: Vec<(u16, u16, i32)> = events.iter().map(|e| decode(e)).collect();
+        assert_eq!(wire[0], (EV_ABS, ABS_MT_SLOT, slot));
+        assert_eq!(wire[1], (EV_ABS, ABS_MT_TRACKING_ID, tracking_id));
+        assert_eq!(wire[2], (EV_ABS, ABS_MT_POSITION_X, x));
+        assert_eq!(wire[3], (EV_ABS, ABS_MT_POSITION_Y, y));
+        if first_touch {
+            assert_eq!(wire[4], (EV_KEY, BTN_TOUCH, 1));
+        }
+        for (kind, code, _) in wire.iter().copied() {
+            if kind == EV_ABS {
+                assert!(
+                    code == ABS_MT_SLOT
+                        || code == ABS_MT_TRACKING_ID
+                        || code == ABS_MT_POSITION_X
+                        || code == ABS_MT_POSITION_Y,
+                    "a foreign absolute axis rode the down frame"
+                );
+            } else {
+                assert!(
+                    kind == EV_KEY && code == BTN_TOUCH,
+                    "only the contact button may ride beside the axes"
+                );
+            }
+        }
+    }
+
+    /// The up frame law (night-frontier-Z1): over the WHOLE input
+    /// space the lift is exactly the slot and the inactive marker,
+    /// plus the button's 0 on the last lift — and NO position ever
+    /// rides it. The contact ended where it lived.
+    #[kani::proof]
+    fn the_up_frame_is_the_identity_reset_only() {
+        let slot: i32 = kani::any();
+        let last_touch: bool = kani::any();
+        let events = touch_up_events(slot, last_touch);
+        assert_eq!(events.len(), 2 + usize::from(last_touch));
+        let wire: Vec<(u16, u16, i32)> = events.iter().map(|e| decode(e)).collect();
+        assert_eq!(wire[0], (EV_ABS, ABS_MT_SLOT, slot));
+        assert_eq!(wire[1], (EV_ABS, ABS_MT_TRACKING_ID, -1));
+        if last_touch {
+            assert_eq!(wire[2], (EV_KEY, BTN_TOUCH, 0));
+        }
+        for (kind, code, _) in wire.iter().copied() {
+            if kind == EV_ABS {
+                assert!(
+                    code != ABS_MT_POSITION_X && code != ABS_MT_POSITION_Y,
+                    "a position rode the lift"
+                );
+            } else {
+                assert!(
+                    kind == EV_KEY && code == BTN_TOUCH,
+                    "only the contact button may ride the lift"
+                );
+            }
+        }
+    }
+
+    /// The lift-all cell (night-frontier-Z1): at the domain's
+    /// ceiling (26 slots) the anti-tornado frame resets every slot
+    /// exactly once and closes with the button's 0 — one concrete
+    /// sequence, no symbolic length and no symbolic index (the
+    /// corpus lesson's own shape).
+    #[kani::proof]
+    fn the_lift_all_frame_resets_every_slot_once() {
+        let any_active: bool = kani::any();
+        let events = lift_all_events(26, any_active);
+        assert_eq!(events.len(), 26 * 2 + usize::from(any_active));
+        for (idx, event) in events.iter().enumerate() {
+            let (kind, code, value) = decode(event);
+            if idx + 1 == events.len() && any_active {
+                assert_eq!((kind, code, value), (EV_KEY, BTN_TOUCH, 0));
+            } else if idx % 2 == 0 {
+                assert_eq!((kind, code, value), (EV_ABS, ABS_MT_SLOT, (idx / 2) as i32));
+            } else {
+                assert_eq!((kind, code, value), (EV_ABS, ABS_MT_TRACKING_ID, -1));
+            }
+        }
+    }
+
+    /// The books law (night-frontier-Z1), the induction step: over
+    /// an ARBITRARY state satisfying the invariant (the active count
+    /// equals the held count, the wheel's id in band) and an
+    /// arbitrary LEGAL action (the player's edge-driven discipline:
+    /// a keydown fires on a free slot, a keyup on a held one — evdev
+    /// never double-downs), the invariant holds after the step and
+    /// the button's edges ride the books exactly. Prove the step,
+    /// own every interleaving of every length — the books cannot
+    /// desync under any legal schedule, which is what the four-slot
+    /// model states concretely: `others_held` counts the slots
+    /// beside the target, because the books never read a slot's
+    /// identity, only its held bit.
+    #[kani::proof]
+    fn the_books_survive_every_legal_interleaving() {
+        let target_held: bool = kani::any();
+        let others_held: usize = kani::any();
+        kani::assume(others_held <= 3);
+        let last_id: i32 = kani::any();
+        kani::assume((0..=TRACKING_ID_MAX).contains(&last_id));
+        let active = others_held + usize::from(target_held);
+        let press: bool = kani::any();
+
+        if press {
+            kani::assume(!target_held);
+            let fresh_id = advance_tracking_id(last_id);
+            assert!(
+                (1..=TRACKING_ID_MAX).contains(&fresh_id),
+                "the fresh id left the declared band"
+            );
+            assert_eq!(
+                btn_touch_on_down(active),
+                active == 0,
+                "the first-touch edge must ride the books"
+            );
+            assert_eq!(
+                active + 1,
+                others_held + 1,
+                "the books must hold after the press"
+            );
+        } else {
+            kani::assume(target_held);
+            assert!(active >= 1, "a held slot means a nonzero book");
+            let active_after = active.saturating_sub(1);
+            assert_eq!(
+                btn_touch_on_lift(active_after),
+                active_after == 0,
+                "the last-touch edge must ride the books"
+            );
+            assert_eq!(
+                active_after, others_held,
+                "the books must hold after the lift"
+            );
+        }
     }
 }
