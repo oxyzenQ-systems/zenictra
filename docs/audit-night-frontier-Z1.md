@@ -160,7 +160,16 @@ themselves (the verifier is not installed here — the nine new
 harnesses prove on the kani lane's eight legs), the proof battery,
 and both supermassive lanes (the budget rows and the construction
 row burn on real kernels with real seats). The board is watched to
-green before this record closes; any red is fixed in the open.
+green before this record closes; any red is fixed in the open —
+and one was: the kani lane's first run went red on a genuine
+blind spot of this posture (a parse error inside cfg(kani) code —
+an `as usize < (...)` shape the parser reads as a generic type —
+that no local lane can see, because cfg(kani) code does not exist
+to the normal compiler). The fix landed as its own commit with the
+class named, and the local verification posture gained the honest
+mitigation: `RUSTFLAGS=--cfg=kani cargo check --lib` now runs as
+the cfg-kani parse gate on this machine, expecting exactly the
+unresolved-kani name errors and nothing else.
 
 ## The docs synced
 

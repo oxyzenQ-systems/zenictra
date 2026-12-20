@@ -358,11 +358,11 @@ mod proofs {
             assert_eq!(capacity, 0, "no whole record fits; the capacity is zero");
         } else {
             assert!(
-                capacity as usize * stride <= ring_bytes as usize,
+                (capacity as usize) * stride <= ring_bytes as usize,
                 "a counted record does not fit"
             );
             assert!(
-                ring_bytes as usize < (capacity as usize + 1) * stride,
+                (ring_bytes as usize) < ((capacity as usize) + 1) * stride,
                 "an uncounted record fits; the capacity undercounts"
             );
             assert!(capacity >= 1, "a fitting ring counts at least one record");

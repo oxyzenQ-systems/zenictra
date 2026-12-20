@@ -2126,7 +2126,15 @@ surface, the kernel state, or the version:
   mirror — 2730 records, stride 24, demand 1000, margin 1730. The
   Kani proofs, the proof battery, and both supermassive lanes remain
   the CI fleet's verdict on the landed commit, and the board is
-  watched to green before the record closes.
+  watched to green before the record closes. The first kani run went
+  red on a genuine blind spot of the no-verifier posture — a parse
+  error inside cfg(kani) code (`as usize < (...)`, which the parser
+  reads as a generic type) that no local lane can see because
+  cfg(kani) code does not exist to the normal compiler; the fix rides
+  its own commit with the class named, and the posture gained the
+  honest mitigation: `RUSTFLAGS=--cfg=kani cargo check --lib` runs as
+  the local cfg-kani parse gate, expecting exactly the
+  unresolved-kani name errors and nothing else.
 
 See docs/audit-night-frontier-Z1.md for the full record.
 
