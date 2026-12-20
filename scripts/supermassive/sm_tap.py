@@ -60,18 +60,19 @@ _FENTRY_PREFIX = "fentry_input"
 
 
 def _resolve_bpftool() -> str | None:
-    """The stock instrument, named not wrapped: the PATH binary
-    first, the versioned binary second — the guest stages
-    linux-tools-generic, whose dispatcher keys on `uname -r` and
-    cannot see a mainline kernel build, so the versioned directory
-    itself is the honest fallback (any version speaks the same
-    netlink ABI to any kernel)."""
-    rc, out = run(["which", "bpftool"], timeout=10)
-    if rc == 0 and out.strip():
-        return "bpftool"
-    for path in sorted(glob.glob("/usr/lib/linux-tools/*/bpftool")):
-        if os.access(path, os.X_OK):
-            return path
+    """The stock instrument, named not wrapped — but PROBED, never
+    trusted: the linux-tools dispatcher keys on `uname -r` and
+    refuses on mainline kernel builds (the KVM guest's 6.6.162
+    measured exactly that: "bpftool not found for kernel 6.6.162"),
+    so a candidate must actually run before it serves. The PATH
+    binary probes first, the versioned binary second — any version
+    speaks the same netlink ABI to any kernel."""
+    candidates = ["bpftool"]
+    candidates += sorted(glob.glob("/usr/lib/linux-tools/*/bpftool"))
+    for cand in candidates:
+        rc, out = run([cand, "--version"], timeout=10)
+        if rc == 0 and out.strip():
+            return cand
     return None
 
 

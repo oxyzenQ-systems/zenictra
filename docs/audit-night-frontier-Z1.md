@@ -161,15 +161,27 @@ harnesses prove on the kani lane's eight legs), the proof battery,
 and both supermassive lanes (the budget rows and the construction
 row burn on real kernels with real seats). The board is watched to
 green before this record closes; any red is fixed in the open —
-and one was: the kani lane's first run went red on a genuine
-blind spot of this posture (a parse error inside cfg(kani) code —
-an `as usize < (...)` shape the parser reads as a generic type —
-that no local lane can see, because cfg(kani) code does not exist
-to the normal compiler). The fix landed as its own commit with the
-class named, and the local verification posture gained the honest
-mitigation: `RUSTFLAGS=--cfg=kani cargo check --lib` now runs as
-the cfg-kani parse gate on this machine, expecting exactly the
-unresolved-kani name errors and nothing else.
+and two were:
+
+- the kani lane's first run went red on a genuine blind spot of
+  this posture (a parse error inside cfg(kani) code — an `as usize
+  < (...)` shape the parser reads as a generic type — that no
+  local lane can see, because cfg(kani) code does not exist to the
+  normal compiler). The fix landed as its own commit with the class
+  named, and the local verification posture gained the honest
+  mitigation: `RUSTFLAGS=--cfg=kani cargo check --lib` now runs as
+  the cfg-kani parse gate on this machine, expecting exactly the
+  unresolved-kani name errors and nothing else.
+- the supermassive e2e lane's mainline legs (6.6 and head; the 6.8
+  noble GA leg passed) went red on the budget rows' tool
+  resolution: the linux-tools DISPATCHER keyed on `uname -r` and
+  refused on the mainline guest kernel (the guest's own words in
+  the log: "WARNING: bpftool not found for kernel 6.6.162-0606162")
+  — one probe failed, every other row green. The resolver now
+  PROBES each candidate instead of trusting PATH (a candidate must
+  actually run before it serves), and the logic was verified live
+  against three shapes — the refusing dispatcher reproduced exactly,
+  a working PATH binary, and no bpftool at all.
 
 ## The docs synced
 

@@ -2134,7 +2134,15 @@ surface, the kernel state, or the version:
   its own commit with the class named, and the posture gained the
   honest mitigation: `RUSTFLAGS=--cfg=kani cargo check --lib` runs as
   the local cfg-kani parse gate, expecting exactly the
-  unresolved-kani name errors and nothing else.
+  unresolved-kani name errors and nothing else. The supermassive e2e
+  lane's mainline legs (6.6 and head; the 6.8 noble GA leg and the
+  runner and arm64 lanes passed) caught the budget rows' second
+  lesson: the linux-tools dispatcher keys on `uname -r` and refuses
+  on mainline guest kernels (the log's own words: "bpftool not found
+  for kernel 6.6.162-0606162") — the resolver now PROBES each
+  candidate instead of trusting PATH, and the probe logic was
+  verified live against the refusing dispatcher's exact shape, a
+  working PATH binary, and no bpftool at all.
 
 See docs/audit-night-frontier-Z1.md for the full record.
 
