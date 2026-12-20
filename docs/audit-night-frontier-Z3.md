@@ -204,10 +204,29 @@ the delivery under test was never in doubt:
    as the clock that stops — and the dry-run gained the exact
    split shape (boottime +5.0 s, monotonic +0.12 s) as a standing
    control, so the wrong-clock regression can never return green.
+   The second live run (7d7ea14) proved the fix on the real
+   machine: the 6.6 leg froze 5.1 s by the boottime clock
+   (monotonic honestly reading 0.11 s beside it) and ALL FOUR
+   thaw claims passed — the pins the same objects (prog 4, map 3,
+   map 4), the post-thaw letter arrived, the held touch lifted on
+   the wire, the ledger at zero.
 
-All three fixes are verified locally (the dry-run's thirteen
-controls, the reachability audit, codespell) and ride the second
-push; the fixes changed the instrument, never a product line.
+The second live run left exactly one red row standing, and its
+fix is the consumptive-reader lesson completed: the destroy row's
+before/after count of the reader's deque could never work — both
+awaited letters are CONSUMED by their awaits, so the deque holds
+neither of them and a count of it measures nothing (0 new letters
+on a delivery that carried both). The row's evidence is now
+three-sided and await-native: the churn 'a' ARRIVES (its own
+await), the survivor's 'w' ARRIVES (its own await), and the deque
+left over after both awaits carries NO letter stamped after the
+churn press — a duplicate or stray echo would sit there
+unconsumed (the no-echo half). The instrument changed again; no
+product line did.
+
+All fixes are verified locally (the dry-run's controls, the
+reachability audit, codespell, and the destroy-row logic
+simulation) and ride the third push.
 
 ## The docs synced
 

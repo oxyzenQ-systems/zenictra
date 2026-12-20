@@ -449,11 +449,19 @@ def hotplug_battery(led: Ledger, binary: str, seat_env: list[str],
             # Row 2: the destroy lands keydown-first. The churn
             # keyboard's 'a' press reaches the player (a domain
             # letter on a live device — the tap observes it); the
-            # release never exists. One surviving-keyboard letter
-            # after it, and the reader's own letters must tell the
-            # exact story: one 'a' from the dead device, one 'w'
-            # from the survivor, nothing else in between.
-            before_count = reader.count_letters()
+            # release never exists. The reader's await_letter is
+            # CONSUMPTIVE (it pops the deque as it scans — the
+            # second live run's lesson: a before/after count of the
+            # deque can never tell this story, the awaits hold the
+            # arrivals and the leftovers hold the echoes), so the
+            # row's evidence is three-sided: the churn 'a' must
+            # ARRIVE (awaited with its own before-press timestamp —
+            # the no-loss half), the survivor's 'w' after it must
+            # ARRIVE (the delivery-whole half), and whatever still
+            # sits in the deque after both awaits must carry NO
+            # letter stamped after the churn press — a duplicate or
+            # a stray would sit there unconsumed (the no-echo
+            # half).
             try:
                 churn_dev = UinputKeyboard()
                 churn_dev.__enter__()
@@ -493,24 +501,32 @@ def hotplug_battery(led: Ledger, binary: str, seat_env: list[str],
                     f"arrived; {reader.snapshot()}",
                 )
                 return
-            # The whole story, counted from the reader's own total:
-            # the destroyed keyboard's 'a' plus the survivor's 'w'
-            # — exactly +2 letters, no stray, no echo, no loss.
-            total_new = reader.count_letters() - before_count
-            if total_new == 2:
+            # The no-echo half: both awaited letters were CONSUMED by
+            # their awaits, so the deque now holds only what was never
+            # awaited — a duplicate 'a', a second 'w', or any stray
+            # letter stamped after the churn press would sit here
+            # unconsumed. The window tolerance is await_letter's own
+            # (the since contract, pr_window's law).
+            strays = []
+            while reader.letters:
+                letter, arrival = reader.letters.popleft()
+                if arrival >= t_churn - 0.002:
+                    strays.append(letter)
+            if not strays:
                 led.pass_row(
                     "a destroyed keyboard leaves the delivery whole",
                     "the destroyed keyboard's press arrived exactly once, "
                     "its missing release changed nothing, and the next "
-                    "letter on the surviving keyboard arrived — the tap "
-                    "holds no state on any device",
+                    "letter on the surviving keyboard arrived with "
+                    "nothing stray behind them — the tap holds no state "
+                    "on any device",
                 )
             else:
                 led.fail_row(
                     "a destroyed keyboard leaves the delivery whole",
-                    f"expected +2 letters overall (the destroyed "
-                    f"keyboard's 'a' and the survivor's 'w'); saw "
-                    f"{total_new} new letters",
+                    f"stray letter(s) rode the reader after the destroy: "
+                    f"{strays} — an echo or a duplicate the destroyed "
+                    "keyboard could never have sent twice",
                 )
         finally:
             _drain_player(seat_env, binary, player)
