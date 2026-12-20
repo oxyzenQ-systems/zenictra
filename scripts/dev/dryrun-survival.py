@@ -113,8 +113,52 @@ def classifier_dry_run() -> None:
     )
     check("the classifier names a refused mem write", outcome == "refused", detail)
 
-    # thawed: the mem write "blocks" 6 s by the clock the
-    # classifier reads (the monotonic jump is the sleep's proof)
+    # refused on the BOOTTIME clock while monotonic reads small: the
+    # first live run's exact shape — the kernel froze for real (its
+    # own log carried the S3 wake, five dmesg seconds apart) while
+    # CLOCK_MONOTONIC read 0.12 s, because monotonic STOPS under
+    # suspend by design. The classifier must read the jump on
+    # CLOCK_BOOTTIME (the clock that includes suspend time) or it
+    # calls a real freeze a no-op; the dry run pins the fixed
+    # behavior: boottime jumped, monotonic did not, the verdict is
+    # thawed.
+    root = fixture_sysfs("freeze mem disk\n", True)
+
+    class SplitClock:
+        """The live run's shape: monotonic stops under suspend,
+        boottime carries it."""
+
+        def __init__(self):
+            self.small = 1000.0
+            self.big = 1000.0
+
+        def monotonic(self):
+            return self.small
+
+        def time(self):
+            return self.small + 1700000000.0
+
+        def boottime(self):
+            return self.big
+
+    split = SplitClock()
+
+    def split_write(path, data):
+        if path.endswith("/state"):
+            split.small += 0.12   # monotonic: stopped under suspend
+            split.big += 5.0      # boottime: carried the freeze
+
+    outcome, detail = sm_survival._classify_s3(
+        os.path.join(root, "sys", "power", "state"),
+        os.path.join(root, "sys", "class", "rtc", "rtc0", "wakealarm"),
+        fake_write=split_write,
+        clock=split,
+    )
+    check("a real freeze reads thawed on the boottime clock",
+          outcome == "thawed", detail)
+
+    # thawed: the mem write "blocks" 6 s by every clock (the
+    # uniform shape)
     root = fixture_sysfs("freeze mem disk\n", True)
 
     class FakeClock:
@@ -126,6 +170,9 @@ def classifier_dry_run() -> None:
 
         def time(self):
             return self.now + 1700000000.0
+
+        def boottime(self):
+            return self.now
 
     clock = FakeClock()
 

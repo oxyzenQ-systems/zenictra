@@ -164,16 +164,50 @@ before the push:
   - the id-drift comparison: identical ids name no drift, a
     re-created program is named by its id pair.
 - The engine's replant lane: the suspend battery's restore
-  imports MASS_CONFIG from the engine itself (verified equal
-  byte-for-byte before the import refactor landed — no mirror
-  exists to drift).
+  reads MASS_CONFIG from the engine file itself through the
+  importlib loader (the engine's filename carries a dash — it is
+  a script, not an importable package name; the first live run's
+  ModuleNotFoundError taught that), so no mirror exists to drift.
 
-What stays CI-carried, named: the churn rows' live runs (the
-runner lane and every full-battery KVM leg), the S3 gate's live
-probes on each leg's kernel, and the suspend row's four thaw
-claims on the legs whose kernels carry the mem state. The first
-live rows land in the CI logs on this push; the board is watched
-to green before this record closes.
+## The first live run's three catches, and their fixes
+
+The first push (1f9ba13) did its job: the open loop caught three
+instrument bugs the local dry-run could not see, all in the
+battery, none in the product — the storm row directly before the
+new rows passed 500-injected/819-observed on the same seat, so
+the delivery under test was never in doubt:
+
+1. **The churn count was blind** — `await_letter` is CONSUMPTIVE
+   (it pops the reader's deque as it scans), so the churn
+   keyboards' own letters had already been eaten by the survivor's
+   awaits by the time the count looked: 10/10 survivor letters
+   awaited, 0/10 churn letters counted — on a delivery that
+   carried every letter. The fix: await the churn letter directly,
+   with its own before-press timestamp, inside its own round; both
+   arrivals are now counted as they happen, not reconstructed
+   after the fact.
+2. **The replant import was impossible** — `from
+   supermassive_test import MASS_CONFIG` can never work: the
+   engine's filename carries a dash (a script, not an importable
+   package name). The traceback red-flagged the whole battery's
+   exit on the KVM legs. The fix: the importlib file loader (the
+   dry-run's own proven lane).
+3. **The freeze's clock was the wrong clock** — the deepest catch.
+   The 6.6 leg's own kernel log carried the freeze for real
+   ("PM: suspend entry (deep)", "ACPI: PM: Waking up from system
+   sleep state S3", the dmesg stamps five seconds apart, "hpet:
+   Lost 765 RTC interrupts"), yet the classifier read 0.12 s and
+   called a REAL freeze a no-op: CLOCK_MONOTONIC stops during
+   suspend by design (it excludes suspend time); the clock that
+   includes it is CLOCK_BOOTTIME. The fix: the jump is read on
+   boottime, monotonic is reported alongside for the log and named
+   as the clock that stops — and the dry-run gained the exact
+   split shape (boottime +5.0 s, monotonic +0.12 s) as a standing
+   control, so the wrong-clock regression can never return green.
+
+All three fixes are verified locally (the dry-run's thirteen
+controls, the reachability audit, codespell) and ride the second
+push; the fixes changed the instrument, never a product line.
 
 ## The docs synced
 
@@ -182,4 +216,7 @@ honest limits), RULES.md (one honesty-law row: the
 environment-survival claims instrumented), CREDIBILITY.md (claims
 21 and 22, with their re-run instruments), README.md (the
 licensing claim's instrument pin, the scripts inventory, the lane
-inventory), CHANGELOG.md (this entry), and this record.
+inventory), CHANGELOG.md (this entry), and this record — the
+record now carrying the first live run's three catches and their
+fixes, because a depth row that never tells you what its first
+failure taught is marketing, not a record.

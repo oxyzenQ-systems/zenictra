@@ -2113,14 +2113,29 @@ state, or the version:
   edited engine and init; the full engine import chain with both
   batteries wired; the reachability audit over every touched
   python file; the bash syntax of the edited init; and the local
-  dry-run (scripts/dev/dryrun-survival.py) whose twelve controls
-  all behave — the S3 classifier over a fake sysfs tree names
+  dry-run (scripts/dev/dryrun-survival.py) whose controls all
+  behave — the S3 classifier over a fake sysfs tree names
   absent, refused-with-reason, catches the no-op mem write, and
   names a real freeze thawed; the dropped row passes on a clean
   ledger and fails red when the ledger grows or the read is
-  lost; the id-drift comparison names a re-created program. The
-  first live runs of the rows land in the CI logs on this push;
-  the board is watched to green before the record closes.
+  lost; the id-drift comparison names a re-created program.
+- The first live run (1f9ba13) caught three instrument bugs the
+  dry-run could not see — the open loop doing exactly its job,
+  with the storm row passing 500/819 on the same seat proving the
+  delivery was never in doubt: (1) the churn count was blind
+  (await_letter is consumptive — it had eaten the churn letters
+  before the count looked; now both letters are awaited directly,
+  per round); (2) the replant import was impossible (the engine's
+  filename carries a dash — a script, not a package name; the
+  importlib file loader now reads MASS_CONFIG from the engine
+  file); (3) the freeze's clock was the wrong clock (the 6.6
+  leg's kernel froze for real — its own log carried the S3 wake
+  five dmesg seconds apart — while CLOCK_MONOTONIC read 0.12 s,
+  because monotonic stops under suspend by design; the jump is
+  now read on CLOCK_BOOTTIME, the clock that includes suspend
+  time, and the dry-run gained the exact split shape as a
+  standing control). The fixes changed the instrument, never a
+  product line; the second push carries them.
 - Docs synced: INNOVATIONS.md (the Z3 row under Landed), RULES.md
   (one honesty-law row), CREDIBILITY.md (claims 21-22 with
   instruments), README.md (the licensing claim's instrument pin,

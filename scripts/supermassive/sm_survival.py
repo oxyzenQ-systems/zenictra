@@ -371,17 +371,28 @@ def hotplug_battery(led: Ledger, binary: str, seat_env: list[str],
 
             dropped_before = _read_dropped()
             arrived = 0
+            churn_arrived = 0
             for round_no in range(1, _CHURN_ROUNDS + 1):
                 # A second keyboard plugs in, types one letter, and
                 # unplugs — the desk's afternoon, one round. The
-                # churn letter ('a') is not the awaited letter ('q'):
-                # the player prints both (the tap observes every
-                # domain letter), the ring is FIFO, and the churn's
-                # 'a' arriving is implied by the later 'q' arriving —
-                # the total-count row below tells the whole story.
+                # churn letter ('a') is not the awaited letter ('q'),
+                # and BOTH are awaited directly: the reader's
+                # await_letter is CONSUMPTIVE (it pops the deque as
+                # it scans — the first live run counted zero churn
+                # letters because the survivor's await had already
+                # eaten them), so a post-hoc count of the deque can
+                # never tell the story. The churn's 'a' is awaited
+                # with its own before-press timestamp, the
+                # survivor's 'q' with its own; both arrivals are
+                # counted, both are named if either misses.
                 try:
+                    t_churn = time.monotonic()
                     with UinputKeyboard() as churn_dev:
                         churn_dev.press(_CHURN_CODE)
+                        churn_a = reader.await_letter(
+                            letter_for_code(_CHURN_CODE), since=t_churn,
+                            timeout=3.0,
+                        )
                         time.sleep(0.05)
                 except OSError as exc:
                     led.fail_row(
@@ -390,6 +401,15 @@ def hotplug_battery(led: Ledger, binary: str, seat_env: list[str],
                         f"live: {exc}",
                     )
                     return
+                if churn_a is None:
+                    led.fail_row(
+                        "the input churn keeps arriving",
+                        f"round {round_no}: the churn keyboard's own letter "
+                        "never reached the player — the plug/unplug round "
+                        f"lost its delivery; {reader.snapshot()}",
+                    )
+                    return
+                churn_arrived += 1
                 # The surviving keyboard's letter: q on the planted
                 # row. The since is captured BEFORE the press (the
                 # await_letter contract, pr_window's own law).
@@ -408,29 +428,21 @@ def hotplug_battery(led: Ledger, binary: str, seat_env: list[str],
                     return
                 arrived += 1
 
-            # The whole-story count: every churn round's 'a' AND
-            # every awaited 'q' must be in the reader — the await
-            # above proved the later letters arrived, the FIFO ring
-            # makes the earlier ones implied, but the count pins
-            # the whole story: nothing lost in either direction.
-            churn_total = sum(
-                1 for c, _t in reader.letters if c == letter_for_code(_CHURN_CODE)
-            )
-            if arrived == _CHURN_ROUNDS and churn_total == _CHURN_ROUNDS:
+            if arrived == _CHURN_ROUNDS and churn_arrived == _CHURN_ROUNDS:
                 led.pass_row(
                     "the input churn keeps arriving",
-                    f"{arrived}/{_CHURN_ROUNDS} survivor letters awaited "
-                    f"and {churn_total}/{_CHURN_ROUNDS} churn letters "
-                    "counted, one pair per plug/unplug round of a second "
+                    f"{arrived}/{_CHURN_ROUNDS} survivor letters and "
+                    f"{churn_arrived}/{_CHURN_ROUNDS} churn letters "
+                    "arrived, one pair per plug/unplug round of a second "
                     "keyboard around the tap — the fentry lane sits ahead "
                     "of every device, empirically",
                 )
             else:
                 led.fail_row(
                     "the input churn keeps arriving",
-                    f"{arrived}/{_CHURN_ROUNDS} survivor letters awaited, "
-                    f"{churn_total}/{_CHURN_ROUNDS} churn letters counted "
-                    "in the reader — a round's churn letter went missing",
+                    f"{arrived}/{_CHURN_ROUNDS} survivor letters, "
+                    f"{churn_arrived}/{_CHURN_ROUNDS} churn letters "
+                    "arrived — a round's delivery went missing",
                 )
             _dropped_row(led, dropped_before, "the input churn")
 
@@ -445,13 +457,28 @@ def hotplug_battery(led: Ledger, binary: str, seat_env: list[str],
             try:
                 churn_dev = UinputKeyboard()
                 churn_dev.__enter__()
+                t_churn = time.monotonic()
                 churn_dev.press(_CHURN_CODE)
+                # The destroyed keyboard's own press is AWAITED
+                # directly (the consumptive-reader lesson from the
+                # first live run): its 'a' must arrive exactly once,
+                # awaited with its own before-press timestamp.
+                churn_a = reader.await_letter(
+                    letter_for_code(_CHURN_CODE), since=t_churn, timeout=3.0
+                )
                 time.sleep(0.05)
                 churn_dev.__exit__(None, None, None)
             except OSError as exc:
                 led.fail_row(
                     "a destroyed keyboard leaves the delivery whole",
                     f"the mid-press destroy refused to run: {exc}",
+                )
+                return
+            if churn_a is None:
+                led.fail_row(
+                    "a destroyed keyboard leaves the delivery whole",
+                    f"the destroyed keyboard's own press never arrived; "
+                    f"{reader.snapshot()}",
                 )
                 return
             t0 = time.monotonic()
@@ -466,16 +493,11 @@ def hotplug_battery(led: Ledger, binary: str, seat_env: list[str],
                     f"arrived; {reader.snapshot()}",
                 )
                 return
-            # await_letter consumed the survivor's 'w' (and skipped
-            # anything older); whatever still sits in the deque is
-            # the in-between story. The dead device's 'a' must have
-            # arrived exactly once.
-            drained = []
-            while reader.letters:
-                drained.append(reader.letters.popleft())
-            churn_as = [c for c, _t in drained if c == "a"]
+            # The whole story, counted from the reader's own total:
+            # the destroyed keyboard's 'a' plus the survivor's 'w'
+            # — exactly +2 letters, no stray, no echo, no loss.
             total_new = reader.count_letters() - before_count
-            if len(churn_as) == 1 and total_new == 2:
+            if total_new == 2:
                 led.pass_row(
                     "a destroyed keyboard leaves the delivery whole",
                     "the destroyed keyboard's press arrived exactly once, "
@@ -486,10 +508,9 @@ def hotplug_battery(led: Ledger, binary: str, seat_env: list[str],
             else:
                 led.fail_row(
                     "a destroyed keyboard leaves the delivery whole",
-                    f"expected exactly one 'a' from the destroyed keyboard "
-                    f"and +2 letters overall; saw {len(churn_as)} 'a' "
-                    f"remaining and {total_new} new letters "
-                    f"(drained: {[c for c, _t in drained]})",
+                    f"expected +2 letters overall (the destroyed "
+                    f"keyboard's 'a' and the survivor's 'w'); saw "
+                    f"{total_new} new letters",
                 )
         finally:
             _drain_player(seat_env, binary, player)
@@ -506,9 +527,15 @@ def _classify_s3(state_path: str, wakealarm: str,
     Returns (outcome, detail) where outcome is "thawed", "absent",
     or "refused":
       - "thawed": the state file swallowed "mem" and the write
-        BLOCKED through a real freeze — the monotonic clock jumps
-        forward by the sleep (a no-op write would return instantly
-        with the clock standing).
+        BLOCKED through a real freeze — CLOCK_BOOTTIME (the clock
+        that includes suspend time; CLOCK_MONOTONIC deliberately
+        does not) jumps forward by the sleep. The first live run
+        taught this the hard way: the kernel froze for real (its
+        own log carried "Waking up from system sleep state S3",
+        the dmesg stamps five seconds apart) while monotonic read
+        0.12 s — the classifier called a real freeze a no-op and
+        went red on a PASSing suspend. The clock IS the bug
+        difference; boottime is the honest one.
       - "absent": the guest's ACPI carries no S3 (no state file, or
         no mem in its supported list) — the honest named-absence
         shape.
@@ -520,6 +547,10 @@ def _classify_s3(state_path: str, wakealarm: str,
     """
     _monotonic = (clock or time).monotonic
     _wall = (clock or time).time
+    _boottime = (
+        lambda: time.clock_gettime(time.CLOCK_BOOTTIME)
+        if clock is None else clock.boottime()
+    )
 
     def _write(path: str, data: str) -> None:
         if fake_write is not None:
@@ -554,27 +585,33 @@ def _classify_s3(state_path: str, wakealarm: str,
     except OSError as exc:
         return "refused", f"the RTC wakealarm could not be armed: {exc}"
 
+    boot_before = _boottime()
     clock_before = _monotonic()
     wall_before = _wall()
     try:
         _write(state_path, "mem\n")
     except OSError as exc:
         return "refused", f"the S3 write refused: {exc}"
-    # The write returns only on the resume path; the monotonic
-    # jump is the sleep's own proof (a VM's clocks stop under S3 —
-    # KVM quenches the vCPUs — so the guest clock rides the
-    # suspend for real).
+    # The write returns only on the resume path. The boottime jump
+    # is the sleep's own proof — the clock that counts suspend
+    # time; a no-op write returns instantly with both clocks
+    # standing. (monotonic is reported alongside for the log, never
+    # the verdict: it stops by design under suspend.)
+    boot_jump = _boottime() - boot_before
     clock_jump = _monotonic() - clock_before
     wall_jump = _wall() - wall_before
-    if clock_jump < 1.0:
+    if boot_jump < 1.0:
         return (
             "refused",
-            f"the mem write returned in {clock_jump:.2f} s — the kernel "
-            "never froze (a no-op state write, not a suspend)",
+            f"the mem write returned in {boot_jump:.2f} s of boottime "
+            f"(monotonic read {clock_jump:.2f} s — it stops under suspend "
+            "by design) — the kernel never froze (a no-op state write, "
+            "not a suspend)",
         )
     return "thawed", (
-        f"frozen {clock_jump:.1f} s by the monotonic clock "
-        f"({wall_jump:.1f} s wall) — the kernel's own suspend and "
+        f"frozen {boot_jump:.1f} s by the boottime clock "
+        f"({wall_jump:.1f} s wall, monotonic {clock_jump:.2f} s — it "
+        "stops under suspend by design) — the kernel's own suspend and "
         "resume paths ran"
     )
 
@@ -851,10 +888,32 @@ def suspend_battery(led: Ledger, binary: str, user: str,
             if config_home is not None:
                 planted = os.path.join(config_home, "zenictra",
                                        "zenictra.toml")
-                from supermassive_test import MASS_CONFIG
+                # The engine module's name carries a dash (it is a
+                # script, not an importable package name — the first
+                # live run's ModuleNotFoundError taught that), so
+                # the replant reads the engine's own constant
+                # through the file loader: no mirror to drift, no
+                # importable-name assumption.
+                import importlib.util
 
+                engine_path = os.path.join(
+                    os.path.dirname(os.path.abspath(__file__)),
+                    "supermassive-test.py",
+                )
+                spec = importlib.util.spec_from_file_location(
+                    "supermassive_test", engine_path
+                )
+                if spec is None or spec.loader is None:
+                    print(
+                        "note: the suspend row's config restore could not "
+                        f"load the engine module at {engine_path}",
+                        flush=True,
+                    )
+                    return
+                engine = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(engine)
                 with open(planted, "w", encoding="utf-8") as fh:
-                    fh.write(MASS_CONFIG)
+                    fh.write(engine.MASS_CONFIG)
                 os.chmod(planted, 0o600)
                 subprocess.run(["chown", "-R", user, config_home],
                                check=True, timeout=15)
