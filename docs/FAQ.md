@@ -68,7 +68,11 @@ multitouch device (MT protocol B) where every bubble owns ONE touch
 slot — a key press becomes a touch-down at the bubble's center
 (slot, fresh tracking id, position, BTN_TOUCH), the keyup becomes
 the lift, and N bubbles are N simultaneous independent touches
-(zenictra-v3S). NO motion ever rides the wire — a touch lands
+(zenictra-v3S). The wire carries all N slots at once; a consumer
+below the compositor may cap simultaneous touch points below N
+(measured on Waydroid: ~2, the owner's beta run of 2026-12-20) —
+test the target's input path before relying on more than 2
+simultaneous bubbles. NO motion ever rides the wire — a touch lands
 where it lives, so the game below can never read a bubble press as
 a swipe. Beside it rides the virtual pointer
 (`zenictra-virtual-pointer`, absolute axes plus BTN_LEFT — the

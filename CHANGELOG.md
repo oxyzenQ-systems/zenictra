@@ -2113,6 +2113,17 @@ speaks the phone's own wire:
   verdict (the same acceptance split the pointer lane has always
   carried), and the ARM-only game's pointer ceiling above 26 slots
   is the consumer's law, not the wire's.
+- The owner's beta run, recorded (2026-12-20): the wire verified
+  independently — a host browser multitouch test registered every
+  point the virtual touchscreen emits, outside the battery — and
+  the consumer's ceiling measured: Waydroid's input path delivers
+  ~2 simultaneous touches (the host compositor sees them all; the
+  drop sits in Waydroid's host-touch-to-Android-touch translation,
+  ahead of the game — the game-side 10-16 ceiling stays behind it,
+  untested). The docs now carry the consumer law with the datum:
+  the wire supports N slots; a consumer may cap simultaneous touch
+  points — test the target's input path before relying on more
+  than 2 simultaneous bubbles.
 
 See docs/audit-night-cyberblade-2.md for the full record.
 

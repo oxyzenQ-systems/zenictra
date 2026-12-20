@@ -63,7 +63,13 @@ being edited out of the record.
   run-sprint, fire, and jump rows,
   [audit-night-cyberblade-1.md](audit-night-cyberblade-1.md)). A
   dated owner's record, not a re-runnable instrument, and stated as
-  exactly that.
+  exactly that. For the touchscreen's multitouch consumption the
+  beta run added the second dated record (2026-12-20): every point
+  registers on the wire (a host browser multitouch test, outside
+  the battery), and the consumer's ceiling is measured at ~2
+  simultaneous touches on Waydroid — the input path's cap, not the
+  wire's, and the game's own ceiling untested behind it
+  ([audit-night-cyberblade-2.md](audit-night-cyberblade-2.md)).
 - **The README's rendered look on a given host** — the logo's
   260px seat renders through whatever image pipeline the reader's
   platform carries (GitHub's included); the committed bytes are the

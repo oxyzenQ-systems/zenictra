@@ -427,6 +427,17 @@ behaves as the tap-passive law predicts — a focused text field (the
 in-game chat) receives the letters, so the owner disables the
 bubbles to type. The record and its scope live in
 [docs/audit-night-cyberblade-1.md](docs/audit-night-cyberblade-1.md).
+For zenictra-v3S the owner's run has happened too (2026-12-20, the
+beta): a host browser multitouch test registered every point the
+virtual touchscreen emits — the wire holds all slots, witnessed
+independently of the battery — while the Waydroid consumption
+carries a measured ceiling: its input path delivers ~2 simultaneous
+touches (the host compositor sees them all; the drop sits in
+Waydroid's touch translation, ahead of the game). The law: the wire
+supports N slots; a consumer (Waydroid is one) may cap simultaneous
+touch points — test the target's input path before relying on more
+than 2 simultaneous bubbles. The record:
+[docs/audit-night-cyberblade-2.md](docs/audit-night-cyberblade-2.md).
 
 ## Gates
 

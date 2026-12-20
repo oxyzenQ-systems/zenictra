@@ -128,7 +128,10 @@ pointer-lane halves still apply (the replay press, the edit carry).
   ARM-translated game's own pointer ceiling (typically 10-16
   simultaneous touches — beyond it, the extra touches are the
   game's to answer, not the wire's), and the in-game chat letter
-  passthrough (unchanged law: the tap is passive).
+  passthrough (unchanged law: the tap is passive). Both unknowns
+  were answered by the owner's beta run recorded below — the first
+  with a measured ceiling that sits AHEAD of the game's, not at
+  it.
 
 ## The landing — the CI board on the pushed tree (2026-12-20)
 
@@ -184,6 +187,39 @@ root-lane injector row shows the same surface refusing setup
 surface is flaky on the runners independent of this change. The
 fixture's cold-start row still discards the player's stderr; a
 capture lane there is future battery work, not this night's.
+
+## The owner's beta run — the consumption answered (2026-12-20)
+
+The owner ran the v3S device on the real target the same night,
+outside every CI lane. Three data points, named precisely:
+
+1. The wire, verified independently of the proof battery: a host
+   browser multitouch test against the virtual touchscreen
+   registered EVERY touch point — all slots land on the wire. The
+   battery's wire verdict gained an outside witness; no zenictra
+   bug exists on the touch wire.
+2. The consumer's ceiling, measured: the same wire fed into
+   Waydroid delivers at most ~2 simultaneous touches. The host
+   browser reads the compositor directly and sees all the points;
+   Waydroid reads through its input translation layer (the host
+   compositor's touches into the container's Android input) and
+   the extras drop there. The ceiling sits in Waydroid's input
+   path — not in the wire, not in zenictra, and not yet in the
+   game.
+3. The expected unknown, answered in order: the game's own pointer
+   ceiling (the 10-16 guess above) sits BEHIND the measured
+   consumer ceiling and stays untested — this consumer path will
+   not deliver more than ~2 to ask the game. The letter passthrough
+   keeps its unchanged law (the tap is passive; the pointer-lane
+   run of 2026-12-19 already answered it).
+
+The consumer law, now with a measured datum: the wire supports N
+slots; the consumer (Waydroid is one) may cap simultaneous touch
+points — on this target, ~2 — so test the target's input path
+before relying on more than 2 simultaneous bubbles. Hill Climb
+Racing needs exactly 2 (gas and brake on two held slots) and sits
+inside the measured ceiling — the fit the owner named the same
+night.
 
 ## What deliberately did not change
 

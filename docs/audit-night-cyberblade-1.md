@@ -227,4 +227,11 @@ they decide the owner's next move:
   Free Fire run (one virtual pointer's design limits under
   simultaneous touches): noted by the owner, deliberately out of
   this task's scope. This record carries the acceptance evidence
-  that motivates it.
+  that motivates it. Update (2026-12-20): v3S landed as
+  night-cyberblade-2
+  ([audit-night-cyberblade-2.md](audit-night-cyberblade-2.md)), and
+  the owner's beta run answered the consumption split the same
+  night — every point on the wire, Waydroid's input path capped at
+  ~2 simultaneous touches. The scope boundary above stands as this
+  task's record; the architecture and its validation are the
+  successor's.

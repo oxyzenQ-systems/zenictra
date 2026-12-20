@@ -111,7 +111,10 @@ drifts between docs is a bug.
 - **the multitouch law** (zenictra-v3S) — every bubble owns its
   touch slot: 'a' down + 'w' down are two simultaneous touches
   (exactly one BTN_TOUCH 1), each keyup lifts its own slot, and
-  BTN_TOUCH 0 rides the LAST lift. The phone's own discipline.
+  BTN_TOUCH 0 rides the LAST lift. The phone's own discipline. The
+  wire carries N slots; a consumer below may cap simultaneous
+  touch points below N (measured on Waydroid: ~2, the owner's beta
+  run of 2026-12-20) — the consumer's law, not the wire's.
 - **the aim-jump retirement** (zenictra-v3S) — the pointer's
   evdev node records ZERO events while bubbles press: the old
   single-pointer lane walked the pointer to each bubble first, and
