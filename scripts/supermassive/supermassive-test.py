@@ -19,10 +19,12 @@ Python engine, two lanes.
                                 lifecycle journey with every refusal
                                 shape named, one shared headless sway
                                 seat, the tap metrics (26 letters,
-                                latency percentiles), the bubble
-                                render metrics (dirty cells, density,
-                                entropy, cadence), the 500-key storm
-                                with the lifecycle churn, the idle
+                                latency percentiles), the syscall
+                                economy of one touch lifecycle (the
+                                strace instrument, night-frontier-Z2),
+                                the bubble render metrics (dirty cells,
+                                density, entropy, cadence), the 500-key
+                                storm with the lifecycle churn, the idle
                                 witness, and the no-residue drain.
 
 Every probe lands on one ledger; the ledger prints a human row and
@@ -63,6 +65,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from sm_btf import battery as btf_battery  # noqa: E402
 from sm_bubble import battery as bubble_battery  # noqa: E402
+from sm_economy import battery as economy_battery  # noqa: E402
 from sm_env import (  # noqa: E402
     bpffs_mounted,
     btf_present,
@@ -385,6 +388,11 @@ def full(binary: str, user: str) -> int:
 
         with UinputKeyboard() as injector:
             tap_battery(ledger, binary, seat.env_for(), injector)
+            # The syscall economy (night-frontier-Z2, the vault's D):
+            # its own player spawn under the stock strace — the exact
+            # syscall count per touch lifecycle, typed over the same
+            # planted row, pinned from the trace itself.
+            economy_battery(ledger, binary, user, seat.env_for(), injector)
             bubble_battery(ledger, binary, user, runtime_dir, display,
                            "/tmp/zenmass-shots", injector)
             storm_battery(ledger, binary, user, runtime_dir, display, injector)

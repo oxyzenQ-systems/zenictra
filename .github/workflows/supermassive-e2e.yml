@@ -485,11 +485,15 @@ jobs:
           # kmod: the insmod chain. sway + grim: the seat fixtures
           # (the FULL battery rides its own headless compositor
           # inside the VM). iproute2: the init's loopback bring-up.
-          # linux-tools-generic: the versioned bpftool binary.
+          # linux-tools-generic: the versioned bpftool binary (the
+          # tap battery's budget rows, night-frontier-Z1). strace:
+          # the syscall economy battery's tracer
+          # (night-frontier-Z2 — the exact syscall count per touch
+          # lifecycle, pinned from the trace itself).
           docker exec zenictra-rootfs timeout 900 apt-get -o Acquire::Retries=5 \
             -o Acquire::http::Timeout=45 install -y -qq \
             --no-install-recommends python3 sudo kmod passwd iproute2 \
-            sway grim linux-tools-generic
+            sway grim linux-tools-generic strace
           docker exec zenictra-rootfs python3 -c 'import sys; assert sys.version_info >= (3, 10)'
           docker export zenictra-rootfs -o rootfs-base.tar
           docker rm -f zenictra-rootfs >/dev/null 2>&1 || true
