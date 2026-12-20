@@ -79,7 +79,7 @@ state, no version bump:
    and the local dry-run's controls
    (scripts/dev/dryrun-survival.py: the S3 classifier over a fake
    sysfs tree — thawed, absent, refused-with-reason, the no-op
-   write caught — plus the dropped row's three arithmetics and
+   write caught — plus the dropped row's three arithmetic checks and
    the id-drift comparison).
 
 Honest limits, stated in the audit record: the row proves the

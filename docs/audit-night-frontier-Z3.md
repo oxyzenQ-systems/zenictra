@@ -158,7 +158,7 @@ before the push:
     missing wakealarm named refused, the no-op mem write CAUGHT
     (instant return, clock standing), a refused write named with
     its errno, and a real six-second freeze named thawed;
-  - the dropped row's three arithmetics: clean ledger passes,
+  - the dropped row's three arithmetic checks: clean ledger passes,
     grown ledger fails red with both numbers, lost read fails
     red with the reason;
   - the id-drift comparison: identical ids name no drift, a
