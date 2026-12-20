@@ -24,17 +24,21 @@ labeled conservative — an engineering margin, stated as one.
 Since night-frontier-Z2 the battery also carries the
 verifier-contract row, the LTS-drift instrument (the vault's E):
 the kernel's own admission cost for the loaded program — the
-verifier's processed-instruction count, read from the program fd's
-fdinfo (verified_insns, the field commit aba64c7da983 landed in
-v5.16 — every floor-leg kernel carries it) — pinned per push per
-kernel leg, cross-checked against the bpftool row's own program id
-and xlated count. An LTS bump that silently changes the admission
-cost is named here before a user meets it; the published number is
-the drift signal, the labeled band is the fail line.
+verifier's processed-instruction count, read from the pinned
+program's own fdinfo (verified_insns, the field commit aba64c7da983
+landed in v5.16 — every floor-leg kernel carries it; the battery
+holds the pin's fd itself through bpf(BPF_OBJ_GET), the kernel's
+own syscall ABI — a pinned program cannot be open(2)ed, and no
+stock tool prints the field yet) — pinned per push per kernel leg,
+cross-checked against the bpftool row's own program id and xlated
+count. An LTS bump that silently changes the admission cost is
+named here before a user meets it; the published number is the
+drift signal, the labeled band is the fail line.
 """
 
 from __future__ import annotations
 
+import ctypes
 import glob
 import json
 import os
@@ -83,6 +87,57 @@ _PROG_TYPE_TRACING = 26
 # the drift signal between pushes.
 _VERIFIER_BAND = 1000
 
+# The program pin the verifier row opens (the estate's pin plane:
+# the loader pins the tap under /sys/fs/bpf/zenictra/ at attach
+# time — the live session's own program, the one bpftool names).
+_PROG_PIN = "/sys/fs/bpf/zenictra/tap"
+
+# The pinned program's fd through the kernel's own syscall ABI:
+# bpf(BPF_OBJ_GET, {pathname}). A pinned program cannot be open(2)ed
+# (the pin's fops answer -EIO — kernel/bpf/inode.c's bpffs_obj_fops),
+# and no stock tool prints verified_insns yet (the bpftool-side patch
+# was still under review upstream when this row landed), so the
+# battery holds the pin's fd ITSELF for the read — one documented
+# syscall on the kernel's own surface, the same ABI bpftool rides
+# internally, never a wrapper around anything.
+# __NR_bpf per arch: x86_64 321, aarch64 (asm-generic) 280.
+_BPF_NR = {"x86_64": 321, "aarch64": 280}
+_BPF_OBJ_GET = 7
+
+_LIBC = ctypes.CDLL(None, use_errno=True)
+_LIBC.syscall.restype = ctypes.c_long
+
+
+class _BpfPathAttr(ctypes.Structure):
+    """union bpf_attr's pathname member (a u64 pointer at offset 0 —
+    the only field BPF_OBJ_GET reads)."""
+
+    _fields_ = [("pathname", ctypes.c_uint64)]
+
+
+def _bpf_obj_get(pin: str) -> tuple[int, str]:
+    """The pinned object's own fd: (fd, "") or (-1, the named
+    reason). One bpf(2) syscall, no wrapper — the kernel's ABI."""
+    machine = os.uname().machine
+    nr = _BPF_NR.get(machine)
+    if nr is None:
+        return -1, f"no __NR_bpf mapping for {machine}"
+    buf = ctypes.create_string_buffer(os.fsencode(pin))
+    attr = _BpfPathAttr(
+        ctypes.cast(buf, ctypes.c_void_p).value or 0
+    )
+    ctypes.set_errno(0)
+    rc = _LIBC.syscall(
+        ctypes.c_long(nr),
+        ctypes.c_long(_BPF_OBJ_GET),
+        ctypes.byref(attr),
+        ctypes.c_long(ctypes.sizeof(attr)),
+    )
+    if rc < 0:
+        err = ctypes.get_errno()
+        return -1, f"bpf(BPF_OBJ_GET, {pin}) failed: {os.strerror(err)} ({err})"
+    return int(rc), ""
+
 
 def _resolve_bpftool() -> str | None:
     """The stock instrument, named not wrapped — but PROBED, never
@@ -101,85 +156,63 @@ def _resolve_bpftool() -> str | None:
     return None
 
 
-def _live_player_pid(seat_env: list[str]) -> int | None:
-    """The spawned player's OWN pid — the sudo child, not the sudo
-    parent the Popen handle carries. The scan is the idle battery's
-    own proven lane (ps, the user column disambiguating sudo's root
-    from the session user), so every shape sudo takes (exec or fork)
-    resolves the same way."""
-    user = None
-    for i, tok in enumerate(seat_env):
-        if tok == "-u" and i + 1 < len(seat_env):
-            user = seat_env[i + 1]
-    if user is None:
-        return None
-    rc, out = run(["ps", "-eo", "pid,user,cmd", "--no-headers"], timeout=15)
-    if rc != 0:
-        return None
-    for line in out.splitlines():
-        parts = line.split(None, 2)
-        if (len(parts) == 3 and parts[1] == user
-                and parts[2].strip().endswith("zenictra on")):
-            return int(parts[0])
-    return None
-
-
-def _verifier_rows(led: Ledger, seat_env: list[str],
-                    prog_id: int | None, xlated_count: int | None) -> None:
+def _verifier_rows(led: Ledger, prog_id: int | None,
+                    xlated_count: int | None) -> None:
     """The verifier-contract row (night-frontier-Z2, the vault's E):
     the kernel's own admission cost for the loaded program, read
-    from the program fd's fdinfo — verified_insns is the count of
-    instructions the verifier PROCESSED (env->insn_processed, commit
-    aba64c7da983, v5.16 — every floor-leg kernel carries it; bpftool
-    itself does not print it yet, fdinfo is the kernel's own
-    surface). The row pins, per push per kernel leg: exactly one
-    tracing-family program held, its id cross-checked against the
-    bpftool row's own program, the admission cost nonzero and at
-    least the whole final image (the verifier never admits an image
-    it never walked), and inside the labeled engineering band. The
-    published number is the LTS-drift signal; the band is the fail
-    line."""
-    pid = _live_player_pid(seat_env)
-    if pid is None:
+    from the pinned program's own fdinfo — verified_insns is the
+    count of instructions the verifier PROCESSED (env->insn_processed,
+    commit aba64c7da983, v5.16 — every floor-leg kernel carries it).
+    The fd comes from bpf(BPF_OBJ_GET) on the estate's own pin: a
+    pinned program cannot be open(2)ed (the pin's fops answer
+    -EIO), and no stock tool prints the field yet, so the battery
+    holds the pin's fd itself — one documented syscall on the
+    kernel's own ABI, read from the kernel's own fdinfo, closed
+    after (the leave-no-residue law). The row pins, per push per
+    kernel leg: exactly one tracing-family program, its id
+    cross-checked against the bpftool row's own program, the
+    admission cost nonzero and at least the whole final image (the
+    verifier never admits an image it never walked), and inside the
+    labeled engineering band. The published number is the LTS-drift
+    signal; the band is the fail line."""
+    fd, why = _bpf_obj_get(_PROG_PIN)
+    if fd < 0:
         led.fail_row(
             "the verifier's admission cost reads",
-            "the live player pid never resolved (the ps scan found no "
-            "session-user `zenictra on`) — the instrument, not the tap, "
-            "is missing",
+            f"{why} — the pin's own fd never opened (the live "
+            "session's pin plane is the row's whole subject)",
         )
         return
-    progs: list[dict[str, str]] = []
     try:
-        fds = os.listdir(f"/proc/{pid}/fd")
-    except OSError as exc:
-        led.fail_row(
-            "the verifier's admission cost reads",
-            f"/proc/{pid}/fd does not list: {exc} — the player died "
-            "before the row could read its fds",
-        )
-        return
-    for fdname in fds:
         try:
-            with open(f"/proc/{pid}/fdinfo/{fdname}", encoding="utf-8") as fh:
+            with open(f"/proc/self/fdinfo/{fd}", encoding="utf-8") as fh:
                 text = fh.read()
-        except OSError:
-            continue
-        if "prog_type:" not in text:
-            continue
+        except OSError as exc:
+            led.fail_row(
+                "the verifier's admission cost reads",
+                f"/proc/self/fdinfo/{fd} does not read: {exc}",
+            )
+            return
         facts: dict[str, str] = {}
         for line in text.splitlines():
             key, sep, value = line.partition(":")
             if sep:
                 facts[key.strip()] = value.strip()
-        progs.append(facts)
-    if len(progs) != 1:
+    finally:
+        # The leave-no-residue law: the battery's own fd closes the
+        # moment the read is done — nothing leaks past the row.
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+    if "prog_type" not in facts:
         led.fail_row(
             "the verifier's admission cost reads",
-            f"expected one bpf program fd in the live player, found "
-            f"{len(progs)}: {[p.get('prog_type') for p in progs]}",
+            f"the pin's fdinfo carries no prog_type (keys: "
+            f"{sorted(facts)}) — the pin is not holding a program, or "
+            "an unexpected fdinfo shape",
         )
         return
-    facts = progs[0]
     try:
         fd_prog_type = int(facts["prog_type"])
         verified = int(facts["verified_insns"])
@@ -344,10 +377,10 @@ def _budget_rows(led: Ledger, seat_env: list[str]) -> None:
             "breached (the 26-letter window demands at least 52 runs)",
         )
     # The verifier-contract row (night-frontier-Z2): the admission
-    # cost the loader paid on THIS kernel, read while the same player
-    # still holds the program fd — the fdinfo and the bpftool rows
-    # name the same program by its id.
-    _verifier_rows(led, seat_env, prog_id, count)
+    # cost the loader paid on THIS kernel, read from the pinned
+    # program's own fd — the fdinfo and the bpftool rows name the
+    # same program by its id.
+    _verifier_rows(led, prog_id, count)
 
 
 def _pin_facts() -> str:
@@ -473,8 +506,7 @@ def battery(led: Ledger, binary: str, seat_env: list[str],
             # The per-event kernel budget (night-frontier-Z1) and the
             # verifier-contract row (night-frontier-Z2): the count,
             # the clock, and the admission cost, read while the
-            # accounting is still armed and the player still holds
-            # the program fd.
+            # accounting is still armed and the pins still live.
             if stats_prior is not None:
                 _budget_rows(led, seat_env)
         finally:

@@ -60,38 +60,63 @@ itself, so the guest rebuilds with the tracer in it).
 ## E — the verifier-contract row on the KVM legs
 
 The LTS-drift instrument riding the existing legs: the kernel's
-own admission cost for the loaded program, read while the same
-player still holds it. The row (`_verifier_rows` in sm_tap.py,
-called inside the tap battery's typing window beside the Z1
-budget rows):
+own admission cost for the loaded program. The row
+(`_verifier_rows` in sm_tap.py, called inside the tap battery's
+typing window beside the Z1 budget rows):
 
-- The data source is the program fd's own fdinfo:
+- The data source is the PINNED program's own fdinfo:
   `verified_insns`, the count of instructions the verifier
   PROCESSED (env->insn_processed, commit aba64c7da983 "bpf: Add
   verified_insns to bpf_prog_info and fdinfo" — landed v5.16, so
   every floor-leg kernel carries it; the field's kernel-side
   spelling was read from the v6.6 source itself before the parser
   was written). bpftool does not print the field yet (the
-  bpftool-side patch is still under review upstream), so the
-  kernel's fdinfo surface IS the instrument — no wrapper, no
-  second load, no verifier-log capture: the row reads what the
-  kernel already recorded at admission time.
-- The pins, each named: exactly one bpf program fd in the live
-  player (the estate loads one); prog_type is the tracing family
-  (26 — the fentry lane); the fdinfo's prog_id is the bpftool
-  row's own program id (one program measured, not two);
-  verified_insns is nonzero (the kernel filled it); it covers the
-  whole final image (the verifier never admits an image it never
-  walked — verified_insns >= the xlated count the Z1 row pins);
-  and it rides inside a LABELED engineering band of 1000
-  processed instructions (16x the straight line's 62-insn image —
-  a band, stated as one, never a law).
+  bpftool-side patch was still under review upstream), and a
+  pinned program cannot be open(2)ed at all (the pin's fops answer
+  -EIO — kernel/bpf/inode.c's bpffs_obj_fops, read from the
+  source too), so the battery holds the pin's fd ITSELF through
+  one documented bpf(BPF_OBJ_GET) syscall — the kernel's own ABI,
+  the same surface bpftool rides internally, never a wrapper
+  around anything — reads /proc/self/fdinfo/<fd>, and closes the
+  fd the moment the read is done (the leave-no-residue law).
+- The pins, each named: the prog_type is the tracing family (26 —
+  the fentry lane); the fdinfo's prog_id is the bpftool row's own
+  program id (one program measured, not two); verified_insns is
+  nonzero (the kernel filled it); it covers the whole final image
+  (the verifier never admits an image it never walked —
+  verified_insns >= the xlated count the Z1 row pins); and it rides
+  inside a LABELED engineering band of 1000 processed instructions
+  (16x the straight line's 62-insn image — a band, stated as one,
+  never a law).
 - The published number is the drift signal: the row prints the
   kernel release and the processed count on every push, on the
   runner lane and every full-battery KVM leg (6.6, 6.8, latest) —
   an LTS bump that silently changes the admission cost is named
   before a user meets it, and the band is the fail line that
   catches a fundamental change.
+
+### The open loop's first catch — the row's own fd-holder flaw
+
+The first push measured the economy battery GREEN on the real
+runner (K = 3 pinned against real strace: "5 touches typed cost
+exactly 10 writes and 5 clock_nanosleep") while the verifier row
+failed with a named, genuine design flaw: the row's first shape
+scanned the LIVE PLAYER's fdinfo for a program fd and found
+zero — correct measurement, wrong premise. The player holds only
+the pinned MAP fds (the control, the ring, the dropped ledger);
+the PROGRAM fd lives and dies inside the `attach` process (once
+per boot), and by battery time nobody holds it. The fix is the
+pin's own fd: BPF_OBJ_GET on /sys/fs/bpf/zenictra/tap hands the
+battery the fd, the fdinfo read is the kernel's own answer, and
+the closure keeps the residue law. The local dry-run grew the
+honest verification for it: the syscall mechanics are proven
+live on this host (the kernel answers the unprivileged
+BPF_OBJ_GET with a named refusal — the marshaling reaches the
+kernel and back), the fdinfo verdicts ride a REAL fd (/dev/null)
+so the finally's closure is asserted, not assumed, and the
+breach shapes (wrong type, short walk, zero fill, past the
+band, id mismatch, a pin not holding a program) each fail with
+the breach named.
 
 ## What was deliberately NOT done
 
@@ -126,12 +151,15 @@ What DID run locally, before the push:
   listed). The loop-bookkeeping NOTE row reads observed-only, as
   written.
 - The live dry-run of the verifier rows against a synthetic
-  fdinfo (the REAL verdict logic, the /proc read monkeypatched to
-  the kernel's own output shape as the v6.6 source prints it):
-  the healthy case pins with the published number; six breach
-  shapes — two programs, a wrong type, a short walk, a zero fill,
-  past the band, an id mismatch — each FAIL with its breach
-  named.
+  fdinfo (the REAL verdict logic; the pin's fd monkeypatched onto
+  a real /dev/null fd so the row's finally REALLY closes it, the
+  closure asserted): the healthy case pins with the published
+  number; six breach shapes — a wrong type, a short walk, a zero
+  fill, past the band, an id mismatch, a pin not holding a
+  program — each FAIL with its breach named. The BPF_OBJ_GET
+  syscall mechanics are proven live on this host: the kernel
+  answers the unprivileged call with a named refusal (the
+  marshaling reaches the kernel and back).
 - The YAML parse of both edited workflows.
 - The wholesale gate-keepers run green end to end on the changed
   tree.

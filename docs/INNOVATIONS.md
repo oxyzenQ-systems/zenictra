@@ -53,21 +53,25 @@ verb, no new flag, no new kernel state, no version bump:
 2. **The verifier-contract row on the KVM legs** — the kernel's own
    admission cost for the loaded program, pinned per push per
    kernel leg: verified_insns, the verifier's own
-   processed-instruction count, read from the program fd's fdinfo
-   (the field commit aba64c7da983 landed in v5.16 — every
-   floor-leg kernel carries it; bpftool does not print it yet, so
-   the kernel's own fdinfo surface IS the instrument). The row
-   pins: exactly one tracing-family program held, its id
-   cross-checked against the bpftool budget row's own program,
-   the admission cost nonzero and at least the whole final image
-   (the verifier never admits an image it never walked), and
-   inside a LABELED engineering band (1000 processed instructions
-   for a straight line whose xlated image is 62 — a labeled
-   band, stated as one, never a law). The published number is
-   the LTS-drift signal: an LTS bump that silently changes the
-   admission cost is named on every push before a user meets it.
-   Instruments: the tap battery's verifier rows (sm_tap.py),
-   riding the same typing window as the Z1 budget rows.
+   processed-instruction count, read from the pinned program's own
+   fdinfo — the battery holds the pin's fd itself through the
+   kernel's bpf(BPF_OBJ_GET) syscall ABI (a pinned program cannot
+   be open(2)ed — the pin's fops answer -EIO — and no stock tool
+   prints the field yet, so the kernel's own syscall surface IS the
+   instrument; the field itself is v5.16's, commit aba64c7da983 —
+   every floor-leg kernel carries it). The row pins: the
+   tracing-family type, the id cross-checked against the bpftool
+   budget row's own program, the admission cost nonzero and at
+   least the whole final image (the verifier never admits an image
+   it never walked), and inside a LABELED engineering band (1000
+   processed instructions for a straight line whose xlated image is
+   62 — a labeled band, stated as one, never a law), with the fd
+   closed the moment the read is done (the leave-no-residue law).
+   The published number is the LTS-drift signal: an LTS bump that
+   silently changes the admission cost is named on every push before
+   a user meets it. Instruments: the tap battery's verifier rows
+   (sm_tap.py), riding the same typing window as the Z1 budget
+   rows.
 
 Full session record:
 [audit-night-frontier-Z2.md](audit-night-frontier-Z2.md).

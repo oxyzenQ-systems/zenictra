@@ -463,8 +463,9 @@ supermassive whole-chaos lane — the lifecycle journey, the tap
 metrics over all 26 letters with the per-event kernel budget
 (counted instructions beside the kernel's own run-time clock) and
 the verifier-contract row (the admission cost pinned per kernel leg
-from the program fd's own fdinfo — the LTS-drift signal, published
-every push), the syscall economy of one touch lifecycle (K = 3
+from the pinned program's own fd — bpf(BPF_OBJ_GET) on the pin,
+the LTS-drift signal, published every push), the syscall economy of
+one touch lifecycle (K = 3
 syscalls exact: two whole-frame writes and the one hold sleep,
 nothing else on the device, under the stock strace), the
 bubble render metrics, the

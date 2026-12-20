@@ -64,15 +64,18 @@ drifts between docs is a bug.
   (sm_economy.py).
 - **the admission cost** (night-frontier-Z2) — the verifier's own
   price for admitting the tap on a given kernel: verified_insns,
-  the count of instructions the verifier PROCESSED (read from the
-  program fd's fdinfo — v5.16's own field, commit aba64c7da983),
-  pinned per push per kernel leg beside the program's xlated image
-  count. The published number is the LTS-drift signal (a bump that
-  changes the admission cost is named before a user meets it); the
-  labeled engineering band (1000) is the fail line, stated as a
-  band, never a law. Instruments: the tap battery's verifier rows
-  (sm_tap.py), riding the runner lane and every full-battery KVM
-  leg.
+  the count of instructions the verifier PROCESSED, read from the
+  pinned program's own fd — bpf(BPF_OBJ_GET) on the pin hands the
+  battery the fd (a pinned program cannot be open(2)ed, and no
+  stock tool prints the field yet — the kernel's own syscall ABI
+  is the instrument; the field is v5.16's, commit aba64c7da983),
+  closed the moment the fdinfo is read. Pinned per push per kernel
+  leg beside the program's xlated image count. The published
+  number is the LTS-drift signal (a bump that changes the admission
+  cost is named before a user meets it); the labeled engineering
+  band (1000) is the fail line, stated as a band, never a law.
+  Instruments: the tap battery's verifier rows (sm_tap.py), riding
+  the runner lane and every full-battery KVM leg.
 - **the handover** — the SUDO_USER contract: attach runs as root and
   leaves the pins readable by the invoking user, so `on`/`off`/
   `status` run unprivileged.

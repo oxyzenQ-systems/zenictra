@@ -2084,22 +2084,32 @@ surface, the kernel state, or the version:
   lane's apt set and the KVM guest's rootfs build.
 - The verifier's admission cost is pinned per kernel leg per push:
   the tap battery's new verifier row reads verified_insns — the
-  verifier's own processed-instruction count — from the live
-  program fd's fdinfo (v5.16's own field, commit aba64c7da983; the
+  verifier's own processed-instruction count — from the pinned
+  program's own fdinfo (v5.16's own field, commit aba64c7da983; the
   kernel-side spelling was read from the v6.6 source before the
-  parser was written; bpftool does not print it yet, so the
-  kernel's fdinfo surface IS the instrument — no wrapper, no
-  second load, no log capture). The row pins: exactly one
-  tracing-family program held, its id cross-checked against the
-  bpftool budget row's own program, the count nonzero and at
-  least the whole final image (the verifier never admits an image
-  it never walked), and inside a labeled engineering band of 1000
+  parser was written). A pinned program cannot be open(2)ed (the
+  pin's fops answer -EIO — kernel/bpf/inode.c) and no stock tool
+  prints the field yet (the bpftool-side patch was still under
+  review upstream), so the battery holds the pin's fd itself
+  through the kernel's own bpf(BPF_OBJ_GET) syscall ABI — one
+  documented syscall, closed the moment the fdinfo is read (the
+  leave-no-residue law). The row pins: the tracing-family type, the
+  id cross-checked against the bpftool budget row's own program,
+  the count nonzero and at least the whole final image (the
+  verifier never admits an image it never walked), and inside a
+  labeled engineering band of 1000
   processed instructions (16x the straight line's 62-insn xlated
   image — a band, stated as one, never a law). The published
   number — the kernel release beside the count, on the runner lane
   and every full-battery KVM leg — is the LTS-drift signal: a bump
   that silently changes the admission cost is named before a user
-  meets it.
+  meets it. The first push caught the row's own design flaw in the
+  open: the runner measured zero program fds in the live player —
+  the player holds only the pinned MAP fds; the program fd lived
+  and died inside the attach process — so the row reads the PIN's
+  own fd instead (BPF_OBJ_GET), and the local dry-run now proves the
+  syscall mechanics live (the kernel answers the unprivileged call
+  with a named refusal) and the leave-no-residue closure.
 - Verified locally before the push (the sandbox kernel is below
   the 6.6 floor, so the full battery stays CI-carried — the
   standing posture): the Python compile of the three edited
@@ -2110,13 +2120,19 @@ surface, the kernel state, or the version:
   FAILING as designed (the per-event write lane, the split-frame
   drift, the stray mid-lifecycle ioctl); the live dry-run of the
   verifier rows against a synthetic fdinfo in the kernel's own
-  output shape (the healthy case pins, six breach shapes — two
-  programs, wrong type, short walk, zero fill, past the band, id
-  mismatch — each fail with the breach named); the YAML parse of
-  both edited workflows; and the wholesale gate-keepers green end
-  to end. The first measured admission costs per leg land in the
-  CI logs on this commit's runs; the board is watched to green
-  before the record closes.
+  output shape (the healthy case pins, six breach shapes — wrong
+  type, short walk, zero fill, past the band, id mismatch, a pin
+  not holding a program — each fail with the breach named, the fd
+  closure asserted); the syscall mechanics proven live (the kernel
+  answers the unprivileged BPF_OBJ_GET with a named refusal); the
+  YAML parse of both edited workflows; and the wholesale
+  gate-keepers green end to end. The runner lane's first live run
+  of the economy battery PASSED on real strace (K = 3 pinned:
+  "5 touches typed cost exactly 10 writes and 5 clock_nanosleep")
+  while catching the verifier row's fd-holder flaw — the open loop
+  doing exactly its job. The first measured admission costs per leg
+  land in the CI logs on the fixed commit's runs; the board is
+  watched to green before the record closes.
 - Docs synced: INNOVATIONS.md (D and E moved to landed; the vault
   is empty), RULES.md (two honesty-law rows), CREDIBILITY.md
   (claims 19-20 with instruments), README.md (the scripts
