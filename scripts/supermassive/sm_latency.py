@@ -284,9 +284,15 @@ class _UsReader:
     named errno) rather than a silent domain guess if the ioctl
     will not hold."""
 
-    # EVIOCSCLOCKID — _IOW('E', 0x01, int), linux/input.h; the
-    # ioctl takes the clockid the CLIENT's stamps should ride.
-    EVIOCSCLOCKID = 0x40044501
+    # EVIOCSCLOCKID — _IOW('E', 0xa0, int), linux/input.h's own
+    # line ("Set clockid to be used for timestamps"); the nr is
+    # 0xa0, read from the header and quoted here, because 0x01 is
+    # EVIOCGVERSION's nr and a from-memory guess at this number is
+    # exactly how the second CI round died (the kernel answered
+    # the unknown ioctl with EINVAL — the pr_inject lesson, "the
+    # ABI is read from the header, not from memory", relearned).
+    # The ioctl takes the clockid the CLIENT's stamps should ride.
+    EVIOCSCLOCKID = 0x400445A0
     CLOCK_MONOTONIC = 1
 
     def __init__(self, node: str) -> None:

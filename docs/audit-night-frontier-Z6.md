@@ -164,7 +164,12 @@ clock the CLIENT asked for. The fix, three laws in one:
 - **The reader states its clock**: EVIOCSCLOCKID
   (CLOCK_MONOTONIC) at open — the kernel's own per-client clock
   switch — with a named refusal rather than a silent domain
-  guess if the ioctl will not hold.
+  guess if the ioctl will not hold. (The second CI round taught
+  the same lesson pr_inject's header carries — "the ABI is read
+  from the header, not from memory": the ioctl's nr is 0xa0
+  (`_IOW('E', 0xa0, int)`), and a from-memory guess of 0x01 —
+  EVIOCGVERSION's nr — earned a kernel EINVAL on every leg; the
+  number is now quoted from the header in the code.)
 - **The waits are order-based**, the pr_click idiom (the click
   battery's own `start = len(reader.events)` before every
   stimulus): the floor is the reader's own event count, never
