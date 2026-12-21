@@ -431,6 +431,63 @@ def _summarize(reader: _UsReader, limit: int = 6) -> str:
     return f"{len(reader.events)} events buffered; tail: {shown or '(empty)'}"
 
 
+# EVIOCGNAME(len) — _IOC(_IOC_READ, 'E', 0x06, len), linux/input.h's
+# own line; the nr and shape are quoted from the header, the
+# lesson twice learned this landing.
+_EVIOCGNAME_256 = (2 << 30) | (256 << 16) | (0x45 << 8) | 0x06
+
+
+def _fd_device_name(fd: int | None) -> str:
+    """The device's own name, read THROUGH the fd itself — the
+    node find's own witness (a name from /proc is a claim; a name
+    through the open fd is the device answering)."""
+    if fd is None:
+        return "(fd closed)"
+    import fcntl
+
+    try:
+        name = bytearray(256)
+        fcntl.ioctl(fd, _EVIOCGNAME_256, name, True)
+        return name.split(b"\x00")[0].decode("utf-8", "replace")
+    except OSError as exc:
+        return f"(EVIOCGNAME refused: {exc})"
+
+
+def _uinput_echo(injector: UinputKeyboard) -> str:
+    """The injector's own /dev/uinput fd is readable back (uinput's
+    handler queues every event it passes — uinput_dev_event, the
+    read buffer the writer itself can drain). Reading the echo at
+    failure time answers the one question a dead evdev client
+    cannot: did the events flow through the input core at all?"""
+    if injector.fd is None:
+        return "(the injector's fd is closed)"
+    try:
+        chunk = os.read(injector.fd, 96)
+    except BlockingIOError:
+        return "silent (no echo queued on the uinput fd)"
+    except OSError as exc:
+        return f"unreadable ({exc})"
+    if not chunk:
+        return "silent (no echo queued on the uinput fd)"
+    shown = []
+    for off in range(0, len(chunk) - INPUT_EVENT.size + 1,
+                     INPUT_EVENT.size):
+        _s, _u, etype, code, value = INPUT_EVENT.unpack_from(chunk, off)
+        shown.append(f"({etype:#04x},{code},{value})")
+    return f"{len(shown)} echoed events: {' '.join(shown)}"
+
+
+def _device_map() -> str:
+    """The seat's whole input device map at failure time — the
+    honest dump a red row carries when the wire's own witness is
+    empty."""
+    try:
+        text = open("/proc/bus/input/devices", encoding="utf-8").read()
+    except OSError as exc:
+        return f"(unreadable: {exc})"
+    return "; ".join(line.strip() for line in text.splitlines() if line)
+
+
 # One ladder record: the letter's press (and the hold bubble's
 # release) with every stamp the chain's rows read — the battery's
 # own two clock-domain samples and the kernel's two wire stamps.
@@ -510,7 +567,10 @@ def _run_ladder(led: Ledger, injector: UinputKeyboard, kb: _UsReader,
                 "the ladder's press lands on the keyboard wire",
                 f"the keyboard node never carried {letter}'s (KEY, {code}, "
                 f"1) past index {n0} within {_FRAME_TIMEOUT_S:.0f} s — "
-                f"keyboard: {_summarize(kb)}",
+                f"keyboard: {_summarize(kb)}; the reader's own device: "
+                f"{_fd_device_name(kb.fd)}; the injector's uinput echo: "
+                f"{_uinput_echo(injector)}; the device map: "
+                f"{_device_map()}",
             )
             return records
         if not touch.collect_until(
@@ -548,7 +608,9 @@ def _run_ladder(led: Ledger, injector: UinputKeyboard, kb: _UsReader,
             led.fail_row(
                 "the hold round's press lands on the keyboard wire",
                 f"the hold bubble's keydown never landed past index {n0} — "
-                f"keyboard: {_summarize(kb)}",
+                f"keyboard: {_summarize(kb)}; the reader's own device: "
+                f"{_fd_device_name(kb.fd)}; the injector's uinput echo: "
+                f"{_uinput_echo(injector)}",
             )
             return records
         if not touch.collect_until(
@@ -978,6 +1040,26 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
                 return
             kb = _UsReader(kb_node)
             touch = _UsReader(touch_node)
+            # The node find's own witness: the device's name read
+            # THROUGH the open fd must be the injector's — a name
+            # from /proc is a claim, a name through the fd is the
+            # device answering.
+            kb_name = _fd_device_name(kb.fd)
+            if "zenictra-proof-injector" not in kb_name:
+                led.fail_row(
+                    "the reader's own node is the injector",
+                    f"the fd opened on {kb_node} answers as {kb_name!r} — "
+                    "the node find resolved a device that is not the "
+                    "injector; the rows below refuse to run",
+                )
+                kb.close()
+                touch.close()
+                return
+            led.pass_row(
+                "the reader's own node is the injector",
+                f"the fd opened on {kb_node} answers as "
+                f"{kb_name!r} — the node find's own witness",
+            )
             try:
                 records = _run_ladder(led, injector, kb, touch,
                                       fast_phase=False)
