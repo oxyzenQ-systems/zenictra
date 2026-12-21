@@ -64,6 +64,25 @@ def splitter_dry_run() -> None:
     check("the write regex still matches the bare line",
           sm_latency._RE_WRITE.match(bare) is not None)
 
+    # The pid-led spelling: this tracer's printleader prints the -f
+    # pid FIRST and the -tt time second — the seventh CI round's
+    # own finding (every line read stampless under a time-first
+    # assumption).
+    raw_pid_first = ('4242 12:34:56.789012 '
+                     'write(7</dev/uinput>, "x", 144) = 144 <0.000031>')
+    ts, dur, bare = sm_latency._split_line(raw_pid_first)
+    check(
+        "the splitter lifts a pid-led stamp",
+        ts == ((12 * 60 + 34) * 60 + 56) * 1_000_000 + 789012,
+        f"ts={ts}",
+    )
+    check("the pid-led duration still lifts", dur == 31, f"dur={dur}")
+    check(
+        "the pid-led bare line still matches the write regex",
+        sm_latency._RE_WRITE.match(bare) is not None,
+        repr(bare),
+    )
+
     ts, dur, bare = sm_latency._split_line("strace: Process 4242 attached")
     check("a tracer marker carries no stamp",
           ts is None and dur is None and bare == "strace: Process 4242 attached")

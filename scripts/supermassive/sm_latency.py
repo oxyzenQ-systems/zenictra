@@ -168,11 +168,16 @@ _TRACE_SET = "write,ioctl,read,clock_nanosleep,poll,bpf"
 _TRACE_DIR = "/tmp/zenmass-latency"
 _TRACE_PATH = os.path.join(_TRACE_DIR, "latency.trace")
 
-# The strace -tt line prefix (wall-clock HH:MM:SS.microseconds) and
-# the -T duration suffix (<seconds>, microseconds precision). Both
-# are stripped before the economy lane's own regexes see the line,
-# so the bare shapes parse identically here.
+# The strace -tt stamp (wall-clock HH:MM:SS.microseconds) and the
+# -T duration suffix (<seconds>, microseconds precision). The
+# tracer's prefix ORDER is not promised — printleader prints the
+# -f pid first and the -tt time second on this strace build
+# (`12345  17:37:19.123456 write(...)`), so both spellings are
+# lifted (time-led and pid-led); the duration is stripped before
+# the economy regexes see the line, so the bare shapes parse
+# identically here.
 _RE_TT_PREFIX = re.compile(r"^(\d{2}):(\d{2}):(\d{2})\.(\d{6})\s+")
+_RE_PID_PREFIX = re.compile(r"^(\d+)\s+")
 _RE_T_SUFFIX = re.compile(r"\s+<(\d+(?:\.\d+)?)>\s*$")
 # poll/ppoll, two spellings: a plain completed line (the fd list's
 # own bracket opens the body), and the resumed half of an
@@ -247,16 +252,32 @@ def _rt_full(stamp_us_of_day: int, rt_now_us: int) -> int:
 def _split_line(raw: str) -> tuple[int | None, int | None, str]:
     """One strace line split into (stamp microseconds-of-day,
     duration microseconds, the bare line the economy regexes know).
-    Lines without a -tt prefix (none, under this battery's flags)
-    parse with both captures None — the parser stays honest about
-    what it saw rather than guessing a shape."""
+    Both prefix orders are lifted — the time may lead the pid or
+    the pid may lead the time (this tracer's printleader prints
+    the pid first, the -tt time second — the seventh CI round's
+    own finding: every line was stampless under a time-first
+    assumption). Lines without a stamp anywhere (the tracer's own
+    bookkeeping markers) parse with both captures None — the
+    parser stays honest about what it saw rather than guessing a
+    shape."""
     stamp_us: int | None = None
-    dur_us: int | None = None
-    m = _RE_TT_PREFIX.match(raw)
-    if m is not None:
+
+    def _lift_ts(text: str) -> tuple[int | None, str]:
+        m = _RE_TT_PREFIX.match(text)
+        if m is None:
+            return None, text
         h, mi, s, us = (int(g) for g in m.groups())
-        stamp_us = ((h * 60 + mi) * 60 + s) * 1_000_000 + us
-        raw = raw[m.end():]
+        return ((h * 60 + mi) * 60 + s) * 1_000_000 + us, text[m.end():]
+
+    stamp_us, raw = _lift_ts(raw)
+    if stamp_us is None:
+        mp = _RE_PID_PREFIX.match(raw)
+        if mp is not None:
+            rest = raw[mp.end():]
+            stamp_us, rest = _lift_ts(rest)
+            if stamp_us is not None:
+                raw = rest
+    dur_us: int | None = None
     m = _RE_T_SUFFIX.search(raw)
     if m is not None:
         dur_us = round(float(m.group(1)) * 1_000_000)
@@ -736,8 +757,8 @@ def _parse_trace(path: str, rt_now_us: int) -> tuple[dict | None, str]:
         lines.append(bare)
     if not lines:
         return None, (
-            "no trace line carried a -tt stamp — the tracer was not "
-            "spawned with the battery's own flags"
+            "no trace line carried a -tt stamp — the tracer's own "
+            f"first words: {raw_lines[:3]!r}"
         )
 
     touch_fd, why = _find_touch_fd(lines)
