@@ -142,3 +142,38 @@ render metrics; the battery plants its own layout (the hold
 bubble's release half needs one) and restores the engine's
 contract row on every exit path. Full session record in the
 CHANGELOG and the ledger: [LATENCY_PHYSICS_LEDGER.md](LATENCY_PHYSICS_LEDGER.md).
+
+## The first CI round's finding (the red that named a real law)
+
+The first push's battery went red on every full leg with one
+row — the ladder's first keydown never matched its wait — and
+the fix's root cause is a kernel fact the estate had never had
+to know: **an evdev client that never states its clock receives
+CLOCK_REALTIME stamps** (drivers/input/evdev.c — the kzalloc'd
+client carries clk_type 0, and input.h's first enum IS
+INPUT_CLK_REAL). Every estate reader before this battery only
+compared stamps to stamps inside one node, so the default never
+bit. The kernel source was pulled and read for the fix (v6.166
+off cdn.kernel.org): uinput forwards a non-zero writer timeval
+and, for the zeroed timevals every writer here uses, the input
+core re-stamps per flush (input.c resets dev->timestamp on
+every SYN_REPORT and evdev's input_get_timestamp falls back to
+ktime_get()) — so the stamps ARE fresh per packet, in whichever
+clock the CLIENT asked for. The fix, three laws in one:
+
+- **The reader states its clock**: EVIOCSCLOCKID
+  (CLOCK_MONOTONIC) at open — the kernel's own per-client clock
+  switch — with a named refusal rather than a silent domain
+  guess if the ioctl will not hold.
+- **The waits are order-based**, the pr_click idiom (the click
+  battery's own `start = len(reader.events)` before every
+  stimulus): the floor is the reader's own event count, never
+  the stamp's domain — no clock assumption rides the matching.
+- **Every red names its evidence**: the failure details carry
+  the observed event count and the wire's tail, so a red row is
+  a diagnosis, never a bare "missing".
+
+The dry-run grew the shape the red taught (the old-round
+same-key event an index floor must skip, the mid-frame floor's
+partial-frame refusal, the frame-index discriminators) and
+stands at 46 controls, all green before the fix's push.

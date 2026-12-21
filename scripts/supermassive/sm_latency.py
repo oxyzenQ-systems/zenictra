@@ -74,11 +74,13 @@ from a green run, never a widened band.
 
 from __future__ import annotations
 
+import fcntl
 import os
 import re
 import select
 import shutil
 import statistics
+import struct
 import subprocess
 import sys
 import time
@@ -267,11 +269,41 @@ class _UsReader:
     stamps — pr_click's EvdevReader counts whole milliseconds for
     its gap rows; this lane's quantities are microseconds, so the
     reader is this lane's own (the wire ABI itself is pr_click's
-    INPUT_EVENT, single-sourced from there)."""
+    INPUT_EVENT, single-sourced from there).
+
+    The client's clock, set at open: the kernel's evdev client
+    defaults to INPUT_CLK_REAL (drivers/input/evdev.c — the
+    kzalloc'd client carries clk_type 0, and input.h's first enum
+    IS CLK_REAL), so a reader that never says which clock it
+    wants receives CLOCK_REALTIME stamps — every estate reader
+    before this one only ever compared stamps to stamps, so the
+    default never bit. This lane compares stamps against the
+    battery's own monotonic clock, so the reader states its clock
+    the way it states its flags: EVIOCSCLOCKID(CLOCK_MONOTONIC),
+    the kernel's own per-client clock switch, and a refusal (the
+    named errno) rather than a silent domain guess if the ioctl
+    will not hold."""
+
+    # EVIOCSCLOCKID — _IOW('E', 0x01, int), linux/input.h; the
+    # ioctl takes the clockid the CLIENT's stamps should ride.
+    EVIOCSCLOCKID = 0x40044501
+    CLOCK_MONOTONIC = 1
 
     def __init__(self, node: str) -> None:
         self.fd = os.open(node, os.O_RDONLY | os.O_NONBLOCK)
         self.events: list[tuple[int, int, int, int]] = []
+        try:
+            fcntl.ioctl(
+                self.fd, self.EVIOCSCLOCKID,
+                struct.pack("i", self.CLOCK_MONOTONIC),
+            )
+        except OSError as exc:
+            os.close(self.fd)
+            self.fd = None
+            raise RuntimeError(
+                f"EVIOCSCLOCKID(CLOCK_MONOTONIC) refused on {node}: "
+                f"{exc} — the reader will not guess its stamp domain"
+            ) from exc
 
     def close(self) -> None:
         if self.fd is not None:
@@ -323,23 +355,29 @@ class _UsReader:
                 return False
             select.select([self.fd], [], [], min(remaining, 0.05))
 
-    def key_stamp(self, code: int, value: int, since_us: int) -> int | None:
-        """The kernel's own stamp of the first (EV_KEY, code,
-        value) after `since_us` — the press (or release) moment on
-        the wire the input core itself stamped."""
-        for stamp, etype, ecode, evalue in self.events:
-            if etype == EV_KEY and ecode == code and evalue == value \
-                    and stamp >= since_us:
-                return stamp
+    def key_at(self, n0: int, code: int, value: int) -> int | None:
+        """The kernel's own stamp of the first (EV_KEY, code, value)
+        at or after event INDEX `n0` — the press (or release)
+        moment on the wire the input core itself stamped. The floor
+        is the reader's own event COUNT, the pr_click idiom (the
+        click battery's `start = len(reader.events)` before every
+        stimulus): position rides the buffer's own order, never the
+        stamp's domain — a same-key event from an earlier round can
+        never satisfy a new round's wait."""
+        for idx in range(n0, len(self.events)):
+            _, etype, ecode, evalue = self.events[idx]
+            if etype == EV_KEY and ecode == code and evalue == value:
+                return self.events[idx][0]
         return None
 
-    def frames(self):
-        """The node's events as SYN-closed frames: the frame's own
-        stamp is its closing SYN's stamp (every event in one frame
-        rides one write, one syscall, one moment — the SYN is where
-        the kernel admits the whole frame)."""
+    def frames(self, n0: int = 0):
+        """The node's events as SYN-closed frames, from event index
+        `n0` on: the frame's own stamp is its closing SYN's stamp
+        (every event in one frame rides one write, one syscall, one
+        moment — the SYN is where the kernel admits the whole
+        frame)."""
         frame: list[tuple[int, int, int]] = []
-        for stamp, etype, code, value in self.events:
+        for stamp, etype, code, value in self.events[n0:]:
             if etype == EV_SYN and code == SYN_REPORT:
                 yield stamp, frame
                 frame = []
@@ -347,14 +385,16 @@ class _UsReader:
                 frame.append((etype, code, value))
 
 
-def _down_frame(reader: _UsReader, slot: int, since_us: int) -> int | None:
+def _down_frame(reader: _UsReader, slot: int, n0: int) -> int | None:
     """The down-frame stamp (microseconds, the closing SYN) for
-    `slot` after `since_us`: a frame that carries the slot selector
-    AND a live tracking id — the click battery's own discriminator
-    (the inactive marker -1 is the lift half, never this row)."""
-    for stamp, frame in reader.frames():
-        if stamp < since_us:
-            continue
+    `slot` among the frames assembled from event index `n0` on: a
+    frame that carries the slot selector AND a live tracking id —
+    the click battery's own discriminator (the inactive marker -1
+    is the lift half, never this row). The floor is the reader's
+    event count, the same order-based idiom the key waits ride
+    (a same-slot frame from an earlier round can never satisfy a
+    new round's wait)."""
+    for stamp, frame in reader.frames(n0):
         slots = [v for (t, c, v) in frame if (t, c) == (EV_ABS, ABS_MT_SLOT)]
         ids = [v for (t, c, v) in frame
                if (t, c) == (EV_ABS, ABS_MT_TRACKING_ID)]
@@ -363,19 +403,26 @@ def _down_frame(reader: _UsReader, slot: int, since_us: int) -> int | None:
     return None
 
 
-def _lift_frame(reader: _UsReader, slot: int, since_us: int) -> int | None:
-    """The lift-frame stamp for `slot` after `since_us`: the slot
-    selector with the inactive marker -1 — the hold bubble's keyup
-    half on the wire."""
-    for stamp, frame in reader.frames():
-        if stamp < since_us:
-            continue
+def _lift_frame(reader: _UsReader, slot: int, n0: int) -> int | None:
+    """The lift-frame stamp for `slot` among the frames assembled
+    from event index `n0` on: the slot selector with the inactive
+    marker -1 — the hold bubble's keyup half on the wire."""
+    for stamp, frame in reader.frames(n0):
         slots = [v for (t, c, v) in frame if (t, c) == (EV_ABS, ABS_MT_SLOT)]
         ids = [v for (t, c, v) in frame
                if (t, c) == (EV_ABS, ABS_MT_TRACKING_ID)]
         if slots == [slot] and ids and ids[0] < 0:
             return stamp
     return None
+
+
+def _summarize(reader: _UsReader, limit: int = 6) -> str:
+    """The reader's own last events, the failure detail's evidence
+    — a red row names what the wire carried, never a bare
+    'missing' (the estate's own summarize idiom)."""
+    tail = reader.events[-limit:]
+    shown = ", ".join(f"({t:#04x},{c},{v})@{s}" for (s, t, c, v) in tail)
+    return f"{len(reader.events)} events buffered; tail: {shown or '(empty)'}"
 
 
 # One ladder record: the letter's press (and the hold bubble's
@@ -428,44 +475,51 @@ def _run_ladder(led: Ledger, injector: UinputKeyboard, kb: _UsReader,
     samples; the frame's landing takes its own; the wire is the
     witness throughout (no stdout lane rides this ladder)."""
     records: list[_Press] = []
+    # The pre-drain: anything queued on either node before the
+    # ladder begins is stale by construction and must never sit in
+    # a wait's window.
+    kb.collect(0.05)
+    touch.collect(0.05)
     for letter, code, slot in _LADDER:
         rec = _Press(letter, slot)
+        n0 = len(kb.events)
+        m0 = len(touch.events)
         rec.b0_rt, rec.b0_mono = _clock_pair()
         injector.press(code)
         rec.b1_rt, rec.b1_mono = _clock_pair()
-        # Time-aware waits throughout: an old round's same-key event
-        # must never satisfy a new round's predicate, so every
-        # predicate carries its own `since` floor (the await_letter
-        # discipline, on the wire's own stamps).
+        # Order-based waits throughout, the pr_click idiom (the
+        # click battery's own `start = len(reader.events)` before
+        # every stimulus): the floor is the reader's own event
+        # COUNT, never the stamp's domain — an old round's same-key
+        # event cannot satisfy a new round's wait, and no clock
+        # assumption rides the matching.
         kb.collect_until(
-            lambda ev: any(
-                s >= rec.b0_mono and t == EV_KEY and c == code and v == 1
-                for (s, t, c, v) in ev
-            ),
+            lambda ev: kb.key_at(n0, code, 1) is not None,
             _FRAME_TIMEOUT_S,
         )
         kb.collect(_SETTLE_S * 0.1)
-        rec.t_key = kb.key_stamp(code, 1, rec.b0_mono) or 0
+        rec.t_key = kb.key_at(n0, code, 1) or 0
         if rec.t_key == 0:
             led.fail_row(
                 "the ladder's press lands on the keyboard wire",
-                f"the keyboard node never carried {letter}'s keydown "
-                "inside the bracket — the wire witness is missing, the "
-                "rows below refuse to run",
+                f"the keyboard node never carried {letter}'s (KEY, {code}, "
+                f"1) past index {n0} within {_FRAME_TIMEOUT_S:.0f} s — "
+                f"keyboard: {_summarize(kb)}",
             )
             return records
         if not touch.collect_until(
-            lambda ev: _down_frame(touch, slot, rec.b0_mono) is not None,
+            lambda ev: _down_frame(touch, slot, m0) is not None,
             _FRAME_TIMEOUT_S,
         ):
             led.fail_row(
                 "the ladder's press lands on the touchscreen wire",
-                f"{letter}'s down frame never landed on the touchscreen "
-                "node inside the timeout — the rows below refuse to run",
+                f"{letter}'s down frame (slot {slot}) never landed past "
+                f"index {m0} within {_FRAME_TIMEOUT_S:.0f} s — "
+                f"touchscreen: {_summarize(touch)}",
             )
             return records
         rec.c0_rt, rec.c0_mono = _clock_pair()
-        rec.t_frame = _down_frame(touch, slot, rec.b0_mono) or 0
+        rec.t_frame = _down_frame(touch, slot, m0) or 0
         records.append(rec)
         injector.release(code)
         time.sleep(_CLEAN_GAP_S)
@@ -473,66 +527,62 @@ def _run_ladder(led: Ledger, injector: UinputKeyboard, kb: _UsReader,
     # The hold bubble's release rounds: the keyup-to-lift half.
     for _ in range(3):
         rec = _Press(_HOLD_LETTER, _HOLD_SLOT)
+        n0 = len(kb.events)
+        m0 = len(touch.events)
         rec.b0_rt, rec.b0_mono = _clock_pair()
         injector.press(_HOLD_CODE)
         rec.b1_rt, rec.b1_mono = _clock_pair()
         kb.collect_until(
-            lambda ev: any(
-                s >= rec.b0_mono and t == EV_KEY and c == _HOLD_CODE
-                and v == 1
-                for (s, t, c, v) in ev
-            ),
+            lambda ev: kb.key_at(n0, _HOLD_CODE, 1) is not None,
             _FRAME_TIMEOUT_S,
         )
         kb.collect(_SETTLE_S * 0.1)
-        rec.t_key = kb.key_stamp(_HOLD_CODE, 1, rec.b0_mono) or 0
+        rec.t_key = kb.key_at(n0, _HOLD_CODE, 1) or 0
         if rec.t_key == 0:
             led.fail_row(
                 "the hold round's press lands on the keyboard wire",
-                "the hold bubble's keydown never landed — the release "
-                "half has no anchor to measure from",
+                f"the hold bubble's keydown never landed past index {n0} — "
+                f"keyboard: {_summarize(kb)}",
             )
             return records
         if not touch.collect_until(
-            lambda ev: _down_frame(touch, _HOLD_SLOT, rec.b0_mono) is not None,
+            lambda ev: _down_frame(touch, _HOLD_SLOT, m0) is not None,
             _FRAME_TIMEOUT_S,
         ):
             led.fail_row(
                 "the hold round's press lands on the touchscreen wire",
-                "the hold bubble's down frame never landed",
+                f"the hold bubble's down frame never landed past index "
+                f"{m0} — touchscreen: {_summarize(touch)}",
             )
             return records
         rec.c0_rt, rec.c0_mono = _clock_pair()
-        rec.t_frame = _down_frame(touch, _HOLD_SLOT, rec.b0_mono) or 0
+        rec.t_frame = _down_frame(touch, _HOLD_SLOT, m0) or 0
         time.sleep(_HOLD_S)
+        r_n0 = len(kb.events)
         rec.r0_rt, rec.r0_mono = _clock_pair()
         injector.release(_HOLD_CODE)
         rec.r1_rt, rec.r1_mono = _clock_pair()
         kb.collect_until(
-            lambda ev: any(
-                s >= rec.r0_mono and t == EV_KEY and c == _HOLD_CODE
-                and v == 0
-                for (s, t, c, v) in ev
-            ),
+            lambda ev: kb.key_at(r_n0, _HOLD_CODE, 0) is not None,
             _FRAME_TIMEOUT_S,
         )
         kb.collect(_SETTLE_S * 0.1)
-        rec.t_keyup = kb.key_stamp(_HOLD_CODE, 0, rec.r0_mono) or 0
+        rec.t_keyup = kb.key_at(r_n0, _HOLD_CODE, 0) or 0
         if rec.t_keyup == 0:
             led.fail_row(
                 "the hold round's release lands on the keyboard wire",
-                "the hold bubble's keyup never landed — the release "
-                "propagation has no anchor",
+                f"the hold bubble's keyup never landed past index {r_n0} — "
+                f"keyboard: {_summarize(kb)}",
             )
             return records
         if not touch.collect_until(
-            lambda ev: _lift_frame(touch, _HOLD_SLOT, rec.r0_mono) is not None,
+            lambda ev: _lift_frame(touch, _HOLD_SLOT, m0) is not None,
             _FRAME_TIMEOUT_S,
         ):
             led.fail_row(
                 "the hold round's release lands on the touchscreen wire",
-                "the hold bubble's lift frame never landed — the release "
-                "propagation has no endpoint",
+                f"the hold bubble's lift frame never landed past index "
+                f"{m0} — touchscreen: {_summarize(touch)}",
             )
             return records
         records.append(rec)

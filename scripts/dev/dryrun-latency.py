@@ -210,7 +210,7 @@ def _wire_reader(events: list) -> sm_latency._UsReader:
 def frames_dry_run() -> None:
     """The frame discriminators over a synthetic touchscreen wire:
     the down frame (a live tracking id) against the lift frame
-    (the inactive marker), the since floor, and the slot law."""
+    (the inactive marker), the index floor, and the slot law."""
     ev_abs, ev_syn = 0x03, 0x00
     slot, tid, pos_x, pos_y = 0x2F, 0x39, 0x35, 0x36
     btn_touch = 0x14A
@@ -234,14 +234,43 @@ def frames_dry_run() -> None:
     check("the down frame for a slot is found at its own stamp",
           sm_latency._down_frame(reader, 2, 0) == 1_000_000)
     check("the lift frame is never a down frame",
-          sm_latency._down_frame(reader, 2, 1_500_000) is None)
+          sm_latency._down_frame(reader, 2, 6) is None)
     check("the lift frame is found by its inactive marker",
-          sm_latency._lift_frame(reader, 2, 1_500_000) == 2_000_000)
-    check("the since floor refuses earlier frames",
-          sm_latency._down_frame(reader, 2, 1_500_000) is None)
+          sm_latency._lift_frame(reader, 2, 6) == 2_000_000)
+    check("an index floor past a frame refuses it",
+          sm_latency._down_frame(reader, 2, 6) is None
+          and sm_latency._down_frame(reader, 4, 10) == 3_000_000)
+    check("a floor inside a frame misses the frame's own slot event",
+          sm_latency._down_frame(reader, 4, 11) is None)
     check("another slot's down frame is not this slot's",
           sm_latency._down_frame(reader, 4, 0) == 3_000_000
           and sm_latency._lift_frame(reader, 4, 0) is None)
+
+
+def key_wait_dry_run() -> None:
+    """The key waits' index floor — the exact shape the first CI
+    round caught red: an OLD round's same-key event must never
+    satisfy a NEW round's wait, and the wait carries no clock
+    assumption at all (the floor is the buffer's own event
+    count, the pr_click idiom)."""
+    ev_key = 0x01
+    # Round one's 'a' keydown at index 0; round two's at index 4.
+    reader = _wire_reader([
+        (10_000, ev_key, 30, 1),   # round one's press
+        (10_050, 0x00, 0x00, 0),  # its SYN
+        (20_000, ev_key, 30, 0),   # a release
+        (20_050, 0x00, 0x00, 0),
+        (30_000, ev_key, 30, 1),   # round two's press — the target
+        (30_050, 0x00, 0x00, 0),
+    ])
+    check("the index floor skips the old round's same-key event",
+          reader.key_at(4, 30, 1) == 30_000)
+    check("the floor at the old event does see it",
+          reader.key_at(0, 30, 1) == 10_000)
+    check("a floor past the target sees nothing",
+          reader.key_at(6, 30, 1) is None)
+    check("a key that never rode the wire sees nothing",
+          reader.key_at(0, 16, 1) is None)
 
 
 def domain_dry_run() -> None:
@@ -372,6 +401,7 @@ def main() -> int:
     parser_dry_run()
     parser_negative_dry_run()
     frames_dry_run()
+    key_wait_dry_run()
     domain_dry_run()
     judge_dry_run()
     segment_dry_run()
