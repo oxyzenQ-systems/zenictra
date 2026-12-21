@@ -153,6 +153,18 @@ _CORE: dict[str, tuple[str, ...]] = {
         "capget", "capset", "prctl",
     ),
     "on": (
+        # the bring-up vocabulary every verb rides (the exec lane,
+        # the runtime's signal stack, the fs base) — calibrated on
+        # the first live runs, source-justified
+        "execve", "arch_prctl", "sigaltstack", "exit_group",
+        "rt_sigreturn",
+        # the Wayland client's own connect vocabulary (the socket
+        # lives in the open categories, but the client-side
+        # plumbing — the memfd the compositor protocol rides, the
+        # pipe the event queue drains, the fd bookkeeping — is the
+        # player's own spend)
+        "memfd_create", "pipe2", "fcntl", "ftruncate", "pread64",
+        "access",
         # the config load + the seat connect + the gate write
         "openat", "read", "close", "fstat", "fstat64",
         "newfstatat", "statx", "lseek", "faccessat", "faccessat2",
@@ -169,24 +181,32 @@ _CORE: dict[str, tuple[str, ...]] = {
         "ioctl",
     ),
     "off": (
+        # the bring-up vocabulary every verb rides
+        "execve", "arch_prctl", "sigaltstack", "exit_group",
+        "rt_sigreturn",
         # the bell and the gate close
         "kill", "tgkill", "bpf",
         # the config/pin reads the verdict prints ride
         "openat", "read", "close", "fstat", "fstat64",
         "newfstatat", "statx", "faccessat", "faccessat2", "lseek",
-        "write",
+        "write", "pread64", "access",
+        # the short waits the verb's own settle rides
+        "poll", "ppoll",
         # the process lane
         "getpid", "gettid", "getuid", "geteuid", "getrandom",
-        "clock_gettime", "uname", "ioctl", "rt_sigaction",
-        "rt_sigprocmask",
+        "clock_gettime", "clock_nanosleep", "nanosleep", "uname",
+        "ioctl", "rt_sigaction", "rt_sigprocmask",
     ),
     "detach": (
+        # the bring-up vocabulary every verb rides
+        "execve", "arch_prctl", "sigaltstack", "exit_group",
+        "rt_sigreturn", "poll", "ppoll",
         # the pin removals — the verb's whole job
         "unlinkat", "unlink", "rmdir",
         # the reads the verdict prints ride
         "openat", "read", "close", "fstat", "fstat64",
         "newfstatat", "statx", "faccessat", "faccessat2", "lseek",
-        "write", "getdents64",
+        "write", "getdents64", "pread64", "access",
         "bpf",
         # the process lane
         "getpid", "gettid", "getuid", "geteuid", "getrandom",
@@ -249,11 +269,13 @@ def _classify(live: dict[str, int], verb: str) -> tuple[list[str], list[str], li
 def _trace_verb(strace: str, trace_path: str, seat_env: list[str],
                 binary: str, verb: str) -> tuple[bool, str]:
     """Run one verb under an unfiltered strace, waiting for its
-    exit. The lifecycle verbs are short (attach/off/detach return;
-    on is the exception — the player parks — so its trace is
-    bounded by the off bell in the caller, and the window this
-    battery pins is the LIFTOFF: spawn to gate-on, honestly
-    named)."""
+    exit. The prefix splits by privilege lane, the first live
+    run's lesson: the ROOT verbs (attach/detach) run bare —
+    [strace, binary, verb] — the way the engine's own drain calls
+    them; the SEAT verbs (off) ride the seat env with strace
+    INSIDE the sudo prefix, so the traced process is the verb
+    itself, never sudo. The short verbs return; on is the
+    exception — the caller parks it under its own spawn."""
     try:
         proc = subprocess.run(
             seat_env + [strace, "-f", "-o", trace_path, binary, verb],
@@ -272,8 +294,20 @@ def _trace_verb(strace: str, trace_path: str, seat_env: list[str],
 def battery(led: Ledger, binary: str, user: str,
             seat_env: list[str]) -> None:
     """The whole-binary syscall allowlist, one row per lifecycle
-    verb. The lifecycle rides a FRESH pin plane (attach plants the
-    pins; detach clears them) so the sets are the verbs' own."""
+    verb, in the PRODUCTION shape (the first live run's lesson:
+    the verbs' real privilege lanes and a fresh pin plane):
+
+      - detach first, as ROOT (the engine's own drain shape — any
+        strays from the batteries before this one clear here);
+      - attach as ROOT (the load lane spends the real bpf/
+        pin-plane vocabulary — running it over standing pins
+        would ride the idempotent no-op path instead);
+      - on as the SEAT USER (the player needs the live compositor
+        — the engine wires this battery inside the seat's
+        lifetime for exactly this reason);
+      - off as the SEAT USER (the bell lane);
+      - detach as ROOT again (the removal lane).
+    """
     with Step(led, "the whole-binary syscall allowlist"):
         strace = shutil.which("strace")
         if strace is None:
@@ -288,11 +322,18 @@ def battery(led: Ledger, binary: str, user: str,
         subprocess.run(["chown", "-R", user, _TRACE_DIR],
                        check=True, timeout=15)
 
-        # The lifecycle order on a fresh plane: detach any strays
-        # first (the idempotence the product's own contract
-        # carries), then attach -> on -> off -> detach, each verb
-        # under its own trace.
-        for verb in ("attach", "on", "off", "detach"):
+        # The production privilege lane per verb: root verbs run
+        # bare (the engine's own drain shape — [binary, verb]),
+        # seat verbs ride the seat env (the sudo -u user prefix).
+        # The detach-first walk gives attach a FRESH pin plane so
+        # its trace is the load lane's own spend.
+        for verb in ("detach", "attach", "on", "off", "detach"):
+            if verb == "detach" and os.path.isdir("/sys/fs/bpf/zenictra"):
+                # The plane stands: the removal lane is the verb's
+                # real job. A plane that does not exist (the very
+                # first detach) is the honest no-op — run it anyway;
+                # its trace is the no-op's own spend.
+                pass
             trace_path = os.path.join(_TRACE_DIR, f"{verb}.trace")
             if os.path.exists(trace_path):
                 os.remove(trace_path)
@@ -336,7 +377,23 @@ def battery(led: Ledger, binary: str, user: str,
                     if player.poll() is None:
                         player.kill()
                         player.wait(timeout=5)
+            elif verb in ("attach", "detach"):
+                # The root verbs run bare (root lane — the engine's
+                # own drain idiom); the strace rides between sudo
+                # and the verb only for the SEAT verbs' env, so the
+                # root lane is [strace, binary, verb].
+                ok, why = _trace_verb(
+                    strace, trace_path, [], binary, verb
+                )
+                if not ok:
+                    led.fail_row(
+                        f"the {verb} verb's allowlist window runs", why
+                    )
+                    return
             else:
+                # The seat verbs (off) ride the seat env: strace
+                # goes INSIDE the sudo prefix so the traced process
+                # is the verb itself, not sudo.
                 ok, why = _trace_verb(
                     strace, trace_path, seat_env, binary, verb
                 )

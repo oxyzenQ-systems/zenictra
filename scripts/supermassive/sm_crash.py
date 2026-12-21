@@ -204,7 +204,31 @@ def _judge_cycle(cycle: int, config_path: str) -> tuple[str, str]:
     )
 
 
-def _drag_and_kill(led: Ledger, binary: str, seat_env: list[str],
+def _find_player_pid(user: str, timeout: float = 10.0) -> int | None:
+    """The LIVE player's own pid — the sudo wrapper's child, found
+    the way the engine's idle witness finds it (ps scan: the
+    session user's `zenictra on`). The first live run's catch:
+    SIGKILLing the Popen (the sudo wrapper) orphaned the player
+    — the wrapper died, the player lived on with the gate open,
+    and cycle 2's spawn refused on the live pid. The crash must
+    land on the PLAYER, which is the whole point of the physics."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        proc = subprocess.run(
+            ["ps", "-eo", "pid,user,cmd", "--no-headers"],
+            capture_output=True, text=True, timeout=10,
+        )
+        for line in proc.stdout.splitlines():
+            parts = line.split(None, 2)
+            if len(parts) == 3 and parts[1] == user \
+                    and parts[2].strip().endswith("zenictra on"):
+                return int(parts[0])
+        time.sleep(0.05)
+    return None
+
+
+def _drag_and_kill(led: Ledger, binary: str, user: str,
+                   seat_env: list[str],
                    config_path: str, cycle: int,
                    rng: random.SystemRandom) -> str | None:
     """One cycle: spawn, edit, drag, kill. Returns the verdict
@@ -223,6 +247,18 @@ def _drag_and_kill(led: Ledger, binary: str, seat_env: list[str],
                 "the crash storm spawns its players",
                 f"cycle {cycle}: the gate-on banner never arrived; "
                 f"the player's own words: {reader.snapshot()}",
+            )
+            return None
+        # The LIVE player's own pid — the crash must land on the
+        # player, never the sudo wrapper that spawned it (the
+        # first live run's catch: a wrapper kill orphaned the
+        # player and cycle 2 refused on the live pid).
+        player_pid = _find_player_pid(user)
+        if player_pid is None:
+            led.fail_row(
+                "the crash storm finds the live player",
+                f"cycle {cycle}: no session-user `zenictra on` process "
+                "in the table within 10 s — the crash has no target",
             )
             return None
         # The edit mode through the product's own verb, awaited on
@@ -271,8 +307,10 @@ def _drag_and_kill(led: Ledger, binary: str, seat_env: list[str],
         finally:
             pointer.close()
         # SIGKILL: kernel-level, uncatchable — the player's own
-        # handlers never run. This is the crash.
-        player.send_signal(signal.SIGKILL)
+        # handlers never run. This is the crash, and it lands on
+        # the PLAYER's own pid (the sudo wrapper merely spawned
+        # it; killing the wrapper would orphan the crash target).
+        os.kill(player_pid, signal.SIGKILL)
         player.wait(timeout=10)
     finally:
         if player.poll() is None:

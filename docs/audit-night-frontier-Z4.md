@@ -200,6 +200,47 @@ the batteries, none in the product:
 The fixes changed the instruments and the wiring, never a
 product line. The second push carries them.
 
+## The second live run's catches, and their fixes
+
+The second push (f443256) got further and caught three more
+shapes — the attach row went GREEN (17/54 core names spent, the
+bring-up vocabulary riding its observed notes), and the catches
+moved to the next layer:
+
+1. **The crash storm killed the wrong process.** The SIGKILL
+   landed on the Popen — the sudo WRAPPER — and the player
+   lived on with the gate open: cycle 2's spawn refused on the
+   live pid ("a player is already running"), and the orphan was
+   adopted by the idle witness. The fix: the battery finds the
+   LIVE player's own pid (the session user's `zenictra on` in
+   the process table, the idle witness's own scan idiom) and the
+   crash lands on the PLAYER — which is the whole point of the
+   physics: the crash must interrupt the save, not the nanny
+   that spawned it.
+2. **The allowlist's privilege lanes were wrong.** The first
+   wiring ran every verb through the seat env: attach traced the
+   sudo prefix's own spend over standing pins (the idempotent
+   no-op path, not the load lane), and detach — a root verb —
+   was refused outright ("the pins are not theirs to unlink").
+   The fix is the production shape: detach first as ROOT (the
+   engine's own drain idiom, bare [strace, binary, verb]), then
+   attach as ROOT on the fresh plane (the real load lane), on
+   and off as the SEAT user (strace inside the sudo prefix so
+   the traced process is the verb itself), detach as ROOT again.
+3. **The on/off pins missed the player's own client
+   vocabulary** — the second calibration, honest and expected:
+   memfd_create, pipe2, fcntl, ftruncate, pread64, rt_sigreturn,
+   access, execve, exit_group, sigaltstack, arch_prctl — the
+   Wayland client's connect plumbing and the runtime's bring-up,
+   every one source-justified (the compositor protocol rides a
+   memfd; the event queue drains a pipe; the runtime arms its
+   signal stack). Pinned now, with the justification in the
+   comments; the closed set stays closed — the local control
+   still proves a smuggled io_uring_setup reds the row.
+
+The fixes changed the instruments, never a product line. The
+third push carries them.
+
 ## The docs synced
 
 INNOVATIONS.md (the Z4 row under Landed, with instruments and
