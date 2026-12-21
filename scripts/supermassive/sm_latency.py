@@ -378,46 +378,58 @@ class _UsReader:
 
     def frames(self, n0: int = 0):
         """The node's events as SYN-closed frames, from event index
-        `n0` on: the frame's own stamp is its closing SYN's stamp
-        (every event in one frame rides one write, one syscall, one
-        moment — the SYN is where the kernel admits the whole
-        frame)."""
+        `n0` on, each yielding (the closing SYN's stamp, the frame's
+        events, the device's CURRENT SLOT at the frame). The kernel
+        drops no-op ABS values on the wire (input_handle_abs_event:
+        a repeated slot or position is INPUT_IGNORE_EVENT — the
+        click battery's own finding, "the kernel's no-op axis drop
+        erases the slot and position events"), so a frame may carry
+        NO slot event of its own: its slot is the one the device
+        still holds, carried across frames by this state machine
+        exactly the way the kernel's MT core carries it."""
+        slot = 0
         frame: list[tuple[int, int, int]] = []
         for stamp, etype, code, value in self.events[n0:]:
             if etype == EV_SYN and code == SYN_REPORT:
-                yield stamp, frame
+                yield stamp, frame, slot
                 frame = []
             else:
+                if (etype, code) == (EV_ABS, ABS_MT_SLOT):
+                    slot = value
                 frame.append((etype, code, value))
 
 
 def _down_frame(reader: _UsReader, slot: int, n0: int) -> int | None:
     """The down-frame stamp (microseconds, the closing SYN) for
     `slot` among the frames assembled from event index `n0` on: a
-    frame that carries the slot selector AND a live tracking id —
-    the click battery's own discriminator (the inactive marker -1
-    is the lift half, never this row). The floor is the reader's
-    event count, the same order-based idiom the key waits ride
-    (a same-slot frame from an earlier round can never satisfy a
-    new round's wait)."""
-    for stamp, frame in reader.frames(n0):
-        slots = [v for (t, c, v) in frame if (t, c) == (EV_ABS, ABS_MT_SLOT)]
+    frame with a live tracking id (>= 0) while the device's
+    current slot — carried across frames, the kernel's own MT
+    state machine — is `slot`. The tracking id is the frame's
+    identity anchor (the click battery's own law: the id pair is
+    the rhythm axis that always changes; the slot event itself
+    may be dropped from the wire as a no-op when it repeats the
+    device's current slot)."""
+    for stamp, frame, current in reader.frames(n0):
+        if current != slot:
+            continue
         ids = [v for (t, c, v) in frame
                if (t, c) == (EV_ABS, ABS_MT_TRACKING_ID)]
-        if slots == [slot] and ids and ids[0] >= 0:
+        if ids and ids[0] >= 0:
             return stamp
     return None
 
 
 def _lift_frame(reader: _UsReader, slot: int, n0: int) -> int | None:
     """The lift-frame stamp for `slot` among the frames assembled
-    from event index `n0` on: the slot selector with the inactive
-    marker -1 — the hold bubble's keyup half on the wire."""
-    for stamp, frame in reader.frames(n0):
-        slots = [v for (t, c, v) in frame if (t, c) == (EV_ABS, ABS_MT_SLOT)]
+    from event index `n0` on: the inactive marker (-1) on the
+    tracking id while the device's current slot is `slot` — the
+    hold bubble's keyup half on the wire."""
+    for stamp, frame, current in reader.frames(n0):
+        if current != slot:
+            continue
         ids = [v for (t, c, v) in frame
                if (t, c) == (EV_ABS, ABS_MT_TRACKING_ID)]
-        if slots == [slot] and ids and ids[0] < 0:
+        if ids and ids[0] < 0:
             return stamp
     return None
 

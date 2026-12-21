@@ -343,7 +343,7 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
             )
             floor = _judge_knee(led, _kernel_line(), floor, detail)
 
-            knee_before, why0 = _read_dropped()
+            knee_before, _why0 = _read_dropped()
             target = reader.count_letters() + int(
                 sum(round(rate * _LADDER_ROUND_S) for rate in _LADDER_RATES)
             )
@@ -362,18 +362,23 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
             pace_detail = ", ".join(
                 f"{nominal} keys/s paced {actual}" for nominal, actual in paced
             )
-            if knee_before[0] is None or knee_after[0] is None:
+            # _read_dropped answers (count, why) — the counts are the
+            # scalars the row judges, unpacked once, never
+            # subscripted (the first CI round of this battery died
+            # on exactly that confusion: the tuple unpacked and then
+            # subscripted as if it were still the tuple).
+            if knee_before is None or knee_after is None:
                 led.fail_row(
                     "the paced ladder holds the delivery whole",
                     f"the dropped ledger could not be read around the "
-                    f"ladder (before: {knee_before[1] or 'ok'}, after: "
-                    f"{knee_after[1] or 'ok'})",
+                    f"ladder (before: {_why0 or 'ok'}, after: "
+                    f"{why1 or 'ok'})",
                 )
-            elif knee_after[0] != knee_before[0]:
+            elif knee_after != knee_before:
                 led.fail_row(
                     "the paced ladder holds the delivery whole",
                     f"the dropped ledger grew through the ladder "
-                    f"({knee_before[0]} before, {knee_after[0]} after) — "
+                    f"({knee_before} before, {knee_after} after) — "
                     "the ring's capacity dwarfs the ladder's whole "
                     "demand, so a growth here is the consumer's drain "
                     "collapsing mid-ladder, named red",
@@ -392,7 +397,7 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
                     f"three sustained rounds ({pace_detail}) delivered "
                     f"every letter inside the window ({observed} "
                     f"observed) with the dropped ledger flat at "
-                    f"{knee_after[0]} — the delivery holds whole at "
+                    f"{knee_after} — the delivery holds whole at "
                     "rates that bracket the seats' drains",
                 )
 

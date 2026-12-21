@@ -143,6 +143,28 @@ bubble's release half needs one) and restores the engine's
 contract row on every exit path. Full session record in the
 CHANGELOG and the ledger: [LATENCY_PHYSICS_LEDGER.md](LATENCY_PHYSICS_LEDGER.md).
 
+## The root cause, and the wire's own second lesson
+
+The kernel's key-state law above fixed the keydown (the fifth
+round's evidence: the press finally flowed — the failure moved
+one hop down the chain, to the touchscreen's down-frame match).
+And the new evidence named a SECOND kernel law the matcher had
+ignored: the input core drops no-op ABS values on the wire
+(input_handle_abs_event — a repeated slot or position is
+INPUT_IGNORE_EVENT), so a frame may carry NO slot event of its
+own: the FIRST press on slot 0 of a fresh device writes
+ABS_MT_SLOT 0, which repeats the kernel's current slot, is
+dropped as a no-op, and the frame rides [TID, X, Y, BTN, SYN]
+with no slot event at all. The click battery had already named
+this in its own code ("the kernel's no-op axis drop erases the
+slot and position events — the gap anchors ride the
+tracking-id pair"); this battery's matcher now carries the
+kernel's own MT state machine: the current slot crosses frames
+exactly the way the kernel carries it, and the tracking id
+(the axis that always changes) is the frame's identity anchor.
+The dry-run pins the exact runner tail — the slotless down
+frame matching by the carried slot — as a regression control.
+
 ## The first CI round's finding (the red that named a real law)
 
 The first push's battery went red on every full leg with one

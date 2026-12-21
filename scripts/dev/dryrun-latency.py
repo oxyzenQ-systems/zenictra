@@ -247,6 +247,45 @@ def frames_dry_run() -> None:
           and sm_latency._lift_frame(reader, 4, 0) is None)
 
 
+def dropped_axis_dry_run() -> None:
+    """The kernel's no-op axis drop, the exact CI shape: the wire
+    drops a repeated ABS_MT_SLOT (and repeated positions) as
+    INPUT_IGNORE_EVENT, so a frame may carry NO slot event of its
+    own — its slot is the one the device still holds, carried
+    across frames by the reader's state machine the way the
+    kernel's MT core carries it (the click battery's own finding:
+    the tracking-id pair is the anchor that always changes)."""
+    ev_abs, ev_syn = 0x03, 0x00
+    slot, tid, pos_x, pos_y = 0x2F, 0x39, 0x35, 0x36
+    btn_touch = 0x14A
+    # The first press on slot 0 of a fresh device: the kernel's
+    # current slot IS 0, so the frame's own SLOT event drops as a
+    # no-op — the down frame rides [TID, X, Y, BTN, SYN] with no
+    # slot event at all (the runner's live tail, verbatim shape).
+    events = []
+    for t, frame in [
+        (1_000_000, [(ev_abs, tid, 584), (ev_abs, pos_x, 124),
+                     (ev_abs, pos_y, 584), (0x01, btn_touch, 1)]),
+        (1_040_000, [(ev_abs, tid, -1), (0x01, btn_touch, 0)]),
+        # A slot change passes the wire: the next bubble's frame
+        # carries its own SLOT event.
+        (2_000_000, [(ev_abs, slot, 1), (ev_abs, tid, 585),
+                     (ev_abs, pos_x, 184), (ev_abs, pos_y, 584),
+                     (0x01, btn_touch, 1)]),
+    ]:
+        for etype, code, value in frame:
+            events.append((t, etype, code, value))
+        events.append((t, ev_syn, 0x00, 0))
+    reader = _wire_reader(events)
+    check("a frame with no slot event matches by the carried slot",
+          sm_latency._down_frame(reader, 0, 0) == 1_000_000)
+    check("the slotless lift matches by the carried slot",
+          sm_latency._lift_frame(reader, 0, 0) == 1_040_000)
+    check("a slot change rides the wire and re-aims the machine",
+          sm_latency._down_frame(reader, 1, 6) == 2_000_000
+          and sm_latency._down_frame(reader, 0, 6) is None)
+
+
 def key_wait_dry_run() -> None:
     """The key waits' index floor — the exact shape the first CI
     round caught red: an OLD round's same-key event must never
@@ -401,6 +440,7 @@ def main() -> int:
     parser_dry_run()
     parser_negative_dry_run()
     frames_dry_run()
+    dropped_axis_dry_run()
     key_wait_dry_run()
     domain_dry_run()
     judge_dry_run()
