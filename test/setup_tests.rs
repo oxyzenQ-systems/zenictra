@@ -80,7 +80,10 @@ fn json_escape_carries_the_dangerous_bytes() {
 fn the_emit_vocabulary_is_the_refusal() {
     assert_eq!(Section::from_flag("udev"), Some(Section::Udev));
     assert_eq!(Section::from_flag("attach"), Some(Section::Attach));
-    assert_eq!(Section::from_flag("handover-path"), Some(Section::HandoverPath));
+    assert_eq!(
+        Section::from_flag("handover-path"),
+        Some(Section::HandoverPath)
+    );
     assert_eq!(
         Section::from_flag("handover-service"),
         Some(Section::HandoverService)
@@ -88,10 +91,21 @@ fn the_emit_vocabulary_is_the_refusal() {
     assert_eq!(Section::from_flag("systemd"), Some(Section::Systemd));
     assert_eq!(Section::from_flag("all"), Some(Section::All));
     for bad in ["", "UDEV", "udev ", "install", "service"] {
-        assert_eq!(Section::from_flag(bad), None, "the flag {bad:?} must refuse");
+        assert_eq!(
+            Section::from_flag(bad),
+            None,
+            "the flag {bad:?} must refuse"
+        );
     }
     // The refusal names the whole vocabulary.
-    for name in ["udev", "attach", "handover-path", "handover-service", "systemd", "all"] {
+    for name in [
+        "udev",
+        "attach",
+        "handover-path",
+        "handover-service",
+        "systemd",
+        "all",
+    ] {
         assert!(Section::NAMES.contains(name), "NAMES must name {name}");
     }
 }
@@ -120,8 +134,14 @@ fn the_canonical_targets_are_the_documented_paths() {
     // The four paths the ledger prints, the installer plants, and
     // the --check probes are ONE vocabulary.
     assert_eq!(UDEV_RULE_PATH, "/etc/udev/rules.d/60-zenictra-uinput.rules");
-    assert_eq!(ATTACH_UNIT_PATH, "/etc/systemd/system/zenictra-attach.service");
-    assert_eq!(HANDOVER_PATH_UNIT_PATH, "/etc/systemd/system/zenictra-handover.path");
+    assert_eq!(
+        ATTACH_UNIT_PATH,
+        "/etc/systemd/system/zenictra-attach.service"
+    );
+    assert_eq!(
+        HANDOVER_PATH_UNIT_PATH,
+        "/etc/systemd/system/zenictra-handover.path"
+    );
     assert_eq!(
         HANDOVER_SERVICE_UNIT_PATH,
         "/etc/systemd/system/zenictra-handover.service"

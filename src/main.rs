@@ -40,9 +40,7 @@ fn main() {
         Commands::Edit => zenictra::commands::edit::run(),
         Commands::Detach => zenictra::commands::detach::run(),
         Commands::Status => zenictra::commands::status::run(),
-        Commands::Setup { check, emit, json } => {
-            zenictra::commands::setup::run(check, emit, json)
-        }
+        Commands::Setup { check, emit, json } => zenictra::commands::setup::run(check, emit, json),
         Commands::Sig => {
             zenictra::commands::sig::cmd_sig();
             0

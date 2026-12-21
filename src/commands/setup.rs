@@ -78,7 +78,8 @@ const BTF_NODE: &str = "/sys/kernel/btf/vmlinux";
 /// line: the recipe, not the installer. ONE contiguous literal so
 /// the bytes stay contiguous in rodata (the grep-lane law the
 /// version report's License line carries).
-const CONTRACT_LINE: &str = "This binary never writes system files. It prints the recipe; you apply it.";
+const CONTRACT_LINE: &str =
+    "This binary never writes system files. It prints the recipe; you apply it.";
 
 /// What the binary will never do — the read-only contract, one
 /// line per refusal, the same lines the tests pin so the surface
@@ -107,7 +108,8 @@ pub enum Section {
 impl Section {
     /// The flag's own vocabulary, printed in the refusal when the
     /// user names something else.
-    pub const NAMES: &'static str = "udev | attach | handover-path | handover-service | systemd | all";
+    pub const NAMES: &'static str =
+        "udev | attach | handover-path | handover-service | systemd | all";
 
     pub fn from_flag(flag: &str) -> Option<Section> {
         match flag {
@@ -191,7 +193,10 @@ fn uinput_capability() -> (Verdict, String) {
         // The node opened for writing: whatever granted it (the
         // uaccess rule on a local seat, a group, a chmod) — the
         // verbs' lane works today.
-        Ok(_fd) => (Verdict::Ok, "opens for writing — the injector's lane works".into()),
+        Ok(_fd) => (
+            Verdict::Ok,
+            "opens for writing — the injector's lane works".into(),
+        ),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => (
             Verdict::Missing,
             format!("{UINPUT_NODE} does not exist (modprobe uinput, or the kernel lacks it)"),
@@ -263,13 +268,21 @@ fn probe_rows() -> Vec<Row> {
     let release = loader::kernel_release();
     let release_s = release.as_deref().unwrap_or("(unreadable)");
     rows.push(match kernel_floor_verdict(release.as_deref()) {
-        None => Row::new("kernel", Verdict::Ok, format!("{release_s} — the 6.6 floor holds")),
-        Some(crate::ebpf::floor::FloorVerdict::TooOld { release }) => {
-            Row::new("kernel", Verdict::Denied, format!("{release} is below the 6.6 floor"))
-        }
-        Some(crate::ebpf::floor::FloorVerdict::Unverifiable { detail }) => {
-            Row::new("kernel", Verdict::Inconclusive, format!("{release_s}: {detail}"))
-        }
+        None => Row::new(
+            "kernel",
+            Verdict::Ok,
+            format!("{release_s} — the 6.6 floor holds"),
+        ),
+        Some(crate::ebpf::floor::FloorVerdict::TooOld { release }) => Row::new(
+            "kernel",
+            Verdict::Denied,
+            format!("{release} is below the 6.6 floor"),
+        ),
+        Some(crate::ebpf::floor::FloorVerdict::Unverifiable { detail }) => Row::new(
+            "kernel",
+            Verdict::Inconclusive,
+            format!("{release_s}: {detail}"),
+        ),
     });
     rows.push(if loader::lockdown_blocks_bpf() {
         Row::new("lockdown", Verdict::Denied, "locks down BPF program load")
@@ -282,7 +295,10 @@ fn probe_rows() -> Vec<Row> {
         Row::new("bpffs", Verdict::Missing, "not mounted at /sys/fs/bpf")
     });
     rows.push(
-        if std::fs::metadata(BTF_NODE).map(|m| m.is_file()).unwrap_or(false) {
+        if std::fs::metadata(BTF_NODE)
+            .map(|m| m.is_file())
+            .unwrap_or(false)
+        {
             Row::new("BTF", Verdict::Ok, format!("{BTF_NODE} present"))
         } else {
             Row::new("BTF", Verdict::Missing, format!("{BTF_NODE} absent"))
@@ -322,10 +338,18 @@ fn probe_rows() -> Vec<Row> {
     ] {
         rows.push(match unit_enabled(name) {
             Some(true) => Row::new("enabled", Verdict::Ok, name),
-            Some(false) => Row::new("enabled", Verdict::Missing, format!("{name} is not enabled")),
+            Some(false) => Row::new(
+                "enabled",
+                Verdict::Missing,
+                format!("{name} is not enabled"),
+            ),
             // No systemctl on this host: the enable state is not
             // this machine's vocabulary — named, not guessed.
-            None => Row::new("enabled", Verdict::Inconclusive, format!("{name}: systemctl absent ({file} may still be placed)")),
+            None => Row::new(
+                "enabled",
+                Verdict::Inconclusive,
+                format!("{name}: systemctl absent ({file} may still be placed)"),
+            ),
         });
     }
 
@@ -333,9 +357,17 @@ fn probe_rows() -> Vec<Row> {
     rows.push(if pin::all_pins_present() {
         Row::new("tap", Verdict::Ok, "attached (all pins present)")
     } else if pin::any_pin_present() {
-        Row::new("tap", Verdict::Stale, "PARTIAL — some pins are missing (attach self-heals)")
+        Row::new(
+            "tap",
+            Verdict::Stale,
+            "PARTIAL — some pins are missing (attach self-heals)",
+        )
     } else {
-        Row::new("tap", Verdict::Missing, "not attached (`sudo zenictra attach`)")
+        Row::new(
+            "tap",
+            Verdict::Missing,
+            "not attached (`sudo zenictra attach`)",
+        )
     });
 
     rows
@@ -372,7 +404,9 @@ pub fn run(check: bool, emit: Option<String>, json: bool) -> i32 {
         let all_ok = rows.iter().all(|r| r.verdict.is_ok());
         print_stdout_raw("\n");
         if all_ok {
-            print_stdout_line(&ok_line("verdict: every row OK — the machine matches the ledger"));
+            print_stdout_line(&ok_line(
+                "verdict: every row OK — the machine matches the ledger",
+            ));
         } else {
             print_stdout_line(&fail_line(
                 "verdict: rows above are not all OK — the ledger's [4] block plants the missing ones",
@@ -410,7 +444,9 @@ pub fn run(check: bool, emit: Option<String>, json: bool) -> i32 {
     print_stdout_line(&format!(
         "    zenictra setup --emit udev | sudo tee {UDEV_RULE_PATH}"
     ));
-    print_stdout_line("    sudo udevadm control --reload-rules && sudo udevadm trigger /sys/class/misc/uinput");
+    print_stdout_line(
+        "    sudo udevadm control --reload-rules && sudo udevadm trigger /sys/class/misc/uinput",
+    );
     print_stdout_line(&format!(
         "    zenictra setup --emit attach | sudo tee {ATTACH_UNIT_PATH}"
     ));
@@ -513,7 +549,9 @@ fn json_escape(s: &str) -> String {
 /// blake3 fingerprints, then every probe row by name and verdict.
 fn report_json() -> String {
     let rows = probe_rows();
-    let mut out = String::from("{\n  \"contract\": \"read-only ledger — this binary never writes system files\",\n");
+    let mut out = String::from(
+        "{\n  \"contract\": \"read-only ledger — this binary never writes system files\",\n",
+    );
     out.push_str(&format!(
         "  \"udev_blake3\": \"{}\",\n",
         blake3_hex(UDEV_RULE)
