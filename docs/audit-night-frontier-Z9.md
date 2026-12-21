@@ -218,3 +218,57 @@ Also inherited and fixed in the same push, honestly recorded
 round-17 commit's latency ledger carried one U+2212 minus sign
 — the English-palette gate caught it on two lanes (Gate-keepers,
 CI); replaced with the ASCII hyphen.
+
+## The ledger's third file (2026-12-22) — the out-hunt's row B
+
+The witness tax pass's own out-hunt left one hygiene row
+unlanded, named by the owner and verified before anything was
+touched: the Z5 drift ledger watched the admission cost's
+birthplace (`kernel/bpf/verifier.c`) and the stamp's birthplace
+(`drivers/input/evdev.c`) but not the fentry target's own
+house. The audit, done first: `input_event()` — the very call
+this pass's estimator brackets and the tap hooks — is defined
+and exported in `drivers/input/input.c`, read from the v6.8
+tree (line 427) and the v7.0 tree (line 391) through the
+contents API; that file's drift is the one that can break the
+attach itself, and it was the one file the watch set did not
+name.
+
+The fix, one row: the ledger builder's default watch set grows
+`drivers/input/input.c` (no product line moved, no verb, no
+flag, no version bump), and the living ledger was rebuilt with
+the API's own answers, quoted exactly:
+
+- v6.6...v6.8: **2 commits** (the deprecated `ida_simple_xx()`
+  removal, the `sysfs_emit()` conversion) — the row-B
+  prediction "near zero like evdev.c" held.
+- v6.8...v7.0: **26 commits** — the prediction FAILED the
+  second window, and the refusal is recorded: the input core
+  is an active file. The families, all from the returned list
+  and summing to the 26 exactly: the 2024-07-08 event-dispatch
+  rework beneath `input_event()` (5), the handler-and-upkeep
+  family (6), the treewide mechanical sweeps the evdev row
+  already carries (4), the file's own upkeep (5), and six
+  merges. What none of the 26 do: touch the target's own
+  signature — the definition and its `EXPORT_SYMBOL` stand in
+  both trees, and the tap attaches green on every measured
+  line.
+
+The rebuild also re-validated the evdev row against the API
+(0 and 8, exact) and caught a transcription typo in it: the
+living ledger quoted 623bbfcf1ef8 for the alloc_flex family;
+the API answers 422 for that object and 200 for 323bbfcf1ef8,
+whose own title names the commit ("Convert 'alloc_flex' family
+to use the new default GFP_KERNEL argument"). Corrected in the
+ledger doc, named here — a ledger that quotes the API's
+answers is exactly the kind of doc where a transposed digit is
+a bug, and the rebuild exists to catch them.
+
+Docs synced in the same commit: the ledger doc (the three-file
+rows, the refined standing prediction), INNOVATIONS.md (the Z5
+row's ledger paragraph and this pass's row-B block),
+GLOSSARY.md, CREDIBILITY.md (claim 25), docs/README.md, and
+CHANGELOG.md. The frozen records stay frozen: the Z5 session
+record and the released CHANGELOG section keep their day-one
+wording; the row-B correction lives in the living doc and this
+addendum.

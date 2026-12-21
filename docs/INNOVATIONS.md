@@ -109,6 +109,30 @@ full-battery KVM leg), the local dry-run's controls
 ([WITNESS_TAX_LEDGER.md](WITNESS_TAX_LEDGER.md)). Full session
 record: [audit-night-frontier-Z9.md](audit-night-frontier-Z9.md).
 
+### night-frontier-Z9, row B (2026-12-22) — the ledger watches its own attach point
+
+The out-hunt's sharpest hygiene find, one row deep (no product
+line moved, no verb, no flag, no version bump): the drift
+ledger's watch set named the admission cost's birthplace
+(`kernel/bpf/verifier.c`) and the stamp's birthplace
+(`drivers/input/evdev.c`) but not the fentry target's own house
+— `input_event()` is defined and exported in
+`drivers/input/input.c` (verified in the v6.8 and v7.0 trees
+through the contents API), and that file's drift is the one
+that can break the attach itself. The tool's default watch set
+grows one row; the living ledger rebuilt with the API's own
+answers — `input.c` took 2 commits across v6.6...v6.8 and 26
+across v6.8...v7.0, none touching the target's own signature —
+and the rebuild re-validated the evdev row (0 and 8, exact)
+while catching a transcription typo in it (the alloc_flex sha
+is 323bbfcf1ef8; the API answers 422 for the misquoted
+623bbfcf1ef8). The row-B prediction itself was tested and
+named: "near zero like evdev.c" held for the first window (2)
+and failed the second (26) — the refusal is recorded, and the
+refined standing prediction lives in the doc.
+
+Full session record: [audit-night-frontier-Z9.md](audit-night-frontier-Z9.md).
+
 ### night-frontier-Z8 (2026-12-21) — the setup ledger: `zenictra setup`, the recipe printed, never applied
 
 The owner's opsec call, landed as a verb: the canonical udev rule
@@ -270,8 +294,8 @@ product line moved — instruments and a living doc only:
    the per-kernel table over the same pin — no second program
    is ever loaded.
 2. **The kernel-side ledger** (a living doc) — the upstream
-   history of the two files whose behavior the signal rides,
-   built by a dev tool (scripts/dev/build_drift_ledger.py) that
+   history of the files whose behavior the signal rides, built
+   by a dev tool (scripts/dev/build_drift_ledger.py) that
    enumerates the commits between line tags through GitHub's
    commits-with-path listing and quotes only what the API
    returned. The day-one findings, all real: `verifier.c`
@@ -282,7 +306,14 @@ product line moved — instruments and a living doc only:
    lines, and the drift's home is the verifier. The honest
    instrument story is in the doc: the compare API refused the
    whole-cycle range with its documented 404, so the listing
-   became the instrument, named so nobody re-derives it.
+   became the instrument, named so nobody re-derives it. (Row B
+   of Z9, 2026-12-22, added the third file the watch set should
+   have carried from day one — `input.c`, the fentry target's
+   own source: the API answered 2 and 26 across the two windows,
+   none touching the target's signature, and the rebuild
+   re-quoted the evdev row, catching a transcription typo in it
+   — the alloc_flex sha is 323bbfcf1ef8, not the quoted
+   623bbfcf1ef8.)
 3. **The living doc** (docs/VERIFIER_DRIFT_LEDGER.md) — the
    measured table with provenance per pin, the quoted upstream
    history, the standing testable prediction (a new line's cost

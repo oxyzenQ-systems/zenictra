@@ -2754,6 +2754,34 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z9, row B (2026-12-22) — the drift ledger watches its own attach point
+
+The out-hunt's hygiene row (no product line moved, no version
+bump):
+
+- the watch set: the ledger builder's default grows one row —
+  `drivers/input/input.c`, the file where the fentry target
+  `input_event()` is defined and exported (verified in the
+  v6.8 and v7.0 trees), the one file whose drift can break the
+  attach itself; the ledger names that file's traffic before
+  the next bump instead of after the first refused attach.
+- the API's own answers, quoted: `input.c` took 2 commits
+  across v6.6...v6.8 and 26 across v6.8...v7.0, none touching
+  the target's own signature; the row-B prediction ("near zero
+  like evdev.c") held for the first window and failed the
+  second — the refusal recorded in the living ledger, the
+  refined standing prediction stated there.
+- the re-validation catch: the evdev row re-quoted from the
+  API (0 and 8, exact) exposed a transcription typo in it —
+  the alloc_flex sha is 323bbfcf1ef8 (the API answers 422 for
+  the misquoted 623bbfcf1ef8); corrected in the living ledger.
+- docs synced: INNOVATIONS.md (the Z5 row's ledger paragraph
+  and the row-B block), GLOSSARY.md (the kernel-side ledger),
+  CREDIBILITY.md (claim 25), docs/README.md (the summary
+  line), docs/VERIFIER_DRIFT_LEDGER.md (the three-file rows
+  and the refined prediction), and the session record's
+  addendum (docs/audit-night-frontier-Z9.md).
+
 ### night-frontier-Z9 (2026-12-21) — the witness tax pass
 
 The tap's passivity as physics (no product line moved, no

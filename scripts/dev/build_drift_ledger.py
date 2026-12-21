@@ -3,10 +3,12 @@
 """The kernel-side drift ledger builder (night-frontier-Z5).
 
 A DEV TOOL, not a CI battery: it enumerates the upstream commits
-that touched the two files whose behavior the estate's drift
+that touched the three files whose behavior the estate's drift
 signal rides — kernel/bpf/verifier.c (the admission cost's own
-source) and drivers/input/evdev.c (the tap's own attach point) —
-between two kernel LINE tags, and prints a ledger the living doc
+source), drivers/input/input.c (the fentry target's own source,
+whose drift can break the attach itself), and
+drivers/input/evdev.c (the stamp's own birthplace) — between
+two kernel LINE tags, and prints a ledger the living doc
 (VERIFIER_DRIFT_LEDGER.md) quotes. Every line it prints is a
 commit the API actually returned; if the API answers nothing, it
 prints nothing and says so — the ledger never invents a name.
@@ -24,7 +26,7 @@ Usage:
   GH_TOKEN=... python3 scripts/dev/build_drift_ledger.py \
       FROM_TAG TO_TAG [--files A,B]
 
-The default files are the two above. The output shape, one block
+The default files are the three above. The output shape, one block
 per file: the file's path, the tag dates the API returned, the
 count, and each commit's sha (12-char), date, and title. The tool
 is read-only, networked, and never runs in CI (the CI legs
@@ -43,10 +45,13 @@ from urllib.parse import quote
 
 _API_ROOT = "https://api.github.com"
 _REPO = "torvalds/linux"
-# The two files whose drift the estate's signal rides; the tap's
-# admission cost is born in verifier.c, and every input event the
-# tap filters is born in evdev's input_event section.
-_DEFAULT_FILES = ("kernel/bpf/verifier.c", "drivers/input/evdev.c")
+# The three files whose drift the estate's signal rides; the tap's
+# admission cost is born in verifier.c, the fentry target
+# input_event() itself is defined in the input core's input.c (the
+# one file whose change can break the attach), and every input
+# event the tap filters is born in evdev's input_event section.
+_DEFAULT_FILES = ("kernel/bpf/verifier.c", "drivers/input/evdev.c",
+                  "drivers/input/input.c")
 _TIMEOUT_S = 30
 _MAX_PAGES = 10  # a release cycle's file traffic; the 6.8-to-7.0
 # verifier.c window measured 400+ commits (10 pages of 100); the
@@ -157,7 +162,7 @@ def main() -> int:
     parser.add_argument("to_tag")
     parser.add_argument(
         "--files", default=",".join(_DEFAULT_FILES),
-        help="Comma-separated file paths (default: verifier.c,evdev.c)"
+        help="Comma-separated file paths (default: verifier.c,evdev.c,input.c)"
     )
     parser.add_argument(
         "--token", default=None,

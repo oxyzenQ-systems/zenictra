@@ -107,8 +107,10 @@ index is the map, the files are the territory.
   fail-able (a uname-keyed pin table per kernel line, tight
   bands, unpinned lines red as their own forcing row) and the
   kernel-side history quoted for real (the verifier absorbed
-  119 and 476 commits across the two measured cycles while the
-  input path absorbed zero and eight). The living ledger:
+  119 and 476 commits across the two measured cycles while
+  evdev.c absorbed zero and eight and input.c — the fentry
+  target's own file, watched since Z9 row B — two and
+  twenty-six). The living ledger:
   [VERIFIER_DRIFT_LEDGER.md](VERIFIER_DRIFT_LEDGER.md). Before
   it:
   [audit-night-frontier-Z4.md](audit-night-frontier-Z4.md)

@@ -13,10 +13,13 @@
 The estate publishes the kernel's own admission cost for the tap
 image on every seat, every push. This ledger carries the two
 halves of that signal: the measured table (what the live kernels
-answered), and the upstream history (what changed in the two
+answered), and the upstream history (what changed in the three
 files whose behavior the signal rides — `kernel/bpf/verifier.c`,
-where every admission cost is born, and `drivers/input/evdev.c`,
-where every filtered input event is born).
+where every admission cost is born; `drivers/input/input.c`,
+where the fentry target `input_event()` itself is defined and
+exported, the one file whose drift can break the attach; and
+`drivers/input/evdev.c`, where every filtered input event is
+born).
 
 ## The measured table (the drift battery's pins)
 
@@ -75,6 +78,12 @@ too-large-range behavior), so the listing became the instrument
   the added walk work cancelled to a wash for this shape.
 - `drivers/input/evdev.c`: **0 commits in the window.** The
   input path did not move at all between these lines.
+- `drivers/input/input.c`: **2 commits in the window** (added to
+  the watch set by row B, 2026-12-22; the API's exact list): the
+  deprecated `ida_simple_xx()` removal (2a992413a112,
+  2024-01-20) and the `sysfs_emit()` conversion (d4db8762dc4c,
+  2023-12-14). Core upkeep only; neither touches the fentry
+  path.
 
 ### v6.8 (2024-03-10) ... v7.0 (2026-04-12)
 
@@ -89,21 +98,56 @@ too-large-range behavior), so the listing became the instrument
   2024-07-08), the write-size limit (6994d8b84bfd, 2024-08-24),
   the `no_llseek` treewide sweep (cb787f4ac0c2, 2024-09-27), the
   EV_SYN match switch (84060ea3e0b6, 2025-07-02), and the
-  kmalloc_obj/alloc_obj family conversions (69050f8d6d07,
-  623bbfcf1ef8, bf4afc53b77a, 2026-02-22). None of these touch
+  allocation-conversion family (69050f8d6d07 the kmalloc_obj
+  sweep, bf4afc53b77a the alloc_obj family, 323bbfcf1ef8 the
+  alloc_flex family, 2026-02-21..22). None of these touch
   the fentry path the tap rides; the measured table agrees —
   the input side's contribution to the signal is stability.
+  (The row-B rebuild of 2026-12-22 re-quoted this row from the
+  API and caught a transcription typo in it: the third sha read
+  623bbfcf1ef8; the API answers 422 for that object and 200 for
+  323bbfcf1ef8 — corrected here, named here.)
+- `drivers/input/input.c`: **26 commits in the window** (added
+  to the watch set by row B, 2026-12-22; the API's exact count,
+  the families named from the returned list): the 2024-07-08
+  event-dispatch rework beneath `input_event()` (d469647bafd9,
+  0cd587735205, 3544cf574a57, 735877fde063, a184cf98b1d4 — 5),
+  the handler-and-upkeep family (57a063632df8 the passive
+  observers, 071b24b54d2d the re-registration regression fix,
+  3d35d41169d0, 7a7ce8b3ba66, bf4e6e3331ef, 2ec25d341695 — 6),
+  the treewide sweeps the evdev row already carries
+  (69050f8d6d07, bf4afc53b77a, 41cb08555c41, 8fa7292fee5c — 4),
+  the file's own upkeep (21d8dd0daf4c, 55bef83509f0,
+  0774d19038c4, df595059d543, a4735d40a5da — 5), and six merge
+  commits the listing carries (0421ccdfad0d, a7bee4e7f780,
+  3e51108c72e8, 0201710ba630, 295ba6501d2e, 9ae2940cbcb3) —
+  the families sum to the 26 exactly. None touch the fentry
+  target's own signature — `void input_event(struct input_dev
+  *dev, unsigned int type, unsigned int code, int value)` is
+  defined and exported in this file at both v6.8 (line 427) and
+  v7.0 (line 391), read from the trees through the contents
+  API — and the measured table agrees: the tap attaches green
+  on every measured line.
 
 ## What the two halves say together
 
 The drift signal's home is the verifier, not the input path:
 across two release cycles, `verifier.c` absorbed 119 and 476
-commits while `evdev.c` absorbed 0 and 8, and the measured cost
-moved 70 to 65 between the 6.x lines and the 7.0 line for this
-image. The ledger's standing prediction, testable on the next
-LTS bump: a new line's admission cost for THIS image moves only
-with verifier-side state-walk changes, and the input side stays
-at its stable floor — the forcing row will name the new line,
+commits while `evdev.c` absorbed 0 and 8 and `input.c` 2 and 26,
+and the measured cost moved 70 to 65 between the 6.x lines and
+the 7.0 line for this image. Row B's own prediction, stated
+when the file joined the watch set and already tested: the
+attach point's file would sit near zero like `evdev.c` — the
+first window held it (2), the second refused it (26), and the
+refusal is recorded; what the 26 do not do is touch the fentry
+target's own signature. The standing prediction, testable on
+the next LTS bump: a new line's admission cost for THIS image
+moves only with verifier-side state-walk changes, the input
+handler side stays at its stable floor, and the attach's own
+file is watched BEFORE the bump — a signature change or an
+inline of `input_event()` refuses the attach at load time (the
+refusal vocabulary names it at runtime; the ledger names the
+file's traffic first) — the forcing row will name the new line,
 the pin will come from its measured reading, and this ledger
 will carry the next line's provenance here.
 
