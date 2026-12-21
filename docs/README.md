@@ -60,6 +60,15 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-frontier-Z8.md](audit-night-frontier-Z8.md)
+  — the setup ledger: `zenictra setup` prints the recipe, never
+  applies it — the canonical udev rule and the three systemd
+  units ride the binary (include_str! single-sourced), printed
+  with their blake3 fingerprints; `--check` answers honestly
+  (OK / MISSING / STALE / DENIED / INCONCLUSIVE, exit-gated),
+  `--emit` prints the canonical bytes for the packager, `--json`
+  carries the machine surface, and the five never-does lines
+  are pinned by tests. Before it:
   [audit-night-frontier-Z7.md](audit-night-frontier-Z7.md)
   — the drain knee pass: the sustained half of the zero-drop law
   gets its number — the consumer's own drain floor measured live

@@ -2056,6 +2056,52 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z8 (2026-12-21) — the setup ledger: `zenictra setup`, the recipe printed, never applied
+
+The owner's opsec call, landed as a verb (no product line moved
+besides the CLI surface, no version bump):
+
+- `zenictra setup` — the full read-only ledger: the kernel
+  quartet probed (release + the 6.6 floor, lockdown, bpffs, BTF),
+  the uinput capability probe (the OPEN, not the ACL text), each
+  canonical file's path, blake3, and content verbatim (the udev
+  rule and the three systemd units ride the binary via
+  include_str! — the repo's bytes ARE the ledger's bytes, and
+  the four files join Cargo.toml's package include list), the
+  copy-paste command block, the verification hints, and the
+  five-line never-does contract (no /etc writes, no sudo
+  subprocesses, no unit enablement, no uinput ACL edits, no
+  udev reloads — pinned by tests).
+- `zenictra setup --check` — honest verdicts per row (OK /
+  MISSING / STALE / DENIED / INCONCLUSIVE), exit 0 only when
+  every row is OK; a file that exists but is not the canonical
+  bytes is STALE, the drift named, never assumed fine; the
+  uinput row tries the OPEN (the exact capability `on` needs)
+  and names its refusal (DENIED when the uaccess grant has not
+  landed or no local seat holds it).
+- `zenictra setup --emit <section>` — one canonical file
+  verbatim (udev, attach, handover-path, handover-service), or
+  the unit set separator-prefixed (systemd, all) — print-only,
+  the packager's redirection lane
+  (`zenictra setup --emit udev | sudo tee /etc/udev/rules.d/60-zenictra-uinput.rules`).
+- `zenictra setup --json` — the machine-readable verdict surface
+  (the four blake3 fingerprints, every probe row by name,
+  verdict, and note).
+- The pure-law suite `test/setup_tests.rs`: the content
+  judgement (MISSING / OK / STALE), the fingerprint's shape and
+  pairwise distinctness, the JSON escaping, the --emit
+  vocabulary's refusals, the never-does contract, and the four
+  canonical target paths.
+- Docs synced in the same landing: README's CLI section, the
+  INNOVATIONS row, the CREDIBILITY claim 28, docs/README's
+  dated record, and this entry. The audit record:
+  docs/audit-night-frontier-Z8.md.
+
+The same push carries the Z6 one-line finding the ninth round's
+own stamps named: the hold rounds' lift extraction was missing
+(the wait was there, the frames were landing, `t_lift` stayed 0
+— the assignment is the fix).
+
 ### night-frontier-Z7 (2026-12-21) — the drain knee: the sustained half of the zero-drop law gets its number
 
 The reliability lane's one empty promise closed; landed as

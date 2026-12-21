@@ -246,6 +246,18 @@ Provenance, offline on every downloaded binary:
     zenictra -V             # the build facts + the masked signature
     zenictra sig            # the six-depth provenance ladder, verdict-gated
 
+Setup, without the installer (night-frontier-Z8, the read-only
+ledger): a machine can be planted from the binary alone — the
+canonical udev rule and the three systemd units ride the binary
+itself, printed with their blake3 fingerprints and the copy-paste
+commands. The binary never writes /etc, never runs sudo, never
+enables a unit:
+
+    zenictra setup          # the ledger: the recipe, the hashes, the commands
+    zenictra setup --check  # honest verdicts on this machine (exit 0 only when every row is OK)
+    zenictra setup --emit udev | sudo tee /etc/udev/rules.d/60-zenictra-uinput.rules
+    zenictra setup --json  # the machine-readable verdict surface (packagers, CI)
+
 One expectation to carry before checking provenance on a registry
 install: `zenictra sig` there answers TAMPERED, exit 1, by design —
 D5 refuses because a crates.io source snapshot carries no `.git`, so

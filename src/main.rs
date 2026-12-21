@@ -40,6 +40,9 @@ fn main() {
         Commands::Edit => zenictra::commands::edit::run(),
         Commands::Detach => zenictra::commands::detach::run(),
         Commands::Status => zenictra::commands::status::run(),
+        Commands::Setup { check, emit, json } => {
+            zenictra::commands::setup::run(check, emit, json)
+        }
         Commands::Sig => {
             zenictra::commands::sig::cmd_sig();
             0
@@ -87,6 +90,29 @@ enum Commands {
     Detach,
     /// Report the tap, the gate, and the player (read-only).
     Status,
+    /// Print the setup LEDGER (night-frontier-Z8): the canonical
+    /// udev rule and systemd units — embedded in this very binary,
+    /// each with its blake3 — the copy-paste commands, and the
+    /// read-only contract. The binary never writes system files:
+    /// setup prints the recipe; you or your packager apply it.
+    /// `--check` probes this machine honestly (exit 0 only when
+    /// every row is OK); `--emit <section>` prints one canonical
+    /// file verbatim for redirection; `--json` is the
+    /// machine-readable verdict surface.
+    Setup {
+        /// Verify this machine against the ledger (read-only probes;
+        /// exit 0 when every verdict is OK, 1 otherwise).
+        #[arg(long)]
+        check: bool,
+        /// Print one canonical section verbatim (pipe it into
+        /// place): udev | attach | handover-path | handover-service |
+        /// systemd | all.
+        #[arg(long, value_name = "SECTION")]
+        emit: Option<String>,
+        /// The machine-readable verdict surface (one JSON object).
+        #[arg(long)]
+        json: bool,
+    },
     /// Render the provenance depth-matrix report
     /// (night-signature-advanced-1): the six verification depths over
     /// the masked signature layers — runtime identity, layer binding,

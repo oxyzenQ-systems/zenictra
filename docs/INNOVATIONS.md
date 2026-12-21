@@ -24,6 +24,44 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z8 (2026-12-21) — the setup ledger: `zenictra setup`, the recipe printed, never applied
+
+The owner's opsec call, landed as a verb: the canonical udev rule
+and the three systemd units ride the binary itself
+(`include_str!` — the repo's bytes ARE the ledger's bytes, and
+the four files join the package include list so a registry
+tarball carries them too), printed with their blake3
+fingerprints and the copy-paste commands. The binary stays a
+reader — it never writes /etc, never runs sudo, never enables a
+unit, never touches the uinput ACL — a contract of five
+never-does lines pinned by tests so a write path breaks the
+contract's own test first:
+
+1. **The full ledger** — the read-only kernel quartet + the
+   uinput capability probe + each file's path, blake3, and
+   content verbatim + the command block + the verification
+   hints + the contract.
+2. **`--check`** — honest verdicts (`OK` / `MISSING` / `STALE` /
+   `DENIED` / `INCONCLUSIVE`), exit 0 only when every row is
+   OK; a file that exists but is not the canonical bytes is
+   STALE, the drift named, never assumed fine.
+3. **`--emit <section>`** — one canonical file verbatim
+   (pipe-clean for `| sudo tee <path>`), or the unit set
+   separator-prefixed; the packager lane.
+4. **`--json`** — the same verdicts machine-readable, the four
+   blake3s and every probe row.
+5. **The capability probe is the honest one** — the uinput row
+   tries the OPEN (the exact capability `on` needs) and names
+   its refusal: DENIED when the uaccess grant has not landed or
+   no local seat holds it, MISSING when the node is absent.
+
+Instruments: the verb (`src/commands/setup.rs`), the pure-law
+suite (`test/setup_tests.rs` — the content judgement, the
+fingerprint shape, the JSON escaping, the refusal vocabulary,
+the never-does contract), and the four Cargo.toml include
+entries. Full session record:
+[audit-night-frontier-Z8.md](audit-night-frontier-Z8.md).
+
 ### night-frontier-Z7 (2026-12-21) — the drain knee pass
 
 The reliability lane's one empty promise closed: the sustained

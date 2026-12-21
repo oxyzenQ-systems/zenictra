@@ -108,12 +108,22 @@ include = [
     "rust-toolchain.toml",
     # The commit-signature pin's fingerprint: build/gpg.rs (the D5
     # stamp) and the runtime attest policy (src/ebpf/attest/mod.rs)
-    # both include_str! it at compile time, so the bytes must ride the
-    # package or a registry tarball build cannot compile. The armored
+    # both include_str! it at compile time, so the bytes must ride
+    # the package or a registry tarball build cannot compile. The armored
     # public key stays a repo-side lane on purpose — a tarball build
     # has no HEAD to verify, and the lane fail-closes to the honest
     # no-vcs state instead of carrying verifier material it cannot use.
     "assets/gpg/pinned-maintainer-fpr.txt",
+    # The setup ledger's canonical system files
+    # (night-frontier-Z8): src/commands/setup.rs include_str!s the
+    # udev rule and the three systemd units at compile time, so the
+    # registry tarball carries the exact bytes the ledger prints and
+    # hashes — one source, zero drift between the repo, the binary's
+    # ledger, and the packager's --emit output.
+    "scripts/package/60-zenictra-uinput.rules",
+    "assets/zenictra-attach.service",
+    "assets/zenictra-handover.path",
+    "assets/zenictra-handover.service",
     # The registry provenance carrier (night-cyberblade-1): the
     # publish lane authors this file — the exact release commit id —
     # before `cargo package` (scripts/gates/check-package-vcs.py
