@@ -707,6 +707,12 @@ def _run_ladder(led: Ledger, injector: UinputKeyboard, kb: _UsReader,
                 f"{m0} — touchscreen: {_summarize(touch)}",
             )
             return records
+        # The lift's own stamp — the release chain's far endpoint.
+        # (The ninth round's own finding: the wait was here, the
+        # frames were landing, and the extraction was missing — every
+        # hold record shipped with t_lift 0 and the release row had
+        # nothing to judge. The wait and the read are one motion.)
+        rec.t_lift = _lift_frame(touch, _HOLD_SLOT, m0) or 0
         records.append(rec)
         time.sleep(_CLEAN_GAP_S)
 
