@@ -80,6 +80,10 @@ instrumented (the input churn around the tap, and the REAL ACPI
 S3 freeze/thaw with a held touch carried across it on the KVM
 legs) — is recorded in
 [audit-night-frontier-Z3.md](audit-night-frontier-Z3.md); the
+crash-physics pass — the torn-save impossibility storm-proven
+under randomized SIGKILLs and the whole-binary syscall allowlist
+pinned per lifecycle verb — is recorded in
+[audit-night-frontier-Z4.md](audit-night-frontier-Z4.md); the
 estate's depth inventory (landed, deferred, refused for good) lives
 in [INNOVATIONS.md](INNOVATIONS.md); the living laws are
 [RULES.md](RULES.md) and

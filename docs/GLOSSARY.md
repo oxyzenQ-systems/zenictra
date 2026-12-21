@@ -93,6 +93,30 @@ drifts between docs is a bug.
   survival battery (sm_survival.py), the guest's S3 gate
   (zenictra-init.sh), and the local dry-run's controls
   (scripts/dev/dryrun-survival.py).
+- **the torn-save impossibility** (night-frontier-Z4) — the
+  atomic-save law made empirical: a crash mid-save leaves the old
+  bytes or the new ones, never a torn one. The crash battery
+  storms the product's own drag-save lane (the edit verb, the
+  virtual-pointer drag, Config::save behind the release) with
+  SIGKILLs at randomized offsets, and the judge accepts only the
+  two exact byte streams the cycle planted and dragged — a
+  splice, a truncation, a garbage tail, or a missing file is red
+  with the cycle named. The stranded-temp census rides its own
+  row: a crashed save MAY strand its temp (the law promises the
+  config, not the temp's corpse), and the census is the number a
+  future leak hunt reads. Instruments: the crash battery
+  (sm_crash.py).
+- **the syscall allowlist** (night-frontier-Z4) — the
+  whole-binary economy: each lifecycle verb's syscall spend
+  pinned as a CLOSED SET of names under an unfiltered strace —
+  the pinned core (bpf, the pin plane's files, the config's
+  atomic save, the signal bell, the exit lane) red on drift, the
+  environment-open categories (the allocator terrain, the futex
+  park lane, the socket family) observed as notes, and any name
+  outside both red the push it lands. A dependency smuggling a
+  new syscall into a lifecycle verb cannot land silently — the
+  LTS drift signal at the binary level. Instruments: the
+  allowlist battery (sm_allowlist.py).
 - **the handover** — the SUDO_USER contract: attach runs as root and
   leaves the pins readable by the invoking user, so `on`/`off`/
   `status` run unprivileged.

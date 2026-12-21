@@ -2056,6 +2056,72 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z4 (2026-12-21) — the crash-physics pass: the torn-save impossibility storm-proven, the whole-binary syscall allowlist pinned
+
+The owner approved the vault's two depth rows. Both landed as
+instruments that can fail, riding the existing supermassive
+lanes; none grows the CLI surface, the kernel state, or the
+version:
+
+- The torn-save impossibility is empirical now: a new battery
+  (scripts/supermassive/sm_crash.py) storms the product's own
+  drag-save lane — a valid OLD config planted and loaded by the
+  player's own parser, the edit mode entered through the
+  product's own verb, the 'w' bubble dragged to a new home
+  through the seat's virtual pointer (press, walk, release; the
+  release drops the carry and the loop-top persist_drops runs
+  Config::save with the NEW bytes), and a SIGKILL landing at a
+  randomized offset inside that window, cycle after cycle. The
+  judge accepts only the two exact byte streams: a splice, a
+  truncation, a garbage tail, or a missing file is a red row
+  with the cycle and the bytes named. Every judge failure shape
+  is dry-run locally, and the stranded-temp census rides its own
+  row (a crashed save MAY strand its temp — the law promises the
+  config, not the corpse — but the census is published, so a
+  leak the product ever grows is named in the numbers). What it
+  does NOT prove, stated: the fsync's power-loss domain (a host
+  power cut behind the page cache is the hardware's contract;
+  the law pinned is the crash window, which is what a SIGKILL
+  is).
+- The whole-binary syscall allowlist: each lifecycle verb
+  (attach, on, off, detach) runs under an UNFILTERED stock
+  strace and its syscall names are pinned as a closed set
+  (scripts/supermassive/sm_allowlist.py). The pin is honestly
+  split, the sm_economy discipline: the pinned core (the
+  product's own contract — bpf, the pin plane's files, the
+  config's atomic save, the signal bell, the exit lane) is red
+  on drift; the environment-open categories (the
+  allocator/loader terrain, the futex park lane, the socket
+  family) ride observed NOTE rows; a name outside both is red
+  the push it lands — the LTS drift signal at the whole-binary
+  level, a signal no competitor publishes. The 'on' row pins
+  the lift-off window (spawn to gate-on), honestly named: the
+  parked loop's cadence is the compositor's wake pattern. The
+  parser (pid-prefixed lines, resumed continuations, signal
+  markers, ENOSYS entries) and the classifier (red/note/spent)
+  are dry-run locally. The pinned core was derived from the
+  product's source contract; a first-push red naming a
+  missing-but-legitimate core name is the open loop doing its
+  job — the fix pins the name only if the source contract
+  justifies it, never by closing the row.
+- Verified locally before the push (the standing posture — the
+  sandbox kernel is below the 6.6 floor, so the full battery
+  stays CI-carried): the Python compile of both modules and the
+  edited engine; the engine import chain with both batteries
+  wired; the reachability audit; codespell over the files and
+  the whole tree; and the local controls — the crash judge's
+  six shapes (old, new, splice, truncate, garbage tail,
+  missing) and the allowlist's parser/classifier shapes
+  (pid-prefixed, resumed, signals, ENOSYS, red/note/spent).
+- Docs synced: INNOVATIONS.md (the Z4 row under Landed), RULES.md
+  (two honesty-law rows), CREDIBILITY.md (claims 23-24 with
+  instruments), README.md (the atomic-save law's battery pin,
+  the scripts inventory, the lane inventory), GLOSSARY.md (the
+  torn-save impossibility, the syscall allowlist), and the
+  audit record (audit-night-frontier-Z4.md).
+
+See docs/audit-night-frontier-Z4.md for the full record.
+
 ### night-frontier-Z3 (2026-12-20) — the environment-survival pass: "hotplug-safe and suspend-safe" instrumented
 
 The owner approved the out-hunt's single finding: the README's

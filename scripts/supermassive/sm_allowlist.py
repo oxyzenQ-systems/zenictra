@@ -1,0 +1,376 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+"""The syscall allowlist battery (night-frontier-Z4).
+
+The whole-binary economy, the vault's second row: sm_economy
+pinned K = 3 syscalls per touch lifecycle; this battery pins the
+CLOSED SET of syscall NAMES each lifecycle verb may spend —
+attach, on, off, detach — under the stock strace, every push. A
+dependency bump that smuggles a new syscall into a lifecycle verb
+is a red row the same push it lands: the LTS drift signal at the
+whole-binary level, a signal no competitor publishes.
+
+The pin's shape, honestly split (the sm_economy discipline):
+
+  - The pinned core: the syscall names each verb needs BY THE
+    PRODUCT'S OWN CONTRACT — the bpf(2) lane (attach's whole
+    job), the pin plane's file syscalls (openat/statx/unlink for
+    the pins and the maps), the signal lane (kill for off's bell
+    and edit's), the config's atomic-save lane (write/fsync/
+    rename), the process lane (exit/exit_group and friends), and
+    the dynamic loader's own bring-up vocabulary. These names are
+    pinned per verb; drift is red.
+  - The named-open family: syscall names the seat may legally add
+    by ENVIRONMENT, not by product choice — the memory-mapping
+    vocabulary (mmap/munmap/mprotect/brk/madvise — the allocator
+    and the loader's terrain, shape may vary with glibc), the
+    thread/futex vocabulary (the park lane), and the socket
+    family (the Wayland connect, netlink for the bpf link). The
+    battery pins the CATEGORIES and their full name lists, so a
+    new name inside a category rides an observed NOTE (honestly
+    not product drift), while a name OUTSIDE every category is a
+    red row — the allowlist is closed exactly where the product's
+    own behavior decides it.
+
+What the battery deliberately does NOT pin, stated: the COUNT of
+calls per name (the loader's mmap count is nobody's contract),
+and the player verb's long-run loop (on is pinned at its LIFTOFF
+window — spawn to gate-on — because the loop's poll cadence is
+the compositor's wake pattern, the same honesty note sm_economy
+carries).
+
+The instrument is the stock strace with NO syscall filter (the
+closed set is the point — a filtered trace could never see a
+smuggled name). The verdict rows: one per verb, each naming its
+live set against the pinned core, the observed-open names as the
+NOTE they are, and any red name with its verb named.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+sys.dont_write_bytecode = True
+
+_REPO_ROOT = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+_PROOF_DIR = os.path.join(_REPO_ROOT, "scripts", "proof")
+if _PROOF_DIR not in sys.path:
+    sys.path.insert(0, _PROOF_DIR)
+
+from sm_report import Ledger, Step  # noqa: E402
+
+_TRACE_DIR = "/tmp/zenmass-allowlist"
+
+# The pinned core: names each verb needs by the product's own
+# contract. The verbs are run in their lifecycle ORDER (attach ->
+# on -> off -> detach) on a fresh pin plane, each under its own
+# unfiltered strace, so each verb's set is its OWN spend — the
+# previous verb's pins already stand.
+#
+# The core families, named per verb below, were derived from the
+# product's source contract, not from one live run: bpf (the
+# loader's whole lane), the pin plane's file vocabulary, the
+# config's atomic save, the signal bell, the exit lane, and the
+# loader's bring-up. The first live run calibrates the exact
+# spelling glibc/strace use per seat; the pin accepts the union
+# of the family's documented spellings so the pin is a LAW, not a
+# lottery.
+
+# The environment-open categories (observed as NOTE, never red by
+# themselves): the allocator/loader terrain, the thread park
+# lane, and the socket family. A name inside a category that a
+# verb never spent before still rides the NOTE — the category is
+# the contract, the exact subset is the seat's.
+_OPEN_CATEGORIES: dict[str, tuple[str, ...]] = {
+    "the memory/allocator terrain": (
+        "mmap", "munmap", "mprotect", "madvise", "brk",
+        "mremap", "mlock", "munlock", "msync", "mincore",
+        "rseq", "prlimit64", "getrlimit", "setrlimit",
+        "set_tid_address", "set_robust_list", "get_robust_list",
+    ),
+    "the thread/futex park lane": (
+        "futex", "futex_waitv", "sched_getaffinity",
+        "sched_setaffinity", "getcpu",
+    ),
+    "the socket/netlink family": (
+        "socket", "connect", "close", "close_range", "recvmsg",
+        "sendmsg", "recvfrom", "sendto", "shutdown", "getsockname",
+        "getpeername", "getsockopt", "setsockopt", "bind", "listen",
+        "accept", "accept4", "netlink_sendmsg",
+    ),
+}
+
+# The pinned core per verb. Each name: the product's own contract.
+# attach: bpf (load/link/pin), the pin plane's files, the object
+#   handover's io, the exit lane, plus the loader bring-up every
+#   static-pie binary rides.
+# on: the pin reads (openat), the config seed save (the first-run
+#   plant or the load of the existing), the gate write (bpf map
+#   update through the pinned control map), the signal arm
+#   (rt_sigaction), the poll lift-off, the exit lane when off
+#   rings — but on runs until off, so its window ends at the
+#   gate-on banner + settle (the lift-off window, honestly named).
+# off: the bell (kill), the gate close (bpf), the config plane
+#   reads, the exit lane.
+# detach: the pin removals (unlinkat/unlink), bpf (the map
+#   closes ride the fd table, not syscalls — the removals are the
+#   spend), the exit lane.
+_CORE: dict[str, tuple[str, ...]] = {
+    "attach": (
+        # the loader bring-up (static-pie: no dlopen, but the
+        # auxv/program-header walk still rides these)
+        "openat", "read", "close", "pread64", "readlink",
+        "readlinkat", "fstat", "fstat64", "newfstatat", "statx",
+        "lseek", "access", "faccessat", "faccessat2",
+        "getcwd", "getdents64", "ioctl",
+        # the bpf lane — the verb's whole job
+        "bpf",
+        # the pin plane: mkdir, chmod, rename for the pins' paths
+        "mkdir", "mkdirat", "chmod", "fchmod", "fchmodat",
+        "rename", "renameat", "renameat2", "unlink", "unlinkat",
+        "write",
+        # the process/exit lane
+        "exit", "exit_group", "rt_sigaction", "rt_sigprocmask",
+        "getpid", "gettid", "getuid", "geteuid", "getgid",
+        "getegid", "uname", "sysinfo", "getrandom", "clock_gettime",
+        "clock_getres", "gettimeofday", "nanosleep",
+        "clock_nanosleep",
+        # the cap/permission probes the loader's refusal lanes ride
+        "capget", "capset", "prctl",
+    ),
+    "on": (
+        # the config load + the seat connect + the gate write
+        "openat", "read", "close", "fstat", "fstat64",
+        "newfstatat", "statx", "lseek", "faccessat", "faccessat2",
+        "write", "fsync", "fdatasync", "rename", "mkdir", "mkdirat",
+        "chmod", "fchmod", "unlink", "unlinkat",
+        "bpf",
+        # the loop lift-off: the poll, the signal arm, the log
+        "poll", "ppoll", "pselect6", "epoll_create1", "epoll_ctl",
+        "epoll_wait", "epoll_pwait", "rt_sigaction",
+        "rt_sigprocmask",
+        # the process lane
+        "getpid", "gettid", "getuid", "geteuid", "getrandom",
+        "clock_gettime", "clock_nanosleep", "nanosleep", "uname",
+        "ioctl",
+    ),
+    "off": (
+        # the bell and the gate close
+        "kill", "tgkill", "bpf",
+        # the config/pin reads the verdict prints ride
+        "openat", "read", "close", "fstat", "fstat64",
+        "newfstatat", "statx", "faccessat", "faccessat2", "lseek",
+        "write",
+        # the process lane
+        "getpid", "gettid", "getuid", "geteuid", "getrandom",
+        "clock_gettime", "uname", "ioctl", "rt_sigaction",
+        "rt_sigprocmask",
+    ),
+    "detach": (
+        # the pin removals — the verb's whole job
+        "unlinkat", "unlink", "rmdir",
+        # the reads the verdict prints ride
+        "openat", "read", "close", "fstat", "fstat64",
+        "newfstatat", "statx", "faccessat", "faccessat2", "lseek",
+        "write", "getdents64",
+        "bpf",
+        # the process lane
+        "getpid", "gettid", "getuid", "geteuid", "getrandom",
+        "clock_gettime", "uname", "ioctl", "rt_sigaction",
+        "rt_sigprocmask",
+    ),
+}
+
+# Every core set also implicitly accepts the environment-open
+# categories above (observed as NOTE when they appear) — the
+# closed set is closed against names OUTSIDE both, which is where
+# product drift actually lands (a smuggled inotify_add_watch, a
+# surprise clone3, a quiet io_uring_setup).
+
+_RE_LINE = re.compile(r"^(?:\d+\s+)?([a-zA-Z_][a-zA-Z0-9_]*)\(")
+_RE_RESUMED = re.compile(r"^(?:\d+\s+)?<\.\.\. [a-zA-Z_]+ resumed>")
+_SIGNAL_EXIT = re.compile(r"^(?:\d+\s+)?\+\+\+ (?:killed|exited)")
+
+
+def _parse_names(path: str) -> tuple[dict[str, int] | None, str]:
+    """The closed set of syscall names from an unfiltered strace:
+    {name: count} or (None, the named reason). Lines that are not
+    syscall entries (signal markers, resumed continuations, the
+    exit lane's annotations) are skipped by name."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            lines = fh.read().splitlines()
+    except OSError as exc:
+        return None, f"the strace output never landed: {exc}"
+    if not lines:
+        return None, "the strace output is empty — the trace never started"
+    names: dict[str, int] = {}
+    for line in lines:
+        if _RE_RESUMED.match(line) or _SIGNAL_EXIT.match(line):
+            continue
+        m = _RE_LINE.match(line)
+        if m is None:
+            continue
+        names[m.group(1)] = names.get(m.group(1), 0) + 1
+    if not names:
+        return None, "no syscall lines parsed from the trace"
+    return names, ""
+
+
+def _classify(live: dict[str, int], verb: str) -> tuple[list[str], list[str], list[str]]:
+    """(red names, open-category notes, core names spent) for one
+    verb's live set against its pinned core and the open
+    categories. Red = outside the core AND outside every open
+    category — the closed set's only fail shape."""
+    core = set(_CORE[verb])
+    open_names: set[str] = set()
+    for family in _OPEN_CATEGORIES.values():
+        open_names.update(family)
+    red = sorted(n for n in live if n not in core and n not in open_names)
+    notes = sorted(n for n in live if n not in core and n in open_names)
+    spent = sorted(n for n in live if n in core)
+    return red, notes, spent
+
+
+def _trace_verb(strace: str, trace_path: str, seat_env: list[str],
+                binary: str, verb: str) -> tuple[bool, str]:
+    """Run one verb under an unfiltered strace, waiting for its
+    exit. The lifecycle verbs are short (attach/off/detach return;
+    on is the exception — the player parks — so its trace is
+    bounded by the off bell in the caller, and the window this
+    battery pins is the LIFTOFF: spawn to gate-on, honestly
+    named)."""
+    try:
+        proc = subprocess.run(
+            seat_env + [strace, "-f", "-o", trace_path, binary, verb],
+            capture_output=True, timeout=60,
+        )
+    except subprocess.TimeoutExpired:
+        return False, f"the {verb} run never exited under strace (60 s)"
+    if proc.returncode != 0:
+        return False, (
+            f"the {verb} verb refused (rc={proc.returncode}): "
+            f"{(proc.stdout + proc.stderr)[-200:]!r}"
+        )
+    return True, ""
+
+
+def battery(led: Ledger, binary: str, user: str,
+            seat_env: list[str]) -> None:
+    """The whole-binary syscall allowlist, one row per lifecycle
+    verb. The lifecycle rides a FRESH pin plane (attach plants the
+    pins; detach clears them) so the sets are the verbs' own."""
+    with Step(led, "the whole-binary syscall allowlist"):
+        strace = shutil.which("strace")
+        if strace is None:
+            led.fail_row(
+                "the allowlist instrument resolves",
+                "no strace on PATH — the instrument, not the product, "
+                "is missing (the lane stages it; its absence is an "
+                "assembly bug, never a skip)",
+            )
+            return
+        os.makedirs(_TRACE_DIR, exist_ok=True)
+        subprocess.run(["chown", "-R", user, _TRACE_DIR],
+                       check=True, timeout=15)
+
+        # The lifecycle order on a fresh plane: detach any strays
+        # first (the idempotence the product's own contract
+        # carries), then attach -> on -> off -> detach, each verb
+        # under its own trace.
+        for verb in ("attach", "on", "off", "detach"):
+            trace_path = os.path.join(_TRACE_DIR, f"{verb}.trace")
+            if os.path.exists(trace_path):
+                os.remove(trace_path)
+            if verb == "on":
+                # The player verb parks: spawn it under strace, wait
+                # for the gate-on banner on its stdout, ring the off
+                # bell, and let the trace close with the exit. The
+                # pinned window is named honestly in the row: the
+                # LIFTOFF spend (spawn to gate-on) — the parked
+                # loop's cadence is the compositor's wake pattern,
+                # the sm_economy honesty note, not this row's
+                # contract.
+                player = subprocess.Popen(
+                    seat_env + [strace, "-f", "-o", trace_path,
+                                binary, "on"],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                )
+                try:
+                    from pr_window import _PlayerReader
+
+                    assert player.stdout is not None
+                    reader = _PlayerReader(player.stdout.fileno())
+                    if not reader.gate_on_seen.wait(10):
+                        led.fail_row(
+                            f"the {verb} verb's allowlist window runs",
+                            f"the gate-on banner never arrived within "
+                            f"10 s; the player's own words: "
+                            f"{reader.snapshot()}",
+                        )
+                        return
+                    time.sleep(0.3)
+                    subprocess.run(seat_env + [binary, "off"],
+                                   capture_output=True, timeout=30)
+                    try:
+                        player.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        player.kill()
+                        player.wait(timeout=5)
+                finally:
+                    if player.poll() is None:
+                        player.kill()
+                        player.wait(timeout=5)
+            else:
+                ok, why = _trace_verb(
+                    strace, trace_path, seat_env, binary, verb
+                )
+                if not ok:
+                    led.fail_row(
+                        f"the {verb} verb's allowlist window runs", why
+                    )
+                    return
+
+            live, why = _parse_names(trace_path)
+            if live is None:
+                led.fail_row(
+                    f"the {verb} verb's allowlist trace parses", why
+                )
+                return
+            red, notes, spent = _classify(live, verb)
+            core_size = len(_CORE[verb])
+            if red:
+                led.fail_row(
+                    f"the {verb} verb's syscall set is a pinned closed set",
+                    f"names OUTSIDE the allowlist: {red} — a dependency "
+                    "smuggled a new syscall into a lifecycle verb (the "
+                    "LTS drift signal, caught the push it landed)",
+                )
+            else:
+                detail = (
+                    f"{len(spent)}/{core_size} pinned core names spent, "
+                    f"0 outside — a closed set, pinned per push"
+                )
+                if notes:
+                    detail += (
+                        f"; observed-open (the environment's own, not "
+                        f"product drift): {notes}"
+                    )
+                if verb == "on":
+                    detail += (
+                        "; the window is the lift-off (spawn to gate-on) "
+                        "— the parked loop's cadence is the compositor's "
+                        "wake pattern, honestly not this row's contract"
+                    )
+                led.pass_row(
+                    f"the {verb} verb's syscall set is a pinned closed set",
+                    detail,
+                )

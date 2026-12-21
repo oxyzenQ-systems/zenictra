@@ -119,6 +119,9 @@ The locked decisions every milestone builds against:
   lifecycle (the exact syscall count, pinned under the stock strace), the
   environment survival (the input churn around the tap and the
   ACPI S3 freeze/thaw under it, night-frontier-Z3), the
+  torn-save impossibility under SIGKILL storms and the
+  whole-binary syscall allowlist per lifecycle verb
+  (night-frontier-Z4), the
   zero-drop arithmetic on the storm, render metrics, idle, static,
   repro, BTF — the MASS-VERDICT sentinel), and `proof/` (the python proof battery: tap lifecycle,
   floating window, latency — the no-claims-without-proof lane).
@@ -474,7 +477,12 @@ environment survival (night-frontier-Z3: the input churn around
 the tap — a keyboard destroyed mid-press, the delivery whole —
 and, on the KVM legs, one REAL ACPI S3 freeze/thaw with a held
 touch carried across it, the pins the same objects after the
-thaw), the
+thaw), the torn-save impossibility (the drag-save lane stormed
+by randomized SIGKILLs, every landing old-or-new) and the
+whole-binary syscall allowlist (each lifecycle verb's syscall
+names pinned as a closed set under an unfiltered strace — a
+smuggled syscall is red the push it lands,
+night-frontier-Z4), the
 bubble render metrics, the
 500-key storm with its zero-drop arithmetic, the idle witness, the
 static and repro and BTF
@@ -581,7 +589,10 @@ is a planted config, refused by name. The write is atomic: an
 O_EXCL temp file (a symlink planted at the predictable temp name
 is never written through), fsynced on the same handle, renamed
 into place — a crash mid-save leaves either the old file or the
-new one, never a torn one. One accepted residual, documented
+new one, never a torn one: a claim pinned by battery
+(night-frontier-Z4 — the drag-save lane stormed by randomized
+SIGKILLs, every landing old-or-new), not merely documented. One
+accepted residual, documented
 honestly (the reference project's own stance): a symlink planted
 inside your own config directory is not chased — planting it
 already required write access to that directory, where your

@@ -24,6 +24,69 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z4 (2026-12-21) — the crash-physics pass
+
+The owner approved the vault's two depth rows: the torn-save
+impossibility made empirical, and the whole-binary syscall
+allowlist. Both landed with instruments that can fail; none
+grows the CLI surface, the kernel state, or the version:
+
+1. **The torn-save impossibility, storm-proven** (every seat)
+   — the atomic-save law (night-masterzen-4: O_EXCL create,
+   write, fsync on the same handle, rename) was reasoning until
+   now; the crash battery (scripts/supermassive/sm_crash.py)
+   turns it into physics. Each cycle plants a valid OLD config
+   (the player loads it through its own parser at spawn), drives
+   the product's own edit verb (`zenictra edit`, the SIGUSR2
+   bell), drags the 'w' bubble to a new home through the seat's
+   virtual pointer (press, walk, release — the exact gesture the
+   owner's hand makes; the release drops the carry and the
+   loop-top persist_drops runs Config::save with the NEW bytes),
+   and SIGKILLs the player at a randomized offset inside that
+   drag-and-save window. The judge is the law itself: the config
+   on disk must equal the OLD bytes or the NEW bytes — a splice,
+   a truncation, a garbage tail, or a missing file is a red row
+   with the cycle and the bytes named. The judge's every failure
+   shape is dry-run locally (old/new/splice/truncate/garbage/
+   missing), and the stranded-temp census rides its own row
+   (a crashed save MAY strand its temp; the law promises the
+   config, not the temp's corpse — and the census is published
+   so a leak the product ever grows is named in the numbers).
+   What it does NOT prove, stated: the fsync's power-loss domain
+   (a host power cut behind the page cache is the hardware's
+   contract; the law pinned here is the crash window, which is
+   what a SIGKILL is).
+2. **The whole-binary syscall allowlist** (every seat) — the
+   economy pinned K = 3 per touch (Z2); the allowlist battery
+   (scripts/supermassive/sm_allowlist.py) pins the CLOSED SET of
+   syscall NAMES each lifecycle verb may spend — attach, on, off,
+   detach — under an UNFILTERED stock strace (the closed set is
+   the point: a filtered trace could never see a smuggled name).
+   The pin is honestly split, the sm_economy discipline: the
+   pinned core (the product's own contract — bpf for the loader's
+   lane, the pin plane's file vocabulary, the config's atomic
+   save, the signal bell, the exit lane) is red on drift; the
+   environment-open categories (the allocator/loader terrain,
+   the futex park lane, the socket family) ride observed NOTE
+   rows — the category is the contract, the exact subset is the
+   seat's. A name outside both — a smuggled inotify_add_watch, a
+   surprise io_uring_setup — is red the push it lands: the LTS
+   drift signal at the whole-binary level, a signal no
+   competitor publishes. The 'on' row pins the LIFTOFF window
+   (spawn to gate-on), honestly named: the parked loop's poll
+   cadence is the compositor's wake pattern, not this row's
+   contract. The parser and classifier are dry-run locally
+   (pid-prefixed lines, resumed continuations, signal markers,
+   ENOSYS entries, red/note/spent classification).
+
+Honest limits, stated in the audit record: the allowlist's
+pinned core was derived from the product's source contract and
+calibrated against the first live runs — a first-push red that
+names a missing-but-legitimate core name is the open loop doing
+its job, fixed by pinning the name only if the source contract
+justifies it, never by closing the row. Full session record:
+[audit-night-frontier-Z4.md](audit-night-frontier-Z4.md).
+
 ### night-frontier-Z3 (2026-12-20) — the environment-survival pass
 
 The owner approved the out-hunt's finding: the README's licensing

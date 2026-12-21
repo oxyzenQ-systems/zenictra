@@ -60,6 +60,12 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-frontier-Z4.md](audit-night-frontier-Z4.md)
+  — the crash-physics pass: the torn-save impossibility
+  storm-proven (the drag-save lane SIGKILLed at randomized
+  offsets, every landing old-or-new) and the whole-binary
+  syscall allowlist pinned per lifecycle verb (a smuggled
+  syscall is red the push it lands). Before it:
   [audit-night-frontier-Z3.md](audit-night-frontier-Z3.md)
   — the environment-survival pass: "hotplug-safe and
   suspend-safe" instrumented (the input churn around the tap — a

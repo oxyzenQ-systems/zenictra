@@ -29,7 +29,11 @@ Python engine, two lanes.
                                 the guest legs only — the ACPI S3
                                 freeze/thaw under the tap (the
                                 environment survival,
-                                night-frontier-Z3), the idle
+                                night-frontier-Z3), the torn-save
+                                impossibility under SIGKILL storms
+                                and the whole-binary syscall
+                                allowlist per lifecycle verb
+                                (night-frontier-Z4), the idle
                                 witness, and the no-residue drain.
 
 Every probe lands on one ledger; the ledger prints a human row and
@@ -68,8 +72,10 @@ os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from sm_allowlist import battery as allowlist_battery  # noqa: E402
 from sm_btf import battery as btf_battery  # noqa: E402
 from sm_bubble import battery as bubble_battery  # noqa: E402
+from sm_crash import battery as crash_battery  # noqa: E402
 from sm_economy import battery as economy_battery  # noqa: E402
 from sm_env import (  # noqa: E402
     bpffs_mounted,
@@ -411,6 +417,12 @@ def full(binary: str, user: str) -> int:
             # hotplug rows live and the suspend row's named note.
             hotplug_battery(ledger, binary, seat.env_for(), injector)
             suspend_battery(ledger, binary, user, seat.env_for(), injector)
+            # The torn-save impossibility (night-frontier-Z4): the
+            # drag-save lane stormed by randomized SIGKILLs — the
+            # config must land old-or-new every cycle, never torn,
+            # never missing. Rides the seat's virtual pointer and
+            # the product's own edit verb.
+            crash_battery(ledger, binary, user, seat.env_for())
 
         # The idle witness on a fresh player: spawn, park, sample, drain.
         player = subprocess.Popen(
@@ -454,6 +466,14 @@ def full(binary: str, user: str) -> int:
         seat.stop()
 
     _pin_plane_row(ledger, "after the seat batteries")
+    # The whole-binary syscall allowlist (night-frontier-Z4): each
+    # lifecycle verb's syscall set pinned as a CLOSED SET under an
+    # unfiltered strace — a dependency smuggling a new syscall
+    # into attach/on/off/detach is red the push it lands. Rides
+    # its own lifecycle (attach -> on -> off -> detach) and leaves
+    # the plane clear, so the drain below still judges its own
+    # no-residue law on an honest surface.
+    allowlist_battery(ledger, binary, user, seat.env_for())
     static_battery(ledger, binary, REPO_ROOT, root_lane=True)
     repro_battery(ledger, REPO_ROOT)
     btf_battery(ledger, binary, REPO_ROOT, root_lane=True)
