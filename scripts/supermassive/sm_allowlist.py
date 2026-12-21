@@ -125,7 +125,14 @@ _OPEN_CATEGORIES: dict[str, tuple[str, ...]] = {
 _CORE: dict[str, tuple[str, ...]] = {
     "attach": (
         # the loader bring-up (static-pie: no dlopen, but the
-        # auxv/program-header walk still rides these)
+        # auxv/program-header walk still rides these) — the first
+        # live run's calibration added the four names the source
+        # walk meets on every seat: execve (the exec itself — the
+        # trace's own entry, every verb carries it), arch_prctl
+        # (the x86_64 fs base the runtime sets), sigaltstack (the
+        # rust runtime's signal stack), and poll (the loader's
+        # short waits)
+        "execve", "arch_prctl", "sigaltstack", "poll",
         "openat", "read", "close", "pread64", "readlink",
         "readlinkat", "fstat", "fstat64", "newfstatat", "statx",
         "lseek", "access", "faccessat", "faccessat2",

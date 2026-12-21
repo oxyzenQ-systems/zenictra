@@ -278,7 +278,11 @@ def _drag_and_kill(led: Ledger, binary: str, seat_env: list[str],
         if player.poll() is None:
             player.kill()
             player.wait(timeout=5)
-    return _judge_cycle(cycle, config_path)
+    # The judge's verdict STRING only — the first live run's catch:
+    # the tuple leaked through here and the caller's verdicts[...]
+    # died with KeyError ('old', ''). One value crosses this seam.
+    verdict, _detail = _judge_cycle(cycle, config_path)
+    return verdict
 
 
 def _runtime_dir_from_env(seat_env: list[str]) -> str:

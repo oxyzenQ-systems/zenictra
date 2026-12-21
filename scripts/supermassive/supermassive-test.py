@@ -451,6 +451,17 @@ def full(binary: str, user: str) -> int:
         else:
             ledger.fail_row("the idle witness player spawns", "no player process")
             player.kill()
+        # The whole-binary syscall allowlist (night-frontier-Z4):
+        # each lifecycle verb's syscall set pinned as a CLOSED SET
+        # under an unfiltered strace — a dependency smuggling a new
+        # syscall into attach/on/off/detach is red the push it
+        # lands. Rides its own lifecycle (attach -> on -> off ->
+        # detach) INSIDE the seat's lifetime (the 'on' verb needs
+        # the live compositor — the first live run caught it
+        # spawning against a torn-down seat) and leaves the pin
+        # plane clear, so the drain below still judges its own
+        # no-residue law on an honest surface.
+        allowlist_battery(ledger, binary, user, seat.env_for())
     finally:
         watchdog.halt()
         for event in watchdog.events:
@@ -466,14 +477,6 @@ def full(binary: str, user: str) -> int:
         seat.stop()
 
     _pin_plane_row(ledger, "after the seat batteries")
-    # The whole-binary syscall allowlist (night-frontier-Z4): each
-    # lifecycle verb's syscall set pinned as a CLOSED SET under an
-    # unfiltered strace — a dependency smuggling a new syscall
-    # into attach/on/off/detach is red the push it lands. Rides
-    # its own lifecycle (attach -> on -> off -> detach) and leaves
-    # the plane clear, so the drain below still judges its own
-    # no-residue law on an honest surface.
-    allowlist_battery(ledger, binary, user, seat.env_for())
     static_battery(ledger, binary, REPO_ROOT, root_lane=True)
     repro_battery(ledger, REPO_ROOT)
     btf_battery(ledger, binary, REPO_ROOT, root_lane=True)

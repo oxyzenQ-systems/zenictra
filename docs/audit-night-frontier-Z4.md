@@ -164,6 +164,42 @@ fix pins the name only if the source contract justifies it;
 closing the row or widening the open categories to hide the gap
 would be the gimmick this pass exists to prevent.
 
+## The first live run's three catches, and their fixes
+
+The first push (49ec5e3) did its job — the open loop caught
+three instrument bugs the local controls could not see, all in
+the batteries, none in the product:
+
+1. **The crash battery died on its first cycle — a tuple leak.**
+   `_drag_and_kill` returned the judge's whole (verdict, detail)
+   TUPLE while its caller indexed `verdicts[verdict]` with a
+   string: `KeyError: ('old', '')`, the stage banner and the red
+   row under one second apart. The type hint said `str | None`
+   and the body lied. The fix: one value crosses the seam — the
+   verdict string; the detail stays with the judge. The local
+   repro's own lesson: the control called the judge directly and
+   unpacked it by hand, so the seam the bug lived in never ran
+   locally — the next control must drive the REAL caller path.
+2. **The allowlist's first calibration red — four legitimate core
+   names.** The attach row went red naming `execve`, `arch_prctl`,
+   `sigaltstack`, `poll` — every one the runtime's own bring-up
+   (the exec itself, the x86_64 fs base, the rust signal stack,
+   the loader's short waits), every one justified by the source
+   contract, every one missing from the pin. This is exactly the
+   calibration the audit predicted: the names are now pinned in
+   the attach core with the justification in the comment — the
+   pin was corrected, never the row closed.
+3. **The `on` verb spawned against a dead seat.** The allowlist
+   battery was wired AFTER the seat block's `finally
+   seat.stop()` — the compositor was already gone, and the
+   player's own words named it: "no Wayland compositor is
+   reachable". The wiring moved inside the seat's lifetime
+   (after the idle witness, before the teardown), where the `on`
+   verb's lift-off window has a live compositor to lift against.
+
+The fixes changed the instruments and the wiring, never a
+product line. The second push carries them.
+
 ## The docs synced
 
 INNOVATIONS.md (the Z4 row under Landed, with instruments and
