@@ -60,6 +60,14 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-frontier-Z7.md](audit-night-frontier-Z7.md)
+  — the drain knee pass: the sustained half of the zero-drop law
+  gets its number — the consumer's own drain floor measured live
+  from the storm's own letter stream (the 40 ms inline hold read
+  from the player's own loop), pinned per kernel line with a
+  band, the paced ladder at 40/80/160 keys/s holding the delivery
+  whole with the dropped ledger flat. The living ledger:
+  [DRAIN_KNEE_LEDGER.md](DRAIN_KNEE_LEDGER.md). Before it:
   [audit-night-frontier-Z6.md](audit-night-frontier-Z6.md)
   — the latency physics pass: the propagation chain
   kernel-stamped at both ends (the injected keydown's stamp to

@@ -1,13 +1,32 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-"""The storm battery (night-independent-3).
+"""The storm battery (night-independent-3, the drain knee
+night-frontier-Z7).
 
 The chaos leg, zenictra-shaped: a 500-key mixed-pace storm through
 the REAL kernel filter, the delivery count asserted loss-free, the
-latency tail sampled mid-storm, then the lifecycle churn (rapid
-on/off cycles and attach/detach rounds) asserting the kernel keeps
-no residue through it all. The proof battery's 60-key burst is the
-smoke test; the storm is the soak.
+latency tail sampled mid-storm, then the drain knee — the
+sustained half of the zero-drop law, which until Z7 was an honest
+sentence with no number ("a rate past the consumer's drain is
+honest backpressure" — true, unpinned), then the lifecycle churn
+(rapid on/off cycles and attach/detach rounds) asserting the kernel
+keeps no residue through it all. The proof battery's 60-key burst
+is the smoke test; the storm is the soak.
+
+The knee (Z7): the consumer's own drain rate, measured LIVE from
+the letter stream the storm already waits for — the whole-window
+rate at which the player's own letters arrive is the sustained
+drain (saturated through the window by the storm's pacing), and
+that number, pinned per kernel line with a band (the Z5/Z6
+calibration law: the first green run's reading is the pin, an
+unpinned line under a baked table is red, the drift past the
+band is red the push it moves), closes the reliability lane's
+one empty promise. The paced ladder (40/80/160 keys/s) rides the
+same player window after it: three sustained rounds, the dropped
+ledger bracketed flat through all of them (a growth there means
+the drain collapsed mid-ladder — the knee row's own red), the
+letters observed within a window sized to the slowest honest
+seat.
 """
 
 from __future__ import annotations
@@ -33,8 +52,34 @@ from pr_inject import UinputKeyboard, _letter_codes  # noqa: E402
 from pr_window import _PlayerReader  # noqa: E402
 from sm_env import run  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
+from sm_survival import _read_dropped  # noqa: E402
 
 STORM_SIZE = 500
+
+# The knee's paced ladder: three sustained rounds, each keyed to a
+# rate the CI seats actually meet (the guests drain ~16 keys/s,
+# the runner faster) — the rounds bracket the known drain shapes
+# so the delivery must hold whole at every rung. The windows are
+# short by ring arithmetic: the ladder's whole demand (700 keys,
+# plus whatever backlog rode in) sits far under the ring's 2730
+# records, so a dropped record on a healthy leg is impossible and
+# a growth in the dropped ledger is the drain's own collapse,
+# named red. The drain wait window is sized to the slowest honest
+# seat (700 letters at ~16 keys/s is 44 s; 75 s bounds it).
+_LADDER_RATES = (40, 80, 160)
+_LADDER_ROUND_S = 3.0
+_KNEE_DRAIN_WINDOW_S = 75.0
+
+# The knee pin table, uname-keyed by kernel line: the DRAIN FLOOR
+# (whole keys per second) the leg's consumer sustained through the
+# saturated storm window, with a band. Day one: the table is EMPTY
+# (the calibration law — the first green run's logged reading is
+# the pin, baked with its provenance; a table that carries any pin
+# but not this line is the forcing row's red; the pin is always a
+# measured reading, never a wish).
+_KNEE_TABLES: dict[str, tuple[int, int]] = {
+    # "7.0": (22, 8),  # provenance: <the green run and its log>
+}
 
 # The zero-drop law's own numbers, read from the tap's source of truth
 # (src/ebpf/ring.rs — the single-sourced constants the kernel side
@@ -92,6 +137,105 @@ def _pin_facts() -> str:
         pass
     return (f"pinstat [{'; '.join(lines) or '(empty)'}] "
             f"mount [{mount}] bpf-mounts [{mounts}]")
+
+
+def _kernel_line() -> str | None:
+    """The uname major.minor the knee's pin table keys on (the
+    sm_drift keying: the line, not the point release)."""
+    try:
+        with open("/proc/sys/kernel/osrelease", encoding="utf-8") as fh:
+            parts = fh.read().strip().split(".")
+    except OSError:
+        return None
+    if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
+        return f"{parts[0]}.{parts[1]}"
+    return None
+
+
+def _drain_floor(letters) -> tuple[int | None, float]:
+    """The sustained drain, measured live from the letter stream's
+    own arrivals: the whole-window rate (letters over the span
+    first-to-last) is the consumer's floor — saturated by the
+    storm's pacing (the ring holds the excess), the arrivals pace
+    at the player's own per-record cost. (count, span seconds);
+    None only on the degenerate single-letter window."""
+    if len(letters) < 2:
+        return None, 0.0
+    span = letters[-1][1] - letters[0][1]
+    if span <= 0.0:
+        return None, 0.0
+    return int(len(letters) / span), span
+
+
+def _tail_rate(letters, inject_end: float) -> int | None:
+    """The steady-state drain after the injection ends — the
+    backlog-only phase, when one exists (a seat whose drain kept
+    pace has no meaningful tail: a handful of letters inside the
+    last press's wake, never a phase, and the row says so)."""
+    tail = [arr for (_, arr) in letters if arr > inject_end]
+    if len(tail) < 10:
+        return None
+    span = tail[-1] - inject_end
+    if span < 0.5:
+        return None
+    return int(len(tail) / span)
+
+
+def _judge_knee(led: Ledger, line: str | None, floor: int | None,
+                detail: str) -> int | None:
+    """The drain floor against the knee table: calibration-open
+    day passes with the reading published (the first green
+    reading is the pin); a table that carries any pin but not
+    this line is the forcing red; the drift past the band is red
+    the push it moves (the Z5/Z6 law, verbatim in shape)."""
+    if line is None:
+        led.fail_row(
+            "the drain knee pins this kernel line",
+            "the kernel's own osrelease did not parse — the pin table "
+            "cannot be keyed",
+        )
+        return floor
+    if floor is None:
+        led.fail_row(
+            "the sustained drain floor is measured live",
+            "the letter stream carried no measurable span — the knee "
+            "refuses to guess",
+        )
+        return None
+    table = _KNEE_TABLES.get(line)
+    if table is None:
+        if _KNEE_TABLES:
+            led.fail_row(
+                "the drain knee pins this kernel line",
+                f"kernel line {line} is NOT in the knee table while other "
+                "lines are — pin it from a measured green run with its "
+                "provenance (the forcing law)",
+            )
+            return floor
+        led.pass_row(
+            "the sustained drain floor is measured live",
+            f"calibration-open day: the consumer sustained >= {floor} "
+            f"keys/s through the saturated storm window ({detail}) — "
+            "the first green reading is the pin, baked with its "
+            "provenance; a drift past the band is red the push it moves",
+        )
+        return floor
+    pin, band = table
+    if not (pin - band <= floor <= pin + band):
+        led.fail_row(
+            "the sustained drain floor is measured live",
+            f"the consumer sustained {floor} keys/s ({detail}) against "
+            f"the pin {pin} keys/s (band {pin - band}..{pin + band}) — "
+            "the drift is named here the push it moved",
+        )
+        return floor
+    led.pass_row(
+        "the sustained drain floor is measured live",
+        f"the consumer sustained {floor} keys/s ({detail}) against the "
+        f"pin {pin} keys/s (band {pin - band}..{pin + band}) — published "
+        "every push on this leg",
+    )
+    return floor
 
 
 
@@ -183,14 +327,81 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
                     f"ring's derived capacity ({capacity} records) — the "
                     "constants drifted or the ring shrank under the storm",
                 )
-            led.info(
-                "the sustained half of the law",
-                "a rate past the consumer's drain is the kernel's honest "
-                "backpressure: the counted ledger grows and the resync "
-                "lifts everything held — the 6.8 leg's 214-drop finding "
-                "under an unpaced injector was that shape, never a silent "
-                "loss",
+            # ── The drain knee (night-frontier-Z7) ────────────────
+            # The sustained half's number: the consumer's own drain
+            # rate, measured live from the very letter stream the
+            # zero-drop row just waited for (saturated through the
+            # window by the storm's pacing), then the paced ladder
+            # proving the delivery holds whole at sustained rates
+            # that bracket the known seat shapes.
+            floor, span = _drain_floor(reader.letters)
+            tail = _tail_rate(reader.letters, t0 + inject_s)
+            detail = (
+                f"{len(reader.letters)} letters over {span:.1f} s"
+                + (f", the post-injection tail {tail} keys/s" if tail
+                   else ", no tail — the drain kept pace with the injector")
             )
+            floor = _judge_knee(led, _kernel_line(), floor, detail)
+
+            knee_before, why0 = _read_dropped()
+            target = reader.count_letters() + int(
+                sum(round(rate * _LADDER_ROUND_S) for rate in _LADDER_RATES)
+            )
+            paced: list[tuple[int, int]] = []
+            for rate in _LADDER_RATES:
+                round_keys = int(round(rate * _LADDER_ROUND_S))
+                t_start = time.monotonic()
+                for _ in range(round_keys):
+                    injector.press(codes[rng.randrange(len(codes))])
+                    time.sleep(1.0 / rate)
+                paced.append(
+                    (rate, int(round(round_keys / (time.monotonic() - t_start))))
+                )
+            observed = reader.wait_letters(target, timeout=_KNEE_DRAIN_WINDOW_S)
+            knee_after, why1 = _read_dropped()
+            pace_detail = ", ".join(
+                f"{nominal} keys/s paced {actual}" for nominal, actual in paced
+            )
+            if knee_before[0] is None or knee_after[0] is None:
+                led.fail_row(
+                    "the paced ladder holds the delivery whole",
+                    f"the dropped ledger could not be read around the "
+                    f"ladder (before: {knee_before[1] or 'ok'}, after: "
+                    f"{knee_after[1] or 'ok'})",
+                )
+            elif knee_after[0] != knee_before[0]:
+                led.fail_row(
+                    "the paced ladder holds the delivery whole",
+                    f"the dropped ledger grew through the ladder "
+                    f"({knee_before[0]} before, {knee_after[0]} after) — "
+                    "the ring's capacity dwarfs the ladder's whole "
+                    "demand, so a growth here is the consumer's drain "
+                    "collapsing mid-ladder, named red",
+                )
+            elif observed < target:
+                led.fail_row(
+                    "the paced ladder holds the delivery whole",
+                    f"the ladder's letters never finished inside the "
+                    f"{_KNEE_DRAIN_WINDOW_S:.0f} s window "
+                    f"({observed} observed, {target} required) — the "
+                    "drain fell behind the slowest honest seat's shape",
+                )
+            else:
+                led.pass_row(
+                    "the paced ladder holds the delivery whole",
+                    f"three sustained rounds ({pace_detail}) delivered "
+                    f"every letter inside the window ({observed} "
+                    f"observed) with the dropped ledger flat at "
+                    f"{knee_after[0]} — the delivery holds whole at "
+                    "rates that bracket the seats' drains",
+                )
+
+            if floor is not None:
+                led.info(
+                    "the day's readings (the knee table's provenance lane)",
+                    f"drain floor {floor} keys/s ({detail}); ladder "
+                    f"{pace_detail} — the first green reading is the pin",
+                )
         finally:
             # off is idempotent by contract: the drain lands once,
             # whatever the storm did above.

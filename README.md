@@ -127,8 +127,11 @@ The locked decisions every milestone builds against:
   night-frontier-Z5), the latency physics of one press
   (the propagation chain kernel-stamped at both ends, decomposed
   hop by hop — the wake, the decision, the write cost, the
-  deliver slice — and pinned per kernel line, night-frontier-Z6), the
-  zero-drop arithmetic on the storm, render metrics, idle, static,
+  deliver slice — and pinned per kernel line, night-frontier-Z6),
+  the 500-key storm with its zero-drop arithmetic and the drain
+  knee (the consumer's sustained drain floor measured live per
+  kernel line, the paced ladder holding the delivery whole,
+  night-frontier-Z7), render metrics, idle, static,
   repro, BTF — the MASS-VERDICT sentinel), and `proof/` (the python proof battery: tap lifecycle,
   floating window, latency — the no-claims-without-proof lane).
 - `docs/` — the law and the records: the kernel compatibility law,
@@ -501,7 +504,12 @@ slices, each pinned per kernel line with the domain witness and
 the closure row; the pin table calibration-open until the first
 green run's readings are baked), the
 bubble render metrics, the
-500-key storm with its zero-drop arithmetic, the idle witness, the
+500-key storm with its zero-drop arithmetic and the drain knee
+(night-frontier-Z7: the consumer's sustained drain floor measured
+live from the storm's own letter stream, pinned per kernel line
+with a band, and the paced ladder at 40/80/160 keys/s holding
+the delivery whole with the dropped ledger flat), the idle
+witness, the
 static and repro and BTF
 batteries (supermassive.yml); the KVM kernel matrix — the full
 battery on 6.6/6.8/head guests, the refusal witness on

@@ -24,6 +24,53 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z7 (2026-12-21) — the drain knee pass
+
+The reliability lane's one empty promise closed: the sustained
+half of the zero-drop law was an honest sentence with no number
+("a rate past the consumer's drain is honest backpressure") —
+now the consumer's own drain rate is a pinned, fail-able
+quantity per kernel line. No product line moved — battery rows,
+a dry-run, and a living ledger only:
+
+1. **The drain floor, measured live** (every full leg) — the
+   storm's own letter stream carries the measurement: the
+   whole-window rate at which the player's letters arrive IS
+   the sustained drain (the storm's pacing keeps the ring
+   saturated, so the arrivals pace at the consumer's own
+   per-record cost — the 40 ms inline hold plus the seat's
+   rendering overhead). The mechanism is read from the
+   player's own loop: every tap-mode keydown runs a whole
+   touch lifecycle inline, so the floor is a design constant
+   wearing the environment's clothes — ~25 keys/s expected on
+   the runner, ~16 on the guests.
+2. **The pin table, the Z5/Z6 keying** — uname-keyed per kernel
+   line, a floor with a band; calibration-open by law (the
+   first green run's readings are the pins), the forcing red
+   for an unpinned line, and a drift below the band red the
+   push it moves: a slowed consumer is named in the ledger
+   before a user meets it.
+3. **The paced ladder** (every full leg, the same player
+   window) — three sustained rounds at 40/80/160 keys/s, rates
+   that bracket the known seat drains, the dropped ledger
+   bracketed flat through all of them (the ladder's demand
+   sits under the ring's capacity by construction, so a growth
+   in the ledger is the drain collapsing mid-ladder — the
+   knee's own red), every letter observed inside a window
+   sized to the slowest honest seat.
+4. **The honest bounds, stated** — the floor is a floor, not a
+   ceiling (a seat that keeps pace reads the injector's own
+   pacing, named as a bound); the post-injection tail is
+   published where a backlog phase exists and refused where
+   the drain kept pace; the retired "sustained half" NOTE is
+   replaced by the rows that give it a number.
+
+Instruments: the storm battery's knee rows
+(scripts/supermassive/sm_storm.py), the local dry-run's
+controls (scripts/dev/dryrun-storm.py), and the living ledger
+([DRAIN_KNEE_LEDGER.md](DRAIN_KNEE_LEDGER.md)). Full session
+record: [audit-night-frontier-Z7.md](audit-night-frontier-Z7.md).
+
 ### night-frontier-Z6 (2026-12-21) — the latency physics pass
 
 The owner approved the depth consultation's chosen row: the

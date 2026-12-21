@@ -24,7 +24,12 @@ Python engine, two lanes.
                                 strace instrument, night-frontier-Z2),
                                 the bubble render metrics (dirty cells,
                                 density, entropy, cadence), the 500-key
-                                storm with the lifecycle churn, the
+                                storm with the lifecycle churn and the
+                                drain knee — the consumer's sustained
+                                drain floor measured live and pinned
+                                per kernel line, the paced ladder
+                                holding the delivery whole
+                                (night-frontier-Z7), the
                                 input churn around the tap and — on
                                 the guest legs only — the ACPI S3
                                 freeze/thaw under the tap (the

@@ -2056,6 +2056,53 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z7 (2026-12-21) — the drain knee: the sustained half of the zero-drop law gets its number
+
+The reliability lane's one empty promise closed; landed as
+battery rows, a dry-run, and a living ledger; no product line
+moved:
+
+- The knee rows (scripts/supermassive/sm_storm.py, riding the
+  storm's existing player window): the consumer's own drain
+  floor, measured live from the letter stream the zero-drop row
+  already waits for — the storm's pacing keeps the ring
+  saturated, so the letters arrive at the player's own
+  per-record cost, and the whole-window rate IS the sustained
+  drain (the mechanism read from the player's own loop: every
+  tap-mode keydown runs a whole touch lifecycle inline, the
+  40 ms hold included). The uname-keyed pin table (the Z5/Z6
+  keying) ships calibration-open by law; the forcing red covers
+  an unpinned line; a drift below the band is red the push it
+  moves.
+- The paced ladder: three sustained rounds at 40/80/160 keys/s,
+  rates that bracket the known seat drains, the dropped ledger
+  bracketed flat through all of them (the ladder's demand sits
+  under the ring's capacity by construction — a growth in the
+  ledger is the drain collapsing mid-ladder, named red), every
+  letter observed inside a window sized to the slowest honest
+  seat. The ladder's actual paced rates are measured and
+  published per round.
+- The honest bounds, stated: the floor is a floor, not a
+  ceiling (a seat that keeps pace reads the injector's own
+  pacing, named as a bound); the post-injection tail is
+  published where a backlog phase exists and refused where the
+  drain kept pace; the old "sustained half" NOTE — the sentence
+  with no number — is retired by the rows that give it one.
+- The local dry-run (scripts/dev/dryrun-storm.py): the drain
+  floor's whole-window arithmetic over synthetic letter streams
+  (the slow leg's saturated drain, the fast leg's pacing-bound
+  floor, the degenerate spans refused), the tail's honest
+  refusal, the knee judge's every verdict shape, and the
+  ladder's own ring arithmetic — all green before the push,
+  every negative control red as designed.
+- Docs synced in the same landing: INNOVATIONS.md (the Z7 row),
+  RULES.md (the honesty law), CREDIBILITY.md (claim 27),
+  DRAIN_KNEE_LEDGER.md (the living ledger), the engine's own
+  docstring, the supermassive workflow's lane description,
+  docs/README.md's dated records, and this entry.
+
+See docs/audit-night-frontier-Z7.md for the full record.
+
 ### night-frontier-Z6 (2026-12-21) — the latency physics pass: the propagation chain kernel-stamped at both ends, decomposed hop by hop, pinned per kernel line
 
 The owner approved the depth consultation's chosen row; landed
