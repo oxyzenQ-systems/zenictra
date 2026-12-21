@@ -135,6 +135,12 @@ _CORE: dict[str, tuple[str, ...]] = {
         "execve", "arch_prctl", "sigaltstack", "poll",
         "openat", "read", "close", "pread64", "readlink",
         "readlinkat", "fstat", "fstat64", "newfstatat", "statx",
+        # the legacy spellings the guest legs' syscall tables carry
+        # (the fourth live run's catch: the KVM rootfs glibc spells
+        # the same contract stat/open/lstat where the runner's
+        # spells newfstatat/openat — the family's documented
+        # spellings, all pinned, so the pin is a law on every seat)
+        "stat", "lstat", "open", "fcntl",
         "lseek", "access", "faccessat", "faccessat2",
         "getcwd", "getdents64", "ioctl",
         # the bpf lane — the verb's whole job
@@ -175,6 +181,9 @@ _CORE: dict[str, tuple[str, ...]] = {
         # the config load + the seat connect + the gate write
         "openat", "read", "close", "fstat", "fstat64",
         "newfstatat", "statx", "lseek", "faccessat", "faccessat2",
+        # the legacy spellings the guest legs carry (stat/open/lstat
+        # where the runner's table spells newfstatat/openat)
+        "stat", "lstat", "open",
         "write", "fsync", "fdatasync", "rename", "mkdir", "mkdirat",
         "chmod", "fchmod", "unlink", "unlinkat",
         "bpf",
@@ -197,6 +206,8 @@ _CORE: dict[str, tuple[str, ...]] = {
         "openat", "read", "close", "fstat", "fstat64",
         "newfstatat", "statx", "faccessat", "faccessat2", "lseek",
         "write", "pread64", "access",
+        # the legacy spellings the guest legs carry
+        "stat", "lstat", "open", "fcntl",
         # the short waits the verb's own settle rides
         "poll", "ppoll",
         # the process lane
@@ -214,6 +225,8 @@ _CORE: dict[str, tuple[str, ...]] = {
         "openat", "read", "close", "fstat", "fstat64",
         "newfstatat", "statx", "faccessat", "faccessat2", "lseek",
         "write", "getdents64", "pread64", "access",
+        # the legacy spellings the guest legs carry
+        "stat", "lstat", "open", "fcntl",
         "bpf",
         # the process lane
         "getpid", "gettid", "getuid", "geteuid", "getrandom",
@@ -274,19 +287,28 @@ def _classify(live: dict[str, int], verb: str) -> tuple[list[str], list[str], li
 
 
 def _trace_verb(strace: str, trace_path: str, seat_env: list[str],
-                binary: str, verb: str) -> tuple[bool, str]:
+                binary: str, verb: str,
+                sudo_user: str | None = None) -> tuple[bool, str]:
     """Run one verb under an unfiltered strace, waiting for its
     exit. The prefix splits by privilege lane, the first live
     run's lesson: the ROOT verbs (attach/detach) run bare —
     [strace, binary, verb] — the way the engine's own drain calls
     them; the SEAT verbs (off) ride the seat env with strace
     INSIDE the sudo prefix, so the traced process is the verb
-    itself, never sudo. The short verbs return; on is the
+    itself, never sudo. The root attach carries SUDO_USER in its
+    environment (the journey battery's own idiom — the handover
+    chowns the pins to the seat user, and without it the pins
+    land root-owned and the seat's `on` dies on BPF_OBJ_GET, the
+    fourth live run's catch). The short verbs return; on is the
     exception — the caller parks it under its own spawn."""
+    argv = seat_env + [strace, "-f", "-o", trace_path, binary, verb]
+    env = None
+    if sudo_user is not None:
+        env = dict(os.environ)
+        env["SUDO_USER"] = sudo_user
     try:
         proc = subprocess.run(
-            seat_env + [strace, "-f", "-o", trace_path, binary, verb],
-            capture_output=True, timeout=60,
+            argv, capture_output=True, timeout=60, env=env
         )
     except subprocess.TimeoutExpired:
         return False, f"the {verb} run never exited under strace (60 s)"
@@ -388,9 +410,14 @@ def battery(led: Ledger, binary: str, user: str,
                 # The root verbs run bare (root lane — the engine's
                 # own drain idiom); the strace rides between sudo
                 # and the verb only for the SEAT verbs' env, so the
-                # root lane is [strace, binary, verb].
+                # root lane is [strace, binary, verb]. The attach
+                # carries SUDO_USER (the journey idiom) so the
+                # handover chowns the pins to the seat user — the
+                # fourth live run's catch: a root-owned pin kills
+                # the seat's `on` on BPF_OBJ_GET.
                 ok, why = _trace_verb(
-                    strace, trace_path, [], binary, verb
+                    strace, trace_path, [], binary, verb,
+                    sudo_user=user if verb == "attach" else None,
                 )
                 if not ok:
                     led.fail_row(

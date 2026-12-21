@@ -271,6 +271,36 @@ Two catches remained, both fixed in the fourth push:
    time — and a smuggled name still reds the row (the control
    holds).
 
+## The fourth live run: the runner board green, the guests' turn
+
+The fourth push (3774e22) turned the RUNNER lane fully green —
+and the torn-save law's first live proof landed on the 6.6 leg:
+25 SIGKILL cycles at randomized offsets inside the drag-save
+window, every one old-or-new (25 old, 0 new — the kills landed
+before the settle in every draw this run; the judge accepts
+both), zero stranded temps. The physics held.
+
+The guests caught two more shapes, both fixed in the fifth push:
+
+1. **The root attach did not carry the handover.** The allowlist
+   ran attach bare, as root — but without SUDO_USER in the
+   environment, the loader's handover has no recipient to chown
+   the pins to, they land root-owned, and the seat's `on` dies
+   on BPF_OBJ_GET. The journey battery had the idiom all along
+   (its root attach carries SUDO_USER = the seat user); the
+   allowlist now does the same — the attach trace is the
+   production shape, handover included.
+2. **The guests' syscall tables spell the contract older.** The
+   KVM rootfs glibc spells the same file-contract stat/open/
+   lstat where the runner's table spells newfstatat/openat —
+   the LTS-drift signal firing exactly as designed, on seat
+   spelling rather than product drift. The family's documented
+   spellings are now pinned across every verb (the design
+   comment's own promise: the pin accepts the union so the pin
+   is a LAW, not a lottery), and fcntl joined the attach family
+   (the pin plane's fd bookkeeping). A smuggled name still reds
+   the row — the control holds.
+
 ## The docs synced
 
 INNOVATIONS.md (the Z4 row under Landed, with instruments and
