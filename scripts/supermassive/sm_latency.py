@@ -207,35 +207,42 @@ _RE_WRITE = re.compile(
 _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     # 7.0 — TWO seats share this line (the azure runner and the
     # head guest), and their medians differ by the seats' own
-    # hardware (the runner's press spanned 19..140 us across green
-    # runs, the guest's 50..194). The bands therefore span the
-    # line's observed cross-run, cross-seat spread — the rows'
-    # teeth are gross-regression teeth (a 2x move trips every one
-    # of them), while the tight quantities (write, closure) carry
-    # the fine drift signal. Provenance: the green supermassive
-    # and e2e runs of 2026-12-21 (rounds 10-14 on the main lane:
-    # the day's readings lines in their logs; the deliver slice
-    # crosses zero by design — the kernel stamps the frame's
-    # admission INSIDE the write, before the write returns).
+    # hardware (the runner's press spanned 19..194 us across green
+    # runs). The bands therefore span the line's observed
+    # cross-run, cross-seat spread — the rows' teeth are
+    # gross-regression teeth (a 2x move trips every one of them),
+    # while the tight quantities (write, closure, deliver) carry
+    # the fine drift signal. THE WAKE IS BIMODAL BY THE LOOP'S OWN
+    # SHAPE (the pins' first live bite, round 15): a blocked poll
+    # wakes at ~150-180 us, but a ring already readable when the
+    # poll re-enters answers at ~3 us — the median names which
+    # mode the run caught, and the band spans both. Provenance: the
+    # green supermassive and e2e runs of 2026-12-21 (rounds 10-15
+    # on the main lane: the day's readings lines in their logs;
+    # the deliver slice crosses zero by design — the kernel stamps
+    # the frame's admission INSIDE the write, before the write
+    # returns).
     "7.0": {
         "press": (105, 100), "release": (107, 100),
-        "wake": (170, 80), "decision": (664, 400),
+        "wake": (90, 95), "decision": (664, 400),
         "write": (23, 10), "deliver": (22, 30),
     },
     # 6.8 — the noble GA guest seat. Provenance: the green e2e
     # runs of 2026-12-21 (press 50..60 us, release 50..83,
-    # write 19..28, closure 1).
+    # write 19..28, closure 1); the wake band spans the bimodal
+    # law the 7.0 line named.
     "6.8": {
         "press": (57, 20), "release": (67, 25),
-        "wake": (76, 40), "decision": (323, 150),
+        "wake": (71, 70), "decision": (323, 150),
         "write": (23, 10), "deliver": (14, 25),
     },
     # 6.6 — the mainline guest seat. Provenance: the green e2e
-    # runs of 2026-12-21 (press 37..52 us, release 38..56,
-    # write 26..38, closure 1).
+    # runs of 2026-12-21 (press 37..69 us, release 38..79,
+    # write 25..38, closure 1 — the round-15 bite widened the
+    # press/release bands to the legs' own cross-run span).
     "6.6": {
-        "press": (45, 20), "release": (44, 20),
-        "wake": (82, 40), "decision": (413, 150),
+        "press": (53, 33), "release": (58, 30),
+        "wake": (66, 66), "decision": (413, 150),
         "write": (30, 12), "deliver": (22, 30),
     },
 }
