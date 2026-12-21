@@ -182,3 +182,26 @@ The dry-run grew the shape the red taught (the old-round
 same-key event an index floor must skip, the mid-frame floor's
 partial-frame refusal, the frame-index discriminators) and
 stands at 46 controls, all green before the fix's push.
+
+## The third round's finding (the kernel's key-state law, named)
+
+The diagnostic rows (the fd's own device answering
+"zenictra-proof-injector", the injector's uinput echo) caught
+the real mechanism: the uinput echo was SILENT — the press never
+produced an input event at all. The kernel's own disposition
+law (input.c, input_get_disposition's EV_KEY case): a press is
+passed to handlers ONLY when the kernel's device key state reads
+UP (`!!test_bit(code, dev->key) != !!value`); a second press of
+a stuck-down key is INPUT_IGNORE_EVENT — silent at every
+instrument, no handler, no echo, no record. And the syscall
+economy battery typed its five keys PRESS-ONLY — leaving q..t
+stuck DOWN on the injector's device state — so this battery's
+first ladder keydown (q, the economy's first key) was ignored by
+the kernel itself. The fix, both ends: the economy battery now
+releases every key it presses (the root hygiene — no battery
+leaves the kernel's key state stuck for the next one), and the
+ladder takes a defensive release before every press (a release
+of an up key is the same law's own no-op). The stuck-state
+class is worth naming for every future battery: the kernel's
+key state is DEVICE state, and it survives across processes,
+players, and batteries for as long as the injector lives.

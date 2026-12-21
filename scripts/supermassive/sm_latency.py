@@ -545,6 +545,14 @@ def _run_ladder(led: Ledger, injector: UinputKeyboard, kb: _UsReader,
     touch.collect(0.05)
     for letter, code, slot in _LADDER:
         rec = _Press(letter, slot)
+        # The defensive release before every press: the kernel's
+        # key state is DEVICE state (input_get_disposition passes a
+        # press only when the key reads UP — a second press of a
+        # stuck-down key is INPUT_IGNORE_EVENT, silent at every
+        # instrument), so a release of whatever an earlier battery
+        # left down clears it first; a release of an up key is the
+        # kernel's own no-op. The press that follows always flows.
+        injector.release(code)
         n0 = len(kb.events)
         m0 = len(touch.events)
         rec.b0_rt, rec.b0_mono = _clock_pair()
@@ -593,6 +601,10 @@ def _run_ladder(led: Ledger, injector: UinputKeyboard, kb: _UsReader,
     # The hold bubble's release rounds: the keyup-to-lift half.
     for _ in range(3):
         rec = _Press(_HOLD_LETTER, _HOLD_SLOT)
+        # The same defensive release (the hold letter's own state
+        # is cleared by each round's trailing release, but the
+        # battery never assumes an earlier battery's hygiene).
+        injector.release(_HOLD_CODE)
         n0 = len(kb.events)
         m0 = len(touch.events)
         rec.b0_rt, rec.b0_mono = _clock_pair()

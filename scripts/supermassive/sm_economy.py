@@ -354,6 +354,17 @@ def battery(led: Ledger, binary: str, user: str, seat_env: list[str],
                         "count is broken, the rows below refuse to run",
                     )
                     return
+                # The release after the letter: the kernel's key
+                # state is DEVICE state (input_get_disposition
+                # passes a press only when the key reads UP), so a
+                # press without its release leaves the key stuck
+                # DOWN for every later battery — the Z6 latency
+                # battery's first keydown died exactly there (the
+                # injector's uinput echo silent, the evdev client
+                # empty, the letter never printed). The release
+                # costs nothing this battery counts: no touch
+                # writes, no letters, only the record.
+                injector.release(code)
                 typed += 1
             time.sleep(0.5)
         finally:
