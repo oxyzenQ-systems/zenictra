@@ -497,6 +497,57 @@ def segment_dry_run() -> None:
           closure == 400, f"closure={closure}")
 
 
+def pairing_dry_run() -> None:
+    """The time-anchored write pairing — the tenth round's own
+    finding, pinned: the straced player drains the ring's backlog
+    before the ladder's first press, so the trace's first
+    down-writes belong to the BACKLOG; an index pairing maps
+    record 0 to a write that predates its own press (the first
+    green run printed wake -499843 us — one clean gap early). The
+    honest anchor is TIME: each record's write is the first
+    down-write whose ENTRY follows the record's keydown."""
+    def rec(letter: str, t_key: int, off_press: int) -> sm_latency._Press:
+        r = sm_latency._Press(letter, 0)
+        r.t_key = t_key
+        r.b0_rt = r.b1_rt = t_key + off_press
+        r.b0_mono = r.b1_mono = t_key
+        return r
+
+    tol = 250
+    # Three backlog writes (before every ladder press), then the
+    # nine ladder writes in order. Entry = ts - dur.
+    writes = [
+        {"ts": 1_000_000, "dur": 30},   # backlog
+        {"ts": 1_000_500, "dur": 30},   # backlog
+        {"ts": 1_001_000, "dur": 30},   # backlog
+    ] + [
+        {"ts": 2_000_000 + i * 100_000 + 40, "dur": 30}
+        for i in range(9)
+    ]
+    records = [rec(ch, 2_000_000 + i * 100_000 - 200, 0)
+               for i, ch in enumerate("qwertyaaa")]
+    paired = sm_latency._pair_writes(records, writes, tol)
+    check("the backlog writes are skipped by the time anchor",
+          len(paired) == 9 and all(w["ts"] >= 2_000_000
+                                   for _r, w in paired),
+          f"paired {len(paired)}")
+    check("each record takes its own write, in order",
+          all(paired[i][1]["ts"] == 2_000_000 + i * 100_000 + 40
+              for i in range(9)))
+    # A record whose press lands after every write finds nothing —
+    # the pairing refuses to guess, the length names it.
+    late = [rec("q", 5_000_000, 0)]
+    check("a press past every write pairs with nothing",
+          sm_latency._pair_writes(late, writes, tol) == [])
+    # Two records sharing one write: the first consumes it, the
+    # second takes the NEXT one (a write is used once).
+    tight = [rec("q", 2_000_000 - 200, 0), rec("w", 2_000_100, 0)]
+    tp = sm_latency._pair_writes(tight, writes, tol)
+    check("a write is consumed exactly once",
+          len(tp) == 2 and tp[0][1]["ts"] == 2_000_000 + 40
+          and tp[1][1]["ts"] == 2_000_000 + 100_040)
+
+
 def main() -> int:
     splitter_dry_run()
     parser_dry_run()
@@ -508,6 +559,7 @@ def main() -> int:
     domain_dry_run()
     judge_dry_run()
     segment_dry_run()
+    pairing_dry_run()
     if FAILURES:
         print(f"DRY-RUN: FAIL ({FAILURES} control(s) did not behave)")
         return 1

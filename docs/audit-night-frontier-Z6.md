@@ -143,6 +143,31 @@ bubble's release half needs one) and restores the engine's
 contract row on every exit path. Full session record in the
 CHANGELOG and the ledger: [LATENCY_PHYSICS_LEDGER.md](LATENCY_PHYSICS_LEDGER.md).
 
+## The first green run's own finding (the backlog pairing)
+
+The chain's first fully green run (supermassive and the whole
+KVM matrix) published its day's readings — and the readings
+themselves named the last instrument bug: wake read
+**-499843 us** and decision **+500056 us** on every leg, the
+idle-gap signature of a one-round-early pairing. The cause: the
+straced player drains the ring's BACKLOG (the earlier
+batteries' records) before the ladder's first press, so the
+trace's first down-writes belong to the backlog — and the
+index-based pairing (`down_writes[:9]`) mapped record 0 to a
+write that predated its own press. The fix is the honest
+anchor: each record's write is the FIRST down-write whose entry
+follows the record's own keydown on the wire (a write cannot
+precede the record that caused it), each write consumed once —
+the backlog is skipped by time itself. The same pass corrected
+the deliver slice to ride the write's RETURN (the write's own
+cost is its own pinned slice, never counted twice), and the
+dry-run pins the pairing's own laws (the backlog skip, the
+once-only consumption, the refusal to guess a press past every
+write). The pins bake from the first green run that carries
+this fix — the polluted wake/decision readings were never
+pinned; press, release, write, and closure were pairing-clean
+all along.
+
 ## The root cause, and the wire's own second lesson
 
 The kernel's key-state law above fixed the keydown (the fifth

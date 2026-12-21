@@ -821,6 +821,35 @@ def _parse_trace(path: str, rt_now_us: int) -> tuple[dict | None, str]:
     return facts, ""
 
 
+def _pair_writes(records: list, down_writes: list[dict],
+                 tol_us: int) -> list[tuple]:
+    """The time-anchored pairing (the tenth round's own finding):
+    the straced player drains the ring's BACKLOG before the
+    ladder's first press (the earlier batteries' records ride in),
+    so the trace's first down-writes belong to the backlog — an
+    index pairing maps record 0 to a write that happened before
+    its own press (the first green run's readings printed wake
+    -499843 us: the backlog's last write minus this record's
+    press, one clean gap apart). The honest anchor is TIME: a
+    record's write is the first down-write whose ENTRY follows the
+    record's own keydown on the wire (a write cannot precede the
+    record that caused it), each write consumed once, in order."""
+    paired: list[tuple] = []
+    cursor = 0
+    for rec in records:
+        anchor_rt = rec.t_key + rec.off_press
+        while cursor < len(down_writes) and (
+            down_writes[cursor]["ts"] - down_writes[cursor]["dur"]
+            < anchor_rt - tol_us
+        ):
+            cursor += 1
+        if cursor >= len(down_writes):
+            break
+        paired.append((rec, down_writes[cursor]))
+        cursor += 1
+    return paired
+
+
 def _median(samples: list[int]) -> int:
     return int(statistics.median(samples))
 
@@ -1258,30 +1287,45 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
         # difference of independently measured moments.
         polls = facts["polls"]
         down_writes = facts["down_writes"]
-        clean_writes = down_writes[:9]
+        # The time-anchored pairing (the helper's own docstring
+        # carries the finding): the backlog's writes ride ahead of
+        # every ladder press and are skipped by the anchor itself.
+        paired = _pair_writes(srecords[:9], down_writes, _CLOSURE_TOL_US)
+        if len(paired) < 9:
+            led.fail_row(
+                "the chain pairs every clean write with its wake",
+                f"only {len(paired)} of the ladder's 9 records found their "
+                "own down-write in the trace (the first write whose entry "
+                "follows the record's keydown) — the backlog writes rode "
+                "ahead, the pairing refused to guess, the decomposition "
+                "rows refuse to run",
+            )
+            return
         wake_samples: list[int] = []
         decision_samples: list[int] = []
         write_samples: list[int] = []
         deliver_samples: list[int] = []
         closure_samples: list[int] = []
         straced_press: list[int] = []
-        for idx, rec in enumerate(srecords[:9]):
-            if idx >= len(clean_writes):
-                break
-            w = clean_writes[idx]
-            prior = [p for p in polls if p <= w["ts"]]
+        for rec, w in paired:
+            entry = w["ts"] - w["dur"]
+            prior = [p for p in polls if p <= entry]
             if not prior:
                 led.fail_row(
                     "the chain pairs every clean write with its wake",
-                    f"record {idx} ({rec.letter}) has no poll return "
-                    "before its write — the pairing broke, the "
-                    "decomposition rows refuse to run",
+                    "a record's write has no poll return before it — the "
+                    "pairing broke, the decomposition rows refuse to run",
                 )
                 return
             poll = prior[-1]
             wake_samples.append(poll - rec.off_press - rec.t_key)
-            decision_samples.append((w["ts"] - w["dur"]) - poll)
+            decision_samples.append(entry - poll)
             write_samples.append(w["dur"])
+            # The deliver slice rides the write's RETURN, not its
+            # entry: the frame's admission names the moment the
+            # kernel took the whole frame, and the write's own
+            # cost is its own slice (pinned separately) — never
+            # counted twice.
             deliver_samples.append(rec.t_frame - (w["ts"] - rec.off_collect))
             closure_samples.append(abs(rec.off_press - rec.off_collect))
             straced_press.append(rec.t_frame - rec.t_key)
