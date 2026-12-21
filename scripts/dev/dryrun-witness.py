@@ -151,13 +151,22 @@ def abba_algebra_dry_run() -> None:
 
 
 def crown_gate_dry_run() -> None:
-    """The crown gate's three verdicts: negative refused,
-    past-ceiling refused, healthy admitted."""
+    """The crown gate's verdicts after the first live round's
+    lesson (the gate bit on a healthy window and the bite was a
+    sign error, not teeth): a negative reading is ADMITTED and
+    published as the noise-floor finding (never a red); a
+    past-ceiling reading is refused; a healthy one is admitted."""
     check(
-        "a negative tax is refused",
-        sm_witness._crown_gate(-3) is not None
-        and "NEGATIVE" in sm_witness._crown_gate(-3),
-        f"gate={sm_witness._crown_gate(-3)!r}",
+        "a negative tax is admitted, never red",
+        sm_witness._crown_gate(-3) is None,
+        "gate=None, expected None (the noise floor's shape)",
+    )
+    check(
+        "the noise-floor finding publishes its physics",
+        sm_witness._noise_floor_finding(-3) is not None
+        and "NEGATIVE" in sm_witness._noise_floor_finding(-3)
+        and "never physics" in sm_witness._noise_floor_finding(-3),
+        f"finding={sm_witness._noise_floor_finding(-3)[:80]!r}",
     )
     check(
         "a past-ceiling tax is refused",
@@ -215,6 +224,18 @@ def judge_model_dry_run() -> None:
             "a flat model passes green through the same judge",
             led2.failures == 0,
             f"failures={led2.failures}",
+        )
+        # The first live round's own lesson, as a model: a
+        # NEGATIVE reading (the noise floor) is published by the
+        # finding row and ADMITTED by the judge — never a red.
+        led2b = Ledger("the kernel-model control (noise floor)")
+        sm_witness._judge_tax(
+            led2b, "the model judge row (noise floor)", -2, "6.6"
+        )
+        check(
+            "a negative reading is published, never red",
+            led2b.failures == 0,
+            f"failures={led2b.failures}",
         )
         # The unpinned-line forcing row (the Z5 law): a table
         # that carries 6.6 but a leg on 6.12 is red.

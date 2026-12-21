@@ -86,9 +86,21 @@ moved — a battery, a dry-run, and a living ledger only:
    eigenmath of four points permits killing the linear or the
    quadratic leak, never both). The instrument names the shape
    it cannot kill; the stability row gates the within-phase
-   envelope, the far control gates the linear drift, and the
-   bake has its own honesty gate: a day whose readings disagree
-   does not bake.
+   envelope, the far control gates the linear drift, and a
+   disagreeing day does not bake.
+6. **The first live round's lesson** (the bite was the
+   finding, the Z6 round-17 discipline): the shared runner read
+   level -2 with far +5 — the window's tail ramped, the
+   quadratic leak rode the level contrast as a negative, and
+   the first shape of the crown gate went red on a healthy
+   window: a sign error, not teeth. The fix: a NEGATIVE reading
+   is the noise floor dominating a sub-resolution tax,
+   published as the finding, never a red (the tap cannot make
+   the host's path faster); the teeth stay where they really
+   bite — the judge's band per kernel line (6.6 at 2, 6.8 at
+   4, 7.0 at 0, each +-6, baked from the first green e2e runs
+   of 2026-12-21 with the provenance in the ledger), the sanity
+   ceiling, the drift row, the stability row.
 
 Instruments: the witness battery (scripts/supermassive/
 sm_witness.py, riding the supermassive full lane and every

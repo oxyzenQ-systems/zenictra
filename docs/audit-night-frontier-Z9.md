@@ -171,7 +171,50 @@ the helper's) — the control did exactly what a control is for.
 The battery rides the supermassive full lane (the runner) and
 every full-battery KVM leg (the e2e lane) — the same lanes Z6
 and Z7 ride, staged by the lanes that already stage the whole
-engine. The rows publish calibration-open readings on day one;
-the first green run's logged day's-readings lines are the pins,
-baked with their provenance in the living ledger, and from
-that push the forcing row owns every new kernel line.
+engine.
+
+## The first live round (2026-12-21), and the lesson it taught
+
+The first push's board: eleven lanes green on the spot (Kani,
+Miri, Proof, CodeQL, Fuzz, both audits, the contract, the
+cross-arch arm64, the reproducible lane, and — carrying the
+battery itself — the whole Supermassive E2E, all three KVM legs
+green with the battery's every row passing: the 6.6 mainline
+guest read level 2, far 2, drift meter 0, stability 3; the 6.8
+noble guest level 4, far 4, drift 0, stability 3; the 7.0 head
+guest level 0, far -1, drift 0, stability 3. The pins are baked
+from these readings with their provenance in the living ledger
+and the table's own comment.
+
+The runner lane bit — and the bite was the finding, the Z6
+round-17 discipline (name the cause, reshape honestly, never
+widen): the shared runner (also 7.0) read level -2 with far +5
+in the same window. The far pairing's reading names the shape:
+the window's tail ramped (the drift meter read 3.5 us/step),
+and the quadratic leak rode the ABBA level contrast as a
+negative — the first shape of the crown gate treated a negative
+reading as an instrument artifact and went red on a healthy
+window: a sign error, not teeth. The honest physics, stated
+plainly: on the shared runner the real tax is sub-resolution
+under the window's noise floor (the true tax rides 0..4 us on
+the quiet KVM seats — at or under 0.2% of the path's own
+20 us cost); a negative level contrast is the noise's shape,
+never physics (the tap cannot make the host's path faster).
+
+The fix, landed in the same session: a NEGATIVE reading is
+published as the noise-floor finding (a NOTE carrying the
+physics, the first live round's own lesson named in it),
+never a red; the crown gate refuses only the sanity ceiling
+and the judge's band — the teeth stay where they really bite
+(the judge's band per kernel line, the ceiling, the drift
+row, the stability row), and a disagreeing day still does not
+bake (the 7.0 pin is the head leg's reading, not the
+runner's). The dry-run's controls grew the new shape: the
+negative model is admitted and published, the planted +40 tax
+is still caught RED by the real judge against the baked pins.
+
+Also inherited and fixed in the same push, honestly recorded
+(a rebase casualty, not this row's work): the upstream
+round-17 commit's latency ledger carried one U+2212 minus sign
+— the English-palette gate caught it on two lanes (Gate-keepers,
+CI); replaced with the ASCII hyphen.

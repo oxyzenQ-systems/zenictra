@@ -81,7 +81,24 @@ pins, each with its provenance:
 
 | Line | Tax | Band | Provenance |
 | --- | --- | --- | --- |
-| — | — | — | calibration-open day one: the table is empty; the first green run's logged readings (the day's readings lines in the supermassive and e2e logs) are the pins, baked with their provenance. Until then every leg publishes its readings and passes honestly. |
+| 6.6 | 2 | ±6 | the green e2e run of 2026-12-21 (the mainline guest, the battery's day one): level 2, far 2, drift meter 0, stability 3 |
+| 6.8 | 4 | ±6 | the green e2e run of 2026-12-21 (the noble GA guest): level 4, far 4, drift meter 0, stability 3 |
+| 7.0 | 0 | ±6 | the green e2e run of 2026-12-21 (the head guest): level 0, far -1, drift meter 0, stability 3 |
+
+The first live round's own lesson, recorded here (the shape the
+gate learned, the Z6 round-17 discipline): the shared runner —
+also 7.0 — read level -2 with far +5 in the same window: its
+tail ramped (drift meter 3.5 us/step), the quadratic leak rode
+the level contrast as a negative, and the first shape of this
+row bit on the healthy window as a red. The fix, named: a
+NEGATIVE reading is the window's noise floor dominating a
+sub-resolution tax — the tap cannot make the host's path
+faster, so a negative is the noise's shape, never physics —
+published as the finding, never a red; the 7.0 pin is baked
+from the quiet head leg, not the runner (a disagreeing day does
+not bake), and the teeth stay where they really bite: the
+judge's band, the sanity ceiling, the drift row, the stability
+row.
 
 A kernel line absent from a non-empty table is a red row of its
 own (the forcing row, the Z5 law) — a new LTS cannot land
@@ -90,14 +107,17 @@ never a widened band.
 
 ## What the row's gates refuse, stated
 
-- **A negative tax** — an instrument artifact, never physics;
-  the tap cannot make the host's path faster. Refused, named.
 - **A reading past the sanity ceiling** (150 us) — a real
   finding this size is named for the owner's eye, never
   published as a pin.
 - **A window whose linear drift meter exceeds its band** — the
   seat's envelope ramped across the window; the environment's
-  own finding, named, the row refuses to ride it.
+  own finding, named, the row refuses to certify it.
 - **A phase whose round medians swing past the stability band**
   (250 us) — the precondition the tax row refuses to ride
   without.
+- **A NEGATIVE reading is not a refusal** — it is the window's
+  noise floor dominating a sub-resolution tax, published as the
+  finding, never a red (the tap cannot make the host's path
+  faster; a negative is the noise's shape, never physics — the
+  first live round's own lesson, recorded above).

@@ -533,9 +533,10 @@ fentry dispatch and the in-kernel filter the host's write(2) on
 interval attached against detached through the product's own
 verbs in one ABBA window, the level contrast killing a linear
 envelope exactly, the far pairing the pure drift meter, and
-the planted-tax model caught RED by the real judge; the pin
-table calibration-open until the first green run's readings
-are baked), the idle
+the planted-tax model caught RED by the real judge; the pins
+baked from the first green e2e runs, 6.6 at 2, 6.8 at 4, 7.0
+at 0, each +-6, and a negative reading published as the
+noise-floor finding, never a red), the idle
 witness, the
 static and repro and BTF
 batteries (supermassive.yml); the KVM kernel matrix — the full

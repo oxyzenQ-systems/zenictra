@@ -2793,9 +2793,19 @@ version bump):
   is for, recorded in the audit.
 - the walk: two verbs (detach, attach), four phases, ending
   attached — the leave-standing law; every attach a real load
-  (the plane before it is clear). The pin table ships
-  calibration-open; the first green run's readings are the
-  pins, baked with their provenance in the living ledger.
+  (the plane before it is clear). The pins are baked from the
+  first green e2e runs (6.6 at 2, 6.8 at 4, 7.0 at 0, each
+  +-6, the provenance in the living ledger and the table's own
+  comment). The first live round's lesson, recorded in the
+  audit: the shared runner read level -2 with far +5 — the
+  quadratic leak rode the level contrast as a negative, and the
+  first shape of the crown gate went red on a healthy window:
+  a sign error, not teeth. The fix: a NEGATIVE reading is the
+  noise floor dominating a sub-resolution tax, published as the
+  finding, never a red; the teeth stay where they really bite
+  (the judge's band, the sanity ceiling, the drift row, the
+  stability row), and a disagreeing day does not bake (the 7.0
+  pin is the head leg's reading, not the runner's).
 - the living ledger: docs/WITNESS_TAX_LEDGER.md; the session
   record: docs/audit-night-frontier-Z9.md; the claim:
   CREDIBILITY.md row 29; the law: RULES.md's honesty inventory.
