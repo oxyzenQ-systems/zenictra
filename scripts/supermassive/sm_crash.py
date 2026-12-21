@@ -384,7 +384,8 @@ def battery(led: Ledger, binary: str, user: str,
 
                 try:
                     verdict = _drag_and_kill(
-                        led, binary, seat_env, config_path, cycle, rng
+                        led, binary, user, seat_env, config_path,
+                        cycle, rng
                     )
                 except SeatPointerError as exc:
                     led.fail_row(

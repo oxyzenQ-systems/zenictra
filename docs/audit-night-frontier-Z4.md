@@ -241,6 +241,36 @@ moved to the next layer:
 The fixes changed the instruments, never a product line. The
 third push carries them.
 
+## The third live run: the rows go green
+
+The third push (185615a) turned the allowlist's hard corner: the
+`on` verb (26/51 core names, the Wayland connect riding its
+observed socket notes), `off` (16/35), and `detach` twice (the
+stray-clear and the real removal, 19/35 each) all went GREEN —
+the production privilege lanes and the second calibration held.
+Two catches remained, both fixed in the fourth push:
+
+1. **A signature-parity miss in the crash battery** — the
+   `_drag_and_kill` refactor gained its `user` parameter but the
+   call site never heard: `TypeError: missing 1 required
+   positional argument: 'rng'`, the stage dying before its first
+   cycle. The lesson is the run-3 control's own: the local gate
+   now asserts the caller's argument list equals the function's
+   parameter list — signature parity is a checked property, not
+   a hope.
+2. **The attach row's third calibration** — with the fresh-plane
+   lifecycle finally running the REAL load lane (run-2's attach
+   had ridden the idempotent no-op over standing pins), four
+   more legitimate names surfaced: `chown` (the SUDO_USER
+   handover's own syscall), `fsync` (the map-create path's
+   durability), `rmdir` and `statfs` (the pin directory's
+   creation and the bpffs probe). All source-justified, all
+   pinned with the justification in the comment. This is the
+   calibration working as designed: the closed set tightens
+   around the load lane's true vocabulary, one live run at a
+   time — and a smuggled name still reds the row (the control
+   holds).
+
 ## The docs synced
 
 INNOVATIONS.md (the Z4 row under Landed, with instruments and

@@ -139,7 +139,14 @@ _CORE: dict[str, tuple[str, ...]] = {
         "getcwd", "getdents64", "ioctl",
         # the bpf lane — the verb's whole job
         "bpf",
-        # the pin plane: mkdir, chmod, rename for the pins' paths
+        # the pin plane: mkdir, chmod, rename for the pins' paths —
+        # and the load lane's own extras the fresh-plane run
+        # spends (the third calibration, source-justified: chown
+        # is the SUDO_USER handover's own syscall; fsync rides the
+        # map-create path's durability; rmdir and statfs ride the
+        # pin directory's creation and the bpffs probe)
+        "chown", "fchown", "fchownat", "fsync", "rmdir", "statfs",
+        "fstatfs", "ustat",
         "mkdir", "mkdirat", "chmod", "fchmod", "fchmodat",
         "rename", "renameat", "renameat2", "unlink", "unlinkat",
         "write",
