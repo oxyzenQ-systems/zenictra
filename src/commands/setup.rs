@@ -379,7 +379,10 @@ fn probe_rows() -> Vec<Row> {
 pub fn run(check: bool, emit: Option<String>, json: bool) -> i32 {
     if let Some(flag) = emit {
         let Some(section) = Section::from_flag(&flag) else {
-            error(&format!(
+            // By value: error's argument is generic (impl AsRef<str>),
+            // so a borrowed format! is a needless borrow (clippy's
+            // own words).
+            error(format!(
                 "unknown --emit section: {flag} (the vocabulary: {})",
                 Section::NAMES
             ));

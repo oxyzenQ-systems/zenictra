@@ -1386,11 +1386,16 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
 
         # The coalescing shape, observed: the fast phase's writes
         # against the wakes that carried them, the window bounded
-        # by the phase's own writes.
-        if len(down_writes) > 9:
-            fast_writes = down_writes[9:]
+        # by the phase's own writes. The backlog rode AHEAD of the
+        # clean rounds (the pairing's own finding) and the fast
+        # phase rode BEHIND them, so the fast phase's writes are
+        # the writes after the last PAIRED write — by time, never
+        # by index (the index shape was the backlog's own trap).
+        if len(down_writes) > 9 and paired:
+            clean_end = paired[-1][1]["ts"]
+            fast_writes = [w for w in down_writes if w["ts"] > clean_end]
             fast_polls = [p for p in polls
-                          if clean_writes[-1]["ts"] <= p
+                          if clean_end <= p
                           <= fast_writes[-1]["ts"]]
             led.info(
                 "the coalescing shape, observed (never pinned)",
