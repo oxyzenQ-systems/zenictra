@@ -88,6 +88,13 @@ verifier-drift pass — the admission-cost signal made fail-able
 per kernel line and the kernel-side history quoted for real —
 is recorded in
 [audit-night-frontier-Z5.md](audit-night-frontier-Z5.md); the
+witness tax pass — the price the host's own input path pays for
+the tap's presence, measured attached against detached in one
+ABBA window (the pair-spanning w_r estimator, the level
+contrast's exact linear-killing, the far pairing's pure drift
+meter, the planted-tax model caught RED by the real judge) —
+is recorded in
+[audit-night-frontier-Z9.md](audit-night-frontier-Z9.md); the
 estate's depth inventory (landed, deferred, refused for good) lives
 in [INNOVATIONS.md](INNOVATIONS.md); the living laws are
 [RULES.md](RULES.md) and

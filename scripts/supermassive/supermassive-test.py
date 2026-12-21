@@ -108,6 +108,7 @@ from sm_static import battery as static_battery  # noqa: E402
 from sm_storm import battery as storm_battery  # noqa: E402
 from sm_survival import hotplug_battery, suspend_battery  # noqa: E402
 from sm_tap import battery as tap_battery  # noqa: E402
+from sm_witness import battery as witness_battery  # noqa: E402
 
 GUEST_USER = "zed"
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -435,6 +436,18 @@ def full(binary: str, user: str) -> int:
             # half) and restores the engine's contract row on the way
             # out — the render batteries after it ride MASS_CONFIG.
             latency_battery(ledger, binary, user, seat.env_for(), injector)
+            # The witness tax (night-frontier-Z9): the price the
+            # host's own input path pays for the tap being
+            # attached — the fentry dispatch and the in-kernel
+            # filter the host's write(2) on /dev/uinput now
+            # carries — measured as the pair-spanning w_r interval
+            # attached against detached through the product's own
+            # verbs in one ABBA window (the level contrast kills a
+            # linear envelope exactly, the far pairing the pure
+            # drift meter), ending attached per the leave-standing
+            # law: the batteries after it ride the pins it
+            # re-planted.
+            witness_battery(ledger, binary, user, seat.env_for(), injector)
             bubble_battery(ledger, binary, user, runtime_dir, display,
                            "/tmp/zenmass-shots", injector)
             storm_battery(ledger, binary, user, runtime_dir, display, injector)

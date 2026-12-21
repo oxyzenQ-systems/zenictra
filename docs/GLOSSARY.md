@@ -127,8 +127,8 @@ drifts between docs is a bug.
   (VERIFIER_DRIFT_LEDGER.md).
 - **the syscall allowlist** (night-frontier-Z4) — the
   whole-binary economy: each lifecycle verb's syscall spend
-  pinned as a CLOSED SET of names under an unfiltered strace —
-  the pinned core (bpf, the pin plane's files, the config's
+  pinned as a CLOSED SET of names under an unfiltered strace — the
+  pinned core (bpf, the pin plane's files, the config's
   atomic save, the signal bell, the exit lane) red on drift, the
   environment-open categories (the allocator terrain, the futex
   park lane, the socket family) observed as notes, and any name
@@ -136,6 +136,23 @@ drifts between docs is a bug.
   new syscall into a lifecycle verb cannot land silently — the
   LTS drift signal at the binary level. Instruments: the
   allowlist battery (sm_allowlist.py).
+- **the witness tax** (night-frontier-Z9) — the price the host's
+  own input path pays for the tap being attached: the fentry
+  dispatch and the in-kernel filter the host's write(2) on
+  /dev/uinput now carries on every event. Measured as the
+  pair-spanning w_r interval (one press is two writes — the
+  KEY event, then the SYN — both dispatched through
+  input_event(), the very call the tap hooks) attached against
+  detached through the product's own verbs in one ABBA window:
+  the level contrast (the mean of the two attached phase medians
+  minus the mean of the two detached) kills a linear envelope
+  exactly and carries the tax whole; the far pairing differenced
+  against it is the pure drift meter (level minus far = 2R).
+  The gates refuse a negative reading, a past-ceiling reading, a
+  drifting window, and an unstable phase. Instruments: the
+  witness battery (sm_witness.py), the dry-run's planted-tax
+  control (dryrun-witness.py), and the living ledger
+  (WITNESS_TAX_LEDGER.md).
 - **the handover** — the SUDO_USER contract: attach runs as root and
   leaves the pins readable by the invoking user, so `on`/`off`/
   `status` run unprivileged.

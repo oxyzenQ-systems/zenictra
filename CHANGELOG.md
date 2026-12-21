@@ -2754,3 +2754,49 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z9 (2026-12-21) — the witness tax pass
+
+The tap's passivity as physics (no product line moved, no
+version bump):
+
+- the witness tax — the price the host's own input path pays
+  for the tap being attached (the fentry dispatch and the
+  in-kernel filter the host's write(2) on /dev/uinput now
+  carries on every event), measured attached against detached
+  through the product's own verbs in one ABBA window; the
+  estimator is the pair-spanning w_r interval (one press is
+  two writes — the KEY event, then the SYN — both dispatched
+  through input_event(), the very call the tap hooks), named
+  to escape the trap where an interval from the KEY's wire
+  stamp to the write's return cancels the letter write's own
+  tap cost.
+- the design: the level contrast (the mean of the two attached
+  phase medians minus the mean of the two detached) kills a
+  linear envelope exactly; the far pairing differenced against
+  it is the pure drift meter (level minus far = 2R); the gates
+  refuse a negative reading, a past-ceiling reading, a
+  drifting window, and an unstable phase; the stated limit —
+  an envelope curved like the state pattern itself is
+  indistinguishable from a tax by any four-phase contrast — is
+  named in the ledger, never hidden. No player lives in either
+  state (`on` cannot run detached, the lifecycle's own law);
+  the battery clears the lane first, and the dropped-ledger
+  bracket proves the delivery whole.
+- the anti-gimmick proof: the dry-run's kernel-model control
+  plants a +40 us per-press tax on the attached phases of a
+  synthetic window and runs it through the REAL judge against
+  a pin of 0 +- 10 — caught RED on the first run, while the
+  flat model passes green; the ABBA algebra is pinned exact to
+  the microsecond. The dry-run caught its own author once (the
+  far-pairing expectation written T + 2R where the code was
+  right at T - 2R) — the control did exactly what a control
+  is for, recorded in the audit.
+- the walk: two verbs (detach, attach), four phases, ending
+  attached — the leave-standing law; every attach a real load
+  (the plane before it is clear). The pin table ships
+  calibration-open; the first green run's readings are the
+  pins, baked with their provenance in the living ledger.
+- the living ledger: docs/WITNESS_TAX_LEDGER.md; the session
+  record: docs/audit-night-frontier-Z9.md; the claim:
+  CREDIBILITY.md row 29; the law: RULES.md's honesty inventory.
+

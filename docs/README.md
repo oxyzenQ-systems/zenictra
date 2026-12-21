@@ -60,6 +60,20 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-frontier-Z9.md](audit-night-frontier-Z9.md)
+  — the witness tax pass: the tap's passivity as physics — the
+  price the host's own input path pays for the tap being
+  attached (the fentry dispatch and the in-kernel filter the
+  host's write(2) on /dev/uinput now carries), measured as the
+  pair-spanning w_r interval attached against detached through
+  the product's own verbs in one ABBA window: the level
+  contrast kills a linear envelope exactly, the far pairing is
+  the pure drift meter (level minus far = 2R), the gates
+  refuse a negative reading, a past-ceiling reading, a
+  drifting window, and an unstable phase, and the
+  planted-tax model was caught RED by the real judge on the
+  first dry-run run. The living ledger:
+  [WITNESS_TAX_LEDGER.md](WITNESS_TAX_LEDGER.md). Before it:
   [audit-night-frontier-Z8.md](audit-night-frontier-Z8.md)
   — the setup ledger: `zenictra setup` prints the recipe, never
   applies it — the canonical udev rule and the three systemd

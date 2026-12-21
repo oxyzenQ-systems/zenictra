@@ -1,0 +1,103 @@
+<!--
+  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+  A LIVING DOC: the pin table moves with every measured push; the
+  discipline for each entry is in RULES.md. Nothing below is a
+  guess — every number is a measured live reading named with its
+  seat, or it is not here.
+-->
+# The witness tax ledger (night-frontier-Z9)
+
+The estate publishes the price of the tap's own presence on
+every seat, every push: the cost the HOST'S OWN INPUT PATH pays
+for the witness being attached — the fentry dispatch and the
+in-kernel filter the host's write(2) on /dev/uinput now carries
+on every event. The same injector, the same node, the same
+estimator, the same window: attached against detached, through
+the product's own verbs, the difference is the tax. This ledger
+carries the pins, their provenance, and the honest shapes the
+battery refuses to pin.
+
+## The estimator, and the trap it escapes
+
+One press is two writes (the KEY event, then the SYN), both
+dispatched through `input_event()` — the very call the fentry
+tap hooks. The measured quantity w_r is the monotonic interval
+spanning the whole pair: from immediately before
+`injector.press()` to immediately after it returns. The trap,
+named: an interval from the KEY's wire stamp to the write's
+return CANCELS the letter write's own tap cost (the dispatch
+delays the stamp and the return equally — the filter's heaviest
+work, the letter lane, vanishes from the difference); an
+interval after the pair's return sees only the SYN's lane. Only
+the pair-spanning interval carries the WHOLE presence: both
+dispatches' cost, plus the kernel's handler work, plus the
+interpreter's path between the two writes — and that last part
+is constant across states (userspace never feels the tap), so
+the A/B difference kills it by construction.
+
+## The design
+
+- **ABBA**: attached at phases 1 and 4, detached at 2 and 3.
+  The row of record is the LEVEL CONTRAST — the mean of the two
+  attached phase medians minus the mean of the two detached —
+  which kills a LINEAR envelope exactly (both means sit at the
+  window's temporal center; a clock slew, a thermal ramp, a
+  load ramp cancels) and carries the tax whole. The post-verb
+  phases fall one per side, so a verb-settling transient
+  cancels too.
+- **The far control**: phase 1's median minus phase 3's. Under
+  a linear envelope it reads the tax minus the doubled drift
+  (T - 2R); differenced against the level contrast it cancels
+  the tax exactly and reads the doubled drift alone (2R) — the
+  pure drift meter, blind to the tax and to any curved
+  envelope. The control refuses publication when the meter
+  exceeds its band (25 us): a fast-moving envelope is less
+  likely to stay inside the linear family the contrast kills
+  exactly.
+- **No player in either state, stated**: `on` cannot run
+  detached (the lifecycle requires the attach), so a
+  player-carrying A/B is not this product's shape. The battery
+  clears the lane first (an idempotent `off`) and measures the
+  tap's cost on the host's input path with the ring unconsumed;
+  the consumer's wakeup cost is the Z6 wake slice's territory.
+- **The stated limit**: an envelope curved like the state
+  pattern itself (edges high, middle low — the quadratic family
+  over a four-phase window) is indistinguishable from a tax by
+  ANY four-phase contrast; no arrangement of four phases
+  separates a linear leak from a quadratic leak (the eigenmath
+  of four points permits one or the other, never both). The
+  instrument names the shape it cannot kill; the stability row
+  gates the within-phase envelope, the far control gates the
+  linear drift, and the bake has its own honesty gate: a day
+  whose readings disagree does not bake.
+
+## The pin table
+
+The battery (scripts/supermassive/sm_witness.py) judges the
+level contrast against a uname-keyed pin per kernel line. The
+pins, each with its provenance:
+
+| Line | Tax | Band | Provenance |
+| --- | --- | --- | --- |
+| — | — | — | calibration-open day one: the table is empty; the first green run's logged readings (the day's readings lines in the supermassive and e2e logs) are the pins, baked with their provenance. Until then every leg publishes its readings and passes honestly. |
+
+A kernel line absent from a non-empty table is a red row of its
+own (the forcing row, the Z5 law) — a new LTS cannot land
+silently. A pin is always a measured reading from a green run,
+never a widened band.
+
+## What the row's gates refuse, stated
+
+- **A negative tax** — an instrument artifact, never physics;
+  the tap cannot make the host's path faster. Refused, named.
+- **A reading past the sanity ceiling** (150 us) — a real
+  finding this size is named for the owner's eye, never
+  published as a pin.
+- **A window whose linear drift meter exceeds its band** — the
+  seat's envelope ramped across the window; the environment's
+  own finding, named, the row refuses to ride it.
+- **A phase whose round medians swing past the stability band**
+  (250 us) — the precondition the tax row refuses to ride
+  without.

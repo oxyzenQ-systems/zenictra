@@ -24,6 +24,79 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z9 (2026-12-21) — the witness tax pass
+
+The tap's passivity as physics, the estate's one licensing
+claim that still rode architecture: the price the HOST'S OWN
+INPUT PATH pays for the witness being attached — the fentry
+dispatch and the in-kernel filter the host's write(2) on
+/dev/uinput now carries on every event — measured attached
+against detached, the difference is the tax. No product line
+moved — a battery, a dry-run, and a living ledger only:
+
+1. **The estimator, and the trap it escapes** (named before any
+   red taught it): one press is two writes (the KEY event, then
+   the SYN), both dispatched through `input_event()` — the very
+   call the fentry tap hooks. w_r is the monotonic interval
+   spanning the whole pair, from immediately before
+   `injector.press()` to immediately after it returns. An
+   interval from the KEY's wire stamp to the write's return
+   CANCELS the letter write's own tap cost (the dispatch delays
+   the stamp and the return equally — the filter's heaviest
+   work vanishes from the difference); only the pair-spanning
+   interval carries the WHOLE presence. The interpreter's path
+   between the two writes is constant across states (userspace
+   never feels the tap), so the A/B difference kills it by
+   construction.
+2. **ABBA** (the Z6 lesson made structural): attached at phases
+   1 and 4, detached at 2 and 3. The row of record is the LEVEL
+   CONTRAST — the mean of the two attached phase medians minus
+   the mean of the two detached — which kills a LINEAR envelope
+   exactly (both means sit at the window's temporal center; a
+   clock slew, a thermal ramp, a load ramp cancels) and carries
+   the tax whole. The far pairing (phase 1 minus phase 3) reads
+   T - 2R under a linear envelope; differenced against the
+   level contrast it cancels the tax exactly and reads the
+   doubled drift alone (2R) — the pure drift meter, refusing
+   publication past its band.
+3. **The honest scoping, stated**: NO PLAYER lives in either
+   state — `on` cannot run detached (the lifecycle requires the
+   attach), so a player-carrying A/B is not this product's
+   shape; the battery clears the lane first (an idempotent
+   `off`), the consumer's wakeup cost stays the Z6 wake slice's
+   territory, and the letters ride the ring's capacity by
+   construction (180 per attached phase against the 2730
+   arithmetic, the dropped-ledger bracket proving the delivery
+   whole).
+4. **The kernel-model control, the battery's own proof of
+   honesty**: a synthetic window carrying a planted +40 us
+   per-press tax on the attached phases, run through the REAL
+   judge against a pin of 0 +- 10 — caught RED on the first
+   dry-run run, while the flat model passes green; a battery
+   that cannot catch a planted tax is a gimmick, and this one
+   refused to be. The ABBA algebra is pinned exact to the
+   microsecond (the level contrast kills a planted ramp at
+   exactly 0; the far pairing reads T - 2R in every model; the
+   drift meter identity level minus far = 2R holds at 12
+   exactly).
+5. **The stated limit** (the honesty law, before any red
+   teaches it): an envelope curved like the state pattern
+   itself — the quadratic family over a four-phase window — is
+   indistinguishable from a tax by ANY four-phase contrast (the
+   eigenmath of four points permits killing the linear or the
+   quadratic leak, never both). The instrument names the shape
+   it cannot kill; the stability row gates the within-phase
+   envelope, the far control gates the linear drift, and the
+   bake has its own honesty gate: a day whose readings disagree
+   does not bake.
+
+Instruments: the witness battery (scripts/supermassive/
+sm_witness.py, riding the supermassive full lane and every
+full-battery KVM leg), the local dry-run's controls
+(scripts/dev/dryrun-witness.py), and the living ledger
+([WITNESS_TAX_LEDGER.md](WITNESS_TAX_LEDGER.md)). Full session
+record: [audit-night-frontier-Z9.md](audit-night-frontier-Z9.md).
+
 ### night-frontier-Z8 (2026-12-21) — the setup ledger: `zenictra setup`, the recipe printed, never applied
 
 The owner's opsec call, landed as a verb: the canonical udev rule

@@ -131,7 +131,12 @@ The locked decisions every milestone builds against:
   the 500-key storm with its zero-drop arithmetic and the drain
   knee (the consumer's sustained drain floor measured live per
   kernel line, the paced ladder holding the delivery whole,
-  night-frontier-Z7), render metrics, idle, static,
+  night-frontier-Z7), the witness tax of the tap's presence (the
+  cost the host's own input path pays for the tap being
+  attached, measured attached against detached in one ABBA
+  window through the product's own verbs, the level contrast
+  killing a linear envelope exactly, the far pairing the pure
+  drift meter, night-frontier-Z9), render metrics, idle, static,
   repro, BTF — the MASS-VERDICT sentinel), and `proof/` (the python proof battery: tap lifecycle,
   floating window, latency — the no-claims-without-proof lane).
 - `docs/` — the law and the records: the kernel compatibility law,
@@ -520,7 +525,17 @@ bubble render metrics, the
 (night-frontier-Z7: the consumer's sustained drain floor measured
 live from the storm's own letter stream, pinned per kernel line
 with a band, and the paced ladder at 40/80/160 keys/s holding
-the delivery whole with the dropped ledger flat), the idle
+the delivery whole with the dropped ledger flat), the witness
+tax of the tap's presence (night-frontier-Z9: the cost the
+host's own input path pays for the tap being attached — the
+fentry dispatch and the in-kernel filter the host's write(2) on
+/dev/uinput now carries — measured as the pair-spanning w_r
+interval attached against detached through the product's own
+verbs in one ABBA window, the level contrast killing a linear
+envelope exactly, the far pairing the pure drift meter, and
+the planted-tax model caught RED by the real judge; the pin
+table calibration-open until the first green run's readings
+are baked), the idle
 witness, the
 static and repro and BTF
 batteries (supermassive.yml); the KVM kernel matrix — the full
