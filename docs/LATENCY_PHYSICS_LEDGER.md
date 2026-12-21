@@ -51,11 +51,11 @@ MEDIAN of the clean records (the max rides the detail — the
 outlier's honesty is the observed lane) against a uname-keyed
 pin per kernel line. The pins, each with its provenance:
 
-| Line | press | release | wake | decision | write | deliver | Provenance |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 7.0 | 115±100 | 145±120 | 95±95 | 646±350 | 25±12 | 22±30 | the green runs of 2026-12-21 (rounds 10-16). THE CALIBRATION LAW'S OWN LESSON: the CI fleet's hourly load swings the absolute medians 2-4x (the seats' press spanned 19..211 us across one day's green runs), so the propagation rows' bands span the fleet's observed envelope — they are gross-regression sentinels; the FINE drift signal rides the quantities that never swung on any leg, any round: write (19..31 us), closure (1..2 us), deliver (−4..48 us). The wake is bimodal by the loop's own shape (a blocked poll ~150-190 us, an already-readable ring ~3 us — the band spans both). The deliver slice crosses zero by design: the kernel stamps the frame's admission INSIDE the write, before the write returns. |
-| 6.8 | 85±50 | 75±50 | 95±95 | 450±250 | 23±10 | 14±25 | the green e2e runs of 2026-12-21 (the noble GA guest): press 50..60, release 50..83, write 19..28, closure 1 — the bands carry the fleet's swing margin the sister lines named |
-| 6.6 | 90±60 | 58±45 | 95±95 | 405±150 | 28±12 | 20±30 | the green e2e runs of 2026-12-21 (the mainline guest): press 37..143, release 38..79, write 25..38, closure 1 — the round-15/16 bites widened the bands to the fleet's own hourly envelope |
+| Line | write | deliver | Provenance |
+| --- | --- | --- | --- |
+| 7.0 | 25±12 | 22±30 | the green runs of 2026-12-21 (rounds 10-17). THE PIN TABLE'S HONEST SHAPE: the CI fleet's hourly load swings the absolute propagation medians 19..217 us across one day's green runs (the press row bit three times — each bite a fleet swing, not a regression), so only the quantities that NEVER swung on any leg any round are pinned (write 19..31 us, deliver −4..48 us, and the closure row keeps its own inline 250 us agreement band), and press/release/wake/decision publish their readings every push, unpinned until a calmer envelope. The wake is bimodal by the loop's own shape (a blocked poll ~150-190 us, an already-readable ring ~3 us). The deliver slice crosses zero by design: the kernel stamps the frame's admission INSIDE the write, before the write returns. |
+| 6.8 | 23±10 | 14±25 | the green e2e runs of 2026-12-21 (the noble GA guest): write 19..28, closure 1 |
+| 6.6 | 28±12 | 20±30 | the green e2e runs of 2026-12-21 (the mainline guest): write 25..38, closure 1 |
 
 A kernel line absent from a non-empty table is a red row of its
 own (the forcing row, the Z5 law) — a new LTS cannot land

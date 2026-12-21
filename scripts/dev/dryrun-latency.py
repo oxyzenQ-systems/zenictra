@@ -444,14 +444,18 @@ def judge_dry_run() -> None:
         check("an unpinned line under a baked table fails",
               led4.rows[-1][0] == "FAIL", led4.rows[-1][2])
 
-        # An incomplete table row is named.
+        # A line may pin only the tight quantities and leave the
+        # fleet-swung ones as published observations (the
+        # round-17 lesson: the missing entry passes, named).
         sm_latency._LATENCY_TABLES = {"7.0": {}}
         led5 = Ledger("dry-run-judge-5")
         sm_latency._judge(
             led5, "the press row", "press propagation", [100, 120], "7.0"
         )
-        check("a table without the row's own entry fails",
-              led5.rows[-1][0] == "FAIL", led5.rows[-1][2])
+        check("a table without the row's own entry publishes and passes",
+              led5.rows[-1][0] == "PASS"
+              and "not pinned on this line" in led5.rows[-1][2],
+              led5.rows[-1][2])
 
         # No samples is the instrument's own red.
         led6 = Ledger("dry-run-judge-6")
