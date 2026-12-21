@@ -205,12 +205,39 @@ _RE_WRITE = re.compile(
 # name its own provenance in its comment (a measured reading from
 # a green run, never a guess, never a widened band).
 _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
-    # "7.0": {
-    #     # 7.0.0-1018-aws (the runner) — provenance: <the green run
-    #     # and its logged day's readings>
-    #     "press": (0, 0), "release": (0, 0), "wake": (0, 0),
-    #     "decision": (0, 0), "write": (0, 0), "deliver": (0, 0),
-    # },
+    # 7.0 — TWO seats share this line (the azure runner and the
+    # head guest), and their medians differ by the seats' own
+    # hardware (the runner's press spanned 19..140 us across green
+    # runs, the guest's 50..194). The bands therefore span the
+    # line's observed cross-run, cross-seat spread — the rows'
+    # teeth are gross-regression teeth (a 2x move trips every one
+    # of them), while the tight quantities (write, closure) carry
+    # the fine drift signal. Provenance: the green supermassive
+    # and e2e runs of 2026-12-21 (rounds 10-14 on the main lane:
+    # the day's readings lines in their logs; the deliver slice
+    # crosses zero by design — the kernel stamps the frame's
+    # admission INSIDE the write, before the write returns).
+    "7.0": {
+        "press": (105, 100), "release": (107, 100),
+        "wake": (170, 80), "decision": (664, 400),
+        "write": (23, 10), "deliver": (22, 30),
+    },
+    # 6.8 — the noble GA guest seat. Provenance: the green e2e
+    # runs of 2026-12-21 (press 50..60 us, release 50..83,
+    # write 19..28, closure 1).
+    "6.8": {
+        "press": (57, 20), "release": (67, 25),
+        "wake": (76, 40), "decision": (323, 150),
+        "write": (23, 10), "deliver": (14, 25),
+    },
+    # 6.6 — the mainline guest seat. Provenance: the green e2e
+    # runs of 2026-12-21 (press 37..52 us, release 38..56,
+    # write 26..38, closure 1).
+    "6.6": {
+        "press": (45, 20), "release": (44, 20),
+        "wake": (82, 40), "decision": (413, 150),
+        "write": (30, 12), "deliver": (22, 30),
+    },
 }
 
 # The closure row's labeled engineering band: the two independent

@@ -72,13 +72,20 @@ _KNEE_DRAIN_WINDOW_S = 75.0
 
 # The knee pin table, uname-keyed by kernel line: the DRAIN FLOOR
 # (whole keys per second) the leg's consumer sustained through the
-# saturated storm window, with a band. Day one: the table is EMPTY
-# (the calibration law — the first green run's logged reading is
-# the pin, baked with its provenance; a table that carries any pin
-# but not this line is the forcing row's red; the pin is always a
-# measured reading, never a wish).
+# saturated storm window, with a band. Baked from the green runs
+# of 2026-12-21 (rounds 10-14 on the main lane — the day's
+# readings lines in their logs): every leg's storm-shape rate rode
+# 266..270 keys/s (the no-tail shape — the storm's random keys
+# are mostly non-bubble letters, so the floor reads the
+# whole-shape letter rate, the semantics the ledger names); the
+# band is the observed cross-run spread, and every leg publishes
+# its own reading each push. A table that carries any pin but not
+# this line is the forcing row's red; a pin is always a measured
+# reading, never a wish.
 _KNEE_TABLES: dict[str, tuple[int, int]] = {
-    # "7.0": (22, 8),  # provenance: <the green run and its log>
+    "7.0": (269, 15),   # the azure runner and the head guest
+    "6.8": (268, 15),   # the noble GA guest
+    "6.6": (269, 15),   # the mainline guest
 }
 
 # The zero-drop law's own numbers, read from the tap's source of truth

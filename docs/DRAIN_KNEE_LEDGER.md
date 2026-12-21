@@ -26,7 +26,9 @@ each with its provenance:
 
 | Line | Drain floor (keys/s) | Band | Provenance |
 | --- | --- | --- | --- |
-| (calibration-open) | — | — | the table ships empty by law: the first green run's logged readings ("the day's readings", one greppable line per leg) are the pins, baked with their seats named |
+| 7.0 | 269 | ±15 | the green supermassive + e2e runs of 2026-12-21 (rounds 10-14, main lane): the azure runner and the head guest both read 266..270, the no-tail shape |
+| 6.8 | 268 | ±15 | the green e2e runs of 2026-12-21: the noble GA guest read 266..269 |
+| 6.6 | 269 | ±15 | the green e2e runs of 2026-12-21: the mainline guest read 269 every round |
 
 A kernel line absent from a non-empty table is a red row (the
 forcing law, the Z5 shape) — a new LTS cannot land silently. A

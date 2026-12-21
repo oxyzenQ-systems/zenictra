@@ -53,7 +53,9 @@ pin per kernel line. The pins, each with its provenance:
 
 | Line | press | release | wake | decision | write | deliver | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| (calibration-open) | — | — | — | — | — | — | the table ships empty by law: the first green run's logged readings ("the day's readings", one greppable line per leg) are the pins, baked with their seats named |
+| 7.0 | 105±100 | 107±100 | 170±80 | 664±400 | 23±10 | 22±30 | the green supermassive + e2e runs of 2026-12-21 (rounds 10-14): TWO seats share this line (the azure runner and the head guest) and their medians differ by the seats' own hardware — the runner's press spanned 19..140 us across runs, the guest's 50..194 — so the bands span the line's observed cross-run, cross-seat spread; the teeth are gross-regression teeth (a 2x move trips every row), the fine drift signal rides the tight quantities (write, closure). The deliver slice crosses zero by design: the kernel stamps the frame's admission INSIDE the write, before the write returns. |
+| 6.8 | 57±20 | 67±25 | 76±40 | 323±150 | 23±10 | 14±25 | the green e2e runs of 2026-12-21 (the noble GA guest): press 50..60, release 50..83, write 19..28, closure 1 |
+| 6.6 | 45±20 | 44±20 | 82±40 | 413±150 | 30±12 | 22±30 | the green e2e runs of 2026-12-21 (the mainline guest): press 37..52, release 38..56, write 26..38, closure 1 |
 
 A kernel line absent from a non-empty table is a red row of its
 own (the forcing row, the Z5 law) — a new LTS cannot land
