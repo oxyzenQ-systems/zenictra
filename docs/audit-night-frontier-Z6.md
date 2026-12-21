@@ -168,6 +168,18 @@ this fix — the polluted wake/decision readings were never
 pinned; press, release, write, and closure were pairing-clean
 all along.
 
+And the readings of the pairing-fix run themselves named the
+layer beneath: the -tt stamps are the syscalls' ENTRY moments,
+not their returns (the poll ENTERS at the previous round's loop
+end and blocks through the clean gap — a return-stamp
+assumption reads the wake as -500 ms). The poll's own wake is
+its entry plus its block duration (-T, already traced), the
+write's entry is its bare stamp, its return the stamp plus the
+duration — and every segment formula now carries the tracer's
+own semantics. The dry-run pins both laws (the (entry,
+duration) poll tuples, the entry-half never counted, and the
+segment arithmetic under the entry-stamp truth).
+
 ## The root cause, and the wire's own second lesson
 
 The kernel's key-state law above fixed the keydown (the fifth

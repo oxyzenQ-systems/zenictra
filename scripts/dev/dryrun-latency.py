@@ -130,7 +130,7 @@ def _synthetic_trace() -> str:
         "10:00:00.000006 4242 ioctl(5</dev/uinput>, UI_SET_KEYBIT, BTN_TOUCH) = 0",
         "10:00:00.000007 4242 ioctl(5</dev/uinput>, UI_DEV_CREATE, 0) = 0",
         "10:00:00.100000 4242 write(5</dev/uinput>, \"\\0\"..., 1116) = 1116",
-        "10:00:01.000000 4242 poll([{fd=3, events=POLLIN}, {fd=8, events=POLLIN}], 2, -1) = 1 ([{fd=3, revents=POLLIN}])",
+        "10:00:01.000000 4242 poll([{fd=3, events=POLLIN}, {fd=8, events=POLLIN}], 2, -1) = 1 ([{fd=3, revents=POLLIN}]) <0.000500>",
         "10:00:01.000500 4242 write(5</dev/uinput>, \"\\x03...\", 144) = 144 <0.000120>",
         "10:00:01.050000 4242 clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, ...) = 0 <0.040100>",
         "10:00:01.050200 4242 poll([{fd=3, events=POLLIN}, {fd=8, events=POLLIN}], 2, -1 <unfinished ...>",
@@ -159,11 +159,16 @@ def parser_dry_run() -> None:
     check("the touch fd is the ABS_MT speaker, not the pointer",
           facts["touch_fd"] == 5, f"touch_fd={facts['touch_fd']}")
     check(
-        "both poll returns counted, the entry half never",
+        "both poll entries carried with their durations, the entry half never",
         len(facts["polls"]) == 2
         and facts["polls"] == [
-            10 * 3600 * 1_000_000 + 1_000_000,
-            10 * 3600 * 1_000_000 + 1_090_100,
+            # (the ENTRY stamp, the block's own duration): the -tt
+            # stamp is the syscall's entry moment (the eleventh
+            # round's finding) — the wake is the entry plus the
+            # duration, and the unfinished/resumed pair's entry half
+            # never counts.
+            (10 * 3600 * 1_000_000 + 1_000_000, 500),
+            (10 * 3600 * 1_000_000 + 1_090_100, 39_900),
         ],
         str(facts["polls"]),
     )
@@ -195,7 +200,9 @@ def parser_negative_dry_run() -> None:
          setup + "10:00:01.000500 1 write(5</dev/uinput>, \"x\", 144) = 144 <0.000031>\n",
          "no completed poll return"),
         ("no down-frame write",
-         setup + "10:00:01.000100 1 poll([{fd=3}], 1, -1) = 1\n",
+         # The poll carries a duration (the -T lane) so the parse
+         # passes the polls gate and refuses at the missing write.
+         setup + "10:00:01.000100 1 poll([{fd=3}], 1, -1) = 1 <0.000400>\n",
          "no down-frame write"),
         ("a partial write on the device fd",
          setup + "10:00:01.000100 1 poll([{fd=3}], 1, -1) = 1\n"
@@ -470,10 +477,16 @@ def segment_dry_run() -> None:
     rec.c0_rt, rec.c0_mono = 100_001_600, 51_500
     rec.t_key = 50_050       # the kernel's stamp, inside the bracket
     rec.t_frame = 51_600     # the down frame, inside the collect
-    # The straced middle: the poll returned at rt 100_001_000, the
-    # down write exited at rt 100_001_500 lasting 120 us.
-    poll = 100_001_000
-    write_ts, write_dur = 100_001_500, 120
+    # The straced middle, in the tracer's own semantics: the -tt
+    # stamps are the syscalls' ENTRY moments (the eleventh round's
+    # finding — the wake read -500 ms under a return-stamp
+    # assumption, the poll's entry riding the previous round's
+    # loop end), so the poll ENTERED at rt 100_000_900 and blocked
+    # for 100 us (its wake — the record's arrival — is the entry
+    # plus the block: rt 100_001_000), and the down write ENTERED
+    # at rt 100_001_380 taking 120 us (its return: rt 100_001_500).
+    poll_entry, poll_dur = 100_000_900, 100
+    write_entry, write_dur = 100_001_380, 120
 
     off_press = rec.off_press
     check("the press offset averages its bracket",
@@ -483,9 +496,9 @@ def segment_dry_run() -> None:
           rec.local_drift == abs((100_000_700 - 50_200)
                                  - (100_000_500 - 50_000)),
           str(rec.local_drift))
-    wake = poll - rec.off_press - rec.t_key
-    decision = (write_ts - write_dur) - poll
-    deliver = rec.t_frame - (write_ts - rec.off_collect)
+    wake = (poll_entry + poll_dur) - rec.off_press - rec.t_key
+    decision = write_entry - (poll_entry + poll_dur)
+    deliver = rec.t_frame - (write_entry + write_dur - rec.off_collect)
     check("the wake slice is the positive kernel half",
           wake == 450, f"wake={wake}")
     check("the decision slice is the same-log difference",

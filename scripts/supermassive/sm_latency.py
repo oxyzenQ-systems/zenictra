@@ -781,8 +781,16 @@ def _parse_trace(path: str, rt_now_us: int) -> tuple[dict | None, str]:
             # the return.
             continue
         if _RE_POLL.match(line):
-            if stamps[idx] is not None:
-                polls.append(stamps[idx])
+            if stamps[idx] is not None and durs[idx] is not None:
+                # The poll's own (ENTRY stamp, duration) pair: the
+                # -tt stamp is the moment the syscall was ENTERED
+                # (the eleventh round's own finding — the wake
+                # read -500 ms under a return-stamp assumption:
+                # the poll entered at the previous round's loop
+                # end and blocked through the clean gap), so the
+                # WAKE moment — when the record arrived — is the
+                # entry plus the block's own duration.
+                polls.append((stamps[idx], durs[idx]))
             continue
         m = _RE_WRITE.match(line)
         if m is None or int(m.group(1)) != touch_fd:
@@ -839,7 +847,10 @@ def _pair_writes(records: list, down_writes: list[dict],
     for rec in records:
         anchor_rt = rec.t_key + rec.off_press
         while cursor < len(down_writes) and (
-            down_writes[cursor]["ts"] - down_writes[cursor]["dur"]
+            # The -tt stamp is the syscall's ENTRY moment (the
+            # eleventh round's finding) — and a write cannot
+            # precede the record that caused it.
+            down_writes[cursor]["ts"]
             < anchor_rt - tol_us
         ):
             cursor += 1
@@ -1308,8 +1319,13 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
         closure_samples: list[int] = []
         straced_press: list[int] = []
         for rec, w in paired:
-            entry = w["ts"] - w["dur"]
-            prior = [p for p in polls if p <= entry]
+            entry = w["ts"]
+            # The poll that carried this record: the LAST poll
+            # ENTERED before the write's entry (the single-threaded
+            # loop: poll, record, write), woken at its entry plus
+            # its own block duration — the -tt stamps are ENTRY
+            # moments (the eleventh round's finding).
+            prior = [p for p in polls if p[0] <= entry]
             if not prior:
                 led.fail_row(
                     "the chain pairs every clean write with its wake",
@@ -1317,16 +1333,19 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
                     "pairing broke, the decomposition rows refuse to run",
                 )
                 return
-            poll = prior[-1]
-            wake_samples.append(poll - rec.off_press - rec.t_key)
-            decision_samples.append(entry - poll)
+            poll_entry, poll_dur = prior[-1]
+            poll_wake = poll_entry + poll_dur
+            wake_samples.append(poll_wake - rec.off_press - rec.t_key)
+            decision_samples.append(entry - poll_wake)
             write_samples.append(w["dur"])
-            # The deliver slice rides the write's RETURN, not its
-            # entry: the frame's admission names the moment the
-            # kernel took the whole frame, and the write's own
-            # cost is its own slice (pinned separately) — never
+            # The deliver slice rides the write's RETURN (the entry
+            # stamp plus the write's own duration): the frame's
+            # admission names the moment the kernel took the whole
+            # frame, and the write's cost is its own slice — never
             # counted twice.
-            deliver_samples.append(rec.t_frame - (w["ts"] - rec.off_collect))
+            deliver_samples.append(
+                rec.t_frame - (w["ts"] + w["dur"] - rec.off_collect)
+            )
             closure_samples.append(abs(rec.off_press - rec.off_collect))
             straced_press.append(rec.t_frame - rec.t_key)
 
@@ -1394,9 +1413,11 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
         if len(down_writes) > 9 and paired:
             clean_end = paired[-1][1]["ts"]
             fast_writes = [w for w in down_writes if w["ts"] > clean_end]
+            # The fast phase's wakes: the poll RETURNS (entry plus
+            # the block's own duration) inside the phase's window.
             fast_polls = [p for p in polls
-                          if clean_end <= p
-                          <= fast_writes[-1]["ts"]]
+                          if clean_end <= p[0] + p[1]
+                          <= fast_writes[-1]["ts"] + fast_writes[-1]["dur"]]
             led.info(
                 "the coalescing shape, observed (never pinned)",
                 f"the 100 ms fast phase landed {len(fast_writes)} down "
