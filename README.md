@@ -124,7 +124,10 @@ The locked decisions every milestone builds against:
   (night-frontier-Z4), the verifier-admission drift table
   (the admission cost pinned per kernel line with tight bands
   and a forcing row for unpinned lines,
-  night-frontier-Z5), the
+  night-frontier-Z5), the latency physics of one press
+  (the propagation chain kernel-stamped at both ends, decomposed
+  hop by hop — the wake, the decision, the write cost, the
+  deliver slice — and pinned per kernel line, night-frontier-Z6), the
   zero-drop arithmetic on the storm, render metrics, idle, static,
   repro, BTF — the MASS-VERDICT sentinel), and `proof/` (the python proof battery: tap lifecycle,
   floating window, latency — the no-claims-without-proof lane).
@@ -489,7 +492,14 @@ night-frontier-Z4), the verifier-admission drift table
 (the admission cost pinned per kernel line, drift between
 pushes red the push it moves, an unpinned line red as its own
 forcing row — the LTS bump named in the ledger before a user
-meets it, night-frontier-Z5), the
+meets it, night-frontier-Z5), the latency physics of one press
+(night-frontier-Z6: the propagation chain measured in the input
+core's own clock at both ends — the injected keydown's stamp to
+the touchscreen down frame's stamp — and, under the straced
+twin, the wake, the decision, the write cost, and the deliver
+slices, each pinned per kernel line with the domain witness and
+the closure row; the pin table calibration-open until the first
+green run's readings are baked), the
 bubble render metrics, the
 500-key storm with its zero-drop arithmetic, the idle witness, the
 static and repro and BTF

@@ -24,6 +24,58 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z6 (2026-12-21) — the latency physics pass
+
+The owner approved the depth consultation's chosen row: the
+propagation chain between the two endpoints the estate's rows
+already measured, decomposed into fail-able per-kernel-line
+instruments. No product line moved — a battery, a dry-run, and
+a living ledger only:
+
+1. **The kernel-stamped propagation** (every seat) — the press
+   chain from the input core's own stamp on the injected
+   keydown (the moment `input_event()` ran — the very call the
+   fentry tap hooks) to its own stamp on the touchscreen's down
+   frame: one clock, both ends, no tracer in the pinned window.
+   The release half rides the same arithmetic on a hold bubble's
+   keyup-to-lift. Pinned per kernel line, the Z5 table shape.
+2. **The decomposition** (every seat, the straced twin window) —
+   the wake slice (the kernel's half), the decision slice (the
+   player's userspace work, a same-log difference), the write
+   cost (the kernel's own measured duration), and the deliver
+   slice — each an independently measured difference of
+   independently measured moments, each pinned per kernel line,
+   each red the push it drifts.
+3. **The two witnesses that license the arithmetic** — the
+   domain witness (every keyboard stamp inside the battery's
+   own monotonic bracket: the empirical proof the input core
+   stamps ride the monotonic clock, red the day a kernel line
+   changes it) and the closure row (the two independently
+   sampled bridge offsets' agreement inside a labeled 250 us
+   engineering band — the fail-able form of the chain's sum).
+4. **The refusal the battery is proudest of, stated**: the
+   naive sum identity is ALGEBRAICALLY TAUTOLOGICAL (the middle
+   segments telescope; any pairing closes to zero by
+   construction) — an instrument that cannot fail is theater,
+   and it is refused the way the loom lane was refused. The
+   tracer's own cost is the A/B observation, published never
+   pinned; the compositor's wake pattern stays the Z2 note it
+   always was; the coalescing shape is observed only.
+5. **The pin table ships calibration-open by law** (the RRC
+   discipline): the first green run's logged readings — the
+   day's readings line, one greppable line per leg — are the
+   pins, baked with their provenance; from that push an
+   unpinned line is red as its own forcing row.
+
+Instruments: the latency battery
+(scripts/supermassive/sm_latency.py, riding the supermassive
+full lane on the runner and every full-battery KVM leg), the
+local dry-run's 33 controls (scripts/dev/dryrun-latency.py),
+and the living ledger
+([LATENCY_PHYSICS_LEDGER.md](LATENCY_PHYSICS_LEDGER.md)). Full
+session record:
+[audit-night-frontier-Z6.md](audit-night-frontier-Z6.md).
+
 ### night-frontier-Z5 (2026-12-21) — the verifier-drift pass
 
 The sharp skill's first row: the Z2 drift signal made FAIL-able,

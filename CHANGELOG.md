@@ -2056,6 +2056,69 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z6 (2026-12-21) — the latency physics pass: the propagation chain kernel-stamped at both ends, decomposed hop by hop, pinned per kernel line
+
+The owner approved the depth consultation's chosen row; landed
+as a battery, a dry-run, and a living ledger; no product line
+moved:
+
+- The latency battery (scripts/supermassive/sm_latency.py): two
+  windows over one paced ladder (the engine's own MASS row plus
+  one hold bubble, planted for the battery's own player and
+  restored on every exit path). The untraced window carries the
+  PINNED propagation rows — the press chain from the input
+  core's own stamp on the injected keydown (the moment
+  input_event() ran, the very call the fentry tap hooks) to its
+  own stamp on the touchscreen's down frame, one clock both
+  ends, and the hold bubble's keyup-to-lift release half. The
+  straced twin window (the economy lane's trace set plus -tt
+  and -T) carries the decomposition: the wake slice, the
+  decision slice (a same-log difference), the write cost (the
+  kernel's own measured duration), and the deliver slice — each
+  an independently measured difference of independently measured
+  moments, each pinned per kernel line, each red the push it
+  drifts. The pin table ships calibration-open by law (the RRC
+  discipline): the first green run's logged readings — the day's
+  readings line, one greppable line per leg — are the pins,
+  baked with their provenance; from that push an unpinned line
+  is red as its own forcing row.
+- The two witnesses that license the arithmetic: the domain
+  witness (every keyboard stamp inside the battery's own
+  monotonic bracket — the input core's stamps proven monotonic
+  by inclusion, red the day a kernel line changes its stamping
+  clock) and the closure row (the two independently sampled
+  bridge offsets' agreement inside a labeled 250 us engineering
+  band; a mid-window clock step is the environment's own
+  finding, named red).
+- The refusal the battery is proudest of, stated: the naive sum
+  identity (wake + decision + write + deliver reconstructed
+  against the endpoints) is algebraically tautological — the
+  middle segments telescope, any pairing closes to zero by
+  construction — an instrument that cannot fail is theater, and
+  it is refused the way the loom lane was refused. The tracer's
+  own cost is the published A/B observation, never a pin; the
+  compositor's wake pattern stays the Z2 note it always was;
+  the 100 ms fast phase's coalescing shape is observed only.
+- The local dry-run (scripts/dev/dryrun-latency.py): 33
+  controls, the Z3/Z4 discipline — the strace line splitter over
+  every spelling (the plain line, the interleaved
+  unfinished/resumed pair, the tracer's markers, the midnight
+  wrap), the trace parser over a synthetic log (the touch fd's
+  discovery, the frame writes, every named refusal), the frame
+  discriminators over a synthetic wire, the domain witness's
+  inclusion law, the band judge's every verdict shape, and the
+  segment arithmetic against hand-computed expectations — all
+  green before the push, every negative control red as
+  designed.
+- Docs synced in the same landing: INNOVATIONS.md (the Z6 row),
+  RULES.md (the honesty law), CREDIBILITY.md (claim 26),
+  LATENCY_PHYSICS_LEDGER.md (the living ledger), the engine's
+  own docstring and stage comment, the supermassive workflow's
+  lane description, docs/README.md's dated records, and this
+  entry.
+
+See docs/audit-night-frontier-Z6.md for the full record.
+
 ### night-frontier-Z5 (2026-12-21) — the verifier-drift pass: the admission-cost signal made fail-able, the kernel-side history quoted for real
 
 The sharp skill's first row, landed as instruments and a living

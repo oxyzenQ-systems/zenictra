@@ -60,6 +60,16 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-frontier-Z6.md](audit-night-frontier-Z6.md)
+  — the latency physics pass: the propagation chain
+  kernel-stamped at both ends (the injected keydown's stamp to
+  the touchscreen down frame's stamp, one clock) and decomposed
+  hop by hop under the straced twin (the wake, the decision, the
+  write cost, the deliver slice — each pinned per kernel line),
+  with the domain witness, the closure row, and the tautological
+  sum identity refused. The living ledger:
+  [LATENCY_PHYSICS_LEDGER.md](LATENCY_PHYSICS_LEDGER.md). Before
+  it:
   [audit-night-frontier-Z5.md](audit-night-frontier-Z5.md)
   — the verifier-drift pass: the admission-cost signal made
   fail-able (a uname-keyed pin table per kernel line, tight

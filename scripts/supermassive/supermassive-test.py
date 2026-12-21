@@ -33,7 +33,12 @@ Python engine, two lanes.
                                 impossibility under SIGKILL storms
                                 and the whole-binary syscall
                                 allowlist per lifecycle verb
-                                (night-frontier-Z4), the idle
+                                (night-frontier-Z4), the latency
+                                physics of one press — the
+                                propagation chain kernel-stamped at
+                                both ends, decomposed hop by hop and
+                                pinned per kernel line
+                                (night-frontier-Z6), the idle
                                 witness, and the no-residue drain.
 
 Every probe lands on one ledger; the ledger prints a human row and
@@ -90,6 +95,7 @@ from sm_env import (  # noqa: E402
 )
 from sm_idle import battery as idle_battery  # noqa: E402
 from sm_journey import battery as journey_battery  # noqa: E402
+from sm_latency import battery as latency_battery  # noqa: E402
 from sm_repro import battery as repro_battery  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 from sm_seat import Seat  # noqa: E402
@@ -412,6 +418,18 @@ def full(binary: str, user: str) -> int:
             # syscall count per touch lifecycle, typed over the same
             # planted row, pinned from the trace itself.
             economy_battery(ledger, binary, user, seat.env_for(), injector)
+            # The latency physics (night-frontier-Z6): the press and
+            # release propagation kernel-stamped at both ends (the
+            # keyboard's KEY event to the touchscreen's frames, the
+            # input core's own clock, no tracer in the pinned window),
+            # the decomposition under the straced twin (the wake, the
+            # decision, the write cost, the deliver slice — each an
+            # independently measured difference, pinned per kernel
+            # line), the domain witness, and the two-bridge closure
+            # row. Plants its own layout (the hold bubble's release
+            # half) and restores the engine's contract row on the way
+            # out — the render batteries after it ride MASS_CONFIG.
+            latency_battery(ledger, binary, user, seat.env_for(), injector)
             bubble_battery(ledger, binary, user, runtime_dir, display,
                            "/tmp/zenmass-shots", injector)
             storm_battery(ledger, binary, user, runtime_dir, display, injector)

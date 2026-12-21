@@ -1,0 +1,1190 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+"""The latency physics battery (night-frontier-Z6).
+
+The propagation depth: the tap's per-key latency rows measured one
+number end to end (inject to letter, inject to frame), and the hold
+schedule's 2 ms band pinned the touch-down -> touch-lift gap. What
+the estate never published is the CHAIN between those endpoints —
+the press propagation decomposed hop by hop, pinned per kernel
+line. This battery is that ledger:
+
+  - the PRESS PROPAGATION (the crown row): the kernel's own stamp
+    on the injected keyboard's KEY event (the moment input_event()
+    ran — the very call the fentry tap hooks) to the kernel's own
+    stamp on the virtual touchscreen's down frame (the SYN that
+    closes the frame the player wrote), in microseconds, both ends
+    stamped by the input core itself — no battery clock, no
+    tracer, no bridge. The whole physics of one press: the fentry
+    body, the ring submit, the wakeup, the scheduler, the
+    player's decision, the uinput write, the frame's admission.
+  - the RELEASE PROPAGATION: the hold bubble's keyup stamp to its
+    lift-frame stamp — the release half, the same kernel-domain
+    arithmetic.
+  - the decomposition, in the tracer's own log: the WAKE slice
+    (the keyboard stamp to the player's poll return), the
+    DECISION slice (poll return to the touchscreen write entry),
+    and the WRITE cost (strace's own measured duration) — each an
+    independently computed difference of independently measured
+    moments, each pinned per kernel line, each red the push it
+    drifts.
+  - the DOMAIN WITNESS: the keyboard stamp must land inside the
+    battery's own monotonic bracket around the injecting write —
+    the empirical proof that the input core's stamps ride the
+    monotonic clock, the claim every kernel-domain row above
+    stands on. It fails red the day any kernel line changes its
+    stamping clock, naming the finding.
+  - the CLOSURE row: the chain's endpoints are kernel-stamped and
+    its middle is tracer-stamped; the two domains meet at ONE
+    measured offset, sampled independently at the press and at
+    the frame, and their agreement (inside a labeled engineering
+    band of 250 us) is the fail-able closure. A step or a slew
+    anomaly between the two samples breaks it red with both
+    offsets named.
+
+What this battery deliberately refuses, stated: the naive "sum
+identity" row — wake + decision + write + deliver reconstructed
+against the propagation's endpoints — is ALGEBRAICALLY TAUTOLOGICAL
+(the middle segments telescope; any pairing closes the sum to zero
+by construction), an instrument that cannot fail is theater, and it
+is refused here the way the loom lane was refused: named, with the
+reason. The catching power lives where it is real — in the segment
+bands (a mispaired poll or a lost record blows a slice wide past
+its band) and in the closure row's two independent offset samples.
+
+The honest scoping, named before the rows are: the straced window
+measures the player UNDER the tracer (ptrace stops ride the
+path), so the pinned propagation rows ride the UNTRACED window —
+the product's own numbers — and the straced window's twin readings
+publish the tracer's own cost as the A/B observation, never as a
+pin. The compositor's wake pattern stays the observed note it
+always was (the Z2 law); the poll exit this chain pairs against is
+the wake that carried the record, named by the write that follows
+it, not a claim about the loop's cadence.
+
+The calibration law (the RRC discipline): the pin tables ship
+calibration-open — each row measures, publishes its median and
+spread as the day's readings, and passes honestly while the table
+is empty; the first green run's logged readings are the pins, baked
+with their provenance, and from that push the table refuses an
+unpinned kernel line red (the Z5 forcing row) and a drift past the
+band red the push it moves. A pin is always a measured reading
+from a green run, never a widened band.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import select
+import shutil
+import statistics
+import subprocess
+import sys
+import time
+
+sys.dont_write_bytecode = True
+
+_REPO_ROOT = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+_PROOF_DIR = os.path.join(_REPO_ROOT, "scripts", "proof")
+if _PROOF_DIR not in sys.path:
+    sys.path.insert(0, _PROOF_DIR)
+
+from pr_click import (  # noqa: E402
+    ABS_MT_SLOT,
+    ABS_MT_TRACKING_ID,
+    EV_ABS,
+    INPUT_EVENT,
+    _find_node,
+)
+from pr_inject import (  # noqa: E402
+    EV_KEY,
+    EV_SYN,
+    SYN_REPORT,
+    UinputKeyboard,
+)
+from pr_window import _PlayerReader  # noqa: E402
+from sm_economy import (  # noqa: E402
+    _DOWN_FRAME_BYTES,
+    _find_touch_fd,
+    _strip_pid,
+)
+from sm_report import Ledger, Step  # noqa: E402
+from sm_survival import _read_dropped  # noqa: E402
+
+# The ladder's letters and slots: five tap bubbles (the engine's
+# own MASS row, the sm_bubble contract layout, unchanged) plus one
+# hold bubble — the release half's lane. The slot law (src/mtouch.rs):
+# slot i is bubble i, the config's own order, so q..t ride slots
+# 0..4 and the hold bubble rides slot 5.
+_LADDER = [
+    ("q", 16, 0),
+    ("w", 17, 1),
+    ("e", 18, 2),
+    ("r", 19, 3),
+    ("t", 20, 4),
+    ("a", 30, 5),
+]
+_HOLD_LETTER, _HOLD_CODE, _HOLD_SLOT = "a", 30, 5
+
+# The planted row: the engine's MASS_CONFIG row verbatim (the
+# render metrics' contract layout) plus the one hold bubble at its
+# own home — a battery-owned layout for this battery's own player,
+# never a hand edit of the shared seat's state (the suspend
+# battery's discipline; the restore on the way out is the engine's
+# own constant, imported, no mirror to drift).
+_LATENCY_CONFIG = (
+    "[global]\n"
+    "opacity = 0.8\n"
+    'gradient_start = "#a855f7"\n'
+    'gradient_end = "#808080"\n'
+    "size_px = 48\n\n"
+    + "".join(
+        f'[[bubbles]]\nkey = "{ch}"\nx = {100 + 60 * i}\ny = 560\nmode = "tap"\n\n'
+        for i, ch in enumerate("qwert")
+    )
+    + f'[[bubbles]]\nkey = "{_HOLD_LETTER}"\nx = 400\ny = 460\nmode = "hold"\n\n'
+)
+
+# The paced ladder's own clock: 500 ms between clean presses (one
+# record per wake, the pinned identity regime), a 300 ms hold, and
+# a 100 ms fast phase (the coalescing shape, observed only).
+_CLEAN_GAP_S = 0.5
+_HOLD_S = 0.3
+_FAST_GAP_S = 0.1
+_FRAME_TIMEOUT_S = 2.0
+_SETTLE_S = 0.5
+
+# The straced window rides the economy lane's own trace set,
+# verbatim (write, ioctl, read, clock_nanosleep, poll, bpf), with
+# -tt (microsecond stamps on every line) and -T (the kernel's own
+# measured duration per syscall) added — the stamps are the
+# instrument this row adds over the economy lane.
+_TRACE_SET = "write,ioctl,read,clock_nanosleep,poll,bpf"
+_TRACE_DIR = "/tmp/zenmass-latency"
+_TRACE_PATH = os.path.join(_TRACE_DIR, "latency.trace")
+
+# The strace -tt line prefix (wall-clock HH:MM:SS.microseconds) and
+# the -T duration suffix (<seconds>, microseconds precision). Both
+# are stripped before the economy lane's own regexes see the line,
+# so the bare shapes parse identically here.
+_RE_TT_PREFIX = re.compile(r"^(\d{2}):(\d{2}):(\d{2})\.(\d{6})\s+")
+_RE_T_SUFFIX = re.compile(r"\s+<(\d+(?:\.\d+)?)>\s*$")
+# poll/ppoll, two spellings: a plain completed line (the fd list's
+# own bracket opens the body), and the resumed half of an
+# interleaved pair — a multi-tracee log splits a blocking syscall
+# into an entry line (skipped below) and a resumed line whose
+# stamp IS the return moment.
+_RE_POLL = re.compile(r"^(?:p?poll\(|<\.\.\.\s+p?poll\s+resumed>)")
+# The interleaved pair's entry half and any write tail it split —
+# the entry stamp is not a return moment, and a split write line
+# carries no whole frame to count.
+_RE_UNFINISHED = re.compile(r"<unfinished \.\.\.>")
+# write(fd</dev/uinput>, "...", COUNT) = RET — the economy shape,
+# captured here with fd and count (the frame size names the frame:
+# 144 is a down frame, 96 a lift).
+_RE_WRITE = re.compile(
+    r"^write\((\d+)(?:<[^>]*>)?,.*,\s*(\d+)\)\s*=\s*(-?\d+)\s*$"
+)
+
+# The pin tables, uname-keyed by kernel line, one entry per line
+# carrying this battery's six banded quantities (median, band —
+# both in MICROSECONDS): "press", "release", "wake", "decision",
+# "write", "deliver". Day one: the table is EMPTY (the
+# calibration-open law in the module docstring) — the first green
+# run's logged readings are the pins, and every future entry must
+# name its own provenance in its comment (a measured reading from
+# a green run, never a guess, never a widened band).
+_LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
+    # "7.0": {
+    #     # 7.0.0-1018-aws (the runner) — provenance: <the green run
+    #     # and its logged day's readings>
+    #     "press": (0, 0), "release": (0, 0), "wake": (0, 0),
+    #     "decision": (0, 0), "write": (0, 0), "deliver": (0, 0),
+    # },
+}
+
+# The closure row's labeled engineering band: the two independent
+# offset samples (one at the press, one at the frame) span a few
+# milliseconds of one record's life; their agreement within 250 us
+# is an engineering band, stated as one, never a law — an NTP step
+# or a hard slew between the samples breaks it red with both
+# offsets named, and that red is the environment's own finding.
+_CLOSURE_TOL_US = 250
+
+_DAY_US = 86_400_000_000
+_HALF_DAY_US = _DAY_US // 2
+
+
+def _clock_pair() -> tuple[int, int]:
+    """(realtime, monotonic) in whole microseconds, one reading of
+    each, taken as close together as the interpreter allows — the
+    bridge sample every kernel-domain row below rides."""
+    rt = time.clock_gettime_ns(time.CLOCK_REALTIME)
+    mono = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+    return rt // 1000, mono // 1000
+
+
+def _rt_full(stamp_us_of_day: int, rt_now_us: int) -> int:
+    """A -tt stamp (microseconds of the day) lifted onto the full
+    realtime scale using the battery's own now: the day base is the
+    now's own, and a stamp landing half a day away rides the
+    neighboring day instead (a window never spans twelve hours; a
+    midnight crossing is named by the wrap, not broken by it)."""
+    base = rt_now_us - rt_now_us % _DAY_US
+    full = base + stamp_us_of_day
+    while full - rt_now_us > _HALF_DAY_US:
+        full -= _DAY_US
+    while rt_now_us - full > _HALF_DAY_US:
+        full += _DAY_US
+    return full
+
+
+def _split_line(raw: str) -> tuple[int | None, int | None, str]:
+    """One strace line split into (stamp microseconds-of-day,
+    duration microseconds, the bare line the economy regexes know).
+    Lines without a -tt prefix (none, under this battery's flags)
+    parse with both captures None — the parser stays honest about
+    what it saw rather than guessing a shape."""
+    stamp_us: int | None = None
+    dur_us: int | None = None
+    m = _RE_TT_PREFIX.match(raw)
+    if m is not None:
+        h, mi, s, us = (int(g) for g in m.groups())
+        stamp_us = ((h * 60 + mi) * 60 + s) * 1_000_000 + us
+        raw = raw[m.end():]
+    m = _RE_T_SUFFIX.search(raw)
+    if m is not None:
+        dur_us = round(float(m.group(1)) * 1_000_000)
+        raw = raw[: m.start()] + raw[m.end():]
+    return stamp_us, dur_us, _strip_pid(raw)
+
+
+class _UsReader:
+    """A raw evdev reader that keeps the kernel's own MICROSECOND
+    stamps — pr_click's EvdevReader counts whole milliseconds for
+    its gap rows; this lane's quantities are microseconds, so the
+    reader is this lane's own (the wire ABI itself is pr_click's
+    INPUT_EVENT, single-sourced from there)."""
+
+    def __init__(self, node: str) -> None:
+        self.fd = os.open(node, os.O_RDONLY | os.O_NONBLOCK)
+        self.events: list[tuple[int, int, int, int]] = []
+
+    def close(self) -> None:
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+
+    def _drain(self) -> None:
+        while True:
+            try:
+                chunk = os.read(self.fd, 4096)
+            except BlockingIOError:
+                return
+            if not chunk:
+                return
+            for off in range(0, len(chunk) - INPUT_EVENT.size + 1,
+                             INPUT_EVENT.size):
+                sec, usec, etype, code, value = INPUT_EVENT.unpack_from(
+                    chunk, off
+                )
+                self.events.append(
+                    (sec * 1_000_000 + usec, etype, code, value)
+                )
+
+    def collect(self, window_s: float) -> None:
+        """Drain whatever lands inside the window (the settle
+        lane); the stamps ride the events themselves."""
+        deadline = time.monotonic() + window_s
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return
+            ready, _, _ = select.select([self.fd], [], [], remaining)
+            if not ready:
+                return
+            self._drain()
+
+    def collect_until(self, predicate, timeout_s: float) -> bool:
+        """Drain until the predicate (over this reader's own event
+        list) holds, or the timeout does — True only on the
+        predicate, so a missing frame is a named fail, never a
+        silent empty window."""
+        deadline = time.monotonic() + timeout_s
+        while True:
+            self._drain()
+            if predicate(self.events):
+                return True
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return False
+            select.select([self.fd], [], [], min(remaining, 0.05))
+
+    def key_stamp(self, code: int, value: int, since_us: int) -> int | None:
+        """The kernel's own stamp of the first (EV_KEY, code,
+        value) after `since_us` — the press (or release) moment on
+        the wire the input core itself stamped."""
+        for stamp, etype, ecode, evalue in self.events:
+            if etype == EV_KEY and ecode == code and evalue == value \
+                    and stamp >= since_us:
+                return stamp
+        return None
+
+    def frames(self):
+        """The node's events as SYN-closed frames: the frame's own
+        stamp is its closing SYN's stamp (every event in one frame
+        rides one write, one syscall, one moment — the SYN is where
+        the kernel admits the whole frame)."""
+        frame: list[tuple[int, int, int]] = []
+        for stamp, etype, code, value in self.events:
+            if etype == EV_SYN and code == SYN_REPORT:
+                yield stamp, frame
+                frame = []
+            else:
+                frame.append((etype, code, value))
+
+
+def _down_frame(reader: _UsReader, slot: int, since_us: int) -> int | None:
+    """The down-frame stamp (microseconds, the closing SYN) for
+    `slot` after `since_us`: a frame that carries the slot selector
+    AND a live tracking id — the click battery's own discriminator
+    (the inactive marker -1 is the lift half, never this row)."""
+    for stamp, frame in reader.frames():
+        if stamp < since_us:
+            continue
+        slots = [v for (t, c, v) in frame if (t, c) == (EV_ABS, ABS_MT_SLOT)]
+        ids = [v for (t, c, v) in frame
+               if (t, c) == (EV_ABS, ABS_MT_TRACKING_ID)]
+        if slots == [slot] and ids and ids[0] >= 0:
+            return stamp
+    return None
+
+
+def _lift_frame(reader: _UsReader, slot: int, since_us: int) -> int | None:
+    """The lift-frame stamp for `slot` after `since_us`: the slot
+    selector with the inactive marker -1 — the hold bubble's keyup
+    half on the wire."""
+    for stamp, frame in reader.frames():
+        if stamp < since_us:
+            continue
+        slots = [v for (t, c, v) in frame if (t, c) == (EV_ABS, ABS_MT_SLOT)]
+        ids = [v for (t, c, v) in frame
+               if (t, c) == (EV_ABS, ABS_MT_TRACKING_ID)]
+        if slots == [slot] and ids and ids[0] < 0:
+            return stamp
+    return None
+
+
+# One ladder record: the letter's press (and the hold bubble's
+# release) with every stamp the chain's rows read — the battery's
+# own two clock-domain samples and the kernel's two wire stamps.
+class _Press:
+    def __init__(self, letter: str, slot: int) -> None:
+        self.letter = letter
+        self.slot = slot
+        self.b0_rt = self.b0_mono = 0
+        self.b1_rt = self.b1_mono = 0
+        self.c0_rt = self.c0_mono = 0
+        self.t_key = 0        # the keyboard node's keydown stamp (us)
+        self.t_frame = 0      # the touchscreen's down-frame stamp (us)
+        self.r0_rt = self.r0_mono = 0
+        self.r1_rt = self.r1_mono = 0
+        self.t_keyup = 0      # the hold bubble's keyup stamp (us)
+        self.t_lift = 0       # the hold bubble's lift-frame stamp (us)
+
+    @property
+    def off_press(self) -> int:
+        """The bridge offset sampled across the press bracket (the
+        two samples averaged — the slew inside one bracket's few
+        hundred microseconds is below the stamp's own floor)."""
+        rt = (self.b0_rt + self.b1_rt) // 2
+        mono = (self.b0_mono + self.b1_mono) // 2
+        return rt - mono
+
+    @property
+    def off_collect(self) -> int:
+        """The bridge offset sampled when the frame landed — an
+        independent reading of the same offset, microseconds to a
+        few milliseconds after the press's own sample."""
+        return self.c0_rt - self.c0_mono
+
+    @property
+    def local_drift(self) -> int:
+        """The offset's own movement across the press bracket —
+        the local slew witness, published per record."""
+        return abs((self.b1_rt - self.b1_mono) - (self.b0_rt - self.b0_mono))
+
+
+def _run_ladder(led: Ledger, injector: UinputKeyboard, kb: _UsReader,
+                touch: _UsReader, fast_phase: bool) -> list[_Press]:
+    """The paced ladder itself. Clean presses first (one record
+    per wake — the pinned regime), then the hold bubble's
+    press/release rounds (the release half), then — only where the
+    caller asked — the fast phase (the coalescing shape, observed
+    never pinned). Every press is bracketed by two clock-domain
+    samples; the frame's landing takes its own; the wire is the
+    witness throughout (no stdout lane rides this ladder)."""
+    records: list[_Press] = []
+    for letter, code, slot in _LADDER:
+        rec = _Press(letter, slot)
+        rec.b0_rt, rec.b0_mono = _clock_pair()
+        injector.press(code)
+        rec.b1_rt, rec.b1_mono = _clock_pair()
+        # Time-aware waits throughout: an old round's same-key event
+        # must never satisfy a new round's predicate, so every
+        # predicate carries its own `since` floor (the await_letter
+        # discipline, on the wire's own stamps).
+        kb.collect_until(
+            lambda ev: any(
+                s >= rec.b0_mono and t == EV_KEY and c == code and v == 1
+                for (s, t, c, v) in ev
+            ),
+            _FRAME_TIMEOUT_S,
+        )
+        kb.collect(_SETTLE_S * 0.1)
+        rec.t_key = kb.key_stamp(code, 1, rec.b0_mono) or 0
+        if rec.t_key == 0:
+            led.fail_row(
+                "the ladder's press lands on the keyboard wire",
+                f"the keyboard node never carried {letter}'s keydown "
+                "inside the bracket — the wire witness is missing, the "
+                "rows below refuse to run",
+            )
+            return records
+        if not touch.collect_until(
+            lambda ev: _down_frame(touch, slot, rec.b0_mono) is not None,
+            _FRAME_TIMEOUT_S,
+        ):
+            led.fail_row(
+                "the ladder's press lands on the touchscreen wire",
+                f"{letter}'s down frame never landed on the touchscreen "
+                "node inside the timeout — the rows below refuse to run",
+            )
+            return records
+        rec.c0_rt, rec.c0_mono = _clock_pair()
+        rec.t_frame = _down_frame(touch, slot, rec.b0_mono) or 0
+        records.append(rec)
+        injector.release(code)
+        time.sleep(_CLEAN_GAP_S)
+
+    # The hold bubble's release rounds: the keyup-to-lift half.
+    for _ in range(3):
+        rec = _Press(_HOLD_LETTER, _HOLD_SLOT)
+        rec.b0_rt, rec.b0_mono = _clock_pair()
+        injector.press(_HOLD_CODE)
+        rec.b1_rt, rec.b1_mono = _clock_pair()
+        kb.collect_until(
+            lambda ev: any(
+                s >= rec.b0_mono and t == EV_KEY and c == _HOLD_CODE
+                and v == 1
+                for (s, t, c, v) in ev
+            ),
+            _FRAME_TIMEOUT_S,
+        )
+        kb.collect(_SETTLE_S * 0.1)
+        rec.t_key = kb.key_stamp(_HOLD_CODE, 1, rec.b0_mono) or 0
+        if rec.t_key == 0:
+            led.fail_row(
+                "the hold round's press lands on the keyboard wire",
+                "the hold bubble's keydown never landed — the release "
+                "half has no anchor to measure from",
+            )
+            return records
+        if not touch.collect_until(
+            lambda ev: _down_frame(touch, _HOLD_SLOT, rec.b0_mono) is not None,
+            _FRAME_TIMEOUT_S,
+        ):
+            led.fail_row(
+                "the hold round's press lands on the touchscreen wire",
+                "the hold bubble's down frame never landed",
+            )
+            return records
+        rec.c0_rt, rec.c0_mono = _clock_pair()
+        rec.t_frame = _down_frame(touch, _HOLD_SLOT, rec.b0_mono) or 0
+        time.sleep(_HOLD_S)
+        rec.r0_rt, rec.r0_mono = _clock_pair()
+        injector.release(_HOLD_CODE)
+        rec.r1_rt, rec.r1_mono = _clock_pair()
+        kb.collect_until(
+            lambda ev: any(
+                s >= rec.r0_mono and t == EV_KEY and c == _HOLD_CODE
+                and v == 0
+                for (s, t, c, v) in ev
+            ),
+            _FRAME_TIMEOUT_S,
+        )
+        kb.collect(_SETTLE_S * 0.1)
+        rec.t_keyup = kb.key_stamp(_HOLD_CODE, 0, rec.r0_mono) or 0
+        if rec.t_keyup == 0:
+            led.fail_row(
+                "the hold round's release lands on the keyboard wire",
+                "the hold bubble's keyup never landed — the release "
+                "propagation has no anchor",
+            )
+            return records
+        if not touch.collect_until(
+            lambda ev: _lift_frame(touch, _HOLD_SLOT, rec.r0_mono) is not None,
+            _FRAME_TIMEOUT_S,
+        ):
+            led.fail_row(
+                "the hold round's release lands on the touchscreen wire",
+                "the hold bubble's lift frame never landed — the release "
+                "propagation has no endpoint",
+            )
+            return records
+        records.append(rec)
+        time.sleep(_CLEAN_GAP_S)
+
+    if fast_phase:
+        # The coalescing shape: presses paced at 100 ms — records
+        # share wakes, the observation lane's own shape. No
+        # brackets, no pins: the trace's poll/write ratio carries
+        # the observation. The keyboard node drains mid-phase so
+        # its own 64-event client buffer never fills.
+        for idx, (letter, code, slot) in enumerate(_LADDER[:5] * 2):
+            injector.press(code)
+            time.sleep(_FAST_GAP_S)
+            injector.release(code)
+            if (idx + 1) % 5 == 0:
+                kb.collect(0.02)
+        time.sleep(_SETTLE_S)
+        touch.collect(_SETTLE_S)
+        kb.collect(_SETTLE_S)
+    return records
+
+
+def _parse_trace(path: str, rt_now_us: int) -> tuple[dict | None, str]:
+    """The tracer's own log, lifted onto the battery's clock scale:
+    the touchscreen fd, every completed syscall's stamp (full
+    realtime microseconds) and duration, the poll returns, and the
+    down-frame writes (144 B) the chain pairs against. Returns
+    (facts, "") or (None, the named reason)."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            raw_lines = fh.read().splitlines()
+    except OSError as exc:
+        return None, f"the strace output never landed: {exc}"
+    if not raw_lines:
+        return None, "the strace output is empty — the trace never started"
+
+    lines: list[str] = []
+    stamps: list[int | None] = []
+    durs: list[int | None] = []
+    for raw in raw_lines:
+        stamp_us, dur_us, bare = _split_line(raw)
+        if stamp_us is None:
+            # The tracer's own bookkeeping lines (the attach and
+            # exit markers) carry no stamp and no syscall — they
+            # ride the log, never the parse.
+            continue
+        stamps.append(_rt_full(stamp_us, rt_now_us))
+        durs.append(dur_us)
+        lines.append(bare)
+    if not lines:
+        return None, (
+            "no trace line carried a -tt stamp — the tracer was not "
+            "spawned with the battery's own flags"
+        )
+
+    touch_fd, why = _find_touch_fd(lines)
+    if touch_fd is None:
+        return None, why
+
+    polls: list[int] = []
+    down_writes: list[dict] = []
+    for idx, line in enumerate(lines):
+        if _RE_UNFINISHED.search(line):
+            # An interleaved entry half: its stamp is the syscall's
+            # ENTRY moment, never a return — counting it would name
+            # the wait itself as the wake. The resumed half carries
+            # the return.
+            continue
+        if _RE_POLL.match(line):
+            if stamps[idx] is not None:
+                polls.append(stamps[idx])
+            continue
+        m = _RE_WRITE.match(line)
+        if m is None or int(m.group(1)) != touch_fd:
+            if "<... write resumed>" in line:
+                return None, (
+                    "the trace interleaved a write across two lines — "
+                    "the parser refuses to guess a split frame's bytes "
+                    "(a single-threaded player never produces this "
+                    "shape; a red here names a tracee that grew threads)"
+                )
+            continue
+        count, ret = int(m.group(2)), int(m.group(3))
+        if count != ret:
+            return None, (
+                f"a touchscreen write of {count} B returned {ret} B — "
+                "a partial write on the device fd"
+            )
+        if count == _DOWN_FRAME_BYTES and stamps[idx] is not None:
+            if durs[idx] is None:
+                return None, (
+                    "a down-frame write carried no -T duration — the "
+                    "tracer was not spawned with the battery's own flags"
+                )
+            down_writes.append(
+                {"ts": stamps[idx], "dur": durs[idx]}
+            )
+    if not polls:
+        return None, "no completed poll return ever rode the trace"
+    if not down_writes:
+        return None, "no down-frame write ever rode the touchscreen fd"
+    facts = {
+        "touch_fd": touch_fd,
+        "polls": polls,
+        "down_writes": down_writes,
+    }
+    return facts, ""
+
+
+def _median(samples: list[int]) -> int:
+    return int(statistics.median(samples))
+
+
+def _judge(led: Ledger, row: str, what: str, samples: list[int],
+           line: str) -> int | None:
+    """One banded quantity against its pin table: the median judged
+    (the max and the count ride the detail — the median is the
+    pinned quantity, the outlier's honesty is the observed lane).
+    The empty table is the calibration-open day: the reading
+    publishes itself and passes; a table that carries any pin but
+    not this line's is the forcing row's own red (the Z5 law), and
+    the drift past the band is red the push it moves."""
+    if not samples:
+        led.fail_row(f"the {what} row has its samples",
+                     "the ladder produced no records to judge — an "
+                     "instrument failure, not a latency finding")
+        return None
+    med = _median(samples)
+    top = max(samples)
+    table = _LATENCY_TABLES.get(line)
+    if table is None:
+        if _LATENCY_TABLES:
+            led.fail_row(
+                f"the {what} row pins this kernel line",
+                f"kernel line {line} is NOT in the pin table while other "
+                f"lines are — pin it from a measured green run with its "
+                "provenance in the comment (the Z5 forcing law)",
+            )
+            return med
+        led.pass_row(
+            row,
+            f"calibration-open day: the {what} median reads {med} us "
+            f"(max {top} us over {len(samples)} records) — the first "
+            "green reading is the pin, baked with its provenance; a "
+            "drift past the band is red the push it moves",
+        )
+        return med
+    entry = table.get(_TABLE_KEY[what])
+    if entry is None:
+        led.fail_row(
+            f"the {what} row pins this kernel line",
+            f"the table names line {line} but carries no "
+            f"'{_TABLE_KEY[what]}' entry — the table itself is "
+            "incomplete, an assembly bug named here",
+        )
+        return med
+    pin, band = entry
+    if not (pin - band <= med <= pin + band):
+        led.fail_row(
+            row,
+            f"the {what} median reads {med} us (max {top} us over "
+            f"{len(samples)} records) against the pin {pin} us "
+            f"(band {pin - band}..{pin + band}) — the drift is named "
+            "here the push it moved",
+        )
+        return med
+    led.pass_row(
+        row,
+        f"the {what} median reads {med} us (max {top} us over "
+        f"{len(samples)} records) against the pin {pin} us "
+        f"(band {pin - band}..{pin + band}) — published every push "
+        "on this leg",
+    )
+    return med
+
+
+# The what-to-table-key lane (one spelling per row, single-sourced).
+_TABLE_KEY = {
+    "press propagation": "press",
+    "release propagation": "release",
+    "wake slice": "wake",
+    "decision slice": "decision",
+    "frame write cost": "write",
+    "deliver slice": "deliver",
+}
+
+
+def _domain_rows(led: Ledger, records: list[_Press]) -> None:
+    """The domain witness: every press's keyboard stamp must land
+    inside the battery's own monotonic bracket around the injecting
+    write (the stamp is taken by the kernel inside that very
+    syscall, so a monotonic-domain stamp is inside by construction
+    — and a kernel that changes its stamping clock, or a reader
+    that misparses it, is red with the offset named)."""
+    for rec in records:
+        if not (rec.b0_mono <= rec.t_key <= rec.b1_mono):
+            led.fail_row(
+                "the tap's stamps ride the kernel's monotonic clock",
+                f"{rec.letter}'s keydown stamp {rec.t_key} us landed "
+                f"outside its bracket [{rec.b0_mono}, {rec.b1_mono}] — "
+                "the input core's stamping clock moved, or the reader "
+                "misparsed the wire; every kernel-domain row above "
+                "stands on this witness",
+            )
+            return
+    worst = max(rec.t_key - rec.b0_mono for rec in records)
+    led.pass_row(
+        "the tap's stamps ride the kernel's monotonic clock",
+        f"every press's keydown stamp landed inside its own bracket "
+        f"({len(records)} records, the widest bracket-to-stamp "
+        f"{worst} us) — the kernel-domain rows' own witness, "
+        "fail-able the day a kernel line changes its stamping clock",
+    )
+
+
+def _plant_config(led: Ledger, seat_env: list[str]) -> bool:
+    """The battery-owned layout into the seat's own config home —
+    the suspend battery's discipline, both directions."""
+    config_home = None
+    for token in seat_env:
+        if token.startswith("XDG_CONFIG_HOME="):
+            config_home = token.split("=", 1)[1]
+            break
+    if config_home is None:
+        led.fail_row(
+            "the latency row plants its own layout",
+            "the seat env carries no XDG_CONFIG_HOME — the battery "
+            "cannot plant its own layout",
+        )
+        return False
+    planted_dir = os.path.join(config_home, "zenictra")
+    os.makedirs(planted_dir, exist_ok=True)
+    planted = os.path.join(planted_dir, "zenictra.toml")
+    with open(planted, "w", encoding="utf-8") as fh:
+        fh.write(_LATENCY_CONFIG)
+    # The path-security law (night-masterzen-4): the battery obeys
+    # the law it proves.
+    os.chmod(planted, 0o600)
+    user = seat_env[seat_env.index("-u") + 1] if "-u" in seat_env else "root"
+    subprocess.run(["chown", "-R", user, config_home], check=True, timeout=15)
+    return True
+
+
+def _restore_config(seat_env: list[str]) -> None:
+    """The engine's own contract layout back the way the seat found
+    it — the render metrics after this battery ride the planted
+    MASS_CONFIG row, and the shared seat's config home is theirs
+    (the suspend battery's replant, verbatim in shape)."""
+    try:
+        config_home = None
+        for token in seat_env:
+            if token.startswith("XDG_CONFIG_HOME="):
+                config_home = token.split("=", 1)[1]
+                break
+        if config_home is None:
+            return
+        import importlib.util
+
+        engine_path = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "supermassive-test.py",
+        )
+        spec = importlib.util.spec_from_file_location(
+            "supermassive_test", engine_path
+        )
+        if spec is None or spec.loader is None:
+            return
+        engine = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(engine)
+        planted = os.path.join(config_home, "zenictra", "zenictra.toml")
+        with open(planted, "w", encoding="utf-8") as fh:
+            fh.write(engine.MASS_CONFIG)
+        os.chmod(planted, 0o600)
+        user = seat_env[seat_env.index("-u") + 1] if "-u" in seat_env \
+            else "root"
+        subprocess.run(["chown", "-R", user, config_home],
+                       check=True, timeout=15)
+    except (OSError, ValueError, ImportError) as exc:
+        # The restore is the battery's own housekeeping, not a
+        # verdict — but it must never be silent.
+        print(f"note: the latency row's config restore: {exc}", flush=True)
+
+
+def _spawn_player(led: Ledger, seat_env: list[str], binary: str,
+                  strace: str | None):
+    """One player spawn — bare, or under the tracer when the
+    straced window asks — with the gate-on banner awaited (the
+    _PlayerReader lane, the economy battery's own idiom)."""
+    cmd = seat_env + [binary, "on"]
+    if strace is not None:
+        cmd = seat_env + [strace, "-f", "-y", "-tt", "-T",
+                          "-e", f"trace={_TRACE_SET}",
+                          "-o", _TRACE_PATH, binary, "on"]
+    player = subprocess.Popen(
+        cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
+    )
+    assert player.stdout is not None
+    reader = _PlayerReader(player.stdout.fileno())
+    if not reader.gate_on_seen.wait(10):
+        led.fail_row(
+            "the player spawns for the latency window",
+            f"the gate-on banner never arrived within 10 s; the "
+            f"player's own words: {reader.snapshot()}",
+        )
+        player.kill()
+        player.wait(timeout=5)
+        return None, reader
+    return player, reader
+
+
+def _drain_player(seat_env: list[str], binary: str, player) -> None:
+    """The drain rides the off verb (idempotent by contract); the
+    trace is complete when strace exits with the player."""
+    subprocess.run(seat_env + [binary, "off"], capture_output=True,
+                   timeout=30)
+    try:
+        player.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        player.kill()
+        player.wait(timeout=5)
+
+
+def battery(led: Ledger, binary: str, user: str, seat_env: list[str],
+            injector: UinputKeyboard) -> None:
+    """The latency physics ledger: the gates, then the two windows
+    (the plant/restore bracket rides every exit path)."""
+    dropped_before = _read_dropped()
+    strace = shutil.which("strace")
+    if strace is None:
+        led.fail_row(
+            "the latency physics instrument resolves",
+            "no strace on PATH — the decomposition window's "
+            "instrument, not the tap, is missing (the lane stages "
+            "it; its absence is an assembly bug, never a skip)",
+        )
+        return
+    kb_node = _find_node("zenictra-proof-injector", timeout=10)
+    if kb_node is None:
+        led.fail_row(
+            "the injector's own keyboard node resolves",
+            "no zenictra-proof-injector device appeared in "
+            "/proc/bus/input/devices within 10 s — the keyboard "
+            "half of the kernel-domain witness is missing",
+        )
+        return
+    led.pass_row(
+        "the injector's own keyboard node resolves",
+        f"{kb_node} — the battery's own injected keyboard, the "
+        "press half's kernel-stamped endpoint",
+    )
+    if not _plant_config(led, seat_env):
+        return
+    # The plant is the battery's own contract with the seat: every
+    # exit path from here restores the engine's contract layout
+    # (the render metrics after this battery ride it).
+    try:
+        _windows(led, binary, user, seat_env, injector, strace, kb_node,
+                 dropped_before)
+    finally:
+        _restore_config(seat_env)
+
+
+def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
+             injector: UinputKeyboard, strace: str, kb_node: str,
+             dropped_before: tuple) -> None:
+    """The two measurement windows and their rows (the battery's
+    own body, separated from the plant/restore bracket so the
+    restore rides every exit path)."""
+    with Step(led, "the latency physics of one press"):
+        # ── Window A: the untraced product numbers ────────────────
+        press: list[int] = []
+        release: list[int] = []
+        player = None
+        try:
+            player, _reader = _spawn_player(led, seat_env, binary, None)
+            if player is None:
+                return
+            touch_node = _find_node("zenictra-virtual-touchscreen",
+                                    timeout=10)
+            if touch_node is None:
+                led.fail_row(
+                    "the touchscreen node resolves for the clean window",
+                    "no zenictra-virtual-touchscreen device appeared "
+                    "within 10 s",
+                )
+                return
+            kb = _UsReader(kb_node)
+            touch = _UsReader(touch_node)
+            try:
+                records = _run_ladder(led, injector, kb, touch,
+                                      fast_phase=False)
+            finally:
+                kb.close()
+                touch.close()
+            if len(records) < 9:
+                return  # the ladder's own red rows already named it
+            press = [r.t_frame - r.t_key for r in records]
+            hold_recs = [r for r in records[-3:]]
+            release = [r.t_lift - r.t_keyup for r in hold_recs
+                       if r.t_lift and r.t_keyup]
+            _domain_rows(led, records)
+        finally:
+            if player is not None:
+                _drain_player(seat_env, binary, player)
+
+        # ── Window B: the straced decomposition ────────────────────
+        os.makedirs(_TRACE_DIR, exist_ok=True)
+        subprocess.run(["chown", "-R", user, _TRACE_DIR], check=True,
+                       timeout=15)
+        if os.path.exists(_TRACE_PATH):
+            os.remove(_TRACE_PATH)
+        straced_player = None
+        try:
+            straced_player, _reader = _spawn_player(
+                led, seat_env, binary, strace
+            )
+            if straced_player is None:
+                return
+            touch_node = _find_node("zenictra-virtual-touchscreen",
+                                    timeout=10)
+            if touch_node is None:
+                led.fail_row(
+                    "the touchscreen node resolves for the straced window",
+                    "no zenictra-virtual-touchscreen device appeared "
+                    "within 10 s",
+                )
+                return
+            kb = _UsReader(kb_node)
+            touch = _UsReader(touch_node)
+            try:
+                srecords = _run_ladder(led, injector, kb, touch,
+                                       fast_phase=True)
+            finally:
+                kb.close()
+                touch.close()
+            if len(srecords) < 9:
+                return
+        finally:
+            if straced_player is not None:
+                _drain_player(seat_env, binary, straced_player)
+
+        rt_now_us, _mono_now_us = _clock_pair()
+        facts, why = _parse_trace(_TRACE_PATH, rt_now_us)
+        if facts is None:
+            led.fail_row("the latency trace parses", why)
+            return
+
+        # The kernel line the pins ride (the sm_drift keying).
+        osrelease = ""
+        try:
+            with open("/proc/sys/kernel/osrelease", encoding="utf-8") as fh:
+                osrelease = fh.read().strip()
+        except OSError as exc:
+            led.fail_row(
+                "the latency rows read the kernel's own uname",
+                f"/proc/sys/kernel/osrelease does not read: {exc}",
+            )
+            return
+        parts = osrelease.split(".")
+        line = (
+            f"{parts[0]}.{parts[1]}"
+            if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit()
+            else None
+        )
+        if line is None:
+            led.fail_row(
+                "the latency rows read the kernel's own uname",
+                f"the osrelease {osrelease!r} does not parse as a "
+                "kernel version",
+            )
+            return
+
+        # The pin-table forcing row (the Z5 law, over this
+        # battery's own table).
+        if not _LATENCY_TABLES:
+            led.info(
+                "the pin table names this kernel line",
+                f"calibration-open day one: the table is empty, this leg "
+                f"({osrelease}, line {line}) publishes its readings as "
+                "the pins' provenance lane; from the first baked pin "
+                "forward an unpinned line is red as its own forcing row",
+            )
+        elif line not in _LATENCY_TABLES:
+            led.fail_row(
+                "the pin table names this kernel line",
+                f"kernel {osrelease} (line {line}) is NOT in the latency "
+                "pin table — pin it from a measured green run with its "
+                "provenance in the comment, so the LTS bump is named in "
+                "the ledger before a user meets it",
+            )
+        else:
+            led.pass_row(
+                "the pin table names this kernel line",
+                f"kernel {osrelease} (line {line}) carries its pins — "
+                "the drift signal, published every push on this leg",
+            )
+
+        # The kernel-domain pins (window A, the untraced product).
+        press_med = _judge(led, "the press propagation holds its band on "
+                                "this kernel line",
+                           "press propagation", press, line)
+        _judge(led, "the release propagation holds its band on this "
+                    "kernel line",
+               "release propagation", release, line)
+
+        # The straced window's decomposition, per clean record: the
+        # write paired with the wake that carried its record (the
+        # nearest preceding poll return — a write cannot precede
+        # its own record's wake), the segments each an independent
+        # difference of independently measured moments.
+        polls = facts["polls"]
+        down_writes = facts["down_writes"]
+        clean_writes = down_writes[:9]
+        wake_samples: list[int] = []
+        decision_samples: list[int] = []
+        write_samples: list[int] = []
+        deliver_samples: list[int] = []
+        closure_samples: list[int] = []
+        straced_press: list[int] = []
+        for idx, rec in enumerate(srecords[:9]):
+            if idx >= len(clean_writes):
+                break
+            w = clean_writes[idx]
+            prior = [p for p in polls if p <= w["ts"]]
+            if not prior:
+                led.fail_row(
+                    "the chain pairs every clean write with its wake",
+                    f"record {idx} ({rec.letter}) has no poll return "
+                    "before its write — the pairing broke, the "
+                    "decomposition rows refuse to run",
+                )
+                return
+            poll = prior[-1]
+            wake_samples.append(poll - rec.off_press - rec.t_key)
+            decision_samples.append((w["ts"] - w["dur"]) - poll)
+            write_samples.append(w["dur"])
+            deliver_samples.append(rec.t_frame - (w["ts"] - rec.off_collect))
+            closure_samples.append(abs(rec.off_press - rec.off_collect))
+            straced_press.append(rec.t_frame - rec.t_key)
+
+        _judge(led, "the wake slice holds its band on this kernel line",
+               "wake slice", wake_samples, line)
+        _judge(led, "the decision slice holds its band on this kernel line",
+               "decision slice", decision_samples, line)
+        _judge(led, "the frame write cost holds its band on this kernel "
+                    "line",
+               "frame write cost", write_samples, line)
+        _judge(led, "the deliver slice holds its band on this kernel line",
+               "deliver slice", deliver_samples, line)
+
+        # The closure row: the two independent bridge samples' own
+        # agreement — the fail-able form of the chain's sum (the
+        # module docstring's named refusal of the tautological
+        # algebra).
+        worst_closure = max(closure_samples) if closure_samples else None
+        worst_local = max(rec.local_drift for rec in srecords[:9])
+        if worst_closure is None:
+            led.fail_row(
+                "the chain's closure row has its samples",
+                "no clean straced record produced a closure reading",
+            )
+        elif worst_closure <= _CLOSURE_TOL_US:
+            led.pass_row(
+                "the chain closes through one measured bridge",
+                f"the press-side and frame-side offset samples agree "
+                f"within {worst_closure} us over {len(closure_samples)} "
+                f"records (the labeled band {_CLOSURE_TOL_US} us; the "
+                f"brackets' own local drift never above "
+                f"{worst_local} us) — the kernel-stamped endpoints and "
+                "the tracer-stamped middle meet at one bridge, and its "
+                "drift is the row",
+            )
+        else:
+            led.fail_row(
+                "the chain closes through one measured bridge",
+                f"the two offset samples disagree by {worst_closure} us "
+                f"over {len(closure_samples)} records (the labeled band "
+                f"{_CLOSURE_TOL_US} us) — a clock step or a hard slew "
+                "rode the window; the environment's own finding, named",
+            )
+
+        # The A/B observation: the tracer's own cost, published
+        # never pinned (window A against window B, both
+        # kernel-stamped at the endpoints).
+        if press_med is not None and straced_press:
+            led.info(
+                "the tracer's own cost, observed (never pinned)",
+                f"the press propagation reads {_median(straced_press)} us "
+                f"under the tracer against {press_med} us untraced — the "
+                f"instrument's own perturbation "
+                f"({_median(straced_press) - press_med} us at the "
+                "medians), the honest price of the decomposition window",
+            )
+
+        # The coalescing shape, observed: the fast phase's writes
+        # against the wakes that carried them, the window bounded
+        # by the phase's own writes.
+        if len(down_writes) > 9:
+            fast_writes = down_writes[9:]
+            fast_polls = [p for p in polls
+                          if clean_writes[-1]["ts"] <= p
+                          <= fast_writes[-1]["ts"]]
+            led.info(
+                "the coalescing shape, observed (never pinned)",
+                f"the 100 ms fast phase landed {len(fast_writes)} down "
+                f"frames across {len(fast_polls)} poll returns — the "
+                "records-per-wake shape the clean regime refuses to "
+                "pin, published as the observation it is",
+            )
+
+        # The day's readings — the provenance lane the first green
+        # run's pins are baked from (one line, greppable).
+        led.info(
+            "the day's readings (the pin table's provenance lane)",
+            f"line {line}: press {_median(press)} us (max {max(press)}), "
+            f"release {_median(release)} us (max {max(release)}), "
+            f"wake {_median(wake_samples)} us, "
+            f"decision {_median(decision_samples)} us, "
+            f"write {_median(write_samples)} us, "
+            f"deliver {_median(deliver_samples)} us — "
+            f"closure {worst_closure} us",
+        )
+
+        # The dropped bracket over both windows.
+        after, why = _read_dropped()
+        if after is None:
+            led.fail_row(
+                "the dropped ledger reads clean through the latency "
+                "physics window",
+                f"the dropped pin could not be read after the window: "
+                f"{why}",
+            )
+        elif dropped_before[0] is None:
+            led.fail_row(
+                "the dropped ledger reads clean through the latency "
+                "physics window",
+                f"the dropped pin could not be read before the window: "
+                f"{dropped_before[1]}",
+            )
+        elif after == dropped_before[0]:
+            led.pass_row(
+                "the dropped ledger reads clean through the latency "
+                "physics window",
+                f"{after} dropped before, {after} after — the paced "
+                "ladder's whole demand rode the delivery whole",
+            )
+        else:
+            led.fail_row(
+                "the dropped ledger reads clean through the latency "
+                "physics window",
+                f"{dropped_before[0]} dropped before, {after} after — "
+                "the ledger GREW through the latency window; the "
+                "kernel's own backpressure names it red",
+            )
