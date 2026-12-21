@@ -1126,6 +1126,20 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
             hold_recs = [r for r in records[-3:]]
             release = [r.t_lift - r.t_keyup for r in hold_recs
                        if r.t_lift and r.t_keyup]
+            if not release:
+                # The evidence the empty release list demands: the
+                # hold rounds' own stamps, named (a release row with
+                # no samples is an instrument finding, and the next
+                # line must never crash on the emptiness).
+                led.info(
+                    "the hold rounds' own stamps, observed",
+                    "; ".join(
+                        f"{r.letter}: key {r.t_key}, frame {r.t_frame}, "
+                        f"keyup {r.t_keyup}, lift {r.t_lift}"
+                        for r in hold_recs
+                    ) or "(no hold records at all — the ladder returned "
+                    "early and the rows above named it)",
+                )
             _domain_rows(led, records)
         finally:
             if player is not None:
@@ -1337,12 +1351,18 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
             )
 
         # The day's readings — the provenance lane the first green
-        # run's pins are baked from (one line, greppable).
+        # run's pins are baked from (one line, greppable). The
+        # empty lists are named, never crashed on (the eighth
+        # round's own lesson: the readings line must survive a
+        # row's missing samples).
         led.info(
             "the day's readings (the pin table's provenance lane)",
             f"line {line}: press {_median(press)} us (max {max(press)}), "
-            f"release {_median(release)} us (max {max(release)}), "
-            f"wake {_median(wake_samples)} us, "
+            f"release "
+            + (f"{_median(release)} us (max {max(release)})"
+               if release else "(no samples — the hold rounds' stamps "
+                               "are named above)")
+            + f", wake {_median(wake_samples)} us, "
             f"decision {_median(decision_samples)} us, "
             f"write {_median(write_samples)} us, "
             f"deliver {_median(deliver_samples)} us — "
