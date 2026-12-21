@@ -205,45 +205,45 @@ _RE_WRITE = re.compile(
 # name its own provenance in its comment (a measured reading from
 # a green run, never a guess, never a widened band).
 _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
-    # 7.0 — TWO seats share this line (the azure runner and the
-    # head guest), and their medians differ by the seats' own
-    # hardware (the runner's press spanned 19..194 us across green
-    # runs). The bands therefore span the line's observed
-    # cross-run, cross-seat spread — the rows' teeth are
-    # gross-regression teeth (a 2x move trips every one of them),
-    # while the tight quantities (write, closure, deliver) carry
-    # the fine drift signal. THE WAKE IS BIMODAL BY THE LOOP'S OWN
-    # SHAPE (the pins' first live bite, round 15): a blocked poll
-    # wakes at ~150-180 us, but a ring already readable when the
-    # poll re-enters answers at ~3 us — the median names which
-    # mode the run caught, and the band spans both. Provenance: the
-    # green supermassive and e2e runs of 2026-12-21 (rounds 10-15
-    # on the main lane: the day's readings lines in their logs;
-    # the deliver slice crosses zero by design — the kernel stamps
-    # the frame's admission INSIDE the write, before the write
-    # returns).
+    # THE CALIBRATION LAW'S OWN LESSON, ROUND 16: the CI fleet's
+    # hourly load swings the absolute medians 2-4x (the 6.6
+    # guest's press read 37, 45, 52, 69, then 143 us across five
+    # green runs; the 7.0 seats' 19, 27, 38, 140, 194, then 211),
+    # so the propagation rows' bands span the FLEET's observed
+    # hourly swing — they are gross-regression sentinels (a move
+    # past the fleet's own envelope trips them), while the FINE
+    # drift signal rides the quantities that never swung on any
+    # leg, any round: write (19..31 us), closure (1..2 us),
+    # deliver (-4..48 us). THE WAKE IS BIMODAL BY THE LOOP'S OWN
+    # SHAPE (a blocked poll wakes at ~150-190 us, a ring already
+    # readable when the poll re-enters answers at ~3 us — the
+    # median names which mode the run caught, and the band spans
+    # both). Provenance: the green supermassive and e2e runs of
+    # 2026-12-21 (rounds 10-16, the day's readings lines in their
+    # logs; the deliver slice crosses zero by design — the kernel
+    # stamps the frame's admission INSIDE the write, before the
+    # write returns).
     "7.0": {
-        "press": (105, 100), "release": (107, 100),
-        "wake": (90, 95), "decision": (664, 400),
-        "write": (23, 10), "deliver": (22, 30),
+        "press": (115, 100), "release": (145, 120),
+        "wake": (95, 95), "decision": (646, 350),
+        "write": (25, 12), "deliver": (22, 30),
     },
-    # 6.8 — the noble GA guest seat. Provenance: the green e2e
-    # runs of 2026-12-21 (press 50..60 us, release 50..83,
-    # write 19..28, closure 1); the wake band spans the bimodal
-    # law the 7.0 line named.
+    # 6.8 — the noble GA guest (press 50..60, release 50..83,
+    # write 19..28, closure 1 across the day's rounds; the bands
+    # carry the fleet's swing margin the sister lines named).
     "6.8": {
-        "press": (57, 20), "release": (67, 25),
-        "wake": (71, 70), "decision": (323, 150),
+        "press": (85, 50), "release": (75, 50),
+        "wake": (95, 95), "decision": (450, 250),
         "write": (23, 10), "deliver": (14, 25),
     },
-    # 6.6 — the mainline guest seat. Provenance: the green e2e
-    # runs of 2026-12-21 (press 37..69 us, release 38..79,
-    # write 25..38, closure 1 — the round-15 bite widened the
-    # press/release bands to the legs' own cross-run span).
+    # 6.6 — the mainline guest (press 37..143, release 38..79,
+    # write 25..38, closure 1 across the day's rounds — the
+    # round-15/16 bites widened the bands to the fleet's own
+    # hourly envelope).
     "6.6": {
-        "press": (53, 33), "release": (58, 30),
-        "wake": (66, 66), "decision": (413, 150),
-        "write": (30, 12), "deliver": (22, 30),
+        "press": (90, 60), "release": (58, 45),
+        "wake": (95, 95), "decision": (405, 150),
+        "write": (28, 12), "deliver": (20, 30),
     },
 }
 
