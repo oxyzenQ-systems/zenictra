@@ -148,8 +148,13 @@ drifts between docs is a bug.
   minus the mean of the two detached) kills a linear envelope
   exactly and carries the tax whole; the far pairing differenced
   against it is the pure drift meter (level minus far = 2R).
-  The gates refuse a negative reading, a past-ceiling reading, a
-  drifting window, and an unstable phase. Instruments: the
+  The gates refuse a past-ceiling reading, a drifting window,
+  and an unstable phase, while a NEGATIVE reading is published
+  as the noise-floor finding, never a red (the tap cannot make
+  the host's path faster; a negative is the noise's shape,
+  never physics — the first live round's own lesson). The pins
+  are baked from the first green e2e runs (6.6 at 2, 6.8 at 4,
+  7.0 at 0, each +-6). Instruments: the
   witness battery (sm_witness.py), the dry-run's planted-tax
   control (dryrun-witness.py), and the living ledger
   (WITNESS_TAX_LEDGER.md).

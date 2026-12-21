@@ -69,8 +69,9 @@ index is the map, the files are the territory.
   the product's own verbs in one ABBA window: the level
   contrast kills a linear envelope exactly, the far pairing is
   the pure drift meter (level minus far = 2R), the gates
-  refuse a negative reading, a past-ceiling reading, a
-  drifting window, and an unstable phase, and the
+  refuse a past-ceiling reading, a drifting window, and an
+  unstable phase, while a NEGATIVE reading is published as the
+  noise-floor finding, never a red, and the
   planted-tax model was caught RED by the real judge on the
   first dry-run run. The living ledger:
   [WITNESS_TAX_LEDGER.md](WITNESS_TAX_LEDGER.md). Before it:
