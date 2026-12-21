@@ -377,22 +377,31 @@ class _UsReader:
         return None
 
     def frames(self, n0: int = 0):
-        """The node's events as SYN-closed frames, from event index
-        `n0` on, each yielding (the closing SYN's stamp, the frame's
-        events, the device's CURRENT SLOT at the frame). The kernel
-        drops no-op ABS values on the wire (input_handle_abs_event:
-        a repeated slot or position is INPUT_IGNORE_EVENT — the
-        click battery's own finding, "the kernel's no-op axis drop
-        erases the slot and position events"), so a frame may carry
-        NO slot event of its own: its slot is the one the device
-        still holds, carried across frames by this state machine
-        exactly the way the kernel's MT core carries it."""
+        """The node's events as SYN-closed frames, each yielding
+        (the closing SYN's stamp, the frame's events, the device's
+        CURRENT SLOT at the frame) — frames whose first event rides
+        at or after index `n0` only (the round's own floor; a frame
+        that spans the floor belongs to the earlier round). Two
+        kernel laws shape this: the input core drops no-op ABS
+        values on the wire (input_handle_abs_event — a repeated
+        slot or position is INPUT_IGNORE_EVENT; the click battery's
+        own finding, "the kernel's no-op axis drop erases the slot
+        and position events"), so a frame may carry NO slot event
+        of its own — its slot is the one the device still holds.
+        The carried slot is therefore tracked from the STREAM'S
+        OWN START (index 0), never from the floor: a mid-stream
+        frame's slot may have been set by a frame an earlier
+        round wrote, and restarting the machine at the floor would
+        lose it (the sixth CI round's own finding)."""
         slot = 0
         frame: list[tuple[int, int, int]] = []
-        for stamp, etype, code, value in self.events[n0:]:
+        first = 0
+        for idx, (stamp, etype, code, value) in enumerate(self.events):
             if etype == EV_SYN and code == SYN_REPORT:
-                yield stamp, frame, slot
+                if first >= n0:
+                    yield stamp, frame, slot
                 frame = []
+                first = idx + 1
             else:
                 if (etype, code) == (EV_ABS, ABS_MT_SLOT):
                     slot = value

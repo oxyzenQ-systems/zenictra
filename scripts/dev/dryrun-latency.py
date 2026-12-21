@@ -286,6 +286,49 @@ def dropped_axis_dry_run() -> None:
           and sm_latency._down_frame(reader, 0, 6) is None)
 
 
+def midstream_slot_dry_run() -> None:
+    """The sixth CI round's own shape: a mid-stream floor (n0) with
+    a slotless frame whose slot was set by a frame from an EARLIER
+    round — the carried slot must be tracked from the stream's own
+    start, never restarted at the floor (the hold bubble's down
+    frame after the clean loop left the device's current slot at
+    5: the frame rides slotless, and the floor's own wait must
+    still find it for slot 5)."""
+    ev_abs, ev_syn = 0x03, 0x00
+    slot, tid, pos_x, pos_y = 0x2F, 0x39, 0x35, 0x36
+    btn_touch = 0x14A
+    events = []
+    frames = [
+        # The earlier round: a down on slot 5 (its SLOT event rides
+        # the wire — the slot changed to 5), then its lift.
+        (1_000_000, [(ev_abs, slot, 5), (ev_abs, tid, 9),
+                     (ev_abs, pos_x, 400), (ev_abs, pos_y, 484),
+                     (0x01, btn_touch, 1)]),
+        (1_040_000, [(ev_abs, tid, -1), (0x01, btn_touch, 0)]),
+        # The new round, past the floor: the down on slot 5 again —
+        # the SLOT event drops as a no-op (the device still holds
+        # slot 5), so the frame rides slotless.
+        (2_000_000, [(ev_abs, tid, 10), (ev_abs, pos_x, 400),
+                     (ev_abs, pos_y, 484), (0x01, btn_touch, 1)]),
+        (2_040_000, [(ev_abs, tid, -1), (0x01, btn_touch, 0)]),
+    ]
+    for t, frame in frames:
+        for etype, code, value in frame:
+            events.append((t, etype, code, value))
+        events.append((t, ev_syn, 0x00, 0))
+    reader = _wire_reader(events)
+    # The floor sits after the earlier round's lift: the new
+    # round's slotless down frame must still match slot 5.
+    floor = 9
+    check("a mid-stream slotless frame carries the slot from before the floor",
+          sm_latency._down_frame(reader, 5, floor) == 2_000_000)
+    check("the mid-stream slotless lift carries the slot too",
+          sm_latency._lift_frame(reader, 5, floor) == 2_040_000)
+    check("a floor before the earlier round still finds both",
+          sm_latency._down_frame(reader, 5, 0) == 1_000_000
+          and sm_latency._lift_frame(reader, 5, 0) == 1_040_000)
+
+
 def key_wait_dry_run() -> None:
     """The key waits' index floor — the exact shape the first CI
     round caught red: an OLD round's same-key event must never
@@ -441,6 +484,7 @@ def main() -> int:
     parser_negative_dry_run()
     frames_dry_run()
     dropped_axis_dry_run()
+    midstream_slot_dry_run()
     key_wait_dry_run()
     domain_dry_run()
     judge_dry_run()
