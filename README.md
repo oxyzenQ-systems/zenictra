@@ -121,7 +121,10 @@ The locked decisions every milestone builds against:
   ACPI S3 freeze/thaw under it, night-frontier-Z3), the
   torn-save impossibility under SIGKILL storms and the
   whole-binary syscall allowlist per lifecycle verb
-  (night-frontier-Z4), the
+  (night-frontier-Z4), the verifier-admission drift table
+  (the admission cost pinned per kernel line with tight bands
+  and a forcing row for unpinned lines,
+  night-frontier-Z5), the
   zero-drop arithmetic on the storm, render metrics, idle, static,
   repro, BTF — the MASS-VERDICT sentinel), and `proof/` (the python proof battery: tap lifecycle,
   floating window, latency — the no-claims-without-proof lane).
@@ -482,7 +485,11 @@ by randomized SIGKILLs, every landing old-or-new) and the
 whole-binary syscall allowlist (each lifecycle verb's syscall
 names pinned as a closed set under an unfiltered strace — a
 smuggled syscall is red the push it lands,
-night-frontier-Z4), the
+night-frontier-Z4), the verifier-admission drift table
+(the admission cost pinned per kernel line, drift between
+pushes red the push it moves, an unpinned line red as its own
+forcing row — the LTS bump named in the ledger before a user
+meets it, night-frontier-Z5), the
 bubble render metrics, the
 500-key storm with its zero-drop arithmetic, the idle witness, the
 static and repro and BTF

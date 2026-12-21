@@ -60,6 +60,15 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-frontier-Z5.md](audit-night-frontier-Z5.md)
+  — the verifier-drift pass: the admission-cost signal made
+  fail-able (a uname-keyed pin table per kernel line, tight
+  bands, unpinned lines red as their own forcing row) and the
+  kernel-side history quoted for real (the verifier absorbed
+  119 and 476 commits across the two measured cycles while the
+  input path absorbed zero and eight). The living ledger:
+  [VERIFIER_DRIFT_LEDGER.md](VERIFIER_DRIFT_LEDGER.md). Before
+  it:
   [audit-night-frontier-Z4.md](audit-night-frontier-Z4.md)
   — the crash-physics pass: the torn-save impossibility
   storm-proven (the drag-save lane SIGKILLed at randomized

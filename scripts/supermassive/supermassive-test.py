@@ -76,6 +76,7 @@ from sm_allowlist import battery as allowlist_battery  # noqa: E402
 from sm_btf import battery as btf_battery  # noqa: E402
 from sm_bubble import battery as bubble_battery  # noqa: E402
 from sm_crash import battery as crash_battery  # noqa: E402
+from sm_drift import battery as drift_battery  # noqa: E402
 from sm_economy import battery as economy_battery  # noqa: E402
 from sm_env import (  # noqa: E402
     bpffs_mounted,
@@ -400,6 +401,12 @@ def full(binary: str, user: str) -> int:
 
         with UinputKeyboard() as injector:
             tap_battery(ledger, binary, seat.env_for(), injector)
+            # The verifier-admission drift table (night-frontier-Z5):
+            # the Z2 signal made FAIL-able — a uname-keyed pin table
+            # with a tight per-line band, an unpinned kernel line red
+            # as its own forcing row, so an LTS bump is named in the
+            # ledger before a user meets it.
+            drift_battery(ledger)
             # The syscall economy (night-frontier-Z2, the vault's D):
             # its own player spawn under the stock strace — the exact
             # syscall count per touch lifecycle, typed over the same

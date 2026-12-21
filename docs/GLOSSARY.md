@@ -106,6 +106,25 @@ drifts between docs is a bug.
   config, not the temp's corpse), and the census is the number a
   future leak hunt reads. Instruments: the crash battery
   (sm_crash.py).
+- **the drift table** (night-frontier-Z5) — the verifier's
+  admission cost pinned per kernel LINE: a uname-keyed table
+  (7.0 at 65, 6.6 at 70, 6.8 at 70, each pin with its
+  provenance), a tight band of +-4 around each pin, drift
+  between pushes red the push it moves, and an unpinned kernel
+  line red as its own forcing row — a new LTS cannot land
+  silently. Instruments: the drift battery (sm_drift.py) and
+  the living ledger (VERIFIER_DRIFT_LEDGER.md).
+- **the kernel-side ledger** (night-frontier-Z5) — the upstream
+  history of the two files whose behavior the drift signal
+  rides: `kernel/bpf/verifier.c` (where every admission cost is
+  born) and `drivers/input/evdev.c` (where every filtered input
+  event is born), enumerated between line tags by the dev tool
+  and quoted exactly as the API returned. Day-one finding: the
+  verifier absorbed 119 and 476 commits across the two measured
+  cycles while the input path absorbed zero and eight — the
+  drift's home is the verifier. Instruments: the ledger builder
+  (build_drift_ledger.py), the living doc
+  (VERIFIER_DRIFT_LEDGER.md).
 - **the syscall allowlist** (night-frontier-Z4) — the
   whole-binary economy: each lifecycle verb's syscall spend
   pinned as a CLOSED SET of names under an unfiltered strace —

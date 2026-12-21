@@ -2056,6 +2056,39 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z5 (2026-12-21) — the verifier-drift pass: the admission-cost signal made fail-able, the kernel-side history quoted for real
+
+The sharp skill's first row, landed as instruments and a living
+doc; no product line moved:
+
+- The drift battery (scripts/supermassive/sm_drift.py): the Z2
+  signal's one fail line (the 1000 ceiling) was too wide to name
+  the drift it published. The Z5 table pins the admission cost
+  per kernel LINE (7.0 at 65, 6.6 at 70, 6.8 at 70 — the Z2
+  day-one readings, provenance in the table), a tight +-4 band
+  around each pin, drift between pushes red the push it moves,
+  and an UNPINNED kernel line red as its own forcing row — a new
+  LTS cannot land silently; the pin always comes from a measured
+  green run, never a widened band. The reading rides the Z2
+  instrument's own lane; no second program is ever loaded.
+- The kernel-side ledger (docs/VERIFIER_DRIFT_LEDGER.md, built
+  by scripts/dev/build_drift_ledger.py): the upstream history of
+  verifier.c and evdev.c between line tags, quoted exactly as
+  the GitHub API returned. Day-one findings, all real: the
+  verifier absorbed 119 commits across v6.6...v6.8 (the whole
+  state-pruning and scalar-spill family) and 476 across
+  v6.8...v7.0, while evdev.c absorbed zero and eight — the input
+  path did not move between these lines; the drift's home is
+  the verifier. The instrument story is honest in the doc: the
+  compare API refused the whole-cycle range with its documented
+  404, so the commits-with-path listing became the instrument.
+- Docs synced: INNOVATIONS.md (the Z5 row under Landed), RULES.md
+  (the drift-table honesty law), CREDIBILITY.md (claim 25),
+  GLOSSARY.md (the drift table, the kernel-side ledger), and this
+  entry.
+
+See docs/audit-night-frontier-Z5.md for the full record.
+
 ### night-frontier-Z4 (2026-12-21) — the crash-physics pass: the torn-save impossibility storm-proven, the whole-binary syscall allowlist pinned
 
 The owner approved the vault's two depth rows. Both landed as

@@ -84,6 +84,10 @@ crash-physics pass — the torn-save impossibility storm-proven
 under randomized SIGKILLs and the whole-binary syscall allowlist
 pinned per lifecycle verb — is recorded in
 [audit-night-frontier-Z4.md](audit-night-frontier-Z4.md); the
+verifier-drift pass — the admission-cost signal made fail-able
+per kernel line and the kernel-side history quoted for real —
+is recorded in
+[audit-night-frontier-Z5.md](audit-night-frontier-Z5.md); the
 estate's depth inventory (landed, deferred, refused for good) lives
 in [INNOVATIONS.md](INNOVATIONS.md); the living laws are
 [RULES.md](RULES.md) and

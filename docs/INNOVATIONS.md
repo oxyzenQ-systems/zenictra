@@ -24,6 +24,53 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z5 (2026-12-21) — the verifier-drift pass
+
+The sharp skill's first row: the Z2 drift signal made FAIL-able,
+and the kernel-side history behind it quoted for real. No
+product line moved — instruments and a living doc only:
+
+1. **The drift battery** (every full leg) — the Z2 row published
+   the admission cost per kernel leg but its one fail line (the
+   labeled band of 1000) was an engineering ceiling far too wide
+   to name the drift it published: a bump that moved 65 to 70
+   between pushes, or a new LTS landing unpinned, rode green.
+   The Z5 battery (scripts/supermassive/sm_drift.py) turns the
+   signal into a table: a uname-keyed pin per kernel LINE (7.0
+   at 65, 6.6 at 70, 6.8 at 70 — the Z2 day-one readings, each
+   with its provenance), a tight band of +-4 around each pin,
+   drift between pushes RED the push it moves, and an UNPINNED
+   kernel line RED as its own forcing row — a new LTS cannot
+   land silently; the table refuses the run until the line is
+   pinned from a measured green run. The reading rides the Z2
+   instrument's own lane (BPF_OBJ_GET the pin, fdinfo, fd
+   closed); the tap battery keeps its contract row, this adds
+   the per-kernel table over the same pin — no second program
+   is ever loaded.
+2. **The kernel-side ledger** (a living doc) — the upstream
+   history of the two files whose behavior the signal rides,
+   built by a dev tool (scripts/dev/build_drift_ledger.py) that
+   enumerates the commits between line tags through GitHub's
+   commits-with-path listing and quotes only what the API
+   returned. The day-one findings, all real: `verifier.c`
+   absorbed 119 commits across v6.6...v6.8 (the whole
+   state-pruning and scalar-spill family the admission cost
+   rides) and 476 across v6.8...v7.0, while `evdev.c` absorbed
+   ZERO and 8 — the input path did not move between these
+   lines, and the drift's home is the verifier. The honest
+   instrument story is in the doc: the compare API refused the
+   whole-cycle range with its documented 404, so the listing
+   became the instrument, named so nobody re-derives it.
+3. **The living doc** (docs/VERIFIER_DRIFT_LEDGER.md) — the
+   measured table with provenance per pin, the quoted upstream
+   history, the standing testable prediction (a new line's cost
+   for this image moves only with verifier-side walk changes;
+   the input side stays at its stable floor), and the rebuild
+   commands.
+
+Full session record:
+[audit-night-frontier-Z5.md](audit-night-frontier-Z5.md).
+
 ### night-frontier-Z4 (2026-12-21) — the crash-physics pass
 
 The owner approved the vault's two depth rows: the torn-save
