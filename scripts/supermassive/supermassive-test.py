@@ -478,7 +478,7 @@ def full(binary: str, user: str) -> int:
             # drag-save lane stormed by randomized SIGKILLs — the
             # config must land old-or-new every cycle, never torn,
             # never missing. Rides the seat's virtual pointer and
-            # the product's own edit verb.
+            # the ring gesture's entry lane.
             crash_battery(ledger, binary, user, seat.env_for())
 
         # The idle witness on a fresh player: spawn, park, sample, drain.

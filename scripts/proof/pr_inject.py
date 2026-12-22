@@ -24,8 +24,8 @@ rows, linux/input-event-codes.h): 16..25 = qwertyuiop,
 are NOT in the tap's observation domain — injecting one proves
 nothing but the kernel filter working, so the battery only injects
 domain members (the letters — and only the letters, since
-night-masterclass-5: the edit mode rides `zenictra edit` now and
-F1 left the domain).
+night-masterclass-5: the edit mode's lanes are the overlay's own
+now and F1 left the domain).
 """
 
 from __future__ import annotations

@@ -178,8 +178,8 @@ drifts between docs is a bug.
   memfd circle with the embedded 5x7 glyphs (a letter, or an arrow
   since night-masterzen-1); in play mode only the outer RING BAND
   takes input (the gesture lane — centers and everything else stay
-  click-through), and in the edit mode (`zenictra edit`, the ring
-  gesture, or the console bubble) the
+  click-through), and in the edit mode (the ring gesture or the
+  console bubble) the
   region swaps to the bubbles' own boxes and the rings brighten.
 - **the dropped ledger** (night-masterzen-4) — the tap's overflow
   counter: a failed ringbuf reservation (the ring full) drops the
@@ -256,8 +256,9 @@ drifts between docs is a bug.
 - **the observation domain** — the A-Z presses and releases, and
   nothing else: three evdev letter rows (16..=25, 30..=38, 44..=50),
   enforced in the kernel (letters only since
-  night-masterclass-5 — F1 left the domain when the edit mode
-  moved to `zenictra edit`).
+  night-masterclass-5 — F1 left the domain when the edit mode left
+  the keyboard; the terminal verb that later carried the mode
+  retired with its bell, night-masterzen-1).
 
 ## The estate
 

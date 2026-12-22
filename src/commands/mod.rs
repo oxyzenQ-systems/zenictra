@@ -6,7 +6,6 @@
 
 pub mod attach;
 pub mod detach;
-pub mod edit;
 pub mod off;
 pub mod on;
 pub mod player;

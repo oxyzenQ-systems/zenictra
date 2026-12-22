@@ -13,11 +13,14 @@
 //! tests pin the exact domain the kernel enforces — the written
 //! domain and the tested domain cannot drift.
 //!
-//! F1 left the domain in night-masterclass-5: the edit mode moved to
-//! the terminal lane (`zenictra edit`, SIGUSR2) because the key
-//! collided with every app that owns it — browsers open their help
-//! on F1 first. The kernel never wakes for it again; the tap's
-//! observation story is letters-only, stricter than it ever was.
+//! F1 left the domain in night-masterclass-5: the edit mode moved
+//! off the keyboard because the key collided with every app that
+//! owns it — browsers open their help on F1 first. The kernel never
+//! wakes for it again; the tap's observation story is letters-only,
+//! stricter than it ever was. (The mode's toggle lanes are the
+//! overlay's own now — the console bubble's option menu and the ring
+//! gesture; the terminal verb retired with its bell,
+//! night-masterzen-1.)
 //!
 //! Single-source discipline: the userspace crate owns this file; the
 //! ebpf crate includes the very same bytes via `#[path]` (`mod filter`

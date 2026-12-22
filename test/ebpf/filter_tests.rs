@@ -64,8 +64,9 @@ fn the_non_letter_neighbors_inside_the_ranges_are_excluded() {
 
 #[test]
 fn f1_is_filtered_like_every_other_non_letter() {
-    // night-masterclass-5: the edit mode rides `zenictra edit`
-    // (SIGUSR2) and F1 (59) left the observation domain — the key
+    // night-masterclass-5: the edit mode left the keyboard (the
+    // terminal verb retired with night-masterzen-1) and F1 (59)
+    // left the observation domain — the key
     // goes back to the apps that own it (a browser's help, first)
     // and the tap never wakes for it.
     assert!(

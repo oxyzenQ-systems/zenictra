@@ -316,11 +316,13 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   consumed (the tap is passive by law) — on KDE that half meets
   Plasma's desktop search when no window holds focus; see the
   FAQ's KRunner answer before aiming bubbles at close buttons.
-- **Edit mode (`zenictra edit`, or three right-clicks on a bubble's
-  ring)** — from a terminal OR the desktop, not a key: F1
-  collided with every app that owns it (a browser opens its help
-  first), so the verb rides SIGUSR2 — it rings the live player,
-  the player owns the toggle and its banner — and the gesture rides
+- **Edit mode (three right-clicks on a bubble's ring, or the
+  console bubble's option menu)** — on the desktop, not a key and
+  no terminal verb: F1 collided with every app that owns it (a
+  browser opens its help first), so the mode left the keyboard
+  (night-masterclass-5) and the terminal verb that later carried it
+  retired with its bell (night-masterzen-1) — the overlay's own
+  lanes are the mode's only entries. The gesture rides
   the overlay's own pointer lane (three right-presses within
   1.5 s on any ring, counted by a pure cadence law; a pointer-locked
   game never delivers those events, so the gesture cannot fire
@@ -361,8 +363,8 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   drag-save). A letter press while the mode is up REBINDS the
   selected bubble (press `a`, press `b`, and the bubble `a` becomes
   `b` — same place, same mode, the lowercase `b` glyph; a collision
-  refuses honestly: every key maps to one bubble). `zenictra edit`
-  again settles
+  refuses honestly: every key maps to one bubble). The save pill —
+  or the ring gesture again — settles
   the session — anything still carried parks where it stands, every
   carry and rebind persists, and the empty click-through region
   comes back. The injection lane is silent while the mode is up (a
@@ -442,9 +444,11 @@ ZERO events — the old lane's teleport-walk that the game read as a
 swipe is gone by construction), and an arrow bubble holds its real
 arrow key on the pointer device while two held arrows ride a
 diagonal with the pointer's wire untouched. The edit battery drives
-the edit mode through the real verb AND the ring gesture: three
+the edit mode through the overlay's own lanes (the terminal verb is
+retired, night-masterzen-1): the ring gesture — three
 seat-level right-clicks on a bubble's ring enter the mode, three
-more save the session and return. Locally, on a root lane:
+more save the session and return — and the console bubble's own
+option pills. Locally, on a root lane:
 
     sudo python3 scripts/proof/nightproof.py \
         --binary target/release/zenictra --user "$(id -un)"
@@ -572,9 +576,9 @@ stay in the run log or the Security tab — never in a claim.
   up to 100, tap/hold modes, the purple gradient at the configured
   opacity, the arrow injects since night-masterzen-1 — the default
   movement square holds the four arrows) and the edit mode —
-  `zenictra edit` or the ring gesture toggles it (the
-  terminal lane, since night-masterclass-5; the ring gesture is
-  night-masterzen-1), a carry drop or an
+  the ring gesture or the console bubble's option menu toggles it
+  (the terminal verb retired with its bell, night-masterzen-1; the
+  gesture is night-masterzen-1), a carry drop or an
   edit-exit settle persists
   the coordinates into the config file (the only persistent runtime
   state).

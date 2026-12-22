@@ -101,27 +101,23 @@ fn the_play_mode_keeps_the_injection_lane() {
 }
 
 #[test]
-fn the_edit_toggle_rides_the_terminal_lane_not_a_key() {
-    // night-masterclass-5: F1 left the tap's domain (it collided
-    // with every app that owns it — browsers open their help first),
-    // so `zenictra edit` rings SIGUSR2 and the player toggles the
-    // mode itself. The classifier no longer carries a toggle lane;
-    // the wake byte is the bell, pinned here beside its family.
+fn the_edit_toggle_rides_the_overlay_lanes_not_a_signal() {
+    // night-masterzen-1: the terminal verb is retired with its bell —
+    // the wake lane's only content is the termination family and
+    // off's SIGUSR1 bell, and the edit mode's entries are the
+    // overlay's own lanes (the console's option menu, the ring
+    // gesture). SIGUSR2 rides the wake pipe no more: a SIGUSR2 byte
+    // is neither a termination nor a toggle — the loop falls through
+    // to the control-map verdict, which is the honest reading of a
+    // signal the player no longer owns.
     assert!(
-        wake_is_edit_toggle(&[libc::SIGUSR2 as u8]),
-        "the SIGUSR2 bell toggles the edit mode"
+        !wake_is_termination(&[libc::SIGUSR2 as u8]),
+        "the retired edit bell never terminates the player"
     );
     assert!(
-        !wake_is_edit_toggle(&[libc::SIGUSR1 as u8]),
-        "off's bell never toggles the edit mode"
+        wake_is_termination(&[libc::SIGINT as u8]),
+        "the termination family stays untouched"
     );
-    assert!(!wake_is_edit_toggle(&[]), "an empty wake toggles nothing");
-    // The termination family stays untouched: a SIGINT queued with
-    // the edit bell still terminates (the terminal's own stop wins).
-    assert!(wake_is_termination(&[
-        libc::SIGUSR2 as u8,
-        libc::SIGINT as u8
-    ]));
 }
 
 #[test]

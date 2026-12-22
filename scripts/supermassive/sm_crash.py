@@ -12,8 +12,9 @@ storms rides the PRODUCT's own save lane:
   - A valid OLD config is planted (four hold bubbles at known
     homes — the layout the player LOADS at spawn, through its own
     parser).
-  - The player enters the edit mode through the product's own
-    verb (`zenictra edit`, the SIGUSR2 bell), and the battery
+  - The player enters the edit mode through the ring gesture (the
+    terminal verb retired with its bell, night-masterzen-1 — the
+    overlay's own lanes are the mode's only entries), and the battery
     drags the 'w' bubble to a new home through the seat's virtual
     pointer — press, walk, release, the exact gesture the owner's
     hand makes. The release drops the carry, the loop-top
@@ -105,6 +106,11 @@ _OLD_CONFIG = (
 # pointer stands).
 _DRAG_WAYPOINT = (640, 200)
 _GRAB_POINT = (300, 400)  # the 'w' bubble's center in the OLD row
+# A point on the 'w' bubble's ring band: the bubble is 48 px at
+# (300, 400), so the center is (324, 424) and the band sits 20..24 px
+# from it — (324, 446) is inside the band the play mode makes
+# interactive (the ring gesture's entry lane).
+_RING_CLICK_PX = (324, 446)
 _NEW_CONFIG = _OLD_CONFIG.replace(
     'key = "w"\nx = 300\ny = 400', 'key = "w"\nx = 640\ny = 200'
 )
@@ -261,36 +267,36 @@ def _drag_and_kill(led: Ledger, binary: str, user: str,
                 "in the table within 10 s — the crash has no target",
             )
             return None
-        # The edit mode through the product's own verb, awaited on
-        # the marker (the pr_edit race-free order: the event
-        # clears before the run).
-        reader.marker_seen.clear()
-        edit = subprocess.run(
-            seat_env + [binary, "edit"],
-            capture_output=True, timeout=15,
-        )
-        if edit.returncode != 0 or not reader.marker_seen.wait(_MARKER_WAIT_S):
-            led.fail_row(
-                "the crash storm rides the edit toggle",
-                f"cycle {cycle}: the edit verb refused or the [edit] "
-                f"marker never arrived "
-                f"(rc={edit.returncode}): {(edit.stdout + edit.stderr)[-160:]!r}",
-            )
-            return None
-        time.sleep(_SETTLE_S)
-
-        # The drag, through the seat's virtual pointer — the exact
-        # gesture the owner's hand makes: press on the bubble's
-        # center, walk to the waypoint, release. The release drops
-        # the carry; the loop-top persist_drops runs Config::save
-        # (the NEW bytes, the dragged position); the randomized
-        # SIGKILL lands inside that window.
+        # The seat's virtual pointer opens FIRST: the mode's entries
+        # are the overlay's own lanes now (the terminal verb retired
+        # with its bell, night-masterzen-1), and the ring gesture is
+        # this storm's entry — three right-clicks on the 'w' bubble's
+        # ring, awaited on the marker (the pr_edit race-free order:
+        # the event clears before the first click).
         pointer = SeatPointer(
             _runtime_dir_from_env(seat_env), _display_from_env(seat_env),
             *_OUTPUT_PX,
         )
         try:
             pointer.open()
+            reader.marker_seen.clear()
+            for _ in range(3):
+                pointer.click_right(*_RING_CLICK_PX)
+            if not reader.marker_seen.wait(_MARKER_WAIT_S):
+                led.fail_row(
+                    "the crash storm rides the gesture toggle",
+                    f"cycle {cycle}: the [edit] marker never arrived "
+                    "after three ring right-clicks",
+                )
+                return None
+            time.sleep(_SETTLE_S)
+
+            # The drag — the exact gesture the owner's hand makes:
+            # press on the bubble's center, walk to the waypoint,
+            # release. The release drops the carry; the loop-top
+            # persist_drops runs Config::save (the NEW bytes, the
+            # dragged position); the randomized SIGKILL lands inside
+            # that window.
             pointer.move(*_GRAB_POINT)
             time.sleep(_SETTLE_S)
             pointer.press()

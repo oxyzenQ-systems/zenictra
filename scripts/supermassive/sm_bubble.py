@@ -6,7 +6,7 @@ The renderer measured as an instrument: per-frame dirty cells from
 screenshot diffs, the pixel density of the bubble region, the
 luminance entropy of its content, and the update cadence under a
 paced key stream. The proof battery proves the bubble renders (5024
-px changed) and the edit-command flip repaints its ring; this battery
+px changed) and the gesture flip repaints its ring; this battery
 measures the RENDER
 CONTRACT between those poles:
 

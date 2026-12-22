@@ -217,16 +217,17 @@ release lands, the place persists in the config (`console_x` /
 `console_y`), and the option menu follows it (the pill stack
 flips above the console when it parks low, and clamps at the
 edges). A press that never leaves a few pixels is a click — the
-menu opens instead. Two older lanes still work beside it: three
-right-clicks on any bubble's ring (within 1.5 s) toggle the mode —
-the rings are the only bubble-owned interactive pixels in play
-mode, the centers and everything else stay click-through, and a
-left click that does land on a ring is replayed on the virtual
-pointer so the app below still receives it — and `zenictra edit`
-stays as the scriptable terminal lane. Verified by: the edit
-battery's console rows (the pills paint, the edit pill enters,
-the save pill returns, the drag parks and persists, the menu
-follows) and the two gesture rows.
+menu opens instead. The older ring lane still works beside it:
+three right-clicks on any bubble's ring (within 1.5 s) toggle the
+mode — the rings are the only bubble-owned interactive pixels in
+play mode, the centers and everything else stay click-through, and
+a left click that does land on a ring is replayed on the virtual
+pointer so the app below still receives it. There is no terminal
+lane: the terminal verb retired with its bell (night-masterzen-1),
+the overlay's own lanes are the mode's only entries. Verified by:
+the edit battery's console rows (the pills paint, the edit pill
+enters, the save pill returns, the drag parks and persists, the
+menu follows) and the gesture rows.
 
 ### What protects the config file itself?
 

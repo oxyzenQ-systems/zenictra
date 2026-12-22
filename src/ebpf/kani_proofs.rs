@@ -270,8 +270,8 @@ mod proofs {
             || (ROW_BOTTOM.0..=ROW_BOTTOM.1).contains(&code);
         // The letters are the three rows and nothing else; the
         // observed domain is the letters, exactly (F1 left the
-        // domain in night-masterclass-5 — the edit mode rides
-        // `zenictra edit` now, and the tap never wakes for it).
+        // domain in night-masterclass-5 — the edit mode's lanes are
+        // the overlay's own, and the tap never wakes for F1).
         assert_eq!(is_letter(code), in_letter_rows);
         assert_eq!(is_observed_key(code), in_letter_rows);
     }

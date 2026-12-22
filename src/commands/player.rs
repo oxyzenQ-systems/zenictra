@@ -7,8 +7,9 @@
 //! bubble presses its OWN slot at the bubble's CENTER: tap mode is
 //! one touch down and up on a paced schedule, hold mode is down on
 //! keydown and up on keyup, and N bubbles are N simultaneous,
-//! independent touches); `zenictra edit` toggles the edit mode over
-//! the SIGUSR2 lane (in: a press selects
+//! independent touches); the overlay's own lanes toggle the edit
+//! mode (the console bubble's option menu, the ring gesture — in: a
+//! press selects
 //! a bubble, a press on the selected
 //! bubble attaches it to the pointer under the implicit grab, the
 //! release after a move drops it, a letter press rebinds the
@@ -25,17 +26,19 @@
 //! block in a FOREVER poll(2) over [the ring fd, the signal wake
 //! pipe, the compositor's socket] — the zero-CPU shape while idle
 //! CPU. The ring wakes on a key record; the wake pipe wakes
-//! on SIGINT/SIGTERM/SIGUSR1/SIGUSR2 (the self-pipe lane: a signal
+//! on SIGINT/SIGTERM/SIGUSR1 (the self-pipe lane: a signal
 //! handler may only write a byte, and the poll wakes); the
 //! compositor socket wakes on configure/closed/pointer events.
 //!
 //! SIGUSR1 is `off`'s bell: after it, the gate reads 0 and the player
 //! exits through its own cleanup lane (the caller — `on` — owns the
-//! cleanup writes). SIGINT/SIGTERM take the same exit. SIGUSR2 is
-//! `edit`'s bell — the live player toggles its edit mode and keeps
-//! playing (night-masterclass-5: the edit mode left the keyboard,
-//! where F1 collided with every app that owns it, for the terminal
-//! lane). A broken
+//! cleanup writes). SIGINT/SIGTERM take the same exit. The former
+//! SIGUSR2 bell (`zenictra edit`'s terminal toggle,
+//! night-masterclass-5) is RETIRED with the verb itself
+//! (night-masterzen-1): the edit mode's only entries are the
+//! overlay's own lanes — the console bubble's option menu and the
+//! ring gesture — so no signal lane and no terminal verb remains to
+//! reach it. A broken
 //! display-server connection (compositor closed the surface, socket
 //! died, protocol error) exits through [`ExitReason::DisplayGone`]
 //! — the task's "shutdown on display server disconnect" lane.
@@ -152,15 +155,6 @@ pub fn wake_is_termination(wake_bytes: &[u8]) -> bool {
     wake_bytes.contains(&(libc::SIGINT as u8)) || wake_bytes.contains(&(libc::SIGTERM as u8))
 }
 
-/// The edit lane's own bell: SIGUSR2 — `zenictra edit` rings it, the
-/// live player toggles its edit mode. Pure so the suite pins the
-/// law alongside the termination family (night-masterclass-5: the
-/// edit mode moved off the keyboard — F1 collided with every app
-/// that owns it, browsers first — onto the terminal lane).
-pub fn wake_is_edit_toggle(wake_bytes: &[u8]) -> bool {
-    wake_bytes.contains(&(libc::SIGUSR2 as u8))
-}
-
 /// The signal wake lane: a pipe the handler writes one byte into.
 /// Built before the handlers install. The pipe OWNS its descriptors:
 /// storing the raw numbers (letting the OwnedFds close at new()'s
@@ -205,9 +199,11 @@ extern "C" fn signal_handler(sig: libc::c_int) {
     }
 }
 
-/// Install the wake handlers: SIGINT, SIGTERM (termination),
-/// SIGUSR1 (off's bell) and SIGUSR2 (the edit toggle's bell) all
-/// write the wake byte — the signal's own number.
+/// Install the wake handlers: SIGINT, SIGTERM (termination) and
+/// SIGUSR1 (off's bell) all write the wake byte — the signal's own
+/// number. The former SIGUSR2 edit bell is retired with the verb
+/// (night-masterzen-1): the mode's entries are the overlay's own
+/// lanes, no signal lane exists anymore.
 fn install_handlers(pipe: &WakePipe) {
     WAKE_WRITE_FD.store(
         pipe.write_fd.as_raw_fd(),
@@ -218,7 +214,7 @@ fn install_handlers(pipe: &WakePipe) {
         nix::sys::signal::SaFlags::SA_RESTART,
         nix::sys::signal::SigSet::empty(),
     );
-    for sig in [libc::SIGINT, libc::SIGTERM, libc::SIGUSR1, libc::SIGUSR2] {
+    for sig in [libc::SIGINT, libc::SIGTERM, libc::SIGUSR1] {
         let sig = nix::sys::signal::Signal::try_from(sig).expect("a known signal number");
         unsafe {
             // SAFETY: the handler is an extern "C" fn writing one byte
@@ -320,7 +316,8 @@ struct Session<'a> {
     /// pointer bubble presses its own touch slot.
     touch: &'a MultiTouch,
     config: &'a mut Config,
-    /// The edit mode (the SIGUSR2 lane toggles it; the input region
+    /// The edit mode (the overlay's own lanes toggle it — the
+    /// console's option menu and the ring gesture; the input region
     /// and the ring color ride it).
     edit_mode: bool,
     /// The held hold-keys (zenictra-v3S: the letters whose touch
@@ -561,15 +558,6 @@ fn poll_loop(
                             if wake_is_termination(&byte[..n]) {
                                 return ExitReason::Terminated;
                             }
-                            if wake_is_edit_toggle(&byte[..n])
-                                && let Err(e) = toggle_edit(session)
-                            {
-                                // The edit toggle's scene half is the
-                                // same shutdown lane every scene error
-                                // rides.
-                                eprintln!("zenictra: the edit toggle errored: {e}");
-                                return ExitReason::DisplayGone;
-                            }
                             if let Some(reason) = read_verdict(control, my_pid) {
                                 return reason;
                             }
@@ -680,10 +668,10 @@ fn arrow_code(inject: crate::config::BubbleInject) -> Option<u16> {
     }
 }
 
-/// Toggle the edit mode — the SIGUSR2 lane `zenictra edit` rings
-/// (the owner's night-masterclass-5 law: the edit mode rides the
-/// terminal, not a key — F1 collided with every app that owns it,
-/// browsers opening their help first). Edit mode flips the input
+/// Toggle the edit mode — the overlay's own lanes ring it (the
+/// console bubble's option menu, the ring gesture; the retired
+/// terminal verb's SIGUSR2 lane died with the verb,
+/// night-masterzen-1). The mode flips the input
 /// region (play: click-through; edit: the bubbles' own boxes attach
 /// and carry) and brightens the rings.
 fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
@@ -694,8 +682,9 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
         // hold to drag it (the release after a real drag drops it; a
         // double-click also attaches it to the cursor — it follows
         // the free cursor and the next click parks it), press a
-        // letter to rebind the selected bubble, `zenictra edit`
-        // saves and returns to play. The hint prints BEFORE the
+        // letter to rebind the selected bubble, and the console's
+        // save option (or the ring gesture again) saves and returns
+        // to play. The hint prints BEFORE the
         // mode marker on purpose: the marker must stay the toggle's
         // LAST print — the proof battery's marker reader keeps a
         // 16-char tail of the stdout stream, and a marker followed
@@ -768,8 +757,8 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
 /// the touch lane (every bubble presses its own multitouch slot in
 /// play mode) and the press feedback (the scene brightens the
 /// bubble while its key is down). The edit mode itself no longer
-/// rides a key: `zenictra edit` rings SIGUSR2 and [`toggle_edit`]
-/// answers. The terminal print stays as the diagnostic lane.
+/// rides a key: the console's option menu and the ring gesture ring
+/// [`toggle_edit`] through the scene's own verdict lane. The terminal print stays as the diagnostic lane.
 /// Injection failures print and the player stays up; scene failures
 /// are the shutdown lane (the caller maps them to
 /// [`ExitReason::DisplayGone`]).

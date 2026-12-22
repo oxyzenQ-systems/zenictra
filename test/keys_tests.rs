@@ -38,13 +38,15 @@ fn non_letters_have_no_letter() {
 
 #[test]
 fn f1_left_the_domain_with_the_terminal_edit_lane() {
-    // night-masterclass-5: the edit mode rides `zenictra edit`
-    // (SIGUSR2), so F1 (59) is just another non-letter again — the
+    // night-masterclass-5: the edit mode left the keyboard (its
+    // lanes are the overlay's own now — the verb that once rode
+    // SIGUSR2 retired with night-masterzen-1), so F1 (59) is just
+    // another non-letter again — the
     // render table answers None and the filter never admits it.
     assert_eq!(letter_for_keycode(59), None, "F1 renders no letter");
     assert!(
         !crate::ebpf::filter::is_observed_key(59),
-        "F1 must not ride the tap anymore — the edit lane is terminal-side"
+        "F1 must not ride the tap anymore — the mode's lanes are overlay-side"
     );
 }
 

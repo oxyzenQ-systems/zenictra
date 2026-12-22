@@ -23,10 +23,11 @@ order:
      injected pointer parks the proof seat's cursor inside the
      region, so the pair comparison cancels the cursor and keeps
      only the bubble's own change);
-  6. the edit command flips the edit mode — the ring repaints, and
-     flipping back restores the play-mode frame exactly (the edit
-     mode rides `zenictra edit` since night-masterclass-5, not a
-     key);
+  6. the ring gesture flips the edit mode — the ring repaints, and
+     flipping back restores the play-mode frame exactly (the mode
+     left the keyboard in night-masterclass-5; its entries are the
+     overlay's own lanes since night-masterzen-1, the terminal verb
+     retired);
   7. a 60-key burst rides the ring buffer without a drop;
   8. `off` wakes the player and it exits clean through its own
      banner;
@@ -63,6 +64,7 @@ from pr_inject import (  # noqa: E402
     letter_for_code,
 )
 from pr_png import diff_region, read_png  # noqa: E402
+from pr_pointer import SeatPointer, SeatPointerError  # noqa: E402
 from pr_report import Ledger, Step  # noqa: E402
 from pr_tap import _run, _run_as_user  # noqa: E402
 
@@ -108,7 +110,16 @@ mode = "tap"
 # bubble did not render" while the probe branch's kept shots showed
 # the bubbles painted exactly where they should be (the detector's
 # convention bug, not the renderer's).
+# The proof seat's output is 1280x720 (sway.conf) — the seat pointer
+# spans it (the gesture lane's pointer needs the same geometry the
+# scene clamps against).
+OUTPUT_PX = (1280, 720)
 A_REGION = (280, 380, 380, 480)
+# The 'a' bubble's ring band, one point on it: the bubble is 48 px at
+# (300, 400), so the center is (324, 424) and the ring band sits
+# 20..24 px from it — (324, 446) is 22 px below the center, inside
+# the band the play mode makes interactive (the ring gesture's lane).
+RING_CLICK_PX = (324, 446)
 REGION_CHANGED_MIN = 300      # px that must differ when the scene answers
 REGION_QUIET_MAX = 250        # px that may differ when it must not
 LETTER_LATENCY_MAX_S = 0.200  # the generous CI bound (path is sub-ms)
@@ -502,21 +513,18 @@ def _latency_rows(ledger: Ledger, reader: "_PlayerReader") -> None:
 
 def _toggle_edit(
     reader: "_PlayerReader",
-    binary: str,
-    handover_user: str,
+    pointer: SeatPointer,
 ) -> bool:
-    """One `zenictra edit` run, awaited on the player's [edit]/[play]
-    marker (the edit-mode toggle's diagnostic print). Night-
-    masterclass-5: the edit mode left the keyboard — F1 collided
-    with every app that owns it — so the battery drives the REAL
-    verb through the same lane the owner's terminal rides (SIGUSR2
-    on the live player). The event is cleared BEFORE the run so a
-    stale marker from an earlier stage can never satisfy this wait
-    (the race-free order)."""
+    """One mode toggle through the ring gesture — three right-clicks
+    on the 'a' bubble's ring, awaited on the player's [edit]/[play]
+    marker (night-masterzen-1: the terminal verb is retired with its
+    bell — the overlay's own lanes are the edit mode's only entries).
+    The event is cleared BEFORE the first click so a stale marker from
+    an earlier stage can never satisfy this wait (the race-free
+    order)."""
     reader.marker_seen.clear()
-    rc, out = _run_as_user(binary, ["edit"], handover_user)
-    if rc != 0:
-        return False
+    for _ in range(3):
+        pointer.click_right(*RING_CLICK_PX)
     got = reader.marker_seen.wait(5.0)
     time.sleep(SETTLE_S)
     return got
@@ -612,43 +620,58 @@ def _scene_rows(
                 f"only {feedback} px differ — the press feedback did not answer",
             )
 
-        # Row 3: the edit mode — `zenictra edit` repaints the ring,
-        # the command again restores the play frame exactly.
-        if not _toggle_edit(reader, binary, handover_user):
+        # Row 3: the ring gesture flips the edit mode — the ring
+        # repaints, and the gesture again restores the play frame
+        # exactly. The seat pointer opens for the gesture lane (the
+        # terminal verb is retired, night-masterzen-1: the overlay's
+        # own lanes are the mode's only entries).
+        pointer = SeatPointer(runtime_dir, display, *OUTPUT_PX)
+        try:
+            pointer.open()
+        except SeatPointerError as exc:
             ledger.fail_row(
-                "the edit command flips the edit mode",
-                "the [edit] marker never arrived on the diagnostic lane",
+                "the ring gesture flips the edit mode",
+                f"the seat pointer never opened: {exc}",
             )
             return
-        if not _grim(handover_user, runtime_dir, display, shot_edit):
-            ledger.fail_row(
-                "the edit command flips the edit mode", "grim failed on the edit shot"
-            )
-            return
-        if not _toggle_edit(reader, binary, handover_user):
-            ledger.fail_row(
-                "the edit command flips the edit mode",
-                "the [play] marker never arrived on the diagnostic lane",
-            )
-            return
-        if not _grim(handover_user, runtime_dir, display, shot_play2):
-            ledger.fail_row(
-                "the edit command flips the edit mode", "grim failed on the play shot"
-            )
-            return
+        try:
+            if not _toggle_edit(reader, pointer):
+                ledger.fail_row(
+                    "the ring gesture flips the edit mode",
+                    "the [edit] marker never arrived on the gesture lane",
+                )
+                return
+            if not _grim(handover_user, runtime_dir, display, shot_edit):
+                ledger.fail_row(
+                    "the ring gesture flips the edit mode", "grim failed on the edit shot"
+                )
+                return
+            if not _toggle_edit(reader, pointer):
+                ledger.fail_row(
+                    "the ring gesture flips the edit mode",
+                    "the [play] marker never arrived on the gesture lane",
+                )
+                return
+            if not _grim(handover_user, runtime_dir, display, shot_play2):
+                ledger.fail_row(
+                    "the ring gesture flips the edit mode", "grim failed on the play shot"
+                )
+                return
+        finally:
+            pointer.close()
         _, _, _, edit_rows = read_png(shot_edit)
         _, _, _, play2_rows = read_png(shot_play2)
         edited = diff_region(base_rows, edit_rows, A_REGION)
         restored = diff_region(base_rows, play2_rows, A_REGION)
         if edited > REGION_CHANGED_MIN and restored < REGION_QUIET_MAX:
             ledger.pass_row(
-                "the edit command flips the edit mode",
+                "the ring gesture flips the edit mode",
                 f"{edited} px repainted under the edit ring; the play frame restored "
                 f"({restored} px from baseline)",
             )
         else:
             ledger.fail_row(
-                "the edit command flips the edit mode",
+                "the ring gesture flips the edit mode",
                 f"edit diff {edited} px, restore diff {restored} px — the mode flip did "
                 "not repaint (or did not restore)",
             )

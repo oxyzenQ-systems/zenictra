@@ -35,7 +35,7 @@ while no edit law ran).
      bubble: the player's stdout prints the rebind line and the
      glyph on screen changes (pixel facts);
   6. a SECOND DRAG, grabbed off-center, parks the bubble at
-     `release - offset`, and the edit-exit command SAVES that exact
+     `release - offset`, and the gesture exit SAVES that exact
      place to the config
      file (file facts: x and y equal the release point minus the
      grab offset);
@@ -227,7 +227,8 @@ ROWS = (
     "the edit battery's compositor session comes up",
     "`on` starts the player for the edit battery",
     "the bubble renders at its proof home",
-    "the edit command enters the edit mode",
+    "the battery's seat pointer binds",
+    "the ring gesture enters the edit mode",
     "a press selects the bubble",
     "the attach never moves the bubble",
     "the bubble follows the held pointer",
@@ -236,8 +237,8 @@ ROWS = (
     "the rebind announces itself",
     "the rebind repaints the glyph",
     "the second drag keeps its grab offset",
-    "the edit command saves the edit session",
-    "the edit command re-enters the edit mode",
+    "the ring gesture saves the edit session",
+    "the ring gesture re-enters the edit mode",
     "the held walk parks the bubble at the release",
     "the second save persists the walked place",
     "the console bubble opens the option menu",
@@ -253,18 +254,18 @@ ROWS = (
 
 def _toggle_edit(
     reader: "_PlayerReader",
-    binary: str,
-    handover_user: str,
+    pointer: SeatPointer,
 ) -> bool:
-    """One `zenictra edit` run, awaited on the player's [edit]/[play]
-    marker (night-masterclass-5: the edit mode left the keyboard —
-    the battery drives the REAL verb, the same SIGUSR2 lane the
-    owner's terminal rides; the race-free order pr_window uses: the
-    event clears before the run)."""
+    """One mode toggle through the ring gesture — three right-clicks
+    on a bubble's ring, awaited on the player's [edit]/[play] marker
+    (night-masterzen-1: the terminal verb is retired with its bell —
+    the overlay's own lanes are the edit mode's only entries, and the
+    battery drives the same lane the owner's hand drives). The event
+    clears before the first click so a stale marker from an earlier
+    stage can never satisfy this wait (the race-free order)."""
     reader.marker_seen.clear()
-    rc, out = _run_as_user(binary, ["edit"], handover_user)
-    if rc != 0:
-        return False
+    for _ in range(3):
+        pointer.click_right(*RING_CLICK_PX)
     got = reader.marker_seen.wait(5.0)
     time.sleep(SETTLE_S)
     return got
@@ -460,10 +461,31 @@ def _edit_rows(
             "the player is live in play mode",
         )
 
-        # The edit command enters the edit mode — the ring repaints.
-        if not _toggle_edit(reader, binary, handover_user):
+        # The seat's pointer: a virtual pointer the battery puts on the
+        # compositor's seat and holds for the whole lane. sway adds it
+        # to the seat as an input device, which is what raises the
+        # pointer capability the player waits for before it binds.
+        # night-masterzen-1: the pointer opens BEFORE the first mode
+        # toggle — the terminal verb is retired, the ring gesture is
+        # the battery's entry lane, and the gesture needs the seat.
+        pointer = SeatPointer(runtime_dir, display, *OUTPUT_PX)
+        try:
+            seat_note = pointer.open()
+        except SeatPointerError as exc:
             ledger.fail_row(
-                "the edit command enters the edit mode",
+                "the battery's seat pointer binds",
+                f"the seat pointer never opened: {exc}",
+            )
+            return
+        ledger.pass_row(
+            "the battery's seat pointer binds",
+            f"the seat pointer is live on the compositor's seat ({seat_note})",
+        )
+
+        # The ring gesture enters the edit mode — the ring repaints.
+        if not _toggle_edit(reader, pointer):
+            ledger.fail_row(
+                "the ring gesture enters the edit mode",
                 "the [edit] marker never arrived",
             )
             return
@@ -473,12 +495,12 @@ def _edit_rows(
         )
         if edit_rows is None or edited < REGION_CHANGED_MIN:
             ledger.fail_row(
-                "the edit command enters the edit mode",
+                "the ring gesture enters the edit mode",
                 f"only {edited} px repainted over 10 s — the edit ring never answered",
             )
             return
         ledger.pass_row(
-            "the edit command enters the edit mode",
+            "the ring gesture enters the edit mode",
             f"{edited} px repainted under the edit brightening",
         )
 
@@ -492,20 +514,6 @@ def _edit_rows(
 
         def snap():
             return _shot(handover_user, runtime_dir, display, shot)
-
-        # The seat's pointer: a virtual pointer the battery puts on the
-        # compositor's seat and holds for the whole lane. sway adds it
-        # to the seat as an input device, which is what raises the
-        # pointer capability the player waits for before it binds.
-        pointer = SeatPointer(runtime_dir, display, *OUTPUT_PX)
-        try:
-            seat_note = pointer.open()
-        except SeatPointerError as exc:
-            ledger.fail_row(
-                "a press selects the bubble",
-                f"the seat pointer never opened: {exc}",
-            )
-            return
 
         # Row: a press selects — one click at the center, the ring
         # turns the selection green.
@@ -676,23 +684,23 @@ def _edit_rows(
             f"old box ({left_drop} px from the empty canvas)",
         )
 
-        # Row: the edit-exit saves — the file carries the parked place.
+        # Row: the gesture exit saves — the file carries the parked place.
         _save_row(
-            ledger, reader, binary, handover_user, config_path,
-            "the edit command saves the edit session",
+            ledger, reader, pointer, config_path,
+            "the ring gesture saves the edit session",
             'key = "b"', 882, 282,
             "the release (900, 300) minus the grab offset (18, 18)",
         )
 
-        # Row: the edit command re-enters the mode for the walk row.
-        if not _toggle_edit(reader, binary, handover_user):
+        # Row: the gesture re-enters the mode for the walk row.
+        if not _toggle_edit(reader, pointer):
             ledger.fail_row(
-                "the edit command re-enters the edit mode",
+                "the ring gesture re-enters the edit mode",
                 "the [edit] marker never arrived",
             )
             return
         ledger.pass_row(
-            "the edit command re-enters the edit mode", "the [edit] marker arrived"
+            "the ring gesture re-enters the edit mode", "the [edit] marker arrived"
         )
 
         # Row (night-masterzen-2): the retired double-click lane's
@@ -733,7 +741,7 @@ def _edit_rows(
 
         # Row: the second save — the walked place persists.
         _save_row(
-            ledger, reader, binary, handover_user, config_path,
+            ledger, reader, pointer, config_path,
             "the second save persists the walked place",
             'key = "b"', 476, 576,
             "the release (500, 600) minus the center offset (24, 24)",
@@ -852,7 +860,7 @@ def _edit_rows(
         # follows. The drag is the bubble grab law carried to
         # chrome: press, walk with the button held, release parks;
         # an unmoved click opens the menu instead.
-        if not _toggle_edit(reader, binary, handover_user):
+        if not _toggle_edit(reader, pointer):
             ledger.fail_row(
                 "the console bubble drags to its new place",
                 "the [edit] marker never arrived for the console rows",
@@ -968,8 +976,7 @@ def _grim_retry(
 def _save_row(
     ledger: Ledger,
     reader: "_PlayerReader",
-    binary: str,
-    handover_user: str,
+    pointer: SeatPointer,
     config_path: str,
     name: str,
     key_line: str,
@@ -977,9 +984,9 @@ def _save_row(
     want_y: int,
     law: str,
 ) -> None:
-    """The edit-exit command leaves the edit mode and the file must
+    """The gesture exit leaves the edit mode and the file must
     carry the place."""
-    if not _toggle_edit(reader, binary, handover_user):
+    if not _toggle_edit(reader, pointer):
         ledger.fail_row(name, "the [play] marker never arrived")
         return
     text = ""
