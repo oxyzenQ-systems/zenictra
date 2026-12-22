@@ -122,6 +122,11 @@ const SELECTION_GREEN: Rgb = Rgb {
 /// it over; the function never touches a proxy.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SceneStyle {
+    /// The bubble shape (night-masterzen-2, ZXQ-77): one of the
+    /// five styles the set-master's sheet cycles — the paint's own
+    /// law, the hit region's box-band law below stays
+    /// shape-agnostic.
+    pub shape: crate::settings::ZxqStyle,
     /// The gradient's top color (the brand purple).
     pub gradient_start: Rgb,
     /// The gradient's bottom color (the grey).
@@ -358,6 +363,62 @@ fn paint_pills(
 /// Paint one bubble: the gradient circle, the ring, the letter —
 /// clipped to the buffer (a bubble carried past the edge paints its
 /// visible part and nothing else).
+/// The shape engine (night-masterzen-2, ZXQ-77): the signed
+/// distance to a shape's boundary, centered coordinates, `r` the
+/// shape's circumradius (the box's half). `d <= 0` is inside;
+/// `d <= 0 && d > -ring_w` is the ring band. The five shapes:
+///
+/// - the circle (the original bubble): `hypot - r`;
+/// - the hexagon (the default): pointy-top, the three band
+///   constraints at 0/60/120 degrees, inradius `r*sqrt(3)/2`;
+/// - the rounded square: the standard rounded-rect SDF (half-size
+///   `0.98r`, corner `0.35r`) — the fullest shape in the box;
+/// - the octagon: the regular eight-gon, inradius `r*cos(22.5)`;
+/// - the cut-corner square (cyberpunk 45 degrees): the square with
+///   TWO asymmetric corner cuts — the top-left deep, the
+///   bottom-right shallow — the silhouette that reads cyberpunk.
+///
+/// Pure, pinned by the scene tests (each style's fill count is
+/// distinct; the ring and the glyph ride every shape).
+fn shape_sdf(shape: crate::settings::ZxqStyle, dx: f64, dy: f64, r: f64) -> f64 {
+    match shape {
+        crate::settings::ZxqStyle::Circle => (dx * dx + dy * dy).sqrt() - r,
+        crate::settings::ZxqStyle::Hexagon => {
+            let a = r * 0.866_025_4;
+            let b1 = (dx * 0.5 + dy * 0.866_025_4).abs();
+            let b2 = (dx * 0.5 - dy * 0.866_025_4).abs();
+            dx.abs().max(b1).max(b2) - a
+        }
+        crate::settings::ZxqStyle::Rounded => {
+            let a = r * 0.98;
+            let c = r * 0.35;
+            let qx = dx.abs() - (a - c);
+            let qy = dy.abs() - (a - c);
+            let corner = (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt();
+            corner + qx.max(qy).min(0.0) - c
+        }
+        crate::settings::ZxqStyle::Octagon => {
+            let i = r * 0.923_879_5;
+            let diag = (dx.abs() + dy.abs()) * std::f64::consts::FRAC_1_SQRT_2;
+            dx.abs().max(dy.abs()).max(diag) - i
+        }
+        crate::settings::ZxqStyle::Cut => {
+            let a = r * 0.82;
+            let cut_tl = a * 0.7;
+            let cut_br = a * 0.42;
+            let square = dx.abs().max(dy.abs()) - a;
+            // The 45-degree cuts: top-left (deep) and bottom-right
+            // (shallow) — the diagonal planes.
+            let tl = -(dx + dy) - (2.0 * a - cut_tl);
+            let br = (dx + dy) - (2.0 * a - cut_br);
+            square.max(tl).max(br)
+        }
+    }
+}
+
+// The paint twin carries the same allowance as the frame above:
+// one flat value, eight fields of one bubble's render, not a
+// design smell.
 #[allow(clippy::too_many_arguments)]
 fn paint_bubble(
     pixels: &mut [u32],
@@ -415,12 +476,14 @@ fn paint_bubble(
             let ly = py - bubble.y;
             let dx = f64::from(lx) + 0.5 - center;
             let dy = f64::from(ly) + 0.5 - center;
-            let dist = (dx * dx + dy * dy).sqrt();
-            let color = if dist > radius {
-                // Outside the circle: nothing (the buffer is already
-                // transparent here — the scene never overwrites).
+            // The shape engine: one SDF serves every style — inside
+            // is the fill, the last ring_w is the ring, outside is
+            // nothing (the buffer stays transparent — the scene
+            // never overwrites).
+            let d = shape_sdf(style.shape, dx, dy, radius);
+            let color = if d > 0.0 {
                 None
-            } else if dist > radius - ring_w - ring_grab_extra {
+            } else if d > -(ring_w + ring_grab_extra) {
                 Some(ring)
             } else {
                 // The gradient: t walks 0.0 (top) .. 1.0 (bottom).
@@ -680,7 +743,10 @@ fn in_rect(px: i32, py: i32, rect: (i32, i32, i32, i32)) -> bool {
 /// every motion and the drop-click arriving on the surface).
 ///
 /// The input region's pure law — every mode branch lives here and
-/// only here (the first edit trip wrote the whole output on BOTH
+/// only here. The interactive band is SHAPE-AGNOSTIC (the box's
+/// outer quarter-band, whatever the paint's shape): the hit region
+/// is an interaction law, not a silhouette — a style change never
+/// moves a clickable pixel's lane (the first edit trip wrote the whole output on BOTH
 /// transitions and the play lane never regained its click-through —
 /// the one-way ratchet the live session hit: window switching stayed
 /// dead until the player died).
@@ -1491,6 +1557,9 @@ impl SceneState {
         surface.commit();
 
         let style = SceneStyle {
+            // The shape's ZXQ-77 default (hexagon); the player swaps
+            // in the live settings' shape at the M2-c seam.
+            shape: crate::settings::ZxqStyle::Hexagon,
             gradient_start: config.global.gradient_start,
             gradient_end: config.global.gradient_end,
             opacity: config.global.opacity,

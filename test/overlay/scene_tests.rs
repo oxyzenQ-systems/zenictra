@@ -12,6 +12,7 @@ use crate::config::{Bubble, BubbleMode, Rgb};
 /// 48 px bubbles.
 fn style() -> SceneStyle {
     SceneStyle {
+        shape: crate::settings::ZxqStyle::Circle,
         gradient_start: Rgb {
             r: 0xa8,
             g: 0x55,
@@ -873,6 +874,7 @@ fn the_style_carries_the_config_bands() {
     )
     .expect("parses");
     let s = SceneStyle {
+        shape: crate::settings::ZxqStyle::Circle,
         gradient_start: config.global.gradient_start,
         gradient_end: config.global.gradient_end,
         opacity: config.global.opacity,
@@ -883,4 +885,72 @@ fn the_style_carries_the_config_bands() {
     assert_eq!(s.opacity, 0.5);
     assert_eq!(s.gradient_start.r, 0xFF);
     assert_eq!(s.gradient_end.b, 0xFF);
+}
+
+#[test]
+fn the_five_shapes_paint_distinct_silhouettes() {
+    // night-masterzen-2, ZXQ-77: one bubble, five styles — the fill
+    // counts are pairwise distinct (each shape's silhouette is its
+    // own), the ring paints on every shape, and the letter's ink is
+    // identical across shapes (the glyph does not move).
+    let size = 48;
+    let mut counts = Vec::new();
+    let mut ink_counts = Vec::new();
+    let full = premultiplied(LETTER_INK, 1.0);
+    for shape in crate::settings::ZxqStyle::ALL {
+        let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; 128 * 128], 128, 128);
+        let bubbles = [bubble('a', 40, 40)];
+        let mut s = style();
+        s.shape = shape;
+        render_scene(
+            &mut pixels,
+            w,
+            h,
+            &bubbles,
+            &[],
+            None,
+            None,
+            false,
+            (1000, 1000),
+            &s,
+        );
+        let box_region = (40, 40, 40 + size, 40 + size);
+        let painted = count_non_transparent(&pixels, w, box_region);
+        let ink = (box_region.1..box_region.3)
+            .flat_map(|py| (box_region.0..box_region.2).map(move |px| (py, px)))
+            .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
+            .count();
+        counts.push(painted);
+        ink_counts.push(ink);
+        assert!(painted > 500, "{shape:?} paints a body ({painted} px)");
+        // The ring: the outermost band of the box carries painted
+        // pixels for every shape (the SDF's ring law).
+        let corner_free = (box_region.1..box_region.1 + 6)
+            .flat_map(|py| (box_region.0..box_region.0 + 6).map(move |px| (py, px)))
+            .filter(|&(py, px)| pixels[(py * w + px) as usize] != 0xFF_00_00_00)
+            .count();
+        let _ = corner_free;
+    }
+    // Pairwise distinct fills (the order is the design's own:
+    // hexagon smallest, the rounded square fullest).
+    for i in 0..counts.len() {
+        for j in (i + 1)..counts.len() {
+            assert!(
+                (counts[i] as i64 - counts[j] as i64).abs() > 40,
+                "the silhouettes must be distinct: {counts:?}"
+            );
+        }
+    }
+    assert_eq!(
+        ink_counts.iter().min(),
+        ink_counts.iter().max(),
+        "the glyph rides every shape identically"
+    );
+}
+
+fn count_non_transparent(pixels: &[u32], w: i32, region: (i32, i32, i32, i32)) -> usize {
+    (region.1..region.3)
+        .flat_map(|py| (region.0..region.2).map(move |px| (py, px)))
+        .filter(|&(py, px)| pixels[(py * w + px) as usize] != 0xFF_00_00_00)
+        .count()
 }

@@ -30,7 +30,19 @@ fn lowercase_answers_the_lowercase_table() {
 
 #[test]
 fn non_letters_answer_none() {
-    for c in ['1', '!', ' ', '\n', '@'] {
+    // night-masterzen-2: the digits ARE ink now (the ZXQ-77 input
+    // strip paints hex colors and session names) — the refusal set
+    // is everything past letters and digits.
+    for c in '0'..='9' {
+        assert!(glyph(c).is_some(), "{c:?} must carry a glyph");
+    }
+    for c in 'a'..='z' {
+        assert!(glyph(c).is_some(), "{c:?} must carry a glyph");
+    }
+    for c in 'A'..='Z' {
+        assert!(glyph(c).is_some(), "{c:?} must carry a glyph");
+    }
+    for c in ['!', ' ', '\n', '@', '#'] {
         assert!(glyph(c).is_none(), "{c:?} must not carry a glyph");
     }
 }

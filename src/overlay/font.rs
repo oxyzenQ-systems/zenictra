@@ -29,10 +29,57 @@ pub fn glyph(c: char) -> Option<[u8; 7]> {
     let index = match c {
         'a'..='z' => return Some(LOWERCASE[c as usize - 'a' as usize]),
         'A'..='Z' => c as usize - 'A' as usize,
+        '0'..='9' => return Some(DIGITS[c as usize - '0' as usize]),
         _ => return None,
     };
     Some(GLYPHS[index])
 }
+
+/// The ten digits, the same 5x7 domain (night-masterzen-2: the
+/// ZXQ-77 input strip paints hex colors and session names — the
+/// digits are ink now, not a refusal).
+const DIGITS: [[u8; 7]; 10] = [
+    // 0
+    [
+        0b01110, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b01110,
+    ],
+    // 1
+    [
+        0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110,
+    ],
+    // 2
+    [
+        0b01110, 0b10001, 0b00001, 0b00010, 0b00100, 0b01000, 0b11111,
+    ],
+    // 3
+    [
+        0b11111, 0b00010, 0b00100, 0b00010, 0b00001, 0b10001, 0b01110,
+    ],
+    // 4
+    [
+        0b00010, 0b00110, 0b01010, 0b10010, 0b11111, 0b00010, 0b00010,
+    ],
+    // 5
+    [
+        0b11111, 0b10000, 0b11110, 0b00001, 0b00001, 0b10001, 0b01110,
+    ],
+    // 6
+    [
+        0b00110, 0b01000, 0b10000, 0b11110, 0b10001, 0b10001, 0b01110,
+    ],
+    // 7
+    [
+        0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000,
+    ],
+    // 8
+    [
+        0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110,
+    ],
+    // 9
+    [
+        0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00010, 0b01100,
+    ],
+];
 
 /// The arrow bubbles' own ink (night-masterzen-1): the four
 /// directions, the same 5x7 domain the letter glyphs live in
