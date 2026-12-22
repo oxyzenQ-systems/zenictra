@@ -47,13 +47,16 @@ fuzz_target!(|data: &[u8]| {
     let rows = font::glyph(c);
 
     // The domain law: the table answers exactly the ASCII letters
-    // (lowercase and uppercase alike) and the ten digits — the
-    // digits joined with night-masterzen-2 (the ZXQ-77 input strip
-    // paints hex colors and session names).
+    // (lowercase and uppercase alike), the ten digits, and the hash
+    // (U+0023) — the digits joined with night-masterzen-2 (the
+    // ZXQ-77 input strip paints hex colors and session names), the
+    // hash with the compactness round (the hex strip types the
+    // format's own prefix, #rrggbb).
     assert_eq!(
         rows.is_some(),
-        c.is_ascii_alphanumeric(),
-        "glyph admission drifted from the ASCII-letter-and-digit domain for U+{raw:04X}"
+        c.is_ascii_alphanumeric() || c == '#',
+        "glyph admission drifted from the ASCII-letter-and-digit-and-hash domain for \
+         U+{raw:04X}"
     );
 
     // The 5-bit row law: every admitted glyph's rows stay inside the

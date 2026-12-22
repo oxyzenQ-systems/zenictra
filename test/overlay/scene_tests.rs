@@ -476,14 +476,15 @@ fn the_style_carries_the_config_bands() {
 #[test]
 fn the_zxq_sheet_pills_paint_their_words() {
     // night-masterzen-2, ZXQ-77: the sheet opens from the main
-    // menu's menu pill — eight settings pills under the console, the
-    // same pill craft, every word's ink counted.
+    // menu's menu pill — nine settings pills under the console (the
+    // deferred lanes added sess), the same pill craft, every word's
+    // ink counted.
     // The interpreted twin: the compactness law's miri-sized canvas
-    // (360x400) — the eight-pill stack needs 364 rows below the
-    // console, and every rect is canvas-relative; the native lanes
-    // keep the owner's 1920x1200.
+    // (360x460) — the nine-pill stack (334 rows) flips above the
+    // console at this height and every rect is canvas-relative; the
+    // native lanes keep the owner's 1920x1200.
     #[cfg(miri)]
-    let (w, h) = (360, 400);
+    let (w, h) = (360, 460);
     #[cfg(not(miri))]
     let (w, h) = (1920, 1200);
     let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
@@ -501,10 +502,10 @@ fn the_zxq_sheet_pills_paint_their_words() {
         &s,
     );
     let full = premultiplied(LETTER_INK, s.opacity);
-    let pills = menu_pill_rects(console_home(w, s.size), s.size, w, h, 8, MENU_PILL_W);
-    assert_eq!(pills.len(), 8, "the sheet stacks eight pills");
+    let pills = menu_pill_rects(console_home(w, s.size), s.size, w, h, 9, MENU_PILL_W);
+    assert_eq!(pills.len(), 9, "the sheet stacks nine pills");
     let words = [
-        "style", "size-", "size+", "fade", "solid", "color", "engine", "exit",
+        "style", "size-", "size+", "fade", "solid", "color", "engine", "sess", "exit",
     ];
     for (rect, word) in pills.iter().zip(words) {
         let (x, y, rw, rh) = *rect;
