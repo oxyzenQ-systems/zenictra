@@ -414,3 +414,38 @@ idle set fully categorized; the launcher's plumbing shapes
 never the artifact's surface). The dry-run's verdict line
 after the fixes: `DRY-RUN: PASS (every healthy case pinned,
 every control red)`.
+
+## Row D's dated addendum (2026-12-22) — the first live run taught the slot model
+
+The row refused to judge the runner's real dump and named why
+— exactly an instrument that can fail doing its job — and the
+named refusal taught the dump's true shape, confirmed against
+the kernel's own dumper source (tools/bpf/bpftool/
+xlated_dumper.c and kernel/bpf/disasm.c):
+
+- bpftool's plain dumper prints each instruction at its SLOT
+  index and SKIPS the second slot of every ldimm64 pair
+  (opcode 18) — the ring buffer map pointer the real program
+  carries contributes one pair, so the 62 printed lines ride a
+  63-slot space, and the first shape's dense-over-lines check
+  was the wrong model;
+- the kernel's disassembler prints the RAW jump offset
+  ("goto pc%+d"), counted from the jumping instruction's own
+  slot — the live dump's every conditional resolves to slot
+  62, the final exit: the filter's early-exit lanes, exactly
+  the straight-line shape the row exists to check.
+
+The parse now reconstructs the slot space (the printed
+numbering must advance one slot per instruction and two
+across a pair; a gap anywhere else refuses judgment), the
+fall-through spans the pair, and every explicit edge must
+land in-bounds, ON an instruction boundary (never inside a
+pair), and forward. The dry-run's fixtures grew the real
+shape: the healthy body now carries the ldimm64 pair (the
+skipped slot 4), and two new negative controls — a jump
+landing inside a pair, and a numbering gap with no pair to
+explain it. The runner's live clocksource rows (the same
+run): 'tsc' named on line 7.0, calibration-open day one; the
+floor measured at 129 ns minimal nonzero delta over 200,000
+samples; the menu observed (tsc, kvm-clock, hpet, acpi_pm) —
+row C's instrument proven live on its first seat.

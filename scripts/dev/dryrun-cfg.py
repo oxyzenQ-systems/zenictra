@@ -9,28 +9,36 @@ helper proves itself against synthetic fixtures — the healthy
 case pins, and every negative control FAILS as designed. The
 controls here are the row's own honesty: a row that cannot
 catch a back-edge, an out-of-bounds jump, a dead region, or a
-parse desync is a gimmick, and these controls prove it can,
-before it ever rides a seat. The fixtures mirror the xlated
-dump's real shape (the numbered `(opcode)` lines the budget
-row already counts); the judge never sees a kernel.
+misplaced ldimm64 gap is a gimmick, and these controls prove
+it can, before it ever rides a seat. The fixtures mirror the
+xlated dump's real shape — the shape the FIRST LIVE RUN
+taught and the kernel's own dumper source confirmed
+(xlated_dumper.c): each instruction printed at its SLOT index,
+the second slot of every ldimm64 pair never printed, the jump
+offsets the kernel's disassembler prints counted from the
+jumping instruction's own slot. The judge never sees a kernel.
 
   - the healthy shape: a conditional forward-jump lane past a
-    call, a final exit, everything reachable — green, and the
-    pass note publishes the shape (count, forward edges,
+    helper call and an ldimm64 pair (the ringbuf map pointer
+    the real program carries), a final exit, everything
+    reachable — green, and the pass note publishes the shape
+    (instructions, ldimm64 pairs, slots, forward edges,
     exits).
   - the back-edge: a planted `goto pc-2` is caught RED (the
     cycle the verifier must walk — the counted ceiling's own
     death).
   - the out-of-bounds jump: a planted `goto pc+9` past the
-    body is caught RED.
+    slot space is caught RED.
+  - the mid-pair landing: a jump whose slot target falls
+    inside an ldimm64 pair is caught RED (not an instruction
+    boundary).
+  - the misnumbered dump: a gap with no ldimm64 to explain it
+    is caught RED.
   - the dead region: a body whose first instruction is an exit
-    orphans everything after it (no fall-through past an exit,
-    eBPF's own semantics) — caught RED.
+    orphans everything after it — caught RED.
   - the no-exit body: caught RED.
-  - the parse desync: a dump whose parsed instruction count
-    disagrees with the counted length refuses judgment, RED.
-  - the dense-numbering refusal: a gap in the dump's own
-    numbering, RED.
+  - the parse desync: a dump whose parsed count disagrees with
+    the counted length refuses judgment, RED.
 """
 
 from __future__ import annotations
@@ -65,16 +73,16 @@ def judge(name: str, dump: str, count: int) -> Ledger:
 
 # The healthy fixture: the budget row's own shape — a header
 # line the parse ignores, numbered instructions, a conditional
-# forward-jump lane (the filter's letters-only skip), a helper
-# call, and a final exit.
+# forward-jump lane (the filter's letters-only skip), an
+# ldimm64 pair whose second slot (4) is never printed, a
+# helper call, and a final exit.
 HEALTHY = """int fentry_input_ev(struct pt_regs * ctx):
    0: (b7) r0 = 0
    1: (61) r2 = *(u32 *)(r1 +0)
-   2: (55) if r2 != 0x1 goto pc+4
-   3: (bf) r1 = r10
-   4: (85) call bpf_ringbuf_reserve#131
-   5: (b7) r0 = 2
-   6: (bf) r0 = r2
+   2: (55) if r2 != 0x1 goto pc+5
+   3: (18) r6 = 0x0
+   5: (85) call bpf_ringbuf_reserve#131
+   6: (b7) r0 = 2
    7: (95) exit
 """
 
@@ -87,12 +95,30 @@ BACK_EDGE = """   0: (b7) r0 = 0
    4: (95) exit
 """
 
-# The out-of-bounds jump: pc+9 from insn 2 lands past the body.
+# The out-of-bounds jump: pc+9 from insn 2 lands past the slot
+# space.
 OOB = """   0: (b7) r0 = 0
    1: (61) r2 = *(u32 *)(r1 +0)
    2: (15) if r2 == 0x61 goto pc+9
    3: (b7) r0 = 0
    4: (95) exit
+"""
+
+# The mid-pair landing: insn 1 jumps to pc+3 = 4, the skipped
+# second slot of the ldimm64 pair at 3 — not an instruction
+# boundary.
+MID_PAIR = """   0: (b7) r0 = 0
+   1: (15) if r2 == 0x61 goto pc+3
+   2: (bf) r1 = r10
+   3: (18) r6 = 0x0
+   5: (95) exit
+"""
+
+# A gap with no ldimm64 to explain it (1 then 3 over plain
+# instructions): the numbering refuses judgment.
+MISNUMBERED = """   0: (b7) r0 = 0
+   1: (61) r2 = *(u32 *)(r1 +0)
+   3: (95) exit
 """
 
 # The dead region: the first instruction is an exit, and no
@@ -109,22 +135,27 @@ NO_EXIT = """   0: (b7) r0 = 0
    2: (bf) r1 = r10
 """
 
-# A gap in the dump's own numbering (1 then 3): not dense.
-GAP = """   0: (b7) r0 = 0
-   1: (61) r2 = *(u32 *)(r1 +0)
-   3: (95) exit
-"""
-
 
 def healthy_dry_run() -> None:
-    led = judge("healthy", HEALTHY, 8)
+    led = judge("healthy", HEALTHY, 7)
     check(
         "the healthy shape passes and publishes its shape",
         led.failures == 0 and led.rows and led.rows[0][0] == "PASS"
-        and "8 instructions" in led.rows[0][2]
+        and "7 instructions" in led.rows[0][2]
+        and "1 ldimm64 pair" in led.rows[0][2]
+        and "8 slots" in led.rows[0][2]
         and "1 forward edge" in led.rows[0][2]
         and "1 exit" in led.rows[0][2],
-        f"failures={led.failures}, note={led.rows[0][2][:120]!r}",
+        f"failures={led.failures}, note={led.rows[0][2][:140]!r}",
+    )
+    # The pair's own arithmetic: the printed numbering skips
+    # exactly the second slot (4), and the conditional's edge
+    # (1 + 6 -> 7) rides the slot space, not the line order.
+    check(
+        "the ldimm64 pair's second slot is the only skipped number",
+        [int(m.group(1)) for m in sm_tap._INSN_RE.finditer(HEALTHY)]
+        == [0, 1, 2, 3, 5, 6, 7],
+        "the printed indices",
     )
 
 
@@ -139,6 +170,18 @@ def negative_dry_run() -> None:
     check(
         "a planted out-of-bounds jump is caught RED",
         led.failures == 1 and "outside the body" in led.rows[0][2],
+        f"failures={led.failures}",
+    )
+    led = judge("mid-pair", MID_PAIR, 5)
+    check(
+        "a jump landing inside an ldimm64 pair is caught RED",
+        led.failures == 1 and "inside an ldimm64 pair" in led.rows[0][2],
+        f"failures={led.failures}",
+    )
+    led = judge("misnumbered", MISNUMBERED, 3)
+    check(
+        "a numbering gap with no ldimm64 is caught RED",
+        led.failures == 1 and "jumps to 3 where 2 was expected" in led.rows[0][2],
         f"failures={led.failures}",
     )
     led = judge("dead region", DEAD, 4)
@@ -160,12 +203,6 @@ def negative_dry_run() -> None:
         led.failures == 1 and "parse desync" in led.rows[0][2],
         f"failures={led.failures}",
     )
-    led = judge("gap", GAP, 3)
-    check(
-        "a gap in the dump's numbering is caught RED",
-        led.failures == 1 and "not dense" in led.rows[0][2],
-        f"failures={led.failures}",
-    )
 
 
 def constants_dry_run() -> None:
@@ -177,21 +214,22 @@ def constants_dry_run() -> None:
     check(
         "the instruction parse reads index, opcode, and text",
         insns[0] == (0, "b7", "r0 = 0")
-        and insns[2] == (2, "55", "if r2 != 0x1 goto pc+4")
-        and insns[7] == (7, "95", "exit"),
-        f"first={insns[0]}, jump={insns[2]}",
+        and insns[3] == (3, "18", "r6 = 0x0")
+        and insns[4] == (5, "85", "call bpf_ringbuf_reserve#131")
+        and insns[6] == (7, "95", "exit"),
+        f"first={insns[0]}, ldimm64={insns[3]}",
     )
     check(
         "the parse ignores the dump's header line",
-        len(insns) == 8,
+        len(insns) == 7,
         f"parsed={len(insns)}",
     )
     edges = [m.group(1) for m in sm_tap._PC_RE.finditer(
-        "if r2 != 0x1 goto pc+4"
+        "if r2 != 0x1 goto pc+6"
     )]
     check(
-        "the edge regex reads the relative offset",
-        edges == ["+4"],
+        "the edge regex reads the raw offset the kernel prints",
+        edges == ["+6"],
         f"edges={edges}",
     )
     check(
@@ -199,6 +237,12 @@ def constants_dry_run() -> None:
         len(__import__("re").findall(
             r"^\s*\d+:\s+\(", HEALTHY, __import__("re").MULTILINE
         )) == len(insns),
+    )
+    check(
+        "the slot-model opcodes are named",
+        sm_tap._LDIMM64_OPCODE == "18"
+        and sm_tap._JA_OPCODE == "05"
+        and sm_tap._EXIT_OPCODE == "95",
     )
 
 

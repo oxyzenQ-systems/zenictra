@@ -116,13 +116,23 @@ _BPF_OBJ_GET = 7
 
 # The straight-line structure's own parse (night-frontier-Z10
 # row D): the xlated dump's numbered instruction lines (index,
-# opcode, text) and the explicit control edges the dump prints
-# ("goto pc+N" / "call pc+N", relative to the instruction that
-# carries them). The two opcodes that terminate a fall-through:
-# exit (95) and ja (05, the unconditional goto) — the shape's
-# reachability model is exact over them, not an approximation.
+# opcode, text) and the explicit control edges the kernel's
+# own disassembler prints (kernel/bpf/disasm.c's "goto pc%+d"
+# over the RAW off field, the target counted from the jumping
+# instruction's own slot). The slot model, learned from the
+# first live run and kept: bpftool's plain dumper
+# (xlated_dumper.c) prints each instruction at its SLOT index
+# and SKIPS the second slot of every ldimm64 (opcode 18, the
+# 16-byte pair) — so the printed numbering is dense over
+# instructions with a one-slot gap after each pair, and the
+# CFG walk must reconstruct the slot space (fall-through
+# spans the pair, jump targets address slots). The two
+# opcodes that terminate a fall-through: exit (95) and ja
+# (05, the unconditional goto) — the shape's reachability
+# model is exact over them, not an approximation.
 _EXIT_OPCODE = "95"
 _JA_OPCODE = "05"
+_LDIMM64_OPCODE = "18"
 _INSN_RE = re.compile(
     r"^\s*(\d+):\s+\(([0-9a-f]+)\)\s*(.*?)\s*$", re.MULTILINE
 )
@@ -312,13 +322,18 @@ def _cfg_rows(led: Ledger, dump: str, count: int,
     of THIS body, and this row proves it structurally from the
     dump the budget row already holds:
 
-      - every explicit control edge (goto/call pc+N) lands
-        in-bounds and points FORWARD (a back-edge is a cycle
-        the verifier must walk, and the counted ceiling stops
-        being a bound);
-      - the dump's instruction numbering is dense from 0 and
-        parses to exactly the counted length (a desync refuses
-        judgment);
+      - the slot model, reconstructed: bpftool's plain dumper
+        prints each instruction at its SLOT index and skips the
+        second slot of every ldimm64 pair, so the printed
+        numbering must advance one slot per instruction and two
+        across a pair (a gap anywhere else refuses judgment);
+      - every explicit control edge (the raw off the kernel's
+        own disassembler prints, counted from the jumping
+        instruction's own slot) lands in-bounds, on a real
+        instruction boundary (never inside an ldimm64 pair),
+        and points FORWARD (a back-edge is a cycle the verifier
+        must walk, and the counted ceiling stops being a
+        bound);
       - the body carries at least one exit (95);
       - nothing is orphaned: reachability walks the explicit
         edges plus the REAL fall-throughs (adjacency breaks at
@@ -328,8 +343,8 @@ def _cfg_rows(led: Ledger, dump: str, count: int,
 
     A structure change is red the push it lands; the healthy
     note publishes the shape (instruction count, forward-edge
-    count, exit count) so the ledger between pushes is a
-    one-line diff."""
+    count, ldimm64 pair count, slot count, exit count) so the
+    ledger between pushes is a one-line diff."""
     insns = [
         (int(m.group(1)), m.group(2), m.group(3))
         for m in _INSN_RE.finditer(dump)
@@ -345,52 +360,75 @@ def _cfg_rows(led: Ledger, dump: str, count: int,
         )
         return
     breaches: list[str] = []
-    indices = [i for i, _op, _rest in insns]
-    if indices != list(range(count)):
-        breaches.append(
-            "the dump's instruction numbering is not dense from 0 "
-            f"(parsed {indices[:8]}... against 0..{count - 1}) — a "
-            "gap or a duplicate the row refuses to judge"
-        )
-    exits = [i for i, op, _rest in insns if op == _EXIT_OPCODE]
+    # The slot model: each printed line's number IS its slot
+    # index; an ldimm64 pair consumes the next slot too, which
+    # the dumper never prints.
+    entries: list[tuple[int, str, str]] = []
+    slot = 0
+    ldimm64_pairs = 0
+    for idx, op, rest in insns:
+        if idx != slot:
+            breaches.append(
+                f"the printed numbering jumps to {idx} where {slot} "
+                "was expected — a slot layout (an ldimm64 gap "
+                "misplaced) the row refuses to judge"
+            )
+        entries.append((slot, op, rest))
+        if op == _LDIMM64_OPCODE:
+            ldimm64_pairs += 1
+            slot += 2
+        else:
+            slot += 1
+    total_slots = slot
+    exits = [s for s, op, _rest in entries if op == _EXIT_OPCODE]
     if not exits:
         breaches.append("the body carries no exit instruction")
-    edges: list[tuple[int, int]] = []
-    adjacency: dict[int, set[int]] = {i: set() for i in range(count)}
-    for i, op, rest in insns:
-        # The REAL fall-through: adjacency continues past every
-        # instruction except the two that terminate a path —
-        # exit (95) and the unconditional ja (05). eBPF's own
-        # semantics, not an approximation.
-        if op not in (_EXIT_OPCODE, _JA_OPCODE) and i + 1 < count:
-            adjacency[i].add(i + 1)
+    edge_count = 0
+    adjacency: dict[int, set[int]] = {s: set() for s, _op, _r in entries}
+    # The REAL fall-through: consecutive printed instructions
+    # (the pair's second slot spanned); adjacency breaks at
+    # exit (95) and at the unconditional ja (05).
+    for pos, (s, op, _rest) in enumerate(entries):
+        if op in (_EXIT_OPCODE, _JA_OPCODE) or pos + 1 >= len(entries):
+            pass
+        else:
+            adjacency[s].add(entries[pos + 1][0])
+    landed = {s for s, _op, _r in entries}
+    for s, _op, rest in entries:
         for m in _PC_RE.finditer(rest):
             n = int(m.group(1))
-            target = i + n
-            if not (0 <= target < count):
+            target = s + n
+            if not (0 <= target < total_slots):
                 breaches.append(
-                    f"insn {i} jumps to pc{m.group(1)} = {target}, "
-                    f"outside the body (0..{count - 1})"
+                    f"insn {s} jumps to pc{m.group(1)} = {target}, "
+                    f"outside the body (0..{total_slots - 1})"
                 )
                 continue
-            if target <= i:
+            if target not in landed:
                 breaches.append(
-                    f"insn {i} carries a BACK-EDGE to {target} — a "
+                    f"insn {s} jumps to pc{m.group(1)} = {target}, "
+                    "inside an ldimm64 pair — not an instruction "
+                    "boundary"
+                )
+                continue
+            if target <= s:
+                breaches.append(
+                    f"insn {s} carries a BACK-EDGE to {target} — a "
                     "cycle the verifier must walk; the counted "
                     "ceiling is no longer a bound"
                 )
                 continue
-            edges.append((i, target))
-            adjacency[i].add(target)
-    reached = {0} if count else set()
-    frontier = [0] if count else []
+            edge_count += 1
+            adjacency[s].add(target)
+    reached = {entries[0][0]} if entries else set()
+    frontier = [entries[0][0]] if entries else []
     while frontier:
         node = frontier.pop()
         for nxt in adjacency.get(node, ()):
             if nxt not in reached:
                 reached.add(nxt)
                 frontier.append(nxt)
-    dead = [i for i in range(count) if i not in reached]
+    dead = [s for s, _op, _r in entries if s not in reached]
     if dead:
         breaches.append(
             f"a dead region grew: {len(dead)} instruction(s) no "
@@ -401,12 +439,13 @@ def _cfg_rows(led: Ledger, dump: str, count: int,
         return
     led.pass_row(
         name,
-        f"id {prog_id}: {count} instructions, {len(edges)} forward "
-        f"edge(s), no back-edge, no dead region, {len(exits)} "
-        "exit(s) — a body that cannot walk, machine-checked from "
-        "the dump itself (the verifier admits bounded loops since "
-        "v5.3; this body provably carries none), red the push a "
-        "structure change lands",
+        f"id {prog_id}: {count} instructions ({ldimm64_pairs} "
+        f"ldimm64 pair(s), {total_slots} slots), {edge_count} "
+        f"forward edge(s), no back-edge, no dead region, "
+        f"{len(exits)} exit(s) — a body that cannot walk, "
+        "machine-checked from the dump itself (the verifier "
+        "admits bounded loops since v5.3; this body provably "
+        "carries none), red the push a structure change lands",
     )
 
 
