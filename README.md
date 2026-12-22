@@ -492,6 +492,33 @@ hand-written (the serde law): the zenictra SUBSET of TOML, and
 anything outside the subset refuses with the line number and the
 reason.
 
+### The ZXQ-77 settings file — `zen.toml`
+
+The set-master console's realtime settings ride their own file,
+`~/.config/zenictra/zen.toml` (night-masterzen-2): bubble style
+(the five shapes, hexagon the default), size 12..=64 px, opacity
+0.0..=1.0 (zero is invisible and ALLOWED), the active color and at
+most ten saved color slots, the ZXQ-O2 engine profile
+(adaptive / low-latency / balance), and at most ten named edit
+sessions (a session's layout: at most 50 bubbles, the owner's
+50-key law). Every click in the ZXQ-77 sheet answers on the next
+frame, and every change lands in the file on the player's own
+loop — realtime, no restart.
+
+The OPSEC posture, two fences deep: the file carries a SHA-512
+hash of its own bytes, and every load recomputes and compares — a
+mismatch (tampering, corruption, a collision attempt, injected
+content) REFUSES TO RUN, named, with the fix: repair the file by
+hand while zenictra is off, or `zenictra config-setup-new` plants
+a fresh one. While the player is alive the file (and the bubble
+config) ride mode 0444 — read-only; hand edits want zenictra off.
+The honest statement: the permissions are the fence, the hash is
+the detector — defense in depth, not a cryptographic seal against
+a sophisticated root attacker. The same root law the bubble
+config carries applies: a redirect into `/tmp` or its kin is
+refused, named. The parser is the same hand-written TOML subset
+(the serde law holds for both files).
+
 ## Limitations (honest)
 
 The boundary, stated once, without apology:
@@ -665,7 +692,12 @@ row B), the refusal witness on
 5.4/5.15/6.1 guests (supermassive-e2e.yml); the whole proof
 battery again on the arm64 runner (cross-arch-parity.yml); the
 CodeQL Rust analysis (codeql.yml); the Miri UB verification of the
-pure core (miri.yml); and the fuzz regression net over the pure
+pure core (miri.yml) — micro-split into parallel family jobs and
+held to the CI compactness law (night-masterzen-2: no lane runs
+long past its budget until something cancels it; the interpreted
+lane never compiles the doc-tests, and its heavy paint pins run on
+miri-sized fixture canvases so the whole lane settles in the
+~5-minute band with the rest); and the fuzz regression net over the pure
 observation surfaces (fuzz.yml). The release era is tag-gated and
 dormant until the owner cuts a tag: the strict-tag Release lane
 (release.yml), the two-host reproducible chain (reproducible.yml),

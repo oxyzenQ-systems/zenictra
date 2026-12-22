@@ -24,6 +24,60 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-masterzen-2 (2026-12-22/23) — the realtime estate and the compactness law
+
+The owner's ZXQ-77 ask, landed move by move (no version bump, no
+kernel state grown), closing with the CI compactness law:
+
+1. **The ZXQ-77 settings store** — `~/.config/zenictra/zen.toml`,
+   the realtime settings file the set-master console drives: bubble
+   style (five shapes, hexagon the default), size 12..=64, opacity
+   0.0..=1.0 (zero invisible, allowed), ten saved color slots, ten
+   named sessions (50 bubbles each, the owner's 50-key law), the
+   ZXQ-O2 engine profile. The OPSEC posture: a SHA-512 hash line
+   over the file's own bytes (every load verifies, every save
+   re-verifies — tamper or corruption refuses to run, named), mode
+   0444 while the player is alive, and the fresh-settings verb
+   `zenictra config-setup-new`. Instrument: `src/settings.rs` +
+   `test/settings_tests.rs`, the same danger-path refusal law the
+   bubble config carries.
+2. **The shape engine** — one SDF serves the five bubble styles
+   (hexagon, circle, rounded square, octagon, the 45-degree
+   cut-corner), the hexagon the default; the digit glyphs as ink.
+   Instrument: `shape_sdf` + the pairwise-distinct silhouette pin
+   (`the_five_shapes_paint_distinct_silhouettes`).
+3. **The ZXQ-77 sheet** — the set-master menu's third pill opens
+   eight realtime settings pills (style/size-/size+/fade/solid/
+   color/engine/exit); every click answers on the next frame and
+   persists on the player's own loop. Instrument: the pill-ink pins
+   in `test/overlay/scene_tests.rs`.
+4. **The owner's three asks engraved** — the 50-key law (the
+   capacity cut from 100 to 50, the bands and the messages one
+   law), the 365k max-level price, and the vision quote ("ebpf for
+   server? no this my vision just use i want it not for you").
+   Instrument: `test/config_tests.rs` + the licensing sections.
+5. **The CI compactness law (2026-12-23)** — the owner's new rule
+   for the whole CI: no lane runs long past its budget until
+   something cancels it. The miri lane was the violator: one job
+   interpreted the whole audited scope, its paint pins cost ~2.5
+   interpreted minutes PER TEST (the 921k-element canvas
+   allocations miri pays element by element), and the fail-fast cap
+   cancelled a healthy run 39 minutes in with the verdict unknown.
+   Three instruments hold the lane in the ~5-minute band now:
+   `--lib` (the doc-test lane never compiles under the interpreter
+   — docs are prose, not UB surface), the interpreted twins (the
+   paint fixtures shrink 64x under miri, every assertion
+   bubble-local or canvas-relative so the same law reads at either
+   size), and the micro-split (three parallel jobs at the weight
+   seams: the pure core, the scene lane, the paint lane — the
+   runner's `--filter` takes a comma list, a zero-match filter
+   fails loudly as the drift net). Instrument: `miri.yml`'s matrix
+   + `scripts/lib/miri.sh` + the testkit interpreted twins in
+   `src/overlay/scene.rs`; measured locally: the pure core 51
+   tests in 13 s, the scene lane 19 tests in 167 s, the paint lane
+   11 tests in 52 s, all inside a 10-minute runaway cap against a
+   ~4-minute expected shape.
+
 ### night-masterzen-1 (2026-12-22) — the engrave pass
 
 The owner's engrave focus, landed move by move (no version bump, no

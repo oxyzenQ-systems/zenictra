@@ -44,6 +44,7 @@ inventory — one law, one line, one gate.
 | English-only tree: Latin palette, no emoji | gate-keepers section 7 |
 | Pinned toolchains: stable 1.98.1 for the root, dated nightly for the ebpf crate | rust-toolchain.toml files + gate-keepers section 1 |
 | CI is unfiltered: every push burns every lane | The workflows carry no path filters |
+| The CI compactness law: no lane runs long past its budget until something cancels it — the whole CI settles in the ~5-minute band; interpreted lanes never compile doc-tests; heavy interpreted pins ride miri-sized fixtures; the families micro-split at the weight seams into parallel jobs, never more jobs than the queue can seat | miri.yml's matrix (the three legs) + scripts/lib/miri.sh (--lib, the comma-list --filter, the filtered zero-match failure) + the testkit interpreted twins in src/overlay/scene.rs |
 | Action pins are release-commit SHAs, freshness swept with honest skips | The checkout/cache pins across the workflows + scripts/gates/check-actions-pins.sh (gate-keepers section 9; every occurrence verdicts on its own sha, an upstream-nonexistent sha is the UNKNOWN verdict and blocks in every mode, warn default blocks only on a known-stale verdict) |
 | The fuzz include law: every path-included fuzz source stays crate-import-free | fuzz/Cargo.toml's shape contract + the fuzz.yml precheck |
 | The miri admission law: filesystem/kernel-ABI tests stay outside the audited families or carry the named miri ignore | scripts/lib/miri.sh (the MIRI_AUDIT_MODULES boundary) + the cfg_attr(miri, ignore) discipline |
