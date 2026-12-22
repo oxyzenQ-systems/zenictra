@@ -722,6 +722,11 @@ jobs:
           # annotation budget is finite.
           grep -aE '^\[FAIL\]' vm.log | head -12 \
             | broadcast "FAIL detail" || true
+          # The day's readings lines — the calibration law's own
+          # provenance lane (the lines the pins are baked from on
+          # a new kernel line's first, forcing-red run).
+          grep -aE "the day's readings" vm.log | head -6 \
+            | broadcast "readings" || true
           grep -aE '^MASS-RESULT:.*FAIL' vm.log | head -8 \
             | broadcast "FAIL row" || true
           grep -aE '^MASS-VERDICT:.*FAIL' vm.log | head -4 \
