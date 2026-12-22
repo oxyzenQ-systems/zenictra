@@ -76,7 +76,21 @@ kernel state grown), closing with the CI compactness law:
    `src/overlay/scene.rs`; measured locally: the pure core 51
    tests in 13 s, the scene lane 19 tests in 167 s, the paint lane
    11 tests in 52 s, all inside a 10-minute runaway cap against a
-   ~4-minute expected shape.
+   ~4-minute expected shape. The same law's first supermassive
+   catch (2026-12-22, the compactness round's continuation): the
+   knee table's "7.0" line carried TWO seats — the chaos lane's
+   bare-metal runner host and the e2e head guest — whose floors
+   read together for one day and then parted (the runner 289/288
+   keys/s on two consecutive runs, the arbiter confirming the
+   drift; the guest holding 273). One pin cannot hold both
+   without a widened band, and a widened band is the one move the
+   table forbids, so the seats split the way the RT line already
+   does: the chaos lane declares its seat
+   (`ZENICTRA_KNEE_SEAT=runner-host`), the guests ride the plain
+   kernel line, and the knee table carries both keys with their
+   own measured pins. Instruments: `sm_storm.py`'s seat-aware
+   `_kernel_line` + the split table, `supermassive.yml`'s declared
+   seat, and the ledger record in `DRAIN_KNEE_LEDGER.md`.
 
 ### night-masterzen-1 (2026-12-22) — the engrave pass
 

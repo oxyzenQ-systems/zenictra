@@ -84,7 +84,24 @@ _KNEE_DRAIN_WINDOW_S = 75.0
 # this line is the forcing row's red; a pin is always a measured
 # reading, never a wish.
 _KNEE_TABLES: dict[str, tuple[int, int]] = {
-    "7.0": (269, 15),   # the azure runner and the head guest
+    # THE SEAT SPLIT (2026-12-22, the compactness round): the 7.0
+    # line carries two seats whose floors are different physics —
+    # the bare-metal azure runner (the chaos lane's host,
+    # 7.0.0-1018-aws) and the e2e head guest (a KVM seat,
+    # 7.0.0-56-generic, rendering through its own compositor). They
+    # read the same floor for one day (266..270 both, 2026-12-21)
+    # and then the runner's seat moved ahead: 289 keys/s at 17:11
+    # and 288 at 17:30 (the arbiter re-run, the same commit — the
+    # drift repeated, so it is the seat's shape, not noise) while
+    # the guest still read 273 (the green re-run at 17:28). One pin
+    # cannot hold both seats without a widened band, and a widened
+    # band is the one move this table forbids — the seat marker
+    # splits them (_kernel_line's ZENICTRA_KNEE_SEAT law).
+    "7.0": (269, 15),   # the e2e head guest (7.0.0-56-generic)
+    # The runner host's pin rides the arbiter-confirmed measured
+    # reading (288, 2026-12-22 — the drift named the push it
+    # moved); the guest's pin stays on its own measured floor.
+    "7.0@runner-host": (288, 15),   # the azure chaos host (7.0.0-1018-aws)
     "6.8": (268, 15),   # the noble GA guest
     "6.6": (269, 15),   # the mainline guest
     # The RT leg's first run (2026-12-22, night-frontier-Z10 row
@@ -164,12 +181,26 @@ def _kernel_line() -> str | None:
     """The uname line the knee's pin table keys on (the
     single sm_drift keying, RT-aware since night-frontier-Z10
     row B: an RT kernel is its own line, so a plain line's
-    knee pins never judge an RT seat)."""
+    knee pins never judge an RT seat).
+
+    The seat marker (2026-12-22, the compactness round): a lane
+    that runs the battery on the BARE-METAL host declares it
+    with ZENICTRA_KNEE_SEAT (the chaos lane sets runner-host);
+    the e2e guests ride the plain kernel line. The host seat and
+    the guest seats are different physics (the guest renders
+    each letter through its own compositor at a measured
+    fraction of the host's pace), and one pin cannot honestly
+    hold both once their floors part - the seat suffix splits
+    them without widening any band."""
     try:
         with open("/proc/sys/kernel/osrelease", encoding="utf-8") as fh:
-            return _major_minor(fh.read().strip())
+            line = _major_minor(fh.read().strip())
     except OSError:
         return None
+    seat = os.environ.get("ZENICTRA_KNEE_SEAT", "").strip()
+    if line is None or not seat:
+        return line
+    return f"{line}@{seat}"
 
 
 def _drain_floor(letters) -> tuple[int | None, float]:

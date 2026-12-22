@@ -145,7 +145,14 @@ jobs:
         run: |
           # The engine exits nonzero on any red row; the MASS-VERDICT
           # sentinel rides the log above (the relay's shape, one
-          # contract everywhere).
+          # contract everywhere). The knee's seat marker (2026-12-22,
+          # the compactness round): this lane runs the battery on the
+          # BARE-METAL runner host, whose drain floor is its own
+          # physics — the KVM guests ride the plain kernel line, so
+          # the chaos lane declares its seat and the storm's knee
+          # table keys it apart (sm_storm.py's ZENICTRA_KNEE_SEAT
+          # law, one pin per seat, no widened bands).
           sudo -n env PYTHONDONTWRITEBYTECODE=1 \
+            ZENICTRA_KNEE_SEAT=runner-host \
             python3 scripts/supermassive/supermassive-test.py --full \
             --binary target/release/zenictra --user "$(id -un)"
