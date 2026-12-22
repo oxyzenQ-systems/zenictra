@@ -375,3 +375,42 @@ RT-aware keying), scripts/supermassive/sm_storm.py,
 sm_witness.py, sm_latency.py (the three former copies now
 importing the one source), scripts/dev/dryrun-clocksource.py
 (the keying controls), this record's row-B section.
+
+## Row A's dated addendum (2026-12-22) — the out-hunt's two catches, fixed before the push
+
+The owner's QCC law (out-hunt the owner) applied to row A's
+own design before it ever rode a seat, both catches found by
+reading the witness's own source and the engine's own process
+shape:
+
+1. **The stdio triple**: the battery's spawner hands the
+   daemon pipes for refusal diagnosis — and an fd census that
+   judged "pipe:[N]" would have reddened the artifact's held
+   surface for the LAUNCHER's own plumbing. The census now
+   excludes fds 0-2 by number, named in the walk's docstring
+   (a daemon's stdio in production is its supervisor's
+   business, never the artifact's held surface); the judge
+   sees only the daemon's OWN fds — and the witness's idle
+   set, read from its own source (one uinput fd, one bound
+   control socket, a blocking recv(2) loop, and nothing
+   else), is exactly what the categories admit.
+2. **The estate census's false positive**: the comparison's
+   witness runs under /opt/zenictra/ (the staging lane's
+   home) and the engine's own argv references the tree's
+   paths — a "zenictra in row" filter would have counted
+   BOTH as the estate's residency and reddened a healthy
+   off-state. The census now judges the estate's own VERB
+   shape (the binary followed by a lifecycle verb — the only
+   userspace residency the estate's law ever permits), so
+   the engine's rows and the witness's row are excluded BY
+   SHAPE, never by guess, and a planted player row still
+   counts.
+
+The dry-run's controls grew with the fixes: the
+estate-census filter pinned over the engine's real row
+shapes (planted player and transient verb rows both count),
+and the stdio-exclusion contract pinned (the source-read
+idle set fully categorized; the launcher's plumbing shapes
+never the artifact's surface). The dry-run's verdict line
+after the fixes: `DRY-RUN: PASS (every healthy case pinned,
+every control red)`.

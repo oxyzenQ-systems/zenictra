@@ -213,10 +213,80 @@ def hygiene_dry_run() -> None:
     )
 
 
+def estate_census_dry_run() -> None:
+    """The estate-side census's own filter: the engine's row
+    (a python process whose argv references the tree), the
+    witness's row (a ydotoold under /opt/zenictra/), and the
+    sudo row must NOT count; a planted player row and a
+    planted transient verb row must count — the filter judges
+    the estate's VERB shape, never the path's name."""
+    ps = "\n".join([
+        "root      101  0.0  python3 /opt/zenictra/scripts/supermassive/supermassive-test.py --full --binary /usr/bin/zenictra --user zed",
+        "root      102  0.0  sudo -n -u zed /opt/zenictra/ydotoold -p /tmp/zenmass-daemon/ctl.sock",
+        "zed       103  0.0  /opt/zenictra/ydotoold -p /tmp/zenmass-daemon/ctl.sock",
+        "root      104  0.0  /bin/bash /opt/zenictra/scripts/supermassive/supermassive-test.sh --full",
+    ])
+    check(
+        "the engine's own rows never count",
+        sm_daemoncompare._estate_process_rows(ps) == 0,
+        f"counted={sm_daemoncompare._estate_process_rows(ps)}",
+    )
+    planted = ps + "\nzed       105  0.0  /usr/bin/zenictra on"
+    check(
+        "a planted player row counts",
+        sm_daemoncompare._estate_process_rows(planted) == 1,
+        f"counted={sm_daemoncompare._estate_process_rows(planted)}",
+    )
+    planted2 = ps + "\nroot      106  0.0  sudo -n -u zed /usr/bin/zenictra status"
+    check(
+        "a planted transient verb row counts",
+        sm_daemoncompare._estate_process_rows(planted2) == 1,
+        f"counted={sm_daemoncompare._estate_process_rows(planted2)}",
+    )
+    check(
+        "an empty table counts nothing",
+        sm_daemoncompare._estate_process_rows("") == 0,
+    )
+
+
+def stdio_exclusion_dry_run() -> None:
+    """The launcher's stdio triple: the census's fd walk reads
+    /proc, so the control pins the EXCLUSION's own contract by
+    number — the triple is the battery's plumbing, the judge
+    never sees it, and the source's own idle set (the uinput
+    fd, the control socket, nothing else) is what the
+    categories admit."""
+    held = [
+        "/dev/uinput",
+        "socket:[4242]",
+    ]
+    check(
+        "the witness's source-read idle set is fully categorized",
+        all(
+            sm_daemoncompare._categorize_fd(t) != sm_daemoncompare._FD_UNKNOWN
+            for t in held
+        ),
+        f"held={held}",
+    )
+    check(
+        "the launcher's plumbing shapes are not the artifact's surface",
+        all(
+            sm_daemoncompare._categorize_fd(t) in (
+                "/dev/null", sm_daemoncompare._FD_UNKNOWN,
+            )
+            for t in ("pipe:[999]", "/dev/null")
+        ),
+        "the pipe would be red if it rode the census — excluded "
+        "by number, named in the walk's own docstring",
+    )
+
+
 def main() -> int:
     categorize_dry_run()
     census_judge_dry_run()
     parsers_dry_run()
+    estate_census_dry_run()
+    stdio_exclusion_dry_run()
     hygiene_dry_run()
     if FAILURES:
         print(f"DRY-RUN: FAIL ({FAILURES} control(s) did not behave)")

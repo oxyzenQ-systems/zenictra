@@ -57,6 +57,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import subprocess
 import sys
 import time
@@ -210,8 +211,15 @@ def _read_proc(pid: int, leaf: str) -> str | None:
 
 
 def _fd_census(pid: int) -> tuple[list[str], list[str]]:
-    """(targets, unknowns): every fd's link target and the ones
-    the pinned categories do not name."""
+    """(targets, unknowns): every HELD fd's link target and the
+    ones the pinned categories do not name. The stdio triple
+    (fds 0-2) is the LAUNCHER's plumbing — the battery's own
+    pipes and nulls, a daemon's stdio in production being its
+    supervisor's business, never the artifact's held surface —
+    excluded by number and named here; the census judges the
+    daemon's OWN fds (the ydotoold 1.0.4 idle set, read from
+    its own source: the uinput device, the bound control
+    socket, and nothing else)."""
     targets: list[str] = []
     unknowns: list[str] = []
     fd_dir = f"/proc/{pid}/fd"
@@ -220,6 +228,11 @@ def _fd_census(pid: int) -> tuple[list[str], list[str]]:
     except OSError:
         return targets, unknowns
     for name in names:
+        if not name.isdigit():
+            continue
+        # The launcher's stdio triple — see the docstring.
+        if int(name) <= 2:
+            continue
         try:
             target = os.readlink(os.path.join(fd_dir, name))
         except OSError:
@@ -419,7 +432,8 @@ def battery(led: Ledger, user: str) -> None:
                     categories[category] = categories.get(category, 0) + 1
                 led.pass_row(
                     "the daemon's held-fd surface stays inside its pinned categories",
-                    f"{len(targets)} fds: "
+                    f"{len(targets)} held fds (the launcher's stdio triple "
+                    "excluded by number, named): "
                     + ", ".join(f"{k} x{v}" for k, v in sorted(categories.items()))
                     + " — the artifact's held surface, named; an fd "
                     "outside the categories is red the push it lands",
@@ -429,7 +443,9 @@ def battery(led: Ledger, user: str) -> None:
                 f"{cpu_ms:.1f} ms CPU and {ctxt} context switches over "
                 f"the {_WINDOW_S:.0f} s idle window — the seat's "
                 "scheduler carries these, not the artifact's contract "
-                "(the 'on' row's poll-cadence discipline)",
+                "(the 'on' row's poll-cadence discipline; the witness's "
+                "own loop blocks in recv(2) on its control socket, the "
+                "source's own shape)",
             )
             _judge_census(led, line, facts1["rss_kb"], len(targets),
                           _DAEMON_TABLE)
@@ -461,36 +477,33 @@ def battery(led: Ledger, user: str) -> None:
 
             # The estate's census, the same window.
             rc, out = _run_ps()
-            estate_procs = 0
-            if rc == 0:
-                estate_procs = sum(
-                    1 for row in out.splitlines()
-                    if "zenictra" in row and "supermassive" not in row
-                )
+            estate_procs = _estate_process_rows(out) if rc == 0 else -1
             estate_socks = sockets.get("zenictra", 0)
             if estate_procs == 0 and estate_socks == 0 and rc == 0:
                 led.pass_row(
                     "the estate between sessions holds nothing in userspace, measured",
-                    "0 zenictra processes in the table, 0 zenictra "
-                    "sockets in the kernel's unix table — while "
-                    "attached, the estate's residency is the pinned "
-                    "kernel objects (the Z9 witness tax's own domain), "
-                    "never a userspace process",
+                    "0 estate verb processes in the table (the engine's "
+                    "own row and the comparison's witness excluded by "
+                    "shape, never by guess), 0 zenictra sockets in the "
+                    "kernel's unix table — while attached, the estate's "
+                    "residency is the pinned kernel objects (the Z9 "
+                    "witness tax's own domain), never a userspace process",
                 )
                 led.pass_row(
                     "the shapes' difference, in numbers, on this seat",
                     f"the daemon-shape holds 1 process, 1 live socket, "
-                    f"{len(targets)} fds, {facts1['rss_kb']} kB RSS to "
-                    f"exist between keystrokes; the estate holds 0, 0, "
-                    "0, 0 — both sides measured on kernel {line} this "
-                    "push, the same window",
+                    f"{len(targets)} held fds (beyond the launcher's "
+                    f"stdio triple), {facts1['rss_kb']} kB RSS to exist "
+                    "between keystrokes; the estate holds 0, 0, 0, 0 — "
+                    f"both sides measured on kernel {line} this push, "
+                    "the same window",
                 )
             else:
                 led.fail_row(
                     "the estate between sessions holds nothing in userspace, measured",
-                    f"{estate_procs} processes, {estate_socks} sockets — "
-                    "the estate's law is zero of each; the census names "
-                    "what should not exist",
+                    f"{estate_procs} estate verb processes, "
+                    f"{estate_socks} sockets — the estate's law is zero "
+                    "of each; the census names what should not exist",
                 )
         finally:
             # The teardown: the battery reaps its own subject and
@@ -540,6 +553,31 @@ def battery(led: Ledger, user: str) -> None:
                     "the witness is gone and the socket home with it — "
                     "the battery's own artifacts leave nothing behind",
                 )
+
+
+# The estate's own verb shape: the binary named zenictra followed
+# by one of its lifecycle verbs — the only userspace residency the
+# estate's law ever permits.
+_ESTATE_PROC_RE = re.compile(
+    r"(?:^|\s|/)zenictra(?:\s+|/)(?:on|off|status|attach|detach|edit|setup)\b"
+)
+
+
+def _estate_process_rows(ps_text: str) -> int:
+    """The estate's userspace residency from a ps table: the
+    rows whose command is the estate's own VERB shape (a
+    player, or any lifecycle verb the battery itself would
+    have had to spawn). The engine's own row (a python process
+    whose argv merely references the tree's paths) and the
+    comparison's witness (a ydotoold under /opt/zenictra/ —
+    the staging lane's home, not the estate's binary) are not
+    the estate's residency, and the filter refuses to count
+    them by shape, never by guess; a planted player row must
+    count."""
+    return sum(
+        1 for row in ps_text.splitlines()
+        if _ESTATE_PROC_RE.search(row)
+    )
 
 
 def _run_id(user: str) -> tuple[int, str]:
