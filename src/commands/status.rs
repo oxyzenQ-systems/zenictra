@@ -176,7 +176,10 @@ pub(crate) fn introspection_line() -> String {
 /// full at attach — status answers the same fact from the kernel's own
 /// access check, no parse, no root. Unreadable reads as NOT verified:
 /// the safe direction, the floor's own posture.
-fn vmlinux_btf_readable() -> bool {
+///
+/// `pub(crate)`: the doctor re-uses this SAME probe
+/// (night-masterzen-1) so the two surfaces cannot drift on the fact.
+pub(crate) fn vmlinux_btf_readable() -> bool {
     nix::unistd::access("/sys/kernel/btf/vmlinux", nix::unistd::AccessFlags::R_OK).is_ok()
 }
 

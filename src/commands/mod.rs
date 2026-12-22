@@ -6,6 +6,8 @@
 
 pub mod attach;
 pub mod detach;
+pub mod doctor;
+pub mod help;
 pub mod off;
 pub mod on;
 pub mod player;

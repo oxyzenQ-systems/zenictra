@@ -265,3 +265,19 @@ pub fn brand(text: &str) -> String {
     }
     format!("{BRAND_REGULAR_OPEN}{text}{RESET}")
 }
+
+/// The clap render's one gate: the styled blob paints ANSI only when
+/// the stderr gate is on — the same probe every other stderr surface
+/// uses, so the clap error lanes cannot disagree with the
+/// application's own lanes (one color law). Broken-pipe-safe: a
+/// failed write is dropped, never a panic (night-masterzen-1, the
+/// zylaxion UX-bridge port).
+pub(crate) fn print_stderr_render(rendered: &clap::builder::StyledStr) {
+    let text = if color_enabled() {
+        rendered.ansi().to_string()
+    } else {
+        rendered.to_string()
+    };
+    let mut err = std::io::stderr().lock();
+    let _ = err.write_all(text.as_bytes());
+}

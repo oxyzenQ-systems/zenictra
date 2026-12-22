@@ -9,8 +9,10 @@
 //! - [`ebpf`] — the loader lane: the embedded tap, the pin
 //!   discipline, and the wire contracts shared with the kernel side.
 //! - [`commands`] — the CLI verbs, each printing its own summary.
-//! - [`cli`] — the version report: the brand header plus the
-//!   build-facts body the `-V` surface leads with.
+//! - [`cli`] — the CLI shell: the clap definitions and brand
+//!   styles, the UX bridge (the typo rescue, the canonical footer),
+//!   the suggestion engine, and the version report: the brand header
+//!   plus the build-facts body the `-V` surface leads with.
 //! - [`info`] — the binary's self-knowledge: the build facts and the
 //!   masked provenance depth matrix (night-signature-advanced-1).
 //! - [`output`] — the color/lane system (errors, warnings, brand

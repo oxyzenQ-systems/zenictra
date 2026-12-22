@@ -111,6 +111,18 @@ impl Section {
     pub const NAMES: &'static str =
         "udev | attach | handover-path | handover-service | systemd | all";
 
+    /// The same vocabulary as a candidate slice — the did-you-mean
+    /// engine's scoring table (night-masterzen-1: the closest-value
+    /// match in crate::cli::suggestion rescues a typo'd section).
+    const VALUES: &'static [&'static str] = &[
+        "udev",
+        "attach",
+        "handover-path",
+        "handover-service",
+        "systemd",
+        "all",
+    ];
+
     pub fn from_flag(flag: &str) -> Option<Section> {
         match flag {
             "udev" => Some(Section::Udev),
@@ -381,9 +393,16 @@ pub fn run(check: bool, emit: Option<String>, json: bool) -> i32 {
         let Some(section) = Section::from_flag(&flag) else {
             // By value: error's argument is generic (impl AsRef<str>),
             // so a borrowed format! is a needless borrow (clippy's
-            // own words).
+            // own words). The did-you-mean tip rides the same labeled
+            // block (night-masterzen-1: the closest-match engine in
+            // crate::cli::suggestion scores the section vocabulary —
+            // a typo'd unsafe input gets the name the flag accepts,
+            // never a bare refusal).
+            let tip = crate::cli::suggestion::closest_value_match(&flag, Section::VALUES)
+                .map(|best| format!("\ntip: did you mean \"{best}\"?"))
+                .unwrap_or_default();
             error(format!(
-                "unknown --emit section: {flag} (the vocabulary: {})",
+                "unknown --emit section: {flag} (the vocabulary: {}){tip}",
                 Section::NAMES
             ));
             return 2;

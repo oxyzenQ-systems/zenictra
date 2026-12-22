@@ -1,19 +1,28 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The zenictra CLI — a thin dispatch over the verbs.
+//! The zenictra CLI entry — a thin dispatch over the verbs.
 //!
 //! The `-V` / `--version` surface (night-improve-13, the zelynic
 //! reference contract): intercepted when it is the FIRST argument —
 //! the documented invocation shape (`zenictra -V`) — so the version
-//! report renders through the brand lane (purple TTY header; the clap
-//! path shares one body via [`zenictra::cli`]), instead of clap's
-//! plain dump. Any other position falls through to clap, whose own
-//! version rendering carries the same report body — the two surfaces
-//! cannot drift on facts.
+//! report renders through the brand lane (purple TTY header; the
+//! clap path shares one body via [`zenictra::cli`]), instead of
+//! clap's plain dump. Any other position falls through to clap,
+//! whose own version rendering carries the same report body — the
+//! two surfaces cannot drift on facts.
+//!
+//! The shell law (night-masterzen-1, the zylaxion shape): fatal
+//! parse errors render through the UX bridge ([`zenictra::cli::ux`])
+//! — brand-styled, the case-insensitive typo rescue behind clap's
+//! own engine, exactly one canonical footer, exit 2 — and the only
+//! help surface is the curated reference
+//! ([`zenictra::commands::help`]), printed for `-h`/`--help` AND for
+//! the bare invocation (a bare call is a question — answer it, never
+//! an error dump).
 
-use clap::{Parser, Subcommand};
-use zenictra::cli;
+use clap::Parser as _;
+use zenictra::cli::{self, Commands};
 
 fn main() {
     // -V / --version (night-improve-13): intercepted when it is the
@@ -32,82 +41,44 @@ fn main() {
         std::process::exit(0);
     }
 
-    let cli = Cli::parse();
+    // Fatal parse errors render through the UX bridge
+    // (night-masterzen-1, the zylaxion lineage): brand-styled render,
+    // the case-insensitive typo rescue behind clap's own engine,
+    // exactly one canonical footer, exit 2. The version surface keeps
+    // clap's exit 0.
+    let cli = match cli::Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(e) => cli::ux::exit_clap_error(e),
+    };
+
+    // The single-tier help surface (night-masterzen-1): `-h`/`--help`
+    // and the bare invocation print the SAME curated reference — one
+    // help authority, no clap auto-dump, no second help wall.
+    if cli.help {
+        zenictra::commands::help::print_reference();
+        std::process::exit(0);
+    }
+
     let code = match cli.command {
-        Commands::Attach => zenictra::commands::attach::run(),
-        Commands::On => zenictra::commands::on::run(),
-        Commands::Off => zenictra::commands::off::run(),
-        Commands::Detach => zenictra::commands::detach::run(),
-        Commands::Status => zenictra::commands::status::run(),
-        Commands::Setup { check, emit, json } => zenictra::commands::setup::run(check, emit, json),
-        Commands::Sig => {
+        Some(Commands::Attach) => zenictra::commands::attach::run(),
+        Some(Commands::On) => zenictra::commands::on::run(),
+        Some(Commands::Off) => zenictra::commands::off::run(),
+        Some(Commands::Detach) => zenictra::commands::detach::run(),
+        Some(Commands::Status) => zenictra::commands::status::run(),
+        Some(Commands::Setup { check, emit, json }) => {
+            zenictra::commands::setup::run(check, emit, json)
+        }
+        Some(Commands::Sig) => {
             zenictra::commands::sig::cmd_sig();
+            0
+        }
+        Some(Commands::Doctor) => zenictra::commands::doctor::run(),
+        // The bare invocation answers with the reference (the same
+        // surface `--help` prints) — never a clap error dump.
+        None => {
+            zenictra::commands::help::print_reference();
             0
         }
     };
     std::process::exit(code);
-}
-
-/// zenictra — Kernel-level Wayland-only macro engine. Pure eBPF
-/// input tap, synthetic input injection. Zero daemon. Boring and
-/// serious.
-///
-/// The `version` attribute carries the full version report (the brand
-/// header plus the build-facts body) through clap's own rendering —
-/// one body with the intercepted `-V` surface, zero drift.
-#[derive(Parser)]
-#[command(
-    name = "zenictra",
-    about = "Kernel-level Wayland-only macro engine. Pure eBPF input tap, synthetic input injection. Zero daemon. Boring and serious.",
-    version = cli::long_version()
-)]
-struct Cli {
-    #[command(subcommand)]
-    command: Commands,
-}
-
-#[derive(Subcommand)]
-enum Commands {
-    /// Load the kernel tap and pin the control plane (root, once per
-    /// boot).
-    Attach,
-    /// Open the gate and run the terminal player (regular user).
-    On,
-    /// Close the gate, idempotent; wakes the player (regular user).
-    Off,
-    /// Detach the kernel tap: remove every pin (root or pin owner).
-    Detach,
-    /// Report the tap, the gate, and the player (read-only).
-    Status,
-    /// Print the setup LEDGER (night-frontier-Z8): the canonical
-    /// udev rule and systemd units — embedded in this very binary,
-    /// each with its blake3 — the copy-paste commands, and the
-    /// read-only contract. The binary never writes system files:
-    /// setup prints the recipe; you or your packager apply it.
-    /// `--check` probes this machine honestly (exit 0 only when
-    /// every row is OK); `--emit <section>` prints one canonical
-    /// file verbatim for redirection; `--json` is the
-    /// machine-readable verdict surface.
-    Setup {
-        /// Verify this machine against the ledger (read-only probes;
-        /// exit 0 when every verdict is OK, 1 otherwise).
-        #[arg(long)]
-        check: bool,
-        /// Print one canonical section verbatim (pipe it into
-        /// place): udev | attach | handover-path | handover-service |
-        /// systemd | all.
-        #[arg(long, value_name = "SECTION")]
-        emit: Option<String>,
-        /// The machine-readable verdict surface (one JSON object).
-        #[arg(long)]
-        json: bool,
-    },
-    /// Render the provenance depth-matrix report
-    /// (night-signature-advanced-1): the six verification depths over
-    /// the masked signature layers — runtime identity, layer binding,
-    /// the blake3 anchor recompute, the running image's own self-hash
-    /// fingerprint, the embedded tap object, and the commit-signature
-    /// binding. Only AUTHENTIC exits 0; UNSIGNED and TAMPERED exit 1,
-    /// so release lanes and scripts gate on the verdict's exit code.
-    Sig,
 }

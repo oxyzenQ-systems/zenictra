@@ -18,6 +18,8 @@
 //! [`print_version_report`], and clap's own version rendering (every
 //! other path) carries the same lines through [`long_version`].
 
+use clap::{Parser, Subcommand};
+
 /// The one-line tagline under the version header — the Cargo.toml
 /// `description` itself, pulled through the compile-time environment
 /// (night-hunter-2, the zelynic family contract: `about =
@@ -165,5 +167,134 @@ fn version_report_payload() -> (String, String) {
 }
 
 #[cfg(test)]
-#[path = "../test/cli/version_report_tests.rs"]
+#[path = "../../test/cli/version_report_tests.rs"]
 mod tests;
+
+// The CLI definitions (night-masterzen-1, the zylaxion shell shape
+// ported): argument parsing, the version report above, the brand
+// styles, the UX bridge, and the suggestion engine — one module, the
+// surface's whole shell.
+pub mod styles;
+pub mod suggestion;
+pub mod ux;
+
+/// zenictra — Kernel-level Wayland-only macro engine. Pure eBPF
+/// input tap, synthetic input injection. Zero daemon. Boring and
+/// serious.
+///
+/// The single-tier help law (night-masterzen-1, the zylaxion
+/// lineage): clap's auto help and its `help` subcommand are disabled
+/// — the only help surface is the curated reference in
+/// [`crate::commands::help`], dispatched from the [`Cli::help`]
+/// field. Subcommand-level `--help` is an unknown-argument error,
+/// never a second help wall. The `styles` attribute wires the brand
+/// palette (purple headings, grey grammar) into every surface clap
+/// renders — see [`styles`] for the contract. Fatal parse errors
+/// render through [`ux`] (the UX bridge): brand-styled, one
+/// canonical footer, the case-insensitive typo rescue behind clap's
+/// own engine.
+#[derive(Parser)]
+#[command(
+    name = "zenictra",
+    version = long_version(),
+    about = ABOUT,
+    long_about = None,
+    disable_help_flag = true,
+    disable_help_subcommand = true,
+    styles = crate::cli::styles::styles()
+)]
+pub struct Cli {
+    /// Print the end-to-end reference (commands, examples, flags)
+    ///
+    /// Single-tier help surface (night-masterzen-1): the former clap
+    /// auto-help and its `help` subcommand are disabled; this field
+    /// is the only help surface, intercepted in `main` to print the
+    /// curated reference from `commands::help`. At subcommand level
+    /// (`zenictra on --help`) there is no help flag at all — clap
+    /// answers unknown-argument with a suggestion, exit 2.
+    #[arg(short = 'h', long = "help", global = false)]
+    pub help: bool,
+
+    /// Without a subcommand: the same curated reference (the bare
+    /// invocation is a question — answer it, never an error dump).
+    /// With a subcommand: run that subcommand.
+    #[command(subcommand)]
+    pub command: Option<Commands>,
+}
+
+#[derive(Subcommand)]
+pub enum Commands {
+    /// Load the kernel tap and pin the control plane (root, once
+    /// per boot).
+    ///
+    /// The one privileged surface; the pins are handed to your user
+    /// afterwards. The attach chain probes the kernel's own surfaces
+    /// (the 6.6 floor, lockdown, bpffs, vmlinux BTF) and refuses
+    /// honestly, naming the first failing probe, when anything is
+    /// missing.
+    Attach,
+
+    /// Open the gate and run the terminal player (regular user).
+    ///
+    /// Loads the config, raises the layer-shell scene, creates the
+    /// virtual pointer and the virtual touchscreen, opens the gate,
+    /// and runs the player in the foreground. Needs the Wayland
+    /// session and the `/dev/uinput` write grant (the udev uaccess
+    /// rule — `zenictra setup` prints the recipe).
+    On,
+
+    /// Close the gate, idempotent; wakes the player (regular user).
+    ///
+    /// SIGUSR1 is the bell; the player exits through its own
+    /// cleanup lane (the gate close and the pid clear are the
+    /// caller's writes).
+    Off,
+
+    /// Detach the kernel tap: remove every pin (root or pin owner).
+    Detach,
+
+    /// Report the tap, the gate, and the player (read-only).
+    Status,
+
+    /// Print the setup LEDGER: the canonical udev rule and systemd
+    /// units, embedded with their blake3, the copy-paste commands,
+    /// the read-only contract.
+    ///
+    /// The binary never writes system files: setup prints the
+    /// recipe; you or your packager apply it. `--check` probes this
+    /// machine honestly (exit 0 only when every row is OK);
+    /// `--emit <section>` prints one canonical file verbatim for
+    /// redirection; `--json` is the machine-readable verdict
+    /// surface.
+    Setup {
+        /// Verify this machine against the ledger (read-only probes;
+        /// exit 0 when every verdict is OK, 1 otherwise).
+        #[arg(long)]
+        check: bool,
+        /// Print one canonical section verbatim (pipe it into
+        /// place): udev | attach | handover-path | handover-service |
+        /// systemd | all.
+        #[arg(long, value_name = "SECTION")]
+        emit: Option<String>,
+        /// The machine-readable verdict surface (one JSON object).
+        #[arg(long)]
+        json: bool,
+    },
+
+    /// Render the provenance depth-matrix report.
+    ///
+    /// The six verification depths over the masked signature
+    /// layers. Only AUTHENTIC exits 0; UNSIGNED and TAMPERED exit 1,
+    /// so release lanes and scripts gate on the verdict's exit code.
+    Sig,
+
+    /// Print the system health diagnostic.
+    ///
+    /// The doctor's own report: the build facts (which exact
+    /// artifact am I?), the kernel station (the attach chain's four
+    /// probes, re-run read-only), the session station (what `on`
+    /// needs: the Wayland session, the uinput grant), and the tap's
+    /// live state. Exit 1 when any verdict fails, so scripts gate
+    /// on it.
+    Doctor,
+}
