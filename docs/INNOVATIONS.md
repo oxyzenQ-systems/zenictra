@@ -24,6 +24,71 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-masterzen-1 (2026-12-22) — the engrave pass
+
+The owner's engrave focus, landed move by move (no version bump, no
+band widened, no kernel state grown):
+
+1. **The description engraved end to end** — the product's one-line
+   identity is now "Kernel-level Wayland-only macro engine. Pure
+   eBPF input tap, synthetic input injection. Zero daemon. Boring
+   and serious.", carried by ONE string through the manifest, the
+   two CLI surfaces that render it, the README header, and the
+   release body. Instrument: the tree-wide grep (the old wording has
+   zero carriers outside the dated CHANGELOG); the `-V` render
+   proof.
+2. **The terminal verb retired** — `zenictra edit` and its SIGUSR2
+   bell are gone; the edit mode's entries are the overlay's own
+   lanes (the set-master console's menu, the ring gesture), and the
+   wake pipe carries the termination family and off's bell only.
+   The proof batteries re-laned onto the ring gesture — the same
+   lane the owner's hand drives — with the seat pointer opened
+   where the verb once made it unnecessary. Instruments: the unit
+   suite (211 pins, the wake lane's negative pin included); the
+   battery row ledgers (gesture/pill vocabulary, marker readers
+   synced).
+3. **The set-master** — the ">_-" chrome has its own name, face,
+   and menu: the console paints "set" from the same glyph table a
+   bubble's letter paints with, the two-pill menu reads set / save
+   (the word box computed from the text), the mode banner is
+   [set]/[play], and the docs speak one name from the paint to the
+   ledger. Instruments: the ink pins (the strip's and each pill's
+   word ink, counted at the owner's canvas); the battery's marker
+   and banner rows.
+4. **The current mainline witness** — the e2e kernel matrix boots
+   the pinned 7.4.0 guest through the FULL battery (the owner's
+   "kernel 7.5.0" ask, answered honestly: 7.5.0 does not exist —
+   kernel.org's mainline IS 7.4, released 2026-12-20 — and the row
+   moves when it is tagged). The two sha256 pins were verified
+   byte-for-byte (local download + recompute) before landing.
+   Instruments: the pin table in supermassive-e2e.yml; the compat
+   ledger's row and reason.
+5. **The masterclass shell** — the zylaxion CLI shape, ported: the
+   brand palette on every clap-rendered surface, the UX bridge
+   (brand-styled fatal errors, the case-insensitive typo rescue
+   behind clap's own engine, exactly one canonical footer, exit 2),
+   the single-tier help law (clap's auto dump and its `help`
+   subcommand disabled — one curated reference answers `-h`,
+   `--help`, AND the bare invocation: sharp one-liners, runnable
+   examples, zero bloat), the doctor verb (build facts, the kernel
+   station re-running the attach chain's four probes read-only from
+   ONE probe source, the session station, the tap's live state,
+   every verdict naming its fix, exit 1 gating scripts), and the
+   did-you-mean tip on a typo'd `setup --emit` value. Instruments:
+   the 16 new pins (the bridge renders, the suggestion engine's
+   thresholds and ties, the reference's integration pins); the live
+   proof run (the doctor's report, the caps-typo rescue, the bare
+   invocation) recorded in the session.
+6. **The README wears the mature reference's skeleton** — What
+   zenictra IS, the never-be charter (three fence tables: no game,
+   no AI/ML lane, no Claude-style telemetry or data plane, no
+   phone-home, no keystroke storage, no non-Linux ever — and the
+   owner's fixed cross-platform answer quoted), Requirements,
+   Limitations (honest), Contributing, Security, Documentation,
+   Test results, Release verification, in the reference's order.
+   Instruments: the section-order sweep against the reference
+   outline; codespell over the touched docs.
+
 ### night-frontier-Z11 (2026-12-22) — the mastering pass
 
 The estate walked itself and closed what it found (no verb, no
