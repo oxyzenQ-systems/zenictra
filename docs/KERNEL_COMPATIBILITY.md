@@ -34,10 +34,17 @@ night-independent-3's supermassive-e2e lane: the KVM micro-VM legs
 boot real below-floor kernels (5.4 focal GA, 5.15 jammy GA, 6.1
 bookworm — the superseded floor) and assert the named refusal on
 each, beside the live legs on 6.6 mainline, 6.8 noble GA, the
-archive head, and — since night-frontier-Z10 row B — the pinned
-Debian trixie PREEMPT_RT kernel (6.12, the nanosecond-
-determinism line, keyed as its OWN kernel line so no plain
-line's pins ever judge an RT seat).
+archive head, the pinned Debian trixie PREEMPT_RT kernel (6.12, the
+nanosecond-determinism line, keyed as its OWN kernel line so no
+plain line's pins ever judge an RT seat), and — since
+night-masterzen-1 — the pinned mainline 7.4.0 witness: the newest
+kernel the Ubuntu mainline archive serves, released 2026-12-20,
+running the FULL battery live. The owner's ask named "kernel 7.5.0"
+for this row; 7.5.0 does not exist (kernel.org's mainline release
+IS 7.4), so the witness pins the newest kernel that exists and the
+row moves to 7.5.x the day it is tagged — a battle-tested row is a
+row a real kernel booted, never a number written ahead of its
+release.
 
 ## The status report's support row
 

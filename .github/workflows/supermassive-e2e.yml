@@ -28,6 +28,12 @@
 #     the nanosecond-determinism audience's line, the one no
 #     input-automation competitor can claim pinned
 #     (night-frontier-Z10 row B);
+#   - main-7.4         (mainline pin)      — the current mainline
+#     witness (night-masterzen-1): the newest kernel the estate
+#     battle-tests live — 7.4.0, released 2026-12-20. The owner's
+#     ask named "kernel 7.5.0"; 7.5.0 does not exist (kernel.org's
+#     mainline release IS 7.4), so the leg pins the newest REAL
+#     release and the row moves to 7.5.x the day it exists;
 #   - latest           (noble head, dynamic) — the archive's head,
 #     the full battery on whatever the archive serves this week.
 #
@@ -245,6 +251,8 @@ jobs:
             pocket: lts-6.8
           - title: supermassive e2e - the PREEMPT_RT witness (the 6.12 Debian RT full battery)
             pocket: rt-6.12
+          - title: supermassive e2e - the current mainline witness (the 7.4.0 full battery)
+            pocket: main-7.4
           - title: supermassive e2e - the archive's head (the latest full battery)
             pocket: latest
     steps:
@@ -414,6 +422,22 @@ jobs:
             PIN_MURL="https://kernel.ubuntu.com/mainline/v6.6.162/amd64/linux-modules-6.6.162-0606162-generic_6.6.162-0606162.202611062058_amd64.deb"
             PIN_MSHA="8f897923673feec6dd7ea20ea0febc881d8cc71cd3986359c40522dd574a1601"
             PIN_MNAME="mainline-6.6.162-modules.deb"
+          elif [ "${{ matrix.leg.pocket }}" = "main-7.4" ]; then
+            # The current mainline witness (night-masterzen-1): the
+            # newest kernel the Ubuntu mainline archive serves,
+            # pinned verbatim. The owner's ask named "kernel 7.5.0";
+            # 7.5.0 does not exist (kernel.org's mainline release is
+            # 7.4, dated 2026-12-20), so the witness pins 7.4.0 — the
+            # newest kernel that EXISTS — and the row moves to 7.5.x
+            # the day it is tagged. The sha256 pins were verified
+            # byte-for-byte (local download + recompute, agreeing
+            # with the build's own CHECKSUMS file) before landing.
+            PIN_URL="https://kernel.ubuntu.com/mainline/v7.4/amd64/linux-image-unsigned-7.4.0-070400-generic_7.4.0-070400.202612202132_amd64.deb"
+            PIN_SHA="a1a2830f406fec766c0bd1dc5c90926b35a8b2cd4b3b695df97513d6b8313c0e"
+            PIN_NAME="mainline-7.4.0-image.deb"
+            PIN_MURL="https://kernel.ubuntu.com/mainline/v7.4/amd64/linux-modules-7.4.0-070400-generic_7.4.0-070400.202612202132_amd64.deb"
+            PIN_MSHA="1812f0cf1f50c5dc07be712b5910b21df1011cf3661de03302be5b91e85d68ab"
+            PIN_MNAME="mainline-7.4.0-modules.deb"
           elif [ "${{ matrix.leg.pocket }}" = "rt-6.12" ]; then
             # The PREEMPT_RT witness (night-frontier-Z10 row B): the
             # Debian trixie RT kernel, pool-pinned (the permanent

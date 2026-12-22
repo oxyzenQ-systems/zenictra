@@ -544,7 +544,10 @@ noise-floor finding, never a red), the idle
 witness, the
 static and repro and BTF
 batteries (supermassive.yml); the KVM kernel matrix — the full
-battery on 6.6/6.8/head and the pinned 6.12 PREEMPT_RT guests
+battery on 6.6/6.8/head, the pinned mainline 7.4.0 witness (the
+newest kernel that exists — the owner's "kernel 7.5.0" ask, served
+honestly: 7.5.0 is not released yet, the row moves when it is)
+and the pinned 6.12 PREEMPT_RT guests
 (the RT line keyed as its OWN kernel line, night-frontier-Z10
 row B), the refusal witness on
 5.4/5.15/6.1 guests (supermassive-e2e.yml); the whole proof
