@@ -46,7 +46,7 @@ fn sha512_matches_coreutils_own_answers() {
 
 #[test]
 fn the_round_trip_carries_the_hash() {
-    // Serialize → parse must return the SAME settings, and the hash
+    // Serialize -> parse must return the SAME settings, and the hash
     // line must verify (a parse that did not verify would have
     // refused, not returned).
     let settings = Settings {
@@ -299,7 +299,7 @@ fn the_fresh_plant_refuses_a_healthy_file_and_fixes_a_broken_one() {
     // through XDG only via load_at's explicit path seam; the verb's
     // own path law is pinned in the config tests.
     let path = dir.join("zen.toml");
-    // Missing → plants (seeded from the default config's own
+    // Missing -> plants (seeded from the default config's own
     // opacity — the movement-square example's 0.8 — the seed law's
     // own truth).
     let config = Config::default_config();
