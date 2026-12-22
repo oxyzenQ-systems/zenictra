@@ -62,6 +62,15 @@ flag, no version bump, no band widened). Three moves:
    ledger's 6.8 row, with the diagnostic it buys — a write red
    with the propagation medians calm is the regression shape; a
    write red with the whole window elevated is a seat-load day.
+   The same day's arbitrated rounds turned the finding into the
+   day's shape: the 6.6 leg's witness tax (15 us against -4..8,
+   the window internally clean — the contrast load-resistant but
+   not load-immune) and the 6.6 leg's write band (42 against
+   16..40) bit in their turn, each arbitrated green by the next
+   window, the last round quiet whole (tax 1, drift meter 0,
+   stability 3) — the fleet's rolling-load day, named and recorded
+   in the witness battery's provenance comment and the witness
+   ledger's 6.6 row, nothing widened.
    Instruments: the rootless battery — the seven dry-run controls
    and the resource-contract selftest (every healthy case pinned,
    every control red), `build.sh check-all -q` green inside its

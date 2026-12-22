@@ -203,6 +203,19 @@ _WITNESS_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     # noise's shape, not physics). The band spans the legs'
     # observed spread (0..4 on the quiet seats, +-2..5 under the
     # runner's floor).
+    # THE FIRST-SWING RECORD (2026-12-22, night-frontier-Z11's
+    # mastering pass): the 6.6 leg's e2e round read the tax at
+    # 15 us against this band — the window itself clean (stability
+    # 9, drift meter 3, the ABBA walk landed every state) — and
+    # the arbiter re-run on the same commit read it back inside
+    # (5 us), the next window quiet again (1 us). The shape: the
+    # contrast is load-resistant, not load-immune — a loaded seat
+    # pays the dispatch on every write, and the marginal cost
+    # under contention is real physics, not a code move. A tax red
+    # with a clean drift meter and steady phases is the seat's
+    # loaded day; a tax red with a ramping drift meter is the
+    # window's own envelope finding (the negative-tail lesson's
+    # mirror).
     "6.6": {"tax": (2, 6)},
     "6.8": {"tax": (4, 6)},
     "7.0": {"tax": (0, 6)},

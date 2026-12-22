@@ -81,7 +81,7 @@ pins, each with its provenance:
 
 | Line | Tax | Band | Provenance |
 | --- | --- | --- | --- |
-| 6.6 | 2 | ±6 | the green e2e run of 2026-12-21 (the mainline guest, the battery's day one): level 2, far 2, drift meter 0, stability 3 |
+| 6.6 | 2 | ±6 | the green e2e run of 2026-12-21 (the mainline guest, the battery's day one): level 2, far 2, drift meter 0, stability 3. THE FIRST OBSERVED SWING (2026-12-22, the e2e round on this leg, night-frontier-Z11's record): the tax read 15 us against the band -4..8 — the window itself clean (stability 9, drift meter 3, the ABBA walk landed every state) — with the whole fleet window elevated (press 97, decision 669, write 39 us the same run): the seat's loaded day, the contrast load-resistant but not load-immune (the dispatch's marginal cost under contention is real physics, not a code move). The arbiter re-run on the same commit read it back inside (5 us), the next window quiet again (tax 1, far 0, drift meter 0, stability 3 — the day-one shape). The band stays ±6 — a pin is never widened by a red; the diagnostic it keeps: a tax red with a clean drift meter and steady phases is the seat's loaded day, a tax red with a ramping drift meter is the window's own envelope finding. |
 | 6.8 | 4 | ±6 | the green e2e run of 2026-12-21 (the noble GA guest): level 4, far 4, drift meter 0, stability 3 |
 | 7.0 | 0 | ±6 | the green e2e run of 2026-12-21 (the head guest): level 0, far -1, drift meter 0, stability 3 |
 | 6.12-rt | 1 | ±6 | the RT leg's first run, 2026-12-22 (night-frontier-Z10 row B, the readings line): level contrast 1, far 4, drift meter 1, stability 6 — a quiet seat's shape, the RT scheduler carrying the tap's presence for the same sub-resolution tax the plain lines read |

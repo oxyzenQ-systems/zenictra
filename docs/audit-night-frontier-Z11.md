@@ -103,3 +103,44 @@ the FAQ's two paragraphs, CREDIBILITY claim 5, the latency
 ledger's 6.8 and 7.0 rows, the latency battery's provenance
 comment, and the Z1/Z2 audit docs' README links — all in the same
 commit the record lands in, the law the ledger's bar states.
+
+## The fleet's rolling-load day (2026-12-22, the same day's dated addendum)
+
+The audited commit's own e2e rounds turned the first-swing record
+from a single finding into the day's shape. Three reds, each
+arbitrated by the next window's verdict, none widened:
+
+1. **The 6.8 leg's write band** (06:49 UTC): median 51 us against
+   13..33, the whole window elevated (press 91, release 116,
+   decision 562). The failed job's re-run judged success — the
+   main body's record.
+2. **The 6.6 leg's witness tax** (12:19 UTC, this commit's own
+   first round): 15 us against -4..8 — and this window was
+   internally clean (stability 9, drift meter 3, the ABBA walk
+   landed every state), the contrast load-resistant but not
+   load-immune. The arbiter's re-run read it back inside (5 us),
+   with the day's wave already moving: the same window's write row
+   (42 against 16..40, decision 616) bit in its turn.
+3. **The 6.6 leg's write band** (12:27 UTC, the arbiter's second
+   round): median 42, max 79, against 16..40. The next re-run's
+   window came back quiet whole (tax 1, far 0, drift meter 0,
+   stability 3 — the day-one shape; write 29 inside its band; zero
+   FAIL rows) and judged success.
+
+The shape the three reds name: the shared host fleet is having a
+rolling-load day, and the tight quiet-seat bands catch it quantity
+by quantity as the wave passes — never the same row twice, never
+the same window twice. The bytes are identical across every round
+(the reproducible-build law), the binary carries no change, and
+the bands stay exactly as baked: a pin is never widened by a red.
+What the record buys: each battery's provenance now carries its
+own first-swing diagnostic (the write row's and the tax row's),
+so the next loaded day reads its own shape off the ledger instead
+of being rediscovered. The wave's own arbiter — the next window's
+verdict — is the estate's standing law, and the day's verdicts
+landed green twice, then quiet whole.
+
+The witness-tax record rides this addendum's commit: the battery's
+provenance comment (sm_witness.py) and the witness ledger's 6.6
+row carry the swing, the arbitration, and the diagnostic, in the
+same commit the finding's full shape landed in.

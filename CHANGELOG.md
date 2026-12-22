@@ -2782,7 +2782,15 @@ flag, no version bump, no band widened:
   claim lives — the battery's provenance comment and the latency
   ledger's 6.8 row — with the diagnostic it buys: a write red with
   the propagation medians calm is the regression shape; a write
-  red with the whole window elevated is a seat-load day.
+  red with the whole window elevated is a seat-load day. The
+  same day's arbitrated rounds named the day's shape: the 6.6
+  leg's witness tax (15 us against -4..8, the window internally
+  clean — the contrast load-resistant but not load-immune) and
+  the 6.6 leg's write band (42 against 16..40) bit in their
+  turn, each arbitrated green by the next window, the last
+  round quiet whole — the fleet's rolling-load day, recorded in
+  the witness battery's provenance comment and the witness
+  ledger's 6.6 row, nothing widened.
 
 The controls, rootless and before the push: the tree-wide link
 checker (0 broken, 0 duplicated), the seven dry-run controls and
