@@ -77,7 +77,7 @@ license terms.
 | Professional         | $1,899/year                                                     | Solo devs, freelancers, revenue under $100K/year                         |
 | Business             | $2,199/year                                                     | SMB, revenue $100K–$10M/year                                             |
 | Enterprise Internal  | $19,999/year                                                    | Enterprise >$10M/year, internal use only, NO redistribution              |
-| OEM / Redistribution | $79,999/year OR $129,999 one-time + $25,999.80/year maintenance | Embedding or reselling in a shipped product; redistribution rights       |
+| OEM / Redistribution | $79,999/year OR $365,000 one-time + $73,000/year maintenance | Embedding or reselling in a shipped product; redistribution rights       |
 
 **Professional, not $99.** Professional ($1,899/year) is the entry
 paid tier: single-seat for solo developers and freelancers at revenue
@@ -96,21 +96,21 @@ off the license in one shift.
 ($19,999/year) is internal use only — run zenictra on any number of
 hosts inside the enterprise, build internal tooling around it, but
 do not embed or resell it in a distributed product. OEM /
-Redistribution ($79,999/year, or $129,999 one-time + 20%/year
+Redistribution ($79,999/year, or $365,000 one-time + 20%/year
 maintenance) grants redistribution rights: embed the eBPF input tap,
 the daemonless control plane, the layer-shell overlay, and the
 single-input-path discipline inside a shipped product.
 
 **OEM pricing note:** the OEM tier offers two equivalent paths —
 annual ($79,999/year) for buyers who prefer opex, and perpetual
-($129,999 one-time + $25,999.80/year maintenance, i.e. 20%) for
+($365,000 one-time + $73,000/year maintenance, i.e. 20%) for
 buyers who prefer capex and want to cap long-term risk. Total cost
 over multi-year horizons:
 
-- 1 year: annual = $79,999; perpetual = $155,998.80
-- 3 years: annual = $239,997; perpetual = $207,998.40
-- 5 years: annual = $399,995; perpetual = $259,998
-- 10 years: annual = $799,990; perpetual = $389,997
+- 1 year: annual = $79,999; perpetual = $438,000
+- 3 years: annual = $239,997; perpetual = $584,000
+- 5 years: annual = $399,995; perpetual = $730,000
+- 10 years: annual = $799,990; perpetual = $1,095,000
 
 The perpetual option is not stackable with the multi-year discount.
 Grandfathering applies to whichever path the buyer purchased.

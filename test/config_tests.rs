@@ -278,10 +278,10 @@ fn duplicate_keys_refuse() {
 #[test]
 fn more_than_one_hundred_bubbles_refuse() {
     let mut text = String::new();
-    for i in 0..101 {
+    for i in 0..51 {
         text.push_str(&format!("[[bubbles]]\nkey = \"a\"\nx = {i}\ny = {i}\n"));
     }
-    let e = Config::parse(&text).expect_err("101 bubbles refuse");
+    let e = Config::parse(&text).expect_err("51 bubbles refuse");
     match e {
         ConfigError::Validate(text) => {
             assert!(
@@ -296,9 +296,10 @@ fn more_than_one_hundred_bubbles_refuse() {
 #[test]
 fn ninety_nine_bubbles_validate() {
     // 26 unique letters is the real ceiling for keys, but the count
-    // band itself tops at 100 — and the dup-key law would refuse a
-    // repeated letter. 26 unique letters is the maximum LEGAL list;
-    // pin that the count law alone accepts it.
+    // band itself tops at 50 (the owner's law, night-masterzen-2) —
+    // and the dup-key law would refuse a repeated letter. 26 unique
+    // letters is the maximum LEGAL list; pin that the count law
+    // alone accepts it.
     let mut text = String::new();
     for (i, ch) in "abcdefghijklmnopqrstuvwxyz".chars().enumerate() {
         text.push_str(&format!("[[bubbles]]\nkey = \"{ch}\"\nx = {i}\ny = {i}\n"));

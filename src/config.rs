@@ -62,8 +62,10 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-/// The bubble-count ceiling (the owner's spec: at most 100 bubbles).
-pub const MAX_BUBBLES: usize = 100;
+/// The bubble-count ceiling (the owner's law, night-masterzen-2: at
+/// most 50 bubbles — the field stays scannable at a glance; the
+/// 26-letter keymap bounds it further in practice).
+pub const MAX_BUBBLES: usize = 50;
 
 /// The bubble edge-length floor, pixels (the owner's spec).
 pub const MIN_SIZE_PX: i32 = 12;
