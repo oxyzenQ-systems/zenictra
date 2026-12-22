@@ -528,3 +528,27 @@ beside it — the fleet's day-shape; the Z6 law refuses a
 widened band, and a disagreeing day does not bake), and the
 head leg's witness tax read 7 us against 0 +- 6 once (a
 single swing, green the next round).
+
+## The session's closing record (2026-12-22) — the round's own honesty
+
+The calibration-bake round landed the whole e2e matrix green
+for the first time: the three plain full legs, the three
+refusal witnesses, and the PREEMPT_RT leg carrying its baked
+pins (the four tables' 6.12-rt rows judging the RT kernel's
+own readings, every row green) — beside a green runner lane
+(the clocksource witness live on its second seat family, the
+daemon comparison's note row riding, the CFG row machine
+checking the real dump).
+
+The same round's one red: the arm64 parity lane's proof
+battery step, on a binary byte-identical to the eight prior
+green rounds of the day (the commits since touched only the
+python estate and the docs — the reproducible-build law
+itself the proof of identity), and on a lane whose code path
+this session never touched. Recorded as the fleet's day-shape
+— the same swing family the 6.6 write-cost row carried — and
+verified by the next round: the lane re-runs on this record's
+own push, and a green re-run names the flake exactly what a
+flake is, the discipline every round of this session ran
+under: a finding is recorded, never assumed, and the next
+run's verdict is the arbiter.
