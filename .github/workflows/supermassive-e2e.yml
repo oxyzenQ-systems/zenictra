@@ -419,14 +419,16 @@ jobs:
             # Debian trixie RT kernel, pool-pinned (the permanent
             # URL shape the bookworm 6.1 witness rides). One deb
             # carries vmlinuz and the whole module tree (Debian does
-            # not split modules out); the uinput module ships
-            # xz-compressed and the staging lane below decompresses
-            # it — the runner owns the decompression, the guest
-            # stays minimal. The go/no-go config checks (done at
-            # pin time, from the deb's own /boot/config):
+            # not split modules out); Debian also MODULARIZES the
+            # input chain Ubuntu builds in — uinput AND evdev both
+            # ship as modules, so both are staged and decompressed
+            # (the runner owns the decompression, the guest stays
+            # minimal). The go/no-go config checks (done at pin
+            # time, from the deb's own /boot/config):
             # PREEMPT_RT=y, BPF_SYSCALL=y, BPF_JIT=y,
             # DEBUG_INFO_BTF=y, FUNCTION_TRACER=y,
-            # DYNAMIC_FTRACE=y, SERIAL_8250=y, INPUT_UINPUT=m.
+            # DYNAMIC_FTRACE=y, SERIAL_8250=y, INPUT_UINPUT=m,
+            # INPUT_EVDEV=m.
             PIN_URL="http://deb.debian.org/debian/pool/main/l/linux/linux-image-6.12.117+deb13-rt-amd64-unsigned_6.12.117-1_amd64.deb"
             PIN_SHA="fc1c85a80b093f59fb5349b1f89df456c7aa19d94d4d64d85a30b8cfa48d9ada"
             PIN_NAME="trixie-6.12.117-rt-image.deb"
@@ -537,7 +539,9 @@ jobs:
           # init's soft-fail insmod walk covers both shapes.
           MODDIR=$(find pkg -type d -name 'kernel' -path '*modules*' | head -1)
           if [ -n "$MODDIR" ]; then
-            find "$(dirname "$MODDIR")" -name 'uinput.ko*' -exec cp {} /tmp/kfloor/stage/mods/ \; 2>/dev/null || true
+            find "$(dirname "$MODDIR")" \
+              \( -name 'uinput.ko*' -o -name 'evdev.ko*' \) \
+              -exec cp {} /tmp/kfloor/stage/mods/ \; 2>/dev/null || true
           fi
           # The Debian RT leg's module tree ships xz-compressed
           # modules (uinput.ko.xz); the guest's insmod lane takes
@@ -711,7 +715,14 @@ jobs:
               [ -n "$row" ] && echo "::error::${label}: ${row}"
             done
           }
-          grep -aE '^MASS-RESULT:.*FAIL' vm.log | head -20 \
+          # The detail lines carry the readings (the calibration
+          # law's own provenance lane: a forcing row publishes the
+          # number the pin will be baked from) — they speak first,
+          # ahead of the row sentinels, because the step's
+          # annotation budget is finite.
+          grep -aE '^\[FAIL\]' vm.log | head -12 \
+            | broadcast "FAIL detail" || true
+          grep -aE '^MASS-RESULT:.*FAIL' vm.log | head -8 \
             | broadcast "FAIL row" || true
           grep -aE '^MASS-VERDICT:.*FAIL' vm.log | head -4 \
             | broadcast "verdict" || true
