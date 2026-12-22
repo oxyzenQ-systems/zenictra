@@ -2486,6 +2486,73 @@ impl Dispatch<super::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV1, ()> fo
     }
 }
 
+/// The shared scene fixtures (cfg(test) only): the default look, the
+/// one-bubble factory, and the canvas — ONE place so the scene
+/// lane's law tests and the paint lane's pins fixture the same world
+/// (a change to the default look changes both families' proofs at
+/// once). The canvas carries the interpreted twin
+/// (night-masterzen-2, the compactness law): miri pays per element,
+/// so the canvas shrinks 64x under the interpreter while the native
+/// lanes keep the owner's own 1280x720 — every assertion in both
+/// families is bubble-local or canvas-relative, so the same law
+/// reads at either size.
+#[cfg(test)]
+pub(crate) mod testkit {
+    use super::*;
+    use crate::config::{Bubble, BubbleMode, Rgb};
+
+    /// The default look: the brand purple fading to grey, 80%
+    /// opacity, 48 px bubbles.
+    pub(crate) fn style() -> SceneStyle {
+        SceneStyle {
+            shape: crate::settings::ZxqStyle::Circle,
+            gradient_start: Rgb {
+                r: 0xa8,
+                g: 0x55,
+                b: 0xf7,
+            },
+            gradient_end: Rgb {
+                r: 0x80,
+                g: 0x80,
+                b: 0x80,
+            },
+            opacity: 0.8,
+            size: 48,
+            edit_mode: false,
+        }
+    }
+
+    pub(crate) fn bubble(key: char, x: i32, y: i32) -> Bubble {
+        Bubble {
+            key,
+            x,
+            y,
+            mode: BubbleMode::Hold,
+            inject: crate::config::BubbleInject::Pointer,
+        }
+    }
+
+    /// A black, empty canvas, the proof output's own size — wide
+    /// enough that the console bubble's reserved corner
+    /// (night-masterzen-2) paints far from every assertion (the
+    /// 100x50 canvas of the early days put it right on the clip
+    /// test's "stays empty" pixel). Under miri: the compactness
+    /// law's 160x90 twin — the console's reserved corner still
+    /// starts at column 100, one pixel past the clip test's deepest
+    /// sample (column 99).
+    pub(crate) fn canvas() -> (Vec<u32>, i32, i32) {
+        #[cfg(miri)]
+        let (w, h) = (160, 90);
+        #[cfg(not(miri))]
+        let (w, h) = (1280, 720);
+        (vec![0xFF_00_00_00; (w * h) as usize], w, h)
+    }
+}
+
 #[cfg(test)]
 #[path = "../../test/overlay/scene_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_paint_tests.rs"]
+mod paint_tests;

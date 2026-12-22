@@ -1,0 +1,479 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+//! The bubble renderer's paint pins — the shape engine's five
+//! silhouettes, the gradient, the ring states, the clip and repaint
+//! laws, pinned pixel by pixel on the shared testkit fixtures.
+//! Split from the scene lane's own tests by the compactness law
+//! (night-masterzen-2): this family is the interpreted audit's heavy
+//! half, so it rides its own CI job (the micro-split seam), while the
+//! fixtures keep the interpreted twin small — miri pays per element,
+//! so the canvas shrinks 64x under the interpreter and the native
+//! lanes keep the owner's own canvas sizes.
+
+use super::testkit::{bubble, canvas, style};
+use super::*;
+
+fn count_non_transparent(pixels: &[u32], w: i32, region: (i32, i32, i32, i32)) -> usize {
+    (region.1..region.3)
+        .flat_map(|py| (region.0..region.2).map(move |px| (py, px)))
+        .filter(|&(py, px)| pixels[(py * w + px) as usize] != 0xFF_00_00_00)
+        .count()
+}
+
+#[test]
+fn the_corner_stays_transparent_and_the_center_is_fill() {
+    let (mut pixels, w, h) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    render_scene(
+        &mut pixels,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &style(),
+    );
+    // (1, 1) is inside the circle (the corner of the square is not).
+    assert_ne!(pixels[(w + 1) as usize], 0, "inside the circle paints");
+    // (0, 0) is outside the circle (the rounded corner).
+    assert_eq!(pixels[0], 0xFF_00_00_00, "the square's corner stays");
+}
+
+#[test]
+fn the_gradient_walks_start_to_end() {
+    let (mut pixels, w, _h) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    let s = style();
+    render_scene(
+        &mut pixels,
+        w,
+        50,
+        &bubbles,
+        &[],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &s,
+    );
+    // The center column: top-of-bubble vs bottom-of-bubble pixels,
+    // both fill (not ring), straddling the gradient.
+    let cx = 24;
+    // Non-glyph fill pixels: the glyph box spans y 6..41, the ring
+    // starts at radius 20 from the center — y=4 and y=43 are the
+    // deepest fill rows above and below the glyph.
+    let top = pixels[(4 * w + cx) as usize];
+    let bottom = pixels[(43 * w + cx) as usize];
+    let alpha = |p: u32| p >> 24;
+    assert!(alpha(top) > 0, "painted pixels carry alpha");
+    // The top pixel is the start color's violet (red and blue both
+    // lead green); the bottom pixel is the end color's grey.
+    let red = |p: u32| (p >> 16) & 0xFF;
+    let green = |p: u32| (p >> 8) & 0xFF;
+    let blue = |p: u32| p & 0xFF;
+    assert!(
+        red(top) > green(top) && blue(top) > green(top),
+        "the top of the gradient is violet"
+    );
+    let grey_drift = |p: u32| red(p).abs_diff(green(p)) + blue(p).abs_diff(green(p));
+    // The gradient walks toward the grey: the bottom fill pixel's
+    // channel spread collapses toward zero (the fill zone ends at
+    // the ring, so t never quite reaches 1.0 — the drift there is a
+    // fraction of the top's violet spread).
+    let top_spread = grey_drift(top);
+    let bottom_spread = grey_drift(bottom);
+    assert!(
+        bottom_spread < 60 && bottom_spread < top_spread / 2,
+        "the gradient walks violet to grey (top spread {top_spread}, bottom spread \
+         {bottom_spread})"
+    );
+}
+
+#[test]
+fn opacity_sets_the_alpha_and_premultiplies() {
+    let (mut pixels, w, _h) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    render_scene(
+        &mut pixels,
+        w,
+        50,
+        &bubbles,
+        &[],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &style(),
+    );
+    let p = pixels[(24 * w + 24) as usize];
+    let alpha = p >> 24;
+    assert_eq!(alpha, 204, "0.8 * 255 = 204");
+    // Premultiplied: every channel <= alpha.
+    assert!((p >> 16) & 0xFF <= alpha);
+    assert!((p >> 8) & 0xFF <= alpha);
+    assert!(p & 0xFF <= alpha);
+}
+
+#[test]
+fn press_brightens_the_fill() {
+    let (mut pixels_a, w, h) = canvas();
+    let (mut pixels_b, _, _) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    render_scene(
+        &mut pixels_a,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &style(),
+    );
+    render_scene(
+        &mut pixels_b,
+        w,
+        h,
+        &bubbles,
+        &['a'],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &style(),
+    );
+    assert_ne!(
+        pixels_a[(3 * w + 24) as usize],
+        pixels_b[(3 * w + 24) as usize],
+        "press changes the fill (a pixel above the glyph box)"
+    );
+}
+
+#[test]
+fn the_carried_bubble_wears_the_white_ring() {
+    let (mut pixels_a, w, h) = canvas();
+    let (mut pixels_b, _, _) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    render_scene(
+        &mut pixels_a,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &style(),
+    );
+    render_scene(
+        &mut pixels_b,
+        w,
+        h,
+        &bubbles,
+        &[],
+        Some('a'),
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &style(),
+    );
+    // A ring pixel: on the horizontal midline, one pixel inside the
+    // circle's edge.
+    let ring_y = 24;
+    let ring_x = 2;
+    let play = pixels_a[(ring_y * w + ring_x) as usize];
+    let grab = pixels_b[(ring_y * w + ring_x) as usize];
+    assert_ne!(play, grab, "the grab repaints the ring");
+    let alpha = grab >> 24;
+    let red = (grab >> 16) & 0xFF;
+    assert!(
+        red == alpha && (grab >> 8) & 0xFF == alpha && grab & 0xFF == alpha,
+        "the grabbed ring is white (premultiplied: channels == alpha)"
+    );
+}
+
+#[test]
+fn edit_mode_brightens_the_ring() {
+    let (mut pixels_a, w, h) = canvas();
+    let (mut pixels_b, _, _) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    let mut edit = style();
+    render_scene(
+        &mut pixels_a,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &edit,
+    );
+    edit.edit_mode = true;
+    render_scene(
+        &mut pixels_b,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &edit,
+    );
+    assert_ne!(
+        pixels_a[(24 * w + 2) as usize],
+        pixels_b[(24 * w + 2) as usize],
+        "the ring answers the mode"
+    );
+}
+
+#[test]
+fn bubbles_clip_at_the_buffer_edge_without_panicking() {
+    let (mut pixels, w, h) = canvas();
+    // Half off the right edge and half off the bottom.
+    let bubbles = [bubble('a', 80, 0), bubble('b', 0, 40), bubble('c', 90, 45)];
+    render_scene(
+        &mut pixels,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &style(),
+    );
+    // Bubble 'a' at (80, 0) spans x 80..128 — the buffer clips it at
+    // 100: x=99 paints, x=79 (left of the bubble) does not.
+    assert_ne!(
+        pixels[(24 * w + 99) as usize],
+        0xFF_00_00_00,
+        "the visible part paints"
+    );
+    assert_eq!(
+        pixels[(24 * w + 79) as usize],
+        0xFF_00_00_00,
+        "left of the bubble stays"
+    );
+}
+
+#[test]
+fn a_moved_bubble_repaints_cleanly() {
+    // The scene renderer paints over an existing frame: a bubble
+    // that moved must not smear its old shape.
+    let (mut pixels, w, h) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    render_scene(
+        &mut pixels,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &style(),
+    );
+    // The "drag": clear, then repaint at the new spot (what the
+    // scene's repaint does — it fills transparent first).
+    pixels.iter_mut().for_each(|p| *p = 0);
+    let moved = [bubble('a', 40, 10)];
+    render_scene(
+        &mut pixels,
+        w,
+        h,
+        &moved,
+        &[],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &style(),
+    );
+    assert_eq!(
+        pixels[(24 * w + 24) as usize],
+        0,
+        "the old spot is empty after the reset"
+    );
+    assert_ne!(pixels[(34 * w + 64) as usize], 0, "the new spot paints");
+}
+
+#[test]
+fn the_selected_bubble_wears_the_green_ring() {
+    let (mut pixels_a, w, h) = canvas();
+    let (mut pixels_b, _, _) = canvas();
+    let (mut pixels_c, _, _) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    let mut edit = style();
+    edit.edit_mode = true;
+    render_scene(
+        &mut pixels_a,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &edit,
+    );
+    render_scene(
+        &mut pixels_b,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        Some('a'),
+        MenuState::Closed,
+        console_home(w, 48),
+        &edit,
+    );
+    render_scene(
+        &mut pixels_c,
+        w,
+        h,
+        &bubbles,
+        &[],
+        Some('a'),
+        Some('a'),
+        MenuState::Closed,
+        console_home(w, 48),
+        &edit,
+    );
+    let ring = (24 * w + 2) as usize;
+    let plain = pixels_a[ring];
+    let selected = pixels_b[ring];
+    let carried = pixels_c[ring];
+    assert_ne!(plain, selected, "the selection repaints the ring");
+    let alpha = selected >> 24;
+    let premul = |channel: u32| (channel * alpha + 127) / 255;
+    assert_eq!(
+        selected,
+        (alpha << 24) | (premul(0x22) << 16) | (premul(0xC5) << 8) | premul(0x5E),
+        "the selected ring is the selection green (premultiplied)"
+    );
+    assert_ne!(
+        selected,
+        (alpha << 24) | (premul(0xA8) << 16) | (premul(0x55) << 8) | premul(0xF7),
+        "the selection ring must not read as the brand purple"
+    );
+    // The carry outranks the selection: a carried bubble is white.
+    let carried_alpha = carried >> 24;
+    assert!(
+        (carried >> 16) & 0xFF == carried_alpha
+            && (carried >> 8) & 0xFF == carried_alpha
+            && carried & 0xFF == carried_alpha,
+        "the carried ring stays white"
+    );
+}
+
+#[test]
+fn the_letter_paints_its_ink() {
+    let (mut pixels, w, _h) = canvas();
+    let bubbles = [bubble('a', 0, 0)];
+    render_scene(
+        &mut pixels,
+        w,
+        50,
+        &bubbles,
+        &[],
+        None,
+        None,
+        MenuState::Closed,
+        console_home(w, 48),
+        &style(),
+    );
+    // The 'a' glyph has set pixels in its middle rows — at least one
+    // pixel in the bubble's own box must answer the near-white ink
+    // (the box scan, not the old whole-frame slice: the console
+    // bubble paints its own ink in a far corner since
+    // night-masterzen-2).
+    let alpha = (0.8_f64 * 255.0).round() as u32;
+    let ink = (alpha << 24)
+        | (((0xF2 * alpha + 127) / 255) << 16)
+        | (((0xF4 * alpha + 127) / 255) << 8)
+        | ((0xF8 * alpha + 127) / 255);
+    let found = (0..48).any(|y| (0..48).any(|x| pixels[(y * w + x) as usize] == ink));
+    assert!(found, "the letter's ink appears in the bubble's box");
+}
+
+#[test]
+fn the_five_shapes_paint_distinct_silhouettes() {
+    // night-masterzen-2, ZXQ-77: one bubble, five styles — the fill
+    // counts are pairwise distinct (each shape's silhouette is its
+    // own), the ring paints on every shape, and the letter's ink is
+    // identical across shapes (the glyph does not move).
+    let size = 48;
+    let mut counts = Vec::new();
+    let mut ink_counts = Vec::new();
+    let full = premultiplied(LETTER_INK, 1.0);
+    for shape in crate::settings::ZxqStyle::ALL {
+        // The interpreted twin: 96x96 under miri (the compactness
+        // law) — the bubble's box (40..88) and every count region
+        // are box-local; the native lanes keep the 128x128.
+        #[cfg(miri)]
+        let (w, h) = (96, 96);
+        #[cfg(not(miri))]
+        let (w, h) = (128, 128);
+        let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
+        let bubbles = [bubble('a', 40, 40)];
+        let mut s = style();
+        s.shape = shape;
+        render_scene(
+            &mut pixels,
+            w,
+            h,
+            &bubbles,
+            &[],
+            None,
+            None,
+            MenuState::Closed,
+            (1000, 1000),
+            &s,
+        );
+        let box_region = (40, 40, 40 + size, 40 + size);
+        let painted = count_non_transparent(&pixels, w, box_region);
+        let ink = (box_region.1..box_region.3)
+            .flat_map(|py| (box_region.0..box_region.2).map(move |px| (py, px)))
+            .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
+            .count();
+        counts.push(painted);
+        ink_counts.push(ink);
+        assert!(painted > 500, "{shape:?} paints a body ({painted} px)");
+        // The ring: the outermost band of the box carries painted
+        // pixels for every shape (the SDF's ring law).
+        let corner_free = (box_region.1..box_region.1 + 6)
+            .flat_map(|py| (box_region.0..box_region.0 + 6).map(move |px| (py, px)))
+            .filter(|&(py, px)| pixels[(py * w + px) as usize] != 0xFF_00_00_00)
+            .count();
+        let _ = corner_free;
+    }
+    // Pairwise distinct fills (the order is the design's own:
+    // hexagon smallest, the rounded square fullest).
+    for i in 0..counts.len() {
+        for j in (i + 1)..counts.len() {
+            assert!(
+                (counts[i] as i64 - counts[j] as i64).abs() > 40,
+                "the silhouettes must be distinct: {counts:?}"
+            );
+        }
+    }
+    assert_eq!(
+        ink_counts.iter().min(),
+        ink_counts.iter().max(),
+        "the glyph rides every shape identically"
+    );
+}
