@@ -61,7 +61,15 @@ Three defects, each named by its own evidence:
 The ceilings stay calibration-open by law: the first REAL
 idle/sustained/burst CPU and freeze-witness numbers land with this
 repair's own green run, and tightening rides the measured ledger of
-that run — never a wish. Instrument: the selftest's liveness pins
+that run — never a wish. They landed (run 2b44a80, the repair's own
+green verdict, the report artifact its evidence): idle CPU 0.00%,
+sustained at the LTS schedule 0.00%, burst at five times the
+schedule 0.20% of one core, the freeze witness flat at 0 KB, peak
+RSS 7448 KB over a real seeded config, and a living player exiting
+on `off` in 0.22 s — the critical resource, end to end, is
+invisible in use: the ZXQ-O2 adaptive law buys its sub-2 ms
+precision for hundredths of a percent of one core, the comfort
+posture the LTS contract wants. Instrument: the selftest's liveness pins
 (`player_alive`, `player_words`) + the CI session's own report
 artifact, which now carries measured cost rows instead of skips.
 
