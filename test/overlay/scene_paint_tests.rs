@@ -11,7 +11,7 @@
 //! so the canvas shrinks 64x under the interpreter and the native
 //! lanes keep the owner's own canvas sizes.
 
-use super::testkit::{bubble, canvas, style};
+use super::testkit::{bubble, canvas, chrome, chrome_entry, style};
 use super::*;
 
 fn count_non_transparent(pixels: &[u32], w: i32, region: (i32, i32, i32, i32)) -> usize {
@@ -33,8 +33,7 @@ fn the_corner_stays_transparent_and_the_center_is_fill() {
         &[],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &style(),
     );
     // (1, 1) is inside the circle (the corner of the square is not).
@@ -56,8 +55,7 @@ fn the_gradient_walks_start_to_end() {
         &[],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &s,
     );
     // The center column: top-of-bubble vs bottom-of-bubble pixels,
@@ -105,8 +103,7 @@ fn opacity_sets_the_alpha_and_premultiplies() {
         &[],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &style(),
     );
     let p = pixels[(24 * w + 24) as usize];
@@ -131,8 +128,7 @@ fn press_brightens_the_fill() {
         &[],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &style(),
     );
     render_scene(
@@ -143,8 +139,7 @@ fn press_brightens_the_fill() {
         &['a'],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &style(),
     );
     assert_ne!(
@@ -167,8 +162,7 @@ fn the_carried_bubble_wears_the_white_ring() {
         &[],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &style(),
     );
     render_scene(
@@ -179,8 +173,7 @@ fn the_carried_bubble_wears_the_white_ring() {
         &[],
         Some('a'),
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &style(),
     );
     // A ring pixel: on the horizontal midline, one pixel inside the
@@ -212,8 +205,7 @@ fn edit_mode_brightens_the_ring() {
         &[],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &edit,
     );
     edit.edit_mode = true;
@@ -225,8 +217,7 @@ fn edit_mode_brightens_the_ring() {
         &[],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &edit,
     );
     assert_ne!(
@@ -249,8 +240,7 @@ fn bubbles_clip_at_the_buffer_edge_without_panicking() {
         &[],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &style(),
     );
     // Bubble 'a' at (80, 0) spans x 80..128 — the buffer clips it at
@@ -281,8 +271,7 @@ fn a_moved_bubble_repaints_cleanly() {
         &[],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &style(),
     );
     // The "drag": clear, then repaint at the new spot (what the
@@ -297,8 +286,7 @@ fn a_moved_bubble_repaints_cleanly() {
         &[],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &style(),
     );
     assert_eq!(
@@ -325,8 +313,7 @@ fn the_selected_bubble_wears_the_green_ring() {
         &[],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &edit,
     );
     render_scene(
@@ -337,8 +324,7 @@ fn the_selected_bubble_wears_the_green_ring() {
         &[],
         None,
         Some('a'),
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &edit,
     );
     render_scene(
@@ -349,8 +335,7 @@ fn the_selected_bubble_wears_the_green_ring() {
         &[],
         Some('a'),
         Some('a'),
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &edit,
     );
     let ring = (24 * w + 2) as usize;
@@ -392,8 +377,7 @@ fn the_letter_paints_its_ink() {
         &[],
         None,
         None,
-        MenuState::Closed,
-        console_home(w, 48),
+        &chrome(MenuState::Closed, console_home(w, 48)),
         &style(),
     );
     // The 'a' glyph has set pixels in its middle rows — at least one
@@ -440,8 +424,7 @@ fn the_five_shapes_paint_distinct_silhouettes() {
             &[],
             None,
             None,
-            MenuState::Closed,
-            (1000, 1000),
+            &chrome(MenuState::Closed, (1000, 1000)),
             &s,
         );
         let box_region = (40, 40, 40 + size, 40 + size);
@@ -476,4 +459,98 @@ fn the_five_shapes_paint_distinct_silhouettes() {
         ink_counts.iter().max(),
         "the glyph rides every shape identically"
     );
+}
+
+// =============================================================================
+// The typed-entry strip's paint pins (the deferred lanes, gone live): the
+// field's word and its verdict indicator (the owner's own words), the cell's
+// glyph, the action pills — the same rounded-box craft, box-local assertions
+// so the interpreted twin reads at either canvas size.
+// =============================================================================
+
+#[test]
+fn the_entry_strip_paints_the_verdict_indicator() {
+    // The owner's own contract: a wrong color format rejects "with
+    // indicator on input filed msg 'wrong format colors'" — the
+    // field paints the verdict word, the strip stays a strip (no
+    // crash, no blank).
+    let (mut pixels, w, h) = canvas();
+    let mut entry = EntryState::new(EntryKind::Hex);
+    for ch in ['#', 'f', 'f', 'f', 'f'] {
+        entry.press(ch);
+    }
+    entry.verdict = Some(verdicts::WRONG_FORMAT.to_string());
+    render_scene(
+        &mut pixels,
+        w,
+        h,
+        &[],
+        &[],
+        None,
+        None,
+        &chrome_entry(entry, console_home(w, 48)),
+        &style(),
+    );
+    let surface = strip_surface(console_home(w, 48), 48, w, h, EntryKind::Hex);
+    // The verdict's ink paints inside the field's box (the word is
+    // wide — under the interpreted twin the tail clips past the
+    // canvas's edge and the head still reads).
+    let (fx, fy, fw, fh) = surface.field;
+    let ink = (fy..fy + fh)
+        .flat_map(|py| (fx..(fx + fw).min(w)).map(move |px| (py, px)))
+        .filter(|&(py, px)| {
+            pixels[(py * w + px) as usize] == premultiplied(LETTER_INK, style().opacity)
+        })
+        .count();
+    assert!(
+        ink > 40,
+        "the verdict word paints (found {ink} ink px, wanted >40)"
+    );
+}
+
+#[test]
+fn the_entry_strip_paints_its_buffer_cells_and_actions() {
+    // The strip's own surface: the field paints the typed buffer,
+    // the '#' cell paints its glyph, the ok pill paints its word.
+    let (mut pixels, w, h) = canvas();
+    let mut entry = EntryState::new(EntryKind::Hex);
+    for ch in ['#', 'a', '8', '5', '5', 'f'] {
+        entry.press(ch);
+    }
+    render_scene(
+        &mut pixels,
+        w,
+        h,
+        &[],
+        &[],
+        None,
+        None,
+        &chrome_entry(entry, console_home(w, 48)),
+        &style(),
+    );
+    let surface = strip_surface(console_home(w, 48), 48, w, h, EntryKind::Hex);
+    let ink_in = |rect: (i32, i32, i32, i32)| {
+        let (x, y, rw, rh) = rect;
+        (y..y + rh)
+            .flat_map(|py| (x..(x + rw).min(w)).map(move |px| (py, px)))
+            .filter(|&(py, px)| {
+                pixels[(py * w + px) as usize] == premultiplied(LETTER_INK, style().opacity)
+            })
+            .count()
+    };
+    // The typed buffer paints in the field.
+    assert!(
+        ink_in(surface.field) > 40,
+        "the field paints the typed buffer"
+    );
+    // The '#' cell paints its glyph (the format's own prefix is
+    // ink — the font's one symbol).
+    let (cell_rect, _) = surface.cells[0];
+    assert!(ink_in(cell_rect) > 40, "the hash cell paints its glyph");
+    // The ok pill paints its word wherever the canvas holds it
+    // (the interpreted twin's canvas clips the strip's tail).
+    let (ax, ay, aw, ah) = surface.actions[0];
+    if ay + ah <= h {
+        assert!(ink_in((ax, ay, aw, ah)) > 40, "the ok pill paints its word");
+    }
 }

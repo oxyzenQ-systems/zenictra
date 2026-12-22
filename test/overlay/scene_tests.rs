@@ -11,7 +11,7 @@
 //! its family. The Wayland half is compositor-gated hardware; the
 //! proof battery drives the real surface.
 
-use super::testkit::{bubble, style};
+use super::testkit::{bubble, chrome, style};
 use super::*;
 
 #[test]
@@ -265,22 +265,22 @@ fn the_option_pills_follow_the_console() {
     // below — and the stack flips ABOVE the console when it parks
     // too low for both pills, the column clamping at the edges.
     assert_eq!(
-        menu_pill_rects((1220, 12), 48, 1280, 720, 2),
+        menu_pill_rects((1220, 12), 48, 1280, 720, 2, MENU_PILL_W),
         [(1172, 68, 96, 30), (1172, 106, 96, 30)],
         "the proof output's corner: below, right-aligned"
     );
     assert_eq!(
-        menu_pill_rects((300, 200), 48, 1280, 720, 2),
+        menu_pill_rects((300, 200), 48, 1280, 720, 2, MENU_PILL_W),
         [(252, 256, 96, 30), (252, 294, 96, 30)],
         "a parked-anywhere console: the menu follows it"
     );
     assert_eq!(
-        menu_pill_rects((1220, 660), 48, 1280, 720, 2),
+        menu_pill_rects((1220, 660), 48, 1280, 720, 2, MENU_PILL_W),
         [(1172, 584, 96, 30), (1172, 622, 96, 30)],
         "parked low: the stack flips above, edit still the upper pill"
     );
     assert_eq!(
-        menu_pill_rects((12, 400), 48, 1280, 720, 2),
+        menu_pill_rects((12, 400), 48, 1280, 720, 2, MENU_PILL_W),
         [(0, 456, 96, 30), (0, 494, 96, 30)],
         "parked at the left edge: the column clamps to the output"
     );
@@ -314,13 +314,12 @@ fn the_menu_pills_paint_their_words_ink() {
         &[],
         None,
         None,
-        MenuState::Main,
-        console_home(w, s.size),
+        &chrome(MenuState::Main, console_home(w, s.size)),
         &s,
     );
     let full = premultiplied(LETTER_INK, s.opacity);
     let dim = premultiplied(LETTER_INK, s.opacity * 0.45);
-    let pills = menu_pill_rects(console_home(w, s.size), s.size, w, h, 2);
+    let pills = menu_pill_rects(console_home(w, s.size), s.size, w, h, 2, MENU_PILL_W);
     for (rect, ink, word) in [(pills[0], full, "set"), (pills[1], dim, "save")] {
         let (x, y, rw, rh) = rect;
         let count = (y..y + rh)
@@ -498,12 +497,11 @@ fn the_zxq_sheet_pills_paint_their_words() {
         &[],
         None,
         None,
-        MenuState::Sheet,
-        console_home(w, s.size),
+        &chrome(MenuState::Sheet, console_home(w, s.size)),
         &s,
     );
     let full = premultiplied(LETTER_INK, s.opacity);
-    let pills = menu_pill_rects(console_home(w, s.size), s.size, w, h, 8);
+    let pills = menu_pill_rects(console_home(w, s.size), s.size, w, h, 8, MENU_PILL_W);
     assert_eq!(pills.len(), 8, "the sheet stacks eight pills");
     let words = [
         "style", "size-", "size+", "fade", "solid", "color", "engine", "exit",
@@ -524,21 +522,86 @@ fn the_zxq_sheet_pills_paint_their_words() {
 #[test]
 fn the_menu_stack_law_holds() {
     // The stack's own law: closed paints nothing, the main menu
-    // carries set/save/menu, the sheet the eight settings, and the
-    // modal flag follows the open states.
+    // carries set/save/del/menu, the sheet the nine settings, and
+    // the modal flag follows the open states.
     assert_eq!(MenuState::Closed.pills().len(), 0);
-    assert_eq!(MenuState::Main.pills(), &["set", "save", "menu"]);
-    assert_eq!(MenuState::Sheet.pills().len(), 8);
+    assert_eq!(MenuState::Main.pills(), &["set", "save", "del", "menu"]);
+    assert_eq!(MenuState::Sheet.pills().len(), 9);
+    assert_eq!(MenuState::Color.pills(), &["type", "next", "drop"]);
     assert!(!MenuState::Closed.is_open());
     assert!(MenuState::Main.is_open() && MenuState::Sheet.is_open());
+    assert!(MenuState::Sessions.is_open() && MenuState::HexEntry.is_strip());
+    assert!(MenuState::HexEntry.is_strip() && MenuState::NameEntry.is_strip());
+    assert!(!MenuState::Main.is_strip() && !MenuState::Sessions.is_strip());
     // The dim law: the main menu's set dims while editing, save
-    // dims while playing; the sheet never dims.
-    assert!(MenuState::Main.dimmed(0, true) && !MenuState::Main.dimmed(0, false));
-    assert!(MenuState::Main.dimmed(1, false) && !MenuState::Main.dimmed(1, true));
-    assert!(!MenuState::Sheet.dimmed(3, true) && !MenuState::Sheet.dimmed(3, false));
+    // dims while playing, del dims until a bubble is selected; the
+    // sheet never dims. The dim law lives on the shared surface
+    // build (one geometry law, paint and hit-test read one truth).
+    let dim_main = |edit: bool, selected: Option<char>| {
+        menu_surface(
+            &chrome(MenuState::Main, (12, 12)),
+            selected,
+            edit,
+            1280,
+            720,
+            48,
+        )
+        .dimmed
+    };
+    assert_eq!(
+        dim_main(false, None),
+        vec![false, true, true, false],
+        "playing: save and del do not apply"
+    );
+    assert_eq!(
+        dim_main(true, None),
+        vec![true, false, true, false],
+        "editing without a selection: del still has no target"
+    );
+    assert_eq!(
+        dim_main(true, Some('a')),
+        vec![true, false, false, false],
+        "editing with a selection: del answers"
+    );
+    let sheet = menu_surface(
+        &chrome(MenuState::Sheet, (12, 12)),
+        None,
+        false,
+        1280,
+        720,
+        48,
+    );
+    assert!(sheet.dimmed.iter().all(|d| !d), "the sheet never dims");
+    // The color lane's drop dims while one slot stays (the active
+    // color always exists — the last slot is never dropped).
+    let mut lone = chrome(MenuState::Color, (12, 12));
+    lone.color_slots = 1;
+    assert!(menu_surface(&lone, None, false, 1280, 720, 48).dimmed[2]);
+    lone.color_slots = 3;
+    assert!(!menu_surface(&lone, None, false, 1280, 720, 48).dimmed[2]);
+    // The sessions browser: save + the posture toggle + the names;
+    // the delete posture dims the names (the eye sees what the
+    // click would do) and the toggle's word names the state it
+    // leaves.
+    let mut browser = chrome(MenuState::Sessions, (12, 12));
+    browser.sessions = vec!["my pubg setup 1".to_string(), "my cod setup".to_string()];
+    let calm = menu_surface(&browser, None, false, 1280, 720, 48);
+    assert_eq!(
+        calm.words,
+        vec!["save", "del", "my pubg setup 1", "my cod setup"]
+    );
+    assert!(calm.dimmed.iter().all(|d| !d));
+    browser.delete_posture = true;
+    let armed = menu_surface(&browser, None, false, 1280, 720, 48);
+    assert_eq!(armed.words[1], "done", "the toggle names the disarm");
+    assert_eq!(
+        armed.dimmed,
+        vec![false, false, true, true],
+        "armed: the names paint dimmed — a click deletes"
+    );
     // The flip law generalizes: a tall stack under a low-parked
     // console flips above it, the same order, clamped on screen.
-    let pills = menu_pill_rects((600, 690), 48, 1280, 720, 8);
+    let pills = menu_pill_rects((600, 690), 48, 1280, 720, 8, MENU_PILL_W);
     assert_eq!(pills.len(), 8);
     assert!(pills[0].1 >= 0, "the flipped stack clamps at the top edge");
 }
@@ -578,4 +641,269 @@ fn the_style_cycle_walks_all_five() {
         shape = shape.next();
         assert_eq!(shape, want, "the style cycle walks the five in order");
     }
+}
+
+// =============================================================================
+// The deferred lanes, gone live (the compactness round's continuation): the
+// typed-entry strip, the commit's pure law, the add lane's placement.
+// =============================================================================
+
+#[test]
+fn the_entry_cells_carry_the_two_grammars() {
+    // The strip's own alphabets: the hex lane types the file's own
+    // format (# + the sixteen hex digits), the name lane types the
+    // store's own name band (letters, digits, the space the owner's
+    // example names carry).
+    let hex = entry_cells(EntryKind::Hex);
+    assert_eq!(hex.len(), 17, "# plus ten digits plus six letters");
+    assert_eq!(hex[0], '#', "the format's own prefix is a cell");
+    assert!(hex.contains(&'a') && hex.contains(&'f') && !hex.contains(&'g'));
+    let name = entry_cells(EntryKind::Name);
+    assert_eq!(name.len(), 37, "26 letters plus ten digits plus the space");
+    assert!(name.contains(&' ') && name.contains(&'z') && name.contains(&'9'));
+    // The caps: the store's own laws (7 for #rrggbb, 24 for a name).
+    assert_eq!(entry_cap(EntryKind::Hex), 7);
+    assert_eq!(
+        entry_cap(EntryKind::Name),
+        crate::settings::SESSION_NAME_MAX
+    );
+}
+
+#[test]
+fn the_entry_state_machine_answers_presses_under_its_cap() {
+    // The strip never crashes on input (the owner's law): presses
+    // land, the cap refuses extra chars, the backspace lifts, a
+    // stale verdict clears on the next press.
+    let mut entry = EntryState::new(EntryKind::Hex);
+    assert_eq!(
+        entry.field_word(),
+        "#rrggbb",
+        "the empty field names its format"
+    );
+    for ch in ['#', 'f', 'f', 'f', 'f'] {
+        entry.press(ch);
+    }
+    assert_eq!(entry.buffer, "#ffff");
+    entry.press('a');
+    entry.press('b');
+    assert_eq!(entry.buffer, "#ffffab", "seven chars is the cap's own edge");
+    entry.press('c');
+    assert_eq!(
+        entry.buffer, "#ffffab",
+        "the cap holds at seven — an eighth char is the no-op the cap names"
+    );
+    entry.backspace();
+    assert_eq!(entry.buffer, "#ffffa");
+    entry.verdict = Some(verdicts::WRONG_FORMAT.to_string());
+    assert_eq!(entry.field_word(), verdicts::WRONG_FORMAT);
+    entry.press('f');
+    assert_eq!(
+        entry.field_word(),
+        "#ffffaf",
+        "the next stroke answers the refusal — the verdict clears"
+    );
+    let mut name = EntryState::new(EntryKind::Name);
+    assert_eq!(name.field_word(), "session name");
+    for ch in "my pubg setup 1".chars() {
+        name.press(ch);
+    }
+    assert_eq!(
+        name.buffer, "my pubg setup 1",
+        "the space cell types a space"
+    );
+    assert_eq!(
+        name.buffer.chars().count(),
+        15,
+        "the owner's own example name rides inside the band"
+    );
+}
+
+#[test]
+fn the_strip_surface_law_holds() {
+    // The strip's own geometry: the field on top, the cell grid
+    // under it (8 a row, 36x30, 4-gap), the three action pills at
+    // the bottom; the placement follows the menu stack's own law —
+    // below the console when the output has room, flipped above
+    // when it does not, clamped on screen.
+    let surface = strip_surface((600, 12), 48, 1280, 720, EntryKind::Hex);
+    assert_eq!(surface.cells.len(), 17, "one cell per alphabet char");
+    assert_eq!(surface.actions.len(), 3, "ok / del / exit");
+    // The field spans the surface's width (the longest verdict
+    // fits), sits above the first cell row, the cells grid in
+    // reading order, the actions at the bottom.
+    let (fx, fy, fw, fh) = surface.field;
+    assert_eq!(
+        (fw, fh),
+        (316, MENU_PILL_H),
+        "8 cells wide plus gaps, pill-tall"
+    );
+    assert_eq!(fy, 12 + 48 + MENU_PILL_GAP, "below the console");
+    let ((c0x, c0y, _, _), ch0) = surface.cells[0];
+    assert_eq!((c0x, c0y), (fx, fy + fh + MENU_PILL_GAP));
+    assert_eq!(ch0, '#');
+    let ((c8x, c8y, _, _), _) = surface.cells[8];
+    assert_eq!(
+        (c8x, c8y),
+        (fx, c0y + STRIP_CELL_H + STRIP_CELL_GAP),
+        "the ninth cell opens the second row"
+    );
+    let (_ax, ay, aw, ah) = surface.actions[0];
+    assert_eq!((aw, ah), (MENU_PILL_W, MENU_PILL_H));
+    let last_row_y = surface
+        .cells
+        .last()
+        .expect("the hex strip carries cells")
+        .0
+        .1;
+    assert_eq!(
+        ay,
+        last_row_y + STRIP_CELL_H + MENU_PILL_GAP,
+        "the actions sit one gap under the last cell row"
+    );
+    assert!(ay > c8y, "the actions sit under every cell row");
+    // The flip law: a console parked low flips the strip above it,
+    // clamped at the top edge — the same law the pill stack rides.
+    let flipped = strip_surface((600, 700), 48, 1280, 720, EntryKind::Hex);
+    let (_, ffy, _, _) = flipped.field;
+    assert!(
+        ffy >= 0 && ffy + MENU_PILL_H <= 700 - MENU_PILL_GAP,
+        "the flipped strip clamps above the console"
+    );
+    // The name lane is taller (five cell rows) and never falls off
+    // the output either.
+    let name = strip_surface((600, 700), 48, 1280, 720, EntryKind::Name);
+    let (_, nfy, _, _) = name.field;
+    assert!(nfy >= 0, "the taller strip still clamps on screen");
+    assert_eq!(name.cells.len(), 37);
+}
+
+#[test]
+fn the_commit_law_judges_the_owners_own_examples() {
+    // The owner's contract, verbatim: "#ffff" is a REFUSAL with the
+    // indicator on the input field ("wrong format colors" — no
+    // crash), "#a1b2c3" applies realtime and saves a slot, the
+    // default "#a855f7" re-applies without a second slot.
+    let purple = crate::config::Rgb::parse("#a855f7").unwrap();
+    let colors = vec![purple];
+    match entry_commit(EntryKind::Hex, "#ffff", &colors, &[]) {
+        CommitVerdict::Refuse(word) => assert_eq!(word, verdicts::WRONG_FORMAT),
+        other => panic!("#ffff must refuse, not commit: {other:?}"),
+    }
+    match entry_commit(EntryKind::Hex, "a1b2c3", &colors, &[]) {
+        CommitVerdict::Refuse(word) => assert_eq!(word, verdicts::WRONG_FORMAT),
+        other => panic!("a bare hex string must refuse (the # is the contract): {other:?}"),
+    }
+    match entry_commit(EntryKind::Hex, "#a1b2c3", &colors, &[]) {
+        CommitVerdict::ApplyHex {
+            color,
+            push_slot,
+            stay_open,
+        } => {
+            assert_eq!(color, crate::config::Rgb::parse("#a1b2c3").unwrap());
+            assert!(push_slot, "a new color saves a slot while there is room");
+            assert_eq!(stay_open, None, "a clean commit closes the strip");
+        }
+        other => panic!("#a1b2c3 must commit: {other:?}"),
+    }
+    match entry_commit(EntryKind::Hex, "#a855f7", &colors, &[]) {
+        CommitVerdict::ApplyHex { push_slot, .. } => {
+            assert!(!push_slot, "an already-saved color needs no second slot");
+        }
+        other => panic!("#a855f7 must commit: {other:?}"),
+    }
+    // The ten-slot law: a full palette still applies a NEW color
+    // (realtime), and the verdict names the slot law while the
+    // strip stays open — the owner's "need remove atleas 1 for new
+    // color".
+    let mut full_colors = vec![purple; crate::settings::COLOR_SLOTS_MAX];
+    full_colors[9] = crate::config::Rgb::parse("#010203").unwrap();
+    match entry_commit(EntryKind::Hex, "#010204", &full_colors, &[]) {
+        CommitVerdict::ApplyHex {
+            color,
+            push_slot,
+            stay_open,
+        } => {
+            assert_eq!(color, crate::config::Rgb::parse("#010204").unwrap());
+            assert!(!push_slot, "the law refuses the eleventh slot");
+            assert_eq!(stay_open, Some(verdicts::SLOTS_FULL));
+        }
+        other => panic!("a full palette still applies realtime: {other:?}"),
+    }
+    match entry_commit(EntryKind::Hex, "#010203", &full_colors, &[]) {
+        CommitVerdict::ApplyHex {
+            push_slot,
+            stay_open,
+            ..
+        } => {
+            assert!(!push_slot, "a saved color needs no slot");
+            assert_eq!(stay_open, None, "and closes clean");
+        }
+        other => panic!("a saved color still commits: {other:?}"),
+    }
+    // The name laws: the band, the all-spaces refusal, the owner's
+    // own examples, the ten-slot ceiling with the re-save's room.
+    match entry_commit(EntryKind::Name, "   ", &[], &[]) {
+        CommitVerdict::Refuse(word) => assert_eq!(word, verdicts::NAME_BAND),
+        other => panic!("an all-spaces name must refuse: {other:?}"),
+    }
+    let long = "x".repeat(crate::settings::SESSION_NAME_MAX + 1);
+    match entry_commit(EntryKind::Name, &long, &[], &[]) {
+        CommitVerdict::Refuse(word) => assert_eq!(word, verdicts::NAME_BAND),
+        other => panic!("a 25-char name must refuse: {other:?}"),
+    }
+    match entry_commit(EntryKind::Name, "my pubg setup 1", &[], &[]) {
+        CommitVerdict::SaveSession { name } => {
+            assert_eq!(
+                name, "my pubg setup 1",
+                "the owner's own example name commits"
+            )
+        }
+        other => panic!("'my pubg setup 1' must save: {other:?}"),
+    }
+    let ten: Vec<crate::settings::Session> = (0..crate::settings::SESSION_SLOTS_MAX)
+        .map(|i| crate::settings::Session {
+            name: format!("setup {i}"),
+            layout: vec![],
+        })
+        .collect();
+    match entry_commit(EntryKind::Name, "my cod setup", &[], &ten) {
+        CommitVerdict::Refuse(word) => assert_eq!(word, verdicts::SESSIONS_FULL),
+        other => panic!("an eleventh session must refuse: {other:?}"),
+    }
+    // The re-save: a same-named session updates in place — the
+    // owner saves "my pubg setup 1" again after tuning it.
+    match entry_commit(EntryKind::Name, "setup 3", &[], &ten) {
+        CommitVerdict::SaveSession { name } => assert_eq!(name, "setup 3"),
+        other => panic!("a same-named re-save must commit: {other:?}"),
+    }
+}
+
+#[test]
+fn the_add_lanes_placement_cascades_from_the_center() {
+    // The add lane's placement: the output's center when it is
+    // free, one step down-right past a collision, clamped at the
+    // edges — the owner drags it home.
+    let size = 48;
+    let empty: Vec<crate::config::Bubble> = Vec::new();
+    assert_eq!(spawn_position(&empty, 1280, 720, size), (616, 336));
+    let center = bubble('a', 616, 336);
+    let (x, y) = spawn_position(&[center], 1280, 720, size);
+    assert_eq!(
+        (x, y),
+        (672, 392),
+        "one step (size + 8) past the parked bubble"
+    );
+    let taken: Vec<crate::config::Bubble> = (0..6)
+        .map(|i| bubble('a', 616 + i * 56, 336 + i * 56))
+        .collect();
+    let (x, y) = spawn_position(&taken, 1280, 720, size);
+    assert_eq!(
+        (x, y),
+        (952, 672),
+        "the cascade walks the diagonal to the clamp's edge"
+    );
+    assert!(
+        x + size <= 1280 && y + size <= 720,
+        "the clamp holds the placement on screen"
+    );
 }

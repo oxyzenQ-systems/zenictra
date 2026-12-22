@@ -885,6 +885,62 @@ impl Config {
         self.console = Some((x, y));
     }
 
+    /// Add one bubble (the add lane, the deferred lanes gone live:
+    /// the owner's ask — "user can add upto 50 key or delete upto
+    /// 0"). The key must be free (every key maps to one bubble) and
+    /// the list under the 50-key law; a refusal names both laws.
+    /// The caller saves (an add is exactly one save, the immediate
+    /// lane the del lane also rides).
+    pub fn add_bubble(&mut self, bubble: Bubble) -> Result<(), ConfigError> {
+        if self.bubbles.len() >= MAX_BUBBLES {
+            return Err(ConfigError::Validate(format!(
+                "{} bubbles — the ceiling is {MAX_BUBBLES} (the owner's spec)",
+                self.bubbles.len()
+            )));
+        }
+        if self.slot_for_key(bubble.key).is_some() {
+            return Err(ConfigError::Validate(format!(
+                "key '{}' is already bound — every key maps to ONE bubble",
+                bubble.key
+            )));
+        }
+        self.bubbles.push(bubble);
+        Ok(())
+    }
+
+    /// Remove one bubble (the del lane): true when the key was in
+    /// the list. The caller saves.
+    pub fn remove_bubble(&mut self, key: char) -> bool {
+        let before = self.bubbles.len();
+        self.bubbles.retain(|b| b.key != key);
+        self.bubbles.len() != before
+    }
+
+    /// Swap the whole layout (the sessions browser's load lane): a
+    /// named session's bubbles become THE config's bubbles — the
+    /// load's own law, validated against the same bands a parsed
+    /// file answers (the 50-key law, the key uniqueness). A refusal
+    /// names the law it broke; the caller keeps the old layout then.
+    pub fn set_layout(&mut self, bubbles: Vec<Bubble>) -> Result<(), ConfigError> {
+        if bubbles.len() > MAX_BUBBLES {
+            return Err(ConfigError::Validate(format!(
+                "{} bubbles — the ceiling is {MAX_BUBBLES} (the owner's spec)",
+                bubbles.len()
+            )));
+        }
+        let mut seen = std::collections::BTreeSet::new();
+        for bubble in &bubbles {
+            if !seen.insert(bubble.key) {
+                return Err(ConfigError::Validate(format!(
+                    "key '{}' rides two bubbles — every key maps to ONE bubble",
+                    bubble.key
+                )));
+            }
+        }
+        self.bubbles = bubbles;
+        Ok(())
+    }
+
     /// Rebind one bubble to a new key (the edit mode's rebind lane,
     /// night-masterclass-1): the bubble keyed `from` becomes keyed
     /// `to` — the same box, the same mode, the new letter's glyph.

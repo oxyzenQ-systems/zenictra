@@ -680,3 +680,131 @@ fn the_shipped_example_parses_with_its_arrow_pad() {
         }
     }
 }
+
+// =============================================================================
+// The bubble-edit lane's own laws (the deferred lanes gone live): the add,
+// the remove, the load — the config's two lists never drift, the bands refuse.
+// =============================================================================
+
+#[test]
+fn the_add_remove_and_load_lanes_hold_their_laws() {
+    // The owner's ask: "user can add upto 50 key or delete upto 0".
+    // The add refuses a taken key (every key maps to ONE bubble) and
+    // the 50-key ceiling; the remove answers whether it removed; the
+    // load swaps the whole layout under the same bands a parsed
+    // file answers.
+    let mut config = Config::parse(SAMPLE).expect("the sample parses");
+    let count = config.bubbles.len();
+    // The add: a free key lands.
+    config
+        .add_bubble(Bubble {
+            key: 'z',
+            x: 300,
+            y: 300,
+            mode: BubbleMode::Tap,
+            inject: BubbleInject::Pointer,
+        })
+        .expect("a free key adds");
+    assert_eq!(config.bubbles.len(), count + 1);
+    assert_eq!(config.slot_for_key('z'), Some(count));
+    // The add: a taken key refuses, named.
+    match config.add_bubble(Bubble {
+        key: 'z',
+        x: 1,
+        y: 1,
+        mode: BubbleMode::Tap,
+        inject: BubbleInject::Pointer,
+    }) {
+        Err(ConfigError::Validate(detail)) => {
+            assert!(
+                detail.contains("ONE bubble"),
+                "the refusal names the law: {detail}"
+            );
+        }
+        other => panic!("a taken key must refuse: {other:?}"),
+    }
+    // The add: the 50-key ceiling is the store's own law (26
+    // letters cap the keys by uniqueness — the ceiling stands for
+    // the layouts a session file may carry).
+    let mut ceiling_probe = config.clone();
+    let mut next_key = 'a';
+    while ceiling_probe.bubbles.len() < MAX_BUBBLES && next_key <= 'z' {
+        if ceiling_probe.slot_for_key(next_key).is_none() {
+            ceiling_probe
+                .add_bubble(Bubble {
+                    key: next_key,
+                    x: 0,
+                    y: 0,
+                    mode: BubbleMode::Tap,
+                    inject: BubbleInject::Pointer,
+                })
+                .expect("a free key adds on the way to the ceiling");
+        }
+        next_key = char::from_u32(next_key as u32 + 1).unwrap();
+    }
+    // The remove: a present key answers true and leaves.
+    assert!(ceiling_probe.remove_bubble('z'));
+    assert!(
+        !ceiling_probe.remove_bubble('z'),
+        "the second remove answers honestly"
+    );
+    assert_eq!(ceiling_probe.slot_for_key('z'), None);
+    // The load: a clean layout swaps wholesale.
+    let loaded = vec![
+        Bubble {
+            key: 'w',
+            x: 10,
+            y: 20,
+            mode: BubbleMode::Hold,
+            inject: BubbleInject::Pointer,
+        },
+        Bubble {
+            key: 's',
+            x: 30,
+            y: 40,
+            mode: BubbleMode::Hold,
+            inject: BubbleInject::ArrowUp,
+        },
+    ];
+    ceiling_probe
+        .set_layout(loaded)
+        .expect("a clean layout loads");
+    assert_eq!(ceiling_probe.bubbles.len(), 2);
+    assert_eq!(ceiling_probe.slot_for_key('w'), Some(0));
+    // The load: a duplicate key refuses, the old layout stands.
+    let duped = vec![
+        Bubble {
+            key: 'w',
+            x: 1,
+            y: 1,
+            mode: BubbleMode::Tap,
+            inject: BubbleInject::Pointer,
+        },
+        Bubble {
+            key: 'w',
+            x: 2,
+            y: 2,
+            mode: BubbleMode::Tap,
+            inject: BubbleInject::Pointer,
+        },
+    ];
+    match ceiling_probe.set_layout(duped) {
+        Err(ConfigError::Validate(detail)) => {
+            assert!(
+                detail.contains("ONE bubble"),
+                "the refusal names the law: {detail}"
+            );
+        }
+        other => panic!("a duped layout must refuse: {other:?}"),
+    }
+    assert_eq!(
+        ceiling_probe.bubbles.len(),
+        2,
+        "the refused load left the old layout"
+    );
+    // The load to zero bubbles is legal (the owner's "delete upto 0").
+    ceiling_probe
+        .set_layout(vec![])
+        .expect("an empty layout loads");
+    assert_eq!(ceiling_probe.bubbles.len(), 0);
+}

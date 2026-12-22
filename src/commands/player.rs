@@ -461,9 +461,13 @@ fn poll_loop(
         // The carry lane's output: every completed drop persists to
         // the config file; the ZXQ-77 sheet's realtime changes
         // persist to zen.toml (hash + verify, the settings store's
-        // own law) — the two writes the player ever makes.
+        // own law) — the two writes the player ever makes, plus the
+        // bubble-edit lane's writes (a deleted bubble leaves, a
+        // loaded session's layout lands — the deferred lanes gone
+        // live, the same immediate-save law a drop rides).
         persist_drops(session);
         persist_zxq(session);
+        persist_bubble_edits(session);
 
         // The ring gesture's verdict (night-masterzen-1): three
         // right-clicks on the bubbles' rings toggle the edit mode —
@@ -700,9 +704,11 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
             "zenictra: set-master — press a bubble to select it (green ring), press the \
              selected bubble and hold to drag it (release drops it — the release ALWAYS \
              settles, the carry never outlives the button), press a letter to rebind \
-             the selected bubble, and the set-master console is draggable chrome \
-             (click it for the set/save options, hold and move it to park it \
-             anywhere — the menu follows)"
+             the selected bubble, press a free letter with nothing selected to add a \
+             bubble (up to 50, the menu's del option removes the selected one), and \
+             the set-master console is draggable chrome (click it for the \
+             set/save/del options, hold and move it to park it anywhere — the menu \
+             follows)"
         );
         let _ = std::io::stdout().flush();
     }
@@ -788,10 +794,64 @@ fn handle_key_event(
             // selection (the last bubble pressed in the edit mode —
             // it stands until the owner selects another, presses the
             // empty scene, or leaves the mode; there is no clock on
-            // it). No selection: the honest hint, not a phantom
-            // rebind of whatever came last.
+            // it). No selection: the ADD lane (the deferred lanes
+            // gone live — the owner's ask: "user can add upto 50
+            // key or delete upto 0"): a FREE letter spawns its
+            // bubble at the output's center (the cascade law); a
+            // taken letter names its owner honestly.
             let Some(target) = session.scene.selected_key() else {
-                println!("\nzenictra: press a bubble first — the rebind needs a selected bubble");
+                if session.config.slot_for_key(letter).is_some() {
+                    println!(
+                        "\nzenictra: letter '{letter}' already owns a bubble — select that \
+                         bubble to rebind it, or pick a free letter"
+                    );
+                    let _ = std::io::stdout().flush();
+                    return Ok(());
+                }
+                // The guards first (the key free, the list under the
+                // 50-key law), then the scene's live spawn (the
+                // repaint and the input region follow), then the
+                // config's row — the two lists never drift.
+                if session.config.bubbles.len() >= crate::config::MAX_BUBBLES {
+                    println!(
+                        "\nzenictra: {} bubbles — the ceiling is {} (the owner's spec); \
+                         delete one first",
+                        session.config.bubbles.len(),
+                        crate::config::MAX_BUBBLES
+                    );
+                    let _ = std::io::stdout().flush();
+                    return Ok(());
+                }
+                match session.scene.spawn_bubble(letter) {
+                    Ok((x, y)) => {
+                        // The scene placed it (Tap + pointer, the
+                        // plainest bubble — the file's other rows
+                        // stay the hand-edited lane); the config's
+                        // row follows, saved on the spot (the same
+                        // immediate lane a drop rides).
+                        let bubble = crate::config::Bubble {
+                            key: letter,
+                            x,
+                            y,
+                            mode: crate::config::BubbleMode::Tap,
+                            inject: crate::config::BubbleInject::Pointer,
+                        };
+                        match session.config.add_bubble(bubble) {
+                            Ok(()) => match session.config.save() {
+                                Ok(()) => println!(
+                                    "\nzenictra: bubble '{letter}' added at ({x}, {y}) — \
+                                         drag it home"
+                                ),
+                                Err(e) => eprintln!(
+                                    "\nzenictra: the add-save failed: {e} — '{letter}' \
+                                         lives for this session only"
+                                ),
+                            },
+                            Err(e) => eprintln!("\nzenictra: {e}"),
+                        }
+                    }
+                    Err(e) => eprintln!("\nzenictra: the add failed: {e}"),
+                }
                 let _ = std::io::stdout().flush();
                 return Ok(());
             };
@@ -980,6 +1040,43 @@ fn persist_drops(session: &mut Session<'_>) {
                 "\nzenictra: the console save failed: {e} — it stays at the new place \
                  for this session only"
             ),
+        }
+    }
+}
+
+/// The bubble-edit persist lane (the deferred lanes gone live): the
+/// del pill's key leaves the config, the browser's loaded layout
+/// becomes the config's bubbles — each its own immediate save, the
+/// same law a drop rides (a failed save names itself; the live
+/// scene keeps its state either way).
+fn persist_bubble_edits(session: &mut Session<'_>) {
+    if let Some(key) = session.scene.take_deleted_bubble()
+        && session.config.remove_bubble(key)
+    {
+        match session.config.save() {
+            Ok(()) => println!("\nzenictra: bubble '{key}' removed — the config follows"),
+            Err(e) => eprintln!(
+                "\nzenictra: the remove-save failed: {e} — '{key}' stays out only \
+                 for this session"
+            ),
+        }
+    }
+    if let Some(layout) = session.scene.take_loaded_layout() {
+        let count = layout.len();
+        match session.config.set_layout(layout) {
+            Ok(()) => match session.config.save() {
+                Ok(()) => {
+                    println!(
+                        "\nzenictra: the session loaded — {count} bubbles, the \
+                                  config follows"
+                    )
+                }
+                Err(e) => eprintln!(
+                    "\nzenictra: the load-save failed: {e} — the layout lives for \
+                         this session only"
+                ),
+            },
+            Err(e) => eprintln!("\nzenictra: the load refused: {e}"),
         }
     }
 }

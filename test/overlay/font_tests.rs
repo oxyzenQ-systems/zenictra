@@ -31,8 +31,10 @@ fn lowercase_answers_the_lowercase_table() {
 #[test]
 fn non_letters_answer_none() {
     // night-masterzen-2: the digits ARE ink now (the ZXQ-77 input
-    // strip paints hex colors and session names) — the refusal set
-    // is everything past letters and digits.
+    // strip paints hex colors and session names) — and the compactness
+    // round's deferred lanes added the HASH (the hex strip types
+    // the format's own prefix, #rrggbb). The refusal set is
+    // everything past letters, digits, and the hash.
     for c in '0'..='9' {
         assert!(glyph(c).is_some(), "{c:?} must carry a glyph");
     }
@@ -42,7 +44,11 @@ fn non_letters_answer_none() {
     for c in 'A'..='Z' {
         assert!(glyph(c).is_some(), "{c:?} must carry a glyph");
     }
-    for c in ['!', ' ', '\n', '@', '#'] {
+    assert!(
+        glyph('#').is_some(),
+        "the hash is the strip's own prefix cell"
+    );
+    for c in ['!', ' ', '\n', '@'] {
         assert!(glyph(c).is_none(), "{c:?} must not carry a glyph");
     }
 }

@@ -30,10 +30,22 @@ pub fn glyph(c: char) -> Option<[u8; 7]> {
         'a'..='z' => return Some(LOWERCASE[c as usize - 'a' as usize]),
         'A'..='Z' => c as usize - 'A' as usize,
         '0'..='9' => return Some(DIGITS[c as usize - '0' as usize]),
+        // The hash (night-masterzen-2's deferred lanes, gone live):
+        // the one symbol the hex entry strip paints — the color
+        // format's own prefix (#rrggbb is the contract, the store
+        // refuses a bare hex string, so the strip types the hash
+        // the same way the owner writes it).
+        '#' => return Some(HASH),
         _ => return None,
     };
     Some(GLYPHS[index])
 }
+
+/// The hash glyph, the same 5x7 domain (two uprights, two rails —
+/// the classic shape, hand-checked row by row).
+const HASH: [u8; 7] = [
+    0b01010, 0b01010, 0b11111, 0b01010, 0b11111, 0b01010, 0b01010,
+];
 
 /// The ten digits, the same 5x7 domain (night-masterzen-2: the
 /// ZXQ-77 input strip paints hex colors and session names — the

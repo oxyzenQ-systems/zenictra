@@ -46,11 +46,32 @@ kernel state grown), closing with the CI compactness law:
    cut-corner), the hexagon the default; the digit glyphs as ink.
    Instrument: `shape_sdf` + the pairwise-distinct silhouette pin
    (`the_five_shapes_paint_distinct_silhouettes`).
-3. **The ZXQ-77 sheet** — the set-master menu's third pill opens
-   eight realtime settings pills (style/size-/size+/fade/solid/
-   color/engine/exit); every click answers on the next frame and
+3. **The ZXQ-77 sheet** — the set-master menu's `menu` pill opens
+   nine realtime settings pills (style/size-/size+/fade/solid/
+   color/engine/sess/exit); every click answers on the next frame and
    persists on the player's own loop. Instrument: the pill-ink pins
    in `test/overlay/scene_tests.rs`.
+3b. **The deferred lanes, gone live** (the compactness round's
+   continuation) — the store's three unwired abilities became the
+   overlay's own surfaces: the TYPED-ENTRY STRIP (an on-screen cell
+   grid — the overlay owns no keyboard by law, and the tap observes
+   letters only, so the font's digits became the typing surface:
+   the hex lane types `#rrggbb` cell by cell, a wrong format like
+   `#ffff` refuses with the field's own indicator, the owner's
+   exact words "wrong format colors", never a crash), the SESSIONS
+   BROWSER (save the live layout under a typed name — "my pubg
+   setup 1" is the owner's own example; click a name to load its
+   bubbles; the del posture deletes, the names dimming while
+   armed), and the BUBBLE ADD/DELETE lanes (a free letter with
+   nothing selected spawns a bubble at the output's center and
+   cascades past collisions; the menu's del pill removes the
+   selected one — the owner's "add upto 50 key or delete upto 0",
+   the config's own bands holding the law). The commit's whole
+   verdict is a pure function (`entry_commit`), the placement is
+   pure (`spawn_position`), and the strips' geometry is pure
+   (`strip_surface`) — pinned by the scene lane's tests, the paint
+   lane's strip pins (the interpreted twin reads at either canvas
+   size), and the config lane's add/remove/load laws.
 4. **The owner's three asks engraved** — the 50-key law (the
    capacity cut from 100 to 50, the bands and the messages one
    law), the 365k max-level price, and the vision quote ("ebpf for

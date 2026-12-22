@@ -159,8 +159,7 @@ pub fn render_scene(
     pressed: &[char],
     grabbed: Option<char>,
     selected: Option<char>,
-    menu: MenuState,
-    console: (i32, i32),
+    chrome: &Chrome,
     style: &SceneStyle,
 ) {
     for bubble in bubbles {
@@ -169,12 +168,16 @@ pub fn render_scene(
         );
     }
     // The chrome: the set-master console at its live parked place
-    // (night-masterzen-3: wherever the owner dragged it), and the
-    // option pills while the menu stands open (night-masterzen-2;
-    // the set-master name and face, night-masterzen-1).
-    paint_console(pixels, width, height, console, style);
-    if menu.is_open() {
-        paint_pills(pixels, width, height, console, menu, style.edit_mode, style);
+    // (night-masterzen-3: wherever the owner dragged it), the
+    // option pills while a menu stands open (night-masterzen-2;
+    // the set-master name and face, night-masterzen-1), and the
+    // typed-entry strip while one stands (the deferred lanes gone
+    // live — the words ride the Chrome, the dim law with them).
+    paint_console(pixels, width, height, chrome.console, style);
+    if chrome.menu.is_open() && !chrome.menu.is_strip() {
+        paint_pills(pixels, width, height, chrome, selected, style);
+    } else if let Some(entry) = &chrome.entry {
+        paint_strip(pixels, width, height, chrome.console, entry, style);
     }
 }
 
@@ -260,105 +263,288 @@ fn paint_console(
     }
 }
 
+/// The pill words and their rects for the open menu state (the
+/// shared build: the paint and the pointer's hit-test read the
+/// SAME surface — one geometry law, two consumers, never two
+/// truths). Pure — pinned by the scene tests.
+pub struct MenuSurface {
+    /// The pill boxes, top to bottom.
+    pub rects: Vec<(i32, i32, i32, i32)>,
+    /// The pill words, the same order.
+    pub words: Vec<String>,
+    /// The dim law per pill: the pill that does not apply renders
+    /// dimmed (the eye sees what the click would do).
+    pub dimmed: Vec<bool>,
+}
+
+/// Build the open menu's surface: the static pill stacks, the
+/// Sessions browser's DYNAMIC words (save, the posture toggle,
+/// the named sessions), and every state's dim law.
+pub fn menu_surface(
+    chrome: &Chrome,
+    selected: Option<char>,
+    edit_mode: bool,
+    width: i32,
+    height: i32,
+    size: i32,
+) -> MenuSurface {
+    let mut words: Vec<String> = Vec::new();
+    let mut dimmed: Vec<bool> = Vec::new();
+    match chrome.menu {
+        MenuState::Closed | MenuState::HexEntry | MenuState::NameEntry => {}
+        MenuState::Main => {
+            words = MenuState::Main
+                .pills()
+                .iter()
+                .map(|s| (*s).to_string())
+                .collect();
+            dimmed = vec![
+                edit_mode,
+                !edit_mode,
+                // The del pill needs a target: the edit mode's
+                // selected bubble (the green ring).
+                !(edit_mode && selected.is_some()),
+                false,
+            ];
+        }
+        MenuState::Sheet => {
+            words = MenuState::Sheet
+                .pills()
+                .iter()
+                .map(|s| (*s).to_string())
+                .collect();
+            dimmed = vec![false; words.len()];
+        }
+        MenuState::Color => {
+            words = MenuState::Color
+                .pills()
+                .iter()
+                .map(|s| (*s).to_string())
+                .collect();
+            dimmed = vec![
+                false,
+                false,
+                // The drop lane frees a saved slot: it needs a slot
+                // to free (the last color stays — the active color
+                // always exists).
+                chrome.color_slots <= 1,
+            ];
+        }
+        MenuState::Sessions => {
+            words.push("save".to_string());
+            dimmed.push(false);
+            // The delete posture's toggle: the word names the state
+            // it would leave (del arms the posture, done disarms).
+            words.push(if chrome.delete_posture { "done" } else { "del" }.to_string());
+            dimmed.push(false);
+            for name in &chrome.sessions {
+                words.push(name.clone());
+                // The posture names what a click would do: armed,
+                // every session paints dimmed (the destructive
+                // posture — the owner's delete button, deliberate
+                // twice: arm, then pick).
+                dimmed.push(chrome.delete_posture);
+            }
+        }
+    }
+    // The pill box's width: the word's own (a session name is
+    // long — the box never drifts from the text it centers, the
+    // same law every pill word rides), never under the standard
+    // pill's width. The scale is the pill word's own law.
+    let pill_scale = ((MENU_PILL_H - 8) / 7).max(1);
+    let longest = words.iter().map(|w| w.chars().count()).max().unwrap_or(3) as i32;
+    let pill_w = ((longest * 6 - 1) * pill_scale + 16).max(MENU_PILL_W);
+    let rects = menu_pill_rects(chrome.console, size, width, height, words.len(), pill_w);
+    MenuSurface {
+        rects,
+        words,
+        dimmed,
+    }
+}
+
+/// Paint one rounded box with a word in it — the shared craft every
+/// chrome surface rides (the pill stacks, the strip's field, the
+/// strip's cells, the action pills). The word's ink is the same
+/// glyph law a bubble's letter paints with; a space paints its gap
+/// (the blank cell column), a None glyph paints nothing — the box
+/// stays a box. The scale is the caller's law (pills size their
+/// own words; the field's long verdicts ride a smaller one).
+#[allow(clippy::too_many_arguments)]
+fn paint_word_box(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    (x, y, w, h): (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    style: &SceneStyle,
+    radius: f64,
+) {
+    let (top, bottom) = (style.gradient_start, style.gradient_end);
+    // The word: one glyph-column of gap between letters — N
+    // letters span (N*6 - 1) columns. The width is COMPUTED from
+    // the word (the set-master's words differ: "set" is 3, "save"
+    // is 4), so the box can never drift from the text it centers.
+    let word_w = (word.chars().count() as i32 * 6 - 1) * scale;
+    // The word box in the BOX'S OWN FRAME (lx/ly below are
+    // box-frame: px - x, py - y). The first draft of this craft
+    // added x/y here and the word never painted — the mixed frames
+    // made `lx >= gx0` always false at any canvas size
+    // (night-masterzen-3, the owner's "empty pills" report).
+    let gx0 = (w - word_w) / 2;
+    let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
+
+    let x0 = x.clamp(0, width);
+    let x1 = (x + w).clamp(0, width);
+    let y0 = y.clamp(0, height);
+    let y1 = (y + h).clamp(0, height);
+    for py in y0..y1 {
+        for px in x0..x1 {
+            let lx = px - x;
+            let ly = py - y;
+            // The rounded box: the core rectangle plus four
+            // corner circles of the box's radius.
+            let cx = f64::from(lx) + 0.5;
+            let cy = f64::from(ly) + 0.5;
+            let r_edge = if cx < radius && cy < radius {
+                ((cx - radius) * (cx - radius) + (cy - radius) * (cy - radius)).sqrt()
+            } else if cx > f64::from(w) - radius && cy < radius {
+                let e = f64::from(w) - radius;
+                ((cx - e) * (cx - e) + (cy - radius) * (cy - radius)).sqrt()
+            } else if cx < radius && cy > f64::from(h) - radius {
+                let e = f64::from(h) - radius;
+                ((cx - radius) * (cx - radius) + (cy - e) * (cy - e)).sqrt()
+            } else if cx > f64::from(w) - radius && cy > f64::from(h) - radius {
+                let ex = f64::from(w) - radius;
+                let ey = f64::from(h) - radius;
+                ((cx - ex) * (cx - ex) + (cy - ey) * (cy - ey)).sqrt()
+            } else {
+                0.0
+            };
+            if r_edge > radius {
+                continue;
+            }
+            let t = (f64::from(ly) + 0.5) / f64::from(h);
+            let mut color = top.lerp(bottom, t);
+            // The word's ink.
+            let in_word = lx >= gx0
+                && lx < gx0 + word_w
+                && ly >= gy0
+                && ly < gy0 + font::GLYPH_H as i32 * scale;
+            if in_word {
+                let col = ((lx - gx0) / scale) as u32;
+                let within = col % 6;
+                let cell = (col / 6) as usize;
+                if within < font::GLYPH_W
+                    && let Some(ch) = word.chars().nth(cell)
+                    && let Some(glyph) = font::glyph(ch)
+                    && (glyph[((ly - gy0) / scale) as usize] & (1 << (font::GLYPH_W - 1 - within)))
+                        != 0
+                {
+                    color = LETTER_INK;
+                }
+            }
+            let index = (py * width + px) as usize;
+            if index < pixels.len() {
+                pixels[index] = premultiplied(color, alpha);
+            }
+        }
+    }
+}
+
 /// Paint the option menu (night-masterzen-2; the ZXQ-77 stack since
 /// night-masterzen-2 round two): the pills under the set-master
-/// console — the main menu's set/save/menu, the sheet's realtime
-/// settings. The dim law rides the caller's slice (the pill that
-/// does not apply renders dimmed: the eye sees what the click
-/// would do).
+/// console — the main menu's set/save/del/menu, the sheet's realtime
+/// settings, the color lane, the sessions browser. The dim law
+/// rides the shared surface (the pill that does not apply renders
+/// dimmed: the eye sees what the click would do).
 fn paint_pills(
     pixels: &mut [u32],
     width: i32,
     height: i32,
-    console: (i32, i32),
-    menu: MenuState,
-    edit_mode: bool,
+    chrome: &Chrome,
+    selected: Option<char>,
     style: &SceneStyle,
 ) {
     let size = style.size;
-    let texts = menu.pills();
-    let pills = menu_pill_rects(console, size, width, height, texts.len());
-    for (i, &(x, y, w, h)) in pills.iter().enumerate() {
-        let radius = 10.0f64;
-        let (top, bottom) = (style.gradient_start, style.gradient_end);
-        let alpha = if menu.dimmed(i, edit_mode) {
+    let surface = menu_surface(chrome, selected, style.edit_mode, width, height, size);
+    let pill_scale = ((MENU_PILL_H - 8) / 7).max(1);
+    for (i, &(x, y, w, h)) in surface.rects.iter().enumerate() {
+        let alpha = if surface.dimmed[i] {
             style.opacity * 0.45
         } else {
             style.opacity
         };
+        paint_word_box(
+            pixels,
+            width,
+            height,
+            (x, y, w, h),
+            &surface.words[i],
+            pill_scale,
+            alpha,
+            style,
+            10.0,
+        );
+    }
+}
 
-        // The word: one glyph-column of gap between letters — N
-        // letters span (N*6 - 1) columns — scaled to the pill's
-        // height. The width is COMPUTED from the word (the
-        // set-master's words differ: "set" is 3, "save" is 4), so
-        // the box can never drift from the text it centers.
-        let scale = ((h - 8) / 7).max(1);
-        let word_w = (texts[i].chars().count() as i32 * 6 - 1) * scale;
-        // The word box in the PILL'S OWN FRAME (lx/ly below are
-        // pill-frame: px - x, py - y). The first draft added x/y
-        // here and the word never painted — the mixed frames made
-        // `lx >= gx0` always false at any canvas size
-        // (night-masterzen-3, the owner's "empty pills" report).
-        let gx0 = (w - word_w) / 2;
-        let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
-
-        let x0 = x.clamp(0, width);
-        let x1 = (x + w).clamp(0, width);
-        let y0 = y.clamp(0, height);
-        let y1 = (y + h).clamp(0, height);
-        for py in y0..y1 {
-            for px in x0..x1 {
-                let lx = px - x;
-                let ly = py - y;
-                // The rounded box: the core rectangle plus four
-                // corner circles of the pill's radius.
-                let cx = f64::from(lx) + 0.5;
-                let cy = f64::from(ly) + 0.5;
-                let r_edge = if cx < radius && cy < radius {
-                    ((cx - radius) * (cx - radius) + (cy - radius) * (cy - radius)).sqrt()
-                } else if cx > f64::from(w) - radius && cy < radius {
-                    let e = f64::from(w) - radius;
-                    ((cx - e) * (cx - e) + (cy - radius) * (cy - radius)).sqrt()
-                } else if cx < radius && cy > f64::from(h) - radius {
-                    let e = f64::from(h) - radius;
-                    ((cx - radius) * (cx - radius) + (cy - e) * (cy - e)).sqrt()
-                } else if cx > f64::from(w) - radius && cy > f64::from(h) - radius {
-                    let ex = f64::from(w) - radius;
-                    let ey = f64::from(h) - radius;
-                    ((cx - ex) * (cx - ex) + (cy - ey) * (cy - ey)).sqrt()
-                } else {
-                    0.0
-                };
-                if r_edge > radius {
-                    continue;
-                }
-                let t = (f64::from(ly) + 0.5) / f64::from(h);
-                let mut color = top.lerp(bottom, t);
-                // The word's ink.
-                let in_word = lx >= gx0
-                    && lx < gx0 + word_w
-                    && ly >= gy0
-                    && ly < gy0 + font::GLYPH_H as i32 * scale;
-                if in_word {
-                    let col = ((lx - gx0) / scale) as u32;
-                    let within = col % 6;
-                    let cell = (col / 6) as usize;
-                    if within < font::GLYPH_W
-                        && let Some(ch) = texts[i].chars().nth(cell)
-                        && let Some(glyph) = font::glyph(ch)
-                        && (glyph[((ly - gy0) / scale) as usize]
-                            & (1 << (font::GLYPH_W - 1 - within)))
-                            != 0
-                    {
-                        color = LETTER_INK;
-                    }
-                }
-                let index = (py * width + px) as usize;
-                if index < pixels.len() {
-                    pixels[index] = premultiplied(color, alpha);
-                }
-            }
-        }
+/// Paint the typed-entry strip (the deferred lanes gone live): the
+/// field (the buffer or the verdict word, the refusal in the
+/// owner's own words), the cell grid (one glyph a cell), and the
+/// three action pills (ok / del / exit) — the same rounded-box
+/// craft, one geometry law.
+fn paint_strip(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    console: (i32, i32),
+    entry: &EntryState,
+    style: &SceneStyle,
+) {
+    let surface = strip_surface(console, style.size, width, height, entry.kind);
+    // The field: the verdict word is long ("wrong format colors",
+    // 19 chars), so it rides scale 2 where the pill words ride 3 —
+    // the field is the strip's own wide box, not a 96-px pill.
+    paint_word_box(
+        pixels,
+        width,
+        height,
+        surface.field,
+        entry.field_word(),
+        2,
+        style.opacity,
+        style,
+        10.0,
+    );
+    for (box_rect, ch) in surface.cells.iter() {
+        let word: String = ch.to_string();
+        paint_word_box(
+            pixels,
+            width,
+            height,
+            *box_rect,
+            &word,
+            3,
+            style.opacity,
+            style,
+            8.0,
+        );
+    }
+    let pill_scale = ((MENU_PILL_H - 8) / 7).max(1);
+    for (word, box_rect) in ["ok", "del", "exit"].iter().zip(surface.actions.iter()) {
+        paint_word_box(
+            pixels,
+            width,
+            height,
+            *box_rect,
+            word,
+            pill_scale,
+            style.opacity,
+            style,
+            10.0,
+        );
     }
 }
 
@@ -638,43 +824,66 @@ pub const CONSOLE_MARGIN_PX: i32 = 12;
 /// The option menu's pill box, px wide.
 /// The set-master's menu stack (night-masterzen-2, ZXQ-77): the
 /// console's click opens the MAIN menu; its menu pill opens the
-/// ZXQ-77 SHEET — the realtime settings surface. Every open state
-/// is MODAL (the whole output's input region: any click resolves
-/// the menu, never falls through).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// ZXQ-77 SHEET — the realtime settings surface. The deferred
+/// lanes went live (the compactness round's continuation): the
+/// sheet's color pill opens the COLOR lane (type / next / drop),
+/// its sess pill opens the SESSIONS browser (save under a typed
+/// name, load a named layout, the delete posture), and the two
+/// entry strips (HexEntry, NameEntry) carry the typed input —
+/// the on-screen cell strip the font grew its digits for. Every
+/// open state is MODAL (the whole output's input region: any
+/// click resolves the menu, never falls through).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum MenuState {
     /// Closed — the console paints alone.
+    #[default]
     Closed,
-    /// The main menu: set / save / menu.
+    /// The main menu: set / save / del / menu (del removes the
+    /// selected bubble — the edit mode's destructive lane, the
+    /// green ring is the target, dimmed when nothing is selected).
     Main,
-    /// The ZXQ-77 sheet: the realtime settings pills.
+    /// The ZXQ-77 sheet: the realtime settings pills (style,
+    /// size-, size+, fade, solid, color, engine, sess, exit).
     Sheet,
+    /// The color lane: type (the hex entry strip) / next (the
+    /// cycle) / drop (free a saved slot — the owner's law: a
+    /// full ten needs one removed first).
+    Color,
+    /// The sessions browser: save (the name entry strip), the
+    /// delete-posture toggle, and one pill per named session
+    /// (click loads, the posture arms the click to delete).
+    Sessions,
+    /// The typed-hex entry strip: the # 0-9 a-f cells, the field
+    /// with the owner's own verdict words, the ok / del / exit
+    /// actions.
+    HexEntry,
+    /// The session-name entry strip: the a-z 0-9 space cells, the
+    /// field with the name laws, the same actions.
+    NameEntry,
 }
 
 impl MenuState {
-    /// The pill words this state paints, top to bottom.
+    /// The static pill words this state paints, top to bottom (the
+    /// Sessions browser's words are DYNAMIC — its names ride the
+    /// scene's own settings, so [`SceneState::surface`] builds them
+    /// there; the strip states paint no pill stack at all).
     pub fn pills(self) -> &'static [&'static str] {
         match self {
             MenuState::Closed => &[],
-            MenuState::Main => &["set", "save", "menu"],
+            MenuState::Main => &["set", "save", "del", "menu"],
             MenuState::Sheet => &[
-                "style", "size-", "size+", "fade", "solid", "color", "engine", "exit",
+                "style", "size-", "size+", "fade", "solid", "color", "engine", "sess", "exit",
             ],
+            MenuState::Color => &["type", "next", "drop"],
+            MenuState::Sessions => &[],
+            MenuState::HexEntry | MenuState::NameEntry => &[],
         }
     }
 
-    /// The dim law per pill index: the pill that does not apply to
-    /// the current state renders dimmed (the eye sees what the
-    /// click would do). The sheet's pills always apply — no dims.
-    pub fn dimmed(self, index: usize, edit_mode: bool) -> bool {
-        match self {
-            MenuState::Main => match index {
-                0 => edit_mode,
-                1 => !edit_mode,
-                _ => false,
-            },
-            _ => false,
-        }
+    /// True while this state paints a typed-entry strip (the
+    /// field/cell surface) instead of a pill stack.
+    pub fn is_strip(self) -> bool {
+        matches!(self, MenuState::HexEntry | MenuState::NameEntry)
     }
 
     /// True when any menu state is open (the modal law's flag).
@@ -688,6 +897,352 @@ pub const MENU_PILL_W: i32 = 96;
 pub const MENU_PILL_H: i32 = 30;
 /// The option menu's vertical gap, px.
 pub const MENU_PILL_GAP: i32 = 8;
+
+// =============================================================================
+// The ZXQ-77 typed-entry strip (the deferred lanes, gone live)
+// =============================================================================
+//
+// The owner's contract, verbatim: a user "can set other color with
+// rules code format should same as a default if wrong input code
+// color format zenictra not crash but reject with indicator on
+// input filed msg 'wrong format colors'", and "enter name session
+// 'my pubg setup 1' click save successfully". The overlay owns NO
+// keyboard (KeyboardInteractivity::None is the law — a macro
+// engine's layer must never steal the session's keys, and the tap
+// itself observes letters only, so digits never ride the kernel
+// lane), so the typing surface is the ON-SCREEN CELL STRIP the
+// font grew its digits for: one clickable cell per glyph, the
+// field above showing the buffer and the verdict words, the
+// actions (ok / del / exit) as pills below — one geometry, one
+// paint, one hit-test, the same rounded-box grammar every pill
+// already carries.
+
+/// One entry strip cell, px wide (one glyph plus its margins).
+pub const STRIP_CELL_W: i32 = 36;
+/// One entry strip cell, px tall (the pill's own height).
+pub const STRIP_CELL_H: i32 = 30;
+/// The gap between strip cells, px.
+pub const STRIP_CELL_GAP: i32 = 4;
+/// The cells per strip row (the strip's width is this many cells:
+/// 8x36 + 7x4 = 316 px, wide enough for the three 96-px action
+/// pills plus their gaps).
+pub const STRIP_COLS: usize = 8;
+
+/// Which strip stands open (the two typed-entry lanes).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EntryKind {
+    /// The hex color strip: the cells # 0-9 a-f, the buffer capped
+    /// at 7 (#rrggbb), the commit parsed by the store's own
+    /// Rgb::parse — the format contract stays the file's.
+    Hex,
+    /// The session-name strip: the cells a-z 0-9 space, the buffer
+    /// capped at the store's SESSION_NAME_MAX (24).
+    Name,
+}
+
+/// The strip's cells, in click order (pure — the strip paints and
+/// hit-tests this list).
+pub fn entry_cells(kind: EntryKind) -> Vec<char> {
+    match kind {
+        EntryKind::Hex => {
+            let mut cells = vec!['#'];
+            cells.extend('0'..='9');
+            cells.extend('a'..='f');
+            cells
+        }
+        EntryKind::Name => {
+            let mut cells: Vec<char> = ('a'..='z').collect();
+            cells.extend('0'..='9');
+            cells.push(' ');
+            cells
+        }
+    }
+}
+
+/// The buffer cap per lane (the store's own laws: 7 for the color
+/// (#rrggbb), SESSION_NAME_MAX for the name).
+pub fn entry_cap(kind: EntryKind) -> usize {
+    match kind {
+        EntryKind::Hex => 7,
+        EntryKind::Name => crate::settings::SESSION_NAME_MAX,
+    }
+}
+
+/// The strip's whole painted surface: the field's box, the cell
+/// boxes (with the char each paints), and the three action pills.
+/// Owned rects — the paint and the hit-test read the same build.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StripSurface {
+    /// The field: the buffer's (or the verdict's) word box.
+    pub field: (i32, i32, i32, i32),
+    /// The cells: (box, char) in click order.
+    pub cells: Vec<((i32, i32, i32, i32), char)>,
+    /// The action pills: ok / del / exit, left to right.
+    pub actions: [(i32, i32, i32, i32); 3],
+}
+
+/// Build the strip's surface for one entry kind: the field on top,
+/// the cell grid below it, the three action pills at the bottom.
+/// The placement is the menu stack's own law — below the console
+/// when the output has room, flipped above it when it does not,
+/// clamped at the output's edges — so the strip follows the parked
+/// console the same way every pill stack does.
+pub fn strip_surface(
+    console: (i32, i32),
+    size: i32,
+    width: i32,
+    height: i32,
+    kind: EntryKind,
+) -> StripSurface {
+    let cells = entry_cells(kind);
+    let rows = cells.len().div_ceil(STRIP_COLS);
+    let grid_w = (STRIP_COLS as i32 * STRIP_CELL_W) + ((STRIP_COLS as i32 - 1) * STRIP_CELL_GAP);
+    let actions_w = 3 * MENU_PILL_W + 2 * MENU_PILL_GAP;
+    let surface_w = grid_w.max(actions_w);
+    let field_h = MENU_PILL_H;
+    let stack = field_h
+        + MENU_PILL_GAP
+        + (rows as i32 * STRIP_CELL_H)
+        + ((rows as i32 - 1).max(0) * STRIP_CELL_GAP)
+        + MENU_PILL_GAP
+        + MENU_PILL_H;
+    let x = (console.0 + size - surface_w).clamp(0, (width - surface_w).max(0));
+    let below = console.1 + size + MENU_PILL_GAP;
+    let y = if height - below >= stack {
+        below
+    } else {
+        (console.1 - MENU_PILL_GAP - stack).max(0)
+    };
+    let field = (x, y, surface_w, field_h);
+    let mut cell_rects = Vec::with_capacity(cells.len());
+    for (i, ch) in cells.iter().enumerate() {
+        let row = i / STRIP_COLS;
+        let col = (i % STRIP_COLS) as i32;
+        let cx = x + col * (STRIP_CELL_W + STRIP_CELL_GAP);
+        let cy = y + field_h + MENU_PILL_GAP + (row as i32 * (STRIP_CELL_H + STRIP_CELL_GAP));
+        cell_rects.push(((cx, cy, STRIP_CELL_W, STRIP_CELL_H), *ch));
+    }
+    let actions_y = y + stack - MENU_PILL_H;
+    let mut actions = [(0, 0, 0, 0); 3];
+    for (pill, ax) in actions
+        .iter_mut()
+        .zip((0..3).map(|i| x + i * (MENU_PILL_W + MENU_PILL_GAP)))
+    {
+        *pill = (ax, actions_y, MENU_PILL_W, MENU_PILL_H);
+    }
+    StripSurface {
+        field,
+        cells: cell_rects,
+        actions,
+    }
+}
+
+/// The add lane's placement, PURE over the live bubbles (the
+/// deferred lanes gone live): the output's center, cascading one
+/// step (size + 8) down-right per bubble already parked at the
+/// candidate place — the owner drags it home, the carry law —
+/// clamped to the output's edges.
+pub fn spawn_position(
+    bubbles: &[crate::config::Bubble],
+    width: i32,
+    height: i32,
+    size: i32,
+) -> (i32, i32) {
+    let step = size + 8;
+    let mut x = (width - size) / 2;
+    let mut y = (height - size) / 2;
+    let mut cascade = 0;
+    while bubbles.iter().any(|b| b.x == x && b.y == y) && cascade < bubbles.len() {
+        x = (x + step).min((width - size).max(0));
+        y = (y + step).min((height - size).max(0));
+        cascade += 1;
+    }
+    (x, y)
+}
+
+/// The typed-entry state the scene carries while a strip stands
+/// open: the kind, the buffer, and the verdict word (None while the
+/// field paints the buffer; Some while it names the refusal — the
+/// owner's own words, cleared by the next cell press).
+#[derive(Debug, Clone, PartialEq)]
+pub struct EntryState {
+    /// Which strip is open.
+    pub kind: EntryKind,
+    /// The typed text so far.
+    pub buffer: String,
+    /// The refusal word the field paints (None = the buffer).
+    pub verdict: Option<String>,
+}
+
+impl EntryState {
+    /// A fresh, empty strip of one kind.
+    pub fn new(kind: EntryKind) -> Self {
+        Self {
+            kind,
+            buffer: String::new(),
+            verdict: None,
+        }
+    }
+
+    /// One cell press: the verdict clears (a new stroke answers a
+    /// stale refusal), the char lands under the lane's cap. A cell
+    /// past the cap is the no-op the cap names (the field keeps
+    /// painting the buffer; the strip never crashes on input — the
+    /// owner's law).
+    pub fn press(&mut self, ch: char) {
+        self.verdict = None;
+        if self.buffer.chars().count() < entry_cap(self.kind) {
+            self.buffer.push(ch);
+        }
+    }
+
+    /// The backspace: the verdict clears, the last char lifts.
+    pub fn backspace(&mut self) {
+        self.verdict = None;
+        self.buffer.pop();
+    }
+
+    /// The field's word: the verdict when one stands, else the
+    /// buffer (an empty buffer paints the placeholder that names
+    /// the lane's format).
+    pub fn field_word(&self) -> &str {
+        if let Some(word) = &self.verdict {
+            return word;
+        }
+        match self.buffer.as_str() {
+            "" => match self.kind {
+                EntryKind::Hex => "#rrggbb",
+                EntryKind::Name => "session name",
+            },
+            other => other,
+        }
+    }
+}
+
+/// The verdict words (the owner's own message, verbatim — the
+/// words the field paints).
+pub mod verdicts {
+    /// The wrong color format (the owner's exact words).
+    pub const WRONG_FORMAT: &str = "wrong format colors";
+    /// The ten-slot law, refused politely.
+    pub const SLOTS_FULL: &str = "slots full remove one";
+    /// The name band.
+    pub const NAME_BAND: &str = "name is 1..=24 chars";
+    /// The session-slot law.
+    pub const SESSIONS_FULL: &str = "sessions full delete 1";
+}
+
+/// The commit's own verdict — PURE over the buffer and the store's
+/// laws (the repo's own discipline: the decision pinned, the
+/// orchestration thin). The strip's ok action matches on this.
+#[derive(Debug, Clone, PartialEq)]
+pub enum CommitVerdict {
+    /// The refusal word: the field paints it, the strip stays open
+    /// (no crash — the owner's law, the indicator on the input
+    /// field).
+    Refuse(&'static str),
+    /// The hex commit: apply the color realtime; push the saved
+    /// slot when there is room (a full ten with a NEW color still
+    /// applies, and the verdict names the slot law while it stays).
+    ApplyHex {
+        color: crate::config::Rgb,
+        push_slot: bool,
+        stay_open: Option<&'static str>,
+    },
+    /// The name commit: save (or re-save) this session name.
+    SaveSession { name: String },
+}
+
+/// The commit's whole law, pure over the typed buffer: the store's
+/// own judges (Rgb::parse's format contract, the name band, the
+/// ten-slot ceilings) — the same grammar the file carries, the
+/// same words the field paints.
+pub fn entry_commit(
+    kind: EntryKind,
+    buffer: &str,
+    colors: &[crate::config::Rgb],
+    sessions: &[crate::settings::Session],
+) -> CommitVerdict {
+    match kind {
+        EntryKind::Hex => match crate::config::Rgb::parse(buffer) {
+            // The owner's contract, verbatim: a wrong color code
+            // format rejects with "wrong format colors" — the store's
+            // own Rgb::parse is the judge (the # required, exactly six
+            // hex digits; "#ffff" is a refusal, never a crash).
+            Err(_) => CommitVerdict::Refuse(verdicts::WRONG_FORMAT),
+            Ok(color) => {
+                // The saved slots: at most ten (the owner's law —
+                // full means one removed first); a color already
+                // saved needs no second slot.
+                if colors.contains(&color) {
+                    CommitVerdict::ApplyHex {
+                        color,
+                        push_slot: false,
+                        stay_open: None,
+                    }
+                } else if colors.len() >= crate::settings::COLOR_SLOTS_MAX {
+                    // Full: the color still applies (realtime), the
+                    // verdict names the slot law while the strip
+                    // stays open.
+                    CommitVerdict::ApplyHex {
+                        color,
+                        push_slot: false,
+                        stay_open: Some(verdicts::SLOTS_FULL),
+                    }
+                } else {
+                    CommitVerdict::ApplyHex {
+                        color,
+                        push_slot: true,
+                        stay_open: None,
+                    }
+                }
+            }
+        },
+        EntryKind::Name => {
+            // The name laws: 1..=24 chars (the store's own band),
+            // not all spaces; a same-named session's layout updates
+            // in place (the re-save), ten slots the ceiling (a slot
+            // freed first, the refusal names it).
+            let trimmed = buffer.trim();
+            let len = buffer.chars().count();
+            if trimmed.is_empty() || len == 0 || len > crate::settings::SESSION_NAME_MAX {
+                return CommitVerdict::Refuse(verdicts::NAME_BAND);
+            }
+            let full = sessions.len() >= crate::settings::SESSION_SLOTS_MAX
+                && !sessions.iter().any(|s| s.name == trimmed);
+            if full {
+                return CommitVerdict::Refuse(verdicts::SESSIONS_FULL);
+            }
+            CommitVerdict::SaveSession {
+                name: trimmed.to_string(),
+            }
+        }
+    }
+}
+
+/// The render seam's chrome inputs: everything the menu surfaces
+/// paint — the menu state, the console's live place, the strip's
+/// live state, and the browser's dynamic words. Named fields, not
+/// a positional list (the RegionInputs lesson: positional
+/// surfaces breed transposition bugs).
+#[derive(Debug, Clone, Default)]
+pub struct Chrome {
+    /// The open menu state (Closed while nothing stands).
+    pub menu: MenuState,
+    /// The console bubble's live parked place.
+    pub console: (i32, i32),
+    /// The strip's live state while an entry stands open.
+    pub entry: Option<EntryState>,
+    /// The browser's session names (Sessions menu only).
+    pub sessions: Vec<String>,
+    /// True while the browser sits in the delete posture (the
+    /// names paint dimmed — the dim law names what the click
+    /// would do).
+    pub delete_posture: bool,
+    /// The saved color slots' count (the Color menu's drop pill
+    /// dims when there is no slot to free).
+    pub color_slots: usize,
+}
 
 /// The console's click floor, in pointer pixels
 /// (night-masterzen-3): a press on the console that stays inside
@@ -759,8 +1314,10 @@ pub fn menu_pill_rects(
     width: i32,
     height: i32,
     count: usize,
+    pill_w: i32,
 ) -> Vec<(i32, i32, i32, i32)> {
-    let x = (console.0 + size - MENU_PILL_W).clamp(0, (width - MENU_PILL_W).max(0));
+    let pill_w = pill_w.max(MENU_PILL_W);
+    let x = (console.0 + size - pill_w).clamp(0, (width - pill_w).max(0));
     let below = console.1 + size + MENU_PILL_GAP;
     let stack = count as i32 * MENU_PILL_H + (count as i32 - 1).max(0) * MENU_PILL_GAP;
     if count == 0 {
@@ -773,7 +1330,7 @@ pub fn menu_pill_rects(
                 (
                     x,
                     below + i * (MENU_PILL_H + MENU_PILL_GAP),
-                    MENU_PILL_W,
+                    pill_w,
                     MENU_PILL_H,
                 )
             })
@@ -789,7 +1346,7 @@ pub fn menu_pill_rects(
                 (
                     x,
                     top + i * (MENU_PILL_H + MENU_PILL_GAP),
-                    MENU_PILL_W,
+                    pill_w,
                     MENU_PILL_H,
                 )
             })
@@ -1207,6 +1764,49 @@ impl Scene {
         std::mem::take(&mut self.state.drops)
     }
 
+    /// The del pill's drained key (the deferred lanes gone live):
+    /// the player's config write — the bubble already left the
+    /// live scene (the click removed it); the file follows here.
+    pub fn take_deleted_bubble(&mut self) -> Option<char> {
+        self.state.deleted_bubble.take()
+    }
+
+    /// The browser's loaded layout (the deferred lanes gone live):
+    /// the named session's bubbles — the live scene already swapped;
+    /// the player writes them into the bubble config (zenictra.toml,
+    /// the atomic writer) so the next `on` boots the loaded setup.
+    pub fn take_loaded_layout(&mut self) -> Option<Vec<crate::config::Bubble>> {
+        self.state.loaded_layout.take()
+    }
+
+    /// Spawn a NEW bubble (the add lane, the owner's ask: "user can
+    /// add upto 50 key"): the key lands at [`spawn_position`]'s
+    /// place (the center, cascading past collisions, clamped). The
+    /// scene's live list takes it (the repaint and the input
+    /// region follow); the CALLER adds the config's row (the
+    /// player's lane) so the two lists never drift.
+    pub fn spawn_bubble(&mut self, key: char) -> Result<(i32, i32), BubbleError> {
+        let size = self.state.style.size;
+        let (x, y) = spawn_position(
+            &self.state.bubbles,
+            self.state.width,
+            self.state.height,
+            size,
+        );
+        self.state.bubbles.push(crate::config::Bubble {
+            key,
+            x,
+            y,
+            mode: crate::config::BubbleMode::Tap,
+            inject: crate::config::BubbleInject::Pointer,
+        });
+        if self.state.apply_input_region().is_err() {
+            self.state.closed = true;
+        }
+        self.state.repaint()?;
+        Ok((x, y))
+    }
+
     /// Hide the whole scene: the buffer detaches and the surface
     /// presents nothing (the M0 spike's hide phase, the diagnostic
     /// lane's eyes-off mode). `set_hidden(false)` repaints.
@@ -1385,6 +1985,20 @@ struct SceneState {
     /// True when the settings changed since the player's last
     /// persist (the save lane's trigger).
     zxq_dirty: bool,
+    /// The typed-entry state while a strip stands open (the
+    /// deferred lanes gone live): the buffer, its kind, and the
+    /// verdict word the field paints. None while no strip is up.
+    entry: Option<EntryState>,
+    /// True while the sessions browser sits in the delete posture
+    /// (the names paint dimmed; a name click deletes).
+    delete_posture: bool,
+    /// The deleted bubble's key, queued for the player's config
+    /// write exactly like a drop (the del pill's lane).
+    deleted_bubble: Option<char>,
+    /// A loaded session's layout, queued for the player's config
+    /// write (the browser's load lane — the bubbles swapped live,
+    /// the file follows on the player's loop).
+    loaded_layout: Option<Vec<crate::config::Bubble>>,
     /// The console bubble's LIVE position (night-masterzen-3): the
     /// config's parked place once the configure sized the output,
     /// the reserved top-right corner when the file never placed
@@ -1604,22 +2218,12 @@ impl SceneState {
                 self.style.opacity = self.settings.opacity;
             }
             5 => {
-                // The color slots cycle (the owner's law: at most ten
-                // saved slots; a click applies the next one realtime).
-                // The typed-hex input lane rides the keyboard strip
-                // (the next round of this architecture).
-                if self.settings.colors.len() > 1 {
-                    let pos = self
-                        .settings
-                        .colors
-                        .iter()
-                        .position(|c| *c == self.settings.color)
-                        .unwrap_or(0);
-                    let mut next = self.settings.color;
-                    next_from_list(&mut next, &self.settings.colors, pos);
-                    self.settings.color = next;
-                    self.style.gradient_start = next;
-                }
+                // The color pill now OPENS the color lane (the
+                // dispatcher routes it before this arm — kept here
+                // only so the pill map reads whole): the type /
+                // next / drop menu, the deferred lanes gone live.
+                // The old cycle body moved to cycle_color (the
+                // Color menu's next pill owns it now).
             }
             6 => {
                 self.settings.engine = self.settings.engine.next();
@@ -1637,6 +2241,92 @@ impl SceneState {
         }
         if self.repaint().is_err() {
             self.closed = true;
+        }
+    }
+
+    /// The color cycle (the old color pill's own law, the Color
+    /// menu's next pill now): the saved slots walk, the active color
+    /// follows realtime (the owner's law: at most ten saved slots; a
+    /// click applies the next one).
+    fn cycle_color(&mut self) {
+        if self.settings.colors.len() > 1 {
+            let pos = self
+                .settings
+                .colors
+                .iter()
+                .position(|c| *c == self.settings.color)
+                .unwrap_or(0);
+            let mut next = self.settings.color;
+            next_from_list(&mut next, &self.settings.colors, pos);
+            self.settings.color = next;
+            self.style.gradient_start = next;
+            self.zxq_dirty = true;
+        }
+    }
+
+    /// The strip's ok action — the thin orchestration over
+    /// [`entry_commit`]'s pure verdict (the deferred lanes gone
+    /// live). A REFUSAL stays open with the verdict word in the
+    /// field (the owner's own words, the indicator on the input
+    /// field — no crash, the strip answers); a CLEAN commit closes
+    /// the strip and hands the persist to the player's loop (the
+    /// dirty flag, the same lane every sheet change rides).
+    fn commit_entry(&mut self) {
+        let Some(entry) = self.entry.clone() else {
+            self.menu = MenuState::Closed;
+            return;
+        };
+        match entry_commit(
+            entry.kind,
+            &entry.buffer,
+            &self.settings.colors,
+            &self.settings.sessions,
+        ) {
+            CommitVerdict::Refuse(word) => {
+                if let Some(entry) = self.entry.as_mut() {
+                    entry.verdict = Some(word.to_string());
+                }
+            }
+            CommitVerdict::ApplyHex {
+                color,
+                push_slot,
+                stay_open,
+            } => {
+                // The color applies REALTIME (every bubble's
+                // gradient on the next frame — the owner's
+                // "zenictra change all button with that colors on
+                // realtime"); the slot pushes when the law allows.
+                self.settings.color = color;
+                self.style.gradient_start = color;
+                self.zxq_dirty = true;
+                if push_slot {
+                    self.settings.colors.push(color);
+                }
+                if let Some(word) = stay_open {
+                    if let Some(entry) = self.entry.as_mut() {
+                        entry.verdict = Some(word.to_string());
+                    }
+                } else {
+                    self.menu = MenuState::Closed;
+                    self.entry = None;
+                }
+            }
+            CommitVerdict::SaveSession { name } => {
+                // The saved layout is the LIVE one (the bubbles as
+                // they stand — the whole point of the save); a
+                // same-named session re-saves in place.
+                let layout = self.bubbles.clone();
+                if let Some(existing) = self.settings.sessions.iter_mut().find(|s| s.name == name) {
+                    existing.layout = layout;
+                } else {
+                    self.settings
+                        .sessions
+                        .push(crate::settings::Session { name, layout });
+                }
+                self.zxq_dirty = true;
+                self.menu = MenuState::Closed;
+                self.entry = None;
+            }
         }
     }
 
@@ -1768,6 +2458,10 @@ impl SceneState {
             menu: MenuState::Closed,
             settings: settings.clone(),
             zxq_dirty: false,
+            entry: None,
+            delete_posture: false,
+            deleted_bubble: None,
+            loaded_layout: None,
             // The console's live position waits for the first
             // configure (the output's size is the corner's other
             // half); the config's parked place seeds it there.
@@ -1848,6 +2542,23 @@ impl SceneState {
             pixels.fill(0x00_00_00_00);
             let pressed: Vec<char> = self.pressed.iter().copied().collect();
             let carried = self.carry.map(|c| c.key);
+            // The chrome view: the menu state, the console's live
+            // place, the strip's live buffer, and the browser's
+            // dynamic words (the render seam carries what the
+            // surfaces paint — nothing more).
+            let chrome = Chrome {
+                menu: self.menu,
+                console: self.console,
+                entry: self.entry.clone(),
+                sessions: self
+                    .settings
+                    .sessions
+                    .iter()
+                    .map(|s| s.name.clone())
+                    .collect(),
+                delete_posture: self.delete_posture,
+                color_slots: self.settings.colors.len(),
+            };
             render_scene(
                 pixels,
                 self.width,
@@ -1856,8 +2567,7 @@ impl SceneState {
                 &pressed,
                 carried,
                 self.selected,
-                self.menu,
-                self.console,
+                &chrome,
                 &self.style,
             );
         }
@@ -2150,38 +2860,160 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                     ) && let Some((sx, sy)) = state.pointer
                     {
                         let (px, py) = (sx as i32, sy as i32);
-                        let size = state.style.size;
-                        let texts = state.menu.pills();
-                        let pills = menu_pill_rects(
-                            state.console,
-                            size,
+                        // The strip surface: the entry strips carry
+                        // their own geometry (the field, the cells,
+                        // the action pills) — one build, hit-tested
+                        // here and painted by render_scene. The
+                        // hit is computed under a shared borrow and
+                        // resolved after it (the commit needs the
+                        // whole scene).
+                        if state.menu.is_strip() {
+                            enum StripHit {
+                                Field,
+                                Cell(char),
+                                Ok,
+                                Backspace,
+                                Exit,
+                                Off,
+                            }
+                            let strip_kind = state.entry.as_ref().map(|e| e.kind);
+                            let hit = match strip_kind {
+                                Some(kind) => {
+                                    let surface = strip_surface(
+                                        state.console,
+                                        state.style.size,
+                                        state.width,
+                                        state.height,
+                                        kind,
+                                    );
+                                    if in_rect(px, py, surface.field) {
+                                        StripHit::Field
+                                    } else if let Some((_, ch)) =
+                                        surface.cells.iter().find(|(r, _)| in_rect(px, py, *r))
+                                    {
+                                        StripHit::Cell(*ch)
+                                    } else if in_rect(px, py, surface.actions[0]) {
+                                        StripHit::Ok
+                                    } else if in_rect(px, py, surface.actions[1]) {
+                                        StripHit::Backspace
+                                    } else if in_rect(px, py, surface.actions[2]) {
+                                        StripHit::Exit
+                                    } else {
+                                        StripHit::Off
+                                    }
+                                }
+                                None => StripHit::Off,
+                            };
+                            match hit {
+                                StripHit::Field => {
+                                    // The field's own click clears a
+                                    // stale verdict (the next stroke
+                                    // answers the refusal).
+                                    if let Some(entry) = state.entry.as_mut() {
+                                        entry.verdict = None;
+                                    }
+                                }
+                                StripHit::Cell(ch) => {
+                                    if let Some(entry) = state.entry.as_mut() {
+                                        // A cell press: the verdict clears,
+                                        // the char lands under the cap —
+                                        // the strip never crashes on input
+                                        // (the owner's law).
+                                        entry.press(ch);
+                                    }
+                                }
+                                StripHit::Backspace => {
+                                    if let Some(entry) = state.entry.as_mut() {
+                                        entry.backspace();
+                                    }
+                                }
+                                StripHit::Exit | StripHit::Off => {
+                                    state.menu = MenuState::Closed;
+                                    state.entry = None;
+                                }
+                                StripHit::Ok => {
+                                    // The commit — the lane's own law
+                                    // (the color's format contract, the
+                                    // name's band): a refusal stays open
+                                    // with the verdict word, a clean
+                                    // commit closes the strip.
+                                    state.commit_entry();
+                                }
+                            }
+                            state.chrome_changed();
+                            return;
+                        }
+                        // The pill stacks: the shared surface build
+                        // (one geometry law, the paint and the
+                        // hit-test read the same truth).
+                        let chrome = Chrome {
+                            menu: state.menu,
+                            console: state.console,
+                            entry: None,
+                            sessions: state
+                                .settings
+                                .sessions
+                                .iter()
+                                .map(|s| s.name.clone())
+                                .collect(),
+                            delete_posture: state.delete_posture,
+                            color_slots: state.settings.colors.len(),
+                        };
+                        let surface = menu_surface(
+                            &chrome,
+                            state.selected,
+                            state.edit_mode,
                             state.width,
                             state.height,
-                            texts.len(),
+                            state.style.size,
                         );
+                        let pills = surface.rects;
+                        let hit = pills.iter().position(|r| in_rect(px, py, *r));
                         match state.menu {
                             MenuState::Main => {
-                                if in_rect(px, py, pills[0]) && !state.edit_mode {
-                                    // The set option: enter the edit
-                                    // mode (and the menu resolves).
-                                    state.edit_toggle_pending = true;
-                                    state.menu = MenuState::Closed;
-                                } else if in_rect(px, py, pills[1]) && state.edit_mode {
-                                    // The save option: settle and
-                                    // return to play (the same
-                                    // toggle, the other direction).
-                                    state.edit_toggle_pending = true;
-                                    state.menu = MenuState::Closed;
-                                } else if in_rect(px, py, pills[2]) {
-                                    // The menu option: the ZXQ-77
-                                    // sheet opens (the realtime
-                                    // settings).
-                                    state.menu = MenuState::Sheet;
-                                } else {
-                                    // A click off the pills closes
-                                    // the menu (the modal's law:
-                                    // every click resolves it).
-                                    state.menu = MenuState::Closed;
+                                match hit {
+                                    Some(0) if !state.edit_mode => {
+                                        // The set option: enter the edit
+                                        // mode (and the menu resolves).
+                                        state.edit_toggle_pending = true;
+                                        state.menu = MenuState::Closed;
+                                    }
+                                    Some(1) if state.edit_mode => {
+                                        // The save option: settle and
+                                        // return to play (the same
+                                        // toggle, the other direction).
+                                        state.edit_toggle_pending = true;
+                                        state.menu = MenuState::Closed;
+                                    }
+                                    Some(2) => {
+                                        // The del option: the selected
+                                        // bubble leaves (the edit
+                                        // mode's destructive lane, the
+                                        // green ring the target; a
+                                        // dimmed del with no selection
+                                        // is the no-op the dim names).
+                                        if state.edit_mode
+                                            && let Some(key) = state.selected
+                                        {
+                                            state.bubbles.retain(|b| b.key != key);
+                                            state.pressed.remove(&key);
+                                            state.selected = None;
+                                            state.deleted_bubble = Some(key);
+                                        }
+                                        state.menu = MenuState::Closed;
+                                    }
+                                    Some(3) => {
+                                        // The menu option: the ZXQ-77
+                                        // sheet opens (the realtime
+                                        // settings).
+                                        state.menu = MenuState::Sheet;
+                                    }
+                                    _ => {
+                                        // A click off the pills closes
+                                        // the menu (the modal's law:
+                                        // every click resolves it).
+                                        state.menu = MenuState::Closed;
+                                    }
                                 }
                             }
                             MenuState::Sheet => {
@@ -2189,15 +3021,110 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                 // own action pills (the realtime
                                 // tuning law: size+ twice, fade
                                 // three times — one session, no
-                                // reopening); only the exit pill
-                                // and an off-pill click resolve it.
-                                match pills.iter().position(|r| in_rect(px, py, *r)) {
-                                    Some(7) => state.menu = MenuState::Closed,
+                                // reopening); only the exit pill,
+                                // the lanes that open their own
+                                // menus, and an off-pill click
+                                // resolve it.
+                                match hit {
+                                    Some(8) => state.menu = MenuState::Closed,
+                                    Some(7) => state.menu = MenuState::Sessions,
+                                    Some(5) => state.menu = MenuState::Color,
                                     Some(i) => state.sheet_action(i),
                                     None => state.menu = MenuState::Closed,
                                 }
                             }
-                            MenuState::Closed => unreachable!("the open-menu guard"),
+                            MenuState::Color => {
+                                match hit {
+                                    Some(0) => {
+                                        // The type option: the hex
+                                        // entry strip opens, empty —
+                                        // the owner types the whole
+                                        // format, hash included.
+                                        state.menu = MenuState::HexEntry;
+                                        state.entry = Some(EntryState::new(EntryKind::Hex));
+                                    }
+                                    Some(1) => {
+                                        // The next option: the cycle
+                                        // (the old color pill's own
+                                        // law, unchanged).
+                                        state.cycle_color();
+                                    }
+                                    // The drop option: the active
+                                    // color leaves the saved slots (a
+                                    // slot freed for the next typed
+                                    // color — the owner's ten-slot
+                                    // law; the last color stays, the
+                                    // guard is the dim law's own).
+                                    Some(2) if state.settings.colors.len() > 1 => {
+                                        state
+                                            .settings
+                                            .colors
+                                            .retain(|c| *c != state.settings.color);
+                                        state.zxq_dirty = true;
+                                    }
+                                    None => state.menu = MenuState::Closed,
+                                    _ => {}
+                                }
+                            }
+                            MenuState::Sessions => {
+                                match hit {
+                                    Some(0) => {
+                                        // The save option: the name
+                                        // entry strip opens, empty (the
+                                        // posture never rides along).
+                                        state.menu = MenuState::NameEntry;
+                                        state.delete_posture = false;
+                                        state.entry = Some(EntryState::new(EntryKind::Name));
+                                    }
+                                    Some(1) => {
+                                        // The posture toggle: del arms
+                                        // the delete posture, done
+                                        // disarms it (the word the
+                                        // pill paints names the state
+                                        // the click leaves).
+                                        state.delete_posture = !state.delete_posture;
+                                    }
+                                    Some(i) if i >= 2 => {
+                                        let index = i - 2;
+                                        if state.delete_posture {
+                                            // Armed: the named session
+                                            // leaves (the browser stays
+                                            // open — the posture holds
+                                            // for another delete, the
+                                            // owner's "if full/user
+                                            // want" is several).
+                                            if index < state.settings.sessions.len() {
+                                                state.settings.sessions.remove(index);
+                                                state.zxq_dirty = true;
+                                            }
+                                        } else if let Some(session) =
+                                            state.settings.sessions.get(index).cloned()
+                                        {
+                                            // Load: the bubbles swap
+                                            // live (the layout the
+                                            // store carries), the
+                                            // selection and carries
+                                            // clear, the player's
+                                            // config write follows.
+                                            state.bubbles = session.layout.clone();
+                                            state.selected = None;
+                                            state.carry = None;
+                                            state.pressed.clear();
+                                            state.loaded_layout = Some(session.layout.clone());
+                                            state.menu = MenuState::Closed;
+                                            state.delete_posture = false;
+                                        }
+                                    }
+                                    None => {
+                                        state.menu = MenuState::Closed;
+                                        state.delete_posture = false;
+                                    }
+                                    _ => {}
+                                }
+                            }
+                            MenuState::Closed | MenuState::HexEntry | MenuState::NameEntry => {
+                                unreachable!("the open-menu guard")
+                            }
                         }
                         state.chrome_changed();
                     }
@@ -2529,6 +3456,35 @@ pub(crate) mod testkit {
             y,
             mode: BubbleMode::Hold,
             inject: crate::config::BubbleInject::Pointer,
+        }
+    }
+
+    /// A chrome view for one menu state at a console place: no
+    /// strip, no sessions (the tests that need the dynamic words
+    /// build their own).
+    pub(crate) fn chrome(menu: MenuState, console: (i32, i32)) -> Chrome {
+        Chrome {
+            menu,
+            console,
+            entry: None,
+            sessions: Vec::new(),
+            delete_posture: false,
+            color_slots: 1,
+        }
+    }
+
+    /// A chrome view carrying a typed-entry strip.
+    pub(crate) fn chrome_entry(entry: EntryState, console: (i32, i32)) -> Chrome {
+        Chrome {
+            menu: match entry.kind {
+                EntryKind::Hex => MenuState::HexEntry,
+                EntryKind::Name => MenuState::NameEntry,
+            },
+            console,
+            entry: Some(entry),
+            sessions: Vec::new(),
+            delete_posture: false,
+            color_slots: 1,
         }
     }
 

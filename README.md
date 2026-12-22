@@ -410,8 +410,11 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   mid-game). And since night-masterzen-2 there is the CONSOLE:
   the SET-MASTER — always on screen, never part
   of the config's bubble list, never colliding with it (reserved
-  chrome) — whose click opens a two-pill option menu: `set`
-  enters the mode, `save` settles the session and returns. The
+  chrome) — whose click opens a four-pill option menu: `set`
+  enters the mode, `save` settles the session and returns, `del`
+  removes the SELECTED bubble (the green ring is the target; the
+  pill dims until one is selected), and `menu` opens the sheet.
+  The
   open menu is modal (any click resolves it), the pill that does
   not apply to the current mode renders dimmed, and a click on
   anything but a pill just closes it. Since night-masterzen-3 the
@@ -422,14 +425,25 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   persists in the config (`console_x` / `console_y` under
   `[global]`, written by the drag-save), and the option menu
   follows it — the pill stack flips above the console when it
-  parks low and clamps at the output's edges. The menu's third
-  pill opens the ZXQ-77 SHEET (night-masterzen-2): eight realtime
+  parks low and clamps at the output's edges. The menu's `menu`
+  pill opens the ZXQ-77 SHEET (night-masterzen-2): nine realtime
   settings pills — the bubble STYLE (five shapes, the hexagon the
   default), the SIZE (12..=64, the hit region following), the
-  OPACITY (fade/solid, invisible at zero, allowed), the saved
-  COLOR slots (a click cycles them), and the ZXQ-O2 ENGINE
+  OPACITY (fade/solid, invisible at zero, allowed), the COLOR
+  lane (a submenu: `type` opens the on-screen hex strip where a
+  color like `#a1b2c3` is typed cell by cell — a wrong format
+  like `#ffff` refuses with the indicator on the input field,
+  "wrong format colors", never a crash; `next` cycles the saved
+  slots; `drop` frees the slot the active color holds, the owner's
+  ten-slot law), the ZXQ-O2 ENGINE
   (adaptive / low-latency / balance — the touch lane's busy-spin
-  budget, retooled live). Every click answers on the next frame,
+  budget, retooled live), and `sess`, the SESSIONS browser: save
+  the live layout under a typed name (the strip again — "my pubg
+  setup 1" is the owner's own example, at most ten slots, a same
+  name re-saves), click a name to LOAD its layout (the bubbles
+  swap live, the config follows), and the `del` toggle arms the
+  delete posture (the names dim — a click then deletes; `done`
+  disarms). Every click answers on the next frame,
   and every change lands in `zen.toml` (see below) on the player's
   own loop.
  The input region swaps to
@@ -454,7 +468,12 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   drag-save). A letter press while the mode is up REBINDS the
   selected bubble (press `a`, press `b`, and the bubble `a` becomes
   `b` — same place, same mode, the lowercase `b` glyph; a collision
-  refuses honestly: every key maps to one bubble). The save pill —
+  refuses honestly: every key maps to one bubble), and a FREE
+  letter with nothing selected ADDS a bubble (the owner's ask:
+  "user can add upto 50 key or delete upto 0" — the key lands at
+  the output's center and cascades past collisions, saved on the
+  spot; the menu's `del` pill removes the selected one, and the
+  count law rides the config's own bands). The save pill —
   or the ring gesture again — settles
   the session — anything still carried parks where it stands, every
   carry and rebind persists, and the empty click-through region
@@ -501,9 +520,18 @@ The set-master console's realtime settings ride their own file,
 most ten saved color slots, the ZXQ-O2 engine profile
 (adaptive / low-latency / balance), and at most ten named edit
 sessions (a session's layout: at most 50 bubbles, the owner's
-50-key law). Every click in the ZXQ-77 sheet answers on the next
-frame, and every change lands in the file on the player's own
-loop — realtime, no restart.
+50-key law). The sessions browser wires them live (the sheet's
+`sess` pill): the live layout saves under a typed name, a click
+on a name loads its bubbles (the config follows on the player's
+loop), and the `del` posture deletes — the named presets for
+"my pubg setup 1" and "my cod setup" the owner asked for, one
+click apart. The typed-hex color strip is the same craft: the
+format contract is the file's own (`#rrggbb`, the `#` required),
+a wrong format refuses with the field's indicator, and a full
+palette needs one slot removed before a new color saves. Every
+click in the ZXQ-77 sheet answers on the next frame, and every
+change lands in the file on the player's own loop — realtime, no
+restart.
 
 The OPSEC posture, two fences deep: the file carries a SHA-512
 hash of its own bytes, and every load recomputes and compares — a
