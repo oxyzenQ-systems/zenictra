@@ -540,7 +540,9 @@ noise-floor finding, never a red), the idle
 witness, the
 static and repro and BTF
 batteries (supermassive.yml); the KVM kernel matrix — the full
-battery on 6.6/6.8/head guests, the refusal witness on
+battery on 6.6/6.8/head and the pinned 6.12 PREEMPT_RT guests
+(the RT line keyed as its OWN kernel line, night-frontier-Z10
+row B), the refusal witness on
 5.4/5.15/6.1 guests (supermassive-e2e.yml); the whole proof
 battery again on the arm64 runner (cross-arch-parity.yml); the
 CodeQL Rust analysis (codeql.yml); the Miri UB verification of the

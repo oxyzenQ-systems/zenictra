@@ -204,7 +204,7 @@ logs (the numbers the row will drift against):
   economy, the admission cost).
 - [CREDIBILITY.md](CREDIBILITY.md) — claims 19 and 20 with their
   instruments.
-- [README.md](../../README.md) — the scripts inventory and the
+- [README.md](../README.md) — the scripts inventory and the
   lane inventory name both rows.
 - [GLOSSARY.md](GLOSSARY.md) — the syscall economy and the
   admission cost.

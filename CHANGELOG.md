@@ -2754,6 +2754,44 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z11 (2026-12-22) — the mastering pass
+
+The estate walked itself and closed what it found — no verb, no
+flag, no version bump, no band widened:
+
+- **The ledger's own hygiene**: the innovation ledger's two
+  copy-paste-corrupted headings (rows C and D doubled their own
+  tails) are deduplicated, and its two links into audit files that
+  do not exist in this tree (the night-masterzen era's audits —
+  verified absent across the full 286-commit history, not assumed)
+  now point at where the laws actually live, the absence stated;
+  the Z1/Z2 audit docs' README relative path is fixed.
+- **The stale-matrix sweep**: four living docs still enumerated
+  the KVM matrix without the PREEMPT_RT leg Z10 row B landed
+  (README's lane inventory, the FAQ's kernel-floor and fleet
+  paragraphs, CREDIBILITY claim 5); all synced to the rt-6.12
+  pocket, the dated records left as history.
+- **The first-swing record**: the e2e fleet's one red on the
+  audited commit — the 6.8 leg's write band (median 51 us, max 98,
+  against the band 13..33), the first observed swing of a quantity
+  pinned as "never swung on any leg any round". The whole window
+  rode elevated together (press 91, release 116, wake 65, decision
+  562 us): the seat-load signature. The failed job's re-run on the
+  same commit judged success (the next run's verdict is the
+  arbiter), the band stays, and the finding is recorded where the
+  claim lives — the battery's provenance comment and the latency
+  ledger's 6.8 row — with the diagnostic it buys: a write red with
+  the propagation medians calm is the regression shape; a write
+  red with the whole window elevated is a seat-load day.
+
+The controls, rootless and before the push: the tree-wide link
+checker (0 broken, 0 duplicated), the seven dry-run controls and
+the resource-contract selftest (every healthy case pinned, every
+control red), `build.sh check-all -q` green inside its 2-minute
+budget on the freshly-bootstrapped pinned toolchain, and
+gate-keepers green, all 14 sections. Full session record:
+[audit-night-frontier-Z11.md](docs/audit-night-frontier-Z11.md).
+
 ### night-frontier-Z10, row B calibration (2026-12-22) — the RT line's pins, baked from its own published record
 
 The calibration law's own sequence, witnessed whole on the

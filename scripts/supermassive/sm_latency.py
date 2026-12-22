@@ -236,6 +236,18 @@ _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     # wakes at ~150-190 us, a ring already readable answers at
     # ~3 us). Provenance: the green runs of 2026-12-21, rounds
     # 10-17, the day's readings lines in their logs.
+    # THE FIRST-SWING AMENDMENT (2026-12-22, night-frontier-Z11):
+    # the round-17 claim above met its first exception — the 6.8
+    # leg's e2e round read write median 51 us (max 98) against the
+    # band 13..33, the red named the push it moved, and the whole
+    # window rode elevated with it (press 91, release 116, decision
+    # 562): the seat-load signature, not a code move. The failed
+    # job's re-run on the same commit judged green — the next run's
+    # verdict is the arbiter, and the band stays (a pin is never
+    # widened by a red). What the finding buys the reader: a write
+    # red with the propagation medians calm is still the regression
+    # shape; a write red with the whole window elevated is a
+    # seat-load day.
     "7.0": {
         "write": (25, 12), "deliver": (22, 30),
     },
@@ -247,7 +259,7 @@ _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     },
     # The RT leg's first run (2026-12-22, night-frontier-Z10 row
     # B, the readings line in its log): write 26 us, deliver
-    # -2 us, closure 1 us — the same never-swung quantities the
+    # -2 us, closure 1 us — the same pinned quantities the
     # plain lines pin (press 35, release 46, wake 142, decision
     # 418 us publish unpinned, the fleet-swing discipline; the
     # RT scheduler's own wake shape stays the published

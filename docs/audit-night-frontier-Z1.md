@@ -246,7 +246,7 @@ and two were, then a third, then a fourth, each in the open loop:
   verdict, the machine-checked wire, the counted budget).
 - [CREDIBILITY.md](CREDIBILITY.md) — claims 16-18 with their
   instruments.
-- [README.md](../../README.md) — the dropped-ledger paragraph carries
+- [README.md](../README.md) — the dropped-ledger paragraph carries
   the capacity arithmetic; the lane inventory and the proof-battery
   section name the new rows.
 - [GLOSSARY.md](GLOSSARY.md) — the burst capacity and the budget law.

@@ -34,7 +34,10 @@ refuse at attach with the release named (see
 [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md)). Verified by:
 the unit-pinned `kernel_floor_verdict`, and the supermassive-e2e
 lane's live legs — 5.15, 6.1, 5.4 witnesses refusing, 6.6/6.8/head
-witnesses running the full battery inside KVM micro-VMs.
+witnesses running the full battery inside KVM micro-VMs, and —
+since night-frontier-Z10 row B — the pinned 6.12 PREEMPT_RT
+witness (its own kernel line by the RT-aware keying) carrying
+the full battery.
 
 ### Which compositors show the bubble?
 
@@ -386,7 +389,8 @@ You do not have to trust anyone: the Dragon Guard fleet runs the
 REAL binary against a REAL kernel on every push — the proof battery
 (attach/on/letters/pixels/burst), the resource contract session, the
 supermassive whole-chaos lane, the KVM kernel matrix (6.6/6.8/head
-full batteries, 5.4/5.15/6.1 refusal witnesses), and the arm64
+and 6.12-rt full batteries, 5.4/5.15/6.1 refusal witnesses), and
+the arm64
 cross-arch battery. Every lane's findings stay in the run log.
 Verified by: the run logs themselves — each lane's verdict line is
 greppable from its job.

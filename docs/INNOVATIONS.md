@@ -24,6 +24,53 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z11 (2026-12-22) — the mastering pass
+
+The estate walked itself and closed what it found (no verb, no
+flag, no version bump, no band widened). Three moves:
+
+1. **The ledger's own hygiene** — the innovation ledger carried
+   two copy-paste-corrupted headings (rows C and D doubled their
+   own tails) and two links into audit files that do not exist in
+   this tree (the night-masterzen era's audits — verified absent
+   across the full 286-commit history, the repo unshallowed to the
+   initial commit to check, not assumed); the links now point at
+   where the laws actually live (the GLOSSARY's dropped-ledger and
+   burst-capacity entries, RULES's zero-drop rows), the absence
+   stated, and the Z1/Z2 audit docs' README relative path is
+   fixed. Instruments: the tree-wide link checker (0 broken links,
+   0 duplicated headings after).
+2. **The stale-matrix sweep** — four living docs still enumerated
+   the KVM matrix without the PREEMPT_RT leg Z10 row B landed that
+   same day: the README's lane inventory, the FAQ's kernel-floor
+   and fleet paragraphs, CREDIBILITY claim 5's instrument cell.
+   All synced to the rt-6.12 pocket as RULES row 33 already
+   carried it; the dated records left as history, untouched.
+   Instruments: the same checker plus the enumeration sweep over
+   every living doc.
+3. **The first-swing record** — the e2e fleet's one red on the
+   audited commit: the 6.8 leg's write band (median 51 us, max 98,
+   against the band 13..33), the first observed swing of a
+   quantity pinned as "never swung on any leg any round" since the
+   round-17 shape. The whole window rode elevated together (press
+   91 us, release 116 us, wake 65 us, decision 562 us): the
+   seat-load signature, not a code move. The failed job's re-run
+   on the same commit judged success — the next run's verdict is
+   the arbiter — and the band stays (a pin is never widened by a
+   red). The finding is recorded where the claim lives: the
+   battery's provenance comment (sm_latency.py) and the latency
+   ledger's 6.8 row, with the diagnostic it buys — a write red
+   with the propagation medians calm is the regression shape; a
+   write red with the whole window elevated is a seat-load day.
+   Instruments: the rootless battery — the seven dry-run controls
+   and the resource-contract selftest (every healthy case pinned,
+   every control red), `build.sh check-all -q` green inside its
+   2-minute budget, gate-keepers green, and the e2e re-run's
+   success verdict.
+
+Full session record:
+[audit-night-frontier-Z11.md](audit-night-frontier-Z11.md).
+
 ### night-frontier-Z10, row B (2026-12-22) — the PREEMPT_RT leg
 
 The matrix law's own deepening (no product line moved, no
@@ -78,7 +125,7 @@ carrying the suffix), and the kernel-compat doc's matrix
 paragraph. Full session record:
 [audit-night-frontier-Z10.md](audit-night-frontier-Z10.md).
 
-### night-frontier-Z10, row C (2026-12-22) — the clocksource witness (2026-12-22) — the clocksource witness
+### night-frontier-Z10, row C (2026-12-22) — the clocksource witness
 
 The metrology gap, closed: every nanosecond pin the estate
 publishes — the Z6 propagation chain and its slice
@@ -283,7 +330,7 @@ and the living ledger
 ([DAEMON_SHAPE_LEDGER.md](DAEMON_SHAPE_LEDGER.md)). Full
 session record: [audit-night-frontier-Z10.md](audit-night-frontier-Z10.md).
 
-### night-frontier-Z10, row D (2026-12-22) — the straight-line body, machine-checked — the straight-line body, machine-checked
+### night-frontier-Z10, row D (2026-12-22) — the straight-line body, machine-checked
 
 The Z1 claim's own upgrade, one row deep (no product line
 moved, no verb, no flag, no version bump): "a straight-line
@@ -791,9 +838,11 @@ Full session record:
 - The proven-laws lane itself (Kani over the pure laws: floor, parse,
   domain, drift, glyph) —
   [audit-night-independent-3.md](audit-night-independent-3.md).
-- The counted-drop ledger and the anti-tornado resync —
-  [audit-night-masterzen-2.md](audit-night-masterzen-2.md) and
-  [audit-night-masterzen-4.md](audit-night-masterzen-4.md).
+- The counted-drop ledger and the anti-tornado resync (the
+  night-masterzen era — its audit files are not part of this
+  tree; the laws carry the record here) —
+  [GLOSSARY.md](GLOSSARY.md)'s dropped-ledger and burst-capacity
+  entries, and [RULES.md](RULES.md)'s zero-drop rows.
 - The reproducible build, the KVM kernel matrix, the cross-arch
   battery, the evidence freeze — see [NOTES.md](NOTES.md)'s record
   chain.
