@@ -128,7 +128,7 @@ jobs:
           sudo modprobe uinput 2>/dev/null || true
           test -e /dev/uinput || sudo mknod /dev/uinput c 10 1
           test -w /dev/uinput || sudo chmod 666 /dev/uinput
-          echo "uinput surface: $(test -e /dev/uinput && echo present)" 
+          echo "uinput surface: $(test -e /dev/uinput && echo present)"
 
       - name: Restore the eBPF build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin

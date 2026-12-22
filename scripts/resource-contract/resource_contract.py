@@ -79,7 +79,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 
@@ -107,6 +106,7 @@ if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
 from pr_inject import UinputKeyboard, _letter_codes  # noqa: E402
+from pr_tap import safe_workdir  # noqa: E402
 
 # The pin names the estate's namespace owns (the accounting filter:
 # the runner may carry foreign BPF objects; only the zenictra entries
@@ -434,7 +434,14 @@ def main() -> int:
 
     pid: int | None = None
     sampler: Sampler | None = None
-    workdir = tempfile.mkdtemp(prefix="zenrrc-")
+    # The session's workdir rides the proof battery's safe_workdir
+    # (the ZXQ-77 OPSEC law the product itself carries): the RRC's
+    # first repair pointed XDG_CONFIG_HOME at a mkdtemp under /tmp
+    # — and the product REFUSED its own config root there, by law,
+    # naming the danger lane. The session's config home must obey
+    # the same law every player's config obeys: under the session
+    # user's own home, never a shared scratch lane.
+    workdir = safe_workdir("zenrrc-", args.user)
     runtime_dir = os.path.join(workdir, "run")
     os.mkdir(runtime_dir)
     # The session's own config home (night-cybergym-1, the M2 config
