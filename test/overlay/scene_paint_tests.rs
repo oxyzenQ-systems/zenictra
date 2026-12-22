@@ -13,6 +13,7 @@
 
 use super::testkit::{bubble, canvas, chrome, chrome_entry, style};
 use super::*;
+use crate::settings::ZxqStyle;
 
 fn count_non_transparent(pixels: &[u32], w: i32, region: (i32, i32, i32, i32)) -> usize {
     (region.1..region.3)
@@ -40,6 +41,45 @@ fn the_corner_stays_transparent_and_the_center_is_fill() {
     assert_ne!(pixels[(w + 1) as usize], 0, "inside the circle paints");
     // (0, 0) is outside the circle (the rounded corner).
     assert_eq!(pixels[0], 0xFF_00_00_00, "the square's corner stays");
+}
+
+#[test]
+fn the_console_wears_the_active_style() {
+    // night-compact-1, the owner's ask: "button set-master
+    // stylenya harusnya mengikuti apa yang user lakukan misal
+    // ganti ke style hexagon/cyber ya harus ikut realtime change
+    // jangan stale" — the console paints with the SAME shape SDF a
+    // bubble paints with, so the silhouette follows the live
+    // theme: distinct styles, distinct console fills (the stale
+    // circle this console hardcoded before is gone).
+    let paint_count = |shape| {
+        let (mut pixels, w, h) = canvas();
+        let mut s = style();
+        s.shape = shape;
+        let bubbles = [];
+        render_scene(
+            &mut pixels,
+            w,
+            h,
+            &bubbles,
+            &[],
+            None,
+            None,
+            &chrome(MenuState::Closed, console_home(w, s.size)),
+            &s,
+        );
+        let (cx, cy) = console_home(w, s.size);
+        count_non_transparent(&pixels, w, (cx, cy, cx + s.size, cy + s.size))
+    };
+    let circle = paint_count(ZxqStyle::Circle);
+    let hexagon = paint_count(ZxqStyle::Hexagon);
+    let cut = paint_count(ZxqStyle::Cut);
+    assert_ne!(circle, hexagon, "a hexagon theme repaints the console");
+    assert_ne!(hexagon, cut, "the cyber silhouette is its own shape");
+    assert!(
+        circle > hexagon && hexagon > cut,
+        "the fills match the SDF areas"
+    );
 }
 
 #[test]

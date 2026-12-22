@@ -48,6 +48,25 @@ fn non_letters_answer_none() {
         glyph('#').is_some(),
         "the hash is the strip's own prefix cell"
     );
+    // night-compact-1: the compact sheet's six marks — the
+    // brackets carry the [x] active mark and the [+]/[-]
+    // steppers, the colon separates a row's label from its live
+    // value, the dot writes the fade decimal. The marks are ink
+    // now: the sheet's first shape wrote "size-" and "size+" and
+    // both pills painted the identical word "size" (the missing
+    // glyphs rendered as nothing — the owner's duplicate look).
+    for c in ['[', ']', '+', '-', ':', '.'] {
+        assert!(glyph(c).is_some(), "{c:?} must carry a glyph");
+    }
+    for c in ['[', ']', '+', '-', ':', '.'] {
+        let g = glyph(c).expect("the mark");
+        assert_eq!(g.len(), 7, "{c:?} carries seven rows");
+        assert!(g.iter().any(|row| *row != 0), "{c:?} paints ink");
+        assert!(
+            g.iter().all(|row| row & !0b1_1111 == 0),
+            "{c:?} stays inside the 5-bit domain"
+        );
+    }
     for c in ['!', ' ', '\n', '@'] {
         assert!(glyph(c).is_none(), "{c:?} must not carry a glyph");
     }

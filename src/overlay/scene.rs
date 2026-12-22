@@ -169,12 +169,16 @@ pub fn render_scene(
     }
     // The chrome: the set-master console at its live parked place
     // (night-masterzen-3: wherever the owner dragged it), the
-    // option pills while a menu stands open (night-masterzen-2;
-    // the set-master name and face, night-masterzen-1), and the
-    // typed-entry strip while one stands (the deferred lanes gone
-    // live — the words ride the Chrome, the dim law with them).
+    // compact tree sheet while it stands open (night-compact-1 —
+    // ONE panel, its own surface), the option pills for the other
+    // open states (night-masterzen-2; the set-master name and face,
+    // night-masterzen-1), and the typed-entry strip while one
+    // stands (the deferred lanes gone live — the words ride the
+    // Chrome, the dim law with it).
     paint_console(pixels, width, height, chrome.console, style);
-    if chrome.menu.is_open() && !chrome.menu.is_strip() {
+    if chrome.sheet.is_some() {
+        paint_sheet_tree(pixels, width, height, chrome, style);
+    } else if chrome.menu.is_open() && !chrome.menu.is_strip() {
         paint_pills(pixels, width, height, chrome, selected, style);
     } else if let Some(entry) = &chrome.entry {
         paint_strip(pixels, width, height, chrome.console, entry, style);
@@ -228,10 +232,17 @@ fn paint_console(
             let ly = py - by;
             let dx = f64::from(lx) + 0.5 - center;
             let dy = f64::from(ly) + 0.5 - center;
-            let dist = (dx * dx + dy * dy).sqrt();
-            let color = if dist > radius {
+            // The console WEARS the active shape (night-compact-1,
+            // the owner's ask: "button set-master harusnya mengikuti
+            // apa yang user lakukan — jangan stale"): the same SDF a
+            // bubble paints with, realtime — a hexagon theme paints
+            // a hexagon set button, a cyber theme the cut-corner
+            // silhouette, never the stale circle this console
+            // hardcoded before.
+            let d = shape_sdf(style.shape, dx, dy, radius);
+            let color = if d > 0.0 {
                 None
-            } else if dist > radius - ring_w {
+            } else if d > -ring_w {
                 Some(ring)
             } else {
                 let t = (f64::from(ly) + 0.5) / f64::from(size);
@@ -308,12 +319,9 @@ pub fn menu_surface(
             ];
         }
         MenuState::Sheet => {
-            words = MenuState::Sheet
-                .pills()
-                .iter()
-                .map(|s| (*s).to_string())
-                .collect();
-            dimmed = vec![false; words.len()];
+            // night-compact-1: the sheet is the TREE, not a pill
+            // stack — sheet_surface below builds its own panel and
+            // cells; this arm paints no pills.
         }
         MenuState::Color => {
             words = MenuState::Color
@@ -362,6 +370,232 @@ pub fn menu_surface(
     }
 }
 
+/// Build the compact tree sheet's surface (night-compact-1): ONE
+/// panel — a single floating box — with the seven setting rows,
+/// each carrying its live value ("style: hexagon", "engine:
+/// adaptive"), and the expanded row's OWN cells flowing inline
+/// below their row (the tree the owner drew: the picker cells with
+/// their [x] marks, the [+] / [-] steppers, the color swatches).
+/// One row stands open at a time (the accordion law — the panel
+/// stays compact); cells wrap within the panel's width when the
+/// row's options outgrow one line. Pure — pinned by the scene
+/// tests; the paint and the pointer's hit-test read the same cells
+/// (one geometry law, two consumers, the pill stack's own
+/// discipline).
+pub fn sheet_surface(
+    console: (i32, i32),
+    console_size: i32,
+    view: &SheetView,
+    width: i32,
+    height: i32,
+) -> ((i32, i32, i32, i32), Vec<SheetCell>) {
+    use crate::settings::{ZxqEngine, ZxqStyle};
+    let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
+    // The cell's width from its word — the pill's own law (the box
+    // never drifts from the text it centers), never under the mark
+    // cells' compact width.
+    let cell_w = |word: &str| (word.chars().count() as i32 * 6 - 1).max(1) * pill_scale + 16;
+
+    // The seven rows: the live word each paints, and the click it
+    // owns (the toggle rows expand their own options; sess and exit
+    // stand alone).
+    let rows: Vec<(String, SheetAction)> = vec![
+        (
+            format!("style: {}", view.style.as_str()),
+            SheetAction::ToggleRow(SheetRow::Style),
+        ),
+        (
+            format!("size: {}", view.size_px),
+            SheetAction::ToggleRow(SheetRow::Size),
+        ),
+        (
+            format!("fade: {:.1}", view.opacity),
+            SheetAction::ToggleRow(SheetRow::Fade),
+        ),
+        ("color".to_string(), SheetAction::ToggleRow(SheetRow::Color)),
+        (
+            format!("engine: {}", view.engine.as_str()),
+            SheetAction::ToggleRow(SheetRow::Engine),
+        ),
+        ("sess".to_string(), SheetAction::OpenSessions),
+        ("exit".to_string(), SheetAction::Exit),
+    ];
+
+    // The expanded row's cells (the accordion: one row open). The
+    // [x] mark trails the active option — the owner's own
+    // notation; the steppers carry their operator; the swatches
+    // paint their own fill with the mark as ink.
+    let mut subcells: Vec<SheetCell> = Vec::new();
+    let sub_w = |word: &str, fill: Option<Rgb>, dimmed: bool, action: SheetAction| SheetCell {
+        rect: (0, 0, cell_w(word), SHEET_ROW_H),
+        word: word.to_string(),
+        fill,
+        dimmed,
+        action,
+    };
+    match view.row {
+        Some(SheetRow::Style) => {
+            for style in [
+                ZxqStyle::Hexagon,
+                ZxqStyle::Circle,
+                ZxqStyle::Rounded,
+                ZxqStyle::Octagon,
+                ZxqStyle::Cut,
+            ] {
+                let word = if style == view.style {
+                    format!("{} [x]", style.as_str())
+                } else {
+                    style.as_str().to_string()
+                };
+                subcells.push(sub_w(&word, None, false, SheetAction::SetStyle(style)));
+            }
+        }
+        Some(SheetRow::Size) => {
+            subcells.push(sub_w("[-]", None, false, SheetAction::SizeStep(-4)));
+            subcells.push(sub_w(
+                &view.size_px.to_string(),
+                None,
+                false,
+                SheetAction::ToggleRow(SheetRow::Size),
+            ));
+            subcells.push(sub_w("[+]", None, false, SheetAction::SizeStep(4)));
+        }
+        Some(SheetRow::Fade) => {
+            subcells.push(sub_w("[-]", None, false, SheetAction::FadeStep(-0.1)));
+            subcells.push(sub_w(
+                &format!("{:.1}", view.opacity),
+                None,
+                false,
+                SheetAction::ToggleRow(SheetRow::Fade),
+            ));
+            subcells.push(sub_w("[+]", None, false, SheetAction::FadeStep(0.1)));
+        }
+        Some(SheetRow::Color) => {
+            // The saved swatches: the fill IS the color, the active
+            // one carries the mark as its word; then the typed
+            // strip's door and the slot-freeing drop.
+            for color in &view.colors {
+                let word = if *color == view.color { "x" } else { "" };
+                subcells.push(SheetCell {
+                    // The swatch's own fixed width — the mark
+                    // paints centered inside it, never growing the
+                    // cell (a swatch is a square, not a word box).
+                    rect: (0, 0, SHEET_SWATCH_W, SHEET_ROW_H),
+                    word: word.to_string(),
+                    fill: Some(*color),
+                    dimmed: false,
+                    action: SheetAction::SetColor(*color),
+                });
+            }
+            subcells.push(sub_w("type", None, false, SheetAction::OpenHex));
+            subcells.push(sub_w(
+                "drop",
+                None,
+                view.colors.len() <= 1,
+                SheetAction::DropColor,
+            ));
+        }
+        Some(SheetRow::Engine) => {
+            for engine in [
+                ZxqEngine::Adaptive,
+                ZxqEngine::LowLatency,
+                ZxqEngine::Balance,
+            ] {
+                let word = if engine == view.engine {
+                    format!("{} [x]", engine.as_str())
+                } else {
+                    engine.as_str().to_string()
+                };
+                subcells.push(sub_w(&word, None, false, SheetAction::SetEngine(engine)));
+            }
+        }
+        None => {}
+    }
+
+    // The panel's content width: the widest row word, the widest
+    // single cell (a cell never clips — the panel grows to it),
+    // and the swatch floor.
+    let mut content_w = rows
+        .iter()
+        .map(|(word, _)| cell_w(word))
+        .max()
+        .unwrap_or(MENU_PILL_W);
+    for cell in &subcells {
+        content_w = content_w.max(cell.rect.2);
+    }
+
+    // The anchor: the pill stack's own law — the panel hangs under
+    // the console, right-aligned to it; with no room below, it
+    // flips above (the same order), clamped on screen.
+    let indent = 12;
+    let panel_w = content_w + 2 * SHEET_PAD;
+    let x = (console.0 + console_size - panel_w).clamp(0, (width - panel_w).max(0));
+
+    // First pass: the total height, so the anchor knows the whole
+    // panel before it places anything (rows, then the expanded
+    // row's wrapped lines after its own row).
+    let mut lines = rows.len() as i32;
+    if !subcells.is_empty() {
+        let mut cx = 0;
+        let mut cell_lines = 1;
+        for cell in &subcells {
+            if cx + cell.rect.2 > content_w - indent {
+                cx = 0;
+                cell_lines += 1;
+            }
+            cx += cell.rect.2 + SHEET_GAP;
+        }
+        lines += cell_lines;
+    }
+    let panel_h = lines * SHEET_ROW_H + (lines - 1).max(0) * SHEET_GAP + 2 * SHEET_PAD;
+    let below = console.1 + console_size + MENU_PILL_GAP;
+    let y = if height - below >= panel_h {
+        below
+    } else {
+        (console.1 - MENU_PILL_GAP - panel_h).max(0)
+    };
+
+    // Second pass: the cells, placed (rows, the expanded row's
+    // cells inline after their row, wrapped within the content
+    // width).
+    let mut out: Vec<SheetCell> = Vec::new();
+    let mut cy = y + SHEET_PAD;
+    for (word, action) in &rows {
+        out.push(SheetCell {
+            rect: (x + SHEET_PAD, cy, cell_w(word), SHEET_ROW_H),
+            word: word.clone(),
+            fill: None,
+            dimmed: false,
+            action: *action,
+        });
+        cy += SHEET_ROW_H + SHEET_GAP;
+        if let SheetAction::ToggleRow(row) = action
+            && view.row == Some(*row)
+            && !subcells.is_empty()
+        {
+            // The row's own options, inline below it: the flow
+            // wraps within the content width (the indent eats into
+            // the first line, never the panel's edge).
+            let left = x + SHEET_PAD + indent;
+            let right = x + SHEET_PAD + content_w;
+            let mut cx = left;
+            for cell in &subcells {
+                if cx + cell.rect.2 > right {
+                    cx = left;
+                    cy += SHEET_ROW_H + SHEET_GAP;
+                }
+                let mut placed = cell.clone();
+                placed.rect.0 = cx;
+                placed.rect.1 = cy;
+                out.push(placed);
+                cx += cell.rect.2 + SHEET_GAP;
+            }
+            cy += SHEET_ROW_H + SHEET_GAP;
+        }
+    }
+    ((x, y, panel_w, panel_h), out)
+}
+
 /// Paint one rounded box with a word in it — the shared craft every
 /// chrome surface rides (the pill stacks, the strip's field, the
 /// strip's cells, the action pills). The word's ink is the same
@@ -386,7 +620,10 @@ fn paint_word_box(
     // letters span (N*6 - 1) columns. The width is COMPUTED from
     // the word (the set-master's words differ: "set" is 3, "save"
     // is 4), so the box can never drift from the text it centers.
-    let word_w = (word.chars().count() as i32 * 6 - 1) * scale;
+    // The .max(0) is night-compact-1's: the tree panel paints as
+    // an empty word (fill only, no ink), and N=0 would span a
+    // negative width; clamped, the panel is a plain box.
+    let word_w = (word.chars().count() as i32 * 6 - 1).max(0) * scale;
     // The word box in the BOX'S OWN FRAME (lx/ly below are
     // box-frame: px - x, py - y). The first draft of this craft
     // added x/y here and the word never painted — the mixed frames
@@ -487,6 +724,72 @@ fn paint_pills(
             style,
             10.0,
         );
+    }
+}
+
+/// Paint the compact tree sheet (night-compact-1): ONE panel — a
+/// single floating box — carrying the rows, their live values, and
+/// the expanded row's cells inside it. The panel is the dark
+/// window (the active gradient lerped deep toward black) so the
+/// box reads as one surface, the word cells ride the pill craft,
+/// and a swatch cell paints its own saved color as the fill with
+/// the active mark as white ink.
+fn paint_sheet_tree(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    chrome: &Chrome,
+    style: &SceneStyle,
+) {
+    let Some(view) = &chrome.sheet else { return };
+    let (panel, cells) = sheet_surface(chrome.console, style.size, view, width, height);
+    // The panel box: the dark scrim (the settings window — the
+    // bubbles' own color, deepened, so the tree reads as ONE
+    // surface and not a stack of pills).
+    let mut panel_style = *style;
+    panel_style.gradient_start = style.gradient_start.lerp(BLACK, 0.72);
+    panel_style.gradient_end = style.gradient_end.lerp(BLACK, 0.72);
+    paint_word_box(
+        pixels,
+        width,
+        height,
+        panel,
+        "",
+        3,
+        style.opacity,
+        &panel_style,
+        14.0,
+    );
+    let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
+    for cell in &cells {
+        let alpha = if cell.dimmed {
+            style.opacity * 0.45
+        } else {
+            style.opacity
+        };
+        if let Some(color) = cell.fill {
+            // A swatch: the fill IS the saved color (a flat pair,
+            // the pill's gradient pinned at the slot's own value);
+            // the active slot carries its mark as the white ink.
+            let mut swatch_style = *style;
+            swatch_style.gradient_start = color;
+            swatch_style.gradient_end = color;
+            paint_word_box(
+                pixels,
+                width,
+                height,
+                cell.rect,
+                &cell.word,
+                pill_scale,
+                alpha,
+                &swatch_style,
+                8.0,
+            );
+        } else {
+            paint_word_box(
+                pixels, width, height, cell.rect, &cell.word, pill_scale, alpha, style, 10.0,
+            );
+        }
     }
 }
 
@@ -842,8 +1145,10 @@ pub enum MenuState {
     /// selected bubble — the edit mode's destructive lane, the
     /// green ring is the target, dimmed when nothing is selected).
     Main,
-    /// The ZXQ-77 sheet: the realtime settings pills (style,
-    /// size-, size+, fade, solid, color, engine, sess, exit).
+    /// The ZXQ-77 compact tree sheet (night-compact-1): ONE panel
+    /// under the console — every setting a row with its live value,
+    /// a row's click expands its own options inline (the accordion:
+    /// style, size, fade, color, engine; sess and exit stand alone).
     Sheet,
     /// The color lane: type (the hex entry strip) / next (the
     /// cycle) / drop (free a saved slot — the owner's law: a
@@ -871,9 +1176,11 @@ impl MenuState {
         match self {
             MenuState::Closed => &[],
             MenuState::Main => &["set", "save", "del", "menu"],
-            MenuState::Sheet => &[
-                "style", "size-", "size+", "fade", "solid", "color", "engine", "sess", "exit",
-            ],
+            MenuState::Sheet => &[],
+            // ^ night-compact-1: the sheet is no pill stack — it is
+            // the compact TREE (one panel, its own surface builder,
+            // sheet_surface below); this arm stays empty so no
+            // paint path mistakes it for pills.
             MenuState::Color => &["type", "next", "drop"],
             MenuState::Sessions => &[],
             MenuState::HexEntry | MenuState::NameEntry => &[],
@@ -891,6 +1198,120 @@ impl MenuState {
         !matches!(self, MenuState::Closed)
     }
 }
+
+// =============================================================================
+// The compact tree sheet (night-compact-1)
+// =============================================================================
+//
+// The owner's contract, verbatim: the old sheet surfaced its
+// settings as one flat row of independent pills — style, size-,
+// size+, fade, solid, color, engine — and three of them lied:
+// "size-" and "size+" painted the IDENTICAL word (the glyph table
+// had no marks, so the operators rendered as nothing), the engine
+// pill cycled its profile invisibly (nothing on the screen named
+// adaptive from low-latency from balance), and every pill floated
+// as its own small box. The compact tree answers with ONE panel:
+// a single floating box under the set-master, every setting a ROW
+// with its live value ("style: hexagon", "engine: adaptive"), and
+// a row's click EXPANDS ITS OWN OPTIONS INLINE — the tree the
+// owner drew: "style - list style : hexagon [x] cyber", the
+// steppers "[+] 48 [-]", the picker cells carrying their [x] mark.
+// One row stands open at a time (the accordion law — the panel
+// stays compact), the [x] marks the ACTIVE option (the owner's own
+// notation), and the sheet stays open across its own cells (the
+// realtime tuning law the old sheet already carried).
+
+/// The sheet's expandable rows (one stands open at a time).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SheetRow {
+    /// The shape picker: five styles, the active one carries [x].
+    Style,
+    /// The size stepper: [+] 48 [-], 12..=64 px, four at a click.
+    Size,
+    /// The fade stepper: [+] 1.0 [-], 0.0..=1.0, a tenth at a click.
+    Fade,
+    /// The color lane's own row: the saved swatches (the active one
+    /// carries the mark), type (the hex strip), drop (free a slot).
+    Color,
+    /// The engine picker: three ZXQ-O2 profiles, the active [x].
+    Engine,
+}
+
+/// The click semantics of one tree cell (the dispatcher routes by
+/// this, never by index — the panel's geometry may wrap).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum SheetAction {
+    /// Expand / collapse a row (the accordion toggle).
+    ToggleRow(SheetRow),
+    /// Apply a shape, realtime.
+    SetStyle(crate::settings::ZxqStyle),
+    /// Step the size, ±4 px.
+    SizeStep(i32),
+    /// Step the fade, ±0.1.
+    FadeStep(f64),
+    /// Apply a saved color, realtime.
+    SetColor(Rgb),
+    /// Open the typed hex strip (the color row's type cell).
+    OpenHex,
+    /// Free the active color's saved slot (the ten-slot law).
+    DropColor,
+    /// Apply an engine profile, realtime.
+    SetEngine(crate::settings::ZxqEngine),
+    /// Open the sessions browser (its own surface).
+    OpenSessions,
+    /// Close the sheet.
+    Exit,
+}
+
+/// One interactive cell of the tree panel — the shared surface
+/// both the paint and the pointer's hit-test read (one geometry
+/// law, two consumers, the pill stack's own discipline).
+#[derive(Clone)]
+pub struct SheetCell {
+    /// The cell's box, panel-local → output coordinates.
+    pub rect: (i32, i32, i32, i32),
+    /// The word the cell paints ("" = a swatch: fill only).
+    pub word: String,
+    /// Some: a color swatch cell — the fill is the saved color and
+    /// the word (the mark) rides its ink; None: a word cell.
+    pub fill: Option<Rgb>,
+    /// The dim law: the cell that does not apply paints dimmed.
+    pub dimmed: bool,
+    /// The click's semantics.
+    pub action: SheetAction,
+}
+
+/// The sheet's data view (the values the rows and cells paint —
+/// a snapshot of the settings' own fields, carried the way the
+/// browser's names ride the Chrome; Some while the tree stands).
+#[derive(Debug, Clone, PartialEq)]
+pub struct SheetView {
+    /// The active shape (the style row's live value).
+    pub style: crate::settings::ZxqStyle,
+    /// The live size, 12..=64 px.
+    pub size_px: i32,
+    /// The live fade, 0.0..=1.0.
+    pub opacity: f64,
+    /// The active engine profile (the engine row's live value).
+    pub engine: crate::settings::ZxqEngine,
+    /// The active color (the swatch that carries the mark).
+    pub color: Rgb,
+    /// The saved color slots, at most ten (the swatch cells).
+    pub colors: Vec<Rgb>,
+    /// The row that stands expanded (the accordion state).
+    pub row: Option<SheetRow>,
+}
+
+/// The tree panel's row height, px (the pill's own height — one
+/// interactive line is one line whatever surface owns it).
+pub const SHEET_ROW_H: i32 = 30;
+/// The tree panel's vertical gap between lines, px.
+pub const SHEET_GAP: i32 = 6;
+/// The tree panel's inner padding, px.
+pub const SHEET_PAD: i32 = 10;
+/// The swatch cell's width, px (the color lane's squares — a
+/// touch wider than a glyph cell so the fill reads as color).
+pub const SHEET_SWATCH_W: i32 = 30;
 
 pub const MENU_PILL_W: i32 = 96;
 /// The option menu's pill box, px tall.
@@ -1242,6 +1663,10 @@ pub struct Chrome {
     /// The saved color slots' count (the Color menu's drop pill
     /// dims when there is no slot to free).
     pub color_slots: usize,
+    /// The compact tree sheet's view (night-compact-1): Some while
+    /// the sheet stands open — the live values its rows and cells
+    /// paint, the way the browser's names ride this same Chrome.
+    pub sheet: Option<SheetView>,
 }
 
 /// The console's click floor, in pointer pixels
@@ -1992,6 +2417,10 @@ struct SceneState {
     /// True while the sessions browser sits in the delete posture
     /// (the names paint dimmed; a name click deletes).
     delete_posture: bool,
+    /// The compact tree sheet's expanded row (night-compact-1):
+    /// the accordion state — the one row whose options flow inline
+    /// below it; None while the panel stands all-collapsed.
+    sheet_row: Option<SheetRow>,
     /// The deleted bubble's key, queued for the player's config
     /// write exactly like a drop (the del pill's lane).
     deleted_bubble: Option<char>,
@@ -2185,50 +2614,71 @@ impl SceneState {
         }
     }
 
-    /// The ZXQ-77 sheet's pill actions (night-masterzen-2): every
-    /// click mutates the live settings REALTIME — the paint answers
-    /// on the very next frame, the input region follows the size,
-    /// and the dirty flag hands the persist (hash + verify + arm)
-    /// to the player's loop. The pill order is
-    /// [`MenuState::Sheet::pills`]'s own: style, size-, size+,
-    /// fade, solid, color, engine, exit.
-    fn sheet_action(&mut self, pill: usize) {
+    /// The compact tree's cell actions (night-compact-1): every
+    /// click mutates the live settings REALTIME — the row's own
+    /// word carries the live value ("size: 48", "engine:
+    /// adaptive"), the [x] mark moves to the clicked option, and
+    /// the accordion keeps the row open across its own cells (the
+    /// realtime tuning law the old sheet already carried). The
+    /// input region follows a size that moved hit boxes, and the
+    /// dirty flag hands the persist (hash + verify + arm) to the
+    /// player's loop.
+    fn sheet_cell_action(&mut self, action: SheetAction) {
         let before = self.settings.clone();
-        match pill {
-            0 => {
-                self.settings.style = self.settings.style.next();
-                self.style.shape = self.settings.style;
+        match action {
+            // The accordion: the expanded row folds on its own
+            // header's second click, another row's click swaps the
+            // expansion to it — one row open at a time, the panel
+            // stays compact.
+            SheetAction::ToggleRow(row) => {
+                self.sheet_row = if self.sheet_row == Some(row) {
+                    None
+                } else {
+                    Some(row)
+                };
             }
-            1 => {
-                self.settings.size_px = (self.settings.size_px - 4).max(12);
+            SheetAction::SetStyle(style) => {
+                self.settings.style = style;
+                self.style.shape = style;
+            }
+            SheetAction::SizeStep(step) => {
+                self.settings.size_px = (self.settings.size_px + step).clamp(12, 64);
                 self.style.size = self.settings.size_px;
             }
-            2 => {
-                self.settings.size_px = (self.settings.size_px + 4).min(64);
-                self.style.size = self.settings.size_px;
-            }
-            3 => {
+            SheetAction::FadeStep(step) => {
                 self.settings.opacity =
-                    ((self.settings.opacity - 0.1).max(0.0) * 10.0).round() / 10.0;
+                    ((self.settings.opacity + step).clamp(0.0, 1.0) * 10.0).round() / 10.0;
                 self.style.opacity = self.settings.opacity;
             }
-            4 => {
-                self.settings.opacity =
-                    ((self.settings.opacity + 0.1).min(1.0) * 10.0).round() / 10.0;
-                self.style.opacity = self.settings.opacity;
+            SheetAction::SetColor(color) => {
+                self.settings.color = color;
+                self.style.gradient_start = color;
             }
-            5 => {
-                // The color pill now OPENS the color lane (the
-                // dispatcher routes it before this arm — kept here
-                // only so the pill map reads whole): the type /
-                // next / drop menu, the deferred lanes gone live.
-                // The old cycle body moved to cycle_color (the
-                // Color menu's next pill owns it now).
+            // The typed hex strip replaces the tree (its own
+            // modal surface — the commit returns or refuses with
+            // the verdict word).
+            SheetAction::OpenHex => {
+                self.menu = MenuState::HexEntry;
+                self.entry = Some(EntryState::new(EntryKind::Hex));
             }
-            6 => {
-                self.settings.engine = self.settings.engine.next();
+            // Free the active color's saved slot (the ten-slot
+            // law; the last color stays — the dim law names it).
+            SheetAction::DropColor => {
+                if self.settings.colors.len() > 1 {
+                    self.settings.colors.retain(|c| *c != self.settings.color);
+                }
             }
-            _ => {}
+            SheetAction::SetEngine(engine) => {
+                self.settings.engine = engine;
+            }
+            // The sessions browser replaces the tree (its own
+            // surface, the dynamic name rows).
+            SheetAction::OpenSessions => {
+                self.menu = MenuState::Sessions;
+            }
+            SheetAction::Exit => {
+                self.menu = MenuState::Closed;
+            }
         }
         if self.settings != before {
             self.zxq_dirty = true;
@@ -2460,6 +2910,7 @@ impl SceneState {
             zxq_dirty: false,
             entry: None,
             delete_posture: false,
+            sheet_row: None,
             deleted_bubble: None,
             loaded_layout: None,
             // The console's live position waits for the first
@@ -2558,6 +3009,19 @@ impl SceneState {
                     .collect(),
                 delete_posture: self.delete_posture,
                 color_slots: self.settings.colors.len(),
+                // The tree's own view: Some only while the sheet
+                // stands open — the live values the rows and cells
+                // paint, rebuilt every frame so a click answers on
+                // the very next paint (the realtime law).
+                sheet: (self.menu == MenuState::Sheet).then(|| SheetView {
+                    style: self.settings.style,
+                    size_px: self.settings.size_px,
+                    opacity: self.settings.opacity,
+                    engine: self.settings.engine,
+                    color: self.settings.color,
+                    colors: self.settings.colors.clone(),
+                    row: self.sheet_row,
+                }),
             };
             render_scene(
                 pixels,
@@ -2958,6 +3422,10 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                 .collect(),
                             delete_posture: state.delete_posture,
                             color_slots: state.settings.colors.len(),
+                            // The pill hit-test only: the tree state
+                            // builds its OWN surface below (the Sheet
+                            // arm routes by action, not pill index).
+                            sheet: None,
                         };
                         let surface = menu_surface(
                             &chrome,
@@ -3017,19 +3485,38 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                 }
                             }
                             MenuState::Sheet => {
-                                // The SHEET STAYS OPEN across its
-                                // own action pills (the realtime
-                                // tuning law: size+ twice, fade
-                                // three times — one session, no
-                                // reopening); only the exit pill,
-                                // the lanes that open their own
-                                // menus, and an off-pill click
-                                // resolve it.
+                                // The compact TREE (night-compact-1):
+                                // the cells carry their own click
+                                // semantics — the dispatcher routes by
+                                // ACTION, never by index (the panel's
+                                // geometry may wrap). The sheet stays
+                                // open across its own cells (the
+                                // realtime tuning law the old sheet
+                                // already carried); the exit cell, the
+                                // lanes that open their own surfaces,
+                                // and an off-cell click resolve it.
+                                let view = SheetView {
+                                    style: state.settings.style,
+                                    size_px: state.settings.size_px,
+                                    opacity: state.settings.opacity,
+                                    engine: state.settings.engine,
+                                    color: state.settings.color,
+                                    colors: state.settings.colors.clone(),
+                                    row: state.sheet_row,
+                                };
+                                let (_, cells) = sheet_surface(
+                                    state.console,
+                                    state.style.size,
+                                    &view,
+                                    state.width,
+                                    state.height,
+                                );
+                                let hit = cells
+                                    .iter()
+                                    .find(|c| in_rect(px, py, c.rect))
+                                    .map(|c| c.action);
                                 match hit {
-                                    Some(8) => state.menu = MenuState::Closed,
-                                    Some(7) => state.menu = MenuState::Sessions,
-                                    Some(5) => state.menu = MenuState::Color,
-                                    Some(i) => state.sheet_action(i),
+                                    Some(action) => state.sheet_cell_action(action),
                                     None => state.menu = MenuState::Closed,
                                 }
                             }
@@ -3470,6 +3957,51 @@ pub(crate) mod testkit {
             sessions: Vec::new(),
             delete_posture: false,
             color_slots: 1,
+            sheet: None,
+        }
+    }
+
+    /// The sheet's default view (night-compact-1): the shipped
+    /// settings — hexagon, 48 px, full fade, adaptive — with two
+    /// saved color slots so the swatch lane has a pair to pick.
+    pub(crate) fn sheet_view(row: Option<SheetRow>) -> SheetView {
+        SheetView {
+            style: crate::settings::ZxqStyle::Hexagon,
+            size_px: 48,
+            opacity: 1.0,
+            engine: crate::settings::ZxqEngine::Adaptive,
+            color: Rgb {
+                r: 0xa8,
+                g: 0x55,
+                b: 0xf7,
+            },
+            colors: vec![
+                Rgb {
+                    r: 0xa8,
+                    g: 0x55,
+                    b: 0xf7,
+                },
+                Rgb {
+                    r: 0x00,
+                    g: 0xff,
+                    b: 0x00,
+                },
+            ],
+            row,
+        }
+    }
+
+    /// A chrome view carrying the compact tree sheet
+    /// (night-compact-1): the Sheet menu state with its live view.
+    pub(crate) fn chrome_sheet(view: SheetView, console: (i32, i32)) -> Chrome {
+        Chrome {
+            menu: MenuState::Sheet,
+            console,
+            entry: None,
+            sessions: Vec::new(),
+            delete_posture: false,
+            color_slots: view.colors.len(),
+            sheet: Some(view),
         }
     }
 
@@ -3485,6 +4017,7 @@ pub(crate) mod testkit {
             sessions: Vec::new(),
             delete_posture: false,
             color_slots: 1,
+            sheet: None,
         }
     }
 

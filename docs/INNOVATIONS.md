@@ -24,6 +24,48 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-compact-1 (2026-12-22) — the compact tree sheet and the console that wears the theme
+
+The owner's 8/10 rating landed with a concrete report, and every
+word of it measured true in the code. The set-master's settings
+sheet surfaced as one flat row of independent pills, and three of
+its controls were dishonest by construction:
+
+1. **The engine pill cycled invisibly** — `adaptive` became
+   `low-latency` with nothing on the screen ever naming which
+   profile was live (the owner's report: "gue sentuh nothing
+   efek"). The sheet now expands the engine row to a PICKER: the
+   three ZXQ-O2 profiles with the active one carrying its `[x]`
+   mark, one click apart, the row's own word carrying the live
+   value (`engine: low-latency`).
+2. **The size pills were a duplicate look** — the words "size-"
+   and "size+" painted IDENTICALLY: the glyph table had no `+` or
+   `-`, so both operators rendered as nothing and the owner read
+   two buttons doing the same unnamed thing. The font grew six
+   marks (`[`, `]`, `+`, `-`, `:`, `.`) and the settings became
+   steppers: `[ - ] 48 [ + ]`, `[ - ] 1.0 [ + ]`, operators
+   visible, values live.
+3. **Every setting floated as its own box** — the owner drew a
+   better shape: ONE panel, one package, tree-like. The sheet is
+   the compact TREE now: a single floating panel under the
+   console, seven rows with their live values, a row's click
+   expanding its own options inline below it (the accordion — one
+   row open, the panel stays compact), cells wrapping within the
+   panel when the options outgrow a line. The color row carries
+   the saved swatches (the fill is the color, the active one
+   carrying the mark), the typed-hex door, and the drop.
+4. **The console was a stale circle** — the set-master button
+   hardcoded the original circle silhouette whatever the theme
+   ("jangan stale"). It paints with the same shape SDF a bubble
+   paints with: hexagon theme, hexagon set button, realtime.
+
+Instrument: the scene tests' tree pins (twelve cells — seven rows
+plus the expanded style row's five, the `[x]` on the active
+option, the steppers' operator words, the swatch widths and dim
+laws, the inline-expansion geometry) + the paint pin that counts
+the console's fill per style (distinct counts for circle,
+hexagon, and the cut-corner silhouette) + the font's mark pins.
+
 ### night-cybergym-1 (2026-12-22) — the depth bore: the resource contract measured for real
 
 The owner's ask: the critical performance resource, end to end,

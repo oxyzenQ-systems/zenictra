@@ -413,7 +413,21 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   chrome) — whose click opens a four-pill option menu: `set`
   enters the mode, `save` settles the session and returns, `del`
   removes the SELECTED bubble (the green ring is the target; the
-  pill dims until one is selected), and `menu` opens the sheet.
+  pill dims until one is selected), and `menu` opens the COMPACT
+  TREE SHEET (night-compact-1): one floating panel — every setting
+  a ROW with its live value (`style: hexagon`, `size: 48`,
+  `fade: 1.0`, `engine: adaptive`), a row's click expanding its own
+  options INLINE below it. The style picker lists the five shapes
+  with the active one carrying its `[x]` mark; the engine picker
+  does the same for the three ZXQ-O2 profiles (adaptive /
+  low-latency / balance — the `[x]` names the one in use, the
+  invisible cycle pill is gone); size and fade are `[ - ] 48
+  [ + ]` steppers, their operators visible; the color row paints
+  the saved swatches (the active one carrying the mark) with the
+  typed-hex door and the slot-freeing `drop`; `sess` opens the
+  sessions browser and `exit` closes. The set-master console
+  itself WEARS the active shape — hexagon theme, hexagon set
+  button — never a stale circle.
   The
   open menu is modal (any click resolves it), the pill that does
   not apply to the current mode renders dimmed, and a click on

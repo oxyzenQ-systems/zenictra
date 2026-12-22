@@ -36,6 +36,16 @@ pub fn glyph(c: char) -> Option<[u8; 7]> {
         // refuses a bare hex string, so the strip types the hash
         // the same way the owner writes it).
         '#' => return Some(HASH),
+        // The compact sheet's marks (night-compact-1): the
+        // brackets carry the [x] active mark and the [+]/[-]
+        // steppers, the colon separates a row's label from its
+        // live value, the dot writes the fade decimal.
+        '[' => return Some(MARK_LEFT_BRACKET),
+        ']' => return Some(MARK_RIGHT_BRACKET),
+        '+' => return Some(MARK_PLUS),
+        '-' => return Some(MARK_MINUS),
+        ':' => return Some(MARK_COLON),
+        '.' => return Some(MARK_DOT),
         _ => return None,
     };
     Some(GLYPHS[index])
@@ -91,6 +101,33 @@ const DIGITS: [[u8; 7]; 10] = [
     [
         0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00010, 0b01100,
     ],
+];
+
+/// The compact sheet's own marks (night-compact-1): the six
+/// symbols the settings tree paints — the bracket pair, the two
+/// steppers, the label separator, and the decimal point. The
+/// sheet's first shape wrote "size-" and "size+" as pill words
+/// and the marks rendered as NOTHING (the glyph table had no
+/// answer for them), so both pills painted the identical word
+/// "size" — the owner read it as a duplicated button. The marks
+/// are ink now, the same 5x7 domain, MSB left.
+const MARK_LEFT_BRACKET: [u8; 7] = [
+    0b01111, 0b01000, 0b01000, 0b01000, 0b01000, 0b01000, 0b01111,
+];
+const MARK_RIGHT_BRACKET: [u8; 7] = [
+    0b11110, 0b00010, 0b00010, 0b00010, 0b00010, 0b00010, 0b11110,
+];
+const MARK_PLUS: [u8; 7] = [
+    0b00000, 0b00100, 0b00100, 0b11111, 0b00100, 0b00100, 0b00000,
+];
+const MARK_MINUS: [u8; 7] = [
+    0b00000, 0b00000, 0b00000, 0b11111, 0b00000, 0b00000, 0b00000,
+];
+const MARK_COLON: [u8; 7] = [
+    0b00000, 0b00100, 0b00100, 0b00000, 0b00100, 0b00100, 0b00000,
+];
+const MARK_DOT: [u8; 7] = [
+    0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00110, 0b00110,
 ];
 
 /// The arrow bubbles' own ink (night-masterzen-1): the four

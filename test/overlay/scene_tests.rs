@@ -11,8 +11,9 @@
 //! its family. The Wayland half is compositor-gated hardware; the
 //! proof battery drives the real surface.
 
-use super::testkit::{bubble, chrome, style};
+use super::testkit::{bubble, chrome, chrome_sheet, sheet_view, style};
 use super::*;
+use crate::settings::ZxqEngine;
 
 #[test]
 fn hit_test_walks_topmost_first() {
@@ -474,19 +475,25 @@ fn the_style_carries_the_config_bands() {
 }
 
 #[test]
-fn the_zxq_sheet_pills_paint_their_words() {
-    // night-masterzen-2, ZXQ-77: the sheet opens from the main
-    // menu's menu pill — nine settings pills under the console (the
-    // deferred lanes added sess), the same pill craft, every word's
-    // ink counted.
-    // The interpreted twin: the compactness law's miri-sized canvas
-    // (360x460) — the nine-pill stack (334 rows) flips above the
-    // console at this height and every rect is canvas-relative; the
+fn the_tree_sheet_paints_its_rows_and_marks() {
+    // night-compact-1: the sheet is ONE panel — the seven rows
+    // with their live values ("style: hexagon", "engine:
+    // adaptive"), the expanded row's own cells flowing INLINE
+    // below their row, the active option carrying its [x] mark.
+    // The owner's report, answered: the old flat stack's size-
+    // and size+ pills painted the IDENTICAL word (the glyph table
+    // had no operators), the engine pill cycled invisibly, and
+    // every setting floated as its own box.
+    // The interpreted twin: the compactness law's miri-sized
+    // canvas (360x460) — the tree panel flips above the console
+    // at this height and every rect is canvas-relative; the
     // native lanes keep the owner's 1920x1200.
     #[cfg(miri)]
     let (w, h) = (360, 460);
     #[cfg(not(miri))]
     let (w, h) = (1920, 1200);
+    let view = sheet_view(Some(SheetRow::Style));
+    let console = console_home(w, 48);
     let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
     let bubbles = [bubble('a', 300, 200)];
     let s = style();
@@ -498,36 +505,218 @@ fn the_zxq_sheet_pills_paint_their_words() {
         &[],
         None,
         None,
-        &chrome(MenuState::Sheet, console_home(w, s.size)),
+        &chrome_sheet(view.clone(), console),
         &s,
     );
+    // The pure builder first — the paint and the hit-test read
+    // this same surface (one geometry law, two consumers):
+    // seven rows plus the style row's five cells inline.
+    let (panel, cells) = sheet_surface(console, 48, &view, w, h);
+    assert!(
+        panel.2 >= MENU_PILL_W && panel.3 > SHEET_ROW_H,
+        "one panel, not pills"
+    );
+    assert_eq!(
+        cells.len(),
+        12,
+        "seven rows and the expanded style row's five cells"
+    );
+    // The [x] mark rides the ACTIVE option — the visible picker the
+    // invisible cycle never was.
+    let active: Vec<&str> = cells
+        .iter()
+        .filter(|c| matches!(c.action, SheetAction::SetStyle(_)))
+        .map(|c| c.word.as_str())
+        .collect();
+    assert_eq!(
+        active,
+        ["hexagon [x]", "circle", "rounded", "octagon", "cut"],
+        "the active style carries its mark"
+    );
+    // The cells expand INLINE BELOW their own row — never as
+    // independent boxes: the style cells sit after the style row
+    // and before the size row.
+    let style_row = cells
+        .iter()
+        .find(|c| c.word == "style: hexagon")
+        .expect("the row carries its live value");
+    let size_row = cells
+        .iter()
+        .find(|c| c.word == "size: 48")
+        .expect("the size row");
+    let first_cell = cells
+        .iter()
+        .find(|c| matches!(c.action, SheetAction::SetStyle(_)))
+        .expect("the first style cell");
+    assert!(
+        first_cell.rect.1 > style_row.rect.1 && first_cell.rect.1 < size_row.rect.1,
+        "the options expand inside their row's own span"
+    );
+    // Every row's ink counted — the same craft the old pills
+    // carried, now on the tree's panel.
     let full = premultiplied(LETTER_INK, s.opacity);
-    let pills = menu_pill_rects(console_home(w, s.size), s.size, w, h, 9, MENU_PILL_W);
-    assert_eq!(pills.len(), 9, "the sheet stacks nine pills");
-    let words = [
-        "style", "size-", "size+", "fade", "solid", "color", "engine", "sess", "exit",
-    ];
-    for (rect, word) in pills.iter().zip(words) {
-        let (x, y, rw, rh) = *rect;
+    for word in [
+        "style: hexagon",
+        "size: 48",
+        "fade: 1.0",
+        "color",
+        "engine: adaptive",
+        "sess",
+        "exit",
+    ] {
+        let cell = cells.iter().find(|c| c.word == word).expect(word);
+        let (x, y, rw, rh) = cell.rect;
         let count = (y..y + rh)
             .flat_map(|py| (x..x + rw).map(move |px| (py, px)))
             .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
             .count();
         assert!(
             count > 40,
-            "the '{word}' pill's ink paints (found {count} px, wanted >40)"
+            "the '{word}' row's ink paints (found {count} px, wanted >40)"
         );
     }
+    // The [x] mark is ink too (the mark's own glyphs — the marks
+    // the font grew this night).
+    let cell = cells
+        .iter()
+        .find(|c| c.word == "hexagon [x]")
+        .expect("the active style cell");
+    let (x, y, rw, rh) = cell.rect;
+    let count = (y..y + rh)
+        .flat_map(|py| (x..x + rw).map(move |px| (py, px)))
+        .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
+        .count();
+    assert!(
+        count > 40,
+        "the [x] mark paints (found {count} px, wanted >40)"
+    );
+}
+
+#[test]
+fn the_engine_picker_carries_its_marks() {
+    // The engine row expands to the three ZXQ-O2 profiles, the
+    // active one carrying its [x] — the picker the owner asked
+    // for: "harusnya ketika gue click dia munculin floating button
+    // lagi option 3 scheduler apa yang mau di pick adaptive,
+    // low-latency, balance, kasih tanda x biar simple artinya itu
+    // udah dipakai".
+    let mut view = sheet_view(Some(SheetRow::Engine));
+    view.engine = ZxqEngine::LowLatency;
+    let (_, cells) = sheet_surface((900, 100), 48, &view, 1920, 1200);
+    let words: Vec<&str> = cells
+        .iter()
+        .filter(|c| matches!(c.action, SheetAction::SetEngine(_)))
+        .map(|c| c.word.as_str())
+        .collect();
+    assert_eq!(words, ["adaptive", "low-latency [x]", "balance"]);
+    assert!(
+        cells.iter().any(|c| c.word == "engine: low-latency"),
+        "the row word carries the live profile"
+    );
+}
+
+#[test]
+fn the_steppers_carry_their_operators() {
+    // The size row: [-] 48 [+] — the operators VISIBLE now (the
+    // old size-/size+ pills painted the identical word "size": the
+    // glyph table had no marks, so the operators rendered as
+    // nothing — the owner's "duplicate look" report). The fade row
+    // the same, with its live decimal.
+    let (_, cells) = sheet_surface(
+        (900, 100),
+        48,
+        &sheet_view(Some(SheetRow::Size)),
+        1920,
+        1200,
+    );
+    let size_words: Vec<&str> = cells
+        .iter()
+        .filter(|c| {
+            matches!(c.action, SheetAction::SizeStep(_))
+                || (matches!(c.action, SheetAction::ToggleRow(SheetRow::Size)) && c.word == "48")
+        })
+        .map(|c| c.word.as_str())
+        .collect();
+    assert_eq!(
+        size_words,
+        ["[-]", "48", "[+]"],
+        "the stepper reads left to right"
+    );
+    assert_eq!(
+        cells
+            .iter()
+            .filter(|c| matches!(c.action, SheetAction::SizeStep(_)))
+            .count(),
+        2,
+        "the two operator cells"
+    );
+    let (_, cells) = sheet_surface(
+        (900, 100),
+        48,
+        &sheet_view(Some(SheetRow::Fade)),
+        1920,
+        1200,
+    );
+    let fade_words: Vec<&str> = cells
+        .iter()
+        .filter(|c| {
+            matches!(c.action, SheetAction::FadeStep(_))
+                || (matches!(c.action, SheetAction::ToggleRow(SheetRow::Fade)) && c.word == "1.0")
+        })
+        .map(|c| c.word.as_str())
+        .collect();
+    assert_eq!(
+        fade_words,
+        ["[-]", "1.0", "[+]"],
+        "the fade stepper's live decimal"
+    );
+}
+
+#[test]
+fn the_color_row_paints_its_swatches() {
+    // The color row: the saved slots as SWATCH cells (the fill is
+    // the color itself, the active one carrying the mark as ink),
+    // the typed strip's door, and the slot-freeing drop with its
+    // dim law (the last slot stays).
+    let (_, cells) = sheet_surface(
+        (900, 100),
+        48,
+        &sheet_view(Some(SheetRow::Color)),
+        1920,
+        1200,
+    );
+    let swatches: Vec<&SheetCell> = cells.iter().filter(|c| c.fill.is_some()).collect();
+    assert_eq!(swatches.len(), 2, "one cell per saved slot");
+    assert_eq!(swatches[0].word, "x", "the active swatch carries the mark");
+    assert_eq!(swatches[1].word, "", "the other stays a plain fill");
+    assert_eq!(
+        swatches[0].rect.2, SHEET_SWATCH_W,
+        "the swatch cell's own width"
+    );
+    assert!(
+        cells.iter().any(|c| c.word == "type"),
+        "the typed strip's door rides the row"
+    );
+    let mut lone = sheet_view(Some(SheetRow::Color));
+    lone.colors.truncate(1);
+    let (_, cells) = sheet_surface((900, 100), 48, &lone, 1920, 1200);
+    let drop = cells
+        .iter()
+        .find(|c| matches!(c.action, SheetAction::DropColor))
+        .expect("the drop cell");
+    assert!(drop.dimmed, "the last slot never drops (the dim names it)");
 }
 
 #[test]
 fn the_menu_stack_law_holds() {
     // The stack's own law: closed paints nothing, the main menu
-    // carries set/save/del/menu, the sheet the nine settings, and
+    // carries set/save/del/menu, the sheet NO pills at all — it
+    // is the compact TREE now (night-compact-1: sheet_surface
+    // builds its own panel and cells, never a pill stack), and
     // the modal flag follows the open states.
     assert_eq!(MenuState::Closed.pills().len(), 0);
     assert_eq!(MenuState::Main.pills(), &["set", "save", "del", "menu"]);
-    assert_eq!(MenuState::Sheet.pills().len(), 9);
+    assert_eq!(MenuState::Sheet.pills().len(), 0);
     assert_eq!(MenuState::Color.pills(), &["type", "next", "drop"]);
     assert!(!MenuState::Closed.is_open());
     assert!(MenuState::Main.is_open() && MenuState::Sheet.is_open());
