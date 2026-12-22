@@ -13,23 +13,60 @@
 # (target/miri-stamp) means CI's verdict and the local banner read
 # from the same source of truth.
 #
+# THE COMPACTNESS LAW (night-masterzen-2, the owner's own rule, the
+# whole CI's law now): no lane may run long past its budget until
+# something cancels it without a reason. The first shape of this lane
+# broke the law - one job interpreted the whole audited scope, the
+# scene paint pins alone cost ~2.5 interpreted minutes PER TEST
+# (921k-element canvas allocations the interpreter pays element by
+# element), and the 15-minute fail-fast cap cancelled a HEALTHY run
+# mid-family (39 minutes wall, verdict unknown). Three instruments
+# hold the lane inside the ~5-minute wall now:
+#
+#   1. `--lib` in the runner: the doc-test lane never compiles under
+#      miri - docs are prose, not UB surface. The interpreted run had
+#      been building the doctest target after the unit families (the
+#      owner watched it "testing docs"); the native cargo test lanes
+#      still own every doctest.
+#   2. The interpreted twins: the paint pins fixture miri-sized
+#      canvases (the testkit law in src/overlay/scene.rs - the canvas
+#      shrinks 64x under the interpreter; every assertion is
+#      bubble-local or canvas-relative, so the same law reads at
+#      either size, and the native lanes keep the owner's own
+#      canvas).
+#   3. The micro-split below: the audited families ride PARALLEL jobs
+#      split at the WEIGHT seams, not per module - three jobs, not
+#      six: (a) the pure core (the instant families together), (b)
+#      the scene lane, (c) the paint lane (the heavy interpreted
+#      half). Fewer, heavier-right-sized jobs also keep the runner
+#      queue honest - every extra parallel job contends with the
+#      other twelve workflows' jobs for a hosted runner, and a queued
+#      job is as wasted as a slow one.
+#
 # Scope: the audited pure families (MIRI_AUDIT_MODULES in
 # scripts/lib/miri.sh) - the verb decision core, the input-event BTF
 # slot contract, the observation-domain predicate, the evdev keycode
-# table, and the bubble/font pixel math - the pure surfaces where an
-# unsafe-adjacent refactor would first lie. The admission law lives
-# with the list: a test that reads /proc, /sys, or the filesystem,
-# spawns processes or threads, or calls the foreign libc ABI must
-# never enter the families without #[cfg_attr(miri, ignore =
-# "reason")] - it keeps running NATIVELY in every other lane (ci.yml's
-# cargo test and the proof battery own the filesystem and kernel
-# surface). The loader and pin families stay outside the scope by the
-# same boundary law: they are the kernel-object estate.
+# table, the 5x7 glyph table, the scene laws and chrome pins, and the
+# bubble renderer's paint pins. The admission law lives with the
+# list: a test that reads /proc, /sys, or the filesystem, spawns
+# processes or threads, or calls the foreign libc ABI must never
+# enter the families without #[cfg_attr(miri, ignore = "reason")] -
+# it keeps running NATIVELY in every other lane (ci.yml's cargo test
+# and the proof battery own the filesystem and kernel surface). The
+# loader and pin families stay outside the scope by the same boundary
+# law: they are the kernel-object estate.
+#
+# The drift net: a matrix job whose filter matches ZERO tests fails
+# loudly (the runner's filtered zero-match law) - a renamed module
+# turns the lane red instead of silently green. The union of the
+# matrix filters IS MIRI_AUDIT_MODULES: a family added there without
+# a job here is caught by the local default run (the stamp's
+# modules= line), a family here without a module dies at zero-match.
 #
 # The push and pull_request triggers STAY (the owner's contract is a
 # fast UB net on every code push, not an absent one): UNFILTERED (the
-# estate's unfiltered posture - no path filter, no branch filter,
-# the same blind posture every push-triggered lane carries), and
+# estate's unfiltered posture - no path filter, no branch filter, the
+# same blind posture every push-triggered lane carries), and
 # workflow_dispatch is the on-demand deep check.
 #
 # Zero-warning posture: the audited families are the zero-warning
@@ -42,9 +79,12 @@
 # ebpf-build cache the ci.yml lanes ride. No system packages: the
 # pure families need no host headers.
 #
-# The interpreted run is bounded by the fail-fast cap below; a burden
-# test that slips past the admission law dies loudly inside it
-# instead of hanging the runner.
+# The interpreted run is bounded by the fail-fast cap below; a
+# burden test that slips past the admission law dies loudly inside it
+# instead of hanging the runner. The cap is 10 minutes against a
+# ~4-minute expected shape - four times the headroom: only a true
+# runaway dies, never a healthy run (the cancelled-at-15 shape was
+# the law's violation, not its enforcement).
 
 name: Dragon Guard - Miri
 
@@ -71,13 +111,33 @@ env:
 
 jobs:
   miri:
-    name: Miri UB verification (the audited pure families)
+    name: ${{ matrix.leg.title }}
     runs-on: ubuntu-24.04
-    # A fail-fast cap, not a speed claim: the interpreted suite runs
-    # the audited pure families - small by construction, so the cap
-    # exists to catch a runaway interpreted run (a burden test that
-    # slipped past the admission law), not the normal shape.
-    timeout-minutes: 15
+    # The compactness law's runaway cap: 10 minutes against a
+    # ~4-minute expected shape (see the header). A healthy family
+    # never touches it; a burden test that slipped the admission law
+    # dies here, loudly, with its log uploaded.
+    timeout-minutes: 10
+    strategy:
+      # Every family's verdict stands on its own: one red family
+      # must not cancel the others' evidence.
+      fail-fast: false
+      matrix:
+        # The weight seams (the compactness law): the instant pure
+        # families share one job; the scene lane and the paint lane
+        # (the heavy interpreted half) ride their own. The union of
+        # these filters is MIRI_AUDIT_MODULES - keep the two lists in
+        # lockstep (the drift net above owns the catch).
+        leg:
+          - title: "Miri UB verification - the pure core"
+            families: "commands::,ebpf::args::tests,ebpf::filter::tests,keys::tests,overlay::font::tests"
+            slug: pure-core
+          - title: "Miri UB verification - the scene lane"
+            families: "overlay::scene::tests::"
+            slug: scene-lane
+          - title: "Miri UB verification - the paint lane"
+            families: "overlay::scene::paint_tests::"
+            slug: paint-lane
 
     steps:
       - name: Checkout
@@ -135,21 +195,26 @@ jobs:
           restore-keys: |
             miri-
 
-      # The interpreted run: the audited pure families under miri's
-      # engine, through the same runner a contributor uses locally.
-      # --no-install is the CI contract: the pinned toolchain above is
-      # the only nightly this lane may ride, so a missing component
-      # must fail loudly rather than silently download a moving one.
-      - name: Run Miri (scripts/build.sh miri --no-install)
+      # The interpreted run: this leg's audited families under
+      # miri's engine, through the same runner a contributor uses
+      # locally. --no-install is the CI contract: the pinned toolchain
+      # above is the only nightly this lane may ride, so a missing
+      # component must fail loudly rather than silently download a
+      # moving one. The runner rides --lib (the doc-test lane never
+      # compiles under the interpreter) and fails loudly if the
+      # filter matches zero tests (the drift net).
+      - name: Run Miri (scripts/build.sh miri --no-install --filter)
         run: |
-          ./scripts/build.sh miri --no-install
+          ./scripts/build.sh miri --no-install --filter "${{ matrix.leg.families }}"
 
       # The failure evidence outlives the runner: the interpreted log
-      # (which test, which allocation, which borrow).
+      # (which test, which allocation, which borrow). The artifact
+      # name carries the leg - the parallel families must not
+      # overwrite each other's evidence.
       - name: Upload Miri log on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, estate SHA pin
         with:
-          name: miri-log
+          name: miri-log-${{ matrix.leg.slug }}
           path: target/miri-log.txt
           retention-days: 30

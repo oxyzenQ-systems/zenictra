@@ -11,6 +11,20 @@
 # the nightly-driven runner scoped to the pure-Rust test families
 # that are rootless and side-effect-free by design.
 #
+# The compactness law (night-masterzen-2, the owner's own rule): no
+# CI lane may run long past its budget until something cancels it.
+# Two instruments hold the miri lane inside the ~5-minute wall:
+#   - `--lib`: the doc-test lane NEVER compiles under miri — docs
+#     are prose, not UB surface (the interpreted run had been
+#     building the doctest target after every unit family, a lane
+#     the owner watched burn minutes "testing docs"). The native
+#     `cargo test` lanes still own the doctests.
+#   - the fixtures' interpreted twins: the heavy paint pins run on
+#     miri-sized canvases (the testkit law in src/overlay/scene.rs),
+#     and the workflow micro-splits the families into parallel jobs
+#     (the runner's --filter takes a comma list - one job may audit
+#     several families, OR-matched by the harness).
+#
 # One implementation, two surfaces: the runner logic lives here (the
 # audited-families list, the admission law, the stamp), dispatched by
 # ./scripts/build.sh miri - so a contributor runs the same command
@@ -34,17 +48,22 @@
 #
 # Scope (substring filters against the full test path; the filters
 # mirror the src module paths):
-#   - commands::          the verb decision core (the player's exit
-#                         verdict ladder - pure math over the gate
-#                         state)
-#   - ebpf::args::tests   the input-event BTF-slot contract (the
-#                         four-argument shim)
-#   - ebpf::filter::tests the observation-domain predicate (the
-#                         single-sourced kernel filter)
-#   - keys::tests         the evdev keycode table
-#   - overlay::           the bubble pixel geometry and the 5x7 font
-#                         (pure buffer math - the live Wayland lanes
-#                         never run in tests)
+#   - commands::             the verb decision core (the player's
+#                            exit verdict ladder - pure math over
+#                            the gate state)
+#   - ebpf::args::tests      the input-event BTF-slot contract (the
+#                            four-argument shim)
+#   - ebpf::filter::tests    the observation-domain predicate (the
+#                            single-sourced kernel filter)
+#   - keys::tests            the evdev keycode table
+#   - overlay::font::tests   the 5x7 glyph table
+#   - overlay::scene::tests::          the scene laws and the
+#                            chrome pins (the console and pill
+#                            geometry and ink - the compactness
+#                            law's scene seam)
+#   - overlay::scene::paint_tests::    the bubble renderer's paint
+#                            pins (the heavy interpreted half - its
+#                            own seam so CI runs it as its own job)
 #   The ebpf loader and pin families ride OUTSIDE the audited scope
 #   (the kernel-object estate: their fixtures touch the filesystem
 #   and the pin paths, shapes miri's isolated engine cannot run) -
@@ -91,13 +110,18 @@ resolve_nightly_name() {
 }
 
 # The audited scope: the pure families (the admission law above owns
-# what may enter them).
+# what may enter them). The two scene seams (tests:: vs
+# paint_tests::) are the compactness law's micro-split: CI runs them
+# as separate parallel jobs, and the default local run walks the
+# union.
 readonly MIRI_AUDIT_MODULES=(
     "commands::"
     "ebpf::args::tests"
     "ebpf::filter::tests"
     "keys::tests"
-    "overlay::"
+    "overlay::font::tests"
+    "overlay::scene::tests::"
+    "overlay::scene::paint_tests::"
 )
 
 # show_miri_status - print the one-line stamp banner. Called from
@@ -110,7 +134,7 @@ show_miri_status() {
     head_short=$(git -C "${MIRI_ROOT}" rev-parse --short HEAD 2>/dev/null || echo "")
 
     if [ ! -f "${MIRI_STAMP_FILE}" ]; then
-        echo "Miri: never run on this workspace. Run './scripts/build.sh miri' to verify (needs nightly, ~4 min)."
+        echo "Miri: never run on this workspace. Run './scripts/build.sh miri' to verify (needs nightly, ~5 min)."
         return 0
     fi
 
@@ -214,11 +238,14 @@ run_miri() {
 
     # 5. Build the filter list. An explicit --filter rides as a partial
     #    probe (no stamp update); the default scope walks the audited
-    #    families; --full walks everything (no stamp).
+    #    families; --full walks everything (no stamp). A comma list
+    #    inside --filter is the micro-split contract: the harness
+    #    OR-matches every listed family (the CI jobs audit several
+    #    families in one runner).
     local -a harness_args=()
     if [ -n "${filter}" ]; then
-        harness_args=("${filter}")
-        echo "Running Miri with filter: ${filter}"
+        IFS=',' read -r -a harness_args <<<"${filter}"
+        echo "Running Miri with filter: ${filter} (${#harness_args[@]} families)"
     elif [ "${full}" = "1" ]; then
         echo "Running Miri on the FULL test suite (slow; the filesystem and pin families will fail under miri)..."
     else
@@ -226,12 +253,16 @@ run_miri() {
         echo "Scope: ${#harness_args[@]} families (${harness_args[*]})"
     fi
 
-    # 6. Run Miri. --locked: the lockfile-freeze contract (Cargo.lock is
-    #    committed; an interpreter build must not silently re-resolve
-    #    the dependency graph). Miri flags stay empty by default - see
-    #    the isolation contract in the header. The audited families
-    #    remain the feature-independent pure-Rust core - the eBPF
-    #    loader is not miri's subject.
+    # 6. Run Miri. --lib: the compactness law - the unit-test
+    #    families ONLY; the doc-test lane never compiles under the
+    #    interpreter (docs are prose, not UB surface; the native
+    #    lanes own them). --locked: the lockfile-freeze contract
+    #    (Cargo.lock is committed; an interpreter build must not
+    #    silently re-resolve the dependency graph). Miri flags stay
+    #    empty by default - see the isolation contract in the
+    #    header. The audited families remain the
+    #    feature-independent pure-Rust core - the eBPF loader is not
+    #    miri's subject.
     #    tee opens its output the moment the pipeline starts, before
     #    cargo has materialized target/ on a cold cache - so on a
     #    cache miss tee cannot open the log, streams to stdout only,
@@ -245,7 +276,7 @@ run_miri() {
     rm -f "${MIRI_LOG_FILE}"
     local miri_exit=0
     MIRIFLAGS="${MIRIFLAGS:-}" \
-        cargo "+${nightly_name}" miri test --locked -- "${harness_args[@]+"${harness_args[@]}"}" 2>&1 | tee "${MIRI_LOG_FILE}" || miri_exit=1
+        cargo "+${nightly_name}" miri test --lib --locked -- "${harness_args[@]+"${harness_args[@]}"}" 2>&1 | tee "${MIRI_LOG_FILE}" || miri_exit=1
 
     end_ms=$(date +%s%3N 2>/dev/null || date +%s)
     duration_ms=$((end_ms - start_ms))
@@ -259,11 +290,18 @@ run_miri() {
     # 8. The verdict. A verified run that matched ZERO tests is a drift
     #    smell, not a pass - the scope list names module paths, and a
     #    rename would otherwise turn the gate green while checking
-    #    nothing.
+    #    nothing. A FILTERED run (the CI matrix jobs) turns the smell
+    #    into a FAILURE: the filter names its families, so an empty
+    #    match means the family drifted (module renamed or moved) and
+    #    the lane must go red, not silently green.
     local status
     if [ "${miri_exit}" = "0" ] && [ "${tests_failed}" = "0" ]; then
         status="verified"
         if [ "${tests_run}" = "0" ] && [ "${full}" != "1" ]; then
+            if [ -n "${filter}" ]; then
+                echo "error: Miri matched 0 tests for filter '${filter}' - a family drifted (module renamed or moved). Fix the filter or the module wiring." >&2
+                exit 1
+            fi
             echo "warning: Miri matched 0 tests - a scope family may have drifted. Check MIRI_AUDIT_MODULES against the module wiring." >&2
         fi
         echo "Miri verification PASSED (${tests_run} tests, 0 fail, ${duration_ms}ms)"
