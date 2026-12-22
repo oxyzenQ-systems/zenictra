@@ -2754,6 +2754,35 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z10, row D (2026-12-22) — the straight-line body, machine-checked
+
+The Z1 claim's own upgrade, no product line moved (a battery
+row and a dry-run only):
+
+- "a straight-line body the verifier admits (no loops to
+  walk), so the per-event work is bounded by a body that
+  cannot walk" was counted (62 xlated instructions) but a
+  count is not a shape — the verifier admits bounded loops
+  since v5.3, so no-loops is a property of THIS body.
+- the CFG row, from the dump the budget row already holds (no
+  second program loaded, no tool spawned): every explicit
+  control edge in-bounds and forward (a back-edge is a cycle
+  the verifier must walk — the counted ceiling stops being a
+  bound, red), the numbering dense and parsing to the counted
+  length, an exit present, nothing orphaned (reachability over
+  the explicit edges plus the real fall-throughs, adjacency
+  breaking at exit and at the unconditional ja — eBPF's own
+  semantics).
+- the dry-run's controls, run before the push and green: the
+  back-edge, the out-of-bounds jump, the dead region behind
+  an exit, the no-exit body, the parse desync, and the
+  numbering gap all caught RED by the real judge; the healthy
+  conditional-skip shape green and publishing its shape.
+- docs synced: INNOVATIONS (row D), RULES (the honesty-law
+  row), CREDIBILITY (claim 31), the CHANGELOG's [Unreleased]
+  section, and the Z10 session record's row-D section.
+
+
 ### night-frontier-Z10, row C (2026-12-22) — the clocksource witness
 
 The metrology gap closed, no product line moved (a battery, a

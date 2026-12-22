@@ -105,3 +105,87 @@ scripts/supermassive/sm_clocksource.py (the battery),
 scripts/supermassive/supermassive-test.py (the full-lane call,
 before any measurement it guards),
 scripts/dev/dryrun-clocksource.py (the controls).
+
+## Row D — the straight-line body, machine-checked
+
+### The gap
+
+The Z1 budget row claims the tap's fentry body is "a
+straight-line body the verifier admits (no loops to walk), so
+the per-event work is bounded by a body that cannot walk" —
+and proves it by COUNTING: the xlated instruction count (62)
+beside the kernel's own measured average. But a count is not
+a shape, and the verifier admits bounded loops since v5.3
+(the bounded-loop era): a source regression that grew a loop
+would still load, still count its instructions, and the
+ceiling arithmetic would silently stop being a bound. The
+claim "cannot walk" is a property of THIS body, not of eBPF —
+and until this row nothing machine-checked it.
+
+### The design
+
+One row, riding the dump text the budget row already holds
+(no second program loaded, no tool spawned, no kernel state):
+
+- every explicit control edge (goto/call pc+N) must land
+  in-bounds and point FORWARD — a back-edge is a cycle the
+  verifier must walk, red;
+- the dump's numbering must be dense from 0 and parse to
+  exactly the counted length — a desync refuses judgment,
+  red;
+- at least one exit (95) present, red otherwise;
+- nothing orphaned: reachability walks the explicit edges
+  plus the REAL fall-throughs — adjacency breaks at exit and
+  at the unconditional ja (eBPF's own semantics, not an
+  approximation) — so a region no path enters is dead code,
+  red.
+
+The healthy note publishes the shape (count, forward edges,
+exits) so the ledger between pushes is a one-line diff.
+
+### The controls (dry-run, rootless, run before the push)
+
+`python3 scripts/dev/dryrun-cfg.py` — every healthy case
+pinned, every negative control red:
+
+- the healthy conditional-skip shape (the filter's
+  letters-only lane: `if r2 != 0x1 goto pc+4` around a helper
+  call, final exit) passes and publishes 8 instructions, 1
+  forward edge, 1 exit;
+- the planted `goto pc-2` back-edge caught RED;
+- the planted `goto pc+9` out-of-bounds jump caught RED;
+- the exit-first body orphaning its tail caught RED (3
+  instructions no path enters);
+- the no-exit body caught RED;
+- the parse desync (8 parsed against a counted 9) refuses
+  judgment RED; the numbering gap (0,1,3) caught RED;
+- the parse arithmetic pinned: the header line ignored, the
+  index/opcode/text triple exact, the edge regex reading the
+  relative offset, and the CFG parse agreeing with the budget
+  row's own count regex.
+
+The dry-run's verdict line: `DRY-RUN: PASS (every healthy
+case pinned, every control red)`.
+
+### The honest limits
+
+- The row proves the SHAPE of the loaded image this push
+  carries; it does not prove the Rust source carries no loop
+  (the image is the contract the verifier admits and the
+  kernel executes — the right subject).
+- The reachability model is exact over eBPF semantics (edges
+  plus fall-through, broken at exit and ja); it is not a
+  general data-flow proof — it is the no-dead-code,
+  no-back-edge, in-bounds, exit-bearing shape the claim
+  needs.
+- The dump's text form is the stock bpftool's own ("goto
+  pc+N" relative); the row refuses judgment (red, named) on
+  any dump it cannot parse whole rather than guessing.
+
+### The doc sync (this commit)
+
+docs/INNOVATIONS.md (row D), docs/RULES.md (the honesty-law
+row), docs/CREDIBILITY.md (claim 31), CHANGELOG.md (the
+[Unreleased] entry), this record's row-D section,
+scripts/supermassive/sm_tap.py (the CFG rows and the module
+docstring), scripts/dev/dryrun-cfg.py (the controls).

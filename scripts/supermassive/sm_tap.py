@@ -34,6 +34,16 @@ cross-checked against the bpftool row's own program id and xlated
 count. An LTS bump that silently changes the admission cost is
 named here before a user meets it; the published number is the
 drift signal, the labeled band is the fail line.
+
+Since night-frontier-Z10 row D the counted straight line is
+machine-checked as a SHAPE, not a count: the verifier admits
+bounded loops since v5.3, so "a body that cannot walk" is a
+property of this body — proven structurally from the dump the
+budget row already holds (every explicit control edge
+in-bounds and forward, no fall-through past an exit or an
+unconditional jump, nothing orphaned, an exit present), red
+the push a structure change lands. The counted ceiling keeps
+its own arithmetic; this row gives the count its teeth.
 """
 
 from __future__ import annotations
@@ -103,6 +113,20 @@ _PROG_PIN = "/sys/fs/bpf/zenictra/tap"
 # __NR_bpf per arch: x86_64 321, aarch64 (asm-generic) 280.
 _BPF_NR = {"x86_64": 321, "aarch64": 280}
 _BPF_OBJ_GET = 7
+
+# The straight-line structure's own parse (night-frontier-Z10
+# row D): the xlated dump's numbered instruction lines (index,
+# opcode, text) and the explicit control edges the dump prints
+# ("goto pc+N" / "call pc+N", relative to the instruction that
+# carries them). The two opcodes that terminate a fall-through:
+# exit (95) and ja (05, the unconditional goto) — the shape's
+# reachability model is exact over them, not an approximation.
+_EXIT_OPCODE = "95"
+_JA_OPCODE = "05"
+_INSN_RE = re.compile(
+    r"^\s*(\d+):\s+\(([0-9a-f]+)\)\s*(.*?)\s*$", re.MULTILINE
+)
+_PC_RE = re.compile(r"pc([+-]\d+)")
 
 _LIBC = ctypes.CDLL(None, use_errno=True)
 _LIBC.syscall.restype = ctypes.c_long
@@ -278,6 +302,114 @@ def _verifier_rows(led: Ledger, prog_id: int | None,
     )
 
 
+def _cfg_rows(led: Ledger, dump: str, count: int,
+              prog_id) -> None:
+    """The straight-line structure, machine-checked
+    (night-frontier-Z10 row D): Z1 counted the body ("no loops
+    to walk, so the per-event work is bounded by a body that
+    cannot walk") but a count is not a shape — the verifier
+    admits bounded loops since v5.3, so the claim is a property
+    of THIS body, and this row proves it structurally from the
+    dump the budget row already holds:
+
+      - every explicit control edge (goto/call pc+N) lands
+        in-bounds and points FORWARD (a back-edge is a cycle
+        the verifier must walk, and the counted ceiling stops
+        being a bound);
+      - the dump's instruction numbering is dense from 0 and
+        parses to exactly the counted length (a desync refuses
+        judgment);
+      - the body carries at least one exit (95);
+      - nothing is orphaned: reachability walks the explicit
+        edges plus the REAL fall-throughs (adjacency breaks at
+        exit and at the unconditional ja — eBPF's own
+        semantics), so a region no path enters is dead code,
+        red.
+
+    A structure change is red the push it lands; the healthy
+    note publishes the shape (instruction count, forward-edge
+    count, exit count) so the ledger between pushes is a
+    one-line diff."""
+    insns = [
+        (int(m.group(1)), m.group(2), m.group(3))
+        for m in _INSN_RE.finditer(dump)
+    ]
+    name = "the tap's xlated body is a machine-checked straight line"
+    if len(insns) != count:
+        led.fail_row(
+            name,
+            f"id {prog_id}: the dump parses {len(insns)} "
+            f"instructions against the counted {count} — a parse "
+            "desync; the row refuses to judge a dump it cannot "
+            "read whole",
+        )
+        return
+    breaches: list[str] = []
+    indices = [i for i, _op, _rest in insns]
+    if indices != list(range(count)):
+        breaches.append(
+            "the dump's instruction numbering is not dense from 0 "
+            f"(parsed {indices[:8]}... against 0..{count - 1}) — a "
+            "gap or a duplicate the row refuses to judge"
+        )
+    exits = [i for i, op, _rest in insns if op == _EXIT_OPCODE]
+    if not exits:
+        breaches.append("the body carries no exit instruction")
+    edges: list[tuple[int, int]] = []
+    adjacency: dict[int, set[int]] = {i: set() for i in range(count)}
+    for i, op, rest in insns:
+        # The REAL fall-through: adjacency continues past every
+        # instruction except the two that terminate a path —
+        # exit (95) and the unconditional ja (05). eBPF's own
+        # semantics, not an approximation.
+        if op not in (_EXIT_OPCODE, _JA_OPCODE) and i + 1 < count:
+            adjacency[i].add(i + 1)
+        for m in _PC_RE.finditer(rest):
+            n = int(m.group(1))
+            target = i + n
+            if not (0 <= target < count):
+                breaches.append(
+                    f"insn {i} jumps to pc{m.group(1)} = {target}, "
+                    f"outside the body (0..{count - 1})"
+                )
+                continue
+            if target <= i:
+                breaches.append(
+                    f"insn {i} carries a BACK-EDGE to {target} — a "
+                    "cycle the verifier must walk; the counted "
+                    "ceiling is no longer a bound"
+                )
+                continue
+            edges.append((i, target))
+            adjacency[i].add(target)
+    reached = {0} if count else set()
+    frontier = [0] if count else []
+    while frontier:
+        node = frontier.pop()
+        for nxt in adjacency.get(node, ()):
+            if nxt not in reached:
+                reached.add(nxt)
+                frontier.append(nxt)
+    dead = [i for i in range(count) if i not in reached]
+    if dead:
+        breaches.append(
+            f"a dead region grew: {len(dead)} instruction(s) no "
+            f"path enters ({dead[:8]}...)"
+        )
+    if breaches:
+        led.fail_row(name, f"id {prog_id}: " + "; ".join(breaches))
+        return
+    led.pass_row(
+        name,
+        f"id {prog_id}: {count} instructions, {len(edges)} forward "
+        f"edge(s), no back-edge, no dead region, {len(exits)} "
+        "exit(s) — a body that cannot walk, machine-checked from "
+        "the dump itself (the verifier admits bounded loops since "
+        "v5.3; this body provably carries none), red the push a "
+        "structure change lands",
+    )
+
+
 def _budget_rows(led: Ledger, seat_env: list[str]) -> None:
     """The per-event kernel budget (night-frontier-Z1): the xlated
     instruction count (the construction — a straight-line body the
@@ -381,6 +513,12 @@ def _budget_rows(led: Ledger, seat_env: list[str]) -> None:
     # program's own fd — the fdinfo and the bpftool rows name the
     # same program by its id.
     _verifier_rows(led, prog_id, count)
+    # The straight-line structure, machine-checked
+    # (night-frontier-Z10 row D): the count above becomes a shape
+    # — every edge forward, nothing orphaned, an exit present —
+    # from the same dump text, red the push a structure change
+    # lands.
+    _cfg_rows(led, out, count, prog_id)
 
 
 def _pin_facts() -> str:

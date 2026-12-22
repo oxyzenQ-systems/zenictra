@@ -162,6 +162,44 @@ full-battery KVM leg), the local dry-run's controls
 ([WITNESS_TAX_LEDGER.md](WITNESS_TAX_LEDGER.md)). Full session
 record: [audit-night-frontier-Z9.md](audit-night-frontier-Z9.md).
 
+### night-frontier-Z10, row D (2026-12-22) — the straight-line body, machine-checked
+
+The Z1 claim's own upgrade, one row deep (no product line
+moved, no verb, no flag, no version bump): "a straight-line
+body the verifier admits (no loops to walk), so the per-event
+work is bounded by a body that cannot walk" was COUNTED — the
+62 xlated instructions — but a count is not a shape, and the
+verifier admits bounded loops since v5.3, so "cannot walk" is
+a property of THIS body, not of eBPF. The row proves it
+structurally, from the dump the budget row already holds (no
+second program is ever loaded, no tool spawned):
+
+1. **The edges** — every explicit control edge the dump prints
+   (goto/call pc+N) lands in-bounds and points FORWARD: a
+   back-edge is a cycle the verifier must walk, and the day
+   one lands, the counted ceiling stops being a bound — red.
+2. **The shape** — the dump's numbering dense from 0 and
+   parsing to exactly the counted length (a desync refuses
+   judgment), at least one exit present, and nothing
+   orphaned: reachability walks the explicit edges plus the
+   REAL fall-throughs (adjacency breaks at exit and at the
+   unconditional ja — eBPF's own semantics, not an
+   approximation), so a region no path enters is dead code,
+   red.
+3. **The healthy note** publishes the shape (instruction
+   count, forward-edge count, exit count) so the ledger
+   between pushes is a one-line diff; a structure change is
+   red the push it lands.
+
+Instruments: the tap battery's CFG rows (sm_tap.py
+`_cfg_rows`, riding the budget row's own dump in the
+supermassive full lane), the local dry-run's controls
+(scripts/dev/dryrun-cfg.py: the back-edge, the out-of-bounds
+jump, the dead region behind an exit, the no-exit body, the
+parse desync, and the numbering gap all caught RED by the
+real judge; the healthy conditional-skip shape green). Full
+session record: [audit-night-frontier-Z10.md](audit-night-frontier-Z10.md).
+
 ### night-frontier-Z9, row B (2026-12-22) — the ledger watches its own attach point
 
 The out-hunt's sharpest hygiene find, one row deep (no product
