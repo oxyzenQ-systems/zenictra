@@ -267,6 +267,14 @@ _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     "6.12-rt": {
         "write": (26, 12), "deliver": (-2, 30),
     },
+    # The current mainline witness's first run (2026-12-22,
+    # night-masterzen-1/2, the day's readings line in its log):
+    # write 36 us, deliver 0 us, closure 1 us (press 74, release
+    # 79, wake 58, decision 511 us publish unpinned, the
+    # fleet-swing discipline). Bands mirror the other entries'.
+    "7.4": {
+        "write": (36, 12), "deliver": (0, 30),
+    },
 }
 
 # The closure row's labeled engineering band: the two independent

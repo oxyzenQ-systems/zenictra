@@ -30,6 +30,7 @@ each with its provenance:
 | 6.8 | 268 | ±15 | the green e2e runs of 2026-12-21: the noble GA guest read 266..269 |
 | 6.6 | 269 | ±15 | the green e2e runs of 2026-12-21: the mainline guest read 269 every round |
 | 6.12-rt | 265 | ±15 | the RT leg's first run, 2026-12-22 (night-frontier-Z10 row B, the readings line): drain floor 265 keys/s, 818 letters over 3.1 s, no tail — the consumer's drain rides the userspace loop's own cost, the RT scheduler carrying it to the plain lines' floor |
+| 7.4 | 273 | ±15 | the current mainline witness's first run, 2026-12-22 (night-masterzen-1/2, the readings line): drain floor 273 keys/s, 830 letters over 3.0 s, no tail — the same userspace-loop floor the plain lines read |
 
 A kernel line absent from a non-empty table is a red row (the
 forcing law, the Z5 shape) — a new LTS cannot land silently. A

@@ -85,6 +85,7 @@ pins, each with its provenance:
 | 6.8 | 4 | ±6 | the green e2e run of 2026-12-21 (the noble GA guest): level 4, far 4, drift meter 0, stability 3 |
 | 7.0 | 0 | ±6 | the green e2e run of 2026-12-21 (the head guest): level 0, far -1, drift meter 0, stability 3 |
 | 6.12-rt | 1 | ±6 | the RT leg's first run, 2026-12-22 (night-frontier-Z10 row B, the readings line): level contrast 1, far 4, drift meter 1, stability 6 — a quiet seat's shape, the RT scheduler carrying the tap's presence for the same sub-resolution tax the plain lines read |
+| 7.4 | 0 | ±6 | the current mainline witness's first run, 2026-12-22 (night-masterzen-1/2, the readings line): level contrast 0 (attached 42, detached 41), far -7, drift meter 3, stability 11 — a quiet seat's sub-resolution tax, the same shape the 7.0 line reads |
 
 The first live round's own lesson, recorded here (the shape the
 gate learned, the Z6 round-17 discipline): the shared runner —

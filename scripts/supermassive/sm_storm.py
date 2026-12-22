@@ -94,6 +94,12 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # scheduler carrying it to the same floor the plain lines
     # read.
     "6.12-rt": (265, 15),
+    # The current mainline witness's first run (2026-12-22,
+    # night-masterzen-1/2, the readings line in its log): drain
+    # floor 273 keys/s (830 letters over 3.0 s, no tail) — the
+    # consumer's drain rides the userspace loop's own cost to the
+    # same floor the plain lines read.
+    "7.4": (273, 15),
 }
 
 # The zero-drop law's own numbers, read from the tap's source of truth

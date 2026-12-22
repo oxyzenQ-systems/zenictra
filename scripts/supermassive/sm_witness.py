@@ -225,6 +225,12 @@ _WITNESS_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     # shape, the RT scheduler carrying the tap's presence for the
     # same sub-resolution tax the plain lines read.
     "6.12-rt": {"tax": (1, 6)},
+    # The current mainline witness's first run (2026-12-22,
+    # night-masterzen-1/2, the readings line in its log): the
+    # level contrast 0 us (attached 42, detached 41), far pairing
+    # -7 us, drift meter 3 us, stability 11 us — a quiet seat's
+    # sub-resolution tax, the same shape the 7.0 line reads.
+    "7.4": {"tax": (0, 6)},
 }
 
 
