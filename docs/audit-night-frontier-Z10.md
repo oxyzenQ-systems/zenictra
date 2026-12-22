@@ -449,3 +449,25 @@ run): 'tsc' named on line 7.0, calibration-open day one; the
 floor measured at 129 ns minimal nonzero delta over 200,000
 samples; the menu observed (tsc, kvm-clock, hpet, acpi_pm) —
 row C's instrument proven live on its first seat.
+
+## Row D's second dated addendum (2026-12-22) — the +1 the ISA owns
+
+The second live run refused the slot model's first arithmetic
+and settled it: the eBPF ISA counts a jump offset from the
+FOLLOWING instruction — a taken branch lands at
+slot + 1 + off, the verifier's own arithmetic. The first fix
+had counted from the jumping instruction's own slot, which
+put the filter's every early exit one slot short — inside the
+map pair's never-printed half. With the +1, the live dump's
+seven conditionals all resolve to the body's single tail exit
+(the straight-line filter's own shape), and the row's checks
+(in-bounds, on-boundary, forward, nothing orphaned) hold over
+the reconstructed slot space. The dry-run's fixtures grew the
+arithmetic's own control (the ISA's +1 pinned against the
+healthy body's exit) and the mid-pair landing recalibrated to
+the same semantics. The lesson, kept in the parser's comment:
+the two live refusals named the dump's whole truth — the
+dumper's slot numbering with its ldimm64 gaps, and the ISA's
+from-the-next-instruction offsets — and neither was guessable
+from a seatless host. The instrument did exactly what an
+instrument is for.

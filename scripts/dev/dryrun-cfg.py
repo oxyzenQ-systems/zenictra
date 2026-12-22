@@ -79,19 +79,20 @@ def judge(name: str, dump: str, count: int) -> Ledger:
 HEALTHY = """int fentry_input_ev(struct pt_regs * ctx):
    0: (b7) r0 = 0
    1: (61) r2 = *(u32 *)(r1 +0)
-   2: (55) if r2 != 0x1 goto pc+5
+   2: (55) if r2 != 0x1 goto pc+4
    3: (18) r6 = 0x0
    5: (85) call bpf_ringbuf_reserve#131
    6: (b7) r0 = 2
    7: (95) exit
 """
 
-# The back-edge: insn 3 jumps backwards (pc-2 -> target 1) — a
+# The back-edge: insn 3 jumps backwards (pc-3 -> target 1,
+# the ISA's +1 counted from the following instruction) — a
 # cycle the verifier must walk.
 BACK_EDGE = """   0: (b7) r0 = 0
    1: (61) r2 = *(u32 *)(r1 +0)
    2: (bf) r1 = r10
-   3: (05) goto pc-2
+   3: (05) goto pc-3
    4: (95) exit
 """
 
@@ -104,11 +105,11 @@ OOB = """   0: (b7) r0 = 0
    4: (95) exit
 """
 
-# The mid-pair landing: insn 1 jumps to pc+3 = 4, the skipped
-# second slot of the ldimm64 pair at 3 — not an instruction
-# boundary.
+# The mid-pair landing: insn 1 jumps to pc+2 = 4 (the ISA's
+# +1 counted), the skipped second slot of the ldimm64 pair at
+# 3 — not an instruction boundary.
 MID_PAIR = """   0: (b7) r0 = 0
-   1: (15) if r2 == 0x61 goto pc+3
+   1: (15) if r2 == 0x61 goto pc+2
    2: (bf) r1 = r10
    3: (18) r6 = 0x0
    5: (95) exit
@@ -225,12 +226,17 @@ def constants_dry_run() -> None:
         f"parsed={len(insns)}",
     )
     edges = [m.group(1) for m in sm_tap._PC_RE.finditer(
-        "if r2 != 0x1 goto pc+6"
+        "if r2 != 0x1 goto pc+4"
     )]
     check(
         "the edge regex reads the raw offset the kernel prints",
-        edges == ["+6"],
+        edges == ["+4"],
         f"edges={edges}",
+    )
+    check(
+        "the ISA's +1 arithmetic is pinned (slot 2 + 1 + 4 = the exit at 7)",
+        2 + 1 + 4 == 7,
+        "the eBPF offset counts from the following instruction",
     )
     check(
         "the header's own count regex and the CFG parse agree",

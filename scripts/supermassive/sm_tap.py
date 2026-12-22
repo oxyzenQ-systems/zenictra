@@ -118,12 +118,13 @@ _BPF_OBJ_GET = 7
 # row D): the xlated dump's numbered instruction lines (index,
 # opcode, text) and the explicit control edges the kernel's
 # own disassembler prints (kernel/bpf/disasm.c's "goto pc%+d"
-# over the RAW off field, the target counted from the jumping
-# instruction's own slot). The slot model, learned from the
-# first live run and kept: bpftool's plain dumper
-# (xlated_dumper.c) prints each instruction at its SLOT index
-# and SKIPS the second slot of every ldimm64 (opcode 18, the
-# 16-byte pair) — so the printed numbering is dense over
+# over the RAW off field, which the eBPF ISA counts from the
+# FOLLOWING instruction: a taken branch lands at
+# slot + 1 + off, the verifier's own arithmetic). The slot
+# model, learned from the live runs and kept: bpftool's plain
+# dumper (xlated_dumper.c) prints each instruction at its SLOT
+# index and SKIPS the second slot of every ldimm64 (opcode 18,
+# the 16-byte pair) — so the printed numbering is dense over
 # instructions with a one-slot gap after each pair, and the
 # CFG walk must reconstruct the slot space (fall-through
 # spans the pair, jump targets address slots). The two
@@ -397,7 +398,14 @@ def _cfg_rows(led: Ledger, dump: str, count: int,
     for s, _op, rest in entries:
         for m in _PC_RE.finditer(rest):
             n = int(m.group(1))
-            target = s + n
+            # The eBPF ISA's own semantics (the verifier's own
+            # arithmetic): the offset counts from the FOLLOWING
+            # instruction — a taken branch lands at
+            # slot + 1 + off. The second live run taught the +1
+            # (the first fix's from-own-slot reading put the
+            # filter's early exits one slot short, inside the
+            # map pair's never-printed half).
+            target = s + 1 + n
             if not (0 <= target < total_slots):
                 breaches.append(
                     f"insn {s} jumps to pc{m.group(1)} = {target}, "
