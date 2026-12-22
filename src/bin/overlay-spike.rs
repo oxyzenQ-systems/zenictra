@@ -53,7 +53,7 @@ fn run() -> Result<(), BubbleError> {
     // The default layout, never the config file: the spike's side
     // effects end at its own surface.
     let config = Config::default_config();
-    let mut scene = Scene::connect(&config)?;
+    let mut scene = Scene::connect(&config, &zenictra::settings::Settings::default())?;
     println!(
         "overlay spike: connected, layer surface up (Top, whole-output anchor, \
               click-through, exclusive_zone -1), {} bubbles live on a {}x{} canvas",

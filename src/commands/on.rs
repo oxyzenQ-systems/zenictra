@@ -120,7 +120,23 @@ pub fn run() -> i32 {
 
     // 4. The scene: the product renderer, opened BEFORE the gate
     //    flips (a player that cannot render never opens the gate).
-    let mut scene = match Scene::connect(&config) {
+    // The ZXQ-77 settings (night-masterzen-2): load and VERIFY — a
+    // tampered or corrupt zen.toml REFUSES TO RUN here (the OPSEC
+    // law's own refusal, named, with the fix), and the config plane
+    // arms read-only while the player lives.
+    let settings = match crate::settings::Settings::load(&config) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("zenictra: {e}");
+            return 1;
+        }
+    };
+    // The ZXQ-O2 profile's own law (night-masterzen-2): the
+    // injector's spin tail starts from the settings' engine, and
+    // retunes realtime on every sheet change (the player's persist
+    // lane).
+    crate::inject::set_spin_tail_ns(settings.engine.spin_us() * 1_000);
+    let mut scene = match Scene::connect(&config, &settings) {
         Ok(scene) => scene,
         Err(e) => {
             eprintln!("zenictra: the Wayland scene cannot start: {e}");
@@ -211,6 +227,12 @@ pub fn run() -> i32 {
             return 1;
         }
     };
+    // The OPSEC arming (night-masterzen-2): while the player lives,
+    // the config plane (zen.toml + zenictra.toml) rides 0444 — hand
+    // edits want zenictra off. The player's own saves re-arm after
+    // each atomic write (the store's save lane).
+    crate::settings::arm_readonly();
+
     let reason = player::run(
         &mut control,
         &mut events,
@@ -221,6 +243,10 @@ pub fn run() -> i32 {
         &mut config,
         my_pid_u32,
     );
+
+    // The disarm: the config plane is the owner's again (0600) —
+    // hand edits are legal with zenictra off, the law's own lane.
+    crate::settings::disarm_readonly();
 
     // 8. The cleanup lane: the gate closes and the pid slot clears on
     //    EVERY exit path — signal, `off` from another terminal, a

@@ -349,7 +349,30 @@ pub const CLICK_HOLD_MS: u64 = 40;
 /// tightens the landing to microseconds on any kernel, RT or not.
 /// A 200 µs tail costs nothing measurable on a modern core and
 /// buys the precision the gaming lane asked for.
+///
+/// Since night-masterzen-2 the tail is the ZXQ-O2 profile's own
+/// knob (adaptive 200 µs — the shipped law the battery pins,
+/// low-latency 600 µs, balance 120 µs): a live atomic the player
+/// retunes realtime from zen.toml, [`set_spin_tail_ns`]. The
+/// default stays the adaptive law's 200 µs — a binary that never
+/// loads settings pins exactly the law the click battery pins.
 pub const SPIN_TAIL_NS: u64 = 200_000;
+
+/// The live spin tail (see [`SPIN_TAIL_NS`]): the player sets it
+/// from the ZXQ-O2 profile at startup and on every sheet change.
+/// Relaxed ordering — one writer, one reader, same thread.
+static LIVE_SPIN_TAIL_NS: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(SPIN_TAIL_NS);
+
+/// Set the live spin tail (the ZXQ-O2 profile's knob).
+pub fn set_spin_tail_ns(ns: u64) {
+    LIVE_SPIN_TAIL_NS.store(ns.max(1_000), std::sync::atomic::Ordering::Relaxed);
+}
+
+/// The live spin tail (the profile's current budget).
+pub fn spin_tail_ns() -> u64 {
+    LIVE_SPIN_TAIL_NS.load(std::sync::atomic::Ordering::Relaxed)
+}
 
 /// The precise wait (night-masterzen-4): nanoseconds, not
 /// milliseconds. `clock_nanosleep` to the ABSOLUTE deadline
@@ -366,7 +389,7 @@ pub fn pause_ns(ns: u64) {
     }
     let start = now_ns();
     let deadline = start.saturating_add(ns);
-    let sleep_until = deadline.saturating_sub(SPIN_TAIL_NS);
+    let sleep_until = deadline.saturating_sub(spin_tail_ns());
     if sleep_until > start {
         // SAFETY: clock_nanosleep reads the timespec by reference
         // and writes nothing (the remainder pointer is NULL); the

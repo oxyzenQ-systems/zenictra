@@ -59,7 +59,7 @@ fn the_corner_stays_transparent_and_the_center_is_fill() {
         &[],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &style(),
     );
@@ -82,7 +82,7 @@ fn the_gradient_walks_start_to_end() {
         &[],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &s,
     );
@@ -131,7 +131,7 @@ fn opacity_sets_the_alpha_and_premultiplies() {
         &[],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &style(),
     );
@@ -157,7 +157,7 @@ fn press_brightens_the_fill() {
         &[],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &style(),
     );
@@ -169,7 +169,7 @@ fn press_brightens_the_fill() {
         &['a'],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &style(),
     );
@@ -193,7 +193,7 @@ fn the_carried_bubble_wears_the_white_ring() {
         &[],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &style(),
     );
@@ -205,7 +205,7 @@ fn the_carried_bubble_wears_the_white_ring() {
         &[],
         Some('a'),
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &style(),
     );
@@ -238,7 +238,7 @@ fn edit_mode_brightens_the_ring() {
         &[],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &edit,
     );
@@ -251,7 +251,7 @@ fn edit_mode_brightens_the_ring() {
         &[],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &edit,
     );
@@ -275,7 +275,7 @@ fn bubbles_clip_at_the_buffer_edge_without_panicking() {
         &[],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &style(),
     );
@@ -307,7 +307,7 @@ fn a_moved_bubble_repaints_cleanly() {
         &[],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &style(),
     );
@@ -323,7 +323,7 @@ fn a_moved_bubble_repaints_cleanly() {
         &[],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &style(),
     );
@@ -586,22 +586,22 @@ fn the_option_pills_follow_the_console() {
     // below — and the stack flips ABOVE the console when it parks
     // too low for both pills, the column clamping at the edges.
     assert_eq!(
-        menu_pill_rects((1220, 12), 48, 1280, 720),
+        menu_pill_rects((1220, 12), 48, 1280, 720, 2),
         [(1172, 68, 96, 30), (1172, 106, 96, 30)],
         "the proof output's corner: below, right-aligned"
     );
     assert_eq!(
-        menu_pill_rects((300, 200), 48, 1280, 720),
+        menu_pill_rects((300, 200), 48, 1280, 720, 2),
         [(252, 256, 96, 30), (252, 294, 96, 30)],
         "a parked-anywhere console: the menu follows it"
     );
     assert_eq!(
-        menu_pill_rects((1220, 660), 48, 1280, 720),
+        menu_pill_rects((1220, 660), 48, 1280, 720, 2),
         [(1172, 584, 96, 30), (1172, 622, 96, 30)],
         "parked low: the stack flips above, edit still the upper pill"
     );
     assert_eq!(
-        menu_pill_rects((12, 400), 48, 1280, 720),
+        menu_pill_rects((12, 400), 48, 1280, 720, 2),
         [(0, 456, 96, 30), (0, 494, 96, 30)],
         "parked at the left edge: the column clamps to the output"
     );
@@ -626,13 +626,13 @@ fn the_menu_pills_paint_their_words_ink() {
         &[],
         None,
         None,
-        true,
+        MenuState::Main,
         console_home(w, s.size),
         &s,
     );
     let full = premultiplied(LETTER_INK, s.opacity);
     let dim = premultiplied(LETTER_INK, s.opacity * 0.45);
-    let pills = menu_pill_rects(console_home(w, s.size), s.size, w, h);
+    let pills = menu_pill_rects(console_home(w, s.size), s.size, w, h, 2);
     for (rect, ink, word) in [(pills[0], full, "set"), (pills[1], dim, "save")] {
         let (x, y, rw, rh) = rect;
         let count = (y..y + rh)
@@ -766,7 +766,7 @@ fn the_selected_bubble_wears_the_green_ring() {
         &[],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &edit,
     );
@@ -778,7 +778,7 @@ fn the_selected_bubble_wears_the_green_ring() {
         &[],
         None,
         Some('a'),
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &edit,
     );
@@ -790,7 +790,7 @@ fn the_selected_bubble_wears_the_green_ring() {
         &[],
         Some('a'),
         Some('a'),
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &edit,
     );
@@ -846,7 +846,7 @@ fn the_letter_paints_its_ink() {
         &[],
         None,
         None,
-        false,
+        MenuState::Closed,
         console_home(w, 48),
         &style(),
     );
@@ -910,7 +910,7 @@ fn the_five_shapes_paint_distinct_silhouettes() {
             &[],
             None,
             None,
-            false,
+            MenuState::Closed,
             (1000, 1000),
             &s,
         );
@@ -953,4 +953,102 @@ fn count_non_transparent(pixels: &[u32], w: i32, region: (i32, i32, i32, i32)) -
         .flat_map(|py| (region.0..region.2).map(move |px| (py, px)))
         .filter(|&(py, px)| pixels[(py * w + px) as usize] != 0xFF_00_00_00)
         .count()
+}
+
+#[test]
+fn the_zxq_sheet_pills_paint_their_words() {
+    // night-masterzen-2, ZXQ-77: the sheet opens from the main
+    // menu's menu pill — eight settings pills under the console, the
+    // same pill craft, every word's ink counted.
+    let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; 1920 * 1200], 1920, 1200);
+    let bubbles = [bubble('a', 300, 200)];
+    let s = style();
+    render_scene(
+        &mut pixels,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        MenuState::Sheet,
+        console_home(w, s.size),
+        &s,
+    );
+    let full = premultiplied(LETTER_INK, s.opacity);
+    let pills = menu_pill_rects(console_home(w, s.size), s.size, w, h, 8);
+    assert_eq!(pills.len(), 8, "the sheet stacks eight pills");
+    let words = [
+        "style", "size-", "size+", "fade", "solid", "color", "engine", "exit",
+    ];
+    for (rect, word) in pills.iter().zip(words) {
+        let (x, y, rw, rh) = *rect;
+        let count = (y..y + rh)
+            .flat_map(|py| (x..x + rw).map(move |px| (py, px)))
+            .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
+            .count();
+        assert!(
+            count > 40,
+            "the '{word}' pill's ink paints (found {count} px, wanted >40)"
+        );
+    }
+}
+
+#[test]
+fn the_menu_stack_law_holds() {
+    // The stack's own law: closed paints nothing, the main menu
+    // carries set/save/menu, the sheet the eight settings, and the
+    // modal flag follows the open states.
+    assert_eq!(MenuState::Closed.pills().len(), 0);
+    assert_eq!(MenuState::Main.pills(), &["set", "save", "menu"]);
+    assert_eq!(MenuState::Sheet.pills().len(), 8);
+    assert!(!MenuState::Closed.is_open());
+    assert!(MenuState::Main.is_open() && MenuState::Sheet.is_open());
+    // The dim law: the main menu's set dims while editing, save
+    // dims while playing; the sheet never dims.
+    assert!(MenuState::Main.dimmed(0, true) && !MenuState::Main.dimmed(0, false));
+    assert!(MenuState::Main.dimmed(1, false) && !MenuState::Main.dimmed(1, true));
+    assert!(!MenuState::Sheet.dimmed(3, true) && !MenuState::Sheet.dimmed(3, false));
+    // The flip law generalizes: a tall stack under a low-parked
+    // console flips above it, the same order, clamped on screen.
+    let pills = menu_pill_rects((600, 690), 48, 1280, 720, 8);
+    assert_eq!(pills.len(), 8);
+    assert!(pills[0].1 >= 0, "the flipped stack clamps at the top edge");
+}
+
+#[test]
+fn the_zxq_engine_spin_profiles_answer_their_budgets() {
+    // ZXQ-O2 (night-masterzen-2): the three named profiles and
+    // their spin budgets — adaptive the shipped 200 µs law, the
+    // low-latency posture 600, the balance posture 120. The cycle
+    // law rides the same declaration order the sheet paints.
+    use crate::settings::ZxqEngine;
+    assert_eq!(ZxqEngine::Adaptive.spin_us(), 200);
+    assert_eq!(ZxqEngine::LowLatency.spin_us(), 600);
+    assert_eq!(ZxqEngine::Balance.spin_us(), 120);
+    assert_eq!(ZxqEngine::Adaptive.next(), ZxqEngine::LowLatency);
+    assert_eq!(ZxqEngine::LowLatency.next(), ZxqEngine::Balance);
+    assert_eq!(ZxqEngine::Balance.next(), ZxqEngine::Adaptive);
+    // The live knob: the default is the adaptive law (the battery's
+    // pin), and the set lane changes it.
+    assert_eq!(crate::inject::spin_tail_ns(), 200_000);
+    crate::inject::set_spin_tail_ns(600_000);
+    assert_eq!(crate::inject::spin_tail_ns(), 600_000);
+    crate::inject::set_spin_tail_ns(200_000);
+}
+
+#[test]
+fn the_style_cycle_walks_all_five() {
+    use crate::settings::ZxqStyle;
+    let mut shape = ZxqStyle::Hexagon;
+    for want in [
+        ZxqStyle::Circle,
+        ZxqStyle::Rounded,
+        ZxqStyle::Octagon,
+        ZxqStyle::Cut,
+        ZxqStyle::Hexagon,
+    ] {
+        shape = shape.next();
+        assert_eq!(shape, want, "the style cycle walks the five in order");
+    }
 }

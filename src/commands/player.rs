@@ -459,8 +459,11 @@ fn poll_loop(
         }
 
         // The carry lane's output: every completed drop persists to
-        // the config file (the ONLY write the player ever makes).
+        // the config file; the ZXQ-77 sheet's realtime changes
+        // persist to zen.toml (hash + verify, the settings store's
+        // own law) — the two writes the player ever makes.
         persist_drops(session);
+        persist_zxq(session);
 
         // The ring gesture's verdict (night-masterzen-1): three
         // right-clicks on the bubbles' rings toggle the edit mode —
@@ -939,6 +942,24 @@ fn handle_key_event(
 /// position; the file keeps the old one, and the refusal names it.
 /// The console bubble's drop rides the same lane
 /// (night-masterzen-3): one drop, one save, one banner.
+/// The ZXQ-77 persist lane (night-masterzen-2): the sheet's dirty
+/// settings land in zen.toml — serialize, hash, atomic write, read
+/// back, verify (the store's own save law) — and the ZXQ-O2
+/// profile retunes the injector's spin tail realtime. A failed save
+/// prints and the live session keeps its changes (the same honesty
+/// the drag-save lane carries).
+fn persist_zxq(session: &mut Session<'_>) {
+    if let Some(changed) = session.scene.take_zxq_change() {
+        crate::inject::set_spin_tail_ns(session.scene.zxq_engine().spin_us() * 1_000);
+        if let Err(e) = changed.save() {
+            eprintln!(
+                "zenictra: the settings save failed: {e} — the changes stay live for \
+                 this session only"
+            );
+        }
+    }
+}
+
 fn persist_drops(session: &mut Session<'_>) {
     for (key, x, y) in session.scene.take_drops() {
         if session.config.set_position(key, x, y) {

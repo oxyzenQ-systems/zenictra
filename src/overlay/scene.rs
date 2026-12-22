@@ -159,7 +159,7 @@ pub fn render_scene(
     pressed: &[char],
     grabbed: Option<char>,
     selected: Option<char>,
-    menu_open: bool,
+    menu: MenuState,
     console: (i32, i32),
     style: &SceneStyle,
 ) {
@@ -173,8 +173,8 @@ pub fn render_scene(
     // option pills while the menu stands open (night-masterzen-2;
     // the set-master name and face, night-masterzen-1).
     paint_console(pixels, width, height, console, style);
-    if menu_open {
-        paint_pills(pixels, width, height, console, style);
+    if menu.is_open() {
+        paint_pills(pixels, width, height, console, menu, style.edit_mode, style);
     }
 }
 
@@ -260,26 +260,28 @@ fn paint_console(
     }
 }
 
-/// Paint the option menu (night-masterzen-2): two pills under the
-/// set-master console — "set" and "save". The pill that does not
-/// apply to the current mode renders dimmed (set while already
-/// setting, save with nothing to save): the eye sees what the
-/// click would do.
+/// Paint the option menu (night-masterzen-2; the ZXQ-77 stack since
+/// night-masterzen-2 round two): the pills under the set-master
+/// console — the main menu's set/save/menu, the sheet's realtime
+/// settings. The dim law rides the caller's slice (the pill that
+/// does not apply renders dimmed: the eye sees what the click
+/// would do).
 fn paint_pills(
     pixels: &mut [u32],
     width: i32,
     height: i32,
     console: (i32, i32),
+    menu: MenuState,
+    edit_mode: bool,
     style: &SceneStyle,
 ) {
     let size = style.size;
-    let pills = menu_pill_rects(console, size, width, height);
-    let texts = ["set", "save"];
-    let dimmed = [style.edit_mode, !style.edit_mode];
+    let texts = menu.pills();
+    let pills = menu_pill_rects(console, size, width, height, texts.len());
     for (i, &(x, y, w, h)) in pills.iter().enumerate() {
         let radius = 10.0f64;
         let (top, bottom) = (style.gradient_start, style.gradient_end);
-        let alpha = if dimmed[i] {
+        let alpha = if menu.dimmed(i, edit_mode) {
             style.opacity * 0.45
         } else {
             style.opacity
@@ -363,6 +365,14 @@ fn paint_pills(
 /// Paint one bubble: the gradient circle, the ring, the letter —
 /// clipped to the buffer (a bubble carried past the edge paints its
 /// visible part and nothing else).
+/// Advance `current` to the slot after `pos` in the list (the
+/// wraparound cycle: the last slot's next is the first).
+fn next_from_list(current: &mut Rgb, colors: &[Rgb], pos: usize) {
+    if let Some(next) = colors.get(pos + 1).or_else(|| colors.first()) {
+        *current = *next;
+    }
+}
+
 /// The shape engine (night-masterzen-2, ZXQ-77): the signed
 /// distance to a shape's boundary, centered coordinates, `r` the
 /// shape's circumradius (the box's half). `d <= 0` is inside;
@@ -626,6 +636,53 @@ pub fn clamp_pos(x: i32, y: i32, width: i32, height: i32, size: i32) -> (i32, i3
 /// (night-masterzen-2).
 pub const CONSOLE_MARGIN_PX: i32 = 12;
 /// The option menu's pill box, px wide.
+/// The set-master's menu stack (night-masterzen-2, ZXQ-77): the
+/// console's click opens the MAIN menu; its menu pill opens the
+/// ZXQ-77 SHEET — the realtime settings surface. Every open state
+/// is MODAL (the whole output's input region: any click resolves
+/// the menu, never falls through).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MenuState {
+    /// Closed — the console paints alone.
+    Closed,
+    /// The main menu: set / save / menu.
+    Main,
+    /// The ZXQ-77 sheet: the realtime settings pills.
+    Sheet,
+}
+
+impl MenuState {
+    /// The pill words this state paints, top to bottom.
+    pub fn pills(self) -> &'static [&'static str] {
+        match self {
+            MenuState::Closed => &[],
+            MenuState::Main => &["set", "save", "menu"],
+            MenuState::Sheet => &[
+                "style", "size-", "size+", "fade", "solid", "color", "engine", "exit",
+            ],
+        }
+    }
+
+    /// The dim law per pill index: the pill that does not apply to
+    /// the current state renders dimmed (the eye sees what the
+    /// click would do). The sheet's pills always apply — no dims.
+    pub fn dimmed(self, index: usize, edit_mode: bool) -> bool {
+        match self {
+            MenuState::Main => match index {
+                0 => edit_mode,
+                1 => !edit_mode,
+                _ => false,
+            },
+            _ => false,
+        }
+    }
+
+    /// True when any menu state is open (the modal law's flag).
+    pub fn is_open(self) -> bool {
+        !matches!(self, MenuState::Closed)
+    }
+}
+
 pub const MENU_PILL_W: i32 = 96;
 /// The option menu's pill box, px tall.
 pub const MENU_PILL_H: i32 = 30;
@@ -701,28 +758,42 @@ pub fn menu_pill_rects(
     size: i32,
     width: i32,
     height: i32,
-) -> [(i32, i32, i32, i32); 2] {
+    count: usize,
+) -> Vec<(i32, i32, i32, i32)> {
     let x = (console.0 + size - MENU_PILL_W).clamp(0, (width - MENU_PILL_W).max(0));
     let below = console.1 + size + MENU_PILL_GAP;
-    if height - below >= MENU_PILL_H * 2 + MENU_PILL_GAP {
-        [
-            (x, below, MENU_PILL_W, MENU_PILL_H),
-            (
-                x,
-                below + MENU_PILL_H + MENU_PILL_GAP,
-                MENU_PILL_W,
-                MENU_PILL_H,
-            ),
-        ]
+    let stack = count as i32 * MENU_PILL_H + (count as i32 - 1).max(0) * MENU_PILL_GAP;
+    if count == 0 {
+        return Vec::new();
+    }
+    if height - below >= stack {
+        // The stack under the console, top pill first.
+        (0..count as i32)
+            .map(|i| {
+                (
+                    x,
+                    below + i * (MENU_PILL_H + MENU_PILL_GAP),
+                    MENU_PILL_W,
+                    MENU_PILL_H,
+                )
+            })
+            .collect()
     } else {
-        // Flipped: save just above the console, set above save —
-        // the set pill stays the upper one.
-        let save_y = console.1 - MENU_PILL_GAP - MENU_PILL_H;
-        let edit_y = save_y - MENU_PILL_H - MENU_PILL_GAP;
-        [
-            (x, edit_y.max(0), MENU_PILL_W, MENU_PILL_H),
-            (x, save_y.max(0), MENU_PILL_W, MENU_PILL_H),
-        ]
+        // Flipped: the stack ABOVE the console, the same order (the
+        // first pill nearest the console), clamped at the top —
+        // the menu follows the console wherever the owner parked it
+        // and never falls off the screen.
+        let top = (console.1 - MENU_PILL_GAP - stack).max(0);
+        (0..count as i32)
+            .map(|i| {
+                (
+                    x,
+                    top + i * (MENU_PILL_H + MENU_PILL_GAP),
+                    MENU_PILL_W,
+                    MENU_PILL_H,
+                )
+            })
+            .collect()
     }
 }
 
@@ -902,7 +973,10 @@ impl Scene {
     /// Connect, build the layer surface over the WHOLE output, and
     /// place every configured bubble. Returns once the first
     /// configure was acked and the bubbles are on screen.
-    pub fn connect(config: &Config) -> Result<Self, BubbleError> {
+    pub fn connect(
+        config: &Config,
+        settings: &crate::settings::Settings,
+    ) -> Result<Self, BubbleError> {
         let conn =
             Connection::connect_to_env().map_err(|e| BubbleError::NoCompositor(e.to_string()))?;
         let (globals, queue) = registry_queue_init::<SceneState>(&conn)
@@ -913,7 +987,7 @@ impl Scene {
         let qh = queue.handle();
         let mut scene = Self {
             queue,
-            state: SceneState::new(&globals, &qh, config)?,
+            state: SceneState::new(&globals, &qh, config, settings)?,
             conn,
         };
         scene
@@ -930,6 +1004,23 @@ impl Scene {
             .flush()
             .map_err(|e| BubbleError::Disconnected(e.to_string()))?;
         Ok(scene)
+    }
+
+    /// The ZXQ-77 dirty lane: the settings changed since the last
+    /// persist — the player saves (hash + verify) and re-arms; None
+    /// when nothing changed.
+    pub fn take_zxq_change(&mut self) -> Option<crate::settings::Settings> {
+        if self.state.zxq_dirty {
+            self.state.zxq_dirty = false;
+            Some(self.state.settings.clone())
+        } else {
+            None
+        }
+    }
+
+    /// The live ZXQ-O2 engine profile (the player's spin law).
+    pub fn zxq_engine(&self) -> crate::settings::ZxqEngine {
+        self.state.settings.engine
     }
 
     /// The output width the compositor configured (the aim domain's
@@ -966,7 +1057,7 @@ impl Scene {
         self.state.edit_mode = edit;
         // A mode flip closes the option menu (night-masterzen-2):
         // the menu asked for the flip, its job is done.
-        self.state.menu_open = false;
+        self.state.menu = MenuState::Closed;
         // The flag lives TWICE by design - once in the state (the
         // input region and the resize path), once in the style
         // snapshot the pure renderer reads for the ring color - and
@@ -1284,10 +1375,16 @@ struct SceneState {
     pass_through: bool,
     /// The scene's own clock, the cadence window's timebase.
     clock: std::time::Instant,
-    /// The console bubble's option menu (night-masterzen-2): open
-    /// under the set-master console while the owner picks. Modal —
-    /// any press resolves it.
-    menu_open: bool,
+    /// The set-master's menu stack (night-masterzen-2, ZXQ-77): the
+    /// open menu state — modal, any press resolves it.
+    menu: MenuState,
+    /// The live ZXQ-77 settings (night-masterzen-2): the sheet's
+    /// pills mutate these realtime; the player polls the dirty flag
+    /// and saves (hash + verify) on its own loop.
+    settings: crate::settings::Settings,
+    /// True when the settings changed since the player's last
+    /// persist (the save lane's trigger).
+    zxq_dirty: bool,
     /// The console bubble's LIVE position (night-masterzen-3): the
     /// config's parked place once the configure sized the output,
     /// the reserved top-right corner when the file never placed
@@ -1474,6 +1571,75 @@ impl SceneState {
         }
     }
 
+    /// The ZXQ-77 sheet's pill actions (night-masterzen-2): every
+    /// click mutates the live settings REALTIME — the paint answers
+    /// on the very next frame, the input region follows the size,
+    /// and the dirty flag hands the persist (hash + verify + arm)
+    /// to the player's loop. The pill order is
+    /// [`MenuState::Sheet::pills`]'s own: style, size-, size+,
+    /// fade, solid, color, engine, exit.
+    fn sheet_action(&mut self, pill: usize) {
+        let before = self.settings.clone();
+        match pill {
+            0 => {
+                self.settings.style = self.settings.style.next();
+                self.style.shape = self.settings.style;
+            }
+            1 => {
+                self.settings.size_px = (self.settings.size_px - 4).max(12);
+                self.style.size = self.settings.size_px;
+            }
+            2 => {
+                self.settings.size_px = (self.settings.size_px + 4).min(64);
+                self.style.size = self.settings.size_px;
+            }
+            3 => {
+                self.settings.opacity =
+                    ((self.settings.opacity - 0.1).max(0.0) * 10.0).round() / 10.0;
+                self.style.opacity = self.settings.opacity;
+            }
+            4 => {
+                self.settings.opacity =
+                    ((self.settings.opacity + 0.1).min(1.0) * 10.0).round() / 10.0;
+                self.style.opacity = self.settings.opacity;
+            }
+            5 => {
+                // The color slots cycle (the owner's law: at most ten
+                // saved slots; a click applies the next one realtime).
+                // The typed-hex input lane rides the keyboard strip
+                // (the next round of this architecture).
+                if self.settings.colors.len() > 1 {
+                    let pos = self
+                        .settings
+                        .colors
+                        .iter()
+                        .position(|c| *c == self.settings.color)
+                        .unwrap_or(0);
+                    let mut next = self.settings.color;
+                    next_from_list(&mut next, &self.settings.colors, pos);
+                    self.settings.color = next;
+                    self.style.gradient_start = next;
+                }
+            }
+            6 => {
+                self.settings.engine = self.settings.engine.next();
+            }
+            _ => {}
+        }
+        if self.settings != before {
+            self.zxq_dirty = true;
+        }
+        // The size moved every hit box: the region follows, then the
+        // frame. A failure closes the scene (the shutdown lane every
+        // scene error rides).
+        if self.apply_input_region().is_err() {
+            self.closed = true;
+        }
+        if self.repaint().is_err() {
+            self.closed = true;
+        }
+    }
+
     /// The console carry's settle (night-masterzen-3): the release
     /// ALWAYS resolves the stroke — a DRAG parks the console at its
     /// live place and queues the config write (exactly a bubble's
@@ -1483,7 +1649,7 @@ impl SceneState {
             if carry.dragging {
                 self.console_drop = Some(self.console);
             } else {
-                self.menu_open = true;
+                self.menu = MenuState::Main;
             }
         }
         if self.apply_input_region().is_err() {
@@ -1498,6 +1664,7 @@ impl SceneState {
         globals: &GlobalList,
         qh: &QueueHandle<Self>,
         config: &Config,
+        settings: &crate::settings::Settings,
     ) -> Result<Self, BubbleError> {
         let compositor: wl_compositor::WlCompositor =
             globals
@@ -1556,14 +1723,17 @@ impl SceneState {
         layer.set_size(0, 0);
         surface.commit();
 
+        // The live style is the SETTINGS' own law (night-masterzen-2,
+        // ZXQ-77): the shape, size, opacity, and the active color ride
+        // zen.toml; the gradient's END stays the bubble config's (the
+        // grey the purple walks into). The legacy [global] values
+        // seeded the settings file at its first plant — one owner.
         let style = SceneStyle {
-            // The shape's ZXQ-77 default (hexagon); the player swaps
-            // in the live settings' shape at the M2-c seam.
-            shape: crate::settings::ZxqStyle::Hexagon,
-            gradient_start: config.global.gradient_start,
+            shape: settings.style,
+            gradient_start: settings.color,
             gradient_end: config.global.gradient_end,
-            opacity: config.global.opacity,
-            size: config.global.size_px,
+            opacity: settings.opacity,
+            size: settings.size_px,
             edit_mode: false,
         };
         Ok(Self {
@@ -1595,7 +1765,9 @@ impl SceneState {
             replaying: false,
             pass_through: false,
             clock: std::time::Instant::now(),
-            menu_open: false,
+            menu: MenuState::Closed,
+            settings: settings.clone(),
+            zxq_dirty: false,
             // The console's live position waits for the first
             // configure (the output's size is the corner's other
             // half); the config's parked place seeds it there.
@@ -1627,7 +1799,7 @@ impl SceneState {
             // grab law (night-masterzen-3).
             carrying: self.carry.is_some() || self.console_carry.is_some(),
             pass_through: self.pass_through,
-            menu_open: self.menu_open,
+            menu_open: self.menu.is_open(),
             console: self.console,
         }) {
             region.add(x, y, w, h);
@@ -1684,7 +1856,7 @@ impl SceneState {
                 &pressed,
                 carried,
                 self.selected,
-                self.menu_open,
+                self.menu,
                 self.console,
                 &self.style,
             );
@@ -1966,7 +2138,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 // and the press is consumed (the modal's price, one
                 // click). The press never reaches the bubble lanes
                 // while the menu stands.
-                if state.menu_open {
+                if state.menu.is_open() {
                     // Only PRESSES resolve the menu: the release of
                     // the very click that opened it must not close
                     // it again (round 1's catch — the pills never
@@ -1975,23 +2147,58 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                     if matches!(
                         button_state,
                         wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)
-                    ) {
-                        if let Some((sx, sy)) = state.pointer {
-                            let (px, py) = (sx as i32, sy as i32);
-                            let size = state.style.size;
-                            let pills =
-                                menu_pill_rects(state.console, size, state.width, state.height);
-                            if in_rect(px, py, pills[0]) && !state.edit_mode {
-                                // The edit option: enter the edit mode.
-                                state.edit_toggle_pending = true;
-                            } else if in_rect(px, py, pills[1]) && state.edit_mode {
-                                // The save option: settle and return to
-                                // play (the same toggle, the other
-                                // direction).
-                                state.edit_toggle_pending = true;
+                    ) && let Some((sx, sy)) = state.pointer
+                    {
+                        let (px, py) = (sx as i32, sy as i32);
+                        let size = state.style.size;
+                        let texts = state.menu.pills();
+                        let pills = menu_pill_rects(
+                            state.console,
+                            size,
+                            state.width,
+                            state.height,
+                            texts.len(),
+                        );
+                        match state.menu {
+                            MenuState::Main => {
+                                if in_rect(px, py, pills[0]) && !state.edit_mode {
+                                    // The set option: enter the edit
+                                    // mode (and the menu resolves).
+                                    state.edit_toggle_pending = true;
+                                    state.menu = MenuState::Closed;
+                                } else if in_rect(px, py, pills[1]) && state.edit_mode {
+                                    // The save option: settle and
+                                    // return to play (the same
+                                    // toggle, the other direction).
+                                    state.edit_toggle_pending = true;
+                                    state.menu = MenuState::Closed;
+                                } else if in_rect(px, py, pills[2]) {
+                                    // The menu option: the ZXQ-77
+                                    // sheet opens (the realtime
+                                    // settings).
+                                    state.menu = MenuState::Sheet;
+                                } else {
+                                    // A click off the pills closes
+                                    // the menu (the modal's law:
+                                    // every click resolves it).
+                                    state.menu = MenuState::Closed;
+                                }
                             }
+                            MenuState::Sheet => {
+                                // The SHEET STAYS OPEN across its
+                                // own action pills (the realtime
+                                // tuning law: size+ twice, fade
+                                // three times — one session, no
+                                // reopening); only the exit pill
+                                // and an off-pill click resolve it.
+                                match pills.iter().position(|r| in_rect(px, py, *r)) {
+                                    Some(7) => state.menu = MenuState::Closed,
+                                    Some(i) => state.sheet_action(i),
+                                    None => state.menu = MenuState::Closed,
+                                }
+                            }
+                            MenuState::Closed => unreachable!("the open-menu guard"),
                         }
-                        state.menu_open = false;
                         state.chrome_changed();
                     }
                     return;
@@ -2023,7 +2230,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                     // a click — the option menu opens.
                                     // (Dragging it is the edit mode's
                                     // lane.)
-                                    state.menu_open = true;
+                                    state.menu = MenuState::Main;
                                     state.chrome_changed();
                                     return;
                                 }
