@@ -8,6 +8,26 @@ tree's shape: the compiled release binary measured end-to-end on a
 real kernel, at high precision, against the resource contracts this
 tree's documents publish. One session walks the phases:
 
+THE NIGHT-CYBERGYM-1 REPAIR (the depth bore's own finding): this
+engine's first shape passed green while measuring nothing of its
+cost contract — its hand-rolled legacy uinput write died with EINVAL
+on every run (five u16s packed where the kernel's struct carries
+four, padded to 4096 bytes where the legacy write demands its own
+exact size), the session's player died at spawn+2 s under the
+runner's 0600 /dev/uinput, and the starved sampler read as "honest
+skips" while the verdict said PASS. Three laws hold the repair: the
+ONE-IMPLEMENTATION law (the injector is the proof battery's own
+UinputKeyboard, the modern UI_DEV_SETUP protocol — the supermassive
+battery's exact import), the M2 CONFIG-HOME law (the player's
+XDG_CONFIG_HOME rides with the session the way the battery's seat
+carries it, never the engine's inherited HOME), and the LIVENESS
+law (a player that dies mid-session is a RED row carrying its own
+captured words, never a quiet "too few snapshots" skip; the
+self-exit contract only counts when `off` was delivered to a living
+player). The workflow's install step carries the chaos lane's own
+uinput grant (modprobe / mknod / chmod 666) — the player's virtual
+devices are the session's own, and the user must reach the device.
+
   SURFACE — the payload answers, the kernel meets the 6.6 floor, BTF
             and bpffs exist, the uinput surface exists, no stale
             player: never a dirty stage.
@@ -70,17 +90,23 @@ SWAY_CONF = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "proof", "sway.conf"
 )
 
-EV_KEY = 0x01
-SYN_REPORT = 0
-# The evdev letter rows (linux/input-event-codes.h) — the same three
-# rows the tap's filter admits (letters only, since
-# night-masterclass-5), so the injector types exactly the domain the
-# tap observes.
-LETTER_ROWS = [
-    (16, 25),  # qwertyuiop
-    (30, 38),  # asdfghjkl
-    (44, 50),  # zxcvbnm
-]
+# The proof battery's own injector (night-cybergym-1, the one-
+# implementation law): the RRC's first injector hand-rolled the
+# LEGACY uinput_user_dev write and got it wrong — five u16s packed
+# where the kernel's struct carries four, padded to 4096 bytes where
+# the legacy write demands its own exact size — and every setup died
+# with EINVAL on the runner, silently starving the sustained and
+# burst CPU windows behind an "honest skip". The proof battery's
+# injector already carries the modern UI_DEV_SETUP protocol with the
+# legacy fallback, and its constants are the validated ones; the RRC
+# rides it now, exactly the way the supermassive battery does.
+_PROOF_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "proof"
+)
+if _PROOF_DIR not in sys.path:
+    sys.path.insert(0, _PROOF_DIR)
+
+from pr_inject import UinputKeyboard, _letter_codes  # noqa: E402
 
 # The pin names the estate's namespace owns (the accounting filter:
 # the runner may carry foreign BPF objects; only the zenictra entries
@@ -246,59 +272,25 @@ def find_player_pid(user: str) -> int | None:
     return None
 
 
-class Injector:
-    """A uinput virtual keyboard typing the observed domain."""
+def player_alive(pid: int | None) -> bool:
+    """The player's own liveness: its /proc stat file. The RRC's
+    first shape never checked this — a player that died mid-session
+    starved the sampler, the cost windows "skipped honestly", and
+    the verdict still said PASS. A dead player is now a RED row with
+    its own words, never a quiet skip (night-cybergym-1, the
+    liveness law)."""
+    return pid is not None and os.path.exists(f"/proc/{pid}/stat")
 
-    def __init__(self) -> None:
-        self.fd: int | None = None
 
-    def start(self) -> bool:
-        import fcntl
-        import struct
-
-        uinput = "/dev/uinput"
-        if not os.path.exists(uinput):
-            return False
-        try:
-            fd = os.open(uinput, os.O_WRONLY)
-            fcntl.ioctl(fd, 0x4004556E, EV_KEY)  # UI_SET_EVBIT
-            for base, top in LETTER_ROWS:
-                for code in range(base, top + 1):
-                    fcntl.ioctl(fd, 0x40045572, code)  # UI_SET_KEYBIT
-            # uinput_user_dev: name[80], bustype/type/vendor/product/version,
-            # ff_effects_max, then the abs arrays the legacy setup write
-            # expects (zeroed — the device is keys-only).
-            name = b"zenictra-rrc-keys".ljust(80, b"\x00")
-            head = struct.pack("<80sHHHHHi", name, 0x06, 1, 0x1, 0x1, 1, 0)
-            head += b"\x00" * (4096 - len(head))  # the struct's full size
-            os.write(fd, head)
-            fcntl.ioctl(fd, 0x5500, 0)  # UI_DEV_CREATE
-            self.fd = fd
-            time.sleep(0.2)  # the device registration settle
-            return True
-        except OSError as exc:
-            print(f"injector setup failed: {exc}", flush=True)
-            return False
-
-    def press(self, code: int) -> None:
-        import struct
-
-        if self.fd is None:
-            return
-        for value in (1, 0):  # keydown then release — the tap reads DOWNS
-            os.write(self.fd, struct.pack("<HHIi", EV_KEY, code, value, 0))
-            os.write(self.fd, struct.pack("<HHIi", 0x00, 0, SYN_REPORT, 0))
-
-    def shutdown(self) -> None:
-        if self.fd is not None:
-            try:
-                import fcntl
-
-                fcntl.ioctl(self.fd, 0x5501, 0)  # UI_DEV_DESTROY
-            except OSError:
-                pass
-            os.close(self.fd)
-            self.fd = None
+def player_words(player_err_path: str) -> str:
+    """The player's captured stderr tail — the words every liveness
+    failure carries, so the red row names the reason the player
+    died instead of guessing at it."""
+    try:
+        with open(player_err_path, "rb") as fh:
+            return fh.read()[-400:].decode(errors="replace").strip() or "(silent)"
+    except OSError:
+        return "(no captured words)"
 
 
 def phase_surface(led: Ledger, args: argparse.Namespace, out_of_time: bool) -> None:
@@ -445,8 +437,18 @@ def main() -> int:
     workdir = tempfile.mkdtemp(prefix="zenrrc-")
     runtime_dir = os.path.join(workdir, "run")
     os.mkdir(runtime_dir)
+    # The session's own config home (night-cybergym-1, the M2 config
+    # law the supermassive seat already carries): a sudo -E spawn
+    # inherits the engine's HOME, and the RRC's first shape let the
+    # player resolve its config under it — the player died at
+    # spawn+2 s on the runner, every cost window starved behind
+    # "honest skips", and the verdict still said PASS. The config
+    # home rides with the session exactly the way the runtime dir
+    # does; the player plants its own default layout on the first
+    # run (the config lane's own law).
+    config_dir = os.path.join(workdir, "config")
+    os.mkdir(config_dir)
     sway: subprocess.Popen | None = None
-    injector = Injector()
     try:
         subprocess.run(["chown", "-R", args.user, workdir], check=True, timeout=15)
         os.chmod(runtime_dir, 0o700)
@@ -485,6 +487,7 @@ def main() -> int:
             player = subprocess.Popen(
                 ["sudo", "-n", "-u", args.user, "-E",
                  f"XDG_RUNTIME_DIR={runtime_dir}",
+                 f"XDG_CONFIG_HOME={config_dir}",
                  f"WAYLAND_DISPLAY={display}",
                  args.binary, "on"],
                 stdout=subprocess.DEVNULL,
@@ -524,99 +527,125 @@ words: {tail!r}",
             time.sleep(2)  # the sampler's first window settle
 
             print("── WARMUP " + "─" * 56, flush=True)
-            t0 = time.monotonic()
-            time.sleep(10)
-            t1 = time.monotonic()
-            win = sampler.window(t0, t1)
-            clk = os.sysconf("SC_CLK_TCK")
-            cpu, measured = window_cpu_pct(win, clk)
-            if measured:
-                led.contract("idle CPU (zero keystrokes)",
-                             f"< {args.idle_cpu_limit}%", f"{cpu:.2f}%",
-                             cpu < args.idle_cpu_limit)
+            if not player_alive(pid):
+                # The liveness law (night-cybergym-1): the RRC's
+                # first shape starved here silently — the player had
+                # died at spawn and the "too few snapshots" skip hid
+                # it. A dead player is a RED row with its own words.
+                led.result("the player lives through the warmup", "FAIL",
+                           f"pid {pid} died before the warmup — its own words: "
+                           f"{player_words(player_err_path)!r}")
             else:
-                led.result("idle CPU (zero keystrokes)", "SKIP",
-                           "the sampler saw too few snapshots")
-            peak, last = window_rss(win)
-            if peak is not None:
-                led.info(f"warmup RSS: peak {peak} KB, settled {last} KB "
-                         "(the calibration datum)")
-
-            if not out_of_time():
-                print("── HIGH-OP " + "─" * 54, flush=True)
-                if injector.start():
-                    codes = [c for base, top in LETTER_ROWS
-                             for c in range(base, top + 1)]
-                    # Sustained: the LTS schedule, 5 keystrokes/s, 10 s.
-                    t0 = time.monotonic()
-                    emitted = 0
-                    while time.monotonic() - t0 < 10.0 and not out_of_time():
-                        injector.press(codes[emitted % len(codes)])
-                        emitted += 1
-                        time.sleep(0.2)
-                    t1 = time.monotonic()
-                    cpu, measured = window_cpu_pct(sampler.window(t0, t1), clk)
-                    if measured:
-                        led.contract("sustained CPU at the LTS schedule (5 keys/s)",
-                                     f"< {args.sustained_cpu_limit}%",
-                                     f"{cpu:.2f}%", cpu < args.sustained_cpu_limit,
-                                     f"{emitted} keystrokes emitted")
-                    else:
-                        led.result("sustained CPU", "SKIP",
-                                   "the sampler saw too few snapshots")
-
-                    # Burst: five times the schedule for 5 s.
-                    t0 = time.monotonic()
-                    emitted = 0
-                    while time.monotonic() - t0 < 5.0 and not out_of_time():
-                        injector.press(codes[emitted % len(codes)])
-                        emitted += 1
-                        time.sleep(0.04)
-                    t1 = time.monotonic()
-                    cpu, measured = window_cpu_pct(sampler.window(t0, t1), clk)
-                    if measured:
-                        led.contract("burst CPU at five times the schedule",
-                                     f"< {args.burst_cpu_limit}%",
-                                     f"{cpu:.2f}%", cpu < args.burst_cpu_limit,
-                                     f"{emitted} keystrokes emitted")
-                    else:
-                        led.result("burst CPU", "SKIP",
-                                   "the sampler saw too few snapshots")
-                else:
-                    led.result("the uinput injector starts", "SKIP",
-                               "/dev/uinput refused setup — the cost windows skip honestly")
-
-            if not out_of_time():
-                print("── DRAIN " + "─" * 58, flush=True)
                 t0 = time.monotonic()
                 time.sleep(10)
                 t1 = time.monotonic()
-                peak, last = window_rss(sampler.window(t0, t1))
-                if peak is not None and last is not None:
-                    led.contract("freeze witness (silent player growth)", "< 1024 KB",
-                                 f"{peak - last} KB peak-to-settled",
-                                 (peak - last) < 1024,
-                                 "a silent player that grows is a leak")
+                win = sampler.window(t0, t1)
+                clk = os.sysconf("SC_CLK_TCK")
+                cpu, measured = window_cpu_pct(win, clk)
+                if measured:
+                    led.contract("idle CPU (zero keystrokes)",
+                                 f"< {args.idle_cpu_limit}%", f"{cpu:.2f}%",
+                                 cpu < args.idle_cpu_limit)
                 else:
-                    led.result("freeze witness", "SKIP",
-                               "the RSS sampler had no window data")
+                    led.result("idle CPU (zero keystrokes)", "SKIP",
+                               "the sampler saw too few snapshots")
+                peak, last = window_rss(win)
+                if peak is not None:
+                    led.info(f"warmup RSS: peak {peak} KB, settled {last} KB "
+                             "(the calibration datum)")
 
-                rc, out = run(["sudo", "-n", "-u", args.user, "-E",
-                               args.binary, "off"], timeout=60)
-                led.result("off closes the gate", "PASS" if rc == 0 else "FAIL",
-                           out[:80])
+            if not out_of_time():
+                print("── HIGH-OP " + "─" * 54, flush=True)
+                if not player_alive(pid):
+                    led.result("the player lives through the high-op phase", "FAIL",
+                               f"pid {pid} died before the cost windows — its own words: "
+                               f"{player_words(player_err_path)!r}")
+                else:
+                    try:
+                        with UinputKeyboard() as keyboard:
+                            codes = _letter_codes()
+                            # Sustained: the LTS schedule, 5 keystrokes/s, 10 s.
+                            t0 = time.monotonic()
+                            emitted = 0
+                            while time.monotonic() - t0 < 10.0 and not out_of_time():
+                                keyboard.press(codes[emitted % len(codes)])
+                                keyboard.release(codes[emitted % len(codes)])
+                                emitted += 1
+                                time.sleep(0.2)
+                            t1 = time.monotonic()
+                            cpu, measured = window_cpu_pct(sampler.window(t0, t1), clk)
+                            if measured:
+                                led.contract("sustained CPU at the LTS schedule (5 keys/s)",
+                                             f"< {args.sustained_cpu_limit}%",
+                                             f"{cpu:.2f}%", cpu < args.sustained_cpu_limit,
+                                             f"{emitted} keystrokes emitted")
+                            else:
+                                led.result("sustained CPU", "SKIP",
+                                           "the sampler saw too few snapshots")
 
-                t0 = time.monotonic()
-                gone = False
-                while time.monotonic() - t0 < 10.0:
-                    if find_player_pid(args.user) is None:
-                        gone = True
-                        break
-                    time.sleep(0.2)
-                exit_s = time.monotonic() - t0
-                led.contract("player self-exit after off", "< 10 s",
-                             f"{exit_s:.2f} s", gone,
-                             "the player exits on its own")
+                            # Burst: five times the schedule for 5 s.
+                            t0 = time.monotonic()
+                            emitted = 0
+                            while time.monotonic() - t0 < 5.0 and not out_of_time():
+                                keyboard.press(codes[emitted % len(codes)])
+                                keyboard.release(codes[emitted % len(codes)])
+                                emitted += 1
+                                time.sleep(0.04)
+                            t1 = time.monotonic()
+                            cpu, measured = window_cpu_pct(sampler.window(t0, t1), clk)
+                            if measured:
+                                led.contract("burst CPU at five times the schedule",
+                                             f"< {args.burst_cpu_limit}%",
+                                             f"{cpu:.2f}%", cpu < args.burst_cpu_limit,
+                                             f"{emitted} keystrokes emitted")
+                            else:
+                                led.result("burst CPU", "SKIP",
+                                           "the sampler saw too few snapshots")
+                    except OSError as exc:
+                        led.result("the uinput injector starts", "SKIP",
+                                   f"/dev/uinput refused the proof battery's own "
+                                   f"injector — the cost windows skip honestly: {exc}")
+
+            if not out_of_time():
+                print("── DRAIN " + "─" * 58, flush=True)
+                if not player_alive(pid):
+                    led.result("the player lives through the drain", "FAIL",
+                               f"pid {pid} died before the drain — its own words: "
+                               f"{player_words(player_err_path)!r}")
+                else:
+                    t0 = time.monotonic()
+                    time.sleep(10)
+                    t1 = time.monotonic()
+                    peak, last = window_rss(sampler.window(t0, t1))
+                    if peak is not None and last is not None:
+                        led.contract("freeze witness (silent player growth)", "< 1024 KB",
+                                     f"{peak - last} KB peak-to-settled",
+                                     (peak - last) < 1024,
+                                     "a silent player that grows is a leak")
+                    else:
+                        led.result("freeze witness", "SKIP",
+                                   "the RSS sampler had no window data")
+
+                    rc, out = run(["sudo", "-n", "-u", args.user, "-E",
+                                   args.binary, "off"], timeout=60)
+                    led.result("off closes the gate", "PASS" if rc == 0 else "FAIL",
+                               out[:80])
+
+                    t0 = time.monotonic()
+                    gone = False
+                    while time.monotonic() - t0 < 10.0:
+                        if find_player_pid(args.user) is None:
+                            gone = True
+                            break
+                        time.sleep(0.2)
+                    exit_s = time.monotonic() - t0
+                    # The self-exit contract only counts when `off`
+                    # was delivered to a LIVING player (the liveness
+                    # law): a corpse "exiting in 0.01 s" was the first
+                    # shape's quiet lie.
+                    led.contract("player self-exit after off", "< 10 s",
+                                 f"{exit_s:.2f} s", gone,
+                                 "the player exits on its own")
         elif pid is None:
             led.result("the cost windows", "SKIP",
                        "no player lived — the warmup/op/drain phases skip honestly")
@@ -639,7 +668,6 @@ words: {tail!r}",
                        "/sys/fs/bpf/zenictra absent" if not residue
                        else "the pin directory survived detach")
     finally:
-        injector.shutdown()
         if sampler is not None:
             sampler.halt()
         if sway is not None and sway.poll() is None:

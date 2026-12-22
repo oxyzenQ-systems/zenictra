@@ -25,12 +25,13 @@ os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from resource_contract import (  # noqa: E402
-    Injector,
     Ledger,
     Sample,
     find_player_pid,
     kernel_floor_ok,
     parse_kernel_release,
+    player_alive,
+    player_words,
     window_cpu_pct,
     window_rss,
 )
@@ -102,10 +103,33 @@ def main() -> int:
     check("skip verdict stays PASS and names the skip",
           line.startswith("RRC-VERDICT: PASS") and "1 honest skip" in line, line)
 
-    print("── the injector encoding " + "─" * 42, flush=True)
-    inj = Injector()
-    check("the injector starts unopened (no /dev/uinput in a sandbox)",
-          inj.fd is None)
+    print("── the liveness law " + "─" * 44, flush=True)
+    # night-cybergym-1: a dead player is a RED row with its own
+    # words, never a quiet "too few snapshots" skip — the helpers
+    # the phase boundaries gate on, pinned here.
+    check("a None pid is not alive", not player_alive(None))
+    check("a dead pid is not alive",
+          not player_alive(4000000), "/proc/4000000 must not exist")
+    self_pid = os.getpid()
+    check("the selftest's own pid is alive", player_alive(self_pid))
+    import tempfile
+    with tempfile.NamedTemporaryFile("w+b", suffix=".err", delete=False) as fh:
+        fh.write(b"the gate: off\n")
+        err_path = fh.name
+    try:
+        check("the player's words read from the capture",
+              player_words(err_path) == "the gate: off")
+        check("a missing capture answers honestly",
+              player_words("/nonexistent/zenrrc/words") == "(no captured words)")
+    finally:
+        os.unlink(err_path)
+    with tempfile.NamedTemporaryFile("w+b", suffix=".err", delete=False) as fh:
+        pass
+    try:
+        check("an empty capture names its silence",
+              player_words(err_path := fh.name) == "(silent)")
+    finally:
+        os.unlink(fh.name)
 
     print("── the player scan posture " + "─" * 40, flush=True)
     check("the player scan answers None on a clean host",

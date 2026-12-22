@@ -116,6 +116,19 @@ jobs:
             done
             echo "apt: landed on $landed"
           fi
+          # The uinput surface (night-cybergym-1, the chaos lane's
+          # own law, missing here): the runner's /dev/uinput is
+          # 0600 root:root out of the box, and the session's PLAYER
+          # (running as the regular user) dies creating its virtual
+          # devices without the grant — the RRC's first shape lost
+          # its player at spawn+2 s and measured nothing behind
+          # honest skips. The module rides the runner kernel; the
+          # node must carry the device and the session user must
+          # reach it.
+          sudo modprobe uinput 2>/dev/null || true
+          test -e /dev/uinput || sudo mknod /dev/uinput c 10 1
+          test -w /dev/uinput || sudo chmod 666 /dev/uinput
+          echo "uinput surface: $(test -e /dev/uinput && echo present)" 
 
       - name: Restore the eBPF build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin

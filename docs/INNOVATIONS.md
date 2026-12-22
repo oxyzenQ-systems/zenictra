@@ -24,6 +24,47 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cybergym-1 (2026-12-22) — the depth bore: the resource contract measured for real
+
+The owner's ask: the critical performance resource, end to end,
+precision — stable and efficient near the physics limit, not brutal.
+The bore found the opposite of a contract: the RRC lane had passed
+green since its birth while measuring NONE of its cost dimensions.
+Three defects, each named by its own evidence:
+
+1. **The injector was a broken duplicate** — a hand-rolled legacy
+   `uinput_user_dev` write with five u16s packed where the kernel's
+   struct carries four and a 4096-byte pad where the legacy write
+   demands its own exact size: every setup died with EINVAL on the
+   runner, and the sustained/burst CPU windows skipped "honestly"
+   behind it. The repair is the one-implementation law: the engine
+   now rides the proof battery's own `UinputKeyboard` (the modern
+   UI_DEV_SETUP protocol with the validated fallback), the same
+   import the supermassive battery carries.
+2. **The player died at spawn+2 s** — the runner's /dev/uinput is
+   0600 root:root, and the session's player (as the regular user)
+   died creating its virtual devices; the RRC workflow's install
+   step never carried the chaos lane's uinput grant despite its own
+   name. The grant rides now (modprobe / mknod / chmod 666), and the
+   player's XDG_CONFIG_HOME rides with the session the way the
+   battery's seat carries it (the M2 config law) — the session is
+   hermetic in its own workdir, never the engine's inherited HOME.
+3. **No liveness law** — a dead player starved the sampler, the
+   starved sampler read as "too few snapshots" SKIPs, the freeze
+   witness skipped, and the self-exit contract even passed at
+   0.01 s on the corpse. The engine now gates every phase boundary
+   on the player's own /proc liveness: a dead player is a RED row
+   carrying its captured stderr (the words it died with), and the
+   self-exit contract only counts when `off` was delivered to a
+   living player.
+
+The ceilings stay calibration-open by law: the first REAL
+idle/sustained/burst CPU and freeze-witness numbers land with this
+repair's own green run, and tightening rides the measured ledger of
+that run — never a wish. Instrument: the selftest's liveness pins
+(`player_alive`, `player_words`) + the CI session's own report
+artifact, which now carries measured cost rows instead of skips.
+
 ### night-masterzen-2 (2026-12-22/23) — the realtime estate and the compactness law
 
 The owner's ZXQ-77 ask, landed move by move (no version bump, no
