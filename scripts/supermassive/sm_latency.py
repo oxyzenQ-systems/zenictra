@@ -267,13 +267,19 @@ _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     "6.12-rt": {
         "write": (26, 12), "deliver": (-2, 30),
     },
-    # The current mainline witness's first run (2026-12-22,
-    # night-masterzen-1/2, the day's readings line in its log):
-    # write 36 us, deliver 0 us, closure 1 us (press 74, release
-    # 79, wake 58, decision 511 us publish unpinned, the
-    # fleet-swing discipline). Bands mirror the other entries'.
+    # The current mainline witness (night-cybergym-1's re-bake,
+    # 2026-12-22): the line's first run read write 36 us
+    # (night-masterzen-1/2, the day's readings line) — and the leg's
+    # calm-day shape has since settled to the plain lines' own
+    # floor: 23 us on the night-cybergym-1 push (19:08, the readings
+    # line) and 23 again on the arbiter re-run — a repeated
+    # reading, the seat's shape, not noise (26 in between, the
+    # fleet's own swing). The pin follows the repeated measured
+    # reading; the day-one 36 stays the named history. A loaded day
+    # above the band is the round-17 finding's own shape: the
+    # arbiter re-run judges it.
     "7.4": {
-        "write": (36, 12), "deliver": (0, 30),
+        "write": (23, 12), "deliver": (0, 30),
     },
 }
 
