@@ -47,15 +47,20 @@ fuzz_target!(|data: &[u8]| {
     let rows = font::glyph(c);
 
     // The domain law: the table answers exactly the ASCII letters
-    // (lowercase and uppercase alike), the ten digits, and the hash
+    // (lowercase and uppercase alike), the ten digits, the hash
     // (U+0023) — the digits joined with night-masterzen-2 (the
     // ZXQ-77 input strip paints hex colors and session names), the
     // hash with the compactness round (the hex strip types the
-    // format's own prefix, #rrggbb).
+    // format's own prefix, #rrggbb) — and the six marks with
+    // night-compact-1 (the compact sheet's own symbols: the
+    // brackets carry the [x] active mark and the [+]/[-]
+    // steppers, the colon separates a row's label from its live
+    // value, the dot writes the fade decimal).
+    let mark = matches!(c, '[' | ']' | '+' | '-' | ':' | '.');
     assert_eq!(
         rows.is_some(),
-        c.is_ascii_alphanumeric() || c == '#',
-        "glyph admission drifted from the ASCII-letter-and-digit-and-hash domain for \
+        c.is_ascii_alphanumeric() || c == '#' || mark,
+        "glyph admission drifted from the ASCII-letter-digit-hash-and-mark domain for \
          U+{raw:04X}"
     );
 

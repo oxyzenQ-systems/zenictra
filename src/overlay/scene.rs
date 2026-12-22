@@ -1268,7 +1268,8 @@ pub enum SheetAction {
 /// law, two consumers, the pill stack's own discipline).
 #[derive(Clone)]
 pub struct SheetCell {
-    /// The cell's box, panel-local → output coordinates.
+    /// The cell's box, output coordinates (panel-local fields in the
+    /// builder, absolute here).
     pub rect: (i32, i32, i32, i32),
     /// The word the cell paints ("" = a swatch: fill only).
     pub word: String,
