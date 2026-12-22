@@ -284,3 +284,94 @@ download, the rootfs staging), this record's row-A section,
 scripts/supermassive/sm_daemoncompare.py (the battery),
 scripts/supermassive/supermassive-test.py (the full-lane
 call), scripts/dev/dryrun-daemoncompare.py (the controls).
+
+## Row B — the PREEMPT_RT leg
+
+### The gap
+
+The matrix law says every kernel claim rides the KVM matrix;
+the matrix had no PREEMPT_RT line. The nanosecond-determinism
+audience (industrial control, pro-audio, robotics) runs RT
+kernels, and no input-automation competitor can claim a
+pinned RT line — the estate's own latencies on an RT scheduler
+were also unmeasured, and (the hygiene find) the uname-keyed
+tables carried FOUR separate copies of the same keying parse,
+each docstring claiming "the sm_drift keying" while each
+re-implementing it — the drift the estate's own single-source
+law (the ring.rs discipline) refuses.
+
+### The design
+
+Three moves, no product line touched:
+
+- the leg: rt-6.12, the pinned Debian trixie RT kernel
+  (linux-image-6.12.117+deb13-rt-amd64-unsigned
+  6.12.117-1, sha256
+  fc1c85a80b093f59fb5349b1f89df456c7aa19d94d4d64d85a30b8cfa48d9ada),
+  pool-pinned the permanent-URL way the bookworm 6.1 witness
+  rides. The go/no-go checks were done at PIN TIME by
+  downloading the deb and reading its own /boot/config:
+  PREEMPT_RT=y, BPF_SYSCALL=y, BPF_JIT=y, DEBUG_INFO_BTF=y,
+  FUNCTION_TRACER=y, DYNAMIC_FTRACE=y, SERIAL_8250=y,
+  INPUT_UINPUT=m — the attach, BTF, and console lanes all
+  live. The one Debian-specific shape — xz-compressed
+  modules (uinput.ko.xz) — is decompressed in the STAGING
+  lane (the runner owns the decompression, the guest stays
+  minimal; the init's insmod walk unchanged).
+- the keying: sm_drift's `_major_minor` is now the single
+  source (storm, witness, and latency import it instead of
+  re-implementing it) and RT-aware — an rt-marked release
+  keys its OWN line ('6.12-rt'), so a plain line's pins
+  never judge an RT seat and no RT pin ever judges a plain
+  one. The existing legs' keys are byte-identical to before
+  (6.6, 6.8, 7.0): the batteries' own green rows are the
+  proof.
+- the calibration shape, stated BEFORE the first run: the RT
+  leg's first run lands RED on every uname-keyed forcing row
+  (the Z5 law working as designed — a new kernel line cannot
+  land silently, witnessed live on this leg); the red rows
+  publish the readings; the pins are baked from them with
+  their provenance. A disagreeing day does not bake.
+
+### The controls (run before the push)
+
+- the keying controls (scripts/dev/dryrun-clocksource.py's
+  line-parse section, extended): '6.12.117+deb13-rt-amd64'
+  keys '6.12-rt'; '6.8.1-1015-realtime' keys '6.8-rt'; the
+  four plain shapes key unchanged; a plain line never
+  carries the suffix; garbage refused. The dry-run's verdict
+  line: `DRY-RUN: PASS (every healthy case pinned, every
+  control red)`.
+- the go/no-go checks at pin time (the deb's own config,
+  listed above) and the sha256 verified against the archive's
+  own Packages index (fc1c85a8... — the pin and the archive
+  agree).
+- the workflow's YAML validated (7 legs parse; the rt-6.12
+  pocket rides the same pin-table branch shape the 6.6 and
+  6.1 legs ride).
+
+### The honest limits
+
+- The first RT run is RED by design (the forcing rows); the
+  green state arrives when the RT line's pins are baked from
+  that run's published readings — the calibration law's own
+  sequence, recorded here before it happens.
+- The RT leg is one Debian RT build (6.12.117-1), not a
+  claim about every RT kernel; the line keying makes the
+  next RT line land as its own forcing row, never silently.
+- The battery measures the estate on RT; it does not claim
+  RT-suitability guidance for anyone else's workload.
+
+### The doc sync (this commit)
+
+docs/INNOVATIONS.md (row B), docs/RULES.md (the matrix law
+row updated, the new keying law row), docs/CREDIBILITY.md
+(claim 33), docs/KERNEL_COMPATIBILITY.md (the matrix
+paragraph), CHANGELOG.md (the [Unreleased] entry),
+.github/workflows/supermassive-e2e.yml (the header's leg
+list, the rt-6.12 matrix entry, the pin branch, the xz
+decompress), scripts/supermassive/sm_drift.py (the single
+RT-aware keying), scripts/supermassive/sm_storm.py,
+sm_witness.py, sm_latency.py (the three former copies now
+importing the one source), scripts/dev/dryrun-clocksource.py
+(the keying controls), this record's row-B section.

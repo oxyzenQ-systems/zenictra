@@ -23,6 +23,11 @@
 #     itself: the FULL battery, the floor's own live seat;
 #   - lts-6.8          (noble GA, frozen)  — the LTS-span witness,
 #     the full battery;
+#   - rt-6.12         (trixie RT pin)     — the PREEMPT_RT
+#     witness, the full battery on a pinned Debian RT kernel:
+#     the nanosecond-determinism audience's line, the one no
+#     input-automation competitor can claim pinned
+#     (night-frontier-Z10 row B);
 #   - latest           (noble head, dynamic) — the archive's head,
 #     the full battery on whatever the archive serves this week.
 #
@@ -234,6 +239,8 @@ jobs:
             pocket: lts-6.6
           - title: supermassive e2e - LTS span (the 6.8 noble GA full battery)
             pocket: lts-6.8
+          - title: supermassive e2e - the PREEMPT_RT witness (the 6.12 Debian RT full battery)
+            pocket: rt-6.12
           - title: supermassive e2e - the archive's head (the latest full battery)
             pocket: latest
     steps:
@@ -403,6 +410,22 @@ jobs:
             PIN_MURL="https://kernel.ubuntu.com/mainline/v6.6.162/amd64/linux-modules-6.6.162-0606162-generic_6.6.162-0606162.202611062058_amd64.deb"
             PIN_MSHA="8f897923673feec6dd7ea20ea0febc881d8cc71cd3986359c40522dd574a1601"
             PIN_MNAME="mainline-6.6.162-modules.deb"
+          elif [ "${{ matrix.leg.pocket }}" = "rt-6.12" ]; then
+            # The PREEMPT_RT witness (night-frontier-Z10 row B): the
+            # Debian trixie RT kernel, pool-pinned (the permanent
+            # URL shape the bookworm 6.1 witness rides). One deb
+            # carries vmlinuz and the whole module tree (Debian does
+            # not split modules out); the uinput module ships
+            # xz-compressed and the staging lane below decompresses
+            # it — the runner owns the decompression, the guest
+            # stays minimal. The go/no-go config checks (done at
+            # pin time, from the deb's own /boot/config):
+            # PREEMPT_RT=y, BPF_SYSCALL=y, BPF_JIT=y,
+            # DEBUG_INFO_BTF=y, FUNCTION_TRACER=y,
+            # DYNAMIC_FTRACE=y, SERIAL_8250=y, INPUT_UINPUT=m.
+            PIN_URL="http://deb.debian.org/debian/pool/main/l/linux/linux-image-6.12.117+deb13-rt-amd64-unsigned_6.12.117-1_amd64.deb"
+            PIN_SHA="fc1c85a80b093f59fb5349b1f89df456c7aa19d94d4d64d85a30b8cfa48d9ada"
+            PIN_NAME="trixie-6.12.117-rt-image.deb"
           fi
           if [ -n "$PIN_URL" ]; then
             ARTIFACT="/tmp/kfloor/$PIN_NAME"
@@ -512,6 +535,17 @@ jobs:
           if [ -n "$MODDIR" ]; then
             find "$(dirname "$MODDIR")" -name 'uinput.ko*' -exec cp {} /tmp/kfloor/stage/mods/ \; 2>/dev/null || true
           fi
+          # The Debian RT leg's module tree ships xz-compressed
+          # modules (uinput.ko.xz); the guest's insmod lane takes
+          # the plain .ko, so the staging lane decompresses here —
+          # the runner owns the decompression, the guest stays
+          # minimal (night-frontier-Z10 row B).
+          for ko in /tmp/kfloor/stage/mods/*.ko.xz; do
+            [ -e "$ko" ] || continue
+            xz -d -c "$ko" > "${ko%.xz}" \
+              && rm -f "$ko" \
+              || echo "note: $ko did not decompress — the init's insmod walk will name it"
+          done
           echo "staged: vmlinuz + $(find /tmp/kfloor/stage/mods -type f 2>/dev/null | wc -l) staged module(s)"
 
       - name: Restore the rootfs base tree cache

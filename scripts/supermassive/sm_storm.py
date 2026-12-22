@@ -50,6 +50,7 @@ if _PROOF_DIR not in sys.path:
 
 from pr_inject import UinputKeyboard, _letter_codes  # noqa: E402
 from pr_window import _PlayerReader  # noqa: E402
+from sm_drift import _major_minor  # noqa: E402
 from sm_env import run  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 from sm_survival import _read_dropped  # noqa: E402
@@ -147,16 +148,15 @@ def _pin_facts() -> str:
 
 
 def _kernel_line() -> str | None:
-    """The uname major.minor the knee's pin table keys on (the
-    sm_drift keying: the line, not the point release)."""
+    """The uname line the knee's pin table keys on (the
+    single sm_drift keying, RT-aware since night-frontier-Z10
+    row B: an RT kernel is its own line, so a plain line's
+    knee pins never judge an RT seat)."""
     try:
         with open("/proc/sys/kernel/osrelease", encoding="utf-8") as fh:
-            parts = fh.read().strip().split(".")
+            return _major_minor(fh.read().strip())
     except OSError:
         return None
-    if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
-        return f"{parts[0]}.{parts[1]}"
-    return None
 
 
 def _drain_floor(letters) -> tuple[int | None, float]:

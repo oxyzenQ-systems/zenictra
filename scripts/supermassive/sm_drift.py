@@ -133,12 +133,26 @@ def _read_admission(led: Ledger) -> tuple[int | None, str]:
 
 
 def _major_minor(release: str) -> str | None:
-    """'6.8.0-155-generic' -> '6.8'; None if the shape is not a
-    kernel version string."""
+    """'6.8.0-155-generic' -> '6.8'; '6.1.0-50-amd64' -> '6.1';
+    '6.12.117+deb13-rt-amd64' -> '6.12-rt'; None if the shape is
+    not a kernel version string.
+
+    An RT kernel is its OWN line (night-frontier-Z10 row B): the
+    scheduler it carries changes the latency physics a plain
+    line's pins must never judge, so the rt marker (Debian's
+    '-rt', Ubuntu's 'realtime') keys a distinct line and every
+    uname-keyed table — this one source, the single keying the
+    drift, latency, storm, witness, clocksource, and daemon
+    tables all ride — refuses to let plain-line pins judge an
+    RT seat or an RT pin judge a plain one.
+    """
     parts = release.split(".")
     if len(parts) < 2 or not parts[0].isdigit() or not parts[1].isdigit():
         return None
-    return f"{parts[0]}.{parts[1]}"
+    line = f"{parts[0]}.{parts[1]}"
+    if "-rt" in release or "realtime" in release:
+        line += "-rt"
+    return line
 
 
 def battery(led: Ledger) -> None:

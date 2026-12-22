@@ -139,6 +139,7 @@ if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
 from pr_inject import UinputKeyboard  # noqa: E402
+from sm_drift import _major_minor  # noqa: E402
 from sm_latency import _UsReader, _find_node  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 from sm_survival import _read_dropped  # noqa: E402
@@ -433,8 +434,11 @@ def _noise_floor_finding(tax: int) -> str:
 
 
 def _kernel_line(led: Ledger) -> str | None:
-    """The kernel line the pins ride (the sm_drift keying), or
-    None with the red row already named."""
+    """The kernel line the pins ride (the single sm_drift
+    keying, RT-aware since night-frontier-Z10 row B: an RT
+    kernel is its own line, so a plain line's witness pins
+    never judge an RT seat), or None with the red row already
+    named."""
     try:
         with open("/proc/sys/kernel/osrelease", encoding="utf-8") as fh:
             osrelease = fh.read().strip()
@@ -444,12 +448,7 @@ def _kernel_line(led: Ledger) -> str | None:
             f"/proc/sys/kernel/osrelease does not read: {exc}",
         )
         return None
-    parts = osrelease.split(".")
-    line = (
-        f"{parts[0]}.{parts[1]}"
-        if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit()
-        else None
-    )
+    line = _major_minor(osrelease)
     if line is None:
         led.fail_row(
             "the witness tax rows read the kernel's own uname",

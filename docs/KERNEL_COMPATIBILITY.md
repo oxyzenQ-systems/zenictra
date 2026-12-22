@@ -33,8 +33,11 @@ the unit tests over `kernel_floor_verdict`, and witnessed LIVE by
 night-independent-3's supermassive-e2e lane: the KVM micro-VM legs
 boot real below-floor kernels (5.4 focal GA, 5.15 jammy GA, 6.1
 bookworm — the superseded floor) and assert the named refusal on
-each, beside the live legs on 6.6 mainline, 6.8 noble GA, and the
-archive head.
+each, beside the live legs on 6.6 mainline, 6.8 noble GA, the
+archive head, and — since night-frontier-Z10 row B — the pinned
+Debian trixie PREEMPT_RT kernel (6.12, the nanosecond-
+determinism line, keyed as its OWN kernel line so no plain
+line's pins ever judge an RT seat).
 
 ## The status report's support row
 

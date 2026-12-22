@@ -2754,6 +2754,45 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z10, row B (2026-12-22) — the PREEMPT_RT leg
+
+The matrix law's own deepening, no product line moved (a
+matrix leg, a keying unification, and docs only):
+
+- the leg: a seventh matrix pocket, rt-6.12 — the pinned
+  Debian trixie PREEMPT_RT kernel (pool-pinned by sha256 the
+  permanent-URL way the bookworm 6.1 witness rides), carrying
+  the FULL battery. The go/no-go config checks were done at
+  pin time from the deb's own /boot/config: PREEMPT_RT=y,
+  BPF_SYSCALL=y, BPF_JIT=y, DEBUG_INFO_BTF=y,
+  FUNCTION_TRACER=y, DYNAMIC_FTRACE=y, SERIAL_8250=y,
+  INPUT_UINPUT=m. The staging lane learns Debian's one extra
+  shape: xz-compressed modules, decompressed at staging (the
+  runner owns the decompression, the guest stays minimal).
+- the keying, single-sourced and RT-aware: an RT kernel is
+  its OWN kernel line (the scheduler it carries changes the
+  latency physics a plain line's pins must never judge) —
+  the single sm_drift keying (which every uname-keyed table
+  rides; formerly four separate copies of the same parse,
+  now one source) keys the rt marker as a distinct line
+  (6.12.117+deb13-rt-amd64 -> '6.12-rt'; Ubuntu's
+  'realtime' marker keys the same way). The existing legs'
+  keys are unchanged.
+- the calibration law's own shape, stated before the first
+  run: the RT leg's first run lands RED on every uname-keyed
+  forcing row (the Z5 law — a new kernel line cannot land
+  silently, witnessed live); the red rows publish the
+  readings, and the pins are baked from them with their
+  provenance. A disagreeing day does not bake.
+- docs synced: INNOVATIONS (row B), RULES (the matrix law row
+  and the new keying law row), CREDIBILITY (claim 33), the
+  CHANGELOG's [Unreleased] section,
+  KERNEL_COMPATIBILITY's matrix paragraph, the e2e workflow's
+  leg list and staging steps, the keying controls in the
+  clocksource dry-run, and the Z10 session record's row-B
+  section.
+
+
 ### night-frontier-Z10, row A (2026-12-22) — the daemon comparison, measured
 
 The EBPF_ONLY_VS_DAEMON doc's comparative half, made countable

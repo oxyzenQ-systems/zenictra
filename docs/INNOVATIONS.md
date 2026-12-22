@@ -24,7 +24,61 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
-### night-frontier-Z10, row C (2026-12-22) — the clocksource witness
+### night-frontier-Z10, row B (2026-12-22) — the PREEMPT_RT leg
+
+The matrix law's own deepening (no product line moved, no
+verb, no flag, no version bump): "every kernel claim rides the
+KVM matrix" — and the matrix had no PREEMPT_RT line, the
+kernel family the nanosecond-determinism audience (industrial
+control, pro-audio, robotics) actually runs. Three moves:
+
+1. **The leg** — a seventh matrix pocket, `rt-6.12`: the
+   pinned Debian trixie RT kernel
+   (linux-image-6.12.117+deb13-rt-amd64-unsigned, pool-pinned
+   by sha256 the same permanent-URL way the bookworm 6.1
+   witness rides), carrying the FULL battery. The go/no-go
+   config checks were done at pin time from the deb's own
+   /boot/config: PREEMPT_RT=y, BPF_SYSCALL=y, BPF_JIT=y,
+   DEBUG_INFO_BTF=y, FUNCTION_TRACER=y, DYNAMIC_FTRACE=y,
+   SERIAL_8250=y, INPUT_UINPUT=m — the attach lane, the BTF
+   lane, and the console lane all live on the RT kernel. The
+   staging lane learns the one shape Debian carries that the
+   ubuntu pockets do not: xz-compressed modules, decompressed
+   at staging (the runner owns the decompression, the guest
+   stays minimal).
+2. **The keying, single-sourced and RT-aware** — an RT kernel
+   is its OWN kernel line: the scheduler it carries changes
+   the latency physics a plain line's pins must never judge,
+   so the single sm_drift keying (which the drift, latency,
+   storm, witness, clocksource, and daemon tables all ride —
+   previously four separate copies of the same parse, now one
+   source, the hygiene the row's own docstrings always
+   claimed) keys the rt marker (Debian's '-rt', Ubuntu's
+   'realtime') as a distinct line: 6.12.117+deb13-rt-amd64 ->
+   '6.12-rt'. The existing legs' keys are unchanged (6.6, 6.8,
+   7.0 — no behavior change, the batteries' own green rows the
+   proof).
+3. **The calibration law's own shape, stated before the first
+   run** — the RT leg's first run lands RED on every
+   uname-keyed forcing row (the Z5 law: an unpinned line is
+   red until pinned from a measured reading — a new kernel
+   line cannot land silently, witnessed live on the RT leg);
+   the red rows publish the readings, and the pins are baked
+   from them with their provenance in the same shape every
+   Z-table before it used. A disagreeing day does not bake.
+
+Instruments: the matrix leg and the staging lane
+(supermassive-e2e.yml: the rt-6.12 pocket, the pinned deb, the
+xz decompress), the single-sourced keying
+(scripts/supermassive/sm_drift.py `_major_minor`, the four
+former copies now importing it), the keying controls
+(scripts/dev/dryrun-clocksource.py's line-parse section: the
+two RT shapes keyed as their own lines, a plain line never
+carrying the suffix), and the kernel-compat doc's matrix
+paragraph. Full session record:
+[audit-night-frontier-Z10.md](audit-night-frontier-Z10.md).
+
+### night-frontier-Z10, row C (2026-12-22) — the clocksource witness (2026-12-22) — the clocksource witness
 
 The metrology gap, closed: every nanosecond pin the estate
 publishes — the Z6 propagation chain and its slice

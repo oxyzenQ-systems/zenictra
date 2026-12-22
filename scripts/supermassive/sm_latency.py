@@ -108,6 +108,7 @@ from pr_inject import (  # noqa: E402
     UinputKeyboard,
 )
 from pr_window import _PlayerReader  # noqa: E402
+from sm_drift import _major_minor  # noqa: E402
 from sm_economy import (  # noqa: E402
     _DOWN_FRAME_BYTES,
     _find_touch_fd,
@@ -1275,7 +1276,10 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
             led.fail_row("the latency trace parses", why)
             return
 
-        # The kernel line the pins ride (the sm_drift keying).
+        # The kernel line the pins ride (the single sm_drift
+        # keying, RT-aware since night-frontier-Z10 row B: an RT
+        # kernel is its own line, so a plain line's latency
+        # pins never judge an RT seat).
         osrelease = ""
         try:
             with open("/proc/sys/kernel/osrelease", encoding="utf-8") as fh:
@@ -1286,12 +1290,7 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
                 f"/proc/sys/kernel/osrelease does not read: {exc}",
             )
             return
-        parts = osrelease.split(".")
-        line = (
-            f"{parts[0]}.{parts[1]}"
-            if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit()
-            else None
-        )
+        line = _major_minor(osrelease)
         if line is None:
             led.fail_row(
                 "the latency rows read the kernel's own uname",

@@ -171,6 +171,12 @@ def line_parse_dry_run() -> None:
         ("6.8.0-155-generic", "6.8"),
         ("7.0.0-1018-aws", "7.0"),
         ("6.1.0-50-amd64", "6.1"),
+        # The RT lines key as their OWN line (night-frontier-Z10
+        # row B): Debian's '-rt' and Ubuntu's 'realtime' markers
+        # both carry the suffix, so a plain line's pins never
+        # judge an RT seat and an RT pin never judges a plain one.
+        ("6.12.117+deb13-rt-amd64", "6.12-rt"),
+        ("6.8.1-1015-realtime", "6.8-rt"),
     ]
     for release, want in cases:
         check(
@@ -181,6 +187,10 @@ def line_parse_dry_run() -> None:
     check(
         "the line parse refuses garbage",
         sm_drift._major_minor("not-a-kernel") is None,
+    )
+    check(
+        "a plain line never carries the rt suffix",
+        "-rt" not in (sm_drift._major_minor("6.8.0-155-generic") or ""),
     )
 
 
