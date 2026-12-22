@@ -14,11 +14,11 @@
 <h1 align="center">zenictra</h1>
 
 <p align="center">
-  <strong>Kernel-level macro engine for Wayland, tapped by pure eBPF, touched by one virtual touchscreen. Zero daemon. Boring and serious.</strong>
+  <strong>Kernel-level Wayland-only macro engine. Pure eBPF input tap, synthetic input injection. Zero daemon. Boring and serious.</strong>
 </p>
 
 <p align="center">
-  Macro automation for Linux on Wayland, decided in the kernel. A passive eBPF input tap hears every keystroke; a floating layer-shell field of carryable bubbles (press to select, press-and-hold to drag, a letter rebinds) turns each bound key into a touch at the bubble's center on one virtual touchscreen — every bubble its own multitouch finger (zenictra-v3S). Personal tool, not a product.
+  A passive eBPF input tap hears every keystroke; a floating layer-shell field of carryable bubbles (press to select, press-and-hold to drag, a letter rebinds) turns each bound key into a touch at the bubble's center on one virtual touchscreen — every bubble its own multitouch finger (zenictra-v3S). Personal tool, not a product.
 </p>
 
 <div align="center">

@@ -586,9 +586,9 @@ jobs:
           tag_name: ${{ needs.validate.outputs.tag }}
           name: zenictra ${{ needs.validate.outputs.tag }}
           body: |
-            zenictra ${{ needs.validate.outputs.tag }} — Kernel-level macro
-            engine for Wayland, tapped by pure eBPF, clicked by one virtual
-            pointer. Zero daemon. Boring and serious.
+            zenictra ${{ needs.validate.outputs.tag }} — Kernel-level
+            Wayland-only macro engine. Pure eBPF input tap, synthetic
+            input injection. Zero daemon. Boring and serious.
 
             Verify at least one checksum before trusting the binary, and
             the GPG signature when it is present: docs/VERIFY_RELEASE.md

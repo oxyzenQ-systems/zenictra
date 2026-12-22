@@ -49,8 +49,8 @@ fn main() {
     std::process::exit(code);
 }
 
-/// zenictra — Kernel-level macro engine for Wayland, tapped by pure
-/// eBPF, clicked by one virtual pointer. Zero daemon. Boring and
+/// zenictra — Kernel-level Wayland-only macro engine. Pure eBPF
+/// input tap, synthetic input injection. Zero daemon. Boring and
 /// serious.
 ///
 /// The `version` attribute carries the full version report (the brand
@@ -59,7 +59,7 @@ fn main() {
 #[derive(Parser)]
 #[command(
     name = "zenictra",
-    about = "Kernel-level macro engine for Wayland, tapped by pure eBPF, clicked by one virtual pointer. Zero daemon. Boring and serious.",
+    about = "Kernel-level Wayland-only macro engine. Pure eBPF input tap, synthetic input injection. Zero daemon. Boring and serious.",
     version = cli::long_version()
 )]
 struct Cli {
