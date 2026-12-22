@@ -471,3 +471,21 @@ dumper's slot numbering with its ldimm64 gaps, and the ISA's
 from-the-next-instruction offsets — and neither was guessable
 from a seatless host. The instrument did exactly what an
 instrument is for.
+
+## Row A's second dated addendum (2026-12-22) — the census's subject is the daemon, not the wrapper
+
+The first live guest round taught the spawn's own lesson: a
+sudo WRAPPER as the spawner makes the wrapper's pid — and the
+wrapper's fd table (its self-pipe, its policy files) — the
+census's subject, and the held-surface row reds on plumbing
+that is nobody's subject (the runner lane, which only prints
+the note, stayed green — the guest legs, which run the daemon
+live, red). The fix: the engine's own fork drops to the
+session user's uid/gid (Popen's user=/group=, a new session
+for clean signal semantics) and execs the witness DIRECTLY —
+proc.pid IS ydotoold, the census's subject is the daemon
+itself, its stdio the battery's own null and pipe. The same
+lesson, kept for the lane: the Verdict step now broadcasts
+every FAIL row as a job annotation — the serial log's reds
+name themselves on the public job page, and the blindness
+that cost this round its diagnosis cannot recur.

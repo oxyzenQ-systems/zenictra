@@ -343,14 +343,36 @@ def battery(led: Ledger, user: str) -> None:
             )
             return
         uid = int(out.strip())
+        rc, out = _run_gid(user)
+        if rc != 0 or not out.strip().isdigit():
+            led.fail_row(
+                "the daemon's session user resolves",
+                f"id -g {user}: rc={rc}, out={out[:80]!r}",
+            )
+            return
+        gid = int(out.strip())
 
         os.makedirs(_SOCKET_DIR, exist_ok=True)
         os.chmod(_SOCKET_DIR, 0o700)
-        os.chown(_SOCKET_DIR, uid, -1)
+        os.chown(_SOCKET_DIR, uid, gid)
+        # The spawn, the first guest round's own lesson: a sudo
+        # WRAPPER would make the wrapper's pid (and the wrapper's
+        # fd table — its self-pipe, its policy files) the census's
+        # subject, and the held-surface row would red on plumbing
+        # that is nobody's subject. The engine's own fork drops
+        # to the session user's uid/gid and execs the witness
+        # DIRECTLY (Popen's user=/group=, a new session for clean
+        # signal semantics): proc.pid IS ydotoold, the census's
+        # subject is the daemon itself, and its stdio is the
+        # battery's own nulls and pipe.
         proc = subprocess.Popen(
-            ["sudo", "-n", "-u", user, witness, "-p", _SOCKET_PATH],
+            [witness, "-p", _SOCKET_PATH],
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
+            user=uid,
+            group=gid,
+            start_new_session=True,
         )
         try:
             deadline = time.monotonic() + 8
@@ -578,6 +600,12 @@ def _estate_process_rows(ps_text: str) -> int:
         1 for row in ps_text.splitlines()
         if _ESTATE_PROC_RE.search(row)
     )
+
+
+def _run_gid(user: str) -> tuple[int, str]:
+    proc = subprocess.run(["id", "-g", user], capture_output=True,
+                          text=True, timeout=15)
+    return proc.returncode, proc.stdout + proc.stderr
 
 
 def _run_id(user: str) -> tuple[int, str]:

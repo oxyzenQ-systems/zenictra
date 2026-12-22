@@ -698,6 +698,15 @@ jobs:
           # line absent.
           grep -q '^MASS-VERDICT: PASS' vm.log
           if grep -q '^MASS-VERDICT: FAIL' vm.log; then
+            # Broadcast every FAIL row as a job annotation (the
+            # public surface): the serial log's reds name
+            # themselves on the job page, the same diagnostics
+            # law the seat-error summary line carries
+            # (night-frontier-Z10 row A's blindness lesson: the
+            # rows live behind the log wall otherwise).
+            while IFS= read -r row; do
+              echo "::error::${row}"
+            done < <(grep -E '^MASS-RESULT: .* — FAIL$' vm.log | head -20)
             echo "FAIL: a MASS-VERDICT line disagrees — the init probes gate the lane"
             exit 1
           fi
