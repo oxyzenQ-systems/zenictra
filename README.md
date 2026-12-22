@@ -36,6 +36,64 @@
   </a>
 </p>
 
+## What zenictra IS
+
+- **A kernel-level Wayland-only macro engine** — a passive eBPF tap
+  hears every keystroke; a floating layer-shell field of carryable
+  bubbles turns each bound key into a touch at the bubble's center
+  on one virtual touchscreen (every bubble its own multitouch
+  finger, zenictra-v3S) or a real injected key.
+- **Zero daemon** — the tap is pinned kernel state; the player is a
+  foreground process; nothing runs in between, because nothing
+  exists.
+- **Boring and serious** — one input path (fentry, no fallback), a
+  hand-written TOML subset (no serde), a dated ledger for every
+  claim, and a CI fleet that proves the product on real kernels
+  every push.
+- **Honest at the edges** — what the battery cannot prove, it says;
+  what the product refuses, it names.
+
+## What zenictra will NEVER be — the never-be charter
+
+zenictra's boundary is part of the product. Every row below is a
+permanent refusal, not a paused roadmap item — a contribution that
+crosses one is rejected on sight, however good its implementation.
+The fence protects the two things the tool cannot trade away: the
+kernel's trust (a passive tap that never records), and the honest
+smallness that keeps the whole source auditable in one sitting.
+
+**Never become** — identity fences, what the tool can grow into:
+
+| Refusal | The fence's reason |
+|---------|--------------------|
+| No game inside the tool — no score, no streaks, no gamification, no marketing-hype expansion | zenictra automates input for whatever the user runs it over; the tool itself is not a toy and ships no dopamine. Boring and serious is the contract. |
+| No AI/ML in any lane — no LLM, no Claude-style assistant hooks, no telemetry or data plane feeding one, no model in the input path | The kernel policy is deterministic, proven, and explainable; a model in the loop is unverifiable, and an AI data plane is a leak the tap's no-storage law forbids by construction. |
+| No telemetry, no analytics, no phone-home, no crash reporter, no update check | The tool speaks to its kernel and its terminal — nothing else. A tool that listens can be attacked; a tool that reports is a leak. |
+| No keystroke storage, no text capture, no recording of any input | The tap observes key press/release codes (letters only) and forgets them; there is no buffer to subpoena and no corpus to sell. |
+| No daemon, no background service, no always-running process | Enforcement lives in the kernel; a userspace daemon is a new failure domain, not a feature. The player runs in your foreground terminal or not at all. |
+| No bloat TUI, no GUI toolkit, no desktop integration beyond the bubbles | The layer-shell bubble field IS the product's surface; the CLI stays sharp — one curated help, no dump. |
+| No cloud account, no network listener, no IPC server | zenictra talks to its own kernel. A listener is a new attack surface a macro engine has no honest need for. |
+
+**Never expand** — scope fences, what it refuses to also be:
+
+| Refusal | The fence's reason |
+|---------|--------------------|
+| No non-Linux support, ever — no macOS, no Windows | The eBPF tap IS the product; an abstraction layer would betray it. |
+| No X11, no legacy display servers | The layer-shell protocol is the surface; X11 re-opens every aim-jump accident the architecture retired. |
+| No keylogging, no input surveillance, no "full input capture" modes | Letters only, press and release, by kernel-enforced filter. The tool cannot record text even if you ask it to. |
+| No feature families while the estate is this young | The roadmap is deliberately uncommitted (M3 names candidates, nothing promised); hype is the enemy of boring and serious. |
+
+**Never ask** — trust fences, what it demands or leaks:
+
+| Refusal | The fence's reason |
+|---------|--------------------|
+| No root beyond the documented surface (`attach`/`detach`, once per boot) | The privilege matrix is the project contract; every other verb runs as the regular user, and the hand-over hands the pins to your account. |
+| No silent state — every refusal, verdict, and failure names itself in text | A quiet failure is an unverified failure; the attach chain names the first failing probe, and the battery publishes what it cannot prove. |
+
+Cross-platform demand? The owner's answer is fixed: **"pay me or I
+go."** The Wayland-only law is not a limitation to negotiate — it is
+the product.
+
 ## Project contract
 
 The locked decisions every milestone builds against:
@@ -154,6 +212,24 @@ The locked decisions every milestone builds against:
   record, the decision log, the conversion recipe, and the
   triple-hash manifests ([IP-EVIDENCE/README.md](IP-EVIDENCE/README.md)).
 
+## Requirements
+
+The honest floor, every row enforced at attach (the refusal names
+itself):
+
+- **Linux 6.6 or newer** — the LTS floor (the night-independent-3
+  law); 6.5-and-older refuse by name, witnessed live on 5.4/5.15/6.1
+  guests every push.
+- **x86-64-v3** — the CPU baseline the release ships for; a pre-v3
+  host is refused loud by the installer.
+- **A Wayland compositor with the layer-shell protocol** (KDE is the
+  tested seat) — no X11, no legacy systems.
+- **The `/dev/uinput` write grant for your user** — the ONE
+  permission the tool asks of your account (the udev uaccess rule;
+  `zenictra setup` prints the recipe).
+- **Root, once per boot** — `sudo zenictra attach` plants the tap;
+  every other verb runs as the regular user.
+
 ## Build
 
 One-time host bootstrap (installs the dated nightly pin and
@@ -242,6 +318,7 @@ The lifecycle, once per boot then per session:
 
     sudo zenictra attach    # load the tap, pin the control plane
     zenictra status         # read-only report
+    zenictra doctor         # system health: build facts, kernel, session, tap
     zenictra on             # the bubbles go live, the keys click
     zenictra off            # close the gate (idempotent)
     sudo zenictra detach    # remove every pin
@@ -316,8 +393,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   consumed (the tap is passive by law) — on KDE that half meets
   Plasma's desktop search when no window holds focus; see the
   FAQ's KRunner answer before aiming bubbles at close buttons.
-- **Edit mode (three right-clicks on a bubble's ring, or the
-  console bubble's option menu)** — on the desktop, not a key and
+- **The set-master — the bubble-setting mode (three right-clicks on
+  a bubble's ring, or the console's option menu)** — on the desktop,
+  not a key and
   no terminal verb: F1 collided with every app that owns it (a
   browser opens its help first), so the mode left the keyboard
   (night-masterclass-5) and the terminal verb that later carried it
@@ -400,6 +478,27 @@ opacity — the overlay must not eat your eyesight. The parser is
 hand-written (the serde law): the zenictra SUBSET of TOML, and
 anything outside the subset refuses with the line number and the
 reason.
+
+## Limitations (honest)
+
+The boundary, stated once, without apology:
+
+- **Letters only.** The tap observes A-Z press/release — by
+  kernel-enforced filter, F1 included in nothing. Numbers,
+  modifiers, and F-keys are not macro material.
+- **One output.** The scene spans the default output; multi-output
+  support is an M3 candidate, not a promise.
+- **KDE is the tested seat.** The layer-shell protocol is
+  compositor-standard; the owner's real sessions run KDE, and the
+  battery's headless seat is sway. Other compositors work by
+  protocol, not by warranty.
+- **A consumer may cap simultaneous touches.** The wire holds N
+  slots; Waydroid's translation layer measured ~2 (the record:
+  [docs/audit-night-cyberblade-2.md](docs/audit-night-cyberblade-2.md)).
+  Test the target's input path before relying on more.
+- **The letter is never consumed** (the tap is passive) — on KDE a
+  focused desktop answers with KRunner; the FAQ names the shape
+  before you aim bubbles at close buttons.
 
 ## The overlay spike (task 3, the compositor problem alone)
 
@@ -565,6 +664,79 @@ janitor (lane-janitor.yml) expires an unresolved lane pull request
 after its one-day window and sweeps every lane branch no open pull
 request claims. Every lane's findings
 stay in the run log or the Security tab — never in a claim.
+
+## Contributing
+
+PRs and issues are welcome. The bar is the gate suite — build,
+test, conventions, and the script inventory are documented once in
+[CONTRIBUTING.md](CONTRIBUTING.md); project conventions live in
+[docs/RULES.md](docs/RULES.md). Contributions land under the
+[Contributor License Agreement](CLA.md) — the dual-license offer
+needs the relicensing grant, and the DCO-style `Signed-off-by:` line
+on your commits (`git commit -s`) is the acceptance. The never-be
+charter above is enforced on sight.
+
+## Security
+
+zenictra programs the kernel datapath and automates input, so
+security is part of the product. Found something? **Report it
+privately** — the policy, supported versions, and what counts as a
+vulnerability live in [SECURITY.md](SECURITY.md). The architecture's
+own guarantees: the tap observes letters only and stores nothing
+(no buffer to subpoena), the config path carries the night-masterzen-4
+walls (owner-checked, atomic writes), the syscall allowlist pins
+each verb's kernel contact as a closed set under an unfiltered
+strace, and the binary's provenance is verifiable offline
+(`zenictra sig` — exit 1 refuses).
+
+## Documentation
+
+Every doc is cataloged once in the master index,
+[docs/README.md](docs/README.md): one row per question, every doc
+named there. The load-bearing ones:
+
+- [docs/INNOVATIONS.md](docs/INNOVATIONS.md) — the innovation
+  ledger: every depth move dated, with its instrument
+- [docs/KERNEL_COMPATIBILITY.md](docs/KERNEL_COMPATIBILITY.md) — the
+  kernel floor law and the live battle-test matrix
+- [docs/FAQ.md](docs/FAQ.md) + [docs/GLOSSARY.md](docs/GLOSSARY.md)
+  — the questions answered against the source, the words defined
+- [docs/PHILOSOPHY.md](docs/PHILOSOPHY.md) + [docs/RULES.md](docs/RULES.md)
+  — the laws the estate builds against
+- [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) — release
+  verification, command by command
+- [QA.md](QA.md) — the owner Q&A record
+
+## Test results
+
+No claims without proof, and the proof is CI's own verdict, every
+push: the stable gate (`build.sh check-all`), the unit suite (211
+pins over the pure laws), the proof battery on the runner's real
+kernel (tap lifecycle, latency, pixel facts, the touch wire read
+back from evdev), the Kani whole-space model checks over the wire
+and capacity laws, the Miri UB sweep over the pure core, the fuzz
+net over the observation surfaces, the resource-contract session,
+and the supermassive chaos lanes — the whole-chaos engine plus the
+KVM kernel matrix booting REAL pinned kernels (5.4, 5.15, 6.1, 6.6,
+6.8, 6.12-RT, 7.4.0-mainline) through the full battery. The owner's
+real-machine runs are dated records with their own scope
+([docs/audit-night-cyberblade-1.md](docs/audit-night-cyberblade-1.md),
+[docs/audit-night-cyberblade-2.md](docs/audit-night-cyberblade-2.md)).
+What a lane cannot prove, its log says — a green run is a set of
+named facts, never a mood.
+
+## Release verification
+
+A downloaded binary proves itself before you run it — the commands,
+the pinned fingerprints, and the per-depth contract live in
+[docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md). `zenictra -V`
+prints the build facts and the masked signature on any machine
+(offline); `zenictra sig` recomputes the blake3 anchor and binds the
+running image to the commit's signature — the 6/6 AUTHENTIC lane is
+the maintainer-signed build, and a registry build answers TAMPERED
+honestly by design (D5 has no `.git` to verify against). The
+reproducible rebuild recipe ([scripts/release/repro-build.sh](scripts/release/repro-build.sh))
+lets an independent host rebuild the published bytes from source.
 
 ## Roadmap
 
