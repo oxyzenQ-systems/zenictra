@@ -291,3 +291,32 @@ def safe_workdir(prefix: str, for_user: str | None = None) -> str:
     base = os.path.join(home, ".zt-battery")
     os.makedirs(base, exist_ok=True)
     return tempfile.mkdtemp(prefix=prefix, dir=base)
+
+
+def plant_settings(config_dir: str, style: str = "circle") -> None:
+    """Plant the battery's own zen.toml (night-masterzen-2): the
+    fixtures' pixel rows were calibrated on the CIRCLE silhouette,
+    so the battery pins its style explicitly the way it pins bubble
+    coordinates - the shape engine's default (hexagon) stays the
+    product's law, proven by the unit pins; the battery's fixture
+    chooses the shape its own pixels were calibrated against. The
+    hash line is computed with the platform's own sha512 (the same
+    digest the product verifies)."""
+    import hashlib
+    planted = os.path.join(config_dir, "zenictra")
+    os.makedirs(planted, exist_ok=True)
+    body = (
+        "# the battery's own fixture settings\n"
+        "[zxq]\n"
+        f'style = "{style}"\n'
+        "size_px = 48\n"
+        "opacity = 0.9\n"
+        'engine = "adaptive"\n'
+        'color = "#a855f7"\n'
+    )
+    digest = hashlib.sha512(body.encode()).hexdigest()
+    text = body + f'hash = "{digest}"\n'
+    path = os.path.join(planted, "zen.toml")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.chmod(path, 0o600)

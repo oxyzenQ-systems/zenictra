@@ -92,7 +92,7 @@ from pr_inject import UinputKeyboard  # noqa: E402
 from pr_pointer import SeatPointer, SeatPointerError  # noqa: E402
 from pr_png import diff_region, read_png  # noqa: E402
 from pr_report import Ledger, Step  # noqa: E402
-from pr_tap import _run, _run_as_user, safe_workdir  # noqa: E402
+from pr_tap import _run, _run_as_user, safe_workdir, plant_settings  # noqa: E402
 from pr_window import (  # noqa: E402
     _env_user,
     _wait_display,
@@ -352,6 +352,10 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
     os.mkdir(runtime_dir)
     os.mkdir(shots)
     os.makedirs(os.path.join(config_dir, "zenictra"))
+    # The fixture's own settings: the pixel rows were calibrated on
+    # the circle silhouette (the shape engine's unit pins carry the
+    # five shapes; the battery pins its fixture's shape).
+    plant_settings(config_dir)
     config_path = os.path.join(config_dir, "zenictra", "zenictra.toml")
     with open(config_path, "w") as fh:
         fh.write(PROOF_CONFIG)

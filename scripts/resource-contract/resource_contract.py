@@ -476,13 +476,19 @@ def main() -> int:
         if display is not None and not out_of_time():
             print("── COLD " + "─" * 58, flush=True)
             t0 = time.monotonic()
+            # The player's own words are CAPTURED, never swallowed
+            # (night-masterzen-2's lesson: a refusal the battery
+            # cannot name is a red row without a reason): stderr
+            # rides the workdir, printed when the spawn dies early.
+            player_err_path = os.path.join(workdir, "player.err")
+            player_err = open(player_err_path, "w+b")
             player = subprocess.Popen(
                 ["sudo", "-n", "-u", args.user, "-E",
                  f"XDG_RUNTIME_DIR={runtime_dir}",
                  f"WAYLAND_DISPLAY={display}",
                  args.binary, "on"],
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=player_err,
             )
             deadline = t0 + 20
             while time.monotonic() < deadline:
@@ -493,7 +499,16 @@ def main() -> int:
                     break
                 time.sleep(0.05)
             cold_s = time.monotonic() - t0
-            if pid is None:
+            if pid is None and player.poll() is not None:
+                player_err.flush()
+                with open(player_err_path, "rb") as fh:
+                    tail = fh.read()[-400:].decode(errors="replace")
+                led.result(
+                    "the player cold start reaches its ready answer", "FAIL",
+                    f"the player exited rc={player.returncode} at spawn; its own \
+words: {tail!r}",
+                )
+            elif pid is None:
                 led.result("the player cold start reaches its ready answer", "FAIL",
                            "no player process within 20 s of the spawn")
             else:

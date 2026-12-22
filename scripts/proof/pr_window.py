@@ -66,7 +66,7 @@ from pr_inject import (  # noqa: E402
 from pr_png import diff_region, read_png  # noqa: E402
 from pr_pointer import SeatPointer, SeatPointerError  # noqa: E402
 from pr_report import Ledger, Step  # noqa: E402
-from pr_tap import _run, _run_as_user, safe_workdir  # noqa: E402
+from pr_tap import _run, _run_as_user, safe_workdir, plant_settings  # noqa: E402
 
 # The socket name sway is ASKED to bind (libwayland's
 # wl_display_add_socket_auto honors $WAYLAND_DISPLAY for the server

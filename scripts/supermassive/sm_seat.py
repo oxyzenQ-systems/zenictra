@@ -27,7 +27,7 @@ _PROOF_DIR = os.path.join(
 )
 if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
-from pr_tap import safe_workdir  # noqa: E402
+from pr_tap import plant_settings, safe_workdir  # noqa: E402
 
 sys.dont_write_bytecode = True
 
@@ -86,6 +86,9 @@ class Seat:
         # chowned with the workdir, torn down with it.
         self.config_dir = os.path.join(self.workdir, "config")
         os.mkdir(self.config_dir)
+        # The fixture's own settings (circle — every pixel row the
+        # supermassive engine reads was calibrated on that shape).
+        plant_settings(self.config_dir)
         subprocess.run(["chown", "-R", self.user, self.workdir], check=True, timeout=15)
         os.chmod(self.runtime_dir, 0o700)
         os.chmod(self.config_dir, 0o700)
