@@ -46,12 +46,14 @@ fuzz_target!(|data: &[u8]| {
     // The contract: Some or None, never a panic.
     let rows = font::glyph(c);
 
-    // The domain law: the table answers exactly the ASCII letters,
-    // lowercase and uppercase alike.
+    // The domain law: the table answers exactly the ASCII letters
+    // (lowercase and uppercase alike) and the ten digits — the
+    // digits joined with night-masterzen-2 (the ZXQ-77 input strip
+    // paints hex colors and session names).
     assert_eq!(
         rows.is_some(),
-        c.is_ascii_alphabetic(),
-        "glyph admission drifted from the ASCII-letter domain for U+{raw:04X}"
+        c.is_ascii_alphanumeric(),
+        "glyph admission drifted from the ASCII-letter-and-digit domain for U+{raw:04X}"
     );
 
     // The 5-bit row law: every admitted glyph's rows stay inside the

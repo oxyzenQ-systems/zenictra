@@ -104,7 +104,7 @@ from pr_inject import (  # noqa: E402
     UinputKeyboard,
 )
 from pr_report import Ledger, Step  # noqa: E402
-from pr_tap import _run, _run_as_user  # noqa: E402
+from pr_tap import _run, _run_as_user, safe_workdir  # noqa: E402
 from pr_window import (  # noqa: E402
     _env_user,
     _wait_display,
@@ -418,7 +418,9 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
             ledger.fail_row("the click battery plants the tap", f"rc={rc}: {out[:200]}")
             return
 
-        workdir = tempfile.mkdtemp(prefix="zenclick-")
+        # The workdir plants OUTSIDE the danger lanes (the ZXQ-77
+        # law): the battery's config home obeys the product's path law.
+        workdir = safe_workdir("zenclick-", handover_user)
         runtime_dir = os.path.join(workdir, "run")
         config_dir = os.path.join(workdir, "config")
         os.mkdir(runtime_dir)

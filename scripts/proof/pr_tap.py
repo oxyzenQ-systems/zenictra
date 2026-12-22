@@ -20,6 +20,7 @@ user).
 from __future__ import annotations
 
 import os
+import tempfile
 import subprocess
 import sys
 import time
@@ -268,3 +269,25 @@ def battery(ledger: Ledger, binary: str, handover_user: str) -> None:
             time.sleep(0.2)
         if cycles_ok:
             ledger.pass_row("rapid attach/detach cycles stay clean", "5 cycles, all clean")
+
+
+def safe_workdir(prefix: str, for_user: str | None = None) -> str:
+    """A battery workdir OUTSIDE the danger lanes (night-masterzen-2,
+    the ZXQ-77 OPSEC law): the product refuses a config root under
+    /tmp and its kin, so the battery's own XDG_CONFIG_HOME must obey
+    the same law -- planted under the EFFECTIVE user's home (the
+    handover user's when named, the process's HOME otherwise, root's
+    /root as the last resort -- never a shared scratch lane).
+    The caller owns the cleanup exactly as it owned mkdtemp's."""
+    import pwd
+    try:
+        home = (
+            pwd.getpwnam(for_user).pw_dir
+            if for_user
+            else (os.environ.get("HOME") or "/root")
+        )
+    except KeyError:
+        home = os.environ.get("HOME") or "/root"
+    base = os.path.join(home, ".zt-battery")
+    os.makedirs(base, exist_ok=True)
+    return tempfile.mkdtemp(prefix=prefix, dir=base)

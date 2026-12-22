@@ -20,6 +20,15 @@ import sys
 import tempfile
 import time
 
+# The proof tree's shared helpers (the cross-tree bridge the other
+# sm_* modules carry): the safe workdir law lives there.
+_PROOF_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "proof"
+)
+if _PROOF_DIR not in sys.path:
+    sys.path.insert(0, _PROOF_DIR)
+from pr_tap import safe_workdir  # noqa: E402
+
 sys.dont_write_bytecode = True
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -60,7 +69,11 @@ class Seat:
         """Bring the seat up; (runtime_dir, display) or None on a red seat."""
         if not os.path.exists(SWAY_CONF):
             raise RuntimeError(f"the sway fixture is missing: {SWAY_CONF}")
-        self.workdir = tempfile.mkdtemp(prefix="zenmass-")
+        # The workdir plants OUTSIDE the danger lanes (the ZXQ-77
+        # OPSEC law, night-masterzen-2): the config home this seat
+        # sets must obey the product's own path law — under the
+        # seat user's home, never /tmp.
+        self.workdir = safe_workdir("zenmass-", self.user)
         self.runtime_dir = os.path.join(self.workdir, "run")
         os.mkdir(self.runtime_dir)
         # The session's config home (the M2 config law: the player

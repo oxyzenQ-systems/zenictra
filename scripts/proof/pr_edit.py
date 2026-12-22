@@ -92,7 +92,7 @@ from pr_inject import UinputKeyboard  # noqa: E402
 from pr_pointer import SeatPointer, SeatPointerError  # noqa: E402
 from pr_png import diff_region, read_png  # noqa: E402
 from pr_report import Ledger, Step  # noqa: E402
-from pr_tap import _run, _run_as_user  # noqa: E402
+from pr_tap import _run, _run_as_user, safe_workdir  # noqa: E402
 from pr_window import (  # noqa: E402
     _env_user,
     _wait_display,
@@ -343,7 +343,9 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
             ledger.fail_row("the edit battery plants the tap", f"rc={rc}: {out[:200]}")
             return
 
-    workdir = tempfile.mkdtemp(prefix="zenedit-")
+    # The workdir plants OUTSIDE the danger lanes (the ZXQ-77 law):
+    # the battery's config home must obey the product's own path law.
+    workdir = safe_workdir("zenedit-", handover_user)
     runtime_dir = os.path.join(workdir, "run")
     config_dir = os.path.join(workdir, "config")
     shots = os.path.join(workdir, "shots")
