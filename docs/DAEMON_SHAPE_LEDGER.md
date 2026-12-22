@@ -80,7 +80,7 @@ session user with its socket on a private path:
   daemons — the class is named by the architecture, the number
   is the pinned artifact's.
 - The fair-workload question is named: the daemon's whole
-  raison d'etre is to exist between keystrokes; the estate's
+  whole reason to exist is to sit between keystrokes; the estate's
   whole claim is nonexistence between keystrokes; idle IS the
   comparison.
 - The runner lane carries the named note, never a verdict (a

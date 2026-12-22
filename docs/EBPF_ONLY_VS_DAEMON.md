@@ -90,7 +90,7 @@ shape at idle (the last upstream release, the revision the
 distros package — not a claim about all daemons); the source is
 the pin and the binary is derived per lane, its sha256 riding
 every row; the fair-workload question is named (the daemon's
-whole raison d'etre is to exist between keystrokes — the
+whole reason to exist is to sit between keystrokes — the
 estate's whole claim is nonexistence between keystrokes — so
 idle IS the comparison); and the runner lane carries a named
 note instead of a verdict (the comparison's seats are the

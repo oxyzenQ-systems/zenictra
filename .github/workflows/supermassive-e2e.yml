@@ -182,7 +182,8 @@ jobs:
             --connect-timeout 30 --max-time 300 \
             -o /tmp/daemonwitness/ydotool-v1.0.4.tar.gz \
             "https://github.com/ReimuNotMoe/ydotool/archive/refs/tags/v1.0.4.tar.gz"
-          echo "ba075a43aa6ead51940e892ecffa4d0b8b40c241e4e2bc4bd9bd26b61fde23bd  /tmp/daemonwitness/ydotool-v1.0.4.tar.gz" | sha256sum -c -
+          TARBALL_SHA=ba075a43aa6ead51940e892ecffa4d0b8b40c241e4e2bc4bd9bd26b61fde23bd
+          echo "${TARBALL_SHA}  /tmp/daemonwitness/ydotool-v1.0.4.tar.gz" | sha256sum -c -
           docker rm -f zenictra-witness >/dev/null 2>&1 || true
           docker run --dns 1.1.1.1 --dns 8.8.8.8 \
             --name zenictra-witness -d ubuntu:24.04 sleep infinity
@@ -193,7 +194,10 @@ jobs:
             --no-install-recommends build-essential cmake pkg-config
           docker cp /tmp/daemonwitness/ydotool-v1.0.4.tar.gz zenictra-witness:/src.tar.gz
           docker exec zenictra-witness sh -c 'mkdir /src && tar xzf /src.tar.gz -C /src'
-          docker exec zenictra-witness sh -c 'cmake -S /src/ydotool-1.0.4 -B /src/build > /dev/null && cmake --build /src/build --target ydotoold > /dev/null'
+          docker exec zenictra-witness sh -c \
+            'cmake -S /src/ydotool-1.0.4 -B /src/build > /dev/null' \
+            && docker exec zenictra-witness sh -c \
+            'cmake --build /src/build --target ydotoold > /dev/null'
           docker cp zenictra-witness:/src/build/ydotoold /tmp/daemonwitness/ydotoold
           docker rm -f zenictra-witness >/dev/null 2>&1 || true
           chmod 755 /tmp/daemonwitness/ydotoold
