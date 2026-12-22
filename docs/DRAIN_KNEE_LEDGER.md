@@ -29,6 +29,7 @@ each with its provenance:
 | 7.0 | 269 | ±15 | the green supermassive + e2e runs of 2026-12-21 (rounds 10-14, main lane): the azure runner and the head guest both read 266..270, the no-tail shape |
 | 6.8 | 268 | ±15 | the green e2e runs of 2026-12-21: the noble GA guest read 266..269 |
 | 6.6 | 269 | ±15 | the green e2e runs of 2026-12-21: the mainline guest read 269 every round |
+| 6.12-rt | 265 | ±15 | the RT leg's first run, 2026-12-22 (night-frontier-Z10 row B, the readings line): drain floor 265 keys/s, 818 letters over 3.1 s, no tail — the consumer's drain rides the userspace loop's own cost, the RT scheduler carrying it to the plain lines' floor |
 
 A kernel line absent from a non-empty table is a red row (the
 forcing law, the Z5 shape) — a new LTS cannot land silently. A

@@ -2754,6 +2754,35 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z10, row B calibration (2026-12-22) — the RT line's pins, baked from its own published record
+
+The calibration law's own sequence, witnessed whole on the
+new kernel line: the RT leg's first rounds ran red on the
+forcing rows exactly as designed, the readings lines
+published their provenance on the job page (the verdict
+lane's broadcast, the diagnostics law's newest lane), and
+the pins are baked from the published record the same day:
+
+- the drift table: 6.12-rt at 70 processed instructions (the
+  Debian RT verifier walks the same image for exactly the
+  LTS lines' cost);
+- the witness tax: 6.12-rt at 1 us, +-6 (level contrast 1,
+  far 4, drift meter 1, stability 6 — a quiet seat's shape);
+- the latency slices: write 26 us and deliver -2 us pinned
+  (the never-swung quantities; press 35, release 46, wake
+  142, decision 418 us published unpinned, the fleet-swing
+  discipline);
+- the drain knee: 6.12-rt at 265 keys/s, +-15 (no tail — the
+  consumer's drain rides the userspace loop's own cost).
+
+The living ledgers carry each pin's provenance row
+(VERIFIER_DRIFT_LEDGER, WITNESS_TAX_LEDGER,
+LATENCY_PHYSICS_LEDGER, DRAIN_KNEE_LEDGER), and the session
+record's row-B addendum carries the sequence and the honest
+plain-leg findings of the same round (the 6.6 write-cost
+swing recorded for the owner, never widened).
+
+
 ### night-frontier-Z10, row B (2026-12-22) — the PREEMPT_RT leg
 
 The matrix law's own deepening, no product line moved (a

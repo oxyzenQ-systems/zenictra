@@ -87,6 +87,13 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     "7.0": (269, 15),   # the azure runner and the head guest
     "6.8": (268, 15),   # the noble GA guest
     "6.6": (269, 15),   # the mainline guest
+    # The RT leg's first run (2026-12-22, night-frontier-Z10 row
+    # B, the readings line in its log): drain floor 265 keys/s
+    # (818 letters over 3.1 s, no tail) — the consumer's drain
+    # rides the userspace loop's own cost, the RT kernel's
+    # scheduler carrying it to the same floor the plain lines
+    # read.
+    "6.12-rt": (265, 15),
 }
 
 # The zero-drop law's own numbers, read from the tap's source of truth

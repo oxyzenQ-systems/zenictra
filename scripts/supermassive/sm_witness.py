@@ -206,6 +206,12 @@ _WITNESS_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     "6.6": {"tax": (2, 6)},
     "6.8": {"tax": (4, 6)},
     "7.0": {"tax": (0, 6)},
+    # The RT leg's first run (2026-12-22, night-frontier-Z10 row
+    # B, the readings line in its log): level contrast 1 us, far
+    # pairing 4, drift meter 1, stability 6 — a quiet seat's
+    # shape, the RT scheduler carrying the tap's presence for the
+    # same sub-resolution tax the plain lines read.
+    "6.12-rt": {"tax": (1, 6)},
 }
 
 

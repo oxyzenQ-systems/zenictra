@@ -82,6 +82,13 @@ _DRIFT_TABLE: dict[str, int] = {
     "6.6": 70,
     # 6.8.0-155 (the noble LTS span leg): 70.
     "6.8": 70,
+    # 6.12.117+deb13-rt-amd64 (the PREEMPT_RT witness leg,
+    # night-frontier-Z10 row B): the line's first run's published
+    # reading (the forcing row's own number, 2026-12-22 — the
+    # Debian RT verifier walks the same image for 70, exactly the
+    # 6.6/6.8 LTS legs' cost: the RT scheduler changes the
+    # latency physics, never the verifier's walk).
+    "6.12-rt": 70,
 }
 
 # The band half-width around each pin (see the table's comment).

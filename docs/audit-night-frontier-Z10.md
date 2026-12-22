@@ -489,3 +489,42 @@ lesson, kept for the lane: the Verdict step now broadcasts
 every FAIL row as a job annotation — the serial log's reds
 name themselves on the public job page, and the blindness
 that cost this round its diagnosis cannot recur.
+
+## Row B's dated addendum (2026-12-22) — the calibration sequence, witnessed whole
+
+The RT leg's first full rounds ran the calibration law's own
+sequence exactly as row B's design stated before the first
+run: the forcing rows red on the unpinned 6.12-rt line (a new
+kernel line cannot land silently), the readings lines
+publishing the provenance on the job page (the verdict lane's
+broadcast), and the pins baked from the published record, the
+same day:
+
+- the drift table: 70 processed instructions — the Debian RT
+  verifier walks the same image for exactly the LTS lines'
+  cost; the RT scheduler changes the latency physics, never
+  the verifier's walk;
+- the witness tax: level contrast 1 us (far 4, drift meter 1,
+  stability 6) — a quiet seat's shape, the same
+  sub-resolution tax the plain lines read, +-6 like them;
+- the latency slices: write 26 us, deliver -2 us, closure 1
+  us pinned (the never-swung quantities), press 35, release
+  46, wake 142, decision 418 us published unpinned (the
+  fleet-swing discipline; the RT wake shape stays the
+  observation it is);
+- the drain knee: 265 keys/s, no tail — the consumer's drain
+  rides the userspace loop's own cost, the RT scheduler
+  carrying it to the plain lines' floor.
+
+The round that taught the readings also named the input
+chain's Debian shape (evdev modular beside uinput — the
+staging lane stages both now) and the lane's own diagnostic
+gap (the verdict broadcast, the readings speaking first). The
+same round's plain-leg findings, recorded honestly and left
+for the owner: the 6.6 leg's frame write cost read 41..47 us
+against the pin 28 +- 12 on two consecutive pushes (the same
+row green on the pushes before and the 6.8/head legs green
+beside it — the fleet's day-shape; the Z6 law refuses a
+widened band, and a disagreeing day does not bake), and the
+head leg's witness tax read 7 us against 0 +- 6 once (a
+single swing, green the next round).

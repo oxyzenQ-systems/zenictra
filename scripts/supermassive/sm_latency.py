@@ -245,6 +245,16 @@ _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     "6.6": {
         "write": (28, 12), "deliver": (20, 30),
     },
+    # The RT leg's first run (2026-12-22, night-frontier-Z10 row
+    # B, the readings line in its log): write 26 us, deliver
+    # -2 us, closure 1 us — the same never-swung quantities the
+    # plain lines pin (press 35, release 46, wake 142, decision
+    # 418 us publish unpinned, the fleet-swing discipline; the
+    # RT scheduler's own wake shape stays the published
+    # observation it is). Bands mirror the 7.0 entry's.
+    "6.12-rt": {
+        "write": (26, 12), "deliver": (-2, 30),
+    },
 }
 
 # The closure row's labeled engineering band: the two independent
