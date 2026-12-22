@@ -5,6 +5,7 @@
 //! process exit code; `main` stays a thin dispatch.
 
 pub mod attach;
+pub mod config_setup;
 pub mod detach;
 pub mod doctor;
 pub mod help;

@@ -288,6 +288,14 @@ pub enum Commands {
     /// so release lanes and scripts gate on the verdict's exit code.
     Sig,
 
+    /// Plant a fresh settings file (zen.toml).
+    ///
+    /// The fix the tamper refusal names: a tampered, corrupt, or
+    /// missing settings file is replaced by fresh defaults,
+    /// hash-verified on the disk. A HEALTHY file refuses — an
+    /// accidental overwrite is the mistake the refusal prevents.
+    ConfigSetupNew,
+
     /// Print the system health diagnostic.
     ///
     /// The doctor's own report: the build facts (which exact

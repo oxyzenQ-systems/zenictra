@@ -27,6 +27,9 @@
 //!   device every bubble presses with (zenictra-v3S — one touch
 //!   slot per bubble, Linux MT protocol B).
 //! - [`keys`] — the evdev letter table the player renders.
+//! - [`settings`] — the ZXQ-77 settings store (zen.toml): the
+//!   realtime settings the set-master drives, hash-verified
+//!   (night-masterzen-2).
 //!
 //! The eBPF crate under ebpf/ compiles two of these modules
 //! (`ebpf::args`, `ebpf::filter`) via `#[path]` — the single-source
@@ -43,3 +46,4 @@ pub mod keys;
 pub mod mtouch;
 pub mod output;
 pub mod overlay;
+pub mod settings;

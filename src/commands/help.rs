@@ -148,6 +148,10 @@ pub(crate) fn render_reference(color: bool) -> String {
     push("      System health report: build facts, kernel verdict,".into());
     push("      session, tap. Exit 1 when any check fails.".into());
     push(String::new());
+    push(grey("  zenictra config-setup-new"));
+    push("      Plant a fresh settings file (zen.toml) when the current".into());
+    push("      one is tampered or missing; a healthy one refuses.".into());
+    push(String::new());
 
     push(brand("Global options:"));
     push(String::new());

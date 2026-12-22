@@ -413,8 +413,13 @@ fn the_default_layout_validates_and_round_trips() {
 
 #[test]
 fn path_for_prefers_xdg_and_falls_back_to_home() {
-    let xdg = path_for(Some("/tmp/xdg"), Some("/home/owner"));
-    assert_eq!(xdg, Some(PathBuf::from("/tmp/xdg/zenictra/zenictra.toml")));
+    // A SAFE redirect (not a danger lane — the ZXQ-77 OPSEC law
+    // refuses /tmp and its kin, pinned in its own test below).
+    let xdg = path_for(Some("/home/owner/xdg"), Some("/home/owner"));
+    assert_eq!(
+        xdg,
+        Some(PathBuf::from("/home/owner/xdg/zenictra/zenictra.toml"))
+    );
     let home = path_for(None, Some("/home/owner"));
     assert_eq!(
         home,
@@ -424,6 +429,37 @@ fn path_for_prefers_xdg_and_falls_back_to_home() {
     assert_eq!(empty_xdg, home, "a blank XDG falls through to HOME");
     assert_eq!(path_for(None, None), None);
     assert_eq!(path_for(None, Some("")), None);
+}
+
+#[test]
+fn the_zxq_danger_path_law_refuses_the_scratch_lanes() {
+    // night-masterzen-2, the OPSEC law: the config root (both
+    // files) never lives in a world-writable or pseudo lane. An
+    // XDG redirect into any danger lane is refused; a prefix of
+    // one ("/tmp/x") is the same lane; a safe path is honored.
+    for danger in [
+        "/tmp", "/var/tmp", "/dev", "/dev/shm", "/proc", "/sys", "/run",
+    ] {
+        assert_eq!(
+            path_for(Some(danger), Some("/home/owner")),
+            None,
+            "the danger lane itself is refused"
+        );
+        assert_eq!(
+            path_for(Some(&format!("{danger}/cfg")), Some("/home/owner")),
+            None,
+            "a path under the danger lane is the same lane — refused"
+        );
+    }
+    assert_eq!(
+        path_for(Some("/home/owner/cfg"), Some("/home/owner")),
+        Some(PathBuf::from("/home/owner/cfg/zenictra/zenictra.toml")),
+        "a safe redirect is honored"
+    );
+    // The shared root resolver answers the same law (zen.toml's
+    // own seam).
+    assert!(crate::config::config_root_for(Some("/tmp/z"), None).is_none());
+    assert!(crate::config::config_root_for(Some("/home/o/cfg"), None).is_some());
 }
 
 #[test]
@@ -528,13 +564,14 @@ fn the_path_security_law_holds() {
     use crate::config::CONFIG_FILE_MAX_BYTES;
     use std::io::Write as _;
 
-    // The XDG redirect: absolute honored, relative refused.
+    // The XDG redirect: absolute honored (a safe lane), relative
+    // refused.
     assert_eq!(
-        super::path_for(Some("/tmp/xdg-root"), Some("/home/owner"))
+        super::path_for(Some("/home/owner/xdg-root"), Some("/home/owner"))
             .unwrap()
             .to_str()
             .unwrap(),
-        "/tmp/xdg-root/zenictra/zenictra.toml"
+        "/home/owner/xdg-root/zenictra/zenictra.toml"
     );
     assert!(
         super::path_for(Some("relative/escape"), Some("/home/owner")).is_none(),

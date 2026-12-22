@@ -1,0 +1,1122 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+//! The ZXQ-77 settings store (night-masterzen-2): `zen.toml`, the
+//! realtime settings file the set-master console drives — bubble
+//! style, size, opacity, the active color and its saved slots, the
+//! ZXQ-O2 engine profile, and the named edit sessions.
+//!
+//! # The file
+//!
+//! `~/.config/zenictra/zen.toml` (XDG respected, the SAME root law
+//! the bubble config carries — including the ZXQ-77 danger-path
+//! refusal: a redirect into `/tmp` or its kin is refused named).
+//! One hand-written TOML subset, no serde (the estate's dependency
+//! law), parsed by a line scanner like the bubble config's own.
+//!
+//! # The OPSEC law
+//!
+//! The file carries a SHA-512 hash of its own bytes (everything
+//! above the final `hash = "…"` line). Every load recomputes and
+//! compares: a mismatch — tampering, corruption, a collision
+//! attempt, injected content — REFUSES TO RUN, named, with the fix
+//! (`zenictra config-setup-new` plants a fresh one, or repair the
+//! file by hand while zenictra is off). Every save the product
+//! writes re-computes the hash and re-reads the file to verify it:
+//! the settings that run are the settings that verified.
+//!
+//! While the player is alive the file (and the bubble config)
+//! ride mode 0444 — read-only, the owner's OPSEC posture: hand
+//! edits want zenictra off. Root can force a chmod past the
+//! posture — the honest statement is that the permissions are the
+//! fence and the hash is the detector, defense in depth, not a
+//! cryptographic seal against a sophisticated root attacker.
+//!
+//! # The bands
+//!
+//! style: the five shapes (hexagon the default); size 12..=64 px;
+//! opacity 0.0..=1.0 (0 = invisible, allowed); engine: the three
+//! ZXQ-O2 profiles (adaptive the default); color: `#rrggbb`; at
+//! most 10 saved color slots and 10 named sessions (a session's
+//! layout: at most 50 bubbles, the owner's 50-key law).
+
+use std::fmt;
+use std::path::{Path, PathBuf};
+
+use crate::config::{Bubble, BubbleInject, BubbleMode, Config, Rgb, atomic_write, config_root_for};
+
+/// The ZXQ-77 settings file's name inside the config root.
+const FILE_NAME: &str = "zen.toml";
+
+/// The maximum saved color slots (the owner's law: fill all ten and
+/// a new color needs one removed first).
+pub const COLOR_SLOTS_MAX: usize = 10;
+
+/// The maximum named sessions (the owner's law).
+pub const SESSION_SLOTS_MAX: usize = 10;
+
+/// The maximum characters in a session name (the sheet paints it;
+/// longer names are refused, not truncated — an honest name is a
+/// short name).
+pub const SESSION_NAME_MAX: usize = 24;
+
+/// The bubble style vocabulary (night-masterzen-2, five shapes, the
+/// hexagon the default): the set-master's style lane cycles these
+/// in declaration order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ZxqStyle {
+    /// The regular hexagon — the default shape.
+    #[default]
+    Hexagon,
+    /// The circle — the original bubble.
+    Circle,
+    /// The rounded square.
+    Rounded,
+    /// The regular octagon.
+    Octagon,
+    /// The cut-corner square, cyberpunk 45-degree — two asymmetric
+    /// corner cuts.
+    Cut,
+}
+
+impl ZxqStyle {
+    /// The file spelling.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ZxqStyle::Hexagon => "hexagon",
+            ZxqStyle::Circle => "circle",
+            ZxqStyle::Rounded => "rounded",
+            ZxqStyle::Octagon => "octagon",
+            ZxqStyle::Cut => "cut",
+        }
+    }
+
+    /// Parse the file spelling (unknown words refused, the fix
+    /// names the five).
+    pub fn parse(text: &str) -> Result<Self, String> {
+        match text {
+            "hexagon" => Ok(ZxqStyle::Hexagon),
+            "circle" => Ok(ZxqStyle::Circle),
+            "rounded" => Ok(ZxqStyle::Rounded),
+            "octagon" => Ok(ZxqStyle::Octagon),
+            "cut" => Ok(ZxqStyle::Cut),
+            _ => Err(format!(
+                "`{text}` — a style is hexagon | circle | rounded | octagon | cut"
+            )),
+        }
+    }
+
+    /// The next style in the cycle (the set-master's style pill).
+    pub fn next(self) -> Self {
+        match self {
+            ZxqStyle::Hexagon => ZxqStyle::Circle,
+            ZxqStyle::Circle => ZxqStyle::Rounded,
+            ZxqStyle::Rounded => ZxqStyle::Octagon,
+            ZxqStyle::Octagon => ZxqStyle::Cut,
+            ZxqStyle::Cut => ZxqStyle::Hexagon,
+        }
+    }
+
+    /// Every style, declaration order (the cycle's law).
+    pub const ALL: [ZxqStyle; 5] = [
+        ZxqStyle::Hexagon,
+        ZxqStyle::Circle,
+        ZxqStyle::Rounded,
+        ZxqStyle::Octagon,
+        ZxqStyle::Cut,
+    ];
+}
+
+/// The ZXQ-O2 engine profiles (night-masterzen-2): the touch lane's
+/// busy-spin budget — the tail of the precise-wait engine, the part
+/// of the click schedule the scheduler's wakeup jitter cannot touch.
+/// All three ride the same wire law (the click battery's 2 ms
+/// touch-down-to-lift bound); the profile changes how much of that
+/// budget is bought with spin (CPU) versus trusted to nanosleep.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ZxqEngine {
+    /// 200 µs spin — the shipped default, the law the battery pins.
+    #[default]
+    Adaptive,
+    /// 600 µs spin — the tighter landing under load, the gamer's
+    /// posture.
+    LowLatency,
+    /// 120 µs spin — the relaxed tail, the battery-friendly posture.
+    Balance,
+}
+
+impl ZxqEngine {
+    /// The file spelling.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ZxqEngine::Adaptive => "adaptive",
+            ZxqEngine::LowLatency => "low-latency",
+            ZxqEngine::Balance => "balance",
+        }
+    }
+
+    /// Parse the file spelling (unknown words refused, the fix
+    /// names the three).
+    pub fn parse(text: &str) -> Result<Self, String> {
+        match text {
+            "adaptive" => Ok(ZxqEngine::Adaptive),
+            "low-latency" => Ok(ZxqEngine::LowLatency),
+            "balance" => Ok(ZxqEngine::Balance),
+            _ => Err(format!(
+                "`{text}` — an engine is adaptive | low-latency | balance"
+            )),
+        }
+    }
+
+    /// The next profile in the cycle (the set-master's engine pill).
+    pub fn next(self) -> Self {
+        match self {
+            ZxqEngine::Adaptive => ZxqEngine::LowLatency,
+            ZxqEngine::LowLatency => ZxqEngine::Balance,
+            ZxqEngine::Balance => ZxqEngine::Adaptive,
+        }
+    }
+
+    /// The busy-spin tail, microseconds (the profile's whole knob).
+    pub fn spin_us(self) -> u64 {
+        match self {
+            ZxqEngine::Adaptive => 200,
+            ZxqEngine::LowLatency => 600,
+            ZxqEngine::Balance => 120,
+        }
+    }
+}
+
+/// One named edit session: a saved bubble layout under a name the
+/// owner gives it ("my pubg setup 1"). The layout serializes in the
+/// compact grammar `key x y mode inject` per bubble, `;`-separated —
+/// the same facts zenictra.toml's [[bubbles]] rows carry, one line.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Session {
+    /// The owner-given name, 1..=24 chars.
+    pub name: String,
+    /// The saved layout (0..=50 bubbles, the 50-key law).
+    pub layout: Vec<Bubble>,
+}
+
+impl Session {
+    /// Serialize the layout line.
+    pub fn layout_to_string(layout: &[Bubble]) -> String {
+        layout
+            .iter()
+            .map(|b| {
+                format!(
+                    "{} {} {} {} {}",
+                    b.key,
+                    b.x,
+                    b.y,
+                    b.mode.as_str(),
+                    b.inject.as_str()
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("; ")
+    }
+
+    /// Parse the layout line (the inverse; each bubble's grammar is
+    /// `key x y mode [inject]`, the inject defaulting to the click).
+    pub fn parse_layout(text: &str) -> Result<Vec<Bubble>, String> {
+        let mut out = Vec::new();
+        for part in text.split(';') {
+            let part = part.trim();
+            if part.is_empty() {
+                continue;
+            }
+            let fields: Vec<&str> = part.split_whitespace().collect();
+            let parse_err = |what: &str| format!("`{part}` — {what}");
+            if fields.len() < 4 || fields.len() > 5 {
+                return Err(parse_err("a layout bubble is `key x y mode [inject]`"));
+            }
+            let key = fields[0]
+                .chars()
+                .next()
+                .filter(|_| fields[0].len() == 1)
+                .ok_or_else(|| parse_err("the key is one letter a..z"))?;
+            let key = key.to_ascii_lowercase();
+            if !key.is_ascii_lowercase() {
+                return Err(parse_err("the key is one letter a..z"));
+            }
+            let x: i32 = fields[1]
+                .parse()
+                .map_err(|_| parse_err("x is a whole number of pixels"))?;
+            let y: i32 = fields[2]
+                .parse()
+                .map_err(|_| parse_err("y is a whole number of pixels"))?;
+            let mode = BubbleMode::parse(fields[3]).map_err(|e| parse_err(&e))?;
+            let inject = match fields.get(4) {
+                Some(word) => BubbleInject::parse(word).map_err(|e| parse_err(&e))?,
+                None => BubbleInject::Pointer,
+            };
+            out.push(Bubble {
+                key,
+                x,
+                y,
+                mode,
+                inject,
+            });
+        }
+        Ok(out)
+    }
+}
+
+/// The whole ZXQ-77 settings model.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Settings {
+    /// The bubble shape (the paint's own law).
+    pub style: ZxqStyle,
+    /// The bubble size, 12..=64 px.
+    pub size_px: i32,
+    /// The opacity, 0.0..=1.0 (0 = invisible, allowed).
+    pub opacity: f64,
+    /// The ZXQ-O2 engine profile.
+    pub engine: ZxqEngine,
+    /// The active color (the gradient start every bubble paints).
+    pub color: Rgb,
+    /// The saved color slots, at most 10.
+    pub colors: Vec<Rgb>,
+    /// The named sessions, at most 10.
+    pub sessions: Vec<Session>,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            style: ZxqStyle::Hexagon,
+            size_px: 48,
+            opacity: 1.0,
+            engine: ZxqEngine::Adaptive,
+            color: Rgb::parse("#a855f7").expect("the built-in default color"),
+            colors: vec![Rgb::parse("#a855f7").expect("the built-in default color")],
+            sessions: Vec::new(),
+        }
+    }
+}
+
+/// Every classified failure of the ZXQ-77 lane.
+#[derive(Debug)]
+pub enum SettingsError {
+    /// No home directory is knowable.
+    NoHome,
+    /// The settings path was refused by the path law (relative XDG,
+    /// a danger-lane redirect) — the message names the law.
+    Path(String),
+    /// The file could not be read.
+    Read { path: PathBuf, detail: String },
+    /// The file parsed into words but not into a legal settings set.
+    Parse { line: usize, detail: String },
+    /// The settings failed their own bands (the value and the fix).
+    Validate(String),
+    /// The hash does not match the bytes — tampered or corrupt.
+    Tampered { path: PathBuf, detail: &'static str },
+    /// The file could not be written.
+    Write(String),
+}
+
+impl fmt::Display for SettingsError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            SettingsError::NoHome => write!(
+                f,
+                "no home directory is knowable (HOME unset) — the settings path \
+                 cannot be built"
+            ),
+            SettingsError::Path(detail) => write!(f, "{detail}"),
+            SettingsError::Read { path, detail } => {
+                write!(f, "cannot read {}: {detail}", path.display())
+            }
+            SettingsError::Parse { line, detail } => {
+                write!(f, "{}: {detail}", ordinal(*line))
+            }
+            SettingsError::Validate(detail) => write!(f, "{detail}"),
+            SettingsError::Tampered { path, detail } => write!(
+                f,
+                "{}: {detail} — zenictra will not run on a settings file that \
+                 does not verify; repair it by hand while zenictra is off, or run \
+                 `zenictra config-setup-new` to plant a fresh one",
+                path.display()
+            ),
+            SettingsError::Write(detail) => write!(f, "cannot write the settings: {detail}"),
+        }
+    }
+}
+
+impl std::error::Error for SettingsError {}
+
+fn ordinal(line: usize) -> String {
+    format!("line {line}")
+}
+
+/// A parse refusal with its line number.
+fn err(line: usize, detail: &str) -> SettingsError {
+    SettingsError::Parse {
+        line,
+        detail: detail.to_string(),
+    }
+}
+
+impl Settings {
+    /// The settings path: the SAME config root the bubble config
+    /// lives in (one law for both files), plus `zen.toml`. The
+    /// refusal NAMES the law that refused (a relative redirect, a
+    /// danger lane, a missing HOME) — a silent refusal is an
+    /// unverified refusal.
+    pub fn path() -> Result<PathBuf, SettingsError> {
+        let xdg = std::env::var("XDG_CONFIG_HOME").ok();
+        if let Some(x) = xdg.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            if !Path::new(x).is_absolute() {
+                return Err(SettingsError::Path(format!(
+                    "XDG_CONFIG_HOME={x:?} is relative — the config root would move \
+                     with the working directory; refused"
+                )));
+            }
+            if crate::config::config_root_is_dangerous(x) {
+                return Err(SettingsError::Path(format!(
+                    "XDG_CONFIG_HOME={x:?} is a danger lane (/tmp and its kin — \
+                     world-writable scratch, planted files, symlink farms); the \
+                     config root is refused"
+                )));
+            }
+            return Ok(Path::new(x).join("zenictra").join(FILE_NAME));
+        }
+        let home = std::env::var("HOME").ok();
+        config_root_for(None, home.as_deref())
+            .map(|root| root.join(FILE_NAME))
+            .ok_or(SettingsError::NoHome)
+    }
+
+    /// Load and VERIFY. A missing file is the first-run shape: the
+    /// defaults are planted (seeded from the bubble config's legacy
+    /// [global] values where they exist) and returned. A hash
+    /// mismatch is [`SettingsError::Tampered`] — the caller refuses
+    /// to run, the whole point of the law.
+    pub fn load(config: &Config) -> Result<Self, SettingsError> {
+        let path = Self::path()?;
+        Self::load_at(&path, config)
+    }
+
+    /// The load half at an explicit path (the seam the tests use).
+    pub fn load_at(path: &Path, config: &Config) -> Result<Self, SettingsError> {
+        match read_settings_file(path) {
+            Ok(text) => {
+                let settings = Self::parse(&text, path)?;
+                settings.validate()?;
+                Ok(settings)
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                let settings = Self::seeded_from(config);
+                settings.save_at(path)?;
+                Ok(settings)
+            }
+            Err(e) => Err(SettingsError::Read {
+                path: path.to_owned(),
+                detail: e.to_string(),
+            }),
+        }
+    }
+
+    /// The first-run defaults, seeded from the legacy bubble config:
+    /// a user's existing size and opacity carry over (the settings
+    /// file OWNS them live from here on — the legacy keys in
+    /// zenictra.toml were the migration seed, never a second source).
+    fn seeded_from(config: &Config) -> Self {
+        Settings {
+            size_px: config.global.size_px,
+            opacity: config.global.opacity,
+            ..Settings::default()
+        }
+    }
+
+    /// Parse the zen.toml subset, verifying the hash line first.
+    pub fn parse(text: &str, path: &Path) -> Result<Self, SettingsError> {
+        // The hash verdict is FIRST: a file whose bytes do not verify
+        // never reaches the value parser — tampered bytes are not
+        // parsed, they are refused.
+        let hash_line = text
+            .lines()
+            .enumerate()
+            .filter(|(_, l)| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
+            .last()
+            .filter(|(_, l)| l.trim_start().starts_with("hash"))
+            .ok_or_else(|| SettingsError::Tampered {
+                path: path.to_owned(),
+                detail: "the file carries no hash line",
+            })?;
+        let line_no = hash_line.0 + 1;
+        let want = hash_line
+            .1
+            .trim_start()
+            .strip_prefix("hash")
+            .and_then(|rest| rest.trim_start().strip_prefix('='))
+            .map(|rest| rest.trim().trim_matches('"').to_ascii_lowercase())
+            .ok_or_else(|| SettingsError::Parse {
+                line: line_no,
+                detail: "the hash line is `hash = \"<sha512 hex>\"".to_string(),
+            })?;
+        let want_bytes = hex128(&want).ok_or_else(|| SettingsError::Tampered {
+            path: path.to_owned(),
+            detail: "the hash line is not a sha512 hex digest",
+        })?;
+        // The covered bytes: everything before the hash line's own
+        // first byte (the newline that closes the previous line
+        // included — the cover is every byte the file carries above
+        // the hash).
+        let cover_end = text
+            .lines()
+            .take(line_no - 1)
+            .map(|l| l.len() + 1)
+            .sum::<usize>()
+            .min(text.len());
+        let got = sha512(&text.as_bytes()[..cover_end]);
+        if got != want_bytes {
+            return Err(SettingsError::Tampered {
+                path: path.to_owned(),
+                detail: "the sha512 does not match the bytes above it",
+            });
+        }
+        Self::parse_values(text)
+    }
+
+    /// Parse the values (the hash already verified).
+    fn parse_values(text: &str) -> Result<Self, SettingsError> {
+        #[derive(PartialEq)]
+        enum Section {
+            None,
+            Zxq,
+            Color,
+            Session,
+        }
+        let mut style: Option<ZxqStyle> = None;
+        let mut size_px: Option<i32> = None;
+        let mut opacity: Option<f64> = None;
+        let mut engine: Option<ZxqEngine> = None;
+        let mut color: Option<Rgb> = None;
+        let mut colors: Vec<Rgb> = Vec::new();
+        let mut sessions: Vec<Session> = Vec::new();
+        let mut section = Section::None;
+        let mut pending_name: Option<String> = None;
+        let mut pending_layout: Option<Vec<Bubble>> = None;
+
+        for (index, raw) in text.lines().enumerate() {
+            let line_no = index + 1;
+            let line = strip_comment(raw).trim();
+            if line.is_empty() || line.starts_with("hash") {
+                continue;
+            }
+            if let Some(rest) = line.strip_prefix("[[") {
+                let name = rest
+                    .strip_suffix("]]")
+                    .ok_or_else(|| err(line_no, "an unterminated table header (missing ]])"))?;
+                close_pending_session(
+                    &mut pending_name,
+                    &mut pending_layout,
+                    &mut sessions,
+                    line_no,
+                )?;
+                section = match name.trim() {
+                    "colors" => Section::Color,
+                    "sessions" => Section::Session,
+                    other => {
+                        return Err(err(
+                            line_no,
+                            &format!(
+                                "unknown table `[[{other}]]` — the settings \
+                                      carry [zxq], [[colors]], [[sessions]]"
+                            ),
+                        ));
+                    }
+                };
+                continue;
+            }
+            if let Some(name) = line.strip_prefix('[').and_then(|r| r.strip_suffix(']')) {
+                close_pending_session(
+                    &mut pending_name,
+                    &mut pending_layout,
+                    &mut sessions,
+                    line_no,
+                )?;
+                section = match name.trim() {
+                    "zxq" => Section::Zxq,
+                    other => {
+                        return Err(err(
+                            line_no,
+                            &format!(
+                                "unknown table `[{other}]` — the settings \
+                                      carry [zxq], [[colors]], [[sessions]]"
+                            ),
+                        ));
+                    }
+                };
+                continue;
+            }
+            let (key, value) = split_assignment(line)
+                .ok_or_else(|| err(line_no, "a settings line is `key = value`"))?;
+            let value = value.trim().trim_matches('"').to_string();
+            match section {
+                Section::None => {
+                    return Err(err(line_no, "a value before any table — open [zxq] first"));
+                }
+                Section::Zxq => match key.as_str() {
+                    "style" => style = Some(ZxqStyle::parse(&value).map_err(|e| err(line_no, &e))?),
+                    "size_px" => {
+                        size_px = Some(
+                            value
+                                .parse()
+                                .map_err(|_| err(line_no, "size_px is a whole number"))?,
+                        )
+                    }
+                    "opacity" => {
+                        let v: f64 = value
+                            .parse()
+                            .map_err(|_| err(line_no, "opacity is a number 0.0..=1.0"))?;
+                        opacity = Some(v);
+                    }
+                    "engine" => {
+                        engine = Some(ZxqEngine::parse(&value).map_err(|e| err(line_no, &e))?)
+                    }
+                    "color" => {
+                        color = Some(
+                            Rgb::parse(&value).map_err(|e| err(line_no, &format!("color {e}")))?,
+                        )
+                    }
+                    other => {
+                        return Err(err(line_no, &format!("unknown key `{other}` in [zxq]")));
+                    }
+                },
+                Section::Color => {
+                    if key != "hex" {
+                        return Err(err(line_no, &format!("unknown key `{key}` in [[colors]]")));
+                    }
+                    colors
+                        .push(Rgb::parse(&value).map_err(|e| err(line_no, &format!("color {e}")))?);
+                }
+                Section::Session => match key.as_str() {
+                    "name" => {
+                        close_pending_session(
+                            &mut pending_name,
+                            &mut pending_layout,
+                            &mut sessions,
+                            line_no,
+                        )?;
+                        pending_name = Some(value);
+                    }
+                    "layout" => {
+                        pending_layout =
+                            Some(Session::parse_layout(&value).map_err(|e| err(line_no, &e))?);
+                    }
+                    other => {
+                        return Err(err(
+                            line_no,
+                            &format!("unknown key `{other}` in [[sessions]]"),
+                        ));
+                    }
+                },
+            }
+        }
+        close_pending_session(
+            &mut pending_name,
+            &mut pending_layout,
+            &mut sessions,
+            usize::MAX,
+        )?;
+        Ok(Settings {
+            style: style.unwrap_or_default(),
+            size_px: size_px.unwrap_or(48),
+            opacity: opacity.unwrap_or(1.0),
+            engine: engine.unwrap_or_default(),
+            color: color
+                .unwrap_or_else(|| Rgb::parse("#a855f7").expect("the built-in default color")),
+            colors,
+            sessions,
+        })
+    }
+
+    /// The bands (the honest validation: values outside refuse, the
+    /// message names the band and the fix).
+    pub fn validate(&self) -> Result<(), SettingsError> {
+        if !(12..=64).contains(&self.size_px) {
+            return Err(SettingsError::Validate(format!(
+                "size_px {} is outside 12..=64 — the bubble stays visible and \
+                 handleable at both ends",
+                self.size_px
+            )));
+        }
+        if !(0.0..=1.0).contains(&self.opacity) {
+            return Err(SettingsError::Validate(format!(
+                "opacity {} is outside 0.0..=1.0 — 0 is invisible (allowed), past 1 \
+                 is not a thing",
+                self.opacity
+            )));
+        }
+        if self.colors.len() > COLOR_SLOTS_MAX {
+            return Err(SettingsError::Validate(format!(
+                "{} color slots — the law is at most {COLOR_SLOTS_MAX}; remove one \
+                 before saving a new color",
+                self.colors.len()
+            )));
+        }
+        if self.sessions.len() > SESSION_SLOTS_MAX {
+            return Err(SettingsError::Validate(format!(
+                "{} sessions — the law is at most {SESSION_SLOTS_MAX}; delete one \
+                 before saving a new session",
+                self.sessions.len()
+            )));
+        }
+        for session in &self.sessions {
+            if session.name.trim().is_empty() || session.name.chars().count() > SESSION_NAME_MAX {
+                return Err(SettingsError::Validate(format!(
+                    "a session name is 1..={SESSION_NAME_MAX} chars — {:?} is not",
+                    session.name
+                )));
+            }
+            if session.layout.len() > 50 {
+                return Err(SettingsError::Validate(format!(
+                    "session {:?} carries {} bubbles — the 50-key law",
+                    session.name,
+                    session.layout.len()
+                )));
+            }
+        }
+        Ok(())
+    }
+
+    /// Serialize to the file body (with the fresh hash line — the
+    /// bytes are deterministic: same settings, same bytes).
+    pub fn to_toml(&self) -> String {
+        let mut out = String::new();
+        out.push_str("# zenictra ZXQ-77 settings (night-masterzen-2) — generated and\n");
+        out.push_str("# hash-verified. Hand edits are legal only while zenictra is\n");
+        out.push_str("# off (the file rides read-only while the player lives); every\n");
+        out.push_str("# change the product writes re-hashes the file, and a load that\n");
+        out.push_str("# does not verify refuses to run (zenictra config-setup-new\n");
+        out.push_str("# plants a fresh one).\n\n");
+        out.push_str("[zxq]\n");
+        out.push_str(&format!("style = \"{}\"\n", self.style.as_str()));
+        out.push_str(&format!("size_px = {}\n", self.size_px));
+        out.push_str(&format!("opacity = {}\n", fmt_opacity(self.opacity)));
+        out.push_str(&format!("engine = \"{}\"\n", self.engine.as_str()));
+        out.push_str(&format!("color = \"{}\"\n", self.color.to_hex()));
+        for slot in &self.colors {
+            out.push_str("\n[[colors]]\n");
+            out.push_str(&format!("hex = \"{}\"\n", slot.to_hex()));
+        }
+        for session in &self.sessions {
+            out.push_str("\n[[sessions]]\n");
+            out.push_str(&format!("name = \"{}\"\n", session.name));
+            out.push_str(&format!(
+                "layout = \"{}\"\n",
+                Session::layout_to_string(&session.layout)
+            ));
+        }
+        // The hash: over every byte above this line's own start.
+        let hash = sha512(out.as_bytes());
+        out.push_str(&format!("hash = \"{}\"\n", to_hex128(&hash)));
+        out
+    }
+
+    /// Write the settings (serialized, hashed) atomically, then
+    /// READ THE FILE BACK and verify the hash — the settings that
+    /// run are the settings that verified on the disk, not the ones
+    /// in memory (the OPSEC law's read-back).
+    pub fn save_at(&self, path: &Path) -> Result<(), SettingsError> {
+        self.validate()?;
+        let text = self.to_toml();
+        atomic_write(path, &text, 0o600)
+            .map_err(|e| SettingsError::Write(format!("{}: {e}", path.display())))?;
+        let back = read_settings_file(path).map_err(|e| {
+            SettingsError::Write(format!("{}: the read-back failed: {e}", path.display()))
+        })?;
+        Self::parse(&back, path).map_err(|e| match e {
+            // A read-back hash mismatch is a WRITE failure (the file
+            // on disk is not what we just wrote — disk corruption or
+            // a racing tamper, both the write lane's verdict).
+            tampered @ SettingsError::Tampered { .. } => SettingsError::Write(format!(
+                "{}: the read-back did not verify: {tampered}",
+                path.display()
+            )),
+            other => other,
+        })?;
+        Ok(())
+    }
+
+    /// Write to [`Settings::path`].
+    pub fn save(&self) -> Result<(), SettingsError> {
+        let path = Self::path()?;
+        self.save_at(&path)
+    }
+}
+
+/// The `zenictra config-setup-new` verb's core: plant a fresh
+/// settings file. A HEALTHY existing file refuses (accidental
+/// overwrite protection — deleting a good config by reflex is the
+/// mistake the refusal names); a tampered, broken, or missing file
+/// is exactly the state the fresh plant fixes.
+pub fn plant_fresh() -> Result<PathBuf, SettingsError> {
+    let path = Settings::path()?;
+    let fresh = Settings::default();
+    let verdict = match read_settings_file(&path) {
+        // A readable file: healthy refuses, broken plants.
+        Ok(text) => match Settings::parse(&text, &path).and_then(|s| s.validate()) {
+            Ok(()) => Err(format!(
+                "the current settings file is healthy — delete {} by hand first if \
+                 you mean to replace it",
+                path.display()
+            )),
+            Err(e) => {
+                eprintln!("zenictra: {e} — planting the fresh settings");
+                Ok(())
+            }
+        },
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => {
+            eprintln!(
+                "zenictra: {} is unreadable ({e}) — planting the fresh settings",
+                path.display()
+            );
+            Ok(())
+        }
+    };
+    match verdict {
+        Err(refusal) => {
+            eprintln!("zenictra: {refusal}");
+            Err(SettingsError::Validate(refusal))
+        }
+        Ok(()) => {
+            fresh.save_at(&path)?;
+            Ok(path)
+        }
+    }
+}
+
+/// The read-only arming (the OPSEC posture): chmod 0444 the settings
+/// file AND the bubble config — while the player lives, the config
+/// plane is read-only for every user (root can force past a chmod;
+/// the hash is the detector, this is the fence). Best-effort by
+/// design: a mode the filesystem refuses (a read-only mount, a
+/// foreign-owned file the load already refused) prints and plays on.
+pub fn arm_readonly() {
+    let paths = [Settings::path().ok(), Config::path().ok()];
+    for path in paths.into_iter().flatten() {
+        set_mode(&path, 0o444);
+    }
+}
+
+/// The disarm (the player's exit lane): restore 0600 so the owner
+/// can hand-edit with zenictra off — the law's own lane.
+pub fn disarm_readonly() {
+    let paths = [Settings::path().ok(), Config::path().ok()];
+    for path in paths.into_iter().flatten() {
+        set_mode(&path, 0o600);
+    }
+}
+
+/// One chmod, honestly reported on failure.
+fn set_mode(path: &Path, mode: u32) {
+    use std::os::unix::fs::PermissionsExt;
+    match std::fs::metadata(path) {
+        Ok(md) => {
+            let mut perms = md.permissions();
+            perms.set_mode(mode);
+            if let Err(e) = std::fs::set_permissions(path, perms) {
+                eprintln!(
+                    "zenictra: could not set mode {mode:o} on {} ({e}) — the hash \
+                     verification stays the tamper detector",
+                    path.display()
+                );
+            }
+        }
+        Err(_) => {
+            // A file that does not exist is not armed; the plant or
+            // the first run owns it.
+        }
+    }
+}
+
+/// Close the pending [[sessions]] entry (both name and layout are
+/// required — half a session is an honest mistake, refused).
+fn close_pending_session(
+    pending_name: &mut Option<String>,
+    pending_layout: &mut Option<Vec<Bubble>>,
+    sessions: &mut Vec<Session>,
+    line: usize,
+) -> Result<(), SettingsError> {
+    let Some(name) = pending_name.take() else {
+        *pending_layout = None;
+        return Ok(());
+    };
+    let Some(layout) = pending_layout.take() else {
+        return Err(err(
+            line,
+            &format!("session {name:?} carries no layout — both `name` and `layout` are required"),
+        ));
+    };
+    sessions.push(Session { name, layout });
+    Ok(())
+}
+
+/// `key = "value"` / `key = value` splitter (no escapes — the values
+/// are plain words and hex).
+fn split_assignment(line: &str) -> Option<(String, String)> {
+    let eq = line.find('=')?;
+    let key = line[..eq].trim().to_string();
+    let value = line[eq + 1..].trim().to_string();
+    if key.is_empty() {
+        return None;
+    }
+    Some((key, value))
+}
+
+/// The comment stripper (a `#` outside a quoted value ends the line).
+fn strip_comment(raw: &str) -> &str {
+    let mut in_quotes = false;
+    for (i, c) in raw.char_indices() {
+        match c {
+            '"' => in_quotes = !in_quotes,
+            '#' if !in_quotes => return &raw[..i],
+            _ => {}
+        }
+    }
+    raw
+}
+
+/// The opacity's stable file form (always one decimal place — the
+/// bytes are deterministic for the same value).
+fn fmt_opacity(v: f64) -> String {
+    format!("{v:.1}")
+}
+
+/// The read lane: the same path-security read the bubble config
+/// carries (owner-checked, size-capped — a shared helper would be
+/// its own refactor; the settings file is capped tighter: 64 KiB
+/// covers ten sessions of fifty bubbles with headroom).
+const SETTINGS_FILE_MAX_BYTES: u64 = 64 << 10;
+
+fn read_settings_file(path: &Path) -> std::io::Result<String> {
+    if let Ok(md) = std::fs::metadata(path) {
+        use std::os::unix::fs::MetadataExt;
+        let euid = nix::unistd::geteuid().as_raw();
+        if md.uid() != euid {
+            return Err(std::io::Error::other(format!(
+                "owned by uid {} — this process runs as {euid}; a settings file \
+                 someone else owns is a planted file",
+                md.uid()
+            )));
+        }
+        if md.mode() & 0o022 != 0 {
+            return Err(std::io::Error::other(
+                "group- or world-writable — chmod the file down (go-w)",
+            ));
+        }
+    }
+    let file = std::fs::File::open(path)?;
+    let mut buf = String::new();
+    {
+        use std::io::Read;
+        file.take(SETTINGS_FILE_MAX_BYTES + 1)
+            .read_to_string(&mut buf)?;
+    }
+    if buf.len() as u64 > SETTINGS_FILE_MAX_BYTES {
+        return Err(std::io::Error::other(
+            "the settings file exceeds the 64 KiB cap",
+        ));
+    }
+    Ok(buf)
+}
+
+/// Parse 128 hex chars into 64 bytes.
+fn hex128(text: &str) -> Option<[u8; 64]> {
+    if text.len() != 128 || !text.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let mut out = [0u8; 64];
+    for (i, byte) in out.iter_mut().enumerate() {
+        let hi = (text.as_bytes()[i * 2] as char).to_digit(16)? as u8;
+        let lo = (text.as_bytes()[i * 2 + 1] as char).to_digit(16)? as u8;
+        *byte = (hi << 4) | lo;
+    }
+    Some(out)
+}
+
+/// 64 bytes into 128 lowercase hex chars.
+fn to_hex128(bytes: &[u8; 64]) -> String {
+    let mut out = String::with_capacity(128);
+    for b in bytes {
+        out.push_str(&format!("{b:02x}"));
+    }
+    out
+}
+
+// ── SHA-512 (the house-rolled hash, no crate) ────────────────────────
+//
+// The standard FIPS 180-4 construction, pure Rust, no unsafe: the
+// 80-round compression over 1024-bit blocks with the message
+// schedule and the Ch/Maj combiners. The unit pins hold it against
+// coreutils sha512sum's own answers ("" and "abc" and a multi-block
+// payload) — a wrong constant fails the pin, not a user.
+
+/// SHA-512 of the bytes (the 64-byte digest).
+pub(crate) fn sha512(data: &[u8]) -> [u8; 64] {
+    const K: [u64; 80] = [
+        0x428a2f98d728ae22,
+        0x7137449123ef65cd,
+        0xb5c0fbcfec4d3b2f,
+        0xe9b5dba58189dbbc,
+        0x3956c25bf348b538,
+        0x59f111f1b605d019,
+        0x923f82a4af194f9b,
+        0xab1c5ed5da6d8118,
+        0xd807aa98a3030242,
+        0x12835b0145706fbe,
+        0x243185be4ee4b28c,
+        0x550c7dc3d5ffb4e2,
+        0x72be5d74f27b896f,
+        0x80deb1fe3b1696b1,
+        0x9bdc06a725c71235,
+        0xc19bf174cf692694,
+        0xe49b69c19ef14ad2,
+        0xefbe4786384f25e3,
+        0x0fc19dc68b8cd5b5,
+        0x240ca1cc77ac9c65,
+        0x2de92c6f592b0275,
+        0x4a7484aa6ea6e483,
+        0x5cb0a9dcbd41fbd4,
+        0x76f988da831153b5,
+        0x983e5152ee66dfab,
+        0xa831c66d2db43210,
+        0xb00327c898fb213f,
+        0xbf597fc7beef0ee4,
+        0xc6e00bf33da88fc2,
+        0xd5a79147930aa725,
+        0x06ca6351e003826f,
+        0x142929670a0e6e70,
+        0x27b70a8546d22ffc,
+        0x2e1b21385c26c926,
+        0x4d2c6dfc5ac42aed,
+        0x53380d139d95b3df,
+        0x650a73548baf63de,
+        0x766a0abb3c77b2a8,
+        0x81c2c92e47edaee6,
+        0x92722c851482353b,
+        0xa2bfe8a14cf10364,
+        0xa81a664bbc423001,
+        0xc24b8b70d0f89791,
+        0xc76c51a30654be30,
+        0xd192e819d6ef5218,
+        0xd69906245565a910,
+        0xf40e35855771202a,
+        0x106aa07032bbd1b8,
+        0x19a4c116b8d2d0c8,
+        0x1e376c085141ab53,
+        0x2748774cdf8eeb99,
+        0x34b0bcb5e19b48a8,
+        0x391c0cb3c5c95a63,
+        0x4ed8aa4ae3418acb,
+        0x5b9cca4f7763e373,
+        0x682e6ff3d6b2b8a3,
+        0x748f82ee5defb2fc,
+        0x78a5636f43172f60,
+        0x84c87814a1f0ab72,
+        0x8cc702081a6439ec,
+        0x90befffa23631e28,
+        0xa4506cebde82bde9,
+        0xbef9a3f7b2c67915,
+        0xc67178f2e372532b,
+        0xca273eceea26619c,
+        0xd186b8c721c0c207,
+        0xeada7dd6cde0eb1e,
+        0xf57d4f7fee6ed178,
+        0x06f067aa72176fba,
+        0x0a637dc5a2c898a6,
+        0x113f9804bef90dae,
+        0x1b710b35131c471b,
+        0x28db77f523047d84,
+        0x32caab7b40c72493,
+        0x3c9ebe0a15c9bebc,
+        0x431d67c49c100d4c,
+        0x4cc5d4becb3e42b6,
+        0x597f299cfc657e2a,
+        0x5fcb6fab3ad6faec,
+        0x6c44198c4a475817,
+    ];
+    let mut h: [u64; 8] = [
+        0x6a09e667f3bcc908,
+        0xbb67ae8584caa73b,
+        0x3c6ef372fe94f82b,
+        0xa54ff53a5f1d36f1,
+        0x510e527fade682d1,
+        0x9b05688c2b3e6c1f,
+        0x1f83d9abfb41bd6b,
+        0x5be0cd19137e2179,
+    ];
+
+    // The padding: 0x80, zeros, and the 128-bit big-endian bit
+    // length — the message is a multiple of 1024 bits after it.
+    let bit_len = (data.len() as u128) * 8;
+    let mut padded = Vec::with_capacity(data.len() + 145);
+    padded.extend_from_slice(data);
+    padded.push(0x80);
+    while padded.len() % 128 != 112 {
+        padded.push(0);
+    }
+    padded.extend_from_slice(&bit_len.to_be_bytes());
+
+    for block in padded.as_chunks::<128>().0 {
+        let mut w = [0u64; 80];
+        for (i, word) in w.iter_mut().enumerate().take(16) {
+            let mut buf = [0u8; 8];
+            buf.copy_from_slice(&block[i * 8..i * 8 + 8]);
+            *word = u64::from_be_bytes(buf);
+        }
+        for i in 16..80 {
+            let s0 = w[i - 15].rotate_right(1) ^ w[i - 15].rotate_right(8) ^ (w[i - 15] >> 7);
+            let s1 = w[i - 2].rotate_right(19) ^ w[i - 2].rotate_right(61) ^ (w[i - 2] >> 6);
+            w[i] = w[i - 16]
+                .wrapping_add(s0)
+                .wrapping_add(w[i - 7])
+                .wrapping_add(s1);
+        }
+        let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut hh] = h;
+        for i in 0..80 {
+            let s1 = e.rotate_right(14) ^ e.rotate_right(18) ^ e.rotate_right(41);
+            let ch = (e & f) ^ (!e & g);
+            let temp1 = hh
+                .wrapping_add(s1)
+                .wrapping_add(ch)
+                .wrapping_add(K[i])
+                .wrapping_add(w[i]);
+            let s0 = a.rotate_right(28) ^ a.rotate_right(34) ^ a.rotate_right(39);
+            let maj = (a & b) ^ (a & c) ^ (b & c);
+            let temp2 = s0.wrapping_add(maj);
+            hh = g;
+            g = f;
+            f = e;
+            e = d.wrapping_add(temp1);
+            d = c;
+            c = b;
+            b = a;
+            a = temp1.wrapping_add(temp2);
+        }
+        h[0] = h[0].wrapping_add(a);
+        h[1] = h[1].wrapping_add(b);
+        h[2] = h[2].wrapping_add(c);
+        h[3] = h[3].wrapping_add(d);
+        h[4] = h[4].wrapping_add(e);
+        h[5] = h[5].wrapping_add(f);
+        h[6] = h[6].wrapping_add(g);
+        h[7] = h[7].wrapping_add(hh);
+    }
+
+    let mut out = [0u8; 64];
+    for (i, word) in h.iter().enumerate() {
+        out[i * 8..i * 8 + 8].copy_from_slice(&word.to_be_bytes());
+    }
+    out
+}
+
+#[cfg(test)]
+#[path = "../test/settings_tests.rs"]
+mod tests;

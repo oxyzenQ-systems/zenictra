@@ -72,6 +72,7 @@ fn main() {
             zenictra::commands::sig::cmd_sig();
             0
         }
+        Some(Commands::ConfigSetupNew) => zenictra::commands::config_setup::run(),
         Some(Commands::Doctor) => zenictra::commands::doctor::run(),
         // The bare invocation answers with the reference (the same
         // surface `--help` prints) — never a clap error dump.

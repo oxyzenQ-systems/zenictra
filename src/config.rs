@@ -778,65 +778,14 @@ impl Config {
                 .map_err(|e| ConfigError::Write(format!("{}: {e}", parent.display())))?;
         }
         let text = self.to_toml();
-        let pid = std::process::id();
-        let tmp_path = parent.unwrap_or_else(|| Path::new(".")).join(format!(
-            "{}.tmp.{pid}",
-            path.file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or("zenictra.toml")
-        ));
-        let mut tmp_file = match std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&tmp_path)
-        {
-            Ok(file) => file,
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
-                // A stale temp (a crashed run, the pid recycled):
-                // unlink — the LINK, never its target — and retry
-                // the exclusive create once.
-                let _ = std::fs::remove_file(&tmp_path);
-                std::fs::OpenOptions::new()
-                    .write(true)
-                    .create_new(true)
-                    .open(&tmp_path)
-                    .map_err(|e| ConfigError::Write(format!("{}: {e}", tmp_path.display())))?
-            }
-            Err(e) => return Err(ConfigError::Write(format!("{}: {e}", tmp_path.display()))),
-        };
-        // The mode is EXPLICIT, never the umask's accident (round
-        // 1's catch: a runner with umask 002 left the saved config
-        // group-writable, and the very next load refused it as a
-        // planted file — the product's own save must obey its own
-        // law). 0600: the config belongs to the user alone.
-        {
-            use std::os::unix::fs::PermissionsExt;
-            let mut perms = tmp_file
-                .metadata()
-                .map_err(|e| ConfigError::Write(format!("{}: {e}", tmp_path.display())))?
-                .permissions();
-            perms.set_mode(0o600);
-            tmp_file
-                .set_permissions(perms)
-                .map_err(|e| ConfigError::Write(format!("{}: {e}", tmp_path.display())))?;
-        }
-        let outcome: std::io::Result<()> = (|| {
-            use std::io::Write;
-            tmp_file.write_all(text.as_bytes())?;
-            // fsync the SAME handle the write rode (opening the
-            // path again would race the entry). A failed sync still
-            // lets the rename proceed — the data is in the page
-            // cache; only the rename's own failure fails the save.
-            let _ = tmp_file.sync_all();
-            drop(tmp_file);
-            std::fs::rename(&tmp_path, path)
-        })();
-        if outcome.is_err() {
-            // Best-effort cleanup: a failed save never strands a
-            // temp file in the config directory.
-            let _ = std::fs::remove_file(&tmp_path);
-        }
-        outcome.map_err(|e| ConfigError::Write(format!("{}: {e}", path.display())))
+        // 0600: the config belongs to the user alone. The mode is
+        // EXPLICIT inside the writer, never the umask's accident
+        // (round 1's catch: a runner with umask 002 left the saved
+        // config group-writable, and the very next load refused it
+        // as a planted file — the product's own save must obey its
+        // own law).
+        atomic_write(path, &text, 0o600)
+            .map_err(|e| ConfigError::Write(format!("{}: {e}", path.display())))
     }
 
     /// The default layout — the movement square the first run
@@ -965,6 +914,75 @@ impl Config {
     }
 }
 
+/// The estate's ONE atomic writer (night-masterzen-4's cosmostrix
+/// pattern, shared by every config-plane file since
+/// night-masterzen-2): the text lands in a temp file created with
+/// O_EXCL (a planted symlink at the predictable temp name is never
+/// written through — create_new refuses to follow a pre-existing
+/// entry), is fsynced, and is renamed into place. POSIX `rename(2)`
+/// is atomic: a reader — or a crash — sees either the old file or
+/// the new one, never a torn one. A stale temp from a crashed run
+/// whose pid was recycled is unlinked (unlink drops the link
+/// itself, it never follows it) and the create is retried exactly
+/// once; a failed write cleans its own temp up. The final mode is
+/// the caller's law, set on the temp BEFORE the rename (the config
+/// plane's own 0600; the armed read-only posture's 0444 — the
+/// rename swaps the entry, the mode rides the inode).
+pub(crate) fn atomic_write(path: &Path, text: &str, mode: u32) -> std::io::Result<()> {
+    let parent = path.parent().filter(|p| !p.as_os_str().is_empty());
+    if let Some(parent) = parent {
+        std::fs::create_dir_all(parent)?;
+    }
+    let pid = std::process::id();
+    let tmp_path = parent.unwrap_or_else(|| Path::new(".")).join(format!(
+        "{}.tmp.{pid}",
+        path.file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("zenictra.toml")
+    ));
+    let mut tmp_file = match std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&tmp_path)
+    {
+        Ok(file) => file,
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+            // A stale temp (a crashed run, the pid recycled): unlink
+            // — the LINK, never its target — and retry the exclusive
+            // create once.
+            let _ = std::fs::remove_file(&tmp_path);
+            std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&tmp_path)?
+        }
+        Err(e) => return Err(e),
+    };
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut perms = tmp_file.metadata()?.permissions();
+        perms.set_mode(mode);
+        tmp_file.set_permissions(perms)?;
+    }
+    let outcome: std::io::Result<()> = (|| {
+        use std::io::Write;
+        tmp_file.write_all(text.as_bytes())?;
+        // fsync the SAME handle the write rode (opening the path
+        // again would race the entry). A failed sync still lets the
+        // rename proceed — the data is in the page cache; only the
+        // rename's own failure fails the save.
+        let _ = tmp_file.sync_all();
+        drop(tmp_file);
+        std::fs::rename(&tmp_path, path)
+    })();
+    if outcome.is_err() {
+        // Best-effort cleanup: a failed save never strands a temp
+        // file in the config directory.
+        let _ = std::fs::remove_file(&tmp_path);
+    }
+    outcome
+}
+
 /// The pure path builder behind [`Config::path`]: XDG wins, HOME is
 /// the fallback, neither means no path.
 /// The config file's hard size cap (night-masterzen-4, the
@@ -1030,6 +1048,13 @@ fn path_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf> {
         if !Path::new(xdg).is_absolute() {
             return None;
         }
+        // The ZXQ-77 OPSEC law (night-masterzen-2): the config root
+        // must not live in a world-writable danger lane — /tmp and
+        // its kin are where planted files and symlink farms live.
+        // The redirect is refused, named.
+        if config_root_is_dangerous(xdg) {
+            return None;
+        }
         return Some(Path::new(xdg).join("zenictra").join("zenictra.toml"));
     }
     home.map(str::trim).filter(|s| !s.is_empty()).map(|home| {
@@ -1038,6 +1063,30 @@ fn path_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf> {
             .join("zenictra")
             .join("zenictra.toml")
     })
+}
+
+/// The ZXQ-77 danger-path table (night-masterzen-2, the OPSEC law):
+/// the config root (both files — zenictra.toml and zen.toml) must
+/// never live in a shared scratch lane. `/tmp` and `/var/tmp` are
+/// world-writable by design (planted files, symlink farms);
+/// `/dev/shm` is the same shape; `/dev`, `/proc`, `/sys`, and
+/// `/run` are kernel/pseudo filesystems. The HOME fallback
+/// (~/.config) never hits this table; only an XDG redirect can.
+pub(crate) fn config_root_is_dangerous(xdg: &str) -> bool {
+    const DANGER: &[&str] = &[
+        "/tmp", "/var/tmp", "/dev", "/dev/shm", "/proc", "/sys", "/run",
+    ];
+    DANGER
+        .iter()
+        .any(|d| xdg == *d || xdg.starts_with(&format!("{d}/")))
+}
+
+/// The config ROOT directory (the ZXQ-77 OPSEC law's shared
+/// resolver): the same XDG/HOME rule [`path_for`] carries, minus the
+/// file name — the settings store (zen.toml) resolves against the
+/// SAME root the bubble config does, one law for both files.
+pub(crate) fn config_root_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf> {
+    path_for(xdg, home).and_then(|p| p.parent().map(Path::to_path_buf))
 }
 
 /// The default colors are compile-time constants the parser and the
