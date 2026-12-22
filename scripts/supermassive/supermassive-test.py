@@ -16,9 +16,12 @@ Python engine, two lanes.
   --full     --binary PATH      the root lane (the runner job and the
                                 micro-VM's init both call this): the
                                 whole chaos — env probes, the
-                                lifecycle journey with every refusal
-                                shape named, one shared headless sway
-                                seat, the tap metrics (26 letters,
+                                clocksource witness (the seat's ruler
+                                named and floored before any nanosecond
+                                pin rides it, night-frontier-Z10 row
+                                C), the lifecycle journey with every
+                                refusal shape named, one shared headless
+                                sway seat, the tap metrics (26 letters,
                                 latency percentiles), the syscall
                                 economy of one touch lifecycle (the
                                 strace instrument, night-frontier-Z2),
@@ -85,6 +88,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sm_allowlist import battery as allowlist_battery  # noqa: E402
 from sm_btf import battery as btf_battery  # noqa: E402
 from sm_bubble import battery as bubble_battery  # noqa: E402
+from sm_clocksource import battery as clocksource_battery  # noqa: E402
 from sm_crash import battery as crash_battery  # noqa: E402
 from sm_drift import battery as drift_battery  # noqa: E402
 from sm_economy import battery as economy_battery  # noqa: E402
@@ -327,6 +331,15 @@ def full(binary: str, user: str) -> int:
 
     _env_probes(ledger)
     _ensure_user(ledger, user)
+
+    # The clocksource witness (night-frontier-Z10 row C): the seat's
+    # ruler named and floored BEFORE any measurement rides it — every
+    # nanosecond pin below (Z6's propagation chain, Z7's drain floor,
+    # Z9's witness tax) publishes on this clock, and a seat that
+    # changed it silently keeps every row green while every reading
+    # changes meaning. Two /sys reads and a bounded userspace sample
+    # loop; no product line moves.
+    clocksource_battery(ledger)
 
     # The uinput grant (the M2 injection lane's one permission): on
     # the owner's desktop this is the documented `uinput` group

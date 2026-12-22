@@ -24,6 +24,59 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z10, row C (2026-12-22) — the clocksource witness
+
+The metrology gap, closed: every nanosecond pin the estate
+publishes — the Z6 propagation chain and its slice
+decomposition, the Z7 drain floor, the Z9 witness tax — rides
+the seat's clocksource, and until this row no instrument named
+WHICH ruler the seat carried (tsc, hpet, kvm-clock, ...) or
+measured that ruler's own floor. A seat that silently falls
+back from tsc to hpet or to refined-jiffies keeps every
+existing row green while every nanosecond reading changes
+meaning. The instrument that guards the instruments, one row
+deep (no product line moved, no verb, no flag, no version
+bump):
+
+1. **The name row** — the seat's current clocksource read from
+   the kernel's own sysfs naming, pinned per kernel line as an
+   ALLOWED SET (the fleet's honest rulers for that line; a set,
+   not one name — a runner generation may legitimately carry
+   more than one). A reading outside the set is RED: the ruler
+   changed, and every pin the push published rode it, named the
+   push it moved. The table ships calibration-open (the Z6
+   law): the first green run's readings are the pins; an
+   unpinned line while the table carries others is the forcing
+   row's own red (the Z5 law).
+2. **The floor row** — the ruler's empirical granularity: the
+   minimal nonzero successive CLOCK_MONOTONIC delta over a
+   bounded sample loop (200k reads or 0.5 s, whichever lands
+   first; the zero deltas skipped by design — two reads inside
+   one tick do not name the tick). clock_gettime's
+   CLOCK_MONOTONIC is the userspace face of the same timekeeping
+   clocksource the kernel's ktime_get stamps ride — the honest
+   proxy, named. Published every push; RED above a labeled
+   engineering ceiling of 100 us, the coarse-clocksource
+   disaster (refined-jiffies territory, where every nanosecond
+   claim on the seat is a lie).
+3. **The offering row** (a note, never counted) — the
+   environment's available_clocksource menu, observed.
+
+The seat: the full lane on every leg, called BEFORE any
+measurement it guards — the ruler is named first, then the
+pins that ride it. Instruments: the battery
+(scripts/supermassive/sm_clocksource.py, riding the supermassive
+full lane), the local dry-run's controls
+(scripts/dev/dryrun-clocksource.py: the changed ruler caught
+RED through the real judge and through the module's own table,
+the refined-jiffies floor caught RED past the ceiling while
+tsc-shaped and hpet-shaped floors pass — the ceiling owns the
+disaster, the name row owns hpet's honesty — and the sampler
+itself run live, pure userspace, proven nonempty on a healthy
+host), and the living ledger
+([CLOCKSOURCE_LEDGER.md](CLOCKSOURCE_LEDGER.md)). Full session
+record: [audit-night-frontier-Z10.md](audit-night-frontier-Z10.md).
+
 ### night-frontier-Z9 (2026-12-21) — the witness tax pass
 
 The tap's passivity as physics, the estate's one licensing

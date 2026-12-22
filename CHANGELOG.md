@@ -2754,6 +2754,45 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z10, row C (2026-12-22) — the clocksource witness
+
+The metrology gap closed, no product line moved (a battery, a
+dry-run, and a living ledger only):
+
+- the instrument that guards the instruments — every nanosecond
+  pin the estate publishes (the Z6 propagation chain, the Z7
+  drain floor, the Z9 witness tax) rides the seat's clocksource,
+  and no instrument named WHICH ruler carried it or measured
+  that ruler's floor: a seat that silently falls back from tsc
+  to hpet or to refined-jiffies keeps every row green while
+  every reading changes meaning.
+- the name row: current_clocksource read from the kernel's own
+  sysfs, pinned per kernel line as an ALLOWED SET (the fleet's
+  honest rulers; a set, not one name — a runner generation may
+  carry more than one); a ruler outside the set is red the push
+  it lands; the table ships calibration-open (the first green
+  run's readings are the pins), and an unpinned line while
+  others are pinned is the forcing row's red (the Z5 law).
+- the floor row: the minimal nonzero successive CLOCK_MONOTONIC
+  delta over a bounded sample loop (200k reads or 0.5 s), the
+  userspace face of the same timekeeping clocksource the
+  kernel's ktime_get stamps ride; red above a labeled 100 us
+  ceiling (the refined-jiffies disaster); the tsc-shaped and
+  hpet-shaped floors pass under the ceiling — the ceiling owns
+  the disaster, the name row owns hpet's honesty.
+- the seat: the full lane on every leg, called BEFORE any
+  measurement it guards — the ruler is named first, then the
+  pins that ride it.
+- the dry-run's controls: the changed ruler caught RED through
+  the real judge and through the module's own table; the
+  refined-jiffies floor caught RED past the ceiling; the line
+  parse pinned to the fleet's real shapes; the sampler run
+  live, pure userspace, nonempty on a healthy host.
+- the living ledger: docs/CLOCKSOURCE_LEDGER.md; the session
+  record: docs/audit-night-frontier-Z10.md; the claim:
+  CREDIBILITY.md row 30; the law: RULES.md's honesty inventory.
+
+
 ### night-frontier-Z9, row B (2026-12-22) — the drift ledger watches its own attach point
 
 The out-hunt's hygiene row (no product line moved, no version
