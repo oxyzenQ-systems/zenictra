@@ -287,8 +287,8 @@ pub struct Bubble {
 }
 
 /// The whole configuration: one `[global]` table plus the bubble
-/// list, in file order. `console` carries the console bubble's
-/// parked place (night-masterzen-3: the ">_-" bubble is movable
+/// list, in file order. `console` carries the set-master console's
+/// parked place (night-masterzen-3: the console is movable
 /// chrome — dragged in the edit mode, persisted here like any
 /// bubble's drop); `None` means the file never placed it and the
 /// scene parks it in the reserved top-right corner.
@@ -366,8 +366,9 @@ impl Config {
         let mut gradient_end: Option<Rgb> = None;
         let mut size_px: Option<i32> = None;
 
-        // The console's parked place (night-masterzen-3): the ">_-"
-        // bubble is movable chrome — one pair of keys under [global].
+        // The set-master console's parked place (night-masterzen-3):
+        // the console is movable chrome — one pair of keys under
+        // [global].
         // Half a pair is a refusal (an honest config mistake); a
         // missing pair is the default (the reserved top-right
         // corner). No parse-time bounds check: the screen size is

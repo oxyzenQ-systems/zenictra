@@ -199,11 +199,12 @@ drifts between docs is a bug.
   scheduler's wakeup jitter is ~a millisecond; the spin tightens
   the landing to microseconds). The click battery pins the
   touch-down -> touch-lift gap within 2 ms of the schedule.
-- **the console bubble** — the ">_-" bubble
-  (night-masterzen-2, movable since night-masterzen-3): reserved
+- **the set-master console** — the "set" console (the former
+  ">_-" bubble; the set-master name and face night-masterzen-1,
+  born night-masterzen-2, movable since night-masterzen-3): reserved
   chrome, never a config bubble — no key, no binding, never
   colliding with the bubble list. Its click opens the two-pill
-  option menu (edit / save; modal, any click resolves it) — the
+  option menu (set / save; modal, any click resolves it) — the
   retired double-click's replacement. In the edit mode it is
   DRAGGABLE under the bubble grab law (press, walk, release parks
   it; a click that never leaves the floor opens the menu instead),

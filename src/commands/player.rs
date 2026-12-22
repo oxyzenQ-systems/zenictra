@@ -690,15 +690,15 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
         // 16-char tail of the stdout stream, and a marker followed
         // by a long line falls out of that window the moment the
         // pipe coalesces both flushes (the Proof lane caught exactly
-        // that: the [edit] wait timed out, the session stayed in
+        // that: the [set] wait timed out, the session stayed in
         // edit mode, and the burst below it went silent under the
         // edit lane).
         println!(
-            "zenictra: edit mode — press a bubble to select it (green ring), press the \
+            "zenictra: set-master — press a bubble to select it (green ring), press the \
              selected bubble and hold to drag it (release drops it — the release ALWAYS \
              settles, the carry never outlives the button), press a letter to rebind \
-             the selected bubble, and the '>_-' console bubble is draggable chrome \
-             (click it for the edit/save options, hold and move it to park it \
+             the selected bubble, and the set-master console is draggable chrome \
+             (click it for the set/save options, hold and move it to park it \
              anywhere — the menu follows)"
         );
         let _ = std::io::stdout().flush();
@@ -739,15 +739,15 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
         session.scene.settle_carry();
         persist_drops(session);
         match session.config.save() {
-            Ok(()) => println!("\nzenictra: the edit session saved"),
+            Ok(()) => println!("\nzenictra: the set-master session saved"),
             Err(e) => eprintln!(
-                "\nzenictra: the edit-session save failed: {e} — the changes stay \
+                "\nzenictra: the set-master session save failed: {e} — the changes stay \
                  for this session only"
             ),
         }
         let _ = std::io::stdout().flush();
     }
-    print!("[{}]", if session.edit_mode { "edit" } else { "play" });
+    print!("[{}]", if session.edit_mode { "set" } else { "play" });
     let _ = std::io::stdout().flush();
     session.scene.set_edit(session.edit_mode)?;
     Ok(())

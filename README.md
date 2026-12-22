@@ -326,10 +326,10 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   the overlay's own pointer lane (three right-presses within
   1.5 s on any ring, counted by a pure cadence law; a pointer-locked
   game never delivers those events, so the gesture cannot fire
-  mid-game). And since night-masterzen-2 there is the CONSOLE
-  BUBBLE: the ">_-" bubble — always on screen, never part
+  mid-game). And since night-masterzen-2 there is the CONSOLE:
+  the SET-MASTER — always on screen, never part
   of the config's bubble list, never colliding with it (reserved
-  chrome) — whose click opens a two-pill option menu: `edit`
+  chrome) — whose click opens a two-pill option menu: `set`
   enters the mode, `save` settles the session and returns. The
   open menu is modal (any click resolves it), the pill that does
   not apply to the current mode renders dimmed, and a click on

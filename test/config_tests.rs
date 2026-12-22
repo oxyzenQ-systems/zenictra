@@ -34,7 +34,7 @@ mode = "tap"
 
 #[test]
 fn the_console_place_parses_parks_and_persists() {
-    // night-masterzen-3: the ">_-" bubble is movable chrome — its
+    // night-masterzen-3: the set-master console is movable chrome — its
     // parked place is a pair of [global] keys, refused when half,
     // silent when never parked, and written by the drag-save.
     let config = Config::parse(SAMPLE).expect("the sample parses");

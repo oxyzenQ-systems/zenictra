@@ -48,7 +48,7 @@ while no edit law ran).
      until `off`), so the release now ALWAYS settles the carry —
      and the second edit-exit save persists the walked place;
   8. the CONSOLE BUBBLE (night-masterzen-2, the owner's ask) — the
-     ">_-" corner bubble: a click opens the option menu (the pills
+     set-master console: a click opens the option menu (the pills
      paint under the corner), the EDIT pill enters the edit mode,
      the SAVE pill settles the session and returns through its own
      banner — one visible switch, no terminal, no gesture;
@@ -59,7 +59,7 @@ while no edit law ran).
      region), and three more save the session and return through the
      settle lane's own banner;
   10. the MOVABLE CONSOLE (night-masterzen-3, the owner's ask) —
-     the ">_-" bubble parks wherever the owner drags it: a press
+     the set-master console parks wherever the owner drags it: a press
      and a held walk park it at (640, 40) (the pixel facts: the
      new region paints, the corner empties), the drop persists
      through the same save lane a bubble's drop rides (file facts:
@@ -178,13 +178,13 @@ CLICK_BOX = (300, 220, 348, 268)  # the bubble's box: the cursor's footprint
 # drag rows had long since moved it, and the click fell on the
 # empty desktop.
 RING_CLICK_PX = (500, 581)
-# The console chrome (night-masterzen-2): the ">_-" bubble's center
+# The set-master chrome (night-masterzen-2): the console's center
 # (home (1220, 12) + 24), the option pills' union region, and the two
 # pill centers (EDIT on top, SAVE below, right-aligned under the
 # console).
 CONSOLE_CENTER = (1244, 36)
 MENU_REGION = (1172, 68, 1268, 136)
-EDIT_PILL_CENTER = (1220, 83)
+SET_PILL_CENTER = (1220, 83)
 SAVE_PILL_CENTER = (1220, 121)
 # The movable console (night-masterzen-3): the drag target parks it
 # at (640, 40) — the center the drag ends on, the region it paints
@@ -242,7 +242,7 @@ ROWS = (
     "the held walk parks the bubble at the release",
     "the second save persists the walked place",
     "the console bubble opens the option menu",
-    "the console menu's edit option enters the edit mode",
+    "the console menu's set option enters the edit mode",
     "the console menu's save option saves and returns",
     "the ring gesture toggles the edit mode",
     "the ring gesture saves and returns",
@@ -257,7 +257,7 @@ def _toggle_edit(
     pointer: SeatPointer,
 ) -> bool:
     """One mode toggle through the ring gesture — three right-clicks
-    on a bubble's ring, awaited on the player's [edit]/[play] marker
+    on a bubble's ring, awaited on the player's [set]/[play] marker
     (night-masterzen-1: the terminal verb is retired with its bell —
     the overlay's own lanes are the edit mode's only entries, and the
     battery drives the same lane the owner's hand drives). The event
@@ -486,7 +486,7 @@ def _edit_rows(
         if not _toggle_edit(reader, pointer):
             ledger.fail_row(
                 "the ring gesture enters the edit mode",
-                "the [edit] marker never arrived",
+                "the [set] marker never arrived",
             )
             return
         edit_rows, edited = _poll_change(
@@ -696,11 +696,11 @@ def _edit_rows(
         if not _toggle_edit(reader, pointer):
             ledger.fail_row(
                 "the ring gesture re-enters the edit mode",
-                "the [edit] marker never arrived",
+                "the [set] marker never arrived",
             )
             return
         ledger.pass_row(
-            "the ring gesture re-enters the edit mode", "the [edit] marker arrived"
+            "the ring gesture re-enters the edit mode", "the [set] marker arrived"
         )
 
         # Row (night-masterzen-2): the retired double-click lane's
@@ -747,7 +747,7 @@ def _edit_rows(
             "the release (500, 600) minus the center offset (24, 24)",
         )
 
-        # Rows (night-masterzen-2): the console bubble — the ">_-"
+        # Rows (night-masterzen-2): the console — the set-master
         # corner bubble is the edit/save switch the owner asked for
         # (the retired double-click's replacement). The player is in
         # PLAY mode here: the click on the console opens the option
@@ -764,19 +764,19 @@ def _edit_rows(
             return
         ledger.pass_row(
             "the console bubble opens the option menu",
-            f"{menu_paint} px of option pills painted under the '>_-' bubble",
+            f"{menu_paint} px of option pills painted under the set-master",
         )
         reader.marker_seen.clear()
-        pointer.click(*EDIT_PILL_CENTER)
+        pointer.click(*SET_PILL_CENTER)
         if not reader.marker_seen.wait(5.0):
             ledger.fail_row(
-                "the console menu's edit option enters the edit mode",
-                "the [edit] marker never arrived on the edit pill's click",
+                "the console menu's set option enters the edit mode",
+                "the [set] marker never arrived on the set pill's click",
             )
             return
         ledger.pass_row(
-            "the console menu's edit option enters the edit mode",
-            "the edit pill entered the edit mode — one click, no terminal, no key",
+            "the console menu's set option enters the edit mode",
+            "the set pill entered the edit mode — one click, no terminal, no key",
         )
         reader.marker_seen.clear()
         # Round 2's catch on arm64: the console click and the save
@@ -802,7 +802,7 @@ def _edit_rows(
                 "the [play] marker never arrived on the save pill's click",
             )
             return
-        if "the edit session saved" not in "".join(reader.text):
+        if "the set-master session saved" not in "".join(reader.text):
             ledger.fail_row(
                 "the console menu's save option saves and returns",
                 "the settle lane never saved the session",
@@ -826,7 +826,7 @@ def _edit_rows(
         if not reader.marker_seen.wait(5.0):
             ledger.fail_row(
                 "the ring gesture toggles the edit mode",
-                "the [edit] marker never arrived on three ring right-clicks",
+                "the [set] marker never arrived on three ring right-clicks",
             )
             return
         ledger.pass_row(
@@ -843,7 +843,7 @@ def _edit_rows(
                 "the [play] marker never arrived on the second gesture",
             )
             return
-        if "the edit session saved" not in "".join(reader.text):
+        if "the set-master session saved" not in "".join(reader.text):
             ledger.fail_row(
                 "the ring gesture saves and returns",
                 "the settle lane never saved the session",
@@ -855,7 +855,7 @@ def _edit_rows(
             "settle lane saved the session",
         )
 
-        # Rows (night-masterzen-3): the movable console — the ">_-"
+        # Rows (night-masterzen-3): the movable console — the set-master
         # bubble parks wherever the owner drags it, and the menu
         # follows. The drag is the bubble grab law carried to
         # chrome: press, walk with the button held, release parks;
@@ -863,7 +863,7 @@ def _edit_rows(
         if not _toggle_edit(reader, pointer):
             ledger.fail_row(
                 "the console bubble drags to its new place",
-                "the [edit] marker never arrived for the console rows",
+                "the [set] marker never arrived for the console rows",
             )
             return
         before_drag = snap()
@@ -940,7 +940,7 @@ def _edit_rows(
                 "the [play] marker never arrived on the new place's save pill",
             )
             return
-        if "the edit session saved" not in "".join(reader.text):
+        if "the set-master session saved" not in "".join(reader.text):
             ledger.fail_row(
                 "the menu follows the parked console",
                 "the settle lane never saved the session",

@@ -163,19 +163,21 @@ pub fn render_scene(
             pixels, width, height, bubble, pressed, grabbed, selected, style,
         );
     }
-    // The chrome: the ">_-" console bubble at its live parked place
+    // The chrome: the set-master console at its live parked place
     // (night-masterzen-3: wherever the owner dragged it), and the
-    // option pills while the menu stands open (night-masterzen-2).
+    // option pills while the menu stands open (night-masterzen-2;
+    // the set-master name and face, night-masterzen-1).
     paint_console(pixels, width, height, console, style);
     if menu_open {
         paint_pills(pixels, width, height, console, style);
     }
 }
 
-/// Paint the console bubble (night-masterzen-2): the ">_-" face in
-/// the reserved top-right corner — the edit/save switch. The same
+/// Paint the set-master console (night-masterzen-2; the set-master
+/// name and face, night-masterzen-1): the "set" face in the
+/// reserved top-right corner — the set/save switch. The same
 /// circle craft as a bubble (gradient fill, ring, centered ink),
-/// but a THREE-symbol strip instead of one letter, and no key, no
+/// but a THREE-letter strip instead of one letter, and no key, no
 /// press state, no selection: chrome never takes a bubble's state.
 fn paint_console(
     pixels: &mut [u32],
@@ -196,8 +198,11 @@ fn paint_console(
         top.lerp(BLACK, 0.35)
     };
 
-    // The ">_-" strip: three 5-wide glyphs with one glyph-column of
-    // gap between them — 17 columns in all, scaled to fit the fill.
+    // The "set" strip: three 5-wide letter glyphs with one
+    // glyph-column of gap between them — 17 columns in all, scaled
+    // to fit the fill. The letters come from the same glyph table a
+    // bubble's letter paints with (the lowercase forms), so the
+    // face and the bubbles share one ink law.
     let inner = size - (ring_w as i32 * 2) - 4;
     let scale = (inner / 17).max(1);
     let strip_w = 17 * scale;
@@ -232,9 +237,9 @@ fn paint_console(
                 let col = ((lx - gx0) / scale) as u32;
                 let within = col % 6;
                 let cell = (col / 6) as usize;
-                let symbol = ['>', '_', '-'][cell];
+                let symbol = ['s', 'e', 't'][cell];
                 if within < font::GLYPH_W
-                    && let Some(glyph) = font::symbol_glyph(symbol)
+                    && let Some(glyph) = font::glyph(symbol)
                 {
                     let row = glyph[((ly - gy0) / scale) as usize];
                     if row & (1 << (font::GLYPH_W - 1 - within)) != 0 {
@@ -251,9 +256,9 @@ fn paint_console(
 }
 
 /// Paint the option menu (night-masterzen-2): two pills under the
-/// console bubble — "edit" and "save". The pill that does not
-/// apply to the current mode renders dimmed (edit while already
-/// editing, save with nothing to save): the eye sees what the
+/// set-master console — "set" and "save". The pill that does not
+/// apply to the current mode renders dimmed (set while already
+/// setting, save with nothing to save): the eye sees what the
 /// click would do.
 fn paint_pills(
     pixels: &mut [u32],
@@ -264,7 +269,7 @@ fn paint_pills(
 ) {
     let size = style.size;
     let pills = menu_pill_rects(console, size, width, height);
-    let texts = ["edit", "save"];
+    let texts = ["set", "save"];
     let dimmed = [style.edit_mode, !style.edit_mode];
     for (i, &(x, y, w, h)) in pills.iter().enumerate() {
         let radius = 10.0f64;
@@ -275,10 +280,13 @@ fn paint_pills(
             style.opacity
         };
 
-        // The word: four letters with one glyph-column of gap — 23
-        // columns — scaled to the pill's height.
+        // The word: one glyph-column of gap between letters — N
+        // letters span (N*6 - 1) columns — scaled to the pill's
+        // height. The width is COMPUTED from the word (the
+        // set-master's words differ: "set" is 3, "save" is 4), so
+        // the box can never drift from the text it centers.
         let scale = ((h - 8) / 7).max(1);
-        let word_w = 23 * scale;
+        let word_w = (texts[i].chars().count() as i32 * 6 - 1) * scale;
         // The word box in the PILL'S OWN FRAME (lx/ly below are
         // pill-frame: px - x, py - y). The first draft added x/y
         // here and the word never painted — the mixed frames made
@@ -598,9 +606,9 @@ pub fn console_dragging(px: f64, py: f64, press_x: f64, press_y: f64) -> bool {
     dx * dx + dy * dy >= CONSOLE_CLICK_FLOOR_PX * CONSOLE_CLICK_FLOOR_PX
 }
 
-/// The console bubble's home: the top-right corner, reserved. The
-/// ">_-" bubble is CHROME, not a config bubble — it has no key, no
-/// binding, and never collides with the bubble list by
+/// The console's home: the top-right corner, reserved. The
+/// set-master console is CHROME, not a config bubble — it has no
+/// key, no binding, and never collides with the bubble list by
 /// construction. Since night-masterzen-3 it is MOVABLE: the config
 /// parks it wherever the owner dragged it, and this corner is the
 /// default a fresh install falls back to. Pure, pinned by the
@@ -619,7 +627,7 @@ pub fn console_box(width: i32, size: i32) -> (i32, i32, i32, i32) {
 }
 
 /// The option menu's two pills, right-aligned under the console
-/// bubble at its LIVE position (night-masterzen-3): [0] = edit,
+/// at its LIVE position (night-masterzen-3): [0] = set,
 /// [1] = save. The stack flips ABOVE the console when it parks too
 /// low for both pills below, and the column clamps to the output
 /// when it parks near an edge — the menu follows the bubble
@@ -644,8 +652,8 @@ pub fn menu_pill_rects(
             ),
         ]
     } else {
-        // Flipped: save just above the console, edit above save —
-        // the edit pill stays the upper one.
+        // Flipped: save just above the console, set above save —
+        // the set pill stays the upper one.
         let save_y = console.1 - MENU_PILL_GAP - MENU_PILL_H;
         let edit_y = save_y - MENU_PILL_H - MENU_PILL_GAP;
         [
@@ -681,8 +689,8 @@ fn in_rect(px: i32, py: i32, rect: (i32, i32, i32, i32)) -> bool {
 /// DONUTS instead of nothing: the right-click edit gesture's lane.
 /// The centers and everything between the bubbles stay
 /// click-through. The CONSOLE bubble's box is input in every mode
-/// (night-masterzen-2: the ">_-" corner bubble is the edit/save
-/// switch), and an OPEN menu is MODAL — the whole output — because
+/// (night-masterzen-2: the set-master corner console is the
+/// set/save switch), and an OPEN menu is MODAL — the whole output — because
 /// any click must resolve it. During a pass-through replay the
 /// region is EMPTY regardless of mode: the synthetic press must
 /// fall through to the app below.
@@ -1211,7 +1219,7 @@ struct SceneState {
     /// The scene's own clock, the cadence window's timebase.
     clock: std::time::Instant,
     /// The console bubble's option menu (night-masterzen-2): open
-    /// under the ">_-" corner bubble while the owner picks. Modal —
+    /// under the set-master console while the owner picks. Modal —
     /// any press resolves it.
     menu_open: bool,
     /// The console bubble's LIVE position (night-masterzen-3): the
@@ -1882,8 +1890,8 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 if button != BTN_LEFT as u32 {
                     return;
                 }
-                // The console chrome (night-masterzen-2): the ">_-"
-                // corner bubble and its option menu. An OPEN menu is
+                // The set-master chrome (night-masterzen-2): the
+                // corner console and its option menu. An OPEN menu is
                 // MODAL — every press resolves it: a pill runs its
                 // option, the console or the empty scene closes it,
                 // and the press is consumed (the modal's price, one

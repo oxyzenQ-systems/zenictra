@@ -159,7 +159,7 @@ class _PlayerReader:
             for ch in text:
                 if "a" <= ch <= "z":
                     self.letters.append((ch, arrival))
-            if "[edit]" in self._tail or "[play]" in self._tail:
+            if "[set]" in self._tail or "[play]" in self._tail:
                 self.marker_seen.set()
                 self._tail = ""
             if "gate: on" in "".join(self.text):
@@ -516,7 +516,7 @@ def _toggle_edit(
     pointer: SeatPointer,
 ) -> bool:
     """One mode toggle through the ring gesture — three right-clicks
-    on the 'a' bubble's ring, awaited on the player's [edit]/[play]
+    on the 'a' bubble's ring, awaited on the player's [set]/[play]
     marker (night-masterzen-1: the terminal verb is retired with its
     bell — the overlay's own lanes are the edit mode's only entries).
     The event is cleared BEFORE the first click so a stale marker from
@@ -638,7 +638,7 @@ def _scene_rows(
             if not _toggle_edit(reader, pointer):
                 ledger.fail_row(
                     "the ring gesture flips the edit mode",
-                    "the [edit] marker never arrived on the gesture lane",
+                    "the [set] marker never arrived on the gesture lane",
                 )
                 return
             if not _grim(handover_user, runtime_dir, display, shot_edit):

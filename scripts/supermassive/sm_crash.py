@@ -129,7 +129,7 @@ _CRASH_CYCLES = 25
 # the same instant, which is a sample of one, not a storm.
 _KILL_OFFSET_MAX_S = 0.30
 
-# The edit marker await budget (the [edit]/[play] toggle the
+# The mode marker await budget (the [set]/[play] toggle the
 # product's own verb rings).
 _MARKER_WAIT_S = 5.0
 _SETTLE_S = 0.15
@@ -285,7 +285,7 @@ def _drag_and_kill(led: Ledger, binary: str, user: str,
             if not reader.marker_seen.wait(_MARKER_WAIT_S):
                 led.fail_row(
                     "the crash storm rides the gesture toggle",
-                    f"cycle {cycle}: the [edit] marker never arrived "
+                    f"cycle {cycle}: the [set] marker never arrived "
                     "after three ring right-clicks",
                 )
                 return None

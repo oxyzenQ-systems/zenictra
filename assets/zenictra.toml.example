@@ -29,8 +29,8 @@ opacity = 0.8
 gradient_start = "#a855f7"
 gradient_end = "#808080"
 size_px = 48
-# The console bubble's parked place (night-masterzen-3): the
-# ">_-" chrome parks here once dragged in the edit mode;
+# The set-master console's parked place (night-masterzen-3): the
+# console chrome parks here once dragged in the edit mode;
 # absent keys mean the reserved top-right corner.
 # console_x = 1220
 # console_y = 12

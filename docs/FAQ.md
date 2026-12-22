@@ -203,12 +203,13 @@ Verified by: the multitouch row's retirement (the historical
 
 ### How do I edit bubbles without opening a terminal?
 
-Since night-masterzen-2: click the ">_-" bubble — the console
-bubble, parked in the top-right corner until you move it. It is
-CHROME, not a config bubble (no key, no binding, never collides
-with the bubble list), and its click opens a two-pill option
-menu: `edit` enters the edit mode, `save` settles the session and
-returns to play. The open menu is modal (any click resolves it),
+Since night-masterzen-2 there is the console; since
+night-masterzen-1 it is the SET-MASTER: click the "set" console —
+the set-master, parked in the top-right corner until you move it.
+It is CHROME, not a config bubble (no key, no binding, never
+collides with the bubble list), and its click opens a two-pill
+option menu: `set` enters the edit mode, `save` settles the
+session and returns to play. The open menu is modal (any click resolves it),
 the pill that does not apply to the current mode renders dimmed,
 and a click anywhere else just closes it. Since night-masterzen-3
 the console is MOVABLE (the owner's ask): in the edit mode,
@@ -225,7 +226,7 @@ a left click that does land on a ring is replayed on the virtual
 pointer so the app below still receives it. There is no terminal
 lane: the terminal verb retired with its bell (night-masterzen-1),
 the overlay's own lanes are the mode's only entries. Verified by:
-the edit battery's console rows (the pills paint, the edit pill
+the edit battery's console rows (the pills paint, the set pill
 enters, the save pill returns, the drag parks and persists, the
 menu follows) and the gesture rows.
 
@@ -263,7 +264,7 @@ machine, and the battery never caught it because it counted BOX
 pixels (any pill-shaped diff passed). The law since: the word box
 lives in the pill's own frame, exactly the way a bubble's letter
 box does — and the unit suite now counts the WORDS' ink pixels
-inside each pill, at 1920x1200. The ">_-" face never had the bug
+inside each pill, at 1920x1200. The "set" face never had the bug
 (its frames matched); it was only ever the pills.
 
 ### The tornado came back once more — where does it live NOW?

@@ -128,8 +128,8 @@ pub fn run() -> i32 {
         }
     };
     println!(
-        "zenictra: the scene is live on a {}x{} canvas — the '>_-' console bubble holds \
-         the edit/save options (click it, click a pill; three right-clicks on a \
+        "zenictra: the scene is live on a {}x{} canvas — the set-master console holds \
+         the set/save options (click it, click a pill; three right-clicks on a \
          bubble's ring toggle the mode too) and parks wherever you drag it \
          in edit mode; play mode is click-through except the rings and the console, a key \
          press touches the bubble's center on the virtual touchscreen (its own slot, \

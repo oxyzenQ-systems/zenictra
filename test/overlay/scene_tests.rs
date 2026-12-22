@@ -390,8 +390,8 @@ fn the_play_region_is_the_bubbles_rings_plus_the_console() {
     // donut is the outer quarter-band: four thin rects around an
     // empty center, so a click aimed at a bubble's CENTER (every
     // click the product injects) still falls through.
-    // night-masterzen-2: the CONSOLE bubble's box rides along —
-    // the ">_-" corner bubble is the edit/save switch, input in
+    // night-masterzen-2: the CONSOLE's box rides along —
+    // the set-master corner console is the set/save switch, input in
     // every mode.
     let bubbles = [bubble('a', 10, 20), bubble('b', 100, 200)];
     assert_eq!(
@@ -560,7 +560,7 @@ fn the_carry_region_is_the_whole_output() {
 
 #[test]
 fn the_console_home_is_the_reserved_corner() {
-    // night-masterzen-2: the ">_-" bubble is chrome — a reserved
+    // night-masterzen-2: the console is chrome — a reserved
     // top-right home, never a config bubble, never dragged. The
     // margin clamps on outputs narrower than the bubble plus two
     // margins (the degenerate shapes stay on-screen).
@@ -609,7 +609,7 @@ fn the_option_pills_follow_the_console() {
 #[test]
 fn the_menu_pills_paint_their_words_ink() {
     // night-masterzen-3, the owner's report: the pills painted as
-    // EMPTY floating windows — no "edit", no "save" inside. The
+    // EMPTY floating windows — no "set", no "save" inside. The
     // battery had counted BOX pixels (any pill-shaped diff passed);
     // this pin counts the WORDS' INK pixels in each pill's box, at
     // the owner's own canvas size. The dimmed pill's ink carries
@@ -632,7 +632,7 @@ fn the_menu_pills_paint_their_words_ink() {
     let full = premultiplied(LETTER_INK, s.opacity);
     let dim = premultiplied(LETTER_INK, s.opacity * 0.45);
     let pills = menu_pill_rects(console_home(w, s.size), s.size, w, h);
-    for (rect, ink, word) in [(pills[0], full, "edit"), (pills[1], dim, "save")] {
+    for (rect, ink, word) in [(pills[0], full, "set"), (pills[1], dim, "save")] {
         let (x, y, rw, rh) = rect;
         let count = (y..y + rh)
             .flat_map(|py| (x..x + rw).map(move |px| (py, px)))
@@ -643,8 +643,8 @@ fn the_menu_pills_paint_their_words_ink() {
             "the '{word}' pill's ink paints (found {count} ink px, wanted >60)"
         );
     }
-    // The console's own ">_-" face: the strip's ink inside the
-    // console bubble's box.
+    // The console's own "set" face: the strip's ink inside the
+    // set-master console's box.
     let (cx, cy) = console_home(w, s.size);
     let count = (cy..cy + s.size)
         .flat_map(|py| (cx..cx + s.size).map(move |px| (py, px)))
@@ -652,7 +652,7 @@ fn the_menu_pills_paint_their_words_ink() {
         .count();
     assert!(
         count > 30,
-        "the '>_-' strip's ink paints (found {count} ink px, wanted >30)"
+        "the 'set' strip's ink paints (found {count} ink px, wanted >30)"
     );
 }
 
