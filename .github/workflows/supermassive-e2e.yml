@@ -696,17 +696,34 @@ jobs:
           # satisfiable even when the init's probes FAILED. ALL
           # verdict lines must agree now: a PASS line present, a FAIL
           # line absent.
-          grep -q '^MASS-VERDICT: PASS' vm.log
-          if grep -q '^MASS-VERDICT: FAIL' vm.log; then
-            # Broadcast every FAIL row as a job annotation (the
-            # public surface): the serial log's reds name
-            # themselves on the job page, the same diagnostics
-            # law the seat-error summary line carries
-            # (night-frontier-Z10 row A's blindness lesson: the
-            # rows live behind the log wall otherwise).
+          # The diagnostics law (night-frontier-Z10's own lesson:
+          # the serial log's reds lived behind the log wall):
+          # whatever the failure shape — red rows, a disagreeing
+          # verdict, or an engine that died mid-run — the first
+          # annotations name it on the public job page. The
+          # matching is carriage-return tolerant (the serial
+          # console can carry \r\n) and never anchored to the
+          # line's end; no set -e landmine kills the broadcast
+          # before it speaks.
+          broadcast() {
+            local label="$1"; shift
             while IFS= read -r row; do
-              echo "::error::${row}"
-            done < <(grep -E '^MASS-RESULT: .* — FAIL$' vm.log | head -20)
+              [ -n "$row" ] && echo "::error::${label}: ${row}"
+            done
+          }
+          grep -aE '^MASS-RESULT:.*FAIL' vm.log | head -20 \
+            | broadcast "FAIL row" || true
+          grep -aE '^MASS-VERDICT:.*FAIL' vm.log | head -4 \
+            | broadcast "verdict" || true
+          if ! grep -q '^MASS-VERDICT: PASS' vm.log; then
+            # The engine never finished: a traceback rides the
+            # log's tail — name it before the refusal.
+            tail -6 vm.log | broadcast "engine tail"
+            echo "FAIL: no final MASS-VERDICT: PASS line — the engine"
+            echo "died mid-run (the tail above carries the traceback)"
+            exit 1
+          fi
+          if grep -q '^MASS-VERDICT: FAIL' vm.log; then
             echo "FAIL: a MASS-VERDICT line disagrees — the init probes gate the lane"
             exit 1
           fi
