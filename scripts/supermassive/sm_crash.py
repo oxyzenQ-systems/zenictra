@@ -133,6 +133,10 @@ _KILL_OFFSET_MAX_S = 0.30
 # product's own verb rings).
 _MARKER_WAIT_S = 5.0
 _SETTLE_S = 0.15
+# The bind settle (pr_edit's POINTER_BIND_S law): the wl_pointer bind
+# is its round trips long; 0.15 was not always enough for the first
+# gesture (the CI round-2 catch).
+_BIND_S = 0.5
 
 # The seat pointer's output size (the proof seat's own shape).
 _OUTPUT_PX = (1280, 720)
@@ -279,6 +283,12 @@ def _drag_and_kill(led: Ledger, binary: str, user: str,
         )
         try:
             pointer.open()
+            # The bind settle: the player binds its wl_pointer only
+            # when the seat announces the pointer capability THIS
+            # pointer raises — the bind is its round trips long, and
+            # the gesture needs it landed. The CI round-2 catch: cycle
+            # 9's clicks fired at the open, raced the bind, lost.
+            time.sleep(_BIND_S)
             reader.marker_seen.clear()
             for _ in range(3):
                 pointer.click_right(*_RING_CLICK_PX)

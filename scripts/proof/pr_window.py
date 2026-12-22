@@ -126,6 +126,7 @@ LETTER_LATENCY_MAX_S = 0.200  # the generous CI bound (path is sub-ms)
 BURST_KEYS = 60
 BURST_GAP_S = 0.003
 SETTLE_S = 0.4                # the commit + repaint settle
+POINTER_BIND_S = 0.5           # the wl_pointer bind settle (pr_edit's law)
 
 
 class _PlayerReader:
@@ -634,6 +635,11 @@ def _scene_rows(
                 f"the seat pointer never opened: {exc}",
             )
             return
+        # The bind settle (pr_edit's POINTER_BIND_S law): the player
+        # binds its wl_pointer only when the seat announces the
+        # pointer capability THIS pointer raises — the bind is its
+        # round trips long, and the gesture needs it landed.
+        time.sleep(POINTER_BIND_S)
         try:
             if not _toggle_edit(reader, pointer):
                 ledger.fail_row(

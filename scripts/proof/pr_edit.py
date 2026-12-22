@@ -177,6 +177,15 @@ CLICK_BOX = (300, 220, 348, 268)  # the bubble's box: the cursor's footprint
 # CI round of this row clicked where the 'q' bubble STARTED — the
 # drag rows had long since moved it, and the click fell on the
 # empty desktop.
+# The gesture's two additional ring points (night-masterzen-1, the
+# CI round-2 catch): the gesture must land on a ring that is LIVE at
+# the toggle's moment. RING_HOME_PX is the 'q' bubble's ring at its
+# proof home (300, 220): the center (324, 244) plus 21 px down —
+# inside the outer 12 px band the play-mode ring region carries.
+# RING_DRAG2_PX is the same geometry for the bubble parked at
+# (882, 282) by the second drag (center (906, 306) plus 21).
+RING_HOME_PX = (324, 265)
+RING_DRAG2_PX = (906, 327)
 RING_CLICK_PX = (500, 581)
 # The set-master chrome (night-masterzen-2): the console's center
 # (home (1220, 12) + 24), the option pills' union region, and the two
@@ -255,6 +264,7 @@ ROWS = (
 def _toggle_edit(
     reader: "_PlayerReader",
     pointer: SeatPointer,
+    ring_px: tuple[int, int],
 ) -> bool:
     """One mode toggle through the ring gesture — three right-clicks
     on a bubble's ring, awaited on the player's [set]/[play] marker
@@ -262,10 +272,20 @@ def _toggle_edit(
     the overlay's own lanes are the edit mode's only entries, and the
     battery drives the same lane the owner's hand drives). The event
     clears before the first click so a stale marker from an earlier
-    stage can never satisfy this wait (the race-free order)."""
+    stage can never satisfy this wait (the race-free order).
+
+    The ring point is a PARAMETER, not a constant: the gesture must
+    land on the ring of a bubble that is LIVE at the toggle's moment
+    — the CI round of this refactor clicked the ring point of the
+    bubble as it stood AFTER the drag rows, while the first toggle
+    runs with the bubbles still at their proof homes, and the clicks
+    fell on the empty desktop ([set] never arrived). Every call site
+    passes the ring of the bubble parked where the row sequence has
+    it (RING_HOME_PX for the proof homes, RING_DRAG2_PX after the
+    second drag, RING_CLICK_PX after the walk)."""
     reader.marker_seen.clear()
     for _ in range(3):
-        pointer.click_right(*RING_CLICK_PX)
+        pointer.click_right(*ring_px)
     got = reader.marker_seen.wait(5.0)
     time.sleep(SETTLE_S)
     return got
@@ -481,9 +501,16 @@ def _edit_rows(
             "the battery's seat pointer binds",
             f"the seat pointer is live on the compositor's seat ({seat_note})",
         )
+        # The bind settle: the player binds its wl_pointer only when
+        # the seat announces the pointer capability THIS pointer
+        # raises — the bind is its round trips long, and the first
+        # gesture needs it landed (the CI round-2 catch: a click
+        # fired at the open raced the bind and lost).
+        time.sleep(POINTER_BIND_S)
 
-        # The ring gesture enters the edit mode — the ring repaints.
-        if not _toggle_edit(reader, pointer):
+        # The ring gesture enters the edit mode — the ring repaints
+        # (the 'q' bubble is still at its proof home here).
+        if not _toggle_edit(reader, pointer, RING_HOME_PX):
             ledger.fail_row(
                 "the ring gesture enters the edit mode",
                 "the [set] marker never arrived",
@@ -516,8 +543,8 @@ def _edit_rows(
             return _shot(handover_user, runtime_dir, display, shot)
 
         # Row: a press selects — one click at the center, the ring
-        # turns the selection green.
-        time.sleep(POINTER_BIND_S)
+        # turns the selection green. (The bind settle above already
+        # gave the seat its round trips.)
         # The aim move first: the compositor's enter (the surface
         # focus and the pointer's coordinates) answers it; the press
         # then lands on a surface the player already holds focused.
@@ -686,14 +713,15 @@ def _edit_rows(
 
         # Row: the gesture exit saves — the file carries the parked place.
         _save_row(
-            ledger, reader, pointer, config_path,
+            ledger, reader, pointer, RING_DRAG2_PX, config_path,
             "the ring gesture saves the edit session",
             'key = "b"', 882, 282,
             "the release (900, 300) minus the grab offset (18, 18)",
         )
 
-        # Row: the gesture re-enters the mode for the walk row.
-        if not _toggle_edit(reader, pointer):
+        # Row: the gesture re-enters the mode for the walk row (the
+        # bubble still parked at the second drag's target).
+        if not _toggle_edit(reader, pointer, RING_DRAG2_PX):
             ledger.fail_row(
                 "the ring gesture re-enters the edit mode",
                 "the [set] marker never arrived",
@@ -741,7 +769,7 @@ def _edit_rows(
 
         # Row: the second save — the walked place persists.
         _save_row(
-            ledger, reader, pointer, config_path,
+            ledger, reader, pointer, RING_CLICK_PX, config_path,
             "the second save persists the walked place",
             'key = "b"', 476, 576,
             "the release (500, 600) minus the center offset (24, 24)",
@@ -860,7 +888,7 @@ def _edit_rows(
         # follows. The drag is the bubble grab law carried to
         # chrome: press, walk with the button held, release parks;
         # an unmoved click opens the menu instead.
-        if not _toggle_edit(reader, pointer):
+        if not _toggle_edit(reader, pointer, RING_CLICK_PX):
             ledger.fail_row(
                 "the console bubble drags to its new place",
                 "the [set] marker never arrived for the console rows",
@@ -977,6 +1005,7 @@ def _save_row(
     ledger: Ledger,
     reader: "_PlayerReader",
     pointer: SeatPointer,
+    ring_px: tuple[int, int],
     config_path: str,
     name: str,
     key_line: str,
@@ -984,9 +1013,9 @@ def _save_row(
     want_y: int,
     law: str,
 ) -> None:
-    """The gesture exit leaves the edit mode and the file must
-    carry the place."""
-    if not _toggle_edit(reader, pointer):
+    """The gesture exit (at the named bubble's ring) leaves the edit
+    mode and the file must carry the place."""
+    if not _toggle_edit(reader, pointer, ring_px):
         ledger.fail_row(name, "the [play] marker never arrived")
         return
     text = ""
