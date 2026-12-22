@@ -32,6 +32,7 @@ tight band of +-4. The pins, each with its provenance:
 | Line | Pin | Band | Provenance |
 | --- | --- | --- | --- |
 | 7.0 | 65 | 61..69 | the Z2 day-one readings: 7.0.0-1018-aws (the runner) and 7.0.0-44 (the archive head leg), the green runs' logs |
+| 7.4 | 65 | 61..69 | the current mainline witness leg's first run, 2026-12-22 (night-masterzen-1): the forcing row's own measured reading — the same walk the 7.0 line carries; the verifier held across the 7.x point releases |
 | 6.6 | 70 | 66..74 | the Z2 day-one reading: 6.6.162 (the floor's own seat, mainline) |
 | 6.8 | 70 | 66..74 | the Z2 day-one reading: 6.8.0-155 (the noble LTS span leg) |
 | 6.12-rt | 70 | 66..74 | the RT leg's first run, 2026-12-22 (night-frontier-Z10 row B): the forcing row's own published reading — the Debian RT verifier walks the same image for exactly the LTS lines' 70; the RT scheduler changes the latency physics, never the walk |

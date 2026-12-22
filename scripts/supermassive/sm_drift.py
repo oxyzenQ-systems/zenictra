@@ -82,6 +82,11 @@ _DRIFT_TABLE: dict[str, int] = {
     "6.6": 70,
     # 6.8.0-155 (the noble LTS span leg): 70.
     "6.8": 70,
+    # 7.4.0-070400-generic (the current mainline witness leg,
+    # night-masterzen-1): the line's first run's forcing-row
+    # reading, 2026-12-22 — the same 65 the 7.0 line carries: the
+    # verifier's walk held across the 7.0-to-7.4 point releases.
+    "7.4": 65,
     # 6.12.117+deb13-rt-amd64 (the PREEMPT_RT witness leg,
     # night-frontier-Z10 row B): the line's first run's published
     # reading (the forcing row's own number, 2026-12-22 — the
