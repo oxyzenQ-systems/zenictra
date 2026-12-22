@@ -58,3 +58,46 @@ verifiable with stock tools (bpftool, the pin directory, the proof
 battery). It does not serve the user who needs a network-controllable
 service or a pre-6.6 kernel — and the project says so, at attach,
 with the reason named.
+
+## 5. The Comparison, Measured (night-frontier-Z10 row A)
+
+The doc's comparative half was architecture-class prose with no
+numbers — the Z3 pattern (a claim that rode architecture) applied
+to it: the comparison is now a census, measured live on the same
+seat, the same kernel line, the same push. The witness is
+ydotool v1.0.4's `ydotoold` — the daemon shape the distros ship
+today — source sha256-pinned in the lane that stages it, spawned
+as the session user, its residency censused over a 10 s idle
+window while the estate is censused in the same window:
+
+- the daemon holds: 1 process, 1 live socket (counted in the
+  kernel's own /proc/net/unix table, not by a file), a held-fd
+  surface (each fd categorized — socket, the uinput device, anon
+  inodes; an fd outside the pinned categories is the artifact's
+  surface GROWING, red), RSS pinned per kernel line with a band,
+  and its CPU ticks and context switches published as observed
+  notes (the seat's scheduler, not the artifact's contract);
+- the estate between sessions holds: 0 processes, 0 sockets —
+  measured from the process table and the kernel's own unix
+  table, not argued from the architecture. While attached, the
+  estate's residency is the pinned kernel objects (the witness
+  tax's own domain) — zero userspace, always;
+- the contrast row restates both sides as one quotable fact on
+  every full-battery leg's ledger.
+
+The honesty shapes, stated: this measures ONE pinned daemon
+shape at idle (the last upstream release, the revision the
+distros package — not a claim about all daemons); the source is
+the pin and the binary is derived per lane, its sha256 riding
+every row; the fair-workload question is named (the daemon's
+whole raison d'etre is to exist between keystrokes — the
+estate's whole claim is nonexistence between keystrokes — so
+idle IS the comparison); and the runner lane carries a named
+note instead of a verdict (the comparison's seats are the
+pinned kernel legs, where the rootfs stages the witness).
+
+The readings and pins live in
+[DAEMON_SHAPE_LEDGER.md](DAEMON_SHAPE_LEDGER.md); the
+instrument is the daemon comparison battery in the supermassive
+full lane (sm_daemoncompare.py), its judges controlled
+rootless by the dry-run (scripts/dev/dryrun-daemoncompare.py).

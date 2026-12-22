@@ -162,7 +162,74 @@ full-battery KVM leg), the local dry-run's controls
 ([WITNESS_TAX_LEDGER.md](WITNESS_TAX_LEDGER.md)). Full session
 record: [audit-night-frontier-Z9.md](audit-night-frontier-Z9.md).
 
-### night-frontier-Z10, row D (2026-12-22) — the straight-line body, machine-checked
+### night-frontier-Z10, row A (2026-12-22) — the daemon comparison, measured
+
+The EBPF_ONLY_VS_DAEMON doc's comparative half, made countable
+(the Z3 pattern — a claim that rode architecture — applied to
+the doc a license buyer reads beside the pricing table). No
+product line moved, no verb, no flag, no version bump: a
+battery, a staging lane, a dry-run, and a living ledger only.
+
+1. **The witness** — ydotoold from ydotool v1.0.4, the daemon
+   shape the distros ship today (the last upstream release,
+   the revision Debian and Ubuntu package). The SOURCE is the
+   pin (tarball sha256 verified in the staging lane, the
+   supply-chain law's own pattern); the binary is derived per
+   lane inside the pinned ubuntu:24.04 container, C99 + libc
+   only, staged into the full-battery guests' rootfs beside
+   the payload. The estate's own code never imports, links,
+   or vendors it — the battery spawns it as its measured
+   subject and reaps it in its own teardown.
+2. **The daemon's idle census** (the window: 1 s settle, 10 s
+   measured, spawned as the session user) — the residency the
+   shape must hold to exist: one live process; one control
+   socket counted in the kernel's OWN /proc/net/unix table (a
+   bound socket is in the kernel's table, a stale file is
+   not); the held-fd surface, each fd categorized (socket, the
+   uinput device, anon inodes — an fd outside the pinned
+   categories is the artifact's surface GROWING, red the push
+   it lands); VmRSS and the fd count pinned per kernel line
+   with bands; the CPU ticks and context-switch deltas
+   published as observed notes only (the seat's scheduler,
+   not the artifact's contract — the 'on' row's poll-cadence
+   discipline).
+3. **The estate's census, the same window** — the process
+   table and the kernel's unix table scanned: 0 zenictra
+   processes, 0 zenictra sockets, every push, measured — while
+   attached the estate's residency is the pinned kernel
+   objects (the Z9 witness tax's own domain), zero userspace,
+   always.
+4. **The contrast row** — both sides restated as one quotable
+   fact on every full-battery leg's ledger: the daemon-shape
+   holds 1 process, 1 live socket, N fds, R kB RSS to exist
+   between keystrokes; the estate holds 0, 0, 0, 0 — both
+   measured on the same kernel line and the same push.
+5. **The honest scoping, stated** — one pinned daemon shape at
+   idle, not a claim about all daemons; idle IS the comparison
+   (the daemon exists to exist between keystrokes; the
+   estate's claim is nonexistence between keystrokes); the
+   runner lane carries the named note, never a verdict (the
+   comparison's seats are the pinned kernel legs).
+
+Instruments: the daemon comparison battery
+(scripts/supermassive/sm_daemoncompare.py, riding the
+supermassive full lane after the allowlist — the estate's
+lifecycle fully down, the honest off-state), the staging lane
+(supermassive-e2e.yml's payload job: the pinned tarball, the
+container build, the artifact round-trip into the rootfs), the
+local dry-run's controls
+(scripts/dev/dryrun-daemoncompare.py: the planted backdoor fd
+caught by the category judge, the RSS and fd drifts and the
+forcing row caught RED, the /proc parsers pinned — the dry-run
+caught its own author once: the stat parse first read
+stime/cutime instead of utime/stime, the control did exactly
+what a control is for — and the unix-table census counting
+both the daemon's live socket and a planted zenictra socket),
+and the living ledger
+([DAEMON_SHAPE_LEDGER.md](DAEMON_SHAPE_LEDGER.md)). Full
+session record: [audit-night-frontier-Z10.md](audit-night-frontier-Z10.md).
+
+### night-frontier-Z10, row D (2026-12-22) — the straight-line body, machine-checked — the straight-line body, machine-checked
 
 The Z1 claim's own upgrade, one row deep (no product line
 moved, no verb, no flag, no version bump): "a straight-line

@@ -2754,6 +2754,55 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z10, row A (2026-12-22) — the daemon comparison, measured
+
+The EBPF_ONLY_VS_DAEMON doc's comparative half, made countable
+(no product line moved; a battery, a staging lane, a dry-run,
+and a living ledger only):
+
+- the witness: ydotoold from ydotool v1.0.4 — the daemon shape
+  the distros ship today. The source tarball is the pin
+  (sha256-verified in the staging lane, the supply-chain law's
+  own pattern); the binary is derived per lane inside the
+  pinned ubuntu:24.04 container and its digest rides every
+  row. The estate's own code never imports, links, or vendors
+  it — the battery spawns it as its measured subject and reaps
+  it in its own teardown.
+- the daemon's idle census (1 s settle, 10 s window, spawned
+  as the session user): one live process; one control socket
+  counted in the kernel's OWN /proc/net/unix table; the
+  held-fd surface pinned by category (an fd outside the
+  categories is the artifact's surface growing, red); VmRSS
+  and the fd count pinned per kernel line with bands, the
+  table calibration-open until the first green run's readings
+  are baked; CPU ticks and context switches observed notes
+  only.
+- the estate's census, the same window: 0 processes, 0
+  sockets, measured every push — while attached, the estate's
+  residency is the pinned kernel objects (the Z9 witness
+  tax's own domain), zero userspace, always.
+- the contrast row: both sides restated as one quotable fact
+  on every full-battery leg's ledger.
+- the dry-run's controls, run before the push and green: the
+  planted backdoor fd caught by the category judge; the RSS
+  and fd drifts and the forcing row caught RED; the /proc
+  parsers pinned — the dry-run caught its own author once
+  (the stat parse first read stime/cutime instead of
+  utime/stime; the control did exactly what a control is
+  for, recorded in the session record); the unix-table census
+  counting both the daemon's live socket and a planted
+  zenictra socket.
+- the seat: the full-battery KVM legs (the staging lane rides
+  the payload job); the runner lane carries the named note,
+  never a verdict.
+- docs synced: EBPF_ONLY_VS_DAEMON (the measured section),
+  DAEMON_SHAPE_LEDGER (the living ledger), INNOVATIONS (row
+  A), RULES (the honesty-law row), CREDIBILITY (claim 32), the
+  CHANGELOG's [Unreleased] section, the e2e workflow's header
+  and staging steps, and the Z10 session record's row-A
+  section.
+
+
 ### night-frontier-Z10, row D (2026-12-22) — the straight-line body, machine-checked
 
 The Z1 claim's own upgrade, no product line moved (a battery

@@ -90,6 +90,7 @@ from sm_btf import battery as btf_battery  # noqa: E402
 from sm_bubble import battery as bubble_battery  # noqa: E402
 from sm_clocksource import battery as clocksource_battery  # noqa: E402
 from sm_crash import battery as crash_battery  # noqa: E402
+from sm_daemoncompare import battery as daemoncompare_battery  # noqa: E402
 from sm_drift import battery as drift_battery  # noqa: E402
 from sm_economy import battery as economy_battery  # noqa: E402
 from sm_env import (  # noqa: E402
@@ -518,6 +519,20 @@ def full(binary: str, user: str) -> int:
         # plane clear, so the drain below still judges its own
         # no-residue law on an honest surface.
         allowlist_battery(ledger, binary, user, seat.env_for())
+        # The daemon comparison (night-frontier-Z10 row A): the
+        # EBPF_ONLY_VS_DAEMON doc's comparative half, measured —
+        # the pinned ydotoold witness spawned as the session
+        # user, its idle residency censused (process, live
+        # socket, held fds, RSS — the shape's cost of EXISTING
+        # between keystrokes), the estate censused in the same
+        # window (zero processes, zero sockets — measured, not
+        # argued), and both restated as the quotable contrast.
+        # Rides the guest legs that stage the witness; the
+        # runner lane carries the named note. After the
+        # allowlist so the estate's lifecycle is fully down
+        # (the honest off-state: nothing at all) and before the
+        # drain so the teardown's cleanliness is the row's own.
+        daemoncompare_battery(ledger, user)
     finally:
         watchdog.halt()
         for event in watchdog.events:

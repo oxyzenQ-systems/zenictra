@@ -44,6 +44,15 @@
 # the zylaxion estate's own live-verified artifacts (the same
 # maintainer identity stages the same kernel bytes in both estates —
 # the pins were verified live against the artifacts they stage).
+#
+# The daemon comparison's foreign witness (night-frontier-Z10 row
+# A) rides the same law: the ydotool v1.0.4 source tarball (the
+# release the distros ship), sha256-pinned in the payload job's
+# build step, derived to a binary by the pinned ubuntu:24.04
+# container, staged into the full-battery guests' rootfs beside
+# the payload. The estate's own code never imports, links, or
+# vendors it — the battery spawns it as its measured subject and
+# reaps it in its own teardown.
 
 ---
 name: Dragon Guard - Supermassive E2E
@@ -150,11 +159,56 @@ jobs:
           fi
           echo "payload: redaction verified (zero host paths embedded)"
 
+      - name: Build the pinned daemon-shape witness (the comparison's foreign artifact)
+        run: |
+          set -euo pipefail
+          # The supply-chain law rides the pin table (the ONLY
+          # legal way foreign artifacts change): the ydotool
+          # v1.0.4 source tarball — the daemon shape the distros
+          # ship today — sha256-verified, built inside the same
+          # ubuntu:24.04 container the rootfs build uses, C99 +
+          # libc only (the daemon target needs no manpage or
+          # systemd tooling). The source is the pin; the binary
+          # is derived per lane by the pinned container, and its
+          # own sha256 rides every battery row (the cross-run
+          # provenance signal, night-frontier-Z10 row A).
+          mkdir -p /tmp/daemonwitness
+          curl -fsSL --retry 5 --retry-all-errors \
+            --connect-timeout 30 --max-time 300 \
+            -o /tmp/daemonwitness/ydotool-v1.0.4.tar.gz \
+            "https://github.com/ReimuNotMoe/ydotool/archive/refs/tags/v1.0.4.tar.gz"
+          echo "ba075a43aa6ead51940e892ecffa4d0b8b40c241e4e2bc4bd9bd26b61fde23bd  /tmp/daemonwitness/ydotool-v1.0.4.tar.gz" | sha256sum -c -
+          docker rm -f zenictra-witness >/dev/null 2>&1 || true
+          docker run --dns 1.1.1.1 --dns 8.8.8.8 \
+            --name zenictra-witness -d ubuntu:24.04 sleep infinity
+          docker exec zenictra-witness timeout 240 apt-get -o Acquire::Retries=5 \
+            -o Acquire::http::Timeout=45 update -qq
+          docker exec zenictra-witness timeout 600 apt-get -o Acquire::Retries=5 \
+            -o Acquire::http::Timeout=45 install -y -qq \
+            --no-install-recommends build-essential cmake pkg-config
+          docker cp /tmp/daemonwitness/ydotool-v1.0.4.tar.gz zenictra-witness:/src.tar.gz
+          docker exec zenictra-witness sh -c 'mkdir /src && tar xzf /src.tar.gz -C /src'
+          docker exec zenictra-witness sh -c 'cmake -S /src/ydotool-1.0.4 -B /src/build > /dev/null && cmake --build /src/build --target ydotoold > /dev/null'
+          docker cp zenictra-witness:/src/build/ydotoold /tmp/daemonwitness/ydotoold
+          docker rm -f zenictra-witness >/dev/null 2>&1 || true
+          chmod 755 /tmp/daemonwitness/ydotoold
+          test -x /tmp/daemonwitness/ydotoold
+          echo "the witness binary's own digest (published per run, the provenance signal):"
+          sha256sum /tmp/daemonwitness/ydotoold
+
       - name: Upload the payload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, estate SHA pin
         with:
           name: zenictra-payload
           path: target/x86_64-unknown-linux-musl/release/zenictra
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload the daemon-shape witness artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, estate SHA pin
+        with:
+          name: zenictra-daemonwitness
+          path: /tmp/daemonwitness/ydotoold
           if-no-files-found: error
           retention-days: 7
 
@@ -254,6 +308,12 @@ jobs:
         with:
           name: zenictra-payload
           path: payload
+
+      - name: Download the daemon-shape witness artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8, estate SHA pin
+        with:
+          name: zenictra-daemonwitness
+          path: payloadw
 
       - name: Resolve the guest kernel version (${{ matrix.leg.pocket }})
         id: kver
@@ -507,6 +567,15 @@ jobs:
           mkdir -p rootfs/opt/zenictra/modules
           git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C rootfs/opt/zenictra
           cp "$GITHUB_WORKSPACE/payload/zenictra" rootfs/opt/zenictra/zenictra
+          # The daemon comparison's pinned witness
+          # (night-frontier-Z10 row A) rides the rootfs beside
+          # the payload; the mode restores the artifact
+          # round-trip's loss (the same law the payload's own
+          # chmod carries — the full-battery legs demand it,
+          # the below-floor legs simply never run the battery).
+          cp "$GITHUB_WORKSPACE/payloadw/ydotoold" rootfs/opt/zenictra/ydotoold
+          chmod 755 rootfs/opt/zenictra/ydotoold
+          test -x rootfs/opt/zenictra/ydotoold
           # The artifact round-trip does not carry the executable bit
           # (the upload zip stores the plain 0644) — the mode is
           # restored explicitly, the from-source law's bytes keep the

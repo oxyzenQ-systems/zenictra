@@ -189,3 +189,98 @@ row), docs/CREDIBILITY.md (claim 31), CHANGELOG.md (the
 [Unreleased] entry), this record's row-D section,
 scripts/supermassive/sm_tap.py (the CFG rows and the module
 docstring), scripts/dev/dryrun-cfg.py (the controls).
+
+## Row A — the daemon comparison, measured
+
+### The gap
+
+EBPF_ONLY_VS_DAEMON.md is the doc a license buyer reads beside
+the pricing table, and its comparative half was prose: the
+daemon side ("a resident userspace process ... holds a socket
+... answers a control protocol forever") carried no numbers,
+while every estate-side win row named an internal instrument.
+The Z3 pattern — a claim that rode architecture — applied to
+the doc's most quotable half.
+
+### The design
+
+A census, measured on both sides in the same window (1 s
+settle, 10 s measured) on every full-battery KVM leg:
+
+- the witness: ydotoold from ydotool v1.0.4 (the last upstream
+  release, the revision Debian and Ubuntu package — the shape
+  users install today). Source tarball sha256-pinned
+  (ba075a43aa6ead51940e892ecffa4d0b8b40c241e4e2bc4bd9bd26b61fde23bd),
+  built per lane inside the pinned ubuntu:24.04 container
+  (C99 + libc, the ydotoold target alone), staged into the
+  guests' rootfs beside the payload. The estate's code never
+  imports, links, or vendors it.
+- the daemon's idle residency: process liveness, the control
+  socket counted in the kernel's own /proc/net/unix table, the
+  held-fd surface pinned by category (socket, uinput, anon
+  inodes, null/urandom — anything else red), VmRSS and fd
+  count pinned per kernel line with bands (calibration-open
+  day one), CPU ticks and context switches observed as notes.
+- the estate's census in the same window: the process table
+  and the kernel's unix table — zero of each, measured, while
+  the attached state's residency is named as the pinned kernel
+  objects (the Z9 domain), never a userspace process.
+- the contrast row: one quotable fact restating both censuses.
+- the runner lane: the named note, never a verdict (a shared
+  hypervisor is nobody's measurement seat for a foreign
+  artifact).
+
+### The controls (dry-run, rootless, run before the push)
+
+`python3 scripts/dev/dryrun-daemoncompare.py` — every healthy
+case pinned, every negative control red, and one author's
+catch recorded: the stat parse first read fields 12/13 after
+the state (stime/cutime) instead of 11/12 (utime/stime) — the
+control caught the bug before any seat ever ran the battery,
+exactly what a control is for, kept in the parser's own
+comment.
+
+- the fd categories: the healthy shapes name their categories;
+  the planted backdoor fds (/etc/passwd, /etc/shadow, an ssh
+  key) fall outside — the held-surface red's own material;
+- the census judge: the empty table publishes (calibration
+  open); a pinned line admits its readings; the RSS drift, the
+  fd drift, and the unpinned line are all caught RED;
+- the /proc parsers: the stat line (robust to a comm with
+  parens), the status fields, and the unix-table census
+  counting both the daemon's live socket and a planted
+  zenictra socket (the estate-side row's own material);
+- the hygiene rows: the battery's socket home carries no
+  zenictra-shaped name (no false positive in the estate-side
+  census), the window is bounded, and the pin table ships
+  calibration-open.
+
+The dry-run's verdict line: `DRY-RUN: PASS (every healthy case
+pinned, every control red)`.
+
+### The honest limits
+
+- One pinned daemon shape at idle — the class is named by the
+  architecture; the number is the pinned artifact's, and the
+  doc says so.
+- The held-fd row is drift detection, not a security audit;
+  the CPU notes are observed, never pinned; the active
+  workload is out of the comparison's scope (RRC and the
+  witness tax own the estate's active costs).
+- The pin table is calibration-open on landing: the first
+  green guest-leg readings are the pins, baked with their
+  provenance.
+
+### The doc sync (this commit)
+
+docs/EBPF_ONLY_VS_DAEMON.md (the measured section),
+docs/DAEMON_SHAPE_LEDGER.md (the living ledger),
+docs/INNOVATIONS.md (row A), docs/RULES.md (the honesty-law
+row), docs/CREDIBILITY.md (claim 32), CHANGELOG.md (the
+[Unreleased] entry), .github/workflows/supermassive-e2e.yml
+(the header's supply-chain paragraph, the payload job's
+witness build and artifact upload, the vm job's artifact
+download, the rootfs staging), this record's row-A section,
+scripts/supermassive/sm_daemoncompare.py (the battery),
+scripts/supermassive/supermassive-test.py (the full-lane
+call), scripts/dev/dryrun-daemoncompare.py (the controls).
