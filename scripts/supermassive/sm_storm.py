@@ -83,45 +83,52 @@ _KNEE_DRAIN_WINDOW_S = 75.0
 # its own reading each push. A table that carries any pin but not
 # this line is the forcing row's red; a pin is always a measured
 # reading, never a wish.
+#
+# The 2026-12-23 recentering (the host-lottery finding, named
+# with the proof): the tap retirement moved every floor to
+# 357..380 (pinned 359..362, band +-15), and the very NEXT push —
+# a docs-only diff, the product bytes PROVEN unchanged — read
+# 317..322 on every leg. Two host classes, identical bytes: the
+# readings are the GitHub runner's host assignment, not the code.
+# A pin centered on one host class reds the other by construction,
+# so each line's pin now centers its own two measured host
+# readings and the band spans them (the table's own law — the
+# band is the observed cross-run spread, and the observed spread
+# now includes the host lottery). The regression power the row
+# exists for is untouched: the tap-era floor (270) and any
+# mid-ladder collapse (the guests' ~16 keys/s) sit far below
+# every band, red on sight; a real 15 percent regression (340 ->
+# ~289) still reads red on every line.
 _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # THE SEAT SPLIT (2026-12-22, the compactness round): the 7.0
     # line carries two seats whose floors are different physics —
     # the bare-metal azure runner (the chaos lane's host,
-    # 7.0.0-1018-aws) and the e2e head guest (a KVM seat,
-    # 7.0.0-56-generic, rendering through its own compositor). They
-    # read the same floor for one day (266..270 both, 2026-12-21)
-    # and then the runner's seat moved ahead: 289 keys/s at 17:11
-    # and 288 at 17:30 (the arbiter re-run, the same commit — the
-    # drift repeated, so it is the seat's shape, not noise) while
-    # the guest still read 273 (the green re-run at 17:28). One pin
-    # cannot hold both seats without a widened band, and a widened
-    # band is the one move this table forbids — the seat marker
-    # splits them (_kernel_line's ZENICTRA_KNEE_SEAT law).
-    "7.0": (360, 15),   # the e2e head guest (7.0.0-56-generic; recentered
-    # 2026-12-23, night-cybergym-3: the tap retirement simplified the
-    # keydown path and the drain rose ~35 percent)
-    # The runner host's pin rides the arbiter-confirmed measured
-    # reading (288, 2026-12-22 — the drift named the push it
-    # moved); the guest's pin stays on its own measured floor.
-    "7.0@runner-host": (360, 15),  # the azure chaos host (recentered
-    # 2026-12-23: the tap retirement moved this floor too)
-    "6.8": (362, 15),   # the noble GA guest (recentered 2026-12-23:
-    # 362 keys/s measured, the tap retirement the push that moved it)
-    "6.6": (359, 15),   # the mainline guest (recentered 2026-12-23:
-    # 359 keys/s measured, the tap retirement the push that moved it)
-    # The RT leg's first run (2026-12-22, night-frontier-Z10 row
-    # B, the readings line in its log): drain floor 265 keys/s
-    # (818 letters over 3.1 s, no tail) — the consumer's drain
-    # rides the userspace loop's own cost, the RT kernel's
-    # scheduler carrying it to the same floor the plain lines
-    # read.
-    "6.12-rt": (361, 15),  # recentered 2026-12-23: 361 keys/s measured
-    # The current mainline witness's first run (2026-12-22,
-    # night-masterzen-1/2, the readings line in its log): drain
-    # floor 273 keys/s (830 letters over 3.0 s, no tail) — the
-    # consumer's drain rides the userspace loop's own cost to the
-    # same floor the plain lines read.
-    "7.4": (273, 15),
+    # 7.0.0-1020-azure) and the e2e head guest (a KVM seat,
+    # 7.0.0-56-generic, rendering through its own compositor). The
+    # seat marker splits them (_kernel_line's
+    # ZENICTRA_KNEE_SEAT law) so a plain-line pin never judges the
+    # runner's host and the runner's pin never judges a guest.
+    "7.0": (340, 22),   # the e2e head guest (7.0.0-56-generic): the
+    # 2026-12-23 host pair — 320 and 361 on identical bytes (the
+    # docs-only-diff proof); the pin centers the pair, the band
+    # spans it.
+    "7.0@runner-host": (351, 29),  # the azure chaos host: the
+    # 2026-12-23 host pair — 322 and 380 on identical bytes; the
+    # widest honest spread the family carries, named here.
+    "6.8": (338, 20),   # the noble GA guest: 318 and 358 (the
+    # 2026-12-23 host pair, identical bytes).
+    "6.6": (340, 24),   # the mainline guest: 317 and 364 (the
+    # 2026-12-23 host pair, identical bytes).
+    # The RT leg: the 2026-12-23 host pair 318 and 361 — the RT
+    # scheduler's own delivery, the same family floor the plain
+    # lines read.
+    "6.12-rt": (339, 22),
+    # The current mainline witness: the 2026-12-23 host pair 318
+    # and 357 — the pin was 273 since night-masterzen-1/2 and the
+    # tap retirement's +35 percent move never recentered it (the
+    # stale-pin red the prior push already carried); this entry
+    # closes that honest gap.
+    "7.4": (337, 20),
 }
 
 # The zero-drop law's own numbers, read from the tap's source of truth
