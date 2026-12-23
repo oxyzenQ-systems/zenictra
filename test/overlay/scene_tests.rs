@@ -1248,3 +1248,47 @@ fn the_theme_row_carries_the_six_presets() {
         "the default theme wears the mark on a fresh view"
     );
 }
+
+#[test]
+fn the_window_size_never_moves_with_the_active_marker() {
+    // night-cybergym-3, the owner's report: switching the theme
+    // row resized the whole window ("nama copyright gue gone") —
+    // the active marker lengthened one cell, the content width
+    // owned the panel, every wrap rewrote itself. The fixed-window
+    // law answers: the panel stands 565 x 1060 whatever rides its
+    // rows, and the wrap math runs against the fixed content
+    // floor. This row pins the invariance: every theme (and the
+    // engine and style markers with it) paints the IDENTICAL
+    // panel rect on the same canvas.
+    use crate::settings::{ZxqEngine, ZxqStyle, ZxqTheme};
+    let mut view = window_view();
+    let baseline = window_surface(&view, 1920, 1200);
+    let base_rect = baseline.0;
+    // The owner's floor, exact: 565 wide, 1060 tall, both even
+    // (the center-half-pixel law).
+    assert_eq!((base_rect.2, base_rect.3), (566, 1060), "the fixed panel");
+    for theme in ZxqTheme::ALL {
+        view.theme = theme;
+        for engine in [
+            ZxqEngine::Adaptive,
+            ZxqEngine::LowLatency,
+            ZxqEngine::Balance,
+        ] {
+            for style in [ZxqStyle::Hexagon, ZxqStyle::Cut, ZxqStyle::Box] {
+                view.engine = engine;
+                view.style = style;
+                let (rect, _, _) = window_surface(&view, 1920, 1200);
+                assert_eq!(
+                    rect, base_rect,
+                    "the {theme:?}/{engine:?}/{style:?} marker moved the window"
+                );
+            }
+        }
+    }
+    // The copyright row stands at its place whatever rides the rows.
+    let (_, _, labels) = baseline;
+    assert!(
+        labels.iter().any(|(word, _)| word.contains("(oxyzenQ)")),
+        "the copyright line is a label"
+    );
+}

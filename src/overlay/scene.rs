@@ -520,6 +520,16 @@ pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurfa
             }
         }
     }
+    // night-cybergym-3, the owner's fixed-window law: the panel
+    // stands at 565 x 1060 — content may grow it, NEVER shrink it,
+    // and no content change may resize it. The old law let the
+    // content width own the panel, so a row's active marker ("[active]"
+    // lengthening one cell) widened its row, rewrote every wrap, and
+    // the whole panel jumped — the owner watched the copyright row
+    // vanish under a style switch. Now the wrap math runs against the
+    // FIXED content floor: the panel is the same window whatever
+    // rides its rows.
+    let content_w = content_w.max(SHEET_CONTENT_FLOOR_W);
 
     // The height: every line one row height (cell rows wrap within
     // the content width, each wrap line its own height).
@@ -543,6 +553,11 @@ pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurfa
     // half-pixel left of it on every even canvas).
     let panel_w = panel_w + (panel_w & 1);
     let panel_h = line_count * SHEET_ROW_H + (line_count - 1).max(0) * SHEET_GAP + 2 * SHEET_PAD;
+    // The height rides the fixed-window law's second half (the
+    // owner's 1060 floor): the panel stands 1060 tall on the
+    // owner's canvas, its rows at the top, and no row change can
+    // lift the copyright off its standing place.
+    let panel_h = panel_h.max(SHEET_PANEL_FLOOR_H);
     // The height rides the same law (night-masterzen-4): an odd
     // height would sit the panel a half-pixel high of center.
     let panel_h = panel_h + (panel_h & 1);
@@ -1386,6 +1401,14 @@ pub const SHEET_PAD: i32 = 10;
 /// The swatch cell's width, px (the color lane's squares — a
 /// touch wider than a glyph cell so the fill reads as color).
 pub const SHEET_SWATCH_W: i32 = 30;
+/// The window panel's FIXED content floor, px (night-cybergym-3,
+/// the owner's law: the window stands 565 wide, 1060 tall — the
+/// content may grow it, never shrink it, and no row change may
+/// resize it). The content floor is the panel floor minus the
+/// panel's own padding pair.
+pub const SHEET_CONTENT_FLOOR_W: i32 = 565 - 2 * SHEET_PAD;
+/// The window panel's fixed height floor, px (the owner's 1060).
+pub const SHEET_PANEL_FLOOR_H: i32 = 1060;
 
 pub const MENU_PILL_W: i32 = 96;
 /// The option menu's pill box, px tall.
