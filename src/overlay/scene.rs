@@ -2124,6 +2124,14 @@ impl Scene {
         self.state.settings.engine
     }
 
+    /// The live ZXQ-77 settings, snapshotted for the ONE writer
+    /// (night-cybergym-3): the player's persist lanes write the
+    /// whole estate — the bubbles AND the settings — so a drag-save
+    /// and a sheet change land in the same sealed file, never two.
+    pub fn settings_snapshot(&self) -> crate::settings::Settings {
+        self.state.settings.clone()
+    }
+
     /// The output width the compositor configured (the aim domain's
     /// X ceiling for the injection lane).
     pub fn width(&self) -> i32 {
@@ -3152,7 +3160,7 @@ impl SceneState {
 
         // The live style is the SETTINGS' own law (night-masterzen-2,
         // ZXQ-77): the shape, size, opacity, and the active color ride
-        // zen.toml; the gradient's END is the THEME's own
+        // the settings store; the gradient's END is the THEME's own
         // (night-masterzen-4: the whole-look pair wins at boot — the
         // default theme's pair IS the shipped constants, so a fresh
         // install paints exactly what it always painted; a picked

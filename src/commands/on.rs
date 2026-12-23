@@ -164,7 +164,7 @@ pub fn run() -> i32 {
     // 4. The scene: the product renderer, opened BEFORE the gate
     //    flips (a player that cannot render never opens the gate).
     // The ZXQ-77 settings (night-masterzen-2): load and VERIFY — a
-    // tampered or corrupt zen.toml REFUSES TO RUN here (the OPSEC
+    // tampered or corrupt file REFUSES TO RUN here (the OPSEC
     // law's own refusal, named, with the fix), and the config plane
     // arms read-only while the player lives.
     let settings = match crate::settings::Settings::load(&config) {
@@ -283,7 +283,8 @@ pub fn run() -> i32 {
         }
     };
     // The OPSEC arming (night-masterzen-2): while the player lives,
-    // the config plane (zen.toml + zenictra.toml) rides 0444 — hand
+    // the config plane (the ONE zenictra.toml — bubbles and settings
+    // together) rides 0444 — hand
     // edits want zenictra off. The player's own saves re-arm after
     // each atomic write (the store's save lane).
     crate::settings::arm_readonly();

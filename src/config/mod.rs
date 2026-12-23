@@ -24,11 +24,22 @@
 //! ## The file
 //!
 //! `$XDG_CONFIG_HOME/zenictra/zenictra.toml`, or `~/.config/...`
-//! when XDG is unset. A missing file is a FIRST-RUN shape: the
-//! player plants the default layout (four hold bubbles, the
-//! movement square) and names the path it wrote. An unparsable
-//! file is a hard refusal naming the line — a half-applied config
-//! would place bubbles the owner did not ask for.
+//! when XDG is unset — ONE file since night-cybergym-3 (the
+//! owner's ask: "config zenictra jadi satu aja"). The settings
+//! store (the ZXQ-77 sheet) lives in THIS file too, as the `[zxq]`,
+//! `[[colors]]`, `[[canvases]]`, and `[[sessions]]` sections under
+//! a trailing SHA-512 `hash` line that seals the WHOLE file (the
+//! old `zen.toml` migrates in on the first load, then renames
+//! itself out of the way). The settings sections are THIS parser's
+//! none-of-its-business: they are accepted and skipped here, parsed
+//! and verified by the settings store's own lane — one file, two
+//! readers, one seal.
+//!
+//! A missing file is a FIRST-RUN shape: the player plants the
+//! default layout (four hold bubbles, the movement square) and
+//! names the path it wrote. An unparsable file is a hard refusal
+//! naming the line — a half-applied config would place bubbles the
+//! owner did not ask for.
 //!
 //! A carry drop or an edit-exit settle REGENERATES the file from the
 //! in-memory state
@@ -349,6 +360,37 @@ impl fmt::Display for ConfigError {
     }
 }
 
+/// The [[bubbles]] rows alone, the shared half of every writer
+/// (night-cybergym-3: the drag-save's own writer and the unified
+/// file's writer serialize the SAME rows — one grammar, no drift).
+pub(crate) fn bubbles_body(config: &Config) -> String {
+    let mut out = String::new();
+    for bubble in &config.bubbles {
+        out.push_str("\n[[bubbles]]\n");
+        // The key's basic-string escape: a domain key may be the
+        // backslash itself (`key = "\\"` is the file's honest
+        // spelling of `\`), and expect_string's own unescape law
+        // reads it back — the round trip holds for every domain
+        // key.
+        out.push_str(&format!(
+            "key = \"{}\"\n",
+            bubble.key.file_spelling().replace('\\', "\\\\")
+        ));
+        out.push_str(&format!("x = {}\n", bubble.x));
+        out.push_str(&format!("y = {}\n", bubble.y));
+        // The retired `mode` line is never written back
+        // (night-cybergym-3): the next save migrates the file to
+        // the mode-less shape — old files keep parsing, new
+        // files stay clean.
+        // The pointer default stays silent: old files never see a
+        // new line, and the arrow lines are the only novelty.
+        if bubble.inject.is_arrow() {
+            out.push_str(&format!("inject = \"{}\"\n", bubble.inject.as_str()));
+        }
+    }
+    out
+}
+
 impl std::error::Error for ConfigError {}
 
 /// A human line reference ("line 7"), 1-based — the parse errors'
@@ -368,6 +410,15 @@ impl Config {
             None,
             Global,
             Bubble,
+            // night-cybergym-3, the unified file: the settings
+            // store's own sections. Accepted and SKIPPED here —
+            // their grammar and their hash seal are the settings
+            // lane's law (a refusal here would break the one-file
+            // contract); unknown tables still refuse.
+            Zxq,
+            Colors,
+            Canvases,
+            Sessions,
         }
 
         // The [global] table: every field optional, defaults applied
@@ -412,14 +463,34 @@ impl Config {
                 let Some(name) = rest.strip_suffix("]]") else {
                     return Err(err(line_no, "`[[` without the closing `]]`"));
                 };
-                if name.trim() != "bubbles" {
-                    return Err(err(
-                        line_no,
-                        &format!(
-                            "`[[{name}]]` — the only array-of-tables this file names is \
-                             [[bubbles]]"
-                        ),
-                    ));
+                match name.trim() {
+                    "bubbles" => {}
+                    // The settings store's arrays (night-cybergym-3,
+                    // the unified file): skipped whole.
+                    "colors" => {
+                        close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
+                        section = Section::Colors;
+                        continue;
+                    }
+                    "canvases" => {
+                        close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
+                        section = Section::Canvases;
+                        continue;
+                    }
+                    "sessions" => {
+                        close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
+                        section = Section::Sessions;
+                        continue;
+                    }
+                    other => {
+                        return Err(err(
+                            line_no,
+                            &format!(
+                                "`[[{other}]]` — the only array-of-tables this file names are \
+                                 [[bubbles]], [[colors]], [[canvases]], [[sessions]]"
+                            ),
+                        ));
+                    }
                 }
                 close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
                 seen_in_pending = [false; 3];
@@ -438,11 +509,23 @@ impl Config {
                 let Some(name) = rest.strip_suffix(']') else {
                     return Err(err(line_no, "`[` without the closing `]`"));
                 };
-                if name.trim() != "global" {
-                    return Err(err(
-                        line_no,
-                        &format!("`[{name}]` — the only table this file names is [global]"),
-                    ));
+                match name.trim() {
+                    "global" => {}
+                    // The settings store's table (night-cybergym-3,
+                    // the unified file): skipped whole.
+                    "zxq" => {
+                        close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
+                        section = Section::Zxq;
+                        continue;
+                    }
+                    other => {
+                        return Err(err(
+                            line_no,
+                            &format!(
+                                "`[{other}]` — the only tables this file names are [global]                                  and [zxq]"
+                            ),
+                        ));
+                    }
                 }
                 close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
                 section = Section::Global;
@@ -457,7 +540,19 @@ impl Config {
                      nothing else",
                 ));
             };
+            // The settings store's whole-file seal: the `hash` line
+            // is the settings lane's law, none of ours (it rides
+            // wherever the last settings section left the cursor).
+            if key == "hash" {
+                continue;
+            }
             match section {
+                // The settings store's own sections (night-cybergym-3,
+                // the unified file): every assignment inside them is
+                // the settings parser's grammar — skipped whole.
+                Section::Zxq | Section::Colors | Section::Canvases | Section::Sessions => {
+                    continue;
+                }
                 Section::None => {
                     return Err(err(
                         line_no,
@@ -713,29 +808,7 @@ impl Config {
             out.push_str(&format!("console_x = {x}\n"));
             out.push_str(&format!("console_y = {y}\n"));
         }
-        for bubble in &self.bubbles {
-            out.push_str("\n[[bubbles]]\n");
-            // The key's basic-string escape: a domain key may be the
-            // backslash itself (`key = \"\\"` is the file's honest
-            // spelling of `\`), and expect_string's own unescape law
-            // reads it back — the round trip holds for every domain
-            // key.
-            out.push_str(&format!(
-                "key = \"{}\"\n",
-                bubble.key.file_spelling().replace('\\', "\\\\")
-            ));
-            out.push_str(&format!("x = {}\n", bubble.x));
-            out.push_str(&format!("y = {}\n", bubble.y));
-            // The retired `mode` line is never written back
-            // (night-cybergym-3): the next save migrates the file to
-            // the mode-less shape — old files keep parsing, new
-            // files stay clean.
-            // The pointer default stays silent: old files never see a
-            // new line, and the arrow lines are the only novelty.
-            if bubble.inject.is_arrow() {
-                out.push_str(&format!("inject = \"{}\"\n", bubble.inject.as_str()));
-            }
-        }
+        out.push_str(&bubbles_body(self));
         out
     }
 
@@ -1257,7 +1330,7 @@ fn path_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf> {
 }
 
 /// The ZXQ-77 danger-path table (night-masterzen-2, the OPSEC law):
-/// the config root (both files — zenictra.toml and zen.toml) must
+/// the config root (the one zenictra.toml) must
 /// never live in a shared scratch lane. `/tmp` and `/var/tmp` are
 /// world-writable by design (planted files, symlink farms);
 /// `/dev/shm` is the same shape; `/dev`, `/proc`, `/sys`, and
@@ -1274,7 +1347,7 @@ pub(crate) fn config_root_is_dangerous(xdg: &str) -> bool {
 
 /// The config ROOT directory (the ZXQ-77 OPSEC law's shared
 /// resolver): the same XDG/HOME rule [`path_for`] carries, minus the
-/// file name — the settings store (zen.toml) resolves against the
+/// file name — the settings store resolves against the
 /// SAME root the bubble config does, one law for both files.
 pub(crate) fn config_root_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf> {
     path_for(xdg, home).and_then(|p| p.parent().map(Path::to_path_buf))

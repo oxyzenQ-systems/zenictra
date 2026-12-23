@@ -9,7 +9,9 @@
 
 use std::path::Path;
 
-use super::{Session, Settings, SettingsError, ZxqEngine, ZxqStyle, sha512};
+use super::{
+    Session, Settings, SettingsError, ZxqEngine, ZxqStyle, save_unified_at, sha512, unified_toml,
+};
 use crate::config::{Bubble, BubbleInject, Config};
 
 fn hex(bytes: &[u8; 64]) -> String {
@@ -288,14 +290,14 @@ fn the_first_run_seeds_from_the_legacy_config() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("the fixture dir");
     let path = dir.join("zen.toml");
-    let planted = Settings::load_at(&path, &config).expect("the first run plants");
+    let planted = Settings::load_unified(&path, &config).expect("the first run plants");
     assert_eq!(planted.size_px, 32);
     assert_eq!(planted.opacity, 0.5);
     assert_eq!(planted.style, ZxqStyle::Hexagon, "the new default shape");
     // The un-seeded fields ride the ZXQ-77 defaults.
     assert_eq!(planted.engine, ZxqEngine::Adaptive);
     // The plant wrote a verified file: reloading returns the same.
-    let reloaded = Settings::load_at(&path, &config).expect("the reload verifies");
+    let reloaded = Settings::load_unified(&path, &config).expect("the reload verifies");
     assert_eq!(reloaded, planted);
     // The file is 0600 (the user's own; the arming law is separate).
     use std::os::unix::fs::PermissionsExt;
@@ -314,12 +316,12 @@ fn the_fresh_plant_refuses_a_healthy_file_and_fixes_a_broken_one() {
     // NOTE: the fixture lives under temp_dir but is addressed
     // through XDG only via load_at's explicit path seam; the verb's
     // own path law is pinned in the config tests.
-    let path = dir.join("zen.toml");
+    let path = dir.join("zenictra.toml");
     // Missing -> plants (seeded from the default config's own
     // opacity — the movement-square example's 0.8 — the seed law's
     // own truth).
     let config = Config::default_config();
-    let planted = Settings::load_at(&path, &config).expect("the plant");
+    let planted = Settings::load_unified(&path, &config).expect("the plant");
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(planted.opacity, config.global.opacity);
     assert_eq!(planted.style, ZxqStyle::Hexagon);
@@ -362,4 +364,184 @@ fn the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_look() {
         assert_eq!(ZxqTheme::parse(theme.as_str()), Ok(theme));
     }
     assert!(ZxqTheme::parse("laser").is_err(), "unknown words refuse");
+}
+
+// =============================================================================
+// night-cybergym-3 — the ONE-file law: the migration from the old
+// zen.toml, the whole-file seal, and the one writer.
+// =============================================================================
+
+/// A pre-unification install: a bubbles-only zenictra.toml (the old
+/// config's own writer shape) beside a sealed zen.toml.
+fn legacy_fixture(dir: &std::path::Path, settings: &Settings) -> std::path::PathBuf {
+    std::fs::create_dir_all(dir).expect("the fixture dir");
+    let unified = dir.join("zenictra.toml");
+    // The OLD bubble-config shape: no seal, no [zxq].
+    let config = Config::default_config();
+    std::fs::write(&unified, config.to_toml()).expect("the legacy bubble file");
+    // The OLD settings store: sealed on its own.
+    std::fs::write(dir.join("zen.toml"), settings.to_toml()).expect("the legacy settings file");
+    unified
+}
+
+#[test]
+fn the_migration_lands_the_old_values_and_retires_the_old_file() {
+    // The owner's ask, one file: the old zen.toml's LIVE values (its
+    // own seal verified) land in the unified file, and the old file
+    // renames itself out of the .toml lane — the collision warning
+    // never fires on zenictra's own retired store.
+    let dir = std::env::temp_dir().join(format!("zxq-migrate-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let legacy_settings = Settings {
+        style: ZxqStyle::Cut,
+        size_px: 32,
+        opacity: 0.5,
+        engine: ZxqEngine::Balance,
+        color: crate::config::Rgb::parse("#00ff88").unwrap(),
+        ..Settings::default()
+    };
+    let unified = legacy_fixture(&dir, &legacy_settings);
+    let config = Config::default_config();
+    let migrated = Settings::load_unified(&unified, &config).expect("the migration runs");
+    assert_eq!(migrated, legacy_settings, "the old store's values win");
+    // The unified file now carries the whole estate, sealed.
+    let text = std::fs::read_to_string(&unified).expect("the unified file");
+    assert!(text.contains("[zxq]"), "the settings landed: {text}");
+    assert!(
+        text.contains("[[bubbles]]"),
+        "the bubbles kept their place: {text}"
+    );
+    assert!(text.contains("hash = \""), "the whole-file seal: {text}");
+    assert!(text.contains("size_px = 32"), "the live value: {text}");
+    // The old file retired — renamed out of the .toml lane.
+    assert!(
+        !dir.join("zen.toml").exists(),
+        "the old store left the .toml lane"
+    );
+    assert!(
+        dir.join("zen.toml.migrated").exists(),
+        "the old store renamed itself away"
+    );
+    // A second load is a plain sealed load — the same settings, the
+    // old file still gone.
+    let again = Settings::load_unified(&unified, &config).expect("the sealed reload");
+    assert_eq!(again, migrated);
+    assert!(!dir.join("zen.toml").exists());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_tampered_old_store_refuses_the_migration() {
+    // The tamper law rides the migration: a tampered zen.toml
+    // refuses the run (the fix named), never silently defaults.
+    let dir = std::env::temp_dir().join(format!("zxq-migrate-tamper-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let legacy_settings = Settings {
+        size_px: 32,
+        ..Settings::default()
+    };
+    let unified = legacy_fixture(&dir, &legacy_settings);
+    // Flip one byte in the old store's body.
+    let old = dir.join("zen.toml");
+    let mut text = std::fs::read_to_string(&old).expect("the old store");
+    let idx = text.find("size_px").expect("the body carries size_px");
+    text.replace_range(idx..idx + 1, "sizE_px");
+    std::fs::write(&old, text).expect("the tampered old store");
+    let config = Config::default_config();
+    let verdict = Settings::load_unified(&unified, &config);
+    assert!(
+        matches!(verdict, Err(SettingsError::Tampered { .. })),
+        "a tampered old store must refuse the migration: {verdict:?}"
+    );
+    // The unified file was NOT written by the refusal.
+    let text = std::fs::read_to_string(&unified).expect("the untouched bubble file");
+    assert!(!text.contains("hash = "), "no seal on a refused migration");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_seal_covers_the_whole_file_bubbles_and_all() {
+    // night-cybergym-3: the seal is WIDER than the old store's — a
+    // tampered BUBBLE byte refuses the run too (the old store could
+    // not see the bubbles at all).
+    let config = Config::default_config();
+    let settings = Settings::default();
+    let mut text = unified_toml(&config, &settings);
+    let idx = text.find("[[bubbles]]").expect("the bubbles half");
+    text.replace_range(idx + 2..idx + 3, "X");
+    let verdict = Settings::parse(&text, Path::new("/tmp/zenictra.toml"));
+    assert!(
+        matches!(verdict, Err(SettingsError::Tampered { .. })),
+        "a tampered bubble byte must refuse the run: {verdict:?}"
+    );
+}
+
+#[test]
+fn the_one_writer_round_trips_and_the_legacy_trio_mirrors() {
+    // The unified writer: both halves round-trip through the seal,
+    // and the [global] legacy trio mirrors the LIVE settings (one
+    // truth, one mirror — the file never shows two numbers for one
+    // knob).
+    let mut config = Config::default_config();
+    config.console = Some((300, 200));
+    let settings = Settings {
+        size_px: 60,
+        opacity: 0.4,
+        color: crate::config::Rgb::parse("#2eff7b").unwrap(),
+        ..Settings::default()
+    };
+    let text = unified_toml(&config, &settings);
+    // The mirror: the [global] trio answers the LIVE values.
+    assert!(text.contains("opacity = 0.4"), "the mirror: {text}");
+    assert!(text.contains("size_px = 60"), "the mirror: {text}");
+    assert!(
+        text.contains("gradient_start = \"#2eff7b\""),
+        "the mirror: {text}"
+    );
+    // The console park rides along.
+    assert!(text.contains("console_x = 300"), "{text}");
+    // The round trip: the settings parse back identical.
+    let back =
+        Settings::parse(&text, Path::new("/tmp/zenictra.toml")).expect("the unified file verifies");
+    assert_eq!(back, settings);
+    // The config half parses back too (the config parser skips the
+    // settings sections and the seal).
+    let config_back = Config::parse(&text).expect("the bubbles parse");
+    assert_eq!(config_back.bubbles, config.bubbles);
+    assert_eq!(config_back.console, config.console);
+    // The read-back save lane: write, read, verify — one command.
+    let dir = std::env::temp_dir().join(format!("zxq-unified-save-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("the fixture dir");
+    let path = dir.join("zenictra.toml");
+    save_unified_at(&path, &config, &settings).expect("the unified save verifies itself");
+    let on_disk = std::fs::read_to_string(&path).expect("the written file");
+    assert!(on_disk.contains("hash = "), "the seal landed");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_config_parser_skips_the_settings_sections_and_vice_versa() {
+    // One file, two readers: the config parser accepts [zxq],
+    // [[colors]], [[canvases]], [[sessions]], and the hash line; the
+    // settings parser accepts [global] and [[bubbles]]. Both halves
+    // read the SAME text without refusals.
+    let config = Config::default_config();
+    let settings = Settings::default();
+    let text = unified_toml(&config, &settings);
+    let parsed_config = Config::parse(&text).expect("the config reads the unified file");
+    assert_eq!(parsed_config.bubbles, config.bubbles);
+    assert_eq!(parsed_config.retired_mode_lines, 0);
+    let parsed_settings =
+        Settings::parse(&text, Path::new("/tmp/zenictra.toml")).expect("the settings read it");
+    assert_eq!(parsed_settings, settings);
+    // An unknown table still refuses on BOTH readers.
+    assert!(Config::parse(&format!("{text}\n[nonsense]\nx = 1\n")).is_err());
+    assert!(
+        Settings::parse(
+            &format!("{text}\n[nonsense]\nx = 1\n"),
+            Path::new("/tmp/zenictra.toml")
+        )
+        .is_err()
+    );
 }

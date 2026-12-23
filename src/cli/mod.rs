@@ -288,7 +288,7 @@ pub enum Commands {
     /// so release lanes and scripts gate on the verdict's exit code.
     Sig,
 
-    /// Plant a fresh settings file (zen.toml).
+    /// Plant a fresh config file (the one sealed zenictra.toml).
     ///
     /// The fix the tamper refusal names: a tampered, corrupt, or
     /// missing settings file is replaced by fresh defaults,

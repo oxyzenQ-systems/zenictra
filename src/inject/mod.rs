@@ -339,7 +339,7 @@ pub const AIM_SETTLE_MS: u64 = 15;
 /// Since night-masterzen-2 the tail is the ZXQ-O2 profile's own
 /// knob (adaptive 200 µs — the shipped law the battery pins,
 /// low-latency 600 µs, balance 120 µs): a live atomic the player
-/// retunes realtime from zen.toml, [`set_spin_tail_ns`]. The
+/// retunes realtime from the settings store, [`set_spin_tail_ns`]. The
 /// default stays the adaptive law's 200 µs — a binary that never
 /// loads settings pins exactly the law the click battery pins.
 pub const SPIN_TAIL_NS: u64 = 200_000;

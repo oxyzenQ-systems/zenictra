@@ -36,7 +36,8 @@
 //!   tiers), one palette, one gate per stream.
 //! - [`overlay`] — the layer-shell scene: the bubbles on the
 //!   desktop, the compositor protocol, the shm rendering.
-//! - [`settings`] — the ZXQ-77 settings store (zen.toml): the
+//! - [`settings`] — the ZXQ-77 settings store (the [zxq] sections of
+//!   the one zenictra.toml): the
 //!   realtime settings the set-master drives, hash-verified
 //!   (night-masterzen-2).
 //!

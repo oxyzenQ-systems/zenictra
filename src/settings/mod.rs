@@ -1,16 +1,37 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The ZXQ-77 settings store (night-masterzen-2): `zen.toml`, the
-//! realtime settings file the set-master console drives — bubble
-//! style, size, opacity, the active color and its saved slots, the
-//! ZXQ-O2 engine profile, and the named edit sessions.
+//! The ZXQ-77 settings store (night-masterzen-2; ONE file since
+//! night-cybergym-3): the realtime settings the set-master console
+//! drives — bubble style, size, opacity, the active color and its
+//! saved slots, the ZXQ-O2 engine profile, and the named edit
+//! sessions.
 //!
-//! # The file
+//! # The file — ONE file
 //!
-//! `~/.config/zenictra/zen.toml` (XDG respected, the SAME root law
-//! the bubble config carries — including the ZXQ-77 danger-path
+//! `~/.config/zenictra/zenictra.toml` (XDG respected, the SAME root
+//! law the bubble config carries — including the ZXQ-77 danger-path
 //! refusal: a redirect into `/tmp` or its kin is refused named).
+//! The owner's law, night-cybergym-3: "config zenictra jadi satu
+//! aja" — the settings live in the BUBBLE config's own file, as the
+//! `[zxq]`, `[[colors]]`, `[[canvases]]`, and `[[sessions]]`
+//! sections under a trailing SHA-512 `hash` line that seals the
+//! WHOLE file (bubbles and settings together — a wider seal than
+//! the old store ever had). The bubble parser skips these sections;
+//! this parser skips `[global]` and `[[bubbles]]`; the two readers
+//! meet at one file.
+//!
+//! The migration (the honest upgrade path): an install from before
+//! the unification carries a hash-less `zenictra.toml` beside a
+//! sealed `zen.toml`. On the first load the old store's values
+//! (its own seal verified — the tamper law rides the migration)
+//! land in the unified file, the unified write seals them, and the
+//! old `zen.toml` renames itself to `zen.toml.migrated` — out of
+//! the `.toml` lane, so the collision warning (the config loader's
+//! own law) never fires on zenictra's own retired file. A leftover
+//! foreign `.toml` beside the one file still warns, exactly as the
+//! owner drew the law.
+//!
 //! One hand-written TOML subset, no serde (the estate's dependency
 //! law), parsed by a line scanner like the bubble config's own.
 //!
@@ -47,10 +68,13 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use crate::config::{Bubble, BubbleInject, Config, Rgb, atomic_write, config_root_for};
+use crate::config::{Bubble, BubbleInject, Config, Rgb, atomic_write};
 
-/// The ZXQ-77 settings file's name inside the config root.
-const FILE_NAME: &str = "zen.toml";
+/// The RETIRED store's name (night-cybergym-3, the one-file law):
+/// a pre-unification install's `zen.toml`, read once during the
+/// migration and renamed away after — never written, never read
+/// past the migration.
+const LEGACY_FILE_NAME: &str = "zen.toml";
 
 /// The maximum saved color slots (the owner's law: fill all ten and
 /// a new color needs one removed first).
@@ -547,56 +571,45 @@ fn err(line: usize, detail: &str) -> SettingsError {
 }
 
 impl Settings {
-    /// The settings path: the SAME config root the bubble config
-    /// lives in (one law for both files), plus `zen.toml`. The
-    /// refusal NAMES the law that refused (a relative redirect, a
-    /// danger lane, a missing HOME) — a silent refusal is an
-    /// unverified refusal.
-    pub fn path() -> Result<PathBuf, SettingsError> {
-        let xdg = std::env::var("XDG_CONFIG_HOME").ok();
-        if let Some(x) = xdg.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
-            if !Path::new(x).is_absolute() {
-                return Err(SettingsError::Path(format!(
-                    "XDG_CONFIG_HOME={x:?} is relative — the config root would move \
-                     with the working directory; refused"
-                )));
-            }
-            if crate::config::config_root_is_dangerous(x) {
-                return Err(SettingsError::Path(format!(
-                    "XDG_CONFIG_HOME={x:?} is a danger lane (/tmp and its kin — \
-                     world-writable scratch, planted files, symlink farms); the \
-                     config root is refused"
-                )));
-            }
-            return Ok(Path::new(x).join("zenictra").join(FILE_NAME));
-        }
-        let home = std::env::var("HOME").ok();
-        config_root_for(None, home.as_deref())
-            .map(|root| root.join(FILE_NAME))
-            .ok_or(SettingsError::NoHome)
-    }
-
-    /// Load and VERIFY. A missing file is the first-run shape: the
-    /// defaults are planted (seeded from the bubble config's legacy
-    /// [global] values where they exist) and returned. A hash
-    /// mismatch is [`SettingsError::Tampered`] — the caller refuses
-    /// to run, the whole point of the law.
+    /// Load and VERIFY — the ONE file (night-cybergym-3): the
+    /// unified `zenictra.toml`. A sealed file verifies its WHOLE
+    /// bytes (bubbles and settings together); a seal-less file is
+    /// the legacy shape and migrates (the old `zen.toml`'s verified
+    /// values land in, the old file renames itself away); a missing
+    /// file is the first-run shape (the defaults are seeded from the
+    /// bubble config's legacy `[global]` values and the unified file
+    /// is planted, sealed). A hash mismatch is
+    /// [`SettingsError::Tampered`] — the caller refuses to run, the
+    /// whole point of the law.
     pub fn load(config: &Config) -> Result<Self, SettingsError> {
-        let path = Self::path()?;
-        Self::load_at(&path, config)
+        let path = Config::path().map_err(|e| SettingsError::Path(e.to_string()))?;
+        Self::load_unified(&path, config)
     }
 
-    /// The load half at an explicit path (the seam the tests use).
-    pub fn load_at(path: &Path, config: &Config) -> Result<Self, SettingsError> {
+    /// The unified load at an explicit path (the seam the tests
+    /// use): the seal's verdict decides the lane.
+    pub fn load_unified(path: &Path, config: &Config) -> Result<Self, SettingsError> {
         match read_settings_file(path) {
             Ok(text) => {
-                let settings = Self::parse(&text, path)?;
-                settings.validate()?;
-                Ok(settings)
+                if carries_the_seal(&text) {
+                    // The unified shape: the seal covers the WHOLE
+                    // file — bubbles and settings together (a wider
+                    // seal than the old store ever had).
+                    let settings = Self::parse(&text, path)?;
+                    settings.validate()?;
+                    Ok(settings)
+                } else {
+                    // The legacy shape: a pre-unification
+                    // zenictra.toml (or the first-run's bubbles-only
+                    // plant) — the migration lane owns it.
+                    Self::migrate(path, config)
+                }
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                // The first-run shape: seed, plant, seal.
                 let settings = Self::seeded_from(config);
-                settings.save_at(path)?;
+                settings.validate()?;
+                save_unified_at(path, config, &settings)?;
                 Ok(settings)
             }
             Err(e) => Err(SettingsError::Read {
@@ -604,6 +617,55 @@ impl Settings {
                 detail: e.to_string(),
             }),
         }
+    }
+
+    /// The migration (night-cybergym-3, the one-file law): the
+    /// values come from the old `zen.toml` when it exists — its own
+    /// seal verified FIRST (the tamper law rides the migration; a
+    /// tampered old file refuses the run with the fix named, never
+    /// silently defaults) — else from the legacy `[global]` seed.
+    /// The unified write lands both halves under the new whole-file
+    /// seal, and the old file renames itself out of the `.toml`
+    /// lane (`zen.toml.migrated`) so the collision warning never
+    /// fires on zenictra's own retired store.
+    fn migrate(path: &Path, config: &Config) -> Result<Self, SettingsError> {
+        let legacy = path
+            .parent()
+            .map(|dir| dir.join(LEGACY_FILE_NAME))
+            .ok_or_else(|| SettingsError::Path("the config root has no parent".to_string()))?;
+        let from_legacy = match read_settings_file(&legacy) {
+            Ok(text) => Some(Self::parse(&text, &legacy)?),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(e) => {
+                return Err(SettingsError::Read {
+                    path: legacy,
+                    detail: e.to_string(),
+                });
+            }
+        };
+        let settings = from_legacy.unwrap_or_else(|| Self::seeded_from(config));
+        settings.validate()?;
+        save_unified_at(path, config, &settings)?;
+        // The old store's retirement: renamed away (best-effort — a
+        // refused rename leaves the file as a stray, and the
+        // collision warning names it honestly on the next load).
+        if legacy.exists() {
+            let retired = legacy.with_file_name(format!("{LEGACY_FILE_NAME}.migrated"));
+            let mut target = retired.clone();
+            let mut serial = 0;
+            while target.exists() {
+                serial += 1;
+                target = legacy.with_file_name(format!("{LEGACY_FILE_NAME}.migrated.{serial}"));
+            }
+            if let Err(e) = std::fs::rename(&legacy, &target) {
+                eprintln!(
+                    "zenictra: WARNING: the retired {} could not be renamed away ({e}) — it \
+                     stays as a collision the next load will warn about; remove it by hand",
+                    legacy.display()
+                );
+            }
+        }
+        Ok(settings)
     }
 
     /// The first-run defaults, seeded from the legacy bubble config:
@@ -618,7 +680,8 @@ impl Settings {
         }
     }
 
-    /// Parse the zen.toml subset, verifying the hash line first.
+    /// Parse the settings subset, verifying the hash line first (the
+    /// seal covers the WHOLE unified file's bytes above it).
     pub fn parse(text: &str, path: &Path) -> Result<Self, SettingsError> {
         // The hash verdict is FIRST: a file whose bytes do not verify
         // never reaches the value parser — tampered bytes are not
@@ -668,7 +731,11 @@ impl Settings {
         Self::parse_values(text)
     }
 
-    /// Parse the values (the hash already verified).
+    /// Parse the values (the hash already verified). The config's
+    /// own sections — `[global]` and `[[bubbles]]` — are accepted
+    /// and SKIPPED (one file, two readers: the bubble lane's
+    /// grammar is none of this parser's business, exactly as the
+    /// settings sections are none of the bubble parser's).
     fn parse_values(text: &str) -> Result<Self, SettingsError> {
         #[derive(PartialEq)]
         enum Section {
@@ -677,6 +744,8 @@ impl Settings {
             Color,
             Session,
             Canvas,
+            /// The bubble config's lane: skipped whole.
+            Foreign,
         }
         let mut style: Option<ZxqStyle> = None;
         let mut size_px: Option<i32> = None;
@@ -712,6 +781,9 @@ impl Settings {
                     "colors" => Section::Color,
                     "sessions" => Section::Session,
                     "canvases" => Section::Canvas,
+                    // The bubble lane's arrays (night-cybergym-3, the
+                    // unified file): skipped whole.
+                    "bubbles" => Section::Foreign,
                     other => {
                         return Err(err(
                             line_no,
@@ -733,6 +805,9 @@ impl Settings {
                 )?;
                 section = match name.trim() {
                     "zxq" => Section::Zxq,
+                    // The bubble lane's table (night-cybergym-3, the
+                    // unified file): skipped whole.
+                    "global" => Section::Foreign,
                     other => {
                         return Err(err(
                             line_no,
@@ -749,6 +824,12 @@ impl Settings {
                 .ok_or_else(|| err(line_no, "a settings line is `key = value`"))?;
             let value = value.trim().trim_matches('"').to_string();
             match section {
+                // The bubble lane's sections: every assignment
+                // inside them is the config parser's grammar —
+                // skipped whole.
+                Section::Foreign => {
+                    continue;
+                }
                 Section::None => {
                     return Err(err(line_no, "a value before any table — open [zxq] first"));
                 }
@@ -920,14 +1001,12 @@ impl Settings {
 
     /// Serialize to the file body (with the fresh hash line — the
     /// bytes are deterministic: same settings, same bytes).
-    pub fn to_toml(&self) -> String {
+    /// The settings half of the unified file (night-cybergym-3):
+    /// `[zxq]`, `[[colors]]`, `[[canvases]]`, `[[sessions]]` — no
+    /// header, no seal (the unified writer carries both; the old
+    /// standalone shape is the migration's and the tests' seam).
+    fn settings_body(&self) -> String {
         let mut out = String::new();
-        out.push_str("# zenictra ZXQ-77 settings (night-masterzen-2) — generated and\n");
-        out.push_str("# hash-verified. Hand edits are legal only while zenictra is\n");
-        out.push_str("# off (the file rides read-only while the player lives); every\n");
-        out.push_str("# change the product writes re-hashes the file, and a load that\n");
-        out.push_str("# does not verify refuses to run (zenictra config-setup-new\n");
-        out.push_str("# plants a fresh one).\n\n");
         out.push_str("[zxq]\n");
         out.push_str(&format!("style = \"{}\"\n", self.style.as_str()));
         out.push_str(&format!("size_px = {}\n", self.size_px));
@@ -952,16 +1031,33 @@ impl Settings {
                 Session::layout_to_string(&session.layout)
             ));
         }
+        out
+    }
+
+    /// The old standalone shape (the pre-unification `zen.toml`):
+    /// the settings half alone under its own seal. The migration
+    /// reads this grammar; the tests pin it; the PRODUCT writes the
+    /// unified shape only ([`unified_toml`]).
+    pub fn to_toml(&self) -> String {
+        let mut out = String::new();
+        out.push_str("# zenictra ZXQ-77 settings (night-masterzen-2) — generated and\n");
+        out.push_str("# hash-verified. Hand edits are legal only while zenictra is\n");
+        out.push_str("# off (the file rides read-only while the player lives); every\n");
+        out.push_str("# change the product writes re-hashes the file, and a load that\n");
+        out.push_str("# does not verify refuses to run (zenictra config-setup-new\n");
+        out.push_str("# plants a fresh one).\n\n");
+        out.push_str(&self.settings_body());
         // The hash: over every byte above this line's own start.
         let hash = sha512(out.as_bytes());
         out.push_str(&format!("hash = \"{}\"\n", to_hex128(&hash)));
         out
     }
 
-    /// Write the settings (serialized, hashed) atomically, then
-    /// READ THE FILE BACK and verify the hash — the settings that
-    /// run are the settings that verified on the disk, not the ones
-    /// in memory (the OPSEC law's read-back).
+    /// The RETIRED standalone save (the pre-unification lane): kept
+    /// for the tests' seam only — the product's every write is the
+    /// unified lane ([`save_unified_at`]), the one file the owner
+    /// asked for.
+    #[cfg(test)]
     pub fn save_at(&self, path: &Path) -> Result<(), SettingsError> {
         self.validate()?;
         let text = self.to_toml();
@@ -971,9 +1067,6 @@ impl Settings {
             SettingsError::Write(format!("{}: the read-back failed: {e}", path.display()))
         })?;
         Self::parse(&back, path).map_err(|e| match e {
-            // A read-back hash mismatch is a WRITE failure (the file
-            // on disk is not what we just wrote — disk corruption or
-            // a racing tamper, both the write lane's verdict).
             tampered @ SettingsError::Tampered { .. } => SettingsError::Write(format!(
                 "{}: the read-back did not verify: {tampered}",
                 path.display()
@@ -982,22 +1075,113 @@ impl Settings {
         })?;
         Ok(())
     }
-
-    /// Write to [`Settings::path`].
-    pub fn save(&self) -> Result<(), SettingsError> {
-        let path = Self::path()?;
-        self.save_at(&path)
-    }
 }
 
-/// The `zenictra config-setup-new` verb's core: plant a fresh
-/// settings file. A HEALTHY existing file refuses (accidental
-/// overwrite protection — deleting a good config by reflex is the
-/// mistake the refusal names); a tampered, broken, or missing file
-/// is exactly the state the fresh plant fixes.
+/// True when the file's last meaningful line is the hash seal — the
+/// unified shape's own marker (a seal-less file is the legacy shape
+/// or the first-run plant, the migration lane's business).
+fn carries_the_seal(text: &str) -> bool {
+    text.lines()
+        .rev()
+        .find(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
+        .is_some_and(|l| l.trim_start().starts_with("hash"))
+}
+
+/// The ONE writer (night-cybergym-3): the whole estate in one file
+/// — the bubbles and their `[global]` chrome, the settings' own
+/// `[zxq]` family — sealed by one SHA-512 hash over every byte
+/// above the seal line. The `[global]` legacy trio (opacity,
+/// gradient pair, size) mirrors the LIVE settings values, so the
+/// file never shows two numbers for one knob: `[zxq]` owns them,
+/// the `[global]` block is the old-file seed kept in sync at every
+/// write.
+pub fn unified_toml(config: &Config, settings: &Settings) -> String {
+    let mut out = String::new();
+    out.push_str("# zenictra configuration — ONE file (night-cybergym-3): the\n");
+    out.push_str("# bubbles, the chrome, and the ZXQ-77 settings, sealed by the\n");
+    out.push_str("# hash line at the bottom (the seal covers EVERY byte above it\n");
+    out.push_str("# — hand edits are legal only while zenictra is off; a load\n");
+    out.push_str("# that does not verify refuses to run; `zenictra\n");
+    out.push_str("# config-setup-new` plants a fresh one).\n\n");
+    out.push_str("[global]\n");
+    // The legacy trio, mirrored from the live settings: one truth,
+    // one mirror, never two numbers for one knob.
+    out.push_str(&format!("opacity = {}\n", fmt_opacity(settings.opacity)));
+    out.push_str(&format!(
+        "gradient_start = \"{}\"\n",
+        settings.color.to_hex()
+    ));
+    out.push_str(&format!(
+        "gradient_end = \"{}\"\n",
+        settings.theme.pair().1.to_hex()
+    ));
+    out.push_str(&format!("size_px = {}\n", settings.size_px));
+    // The console chrome's parked place: written only once it left
+    // the reserved corner (a fresh install's file stays lean).
+    if let Some((x, y)) = config.console {
+        out.push_str(&format!("console_x = {x}\n"));
+        out.push_str(&format!("console_y = {y}\n"));
+    }
+    out.push_str(&crate::config::bubbles_body(config));
+    out.push('\n');
+    out.push_str(&settings.settings_body());
+    // The seal: over every byte above this line's own start.
+    let hash = sha512(out.as_bytes());
+    out.push_str(&format!("hash = \"{}\"\n", to_hex128(&hash)));
+    out
+}
+
+/// The unified save at an explicit path: validate BOTH halves, write
+/// atomically (0600), then READ THE FILE BACK and verify the seal —
+/// the settings that run are the settings that verified on the
+/// disk, not the ones in memory (the OPSEC law's read-back, widened
+/// to the whole estate).
+pub fn save_unified_at(
+    path: &Path,
+    config: &Config,
+    settings: &Settings,
+) -> Result<(), SettingsError> {
+    config
+        .validate()
+        .map_err(|e| SettingsError::Validate(e.to_string()))?;
+    settings.validate()?;
+    let text = unified_toml(config, settings);
+    atomic_write(path, &text, 0o600)
+        .map_err(|e| SettingsError::Write(format!("{}: {e}", path.display())))?;
+    let back = read_settings_file(path).map_err(|e| {
+        SettingsError::Write(format!("{}: the read-back failed: {e}", path.display()))
+    })?;
+    Settings::parse(&back, path).map_err(|e| match e {
+        tampered @ SettingsError::Tampered { .. } => SettingsError::Write(format!(
+            "{}: the read-back did not verify: {tampered}",
+            path.display()
+        )),
+        other => other,
+    })?;
+    Ok(())
+}
+
+/// The unified save to the config's own path (the player's every
+/// persist lane — a bubble drop, a sheet change, an add, a remove —
+/// rides this one writer).
+pub fn save_unified(config: &Config, settings: &Settings) -> Result<(), SettingsError> {
+    let path = Config::path().map_err(|e| SettingsError::Path(e.to_string()))?;
+    save_unified_at(&path, config, settings)
+}
+
+/// The `zenictra config-setup-new` verb's core: plant a fresh ONE
+/// file (night-cybergym-3) — the default settings AND the default
+/// layout, sealed together. A HEALTHY existing file refuses
+/// (accidental overwrite protection — deleting a good estate by
+/// reflex is the mistake the refusal names); a tampered, broken, or
+/// missing file is exactly the state the fresh plant fixes. The
+/// fresh plant is a FULL reset: a file that does not verify cannot
+/// have its bubbles trusted either — the seal is the whole file's
+/// now, and the reset is whole with it.
 pub fn plant_fresh() -> Result<PathBuf, SettingsError> {
-    let path = Settings::path()?;
-    let fresh = Settings::default();
+    let path = Config::path().map_err(|e| SettingsError::Path(e.to_string()))?;
+    let fresh_settings = Settings::default();
+    let fresh_config = Config::default_config();
     let verdict = match read_settings_file(&path) {
         // A readable file: healthy refuses, broken plants.
         Ok(text) => match Settings::parse(&text, &path).and_then(|s| s.validate()) {
@@ -1007,14 +1191,14 @@ pub fn plant_fresh() -> Result<PathBuf, SettingsError> {
                 path.display()
             )),
             Err(e) => {
-                eprintln!("zenictra: {e} — planting the fresh settings");
+                eprintln!("zenictra: {e} — planting the fresh estate");
                 Ok(())
             }
         },
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(e) => {
             eprintln!(
-                "zenictra: {} is unreadable ({e}) — planting the fresh settings",
+                "zenictra: {} is unreadable ({e}) — planting the fresh estate",
                 path.display()
             );
             Ok(())
@@ -1026,21 +1210,22 @@ pub fn plant_fresh() -> Result<PathBuf, SettingsError> {
             Err(SettingsError::Validate(refusal))
         }
         Ok(()) => {
-            fresh.save_at(&path)?;
+            save_unified_at(&path, &fresh_config, &fresh_settings)?;
             Ok(path)
         }
     }
 }
 
-/// The read-only arming (the OPSEC posture): chmod 0444 the settings
-/// file AND the bubble config — while the player lives, the config
-/// plane is read-only for every user (root can force past a chmod;
-/// the hash is the detector, this is the fence). Best-effort by
-/// design: a mode the filesystem refuses (a read-only mount, a
-/// foreign-owned file the load already refused) prints and plays on.
+/// The read-only arming (the OPSEC posture): chmod 0444 the ONE
+/// config file (night-cybergym-3 — the bubbles and the settings
+/// ride the same zenictra.toml, so one fence covers the whole
+/// estate) — while the player lives, the config plane is read-only
+/// for every user (root can force past a chmod; the hash is the
+/// detector, this is the fence). Best-effort by design: a mode the
+/// filesystem refuses (a read-only mount, a foreign-owned file the
+/// load already refused) prints and plays on.
 pub fn arm_readonly() {
-    let paths = [Settings::path().ok(), Config::path().ok()];
-    for path in paths.into_iter().flatten() {
+    if let Ok(path) = Config::path() {
         set_mode(&path, 0o444);
     }
 }
@@ -1048,8 +1233,7 @@ pub fn arm_readonly() {
 /// The disarm (the player's exit lane): restore 0600 so the owner
 /// can hand-edit with zenictra off — the law's own lane.
 pub fn disarm_readonly() {
-    let paths = [Settings::path().ok(), Config::path().ok()];
-    for path in paths.into_iter().flatten() {
+    if let Ok(path) = Config::path() {
         set_mode(&path, 0o600);
     }
 }

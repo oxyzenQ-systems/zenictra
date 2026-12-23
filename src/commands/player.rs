@@ -470,7 +470,7 @@ fn poll_loop(
 
         // The carry lane's output: every completed drop persists to
         // the config file; the ZXQ-77 sheet's realtime changes
-        // persist to zen.toml (hash + verify, the settings store's
+        // persist to the ONE sealed file (hash + verify, the store's
         // own law) — the two writes the player ever makes, plus the
         // bubble-edit lane's writes (a deleted bubble leaves, a
         // loaded session's layout lands — the deferred lanes gone
@@ -818,7 +818,7 @@ fn toggle_edit(
         // pushes it out of that window).
         session.scene.settle_carry();
         persist_drops(session);
-        match session.config.save() {
+        match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
             Ok(()) => println!("\nzenictra: the set-master session saved"),
             Err(e) => eprintln!(
                 "\nzenictra: the set-master session save failed: {e} — the changes stay \
@@ -1143,16 +1143,17 @@ fn inject_lane(
 /// position; the file keeps the old one, and the refusal names it.
 /// The console bubble's drop rides the same lane
 /// (night-masterzen-3): one drop, one save, one banner.
-/// The ZXQ-77 persist lane (night-masterzen-2): the sheet's dirty
-/// settings land in zen.toml — serialize, hash, atomic write, read
-/// back, verify (the store's own save law) — and the ZXQ-O2
+/// The ZXQ-77 persist lane (night-masterzen-2; the ONE writer since
+/// night-cybergym-3): the sheet's dirty settings land in the
+/// unified zenictra.toml — BOTH halves serialized, the whole file
+/// sealed, atomic write, read back, verify — and the ZXQ-O2
 /// profile retunes the injector's spin tail realtime. A failed save
 /// prints and the live session keeps its changes (the same honesty
 /// the drag-save lane carries).
 fn persist_zxq(session: &mut Session<'_>) {
     if let Some(changed) = session.scene.take_zxq_change() {
         crate::inject::set_spin_tail_ns(session.scene.zxq_engine().spin_us() * 1_000);
-        if let Err(e) = changed.save() {
+        if let Err(e) = crate::settings::save_unified(&*session.config, &changed) {
             eprintln!(
                 "zenictra: the settings save failed: {e} — the changes stay live for \
                  this session only"
@@ -1162,9 +1163,15 @@ fn persist_zxq(session: &mut Session<'_>) {
 }
 
 fn persist_drops(session: &mut Session<'_>) {
+    // night-cybergym-3, the ONE writer: every drag-save writes the
+    // WHOLE estate (the bubbles, the chrome, the settings) under
+    // one seal — there is no second file to drift from.
     for (key, x, y) in session.scene.take_drops() {
         if session.config.set_position(key, x, y) {
-            match session.config.save() {
+            match crate::settings::save_unified(
+                &*session.config,
+                &session.scene.settings_snapshot(),
+            ) {
                 Ok(()) => println!("\nzenictra: bubble '{key}' saved at ({x}, {y})"),
                 Err(e) => eprintln!(
                     "\nzenictra: the drag-save failed: {e} — '{key}' stays at the new \
@@ -1175,7 +1182,7 @@ fn persist_drops(session: &mut Session<'_>) {
     }
     if let Some((x, y)) = session.scene.take_console_drop() {
         session.config.set_console(x, y);
-        match session.config.save() {
+        match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
             Ok(()) => println!("\nzenictra: the console bubble saved at ({x}, {y})"),
             Err(e) => eprintln!(
                 "\nzenictra: the console save failed: {e} — it stays at the new place \
@@ -1194,7 +1201,7 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
     if let Some(key) = session.scene.take_deleted_bubble()
         && session.config.remove_bubble(key)
     {
-        match session.config.save() {
+        match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
             Ok(()) => println!("\nzenictra: bubble '{key}' removed — the config follows"),
             Err(e) => eprintln!(
                 "\nzenictra: the remove-save failed: {e} — '{key}' stays out only \
@@ -1205,18 +1212,23 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
     if let Some(layout) = session.scene.take_loaded_layout() {
         let count = layout.len();
         match session.config.set_layout(layout) {
-            Ok(()) => match session.config.save() {
-                Ok(()) => {
-                    println!(
-                        "\nzenictra: the session loaded — {count} bubbles, the \
-                                  config follows"
-                    )
+            Ok(()) => {
+                match crate::settings::save_unified(
+                    &*session.config,
+                    &session.scene.settings_snapshot(),
+                ) {
+                    Ok(()) => {
+                        println!(
+                            "\nzenictra: the session loaded — {count} bubbles, the \
+                                      config follows"
+                        )
+                    }
+                    Err(e) => eprintln!(
+                        "\nzenictra: the load-save failed: {e} — the layout lives for \
+                             this session only"
+                    ),
                 }
-                Err(e) => eprintln!(
-                    "\nzenictra: the load-save failed: {e} — the layout lives for \
-                         this session only"
-                ),
-            },
+            }
             Err(e) => eprintln!("\nzenictra: the load refused: {e}"),
         }
     }
@@ -1226,18 +1238,23 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
     if let Some(layout) = session.scene.take_layout_edit() {
         let count = layout.len();
         match session.config.set_layout(layout) {
-            Ok(()) => match session.config.save() {
-                Ok(()) => {
-                    println!(
-                        "\nzenictra: the setup saved — {count} bubbles, the \
-                                  config follows"
-                    )
+            Ok(()) => {
+                match crate::settings::save_unified(
+                    &*session.config,
+                    &session.scene.settings_snapshot(),
+                ) {
+                    Ok(()) => {
+                        println!(
+                            "\nzenictra: the setup saved — {count} bubbles, the \
+                                      config follows"
+                        )
+                    }
+                    Err(e) => eprintln!(
+                        "\nzenictra: the setup-save failed: {e} — the layout lives for \
+                             this session only"
+                    ),
                 }
-                Err(e) => eprintln!(
-                    "\nzenictra: the setup-save failed: {e} — the layout lives for \
-                         this session only"
-                ),
-            },
+            }
             Err(e) => eprintln!("\nzenictra: the setup refused: {e}"),
         }
     }

@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! `zenictra config-setup-new` — the fresh-settings verb
-//! (night-masterzen-2): plant a fresh zen.toml when the current one
-//! is tampered, corrupt, or missing — the fix the tamper refusal
-//! names. A HEALTHY file refuses (an accidental overwrite is the
-//! mistake the refusal prevents: delete the file by hand first).
+//! `zenictra config-setup-new` — the fresh-estate verb
+//! (night-masterzen-2; the ONE-file shape since night-cybergym-3):
+//! plant a fresh zenictra.toml when the current one is tampered,
+//! corrupt, or missing — the fix the tamper refusal names. A
+//! HEALTHY file refuses (an accidental overwrite is the mistake the
+//! refusal prevents: delete the file by hand first).
 
 use crate::settings;
 
