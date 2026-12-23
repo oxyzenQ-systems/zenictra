@@ -783,8 +783,11 @@ def _window_rows(
         ):
             _fail("grim never answered on the open probe")
             return
-        probe_rows = read_png(os.path.join(shots, "window_probe.png"))
-        base_rows = read_png(os.path.join(shots, "base.png"))
+        # read_png answers (width, height, bpp, rows) — the diff
+        # rides the ROWS (the fourth element), never the shape
+        # tuple (the first live run's TypeError, named here).
+        _, _, _, probe_rows = read_png(os.path.join(shots, "window_probe.png"))
+        _, _, _, base_rows = read_png(os.path.join(shots, "base.png"))
         painted = diff_region(base_rows, probe_rows, window_region)
         if painted < REGION_CHANGED_MIN:
             _fail(
