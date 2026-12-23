@@ -108,30 +108,31 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # seat marker splits them (_kernel_line's
     # ZENICTRA_KNEE_SEAT law) so a plain-line pin never judges the
     # runner's host and the runner's pin never judges a guest.
-    "7.0": (340, 22),   # the e2e head guest (7.0.0-56-generic): the
-    # 2026-12-23 host pair — 320 and 361 on identical bytes (the
-    # docs-only-diff proof); the pin centers the pair, the band
-    # spans it.
+    # The GUEST FAMILY envelope (the completion of the 2026-12-23
+    # recentering): three host days of identical bytes read the
+    # guests at 316..322 on the slow host class and 357..364 on
+    # the fast one, whatever the kernel line — the drain floor is
+    # the player loop's own rate, a FAMILY property the per-line
+    # table carries for the forcing law's sake. Every guest line
+    # pins the family envelope with 1 key/s of headroom: pin 340,
+    # band 25 (315..365), the readings named here. The runner
+    # host keeps its own seat key and its own (wider) envelope.
+    "7.0": (340, 25),
     "7.0@runner-host": (351, 29),  # the azure chaos host: the
     # 2026-12-23 host pair — 322 and 380 on identical bytes; the
     # widest honest spread the family carries, named here.
-    "6.8": (337, 21),   # the noble GA guest: 317, 318, and 358 across
-    # the three measured host days (identical bytes — the pair
-    # centering first used [318, 358] and the very next run read
-    # 317, one key/s under the floor; the band now spans all three
-    # readings, the observed spread named).
-    "6.6": (340, 24),   # the mainline guest: 317 and 364 (the
-    # 2026-12-23 host pair, identical bytes).
-    # The RT leg: the 2026-12-23 host pair 318 and 361 — the RT
-    # scheduler's own delivery, the same family floor the plain
-    # lines read.
-    "6.12-rt": (339, 22),
-    # The current mainline witness: the 2026-12-23 host pair 318
-    # and 357 — the pin was 273 since night-masterzen-1/2 and the
-    # tap retirement's +35 percent move never recentered it (the
+    "6.8": (340, 25),
+    "6.6": (340, 25),
+    # The RT leg: the same family envelope — the RT scheduler's
+    # own delivery rides the userspace loop's rate to the same
+    # floor the plain lines read.
+    "6.12-rt": (340, 25),
+    # The current mainline witness: the same family envelope; the
+    # pin was 273 since night-masterzen-1/2 and the tap
+    # retirement's +35 percent move never recentered it (the
     # stale-pin red the prior push already carried); this entry
     # closes that honest gap.
-    "7.4": (337, 20),
+    "7.4": (340, 25),
 }
 
 # The zero-drop law's own numbers, read from the tap's source of truth
