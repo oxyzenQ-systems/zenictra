@@ -6,6 +6,23 @@
 use super::*;
 
 #[test]
+fn the_banner_lines_render_their_ink() {
+    // The owner's header (night-cybergym-3): every ink-carrying
+    // character of the banner's two text lines owns a glyph — the
+    // window's header rows paint these exact words, and a missing
+    // glyph would silently drop the punctuation from the owner's
+    // own banner.
+    for line in [
+        "zenictra, A realtime setup.",
+        "Copyright (c) 2026 rezky_nightky (oxyzenQ)",
+    ] {
+        for c in line.chars().filter(|c| *c != ' ') {
+            assert!(glyph(c).is_some(), "{c:?} from {line:?} needs a glyph");
+        }
+    }
+}
+
+#[test]
 fn every_letter_answers_a_glyph() {
     for c in 'a'..='z' {
         assert!(glyph(c).is_some(), "lowercase {c} has a glyph");
@@ -58,7 +75,14 @@ fn non_letters_answer_none() {
     for c in ['[', ']', '+', '-', ':', '.'] {
         assert!(glyph(c).is_some(), "{c:?} must carry a glyph");
     }
-    for c in ['[', ']', '+', '-', ':', '.'] {
+    // night-cybergym-3, the 50-key domain: the six no-shift symbols
+    // the domain added (= \ ; ' , /) plus the banner's punctuation
+    // (, ( )) — every glyph a symbol-keyed bubble or the window's
+    // header line paints with.
+    for c in ['=', '\\', ';', '\'', ',', '/', '(', ')', '_'] {
+        assert!(glyph(c).is_some(), "{c:?} must carry a glyph");
+    }
+    for c in ['=', '\\', ';', '\'', ',', '/', '(', ')', '_'] {
         let g = glyph(c).expect("the mark");
         assert_eq!(g.len(), 7, "{c:?} carries seven rows");
         assert!(g.iter().any(|row| *row != 0), "{c:?} paints ink");

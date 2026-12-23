@@ -46,6 +46,28 @@ pub fn glyph(c: char) -> Option<[u8; 7]> {
         '-' => return Some(MARK_MINUS),
         ':' => return Some(MARK_COLON),
         '.' => return Some(MARK_DOT),
+        // night-cybergym-3, the 50-key domain: the ten no-shift
+        // symbols -=[]\;',./ a bubble may bind — the six the table
+        // did not carry yet (= \ ; ' , /) are ink now, the same 5x7
+        // domain, so a symbol-keyed bubble prints its own glyph
+        // (the owner's PUBG lane: "=" reloads, "-" mutes the mic,
+        // and the bubble shows the key the finger knows).
+        '=' => return Some(MARK_EQUAL),
+        '\\' => return Some(MARK_BACKSLASH),
+        ';' => return Some(MARK_SEMICOLON),
+        '\'' => return Some(MARK_APOSTROPHE),
+        ',' => return Some(MARK_COMMA),
+        '/' => return Some(MARK_SLASH),
+        // The banner's own punctuation (night-cybergym-3, the
+        // owner's header): "zenictra, A realtime setup." and
+        // "Copyright (c) 2026 rezky_nightky (oxyzenQ)" carry the
+        // comma and the paren pair — the glyphs the window's header
+        // rows paint with, the same ink every word rides.
+        '(' => return Some(MARK_LEFT_PAREN),
+        ')' => return Some(MARK_RIGHT_PAREN),
+        // The owner's own name carries an underscore
+        // (rezky_nightky) — the banner's word must not lose it.
+        '_' => return Some(MARK_UNDERSCORE),
         _ => return None,
     };
     Some(GLYPHS[index])
@@ -128,6 +150,37 @@ const MARK_COLON: [u8; 7] = [
 ];
 const MARK_DOT: [u8; 7] = [
     0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00110, 0b00110,
+];
+/// The six symbol glyphs the 50-key domain added (the no-shift row
+/// the owner's key law names), plus the banner's comma and paren
+/// pair — the classic public-domain 5x7 shapes, hand-checked row by
+/// row, MSB left, low 5 bits per row.
+const MARK_EQUAL: [u8; 7] = [
+    0b00000, 0b00000, 0b11111, 0b00000, 0b11111, 0b00000, 0b00000,
+];
+const MARK_BACKSLASH: [u8; 7] = [
+    0b10000, 0b10000, 0b01000, 0b00100, 0b00010, 0b00001, 0b00001,
+];
+const MARK_SEMICOLON: [u8; 7] = [
+    0b00000, 0b00110, 0b00110, 0b00000, 0b00110, 0b00110, 0b00100,
+];
+const MARK_APOSTROPHE: [u8; 7] = [
+    0b00100, 0b00100, 0b00100, 0b00000, 0b00000, 0b00000, 0b00000,
+];
+const MARK_COMMA: [u8; 7] = [
+    0b00000, 0b00000, 0b00000, 0b00000, 0b00110, 0b00110, 0b00100,
+];
+const MARK_SLASH: [u8; 7] = [
+    0b00001, 0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0b10000,
+];
+const MARK_LEFT_PAREN: [u8; 7] = [
+    0b00010, 0b00100, 0b01000, 0b01000, 0b01000, 0b00100, 0b00010,
+];
+const MARK_RIGHT_PAREN: [u8; 7] = [
+    0b01000, 0b00100, 0b00010, 0b00010, 0b00010, 0b00100, 0b01000,
+];
+const MARK_UNDERSCORE: [u8; 7] = [
+    0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b11111,
 ];
 
 /// The arrow bubbles' own ink (night-masterzen-1): the four
