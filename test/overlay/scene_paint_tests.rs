@@ -696,3 +696,182 @@ fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
     assert_eq!(add_again.rect, (ax, ay, aw, ah), "the rect never moves");
     let _ = (dx, dy, dw, dh);
 }
+
+// The interpreted twin's canvas (160x90) cannot hold the tall
+// panel's rows — the native lanes pin the window's engrave laws.
+#[cfg(not(miri))]
+#[test]
+fn the_grey_rim_is_permanent_under_any_color() {
+    // night-cybergym-3, the owner's law, verbatim: "border always
+    // permanen pakai color grey — kalo user ganti theme/custom
+    // color ngak ngaruh, by design disengaja". The rim paints from
+    // a CONSTANT, not the style: a scene whose whole gradient is a
+    // hot red still frames the window in the same grey.
+    let (mut pixels, w, h) = canvas();
+    let mut s = style();
+    // A custom color far from grey: the owner's own test lane ("gue
+    // set custom color red/blue/grey").
+    s.gradient_start = Rgb {
+        r: 0xff,
+        g: 0x10,
+        b: 0x10,
+    };
+    s.gradient_end = Rgb {
+        r: 0xff,
+        g: 0x10,
+        b: 0x10,
+    };
+    let (panel, _, _, _) = window_surface_centered(&window_view(), w, h);
+    let (px, py, _pw, _ph) = panel;
+    let mut chrome = chrome_window(window_view(), console_home(w, s.size));
+    chrome.window_origin = (px, py);
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    // The rim's left band, a GAP row below the grip: grey at the
+    // scene's opacity, whatever the gradient carried.
+    let rim = premultiplied(WINDOW_BORDER_GREY, s.opacity);
+    assert_eq!(
+        pixels[((py + 38) * w + px - 1) as usize],
+        rim,
+        "the rim stays the constant grey under a red scene"
+    );
+    // The control half: the scene's own gradient really was red
+    // (the panel's cells carry it), so the rim's grey is the
+    // design's override, never an accident of the style.
+    let (_, _, cells, _) = window_surface_centered(&window_view(), w, h);
+    let lit = cells
+        .iter()
+        .find(|c| c.word == "add-bubble+")
+        .expect("the add cell rides the main rows");
+    let (lx, ly, _, lh) = lit.rect;
+    let mid = pixels[((ly + lh / 2) * w + lx + 4) as usize];
+    let (lr, _lg, _lb) = ((mid >> 16) & 0xff, (mid >> 8) & 0xff, mid & 0xff);
+    assert!(lr > 0x80, "the cells carry the red gradient (r={lr:#x})");
+}
+
+// The interpreted twin's canvas (160x90) cannot hold the tall
+// panel's rows — the native lanes pin the window's engrave laws.
+#[cfg(not(miri))]
+#[test]
+fn the_dim_law_paints_a_dead_button_as_solid_black() {
+    // night-cybergym-3, the owner's law: "button yang kalo ngak ada
+    // datanya ngak bisa diclick ... stylenya harusnya dimmed black
+    // jangan transparent backgroundnya susah dilihat". A cell that
+    // does not apply paints a SOLID BLACK box at a dimmed alpha —
+    // a dead button reads as a button, never as a hole in the
+    // panel. The del-session cell dims exactly when no session is
+    // active (nothing to delete).
+    let (mut pixels, w, h) = canvas();
+    let s = style();
+    let mut view = window_view();
+    view.active_session = None; // the del-session row's own refusal
+    let (panel, _, cells, _) = window_surface_centered(&view, w, h);
+    let (px, py, _pw, _ph) = panel;
+    let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+    chrome.window_origin = (px, py);
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    let dimmed = cells
+        .iter()
+        .find(|c| c.word == "del-session")
+        .expect("the del-session cell rides the session row");
+    assert!(dimmed.dimmed, "no active session: the cell dims");
+    let lit = cells
+        .iter()
+        .find(|c| c.word == "add-session")
+        .expect("the add-session cell rides the same row");
+    assert!(!lit.dimmed, "the add cell stays lit");
+    // The dimmed cell's fill: BLACK at the dim alpha — solid, not
+    // the theme's gradient, not a transparent hole.
+    let (dx, dy, _dw, dh) = dimmed.rect;
+    let fill = pixels[((dy + dh / 2) * w + dx + 4) as usize];
+    assert_eq!(
+        fill,
+        premultiplied(BLACK, s.opacity * 0.45),
+        "the dead button paints solid dim black"
+    );
+    // The lit cell on the same row paints the SCENE's gradient —
+    // the two laws side by side.
+    let (lx, ly, _lw, lh) = lit.rect;
+    // The paint's own t: the pixel's CENTER (ly_local + 0.5) over
+    // the box height — the + 0.5 is paint_word_box's own law.
+    let t = (f64::from(lh / 2) + 0.5) / f64::from(lh);
+    let lit_fill = premultiplied(s.gradient_start.lerp(s.gradient_end, t), s.opacity);
+    assert_eq!(
+        pixels[((ly + lh / 2) * w + lx + 4) as usize],
+        lit_fill,
+        "the live button paints the scene's gradient"
+    );
+}
+
+// The interpreted twin's canvas (160x90) cannot hold the tall
+// panel's rows — the native lanes pin the window's engrave laws.
+#[cfg(not(miri))]
+#[test]
+fn the_swatch_row_never_leaks_ink_outside_its_boxes() {
+    // night-cybergym-3, the 'ti' leak fix, pinned: the active
+    // swatch used to carry "[active]" as its WORD, and the word
+    // overflows a 30 px swatch — the middle glyphs ("ti") painted
+    // over the NEXT swatch, riding along with every switch (the
+    // owner watched a two-glyph ghost in the grey slot). The mark
+    // is now an INK DOT inside the swatch's own box: nothing
+    // leaves its rect, whatever the lane carries. This row pins
+    // the law at paint level: in the color row's whole band, the
+    // ONLY letter-ink pixels are the active swatch's own 6x6 dot.
+    let (mut pixels, w, h) = canvas();
+    let s = style();
+    let view = window_view();
+    let (panel, _, cells, _) = window_surface_centered(&view, w, h);
+    let (px, py, _pw, _ph) = panel;
+    let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+    chrome.window_origin = (px, py);
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    let active = cells
+        .iter()
+        .find(|c| c.fill == Some(view.color))
+        .expect("the active color's swatch rides the color row");
+    let passive = cells
+        .iter()
+        .find(|c| c.fill.is_some() && c.fill != Some(view.color))
+        .expect("a passive swatch rides the same row");
+    // The row's band: the active swatch's own y span (one row, one
+    // height law — every cell on the row shares it).
+    let (ax, ay, _aw, ah) = active.rect;
+    // The dot's box: 6 px, centered in the ACTIVE swatch's rect.
+    let dot = (ax + (active.rect.2 - 6) / 2, ay + (ah - 6) / 2, 6, 6);
+    // The scan's x span: ONLY the swatch cells (the row's word
+    // cells — type, remove-color — paint their own ink legally on
+    // the same band; the leak the owner watched lived BETWEEN the
+    // swatches).
+    let swatches: Vec<&SheetCell> = cells.iter().filter(|c| c.fill.is_some()).collect();
+    let span_x0 = swatches.iter().map(|c| c.rect.0).min().expect("swatches");
+    let span_x1 = swatches
+        .iter()
+        .map(|c| c.rect.0 + c.rect.2)
+        .max()
+        .expect("swatches");
+    let ink = premultiplied(LETTER_INK, s.opacity);
+    let mut leaks = 0usize;
+    for py in ay..ay + ah {
+        for px in span_x0..span_x1 {
+            let idx = (py * w + px) as usize;
+            if pixels[idx] == ink {
+                let in_dot = px >= dot.0 && px < dot.0 + dot.2 && py >= dot.1 && py < dot.1 + dot.3;
+                if !in_dot {
+                    leaks += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(
+        leaks, 0,
+        "no ink escapes the swatch row except the active dot (the 'ti' leak)"
+    );
+    // The passive swatch's center paints its own fill — the fill
+    // IS the color, unobstructed by any neighbor's spilled ink.
+    let (sx, sy, _sw, sh) = passive.rect;
+    let passive_fill = passive.fill.expect("the passive swatch carries its color");
+    assert_eq!(
+        pixels[((sy + sh / 2) * w + sx + 2) as usize],
+        premultiplied(passive_fill, s.opacity),
+        "the passive swatch paints its own color clean"
+    );
+}
