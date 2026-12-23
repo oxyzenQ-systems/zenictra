@@ -442,13 +442,34 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   engrave `[Q]`: a single click opens the ZXQ-77 window, ONE
   complete floating panel at the canvas's CENTER (the same
   rounded-box craft the menu windows always carried) — the whole
-  set-master estate in one place:
-  `[main]` — `setup-float-position` (the mode's own door), the
-  bubble-count steppers (`add-bubble+` / `del-bubble-`, the
-  indicator naming the live count, the 50-key law), `save-setup`
-  (settle and write everything at once), and the session rows (the
-  named pills, the active one wearing `[active]`, a click loads;
-  `add-session` types a name, `del-session` frees the active one);
+  set-master estate in one place. Since night-cybergym-4 the
+  panel is a FIXED phone-screen frame — 554 x 530, both axes,
+  whatever the estate grows to — with the grip and the banner
+  (the brand line wearing the KRYPTON title face, the
+  oxyzenQ-systems crystal-cut glyphs, one scale above the body)
+  pinned at the top, `close` / `turn-off-zenictra` pinned at the
+  bottom, and the sections SCROLLING between them (the wheel, or
+  a press-drag on the panel's body — the touch-scroll law, the
+  content clamped to its own height, every content change
+  re-measured):
+  `[main]` — the TWO DOORS (night-cybergym-4, the separation law:
+  `setup-float-position` enters the positioning scope — drag only,
+  the keyboard silent, a game key pressed mid-drag can never
+  rebind a bubble; `edit-bubble-keys` enters the key-editing scope
+  — the rebind lane armed, presses select, nothing drags),
+  `save-setup` (settle and write everything at once, riding the
+  doors' tail at the estate's head), the BUBBLE-KEY MANAGER
+  (night-cybergym-4, the whole 50-key domain as pills in slot
+  order: the taken slots lit, a click selecting that bubble as the
+  rebind target with `[active]` riding it, the free slots the
+  realtime edit's aim points — a click rebinding the target there
+  on the spot, the icon and the function following — dimmed while
+  no target stands, the dim law naming the refusal), the
+  bubble-count steppers (`add-bubble+` / `del-bubble-`, the label
+  naming the live count over the 50-key law), and the session rows
+  (the named pills, the active one wearing `[active]`, a click
+  loads; `add-session` types a name, `del-session` frees the
+  active one);
   `[advanced]` — the color row (the saved swatches, the active one
   carrying the mark, `type` opens the on-screen hex strip, a wrong
   format like `#ffff` refuses with the indicator on the input

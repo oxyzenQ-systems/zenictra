@@ -413,16 +413,87 @@ pub fn window_surface(
 
     // ── [main] ──
     lines.push(Line::Label("[main]".to_string()));
-    lines.push(Line::Row(vec![cell(
-        "setup-float-position",
-        SheetAction::SetupFloat,
-    )]));
-    lines.push(Line::Label(format!("bubble: {}", view.bubbles)));
+    // The two doors (night-cybergym-4, the separation law):
+    // setup-float-position enters the FLOAT scope (drag-and-drop,
+    // the rebind lane disarmed — a game key pressed mid-drag can
+    // never rewrite a bubble), edit-bubble-keys enters the KEYS
+    // scope (the rebind lane armed, the manager's own lane). One
+    // row, one door per power — the owner's ask.
     lines.push(Line::Row(vec![
-        cell("add-bubble+", SheetAction::AddBubble),
-        cell("del-bubble-", SheetAction::DelBubble),
+        cell("setup-float-position", SheetAction::SetupFloat),
+        cell("edit-bubble-keys", SheetAction::EditKeys),
     ]));
+    // The save row rides the doors' tail ON PURPOSE (the battery's
+    // law, night-cybergym-3): the proof battery clicks the doors
+    // and the save WITHOUT scrolling — the three rows the owner's
+    // flow touches first stand at the estate's head, whatever the
+    // manager grows beneath them.
     lines.push(Line::Row(vec![cell("save-setup", SheetAction::SaveSetup)]));
+    // The bubble-key manager (night-cybergym-4, the owner's ask):
+    // the 50-key domain as pills — every slot in domain order, the
+    // TAKEN slots lit (a click selects that bubble as the rebind
+    // target, the [active] mark riding the target), the FREE slots
+    // the realtime edit's aim points (a click rebinds the target
+    // there) — dimmed while no target stands (the dim law: the
+    // click would do nothing). The words are the keys' own
+    // spellings — the same glyph the bubble paints, so the pill
+    // and the icon can never drift.
+    lines.push(Line::Label(format!(
+        "bubble-keys: {}/{}",
+        view.bubble_keys.len(),
+        crate::keys::DOMAIN_SIZE
+    )));
+    let mut manager_cells: Vec<SheetCell> = Vec::new();
+    for key in crate::keys::domain() {
+        let spelling = key.file_spelling();
+        if view.bubble_keys.contains(&key) {
+            // A taken slot: the bubble's own pill. The [active]
+            // mark lengthens the target's word — the fixed-frame
+            // wrap absorbs it (the frame never moves; the row
+            // re-wraps under the fixed content floor).
+            let word = if view.selected_key == Some(key) {
+                format!("{spelling} [active]")
+            } else {
+                spelling.clone()
+            };
+            manager_cells.push(cell(&word, SheetAction::SelectBubble(key)));
+        } else {
+            // A free slot: the rebind's aim point — the dim law
+            // paints it dead while no target stands (the click
+            // would do nothing; a dimmed box reads as a button,
+            // not as a hole).
+            manager_cells.push(SheetCell {
+                rect: (0, 0, cell_w(&spelling), SHEET_ROW_H),
+                word: spelling,
+                fill: None,
+                dimmed: view.selected_key.is_none(),
+                tone: None,
+                action: SheetAction::BindBubble(key),
+            });
+        }
+    }
+    lines.push(Line::Row(manager_cells));
+    // The steppers ride the manager's tail (the quick add/del the
+    // owner already owns), the dim law painting their refusals: a
+    // full domain dims the plus, an empty layout dims the minus.
+    lines.push(Line::Row(vec![
+        SheetCell {
+            rect: (0, 0, cell_w("add-bubble+"), SHEET_ROW_H),
+            word: "add-bubble+".to_string(),
+            fill: None,
+            dimmed: view.bubble_keys.len() >= crate::keys::DOMAIN_SIZE,
+            tone: None,
+            action: SheetAction::AddBubble,
+        },
+        SheetCell {
+            rect: (0, 0, cell_w("del-bubble-"), SHEET_ROW_H),
+            word: "del-bubble-".to_string(),
+            fill: None,
+            dimmed: view.bubble_keys.is_empty(),
+            tone: None,
+            action: SheetAction::DelBubble,
+        },
+    ]));
     lines.push(Line::Label(format!("session: {session_active}")));
     // The named sessions: one pill each, the active one wears the
     // [active] mark, a click loads its layout.
@@ -902,7 +973,9 @@ fn paint_word_box_clipped(
     let x1 = (x + w)
         .clamp(0, width)
         .min(clip.map(|c| c.2).unwrap_or(i32::MAX));
-    let y0 = y.clamp(0, height).max(clip.map(|c| c.1).unwrap_or(i32::MIN));
+    let y0 = y
+        .clamp(0, height)
+        .max(clip.map(|c| c.1).unwrap_or(i32::MIN));
     let y1 = (y + h)
         .clamp(0, height)
         .min(clip.map(|c| c.3).unwrap_or(i32::MAX));
@@ -966,7 +1039,36 @@ fn paint_word_box_clipped(
 /// letter's own, no fill, no rounding — the scrim behind it is the
 /// panel's, not the word's. The optional clip narrows the paint
 /// bounds (the scroll law's viewport, night-cybergym-4).
+#[allow(clippy::too_many_arguments)]
 fn paint_word(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    rect: (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    clip: Option<(i32, i32, i32, i32)>,
+) {
+    paint_word_face(
+        pixels,
+        width,
+        height,
+        rect,
+        word,
+        scale,
+        alpha,
+        clip,
+        font::glyph,
+    );
+}
+
+/// The face-lawed twin (night-cybergym-4): the same word craft
+/// with the CALLER's glyph table — the banner's brand line rides
+/// the KRYPTON title face, everything else the classic table. One
+/// geometry law, two faces.
+#[allow(clippy::too_many_arguments)]
+fn paint_word_face(
     pixels: &mut [u32],
     width: i32,
     height: i32,
@@ -975,6 +1077,7 @@ fn paint_word(
     scale: i32,
     alpha: f64,
     clip: Option<(i32, i32, i32, i32)>,
+    face: fn(char) -> Option<[u8; 7]>,
 ) {
     let word_w = (word.chars().count() as i32 * 6 - 1).max(0) * scale;
     let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
@@ -984,7 +1087,9 @@ fn paint_word(
     let y1 = (y + h)
         .clamp(0, height)
         .min(clip.map(|c| c.3).unwrap_or(i32::MAX));
-    let y0 = y.clamp(0, height).max(clip.map(|c| c.1).unwrap_or(i32::MIN));
+    let y0 = y
+        .clamp(0, height)
+        .max(clip.map(|c| c.1).unwrap_or(i32::MIN));
     let x0 = x.clamp(0, width).max(clip.map(|c| c.0).unwrap_or(i32::MIN));
     for py in y0..y1 {
         for px in x0..x1 {
@@ -998,7 +1103,7 @@ fn paint_word(
                 let cell_index = (col / 6) as usize;
                 if within < font::GLYPH_W
                     && let Some(ch) = word.chars().nth(cell_index)
-                    && let Some(glyph) = font::glyph(ch)
+                    && let Some(glyph) = face(ch)
                     && (glyph[((ly - gy0) / scale) as usize] & (1 << (font::GLYPH_W - 1 - within)))
                         != 0
                 {
@@ -1021,18 +1126,18 @@ fn paint_word(
 /// apply renders dimmed: the eye sees what the click would do).
 fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, style: &SceneStyle) {
     let Some(view) = &chrome.window else { return };
-    let (panel, grip, cells, labels) =
-        window_surface(view, width, height, chrome.window_origin, chrome.window_scroll);
+    let (panel, grip, cells, labels) = window_surface(
+        view,
+        width,
+        height,
+        chrome.window_origin,
+        chrome.window_scroll,
+    );
     // The frame's viewport (night-cybergym-4, the scroll law): the
     // scrolling content clips to this band; the header and the
     // footer never clip (they are the frame, not the content).
     let (viewport_top, viewport_bottom) = window_viewport(panel);
-    let viewport = (
-        panel.0,
-        viewport_top,
-        panel.0 + panel.2,
-        viewport_bottom,
-    );
+    let viewport = (panel.0, viewport_top, panel.0 + panel.2, viewport_bottom);
     // The footer's boundary in the cells vec: the LAST
     // SHEET_FOOTER_CELLS cells are the pinned footer (close,
     // turn-off) — everything before them is scrolling content.
@@ -1113,17 +1218,41 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
     // clipped); the content labels ride the viewport's clip.
     let header_labels = SHEET_HEADER_ROWS as usize - 1; // the grip is not a label
     for (index, (word, rect)) in labels.iter().enumerate() {
-        let clip = if index < header_labels { None } else { Some(viewport) };
-        paint_word(
-            pixels,
-            width,
-            height,
-            *rect,
-            word,
-            pill_scale,
-            style.opacity * 0.85,
-            clip,
-        );
+        let clip = if index < header_labels {
+            None
+        } else {
+            Some(viewport)
+        };
+        // The BRAND line (index 0 — "zenictra, A realtime setup.")
+        // rides the KRYPTON title face (night-cybergym-4, the
+        // oxyzenQ-systems brand face): the crystal-cut glyphs, the
+        // banner's own signature, everything else the classic
+        // table. The scale rides a notch higher than the body —
+        // the brand line leads the window at its own size.
+        if index == 0 {
+            paint_word_face(
+                pixels,
+                width,
+                height,
+                *rect,
+                word,
+                pill_scale + 1,
+                style.opacity * 0.85,
+                clip,
+                font::title_glyph,
+            );
+        } else {
+            paint_word(
+                pixels,
+                width,
+                height,
+                *rect,
+                word,
+                pill_scale,
+                style.opacity * 0.85,
+                clip,
+            );
+        }
     }
     for (index, cell) in cells.iter().enumerate() {
         // night-cybergym-4, the SOLID law (the owner's report:
@@ -1210,12 +1339,7 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
                 let dy = y + (h - dot) / 2;
                 for py in dy..dy + dot {
                     for px in dx..dx + dot {
-                        if px >= 0
-                            && py >= 0
-                            && px < width
-                            && py < height
-                            && py >= vy0
-                            && py < vy1
+                        if px >= 0 && py >= 0 && px < width && py < height && py >= vy0 && py < vy1
                         {
                             let index = (py * width + px) as usize;
                             pixels[index] = premultiplied(LETTER_INK, alpha);
@@ -1724,10 +1848,19 @@ impl MenuState {
 /// this, never by index — the panel's geometry may wrap).
 #[derive(Debug, Clone, PartialEq)]
 pub enum SheetAction {
-    /// Enter the edit mode — the setup-float-position row: the
-    /// bubbles carry to their new homes (the click-drag lane), the
-    /// window resolves.
+    /// Enter the edit mode's FLOAT scope — the setup-float-position
+    /// row: the bubbles carry to their new homes (the click-drag
+    /// lane), the window resolves. night-cybergym-4's separation
+    /// law: this door owns POSITIONING only — the rebind lane
+    /// stays disarmed (a game key pressed mid-drag can never
+    /// rewrite a bubble; the keys door arms it).
     SetupFloat,
+    /// Enter the edit mode's KEYS scope — the edit-bubble-keys row:
+    /// the rebind lane armed (press a bubble to select it, press a
+    /// free key — on the keyboard or on the manager's pill — to
+    /// rebind it), the window resolves. The mirror twin of
+    /// [`SheetAction::SetupFloat`]: one door per power.
+    EditKeys,
     /// Add one bubble (the count stepper's + lane): the next free
     /// letter, the default mode and inject, a cascade position —
     /// the 50-key law and the free-key law name their refusals.
@@ -1736,6 +1869,16 @@ pub enum SheetAction {
     /// lane) — deterministic: the indicator row names the count,
     /// the minus walks it down.
     DelBubble,
+    /// Select the bubble keyed `Key` — the manager's taken-pill
+    /// click: the bubble becomes the rebind lane's target (the
+    /// [active] mark follows, the free pills arm).
+    SelectBubble(crate::keys::Key),
+    /// Rebind the selected bubble to `Key` — the manager's free-
+    /// pill click: the realtime edit, all inside the window (the
+    /// bubble's key and inject swap live, the icon follows, the
+    /// config write rides the layout queue). No target, no lane
+    /// (the dim law painted the refusal).
+    BindBubble(crate::keys::Key),
     /// Save the current setup: settle the edit mode (the same
     /// toggle, the save direction), queue the whole live layout's
     /// config write, and mark the settings dirty.
@@ -1853,8 +1996,12 @@ pub struct WindowView {
     /// The ACTIVE session's name (the pill that carries [active];
     /// None = the live setup, no session named yet).
     pub active_session: Option<String>,
-    /// The live bubble count (the indicator row's own value).
-    pub bubbles: usize,
+    /// The live bubbles' keys, in layout order (the bubble-key
+    /// manager's own estate — the taken slots of the 50-key domain).
+    pub bubble_keys: Vec<crate::keys::Key>,
+    /// The rebind lane's target — the selected bubble's key (the
+    /// manager's [active] mark; the free pills' armed law).
+    pub selected_key: Option<crate::keys::Key>,
     /// The canvas presets, at most ten (the canvas rows).
     pub canvases: Vec<(u32, u32)>,
     /// The active canvas preset (the row that carries [active]).
@@ -2273,6 +2420,27 @@ pub struct Chrome {
 /// at the scale of a deliberate hand movement.
 pub const CONSOLE_CLICK_FLOOR_PX: f64 = 4.0;
 
+/// The edit mode's own scope (night-cybergym-4, the owner's
+/// separation law): the two powers the old single mode conflated —
+/// positioning a bubble and rebinding its key — now stand behind
+/// two doors. The FLOAT scope (setup-float-position, the
+/// right-cadence gesture) owns the drag lane and DISARMS the
+/// rebind lane: a game key pressed mid-positioning is silence, it
+/// never rewrites a bubble. The KEYS scope (edit-bubble-keys, the
+/// bubble-key manager's keyboard lane) arms the rebind lane and
+/// quiets the drag lane: a press on a bubble selects it (the
+/// rebind target), never carries it — the keyboard and the
+/// manager's pills own the edit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EditScope {
+    /// The positioning door: drag-and-drop, the rebind lane
+    /// disarmed.
+    Float,
+    /// The key-editing door: the rebind lane armed, presses
+    /// select.
+    Keys,
+}
+
 /// The console bubble's live drag state (night-masterzen-3): the
 /// press that grabbed it, its grab offset, and the click-or-drag
 /// verdict. The console follows the BUBBLE grab law — the carry
@@ -2622,6 +2790,16 @@ impl Scene {
         self.state.bubbles.len()
     }
 
+    /// The edit mode's scope setter (night-cybergym-4, the
+    /// separation law): the player's entering flip names the door
+    /// the owner walked through — the scene's lane gates (the
+    /// attach degrade, the scope accessor) read the live answer.
+    /// Pure state, no repaint (the mode flip that calls it owns
+    /// the paint).
+    pub fn set_edit_scope(&mut self, scope: EditScope) {
+        self.state.edit_scope = scope;
+    }
+
     /// Flip the edit mode: the input region swaps between empty
     /// (play: every click falls through) and the bubbles' own boxes
     /// (edit: the bubbles attach and carry, the rest of the desktop
@@ -2700,6 +2878,21 @@ impl Scene {
     /// mode toggle — the scene never flips the mode itself.
     pub fn take_edit_toggle(&mut self) -> bool {
         std::mem::take(&mut self.state.edit_toggle_pending)
+    }
+
+    /// Take the scope the NEXT edit-mode entry carries
+    /// (night-cybergym-4, the separation law): the door's own ask —
+    /// Float from the gesture and setup-float-position, Keys from
+    /// edit-bubble-keys. The player's entering flip drains it; the
+    /// default stands for every door that never names one.
+    pub fn take_edit_scope_next(&mut self) -> EditScope {
+        std::mem::replace(&mut self.state.edit_scope_next, EditScope::Float)
+    }
+
+    /// The edit mode's LIVE scope — the lane gates read it (the
+    /// player's rebind arm and the scene's attach degrade).
+    pub fn edit_scope(&self) -> EditScope {
+        self.state.edit_scope
     }
 
     /// Take the pending play-mode pointer replays (the pass-through
@@ -3002,6 +3195,17 @@ struct SceneState {
     /// The edit flag (the ring color and the input region both ride
     /// it).
     edit_mode: bool,
+    /// The edit mode's SCOPE (night-cybergym-4, the separation
+    /// law): Float owns the drag lane (the rebind lane disarmed —
+    /// a game key pressed mid-positioning never rewrites a
+    /// bubble), Keys owns the rebind lane (presses select, never
+    /// carry). The gesture door and setup-float-position enter
+    /// Float; edit-bubble-keys enters Keys.
+    edit_scope: EditScope,
+    /// The scope the NEXT edit-mode entry carries — the door's own
+    /// ask, drained by the player's toggle (the gesture writes
+    /// Float, the window rows write their door's scope).
+    edit_scope_next: EditScope,
     /// The hidden flag (the buffer detaches; presentation stops).
     hidden: bool,
     style: SceneStyle,
@@ -3297,6 +3501,16 @@ impl SceneState {
             // surface now).
             SheetAction::SetupFloat => {
                 self.edit_toggle_pending = true;
+                self.edit_scope_next = EditScope::Float;
+                self.menu = MenuState::Closed;
+            }
+            // The keys door (night-cybergym-4, the separation law):
+            // the same enter-toggle, the KEYS scope — the rebind
+            // lane armed, the drag lane quiet. The mirror twin of
+            // the float door above: one door per power.
+            SheetAction::EditKeys => {
+                self.edit_toggle_pending = true;
+                self.edit_scope_next = EditScope::Keys;
                 self.menu = MenuState::Closed;
             }
             // The add lane: the next free key of the 50-key domain
@@ -3332,6 +3546,47 @@ impl SceneState {
                         self.selected = None;
                     }
                     if self.carry.as_ref().is_some_and(|c| c.key == bubble.key) {
+                        self.carry = None;
+                    }
+                    self.layout_edit = Some(self.bubbles.clone());
+                }
+            }
+            // The manager's taken-pill click (night-cybergym-4): the
+            // bubble becomes the rebind lane's target — the
+            // selection the free pills and the Keys scope's
+            // keyboard lane both read. A pill for a bubble that
+            // left the layout mid-press does nothing (the manager
+            // rebuilds on the repaint; the action is the identity
+            // that survives it).
+            SheetAction::SelectBubble(key) => {
+                if self.bubbles.iter().any(|b| b.key == key) {
+                    self.selected = Some(key);
+                }
+            }
+            // The manager's free-pill click — the REALTIME EDIT, all
+            // inside the window (the owner's ask): the selected
+            // bubble rebinds to the free key live — the key, the
+            // inject (the arrow law: an arrow slot breeds the arrow
+            // button), and the icon follow on the very repaint; the
+            // config write rides the layout queue the player
+            // drains. No target, no lane (the dim law painted the
+            // refusal); a taken slot or the bubble's own key is a
+            // no-op (the pill build only offers FREE keys, the
+            // live list is the truth).
+            SheetAction::BindBubble(to) => {
+                let from = self.selected;
+                if let Some(from) = from
+                    && from != to
+                    && !self.bubbles.iter().any(|b| b.key == to)
+                    && let Some(bubble) = self.bubbles.iter_mut().find(|b| b.key == from)
+                {
+                    bubble.key = to;
+                    bubble.inject = crate::config::default_inject_for(to);
+                    self.pressed.remove(&from);
+                    if self.selected == Some(from) {
+                        self.selected = Some(to);
+                    }
+                    if self.carry.as_ref().is_some_and(|c| c.key == from) {
                         self.carry = None;
                     }
                     self.layout_edit = Some(self.bubbles.clone());
@@ -3474,6 +3729,16 @@ impl SceneState {
         if self.settings != before {
             self.zxq_dirty = true;
         }
+        // The scroll's re-clamp (night-cybergym-4): every content
+        // change re-measures the ceiling — the manager's pills
+        // re-wrap (the [active] mark lengthens its row), the
+        // add/del rows land, the swatch row wraps with a new slot —
+        // and a shorter estate must never leave the window
+        // scrolled past its own end. One law, one place: the
+        // action's tail, while the window still stands.
+        if self.menu == MenuState::Window {
+            self.window_clamp_scroll();
+        }
         // The premium touch's resolve law: an action that folded
         // the window (setup-float, the strips, save, close,
         // turn-off) clears the press with it — a sunk cell never
@@ -3538,8 +3803,10 @@ impl SceneState {
                     // The strip opened FROM the window (the type
                     // cell): a clean commit returns there — the
                     // window's own law, the set-master estate in one
-                    // panel.
+                    // panel. A FRESH open: the scroll stands at the
+                    // top (the open-reset law, night-cybergym-4).
                     self.menu = MenuState::Window;
+                    self.window_scroll = 0;
                     self.entry = None;
                 }
             }
@@ -3559,7 +3826,11 @@ impl SceneState {
                         .push(crate::settings::Session { name, layout });
                 }
                 self.zxq_dirty = true;
+                // The strip's clean commit returns to the window: a
+                // FRESH open — the scroll stands at the top (the
+                // open-reset law, night-cybergym-4).
                 self.menu = MenuState::Window;
+                self.window_scroll = 0;
                 self.entry = None;
             }
         }
@@ -3583,7 +3854,12 @@ impl SceneState {
                 .map(|s| s.name.clone())
                 .collect(),
             active_session: self.active_session.clone(),
-            bubbles: self.bubbles.len(),
+            // The manager's estate: the live bubbles' keys in
+            // layout order, the rebind target for the [active]
+            // mark (the selection follows every rebind — the
+            // pills and the target can never drift).
+            bubble_keys: self.bubbles.iter().map(|b| b.key).collect(),
+            selected_key: self.selected,
             canvases: self.settings.canvases.clone(),
             canvas: self.settings.canvas,
             live: (self.width, self.height),
@@ -3698,9 +3974,7 @@ impl SceneState {
     /// carried); a MOVED one scrolled and the window stays open
     /// with the content where the finger left it.
     fn settle_scroll(&mut self) {
-        let moved = self
-            .scroll_carry
-            .is_some_and(|carry| carry.dragging);
+        let moved = self.scroll_carry.is_some_and(|carry| carry.dragging);
         self.scroll_carry = None;
         if !moved {
             self.menu = MenuState::Closed;
@@ -3781,7 +4055,12 @@ impl SceneState {
                 // session never rides in (the open is a fresh
                 // surface — nothing is mid-press on it).
                 self.window_press = None;
+                // The open is a fresh surface (the same law that
+                // clears the press): the scroll stands at the top —
+                // whatever the last session scrolled, the next
+                // open starts from the estate's head.
                 self.menu = MenuState::Window;
+                self.window_scroll = 0;
             }
         }
         if self.apply_input_region().is_err() {
@@ -3892,6 +4171,8 @@ impl SceneState {
             pointer: None,
             pointer_bound: false,
             edit_mode: false,
+            edit_scope: EditScope::Float,
+            edit_scope_next: EditScope::Float,
             hidden: false,
             style,
             right_presses: std::collections::VecDeque::new(),
@@ -4038,7 +4319,8 @@ impl SceneState {
                         .map(|s| s.name.clone())
                         .collect(),
                     active_session: self.active_session.clone(),
-                    bubbles: self.bubbles.len(),
+                    bubble_keys: self.bubbles.iter().map(|b| b.key).collect(),
+                    selected_key: self.selected,
                     canvases: self.settings.canvases.clone(),
                     canvas: self.settings.canvas,
                     live: (self.width, self.height),
@@ -4317,7 +4599,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
             // the cursor IS, not where it was three motions ago. The
             // scroll carry rides the same flush (the content lands
             // where the finger left it).
-            wl_pointer::Event::Frame { .. } => {
+            wl_pointer::Event::Frame => {
                 if state.window_pending
                     && (state.window_carry.is_some() || state.scroll_carry.is_some())
                 {
@@ -4362,6 +4644,11 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                         state.clock.elapsed().as_millis() as u64,
                     ) {
                         state.edit_toggle_pending = true;
+                        // The gesture is the FLOAT door (the
+                        // separation law, night-cybergym-4): the
+                        // desktop cadence positions — the keys door
+                        // lives in the window, beside its manager.
+                        state.edit_scope_next = EditScope::Float;
                     }
                     return;
                 }
@@ -4498,7 +4785,11 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                     // The strip opened FROM the window:
                                     // abandoning it returns there (the
                                     // window is the set-master's home).
+                                    // The strip's exit returns to the
+                                    // window: a fresh open, the scroll
+                                    // back at the top.
                                     state.menu = MenuState::Window;
+                                    state.window_scroll = 0;
                                     state.entry = None;
                                 }
                                 StripHit::Ok => {
@@ -4532,8 +4823,13 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                         // modal, a moved one scrolled.
                         let view = state.window_view();
                         let origin = state.window_origin_live();
-                        let (panel, grip, cells, _) =
-                            window_surface(&view, state.width, state.height, origin, state.window_scroll);
+                        let (panel, grip, cells, _) = window_surface(
+                            &view,
+                            state.width,
+                            state.height,
+                            origin,
+                            state.window_scroll,
+                        );
                         if in_rect(px, py, grip) {
                             // The header grip: the drag starts (the
                             // grab offset and the panel's own size —
@@ -4642,7 +4938,10 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                     // (the [Q] face's single-click door).
                                     // (Dragging it is the edit mode's
                                     // lane.)
+                                    // A fresh open: the scroll stands
+                                    // at the top (the open-reset law).
                                     state.menu = MenuState::Window;
+                                    state.window_scroll = 0;
                                     state.chrome_changed();
                                     return;
                                 }
@@ -4720,7 +5019,25 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                         let (px, py) = (sx as i32, sy as i32);
                         let size = state.style.size;
                         let hit = hit_test(&state.bubbles, size, px, py);
-                        match press_verdict(state.carry.is_some(), state.selected, hit) {
+                        // night-cybergym-4, the separation law: in
+                        // the KEYS scope a press on the selected
+                        // bubble stays a SELECTION (the rebind
+                        // target re-aimed) — the attach lane is
+                        // the Float scope's own power, and the two
+                        // doors never leak into each other. The
+                        // pure verdict is unchanged (its tests ride
+                        // their own law); the scope degrades the
+                        // attach HERE, at the consumer.
+                        let verdict = press_verdict(state.carry.is_some(), state.selected, hit);
+                        let verdict = if state.edit_scope == EditScope::Keys {
+                            match verdict {
+                                Press::Attach => Press::Select(hit),
+                                other => other,
+                            }
+                        } else {
+                            verdict
+                        };
+                        match verdict {
                             // A press while carrying parks the bubble
                             // where the pointer is and hands the
                             // settled place to the drops queue.
@@ -4992,7 +5309,17 @@ pub(crate) mod testkit {
             ],
             sessions: vec!["zenictra".to_string()],
             active_session: Some("zenictra".to_string()),
-            bubbles: 4,
+            // The manager's estate: four live bubbles — a, b, c, d
+            // — no rebind target standing (the free pills ride
+            // their dim law, the tests that need a target build
+            // their own view).
+            bubble_keys: vec![
+                crate::keys::Key::Char('a'),
+                crate::keys::Key::Char('b'),
+                crate::keys::Key::Char('c'),
+                crate::keys::Key::Char('d'),
+            ],
+            selected_key: None,
             canvases: vec![crate::settings::DEFAULT_CANVAS],
             canvas: crate::settings::DEFAULT_CANVAS,
             live: (1920, 1200),

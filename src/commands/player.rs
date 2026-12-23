@@ -252,6 +252,7 @@ pub fn run(
         touch,
         config,
         edit_mode: false,
+        edit_scope: crate::overlay::scene::EditScope::Float,
         held: BTreeSet::new(),
         held_arrows: BTreeMap::new(),
     };
@@ -321,6 +322,11 @@ struct Session<'a> {
     /// console's option menu and the ring gesture; the input region
     /// and the ring color ride it).
     edit_mode: bool,
+    /// The edit mode's SCOPE (night-cybergym-4, the separation
+    /// law): Float (the positioning door) keeps the keyboard
+    /// silent — the rebind lane is the Keys door's own power
+    /// (edit-bubble-keys, armed beside the window's manager).
+    edit_scope: crate::overlay::scene::EditScope,
     /// The held hold-keys (zenictra-v3S: the keys whose touch slots
     /// are down — the book the exit resync, the edit-entry lift, and
     /// the overflow lift-all read; every bubble lifts its OWN slot
@@ -626,14 +632,20 @@ fn poll_loop(
 /// and the handler only carries the IO. The laws:
 /// - a domain key outside the edit mode is the injection lane (the
 ///   down half injects, the up half releases the hold),
-/// - a domain key INSIDE the edit mode is the rebind lane (the
+/// - a domain key INSIDE the edit mode rides the edit mode's own
+///   scope (night-cybergym-4, the separation law): in the KEYS
+///   scope (the edit-bubble-keys door) it is the rebind lane (the
 ///   owner's night-masterclass-1 law, widened by night-cybergym-3:
 ///   press `b` while a bubble is selected and that bubble becomes
 ///   `b`; press an ARROW and the bubble becomes that arrow's button
 ///   — key and inject both the arrow) — a press there would
-///   otherwise teleport the absolute pointer onto the bubble and the
-///   carry lane would grab it (the phantom-drag crossfire the old
-///   silence law was written against; rebind injects nothing),
+///   otherwise teleport the absolute pointer onto the bubble and
+///   the carry lane would grab it (the phantom-drag crossfire the
+///   old silence law was written against; rebind injects nothing).
+///   In the FLOAT scope (the setup-float-position door, the
+///   desktop gesture) the keyboard is SILENT — positioning never
+///   rewrites a key, and a game key pressed mid-drag stays a game
+///   key,
 /// - anything else the tap admits is the honest drift mark (the
 ///   domain is the 50-key law since night-cybergym-3; a non-domain
 ///   keycode reaching the ring is filter/test drift by definition).
@@ -641,8 +653,8 @@ fn poll_loop(
 enum KeyLane {
     /// The injection lane (a key's down/up halves in play mode).
     Inject,
-    /// The rebind lane (a key's down half in edit mode, when a
-    /// bubble is selected for rebinding).
+    /// The rebind lane (a key's down half in the edit mode's KEYS
+    /// scope, when a bubble is selected for rebinding).
     Rebind,
     /// The event is heard but drives nothing.
     Silent,
@@ -650,14 +662,20 @@ enum KeyLane {
     Drift,
 }
 
-/// Classify one observed key event into its lane.
-fn lane_for(edit_mode: bool, in_domain: bool, value: u32) -> KeyLane {
+/// Classify one observed key event into its lane. Two caller
+/// facts: `edit_mode` (the mode is up) and `rebind_armed` (the
+/// mode's scope is Keys — the separation law; the Float door never
+/// arms the rebind). Play mode injects; the edit mode's FLOAT
+/// scope is total keyboard silence; its KEYS scope rides the
+/// rebind lane on the down half.
+fn lane_for(edit_mode: bool, rebind_armed: bool, in_domain: bool, value: u32) -> KeyLane {
     if in_domain {
         if edit_mode {
-            return match value {
+            return match (rebind_armed, value) {
                 // The down half rides the rebind lane; the up half
-                // and autorepeat are silence (a rebind is one press).
-                1 => KeyLane::Rebind,
+                // and autorepeat are silence (a rebind is one
+                // press).
+                (true, 1) => KeyLane::Rebind,
                 _ => KeyLane::Silent,
             };
         }
@@ -752,35 +770,45 @@ fn toggle_edit(
 ) -> Result<(), BubbleError> {
     session.edit_mode = !session.edit_mode;
     if session.edit_mode {
-        // The grab law, announced where the session already speaks:
-        // press a bubble to select it (green ring), press the
-        // selected bubble and hold to drag it (the release after a
-        // real drag drops it; the release ALWAYS settles, the carry
-        // never outlives the button), press any free key to rebind
-        // the selected bubble, press an ARROW to make it that
-        // arrow's button, press a free key with nothing selected to
-        // add a bubble (up to 50, the menu's del option removes the
-        // last one), and the set-master console is draggable chrome
-        // (click it for the options, hold and move it to park it
-        // anywhere — the menu follows). The hint prints BEFORE the
-        // mode marker on purpose: the marker must stay the toggle's
-        // LAST print — the proof battery's marker reader keeps a
-        // 16-char tail of the stdout stream, and a marker followed
-        // by a long line falls out of that window the moment the
-        // pipe coalesces both flushes (the Proof lane caught exactly
-        // that: the [set] wait timed out, the session stayed in
-        // edit mode, and the burst below it went silent under the
-        // edit lane).
-        println!(
-            "zenictra: set-master — press a bubble to select it (green ring), press the \
-             selected bubble and hold to drag it (release drops it — the release ALWAYS \
-             settles, the carry never outlives the button), press a free key to rebind \
-             the selected bubble, press an ARROW key to make it that arrow's button \
-             (the icon and the function both real), press a free key with nothing \
-             selected to add a bubble (up to 50 — a..z, 0..9, the no-shift symbols, \
-             the arrows), and the set-master console is draggable chrome (click it for \
-             the options, hold and move it to park it anywhere — the menu follows)"
-        );
+        // The door's own ask (night-cybergym-4, the separation
+        // law): the window's row named the scope when it queued the
+        // toggle — setup-float-position walks the FLOAT door,
+        // edit-bubble-keys the KEYS door; the desktop gesture's
+        // default is Float. The scene's lane gates read the same
+        // answer (one law, two consumers).
+        session.edit_scope = session.scene.take_edit_scope_next();
+        session.scene.set_edit_scope(session.edit_scope);
+        // The grab law, announced where the session already speaks —
+        // the hint names the door the owner actually walked through
+        // (the two powers never share a hint: the separation the
+        // owner asked for, printed as the law it runs). The hint
+        // prints BEFORE the mode marker on purpose: the marker must
+        // stay the toggle's LAST print — the proof battery's marker
+        // reader keeps a 16-char tail of the stdout stream, and a
+        // marker followed by a long line falls out of that window
+        // the moment the pipe coalesces both flushes (the Proof
+        // lane caught exactly that: the [set] wait timed out, the
+        // session stayed in edit mode, and the burst below it went
+        // silent under the edit lane).
+        match session.edit_scope {
+            crate::overlay::scene::EditScope::Float => println!(
+                "zenictra: set-master (positioning) — press a bubble to select it (green \
+                 ring), press the selected bubble and hold to drag it (release drops it — \
+                 the release ALWAYS settles, the carry never outlives the button), and \
+                 the set-master console is draggable chrome (click it for the options, \
+                 hold and move it to park it anywhere — the menu follows). The keyboard \
+                 is silent in this mode — keys never rebind here (the edit-bubble-keys \
+                 door owns that power)"
+            ),
+            crate::overlay::scene::EditScope::Keys => println!(
+                "zenictra: set-master (bubble keys) — press a bubble to select it (green \
+                 ring), press a free key to rebind the selected bubble, press an ARROW \
+                 key to make it that arrow's button (the icon and the function both \
+                 real), press a free key with nothing selected to add a bubble (up to \
+                 50 — a..z, 0..9, the no-shift symbols, the arrows). The bubbles do \
+                 not drag in this mode — setup-float-position owns that power"
+            ),
+        }
         let _ = std::io::stdout().flush();
     }
     if session.edit_mode && !session.held.is_empty() {
@@ -849,7 +877,13 @@ fn handle_key_event(
     value: u32,
 ) -> Result<(), BubbleError> {
     let key = keys::key_for_keycode(keycode);
-    match lane_for(session.edit_mode, key.is_some(), value) {
+    // The separation law (night-cybergym-4): the rebind lane rides
+    // ONLY the Keys scope — the Float door (the positioning mode)
+    // keeps the keyboard silent, so a game key pressed mid-drag
+    // never rewrites a bubble. Pure fact into the pure classifier.
+    let rebind_armed =
+        session.edit_mode && session.edit_scope == crate::overlay::scene::EditScope::Keys;
+    match lane_for(session.edit_mode, rebind_armed, key.is_some(), value) {
         KeyLane::Silent => Ok(()),
         KeyLane::Drift => {
             // An observed-domain keycode with no key is filter or

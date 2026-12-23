@@ -142,3 +142,110 @@ fn the_glyphs_are_pairwise_distinct() {
         assert_eq!(seen.len(), 26, "{table} table collapsed");
     }
 }
+
+// ── night-cybergym-4, the oxyzenQ-systems title face ─────────────
+// The KRYPTON glyphs — the brand face the banner's first line
+// wears.
+
+#[test]
+fn the_krypton_face_is_the_crystal_cut_of_the_classic() {
+    // The generation law (night-cybergym-4): every KRYPTON glyph
+    // is the classic glyph MINUS cut pixels, never plus — the face
+    // is a SUBSET of the classic ink, so the two tables can never
+    // drift apart in shape, only in their corners. The cut letters
+    // carry at least one cut; the round letters keep their curves.
+    let cut_letters = [
+        'a', 'b', 'd', 'e', 'f', 'g', 'h', 'i', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 't', 'u', 'x',
+        'y', 'z',
+    ];
+    let uncut_letters = ['c', 'j', 'o', 's', 'v', 'w'];
+    for c in 'a'..='z' {
+        let classic = glyph(c).expect("the classic glyph");
+        let krypton = title_glyph(c).expect("the title glyph");
+        for row in 0..7 {
+            assert_eq!(
+                krypton[row] & classic[row],
+                krypton[row],
+                "the {c} cut stays inside the classic ink (row {row})"
+            );
+        }
+        if cut_letters.contains(&c) {
+            assert_ne!(
+                krypton, classic,
+                "the cut letter {c} carries its crystal cut"
+            );
+        }
+        if uncut_letters.contains(&c) {
+            assert_eq!(
+                krypton, classic,
+                "the round letter {c} keeps its classic curve"
+            );
+        }
+    }
+    // The brand word wears the face: its letters are a mix of cut
+    // and classic glyphs, the crystals reading at a glance.
+    for c in "zenictra".chars() {
+        assert!(title_glyph(c).is_some(), "the brand word covers {c}");
+    }
+}
+
+#[test]
+fn the_title_face_answers_letters_and_falls_back_for_marks() {
+    // The face law (night-cybergym-4): the lowercase letters ride
+    // the KRYPTON table; everything else — the digits, the marks,
+    // the punctuation, the uppercase — falls back to the CLASSIC
+    // table (the banner's comma and period, the years and sizes a
+    // brand line never reshapes).
+    // The cut letters wear the face; the round letters (c, j, o,
+    // s, v, w — no crystal cut lands where a cut would not read)
+    // fall through to the classic table, the face's own law.
+    for c in [
+        'a', 'b', 'd', 'e', 'f', 'g', 'h', 'i', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 't', 'u', 'x',
+        'y', 'z',
+    ] {
+        assert_ne!(
+            title_glyph(c),
+            glyph(c),
+            "the cut letter {c} rides the title face"
+        );
+    }
+    for c in ['c', 'j', 'o', 's', 'v', 'w'] {
+        assert_eq!(
+            title_glyph(c),
+            glyph(c),
+            "the round letter {c} falls back to the classic table"
+        );
+    }
+    for c in '0'..='9' {
+        assert_eq!(
+            title_glyph(c),
+            glyph(c),
+            "the digit {c} rides the classic table"
+        );
+    }
+    for c in [',', '.', '(', ')', '#', '[', ']', '+', '-', ':'] {
+        assert_eq!(
+            title_glyph(c),
+            glyph(c),
+            "the mark {c} rides the classic table"
+        );
+    }
+    assert_eq!(
+        title_glyph('A'),
+        glyph('A'),
+        "the uppercase rides the classic table"
+    );
+}
+
+#[test]
+fn every_krypton_glyph_is_non_empty_and_in_domain() {
+    // The table's own health: every glyph non-empty, every row in
+    // the 5-bit domain — the same law the classic table rides.
+    for c in 'a'..='z' {
+        let g = title_glyph(c).expect("the title glyph");
+        assert!(g.iter().any(|row| *row != 0), "the {c} glyph carries ink");
+        for row in &g {
+            assert!(*row <= 0b11111, "the {c} glyph stays in the 5-bit domain");
+        }
+    }
+}

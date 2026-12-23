@@ -438,6 +438,144 @@ const LOWERCASE: [[u8; 7]; 26] = [
     ],
 ];
 
+/// The 26 KRYPTON title glyphs (night-cybergym-4, the owner's
+/// oxyzenQ-systems face) — the classic letterforms with the
+/// crystal cut, the Krypton-inspired look the banner's brand line
+/// wears: every ASCENDER crown and BASELINE stem foot cut at 45
+/// degrees (the angled terminal), every five-wide bar chamfered at
+/// both ends, every clean corner of a bowl or shoulder chamfered
+/// where a horizontal meets a vertical. The letterforms keep the
+/// classic topology — the stems, the bowls, the diagonals — so the
+/// face READS at a glance; only the corners and the terminals
+/// carry the cut, the cut-crystal signature. The x-height
+/// shoulders stay square (a letter that loses its shoulders stops
+/// being itself); the round letters (o, c, s, v, w) keep their
+/// curves — crystal cuts land where crystal cuts read.
+///
+/// The generation law (pinned by the font tests): every glyph is
+/// the classic glyph minus cut pixels, never plus — the face is a
+/// SUBSET of the classic ink, so the two tables can never drift
+/// apart in shape, only in their corners.
+const KRYPTON: [[u8; 7]; 26] = [
+    // a
+    [
+        0b00000, 0b00000, 0b01110, 0b00001, 0b01111, 0b10001, 0b01110,
+    ],
+    // b
+    [
+        0b00000, 0b10000, 0b11100, 0b10010, 0b10010, 0b10010, 0b01100,
+    ],
+    // c
+    [
+        0b00000, 0b00000, 0b01110, 0b10001, 0b10000, 0b10001, 0b01110,
+    ],
+    // d
+    [
+        0b00000, 0b00001, 0b01111, 0b10001, 0b10001, 0b10001, 0b01110,
+    ],
+    // e
+    [
+        0b00000, 0b00000, 0b01110, 0b10001, 0b11110, 0b10000, 0b01110,
+    ],
+    // f
+    [
+        0b00110, 0b00001, 0b01000, 0b11100, 0b01000, 0b01000, 0b00000,
+    ],
+    // g
+    [
+        0b00000, 0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b01110,
+    ],
+    // h
+    [
+        0b00000, 0b10000, 0b11100, 0b10010, 0b10010, 0b10010, 0b00000,
+    ],
+    // i
+    [
+        0b00100, 0b00000, 0b00100, 0b00100, 0b00100, 0b00100, 0b00000,
+    ],
+    // j
+    [
+        0b00010, 0b00000, 0b00010, 0b00010, 0b00010, 0b10010, 0b01100,
+    ],
+    // k
+    [
+        0b00000, 0b10000, 0b10010, 0b10100, 0b11000, 0b10100, 0b00010,
+    ],
+    // l
+    [
+        0b00000, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00000,
+    ],
+    // m
+    [
+        0b00000, 0b00000, 0b01110, 0b10101, 0b10101, 0b10101, 0b00000,
+    ],
+    // n
+    [
+        0b00000, 0b00000, 0b01100, 0b10010, 0b10010, 0b10010, 0b00000,
+    ],
+    // o
+    [
+        0b00000, 0b00000, 0b01110, 0b10001, 0b10001, 0b10001, 0b01110,
+    ],
+    // p
+    [
+        0b00000, 0b01100, 0b10010, 0b10010, 0b11100, 0b10000, 0b00000,
+    ],
+    // q
+    [
+        0b00000, 0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00000,
+    ],
+    // r
+    [
+        0b00000, 0b00000, 0b10110, 0b11001, 0b10000, 0b10000, 0b00000,
+    ],
+    // s
+    [
+        0b00000, 0b00000, 0b01111, 0b10000, 0b01110, 0b00001, 0b11110,
+    ],
+    // t
+    [
+        0b00000, 0b01000, 0b11100, 0b01000, 0b01000, 0b01001, 0b00110,
+    ],
+    // u
+    [
+        0b00000, 0b00000, 0b10010, 0b10010, 0b10010, 0b10000, 0b01100,
+    ],
+    // v
+    [
+        0b00000, 0b00000, 0b10001, 0b10001, 0b10001, 0b01010, 0b00100,
+    ],
+    // w
+    [
+        0b00000, 0b00000, 0b10001, 0b10101, 0b10101, 0b10101, 0b01010,
+    ],
+    // x
+    [
+        0b00000, 0b00000, 0b10010, 0b10010, 0b01100, 0b10010, 0b00000,
+    ],
+    // y
+    [
+        0b00000, 0b00000, 0b10010, 0b10010, 0b01110, 0b00010, 0b11100,
+    ],
+    // z
+    [
+        0b00000, 0b00000, 0b01110, 0b00010, 0b00100, 0b01000, 0b01110,
+    ],
+];
+
+/// The title face's glyph (night-cybergym-4, the oxyzenQ-systems
+/// brand face): the KRYPTON cut for the lowercase letters, the
+/// classic glyphs for everything else (the digits, the marks, the
+/// punctuation — the banner's comma and period ride the classic
+/// table; the title face reshapes LETTERS only, the shapes a brand
+/// word wears). Pure, table-local, the same 5x7 law.
+pub fn title_glyph(c: char) -> Option<[u8; 7]> {
+    match c {
+        'a'..='z' => Some(KRYPTON[c as usize - 'a' as usize]),
+        _ => glyph(c),
+    }
+}
+
 #[cfg(test)]
 #[path = "../../test/overlay/font_tests.rs"]
 mod tests;

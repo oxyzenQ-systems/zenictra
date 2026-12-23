@@ -794,9 +794,24 @@ fn the_dim_law_paints_a_dead_button_as_solid_black() {
     view.active_session = None; // the del-session row's own refusal
     let (panel, _, cells, _) = window_surface_centered(&view, w, h);
     let (px, py, _pw, _ph) = panel;
+    let (viewport_top, _viewport_bottom) = window_viewport(panel);
+    // night-cybergym-4, the manager's price: the session rows ride
+    // DEEP in the estate now (the bubble-key manager's pill rows
+    // stand above them) — the test SCROLLS the window to lift its
+    // row into the viewport (the frame law's own lane; the dim law
+    // paints whatever the scroll shows).
+    let probe = cells
+        .iter()
+        .find(|c| c.word == "del-session")
+        .expect("the del-session cell rides the session row");
+    let scroll = (probe.rect.1 - viewport_top).max(0);
     let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
     chrome.window_origin = (px, py);
+    chrome.window_scroll = scroll;
     render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    // The scrolled truth: the row lifted into the band, the same
+    // surface read at the scroll the paint rode.
+    let (_, _, cells, _) = window_surface(&view, w, h, (px, py), scroll);
     let dimmed = cells
         .iter()
         .find(|c| c.word == "del-session")
@@ -864,9 +879,21 @@ fn the_swatch_row_never_leaks_ink_outside_its_boxes() {
     let view = window_view();
     let (panel, _, cells, _) = window_surface_centered(&view, w, h);
     let (px, py, _pw, _ph) = panel;
+    let (viewport_top, _viewport_bottom) = window_viewport(panel);
+    // night-cybergym-4, the manager's price: the color row rides
+    // DEEP in the estate now — the test SCROLLS the window to lift
+    // it into the viewport (the frame law's own lane; the leak law
+    // pins whatever the scroll shows).
+    let probe = cells
+        .iter()
+        .find(|c| c.fill.is_some())
+        .expect("the swatch row rides the color section");
+    let scroll = (probe.rect.1 - viewport_top).max(0);
     let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
     chrome.window_origin = (px, py);
+    chrome.window_scroll = scroll;
     render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    let (_, _, cells, _) = window_surface(&view, w, h, (px, py), scroll);
     let active = cells
         .iter()
         .find(|c| c.fill == Some(view.color))
@@ -941,7 +968,8 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
     let (viewport_top, viewport_bottom) = window_viewport(panel);
     let max = window_scroll_max(&view, w, h);
     assert!(max > 0, "the shipped estate scrolls (max {max})");
-    let footer_top = panel.1 + panel.3 - SHEET_PAD
+    let footer_top = panel.1 + panel.3
+        - SHEET_PAD
         - (SHEET_FOOTER_ROWS * SHEET_ROW_H + (SHEET_FOOTER_ROWS - 1) * SHEET_GAP);
     let interior = (panel.0, viewport_bottom, panel.0 + panel.2, footer_top);
     let below_rim = (panel.0, panel.1 + panel.3 + 4, panel.0 + panel.2, h - 2);
@@ -987,7 +1015,12 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
     );
     // The pinned footer: the IDENTICAL pixels at zero and at the
     // ceiling — close and turn-off never move with the scroll.
-    let footer_band = (panel.0, footer_top, panel.0 + panel.2, panel.1 + panel.3 - SHEET_PAD);
+    let footer_band = (
+        panel.0,
+        footer_top,
+        panel.0 + panel.2,
+        panel.1 + panel.3 - SHEET_PAD,
+    );
     let footer_zero: Vec<u32> = (footer_band.1..footer_band.3)
         .flat_map(|py| (footer_band.0..footer_band.2).map(move |px| (py, px)))
         .map(|(py, px)| pixels0[(py * w + px) as usize])
@@ -996,7 +1029,10 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
         .flat_map(|py| (footer_band.0..footer_band.2).map(move |px| (py, px)))
         .map(|(py, px)| pixels_max[(py * w + px) as usize])
         .collect();
-    assert_eq!(footer_zero, footer_max, "the footer paints the same pixels whatever the scroll");
+    assert_eq!(
+        footer_zero, footer_max,
+        "the footer paints the same pixels whatever the scroll"
+    );
     assert!(
         footer_zero.iter().any(|p| *p != scrim),
         "the footer's own cells paint (tone cells over the scrim)"
@@ -1018,5 +1054,65 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
         .flat_map(|py| (deep.rect.0..deep.rect.0 + deep.rect.2).map(move |px| (py, px)))
         .filter(|&(py, px)| pixels_max[(py * w + px) as usize] != scrim)
         .count();
-    assert!(ink > 0, "the deep row paints inside the band at the ceiling");
+    assert!(
+        ink > 0,
+        "the deep row paints inside the band at the ceiling"
+    );
+}
+
+#[test]
+fn the_banner_brand_line_wears_the_krypton_title_face() {
+    // night-cybergym-4, the oxyzenQ-systems brand face: the
+    // banner's FIRST line — "zenictra, A realtime setup." — paints
+    // in the KRYPTON glyphs (the crystal cut), one scale above the
+    // body text. The pin: the brand word's first glyph 'z' wears
+    // the KRYPTON top bar (chamfered at both ends — the first
+    // pixel-column of the bar is NOT ink, where the classic glyph
+    // would ink it) while the bar's center still inks — the cut,
+    // not an empty row.
+    let (mut pixels, w, h) = canvas();
+    let s = style();
+    let view = window_view();
+    let (panel, _, _, labels) = window_surface_centered(&view, w, h);
+    let (px, py) = (panel.0, panel.1);
+    let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+    chrome.window_origin = (px, py);
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    let (word, rect) = &labels[0];
+    assert!(
+        word.starts_with('z'),
+        "the banner's first line is the brand word"
+    );
+    let (lx, ly, _lw, _lh) = *rect;
+    // The title rides scale pill_scale + 1 = 3: gy0 = (26 - 21)/2,
+    // glyph row 2 (the z's top bar) spans ly + 2 + 6 .. ly + 2 + 9.
+    // The classic z's row 2 is 0b11111; the KRYPTON cut chamfers
+    // both ends (0b01110) — the first column is the proof.
+    let ink = premultiplied(LETTER_INK, s.opacity * 0.85);
+    let bar_y = ly + 2 + 7; // the mid row of the top bar's band
+    assert_ne!(
+        pixels[((bar_y) * w + lx + 1) as usize],
+        ink,
+        "the chamfered bar end is cut (the classic glyph would ink it)"
+    );
+    assert_eq!(
+        pixels[((bar_y) * w + lx + 7) as usize],
+        ink,
+        "the bar's center still inks (the cut is a cut, not a hole)"
+    );
+    // The scale law: the brand line rides ONE scale above the body
+    // — its glyph rows span 21 px, the body's 14. The copyright
+    // line (the second label) rides the classic scale: a classic
+    // 'C'... the sharp half: its ink density stays the body's.
+    // (Pinned by geometry: the title's 7 rows at scale 3 occupy
+    // ly + 2 .. ly + 23 — the ink found below ly + 18 at the first
+    // glyph proves the tall face.)
+    let tall_ink = (ly + 19..ly + 23)
+        .flat_map(|yy| (lx..lx + 15).map(move |xx| (yy, xx)))
+        .filter(|&(yy, xx)| pixels[(yy * w + xx) as usize] == ink)
+        .count();
+    assert!(
+        tall_ink > 0,
+        "the title face paints at its own taller scale (found {tall_ink} px in the low rows)"
+    );
 }

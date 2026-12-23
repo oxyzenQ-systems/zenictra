@@ -303,7 +303,11 @@ fn the_window_centers_on_the_canvas() {
             "the cell {:?} sits inside the panel's width",
             cell.word
         );
-        assert!(cy >= y, "the cell {:?} never rides above the panel", cell.word);
+        assert!(
+            cy >= y,
+            "the cell {:?} never rides above the panel",
+            cell.word
+        );
         let chrome = index < SHEET_HEADER_ROWS as usize || index >= footer_from;
         if chrome {
             assert!(
@@ -330,9 +334,15 @@ fn the_window_centers_on_the_canvas() {
         // labels flow from the viewport's top (a deep one extends
         // below the frame — the scroll's own estate).
         if index < SHEET_HEADER_ROWS as usize - 1 {
-            assert!(ly + lh <= viewport_top, "the banner label sits in the header");
+            assert!(
+                ly + lh <= viewport_top,
+                "the banner label sits in the header"
+            );
         } else {
-            assert!(ly >= viewport_top, "the content label starts in the viewport");
+            assert!(
+                ly >= viewport_top,
+                "the content label starts in the viewport"
+            );
         }
     }
     // The banner leads (night-cybergym-3, the owner's exact three
@@ -350,7 +360,7 @@ fn the_window_centers_on_the_canvas() {
     assert!(words.contains(&"[main]"));
     assert!(words.contains(&"[advanced]"));
     assert!(words.contains(&"[program]"));
-    assert!(words.contains(&"bubble: 4"));
+    assert!(words.contains(&"bubble-keys: 4/50"));
     assert!(words.contains(&"size: 48"));
     assert!(words.contains(&"fade: 1.0"));
     assert!(words.contains(&"canvas-screen: 1920x1200"));
@@ -365,8 +375,10 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     let (panel, _, cells, _) = window_surface_centered(&window_view(), 1920, 1200);
     let _ = panel;
     let has = |word: &str| cells.iter().any(|c| c.word == word);
-    // [main]
+    // [main] — the two doors (night-cybergym-4, the separation
+    // law: one door per power) and the manager's estate.
     assert!(has("setup-float-position"));
+    assert!(has("edit-bubble-keys"), "the keys door rides the doors row");
     assert!(has("add-bubble+"));
     assert!(has("del-bubble-"));
     assert!(has("save-setup"));
@@ -568,13 +580,39 @@ fn the_window_paints_its_panel_labels_and_cells() {
         );
         // The swatch: the saved green slot's fill paints inside its
         // cell (the fill IS the color, the mark rides its ink).
-        let swatch = cells
+        // night-cybergym-4, the manager's price: the color row
+        // rides DEEP in the estate now — a SECOND render, scrolled
+        // to lift the swatch row into the viewport (the frame
+        // law's own lane), pins the fill at the scrolled rect.
+        let probe = cells
+            .iter()
+            .find(|c| c.fill.is_some())
+            .expect("the swatch row rides the color section");
+        let (viewport_top, _viewport_bottom) = window_viewport(panel);
+        let scroll = (probe.rect.1 - viewport_top).max(0);
+        let (mut pixels_sw, _w2, _h2) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
+        let mut chrome_sw = chrome_window(window_view(), console_home(w, s.size));
+        chrome_sw.window_origin = (px, py);
+        chrome_sw.window_scroll = scroll;
+        render_scene(
+            &mut pixels_sw,
+            w,
+            h,
+            &bubbles,
+            &[],
+            None,
+            None,
+            &chrome_sw,
+            &s,
+        );
+        let (_, _, cells_sw, _) = window_surface(&window_view(), w, h, (px, py), scroll);
+        let swatch = cells_sw
             .iter()
             .find(|c| c.fill.is_some() && c.word.is_empty())
             .unwrap();
         let (sx, sy, sw, _) = swatch.rect;
         assert_eq!(
-            pixels[(sy * w + sx + sw / 2) as usize],
+            pixels_sw[(sy * w + sx + sw / 2) as usize],
             premultiplied(
                 crate::config::Rgb {
                     r: 0x00,
@@ -1424,7 +1462,7 @@ fn the_edit_battery_row_centers_hit_their_cells() {
     // the viewport at scroll zero — the battery never scrolls.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1280, 720);
-    for (x, y, word) in [(500, 273, "setup-float-position"), (440, 366, "save-setup")] {
+    for (x, y, word) in [(500, 273, "setup-float-position"), (440, 304, "save-setup")] {
         let hit = cells.iter().find(|c| {
             let (cx, cy, cw, ch) = c.rect;
             x >= cx && x < cx + cw && y >= cy && y < cy + ch
@@ -1570,17 +1608,36 @@ fn the_content_rows_shift_by_the_scroll_and_the_chrome_pins() {
     // same x, y lifted by max. Rows scrolled past the top keep
     // their true rects (the paint clips, the hit-test honors the
     // band) — the placement never invents coordinates.
-    for (a, b) in cells0[..footer_from].iter().zip(cells1[..footer_from].iter()) {
-        assert_eq!(a.word, b.word, "the cells keep their order under the scroll");
-        assert_eq!((a.rect.0, a.rect.2, a.rect.3), (b.rect.0, b.rect.2, b.rect.3));
-        assert_eq!(a.rect.1 - max, b.rect.1, "the row {:?} lifts by the scroll", a.word);
+    for (a, b) in cells0[..footer_from]
+        .iter()
+        .zip(cells1[..footer_from].iter())
+    {
+        assert_eq!(
+            a.word, b.word,
+            "the cells keep their order under the scroll"
+        );
+        assert_eq!(
+            (a.rect.0, a.rect.2, a.rect.3),
+            (b.rect.0, b.rect.2, b.rect.3)
+        );
+        assert_eq!(
+            a.rect.1 - max,
+            b.rect.1,
+            "the row {:?} lifts by the scroll",
+            a.word
+        );
     }
     // The content labels ride the same law.
     let banner = SHEET_HEADER_ROWS as usize - 1;
     for (a, b) in labels0[banner..].iter().zip(labels1[banner..].iter()) {
         assert_eq!(a.0, b.0, "the labels keep their order under the scroll");
-        assert_eq!((a.1 .0, a.1 .2, a.1 .3), (b.1 .0, b.1 .2, b.1 .3));
-        assert_eq!(a.1 .1 - max, b.1 .1, "the label {:?} lifts by the scroll", a.0);
+        assert_eq!((a.1.0, a.1.2, a.1.3), (b.1.0, b.1.2, b.1.3));
+        assert_eq!(
+            a.1.1 - max,
+            b.1.1,
+            "the label {:?} lifts by the scroll",
+            a.0
+        );
     }
 }
 
@@ -1617,14 +1674,19 @@ fn the_footer_pair_is_the_vecs_last_two_cells() {
     // that order, whatever the estate above them.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
-    assert!(cells.len() >= SHEET_FOOTER_CELLS, "the estate carries the footer");
+    assert!(
+        cells.len() >= SHEET_FOOTER_CELLS,
+        "the estate carries the footer"
+    );
     let last = cells.len();
     assert_eq!(
-        cells[last - 2].word, "close",
+        cells[last - 2].word,
+        "close",
         "the second-to-last cell is close"
     );
     assert_eq!(
-        cells[last - 1].word, "turn-off-zenictra",
+        cells[last - 1].word,
+        "turn-off-zenictra",
         "the last cell is turn-off"
     );
     assert_eq!(
@@ -1657,9 +1719,7 @@ fn a_taller_estate_scrolls_inside_the_same_frame() {
             b: 25 * i as u8,
         })
         .collect();
-    view.sessions = (0..8)
-        .map(|i| format!("session-{i}"))
-        .collect();
+    view.sessions = (0..8).map(|i| format!("session-{i}")).collect();
     view.active_session = Some("session-0".to_string());
     let base = window_surface_centered(&window_view(), 1920, 1200).0;
     let fat = window_surface_centered(&view, 1920, 1200).0;
@@ -1684,4 +1744,224 @@ fn a_taller_estate_scrolls_inside_the_same_frame() {
         deepest, viewport_bottom,
         "the fat estate's deepest row lands on the floor"
     );
+}
+
+// ── night-cybergym-4, the bubble-key manager ─────────────────────
+// The owner's ask: the 50-key domain as a manager — every slot in
+// domain order, add/del, realtime edit, the icon never drifting.
+
+#[test]
+fn the_bubble_key_manager_paints_the_whole_domain() {
+    // The manager's own law: every slot of the 50-key domain rides
+    // as a pill, in DOMAIN order (a..z, 0..9, the no-shift symbols,
+    // the arrows), the TAKEN slots lit with the bubble's select
+    // action, the FREE slots the rebind's aim points — dimmed while
+    // no target stands (the dim law: the click would do nothing).
+    // The words are the keys' own spellings, the same glyphs the
+    // bubbles paint — the pill and the icon can never drift.
+    let view = window_view();
+    let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
+    let manager: Vec<&SheetCell> = cells
+        .iter()
+        .filter(|c| {
+            matches!(
+                c.action,
+                SheetAction::SelectBubble(_) | SheetAction::BindBubble(_)
+            )
+        })
+        .collect();
+    assert_eq!(
+        manager.len(),
+        crate::keys::DOMAIN_SIZE,
+        "the manager carries every slot of the 50-key domain"
+    );
+    // The domain's own order, the domain's own words.
+    for (cell, key) in manager.iter().zip(crate::keys::domain()) {
+        assert_eq!(
+            cell.word,
+            key.file_spelling(),
+            "the pill for {key:?} carries the key's own spelling"
+        );
+    }
+    // The taken slots: the testkit's a, b, c, d — lit, selectable.
+    for key in ['a', 'b', 'c', 'd'] {
+        let pill = manager
+            .iter()
+            .find(|c| c.word == key.to_string())
+            .expect("the taken slot rides its pill");
+        assert!(
+            matches!(pill.action, SheetAction::SelectBubble(k) if k == crate::keys::Key::Char(key)),
+            "the taken slot {key} selects its bubble"
+        );
+        assert!(!pill.dimmed, "a taken slot is always lit");
+    }
+    // The free slots: dimmed while no target stands, the rebind's
+    // aim point each.
+    for key in ['e', 'z', '5', '0', '-', '/'] {
+        let pill = manager
+            .iter()
+            .find(|c| c.word == key.to_string())
+            .expect("the free slot rides its pill");
+        assert!(
+            matches!(pill.action, SheetAction::BindBubble(k) if k == crate::keys::Key::Char(key)),
+            "the free slot {key} aims the rebind"
+        );
+        assert!(pill.dimmed, "no target: the free slot dims");
+    }
+    // The arrows ride the domain's tail, their words the file
+    // spellings.
+    for word in ["up", "down", "left", "right"] {
+        assert!(
+            manager.iter().any(|c| c.word == word),
+            "the arrow slot {word} rides the manager"
+        );
+    }
+}
+
+#[test]
+fn the_manager_marks_the_target_and_arms_the_free_pills() {
+    // The realtime edit's own staging (night-cybergym-4): a target
+    // standing (the selection) wears the [active] mark on its pill
+    // and every FREE slot lights up — the rebind's aim points
+    // armed. The mark LENGTHENS the target's word; the fixed-frame
+    // wrap absorbs it (the frame never moves, the row re-wraps).
+    let mut view = window_view();
+    view.selected_key = Some(crate::keys::Key::Char('b'));
+    let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
+    let target = cells
+        .iter()
+        .find(|c| c.word == "b [active]")
+        .expect("the target's pill wears the [active] mark");
+    assert!(
+        matches!(
+            target.action,
+            SheetAction::SelectBubble(crate::keys::Key::Char('b'))
+        ),
+        "the marked pill still selects its bubble"
+    );
+    // The other taken pills carry no mark.
+    assert!(
+        !cells.iter().any(|c| c.word == "a [active]"),
+        "only the target wears the mark"
+    );
+    // The free pills: LIT now (the rebind lane is armed).
+    let free = cells
+        .iter()
+        .find(|c| c.word == "e")
+        .expect("the free slot rides its pill");
+    assert!(!free.dimmed, "a target stands: the free slots arm");
+    assert!(
+        matches!(
+            free.action,
+            SheetAction::BindBubble(crate::keys::Key::Char('e'))
+        ),
+        "the free pill aims the rebind"
+    );
+}
+
+#[test]
+fn the_steppers_dim_law_rides_the_manager() {
+    // The manager's own refusals, painted (night-cybergym-4): a
+    // full domain dims the plus (no free key to add), an empty
+    // layout dims the minus (nothing to remove). The dim law the
+    // owner asked for — a dead button reads as a button.
+    let mut full = window_view();
+    full.bubble_keys = crate::keys::domain();
+    let (_, _, cells, _) = window_surface_centered(&full, 1920, 1200);
+    let plus = cells.iter().find(|c| c.word == "add-bubble+").unwrap();
+    assert!(plus.dimmed, "a full domain dims the add");
+    let minus = cells.iter().find(|c| c.word == "del-bubble-").unwrap();
+    assert!(!minus.dimmed, "a full layout keeps the del lit");
+
+    let mut empty = window_view();
+    empty.bubble_keys = Vec::new();
+    let (_, _, cells, _) = window_surface_centered(&empty, 1920, 1200);
+    let plus = cells.iter().find(|c| c.word == "add-bubble+").unwrap();
+    assert!(!plus.dimmed, "an empty layout keeps the add lit");
+    let minus = cells.iter().find(|c| c.word == "del-bubble-").unwrap();
+    assert!(minus.dimmed, "an empty layout dims the del");
+    // The empty estate's manager: every slot free, every pill the
+    // rebind's aim point, all dimmed (no target can stand).
+    let manager: Vec<&SheetCell> = cells
+        .iter()
+        .filter(|c| matches!(c.action, SheetAction::BindBubble(_)))
+        .collect();
+    assert_eq!(manager.len(), crate::keys::DOMAIN_SIZE);
+    assert!(
+        manager.iter().all(|c| c.dimmed),
+        "no target, no bubbles: the whole domain dims"
+    );
+}
+
+#[test]
+fn the_doors_row_separates_the_two_powers() {
+    // The separation law's own row (night-cybergym-4): the two
+    // doors ride ONE row — setup-float-position (the FLOAT scope,
+    // the drag lane) and edit-bubble-keys (the KEYS scope, the
+    // rebind lane) — each its own action, the same band. One door
+    // per power: positioning never rewrites a key, key editing
+    // never drags.
+    let view = window_view();
+    let (panel, _, cells, _) = window_surface_centered(&view, 1920, 1200);
+    let float = cells
+        .iter()
+        .find(|c| c.word == "setup-float-position")
+        .unwrap();
+    let keys = cells.iter().find(|c| c.word == "edit-bubble-keys").unwrap();
+    assert_eq!(
+        float.action,
+        SheetAction::SetupFloat,
+        "the float door's action"
+    );
+    assert_eq!(keys.action, SheetAction::EditKeys, "the keys door's action");
+    // One row: the same y band, side by side.
+    assert_eq!(float.rect.1, keys.rect.1, "the two doors share their row");
+    assert!(
+        keys.rect.0 >= float.rect.0 + float.rect.2,
+        "the keys door rides beside the float door"
+    );
+    // Both visible at scroll zero (the estate's head, whatever the
+    // manager grows beneath).
+    let (viewport_top, viewport_bottom) = window_viewport(panel);
+    for door in [float, keys] {
+        assert!(
+            door.rect.1 >= viewport_top && door.rect.1 + door.rect.3 <= viewport_bottom,
+            "the door {:?} stands in the viewport at scroll zero",
+            door.word
+        );
+    }
+}
+
+#[test]
+fn the_type_button_stays_inside_the_color_sections_window() {
+    // night-cybergym-4, the owner's ask: the type button (the hex
+    // strip's door) rides the color section's row and never leaves
+    // the window — the WRAP law is the guarantee (a cell that
+    // would cross the fixed content edge wraps to the next row
+    // instead, whatever the swatch count grows the row to). This
+    // row pins it at the extremes: one saved color, and the full
+    // ten — the type and remove-color cells stay inside the panel
+    // every time, on whichever wrap row they land.
+    for slots in [1usize, 5, 10] {
+        let mut view = window_view();
+        view.colors = (0..slots)
+            .map(|i| Rgb {
+                r: 10 * i as u8,
+                g: 0x55,
+                b: 0xf7,
+            })
+            .collect();
+        let (panel, _, cells, _) = window_surface_centered(&view, 1920, 1200);
+        for word in ["type", "remove-color"] {
+            let cell = cells
+                .iter()
+                .find(|c| c.word == word)
+                .unwrap_or_else(|| panic!("the {word} cell rides the color row ({slots} slots)"));
+            let (cx, _cy, cw, _ch) = cell.rect;
+            assert!(
+                cx >= panel.0 + SHEET_PAD && cx + cw <= panel.0 + panel.2 - SHEET_PAD,
+                "the {word} cell stays inside the panel's content band ({slots} slots)"
+            );
+        }
+    }
 }
