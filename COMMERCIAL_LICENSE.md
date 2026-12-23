@@ -96,37 +96,37 @@ off the license in one shift.
 ($19,999/year) is internal use only — run zenictra on any number of
 hosts inside the enterprise, build internal tooling around it, but
 do not embed or resell it in a distributed product. OEM /
-Redistribution ($79,999/year, or $366,000 one-time + 20%/year
-maintenance) grants redistribution rights: embed the eBPF input tap,
-the daemonless control plane, the layer-shell overlay, and the
-single-input-path discipline inside a shipped product.
+Redistribution ($366,000/year, with the maintenance lane at the
+owner-set 20% figure — $74,000/year) grants redistribution
+rights: embed the eBPF input tap, the daemonless control plane,
+the layer-shell overlay, and the single-input-path discipline
+inside a shipped product.
 
-**OEM pricing note:** the OEM tier is priced at $366,000/year
-(raised from the former $79,999/year annual path; the perpetual
-one-time path retired with the raise — the maintenance stays the
-owner-set 20% figure, $74,000/year) for
-buyers who prefer capex and want to cap long-term risk. Total cost
-over multi-year horizons:
+**OEM pricing note.** The OEM tier is priced at $366,000/year —
+raised from the former $79,999/year annual path (2026-12-23);
+the perpetual one-time lane retired with the raise, and the
+maintenance stays the owner-set 20% figure, $74,000/year. The
+total cost over multi-year horizons, before the multi-year
+discount the Notes section names (owner discretion: 20% off a
+2-year term, 30% off a 3-year term):
 
-- 1 year: annual = $79,999; perpetual = $440,000
-- 3 years: annual = $239,997; perpetual = $588,000
-- 5 years: annual = $399,995; perpetual = $736,000
-- 10 years: annual = $799,990; perpetual = $1,106,000
+- 1 year: $366,000
+- 3 years: $1,098,000
+- 5 years: $1,830,000
+- 10 years: $3,660,000
 
-The perpetual option is not stackable with the multi-year discount.
-Grandfathering applies to whichever path the buyer purchased.
-
-**Why $79,999 and not $29,999.** zenictra is the only tool in the
-Linux ecosystem that ships eBPF input-event capture wired directly
-to a kernel-level Wayland floating interface with zero daemon, zero
-device grab, and zero persistent state (before M2's position file).
-Every other approach (userspace daemon, evdev grabber,
-LD_PRELOAD, X11 overlay) violates at least one of the constraints
-the tool exists to satisfy: zero daemon, no device grab, Wayland-only
-no X11, no legacy kernels. The architecture is not redundant; it is
-the minimum sufficient shape for the constraint set. The $79,999
-anchor reflects that uniqueness, calibrated against the portfolio's
-OEM anchors ($149,999 for zelynic and cosmostrix, $99,999 for
+**Why $366,000 and not $79,999.** zenictra is the only tool in
+the Linux ecosystem that ships eBPF input-event capture wired
+directly to a kernel-level Wayland floating interface with zero
+daemon, zero device grab, and zero persistent state (before M2's
+position file). Every other approach (userspace daemon, evdev
+grabber, LD_PRELOAD, X11 overlay) violates at least one of the
+constraints the tool exists to satisfy: zero daemon, no device
+grab, Wayland-only no X11, no legacy kernels. The architecture is
+not redundant; it is the minimum sufficient shape for the
+constraint set. The $366,000 anchor reflects that uniqueness,
+calibrated against the portfolio's OEM anchors ($149,999 for
+zelynic and cosmostrix, $99,999 for
 zejtron) — the same standard, priced to this project's category.
 
 Notes:
@@ -190,7 +190,7 @@ product (closed-source, proprietary, or SaaS), the OEM /
 Redistribution tier gives you the license. If you want to build from
 source under AGPL-3.0-only, the Personal tier is free. This is
 technology licensing, not a floating-interface subscription. The
-$79,999/year OEM / Redistribution tier is priced against the cost of
+$366,000/year OEM / Redistribution tier is priced against the cost of
 replicating the architecture in-house (an estimated 6-12 months of
 R&D), not against consumer desktop utilities.
 

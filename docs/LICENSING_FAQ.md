@@ -40,7 +40,7 @@ Redistribution under your own terms is the OEM / Redistribution tier
 regardless of revenue — it is the only tier that carries
 redistribution rights.
 
-## Isn't $79,999 for an OEM license too expensive for a floating bubble?
+## Isn't $366,000/year for an OEM license too expensive for a floating bubble?
 
 Compare it to what the license replaces, not to the bubble's size.
 The OEM tier licenses the embeddable architecture — the eBPF input
@@ -54,19 +54,20 @@ framing lives in
 Against commercial embedding benchmarks — large-OEM Qt Commercial
 deals are commonly cited in the $500K–$2M range, Elastic OEM
 agreements in the $250K–$2M range (ballpark figures, not quotes) —
-$79,999/year for the redistribution rights sits on the low end of
-the industry band. The perpetual path ($129,999 one-time +
-20%/year maintenance) additionally caps the long-term cost: by year
-3 it is already cheaper than three annual terms.
+$366,000/year for the redistribution rights (maintenance at the
+owner-set 20% figure, $74,000/year) sits inside the industry band.
+The former $79,999/year annual path and the $129,999 one-time
+perpetual lane are both retired (2026-12-23); buyers who purchased
+before the raise keep the price they bought, for the term they
+bought — the grandfathering rule the license's Notes carry.
 
-## Can I mix annual and perpetual across different OEM products?
+## Can I license two different embedded products separately?
 
-Yes — the two paths are per-product, and they can coexist in one
-portfolio: Product A on the annual path, Product B on the perpetual
-path. What a license does not do is span products: a perpetual
-license for Product A does not cover Product B, and each embedded
-product needs its own OEM license — its own tier, its own path, its
-own license PDF.
+Yes — each embedded product needs its own OEM license (its own
+term, its own license PDF): a license for Product A does not cover
+Product B, whatever the tiers. Multi-year terms carry the
+owner-discretion discount the license's Notes name (20% off a
+2-year term, 30% off a 3-year term).
 
 ## Do contributors need to sign anything?
 
