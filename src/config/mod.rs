@@ -62,10 +62,41 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use crate::keys::{Arrow, Key};
+
 /// The bubble-count ceiling (the owner's law, night-masterzen-2: at
-/// most 50 bubbles — the field stays scannable at a glance; the
-/// 26-letter keymap bounds it further in practice).
+/// most 50 bubbles). Since night-cybergym-3 the number is not a
+/// coincidence: it is EXACTLY the size of the 50-key domain (26
+/// letters + 10 digits + 10 no-shift symbols + 4 arrows — see
+/// [`crate::keys::DOMAIN_SIZE`]), so every bubble owns its own key
+/// with none left over. The keys tests pin the equality.
 pub const MAX_BUBBLES: usize = 50;
+
+/// The inject a freshly bound key carries (night-cybergym-3, the
+/// arrow lane's own law): an ARROW key's bubble injects that arrow —
+/// "an arrow bubble is the arrow button", the icon and the function
+/// both real; a character key's bubble is a pointer bubble (the
+/// touch at its center). The add lane and the arrow retarget lane
+/// share this one default.
+pub fn default_inject_for(key: Key) -> BubbleInject {
+    match key {
+        Key::Arrow(arrow) => inject_for_arrow(arrow),
+        Key::Char(_) => BubbleInject::Pointer,
+    }
+}
+
+/// The inject an arrow names (the [`Arrow`] to [`BubbleInject`]
+/// bridge — two enums, one semantics: the key table stays pure
+/// (crate-import-free, the fuzz include law), so the inject side
+/// owns the translation).
+pub fn inject_for_arrow(arrow: Arrow) -> BubbleInject {
+    match arrow {
+        Arrow::Up => BubbleInject::ArrowUp,
+        Arrow::Down => BubbleInject::ArrowDown,
+        Arrow::Left => BubbleInject::ArrowLeft,
+        Arrow::Right => BubbleInject::ArrowRight,
+    }
+}
 
 /// The bubble edge-length floor, pixels (the owner's spec).
 pub const MIN_SIZE_PX: i32 = 12;
@@ -247,9 +278,13 @@ pub struct GlobalStyle {
 /// screen.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Bubble {
-    /// The physical key, lowercase `a`..=`z` (uppercase in the file
-    /// is normalized; anything else is refused).
-    pub key: char,
+    /// The physical key — one of the 50-key domain (a letter, a
+    /// digit, a no-shift symbol, or one of the four arrows; see
+    /// [`crate::keys`]). The file spelling is one character
+    /// (`key = "a"`, `key = "7"`, `key = "-"`) or the arrow word
+    /// (`key = "left"`); uppercase is normalized, everything else is
+    /// refused with the domain named.
+    pub key: Key,
     /// The bubble's left edge, output pixels (>= 0).
     pub x: i32,
     /// The bubble's top edge, output pixels (>= 0).
@@ -389,7 +424,7 @@ impl Config {
                 close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
                 seen_in_pending = [false; 3];
                 pending = Some(Bubble {
-                    key: ' ',
+                    key: Key::Char(' '),
                     x: 0,
                     y: 0,
                     // A bubble without an `inject` line is a pointer
@@ -485,21 +520,17 @@ impl Config {
                     match key {
                         "key" => {
                             let s = expect_string(value_text, line_no)?;
-                            let mut chars = s.chars();
-                            let (first, second) = (chars.next(), chars.next());
-                            let Some(first) = first else {
-                                return Err(err(
-                                    line_no,
-                                    "key = \"\" — the key is one letter a..z",
-                                ));
+                            // Uppercase normalizes — the OLD law,
+                            // single letters only ("A" reads as
+                            // "a"); a multi-char word keeps its case
+                            // ("UP" never names the up arrow — the
+                            // grammar's words are lowercase).
+                            let normalized = if s.chars().count() == 1 {
+                                s.to_lowercase()
+                            } else {
+                                s
                             };
-                            if second.is_some() || !first.is_ascii_alphabetic() {
-                                return Err(err(
-                                    line_no,
-                                    &format!("`{s}` — the key is exactly one letter a..z"),
-                                ));
-                            }
-                            bubble.key = first.to_ascii_lowercase();
+                            bubble.key = Key::parse(&normalized).map_err(|e| err(line_no, &e))?;
                             seen_in_pending[0] = true;
                         }
                         "x" => {
@@ -618,9 +649,16 @@ impl Config {
         }
         let mut seen = std::collections::BTreeSet::new();
         for bubble in &self.bubbles {
-            if !bubble.key.is_ascii_lowercase() {
+            // The parse lane already refused every key outside the
+            // domain (Key::parse is the gate); the validate lane's
+            // own check is the defensive twin — a programmatic path
+            // that smuggled an impossible key fails HERE, honestly.
+            // The round trip through the keycode table is the
+            // membership proof.
+            if crate::keys::key_for_keycode(bubble.key.keycode()) != Some(bubble.key) {
                 problems.push(format!(
-                    "bubble key `{}` — the key is one letter a..z",
+                    "bubble key `{}` — the key domain is a..z, 0..9, the no-shift symbols \
+                     -=[]\\;',./ and the four arrows",
                     bubble.key
                 ));
             }
@@ -677,7 +715,15 @@ impl Config {
         }
         for bubble in &self.bubbles {
             out.push_str("\n[[bubbles]]\n");
-            out.push_str(&format!("key = \"{}\"\n", bubble.key));
+            // The key's basic-string escape: a domain key may be the
+            // backslash itself (`key = \"\\"` is the file's honest
+            // spelling of `\`), and expect_string's own unescape law
+            // reads it back — the round trip holds for every domain
+            // key.
+            out.push_str(&format!(
+                "key = \"{}\"\n",
+                bubble.key.file_spelling().replace('\\', "\\\\")
+            ));
             out.push_str(&format!("x = {}\n", bubble.x));
             out.push_str(&format!("y = {}\n", bubble.y));
             // The retired `mode` line is never written back
@@ -797,13 +843,17 @@ impl Config {
     }
 
     /// The default layout — the movement square the first run
-    /// plants: W/A/S/D hold bubbles on the left side of the screen,
-    /// where a game's movement controls usually live. Since
-    /// night-masterzen-1 each holds its matching ARROW key (the
-    /// FPS movement pad: press-and-hold `w` and the character walks
-    /// up — no mouse in the loop); a pointer bubble is one deleted
-    /// `inject` line away. The owner drags them to their real homes
-    /// (and the drag-save writes the result back).
+    /// plants. Since night-cybergym-3 the pad is ARROW-KEYED (the
+    /// owner's law: "the default arrows use the real arrow function,
+    /// not the key 'a' — that was a lie"): each bubble fires on its
+    /// own arrow key and injects that real arrow event, so the fresh
+    /// install scrolls on the arrow keys themselves — and the whole
+    /// a..z alphabet stays FREE for the owner's binds (the old pad
+    /// consumed w/a/s/d; the "key 'a' is already bound" wall the
+    /// owner hit on a fresh install is gone by construction). A
+    /// pointer bubble is one deleted `inject` line away. The owner
+    /// drags the pad to its real home (and the drag-save writes the
+    /// result back).
     pub fn default_config() -> Self {
         Self {
             global: GlobalStyle {
@@ -819,25 +869,25 @@ impl Config {
             retired_mode_lines: 0,
             bubbles: vec![
                 Bubble {
-                    key: 'w',
+                    key: Key::Arrow(Arrow::Up),
                     x: 120,
                     y: 560,
                     inject: BubbleInject::ArrowUp,
                 },
                 Bubble {
-                    key: 'a',
+                    key: Key::Arrow(Arrow::Left),
                     x: 120,
                     y: 720,
                     inject: BubbleInject::ArrowLeft,
                 },
                 Bubble {
-                    key: 's',
+                    key: Key::Arrow(Arrow::Down),
                     x: 230,
                     y: 720,
                     inject: BubbleInject::ArrowDown,
                 },
                 Bubble {
-                    key: 'd',
+                    key: Key::Arrow(Arrow::Right),
                     x: 230,
                     y: 560,
                     inject: BubbleInject::ArrowRight,
@@ -869,15 +919,15 @@ impl Config {
         config
     }
 
-    /// The bubble a keycode's letter maps to, if any. The player's
-    /// hot path: one linear scan over at most 100 entries.
-    pub fn bubble_for_key(&self, key: char) -> Option<&Bubble> {
+    /// The bubble a keycode's key maps to, if any. The player's
+    /// hot path: one linear scan over at most 50 entries.
+    pub fn bubble_for_key(&self, key: Key) -> Option<&Bubble> {
         self.bubbles.iter().find(|b| b.key == key)
     }
 
-    /// The bubble a keycode's letter maps to, mutably (the carry lane
+    /// The bubble a keycode's key maps to, mutably (the carry lane
     /// moves the live copy before the save).
-    pub fn bubble_for_key_mut(&mut self, key: char) -> Option<&mut Bubble> {
+    pub fn bubble_for_key_mut(&mut self, key: Key) -> Option<&mut Bubble> {
         self.bubbles.iter_mut().find(|b| b.key == key)
     }
 
@@ -888,13 +938,13 @@ impl Config {
     /// rebind swaps the letter in place, a carry keeps the position —
     /// neither moves a bubble in the list), so the slot the player
     /// reads here never drifts from the device's slots.
-    pub fn slot_for_key(&self, key: char) -> Option<usize> {
+    pub fn slot_for_key(&self, key: Key) -> Option<usize> {
         self.bubbles.iter().position(|b| b.key == key)
     }
 
     /// Move one bubble and remember it — the carry-drop write. The
     /// caller saves (a carry drop is exactly one save).
-    pub fn set_position(&mut self, key: char, x: i32, y: i32) -> bool {
+    pub fn set_position(&mut self, key: Key, x: i32, y: i32) -> bool {
         match self.bubble_for_key_mut(key) {
             Some(bubble) => {
                 bubble.x = x;
@@ -937,7 +987,7 @@ impl Config {
 
     /// Remove one bubble (the del lane): true when the key was in
     /// the list. The caller saves.
-    pub fn remove_bubble(&mut self, key: char) -> bool {
+    pub fn remove_bubble(&mut self, key: Key) -> bool {
         let before = self.bubbles.len();
         self.bubbles.retain(|b| b.key != key);
         self.bubbles.len() != before
@@ -970,12 +1020,12 @@ impl Config {
 
     /// Rebind one bubble to a new key (the edit mode's rebind lane,
     /// night-masterclass-1): the bubble keyed `from` becomes keyed
-    /// `to` — the same box, the same mode, the new letter's glyph.
-    /// A collision refuses honestly (another bubble already answers
+    /// `to` — the same box, the same inject, the new key's glyph. A
+    /// collision refuses honestly (another bubble already answers
     /// to `to`: every key maps to ONE bubble, the validation law);
     /// a same-key rebind is a no-op refusal the caller prints
     /// before ever calling here. The caller saves.
-    pub fn rebind(&mut self, from: char, to: char) -> Result<(), ConfigError> {
+    pub fn rebind(&mut self, from: Key, to: Key) -> Result<(), ConfigError> {
         if from == to {
             return Err(ConfigError::Validate(format!(
                 "bubble '{from}' already answers to '{to}'"
@@ -984,12 +1034,46 @@ impl Config {
         if self.bubble_for_key(to).is_some() {
             return Err(ConfigError::Validate(format!(
                 "key '{to}' is already bound — every key maps to ONE bubble; rebind the \
-                 other bubble first or pick a free letter"
+                 other bubble first or pick a free key"
             )));
         }
         match self.bubble_for_key_mut(from) {
             Some(bubble) => {
                 bubble.key = to;
+                Ok(())
+            }
+            None => Err(ConfigError::Validate(format!(
+                "bubble '{from}' is not in this configuration"
+            ))),
+        }
+    }
+
+    /// Retarget one bubble to an arrow key (night-cybergym-3, the
+    /// owner's arrow lane): the bubble keyed `from` BECOMES the
+    /// arrow button — key and inject both the named arrow, the icon
+    /// the arrow's glyph, the function the real arrow event ("press
+    /// the right arrow on the selected bubble and it is the
+    /// right-arrow button now"). The letters stay free: the default
+    /// pad owns no letter, so a fresh install's a..z answer nobody
+    /// but the owner. A collision refuses honestly (another bubble
+    /// already owns that arrow key). The caller saves.
+    pub fn retarget_arrow(&mut self, from: Key, arrow: Arrow) -> Result<(), ConfigError> {
+        let to = Key::Arrow(arrow);
+        if from == to {
+            return Err(ConfigError::Validate(format!(
+                "bubble '{from}' is already the {arrow} arrow button"
+            )));
+        }
+        if self.bubble_for_key(to).is_some() {
+            return Err(ConfigError::Validate(format!(
+                "the {arrow} arrow key is already bound — every key maps to ONE bubble; \
+                 rebind the other bubble first"
+            )));
+        }
+        match self.bubble_for_key_mut(from) {
+            Some(bubble) => {
+                bubble.key = to;
+                bubble.inject = inject_for_arrow(arrow);
                 Ok(())
             }
             None => Err(ConfigError::Validate(format!(

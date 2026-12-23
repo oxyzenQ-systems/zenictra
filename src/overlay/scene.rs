@@ -156,9 +156,9 @@ pub fn render_scene(
     width: i32,
     height: i32,
     bubbles: &[crate::config::Bubble],
-    pressed: &[char],
-    grabbed: Option<char>,
-    selected: Option<char>,
+    pressed: &[crate::keys::Key],
+    grabbed: Option<crate::keys::Key>,
+    selected: Option<crate::keys::Key>,
     chrome: &Chrome,
     style: &SceneStyle,
 ) {
@@ -616,11 +616,15 @@ pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurfa
     ((x, y, panel_w, panel_h), out, labels)
 }
 
-/// The next free letter for the window's add-bubble lane
-/// (night-masterzen-3): the first of `a`..=`z` no live bubble owns.
-/// Pure — pinned by the scene tests.
-pub fn next_free_letter(bubbles: &[crate::config::Bubble]) -> Option<char> {
-    ('a'..='z').find(|&key| !bubbles.iter().any(|b| b.key == key))
+/// The next free key for the window's add-bubble lane
+/// (night-masterzen-3; the domain walk since night-cybergym-3): the
+/// first key of the 50-key domain no live bubble owns — a letter
+/// first, then a digit, then a no-shift symbol, then an arrow. Pure
+/// — pinned by the scene tests.
+pub fn next_free_key(bubbles: &[crate::config::Bubble]) -> Option<crate::keys::Key> {
+    crate::keys::domain()
+        .into_iter()
+        .find(|key| !bubbles.iter().any(|b| b.key == *key))
 }
 
 /// Paint one rounded box with a word in it — the shared craft every
@@ -1035,9 +1039,9 @@ fn paint_bubble(
     width: i32,
     height: i32,
     bubble: &crate::config::Bubble,
-    pressed: &[char],
-    grabbed: Option<char>,
-    selected: Option<char>,
+    pressed: &[crate::keys::Key],
+    grabbed: Option<crate::keys::Key>,
+    selected: Option<crate::keys::Key>,
     style: &SceneStyle,
 ) {
     let size = style.size;
@@ -1106,13 +1110,18 @@ fn paint_bubble(
             let gx0 = (size - glyph_w) / 2;
             let gy0 = (size - glyph_h) / 2;
             let in_glyph = lx >= gx0 && lx < gx0 + glyph_w && ly >= gy0 && ly < gy0 + glyph_h;
-            // The glyph: an arrow bubble carries its ARROW (the
-            // direction it moves a character — the direction is
-            // what the eye needs mid-game), a pointer bubble its
-            // trigger letter.
+            // The glyph: an arrow-INJECT bubble carries its arrow
+            // (the direction it moves a character — the function is
+            // what the eye needs mid-game), an arrow-KEYED bubble
+            // carries its key's own arrow (night-cybergym-3: the
+            // key IS the arrow button), and a character bubble its
+            // trigger's glyph.
             let glyph = match arrow_kind(bubble.inject) {
                 Some(kind) => Some(font::arrow_glyph(kind)),
-                None => font::glyph(bubble.key),
+                None => match bubble.key {
+                    crate::keys::Key::Arrow(arrow) => Some(font::arrow_glyph(arrow_kind_of(arrow))),
+                    crate::keys::Key::Char(c) => font::glyph(c),
+                },
             };
             if in_glyph && let Some(glyph) = glyph {
                 let col = ((lx - gx0) / glyph_scale) as u32;
@@ -1154,7 +1163,7 @@ pub enum Press {
     None,
     /// The selection becomes the given bubble (`None` = the empty
     /// scene was pressed: the selection clears).
-    Select(Option<char>),
+    Select(Option<crate::keys::Key>),
     /// The pressed bubble IS the selection: it attaches to the
     /// pointer. A second press on an already-selected bubble is the
     /// attach, however long the owner took between the two.
@@ -1164,7 +1173,11 @@ pub enum Press {
 }
 
 /// One press's verdict — see [`Press`].
-pub fn press_verdict(carrying: bool, selected: Option<char>, hit: Option<char>) -> Press {
+pub fn press_verdict(
+    carrying: bool,
+    selected: Option<crate::keys::Key>,
+    hit: Option<crate::keys::Key>,
+) -> Press {
     if carrying {
         Press::Drop
     } else if hit.is_some() && hit == selected {
@@ -1209,12 +1222,17 @@ pub fn carry_pos(
 /// The completed carries queue: the edit lane's only output. `(key,
 /// x, y)` — the bubble's key and the top-left corner it settled at.
 /// The caller persists them.
-pub type Drops = Vec<(char, i32, i32)>;
+pub type Drops = Vec<(crate::keys::Key, i32, i32)>;
 
 /// The grab's hit-test: the topmost bubble under the pointer, or
 /// none. Later bubbles paint on top, so the search walks the list
 /// backwards. Pure — the scene tests pin it.
-pub fn hit_test(bubbles: &[crate::config::Bubble], size: i32, px: i32, py: i32) -> Option<char> {
+pub fn hit_test(
+    bubbles: &[crate::config::Bubble],
+    size: i32,
+    px: i32,
+    py: i32,
+) -> Option<crate::keys::Key> {
     bubbles
         .iter()
         .rev()
@@ -1990,6 +2008,19 @@ fn arrow_kind(inject: crate::config::BubbleInject) -> Option<crate::overlay::fon
     }
 }
 
+/// An ARROW KEY's own glyph kind (night-cybergym-3: an arrow-keyed
+/// bubble paints its key's arrow — the key IS the arrow button).
+/// The same fuzz-include bridge as [`arrow_kind`].
+fn arrow_kind_of(arrow: crate::keys::Arrow) -> crate::overlay::font::ArrowKind {
+    use crate::overlay::font::ArrowKind;
+    match arrow {
+        crate::keys::Arrow::Up => ArrowKind::Up,
+        crate::keys::Arrow::Down => ArrowKind::Down,
+        crate::keys::Arrow::Left => ArrowKind::Left,
+        crate::keys::Arrow::Right => ArrowKind::Right,
+    }
+}
+
 /// The click law's center: the bubble is a circle of `size` px; the
 /// click lands at its CENTER, not its top-left corner — the owner
 /// aims with the visible circle (the X button lived at the center's
@@ -2022,7 +2053,7 @@ pub fn click_center(x: i32, y: i32, size: i32) -> (i32, i32) {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Carry {
     /// The carried bubble's key.
-    key: char,
+    key: crate::keys::Key,
     /// The grab offset, X (pointer minus the bubble's top-left).
     offset_x: i32,
     /// The grab offset, Y.
@@ -2145,9 +2176,10 @@ impl Scene {
     }
 
     /// Press feedback: the bubble brightens while its key is down
-    /// (both modes; a tap's press is one frame's worth, a hold's
-    /// press rides the whole hold).
-    pub fn set_pressed(&mut self, key: char, down: bool) -> Result<(), BubbleError> {
+    /// (both modes; the press rides the whole hold). The key is any
+    /// domain key (night-cybergym-3: a letter, a digit, a symbol, or
+    /// an arrow).
+    pub fn set_pressed(&mut self, key: crate::keys::Key, down: bool) -> Result<(), BubbleError> {
         if self.state.closed {
             return Err(BubbleError::Closed);
         }
@@ -2171,7 +2203,7 @@ impl Scene {
     /// bubble is pressed, the empty scene is pressed, or the mode
     /// ends; there is no clock on it), else none (the rebind lane is
     /// silent until the owner selects).
-    pub fn selected_key(&self) -> Option<char> {
+    pub fn selected_key(&self) -> Option<crate::keys::Key> {
         if let Some(carry) = self.state.carry {
             return Some(carry.key);
         }
@@ -2244,18 +2276,25 @@ impl Scene {
         self.state.selected = None;
     }
 
-    /// The rebind lane's write: the bubble keyed `from` becomes keyed
-    /// `to` (the same box, the same mode, the new letter's glyph).
-    /// The config already refused the collision; this half only
-    /// follows it. The carry and the selection follow the rekey (a
-    /// carried or selected bubble rebinds in place — the owner's
-    /// flow).
-    pub fn rekey_bubble(&mut self, from: char, to: char) -> Result<(), BubbleError> {
+    /// The rebind lane's write (night-cybergym-3 shape): the bubble
+    /// keyed `from` becomes keyed `to` with the named inject — the
+    /// same box, the new key's glyph and, for the arrow lane, the
+    /// arrow's own real function. The config already refused the
+    /// collision; this half only follows it. The carry and the
+    /// selection follow the rekey (a carried or selected bubble
+    /// rebinds in place — the owner's flow).
+    pub fn rebind_bubble(
+        &mut self,
+        from: crate::keys::Key,
+        to: crate::keys::Key,
+        inject: crate::config::BubbleInject,
+    ) -> Result<(), BubbleError> {
         if self.state.closed {
             return Err(BubbleError::Closed);
         }
         if let Some(bubble) = self.state.bubbles.iter_mut().find(|b| b.key == from) {
             bubble.key = to;
+            bubble.inject = inject;
         }
         if let Some(carry) = &mut self.state.carry
             && carry.key == from
@@ -2280,7 +2319,7 @@ impl Scene {
     /// The del pill's drained key (the deferred lanes gone live):
     /// the player's config write — the bubble already left the
     /// live scene (the click removed it); the file follows here.
-    pub fn take_deleted_bubble(&mut self) -> Option<char> {
+    pub fn take_deleted_bubble(&mut self) -> Option<crate::keys::Key> {
         self.state.deleted_bubble.take()
     }
 
@@ -2307,7 +2346,7 @@ impl Scene {
     /// scene's live list takes it (the repaint and the input
     /// region follow); the CALLER adds the config's row (the
     /// player's lane) so the two lists never drift.
-    pub fn spawn_bubble(&mut self, key: char) -> Result<(i32, i32), BubbleError> {
+    pub fn spawn_bubble(&mut self, key: crate::keys::Key) -> Result<(i32, i32), BubbleError> {
         let size = self.state.style.size;
         let (x, y) = spawn_position(
             &self.state.bubbles,
@@ -2315,11 +2354,14 @@ impl Scene {
             self.state.height,
             size,
         );
+        // The key's own default (night-cybergym-3): an arrow key
+        // spawns the arrow button — key and inject the arrow; a
+        // character key spawns a pointer bubble.
         self.state.bubbles.push(crate::config::Bubble {
             key,
             x,
             y,
-            inject: crate::config::BubbleInject::Pointer,
+            inject: crate::config::default_inject_for(key),
         });
         if self.state.apply_input_region().is_err() {
             self.state.closed = true;
@@ -2448,7 +2490,7 @@ struct SceneState {
     /// copy; the caller persists the drop).
     bubbles: Vec<crate::config::Bubble>,
     /// The keys currently down (press feedback).
-    pressed: BTreeSet<char>,
+    pressed: BTreeSet<crate::keys::Key>,
     /// The carried bubble (edit mode's attach lane), if any.
     carry: Option<Carry>,
     /// The completed carries, waiting for [`Scene::take_drops`].
@@ -2457,7 +2499,7 @@ struct SceneState {
     /// ring, the rebind lane's target). It stands until another
     /// bubble is pressed, the empty scene is pressed, or the mode
     /// ends — there is no clock on it.
-    selected: Option<char>,
+    selected: Option<crate::keys::Key>,
     /// The pointer's last known position. Play mode receives ring
     /// events since night-masterzen-1 (the gesture lane) — not only
     /// the edit mode's carries.
@@ -2516,7 +2558,7 @@ struct SceneState {
     active_session: Option<String>,
     /// The deleted bubble's key, queued for the player's config
     /// write exactly like a drop (the window's del lanes).
-    deleted_bubble: Option<char>,
+    deleted_bubble: Option<crate::keys::Key>,
     /// A loaded session's layout, queued for the player's config
     /// write (the session pill's load lane — the bubbles swapped
     /// live, the file follows on the player's loop).
@@ -2732,16 +2774,17 @@ impl SceneState {
                 self.edit_toggle_pending = true;
                 self.menu = MenuState::Closed;
             }
-            // The add lane: the next free letter, a plain pointer
-            // bubble (tap mode — the generic click), the spawn
-            // cascade (the center, past collisions, clamped — the
-            // same craft the player's spawn lane rides). The 50-key
-            // law and the free-letter law name their own refusals
-            // by doing nothing (the dim law paints them before the
-            // click ever lands).
+            // The add lane: the next free key of the 50-key domain
+            // (a letter, then a digit, then a symbol, then an arrow),
+            // the key's own default inject (an arrow key spawns the
+            // arrow button), the spawn cascade (the center, past
+            // collisions, clamped — the same craft the player's
+            // spawn lane rides). The 50-key law and the free-key law
+            // name their own refusals by doing nothing (the dim law
+            // paints them before the click ever lands).
             SheetAction::AddBubble => {
                 if self.bubbles.len() < crate::config::MAX_BUBBLES
-                    && let Some(key) = next_free_letter(&self.bubbles)
+                    && let Some(key) = next_free_key(&self.bubbles)
                 {
                     let (x, y) =
                         spawn_position(&self.bubbles, self.width, self.height, self.style.size);
@@ -2749,7 +2792,7 @@ impl SceneState {
                         key,
                         x,
                         y,
-                        inject: crate::config::BubbleInject::Pointer,
+                        inject: crate::config::default_inject_for(key),
                     });
                     self.layout_edit = Some(self.bubbles.clone());
                 }
@@ -3238,7 +3281,7 @@ impl SceneState {
             // The transparent reset first: bubbles vanish when they
             // move (a carry must not smear).
             pixels.fill(0x00_00_00_00);
-            let pressed: Vec<char> = self.pressed.iter().copied().collect();
+            let pressed: Vec<crate::keys::Key> = self.pressed.iter().copied().collect();
             let carried = self.carry.map(|c| c.key);
             // The chrome view: the menu state, the console's live
             // place, the strip's live buffer, and the window's
@@ -4028,12 +4071,12 @@ pub(crate) mod testkit {
         }
     }
 
-    pub(crate) fn bubble(key: char, x: i32, y: i32) -> Bubble {
+    pub(crate) fn bubble(key: crate::keys::Key, x: i32, y: i32) -> Bubble {
         Bubble {
             key,
             x,
             y,
-            inject: crate::config::BubbleInject::Pointer,
+            inject: crate::config::default_inject_for(key),
         }
     }
 

@@ -298,7 +298,8 @@ pub fn run(
     if !session.held.is_empty() {
         let _ = session.touch.lift_all();
     }
-    let held_arrows: Vec<(char, u16)> = session.held_arrows.iter().map(|(k, v)| (*k, *v)).collect();
+    let held_arrows: Vec<(crate::keys::Key, u16)> =
+        session.held_arrows.iter().map(|(k, v)| (*k, *v)).collect();
     session.held_arrows.clear();
     for (_, code) in held_arrows {
         let _ = injector.release_key(code);
@@ -320,16 +321,18 @@ struct Session<'a> {
     /// console's option menu and the ring gesture; the input region
     /// and the ring color ride it).
     edit_mode: bool,
-    /// The held hold-keys (zenictra-v3S: the letters whose touch
-    /// slots are down — the book the exit resync, the edit-entry
-    /// lift, and the overflow lift-all read; every bubble lifts its
-    /// OWN slot now, the old one-button counting law is retired).
-    held: BTreeSet<char>,
-    /// The held arrow keys (night-masterzen-1): the letter key that
-    /// holds each arrow, mapped to its key code. Unlike the button,
-    /// arrow keys are independent — two held arrows walk a diagonal
-    /// — so the bookkeeping is per key, not a shared set.
-    held_arrows: BTreeMap<char, u16>,
+    /// The held hold-keys (zenictra-v3S: the keys whose touch slots
+    /// are down — the book the exit resync, the edit-entry lift, and
+    /// the overflow lift-all read; every bubble lifts its OWN slot
+    /// now, the old one-button counting law is retired). Any domain
+    /// key since night-cybergym-3 (letters, digits, symbols, arrows).
+    held: BTreeSet<crate::keys::Key>,
+    /// The held arrow injections (night-masterzen-1, widened by
+    /// night-cybergym-3): the key whose bubble holds each arrow,
+    /// mapped to its key code. Unlike the button, arrow keys are
+    /// independent — two held arrows walk a diagonal — so the
+    /// bookkeeping is per key, not a shared set.
+    held_arrows: BTreeMap<crate::keys::Key, u16>,
 }
 
 /// Read the control plane and hand back the exit verdict, if any.
@@ -361,6 +364,7 @@ fn read_verdict(control: &mut Array<MapData, u32>, my_pid: u32) -> Option<ExitRe
 /// every held arrow lifts, the books clear. A visible hiccup,
 /// never a stuck desktop.
 fn check_overflow_ledger(
+    control: &mut Array<MapData, u32>,
     ledger: &mut Array<MapData, u64>,
     seen: &mut Option<u64>,
     session: &mut Session<'_>,
@@ -379,7 +383,7 @@ fn check_overflow_ledger(
     if grew {
         let lost = count - seen.unwrap_or(0);
         *seen = Some(count);
-        resync_held_state(session, lost);
+        resync_held_state(control, session, lost);
     }
 }
 
@@ -388,21 +392,27 @@ fn check_overflow_ledger(
 /// with their press feedback cleared. Best-effort writes — a
 /// failed release is named by the wire itself (the next press
 /// re-establishes state), and the books clear regardless.
-fn resync_held_state(session: &mut Session<'_>, lost: u64) {
+fn resync_held_state(control: &mut Array<MapData, u32>, session: &mut Session<'_>, lost: u64) {
     // The touch lane lifts atomically (the lift-all frame drops
     // every slot in one report) — the books follow.
     if let Err(e) = session.touch.lift_all() {
         eprintln!("zenictra: the touch lift-all failed: {e}");
     }
-    for letter in session.held.iter().copied().collect::<Vec<char>>() {
-        let _ = session.scene.set_pressed(letter, false);
+    for key in session
+        .held
+        .iter()
+        .copied()
+        .collect::<Vec<crate::keys::Key>>()
+    {
+        let _ = session.scene.set_pressed(key, false);
     }
     session.held.clear();
-    let held_arrows: Vec<(char, u16)> = session.held_arrows.iter().map(|(k, v)| (*k, *v)).collect();
+    let held_arrows: Vec<(crate::keys::Key, u16)> =
+        session.held_arrows.iter().map(|(k, v)| (*k, *v)).collect();
     session.held_arrows.clear();
-    for (letter, code) in held_arrows {
-        let _ = session.injector.release_key(code);
-        let _ = session.scene.set_pressed(letter, false);
+    for (key, code) in held_arrows {
+        let _ = arrow_release(control, session.injector, code);
+        let _ = session.scene.set_pressed(key, false);
     }
     eprintln!(
         "zenictra: the tap overflowed ({lost} event(s) lost) — nothing held can be \
@@ -425,7 +435,7 @@ fn poll_loop(
         // Drain everything available first. A short record is
         // skipped, never failed — the tap stays truthful.
         if let Some(ledger) = dropped.as_mut() {
-            check_overflow_ledger(ledger, dropped_seen, session);
+            check_overflow_ledger(control, ledger, dropped_seen, session);
         }
         while let Some(item) = events.next() {
             if item.len() < std::mem::size_of::<KeyRingEvent>() {
@@ -445,7 +455,7 @@ fn poll_loop(
             // contract the debug_assert names, and the item outlives
             // the read.
             let raw = unsafe { &*(item.as_ptr() as *const KeyRingEvent) };
-            match handle_key_event(session, raw.keycode, raw.value) {
+            match handle_key_event(control, session, raw.keycode, raw.value) {
                 Ok(()) => {}
                 Err(BubbleError::Closed) | Err(BubbleError::Disconnected(_)) => {
                     return ExitReason::DisplayGone;
@@ -473,7 +483,7 @@ fn poll_loop(
         // right-clicks on the bubbles' rings toggle the edit mode —
         // the scene counts, the session toggles.
         if session.scene.take_edit_toggle()
-            && let Err(e) = toggle_edit(session)
+            && let Err(e) = toggle_edit(control, session)
         {
             eprintln!("zenictra: the edit toggle errored: {e}");
             return ExitReason::DisplayGone;
@@ -614,23 +624,24 @@ fn poll_loop(
 
 /// The key event's lane decision — pure, so the suite pins the law
 /// and the handler only carries the IO. The laws:
-/// - a letter outside the edit mode is the injection lane (the down
-///   half injects, the up half releases the hold),
-/// - a letter INSIDE the edit mode is the rebind lane (the owner's
-///   night-masterclass-1 law: press `b` while a bubble is selected
-///   and that bubble becomes `b`) — a press there would otherwise
-///   teleport the absolute pointer onto the bubble and the carry
-///   lane would grab it (the phantom-drag crossfire the old
+/// - a domain key outside the edit mode is the injection lane (the
+///   down half injects, the up half releases the hold),
+/// - a domain key INSIDE the edit mode is the rebind lane (the
+///   owner's night-masterclass-1 law, widened by night-cybergym-3:
+///   press `b` while a bubble is selected and that bubble becomes
+///   `b`; press an ARROW and the bubble becomes that arrow's button
+///   — key and inject both the arrow) — a press there would
+///   otherwise teleport the absolute pointer onto the bubble and the
+///   carry lane would grab it (the phantom-drag crossfire the old
 ///   silence law was written against; rebind injects nothing),
 /// - anything else the tap admits is the honest drift mark (the
-///   domain is letters only since night-masterclass-5 — the edit
-///   mode left the keyboard for the terminal lane, so a non-letter
-///   reaching the ring is filter/test drift by definition).
+///   domain is the 50-key law since night-cybergym-3; a non-domain
+///   keycode reaching the ring is filter/test drift by definition).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum KeyLane {
-    /// The injection lane (a letter's down/up halves in play mode).
+    /// The injection lane (a key's down/up halves in play mode).
     Inject,
-    /// The rebind lane (a letter's down half in edit mode, when a
+    /// The rebind lane (a key's down half in edit mode, when a
     /// bubble is selected for rebinding).
     Rebind,
     /// The event is heard but drives nothing.
@@ -640,8 +651,8 @@ enum KeyLane {
 }
 
 /// Classify one observed key event into its lane.
-fn lane_for(edit_mode: bool, is_letter: bool, value: u32) -> KeyLane {
-    if is_letter {
+fn lane_for(edit_mode: bool, in_domain: bool, value: u32) -> KeyLane {
+    if in_domain {
         if edit_mode {
             return match value {
                 // The down half rides the rebind lane; the up half
@@ -675,23 +686,83 @@ fn arrow_code(inject: crate::config::BubbleInject) -> Option<u16> {
     }
 }
 
+/// Arm the echo-suppression slot for an arrow injection
+/// (night-cybergym-3, the 50-key law): the tap probes
+/// input_event(), and uinput's write path IS input_event()
+/// (drivers/input/misc/uinput.c — the injected event re-enters the
+/// probe), so the arrow we are about to inject would be observed,
+/// published, and re-injected forever. The slot is armed BEFORE the
+/// write — uinput calls input_event inside write(2), so the arm is
+/// always visible to the probe — and cleared after
+/// ([`arrow_echo_clear`]). Best-effort by design here: the startup
+/// probe in `on` already refused the stale-pin shape (a control map
+/// without the slot), so a failure at this depth is a transient
+/// write hiccup that prints and plays on.
+fn arrow_echo_arm(control: &mut Array<MapData, u32>, code: u16) {
+    let armed = u32::from(code);
+    if let Err(e) = control.set(control::ECHO_SUPPRESS, &armed, 0) {
+        eprintln!("zenictra: arming the arrow echo slot failed: {e}");
+    }
+}
+
+/// Clear the echo-suppression slot after the injection's write
+/// returned (see [`arrow_echo_arm`] for the law).
+fn arrow_echo_clear(control: &mut Array<MapData, u32>) {
+    let zero: u32 = 0;
+    if let Err(e) = control.set(control::ECHO_SUPPRESS, &zero, 0) {
+        eprintln!("zenictra: clearing the arrow echo slot failed: {e}");
+    }
+}
+
+/// Press one arrow key under the echo law (arm, write, clear).
+/// The error type is the injector's own (its Display already names
+/// the wire); the callers print it verbatim.
+fn arrow_press(
+    control: &mut Array<MapData, u32>,
+    injector: &Injector,
+    code: u16,
+) -> Result<(), crate::inject::InjectError> {
+    arrow_echo_arm(control, code);
+    let outcome = injector.press_key(code);
+    arrow_echo_clear(control);
+    outcome
+}
+
+/// Release one arrow key under the echo law (arm, write, clear).
+fn arrow_release(
+    control: &mut Array<MapData, u32>,
+    injector: &Injector,
+    code: u16,
+) -> Result<(), crate::inject::InjectError> {
+    arrow_echo_arm(control, code);
+    let outcome = injector.release_key(code);
+    arrow_echo_clear(control);
+    outcome
+}
+
 /// Toggle the edit mode — the overlay's own lanes ring it (the
 /// console bubble's option menu, the ring gesture; the retired
 /// terminal verb's SIGUSR2 lane died with the verb,
 /// night-masterzen-1). The mode flips the input
 /// region (play: click-through; edit: the bubbles' own boxes attach
 /// and carry) and brightens the rings.
-fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
+fn toggle_edit(
+    control: &mut Array<MapData, u32>,
+    session: &mut Session<'_>,
+) -> Result<(), BubbleError> {
     session.edit_mode = !session.edit_mode;
     if session.edit_mode {
         // The grab law, announced where the session already speaks:
-        // press a bubble to select it, press the selected bubble and
-        // hold to drag it (the release after a real drag drops it; a
-        // double-click also attaches it to the cursor — it follows
-        // the free cursor and the next click parks it), press a
-        // letter to rebind the selected bubble, and the console's
-        // save option (or the ring gesture again) saves and returns
-        // to play. The hint prints BEFORE the
+        // press a bubble to select it (green ring), press the
+        // selected bubble and hold to drag it (the release after a
+        // real drag drops it; the release ALWAYS settles, the carry
+        // never outlives the button), press any free key to rebind
+        // the selected bubble, press an ARROW to make it that
+        // arrow's button, press a free key with nothing selected to
+        // add a bubble (up to 50, the menu's del option removes the
+        // last one), and the set-master console is draggable chrome
+        // (click it for the options, hold and move it to park it
+        // anywhere — the menu follows). The hint prints BEFORE the
         // mode marker on purpose: the marker must stay the toggle's
         // LAST print — the proof battery's marker reader keeps a
         // 16-char tail of the stdout stream, and a marker followed
@@ -703,12 +774,12 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
         println!(
             "zenictra: set-master — press a bubble to select it (green ring), press the \
              selected bubble and hold to drag it (release drops it — the release ALWAYS \
-             settles, the carry never outlives the button), press a letter to rebind \
-             the selected bubble, press a free letter with nothing selected to add a \
-             bubble (up to 50, the menu's del option removes the selected one), and \
-             the set-master console is draggable chrome (click it for the \
-             set/save/del options, hold and move it to park it anywhere — the menu \
-             follows)"
+             settles, the carry never outlives the button), press a free key to rebind \
+             the selected bubble, press an ARROW key to make it that arrow's button \
+             (the icon and the function both real), press a free key with nothing \
+             selected to add a bubble (up to 50 — a..z, 0..9, the no-shift symbols, \
+             the arrows), and the set-master console is draggable chrome (click it for \
+             the options, hold and move it to park it anywhere — the menu follows)"
         );
         let _ = std::io::stdout().flush();
     }
@@ -727,9 +798,9 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
     if session.edit_mode && !session.held_arrows.is_empty() {
         // The same law for the arrow keys: a stuck arrow would walk
         // the character forever while the owner edits bubbles.
-        for (letter, code) in session.held_arrows.clone() {
-            if let Err(e) = session.injector.release_key(code) {
-                eprintln!("zenictra: the arrow release for '{letter}' failed: {e}");
+        for (key, code) in session.held_arrows.clone() {
+            if let Err(e) = arrow_release(control, session.injector, code) {
+                eprintln!("zenictra: the arrow release for '{key}' failed: {e}");
             }
         }
         session.held_arrows.clear();
@@ -772,225 +843,298 @@ fn toggle_edit(session: &mut Session<'_>) -> Result<(), BubbleError> {
 /// are the shutdown lane (the caller maps them to
 /// [`ExitReason::DisplayGone`]).
 fn handle_key_event(
+    control: &mut Array<MapData, u32>,
     session: &mut Session<'_>,
     keycode: u32,
     value: u32,
 ) -> Result<(), BubbleError> {
-    let letter = keys::letter_for_keycode(keycode);
-    match lane_for(session.edit_mode, letter.is_some(), value) {
+    let key = keys::key_for_keycode(keycode);
+    match lane_for(session.edit_mode, key.is_some(), value) {
         KeyLane::Silent => Ok(()),
         KeyLane::Drift => {
-            // An observed-domain keycode with no letter is filter or
+            // An observed-domain keycode with no key is filter or
             // test drift — print the honest marker, never a lie.
             print!("[{keycode}]");
             let _ = std::io::stdout().flush();
             Ok(())
         }
         KeyLane::Rebind => {
-            // lane_for guarantees: a letter, inside the edit mode,
-            // value 1 (the down edge — pinned by the lane tests).
-            let letter = letter.expect("the rebind lane implies a letter");
-            // The rebind target: the carried bubble, else the
-            // selection (the last bubble pressed in the edit mode —
-            // it stands until the owner selects another, presses the
-            // empty scene, or leaves the mode; there is no clock on
-            // it). No selection: the ADD lane (the deferred lanes
-            // gone live — the owner's ask: "user can add upto 50
-            // key or delete upto 0"): a FREE letter spawns its
-            // bubble at the output's center (the cascade law); a
-            // taken letter names its owner honestly.
-            let Some(target) = session.scene.selected_key() else {
-                if session.config.slot_for_key(letter).is_some() {
-                    println!(
-                        "\nzenictra: letter '{letter}' already owns a bubble — select that \
-                         bubble to rebind it, or pick a free letter"
-                    );
-                    let _ = std::io::stdout().flush();
-                    return Ok(());
+            // lane_for guarantees: a domain key, inside the edit
+            // mode, value 1 (the down edge — pinned by the lane
+            // tests).
+            let key = key.expect("the rebind lane implies a domain key");
+            rebind_lane(session, key)
+        }
+        KeyLane::Inject => {
+            // lane_for guarantees: a domain key, outside the edit
+            // mode, value 0 or 1 (pinned by the lane tests).
+            let key = key.expect("the inject lane implies a domain key");
+            inject_lane(control, session, key, value)
+        }
+    }
+}
+
+/// The rebind lane (edit mode, a domain key's down half). The
+/// rebind target: the carried bubble, else the selection (the last
+/// bubble pressed in the edit mode — it stands until the owner
+/// selects another, presses the empty scene, or leaves the mode;
+/// there is no clock on it). No target: the ADD lane (the deferred
+/// lanes gone live — the owner's ask: "user can add upto 50 key or
+/// delete upto 0"): a FREE key spawns its bubble at the output's
+/// center (the cascade law); a taken key names its owner honestly.
+///
+/// night-cybergym-3, the arrow lane: pressing an ARROW on the
+/// selected bubble makes it that arrow's BUTTON — the key and the
+/// inject both the arrow, the icon the arrow's glyph, the function
+/// the real arrow event (the owner's ask: "press the right arrow
+/// and the bubble becomes ->"). The letters never collide with the
+/// arrows: the default pad is arrow-keyed, so a fresh install's
+/// a..z answer nobody but the owner.
+fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), BubbleError> {
+    let Some(target) = session.scene.selected_key() else {
+        // The ADD lane: a free key spawns its bubble.
+        if session.config.slot_for_key(key).is_some() {
+            println!(
+                "\nzenictra: key '{key}' already owns a bubble — select that bubble to \
+                 rebind it, or pick a free key"
+            );
+            let _ = std::io::stdout().flush();
+            return Ok(());
+        }
+        // The guards first (the key free, the list under the 50-key
+        // law), then the scene's live spawn (the repaint and the
+        // input region follow; the inject is the key's own default —
+        // an arrow key spawns the arrow button), then the config's
+        // row — the two lists never drift.
+        if session.config.bubbles.len() >= crate::config::MAX_BUBBLES {
+            println!(
+                "\nzenictra: {} bubbles — the ceiling is {} (the owner's spec); \
+                 delete one first",
+                session.config.bubbles.len(),
+                crate::config::MAX_BUBBLES
+            );
+            let _ = std::io::stdout().flush();
+            return Ok(());
+        }
+        match session.scene.spawn_bubble(key) {
+            Ok((x, y)) => {
+                // The scene placed it; the config's row follows,
+                // saved on the spot (the same immediate lane a drop
+                // rides).
+                let bubble = crate::config::Bubble {
+                    key,
+                    x,
+                    y,
+                    inject: crate::config::default_inject_for(key),
+                };
+                match session.config.add_bubble(bubble) {
+                    Ok(()) => match session.config.save() {
+                        Ok(()) => println!(
+                            "\nzenictra: bubble '{key}' added at ({x}, {y}) — drag it home"
+                        ),
+                        Err(e) => eprintln!(
+                            "\nzenictra: the add-save failed: {e} — '{key}' lives for this \
+                             session only"
+                        ),
+                    },
+                    Err(e) => eprintln!("\nzenictra: {e}"),
                 }
-                // The guards first (the key free, the list under the
-                // 50-key law), then the scene's live spawn (the
-                // repaint and the input region follow), then the
-                // config's row — the two lists never drift.
-                if session.config.bubbles.len() >= crate::config::MAX_BUBBLES {
-                    println!(
-                        "\nzenictra: {} bubbles — the ceiling is {} (the owner's spec); \
-                         delete one first",
-                        session.config.bubbles.len(),
-                        crate::config::MAX_BUBBLES
-                    );
-                    let _ = std::io::stdout().flush();
-                    return Ok(());
-                }
-                match session.scene.spawn_bubble(letter) {
-                    Ok((x, y)) => {
-                        // The scene placed it (the plainest
-                        // bubble — hold, the only behavior since
-                        // night-cybergym-3 retired tap; the file's
-                        // other rows stay the hand-edited lane);
-                        // the config's row follows, saved on the
-                        // spot (the same immediate lane a drop
-                        // rides).
-                        let bubble = crate::config::Bubble {
-                            key: letter,
-                            x,
-                            y,
-                            inject: crate::config::BubbleInject::Pointer,
-                        };
-                        match session.config.add_bubble(bubble) {
-                            Ok(()) => match session.config.save() {
-                                Ok(()) => println!(
-                                    "\nzenictra: bubble '{letter}' added at ({x}, {y}) — \
-                                         drag it home"
-                                ),
-                                Err(e) => eprintln!(
-                                    "\nzenictra: the add-save failed: {e} — '{letter}' \
-                                         lives for this session only"
-                                ),
-                            },
-                            Err(e) => eprintln!("\nzenictra: {e}"),
-                        }
-                    }
-                    Err(e) => eprintln!("\nzenictra: the add failed: {e}"),
-                }
-                let _ = std::io::stdout().flush();
-                return Ok(());
-            };
-            if target == letter {
-                println!("\nzenictra: bubble '{target}' already answers to '{letter}'");
+            }
+            Err(e) => eprintln!("\nzenictra: the add failed: {e}"),
+        }
+        let _ = std::io::stdout().flush();
+        return Ok(());
+    };
+    match key {
+        crate::keys::Key::Arrow(arrow) => {
+            // The arrow retarget: the bubble becomes the arrow's own
+            // button — key and inject both the arrow.
+            let to = crate::keys::Key::Arrow(arrow);
+            if target == to {
+                println!("\nzenictra: bubble '{target}' is already the {arrow} arrow button");
                 let _ = std::io::stdout().flush();
                 return Ok(());
             }
-            match session.config.rebind(target, letter) {
+            let inject = crate::config::inject_for_arrow(arrow);
+            match session.config.retarget_arrow(target, arrow) {
                 Ok(()) => {
-                    println!("\nzenictra: bubble '{target}' is now bound to '{letter}'");
+                    println!(
+                        "\nzenictra: bubble '{target}' is now the {arrow} arrow button — \
+                         the arrow key holds it, the arrow event is real"
+                    );
                     let _ = std::io::stdout().flush();
-                    // The scene's live bubble list follows the config:
-                    // the next repaint renders the new letter (the
-                    // glyph) at the same place. A scene failure here is
-                    // the shutdown lane like every other scene write.
-                    session.scene.rekey_bubble(target, letter)?;
-                    Ok(())
+                    // The scene's live bubble list follows the
+                    // config: the next repaint renders the arrow
+                    // glyph at the same place. A scene failure here
+                    // is the shutdown lane like every other scene
+                    // write.
+                    session.scene.rebind_bubble(target, to, inject)
                 }
                 Err(e) => {
-                    // A collision (another bubble already answers to
-                    // the letter) refuses without touching anything.
+                    // A collision (another bubble already owns the
+                    // arrow key) refuses without touching anything.
                     println!("\nzenictra: {e}");
                     let _ = std::io::stdout().flush();
                     Ok(())
                 }
             }
         }
-        KeyLane::Inject => {
-            // lane_for guarantees: a letter, outside the edit mode,
-            // value 0 or 1 (pinned by the lane tests).
-            let letter = letter.expect("the inject lane implies a letter");
-            if value == 1 {
-                // The down half: the injection plus the press feedback.
-                // The click lands at the bubble's CENTER (the
-                // click-center law, night-masterclass-1): the owner
-                // aims with the visible circle — a corner click missed
-                // the X button by half the bubble, the center click
-                // lands where the eye aims.
-                print!("{letter}");
+        key @ crate::keys::Key::Char(_) => {
+            if target == key {
+                println!("\nzenictra: bubble '{target}' already answers to '{key}'");
                 let _ = std::io::stdout().flush();
-                if let Some(slot) = session.config.slot_for_key(letter) {
-                    let (bubble_x, bubble_y, bubble_inject) = {
-                        let bubble = session
-                            .config
-                            .bubbles
-                            .get(slot)
-                            .expect("slot_for_key found the bubble in this list");
-                        (bubble.x, bubble.y, bubble.inject)
-                    };
-                    if let Some(code) = arrow_code(bubble_inject) {
-                        // The arrow-bubble lane (night-masterzen-1): the
-                        // key press injects a real ARROW key, not a
-                        // touch — the FPS movement pad. Keys are
-                        // independent: a held arrow rides its keydown,
-                        // two held arrows walk a diagonal. The arrow
-                        // lane still rides the pointer device (the v3S
-                        // split: keys are the pointer's, touches are
-                        // the touchscreen's). (night-cybergym-3: the
-                        // arrow tap — press, pause, release off one
-                        // keydown — died with the tap mode; arrows
-                        // hold, full stop.)
-                        if let Err(e) = session.injector.press_key(code).map(|()| {
-                            session.held_arrows.insert(letter, code);
-                        }) {
-                            // Not a shutdown lane: the write hiccup names
-                            // itself and the session continues.
-                            eprintln!("zenictra: the arrow key for '{letter}' failed: {e}");
-                        }
-                    } else {
-                        // The touch lane (zenictra-v3S): the bubble's OWN
-                        // slot takes the touch at the bubble's CENTER
-                        // (the click-center law, night-masterclass-1 —
-                        // the eye aims at the circle, the touch lands
-                        // at its center). No aim, no settle, no motion
-                        // frame: the touch lands where it lives, so no
-                        // swipe can be read from the wire and the aim
-                        // never jumps (the owner's Free Fire law). The
-                        // retired one-button/drag-walk branch used to
-                        // walk the one pointer here — the touchscreen
-                        // made it obsolete: every bubble is its own
-                        // finger.
-                        let (cx, cy) = crate::overlay::scene::click_center(
-                            bubble_x,
-                            bubble_y,
-                            session.config.global.size_px,
-                        );
-                        // night-cybergym-3: hold is the only touch
-                        // behavior — the tap twin (down, the 40 ms
-                        // schedule pause, up) retired with the mode.
-                        // The key holds the finger down, realtime;
-                        // the keyup lifts it below.
-                        let result = session.touch.press(slot, cx, cy).map(|()| {
-                            session.held.insert(letter);
-                        });
-                        if let Err(e) = result {
-                            // Not a shutdown lane: the write hiccup names
-                            // itself and the session continues.
-                            eprintln!("zenictra: the touch for '{letter}' failed: {e}");
-                        }
-                    }
-                    session.scene.set_pressed(letter, true)?;
-                }
-            } else {
-                // The up half: every bubble lifts its OWN touch slot
-                // (the v3S law: every bubble's keyup lifts its own
-                // finger — the one-button "last held key" law is
-                // retired, two held bubbles are two touches and the
-                // first to lift never disturbs the other), arrows
-                // release their key (independent, no shared law), every
-                // bubble drops its press feedback.
-                if let Some(slot) = session.config.slot_for_key(letter) {
-                    let bubble_inject = {
-                        let bubble = session
-                            .config
-                            .bubbles
-                            .get(slot)
-                            .expect("slot_for_key found the bubble in this list");
-                        bubble.inject
-                    };
-                    if let Some(code) = arrow_code(bubble_inject) {
-                        if session.held_arrows.remove(&letter) == Some(code)
-                            && let Err(e) = session.injector.release_key(code)
-                        {
-                            eprintln!("zenictra: the arrow release failed: {e}");
-                        }
-                    } else {
-                        session.held.remove(&letter);
-                        if let Err(e) = session.touch.lift(slot) {
-                            eprintln!("zenictra: the touch lift for '{letter}' failed: {e}");
-                        }
-                    }
-                }
-                session.scene.set_pressed(letter, false)?;
+                return Ok(());
             }
-            Ok(())
+            // The inject rides unchanged (the function stays; the
+            // trigger moves) — read from the config before the
+            // rebind moves the row.
+            let inject = session
+                .config
+                .bubble_for_key(target)
+                .map(|bubble| bubble.inject)
+                .unwrap_or(crate::config::BubbleInject::Pointer);
+            match session.config.rebind(target, key) {
+                Ok(()) => {
+                    println!("\nzenictra: bubble '{target}' is now bound to '{key}'");
+                    let _ = std::io::stdout().flush();
+                    // The scene's live bubble list follows the
+                    // config: the next repaint renders the new key's
+                    // glyph at the same place.
+                    session.scene.rebind_bubble(target, key, inject)
+                }
+                Err(e) => {
+                    // A collision (another bubble already answers to
+                    // the key) refuses without touching anything.
+                    println!("\nzenictra: {e}");
+                    let _ = std::io::stdout().flush();
+                    Ok(())
+                }
+            }
         }
     }
+}
+
+/// The injection lane (play mode, a domain key's down/up halves).
+/// The arrow injects ride the echo law ([`arrow_press`] /
+/// [`arrow_release`]); the pointer injects press the bubble's OWN
+/// multitouch slot (zenictra-v3S); the press feedback rides both.
+fn inject_lane(
+    control: &mut Array<MapData, u32>,
+    session: &mut Session<'_>,
+    key: crate::keys::Key,
+    value: u32,
+) -> Result<(), BubbleError> {
+    if value == 1 {
+        // The down half: the injection plus the press feedback.
+        // The click lands at the bubble's CENTER (the
+        // click-center law, night-masterclass-1): the owner
+        // aims with the visible circle — a corner click missed
+        // the X button by half the bubble, the center click
+        // lands where the eye aims.
+        print!("{key}");
+        let _ = std::io::stdout().flush();
+        if let Some(slot) = session.config.slot_for_key(key) {
+            let (bubble_x, bubble_y, bubble_inject) = {
+                let bubble = session
+                    .config
+                    .bubbles
+                    .get(slot)
+                    .expect("slot_for_key found the bubble in this list");
+                (bubble.x, bubble.y, bubble.inject)
+            };
+            if let Some(code) = arrow_code(bubble_inject) {
+                // The arrow-bubble lane (night-masterzen-1): the
+                // key press injects a real ARROW key, not a
+                // touch — the FPS movement pad. Keys are
+                // independent: a held arrow rides its keydown,
+                // two held arrows walk a diagonal. The arrow
+                // lane still rides the pointer device (the v3S
+                // split: keys are the pointer's, touches are
+                // the touchscreen's). (night-cybergym-3: the
+                // arrow tap — press, pause, release off one
+                // keydown — died with the tap mode; arrows
+                // hold, full stop.)
+                //
+                // The echo law (night-cybergym-3, the 50-key law):
+                // uinput's write path re-enters input_event() —
+                // the tap's own probe — so the injection rides
+                // the suppression slot (see [`arrow_press`]) or
+                // the player would chase its own echo forever.
+                if let Err(e) = arrow_press(control, session.injector, code) {
+                    // Not a shutdown lane: the write hiccup names
+                    // itself and the session continues.
+                    eprintln!("zenictra: the arrow key for '{key}' failed: {e}");
+                } else {
+                    session.held_arrows.insert(key, code);
+                }
+            } else {
+                // The touch lane (zenictra-v3S): the bubble's OWN
+                // slot takes the touch at the bubble's CENTER
+                // (the click-center law, night-masterclass-1 —
+                // the eye aims at the circle, the touch lands
+                // at its center). No aim, no settle, no motion
+                // frame: the touch lands where it lives, so no
+                // swipe can be read from the wire and the aim
+                // never jumps (the owner's Free Fire law). The
+                // retired one-button/drag-walk branch used to
+                // walk the one pointer here — the touchscreen
+                // made it obsolete: every bubble is its own
+                // finger.
+                let (cx, cy) = crate::overlay::scene::click_center(
+                    bubble_x,
+                    bubble_y,
+                    session.config.global.size_px,
+                );
+                // night-cybergym-3: hold is the only touch
+                // behavior — the tap twin (down, the 40 ms
+                // schedule pause, up) retired with the mode.
+                // The key holds the finger down, realtime;
+                // the keyup lifts it below.
+                let result = session.touch.press(slot, cx, cy).map(|()| {
+                    session.held.insert(key);
+                });
+                if let Err(e) = result {
+                    // Not a shutdown lane: the write hiccup names
+                    // itself and the session continues.
+                    eprintln!("zenictra: the touch for '{key}' failed: {e}");
+                }
+            }
+            session.scene.set_pressed(key, true)?;
+        }
+    } else {
+        // The up half: every bubble lifts its OWN touch slot
+        // (the v3S law: every bubble's keyup lifts its own
+        // finger — the one-button "last held key" law is
+        // retired, two held bubbles are two touches and the
+        // first to lift never disturbs the other), arrows
+        // release their key (independent, no shared law, the
+        // echo law riding), every bubble drops its press
+        // feedback.
+        if let Some(slot) = session.config.slot_for_key(key) {
+            let bubble_inject = {
+                let bubble = session
+                    .config
+                    .bubbles
+                    .get(slot)
+                    .expect("slot_for_key found the bubble in this list");
+                bubble.inject
+            };
+            if let Some(code) = arrow_code(bubble_inject) {
+                if session.held_arrows.remove(&key) == Some(code)
+                    && let Err(e) = arrow_release(control, session.injector, code)
+                {
+                    eprintln!("zenictra: the arrow release failed: {e}");
+                }
+            } else {
+                session.held.remove(&key);
+                if let Err(e) = session.touch.lift(slot) {
+                    eprintln!("zenictra: the touch lift for '{key}' failed: {e}");
+                }
+            }
+        }
+        session.scene.set_pressed(key, false)?;
+    }
+    Ok(())
 }
 
 /// Persist the completed carries: the scene hands out (key, x, y)

@@ -361,7 +361,15 @@ impl Session {
     pub fn layout_to_string(layout: &[Bubble]) -> String {
         layout
             .iter()
-            .map(|b| format!("{} {} {} {}", b.key, b.x, b.y, b.inject.as_str()))
+            .map(|b| {
+                format!(
+                    "{} {} {} {}",
+                    b.key.file_spelling(),
+                    b.x,
+                    b.y,
+                    b.inject.as_str()
+                )
+            })
             .collect::<Vec<_>>()
             .join("; ")
     }
@@ -376,6 +384,10 @@ impl Session {
     /// inject and as the OLD shape when it does not ("tap"/"hold"
     /// never name an inject). Old session files keep loading; the
     /// next save writes them clean.
+    ///
+    /// The key itself is the 50-key domain's spelling (the arrow
+    /// words `left` `right` `up` `down` or one character), pinned by
+    /// [`crate::keys::Key::parse`].
     pub fn parse_layout(text: &str) -> Result<Vec<Bubble>, String> {
         let mut out = Vec::new();
         for part in text.split(';') {
@@ -391,15 +403,8 @@ impl Session {
                      still accepted between y and inject)",
                 ));
             }
-            let key = fields[0]
-                .chars()
-                .next()
-                .filter(|_| fields[0].len() == 1)
-                .ok_or_else(|| parse_err("the key is one letter a..z"))?;
-            let key = key.to_ascii_lowercase();
-            if !key.is_ascii_lowercase() {
-                return Err(parse_err("the key is one letter a..z"));
-            }
+            let key = crate::keys::Key::parse(fields[0])
+                .map_err(|e| parse_err(&format!("the key: {e}")))?;
             let x: i32 = fields[1]
                 .parse()
                 .map_err(|_| parse_err("x is a whole number of pixels"))?;

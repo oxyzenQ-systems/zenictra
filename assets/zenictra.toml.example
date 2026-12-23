@@ -7,6 +7,15 @@
 # ~/.config/zenictra/zenictra.toml) — or just run `zenictra on` once:
 # a missing file is planted with the default movement square.
 #
+# THE KEYS (night-cybergym-3, the owner's 50-key law): a bubble key
+# is one of a..z, the digits 0..9, the ten no-shift symbols
+# -=[]\;',./, or one of the four arrows (up | down | left | right,
+# the arrow WORDS below). That is the whole domain — exactly 50
+# keys, at most 50 bubbles, every key maps to ONE bubble. NOT
+# supported, by the owner's design contract: shift, esc, F1-F10,
+# prt sc, poweroff, delete, tab, capslock, ctrl, fn, super/windows,
+# alt, space, enter, backspace.
+#
 # THE BUBBLE KINDS (the `inject` line decides; night-cybergym-3:
 # the old `mode` line is RETIRED — hold is the only behavior, the
 # key holds the touch down and the keyup lifts it. The parser still
@@ -18,12 +27,11 @@
 #     lifts it; two held keys are two independent fingers.
 #   - ARROW bubble (`inject = "up"` / "down" / "left" / "right"): the
 #     key press holds the matching ARROW KEY on the virtual
-#     keyboard — the FPS movement pad. Hold `w` and the character
-#     walks up; hold `w` + `d` and it walks diagonally. No mouse in
-#     the loop.
+#     keyboard. An ARROW-KEYED bubble is the arrow's own button —
+#     the arrow key fires it and the arrow event is real.
 #
-# The bands: opacity 0.1..=1.0, size_px 12..=64, at most 100
-# bubbles, one bubble per key a..z, coordinates are output pixels.
+# The bands: opacity 0.1..=1.0, size_px 12..=64, at most 50
+# bubbles, one bubble per key, coordinates are output pixels.
 # In-game, lower opacity keeps the overlay out of your eyesight.
 
 [global]
@@ -37,28 +45,30 @@ size_px = 48
 # console_x = 1220
 # console_y = 12
 
-# ── The movement square: four HOLD bubbles, each holding its
-#    matching ARROW KEY (the FPS pad — PUBG/FF/Dota-ready) ──────
+# ── The movement square: the four ARROW keys' own bubbles
+#    (night-cybergym-3: the pad fires on the arrow keys themselves
+#    and injects the real arrow events — the a..z alphabet stays
+#    free for your binds) ────────────────────────────────────────
 [[bubbles]]
-key = "w"
+key = "up"
 x = 120
 y = 560
 inject = "up"
 
 [[bubbles]]
-key = "a"
+key = "left"
 x = 120
 y = 720
 inject = "left"
 
 [[bubbles]]
-key = "s"
+key = "down"
 x = 230
 y = 720
 inject = "down"
 
 [[bubbles]]
-key = "d"
+key = "right"
 x = 230
 y = 560
 inject = "right"

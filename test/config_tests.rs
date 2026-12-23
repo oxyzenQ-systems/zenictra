@@ -5,6 +5,7 @@
 //! and the validation bands, pinned exactly.
 
 use super::*;
+use crate::keys::{Arrow, Key};
 
 /// The example file's exact text (assets/zenictra.toml.example
 /// mirrors this shape; the test keeps its own copy so a broken
@@ -89,13 +90,13 @@ fn parses_the_full_sample() {
     );
     assert_eq!(config.global.size_px, 48);
     assert_eq!(config.bubbles.len(), 2);
-    assert_eq!(config.bubbles[0].key, 'a');
+    assert_eq!(config.bubbles[0].key, Key::Char('a'));
     assert_eq!(config.bubbles[0].x, 120);
     assert_eq!(config.bubbles[0].y, 720);
     // night-cybergym-3: the mode lines are RETIRED — accepted,
     // ignored, and counted for the load lane's warning.
     assert_eq!(config.retired_mode_lines, 2);
-    assert_eq!(config.bubbles[1].key, 'q');
+    assert_eq!(config.bubbles[1].key, Key::Char('q'));
 }
 
 #[test]
@@ -173,7 +174,7 @@ fn the_inject_lane_refuses_unknown_spellings() {
 fn uppercase_keys_normalize_to_lowercase() {
     let config =
         Config::parse("[[bubbles]]\nkey = \"A\"\nx = 1\ny = 2\n").expect("uppercase parses");
-    assert_eq!(config.bubbles[0].key, 'a');
+    assert_eq!(config.bubbles[0].key, Key::Char('a'));
 }
 
 #[test]
@@ -309,18 +310,25 @@ fn more_than_one_hundred_bubbles_refuse() {
 }
 
 #[test]
-fn ninety_nine_bubbles_validate() {
-    // 26 unique letters is the real ceiling for keys, but the count
-    // band itself tops at 50 (the owner's law, night-masterzen-2) —
-    // and the dup-key law would refuse a repeated letter. 26 unique
-    // letters is the maximum LEGAL list; pin that the count law
-    // alone accepts it.
+fn the_fifty_domain_keys_validate_at_the_ceiling() {
+    // night-cybergym-3: the domain IS the ceiling — 50 unique keys
+    // (the letters, the digits, the no-shift symbols, the arrows)
+    // parse and validate at exactly the 50-bubble law, and the 51st
+    // key cannot exist (the domain has no 51st spelling).
     let mut text = String::new();
-    for (i, ch) in "abcdefghijklmnopqrstuvwxyz".chars().enumerate() {
-        text.push_str(&format!("[[bubbles]]\nkey = \"{ch}\"\nx = {i}\ny = {i}\n"));
+    for (i, key) in crate::keys::domain().iter().enumerate() {
+        // The writer's own escape (the backslash key rides TOML's
+        // basic-string escape).
+        let spelling = key.file_spelling().replace('\\', "\\\\");
+        text.push_str(&format!(
+            "[[bubbles]]\nkey = \"{spelling}\"\nx = {i}\ny = {i}\n"
+        ));
     }
-    let config = Config::parse(&text).expect("26 unique-letter bubbles parse");
-    assert_eq!(config.bubbles.len(), 26);
+    let config = Config::parse(&text).expect("the 50 domain keys parse");
+    assert_eq!(config.bubbles.len(), 50);
+    config
+        .validate()
+        .expect("the full domain validates at the ceiling");
 }
 
 #[test]
@@ -385,15 +393,73 @@ fn a_retired_mode_line_is_accepted_in_any_spelling() {
     );
     let reloaded = Config::parse(&text).expect("the migrated file parses");
     assert_eq!(reloaded.retired_mode_lines, 0, "the migrated file is clean");
-    config.set_position('a', 500, 600);
+    config.set_position(Key::Char('a'), 500, 600);
     let _ = config;
 }
 
 #[test]
-fn non_letter_key_refuses() {
-    let e = Config::parse("[[bubbles]]\nkey = \"1\"\nx = 1\ny = 2\n")
-        .expect_err("a digit is not a key");
-    assert!(matches!(e, ConfigError::Parse { line: 2, .. }), "got {e}");
+fn the_key_domain_parses_and_the_owner_refusals_stay_refused() {
+    // night-cybergym-3, the 50-key law: the digits, the no-shift
+    // symbols, and the arrow words are KEYS now; the owner's
+    // engraved refusal list (shift, esc, f1-f10, prt sc, poweroff,
+    // delete, tab, capslock, ctrl, fn, super, alt, space, enter,
+    // backspace) and every non-domain spelling refuse, the line
+    // named. Each case pairs the FILE spelling (the backslash rides
+    // TOML's basic-string escape: `"\\"`) with the key it names.
+    let cases: &[(&str, Key)] = &[
+        ("1", Key::Char('1')),
+        ("0", Key::Char('0')),
+        ("-", Key::Char('-')),
+        ("=", Key::Char('=')),
+        ("[", Key::Char('[')),
+        ("]", Key::Char(']')),
+        ("\\\\", Key::Char('\\')),
+        (";", Key::Char(';')),
+        ("'", Key::Char('\'')),
+        (",", Key::Char(',')),
+        (".", Key::Char('.')),
+        ("/", Key::Char('/')),
+        ("up", Key::Arrow(Arrow::Up)),
+        ("down", Key::Arrow(Arrow::Down)),
+        ("left", Key::Arrow(Arrow::Left)),
+        ("right", Key::Arrow(Arrow::Right)),
+    ];
+    for (file_spelling, key) in cases {
+        let config = Config::parse(&format!(
+            "[[bubbles]]\nkey = \"{file_spelling}\"\nx = 1\ny = 2\n"
+        ))
+        .unwrap_or_else(|e| panic!("key {file_spelling:?} must parse: {e}"));
+        assert_eq!(config.bubbles[0].key, *key);
+        // The bare spelling parses the same key (the session
+        // grammar's word, no quoting).
+        assert_eq!(Key::parse(&key.file_spelling()), Ok(*key));
+    }
+    // (Uppercase is NOT on the refusal list: a single uppercase
+    // letter normalizes to lowercase — the old file law, pinned by
+    // the uppercase test above. A mixed-case arrow word IS a
+    // refusal: "UP" never names a key.)
+    for bad in [
+        "!",
+        "ab",
+        "shift",
+        "esc",
+        "f1",
+        "tab",
+        "space",
+        "enter",
+        "backspace",
+        "ctrl",
+        "fn",
+        "poweroff",
+        "UP",
+    ] {
+        let e = Config::parse(&format!("[[bubbles]]\nkey = \"{bad}\"\nx = 1\ny = 2\n"))
+            .expect_err(&format!("key {bad:?} is not in the domain"));
+        assert!(
+            matches!(e, ConfigError::Parse { line: 2, .. }),
+            "the refusal names the key line: {e}"
+        );
+    }
 }
 
 #[test]
@@ -421,13 +487,28 @@ fn empty_bubble_list_refuses() {
 #[test]
 fn lookups_and_set_position_work() {
     let mut config = Config::parse(SAMPLE).expect("the sample parses");
-    assert!(config.bubble_for_key('z').is_none());
-    assert!(config.set_position('a', 500, 600));
+    assert!(config.bubble_for_key(Key::Char('z')).is_none());
+    assert!(config.set_position(Key::Char('a'), 500, 600));
     assert_eq!(
-        config.bubble_for_key('a').map(|b| (b.x, b.y)),
+        config.bubble_for_key(Key::Char('a')).map(|b| (b.x, b.y)),
         Some((500, 600))
     );
-    assert!(!config.set_position('z', 1, 1));
+    assert!(!config.set_position(Key::Char('z'), 1, 1));
+    // The domain keys look up too (a digit, a symbol, an arrow).
+    assert!(config.bubble_for_key(Key::Char('1')).is_none());
+    assert!(config.bubble_for_key(Key::Arrow(Arrow::Left)).is_none());
+}
+
+#[test]
+fn the_bubble_ceiling_is_the_domain_size() {
+    // night-cybergym-3: the two laws are one — the 50-bubble
+    // ceiling is exactly the 50-key domain's size.
+    assert_eq!(
+        MAX_BUBBLES,
+        crate::keys::DOMAIN_SIZE,
+        "the bubble ceiling is the domain size"
+    );
+    assert_eq!(crate::keys::domain().len(), MAX_BUBBLES);
 }
 
 #[test]
@@ -437,12 +518,21 @@ fn the_default_layout_validates_and_round_trips() {
     let text = config.to_toml();
     let again = Config::parse(&text).expect("the written default parses");
     assert_eq!(config, again);
-    // The movement square: w/a/s/d hold bubbles.
+    // The movement square, ARROW-KEYED (night-cybergym-3): the pad
+    // fires on the arrow keys themselves and the letters stay free.
     assert_eq!(
         config.bubbles.iter().map(|b| b.key).collect::<Vec<_>>(),
-        vec!['w', 'a', 's', 'd']
+        vec![
+            Key::Arrow(Arrow::Up),
+            Key::Arrow(Arrow::Left),
+            Key::Arrow(Arrow::Down),
+            Key::Arrow(Arrow::Right),
+        ]
     );
     assert!(config.bubbles.iter().all(|b| b.inject.is_arrow()));
+    // The file spells the arrow words.
+    assert!(text.contains("key = \"up\""), "{text}");
+    assert!(text.contains("key = \"left\""), "{text}");
 }
 
 #[test]
@@ -530,13 +620,15 @@ fn rebind_moves_the_key_and_keeps_the_box() {
          \"hold\"\n",
     )
     .expect("parses");
-    config.rebind('a', 'b').expect("a free letter rebinds");
+    config
+        .rebind(Key::Char('a'), Key::Char('b'))
+        .expect("a free letter rebinds");
     let bubble = config
-        .bubble_for_key('b')
+        .bubble_for_key(Key::Char('b'))
         .expect("the bubble answers to b now");
     assert_eq!((bubble.x, bubble.y), (300, 400));
     assert!(
-        config.bubble_for_key('a').is_none(),
+        config.bubble_for_key(Key::Char('a')).is_none(),
         "the old key no longer answers"
     );
     assert!(config.validate().is_ok(), "the rebinding validates");
@@ -550,12 +642,12 @@ fn rebind_refuses_a_collision() {
     )
     .expect("parses");
     assert!(
-        config.rebind('a', 'b').is_err(),
+        config.rebind(Key::Char('a'), Key::Char('b')).is_err(),
         "every key maps to ONE bubble — the collision refuses"
     );
     // Nothing moved: both bubbles keep their keys.
-    assert!(config.bubble_for_key('a').is_some());
-    assert!(config.bubble_for_key('b').is_some());
+    assert!(config.bubble_for_key(Key::Char('a')).is_some());
+    assert!(config.bubble_for_key(Key::Char('b')).is_some());
 }
 
 #[test]
@@ -566,14 +658,76 @@ fn rebind_refuses_the_same_key_and_a_stranger() {
     )
     .expect("parses");
     assert!(
-        config.rebind('a', 'a').is_err(),
+        config.rebind(Key::Char('a'), Key::Char('a')).is_err(),
         "a same-key rebind is a no-op refusal"
     );
     assert!(
-        config.rebind('z', 'q').is_err(),
+        config.rebind(Key::Char('z'), Key::Char('q')).is_err(),
         "a bubble that is not there refuses"
     );
-    assert!(config.bubble_for_key('a').is_some(), "nothing changed");
+    assert!(
+        config.bubble_for_key(Key::Char('a')).is_some(),
+        "nothing changed"
+    );
+}
+
+// The arrow retarget lane (night-cybergym-3): the owner's edit
+// gesture — press an ARROW on the selected bubble and it becomes
+// that arrow's button (key AND inject), the letters staying free.
+
+#[test]
+fn retarget_arrow_makes_the_bubble_the_arrows_own_button() {
+    let mut config = Config::parse("[[bubbles]]\nkey = \"y\"\nx = 300\ny = 400\n").expect("parses");
+    config
+        .retarget_arrow(Key::Char('y'), Arrow::Right)
+        .expect("a free arrow retargets");
+    let bubble = config
+        .bubble_for_key(Key::Arrow(Arrow::Right))
+        .expect("the bubble answers to the right arrow now");
+    assert_eq!((bubble.x, bubble.y), (300, 400), "the same box");
+    assert_eq!(bubble.inject, BubbleInject::ArrowRight, "the real function");
+    assert!(
+        config.bubble_for_key(Key::Char('y')).is_none(),
+        "the letter is free again"
+    );
+    assert!(config.validate().is_ok(), "the retarget validates");
+    // The file spells the arrow word.
+    let text = config.to_toml();
+    assert!(text.contains("key = \"right\""), "{text}");
+}
+
+#[test]
+fn retarget_arrow_refuses_the_taken_arrow_and_the_same_target() {
+    // The default pad owns all four arrows: retargeting a letter
+    // bubble onto a taken arrow refuses honestly, nothing moves.
+    let mut config = Config::default_config();
+    config
+        .add_bubble(Bubble {
+            key: Key::Char('y'),
+            x: 300,
+            y: 400,
+            inject: BubbleInject::Pointer,
+        })
+        .expect("a free letter adds");
+    let e = config
+        .retarget_arrow(Key::Char('y'), Arrow::Up)
+        .expect_err("the up arrow is the default pad's own key");
+    assert!(
+        e.to_string().contains("already bound"),
+        "the refusal names the law: {e}"
+    );
+    assert!(
+        config.bubble_for_key(Key::Char('y')).is_some(),
+        "nothing moved"
+    );
+    // Retargeting a bubble onto its own arrow is the no-op refusal.
+    let e = config
+        .retarget_arrow(Key::Arrow(Arrow::Up), Arrow::Up)
+        .expect_err("it is already that button");
+    assert!(
+        e.to_string().contains("already the"),
+        "the refusal names itself: {e}"
+    );
 }
 
 #[test]
@@ -682,7 +836,7 @@ fn the_shipped_example_parses_with_its_arrow_pad() {
         5,
         "the arrow square + the tap pointer"
     );
-    let arrows: std::collections::BTreeSet<char> = config
+    let arrows: std::collections::BTreeSet<Key> = config
         .bubbles
         .iter()
         .filter(|b| b.inject.is_arrow())
@@ -690,12 +844,18 @@ fn the_shipped_example_parses_with_its_arrow_pad() {
         .collect();
     assert_eq!(
         arrows,
-        ['a', 'd', 's', 'w'].into_iter().collect(),
-        "W/A/S/D each hold an arrow"
+        [
+            Key::Arrow(Arrow::Up),
+            Key::Arrow(Arrow::Down),
+            Key::Arrow(Arrow::Left),
+            Key::Arrow(Arrow::Right),
+        ]
+        .into_iter()
+        .collect(),
+        "the four arrows are their own keys — the letters stay free"
     );
-    // night-cybergym-3: an arrow bubble holds its key — the tap
-    // mode that once made a key "one arrow tap" is retired; the
-    // player's dispatch pins the hold law.
+    // night-cybergym-3: an arrow-keyed bubble IS the arrow's button
+    // — the icon and the function both real, the hold law riding.
 }
 
 // =============================================================================
@@ -715,17 +875,17 @@ fn the_add_remove_and_load_lanes_hold_their_laws() {
     // The add: a free key lands.
     config
         .add_bubble(Bubble {
-            key: 'z',
+            key: Key::Char('z'),
             x: 300,
             y: 300,
             inject: BubbleInject::Pointer,
         })
         .expect("a free key adds");
     assert_eq!(config.bubbles.len(), count + 1);
-    assert_eq!(config.slot_for_key('z'), Some(count));
+    assert_eq!(config.slot_for_key(Key::Char('z')), Some(count));
     // The add: a taken key refuses, named.
     match config.add_bubble(Bubble {
-        key: 'z',
+        key: Key::Char('z'),
         x: 1,
         y: 1,
         inject: BubbleInject::Pointer,
@@ -738,41 +898,39 @@ fn the_add_remove_and_load_lanes_hold_their_laws() {
         }
         other => panic!("a taken key must refuse: {other:?}"),
     }
-    // The add: the 50-key ceiling is the store's own law (26
-    // letters cap the keys by uniqueness — the ceiling stands for
-    // the layouts a session file may carry).
+    // The add: the 50-key ceiling is the domain's own arithmetic
+    // (night-cybergym-3) — the whole domain fills the list to
+    // exactly the ceiling, and no key beyond it exists.
     let mut ceiling_probe = config.clone();
-    let mut next_key = 'a';
-    while ceiling_probe.bubbles.len() < MAX_BUBBLES && next_key <= 'z' {
-        if ceiling_probe.slot_for_key(next_key).is_none() {
+    for key in crate::keys::domain() {
+        if ceiling_probe.slot_for_key(key).is_none() {
             ceiling_probe
                 .add_bubble(Bubble {
-                    key: next_key,
+                    key,
                     x: 0,
                     y: 0,
                     inject: BubbleInject::Pointer,
                 })
-                .expect("a free key adds on the way to the ceiling");
+                .expect("a free domain key adds on the way to the ceiling");
         }
-        next_key = char::from_u32(next_key as u32 + 1).unwrap();
     }
     // The remove: a present key answers true and leaves.
-    assert!(ceiling_probe.remove_bubble('z'));
+    assert!(ceiling_probe.remove_bubble(Key::Char('z')));
     assert!(
-        !ceiling_probe.remove_bubble('z'),
+        !ceiling_probe.remove_bubble(Key::Char('z')),
         "the second remove answers honestly"
     );
-    assert_eq!(ceiling_probe.slot_for_key('z'), None);
+    assert_eq!(ceiling_probe.slot_for_key(Key::Char('z')), None);
     // The load: a clean layout swaps wholesale.
     let loaded = vec![
         Bubble {
-            key: 'w',
+            key: Key::Char('w'),
             x: 10,
             y: 20,
             inject: BubbleInject::Pointer,
         },
         Bubble {
-            key: 's',
+            key: Key::Char('s'),
             x: 30,
             y: 40,
             inject: BubbleInject::ArrowUp,
@@ -782,17 +940,17 @@ fn the_add_remove_and_load_lanes_hold_their_laws() {
         .set_layout(loaded)
         .expect("a clean layout loads");
     assert_eq!(ceiling_probe.bubbles.len(), 2);
-    assert_eq!(ceiling_probe.slot_for_key('w'), Some(0));
+    assert_eq!(ceiling_probe.slot_for_key(Key::Char('w')), Some(0));
     // The load: a duplicate key refuses, the old layout stands.
     let duped = vec![
         Bubble {
-            key: 'w',
+            key: Key::Char('w'),
             x: 1,
             y: 1,
             inject: BubbleInject::Pointer,
         },
         Bubble {
-            key: 'w',
+            key: Key::Char('w'),
             x: 2,
             y: 2,
             inject: BubbleInject::Pointer,

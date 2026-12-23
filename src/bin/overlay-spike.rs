@@ -44,6 +44,9 @@ mod config;
 #[path = "../inject/mod.rs"]
 mod inject;
 #[allow(dead_code)]
+#[path = "../keys/mod.rs"]
+mod keys;
+#[allow(dead_code)]
 #[path = "../mtouch/mod.rs"]
 mod mtouch;
 #[allow(dead_code)]

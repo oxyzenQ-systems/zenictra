@@ -64,12 +64,12 @@
 
 #[cfg(kani)]
 mod proofs {
-    use crate::ebpf::filter::{is_letter, is_observed_key};
+    use crate::ebpf::filter::{is_digit_or_symbol, is_letter, is_observed_key};
     use crate::ebpf::floor::{component_number, kernel_floor_verdict};
     use crate::ebpf::loader::KeyRingEvent;
     use crate::ebpf::ring::{RECORD_BYTES, RING_BYTE_SIZE, RINGBUF_HDR_BYTES, burst_capacity};
     use crate::inject::{EV_ABS, EV_KEY};
-    use crate::keys::letter_for_keycode;
+    use crate::keys::key_for_keycode;
     use crate::mtouch::{
         ABS_MT_POSITION_X, ABS_MT_POSITION_Y, ABS_MT_SLOT, ABS_MT_TRACKING_ID, BTN_TOUCH,
         TRACKING_ID_MAX, advance_tracking_id, btn_touch_on_down, btn_touch_on_lift,
@@ -93,6 +93,16 @@ mod proofs {
     const ROW_TOP: (u32, u32) = (16, 25);
     const ROW_HOME: (u32, u32) = (30, 38);
     const ROW_BOTTOM: (u32, u32) = (44, 50);
+    // night-cybergym-3, the 50-key domain's written islands: the
+    // digit row with - and =, the brackets, the semicolon pair, the
+    // backslash, the comma-period-slash cluster, and the four
+    // arrows.
+    const ISLAND_DIGITS: (u32, u32) = (2, 13);
+    const ISLAND_BRACKETS: (u32, u32) = (26, 27);
+    const ISLAND_SEMICOLON: (u32, u32) = (39, 40);
+    const ISLAND_BACKSLASH: (u32, u32) = (43, 43);
+    const ISLAND_DOTS: (u32, u32) = (51, 53);
+    const ARROWS: [u32; 4] = [103, 105, 106, 108];
 
     /// One boundary cell of the 6.6 floor law: the verdict of ONE
     /// concrete release against the numeric law over its written
@@ -260,37 +270,61 @@ mod proofs {
     }
     /// The observation-domain law: the compiled predicate
     /// (`is_observed_key`) is EXACTLY the written domain — the three
-    /// evdev letter rows, nothing else. A drift on any of the 2^32
-    /// keycodes is a red verifier run, not a missed test.
+    /// evdev letter rows, the digit and symbol islands, and the four
+    /// arrows, nothing else. A drift on any of the 2^32 keycodes is
+    /// a red verifier run, not a missed test.
     #[kani::proof]
     fn the_observation_domain_is_exactly_the_written_domain() {
         let code: u32 = kani::any();
         let in_letter_rows = (ROW_TOP.0..=ROW_TOP.1).contains(&code)
             || (ROW_HOME.0..=ROW_HOME.1).contains(&code)
             || (ROW_BOTTOM.0..=ROW_BOTTOM.1).contains(&code);
-        // The letters are the three rows and nothing else; the
-        // observed domain is the letters, exactly (F1 left the
-        // domain in night-masterclass-5 — the edit mode's lanes are
-        // the overlay's own, and the tap never wakes for F1).
+        // The letters are the three rows and nothing else.
         assert_eq!(is_letter(code), in_letter_rows);
-        assert_eq!(is_observed_key(code), in_letter_rows);
+        // The islands: the digit row with - and =, the brackets, the
+        // semicolon pair, the backslash, the dots cluster — and
+        // nothing between them leaks in.
+        let in_islands = (ISLAND_DIGITS.0..=ISLAND_DIGITS.1).contains(&code)
+            || (ISLAND_BRACKETS.0..=ISLAND_BRACKETS.1).contains(&code)
+            || (ISLAND_SEMICOLON.0..=ISLAND_SEMICOLON.1).contains(&code)
+            || (ISLAND_BACKSLASH.0..=ISLAND_BACKSLASH.1).contains(&code)
+            || (ISLAND_DOTS.0..=ISLAND_DOTS.1).contains(&code);
+        assert_eq!(is_digit_or_symbol(code), in_islands);
+        let in_arrows = ARROWS.contains(&code);
+        assert_eq!(
+            crate::ebpf::filter::is_arrow(code),
+            in_arrows,
+            "the arrows are exactly the four keycodes"
+        );
+        // The whole domain is the union, exactly (F1 left the domain
+        // in night-masterclass-5 — the edit mode's lanes are the
+        // overlay's own, and the tap never wakes for F1).
+        assert_eq!(
+            is_observed_key(code),
+            in_letter_rows || in_islands || in_arrows
+        );
     }
 
     /// The drift law: the filter's domain and the keys table agree.
     /// For every keycode the filter admits, the keys table names a
-    /// letter A-Z whose glyph renders.
+    /// key whose character glyphs render (an arrow-keyed bubble
+    /// paints the font's own arrow glyph, a law the font's table
+    /// pins — the proof here covers the character half).
     #[kani::proof]
     fn the_filter_and_the_keys_table_cannot_drift() {
         let code: u32 = kani::any();
         kani::assume(is_observed_key(code));
-        let letter = letter_for_keycode(code);
-        assert!(letter.is_some(), "the keys table lost keycode {code}");
-        let letter = letter.unwrap();
-        assert!(
-            ('A'..='Z').contains(&letter.to_ascii_uppercase()),
-            "keycode {code} maps outside A-Z"
-        );
-        assert!(glyph(letter).is_some(), "letter {letter} does not render");
+        let key = key_for_keycode(code);
+        assert!(key.is_some(), "the keys table lost keycode {code}");
+        if let Some(crate::keys::Key::Char(letter)) = key {
+            assert!(
+                ('a'..='z').contains(&letter)
+                    || ('0'..='9').contains(&letter)
+                    || crate::keys::SYMBOLS.contains(&letter),
+                "keycode {code} maps outside the domain characters"
+            );
+            assert!(glyph(letter).is_some(), "letter {letter} does not render");
+        }
     }
 
     /// The glyph law: every letter in EITHER case renders a

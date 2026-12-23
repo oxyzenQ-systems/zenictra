@@ -7,19 +7,20 @@
 // in the environment.
 #![deny(warnings)]
 
-//! Fuzz target: the evdev keycode table (night-independent-2).
+//! Fuzz target: the evdev keycode table (night-independent-2; the
+//! 50-key domain since night-cybergym-3).
 //!
-//! The player renders whatever letter the tap's filter admits, and
-//! the keycode rides in from the kernel as an arbitrary u32 - a
-//! hostile or corrupted event stream can feed any number. The table
-//! must answer Some or None, never a panic, and its two admitted
-//! facts must hold for the whole input space:
+//! The player renders whatever key the tap's filter admits, and the
+//! keycode rides in from the kernel as an arbitrary u32 - a hostile
+//! or corrupted event stream can feed any number. The table must
+//! answer Some or None, never a panic, and its two admitted facts
+//! must hold for the whole input space:
 //!
-//! - F1 (59) is never a letter (it left the observation domain in
+//! - F1 (59) is never a key (it left the observation domain in
 //!   night-masterclass-5, when the edit mode moved to the terminal
 //!   lane - the table answers None for it),
-//! - every letter the table answers has a glyph in the embedded font
-//!   (the player can render what the table admits).
+//! - every CHARACTER key the table answers has a glyph in the
+//!   embedded font (the player can render what the table admits).
 //!
 //! The source is path-included, not copied (see fuzz/Cargo.toml for
 //! the full rationale): the harness compiles the same bytes the
@@ -30,8 +31,8 @@
 
 // The include law pulls the whole files; the allows ride the HARNESS
 // modules (never the shipped sources). The font rides beside the keys
-// table because the renderability law spans both: the letter the
-// table admits must have a glyph the renderer can draw.
+// table because the renderability law spans both: the key the table
+// admits must have a glyph the renderer can draw.
 #[allow(dead_code)]
 #[path = "../../src/overlay/font.rs"]
 mod font;
@@ -50,23 +51,36 @@ fuzz_target!(|data: &[u8]| {
     let code = u32::from_le_bytes([*a, *b, *c, *d]);
 
     // The contract: Some or None, never a panic.
-    let letter = keys::letter_for_keycode(code);
+    let key = keys::key_for_keycode(code);
 
-    // The F1 law: the edit mode rides `zenictra edit` now, so F1 is
-    // just another non-letter - the table must answer None for it.
+    // The F1 law: the edit mode rides the overlay's own lanes now,
+    // so F1 is just another non-domain key - the table must answer
+    // None for it.
     if code == 59 {
         assert!(
-            letter.is_none(),
-            "F1 answered a letter - it left the domain in night-masterclass-5"
+            key.is_none(),
+            "F1 answered a key - it left the domain in night-masterclass-5"
         );
     }
 
-    // The renderability law: every letter the table admits has a
-    // glyph the player can draw.
-    if let Some(c) = letter {
+    // The renderability law: every CHARACTER key the table admits
+    // has a glyph the player can draw (an arrow key paints the
+    // font's own arrow glyph - a law the font's table pins).
+    if let Some(keys::Key::Char(c)) = key {
         assert!(
             font::glyph(c).is_some(),
-            "letter_for_keycode admitted '{c}' for code {code} but the font has no glyph for it"
+            "key_for_keycode admitted '{c}' for code {code} but the font has no glyph for it"
+        );
+    }
+
+    // The keycode law: the key the table answered carries a keycode
+    // that maps back to itself (the ABI round trip the injector and
+    // the echo lane ride).
+    if let Some(key) = key {
+        assert_eq!(
+            keys::key_for_keycode(key.keycode()),
+            Some(key),
+            "the keycode round trip lost {key:?}"
         );
     }
 });

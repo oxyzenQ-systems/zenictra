@@ -20,7 +20,7 @@
 //
 // No stats map, no keymap map, no notice lane: the M2 contract names
 // the control map and the ring buffer as the only kernel state, and
-// the filter (the letters A-Z, presses AND releases) is
+// the filter (the 50-key domain, presses AND releases) is
 // compiled in, not written at runtime — nothing observes what the
 // tap does not name.
 //
@@ -59,8 +59,10 @@ use aya_ebpf::{
 mod args;
 
 // The key filter, single-sourced the same way: the observation domain
-// (EV_KEY press and release, the letters A-Z — F1 left the domain in
-// night-masterclass-5, when the edit mode moved to the terminal lane)
+// (EV_KEY press and release, the 50-key domain — the letters, the
+// digit row, the no-shift symbols, and the four arrows; F1 left the
+// domain in night-masterclass-5, when the edit mode moved off the
+// keyboard)
 // is a pure function the userspace tests pin. See src/ebpf/filter.rs.
 #[path = "../../src/ebpf/filter.rs"]
 mod filter;
@@ -87,6 +89,18 @@ pub mod control_slots {
     /// The player process pid — `off` reads it to wake the player.
     /// The kernel never reads it (a userspace-only slot).
     pub const PLAYER_PID: u32 = 1;
+    /// The echo-suppression slot (night-cybergym-3, the 50-key law):
+    /// while the player injects an ARROW key on its virtual pointer,
+    /// the slot holds that arrow's keycode. uinput's write path IS
+    /// input_event() (drivers/input/misc/uinput.c — the injected
+    /// event re-enters this very probe), so without a discriminator
+    /// the tap would observe the player's own echo, the player would
+    /// re-inject it, and the loop would never end. The player arms
+    /// the slot BEFORE the write (uinput calls input_event inside
+    /// write(2), so the arm is always visible here) and clears it
+    /// after; an arrow whose code matches the armed slot is the echo
+    /// and dies in the kernel.
+    pub const ECHO_SUPPRESS: u32 = 2;
 }
 
 /// The ring buffer record — layout contract with the userspace
@@ -114,7 +128,7 @@ pub struct KeyRingEvent {
 
 #[allow(non_upper_case_globals)]
 #[map]
-static control: Array<u32> = Array::with_max_entries(2, 0);
+static control: Array<u32> = Array::with_max_entries(3, 0);
 
 #[allow(non_upper_case_globals)]
 #[map]
@@ -188,10 +202,27 @@ fn tap(a: InputEventArgs) -> i32 {
             return 0;
         }
 
-        // The observation domain: the letters A-Z. Every other keycode
-        // (F1 among them, since night-masterclass-5) dies here — the
-        // tap records nothing about it.
+        // The observation domain: the 50-key law (the letters, the
+        // digit row, the no-shift symbols, the four arrows). Every
+        // other keycode (F1 among them, since night-masterclass-5)
+        // dies here — the tap records nothing about it.
         if !filter::is_observed_key(a.code) {
+            return 0;
+        }
+
+        // The echo law (night-cybergym-3, the arrow lane): the
+        // player's own virtual pointer injects arrow keys, and
+        // uinput's write path re-enters input_event() — this probe.
+        // The ECHO_SUPPRESS slot names the arrow the player is
+        // injecting RIGHT NOW (armed before the write, cleared
+        // after), so the echo is skipped and the loop never starts.
+        // Only arrows need the check: they are the only domain keys
+        // the virtual devices emit (the pointer's clicks are
+        // BTN_*, the touchscreen's events are ABS_*).
+        if filter::is_arrow(a.code)
+            && let Some(suppressed) = control.get(control_slots::ECHO_SUPPRESS)
+            && *suppressed == a.code
+        {
             return 0;
         }
 

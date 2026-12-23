@@ -60,7 +60,7 @@ fn the_round_trip_carries_the_hash() {
         sessions: vec![Session {
             name: "my pubg setup 1".into(),
             layout: vec![Bubble {
-                key: 'q',
+                key: crate::keys::Key::Char('q'),
                 x: 300,
                 y: 220,
                 inject: BubbleInject::Pointer,
@@ -225,7 +225,7 @@ fn the_bands_refuse_outside_values() {
     s.sessions[0].name = "x".repeat(24);
     s.sessions[0].layout = (0..51)
         .map(|i| Bubble {
-            key: char::from(b'a' + (i % 26) as u8),
+            key: crate::keys::Key::Char(char::from(b'a' + (i % 26) as u8)),
             x: 10,
             y: 10,
             inject: BubbleInject::Pointer,
@@ -240,13 +240,13 @@ fn the_bands_refuse_outside_values() {
 fn the_session_layout_codec_round_trips() {
     let layout = vec![
         Bubble {
-            key: 'w',
+            key: crate::keys::Key::Char('w'),
             x: 300,
             y: 400,
             inject: BubbleInject::Pointer,
         },
         Bubble {
-            key: 'z',
+            key: crate::keys::Key::Arrow(crate::keys::Arrow::Up),
             x: 640,
             y: 200,
             inject: BubbleInject::ArrowUp,
@@ -254,8 +254,9 @@ fn the_session_layout_codec_round_trips() {
     ];
     let text = Session::layout_to_string(&layout);
     // night-cybergym-3: the retired mode words left the codec —
-    // `key x y inject`, four words at most, the pointer explicit.
-    assert_eq!(text, "w 300 400 pointer; z 640 200 up");
+    // `key x y inject`, four words at most, the pointer explicit;
+    // the key itself may be an arrow word (the arrow-keyed pad).
+    assert_eq!(text, "w 300 400 pointer; up 640 200 up");
     let back = Session::parse_layout(&text).expect("the codec round trips");
     assert_eq!(back, layout);
     // The inject word is optional (the pointer default) — and a

@@ -100,6 +100,23 @@ pub fn run() -> i32 {
         }
     }
 
+    // 2b. The echo lane's startup probe (night-cybergym-3, the
+    //     50-key law): the control map must carry the third slot.
+    //     A map pinned by an attach from BEFORE the lane existed
+    //     has only two — the arrow echo suppression would be
+    //     unwritable, and the player's own injected arrows would
+    //     loop through the tap forever (uinput's write path IS
+    //     input_event()). Refuse honestly, naming the re-attach.
+    let zero: u32 = 0;
+    if let Err(e) = control.set(control::ECHO_SUPPRESS, &zero, 0) {
+        eprintln!(
+            "zenictra: the pinned control map predates the 50-key echo lane (slot write \
+             failed: {e}) — run `zenictra detach` then `zenictra attach` (the pin owner) \
+             to re-pin the current control plane"
+        );
+        return 1;
+    }
+
     // 3. The config: the bubbles and their places. A missing file is
     //    the first-run shape (the default movement square plants
     //    itself); an unparsable file refuses with the line number.
@@ -132,6 +149,17 @@ pub fn run() -> i32 {
             .map(|p| p.display().to_string())
             .unwrap_or_else(|_| "the config path".to_string())
     );
+    // night-cybergym-3, the load lane's warning: the retired `mode`
+    // lines the file still carries — told once, tidily, with the
+    // fix (the next drag-save writes the file clean; hold is the
+    // only touch behavior there is).
+    if config.retired_mode_lines > 0 {
+        eprintln!(
+            "zenictra: {} retired `mode` line(s) ignored — hold is the only touch \
+             behavior; the next save writes the file clean",
+            config.retired_mode_lines
+        );
+    }
 
     // 4. The scene: the product renderer, opened BEFORE the gate
     //    flips (a player that cannot render never opens the gate).
@@ -177,7 +205,10 @@ pub fn run() -> i32 {
     );
     println!("zenictra: play mode is click-through except the rings and the set-master console");
     println!("zenictra: the console parks wherever you drag it in edit mode");
-    println!("zenictra: an arrow bubble holds its arrow key while you hold the letter");
+    println!(
+        "zenictra: the arrow pad fires on the arrow keys themselves — a..z stay free for \
+         your binds (up to 50 bubbles: letters, digits, no-shift symbols, arrows)"
+    );
 
     // 5. The virtual pointer: the injection lane, opened BEFORE the
     //    gate flips too (fail-before-start: a player that cannot

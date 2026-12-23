@@ -13,6 +13,7 @@
 
 use super::testkit::{bubble, canvas, chrome, chrome_entry, style};
 use super::*;
+use crate::keys::Key;
 use crate::settings::ZxqStyle;
 
 fn count_non_transparent(pixels: &[u32], w: i32, region: (i32, i32, i32, i32)) -> usize {
@@ -25,7 +26,7 @@ fn count_non_transparent(pixels: &[u32], w: i32, region: (i32, i32, i32, i32)) -
 #[test]
 fn the_corner_stays_transparent_and_the_center_is_fill() {
     let (mut pixels, w, h) = canvas();
-    let bubbles = [bubble('a', 0, 0)];
+    let bubbles = [bubble(Key::Char('a'), 0, 0)];
     render_scene(
         &mut pixels,
         w,
@@ -85,7 +86,7 @@ fn the_console_wears_the_active_style() {
 #[test]
 fn the_gradient_walks_start_to_end() {
     let (mut pixels, w, _h) = canvas();
-    let bubbles = [bubble('a', 0, 0)];
+    let bubbles = [bubble(Key::Char('a'), 0, 0)];
     let s = style();
     render_scene(
         &mut pixels,
@@ -134,7 +135,7 @@ fn the_gradient_walks_start_to_end() {
 #[test]
 fn opacity_sets_the_alpha_and_premultiplies() {
     let (mut pixels, w, _h) = canvas();
-    let bubbles = [bubble('a', 0, 0)];
+    let bubbles = [bubble(Key::Char('a'), 0, 0)];
     render_scene(
         &mut pixels,
         w,
@@ -159,7 +160,7 @@ fn opacity_sets_the_alpha_and_premultiplies() {
 fn press_brightens_the_fill() {
     let (mut pixels_a, w, h) = canvas();
     let (mut pixels_b, _, _) = canvas();
-    let bubbles = [bubble('a', 0, 0)];
+    let bubbles = [bubble(Key::Char('a'), 0, 0)];
     render_scene(
         &mut pixels_a,
         w,
@@ -176,7 +177,7 @@ fn press_brightens_the_fill() {
         w,
         h,
         &bubbles,
-        &['a'],
+        &[Key::Char('a')],
         None,
         None,
         &chrome(MenuState::Closed, console_home(w, 48)),
@@ -193,7 +194,7 @@ fn press_brightens_the_fill() {
 fn the_carried_bubble_wears_the_white_ring() {
     let (mut pixels_a, w, h) = canvas();
     let (mut pixels_b, _, _) = canvas();
-    let bubbles = [bubble('a', 0, 0)];
+    let bubbles = [bubble(Key::Char('a'), 0, 0)];
     render_scene(
         &mut pixels_a,
         w,
@@ -211,7 +212,7 @@ fn the_carried_bubble_wears_the_white_ring() {
         h,
         &bubbles,
         &[],
-        Some('a'),
+        Some(Key::Char('a')),
         None,
         &chrome(MenuState::Closed, console_home(w, 48)),
         &style(),
@@ -235,7 +236,7 @@ fn the_carried_bubble_wears_the_white_ring() {
 fn edit_mode_brightens_the_ring() {
     let (mut pixels_a, w, h) = canvas();
     let (mut pixels_b, _, _) = canvas();
-    let bubbles = [bubble('a', 0, 0)];
+    let bubbles = [bubble(Key::Char('a'), 0, 0)];
     let mut edit = style();
     render_scene(
         &mut pixels_a,
@@ -271,7 +272,11 @@ fn edit_mode_brightens_the_ring() {
 fn bubbles_clip_at_the_buffer_edge_without_panicking() {
     let (mut pixels, w, h) = canvas();
     // Half off the right edge and half off the bottom.
-    let bubbles = [bubble('a', 80, 0), bubble('b', 0, 40), bubble('c', 90, 45)];
+    let bubbles = [
+        bubble(Key::Char('a'), 80, 0),
+        bubble(Key::Char('b'), 0, 40),
+        bubble(Key::Char('c'), 90, 45),
+    ];
     render_scene(
         &mut pixels,
         w,
@@ -302,7 +307,7 @@ fn a_moved_bubble_repaints_cleanly() {
     // The scene renderer paints over an existing frame: a bubble
     // that moved must not smear its old shape.
     let (mut pixels, w, h) = canvas();
-    let bubbles = [bubble('a', 0, 0)];
+    let bubbles = [bubble(Key::Char('a'), 0, 0)];
     render_scene(
         &mut pixels,
         w,
@@ -317,7 +322,7 @@ fn a_moved_bubble_repaints_cleanly() {
     // The "drag": clear, then repaint at the new spot (what the
     // scene's repaint does — it fills transparent first).
     pixels.iter_mut().for_each(|p| *p = 0);
-    let moved = [bubble('a', 40, 10)];
+    let moved = [bubble(Key::Char('a'), 40, 10)];
     render_scene(
         &mut pixels,
         w,
@@ -342,7 +347,7 @@ fn the_selected_bubble_wears_the_green_ring() {
     let (mut pixels_a, w, h) = canvas();
     let (mut pixels_b, _, _) = canvas();
     let (mut pixels_c, _, _) = canvas();
-    let bubbles = [bubble('a', 0, 0)];
+    let bubbles = [bubble(Key::Char('a'), 0, 0)];
     let mut edit = style();
     edit.edit_mode = true;
     render_scene(
@@ -363,7 +368,7 @@ fn the_selected_bubble_wears_the_green_ring() {
         &bubbles,
         &[],
         None,
-        Some('a'),
+        Some(Key::Char('a')),
         &chrome(MenuState::Closed, console_home(w, 48)),
         &edit,
     );
@@ -373,8 +378,8 @@ fn the_selected_bubble_wears_the_green_ring() {
         h,
         &bubbles,
         &[],
-        Some('a'),
-        Some('a'),
+        Some(Key::Char('a')),
+        Some(Key::Char('a')),
         &chrome(MenuState::Closed, console_home(w, 48)),
         &edit,
     );
@@ -408,7 +413,7 @@ fn the_selected_bubble_wears_the_green_ring() {
 #[test]
 fn the_letter_paints_its_ink() {
     let (mut pixels, w, _h) = canvas();
-    let bubbles = [bubble('a', 0, 0)];
+    let bubbles = [bubble(Key::Char('a'), 0, 0)];
     render_scene(
         &mut pixels,
         w,
@@ -453,7 +458,7 @@ fn the_five_shapes_paint_distinct_silhouettes() {
         #[cfg(not(miri))]
         let (w, h) = (128, 128);
         let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
-        let bubbles = [bubble('a', 40, 40)];
+        let bubbles = [bubble(Key::Char('a'), 40, 40)];
         let mut s = style();
         s.shape = shape;
         render_scene(

@@ -26,7 +26,9 @@
 //! - [`inject`] — the virtual pointer: the uinput device the
 //!   ring replays and the arrow keys ride (tap and hold, absolute
 //!   axes).
-//! - [`keys`] — the evdev letter table the player renders.
+//! - [`keys`] — the evdev keycode table: the 50-key domain (the
+//!   letters, the digits, the no-shift symbols, the four arrows)
+//!   the player renders.
 //! - [`mtouch`] — the virtual touchscreen: the uinput multitouch
 //!   device every bubble presses with (zenictra-v3S — one touch
 //!   slot per bubble, Linux MT protocol B).

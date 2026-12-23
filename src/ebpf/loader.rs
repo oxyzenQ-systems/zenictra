@@ -72,6 +72,16 @@ pub mod control {
     /// The player process pid — `off` reads it to wake the player.
     /// The kernel never reads it (a userspace-only slot).
     pub const PLAYER_PID: u32 = 1;
+    /// The echo-suppression slot (night-cybergym-3, the 50-key law):
+    /// while the player injects an ARROW key on the virtual pointer,
+    /// the slot holds that arrow's keycode — the tap skips the
+    /// matching event so the player's own echo (uinput's write path
+    /// re-enters input_event()) never loops. The player arms it
+    /// before each arrow write and clears it after; `on` probes the
+    /// slot at startup so a control map pinned before the lane
+    /// existed (an old attach) refuses honestly, naming the re-attach
+    /// fix.
+    pub const ECHO_SUPPRESS: u32 = 2;
 }
 
 /// The ring buffer record — layout contract with `KeyRingEvent` in
@@ -415,7 +425,11 @@ fn plant(btf: &Btf) -> Result<(), AttachError> {
             Array::try_from(map).map_err(|e| AttachError::Unknown {
                 detail: format!("'control' is not an array map: {e}"),
             })?;
-        let defaults = [(control::ENABLED, 0), (control::PLAYER_PID, 0)];
+        let defaults = [
+            (control::ENABLED, 0),
+            (control::PLAYER_PID, 0),
+            (control::ECHO_SUPPRESS, 0),
+        ];
         for (slot, value) in defaults {
             control_map
                 .set(slot, &value, 0)

@@ -13,20 +13,25 @@
 
 use super::testkit::{bubble, chrome, chrome_window, style, window_view};
 use super::*;
+use crate::keys::Key;
 use crate::settings::ZxqEngine;
 
 #[test]
 fn hit_test_walks_topmost_first() {
     // Three boxes, deliberately overlapping at (45, 45): a spans
     // 0..48, c spans 30..78 on both axes.
-    let bubbles = [bubble('a', 0, 0), bubble('b', 60, 10), bubble('c', 30, 40)];
+    let bubbles = [
+        bubble(Key::Char('a'), 0, 0),
+        bubble(Key::Char('b'), 60, 10),
+        bubble(Key::Char('c'), 30, 40),
+    ];
     let s = 48;
-    assert_eq!(hit_test(&bubbles, s, 5, 5), Some('a'));
-    assert_eq!(hit_test(&bubbles, s, 70, 15), Some('b'));
-    assert_eq!(hit_test(&bubbles, s, 40, 45), Some('c'));
+    assert_eq!(hit_test(&bubbles, s, 5, 5), Some(Key::Char('a')));
+    assert_eq!(hit_test(&bubbles, s, 70, 15), Some(Key::Char('b')));
+    assert_eq!(hit_test(&bubbles, s, 40, 45), Some(Key::Char('c')));
     assert_eq!(
         hit_test(&bubbles, s, 45, 45),
-        Some('c'),
+        Some(Key::Char('c')),
         "the overlap answers the top (later bubbles paint later)"
     );
     assert_eq!(
@@ -36,7 +41,7 @@ fn hit_test_walks_topmost_first() {
     );
     // Exactly on the edge: the box is half-open [x, x+size).
     assert_eq!(hit_test(&bubbles, s, 48, 24), None);
-    assert_eq!(hit_test(&bubbles, s, 47, 24), Some('a'));
+    assert_eq!(hit_test(&bubbles, s, 47, 24), Some(Key::Char('a')));
 }
 
 #[test]
@@ -74,7 +79,10 @@ fn the_play_region_is_the_bubbles_rings_plus_the_console() {
     // night-masterzen-2: the CONSOLE's box rides along —
     // the set-master corner console is the set/save switch, input in
     // every mode.
-    let bubbles = [bubble('a', 10, 20), bubble('b', 100, 200)];
+    let bubbles = [
+        bubble(Key::Char('a'), 10, 20),
+        bubble(Key::Char('b'), 100, 200),
+    ];
     assert_eq!(
         input_rects(&RegionInputs {
             edit_mode: false,
@@ -126,7 +134,7 @@ fn the_pass_through_replay_empties_the_region() {
     // The replay window: while the player replays a real gesture that
     // landed on a ring, the region is EMPTY regardless of mode — the
     // synthetic press must fall through to the app below.
-    let bubbles = [bubble('a', 10, 20)];
+    let bubbles = [bubble(Key::Char('a'), 10, 20)];
     assert!(
         input_rects(&RegionInputs {
             edit_mode: false,
@@ -164,7 +172,7 @@ fn the_open_menu_is_modal() {
     // night-masterzen-2: the option menu is MODAL — the whole output
     // is input while it stands, because any click must resolve it (a
     // pill runs its option, anything else closes it).
-    let bubbles = [bubble('a', 10, 20)];
+    let bubbles = [bubble(Key::Char('a'), 10, 20)];
     assert_eq!(
         input_rects(&RegionInputs {
             edit_mode: false,
@@ -184,7 +192,10 @@ fn the_open_menu_is_modal() {
 
 #[test]
 fn the_edit_region_is_the_bubbles_plus_the_console() {
-    let bubbles = [bubble('a', 10, 20), bubble('b', 100, 200)];
+    let bubbles = [
+        bubble(Key::Char('a'), 10, 20),
+        bubble(Key::Char('b'), 100, 200),
+    ];
     assert_eq!(
         input_rects(&RegionInputs {
             edit_mode: true,
@@ -220,7 +231,7 @@ fn the_edit_region_is_the_bubbles_plus_the_console() {
 
 #[test]
 fn the_carry_region_is_the_whole_output() {
-    let bubbles = [bubble('a', 10, 20)];
+    let bubbles = [bubble(Key::Char('a'), 10, 20)];
     assert_eq!(
         input_rects(&RegionInputs {
             edit_mode: true,
@@ -428,7 +439,7 @@ fn the_window_paints_its_panel_labels_and_cells() {
     #[cfg(not(miri))]
     let (w, h) = (1920, 1200);
     let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
-    let bubbles = [bubble('a', 300, 200)];
+    let bubbles = [bubble(Key::Char('a'), 300, 200)];
     let s = style();
     render_scene(
         &mut pixels,
@@ -515,7 +526,7 @@ fn the_console_paints_the_q_face() {
     #[cfg(not(miri))]
     let (w, h) = (1920, 1200);
     let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
-    let bubbles = [bubble('a', 300, 200)];
+    let bubbles = [bubble(Key::Char('a'), 300, 200)];
     let s = style();
     render_scene(
         &mut pixels,
@@ -580,22 +591,22 @@ fn the_press_law_has_no_clock() {
     // bubble selects it; a press on the SAME bubble again attaches it
     // whenever it comes — nothing in the signature carries a time.
     assert_eq!(
-        press_verdict(false, None, Some('a')),
-        Press::Select(Some('a')),
+        press_verdict(false, None, Some(Key::Char('a'))),
+        Press::Select(Some(Key::Char('a'))),
         "a first press selects the bubble under the pointer"
     );
     assert_eq!(
-        press_verdict(false, Some('a'), Some('a')),
+        press_verdict(false, Some(Key::Char('a')), Some(Key::Char('a'))),
         Press::Attach,
         "a press on the selected bubble attaches it"
     );
     assert_eq!(
-        press_verdict(false, Some('a'), Some('b')),
-        Press::Select(Some('b')),
+        press_verdict(false, Some(Key::Char('a')), Some(Key::Char('b'))),
+        Press::Select(Some(Key::Char('b'))),
         "a press on another bubble moves the selection"
     );
     assert_eq!(
-        press_verdict(false, Some('a'), None),
+        press_verdict(false, Some(Key::Char('a')), None),
         Press::Select(None),
         "a press on the empty scene clears the selection"
     );
@@ -605,7 +616,7 @@ fn the_press_law_has_no_clock() {
         "a press on an empty, unselected scene selects nothing"
     );
     assert_eq!(
-        press_verdict(true, Some('a'), Some('a')),
+        press_verdict(true, Some(Key::Char('a')), Some(Key::Char('a'))),
         Press::Drop,
         "a press while carrying parks the bubble"
     );
@@ -889,16 +900,37 @@ fn the_menu_stack_law_holds() {
 }
 
 #[test]
-fn the_next_free_letter_walks_the_key_domain() {
+fn the_next_free_key_walks_the_key_domain() {
     // The add lane's key law: the next free letter is the first of
-    // a..=z no live bubble owns; a full domain refuses (the add
-    // dims — the key domain is the real ceiling while the count law
-    // allows 50).
-    assert_eq!(next_free_letter(&[]), Some('a'));
-    let bubbles: Vec<crate::config::Bubble> = ('a'..='e').map(|k| bubble(k, 100, 100)).collect();
-    assert_eq!(next_free_letter(&bubbles), Some('f'));
-    let full: Vec<crate::config::Bubble> = ('a'..='z').map(|k| bubble(k, 100, 100)).collect();
-    assert_eq!(next_free_letter(&full), None, "the domain exhausted");
+    // night-cybergym-3: the domain walk — a..z first, the digits,
+    // the symbols, the arrows; a full domain refuses (the add dims
+    // — the 50-key domain is the real ceiling and the count law's
+    // own arithmetic).
+    assert_eq!(next_free_key(&[]), Some(Key::Char('a')));
+    let bubbles: Vec<crate::config::Bubble> = ('a'..='e')
+        .map(|k| bubble(Key::Char(k), 100, 100))
+        .collect();
+    assert_eq!(next_free_key(&bubbles), Some(Key::Char('f')));
+    let letters: Vec<crate::config::Bubble> = ('a'..='z')
+        .map(|k| bubble(Key::Char(k), 100, 100))
+        .collect();
+    assert_eq!(
+        next_free_key(&letters),
+        Some(Key::Char('1')),
+        "the digits follow the letters"
+    );
+    let digits: Vec<crate::config::Bubble> = "1234567890"
+        .chars()
+        .map(|k| bubble(Key::Char(k), 100, 100))
+        .collect();
+    let mut so_far = letters;
+    so_far.extend(digits);
+    assert_eq!(next_free_key(&so_far), Some(Key::Char('-')));
+    let full: Vec<crate::config::Bubble> = crate::keys::domain()
+        .into_iter()
+        .map(|k| bubble(k, 100, 100))
+        .collect();
+    assert_eq!(next_free_key(&full), None, "the domain exhausted");
 }
 
 #[test]
@@ -1186,7 +1218,7 @@ fn the_add_lanes_placement_cascades_from_the_center() {
     let size = 48;
     let empty: Vec<crate::config::Bubble> = Vec::new();
     assert_eq!(spawn_position(&empty, 1280, 720, size), (616, 336));
-    let center = bubble('a', 616, 336);
+    let center = bubble(Key::Char('a'), 616, 336);
     let (x, y) = spawn_position(&[center], 1280, 720, size);
     assert_eq!(
         (x, y),
@@ -1194,7 +1226,7 @@ fn the_add_lanes_placement_cascades_from_the_center() {
         "one step (size + 8) past the parked bubble"
     );
     let taken: Vec<crate::config::Bubble> = (0..6)
-        .map(|i| bubble('a', 616 + i * 56, 336 + i * 56))
+        .map(|i| bubble(Key::Char('a'), 616 + i * 56, 336 + i * 56))
         .collect();
     let (x, y) = spawn_position(&taken, 1280, 720, size);
     assert_eq!(
