@@ -278,7 +278,7 @@ fn the_window_centers_on_the_canvas() {
     // opens the one centered panel). The center is the panel's own
     // midpoint, clamped on screen with a standing margin.
     let view = window_view();
-    let (panel, cells, labels) = window_surface(&view, 1920, 1200);
+    let (panel, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     let (x, y, w, h) = panel;
     assert_eq!((x + w / 2, y + h / 2), (960, 600), "the panel's midpoint");
     assert!(x >= 12 && y >= 12, "the standing margin holds");
@@ -303,12 +303,17 @@ fn the_window_centers_on_the_canvas() {
             "the label rect sits inside the panel"
         );
     }
-    // The title block leads, the sections name their groups, the
-    // live values ride their labels (the owner's own notation).
+    // The banner leads (night-cybergym-3, the owner's exact three
+    // lines — the same the terminal prints), the sections name
+    // their groups, the live values ride their labels.
     let words: Vec<&str> = labels.iter().map(|(w, _)| w.as_str()).collect();
     assert_eq!(
-        &words[..2],
-        &["zenictra", "Copyright (c) 2026 rezky_nightky (oxyzenQ)"]
+        &words[..3],
+        &[
+            "zenictra, A realtime setup.",
+            "Copyright (c) 2026 rezky_nightky (oxyzenQ)",
+            &"-".repeat(42),
+        ]
     );
     assert!(words.contains(&"[main]"));
     assert!(words.contains(&"[advanced]"));
@@ -325,7 +330,7 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     // The owner's engrave, verbatim as the click map: every lane of
     // the three sections rides its own cell, each cell its own
     // action — the window is complete, nothing dangles outside it.
-    let (panel, cells, _) = window_surface(&window_view(), 1920, 1200);
+    let (panel, _, cells, _) = window_surface_centered(&window_view(), 1920, 1200);
     let _ = panel;
     let has = |word: &str| cells.iter().any(|c| c.word == word);
     // [main]
@@ -441,19 +446,14 @@ fn the_window_paints_its_panel_labels_and_cells() {
     let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
     let bubbles = [bubble(Key::Char('a'), 300, 200)];
     let s = style();
-    render_scene(
-        &mut pixels,
-        w,
-        h,
-        &bubbles,
-        &[],
-        None,
-        None,
-        &chrome_window(window_view(), console_home(w, s.size)),
-        &s,
-    );
-    let (panel, cells, labels) = window_surface(&window_view(), w, h);
+    // The surface FIRST (the centered origin the chrome carries must
+    // be the one the paint places the panel at — one geometry law,
+    // two consumers, the same truth).
+    let (panel, _, cells, labels) = window_surface_centered(&window_view(), w, h);
     let (px, py, _pw, _ph) = panel;
+    let mut chrome = chrome_window(window_view(), console_home(w, s.size));
+    chrome.window_origin = (px, py);
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &chrome, &s);
     // The panel's scrim: PURE BLACK (night-masterzen-4, the owner's
     // law: the window is the control center, netral whatever the
     // theme — the old scrim lerped the active color toward black
@@ -461,12 +461,25 @@ fn the_window_paints_its_panel_labels_and_cells() {
     // scene's opacity — a point inside the rounded box, above the
     // first label's ink, so it reads on a clamped short canvas too.
     let scrim = premultiplied(BLACK, s.opacity);
+    // Below the grip row (the header's drag handle paints grey
+    // dashes at the top; the scrim sample reads the panel proper).
+    // The right margin between the content edge and the panel edge:
+    // no row paints there, the scrim owns it (mid-panel height).
     assert_eq!(
-        pixels[((py + 6) * w + px + 16) as usize],
+        pixels[((py + 200) * w + px + _pw - 8) as usize],
         scrim,
         "the panel's scrim paints pure black inside the rounded box"
     );
-    // The title's ink: the 'zenictra' label's plain-text pixels.
+    // The engraved border: the grey rim (night-cybergym-3, the
+    // owner's law — permanent, theme-proof, 2 px out from the
+    // panel).
+    let rim = premultiplied(super::WINDOW_BORDER_GREY, s.opacity);
+    assert_eq!(
+        pixels[((py + 200) * w + px - 1) as usize],
+        rim,
+        "the window's grey border paints outside the panel edge"
+    );
+    // The title's ink: the banner's first label's plain-text pixels.
     let (title, _) = (labels[0].clone(), &labels);
     let (lx, ly, lw, lh) = title.1;
     let ink = premultiplied(LETTER_INK, s.opacity * 0.85);
@@ -688,7 +701,7 @@ fn the_style_cells_carry_the_owners_seven_words() {
     // The ACTIVE one wears the owner's [active] notation.
     let mut view = window_view();
     view.style = crate::settings::ZxqStyle::Orion;
-    let (_, cells, labels) = window_surface(&view, 1920, 1200);
+    let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     let words: Vec<&str> = cells
         .iter()
         .filter(|c| matches!(c.action, SheetAction::SetStyle(_)))
@@ -737,7 +750,7 @@ fn the_engine_cells_carry_the_active_mark() {
     // simple artinya itu udah dipakai").
     let mut view = window_view();
     view.engine = ZxqEngine::LowLatency;
-    let (_, cells, labels) = window_surface(&view, 1920, 1200);
+    let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     let words: Vec<&str> = cells
         .iter()
         .filter(|c| matches!(c.action, SheetAction::SetEngine(_)))
@@ -757,7 +770,7 @@ fn the_steppers_carry_their_operators() {
     // The size lane: size+ size- (the owner's own words), four
     // pixels a click, the label carrying the live count. The fade
     // lane the same, a tenth a click.
-    let (_, cells, labels) = window_surface(&window_view(), 1920, 1200);
+    let (_, _, cells, labels) = window_surface_centered(&window_view(), 1920, 1200);
     let size_words: Vec<&str> = cells
         .iter()
         .filter(|c| matches!(c.action, SheetAction::SizeStep(_)))
@@ -783,7 +796,7 @@ fn the_color_cells_paint_their_swatches() {
     // the color itself, the active one carrying the [active] mark
     // as ink), the typed strip's door, and the slot-freeing
     // remove-color with its dim law (the last slot stays).
-    let (_, cells, _) = window_surface(&window_view(), 1920, 1200);
+    let (_, _, cells, _) = window_surface_centered(&window_view(), 1920, 1200);
     let swatches: Vec<&SheetCell> = cells.iter().filter(|c| c.fill.is_some()).collect();
     assert_eq!(swatches.len(), 2, "one cell per saved slot");
     assert_eq!(
@@ -801,7 +814,7 @@ fn the_color_cells_paint_their_swatches() {
     );
     let mut lone = window_view();
     lone.colors.truncate(1);
-    let (_, cells, _) = window_surface(&lone, 1920, 1200);
+    let (_, _, cells, _) = window_surface_centered(&lone, 1920, 1200);
     let drop = cells
         .iter()
         .find(|c| matches!(c.action, SheetAction::DropColor))
@@ -817,7 +830,7 @@ fn the_session_pills_carry_the_active_mark() {
     let mut view = window_view();
     view.sessions = vec!["my pubg setup 1".to_string(), "my cod setup".to_string()];
     view.active_session = Some("my cod setup".to_string());
-    let (_, cells, labels) = window_surface(&view, 1920, 1200);
+    let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     let session_words: Vec<&str> = cells
         .iter()
         .filter(|c| matches!(c.action, SheetAction::LoadSession(_)))
@@ -835,7 +848,7 @@ fn the_session_pills_carry_the_active_mark() {
     // No active session: the del row dims, the label says live.
     let mut live = view.clone();
     live.active_session = None;
-    let (_, cells, labels) = window_surface(&live, 1920, 1200);
+    let (_, _, cells, labels) = window_surface_centered(&live, 1920, 1200);
     let del = cells
         .iter()
         .find(|c| matches!(c.action, SheetAction::DelSession))
@@ -857,7 +870,7 @@ fn the_canvas_cells_and_their_floor_law() {
     let mut view = window_view();
     view.canvases = vec![crate::settings::DEFAULT_CANVAS, (2560, 1600)];
     view.canvas = (2560, 1600);
-    let (_, cells, labels) = window_surface(&view, 1920, 1200);
+    let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     assert!(
         labels.iter().any(|(w, _)| w == "canvas-screen: 1920x1200"),
         "the label names the LIVE output, not the preset"
@@ -875,7 +888,7 @@ fn the_canvas_cells_and_their_floor_law() {
     assert!(!del.dimmed, "an active custom canvas can drop");
     // The default active: the del dims (the floor law).
     let default_view = window_view();
-    let (_, cells, _) = window_surface(&default_view, 1920, 1200);
+    let (_, _, cells, _) = window_surface_centered(&default_view, 1920, 1200);
     let del = cells
         .iter()
         .find(|c| matches!(c.action, SheetAction::CanvasDrop))
@@ -1250,7 +1263,7 @@ fn the_theme_row_carries_the_six_presets() {
     // the live theme.
     let mut view = window_view();
     view.theme = crate::settings::ZxqTheme::TerminalAmber;
-    let (_, cells, labels) = window_surface(&view, 1920, 1200);
+    let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     let words: Vec<&str> = cells
         .iter()
         .filter(|c| matches!(c.action, SheetAction::SetTheme(_)))
@@ -1274,7 +1287,7 @@ fn the_theme_row_carries_the_six_presets() {
     );
     // The active mark moves with the view's own theme.
     let default_view = window_view();
-    let (_, cells, _) = window_surface(&default_view, 1920, 1200);
+    let (_, _, cells, _) = window_surface_centered(&default_view, 1920, 1200);
     assert!(
         cells.iter().any(|c| c.word == "neon-purple [active]"),
         "the default theme wears the mark on a fresh view"
@@ -1294,11 +1307,20 @@ fn the_window_size_never_moves_with_the_active_marker() {
     // panel rect on the same canvas.
     use crate::settings::{ZxqEngine, ZxqStyle, ZxqTheme};
     let mut view = window_view();
-    let baseline = window_surface(&view, 1920, 1200);
+    let baseline = window_surface_centered(&view, 1920, 1200);
     let base_rect = baseline.0;
-    // The owner's floor, exact: 565 wide, 1060 tall, both even
-    // (the center-half-pixel law).
-    assert_eq!((base_rect.2, base_rect.3), (566, 1060), "the fixed panel");
+    // The owner's floor: 565 wide (even, the center-half-pixel
+    // law), 1060 tall the FLOOR — the content stands two rows
+    // taller since the banner grew its grip and separator
+    // (night-cybergym-3): 1070, never smaller than the floor.
+    assert_eq!(base_rect.2, 566, "the fixed width");
+    assert!(
+        base_rect.3 >= 1060,
+        "the height never sinks below the floor"
+    );
+    // The width NEVER moves; the height may only GROW past the
+    // floor (the owner's law: dynamic resize is fine, sinking below
+    // the fixed size is not).
     for theme in ZxqTheme::ALL {
         view.theme = theme;
         for engine in [
@@ -1309,16 +1331,24 @@ fn the_window_size_never_moves_with_the_active_marker() {
             for style in [ZxqStyle::Hexagon, ZxqStyle::Cut, ZxqStyle::Box] {
                 view.engine = engine;
                 view.style = style;
-                let (rect, _, _) = window_surface(&view, 1920, 1200);
+                let (rect, _, _, _) = window_surface_centered(&view, 1920, 1200);
+                // The owner's law: the WIDTH never moves, the height
+                // never sinks below its standing size (a row wrap may
+                // grow it — dynamic resize is allowed, sinking is not).
                 assert_eq!(
-                    rect, base_rect,
-                    "the {theme:?}/{engine:?}/{style:?} marker moved the window"
+                    (rect.0, rect.2),
+                    (base_rect.0, base_rect.2),
+                    "the {theme:?}/{engine:?}/{style:?} marker moved the window's X or width"
+                );
+                assert!(
+                    rect.3 >= base_rect.3,
+                    "the {theme:?}/{engine:?}/{style:?} marker sank the window's height"
                 );
             }
         }
     }
     // The copyright row stands at its place whatever rides the rows.
-    let (_, _, labels) = baseline;
+    let (_, _, _, labels) = baseline;
     assert!(
         labels.iter().any(|(word, _)| word.contains("(oxyzenQ)")),
         "the copyright line is a label"
@@ -1337,7 +1367,7 @@ fn the_add_custom_cell_dims_when_the_live_size_already_rides_active() {
     // (live 1920x1200, canvas 1920x1200) dims it; a canvas that is
     // not the live size lights it.
     let mut view = window_view();
-    let (_, cells, _) = window_surface(&view, 1920, 1200);
+    let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
     let add = cells
         .iter()
         .find(|c| c.word == "add-custom")
@@ -1349,7 +1379,7 @@ fn the_add_custom_cell_dims_when_the_live_size_already_rides_active() {
     // A canvas that is NOT the live size: the adoption is real, the
     // cell lights.
     view.canvas = (2560, 1440);
-    let (_, cells, _) = window_surface(&view, 1920, 1200);
+    let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
     let add = cells
         .iter()
         .find(|c| c.word == "add-custom")
@@ -1375,8 +1405,8 @@ fn the_edit_battery_row_centers_hit_their_cells() {
     // future geometry drift fails HERE, in the unit suite, before
     // a battery lane ever rides it.
     let view = window_view();
-    let (_, cells, _) = window_surface(&view, 1280, 720);
-    for (x, y, word) in [(490, 128, "setup-float-position"), (434, 221, "save-setup")] {
+    let (_, _, cells, _) = window_surface_centered(&view, 1280, 720);
+    for (x, y, word) in [(490, 190, "setup-float-position"), (434, 283, "save-setup")] {
         let hit = cells.iter().find(|c| {
             let (cx, cy, cw, ch) = c.rect;
             x >= cx && x < cx + cw && y >= cy && y < cy + ch

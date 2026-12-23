@@ -105,6 +105,23 @@ const WHITE: Rgb = Rgb {
     b: 0xFF,
 };
 
+/// The window's engraved border: grey, PERMANENT by design
+/// (night-cybergym-3, the owner's law: "border always permanen pakai
+/// color grey — kalo user ganti theme/custom color ngak ngaruh, by
+/// design disengaja"). A constant, not a style field: no theme and
+/// no custom color can ever reach it.
+const WINDOW_BORDER_GREY: Rgb = Rgb {
+    r: 0x80,
+    g: 0x80,
+    b: 0x80,
+};
+
+/// How far a pressed cell or bubble sinks, px (the premium press
+/// feel, night-cybergym-3: "kalo gue sentuh dia kayak turun sedikit
+/// lalu balik lagi" — the touch moves it down a touch, the release
+/// restores it).
+pub const PRESS_SINK_PX: i32 = 2;
+
 /// The selection ring: green. A single press on a bubble selects it
 /// (the rebind lane's target); the ring is the only indicator, so it
 /// must differ from every other ring the scene paints — the play
@@ -280,10 +297,15 @@ fn paint_console(
 /// does).
 pub type WindowLabel = (String, (i32, i32, i32, i32));
 
-/// The window's whole surface: the panel rect, the interactive
-/// cells, the plain-text labels — the shared build the paint and
-/// the pointer's hit-test both read.
-pub type WindowSurface = ((i32, i32, i32, i32), Vec<SheetCell>, Vec<WindowLabel>);
+/// The window's whole surface: the panel rect, the header's drag
+/// grip, the interactive cells, and the plain-text labels — the
+/// shared build the paint and the pointer's hit-test both read.
+pub type WindowSurface = (
+    (i32, i32, i32, i32),
+    (i32, i32, i32, i32),
+    Vec<SheetCell>,
+    Vec<WindowLabel>,
+);
 
 /// Build the ZXQ-77 window's surface (night-masterzen-3, the
 /// owner's engrave): ONE complete floating panel, CENTERED on the
@@ -293,7 +315,12 @@ pub type WindowSurface = ((i32, i32, i32, i32), Vec<SheetCell>, Vec<WindowLabel>
 /// wrapping within the panel's width. Pure — pinned by the scene
 /// tests; the paint and the pointer's hit-test read the SAME cells
 /// (one geometry law, two consumers, the sheet's own discipline).
-pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurface {
+pub fn window_surface(
+    view: &WindowView,
+    width: i32,
+    height: i32,
+    origin: (i32, i32),
+) -> WindowSurface {
     use crate::settings::{ZxqEngine, ZxqStyle};
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
     // The cell's width from its word — the pill's own law (the box
@@ -303,6 +330,9 @@ pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurfa
     // The lines of the panel: a label paints its plain text (the
     // live value a row names), a row carries its interactive cells.
     enum Line {
+        /// The header's drag grip (the owner's "----------" strip:
+        /// the whole row is the handle that moves the window).
+        Grip,
         Label(String),
         Row(Vec<SheetCell>),
     }
@@ -322,11 +352,17 @@ pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurfa
         .unwrap_or_else(|| "live".to_string());
 
     let mut lines: Vec<Line> = Vec::new();
-    // The title block: the estate's name and its own line.
-    lines.push(Line::Label("zenictra".to_string()));
+    // The banner (night-cybergym-3, the owner's exact lines — the
+    // same three the terminal's `zenictra on` prints): the product
+    // line, the copyright, the rule of 42 dashes. Above it all
+    // stands the GRIP row (the drag handle — the dashes strip the
+    // owner drew: "----------", press it to move the window).
+    lines.push(Line::Grip);
+    lines.push(Line::Label("zenictra, A realtime setup.".to_string()));
     lines.push(Line::Label(
         "Copyright (c) 2026 rezky_nightky (oxyzenQ)".to_string(),
     ));
+    lines.push(Line::Label("-".repeat(42)));
 
     // ── [main] ──
     lines.push(Line::Label("[main]".to_string()));
@@ -526,6 +562,9 @@ pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurfa
     let mut content_w = 280;
     for line in &lines {
         match line {
+            // The grip rides the content floor — a handle, not a
+            // word.
+            Line::Grip => {}
             Line::Label(word) => content_w = content_w.max(label_w(word)),
             Line::Row(cells) => {
                 for c in cells {
@@ -576,20 +615,32 @@ pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurfa
     // height would sit the panel a half-pixel high of center.
     let panel_h = panel_h + (panel_h & 1);
 
-    // CENTERED (the owner's engrave: the window stands at the
-    // canvas's center), clamped on screen with a standing margin.
+    // The ORIGIN is the caller's law (night-cybergym-3, the
+    // drag-by-header ask): the parked place from the config, else
+    // the canvas's CENTER — clamped on screen with a standing
+    // margin, never past the edges.
     let margin = 12;
-    let x = ((width - panel_w) / 2).clamp(margin, (width - panel_w - margin).max(margin));
-    let y = ((height - panel_h) / 2).clamp(margin, (height - panel_h - margin).max(margin));
+    let x = origin
+        .0
+        .clamp(margin, (width - panel_w - margin).max(margin));
+    let y = origin
+        .1
+        .clamp(margin, (height - panel_h - margin).max(margin));
 
-    // The placement pass: labels record their plain-text rects
+    // The placement pass: the grip records its strip rect (the drag
+    // handle's hit zone), the labels record their plain-text rects
     // (the paint reads them; the hit-test never does), the cells
     // carry their rects.
     let mut out: Vec<SheetCell> = Vec::new();
     let mut labels: Vec<(String, (i32, i32, i32, i32))> = Vec::new();
+    let mut grip = (0, 0, 0, 0);
     let mut cy = y + SHEET_PAD;
     for line in &lines {
         match line {
+            Line::Grip => {
+                // The whole first row, content-wide: the handle.
+                grip = (x + SHEET_PAD, cy, content_w, SHEET_ROW_H);
+            }
             Line::Label(word) => {
                 labels.push((
                     word.clone(),
@@ -613,7 +664,49 @@ pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurfa
         }
         cy += SHEET_ROW_H + SHEET_GAP;
     }
-    ((x, y, panel_w, panel_h), out, labels)
+    ((x, y, panel_w, panel_h), grip, out, labels)
+}
+
+/// The window's default origin (night-cybergym-3, the
+/// drag-by-header law): the config's PARKED place clamped on screen,
+/// else the canvas's CENTER — the same standing margin the surface's
+/// own clamp carries. Pure — the tests pin both halves.
+pub fn window_origin(
+    parked: Option<(i32, i32)>,
+    width: i32,
+    height: i32,
+    panel_w: i32,
+    panel_h: i32,
+) -> (i32, i32) {
+    let margin = 12;
+    let clamp = |(x, y): (i32, i32)| {
+        (
+            x.clamp(margin, (width - panel_w - margin).max(margin)),
+            y.clamp(margin, (height - panel_h - margin).max(margin)),
+        )
+    };
+    parked
+        .map(clamp)
+        .unwrap_or_else(|| clamp(((width - panel_w) / 2, (height - panel_h) / 2)))
+}
+
+/// The grip's own dashes word (the owner's "----------"): as many
+/// as the content floor carries, one glyph-column of gap between
+/// them — the paint centers it like any word.
+pub fn grip_word(content_w: i32, scale: i32) -> String {
+    let per_dash = 6 * scale; // one glyph plus its gap column
+    let dashes = (content_w / per_dash).max(3) as usize;
+    "-".repeat(dashes)
+}
+
+/// The centered build (the tests' seam and the first-open's shape
+/// before a park): the surface at the canvas's center, the same
+/// clamp the origin law carries.
+pub fn window_surface_centered(view: &WindowView, width: i32, height: i32) -> WindowSurface {
+    let probe = window_surface(view, width, height, (0, 0));
+    let (panel_w, panel_h) = (probe.0.2, probe.0.3);
+    let origin = window_origin(None, width, height, panel_w, panel_h);
+    window_surface(view, width, height, origin)
 }
 
 /// The next free key for the window's add-bubble lane
@@ -776,7 +869,27 @@ fn paint_word(
 /// apply renders dimmed: the eye sees what the click would do).
 fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, style: &SceneStyle) {
     let Some(view) = &chrome.window else { return };
-    let (panel, cells, labels) = window_surface(view, width, height);
+    let (panel, grip, cells, labels) = window_surface(view, width, height, chrome.window_origin);
+    // The engraved border (night-cybergym-3, the owner's law): a
+    // grey rim, 2 px, rounded with the panel's own craft — painted
+    // from a CONSTANT, so no theme and no custom color can touch it
+    // (by design, disengaja). The rim rides under the panel: a
+    // slightly larger grey box, the black panel over its center.
+    let (bx, by, bw, bh) = panel;
+    let mut rim_style = *style;
+    rim_style.gradient_start = WINDOW_BORDER_GREY;
+    rim_style.gradient_end = WINDOW_BORDER_GREY;
+    paint_word_box(
+        pixels,
+        width,
+        height,
+        (bx - 2, by - 2, bw + 4, bh + 4),
+        "",
+        3,
+        style.opacity,
+        &rim_style,
+        16.0,
+    );
     // The panel box: the PURE BLACK scrim (night-masterzen-4, the
     // owner's law: "background floating window keep netral
     // blur/solid gradient pure black, to avoid conflict colors" —
@@ -802,6 +915,27 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
         14.0,
     );
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
+    // The grip (night-cybergym-3, the drag-by-header law): the
+    // dashes strip the owner drew ("----------"), painted dim grey
+    // — a handle reads as furniture, not as a button.
+    {
+        let (gx, gy, gw, gh) = grip;
+        let word = grip_word(gw, 2);
+        let mut grip_style = *style;
+        grip_style.gradient_start = WINDOW_BORDER_GREY;
+        grip_style.gradient_end = WINDOW_BORDER_GREY;
+        paint_word_box(
+            pixels,
+            width,
+            height,
+            (gx, gy, gw, gh),
+            &word,
+            2,
+            style.opacity * 0.7,
+            &grip_style,
+            6.0,
+        );
+    }
     // The labels: plain text, the letter's own ink, riding the
     // panel's scrim (a touch dimmer than the cells — the labels
     // name, the cells act).
@@ -822,6 +956,14 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
         } else {
             style.opacity
         };
+        // The press sink (night-cybergym-3, the premium touch): the
+        // pressed cell paints two rows lower — "turun sedikit, lalu
+        // balik lagi". The rect itself never moves (the hit-test
+        // stays honest); only the ink sinks.
+        let mut rect = cell.rect;
+        if chrome.window_press == Some(cell.rect) {
+            rect.1 += PRESS_SINK_PX;
+        }
         if let Some(color) = cell.fill {
             // A swatch: the fill IS the saved color (a flat pair,
             // the pill's gradient pinned at the slot's own value).
@@ -841,7 +983,7 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
                 pixels,
                 width,
                 height,
-                cell.rect,
+                rect,
                 "",
                 pill_scale,
                 alpha,
@@ -852,7 +994,7 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
                 // The active mark: a white dot at the swatch's
                 // center (6 px, inside the box — the eye reads the
                 // mark, the rect keeps its own pixels).
-                let (x, y, w, h) = cell.rect;
+                let (x, y, w, h) = rect;
                 let dot = 6;
                 let dx = x + (w - dot) / 2;
                 let dy = y + (h - dot) / 2;
@@ -877,11 +1019,11 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
             dim_style.gradient_start = BLACK;
             dim_style.gradient_end = BLACK;
             paint_word_box(
-                pixels, width, height, cell.rect, &cell.word, pill_scale, alpha, &dim_style, 10.0,
+                pixels, width, height, rect, &cell.word, pill_scale, alpha, &dim_style, 10.0,
             );
         } else {
             paint_word_box(
-                pixels, width, height, cell.rect, &cell.word, pill_scale, alpha, style, 10.0,
+                pixels, width, height, rect, &cell.word, pill_scale, alpha, style, 10.0,
             );
         }
     }
@@ -1050,6 +1192,14 @@ fn paint_bubble(
     let ring_w = (size / 12).max(2) as f64;
     let is_pressed = pressed.contains(&bubble.key);
     let is_grabbed = grabbed == Some(bubble.key);
+    // The press sink (night-cybergym-3, the premium touch — the
+    // owner's ask: "kalo gue click keyboard a di bubble dengan icon
+    // a dia ada efek click"): the pressed bubble's ink paints a
+    // couple of rows lower and returns on the keyup, beside the
+    // long-standing brighten. The bubble's PLACE never moves (the
+    // hit-test and the touch center stay honest) — only the paint
+    // sinks.
+    let sink = i32::from(is_pressed) * PRESS_SINK_PX;
 
     // The palette: the vertical gradient walk (start at the top,
     // end at the bottom), brightened under the key's press, with the
@@ -1077,17 +1227,18 @@ fn paint_bubble(
     let glyph_w = font::GLYPH_W as i32 * glyph_scale;
     let glyph_h = font::GLYPH_H as i32 * glyph_scale;
 
-    // The bounding box, clipped to the buffer.
+    // The bounding box, clipped to the buffer (the sink shifts the
+    // PAINT, so the box sinks with it).
     let x0 = bubble.x.clamp(0, width);
     let x1 = (bubble.x + size).clamp(0, width);
-    let y0 = bubble.y.clamp(0, height);
-    let y1 = (bubble.y + size).clamp(0, height);
+    let y0 = (bubble.y + sink).clamp(0, height);
+    let y1 = (bubble.y + sink + size).clamp(0, height);
 
     for py in y0..y1 {
         for px in x0..x1 {
             // The pixel's position in the bubble's own frame.
             let lx = px - bubble.x;
-            let ly = py - bubble.y;
+            let ly = py - bubble.y - sink;
             let dx = f64::from(lx) + 0.5 - center;
             let dy = f64::from(ly) + 0.5 - center;
             // The shape engine: one SDF serves every style — inside
@@ -1826,6 +1977,14 @@ pub struct Chrome {
     /// window stands open — the live values its labels and cells
     /// paint, the whole set-master estate in one panel.
     pub window: Option<WindowView>,
+    /// The window's live origin (night-cybergym-3, the
+    /// drag-by-header law): the parked place, else the canvas's
+    /// center — the grip row moves it, the release parks it.
+    pub window_origin: (i32, i32),
+    /// The window's pressed cell (night-cybergym-3, the premium
+    /// touch): the cell under the pointer's current press — it
+    /// paints two rows sunk, restoring on the release.
+    pub window_press: Option<(i32, i32, i32, i32)>,
 }
 
 /// The console's click floor, in pointer pixels
@@ -1855,6 +2014,24 @@ pub struct ConsoleCarry {
     /// True once the pointer left the click floor: this stroke is a
     /// drag, not a click.
     pub dragging: bool,
+}
+
+/// The set-master window's live drag (night-cybergym-3, the
+/// drag-by-header law): the grip's grab offset and the panel's own
+/// size (the clamp on screen needs it while mid-air). The carry
+/// exists only while the button is held — the release ALWAYS parks
+/// the window where it stands (the same law a console carry and a
+/// bubble carry ride).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WindowCarry {
+    /// The grab offset, X (pointer minus the panel's top-left).
+    pub offset_x: i32,
+    /// The grab offset, Y.
+    pub offset_y: i32,
+    /// The panel's width (the follow's clamp).
+    pub panel_w: i32,
+    /// The panel's height (the follow's clamp).
+    pub panel_h: i32,
 }
 
 /// True once the pointer left the press point's neighborhood — the
@@ -2264,6 +2441,13 @@ impl Scene {
         self.state.console_drop.take()
     }
 
+    /// The parked set-master window's config write (night-cybergym-3,
+    /// the drag-by-header law): the same lane a console drop rides —
+    /// one park, one save, one banner.
+    pub fn take_window_drop(&mut self) -> Option<(i32, i32)> {
+        self.state.window_drop.take()
+    }
+
     /// Settle a carry without dropping it elsewhere: the carried
     /// bubble parks exactly where it stands and its place joins the
     /// drops queue (the edit-exit settle lane — the owner's save law).
@@ -2595,6 +2779,22 @@ struct SceneState {
     /// The parked console's config write, queued for the player
     /// exactly like a bubble's drop.
     console_drop: Option<(i32, i32)>,
+    /// The set-master window's live origin (night-cybergym-3): the
+    /// dragged-or-parked top-left; None while it never moved (the
+    /// parked-from-config or centered derivation answers then).
+    window_pos: Option<(i32, i32)>,
+    /// The config's parked window place, verbatim (the live
+    /// origin's first-open seed).
+    window_from_config: Option<(i32, i32)>,
+    /// The set-master window's live drag — see [`WindowCarry`]. The
+    /// carry exists only while the button is held.
+    window_carry: Option<WindowCarry>,
+    /// The parked window's config write, queued for the player
+    /// exactly like a console drop.
+    window_drop: Option<(i32, i32)>,
+    /// The window's pressed cell (the premium touch's state — the
+    /// paint reads it, the release clears it).
+    window_press: Option<(i32, i32, i32, i32)>,
 }
 
 /// One play-mode pointer replay (night-masterzen-1): the pass-through
@@ -3073,6 +3273,93 @@ impl SceneState {
         }
     }
 
+    /// The window's live view (the repaint and the hit-test build
+    /// the same truth — one law, two consumers).
+    fn window_view(&self) -> WindowView {
+        WindowView {
+            style: self.settings.style,
+            size_px: self.settings.size_px,
+            opacity: self.settings.opacity,
+            engine: self.settings.engine,
+            theme: self.settings.theme,
+            color: self.settings.color,
+            colors: self.settings.colors.clone(),
+            sessions: self
+                .settings
+                .sessions
+                .iter()
+                .map(|s| s.name.clone())
+                .collect(),
+            active_session: self.active_session.clone(),
+            bubbles: self.bubbles.len(),
+            canvases: self.settings.canvases.clone(),
+            canvas: self.settings.canvas,
+            live: (self.width, self.height),
+        }
+    }
+
+    /// The window's live origin (night-cybergym-3): the dragged
+    /// place, else the config's parked place, else the canvas's
+    /// center — measured from a throwaway build (the surface is a
+    /// pure function; the measure costs nothing). Cached: the first
+    /// answer stands until a drag moves it or a park writes it.
+    fn window_origin_live(&mut self) -> (i32, i32) {
+        if let Some(pos) = self.window_pos {
+            return pos;
+        }
+        let view = self.window_view();
+        let (panel, _, _, _) = window_surface(&view, self.width, self.height, (0, 0));
+        let origin = window_origin(
+            self.window_from_config,
+            self.width,
+            self.height,
+            panel.2,
+            panel.3,
+        );
+        self.window_pos = Some(origin);
+        origin
+    }
+
+    /// The window carry's follow (night-cybergym-3): every motion
+    /// while the button is held moves the window by the grab
+    /// offset, clamped to the output — the same grab law a console
+    /// and a carried bubble ride. The release ALWAYS parks it.
+    fn window_follow(&mut self) {
+        let Some(carry) = self.window_carry else {
+            return;
+        };
+        let Some((px, py)) = self.pointer else {
+            return;
+        };
+        let margin = 12;
+        let x = (px as i32 - carry.offset_x)
+            .clamp(margin, (self.width - carry.panel_w - margin).max(margin));
+        let y = (py as i32 - carry.offset_y)
+            .clamp(margin, (self.height - carry.panel_h - margin).max(margin));
+        self.window_pos = Some((x, y));
+        if self.repaint().is_err() {
+            self.closed = true;
+        }
+    }
+
+    /// The window carry's settle: the release parks the window
+    /// exactly where it stands and queues the config write (the
+    /// same one-save lane a console park rides). The window STAYS
+    /// OPEN — the grip is a handle, not a resolver.
+    fn settle_window(&mut self) {
+        self.window_carry = None;
+        self.window_press = None;
+        if let Some(pos) = self.window_pos {
+            self.window_drop = Some(pos);
+        }
+        if self.apply_input_region().is_err() {
+            self.closed = true;
+        }
+        if self.repaint().is_err() {
+            self.closed = true;
+        }
+    }
+
     /// The console carry's settle (night-masterzen-3): the release
     /// ALWAYS resolves the stroke — a DRAG parks the console at its
     /// live place and queues the config write (exactly a bubble's
@@ -3219,6 +3506,14 @@ impl SceneState {
             console_set: false,
             console_carry: None,
             console_drop: None,
+            // The window's live origin waits for its first open (the
+            // parked place, else the center — measured then); the
+            // drag-by-header lane moves it from there.
+            window_pos: None,
+            window_from_config: config.window,
+            window_carry: None,
+            window_drop: None,
+            window_press: None,
         })
     }
 
@@ -3257,6 +3552,7 @@ impl SceneState {
     /// The pointer dispatch is infallible, so failures close the
     /// scene the way every other lane does.
     fn chrome_changed(&mut self) {
+        self.window_press = None;
         if self.apply_input_region().is_err() {
             self.closed = true;
         }
@@ -3274,6 +3570,13 @@ impl SceneState {
             return Ok(());
         }
         self.ensure_buffer()?;
+        // The window's live origin resolves BEFORE the mapping
+        // borrow (the measure may cache — a &mut self step).
+        let window_origin = if self.menu == MenuState::Window {
+            self.window_origin_live()
+        } else {
+            (0, 0)
+        };
         {
             let mapping = self.mapping.as_ref().ok_or_else(|| {
                 BubbleError::Disconnected(
@@ -3298,6 +3601,8 @@ impl SceneState {
             let chrome = Chrome {
                 menu: self.menu,
                 console: self.console,
+                window_origin,
+                window_press: self.window_press,
                 entry: self.entry.clone(),
                 // The window's own view: Some only while it stands
                 // open — the live values the labels and cells paint,
@@ -3579,6 +3884,8 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                     state.carry_follow();
                 } else if state.console_carry.is_some() {
                     state.console_follow();
+                } else if state.window_carry.is_some() {
+                    state.window_follow();
                 }
             }
             wl_pointer::Event::Button {
@@ -3716,42 +4023,72 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                         // paint and the hit-test read the same truth),
                         // the cells route by ACTION (the dispatcher
                         // never reads an index — the panel's geometry
-                        // may wrap).
-                        let view = WindowView {
-                            style: state.settings.style,
-                            size_px: state.settings.size_px,
-                            opacity: state.settings.opacity,
-                            engine: state.settings.engine,
-                            theme: state.settings.theme,
-                            color: state.settings.color,
-                            colors: state.settings.colors.clone(),
-                            sessions: state
-                                .settings
-                                .sessions
-                                .iter()
-                                .map(|s| s.name.clone())
-                                .collect(),
-                            active_session: state.active_session.clone(),
-                            bubbles: state.bubbles.len(),
-                            canvases: state.settings.canvases.clone(),
-                            canvas: state.settings.canvas,
-                            live: (state.width, state.height),
-                        };
-                        let (_, cells, _) = window_surface(&view, state.width, state.height);
+                        // may wrap). night-cybergym-3 adds the header
+                        // GRIP: a press there drags the window (the
+                        // release parks it), and a press on a cell
+                        // records the premium press sink beside its
+                        // realtime action.
+                        let release = matches!(
+                            button_state,
+                            wayland_client::WEnum::Value(wl_pointer::ButtonState::Released)
+                        );
+                        if release && (state.window_carry.is_some() || state.window_press.is_some())
+                        {
+                            // The release settles the drag or restores
+                            // the pressed cell (the window stays open —
+                            // the grip is a handle, the cell already
+                            // acted on the press).
+                            if state.window_carry.is_some() {
+                                state.settle_window();
+                            } else {
+                                state.window_press = None;
+                                state.chrome_changed();
+                            }
+                            return;
+                        }
+                        if release {
+                            return;
+                        }
+                        let view = state.window_view();
+                        let origin = state.window_origin_live();
+                        let (panel, grip, cells, _) =
+                            window_surface(&view, state.width, state.height, origin);
+                        let press = matches!(
+                            button_state,
+                            wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)
+                        );
+                        if press && in_rect(px, py, grip) {
+                            // The header grip: the drag starts (the
+                            // grab offset and the panel's own size —
+                            // the clamp's other half).
+                            state.window_carry = Some(WindowCarry {
+                                offset_x: px - panel.0,
+                                offset_y: py - panel.1,
+                                panel_w: panel.2,
+                                panel_h: panel.3,
+                            });
+                            state.chrome_changed();
+                            return;
+                        }
                         let hit = cells.iter().position(|c| in_rect(px, py, c.rect));
                         match hit {
                             Some(i) => {
-                                // The cell's own action — realtime, the
-                                // window stays open across its own rows
-                                // (the tuning law; the rows that resolve
+                                // The premium touch: the pressed cell
+                                // sinks (the paint reads the rect; the
+                                // release restores it), then the cell's
+                                // own action — realtime, the window
+                                // stays open across its own rows (the
+                                // tuning law; the rows that resolve
                                 // resolve themselves: SetupFloat, the
                                 // strips, CloseWindow, TurnOff).
+                                state.window_press = Some(cells[i].rect);
                                 state.window_cell_action(cells[i].action.clone());
                             }
                             None => {
                                 // An off-cell click closes the window
                                 // (the modal's law: every click
                                 // resolves it).
+                                state.window_press = None;
                                 state.menu = MenuState::Closed;
                             }
                         }
@@ -3946,7 +4283,9 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
             // compositor keeps delivering to the surface that saw
             // the press anyway.
             wl_pointer::Event::Leave { .. }
-                if state.carry.is_none() && state.console_carry.is_none() =>
+                if state.carry.is_none()
+                    && state.console_carry.is_none()
+                    && state.window_carry.is_none() =>
             {
                 state.pointer = None;
             }
@@ -4097,6 +4436,8 @@ pub(crate) mod testkit {
             console,
             entry: None,
             window: None,
+            window_origin: (0, 0),
+            window_press: None,
         }
     }
 
@@ -4146,6 +4487,8 @@ pub(crate) mod testkit {
             console,
             entry: None,
             window: Some(view),
+            window_origin: (0, 0),
+            window_press: None,
         }
     }
 
@@ -4159,6 +4502,8 @@ pub(crate) mod testkit {
             console,
             entry: Some(entry),
             window: None,
+            window_origin: (0, 0),
+            window_press: None,
         }
     }
 

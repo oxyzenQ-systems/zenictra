@@ -1122,6 +1122,13 @@ pub fn unified_toml(config: &Config, settings: &Settings) -> String {
         out.push_str(&format!("console_x = {x}\n"));
         out.push_str(&format!("console_y = {y}\n"));
     }
+    // The window's parked place (night-cybergym-3, the
+    // drag-by-header law): the same lean law — the center is the
+    // silent default.
+    if let Some((x, y)) = config.window {
+        out.push_str(&format!("window_x = {x}\n"));
+        out.push_str(&format!("window_y = {y}\n"));
+    }
     out.push_str(&crate::config::bubbles_body(config));
     out.push('\n');
     out.push_str(&settings.settings_body());

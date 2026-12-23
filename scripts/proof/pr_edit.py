@@ -206,8 +206,8 @@ RING_CLICK_PX = (500, 581)
 # pad) — the constants below are the CELL CENTERS, not the panel's.
 CONSOLE_CENTER = (1244, 36)
 WINDOW_REGION = (357, 12, 923, 708)
-WINDOW_SETUP_ROW_CENTER = (490, 128)
-WINDOW_SAVE_ROW_CENTER = (434, 221)
+WINDOW_SETUP_ROW_CENTER = (490, 190)
+WINDOW_SAVE_ROW_CENTER = (434, 283)
 # The movable console (night-masterzen-3): the drag target parks it
 # at (640, 40) — the center the drag ends on, the region it paints
 # into; the window stays CENTERED wherever the console parks.

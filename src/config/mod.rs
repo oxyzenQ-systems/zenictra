@@ -310,12 +310,17 @@ pub struct Bubble {
 /// parked place (night-masterzen-3: the console is movable
 /// chrome — dragged in the edit mode, persisted here like any
 /// bubble's drop); `None` means the file never placed it and the
-/// scene parks it in the reserved top-right corner.
+/// scene parks it in the reserved top-right corner. `window`
+/// carries the set-master WINDOW's parked place (night-cybergym-3,
+/// the drag-by-header law — the grip row parks it, the same
+/// one-save lane); `None` means the window stands at the canvas's
+/// center.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Config {
     pub global: GlobalStyle,
     pub bubbles: Vec<Bubble>,
     pub console: Option<(i32, i32)>,
+    pub window: Option<(i32, i32)>,
     /// night-cybergym-3: how many retired `mode` lines the loaded
     /// file still carries — the load lane's warning fuel (the
     /// writer never emits the line; the field is never serialized).
@@ -431,14 +436,17 @@ impl Config {
 
         // The set-master console's parked place (night-masterzen-3):
         // the console is movable chrome — one pair of keys under
-        // [global].
-        // Half a pair is a refusal (an honest config mistake); a
-        // missing pair is the default (the reserved top-right
-        // corner). No parse-time bounds check: the screen size is
-        // the scene's knowledge, not the file's — the scene clamps
-        // on the configure.
+        // [global]. The set-master WINDOW's parked place
+        // (night-cybergym-3): the grip row parks it, the same
+        // pair law. Half a pair is a refusal (an honest config
+        // mistake); a missing pair is the default (the corner for
+        // the console, the center for the window). No parse-time
+        // bounds check: the screen size is the scene's knowledge,
+        // not the file's — the scene clamps on the configure.
         let mut console_x: Option<i32> = None;
         let mut console_y: Option<i32> = None;
+        let mut window_x: Option<i32> = None;
+        let mut window_y: Option<i32> = None;
 
         // The bubble list: [[bubbles]] opens one entry; its fields
         // accumulate until the next header (or EOF) closes it.
@@ -595,12 +603,25 @@ impl Config {
                             err(line_no, "console_y does not fit a screen — absurd value")
                         })?);
                     }
+                    "window_x" => {
+                        let v = expect_int(value_text, line_no)?;
+                        window_x = Some(i32::try_from(v).map_err(|_| {
+                            err(line_no, "window_x does not fit a screen — absurd value")
+                        })?);
+                    }
+                    "window_y" => {
+                        let v = expect_int(value_text, line_no)?;
+                        window_y = Some(i32::try_from(v).map_err(|_| {
+                            err(line_no, "window_y does not fit a screen — absurd value")
+                        })?);
+                    }
                     other => {
                         return Err(err(
                             line_no,
                             &format!(
                                 "`{other}` — [global] names opacity, gradient_start, \
-                                 gradient_end, size_px, console_x, console_y"
+                                 gradient_end, size_px, console_x, console_y, window_x, \
+                                 window_y"
                             ),
                         ));
                     }
@@ -702,10 +723,29 @@ impl Config {
                 ));
             }
         };
+        let window = match (window_x, window_y) {
+            (Some(x), Some(y)) => Some((x, y)),
+            (None, None) => None,
+            (Some(_), None) => {
+                return Err(ConfigError::Validate(
+                    "window_x without window_y — the window's place is a pair, give \
+                     both (or neither, for the center)"
+                        .to_string(),
+                ));
+            }
+            (None, Some(_)) => {
+                return Err(ConfigError::Validate(
+                    "window_y without window_x — the window's place is a pair, give \
+                     both (or neither, for the center)"
+                        .to_string(),
+                ));
+            }
+        };
         let config = Self {
             global,
             bubbles,
             console,
+            window,
             retired_mode_lines,
         };
         config.validate()?;
@@ -807,6 +847,13 @@ impl Config {
         if let Some((x, y)) = self.console {
             out.push_str(&format!("console_x = {x}\n"));
             out.push_str(&format!("console_y = {y}\n"));
+        }
+        // The window's parked place (night-cybergym-3, the
+        // drag-by-header law): the same lean law — the center is the
+        // silent default.
+        if let Some((x, y)) = self.window {
+            out.push_str(&format!("window_x = {x}\n"));
+            out.push_str(&format!("window_y = {y}\n"));
         }
         out.push_str(&bubbles_body(self));
         out
@@ -938,6 +985,9 @@ impl Config {
             // The console parks in the reserved top-right corner
             // until the owner drags it (night-masterzen-3).
             console: None,
+            // The window stands at the canvas's center until the
+            // owner drags its header grip (night-cybergym-3).
+            window: None,
             // A planted default carries no retired mode lines.
             retired_mode_lines: 0,
             bubbles: vec![
@@ -1033,6 +1083,14 @@ impl Config {
     /// drop is exactly one save, the same lane a bubble drop rides).
     pub fn set_console(&mut self, x: i32, y: i32) {
         self.console = Some((x, y));
+    }
+
+    /// Park the set-master window and remember it — the header
+    /// grip's drop write (night-cybergym-3, the drag-by-header law).
+    /// The caller saves (a window park is exactly one save, the same
+    /// lane a console drop rides).
+    pub fn set_window(&mut self, x: i32, y: i32) {
+        self.window = Some((x, y));
     }
 
     /// Add one bubble (the add lane, the deferred lanes gone live:
