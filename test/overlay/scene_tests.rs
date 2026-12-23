@@ -419,11 +419,12 @@ fn the_window_paints_its_panel_labels_and_cells() {
     // darkened pixel where the canvas was black), the title's ink,
     // and a cell's word-ink all land in the buffer — at the owner's
     // own canvas size for the native lanes, the miri-sized canvas
-    // for the interpreted twin (the panel CLAMPS to a short canvas —
+    // for the interpreted twin (the compactness law: a fraction of
+    // the interpreted cost; the panel CLAMPS to a short canvas —
     // the scrim and the title stay the proof there; the tall-panel
     // cells are the native lanes' own).
     #[cfg(miri)]
-    let (w, h) = (480, 320);
+    let (w, h) = (240, 160);
     #[cfg(not(miri))]
     let (w, h) = (1920, 1200);
     let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
@@ -441,7 +442,7 @@ fn the_window_paints_its_panel_labels_and_cells() {
         &s,
     );
     let (panel, cells, labels) = window_surface(&window_view(), w, h);
-    let (px, py, pw, ph) = panel;
+    let (px, py, _pw, _ph) = panel;
     // The panel's scrim: the darkened fill near the panel's top
     // edge (the active gradient lerped deep toward black,
     // premultiplied at the scene's opacity) — a point inside the
@@ -457,9 +458,9 @@ fn the_window_paints_its_panel_labels_and_cells() {
         s.opacity,
     );
     assert_eq!(
-        pixels[((py + 8) * w + px + pw - 6) as usize],
+        pixels[((py + 8) * w + px + 16) as usize],
         scrim,
-        "the panel's scrim paints inside the rounded box"
+        "the panel's scrim paints inside the rounded box (top-left interior)"
     );
     // The title's ink: the 'zenictra' label's plain-text pixels.
     let (title, _) = (labels[0].clone(), &labels);
@@ -475,7 +476,6 @@ fn the_window_paints_its_panel_labels_and_cells() {
     );
     #[cfg(not(miri))]
     {
-        let _ = ph;
         // A cell's word-ink: the close row's own word.
         let close = cells.iter().find(|c| c.word == "close").unwrap();
         let (cx, cy, cw, ch) = close.rect;
