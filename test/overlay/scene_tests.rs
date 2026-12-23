@@ -1327,3 +1327,32 @@ fn the_add_custom_cell_dims_when_the_live_size_already_rides_active() {
         "a canvas away from the live size lights the adoption"
     );
 }
+
+#[test]
+fn the_edit_battery_row_centers_hit_their_cells() {
+    // night-cybergym-3, the b2eaa1a lesson: the proof battery
+    // (pr_edit.py) clicks FIXED pixels for the window's
+    // setup-float-position and save-setup cells, and the
+    // fixed-window law moved the panel (418 wide at x=431 became
+    // 566 at x=357 on this 1280x720 canvas) — the save click
+    // missed its cell by seven pixels and the battery's tail rows
+    // never ran. Worse, the commit that moved the panel read
+    // green: its CI run was CANCELLED by the next push, and
+    // 'no failure' was mistaken for green. This row pins the
+    // battery's two click centers to the REAL cells, so any
+    // future geometry drift fails HERE, in the unit suite, before
+    // a battery lane ever rides it.
+    let view = window_view();
+    let (_, cells, _) = window_surface(&view, 1280, 720);
+    for (x, y, word) in [(490, 128, "setup-float-position"), (434, 221, "save-setup")] {
+        let hit = cells.iter().find(|c| {
+            let (cx, cy, cw, ch) = c.rect;
+            x >= cx && x < cx + cw && y >= cy && y < cy + ch
+        });
+        assert_eq!(
+            hit.map(|c| c.word.as_str()),
+            Some(word),
+            "the battery click at ({x}, {y}) must land in the {word} cell"
+        );
+    }
+}
