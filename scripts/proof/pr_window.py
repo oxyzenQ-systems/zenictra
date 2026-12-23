@@ -452,12 +452,36 @@ def _battery_with_session(
 
         try:
             _latency_rows(ledger, reader)
-            _scene_rows(
-                ledger, binary, handover_user, runtime_dir, display, shots, reader
-            )
-            _window_rows(
-                ledger, handover_user, runtime_dir, display, shots, reader, config_dir
-            )
+            # ONE seat pointer for the whole session (pr_edit's own
+            # shape): the scene rows and the window rows share the
+            # pointer the seat already knows — a SECOND pointer opened
+            # after the first closed is a seat-capability flap no
+            # battery had ever exercised, and the window row's first
+            # live run went silent exactly there (events delivered to
+            # a seat that had stopped and restarted its pointer
+            # capability mid-session). One pointer, one capability,
+            # the whole lane.
+            pointer = SeatPointer(runtime_dir, display, *OUTPUT_PX)
+            try:
+                pointer.open()
+            except SeatPointerError as exc:
+                ledger.fail_row(
+                    "the battery's seat pointer binds",
+                    f"the seat pointer never opened: {exc}",
+                )
+                return
+            # The bind settle (pr_edit's POINTER_BIND_S law): the
+            # player binds its wl_pointer only when the seat announces
+            # the pointer capability THIS pointer raises.
+            time.sleep(POINTER_BIND_S)
+            try:
+                _scene_rows(ledger, handover_user, runtime_dir, display, shots, reader, pointer)
+                _window_rows(
+                    ledger, handover_user, runtime_dir, display, shots, reader, config_dir,
+                    pointer
+                )
+            finally:
+                pointer.close()
             _burst_rows(ledger, reader)
             _off_rows(ledger, binary, handover_user, reader, player)
             _sigint_rows(ledger, binary, handover_user, runtime_dir, display, config_dir)
@@ -539,12 +563,12 @@ def _toggle_edit(
 
 def _scene_rows(
     ledger: Ledger,
-    binary: str,
     handover_user: str,
     runtime_dir: str,
     display: str,
     shots: str,
     reader: "_PlayerReader",
+    pointer: SeatPointer,
 ) -> None:
     with Step(ledger, "the scene renders — pixel facts"):
         shot_base = os.path.join(shots, "base.png")
@@ -629,48 +653,32 @@ def _scene_rows(
 
         # Row 3: the ring gesture flips the edit mode — the ring
         # repaints, and the gesture again restores the play frame
-        # exactly. The seat pointer opens for the gesture lane (the
-        # terminal verb is retired, night-masterzen-1: the overlay's
-        # own lanes are the mode's only entries).
-        pointer = SeatPointer(runtime_dir, display, *OUTPUT_PX)
-        try:
-            pointer.open()
-        except SeatPointerError as exc:
+        # exactly. The gesture rides the session's ONE shared
+        # pointer (the terminal verb is retired, night-masterzen-1:
+        # the overlay's own lanes are the mode's only entries; the
+        # bind settle already rode the battery's open).
+        if not _toggle_edit(reader, pointer):
             ledger.fail_row(
                 "the ring gesture flips the edit mode",
-                f"the seat pointer never opened: {exc}",
+                "the [set] marker never arrived on the gesture lane",
             )
             return
-        # The bind settle (pr_edit's POINTER_BIND_S law): the player
-        # binds its wl_pointer only when the seat announces the
-        # pointer capability THIS pointer raises — the bind is its
-        # round trips long, and the gesture needs it landed.
-        time.sleep(POINTER_BIND_S)
-        try:
-            if not _toggle_edit(reader, pointer):
-                ledger.fail_row(
-                    "the ring gesture flips the edit mode",
-                    "the [set] marker never arrived on the gesture lane",
-                )
-                return
-            if not _grim(handover_user, runtime_dir, display, shot_edit):
-                ledger.fail_row(
-                    "the ring gesture flips the edit mode", "grim failed on the edit shot"
-                )
-                return
-            if not _toggle_edit(reader, pointer):
-                ledger.fail_row(
-                    "the ring gesture flips the edit mode",
-                    "the [play] marker never arrived on the gesture lane",
-                )
-                return
-            if not _grim(handover_user, runtime_dir, display, shot_play2):
-                ledger.fail_row(
-                    "the ring gesture flips the edit mode", "grim failed on the play shot"
-                )
-                return
-        finally:
-            pointer.close()
+        if not _grim(handover_user, runtime_dir, display, shot_edit):
+            ledger.fail_row(
+                "the ring gesture flips the edit mode", "grim failed on the edit shot"
+            )
+            return
+        if not _toggle_edit(reader, pointer):
+            ledger.fail_row(
+                "the ring gesture flips the edit mode",
+                "the [play] marker never arrived on the gesture lane",
+            )
+            return
+        if not _grim(handover_user, runtime_dir, display, shot_play2):
+            ledger.fail_row(
+                "the ring gesture flips the edit mode", "grim failed on the play shot"
+            )
+            return
         _, _, _, edit_rows = read_png(shot_edit)
         _, _, _, play2_rows = read_png(shot_play2)
         edited = diff_region(base_rows, edit_rows, A_REGION)
@@ -697,6 +705,7 @@ def _window_rows(
     shots: str,
     reader: "_PlayerReader",
     config_dir: str,
+    pointer: SeatPointer,
 ) -> None:
     """night-cybergym-3, the drag-by-header park, end to end: the
     [Q] console's click opens the window, the header GRIP drags it,
@@ -704,15 +713,25 @@ def _window_rows(
     names the place and the config file carries it (the player once
     never drained the park queue: the window dragged live and
     returned to the center on the next `on` — the exact half-wired
-    gap this row exists to kill). The row closes the window before
-    it returns so the burst rows ride a clean play scene."""
+    gap this row exists to kill; the grip's release was dead code
+    the same row caught live). The row closes the window before it
+    returns so the burst rows ride a clean play scene.
+
+    The paint-sync law (pr_edit's round-2 catch, carried here): a
+    press on a pixel that was click-through BEFORE the window opened
+    is interactive only once the modal region's commit lands at the
+    compositor — the PAINT is the sync (a human sees the window
+    before dragging its header), so the row polls the window region
+    to paint before the grip press, and every failure carries the
+    step's own evidence (the region diff, the player's output, the
+    config's window lines)."""
     with Step(ledger, "the window drags by its header grip and the park persists"):
         # The [Q] console: the reserved top-right corner on this seat
         # (console_home(1280, 48) = (1220, 12); the click lands at its
         # center). A play-mode left click opens the window.
         console_click = (1244, 36)
         # The centered window on this seat: the panel is 566 wide
-        # (565's even-law rounding) and 1070 tall — taller than the
+        # (565's even-law rounding) and ~1060 tall — taller than the
         # 720-tall seat, so the origin clamps to the standing margin:
         # (357, 12). The grip row (the dashes strip the owner drew)
         # spans the first row's 26 px; its center is
@@ -724,97 +743,127 @@ def _window_rows(
         # margin (the panel is taller than the canvas).
         waypoint = (450, 35)
         park = (168, 12)
+        window_region = (300, 0, 1000, 720)  # the panel's span, generous
         shot_open = os.path.join(shots, "window_open.png")
         shot_parked = os.path.join(shots, "window_parked.png")
-        banner = f"set-master window saved at ({park[0]}, {park[1]})"
 
         def _fail(detail: str) -> None:
-            ledger.fail_row(
-                "the window drags by its header grip and the park persists",
-                f"{detail} — the player's own output: {reader.snapshot()}",
-            )
-
-        pointer = SeatPointer(runtime_dir, display, *OUTPUT_PX)
-        try:
-            pointer.open()
-        except SeatPointerError as exc:
-            _fail(f"the seat pointer never opened: {exc}")
-            return
-        try:
-            # The bind settle (pr_edit's POINTER_BIND_S law).
-            time.sleep(POINTER_BIND_S)
-            # Open: a play-mode click on the [Q] console.
-            pointer.click(*console_click)
-            time.sleep(SETTLE_S)
-            if "scene live" not in "".join(reader.text):
-                _fail("the player never started (an assembly failure)")
-                return
-            if not _grim(handover_user, runtime_dir, display, shot_open):
-                _fail("grim failed on the open shot")
-                return
-            # Drag: press the grip, walk, release — the release parks.
-            pointer.move(*grip)
-            time.sleep(SETTLE_S)
-            pointer.press()
-            time.sleep(SETTLE_S)
-            pointer.move(*waypoint)
-            time.sleep(SETTLE_S)
-            pointer.release()
-            # The park's save banner: the persist lane's own words,
-            # awaited so the config read below sees the SETTLED write.
-            deadline = time.monotonic() + 5.0
-            while time.monotonic() < deadline:
-                if banner in "".join(reader.text):
-                    break
-                time.sleep(0.02)
-            if banner not in "".join(reader.text):
-                _fail(f"the park's save banner never arrived (wanted '{banner}')")
-                return
-            if not _grim(handover_user, runtime_dir, display, shot_parked):
-                _fail("grim failed on the parked shot")
-                return
-            # The window visibly moved: the open frame and the parked
-            # frame differ where a 566-wide panel traveled 189 px left.
-            _, _, _, open_rows = read_png(shot_open)
-            _, _, _, parked_rows = read_png(shot_parked)
-            moved = diff_region(open_rows, parked_rows, (0, 0, 1280, 720))
-            # The config carries the park: the unified file's own
-            # window lines (the next `on` reads them — the boot half
-            # is pinned by the scene tests' parked-origin law).
+            # The evidence lane: the player's own words plus the
+            # config's own window lines — the step's whole state.
             try:
                 with open(
                     os.path.join(config_dir, "zenictra", "zenictra.toml"),
                     encoding="utf-8",
                 ) as fh:
-                    config_text = fh.read()
+                    cfg_window = [
+                        line.strip()
+                        for line in fh.read().splitlines()
+                        if "window" in line
+                    ]
             except OSError as exc:
-                _fail(f"the unified config does not read: {exc}")
-                return
-            has_place = (
-                f"window_x = {park[0]}" in config_text
-                and f"window_y = {park[1]}" in config_text
+                cfg_window = [f"(the config does not read: {exc})"]
+            ledger.fail_row(
+                "the window drags by its header grip and the park persists",
+                f"{detail} — the player's own output: {reader.snapshot()}; "
+                f"the config's window lines: {cfg_window}",
             )
-            if moved > REGION_CHANGED_MIN and has_place:
-                ledger.pass_row(
-                    "the window drags by its header grip and the park persists",
-                    f"{moved} px moved on the drag; the banner '{banner}' "
-                    "printed and the unified config carries "
-                    f"window_x = {park[0]}, window_y = {park[1]} — the next "
-                    "`on` opens the window where it was parked",
-                )
-            else:
-                ledger.fail_row(
-                    "the window drags by its header grip and the park persists",
-                    f"moved {moved} px (wanted > {REGION_CHANGED_MIN}); the "
-                    f"config carries the place: {has_place}",
-                )
-            # Close: an off-cell click resolves the modal (a click on
-            # the canvas OUTSIDE the parked panel), so the burst rows
-            # ride a clean play scene.
-            pointer.click(900, 300)
-            time.sleep(SETTLE_S)
-        finally:
-            pointer.close()
+
+        # Open: a play-mode click on the [Q] console — on the
+        # session's ONE shared pointer (its bind already settled
+        # at the battery's open).
+        pointer.click(*console_click)
+        # The paint-sync (pr_edit's round-2 law, carried): poll the
+        # window region until the panel paints BEFORE any further
+        # press — a press on pre-window click-through pixels is
+        # interactive only once the modal region's commit lands,
+        # and the paint is the observable proof it landed.
+        if not _grim_retry(
+            handover_user, runtime_dir, display,
+            os.path.join(shots, "window_probe.png"),
+        ):
+            _fail("grim never answered on the open probe")
+            return
+        probe_rows = read_png(os.path.join(shots, "window_probe.png"))
+        base_rows = read_png(os.path.join(shots, "base.png"))
+        painted = diff_region(base_rows, probe_rows, window_region)
+        if painted < REGION_CHANGED_MIN:
+            _fail(
+                f"the window never painted after the console click "
+                f"(region diff {painted} px, wanted > "
+                f"{REGION_CHANGED_MIN})"
+            )
+            return
+        if not _grim(handover_user, runtime_dir, display, shot_open):
+            _fail("grim failed on the open shot")
+            return
+        # Drag: press the grip, walk, release — the release parks.
+        pointer.move(*grip)
+        time.sleep(SETTLE_S)
+        pointer.press()
+        time.sleep(SETTLE_S)
+        pointer.move(*waypoint)
+        time.sleep(SETTLE_S)
+        pointer.release()
+        # The park's save banner: the persist lane's own words —
+        # matched by PREFIX so a place arithmetic that differs from
+        # the row's own expectation still reports its truth (the
+        # banner's coordinates are the evidence, not the row's).
+        deadline = time.monotonic() + 5.0
+        banner_line = None
+        while time.monotonic() < deadline:
+            for line in "".join(reader.text).splitlines():
+                if "set-master window saved at (" in line:
+                    banner_line = line.strip()
+                    break
+            if banner_line is not None:
+                break
+            time.sleep(0.02)
+        if banner_line is None:
+            _fail("the park's save banner never arrived")
+            return
+        if not _grim(handover_user, runtime_dir, display, shot_parked):
+            _fail("grim failed on the parked shot")
+            return
+        # The window visibly moved: the open frame and the parked
+        # frame differ where a 566-wide panel traveled 189 px left.
+        _, _, _, open_rows = read_png(shot_open)
+        _, _, _, parked_rows = read_png(shot_parked)
+        moved = diff_region(open_rows, parked_rows, (0, 0, 1280, 720))
+        # The config carries the park: the unified file's own
+        # window lines (the next `on` reads them — the boot half
+        # is pinned by the scene tests' parked-origin law).
+        try:
+            with open(
+                os.path.join(config_dir, "zenictra", "zenictra.toml"),
+                encoding="utf-8",
+            ) as fh:
+                config_text = fh.read()
+        except OSError as exc:
+            _fail(f"the unified config does not read: {exc}")
+            return
+        has_place = (
+            f"window_x = {park[0]}" in config_text
+            and f"window_y = {park[1]}" in config_text
+        )
+        if moved > REGION_CHANGED_MIN and has_place:
+            ledger.pass_row(
+                "the window drags by its header grip and the park persists",
+                f"{moved} px moved on the drag; the banner "
+                f"'{banner_line}' printed and the unified config "
+                f"carries window_x = {park[0]}, window_y = {park[1]} "
+                "— the next `on` opens the window where it was parked",
+            )
+        else:
+            _fail(
+                f"moved {moved} px (wanted > {REGION_CHANGED_MIN}); the "
+                f"config carries the place: {has_place}; the banner "
+                f"said '{banner_line}'"
+            )
+        # Close: an off-cell click resolves the modal (a click on
+        # the canvas OUTSIDE the parked panel), so the burst rows
+        # ride a clean play scene.
+        pointer.click(900, 300)
+        time.sleep(SETTLE_S)
 
 
 def _burst_rows(ledger: Ledger, reader: "_PlayerReader") -> None:

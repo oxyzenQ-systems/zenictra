@@ -290,12 +290,17 @@ def _edit_and_drag(pointer: SeatPointer, reader: _PlayerReader,
         return False
     time.sleep(_SETTLE_S)
 
-    # The drag — the exact gesture the owner's hand makes: press
-    # on the bubble's center, walk to the waypoint. The release
-    # drops the carry; the loop-top persist lane runs the unified
-    # save (the dragged position); the randomized SIGKILL (the
-    # kill cycle) lands inside that window.
-    pointer.move(*_GRAB_POINT)
+    # The drag — the exact gesture the owner's hand makes, in the
+    # two-press law the product's own grab lane demands (pr_edit's
+    # catch, carried): a first press on an unselected bubble only
+    # SELECTS it (the green ring); the carry attaches on a press on
+    # the SELECTED bubble. The old storm pressed ONCE, selected,
+    # never attached, and never saved — 25 cycles, "25 old, 0
+    # new", a false green that stormed nothing (the reference
+    # cycles' awaited save banner named it). The click below
+    # selects; the press attaches; the walk drags; the CALLER's
+    # release drops and the persist lane saves.
+    pointer.click(*_GRAB_POINT)
     time.sleep(_SETTLE_S)
     pointer.press()
     time.sleep(_SETTLE_S)
