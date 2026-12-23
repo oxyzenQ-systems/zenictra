@@ -192,7 +192,15 @@ fn the_bands_refuse_outside_values() {
     };
     assert!(matches!(s.validate(), Err(SettingsError::Validate(_))));
     let s = Settings {
-        opacity: 0.0, // invisible is ALLOWED (the owner's law).
+        // night-cybergym-3: the 10% floor retired the old
+        // "0 is invisible, allowed" law — a scene the owner cannot
+        // see is a hazard, not a feature.
+        opacity: 0.0,
+        ..Settings::default()
+    };
+    assert!(matches!(s.validate(), Err(SettingsError::Validate(_))));
+    let s = Settings {
+        opacity: crate::settings::OPACITY_FLOOR,
         ..Settings::default()
     };
     assert!(s.validate().is_ok());

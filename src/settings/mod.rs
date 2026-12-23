@@ -35,7 +35,8 @@
 //! # The bands
 //!
 //! style: the seven shapes (hexagon the default); size 12..=64 px;
-//! opacity 0.0..=1.0 (0 = invisible, allowed); engine: the three
+//! opacity 0.1..=1.0 (the 10 percent floor, night-cybergym-3: an
+//! invisible scene is a hazard); engine: the three
 //! ZXQ-O2 profiles (adaptive the default); theme: the six whole-look
 //! presets (neon-purple the default, the shipped pair); color:
 //! `#rrggbb`; at
@@ -54,6 +55,12 @@ const FILE_NAME: &str = "zen.toml";
 /// The maximum saved color slots (the owner's law: fill all ten and
 /// a new color needs one removed first).
 pub const COLOR_SLOTS_MAX: usize = 10;
+
+/// The whole-scene opacity floor (night-cybergym-3, the owner's
+/// law): the fade never rides below 10 percent — a fully invisible
+/// scene is a hazard, not a feature. The fade row's minus walk and
+/// the file's opacity field both clamp and validate against this.
+pub const OPACITY_FLOOR: f64 = 0.1;
 
 /// The maximum named sessions (the owner's law).
 pub const SESSION_SLOTS_MAX: usize = 10;
@@ -419,7 +426,10 @@ pub struct Settings {
     pub style: ZxqStyle,
     /// The bubble size, 12..=64 px.
     pub size_px: i32,
-    /// The opacity, 0.0..=1.0 (0 = invisible, allowed).
+    /// The opacity, 0.1..=1.0 — the 10% floor is the owner's law
+    /// (night-cybergym-3: a fully invisible scene is a hazard, so
+    /// 0.0 is refused at parse, at validate, and at the fade row's
+    /// minus walk).
     pub opacity: f64,
     /// The ZXQ-O2 engine profile.
     pub engine: ZxqEngine,
@@ -742,7 +752,7 @@ impl Settings {
                     "opacity" => {
                         let v: f64 = value
                             .parse()
-                            .map_err(|_| err(line_no, "opacity is a number 0.0..=1.0"))?;
+                            .map_err(|_| err(line_no, "opacity is a number 0.1..=1.0"))?;
                         opacity = Some(v);
                     }
                     "engine" => {
@@ -833,10 +843,14 @@ impl Settings {
                 self.size_px
             )));
         }
-        if !(0.0..=1.0).contains(&self.opacity) {
+        // night-cybergym-3, the owner's floor: opacity never rides
+        // below 0.1 — a fully invisible scene is a hazard (the
+        // owner cannot find or control what they cannot see). The
+        // old law allowed 0 on purpose; the owner retired it.
+        if !(OPACITY_FLOOR..=1.0).contains(&self.opacity) {
             return Err(SettingsError::Validate(format!(
-                "opacity {} is outside 0.0..=1.0 — 0 is invisible (allowed), past 1 \
-                 is not a thing",
+                "opacity {} is outside 0.1..=1.0 — the 10% floor is the owner's law \
+                 (a fully invisible scene is a hazard), past 1 is not a thing",
                 self.opacity
             )));
         }

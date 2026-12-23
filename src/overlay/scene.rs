@@ -2754,8 +2754,11 @@ impl SceneState {
                 self.style.size = self.settings.size_px;
             }
             SheetAction::FadeStep(step) => {
-                self.settings.opacity =
-                    ((self.settings.opacity + step).clamp(0.0, 1.0) * 10.0).round() / 10.0;
+                self.settings.opacity = ((self.settings.opacity + step)
+                    .clamp(crate::settings::OPACITY_FLOOR, 1.0)
+                    * 10.0)
+                    .round()
+                    / 10.0;
                 self.style.opacity = self.settings.opacity;
             }
             SheetAction::SetColor(color) => {
