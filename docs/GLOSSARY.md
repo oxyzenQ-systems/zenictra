@@ -233,8 +233,9 @@ drifts between docs is a bug.
   touchscreen shape (zenictra-v3S).
 - **zenictra-v3S, the independent-channel architecture**
   (night-cyberblade-2) — the play mode's device split: the virtual
-  TOUCHSCREEN (a Linux multitouch device, one slot per bubble, no
-  motion ever on the wire) takes every bubble press, while the
+  TOUCHSCREEN (a Linux multitouch device, 50 slots armed — the
+  domain ceiling, live adds riding free — no motion ever on the
+  wire) takes every bubble press, while the
   virtual POINTER keeps the ring pass-through replays, the arrow
   keys, and the edit gestures. Retired with it: the one-button law
   and the drag walk for play mode (N bubbles are N simultaneous

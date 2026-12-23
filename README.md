@@ -443,43 +443,54 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   complete floating panel at the canvas's CENTER (the same
   rounded-box craft the menu windows always carried) — the whole
   set-master estate in one place. Since night-cybergym-4 the
-  panel is a FIXED phone-screen frame — 554 x 530, both axes,
-  whatever the estate grows to — with the grip and the banner
-  (the brand line wearing the KRYPTON title face, the
-  oxyzenQ-systems crystal-cut glyphs, one scale above the body)
-  pinned at the top, `close` / `turn-off-zenictra` pinned at the
-  bottom, and the sections SCROLLING between them (the wheel, or
-  a press-drag on the panel's body — the touch-scroll law, the
-  content clamped to its own height, every content change
-  re-measured):
-  `[main]` — the TWO DOORS (night-cybergym-4, the separation law:
-  `setup-float-position` enters the positioning scope — drag only,
-  the keyboard silent, a game key pressed mid-drag can never
-  rebind a bubble; `edit-bubble-keys` enters the key-editing scope
-  — the rebind lane armed, presses select, nothing drags; the
-  DESKTOP cadence — the three-right-press gesture — keeps the
-  classic FULL mode, both powers, the owner's engraved flow),
-  `save-setup` (settle and write everything at once, riding the
-  doors' tail at the estate's head), the BUBBLE-KEY MANAGER
-  (night-cybergym-4, the whole 50-key domain as pills in slot
-  order: the taken slots lit, a click selecting that bubble as the
-  rebind target with `[active]` riding it, the free slots the
-  realtime edit's aim points — a click rebinding the target there
-  on the spot, the icon and the function following — dimmed while
-  no target stands, the dim law naming the refusal), the
-  bubble-count steppers (`add-bubble+` / `del-bubble-`, the label
-  naming the live count over the 50-key law), and the session rows
-  (the named pills, the active one wearing `[active]`, a click
-  loads; `add-session` types a name, `del-session` frees the
-  active one);
+panel is a phone-screen frame — 554 wide (the width FIXED
+  whatever the estate grows to), the height riding the owner's
+  HEIGHT-ONLY RESIZE (night-cybergym-5: drag the grey bar in the
+  bottom edge, the bottom edge following the finger inside a
+  240..=900 band, the width never moving) — with the TWO-Q header
+  (night-cybergym-5, the owner's revision: the dashes retired, a
+  `Q` glyph at each corner of the grey grip strip, the whole row
+  still the drag handle) and the banner (the brand line wearing
+  the KRYPTON title face, the oxyzenQ-systems crystal-cut glyphs,
+  one scale above the body) pinned at the top, `close` /
+  `turn-off-zenictra` pinned at the bottom, and the sections
+  SCROLLING between them (the wheel, or a press-drag on the
+  panel's body — the touch-scroll law, the content clamped to its
+  own height, every content change re-measured; an unmoved body
+  press or a click outside is SWALLOWED — night-cybergym-5, the
+  only-button law: the window resolves on its own verbs alone,
+  never on a stray click):
+`ain]` — `save-setup` FIRST (night-cybergym-5, the owner's
+  vertical order — the settle row at the estate's head: settle the
+  edit mode, write the whole layout and the settings at once),
+  `setup-float-position` on its own row beneath it (the ONE door
+  that remains of the separation law: the positioning scope — drag
+  only, the keyboard silent, a game key pressed mid-drag can never
+  rebind a bubble; the desktop cadence — the three-right-press
+  gesture — keeps the classic FULL mode, both powers), the
+  bubble-keys counter (`bubble-keys: 6/50`), the EDIT-KEY ROWS
+  (night-cybergym-5, the owner's redesign: one row per live
+  bubble, `edit-key-1: a` ... `edit-key-6: =` — click a row to
+  ARM it, then type: letters build a word and wait out the
+  3-second confirm (`left` binds the left-arrow button, never
+  mistaken for the free key `l` mid-word), a digit, a symbol, or
+  an arrow key settles on the press, a free domain key rebinds the
+  row's bubble LIVE (the icon and the function following), and an
+  invalid or taken key refuses BOTH ways — the terminal's verbose
+  line AND the row blinking solid red until a correct input
+  lands), the bubble-count steppers (`add-bubble+` /
+  `del-bubble-`, the label naming the live count over the 50-key
+  law), and the session rows (the named pills, the active one
+  wearing `[active]`, a click loads; `add-session` types a name,
+  `del-session` frees the active one);
   `[advanced]` — the color row (the saved swatches, the active one
   carrying the mark, `type` opens the on-screen hex strip, a wrong
   format like `#ffff` refuses with the indicator on the input
-  field, "wrong format colors", never a crash; `remove-color` frees
+  field, "wrong format colors", never a crash; `remove-colors` frees
   the slot the active color holds, the owner's ten-slot law), the
   style row (the SEVEN shapes in the owner's own words — hexagon,
   octagon, circle, orion the four-point star, rounded-square,
-  cut-corner-square cyber-45-degre, box — the active one wearing
+  cut-corner-squareCyber45deg, box — the active one wearing
   `[active]`), the `size+` / `size-` steppers (12..=64, the hit
   region following), the `fade+` / `fade-` steppers (0.0..=1.0, the
   label carrying the live decimal), the scheduler-engine row

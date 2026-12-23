@@ -60,6 +60,14 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-cybergym-5.md](audit-night-cybergym-5.md)
+  — the realtime slot law (the multitouch ceiling was a sizing
+  bug, not a kernel/KDE/hardware limit), the release-synced
+  double buffering that killed the drag glitch, the only-button
+  law, the two-Q header, the height-only resize, and the edit-key
+  rows (the 3-second confirm, the arrow words, the red blink);
+  the seal question answered with the owner's own bytes. Before
+  it:
   [audit-night-frontier-Z9.md](audit-night-frontier-Z9.md)
   — the witness tax pass: the tap's passivity as physics — the
   price the host's own input path pays for the tap being
@@ -141,8 +149,9 @@ index is the map, the files are the territory.
   the books over every legal interleaving). Before it:
   [audit-night-cyberblade-2.md](audit-night-cyberblade-2.md)
   — zenictra-v3S, the independent-channel architecture: the
-  virtual touchscreen (one slot per bubble, the multitouch law,
-  the owner's beta run and the consumer ceiling recorded). Before
+  virtual touchscreen (the multitouch law, the owner's beta run
+  and the consumer ceiling recorded; night-cybergym-5 widened the
+  device to the domain's 50 slots — the realtime slot law). Before
   it:
   [audit-night-cyberblade-1.md](audit-night-cyberblade-1.md)
   — the registry provenance lane (the authored release-commit
