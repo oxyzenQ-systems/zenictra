@@ -918,3 +918,105 @@ fn the_swatch_row_never_leaks_ink_outside_its_boxes() {
         "the passive swatch paints its own color clean"
     );
 }
+
+#[cfg(not(miri))]
+#[test]
+fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
+    // night-cybergym-4, the frame law's paint half: the scrolling
+    // content paints INSIDE the viewport band and nowhere else —
+    // the deep rows clipped at the floor at scroll zero, lifted
+    // into the band at the ceiling; the GAP between the viewport
+    // and the footer stays empty whatever the scroll (the frame's
+    // own chrome); nothing paints below the rim; and the pinned
+    // footer (close, turn-off) paints the IDENTICAL pixels at
+    // zero and at the ceiling — the phone-screen bottom bar.
+    let (mut pixels0, w, h) = canvas();
+    let s = style();
+    let view = window_view();
+    // The shared geometry (one law, two consumers): the panel at
+    // the canvas's center, the viewport and the footer named from
+    // it, the ceiling from the pure measure.
+    let (panel, _, _, _) = window_surface_centered(&view, w, h);
+    let (px, py) = (panel.0, panel.1);
+    let (viewport_top, viewport_bottom) = window_viewport(panel);
+    let max = window_scroll_max(&view, w, h);
+    assert!(max > 0, "the shipped estate scrolls (max {max})");
+    let footer_top = panel.1 + panel.3 - SHEET_PAD
+        - (SHEET_FOOTER_ROWS * SHEET_ROW_H + (SHEET_FOOTER_ROWS - 1) * SHEET_GAP);
+    let interior = (panel.0, viewport_bottom, panel.0 + panel.2, footer_top);
+    let below_rim = (panel.0, panel.1 + panel.3 + 4, panel.0 + panel.2, h - 2);
+    // The scroll-zero render.
+    let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+    chrome.window_origin = (px, py);
+    render_scene(&mut pixels0, w, h, &[], &[], None, None, &chrome, &s);
+    // The ceiling render, on its own canvas.
+    let (mut pixels_max, _w, _h) = canvas();
+    let mut chrome_max = chrome_window(view.clone(), console_home(w, s.size));
+    chrome_max.window_origin = (px, py);
+    chrome_max.window_scroll = max;
+    render_scene(&mut pixels_max, w, h, &[], &[], None, None, &chrome_max, &s);
+    // The GAP band (the viewport's floor to the footer's top):
+    // pure SCRIM and nothing else at either scroll — the frame's
+    // own chrome, never the content's (the panel's black box owns
+    // every pixel there, whatever the scroll).
+    let scrim = premultiplied(BLACK, s.opacity);
+    let band_is_pure_scrim = |pixels: &[u32]| {
+        (interior.1..interior.3)
+            .flat_map(|py| (interior.0..interior.2).map(move |px| (py, px)))
+            .all(|(py, px)| pixels[(py * w + px) as usize] == scrim)
+    };
+    assert!(
+        band_is_pure_scrim(&pixels0),
+        "the gap band stays pure scrim at scroll zero"
+    );
+    assert!(
+        band_is_pure_scrim(&pixels_max),
+        "the gap band stays pure scrim at the ceiling"
+    );
+    // Below the rim: nothing paints there at either scroll (the
+    // deep estate is clipped by the viewport, never spilled).
+    assert_eq!(
+        count_non_transparent(&pixels0, w, below_rim),
+        0,
+        "nothing paints below the rim at scroll zero"
+    );
+    assert_eq!(
+        count_non_transparent(&pixels_max, w, below_rim),
+        0,
+        "nothing paints below the rim at the ceiling"
+    );
+    // The pinned footer: the IDENTICAL pixels at zero and at the
+    // ceiling — close and turn-off never move with the scroll.
+    let footer_band = (panel.0, footer_top, panel.0 + panel.2, panel.1 + panel.3 - SHEET_PAD);
+    let footer_zero: Vec<u32> = (footer_band.1..footer_band.3)
+        .flat_map(|py| (footer_band.0..footer_band.2).map(move |px| (py, px)))
+        .map(|(py, px)| pixels0[(py * w + px) as usize])
+        .collect();
+    let footer_max: Vec<u32> = (footer_band.1..footer_band.3)
+        .flat_map(|py| (footer_band.0..footer_band.2).map(move |px| (py, px)))
+        .map(|(py, px)| pixels_max[(py * w + px) as usize])
+        .collect();
+    assert_eq!(footer_zero, footer_max, "the footer paints the same pixels whatever the scroll");
+    assert!(
+        footer_zero.iter().any(|p| *p != scrim),
+        "the footer's own cells paint (tone cells over the scrim)"
+    );
+    // The deep canvas row: at the ceiling it stands INSIDE the
+    // band and paints; at scroll zero its place is clipped empty
+    // (the region it would occupy below the viewport stays the
+    // panel's own scrim — asserted by the gap band above).
+    let (_, _, cells_max, _) = window_surface(&view, w, h, (px, py), max);
+    let deep = cells_max
+        .iter()
+        .find(|c| c.word == "1920x1200 [active]")
+        .expect("the canvas preset row rides the estate");
+    assert!(
+        deep.rect.1 >= viewport_top && deep.rect.1 + deep.rect.3 <= viewport_bottom,
+        "the deepest row stands fully inside the band at the ceiling"
+    );
+    let ink = (deep.rect.1..deep.rect.1 + deep.rect.3)
+        .flat_map(|py| (deep.rect.0..deep.rect.0 + deep.rect.2).map(move |px| (py, px)))
+        .filter(|&(py, px)| pixels_max[(py * w + px) as usize] != scrim)
+        .count();
+    assert!(ink > 0, "the deep row paints inside the band at the ceiling");
+}

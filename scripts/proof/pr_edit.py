@@ -195,19 +195,19 @@ RING_CLICK_PX = (500, 581)
 # the console's center (home (1220, 12) + 24) — a single click
 # opens the ZXQ-77 window, ONE complete panel at the canvas's
 # CENTER. The window's geometry is pure (window_surface, pinned by
-# the scene tests): at this 1280x720 output the FIXED panel
-# (night-cybergym-3, the owner's 565x1060 law — the even-center
-# law makes it 566) is 566 wide at x=357 (the exact center) and
-# clamps at the top margin, its height taller than the output —
-# the proof rows it needs sit in the visible slice. The two row
-# centers: setup-float-position (the mode's door) and save-setup
-# (the settle row). The row y's ride the content (unchanged by the
-# width law); the x's ride the panel's left edge (367 = 357 + the
-# pad) — the constants below are the CELL CENTERS, not the panel's.
+# the scene tests): at this 1280x720 output the FIXED frame
+# (night-cybergym-4, the owner's iPhone-screen law — 553 of
+# content, the even-center law makes it 554 wide, 530 tall) sits
+# centered at x=363, y=95. The two row centers: setup-float-
+# position (the mode's door) and save-setup (the settle row) —
+# both inside the scrolling viewport at scroll zero (the battery
+# never scrolls), pinned to the REAL cells by the scene suite's
+# the_edit_battery_row_centers_hit_their_cells row. The constants
+# below are the CELL CENTERS, not the panel's.
 CONSOLE_CENTER = (1244, 36)
-WINDOW_REGION = (357, 12, 923, 708)
-WINDOW_SETUP_ROW_CENTER = (490, 190)
-WINDOW_SAVE_ROW_CENTER = (434, 283)
+WINDOW_REGION = (363, 95, 917, 625)
+WINDOW_SETUP_ROW_CENTER = (500, 273)
+WINDOW_SAVE_ROW_CENTER = (440, 366)
 # The movable console (night-masterzen-3): the drag target parks it
 # at (640, 40) — the center the drag ends on, the region it paints
 # into; the window stays CENTERED wherever the console parks.

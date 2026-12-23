@@ -350,17 +350,28 @@ pub type WindowSurface = (
 /// wrapping within the panel's width. Pure — pinned by the scene
 /// tests; the paint and the pointer's hit-test read the SAME cells
 /// (one geometry law, two consumers, the sheet's own discipline).
+///
+/// night-cybergym-4, the frame law: the panel is a FIXED iPhone-like
+/// frame — the header (the grip + the banner trio) and the footer
+/// (close, turn-off) pinned, the sections scrolling between them
+/// under `scroll` (the wheel and the panel-drag lane own it; the
+/// paint clips the viewport, the hit-test honors it, and the footer
+/// cells are the vec's LAST [`SHEET_FOOTER_CELLS`] so the guard can
+/// name them).
 pub fn window_surface(
     view: &WindowView,
     width: i32,
     height: i32,
     origin: (i32, i32),
+    scroll: i32,
 ) -> WindowSurface {
     use crate::settings::{ZxqEngine, ZxqStyle};
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
     // The cell's width from its word — the pill's own law (the box
     // never drifts from the text it centers).
     let cell_w = |word: &str| (word.chars().count() as i32 * 6 - 1).max(1) * pill_scale + 16;
+    // The label's width from its word — the plain-text twin.
+    let label_w = |word: &str| word.chars().count() as i32 * pill_scale;
 
     // The lines of the panel: a label paints its plain text (the
     // live value a row names), a row carries its interactive cells.
@@ -588,67 +599,24 @@ pub fn window_surface(
         action: SheetAction::TurnOff,
     }]));
 
-    // The panel's content width: the widest label, the widest cell
-    // (a cell never clips — the panel grows to it), and a floor so
-    // the sections read as a window, not a strip.
-    let label_w = |word: &str| word.chars().count() as i32 * pill_scale;
-    let mut content_w = 280;
-    for line in &lines {
-        match line {
-            // The grip rides the content floor — a handle, not a
-            // word.
-            Line::Grip => {}
-            Line::Label(word) => content_w = content_w.max(label_w(word)),
-            Line::Row(cells) => {
-                for c in cells {
-                    content_w = content_w.max(c.rect.2);
-                }
-            }
-        }
-    }
-    // night-cybergym-3, the owner's fixed-window law: the panel
-    // stands at the owner's 565-wide floor (rounded to the EVEN 566
-    // by the centering half-pixel law below — never under 565) and
-    // 1060 tall — content may grow it, NEVER shrink it, and no
-    // content change may resize it. The old law let the
-    // content width own the panel, so a row's active marker ("[active]"
-    // lengthening one cell) widened its row, rewrote every wrap, and
-    // the whole panel jumped — the owner watched the copyright row
-    // vanish under a style switch. Now the wrap math runs against the
-    // FIXED content floor: the panel is the same window whatever
-    // rides its rows.
-    let content_w = content_w.max(SHEET_CONTENT_FLOOR_W);
-
-    // The height: every line one row height (cell rows wrap within
-    // the content width, each wrap line its own height).
-    let mut line_count = 0;
-    for line in &lines {
-        line_count += 1;
-        if let Line::Row(cells) = line {
-            let mut cx = 0;
-            for c in cells {
-                if cx > 0 && cx + c.rect.2 > content_w {
-                    line_count += 1;
-                    cx = 0;
-                }
-                cx += c.rect.2 + SHEET_GAP;
-            }
-        }
-    }
+    // The panel's FIXED frame (night-cybergym-4, the owner's
+    // iPhone-screen law): the width reduced ~12 px and the height
+    // halved from the cybergym-3 frame — 553 wide (the even-law
+    // rounds the panel to 554) and 530 tall, positioned at the
+    // canvas's CENTER like a phone screen. The frame is FIXED on
+    // BOTH axes now: content NEVER grows or shrinks it — a taller
+    // estate SCROLLS inside the viewport below, it never resizes
+    // the window (the cybergym-3 "content may grow it" half died
+    // with the scroll law: a bub-50 estate rides the same frame a
+    // four-bubble one does).
+    let content_w = SHEET_CONTENT_FLOOR_W;
     let panel_w = content_w + 2 * SHEET_PAD;
     // The panel rides an EVEN width (the owner's engrave: the window
     // stands at the canvas's CENTER — an odd panel would sit a
     // half-pixel left of it on every even canvas).
     let panel_w = panel_w + (panel_w & 1);
-    let panel_h = line_count * SHEET_ROW_H + (line_count - 1).max(0) * SHEET_GAP + 2 * SHEET_PAD;
-    // The height rides the fixed-window law's second half (the
-    // owner's 1060 floor): the panel stands 1060 tall on the
-    // owner's canvas, its rows at the top, and no row change can
-    // lift the copyright off its standing place.
-    let panel_h = panel_h.max(SHEET_PANEL_FLOOR_H);
-    // The height rides the same law (night-masterzen-4): an odd
-    // height would sit the panel a half-pixel high of center.
-    let panel_h = panel_h + (panel_h & 1);
+    // The height rides the same even law.
+    let panel_h = SHEET_PANEL_FLOOR_H + (SHEET_PANEL_FLOOR_H & 1);
 
     // The ORIGIN is the caller's law (night-cybergym-3, the
     // drag-by-header ask): the parked place from the config, else
@@ -662,15 +630,44 @@ pub fn window_surface(
         .1
         .clamp(margin, (height - panel_h - margin).max(margin));
 
+    // The frame's own zones (night-cybergym-4, the scroll law): the
+    // FIXED header (the grip + the banner trio — the window's own
+    // chrome, never scrolled), the SCROLLING viewport (the
+    // sections), and the FIXED footer (close and turn-off — always
+    // reachable whatever the scroll, the phone-screen bottom-bar
+    // law).
+    let header_h = (SHEET_HEADER_ROWS * SHEET_ROW_H) + ((SHEET_HEADER_ROWS - 1) * SHEET_GAP);
+    let footer_h = (SHEET_FOOTER_ROWS * SHEET_ROW_H) + ((SHEET_FOOTER_ROWS - 1) * SHEET_GAP);
+    // The viewport's own band is [`window_viewport`]'s law — the
+    // paint and the hit-test both read it from the panel rect (one
+    // geometry law, two consumers), never from a local here.
+    let viewport_top = y + SHEET_PAD + header_h + SHEET_GAP;
+
     // The placement pass: the grip records its strip rect (the drag
     // handle's hit zone), the labels record their plain-text rects
     // (the paint reads them; the hit-test never does), the cells
-    // carry their rects.
+    // carry their rects. The header rides the top, the content
+    // begins at the viewport's top MINUS the scroll, and the footer
+    // pins to the frame's bottom whatever the scroll.
+    let header_len = SHEET_HEADER_ROWS as usize;
+    let footer_start = lines.len().saturating_sub(SHEET_FOOTER_ROWS as usize);
     let mut out: Vec<SheetCell> = Vec::new();
     let mut labels: Vec<(String, (i32, i32, i32, i32))> = Vec::new();
     let mut grip = (0, 0, 0, 0);
     let mut cy = y + SHEET_PAD;
-    for line in &lines {
+    for (index, line) in lines.iter().enumerate() {
+        if index == header_len && index < footer_start {
+            // The content's own start: the viewport's top, the scroll
+            // riding above it (rows scrolled past the top keep their
+            // true rects — the paint clips, the hit-test honors the
+            // viewport, nothing hidden ever fires).
+            cy = viewport_top - scroll.max(0);
+        }
+        if index == footer_start {
+            // The footer's pin: the frame's bottom whatever the
+            // scroll — close and turn-off are always on screen.
+            cy = y + panel_h - SHEET_PAD - footer_h;
+        }
         match line {
             Line::Grip => {
                 // The whole first row, content-wide: the handle.
@@ -700,6 +697,53 @@ pub fn window_surface(
         cy += SHEET_ROW_H + SHEET_GAP;
     }
     ((x, y, panel_w, panel_h), grip, out, labels)
+}
+
+/// The window frame's scrollable band, absolute (top, bottom) — the
+/// viewport the paint clips to and the hit-test honors. Pure over
+/// the panel rect; the tests pin it against the frame constants.
+pub fn window_viewport(panel: (i32, i32, i32, i32)) -> (i32, i32) {
+    let (_x, y, _w, h) = panel;
+    let header_h = (SHEET_HEADER_ROWS * SHEET_ROW_H) + ((SHEET_HEADER_ROWS - 1) * SHEET_GAP);
+    let footer_h = (SHEET_FOOTER_ROWS * SHEET_ROW_H) + ((SHEET_FOOTER_ROWS - 1) * SHEET_GAP);
+    (
+        y + SHEET_PAD + header_h + SHEET_GAP,
+        y + h - SHEET_PAD - footer_h - SHEET_GAP,
+    )
+}
+
+/// The scroll's own ceiling (night-cybergym-4): the content height
+/// above the viewport's bottom, at scroll zero — the last content
+/// row's bottom edge minus the viewport's floor, never below zero
+/// (short content never scrolls). Pure; the wheel and drag lanes
+/// clamp against this, and every content change re-clamps the live
+/// scroll (a del-bubble must never leave the window scrolled past
+/// its own end). The measure counts EVERY content row, wherever the
+/// zero-scroll placement left it — a row placed below the viewport
+/// (clipped by the paint, guarded by the hit-test) is exactly the
+/// row the ceiling exists to reach; only the FOOTER cells (the
+/// vec's LAST [`SHEET_FOOTER_CELLS`], the pinned pair) stand
+/// outside the measure — they never move with the scroll.
+pub fn window_scroll_max(view: &WindowView, width: i32, height: i32) -> i32 {
+    let (panel, _grip, cells, labels) = window_surface(view, width, height, (0, 0), 0);
+    let (_viewport_top, viewport_bottom) = window_viewport(panel);
+    // The footer's boundary in the cells vec: the LAST
+    // SHEET_FOOTER_CELLS cells are the pinned footer — everything
+    // before them is scrolling content, wherever it was placed.
+    let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
+    let content_extent = cells
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| *index < footer_from)
+        .map(|(_, c)| c.rect)
+        // The labels are all content (the banner trio rides the
+        // header, far above the floor — harmless in the max; the
+        // footer carries rows, never labels).
+        .chain(labels.iter().map(|(_, rect)| *rect))
+        .map(|rect| rect.1 + rect.3)
+        .max()
+        .unwrap_or(viewport_bottom);
+    (content_extent - viewport_bottom).max(0)
 }
 
 /// The window's default origin (night-cybergym-3, the
@@ -738,10 +782,24 @@ pub fn grip_word(content_w: i32, scale: i32) -> String {
 /// before a park): the surface at the canvas's center, the same
 /// clamp the origin law carries.
 pub fn window_surface_centered(view: &WindowView, width: i32, height: i32) -> WindowSurface {
-    let probe = window_surface(view, width, height, (0, 0));
+    let probe = window_surface(view, width, height, (0, 0), 0);
     let (panel_w, panel_h) = (probe.0.2, probe.0.3);
     let origin = window_origin(None, width, height, panel_w, panel_h);
-    window_surface(view, width, height, origin)
+    window_surface(view, width, height, origin, 0)
+}
+
+/// The centered surface AT a scroll offset (the scroll lane's own
+/// seam — the tests pin the scrolled rows against it).
+pub fn window_surface_centered_at(
+    view: &WindowView,
+    width: i32,
+    height: i32,
+    scroll: i32,
+) -> WindowSurface {
+    let probe = window_surface(view, width, height, (0, 0), 0);
+    let (panel_w, panel_h) = (probe.0.2, probe.0.3);
+    let origin = window_origin(None, width, height, panel_w, panel_h);
+    window_surface(view, width, height, origin, scroll)
 }
 
 /// The next free key for the window's add-bubble lane
@@ -788,6 +846,30 @@ fn paint_word_box_ink(
     pixels: &mut [u32],
     width: i32,
     height: i32,
+    rect: (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    style: &SceneStyle,
+    radius: f64,
+    ink: Rgb,
+) {
+    paint_word_box_clipped(
+        pixels, width, height, rect, word, scale, alpha, style, radius, ink, None,
+    );
+}
+
+/// The viewport-lawed twin (night-cybergym-4, the scroll law): the
+/// same craft with an optional CLIP rectangle (x0, y0, x1, y1) — the
+/// scrolling content paints inside the frame's viewport and nowhere
+/// else. The loop bounds narrow to the clip; the glyph math rides
+/// the box's own frame unchanged (a clipped row is a row cut at the
+/// viewport's edge, the phone-screen scroll look).
+#[allow(clippy::too_many_arguments)]
+fn paint_word_box_clipped(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
     (x, y, w, h): (i32, i32, i32, i32),
     word: &str,
     scale: i32,
@@ -795,6 +877,7 @@ fn paint_word_box_ink(
     style: &SceneStyle,
     radius: f64,
     ink: Rgb,
+    clip: Option<(i32, i32, i32, i32)>,
 ) {
     let (top, bottom) = (style.gradient_start, style.gradient_end);
     // The word: one glyph-column of gap between letters — N
@@ -813,10 +896,16 @@ fn paint_word_box_ink(
     let gx0 = (w - word_w) / 2;
     let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
 
-    let x0 = x.clamp(0, width);
-    let x1 = (x + w).clamp(0, width);
-    let y0 = y.clamp(0, height);
-    let y1 = (y + h).clamp(0, height);
+    // The paint bounds: the buffer's own clip, narrowed to the
+    // caller's viewport when one stands (the scroll law).
+    let x0 = x.clamp(0, width).max(clip.map(|c| c.0).unwrap_or(i32::MIN));
+    let x1 = (x + w)
+        .clamp(0, width)
+        .min(clip.map(|c| c.2).unwrap_or(i32::MAX));
+    let y0 = y.clamp(0, height).max(clip.map(|c| c.1).unwrap_or(i32::MIN));
+    let y1 = (y + h)
+        .clamp(0, height)
+        .min(clip.map(|c| c.3).unwrap_or(i32::MAX));
     for py in y0..y1 {
         for px in x0..x1 {
             let lx = px - x;
@@ -875,7 +964,8 @@ fn paint_word_box_ink(
 /// rows: the title, the copyright, the section headers, the live
 /// values). The same glyph law every chrome word rides, the ink the
 /// letter's own, no fill, no rounding — the scrim behind it is the
-/// panel's, not the word's.
+/// panel's, not the word's. The optional clip narrows the paint
+/// bounds (the scroll law's viewport, night-cybergym-4).
 fn paint_word(
     pixels: &mut [u32],
     width: i32,
@@ -884,13 +974,18 @@ fn paint_word(
     word: &str,
     scale: i32,
     alpha: f64,
+    clip: Option<(i32, i32, i32, i32)>,
 ) {
     let word_w = (word.chars().count() as i32 * 6 - 1).max(0) * scale;
     let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
-    let x1 = (x + word_w).clamp(0, width);
-    let y1 = (y + h).clamp(0, height);
-    let y0 = y.clamp(0, height);
-    let x0 = x.clamp(0, width);
+    let x1 = (x + word_w)
+        .clamp(0, width)
+        .min(clip.map(|c| c.2).unwrap_or(i32::MAX));
+    let y1 = (y + h)
+        .clamp(0, height)
+        .min(clip.map(|c| c.3).unwrap_or(i32::MAX));
+    let y0 = y.clamp(0, height).max(clip.map(|c| c.1).unwrap_or(i32::MIN));
+    let x0 = x.clamp(0, width).max(clip.map(|c| c.0).unwrap_or(i32::MIN));
     for py in y0..y1 {
         for px in x0..x1 {
             let lx = px - x;
@@ -926,7 +1021,22 @@ fn paint_word(
 /// apply renders dimmed: the eye sees what the click would do).
 fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, style: &SceneStyle) {
     let Some(view) = &chrome.window else { return };
-    let (panel, grip, cells, labels) = window_surface(view, width, height, chrome.window_origin);
+    let (panel, grip, cells, labels) =
+        window_surface(view, width, height, chrome.window_origin, chrome.window_scroll);
+    // The frame's viewport (night-cybergym-4, the scroll law): the
+    // scrolling content clips to this band; the header and the
+    // footer never clip (they are the frame, not the content).
+    let (viewport_top, viewport_bottom) = window_viewport(panel);
+    let viewport = (
+        panel.0,
+        viewport_top,
+        panel.0 + panel.2,
+        viewport_bottom,
+    );
+    // The footer's boundary in the cells vec: the LAST
+    // SHEET_FOOTER_CELLS cells are the pinned footer (close,
+    // turn-off) — everything before them is scrolling content.
+    let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
     // The engraved border (night-cybergym-3, the owner's law): a
     // grey rim, 2 px, rounded with the panel's own craft — painted
     // from a CONSTANT, so no theme and no custom color can touch it
@@ -999,8 +1109,11 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
     }
     // The labels: plain text, the letter's own ink, riding the
     // panel's scrim (a touch dimmer than the cells — the labels
-    // name, the cells act).
-    for (word, rect) in &labels {
+    // name, the cells act). The BANNER trio rides the header (never
+    // clipped); the content labels ride the viewport's clip.
+    let header_labels = SHEET_HEADER_ROWS as usize - 1; // the grip is not a label
+    for (index, (word, rect)) in labels.iter().enumerate() {
+        let clip = if index < header_labels { None } else { Some(viewport) };
         paint_word(
             pixels,
             width,
@@ -1009,9 +1122,10 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
             word,
             pill_scale,
             style.opacity * 0.85,
+            clip,
         );
     }
-    for cell in &cells {
+    for (index, cell) in cells.iter().enumerate() {
         // night-cybergym-4, the SOLID law (the owner's report:
         // "transparent background masih ada di beberapa button"): a
         // cell's BOX never rides below the scene's own opacity — the
@@ -1020,6 +1134,9 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
         // missing button. Only the fade row's own knob (the scene
         // opacity) may soften the window, all of it together.
         let alpha = style.opacity;
+        // The scroll law: content cells clip to the viewport; the
+        // pinned footer never clips.
+        let cell_clip = (index < footer_from).then_some(viewport);
         // The press sink (night-cybergym-3, the premium touch): the
         // pressed cell paints two rows lower — "turun sedikit, lalu
         // balik lagi". The rect itself never moves (the hit-test
@@ -1039,7 +1156,7 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
             let mut tone_style = *style;
             tone_style.gradient_start = tone.color();
             tone_style.gradient_end = tone.color();
-            paint_word_box_ink(
+            paint_word_box_clipped(
                 pixels,
                 width,
                 height,
@@ -1050,6 +1167,7 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
                 &tone_style,
                 10.0,
                 BLACK,
+                cell_clip,
             );
         } else if let Some(color) = cell.fill {
             // A swatch: the fill IS the saved color (a flat pair,
@@ -1066,7 +1184,7 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
             swatch_style.gradient_start = color;
             swatch_style.gradient_end = color;
             let active = !cell.word.is_empty();
-            paint_word_box(
+            paint_word_box_clipped(
                 pixels,
                 width,
                 height,
@@ -1076,18 +1194,29 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
                 alpha,
                 &swatch_style,
                 8.0,
+                LETTER_INK,
+                cell_clip,
             );
             if active {
                 // The active mark: a white dot at the swatch's
                 // center (6 px, inside the box — the eye reads the
-                // mark, the rect keeps its own pixels).
+                // mark, the rect keeps its own pixels), clipped to
+                // the viewport when the row scrolls (the scroll
+                // law's own discipline).
                 let (x, y, w, h) = rect;
+                let (vy0, vy1) = cell_clip.map_or((i32::MIN, i32::MAX), |c| (c.1, c.3));
                 let dot = 6;
                 let dx = x + (w - dot) / 2;
                 let dy = y + (h - dot) / 2;
                 for py in dy..dy + dot {
                     for px in dx..dx + dot {
-                        if px >= 0 && py >= 0 && px < width && py < height {
+                        if px >= 0
+                            && py >= 0
+                            && px < width
+                            && py < height
+                            && py >= vy0
+                            && py < vy1
+                        {
                             let index = (py * width + px) as usize;
                             pixels[index] = premultiplied(LETTER_INK, alpha);
                         }
@@ -1110,7 +1239,7 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
             let mut dim_style = *style;
             dim_style.gradient_start = BLACK;
             dim_style.gradient_end = BLACK;
-            paint_word_box_ink(
+            paint_word_box_clipped(
                 pixels,
                 width,
                 height,
@@ -1121,10 +1250,12 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
                 &dim_style,
                 10.0,
                 dim_ink(),
+                cell_clip,
             );
         } else {
-            paint_word_box(
+            paint_word_box_clipped(
                 pixels, width, height, rect, &cell.word, pill_scale, alpha, style, 10.0,
+                LETTER_INK, cell_clip,
             );
         }
     }
@@ -1745,15 +1876,31 @@ pub const SHEET_PAD: i32 = 10;
 /// The swatch cell's width, px (the color lane's squares — a
 /// touch wider than a glyph cell so the fill reads as color).
 pub const SHEET_SWATCH_W: i32 = 30;
-/// The window panel's FIXED content floor, px (night-cybergym-3,
-/// the owner's law: the window stands at the 565-wide floor (the
-/// even-law rounds the panel to 566 — never under 565), 1060 tall —
-/// the content may grow it, never shrink it, and no row change may
-/// resize it). The content floor is the panel floor minus the
-/// panel's own padding pair.
-pub const SHEET_CONTENT_FLOOR_W: i32 = 565 - 2 * SHEET_PAD;
-/// The window panel's fixed height floor, px (the owner's 1060).
-pub const SHEET_PANEL_FLOOR_H: i32 = 1060;
+/// The window panel's FIXED content width, px (night-cybergym-4,
+/// the owner's iPhone-screen law: the width reduced ~12 px from
+/// the cybergym-3 565 — 553 of content, the even-law rounding the
+/// panel to 554). FIXED: no row and no wrap may ever widen it —
+/// the cells wrap, the frame stays.
+pub const SHEET_CONTENT_FLOOR_W: i32 = 553 - 2 * SHEET_PAD;
+/// The window panel's FIXED height, px (night-cybergym-4, the
+/// owner's iPhone-screen law: the height HALVED from the
+/// cybergym-3 1060). FIXED: content longer than the frame
+/// SCROLLS (the viewport between the header and the footer), it
+/// never grows the window.
+pub const SHEET_PANEL_FLOOR_H: i32 = 530;
+/// The frame's FIXED header rows (night-cybergym-4, the scroll
+/// law): the drag grip + the owner's three banner lines — the
+/// window's own chrome, never scrolled.
+pub const SHEET_HEADER_ROWS: i32 = 4;
+/// The frame's FIXED footer rows (night-cybergym-4, the scroll
+/// law): close and turn-off — pinned to the frame's bottom,
+/// always reachable whatever the scroll (the phone-screen
+/// bottom-bar law).
+pub const SHEET_FOOTER_ROWS: i32 = 2;
+/// The footer's cell count — the LAST cells of the surface's vec
+/// (the hit-test's viewport guard names them; a test pins the
+/// count against the window's own build).
+pub const SHEET_FOOTER_CELLS: usize = 2;
 
 pub const MENU_PILL_W: i32 = 96;
 /// The option menu's pill box, px tall.
@@ -2104,6 +2251,10 @@ pub struct Chrome {
     /// drag-by-header law): the parked place, else the canvas's
     /// center — the grip row moves it, the release parks it.
     pub window_origin: (i32, i32),
+    /// The window's live scroll (night-cybergym-4, the frame law):
+    /// the content's offset inside the viewport — the wheel and the
+    /// panel-drag lane own it, the open resets it.
+    pub window_scroll: i32,
     /// The window's pressed cell (night-cybergym-3, the premium
     /// touch): the cell's ACTION under the pointer's current press
     /// — it paints two rows sunk, restoring on the release. The
@@ -2159,6 +2310,24 @@ pub struct WindowCarry {
     pub panel_w: i32,
     /// The panel's height (the follow's clamp).
     pub panel_h: i32,
+}
+
+/// The panel-drag scroll carry (night-cybergym-4, the frame law): a
+/// press on the window's own body — not a cell, not the grip — held
+/// and moved. The content follows the finger (drag down walks the
+/// viewport up, the phone-screen touch-scroll law); an UNMOVED
+/// release is the modal's own click (the window resolves, the same
+/// law every off-cell press always carried). The same
+/// click-versus-drag verdict shape the console carry rides.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ScrollCarry {
+    /// The press's Y (the scroll's own zero).
+    pub press_y: f64,
+    /// The scroll at the press (the drag's origin).
+    pub start_scroll: i32,
+    /// True once the pointer left the click floor (a scroll, not a
+    /// click — the release keeps the window open).
+    pub dragging: bool,
 }
 
 /// True once the pointer left the press point's neighborhood — the
@@ -2926,6 +3095,17 @@ struct SceneState {
     window_pending: bool,
     /// The last window-drag paint's instant (the pace law's clock).
     window_last_paint: Option<std::time::Instant>,
+    /// The window's live scroll (night-cybergym-4, the frame law):
+    /// the content's offset inside the viewport, clamped to the
+    /// scroll max — the wheel and the panel-drag lane own it, the
+    /// open resets it, and every content change re-clamps it.
+    window_scroll: i32,
+    /// The panel-drag scroll carry (night-cybergym-4): a press on
+    /// the panel's own body (not a cell, not the grip) — see
+    /// [`ScrollCarry`]. The click-versus-drag verdict rides the
+    /// release (an unmoved press resolves the modal; a moved one
+    /// scrolled).
+    scroll_carry: Option<ScrollCarry>,
     /// The parked window's config write, queued for the player
     /// exactly like a console drop.
     window_drop: Option<(i32, i32)>,
@@ -3420,7 +3600,9 @@ impl SceneState {
             return pos;
         }
         let view = self.window_view();
-        let (panel, _, _, _) = window_surface(&view, self.width, self.height, (0, 0));
+        // The measure is geometric (the panel's own frame, never the
+        // content's place inside it) — the scroll rides zero.
+        let (panel, _, _, _) = window_surface(&view, self.width, self.height, (0, 0), 0);
         let origin = window_origin(
             self.window_from_config,
             self.width,
@@ -3479,6 +3661,89 @@ impl SceneState {
         if self.repaint().is_err() {
             self.closed = true;
         }
+    }
+
+    /// The scroll carry's follow (night-cybergym-4, the frame law):
+    /// the content follows the finger — a drag DOWN walks the
+    /// viewport UP (natural touch-scroll), clamped to the scroll
+    /// max. The pace law rides the same clock the window drag does.
+    fn scroll_follow(&mut self) {
+        let Some(carry) = self.scroll_carry else {
+            return;
+        };
+        let Some((_px, py)) = self.pointer else {
+            return;
+        };
+        let dy = py - carry.press_y;
+        let max = self.window_scroll_max();
+        self.window_scroll = (carry.start_scroll - dy as i32).clamp(0, max);
+        if dy.abs() >= CONSOLE_CLICK_FLOOR_PX {
+            self.scroll_carry = Some(ScrollCarry {
+                dragging: true,
+                ..carry
+            });
+        }
+        self.window_pending = true;
+        let paced = self
+            .window_last_paint
+            .is_none_or(|at| at.elapsed() >= WINDOW_DRAG_PACE);
+        if paced {
+            self.window_drag_paint();
+        }
+    }
+
+    /// The scroll carry's settle (night-cybergym-4): the release
+    /// decides — an UNMOVED press is the modal's own click (the
+    /// window resolves, the law every off-cell press always
+    /// carried); a MOVED one scrolled and the window stays open
+    /// with the content where the finger left it.
+    fn settle_scroll(&mut self) {
+        let moved = self
+            .scroll_carry
+            .is_some_and(|carry| carry.dragging);
+        self.scroll_carry = None;
+        if !moved {
+            self.menu = MenuState::Closed;
+        }
+        if self.apply_input_region().is_err() {
+            self.closed = true;
+        }
+        if self.repaint().is_err() {
+            self.closed = true;
+        }
+    }
+
+    /// The wheel's lane (night-cybergym-4, the frame law): one
+    /// vertical axis event steps the scroll ~60 px (the standard
+    /// notch is 15 — four pips a notch, two rows a turn), clamped
+    /// to the max, painted at once (the wheel's own rate is slow —
+    /// the coalescing law the drag rides does not apply).
+    fn window_wheel(&mut self, value: f64) {
+        let max = self.window_scroll_max();
+        let step = (value * 4.0) as i32;
+        let next = (self.window_scroll + step).clamp(0, max);
+        if next != self.window_scroll {
+            self.window_scroll = next;
+            if self.repaint().is_err() {
+                self.closed = true;
+            }
+        }
+    }
+
+    /// The scroll's re-clamp (night-cybergym-4): every content
+    /// change re-measures the ceiling — a del-bubble must never
+    /// leave the window scrolled past its own end (an empty band
+    /// where the rows used to be).
+    fn window_scroll_max(&mut self) -> i32 {
+        let view = self.window_view();
+        window_scroll_max(&view, self.width, self.height)
+    }
+
+    /// The content changed while the window stands: re-clamp the
+    /// live scroll against the new ceiling.
+    fn window_clamp_scroll(&mut self) {
+        let max = self.window_scroll_max();
+        self.window_scroll = self.window_scroll.min(max);
     }
 
     /// The window carry's settle: the release parks the window
@@ -3657,6 +3922,8 @@ impl SceneState {
             window_pos: None,
             window_pending: false,
             window_last_paint: None,
+            window_scroll: 0,
+            scroll_carry: None,
             window_from_config: config.window,
             window_carry: None,
             window_drop: None,
@@ -3749,6 +4016,7 @@ impl SceneState {
                 menu: self.menu,
                 console: self.console,
                 window_origin,
+                window_scroll: self.window_scroll,
                 window_press: self.window_press.clone(),
                 entry: self.entry.clone(),
                 // The window's own view: Some only while it stands
@@ -4026,13 +4294,19 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 // The carry lane: while a bubble is carried (the
                 // button held, under the implicit grab), every motion
                 // moves it by the grab offset; the dragged console
-                // follows the same law (night-masterzen-3).
+                // follows the same law (night-masterzen-3), the
+                // dragged window its own (night-cybergym-3), and the
+                // scrolled content its (night-cybergym-4, the frame
+                // law) — the touch-scroll lane, the content under
+                // the finger.
                 if state.carry.is_some() {
                     state.carry_follow();
                 } else if state.console_carry.is_some() {
                     state.console_follow();
                 } else if state.window_carry.is_some() {
                     state.window_follow();
+                } else if state.scroll_carry.is_some() {
+                    state.scroll_follow();
                 }
             }
             // The compositor's own batch boundary (night-cybergym-4,
@@ -4040,10 +4314,33 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
             // here — the window drag's coalesced motion (many Motion
             // events, one repaint at the batch's end) flushes its
             // final position on the Frame, so the window lands where
-            // the cursor IS, not where it was three motions ago.
+            // the cursor IS, not where it was three motions ago. The
+            // scroll carry rides the same flush (the content lands
+            // where the finger left it).
             wl_pointer::Event::Frame { .. } => {
-                if state.window_carry.is_some() && state.window_pending {
+                if state.window_pending
+                    && (state.window_carry.is_some() || state.scroll_carry.is_some())
+                {
                     state.window_drag_paint();
+                }
+            }
+            // The wheel's lane (night-cybergym-4, the frame law): the
+            // vertical axis steps the scroll while the window stands
+            // open. The legacy `axis` event rides the notch law the
+            // window_wheel doc declares (a standard notch is 15); the
+            // vendored core protocol of this pin has no v5 `axis120`
+            // event, and every compositor still sends the legacy
+            // `axis` event beside its high-resolution twin (the
+            // compat contract) — the one lane covers every wheel.
+            wl_pointer::Event::Axis {
+                axis,
+                value,
+                time: _,
+            } => {
+                if axis == wayland_client::WEnum::Value(wl_pointer::Axis::VerticalScroll)
+                    && state.menu == MenuState::Window
+                {
+                    state.window_wheel(value);
                 }
             }
             wl_pointer::Event::Button {
@@ -4097,14 +4394,22 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                         button_state,
                         wayland_client::WEnum::Value(wl_pointer::ButtonState::Released)
                     ) && state.menu == MenuState::Window
-                        && (state.window_carry.is_some() || state.window_press.is_some())
+                        && (state.window_carry.is_some()
+                            || state.window_press.is_some()
+                            || state.scroll_carry.is_some())
                     {
                         // The release settles the drag or restores the
                         // pressed cell (the window stays open — the
                         // grip is a handle, the cell already acted on
-                        // the press).
+                        // the press). The scroll carry's release rides
+                        // the same arm: an unmoved press is the modal's
+                        // own click (the window resolves), a moved one
+                        // scrolled and the window stays where the
+                        // content landed.
                         if state.window_carry.is_some() {
                             state.settle_window();
+                        } else if state.scroll_carry.is_some() {
+                            state.settle_scroll();
                         } else {
                             state.window_press = None;
                             state.chrome_changed();
@@ -4218,11 +4523,17 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                         // release arm above parks it), and a press on
                         // a cell records the premium press sink beside
                         // its realtime action (the release arm above
-                        // restores it).
+                        // restores it). night-cybergym-4 adds the
+                        // frame law: the hit honors the VIEWPORT (a
+                        // row scrolled out of the band never fires;
+                        // the pinned footer always does), and a press
+                        // on the panel's own body rides the SCROLL
+                        // CARRY — an unmoved release resolves the
+                        // modal, a moved one scrolled.
                         let view = state.window_view();
                         let origin = state.window_origin_live();
                         let (panel, grip, cells, _) =
-                            window_surface(&view, state.width, state.height, origin);
+                            window_surface(&view, state.width, state.height, origin, state.window_scroll);
                         if in_rect(px, py, grip) {
                             // The header grip: the drag starts (the
                             // grab offset and the panel's own size —
@@ -4236,7 +4547,17 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                             state.chrome_changed();
                             return;
                         }
-                        let hit = cells.iter().position(|c| in_rect(px, py, c.rect));
+                        let (viewport_top, viewport_bottom) = window_viewport(panel);
+                        let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
+                        // The viewport law: a CONTENT cell fires only
+                        // inside the band (a row scrolled out never
+                        // fires, whatever its rect still spans); the
+                        // pinned FOOTER cells fire wherever they stand.
+                        let hit = cells.iter().enumerate().position(|(i, c)| {
+                            in_rect(px, py, c.rect)
+                                && (i >= footer_from
+                                    || (py >= viewport_top && py < viewport_bottom))
+                        });
                         match hit {
                             Some(i) => {
                                 // The premium touch, pressed half
@@ -4265,11 +4586,29 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                 // leaks into the next open.
                             }
                             None => {
-                                // An off-cell click closes the window
-                                // (the modal's law: every click
-                                // resolves it).
-                                state.menu = MenuState::Closed;
-                                state.chrome_changed();
+                                // night-cybergym-4, the frame law: a
+                                // press on the panel's own BODY (not a
+                                // cell, not the grip) starts the SCROLL
+                                // CARRY — the touch-scroll lane. The
+                                // release decides: an UNMOVED press is
+                                // the modal's own click (the window
+                                // resolves, the law every off-cell
+                                // press always carried); a MOVED one
+                                // scrolled and the window stays. A
+                                // press OUTSIDE the panel resolves the
+                                // modal immediately (the modal's law:
+                                // every click resolves it).
+                                if in_rect(px, py, panel) {
+                                    state.scroll_carry = Some(ScrollCarry {
+                                        press_y: sy,
+                                        start_scroll: state.window_scroll,
+                                        dragging: false,
+                                    });
+                                    state.chrome_changed();
+                                } else {
+                                    state.menu = MenuState::Closed;
+                                    state.chrome_changed();
+                                }
                             }
                         }
                     }
@@ -4464,7 +4803,8 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
             wl_pointer::Event::Leave { .. }
                 if state.carry.is_none()
                     && state.console_carry.is_none()
-                    && state.window_carry.is_none() =>
+                    && state.window_carry.is_none()
+                    && state.scroll_carry.is_none() =>
             {
                 state.pointer = None;
             }
@@ -4616,6 +4956,7 @@ pub(crate) mod testkit {
             entry: None,
             window: None,
             window_origin: (0, 0),
+            window_scroll: 0,
             window_press: None,
         }
     }
@@ -4667,6 +5008,7 @@ pub(crate) mod testkit {
             entry: None,
             window: Some(view),
             window_origin: (0, 0),
+            window_scroll: 0,
             window_press: None,
         }
     }
@@ -4682,6 +5024,7 @@ pub(crate) mod testkit {
             entry: Some(entry),
             window: None,
             window_origin: (0, 0),
+            window_scroll: 0,
             window_press: None,
         }
     }

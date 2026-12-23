@@ -286,22 +286,54 @@ fn the_window_centers_on_the_canvas() {
         (x + w, y + h) <= (1920 - 12, 1200 - 12),
         "the panel stays on screen"
     );
-    // Every cell and label sits inside the panel (a cell never
-    // clips; the panel grew to its widest word at build time).
-    for cell in &cells {
+    // Every cell and label sits inside the panel's WIDTH (the wrap
+    // law — a cell never clips sideways), and no rect ever rides
+    // ABOVE the panel's top. night-cybergym-4, the frame law: the
+    // deep content (the rows past the viewport's floor at scroll
+    // zero) may extend BELOW the panel's bottom — clipped by the
+    // paint, guarded by the hit-test, reached by the scroll; the
+    // HEADER cells and the PINNED FOOTER cells sit fully inside
+    // whatever the scroll.
+    let viewport_top = window_viewport(panel).0;
+    let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
+    for (index, cell) in cells.iter().enumerate() {
         let (cx, cy, cw, ch) = cell.rect;
         assert!(
-            cx >= x && cy >= y && cx + cw <= x + w && cy + ch <= y + h,
-            "the cell {:?} sits inside the panel",
+            cx >= x && cx + cw <= x + w,
+            "the cell {:?} sits inside the panel's width",
             cell.word
         );
+        assert!(cy >= y, "the cell {:?} never rides above the panel", cell.word);
+        let chrome = index < SHEET_HEADER_ROWS as usize || index >= footer_from;
+        if chrome {
+            assert!(
+                cy + ch <= y + h,
+                "the chrome cell {:?} sits fully inside the panel",
+                cell.word
+            );
+        } else {
+            assert!(
+                cy >= viewport_top,
+                "the content cell {:?} starts at or below the viewport's top",
+                cell.word
+            );
+        }
     }
-    for (_, rect) in &labels {
+    for (index, (_, rect)) in labels.iter().enumerate() {
         let (lx, ly, lw, lh) = *rect;
         assert!(
-            lx >= x && ly >= y && lx + lw <= x + w && ly + lh <= y + h,
-            "the label rect sits inside the panel"
+            lx >= x && lx + lw <= x + w,
+            "the label rect sits inside the panel's width"
         );
+        assert!(ly >= y, "the label rect never rides above the panel");
+        // The banner trio is the header's own text; the content
+        // labels flow from the viewport's top (a deep one extends
+        // below the frame — the scroll's own estate).
+        if index < SHEET_HEADER_ROWS as usize - 1 {
+            assert!(ly + lh <= viewport_top, "the banner label sits in the header");
+        } else {
+            assert!(ly >= viewport_top, "the content label starts in the viewport");
+        }
     }
     // The banner leads (night-cybergym-3, the owner's exact three
     // lines — the same the terminal prints), the sections name
@@ -1329,27 +1361,23 @@ fn the_window_size_never_moves_with_the_active_marker() {
     // row resized the whole window ("nama copyright gue gone") —
     // the active marker lengthened one cell, the content width
     // owned the panel, every wrap rewrote itself. The fixed-window
-    // law answers: the panel stands 565 x 1060 whatever rides its
-    // rows, and the wrap math runs against the fixed content
-    // floor. This row pins the invariance: every theme (and the
-    // engine and style markers with it) paints the IDENTICAL
-    // panel rect on the same canvas.
+    // law answered on the X axis; night-cybergym-4's frame law
+    // completes it on BOTH axes: the panel is a FIXED iPhone-like
+    // frame — 554 x 530 (553 of content, the even law's rounding)
+    // — whatever rides its rows, and a taller estate SCROLLS
+    // inside the viewport, it never resizes the window. This row
+    // pins the invariance: every theme, engine, and style marker
+    // paints the IDENTICAL panel rect on the same canvas.
     use crate::settings::{ZxqEngine, ZxqStyle, ZxqTheme};
     let mut view = window_view();
     let baseline = window_surface_centered(&view, 1920, 1200);
     let base_rect = baseline.0;
-    // The owner's floor: 565 wide (even, the center-half-pixel
-    // law), 1060 tall the FLOOR — the content stands two rows
-    // taller since the banner grew its grip and separator
-    // (night-cybergym-3): 1070, never smaller than the floor.
-    assert_eq!(base_rect.2, 566, "the fixed width");
-    assert!(
-        base_rect.3 >= 1060,
-        "the height never sinks below the floor"
-    );
-    // The width NEVER moves; the height may only GROW past the
-    // floor (the owner's law: dynamic resize is fine, sinking below
-    // the fixed size is not).
+    // The owner's frame (night-cybergym-4, the iPhone-screen law):
+    // 554 wide, 530 tall — fixed on BOTH axes.
+    assert_eq!((base_rect.2, base_rect.3), (554, 530), "the fixed frame");
+    // The rect NEVER moves: neither axis, whatever marker rides the
+    // rows (the wrap math runs against the fixed content floor, the
+    // height against the fixed frame — the scroll owns the rest).
     for theme in ZxqTheme::ALL {
         view.theme = theme;
         for engine in [
@@ -1361,17 +1389,9 @@ fn the_window_size_never_moves_with_the_active_marker() {
                 view.engine = engine;
                 view.style = style;
                 let (rect, _, _, _) = window_surface_centered(&view, 1920, 1200);
-                // The owner's law: the WIDTH never moves, the height
-                // never sinks below its standing size (a row wrap may
-                // grow it — dynamic resize is allowed, sinking is not).
                 assert_eq!(
-                    (rect.0, rect.2),
-                    (base_rect.0, base_rect.2),
-                    "the {theme:?}/{engine:?}/{style:?} marker moved the window's X or width"
-                );
-                assert!(
-                    rect.3 >= base_rect.3,
-                    "the {theme:?}/{engine:?}/{style:?} marker sank the window's height"
+                    rect, base_rect,
+                    "the {theme:?}/{engine:?}/{style:?} marker moved the window's frame"
                 );
             }
         }
@@ -1398,9 +1418,13 @@ fn the_edit_battery_row_centers_hit_their_cells() {
     // battery's two click centers to the REAL cells, so any
     // future geometry drift fails HERE, in the unit suite, before
     // a battery lane ever rides it.
+    // night-cybergym-4, the frame law moved the panel again (566
+    // wide, 1070 tall at x=357 became 554 x 530 at x=363): both
+    // centers ride the same cells on the new frame, still INSIDE
+    // the viewport at scroll zero — the battery never scrolls.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1280, 720);
-    for (x, y, word) in [(490, 190, "setup-float-position"), (434, 283, "save-setup")] {
+    for (x, y, word) in [(500, 273, "setup-float-position"), (440, 366, "save-setup")] {
         let hit = cells.iter().find(|c| {
             let (cx, cy, cw, ch) = c.rect;
             x >= cx && x < cx + cw && y >= cy && y < cy + ch
@@ -1422,11 +1446,11 @@ fn the_parked_window_origin_reads_the_config_place() {
     // never back at the canvas's center. The player half (the
     // park queue the loop-top persist drains) is pinned by the
     // proof battery's grip-drag row; this row pins the origin law
-    // it reads back.
-    // The shipped panel's own shape: 566 wide (565's even-law
-    // rounding), 1070 tall.
+    // it reads back. The shipped frame's own shape
+    // (night-cybergym-4): 554 wide (553's even-law rounding),
+    // 530 tall.
     assert_eq!(
-        window_origin(Some((168, 12)), 1280, 720, 566, 1070),
+        window_origin(Some((168, 12)), 1280, 720, 554, 530),
         (168, 12),
         "a parked place fully on screen opens where it was parked"
     );
@@ -1434,14 +1458,230 @@ fn the_parked_window_origin_reads_the_config_place() {
     // the law that keeps a parked window reachable on a smaller
     // canvas.
     assert_eq!(
-        window_origin(Some((2000, 5)), 1920, 1200, 566, 1070),
-        (1920 - 566 - 12, 12),
+        window_origin(Some((2000, 5)), 1920, 1200, 554, 530),
+        (1920 - 554 - 12, 12),
         "a parked place past the edge clamps on screen"
     );
     // No parked place: the canvas's center (the first-open shape).
     assert_eq!(
-        window_origin(None, 1920, 1200, 566, 1070),
-        ((1920 - 566) / 2, (1200 - 1070) / 2),
+        window_origin(None, 1920, 1200, 554, 530),
+        ((1920 - 554) / 2, (1200 - 530) / 2),
         "no park: the center"
+    );
+}
+
+// ── night-cybergym-4, the frame law ──────────────────────────────
+// The scroll law's own rows: the fixed iPhone-like frame, the
+// viewport band between the chrome, the content's shift under the
+// scroll, the chrome that never moves, and the ceiling that lands
+// the deepest row exactly on the viewport's floor.
+
+#[test]
+fn the_frame_viewport_pins_between_the_header_and_the_footer() {
+    // The frame's own zones (night-cybergym-4, the scroll law):
+    // the FIXED header (the grip + the banner trio), the SCROLLING
+    // viewport, the FIXED footer (close, turn-off). The viewport's
+    // band is pinned against the frame constants — the paint clips
+    // to it, the hit-test honors it, and every scroll row below
+    // reads the same truth.
+    let view = window_view();
+    let (panel, _, _, _) = window_surface_centered(&view, 1920, 1200);
+    let (_x, y, _w, h) = panel;
+    let (viewport_top, viewport_bottom) = window_viewport(panel);
+    let header_h = (SHEET_HEADER_ROWS * SHEET_ROW_H) + ((SHEET_HEADER_ROWS - 1) * SHEET_GAP);
+    let footer_h = (SHEET_FOOTER_ROWS * SHEET_ROW_H) + ((SHEET_FOOTER_ROWS - 1) * SHEET_GAP);
+    assert_eq!(
+        viewport_top,
+        y + SHEET_PAD + header_h + SHEET_GAP,
+        "the viewport opens under the header"
+    );
+    assert_eq!(
+        viewport_bottom,
+        y + h - SHEET_PAD - footer_h - SHEET_GAP,
+        "the viewport closes above the footer"
+    );
+    // The band is a band: the floor stands below the top, and the
+    // whole frame stands inside the canvas's margins (the center
+    // clamp's own law).
+    assert!(viewport_bottom > viewport_top, "the viewport is a band");
+    assert!(
+        viewport_bottom - viewport_top < h,
+        "the viewport never swallows the frame"
+    );
+}
+
+#[test]
+fn the_window_frame_stays_fixed_whatever_the_scroll() {
+    // night-cybergym-4, the owner's iPhone-screen law: the frame is
+    // fixed on BOTH axes — the content scrolls INSIDE the viewport,
+    // the window NEVER resizes or moves. The same panel rect at
+    // scroll zero, mid-scroll, and the ceiling.
+    let view = window_view();
+    let base = window_surface_centered_at(&view, 1920, 1200, 0).0;
+    let max = window_scroll_max(&view, 1920, 1200);
+    assert!(max > 0, "the shipped estate scrolls (max {max})");
+    for scroll in [1, max / 2, max] {
+        let rect = window_surface_centered_at(&view, 1920, 1200, scroll).0;
+        assert_eq!(rect, base, "the frame never moves at scroll {scroll}");
+    }
+    // A NEGATIVE scroll (a bug, never a lane) clamps at the
+    // placement: the content never rides below its zero place.
+    let rect = window_surface_centered_at(&view, 1920, 1200, -40).0;
+    assert_eq!(rect, base, "the frame never moves on a negative scroll");
+}
+
+#[test]
+fn the_content_rows_shift_by_the_scroll_and_the_chrome_pins() {
+    // The scroll's own mechanics (night-cybergym-4): every CONTENT
+    // row shifts UP by exactly the scroll (the touch-scroll law,
+    // the placement's single arithmetic), while the CHROME — the
+    // grip, the banner trio, the pinned footer — never moves a
+    // pixel whatever the scroll.
+    let view = window_view();
+    let max = window_scroll_max(&view, 1920, 1200);
+    let (_, grip0, cells0, labels0) = window_surface_centered_at(&view, 1920, 1200, 0);
+    let (_, grip1, cells1, labels1) = window_surface_centered_at(&view, 1920, 1200, max);
+    // The grip never moves.
+    assert_eq!(grip0, grip1, "the grip pins under the scroll");
+    // The banner trio pins (the first three labels are the header's
+    // own text).
+    for (index, (word, rect)) in labels0.iter().take(3).enumerate() {
+        assert_eq!(
+            Some(rect),
+            labels1.iter().find(|(w, _)| w == word).map(|(_, r)| r),
+            "the banner label {word:?} ({index}) pins under the scroll"
+        );
+    }
+    // The pinned footer: the LAST SHEET_FOOTER_CELLS cells never
+    // move (close and turn-off stay on screen whatever the scroll).
+    let footer_from = cells0.len().saturating_sub(SHEET_FOOTER_CELLS);
+    for index in footer_from..cells0.len() {
+        assert_eq!(
+            cells0[index].word, cells1[index].word,
+            "the footer pair keeps its order under the scroll"
+        );
+        assert_eq!(
+            cells0[index].rect, cells1[index].rect,
+            "the footer cell {:?} pins under the scroll",
+            cells0[index].word
+        );
+    }
+    // The content rows shift by EXACTLY the scroll: same words,
+    // same x, y lifted by max. Rows scrolled past the top keep
+    // their true rects (the paint clips, the hit-test honors the
+    // band) — the placement never invents coordinates.
+    for (a, b) in cells0[..footer_from].iter().zip(cells1[..footer_from].iter()) {
+        assert_eq!(a.word, b.word, "the cells keep their order under the scroll");
+        assert_eq!((a.rect.0, a.rect.2, a.rect.3), (b.rect.0, b.rect.2, b.rect.3));
+        assert_eq!(a.rect.1 - max, b.rect.1, "the row {:?} lifts by the scroll", a.word);
+    }
+    // The content labels ride the same law.
+    let banner = SHEET_HEADER_ROWS as usize - 1;
+    for (a, b) in labels0[banner..].iter().zip(labels1[banner..].iter()) {
+        assert_eq!(a.0, b.0, "the labels keep their order under the scroll");
+        assert_eq!((a.1 .0, a.1 .2, a.1 .3), (b.1 .0, b.1 .2, b.1 .3));
+        assert_eq!(a.1 .1 - max, b.1 .1, "the label {:?} lifts by the scroll", a.0);
+    }
+}
+
+#[test]
+fn the_scroll_ceiling_lands_the_deepest_row_on_the_viewports_floor() {
+    // The ceiling's own arithmetic (night-cybergym-4): the scroll
+    // max lands the deepest content row's BOTTOM edge exactly on
+    // the viewport's floor — the whole estate read to its last
+    // line, never a pixel past it (an empty band under the estate
+    // is the bug the re-clamp law hunts).
+    let view = window_view();
+    let max = window_scroll_max(&view, 1920, 1200);
+    assert!(max > 0, "the shipped estate scrolls");
+    let (panel, _, cells, _) = window_surface_centered_at(&view, 1920, 1200, max);
+    let (_viewport_top, viewport_bottom) = window_viewport(panel);
+    let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
+    let deepest = cells[..footer_from]
+        .iter()
+        .map(|c| c.rect.1 + c.rect.3)
+        .max()
+        .expect("the estate carries content cells");
+    assert_eq!(
+        deepest, viewport_bottom,
+        "the deepest row's bottom lands on the viewport's floor"
+    );
+}
+
+#[test]
+fn the_footer_pair_is_the_vecs_last_two_cells() {
+    // The footer guard's own contract (night-cybergym-4): the
+    // hit-test and the paint name the pinned footer as the vec's
+    // LAST SHEET_FOOTER_CELLS cells — this row pins that the
+    // surface's build actually ends with close and turn-off, in
+    // that order, whatever the estate above them.
+    let view = window_view();
+    let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
+    assert!(cells.len() >= SHEET_FOOTER_CELLS, "the estate carries the footer");
+    let last = cells.len();
+    assert_eq!(
+        cells[last - 2].word, "close",
+        "the second-to-last cell is close"
+    );
+    assert_eq!(
+        cells[last - 1].word, "turn-off-zenictra",
+        "the last cell is turn-off"
+    );
+    assert_eq!(
+        cells[last - 2].tone,
+        Some(CellTone::Close),
+        "close wears the dimmed yellow"
+    );
+    assert_eq!(
+        cells[last - 1].tone,
+        Some(CellTone::TurnOff),
+        "turn-off wears the dimmed red"
+    );
+}
+
+#[test]
+fn a_taller_estate_scrolls_inside_the_same_frame() {
+    // The owner's law in the large (night-cybergym-4): a fat estate
+    // — ten canvas presets, ten saved colors, eight named sessions
+    // — rides the SAME fixed frame the shipped one does, its rows
+    // wrapping inside the fixed content width and scrolling inside
+    // the same viewport; the ceiling grows, the window does not.
+    let mut view = window_view();
+    view.canvases = (0..10)
+        .map(|i| (1280u32 + i * 64, 720u32 + i * 32))
+        .collect();
+    view.colors = (0..10)
+        .map(|i| Rgb {
+            r: 10 * i as u8,
+            g: 15 * i as u8,
+            b: 25 * i as u8,
+        })
+        .collect();
+    view.sessions = (0..8)
+        .map(|i| format!("session-{i}"))
+        .collect();
+    view.active_session = Some("session-0".to_string());
+    let base = window_surface_centered(&window_view(), 1920, 1200).0;
+    let fat = window_surface_centered(&view, 1920, 1200).0;
+    assert_eq!(base, fat, "the fat estate rides the same fixed frame");
+    let base_max = window_scroll_max(&window_view(), 1920, 1200);
+    let fat_max = window_scroll_max(&view, 1920, 1200);
+    assert!(
+        fat_max > base_max,
+        "the taller estate scrolls deeper (fat {fat_max} vs base {base_max})"
+    );
+    // The ceiling still lands the deepest row on the viewport's
+    // floor (the arithmetic holds at any estate size).
+    let (panel, _, cells, _) = window_surface_centered_at(&view, 1920, 1200, fat_max);
+    let (_viewport_top, viewport_bottom) = window_viewport(panel);
+    let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
+    let deepest = cells[..footer_from]
+        .iter()
+        .map(|c| c.rect.1 + c.rect.3)
+        .max()
+        .expect("the fat estate carries content cells");
+    assert_eq!(
+        deepest, viewport_bottom,
+        "the fat estate's deepest row lands on the floor"
     );
 }
