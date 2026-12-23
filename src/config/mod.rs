@@ -721,8 +721,28 @@ impl Config {
     /// FIRST-RUN shape: the default layout is planted (the directory
     /// is created) and returned, so the first `zenictra on` always
     /// renders bubbles and always names where they live.
+    ///
+    /// night-cybergym-3, the owner's ask: if the config directory
+    /// holds MORE THAN ONE toml file the run still happens, with a
+    /// collision warning naming every ignored stray — the owner was
+    /// once confused by two files (the edits landing in the one the
+    /// player never reads). The law stays ONE file:
+    /// `zenictra.toml` runs; everything else with a `.toml`
+    /// extension is named and ignored.
     pub fn load() -> Result<Self, ConfigError> {
         let path = Self::path()?;
+        let strays = stray_tomls_in(path.parent(), path.file_name());
+        if !strays.is_empty() {
+            let chosen = path.display();
+            eprintln!(
+                "zenictra: WARNING: config collision detected — {} runs; {} other toml \
+                 file(s) in the same directory are IGNORED: {}. The law is ONE config \
+                 file; move or delete the strays (they are never read)",
+                chosen,
+                strays.len(),
+                strays.join(", ")
+            );
+        }
         Self::load_at(&path)
     }
 
@@ -1118,6 +1138,28 @@ fn read_config_file(path: &Path) -> std::io::Result<String> {
         )));
     }
     Ok(buf)
+}
+
+/// The stray-toml scan (night-cybergym-3, the owner's collision
+/// law): every `.toml` file in the config directory BESIDE the one
+/// that runs, sorted for a stable warning. A directory that cannot
+/// be read answers empty — the scan is a WARNING lane, never a
+/// refusal; the run itself never dies on it.
+fn stray_tomls_in(dir: Option<&Path>, chosen: Option<&std::ffi::OsStr>) -> Vec<String> {
+    let Some(dir) = dir else {
+        return Vec::new();
+    };
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut strays: Vec<String> = entries
+        .filter_map(|entry| entry.ok())
+        .filter(|entry| entry.file_type().is_ok_and(|t| t.is_file()))
+        .filter_map(|entry| entry.file_name().into_string().ok())
+        .filter(|name| name.ends_with(".toml") && Some(std::ffi::OsStr::new(name)) != chosen)
+        .collect();
+    strays.sort();
+    strays
 }
 
 fn path_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf> {

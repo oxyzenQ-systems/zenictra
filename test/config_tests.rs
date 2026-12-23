@@ -808,3 +808,47 @@ fn the_add_remove_and_load_lanes_hold_their_laws() {
         .expect("an empty layout loads");
     assert_eq!(ceiling_probe.bubbles.len(), 0);
 }
+
+#[test]
+fn the_stray_toml_scan_names_every_collision_but_the_chosen_one() {
+    // night-cybergym-3, the owner's ask: two tomls in the config
+    // directory confused the owner once (the edits landing in the
+    // file the player never reads). The scan is the warning's own
+    // law: the chosen file NEVER appears, every other .toml does
+    // (sorted, so the warning is stable), and non-toml neighbors
+    // are none of the law's business.
+    use super::stray_tomls_in;
+    let dir = std::env::temp_dir().join(format!(
+        "zenictra-stray-scan-{}-{}",
+        std::process::id(),
+        line!()
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("the scratch dir plants");
+    let chosen = std::ffi::OsStr::new("zenictra.toml");
+    // The quiet directory: the chosen file alone, plus a non-toml
+    // neighbor and a directory wearing a .toml-shaped name — neither
+    // is a stray.
+    std::fs::write(dir.join("zenictra.toml"), b"").expect("chosen plants");
+    std::fs::write(dir.join("notes.txt"), b"").expect("a txt plants");
+    std::fs::create_dir_all(dir.join("backup.toml")).expect("a dir plants");
+    assert!(
+        stray_tomls_in(Some(&dir), Some(chosen)).is_empty(),
+        "the quiet directory must not warn"
+    );
+    // The collision: two strays beside the chosen one, answered
+    // sorted.
+    std::fs::write(dir.join("example.toml"), b"").expect("stray one plants");
+    std::fs::write(dir.join("zenictra-old.toml"), b"").expect("stray two plants");
+    assert_eq!(
+        stray_tomls_in(Some(&dir), Some(chosen)),
+        vec!["example.toml".to_string(), "zenictra-old.toml".to_string()],
+        "the scan names every toml but the chosen one, sorted"
+    );
+    // The unreadable and missing lanes answer empty (the warning
+    // never refuses the run).
+    assert!(stray_tomls_in(None, Some(chosen)).is_empty());
+    let missing = dir.join("no-such-dir");
+    assert!(stray_tomls_in(Some(&missing), Some(chosen)).is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
+}
