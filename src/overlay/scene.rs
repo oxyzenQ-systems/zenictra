@@ -959,9 +959,11 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
         // The press sink (night-cybergym-3, the premium touch): the
         // pressed cell paints two rows lower — "turun sedikit, lalu
         // balik lagi". The rect itself never moves (the hit-test
-        // stays honest); only the ink sinks.
+        // stays honest); only the ink sinks. The match rides the
+        // cell's ACTION (the identity that survives its own click's
+        // relayout), never a stale rect.
         let mut rect = cell.rect;
-        if chrome.window_press == Some(cell.rect) {
+        if chrome.window_press.as_ref() == Some(&cell.action) {
             rect.1 += PRESS_SINK_PX;
         }
         if let Some(color) = cell.fill {
@@ -1982,9 +1984,13 @@ pub struct Chrome {
     /// center — the grip row moves it, the release parks it.
     pub window_origin: (i32, i32),
     /// The window's pressed cell (night-cybergym-3, the premium
-    /// touch): the cell under the pointer's current press — it
-    /// paints two rows sunk, restoring on the release.
-    pub window_press: Option<(i32, i32, i32, i32)>,
+    /// touch): the cell's ACTION under the pointer's current press
+    /// — it paints two rows sunk, restoring on the release. The
+    /// action is the identity, not the rect: a click may rewrite
+    /// the very row it lands on (the [active] marker moves, wraps
+    /// shift), and the sink follows the cell that now carries the
+    /// action, never a stale rect.
+    pub window_press: Option<SheetAction>,
 }
 
 /// The console's click floor, in pointer pixels
@@ -2342,8 +2348,11 @@ impl Scene {
         }
         self.state.edit_mode = edit;
         // A mode flip closes the option menu (night-masterzen-2):
-        // the menu asked for the flip, its job is done.
+        // the menu asked for the flip, its job is done — and the
+        // window's press state resolves with it (a mid-press cell
+        // never leaks into the next open).
         self.state.menu = MenuState::Closed;
+        self.state.window_press = None;
         // The flag lives TWICE by design - once in the state (the
         // input region and the resize path), once in the style
         // snapshot the pure renderer reads for the ring color - and
@@ -2793,8 +2802,8 @@ struct SceneState {
     /// exactly like a console drop.
     window_drop: Option<(i32, i32)>,
     /// The window's pressed cell (the premium touch's state — the
-    /// paint reads it, the release clears it).
-    window_press: Option<(i32, i32, i32, i32)>,
+    /// paint reads the ACTION, the release clears it).
+    window_press: Option<SheetAction>,
 }
 
 /// One play-mode pointer replay (night-masterzen-1): the pass-through
@@ -3189,6 +3198,13 @@ impl SceneState {
         if self.settings != before {
             self.zxq_dirty = true;
         }
+        // The premium touch's resolve law: an action that folded
+        // the window (setup-float, the strips, save, close,
+        // turn-off) clears the press with it — a sunk cell never
+        // leaks into the window's next open.
+        if self.menu != MenuState::Window {
+            self.window_press = None;
+        }
         // The size moved every hit box: the region follows, then the
         // frame. A failure closes the scene (the shutdown lane every
         // scene error rides).
@@ -3371,6 +3387,10 @@ impl SceneState {
             if carry.dragging {
                 self.console_drop = Some(self.console);
             } else {
+                // The window opens: a stale press from a previous
+                // session never rides in (the open is a fresh
+                // surface — nothing is mid-press on it).
+                self.window_press = None;
                 self.menu = MenuState::Window;
             }
         }
@@ -3602,7 +3622,7 @@ impl SceneState {
                 menu: self.menu,
                 console: self.console,
                 window_origin,
-                window_press: self.window_press,
+                window_press: self.window_press.clone(),
                 entry: self.entry.clone(),
                 // The window's own view: Some only while it stands
                 // open — the live values the labels and cells paint,
@@ -4073,26 +4093,39 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                         let hit = cells.iter().position(|c| in_rect(px, py, c.rect));
                         match hit {
                             Some(i) => {
-                                // The premium touch: the pressed cell
-                                // sinks (the paint reads the rect; the
-                                // release restores it), then the cell's
-                                // own action — realtime, the window
-                                // stays open across its own rows (the
-                                // tuning law; the rows that resolve
-                                // resolve themselves: SetupFloat, the
-                                // strips, CloseWindow, TurnOff).
-                                state.window_press = Some(cells[i].rect);
+                                // The premium touch, pressed half
+                                // (night-cybergym-3's completion): the
+                                // cell's ACTION becomes the press
+                                // identity — set BEFORE the action runs,
+                                // so the action's own repaint already
+                                // paints the sunk cell, and it PERSISTS
+                                // until the release arm restores it.
+                                // The first draft of this lane set the
+                                // press and then cleared it in the
+                                // same handler (chrome_changed's
+                                // window_press reset) — two commits
+                                // back-to-back, the compositor only
+                                // ever showed the second, and the
+                                // "premium" sink never appeared. The
+                                // press now lives exactly as long as
+                                // the button: press → action (sink
+                                // painted) → release → restore.
+                                state.window_press = Some(cells[i].action.clone());
                                 state.window_cell_action(cells[i].action.clone());
+                                // window_cell_action's own tail clears
+                                // the press when the action resolved
+                                // the window (setup-float, the strips,
+                                // save, close, turn-off) — nothing
+                                // leaks into the next open.
                             }
                             None => {
                                 // An off-cell click closes the window
                                 // (the modal's law: every click
                                 // resolves it).
-                                state.window_press = None;
                                 state.menu = MenuState::Closed;
+                                state.chrome_changed();
                             }
                         }
-                        state.chrome_changed();
                     }
                     return;
                 }

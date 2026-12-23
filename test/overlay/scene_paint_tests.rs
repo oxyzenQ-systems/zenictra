@@ -11,7 +11,7 @@
 //! so the canvas shrinks 64x under the interpreter and the native
 //! lanes keep the owner's own canvas sizes.
 
-use super::testkit::{bubble, canvas, chrome, chrome_entry, style};
+use super::testkit::{bubble, canvas, chrome, chrome_entry, chrome_window, style, window_view};
 use super::*;
 use crate::keys::Key;
 use crate::settings::ZxqStyle;
@@ -598,4 +598,101 @@ fn the_entry_strip_paints_its_buffer_cells_and_actions() {
     if ay + ah <= h {
         assert!(ink_in((ax, ay, aw, ah)) > 40, "the ok pill paints its word");
     }
+}
+
+// The interpreted twin's canvas (160x90) cannot hold the tall
+// panel's rows — the native lanes pin the sink (the compactness
+// law: miri pays per element, the native canvas keeps the
+// owner's own sizes).
+#[cfg(not(miri))]
+#[test]
+fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
+    // night-cybergym-3, the premium touch's paint law (the
+    // completion pass): the pressed cell's INK paints
+    // PRESS_SINK_PX rows lower — "turun sedikit, lalu balik lagi"
+    // — while the cell's RECT (the hit-test's own truth) never
+    // moves, and NO other cell sinks with it. The press identity
+    // is the cell's ACTION: a click may rewrite the very row it
+    // lands on (the [active] marker moves, a wrap shifts), and
+    // the sink follows the cell that carries the action, never a
+    // stale rect. The first draft of the dispatch cleared the
+    // press in the same handler that set it — two commits, the
+    // compositor only ever presented the second, and the
+    // "premium" sink never appeared; this row pins the paint half
+    // the fixed dispatch rides, so a regression of either law
+    // (the sink's depth, the single-cell scope, the
+    // action-identity match) reads red here.
+    let (mut pixels, w, h) = canvas();
+    let s = style();
+    // One geometry law: the surface build the paint and the
+    // hit-test share. The add-bubble+ cell rides the [main]
+    // section's top rows — on this canvas the tall panel's lower
+    // rows clip, so the pin rides a cell that fully paints.
+    let (_, _, cells, _) = window_surface_centered(&window_view(), w, h);
+    let add = cells
+        .iter()
+        .find(|c| c.word == "add-bubble+")
+        .expect("the add-bubble+ cell rides the main rows");
+    let del = cells
+        .iter()
+        .find(|c| c.word == "del-bubble-")
+        .expect("the del-bubble- cell rides the same row");
+    let (ax, ay, aw, ah) = add.rect;
+    let (dx, dy, dw, dh) = del.rect;
+    assert!(ay + ah <= h, "the pinned row fully paints on the canvas");
+
+    // The ink's topmost row inside a cell's box, scanning for the
+    // letter ink at the cell's own alpha (a word cell, undimmed).
+    // A plain fn, not a closure: the closure held the pixel
+    // borrow across the repaints.
+    fn ink_top(pixels: &[u32], w: i32, s: &SceneStyle, rect: (i32, i32, i32, i32)) -> Option<i32> {
+        let (x, y, rw, rh) = rect;
+        (y..y + rh).find(|&py| {
+            (x..x + rw)
+                .any(|px| pixels[(py * w + px) as usize] == premultiplied(LETTER_INK, s.opacity))
+        })
+    }
+
+    // The unpressed baseline: both cells' ink starts at the same
+    // row (one row, one glyph law).
+    render_scene(
+        &mut pixels,
+        w,
+        h,
+        &[],
+        &[],
+        None,
+        None,
+        &chrome_window(window_view(), console_home(w, s.size)),
+        &s,
+    );
+    let add_top = ink_top(&pixels, w, &s, add.rect);
+    let del_top = ink_top(&pixels, w, &s, del.rect);
+    assert_eq!(add_top, del_top, "one row, one ink law (the baseline)");
+
+    // The press: the add cell's action is the identity — its ink
+    // sinks exactly PRESS_SINK_PX rows, the del cell's never
+    // moves, and neither RECT moved (the paint's own law: only
+    // the ink sinks; the hit-test stays honest).
+    let mut pressed = chrome_window(window_view(), console_home(w, s.size));
+    pressed.window_press = Some(SheetAction::AddBubble);
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &pressed, &s);
+    let add_sunk = ink_top(&pixels, w, &s, add.rect);
+    let del_still = ink_top(&pixels, w, &s, del.rect);
+    assert_eq!(
+        add_sunk,
+        add_top.map(|top| top + PRESS_SINK_PX),
+        "the pressed cell's ink sinks exactly the press depth"
+    );
+    assert_eq!(del_still, del_top, "the unpressed cell never sinks");
+    // The press's box never moved: the rect is the SAME value the
+    // surface build placed (the sink is ink-only, the hit-test
+    // stays honest — re-derive and compare).
+    let (_, _, cells_again, _) = window_surface_centered(&window_view(), w, h);
+    let add_again = cells_again
+        .iter()
+        .find(|c| c.word == "add-bubble+")
+        .expect("the surface build is deterministic");
+    assert_eq!(add_again.rect, (ax, ay, aw, ah), "the rect never moves");
+    let _ = (dx, dy, dw, dh);
 }
