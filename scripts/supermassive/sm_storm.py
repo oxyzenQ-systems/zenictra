@@ -115,8 +115,11 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     "7.0@runner-host": (351, 29),  # the azure chaos host: the
     # 2026-12-23 host pair — 322 and 380 on identical bytes; the
     # widest honest spread the family carries, named here.
-    "6.8": (338, 20),   # the noble GA guest: 318 and 358 (the
-    # 2026-12-23 host pair, identical bytes).
+    "6.8": (337, 21),   # the noble GA guest: 317, 318, and 358 across
+    # the three measured host days (identical bytes — the pair
+    # centering first used [318, 358] and the very next run read
+    # 317, one key/s under the floor; the band now spans all three
+    # readings, the observed spread named).
     "6.6": (340, 24),   # the mainline guest: 317 and 364 (the
     # 2026-12-23 host pair, identical bytes).
     # The RT leg: the 2026-12-23 host pair 318 and 361 — the RT
