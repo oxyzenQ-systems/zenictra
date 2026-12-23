@@ -2785,7 +2785,7 @@ impl SceneState {
             // retunes the injector's live spin tail on the very
             // click (night-cybergym-2 — the row said "retooled
             // live" and the honest reading of the old handler was
-            // boot-time-only: the atomic retuned at scene start and
+            // boot-time-only: the atomic re-tuned at scene start and
             // session save, so a click bought the new profile only
             // after the next reload. Now the click IS the retune:
             // set_spin_tail_ns lands before the panel closes, and

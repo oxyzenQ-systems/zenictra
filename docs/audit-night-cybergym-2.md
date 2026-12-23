@@ -23,7 +23,7 @@ What stood instead:
    but the THREE PROFILES were never measured against each other —
    the profile table the FAQ needed did not exist.
 2. The engine row's handler (`SetEngine`) wrote the settings store
-   only. The live spin tail retuned at boot (`on.rs`) and session
+   only. The live spin tail re-tuned at boot (`on.rs`) and session
    save (`player.rs`) — so a profile click bought its budget only
    after the next reload, while the README sold "retooled live".
    Half-true is the worst state: not a lie, but not the product.

@@ -915,7 +915,10 @@ fn the_zxq_engine_spin_profiles_answer_their_budgets() {
     assert_eq!(ZxqEngine::LowLatency.next(), ZxqEngine::Balance);
     assert_eq!(ZxqEngine::Balance.next(), ZxqEngine::Adaptive);
     // The live knob: the default is the adaptive law (the battery's
-    // pin), and the set lane changes it.
+    // pin), and the set lane changes it. The whole window holds the
+    // test-wide guard (night-cybergym-2): the engine instruments in
+    // inject_tests mutate the same global in their own threads.
+    let _guard = crate::inject::spin_tail_guard().lock().unwrap();
     assert_eq!(crate::inject::spin_tail_ns(), 200_000);
     crate::inject::set_spin_tail_ns(600_000);
     assert_eq!(crate::inject::spin_tail_ns(), 600_000);

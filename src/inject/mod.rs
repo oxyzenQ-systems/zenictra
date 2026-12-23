@@ -369,6 +369,21 @@ pub fn set_spin_tail_ns(ns: u64) {
     LIVE_SPIN_TAIL_NS.store(ns.max(1_000), std::sync::atomic::Ordering::Relaxed);
 }
 
+/// The test-wide guard for the live spin tail (night-cybergym-2):
+/// the knob is one global atomic, and the suite runs tests in
+/// parallel threads — a test that MUTATES the tail while another
+/// asserts its default reads a half-law (the CI runner's
+/// parallelism caught the old budget test reading the tail
+/// mid-mutation of the new engine instruments). Every test that
+/// writes or asserts the tail's VALUE holds this lock through its
+/// whole mutation window; the wait-path tests that only ride the
+/// tail (any legal value passes their bounds) stay lock-free.
+#[cfg(test)]
+pub(crate) fn spin_tail_guard() -> &'static std::sync::Mutex<()> {
+    static GUARD: std::sync::OnceLock<std::sync::Mutex<()>> = std::sync::OnceLock::new();
+    GUARD.get_or_init(|| std::sync::Mutex::new(()))
+}
+
 /// The live spin tail (the profile's current budget).
 pub fn spin_tail_ns() -> u64 {
     LIVE_SPIN_TAIL_NS.load(std::sync::atomic::Ordering::Relaxed)

@@ -45,7 +45,7 @@ instruments and one honest fix:
    shared runner.
 2. **The instant-switch fix** — the gap the measurement flushed
    out: the engine row's handler changed the STORE but not the
-   live spin tail (the atomic retuned at boot and session save
+   live spin tail (the atomic re-tuned at boot and session save
    only), so "retooled live" was half-true. The click now calls
    `set_spin_tail_ns` on the spot; the seam pinned by
    `the_engine_profiles_retune_the_live_tail_deterministically`.

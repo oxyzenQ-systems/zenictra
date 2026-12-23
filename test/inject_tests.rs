@@ -283,6 +283,7 @@ fn the_engine_profiles_retune_the_live_tail_deterministically() {
     // parallel wait test only ever sees a LEGAL tail (the floor
     // 1 us keeps the one-sided early-landing law and the median
     // class of the tightness row on any kernel).
+    let _guard = crate::inject::spin_tail_guard().lock().unwrap();
     let saved = spin_tail_ns();
     for engine in [
         crate::settings::ZxqEngine::Adaptive,
@@ -347,6 +348,7 @@ fn the_engine_profiles_buy_their_precision_measured() {
         libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut ts);
         (ts.tv_sec as u64) * 1_000_000_000 + ts.tv_nsec as u64
     };
+    let _guard = crate::inject::spin_tail_guard().lock().unwrap();
     let saved = spin_tail_ns();
     let mut floor_median = 0;
     let mut floor_cpu_per_wait = 0;

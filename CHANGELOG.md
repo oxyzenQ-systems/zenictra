@@ -2775,7 +2775,7 @@ whole (no verb, no flag, no version bump, no kernel state grown):
 - **The engine row is now genuinely instant** — a gap the
   measurement flushed out: the window's engine row changed the
   settings store but did not retune the injector's live spin
-  tail (the atomic only retuned at boot and session save), so
+  tail (the atomic only re-tuned at boot and session save), so
   "retooled live" was half-true. The row's handler now calls
   `set_spin_tail_ns` on the very click, the next click riding the
   new profile immediately; the seam is pinned by

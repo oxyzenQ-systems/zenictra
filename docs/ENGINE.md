@@ -5,7 +5,7 @@
 # The ZXQ-O2 engine profiles — measured, not claimed
 
 This is the FAQ for the three scheduler-engine profiles the
-set-master window offers (`[advanced]` → the engine row:
+set-master window offers (`[advanced]` — the engine row:
 `adaptive / low-latency / balance`). Everything below is either a
 measured number (the table), a code law you can read in one jump
 (`src/inject/mod.rs`, `src/settings/mod.rs`), or a pinned test that
@@ -20,7 +20,7 @@ precise wait between two steps is
 [`pause_ns`](../src/inject/mod.rs):
 
 1. `clock_nanosleep(TIMER_ABSTIME)` sleeps the thread until
-   `deadline − tail`, and
+   `deadline minus tail`, and
 2. a busy spin (with `spin_loop` hints) holds the core through the
    last `tail` nanoseconds to the deadline.
 
@@ -70,7 +70,7 @@ How to read it, honestly:
 - **What they cost is CPU, measured.** The busy spin burns on-CPU
   time by construction: ~68 µs per wait (balance) to ~549 µs
   (low-latency). A click is two timed waits, and a heavy gaming
-  session is ~20 clicks/s — so even low-latency costs ≈ 1.1 ms ×
+  session is ~20 clicks/s — so even low-latency costs ~1.1 ms x
   20 = **~2.2% of one core**, and balance ~0.3%. This is noise on
   any machine that runs a game; it is real on a battery-thin
   laptop doing burst work.
