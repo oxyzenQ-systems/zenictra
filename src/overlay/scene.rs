@@ -574,8 +574,10 @@ pub fn window_surface(
         }
     }
     // night-cybergym-3, the owner's fixed-window law: the panel
-    // stands at 565 x 1060 — content may grow it, NEVER shrink it,
-    // and no content change may resize it. The old law let the
+    // stands at the owner's 565-wide floor (rounded to the EVEN 566
+    // by the centering half-pixel law below — never under 565) and
+    // 1060 tall — content may grow it, NEVER shrink it, and no
+    // content change may resize it. The old law let the
     // content width own the panel, so a row's active marker ("[active]"
     // lengthening one cell) widened its row, rewrote every wrap, and
     // the whole panel jumped — the owner watched the copyright row
@@ -1626,8 +1628,9 @@ pub const SHEET_PAD: i32 = 10;
 /// touch wider than a glyph cell so the fill reads as color).
 pub const SHEET_SWATCH_W: i32 = 30;
 /// The window panel's FIXED content floor, px (night-cybergym-3,
-/// the owner's law: the window stands 565 wide, 1060 tall — the
-/// content may grow it, never shrink it, and no row change may
+/// the owner's law: the window stands at the 565-wide floor (the
+/// even-law rounds the panel to 566 — never under 565), 1060 tall —
+/// the content may grow it, never shrink it, and no row change may
 /// resize it). The content floor is the panel floor minus the
 /// panel's own padding pair.
 pub const SHEET_CONTENT_FLOOR_W: i32 = 565 - 2 * SHEET_PAD;
@@ -4108,8 +4111,8 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                 // ever showed the second, and the
                                 // "premium" sink never appeared. The
                                 // press now lives exactly as long as
-                                // the button: press → action (sink
-                                // painted) → release → restore.
+                                // the button: press -> action (sink
+                                // painted) -> release -> restore.
                                 state.window_press = Some(cells[i].action.clone());
                                 state.window_cell_action(cells[i].action.clone());
                                 // window_cell_action's own tail clears

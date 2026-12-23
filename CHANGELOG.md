@@ -2796,6 +2796,86 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-3, the honest close (2026-12-23) — two half-wired lanes made real, the CI's four red lanes re-pinned, the pricing prose made coherent
+
+The owner's verdict — "verify complete precision works or
+gimmick" — answered with an audit, and the audit found exactly
+two gimmicks and four stale pins. All six landed as micro-commits:
+
+- **The press sink on the window's cells was invisible.** The
+  press handler set the sink state, ran the cell's action
+  (repaint one), then cleared the state and repainted again in
+  the SAME event — two commits back-to-back, the compositor only
+  ever presented the second, and not one sunk cell ever reached
+  the owner's screen. The press identity is now the cell's ACTION
+  (an identity that survives its own click's relayout), set
+  before the action, persisting press-to-release, cleared on every
+  path that leaves the open window. Pinned at paint level: the
+  pressed cell's ink sinks exactly the press depth, the neighbor
+  never moves, the rect never moves.
+- **The window's park never persisted.** The drag-by-header lane
+  was half-wired: the scene queued the park
+  (`take_window_drop`), the config carried the writer
+  (`set_window`), and the player never drained the queue — a
+  dragged window returned to the canvas's center on the next
+  `on`. The persist lane now drains it exactly like a console
+  drop (one park, one unified save, one banner), the proof
+  battery grew the end-to-end grip-drag row (open, drag, await
+  the save banner, diff the pixels, read the config's window
+  lines back), and the scene tests pin the boot half (the parked
+  origin, clamped on screen). The completion entry's
+  "persisted like any drop" claim now holds; when it was written,
+  it did not.
+- **The engrave claims gained paint-level pins.** The grey rim's
+  permanence (a whole-scene custom red, the rim still the
+  constant grey), the dim law (a dead button paints solid black
+  beside its lit neighbor's gradient), and the swatch row's
+  no-ink-outside-the-box law (the 'ti' ghost, killed at pixel
+  level) — none of them had a pixel pin before.
+- **The CI's four red lanes were the pins naming their own
+  staleness.** The Fuzz lane tripped on a doc comment that
+  carried the crate-root path marker (the comment reworded, the
+  law kept strict); the economy battery still pinned the TAP
+  schedule's 40 ms sleep that the same cycle retired (K = 2
+  now: two writes, zero sleeps — a reintroduced pacing sleep
+  reads red again); the crash battery judged honest unified
+  saves against a hardcoded template the ONE-file law had
+  already obsoleted (25/25 "torn"; the judge now captures its
+  reference byte streams live from un-killed reference cycles —
+  the boot migration's write and the drag-save's write — so the
+  yardstick can never go stale again); and the verifier-admission
+  pins followed the regenerated 50-key image (107 on the
+  7.0/7.4 lines, 114 on the 6.6/6.8/RT lines — measured on every
+  leg). The drain-floor pins were recentered with the
+  host-lottery finding named and proven (a docs-only diff read
+  357..380 then 317..322 on the same bytes — GitHub's host
+  assignment, not the code; each line's band now spans its own
+  two measured host classes, and the 7.4 pin's stale 273 — never
+  recentered through the tap retirement — closed with it). The
+  miri scene-lane red was the test's own sampling (coordinates
+  written for the native canvas indexing past the 240x160
+  interpreted twin — the samples now ride a gap row valid on
+  both canvases).
+- **The pricing prose finally says what the table says.** The
+  raise updated the tier table and left the body text selling the
+  retired $79,999 annual path, a retired one-time door, and a TCO
+  table comparing a lane that no longer exists; the FAQ answered
+  for a perpetual path that is gone. One coherent shape across
+  COMMERCIAL_LICENSE.md and the FAQ: the annual tier, the
+  owner-set maintenance figure, the retired paths named as
+  history, the TCO arithmetic for the annual shape.
+- The proof battery's planted config rides the clean no-mode
+  shape, the window-width comments name the even-law rounding
+  (565 floor, 566 shipped, never under 565), and the full suite
+  stands at 276 tests green with fmt and clippy clean.
+
+Controls, rootless and before the push: the full suite green
+(276 tests), `cargo fmt --check` clean, clippy -D warnings
+zero-warning, the scene and paint families re-run green under
+Miri, and the CI watched to green after the push (the four
+re-pinned lanes above were the red it carried).
+
+
 ### night-cybergym-3 (2026-12-23) — tap retired, hold is the only behavior; the run banner, the pricing, the floor, the collision
 
 The owner's asks, landed as five micro-commits (this is the tap
