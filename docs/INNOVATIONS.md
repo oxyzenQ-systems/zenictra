@@ -147,8 +147,11 @@ place (no version bump, no kernel state grown):
    active one the default layout's coordinate space — a fresh
    bigger machine spreads the pad through
    `Config::default_config_for`); the window's canvas row names
-   the LIVE output (the machine's truth, read from the compositor)
-   and `add-custom` adopts it. Instrument:
+   the LIVE output (the machine's truth, read from the compositor;
+   night-cybergym-4's adaptive law retired the `add-custom` /
+   `del-custom` cells — the OS's own condition is the truth, the
+   kernel is the limit, and the preset table is the file's own
+   curated lane). Instrument:
    `the_canvas_cells_and_their_floor_law`, the store round-trip
    with canvases, `default_config_for`'s scaling pin.
 5. **The layout-edit lane** — the window's count steppers

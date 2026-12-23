@@ -364,8 +364,11 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert!(has("balance"));
     // [program]
     assert!(has("1920x1200 [active]"), "the default canvas pill");
-    assert!(has("add-custom"));
-    assert!(has("del-custom"));
+    // night-cybergym-4, the adaptive law: the adoption cells are
+    // GONE — the live output names itself in the label, the kernel
+    // is the limit, and no custom needs a button to be adopted.
+    assert!(!has("add-custom"), "the add-custom cell is retired");
+    assert!(!has("del-custom"), "the del-custom cell is retired");
     assert!(has("close"));
     assert!(has("turn-off-zenictra"));
     // The actions the cells own: the map routes by action, never by
@@ -421,11 +424,10 @@ fn the_window_carries_every_lane_the_owner_engraved() {
         "two saved slots: the remove answers"
     );
     assert!(
-        cells
+        !cells
             .iter()
-            .find(|c| c.word == "del-custom")
-            .unwrap()
-            .dimmed
+            .any(|c| c.word == "add-custom" || c.word == "del-custom"),
+        "night-cybergym-4: no adoption cells remain — the canvas row is presets only"
     );
 }
 
@@ -889,11 +891,16 @@ fn the_session_pills_carry_the_active_mark() {
 
 #[test]
 fn the_canvas_cells_and_their_floor_law() {
-    // The canvas lane (night-masterzen-3): the LIVE output names
-    // itself in the label (the machine's own truth), the presets
-    // ride as pills with [active] on the active one, add-custom
-    // adopts, del-custom frees — and the DEFAULT 1920x1200 is the
-    // floor law: it never drops (the dim names the refusal).
+    // The canvas lane (night-cybergym-4, the adaptive law): the
+    // LIVE output names itself in the label (the machine's own
+    // truth, read from the compositor — never a stored guess),
+    // the presets ride as pills with [active] on the active one,
+    // and the add-custom/del-custom cells are GONE: zenictra is
+    // dynamic and aware of the OS's own condition (a 4K/8K gaming
+    // panel is the same truth, the kernel the only limit), so a
+    // curated preset list needs no adoption buttons. The preset
+    // table is the file's own lane (hand edits while zenictra is
+    // off).
     let mut view = window_view();
     view.canvases = vec![crate::settings::DEFAULT_CANVAS, (2560, 1600)];
     view.canvas = (2560, 1600);
@@ -908,19 +915,14 @@ fn the_canvas_cells_and_their_floor_law() {
         .map(|c| c.word.as_str())
         .collect();
     assert_eq!(canvas_words, ["1920x1200", "2560x1600 [active]"]);
-    let del = cells
-        .iter()
-        .find(|c| matches!(c.action, SheetAction::CanvasDrop))
-        .expect("the del-custom cell");
-    assert!(!del.dimmed, "an active custom canvas can drop");
-    // The default active: the del dims (the floor law).
-    let default_view = window_view();
-    let (_, _, cells, _) = window_surface_centered(&default_view, 1920, 1200);
-    let del = cells
-        .iter()
-        .find(|c| matches!(c.action, SheetAction::CanvasDrop))
-        .expect("the del-custom cell");
-    assert!(del.dimmed, "the default canvas never drops");
+    // The retirement: no adoption cell, no drop cell — the canvas
+    // rows carry preset pills only.
+    assert!(
+        !cells
+            .iter()
+            .any(|c| c.word == "add-custom" || c.word == "del-custom"),
+        "the adoption cells are retired"
+    );
 }
 
 #[test]
@@ -1379,41 +1381,6 @@ fn the_window_size_never_moves_with_the_active_marker() {
     assert!(
         labels.iter().any(|(word, _)| word.contains("(oxyzenQ)")),
         "the copyright line is a label"
-    );
-}
-
-#[test]
-fn the_add_custom_cell_dims_when_the_live_size_already_rides_active() {
-    // night-cybergym-3, the owner's "sentuh nothing" report: the
-    // add-custom button silently refused whenever the LIVE output
-    // size was already a preset (the default 1920x1200 IS a common
-    // screen). The honest fix: an existing preset ACTIVATES on
-    // adopt, and the cell paints dimmed black exactly when the live
-    // size is the ACTIVE preset (nothing to adopt). This row pins
-    // the dim law's truth on the pure surface: the default view
-    // (live 1920x1200, canvas 1920x1200) dims it; a canvas that is
-    // not the live size lights it.
-    let mut view = window_view();
-    let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
-    let add = cells
-        .iter()
-        .find(|c| c.word == "add-custom")
-        .expect("the add-custom cell rides the canvas row");
-    assert!(
-        add.dimmed,
-        "the live size already active — nothing to adopt"
-    );
-    // A canvas that is NOT the live size: the adoption is real, the
-    // cell lights.
-    view.canvas = (2560, 1440);
-    let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
-    let add = cells
-        .iter()
-        .find(|c| c.word == "add-custom")
-        .expect("the add-custom cell rides the canvas row");
-    assert!(
-        !add.dimmed,
-        "a canvas away from the live size lights the adoption"
     );
 }
 

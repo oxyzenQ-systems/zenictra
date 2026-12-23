@@ -546,8 +546,14 @@ pub fn window_surface(
     )));
     // The canvas presets: the default plus the owner's adopted
     // customs — the active one wears [active], a click makes a
-    // preset active, del-custom frees the active custom (the
-    // default is the floor law).
+    // preset active. night-cybergym-4, the owner's adaptive law:
+    // the add-custom/del-custom cells are GONE — zenictra is
+    // dynamic and aware of the OS's own condition (the LIVE output
+    // size is the label's own truth, read from the compositor every
+    // frame), and the coordinate limit is the KERNEL's, not
+    // zenictra's — a preset list the user curates by hand in the
+    // file (the honest lane for a rare change) needs no adoption
+    // buttons at all. Simple is the law.
     let mut canvas_cells: Vec<SheetCell> = Vec::new();
     for preset in &view.canvases {
         let word = if *preset == view.canvas {
@@ -557,31 +563,6 @@ pub fn window_surface(
         };
         canvas_cells.push(cell(&word, SheetAction::SetCanvas(*preset)));
     }
-    // add-custom adopts the LIVE size (night-cybergym-3: it
-    // activates an existing preset too — the "sentuh nothing" bug
-    // was the silent refusal on a live size the table already
-    // carried). The dim law rides it: when the live size IS the
-    // active preset there is nothing to adopt and the cell paints
-    // dimmed black (the eye sees a dead button, not a hole).
-    canvas_cells.push(SheetCell {
-        rect: (0, 0, cell_w("add-custom"), SHEET_ROW_H),
-        word: "add-custom".to_string(),
-        fill: None,
-        dimmed: view.live.0 >= 0
-            && view.live.1 >= 0
-            && view.canvas == (view.live.0.max(0) as u32, view.live.1.max(0) as u32),
-        tone: None,
-        action: SheetAction::CanvasAdopt,
-    });
-    let custom_active = view.canvas != crate::settings::DEFAULT_CANVAS;
-    canvas_cells.push(SheetCell {
-        rect: (0, 0, cell_w("del-custom"), SHEET_ROW_H),
-        word: "del-custom".to_string(),
-        fill: None,
-        dimmed: !custom_active,
-        tone: None,
-        action: SheetAction::CanvasDrop,
-    });
     lines.push(Line::Row(canvas_cells));
     lines.push(Line::Row(vec![SheetCell {
         rect: (0, 0, cell_w("close"), SHEET_ROW_H),
@@ -1653,13 +1634,6 @@ pub enum SheetAction {
     /// following the theme's own start (the swatch lane stays
     /// coherent).
     SetTheme(crate::settings::ZxqTheme),
-    /// Adopt the LIVE output size as a canvas preset and make it
-    /// the active one (the add-custom row — the machine's own
-    /// truth, typed by nobody).
-    CanvasAdopt,
-    /// Remove the active canvas preset (the del-custom row; the
-    /// default 1920x1200 is the floor law, it never leaves).
-    CanvasDrop,
     /// Close the window (the close row — the setup is untouched,
     /// only the panel folds).
     CloseWindow,
@@ -3240,7 +3214,11 @@ impl SceneState {
                 self.style.gradient_start = color;
             }
             // A canvas preset pill: it becomes the active one (the
-            // default-layout coordinate space).
+            // default-layout coordinate space). night-cybergym-4: the
+            // adoption/drop lanes are retired with their cells — the
+            // OS's own condition is the truth the label names, the
+            // kernel is the limit, and the preset list is the file's
+            // own curated lane (hand edits while zenictra is off).
             SheetAction::SetCanvas(preset) => {
                 self.settings.canvas = preset;
             }
@@ -3284,42 +3262,6 @@ impl SceneState {
                 self.settings.color = start;
                 self.style.gradient_start = start;
                 self.style.gradient_end = end;
-            }
-            // Adopt the LIVE output size as a preset and make it
-            // active — the machine's own truth, typed by nobody (the
-            // parse bounds and the ten-slot law name their refusals
-            // by doing nothing). night-cybergym-3, the owner's
-            // report ("gue sentuh nothing"): the live size is
-            // usually a preset ALREADY (the default 1920x1200 IS a
-            // common screen), and the old lane silently refused —
-            // the click looked dead. Now an existing preset
-            // ACTIVATES (the honest adoption: the truth becomes
-            // the active one), and only an out-of-band live size
-            // or a full slot table refuses — the dim law paints
-            // those before the click ever lands.
-            SheetAction::CanvasAdopt => {
-                let live = (
-                    u32::try_from(self.width.max(0)).unwrap_or(0),
-                    u32::try_from(self.height.max(0)).unwrap_or(0),
-                );
-                if (640..=16384).contains(&live.0) && (480..=16384).contains(&live.1) {
-                    if self.settings.canvases.contains(&live) {
-                        self.settings.canvas = live;
-                    } else if self.settings.canvases.len() < crate::settings::CANVAS_SLOTS_MAX {
-                        self.settings.canvases.push(live);
-                        self.settings.canvas = live;
-                    }
-                }
-            }
-            // Free the active preset (the del-custom row); the
-            // default 1920x1200 is the floor law — the dim law paints
-            // the refusal before the click ever lands.
-            SheetAction::CanvasDrop => {
-                if self.settings.canvas != crate::settings::DEFAULT_CANVAS {
-                    let dropped = self.settings.canvas;
-                    self.settings.canvases.retain(|c| *c != dropped);
-                    self.settings.canvas = crate::settings::DEFAULT_CANVAS;
-                }
             }
             // The close row: the panel folds, the setup is untouched.
             SheetAction::CloseWindow => {

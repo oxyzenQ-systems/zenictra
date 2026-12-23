@@ -491,9 +491,12 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   `[program]` — the canvas rows (`canvas-screen:` names the
   LIVE output — the machine's own truth, read from the compositor,
   never a stored guess; the preset pills with `[active]` on the
-  active one, `add-custom` adopts the live size, `del-custom` frees
-  the active custom — the default 1920x1200 is the floor law, it
-  never drops), `close` (the panel folds, the setup untouched), and
+  active one. night-cybergym-4's adaptive law: the `add-custom` /
+  `del-custom` cells are retired — zenictra is dynamic and aware of
+  the OS's own condition, the coordinate limit is the kernel's, not
+  zenictra's, and the preset table is curated by hand in the file
+  while zenictra is off — a rare change needs no button),
+  `close` (the panel folds, the setup untouched), and
   `turn-off-zenictra` (the overlay leaves the desktop through the
   same clean teardown the compositor-gone path walks; the tap's
   on/off stays the CLI verb's lane). The set-master console itself
