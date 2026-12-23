@@ -36,7 +36,7 @@ use wayland_client::protocol::{
     wl_buffer, wl_compositor, wl_pointer, wl_region, wl_registry, wl_seat, wl_shm, wl_shm_pool,
     wl_surface,
 };
-use wayland_client::{Connection, Dispatch, EventQueue, QueueHandle};
+use wayland_client::{Connection, Dispatch, EventQueue, Proxy, QueueHandle};
 
 /// Every classified failure of the overlay lane. `Disconnected` is
 /// the display-server-gone verdict the player treats as a shutdown
@@ -3169,10 +3169,21 @@ struct SceneState {
     surface: wl_surface::WlSurface,
     layer: super::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV1,
     compositor: wl_compositor::WlCompositor,
-    buffer: Option<wl_buffer::WlBuffer>,
     shm: wl_shm::WlShm,
-    pool: Option<wl_shm_pool::WlShmPool>,
-    mapping: Option<ShmMapping>,
+    /// The draw slots (night-cybergym-5, the drag-glitch fix): two
+    /// buffers minimum, ping-ponged — a slot is BUSY from its attach
+    /// until the compositor's `wl_buffer.release` frees it, so the
+    /// renderer never rewrites pixels the compositor may still be
+    /// reading (the single-buffer tear the owner watched as the
+    /// window's contents glitching mid-drag). Grows to
+    /// [`MAX_BUFFER_SLOTS`] when a compositor is slow to release;
+    /// beyond the cap the round-robin reuses the oldest slot — a
+    /// degraded frame beats a dead renderer, and the honest path
+    /// (release-synced double buffering) is the norm.
+    slots: Vec<SceneBuffer>,
+    /// The round-robin cursor over [`Self::slots`] — the next
+    /// repaint starts its free-slot search here.
+    slot_cursor: usize,
     width: i32,
     height: i32,
     /// True after the first configure was acked (the layer-shell
@@ -4165,10 +4176,9 @@ impl SceneState {
             surface,
             layer,
             compositor,
-            buffer: None,
             shm,
-            pool: None,
-            mapping: None,
+            slots: Vec::new(),
+            slot_cursor: 0,
             width: 0,
             height: 0,
             configured: false,
@@ -4270,11 +4280,22 @@ impl SceneState {
     /// first configure (before it, this is a no-op — the configure
     /// handler calls back). While hidden, a repaint only refreshes
     /// the buffer — presentation stays off until `set_hidden(false)`.
+    ///
+    /// night-cybergym-5, the release-synced draw: the frame lands in
+    /// a FREE slot (a buffer whose `wl_buffer.release` has come
+    /// back, or a fresh one), the slot turns busy at the attach, and
+    /// the compositor's release event frees it again — the renderer
+    /// never rewrites pixels the compositor may still be reading.
+    /// The single-buffer lane the drag glitch rode is gone with the
+    /// same stroke: a window drag repaints into the OTHER slot while
+    /// the compositor presents the last committed one, so the
+    /// contents never tear mid-move.
     fn repaint(&mut self) -> Result<(), BubbleError> {
         if !self.configured || self.closed || self.hidden {
             return Ok(());
         }
-        self.ensure_buffer()?;
+        self.ensure_slots()?;
+        let slot_index = self.acquire_slot()?;
         // The window's live origin resolves BEFORE the mapping
         // borrow (the measure may cache — a &mut self step).
         let window_origin = if self.menu == MenuState::Window {
@@ -4282,16 +4303,15 @@ impl SceneState {
         } else {
             (0, 0)
         };
+        let buffer = self.slots[slot_index].buffer.clone();
+        self.slots[slot_index].busy = true;
         {
-            let mapping = self.mapping.as_ref().ok_or_else(|| {
-                BubbleError::Disconnected(
-                    "rendering without a buffer — an internal ordering bug".to_string(),
-                )
-            })?;
+            let mapping = &self.slots[slot_index].mapping;
             let len = mapping.len;
             // SAFETY: the mapping covers exactly `len` bytes (mmap'd
             // and ftruncate'd to that size); this call is on the only
-            // thread that touches it.
+            // thread that touches it, and the busy flag above keeps
+            // the compositor's read and this write off the same slot.
             let pixels =
                 unsafe { core::slice::from_raw_parts_mut(mapping.ptr as *mut u32, len / 4) };
             // The transparent reset first: bubbles vanish when they
@@ -4348,22 +4368,54 @@ impl SceneState {
                 &self.style,
             );
         }
-        let buffer = self.buffer.as_ref().expect("ensure_buffer created it");
-        self.surface.attach(Some(buffer), 0, 0);
+        self.surface.attach(Some(&buffer), 0, 0);
         self.surface.damage_buffer(0, 0, self.width, self.height);
         self.surface.commit();
         Ok(())
     }
 
-    /// Create (or re-create, on a resize) the shm pool + buffer +
-    /// mapping for the configured size.
-    fn ensure_buffer(&mut self) -> Result<(), BubbleError> {
+    /// The draw-slot acquisition (night-cybergym-5): the first FREE
+    /// slot after the round-robin cursor; a fully-busy set below the
+    /// cap grows one slot; a fully-busy set AT the cap reuses the
+    /// cursor's slot — a compositor that has quietly stopped sending
+    /// releases must never stop the renderer (the degraded frame is
+    /// the honest fallback, the hang is not an option).
+    fn acquire_slot(&mut self) -> Result<usize, BubbleError> {
+        let cursor = self.slot_cursor;
+        let busy: Vec<bool> = self.slots.iter().map(|slot| slot.busy).collect();
+        if let Some(index) = next_free_slot(&busy, cursor) {
+            self.slot_cursor = (index + 1) % self.slots.len().max(1);
+            return Ok(index);
+        }
+        if self.slots.len() < MAX_BUFFER_SLOTS {
+            let slot = self.build_slot()?;
+            self.slots.push(slot);
+            let index = self.slots.len() - 1;
+            self.slot_cursor = (index + 1) % self.slots.len();
+            return Ok(index);
+        }
+        let index = cursor % self.slots.len();
+        self.slot_cursor = (index + 1) % self.slots.len();
+        Ok(index)
+    }
+
+    /// Keep at least two draw slots alive for the configured size
+    /// (the ping-pong pair; the growth lane lives in
+    /// [`Self::acquire_slot`]).
+    fn ensure_slots(&mut self) -> Result<(), BubbleError> {
         if self.width <= 0 || self.height <= 0 {
             return Ok(());
         }
-        if self.mapping.is_some() && self.buffer.is_some() {
-            return Ok(());
+        while self.slots.len() < MIN_BUFFER_SLOTS {
+            let slot = self.build_slot()?;
+            self.slots.push(slot);
         }
+        Ok(())
+    }
+
+    /// Build one draw slot: its own memfd-backed pool, buffer, and
+    /// mapping for the configured size.
+    fn build_slot(&mut self) -> Result<SceneBuffer, BubbleError> {
         let len = (self.width * self.height * 4) as usize;
         let fd = memfd(len)?;
         // SAFETY: a fresh anonymous mapping of exactly `len` bytes;
@@ -4394,25 +4446,66 @@ impl SceneState {
             &self.qh,
             (),
         );
-        self.pool = Some(pool);
-        self.buffer = Some(buffer);
-        self.mapping = Some(ShmMapping {
-            ptr: ptr as *mut u8,
-            len,
-        });
-        Ok(())
+        Ok(SceneBuffer {
+            pool,
+            buffer,
+            mapping: ShmMapping {
+                ptr: ptr as *mut u8,
+                len,
+            },
+            busy: false,
+        })
     }
 
-    /// Drop the buffer stack (a resize's first step: the old pool
-    /// was sized for the old output).
+    /// Drop the buffer stack (a resize's first step: the old pools
+    /// were sized for the old output). The round-robin cursor
+    /// resets with the stack — the fresh slots are all free.
     fn drop_buffer(&mut self) {
-        if let Some(buffer) = &self.buffer {
-            buffer.destroy();
+        for slot in &self.slots {
+            slot.buffer.destroy();
         }
-        self.buffer = None;
-        self.pool = None;
-        self.mapping = None;
+        self.slots.clear();
+        self.slot_cursor = 0;
     }
+}
+
+/// The draw-slot floor (night-cybergym-5): the ping-pong pair — one
+/// frame committed while the next renders into the other.
+const MIN_BUFFER_SLOTS: usize = 2;
+/// The draw-slot ceiling: a compositor that holds its releases may
+/// push the set this far before the round-robin degrades to reuse
+/// (never a hang).
+const MAX_BUFFER_SLOTS: usize = 4;
+
+/// One draw slot (night-cybergym-5, the drag-glitch fix): its own
+/// pool, buffer, and mapping. A slot is BUSY from its attach until
+/// the compositor's `wl_buffer.release` frees it; the renderer only
+/// ever writes a FREE slot, so the compositor's read and the next
+/// frame's write never share pixels. The field order is the drop
+/// order's law: the pool (and its buffer proxy) go before the
+/// mapping unmaps.
+struct SceneBuffer {
+    pool: wl_shm_pool::WlShmPool,
+    buffer: wl_buffer::WlBuffer,
+    mapping: ShmMapping,
+    /// True while the compositor may still be reading the buffer
+    /// (attached, release not yet delivered).
+    busy: bool,
+}
+
+/// The free-slot search, PURE (the tests pin the policy): over the
+/// slots' busy flags, the first non-busy slot at or after the
+/// round-robin cursor, wrapping — `None` when every slot is busy.
+/// `cursor` lands modulo the set's length; an empty set answers
+/// None.
+fn next_free_slot(busy: &[bool], cursor: usize) -> Option<usize> {
+    let len = busy.len();
+    if len == 0 {
+        return None;
+    }
+    (0..len)
+        .map(|offset| (cursor + offset) % len)
+        .find(|&index| !busy[index])
 }
 
 /// One memfd ftruncate'd to `len` bytes — the wl_shm pool's backing.
@@ -4488,13 +4581,27 @@ impl Dispatch<wl_shm_pool::WlShmPool, ()> for SceneState {
 
 impl Dispatch<wl_buffer::WlBuffer, ()> for SceneState {
     fn event(
-        _state: &mut Self,
-        _proxy: &wl_buffer::WlBuffer,
-        _event: wl_buffer::Event,
+        state: &mut Self,
+        proxy: &wl_buffer::WlBuffer,
+        event: wl_buffer::Event,
         _data: &(),
         _conn: &Connection,
         _qhandle: &QueueHandle<Self>,
     ) {
+        // The release lane (night-cybergym-5, the drag-glitch fix):
+        // the compositor has finished reading the buffer, so its slot
+        // is free to draw into again. The buffer proxies identify
+        // their slot by object id — the one lane the single-buffer
+        // renderer never listened to, and the reason its repaints
+        // could tear mid-read while the window dragged.
+        if let wl_buffer::Event::Release = event
+            && let Some(slot) = state
+                .slots
+                .iter_mut()
+                .find(|slot| slot.buffer.id() == proxy.id())
+        {
+            slot.busy = false;
+        }
     }
 }
 

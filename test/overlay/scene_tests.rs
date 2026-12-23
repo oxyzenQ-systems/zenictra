@@ -1965,3 +1965,43 @@ fn the_type_button_stays_inside_the_color_sections_window() {
         }
     }
 }
+
+#[test]
+fn the_free_slot_search_walks_the_round_robin() {
+    // night-cybergym-5, the drag-glitch fix's policy: the first free
+    // slot at or after the cursor, wrapping — never a busy one, None
+    // only when the whole set is committed.
+    assert_eq!(next_free_slot(&[], 0), None, "an empty set has no slot");
+    assert_eq!(
+        next_free_slot(&[false, false], 0),
+        Some(0),
+        "a fresh pair starts at the cursor"
+    );
+    assert_eq!(
+        next_free_slot(&[true, false], 0),
+        Some(1),
+        "a busy front slot passes the turn to its twin"
+    );
+    assert_eq!(
+        next_free_slot(&[true, false], 1),
+        Some(1),
+        "the cursor itself is free when it is the only free one"
+    );
+    assert_eq!(
+        next_free_slot(&[false, true], 1),
+        Some(0),
+        "the search wraps past the end"
+    );
+    assert_eq!(
+        next_free_slot(&[true, true, true, true], 3),
+        None,
+        "a fully-busy set answers None — the caller grows or degrades"
+    );
+    // The cursor lands modulo the length: an oversized cursor from a
+    // shrunk set still answers a legal index.
+    assert_eq!(
+        next_free_slot(&[false, false, false], 7),
+        Some(1),
+        "7 % 3 = 1 — the cursor lands on 1"
+    );
+}
