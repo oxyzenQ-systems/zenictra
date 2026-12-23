@@ -2754,6 +2754,67 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-3 (2026-12-23) — tap retired, hold is the only behavior; the run banner, the pricing, the floor, the collision
+
+The owner's asks, landed as five micro-commits (this is the tap
+one - the architectural cut):
+
+- **The tap mode is RETIRED.** The owner tested both behaviors:
+  hold is the smooth, realtime one; tap (a single-touch virtual
+  click schedule: press, a 40 ms paced hold, release) never worked
+  for the owner's use and was the stale architecture the
+  multitouch design made obsolete. Removed whole: the
+  `BubbleMode` enum and its field, the player's tap dispatch arms,
+  `Injector::tap` and the click schedule (`ClickStep`,
+  `CLICK_HOLD_MS`), `tap_key`, and `MultiTouch::tap`. What stays:
+  the multitouch hold lane (the key holds the finger, the keyup
+  lifts it), the arrow lane (press on keydown, release on keyup),
+  the pass-through pointer replay (press/aim/release - aim's
+  settle still rides `pause_ns`, so the ZXQ-O2 engine keeps a live
+  consumer).
+- **The migration is honest, not breaking**: the zenictra.toml
+  `mode` line is still ACCEPTED in any spelling (tap, hold, or a
+  stray word) and IGNORED - `Config::retired_mode_lines` counts
+  them and the load lane warns once ("the bubble 'mode' field is
+  retired - hold is the only behavior"). The writer never writes
+  the line back: one save migrates any old file to the clean
+  shape. The session-layout codec dropped its mode word
+  (`key x y [inject]`), still parsing every old 4- and 5-field
+  shape. The shipped example file rides the new clean shape.
+- **The click battery re-pins the realtime law**: the timing row
+  that paced 8 taps against the schedule's 40 ms (+/- 2 ms) now
+  holds the key a controlled 120 ms and pins the touch-down ->
+  lift gap within 20 ms of it - the touch's duration is the KEY's
+  duration, never the player's schedule. The tap row's wire pins
+  (center click, BTN_TOUCH pair, the lift, no-motion, tracking-id
+  anchoring) ride unchanged under the hold rhythm.
+- Docs synced: README's config and M2 prose, ENGINE.md's
+  mechanism paragraph (the engine governs the pointer's timed
+  waits; the touch lane is realtime), the example file's bubble
+  kinds.
+
+The controls, rootless and before the push: cargo fmt --check
+clean, clippy -D warnings zero-warning, the full suite green (247
+tests), the battery re-run green in the proof lane on CI.
+
+### night-cybergym-3 part 1-4 (2026-12-23) — the run banner, the OEM price, the 10% floor, the collision warning
+
+- The `zenictra on` output opens with the owner's identity header
+  (the product line, the copyright, a 42-char rule) and the old
+  paragraph walls became facts one line each - verbose but tidy.
+- The OEM/Redistribution perpetual door is $366,000 one-time +
+  $74,000/year maintenance (the owner-set 20% class); the TCO
+  table recomputed in code (1y 440,000; 3y 588,000; 5y 736,000;
+  10y 1,106,000), mirrored verbatim in README and
+  COMMERCIAL_LICENSE.md per the sync rule.
+- The opacity floor: 0.1, never 0.0 - a fully invisible scene is
+  a hazard, not a feature. Enforced at parse, at validate, and at
+  the fade row's minus walk (the new OPACITY_FLOOR const).
+- The config collision warning: two tomls in the config directory
+  no longer confuse silently - zenictra.toml runs, the strays are
+  named in one warning, the run proceeds. The scan is a pure
+  helper pinned by its own test.
+
 ### night-cybergym-2 (2026-12-23) — the engine, measured; the graph, policed on four axes
 
 The owner's ask ("buktikan 3 mode scheduler engine ... kita harus

@@ -92,9 +92,10 @@ fn parses_the_full_sample() {
     assert_eq!(config.bubbles[0].key, 'a');
     assert_eq!(config.bubbles[0].x, 120);
     assert_eq!(config.bubbles[0].y, 720);
-    assert_eq!(config.bubbles[0].mode, BubbleMode::Hold);
+    // night-cybergym-3: the mode lines are RETIRED — accepted,
+    // ignored, and counted for the load lane's warning.
+    assert_eq!(config.retired_mode_lines, 2);
     assert_eq!(config.bubbles[1].key, 'q');
-    assert_eq!(config.bubbles[1].mode, BubbleMode::Tap);
 }
 
 #[test]
@@ -102,7 +103,13 @@ fn round_trips_through_the_writer() {
     let config = Config::parse(SAMPLE).expect("the sample parses");
     let text = config.to_toml();
     let again = Config::parse(&text).expect("the written file parses");
-    assert_eq!(config, again);
+    // night-cybergym-3: the round trip is a MIGRATION now — the
+    // sample's two retired mode lines (the warning fuel) do not
+    // survive the writer; everything the product still reads rides
+    // through identical.
+    let mut migrated = config;
+    migrated.retired_mode_lines = 0;
+    assert_eq!(migrated, again);
     // Deterministic: two renders of the same state are identical.
     assert_eq!(text, again.to_toml());
 }
@@ -142,7 +149,12 @@ fn the_inject_lane_parses_and_round_trips() {
         "the explicit default is still the pointer"
     );
     let again = Config::parse(&text).expect("the written arrows parse");
-    assert_eq!(arrows, again, "the arrow lane round-trips");
+    // The sample rows carry retired mode lines (the warning fuel);
+    // the written file drops them — the migration the round trip
+    // now is.
+    let mut migrated = arrows;
+    migrated.retired_mode_lines = 0;
+    assert_eq!(migrated, again, "the arrow lane round-trips");
 }
 
 #[test]
@@ -180,9 +192,12 @@ fn defaults_apply_when_global_is_missing() {
 }
 
 #[test]
-fn missing_mode_defaults_to_tap() {
+fn a_missing_mode_line_is_the_clean_new_shape() {
+    // night-cybergym-3: the mode field is retired — a row without
+    // it is the CLEAN shape (no warning fuel, no behavior choice:
+    // hold is the only behavior).
     let config = Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n").expect("parses");
-    assert_eq!(config.bubbles[0].mode, BubbleMode::Tap);
+    assert_eq!(config.retired_mode_lines, 0);
 }
 
 #[test]
@@ -346,10 +361,32 @@ fn bad_color_refuses() {
 }
 
 #[test]
-fn bad_mode_refuses() {
-    let e = Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\nmode = \"press\"\n")
-        .expect_err("press is not a mode");
-    assert!(matches!(e, ConfigError::Parse { line: 5, .. }), "got {e}");
+fn a_retired_mode_line_is_accepted_in_any_spelling() {
+    // night-cybergym-3: the mode key never refuses anymore — every
+    // old file ("tap", "hold", or a stray word) keeps running, the
+    // line counted as the warning's fuel. The retirement accepts
+    // ALL spellings on purpose: a refusal would break every config
+    // written before tonight.
+    for word in ["tap", "hold", "press"] {
+        let config = Config::parse(&format!(
+            "[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\nmode = \"{word}\"\n"
+        ))
+        .expect("the retired line accepts any spelling");
+        assert_eq!(config.retired_mode_lines, 1, "the word {word} counts once");
+    }
+    // The writer never writes the line back: one save migrates an
+    // old file to the clean shape.
+    let mut config = Config::parse(SAMPLE).expect("the sample parses");
+    assert_eq!(config.retired_mode_lines, 2);
+    let text = config.to_toml();
+    assert!(
+        !text.contains("mode ="),
+        "the writer dropped the retired line: {text}"
+    );
+    let reloaded = Config::parse(&text).expect("the migrated file parses");
+    assert_eq!(reloaded.retired_mode_lines, 0, "the migrated file is clean");
+    config.set_position('a', 500, 600);
+    let _ = config;
 }
 
 #[test]
@@ -384,10 +421,6 @@ fn empty_bubble_list_refuses() {
 #[test]
 fn lookups_and_set_position_work() {
     let mut config = Config::parse(SAMPLE).expect("the sample parses");
-    assert_eq!(
-        config.bubble_for_key('q').map(|b| b.mode),
-        Some(BubbleMode::Tap)
-    );
     assert!(config.bubble_for_key('z').is_none());
     assert!(config.set_position('a', 500, 600));
     assert_eq!(
@@ -409,7 +442,7 @@ fn the_default_layout_validates_and_round_trips() {
         config.bubbles.iter().map(|b| b.key).collect::<Vec<_>>(),
         vec!['w', 'a', 's', 'd']
     );
-    assert!(config.bubbles.iter().all(|b| b.mode == BubbleMode::Hold));
+    assert!(config.bubbles.iter().all(|b| b.inject.is_arrow()));
 }
 
 #[test]
@@ -486,15 +519,6 @@ fn rgb_lerp_walks_and_clamps() {
     assert_eq!(a.lerp(b, -1.0), a, "t clamps at 0.0");
 }
 
-#[test]
-fn modes_parse_and_spell() {
-    assert_eq!(BubbleMode::parse("tap"), Ok(BubbleMode::Tap));
-    assert_eq!(BubbleMode::parse("hold"), Ok(BubbleMode::Hold));
-    assert!(BubbleMode::parse("press").is_err());
-    assert_eq!(BubbleMode::Hold.to_string(), "hold");
-    assert_eq!(BubbleMode::Tap.as_str(), "tap");
-}
-
 // The rebind lane (night-masterclass-1): the edit mode's key
 // reassignment, pinned pure — the same box and mode, a new key, and
 // honest collisions.
@@ -511,7 +535,6 @@ fn rebind_moves_the_key_and_keeps_the_box() {
         .bubble_for_key('b')
         .expect("the bubble answers to b now");
     assert_eq!((bubble.x, bubble.y), (300, 400));
-    assert_eq!(bubble.mode, BubbleMode::Hold);
     assert!(
         config.bubble_for_key('a').is_none(),
         "the old key no longer answers"
@@ -670,15 +693,9 @@ fn the_shipped_example_parses_with_its_arrow_pad() {
         ['a', 'd', 's', 'w'].into_iter().collect(),
         "W/A/S/D each hold an arrow"
     );
-    for bubble in &config.bubbles {
-        if bubble.inject.is_arrow() {
-            assert_eq!(
-                bubble.mode,
-                BubbleMode::Hold,
-                "an arrow bubble holds its key"
-            );
-        }
-    }
+    // night-cybergym-3: an arrow bubble holds its key — the tap
+    // mode that once made a key "one arrow tap" is retired; the
+    // player's dispatch pins the hold law.
 }
 
 // =============================================================================
@@ -701,7 +718,6 @@ fn the_add_remove_and_load_lanes_hold_their_laws() {
             key: 'z',
             x: 300,
             y: 300,
-            mode: BubbleMode::Tap,
             inject: BubbleInject::Pointer,
         })
         .expect("a free key adds");
@@ -712,7 +728,6 @@ fn the_add_remove_and_load_lanes_hold_their_laws() {
         key: 'z',
         x: 1,
         y: 1,
-        mode: BubbleMode::Tap,
         inject: BubbleInject::Pointer,
     }) {
         Err(ConfigError::Validate(detail)) => {
@@ -735,7 +750,6 @@ fn the_add_remove_and_load_lanes_hold_their_laws() {
                     key: next_key,
                     x: 0,
                     y: 0,
-                    mode: BubbleMode::Tap,
                     inject: BubbleInject::Pointer,
                 })
                 .expect("a free key adds on the way to the ceiling");
@@ -755,14 +769,12 @@ fn the_add_remove_and_load_lanes_hold_their_laws() {
             key: 'w',
             x: 10,
             y: 20,
-            mode: BubbleMode::Hold,
             inject: BubbleInject::Pointer,
         },
         Bubble {
             key: 's',
             x: 30,
             y: 40,
-            mode: BubbleMode::Hold,
             inject: BubbleInject::ArrowUp,
         },
     ];
@@ -777,14 +789,12 @@ fn the_add_remove_and_load_lanes_hold_their_laws() {
             key: 'w',
             x: 1,
             y: 1,
-            mode: BubbleMode::Tap,
             inject: BubbleInject::Pointer,
         },
         Bubble {
             key: 'w',
             x: 2,
             y: 2,
-            mode: BubbleMode::Tap,
             inject: BubbleInject::Pointer,
         },
     ];

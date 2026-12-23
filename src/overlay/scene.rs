@@ -2243,7 +2243,6 @@ impl Scene {
             key,
             x,
             y,
-            mode: crate::config::BubbleMode::Tap,
             inject: crate::config::BubbleInject::Pointer,
         });
         if self.state.apply_input_region().is_err() {
@@ -2674,7 +2673,6 @@ impl SceneState {
                         key,
                         x,
                         y,
-                        mode: crate::config::BubbleMode::Tap,
                         inject: crate::config::BubbleInject::Pointer,
                     });
                     self.layout_edit = Some(self.bubbles.clone());
@@ -3923,7 +3921,7 @@ impl Dispatch<super::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV1, ()> fo
 #[cfg(test)]
 pub(crate) mod testkit {
     use super::*;
-    use crate::config::{Bubble, BubbleMode, Rgb};
+    use crate::config::{Bubble, Rgb};
 
     /// The default look: the brand purple fading to grey, 80%
     /// opacity, 48 px bubbles.
@@ -3951,7 +3949,6 @@ pub(crate) mod testkit {
             key,
             x,
             y,
-            mode: BubbleMode::Hold,
             inject: crate::config::BubbleInject::Pointer,
         }
     }

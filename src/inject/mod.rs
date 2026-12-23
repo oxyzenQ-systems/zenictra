@@ -324,25 +324,11 @@ pub fn encode_event(event_type: u16, code: u16, value: i32) -> [u8; 24] {
     bytes
 }
 
-/// One step of the click schedule: what is written (or paused) and
-/// the pause that follows it, in whole milliseconds. Pure data — the
-/// tests pin the list [`Injector::tap`] runs.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct ClickStep {
-    /// The step's name, as the tap loop matches it.
-    pub step: &'static str,
-    /// The pause after the step, whole milliseconds (zero for the
-    /// writes).
-    pub pause_ms: u64,
-}
-
 /// The pause between the aim frame and the press, whole milliseconds
 /// (see [`Injector::click_schedule`]).
 pub const AIM_SETTLE_MS: u64 = 15;
-/// The pause between the press and the release, whole milliseconds
-/// (see [`Injector::click_schedule`]).
-pub const CLICK_HOLD_MS: u64 = 40;
-
+/// The pause between the aim frame and the press (see
+/// [`Injector::aim`]).
 /// The busy-spin tail of the precise wait, whole nanoseconds
 /// (night-masterzen-4, the owner's gaming ask): the scheduler wakes
 /// a sleeping thread with up to ~a millisecond of jitter; the spin
@@ -568,43 +554,6 @@ impl Injector {
         write_frame(&self.fd, events).map_err(|e| InjectError::Write(e.to_string()))
     }
 
-    /// The click schedule, pure — the tests pin it, and [`Injector::tap`]
-    /// RUNS it. A tap is never three writes in one instant
-    /// (night-masterclass-1's tap moved, pressed and released inside a
-    /// few microseconds, all stamped with the same millisecond): the
-    /// aim frame lands, the pointer SETTLES (the compositor places
-    /// the cursor and the window under it takes the pointer focus),
-    /// the press lands, the button is HELD, the release lands.
-    /// Toolkits read the press and the release apart by their
-    /// timestamps; a zero-length click is the one shape a real button
-    /// never produces. The pauses are estimates, chosen well under a
-    /// human key tap: the settle spans most of a 60 Hz frame, the hold
-    /// outlasts two.
-    pub fn click_schedule() -> [ClickStep; 5] {
-        [
-            ClickStep {
-                step: "move",
-                pause_ms: 0,
-            },
-            ClickStep {
-                step: "settle",
-                pause_ms: AIM_SETTLE_MS,
-            },
-            ClickStep {
-                step: "press",
-                pause_ms: 0,
-            },
-            ClickStep {
-                step: "hold",
-                pause_ms: CLICK_HOLD_MS,
-            },
-            ClickStep {
-                step: "release",
-                pause_ms: 0,
-            },
-        ]
-    }
-
     /// Sleep for a schedule pause.
     fn pause(ms: u64) {
         pause_ns(ms * 1_000_000);
@@ -622,13 +571,12 @@ impl Injector {
         ])
     }
 
-    /// Aim and settle: the move plus the settle pause every click
-    /// rides (tap and hold alike — the hold's own duration is the
-    /// owner's key hold). Public since night-masterclass-5: the drag
-    /// lane walks it — a hold-bubble keydown while the button is
-    /// already down is a PURE aim (the pointer moves with the
-    /// button held), so the raw evdev shape stays a human drag: ONE
-    /// down, motions, ONE up.
+    /// Aim and settle: the move plus the settle pause every press
+    /// rides. Public since night-masterclass-5: the drag lane walks
+    /// it — a pointer replay's motion while the button is already
+    /// down is a PURE aim (the pointer moves with the button held),
+    /// so the raw evdev shape stays a human drag: ONE down, motions,
+    /// ONE up.
     pub fn aim(&self, x: i32, y: i32) -> Result<(), InjectError> {
         self.check(x, y)?;
         self.move_to(x, y)?;
@@ -636,24 +584,11 @@ impl Injector {
         Ok(())
     }
 
-    /// Tap mode: the click schedule, step by step — move, settle,
-    /// press, hold, release.
-    pub fn tap(&self, x: i32, y: i32) -> Result<(), InjectError> {
-        self.check(x, y)?;
-        for step in Self::click_schedule() {
-            match step.step {
-                "move" => self.move_to(x, y)?,
-                "settle" | "hold" => Self::pause(step.pause_ms),
-                "press" => self.emit(EV_KEY, BTN_LEFT, 1)?,
-                "release" => self.emit(EV_KEY, BTN_LEFT, 0)?,
-                // The schedule is a fixed array of known steps; the
-                // arm exists so a new step can never run unhandled.
-                other => return Err(InjectError::Setup(format!("unknown click step {other}"))),
-            }
-        }
-        Ok(())
-    }
-
+    /// (night-cybergym-3) The tap lane — the click schedule, step by
+    /// step — retired with the tap mode: the single-touch virtual
+    /// click is gone from the product; every bubble is a realtime
+    /// multitouch finger and the pointer's press/release pair below
+    /// is the pass-through replay's own down/up.
     /// Hold mode, down half: move, settle and press. The matching
     /// [`Injector::release`] closes it (the owner's key hold is the
     /// pause).
@@ -694,14 +629,6 @@ impl Injector {
     /// The arrow-key lane, up half.
     pub fn release_key(&self, code: u16) -> Result<(), InjectError> {
         self.emit(EV_KEY, code, 0)
-    }
-
-    /// The arrow-key lane, tap mode: press, hold for the click
-    /// schedule's hold pause, release — the key twin of [`Injector::tap`].
-    pub fn tap_key(&self, code: u16) -> Result<(), InjectError> {
-        self.press_key(code)?;
-        Self::pause(CLICK_HOLD_MS);
-        self.release_key(code)
     }
 
     /// Hold mode, up half: release the button.

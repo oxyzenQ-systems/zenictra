@@ -7,18 +7,20 @@
 # ~/.config/zenictra/zenictra.toml) — or just run `zenictra on` once:
 # a missing file is planted with the default movement square.
 #
-# THE BUBBLE KINDS (the `inject` line decides):
+# THE BUBBLE KINDS (the `inject` line decides; night-cybergym-3:
+# the old `mode` line is RETIRED — hold is the only behavior, the
+# key holds the touch down and the keyup lifts it. The parser still
+# accepts the line in any old file and ignores it; the writer never
+# writes it back):
 #   - POINTER bubble (no `inject` line, the default): the bubble
-#     owns a place on screen — a key press clicks that place on the
-#     virtual pointer (`mode = "tap"` = one click per press,
-#     `mode = "hold"` = press-and-hold the button; hold two hold
-#     keys in a row and the pointer DRAGS from the first to the
-#     second).
+#     owns a place on screen — a key press plants the touch at the
+#     bubble's center on the virtual touchscreen and the keyup
+#     lifts it; two held keys are two independent fingers.
 #   - ARROW bubble (`inject = "up"` / "down" / "left" / "right"): the
 #     key press holds the matching ARROW KEY on the virtual
 #     keyboard — the FPS movement pad. Hold `w` and the character
 #     walks up; hold `w` + `d` and it walks diagonally. No mouse in
-#     the loop. An arrow bubble wants `mode = "hold"`.
+#     the loop.
 #
 # The bands: opacity 0.1..=1.0, size_px 12..=64, at most 100
 # bubbles, one bubble per key a..z, coordinates are output pixels.
@@ -41,46 +43,33 @@ size_px = 48
 key = "w"
 x = 120
 y = 560
-mode = "hold"
 inject = "up"
 
 [[bubbles]]
 key = "a"
 x = 120
 y = 720
-mode = "hold"
 inject = "left"
 
 [[bubbles]]
 key = "s"
 x = 230
 y = 720
-mode = "hold"
 inject = "down"
 
 [[bubbles]]
 key = "d"
 x = 230
 y = 560
-mode = "hold"
 inject = "right"
 
-# ── The pointer lane ────────────────────────────────────────────
-# Q is a TAP POINTER bubble: no `inject` line (the pointer is the
-# default), one press = one click at its place — the browser tab
-# closes without a mouse trip. Drag it in the edit mode wherever
-# the game needs its clicks.
+# ── The touch lane ──────────────────────────────────────────────
+# Q is a POINTER bubble: no `inject` line (the pointer is the
+# default) — the key holds a touch at the bubble's center and the
+# keyup lifts it (the realtime law: the touch is the key's own
+# duration). Drag it in the edit mode wherever the game needs its
+# touches.
 [[bubbles]]
 key = "q"
 x = 1600
 y = 90
-mode = "tap"
-
-# A HOLD POINTER bubble (uncomment to add one): press-and-hold the
-# button at its place — the chess lane (hold the piece's key, then
-# the target's key, and the pointer drags between them).
-#[[bubbles]]
-#key = "e"
-#x = 900
-#y = 600
-#mode = "hold"

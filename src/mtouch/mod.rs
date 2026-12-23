@@ -66,9 +66,8 @@ use std::cell::Cell;
 use std::os::fd::OwnedFd;
 
 use crate::inject::{
-    ABS_CNT, CLICK_HOLD_MS, EV_ABS, EV_KEY, EV_SYN, UI_SET_ABSBIT, UI_SET_EVBIT, UI_SET_KEYBIT,
-    create_device, destroy_device, encode_event, name_array, open_node, pause_ns, set_bit,
-    write_frame, write_setup,
+    ABS_CNT, EV_ABS, EV_KEY, EV_SYN, UI_SET_ABSBIT, UI_SET_EVBIT, UI_SET_KEYBIT, create_device,
+    destroy_device, encode_event, name_array, open_node, set_bit, write_frame, write_setup,
 };
 
 /// The touchscreen device's name in the kernel (visible in
@@ -418,17 +417,12 @@ impl MultiTouch {
         Ok(())
     }
 
-    /// Tap mode: the touch twin of the pointer lane's click schedule
-    /// — down, the schedule's hold pause, up. A zero-length touch is
-    /// the same wire shape a real button never produced; the
-    /// nanosecond wait holds the gap exactly as the pointer's hold
-    /// does (the same [`pause_ns`] lane).
-    pub fn tap(&self, slot: usize, x: i32, y: i32) -> Result<(), TouchError> {
-        self.press(slot, x, y)?;
-        pause_ns(CLICK_HOLD_MS * 1_000_000);
-        self.lift(slot)
-    }
-
+    /// (night-cybergym-3) The tap twin — press, the schedule's hold
+    /// pause, lift — retired with the tap mode: the multitouch lane
+    /// is realtime (the key holds the finger, the keyup lifts it),
+    /// and the single-touch virtual click schedule it paced is gone
+    /// from the product. [`pause_ns`] still paces the pointer lane's
+    /// own waits.
     /// Lift EVERY slot in one frame (the anti-tornado lift): the
     /// whole book drops atomically — the exit resync, the edit-mode
     /// entry, and the overflow resync all ride it, so the game

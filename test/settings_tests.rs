@@ -10,7 +10,7 @@
 use std::path::Path;
 
 use super::{Session, Settings, SettingsError, ZxqEngine, ZxqStyle, sha512};
-use crate::config::{Bubble, BubbleInject, BubbleMode, Config};
+use crate::config::{Bubble, BubbleInject, Config};
 
 fn hex(bytes: &[u8; 64]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
@@ -63,7 +63,6 @@ fn the_round_trip_carries_the_hash() {
                 key: 'q',
                 x: 300,
                 y: 220,
-                mode: BubbleMode::Tap,
                 inject: BubbleInject::Pointer,
             }],
         }],
@@ -229,7 +228,6 @@ fn the_bands_refuse_outside_values() {
             key: char::from(b'a' + (i % 26) as u8),
             x: 10,
             y: 10,
-            mode: BubbleMode::Tap,
             inject: BubbleInject::Pointer,
         })
         .collect();
@@ -245,22 +243,28 @@ fn the_session_layout_codec_round_trips() {
             key: 'w',
             x: 300,
             y: 400,
-            mode: BubbleMode::Hold,
             inject: BubbleInject::Pointer,
         },
         Bubble {
             key: 'z',
             x: 640,
             y: 200,
-            mode: BubbleMode::Tap,
             inject: BubbleInject::ArrowUp,
         },
     ];
     let text = Session::layout_to_string(&layout);
-    assert_eq!(text, "w 300 400 hold pointer; z 640 200 tap up");
+    // night-cybergym-3: the retired mode words left the codec —
+    // `key x y inject`, four words at most, the pointer explicit.
+    assert_eq!(text, "w 300 400 pointer; z 640 200 up");
     let back = Session::parse_layout(&text).expect("the codec round trips");
     assert_eq!(back, layout);
-    // The inject word is optional (the pointer default).
+    // The inject word is optional (the pointer default) — and a
+    // bare retired mode word still parses as the OLD 4-field shape
+    // (the migration law: old session lines keep loading).
+    assert_eq!(
+        Session::parse_layout("a 10 20").unwrap()[0].inject,
+        BubbleInject::Pointer
+    );
     assert_eq!(
         Session::parse_layout("a 10 20 tap").unwrap()[0].inject,
         BubbleInject::Pointer

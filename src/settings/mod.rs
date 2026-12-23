@@ -47,7 +47,7 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use crate::config::{Bubble, BubbleInject, BubbleMode, Config, Rgb, atomic_write, config_root_for};
+use crate::config::{Bubble, BubbleInject, Config, Rgb, atomic_write, config_root_for};
 
 /// The ZXQ-77 settings file's name inside the config root.
 const FILE_NAME: &str = "zen.toml";
@@ -344,8 +344,10 @@ impl ZxqEngine {
 
 /// One named edit session: a saved bubble layout under a name the
 /// owner gives it ("my pubg setup 1"). The layout serializes in the
-/// compact grammar `key x y mode inject` per bubble, `;`-separated —
+/// compact grammar `key x y inject` per bubble, `;`-separated —
 /// the same facts zenictra.toml's [[bubbles]] rows carry, one line.
+/// (night-cybergym-3) The retired mode word left the grammar; the
+/// parser still accepts the old 4- and 5-field shapes below.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Session {
     /// The owner-given name, 1..=24 chars.
@@ -359,22 +361,21 @@ impl Session {
     pub fn layout_to_string(layout: &[Bubble]) -> String {
         layout
             .iter()
-            .map(|b| {
-                format!(
-                    "{} {} {} {} {}",
-                    b.key,
-                    b.x,
-                    b.y,
-                    b.mode.as_str(),
-                    b.inject.as_str()
-                )
-            })
+            .map(|b| format!("{} {} {} {}", b.key, b.x, b.y, b.inject.as_str()))
             .collect::<Vec<_>>()
             .join("; ")
     }
 
     /// Parse the layout line (the inverse; each bubble's grammar is
-    /// `key x y mode [inject]`, the inject defaulting to the click).
+    /// `key x y [inject]`, the inject defaulting to the click).
+    ///
+    /// night-cybergym-3 migration: the retired mode word is still
+    /// accepted where it used to sit — a 5-field row reads
+    /// `key x y <mode> [inject]` (the mode ignored), and a 4-field
+    /// row is read as the NEW shape when the last word parses as an
+    /// inject and as the OLD shape when it does not ("tap"/"hold"
+    /// never name an inject). Old session files keep loading; the
+    /// next save writes them clean.
     pub fn parse_layout(text: &str) -> Result<Vec<Bubble>, String> {
         let mut out = Vec::new();
         for part in text.split(';') {
@@ -384,8 +385,11 @@ impl Session {
             }
             let fields: Vec<&str> = part.split_whitespace().collect();
             let parse_err = |what: &str| format!("`{part}` — {what}");
-            if fields.len() < 4 || fields.len() > 5 {
-                return Err(parse_err("a layout bubble is `key x y mode [inject]`"));
+            if !(3..=5).contains(&fields.len()) {
+                return Err(parse_err(
+                    "a layout bubble is `key x y [inject]` (a retired mode word is \
+                     still accepted between y and inject)",
+                ));
             }
             let key = fields[0]
                 .chars()
@@ -402,18 +406,21 @@ impl Session {
             let y: i32 = fields[2]
                 .parse()
                 .map_err(|_| parse_err("y is a whole number of pixels"))?;
-            let mode = BubbleMode::parse(fields[3]).map_err(|e| parse_err(&e))?;
-            let inject = match fields.get(4) {
-                Some(word) => BubbleInject::parse(word).map_err(|e| parse_err(&e))?,
-                None => BubbleInject::Pointer,
+            // The inject word's seat depends on the row's age: a
+            // 5-field row carries the retired mode word third and
+            // the inject last; a 4-field row is the new shape when
+            // the last word names an inject and the old shape when
+            // it does not (the mode words never name an inject); a
+            // 3-field row is the new minimum (the pointer default).
+            let inject = match fields.len() {
+                5 => BubbleInject::parse(fields[4]).map_err(|e| parse_err(&e))?,
+                4 => match BubbleInject::parse(fields[3]) {
+                    Ok(inject) => inject,
+                    Err(_) => BubbleInject::Pointer,
+                },
+                _ => BubbleInject::Pointer,
             };
-            out.push(Bubble {
-                key,
-                x,
-                y,
-                mode,
-                inject,
-            });
+            out.push(Bubble { key, x, y, inject });
         }
         Ok(out)
     }

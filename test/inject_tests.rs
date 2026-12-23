@@ -44,9 +44,11 @@ fn encoded_events_are_24_byte_le_frames() {
 }
 
 #[test]
-fn a_tap_sequence_encodes_as_move_press_release() {
-    // The tap mode's three frames, spelled out in order — this is the
-    // sequence the device emits for one click.
+fn a_pass_through_click_encodes_as_move_press_release() {
+    // The pass-through replay's three frames, spelled out in order —
+    // the sequence the device emits for one replayed gesture (the
+    // aim, the press, the release; night-cybergym-3: the tap mode's
+    // own schedule retired, the wire shape it rode stays the law).
     let tap = [
         encode_event(EV_ABS, ABS_X, 100),
         encode_event(EV_ABS, ABS_Y, 200),
@@ -62,25 +64,18 @@ fn a_tap_sequence_encodes_as_move_press_release() {
 }
 
 #[test]
-fn the_click_schedule_spaces_move_press_and_release() {
-    // The schedule the tap loop runs: the aim, a settle, the press,
-    // a hold, the release — in that order, with the two pauses
-    // between the three writes and none after the release (the next
-    // key's click must not inherit a delay).
-    let schedule = Injector::click_schedule();
-    let names: Vec<&str> = schedule.iter().map(|step| step.step).collect();
-    assert_eq!(names, ["move", "settle", "press", "hold", "release"]);
-    let pauses: Vec<u64> = schedule.iter().map(|step| step.pause_ms).collect();
-    assert_eq!(
-        pauses,
-        [0, AIM_SETTLE_MS, 0, CLICK_HOLD_MS, 0],
-        "only the settle and the hold pause"
-    );
-    // Both pauses are real (a zero pause is the old instant click)
-    // and bounded: the whole tap stays far under a human key tap.
-    assert!(pauses[1] >= 8, "the settle spans most of a 60 Hz frame");
-    assert!(pauses[3] >= 25, "the hold outlasts a 60 Hz frame");
-    assert!(pauses[1] + pauses[3] <= 100, "the tap stays imperceptible");
+fn the_aim_settle_is_the_one_timed_wait_left() {
+    // night-cybergym-3: the click schedule's hold pause retired
+    // with the tap mode; the AIM SETTLE is the one timed wait the
+    // pointer lane still rides (every press and every replayed
+    // motion settles through it). The bounds are the old
+    // schedule's own: real (a zero pause is the instant click the
+    // verifiers rejected) and bounded (imperceptible under a human
+    // gesture).
+    const {
+        assert!(AIM_SETTLE_MS >= 8, "the settle spans most of a 60 Hz frame");
+        assert!(AIM_SETTLE_MS <= 100, "the settle stays imperceptible");
+    }
 }
 
 #[test]

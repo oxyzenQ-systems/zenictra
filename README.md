@@ -145,12 +145,16 @@ The locked decisions every milestone builds against:
   [docs/ENGINE.md](docs/ENGINE.md): the FAQ, the landing table,
   and which profile to pick and why.
 - The config file (`~/.config/zenictra/zenictra.toml`) is the only
-  persistent runtime state: hand-editable bubbles (key, place,
-  tap/hold, and since night-masterzen-1 what the key INJECTS — the
-  pointer click or one of the four arrow keys) and the look; a
+  persistent runtime state: hand-editable bubbles (key, place, and
+  since night-masterzen-1 what the key INJECTS — the touch at the
+  bubble's center or one of the four arrow keys; the old `tap`/`hold`
+  mode line is retired since night-cybergym-3 — hold is the only
+  behavior, the line is accepted and ignored) and the look; a
   carry drop or an edit-exit settle
   regenerates it. Nothing
-  else ever writes a byte.
+  else ever writes a byte. Two toml files in the directory are a
+  WARNING, not a refusal: `zenictra.toml` runs, the strays are
+  named and ignored.
 - Tap filter (M2): `EV_KEY` press AND release, A-Z — a hold
   bubble needs both halves; autorepeat (2) dies in the kernel
   (letters only, since the edit mode moved to the terminal lane:
@@ -893,7 +897,8 @@ lets an independent host rebuild the published bytes from source.
   replay/arrow/edit device while the touchscreen takes the bubbles.
 - M2 — DONE: the configurable bubbles (the serde-free TOML config,
   up to 100 at landing — 50 since the owner's key law
-  (night-masterzen-2, MAX_BUBBLES), tap/hold modes, the purple
+  (night-masterzen-2, MAX_BUBBLES), the hold behavior (the tap
+  mode retired in night-cybergym-3), the purple
   gradient at the configured
   opacity, the arrow injects since night-masterzen-1 — the default
   movement square holds the four arrows) and the edit mode —

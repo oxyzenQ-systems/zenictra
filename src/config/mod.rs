@@ -161,41 +161,14 @@ fn hex_digit(byte: u8) -> Result<u8, String> {
     }
 }
 
-/// What a key press does at the bubble's coordinates.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BubbleMode {
-    /// The physical key press is one click: move, press, release.
-    Tap,
-    /// The click follows the key: down on keydown, up on keyup.
-    Hold,
-}
-
-impl BubbleMode {
-    /// The file spelling.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            BubbleMode::Tap => "tap",
-            BubbleMode::Hold => "hold",
-        }
-    }
-
-    /// Parse the file spelling. Unknown words are refused (the fix
-    /// names the two legal spellings).
-    pub fn parse(text: &str) -> Result<Self, String> {
-        match text {
-            "tap" => Ok(BubbleMode::Tap),
-            "hold" => Ok(BubbleMode::Hold),
-            _ => Err(format!("`{text}` — a bubble mode is \"tap\" or \"hold\"")),
-        }
-    }
-}
-
-impl fmt::Display for BubbleMode {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-
+/// (night-cybergym-3) The bubble MODE is retired: `hold` was always
+/// the modern lane — the key holds the touch down, realtime, one
+/// finger per bubble — while `tap` was the single-touch virtual
+/// click schedule the multitouch architecture made obsolete (the
+/// owner tested both, kept hold, and asked the stale one gone). The
+/// file key `mode` is still ACCEPTED by the parser (old configs
+/// keep running) and IGNORED with a load-time warning; the writer
+/// no longer emits it.
 /// What a key press injects at the bubble (night-masterzen-1). The
 /// original lane is the pointer click; the arrow bubbles inject real
 /// KEY_UP/DOWN/LEFT/RIGHT events instead — a hold arrow bubble
@@ -281,8 +254,6 @@ pub struct Bubble {
     pub x: i32,
     /// The bubble's top edge, output pixels (>= 0).
     pub y: i32,
-    /// What the key press does there.
-    pub mode: BubbleMode,
     /// What the key press injects (night-masterzen-1): the pointer
     /// click, or one of the four arrow keys.
     pub inject: BubbleInject,
@@ -299,6 +270,10 @@ pub struct Config {
     pub global: GlobalStyle,
     pub bubbles: Vec<Bubble>,
     pub console: Option<(i32, i32)>,
+    /// night-cybergym-3: how many retired `mode` lines the loaded
+    /// file still carries — the load lane's warning fuel (the
+    /// writer never emits the line; the field is never serialized).
+    pub retired_mode_lines: usize,
 }
 
 /// Every classified failure of the config lane. A parse refusal
@@ -383,7 +358,11 @@ impl Config {
         // accumulate until the next header (or EOF) closes it.
         let mut bubbles: Vec<Bubble> = Vec::new();
         let mut pending: Option<Bubble> = None;
-        let mut seen_in_pending: [bool; 4] = [false; 4]; // key, x, y, mode
+        let mut seen_in_pending: [bool; 3] = [false; 3]; // key, x, y
+        // night-cybergym-3: every retired `mode` line the file still
+        // carries — the load lane's warning fuel (old configs keep
+        // running, told once what stopped mattering).
+        let mut retired_mode_lines: usize = 0;
         let mut section = Section::None;
 
         for (index, raw) in text.lines().enumerate() {
@@ -408,12 +387,11 @@ impl Config {
                     ));
                 }
                 close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
-                seen_in_pending = [false; 4];
+                seen_in_pending = [false; 3];
                 pending = Some(Bubble {
                     key: ' ',
                     x: 0,
                     y: 0,
-                    mode: BubbleMode::Tap,
                     // A bubble without an `inject` line is a pointer
                     // bubble — every existing config stays valid.
                     inject: BubbleInject::Pointer,
@@ -538,10 +516,14 @@ impl Config {
                             })?;
                             seen_in_pending[2] = true;
                         }
+                        // night-cybergym-3: `mode` is RETIRED — hold
+                        // is the only behavior. The line is accepted
+                        // (any spelling — "tap" and "hold" alike, so
+                        // every old file keeps running) and ignored;
+                        // the load lane warns once from the counter.
                         "mode" => {
-                            let s = expect_string(value_text, line_no)?;
-                            bubble.mode = BubbleMode::parse(&s).map_err(|e| err(line_no, &e))?;
-                            seen_in_pending[3] = true;
+                            let _ = expect_string(value_text, line_no)?;
+                            retired_mode_lines += 1;
                         }
                         "inject" => {
                             // Optional by design (night-masterzen-1):
@@ -554,7 +536,7 @@ impl Config {
                         other => {
                             return Err(err(
                                 line_no,
-                                &format!("`{other}` — [[bubbles]] names key, x, y, mode, inject"),
+                                &format!("`{other}` — [[bubbles]] names key, x, y, inject"),
                             ));
                         }
                     }
@@ -598,6 +580,7 @@ impl Config {
             global,
             bubbles,
             console,
+            retired_mode_lines,
         };
         config.validate()?;
         Ok(config)
@@ -697,7 +680,10 @@ impl Config {
             out.push_str(&format!("key = \"{}\"\n", bubble.key));
             out.push_str(&format!("x = {}\n", bubble.x));
             out.push_str(&format!("y = {}\n", bubble.y));
-            out.push_str(&format!("mode = \"{}\"\n", bubble.mode.as_str()));
+            // The retired `mode` line is never written back
+            // (night-cybergym-3): the next save migrates the file to
+            // the mode-less shape — old files keep parsing, new
+            // files stay clean.
             // The pointer default stays silent: old files never see a
             // new line, and the arrow lines are the only novelty.
             if bubble.inject.is_arrow() {
@@ -829,33 +815,31 @@ impl Config {
             // The console parks in the reserved top-right corner
             // until the owner drags it (night-masterzen-3).
             console: None,
+            // A planted default carries no retired mode lines.
+            retired_mode_lines: 0,
             bubbles: vec![
                 Bubble {
                     key: 'w',
                     x: 120,
                     y: 560,
-                    mode: BubbleMode::Hold,
                     inject: BubbleInject::ArrowUp,
                 },
                 Bubble {
                     key: 'a',
                     x: 120,
                     y: 720,
-                    mode: BubbleMode::Hold,
                     inject: BubbleInject::ArrowLeft,
                 },
                 Bubble {
                     key: 's',
                     x: 230,
                     y: 720,
-                    mode: BubbleMode::Hold,
                     inject: BubbleInject::ArrowDown,
                 },
                 Bubble {
                     key: 'd',
                     x: 230,
                     y: 560,
-                    mode: BubbleMode::Hold,
                     inject: BubbleInject::ArrowRight,
                 },
             ],
@@ -1232,7 +1216,7 @@ fn err(line: usize, detail: &str) -> ConfigError {
 /// switch and at EOF.
 fn close_pending(
     pending: &mut Option<Bubble>,
-    seen: &[bool; 4],
+    seen: &[bool; 3],
     bubbles: &mut Vec<Bubble>,
     line: usize,
 ) -> Result<(), ConfigError> {

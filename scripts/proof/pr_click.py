@@ -5,7 +5,8 @@ key -> tap -> player -> TOUCH.
 
 The macro engine's whole pipeline, proven end to end on a REAL
 kernel with a REAL compositor session: a physical key is injected
-through one uinput keyboard, the fentry tap observes it, the player
+through one uinput keyboard (held for the battery's own rhythm),
+the fentry tap observes it, the player
 maps it to its configured bubble, and zenictra's own virtual
 TOUCHSCREEN (`/dev/uinput`, Linux MT protocol B) emits the touch
 events the bubble's coordinates name — one slot per bubble, no
@@ -15,7 +16,7 @@ byte for byte, not a screenshot of a hope.
 
 The proof config (PROOF_CONFIG, written to a battery-owned
 XDG_CONFIG_HOME): an 'a' hold bubble at (300, 400), a 'w' hold
-bubble at (360, 400), a 'q' tap bubble at (700, 300), and the two
+bubble at (360, 400), a 'q' hold bubble at (700, 300), and the two
 arrow bubbles 'z' (up) and 'x' (right) — five bubbles whose
 coordinates, modes, and behaviors the assertions below pin
 exactly. The slot map rides the config's order: a=0, w=1, q=2,
@@ -27,16 +28,18 @@ What this battery proves, in order:
      touchscreen (zenictra-virtual-touchscreen, the bubbles' lane
      since zenictra-v3S) and the pointer (zenictra-virtual-pointer,
      the replay and arrow-key lane);
-  2. a tap bubble touches: the 'q' keydown produces ABS_MT_SLOT=2,
+  2. a hold bubble touches at its key's rhythm: the 'q' keydown
+     produces ABS_MT_SLOT=2,
      a fresh positive ABS_MT_TRACKING_ID, the position (724, 324 —
      the bubble's CENTER), BTN_TOUCH 1 then 0 — and NOT ONE motion
      event (no ABS_X/ABS_Y ever rides the touchscreen: a touch
      lands where it lives);
   2b. THE PRECISE WAIT (night-masterzen-4, the owner's gaming ask):
      the touch-down -> touch-up gap on the kernel's own evdev
-     timestamps lands within 2 ms of the schedule's 40 ms hold on
-     every one of 8 taps — the nanosecond clock
-     (clock_nanosleep TIMER_ABSTIME + a 200 us busy-spin tail) holds
+     timestamps must follow the KEY's own held duration (120 ms
+     held, the gap answers within 20 ms) on every one of 8 holds —
+     the realtime law (night-cybergym-3 retired the tap schedule;
+     the touch is the key's duration now, never the player's)
      the touch's shape exactly as it held the click's;
   3. a hold bubble holds: the 'a' keydown plants slot 0's touch at
      (324, 424), NO lift while the key stays down, and the lift
@@ -74,8 +77,8 @@ touchscreen's prey): the one-button law and the drag walk ('a' +
 'w' keydowns shared ONE pointer button — the walk was a pure aim
 and the LAST held key lifted the button; v3S gives every bubble
 its own slot, so the row's question is answered by the multitouch
-law instead), the tap-mid-hold row (a tap's click was impossible
-while the drag held the button; a tap's touch now rides its own
+law instead), the tap-mid-hold row (a held key's touch was
+impossible while the drag held the button; every touch now rides its own
 slot beside the held one), and the grab-jitter row (a no-motion
 button-down was the wire shape a game refused — a touch-down with
 no motion is the natural touchscreen shape, nothing to jitter; the
@@ -142,8 +145,10 @@ INPUT_EVENT = struct.Struct("llHHi")
 POINTER_NAME = "zenictra-virtual-pointer"
 TOUCHSCREEN_NAME = "zenictra-virtual-touchscreen"
 
-# The proof config: three bubbles, fixed homes, both modes. The
-# coordinates sit well inside the proof seat's 1280x720 output.
+# The proof config: hold bubbles, fixed homes (night-cybergym-3:
+# the tap mode retired — hold is the only behavior; the file rides
+# the clean mode-less shape). The coordinates sit well inside the
+# proof seat's 1280x720 output.
 PROOF_CONFIG = """\
 # zenictra proof config (night-vision-1): the click battery's fixed
 # layout. Written by the battery, never by hand.
@@ -158,40 +163,36 @@ size_px = 48
 key = "a"
 x = 300
 y = 400
-mode = "hold"
 
 [[bubbles]]
 key = "w"
 x = 360
 y = 400
-mode = "hold"
 
 [[bubbles]]
 key = "q"
 x = 700
 y = 300
-mode = "tap"
 
 [[bubbles]]
 key = "z"
 x = 500
 y = 500
-mode = "hold"
 inject = "up"
 
 [[bubbles]]
 key = "x"
 x = 560
 y = 500
-mode = "hold"
 inject = "right"
 """
 
 # The evdev keycode map the assertions ride (linux/input-event-codes.h).
 KEY_A = 30
-# The click schedule's hold pause (mirrors inject.rs's CLICK_HOLD_MS
-# — the timing row's target).
-CLICK_HOLD_MS = 40
+# The battery's controlled key hold (the rhythm row's target — the
+# touch's duration must follow the KEY's duration, the realtime
+# law; night-cybergym-3 retired the schedule's own 40 ms pause).
+KEY_HOLD_MS = 120
 KEY_W = 17
 KEY_Q = 16
 KEY_Z = 44
@@ -599,15 +600,18 @@ def _click_rows(
 
 
 def _tap_row(ledger: Ledger, node: str) -> None:
-    """Row 2: the 'q' tap bubble — one keydown, one touch at the
+    """Row 2: the 'q' bubble (a hold bubble since night-cybergym-3
+    retired tap) — one keydown held 60 ms, one touch at the
     bubble's CENTER (724, 324) on the bubble's own slot, and not one
     motion event anywhere on the wire."""
-    with Step(ledger, "a tap bubble touches at its coordinates"):
+    with Step(ledger, "a bubble touch follows its key at the coordinates"):
         reader = EvdevReader(node)
         try:
             start = len(reader.collect(0.1))
             with UinputKeyboard() as keyboard:
                 keyboard.press(KEY_Q)
+                time.sleep(0.06)
+                keyboard.release(KEY_Q)
             events = reader.collect(EVENT_WINDOW_S)[start:]
             # The click-center law (night-masterclass-1), the touch
             # twin: the touch lands at the bubble's CENTER (724,
@@ -616,20 +620,20 @@ def _tap_row(ledger: Ledger, node: str) -> None:
             tid, _ = _touch_down(events, 2, 724, 324)
             if tid is None:
                 ledger.fail_row(
-                    "a tap bubble touches at its coordinates",
+                    "a bubble touch follows its key at the coordinates",
                     "the touch-down never landed at the bubble's center on the bubble's own "
                     f"slot — events: {_summarize(events)}",
                 )
                 return
             if (EV_KEY, BTN_TOUCH, 1) not in events or (EV_KEY, BTN_TOUCH, 0) not in events:
                 ledger.fail_row(
-                    "a tap bubble touches at its coordinates",
+                    "a bubble touch follows its key at the coordinates",
                     f"the BTN_TOUCH pair never landed — events: {_summarize(events)}",
                 )
                 return
             if _touch_lift(events, 2) is None:
                 ledger.fail_row(
-                    "a tap bubble touches at its coordinates",
+                    "a bubble touch follows its key at the coordinates",
                     f"the tap never lifted its slot — events: {_summarize(events)}",
                 )
                 return
@@ -638,22 +642,23 @@ def _tap_row(ledger: Ledger, node: str) -> None:
             # carry a swipe the protocol never wrote.
             if any((t, c) == (EV_ABS, ABS_X) or (t, c) == (EV_ABS, ABS_Y) for (t, c, v) in events):
                 ledger.fail_row(
-                    "a tap bubble touches at its coordinates",
+                    "a bubble touch follows its key at the coordinates",
                     f"a legacy motion axis rode the touchscreen — a swipe could be read — "
                     f"events: {_summarize(events)}",
                 )
                 return
             ledger.pass_row(
-                "a tap bubble touches at its coordinates",
+                "a bubble touch follows its key at the coordinates",
                 f"'q' keydown -> slot 2, tracking id {tid}, the touch at (724, 324) — the "
                 "bubble's CENTER — + BTN_TOUCH 1 -> 0, read back from the virtual "
                 "touchscreen's evdev node",
             )
-            # The touch is paced, not instant (night-masterclass-2's
-            # law, the touch twin): the touch-down lands, the touch
-            # is HELD, the lift lands. A zero-length touch is the
-            # same wire shape a real button never produced; the
-            # kernel's own stamps prove the pause. The gap rides the
+            # The touch follows the key (night-cybergym-3's realtime
+            # law): the touch-down lands on keydown, the lift on
+            # keyup, and the gap between them is the KEY's hold —
+            # the battery held 60 ms, so the kernel's own stamps
+            # must read the same rhythm back (the touch never runs
+            # a schedule of its own anymore). The gap rides the
             # tracking-id pair — the one axis that changes every
             # press, so the no-op drop can never erase it.
             gaps = _tap_gaps_ms(reader, events)
@@ -667,30 +672,31 @@ def _tap_row(ledger: Ledger, node: str) -> None:
             gap = gaps[0]
             if gap < 8:
                 ledger.fail_row(
-                    "the touch is paced, not instant",
-                    f"the lift landed {gap} ms after the touch-down — a zero-length touch "
-                    f"is the shape a real button never produces — events: {_summarize(events)}",
+                    "the touch follows its key",
+                    f"the lift landed {gap} ms after the touch-down — the battery held "
+                    f"the key 60 ms, the touch answered shorter — events: "
+                    f"{_summarize(events)}",
                 )
                 return
             ledger.pass_row(
-                "the touch is paced, not instant",
-                f"touch-down -> lift {gap} ms (kernel stamps) — the touch is held before "
-                "it lifts",
+                "the touch follows its key",
+                f"touch-down -> lift {gap} ms (kernel stamps) against the key's 60 ms "
+                "hold — the realtime lane answered the key, not a schedule",
             )
         finally:
             reader.close()
 
 
 def _timing_row(ledger: Ledger, node: str) -> None:
-    """Row 2b (night-masterzen-4, the owner's gaming ask): the
-    precise wait, the touch twin. The touch schedule's hold pause
-    is 40 ms; the touch-down -> lift gap on the kernel's own evdev
-    timestamps must land within 2 ms of it on every one of 8 taps —
-    the same nanosecond wait (clock_nanosleep to the absolute
-    deadline, then a busy spin over the last 200 us) the pointer
-    lane's clicks always rode; the touch lane rides the very same
-    wait, and this row re-proves it there."""
-    with Step(ledger, "the precise wait lands the touch gap within 2 ms"):
+    """Row 2b (night-cybergym-3, the realtime law): the touch FOLLOWS
+    the key. The battery holds the key a controlled 120 ms; the
+    touch-down -> lift gap on the kernel's own evdev timestamps must
+    land within 20 ms of it on every one of 8 holds — the touch is
+    the key's own duration, never a schedule of the player's (the
+    tap mode's 40 ms pace retired tonight; the pin that replaced it
+    proves the lane realtime instead: what the owner's hand holds,
+    the touchscreen holds)."""
+    with Step(ledger, "the touch follows the key's own hold within 20 ms"):
         reader = EvdevReader(node)
         try:
             with UinputKeyboard() as keyboard:
@@ -698,37 +704,39 @@ def _timing_row(ledger: Ledger, node: str) -> None:
                 for _ in range(8):
                     start = len(reader.events)
                     keyboard.press(KEY_Q)
+                    time.sleep(KEY_HOLD_MS / 1000.0)
+                    keyboard.release(KEY_Q)
                     events = reader.collect(EVENT_WINDOW_S)[start:]
-                    # The repeated-tap shape: after the first press the
-                    # kernel's no-op axis drop erases the slot and
+                    # The repeated-hold shape: after the first press
+                    # the kernel's no-op axis drop erases the slot and
                     # position events, so the gap anchors ride the
                     # tracking-id pair — the only rhythm axes that
                     # always change.
                     gaps.extend(_tap_gaps_ms(reader, events))
                 if len(gaps) < 8:
                     ledger.fail_row(
-                        "the precise wait lands the touch gap within 2 ms",
-                        f"the taps produced {len(gaps)} touch-down + lift pairs — events: "
-                        f"{_summarize(events)}",
+                        "the touch follows the key's own hold within 20 ms",
+                        f"the holds produced {len(gaps)} touch-down + lift pairs — "
+                        f"events: {_summarize(events)}",
                     )
                     return
-            errors = [abs(g - CLICK_HOLD_MS) for g in gaps]
+            errors = [abs(g - KEY_HOLD_MS) for g in gaps]
             worst = max(errors)
             mean = sum(errors) / len(errors)
-            if worst > 2.0:
+            if worst > 20.0:
                 ledger.fail_row(
-                    "the precise wait lands the touch gap within 2 ms",
+                    "the touch follows the key's own hold within 20 ms",
                     f"the worst gap error is {worst:.2f} ms (gaps: "
                     + ", ".join(f"{g:.1f}" for g in gaps)
-                    + ") — the wait wandered past the pin",
+                    + f") — the touch ran a schedule of its own past the key's "
+                    f"{KEY_HOLD_MS} ms hold",
                 )
                 return
             ledger.pass_row(
-                "the precise wait lands the touch gap within 2 ms",
-                f"8 gaps in [{min(gaps):.1f}, {max(gaps):.1f}] ms around "
-                f"{CLICK_HOLD_MS} ms — worst error {worst:.2f} ms, mean {mean:.2f} ms "
-                "(clock_nanosleep + the 200 us spin tail, the touch lane rides the same "
-                "wait)",
+                "the touch follows the key's own hold within 20 ms",
+                f"8 gaps in [{min(gaps):.1f}, {max(gaps):.1f}] ms around the key's "
+                f"{KEY_HOLD_MS} ms hold — worst error {worst:.2f} ms, mean {mean:.2f} ms "
+                "(the realtime lane: the touch's duration is the key's duration)",
             )
         finally:
             reader.close()
@@ -898,9 +906,11 @@ def _aim_jump_row(ledger: Ledger, touch_node: str, pointer_node: str) -> None:
             with UinputKeyboard() as keyboard:
                 keyboard.press(KEY_A)
                 keyboard.press(KEY_W)
-                keyboard.press(KEY_Q)     # the tap completes on its own
+                keyboard.press(KEY_Q)
+                time.sleep(0.05)
                 keyboard.release(KEY_A)
                 keyboard.release(KEY_W)
+                keyboard.release(KEY_Q)
             touched = touch.collect(EVENT_WINDOW_S)
             if (EV_KEY, BTN_TOUCH, 1) not in touched or (EV_KEY, BTN_TOUCH, 0) not in touched:
                 ledger.fail_row(

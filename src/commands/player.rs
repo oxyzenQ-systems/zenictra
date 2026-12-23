@@ -824,16 +824,17 @@ fn handle_key_event(
                 }
                 match session.scene.spawn_bubble(letter) {
                     Ok((x, y)) => {
-                        // The scene placed it (Tap + pointer, the
-                        // plainest bubble — the file's other rows
-                        // stay the hand-edited lane); the config's
-                        // row follows, saved on the spot (the same
-                        // immediate lane a drop rides).
+                        // The scene placed it (the plainest
+                        // bubble — hold, the only behavior since
+                        // night-cybergym-3 retired tap; the file's
+                        // other rows stay the hand-edited lane);
+                        // the config's row follows, saved on the
+                        // spot (the same immediate lane a drop
+                        // rides).
                         let bubble = crate::config::Bubble {
                             key: letter,
                             x,
                             y,
-                            mode: crate::config::BubbleMode::Tap,
                             inject: crate::config::BubbleInject::Pointer,
                         };
                         match session.config.add_bubble(bubble) {
@@ -894,32 +895,29 @@ fn handle_key_event(
                 print!("{letter}");
                 let _ = std::io::stdout().flush();
                 if let Some(slot) = session.config.slot_for_key(letter) {
-                    let (bubble_x, bubble_y, bubble_mode, bubble_inject) = {
+                    let (bubble_x, bubble_y, bubble_inject) = {
                         let bubble = session
                             .config
                             .bubbles
                             .get(slot)
                             .expect("slot_for_key found the bubble in this list");
-                        (bubble.x, bubble.y, bubble.mode, bubble.inject)
+                        (bubble.x, bubble.y, bubble.inject)
                     };
                     if let Some(code) = arrow_code(bubble_inject) {
                         // The arrow-bubble lane (night-masterzen-1): the
                         // key press injects a real ARROW key, not a
                         // touch — the FPS movement pad. Keys are
-                        // independent: a hold arrow rides its keydown,
+                        // independent: a held arrow rides its keydown,
                         // two held arrows walk a diagonal. The arrow
                         // lane still rides the pointer device (the v3S
                         // split: keys are the pointer's, touches are
-                        // the touchscreen's).
-                        let result = match bubble_mode {
-                            crate::config::BubbleMode::Hold => {
-                                session.injector.press_key(code).map(|()| {
-                                    session.held_arrows.insert(letter, code);
-                                })
-                            }
-                            crate::config::BubbleMode::Tap => session.injector.tap_key(code),
-                        };
-                        if let Err(e) = result {
+                        // the touchscreen's). (night-cybergym-3: the
+                        // arrow tap — press, pause, release off one
+                        // keydown — died with the tap mode; arrows
+                        // hold, full stop.)
+                        if let Err(e) = session.injector.press_key(code).map(|()| {
+                            session.held_arrows.insert(letter, code);
+                        }) {
                             // Not a shutdown lane: the write hiccup names
                             // itself and the session continues.
                             eprintln!("zenictra: the arrow key for '{letter}' failed: {e}");
@@ -942,14 +940,14 @@ fn handle_key_event(
                             bubble_y,
                             session.config.global.size_px,
                         );
-                        let result = match bubble_mode {
-                            crate::config::BubbleMode::Tap => session.touch.tap(slot, cx, cy),
-                            crate::config::BubbleMode::Hold => {
-                                session.touch.press(slot, cx, cy).map(|()| {
-                                    session.held.insert(letter);
-                                })
-                            }
-                        };
+                        // night-cybergym-3: hold is the only touch
+                        // behavior — the tap twin (down, the 40 ms
+                        // schedule pause, up) retired with the mode.
+                        // The key holds the finger down, realtime;
+                        // the keyup lifts it below.
+                        let result = session.touch.press(slot, cx, cy).map(|()| {
+                            session.held.insert(letter);
+                        });
                         if let Err(e) = result {
                             // Not a shutdown lane: the write hiccup names
                             // itself and the session continues.
@@ -959,30 +957,29 @@ fn handle_key_event(
                     session.scene.set_pressed(letter, true)?;
                 }
             } else {
-                // The up half: hold bubbles lift their OWN touch slot
+                // The up half: every bubble lifts its OWN touch slot
                 // (the v3S law: every bubble's keyup lifts its own
                 // finger — the one-button "last held key" law is
                 // retired, two held bubbles are two touches and the
-                // first to lift never disturbs the other), hold arrows
+                // first to lift never disturbs the other), arrows
                 // release their key (independent, no shared law), every
                 // bubble drops its press feedback.
                 if let Some(slot) = session.config.slot_for_key(letter) {
-                    let (bubble_mode, bubble_inject) = {
+                    let bubble_inject = {
                         let bubble = session
                             .config
                             .bubbles
                             .get(slot)
                             .expect("slot_for_key found the bubble in this list");
-                        (bubble.mode, bubble.inject)
+                        bubble.inject
                     };
                     if let Some(code) = arrow_code(bubble_inject) {
-                        if bubble_mode == crate::config::BubbleMode::Hold
-                            && session.held_arrows.remove(&letter) == Some(code)
+                        if session.held_arrows.remove(&letter) == Some(code)
                             && let Err(e) = session.injector.release_key(code)
                         {
                             eprintln!("zenictra: the arrow release failed: {e}");
                         }
-                    } else if bubble_mode == crate::config::BubbleMode::Hold {
+                    } else {
                         session.held.remove(&letter);
                         if let Err(e) = session.touch.lift(slot) {
                             eprintln!("zenictra: the touch lift for '{letter}' failed: {e}");

@@ -14,9 +14,11 @@ a question is not answered here, the code is the answer's home.
 
 ## What the engine actually is (the 60-second version)
 
-A click is not one syscall — it is a *schedule*: move, settle,
-press, hold, release, each timed to its own point on the clock. The
-precise wait between two steps is
+A timed step is not a `sleep` — it is a *precise wait*. The engine
+governs every one the product still rides (the pointer lane's aim
+settle, and any future schedule): the multitouch lane itself is
+realtime — a held key holds its finger, no pacing — while the
+pointer's aim settle and every other timed gap rides
 [`pause_ns`](../src/inject/mod.rs):
 
 1. `clock_nanosleep(TIMER_ABSTIME)` sleeps the thread until
@@ -128,4 +130,7 @@ instant-switch seam),
 two laws: the 600 µs tail must beat the raw wake's median, and
 must pay its CPU price on the process clock). Plus the end-to-end
 click battery on real evdev timestamps in CI (`scripts/proof/`),
-which pins the whole schedule — engine included — under 2 ms.
+which pins the whole wire — engine included. Since
+night-cybergym-3 the touch lane is realtime (the touch's duration
+is the key's duration, pinned within 20 ms), and the tap schedule
+the old battery paced is retired with the tap mode.
