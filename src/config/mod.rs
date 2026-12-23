@@ -842,6 +842,29 @@ impl Config {
         }
     }
 
+    /// The default layout for the ACTIVE canvas preset
+    /// (night-masterzen-3): the arrow pad below the canvas's center,
+    /// proportionally spaced — the same pad `default_config` plants
+    /// for 1920x1200, scaled to the owner's machine. A fresh bigger
+    /// screen spreads the pad out instead of parking it in the
+    /// 1200-tall corner; the owner drags it to its real home and the
+    /// drag-save writes the result back.
+    pub fn default_config_for(canvas: (u32, u32)) -> Self {
+        let mut config = Self::default_config();
+        let (w, h) = (i64::from(canvas.0), i64::from(canvas.1));
+        let scale = |x: i32, y: i32| -> (i32, i32) {
+            let x = i32::try_from(x as i64 * w / 1920).unwrap_or(x);
+            let y = i32::try_from(y as i64 * h / 1200).unwrap_or(y);
+            (x, y)
+        };
+        for bubble in &mut config.bubbles {
+            let (x, y) = scale(bubble.x, bubble.y);
+            bubble.x = x;
+            bubble.y = y;
+        }
+        config
+    }
+
     /// The bubble a keycode's letter maps to, if any. The player's
     /// hot path: one linear scan over at most 100 entries.
     pub fn bubble_for_key(&self, key: char) -> Option<&Bubble> {

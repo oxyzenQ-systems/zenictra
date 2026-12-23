@@ -11,7 +11,7 @@
 //! its family. The Wayland half is compositor-gated hardware; the
 //! proof battery drives the real surface.
 
-use super::testkit::{bubble, chrome, chrome_sheet, sheet_view, style};
+use super::testkit::{bubble, chrome, chrome_window, style, window_view};
 use super::*;
 use crate::settings::ZxqEngine;
 
@@ -260,46 +260,263 @@ fn the_console_home_is_the_reserved_corner() {
 }
 
 #[test]
-fn the_option_pills_follow_the_console() {
-    // The two pills, right-aligned under the console bubble at its
-    // LIVE parked place (night-masterzen-3): edit on top, save
-    // below — and the stack flips ABOVE the console when it parks
-    // too low for both pills, the column clamping at the edges.
+fn the_window_centers_on_the_canvas() {
+    // night-masterzen-3, the owner's engrave: the complete floating
+    // window stands at the CENTER of the canvas — wherever the
+    // console sits, the window does not follow it (the [Q] door
+    // opens the one centered panel). The center is the panel's own
+    // midpoint, clamped on screen with a standing margin.
+    let view = window_view();
+    let (panel, cells, labels) = window_surface(&view, 1920, 1200);
+    let (x, y, w, h) = panel;
+    assert_eq!((x + w / 2, y + h / 2), (960, 600), "the panel's midpoint");
+    assert!(x >= 12 && y >= 12, "the standing margin holds");
+    assert!(
+        (x + w, y + h) <= (1920 - 12, 1200 - 12),
+        "the panel stays on screen"
+    );
+    // Every cell and label sits inside the panel (a cell never
+    // clips; the panel grew to its widest word at build time).
+    for cell in &cells {
+        let (cx, cy, cw, ch) = cell.rect;
+        assert!(
+            cx >= x && cy >= y && cx + cw <= x + w && cy + ch <= y + h,
+            "the cell {:?} sits inside the panel",
+            cell.word
+        );
+    }
+    for (_, rect) in &labels {
+        let (lx, ly, lw, lh) = *rect;
+        assert!(
+            lx >= x && ly >= y && lx + lw <= x + w && ly + lh <= y + h,
+            "the label rect sits inside the panel"
+        );
+    }
+    // The title block leads, the sections name their groups, the
+    // live values ride their labels (the owner's own notation).
+    let words: Vec<&str> = labels.iter().map(|(w, _)| w.as_str()).collect();
     assert_eq!(
-        menu_pill_rects((1220, 12), 48, 1280, 720, 2, MENU_PILL_W),
-        [(1172, 68, 96, 30), (1172, 106, 96, 30)],
-        "the proof output's corner: below, right-aligned"
+        &words[..2],
+        &["zenictra", "Copyright (c) 2026 rezky_nightky (oxyzenQ)"]
+    );
+    assert!(words.contains(&"[main]"));
+    assert!(words.contains(&"[advanced]"));
+    assert!(words.contains(&"[program]"));
+    assert!(words.contains(&"bubble: 4"));
+    assert!(words.contains(&"size: 48"));
+    assert!(words.contains(&"fade: 1.0"));
+    assert!(words.contains(&"canvas-screen: 1920x1200"));
+    assert!(words.contains(&"session: zenictra"));
+}
+
+#[test]
+fn the_window_carries_every_lane_the_owner_engraved() {
+    // The owner's engrave, verbatim as the click map: every lane of
+    // the three sections rides its own cell, each cell its own
+    // action — the window is complete, nothing dangles outside it.
+    let (panel, cells, _) = window_surface(&window_view(), 1920, 1200);
+    let _ = panel;
+    let has = |word: &str| cells.iter().any(|c| c.word == word);
+    // [main]
+    assert!(has("setup-float-position"));
+    assert!(has("add-bubble+"));
+    assert!(has("del-bubble-"));
+    assert!(has("save-setup"));
+    assert!(has("zenictra [active]"), "the active session pill");
+    assert!(has("add-session"));
+    assert!(has("del-session"));
+    // [advanced]
+    assert!(has("type"));
+    assert!(has("remove-color"));
+    for style_word in [
+        "hexagon [active]",
+        "octagon",
+        "circle",
+        "orion",
+        "rounded-square",
+        "cut-corner-square cyber-45-degre",
+        "box",
+    ] {
+        assert!(has(style_word), "the style cell '{style_word}'");
+    }
+    assert!(has("size+"));
+    assert!(has("size-"));
+    assert!(has("fade+"));
+    assert!(has("fade-"));
+    assert!(has("adaptive [active]"));
+    assert!(has("low-latency"));
+    assert!(has("balance"));
+    // [program]
+    assert!(has("1920x1200 [active]"), "the default canvas pill");
+    assert!(has("add-custom"));
+    assert!(has("del-custom"));
+    assert!(has("close"));
+    assert!(has("turn-off-zenictra"));
+    // The actions the cells own: the map routes by action, never by
+    // index — the exact action kinds the dispatcher knows.
+    let action_of = |word: &str| {
+        cells
+            .iter()
+            .find(|c| c.word == word)
+            .map(|c| c.action.clone())
+    };
+    assert_eq!(
+        action_of("setup-float-position"),
+        Some(SheetAction::SetupFloat)
+    );
+    assert_eq!(action_of("add-bubble+"), Some(SheetAction::AddBubble));
+    assert_eq!(action_of("del-bubble-"), Some(SheetAction::DelBubble));
+    assert_eq!(action_of("save-setup"), Some(SheetAction::SaveSetup));
+    assert_eq!(
+        action_of("zenictra [active]"),
+        Some(SheetAction::LoadSession("zenictra".to_string()))
+    );
+    assert_eq!(action_of("add-session"), Some(SheetAction::AddSession));
+    assert_eq!(action_of("del-session"), Some(SheetAction::DelSession));
+    assert_eq!(action_of("type"), Some(SheetAction::OpenHex));
+    assert_eq!(action_of("remove-color"), Some(SheetAction::DropColor));
+    assert_eq!(
+        action_of("orion"),
+        Some(SheetAction::SetStyle(crate::settings::ZxqStyle::Orion))
     );
     assert_eq!(
-        menu_pill_rects((300, 200), 48, 1280, 720, 2, MENU_PILL_W),
-        [(252, 256, 96, 30), (252, 294, 96, 30)],
-        "a parked-anywhere console: the menu follows it"
+        action_of("box"),
+        Some(SheetAction::SetStyle(crate::settings::ZxqStyle::Box))
     );
+    assert_eq!(action_of("size+"), Some(SheetAction::SizeStep(4)));
+    assert_eq!(action_of("size-"), Some(SheetAction::SizeStep(-4)));
+    assert_eq!(action_of("fade+"), Some(SheetAction::FadeStep(0.1)));
+    assert_eq!(action_of("fade-"), Some(SheetAction::FadeStep(-0.1)));
     assert_eq!(
-        menu_pill_rects((1220, 660), 48, 1280, 720, 2, MENU_PILL_W),
-        [(1172, 584, 96, 30), (1172, 622, 96, 30)],
-        "parked low: the stack flips above, edit still the upper pill"
+        action_of("balance"),
+        Some(SheetAction::SetEngine(ZxqEngine::Balance))
     );
-    assert_eq!(
-        menu_pill_rects((12, 400), 48, 1280, 720, 2, MENU_PILL_W),
-        [(0, 456, 96, 30), (0, 494, 96, 30)],
-        "parked at the left edge: the column clamps to the output"
+    assert_eq!(action_of("close"), Some(SheetAction::CloseWindow));
+    assert_eq!(action_of("turn-off-zenictra"), Some(SheetAction::TurnOff));
+    // The dim laws: the lone color refuses its own removal, the
+    // default canvas refuses its own deletion (the floor law); the
+    // session row answers its own active one (see its own pin).
+    assert!(
+        !cells
+            .iter()
+            .find(|c| c.word == "remove-color")
+            .unwrap()
+            .dimmed,
+        "two saved slots: the remove answers"
+    );
+    assert!(
+        cells
+            .iter()
+            .find(|c| c.word == "del-custom")
+            .unwrap()
+            .dimmed
     );
 }
 
 #[test]
-fn the_menu_pills_paint_their_words_ink() {
-    // night-masterzen-3, the owner's report: the pills painted as
-    // EMPTY floating windows — no "set", no "save" inside. The
-    // battery had counted BOX pixels (any pill-shaped diff passed);
-    // this pin counts the WORDS' INK pixels in each pill's box, at
-    // the owner's own canvas size. The dimmed pill's ink carries
-    // the dim alpha; the full pill's the scene's own.
-    // The interpreted twin: the compactness law's miri-sized canvas
-    // (360x220) — the console, the pill stack, and the ink counts
-    // are all canvas-relative, so the pin reads the same law at a
-    // fraction of the interpreted cost; the native lanes keep the
-    // owner's 1920x1200.
+fn the_window_paints_its_panel_labels_and_cells() {
+    // The window's own paint proof: the centered panel's scrim (a
+    // darkened pixel where the canvas was black), the title's ink,
+    // and a cell's word-ink all land in the buffer — at the owner's
+    // own canvas size for the native lanes, the miri-sized canvas
+    // for the interpreted twin (the panel CLAMPS to a short canvas —
+    // the scrim and the title stay the proof there; the tall-panel
+    // cells are the native lanes' own).
+    #[cfg(miri)]
+    let (w, h) = (480, 320);
+    #[cfg(not(miri))]
+    let (w, h) = (1920, 1200);
+    let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
+    let bubbles = [bubble('a', 300, 200)];
+    let s = style();
+    render_scene(
+        &mut pixels,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        &chrome_window(window_view(), console_home(w, s.size)),
+        &s,
+    );
+    let (panel, cells, labels) = window_surface(&window_view(), w, h);
+    let (px, py, pw, ph) = panel;
+    // The panel's scrim: the darkened fill near the panel's top
+    // edge (the active gradient lerped deep toward black,
+    // premultiplied at the scene's opacity) — a point inside the
+    // rounded box, above the first label's ink, so it reads on a
+    // clamped short canvas too.
+    let scrim = premultiplied(
+        crate::config::Rgb {
+            r: 0xa8,
+            g: 0x55,
+            b: 0xf7,
+        }
+        .lerp(BLACK, 0.72),
+        s.opacity,
+    );
+    assert_eq!(
+        pixels[((py + 8) * w + px + pw - 6) as usize],
+        scrim,
+        "the panel's scrim paints inside the rounded box"
+    );
+    // The title's ink: the 'zenictra' label's plain-text pixels.
+    let (title, _) = (labels[0].clone(), &labels);
+    let (lx, ly, lw, lh) = title.1;
+    let ink = premultiplied(LETTER_INK, s.opacity * 0.85);
+    let title_ink = (ly..ly + lh)
+        .flat_map(|yy| (lx..lx + lw).map(move |xx| (yy, xx)))
+        .filter(|&(yy, xx)| pixels[(yy * w + xx) as usize] == ink)
+        .count();
+    assert!(
+        title_ink > 60,
+        "the title's ink paints (found {title_ink} ink px, wanted >60)"
+    );
+    #[cfg(not(miri))]
+    {
+        let _ = ph;
+        // A cell's word-ink: the close row's own word.
+        let close = cells.iter().find(|c| c.word == "close").unwrap();
+        let (cx, cy, cw, ch) = close.rect;
+        let full = premultiplied(LETTER_INK, s.opacity);
+        let close_ink = (cy..cy + ch)
+            .flat_map(|yy| (cx..cx + cw).map(move |xx| (yy, xx)))
+            .filter(|&(yy, xx)| pixels[(yy * w + xx) as usize] == full)
+            .count();
+        assert!(
+            close_ink > 30,
+            "the 'close' cell's ink paints (found {close_ink} ink px, wanted >30)"
+        );
+        // The swatch: the saved green slot's fill paints inside its
+        // cell (the fill IS the color, the mark rides its ink).
+        let swatch = cells
+            .iter()
+            .find(|c| c.fill.is_some() && c.word.is_empty())
+            .unwrap();
+        let (sx, sy, sw, _) = swatch.rect;
+        assert_eq!(
+            pixels[(sy * w + sx + sw / 2) as usize],
+            premultiplied(
+                crate::config::Rgb {
+                    r: 0x00,
+                    g: 0xff,
+                    b: 0x00
+                },
+                s.opacity
+            ),
+            "the green swatch's fill paints"
+        );
+    }
+}
+
+#[test]
+fn the_console_paints_the_q_face() {
+    // night-masterzen-3, the owner's engrave: the set-master's face
+    // is "[Q]" — the bracket marks, the uppercase Q — the
+    // single-click door to the complete floating window. The ink
+    // pixels inside the console's box are the proof (the old face
+    // said "set"; the new face says "[Q]").
     #[cfg(miri)]
     let (w, h) = (360, 220);
     #[cfg(not(miri))]
@@ -315,25 +532,10 @@ fn the_menu_pills_paint_their_words_ink() {
         &[],
         None,
         None,
-        &chrome(MenuState::Main, console_home(w, s.size)),
+        &chrome(MenuState::Closed, console_home(w, s.size)),
         &s,
     );
     let full = premultiplied(LETTER_INK, s.opacity);
-    let dim = premultiplied(LETTER_INK, s.opacity * 0.45);
-    let pills = menu_pill_rects(console_home(w, s.size), s.size, w, h, 2, MENU_PILL_W);
-    for (rect, ink, word) in [(pills[0], full, "set"), (pills[1], dim, "save")] {
-        let (x, y, rw, rh) = rect;
-        let count = (y..y + rh)
-            .flat_map(|py| (x..x + rw).map(move |px| (py, px)))
-            .filter(|&(py, px)| pixels[(py * w + px) as usize] == ink)
-            .count();
-        assert!(
-            count > 60,
-            "the '{word}' pill's ink paints (found {count} ink px, wanted >60)"
-        );
-    }
-    // The console's own "set" face: the strip's ink inside the
-    // set-master console's box.
     let (cx, cy) = console_home(w, s.size);
     let count = (cy..cy + s.size)
         .flat_map(|py| (cx..cx + s.size).map(move |px| (py, px)))
@@ -341,7 +543,7 @@ fn the_menu_pills_paint_their_words_ink() {
         .count();
     assert!(
         count > 30,
-        "the 'set' strip's ink paints (found {count} ink px, wanted >30)"
+        "the '[Q]' strip's ink paints (found {count} ink px, wanted >30)"
     );
 }
 
@@ -475,219 +677,115 @@ fn the_style_carries_the_config_bands() {
 }
 
 #[test]
-fn the_tree_sheet_paints_its_rows_and_marks() {
-    // night-compact-1: the sheet is ONE panel — the seven rows
-    // with their live values ("style: hexagon", "engine:
-    // adaptive"), the expanded row's own cells flowing INLINE
-    // below their row, the active option carrying its [x] mark.
-    // The owner's report, answered: the old flat stack's size-
-    // and size+ pills painted the IDENTICAL word (the glyph table
-    // had no operators), the engine pill cycled invisibly, and
-    // every setting floated as its own box.
-    // The interpreted twin: the compactness law's miri-sized
-    // canvas (360x460) — the tree panel flips above the console
-    // at this height and every rect is canvas-relative; the
-    // native lanes keep the owner's 1920x1200.
-    #[cfg(miri)]
-    let (w, h) = (360, 460);
-    #[cfg(not(miri))]
-    let (w, h) = (1920, 1200);
-    let view = sheet_view(Some(SheetRow::Style));
-    let console = console_home(w, 48);
-    let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
-    let bubbles = [bubble('a', 300, 200)];
-    let s = style();
-    render_scene(
-        &mut pixels,
-        w,
-        h,
-        &bubbles,
-        &[],
-        None,
-        None,
-        &chrome_sheet(view.clone(), console),
-        &s,
-    );
-    // The pure builder first — the paint and the hit-test read
-    // this same surface (one geometry law, two consumers):
-    // seven rows plus the style row's five cells inline.
-    let (panel, cells) = sheet_surface(console, 48, &view, w, h);
-    assert!(
-        panel.2 >= MENU_PILL_W && panel.3 > SHEET_ROW_H,
-        "one panel, not pills"
-    );
-    assert_eq!(
-        cells.len(),
-        12,
-        "seven rows and the expanded style row's five cells"
-    );
-    // The [x] mark rides the ACTIVE option — the visible picker the
-    // invisible cycle never was.
-    let active: Vec<&str> = cells
+fn the_style_cells_carry_the_owners_seven_words() {
+    // night-masterzen-3, the owner's engrave: the style lane names
+    // the SEVEN shapes in the owner's own words — orion (the
+    // four-point star) and box (the plain square) join the five.
+    // The ACTIVE one wears the owner's [active] notation.
+    let mut view = window_view();
+    view.style = crate::settings::ZxqStyle::Orion;
+    let (_, cells, labels) = window_surface(&view, 1920, 1200);
+    let words: Vec<&str> = cells
         .iter()
         .filter(|c| matches!(c.action, SheetAction::SetStyle(_)))
         .map(|c| c.word.as_str())
         .collect();
     assert_eq!(
-        active,
-        ["hexagon [x]", "circle", "rounded", "octagon", "cut"],
-        "the active style carries its mark"
+        words,
+        [
+            "hexagon",
+            "octagon",
+            "circle",
+            "orion [active]",
+            "rounded-square",
+            "cut-corner-square cyber-45-degre",
+            "box",
+        ],
+        "the seven styles, the owner's own display words"
     );
-    // The cells expand INLINE BELOW their own row — never as
-    // independent boxes: the style cells sit after the style row
-    // and before the size row.
-    let style_row = cells
-        .iter()
-        .find(|c| c.word == "style: hexagon")
-        .expect("the row carries its live value");
-    let size_row = cells
-        .iter()
-        .find(|c| c.word == "size: 48")
-        .expect("the size row");
-    let first_cell = cells
-        .iter()
-        .find(|c| matches!(c.action, SheetAction::SetStyle(_)))
-        .expect("the first style cell");
     assert!(
-        first_cell.rect.1 > style_row.rect.1 && first_cell.rect.1 < size_row.rect.1,
-        "the options expand inside their row's own span"
+        labels.iter().any(|(w, _)| w == "style: orion"),
+        "the style label carries the live value"
     );
-    // Every row's ink counted — the same craft the old pills
-    // carried, now on the tree's panel.
-    let full = premultiplied(LETTER_INK, s.opacity);
-    for word in [
-        "style: hexagon",
-        "size: 48",
-        "fade: 1.0",
-        "color",
-        "engine: adaptive",
-        "sess",
-        "exit",
+    // The file spelling rides its own law (the settings store): the
+    // display words parse too (the aliases), the file words stay
+    // the canonical five plus the two new.
+    for (word, style) in [
+        ("hexagon", crate::settings::ZxqStyle::Hexagon),
+        ("rounded-square", crate::settings::ZxqStyle::Rounded),
+        ("cut-corner-square", crate::settings::ZxqStyle::Cut),
+        ("orion", crate::settings::ZxqStyle::Orion),
+        ("box", crate::settings::ZxqStyle::Box),
     ] {
-        let cell = cells.iter().find(|c| c.word == word).expect(word);
-        let (x, y, rw, rh) = cell.rect;
-        let count = (y..y + rh)
-            .flat_map(|py| (x..x + rw).map(move |px| (py, px)))
-            .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
-            .count();
-        assert!(
-            count > 40,
-            "the '{word}' row's ink paints (found {count} px, wanted >40)"
+        assert_eq!(
+            crate::settings::ZxqStyle::parse(word),
+            Ok(style),
+            "the display word parses"
         );
     }
-    // The [x] mark is ink too (the mark's own glyphs — the marks
-    // the font grew this night).
-    let cell = cells
-        .iter()
-        .find(|c| c.word == "hexagon [x]")
-        .expect("the active style cell");
-    let (x, y, rw, rh) = cell.rect;
-    let count = (y..y + rh)
-        .flat_map(|py| (x..x + rw).map(move |px| (py, px)))
-        .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
-        .count();
-    assert!(
-        count > 40,
-        "the [x] mark paints (found {count} px, wanted >40)"
-    );
 }
 
 #[test]
-fn the_engine_picker_carries_its_marks() {
-    // The engine row expands to the three ZXQ-O2 profiles, the
-    // active one carrying its [x] — the picker the owner asked
-    // for: "harusnya ketika gue click dia munculin floating button
-    // lagi option 3 scheduler apa yang mau di pick adaptive,
-    // low-latency, balance, kasih tanda x biar simple artinya itu
-    // udah dipakai".
-    let mut view = sheet_view(Some(SheetRow::Engine));
+fn the_engine_cells_carry_the_active_mark() {
+    // The scheduler-engine lane: the three ZXQ-O2 profiles, the
+    // active one wearing [active] — the picker the owner asked for,
+    // verbatim ("adaptive, low-latency, balance, kasih tanda biar
+    // simple artinya itu udah dipakai").
+    let mut view = window_view();
     view.engine = ZxqEngine::LowLatency;
-    let (_, cells) = sheet_surface((900, 100), 48, &view, 1920, 1200);
+    let (_, cells, labels) = window_surface(&view, 1920, 1200);
     let words: Vec<&str> = cells
         .iter()
         .filter(|c| matches!(c.action, SheetAction::SetEngine(_)))
         .map(|c| c.word.as_str())
         .collect();
-    assert_eq!(words, ["adaptive", "low-latency [x]", "balance"]);
+    assert_eq!(words, ["adaptive", "low-latency [active]", "balance"]);
     assert!(
-        cells.iter().any(|c| c.word == "engine: low-latency"),
-        "the row word carries the live profile"
+        labels
+            .iter()
+            .any(|(w, _)| w == "scheduler-engine: low-latency"),
+        "the scheduler-engine label carries the live profile"
     );
 }
 
 #[test]
 fn the_steppers_carry_their_operators() {
-    // The size row: [-] 48 [+] — the operators VISIBLE now (the
-    // old size-/size+ pills painted the identical word "size": the
-    // glyph table had no marks, so the operators rendered as
-    // nothing — the owner's "duplicate look" report). The fade row
-    // the same, with its live decimal.
-    let (_, cells) = sheet_surface(
-        (900, 100),
-        48,
-        &sheet_view(Some(SheetRow::Size)),
-        1920,
-        1200,
-    );
+    // The size lane: size+ size- (the owner's own words), four
+    // pixels a click, the label carrying the live count. The fade
+    // lane the same, a tenth a click.
+    let (_, cells, labels) = window_surface(&window_view(), 1920, 1200);
     let size_words: Vec<&str> = cells
         .iter()
-        .filter(|c| {
-            matches!(c.action, SheetAction::SizeStep(_))
-                || (matches!(c.action, SheetAction::ToggleRow(SheetRow::Size)) && c.word == "48")
-        })
+        .filter(|c| matches!(c.action, SheetAction::SizeStep(_)))
         .map(|c| c.word.as_str())
         .collect();
     assert_eq!(
         size_words,
-        ["[-]", "48", "[+]"],
-        "the stepper reads left to right"
-    );
-    assert_eq!(
-        cells
-            .iter()
-            .filter(|c| matches!(c.action, SheetAction::SizeStep(_)))
-            .count(),
-        2,
-        "the two operator cells"
-    );
-    let (_, cells) = sheet_surface(
-        (900, 100),
-        48,
-        &sheet_view(Some(SheetRow::Fade)),
-        1920,
-        1200,
+        ["size+", "size-"],
+        "the owner's own stepper words"
     );
     let fade_words: Vec<&str> = cells
         .iter()
-        .filter(|c| {
-            matches!(c.action, SheetAction::FadeStep(_))
-                || (matches!(c.action, SheetAction::ToggleRow(SheetRow::Fade)) && c.word == "1.0")
-        })
+        .filter(|c| matches!(c.action, SheetAction::FadeStep(_)))
         .map(|c| c.word.as_str())
         .collect();
-    assert_eq!(
-        fade_words,
-        ["[-]", "1.0", "[+]"],
-        "the fade stepper's live decimal"
-    );
+    assert_eq!(fade_words, ["fade+", "fade-"]);
+    assert!(labels.iter().any(|(w, _)| w == "fade: 1.0"));
 }
 
 #[test]
-fn the_color_row_paints_its_swatches() {
-    // The color row: the saved slots as SWATCH cells (the fill is
-    // the color itself, the active one carrying the mark as ink),
-    // the typed strip's door, and the slot-freeing drop with its
-    // dim law (the last slot stays).
-    let (_, cells) = sheet_surface(
-        (900, 100),
-        48,
-        &sheet_view(Some(SheetRow::Color)),
-        1920,
-        1200,
-    );
+fn the_color_cells_paint_their_swatches() {
+    // The color lane: the saved slots as SWATCH cells (the fill is
+    // the color itself, the active one carrying the [active] mark
+    // as ink), the typed strip's door, and the slot-freeing
+    // remove-color with its dim law (the last slot stays).
+    let (_, cells, _) = window_surface(&window_view(), 1920, 1200);
     let swatches: Vec<&SheetCell> = cells.iter().filter(|c| c.fill.is_some()).collect();
     assert_eq!(swatches.len(), 2, "one cell per saved slot");
-    assert_eq!(swatches[0].word, "x", "the active swatch carries the mark");
+    assert_eq!(
+        swatches[0].word, "[active]",
+        "the active swatch carries the owner's mark"
+    );
     assert_eq!(swatches[1].word, "", "the other stays a plain fill");
     assert_eq!(
         swatches[0].rect.2, SHEET_SWATCH_W,
@@ -697,103 +795,117 @@ fn the_color_row_paints_its_swatches() {
         cells.iter().any(|c| c.word == "type"),
         "the typed strip's door rides the row"
     );
-    let mut lone = sheet_view(Some(SheetRow::Color));
+    let mut lone = window_view();
     lone.colors.truncate(1);
-    let (_, cells) = sheet_surface((900, 100), 48, &lone, 1920, 1200);
+    let (_, cells, _) = window_surface(&lone, 1920, 1200);
     let drop = cells
         .iter()
         .find(|c| matches!(c.action, SheetAction::DropColor))
-        .expect("the drop cell");
+        .expect("the remove-color cell");
     assert!(drop.dimmed, "the last slot never drops (the dim names it)");
 }
 
 #[test]
+fn the_session_pills_carry_the_active_mark() {
+    // The session lane: one pill per named session, the active one
+    // wearing [active], a click loads it; the del row frees the
+    // active one (the dim law: no active session, no delete).
+    let mut view = window_view();
+    view.sessions = vec!["my pubg setup 1".to_string(), "my cod setup".to_string()];
+    view.active_session = Some("my cod setup".to_string());
+    let (_, cells, labels) = window_surface(&view, 1920, 1200);
+    let session_words: Vec<&str> = cells
+        .iter()
+        .filter(|c| matches!(c.action, SheetAction::LoadSession(_)))
+        .map(|c| c.word.as_str())
+        .collect();
+    assert_eq!(
+        session_words,
+        ["my pubg setup 1", "my cod setup [active]"],
+        "the named sessions, the active mark"
+    );
+    assert!(
+        labels.iter().any(|(w, _)| w == "session: my cod setup"),
+        "the session label carries the active name"
+    );
+    // No active session: the del row dims, the label says live.
+    let mut live = view.clone();
+    live.active_session = None;
+    let (_, cells, labels) = window_surface(&live, 1920, 1200);
+    let del = cells
+        .iter()
+        .find(|c| matches!(c.action, SheetAction::DelSession))
+        .expect("the del-session cell");
+    assert!(del.dimmed, "no active session: the del dims");
+    assert!(
+        labels.iter().any(|(w, _)| w == "session: live"),
+        "the label names the live setup"
+    );
+}
+
+#[test]
+fn the_canvas_cells_and_their_floor_law() {
+    // The canvas lane (night-masterzen-3): the LIVE output names
+    // itself in the label (the machine's own truth), the presets
+    // ride as pills with [active] on the active one, add-custom
+    // adopts, del-custom frees — and the DEFAULT 1920x1200 is the
+    // floor law: it never drops (the dim names the refusal).
+    let mut view = window_view();
+    view.canvases = vec![crate::settings::DEFAULT_CANVAS, (2560, 1600)];
+    view.canvas = (2560, 1600);
+    let (_, cells, labels) = window_surface(&view, 1920, 1200);
+    assert!(
+        labels.iter().any(|(w, _)| w == "canvas-screen: 1920x1200"),
+        "the label names the LIVE output, not the preset"
+    );
+    let canvas_words: Vec<&str> = cells
+        .iter()
+        .filter(|c| matches!(c.action, SheetAction::SetCanvas(_)))
+        .map(|c| c.word.as_str())
+        .collect();
+    assert_eq!(canvas_words, ["1920x1200", "2560x1600 [active]"]);
+    let del = cells
+        .iter()
+        .find(|c| matches!(c.action, SheetAction::CanvasDrop))
+        .expect("the del-custom cell");
+    assert!(!del.dimmed, "an active custom canvas can drop");
+    // The default active: the del dims (the floor law).
+    let default_view = window_view();
+    let (_, cells, _) = window_surface(&default_view, 1920, 1200);
+    let del = cells
+        .iter()
+        .find(|c| matches!(c.action, SheetAction::CanvasDrop))
+        .expect("the del-custom cell");
+    assert!(del.dimmed, "the default canvas never drops");
+}
+
+#[test]
 fn the_menu_stack_law_holds() {
-    // The stack's own law: closed paints nothing, the main menu
-    // carries set/save/del/menu, the sheet NO pills at all — it
-    // is the compact TREE now (night-compact-1: sheet_surface
-    // builds its own panel and cells, never a pill stack), and
-    // the modal flag follows the open states.
+    // The stack's own law (night-masterzen-3): closed paints
+    // nothing, the WINDOW is the one surface (its own panel, never
+    // a pill stack — pills() stays empty so no paint path mistakes
+    // it), the strips are the entry lanes, and the modal flag
+    // follows the open states.
     assert_eq!(MenuState::Closed.pills().len(), 0);
-    assert_eq!(MenuState::Main.pills(), &["set", "save", "del", "menu"]);
-    assert_eq!(MenuState::Sheet.pills().len(), 0);
-    assert_eq!(MenuState::Color.pills(), &["type", "next", "drop"]);
+    assert_eq!(MenuState::Window.pills().len(), 0);
+    assert_eq!(MenuState::HexEntry.pills().len(), 0);
     assert!(!MenuState::Closed.is_open());
-    assert!(MenuState::Main.is_open() && MenuState::Sheet.is_open());
-    assert!(MenuState::Sessions.is_open() && MenuState::HexEntry.is_strip());
+    assert!(MenuState::Window.is_open() && MenuState::HexEntry.is_strip());
     assert!(MenuState::HexEntry.is_strip() && MenuState::NameEntry.is_strip());
-    assert!(!MenuState::Main.is_strip() && !MenuState::Sessions.is_strip());
-    // The dim law: the main menu's set dims while editing, save
-    // dims while playing, del dims until a bubble is selected; the
-    // sheet never dims. The dim law lives on the shared surface
-    // build (one geometry law, paint and hit-test read one truth).
-    let dim_main = |edit: bool, selected: Option<char>| {
-        menu_surface(
-            &chrome(MenuState::Main, (12, 12)),
-            selected,
-            edit,
-            1280,
-            720,
-            48,
-        )
-        .dimmed
-    };
-    assert_eq!(
-        dim_main(false, None),
-        vec![false, true, true, false],
-        "playing: save and del do not apply"
-    );
-    assert_eq!(
-        dim_main(true, None),
-        vec![true, false, true, false],
-        "editing without a selection: del still has no target"
-    );
-    assert_eq!(
-        dim_main(true, Some('a')),
-        vec![true, false, false, false],
-        "editing with a selection: del answers"
-    );
-    let sheet = menu_surface(
-        &chrome(MenuState::Sheet, (12, 12)),
-        None,
-        false,
-        1280,
-        720,
-        48,
-    );
-    assert!(sheet.dimmed.iter().all(|d| !d), "the sheet never dims");
-    // The color lane's drop dims while one slot stays (the active
-    // color always exists — the last slot is never dropped).
-    let mut lone = chrome(MenuState::Color, (12, 12));
-    lone.color_slots = 1;
-    assert!(menu_surface(&lone, None, false, 1280, 720, 48).dimmed[2]);
-    lone.color_slots = 3;
-    assert!(!menu_surface(&lone, None, false, 1280, 720, 48).dimmed[2]);
-    // The sessions browser: save + the posture toggle + the names;
-    // the delete posture dims the names (the eye sees what the
-    // click would do) and the toggle's word names the state it
-    // leaves.
-    let mut browser = chrome(MenuState::Sessions, (12, 12));
-    browser.sessions = vec!["my pubg setup 1".to_string(), "my cod setup".to_string()];
-    let calm = menu_surface(&browser, None, false, 1280, 720, 48);
-    assert_eq!(
-        calm.words,
-        vec!["save", "del", "my pubg setup 1", "my cod setup"]
-    );
-    assert!(calm.dimmed.iter().all(|d| !d));
-    browser.delete_posture = true;
-    let armed = menu_surface(&browser, None, false, 1280, 720, 48);
-    assert_eq!(armed.words[1], "done", "the toggle names the disarm");
-    assert_eq!(
-        armed.dimmed,
-        vec![false, false, true, true],
-        "armed: the names paint dimmed — a click deletes"
-    );
-    // The flip law generalizes: a tall stack under a low-parked
-    // console flips above it, the same order, clamped on screen.
-    let pills = menu_pill_rects((600, 690), 48, 1280, 720, 8, MENU_PILL_W);
-    assert_eq!(pills.len(), 8);
-    assert!(pills[0].1 >= 0, "the flipped stack clamps at the top edge");
+    assert!(!MenuState::Window.is_strip());
+}
+
+#[test]
+fn the_next_free_letter_walks_the_key_domain() {
+    // The add lane's key law: the next free letter is the first of
+    // a..=z no live bubble owns; a full domain refuses (the add
+    // dims — the key domain is the real ceiling while the count law
+    // allows 50).
+    assert_eq!(next_free_letter(&[]), Some('a'));
+    let bubbles: Vec<crate::config::Bubble> = ('a'..='e').map(|k| bubble(k, 100, 100)).collect();
+    assert_eq!(next_free_letter(&bubbles), Some('f'));
+    let full: Vec<crate::config::Bubble> = ('a'..='z').map(|k| bubble(k, 100, 100)).collect();
+    assert_eq!(next_free_letter(&full), None, "the domain exhausted");
 }
 
 #[test]
@@ -818,7 +930,7 @@ fn the_zxq_engine_spin_profiles_answer_their_budgets() {
 }
 
 #[test]
-fn the_style_cycle_walks_all_five() {
+fn the_style_cycle_walks_all_seven() {
     use crate::settings::ZxqStyle;
     let mut shape = ZxqStyle::Hexagon;
     for want in [
@@ -826,10 +938,12 @@ fn the_style_cycle_walks_all_five() {
         ZxqStyle::Rounded,
         ZxqStyle::Octagon,
         ZxqStyle::Cut,
+        ZxqStyle::Orion,
+        ZxqStyle::Box,
         ZxqStyle::Hexagon,
     ] {
         shape = shape.next();
-        assert_eq!(shape, want, "the style cycle walks the five in order");
+        assert_eq!(shape, want, "the style cycle walks the seven in order");
     }
 }
 

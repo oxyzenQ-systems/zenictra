@@ -2754,6 +2754,67 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterzen-3 (2026-12-23) — the [Q] face, the one complete window, and the console that walks
+
+The owner's engrave, landed whole (no verb, no flag, no version
+bump, no kernel state grown) — this entry also records the
+console-carry half of the night that landed in the tree before
+its ledger row:
+
+- **The console that walks** (the earlier half of this night): the
+  set-master console is MOVABLE — the edit-mode carry parks it
+  wherever the release lands (`console_x`/`console_y` under
+  `[global]`, written by the drag-save), a click that never leaves
+  the floor still opens the menu, and the mixed-frame craft that
+  once painted the pills empty is caught and pinned (the
+  box-frame law, the owner's "empty pills" report answered).
+- **The [Q] face** — the console's strip says `[Q]` now (the
+  owner's "new simple [Q]"), the single-click door.
+- **The one complete window** — a single click on [Q] opens the
+  ZXQ-77 window: ONE floating panel at the canvas's CENTER (the
+  even-width centering law), the menu windows' own rounding
+  (radius 14), the three sections the owner drew —
+  `[main]` (setup-float-position, the bubble-count steppers with
+  their indicator, save-setup, the session rows with the
+  `[active]` mark, add/del-session), `[advanced]` (the color
+  swatches with type/remove-color, the SEVEN style cells in the
+  owner's own words, the size and fade steppers, the
+  scheduler-engine picker), `[program]` (the canvas rows, close,
+  turn-off-zenictra). The four-pill menu, the tree sheet, the
+  color lane, and the sessions browser retire into it — every
+  lane realtime, the window open across its own cells, the entry
+  strips replacing it while one stands and returning on commit.
+  The retired surfaces' pins retired with them; the window's own
+  pins carry the proof (centering, every engraved lane, the
+  panel/label/cell paint, the [Q] ink).
+- **The two new shapes** — orion (the four-point star, the L^0.6
+  ball) and box (the plain square, the inscribed law); the
+  vocabulary is seven, the owner's display words parsing as
+  aliases while the file spelling stays canonical.
+- **The canvas presets** — the store carries `WxH` presets (the
+  1920x1200 default the floor law, at most ten); the window's
+  canvas row names the LIVE output (the compositor's truth),
+  add-custom adopts it, del-custom frees the active custom; the
+  active preset is the coordinate space the default layout
+  generates for (`Config::default_config_for` — a fresh bigger
+  machine spreads the pad; a config file that exists is the
+  owner's own truth and never re-scales).
+- **The layout-edit and turn-off lanes** — the count steppers and
+  save-setup queue the whole live layout through the player's
+  config write (its own lane, its own honest message);
+  turn-off-zenictra walks the scene's own clean teardown, the
+  tap's on/off staying the CLI verb's lane.
+
+The controls, rootless and before the push: `cargo fmt --check`
+clean, `cargo clippy --all-targets -- -D warnings` zero-warning,
+the full test suite green (243 tests — the retired pins replaced
+by the window's own, the interpreted twins miri-sized), the
+include-law grep green (the three included sources carry no
+`crate::` paths), and the living-doc sweep (the README's
+set-master and ZXQ-77 sections, the settings bands, the
+innovation ledger's newest row). Full session record:
+[audit-night-masterzen-3.md](docs/audit-night-masterzen-3.md).
+
 ### night-compact-2 (2026-12-23) — the tree wears the family's single-file law, and the roadmap stops promising
 
 No verb, no flag, no version bump — two structural verdicts, both

@@ -34,11 +34,12 @@
 //!
 //! # The bands
 //!
-//! style: the five shapes (hexagon the default); size 12..=64 px;
+//! style: the seven shapes (hexagon the default); size 12..=64 px;
 //! opacity 0.0..=1.0 (0 = invisible, allowed); engine: the three
 //! ZXQ-O2 profiles (adaptive the default); color: `#rrggbb`; at
 //! most 10 saved color slots and 10 named sessions (a session's
-//! layout: at most 50 bubbles, the owner's 50-key law).
+//! layout: at most 50 bubbles, the owner's 50-key law); canvas
+//! presets: at most 10, `WxH`, the default 1920x1200 the floor law.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -60,9 +61,45 @@ pub const SESSION_SLOTS_MAX: usize = 10;
 /// short name).
 pub const SESSION_NAME_MAX: usize = 24;
 
-/// The bubble style vocabulary (night-masterzen-2, five shapes, the
-/// hexagon the default): the set-master's style lane cycles these
-/// in declaration order.
+/// The default canvas preset (night-masterzen-3, the owner's law):
+/// the machine the estate was built on — 1920x1200, the coordinate
+/// space the default layout generates for.
+pub const DEFAULT_CANVAS: (u32, u32) = (1920, 1200);
+
+/// The maximum canvas presets (the owner's law).
+pub const CANVAS_SLOTS_MAX: usize = 10;
+
+/// Parse a canvas spelling — `WxH` (the window's own notation,
+/// `1920x1200`).
+pub fn parse_canvas(text: &str) -> Result<(u32, u32), String> {
+    let (w, h) = text
+        .split_once('x')
+        .ok_or_else(|| format!("`{text}` — a canvas is WxH, like 1920x1200"))?;
+    let (w, h): (u32, u32) = (
+        w.trim()
+            .parse()
+            .map_err(|_| format!("`{text}` — the width is a whole number"))?,
+        h.trim()
+            .parse()
+            .map_err(|_| format!("`{text}` — the height is a whole number"))?,
+    );
+    if !(640..=16384).contains(&w) || !(480..=16384).contains(&h) {
+        return Err(format!(
+            "`{text}` — a canvas is at least 640x480 and at most 16384x16384"
+        ));
+    }
+    Ok((w, h))
+}
+
+/// The canvas spelling — `WxH`.
+pub fn canvas_to_string(canvas: (u32, u32)) -> String {
+    format!("{}x{}", canvas.0, canvas.1)
+}
+
+/// The bubble style vocabulary (night-masterzen-2, five shapes;
+/// orion and box joined at night-masterzen-3 — seven, the hexagon
+/// the default): the set-master's style lane lists these in
+/// declaration order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ZxqStyle {
     /// The regular hexagon — the default shape.
@@ -77,6 +114,11 @@ pub enum ZxqStyle {
     /// The cut-corner square, cyberpunk 45-degree — two asymmetric
     /// corner cuts.
     Cut,
+    /// The four-point star (night-masterzen-3, the owner's window
+    /// list) — the concave diamond silhouette.
+    Orion,
+    /// The plain square — no rounding, the four walls straight.
+    Box,
 }
 
 impl ZxqStyle {
@@ -88,20 +130,27 @@ impl ZxqStyle {
             ZxqStyle::Rounded => "rounded",
             ZxqStyle::Octagon => "octagon",
             ZxqStyle::Cut => "cut",
+            ZxqStyle::Orion => "orion",
+            ZxqStyle::Box => "box",
         }
     }
 
     /// Parse the file spelling (unknown words refused, the fix
-    /// names the five).
+    /// names the seven). The window's own display words ride as
+    /// aliases — `rounded-square` and `cut-corner-square` name the
+    /// shapes their owner already calls them, so a hand-edited file
+    /// written in the window's words still parses.
     pub fn parse(text: &str) -> Result<Self, String> {
         match text {
             "hexagon" => Ok(ZxqStyle::Hexagon),
             "circle" => Ok(ZxqStyle::Circle),
-            "rounded" => Ok(ZxqStyle::Rounded),
+            "rounded" | "rounded-square" => Ok(ZxqStyle::Rounded),
             "octagon" => Ok(ZxqStyle::Octagon),
-            "cut" => Ok(ZxqStyle::Cut),
+            "cut" | "cut-corner-square" | "cyber-45-degre" => Ok(ZxqStyle::Cut),
+            "orion" => Ok(ZxqStyle::Orion),
+            "box" => Ok(ZxqStyle::Box),
             _ => Err(format!(
-                "`{text}` — a style is hexagon | circle | rounded | octagon | cut"
+                "`{text}` — a style is hexagon | circle | rounded | octagon | cut | orion | box"
             )),
         }
     }
@@ -113,17 +162,21 @@ impl ZxqStyle {
             ZxqStyle::Circle => ZxqStyle::Rounded,
             ZxqStyle::Rounded => ZxqStyle::Octagon,
             ZxqStyle::Octagon => ZxqStyle::Cut,
-            ZxqStyle::Cut => ZxqStyle::Hexagon,
+            ZxqStyle::Cut => ZxqStyle::Orion,
+            ZxqStyle::Orion => ZxqStyle::Box,
+            ZxqStyle::Box => ZxqStyle::Hexagon,
         }
     }
 
     /// Every style, declaration order (the cycle's law).
-    pub const ALL: [ZxqStyle; 5] = [
+    pub const ALL: [ZxqStyle; 7] = [
         ZxqStyle::Hexagon,
         ZxqStyle::Circle,
         ZxqStyle::Rounded,
         ZxqStyle::Octagon,
         ZxqStyle::Cut,
+        ZxqStyle::Orion,
+        ZxqStyle::Box,
     ];
 }
 
@@ -281,6 +334,15 @@ pub struct Settings {
     pub colors: Vec<Rgb>,
     /// The named sessions, at most 10.
     pub sessions: Vec<Session>,
+    /// The canvas presets, at most 10 (night-masterzen-3): the
+    /// layout coordinate spaces the estate assumes — the default
+    /// 1920x1200 plus whatever the owner adopts for a bigger
+    /// machine.
+    pub canvases: Vec<(u32, u32)>,
+    /// The active canvas preset — the coordinate space the default
+    /// layout generates for (a fresh machine's bubbles space
+    /// themselves for this canvas).
+    pub canvas: (u32, u32),
 }
 
 impl Default for Settings {
@@ -293,6 +355,8 @@ impl Default for Settings {
             color: Rgb::parse("#a855f7").expect("the built-in default color"),
             colors: vec![Rgb::parse("#a855f7").expect("the built-in default color")],
             sessions: Vec::new(),
+            canvases: vec![DEFAULT_CANVAS],
+            canvas: DEFAULT_CANVAS,
         }
     }
 }
@@ -489,6 +553,7 @@ impl Settings {
             Zxq,
             Color,
             Session,
+            Canvas,
         }
         let mut style: Option<ZxqStyle> = None;
         let mut size_px: Option<i32> = None;
@@ -497,6 +562,8 @@ impl Settings {
         let mut color: Option<Rgb> = None;
         let mut colors: Vec<Rgb> = Vec::new();
         let mut sessions: Vec<Session> = Vec::new();
+        let mut canvases: Vec<(u32, u32)> = Vec::new();
+        let mut canvas: Option<(u32, u32)> = None;
         let mut section = Section::None;
         let mut pending_name: Option<String> = None;
         let mut pending_layout: Option<Vec<Bubble>> = None;
@@ -520,12 +587,13 @@ impl Settings {
                 section = match name.trim() {
                     "colors" => Section::Color,
                     "sessions" => Section::Session,
+                    "canvases" => Section::Canvas,
                     other => {
                         return Err(err(
                             line_no,
                             &format!(
                                 "unknown table `[[{other}]]` — the settings \
-                                      carry [zxq], [[colors]], [[sessions]]"
+                                      carry [zxq], [[colors]], [[sessions]], [[canvases]]"
                             ),
                         ));
                     }
@@ -583,10 +651,20 @@ impl Settings {
                             Rgb::parse(&value).map_err(|e| err(line_no, &format!("color {e}")))?,
                         )
                     }
+                    "canvas" => canvas = Some(parse_canvas(&value).map_err(|e| err(line_no, &e))?),
                     other => {
                         return Err(err(line_no, &format!("unknown key `{other}` in [zxq]")));
                     }
                 },
+                Section::Canvas => {
+                    if key != "size" {
+                        return Err(err(
+                            line_no,
+                            &format!("unknown key `{key}` in [[canvases]]"),
+                        ));
+                    }
+                    canvases.push(parse_canvas(&value).map_err(|e| err(line_no, &e))?);
+                }
                 Section::Color => {
                     if key != "hex" {
                         return Err(err(line_no, &format!("unknown key `{key}` in [[colors]]")));
@@ -632,6 +710,12 @@ impl Settings {
                 .unwrap_or_else(|| Rgb::parse("#a855f7").expect("the built-in default color")),
             colors,
             sessions,
+            canvases: if canvases.is_empty() {
+                vec![DEFAULT_CANVAS]
+            } else {
+                canvases
+            },
+            canvas: canvas.unwrap_or(DEFAULT_CANVAS),
         })
     }
 
@@ -664,6 +748,26 @@ impl Settings {
                 "{} sessions — the law is at most {SESSION_SLOTS_MAX}; delete one \
                  before saving a new session",
                 self.sessions.len()
+            )));
+        }
+        if self.canvases.len() > CANVAS_SLOTS_MAX {
+            return Err(SettingsError::Validate(format!(
+                "{} canvas presets — the law is at most {CANVAS_SLOTS_MAX}; delete one \
+                 before adopting a new canvas",
+                self.canvases.len()
+            )));
+        }
+        if !self.canvases.contains(&DEFAULT_CANVAS) {
+            return Err(SettingsError::Validate(format!(
+                "the canvas presets carry no {} — the default canvas is the floor \
+                 law, it cannot be deleted",
+                canvas_to_string(DEFAULT_CANVAS)
+            )));
+        }
+        if !self.canvases.contains(&self.canvas) {
+            return Err(SettingsError::Validate(format!(
+                "the active canvas {} is not one of the saved presets",
+                canvas_to_string(self.canvas)
             )));
         }
         for session in &self.sessions {
@@ -700,9 +804,14 @@ impl Settings {
         out.push_str(&format!("opacity = {}\n", fmt_opacity(self.opacity)));
         out.push_str(&format!("engine = \"{}\"\n", self.engine.as_str()));
         out.push_str(&format!("color = \"{}\"\n", self.color.to_hex()));
+        out.push_str(&format!("canvas = \"{}\"\n", canvas_to_string(self.canvas)));
         for slot in &self.colors {
             out.push_str("\n[[colors]]\n");
             out.push_str(&format!("hex = \"{}\"\n", slot.to_hex()));
+        }
+        for preset in &self.canvases {
+            out.push_str("\n[[canvases]]\n");
+            out.push_str(&format!("size = \"{}\"\n", canvas_to_string(*preset)));
         }
         for session in &self.sessions {
             out.push_str("\n[[sessions]]\n");

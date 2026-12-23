@@ -168,29 +168,28 @@ pub fn render_scene(
         );
     }
     // The chrome: the set-master console at its live parked place
-    // (night-masterzen-3: wherever the owner dragged it), the
-    // compact tree sheet while it stands open (night-compact-1 —
-    // ONE panel, its own surface), the option pills for the other
-    // open states (night-masterzen-2; the set-master name and face,
-    // night-masterzen-1), and the typed-entry strip while one
-    // stands (the deferred lanes gone live — the words ride the
-    // Chrome, the dim law with it).
+    // (night-masterzen-3: wherever the owner dragged it), the ZXQ-77
+    // window while it stands open (night-masterzen-3 — ONE complete
+    // panel, centered, its own surface), and the typed-entry strip
+    // while one stands (the deferred lanes gone live — the words ride
+    // the Chrome, the dim law with it).
     paint_console(pixels, width, height, chrome.console, style);
-    if chrome.sheet.is_some() {
-        paint_sheet_tree(pixels, width, height, chrome, style);
-    } else if chrome.menu.is_open() && !chrome.menu.is_strip() {
-        paint_pills(pixels, width, height, chrome, selected, style);
+    if chrome.window.is_some() {
+        paint_window(pixels, width, height, chrome, style);
     } else if let Some(entry) = &chrome.entry {
         paint_strip(pixels, width, height, chrome.console, entry, style);
     }
 }
 
 /// Paint the set-master console (night-masterzen-2; the set-master
-/// name and face, night-masterzen-1): the "set" face in the
-/// reserved top-right corner — the set/save switch. The same
-/// circle craft as a bubble (gradient fill, ring, centered ink),
-/// but a THREE-letter strip instead of one letter, and no key, no
-/// press state, no selection: chrome never takes a bubble's state.
+/// name and face, night-masterzen-1; the [Q] face, night-masterzen-3
+/// — the owner's engrave: "bubble button set-master default now
+/// appear 'set', now change to new simple '[Q]'"): the [Q] face in
+/// the reserved top-right corner — the single-click door to the
+/// complete floating window. The same circle craft as a bubble
+/// (gradient fill, ring, centered ink), but a THREE-glyph strip
+/// instead of one letter, and no key, no press state, no selection:
+/// chrome never takes a bubble's state.
 fn paint_console(
     pixels: &mut [u32],
     width: i32,
@@ -210,11 +209,13 @@ fn paint_console(
         top.lerp(BLACK, 0.35)
     };
 
-    // The "set" strip: three 5-wide letter glyphs with one
-    // glyph-column of gap between them — 17 columns in all, scaled
-    // to fit the fill. The letters come from the same glyph table a
-    // bubble's letter paints with (the lowercase forms), so the
-    // face and the bubbles share one ink law.
+    // The [Q] strip (night-masterzen-3, the owner's "new simple
+    // [Q]"): three 5-wide glyphs with one glyph-column of gap
+    // between them — 17 columns in all, scaled to fit the fill. The
+    // glyphs come from the same table a bubble's letter paints with
+    // (the bracket marks night-compact-1 cut, the uppercase Q the
+    // glyph table's own), so the face and the bubbles share one ink
+    // law.
     let inner = size - (ring_w as i32 * 2) - 4;
     let scale = (inner / 17).max(1);
     let strip_w = 17 * scale;
@@ -256,7 +257,7 @@ fn paint_console(
                 let col = ((lx - gx0) / scale) as u32;
                 let within = col % 6;
                 let cell = (col / 6) as usize;
-                let symbol = ['s', 'e', 't'][cell];
+                let symbol = ['[', 'Q', ']'][cell];
                 if within < font::GLYPH_W
                     && let Some(glyph) = font::glyph(symbol)
                 {
@@ -274,326 +275,300 @@ fn paint_console(
     }
 }
 
-/// The pill words and their rects for the open menu state (the
-/// shared build: the paint and the pointer's hit-test read the
-/// SAME surface — one geometry law, two consumers, never two
-/// truths). Pure — pinned by the scene tests.
-pub struct MenuSurface {
-    /// The pill boxes, top to bottom.
-    pub rects: Vec<(i32, i32, i32, i32)>,
-    /// The pill words, the same order.
-    pub words: Vec<String>,
-    /// The dim law per pill: the pill that does not apply renders
-    /// dimmed (the eye sees what the click would do).
-    pub dimmed: Vec<bool>,
-}
+/// One label row of the window (night-masterzen-3): the word and
+/// its plain-text rect (the paint reads it; the hit-test never
+/// does).
+pub type WindowLabel = (String, (i32, i32, i32, i32));
 
-/// Build the open menu's surface: the static pill stacks, the
-/// Sessions browser's DYNAMIC words (save, the posture toggle,
-/// the named sessions), and every state's dim law.
-pub fn menu_surface(
-    chrome: &Chrome,
-    selected: Option<char>,
-    edit_mode: bool,
-    width: i32,
-    height: i32,
-    size: i32,
-) -> MenuSurface {
-    let mut words: Vec<String> = Vec::new();
-    let mut dimmed: Vec<bool> = Vec::new();
-    match chrome.menu {
-        MenuState::Closed | MenuState::HexEntry | MenuState::NameEntry => {}
-        MenuState::Main => {
-            words = MenuState::Main
-                .pills()
-                .iter()
-                .map(|s| (*s).to_string())
-                .collect();
-            dimmed = vec![
-                edit_mode,
-                !edit_mode,
-                // The del pill needs a target: the edit mode's
-                // selected bubble (the green ring).
-                !(edit_mode && selected.is_some()),
-                false,
-            ];
-        }
-        MenuState::Sheet => {
-            // night-compact-1: the sheet is the TREE, not a pill
-            // stack — sheet_surface below builds its own panel and
-            // cells; this arm paints no pills.
-        }
-        MenuState::Color => {
-            words = MenuState::Color
-                .pills()
-                .iter()
-                .map(|s| (*s).to_string())
-                .collect();
-            dimmed = vec![
-                false,
-                false,
-                // The drop lane frees a saved slot: it needs a slot
-                // to free (the last color stays — the active color
-                // always exists).
-                chrome.color_slots <= 1,
-            ];
-        }
-        MenuState::Sessions => {
-            words.push("save".to_string());
-            dimmed.push(false);
-            // The delete posture's toggle: the word names the state
-            // it would leave (del arms the posture, done disarms).
-            words.push(if chrome.delete_posture { "done" } else { "del" }.to_string());
-            dimmed.push(false);
-            for name in &chrome.sessions {
-                words.push(name.clone());
-                // The posture names what a click would do: armed,
-                // every session paints dimmed (the destructive
-                // posture — the owner's delete button, deliberate
-                // twice: arm, then pick).
-                dimmed.push(chrome.delete_posture);
-            }
-        }
-    }
-    // The pill box's width: the word's own (a session name is
-    // long — the box never drifts from the text it centers, the
-    // same law every pill word rides), never under the standard
-    // pill's width. The scale is the pill word's own law.
-    let pill_scale = ((MENU_PILL_H - 8) / 7).max(1);
-    let longest = words.iter().map(|w| w.chars().count()).max().unwrap_or(3) as i32;
-    let pill_w = ((longest * 6 - 1) * pill_scale + 16).max(MENU_PILL_W);
-    let rects = menu_pill_rects(chrome.console, size, width, height, words.len(), pill_w);
-    MenuSurface {
-        rects,
-        words,
-        dimmed,
-    }
-}
+/// The window's whole surface: the panel rect, the interactive
+/// cells, the plain-text labels — the shared build the paint and
+/// the pointer's hit-test both read.
+pub type WindowSurface = ((i32, i32, i32, i32), Vec<SheetCell>, Vec<WindowLabel>);
 
-/// Build the compact tree sheet's surface (night-compact-1): ONE
-/// panel — a single floating box — with the seven setting rows,
-/// each carrying its live value ("style: hexagon", "engine:
-/// adaptive"), and the expanded row's OWN cells flowing inline
-/// below their row (the tree the owner drew: the picker cells with
-/// their [x] marks, the [+] / [-] steppers, the color swatches).
-/// One row stands open at a time (the accordion law — the panel
-/// stays compact); cells wrap within the panel's width when the
-/// row's options outgrow one line. Pure — pinned by the scene
-/// tests; the paint and the pointer's hit-test read the same cells
-/// (one geometry law, two consumers, the pill stack's own
-/// discipline).
-pub fn sheet_surface(
-    console: (i32, i32),
-    console_size: i32,
-    view: &SheetView,
-    width: i32,
-    height: i32,
-) -> ((i32, i32, i32, i32), Vec<SheetCell>) {
+/// Build the ZXQ-77 window's surface (night-masterzen-3, the
+/// owner's engrave): ONE complete floating panel, CENTERED on the
+/// canvas — the title and copyright, the [main] / [advanced] /
+/// [program] sections, every lane as a label row (the live value,
+/// plain text) or a cell row (the click it owns), the cells
+/// wrapping within the panel's width. Pure — pinned by the scene
+/// tests; the paint and the pointer's hit-test read the SAME cells
+/// (one geometry law, two consumers, the sheet's own discipline).
+pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurface {
     use crate::settings::{ZxqEngine, ZxqStyle};
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
     // The cell's width from its word — the pill's own law (the box
-    // never drifts from the text it centers), never under the mark
-    // cells' compact width.
+    // never drifts from the text it centers).
     let cell_w = |word: &str| (word.chars().count() as i32 * 6 - 1).max(1) * pill_scale + 16;
 
-    // The seven rows: the live word each paints, and the click it
-    // owns (the toggle rows expand their own options; sess and exit
-    // stand alone).
-    let rows: Vec<(String, SheetAction)> = vec![
-        (
-            format!("style: {}", view.style.as_str()),
-            SheetAction::ToggleRow(SheetRow::Style),
-        ),
-        (
-            format!("size: {}", view.size_px),
-            SheetAction::ToggleRow(SheetRow::Size),
-        ),
-        (
-            format!("fade: {:.1}", view.opacity),
-            SheetAction::ToggleRow(SheetRow::Fade),
-        ),
-        ("color".to_string(), SheetAction::ToggleRow(SheetRow::Color)),
-        (
-            format!("engine: {}", view.engine.as_str()),
-            SheetAction::ToggleRow(SheetRow::Engine),
-        ),
-        ("sess".to_string(), SheetAction::OpenSessions),
-        ("exit".to_string(), SheetAction::Exit),
-    ];
-
-    // The expanded row's cells (the accordion: one row open). The
-    // [x] mark trails the active option — the owner's own
-    // notation; the steppers carry their operator; the swatches
-    // paint their own fill with the mark as ink.
-    let mut subcells: Vec<SheetCell> = Vec::new();
-    let sub_w = |word: &str, fill: Option<Rgb>, dimmed: bool, action: SheetAction| SheetCell {
+    // The lines of the panel: a label paints its plain text (the
+    // live value a row names), a row carries its interactive cells.
+    enum Line {
+        Label(String),
+        Row(Vec<SheetCell>),
+    }
+    let cell = |word: &str, action: SheetAction| SheetCell {
         rect: (0, 0, cell_w(word), SHEET_ROW_H),
         word: word.to_string(),
-        fill,
-        dimmed,
+        fill: None,
+        dimmed: false,
         action,
     };
-    match view.row {
-        Some(SheetRow::Style) => {
-            for style in [
-                ZxqStyle::Hexagon,
-                ZxqStyle::Circle,
-                ZxqStyle::Rounded,
-                ZxqStyle::Octagon,
-                ZxqStyle::Cut,
-            ] {
-                let word = if style == view.style {
-                    format!("{} [x]", style.as_str())
-                } else {
-                    style.as_str().to_string()
-                };
-                subcells.push(sub_w(&word, None, false, SheetAction::SetStyle(style)));
-            }
-        }
-        Some(SheetRow::Size) => {
-            subcells.push(sub_w("[-]", None, false, SheetAction::SizeStep(-4)));
-            subcells.push(sub_w(
-                &view.size_px.to_string(),
-                None,
-                false,
-                SheetAction::ToggleRow(SheetRow::Size),
-            ));
-            subcells.push(sub_w("[+]", None, false, SheetAction::SizeStep(4)));
-        }
-        Some(SheetRow::Fade) => {
-            subcells.push(sub_w("[-]", None, false, SheetAction::FadeStep(-0.1)));
-            subcells.push(sub_w(
-                &format!("{:.1}", view.opacity),
-                None,
-                false,
-                SheetAction::ToggleRow(SheetRow::Fade),
-            ));
-            subcells.push(sub_w("[+]", None, false, SheetAction::FadeStep(0.1)));
-        }
-        Some(SheetRow::Color) => {
-            // The saved swatches: the fill IS the color, the active
-            // one carries the mark as its word; then the typed
-            // strip's door and the slot-freeing drop.
-            for color in &view.colors {
-                let word = if *color == view.color { "x" } else { "" };
-                subcells.push(SheetCell {
-                    // The swatch's own fixed width — the mark
-                    // paints centered inside it, never growing the
-                    // cell (a swatch is a square, not a word box).
-                    rect: (0, 0, SHEET_SWATCH_W, SHEET_ROW_H),
-                    word: word.to_string(),
-                    fill: Some(*color),
-                    dimmed: false,
-                    action: SheetAction::SetColor(*color),
-                });
-            }
-            subcells.push(sub_w("type", None, false, SheetAction::OpenHex));
-            subcells.push(sub_w(
-                "drop",
-                None,
-                view.colors.len() <= 1,
-                SheetAction::DropColor,
-            ));
-        }
-        Some(SheetRow::Engine) => {
-            for engine in [
-                ZxqEngine::Adaptive,
-                ZxqEngine::LowLatency,
-                ZxqEngine::Balance,
-            ] {
-                let word = if engine == view.engine {
-                    format!("{} [x]", engine.as_str())
-                } else {
-                    engine.as_str().to_string()
-                };
-                subcells.push(sub_w(&word, None, false, SheetAction::SetEngine(engine)));
-            }
-        }
-        None => {}
+
+    // The active session's own word (the owner's [active]
+    // notation, the mark the eye follows).
+    let session_active = view
+        .active_session
+        .clone()
+        .unwrap_or_else(|| "live".to_string());
+
+    let mut lines: Vec<Line> = Vec::new();
+    // The title block: the estate's name and its own line.
+    lines.push(Line::Label("zenictra".to_string()));
+    lines.push(Line::Label(
+        "Copyright (c) 2026 rezky_nightky (oxyzenQ)".to_string(),
+    ));
+
+    // ── [main] ──
+    lines.push(Line::Label("[main]".to_string()));
+    lines.push(Line::Row(vec![cell(
+        "setup-float-position",
+        SheetAction::SetupFloat,
+    )]));
+    lines.push(Line::Label(format!("bubble: {}", view.bubbles)));
+    lines.push(Line::Row(vec![
+        cell("add-bubble+", SheetAction::AddBubble),
+        cell("del-bubble-", SheetAction::DelBubble),
+    ]));
+    lines.push(Line::Row(vec![cell("save-setup", SheetAction::SaveSetup)]));
+    lines.push(Line::Label(format!("session: {session_active}")));
+    // The named sessions: one pill each, the active one wears the
+    // [active] mark, a click loads its layout.
+    let mut session_cells: Vec<SheetCell> = Vec::new();
+    for name in &view.sessions {
+        let word = if Some(name) == view.active_session.as_ref() {
+            format!("{name} [active]")
+        } else {
+            name.clone()
+        };
+        session_cells.push(cell(&word, SheetAction::LoadSession(name.clone())));
     }
-
-    // The panel's content width: the widest row word, the widest
-    // single cell (a cell never clips — the panel grows to it),
-    // and the swatch floor.
-    let mut content_w = rows
-        .iter()
-        .map(|(word, _)| cell_w(word))
-        .max()
-        .unwrap_or(MENU_PILL_W);
-    for cell in &subcells {
-        content_w = content_w.max(cell.rect.2);
+    if !session_cells.is_empty() {
+        lines.push(Line::Row(session_cells));
     }
-
-    // The anchor: the pill stack's own law — the panel hangs under
-    // the console, right-aligned to it; with no room below, it
-    // flips above (the same order), clamped on screen.
-    let indent = 12;
-    let panel_w = content_w + 2 * SHEET_PAD;
-    let x = (console.0 + console_size - panel_w).clamp(0, (width - panel_w).max(0));
-
-    // First pass: the total height, so the anchor knows the whole
-    // panel before it places anything (rows, then the expanded
-    // row's wrapped lines after its own row).
-    let mut lines = rows.len() as i32;
-    if !subcells.is_empty() {
-        let mut cx = 0;
-        let mut cell_lines = 1;
-        for cell in &subcells {
-            if cx + cell.rect.2 > content_w - indent {
-                cx = 0;
-                cell_lines += 1;
-            }
-            cx += cell.rect.2 + SHEET_GAP;
-        }
-        lines += cell_lines;
-    }
-    let panel_h = lines * SHEET_ROW_H + (lines - 1).max(0) * SHEET_GAP + 2 * SHEET_PAD;
-    let below = console.1 + console_size + MENU_PILL_GAP;
-    let y = if height - below >= panel_h {
-        below
-    } else {
-        (console.1 - MENU_PILL_GAP - panel_h).max(0)
-    };
-
-    // Second pass: the cells, placed (rows, the expanded row's
-    // cells inline after their row, wrapped within the content
-    // width).
-    let mut out: Vec<SheetCell> = Vec::new();
-    let mut cy = y + SHEET_PAD;
-    for (word, action) in &rows {
-        out.push(SheetCell {
-            rect: (x + SHEET_PAD, cy, cell_w(word), SHEET_ROW_H),
-            word: word.clone(),
+    // The del row dims while no session is active (there is nothing
+    // to delete — the dim law names the refusal).
+    lines.push(Line::Row(vec![
+        cell("add-session", SheetAction::AddSession),
+        SheetCell {
+            rect: (0, 0, cell_w("del-session"), SHEET_ROW_H),
+            word: "del-session".to_string(),
             fill: None,
+            dimmed: view.active_session.is_none(),
+            action: SheetAction::DelSession,
+        },
+    ]));
+
+    // ── [advanced] ──
+    lines.push(Line::Label("[advanced]".to_string()));
+    lines.push(Line::Label(format!("color: {}", view.color.to_hex())));
+    // The saved swatches: the fill IS the color, the active one
+    // carries the [active] mark as its word.
+    let mut color_cells: Vec<SheetCell> = Vec::new();
+    for color in &view.colors {
+        let word = if *color == view.color { "[active]" } else { "" };
+        color_cells.push(SheetCell {
+            rect: (0, 0, SHEET_SWATCH_W, SHEET_ROW_H),
+            word: word.to_string(),
+            fill: Some(*color),
             dimmed: false,
-            action: *action,
+            action: SheetAction::SetColor(*color),
         });
-        cy += SHEET_ROW_H + SHEET_GAP;
-        if let SheetAction::ToggleRow(row) = action
-            && view.row == Some(*row)
-            && !subcells.is_empty()
-        {
-            // The row's own options, inline below it: the flow
-            // wraps within the content width (the indent eats into
-            // the first line, never the panel's edge).
-            let left = x + SHEET_PAD + indent;
-            let right = x + SHEET_PAD + content_w;
-            let mut cx = left;
-            for cell in &subcells {
-                if cx + cell.rect.2 > right {
-                    cx = left;
-                    cy += SHEET_ROW_H + SHEET_GAP;
+    }
+    color_cells.push(cell("type", SheetAction::OpenHex));
+    color_cells.push(SheetCell {
+        rect: (0, 0, cell_w("remove-color"), SHEET_ROW_H),
+        word: "remove-color".to_string(),
+        fill: None,
+        dimmed: view.colors.len() <= 1,
+        action: SheetAction::DropColor,
+    });
+    lines.push(Line::Row(color_cells));
+    lines.push(Line::Label(format!("style: {}", view.style.as_str())));
+    // The seven styles, the owner's own words (the display names;
+    // the file spelling rides its own law in the settings store).
+    let style_names: [(ZxqStyle, &str); 7] = [
+        (ZxqStyle::Hexagon, "hexagon"),
+        (ZxqStyle::Octagon, "octagon"),
+        (ZxqStyle::Circle, "circle"),
+        (ZxqStyle::Orion, "orion"),
+        (ZxqStyle::Rounded, "rounded-square"),
+        (ZxqStyle::Cut, "cut-corner-square cyber-45-degre"),
+        (ZxqStyle::Box, "box"),
+    ];
+    let style_cells: Vec<SheetCell> = style_names
+        .iter()
+        .map(|(style, name)| {
+            let word = if *style == view.style {
+                format!("{name} [active]")
+            } else {
+                (*name).to_string()
+            };
+            cell(&word, SheetAction::SetStyle(*style))
+        })
+        .collect();
+    lines.push(Line::Row(style_cells));
+    lines.push(Line::Label(format!("size: {}", view.size_px)));
+    lines.push(Line::Row(vec![
+        cell("size+", SheetAction::SizeStep(4)),
+        cell("size-", SheetAction::SizeStep(-4)),
+    ]));
+    lines.push(Line::Label(format!("fade: {:.1}", view.opacity)));
+    lines.push(Line::Row(vec![
+        cell("fade+", SheetAction::FadeStep(0.1)),
+        cell("fade-", SheetAction::FadeStep(-0.1)),
+    ]));
+    lines.push(Line::Label(format!(
+        "scheduler-engine: {}",
+        view.engine.as_str()
+    )));
+    let engine_cells: Vec<SheetCell> = [
+        ZxqEngine::Adaptive,
+        ZxqEngine::LowLatency,
+        ZxqEngine::Balance,
+    ]
+    .iter()
+    .map(|engine| {
+        let word = if *engine == view.engine {
+            format!("{} [active]", engine.as_str())
+        } else {
+            engine.as_str().to_string()
+        };
+        cell(&word, SheetAction::SetEngine(*engine))
+    })
+    .collect();
+    lines.push(Line::Row(engine_cells));
+
+    // ── [program] ──
+    lines.push(Line::Label("[program]".to_string()));
+    // The canvas row's label names the LIVE output (the machine's
+    // own truth, read from the compositor — never a stored guess).
+    lines.push(Line::Label(format!(
+        "canvas-screen: {}x{}",
+        view.live.0, view.live.1
+    )));
+    // The canvas presets: the default plus the owner's adopted
+    // customs — the active one wears [active], a click makes a
+    // preset active, del-custom frees the active custom (the
+    // default is the floor law).
+    let mut canvas_cells: Vec<SheetCell> = Vec::new();
+    for preset in &view.canvases {
+        let word = if *preset == view.canvas {
+            format!("{}x{} [active]", preset.0, preset.1)
+        } else {
+            format!("{}x{}", preset.0, preset.1)
+        };
+        canvas_cells.push(cell(&word, SheetAction::SetCanvas(*preset)));
+    }
+    canvas_cells.push(cell("add-custom", SheetAction::CanvasAdopt));
+    let custom_active = view.canvas != crate::settings::DEFAULT_CANVAS;
+    canvas_cells.push(SheetCell {
+        rect: (0, 0, cell_w("del-custom"), SHEET_ROW_H),
+        word: "del-custom".to_string(),
+        fill: None,
+        dimmed: !custom_active,
+        action: SheetAction::CanvasDrop,
+    });
+    lines.push(Line::Row(canvas_cells));
+    lines.push(Line::Row(vec![cell("close", SheetAction::CloseWindow)]));
+    lines.push(Line::Row(vec![cell(
+        "turn-off-zenictra",
+        SheetAction::TurnOff,
+    )]));
+
+    // The panel's content width: the widest label, the widest cell
+    // (a cell never clips — the panel grows to it), and a floor so
+    // the sections read as a window, not a strip.
+    let label_w = |word: &str| word.chars().count() as i32 * pill_scale;
+    let mut content_w = 280;
+    for line in &lines {
+        match line {
+            Line::Label(word) => content_w = content_w.max(label_w(word)),
+            Line::Row(cells) => {
+                for c in cells {
+                    content_w = content_w.max(c.rect.2);
                 }
-                let mut placed = cell.clone();
-                placed.rect.0 = cx;
-                placed.rect.1 = cy;
-                out.push(placed);
-                cx += cell.rect.2 + SHEET_GAP;
             }
-            cy += SHEET_ROW_H + SHEET_GAP;
         }
     }
-    ((x, y, panel_w, panel_h), out)
+
+    // The height: every line one row height (cell rows wrap within
+    // the content width, each wrap line its own height).
+    let mut line_count = 0;
+    for line in &lines {
+        line_count += 1;
+        if let Line::Row(cells) = line {
+            let mut cx = 0;
+            for c in cells {
+                if cx > 0 && cx + c.rect.2 > content_w {
+                    line_count += 1;
+                    cx = 0;
+                }
+                cx += c.rect.2 + SHEET_GAP;
+            }
+        }
+    }
+    let panel_w = content_w + 2 * SHEET_PAD;
+    // The panel rides an EVEN width (the owner's engrave: the window
+    // stands at the canvas's CENTER — an odd panel would sit a
+    // half-pixel left of it on every even canvas).
+    let panel_w = panel_w + (panel_w & 1);
+    let panel_h = line_count * SHEET_ROW_H + (line_count - 1).max(0) * SHEET_GAP + 2 * SHEET_PAD;
+
+    // CENTERED (the owner's engrave: the window stands at the
+    // canvas's center), clamped on screen with a standing margin.
+    let margin = 12;
+    let x = ((width - panel_w) / 2).clamp(margin, (width - panel_w - margin).max(margin));
+    let y = ((height - panel_h) / 2).clamp(margin, (height - panel_h - margin).max(margin));
+
+    // The placement pass: labels record their plain-text rects
+    // (the paint reads them; the hit-test never does), the cells
+    // carry their rects.
+    let mut out: Vec<SheetCell> = Vec::new();
+    let mut labels: Vec<(String, (i32, i32, i32, i32))> = Vec::new();
+    let mut cy = y + SHEET_PAD;
+    for line in &lines {
+        match line {
+            Line::Label(word) => {
+                labels.push((
+                    word.clone(),
+                    (x + SHEET_PAD, cy, label_w(word), SHEET_ROW_H),
+                ));
+            }
+            Line::Row(cells) => {
+                let mut cx = x + SHEET_PAD;
+                for c in cells {
+                    if cx > x + SHEET_PAD && cx + c.rect.2 > x + SHEET_PAD + content_w {
+                        cx = x + SHEET_PAD;
+                        cy += SHEET_ROW_H + SHEET_GAP;
+                    }
+                    let mut placed = c.clone();
+                    placed.rect.0 = cx;
+                    placed.rect.1 = cy;
+                    out.push(placed);
+                    cx += c.rect.2 + SHEET_GAP;
+                }
+            }
+        }
+        cy += SHEET_ROW_H + SHEET_GAP;
+    }
+    ((x, y, panel_w, panel_h), out, labels)
+}
+
+/// The next free letter for the window's add-bubble lane
+/// (night-masterzen-3): the first of `a`..=`z` no live bubble owns.
+/// Pure — pinned by the scene tests.
+pub fn next_free_letter(bubbles: &[crate::config::Bubble]) -> Option<char> {
+    ('a'..='z').find(|&key| !bubbles.iter().any(|b| b.key == key))
 }
 
 /// Paint one rounded box with a word in it — the shared craft every
@@ -690,62 +665,67 @@ fn paint_word_box(
     }
 }
 
-/// Paint the option menu (night-masterzen-2; the ZXQ-77 stack since
-/// night-masterzen-2 round two): the pills under the set-master
-/// console — the main menu's set/save/del/menu, the sheet's realtime
-/// settings, the color lane, the sessions browser. The dim law
-/// rides the shared surface (the pill that does not apply renders
-/// dimmed: the eye sees what the click would do).
-fn paint_pills(
+/// Paint one plain word — text without a box (the window's label
+/// rows: the title, the copyright, the section headers, the live
+/// values). The same glyph law every chrome word rides, the ink the
+/// letter's own, no fill, no rounding — the scrim behind it is the
+/// panel's, not the word's.
+fn paint_word(
     pixels: &mut [u32],
     width: i32,
     height: i32,
-    chrome: &Chrome,
-    selected: Option<char>,
-    style: &SceneStyle,
+    (x, y, _w, h): (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
 ) {
-    let size = style.size;
-    let surface = menu_surface(chrome, selected, style.edit_mode, width, height, size);
-    let pill_scale = ((MENU_PILL_H - 8) / 7).max(1);
-    for (i, &(x, y, w, h)) in surface.rects.iter().enumerate() {
-        let alpha = if surface.dimmed[i] {
-            style.opacity * 0.45
-        } else {
-            style.opacity
-        };
-        paint_word_box(
-            pixels,
-            width,
-            height,
-            (x, y, w, h),
-            &surface.words[i],
-            pill_scale,
-            alpha,
-            style,
-            10.0,
-        );
+    let word_w = (word.chars().count() as i32 * 6 - 1).max(0) * scale;
+    let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
+    let x1 = (x + word_w).clamp(0, width);
+    let y1 = (y + h).clamp(0, height);
+    let y0 = y.clamp(0, height);
+    let x0 = x.clamp(0, width);
+    for py in y0..y1 {
+        for px in x0..x1 {
+            let lx = px - x;
+            let ly = py - y;
+            let in_word =
+                lx >= 0 && lx < word_w && ly >= gy0 && ly < gy0 + font::GLYPH_H as i32 * scale;
+            if in_word {
+                let col = (lx / scale) as u32;
+                let within = col % 6;
+                let cell_index = (col / 6) as usize;
+                if within < font::GLYPH_W
+                    && let Some(ch) = word.chars().nth(cell_index)
+                    && let Some(glyph) = font::glyph(ch)
+                    && (glyph[((ly - gy0) / scale) as usize] & (1 << (font::GLYPH_W - 1 - within)))
+                        != 0
+                {
+                    let index = (py * width + px) as usize;
+                    if index < pixels.len() {
+                        pixels[index] = premultiplied(LETTER_INK, alpha);
+                    }
+                }
+            }
+        }
     }
 }
 
-/// Paint the compact tree sheet (night-compact-1): ONE panel — a
-/// single floating box — carrying the rows, their live values, and
-/// the expanded row's cells inside it. The panel is the dark
-/// window (the active gradient lerped deep toward black) so the
-/// box reads as one surface, the word cells ride the pill craft,
-/// and a swatch cell paints its own saved color as the fill with
-/// the active mark as white ink.
-fn paint_sheet_tree(
-    pixels: &mut [u32],
-    width: i32,
-    height: i32,
-    chrome: &Chrome,
-    style: &SceneStyle,
-) {
-    let Some(view) = &chrome.sheet else { return };
-    let (panel, cells) = sheet_surface(chrome.console, style.size, view, width, height);
+/// Paint the ZXQ-77 window (night-masterzen-3): ONE complete
+/// floating panel, centered — the dark scrim box with the menu
+/// window's own rounding (radius 14, the sheet's law), the label
+/// rows as plain text on it, and the cell rows as the pill craft
+/// (the word boxes, the color swatches painting their own fills).
+/// The dim law rides the shared surface (the cell that does not
+/// apply renders dimmed: the eye sees what the click would do).
+fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, style: &SceneStyle) {
+    let Some(view) = &chrome.window else { return };
+    let (panel, cells, labels) = window_surface(view, width, height);
     // The panel box: the dark scrim (the settings window — the
-    // bubbles' own color, deepened, so the tree reads as ONE
-    // surface and not a stack of pills).
+    // bubbles' own color, deepened, so the window reads as ONE
+    // surface and not a stack of pills), with the floating menu's
+    // own rounding (the owner's engrave: "rounding floating window
+    // is correct, like on function button menu").
     let mut panel_style = *style;
     panel_style.gradient_start = style.gradient_start.lerp(BLACK, 0.72);
     panel_style.gradient_end = style.gradient_end.lerp(BLACK, 0.72);
@@ -761,6 +741,20 @@ fn paint_sheet_tree(
         14.0,
     );
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
+    // The labels: plain text, the letter's own ink, riding the
+    // panel's scrim (a touch dimmer than the cells — the labels
+    // name, the cells act).
+    for (word, rect) in &labels {
+        paint_word(
+            pixels,
+            width,
+            height,
+            *rect,
+            word,
+            pill_scale,
+            style.opacity * 0.85,
+        );
+    }
     for cell in &cells {
         let alpha = if cell.dimmed {
             style.opacity * 0.45
@@ -865,7 +859,7 @@ fn next_from_list(current: &mut Rgb, colors: &[Rgb], pos: usize) {
 /// The shape engine (night-masterzen-2, ZXQ-77): the signed
 /// distance to a shape's boundary, centered coordinates, `r` the
 /// shape's circumradius (the box's half). `d <= 0` is inside;
-/// `d <= 0 && d > -ring_w` is the ring band. The five shapes:
+/// `d <= 0 && d > -ring_w` is the ring band. The seven shapes:
 ///
 /// - the circle (the original bubble): `hypot - r`;
 /// - the hexagon (the default): pointy-top, the three band
@@ -875,7 +869,15 @@ fn next_from_list(current: &mut Rgb, colors: &[Rgb], pos: usize) {
 /// - the octagon: the regular eight-gon, inradius `r*cos(22.5)`;
 /// - the cut-corner square (cyberpunk 45 degrees): the square with
 ///   TWO asymmetric corner cuts — the top-left deep, the
-///   bottom-right shallow — the silhouette that reads cyberpunk.
+///   bottom-right shallow — the silhouette that reads cyberpunk;
+/// - the orion (night-masterzen-3, the owner's list): the
+///   four-point star — the L^0.6 ball, a diamond whose sides pull
+///   concave, tips on the axes at the circumradius, the sparkle
+///   silhouette;
+/// - the box (night-masterzen-3): the plain square — the walls
+///   straight, the corners sharp, half-size `r/sqrt(2)` so the
+///   corners ride the circumradius like every other shape's
+///   extremes (the inscribed law).
 ///
 /// Pure, pinned by the scene tests (each style's fill count is
 /// distinct; the ring and the glyph ride every shape).
@@ -911,6 +913,19 @@ fn shape_sdf(shape: crate::settings::ZxqStyle, dx: f64, dy: f64, r: f64) -> f64 
             let tl = -(dx + dy) - (2.0 * a - cut_tl);
             let br = (dx + dy) - (2.0 * a - cut_br);
             square.max(tl).max(br)
+        }
+        crate::settings::ZxqStyle::Orion => {
+            // The L^p ball with p < 1: a diamond whose sides curve
+            // CONCAVE (p = 0.6 — the waist pulls to ~0.45r while the
+            // tips stay at r). The power form is not a true distance
+            // near the tips (the field steepens there), which the
+            // ring reads as a taper — the star's own craft.
+            let p = 0.6;
+            (dx.abs().powf(p) + dy.abs().powf(p)).powf(1.0 / p) - r
+        }
+        crate::settings::ZxqStyle::Box => {
+            let a = r * std::f64::consts::FRAC_1_SQRT_2;
+            dx.abs().max(dy.abs()) - a
         }
     }
 }
@@ -1141,23 +1156,16 @@ pub enum MenuState {
     /// Closed — the console paints alone.
     #[default]
     Closed,
-    /// The main menu: set / save / del / menu (del removes the
-    /// selected bubble — the edit mode's destructive lane, the
-    /// green ring is the target, dimmed when nothing is selected).
-    Main,
-    /// The ZXQ-77 compact tree sheet (night-compact-1): ONE panel
-    /// under the console — every setting a row with its live value,
-    /// a row's click expands its own options inline (the accordion:
-    /// style, size, fade, color, engine; sess and exit stand alone).
-    Sheet,
-    /// The color lane: type (the hex entry strip) / next (the
-    /// cycle) / drop (free a saved slot — the owner's law: a
-    /// full ten needs one removed first).
-    Color,
-    /// The sessions browser: save (the name entry strip), the
-    /// delete-posture toggle, and one pill per named session
-    /// (click loads, the posture arms the click to delete).
-    Sessions,
+    /// The ZXQ-77 window (night-masterzen-3, the owner's engrave):
+    /// ONE complete floating panel, CENTERED on the canvas — every
+    /// lane the set-master owns as a row: the main setup rows
+    /// (float positions, the bubble count steppers, save, sessions),
+    /// the advanced rows (colors, the seven styles, size, fade, the
+    /// scheduler engine), and the program rows (the canvas presets,
+    /// close, turn-off). A single click on the [Q] console opens it;
+    /// a row's click applies realtime, the window stays open across
+    /// its own rows (the tuning law the sheet already carried).
+    Window,
     /// The typed-hex entry strip: the # 0-9 a-f cells, the field
     /// with the owner's own verdict words, the ok / del / exit
     /// actions.
@@ -1169,26 +1177,20 @@ pub enum MenuState {
 
 impl MenuState {
     /// The static pill words this state paints, top to bottom (the
-    /// Sessions browser's words are DYNAMIC — its names ride the
-    /// scene's own settings, so [`SceneState::surface`] builds them
-    /// there; the strip states paint no pill stack at all).
+    /// strip states paint no pill stack at all — the window is its
+    /// own surface, built by window_surface below, and this method
+    /// exists only for the states that still ride a pill stack:
+    /// none remain besides the strips' absence).
     pub fn pills(self) -> &'static [&'static str] {
         match self {
-            MenuState::Closed => &[],
-            MenuState::Main => &["set", "save", "del", "menu"],
-            MenuState::Sheet => &[],
-            // ^ night-compact-1: the sheet is no pill stack — it is
-            // the compact TREE (one panel, its own surface builder,
-            // sheet_surface below); this arm stays empty so no
-            // paint path mistakes it for pills.
-            MenuState::Color => &["type", "next", "drop"],
-            MenuState::Sessions => &[],
-            MenuState::HexEntry | MenuState::NameEntry => &[],
+            MenuState::Closed | MenuState::Window | MenuState::HexEntry | MenuState::NameEntry => {
+                &[]
+            }
         }
     }
 
     /// True while this state paints a typed-entry strip (the
-    /// field/cell surface) instead of a pill stack.
+    /// field/cell surface) instead of the window.
     pub fn is_strip(self) -> bool {
         matches!(self, MenuState::HexEntry | MenuState::NameEntry)
     }
@@ -1221,46 +1223,66 @@ impl MenuState {
 // notation), and the sheet stays open across its own cells (the
 // realtime tuning law the old sheet already carried).
 
-/// The sheet's expandable rows (one stands open at a time).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SheetRow {
-    /// The shape picker: five styles, the active one carries [x].
-    Style,
-    /// The size stepper: [+] 48 [-], 12..=64 px, four at a click.
-    Size,
-    /// The fade stepper: [+] 1.0 [-], 0.0..=1.0, a tenth at a click.
-    Fade,
-    /// The color lane's own row: the saved swatches (the active one
-    /// carries the mark), type (the hex strip), drop (free a slot).
-    Color,
-    /// The engine picker: three ZXQ-O2 profiles, the active [x].
-    Engine,
-}
-
-/// The click semantics of one tree cell (the dispatcher routes by
+/// The click semantics of one window cell (the dispatcher routes by
 /// this, never by index — the panel's geometry may wrap).
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum SheetAction {
-    /// Expand / collapse a row (the accordion toggle).
-    ToggleRow(SheetRow),
+    /// Enter the edit mode — the setup-float-position row: the
+    /// bubbles carry to their new homes (the click-drag lane), the
+    /// window resolves.
+    SetupFloat,
+    /// Add one bubble (the count stepper's + lane): the next free
+    /// letter, the default mode and inject, a cascade position —
+    /// the 50-key law and the free-key law name their refusals.
+    AddBubble,
+    /// Remove the layout's LAST bubble (the count stepper's -
+    /// lane) — deterministic: the indicator row names the count,
+    /// the minus walks it down.
+    DelBubble,
+    /// Save the current setup: settle the edit mode (the same
+    /// toggle, the save direction), queue the whole live layout's
+    /// config write, and mark the settings dirty.
+    SaveSetup,
+    /// Load a named session (its layout becomes the live one).
+    LoadSession(String),
+    /// Open the session-name entry strip (the add-session row); the
+    /// commit saves the LIVE layout under the typed name.
+    AddSession,
+    /// Delete the ACTIVE named session (the del-session row; the
+    /// last session may leave — an empty list is legal).
+    DelSession,
     /// Apply a shape, realtime.
     SetStyle(crate::settings::ZxqStyle),
-    /// Step the size, ±4 px.
+    /// Step the size, ±4 px (12..=64).
     SizeStep(i32),
-    /// Step the fade, ±0.1.
+    /// Step the fade, ±0.1 (0.0..=1.0).
     FadeStep(f64),
     /// Apply a saved color, realtime.
     SetColor(Rgb),
+    /// Make a saved canvas preset the active one (the preset pill's
+    /// click — the default-layout coordinate space).
+    SetCanvas((u32, u32)),
     /// Open the typed hex strip (the color row's type cell).
     OpenHex,
-    /// Free the active color's saved slot (the ten-slot law).
+    /// Free the active color's saved slot (the ten-slot law; the
+    /// remove-color row).
     DropColor,
     /// Apply an engine profile, realtime.
     SetEngine(crate::settings::ZxqEngine),
-    /// Open the sessions browser (its own surface).
-    OpenSessions,
-    /// Close the sheet.
-    Exit,
+    /// Adopt the LIVE output size as a canvas preset and make it
+    /// the active one (the add-custom row — the machine's own
+    /// truth, typed by nobody).
+    CanvasAdopt,
+    /// Remove the active canvas preset (the del-custom row; the
+    /// default 1920x1200 is the floor law, it never leaves).
+    CanvasDrop,
+    /// Close the window (the close row — the setup is untouched,
+    /// only the panel folds).
+    CloseWindow,
+    /// Turn zenictra off: the overlay leaves the desktop (the
+    /// scene tears down — the same clean exit the compositor-gone
+    /// path walks); the tap's on/off stays the CLI verb's lane.
+    TurnOff,
 }
 
 /// One interactive cell of the tree panel — the shared surface
@@ -1286,29 +1308,42 @@ pub struct SheetCell {
 /// a snapshot of the settings' own fields, carried the way the
 /// browser's names ride the Chrome; Some while the tree stands).
 #[derive(Debug, Clone, PartialEq)]
-pub struct SheetView {
+pub struct WindowView {
     /// The active shape (the style row's live value).
     pub style: crate::settings::ZxqStyle,
     /// The live size, 12..=64 px.
     pub size_px: i32,
     /// The live fade, 0.0..=1.0.
     pub opacity: f64,
-    /// The active engine profile (the engine row's live value).
+    /// The active engine profile (the scheduler-engine row's live
+    /// value).
     pub engine: crate::settings::ZxqEngine,
     /// The active color (the swatch that carries the mark).
     pub color: Rgb,
     /// The saved color slots, at most ten (the swatch cells).
     pub colors: Vec<Rgb>,
-    /// The row that stands expanded (the accordion state).
-    pub row: Option<SheetRow>,
+    /// The named sessions, at most ten (the session pills).
+    pub sessions: Vec<String>,
+    /// The ACTIVE session's name (the pill that carries [active];
+    /// None = the live setup, no session named yet).
+    pub active_session: Option<String>,
+    /// The live bubble count (the indicator row's own value).
+    pub bubbles: usize,
+    /// The canvas presets, at most ten (the canvas rows).
+    pub canvases: Vec<(u32, u32)>,
+    /// The active canvas preset (the row that carries [active]).
+    pub canvas: (u32, u32),
+    /// The LIVE output size (the canvas-screen row's own value —
+    /// the machine's truth, read from the compositor).
+    pub live: (i32, i32),
 }
 
-/// The tree panel's row height, px (the pill's own height — one
+/// The window panel's row height, px (the pill's own height — one
 /// interactive line is one line whatever surface owns it).
 pub const SHEET_ROW_H: i32 = 30;
-/// The tree panel's vertical gap between lines, px.
+/// The window panel's vertical gap between lines, px.
 pub const SHEET_GAP: i32 = 6;
-/// The tree panel's inner padding, px.
+/// The window panel's inner padding, px.
 pub const SHEET_PAD: i32 = 10;
 /// The swatch cell's width, px (the color lane's squares — a
 /// touch wider than a glyph cell so the fill reads as color).
@@ -1642,11 +1677,11 @@ pub fn entry_commit(
     }
 }
 
-/// The render seam's chrome inputs: everything the menu surfaces
-/// paint — the menu state, the console's live place, the strip's
-/// live state, and the browser's dynamic words. Named fields, not
-/// a positional list (the RegionInputs lesson: positional
-/// surfaces breed transposition bugs).
+/// The render seam's chrome inputs: everything the window and the
+/// strips paint — the menu state, the console's live place, the
+/// strip's live state, and the window's complete view. Named
+/// fields, not a positional list (the RegionInputs lesson:
+/// positional surfaces breed transposition bugs).
 #[derive(Debug, Clone, Default)]
 pub struct Chrome {
     /// The open menu state (Closed while nothing stands).
@@ -1655,19 +1690,10 @@ pub struct Chrome {
     pub console: (i32, i32),
     /// The strip's live state while an entry stands open.
     pub entry: Option<EntryState>,
-    /// The browser's session names (Sessions menu only).
-    pub sessions: Vec<String>,
-    /// True while the browser sits in the delete posture (the
-    /// names paint dimmed — the dim law names what the click
-    /// would do).
-    pub delete_posture: bool,
-    /// The saved color slots' count (the Color menu's drop pill
-    /// dims when there is no slot to free).
-    pub color_slots: usize,
-    /// The compact tree sheet's view (night-compact-1): Some while
-    /// the sheet stands open — the live values its rows and cells
-    /// paint, the way the browser's names ride this same Chrome.
-    pub sheet: Option<SheetView>,
+    /// The ZXQ-77 window's view (night-masterzen-3): Some while the
+    /// window stands open — the live values its labels and cells
+    /// paint, the whole set-master estate in one panel.
+    pub window: Option<WindowView>,
 }
 
 /// The console's click floor, in pointer pixels
@@ -1725,59 +1751,6 @@ pub fn console_home(width: i32, size: i32) -> (i32, i32) {
 pub fn console_box(width: i32, size: i32) -> (i32, i32, i32, i32) {
     let (x, y) = console_home(width, size);
     (x, y, size, size)
-}
-
-/// The option menu's two pills, right-aligned under the console
-/// at its LIVE position (night-masterzen-3): [0] = set,
-/// [1] = save. The stack flips ABOVE the console when it parks too
-/// low for both pills below, and the column clamps to the output
-/// when it parks near an edge — the menu follows the bubble
-/// wherever the owner drags it, and never falls off the screen.
-/// Pure, pinned by the tests.
-pub fn menu_pill_rects(
-    console: (i32, i32),
-    size: i32,
-    width: i32,
-    height: i32,
-    count: usize,
-    pill_w: i32,
-) -> Vec<(i32, i32, i32, i32)> {
-    let pill_w = pill_w.max(MENU_PILL_W);
-    let x = (console.0 + size - pill_w).clamp(0, (width - pill_w).max(0));
-    let below = console.1 + size + MENU_PILL_GAP;
-    let stack = count as i32 * MENU_PILL_H + (count as i32 - 1).max(0) * MENU_PILL_GAP;
-    if count == 0 {
-        return Vec::new();
-    }
-    if height - below >= stack {
-        // The stack under the console, top pill first.
-        (0..count as i32)
-            .map(|i| {
-                (
-                    x,
-                    below + i * (MENU_PILL_H + MENU_PILL_GAP),
-                    pill_w,
-                    MENU_PILL_H,
-                )
-            })
-            .collect()
-    } else {
-        // Flipped: the stack ABOVE the console, the same order (the
-        // first pill nearest the console), clamped at the top —
-        // the menu follows the console wherever the owner parked it
-        // and never falls off the screen.
-        let top = (console.1 - MENU_PILL_GAP - stack).max(0);
-        (0..count as i32)
-            .map(|i| {
-                (
-                    x,
-                    top + i * (MENU_PILL_H + MENU_PILL_GAP),
-                    pill_w,
-                    MENU_PILL_H,
-                )
-            })
-            .collect()
-    }
 }
 
 /// True when the pixel is inside the rect (half-open, the input
@@ -2205,6 +2178,15 @@ impl Scene {
         self.state.loaded_layout.take()
     }
 
+    /// The window's layout edit (night-masterzen-3): the whole live
+    /// layout after an add-bubble, a del-bubble, or a save-setup —
+    /// the live scene already carries it; the player writes it into
+    /// the bubble config so the next `on` boots the edited setup
+    /// (the same lane a session load rides, its own name).
+    pub fn take_layout_edit(&mut self) -> Option<Vec<crate::config::Bubble>> {
+        self.state.layout_edit.take()
+    }
+
     /// Spawn a NEW bubble (the add lane, the owner's ask: "user can
     /// add upto 50 key"): the key lands at [`spawn_position`]'s
     /// place (the center, cascading past collisions, clamped). The
@@ -2415,20 +2397,23 @@ struct SceneState {
     /// deferred lanes gone live): the buffer, its kind, and the
     /// verdict word the field paints. None while no strip is up.
     entry: Option<EntryState>,
-    /// True while the sessions browser sits in the delete posture
-    /// (the names paint dimmed; a name click deletes).
-    delete_posture: bool,
-    /// The compact tree sheet's expanded row (night-compact-1):
-    /// the accordion state — the one row whose options flow inline
-    /// below it; None while the panel stands all-collapsed.
-    sheet_row: Option<SheetRow>,
+    /// The ACTIVE session's name (night-masterzen-3): set by a
+    /// save (the name it saved under) and by a load (the name it
+    /// loaded); None while the live setup belongs to no session.
+    active_session: Option<String>,
     /// The deleted bubble's key, queued for the player's config
-    /// write exactly like a drop (the del pill's lane).
+    /// write exactly like a drop (the window's del lanes).
     deleted_bubble: Option<char>,
     /// A loaded session's layout, queued for the player's config
-    /// write (the browser's load lane — the bubbles swapped live,
-    /// the file follows on the player's loop).
+    /// write (the session pill's load lane — the bubbles swapped
+    /// live, the file follows on the player's loop).
     loaded_layout: Option<Vec<crate::config::Bubble>>,
+    /// The window's layout edit (night-masterzen-3), queued for
+    /// the player's config write: the whole live layout (an
+    /// add-bubble, a del-bubble, or a save-setup) — the config
+    /// follows on the player's loop, the same lane a session load
+    /// rides.
+    layout_edit: Option<Vec<crate::config::Bubble>>,
     /// The console bubble's LIVE position (night-masterzen-3): the
     /// config's parked place once the configure sized the output,
     /// the reserved top-right corner when the file never placed
@@ -2615,28 +2600,111 @@ impl SceneState {
         }
     }
 
-    /// The compact tree's cell actions (night-compact-1): every
-    /// click mutates the live settings REALTIME — the row's own
-    /// word carries the live value ("size: 48", "engine:
-    /// adaptive"), the [x] mark moves to the clicked option, and
-    /// the accordion keeps the row open across its own cells (the
-    /// realtime tuning law the old sheet already carried). The
-    /// input region follows a size that moved hit boxes, and the
-    /// dirty flag hands the persist (hash + verify + arm) to the
-    /// player's loop.
-    fn sheet_cell_action(&mut self, action: SheetAction) {
+    /// The ZXQ-77 window's cell actions (night-masterzen-3): every
+    /// click mutates the live state REALTIME — the row's own label
+    /// carries the live value ("size: 56", "engine: adaptive"), the
+    /// [active] mark moves to the clicked option, and the window
+    /// stays open across its own cells (the realtime tuning law the
+    /// sheet already carried). The input region follows a size that
+    /// moved hit boxes, and the dirty flags hand the persists (hash
+    /// + verify + the config write) to the player's loop.
+    fn window_cell_action(&mut self, action: SheetAction) {
         let before = self.settings.clone();
         match action {
-            // The accordion: the expanded row folds on its own
-            // header's second click, another row's click swaps the
-            // expansion to it — one row open at a time, the panel
-            // stays compact.
-            SheetAction::ToggleRow(row) => {
-                self.sheet_row = if self.sheet_row == Some(row) {
-                    None
-                } else {
-                    Some(row)
-                };
+            // The setup-float-position row: enter the edit mode (the
+            // bubbles carry to their new homes — the drag lane), the
+            // window resolves (the modal law: the desktop is the
+            // surface now).
+            SheetAction::SetupFloat => {
+                self.edit_toggle_pending = true;
+                self.menu = MenuState::Closed;
+            }
+            // The add lane: the next free letter, a plain pointer
+            // bubble (tap mode — the generic click), the spawn
+            // cascade (the center, past collisions, clamped — the
+            // same craft the player's spawn lane rides). The 50-key
+            // law and the free-letter law name their own refusals
+            // by doing nothing (the dim law paints them before the
+            // click ever lands).
+            SheetAction::AddBubble => {
+                if self.bubbles.len() < crate::config::MAX_BUBBLES
+                    && let Some(key) = next_free_letter(&self.bubbles)
+                {
+                    let (x, y) =
+                        spawn_position(&self.bubbles, self.width, self.height, self.style.size);
+                    self.bubbles.push(crate::config::Bubble {
+                        key,
+                        x,
+                        y,
+                        mode: crate::config::BubbleMode::Tap,
+                        inject: crate::config::BubbleInject::Pointer,
+                    });
+                    self.layout_edit = Some(self.bubbles.clone());
+                }
+            }
+            // The del lane: the layout's LAST bubble leaves —
+            // deterministic, the indicator row names the count the
+            // minus walks down.
+            SheetAction::DelBubble => {
+                if let Some(bubble) = self.bubbles.pop() {
+                    self.pressed.remove(&bubble.key);
+                    if self.selected == Some(bubble.key) {
+                        self.selected = None;
+                    }
+                    if self.carry.as_ref().is_some_and(|c| c.key == bubble.key) {
+                        self.carry = None;
+                    }
+                    self.layout_edit = Some(self.bubbles.clone());
+                }
+            }
+            // The save row: settle the edit mode (the same toggle,
+            // the save direction), queue the whole live layout's
+            // config write, and mark the settings dirty — the owner's
+            // "save current setup", everything at once. The window
+            // stays open (the tuning law; the close row is its own
+            // lane).
+            SheetAction::SaveSetup => {
+                if self.edit_mode {
+                    self.edit_toggle_pending = true;
+                }
+                self.layout_edit = Some(self.bubbles.clone());
+                self.zxq_dirty = true;
+            }
+            // A session pill: load its layout (the same lane the old
+            // browser's click rode — the bubbles swap live, the
+            // selection and carries clear, the player's config write
+            // follows) and the name becomes the active one.
+            SheetAction::LoadSession(name) => {
+                if let Some(session) = self
+                    .settings
+                    .sessions
+                    .iter()
+                    .find(|s| s.name == name)
+                    .cloned()
+                {
+                    self.bubbles = session.layout;
+                    self.selected = None;
+                    self.carry = None;
+                    self.pressed.clear();
+                    self.loaded_layout = Some(self.bubbles.clone());
+                    self.active_session = Some(name);
+                }
+            }
+            // The add-session row: the name entry strip opens (its
+            // own modal surface — the commit saves the LIVE layout
+            // under the typed name, the window returns).
+            SheetAction::AddSession => {
+                self.menu = MenuState::NameEntry;
+                self.entry = Some(EntryState::new(EntryKind::Name));
+            }
+            // The del-session row: the ACTIVE named session leaves
+            // (the pill that wore [active]); an empty list is legal —
+            // the live setup needs no name.
+            SheetAction::DelSession => {
+                if let Some(name) = self.active_session.clone() {
+                    self.settings.sessions.retain(|s| s.name != name);
+                    self.active_session = None;
+                }
             }
             SheetAction::SetStyle(style) => {
                 self.settings.style = style;
@@ -2655,9 +2723,14 @@ impl SceneState {
                 self.settings.color = color;
                 self.style.gradient_start = color;
             }
-            // The typed hex strip replaces the tree (its own
-            // modal surface — the commit returns or refuses with
-            // the verdict word).
+            // A canvas preset pill: it becomes the active one (the
+            // default-layout coordinate space).
+            SheetAction::SetCanvas(preset) => {
+                self.settings.canvas = preset;
+            }
+            // The typed hex strip replaces the window (its own modal
+            // surface — the commit returns or refuses with the
+            // verdict word).
             SheetAction::OpenHex => {
                 self.menu = MenuState::HexEntry;
                 self.entry = Some(EntryState::new(EntryKind::Hex));
@@ -2672,13 +2745,46 @@ impl SceneState {
             SheetAction::SetEngine(engine) => {
                 self.settings.engine = engine;
             }
-            // The sessions browser replaces the tree (its own
-            // surface, the dynamic name rows).
-            SheetAction::OpenSessions => {
-                self.menu = MenuState::Sessions;
+            // Adopt the LIVE output size as a preset and make it
+            // active — the machine's own truth, typed by nobody (the
+            // parse bounds and the ten-slot law name their refusals
+            // by doing nothing).
+            SheetAction::CanvasAdopt => {
+                let live = (
+                    u32::try_from(self.width.max(0)).unwrap_or(0),
+                    u32::try_from(self.height.max(0)).unwrap_or(0),
+                );
+                if (640..=16384).contains(&live.0)
+                    && (480..=16384).contains(&live.1)
+                    && self.settings.canvases.len() < crate::settings::CANVAS_SLOTS_MAX
+                    && !self.settings.canvases.contains(&live)
+                {
+                    self.settings.canvases.push(live);
+                    self.settings.canvas = live;
+                }
             }
-            SheetAction::Exit => {
+            // Free the active preset (the del-custom row); the
+            // default 1920x1200 is the floor law — the dim law paints
+            // the refusal before the click ever lands.
+            SheetAction::CanvasDrop => {
+                if self.settings.canvas != crate::settings::DEFAULT_CANVAS {
+                    let dropped = self.settings.canvas;
+                    self.settings.canvases.retain(|c| *c != dropped);
+                    self.settings.canvas = crate::settings::DEFAULT_CANVAS;
+                }
+            }
+            // The close row: the panel folds, the setup is untouched.
+            SheetAction::CloseWindow => {
                 self.menu = MenuState::Closed;
+            }
+            // The turn-off row: the overlay leaves the desktop — the
+            // same clean teardown the compositor-gone path walks (the
+            // player's loop reads the closed flag and the process
+            // exits through the surface's own destroy). The tap's
+            // on/off stays the CLI verb's lane.
+            SheetAction::TurnOff => {
+                self.menu = MenuState::Closed;
+                self.closed = true;
             }
         }
         if self.settings != before {
@@ -2695,33 +2801,13 @@ impl SceneState {
         }
     }
 
-    /// The color cycle (the old color pill's own law, the Color
-    /// menu's next pill now): the saved slots walk, the active color
-    /// follows realtime (the owner's law: at most ten saved slots; a
-    /// click applies the next one).
-    fn cycle_color(&mut self) {
-        if self.settings.colors.len() > 1 {
-            let pos = self
-                .settings
-                .colors
-                .iter()
-                .position(|c| *c == self.settings.color)
-                .unwrap_or(0);
-            let mut next = self.settings.color;
-            next_from_list(&mut next, &self.settings.colors, pos);
-            self.settings.color = next;
-            self.style.gradient_start = next;
-            self.zxq_dirty = true;
-        }
-    }
-
     /// The strip's ok action — the thin orchestration over
     /// [`entry_commit`]'s pure verdict (the deferred lanes gone
     /// live). A REFUSAL stays open with the verdict word in the
     /// field (the owner's own words, the indicator on the input
     /// field — no crash, the strip answers); a CLEAN commit closes
     /// the strip and hands the persist to the player's loop (the
-    /// dirty flag, the same lane every sheet change rides).
+    /// dirty flag, the same lane every window change rides).
     fn commit_entry(&mut self) {
         let Some(entry) = self.entry.clone() else {
             self.menu = MenuState::Closed;
@@ -2758,15 +2844,22 @@ impl SceneState {
                         entry.verdict = Some(word.to_string());
                     }
                 } else {
-                    self.menu = MenuState::Closed;
+                    // The strip opened FROM the window (the type
+                    // cell): a clean commit returns there — the
+                    // window's own law, the set-master estate in one
+                    // panel.
+                    self.menu = MenuState::Window;
                     self.entry = None;
                 }
             }
             CommitVerdict::SaveSession { name } => {
                 // The saved layout is the LIVE one (the bubbles as
                 // they stand — the whole point of the save); a
-                // same-named session re-saves in place.
+                // same-named session re-saves in place, and the
+                // saved name becomes the ACTIVE one (the [active]
+                // mark follows it).
                 let layout = self.bubbles.clone();
+                self.active_session = Some(name.clone());
                 if let Some(existing) = self.settings.sessions.iter_mut().find(|s| s.name == name) {
                     existing.layout = layout;
                 } else {
@@ -2775,7 +2868,7 @@ impl SceneState {
                         .push(crate::settings::Session { name, layout });
                 }
                 self.zxq_dirty = true;
-                self.menu = MenuState::Closed;
+                self.menu = MenuState::Window;
                 self.entry = None;
             }
         }
@@ -2784,13 +2877,15 @@ impl SceneState {
     /// The console carry's settle (night-masterzen-3): the release
     /// ALWAYS resolves the stroke — a DRAG parks the console at its
     /// live place and queues the config write (exactly a bubble's
-    /// drop); a CLICK (inside the floor) opens the option menu.
+    /// drop); a CLICK (inside the floor) opens the ZXQ-77 window
+    /// (the [Q] face's single-click door, the complete floating
+    /// panel at the canvas's center).
     fn settle_console(&mut self) {
         if let Some(carry) = self.console_carry.take() {
             if carry.dragging {
                 self.console_drop = Some(self.console);
             } else {
-                self.menu = MenuState::Main;
+                self.menu = MenuState::Window;
             }
         }
         if self.apply_input_region().is_err() {
@@ -2910,10 +3005,10 @@ impl SceneState {
             settings: settings.clone(),
             zxq_dirty: false,
             entry: None,
-            delete_posture: false,
-            sheet_row: None,
+            active_session: None,
             deleted_bubble: None,
             loaded_layout: None,
+            layout_edit: None,
             // The console's live position waits for the first
             // configure (the output's size is the corner's other
             // half); the config's parked place seeds it there.
@@ -2995,33 +3090,35 @@ impl SceneState {
             let pressed: Vec<char> = self.pressed.iter().copied().collect();
             let carried = self.carry.map(|c| c.key);
             // The chrome view: the menu state, the console's live
-            // place, the strip's live buffer, and the browser's
-            // dynamic words (the render seam carries what the
+            // place, the strip's live buffer, and the window's
+            // complete view (the render seam carries what the
             // surfaces paint — nothing more).
             let chrome = Chrome {
                 menu: self.menu,
                 console: self.console,
                 entry: self.entry.clone(),
-                sessions: self
-                    .settings
-                    .sessions
-                    .iter()
-                    .map(|s| s.name.clone())
-                    .collect(),
-                delete_posture: self.delete_posture,
-                color_slots: self.settings.colors.len(),
-                // The tree's own view: Some only while the sheet
-                // stands open — the live values the rows and cells
-                // paint, rebuilt every frame so a click answers on
-                // the very next paint (the realtime law).
-                sheet: (self.menu == MenuState::Sheet).then(|| SheetView {
+                // The window's own view: Some only while it stands
+                // open — the live values the labels and cells paint,
+                // rebuilt every frame so a click answers on the very
+                // next paint (the realtime law).
+                window: (self.menu == MenuState::Window).then(|| WindowView {
                     style: self.settings.style,
                     size_px: self.settings.size_px,
                     opacity: self.settings.opacity,
                     engine: self.settings.engine,
                     color: self.settings.color,
                     colors: self.settings.colors.clone(),
-                    row: self.sheet_row,
+                    sessions: self
+                        .settings
+                        .sessions
+                        .iter()
+                        .map(|s| s.name.clone())
+                        .collect(),
+                    active_session: self.active_session.clone(),
+                    bubbles: self.bubbles.len(),
+                    canvases: self.settings.canvases.clone(),
+                    canvas: self.settings.canvas,
+                    live: (self.width, self.height),
                 }),
             };
             render_scene(
@@ -3393,7 +3490,10 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                     }
                                 }
                                 StripHit::Exit | StripHit::Off => {
-                                    state.menu = MenuState::Closed;
+                                    // The strip opened FROM the window:
+                                    // abandoning it returns there (the
+                                    // window is the set-master's home).
+                                    state.menu = MenuState::Window;
                                     state.entry = None;
                                 }
                                 StripHit::Ok => {
@@ -3408,210 +3508,47 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                             state.chrome_changed();
                             return;
                         }
-                        // The pill stacks: the shared surface build
-                        // (one geometry law, the paint and the
-                        // hit-test read the same truth).
-                        let chrome = Chrome {
-                            menu: state.menu,
-                            console: state.console,
-                            entry: None,
+                        // The ZXQ-77 window (night-masterzen-3): the
+                        // shared surface build (one geometry law, the
+                        // paint and the hit-test read the same truth),
+                        // the cells route by ACTION (the dispatcher
+                        // never reads an index — the panel's geometry
+                        // may wrap).
+                        let view = WindowView {
+                            style: state.settings.style,
+                            size_px: state.settings.size_px,
+                            opacity: state.settings.opacity,
+                            engine: state.settings.engine,
+                            color: state.settings.color,
+                            colors: state.settings.colors.clone(),
                             sessions: state
                                 .settings
                                 .sessions
                                 .iter()
                                 .map(|s| s.name.clone())
                                 .collect(),
-                            delete_posture: state.delete_posture,
-                            color_slots: state.settings.colors.len(),
-                            // The pill hit-test only: the tree state
-                            // builds its OWN surface below (the Sheet
-                            // arm routes by action, not pill index).
-                            sheet: None,
+                            active_session: state.active_session.clone(),
+                            bubbles: state.bubbles.len(),
+                            canvases: state.settings.canvases.clone(),
+                            canvas: state.settings.canvas,
+                            live: (state.width, state.height),
                         };
-                        let surface = menu_surface(
-                            &chrome,
-                            state.selected,
-                            state.edit_mode,
-                            state.width,
-                            state.height,
-                            state.style.size,
-                        );
-                        let pills = surface.rects;
-                        let hit = pills.iter().position(|r| in_rect(px, py, *r));
-                        match state.menu {
-                            MenuState::Main => {
-                                match hit {
-                                    Some(0) if !state.edit_mode => {
-                                        // The set option: enter the edit
-                                        // mode (and the menu resolves).
-                                        state.edit_toggle_pending = true;
-                                        state.menu = MenuState::Closed;
-                                    }
-                                    Some(1) if state.edit_mode => {
-                                        // The save option: settle and
-                                        // return to play (the same
-                                        // toggle, the other direction).
-                                        state.edit_toggle_pending = true;
-                                        state.menu = MenuState::Closed;
-                                    }
-                                    Some(2) => {
-                                        // The del option: the selected
-                                        // bubble leaves (the edit
-                                        // mode's destructive lane, the
-                                        // green ring the target; a
-                                        // dimmed del with no selection
-                                        // is the no-op the dim names).
-                                        if state.edit_mode
-                                            && let Some(key) = state.selected
-                                        {
-                                            state.bubbles.retain(|b| b.key != key);
-                                            state.pressed.remove(&key);
-                                            state.selected = None;
-                                            state.deleted_bubble = Some(key);
-                                        }
-                                        state.menu = MenuState::Closed;
-                                    }
-                                    Some(3) => {
-                                        // The menu option: the ZXQ-77
-                                        // sheet opens (the realtime
-                                        // settings).
-                                        state.menu = MenuState::Sheet;
-                                    }
-                                    _ => {
-                                        // A click off the pills closes
-                                        // the menu (the modal's law:
-                                        // every click resolves it).
-                                        state.menu = MenuState::Closed;
-                                    }
-                                }
+                        let (_, cells, _) = window_surface(&view, state.width, state.height);
+                        let hit = cells.iter().position(|c| in_rect(px, py, c.rect));
+                        match hit {
+                            Some(i) => {
+                                // The cell's own action — realtime, the
+                                // window stays open across its own rows
+                                // (the tuning law; the rows that resolve
+                                // resolve themselves: SetupFloat, the
+                                // strips, CloseWindow, TurnOff).
+                                state.window_cell_action(cells[i].action.clone());
                             }
-                            MenuState::Sheet => {
-                                // The compact TREE (night-compact-1):
-                                // the cells carry their own click
-                                // semantics — the dispatcher routes by
-                                // ACTION, never by index (the panel's
-                                // geometry may wrap). The sheet stays
-                                // open across its own cells (the
-                                // realtime tuning law the old sheet
-                                // already carried); the exit cell, the
-                                // lanes that open their own surfaces,
-                                // and an off-cell click resolve it.
-                                let view = SheetView {
-                                    style: state.settings.style,
-                                    size_px: state.settings.size_px,
-                                    opacity: state.settings.opacity,
-                                    engine: state.settings.engine,
-                                    color: state.settings.color,
-                                    colors: state.settings.colors.clone(),
-                                    row: state.sheet_row,
-                                };
-                                let (_, cells) = sheet_surface(
-                                    state.console,
-                                    state.style.size,
-                                    &view,
-                                    state.width,
-                                    state.height,
-                                );
-                                let hit = cells
-                                    .iter()
-                                    .find(|c| in_rect(px, py, c.rect))
-                                    .map(|c| c.action);
-                                match hit {
-                                    Some(action) => state.sheet_cell_action(action),
-                                    None => state.menu = MenuState::Closed,
-                                }
-                            }
-                            MenuState::Color => {
-                                match hit {
-                                    Some(0) => {
-                                        // The type option: the hex
-                                        // entry strip opens, empty —
-                                        // the owner types the whole
-                                        // format, hash included.
-                                        state.menu = MenuState::HexEntry;
-                                        state.entry = Some(EntryState::new(EntryKind::Hex));
-                                    }
-                                    Some(1) => {
-                                        // The next option: the cycle
-                                        // (the old color pill's own
-                                        // law, unchanged).
-                                        state.cycle_color();
-                                    }
-                                    // The drop option: the active
-                                    // color leaves the saved slots (a
-                                    // slot freed for the next typed
-                                    // color — the owner's ten-slot
-                                    // law; the last color stays, the
-                                    // guard is the dim law's own).
-                                    Some(2) if state.settings.colors.len() > 1 => {
-                                        state
-                                            .settings
-                                            .colors
-                                            .retain(|c| *c != state.settings.color);
-                                        state.zxq_dirty = true;
-                                    }
-                                    None => state.menu = MenuState::Closed,
-                                    _ => {}
-                                }
-                            }
-                            MenuState::Sessions => {
-                                match hit {
-                                    Some(0) => {
-                                        // The save option: the name
-                                        // entry strip opens, empty (the
-                                        // posture never rides along).
-                                        state.menu = MenuState::NameEntry;
-                                        state.delete_posture = false;
-                                        state.entry = Some(EntryState::new(EntryKind::Name));
-                                    }
-                                    Some(1) => {
-                                        // The posture toggle: del arms
-                                        // the delete posture, done
-                                        // disarms it (the word the
-                                        // pill paints names the state
-                                        // the click leaves).
-                                        state.delete_posture = !state.delete_posture;
-                                    }
-                                    Some(i) if i >= 2 => {
-                                        let index = i - 2;
-                                        if state.delete_posture {
-                                            // Armed: the named session
-                                            // leaves (the browser stays
-                                            // open — the posture holds
-                                            // for another delete, the
-                                            // owner's "if full/user
-                                            // want" is several).
-                                            if index < state.settings.sessions.len() {
-                                                state.settings.sessions.remove(index);
-                                                state.zxq_dirty = true;
-                                            }
-                                        } else if let Some(session) =
-                                            state.settings.sessions.get(index).cloned()
-                                        {
-                                            // Load: the bubbles swap
-                                            // live (the layout the
-                                            // store carries), the
-                                            // selection and carries
-                                            // clear, the player's
-                                            // config write follows.
-                                            state.bubbles = session.layout.clone();
-                                            state.selected = None;
-                                            state.carry = None;
-                                            state.pressed.clear();
-                                            state.loaded_layout = Some(session.layout.clone());
-                                            state.menu = MenuState::Closed;
-                                            state.delete_posture = false;
-                                        }
-                                    }
-                                    None => {
-                                        state.menu = MenuState::Closed;
-                                        state.delete_posture = false;
-                                    }
-                                    _ => {}
-                                }
-                            }
-                            MenuState::Closed | MenuState::HexEntry | MenuState::NameEntry => {
-                                unreachable!("the open-menu guard")
+                            None => {
+                                // An off-cell click closes the window
+                                // (the modal's law: every click
+                                // resolves it).
+                                state.menu = MenuState::Closed;
                             }
                         }
                         state.chrome_changed();
@@ -3642,10 +3579,11 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                     ),
                                 ) {
                                     // A play-mode press on the console is
-                                    // a click — the option menu opens.
+                                    // a click — the ZXQ-77 window opens
+                                    // (the [Q] face's single-click door).
                                     // (Dragging it is the edit mode's
                                     // lane.)
-                                    state.menu = MenuState::Main;
+                                    state.menu = MenuState::Window;
                                     state.chrome_changed();
                                     return;
                                 }
@@ -3948,25 +3886,24 @@ pub(crate) mod testkit {
     }
 
     /// A chrome view for one menu state at a console place: no
-    /// strip, no sessions (the tests that need the dynamic words
-    /// build their own).
+    /// strip, no window (the tests that need the window build
+    /// their own).
     pub(crate) fn chrome(menu: MenuState, console: (i32, i32)) -> Chrome {
         Chrome {
             menu,
             console,
             entry: None,
-            sessions: Vec::new(),
-            delete_posture: false,
-            color_slots: 1,
-            sheet: None,
+            window: None,
         }
     }
 
-    /// The sheet's default view (night-compact-1): the shipped
+    /// The window's default view (night-masterzen-3): the shipped
     /// settings — hexagon, 48 px, full fade, adaptive — with two
-    /// saved color slots so the swatch lane has a pair to pick.
-    pub(crate) fn sheet_view(row: Option<SheetRow>) -> SheetView {
-        SheetView {
+    /// saved color slots, one named session (the active one), four
+    /// live bubbles, the default canvas preset, and a 1920x1200
+    /// live output (the estate's own machine).
+    pub(crate) fn window_view() -> WindowView {
+        WindowView {
             style: crate::settings::ZxqStyle::Hexagon,
             size_px: 48,
             opacity: 1.0,
@@ -3988,21 +3925,23 @@ pub(crate) mod testkit {
                     b: 0x00,
                 },
             ],
-            row,
+            sessions: vec!["zenictra".to_string()],
+            active_session: Some("zenictra".to_string()),
+            bubbles: 4,
+            canvases: vec![crate::settings::DEFAULT_CANVAS],
+            canvas: crate::settings::DEFAULT_CANVAS,
+            live: (1920, 1200),
         }
     }
 
-    /// A chrome view carrying the compact tree sheet
-    /// (night-compact-1): the Sheet menu state with its live view.
-    pub(crate) fn chrome_sheet(view: SheetView, console: (i32, i32)) -> Chrome {
+    /// A chrome view carrying the ZXQ-77 window (night-masterzen-3):
+    /// the Window menu state with its live view.
+    pub(crate) fn chrome_window(view: WindowView, console: (i32, i32)) -> Chrome {
         Chrome {
-            menu: MenuState::Sheet,
+            menu: MenuState::Window,
             console,
             entry: None,
-            sessions: Vec::new(),
-            delete_posture: false,
-            color_slots: view.colors.len(),
-            sheet: Some(view),
+            window: Some(view),
         }
     }
 
@@ -4015,10 +3954,7 @@ pub(crate) mod testkit {
             },
             console,
             entry: Some(entry),
-            sessions: Vec::new(),
-            delete_posture: false,
-            color_slots: 1,
-            sheet: None,
+            window: None,
         }
     }
 

@@ -103,6 +103,11 @@ pub fn run() -> i32 {
     // 3. The config: the bubbles and their places. A missing file is
     //    the first-run shape (the default movement square plants
     //    itself); an unparsable file refuses with the line number.
+    //    The first-run flag rides ahead of the load: a missing file
+    //    means the default layout plants itself, and that layout
+    //    spaces for the ACTIVE CANVAS preset (night-masterzen-3) once
+    //    the settings load below — a bigger machine spreads the pad.
+    let first_run = Config::path().map(|p| !p.exists()).unwrap_or(true);
     let mut config = match Config::load() {
         Ok(config) => config,
         Err(e) => {
@@ -131,6 +136,14 @@ pub fn run() -> i32 {
             return 1;
         }
     };
+    // The first-run layout spaces for the settings' active canvas
+    // (night-masterzen-3): the arrow pad plants proportionally —
+    // 1920x1200 stays byte-identical to the old default, a bigger
+    // canvas spreads the pad out. A config file that exists is the
+    // owner's own truth; it never re-scales.
+    if first_run {
+        config = Config::default_config_for(settings.canvas);
+    }
     // The ZXQ-O2 profile's own law (night-masterzen-2): the
     // injector's spin tail starts from the settings' engine, and
     // retunes realtime on every sheet change (the player's persist

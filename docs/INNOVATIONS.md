@@ -24,6 +24,60 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-masterzen-3 (2026-12-23) — the [Q] face and the one complete window
+
+The owner's engrave, landed as the set-master's whole estate in one
+place (no version bump, no kernel state grown):
+
+1. **The [Q] face** — the set-master console's strip says `[Q]`
+   (the brackets night-compact-1 cut, the uppercase Q the glyph
+   table's own), the single-click door to the window. Instrument:
+   `the_console_paints_the_q_face` (the ink-count pin at the
+   owner's canvas, the miri-sized twin beside it).
+2. **The ZXQ-77 window** — ONE complete floating panel, CENTERED on
+   the canvas (even-width panel law: the center is the center),
+   the same rounded-box craft (radius 14) the menu windows always
+   carried; the three sections (`[main]`, `[advanced]`,
+   `[program]`) carry every lane the four-pill menu, the tree
+   sheet, the color lane, and the sessions browser used to carry
+   — every row realtime, the window staying open across its own
+   cells (the tuning law), the entry strips (hex, session name)
+   replacing it while one stands and returning on commit. The
+   retired surfaces' pins retired with them; the window's own
+   carry the proof. Instrument: `the_window_centers_on_the_canvas`,
+   `the_window_carries_every_lane_the_owner_engraved`,
+   `the_window_paints_its_panel_labels_and_cells`.
+3. **The two new shapes** — orion (the four-point star, the L^0.6
+   ball — a diamond whose sides pull concave) and box (the plain
+   square, the inscribed law), the style vocabulary now seven; the
+   owner's display words parse as aliases (the file spelling stays
+   canonical). Instrument: the seven-style cell pin, the
+   style-cycle walk, the parse-alias pin.
+4. **The canvas presets** — the settings store carries `WxH`
+   presets (the 1920x1200 default the floor law, at most ten, the
+   active one the default layout's coordinate space — a fresh
+   bigger machine spreads the pad through
+   `Config::default_config_for`); the window's canvas row names
+   the LIVE output (the machine's truth, read from the compositor)
+   and `add-custom` adopts it. Instrument:
+   `the_canvas_cells_and_their_floor_law`, the store round-trip
+   with canvases, `default_config_for`'s scaling pin.
+5. **The layout-edit lane** — the window's count steppers
+   (`add-bubble+` the next free letter at the spawn cascade,
+   `del-bubble-` the deterministic last) and `save-setup` queue
+   the whole live layout through the player's config write (its
+   own lane beside the session load, its own honest message).
+   Instrument: `the_next_free_letter_walks_the_key_domain`, the
+   action pins.
+6. **The active-session lane** — the saved/loaded name becomes the
+   active one (the `[active]` mark follows), `del-session` frees
+   it (the dim law: no active session, no delete), the empty list
+   legal. Instrument: `the_session_pills_carry_the_active_mark`.
+7. **The turn-off lane** — `turn-off-zenictra` walks the scene's
+   own clean teardown (the compositor-gone path's exit), the tap's
+   on/off staying the CLI verb's lane. Instrument: the TurnOff
+   action pin in the every-lane battery.
+
 ### night-compact-1 (2026-12-22) — the compact tree sheet and the console that wears the theme
 
 The owner's 8/10 rating landed with a concrete report, and every

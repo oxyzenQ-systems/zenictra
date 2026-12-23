@@ -66,6 +66,8 @@ fn the_round_trip_carries_the_hash() {
                 inject: BubbleInject::Pointer,
             }],
         }],
+        canvases: vec![crate::settings::DEFAULT_CANVAS, (2560, 1600)],
+        canvas: (2560, 1600),
     };
     let text = settings.to_toml();
     let back = Settings::parse(&text, Path::new("/tmp/zen.toml")).expect("the round trip parses");

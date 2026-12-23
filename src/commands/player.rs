@@ -1079,6 +1079,27 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
             Err(e) => eprintln!("\nzenictra: the load refused: {e}"),
         }
     }
+    // The window's layout edit (night-masterzen-3): an add-bubble, a
+    // del-bubble, or a save-setup — the whole live layout, the same
+    // lane a session load rides, its own honest name.
+    if let Some(layout) = session.scene.take_layout_edit() {
+        let count = layout.len();
+        match session.config.set_layout(layout) {
+            Ok(()) => match session.config.save() {
+                Ok(()) => {
+                    println!(
+                        "\nzenictra: the setup saved — {count} bubbles, the \
+                                  config follows"
+                    )
+                }
+                Err(e) => eprintln!(
+                    "\nzenictra: the setup-save failed: {e} — the layout lives for \
+                         this session only"
+                ),
+            },
+            Err(e) => eprintln!("\nzenictra: the setup refused: {e}"),
+        }
+    }
 }
 
 #[cfg(test)]

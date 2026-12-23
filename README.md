@@ -397,8 +397,8 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   Plasma's desktop search when no window holds focus; see the
   FAQ's KRunner answer before aiming bubbles at close buttons.
 - **The set-master — the bubble-setting mode (three right-clicks on
-  a bubble's ring, or the console's option menu)** — on the desktop,
-  not a key and
+  a bubble's ring, or the window's `setup-float-position` row)** — on
+  the desktop, not a key and
   no terminal verb: F1 collided with every app that owns it (a
   browser opens its help first), so the mode left the keyboard
   (night-masterclass-5) and the terminal verb that later carried it
@@ -410,55 +410,54 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   mid-game). And since night-masterzen-2 there is the CONSOLE:
   the SET-MASTER — always on screen, never part
   of the config's bubble list, never colliding with it (reserved
-  chrome) — whose click opens a four-pill option menu: `set`
-  enters the mode, `save` settles the session and returns, `del`
-  removes the SELECTED bubble (the green ring is the target; the
-  pill dims until one is selected), and `menu` opens the COMPACT
-  TREE SHEET (night-compact-1): one floating panel — every setting
-  a ROW with its live value (`style: hexagon`, `size: 48`,
-  `fade: 1.0`, `engine: adaptive`), a row's click expanding its own
-  options INLINE below it. The style picker lists the five shapes
-  with the active one carrying its `[x]` mark; the engine picker
-  does the same for the three ZXQ-O2 profiles (adaptive /
-  low-latency / balance — the `[x]` names the one in use, the
-  invisible cycle pill is gone); size and fade are `[ - ] 48
-  [ + ]` steppers, their operators visible; the color row paints
-  the saved swatches (the active one carrying the mark) with the
-  typed-hex door and the slot-freeing `drop`; `sess` opens the
-  sessions browser and `exit` closes. The set-master console
-  itself WEARS the active shape — hexagon theme, hexagon set
-  button — never a stale circle.
-  The
-  open menu is modal (any click resolves it), the pill that does
-  not apply to the current mode renders dimmed, and a click on
-  anything but a pill just closes it. Since night-masterzen-3 the
+  chrome) — whose face, since night-masterzen-3, is the owner's
+  engrave `[Q]`: a single click opens the ZXQ-77 window, ONE
+  complete floating panel at the canvas's CENTER (the same
+  rounded-box craft the menu windows always carried) — the whole
+  set-master estate in one place:
+  `[main]` — `setup-float-position` (the mode's own door), the
+  bubble-count steppers (`add-bubble+` / `del-bubble-`, the
+  indicator naming the live count, the 50-key law), `save-setup`
+  (settle and write everything at once), and the session rows (the
+  named pills, the active one wearing `[active]`, a click loads;
+  `add-session` types a name, `del-session` frees the active one);
+  `[advanced]` — the color row (the saved swatches, the active one
+  carrying the mark, `type` opens the on-screen hex strip, a wrong
+  format like `#ffff` refuses with the indicator on the input
+  field, "wrong format colors", never a crash; `remove-color` frees
+  the slot the active color holds, the owner's ten-slot law), the
+  style row (the SEVEN shapes in the owner's own words — hexagon,
+  octagon, circle, orion the four-point star, rounded-square,
+  cut-corner-square cyber-45-degre, box — the active one wearing
+  `[active]`), the `size+` / `size-` steppers (12..=64, the hit
+  region following), the `fade+` / `fade-` steppers (0.0..=1.0, the
+  label carrying the live decimal), and the scheduler-engine row
+  (adaptive / low-latency / balance — the ZXQ-O2 touch lane's
+  busy-spin budget, retooled live, `[active]` naming the one in
+  use); `[program]` — the canvas rows (`canvas-screen:` names the
+  LIVE output — the machine's own truth, read from the compositor,
+  never a stored guess; the preset pills with `[active]` on the
+  active one, `add-custom` adopts the live size, `del-custom` frees
+  the active custom — the default 1920x1200 is the floor law, it
+  never drops), `close` (the panel folds, the setup untouched), and
+  `turn-off-zenictra` (the overlay leaves the desktop through the
+  same clean teardown the compositor-gone path walks; the tap's
+  on/off stays the CLI verb's lane). The set-master console itself
+  WEARS the active shape — hexagon theme, hexagon set button —
+  never a stale circle. The
+  window is modal (any off-cell click closes it), the cell that
+  does not apply renders dimmed, and every click answers on the
+  next frame — the tuning law the sheet carried, one panel wide
+  now. The entry strips (the typed hex, the session name) replace
+  the window while one stands and return to it on commit. Since
+  night-masterzen-3 the
   console is MOVABLE (the owner's ask): in the edit mode press it
   and walk with the button held — it parks wherever the release
   lands under the same grab law a bubble carries (a click that
-  never leaves a few pixels still opens the menu), the place
+  never leaves a few pixels still opens the window), the place
   persists in the config (`console_x` / `console_y` under
-  `[global]`, written by the drag-save), and the option menu
-  follows it — the pill stack flips above the console when it
-  parks low and clamps at the output's edges. The menu's `menu`
-  pill opens the ZXQ-77 SHEET (night-masterzen-2): nine realtime
-  settings pills — the bubble STYLE (five shapes, the hexagon the
-  default), the SIZE (12..=64, the hit region following), the
-  OPACITY (fade/solid, invisible at zero, allowed), the COLOR
-  lane (a submenu: `type` opens the on-screen hex strip where a
-  color like `#a1b2c3` is typed cell by cell — a wrong format
-  like `#ffff` refuses with the indicator on the input field,
-  "wrong format colors", never a crash; `next` cycles the saved
-  slots; `drop` frees the slot the active color holds, the owner's
-  ten-slot law), the ZXQ-O2 ENGINE
-  (adaptive / low-latency / balance — the touch lane's busy-spin
-  budget, retooled live), and `sess`, the SESSIONS browser: save
-  the live layout under a typed name (the strip again — "my pubg
-  setup 1" is the owner's own example, at most ten slots, a same
-  name re-saves), click a name to LOAD its layout (the bubbles
-  swap live, the config follows), and the `del` toggle arms the
-  delete posture (the names dim — a click then deletes; `done`
-  disarms). Every click answers on the next frame,
-  and every change lands in `zen.toml` (see below) on the player's
+  `[global]`, written by the drag-save). Every change lands in
+  `zen.toml` (see below) on the player's
   own loop.
  The input region swaps to
   the bubbles' own
@@ -486,9 +485,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   letter with nothing selected ADDS a bubble (the owner's ask:
   "user can add upto 50 key or delete upto 0" — the key lands at
   the output's center and cascades past collisions, saved on the
-  spot; the menu's `del` pill removes the selected one, and the
-  count law rides the config's own bands). The save pill —
-  or the ring gesture again — settles
+  spot; the window's `del-bubble-` stepper walks the count down,
+  and the count law rides the config's own bands). The
+  `save-setup` row — or the ring gesture again — settles
   the session — anything still carried parks where it stands, every
   carry and rebind persists, and the empty click-through region
   comes back. The injection lane is silent while the mode is up (a
@@ -529,21 +528,26 @@ reason.
 
 The set-master console's realtime settings ride their own file,
 `~/.config/zenictra/zen.toml` (night-masterzen-2): bubble style
-(the five shapes, hexagon the default), size 12..=64 px, opacity
+(the SEVEN shapes, hexagon the default), size 12..=64 px, opacity
 0.0..=1.0 (zero is invisible and ALLOWED), the active color and at
 most ten saved color slots, the ZXQ-O2 engine profile
-(adaptive / low-latency / balance), and at most ten named edit
+(adaptive / low-latency / balance), at most ten named edit
 sessions (a session's layout: at most 50 bubbles, the owner's
-50-key law). The sessions browser wires them live (the sheet's
-`sess` pill): the live layout saves under a typed name, a click
-on a name loads its bubbles (the config follows on the player's
-loop), and the `del` posture deletes — the named presets for
+50-key law), and the canvas presets (at most ten; the default
+1920x1200 plus the customs the owner adopts — the active one is
+the coordinate space the default layout generates for, so a fresh
+bigger machine spreads the pad). The window's session rows wire
+them live: the live layout saves under a typed name (`add-session`
+opens the name strip, a same name re-saves), a click on a pill
+loads its bubbles (the config follows on the player's loop, the
+saved name becoming the active one), and `del-session` frees the
+active one — the named presets for
 "my pubg setup 1" and "my cod setup" the owner asked for, one
 click apart. The typed-hex color strip is the same craft: the
 format contract is the file's own (`#rrggbb`, the `#` required),
 a wrong format refuses with the field's indicator, and a full
 palette needs one slot removed before a new color saves. Every
-click in the ZXQ-77 sheet answers on the next frame, and every
+click in the ZXQ-77 window answers on the next frame, and every
 change lands in the file on the player's own loop — realtime, no
 restart.
 
@@ -840,7 +844,8 @@ lets an independent host rebuild the published bytes from source.
   gradient at the configured
   opacity, the arrow injects since night-masterzen-1 — the default
   movement square holds the four arrows) and the edit mode —
-  the ring gesture or the console bubble's option menu toggles it
+  the ring gesture or the window's `setup-float-position` row
+  toggles it
   (the terminal verb retired with its bell, night-masterzen-1; the
   gesture is night-masterzen-1), a carry drop or an
   edit-exit settle persists
