@@ -2796,11 +2796,25 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
-### night-cybergym-3, the honest close (2026-12-23) — two half-wired lanes made real, the CI's four red lanes re-pinned, the pricing prose made coherent
+### night-cybergym-3, the honest close (2026-12-23) — three half-wired lanes made real, the CI's four red lanes re-pinned, the pricing prose made coherent
 
 The owner's verdict — "verify complete precision works or
-gimmick" — answered with an audit, and the audit found exactly
-two gimmicks and four stale pins. All six landed as micro-commits:
+gimmick" — answered with an audit, and the audit found three
+gimmicks and four stale pins (the third gimmick surfaced only
+when the proof battery's new grip-drag row ran live). All landed
+as micro-commits:
+
+- **The grip's release was dead code — the drag never settled.**
+  The whole window lane lived inside a press-only guard, so the
+  release arms written for it were unreachable: a window dragged
+  by its header grip FOLLOWED the cursor but the release never
+  settled the carry — the window stayed glued to the pointer past
+  the button-up (the tornado shape) and the park never landed at
+  all. The release now rides its own arm before the press-only
+  guard: the drag's release parks the window, a cell press's
+  release restores the sink, and the strips keep their press-only
+  law. The proof battery's grip-drag row caught it live on both
+  arches — the first end-to-end test the lane ever had.
 
 - **The press sink on the window's cells was invisible.** The
   press handler set the sink state, ran the cell's action

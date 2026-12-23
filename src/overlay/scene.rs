@@ -3944,6 +3944,38 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 // click). The press never reaches the bubble lanes
                 // while the menu stands.
                 if state.menu.is_open() {
+                    // The window lane's RELEASE half (night-cybergym-3's
+                    // completion, found by the proof battery's grip-drag
+                    // row on both arches): a drag's release parks the
+                    // window, a cell press's release restores the sink.
+                    // The release rides its OWN arm, BEFORE the
+                    // press-only guard below — the first draft of the
+                    // grip lane wrote this handling INSIDE the
+                    // press-only block, where it was unreachable dead
+                    // code, and the drag never settled: the window
+                    // stayed glued to the cursor past the release (the
+                    // tornado shape) and the park never landed at all.
+                    // Only the WINDOW lane admits releases; the strips
+                    // and the menu-resolution lanes stay press-only
+                    // (the round-1 catch below keeps its law).
+                    if matches!(
+                        button_state,
+                        wayland_client::WEnum::Value(wl_pointer::ButtonState::Released)
+                    ) && state.menu == MenuState::Window
+                        && (state.window_carry.is_some() || state.window_press.is_some())
+                    {
+                        // The release settles the drag or restores the
+                        // pressed cell (the window stays open — the
+                        // grip is a handle, the cell already acted on
+                        // the press).
+                        if state.window_carry.is_some() {
+                            state.settle_window();
+                        } else {
+                            state.window_press = None;
+                            state.chrome_changed();
+                        }
+                        return;
+                    }
                     // Only PRESSES resolve the menu: the release of
                     // the very click that opened it must not close
                     // it again (round 1's catch — the pills never
@@ -4048,39 +4080,15 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                         // never reads an index — the panel's geometry
                         // may wrap). night-cybergym-3 adds the header
                         // GRIP: a press there drags the window (the
-                        // release parks it), and a press on a cell
-                        // records the premium press sink beside its
-                        // realtime action.
-                        let release = matches!(
-                            button_state,
-                            wayland_client::WEnum::Value(wl_pointer::ButtonState::Released)
-                        );
-                        if release && (state.window_carry.is_some() || state.window_press.is_some())
-                        {
-                            // The release settles the drag or restores
-                            // the pressed cell (the window stays open —
-                            // the grip is a handle, the cell already
-                            // acted on the press).
-                            if state.window_carry.is_some() {
-                                state.settle_window();
-                            } else {
-                                state.window_press = None;
-                                state.chrome_changed();
-                            }
-                            return;
-                        }
-                        if release {
-                            return;
-                        }
+                        // release arm above parks it), and a press on
+                        // a cell records the premium press sink beside
+                        // its realtime action (the release arm above
+                        // restores it).
                         let view = state.window_view();
                         let origin = state.window_origin_live();
                         let (panel, grip, cells, _) =
                             window_surface(&view, state.width, state.height, origin);
-                        let press = matches!(
-                            button_state,
-                            wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)
-                        );
-                        if press && in_rect(px, py, grip) {
+                        if in_rect(px, py, grip) {
                             // The header grip: the drag starts (the
                             // grab offset and the panel's own size —
                             // the clamp's other half).
