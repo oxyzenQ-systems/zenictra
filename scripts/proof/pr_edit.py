@@ -47,11 +47,13 @@ while no edit law ran).
      cursor tornado (the whole-output region swallowed every click
      until `off`), so the release now ALWAYS settles the carry —
      and the second edit-exit save persists the walked place;
-  8. the CONSOLE BUBBLE (night-masterzen-2, the owner's ask) — the
-     set-master console: a click opens the option menu (the pills
-     paint under the corner), the EDIT pill enters the edit mode,
-     the SAVE pill settles the session and returns through its own
-     banner — one visible switch, no terminal, no gesture;
+  8. the CONSOLE BUBBLE (night-masterzen-3, the [Q] face, the
+     owner's engrave) — the set-master console: a single click
+     opens the ZXQ-77 window, ONE complete floating panel at the
+     canvas's CENTER; the setup-float-position row enters the edit
+     mode, the save-setup row settles the session and returns
+     through its own banner — one visible switch, no terminal, no
+     gesture;
   9. the RING GESTURE (night-masterzen-1) — three right-clicks on a
      bubble's ring enter the edit mode from play mode (the rings are
      the only bubble-owned interactive pixels there, so the
@@ -63,9 +65,10 @@ while no edit law ran).
      and a held walk park it at (640, 40) (the pixel facts: the
      new region paints, the corner empties), the drop persists
      through the same save lane a bubble's drop rides (file facts:
-     console_x = 640, console_y = 40), and the option menu follows
-     the parked chrome — the pills paint under the NEW place and
-     its save pill settles the session.
+     console_x = 640, console_y = 40), and the window stays
+     CENTERED wherever the console parks — the panel paints at the
+     canvas's center on the parked chrome's click, and its
+     save-setup row settles the session.
 
 What this battery cannot prove and does not claim: the KDE KWin
 compositor itself (sway is the proof seat; the layer-shell protocol
@@ -187,23 +190,25 @@ CLICK_BOX = (300, 220, 348, 268)  # the bubble's box: the cursor's footprint
 RING_HOME_PX = (324, 265)
 RING_DRAG2_PX = (906, 327)
 RING_CLICK_PX = (500, 581)
-# The set-master chrome (night-masterzen-2): the console's center
-# (home (1220, 12) + 24), the option pills' union region, and the two
-# pill centers (EDIT on top, SAVE below, right-aligned under the
-# console).
+# The set-master chrome (night-masterzen-3, the [Q] face): the
+# console's center (home (1220, 12) + 24) — a single click opens the
+# ZXQ-77 window, ONE complete panel at the canvas's CENTER. The
+# window's geometry is pure (window_surface, pinned by the scene
+# tests): at this 1280x720 output the panel is 610 wide at x=335
+# (the exact center) and clamps at the top margin, its height
+# taller than the output — the proof rows it needs sit in the
+# visible slice. The two row centers: setup-float-position (the
+# mode's door) and save-setup (the settle row).
 CONSOLE_CENTER = (1244, 36)
-MENU_REGION = (1172, 68, 1268, 136)
-SET_PILL_CENTER = (1220, 83)
-SAVE_PILL_CENTER = (1220, 121)
+WINDOW_REGION = (335, 12, 945, 708)
+WINDOW_SETUP_ROW_CENTER = (531, 145)
+WINDOW_SAVE_ROW_CENTER = (441, 253)
 # The movable console (night-masterzen-3): the drag target parks it
 # at (640, 40) — the center the drag ends on, the region it paints
-# into, and the menu's pills under the NEW place.
+# into; the window stays CENTERED wherever the console parks.
 CONSOLE_REGION = (1220, 12, 1268, 60)
 CONSOLE2_CENTER = (664, 64)
 CONSOLE2_REGION = (640, 40, 688, 88)
-MENU2_REGION = (592, 96, 688, 164)
-EDIT2_PILL_CENTER = (640, 111)
-SAVE2_PILL_CENTER = (640, 149)
 # The grab point of the first drag: inside the bubble, 9 px off its
 # top-left corner — NOT the center. A re-centering attach would move
 # the bubble by 15 px here; the grab offset keeps it still.
@@ -250,14 +255,14 @@ ROWS = (
     "the ring gesture re-enters the edit mode",
     "the held walk parks the bubble at the release",
     "the second save persists the walked place",
-    "the console bubble opens the option menu",
-    "the console menu's set option enters the edit mode",
-    "the console menu's save option saves and returns",
+    "the console bubble opens the ZXQ-77 window",
+    "the window's setup-float-position row enters the edit mode",
+    "the window's save-setup row saves and returns",
     "the ring gesture toggles the edit mode",
     "the ring gesture saves and returns",
     "the console bubble drags to its new place",
     "the console's new place persists",
-    "the menu follows the parked console",
+    "the window stays centered wherever the console parks",
 )
 
 
@@ -781,71 +786,73 @@ def _edit_rows(
             "the release (500, 600) minus the center offset (24, 24)",
         )
 
-        # Rows (night-masterzen-2): the console — the set-master
-        # corner bubble is the edit/save switch the owner asked for
-        # (the retired double-click's replacement). The player is in
-        # PLAY mode here: the click on the console opens the option
-        # menu (the pills paint under the corner), the EDIT pill
-        # enters the mode, and the SAVE pill settles and returns.
+        # Rows (night-masterzen-3, the [Q] face): the console — the
+        # set-master corner bubble whose single click opens the
+        # ZXQ-77 window, ONE complete panel at the canvas's CENTER.
+        # The player is in PLAY mode here: the [Q] click opens the
+        # window (the panel paints centered), the
+        # setup-float-position row enters the mode, and the
+        # save-setup row settles and returns.
         before_menu = snap()
         pointer.click(*CONSOLE_CENTER)
-        menu_rows, menu_paint = poll(MENU_REGION, before_menu, deadline_s=5.0)
+        menu_rows, menu_paint = poll(WINDOW_REGION, before_menu, deadline_s=5.0)
         if menu_rows is None or menu_paint < REGION_CHANGED_MIN:
             ledger.fail_row(
-                "the console bubble opens the option menu",
-                f"menu-region diff {menu_paint} px — the pills never painted",
+                "the console bubble opens the ZXQ-77 window",
+                f"window-region diff {menu_paint} px — the panel never painted",
             )
             return
         ledger.pass_row(
-            "the console bubble opens the option menu",
-            f"{menu_paint} px of option pills painted under the set-master",
+            "the console bubble opens the ZXQ-77 window",
+            f"{menu_paint} px of the complete panel painted at the canvas's center",
         )
         reader.marker_seen.clear()
-        pointer.click(*SET_PILL_CENTER)
+        pointer.click(*WINDOW_SETUP_ROW_CENTER)
         if not reader.marker_seen.wait(5.0):
             ledger.fail_row(
-                "the console menu's set option enters the edit mode",
-                "the [set] marker never arrived on the set pill's click",
+                "the window's setup-float-position row enters the edit mode",
+                "the [set] marker never arrived on the row's click",
             )
             return
         ledger.pass_row(
-            "the console menu's set option enters the edit mode",
-            "the set pill entered the edit mode — one click, no terminal, no key",
+            "the window's setup-float-position row enters the edit mode",
+            "the row entered the edit mode — one click, no terminal, no key",
         )
         reader.marker_seen.clear()
-        # Round 2's catch on arm64: the console click and the save
-        # pill's click ran back to back, and the pill's press raced
-        # the modal region's COMMIT — the pill's box is interactive
-        # only once the player's whole-output region lands, and the
-        # press fell through to the app below (the [play] marker
-        # never arrived). The paint wait is the sync: a human sees
-        # the menu before clicking a pill.
+        # Round 2's catch on arm64, carried to the window: the
+        # console click and the save row's click ran back to back,
+        # and the row's press raced the modal region's COMMIT — the
+        # row's box is interactive only once the player's
+        # whole-output region lands, and the press fell through to
+        # the app below (the [play] marker never arrived). The paint
+        # wait is the sync: a human sees the window before clicking
+        # a row.
         pre_menu = snap()
         pointer.click(*CONSOLE_CENTER)
-        open_rows, open_paint = poll(MENU_REGION, pre_menu, deadline_s=5.0)
+        open_rows, open_paint = poll(WINDOW_REGION, pre_menu, deadline_s=5.0)
         if open_rows is None or open_paint < REGION_CHANGED_MIN:
             ledger.fail_row(
-                "the console menu's save option saves and returns",
-                f"the second open never painted (menu-region diff {open_paint} px)",
+                "the window's save-setup row saves and returns",
+                f"the second open never painted (window-region diff {open_paint} px)",
             )
             return
-        pointer.click(*SAVE_PILL_CENTER)
+        pointer.click(*WINDOW_SAVE_ROW_CENTER)
         if not reader.marker_seen.wait(5.0):
             ledger.fail_row(
-                "the console menu's save option saves and returns",
-                "the [play] marker never arrived on the save pill's click",
+                "the window's save-setup row saves and returns",
+                "the [play] marker never arrived on the save row's click",
             )
             return
         if "the set-master session saved" not in "".join(reader.text):
             ledger.fail_row(
-                "the console menu's save option saves and returns",
+                "the window's save-setup row saves and returns",
                 "the settle lane never saved the session",
             )
             return
         ledger.pass_row(
-            "the console menu's save option saves and returns",
-            "the save pill settled the session and returned to play through its own "
-            "banner",
+            "the window's save-setup row saves and returns",
+            "the save-setup row settled the session and returned to play through "
+            "its own banner",
         )
 
         # Rows (night-masterzen-1): the ring gesture — three
@@ -953,37 +960,40 @@ def _edit_rows(
             "console_x = 640, console_y = 40 — one drop, one save, one file",
         )
 
-        # Row: the menu follows the parked console — a click at the
-        # NEW place opens the option menu under it, and its save pill
-        # settles the session and returns.
+        # Row: the window stays centered wherever the console parks
+        # (night-masterzen-3, the engrave's own law) — a click at the
+        # NEW place opens the window at the canvas's CENTER (the same
+        # center region, never under the console), and its
+        # save-setup row settles the session and returns.
         reader.marker_seen.clear()
         pre_menu2 = snap()
         pointer.click(*CONSOLE2_CENTER)
-        menu2_rows, menu2_paint = poll(MENU2_REGION, pre_menu2, deadline_s=5.0)
+        menu2_rows, menu2_paint = poll(WINDOW_REGION, pre_menu2, deadline_s=5.0)
         if menu2_rows is None or menu2_paint < REGION_CHANGED_MIN:
             ledger.fail_row(
-                "the menu follows the parked console",
-                f"menu-region diff {menu2_paint} px at the new place — the pills "
-                "never painted there",
+                "the window stays centered wherever the console parks",
+                f"window-region diff {menu2_paint} px — the panel never painted "
+                "at the center",
             )
             return
-        pointer.click(*SAVE2_PILL_CENTER)
+        pointer.click(*WINDOW_SAVE_ROW_CENTER)
         if not reader.marker_seen.wait(5.0):
             ledger.fail_row(
-                "the menu follows the parked console",
-                "the [play] marker never arrived on the new place's save pill",
+                "the window stays centered wherever the console parks",
+                "the [play] marker never arrived on the centered save row",
             )
             return
         if "the set-master session saved" not in "".join(reader.text):
             ledger.fail_row(
-                "the menu follows the parked console",
+                "the window stays centered wherever the console parks",
                 "the settle lane never saved the session",
             )
             return
         ledger.pass_row(
-            "the menu follows the parked console",
-            f"{menu2_paint} px of pills painted under (640, 40) and its save pill "
-            "settled the session — the menu followed the chrome",
+            "the window stays centered wherever the console parks",
+            f"{menu2_paint} px of panel painted at the canvas's center on the "
+            "parked console's click, and its save-setup row settled the "
+            "session — the window is the center's, not the chrome's",
         )
     finally:
         if pointer is not None:

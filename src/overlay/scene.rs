@@ -2661,14 +2661,15 @@ impl SceneState {
             // the save direction), queue the whole live layout's
             // config write, and mark the settings dirty — the owner's
             // "save current setup", everything at once. The window
-            // stays open (the tuning law; the close row is its own
-            // lane).
+            // RESOLVES with the save (the old save pill's own law:
+            // the settle returns the desktop, the panel folds).
             SheetAction::SaveSetup => {
                 if self.edit_mode {
                     self.edit_toggle_pending = true;
                 }
                 self.layout_edit = Some(self.bubbles.clone());
                 self.zxq_dirty = true;
+                self.menu = MenuState::Closed;
             }
             // A session pill: load its layout (the same lane the old
             // browser's click rode — the bubbles swap live, the

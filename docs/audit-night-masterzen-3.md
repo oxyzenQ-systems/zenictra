@@ -51,7 +51,7 @@ words. What stood instead:
 - **The shapes grew honestly.** `orion` is the L^0.6 ball (a
   diamond whose sides pull concave — the four-point star, tips on
   the axes at the circumradius) and `box` the plain square
-  (half-size `r/√2` so the corners ride the circumradius like
+  (half-size `r/sqrt(2)` so the corners ride the circumradius like
   every other shape's extremes — the inscribed law). The owner's
   display words parse as aliases; the file spelling stays
   canonical (a hand-edited `rounded-square` and the file's own
