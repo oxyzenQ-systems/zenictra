@@ -14,14 +14,20 @@ battery counts them:
     fresh tracking id, both positions, BTN_TOUCH on the first
     touch, and the closing SYN — six 24-byte events) and one whole
     lift frame (96 bytes: the slot, the inactive marker, BTN_TOUCH
-    on the last lift, and the SYN) — plus exactly ONE
-    clock_nanosleep between them (the 40 ms hold): K = 3 syscalls
-    per touch lifecycle;
+    on the last lift, and the SYN) — and ZERO clock_nanosleep
+    between them: K = 2 syscalls per touch lifecycle. The 40 ms
+    hold sleep the row once pinned was the TAP schedule's own
+    pacing, and it died with the tap mode (night-cybergym-3): the
+    hold lane is realtime — the keydown writes the down frame, the
+    keyup writes the lift frame, and the hold's duration is the
+    OWNER's own key hold, never the player's schedule;
   - the count is not an average and not a band: 5 typed keys must
-    produce exactly 10 writes and exactly 5 sleeps, every run, every
+    produce exactly 10 writes and exactly 0 sleeps, every run, every
     kernel, or the row goes red — a per-event write lane (the naive
-    shape) would read as dozens of 24-byte writes, and a per-touch
-    ioctl would read as an ioctl, both caught here;
+    shape) would read as dozens of 24-byte writes, a per-touch
+    ioctl would read as an ioctl, and any reintroduced pacing sleep
+    (a schedule sneaking back) would read as a clock_nanosleep —
+    all three caught here;
   - nothing else rides the touchscreen's fd inside the lifecycle
     window: no read, no ioctl, no third write — the whole-frame
     discipline IS the economy.
@@ -235,21 +241,22 @@ def _parse_trace(path: str) -> tuple[dict | None, str]:
 
 
 def _economy_rows(led: Ledger, facts: dict, typed: int) -> None:
-    """The pinned economy: K = 3 syscalls per touch lifecycle (two
-    whole-frame writes and the one hold sleep), and NOTHING else on
-    the touchscreen's fd inside the window."""
+    """The pinned economy: K = 2 syscalls per touch lifecycle (two
+    whole-frame writes, ZERO sleeps — the realtime hold law), and
+    NOTHING else on the touchscreen's fd inside the window."""
     writes = [c for c, _r in facts["writes"]]
     downs = writes.count(_DOWN_FRAME_BYTES)
     lifts = writes.count(_LIFT_FRAME_BYTES)
     other = [c for c in writes if c not in (_DOWN_FRAME_BYTES, _LIFT_FRAME_BYTES)]
     sleeps = facts["sleeps"]
 
-    if downs == typed and lifts == typed and not other and sleeps == typed:
+    if downs == typed and lifts == typed and not other and sleeps == 0:
         led.pass_row(
             "the syscall economy of one touch is exact",
             f"{typed} touches typed cost exactly {len(writes)} writes and "
-            f"{sleeps} clock_nanosleep — K = 3 syscalls per lifecycle "
-            f"(2 writes + 1 sleep), the countable contract, not an adjective",
+            f"{sleeps} clock_nanosleep — K = 2 syscalls per lifecycle "
+            f"(2 writes + 0 sleeps), the realtime hold: the key's own "
+            f"duration IS the hold, never the player's schedule",
         )
     else:
         led.fail_row(
@@ -257,7 +264,8 @@ def _economy_rows(led: Ledger, facts: dict, typed: int) -> None:
             f"{typed} touches typed produced {len(writes)} writes "
             f"({downs} down frames, {lifts} lifts, {other} other-sized) "
             f"and {sleeps} clock_nanosleep — the economy drifted from "
-            "K = 3 (2 writes + 1 sleep) per lifecycle",
+            "K = 2 (2 writes + 0 sleeps) per lifecycle — a sleep here is "
+            "a schedule sneaking back into the realtime hold lane",
         )
 
     if downs == typed and lifts == typed and not other:
