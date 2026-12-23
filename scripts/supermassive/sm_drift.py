@@ -68,6 +68,18 @@ from sm_tap import _bpf_obj_get, _PROG_PIN  # noqa: E402
 # its provenance; every future entry must name its own (a
 # measured reading from a green run, never a guess).
 #
+# night-cybergym-3 re-bake (2026-12-23): the 50-key domain
+# regenerated the tap object (the four arrows joined the filter's
+# key set and the echo lane landed), and the verifier's walk on
+# the SAME kernel lines moved with the image: 107 processed
+# instructions on the 7.0/7.4 lines (was 65), 114 on the
+# 6.6/6.8/RT lines (was 70) - measured on every leg of the
+# 2026-12-23 push (the readings lines in its logs; the image
+# moved the walk, the pin follows the image). The band stays
+# +-4: verified_insns is a deterministic property of
+# (image, kernel line), not a load reading - the tight band is
+# the row's own point.
+#
 # The band is +-4, not +-0: a single reading is exact, but the
 # same LINE may breathe a couple of instructions across its
 # point releases (the verifier's own processing state walks the
@@ -75,25 +87,28 @@ from sm_tap import _bpf_obj_get, _PROG_PIN  # noqa: E402
 # same verifier). A drift WORTH naming moves past the band; the
 # band's width is the row's own stated judgment, named here.
 _DRIFT_TABLE: dict[str, int] = {
-    # 7.0.0-1018-aws (the runner) and 7.0.0-44 (the archive head
-    # leg): the Z2 day-one reading, 65 processed instructions.
-    "7.0": 65,
-    # 6.6.162 (the floor's own seat, mainline): 70.
-    "6.6": 70,
-    # 6.8.0-155 (the noble LTS span leg): 70.
-    "6.8": 70,
-    # 7.4.0-070400-generic (the current mainline witness leg,
-    # night-masterzen-1): the line's first run's forcing-row
-    # reading, 2026-12-22 — the same 65 the 7.0 line carries: the
-    # verifier's walk held across the 7.0-to-7.4 point releases.
-    "7.4": 65,
+    # 7.0.0-1020-azure (the runner) and 7.0.0-44 (the archive head
+    # leg): the 50-key image's own reading (2026-12-23), 107
+    # processed instructions - the Z2 day-one reading was 65 on
+    # the pre-domain image.
+    "7.0": 107,
+    # 6.6.162 (the floor's own seat, mainline): the 50-key image's
+    # reading (2026-12-23), 114.
+    "6.6": 114,
+    # 6.8.0-155 (the noble LTS span leg): the 50-key image's
+    # reading (2026-12-23), 114.
+    "6.8": 114,
+    # 7.4.0-070400-generic (the current mainline witness leg):
+    # the 50-key image's reading (2026-12-23), 107 — the 7.x
+    # verifier family walks the image for the same count the 7.0
+    # line carries.
+    "7.4": 107,
     # 6.12.117+deb13-rt-amd64 (the PREEMPT_RT witness leg,
-    # night-frontier-Z10 row B): the line's first run's published
-    # reading (the forcing row's own number, 2026-12-22 — the
-    # Debian RT verifier walks the same image for 70, exactly the
-    # 6.6/6.8 LTS legs' cost: the RT scheduler changes the
-    # latency physics, never the verifier's walk).
-    "6.12-rt": 70,
+    # night-frontier-Z10 row B): the 50-key image's reading
+    # (2026-12-23), 114 — the RT scheduler changes the latency
+    # physics, never the verifier's walk (the 6.6/6.8 LTS legs'
+    # cost).
+    "6.12-rt": 114,
 }
 
 # The band half-width around each pin (see the table's comment).
