@@ -542,8 +542,8 @@ pub fn window_surface(
     }
     color_cells.push(cell("type", SheetAction::OpenHex));
     color_cells.push(SheetCell {
-        rect: (0, 0, cell_w("remove-color"), SHEET_ROW_H),
-        word: "remove-color".to_string(),
+        rect: (0, 0, cell_w("remove-colors"), SHEET_ROW_H),
+        word: "remove-colors".to_string(),
         fill: None,
         dimmed: view.colors.len() <= 1,
         tone: None,
@@ -559,7 +559,7 @@ pub fn window_surface(
         (ZxqStyle::Circle, "circle"),
         (ZxqStyle::Orion, "orion"),
         (ZxqStyle::Rounded, "rounded-square"),
-        (ZxqStyle::Cut, "cut-corner-square cyber-45-degre"),
+        (ZxqStyle::Cut, "cut-corner-squareCyber45deg"),
         (ZxqStyle::Box, "box"),
     ];
     let style_cells: Vec<SheetCell> = style_names
@@ -630,7 +630,7 @@ pub fn window_surface(
     // The canvas row's label names the LIVE output (the machine's
     // own truth, read from the compositor — never a stored guess).
     lines.push(Line::Label(format!(
-        "canvas-screen: {}x{}",
+        "canvas-screen-autodetect: {}x{}",
         view.live.0, view.live.1
     )));
     // The canvas presets: the default plus the owner's adopted
@@ -686,8 +686,17 @@ pub fn window_surface(
     // stands at the canvas's CENTER — an odd panel would sit a
     // half-pixel left of it on every even canvas).
     let panel_w = panel_w + (panel_w & 1);
-    // The height rides the same even law.
-    let panel_h = SHEET_PANEL_FLOOR_H + (SHEET_PANEL_FLOOR_H & 1);
+    // The height rides the same even law. night-cybergym-5, the
+    // owner's height-only resize: the panel's height is the view's
+    // own override when the owner has dragged the bottom grip —
+    // clamped to the band — else the phone-screen floor. The WIDTH
+    // is never resizable (the fixed-frame law); the content scrolls
+    // whatever the height.
+    let panel_h_base = view
+        .panel_height
+        .unwrap_or(SHEET_PANEL_FLOOR_H)
+        .clamp(SHEET_PANEL_MIN_H, SHEET_PANEL_MAX_H);
+    let panel_h = panel_h_base + (panel_h_base & 1);
 
     // The ORIGIN is the caller's law (night-cybergym-3, the
     // drag-by-header ask): the parked place from the config, else
@@ -838,15 +847,6 @@ pub fn window_origin(
     parked
         .map(clamp)
         .unwrap_or_else(|| clamp(((width - panel_w) / 2, (height - panel_h) / 2)))
-}
-
-/// The grip's own dashes word (the owner's "----------"): as many
-/// as the content floor carries, one glyph-column of gap between
-/// them — the paint centers it like any word.
-pub fn grip_word(content_w: i32, scale: i32) -> String {
-    let per_dash = 6 * scale; // one glyph plus its gap column
-    let dashes = (content_w / per_dash).max(3) as usize;
-    "-".repeat(dashes)
 }
 
 /// The centered build (the tests' seam and the first-open's shape
@@ -1188,15 +1188,15 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
     );
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
     // The grip (night-cybergym-3, the drag-by-header law): the
-    // dashes strip the owner drew ("----------"), painted grey.
-    // night-cybergym-4, the SOLID law (the owner's report: "di
-    // headernya '--------' backgroundnya grey tapi transparent jadi
-    // ngak enak dilihat ngak solid"): the grip rides FULL opacity —
-    // a handle reads as furniture, and furniture is solid, never a
-    // translucent wash over the panel.
+    // owner's header strip. night-cybergym-4's SOLID law holds (a
+    // handle reads as furniture, and furniture is solid, never a
+    // translucent wash); night-cybergym-5's revision retired the
+    // dashes word (the owner's ask: "hilangkan header atas pada
+    // '------' ganti ke simple two 'Q' aja") — a Q glyph rides each
+    // corner of the strip, the handle's own face. The whole row
+    // stays the drag handle: press it anywhere to move the window.
     {
         let (gx, gy, gw, gh) = grip;
-        let word = grip_word(gw, 2);
         let mut grip_style = *style;
         grip_style.gradient_start = WINDOW_BORDER_GREY;
         grip_style.gradient_end = WINDOW_BORDER_GREY;
@@ -1205,11 +1205,33 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
             width,
             height,
             (gx, gy, gw, gh),
-            &word,
+            "",
             2,
             style.opacity,
             &grip_style,
             6.0,
+        );
+        let q_scale = pill_scale + 1;
+        let qw = 6 * q_scale;
+        paint_word(
+            pixels,
+            width,
+            height,
+            (gx, gy, qw, gh),
+            "Q",
+            q_scale,
+            style.opacity,
+            None,
+        );
+        paint_word(
+            pixels,
+            width,
+            height,
+            (gx + gw - qw, gy, qw, gh),
+            "Q",
+            q_scale,
+            style.opacity,
+            None,
         );
     }
     // The labels: plain text, the letter's own ink, riding the
@@ -1382,6 +1404,33 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
                 LETTER_INK, cell_clip,
             );
         }
+    }
+    // The height-resize handle (night-cybergym-5, the owner's
+    // "resize height doang" ask): a short grey bar centered in the
+    // panel's bottom pad — the affordance the eye reads, the hit
+    // zone the whole bottom strip carries. The width never resizes
+    // (the fixed-frame law); the bar paints the border's own grey,
+    // solid, the furniture law the grip rides.
+    {
+        let (bx, by, bw, bh) = panel;
+        let bar_w = 120;
+        let bar_h = 4;
+        let bar_x = bx + (bw - bar_w) / 2;
+        let bar_y = by + bh - SHEET_PAD + 3;
+        let mut bar_style = *style;
+        bar_style.gradient_start = WINDOW_BORDER_GREY;
+        bar_style.gradient_end = WINDOW_BORDER_GREY;
+        paint_word_box(
+            pixels,
+            width,
+            height,
+            (bar_x, bar_y, bar_w, bar_h),
+            "",
+            2,
+            style.opacity,
+            &bar_style,
+            2.0,
+        );
     }
 }
 
@@ -2009,6 +2058,12 @@ pub struct WindowView {
     /// The LIVE output size (the canvas-screen row's own value —
     /// the machine's truth, read from the compositor).
     pub live: (i32, i32),
+    /// The panel's height override (night-cybergym-5, the owner's
+    /// height-only resize): Some while the owner has dragged the
+    /// bottom grip — clamped to the MIN..=MAX band by the surface
+    /// build — else None (the phone-screen floor). The width is
+    /// never overridable (the fixed-frame law).
+    pub panel_height: Option<i32>,
 }
 
 /// The window panel's row height, px (night-masterzen-4: 26 — the
@@ -2029,12 +2084,23 @@ pub const SHEET_SWATCH_W: i32 = 30;
 /// panel to 554). FIXED: no row and no wrap may ever widen it —
 /// the cells wrap, the frame stays.
 pub const SHEET_CONTENT_FLOOR_W: i32 = 553 - 2 * SHEET_PAD;
-/// The window panel's FIXED height, px (night-cybergym-4, the
+/// The window panel's FLOOR height, px (night-cybergym-4, the
 /// owner's iPhone-screen law: the height HALVED from the
-/// cybergym-3 1060). FIXED: content longer than the frame
-/// SCROLLS (the viewport between the header and the footer), it
-/// never grows the window.
+/// cybergym-3 1060). The default; night-cybergym-5's height-only
+/// resize lets the owner drag the bottom grip inside the
+/// [`SHEET_PANEL_MIN_H`]..=[`SHEET_PANEL_MAX_H`] band — content
+/// longer than the frame SCROLLS (the viewport between the header
+/// and the footer), it never grows the window on its own.
 pub const SHEET_PANEL_FLOOR_H: i32 = 530;
+/// The height-resize band's floor (night-cybergym-5, the owner's
+/// "resize height doang" ask): the header plus the footer plus a
+/// two-row viewport — a phone screen folded nearly shut, but never
+/// past its own chrome.
+pub const SHEET_PANEL_MIN_H: i32 = 240;
+/// The height-resize band's ceiling: a tall phone screen; the
+/// content still scrolls inside whatever the height (a bub-50
+/// estate outgrows any panel — the scroll law owns it).
+pub const SHEET_PANEL_MAX_H: i32 = 900;
 /// The frame's FIXED header rows (night-cybergym-4, the scroll
 /// law): the drag grip + the owner's three banner lines — the
 /// window's own chrome, never scrolled.
@@ -2492,9 +2558,10 @@ pub struct WindowCarry {
 /// press on the window's own body — not a cell, not the grip — held
 /// and moved. The content follows the finger (drag down walks the
 /// viewport up, the phone-screen touch-scroll law); an UNMOVED
-/// release is the modal's own click (the window resolves, the same
-/// law every off-cell press always carried). The same
-/// click-versus-drag verdict shape the console carry rides.
+/// release is the desktop's own click, swallowed (night-cybergym-5,
+/// the owner's only-button law: nothing outside the window's own
+/// verbs ever closes it). The same click-versus-drag verdict shape
+/// the console carry rides.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ScrollCarry {
     /// The press's Y (the scroll's own zero).
@@ -2504,6 +2571,20 @@ pub struct ScrollCarry {
     /// True once the pointer left the click floor (a scroll, not a
     /// click — the release keeps the window open).
     pub dragging: bool,
+}
+
+/// The window's height-only resize carry (night-cybergym-5, the
+/// owner's "resize height doang" law): a press on the panel's
+/// bottom-edge grip, held and moved. The panel's bottom edge
+/// follows the finger (the top edge stays — the origin never
+/// moves); the release settles the height where the finger left it.
+/// The width is never part of the gesture (the fixed-frame law).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ResizeCarry {
+    /// The press's Y (the height's own zero).
+    pub press_y: f64,
+    /// The panel height at the press (the resize's origin).
+    pub start_h: i32,
 }
 
 /// True once the pointer left the press point's neighborhood — the
@@ -3328,9 +3409,21 @@ struct SceneState {
     /// The panel-drag scroll carry (night-cybergym-4): a press on
     /// the panel's own body (not a cell, not the grip) — see
     /// [`ScrollCarry`]. The click-versus-drag verdict rides the
-    /// release (an unmoved press resolves the modal; a moved one
-    /// scrolled).
+    /// release (a moved one scrolled; an unmoved one is the desktop's
+    /// own click, swallowed — night-cybergym-5 retired the resolve:
+    /// only the window's own verbs close it).
     scroll_carry: Option<ScrollCarry>,
+    /// The window's height-only resize carry (night-cybergym-5): a
+    /// press on the panel's bottom-edge grip — see
+    /// [`ResizeCarry`]. The width is never resizable (the
+    /// fixed-frame law); the release settles the height where the
+    /// finger left it (session-only — the park, not the height,
+    /// persists).
+    resize_carry: Option<ResizeCarry>,
+    /// The window's live height override (night-cybergym-5): Some
+    /// once the owner has dragged the bottom grip; the surface
+    /// build clamps it to the MIN..=MAX band every frame.
+    window_height: Option<i32>,
     /// The parked window's config write, queued for the player
     /// exactly like a console drop.
     window_drop: Option<(i32, i32)>,
@@ -3884,6 +3977,7 @@ impl SceneState {
             canvases: self.settings.canvases.clone(),
             canvas: self.settings.canvas,
             live: (self.width, self.height),
+            panel_height: self.window_height,
         }
     }
 
@@ -3989,17 +4083,59 @@ impl SceneState {
         }
     }
 
-    /// The scroll carry's settle (night-cybergym-4): the release
-    /// decides — an UNMOVED press is the modal's own click (the
-    /// window resolves, the law every off-cell press always
-    /// carried); a MOVED one scrolled and the window stays open
-    /// with the content where the finger left it.
+    /// The scroll carry's settle (night-cybergym-4; night-cybergym-5,
+    /// the owner's only-button law): the release decides — a MOVED
+    /// one scrolled and the window stays open with the content where
+    /// the finger left it; an UNMOVED press is the desktop's own
+    /// click, SWALLOWED (nothing outside the window's own verbs —
+    /// close, the doors, save, turn-off — ever closes it; the
+    /// off-cell resolve the old law carried is retired).
     fn settle_scroll(&mut self) {
-        let moved = self.scroll_carry.is_some_and(|carry| carry.dragging);
         self.scroll_carry = None;
-        if !moved {
-            self.menu = MenuState::Closed;
+        if self.apply_input_region().is_err() {
+            self.closed = true;
         }
+        if self.repaint().is_err() {
+            self.closed = true;
+        }
+    }
+
+    /// The resize carry's follow (night-cybergym-5, the owner's
+    /// "resize height doang" law): the panel's bottom edge follows
+    /// the finger — the height is the press's height plus the drag's
+    /// dy, clamped to the band AND the output (a panel taller than
+    /// the screen it lives on is not a shape the law allows). The
+    /// origin never moves (the top edge is the anchor); the scroll
+    /// re-clamps as the viewport grows and shrinks. The pace law
+    /// rides the same clock the window drag does.
+    fn resize_follow(&mut self) {
+        let Some(carry) = self.resize_carry else {
+            return;
+        };
+        let Some((_px, py)) = self.pointer else {
+            return;
+        };
+        let dy = py - carry.press_y;
+        let max_on_output = (self.height - 24).max(SHEET_PANEL_MIN_H);
+        let ceiling = SHEET_PANEL_MAX_H.min(max_on_output);
+        let h = (carry.start_h + dy as i32).clamp(SHEET_PANEL_MIN_H, ceiling);
+        self.window_height = Some(h);
+        self.window_clamp_scroll();
+        self.window_pending = true;
+        let paced = self
+            .window_last_paint
+            .is_none_or(|at| at.elapsed() >= WINDOW_DRAG_PACE);
+        if paced {
+            self.window_drag_paint();
+        }
+    }
+
+    /// The resize carry's settle (night-cybergym-5): the height
+    /// stands where the finger left it — session-only (the config
+    /// writes the park, never the height; a fresh open rides the
+    /// floor).
+    fn settle_resize(&mut self) {
+        self.resize_carry = None;
         if self.apply_input_region().is_err() {
             self.closed = true;
         }
@@ -4225,6 +4361,8 @@ impl SceneState {
             window_last_paint: None,
             window_scroll: 0,
             scroll_carry: None,
+            resize_carry: None,
+            window_height: None,
             window_from_config: config.window,
             window_carry: None,
             window_drop: None,
@@ -4354,6 +4492,7 @@ impl SceneState {
                     canvases: self.settings.canvases.clone(),
                     canvas: self.settings.canvas,
                     live: (self.width, self.height),
+                    panel_height: self.window_height,
                 }),
             };
             render_scene(
@@ -4704,6 +4843,8 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                     state.console_follow();
                 } else if state.window_carry.is_some() {
                     state.window_follow();
+                } else if state.resize_carry.is_some() {
+                    state.resize_follow();
                 } else if state.scroll_carry.is_some() {
                     state.scroll_follow();
                 }
@@ -4714,11 +4855,14 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
             // events, one repaint at the batch's end) flushes its
             // final position on the Frame, so the window lands where
             // the cursor IS, not where it was three motions ago. The
-            // scroll carry rides the same flush (the content lands
-            // where the finger left it).
+            // scroll carry and the height resize ride the same flush
+            // (the content lands where the finger left it; the bottom
+            // edge where the finger left it).
             wl_pointer::Event::Frame => {
                 if state.window_pending
-                    && (state.window_carry.is_some() || state.scroll_carry.is_some())
+                    && (state.window_carry.is_some()
+                        || state.scroll_carry.is_some()
+                        || state.resize_carry.is_some())
                 {
                     state.window_drag_paint();
                 }
@@ -4802,18 +4946,22 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                     ) && state.menu == MenuState::Window
                         && (state.window_carry.is_some()
                             || state.window_press.is_some()
-                            || state.scroll_carry.is_some())
+                            || state.scroll_carry.is_some()
+                            || state.resize_carry.is_some())
                     {
                         // The release settles the drag or restores the
                         // pressed cell (the window stays open — the
                         // grip is a handle, the cell already acted on
                         // the press). The scroll carry's release rides
-                        // the same arm: an unmoved press is the modal's
-                        // own click (the window resolves), a moved one
-                        // scrolled and the window stays where the
-                        // content landed.
+                        // the same arm: a moved one scrolled and the
+                        // window stays where the content landed; an
+                        // unmoved one is a swallowed click (the
+                        // only-button law). The resize carry's release
+                        // settles the height where the finger left it.
                         if state.window_carry.is_some() {
                             state.settle_window();
+                        } else if state.resize_carry.is_some() {
+                            state.settle_resize();
                         } else if state.scroll_carry.is_some() {
                             state.settle_scroll();
                         } else {
@@ -5001,18 +5149,43 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                 // leaks into the next open.
                             }
                             None => {
+                                // night-cybergym-5, the height-only
+                                // resize: a press on the panel's
+                                // bottom-edge strip (the last pad's
+                                // own band, below the pinned footer)
+                                // starts the RESIZE CARRY — the
+                                // bottom edge follows the finger, the
+                                // width never moves (the fixed-frame
+                                // law). Checked BEFORE the body's
+                                // scroll lane: the strip is inside
+                                // the panel, and a resize is never a
+                                // scroll.
+                                let strip_top = panel.1 + panel.3 - SHEET_PAD;
+                                if in_rect(px, py, panel) && py >= strip_top {
+                                    state.resize_carry = Some(ResizeCarry {
+                                        press_y: sy,
+                                        start_h: panel.3,
+                                    });
+                                    state.chrome_changed();
+                                    return;
+                                }
                                 // night-cybergym-4, the frame law: a
                                 // press on the panel's own BODY (not a
                                 // cell, not the grip) starts the SCROLL
                                 // CARRY — the touch-scroll lane. The
-                                // release decides: an UNMOVED press is
-                                // the modal's own click (the window
-                                // resolves, the law every off-cell
-                                // press always carried); a MOVED one
-                                // scrolled and the window stays. A
-                                // press OUTSIDE the panel resolves the
-                                // modal immediately (the modal's law:
-                                // every click resolves it).
+                                // release decides: a MOVED one
+                                // scrolled; an UNMOVED press is the
+                                // desktop's own click, SWALLOWED.
+                                // night-cybergym-5, the owner's
+                                // only-button law ("kalo gue click di
+                                // luar boxnya atau didalam boxnya
+                                // misal bukan click button dia auto
+                                // close sendiri harusnya jangan"):
+                                // a press OUTSIDE the panel is
+                                // swallowed the same way — the window
+                                // resolves ONLY on its own verbs (the
+                                // close row, the doors, save-setup,
+                                // turn-off), never on a stray click.
                                 if in_rect(px, py, panel) {
                                     state.scroll_carry = Some(ScrollCarry {
                                         press_y: sy,
@@ -5020,10 +5193,13 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                         dragging: false,
                                     });
                                     state.chrome_changed();
-                                } else {
-                                    state.menu = MenuState::Closed;
-                                    state.chrome_changed();
                                 }
+                                // The outside press: consumed by the
+                                // window's modality (the input region
+                                // is the whole output while it stands)
+                                // and otherwise ignored — the modal's
+                                // price, one click, without the close
+                                // the old law stole.
                             }
                         }
                     }
@@ -5240,7 +5416,8 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 if state.carry.is_none()
                     && state.console_carry.is_none()
                     && state.window_carry.is_none()
-                    && state.scroll_carry.is_none() =>
+                    && state.scroll_carry.is_none()
+                    && state.resize_carry.is_none() =>
             {
                 state.pointer = None;
             }
@@ -5442,6 +5619,7 @@ pub(crate) mod testkit {
             canvases: vec![crate::settings::DEFAULT_CANVAS],
             canvas: crate::settings::DEFAULT_CANVAS,
             live: (1920, 1200),
+            panel_height: None,
         }
     }
 

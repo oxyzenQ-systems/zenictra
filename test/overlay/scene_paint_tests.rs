@@ -758,6 +758,9 @@ fn the_grip_paints_solid_grey_never_a_translucent_wash() {
     // ngak solid" — the grip used to ride 0.7 alpha, a translucent
     // grey wash over the panel. The solid law: the handle paints
     // the FULL-opacity grey (the border's own color), solid.
+    // night-cybergym-5: the dashes word retired — the strip's face
+    // is a Q glyph at each corner now, so the sample rides the
+    // strip's own middle (clear of both glyphs — the bare fill).
     let (mut pixels, w, h) = canvas();
     let s = style();
     let view = window_view();
@@ -766,11 +769,11 @@ fn the_grip_paints_solid_grey_never_a_translucent_wash() {
     let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
     chrome.window_origin = (px, py);
     render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
-    let (gx, gy, _gw, _gh) = grip;
-    // (gx+8, gy+4): inside the rounded box (radius 6), above the
-    // dashes word's own rows (the word centers vertically, rows
-    // 6..20 of the 26-px row) — the handle's bare fill.
-    let sample = pixels[((gy + 4) * w + gx + 8) as usize];
+    let (gx, gy, gw, _gh) = grip;
+    // The strip's middle: inside the rounded box (radius 6), above
+    // and between the corner Q glyphs (18 px each at the ends) —
+    // the handle's bare fill.
+    let sample = pixels[((gy + 4) * w + gx + gw / 2) as usize];
     assert_eq!(
         sample,
         premultiplied(WINDOW_BORDER_GREY, s.opacity),

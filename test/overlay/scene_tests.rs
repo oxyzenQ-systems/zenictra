@@ -363,7 +363,7 @@ fn the_window_centers_on_the_canvas() {
     assert!(words.contains(&"bubble-keys: 4/50"));
     assert!(words.contains(&"size: 48"));
     assert!(words.contains(&"fade: 1.0"));
-    assert!(words.contains(&"canvas-screen: 1920x1200"));
+    assert!(words.contains(&"canvas-screen-autodetect: 1920x1200"));
     assert!(words.contains(&"session: zenictra"));
 }
 
@@ -387,14 +387,14 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert!(has("del-session"));
     // [advanced]
     assert!(has("type"));
-    assert!(has("remove-color"));
+    assert!(has("remove-colors"));
     for style_word in [
         "hexagon [active]",
         "octagon",
         "circle",
         "orion",
         "rounded-square",
-        "cut-corner-square cyber-45-degre",
+        "cut-corner-squareCyber45deg",
         "box",
     ] {
         assert!(has(style_word), "the style cell '{style_word}'");
@@ -437,7 +437,7 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert_eq!(action_of("add-session"), Some(SheetAction::AddSession));
     assert_eq!(action_of("del-session"), Some(SheetAction::DelSession));
     assert_eq!(action_of("type"), Some(SheetAction::OpenHex));
-    assert_eq!(action_of("remove-color"), Some(SheetAction::DropColor));
+    assert_eq!(action_of("remove-colors"), Some(SheetAction::DropColor));
     assert_eq!(
         action_of("orion"),
         Some(SheetAction::SetStyle(crate::settings::ZxqStyle::Orion))
@@ -462,7 +462,7 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert!(
         !cells
             .iter()
-            .find(|c| c.word == "remove-color")
+            .find(|c| c.word == "remove-colors")
             .unwrap()
             .dimmed,
         "two saved slots: the remove answers"
@@ -814,7 +814,7 @@ fn the_style_cells_carry_the_owners_seven_words() {
             "circle",
             "orion [active]",
             "rounded-square",
-            "cut-corner-square cyber-45-degre",
+            "cut-corner-squareCyber45deg",
             "box",
         ],
         "the seven styles, the owner's own display words"
@@ -894,7 +894,7 @@ fn the_color_cells_paint_their_swatches() {
     // The color lane: the saved slots as SWATCH cells (the fill is
     // the color itself, the active one carrying the [active] mark
     // as ink), the typed strip's door, and the slot-freeing
-    // remove-color with its dim law (the last slot stays).
+    // remove-colors with its dim law (the last slot stays).
     let (_, _, cells, _) = window_surface_centered(&window_view(), 1920, 1200);
     let swatches: Vec<&SheetCell> = cells.iter().filter(|c| c.fill.is_some()).collect();
     assert_eq!(swatches.len(), 2, "one cell per saved slot");
@@ -917,7 +917,7 @@ fn the_color_cells_paint_their_swatches() {
     let drop = cells
         .iter()
         .find(|c| matches!(c.action, SheetAction::DropColor))
-        .expect("the remove-color cell");
+        .expect("the remove-colors cell");
     assert!(drop.dimmed, "the last slot never drops (the dim names it)");
 }
 
@@ -976,7 +976,9 @@ fn the_canvas_cells_and_their_floor_law() {
     view.canvas = (2560, 1600);
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     assert!(
-        labels.iter().any(|(w, _)| w == "canvas-screen: 1920x1200"),
+        labels
+            .iter()
+            .any(|(w, _)| w == "canvas-screen-autodetect: 1920x1200"),
         "the label names the LIVE output, not the preset"
     );
     let canvas_words: Vec<&str> = cells
@@ -1940,7 +1942,7 @@ fn the_type_button_stays_inside_the_color_sections_window() {
     // would cross the fixed content edge wraps to the next row
     // instead, whatever the swatch count grows the row to). This
     // row pins it at the extremes: one saved color, and the full
-    // ten — the type and remove-color cells stay inside the panel
+    // ten — the type and remove-colors cells stay inside the panel
     // every time, on whichever wrap row they land.
     for slots in [1usize, 5, 10] {
         let mut view = window_view();
@@ -1952,7 +1954,7 @@ fn the_type_button_stays_inside_the_color_sections_window() {
             })
             .collect();
         let (panel, _, cells, _) = window_surface_centered(&view, 1920, 1200);
-        for word in ["type", "remove-color"] {
+        for word in ["type", "remove-colors"] {
             let cell = cells
                 .iter()
                 .find(|c| c.word == word)
@@ -2004,4 +2006,68 @@ fn the_free_slot_search_walks_the_round_robin() {
         Some(1),
         "7 % 3 = 1 — the cursor lands on 1"
     );
+}
+
+#[test]
+fn the_height_only_resize_grows_and_shrinks_the_frame_inside_its_band() {
+    // night-cybergym-5, the owner's "resize height doang" law: the
+    // panel's height follows the view's override, clamped to the
+    // MIN..=MAX band and rounded even; the WIDTH never moves (the
+    // fixed-frame law — no override, no drag, nothing resizes it).
+    let view = window_view();
+    let (floor_panel, _, _, _) = window_surface_centered(&view, 1920, 1200);
+    let mut resized = window_view();
+    for (height_override, expected) in [
+        (Some(700), 700),
+        (Some(700 + 1), 702), // the even law rounds an odd height up
+        (Some(10), SHEET_PANEL_MIN_H),
+        (Some(5_000), SHEET_PANEL_MAX_H),
+        (None, SHEET_PANEL_FLOOR_H),
+    ] {
+        resized.panel_height = height_override;
+        let (panel, _, _, _) = window_surface_centered(&resized, 1920, 1200);
+        assert_eq!(
+            panel.3, expected,
+            "the height lands clamped and even (override {height_override:?})"
+        );
+        assert_eq!(
+            panel.2, floor_panel.2,
+            "the width never resizes (override {height_override:?})"
+        );
+        assert_eq!(
+            panel.0, floor_panel.0,
+            "the top edge is the anchor — the origin never moves (override {height_override:?})"
+        );
+    }
+}
+
+#[test]
+fn the_height_resize_band_keeps_the_frame_chrome_inside() {
+    // The band's own floor: the header and the pinned footer both
+    // fit inside the panel whatever the owner's height — a phone
+    // screen folded nearly shut is still a whole window, never a
+    // torn one.
+    let mut view = window_view();
+    view.panel_height = Some(SHEET_PANEL_MIN_H);
+    let (panel, grip, cells, _) = window_surface_centered(&view, 1920, 1200);
+    let (viewport_top, viewport_bottom) = window_viewport(panel);
+    let (_gx, gy, _gw, gh) = grip;
+    assert!(
+        gy >= panel.1 && gy + gh <= panel.1 + panel.3,
+        "the grip fits the minimum height"
+    );
+    assert!(
+        viewport_top < viewport_bottom,
+        "the viewport stays a band at the minimum height"
+    );
+    let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
+    for (_index, cell) in cells.iter().enumerate().skip(footer_from) {
+        let (cx, cy, cw, ch) = cell.rect;
+        assert!(
+            cy + ch <= panel.1 + panel.3 && cy >= panel.1,
+            "the pinned footer rides inside the minimum height ({} at {cy})",
+            cell.word
+        );
+        assert!(cx + cw <= panel.0 + panel.2, "the footer keeps the width");
+    }
 }
