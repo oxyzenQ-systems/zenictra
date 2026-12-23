@@ -149,6 +149,13 @@ fn dim_ink() -> Rgb {
 /// restores it).
 pub const PRESS_SINK_PX: i32 = 2;
 
+/// The window drag's repaint pace (night-cybergym-4, the "kesetrum"
+/// fix): the coalescing's time gate — one full-scene repaint per
+/// ~16 ms while the header grip is held, the Frame event flushing
+/// the batch's final position. Compositor-independent (a seat too
+/// old for Frame events still rides the pace alone).
+const WINDOW_DRAG_PACE: std::time::Duration = std::time::Duration::from_millis(16);
+
 /// The selection ring: green. A single press on a bubble selects it
 /// (the rebind lane's target); the ring is the only indicator, so it
 /// must differ from every other ring the scene paints — the play
@@ -2912,6 +2919,13 @@ struct SceneState {
     /// The set-master window's live drag — see [`WindowCarry`]. The
     /// carry exists only while the button is held.
     window_carry: Option<WindowCarry>,
+    /// The window drag's paint coalescing (night-cybergym-4, the
+    /// "kesetrum" glitch fix): true when a motion moved the window
+    /// and the frame has not painted it yet — the Frame event (the
+    /// compositor's own batch boundary) flushes it.
+    window_pending: bool,
+    /// The last window-drag paint's instant (the pace law's clock).
+    window_last_paint: Option<std::time::Instant>,
     /// The parked window's config write, queued for the player
     /// exactly like a console drop.
     window_drop: Option<(i32, i32)>,
@@ -3422,6 +3436,19 @@ impl SceneState {
     /// while the button is held moves the window by the grab
     /// offset, clamped to the output — the same grab law a console
     /// and a carried bubble ride. The release ALWAYS parks it.
+    ///
+    /// night-cybergym-4, the "kesetrum" fix: the ORIGIN updates on
+    /// every motion (cheap state — the hit-test and the park read
+    /// the truth, never a stale frame), but the REPAINT — the full
+    /// software render of the whole scene — rides the pace law
+    /// (one per [`WINDOW_DRAG_PACE`]) and the Frame event's flush
+    /// (the compositor's own event-batch boundary). The old lane
+    /// repainted per motion: a high-rate pointer outran the
+    /// compositor's frame pacing, the commit queue backed up, and
+    /// the window hopped after the cursor in bursts — the owner's
+    /// "move-nya ngeglitch kek orang kesetrum" report. The
+    /// bubbles' own carry stays per-motion (the owner measured it
+    /// smooth — one bubble's paint is a fraction of the window's).
     fn window_follow(&mut self) {
         let Some(carry) = self.window_carry else {
             return;
@@ -3435,6 +3462,20 @@ impl SceneState {
         let y = (py as i32 - carry.offset_y)
             .clamp(margin, (self.height - carry.panel_h - margin).max(margin));
         self.window_pos = Some((x, y));
+        self.window_pending = true;
+        let paced = self
+            .window_last_paint
+            .is_none_or(|at| at.elapsed() >= WINDOW_DRAG_PACE);
+        if paced {
+            self.window_drag_paint();
+        }
+    }
+
+    /// The window drag's paint half: the coalesced flush — the
+    /// pending flag clears, the pace clock arms, the frame renders.
+    fn window_drag_paint(&mut self) {
+        self.window_pending = false;
+        self.window_last_paint = Some(std::time::Instant::now());
         if self.repaint().is_err() {
             self.closed = true;
         }
@@ -3447,6 +3488,8 @@ impl SceneState {
     fn settle_window(&mut self) {
         self.window_carry = None;
         self.window_press = None;
+        self.window_pending = false;
+        self.window_last_paint = None;
         if let Some(pos) = self.window_pos {
             self.window_drop = Some(pos);
         }
@@ -3612,6 +3655,8 @@ impl SceneState {
             // parked place, else the center — measured then); the
             // drag-by-header lane moves it from there.
             window_pos: None,
+            window_pending: false,
+            window_last_paint: None,
             window_from_config: config.window,
             window_carry: None,
             window_drop: None,
@@ -3988,6 +4033,17 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                     state.console_follow();
                 } else if state.window_carry.is_some() {
                     state.window_follow();
+                }
+            }
+            // The compositor's own batch boundary (night-cybergym-4,
+            // the "kesetrum" fix): the pointer's event group closes
+            // here — the window drag's coalesced motion (many Motion
+            // events, one repaint at the batch's end) flushes its
+            // final position on the Frame, so the window lands where
+            // the cursor IS, not where it was three motions ago.
+            wl_pointer::Event::Frame { .. } => {
+                if state.window_carry.is_some() && state.window_pending {
+                    state.window_drag_paint();
                 }
             }
             wl_pointer::Event::Button {
