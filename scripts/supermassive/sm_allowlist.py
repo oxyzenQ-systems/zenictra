@@ -181,6 +181,11 @@ _CORE: dict[str, tuple[str, ...]] = {
         # the config load + the seat connect + the gate write
         "openat", "read", "close", "fstat", "fstat64",
         "newfstatat", "statx", "lseek", "faccessat", "faccessat2",
+        # night-cybergym-3: the config-collision scan (the owner's
+        # two-toml warning) reads the config directory once on the
+        # load — the getdents64 it spends is named here, part of
+        # the closed set, not a leak.
+        "getdents64",
         # the legacy spellings the guest legs carry (stat/open/lstat
         # where the runner's table spells newfstatat/openat)
         "stat", "lstat", "open",
