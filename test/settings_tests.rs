@@ -77,6 +77,31 @@ fn the_round_trip_carries_the_hash() {
 }
 
 #[test]
+fn a_legacy_sub_floor_fade_loads_at_the_floor() {
+    // night-cybergym-4, the owner's 0.3 law: a file written under
+    // the old 10% floor (say 0.15) still verifies — its seal covers
+    // its own bytes — and LOADS AT THE FLOOR (the parse-side
+    // clamp). An old install keeps running; the next save writes
+    // the clamped value. The alternative (refusing the whole
+    // estate over one faded knob) is not the owner's law.
+    let sealed = Settings::default().to_toml();
+    let (body, _) = sealed.rsplit_once("hash = ").expect("the seal line");
+    let body = body.replace("opacity = 1.0", "opacity = 0.15");
+    let text = format!("{}hash = \"{}\"\n", body, hex(&sha512(body.as_bytes())));
+    let parsed = Settings::parse(&text, Path::new("/tmp/zen.toml"))
+        .expect("the legacy fade verifies and parses");
+    assert_eq!(
+        parsed.opacity,
+        crate::settings::OPACITY_FLOOR,
+        "the legacy 0.15 rides at the 0.3 floor"
+    );
+    // The band itself still refuses a constructed sub-floor value.
+    let mut below = parsed;
+    below.opacity = 0.2;
+    assert!(matches!(below.validate(), Err(SettingsError::Validate(_))));
+}
+
+#[test]
 fn a_tampered_byte_refuses_to_run() {
     // THE law: a byte changed above the hash line (injected content,
     // corruption, a collision attempt) makes the recomputed digest

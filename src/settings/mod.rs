@@ -56,8 +56,8 @@
 //! # The bands
 //!
 //! style: the seven shapes (hexagon the default); size 12..=64 px;
-//! opacity 0.1..=1.0 (the 10 percent floor, night-cybergym-3: an
-//! invisible scene is a hazard); engine: the three
+//! opacity 0.3..=1.0 (the 30 percent floor, night-cybergym-4: below
+//! it the scene is hard to see); engine: the three
 //! ZXQ-O2 profiles (adaptive the default); theme: the six whole-look
 //! presets (neon-purple the default, the shipped pair); color:
 //! `#rrggbb`; at
@@ -80,11 +80,15 @@ const LEGACY_FILE_NAME: &str = "zen.toml";
 /// a new color needs one removed first).
 pub const COLOR_SLOTS_MAX: usize = 10;
 
-/// The whole-scene opacity floor (night-cybergym-3, the owner's
-/// law): the fade never rides below 10 percent — a fully invisible
-/// scene is a hazard, not a feature. The fade row's minus walk and
-/// the file's opacity field both clamp and validate against this.
-pub const OPACITY_FLOOR: f64 = 0.1;
+/// The whole-scene opacity floor (night-cybergym-4, the owner's
+/// law): the fade never rides below 0.3 — below it the overlay is
+/// hard to see ("susah dilihat"), and a near-invisible scene is a
+/// hazard, not a feature. The fade row's minus walk and the file's
+/// opacity field both clamp and validate against this. A legacy
+/// file below the floor loads AT the floor (the parse-side clamp
+/// below — an old install keeps running, the next save writes the
+/// clamped value).
+pub const OPACITY_FLOOR: f64 = 0.3;
 
 /// The maximum named sessions (the owner's law).
 pub const SESSION_SLOTS_MAX: usize = 10;
@@ -462,10 +466,11 @@ pub struct Settings {
     pub style: ZxqStyle,
     /// The bubble size, 12..=64 px.
     pub size_px: i32,
-    /// The opacity, 0.1..=1.0 — the 10% floor is the owner's law
-    /// (night-cybergym-3: a fully invisible scene is a hazard, so
-    /// 0.0 is refused at parse, at validate, and at the fade row's
-    /// minus walk).
+    /// The opacity, 0.3..=1.0 — the 30% floor is the owner's law
+    /// (night-cybergym-4: below it the scene is hard to see, so 0.0
+    /// is refused at parse, at validate, and at the fade row's
+    /// minus walk — the parse clamps a legacy sub-floor value up to
+    /// the floor so an old install keeps running).
     pub opacity: f64,
     /// The ZXQ-O2 engine profile.
     pub engine: ZxqEngine,
@@ -845,8 +850,12 @@ impl Settings {
                     "opacity" => {
                         let v: f64 = value
                             .parse()
-                            .map_err(|_| err(line_no, "opacity is a number 0.1..=1.0"))?;
-                        opacity = Some(v);
+                            .map_err(|_| err(line_no, "opacity is a number 0.3..=1.0"))?;
+                        // night-cybergym-4, the parse-side clamp: a
+                        // legacy file below the 0.3 floor loads AT
+                        // the floor (an old install keeps running; the
+                        // next save writes the clamped value).
+                        opacity = Some(v.clamp(OPACITY_FLOOR, 1.0));
                     }
                     "engine" => {
                         engine = Some(ZxqEngine::parse(&value).map_err(|e| err(line_no, &e))?)
@@ -936,14 +945,16 @@ impl Settings {
                 self.size_px
             )));
         }
-        // night-cybergym-3, the owner's floor: opacity never rides
-        // below 0.1 — a fully invisible scene is a hazard (the
-        // owner cannot find or control what they cannot see). The
-        // old law allowed 0 on purpose; the owner retired it.
+        // night-cybergym-4, the owner's floor: opacity never rides
+        // below 0.3 — below it the scene is hard to see ("susah
+        // dilihat"), and a near-invisible overlay is a hazard (the
+        // owner cannot find or control what they can barely see).
+        // A legacy sub-floor value never reaches here — the parse
+        // clamps it up; a constructed one is refused.
         if !(OPACITY_FLOOR..=1.0).contains(&self.opacity) {
             return Err(SettingsError::Validate(format!(
-                "opacity {} is outside 0.1..=1.0 — the 10% floor is the owner's law \
-                 (a fully invisible scene is a hazard), past 1 is not a thing",
+                "opacity {} is outside 0.3..=1.0 — the 30% floor is the owner's law \
+                 (night-cybergym-4: below it the scene is hard to see), past 1 is not a thing",
                 self.opacity
             )));
         }

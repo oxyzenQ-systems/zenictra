@@ -30,7 +30,8 @@
 #     keyboard. An ARROW-KEYED bubble is the arrow's own button —
 #     the arrow key fires it and the arrow event is real.
 #
-# The bands: opacity 0.1..=1.0, size_px 12..=64, at most 50
+# The bands: opacity 0.3..=1.0 (the 30% floor, night-cybergym-4 —
+# below it the overlay is hard to see), size_px 12..=64, at most 50
 # bubbles, one bubble per key, coordinates are output pixels.
 # In-game, lower opacity keeps the overlay out of your eyesight.
 

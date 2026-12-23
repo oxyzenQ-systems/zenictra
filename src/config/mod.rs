@@ -115,9 +115,13 @@ pub const MIN_SIZE_PX: i32 = 12;
 /// The bubble edge-length ceiling, pixels (the owner's spec).
 pub const MAX_SIZE_PX: i32 = 64;
 
-/// The opacity floor (the owner's spec: 0.1 — never fully invisible,
-/// a bubble you cannot see is a bubble you cannot carry).
-pub const MIN_OPACITY: f64 = 0.1;
+/// The opacity floor (night-cybergym-4, the owner's spec: 0.3 —
+/// below it the overlay is hard to see). The `[global]` mirror and
+/// the `[zxq]` truth carry ONE band: this equals
+/// [`crate::settings::OPACITY_FLOOR`], and the tests pin the two
+/// against each other so they cannot drift (the keys/filter law's
+/// own discipline).
+pub const MIN_OPACITY: f64 = 0.3;
 
 /// The brand purple, hex (the default gradient start — the owner's
 /// spec).
@@ -275,7 +279,7 @@ impl fmt::Display for BubbleInject {
 /// The `[global]` table — the look every bubble shares.
 #[derive(Debug, Clone, PartialEq)]
 pub struct GlobalStyle {
-    /// The whole-bubble alpha, 0.1..=1.0 (see [`MIN_OPACITY`]).
+    /// The whole-bubble alpha, 0.3..=1.0 (see [`MIN_OPACITY`]).
     pub opacity: f64,
     /// The gradient's top color (the brand purple by default).
     pub gradient_start: Rgb,

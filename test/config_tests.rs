@@ -355,9 +355,18 @@ fn opacity_out_of_band_refuses() {
 
 #[test]
 fn opacity_floor_is_inclusive() {
-    let config = Config::parse("[global]\nopacity = 0.1\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n")
-        .expect("0.1 is legal");
-    assert_eq!(config.global.opacity, 0.1);
+    // night-cybergym-4: the floor rose to 0.3 (the owner's law —
+    // below it the overlay is hard to see); the parse still accepts
+    // the byte (the mirror is a seed lane), the VALIDATE band
+    // refuses what the floor now names.
+    let config = Config::parse("[global]\nopacity = 0.3\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n")
+        .expect("0.3 is legal");
+    assert_eq!(config.global.opacity, 0.3);
+    let legacy = Config::parse("[global]\nopacity = 0.1\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n");
+    assert!(
+        legacy.and_then(|c| c.validate()).is_err(),
+        "0.1 is now below the owner's floor"
+    );
 }
 
 #[test]
@@ -1019,4 +1028,17 @@ fn the_stray_toml_scan_names_every_collision_but_the_chosen_one() {
     let missing = dir.join("no-such-dir");
     assert!(stray_tomls_in(Some(&missing), Some(chosen)).is_empty());
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_global_mirror_floor_equals_the_zxq_truth_floor() {
+    // night-cybergym-4: the `[global]` mirror and the `[zxq]` truth
+    // carry ONE fade band — the two floors are pinned against each
+    // other so they cannot drift (the keys/filter law's own
+    // discipline, now the fade's too).
+    assert_eq!(
+        crate::config::MIN_OPACITY,
+        crate::settings::OPACITY_FLOOR,
+        "one knob, one floor — the mirror and the truth must agree"
+    );
 }

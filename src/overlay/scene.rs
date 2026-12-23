@@ -148,7 +148,8 @@ pub struct SceneStyle {
     pub gradient_start: Rgb,
     /// The gradient's bottom color (the grey).
     pub gradient_end: Rgb,
-    /// The whole-scene alpha, 0.1..=1.0.
+    /// The whole-scene alpha, 0.3..=1.0 (the 30% floor,
+    /// night-cybergym-4).
     pub opacity: f64,
     /// The bubble edge length, 12..=64 pixels.
     pub size: i32,
@@ -1524,7 +1525,8 @@ pub enum SheetAction {
     SetStyle(crate::settings::ZxqStyle),
     /// Step the size, ±4 px (12..=64).
     SizeStep(i32),
-    /// Step the fade, ±0.1 (0.0..=1.0).
+    /// Step the fade, ±0.1 — clamped to the owner's 0.3..=1.0 band
+    /// (night-cybergym-4: below 0.3 the scene is hard to see).
     FadeStep(f64),
     /// Apply a saved color, realtime.
     SetColor(Rgb),
@@ -1587,7 +1589,7 @@ pub struct WindowView {
     pub style: crate::settings::ZxqStyle,
     /// The live size, 12..=64 px.
     pub size_px: i32,
-    /// The live fade, 0.0..=1.0.
+    /// The live fade, 0.3..=1.0 (the 30% floor, night-cybergym-4).
     pub opacity: f64,
     /// The active engine profile (the scheduler-engine row's live
     /// value).
