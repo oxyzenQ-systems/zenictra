@@ -144,6 +144,24 @@ fn the_lift_all_frame_resets_every_slot_in_one_report() {
     let worst = lift_all_events(26, true);
     assert_eq!(worst.len(), 26 * 2 + 1);
     assert!(worst.len() < crate::inject::MAX_FRAME_EVENTS);
+    // night-cybergym-5, the realtime slot law: the device now arms
+    // the DOMAIN's ceiling (50), so the anti-tornado lift must hold
+    // its one-report law at the law's own worst case — every slot
+    // the config lane could ever park walks one frame, and the
+    // writer's buffer law must cover it (the 64-event law of the
+    // retired 26-letter domain would have torn right here).
+    let ceiling = lift_all_events(crate::keys::DOMAIN_SIZE, true);
+    assert_eq!(
+        ceiling.len(),
+        crate::keys::DOMAIN_SIZE * 2 + 1,
+        "the lift-all covers every armed slot"
+    );
+    assert!(
+        ceiling.len() < crate::inject::MAX_FRAME_EVENTS,
+        "the 50-slot lift-all stays inside the writer's buffer law ({} >= {})",
+        ceiling.len(),
+        crate::inject::MAX_FRAME_EVENTS
+    );
 }
 
 #[test]

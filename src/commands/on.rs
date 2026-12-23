@@ -199,7 +199,8 @@ pub fn run() -> i32 {
     // each — the canvas, the touch lane's law, the play-mode law,
     // the console's parking law. Same facts, readable at a glance.
     println!(
-        "zenictra: scene live — {}x{} canvas, multitouch (one slot per bubble)",
+        "zenictra: scene live — {}x{} canvas, multitouch (50 slots — the law's ceiling, \
+         live adds ride free)",
         scene.width(),
         scene.height()
     );
@@ -228,14 +229,23 @@ pub fn run() -> i32 {
     // 5b. The virtual touchscreen: zenictra-v3S's touch lane (one
     //     multitouch slot per bubble), opened BEFORE the gate flips
     //     for the same fail-before-start law — a player that cannot
-    //     touch never opens the gate. The slots are the config's
-    //     bubbles one each, the axes span the same canvas, and the
+    //     touch never opens the gate. night-cybergym-5, the realtime
+    //     slot law: the device arms the LAW's ceiling
+    //     ([`crate::keys::DOMAIN_SIZE`] = 50), not the boot-time
+    //     bubble count — a bubble added by the set-master mid-session
+    //     (the 7th, the 8th) lands on its own slot the very keydown,
+    //     no off/on reload. The old lane sized the device to the
+    //     bubble count at `on` time, so every live add pushed its
+    //     slot past the device's declared band ("slot 7 is outside
+    //     0..=5") — the multitouch limit the owner measured on the
+    //     browser test page was this sizing bug, not a kernel, KDE,
+    //     or hardware limit. The axes span the same canvas, and the
     //     grant is the pointer's own (one `/dev/uinput` node, one
     //     group, two devices).
     let touch = match MultiTouch::create(
         scene.width().saturating_sub(1),
         scene.height().saturating_sub(1),
-        config.bubbles.len(),
+        crate::keys::DOMAIN_SIZE,
     ) {
         Ok(touch) => touch,
         Err(e) => {

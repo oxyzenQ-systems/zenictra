@@ -50,11 +50,18 @@
 //! Slot `i` is bubble `i` — the bubble's ORDER in the config is its
 //! touch identity for the session (a rebind swaps letters in place
 //! and a carry keeps the position, so the order never moves while
-//! the player lives). The slot count is the bubble count at `on`
-//! time: the letters cap at 26, and every consumer above the kernel
-//! (Android's InputReader among them) has its own pointer ceiling —
-//! what it does with touches beyond that ceiling is its law, not
-//! this lane's; the wire stays honest regardless.
+//! the player lives). night-cybergym-5, the realtime slot law: the
+//! device arms the DOMAIN's ceiling (50 slots,
+//! [`crate::keys::DOMAIN_SIZE`]) at `on` time, NOT the boot-time
+//! bubble count — a bubble the set-master adds mid-session owns its
+//! slot on the very keydown, and the realtime principle holds
+//! (no off/on reload to touch a live add; the old count-sized band
+//! refused exactly there: "slot 7 is outside 0..=5"). The config
+//! lane caps the list at the same 50, so the wire and the law
+//! cannot drift; every consumer above the kernel (Android's
+//! InputReader among them) has its own pointer ceiling — what it
+//! does with touches beyond that ceiling is its law, not this
+//! lane's; the wire stays honest regardless.
 //!
 //! ## The access contract
 //!
@@ -117,8 +124,10 @@ pub enum TouchError {
         max_y: i32,
     },
     /// A slot outside the device's slot count was handed over — the
-    /// bubble list and the device have drifted apart, a session bug
-    /// refused here so the wire never misroutes a touch.
+    /// bubble list has outgrown the armed band, a session bug refused
+    /// here so the wire never misroutes a touch (with the 50-slot
+    /// realtime law armed, only a list past its own ceiling can reach
+    /// it — the config lane refuses that first).
     SlotOutOfRange { slot: usize, slots: usize },
 }
 
@@ -258,17 +267,17 @@ pub struct MultiTouch {
 
 impl MultiTouch {
     /// Create the kernel device: a protocol-B multitouch touchscreen
-    /// with `slots` touch slots (one per bubble), the position axes
-    /// spanning the session's output, and BTN_TOUCH — nothing else.
-    /// The slot count is the config's bubble count at `on` time
-    /// (the slot law above); the config lane refuses an empty bubble
-    /// list before this, so zero slots here is a caller's bug the
-    /// refusal names.
+    /// with `slots` touch slots, the position axes spanning the
+    /// session's output, and BTN_TOUCH — nothing else. The slot count
+    /// is the CALLER's law: `on` arms the domain ceiling (50, the
+    /// realtime slot law above — live adds stay in-band), so a count
+    /// smaller than the live list is a caller's bug the bounds guard
+    /// below names; zero slots is refused here outright.
     pub fn create(max_x: i32, max_y: i32, slots: usize) -> Result<Self, TouchError> {
         if slots == 0 {
             return Err(TouchError::Setup(
-                "zero slots — the touchscreen is created from the bubble list, which the \
-                 config lane refuses when empty"
+                "zero slots — the touchscreen is created from the 50-key domain's ceiling, \
+                 never an empty band"
                     .to_string(),
             ));
         }

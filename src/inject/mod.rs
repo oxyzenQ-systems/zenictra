@@ -279,9 +279,10 @@ pub(crate) fn write_setup(
 /// The largest frame any lane writes, events excluding the closing
 /// SYN_REPORT (the shared writer's buffer law): the pointer's frames
 /// are three events at most; the touchscreen's lift-all carries two
-/// events per slot plus BTN_TOUCH — 26 slots (the letter domain's
-/// ceiling) top out at 54, and the law rounds to 64.
-pub(crate) const MAX_FRAME_EVENTS: usize = 64;
+/// events per slot plus BTN_TOUCH — night-cybergym-5's realtime slot
+/// law arms the full 50-key domain ceiling, so the worst lift-all
+/// tops out at 101 events and the law rounds to 104.
+pub(crate) const MAX_FRAME_EVENTS: usize = 104;
 
 /// Write one event frame: the events plus one SYN_REPORT closing the
 /// frame, on the created device's fd.
