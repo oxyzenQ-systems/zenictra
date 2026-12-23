@@ -1292,3 +1292,38 @@ fn the_window_size_never_moves_with_the_active_marker() {
         "the copyright line is a label"
     );
 }
+
+#[test]
+fn the_add_custom_cell_dims_when_the_live_size_already_rides_active() {
+    // night-cybergym-3, the owner's "sentuh nothing" report: the
+    // add-custom button silently refused whenever the LIVE output
+    // size was already a preset (the default 1920x1200 IS a common
+    // screen). The honest fix: an existing preset ACTIVATES on
+    // adopt, and the cell paints dimmed black exactly when the live
+    // size is the ACTIVE preset (nothing to adopt). This row pins
+    // the dim law's truth on the pure surface: the default view
+    // (live 1920x1200, canvas 1920x1200) dims it; a canvas that is
+    // not the live size lights it.
+    let mut view = window_view();
+    let (_, cells, _) = window_surface(&view, 1920, 1200);
+    let add = cells
+        .iter()
+        .find(|c| c.word == "add-custom")
+        .expect("the add-custom cell rides the canvas row");
+    assert!(
+        add.dimmed,
+        "the live size already active — nothing to adopt"
+    );
+    // A canvas that is NOT the live size: the adoption is real, the
+    // cell lights.
+    view.canvas = (2560, 1440);
+    let (_, cells, _) = window_surface(&view, 1920, 1200);
+    let add = cells
+        .iter()
+        .find(|c| c.word == "add-custom")
+        .expect("the add-custom cell rides the canvas row");
+    assert!(
+        !add.dimmed,
+        "a canvas away from the live size lights the adoption"
+    );
+}

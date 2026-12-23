@@ -489,7 +489,21 @@ pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurfa
         };
         canvas_cells.push(cell(&word, SheetAction::SetCanvas(*preset)));
     }
-    canvas_cells.push(cell("add-custom", SheetAction::CanvasAdopt));
+    // add-custom adopts the LIVE size (night-cybergym-3: it
+    // activates an existing preset too — the "sentuh nothing" bug
+    // was the silent refusal on a live size the table already
+    // carried). The dim law rides it: when the live size IS the
+    // active preset there is nothing to adopt and the cell paints
+    // dimmed black (the eye sees a dead button, not a hole).
+    canvas_cells.push(SheetCell {
+        rect: (0, 0, cell_w("add-custom"), SHEET_ROW_H),
+        word: "add-custom".to_string(),
+        fill: None,
+        dimmed: view.live.0 >= 0
+            && view.live.1 >= 0
+            && view.canvas == (view.live.0.max(0) as u32, view.live.1.max(0) as u32),
+        action: SheetAction::CanvasAdopt,
+    });
     let custom_active = view.canvas != crate::settings::DEFAULT_CANVAS;
     canvas_cells.push(SheetCell {
         rect: (0, 0, cell_w("del-custom"), SHEET_ROW_H),
@@ -806,21 +820,60 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
         };
         if let Some(color) = cell.fill {
             // A swatch: the fill IS the saved color (a flat pair,
-            // the pill's gradient pinned at the slot's own value);
-            // the active slot carries its mark as the white ink.
+            // the pill's gradient pinned at the slot's own value).
+            // night-cybergym-3, the 'ti' leak fix: the active slot
+            // used to carry "[active]" as its WORD, and the word
+            // overflows a 30 px swatch — the middle glyphs ("ti")
+            // painted over the NEXT swatch, riding along with every
+            // switch (the owner watched a two-glyph ghost in the
+            // grey slot). The mark is now an INK DOT inside the
+            // swatch's own box: nothing leaves its rect, whatever
+            // the lane carries.
             let mut swatch_style = *style;
             swatch_style.gradient_start = color;
             swatch_style.gradient_end = color;
+            let active = !cell.word.is_empty();
             paint_word_box(
                 pixels,
                 width,
                 height,
                 cell.rect,
-                &cell.word,
+                "",
                 pill_scale,
                 alpha,
                 &swatch_style,
                 8.0,
+            );
+            if active {
+                // The active mark: a white dot at the swatch's
+                // center (6 px, inside the box — the eye reads the
+                // mark, the rect keeps its own pixels).
+                let (x, y, w, h) = cell.rect;
+                let dot = 6;
+                let dx = x + (w - dot) / 2;
+                let dy = y + (h - dot) / 2;
+                for py in dy..dy + dot {
+                    for px in dx..dx + dot {
+                        if px >= 0 && py >= 0 && px < width && py < height {
+                            let index = (py * width + px) as usize;
+                            pixels[index] = premultiplied(LETTER_INK, alpha);
+                        }
+                    }
+                }
+            }
+        } else if cell.dimmed {
+            // night-cybergym-3, the owner's dim law: a cell that
+            // does not apply (no session to de-session, no custom
+            // to drop, the live canvas already the active preset)
+            // paints DIMMED BLACK — a solid dark box with dim ink,
+            // not the old alpha-transparent gradient over the scrim
+            // ("susah dilihat"). The eye sees a dead button as a
+            // button, not as a hole.
+            let mut dim_style = *style;
+            dim_style.gradient_start = BLACK;
+            dim_style.gradient_end = BLACK;
+            paint_word_box(
+                pixels, width, height, cell.rect, &cell.word, pill_scale, alpha, &dim_style, 10.0,
             );
         } else {
             paint_word_box(
@@ -2835,19 +2888,27 @@ impl SceneState {
             // Adopt the LIVE output size as a preset and make it
             // active — the machine's own truth, typed by nobody (the
             // parse bounds and the ten-slot law name their refusals
-            // by doing nothing).
+            // by doing nothing). night-cybergym-3, the owner's
+            // report ("gue sentuh nothing"): the live size is
+            // usually a preset ALREADY (the default 1920x1200 IS a
+            // common screen), and the old lane silently refused —
+            // the click looked dead. Now an existing preset
+            // ACTIVATES (the honest adoption: the truth becomes
+            // the active one), and only an out-of-band live size
+            // or a full slot table refuses — the dim law paints
+            // those before the click ever lands.
             SheetAction::CanvasAdopt => {
                 let live = (
                     u32::try_from(self.width.max(0)).unwrap_or(0),
                     u32::try_from(self.height.max(0)).unwrap_or(0),
                 );
-                if (640..=16384).contains(&live.0)
-                    && (480..=16384).contains(&live.1)
-                    && self.settings.canvases.len() < crate::settings::CANVAS_SLOTS_MAX
-                    && !self.settings.canvases.contains(&live)
-                {
-                    self.settings.canvases.push(live);
-                    self.settings.canvas = live;
+                if (640..=16384).contains(&live.0) && (480..=16384).contains(&live.1) {
+                    if self.settings.canvases.contains(&live) {
+                        self.settings.canvas = live;
+                    } else if self.settings.canvases.len() < crate::settings::CANVAS_SLOTS_MAX {
+                        self.settings.canvases.push(live);
+                        self.settings.canvas = live;
+                    }
                 }
             }
             // Free the active preset (the del-custom row); the
