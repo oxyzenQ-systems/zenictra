@@ -77,7 +77,7 @@ license terms.
 | Professional         | $1,899/year                                                     | Solo devs, freelancers, revenue under $100K/year                         |
 | Business             | $2,199/year                                                     | SMB, revenue $100K–$10M/year                                             |
 | Enterprise Internal  | $19,999/year                                                    | Enterprise >$10M/year, internal use only, NO redistribution              |
-| OEM / Redistribution | $79,999/year OR $366,000 one-time + $74,000/year maintenance | Embedding or reselling in a shipped product; redistribution rights       |
+| OEM / Redistribution | $366,000/year (maintenance: 20% — $74,000/year)                | Embedding or reselling in a shipped product; redistribution rights       |
 
 **Professional, not $99.** Professional ($1,899/year) is the entry
 paid tier: single-seat for solo developers and freelancers at revenue
@@ -101,9 +101,10 @@ maintenance) grants redistribution rights: embed the eBPF input tap,
 the daemonless control plane, the layer-shell overlay, and the
 single-input-path discipline inside a shipped product.
 
-**OEM pricing note:** the OEM tier offers two equivalent paths —
-annual ($79,999/year) for buyers who prefer opex, and perpetual
-($366,000 one-time + $74,000/year maintenance, the owner-set 20% figure) for
+**OEM pricing note:** the OEM tier is priced at $366,000/year
+(raised from the former $79,999/year annual path; the perpetual
+one-time path retired with the raise — the maintenance stays the
+owner-set 20% figure, $74,000/year) for
 buyers who prefer capex and want to cap long-term risk. Total cost
 over multi-year horizons:
 

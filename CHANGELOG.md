@@ -27,6 +27,48 @@ v0.1.0
 
 ## [v1.1.0-alpha.1] — 2026-12-21
 
+### night-cybergym-3 (2026-12-23) — the precision pass: the 50-key domain, the one config file, the window engrave
+
+The owner's verdict — "task ini belum benar benar done end to end,
+serious dan precision" — answered end to end, honestly:
+
+- **The 50-key domain, real arrows.** A bubble key is any of the 50
+  natively-supported keys: a..z, 0..9, the ten no-shift symbols
+  -=[]\;',./, and the four arrows — engraved as a design contract
+  (shift, esc, F1-F10, prt sc, poweroff, delete, tab, capslock,
+  ctrl, fn, super, alt, space, enter, backspace never ride the tap).
+  The default movement pad is arrow-keyed (the arrows fire their own
+  real arrow events; the a..z alphabet stays free), the edit lane
+  turns a selected bubble into an arrow's own button on an arrow
+  press, and the kernel filter admits exactly the domain (pinned
+  against the userspace table by tests and Kani).
+- **The echo law.** uinput's write path re-enters input_event() —
+  the tap's own probe — so admitting the arrows needed a
+  discriminator or the player would have chased its own injected
+  arrows forever. The control map grew an ECHO_SUPPRESS slot the
+  player arms before each arrow write and clears after; `on` probes
+  it at startup and names the re-attach fix for a stale pin.
+- **The ONE config file.** zen.toml is retired: the ZXQ-77 settings
+  live in zenictra.toml's [zxq]/[[colors]]/[[canvases]]/[[sessions]]
+  sections under one SHA-512 seal covering the WHOLE file (a
+  tampered bubble byte now refuses too). Old installs migrate
+  automatically (the old store's own seal verified first), and the
+  old file renames itself out of the .toml lane; a leftover foreign
+  toml beside the one file warns on every load, exactly as the owner
+  drew the law.
+- **The window engrave.** The floating window carries a dashes grip
+  (press-drag-release to move and park it, persisted like any
+  drop), a permanent grey rounded border that no theme or custom
+  color can touch (by design), the owner's exact three-line banner,
+  and the premium press sink: cells and bubbles dip two rows under a
+  press and restore on release. The width never moves with a style
+  switch; the height never sinks below the floor.
+- **The retired-mode warning is wired** (the counter existed but no
+  lane printed it — the honest fix), the shipped example carries the
+  arrow-keyed pad, the prebuilt tap object is regenerated, and the
+  fuzz and Kani harnesses follow the new table.
+
+
 ### night-frontier-Z8 (2026-12-21) — the setup ledger: `zenictra setup`, the recipe printed, never applied
 
 The owner's opsec call, landed as a verb (no product line moved
