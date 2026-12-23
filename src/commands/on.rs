@@ -115,6 +115,16 @@ pub fn run() -> i32 {
             return 1;
         }
     };
+    // night-cybergym-3, the owner's ask: "clean, not dumped — verbose
+    // but tidy". The run's banner opens with the identity header the
+    // owner wrote (the product line, the copyright, the rule), then
+    // the run's own facts land one line each — a fact a line, no
+    // paragraph walls, no double blank runs. Everything a line says
+    // stays true for the whole run; everything transient (warnings,
+    // errors) keeps the "zenictra:" prefix on stderr.
+    println!("zenictra, A realtime setup.");
+    println!("Copyright (c) 2026 rezky_nightky (oxyzenQ)");
+    println!("{:-<42}", "");
     println!(
         "zenictra: {} bubbles from {}",
         config.bubbles.len(),
@@ -156,16 +166,18 @@ pub fn run() -> i32 {
             return 1;
         }
     };
+    // The scene's own fact lines (the tidy lane, night-cybergym-3):
+    // the old single-paragraph wall became four facts, one line
+    // each — the canvas, the touch lane's law, the play-mode law,
+    // the console's parking law. Same facts, readable at a glance.
     println!(
-        "zenictra: the scene is live on a {}x{} canvas — the set-master console holds \
-         the set/save options (click it, click a pill; three right-clicks on a \
-         bubble's ring toggle the mode too) and parks wherever you drag it \
-         in edit mode; play mode is click-through except the rings and the console, a key \
-         press touches the bubble's center on the virtual touchscreen (its own slot, \
-         no aim jump — two bubbles hold together), and an arrow bubble holds its arrow key",
+        "zenictra: scene live — {}x{} canvas, multitouch (one slot per bubble)",
         scene.width(),
         scene.height()
     );
+    println!("zenictra: play mode is click-through except the rings and the set-master console");
+    println!("zenictra: the console parks wherever you drag it in edit mode");
+    println!("zenictra: an arrow bubble holds its arrow key while you hold the letter");
 
     // 5. The virtual pointer: the injection lane, opened BEFORE the
     //    gate flips too (fail-before-start: a player that cannot
@@ -229,8 +241,7 @@ pub fn run() -> i32 {
     }
 
     println!(
-        "gate: on — press a letter, its bubble takes the touch on the virtual touchscreen \
-         (hold keys hold the touch, two bubbles hold together — independent fingers); \
+        "gate: on — hold a key, its bubble holds the touch (independent fingers); \
          Ctrl+C or `off` stops the player"
     );
     let mut dropped = match open_dropped_ledger() {
