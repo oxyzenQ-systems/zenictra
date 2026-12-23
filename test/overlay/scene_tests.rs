@@ -500,17 +500,37 @@ fn the_window_paints_its_panel_labels_and_cells() {
     );
     #[cfg(not(miri))]
     {
-        // A cell's word-ink: the close row's own word.
+        // A cell's word-ink: the close row's own word — the tone law
+        // (night-cybergym-4): close wears the DIMMED YELLOW box with
+        // DARK ink, solid, theme-proof (the border's own law carried
+        // to the verb the owner named).
         let close = cells.iter().find(|c| c.word == "close").unwrap();
         let (cx, cy, cw, ch) = close.rect;
-        let full = premultiplied(LETTER_INK, s.opacity);
+        let tone_fill = premultiplied(super::CLOSE_YELLOW, s.opacity);
+        let dark_ink = premultiplied(BLACK, s.opacity);
         let close_ink = (cy..cy + ch)
             .flat_map(|yy| (cx..cx + cw).map(move |xx| (yy, xx)))
-            .filter(|&(yy, xx)| pixels[(yy * w + xx) as usize] == full)
+            .filter(|&(yy, xx)| pixels[(yy * w + xx) as usize] == dark_ink)
             .count();
         assert!(
             close_ink > 30,
-            "the 'close' cell's ink paints (found {close_ink} ink px, wanted >30)"
+            "the 'close' cell's dark ink paints (found {close_ink} ink px, wanted >30)"
+        );
+        assert_eq!(
+            pixels[((cy + ch / 2) * w + cx + 4) as usize],
+            tone_fill,
+            "the 'close' cell wears the solid dimmed yellow"
+        );
+        // The turn-off row: the dimmed red, the same law.
+        let off = cells
+            .iter()
+            .find(|c| c.word == "turn-off-zenictra")
+            .unwrap();
+        let (ox, oy, _ow, oh) = off.rect;
+        assert_eq!(
+            pixels[((oy + oh / 2) * w + ox + 4) as usize],
+            premultiplied(super::TURNOFF_RED, s.opacity),
+            "the 'turn-off' cell wears the solid dimmed red"
         );
         // The swatch: the saved green slot's fill paints inside its
         // cell (the fill IS the color, the mark rides its ink).

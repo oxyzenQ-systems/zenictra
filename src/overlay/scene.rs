@@ -116,6 +116,33 @@ const WINDOW_BORDER_GREY: Rgb = Rgb {
     b: 0x80,
 };
 
+/// The close row's tone (night-cybergym-4, the owner's engrave:
+/// "engrave close button di set-master floating window harus
+/// berwarna yellow dimmed"): a muted brass yellow, SOLID (never a
+/// translucent wash — the solid law the same ask carries), the
+/// word riding dark ink so the verb reads at a glance.
+const CLOSE_YELLOW: Rgb = Rgb {
+    r: 0xB8,
+    g: 0x99,
+    b: 0x2A,
+};
+
+/// The turn-off row's tone (night-cybergym-4, the same engrave:
+/// "turn-off-zenictra harus red dimmed juga"): a deep dimmed red,
+/// solid, dark ink — the exit lane wears the color the eye reads
+/// as "stop" without shouting.
+const TURNOFF_RED: Rgb = Rgb {
+    r: 0x9E,
+    g: 0x2A,
+    b: 0x26,
+};
+
+/// The dim law's ink: the LETTER ink walked halfway to black — a
+/// dead button's word reads at half light, its box stays solid.
+fn dim_ink() -> Rgb {
+    LETTER_INK.lerp(BLACK, 0.5)
+}
+
 /// How far a pressed cell or bubble sinks, px (the premium press
 /// feel, night-cybergym-3: "kalo gue sentuh dia kayak turun sedikit
 /// lalu balik lagi" — the touch moves it down a touch, the release
@@ -342,6 +369,7 @@ pub fn window_surface(
         word: word.to_string(),
         fill: None,
         dimmed: false,
+        tone: None,
         action,
     };
 
@@ -401,6 +429,7 @@ pub fn window_surface(
             word: "del-session".to_string(),
             fill: None,
             dimmed: view.active_session.is_none(),
+            tone: None,
             action: SheetAction::DelSession,
         },
     ]));
@@ -418,6 +447,7 @@ pub fn window_surface(
             word: word.to_string(),
             fill: Some(*color),
             dimmed: false,
+            tone: None,
             action: SheetAction::SetColor(*color),
         });
     }
@@ -427,6 +457,7 @@ pub fn window_surface(
         word: "remove-color".to_string(),
         fill: None,
         dimmed: view.colors.len() <= 1,
+        tone: None,
         action: SheetAction::DropColor,
     });
     lines.push(Line::Row(color_cells));
@@ -539,6 +570,7 @@ pub fn window_surface(
         dimmed: view.live.0 >= 0
             && view.live.1 >= 0
             && view.canvas == (view.live.0.max(0) as u32, view.live.1.max(0) as u32),
+        tone: None,
         action: SheetAction::CanvasAdopt,
     });
     let custom_active = view.canvas != crate::settings::DEFAULT_CANVAS;
@@ -547,14 +579,26 @@ pub fn window_surface(
         word: "del-custom".to_string(),
         fill: None,
         dimmed: !custom_active,
+        tone: None,
         action: SheetAction::CanvasDrop,
     });
     lines.push(Line::Row(canvas_cells));
-    lines.push(Line::Row(vec![cell("close", SheetAction::CloseWindow)]));
-    lines.push(Line::Row(vec![cell(
-        "turn-off-zenictra",
-        SheetAction::TurnOff,
-    )]));
+    lines.push(Line::Row(vec![SheetCell {
+        rect: (0, 0, cell_w("close"), SHEET_ROW_H),
+        word: "close".to_string(),
+        fill: None,
+        dimmed: false,
+        tone: Some(CellTone::Close),
+        action: SheetAction::CloseWindow,
+    }]));
+    lines.push(Line::Row(vec![SheetCell {
+        rect: (0, 0, cell_w("turn-off-zenictra"), SHEET_ROW_H),
+        word: "turn-off-zenictra".to_string(),
+        fill: None,
+        dimmed: false,
+        tone: Some(CellTone::TurnOff),
+        action: SheetAction::TurnOff,
+    }]));
 
     // The panel's content width: the widest label, the widest cell
     // (a cell never clips — the panel grows to it), and a floor so
@@ -735,12 +779,34 @@ fn paint_word_box(
     pixels: &mut [u32],
     width: i32,
     height: i32,
+    rect: (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    style: &SceneStyle,
+    radius: f64,
+) {
+    paint_word_box_ink(
+        pixels, width, height, rect, word, scale, alpha, style, radius, LETTER_INK,
+    );
+}
+
+/// The ink-lawed twin of [`paint_word_box`] (night-cybergym-4): the
+/// same box craft with the CALLER's ink — the tone cells' dark ink
+/// on their dimmed yellow and red, the dimmed cell's half-light
+/// word. One geometry law, three ink laws.
+#[allow(clippy::too_many_arguments)]
+fn paint_word_box_ink(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
     (x, y, w, h): (i32, i32, i32, i32),
     word: &str,
     scale: i32,
     alpha: f64,
     style: &SceneStyle,
     radius: f64,
+    ink: Rgb,
 ) {
     let (top, bottom) = (style.gradient_start, style.gradient_end);
     // The word: one glyph-column of gap between letters — N
@@ -806,7 +872,7 @@ fn paint_word_box(
                     && (glyph[((ly - gy0) / scale) as usize] & (1 << (font::GLYPH_W - 1 - within)))
                         != 0
                 {
-                    color = LETTER_INK;
+                    color = ink;
                 }
             }
             let index = (py * width + px) as usize;
@@ -919,8 +985,12 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
     );
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
     // The grip (night-cybergym-3, the drag-by-header law): the
-    // dashes strip the owner drew ("----------"), painted dim grey
-    // — a handle reads as furniture, not as a button.
+    // dashes strip the owner drew ("----------"), painted grey.
+    // night-cybergym-4, the SOLID law (the owner's report: "di
+    // headernya '--------' backgroundnya grey tapi transparent jadi
+    // ngak enak dilihat ngak solid"): the grip rides FULL opacity —
+    // a handle reads as furniture, and furniture is solid, never a
+    // translucent wash over the panel.
     {
         let (gx, gy, gw, gh) = grip;
         let word = grip_word(gw, 2);
@@ -934,7 +1004,7 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
             (gx, gy, gw, gh),
             &word,
             2,
-            style.opacity * 0.7,
+            style.opacity,
             &grip_style,
             6.0,
         );
@@ -954,11 +1024,14 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
         );
     }
     for cell in &cells {
-        let alpha = if cell.dimmed {
-            style.opacity * 0.45
-        } else {
-            style.opacity
-        };
+        // night-cybergym-4, the SOLID law (the owner's report:
+        // "transparent background masih ada di beberapa button"): a
+        // cell's BOX never rides below the scene's own opacity — the
+        // dim law dims the INK, the tone law colors the box, and
+        // neither leaves a translucent hole the eye reads as a
+        // missing button. Only the fade row's own knob (the scene
+        // opacity) may soften the window, all of it together.
+        let alpha = style.opacity;
         // The press sink (night-cybergym-3, the premium touch): the
         // pressed cell paints two rows lower — "turun sedikit, lalu
         // balik lagi". The rect itself never moves (the hit-test
@@ -969,7 +1042,28 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
         if chrome.window_press.as_ref() == Some(&cell.action) {
             rect.1 += PRESS_SINK_PX;
         }
-        if let Some(color) = cell.fill {
+        if let Some(tone) = cell.tone {
+            // The tone law (night-cybergym-4, the owner's engrave):
+            // close wears the dimmed yellow, turn-off the dimmed red —
+            // SOLID, dark ink, immune to every theme and custom color
+            // (the border's own law, carried to the two verbs the
+            // owner named).
+            let mut tone_style = *style;
+            tone_style.gradient_start = tone.color();
+            tone_style.gradient_end = tone.color();
+            paint_word_box_ink(
+                pixels,
+                width,
+                height,
+                rect,
+                &cell.word,
+                pill_scale,
+                alpha,
+                &tone_style,
+                10.0,
+                BLACK,
+            );
+        } else if let Some(color) = cell.fill {
             // A swatch: the fill IS the saved color (a flat pair,
             // the pill's gradient pinned at the slot's own value).
             // night-cybergym-3, the 'ti' leak fix: the active slot
@@ -1019,12 +1113,26 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
             // paints DIMMED BLACK — a solid dark box with dim ink,
             // not the old alpha-transparent gradient over the scrim
             // ("susah dilihat"). The eye sees a dead button as a
-            // button, not as a hole.
+            // button, not as a hole. night-cybergym-4, the solid
+            // law's completion: the box rides FULL alpha and the
+            // DIM rides the ink alone (the letter walked halfway to
+            // black) — a translucent box over the panel's rim read
+            // as a missing button, exactly the wash the owner
+            // hunted out of the window.
             let mut dim_style = *style;
             dim_style.gradient_start = BLACK;
             dim_style.gradient_end = BLACK;
-            paint_word_box(
-                pixels, width, height, rect, &cell.word, pill_scale, alpha, &dim_style, 10.0,
+            paint_word_box_ink(
+                pixels,
+                width,
+                height,
+                rect,
+                &cell.word,
+                pill_scale,
+                alpha,
+                &dim_style,
+                10.0,
+                dim_ink(),
             );
         } else {
             paint_word_box(
@@ -1576,8 +1684,35 @@ pub struct SheetCell {
     pub fill: Option<Rgb>,
     /// The dim law: the cell that does not apply paints dimmed.
     pub dimmed: bool,
+    /// The tone law (night-cybergym-4, the owner's engrave): the
+    /// window's own exit verbs wear their own SOLID colors — close
+    /// the dimmed yellow, turn-off the dimmed red — immune to every
+    /// theme and custom color (the border's own law, carried to the
+    /// buttons the owner named).
+    pub tone: Option<CellTone>,
     /// The click's semantics.
     pub action: SheetAction,
+}
+
+/// The tone cells' engraving (night-cybergym-4) — see
+/// [`SheetCell::tone`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CellTone {
+    /// The close row: dimmed yellow, dark ink, solid.
+    Close,
+    /// The turn-off row: dimmed red, dark ink, solid.
+    TurnOff,
+}
+
+impl CellTone {
+    /// The tone's own solid pair (the gradient pinned flat — the
+    /// tone is a COLOR, not a look; no theme reaches it).
+    fn color(self) -> Rgb {
+        match self {
+            CellTone::Close => CLOSE_YELLOW,
+            CellTone::TurnOff => TURNOFF_RED,
+        }
+    }
 }
 
 /// The sheet's data view (the values the rows and cells paint —

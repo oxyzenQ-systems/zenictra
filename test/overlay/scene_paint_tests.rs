@@ -752,6 +752,34 @@ fn the_grey_rim_is_permanent_under_any_color() {
 // panel's rows — the native lanes pin the window's engrave laws.
 #[cfg(not(miri))]
 #[test]
+fn the_grip_paints_solid_grey_never_a_translucent_wash() {
+    // night-cybergym-4, the owner's report: "di headernya '--------'
+    // backgroundnya grey tapi transparent jadi ngak enak dilihat
+    // ngak solid" — the grip used to ride 0.7 alpha, a translucent
+    // grey wash over the panel. The solid law: the handle paints
+    // the FULL-opacity grey (the border's own color), solid.
+    let (mut pixels, w, h) = canvas();
+    let s = style();
+    let view = window_view();
+    let (panel, grip, _cells, _labels) = window_surface_centered(&view, w, h);
+    let (px, py, _pw, _ph) = panel;
+    let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+    chrome.window_origin = (px, py);
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    let (gx, gy, _gw, _gh) = grip;
+    // (gx+8, gy+4): inside the rounded box (radius 6), above the
+    // dashes word's own rows (the word centers vertically, rows
+    // 6..20 of the 26-px row) — the handle's bare fill.
+    let sample = pixels[((gy + 4) * w + gx + 8) as usize];
+    assert_eq!(
+        sample,
+        premultiplied(WINDOW_BORDER_GREY, s.opacity),
+        "the grip's grey is SOLID (full alpha, the border's own color)"
+    );
+}
+
+#[cfg(not(miri))]
+#[test]
 fn the_dim_law_paints_a_dead_button_as_solid_black() {
     // night-cybergym-3, the owner's law: "button yang kalo ngak ada
     // datanya ngak bisa diclick ... stylenya harusnya dimmed black
@@ -779,14 +807,29 @@ fn the_dim_law_paints_a_dead_button_as_solid_black() {
         .find(|c| c.word == "add-session")
         .expect("the add-session cell rides the same row");
     assert!(!lit.dimmed, "the add cell stays lit");
-    // The dimmed cell's fill: BLACK at the dim alpha — solid, not
-    // the theme's gradient, not a transparent hole.
+    // The dimmed cell's fill: BLACK at FULL alpha — the solid law
+    // (night-cybergym-4: the box is never translucent; the dim
+    // rides the INK, walked halfway to black), not the theme's
+    // gradient, not a transparent hole.
     let (dx, dy, _dw, dh) = dimmed.rect;
     let fill = pixels[((dy + dh / 2) * w + dx + 4) as usize];
     assert_eq!(
         fill,
-        premultiplied(BLACK, s.opacity * 0.45),
-        "the dead button paints solid dim black"
+        premultiplied(BLACK, s.opacity),
+        "the dead button paints a solid black box"
+    );
+    // The dim law's INK: the dead button's word rides the
+    // half-light ink (night-cybergym-4 — the letters dim, the box
+    // stays solid).
+    let (dx2, dy2, dw2, dh2) = dimmed.rect;
+    let dim_word = premultiplied(dim_ink(), s.opacity);
+    let ink_px = (dy2..dy2 + dh2)
+        .flat_map(|yy| (dx2..dx2 + dw2).map(move |xx| (yy, xx)))
+        .filter(|&(yy, xx)| pixels[(yy * w + xx) as usize] == dim_word)
+        .count();
+    assert!(
+        ink_px > 10,
+        "the dead button's word paints at the dim ink (found {ink_px} px, wanted >10)"
     );
     // The lit cell on the same row paints the SCENE's gradient —
     // the two laws side by side.
