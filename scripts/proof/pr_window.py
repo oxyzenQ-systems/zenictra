@@ -730,19 +730,19 @@ def _window_rows(
         # (console_home(1280, 48) = (1220, 12); the click lands at its
         # center). A play-mode left click opens the window.
         console_click = (1244, 36)
-        # The centered window on this seat: the panel is 566 wide
-        # (565's even-law rounding) and ~1060 tall — taller than the
-        # 720-tall seat, so the origin clamps to the standing margin:
-        # (357, 12). The grip row (the dashes strip the owner drew)
-        # spans the first row's 26 px; its center is
-        # (357 + 10 + 545/2, 12 + 10 + 26/2) = (639, 35).
-        grip = (639, 35)
-        # The drag's waypoint: the grab offset is (639-357, 35-12) =
-        # (282, 23), so a release at (450, 35) parks the panel at
-        # (450-282, 12) = (168, 12) — the Y clamps at the seat's own
-        # margin (the panel is taller than the canvas).
-        waypoint = (450, 35)
-        park = (168, 12)
+        # The centered window on this seat (night-cybergym-4, the
+        # fixed frame): the panel is 554 wide (553 of content, the
+        # even law's rounding) and 530 tall — it FITS the 720-tall
+        # seat now, centered at (363, 95). The grip row (the dashes
+        # strip the owner drew) spans the first row's 26 px; its
+        # center is (363 + 10 + 533/2, 95 + 10 + 26/2) = (639, 118).
+        grip = (639, 118)
+        # The drag's waypoint: the grab offset is (639-363, 118-95) =
+        # (276, 23), so a release at (450, 118) parks the panel at
+        # (450-276, 118-23) = (174, 95) — on screen, no clamp (the
+        # frame is shorter than the canvas).
+        waypoint = (450, 118)
+        park = (174, 95)
         window_region = (300, 0, 1000, 720)  # the panel's span, generous
         shot_open = os.path.join(shots, "window_open.png")
         shot_parked = os.path.join(shots, "window_parked.png")
@@ -828,7 +828,7 @@ def _window_rows(
             _fail("grim failed on the parked shot")
             return
         # The window visibly moved: the open frame and the parked
-        # frame differ where a 566-wide panel traveled 189 px left.
+        # frame differ where a 554-wide panel traveled 189 px left.
         _, _, _, open_rows = read_png(shot_open)
         _, _, _, parked_rows = read_png(shot_parked)
         moved = diff_region(open_rows, parked_rows, (0, 0, 1280, 720))

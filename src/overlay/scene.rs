@@ -2423,14 +2423,18 @@ pub const CONSOLE_CLICK_FLOOR_PX: f64 = 4.0;
 /// The edit mode's own scope (night-cybergym-4, the owner's
 /// separation law): the two powers the old single mode conflated —
 /// positioning a bubble and rebinding its key — now stand behind
-/// two doors. The FLOAT scope (setup-float-position, the
-/// right-cadence gesture) owns the drag lane and DISARMS the
+/// their own doors in the window. The FLOAT scope
+/// (setup-float-position) owns the drag lane and disarms the
 /// rebind lane: a game key pressed mid-positioning is silence, it
 /// never rewrites a bubble. The KEYS scope (edit-bubble-keys, the
-/// bubble-key manager's keyboard lane) arms the rebind lane and
-/// quiets the drag lane: a press on a bubble selects it (the
-/// rebind target), never carries it — the keyboard and the
-/// manager's pills own the edit.
+/// bubble-key manager's own lane) arms the rebind lane and quiets
+/// the drag lane: a press on a bubble selects it (the rebind
+/// target), never carries it — the keyboard and the manager's
+/// pills own the edit. The FULL scope is the DESKTOP cadence's
+/// own: three right-presses on a ring enter the classic dual mode
+/// — drag AND rebind, the owner's engraved flow the proof battery
+/// pins. One power per window door; the desktop gesture keeps
+/// them both (the master door, the no-terminal quick lane).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EditScope {
     /// The positioning door: drag-and-drop, the rebind lane
@@ -2439,6 +2443,10 @@ pub enum EditScope {
     /// The key-editing door: the rebind lane armed, presses
     /// select.
     Keys,
+    /// The desktop cadence's door: BOTH powers — the classic dual
+    /// mode (drag AND the keyboard rebind lane), the flow the
+    /// proof battery pins and the owner's own sessions ride.
+    Full,
 }
 
 /// The console bubble's live drag state (night-masterzen-3): the
@@ -2882,9 +2890,10 @@ impl Scene {
 
     /// Take the scope the NEXT edit-mode entry carries
     /// (night-cybergym-4, the separation law): the door's own ask —
-    /// Float from the gesture and setup-float-position, Keys from
-    /// edit-bubble-keys. The player's entering flip drains it; the
-    /// default stands for every door that never names one.
+    /// Full from the desktop gesture, Float from
+    /// setup-float-position, Keys from edit-bubble-keys. The
+    /// player's entering flip drains it; the default stands for
+    /// every door that never names one.
     pub fn take_edit_scope_next(&mut self) -> EditScope {
         std::mem::replace(&mut self.state.edit_scope_next, EditScope::Float)
     }
@@ -3199,8 +3208,9 @@ struct SceneState {
     /// law): Float owns the drag lane (the rebind lane disarmed —
     /// a game key pressed mid-positioning never rewrites a
     /// bubble), Keys owns the rebind lane (presses select, never
-    /// carry). The gesture door and setup-float-position enter
-    /// Float; edit-bubble-keys enters Keys.
+    /// carry), Full owns both (the desktop cadence's classic dual
+    /// mode). setup-float-position enters Float;
+    /// edit-bubble-keys enters Keys; the gesture enters Full.
     edit_scope: EditScope,
     /// The scope the NEXT edit-mode entry carries — the door's own
     /// ask, drained by the player's toggle (the gesture writes
@@ -4644,11 +4654,13 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                         state.clock.elapsed().as_millis() as u64,
                     ) {
                         state.edit_toggle_pending = true;
-                        // The gesture is the FLOAT door (the
+                        // The gesture is the FULL door (the
                         // separation law, night-cybergym-4): the
-                        // desktop cadence positions — the keys door
-                        // lives in the window, beside its manager.
-                        state.edit_scope_next = EditScope::Float;
+                        // desktop cadence keeps BOTH powers — the
+                        // classic dual mode the proof battery pins.
+                        // The one-power doors live in the window,
+                        // beside the manager.
+                        state.edit_scope_next = EditScope::Full;
                     }
                     return;
                 }

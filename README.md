@@ -456,7 +456,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   `setup-float-position` enters the positioning scope — drag only,
   the keyboard silent, a game key pressed mid-drag can never
   rebind a bubble; `edit-bubble-keys` enters the key-editing scope
-  — the rebind lane armed, presses select, nothing drags),
+  — the rebind lane armed, presses select, nothing drags; the
+  DESKTOP cadence — the three-right-press gesture — keeps the
+  classic FULL mode, both powers, the owner's engraved flow),
   `save-setup` (settle and write everything at once, riding the
   doors' tail at the estate's head), the BUBBLE-KEY MANAGER
   (night-cybergym-4, the whole 50-key domain as pills in slot

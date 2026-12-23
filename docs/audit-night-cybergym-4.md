@@ -70,11 +70,14 @@ painted in the body face — no signature at all.
   left it — only the pinned footer pair stands outside the
   measure.
 - **The separation law and the manager (this commit).** The edit
-  mode's two powers stand behind two doors: `setup-float-position`
-  (and the desktop gesture) enters the FLOAT scope — drag only,
-  the keyboard SILENT (a game key pressed mid-drag can never
+  mode's two powers stand behind their own doors in the window:
+  `setup-float-position` enters the FLOAT scope — drag only, the
+  keyboard SILENT (a game key pressed mid-positioning can never
   rebind); `edit-bubble-keys` enters the KEYS scope — the rebind
-  lane armed, presses select, nothing drags. The player's pure
+  lane armed, presses select, nothing drags; the DESKTOP cadence
+  (the three-right-press gesture) keeps the classic FULL mode —
+  both powers, the owner's engraved flow the proof battery pins.
+  The player's pure
   `lane_for` carries the scope as a fact; the scene's attach
   degrade carries it at the consumer. The window carries the
   BUBBLE-KEY MANAGER: the whole 50-key domain as pills in slot

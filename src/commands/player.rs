@@ -324,8 +324,10 @@ struct Session<'a> {
     edit_mode: bool,
     /// The edit mode's SCOPE (night-cybergym-4, the separation
     /// law): Float (the positioning door) keeps the keyboard
-    /// silent — the rebind lane is the Keys door's own power
-    /// (edit-bubble-keys, armed beside the window's manager).
+    /// silent; Keys (the key-editing door) arms the rebind lane;
+    /// Full (the desktop cadence's door) keeps the classic dual
+    /// mode — drag AND the keyboard rebind, the flow the proof
+    /// battery pins.
     edit_scope: crate::overlay::scene::EditScope,
     /// The held hold-keys (zenictra-v3S: the keys whose touch slots
     /// are down — the book the exit resync, the edit-entry lift, and
@@ -808,6 +810,17 @@ fn toggle_edit(
                  50 — a..z, 0..9, the no-shift symbols, the arrows). The bubbles do \
                  not drag in this mode — setup-float-position owns that power"
             ),
+            crate::overlay::scene::EditScope::Full => println!(
+                "zenictra: set-master — press a bubble to select it (green ring), press \
+                 the selected bubble and hold to drag it (release drops it — the release \
+                 ALWAYS settles, the carry never outlives the button), press a free key \
+                 to rebind the selected bubble, press an ARROW key to make it that \
+                 arrow's button (the icon and the function both real), press a free key \
+                 with nothing selected to add a bubble (up to 50 — a..z, 0..9, the \
+                 no-shift symbols, the arrows), and the set-master console is draggable \
+                 chrome (click it for the options, hold and move it to park it anywhere \
+                 — the menu follows)"
+            ),
         }
         let _ = std::io::stdout().flush();
     }
@@ -878,11 +891,15 @@ fn handle_key_event(
 ) -> Result<(), BubbleError> {
     let key = keys::key_for_keycode(keycode);
     // The separation law (night-cybergym-4): the rebind lane rides
-    // ONLY the Keys scope — the Float door (the positioning mode)
-    // keeps the keyboard silent, so a game key pressed mid-drag
-    // never rewrites a bubble. Pure fact into the pure classifier.
-    let rebind_armed =
-        session.edit_mode && session.edit_scope == crate::overlay::scene::EditScope::Keys;
+    // the Keys and Full scopes — the Float door (the positioning
+    // mode) keeps the keyboard silent, so a game key pressed
+    // mid-positioning never rewrites a bubble. Pure fact into the
+    // pure classifier.
+    let rebind_armed = session.edit_mode
+        && matches!(
+            session.edit_scope,
+            crate::overlay::scene::EditScope::Keys | crate::overlay::scene::EditScope::Full
+        );
     match lane_for(session.edit_mode, rebind_armed, key.is_some(), value) {
         KeyLane::Silent => Ok(()),
         KeyLane::Drift => {
