@@ -462,11 +462,18 @@ fn the_window_paints_its_panel_labels_and_cells() {
     // first label's ink, so it reads on a clamped short canvas too.
     let scrim = premultiplied(BLACK, s.opacity);
     // Below the grip row (the header's drag handle paints grey
-    // dashes at the top; the scrim sample reads the panel proper).
-    // The right margin between the content edge and the panel edge:
-    // no row paints there, the scrim owns it (mid-panel height).
+    // dashes at the top; the scrim sample reads the panel proper)
+    // and INSIDE a GAP row between lines: the samples ride a band
+    // no row paints (SHEET_PAD + SHEET_ROW_H + half the gap down),
+    // so the scrim owns the pixel whatever rides the rows. The X
+    // clamps to the canvas's own right margin on the short miri
+    // canvas (240x160) — the panel clamps there, and the old
+    // py+200 / px+pw-8 samples indexed past the buffer exactly
+    // there (Miri's index-out-of-bounds, the 2026-12-23 red); on
+    // the native canvas the sample stays the panel's own right
+    // margin between the content edge and the panel edge.
     assert_eq!(
-        pixels[((py + 200) * w + px + _pw - 8) as usize],
+        pixels[((py + 38) * w + (px + _pw - 8).min(w - 8)) as usize],
         scrim,
         "the panel's scrim paints pure black inside the rounded box"
     );
@@ -475,7 +482,7 @@ fn the_window_paints_its_panel_labels_and_cells() {
     // panel).
     let rim = premultiplied(super::WINDOW_BORDER_GREY, s.opacity);
     assert_eq!(
-        pixels[((py + 200) * w + px - 1) as usize],
+        pixels[((py + 38) * w + px - 1) as usize],
         rim,
         "the window's grey border paints outside the panel edge"
     );
