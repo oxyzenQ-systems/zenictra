@@ -2882,12 +2882,43 @@ as micro-commits:
   shape, the window-width comments name the even-law rounding
   (565 floor, 566 shipped, never under 565), and the full suite
   stands at 276 tests green with fmt and clippy clean.
+- **The live runs caught two more battery bugs the push's own
+  rows then killed.** The crash storm's drag never attached —
+  a first press on an unselected bubble only SELECTS it, and
+  the storm pressed once: 25 cycles, "25 old, 0 new", a false
+  green that stormed nothing since its birth (the pre-
+  unification judge could not tell, the unified judge read the
+  boot migration's write as 25 honest saves torn). The shared
+  drag helper now rides pr_edit's two-press law (the click
+  selects, the press attaches), and the storm finally storms
+  the drag-save window it was built to storm. The window row
+  itself was the first lane ever to open a SECOND virtual
+  pointer after a first closed — a seat-capability flap
+  nothing had exercised — and its events went silent exactly
+  there; the battery now opens ONE shared pointer per session
+  (pr_edit's shape), and the row carries the paint-sync law
+  (a press on pre-window click-through pixels is interactive
+  only once the modal region's commit lands — the paint is
+  the proof) with the step's own evidence on every refusal.
+  The fuzz mirrors also gained the 50-key domain (the font's
+  symbol glyphs and the kernel-vs-userspace cross-table law
+  — the fuzzer had named the stale mirrors the moment the
+  include-law let it run), verified exhaustively before the
+  push. The guest drain pins closed on the family envelope
+  (316..364 across three host days of identical bytes — the
+  floor is the player loop's own rate, not a per-line
+  property), and the 6.8 write row arbitrated green as the
+  seat-load day its own pin comment documents.
 
-Controls, rootless and before the push: the full suite green
-(276 tests), `cargo fmt --check` clean, clippy -D warnings
-zero-warning, the scene and paint families re-run green under
-Miri, and the CI watched to green after the push (the four
-re-pinned lanes above were the red it carried).
+Controls, rootless and before the final push: the full suite
+green (276 tests), `cargo fmt --check` clean, clippy -D
+warnings zero-warning, the scene and paint families re-run
+green under Miri, the storm/witness/latency dry-runs green,
+the fuzz mirrors verified exhaustively (50-key domain exact,
+cross-table equal over the u16 space, font admission exact
+over the full char space), and the CI watched to ALL THIRTEEN
+lanes green on the final commit (the four re-pinned lanes
+above were the red it carried at the start).
 
 
 ### night-cybergym-3 (2026-12-23) — tap retired, hold is the only behavior; the run banner, the pricing, the floor, the collision
