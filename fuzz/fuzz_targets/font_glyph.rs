@@ -51,16 +51,28 @@ fuzz_target!(|data: &[u8]| {
     // (U+0023) — the digits joined with night-masterzen-2 (the
     // ZXQ-77 input strip paints hex colors and session names), the
     // hash with the compactness round (the hex strip types the
-    // format's own prefix, #rrggbb) — and the six marks with
+    // format's own prefix, #rrggbb) — the six marks with
     // night-compact-1 (the compact sheet's own symbols: the
     // brackets carry the [x] active mark and the [+]/[-]
     // steppers, the colon separates a row's label from its live
-    // value, the dot writes the fade decimal).
+    // value, the dot writes the fade decimal) — the six 50-key
+    // symbol glyphs with night-cybergym-3 (the no-shift row a
+    // bubble may bind: = \ ; ' , / — the owner's PUBG lane, "="
+    // reloads and "-" mutes the mic) — and the banner
+    // punctuation ( ) _ the owner's own header rows paint with
+    // ("Copyright (c) 2026 rezky_nightky (oxyzenQ)", the
+    // underscore in the owner's name). (The mirror once ended at
+    // the marks; night-cybergym-3 added the symbol glyphs and the
+    // fuzzer named the drift on the first semicolon — the job the
+    // lane exists for.)
     let mark = matches!(c, '[' | ']' | '+' | '-' | ':' | '.');
+    let symbol = matches!(c, '=' | '\\' | ';' | '\'' | ',' | '/');
+    let banner = matches!(c, '(' | ')' | '_');
     assert_eq!(
         rows.is_some(),
-        c.is_ascii_alphanumeric() || c == '#' || mark,
-        "glyph admission drifted from the ASCII-letter-digit-hash-and-mark domain for \
+        c.is_ascii_alphanumeric() || c == '#' || mark || symbol || banner,
+        "glyph admission drifted from the \
+         ASCII-letter-digit-hash-mark-symbol-banner domain for \
          U+{raw:04X}"
     );
 
