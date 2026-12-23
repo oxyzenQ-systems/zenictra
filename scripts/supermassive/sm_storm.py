@@ -97,20 +97,25 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # cannot hold both seats without a widened band, and a widened
     # band is the one move this table forbids — the seat marker
     # splits them (_kernel_line's ZENICTRA_KNEE_SEAT law).
-    "7.0": (269, 15),   # the e2e head guest (7.0.0-56-generic)
+    "7.0": (360, 15),   # the e2e head guest (7.0.0-56-generic; recentered
+    # 2026-12-23, night-cybergym-3: the tap retirement simplified the
+    # keydown path and the drain rose ~35 percent)
     # The runner host's pin rides the arbiter-confirmed measured
     # reading (288, 2026-12-22 — the drift named the push it
     # moved); the guest's pin stays on its own measured floor.
-    "7.0@runner-host": (288, 15),   # the azure chaos host (7.0.0-1018-aws)
-    "6.8": (268, 15),   # the noble GA guest
-    "6.6": (269, 15),   # the mainline guest
+    "7.0@runner-host": (360, 15),  # the azure chaos host (recentered
+    # 2026-12-23: the tap retirement moved this floor too)
+    "6.8": (362, 15),   # the noble GA guest (recentered 2026-12-23:
+    # 362 keys/s measured, the tap retirement the push that moved it)
+    "6.6": (359, 15),   # the mainline guest (recentered 2026-12-23:
+    # 359 keys/s measured, the tap retirement the push that moved it)
     # The RT leg's first run (2026-12-22, night-frontier-Z10 row
     # B, the readings line in its log): drain floor 265 keys/s
     # (818 letters over 3.1 s, no tail) — the consumer's drain
     # rides the userspace loop's own cost, the RT kernel's
     # scheduler carrying it to the same floor the plain lines
     # read.
-    "6.12-rt": (265, 15),
+    "6.12-rt": (361, 15),  # recentered 2026-12-23: 361 keys/s measured
     # The current mainline witness's first run (2026-12-22,
     # night-masterzen-1/2, the readings line in its log): drain
     # floor 273 keys/s (830 letters over 3.0 s, no tail) — the
