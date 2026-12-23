@@ -198,16 +198,17 @@ RING_CLICK_PX = (500, 581)
 # the scene tests): at this 1280x720 output the FIXED frame
 # (night-cybergym-4, the owner's iPhone-screen law — 553 of
 # content, the even-center law makes it 554 wide, 530 tall) sits
-# centered at x=363, y=95. The two row centers: setup-float-
-# position (the mode's door) and save-setup (the settle row) —
-# both inside the scrolling viewport at scroll zero (the battery
-# never scrolls), pinned to the REAL cells by the scene suite's
-# the_edit_battery_row_centers_hit_their_cells row. The constants
-# below are the CELL CENTERS, not the panel's.
+# centered at x=363, y=95. The two row centers (night-cybergym-5,
+# the owner's vertical order): save-setup FIRST (the settle row,
+# the flow's own head), setup-float-position beneath it (the
+# mode's door) — both inside the scrolling viewport at scroll zero
+# (the battery never scrolls), pinned to the REAL cells by the
+# scene suite's the_edit_battery_row_centers_hit_their_cells row.
+# The constants below are the CELL CENTERS, not the panel's.
 CONSOLE_CENTER = (1244, 36)
 WINDOW_REGION = (363, 95, 917, 625)
-WINDOW_SETUP_ROW_CENTER = (500, 273)
-WINDOW_SAVE_ROW_CENTER = (440, 304)
+WINDOW_SETUP_ROW_CENTER = (500, 304)
+WINDOW_SAVE_ROW_CENTER = (440, 273)
 # The movable console (night-masterzen-3): the drag target parks it
 # at (640, 40) — the center the drag ends on, the region it paints
 # into; the window stays CENTERED wherever the console parks.

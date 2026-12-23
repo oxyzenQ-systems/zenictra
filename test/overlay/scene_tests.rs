@@ -13,7 +13,7 @@
 
 use super::testkit::{bubble, chrome, chrome_window, style, window_view};
 use super::*;
-use crate::keys::Key;
+use crate::keys::{Arrow, Key};
 use crate::settings::ZxqEngine;
 
 #[test]
@@ -378,7 +378,10 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     // [main] — the two doors (night-cybergym-4, the separation
     // law: one door per power) and the manager's estate.
     assert!(has("setup-float-position"));
-    assert!(has("edit-bubble-keys"), "the keys door rides the doors row");
+    assert!(
+        has("edit-key-1: a"),
+        "the first edit-key row rides the estate"
+    );
     assert!(has("add-bubble+"));
     assert!(has("del-bubble-"));
     assert!(has("save-setup"));
@@ -1462,9 +1465,12 @@ fn the_edit_battery_row_centers_hit_their_cells() {
     // wide, 1070 tall at x=357 became 554 x 530 at x=363): both
     // centers ride the same cells on the new frame, still INSIDE
     // the viewport at scroll zero — the battery never scrolls.
+    // night-cybergym-5, the owner's vertical order swapped the two
+    // rows: save-setup is the estate's HEAD now, the float door
+    // beneath it (the battery's pixels and this pin moved together).
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1280, 720);
-    for (x, y, word) in [(500, 273, "setup-float-position"), (440, 304, "save-setup")] {
+    for (x, y, word) in [(500, 304, "setup-float-position"), (440, 273, "save-setup")] {
         let hit = cells.iter().find(|c| {
             let (cx, cy, cw, ch) = c.rect;
             x >= cx && x < cx + cw && y >= cy && y < cy + ch
@@ -1753,117 +1759,94 @@ fn a_taller_estate_scrolls_inside_the_same_frame() {
 // domain order, add/del, realtime edit, the icon never drifting.
 
 #[test]
-fn the_bubble_key_manager_paints_the_whole_domain() {
-    // The manager's own law: every slot of the 50-key domain rides
-    // as a pill, in DOMAIN order (a..z, 0..9, the no-shift symbols,
-    // the arrows), the TAKEN slots lit with the bubble's select
-    // action, the FREE slots the rebind's aim points — dimmed while
-    // no target stands (the dim law: the click would do nothing).
-    // The words are the keys' own spellings, the same glyphs the
-    // bubbles paint — the pill and the icon can never drift.
+fn the_edit_key_rows_paint_one_row_per_live_bubble() {
+    // night-cybergym-5, the owner's redesign ("edit-key-1: a" — one
+    // row per live bubble): the rows carry the layout's own order,
+    // each word the row number and the key's own spelling, each
+    // action the row's arm — the identity that survives its own
+    // click's relayout. No pills, no domain-wide manager: the rows
+    // ARE the estate, the counter above them names it.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
-    let manager: Vec<&SheetCell> = cells
+    let rows: Vec<&SheetCell> = cells
         .iter()
-        .filter(|c| {
-            matches!(
-                c.action,
-                SheetAction::SelectBubble(_) | SheetAction::BindBubble(_)
-            )
-        })
+        .filter(|c| matches!(c.action, SheetAction::ArmEditKey(_)))
         .collect();
-    assert_eq!(
-        manager.len(),
-        crate::keys::DOMAIN_SIZE,
-        "the manager carries every slot of the 50-key domain"
-    );
-    // The domain's own order, the domain's own words.
-    for (cell, key) in manager.iter().zip(crate::keys::domain()) {
+    assert_eq!(rows.len(), 4, "one row per live bubble");
+    for (index, expected) in view.bubble_keys.iter().enumerate() {
+        let row = rows
+            .get(index)
+            .unwrap_or_else(|| panic!("the row {index} rides the estate"));
         assert_eq!(
-            cell.word,
-            key.file_spelling(),
-            "the pill for {key:?} carries the key's own spelling"
+            row.word,
+            format!("edit-key-{}: {}", index + 1, expected.file_spelling()),
+            "the row {index} carries the owner's own word shape"
         );
-    }
-    // The taken slots: the testkit's a, b, c, d — lit, selectable.
-    for key in ['a', 'b', 'c', 'd'] {
-        let pill = manager
-            .iter()
-            .find(|c| c.word == key.to_string())
-            .expect("the taken slot rides its pill");
         assert!(
-            matches!(pill.action, SheetAction::SelectBubble(k) if k == crate::keys::Key::Char(key)),
-            "the taken slot {key} selects its bubble"
+            matches!(row.action, SheetAction::ArmEditKey(k) if k == *expected),
+            "the row {index} arms its own bubble"
         );
-        assert!(!pill.dimmed, "a taken slot is always lit");
-    }
-    // The free slots: dimmed while no target stands, the rebind's
-    // aim point each.
-    for key in ['e', 'z', '5', '0', '-', '/'] {
-        let pill = manager
-            .iter()
-            .find(|c| c.word == key.to_string())
-            .expect("the free slot rides its pill");
-        assert!(
-            matches!(pill.action, SheetAction::BindBubble(k) if k == crate::keys::Key::Char(key)),
-            "the free slot {key} aims the rebind"
-        );
-        assert!(pill.dimmed, "no target: the free slot dims");
-    }
-    // The arrows ride the domain's tail, their words the file
-    // spellings.
-    for word in ["up", "down", "left", "right"] {
-        assert!(
-            manager.iter().any(|c| c.word == word),
-            "the arrow slot {word} rides the manager"
-        );
+        assert!(!row.dimmed, "a live bubble's row is always lit");
+        assert!(!row.blink, "no refusal stands: no blink");
     }
 }
 
 #[test]
-fn the_manager_marks_the_target_and_arms_the_free_pills() {
-    // The realtime edit's own staging (night-cybergym-4): a target
-    // standing (the selection) wears the [active] mark on its pill
-    // and every FREE slot lights up — the rebind's aim points
-    // armed. The mark LENGTHENS the target's word; the fixed-frame
-    // wrap absorbs it (the frame never moves, the row re-wraps).
+fn the_armed_row_carries_the_live_buffer_and_the_blink() {
+    // The armed row's own law (night-cybergym-5): the typed-so-far
+    // word rides the row in brackets (the eye follows the word
+    // growing), and a standing refusal rides the blink flag at the
+    // view's phase — the other rows carry neither.
     let mut view = window_view();
-    view.selected_key = Some(crate::keys::Key::Char('b'));
+    view.edit_arm = Some(EditArmView {
+        target: crate::keys::Key::Char('b'),
+        buffer: "lef".to_string(),
+        refused: false,
+        blink_on: false,
+    });
     let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
-    let target = cells
+    let armed = cells
         .iter()
-        .find(|c| c.word == "b [active]")
-        .expect("the target's pill wears the [active] mark");
+        .find(|c| c.word == "edit-key-2: b [lef]")
+        .expect("the armed row carries its live buffer");
     assert!(
         matches!(
-            target.action,
-            SheetAction::SelectBubble(crate::keys::Key::Char('b'))
+            armed.action,
+            SheetAction::ArmEditKey(crate::keys::Key::Char('b'))
         ),
-        "the marked pill still selects its bubble"
+        "the armed row still arms its own bubble"
     );
-    // The other taken pills carry no mark.
     assert!(
-        !cells.iter().any(|c| c.word == "a [active]"),
-        "only the target wears the mark"
+        !cells.iter().any(|c| c.word == "edit-key-1: a [lef]"),
+        "only the armed row carries the buffer"
     );
-    // The free pills: LIT now (the rebind lane is armed).
-    let free = cells
+
+    // The refused blink: the phase ON paints the flag, the phase OFF
+    // clears it — the tick owns the flip.
+    view.edit_arm = Some(EditArmView {
+        target: crate::keys::Key::Char('b'),
+        buffer: String::new(),
+        refused: true,
+        blink_on: true,
+    });
+    let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
+    let blinking = cells
         .iter()
-        .find(|c| c.word == "e")
-        .expect("the free slot rides its pill");
-    assert!(!free.dimmed, "a target stands: the free slots arm");
-    assert!(
-        matches!(
-            free.action,
-            SheetAction::BindBubble(crate::keys::Key::Char('e'))
-        ),
-        "the free pill aims the rebind"
-    );
+        .find(|c| c.word == "edit-key-2: b")
+        .expect("the refused row rides its word");
+    assert!(blinking.blink, "the red phase carries the blink flag");
+    view.edit_arm.as_mut().expect("arm").blink_on = false;
+    let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
+    let quiet = cells
+        .iter()
+        .find(|c| c.word == "edit-key-2: b")
+        .expect("the refused row rides its word");
+    assert!(!quiet.blink, "the dark phase clears it");
 }
 
 #[test]
-fn the_steppers_dim_law_rides_the_manager() {
-    // The manager's own refusals, painted (night-cybergym-4): a
+fn the_steppers_dim_law_rides_the_rows() {
+    // The steppers' own refusals, painted (night-cybergym-4): a
     // full domain dims the plus (no free key to add), an empty
     // layout dims the minus (nothing to remove). The dim law the
     // owner asked for — a dead button reads as a button.
@@ -1882,54 +1865,50 @@ fn the_steppers_dim_law_rides_the_manager() {
     assert!(!plus.dimmed, "an empty layout keeps the add lit");
     let minus = cells.iter().find(|c| c.word == "del-bubble-").unwrap();
     assert!(minus.dimmed, "an empty layout dims the del");
-    // The empty estate's manager: every slot free, every pill the
-    // rebind's aim point, all dimmed (no target can stand).
-    let manager: Vec<&SheetCell> = cells
+    // The empty estate carries NO rows (no bubbles, no rows — the
+    // rows are the estate, not the domain).
+    let rows: Vec<&SheetCell> = cells
         .iter()
-        .filter(|c| matches!(c.action, SheetAction::BindBubble(_)))
+        .filter(|c| matches!(c.action, SheetAction::ArmEditKey(_)))
         .collect();
-    assert_eq!(manager.len(), crate::keys::DOMAIN_SIZE);
-    assert!(
-        manager.iter().all(|c| c.dimmed),
-        "no target, no bubbles: the whole domain dims"
-    );
+    assert!(rows.is_empty(), "no bubbles, no rows");
 }
 
 #[test]
-fn the_doors_row_separates_the_two_powers() {
-    // The separation law's own row (night-cybergym-4): the two
-    // doors ride ONE row — setup-float-position (the FLOAT scope,
-    // the drag lane) and edit-bubble-keys (the KEYS scope, the
-    // rebind lane) — each its own action, the same band. One door
-    // per power: positioning never rewrites a key, key editing
-    // never drags.
+fn the_float_door_stands_alone_at_the_estates_head() {
+    // night-cybergym-5, the owner's vertical order: save-setup
+    // FIRST, the float door on its own row beneath it (the keys
+    // door retired with the manager — the edit-key rows are the
+    // keys lane, a row's arm the explicit intent), both inside the
+    // viewport at scroll zero whatever the rows grow beneath.
     let view = window_view();
     let (panel, _, cells, _) = window_surface_centered(&view, 1920, 1200);
+    let save = cells.iter().find(|c| c.word == "save-setup").unwrap();
     let float = cells
         .iter()
         .find(|c| c.word == "setup-float-position")
         .unwrap();
-    let keys = cells.iter().find(|c| c.word == "edit-bubble-keys").unwrap();
+    assert_eq!(save.action, SheetAction::SaveSetup, "the save row's action");
     assert_eq!(
         float.action,
         SheetAction::SetupFloat,
         "the float door's action"
     );
-    assert_eq!(keys.action, SheetAction::EditKeys, "the keys door's action");
-    // One row: the same y band, side by side.
-    assert_eq!(float.rect.1, keys.rect.1, "the two doors share their row");
     assert!(
-        keys.rect.0 >= float.rect.0 + float.rect.2,
-        "the keys door rides beside the float door"
+        save.rect.1 < float.rect.1,
+        "the save row stands above the float door"
     );
-    // Both visible at scroll zero (the estate's head, whatever the
-    // manager grows beneath).
+    assert_eq!(
+        cells.iter().filter(|c| c.rect.1 == float.rect.1).count(),
+        1,
+        "the float door rides its own row"
+    );
     let (viewport_top, viewport_bottom) = window_viewport(panel);
-    for door in [float, keys] {
+    for head in [save, float] {
         assert!(
-            door.rect.1 >= viewport_top && door.rect.1 + door.rect.3 <= viewport_bottom,
-            "the door {:?} stands in the viewport at scroll zero",
-            door.word
+            head.rect.1 >= viewport_top && head.rect.1 + head.rect.3 <= viewport_bottom,
+            "the row {:?} stands in the viewport at scroll zero",
+            head.word
         );
     }
 }
@@ -2070,4 +2049,84 @@ fn the_height_resize_band_keeps_the_frame_chrome_inside() {
         );
         assert!(cx + cw <= panel.0 + panel.2, "the footer keeps the width");
     }
+}
+
+#[test]
+fn the_edit_input_judge_binds_the_domain_and_refuses_the_strays() {
+    // night-cybergym-5, the owner's contract: a single character
+    // (a..z, 0..9, the no-shift symbols) or an arrow's word names
+    // the key; everything else — the typo, the uppercase, the
+    // out-of-domain word — is refused with the domain named, the
+    // same grammar the terminal's verbose lane prints.
+    let taken = [
+        Key::Char('a'),
+        Key::Char('b'),
+        Key::Char('c'),
+        Key::Char('d'),
+    ];
+    let target = Key::Char('b');
+    // The binds: a free letter, a free digit, a free symbol, and
+    // every arrow word.
+    for (typed, expected) in [
+        ("y", Key::Char('y')),
+        ("5", Key::Char('5')),
+        ("0", Key::Char('0')),
+        ("/", Key::Char('/')),
+        ("left", Key::Arrow(Arrow::Left)),
+        ("right", Key::Arrow(Arrow::Right)),
+        ("up", Key::Arrow(Arrow::Up)),
+        ("down", Key::Arrow(Arrow::Down)),
+    ] {
+        assert_eq!(
+            edit_input_judge(typed, target, &taken),
+            EditVerdict::Bind(expected),
+            "the typed {typed:?} binds {expected:?}"
+        );
+    }
+    // The refusals: the typo ("lefxf" — the owner's own example),
+    // the mid-word ("lef" judged at the pause is a stranger too),
+    // the out-of-domain word, the empty buffer, the uppercase.
+    for typed in ["lefxf", "lef", "xy", "10", "", "LEFT", "zqx"] {
+        match edit_input_judge(typed, target, &taken) {
+            EditVerdict::Refuse(word) => {
+                assert!(
+                    word.contains("is not a key"),
+                    "the stray {typed:?} names the domain: {word}"
+                );
+            }
+            other => panic!("the stray {typed:?} must refuse, not {other:?}"),
+        }
+    }
+    // The duplicates: a key another bubble owns, and the target's
+    // own key — refused with their own words (never a silent
+    // no-op, the blink must have a reason).
+    match edit_input_judge("a", target, &taken) {
+        EditVerdict::Refuse(word) => {
+            assert!(word.contains("already owns"), "the taken word: {word}")
+        }
+        other => panic!("a taken key must refuse, not {other:?}"),
+    }
+    match edit_input_judge("b", target, &taken) {
+        EditVerdict::Refuse(word) => {
+            assert!(
+                word.contains("already answers"),
+                "the same-key word: {word}"
+            )
+        }
+        other => panic!("the target's own key must refuse, not {other:?}"),
+    }
+}
+
+#[test]
+fn the_edit_input_constants_carry_the_owners_clocks() {
+    // The owner's own numbers: the ~3-second confirm delay (the
+    // judge never runs mid-word), and a blink cadence the eye
+    // catches while the repaint stays cheap. The buffer cap rides
+    // beside them (the longest legal word is five letters).
+    assert_eq!(EDIT_CONFIRM_MS, 3_000, "the three-second settle");
+    assert_eq!(EDIT_BLINK_MS, 400, "the blip's own pace");
+    assert_eq!(
+        EDIT_BUFFER_CAP, 8,
+        "the cap holds the longest word twice over"
+    );
 }

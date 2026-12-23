@@ -476,6 +476,16 @@ fn poll_loop(
             }
         }
 
+        // The edit-key lane's clock (night-cybergym-5): settles the
+        // buffer whose 3-second pause expired, flips the refusal
+        // blink, and queues the verbose notices — the drain prints
+        // them here, the terminal's own honest lane beside the blip.
+        session.scene.tick();
+        for notice in session.scene.take_edit_notices() {
+            println!("\nzenictra: {notice}");
+            let _ = std::io::stdout().flush();
+        }
+
         // The carry lane's output: every completed drop persists to
         // the config file; the ZXQ-77 sheet's realtime changes
         // persist to the ONE sealed file (hash + verify, the store's
@@ -552,7 +562,19 @@ fn poll_loop(
         fds.push(PollFd::new(wl_borrowed, PollFlags::POLLIN));
         let wl_idx = fds.len() - 1;
 
-        let timeout = if wake.is_some() {
+        // The typed-key's own clock (night-cybergym-5): while an
+        // edit-key row waits out its 3-second pause, or a refusal
+        // blinks, the poll wakes on the lane's own deadline — the
+        // confirm never depends on the compositor speaking. With no
+        // arm living, the shape is the old law: a FOREVER block with
+        // the wake pipe, the 100 ms cap without it.
+        let edit_wake = session.scene.edit_input_wake_ms().map(|ms| {
+            let clamped = ms.clamp(1, u16::MAX as u64) as u16;
+            PollTimeout::from(clamped)
+        });
+        let timeout = if let Some(edit) = edit_wake {
+            edit
+        } else if wake.is_some() {
             PollTimeout::NONE
         } else {
             PollTimeout::from(100u16)
@@ -632,27 +654,36 @@ fn poll_loop(
 
 /// The key event's lane decision — pure, so the suite pins the law
 /// and the handler only carries the IO. The laws:
+/// - a domain key while an edit-key row stands ARMED (the window
+///   open, night-cybergym-5) is the TYPED-INPUT lane: the down half
+///   feeds the row's buffer (letters build words; digits, symbols,
+///   and arrows settle at once), the up half and autorepeat are
+///   silence — the typing owns the keyboard while a row waits for
+///   its key, in either mode,
 /// - a domain key outside the edit mode is the injection lane (the
 ///   down half injects, the up half releases the hold),
 /// - a domain key INSIDE the edit mode rides the edit mode's own
 ///   scope (night-cybergym-4, the separation law): in the KEYS
-///   scope (the edit-bubble-keys door) it is the rebind lane (the
-///   owner's night-masterclass-1 law, widened by night-cybergym-3:
-///   press `b` while a bubble is selected and that bubble becomes
-///   `b`; press an ARROW and the bubble becomes that arrow's button
-///   — key and inject both the arrow) — a press there would
-///   otherwise teleport the absolute pointer onto the bubble and
-///   the carry lane would grab it (the phantom-drag crossfire the
-///   old silence law was written against; rebind injects nothing).
-///   In the FLOAT scope (the setup-float-position door, the
-///   desktop gesture) the keyboard is SILENT — positioning never
-///   rewrites a key, and a game key pressed mid-drag stays a game
-///   key,
+///   scope (the desktop gesture's Full twin) it is the rebind lane
+///   (the owner's night-masterclass-1 law, widened by
+///   night-cybergym-3: press `b` while a bubble is selected and
+///   that bubble becomes `b`; press an ARROW and the bubble becomes
+///   that arrow's button — key and inject both the arrow) — a press
+///   there would otherwise teleport the absolute pointer onto the
+///   bubble and the carry lane would grab it (the phantom-drag
+///   crossfire the old silence law was written against; rebind
+///   injects nothing). In the FLOAT scope (the
+///   setup-float-position door, the desktop gesture) the keyboard
+///   is SILENT — positioning never rewrites a key, and a game key
+///   pressed mid-drag stays a game key,
 /// - anything else the tap admits is the honest drift mark (the
 ///   domain is the 50-key law since night-cybergym-3; a non-domain
 ///   keycode reaching the ring is filter/test drift by definition).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum KeyLane {
+    /// The typed-input lane (a key's down half while an edit-key
+    /// row stands armed — night-cybergym-5).
+    EditInput,
     /// The injection lane (a key's down/up halves in play mode).
     Inject,
     /// The rebind lane (a key's down half in the edit mode's KEYS
@@ -664,14 +695,31 @@ enum KeyLane {
     Drift,
 }
 
-/// Classify one observed key event into its lane. Two caller
-/// facts: `edit_mode` (the mode is up) and `rebind_armed` (the
-/// mode's scope is Keys — the separation law; the Float door never
-/// arms the rebind). Play mode injects; the edit mode's FLOAT
-/// scope is total keyboard silence; its KEYS scope rides the
-/// rebind lane on the down half.
-fn lane_for(edit_mode: bool, rebind_armed: bool, in_domain: bool, value: u32) -> KeyLane {
+/// Classify one observed key event into its lane. Three caller
+/// facts: `edit_input_armed` (the window holds an armed edit-key
+/// row — night-cybergym-5, the typing owns the keyboard),
+/// `edit_mode` (the mode is up), and `rebind_armed` (the mode's
+/// scope is Keys — the separation law; the Float door never arms
+/// the rebind). The armed row outranks every other lane; play mode
+/// injects; the edit mode's FLOAT scope is total keyboard silence;
+/// its KEYS scope rides the rebind lane on the down half.
+fn lane_for(
+    edit_input_armed: bool,
+    edit_mode: bool,
+    rebind_armed: bool,
+    in_domain: bool,
+    value: u32,
+) -> KeyLane {
     if in_domain {
+        if edit_input_armed {
+            return match value {
+                // The down half feeds the row; the up half and
+                // autorepeat are silence (a typed stroke is one
+                // press).
+                1 => KeyLane::EditInput,
+                _ => KeyLane::Silent,
+            };
+        }
         if edit_mode {
             return match (rebind_armed, value) {
                 // The down half rides the rebind lane; the up half
@@ -890,6 +938,11 @@ fn handle_key_event(
     value: u32,
 ) -> Result<(), BubbleError> {
     let key = keys::key_for_keycode(keycode);
+    // night-cybergym-5, the armed edit-key row: while a row waits
+    // for its key, the typing owns the keyboard — the armed fact
+    // feeds the pure classifier FIRST (it outranks the inject and
+    // the rebind lanes in either mode).
+    let edit_armed = session.scene.edit_input_armed();
     // The separation law (night-cybergym-4): the rebind lane rides
     // the Keys and Full scopes — the Float door (the positioning
     // mode) keeps the keyboard silent, so a game key pressed
@@ -900,8 +953,20 @@ fn handle_key_event(
             session.edit_scope,
             crate::overlay::scene::EditScope::Keys | crate::overlay::scene::EditScope::Full
         );
-    match lane_for(session.edit_mode, rebind_armed, key.is_some(), value) {
+    match lane_for(
+        edit_armed,
+        session.edit_mode,
+        rebind_armed,
+        key.is_some(),
+        value,
+    ) {
         KeyLane::Silent => Ok(()),
+        KeyLane::EditInput => {
+            // lane_for guarantees: a domain key, the down edge, while
+            // a row stands armed (pinned by the lane tests).
+            let key = key.expect("the typed-input lane implies a domain key");
+            session.scene.edit_input_press(key)
+        }
         KeyLane::Drift => {
             // An observed-domain keycode with no key is filter or
             // test drift — print the honest marker, never a lie.

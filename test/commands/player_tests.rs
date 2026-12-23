@@ -82,10 +82,10 @@ fn the_keys_scope_letters_ride_the_rebind_lane() {
     // is selected and that bubble becomes `b`); the up half and
     // autorepeat stay silent — no injection, no held mutation, no
     // phantom release.
-    assert_eq!(lane_for(true, true, true, 1), KeyLane::Rebind);
-    assert_eq!(lane_for(true, true, true, 0), KeyLane::Silent);
+    assert_eq!(lane_for(false, true, true, true, 1), KeyLane::Rebind);
+    assert_eq!(lane_for(false, true, true, true, 0), KeyLane::Silent);
     assert_eq!(
-        lane_for(true, true, true, 2),
+        lane_for(false, true, true, true, 2),
         KeyLane::Silent,
         "autorepeat never rebinds — one press, one rebind"
     );
@@ -100,32 +100,32 @@ fn the_float_scope_keeps_the_keyboard_silent() {
     // injection (the edit mode's old crossfire, closed by the two
     // doors).
     assert_eq!(
-        lane_for(true, false, true, 1),
+        lane_for(false, true, false, true, 1),
         KeyLane::Silent,
         "the float door's down half never rebinds"
     );
     assert_eq!(
-        lane_for(true, false, true, 0),
+        lane_for(false, true, false, true, 0),
         KeyLane::Silent,
         "the float door's up half stays silent"
     );
     assert_eq!(
-        lane_for(true, false, true, 2),
+        lane_for(false, true, false, true, 2),
         KeyLane::Silent,
         "autorepeat stays the silence it always was"
     );
     // The edit mode's silence is the EDIT fact, not the domain's:
     // a non-domain key stays the drift mark wherever the mode
     // stands.
-    assert_eq!(lane_for(true, false, false, 1), KeyLane::Drift);
+    assert_eq!(lane_for(false, true, false, false, 1), KeyLane::Drift);
 }
 
 #[test]
 fn the_play_mode_keeps_the_injection_lane() {
-    assert_eq!(lane_for(false, false, true, 0), KeyLane::Inject);
-    assert_eq!(lane_for(false, false, true, 1), KeyLane::Inject);
+    assert_eq!(lane_for(false, false, false, true, 0), KeyLane::Inject);
+    assert_eq!(lane_for(false, false, false, true, 1), KeyLane::Inject);
     assert_eq!(
-        lane_for(false, false, true, 2),
+        lane_for(false, false, false, true, 2),
         KeyLane::Silent,
         "autorepeat dies in the classifier, as it dies in the filter"
     );
@@ -153,6 +153,39 @@ fn the_edit_toggle_rides_the_overlay_lanes_not_a_signal() {
 
 #[test]
 fn an_observed_domain_stranger_is_the_drift_mark() {
-    assert_eq!(lane_for(false, false, false, 1), KeyLane::Drift);
-    assert_eq!(lane_for(true, false, false, 0), KeyLane::Drift);
+    assert_eq!(lane_for(false, false, false, false, 1), KeyLane::Drift);
+    assert_eq!(lane_for(false, true, false, false, 0), KeyLane::Drift);
+}
+
+#[test]
+fn the_armed_edit_key_row_owns_the_keyboard() {
+    // night-cybergym-5: while an edit-key row stands armed (the
+    // window open), a domain key's DOWN half is the typed-input
+    // lane in either mode — the typing owns the keyboard; the up
+    // half and autorepeat stay silent (one stroke, one key). The
+    // armed fact outranks the inject lane (play mode) and the
+    // rebind lane (the edit mode's armed scopes) alike.
+    assert_eq!(
+        lane_for(true, false, false, true, 1),
+        KeyLane::EditInput,
+        "an armed row in play mode takes the typing over the injection"
+    );
+    assert_eq!(
+        lane_for(true, true, true, true, 1),
+        KeyLane::EditInput,
+        "an armed row in the edit mode takes the typing over the rebind"
+    );
+    assert_eq!(
+        lane_for(true, false, false, true, 0),
+        KeyLane::Silent,
+        "the typed stroke's up half stays silent"
+    );
+    assert_eq!(
+        lane_for(true, false, false, true, 2),
+        KeyLane::Silent,
+        "autorepeat never types — one stroke, one key"
+    );
+    // A non-domain key stays the drift mark even mid-typing (the
+    // filter never admits it, the classifier never lies about it).
+    assert_eq!(lane_for(true, false, false, false, 1), KeyLane::Drift);
 }
