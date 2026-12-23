@@ -76,12 +76,15 @@ from pr_tap import _run, _run_as_user, safe_workdir, plant_settings  # noqa: E40
 DISPLAY_HINT = "zenproof"
 
 # The proof seat's output is 1280x720 (sway.conf). The proof config
-# (written to a battery-owned XDG_CONFIG_HOME) parks one hold bubble
-# at (300, 400) and one tap bubble at (700, 300): fixed homes the
-# pixel regions below pin, with headroom.
+# (written to a battery-owned XDG_CONFIG_HOME) parks two bubbles at
+# fixed homes the pixel regions below pin, with headroom: 'a' at
+# (300, 400) and 'q' at (700, 300). The clean shape since
+# night-cybergym-3: no `mode` lines at all (hold is the only touch
+# behavior; the retired words are merely tolerated on load).
 PROOF_CONFIG = """\
-# zenictra proof config (night-vision-1): the window battery's fixed
-# layout. Written by the battery, never by hand.
+# zenictra proof config (night-vision-1; night-cybergym-3's clean
+# shape): the window battery's fixed layout. Written by the
+# battery, never by hand.
 
 [global]
 opacity = 0.9
@@ -93,13 +96,11 @@ size_px = 48
 key = "a"
 x = 300
 y = 400
-mode = "hold"
 
 [[bubbles]]
 key = "q"
 x = 700
 y = 300
-mode = "tap"
 """
 
 # The 'a' bubble's region: the bubble is 48 px at (300, 400); the
@@ -454,6 +455,9 @@ def _battery_with_session(
             _scene_rows(
                 ledger, binary, handover_user, runtime_dir, display, shots, reader
             )
+            _window_rows(
+                ledger, handover_user, runtime_dir, display, shots, reader, config_dir
+            )
             _burst_rows(ledger, reader)
             _off_rows(ledger, binary, handover_user, reader, player)
             _sigint_rows(ledger, binary, handover_user, runtime_dir, display, config_dir)
@@ -683,6 +687,134 @@ def _scene_rows(
                 f"edit diff {edited} px, restore diff {restored} px — the mode flip did "
                 "not repaint (or did not restore)",
             )
+
+
+def _window_rows(
+    ledger: Ledger,
+    handover_user: str,
+    runtime_dir: str,
+    display: str,
+    shots: str,
+    reader: "_PlayerReader",
+    config_dir: str,
+) -> None:
+    """night-cybergym-3, the drag-by-header park, end to end: the
+    [Q] console's click opens the window, the header GRIP drags it,
+    the release parks it, and the park PERSISTS — the save banner
+    names the place and the config file carries it (the player once
+    never drained the park queue: the window dragged live and
+    returned to the center on the next `on` — the exact half-wired
+    gap this row exists to kill). The row closes the window before
+    it returns so the burst rows ride a clean play scene."""
+    with Step(ledger, "the window drags by its header grip and the park persists"):
+        # The [Q] console: the reserved top-right corner on this seat
+        # (console_home(1280, 48) = (1220, 12); the click lands at its
+        # center). A play-mode left click opens the window.
+        console_click = (1244, 36)
+        # The centered window on this seat: the panel is 566 wide
+        # (565's even-law rounding) and 1070 tall — taller than the
+        # 720-tall seat, so the origin clamps to the standing margin:
+        # (357, 12). The grip row (the dashes strip the owner drew)
+        # spans the first row's 26 px; its center is
+        # (357 + 10 + 545/2, 12 + 10 + 26/2) = (639, 35).
+        grip = (639, 35)
+        # The drag's waypoint: the grab offset is (639-357, 35-12) =
+        # (282, 23), so a release at (450, 35) parks the panel at
+        # (450-282, 12) = (168, 12) — the Y clamps at the seat's own
+        # margin (the panel is taller than the canvas).
+        waypoint = (450, 35)
+        park = (168, 12)
+        shot_open = os.path.join(shots, "window_open.png")
+        shot_parked = os.path.join(shots, "window_parked.png")
+        banner = f"set-master window saved at ({park[0]}, {park[1]})"
+
+        def _fail(detail: str) -> None:
+            ledger.fail_row(
+                "the window drags by its header grip and the park persists",
+                f"{detail} — the player's own output: {reader.snapshot()}",
+            )
+
+        pointer = SeatPointer(runtime_dir, display, *OUTPUT_PX)
+        try:
+            pointer.open()
+        except SeatPointerError as exc:
+            _fail(f"the seat pointer never opened: {exc}")
+            return
+        try:
+            # The bind settle (pr_edit's POINTER_BIND_S law).
+            time.sleep(POINTER_BIND_S)
+            # Open: a play-mode click on the [Q] console.
+            pointer.click(*console_click)
+            time.sleep(SETTLE_S)
+            if "scene live" not in "".join(reader.text):
+                _fail("the player never started (an assembly failure)")
+                return
+            if not _grim(handover_user, runtime_dir, display, shot_open):
+                _fail("grim failed on the open shot")
+                return
+            # Drag: press the grip, walk, release — the release parks.
+            pointer.move(*grip)
+            time.sleep(SETTLE_S)
+            pointer.press()
+            time.sleep(SETTLE_S)
+            pointer.move(*waypoint)
+            time.sleep(SETTLE_S)
+            pointer.release()
+            # The park's save banner: the persist lane's own words,
+            # awaited so the config read below sees the SETTLED write.
+            deadline = time.monotonic() + 5.0
+            while time.monotonic() < deadline:
+                if banner in "".join(reader.text):
+                    break
+                time.sleep(0.02)
+            if banner not in "".join(reader.text):
+                _fail(f"the park's save banner never arrived (wanted '{banner}')")
+                return
+            if not _grim(handover_user, runtime_dir, display, shot_parked):
+                _fail("grim failed on the parked shot")
+                return
+            # The window visibly moved: the open frame and the parked
+            # frame differ where a 566-wide panel traveled 189 px left.
+            _, _, _, open_rows = read_png(shot_open)
+            _, _, _, parked_rows = read_png(shot_parked)
+            moved = diff_region(open_rows, parked_rows, (0, 0, 1280, 720))
+            # The config carries the park: the unified file's own
+            # window lines (the next `on` reads them — the boot half
+            # is pinned by the scene tests' parked-origin law).
+            try:
+                with open(
+                    os.path.join(config_dir, "zenictra", "zenictra.toml"),
+                    encoding="utf-8",
+                ) as fh:
+                    config_text = fh.read()
+            except OSError as exc:
+                _fail(f"the unified config does not read: {exc}")
+                return
+            has_place = (
+                f"window_x = {park[0]}" in config_text
+                and f"window_y = {park[1]}" in config_text
+            )
+            if moved > REGION_CHANGED_MIN and has_place:
+                ledger.pass_row(
+                    "the window drags by its header grip and the park persists",
+                    f"{moved} px moved on the drag; the banner '{banner}' "
+                    "printed and the unified config carries "
+                    f"window_x = {park[0]}, window_y = {park[1]} — the next "
+                    "`on` opens the window where it was parked",
+                )
+            else:
+                ledger.fail_row(
+                    "the window drags by its header grip and the park persists",
+                    f"moved {moved} px (wanted > {REGION_CHANGED_MIN}); the "
+                    f"config carries the place: {has_place}",
+                )
+            # Close: an off-cell click resolves the modal (a click on
+            # the canvas OUTSIDE the parked panel), so the burst rows
+            # ride a clean play scene.
+            pointer.click(900, 300)
+            time.sleep(SETTLE_S)
+        finally:
+            pointer.close()
 
 
 def _burst_rows(ledger: Ledger, reader: "_PlayerReader") -> None:

@@ -1190,6 +1190,25 @@ fn persist_drops(session: &mut Session<'_>) {
             ),
         }
     }
+    // The set-master window's park (night-cybergym-3, the
+    // drag-by-header law): the same one-save lane a console drop
+    // rides. The scene half (settle_window -> window_drop) and the
+    // config half (set_window) have existed since the grip landed —
+    // but the player never DRAINED the queue, so the park lived for
+    // the session only and the window returned to the canvas's
+    // center on the next `on` (the exact half-wired gimmick the
+    // completion pass exists to kill). One park, one save, one
+    // banner — the window's own words.
+    if let Some((x, y)) = session.scene.take_window_drop() {
+        session.config.set_window(x, y);
+        match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
+            Ok(()) => println!("\nzenictra: the set-master window saved at ({x}, {y})"),
+            Err(e) => eprintln!(
+                "\nzenictra: the window save failed: {e} — it stays at the new place \
+                 for this session only"
+            ),
+        }
+    }
 }
 
 /// The bubble-edit persist lane (the deferred lanes gone live): the

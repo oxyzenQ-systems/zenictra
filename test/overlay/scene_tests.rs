@@ -1425,3 +1425,36 @@ fn the_edit_battery_row_centers_hit_their_cells() {
         );
     }
 }
+
+#[test]
+fn the_parked_window_origin_reads_the_config_place() {
+    // night-cybergym-3's completion, the boot half: the
+    // drag-by-header park persists through the config's window
+    // place — the next `on` opens the window WHERE THE OWNER
+    // PARKED IT (clamped on screen with the standing margin),
+    // never back at the canvas's center. The player half (the
+    // park queue the loop-top persist drains) is pinned by the
+    // proof battery's grip-drag row; this row pins the origin law
+    // it reads back.
+    // The shipped panel's own shape: 566 wide (565's even-law
+    // rounding), 1070 tall.
+    assert_eq!(
+        window_origin(Some((168, 12)), 1280, 720, 566, 1070),
+        (168, 12),
+        "a parked place fully on screen opens where it was parked"
+    );
+    // A parked place past the edge clamps to the standing margin —
+    // the law that keeps a parked window reachable on a smaller
+    // canvas.
+    assert_eq!(
+        window_origin(Some((2000, 5)), 1920, 1200, 566, 1070),
+        (1920 - 566 - 12, 12),
+        "a parked place past the edge clamps on screen"
+    );
+    // No parked place: the canvas's center (the first-open shape).
+    assert_eq!(
+        window_origin(None, 1920, 1200, 566, 1070),
+        ((1920 - 566) / 2, (1200 - 1070) / 2),
+        "no park: the center"
+    );
+}
