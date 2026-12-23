@@ -26,8 +26,10 @@
 //! ebpf crate includes the very same bytes via `#[path]` (`mod filter`
 //! in ebpf/src/main.rs). Pure core Rust only — the file compiles in a
 //! `no_std` BPF program and in the tested userspace library alike.
-//! The userspace keycode table (`crate::keys`) is pinned against this
-//! predicate by the filter tests — two tables, one law.
+//! The userspace keycode table (src/keys) is pinned against this
+//! predicate by the filter tests — two tables, one law. (The spelling
+//! here avoids the crate-root path marker on purpose: this file rides
+//! the fuzz include law, a crate-import-free source.)
 
 /// `EV_KEY` from linux/input-event-codes.h — the only event type the
 /// tap observes.
