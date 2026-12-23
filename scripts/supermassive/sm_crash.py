@@ -3,7 +3,7 @@
 """The crash battery (night-frontier-Z4).
 
 The torn-save impossibility, made empirical: the atomic-save law
-(src/config.rs, night-masterzen-4) says a crash mid-save leaves
+(src/config, night-masterzen-4) says a crash mid-save leaves
 either the old file or the new one, never a torn one — reasoning
 about O_EXCL + write + fsync + rename that no battery has ever
 made fail. This battery is the physics proof, and every write it
@@ -18,21 +18,29 @@ storms rides the PRODUCT's own save lane:
     drags the 'w' bubble to a new home through the seat's virtual
     pointer — press, walk, release, the exact gesture the owner's
     hand makes. The release drops the carry, the loop-top
-    persist_drops runs, and Config::save writes the NEW bytes
+    persist lane runs, and the unified save writes the NEW bytes
     (the dragged position) through the whole atomic pipeline.
   - The player is SIGKILLed at a randomized offset inside that
     drag-and-save window, and the cycle repeats: plant, spawn,
     edit, drag, kill, judge. Dozens of rounds, every offset the
     OS RNG throws — the crash window is hit from every side.
   - The judge is the law itself, per cycle: the config on disk
-    must be valid TOML equal to EITHER the old bytes or the new
-    bytes — a torn file (the new prefix over the old tail, a
-    truncated write) fails the equality; a MISSING file fails
-    harder (the save never deletes what it did not write). The
-    parse rides the product's own loader shape: a hand-rolled
-    TOML parse is the battery's own word, so the judge accepts
-    only the two exact byte streams it planted and dragged — the
-    strongest possible equality, no parser opinions between.
+    must equal one of the cycle's OWN three real byte streams —
+    the planted legacy bytes, the boot migration's unified write,
+    or the drag-save's unified write. The three streams are
+    captured LIVE from un-killed reference cycles this very run
+    (the 2026-12-23 lesson, named: the judge once hardcoded the
+    new stream as a naive text replace of the old one, the
+    ONE-file unification changed the save lane's whole shape,
+    and twenty-five honest saves read as 'torn' — a stale
+    template lying about the product's atomicity; the bytes the
+    reference cycles capture cannot go stale because they ARE
+    the product's own output, this run, this binary). A file
+    that matches none of the three is a torn save (the new
+    prefix over the old tail, a truncated write); a MISSING
+    file fails harder (the save never deletes what it did not
+    write). The strongest possible equality, no parser
+    opinions between the law and the bytes.
   - The stranded-temp census: a crashed save may strand its own
     temp (the law promises the CONFIG, never the temp's corpse),
     so the census is counted and published per run — the number
@@ -96,14 +104,14 @@ _OLD_CONFIG = (
     '[[bubbles]]\nkey = "d"\nx = 360\ny = 460\nmode = "hold"\n\n'
 )
 
-# The NEW config the drag writes: the same bubbles, 'w' dragged to
-# (640, 200) — the byte stream the equality judge tells apart
-# from the old one. The grabbed position the release drops is the
-# POINTER's home minus the grab offset, so the drag's waypoint is
-# chosen to land 'w' exactly there: grab at the bubble's center,
-# release at (640, 200), and the saved x/y is the release point
-# (the click-center law's mirror — the drop settles where the
-# pointer stands).
+# The drag's waypoint: the grabbed position the release drops is
+# the POINTER's home minus the grab offset, so the drag's waypoint
+# is chosen to land 'w' exactly at (640, 200): grab at the bubble's
+# center, release at (640, 200), and the saved x/y is the release
+# point (the click-center law's mirror — the drop settles where
+# the pointer stands). The SAVED byte stream itself is never
+# hardcoded — the reference cycles capture the product's own
+# output live (the 2026-12-23 stale-template lesson).
 _DRAG_WAYPOINT = (640, 200)
 _GRAB_POINT = (300, 400)  # the 'w' bubble's center in the OLD row
 # A point on the 'w' bubble's ring band: the bubble is 48 px at
@@ -111,9 +119,6 @@ _GRAB_POINT = (300, 400)  # the 'w' bubble's center in the OLD row
 # from it — (324, 446) is inside the band the play mode makes
 # interactive (the ring gesture's entry lane).
 _RING_CLICK_PX = (324, 446)
-_NEW_CONFIG = _OLD_CONFIG.replace(
-    'key = "w"\nx = 300\ny = 400', 'key = "w"\nx = 640\ny = 200'
-)
 
 # The storm: how many kill cycles the battery runs. Each cycle is
 # a fresh player, a fresh old-config plant, one edit-mode entry,
@@ -121,6 +126,11 @@ _NEW_CONFIG = _OLD_CONFIG.replace(
 # drag-and-save window — 25 cycles puts the crash window under
 # fire from twenty-five sides inside a CI budget of minutes.
 _CRASH_CYCLES = 25
+
+# The reference cycles' save-settle budget: the loop-top persist
+# runs on the poll wake after the release, so the save banner lands
+# within a wake or two — 5 s is the honest ceiling, not the shape.
+_SAVE_WAIT_S = 5.0
 
 # The kill offset band, drawn AFTER the drag's release: the drop
 # settles, the loop-top persists, the save pipeline runs — the
@@ -190,27 +200,32 @@ def _clean_temps(prefix: str) -> None:
         pass
 
 
-def _judge_cycle(cycle: int, config_path: str) -> tuple[str, str]:
-    """The law itself, one cycle: the config on disk is the old
-    bytes, the new bytes, or the row is red with the evidence.
+def _judge_cycle(cycle: int, config_path: str,
+                  lanes: list[tuple[str, bytes]]) -> tuple[str, str]:
+    """The law itself, one cycle: the config on disk is one of the
+    run's own real byte streams (the planted legacy, the boot
+    migration's write, the drag-save's write — all captured live),
+    or the row is red with the evidence.
 
-    Returns ("old"|"new"|"torn", detail): a file whose bytes equal
-    neither is a torn save (the rename's atomicity broke); a
-    missing file is the worst tear of all. The equality is against
-    the two exact byte streams the cycle planted and dragged —
-    no parser opinions between the law and the bytes.
+    Returns (verdict, detail): a file whose bytes equal none of the
+    lanes is a torn save (the rename's atomicity broke); a missing
+    file is the worst tear of all. The equality is against the
+    exact byte streams the run itself planted and captured — no
+    parser opinions between the law and the bytes, and no
+    hardcoded template to go stale (the 2026-12-23 lesson: the
+    hardcoded NEW bytes lied about every honest unified save the
+    day the ONE-file law changed the save lane's shape).
     """
     data, why = _read_config(config_path)
     if data is None:
         return "torn", f"cycle {cycle}: {why}"
-    if data == _OLD_CONFIG.encode():
-        return "old", ""
-    if data == _NEW_CONFIG.encode():
-        return "new", ""
+    for name, ref in lanes:
+        if data == ref:
+            return name, ""
     return "torn", (
-        f"cycle {cycle}: the config is neither the old bytes nor the "
-        f"new ones — a torn save survived the rename ({len(data)} B: "
-        f"{data[:120]!r}...)"
+        f"cycle {cycle}: the config is none of the run's own byte "
+        f"streams ({', '.join(name for name, _ in lanes)}) — a torn "
+        f"save survived the rename ({len(data)} B: {data[:120]!r}...)"
     )
 
 
@@ -237,21 +252,174 @@ def _find_player_pid(user: str, timeout: float = 10.0) -> int | None:
     return None
 
 
-def _drag_and_kill(led: Ledger, binary: str, user: str,
-                   seat_env: list[str],
-                   config_path: str, cycle: int,
-                   rng: random.SystemRandom) -> str | None:
-    """One cycle: spawn, edit, drag, kill. Returns the verdict
-    ("old"/"new"/"torn") or None with the row already red (the
-    cycle could not run — an assembly failure, never a skip)."""
+def _await_output(reader: _PlayerReader, needle: str,
+                  timeout: float) -> bool:
+    """True once the player's accumulated output carries the
+    needle (polled — the reader's own thread does the reading)."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if needle in "".join(reader.text):
+            return True
+        time.sleep(0.02)
+    return needle in "".join(reader.text)
+
+
+def _edit_and_drag(pointer: SeatPointer, reader: _PlayerReader,
+                   led: Ledger, cycle: int) -> bool:
+    """The edit-mode entry and the drag, shared by the reference
+    cycle and the kill cycle: three right-clicks on the 'w' ring,
+    the marker await, the press-walk-release drag (the release
+    itself stays the CALLER's — the kill cycle draws its offset
+    first). False with the row already red (the gesture never
+    landed)."""
+    # The bind settle: the player binds its wl_pointer only when
+    # the seat announces the pointer capability THIS pointer
+    # raises — the bind is its round trips long, and the gesture
+    # needs it landed (the CI round-2 catch: cycle 9's clicks
+    # fired at the open, raced the bind, lost).
+    time.sleep(_BIND_S)
+    reader.marker_seen.clear()
+    for _ in range(3):
+        pointer.click_right(*_RING_CLICK_PX)
+    if not reader.marker_seen.wait(_MARKER_WAIT_S):
+        led.fail_row(
+            "the crash storm rides the gesture toggle",
+            f"cycle {cycle}: the [set] marker never arrived "
+            "after three ring right-clicks",
+        )
+        return False
+    time.sleep(_SETTLE_S)
+
+    # The drag — the exact gesture the owner's hand makes: press
+    # on the bubble's center, walk to the waypoint. The release
+    # drops the carry; the loop-top persist lane runs the unified
+    # save (the dragged position); the randomized SIGKILL (the
+    # kill cycle) lands inside that window.
+    pointer.move(*_GRAB_POINT)
+    time.sleep(_SETTLE_S)
+    pointer.press()
+    time.sleep(_SETTLE_S)
+    pointer.move(*_DRAG_WAYPOINT)
+    time.sleep(_SETTLE_S)
+    return True
+
+
+def _spawn_player(seat_env: list[str], binary: str) -> \
+        tuple[subprocess.Popen, _PlayerReader]:
+    """Spawn the player and wrap its stdout — the shared first
+    half of every cycle (reference and kill alike)."""
     player = subprocess.Popen(
         seat_env + [binary, "on"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
     )
+    assert player.stdout is not None
+    return player, _PlayerReader(player.stdout.fileno())
+
+
+def _reference_cycle(led: Ledger, binary: str, user: str,
+                     seat_env: list[str], config_path: str,
+                     cycle: int, drag: bool) -> bytes | None:
+    """One UN-KILLED cycle that captures a real byte stream the
+    storm's judge compares against (the 2026-12-23 stale-template
+    fix): `drag=False` captures the
+    BOOT MIGRATION's unified write (the legacy plant rewritten
+    sealed at spawn), `drag=True` captures the DRAG-SAVE's write
+    (the same cycle shape the kill cycles run, minus the kill,
+    awaited to its own save banner).
+
+    Returns the bytes, or None with the row already red (an
+    assembly failure — the yardstick the judge needs never
+    landed, and the storm refuses to run on a guess)."""
+    player, reader = _spawn_player(seat_env, binary)
     try:
-        assert player.stdout is not None
-        reader = _PlayerReader(player.stdout.fileno())
+        if not reader.gate_on_seen.wait(10):
+            led.fail_row(
+                "the crash storm spawns its players",
+                f"reference cycle {cycle}: the gate-on banner never "
+                f"arrived; the player's own words: {reader.snapshot()}",
+            )
+            return None
+        # The LIVE player's own pid — the crash must land on the
+        # player, never the sudo wrapper that spawned it.
+        player_pid = _find_player_pid(user)
+        if player_pid is None:
+            led.fail_row(
+                "the crash storm finds the live player",
+                f"reference cycle {cycle}: no session-user `zenictra on` "
+                "process in the table within 10 s — the crash has no "
+                "target",
+            )
+            return None
+        if drag:
+            pointer = SeatPointer(
+                _runtime_dir_from_env(seat_env), _display_from_env(seat_env),
+                *_OUTPUT_PX,
+            )
+            try:
+                pointer.open()
+                if not _edit_and_drag(pointer, reader, led, cycle):
+                    return None
+                pointer.release()
+            finally:
+                pointer.close()
+            # The save banner: the persist lane's own words, awaited
+            # so the captured bytes are the SETTLED save — never a
+            # mid-write sample (the reference IS the law's yardstick;
+            # a half-written reference would judge every honest save
+            # torn).
+            if not _await_output(reader, "saved at (", _SAVE_WAIT_S):
+                led.fail_row(
+                    "the reference cycle's save lands",
+                    f"reference cycle {cycle}: the drag-save banner never "
+                    f"arrived within {_SAVE_WAIT_S}s — the player's own "
+                    f"words: {reader.snapshot()}",
+                )
+                return None
+        else:
+            # The boot migration writes at Settings::load — before
+            # the gate flips; a short settle covers the seal's
+            # read-back verify.
+            time.sleep(0.5)
+        # The reference stream (read BEFORE the kill: the settled
+        # state is the yardstick, the corpse merely keeps it).
+        data, why = _read_config(config_path)
+        if data is None:
+            led.fail_row(
+                "the reference cycle's stream reads",
+                f"reference cycle {cycle}: {why}",
+            )
+            return None
+        # SIGKILL, kernel-level: no save is in flight on an
+        # un-killed reference, so the settled state survives the
+        # corpse untouched.
+        try:
+            os.kill(player_pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        try:
+            player.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            player.kill()
+            player.wait(timeout=5)
+        return data
+    finally:
+        if player.poll() is None:
+            player.kill()
+            player.wait(timeout=5)
+
+
+def _drag_and_kill(led: Ledger, binary: str, user: str,
+                   seat_env: list[str],
+                   config_path: str, cycle: int,
+                   rng: random.SystemRandom,
+                   lanes: list[tuple[str, bytes]]) -> str | None:
+    """One kill cycle: spawn, edit, drag, kill. Returns the
+    verdict (a lane name, or "torn") or None with the row already
+    red (the cycle could not run — an assembly failure, never a
+    skip)."""
+    player, reader = _spawn_player(seat_env, binary)
+    try:
         if not reader.gate_on_seen.wait(10):
             led.fail_row(
                 "the crash storm spawns its players",
@@ -271,48 +439,18 @@ def _drag_and_kill(led: Ledger, binary: str, user: str,
                 "in the table within 10 s — the crash has no target",
             )
             return None
-        # The seat's virtual pointer opens FIRST: the mode's entries
-        # are the overlay's own lanes now (the terminal verb retired
-        # with its bell, night-masterzen-1), and the ring gesture is
-        # this storm's entry — three right-clicks on the 'w' bubble's
-        # ring, awaited on the marker (the pr_edit race-free order:
-        # the event clears before the first click).
+        # The seat's virtual pointer: the mode's entries are the
+        # overlay's own lanes now (the terminal verb retired with
+        # its bell, night-masterzen-1), and the ring gesture is
+        # this storm's entry.
         pointer = SeatPointer(
             _runtime_dir_from_env(seat_env), _display_from_env(seat_env),
             *_OUTPUT_PX,
         )
         try:
             pointer.open()
-            # The bind settle: the player binds its wl_pointer only
-            # when the seat announces the pointer capability THIS
-            # pointer raises — the bind is its round trips long, and
-            # the gesture needs it landed. The CI round-2 catch: cycle
-            # 9's clicks fired at the open, raced the bind, lost.
-            time.sleep(_BIND_S)
-            reader.marker_seen.clear()
-            for _ in range(3):
-                pointer.click_right(*_RING_CLICK_PX)
-            if not reader.marker_seen.wait(_MARKER_WAIT_S):
-                led.fail_row(
-                    "the crash storm rides the gesture toggle",
-                    f"cycle {cycle}: the [set] marker never arrived "
-                    "after three ring right-clicks",
-                )
+            if not _edit_and_drag(pointer, reader, led, cycle):
                 return None
-            time.sleep(_SETTLE_S)
-
-            # The drag — the exact gesture the owner's hand makes:
-            # press on the bubble's center, walk to the waypoint,
-            # release. The release drops the carry; the loop-top
-            # persist_drops runs Config::save (the NEW bytes, the
-            # dragged position); the randomized SIGKILL lands inside
-            # that window.
-            pointer.move(*_GRAB_POINT)
-            time.sleep(_SETTLE_S)
-            pointer.press()
-            time.sleep(_SETTLE_S)
-            pointer.move(*_DRAG_WAYPOINT)
-            time.sleep(_SETTLE_S)
             # The randomized kill offset, drawn AFTER the release
             # decision point: the offset rides between the release
             # and the settled save. Uniform over the band — the OS
@@ -335,7 +473,7 @@ def _drag_and_kill(led: Ledger, binary: str, user: str,
     # The judge's verdict STRING only — the first live run's catch:
     # the tuple leaked through here and the caller's verdicts[...]
     # died with KeyError ('old', ''). One value crosses this seam.
-    verdict, _detail = _judge_cycle(cycle, config_path)
+    verdict, _detail = _judge_cycle(cycle, config_path, lanes)
     return verdict
 
 
@@ -357,12 +495,18 @@ def battery(led: Ledger, binary: str, user: str,
             seat_env: list[str]) -> None:
     """The torn-save impossibility, storm-proven.
 
-    Row 1: the law holds through every kill cycle — the config is
-    always the old bytes or the new bytes, never torn, never
-    missing. Row 2: the stranded-temp census, honestly counted (a
-    crashed save MAY strand its own temp — the law promises the
-    config, not the temp's corpse — but the census is the number
-    the next leak hunt reads).
+    Row 0 (the yardsticks): two un-killed reference cycles
+    capture the real byte streams the judge compares against —
+    the boot migration's unified write and the drag-save's write,
+    both the product's own output THIS RUN (never a hardcoded
+    template; the 2026-12-23 stale-template lesson). Row 1: the
+    law holds through every kill cycle — the config is always
+    one of the run's own three streams (planted legacy, boot
+    migration, drag-save), never torn, never missing. Row 2:
+    the stranded-temp census, honestly counted (a crashed save
+    MAY strand its own temp — the law promises the config, not
+    the temp's corpse — but the census is the number the next
+    leak hunt reads).
     """
     rng = random.SystemRandom()
 
@@ -384,24 +528,64 @@ def battery(led: Ledger, binary: str, user: str,
         config_path, temp_prefix = _config_paths(config_home)
         os.makedirs(os.path.dirname(config_path), exist_ok=True)
 
-        verdicts = {"old": 0, "new": 0, "torn": 0}
+        def _plant_old() -> None:
+            with open(config_path, "w", encoding="utf-8") as fh:
+                fh.write(_OLD_CONFIG)
+            os.chmod(config_path, 0o600)
+            _clean_temps(temp_prefix)
+
+        verdicts = {"legacy": 0, "migrated": 0, "saved": 0, "torn": 0}
         torn_detail = ""
         temps_total = 0
         try:
+            # The yardsticks first (the 2026-12-23 reference-capture
+            # law): two un-killed cycles, one per real transition
+            # the crash window can leave behind — the boot
+            # migration's write and the drag-save's write. The bytes
+            # are the product's own output this run, so the judge
+            # can never drift from the save lane's shape again (the
+            # hardcoded NEW template went stale the day the
+            # ONE-file unification landed and twenty-five honest
+            # saves read as 'torn').
+            _plant_old()
+            migrated = _reference_cycle(
+                led, binary, user, seat_env, config_path, 0, drag=False,
+            )
+            if migrated is None:
+                return
+            _plant_old()
+            saved = _reference_cycle(
+                led, binary, user, seat_env, config_path, 0, drag=True,
+            )
+            if saved is None:
+                return
+            lanes: list[tuple[str, bytes]] = [
+                ("legacy", _OLD_CONFIG.encode()),
+                ("migrated", migrated),
+                ("saved", saved),
+            ]
+            if migrated == saved or migrated == _OLD_CONFIG.encode() \
+                    or saved == _OLD_CONFIG.encode():
+                led.fail_row(
+                    "the reference streams tell the transitions apart",
+                    "the boot-migration and drag-save reference bytes "
+                    "collapsed into one stream (or into the planted "
+                    "legacy) — the judge cannot tell the crash window's "
+                    "real states apart, and the row refuses to run on a "
+                    "yardstick that proves nothing",
+                )
+                return
             for cycle in range(1, _CRASH_CYCLES + 1):
                 # The cycle's own stage: plant the old config (the
                 # player LOADS it at spawn — the load gate is the
                 # product's own parser), clear the last cycle's
                 # corpse, then run the cycle.
-                with open(config_path, "w", encoding="utf-8") as fh:
-                    fh.write(_OLD_CONFIG)
-                os.chmod(config_path, 0o600)
-                _clean_temps(temp_prefix)
+                _plant_old()
 
                 try:
                     verdict = _drag_and_kill(
                         led, binary, user, seat_env, config_path,
-                        cycle, rng
+                        cycle, rng, lanes,
                     )
                 except SeatPointerError as exc:
                     led.fail_row(
@@ -414,7 +598,7 @@ def battery(led: Ledger, binary: str, user: str,
                     return  # the row is already red, the storm stops
                 verdicts[verdict] += 1
                 if verdict == "torn" and not torn_detail:
-                    torn_detail = _judge_cycle(cycle, config_path)[1]
+                    torn_detail = _judge_cycle(cycle, config_path, lanes)[1]
                 temps_total += len(_stray_temps(temp_prefix))
 
             if verdicts["torn"] == 0:
@@ -422,9 +606,14 @@ def battery(led: Ledger, binary: str, user: str,
                     "a crash mid-save leaves the old file or the new one, never a torn one",
                     f"{_CRASH_CYCLES} SIGKILL cycles at randomized "
                     f"offsets inside the drag-save window, every one "
-                    f"landed old-or-new ({verdicts['old']} old, "
-                    f"{verdicts['new']} new) — the rename's atomicity "
-                    "held through every crash window the RNG threw",
+                    f"landed on one of the run's own real byte "
+                    f"streams ({verdicts['legacy']} legacy, "
+                    f"{verdicts['migrated']} migrated, "
+                    f"{verdicts['saved']} saved — the streams "
+                    f"captured live from un-killed reference cycles, "
+                    f"never a hardcoded template) — the rename's "
+                    "atomicity held through every crash window the "
+                    "RNG threw",
                 )
                 led.pass_row(
                     "the crash storm's stranded temps are counted, not hidden",
