@@ -1118,5 +1118,5 @@ pub(crate) fn sha512(data: &[u8]) -> [u8; 64] {
 }
 
 #[cfg(test)]
-#[path = "../test/settings_tests.rs"]
+#[path = "../../test/settings_tests.rs"]
 mod tests;

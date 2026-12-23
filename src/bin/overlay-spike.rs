@@ -31,10 +31,32 @@
 //! keeps its default kill action — the process death destroys the
 //! surface, which is exactly what a spike needs.
 
+// The spike's own wiring (night-compact-2, the root single-file
+// law): the spike is a separate bin crate, so the subsystems it
+// proves ride in via #[path] — the same include shape the eBPF
+// crate and the fuzz harness use. The allows ride HERE (never the
+// shipped sources): the spike walks the default layout only, so most
+// of each subsystem's surface is legitimately dead in this binary.
+#[allow(dead_code)]
+#[path = "../config/mod.rs"]
+mod config;
+#[allow(dead_code)]
+#[path = "../inject/mod.rs"]
+mod inject;
+#[allow(dead_code)]
+#[path = "../mtouch/mod.rs"]
+mod mtouch;
+#[allow(dead_code)]
+#[path = "../overlay/mod.rs"]
+mod overlay;
+#[allow(dead_code)]
+#[path = "../settings/mod.rs"]
+mod settings;
+
 use std::time::{Duration, Instant};
 
-use zenictra::config::Config;
-use zenictra::overlay::scene::{BubbleError, Scene};
+use crate::config::Config;
+use crate::overlay::scene::{BubbleError, Scene};
 
 fn main() {
     match run() {
@@ -53,7 +75,7 @@ fn run() -> Result<(), BubbleError> {
     // The default layout, never the config file: the spike's side
     // effects end at its own surface.
     let config = Config::default_config();
-    let mut scene = Scene::connect(&config, &zenictra::settings::Settings::default())?;
+    let mut scene = Scene::connect(&config, &crate::settings::Settings::default())?;
     println!(
         "overlay spike: connected, layer surface up (Top, whole-output anchor, \
               click-through, exclusive_zone -1), {} bubbles live on a {}x{} canvas",

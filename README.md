@@ -81,7 +81,7 @@ smallness that keeps the whole source auditable in one sitting.
 | No non-Linux support, ever — no macOS, no Windows | The eBPF tap IS the product; an abstraction layer would betray it. |
 | No X11, no legacy display servers | The layer-shell protocol is the surface; X11 re-opens every aim-jump accident the architecture retired. |
 | No keylogging, no input surveillance, no "full input capture" modes | Letters only, press and release, by kernel-enforced filter. The tool cannot record text even if you ask it to. |
-| No feature families while the estate is this young | The roadmap is deliberately uncommitted (M3 names candidates, nothing promised); hype is the enemy of boring and serious. |
+| No feature families while the estate is this young | The roadmap is deliberately uncommitted (nothing is promised); hype is the enemy of boring and serious. |
 
 **Never ask** — trust fences, what it demands or leaks:
 
@@ -569,7 +569,7 @@ The boundary, stated once, without apology:
   kernel-enforced filter, F1 included in nothing. Numbers,
   modifiers, and F-keys are not macro material.
 - **One output.** The scene spans the default output; multi-output
-  support is an M3 candidate, not a promise.
+  support is not promised.
 - **KDE is the tested seat.** The layer-shell protocol is
   compositor-standard; the owner's real sessions run KDE, and the
   battery's headless seat is sway. Other compositors work by
@@ -835,7 +835,9 @@ lets an independent host rebuild the published bytes from source.
   multitouch lane (night-cyberblade-2): the pointer stays the
   replay/arrow/edit device while the touchscreen takes the bubbles.
 - M2 — DONE: the configurable bubbles (the serde-free TOML config,
-  up to 100, tap/hold modes, the purple gradient at the configured
+  up to 100 at landing — 50 since the owner's key law
+  (night-masterzen-2, MAX_BUBBLES), tap/hold modes, the purple
+  gradient at the configured
   opacity, the arrow injects since night-masterzen-1 — the default
   movement square holds the four arrows) and the edit mode —
   the ring gesture or the console bubble's option menu toggles it
@@ -844,9 +846,9 @@ lets an independent host rebuild the published bytes from source.
   edit-exit settle persists
   the coordinates into the config file (the only persistent runtime
   state).
-- M3 — candidates, deliberately uncommitted: a per-bubble size
-  override, multi-output support, and whatever the owner's first
-  real session teaches. Nothing here is a promise.
+- The future — deliberately uncommitted: no feature families, no
+  named candidates, nothing promised. The owner's real sessions
+  teach, and the estate grows one honest change at a time.
 
 ## Support
 

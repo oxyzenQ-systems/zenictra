@@ -705,5 +705,5 @@ impl Drop for Injector {
 }
 
 #[cfg(test)]
-#[path = "../test/inject_tests.rs"]
+#[path = "../../test/inject_tests.rs"]
 mod tests;

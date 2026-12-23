@@ -26,5 +26,5 @@ pub fn letter_for_keycode(code: u32) -> Option<char> {
 }
 
 #[cfg(test)]
-#[path = "../test/keys_tests.rs"]
+#[path = "../../test/keys_tests.rs"]
 mod tests;

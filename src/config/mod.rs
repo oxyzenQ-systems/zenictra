@@ -1324,5 +1324,5 @@ fn expect_float(text: &str, line: usize) -> Result<f64, ConfigError> {
 }
 
 #[cfg(test)]
-#[path = "../test/config_tests.rs"]
+#[path = "../../test/config_tests.rs"]
 mod tests;

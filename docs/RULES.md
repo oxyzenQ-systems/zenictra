@@ -18,7 +18,7 @@ inventory — one law, one line, one gate.
 | Lifecycle verbs only: attach (root, once per boot), on/off (user), detach | `src/commands/` — there is no daemon to run instead |
 | The tap is passive: no device grab, no `/dev/input` access, no udev | The eBPF program never opens a device; the injection lane is ONE explicit virtual pointer (uinput, absolute axes + BTN_LEFT) |
 | Key PRESSES AND RELEASES only (A-Z; F1 left the domain with the terminal edit lane, night-masterclass-5); autorepeat dies in-kernel; no key text ever persisted | The in-kernel filter (`src/ebpf/filter.rs`, the M2 value law) + the ring record shape; zero storage code exists |
-| The config file (`~/.config/zenictra/zenictra.toml`) is the ONLY runtime state | Nothing else writes to disk — `src/config.rs` is the only writer, and the drag-save regenerates it |
+| The config file (`~/.config/zenictra/zenictra.toml`) is the ONLY runtime state | Nothing else writes to disk — `src/config/mod.rs` is the only writer, and the drag-save regenerates it |
 | Lockdown, BTF, bpffs refusals are classified and named | `AttachError` — every refusal names the cause and the fix |
 
 ## The estate laws

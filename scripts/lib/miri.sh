@@ -14,7 +14,7 @@
 # The compactness law (night-masterzen-2, the owner's own rule): no
 # CI lane may run long past its budget until something cancels it.
 # Two instruments hold the miri lane inside the ~5-minute wall:
-#   - `--lib`: the doc-test lane NEVER compiles under miri — docs
+#   - `--bins`: the doc-test lane NEVER compiles under miri — docs
 #     are prose, not UB surface (the interpreted run had been
 #     building the doctest target after every unit family, a lane
 #     the owner watched burn minutes "testing docs"). The native
@@ -253,7 +253,7 @@ run_miri() {
         echo "Scope: ${#harness_args[@]} families (${harness_args[*]})"
     fi
 
-    # 6. Run Miri. --lib: the compactness law - the unit-test
+    # 6. Run Miri. --bins: the compactness law - the unit-test
     #    families ONLY; the doc-test lane never compiles under the
     #    interpreter (docs are prose, not UB surface; the native
     #    lanes own them). --locked: the lockfile-freeze contract
@@ -276,7 +276,7 @@ run_miri() {
     rm -f "${MIRI_LOG_FILE}"
     local miri_exit=0
     MIRIFLAGS="${MIRIFLAGS:-}" \
-        cargo "+${nightly_name}" miri test --lib --locked -- "${harness_args[@]+"${harness_args[@]}"}" 2>&1 | tee "${MIRI_LOG_FILE}" || miri_exit=1
+        cargo "+${nightly_name}" miri test --bins --locked -- "${harness_args[@]+"${harness_args[@]}"}" 2>&1 | tee "${MIRI_LOG_FILE}" || miri_exit=1
 
     end_ms=$(date +%s%3N 2>/dev/null || date +%s)
     duration_ms=$((end_ms - start_ms))

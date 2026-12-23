@@ -131,7 +131,7 @@ jobs:
       - name: "The include law holds (no crate-root paths in included sources)"
         run: |
           set -euo pipefail
-          for src in src/keys.rs src/ebpf/filter.rs src/overlay/font.rs; do
+          for src in src/keys/mod.rs src/ebpf/filter.rs src/overlay/font.rs; do
             if grep -n 'crate::' "$src"; then
               echo "FAIL: $src carries crate:: paths - the fuzz include law is broken"
               exit 1

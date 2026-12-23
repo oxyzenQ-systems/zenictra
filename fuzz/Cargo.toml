@@ -17,7 +17,7 @@
 # pulling the whole library into the fuzzer's build graph would drag
 # wayland-client under the sanitizer for no gain. Instead each target
 # path-includes the exact pure source it protects - the harness
-# compiles the same src/keys.rs, src/ebpf/filter.rs and
+# compiles the same src/keys/mod.rs, src/ebpf/filter.rs and
 # src/overlay/font.rs bytes the binary ships, so a guarantee the lane
 # proves is a guarantee the binary carries, with no harness drift and
 # no copied grammar. Every included file is std-only and

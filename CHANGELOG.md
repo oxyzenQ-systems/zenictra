@@ -2754,6 +2754,61 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-compact-2 (2026-12-23) — the tree wears the family's single-file law, and the roadmap stops promising
+
+No verb, no flag, no version bump — two structural verdicts, both
+the owner's call:
+
+- **The root single-file policy** (the cosmostrix and zyntralium
+  convention, adopted): `src/` root now holds exactly ONE `.rs`
+  file — `main.rs`, bootstrap and dispatch only, the module tree's
+  owner. The seven files that drifted moved into their subsystem
+  directories as `dir/mod.rs` (`config.rs`, `inject.rs`,
+  `keys.rs`, `mtouch.rs`, `output.rs`, `settings.rs`) or retired
+  (`lib.rs` — its tree rides `main.rs`; the userspace-library
+  target existed to share the tree between two bins, and the
+  spike now proves the scene through the same `#[path]` include
+  shape the eBPF crate and the fuzz harness already ride).
+  Module paths are unchanged — zero call-site churn, every
+  `crate::config` resolves as it always did. The test families'
+  `#[path]` depths follow their files; `test = false` on the
+  spike keeps the included families' tests owning one home (the
+  binary's harness) instead of a second `#[path]`-resolved copy.
+  The dead-code allows ride the harness declarations
+  (`src/main.rs`, `src/bin/overlay-spike.rs`), never the shipped
+  sources — the tree's contract surfaces serve the eBPF crate,
+  the fuzz harness, the spike, and the test families across the
+  crate boundaries, so reachability from `main()` is not the
+  reachability that matters. The colocated `src/RULES.md` names
+  the discipline where a contributor stands in it.
+- **The M3 roadmap entry is gone** (the owner's verdict: it did
+  not fit the estate as it stands). The roadmap reads M0, M1, M2
+  — DONE, each verified against the tree — and the future as
+  deliberately uncommitted: no feature families, no named
+  candidates, nothing promised. The limitations section and the
+  no-feature-families law row say the same in the same breath.
+  The M2 entry's bubble ceiling was corrected in the same
+  session — 100 at landing, 50 since night-masterzen-2's key
+  law — so no reader mistakes the ceiling.
+
+The lane that rode a target name, retargeted: the miri runner
+rode `--lib` because the library target owned the test families;
+the families ride the binary's harness now, so the runner rides
+`--bins` — the same interpreted set, the doc-test lane still
+never compiles under the interpreter, the compactness band
+untouched. The path pins synced where the living docs name files
+(`docs/RULES.md`'s only-writer row, the innovation ledger's
+settings instrument, the fuzz include-law guard, the keys family's
+header comment); the dated audit records keep their history.
+
+The controls, rootless and before the push: `cargo build --bins`
+green, `cargo fmt --check` clean, `cargo clippy --all-targets
+-- -D warnings` zero-warning, the full test suite green, the
+include-law grep green (the three included sources carry no
+`crate::` paths), the commit gate green on the staged change.
+Full session record:
+[audit-night-compact-2.md](docs/audit-night-compact-2.md).
+
 ### night-frontier-Z11 (2026-12-22) — the mastering pass
 
 The estate walked itself and closed what it found — no verb, no

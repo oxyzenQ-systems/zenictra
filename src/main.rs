@@ -1,33 +1,103 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The zenictra CLI entry — a thin dispatch over the verbs.
+//! The zenictra CLI entry — the module tree and the thin dispatch
+//! over the verbs.
+//!
+//! The root single-file law (night-compact-2, the zyntralium and
+//! cosmostrix convention): `src/` root holds exactly ONE `.rs` file —
+//! this one. It stays bootstrap/wiring only: parse, dispatch, exit.
+//! Every module lives in its subsystem directory as `dir/mod.rs`
+//! (the colocated discipline lives in src/RULES.md), and the tree
+//! rides here as the declarations below:
+//!
+//! - [`cli`] — the CLI shell: the clap definitions and brand
+//!   styles, the UX bridge (the typo rescue, the canonical footer),
+//!   the suggestion engine, and the version report: the brand header
+//!   plus the build-facts body the `-V` surface leads with.
+//! - [`commands`] — the CLI verbs, each printing its own summary.
+//! - [`config`] — the bubble configuration file: the hand-written
+//!   TOML subset (the serde law), the validation bands, and the
+//!   drag-save write-back.
+//! - [`ebpf`] — the loader lane: the embedded tap, the pin
+//!   discipline, and the wire contracts shared with the kernel side.
+//! - [`info`] — the binary's self-knowledge: the build facts and the
+//!   masked provenance depth matrix (night-signature-advanced-1).
+//! - [`inject`] — the virtual pointer: the uinput device the
+//!   ring replays and the arrow keys ride (tap and hold, absolute
+//!   axes).
+//! - [`keys`] — the evdev letter table the player renders.
+//! - [`mtouch`] — the virtual touchscreen: the uinput multitouch
+//!   device every bubble presses with (zenictra-v3S — one touch
+//!   slot per bubble, Linux MT protocol B).
+//! - [`output`] — the color/lane system (errors, warnings, brand
+//!   tiers), one palette, one gate per stream.
+//! - [`overlay`] — the layer-shell scene: the bubbles on the
+//!   desktop, the compositor protocol, the shm rendering.
+//! - [`settings`] — the ZXQ-77 settings store (zen.toml): the
+//!   realtime settings the set-master drives, hash-verified
+//!   (night-masterzen-2).
+//!
+//! The eBPF crate under ebpf/ compiles two of these modules
+//! (`ebpf::args`, `ebpf::filter`) via `#[path]` — the single-source
+//! discipline; those files stay pure core Rust for exactly that
+//! reason.
 //!
 //! The `-V` / `--version` surface (night-improve-13, the zelynic
 //! reference contract): intercepted when it is the FIRST argument —
 //! the documented invocation shape (`zenictra -V`) — so the version
 //! report renders through the brand lane (purple TTY header; the
-//! clap path shares one body via [`zenictra::cli`]), instead of
-//! clap's plain dump. Any other position falls through to clap,
-//! whose own version rendering carries the same report body — the
-//! two surfaces cannot drift on facts.
+//! clap path shares one body via [`cli`]), instead of clap's plain
+//! dump. Any other position falls through to clap, whose own version
+//! rendering carries the same report body — the two surfaces cannot
+//! drift on facts.
 //!
 //! The shell law (night-masterzen-1, the zylaxion shape): fatal
-//! parse errors render through the UX bridge ([`zenictra::cli::ux`])
-//! — brand-styled, the case-insensitive typo rescue behind clap's
-//! own engine, exactly one canonical footer, exit 2 — and the only
-//! help surface is the curated reference
-//! ([`zenictra::commands::help`]), printed for `-h`/`--help` AND for
-//! the bare invocation (a bare call is a question — answer it, never
-//! an error dump).
+//! parse errors render through the UX bridge ([`cli::ux`]) —
+//! brand-styled, the case-insensitive typo rescue behind clap's own
+//! engine, exactly one canonical footer, exit 2 — and the only help
+//! surface is the curated reference ([`commands::help`]), printed
+//! for `-h`/`--help` AND for the bare invocation (a bare call is a
+//! question — answer it, never an error dump).
 
+// The tree's declarations (night-compact-2, the root single-file
+// law): the subsystems live as dir/mod.rs under src/, and this
+// bootstrap owns the tree. The dead-code allows ride HERE — never
+// the shipped sources — because the tree's contract surfaces serve
+// consumers across the crate boundaries (the eBPF crate and the
+// fuzz harness compile them via #[path], the overlay spike bin
+// proves the scene, and the test families pin them), so reachability
+// from main() is not the reachability that matters.
+#[allow(dead_code)]
+mod cli;
+#[allow(dead_code)]
+mod commands;
+#[allow(dead_code)]
+mod config;
+#[allow(dead_code)]
+mod ebpf;
+#[allow(dead_code)]
+mod info;
+#[allow(dead_code)]
+mod inject;
+#[allow(dead_code)]
+mod keys;
+#[allow(dead_code)]
+mod mtouch;
+#[allow(dead_code)]
+mod output;
+#[allow(dead_code)]
+mod overlay;
+#[allow(dead_code)]
+mod settings;
+
+use crate::cli::Commands;
 use clap::Parser as _;
-use zenictra::cli::{self, Commands};
 
 fn main() {
     // -V / --version (night-improve-13): intercepted when it is the
-    // FIRST argument — the documented invocation shape (`zenictra -V`)
-    // — so the version report renders through the brand lane (purple
+    // FIRST argument — the documented invocation shape (`zenictra -V`) —
+    // so the version report renders through the brand lane (purple
     // TTY header; the clap path shares one body), instead of clap's
     // plain dump. Any other position falls through to clap, whose own
     // version rendering carries the same report body (the two
@@ -55,29 +125,29 @@ fn main() {
     // and the bare invocation print the SAME curated reference — one
     // help authority, no clap auto-dump, no second help wall.
     if cli.help {
-        zenictra::commands::help::print_reference();
+        crate::commands::help::print_reference();
         std::process::exit(0);
     }
 
     let code = match cli.command {
-        Some(Commands::Attach) => zenictra::commands::attach::run(),
-        Some(Commands::On) => zenictra::commands::on::run(),
-        Some(Commands::Off) => zenictra::commands::off::run(),
-        Some(Commands::Detach) => zenictra::commands::detach::run(),
-        Some(Commands::Status) => zenictra::commands::status::run(),
+        Some(Commands::Attach) => crate::commands::attach::run(),
+        Some(Commands::On) => crate::commands::on::run(),
+        Some(Commands::Off) => crate::commands::off::run(),
+        Some(Commands::Detach) => crate::commands::detach::run(),
+        Some(Commands::Status) => crate::commands::status::run(),
         Some(Commands::Setup { check, emit, json }) => {
-            zenictra::commands::setup::run(check, emit, json)
+            crate::commands::setup::run(check, emit, json)
         }
         Some(Commands::Sig) => {
-            zenictra::commands::sig::cmd_sig();
+            crate::commands::sig::cmd_sig();
             0
         }
-        Some(Commands::ConfigSetupNew) => zenictra::commands::config_setup::run(),
-        Some(Commands::Doctor) => zenictra::commands::doctor::run(),
+        Some(Commands::ConfigSetupNew) => crate::commands::config_setup::run(),
+        Some(Commands::Doctor) => crate::commands::doctor::run(),
         // The bare invocation answers with the reference (the same
         // surface `--help` prints) — never a clap error dump.
         None => {
-            zenictra::commands::help::print_reference();
+            crate::commands::help::print_reference();
             0
         }
     };

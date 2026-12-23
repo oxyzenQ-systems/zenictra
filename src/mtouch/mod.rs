@@ -454,5 +454,5 @@ impl Drop for MultiTouch {
 }
 
 #[cfg(test)]
-#[path = "../test/mtouch_tests.rs"]
+#[path = "../../test/mtouch_tests.rs"]
 mod tests;

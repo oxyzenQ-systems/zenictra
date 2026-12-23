@@ -36,7 +36,7 @@
 #[path = "../../src/overlay/font.rs"]
 mod font;
 #[allow(dead_code)]
-#[path = "../../src/keys.rs"]
+#[path = "../../src/keys/mod.rs"]
 mod keys;
 
 use libfuzzer_sys::fuzz_target;

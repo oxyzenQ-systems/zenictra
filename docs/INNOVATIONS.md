@@ -129,7 +129,7 @@ kernel state grown), closing with the CI compactness law:
    over the file's own bytes (every load verifies, every save
    re-verifies — tamper or corruption refuses to run, named), mode
    0444 while the player is alive, and the fresh-settings verb
-   `zenictra config-setup-new`. Instrument: `src/settings.rs` +
+   `zenictra config-setup-new`. Instrument: `src/settings/mod.rs` +
    `test/settings_tests.rs`, the same danger-path refusal law the
    bubble config carries.
 2. **The shape engine** — one SDF serves the five bubble styles

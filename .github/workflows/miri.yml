@@ -23,7 +23,7 @@
 # mid-family (39 minutes wall, verdict unknown). Three instruments
 # hold the lane inside the ~5-minute wall now:
 #
-#   1. `--lib` in the runner: the doc-test lane never compiles under
+#   1. `--bins` in the runner: the doc-test lane never compiles under
 #      miri - docs are prose, not UB surface. The interpreted run had
 #      been building the doctest target after the unit families (the
 #      owner watched it "testing docs"); the native cargo test lanes
@@ -200,7 +200,7 @@ jobs:
       # locally. --no-install is the CI contract: the pinned toolchain
       # above is the only nightly this lane may ride, so a missing
       # component must fail loudly rather than silently download a
-      # moving one. The runner rides --lib (the doc-test lane never
+      # moving one. The runner rides --bins (the doc-test lane never
       # compiles under the interpreter) and fails loudly if the
       # filter matches zero tests (the drift net).
       - name: Run Miri (scripts/build.sh miri --no-install --filter)

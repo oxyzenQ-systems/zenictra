@@ -197,6 +197,12 @@ wayland-backend = "0.3"
 [[bin]]
 name = "zenictra-overlay-spike"
 path = "src/bin/overlay-spike.rs"
+# The spike's #[path]-included subsystems carry their own
+# #[cfg(test)] mod wiring, resolved by the MAIN binary's tree (the
+# root single-file law, night-compact-2). test=false keeps cargo
+# from building a second, #[path]-resolved copy of those families
+# under the spike's own harness — the tests own one home.
+test = false
 
 # ── the release contract and its alias profiles (night-infra-1, the
 #    zylaxion profile estate ported) ─────────────────────────────
