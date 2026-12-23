@@ -552,10 +552,12 @@ impl Config {
                      nothing else",
                 ));
             };
-            // The settings store's whole-file seal: the `hash` line
-            // is the settings lane's law, none of ours (it rides
-            // wherever the last settings section left the cursor).
-            if key == "hash" {
+            // The settings store's whole-file seal: the `hash` and
+            // `hash-sha256` lines are the settings lane's law, none of
+            // ours (they ride wherever the last settings section left
+            // the cursor — night-cybergym-4 names the algorithm in
+            // the key).
+            if key == "hash" || key == "hash-sha256" {
                 continue;
             }
             match section {

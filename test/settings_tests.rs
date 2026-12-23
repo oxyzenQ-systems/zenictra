@@ -10,12 +10,46 @@
 use std::path::Path;
 
 use super::{
-    Session, Settings, SettingsError, ZxqEngine, ZxqStyle, save_unified_at, sha512, unified_toml,
+    Session, Settings, SettingsError, ZxqEngine, ZxqStyle, save_unified_at, sha256, sha512,
+    unified_toml,
 };
 use crate::config::{Bubble, BubbleInject, Config};
 
 fn hex(bytes: &[u8; 64]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn hex32(bytes: &[u8; 32]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+#[test]
+fn sha256_matches_coreutils_own_answers() {
+    // night-cybergym-4, the seal's own hash: the vectors were
+    // computed with the platform's own sha256sum (coreutils) — the
+    // house-rolled implementation must agree with the system's
+    // tool, byte for byte. The empty payload, the short classic,
+    // the long message (a block-boundary walker), and the
+    // multi-block payload (1000 bytes).
+    assert_eq!(
+        hex32(&sha256(b"")),
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    );
+    assert_eq!(
+        hex32(&sha256(b"abc")),
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    );
+    assert_eq!(
+        hex32(&sha256(
+            b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"
+        )),
+        "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+    );
+    let payload = vec![b'a'; 1000];
+    assert_eq!(
+        hex32(&sha256(&payload)),
+        "41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3"
+    );
 }
 
 #[test]
@@ -85,8 +119,11 @@ fn a_legacy_sub_floor_fade_loads_at_the_floor() {
     // the clamped value. The alternative (refusing the whole
     // estate over one faded knob) is not the owner's law.
     let sealed = Settings::default().to_toml();
-    let (body, _) = sealed.rsplit_once("hash = ").expect("the seal line");
+    let (body, _) = sealed.rsplit_once("hash-sha256 = ").expect("the seal line");
     let body = body.replace("opacity = 1.0", "opacity = 0.15");
+    // The LEGACY shape: a bare `hash` line carrying the SHA-512
+    // digest — exactly what a pre-cybergym-4 install's file looked
+    // like. The legacy read lane verifies it, then the clamp rides.
     let text = format!("{}hash = \"{}\"\n", body, hex(&sha512(body.as_bytes())));
     let parsed = Settings::parse(&text, Path::new("/tmp/zen.toml"))
         .expect("the legacy fade verifies and parses");
@@ -130,7 +167,7 @@ fn a_missing_or_broken_hash_line_refuses() {
         Settings::parse(&no_hash, Path::new("/tmp/zen.toml")),
         Err(SettingsError::Tampered { .. })
     ));
-    let bad_hash = text.replace("hash = \"", "hash = \"zz");
+    let bad_hash = text.replace("hash-sha256 = \"", "hash-sha256 = \"zz");
     assert!(matches!(
         Settings::parse(&bad_hash, Path::new("/tmp/zen.toml")),
         Err(SettingsError::Tampered { .. })
@@ -154,21 +191,24 @@ fn a_missing_or_broken_hash_line_refuses() {
 }
 
 /// Re-hash a modified body so the value parser is reached (the
-/// hash gate has its own tamper tests).
+/// hash gate has its own tamper tests). The PRIMARY seal shape —
+/// `hash-sha256` — so the value-parser lanes ride the law the
+/// product actually writes (the legacy sha512 read lane has its
+/// own dedicated tests below).
 fn rehash(text: &str) -> String {
     let cover: String = text
         .lines()
         .take_while(|l| !l.starts_with("hash"))
         .map(|l| format!("{l}\n"))
         .collect();
-    let digest = sha512(cover.as_bytes())
+    let digest = sha256(cover.as_bytes())
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect::<String>();
     text.lines()
         .map(|l| {
             if l.starts_with("hash") {
-                format!("hash = \"{digest}\"")
+                format!("hash-sha256 = \"{digest}\"")
             } else {
                 l.to_string()
             }
@@ -436,7 +476,10 @@ fn the_migration_lands_the_old_values_and_retires_the_old_file() {
         text.contains("[[bubbles]]"),
         "the bubbles kept their place: {text}"
     );
-    assert!(text.contains("hash = \""), "the whole-file seal: {text}");
+    assert!(
+        text.contains("hash-sha256 = \""),
+        "the whole-file seal: {text}"
+    );
     assert!(text.contains("size_px = 32"), "the live value: {text}");
     // The old file retired — renamed out of the .toml lane.
     assert!(
@@ -541,7 +584,7 @@ fn the_one_writer_round_trips_and_the_legacy_trio_mirrors() {
     let path = dir.join("zenictra.toml");
     save_unified_at(&path, &config, &settings).expect("the unified save verifies itself");
     let on_disk = std::fs::read_to_string(&path).expect("the written file");
-    assert!(on_disk.contains("hash = "), "the seal landed");
+    assert!(on_disk.contains("hash-sha256 = "), "the seal landed");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -569,4 +612,75 @@ fn the_config_parser_skips_the_settings_sections_and_vice_versa() {
         )
         .is_err()
     );
+}
+
+#[test]
+fn the_seal_names_its_algorithm_in_its_own_key() {
+    // night-cybergym-4, the owner's law: "di confignya harus
+    // explicit sebut hash-sha256 = jangan cuma hash = doang" — a
+    // digest names its algorithm. Every seal the product writes
+    // carries the explicit key, never the bare `hash` spelling, and
+    // the digest is exactly 64 hex chars (a sha256, not a sha512).
+    let standalone = Settings::default().to_toml();
+    assert!(
+        standalone.contains("hash-sha256 = \""),
+        "the standalone shape names the algorithm: {standalone}"
+    );
+    assert!(
+        !standalone.contains("\nhash = \""),
+        "the bare `hash` key never rides a fresh write"
+    );
+    let seal = standalone
+        .lines()
+        .rev()
+        .find(|l| l.starts_with("hash-sha256"))
+        .expect("the seal line");
+    let digest = seal.split('"').nth(1).expect("the quoted digest");
+    assert_eq!(
+        digest.len(),
+        64,
+        "a sha256 digest is 64 hex chars (a sha512 is 128 — the wrong width names the wrong hash)"
+    );
+    let unified = unified_toml(&Config::default_config(), &Settings::default());
+    assert!(
+        unified.contains("hash-sha256 = \""),
+        "the unified shape names the algorithm: {unified}"
+    );
+}
+
+#[test]
+fn a_legacy_sha512_seal_loads_then_reseals_as_sha256() {
+    // night-cybergym-4: an install from before the sha256 law
+    // carries a bare `hash = "<128 hex>"` line (SHA-512). The load
+    // VERIFIES the legacy seal (honest bytes under the older law),
+    // then re-seals the same values with sha256 on the spot — the
+    // owner sees `hash-sha256 =` in the file after the very next
+    // run, and a second load is a plain sha256 load.
+    let dir = std::env::temp_dir().join(format!("zxq-reseal-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("the fixture dir");
+    let path = dir.join("zenictra.toml");
+    // The legacy file: today's body, yesterday's seal.
+    let sealed = unified_toml(&Config::default_config(), &Settings::default());
+    let (body, _) = sealed
+        .rsplit_once("hash-sha256 = ")
+        .expect("the fresh seal line");
+    let legacy_text = format!("{}hash = \"{}\"\n", body, hex(&sha512(body.as_bytes())));
+    std::fs::write(&path, &legacy_text).expect("the legacy file");
+    let config = Config::default_config();
+    let loaded = Settings::load_unified(&path, &config).expect("the legacy seal verifies");
+    assert_eq!(loaded, Settings::default(), "the values ride unchanged");
+    let on_disk = std::fs::read_to_string(&path).expect("the re-sealed file");
+    assert!(
+        on_disk.contains("hash-sha256 = \""),
+        "the one-time re-seal landed: {on_disk}"
+    );
+    assert!(
+        !on_disk.contains("\nhash = \""),
+        "the legacy line left the file"
+    );
+    // A second load: the plain sha256 lane, the same values.
+    let again = Settings::load_unified(&path, &config).expect("the sha256 reload");
+    assert_eq!(again, Settings::default());
+    let _ = std::fs::remove_dir_all(&dir);
 }

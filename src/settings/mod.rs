@@ -15,11 +15,15 @@
 //! The owner's law, night-cybergym-3: "config zenictra jadi satu
 //! aja" — the settings live in the BUBBLE config's own file, as the
 //! `[zxq]`, `[[colors]]`, `[[canvases]]`, and `[[sessions]]`
-//! sections under a trailing SHA-512 `hash` line that seals the
+//! sections under a trailing SHA-256 `hash-sha256` line (the key
+//! names its algorithm — night-cybergym-4, the owner's
+//! simpler-and-faster law) that seals the
 //! WHOLE file (bubbles and settings together — a wider seal than
 //! the old store ever had). The bubble parser skips these sections;
 //! this parser skips `[global]` and `[[bubbles]]`; the two readers
-//! meet at one file.
+//! meet at one file. A legacy bare `hash` line (the pre-cybergym-4
+//! SHA-512 seal) still verifies on read; the first successful load
+//! re-seals the file as sha256.
 //!
 //! The migration (the honest upgrade path): an install from before
 //! the unification carries a hash-less `zenictra.toml` beside a
@@ -37,8 +41,11 @@
 //!
 //! # The OPSEC law
 //!
-//! The file carries a SHA-512 hash of its own bytes (everything
-//! above the final `hash = "…"` line). Every load recomputes and
+//! The file carries a SHA-256 hash of its own bytes (everything
+//! above the final `hash-sha256 = "…"` line — the seal cannot cover
+//! its own line, so `sha256sum` of the whole file differs BY
+//! DESIGN; verify the bytes above the seal). Every load recomputes
+//! and
 //! compares: a mismatch — tampering, corruption, a collision
 //! attempt, injected content — REFUSES TO RUN, named, with the fix
 //! (`zenictra config-setup-new` plants a fresh one, or repair the
@@ -602,6 +609,26 @@ impl Settings {
                     // seal than the old store ever had).
                     let settings = Self::parse(&text, path)?;
                     settings.validate()?;
+                    // night-cybergym-4, the one-time re-seal: a file
+                    // whose seal is the LEGACY bare `hash` (SHA-512)
+                    // verified honestly, but the owner's law names
+                    // sha256 under its explicit `hash-sha256` key.
+                    // The same values re-seal now (best-effort: a
+                    // read-only plane keeps its legacy seal and its
+                    // run — the next successful save re-seals it).
+                    if seal_is_legacy(&text) {
+                        match save_unified_at(path, config, &settings) {
+                            Ok(()) => eprintln!(
+                                "zenictra: {} re-sealed with sha256 (the hash-sha256 line — \
+                                 the legacy sha512 seal verified first)",
+                                path.display()
+                            ),
+                            Err(e) => eprintln!(
+                                "zenictra: the sha256 re-seal did not land ({e}) — the \
+                                 legacy seal stays, the run continues"
+                            ),
+                        }
+                    }
                     Ok(settings)
                 } else {
                     // The legacy shape: a pre-unification
@@ -687,6 +714,14 @@ impl Settings {
 
     /// Parse the settings subset, verifying the hash line first (the
     /// seal covers the WHOLE unified file's bytes above it).
+    /// night-cybergym-4, the owner's law: the seal is SHA-256 under
+    /// its own EXPLICIT key — `hash-sha256 = "<64 hex>"` (a digest
+    /// names its algorithm; a bare `hash` once left the owner
+    /// comparing the seal against `sha512sum` of the whole file).
+    /// The legacy `hash = "<128 hex>"` (SHA-512) line still VERIFIES
+    /// on read — an old install is honest bytes under an older
+    /// seal — and the next write re-seals it as sha256 (see
+    /// [`seal_is_legacy`]).
     pub fn parse(text: &str, path: &Path) -> Result<Self, SettingsError> {
         // The hash verdict is FIRST: a file whose bytes do not verify
         // never reaches the value parser — tampered bytes are not
@@ -702,20 +737,23 @@ impl Settings {
                 detail: "the file carries no hash line",
             })?;
         let line_no = hash_line.0 + 1;
+        // The seal's kind by its own key: `hash-sha256` is the law,
+        // a bare `hash` is the legacy SHA-512 read lane.
+        let (prefix, legacy) = if hash_line.1.trim_start().starts_with("hash-sha256") {
+            ("hash-sha256", false)
+        } else {
+            ("hash", true)
+        };
         let want = hash_line
             .1
             .trim_start()
-            .strip_prefix("hash")
+            .strip_prefix(prefix)
             .and_then(|rest| rest.trim_start().strip_prefix('='))
             .map(|rest| rest.trim().trim_matches('"').to_ascii_lowercase())
             .ok_or_else(|| SettingsError::Parse {
                 line: line_no,
-                detail: "the hash line is `hash = \"<sha512 hex>\"".to_string(),
+                detail: format!("the hash line is `{prefix} = \"<{prefix} hex>\"`"),
             })?;
-        let want_bytes = hex128(&want).ok_or_else(|| SettingsError::Tampered {
-            path: path.to_owned(),
-            detail: "the hash line is not a sha512 hex digest",
-        })?;
         // The covered bytes: everything before the hash line's own
         // first byte (the newline that closes the previous line
         // included — the cover is every byte the file carries above
@@ -726,12 +764,30 @@ impl Settings {
             .map(|l| l.len() + 1)
             .sum::<usize>()
             .min(text.len());
-        let got = sha512(&text.as_bytes()[..cover_end]);
-        if got != want_bytes {
-            return Err(SettingsError::Tampered {
+        if legacy {
+            let want_bytes = hex128(&want).ok_or_else(|| SettingsError::Tampered {
                 path: path.to_owned(),
-                detail: "the sha512 does not match the bytes above it",
-            });
+                detail: "the legacy hash line is not a sha512 hex digest",
+            })?;
+            let got = sha512(&text.as_bytes()[..cover_end]);
+            if got != want_bytes {
+                return Err(SettingsError::Tampered {
+                    path: path.to_owned(),
+                    detail: "the legacy sha512 does not match the bytes above it",
+                });
+            }
+        } else {
+            let want_bytes = hex64(&want).ok_or_else(|| SettingsError::Tampered {
+                path: path.to_owned(),
+                detail: "the hash-sha256 line is not a sha256 hex digest",
+            })?;
+            let got = sha256(&text.as_bytes()[..cover_end]);
+            if got != want_bytes {
+                return Err(SettingsError::Tampered {
+                    path: path.to_owned(),
+                    detail: "the sha256 does not match the bytes above it",
+                });
+            }
         }
         Self::parse_values(text)
     }
@@ -1058,9 +1114,10 @@ impl Settings {
         out.push_str("# does not verify refuses to run (zenictra config-setup-new\n");
         out.push_str("# plants a fresh one).\n\n");
         out.push_str(&self.settings_body());
-        // The hash: over every byte above this line's own start.
-        let hash = sha512(out.as_bytes());
-        out.push_str(&format!("hash = \"{}\"\n", to_hex128(&hash)));
+        // The seal: SHA-256 under its explicit key, over every byte
+        // above this line's own start (night-cybergym-4).
+        let hash = sha256(out.as_bytes());
+        out.push_str(&format!("hash-sha256 = \"{}\"\n", to_hex64(&hash)));
         out
     }
 
@@ -1090,7 +1147,8 @@ impl Settings {
 
 /// True when the file's last meaningful line is the hash seal — the
 /// unified shape's own marker (a seal-less file is the legacy shape
-/// or the first-run plant, the migration lane's business).
+/// or the first-run plant, the migration lane's business). Both the
+/// sha256 seal and the legacy sha512 one carry it.
 fn carries_the_seal(text: &str) -> bool {
     text.lines()
         .rev()
@@ -1098,10 +1156,26 @@ fn carries_the_seal(text: &str) -> bool {
         .is_some_and(|l| l.trim_start().starts_with("hash"))
 }
 
+/// True when the file's seal is the LEGACY one — a bare `hash =
+/// "<128 hex>"` line (SHA-512, the pre-cybergym-4 spelling). The
+/// load's one-time re-seal reads this: honest bytes under the older
+/// seal, re-sealed as sha256 on the first successful write.
+fn seal_is_legacy(text: &str) -> bool {
+    text.lines()
+        .rev()
+        .find(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
+        .is_some_and(|l| {
+            let line = l.trim_start();
+            line.starts_with("hash") && !line.starts_with("hash-sha256")
+        })
+}
+
 /// The ONE writer (night-cybergym-3): the whole estate in one file
 /// — the bubbles and their `[global]` chrome, the settings' own
-/// `[zxq]` family — sealed by one SHA-512 hash over every byte
-/// above the seal line. The `[global]` legacy trio (opacity,
+/// `[zxq]` family — sealed by one SHA-256 hash over every byte
+/// above the seal line (night-cybergym-4: the owner's
+/// simpler-and-faster law, the key explicit — `hash-sha256`). The
+/// `[global]` legacy trio (opacity,
 /// gradient pair, size) mirrors the LIVE settings values, so the
 /// file never shows two numbers for one knob: `[zxq]` owns them,
 /// the `[global]` block is the old-file seed kept in sync at every
@@ -1110,10 +1184,13 @@ pub fn unified_toml(config: &Config, settings: &Settings) -> String {
     let mut out = String::new();
     out.push_str("# zenictra configuration — ONE file (night-cybergym-3): the\n");
     out.push_str("# bubbles, the chrome, and the ZXQ-77 settings, sealed by the\n");
-    out.push_str("# hash line at the bottom (the seal covers EVERY byte above it\n");
-    out.push_str("# — hand edits are legal only while zenictra is off; a load\n");
-    out.push_str("# that does not verify refuses to run; `zenictra\n");
-    out.push_str("# config-setup-new` plants a fresh one).\n\n");
+    out.push_str("# hash-sha256 line at the bottom (night-cybergym-4: sha256, the\n");
+    out.push_str("# owner's simpler-and-faster law, the key explicit). The seal\n");
+    out.push_str("# covers EVERY byte above it — hand edits are legal only while\n");
+    out.push_str("# zenictra is off; a load that does not verify refuses to run;\n");
+    out.push_str("# `zenictra config-setup-new` plants a fresh one. NOTE: sha256sum\n");
+    out.push_str("# of the WHOLE file will not match the seal BY DESIGN — a line\n");
+    out.push_str("# cannot hash itself; verify the bytes ABOVE the seal line.\n\n");
     out.push_str("[global]\n");
     // The legacy trio, mirrored from the live settings: one truth,
     // one mirror, never two numbers for one knob.
@@ -1144,8 +1221,8 @@ pub fn unified_toml(config: &Config, settings: &Settings) -> String {
     out.push('\n');
     out.push_str(&settings.settings_body());
     // The seal: over every byte above this line's own start.
-    let hash = sha512(out.as_bytes());
-    out.push_str(&format!("hash = \"{}\"\n", to_hex128(&hash)));
+    let hash = sha256(out.as_bytes());
+    out.push_str(&format!("hash-sha256 = \"{}\"\n", to_hex64(&hash)));
     out
 }
 
@@ -1392,6 +1469,30 @@ fn to_hex128(bytes: &[u8; 64]) -> String {
     out
 }
 
+/// 64 lowercase hex chars into 32 bytes (the sha256 seal's own
+/// width — a wrong-length digest is not a digest at all).
+fn hex64(text: &str) -> Option<[u8; 32]> {
+    if text.len() != 64 || !text.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let mut out = [0u8; 32];
+    for (i, byte) in out.iter_mut().enumerate() {
+        let hi = (text.as_bytes()[i * 2] as char).to_digit(16)? as u8;
+        let lo = (text.as_bytes()[i * 2 + 1] as char).to_digit(16)? as u8;
+        *byte = (hi << 4) | lo;
+    }
+    Some(out)
+}
+
+/// 32 bytes into 64 lowercase hex chars.
+fn to_hex64(bytes: &[u8; 32]) -> String {
+    let mut out = String::with_capacity(64);
+    for b in bytes {
+        out.push_str(&format!("{b:02x}"));
+    }
+    out
+}
+
 // ── SHA-512 (the house-rolled hash, no crate) ────────────────────────
 //
 // The standard FIPS 180-4 construction, pure Rust, no unsafe: the
@@ -1555,6 +1656,100 @@ pub(crate) fn sha512(data: &[u8]) -> [u8; 64] {
     let mut out = [0u8; 64];
     for (i, word) in h.iter().enumerate() {
         out[i * 8..i * 8 + 8].copy_from_slice(&word.to_be_bytes());
+    }
+    out
+}
+
+// ── SHA-256 (the seal's own hash, night-cybergym-4) ──────────────────
+//
+// The same craft as the SHA-512 half above, sized for the seal the
+// owner asked for: "gue pengen ganti dari sha512 ke sha256 biar
+// simple dan fast. dan di confignya harus explicit sebut
+// hash-sha256 = jangan cuma hash = doang" — the standard FIPS
+// 180-4 construction, pure Rust, no unsafe, the 64-round
+// compression over 512-bit blocks. The unit pins hold it against
+// coreutils sha256sum's own answers ("" and "abc" and a multi-block
+// payload) — a wrong constant fails the pin, not a user.
+
+/// SHA-256 of the bytes (the 32-byte digest).
+pub(crate) fn sha256(data: &[u8]) -> [u8; 32] {
+    const K: [u32; 64] = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
+        0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
+        0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
+        0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+        0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
+        0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+        0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116,
+        0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
+        0xc67178f2,
+    ];
+    let mut h: [u32; 8] = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
+        0x5be0cd19,
+    ];
+
+    // The padding: 0x80, zeros, and the 64-bit big-endian bit length
+    // — the message is a multiple of 512 bits after it.
+    let bit_len = (data.len() as u64) * 8;
+    let mut padded = Vec::with_capacity(data.len() + 72);
+    padded.extend_from_slice(data);
+    padded.push(0x80);
+    while padded.len() % 64 != 56 {
+        padded.push(0);
+    }
+    padded.extend_from_slice(&bit_len.to_be_bytes());
+
+    for block in padded.as_chunks::<64>().0 {
+        let mut w = [0u32; 64];
+        for (i, word) in w.iter_mut().enumerate().take(16) {
+            let mut buf = [0u8; 4];
+            buf.copy_from_slice(&block[i * 4..i * 4 + 4]);
+            *word = u32::from_be_bytes(buf);
+        }
+        for i in 16..64 {
+            let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
+            let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
+            w[i] = w[i - 16]
+                .wrapping_add(s0)
+                .wrapping_add(w[i - 7])
+                .wrapping_add(s1);
+        }
+        let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut hh] = h;
+        for i in 0..64 {
+            let s1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
+            let ch = (e & f) ^ (!e & g);
+            let temp1 = hh
+                .wrapping_add(s1)
+                .wrapping_add(ch)
+                .wrapping_add(K[i])
+                .wrapping_add(w[i]);
+            let s0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
+            let maj = (a & b) ^ (a & c) ^ (b & c);
+            let temp2 = s0.wrapping_add(maj);
+            hh = g;
+            g = f;
+            f = e;
+            e = d.wrapping_add(temp1);
+            d = c;
+            c = b;
+            b = a;
+            a = temp1.wrapping_add(temp2);
+        }
+        h[0] = h[0].wrapping_add(a);
+        h[1] = h[1].wrapping_add(b);
+        h[2] = h[2].wrapping_add(c);
+        h[3] = h[3].wrapping_add(d);
+        h[4] = h[4].wrapping_add(e);
+        h[5] = h[5].wrapping_add(f);
+        h[6] = h[6].wrapping_add(g);
+        h[7] = h[7].wrapping_add(hh);
+    }
+
+    let mut out = [0u8; 32];
+    for (i, word) in h.iter().enumerate() {
+        out[i * 4..i * 4 + 4].copy_from_slice(&word.to_be_bytes());
     }
     out
 }
