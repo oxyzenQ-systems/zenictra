@@ -431,10 +431,33 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   cut-corner-square cyber-45-degre, box — the active one wearing
   `[active]`), the `size+` / `size-` steppers (12..=64, the hit
   region following), the `fade+` / `fade-` steppers (0.0..=1.0, the
-  label carrying the live decimal), and the scheduler-engine row
+  label carrying the live decimal), the scheduler-engine row
   (adaptive / low-latency / balance — the ZXQ-O2 touch lane's
   busy-spin budget, retooled live, `[active]` naming the one in
-  use); `[program]` — the canvas rows (`canvas-screen:` names the
+  use), and the theme row (night-masterzen-4, the owner's ask:
+  "total ultimate focus for theme style floating window control
+  center") — six whole-look presets, one click each, the gradient
+  PAIR every bubble and the console paint applying REALTIME and
+  persisting in `zen.toml`: `spaceship` (the owner's own idea —
+  deck steel #4a6fa5 fading into hull black #141a22, the
+  cold-instrument cockpit), `z-cyber-blade` (the estate's cyber
+  heritage — a cyan blade #00c8ff over near-black #0d1520),
+  `neon-purple` (the shipped brand pair itself, #a855f7 into
+  #808080 — the DEFAULT, so a fresh install keeps its look
+  byte-for-byte), `laser-nanoseconds` (the latency lane's own
+  color — a coherent green beam #2eff7b over dark #0a1a10),
+  `mariana` (the agent's first design — deep-ocean steel #0e3a5f
+  into trench black #030a10, the ledger's own depth rule), and
+  `terminal-amber` (the agent's second design — the CRT phosphor
+  #ffb454 over dark housing #231708, the consoles this one comes
+  from). The theme's end also rides the BOOT law: the picked
+  theme's pair wins over the config's legacy `[global]` end, the
+  color lane's start refinement layered on top. The window's own
+  panel stays PURE BLACK whatever the theme (the owner's law: the
+  control center is netral, no color conflicts behind the rows — a
+  compositor blur is not a thing a shm renderer can buy honestly,
+  so the solid is the law);
+  `[program]` — the canvas rows (`canvas-screen:` names the
   LIVE output — the machine's own truth, read from the compositor,
   never a stored guess; the preset pills with `[active]` on the
   active one, `add-custom` adopts the live size, `del-custom` frees
@@ -529,7 +552,10 @@ reason.
 The set-master console's realtime settings ride their own file,
 `~/.config/zenictra/zen.toml` (night-masterzen-2): bubble style
 (the SEVEN shapes, hexagon the default), size 12..=64 px, opacity
-0.0..=1.0 (zero is invisible and ALLOWED), the active color and at
+0.0..=1.0 (zero is invisible and ALLOWED), the whole-look theme
+(six presets, `neon-purple` the default — the shipped pair; its
+end wins the boot law over the config's legacy `[global]`
+gradient), the active color and at
 most ten saved color slots, the ZXQ-O2 engine profile
 (adaptive / low-latency / balance), at most ten named edit
 sessions (a session's layout: at most 50 bubbles, the owner's

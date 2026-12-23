@@ -24,6 +24,50 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-masterzen-4 (2026-12-23) — the theme lane: six whole looks, one netral window
+
+The owner's ask, verbatim: "total ultimate focus for theme style
+floating window control center for zenictra, the 6 theme options"
+— landed as the window's own deepening (no verb, no flag, no
+version bump, no kernel state grown):
+
+1. **The six themes** — whole-look presets, each one gradient PAIR
+   (the start every bubble and the console paint from, the end it
+   walks into), the owner's four (spaceship — deck steel into hull
+   black; z-cyber-blade — the cyan blade; neon-purple — the
+   shipped brand pair, the DEFAULT; laser-nanoseconds — the
+   coherent green beam) and the agent's two (mariana — deep-ocean
+   steel into trench black, the ledger's own depth rule;
+   terminal-amber — the CRT phosphor the consoles before this one
+   glowed). Every pair distinct; the default byte-identical to the
+   shipped constants so a fresh install paints exactly what it
+   always painted. Instrument:
+   `the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_look`.
+2. **The window's theme row** — under `[advanced]`, six cells, one
+   click each, the pair applying REALTIME (every bubble's gradient
+   on the next frame), the active color following the theme's own
+   start (the swatch lane stays coherent), `[active]` naming the
+   picked one, the label carrying the live theme. The row cost the
+   window its old pitch — the compact 26 px rows keep every lane on
+   the owner's 1200-tall canvas, the battery's pinned row centers
+   re-derived from the pure builder. Instrument:
+   `the_theme_row_carries_the_six_presets`, the re-pinned battery
+   rows.
+3. **The netral window** — the panel's scrim is PURE BLACK
+   whatever the theme (the owner's law: "background floating
+   window keep netral blur/solid gradient pure black, to avoid
+   conflict colors" — the old scrim lerped the active color toward
+   black, so a warm theme would warm the window behind its rows; a
+   compositor blur is not a thing a shm renderer can buy honestly,
+   so the solid is the law). Instrument: the paint pin's
+   pure-black scrim.
+4. **The boot law** — the picked theme's end wins over the config's
+   legacy `[global]` gradient at scene seed (the color lane's start
+   refinement layered on top), so a theme rides every boot, not
+   just the session that picked it. Instrument: the pair purity pin
+   + the CI battery's boot (the player seeds from the store every
+   run).
+
 ### night-masterzen-3 (2026-12-23) — the [Q] face and the one complete window
 
 The owner's engrave, landed as the set-master's whole estate in one

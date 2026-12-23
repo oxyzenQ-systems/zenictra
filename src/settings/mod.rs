@@ -36,7 +36,9 @@
 //!
 //! style: the seven shapes (hexagon the default); size 12..=64 px;
 //! opacity 0.0..=1.0 (0 = invisible, allowed); engine: the three
-//! ZXQ-O2 profiles (adaptive the default); color: `#rrggbb`; at
+//! ZXQ-O2 profiles (adaptive the default); theme: the six whole-look
+//! presets (neon-purple the default, the shipped pair); color:
+//! `#rrggbb`; at
 //! most 10 saved color slots and 10 named sessions (a session's
 //! layout: at most 50 bubbles, the owner's 50-key law); canvas
 //! presets: at most 10, `WxH`, the default 1920x1200 the floor law.
@@ -177,6 +179,99 @@ impl ZxqStyle {
         ZxqStyle::Cut,
         ZxqStyle::Orion,
         ZxqStyle::Box,
+    ];
+}
+
+/// The theme vocabulary (night-masterzen-4, the owner's ask: "total
+/// ultimate focus for theme style floating window control center"):
+/// six whole-look presets, each one gradient PAIR (the start every
+/// bubble and the console paints from, the end it walks into). The
+/// floating window's own panel stays PURE BLACK whatever the theme
+/// (the owner's law: "background floating window keep netral
+/// blur/solid gradient pure black, to avoid conflict colors") — a
+/// theme colors the bubbles, never the window behind them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ZxqTheme {
+    /// The owner's own idea: the spaceship cockpit — deck steel
+    /// fading into hull black, the cold-instrument look.
+    Spaceship,
+    /// The estate's cyber heritage (the cut-corner nights): a cyan
+    /// blade over near-black — the sharp, metallic edge.
+    ZCyberBlade,
+    /// The shipped brand pair, named (night-masterzen-4's default):
+    /// the purple the estate has always painted, walking into the
+    /// neutral grey — a fresh install keeps its look byte-for-byte.
+    #[default]
+    NeonPurple,
+    /// The latency lane's own color (the nanosecond heritage): a
+    /// coherent green beam over dark — laser-precise.
+    LaserNanoseconds,
+    /// The agent's first design: the mariana — the ledger's own
+    /// depth rule, deep-ocean steel fading to the trench black.
+    Mariana,
+    /// The agent's second design: the terminal amber — the CRT
+    /// phosphor the consoles before this one glowed, warm over
+    /// dark housing.
+    TerminalAmber,
+}
+
+impl ZxqTheme {
+    /// The file spelling.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ZxqTheme::Spaceship => "spaceship",
+            ZxqTheme::ZCyberBlade => "z-cyber-blade",
+            ZxqTheme::NeonPurple => "neon-purple",
+            ZxqTheme::LaserNanoseconds => "laser-nanoseconds",
+            ZxqTheme::Mariana => "mariana",
+            ZxqTheme::TerminalAmber => "terminal-amber",
+        }
+    }
+
+    /// Parse the file spelling (unknown words refused, the fix
+    /// names the six).
+    pub fn parse(text: &str) -> Result<Self, String> {
+        match text {
+            "spaceship" => Ok(ZxqTheme::Spaceship),
+            "z-cyber-blade" => Ok(ZxqTheme::ZCyberBlade),
+            "neon-purple" => Ok(ZxqTheme::NeonPurple),
+            "laser-nanoseconds" => Ok(ZxqTheme::LaserNanoseconds),
+            "mariana" => Ok(ZxqTheme::Mariana),
+            "terminal-amber" => Ok(ZxqTheme::TerminalAmber),
+            _ => Err(format!(
+                "`{text}` — a theme is spaceship | z-cyber-blade | neon-purple | \
+                 laser-nanoseconds | mariana | terminal-amber"
+            )),
+        }
+    }
+
+    /// The theme's gradient pair — the (start, end) every bubble's
+    /// fill walks. Pure, pinned by the settings tests (each theme
+    /// distinct, the default byte-identical to the shipped pair).
+    pub fn pair(self) -> (crate::config::Rgb, crate::config::Rgb) {
+        use crate::config::Rgb;
+        let hex = |text: &str| Rgb::parse(text).expect("the built-in theme pair");
+        match self {
+            ZxqTheme::Spaceship => (hex("#4a6fa5"), hex("#141a22")),
+            ZxqTheme::ZCyberBlade => (hex("#00c8ff"), hex("#0d1520")),
+            // The default: the shipped constants themselves, so a
+            // fresh install paints exactly what it painted before
+            // themes existed (the config's own DEFAULT pair).
+            ZxqTheme::NeonPurple => (hex("#a855f7"), hex("#808080")),
+            ZxqTheme::LaserNanoseconds => (hex("#2eff7b"), hex("#0a1a10")),
+            ZxqTheme::Mariana => (hex("#0e3a5f"), hex("#030a10")),
+            ZxqTheme::TerminalAmber => (hex("#ffb454"), hex("#231708")),
+        }
+    }
+
+    /// Every theme, declaration order (the window's row order).
+    pub const ALL: [ZxqTheme; 6] = [
+        ZxqTheme::Spaceship,
+        ZxqTheme::ZCyberBlade,
+        ZxqTheme::NeonPurple,
+        ZxqTheme::LaserNanoseconds,
+        ZxqTheme::Mariana,
+        ZxqTheme::TerminalAmber,
     ];
 }
 
@@ -330,6 +425,11 @@ pub struct Settings {
     pub engine: ZxqEngine,
     /// The active color (the gradient start every bubble paints).
     pub color: Rgb,
+    /// The whole-look theme (night-masterzen-4): the gradient PAIR
+    /// the bubbles paint — its end rides the boot law (the theme
+    /// wins over the config's legacy end; the color lane's start
+    /// refinement survives on top).
+    pub theme: ZxqTheme,
     /// The saved color slots, at most 10.
     pub colors: Vec<Rgb>,
     /// The named sessions, at most 10.
@@ -353,6 +453,7 @@ impl Default for Settings {
             opacity: 1.0,
             engine: ZxqEngine::Adaptive,
             color: Rgb::parse("#a855f7").expect("the built-in default color"),
+            theme: ZxqTheme::default(),
             colors: vec![Rgb::parse("#a855f7").expect("the built-in default color")],
             sessions: Vec::new(),
             canvases: vec![DEFAULT_CANVAS],
@@ -559,6 +660,7 @@ impl Settings {
         let mut size_px: Option<i32> = None;
         let mut opacity: Option<f64> = None;
         let mut engine: Option<ZxqEngine> = None;
+        let mut theme: Option<ZxqTheme> = None;
         let mut color: Option<Rgb> = None;
         let mut colors: Vec<Rgb> = Vec::new();
         let mut sessions: Vec<Session> = Vec::new();
@@ -646,6 +748,7 @@ impl Settings {
                     "engine" => {
                         engine = Some(ZxqEngine::parse(&value).map_err(|e| err(line_no, &e))?)
                     }
+                    "theme" => theme = Some(ZxqTheme::parse(&value).map_err(|e| err(line_no, &e))?),
                     "color" => {
                         color = Some(
                             Rgb::parse(&value).map_err(|e| err(line_no, &format!("color {e}")))?,
@@ -706,6 +809,7 @@ impl Settings {
             size_px: size_px.unwrap_or(48),
             opacity: opacity.unwrap_or(1.0),
             engine: engine.unwrap_or_default(),
+            theme: theme.unwrap_or_default(),
             color: color
                 .unwrap_or_else(|| Rgb::parse("#a855f7").expect("the built-in default color")),
             colors,
@@ -803,6 +907,7 @@ impl Settings {
         out.push_str(&format!("size_px = {}\n", self.size_px));
         out.push_str(&format!("opacity = {}\n", fmt_opacity(self.opacity)));
         out.push_str(&format!("engine = \"{}\"\n", self.engine.as_str()));
+        out.push_str(&format!("theme = \"{}\"\n", self.theme.as_str()));
         out.push_str(&format!("color = \"{}\"\n", self.color.to_hex()));
         out.push_str(&format!("canvas = \"{}\"\n", canvas_to_string(self.canvas)));
         for slot in &self.colors {

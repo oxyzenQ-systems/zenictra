@@ -190,19 +190,20 @@ CLICK_BOX = (300, 220, 348, 268)  # the bubble's box: the cursor's footprint
 RING_HOME_PX = (324, 265)
 RING_DRAG2_PX = (906, 327)
 RING_CLICK_PX = (500, 581)
-# The set-master chrome (night-masterzen-3, the [Q] face): the
-# console's center (home (1220, 12) + 24) — a single click opens the
-# ZXQ-77 window, ONE complete panel at the canvas's CENTER. The
-# window's geometry is pure (window_surface, pinned by the scene
-# tests): at this 1280x720 output the panel is 610 wide at x=335
-# (the exact center) and clamps at the top margin, its height
-# taller than the output — the proof rows it needs sit in the
-# visible slice. The two row centers: setup-float-position (the
+# The set-master chrome (night-masterzen-3, the [Q] face;
+# night-masterzen-4 re-pinned at the compact pitch — 26 px rows):
+# the console's center (home (1220, 12) + 24) — a single click
+# opens the ZXQ-77 window, ONE complete panel at the canvas's
+# CENTER. The window's geometry is pure (window_surface, pinned by
+# the scene tests): at this 1280x720 output the panel is 418 wide
+# at x=431 (the exact center) and clamps at the top margin, its
+# height taller than the output — the proof rows it needs sit in
+# the visible slice. The two row centers: setup-float-position (the
 # mode's door) and save-setup (the settle row).
 CONSOLE_CENTER = (1244, 36)
-WINDOW_REGION = (335, 12, 945, 708)
-WINDOW_SETUP_ROW_CENTER = (531, 145)
-WINDOW_SAVE_ROW_CENTER = (441, 253)
+WINDOW_REGION = (431, 12, 849, 708)
+WINDOW_SETUP_ROW_CENTER = (568, 128)
+WINDOW_SAVE_ROW_CENTER = (508, 221)
 # The movable console (night-masterzen-3): the drag target parks it
 # at (640, 40) — the center the drag ends on, the region it paints
 # into; the window stays CENTERED wherever the console parks.

@@ -443,24 +443,17 @@ fn the_window_paints_its_panel_labels_and_cells() {
     );
     let (panel, cells, labels) = window_surface(&window_view(), w, h);
     let (px, py, _pw, _ph) = panel;
-    // The panel's scrim: the darkened fill near the panel's top
-    // edge (the active gradient lerped deep toward black,
-    // premultiplied at the scene's opacity) — a point inside the
-    // rounded box, above the first label's ink, so it reads on a
-    // clamped short canvas too.
-    let scrim = premultiplied(
-        crate::config::Rgb {
-            r: 0xa8,
-            g: 0x55,
-            b: 0xf7,
-        }
-        .lerp(BLACK, 0.72),
-        s.opacity,
-    );
+    // The panel's scrim: PURE BLACK (night-masterzen-4, the owner's
+    // law: the window is the control center, netral whatever the
+    // theme — the old scrim lerped the active color toward black
+    // and a warm theme warmed the window), premultiplied at the
+    // scene's opacity — a point inside the rounded box, above the
+    // first label's ink, so it reads on a clamped short canvas too.
+    let scrim = premultiplied(BLACK, s.opacity);
     assert_eq!(
-        pixels[((py + 8) * w + px + 16) as usize],
+        pixels[((py + 6) * w + px + 16) as usize],
         scrim,
-        "the panel's scrim paints inside the rounded box (top-left interior)"
+        "the panel's scrim paints pure black inside the rounded box"
     );
     // The title's ink: the 'zenictra' label's plain-text pixels.
     let (title, _) = (labels[0].clone(), &labels);
@@ -1209,5 +1202,46 @@ fn the_add_lanes_placement_cascades_from_the_center() {
     assert!(
         x + size <= 1280 && y + size <= 720,
         "the clamp holds the placement on screen"
+    );
+}
+
+#[test]
+fn the_theme_row_carries_the_six_presets() {
+    // night-masterzen-4, the owner's engrave: the theme lane under
+    // [advanced] — the owner's four (spaceship, z-cyber-blade,
+    // neon-purple, laser-nanoseconds) and the agent's two (mariana,
+    // terminal-amber), one cell each, a click applying the pair
+    // realtime, the ACTIVE one wearing [active], the label carrying
+    // the live theme.
+    let mut view = window_view();
+    view.theme = crate::settings::ZxqTheme::TerminalAmber;
+    let (_, cells, labels) = window_surface(&view, 1920, 1200);
+    let words: Vec<&str> = cells
+        .iter()
+        .filter(|c| matches!(c.action, SheetAction::SetTheme(_)))
+        .map(|c| c.word.as_str())
+        .collect();
+    assert_eq!(
+        words,
+        [
+            "spaceship",
+            "z-cyber-blade",
+            "neon-purple",
+            "laser-nanoseconds",
+            "mariana",
+            "terminal-amber [active]",
+        ],
+        "the six themes, the active mark on the picked one"
+    );
+    assert!(
+        labels.iter().any(|(w, _)| w == "theme: terminal-amber"),
+        "the theme label carries the live theme"
+    );
+    // The active mark moves with the view's own theme.
+    let default_view = window_view();
+    let (_, cells, _) = window_surface(&default_view, 1920, 1200);
+    assert!(
+        cells.iter().any(|c| c.word == "neon-purple [active]"),
+        "the default theme wears the mark on a fresh view"
     );
 }

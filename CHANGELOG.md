@@ -2754,6 +2754,49 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-masterzen-4 (2026-12-23) — the theme lane: six whole looks, one netral window
+
+The owner's ask ("total ultimate focus for theme style floating
+window control center"), landed whole (no verb, no flag, no
+version bump, no kernel state grown):
+
+- **The six themes** — whole-look presets, each one gradient PAIR
+  applied realtime to every bubble and the console: the owner's
+  four (`spaceship` — deck steel #4a6fa5 into hull black #141a22;
+  `z-cyber-blade` — the cyan blade #00c8ff over near-black
+  #0d1520; `neon-purple` — the shipped brand pair #a855f7 into
+  #808080, the DEFAULT, byte-identical so a fresh install keeps
+  its look; `laser-nanoseconds` — the coherent green beam #2eff7b
+  over dark #0a1a10) and the agent's two (`mariana` — deep-ocean
+  steel #0e3a5f into trench black #030a10, the ledger's depth
+  rule; `terminal-amber` — the CRT phosphor #ffb454 over dark
+  housing #231708). The theme persists in `zen.toml`, its end
+  winning the boot law over the config's legacy `[global]`
+  gradient (the color lane's start refinement layered on top).
+- **The window's theme row** — under `[advanced]`, six cells, a
+  click applying the pair, `[active]` naming the picked one, the
+  label carrying the live theme; the active color follows the
+  theme's own start so the swatch lane stays coherent. The row
+  cost the window its old pitch: the compact 26 px rows keep every
+  lane on the owner's 1200-tall canvas (the panel's height now
+  rides the same even law its width always did), and the proof
+  battery's pinned row centers are re-derived from the pure
+  builder.
+- **The netral window** — the panel's scrim is PURE BLACK whatever
+  the theme (the owner's law: the control center never conflicts
+  with the colors it controls; the old scrim lerped the active
+  color toward black; a compositor blur is not a thing a shm
+  renderer can buy honestly, so the solid is the law).
+
+The controls, rootless and before the push: `cargo fmt --check`
+clean, `cargo clippy --all-targets -- -D warnings` zero-warning,
+the full suite green (245 tests — the six pairs distinct, the
+default byte-identical to the shipped constants, the theme row's
+cells and marks, the pure-black scrim), `build.sh check-all -q`
+green inside the 2-minute budget, gate-keepers green all 14
+sections. Full session record:
+[audit-night-masterzen-4.md](docs/audit-night-masterzen-4.md).
+
 ### night-masterzen-3 (2026-12-23) — the [Q] face, the one complete window, and the console that walks
 
 The owner's engrave, landed whole (no verb, no flag, no version

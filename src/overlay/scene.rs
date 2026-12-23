@@ -447,6 +447,26 @@ pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurfa
     })
     .collect();
     lines.push(Line::Row(engine_cells));
+    // The theme lane (night-masterzen-4, the owner's engrave): six
+    // whole-look presets, one row of cells — the owner's four
+    // (spaceship, z-cyber-blade, neon-purple, laser-nanoseconds)
+    // and the agent's two (mariana, terminal-amber), a click
+    // applying the pair realtime, the ACTIVE one wearing [active].
+    // The window's own panel stays pure black whatever the theme
+    // (the owner's law: no color conflicts behind the rows).
+    lines.push(Line::Label(format!("theme: {}", view.theme.as_str())));
+    let theme_cells: Vec<SheetCell> = crate::settings::ZxqTheme::ALL
+        .iter()
+        .map(|theme| {
+            let word = if *theme == view.theme {
+                format!("{} [active]", theme.as_str())
+            } else {
+                theme.as_str().to_string()
+            };
+            cell(&word, SheetAction::SetTheme(*theme))
+        })
+        .collect();
+    lines.push(Line::Row(theme_cells));
 
     // ── [program] ──
     lines.push(Line::Label("[program]".to_string()));
@@ -523,6 +543,9 @@ pub fn window_surface(view: &WindowView, width: i32, height: i32) -> WindowSurfa
     // half-pixel left of it on every even canvas).
     let panel_w = panel_w + (panel_w & 1);
     let panel_h = line_count * SHEET_ROW_H + (line_count - 1).max(0) * SHEET_GAP + 2 * SHEET_PAD;
+    // The height rides the same law (night-masterzen-4): an odd
+    // height would sit the panel a half-pixel high of center.
+    let panel_h = panel_h + (panel_h & 1);
 
     // CENTERED (the owner's engrave: the window stands at the
     // canvas's center), clamped on screen with a standing margin.
@@ -721,14 +744,19 @@ fn paint_word(
 fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, style: &SceneStyle) {
     let Some(view) = &chrome.window else { return };
     let (panel, cells, labels) = window_surface(view, width, height);
-    // The panel box: the dark scrim (the settings window — the
-    // bubbles' own color, deepened, so the window reads as ONE
-    // surface and not a stack of pills), with the floating menu's
+    // The panel box: the PURE BLACK scrim (night-masterzen-4, the
+    // owner's law: "background floating window keep netral
+    // blur/solid gradient pure black, to avoid conflict colors" —
+    // the old scrim lerped the active color toward black, so a
+    // warm theme warmed the window behind its rows; the window is
+    // the control center, NETRAL whatever the theme, and a
+    // compositor blur is not a thing a shm renderer can buy
+    // honestly — the solid is), with the floating menu's
     // own rounding (the owner's engrave: "rounding floating window
     // is correct, like on function button menu").
     let mut panel_style = *style;
-    panel_style.gradient_start = style.gradient_start.lerp(BLACK, 0.72);
-    panel_style.gradient_end = style.gradient_end.lerp(BLACK, 0.72);
+    panel_style.gradient_start = BLACK;
+    panel_style.gradient_end = BLACK;
     paint_word_box(
         pixels,
         width,
@@ -1269,6 +1297,11 @@ pub enum SheetAction {
     DropColor,
     /// Apply an engine profile, realtime.
     SetEngine(crate::settings::ZxqEngine),
+    /// Apply a whole-look theme (night-masterzen-4): the gradient
+    /// PAIR every bubble paints — realtime, the active color
+    /// following the theme's own start (the swatch lane stays
+    /// coherent).
+    SetTheme(crate::settings::ZxqTheme),
     /// Adopt the LIVE output size as a canvas preset and make it
     /// the active one (the add-custom row — the machine's own
     /// truth, typed by nobody).
@@ -1318,6 +1351,9 @@ pub struct WindowView {
     /// The active engine profile (the scheduler-engine row's live
     /// value).
     pub engine: crate::settings::ZxqEngine,
+    /// The active whole-look theme (night-masterzen-4, the theme
+    /// row's live value).
+    pub theme: crate::settings::ZxqTheme,
     /// The active color (the swatch that carries the mark).
     pub color: Rgb,
     /// The saved color slots, at most ten (the swatch cells).
@@ -1338,11 +1374,13 @@ pub struct WindowView {
     pub live: (i32, i32),
 }
 
-/// The window panel's row height, px (the pill's own height — one
-/// interactive line is one line whatever surface owns it).
-pub const SHEET_ROW_H: i32 = 30;
+/// The window panel's row height, px (night-masterzen-4: 26 — the
+/// theme lane's rows joined and the panel outgrew the 1200-tall
+/// canvas at 30; the compact pitch keeps every row on the owner's
+/// own machine, one interactive line still one line).
+pub const SHEET_ROW_H: i32 = 26;
 /// The window panel's vertical gap between lines, px.
-pub const SHEET_GAP: i32 = 6;
+pub const SHEET_GAP: i32 = 5;
 /// The window panel's inner padding, px.
 pub const SHEET_PAD: i32 = 10;
 /// The swatch cell's width, px (the color lane's squares — a
@@ -2746,6 +2784,19 @@ impl SceneState {
             SheetAction::SetEngine(engine) => {
                 self.settings.engine = engine;
             }
+            // The theme row: the pair applies REALTIME — every
+            // bubble's gradient start AND end on the next frame —
+            // and the active color follows the theme's own start
+            // (the swatch lane's mark rides it; the color lane can
+            // still refine the start after, the boot law applying
+            // the theme's end beneath it).
+            SheetAction::SetTheme(theme) => {
+                let (start, end) = theme.pair();
+                self.settings.theme = theme;
+                self.settings.color = start;
+                self.style.gradient_start = start;
+                self.style.gradient_end = end;
+            }
             // Adopt the LIVE output size as a preset and make it
             // active — the machine's own truth, typed by nobody (the
             // parse bounds and the ten-slot law name their refusals
@@ -2962,13 +3013,16 @@ impl SceneState {
 
         // The live style is the SETTINGS' own law (night-masterzen-2,
         // ZXQ-77): the shape, size, opacity, and the active color ride
-        // zen.toml; the gradient's END stays the bubble config's (the
-        // grey the purple walks into). The legacy [global] values
-        // seeded the settings file at its first plant — one owner.
+        // zen.toml; the gradient's END is the THEME's own
+        // (night-masterzen-4: the whole-look pair wins at boot — the
+        // default theme's pair IS the shipped constants, so a fresh
+        // install paints exactly what it always painted; a picked
+        // theme's end rides every boot after, the color lane's start
+        // refinement layered on top).
         let style = SceneStyle {
             shape: settings.style,
             gradient_start: settings.color,
-            gradient_end: config.global.gradient_end,
+            gradient_end: settings.theme.pair().1,
             opacity: settings.opacity,
             size: settings.size_px,
             edit_mode: false,
@@ -3107,6 +3161,7 @@ impl SceneState {
                     size_px: self.settings.size_px,
                     opacity: self.settings.opacity,
                     engine: self.settings.engine,
+                    theme: self.settings.theme,
                     color: self.settings.color,
                     colors: self.settings.colors.clone(),
                     sessions: self
@@ -3520,6 +3575,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                             size_px: state.settings.size_px,
                             opacity: state.settings.opacity,
                             engine: state.settings.engine,
+                            theme: state.settings.theme,
                             color: state.settings.color,
                             colors: state.settings.colors.clone(),
                             sessions: state
@@ -3909,6 +3965,7 @@ pub(crate) mod testkit {
             size_px: 48,
             opacity: 1.0,
             engine: crate::settings::ZxqEngine::Adaptive,
+            theme: crate::settings::ZxqTheme::NeonPurple,
             color: Rgb {
                 r: 0xa8,
                 g: 0x55,

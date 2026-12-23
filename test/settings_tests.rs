@@ -54,6 +54,7 @@ fn the_round_trip_carries_the_hash() {
         size_px: 32,
         opacity: 0.5,
         engine: ZxqEngine::LowLatency,
+        theme: crate::settings::ZxqTheme::Mariana,
         color: crate::config::Rgb::parse("#00ff88").unwrap(),
         colors: vec![crate::config::Rgb::parse("#00ff88").unwrap()],
         sessions: vec![Session {
@@ -312,4 +313,40 @@ fn the_fresh_plant_refuses_a_healthy_file_and_fixes_a_broken_one() {
     assert_eq!(planted.engine, ZxqEngine::Adaptive);
     // (plant_fresh's own healthy-refuses verdict is exercised through
     // the settings root; the load_at seam above pins the file law.)
+}
+
+#[test]
+fn the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_look() {
+    // night-masterzen-4, the owner's theme lane: six whole-look
+    // presets, each a gradient PAIR — every pair distinct (a theme
+    // that repeats another is a row that lies), and the DEFAULT
+    // byte-identical to the shipped constants (a fresh install
+    // paints exactly what it painted before themes existed).
+    use crate::settings::ZxqTheme;
+    let mut seen: Vec<(crate::config::Rgb, crate::config::Rgb)> = Vec::new();
+    for theme in ZxqTheme::ALL {
+        let pair = theme.pair();
+        assert!(
+            !seen.contains(&pair),
+            "the theme {} repeats another theme's pair",
+            theme.as_str()
+        );
+        seen.push(pair);
+    }
+    assert_eq!(seen.len(), 6, "six themes, six distinct pairs");
+    // The default: the shipped constants themselves.
+    let (start, end) = ZxqTheme::default().pair();
+    assert_eq!(
+        (start.to_hex(), end.to_hex()),
+        (
+            crate::config::DEFAULT_GRADIENT_START.to_string(),
+            crate::config::DEFAULT_GRADIENT_END.to_string()
+        ),
+        "the default theme is the shipped look, byte for byte"
+    );
+    // The spelling round-trips (the file law).
+    for theme in ZxqTheme::ALL {
+        assert_eq!(ZxqTheme::parse(theme.as_str()), Ok(theme));
+    }
+    assert!(ZxqTheme::parse("laser").is_err(), "unknown words refuse");
 }
