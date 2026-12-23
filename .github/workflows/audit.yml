@@ -100,5 +100,7 @@ jobs:
         # --locked is a global flag on cargo-deny: the gate reads the
         # committed lockfile and never resolves a fresh one
         # mid-verdict. advisories (yanked), bans (the serde family
-        # tripwire, wildcards), sources (crates.io-only).
-        run: cargo deny --locked check advisories bans sources
+        # tripwire, wildcards, the monomorphic-version law),
+        # licenses (the permissive-only axis, night-cybergym-2),
+        # sources (crates.io-only).
+        run: cargo deny --locked check advisories bans licenses sources

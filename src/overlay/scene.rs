@@ -2781,8 +2781,19 @@ impl SceneState {
                     self.settings.colors.retain(|c| *c != self.settings.color);
                 }
             }
+            // The engine row: the profile lands in the store AND
+            // retunes the injector's live spin tail on the very
+            // click (night-cybergym-2 — the row said "retooled
+            // live" and the honest reading of the old handler was
+            // boot-time-only: the atomic retuned at scene start and
+            // session save, so a click bought the new profile only
+            // after the next reload. Now the click IS the retune:
+            // set_spin_tail_ns lands before the panel closes, and
+            // the very next click's wait loop rides the new tail —
+            // the seam the engine measurement pins).
             SheetAction::SetEngine(engine) => {
                 self.settings.engine = engine;
+                crate::inject::set_spin_tail_ns(engine.spin_us() * 1_000);
             }
             // The theme row: the pair applies REALTIME — every
             // bubble's gradient start AND end on the next frame —

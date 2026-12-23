@@ -2754,6 +2754,71 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-2 (2026-12-23) — the engine, measured; the graph, policed on four axes
+
+The owner's ask ("buktikan 3 mode scheduler engine ... kita harus
+measurenya" and the near-zero supply-chain hardening), landed
+whole (no verb, no flag, no version bump, no kernel state grown):
+
+- **The engine is measured, not claimed** — the new instrument
+  `the_engine_profiles_buy_their_precision_measured` runs the
+  precise wait itself under four tails (the 1 µs floor as the
+  raw-wake control, and the three shipped profiles), 150 timed
+  waits each, and pins two laws: the 600 µs tail beats the raw
+  `clock_nanosleep` wake's median overshoot (measured here: raw
+  55,335 ns median vs 146–152 ns for any profile — a ~365×
+  tightening, the clock-read granularity itself), and the tail
+  pays its CPU on the process clock (measured: 68 µs per wait at
+  balance, 147 µs at adaptive, 549 µs at low-latency). The full
+  table, the FAQ, and the which-to-pick guidance live in the new
+  [docs/ENGINE.md](docs/ENGINE.md).
+- **The engine row is now genuinely instant** — a gap the
+  measurement flushed out: the window's engine row changed the
+  settings store but did not retune the injector's live spin
+  tail (the atomic only retuned at boot and session save), so
+  "retooled live" was half-true. The row's handler now calls
+  `set_spin_tail_ns` on the very click, the next click riding the
+  new profile immediately; the seam is pinned by
+  `the_engine_profiles_retune_the_live_tail_deterministically`
+  (all three profiles' budgets land nanosecond-perfect, and the
+  1 µs floor law holds).
+- **The graph gate gained its fourth axis and a harder second** —
+  the `licenses` law: the audit lane ran advisories/bans/sources
+  but never `licenses`, so the tree's permissive-only shape was
+  never policed. deny.toml now carries a closed allow-list
+  (MIT/Apache-2.0/Unicode-3.0/Zlib/Unlicense/CC0-1.0/MIT-0/
+  Apache-2.0 WITH LLVM-exception/AGPL-3.0-only, the root crate's
+  own LicenseRef-Commercial door as the sole named exception) —
+  a copyleft or unknown license arrival fails the build, locally
+  and in CI. `multiple-versions` tightened from warn to deny: the
+  Linux resolve must be monomorphic, the only tolerated
+  duplicate-version pairs being the target-gated windows families
+  that never compile on this tree (documented skips). All four
+  axes green: `cargo deny --locked check advisories bans licenses
+  sources`.
+- **The skeptic's receipts, in the README** — the release
+  binary's entire dynamic link table is the C runtime
+  (`linux-vdso`, `libgcc_s`, `libm`, `libc`, `ld-linux`): no
+  libX11, no xcb, not even libwayland (the Wayland protocol is
+  spoken over the raw socket in-tree); no fork/daemonize/dbus
+  call exists in src/ (the setup verb may plant systemd units
+  the owner chooses to enable — it never starts them). The
+  vendoring question was weighed and refused: 94 MB of vendored
+  sources vs the closed vector already covered by the lockfile's
+  per-crate SHA-256 checksums + `--locked` everywhere + the
+  registry's immutable versions — the analysis is recorded in
+  the night's audit doc, the refusal is the design.
+
+The controls, rootless and before the push: `cargo build --bins`
+and a full `cargo build --release --locked` (the ldd receipts
+came off that binary), `cargo fmt --check` clean, `cargo clippy
+--all-targets -- -D warnings` zero-warning, the full suite green
+(247 tests — the two new engine instruments among them),
+`build.sh check-all -q` green inside the 2-minute budget with
+cargo-deny 0.22.3 installed locally (the graph gate now runs all
+four axes, not a skip), gate-keepers green. Full session record:
+[audit-night-cybergym-2.md](docs/audit-night-cybergym-2.md).
+
 ### night-masterzen-4 (2026-12-23) — the theme lane: six whole looks, one netral window
 
 The owner's ask ("total ultimate focus for theme style floating

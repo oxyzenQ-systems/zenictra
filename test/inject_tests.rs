@@ -269,3 +269,143 @@ fn the_monotonic_clock_reads_true_nanoseconds() {
         "the clock read never resolved below a microsecond (min step {min_step} ns) - a nanosecond claim on this read is a gimmick"
     );
 }
+
+#[test]
+fn the_engine_profiles_retune_the_live_tail_deterministically() {
+    // night-cybergym-2, the anti-gimmick seam: the window's engine
+    // row says "retooled live" - the plumbing underneath must be
+    // EXACTLY that. Each profile's spin budget lands in the live
+    // atomic on the very call the row's handler makes
+    // (set_spin_tail_ns(engine.spin_us() * 1_000)), and the read
+    // answers it back nanosecond-perfect. The atomic is global test
+    // state: the tail is restored to the shipped 200 us law before
+    // this row returns, and the phases are short enough that a
+    // parallel wait test only ever sees a LEGAL tail (the floor
+    // 1 us keeps the one-sided early-landing law and the median
+    // class of the tightness row on any kernel).
+    let saved = spin_tail_ns();
+    for engine in [
+        crate::settings::ZxqEngine::Adaptive,
+        crate::settings::ZxqEngine::LowLatency,
+        crate::settings::ZxqEngine::Balance,
+    ] {
+        set_spin_tail_ns(engine.spin_us() * 1_000);
+        assert_eq!(
+            spin_tail_ns(),
+            engine.spin_us() * 1_000,
+            "the {} profile's spin budget did not land in the live tail",
+            engine.as_str()
+        );
+    }
+    // The floor law: a nonsense budget never buys a zero spin (the
+    // clock-read granularity would then be the only landing law).
+    set_spin_tail_ns(0);
+    assert_eq!(spin_tail_ns(), 1_000, "a zero tail must clamp to 1 us");
+    set_spin_tail_ns(saved);
+}
+
+#[test]
+fn the_engine_profiles_buy_their_precision_measured() {
+    // night-cybergym-2, the owner's ask, verbatim: is the
+    // switchable engine REAL or gimmick - "we have to measure it".
+    // This row measures the precise wait itself under four tails:
+    // the floor (1 us - raw nanosleep wake jitter, the control),
+    // and the three shipped profiles (balance 120 us, adaptive
+    // 200 us - the default law, low-latency 600 us). Two laws are
+    // pinned:
+    //
+    // 1. THE SPIN BUYS PRECISION: the median landing overshoot with
+    //    the low-latency tail must beat the raw nanosleep wake's
+    //    (the floor tail leaves the whole scheduler wake jitter in
+    //    the landing; a 600 us spin absorbs it). The gap is the
+    //    whole class - tens of microseconds of raw wake jitter
+    //    against the spin's clock-granularity residual - so a
+    //    shared runner cannot close it.
+    // 2. THE SPIN PAYS CPU: the busy tail burns ON-CPU time by
+    //    construction - the process CPU clock must show the
+    //    low-latency tail paying hundreds of microseconds per wait
+    //    more than the floor. That is the honest price column of
+    //    the FAQ table, measured, not asserted by words.
+    //
+    // The table below prints on --nocapture and is the data the
+    // engine FAQ cites: median / p99 / max overshoot and the CPU
+    // cost per wait for every tail. The MEDIAN row shows the truth
+    // the profiles share: once the tail covers the typical wake
+    // jitter, every profile lands clock-granularity-tight; what the
+    // bigger tails buy is the WORST click, the rare late wake the
+    // shorter tail lets through - and what they cost is CPU.
+    const WAIT_NS: u64 = 2_000_000;
+    const RUNS: usize = 150;
+    // The thread's OWN cpu clock, not the process's: the suite runs
+    // tests in parallel threads, and a process-wide reading would
+    // mix the neighbors' burn into this row's price column.
+    let cputime_ns = || unsafe {
+        let mut ts = libc::timespec {
+            tv_sec: 0,
+            tv_nsec: 0,
+        };
+        libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut ts);
+        (ts.tv_sec as u64) * 1_000_000_000 + ts.tv_nsec as u64
+    };
+    let saved = spin_tail_ns();
+    let mut floor_median = 0;
+    let mut floor_cpu_per_wait = 0;
+    let mut lowlat_median = 0;
+    let mut lowlat_cpu_per_wait = 0;
+    println!("tail        median      p99        max      cpu/wait");
+    for &(label, tail) in &[
+        ("floor  1us", 1_000),
+        ("balance", 120_000),
+        ("adaptive", 200_000),
+        ("lowlat 600", 600_000),
+    ] {
+        set_spin_tail_ns(tail);
+        let cpu0 = cputime_ns();
+        let mut overshoot: Vec<u64> = Vec::with_capacity(RUNS);
+        for _ in 0..RUNS {
+            let start = now_ns();
+            pause_ns(WAIT_NS);
+            overshoot.push(now_ns() - start - WAIT_NS);
+        }
+        let cpu_per_wait = (cputime_ns() - cpu0) / RUNS as u64;
+        overshoot.sort_unstable();
+        let median = overshoot[RUNS / 2];
+        let p99 = overshoot[RUNS * 99 / 100];
+        let max = overshoot[RUNS - 1];
+        println!(
+            "{label:9} {median:7} ns {:7} ns {:8} ns {:7} ns",
+            p99, max, cpu_per_wait
+        );
+        if tail == 1_000 {
+            floor_median = median;
+            floor_cpu_per_wait = cpu_per_wait;
+        }
+        if tail == 600_000 {
+            lowlat_median = median;
+            lowlat_cpu_per_wait = cpu_per_wait;
+        }
+    }
+    set_spin_tail_ns(saved);
+    // Law 1: the spin absorbs the wake the bare sleep leaves in the
+    // landing (median class: tens of us against the residual).
+    assert!(
+        lowlat_median < floor_median,
+        "the 600 us tail did not beat the raw wake's median overshoot \
+         ({lowlat_median} ns vs {floor_median} ns) - the spin is not buying precision"
+    );
+    // Law 2: the busy tail burns real on-CPU time (the floor's spin
+    // is clock-granularity noise; the low-latency tail pays
+    // microseconds of genuine CPU per wait). The margin is the
+    // honest physics, not a spec sheet: the tail is a BUDGET - a
+    // late wake spends less of it spinning - so a loaded parallel
+    // runner legitimately shrinks the burn toward a third of the
+    // 549 us this row measures on a quiet machine. A 100 us
+    // on-thread margin holds on any runner that lets the thread
+    // spin at all, and only a machine that preempts the spin in
+    // four runs out of five could call it a lie.
+    assert!(
+        lowlat_cpu_per_wait > floor_cpu_per_wait.saturating_add(100_000),
+        "the 600 us tail is not paying its CPU price \
+         ({lowlat_cpu_per_wait} ns vs {floor_cpu_per_wait} ns per wait) - the spin is not spinning"
+    );
+}

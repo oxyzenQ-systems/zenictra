@@ -115,11 +115,35 @@ The locked decisions every milestone builds against:
   below-v3 tier; a pre-v3 host is refused loud by the installer).
 - No daemon, no socket, no PID file, no `input` group membership, no
   stats, no keystroke storage. The tap observes key events; it never
-  records text.
+  records text. The receipts (night-cybergym-2, for the skeptic
+  who checks instead of trusting): the release binary's dynamic
+  link table is the C runtime alone — `linux-vdso`, `libgcc_s`,
+  `libm`, `libc`, `ld-linux`; no `libX11`, no `xcb`, no
+  `libwayland` (the protocol is a raw socket + shm the tree speaks
+  itself), and no `fork`/daemonize/dbus call exists anywhere in
+  `src/` (the `setup` verb may PLANT systemd unit files for the
+  boot-attach lane — it never enables or starts them;
+  `daemon-reload` is the owner's). The player is one foreground
+  process per session; between it and the kernel sits nothing,
+  because nothing exists.
 - No serde anywhere first-party (the dependency law): the estate
   serializes nothing, so the family is banned from the root resolve
   by name (deny.toml) and reachability-guarded in every lock
   (scripts/gates/check-dep-bans.sh).
+- The dependency graph is a policed shape (night-cybergym-2, four
+  axes in deny.toml, hard-gated in CI and locally): advisories (a
+  yanked pin is an incident), bans (the serde-family tripwire, no
+  wildcards, and a monomorphic Linux resolve — one version of any
+  crate the binary links, the only tolerated pairs being
+  target-gated windows families that never compile here), licenses
+  (permissive-only, AGPL-compatible, a closed allow-list — a
+  copyleft arrival fails the build), sources (crates.io alone, no
+  git deps). `--locked` everywhere plus the lockfile's per-crate
+  SHA-256 checksums close the resolve: a replaced release cannot
+  match the pin. The engine's own knob, the three scheduler
+  profiles, is measured — not claimed — in
+  [docs/ENGINE.md](docs/ENGINE.md): the FAQ, the landing table,
+  and which profile to pick and why.
 - The config file (`~/.config/zenictra/zenictra.toml`) is the only
   persistent runtime state: hand-editable bubbles (key, place,
   tap/hold, and since night-masterzen-1 what the key INJECTS — the
@@ -433,8 +457,11 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   region following), the `fade+` / `fade-` steppers (0.0..=1.0, the
   label carrying the live decimal), the scheduler-engine row
   (adaptive / low-latency / balance — the ZXQ-O2 touch lane's
-  busy-spin budget, retooled live, `[active]` naming the one in
-  use), and the theme row (night-masterzen-4, the owner's ask:
+  busy-spin budget; since night-cybergym-2 the click retunes the
+  live spin tail on the spot, the very next click riding the new
+  profile — `[active]` naming the one in
+  use, the whole mechanism measured and FAQ'd in
+  [docs/ENGINE.md](docs/ENGINE.md)), and the theme row (night-masterzen-4, the owner's ask:
   "total ultimate focus for theme style floating window control
   center") — six whole-look presets, one click each, the gradient
   PAIR every bubble and the console paint applying REALTIME and

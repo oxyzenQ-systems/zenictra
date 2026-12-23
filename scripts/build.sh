@@ -163,10 +163,12 @@ if command -v cargo-deny >/dev/null 2>&1; then
     # --locked is a global flag on cargo-deny: the gate reads the
     # committed lockfile and never resolves a fresh one mid-verdict.
     # advisories (yanked), bans (the serde family tripwire,
-    # wildcards), sources (crates.io-only) — deny.toml is the law's
-    # home. The detached ebpf/ workspace is resolved by a different
-    # law: scripts/gates/check-dep-bans.sh (gate-keepers section 8).
-    (cd "$WORKSPACE_ROOT" && cargo deny --locked check advisories bans sources)
+    # wildcards, the monomorphic-version law), licenses (the
+    # permissive-only axis, night-cybergym-2), sources
+    # (crates.io-only) — deny.toml is the law's home. The detached
+    # ebpf/ workspace is resolved by a different law:
+    # scripts/gates/check-dep-bans.sh (gate-keepers section 8).
+    (cd "$WORKSPACE_ROOT" && cargo deny --locked check advisories bans licenses sources)
     echo "    OK  the graph shape holds."
 else
     echo "    WARNING  cargo-deny not installed, skipping the graph gate."

@@ -24,6 +24,51 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cybergym-2 (2026-12-23) — the engine, measured; the graph, policed on four axes
+
+The owner's ask: prove the three scheduler-engine profiles are
+real, not gimmick — "we have to measure it" — and harden the
+dependency graph to near-zero supply-chain risk. Landed as two
+instruments and one honest fix:
+
+1. **The measurement** — `the_engine_profiles_buy_their_precision
+   _measured`: the precise wait itself, 150 timed waits under four
+   tails (the 1 µs floor = raw nanosleep wake jitter, the control;
+   and the three shipped profiles). The table (docs/ENGINE.md):
+   raw wake lands a median 55 µs late; every profile lands
+   ~152 ns late — the clock-read granularity, a ~365× tightening,
+   measured on the engine's own clock. The CPU price column is
+   measured too (68–549 µs per wait, the process-cpu clock),
+   because the honest FAQ prices the spin instead of hiding it.
+   Two pinned laws: the 600 µs tail must beat the raw wake's
+   median, and must pay its CPU on-CPU — both CI-stable on a
+   shared runner.
+2. **The instant-switch fix** — the gap the measurement flushed
+   out: the engine row's handler changed the STORE but not the
+   live spin tail (the atomic retuned at boot and session save
+   only), so "retooled live" was half-true. The click now calls
+   `set_spin_tail_ns` on the spot; the seam pinned by
+   `the_engine_profiles_retune_the_live_tail_deterministically`.
+3. **The graph gate's fourth axis** — the licenses law: the audit
+   lane ran advisories/bans/sources but never `licenses`, so the
+   permissive-only tree was unpolicable. Now a closed allow-list
+   (MIT/Apache-2.0/Unicode-3.0/Zlib/Unlicense/CC0/MIT-0/
+   LLVM-exception + AGPL-3.0-only + the root's own commercial
+   door as the sole exception) — a copyleft arrival fails the
+   build. `multiple-versions` tightened warn to deny: the Linux
+   resolve must be monomorphic (one version of any linked crate;
+   the only skips are target-gated windows families that never
+   compile here). The receipts landed in the README for the
+   skeptic: the binary's whole dynamic link table is the C
+   runtime (no libX11, no xcb, not even libwayland — the raw
+   socket is spoken in-tree), and no fork/daemonize/dbus exists
+   in src/. The vendoring question was answered honestly: 94 MB
+   of vendored sources was weighed and refused — the lockfile's
+   per-crate SHA-256 plus `--locked` everywhere plus immutable
+   registry versions already close the replaced-release vector,
+   and the weight was not worth the noise (the analysis lives in
+   the night's audit doc).
+
 ### night-masterzen-4 (2026-12-23) — the theme lane: six whole looks, one netral window
 
 The owner's ask, verbatim: "total ultimate focus for theme style

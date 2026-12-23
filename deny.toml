@@ -13,7 +13,15 @@
 #   - every crate must come from crates.io (the [sources] gate);
 #   - a yanked release in the lockfile is an incident, not a nuisance;
 #   - wildcard requirements never re-enter a manifest;
-#   - the serde family is banned BY NAME in the root resolve.
+#   - the serde family is banned BY NAME in the root resolve;
+#   - the Linux resolve is monomorphic — one version of any crate
+#     the binary links (night-cybergym-2, tightened from warn;
+#     the only skips are target-gated windows families that never
+#     compile on this tree);
+#   - every license in the resolve is permissive and
+#     AGPL-compatible, a closed allow-list (night-cybergym-2: the
+#     licenses axis joined the gate — a copyleft arrival now fails
+#     the build instead of linking silently).
 #
 # Enforcement lives in two lanes that run the same verdict:
 #   - .github/workflows/audit.yml (hard gate on every push);
@@ -44,9 +52,14 @@
 # is still caught by the serde/serde_json name bans and the
 # gate-keepers reachability law (every root-family arrival is a
 # finding there).
-# Duplicate versions are visibility, not a verdict on this graph:
-# warnings keep them listed without blocking.
-multiple-versions = "warn"
+# Duplicate versions are a LAW now (night-cybergym-2, tightened from
+# warn): the Linux resolve must be monomorphic - one version of any
+# crate the shipped binary links, so no two versions of anything
+# ride a dependency update. The ONLY tolerated pairs are the
+# windows-target families (below): they are target-gated passengers
+# that never compile on this Linux-only tree, and skipping them
+# keeps the verdict honest about what actually links.
+multiple-versions = "deny"
 # A wildcard requirement ("*") hands the version choice to the
 # registry at resolve time — exactly the choice the --locked
 # contract exists to remove. Refused everywhere.
@@ -60,6 +73,28 @@ reason = "banned since night-independent-1: the estate serializes nothing; an ar
 name = "serde_json"
 reason = "banned since night-independent-1: no protocol left to serialize; nothing in this tree may move JSON through the serde stack"
 
+# The two tolerated duplicate-version pairs (night-cybergym-2): the
+# windows-link / windows-sys families arrive twice through clap's
+# terminal stack, but they are target-gated passengers - no line of
+# either ever compiles on this Linux-only tree, so their version
+# spread is not a spread in anything the shipped binary links. The
+# Linux resolve itself stays monomorphic under the deny above.
+[[bans.skip]]
+crate = "windows-link@0.2.1"
+reason = "target-gated windows passenger, never built on this Linux-only tree"
+
+[[bans.skip]]
+crate = "windows-link@0.101.0"
+reason = "target-gated windows passenger, never built on this Linux-only tree"
+
+[[bans.skip]]
+crate = "windows-sys@0.61.2"
+reason = "target-gated windows passenger, never built on this Linux-only tree"
+
+[[bans.skip]]
+crate = "windows-sys@0.101.0"
+reason = "target-gated windows passenger, never built on this Linux-only tree"
+
 [advisories]
 version = 2
 # A yanked release is a retracted release: the registry itself pulled
@@ -67,6 +102,41 @@ version = 2
 # yanked crate is a supply-chain incident in slow motion; the gate
 # fails until the dependency lane moves the graph off it.
 yanked = "deny"
+
+[licenses]
+# night-cybergym-2: the license axis joins the graph gate. The audit
+# lane ran advisories/bans/sources but never `licenses`, so the
+# tree's permissive-only shape was a property nobody policed - a
+# copyleft arrival would have linked silently. Now it is a law:
+# every crate in the resolve must be permissive and compatible with
+# the project's AGPL-3.0-only door (plus the root crate's own
+# LicenseRef-Commercial door, which is zenictra itself, below).
+# The list is closed on purpose: an arrival with a NEW license
+# expression fails this gate and demands a deliberate review, not a
+# silent pass. (Unicode-3.0: unicode-ident. Zlib: adler2. Unlicense:
+# adler. CC0-1.0 + MIT-0: rustc-demangle-capi/ryu lane. LLVM-exception:
+# the aya object-file lane.)
+version = 2
+confidence-threshold = 0.93
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "Unicode-3.0",
+    "Zlib",
+    "Unlicense",
+    "CC0-1.0",
+    "AGPL-3.0-only",
+]
+# The root crate's own dual door: AGPL-3.0-only (allowed above) or
+# the commercial LicenseRef-Commercial namespace, which no public
+# SPDX list defines - an exception names the root crate alone so the
+# gate never treats the project's own license expression as an
+# unknown.
+[[licenses.exceptions]]
+crate = "zenictra"
+allow = ["LicenseRef-Commercial"]
 
 [sources]
 # THE gate: zenictra's supply chain is crates.io and nothing else.
