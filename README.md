@@ -1081,7 +1081,7 @@ the mirror honest):
 | Professional         | $1,899/year                                                     | Solo devs, freelancers, revenue under $100K/year                         |
 | Business             | $2,199/year                                                     | SMB, revenue $100K–$10M/year                                             |
 | Enterprise Internal  | $19,999/year                                                    | Enterprise >$10M/year, internal use only, NO redistribution              |
-| OEM / Redistribution | $79,999/year OR $365,000 one-time + $73,000/year maintenance | Embedding or reselling in a shipped product; redistribution rights       |
+| OEM / Redistribution | $79,999/year OR $366,000 one-time + $74,000/year maintenance | Embedding or reselling in a shipped product; redistribution rights       |
 
 Payment is arranged directly with the owner — write to
 [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) and receive the private,
