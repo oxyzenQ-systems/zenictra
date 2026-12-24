@@ -124,6 +124,13 @@ same law in the owner's own words).
   policy, the 50-slot lift-all inside the writer's buffer law,
   and the whole suite that pinned the estate before this night.
 - **The seal:** proven above with the owner's own bytes.
+- **The fixture-mode law (the audit's own find):** the settings
+  fixtures now plant at 0600 — a bare `std::fs::write` inherited
+  the process umask, so under a umask of 002 the fixture landed
+  0664 and the loader's own permission fence refused it before the
+  law under test ever ran (three red pins on a clean checkout).
+  The suite is green under umask 002 and 022 alike; the fence is
+  untouched, the fixtures model the file it was written for.
 - **The device lane (honest limits):** the sandbox has no
   /dev/uinput, no seat, no compositor — the uinput frames, the
   Wayland release events, the drag, the blink, and the touch
