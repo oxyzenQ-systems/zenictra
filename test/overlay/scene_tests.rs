@@ -2343,8 +2343,7 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
     // unchanged, the scroll's measure honest.
     let view = window_view();
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
-    let rules: Vec<&super::WindowLabel> =
-        labels.iter().filter(|l| l.rule).collect();
+    let rules: Vec<&super::WindowLabel> = labels.iter().filter(|l| l.rule).collect();
     assert!(
         rules.len() >= 12,
         "every group separator is a rule (found {})",
@@ -2372,17 +2371,15 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
     // The footer's dash rule: still a TEXT label (the pinned
     // footer's own craft, night-cybergym-7) — exactly one dash
     // label stands, and it is the footer's.
-    let dashes: Vec<&super::WindowLabel> = labels
-        .iter()
-        .filter(|l| !l.rule && l.word == "-")
-        .collect();
+    let dashes: Vec<&super::WindowLabel> =
+        labels.iter().filter(|l| !l.rule && l.word == "-").collect();
     assert_eq!(dashes.len(), 1, "only the footer's dash rule remains");
     let footer_labels_from = labels.len() - SHEET_FOOTER_LABELS;
     assert!(
         labels
             .iter()
             .enumerate()
-            .position(|(i, l)| !l.rule && l.word == "-")
+            .position(|(_, l)| !l.rule && l.word == "-")
             .expect("the footer dash")
             >= footer_labels_from,
         "the dash label rides the pinned footer"
