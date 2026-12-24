@@ -180,6 +180,164 @@ const SELECTION_GREEN: Rgb = Rgb {
     b: 0x5E,
 };
 
+// ── the black-hole birth (night-cybergym-8, the owner's ask) ────────
+//
+// The owner's vision, verbatim: "ketika gue run zenictra on muncul
+// titik dot di center screen terus tiba tiba membesar sampai
+// blinking terus meledak meledaknya itu bukan hancur tapi collapse
+// fade gitu bro terus munculah bubble bubble zenictra dengan
+// elegant smooth slow move gitu bro" — a dot at the center, it
+// grows, it blinks, the "explosion" is a collapse-fade (not
+// destruction), then the bubbles emerge with an elegant slow
+// drift. The timeline below is the whole sequence, a PURE function
+// of the elapsed milliseconds; the paint reads it, the player's
+// poll rides it as its wake clock, and ANY input (a click, a gate
+// key, the edit gesture) SKIPS to the end — the birth is a
+// welcome, never a wait the muscle memory pays for.
+
+/// The seed: the dot fades in, the smallest point (250 ms).
+pub const BIRTH_SEED_MS: u64 = 250;
+/// The growth: the dot swells to its full radius (600 ms).
+pub const BIRTH_GROW_MS: u64 = 600;
+/// The blink: three pulses at full size (750 ms).
+pub const BIRTH_BLINK_MS: u64 = 750;
+/// The collapse: the implosion-fade and the expanding shock ring
+/// (450 ms).
+pub const BIRTH_COLLAPSE_MS: u64 = 450;
+/// The emergence: every bubble drifts from the collapse's center
+/// to its home, eased out, fading in (1100 ms per bubble).
+pub const BIRTH_EMERGE_MS: u64 = 1100;
+/// One bubble's cascade delay — the index times this stagger.
+pub const BIRTH_STAGGER_MS: u64 = 40;
+/// The birth's frame pace: 30 fps — the sequence is slow and
+/// elegant by design, and the whole-scene repaint stays calm.
+pub const BIRTH_FRAME_MS: u64 = 33;
+/// The full sequence for `count` bubbles, ms — the Done boundary.
+#[must_use]
+pub fn birth_total_ms(count: usize) -> u64 {
+    BIRTH_SEED_MS
+        + BIRTH_GROW_MS
+        + BIRTH_BLINK_MS
+        + BIRTH_COLLAPSE_MS
+        + BIRTH_EMERGE_MS
+        + BIRTH_STAGGER_MS * count as u64
+}
+
+/// One phase of the birth sequence. Pure over the elapsed ms; the
+/// paint and the tests read the same clock.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BirthPhase {
+    /// The dot fades in at the center — the smallest point.
+    Seed,
+    /// The dot grows to its full radius.
+    Grow,
+    /// Three pulses at full size.
+    Blink,
+    /// The implosion-fade: the dot collapses and the shock ring
+    /// expands — "meledaknya bukan hancur tapi collapse fade".
+    Collapse,
+    /// The bubbles drift from the center to their homes.
+    Emerge,
+    /// The sequence is over (or was skipped): the world stands.
+    Done,
+}
+
+/// The phase at `elapsed` ms for a scene of `bubble_count` bubbles —
+/// pure, the boundary belongs to the NEXT phase (Seed at 0, Grow at
+/// exactly SEED, ..., Done at [`birth_total_ms`] — the last
+/// bubble's stagger included).
+#[must_use]
+pub fn birth_phase(elapsed_ms: u64, bubble_count: usize) -> BirthPhase {
+    if elapsed_ms < BIRTH_SEED_MS {
+        BirthPhase::Seed
+    } else if elapsed_ms < BIRTH_SEED_MS + BIRTH_GROW_MS {
+        BirthPhase::Grow
+    } else if elapsed_ms < BIRTH_SEED_MS + BIRTH_GROW_MS + BIRTH_BLINK_MS {
+        BirthPhase::Blink
+    } else if elapsed_ms < BIRTH_SEED_MS + BIRTH_GROW_MS + BIRTH_BLINK_MS + BIRTH_COLLAPSE_MS {
+        BirthPhase::Collapse
+    } else if elapsed_ms < birth_total_ms(bubble_count) {
+        BirthPhase::Emerge
+    } else {
+        BirthPhase::Done
+    }
+}
+
+/// The eased cubic-out (the "smooth slow settle" curve): fast away
+/// from the start, gentle at the arrival — the drift's own law.
+#[must_use]
+pub fn ease_out_cubic(t: f64) -> f64 {
+    let t = t.clamp(0.0, 1.0);
+    1.0 - (1.0 - t).powi(3)
+}
+
+/// The dot's radius as a fraction of its full size, 0..=1 across
+/// the seed and grow phases (eased); 1 from the blink onward. Pure.
+#[must_use]
+pub fn birth_dot_growth(elapsed_ms: u64) -> f64 {
+    if elapsed_ms < BIRTH_SEED_MS {
+        // The seed eases the dot in — from nothing to a fifth of
+        // its size, so the first thing the eye meets is a POINT.
+        let t = elapsed_ms as f64 / BIRTH_SEED_MS as f64;
+        ease_out_cubic(t) * 0.2
+    } else if elapsed_ms < BIRTH_SEED_MS + BIRTH_GROW_MS {
+        let t = (elapsed_ms - BIRTH_SEED_MS) as f64 / BIRTH_GROW_MS as f64;
+        0.2 + 0.8 * ease_out_cubic(t)
+    } else {
+        1.0
+    }
+}
+
+/// The blink's brightness multiplier, 0..=1: three smooth pulses
+/// across the blink phase (a full breath each — the dot "blinks"
+/// as it reaches its peak, the owner's word). 1 outside the phase.
+#[must_use]
+pub fn birth_blink_alpha(elapsed_ms: u64) -> f64 {
+    let start = BIRTH_SEED_MS + BIRTH_GROW_MS;
+    if elapsed_ms < start || elapsed_ms >= start + BIRTH_BLINK_MS {
+        return 1.0;
+    }
+    let t = (elapsed_ms - start) as f64 / BIRTH_BLINK_MS as f64;
+    // Three cosine breaths, 0.15 deep at the trough — a pulse the
+    // eye reads as a blink without ever losing the dot.
+    0.85 + 0.15 * (t * std::f64::consts::TAU * 3.0).cos()
+}
+
+/// The collapse's shape at the phase's own `t` (0..=1 into the
+/// collapse): the dot's remaining radius fraction, the dot's
+/// remaining alpha, and the shock ring's radius fraction (0 at
+/// the collapse's start, 1 at its end — the ring keeps expanding
+/// through the emergence below). Pure.
+#[must_use]
+pub fn birth_collapse_shape(t: f64) -> (f64, f64, f64) {
+    let t = t.clamp(0.0, 1.0);
+    // The dot implodes fast and fades — the collapse, not a burst.
+    let radius = (1.0 - t).powi(2);
+    let alpha = 1.0 - t;
+    // The ring expands with its own ease — the shockwave the
+    // collapse sends out, the only thing that GROWS here.
+    let ring = ease_out_cubic(t);
+    (radius, alpha, ring)
+}
+
+/// One bubble's emergence at `elapsed`, given its list index: the
+/// eased 0..=1 travel from the collapse's center to its home (the
+/// drift), and its 0..=1 fade-in multiplier. The stagger is the
+/// cascade — index times [`BIRTH_STAGGER_MS`] — so the bubbles
+/// arrive as a procession, never one wall. Pure.
+#[must_use]
+pub fn birth_emerge(elapsed_ms: u64, index: usize) -> (f64, f64) {
+    let base = BIRTH_SEED_MS + BIRTH_GROW_MS + BIRTH_BLINK_MS + BIRTH_COLLAPSE_MS;
+    let start = base + BIRTH_STAGGER_MS * index as u64;
+    let t = (elapsed_ms.saturating_sub(start) as f64 / BIRTH_EMERGE_MS as f64).clamp(0.0, 1.0);
+    let travel = ease_out_cubic(t);
+    // The fade-in rides the first 40% of the travel — the bubble
+    // is fully opaque while it still settles its last distance
+    // (the slow move the owner asked for reads, not a ghost).
+    let alpha = (t / 0.4).clamp(0.0, 1.0);
+    (travel, alpha)
+}
+
 /// One frame's worth of scene state, flat and pure: what
 /// [`render_scene`] paints. The Wayland half builds this and hands
 /// it over; the function never touches a proxy.
@@ -212,6 +370,16 @@ pub struct SceneStyle {
 /// names the key mid-carry (the white ring), and `selected` names the
 /// rebind lane's target (the green ring — it stays until another
 /// bubble is selected, the empty scene is pressed, or the mode ends).
+///
+/// night-cybergym-8, the black-hole birth: while `chrome.birth`
+/// carries a live elapsed, the world does not stand yet — the seed,
+/// the growth, the blink, and the collapse paint the dot alone
+/// (nothing else exists), and the emergence drifts every bubble from
+/// the canvas's center to its home, fading in, the console with it.
+/// The interaction law is untouched: the input region and the gate's
+/// touch centers ride the HOME positions from the very first frame
+/// (the birth is paint-only — a click or a gate key mid-sequence
+/// SKIPS to the end; the muscle memory never waits).
 // The frame is one flat value: eight fields of one scene, not a design
 // smell (the paint twin below carries the same allowance).
 #[allow(clippy::too_many_arguments)]
@@ -226,9 +394,41 @@ pub fn render_scene(
     chrome: &Chrome,
     style: &SceneStyle,
 ) {
+    if let Some(elapsed) = chrome.birth {
+        match birth_phase(elapsed, bubbles.len()) {
+            BirthPhase::Seed | BirthPhase::Grow | BirthPhase::Blink | BirthPhase::Collapse => {
+                // The world does not exist yet: the dot alone.
+                paint_birth(pixels, width, height, elapsed, style);
+                return;
+            }
+            BirthPhase::Emerge => {
+                // The shock ring keeps expanding; the bubbles drift
+                // home, fading in, the console with them.
+                paint_birth(pixels, width, height, elapsed, style);
+                for (index, bubble) in bubbles.iter().enumerate() {
+                    let (travel, alpha) = birth_emerge(elapsed, index);
+                    paint_bubble(
+                        pixels,
+                        width,
+                        height,
+                        bubble,
+                        pressed,
+                        grabbed,
+                        selected,
+                        style,
+                        Some(birth_warp(width, height, bubble, style.size, travel, alpha)),
+                    );
+                }
+                let (_, alpha) = birth_emerge(elapsed, bubbles.len());
+                paint_console(pixels, width, height, chrome.console, style, alpha);
+                return;
+            }
+            BirthPhase::Done => {}
+        }
+    }
     for bubble in bubbles {
         paint_bubble(
-            pixels, width, height, bubble, pressed, grabbed, selected, style,
+            pixels, width, height, bubble, pressed, grabbed, selected, style, None,
         );
     }
     // The chrome: the set-master console at its live parked place
@@ -237,11 +437,122 @@ pub fn render_scene(
     // panel, centered, its own surface), and the typed-entry strip
     // while one stands (the deferred lanes gone live — the words ride
     // the Chrome, the dim law with it).
-    paint_console(pixels, width, height, chrome.console, style);
+    paint_console(pixels, width, height, chrome.console, style, 1.0);
     if chrome.window.is_some() {
         paint_window(pixels, width, height, chrome, style);
     } else if let Some(entry) = &chrome.entry {
         paint_strip(pixels, width, height, chrome.console, entry, style);
+    }
+}
+
+/// The emergence's warp for one bubble (night-cybergym-8): the
+/// paint offset that lands the bubble `travel` (0..=1, eased) of
+/// the way from the canvas's CENTER — the collapse's point — to
+/// its home, with the fade-in multiplier. Pure.
+#[must_use]
+fn birth_warp(
+    width: i32,
+    height: i32,
+    bubble: &crate::config::Bubble,
+    size: i32,
+    travel: f64,
+    alpha: f64,
+) -> (i32, i32, f64) {
+    // The centers: the home box's middle and the canvas's middle.
+    let (home_cx, home_cy) = (bubble.x + size / 2, bubble.y + size / 2);
+    let (mid_cx, mid_cy) = (width / 2, height / 2);
+    let dx = ((mid_cx - home_cx) as f64 * (1.0 - travel)).round() as i32;
+    let dy = ((mid_cy - home_cy) as f64 * (1.0 - travel)).round() as i32;
+    (dx, dy, alpha)
+}
+
+/// The black-hole birth's own paint (night-cybergym-8, the owner's
+/// vision): a POINT at the canvas's exact center, growing, then
+/// blinking, then collapsing — the implosion-fade with the
+/// expanding shock ring ("meledak... bukan hancur tapi collapse
+/// fade"). The dot wears the theme's own accent (the gradient's
+/// start color) as its accretion glow with a black core — the
+/// black-hole look, whatever theme stands. Pure; clipped to the
+/// buffer like every paint.
+fn paint_birth(pixels: &mut [u32], width: i32, height: i32, elapsed_ms: u64, style: &SceneStyle) {
+    let (cx, cy) = (f64::from(width) / 2.0, f64::from(height) / 2.0);
+    let accent = style.gradient_start;
+    // The dot's full radius: a sixth of the canvas's shorter edge,
+    // clamped to a readable band — a presence, never a screen
+    // takeover (the world arrives after it).
+    let full_r = (width.min(height) as f64 / 6.0).clamp(56.0, 220.0);
+    let growth = birth_dot_growth(elapsed_ms);
+    let blink = birth_blink_alpha(elapsed_ms);
+    let (dot_r, dot_alpha, ring_t) = match birth_phase(elapsed_ms, 0) {
+        BirthPhase::Collapse => {
+            let t = (elapsed_ms - (BIRTH_SEED_MS + BIRTH_GROW_MS + BIRTH_BLINK_MS)) as f64
+                / BIRTH_COLLAPSE_MS as f64;
+            let (r, a, ring) = birth_collapse_shape(t);
+            (r * full_r, a, ring)
+        }
+        // The emergence keeps the ring expanding past its own
+        // window — the shock outlives the collapse that made it.
+        BirthPhase::Emerge => (0.0, 0.0, 1.0),
+        _ => (growth * full_r, blink, -1.0),
+    };
+    // The shock ring's band while one stands (the collapse and the
+    // emergence): from the dot's full radius outward, eased, its
+    // alpha fading as it widens — the collapse fade's outer half.
+    let ring_alpha = if ring_t >= 0.0 {
+        let expand = ring_t.max(0.0);
+        0.9 * (1.0 - expand).max(0.0)
+    } else {
+        0.0
+    };
+    let ring_r = if ring_t >= 0.0 {
+        full_r + ease_out_cubic(ring_t.max(0.0)) * full_r * 3.0
+    } else {
+        0.0
+    };
+    let ring_w = (full_r * 0.08).max(3.0);
+    // The paint box: the widest thing the frame can paint, clipped.
+    let reach = (ring_r + ring_w + 1.0).max(dot_r + 2.0);
+    let x0 = (cx - reach).floor().max(0.0) as i32;
+    let x1 = (cx + reach).ceil().min(f64::from(width)) as i32;
+    let y0 = (cy - reach).floor().max(0.0) as i32;
+    let y1 = (cy + reach).ceil().min(f64::from(height)) as i32;
+    for py in y0..y1 {
+        for px in x0..x1 {
+            let dx = f64::from(px) + 0.5 - cx;
+            let dy = f64::from(py) + 0.5 - cy;
+            let dist = (dx * dx + dy * dy).sqrt();
+            let mut color: Option<Rgb> = None;
+            // The shock ring: a thin band, the accent, fading as it
+            // expands — the ONLY thing that grows in the collapse.
+            if ring_alpha > 0.0
+                && dist >= ring_r - ring_w
+                && dist <= ring_r
+                && dist > dot_r.max(1.0)
+            {
+                color = Some(accent);
+            }
+            // The dot: a black core with a bright accretion rim —
+            // the black-hole look (the core dark, the rim the
+            // theme's own accent).
+            if dist <= dot_r {
+                let rim = (dot_r * 0.18).max(2.0);
+                color = if dist > dot_r - rim {
+                    Some(accent)
+                } else {
+                    Some(BLACK)
+                };
+            }
+            let Some(color) = color else { continue };
+            let a = if dist <= dot_r {
+                style.opacity * dot_alpha.max(0.0)
+            } else {
+                style.opacity * ring_alpha
+            };
+            let index = (py * width + px) as usize;
+            if index < pixels.len() && a > 0.0 {
+                pixels[index] = premultiplied(color, a);
+            }
+        }
     }
 }
 
@@ -260,6 +571,7 @@ fn paint_console(
     height: i32,
     console: (i32, i32),
     style: &SceneStyle,
+    alpha: f64,
 ) {
     let size = style.size;
     let (bx, by) = console;
@@ -333,7 +645,7 @@ fn paint_console(
             }
             let index = (py * width + px) as usize;
             if index < pixels.len() {
-                pixels[index] = premultiplied(color, style.opacity);
+                pixels[index] = premultiplied(color, style.opacity * alpha.clamp(0.0, 1.0));
             }
         }
     }
@@ -1882,6 +2194,11 @@ pub(crate) fn glyph_scale_for(shape: crate::settings::AdcStyle, size: i32) -> i3
 // The paint twin carries the same allowance as the frame above:
 // one flat value, eight fields of one bubble's render, not a
 // design smell.
+//
+// night-cybergym-8, the emergence's `warp`: `Some((dx, dy, alpha))`
+// shifts the PAINT box and scales its opacity — the black-hole
+// birth's drift. The hit-test, the touch centers, and the carry
+// math all ride the HOME box; the warp is paint-only.
 #[allow(clippy::too_many_arguments)]
 fn paint_bubble(
     pixels: &mut [u32],
@@ -1892,8 +2209,15 @@ fn paint_bubble(
     grabbed: Option<crate::keys::Key>,
     selected: Option<crate::keys::Key>,
     style: &SceneStyle,
+    warp: Option<(i32, i32, f64)>,
 ) {
     let size = style.size;
+    // The warp: the emergence's drift — the paint box shifts by
+    // the travel's remainder and the opacity scales by the
+    // fade-in (the home box's geometry is the only truth the
+    // interaction lanes ever read).
+    let (warp_dx, warp_dy, warp_alpha) = warp.unwrap_or((0, 0, 1.0));
+    let opacity = style.opacity * warp_alpha.clamp(0.0, 1.0);
     let center = f64::from(size) / 2.0;
     let radius = center;
     let ring_w = (size / 12).max(2) as f64;
@@ -1965,17 +2289,18 @@ fn paint_bubble(
     let gy_lift = i32::from(x_height) * (glyph_scale / 2);
 
     // The bounding box, clipped to the buffer (the sink shifts the
-    // PAINT, so the box sinks with it).
-    let x0 = bubble.x.clamp(0, width);
-    let x1 = (bubble.x + size).clamp(0, width);
-    let y0 = (bubble.y + sink).clamp(0, height);
-    let y1 = (bubble.y + sink + size).clamp(0, height);
+    // PAINT, so the box sinks with it; the birth's warp shifts it
+    // the same way — the home box's truth stays the hit-test's).
+    let x0 = (bubble.x + warp_dx).clamp(0, width);
+    let x1 = (bubble.x + warp_dx + size).clamp(0, width);
+    let y0 = (bubble.y + sink + warp_dy).clamp(0, height);
+    let y1 = (bubble.y + sink + warp_dy + size).clamp(0, height);
 
     for py in y0..y1 {
         for px in x0..x1 {
             // The pixel's position in the bubble's own frame.
-            let lx = px - bubble.x;
-            let ly = py - bubble.y - sink;
+            let lx = px - bubble.x - warp_dx;
+            let ly = py - bubble.y - sink - warp_dy;
             let dx = f64::from(lx) + 0.5 - center;
             let dy = f64::from(ly) + 0.5 - center;
             // The shape engine: one SDF serves every style — inside
@@ -2008,7 +2333,7 @@ fn paint_bubble(
             }
             let index = (py * width + px) as usize;
             if index < pixels.len() {
-                pixels[index] = premultiplied(color, style.opacity);
+                pixels[index] = premultiplied(color, opacity);
             }
         }
     }
@@ -3019,6 +3344,11 @@ pub struct Chrome {
     /// shift), and the sink follows the cell that now carries the
     /// action, never a stale rect.
     pub window_press: Option<SheetAction>,
+    /// The black-hole birth's live clock (night-cybergym-8): the
+    /// elapsed ms since the sequence began — the world stands only
+    /// at its end (or after a skip: any input ends the welcome,
+    /// the interaction never waits). None while no sequence runs.
+    pub birth: Option<u64>,
 }
 
 /// The console's click floor, in pointer pixels
@@ -3446,6 +3776,9 @@ impl Scene {
         if self.state.edit_mode == edit {
             return Ok(());
         }
+        // night-cybergym-8: the edit gesture ends the welcome — the
+        // owner who acts mid-birth never waits the sequence out.
+        self.state.skip_birth();
         self.state.edit_mode = edit;
         // A mode flip closes the option menu (night-masterzen-2):
         // the menu asked for the flip, its job is done — and the
@@ -3478,6 +3811,11 @@ impl Scene {
     pub fn set_pressed(&mut self, key: crate::keys::Key, down: bool) -> Result<(), BubbleError> {
         if self.state.closed {
             return Err(BubbleError::Closed);
+        }
+        // night-cybergym-8: a gate key's own press ends the welcome —
+        // the finger that acts mid-birth sees the standing world.
+        if down {
+            self.state.skip_birth();
         }
         let changed = if down {
             self.state.pressed.insert(key)
@@ -3557,21 +3895,62 @@ impl Scene {
         Ok(())
     }
 
-    /// The edit form's next wake, whole milliseconds
-    /// (night-cybergym-7): the blink cadence while a refusal
-    /// stands, None while no form lives or no verdict rides — the
-    /// confirm button owns the judging now, no settle clock waits.
-    /// The player's poll rides the answer as its timeout so the
-    /// blip never depends on the compositor speaking.
-    pub fn edit_input_wake_ms(&self) -> Option<u64> {
-        let form = self.state.edit_form.as_ref()?;
-        form.refusal.as_ref().map(|_| EDIT_BLINK_MS)
+    /// The scene's next wake, whole milliseconds — the earliest
+    /// clock that needs the loop again (night-cybergym-8 unified
+    /// the two): the edit form's blink cadence while a refusal
+    /// stands, the black-hole birth's next frame while the welcome
+    /// runs, None while neither lives. The player's poll rides the
+    /// answer as its timeout so neither the blip nor the birth's
+    /// animation ever depends on the compositor speaking.
+    pub fn wake_ms(&self) -> Option<u64> {
+        let edit = self
+            .state
+            .edit_form
+            .as_ref()
+            .and_then(|form| form.refusal.as_ref().map(|_| EDIT_BLINK_MS));
+        let birth = self.state.birth.map(|_| BIRTH_FRAME_MS);
+        match (edit, birth) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (Some(a), None) => Some(a),
+            (None, Some(b)) => Some(b),
+            (None, None) => None,
+        }
     }
 
-    /// The edit form's clock tick (night-cybergym-7) — see
-    /// [`SceneState::tick_edit_form`]. Cheap when no form lives.
+    /// The clocks' tick (night-cybergym-7's edit form; night-
+    /// cybergym-8's black-hole birth): the edit form's blink and
+    /// the birth's own 30-fps frame pace. Cheap when nothing lives.
+    /// The birth repaints HERE (one frame per BIRTH_FRAME_MS), and
+    /// the sequence's END clears its own start — the final frame
+    /// paints the world standing (the timeline's Done shape).
     pub fn tick(&mut self) {
         self.state.tick_edit_form();
+        if let Some(start) = self.state.birth {
+            let elapsed = start.elapsed().as_millis() as u64;
+            let total = birth_total_ms(self.state.bubbles.len());
+            if elapsed >= total {
+                // The sequence is over: the world stands.
+                self.state.birth = None;
+                if self.state.repaint().is_err() {
+                    self.state.closed = true;
+                }
+            } else if elapsed / BIRTH_FRAME_MS > self.state.birth_frame {
+                self.state.birth_frame = elapsed / BIRTH_FRAME_MS;
+                if self.state.repaint().is_err() {
+                    self.state.closed = true;
+                }
+            }
+        }
+    }
+
+    /// Skip the black-hole birth (night-cybergym-8): any input —
+    /// a pointer press, a gate key's press feedback, the edit
+    /// gesture — ends the welcome at once. The birth is paint-only;
+    /// the interaction law never waits, and the owner who acts
+    /// mid-sequence sees the standing world on the very next
+    /// frame. Delegates to [`SceneState::skip_birth`].
+    pub fn skip_birth(&mut self) {
+        self.state.skip_birth();
     }
 
     /// Take the edit form's verbose notices (night-cybergym-7):
@@ -3931,6 +4310,16 @@ struct SceneState {
     pass_through: bool,
     /// The scene's own clock, the cadence window's timebase.
     clock: std::time::Instant,
+    /// The black-hole birth's start (night-cybergym-8, the owner's
+    /// ask): Some while the welcome sequence runs — set at the FIRST
+    /// configure (the canvas's size known, the world about to stand),
+    /// cleared at its end or its skip. None afterwards and for every
+    /// re-configure (a resize never rebirths).
+    birth: Option<std::time::Instant>,
+    /// The birth's last painted frame (elapsed / BIRTH_FRAME_MS) —
+    /// the tick's own pace gate, so the animation repaints at 30 fps
+    /// and the poll's wake asks exactly for the next frame.
+    birth_frame: u64,
     /// The set-master's menu stack (night-masterzen-2, oxyzenQ-77ADC): the
     /// open menu state — modal, any press resolves it.
     menu: MenuState,
@@ -5125,6 +5514,8 @@ impl SceneState {
             replaying: false,
             pass_through: false,
             clock: std::time::Instant::now(),
+            birth: None,
+            birth_frame: 0,
             menu: MenuState::Closed,
             settings: settings.clone(),
             adc_dirty: false,
@@ -5218,6 +5609,15 @@ impl SceneState {
     /// same stroke: a window drag repaints into the OTHER slot while
     /// the compositor presents the last committed one, so the
     /// contents never tear mid-move.
+    /// Skip the black-hole birth (night-cybergym-8): the state
+    /// half — the welcome dies at once, one repaint paints the
+    /// standing world. Idempotent by construction (Option::take).
+    fn skip_birth(&mut self) {
+        if self.birth.take().is_some() && self.repaint().is_err() {
+            self.closed = true;
+        }
+    }
+
     fn repaint(&mut self) -> Result<(), BubbleError> {
         if !self.configured || self.closed || self.hidden {
             return Ok(());
@@ -5254,6 +5654,7 @@ impl SceneState {
             let chrome = Chrome {
                 menu: self.menu,
                 console: self.console,
+                birth: self.birth.map(|start| start.elapsed().as_millis() as u64),
                 window_origin,
                 window_scroll: self.window_scroll,
                 window_press: self.window_press.clone(),
@@ -5687,6 +6088,16 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 state: button_state,
                 ..
             } => {
+                // night-cybergym-8: any press — the welcome's own
+                // skip. The birth is paint-only; the owner who
+                // touches anything mid-sequence sees the standing
+                // world on the very next frame.
+                if matches!(
+                    button_state,
+                    wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)
+                ) {
+                    state.skip_birth();
+                }
                 // The edit gesture rides the RIGHT button
                 // (night-masterzen-1, the owner's ask: three
                 // right-clicks near a bubble, in either mode — the
@@ -6250,6 +6661,14 @@ impl Dispatch<super::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV1, ()> fo
                 height,
             } => {
                 state.layer.ack_configure(serial);
+                // night-cybergym-8: the FIRST configure — the canvas
+                // sized, the world about to stand — starts the
+                // black-hole birth (later configures only resize;
+                // a resize never rebirths).
+                if !state.configured {
+                    state.birth = Some(std::time::Instant::now());
+                    state.birth_frame = 0;
+                }
                 state.configured = true;
                 if width > 0 && height > 0 {
                     let new_w = width as i32;
@@ -6368,6 +6787,7 @@ pub(crate) mod testkit {
             window_origin: (0, 0),
             window_scroll: 0,
             window_press: None,
+            birth: None,
         }
     }
 
@@ -6430,6 +6850,7 @@ pub(crate) mod testkit {
             window_origin: (0, 0),
             window_scroll: 0,
             window_press: None,
+            birth: None,
         }
     }
 
@@ -6446,6 +6867,7 @@ pub(crate) mod testkit {
             window_origin: (0, 0),
             window_scroll: 0,
             window_press: None,
+            birth: None,
         }
     }
 

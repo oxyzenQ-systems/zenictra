@@ -562,13 +562,14 @@ fn poll_loop(
         fds.push(PollFd::new(wl_borrowed, PollFlags::POLLIN));
         let wl_idx = fds.len() - 1;
 
-        // The typed-key's own clock (night-cybergym-5): while an
-        // edit-key row waits out its 3-second pause, or a refusal
-        // blinks, the poll wakes on the lane's own deadline — the
-        // confirm never depends on the compositor speaking. With no
-        // arm living, the shape is the old law: a FOREVER block with
-        // the wake pipe, the 100 ms cap without it.
-        let edit_wake = session.scene.edit_input_wake_ms().map(|ms| {
+        // The scene's own clocks (night-cybergym-5's edit-key blink;
+        // night-cybergym-8's black-hole birth): while an edit refusal
+        // blinks or the welcome's frames animate, the poll wakes on
+        // the earliest lane's own deadline — neither the blip nor
+        // the birth ever depends on the compositor speaking. With no
+        // clock living, the shape is the old law: a FOREVER block
+        // with the wake pipe, the 100 ms cap without it.
+        let edit_wake = session.scene.wake_ms().map(|ms| {
             let clamped = ms.clamp(1, u16::MAX as u64) as u16;
             PollTimeout::from(clamped)
         });

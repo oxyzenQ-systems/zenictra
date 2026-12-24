@@ -1525,3 +1525,310 @@ fn znq_visual_preview() {
     ppm.extend_from_slice(&out);
     std::fs::write(path, ppm).expect("the preview writes");
 }
+
+// ── night-cybergym-8, the black-hole birth — the timeline's pins ──
+
+#[test]
+fn the_birth_phase_walks_its_five_phases_in_order() {
+    // The owner's vision as a clock: the dot (seed, grow), the
+    // blinking, the collapse-fade, the emergence, then the world
+    // standing. The boundaries belong to the NEXT phase.
+    let base = BIRTH_SEED_MS + BIRTH_GROW_MS + BIRTH_BLINK_MS;
+    assert_eq!(birth_phase(0, 4), BirthPhase::Seed);
+    assert_eq!(birth_phase(BIRTH_SEED_MS - 1, 4), BirthPhase::Seed);
+    assert_eq!(birth_phase(BIRTH_SEED_MS, 4), BirthPhase::Grow);
+    assert_eq!(
+        birth_phase(BIRTH_SEED_MS + BIRTH_GROW_MS - 1, 4),
+        BirthPhase::Grow
+    );
+    assert_eq!(birth_phase(base - 1, 4), BirthPhase::Blink);
+    assert_eq!(birth_phase(base, 4), BirthPhase::Collapse);
+    assert_eq!(
+        birth_phase(base + BIRTH_COLLAPSE_MS - 1, 4),
+        BirthPhase::Collapse
+    );
+    assert_eq!(birth_phase(base + BIRTH_COLLAPSE_MS, 4), BirthPhase::Emerge);
+    // The emergence ends at the LAST bubble's stagger — the total.
+    let total = birth_total_ms(4);
+    assert_eq!(birth_phase(total - 1, 4), BirthPhase::Emerge);
+    assert_eq!(birth_phase(total, 4), BirthPhase::Done);
+    assert_eq!(birth_phase(total + 5_000, 4), BirthPhase::Done);
+}
+
+#[test]
+fn the_birth_total_carries_the_last_bubbles_stagger() {
+    // The Done boundary is the LAST bubble's own arrival — the
+    // stagger is a cascade, not a constant tail.
+    assert_eq!(
+        birth_total_ms(4),
+        BIRTH_SEED_MS
+            + BIRTH_GROW_MS
+            + BIRTH_BLINK_MS
+            + BIRTH_COLLAPSE_MS
+            + BIRTH_EMERGE_MS
+            + BIRTH_STAGGER_MS * 4
+    );
+    assert_eq!(
+        birth_total_ms(0) + BIRTH_STAGGER_MS,
+        birth_total_ms(1),
+        "one more bubble extends the sequence by one stagger"
+    );
+}
+
+#[test]
+fn the_birth_dot_grows_from_a_point_and_the_blink_breathes_thrice() {
+    // The dot: nothing at 0, a fifth at the seed's end, full at the
+    // grow's end — a POINT the eye meets before the mass.
+    assert_eq!(birth_dot_growth(0), 0.0);
+    assert!((birth_dot_growth(BIRTH_SEED_MS) - 0.2).abs() < 1e-9);
+    assert!((birth_dot_growth(BIRTH_SEED_MS + BIRTH_GROW_MS) - 1.0).abs() < 1e-9);
+    // Monotonic through the growth.
+    let mut prev = -1.0;
+    for t in 0..(BIRTH_SEED_MS + BIRTH_GROW_MS) {
+        let g = birth_dot_growth(t);
+        assert!(g >= prev, "the dot only grows (t={t})");
+        prev = g;
+    }
+    // The blink: exactly three breaths inside its window — the
+    // alpha dips below its start value three times (a trough per
+    // breath), and it never leaves the phase's band.
+    let start = BIRTH_SEED_MS + BIRTH_GROW_MS;
+    let mut troughs = 0;
+    let mut was_rising = true;
+    let mut prev_a = birth_blink_alpha(start);
+    for t in start..start + BIRTH_BLINK_MS {
+        let a = birth_blink_alpha(t);
+        if a < prev_a {
+            was_rising = false;
+        } else if !was_rising && a >= prev_a {
+            troughs += 1;
+            was_rising = true;
+        }
+        prev_a = a;
+        assert!(
+            (0.7..=1.0).contains(&a),
+            "the blink never loses the dot (t={t})"
+        );
+    }
+    assert_eq!(troughs, 3, "three blinks, the owner's word");
+}
+
+#[test]
+fn the_birth_collapse_is_a_fade_not_a_burst() {
+    // "meledaknya bukan hancur tapi collapse fade": the dot's
+    // radius implodes to nothing, its alpha fades to nothing, and
+    // the ONLY thing that grows is the shock ring — the expansion
+    // the collapse sends out.
+    let (r0, a0, ring0) = birth_collapse_shape(0.0);
+    assert_eq!((r0, a0, ring0), (1.0, 1.0, 0.0));
+    let (r1, a1, ring1) = birth_collapse_shape(1.0);
+    assert_eq!((r1, a1, ring1), (0.0, 0.0, 1.0));
+    // The monotonic laws through the phase.
+    let mut prev_r = 2.0;
+    let mut prev_a = 2.0;
+    let mut prev_ring = -1.0;
+    for i in 0..=20 {
+        let t = f64::from(i) / 20.0;
+        let (r, a, ring) = birth_collapse_shape(t);
+        assert!(r <= prev_r, "the dot only implodes");
+        assert!(a <= prev_a, "the dot only fades");
+        assert!(ring >= prev_ring, "the ring only expands");
+        prev_r = r;
+        prev_a = a;
+        prev_ring = ring;
+    }
+}
+
+#[test]
+fn the_birth_emergence_drifts_eased_and_fades_in() {
+    let base = BIRTH_SEED_MS + BIRTH_GROW_MS + BIRTH_BLINK_MS + BIRTH_COLLAPSE_MS;
+    // Before its stagger: nothing (a bubble that has not begun).
+    assert_eq!(birth_emerge(base, 2), (0.0, 0.0));
+    // At its own window's end: home, fully opaque.
+    let end = base + BIRTH_STAGGER_MS * 2 + BIRTH_EMERGE_MS;
+    assert_eq!(birth_emerge(end, 2), (1.0, 1.0));
+    // The cascade: a later bubble starts later.
+    assert_ne!(birth_emerge(base + 1, 0), birth_emerge(base + 1, 1));
+    // The alpha completes at 40% of the travel — opaque while the
+    // slow settle still runs.
+    let (t40, a40) = birth_emerge(base + BIRTH_EMERGE_MS * 4 / 10, 0);
+    assert!((a40 - 1.0).abs() < 1e-9, "opaque at 40%: {a40}");
+    assert!(t40 < 1.0, "the drift still settles after the fade-in");
+}
+
+#[test]
+fn the_birth_warp_travels_from_the_center_to_the_home() {
+    // The emergence's math: at travel 0 the paint lands AT the
+    // canvas's center, at travel 1 at the home box, exactly.
+    let bubble = testkit::bubble(Key::Char('a'), 100, 200);
+    let (dx, dy, alpha) = birth_warp(1920, 1200, &bubble, 48, 0.0, 0.5);
+    let (home_cx, home_cy) = (100 + 48 / 2, 200 + 48 / 2);
+    assert_eq!(
+        (dx, dy),
+        (960 - home_cx, 600 - home_cy),
+        "travel 0 = the center"
+    );
+    assert_eq!(alpha, 0.5, "the fade multiplier rides");
+    let (dx, dy, alpha) = birth_warp(1920, 1200, &bubble, 48, 1.0, 1.0);
+    assert_eq!((dx, dy, alpha), (0, 0, 1.0), "travel 1 = home, fully lit");
+}
+
+#[test]
+fn the_birth_seed_hides_the_world_and_paints_the_dot_alone() {
+    // At the sequence's start, the world does not exist: NO bubble
+    // ink anywhere, and the dot rides the canvas's exact center.
+    // A 256 px canvas keeps the dot's band clear of the home box.
+    let (w, h) = (256, 256);
+    let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+    let bubbles = [testkit::bubble(Key::Char('a'), 10, 10)];
+    let s = testkit::style();
+    let mut chrome = testkit::chrome(MenuState::Closed, (1000, 1000));
+    // Mid-seed: the dot exists (at 0 ms it is nothing — the point
+    // the ease starts from).
+    chrome.birth = Some(BIRTH_SEED_MS / 2);
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &chrome, &s);
+    let full = premultiplied(s.gradient_start, s.opacity);
+    // The bubble's home box carries no ink.
+    for py in 10..58 {
+        for px in 10..58 {
+            assert_ne!(
+                pixels[(py * w + px) as usize],
+                full,
+                "the seed paints no bubble at its home"
+            );
+        }
+    }
+    // The center carries the dot's ink — a growing point inside a
+    // modest center band (the dot's radius at mid-seed: the full
+    // radius is clamped to 56, the growth ~0.175, so r ~ 10 px).
+    let center_ink = (116..140)
+        .flat_map(|py| (116..140).map(move |px| (py, px)))
+        .filter(|&(py, px)| pixels[(py * w + px) as usize] != 0xFF_00_00_00)
+        .count();
+    assert!(
+        center_ink > 20,
+        "the dot paints at the center ({center_ink} px)"
+    );
+}
+
+#[test]
+fn the_birth_emergence_paints_between_the_center_and_the_home() {
+    // Mid-emergence: the bubble's ink rides BETWEEN the canvas's
+    // center and its home — the elegant drift the owner asked for.
+    // A wide canvas, so the 48 px box's home and its mid-drift
+    // paint place never overlap.
+    let (w, h) = (320, 320);
+    let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+    let bubbles = [testkit::bubble(Key::Char('a'), 10, 10)];
+    let s = testkit::style();
+    let mut chrome = testkit::chrome(MenuState::Closed, (1000, 1000));
+    // The base end + a tenth of the travel: ease_out_cubic(0.1) =
+    // 1 - 0.9^3 = 0.271 of the way home — the early, fast drift.
+    chrome.birth = Some(
+        BIRTH_SEED_MS + BIRTH_GROW_MS + BIRTH_BLINK_MS + BIRTH_COLLAPSE_MS + BIRTH_EMERGE_MS / 10,
+    );
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &chrome, &s);
+    let (travel, alpha) = birth_emerge(chrome.birth.expect("the clock"), 0);
+    let (dx, dy, _) = birth_warp(w, h, &bubbles[0], s.size, travel, alpha);
+    let ink_at = |x0: i32, y0: i32| {
+        (y0..y0 + 48)
+            .flat_map(|py| (x0..x0 + 48).map(move |px| (py, px)))
+            .filter(|&(py, px)| pixels[(py * w + px) as usize] != 0xFF_00_00_00)
+            .count()
+    };
+    assert_eq!(ink_at(10, 10), 0, "the home box is empty mid-drift");
+    let drift_ink = ink_at(10 + dx, 10 + dy);
+    assert!(
+        drift_ink > 0,
+        "the bubble rides the drift box ({drift_ink} px)"
+    );
+    assert!(
+        10 + dx > 58 || 10 + dy > 58,
+        "the drift box sits clear of the home box"
+    );
+}
+
+#[test]
+fn the_birth_done_paints_the_world_standing() {
+    // Past the total, the Chrome's birth clock paints exactly the
+    // standing world — the same ink the None clock paints.
+    let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (128 * 128) as usize], 128, 128);
+    let bubbles = [testkit::bubble(Key::Char('a'), 10, 10)];
+    let s = testkit::style();
+    let mut chrome = testkit::chrome(MenuState::Closed, (1000, 1000));
+    chrome.birth = Some(birth_total_ms(1) + 1);
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &chrome, &s);
+    let standing_ink = (10..58)
+        .flat_map(|py| (10..58).map(move |px| (py, px)))
+        .filter(|&(py, px)| pixels[(py * w + px) as usize] != 0xFF_00_00_00)
+        .count();
+    assert!(standing_ink > 100, "the world stands at Done");
+    // And byte-for-byte the None clock's frame.
+    let (mut none_pixels, _, _) = (vec![0xFF_00_00_00u32; (128 * 128) as usize], 128, 128);
+    let mut none_chrome = testkit::chrome(MenuState::Closed, (1000, 1000));
+    none_chrome.birth = None;
+    render_scene(
+        &mut none_pixels,
+        w,
+        h,
+        &bubbles,
+        &[],
+        None,
+        None,
+        &none_chrome,
+        &s,
+    );
+    assert_eq!(
+        pixels, none_pixels,
+        "Done == the standing world, byte for byte"
+    );
+}
+
+#[test]
+#[ignore = "the local visual preview lane — the birth's frames to /tmp for the eye"]
+fn birth_visual_preview() {
+    // night-cybergym-8's local check: the black-hole birth's own
+    // frames — seed, grow, blink, collapse, mid-emergence, and the
+    // standing world — as one contact sheet for the eye.
+    let (w, h) = (480, 320);
+    let bubbles = [
+        testkit::bubble(Key::Char('a'), 60, 250),
+        testkit::bubble(Key::Char('b'), 130, 250),
+        testkit::bubble(Key::Char('z'), 200, 250),
+        testkit::bubble(Key::Char('g'), 270, 250),
+        testkit::bubble(Key::Char('m'), 340, 250),
+    ];
+    let s = testkit::style();
+    let frames = [
+        120u64,                 // mid-seed: the point
+        700,                    // late grow: the swelling
+        1_400,                  // mid-blink: the pulsing mass
+        1_800,                  // mid-collapse: the implosion + ring
+        2_400,                  // mid-emergence: the drift
+        birth_total_ms(5) + 50, // done: the world standing
+    ];
+    let sheet_w = w * 3;
+    let sheet_h = h * 2;
+    let mut sheet = vec![0xFF_00_00_00u32; (sheet_w * sheet_h) as usize];
+    for (i, elapsed) in frames.iter().enumerate() {
+        let mut frame = vec![0xFF_00_00_00u32; (w * h) as usize];
+        let mut chrome = testkit::chrome(MenuState::Closed, (w - 70, 20));
+        chrome.birth = Some(*elapsed);
+        render_scene(&mut frame, w, h, &bubbles, &[], None, None, &chrome, &s);
+        let (fx, fy) = ((i % 3) as i32 * w, (i / 3) as i32 * h);
+        for py in 0..h {
+            for px in 0..w {
+                sheet[((fy + py) * sheet_w + fx + px) as usize] = frame[(py * w + px) as usize];
+            }
+        }
+    }
+    let mut out = Vec::with_capacity((sheet_w * sheet_h * 3) as usize);
+    for px in &sheet {
+        out.push(((px >> 16) & 0xFF) as u8);
+        out.push(((px >> 8) & 0xFF) as u8);
+        out.push((px & 0xFF) as u8);
+    }
+    let mut ppm = format!("P6\n{sheet_w} {sheet_h}\n255\n").into_bytes();
+    ppm.extend_from_slice(&out);
+    std::fs::write("/tmp/birth_preview.ppm", ppm).expect("the sheet writes");
+}
