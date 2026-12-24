@@ -1661,9 +1661,12 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
     // handle reads as furniture, and furniture is solid, never a
     // translucent wash); night-cybergym-5's revision retired the
     // dashes word (the owner's ask: "hilangkan header atas pada
-    // '------' ganti ke simple two 'Q' aja") — a Q glyph rides each
-    // corner of the strip, the handle's own face. The whole row
-    // stays the drag handle: press it anywhere to move the window.
+    // '------' ganti ke simple two 'Q' aja"), and night-cybergym-9
+    // retires the two Q glyphs in turn (the owner's ask: "header
+    // yang ada two Q hilangkan kita ganti biarkan polos tapi masih
+    // bisa di move") — the strip stands PLAIN, the deep grey band
+    // its own face. The whole row stays the drag handle: press it
+    // anywhere to move the window.
     {
         let (gx, gy, gw, gh) = grip;
         // The header band's deep grey (night-cybergym-7, the
@@ -1683,28 +1686,6 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
             style.opacity,
             &grip_style,
             6.0,
-        );
-        let q_scale = pill_scale + 1;
-        let qw = 6 * q_scale;
-        paint_word(
-            pixels,
-            width,
-            height,
-            (gx, gy, qw, gh),
-            "Q",
-            q_scale,
-            style.opacity,
-            None,
-        );
-        paint_word(
-            pixels,
-            width,
-            height,
-            (gx + gw - qw, gy, qw, gh),
-            "Q",
-            q_scale,
-            style.opacity,
-            None,
         );
     }
     // The labels: plain text, the letter's own ink, riding the

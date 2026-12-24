@@ -477,12 +477,13 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   HEIGHT-ONLY RESIZE (night-cybergym-5: drag the grey bar in the
   bottom edge, the bottom edge following the finger inside a
   326..=900 band — night-cybergym-7 recomputed the floor for the
-  widened footer — the width never moving) — with the TWO-Q header
-  (night-cybergym-5, the owner's revision: the dashes retired, a
-  `Q` glyph at each corner of the grip strip, the whole row
-  still the drag handle; night-cybergym-7 dims the strip to the
-  header band's own deep grey — #4C walked from the rim's #80,
-  40% toward black, the solid law holding) and the banner (the
+  widened footer — the width never moving) — with the PLAIN header
+  (night-cybergym-9, the owner's revision: the two `Q` glyphs of
+  night-cybergym-5 retired — "header yang ada two Q hilangkan kita
+  ganti biarkan polos tapi masih bisa di move" — the grip strip
+  stands a plain deep-grey band, #4C walked from the rim's #80,
+  40% toward black, the solid law holding, the whole row still
+  the drag handle) and the banner (the
   brand line wearing the KRYPTON title face, the oxyzenQ-systems
   crystal-cut glyphs, one scale above the body) pinned at the
   top, `close` / `turn-off-zenictra` pinned at the bottom —
