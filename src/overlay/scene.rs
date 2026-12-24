@@ -1131,6 +1131,34 @@ pub fn window_surface(
         canvas_cells.push(cell(&word, SheetAction::SetCanvas(*preset)));
     }
     lines.push(Line::Row(canvas_cells));
+    // ── the opening cinematic (night-cybergym-11, the owner's ask:
+    // "untuk opening-cinematic ini taruh dibawah button
+    // canvas-screen-autodetect") — the row rides BELOW the canvas
+    // presets, exactly where the owner drew it: a label naming the
+    // saved choice, then the five doors (the birth first — the
+    // heritage — then the four premium modes in the owner's own
+    // listing), the saved one wearing [active]. A click SAVES the
+    // choice at once (the owner's flow: "gue easy click button
+    // zenith-breath save turn off zenictra dan reload" — the
+    // reload the owner's own verb; the ambient modes also go live
+    // on the spot, the birth naming the next start).
+    lines.push(Line::Rule);
+    lines.push(Line::Label(format!(
+        "opening-cinematic: {}",
+        view.opening.as_str()
+    )));
+    let opening_cells: Vec<SheetCell> = crate::settings::AdcOpening::ALL
+        .iter()
+        .map(|opening| {
+            let word = if *opening == view.opening {
+                format!("{} [active]", opening.as_str())
+            } else {
+                opening.as_str().to_string()
+            };
+            cell(&word, SheetAction::SetOpening(*opening))
+        })
+        .collect();
+    lines.push(Line::Row(opening_cells));
     // The pinned footer (the frame's bottom bar): the two exit
     // verbs and the VERSION row — dynamic, cut from the package's
     // own version (night-cybergym-7, the owner's ask: "jangan sampai
@@ -2746,6 +2774,15 @@ pub enum SheetAction {
     /// following the theme's own start (the swatch lane stays
     /// coherent).
     SetTheme(crate::settings::AdcTheme),
+    /// Pick the opening cinematic (night-cybergym-11, the owner's
+    /// ask): the choice SAVES into the [zxq] sheet at once — the
+    /// click, the save, and the reload the owner's own flow names
+    /// ("gue easy click button zenith-breath save turn off
+    /// zenictra dan reload"). The ambient modes' paint is
+    /// mode-read, so they also go live on the spot; the birth's
+    /// welcome is a startup shape, so its selection names the next
+    /// start.
+    SetOpening(crate::settings::AdcOpening),
     /// Close the window (the close row — the setup is untouched,
     /// only the panel folds).
     CloseWindow,
@@ -2819,6 +2856,10 @@ pub struct WindowView {
     /// The active whole-look theme (night-masterzen-4, the theme
     /// row's live value).
     pub theme: crate::settings::AdcTheme,
+    /// The active opening cinematic (night-cybergym-11, the opening
+    /// row's live value — the saved choice the [active] mark
+    /// follows).
+    pub opening: crate::settings::AdcOpening,
     /// The active color (the swatch that carries the mark).
     pub color: Rgb,
     /// The saved color slots, at most ten (the swatch cells).
@@ -5118,6 +5159,15 @@ impl SceneState {
                 self.style.gradient_start = start;
                 self.style.gradient_end = end;
             }
+            // The opening row (night-cybergym-11): the choice SAVES
+            // at once — the click is the save and the [active] mark
+            // follows (the reload stays the owner's own verb). The
+            // ambient modes' live hot-swap rides their own paint
+            // commits; the birth's welcome is a startup shape, so
+            // its selection names the next start honestly.
+            SheetAction::SetOpening(opening) => {
+                self.settings.opening = opening;
+            }
             // The close row: the panel folds, the setup is untouched.
             SheetAction::CloseWindow => {
                 self.menu = MenuState::Closed;
@@ -5364,6 +5414,7 @@ impl SceneState {
             opacity: self.settings.opacity,
             engine: self.settings.engine,
             theme: self.settings.theme,
+            opening: self.settings.opening,
             color: self.settings.color,
             colors: self.settings.colors.clone(),
             sessions: self
@@ -5955,6 +6006,7 @@ impl SceneState {
                     opacity: self.settings.opacity,
                     engine: self.settings.engine,
                     theme: self.settings.theme,
+                    opening: self.settings.opening,
                     color: self.settings.color,
                     colors: self.settings.colors.clone(),
                     sessions: self
@@ -7122,6 +7174,7 @@ pub(crate) mod testkit {
             opacity: 1.0,
             engine: crate::settings::AdcEngine::Adaptive,
             theme: crate::settings::AdcTheme::NeonPurple,
+            opening: crate::settings::AdcOpening::EventHorizonHover,
             color: Rgb {
                 r: 0xa8,
                 g: 0x55,

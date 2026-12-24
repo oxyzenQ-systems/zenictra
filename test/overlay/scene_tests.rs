@@ -1917,6 +1917,78 @@ fn the_footer_pair_is_the_vecs_last_two_cells() {
 }
 
 #[test]
+fn the_opening_row_rides_below_the_canvas_presets() {
+    // night-cybergym-11, the owner's ask: "untuk opening-cinematic
+    // ini taruh dibawah button canvas-screen-autodetect" — the
+    // opening's label row stands BELOW the canvas preset cells, the
+    // five doors carry their file spellings, the saved one wears
+    // [active], and every cell's click is the SetOpening door.
+    let view = window_view();
+    let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
+    // The five doors, in the owner's own listing order.
+    let doors = [
+        "blackhole-birth",
+        "event-horizon-hover [active]",
+        "accretion-trail",
+        "constellation-link",
+        "zenith-breath",
+    ];
+    for word in doors {
+        assert!(
+            cells.iter().any(|c| c.word == word),
+            "the opening row carries `{word}`"
+        );
+    }
+    // Every door's click is the SetOpening action it spells (the
+    // active one included — the click re-asserts the same choice,
+    // one save, no harm).
+    for opening in crate::settings::AdcOpening::ALL {
+        assert!(
+            cells
+                .iter()
+                .any(|c| c.action == SheetAction::SetOpening(opening)),
+            "a cell carries the {opening:?} door"
+        );
+    }
+    // The order: the opening cells sit BELOW the canvas preset row
+    // and ABOVE the pinned footer (the footer pair stays the vec's
+    // last two cells — pinned by its own test above).
+    let canvas = cells
+        .iter()
+        .position(|c| c.word == "1920x1200 [active]")
+        .expect("the canvas preset row rides the estate");
+    let opening = cells
+        .iter()
+        .position(|c| c.word == "event-horizon-hover [active]")
+        .expect("the opening row rides the estate");
+    assert!(
+        canvas < opening,
+        "the opening doors stand below the canvas presets"
+    );
+    assert!(
+        opening < cells.len() - SHEET_FOOTER_CELLS,
+        "the opening row stands above the pinned footer"
+    );
+    // A different saved opening moves the [active] mark — the mark
+    // follows the sheet's own value.
+    let mut zenith = window_view();
+    zenith.opening = crate::settings::AdcOpening::ZenithBreath;
+    let (_, _, zenith_cells, _) = window_surface_centered(&zenith, 1920, 1200);
+    assert!(
+        zenith_cells
+            .iter()
+            .any(|c| c.word == "zenith-breath [active]"),
+        "the active mark follows the saved opening"
+    );
+    assert!(
+        !zenith_cells
+            .iter()
+            .any(|c| c.word == "event-horizon-hover [active]"),
+        "the old mark left with the choice"
+    );
+}
+
+#[test]
 fn a_taller_estate_scrolls_inside_the_same_frame() {
     // The owner's law in the large (night-cybergym-4): a fat estate
     // — ten canvas presets, ten saved colors, eight named sessions
