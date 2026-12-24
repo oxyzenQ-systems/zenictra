@@ -248,6 +248,28 @@ _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     # red with the propagation medians calm is still the regression
     # shape; a write red with the whole window elevated is a
     # seat-load day.
+    # THE GUEST-SEAT SWING (2026-12-24, night-cybergym-8's triage):
+    # the write row's swing-immunity met its second exception, and
+    # this one a single arbiter re-run could not clear. The e2e
+    # archive's-head leg (the 7.0 KVM GUEST seat — the strace window
+    # runs INSIDE the VM) read write 49 us (max 92) then 39 us
+    # (max 98) on two runs TWENTY-THREE minutes apart, both red
+    # against the 25 pin — while the byte-identical binary had read
+    # 29 us (max 87) GREEN on the same leg at 09:52 (86d3c77's
+    # push), the same resolved image 7.0.0-56-generic every time,
+    # and the same hour's bare-metal 7.0 seat (the chaos lane's
+    # arbiter re-run) read calm and judged green. Same artifact,
+    # same kernel, a 20 us median swing inside three hours: on the
+    # guest seat the straced median rides the tracer's stop
+    # overhead, whose tail (max 87..98) is fat in EVERY run — green
+    # or red — and whose median flips with the seat's hourly
+    # envelope, the fleet law the round-17 rows already name. The
+    # pin stays (a red never widens it); two runs inside one
+    # twenty-three-minute window are one finding, not two; the runs
+    # a later window carries arbitrate. What the finding buys the
+    # reader: a write red on THIS leg, propagation rows calm, a
+    # same-artifact green control hours apart — is the guest seat's
+    # envelope, not a code move.
     "7.0": {
         "write": (25, 12), "deliver": (22, 30),
     },

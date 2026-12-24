@@ -175,6 +175,58 @@ cut glyphs' difference is pinned exactly by the ink-count tests —
 the znQ 'a' carries 2 fewer cells than the classic at 48 px, the
 letter-rides-whole law holding for both).
 
+## The push's CI triage (three reds, two stories)
+
+The daba4f7 push landed three red Dragon Guard lanes; the triage
+found one real defect and two seats' own physics.
+
+**The Miri paint red — a real defect, healed.** The lane failed on
+every push that let it finish (6ea5ea9 through daba4f7), three
+birth tests failing their exact endpoint asserts under the
+interpreter — the ease at its start read -4.44e-16, the collapse
+radius at t=0 read 1.0000000000000004. The eased polynomial rode
+`powi`, and `powi`'s evaluation is not a contract across engines:
+a one-off probe under the interpreter reads `powi(1.0, 3)` =
+1.0000000000000004 (the exponent path rides `pow`), while the
+host's LLVM lowering multiplies the small exponent out and
+happens to read exact — the eased ends were exact only by the
+codegen's luck. The heal kills the class, not the symptom: the
+cubic now rides explicit IEEE products (`t * (3.0 - t * (3.0 -
+t))`, the radius `(1.0 - t) * (1.0 - t)`) — exact 0.0 and 1.0 at
+its ends by construction on every engine, and the
+collapse-to-emergence handoff inherits the guarantee (the ring's
+radius at the boundary is bit-exact continuous now). The tests'
+exact asserts stay exact — they were the law all along. All
+three interpreted lanes verified green locally through the CI
+contract's own commands (54 + 202 tests, 0 fail), check-all, fmt,
+clippy and the gate-keepers green, and the A/B bench unchanged
+inside its own noise (166/174 frames per 10 s, ink density
+0.13472 and the 69-color palette identical — the ease rides only
+the bounded welcome one-shot, never the steady path the bench
+measures).
+
+**The seat reds — the pin table's own physics, recorded.** The
+chaos root lane (the bare-metal 7.0 azure seat) read write 48 us
+with every propagation row calm (press 27) — the straced window's
+tracer-overhead signature — and its arbiter re-run judged green
+on the same commit, the first-swing amendment's own shape. The
+e2e archive's-head lane (the 7.0 KVM guest seat, the strace
+window inside the VM) read write 49 us red, then 39 us red again
+on the arbiter — twenty-three minutes apart, one noisy window
+counted twice — while the byte-identical binary had read 29 us
+green on the same leg at 09:52 (86d3c77), the same resolved image
+7.0.0-56-generic all three times, and the deliver slice in band
+on every run (0, 7 against -8..52). Same artifact, same kernel, a
+20 us median swing inside three hours: the guest seat's tracer
+tail (max 87..98) is fat in every run — green or red — and its
+median flips with the hourly envelope the fleet law already
+names. No pin moved (a red never widens one); the GUEST-SEAT
+SWING note landed in sm_latency's pin table beside the
+first-swing amendment so the next red reader holds the control
+readings, and the runs a later window carries arbitrate — a
+durable move gets the 7.4 doctrine (the pin follows the repeated
+measured reading, provenance named).
+
 ## The standing rules, kept
 
 - Muscle memory: no protocol, config, or interaction change — the
