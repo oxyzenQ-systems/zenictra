@@ -1204,7 +1204,8 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
     assert!(max > 0, "the shipped estate scrolls (max {max})");
     let footer_top = panel.1 + panel.3
         - SHEET_PAD
-        - (SHEET_FOOTER_ROWS * SHEET_ROW_H + (SHEET_FOOTER_ROWS - 1) * SHEET_GAP);
+        - (SHEET_FOOTER_ROWS * SHEET_ROW_H + (SHEET_FOOTER_ROWS - 1) * SHEET_GAP)
+        - SHEET_FOOTER_GAP;
     let interior = (panel.0, viewport_bottom, panel.0 + panel.2, footer_top);
     let below_rim = (panel.0, panel.1 + panel.3 + 4, panel.0 + panel.2, h - 2);
     // The scroll-zero render.

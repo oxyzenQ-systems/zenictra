@@ -1594,8 +1594,21 @@ fn the_frame_viewport_pins_between_the_header_and_the_footer() {
     );
     assert_eq!(
         viewport_bottom,
-        y + h - SHEET_PAD - footer_h - SHEET_GAP,
-        "the viewport closes above the footer"
+        y + h - SHEET_PAD - footer_h - SHEET_FOOTER_GAP,
+        "the viewport closes above the footer — across the footer's own gap"
+    );
+    // night-cybergym-10: the footer gap is wider than the content's
+    // seams — the 4 px floor bar rides the band's top and clean air
+    // stands between the bar's bottom edge and the close row's top
+    // (the owner's collision report, "diatas button close kasih gap
+    // bro biar ngak collison sama border line").
+    assert!(
+        SHEET_FOOTER_GAP > SHEET_GAP,
+        "the footer's own gap exceeds the content seams"
+    );
+    assert!(
+        SHEET_FOOTER_GAP - 4 > 0,
+        "air stands between the floor bar's bottom edge and the close row"
     );
     // The band is a band: the floor stands below the top, and the
     // whole frame stands inside the canvas's margins (the center

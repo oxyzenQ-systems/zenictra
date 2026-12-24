@@ -1307,7 +1307,16 @@ pub fn window_viewport(panel: (i32, i32, i32, i32)) -> (i32, i32) {
     let footer_h = (SHEET_FOOTER_ROWS * SHEET_ROW_H) + ((SHEET_FOOTER_ROWS - 1) * SHEET_GAP);
     (
         y + SHEET_PAD + header_h + SHEET_GAP,
-        y + h - SHEET_PAD - footer_h - SHEET_GAP,
+        // night-cybergym-10: the floor side rides its own gap — the
+        // band between the viewport's floor (the night-cybergym-9
+        // border line's home) and the footer's top is the footer
+        // gap, wider than the content's 5 px seams. The 4 px bar
+        // rides the band's top; the rest is clean air above the
+        // close button — the owner's ask, "diatas button close kasih
+        // gap bro biar ngak collison sama border line": the old 5 px
+        // seam left ONE pixel between the bar's bottom edge and the
+        // close row's top, the eye read it as a collision.
+        y + h - SHEET_PAD - footer_h - SHEET_FOOTER_GAP,
     )
 }
 
@@ -1983,14 +1992,15 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
     // The viewport's floor line (night-cybergym-9, the owner's ask:
     // "dan bawahnya juga diatas button close itu karena disana
     // batas gap terakhirnya"): the content sub-box's LAST boundary
-    // — a smooth 4 px bar spanning the content's width, pinned in
-    // the band between the viewport's floor and the footer's top,
-    // exactly where the scrolling content ends and the close
-    // button begins. The frame furniture law: the border's own
-    // grey, solid, painted after the content (it never moves with
-    // the scroll) and outside the viewport's clip (the content
-    // ends AT the floor, the bar rides the band below it — nothing
-    // overlaps, whatever the scroll).
+    // — a smooth 4 px bar spanning the content's width, pinned at
+    // the band's top (night-cybergym-10: the band is the footer
+    // gap's own 10 px — [`SHEET_FOOTER_GAP`], no longer the content
+    // seams' 5 px, so clean air stands between the bar's bottom
+    // edge and the close row's top instead of ONE pixel). The frame
+    // furniture law: the border's own grey, solid, painted after
+    // the content (it never moves with the scroll) and outside the
+    // viewport's clip (the content ends AT the floor, the bar rides
+    // the band below it — nothing overlaps, whatever the scroll).
     {
         let (bx, _by, bw, _bh) = panel;
         let bar_h = 4;
@@ -2918,14 +2928,15 @@ pub const SHEET_CONTENT_FLOOR_W: i32 = 553 - 2 * SHEET_PAD;
 pub const SHEET_PANEL_FLOOR_H: i32 = 530;
 /// The height-resize band's floor (night-cybergym-5, the owner's
 /// "resize height doang" ask — recomputed by night-cybergym-7's
-/// widened footer, again by night-cybergym-10's three-row footer):
-/// the header (4 rows) plus the footer (3 rows — the two verbs and
-/// the version, the dash rule retired) plus the pads and gaps plus
-/// a two-row viewport — a phone screen folded nearly shut, but
-/// never past its own chrome. The arithmetic: 10 pad + 119 header +
-/// 5 gap + 57 viewport (2 rows) + 5 gap + 88 footer (3 rows) + 10
-/// pad = 294, already even — the even law adds nothing.
-pub const SHEET_PANEL_MIN_H: i32 = 294;
+/// widened footer, again by night-cybergym-10's three-row footer
+/// and its own footer gap): the header (4 rows) plus the footer (3
+/// rows — the two verbs and the version, the dash rule retired)
+/// plus the pads, the content seams, the footer gap, and a two-row
+/// viewport — a phone screen folded nearly shut, but never past its
+/// own chrome. The arithmetic: 10 pad + 119 header + 5 gap + 57
+/// viewport (2 rows) + 10 footer gap + 88 footer (3 rows) + 10 pad
+/// = 299, odd — the even law rounds it to 300.
+pub const SHEET_PANEL_MIN_H: i32 = 300;
 /// The height-resize band's ceiling: a tall phone screen; the
 /// content still scrolls inside whatever the height (a bub-50
 /// estate outgrows any panel — the scroll law owns it).
@@ -2953,6 +2964,19 @@ pub const SHEET_FOOTER_CELLS: usize = 2;
 /// the surface's vec, pinned chrome beside the footer cells (the
 /// dash rule label retired with its row).
 pub const SHEET_FOOTER_LABELS: usize = 1;
+/// The band between the viewport's floor and the footer's top, px
+/// (night-cybergym-10, the owner's ask: "diatas button close kasih
+/// gap bro biar ngak collison sama border line"). The night-cybergym-9
+/// floor line (the smooth 4 px border bar) rides the band's TOP;
+/// the rest is clean air — the close button never touches the
+/// border line. Wider than the content's own [`SHEET_GAP`] seams:
+/// the old 5 px seam left a single pixel between the bar's bottom
+/// edge and the close row's top, the eye read the pair as one
+/// collision. One geometry law, two consumers: the paint reads the
+/// viewport's floor from [`window_viewport`], the footer pins from
+/// the frame's bottom — the gap is the space the law keeps
+/// between them.
+pub const SHEET_FOOTER_GAP: i32 = 10;
 
 pub const MENU_PILL_W: i32 = 96;
 /// The option menu's pill box, px tall.
