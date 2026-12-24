@@ -278,10 +278,25 @@ pub fn birth_phase(elapsed_ms: u64, bubble_count: usize) -> BirthPhase {
 
 /// The eased cubic-out (the "smooth slow settle" curve): fast away
 /// from the start, gentle at the arrival — the drift's own law.
+///
+/// The polynomial rides explicit multiplications, never `powi`:
+/// the endpoints must be EXACT BY CONSTRUCTION (0.0 at the start,
+/// 1.0 at the arrival — the dot, the ring, the warp and the fade
+/// all pin them), and `powi`'s evaluation is not a contract across
+/// engines. The Miri paint lane caught the gap (night-cybergym-8):
+/// the interpreter's `powi(1.0, 3)` reads 1.0000000000000004 — two
+/// ulps high, because its exponent path rides `pow`, while the
+/// host's lowering happens to multiply it out exactly — so the
+/// eased ends were exact only by the codegen's luck. Horner's
+/// `t * (3 - t * (3 - t))` is the same cubic, and every operation
+/// in it is an exactly-defined IEEE product or difference: 0.0 and
+/// 1.0 land bit-exact under every engine, and the collapse-to-
+/// emergence handoff inherits the same guarantee (the ring's
+/// radius at the boundary is `full_r + ease(0.0) * full_r * 3.0`).
 #[must_use]
 pub fn ease_out_cubic(t: f64) -> f64 {
     let t = t.clamp(0.0, 1.0);
-    1.0 - (1.0 - t).powi(3)
+    t * (3.0 - t * (3.0 - t))
 }
 
 /// The dot's radius as a fraction of its full size, 0..=1 across
@@ -325,7 +340,11 @@ pub fn birth_blink_alpha(elapsed_ms: u64) -> f64 {
 pub fn birth_collapse_shape(t: f64) -> (f64, f64, f64) {
     let t = t.clamp(0.0, 1.0);
     // The dot implodes fast and fades — the collapse, not a burst.
-    let radius = (1.0 - t).powi(2);
+    // The radius is an explicit product for the same endpoint law
+    // as the ease above: `(1 - t) * (1 - t)` is exactly 1.0 at the
+    // phase's start and exactly 0.0 at its arrival under every
+    // engine, where `powi`'s ends were only the codegen's luck.
+    let radius = (1.0 - t) * (1.0 - t);
     let alpha = 1.0 - t;
     // The ring expands with its own ease — the shockwave the
     // collapse sends out, the only thing that GROWS here.
