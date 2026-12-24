@@ -481,6 +481,17 @@ fn poll_loop(
         // blink, and queues the verbose notices — the drain prints
         // them here, the terminal's own honest lane beside the blip.
         session.scene.tick();
+        // The region resync (night-cybergym-10, the owner's live
+        // bug: after an edit session the cursor could reach nothing
+        // while the bubbles still answered — a stale whole-output
+        // grab where the play lane's click-through should stand).
+        // The Wayland input region has no read back; every tick the
+        // law's rects re-derive from the current state and reassert
+        // on a difference, so a lane that ever misses its reapply
+        // (or whose commit never flushed past an idle compositor)
+        // cannot hold a stale region longer than one loop iteration.
+        // Fresh region: zero Wayland traffic, the compare alone.
+        session.scene.resync_region();
         for notice in session.scene.take_edit_notices() {
             println!("\nzenictra: {notice}");
             let _ = std::io::stdout().flush();

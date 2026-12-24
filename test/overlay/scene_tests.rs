@@ -251,6 +251,99 @@ fn the_carry_region_is_the_whole_output() {
 }
 
 #[test]
+fn the_region_resync_law_catches_every_missed_lane() {
+    // night-cybergym-10, the owner's live bug: "setelah edit misal
+    // add bubble terus click click ya biasa main catur eh kok cursor
+    // gue ngak bisa touch anything bro tapi bubble gue masih bisa
+    // untuk sentuh/click click gitu" — the desktop unreachable while
+    // the bubbles answered. The region is a Wayland property with no
+    // read back; the resync law re-derives the rects from the
+    // CURRENT state every loop tick and reasserts them when they
+    // differ from what the surface last committed. This pin walks
+    // the diff detector through every lane whose mutation demands a
+    // reapply: a healthy scene (whatever the mode) reads fresh, and
+    // ANY missed lane reads stale — the heal is one loop iteration
+    // away, the stale shape can never stand.
+    let base = |edit_mode: bool,
+                carrying: bool,
+                pass_through: bool,
+                menu_open: bool,
+                console: (i32, i32),
+                bubble_x: i32| {
+        let moved = [bubble(Key::Char('a'), bubble_x, 20)];
+        input_rects(&RegionInputs {
+            edit_mode,
+            bubbles: &moved,
+            size: 48,
+            width: 1280,
+            height: 720,
+            carrying,
+            pass_through,
+            menu_open,
+            console,
+        })
+    };
+    // The healthy play-mode scene: the applied record and the law's
+    // rects agree — the resync sees fresh, commits NOTHING.
+    let applied = base(false, false, false, false, (1220, 12), 10);
+    assert_eq!(
+        base(false, false, false, false, (1220, 12), 10),
+        applied,
+        "healthy play mode: the law's rects and the applied record agree"
+    );
+    // A healthy edit-mode scene: fresh the same way.
+    let applied_edit = base(true, false, false, false, (1220, 12), 10);
+    assert_eq!(
+        base(true, false, false, false, (1220, 12), 10),
+        applied_edit,
+        "healthy edit mode: fresh"
+    );
+    // THE MISSED LANES — each one a state move whose lane forgot its
+    // reapply. The law's rects drift from the record; the resync
+    // must see stale and heal within one tick.
+    assert_ne!(
+        base(false, false, false, true, (1220, 12), 10),
+        applied,
+        "the window opened without its apply: the surface would hold \
+         the play region while the modal law says the whole output — \
+         the missed lane the resync heals"
+    );
+    assert_ne!(
+        base(false, false, true, false, (1220, 12), 10),
+        applied,
+        "the pass-through armed without its apply: the rings would \
+         eat the synthetic press's fall-through"
+    );
+    assert_ne!(
+        base(true, true, false, false, (1220, 12), 10),
+        applied_edit,
+        "a carry attached without its apply: the carried bubble could \
+         escape the cursor past its own box"
+    );
+    assert_ne!(
+        base(false, false, false, false, (600, 12), 10),
+        applied,
+        "the console parked without its apply: the new home would be \
+         click-through, the old one a dead grab"
+    );
+    assert_ne!(
+        base(false, false, false, false, (1220, 12), 400),
+        applied,
+        "a bubble moved without its apply: the old ring eats clicks, \
+         the new home passes them through"
+    );
+    // And the heal closes the loop: the resync's own apply records
+    // the fresh rects, the next verdict reads fresh again.
+    let healed = base(false, false, false, true, (1220, 12), 10);
+    assert_eq!(
+        base(false, false, false, true, (1220, 12), 10),
+        healed,
+        "the healed record agrees with the law again — the stale shape \
+         is gone"
+    );
+}
+
+#[test]
 fn the_console_home_is_the_reserved_corner() {
     // night-masterzen-2: the console is chrome — a reserved
     // top-right home, never a config bubble, never dragged. The

@@ -3687,7 +3687,11 @@ fn in_rect(px: i32, py: i32, rect: (i32, i32, i32, i32)) -> bool {
 /// moves a clickable pixel's lane (the first edit trip wrote the whole output on BOTH
 /// transitions and the play lane never regained its click-through —
 /// the one-way ratchet the live session hit: window switching stayed
-/// dead until the player died).
+/// dead until the player died; night-cybergym-10's resync law is the
+/// standing net for the whole class — every loop tick re-derives
+/// these rects from the current state and reasserts them on any
+/// difference, so a lane that ever misses its reapply cannot hold a
+/// stale shape longer than one iteration).
 ///
 /// Since night-masterzen-1 the PLAY mode carries the bubbles' RING
 /// DONUTS instead of nothing: the right-click edit gesture's lane.
@@ -3985,6 +3989,46 @@ impl Scene {
         self.conn
             .flush()
             .map_err(|e| BubbleError::Disconnected(e.to_string()))
+    }
+
+    /// The region resync (night-cybergym-10, the owner's live bug:
+    /// "setelah edit ... kok cursor gue ngak bisa touch anything bro
+    /// tapi bubble gue masih bisa untuk sentuh/click click gitu" —
+    /// the desktop dead while the bubbles answered, the same shape
+    /// as the one-way ratchet the input law's doc already records
+    /// from an earlier live trip). The Wayland input region is a
+    /// property with NO read back: every mode lane must reapply it
+    /// after the state it reads moves, and the one lane that ever
+    /// forgets holds a stale shape on the surface forever — the
+    /// whole-output grab where the play lane's click-through should
+    /// stand, the desktop unreachable while the bubbles (sitting ON
+    /// the overlay) keep working. The heal: every loop tick the
+    /// player's drain calls this, the law's rects re-derive from the
+    /// CURRENT state and compare against what the surface last
+    /// committed — equal means fresh (zero Wayland traffic, zero
+    /// cost, a healthy gesture never disturbed); a difference means
+    /// a lane missed its reapply (or its commit never flushed past
+    /// an idle compositor) and the region reasserts NOW, one flush
+    /// behind it. Returns true when a heal ran — the caller may
+    /// count it; silence is the healthy tick's own answer.
+    ///
+    /// Gated to the live surface: before the first configure the
+    /// canvas has no size and the setup's EMPTY region IS the law
+    /// (the first configure applies the real shape); after a close
+    /// the scene is gone. A failed heal closes the scene the way
+    /// every lane's failure does.
+    pub fn resync_region(&mut self) -> bool {
+        if self.state.closed || !self.state.configured {
+            return false;
+        }
+        if !self.state.region_stale() {
+            return false;
+        }
+        if self.state.apply_input_region().is_err() || self.flush().is_err() {
+            self.state.closed = true;
+            return false;
+        }
+        true
     }
 
     /// Press feedback: the bubble brightens while its key is down
@@ -4510,6 +4554,19 @@ struct SceneState {
     /// below). The flag feeds [`input_rects`]; the player restores
     /// it on the release.
     pass_through: bool,
+    /// The input region the surface last committed, as the pure
+    /// law's own rects (night-cybergym-10, the region resync law's
+    /// baseline). The region is a Wayland PROPERTY with no read
+    /// back: every mode lane mutates the state the law reads and
+    /// must remember to reapply — and a single lane that ever
+    /// forgets leaves the surface holding a stale shape (the live
+    /// session's one-way ratchet, twice: window switching dead
+    /// until the player died, the cursor unable to reach anything
+    /// while the bubbles still answered). The resync lane compares
+    /// the law's rects against this record every loop tick and
+    /// reasserts the region on a difference — a missed apply cannot
+    /// outlive one loop iteration.
+    region_applied: Vec<(i32, i32, i32, i32)>,
     /// The scene's own clock, the cadence window's timebase.
     clock: std::time::Instant,
     /// The black-hole birth's start (night-cybergym-8, the owner's
@@ -5758,19 +5815,20 @@ impl SceneState {
             window_carry: None,
             window_drop: None,
             window_press: None,
+            // The surface ships with the setup's own EMPTY region
+            // (play mode is click-through before the first
+            // configure) — the record starts there, and the first
+            // configure's apply writes the law's real rects over it.
+            region_applied: Vec::new(),
         })
     }
 
-    /// The mode's input region, applied to the surface: play mode is
-    /// the EMPTY region (every click falls through — the owner's
-    /// first law), the edit mode is the bubbles' own boxes while
-    /// nothing is carried (the desktop stays clickable — the owner's
-    /// dynamic law) and the WHOLE output while one is (the carried
-    /// bubble never escapes the cursor). The rects are the pure
-    /// [`input_rects`] law; this half only writes them.
-    fn apply_input_region(&mut self) -> Result<(), BubbleError> {
-        let region = self.compositor.create_region(&self.qh, ());
-        for (x, y, w, h) in input_rects(&RegionInputs {
+    /// The mode's input region rects, read from the CURRENT state —
+    /// the pure [`input_rects`] law over this scene's own inputs.
+    /// One law, three consumers: the apply writes them, the resync
+    /// compares them, the tests pin them.
+    fn current_input_rects(&self) -> Vec<(i32, i32, i32, i32)> {
+        input_rects(&RegionInputs {
             edit_mode: self.edit_mode,
             bubbles: &self.bubbles,
             size: self.style.size,
@@ -5783,12 +5841,38 @@ impl SceneState {
             pass_through: self.pass_through,
             menu_open: self.menu.is_open(),
             console: self.console,
-        }) {
-            region.add(x, y, w, h);
+        })
+    }
+
+    /// The staleness verdict (night-cybergym-10, the region resync
+    /// law's decision half): true when the law's rects for the
+    /// CURRENT state differ from the rects the surface last
+    /// committed — a state lane moved without its reapply, and the
+    /// region must follow. Pure over the record; the loop tick's
+    /// resync rides this verdict.
+    fn region_stale(&self) -> bool {
+        self.current_input_rects() != self.region_applied
+    }
+
+    /// The mode's input region, applied to the surface: play mode is
+    /// the EMPTY region (every click falls through — the owner's
+    /// first law), the edit mode is the bubbles' own boxes while
+    /// nothing is carried (the desktop stays clickable — the owner's
+    /// dynamic law) and the WHOLE output while one is (the carried
+    /// bubble never escapes the cursor). The rects are the pure
+    /// [`input_rects`] law; this half only writes them — and RECORDS
+    /// what it wrote (night-cybergym-10): the resync's baseline, so
+    /// a later tick can tell a fresh region from a stale one.
+    fn apply_input_region(&mut self) -> Result<(), BubbleError> {
+        let rects = self.current_input_rects();
+        let region = self.compositor.create_region(&self.qh, ());
+        for (x, y, w, h) in &rects {
+            region.add(*x, *y, *w, *h);
         }
         self.surface.set_input_region(Some(&region));
         region.destroy();
         self.surface.commit();
+        self.region_applied = rects;
         Ok(())
     }
 
