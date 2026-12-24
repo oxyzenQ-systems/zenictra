@@ -38,7 +38,7 @@
 [global]
 opacity = 0.8
 gradient_start = "#a855f7"
-gradient_end = "#808080"
+gradient_end = "#281838"
 size_px = 48
 # The set-master console's parked place (night-masterzen-3): the
 # console chrome parks here once dragged in the edit mode;

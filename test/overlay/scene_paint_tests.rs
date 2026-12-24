@@ -119,15 +119,16 @@ fn the_gradient_walks_start_to_end() {
         "the top of the gradient is violet"
     );
     let grey_drift = |p: u32| red(p).abs_diff(green(p)) + blue(p).abs_diff(green(p));
-    // The gradient walks toward the grey: the bottom fill pixel's
-    // channel spread collapses toward zero (the fill zone ends at
-    // the ring, so t never quite reaches 1.0 — the drift there is a
-    // fraction of the top's violet spread).
+    // The gradient walks toward the deep slate (night-cybergym-6,
+    // KRYPTON DEEP): the bottom fill pixel's channel spread
+    // collapses (the fill zone ends at the ring, so t never quite
+    // reaches 1.0 — the drift there is a fraction of the top's
+    // violet spread).
     let top_spread = grey_drift(top);
     let bottom_spread = grey_drift(bottom);
     assert!(
         bottom_spread < 60 && bottom_spread < top_spread / 2,
-        "the gradient walks violet to grey (top spread {top_spread}, bottom spread \
+        "the gradient walks violet to the deep slate (top spread {top_spread}, bottom spread \
          {bottom_spread})"
     );
 }

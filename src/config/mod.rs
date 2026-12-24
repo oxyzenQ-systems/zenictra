@@ -127,8 +127,12 @@ pub const MIN_OPACITY: f64 = 0.3;
 /// spec).
 pub const DEFAULT_GRADIENT_START: &str = "#a855f7";
 
-/// The grey, hex (the default gradient end — the owner's spec).
-pub const DEFAULT_GRADIENT_END: &str = "#808080";
+/// The deep slate, hex (the default gradient end — night-cybergym-6,
+/// KRYPTON DEEP, the owner's pick: the brand purple's own hue held at
+/// true dark, the white letter ink riding 16.4:1 over it; the retired
+/// grey #808080 carried the estate's lowest ink contrast, 3.95:1
+/// under the WCAG AA body-text bar).
+pub const DEFAULT_GRADIENT_END: &str = "#281838";
 
 /// The default opacity (the owner's spec: 0.8).
 pub const DEFAULT_OPACITY: f64 = 0.8;

@@ -412,8 +412,11 @@ fn the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_look() {
     // night-masterzen-4, the owner's theme lane: six whole-look
     // presets, each a gradient PAIR — every pair distinct (a theme
     // that repeats another is a row that lies), and the DEFAULT
-    // byte-identical to the shipped constants (a fresh install
-    // paints exactly what it painted before themes existed).
+    // byte-identical to the shipped constants (the pair itself is
+    // night-cybergym-6's KRYPTON DEEP spec, the owner's dark-end
+    // pick — the shipped end moved with the law; the identity law
+    // did not: the default theme IS the constants a fresh install
+    // paints).
     use crate::settings::ZxqTheme;
     let mut seen: Vec<(crate::config::Rgb, crate::config::Rgb)> = Vec::new();
     for theme in ZxqTheme::ALL {
@@ -441,6 +444,71 @@ fn the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_look() {
         assert_eq!(ZxqTheme::parse(theme.as_str()), Ok(theme));
     }
     assert!(ZxqTheme::parse("laser").is_err(), "unknown words refuse");
+}
+
+/// HSL lightness (0.0..=1.0) — the dark-end law's own measure.
+fn hsl_lightness(c: crate::config::Rgb) -> f64 {
+    (u32::from(c.r.max(c.g).max(c.b)) + u32::from(c.r.min(c.g).min(c.b))) as f64 / 510.0
+}
+
+/// WCAG relative-luminance contrast of the white letter ink over a
+/// color — the measure the retired silver end failed (3.95:1).
+fn white_ink_contrast(c: crate::config::Rgb) -> f64 {
+    let channel = |v: u8| {
+        let v = f64::from(v) / 255.0;
+        if v <= 0.04045 {
+            v / 12.92
+        } else {
+            ((v + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    let y = 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
+    1.05 / (y + 0.05)
+}
+
+#[test]
+fn the_dark_end_theme_law_holds() {
+    // night-cybergym-6, KRYPTON DEEP (the owner's pick): every
+    // gradient pair ends at TRUE DARK — never lighter than 25% HSL
+    // lightness — and the white letter ink over that end rides at
+    // least the WCAG AA body-text bar (4.5:1). The audit's measured
+    // defect this retires: the shipped silver end #808080 at 3.95:1,
+    // the lowest of the six themes, under the bar.
+    use crate::settings::ZxqTheme;
+    for theme in ZxqTheme::ALL {
+        let (_, end) = theme.pair();
+        assert!(
+            hsl_lightness(end) <= 0.25,
+            "the {} end must sit at true dark (lightness {:.3})",
+            theme.as_str(),
+            hsl_lightness(end)
+        );
+        assert!(
+            white_ink_contrast(end) >= 4.5,
+            "the white letter ink over the {} end must ride AA ({:.2}:1)",
+            theme.as_str(),
+            white_ink_contrast(end)
+        );
+    }
+}
+
+#[test]
+fn the_spaceship_steel_reads_not_the_mariana_trench() {
+    // night-cybergym-6, KRYPTON DEEP — the confusion pair resolved:
+    // both themes used to walk dark-blue-to-black, one at-a-glance
+    // read. The steel start now clears mariana's trench navy by at
+    // least 25 lightness points — a gap the eye cannot fold (the
+    // landed steel sits 46 points above the trench).
+    use crate::settings::ZxqTheme;
+    let (steel, _) = ZxqTheme::Spaceship.pair();
+    let (trench, _) = ZxqTheme::Mariana.pair();
+    assert!(
+        hsl_lightness(steel) - hsl_lightness(trench) >= 0.25,
+        "the spaceship steel must clear the mariana trench by 25 lightness \
+         points ({:.3} over {:.3})",
+        hsl_lightness(steel),
+        hsl_lightness(trench)
+    );
 }
 
 // =============================================================================

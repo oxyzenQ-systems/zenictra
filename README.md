@@ -503,19 +503,23 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   "total ultimate focus for theme style floating window control
   center") — six whole-look presets, one click each, the gradient
   PAIR every bubble and the console paint applying REALTIME and
-  persisting in `zen.toml`: `spaceship` (the owner's own idea —
-  deck steel #4a6fa5 fading into hull black #141a22, the
-  cold-instrument cockpit), `z-cyber-blade` (the estate's cyber
-  heritage — a cyan blade #00c8ff over near-black #0d1520),
-  `neon-purple` (the shipped brand pair itself, #a855f7 into
-  #808080 — the DEFAULT, so a fresh install keeps its look
-  byte-for-byte), `laser-nanoseconds` (the latency lane's own
-  color — a coherent green beam #2eff7b over dark #0a1a10),
-  `mariana` (the agent's first design — deep-ocean steel #0e3a5f
-  into trench black #030a10, the ledger's own depth rule), and
-  `terminal-amber` (the agent's second design — the CRT phosphor
-  #ffb454 over dark housing #231708, the consoles this one comes
-  from). The theme's end also rides the BOOT law: the picked
+  persisting in `zenictra.toml`: `spaceship` (the owner's own idea —
+  deck steel #8fa9c9 fading into hull black #141a22, the
+  cold-instrument cockpit; the steel brightened at night-cybergym-6
+  so it can never read as mariana's trench), `z-cyber-blade` (the
+  estate's cyber heritage — a cyan blade #00c8ff over near-black
+  #0d1520), `neon-purple` (the shipped brand pair itself, #a855f7
+  into #281838 — the DEFAULT, so a fresh install keeps its look
+  byte-for-byte; the end is night-cybergym-6's KRYPTON DEEP slate,
+  the brand hue held at true dark), `laser-nanoseconds` (the
+  latency lane's own color — a coherent green beam #2eff7b over
+  the dark housing #04120a), `mariana` (the agent's first design —
+  deep-ocean steel #0e3a5f into trench black #030a10, the ledger's
+  own depth rule), and `terminal-amber` (the agent's second
+  design — the CRT phosphor #ffb454 over dark housing #231708, the
+  consoles this one comes from). Every pair rides the dark-end
+  law (night-cybergym-6: no end lighter than 25% lightness, the
+  letter ink always in contrast). The theme's end also rides the BOOT law: the picked
   theme's pair wins over the config's legacy `[global]` end, the
   color lane's start refinement layered on top. The window's own
   panel stays PURE BLACK whatever the theme (the owner's law: the

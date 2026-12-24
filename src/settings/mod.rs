@@ -242,7 +242,10 @@ pub enum ZxqTheme {
     ZCyberBlade,
     /// The shipped brand pair, named (night-masterzen-4's default):
     /// the purple the estate has always painted, walking into the
-    /// neutral grey — a fresh install keeps its look byte-for-byte.
+    /// KRYPTON DEEP slate (night-cybergym-6, the owner's dark-end
+    /// pick — the brand hue held at true dark, the white letter ink
+    /// riding 16.4:1 where the retired silver rode 3.95:1) — a fresh
+    /// install keeps its look byte-for-byte.
     #[default]
     NeonPurple,
     /// The latency lane's own color (the nanosecond heritage): a
@@ -290,17 +293,33 @@ impl ZxqTheme {
     /// The theme's gradient pair — the (start, end) every bubble's
     /// fill walks. Pure, pinned by the settings tests (each theme
     /// distinct, the default byte-identical to the shipped pair).
+    ///
+    /// night-cybergym-6, KRYPTON DEEP (the owner's pick): the
+    /// dark-end theme law — every pair ends at TRUE DARK, never
+    /// lighter than 25% HSL lightness, so the white letter ink
+    /// always rides contrast (the audit measured the retired
+    /// silver end at 3.95:1, the lowest of the six, under the
+    /// WCAG AA body-text bar; the law is pinned beside these
+    /// constants in the settings tests).
     pub fn pair(self) -> (crate::config::Rgb, crate::config::Rgb) {
         use crate::config::Rgb;
         let hex = |text: &str| Rgb::parse(text).expect("the built-in theme pair");
         match self {
-            ZxqTheme::Spaceship => (hex("#4a6fa5"), hex("#141a22")),
+            // The confusion pair resolved (night-cybergym-6): the
+            // steel start brightened past the muted mid blue — a
+            // 46-point lightness gap over mariana's trench navy,
+            // where the two blue-to-black walks used to read as one.
+            ZxqTheme::Spaceship => (hex("#8fa9c9"), hex("#141a22")),
             ZxqTheme::ZCyberBlade => (hex("#00c8ff"), hex("#0d1520")),
             // The default: the shipped constants themselves, so a
-            // fresh install paints exactly what it painted before
-            // themes existed (the config's own DEFAULT pair).
-            ZxqTheme::NeonPurple => (hex("#a855f7"), hex("#808080")),
-            ZxqTheme::LaserNanoseconds => (hex("#2eff7b"), hex("#0a1a10")),
+            // fresh install paints exactly the config's own DEFAULT
+            // pair — the brand purple start kept byte-for-byte, the
+            // end the KRYPTON DEEP slate (hue 270 against the
+            // start's 270.7: the brand held at true dark).
+            ZxqTheme::NeonPurple => (hex("#a855f7"), hex("#281838")),
+            // The dark housing the name always promised (the
+            // retired end held the green too bright at the bottom).
+            ZxqTheme::LaserNanoseconds => (hex("#2eff7b"), hex("#04120a")),
             ZxqTheme::Mariana => (hex("#0e3a5f"), hex("#030a10")),
             ZxqTheme::TerminalAmber => (hex("#ffb454"), hex("#231708")),
         }

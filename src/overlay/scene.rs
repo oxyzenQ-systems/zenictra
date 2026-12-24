@@ -4680,10 +4680,10 @@ impl SceneState {
         // ZXQ-77): the shape, size, opacity, and the active color ride
         // the settings store; the gradient's END is the THEME's own
         // (night-masterzen-4: the whole-look pair wins at boot — the
-        // default theme's pair IS the shipped constants, so a fresh
-        // install paints exactly what it always painted; a picked
-        // theme's end rides every boot after, the color lane's start
-        // refinement layered on top).
+        // default theme's pair IS the shipped constants, the
+        // night-cybergym-6 KRYPTON DEEP pair a fresh install paints;
+        // a picked theme's end rides every boot after, the color
+        // lane's start refinement layered on top).
         let style = SceneStyle {
             shape: settings.style,
             gradient_start: settings.color,
@@ -5921,8 +5921,9 @@ pub(crate) mod testkit {
     use super::*;
     use crate::config::{Bubble, Rgb};
 
-    /// The default look: the brand purple fading to grey, 80%
-    /// opacity, 48 px bubbles.
+    /// The default look: the brand purple fading into the KRYPTON
+    /// DEEP slate (night-cybergym-6, the owner's dark-end pick —
+    /// the default theme's own pair), 80% opacity, 48 px bubbles.
     pub(crate) fn style() -> SceneStyle {
         SceneStyle {
             shape: crate::settings::ZxqStyle::Circle,
@@ -5932,9 +5933,9 @@ pub(crate) mod testkit {
                 b: 0xf7,
             },
             gradient_end: Rgb {
-                r: 0x80,
-                g: 0x80,
-                b: 0x80,
+                r: 0x28,
+                g: 0x18,
+                b: 0x38,
             },
             opacity: 0.8,
             size: 48,
