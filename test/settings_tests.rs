@@ -114,6 +114,12 @@ fn the_round_trip_carries_the_hash() {
                 y: 220,
                 inject: BubbleInject::Pointer,
             }],
+            // night-cybergym-11: the advanced look lanes ride the
+            // round trip with the layout.
+            theme: Some(crate::settings::AdcTheme::Mariana),
+            style: Some(crate::settings::AdcStyle::Cut),
+            engine: Some(AdcEngine::LowLatency),
+            opening: Some(crate::settings::AdcOpening::ZenithBreath),
         }],
         canvases: vec![crate::settings::DEFAULT_CANVAS, (2560, 1600)],
         canvas: (2560, 1600),
@@ -296,6 +302,10 @@ fn the_bands_refuse_outside_values() {
         .map(|i| Session {
             name: format!("s{i}"),
             layout: vec![],
+            theme: None,
+            style: None,
+            engine: None,
+            opening: None,
         })
         .collect();
     assert!(matches!(s.validate(), Err(SettingsError::Validate(_))));
@@ -844,4 +854,62 @@ fn every_landing_line_ends_in_the_world_stands() {
         "the birth landed — the world stands",
         "the birth keeps its historical line byte-identical"
     );
+}
+
+#[test]
+fn a_legacy_session_loads_with_its_look_lanes_as_none() {
+    // night-cybergym-11, the honest migration: a session saved
+    // before the advanced lanes carries no theme, no style, no
+    // engine, no opening — the file keeps loading (the owner's old
+    // files keep running), and the Nones name the lanes a load
+    // keeps as the live values. The next save writes the lanes.
+    let sealed = unified_toml(&Config::default_config(), &Settings::default());
+    let (body, _) = sealed.rsplit_once("hash-sha256 = ").expect("the seal line");
+    let legacy = format!(
+        "{}\n[[sessions]]\nname = \"chess\"\nlayout = \"a 518 1006 pointer\"\n",
+        body
+    );
+    let text = format!(
+        "{}hash-sha256 = \"{}\"\n",
+        legacy,
+        hex32(&sha256(legacy.as_bytes()))
+    );
+    let parsed =
+        Settings::parse(&text, Path::new("/tmp/zen.toml")).expect("the legacy session loads");
+    let session = &parsed.sessions[0];
+    assert_eq!(session.name, "chess");
+    assert_eq!(session.layout.len(), 1);
+    assert_eq!(
+        session.theme, None,
+        "no theme lane: keep the live value on load"
+    );
+    assert_eq!(
+        session.style, None,
+        "no style lane: keep the live value on load"
+    );
+    assert_eq!(
+        session.engine, None,
+        "no engine lane: keep the live value on load"
+    );
+    assert_eq!(
+        session.opening, None,
+        "no opening lane: keep the live value on load"
+    );
+    // The next save writes the lanes the estate wears.
+    let mut grown = parsed.clone();
+    grown.sessions[0].theme = Some(crate::settings::AdcTheme::Mariana);
+    grown.sessions[0].style = Some(crate::settings::AdcStyle::Orion);
+    grown.sessions[0].engine = Some(AdcEngine::Balance);
+    grown.sessions[0].opening = Some(crate::settings::AdcOpening::ConstellationLink);
+    let text = grown.to_toml();
+    // The lanes ride the file in the session's own block (the
+    // [zxq] body carries its own theme/style/engine/opening lines —
+    // these are the SESSION's, beside its layout).
+    assert!(
+        text.contains("layout = \"a 518 1006 pointer\"\ntheme = \"mariana\"\n"),
+        "the session's own lanes ride its block: {text}"
+    );
+    let back =
+        Settings::parse(&text, Path::new("/tmp/zen.toml")).expect("the grown session round trips");
+    assert_eq!(back.sessions[0], grown.sessions[0]);
 }

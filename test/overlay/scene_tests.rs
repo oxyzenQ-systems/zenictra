@@ -1465,6 +1465,10 @@ fn the_commit_law_judges_the_owners_own_examples() {
         .map(|i| crate::settings::Session {
             name: format!("setup {i}"),
             layout: vec![],
+            theme: None,
+            style: None,
+            engine: None,
+            opening: None,
         })
         .collect();
     match entry_commit(EntryKind::Name, "my cod setup", &[], &ten) {

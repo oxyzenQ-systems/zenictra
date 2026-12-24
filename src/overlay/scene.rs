@@ -5569,6 +5569,11 @@ impl SceneState {
             // browser's click rode — the bubbles swap live, the
             // selection and carries clear, the player's config write
             // follows) and the name becomes the active one.
+            // night-cybergym-11, the advanced look lanes: a session
+            // that carries the theme, the style, the engine, or the
+            // opening applies them REALTIME — the same laws their
+            // own rows ride (the tuning law); a LEGACY session
+            // (None lanes) keeps the live values, nothing forced.
             SheetAction::LoadSession(name) => {
                 if let Some(session) = self
                     .settings
@@ -5577,6 +5582,25 @@ impl SceneState {
                     .find(|s| s.name == name)
                     .cloned()
                 {
+                    if let Some(theme) = session.theme {
+                        let (start, end) = theme.pair();
+                        self.settings.theme = theme;
+                        self.settings.color = start;
+                        self.style.gradient_start = start;
+                        self.style.gradient_end = end;
+                    }
+                    if let Some(style) = session.style {
+                        self.settings.style = style;
+                        self.style.shape = style;
+                    }
+                    if let Some(engine) = session.engine {
+                        self.settings.engine = engine;
+                        crate::inject::set_spin_tail_ns(engine.spin_us() * 1_000);
+                    }
+                    if let Some(opening) = session.opening {
+                        self.settings.opening = opening;
+                        self.ambient_reset();
+                    }
                     self.bubbles = session.layout;
                     self.selected = None;
                     self.carry = None;
@@ -5788,18 +5812,39 @@ impl SceneState {
             }
             CommitVerdict::SaveSession { name } => {
                 // The saved layout is the LIVE one (the bubbles as
-                // they stand — the whole point of the save); a
-                // same-named session re-saves in place, and the
-                // saved name becomes the ACTIVE one (the [active]
-                // mark follows it).
+                // they stand — the whole point of the save); the
+                // ADVANCED look lanes ride with it
+                // (night-cybergym-11, the owner's ask: "fungsi
+                // save/loads session itu punya ability advanced
+                // bisa save config theme, style, scheduler engine,
+                // opening theme, end to end") — the theme, the
+                // style, the engine, and the opening the estate
+                // wears at the save. A same-named session re-saves
+                // in place, and the saved name becomes the ACTIVE
+                // one (the [active] mark follows it).
                 let layout = self.bubbles.clone();
+                let look = (
+                    Some(self.settings.theme),
+                    Some(self.settings.style),
+                    Some(self.settings.engine),
+                    Some(self.settings.opening),
+                );
                 self.active_session = Some(name.clone());
                 if let Some(existing) = self.settings.sessions.iter_mut().find(|s| s.name == name) {
                     existing.layout = layout;
+                    existing.theme = look.0;
+                    existing.style = look.1;
+                    existing.engine = look.2;
+                    existing.opening = look.3;
                 } else {
-                    self.settings
-                        .sessions
-                        .push(crate::settings::Session { name, layout });
+                    self.settings.sessions.push(crate::settings::Session {
+                        name,
+                        layout,
+                        theme: look.0,
+                        style: look.1,
+                        engine: look.2,
+                        opening: look.3,
+                    });
                 }
                 self.adc_dirty = true;
                 // The strip's clean commit returns to the window: a

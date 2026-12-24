@@ -555,17 +555,32 @@ impl AdcEngine {
 }
 
 /// One named edit session: a saved bubble layout under a name the
-/// owner gives it ("my pubg setup 1"). The layout serializes in the
-/// compact grammar `key x y inject` per bubble, `;`-separated —
-/// the same facts zenictra.toml's [[bubbles]] rows carry, one line.
+/// owner gives it ("my pubg setup 1"), plus the ADVANCED look
+/// lanes night-cybergym-11 asked the save to carry end to end —
+/// the theme, the style, the scheduler engine, and the opening
+/// cinematic. The layout serializes in the compact grammar
+/// `key x y inject` per bubble, `;`-separated — the same facts
+/// zenictra.toml's [[bubbles]] rows carry, one line.
 /// (night-cybergym-3) The retired mode word left the grammar; the
-/// parser still accepts the old 4- and 5-field shapes below.
+/// parser still accepts the old 4- and 5-field shapes below. The
+/// look lanes are Option: a LEGACY session (saved before the
+/// advanced lanes) carries None on each — loading it keeps the
+/// live values, the honest migration (the owner's old files keep
+/// running).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Session {
     /// The owner-given name, 1..=24 chars.
     pub name: String,
     /// The saved layout (0..=50 bubbles, the 50-key law).
     pub layout: Vec<Bubble>,
+    /// The saved whole-look theme (None on a legacy session).
+    pub theme: Option<AdcTheme>,
+    /// The saved shape (None on a legacy session).
+    pub style: Option<AdcStyle>,
+    /// The saved scheduler engine (None on a legacy session).
+    pub engine: Option<AdcEngine>,
+    /// The saved opening cinematic (None on a legacy session).
+    pub opening: Option<AdcOpening>,
 }
 
 impl Session {
@@ -1003,8 +1018,7 @@ impl Settings {
         let mut canvases: Vec<(u32, u32)> = Vec::new();
         let mut canvas: Option<(u32, u32)> = None;
         let mut section = Section::None;
-        let mut pending_name: Option<String> = None;
-        let mut pending_layout: Option<Vec<Bubble>> = None;
+        let mut pending = PendingSession::default();
 
         for (index, raw) in text.lines().enumerate() {
             let line_no = index + 1;
@@ -1016,12 +1030,7 @@ impl Settings {
                 let name = rest
                     .strip_suffix("]]")
                     .ok_or_else(|| err(line_no, "an unterminated table header (missing ]])"))?;
-                close_pending_session(
-                    &mut pending_name,
-                    &mut pending_layout,
-                    &mut sessions,
-                    line_no,
-                )?;
+                close_pending_session(&mut pending, &mut sessions, line_no)?;
                 section = match name.trim() {
                     "colors" => Section::Color,
                     "sessions" => Section::Session,
@@ -1042,12 +1051,7 @@ impl Settings {
                 continue;
             }
             if let Some(name) = line.strip_prefix('[').and_then(|r| r.strip_suffix(']')) {
-                close_pending_session(
-                    &mut pending_name,
-                    &mut pending_layout,
-                    &mut sessions,
-                    line_no,
-                )?;
+                close_pending_session(&mut pending, &mut sessions, line_no)?;
                 section = match name.trim() {
                     "zxq" => Section::Adc,
                     // The bubble lane's table (night-cybergym-3, the
@@ -1132,17 +1136,32 @@ impl Settings {
                 }
                 Section::Session => match key.as_str() {
                     "name" => {
-                        close_pending_session(
-                            &mut pending_name,
-                            &mut pending_layout,
-                            &mut sessions,
-                            line_no,
-                        )?;
-                        pending_name = Some(value);
+                        close_pending_session(&mut pending, &mut sessions, line_no)?;
+                        pending.name = Some(value);
                     }
                     "layout" => {
-                        pending_layout =
+                        pending.layout =
                             Some(Session::parse_layout(&value).map_err(|e| err(line_no, &e))?);
+                    }
+                    // The advanced look lanes (night-cybergym-11): a
+                    // session saves the theme, the style, the engine,
+                    // and the opening end to end — a legacy block
+                    // without them simply keeps its Nones.
+                    "theme" => {
+                        pending.theme =
+                            Some(AdcTheme::parse(&value).map_err(|e| err(line_no, &e))?);
+                    }
+                    "style" => {
+                        pending.style =
+                            Some(AdcStyle::parse(&value).map_err(|e| err(line_no, &e))?);
+                    }
+                    "engine" => {
+                        pending.engine =
+                            Some(AdcEngine::parse(&value).map_err(|e| err(line_no, &e))?);
+                    }
+                    "opening" => {
+                        pending.opening =
+                            Some(AdcOpening::parse(&value).map_err(|e| err(line_no, &e))?);
                     }
                     other => {
                         return Err(err(
@@ -1153,12 +1172,7 @@ impl Settings {
                 },
             }
         }
-        close_pending_session(
-            &mut pending_name,
-            &mut pending_layout,
-            &mut sessions,
-            usize::MAX,
-        )?;
+        close_pending_session(&mut pending, &mut sessions, usize::MAX)?;
         Ok(Settings {
             style: style.unwrap_or_default(),
             size_px: size_px.unwrap_or(48),
@@ -1286,6 +1300,22 @@ impl Settings {
                 "layout = \"{}\"\n",
                 Session::layout_to_string(&session.layout)
             ));
+            // The advanced look lanes (night-cybergym-11): the
+            // end-to-end session — theme, style, engine, opening —
+            // written only where the session carries one (a legacy
+            // session stays lean, loading with its Nones).
+            if let Some(theme) = session.theme {
+                out.push_str(&format!("theme = \"{}\"\n", theme.as_str()));
+            }
+            if let Some(style) = session.style {
+                out.push_str(&format!("style = \"{}\"\n", style.as_str()));
+            }
+            if let Some(engine) = session.engine {
+                out.push_str(&format!("engine = \"{}\"\n", engine.as_str()));
+            }
+            if let Some(opening) = session.opening {
+                out.push_str(&format!("opening = \"{}\"\n", opening.as_str()));
+            }
         }
         out
     }
@@ -1547,23 +1577,41 @@ fn set_mode(path: &Path, mode: u32) {
 /// Close the pending [[sessions]] entry (both name and layout are
 /// required — half a session is an honest mistake, refused).
 fn close_pending_session(
-    pending_name: &mut Option<String>,
-    pending_layout: &mut Option<Vec<Bubble>>,
+    pending: &mut PendingSession,
     sessions: &mut Vec<Session>,
     line: usize,
 ) -> Result<(), SettingsError> {
-    let Some(name) = pending_name.take() else {
-        *pending_layout = None;
+    let Some(name) = pending.name.take() else {
+        *pending = PendingSession::default();
         return Ok(());
     };
-    let Some(layout) = pending_layout.take() else {
+    let Some(layout) = pending.layout.take() else {
         return Err(err(
             line,
             &format!("session {name:?} carries no layout — both `name` and `layout` are required"),
         ));
     };
-    sessions.push(Session { name, layout });
+    sessions.push(Session {
+        name,
+        layout,
+        theme: pending.theme.take(),
+        style: pending.style.take(),
+        engine: pending.engine.take(),
+        opening: pending.opening.take(),
+    });
     Ok(())
+}
+
+/// A session's parse accumulator — the pending lanes the
+/// `[[sessions]]` block feeds before the next header closes it.
+#[derive(Default)]
+struct PendingSession {
+    name: Option<String>,
+    layout: Option<Vec<Bubble>>,
+    theme: Option<AdcTheme>,
+    style: Option<AdcStyle>,
+    engine: Option<AdcEngine>,
+    opening: Option<AdcOpening>,
 }
 
 /// `key = "value"` / `key = value` splitter (no escapes — the values
