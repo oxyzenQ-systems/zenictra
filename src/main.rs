@@ -44,6 +44,10 @@
 //!   and the eBPF-supercharger engine answer ONE name:
 //!   oxyzenQ-77ADC — the file grammar stays `[zxq]` (frozen, the
 //!   seal's own byte-compatibility law).
+//! - [`update`] — the `--check-update` lane (night-cybergym-8, the
+//!   zyntralium reference contract): the one network surface — a
+//!   curl round-trip to the GitHub releases API with the hourly
+//!   per-user cooldown, the root refusal, and the sanitized tag.
 //!
 //! The eBPF crate under ebpf/ compiles two of these modules
 //! (`ebpf::args`, `ebpf::filter`) via `#[path]` — the single-source
@@ -97,6 +101,8 @@ mod output;
 mod overlay;
 #[allow(dead_code)]
 mod settings;
+#[allow(dead_code)]
+mod update;
 
 use crate::cli::Commands;
 use clap::Parser as _;
@@ -130,10 +136,26 @@ fn main() {
 
     // The single-tier help surface (night-masterzen-1): `-h`/`--help`
     // and the bare invocation print the SAME curated reference — one
-    // help authority, no clap auto-dump, no second help wall.
+    // help authority, no clap auto-dump, no second help wall. Help
+    // outranks the update check (a question outranks a fetch).
     if cli.help {
         crate::commands::help::print_reference();
         std::process::exit(0);
+    }
+
+    // --check-update (night-cybergym-8, the zyntralium reference
+    // contract): the one network surface the CLI carries. Exit 0 for
+    // every verdict including the disclosed throttle; the honest
+    // failures (no curl, DNS, timeout, a bad response) exit 1 through
+    // the error lane.
+    if cli.check_update {
+        match update::check_update(crate::info::build::VERSION) {
+            Ok(()) => std::process::exit(0),
+            Err(e) => {
+                crate::output::error(&e);
+                std::process::exit(1);
+            }
+        }
     }
 
     let code = match cli.command {

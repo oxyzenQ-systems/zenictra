@@ -133,6 +133,11 @@ pub(crate) fn render_reference(color: bool) -> String {
     push("      signature, verified layer by layer (exit 1 on tamper".into());
     push("      or an unsigned commit).".into());
     push(String::new());
+    push(grey("  zenictra --check-update"));
+    push("      Check the latest upstream GitHub release (15 s fetch,".into());
+    push("      one per hour; never sudo — exit 0 on every verdict,".into());
+    push("      including the throttle).".into());
+    push(String::new());
 
     push(brand("Set up:"));
     push(String::new());
@@ -161,6 +166,7 @@ pub(crate) fn render_reference(color: bool) -> String {
             "Print complete version and build information",
         ),
         ("-h, --help", "Print this reference"),
+        ("--check-update", "Check the latest upstream GitHub release"),
     ] {
         let pad = 16usize.saturating_sub(spelling.len()).max(1);
         push(format!("  {}{}{}", grey(spelling), " ".repeat(pad), desc));

@@ -220,6 +220,19 @@ pub struct Cli {
     /// With a subcommand: run that subcommand.
     #[command(subcommand)]
     pub command: Option<Commands>,
+
+    /// Check the latest upstream GitHub release.
+    ///
+    /// night-cybergym-8 (the zyntralium reference contract): a
+    /// plain curl round-trip to the GitHub releases API — 15 s cap,
+    /// an hourly per-user cooldown (the agent-swarm bound), and a
+    /// root refusal (a privileged network fetch buys nothing).
+    /// The release tag is sanitized before it reaches the terminal
+    /// (the terminal-injection contract). Exit 0 for every verdict
+    /// INCLUDING the disclosed throttle; exit 1 only for the
+    /// honest failures (no curl, DNS, timeout, a bad response).
+    #[arg(long = "check-update", global = false)]
+    pub check_update: bool,
 }
 
 #[derive(Subcommand)]
