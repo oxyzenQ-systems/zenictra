@@ -1883,14 +1883,19 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
     // The scroll indicator (night-cybergym-7, the owner's ask:
     // "untuk indicator agar ini bisa discroll harusnya kasih line
     // di posisi border kanan bro ya bentuknya sama kayak garis di
-    // bawah center itu yang bisa di scroll ke bawah"): a dashed
-    // line riding the right border's inside edge — the dashes
-    // language the rule under the banner speaks, stood upright.
-    // The THUMB: its length is the viewport's own share of the
-    // content, its place the scroll's own fraction of the travel —
-    // the eye reads how deep the estate runs and where the row
-    // stands. Nothing paints while the content fits (a full bar
-    // on an unscrollable window is a lie).
+    // bawah center itu yang bisa di scroll ke bawah"): the thumb
+    // riding the right border's inside edge. night-cybergym-9, the
+    // owner's revision: "dots indicator scroll di border right itu
+    // jangan pakai dots bro pakai yang stylenya sama seperti di
+    // border bottom yang untuk resize height bro" — the dashed
+    // segments (6 px blobs parted by 4 px gaps, the eye read them
+    // as dots) retire for ONE SMOOTH bar: the height-resize
+    // handle's own craft stood upright, the same rounded solid the
+    // bottom edge speaks. The THUMB: its length is the viewport's
+    // own share of the content, its place the scroll's own
+    // fraction of the travel — the eye reads how deep the estate
+    // runs and where the row stands. Nothing paints while the
+    // content fits (a full bar on an unscrollable window is a lie).
     {
         let max = window_scroll_max(view, width, height);
         if max > 0 {
@@ -1906,23 +1911,20 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
             let mut bar_style = *style;
             bar_style.gradient_start = WINDOW_BORDER_GREY;
             bar_style.gradient_end = WINDOW_BORDER_GREY;
-            // The dashes: 6 px segments parted by 4 px gaps — the
-            // rule line's own rhythm, upright.
-            let mut seg_y = thumb_y;
-            while seg_y + 6 <= thumb_y + thumb_h {
-                paint_word_box(
-                    pixels,
-                    width,
-                    height,
-                    (sx, seg_y, 4, 6),
-                    "",
-                    1,
-                    style.opacity,
-                    &bar_style,
-                    2.0,
-                );
-                seg_y += 10;
-            }
+            // The smooth thumb: one bar, 4 px wide, the thumb's
+            // whole length, radius 2 — the resize handle's own
+            // rounded craft, upright.
+            paint_word_box(
+                pixels,
+                width,
+                height,
+                (sx, thumb_y, 4, thumb_h),
+                "",
+                1,
+                style.opacity,
+                &bar_style,
+                2.0,
+            );
         }
     }
     // The height-resize handle (night-cybergym-5, the owner's

@@ -1358,12 +1358,16 @@ fn the_scroll_indicator_rides_the_right_border() {
     // The owner's ask, verbatim: "untuk indicator agar ini bisa
     // discroll harusnya kasih line di posisi border kanan bro ya
     // bentuknya sama kayak garis di bawah center itu yang bisa di
-    // scroll ke bawah" — a dashed line at the right border, the
-    // dashes language the rule under the banner speaks, stood
-    // upright. The thumb: the viewport's own share of the content,
-    // at the scroll's own place — its ink sits LOWER at the
-    // ceiling than at scroll zero, and NOTHING paints while the
-    // content fits (a bar on an unscrollable window is a lie).
+    // scroll ke bawah" — the thumb at the right border, and since
+    // night-cybergym-9 SMOOTH: "dots indicator scroll di border
+    // right itu jangan pakai dots bro pakai yang stylenya sama
+    // seperti di border bottom yang untuk resize height bro" — the
+    // height-resize handle's own rounded craft stood upright, one
+    // continuous bar, never the dotted segments the eye misread.
+    // The thumb: the viewport's own share of the content, at the
+    // scroll's own place — its ink sits LOWER at the ceiling than
+    // at scroll zero, and NOTHING paints while the content fits (a
+    // bar on an unscrollable window is a lie).
     let (w, h) = (1920, 1200);
     let s = style();
     let view = window_view();
@@ -1380,8 +1384,8 @@ fn the_scroll_indicator_rides_the_right_border() {
             .filter(|&py| (col.0..col.1).any(|x| pixels[(py * w + x) as usize] == grey))
             .collect::<Vec<i32>>()
     };
-    // Scroll zero: the thumb paints, in dashes (gaps between the
-    // segments — the rule line's own rhythm).
+    // Scroll zero: the thumb paints, SMOOTH (one continuous run —
+    // a gap between two inked rows would be the retired dots).
     let mut pixels0 = vec![0xFF_00_00_00u32; (w * h) as usize];
     let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
     chrome.window_origin = (px, py);
@@ -1395,8 +1399,15 @@ fn the_scroll_indicator_rides_the_right_border() {
         rows0.len() < (viewport_bottom - viewport_top) as usize,
         "the thumb is a share, never the whole track"
     );
-    // The ceiling: the thumb rides lower — the deepest segment's
-    // row moves down with the scroll.
+    for pair in rows0.windows(2) {
+        assert_eq!(
+            pair[1] - pair[0],
+            1,
+            "the thumb is one smooth bar (rows {pair:?} gapped — the dots came back)"
+        );
+    }
+    // The ceiling: the thumb rides lower — the bar's deepest row
+    // moves down with the scroll.
     let mut pixels_max = vec![0xFF_00_00_00u32; (w * h) as usize];
     let mut chrome_max = chrome_window(view.clone(), console_home(w, s.size));
     chrome_max.window_origin = (px, py);

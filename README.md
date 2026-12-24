@@ -494,9 +494,13 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   press-drag on the panel's body — the touch-scroll law, the
   content clamped to its own height, every content change
   re-measured; night-cybergym-7 adds the owner's scroll
-  indicator: a dashed line riding the right border's inside
-  edge — the dashes language the rule under the banner speaks,
-  stood upright — its thumb the viewport's own share of the
+  indicator: a thumb riding the right border's inside edge —
+  night-cybergym-9 retires the dashed segments for ONE SMOOTH
+  bar, the height-resize handle's own rounded craft stood
+  upright ("dots indicator scroll di border right itu jangan
+  pakai dots bro pakai yang stylenya sama seperti di border
+  bottom yang untuk resize height bro") — its length the
+  viewport's own share of the
   content at the scroll's own place, nothing painting while the
   content fits; an unmoved body
   press or a click outside is SWALLOWED — night-cybergym-5, the
