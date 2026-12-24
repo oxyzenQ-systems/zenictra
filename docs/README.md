@@ -60,6 +60,19 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-cybergym-11.md](audit-night-cybergym-11.md)
+  — the opening cinematic's five doors (event-horizon-hover the
+  default, the birth one among them, the landing banner the
+  opening's own words), the four premium paint-only ambient modes,
+  the theme-unified exit verbs (the red/yellow tone lane retired),
+  the opening's sheet row below the canvas presets, and the
+  session's own look lanes (theme, style, engine, opening, end to
+  end). Before it:
+  [audit-night-cybergym-10.md](audit-night-cybergym-10.md)
+  — the plain footer (the stale dash retired), the close gap, the
+  region resync (the danger-critical cursor bug answered with the
+  standing compare-and-heal net), and the verbose banner's
+  identity facts. Before it:
   [audit-night-cybergym-9.md](audit-night-cybergym-9.md)
   — the set-master craft pass: the plain header (the two Q
   retired, the drag law untouched), the smooth thumb (the dotted

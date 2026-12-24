@@ -403,16 +403,45 @@ compositor/layer-shell versions, and the eBPF tap's live pinned
 entries — every fact the filesystem or the bound session actually
 holds, a missing entry never named).
 
-The welcome is the **black-hole birth** (night-cybergym-8, the
-owner's vision): a point appears at the canvas's center, grows,
-blinks three times, then collapses — the implosion-fade with the
-expanding shock ring, an ending never a destruction — and the
-bubbles emerge from the collapse's point, drifting each to its home
-with an eased, slow settle. The sequence is paint-only: the input
-region, the gate's touch centers, and every hit-test ride the home
-positions from the first frame, and any input (a click, a gate key,
-the edit gesture) skips the welcome at once — the birth is a
-greeting, never a wait the muscle memory pays for.
+The welcome is the **opening cinematic** (night-cybergym-11, the
+owner's five doors): the world answers ONE animation identity the
+`[zxq]` sheet's `opening` key names, picked on the sheet's own row
+below the canvas presets — a click is the save (the ambient
+modes also go live on the spot; the reload stays the owner's own
+verb). The DEFAULT is **event-horizon-hover** (the owner's law:
+"by default zenictra pakai opening cinematic even-horizon hover")
+— the sparse deterministic dust field under the world, bending
+toward the ring the pointer approaches (gravitational lensing,
+at most 3 px) while the ring itself leans 1-2 px toward the
+pointer: gravity that reads, never a trap (the anti-tornado law
+— the mode is PAINT-ONLY, the input region and every hit-test
+riding the home geometry). The other doors: **blackhole-birth**
+(night-cybergym-8, the heritage): a point appears at the canvas's
+center, grows, blinks three times, then collapses — the implosion-
+fade with the expanding shock ring, an ending never a destruction
+— and the bubbles emerge from the collapse's point, drifting each
+to its home with an eased, slow settle. The sequence is paint-only:
+the input region, the gate's touch centers, and every hit-test
+ride the home positions from the first frame, and any input (a
+click, a gate key, the edit gesture) skips the welcome at once —
+the birth is a greeting, never a wait the muscle memory pays for.
+**accretion-trail** — the thin theme-colored motes that follow the
+pointer, easing out over ~600 ms with a widening orbital drift,
+the premium cursor lane; **constellation-link** — the set-master
+window's own reveal: thin threads drawing themselves from the
+console [Q] to the frame's four corners with exponential easing,
+then dissolving into the grey rim, one bounded ~1 s sequence per
+window open; and **zenith-breath** — the idle breathing: every
+ring ±1 px sinusoidal with per-bubble phase (never synchronized,
+like living matter), ±2 percent brightness, input pausing the
+loop (the owner's skip law) until ~1.2 s of quiet returns. The
+pointer-driven modes live wherever Wayland delivers the pointer
+— the overlay's input estate (the rings, the console, and the
+whole output while a menu stands open), the Wayland law itself;
+the breathing needs no pointer at all. The landing banner is the
+OPENING's own words (the birth's historical line kept byte-
+identical, every ambient mode naming itself), all ending in
+"the world stands" — the batteries' stable marker.
 
 Every text surface — the bubbles' letters, the set-master window,
 the entry strips, the [Q] console — rides **oxyzenQ-systems znQ**
@@ -501,7 +530,14 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   retires the dash rule between the verbs and the version row —
   "ada stale '-' di bawah button turn-off-zenictra" — the
   footer is the two verbs and the version, nothing between, its
-  row gone with it) — and the sections SCROLLING between them (the wheel, or a
+  row gone with it; night-cybergym-11 retires the engraved
+  tone lane with it — "button closed dan turn-off-zenictra
+  sekarang stylenya harus sama seperti theme, jadi remove bro
+  style red dan yellow itu karena menurut gue ngak
+  sinkron/inkonsistensi" — both exit verbs paint the THEME
+  gradient like every other row, the tone lane deleted whole,
+  only the edit form's refusal blink keeping its own red/yellow
+  pair, a field's verdict color, never a button style) — and the sections SCROLLING between them (the wheel, or a
   press-drag on the panel's body — the touch-scroll law, the
   content clamped to its own height, every content change
   re-measured; night-cybergym-7 adds the owner's scroll
@@ -629,7 +665,11 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   `del-custom` cells are retired — zenictra is dynamic and aware of
   the OS's own condition, the coordinate limit is the kernel's, not
   zenictra's, and the preset table is curated by hand in the file
-  while zenictra is off — a rare change needs no button),
+  while zenictra is off — a rare change needs no button), the
+  opening-cinematic row below the presets (night-cybergym-11, the
+  owner's placement: "untuk opening-cinematic ini taruh dibawah
+  button canvas-screen-autodetect") — the five doors, the saved
+  one wearing `[active]`, a click the save,
   `close` (the panel folds, the setup untouched), and
   `turn-off-zenictra` (the overlay leaves the desktop through the
   same clean teardown the compositor-gone path walks; the tap's
@@ -725,17 +765,25 @@ reason.
 
 ### The oxyzenQ-77ADC settings file — `zenictra.toml`
 
-The set-master console's realtime settings ride their own file,
-`~/.config/zenictra/zen.toml` (night-masterzen-2): bubble style
+The set-master console's realtime settings ride the ONE file,
+`~/.config/zenictra/zenictra.toml` (night-cybergym-3, the one-file
+law: the bubbles, the chrome, and the settings sealed together,
+one SHA-256 over every byte above the seal line): bubble style
 (the SEVEN shapes, hexagon the default), size 12..=64 px, opacity
-0.0..=1.0 (zero is invisible and ALLOWED), the whole-look theme
-(six presets, `neon-purple` the default — the shipped pair; its
+0.3..=1.0 (the 30% floor, night-cybergym-4 — below it the overlay
+is hard to see), the whole-look theme (eleven presets,
+`neon-purple` the default — the shipped pair; its
 end wins the boot law over the config's legacy `[global]`
 gradient), the active color and at
 most ten saved color slots, the oxyzenQ-77ADC engine profile
-(adaptive / low-latency / balance), at most ten named edit
+(adaptive / low-latency / balance), the opening cinematic
+(night-cybergym-11: blackhole-birth | event-horizon-hover |
+accretion-trail | constellation-link | zenith-breath — the hover
+the default), at most ten named edit
 sessions (a session's layout: at most 50 bubbles, the owner's
-50-key law), and the canvas presets (at most ten; the default
+50-key law — and its look lanes since night-cybergym-11: the
+theme, style, engine, and opening riding beside the layout), and
+the canvas presets (at most ten; the default
 1920x1200 plus the customs the owner adopts — the active one is
 the coordinate space the default layout generates for, so a fresh
 bigger machine spreads the pad). The window's session rows wire
@@ -745,7 +793,14 @@ loads its bubbles (the config follows on the player's loop, the
 saved name becoming the active one), and `del-session` frees the
 active one — the named presets for
 "my pubg setup 1" and "my cod setup" the owner asked for, one
-click apart. The typed-hex color strip is the same craft: the
+click apart. night-cybergym-11 carries the look lanes with them,
+end to end (the owner's ask: "fungsi save/loads session itu punya
+ability advanced bisa save config theme, style, scheduler engine,
+opening theme, end to end"): a saved session cuts the live theme,
+style, engine, and opening beside its layout, and a load applies
+them REALTIME — the same laws their own rows ride; a legacy
+session (saved before the lanes) loads with its Nones, keeping
+the live values, nothing forced. The typed-hex color strip is the same craft: the
 format contract is the file's own (`#rrggbb`, the `#` required),
 a wrong format refuses with the field's indicator, and a full
 palette needs one slot removed before a new color saves. Every

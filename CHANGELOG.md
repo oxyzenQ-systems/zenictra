@@ -2796,6 +2796,77 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-11 (2026-12-25) — the opening cinematic, the theme-unified verbs, the session's own look
+
+Five asks, one night — the exit verbs unified to the theme, the
+naming audited (already at peak since night-cybergym-8, verified
+with greps and left untouched — the LTS law), the opening
+cinematic's five doors with the four premium ambient modes, the
+opening's sheet row below the canvas presets, and the session's
+own look lanes — the full record in
+[docs/audit-night-cybergym-11.md](docs/audit-night-cybergym-11.md).
+
+- **The theme-unified verbs:** the engraved tone lane
+  (night-cybergym-4's dimmed yellow close, dimmed red turn-off)
+  retires whole — the owner's verdict, "button closed dan
+  turn-off-zenictra sekarang stylenya harus sama seperti theme,
+  jadi remove bro style red dan yellow itu karena menurut gue ngak
+  sinkron/inkonsistensi." Both exit rows paint the THEME gradient
+  with LETTER ink like every other row; the edit form's refusal
+  blink keeps its own red/yellow pair (a field's verdict color,
+  never a button style) under the constants' honest names.
+- **The opening cinematic:** the `[zxq]` sheet gains the `opening`
+  key — blackhole-birth | event-horizon-hover | accretion-trail |
+  constellation-link | zenith-breath, the hover the DEFAULT (the
+  owner's law, "by default zenictra pakai opening cinematic
+  even-horizon hover"), a file without the key loading at it. The
+  first configure starts the birth only when the sheet names it;
+  every ambient opening stands the world at once. The landing
+  banner is the OPENING's own words (the birth's line
+  byte-identical, every ambient mode naming itself), all ending in
+  "the world stands" — the batteries' stable marker (pr_window,
+  sm_latency, the supermassive idle witness, and the resource
+  contract all wait on it).
+- **The four premium modes, PAINT-ONLY (the anti-tornado law
+  carried):** event-horizon-hover — the deterministic dust field
+  bending toward the approached ring (lensing, at most 3 px) while
+  the ring leans 1-2 px toward the pointer; accretion-trail —
+  theme-colored motes following the pointer, easing out over the
+  owner's ~600 ms with a widening orbital drift;
+  constellation-link — thin threads drawing themselves from the
+  console [Q] to the window's corners (exponential ease), then
+  dissolving into the grey rim, one bounded ~1 s sequence per
+  window open; zenith-breath — every ring ±1 px sinusoidal with
+  per-bubble phase (never synchronized), ±2 percent brightness,
+  input pausing the loop until ~1.2 s of quiet. The pointer modes
+  live wherever Wayland delivers the pointer; motion repaints
+  coalesce on the pointer's Frame event. Measured locally at
+  1920x1200 (release, 7 bubbles): ~0.47 ms/frame for the standing
+  estate in every ambient mode — the breathing's sustained 15 fps
+  loop lands at ~0.7 percent of one core, and the DEFAULT estate
+  rides the motion-gated hover (zero frames at rest), so the
+  resource contract's idle window holds by construction.
+- **The opening's own row:** below the canvas presets exactly
+  where the owner drew it ("untuk opening-cinematic ini taruh
+  dibawah button canvas-screen-autodetect") — the five doors, the
+  saved one wearing [active], a click the save (the ambient lanes
+  hot-swap live; the reload stays the owner's own verb).
+- **The session's own look:** a named session carries the theme,
+  the style, the scheduler engine, and the opening beside its
+  layout ("fungsi save/loads session itu punya ability advanced
+  bisa save config theme, style, scheduler engine, opening theme,
+  end to end") — the save cuts them from the live estate, the
+  load applies them realtime (each lane riding the same law its
+  own row carries), and a LEGACY session loads with its Nones,
+  the live values keeping (the honest migration).
+- **The naming audit:** the one-name law (oxyzenQ-77ADC,
+  Adaptive Dynamic Curiosity) verified across every human-read
+  surface — the verbose lines, the UI words, README, and the
+  living docs; no split name survives (the ZXQ-77 / ZXQ-O2 tokens
+  that remain are the name law's own historical record, and the
+  `[zxq]` file grammar is frozen by the seal's byte-compat law).
+  Nothing to change; the LTS law's honest skip.
+
 ### night-cybergym-10 (2026-12-24) — the plain footer, the close gap, the region resync, the verbose banner
 
 Four asks, one night — one stale decoration, one geometry

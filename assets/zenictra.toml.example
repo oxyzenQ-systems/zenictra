@@ -84,3 +84,19 @@ inject = "right"
 key = "q"
 x = 1600
 y = 90
+
+# ── The settings half (night-cybergym-3, the ONE file) ───────────
+# The realtime settings ([zxq], [[colors]], [[canvases]],
+# [[sessions]]) are the product's own lane — `zenictra on` plants
+# them sealed the first run, and the set-master window writes them
+# live (hand edits are legal only while zenictra is off; the
+# SHA-256 seal at the bottom covers every byte above it). The
+# opening cinematic (night-cybergym-11) rides the [zxq] block:
+#   opening = "event-horizon-hover"   # the default — or
+#   # blackhole-birth | accretion-trail | constellation-link |
+#   # zenith-breath (the five doors, picked on the sheet's own row
+#   # below the canvas presets).
+# A named session ([[sessions]]) carries its look lanes beside the
+# layout since night-cybergym-11 — theme, style, engine, and
+# opening, written by the product's save; a block without them
+# (a legacy file) loads with the live values kept.
