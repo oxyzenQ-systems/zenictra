@@ -14,7 +14,7 @@
 use super::testkit::{bubble, chrome, chrome_window, style, window_view};
 use super::*;
 use crate::keys::{Arrow, Key};
-use crate::settings::ZxqEngine;
+use crate::settings::AdcEngine;
 
 #[test]
 fn hit_test_walks_topmost_first() {
@@ -479,11 +479,11 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert_eq!(action_of("remove-colors"), Some(SheetAction::DropColor));
     assert_eq!(
         action_of("orion"),
-        Some(SheetAction::SetStyle(crate::settings::ZxqStyle::Orion))
+        Some(SheetAction::SetStyle(crate::settings::AdcStyle::Orion))
     );
     assert_eq!(
         action_of("box"),
-        Some(SheetAction::SetStyle(crate::settings::ZxqStyle::Box))
+        Some(SheetAction::SetStyle(crate::settings::AdcStyle::Box))
     );
     assert_eq!(action_of("size+"), Some(SheetAction::SizeStep(4)));
     assert_eq!(action_of("size-"), Some(SheetAction::SizeStep(-4)));
@@ -491,7 +491,7 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert_eq!(action_of("fade-"), Some(SheetAction::FadeStep(-0.1)));
     assert_eq!(
         action_of("balance"),
-        Some(SheetAction::SetEngine(ZxqEngine::Balance))
+        Some(SheetAction::SetEngine(AdcEngine::Balance))
     );
     assert_eq!(action_of("close"), Some(SheetAction::CloseWindow));
     assert_eq!(action_of("turn-off-zenictra"), Some(SheetAction::TurnOff));
@@ -818,7 +818,7 @@ fn the_style_carries_the_config_bands() {
     )
     .expect("parses");
     let s = SceneStyle {
-        shape: crate::settings::ZxqStyle::Circle,
+        shape: crate::settings::AdcStyle::Circle,
         gradient_start: config.global.gradient_start,
         gradient_end: config.global.gradient_end,
         opacity: config.global.opacity,
@@ -838,7 +838,7 @@ fn the_style_cells_carry_the_owners_seven_words() {
     // four-point star) and box (the plain square) join the five.
     // The ACTIVE one wears the owner's [active] notation.
     let mut view = window_view();
-    view.style = crate::settings::ZxqStyle::Orion;
+    view.style = crate::settings::AdcStyle::Orion;
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     let words: Vec<&str> = cells
         .iter()
@@ -866,14 +866,14 @@ fn the_style_cells_carry_the_owners_seven_words() {
     // display words parse too (the aliases), the file words stay
     // the canonical five plus the two new.
     for (word, style) in [
-        ("hexagon", crate::settings::ZxqStyle::Hexagon),
-        ("rounded-square", crate::settings::ZxqStyle::Rounded),
-        ("cut-corner-square", crate::settings::ZxqStyle::Cut),
-        ("orion", crate::settings::ZxqStyle::Orion),
-        ("box", crate::settings::ZxqStyle::Box),
+        ("hexagon", crate::settings::AdcStyle::Hexagon),
+        ("rounded-square", crate::settings::AdcStyle::Rounded),
+        ("cut-corner-square", crate::settings::AdcStyle::Cut),
+        ("orion", crate::settings::AdcStyle::Orion),
+        ("box", crate::settings::AdcStyle::Box),
     ] {
         assert_eq!(
-            crate::settings::ZxqStyle::parse(word),
+            crate::settings::AdcStyle::parse(word),
             Ok(style),
             "the display word parses"
         );
@@ -882,12 +882,12 @@ fn the_style_cells_carry_the_owners_seven_words() {
 
 #[test]
 fn the_engine_cells_carry_the_active_mark() {
-    // The scheduler-engine lane: the three ZXQ-O2 profiles, the
+    // The scheduler-engine lane: the three oxyzenQ-77ADC profiles, the
     // active one wearing [active] — the picker the owner asked for,
     // verbatim ("adaptive, low-latency, balance, kasih tanda biar
     // simple artinya itu udah dipakai").
     let mut view = window_view();
-    view.engine = ZxqEngine::LowLatency;
+    view.engine = AdcEngine::LowLatency;
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     let words: Vec<&str> = cells
         .iter()
@@ -1087,18 +1087,18 @@ fn the_next_free_key_walks_the_key_domain() {
 }
 
 #[test]
-fn the_zxq_engine_spin_profiles_answer_their_budgets() {
-    // ZXQ-O2 (night-masterzen-2): the three named profiles and
+fn the_adc_engine_spin_profiles_answer_their_budgets() {
+    // oxyzenQ-77ADC (night-masterzen-2): the three named profiles and
     // their spin budgets — adaptive the shipped 200 µs law, the
     // low-latency posture 600, the balance posture 120. The cycle
     // law rides the same declaration order the sheet paints.
-    use crate::settings::ZxqEngine;
-    assert_eq!(ZxqEngine::Adaptive.spin_us(), 200);
-    assert_eq!(ZxqEngine::LowLatency.spin_us(), 600);
-    assert_eq!(ZxqEngine::Balance.spin_us(), 120);
-    assert_eq!(ZxqEngine::Adaptive.next(), ZxqEngine::LowLatency);
-    assert_eq!(ZxqEngine::LowLatency.next(), ZxqEngine::Balance);
-    assert_eq!(ZxqEngine::Balance.next(), ZxqEngine::Adaptive);
+    use crate::settings::AdcEngine;
+    assert_eq!(AdcEngine::Adaptive.spin_us(), 200);
+    assert_eq!(AdcEngine::LowLatency.spin_us(), 600);
+    assert_eq!(AdcEngine::Balance.spin_us(), 120);
+    assert_eq!(AdcEngine::Adaptive.next(), AdcEngine::LowLatency);
+    assert_eq!(AdcEngine::LowLatency.next(), AdcEngine::Balance);
+    assert_eq!(AdcEngine::Balance.next(), AdcEngine::Adaptive);
     // The live knob: the default is the adaptive law (the battery's
     // pin), and the set lane changes it. The whole window holds the
     // test-wide guard (night-cybergym-2): the engine instruments in
@@ -1112,16 +1112,16 @@ fn the_zxq_engine_spin_profiles_answer_their_budgets() {
 
 #[test]
 fn the_style_cycle_walks_all_seven() {
-    use crate::settings::ZxqStyle;
-    let mut shape = ZxqStyle::Hexagon;
+    use crate::settings::AdcStyle;
+    let mut shape = AdcStyle::Hexagon;
     for want in [
-        ZxqStyle::Circle,
-        ZxqStyle::Rounded,
-        ZxqStyle::Octagon,
-        ZxqStyle::Cut,
-        ZxqStyle::Orion,
-        ZxqStyle::Box,
-        ZxqStyle::Hexagon,
+        AdcStyle::Circle,
+        AdcStyle::Rounded,
+        AdcStyle::Octagon,
+        AdcStyle::Cut,
+        AdcStyle::Orion,
+        AdcStyle::Box,
+        AdcStyle::Hexagon,
     ] {
         shape = shape.next();
         assert_eq!(shape, want, "the style cycle walks the seven in order");
@@ -1402,7 +1402,7 @@ fn the_theme_row_carries_the_eleven_presets() {
     // a click applying the pair realtime, the ACTIVE one wearing
     // [active], the label carrying the live theme.
     let mut view = window_view();
-    view.theme = crate::settings::ZxqTheme::TerminalAmber;
+    view.theme = crate::settings::AdcTheme::TerminalAmber;
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     let words: Vec<&str> = cells
         .iter()
@@ -1452,7 +1452,7 @@ fn the_window_size_never_moves_with_the_active_marker() {
     // inside the viewport, it never resizes the window. This row
     // pins the invariance: every theme, engine, and style marker
     // paints the IDENTICAL panel rect on the same canvas.
-    use crate::settings::{ZxqEngine, ZxqStyle, ZxqTheme};
+    use crate::settings::{AdcEngine, AdcStyle, AdcTheme};
     let mut view = window_view();
     let baseline = window_surface_centered(&view, 1920, 1200);
     let base_rect = baseline.0;
@@ -1462,14 +1462,14 @@ fn the_window_size_never_moves_with_the_active_marker() {
     // The rect NEVER moves: neither axis, whatever marker rides the
     // rows (the wrap math runs against the fixed content floor, the
     // height against the fixed frame — the scroll owns the rest).
-    for theme in ZxqTheme::ALL {
+    for theme in AdcTheme::ALL {
         view.theme = theme;
         for engine in [
-            ZxqEngine::Adaptive,
-            ZxqEngine::LowLatency,
-            ZxqEngine::Balance,
+            AdcEngine::Adaptive,
+            AdcEngine::LowLatency,
+            AdcEngine::Balance,
         ] {
-            for style in [ZxqStyle::Hexagon, ZxqStyle::Cut, ZxqStyle::Box] {
+            for style in [AdcStyle::Hexagon, AdcStyle::Cut, AdcStyle::Box] {
                 view.engine = engine;
                 view.style = style;
                 let (rect, _, _, _) = window_surface_centered(&view, 1920, 1200);

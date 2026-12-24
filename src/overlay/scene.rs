@@ -185,11 +185,11 @@ const SELECTION_GREEN: Rgb = Rgb {
 /// it over; the function never touches a proxy.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SceneStyle {
-    /// The bubble shape (night-masterzen-2, ZXQ-77): one of the
+    /// The bubble shape (night-masterzen-2, oxyzenQ-77ADC): one of the
     /// five styles the set-master's sheet cycles — the paint's own
     /// law, the hit region's box-band law below stays
     /// shape-agnostic.
-    pub shape: crate::settings::ZxqStyle,
+    pub shape: crate::settings::AdcStyle,
     /// The gradient's top color (the brand purple).
     pub gradient_start: Rgb,
     /// The gradient's bottom color (the grey).
@@ -232,7 +232,7 @@ pub fn render_scene(
         );
     }
     // The chrome: the set-master console at its live parked place
-    // (night-masterzen-3: wherever the owner dragged it), the ZXQ-77
+    // (night-masterzen-3: wherever the owner dragged it), the oxyzenQ-77ADC
     // window while it stands open (night-masterzen-3 — ONE complete
     // panel, centered, its own surface), and the typed-entry strip
     // while one stands (the deferred lanes gone live — the words ride
@@ -354,7 +354,7 @@ pub type WindowSurface = (
     Vec<WindowLabel>,
 );
 
-/// Build the ZXQ-77 window's surface (night-masterzen-3, the
+/// Build the oxyzenQ-77ADC window's surface (night-masterzen-3, the
 /// owner's engrave): ONE complete floating panel, CENTERED on the
 /// canvas — the title and copyright, the [main] / [advanced] /
 /// [program] sections, every lane as a label row (the live value,
@@ -377,7 +377,7 @@ pub fn window_surface(
     origin: (i32, i32),
     scroll: i32,
 ) -> WindowSurface {
-    use crate::settings::{ZxqEngine, ZxqStyle};
+    use crate::settings::{AdcEngine, AdcStyle};
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
     // The cell's width from its word — the pill's own law (the box
     // never drifts from the text it centers).
@@ -608,14 +608,14 @@ pub fn window_surface(
     lines.push(Line::Label(format!("style: {}", view.style.as_str())));
     // The seven styles, the owner's own words (the display names;
     // the file spelling rides its own law in the settings store).
-    let style_names: [(ZxqStyle, &str); 7] = [
-        (ZxqStyle::Hexagon, "hexagon"),
-        (ZxqStyle::Octagon, "octagon"),
-        (ZxqStyle::Circle, "circle"),
-        (ZxqStyle::Orion, "orion"),
-        (ZxqStyle::Rounded, "rounded-square"),
-        (ZxqStyle::Cut, "cut-corner-squareCyber45deg"),
-        (ZxqStyle::Box, "box"),
+    let style_names: [(AdcStyle, &str); 7] = [
+        (AdcStyle::Hexagon, "hexagon"),
+        (AdcStyle::Octagon, "octagon"),
+        (AdcStyle::Circle, "circle"),
+        (AdcStyle::Orion, "orion"),
+        (AdcStyle::Rounded, "rounded-square"),
+        (AdcStyle::Cut, "cut-corner-squareCyber45deg"),
+        (AdcStyle::Box, "box"),
     ];
     let style_cells: Vec<SheetCell> = style_names
         .iter()
@@ -647,9 +647,9 @@ pub fn window_surface(
         view.engine.as_str()
     )));
     let engine_cells: Vec<SheetCell> = [
-        ZxqEngine::Adaptive,
-        ZxqEngine::LowLatency,
-        ZxqEngine::Balance,
+        AdcEngine::Adaptive,
+        AdcEngine::LowLatency,
+        AdcEngine::Balance,
     ]
     .iter()
     .map(|engine| {
@@ -669,7 +669,7 @@ pub fn window_surface(
     // own panel stays pure black whatever the theme (the owner's
     // law: no color conflicts behind the rows).
     lines.push(Line::Label(format!("theme: {}", view.theme.as_str())));
-    let theme_cells: Vec<SheetCell> = crate::settings::ZxqTheme::ALL
+    let theme_cells: Vec<SheetCell> = crate::settings::AdcTheme::ALL
         .iter()
         .map(|theme| {
             let word = if *theme == view.theme {
@@ -1198,7 +1198,7 @@ fn paint_word_face(
     }
 }
 
-/// Paint the ZXQ-77 window (night-masterzen-3): ONE complete
+/// Paint the oxyzenQ-77ADC window (night-masterzen-3): ONE complete
 /// floating panel, centered — the dark scrim box with the menu
 /// window's own rounding (radius 14, the sheet's law), the label
 /// rows as plain text on it, and the cell rows as the pill craft
@@ -1669,7 +1669,7 @@ fn next_from_list(current: &mut Rgb, colors: &[Rgb], pos: usize) {
     }
 }
 
-/// The shape engine (night-masterzen-2, ZXQ-77): the signed
+/// The shape engine (night-masterzen-2, oxyzenQ-77ADC): the signed
 /// distance to a shape's boundary, centered coordinates, `r` the
 /// shape's circumradius (the box's half). `d <= 0` is inside;
 /// `d <= 0 && d > -ring_w` is the ring band. The seven shapes:
@@ -1733,16 +1733,16 @@ const CUT_BR: f64 = 0.42;
 const CELL_HALF_W: f64 = 2.5;
 const CELL_HALF_H: f64 = 3.5;
 
-fn shape_sdf(shape: crate::settings::ZxqStyle, dx: f64, dy: f64, r: f64) -> f64 {
+fn shape_sdf(shape: crate::settings::AdcStyle, dx: f64, dy: f64, r: f64) -> f64 {
     match shape {
-        crate::settings::ZxqStyle::Circle => (dx * dx + dy * dy).sqrt() - r,
-        crate::settings::ZxqStyle::Hexagon => {
+        crate::settings::AdcStyle::Circle => (dx * dx + dy * dy).sqrt() - r,
+        crate::settings::AdcStyle::Hexagon => {
             let a = r * HEX_SIN_60;
             let b1 = (dx * 0.5 + dy * HEX_SIN_60).abs();
             let b2 = (dx * 0.5 - dy * HEX_SIN_60).abs();
             dx.abs().max(b1).max(b2) - a
         }
-        crate::settings::ZxqStyle::Rounded => {
+        crate::settings::AdcStyle::Rounded => {
             let a = r * ROUNDED_HALF;
             let c = r * ROUNDED_CORNER;
             let qx = dx.abs() - (a - c);
@@ -1750,12 +1750,12 @@ fn shape_sdf(shape: crate::settings::ZxqStyle, dx: f64, dy: f64, r: f64) -> f64 
             let corner = (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt();
             corner + qx.max(qy).min(0.0) - c
         }
-        crate::settings::ZxqStyle::Octagon => {
+        crate::settings::AdcStyle::Octagon => {
             let i = r * OCT_INRADIUS;
             let diag = (dx.abs() + dy.abs()) * std::f64::consts::FRAC_1_SQRT_2;
             dx.abs().max(dy.abs()).max(diag) - i
         }
-        crate::settings::ZxqStyle::Cut => {
+        crate::settings::AdcStyle::Cut => {
             let a = r * CUT_HALF;
             let cut_tl = a * CUT_TL;
             let cut_br = a * CUT_BR;
@@ -1766,7 +1766,7 @@ fn shape_sdf(shape: crate::settings::ZxqStyle, dx: f64, dy: f64, r: f64) -> f64 
             let br = (dx + dy) - (2.0 * a - cut_br);
             square.max(tl).max(br)
         }
-        crate::settings::ZxqStyle::Orion => {
+        crate::settings::AdcStyle::Orion => {
             // The L^p ball with p < 1: a diamond whose sides curve
             // CONCAVE (p = 0.6 — the waist pulls to ~0.45r while the
             // tips stay at r). The power form is not a true distance
@@ -1775,7 +1775,7 @@ fn shape_sdf(shape: crate::settings::ZxqStyle, dx: f64, dy: f64, r: f64) -> f64 
             let p = ORION_P;
             (dx.abs().powf(p) + dy.abs().powf(p)).powf(1.0 / p) - r
         }
-        crate::settings::ZxqStyle::Box => {
+        crate::settings::AdcStyle::Box => {
             let a = r * std::f64::consts::FRAC_1_SQRT_2;
             dx.abs().max(dy.abs()) - a
         }
@@ -1796,21 +1796,21 @@ fn shape_sdf(shape: crate::settings::ZxqStyle, dx: f64, dy: f64, r: f64) -> f64 
 /// the audit's measurements). The 12 px floor keeps the orion's
 /// honest clamp: no 5x7 cell rides any 12 px star body; the floor
 /// clamps at scale 1 and clips, documented.
-pub(crate) fn glyph_scale_for(shape: crate::settings::ZxqStyle, size: i32) -> i32 {
+pub(crate) fn glyph_scale_for(shape: crate::settings::AdcStyle, size: i32) -> i32 {
     let r = f64::from(size) / 2.0;
     let (cx, cy) = (CELL_HALF_W, CELL_HALF_H);
     let k = match shape {
         // The circle: the cell corner's Euclidean reach binds.
-        crate::settings::ZxqStyle::Circle => r / (cx * cx + cy * cy).sqrt(),
+        crate::settings::AdcStyle::Circle => r / (cx * cx + cy * cy).sqrt(),
         // The box: the straight wall under the cell's taller half.
-        crate::settings::ZxqStyle::Box => r * std::f64::consts::FRAC_1_SQRT_2 / cy,
+        crate::settings::AdcStyle::Box => r * std::f64::consts::FRAC_1_SQRT_2 / cy,
         // The hexagon: the 60-degree plane at the (+x, +y) cell
         // corner binds — the wall (a / cx) and the mirrored plane
         // (a / (sin60*cy - 0.5*cx)) both sit slacker by 70%+.
-        crate::settings::ZxqStyle::Hexagon => r * HEX_SIN_60 / (0.5 * cx + HEX_SIN_60 * cy),
+        crate::settings::AdcStyle::Hexagon => r * HEX_SIN_60 / (0.5 * cx + HEX_SIN_60 * cy),
         // The octagon: the 45-degree plane at the (+x, +y) cell
         // corner binds — the axis wall (i / cy) sits slacker.
-        crate::settings::ZxqStyle::Octagon => {
+        crate::settings::AdcStyle::Octagon => {
             r * OCT_INRADIUS * std::f64::consts::SQRT_2 / (cx + cy)
         }
         // The rounded square: the cell corner rides the corner-arc
@@ -1821,7 +1821,7 @@ pub(crate) fn glyph_scale_for(shape: crate::settings::ZxqStyle, size: i32) -> i3
         // wall's own ceiling (a / cy) sits just above the root and
         // only governs the band below the arc's entry, where the
         // root already fits.
-        crate::settings::ZxqStyle::Rounded => {
+        crate::settings::AdcStyle::Rounded => {
             let (a, c) = (r * ROUNDED_HALF, r * ROUNDED_CORNER);
             let q = a - c;
             (q * 12.0 + (74.0 * c * c - 4.0 * q * q).sqrt()) / 37.0
@@ -1832,7 +1832,7 @@ pub(crate) fn glyph_scale_for(shape: crate::settings::ZxqStyle, size: i32) -> i3
         // (-x, -y) corner. The deep cut binds (the others sit
         // slacker by 30%+); the min carries the law without asking
         // the reader to trust the ordering.
-        crate::settings::ZxqStyle::Cut => {
+        crate::settings::AdcStyle::Cut => {
             let a = r * CUT_HALF;
             let wall = a / cy;
             let tl = a * (2.0 - CUT_TL) / (cx + cy);
@@ -1841,7 +1841,7 @@ pub(crate) fn glyph_scale_for(shape: crate::settings::ZxqStyle, size: i32) -> i3
         }
         // The orion: the L^p ball's own diagonal — the star's law
         // since the whole-letter fix, unchanged.
-        crate::settings::ZxqStyle::Orion => {
+        crate::settings::AdcStyle::Orion => {
             let cell_diagonal =
                 (CELL_HALF_W.powf(ORION_P) + CELL_HALF_H.powf(ORION_P)).powf(1.0 / ORION_P);
             r / cell_diagonal
@@ -2101,9 +2101,9 @@ pub fn clamp_pos(x: i32, y: i32, width: i32, height: i32, size: i32) -> (i32, i3
 /// (night-masterzen-2).
 pub const CONSOLE_MARGIN_PX: i32 = 12;
 /// The option menu's pill box, px wide.
-/// The set-master's menu stack (night-masterzen-2, ZXQ-77): the
+/// The set-master's menu stack (night-masterzen-2, oxyzenQ-77ADC): the
 /// console's click opens the MAIN menu; its menu pill opens the
-/// ZXQ-77 SHEET — the realtime settings surface. The deferred
+/// oxyzenQ-77ADC SHEET — the realtime settings surface. The deferred
 /// lanes went live (the compactness round's continuation): the
 /// sheet's color pill opens the COLOR lane (type / next / drop),
 /// its sess pill opens the SESSIONS browser (save under a typed
@@ -2117,7 +2117,7 @@ pub enum MenuState {
     /// Closed — the console paints alone.
     #[default]
     Closed,
-    /// The ZXQ-77 window (night-masterzen-3, the owner's engrave):
+    /// The oxyzenQ-77ADC window (night-masterzen-3, the owner's engrave):
     /// ONE complete floating panel, CENTERED on the canvas — every
     /// lane the set-master owns as a row: the main setup rows
     /// (float positions, the bubble count steppers, save, sessions),
@@ -2236,7 +2236,7 @@ pub enum SheetAction {
     /// last session may leave — an empty list is legal).
     DelSession,
     /// Apply a shape, realtime.
-    SetStyle(crate::settings::ZxqStyle),
+    SetStyle(crate::settings::AdcStyle),
     /// Step the size, ±4 px (12..=64).
     SizeStep(i32),
     /// Step the fade, ±0.1 — clamped to the owner's 0.3..=1.0 band
@@ -2253,12 +2253,12 @@ pub enum SheetAction {
     /// remove-color row).
     DropColor,
     /// Apply an engine profile, realtime.
-    SetEngine(crate::settings::ZxqEngine),
+    SetEngine(crate::settings::AdcEngine),
     /// Apply a whole-look theme (night-masterzen-4): the gradient
     /// PAIR every bubble paints — realtime, the active color
     /// following the theme's own start (the swatch lane stays
     /// coherent).
-    SetTheme(crate::settings::ZxqTheme),
+    SetTheme(crate::settings::AdcTheme),
     /// Close the window (the close row — the setup is untouched,
     /// only the panel folds).
     CloseWindow,
@@ -2348,17 +2348,17 @@ pub struct EditFormView {
 #[derive(Debug, Clone, PartialEq)]
 pub struct WindowView {
     /// The active shape (the style row's live value).
-    pub style: crate::settings::ZxqStyle,
+    pub style: crate::settings::AdcStyle,
     /// The live size, 12..=64 px.
     pub size_px: i32,
     /// The live fade, 0.3..=1.0 (the 30% floor, night-cybergym-4).
     pub opacity: f64,
     /// The active engine profile (the scheduler-engine row's live
     /// value).
-    pub engine: crate::settings::ZxqEngine,
+    pub engine: crate::settings::AdcEngine,
     /// The active whole-look theme (night-masterzen-4, the theme
     /// row's live value).
-    pub theme: crate::settings::ZxqTheme,
+    pub theme: crate::settings::AdcTheme,
     /// The active color (the swatch that carries the mark).
     pub color: Rgb,
     /// The saved color slots, at most ten (the swatch cells).
@@ -2455,7 +2455,7 @@ pub const MENU_PILL_H: i32 = 30;
 pub const MENU_PILL_GAP: i32 = 8;
 
 // =============================================================================
-// The ZXQ-77 typed-entry strip (the deferred lanes, gone live)
+// The oxyzenQ-77ADC typed-entry strip (the deferred lanes, gone live)
 // =============================================================================
 //
 // The owner's contract, verbatim: a user "can set other color with
@@ -2777,7 +2777,7 @@ pub fn entry_commit(
 }
 
 // =============================================================================
-// The ZXQ-77 edit form (night-cybergym-7, the owner's redesign)
+// The oxyzenQ-77ADC edit form (night-cybergym-7, the owner's redesign)
 // =============================================================================
 //
 // The owner's contract, verbatim: the edit-key rows and the
@@ -2970,7 +2970,7 @@ pub struct Chrome {
     pub console: (i32, i32),
     /// The strip's live state while an entry stands open.
     pub entry: Option<EntryState>,
-    /// The ZXQ-77 window's view (night-masterzen-3): Some while the
+    /// The oxyzenQ-77ADC window's view (night-masterzen-3): Some while the
     /// window stands open — the live values its labels and cells
     /// paint, the whole set-master estate in one panel.
     pub window: Option<WindowView>,
@@ -3351,24 +3351,24 @@ impl Scene {
         Ok(scene)
     }
 
-    /// The ZXQ-77 dirty lane: the settings changed since the last
+    /// The oxyzenQ-77ADC dirty lane: the settings changed since the last
     /// persist — the player saves (hash + verify) and re-arms; None
     /// when nothing changed.
-    pub fn take_zxq_change(&mut self) -> Option<crate::settings::Settings> {
-        if self.state.zxq_dirty {
-            self.state.zxq_dirty = false;
+    pub fn take_adc_change(&mut self) -> Option<crate::settings::Settings> {
+        if self.state.adc_dirty {
+            self.state.adc_dirty = false;
             Some(self.state.settings.clone())
         } else {
             None
         }
     }
 
-    /// The live ZXQ-O2 engine profile (the player's spin law).
-    pub fn zxq_engine(&self) -> crate::settings::ZxqEngine {
+    /// The live oxyzenQ-77ADC engine profile (the player's spin law).
+    pub fn adc_engine(&self) -> crate::settings::AdcEngine {
         self.state.settings.engine
     }
 
-    /// The live ZXQ-77 settings, snapshotted for the ONE writer
+    /// The live oxyzenQ-77ADC settings, snapshotted for the ONE writer
     /// (night-cybergym-3): the player's persist lanes write the
     /// whole estate — the bubbles AND the settings — so a drag-save
     /// and a sheet change land in the same sealed file, never two.
@@ -3902,16 +3902,16 @@ struct SceneState {
     pass_through: bool,
     /// The scene's own clock, the cadence window's timebase.
     clock: std::time::Instant,
-    /// The set-master's menu stack (night-masterzen-2, ZXQ-77): the
+    /// The set-master's menu stack (night-masterzen-2, oxyzenQ-77ADC): the
     /// open menu state — modal, any press resolves it.
     menu: MenuState,
-    /// The live ZXQ-77 settings (night-masterzen-2): the sheet's
+    /// The live oxyzenQ-77ADC settings (night-masterzen-2): the sheet's
     /// pills mutate these realtime; the player polls the dirty flag
     /// and saves (hash + verify) on its own loop.
     settings: crate::settings::Settings,
     /// True when the settings changed since the player's last
     /// persist (the save lane's trigger).
-    zxq_dirty: bool,
+    adc_dirty: bool,
     /// The typed-entry state while a strip stands open (the
     /// deferred lanes gone live): the buffer, its kind, and the
     /// verdict word the field paints. None while no strip is up.
@@ -4175,7 +4175,7 @@ impl SceneState {
         }
     }
 
-    /// The ZXQ-77 window's cell actions (night-masterzen-3): every
+    /// The oxyzenQ-77ADC window's cell actions (night-masterzen-3): every
     /// click mutates the live state REALTIME — the row's own label
     /// carries the live value ("size: 56", "engine: adaptive"), the
     /// [active] mark moves to the clicked option, and the window
@@ -4356,7 +4356,7 @@ impl SceneState {
                     self.edit_toggle_pending = true;
                 }
                 self.layout_edit = Some(self.bubbles.clone());
-                self.zxq_dirty = true;
+                self.adc_dirty = true;
                 self.menu = MenuState::Closed;
             }
             // A session pill: load its layout (the same lane the old
@@ -4480,7 +4480,7 @@ impl SceneState {
             }
         }
         if self.settings != before {
-            self.zxq_dirty = true;
+            self.adc_dirty = true;
         }
         // The scroll's re-clamp (night-cybergym-4): every content
         // change re-measures the ceiling — the manager's pills
@@ -4547,7 +4547,7 @@ impl SceneState {
                 // realtime"); the slot pushes when the law allows.
                 self.settings.color = color;
                 self.style.gradient_start = color;
-                self.zxq_dirty = true;
+                self.adc_dirty = true;
                 if push_slot {
                     self.settings.colors.push(color);
                 }
@@ -4581,7 +4581,7 @@ impl SceneState {
                         .sessions
                         .push(crate::settings::Session { name, layout });
                 }
-                self.zxq_dirty = true;
+                self.adc_dirty = true;
                 // The strip's clean commit returns to the window: a
                 // FRESH open — the scroll stands at the top (the
                 // open-reset law, night-cybergym-4).
@@ -4959,7 +4959,7 @@ impl SceneState {
     /// The console carry's settle (night-masterzen-3): the release
     /// ALWAYS resolves the stroke — a DRAG parks the console at its
     /// live place and queues the config write (exactly a bubble's
-    /// drop); a CLICK (inside the floor) opens the ZXQ-77 window
+    /// drop); a CLICK (inside the floor) opens the oxyzenQ-77ADC window
     /// (the [Q] face's single-click door, the complete floating
     /// panel at the canvas's center).
     fn settle_console(&mut self) {
@@ -5051,7 +5051,7 @@ impl SceneState {
         surface.commit();
 
         // The live style is the SETTINGS' own law (night-masterzen-2,
-        // ZXQ-77): the shape, size, opacity, and the active color ride
+        // oxyzenQ-77ADC): the shape, size, opacity, and the active color ride
         // the settings store; the gradient's END is the THEME's own
         // (night-masterzen-4: the whole-look pair wins at boot — the
         // default theme's pair IS the shipped constants, the
@@ -5098,7 +5098,7 @@ impl SceneState {
             clock: std::time::Instant::now(),
             menu: MenuState::Closed,
             settings: settings.clone(),
-            zxq_dirty: false,
+            adc_dirty: false,
             entry: None,
             edit_form: None,
             edit_notices: Vec::new(),
@@ -5838,7 +5838,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                             state.chrome_changed();
                             return;
                         }
-                        // The ZXQ-77 window (night-masterzen-3): the
+                        // The oxyzenQ-77ADC window (night-masterzen-3): the
                         // shared surface build (one geometry law, the
                         // paint and the hit-test read the same truth),
                         // the cells route by ACTION (the dispatcher
@@ -5996,7 +5996,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                     ),
                                 ) {
                                     // A play-mode press on the console is
-                                    // a click — the ZXQ-77 window opens
+                                    // a click — the oxyzenQ-77ADC window opens
                                     // (the [Q] face's single-click door).
                                     // (Dragging it is the edit mode's
                                     // lane.)
@@ -6301,7 +6301,7 @@ pub(crate) mod testkit {
     /// the default theme's own pair), 80% opacity, 48 px bubbles.
     pub(crate) fn style() -> SceneStyle {
         SceneStyle {
-            shape: crate::settings::ZxqStyle::Circle,
+            shape: crate::settings::AdcStyle::Circle,
             gradient_start: Rgb {
                 r: 0xa8,
                 g: 0x55,
@@ -6349,11 +6349,11 @@ pub(crate) mod testkit {
     /// live output (the estate's own machine).
     pub(crate) fn window_view() -> WindowView {
         WindowView {
-            style: crate::settings::ZxqStyle::Hexagon,
+            style: crate::settings::AdcStyle::Hexagon,
             size_px: 48,
             opacity: 1.0,
-            engine: crate::settings::ZxqEngine::Adaptive,
-            theme: crate::settings::ZxqTheme::NeonPurple,
+            engine: crate::settings::AdcEngine::Adaptive,
+            theme: crate::settings::AdcTheme::NeonPurple,
             color: Rgb {
                 r: 0xa8,
                 g: 0x55,
@@ -6390,7 +6390,7 @@ pub(crate) mod testkit {
         }
     }
 
-    /// A chrome view carrying the ZXQ-77 window (night-masterzen-3):
+    /// A chrome view carrying the oxyzenQ-77ADC window (night-masterzen-3):
     /// the Window menu state with its live view.
     pub(crate) fn chrome_window(view: WindowView, console: (i32, i32)) -> Chrome {
         Chrome {

@@ -273,7 +273,7 @@ def battery(ledger: Ledger, binary: str, handover_user: str) -> None:
 
 def safe_workdir(prefix: str, for_user: str | None = None) -> str:
     """A battery workdir OUTSIDE the danger lanes (night-masterzen-2,
-    the ZXQ-77 OPSEC law): the product refuses a config root under
+    the oxyzenQ-77ADC OPSEC law): the product refuses a config root under
     /tmp and its kin, so the battery's own XDG_CONFIG_HOME must obey
     the same law -- planted under the EFFECTIVE user's home (the
     handover user's when named, the process's HOME otherwise, root's

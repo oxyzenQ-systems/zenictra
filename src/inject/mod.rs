@@ -337,7 +337,7 @@ pub const AIM_SETTLE_MS: u64 = 15;
 /// A 200 µs tail costs nothing measurable on a modern core and
 /// buys the precision the gaming lane asked for.
 ///
-/// Since night-masterzen-2 the tail is the ZXQ-O2 profile's own
+/// Since night-masterzen-2 the tail is the oxyzenQ-77ADC profile's own
 /// knob (adaptive 200 µs — the shipped law the battery pins,
 /// low-latency 600 µs, balance 120 µs): a live atomic the player
 /// retunes realtime from the settings store, [`set_spin_tail_ns`]. The
@@ -346,12 +346,12 @@ pub const AIM_SETTLE_MS: u64 = 15;
 pub const SPIN_TAIL_NS: u64 = 200_000;
 
 /// The live spin tail (see [`SPIN_TAIL_NS`]): the player sets it
-/// from the ZXQ-O2 profile at startup and on every sheet change.
+/// from the oxyzenQ-77ADC profile at startup and on every sheet change.
 /// Relaxed ordering — one writer, one reader, same thread.
 static LIVE_SPIN_TAIL_NS: std::sync::atomic::AtomicU64 =
     std::sync::atomic::AtomicU64::new(SPIN_TAIL_NS);
 
-/// Set the live spin tail (the ZXQ-O2 profile's knob).
+/// Set the live spin tail (the oxyzenQ-77ADC profile's knob).
 pub fn set_spin_tail_ns(ns: u64) {
     LIVE_SPIN_TAIL_NS.store(ns.max(1_000), std::sync::atomic::Ordering::Relaxed);
 }

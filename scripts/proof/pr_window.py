@@ -313,7 +313,7 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
             ledger.fail_row("the window battery plants the tap", f"rc={rc}: {out[:200]}")
             return
 
-        # The workdir plants OUTSIDE the danger lanes (the ZXQ-77
+        # The workdir plants OUTSIDE the danger lanes (the oxyzenQ-77ADC
         # law): the battery's config home obeys the product's path law.
         workdir = safe_workdir("zenproof-", handover_user)
         runtime_dir = os.path.join(workdir, "run")

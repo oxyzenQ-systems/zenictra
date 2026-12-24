@@ -36,10 +36,14 @@
 //!   tiers), one palette, one gate per stream.
 //! - [`overlay`] — the layer-shell scene: the bubbles on the
 //!   desktop, the compositor protocol, the shm rendering.
-//! - [`settings`] — the ZXQ-77 settings store (the [zxq] sections of
+//! - [`settings`] — the oxyzenQ-77ADC (Adaptive Dynamic Curiosity)
+//!   settings store (the [zxq] sections of
 //!   the one zenictra.toml): the
 //!   realtime settings the set-master drives, hash-verified
-//!   (night-masterzen-2).
+//!   (night-masterzen-2). Since night-cybergym-8 the architecture
+//!   and the eBPF-supercharger engine answer ONE name:
+//!   oxyzenQ-77ADC — the file grammar stays `[zxq]` (frozen, the
+//!   seal's own byte-compatibility law).
 //!
 //! The eBPF crate under ebpf/ compiles two of these modules
 //! (`ebpf::args`, `ebpf::filter`) via `#[path]` — the single-source

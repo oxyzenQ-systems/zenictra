@@ -2,7 +2,14 @@
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
-# The ZXQ-O2 engine profiles — measured, not claimed
+# The oxyzenQ-77ADC engine profiles — measured, not claimed
+
+oxyzenQ-77ADC — **A**daptive **D**ynamic **C**uriosity — is the ONE
+name the architecture and the eBPF-supercharger engine answer since
+night-cybergym-8 (what the estate used to split across the ZXQ-77
+settings system and the ZXQ-O2 engine profiles is one architecture,
+one engine, one name; the `[zxq]` file grammar is frozen by the
+seal's own byte-compatibility law).
 
 This is the FAQ for the three scheduler-engine profiles the
 set-master window offers (`[advanced]` — the engine row:
@@ -28,7 +35,7 @@ pointer's aim settle and every other timed gap rides
 
 The *engine profile* is that `tail`: **adaptive 200 µs,
 low-latency 600 µs, balance 120 µs** (all three from
-`ZxqEngine::spin_us`, `src/settings/mod.rs`). A sleeping thread
+`AdcEngine::spin_us`, `src/settings/mod.rs`). A sleeping thread
 wakes with scheduler jitter — on this sandbox's kernel, a median
 **55 µs late** and a worst observed **113 µs late** (the floor row
 of the table). The spin's whole job is to be *awake already* when
@@ -117,7 +124,7 @@ every session load retunes it again).
 
 **Where is the law written down in code?**
 `SPIN_TAIL_NS` / `LIVE_SPIN_TAIL_NS` / `set_spin_tail_ns` /
-`pause_ns` in `src/inject/mod.rs`; `ZxqEngine` and `spin_us` in
+`pause_ns` in `src/inject/mod.rs`; `AdcEngine` and `spin_us` in
 `src/settings/mod.rs`; the row in `window_surface`; the handler in
 `window_cell_action`. Four files, one behavior.
 

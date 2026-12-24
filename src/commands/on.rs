@@ -163,7 +163,7 @@ pub fn run() -> i32 {
 
     // 4. The scene: the product renderer, opened BEFORE the gate
     //    flips (a player that cannot render never opens the gate).
-    // The ZXQ-77 settings (night-masterzen-2): load and VERIFY — a
+    // The oxyzenQ-77ADC settings (night-masterzen-2): load and VERIFY — a
     // tampered or corrupt file REFUSES TO RUN here (the OPSEC
     // law's own refusal, named, with the fix), and the config plane
     // arms read-only while the player lives.
@@ -182,7 +182,7 @@ pub fn run() -> i32 {
     if first_run {
         config = Config::default_config_for(settings.canvas);
     }
-    // The ZXQ-O2 profile's own law (night-masterzen-2): the
+    // The oxyzenQ-77ADC profile's own law (night-masterzen-2): the
     // injector's spin tail starts from the settings' engine, and
     // retunes realtime on every sheet change (the player's persist
     // lane).

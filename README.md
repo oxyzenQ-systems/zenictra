@@ -439,7 +439,8 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   the SET-MASTER — always on screen, never part
   of the config's bubble list, never colliding with it (reserved
   chrome) — whose face, since night-masterzen-3, is the owner's
-  engrave `[Q]`: a single click opens the ZXQ-77 window, ONE
+  engrave `[Q]`: a single click opens the oxyzenQ-77ADC (Adaptive
+  Dynamic Curiosity) window, ONE
   complete floating panel at the canvas's CENTER (the same
   rounded-box craft the menu windows always carried) — the whole
   set-master estate in one place. Since night-cybergym-4 the
@@ -519,7 +520,7 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   `[active]`), the `size+` / `size-` steppers (12..=64, the hit
   region following), the `fade+` / `fade-` steppers (0.0..=1.0, the
   label carrying the live decimal), the scheduler-engine row
-  (adaptive / low-latency / balance — the ZXQ-O2 touch lane's
+  (adaptive / low-latency / balance — the oxyzenQ-77ADC touch lane's
   busy-spin budget; since night-cybergym-2 the click retunes the
   live spin tail on the spot, the very next click riding the new
   profile — `[active]` naming the one in
@@ -655,7 +656,7 @@ hand-written (the serde law): the zenictra SUBSET of TOML, and
 anything outside the subset refuses with the line number and the
 reason.
 
-### The ZXQ-77 settings file — `zen.toml`
+### The oxyzenQ-77ADC settings file — `zenictra.toml`
 
 The set-master console's realtime settings ride their own file,
 `~/.config/zenictra/zen.toml` (night-masterzen-2): bubble style
@@ -664,7 +665,7 @@ The set-master console's realtime settings ride their own file,
 (six presets, `neon-purple` the default — the shipped pair; its
 end wins the boot law over the config's legacy `[global]`
 gradient), the active color and at
-most ten saved color slots, the ZXQ-O2 engine profile
+most ten saved color slots, the oxyzenQ-77ADC engine profile
 (adaptive / low-latency / balance), at most ten named edit
 sessions (a session's layout: at most 50 bubbles, the owner's
 50-key law), and the canvas presets (at most ten; the default
@@ -681,7 +682,7 @@ click apart. The typed-hex color strip is the same craft: the
 format contract is the file's own (`#rrggbb`, the `#` required),
 a wrong format refuses with the field's indicator, and a full
 palette needs one slot removed before a new color saves. Every
-click in the ZXQ-77 window answers on the next frame, and every
+click in the oxyzenQ-77ADC window answers on the next frame, and every
 change lands in the file on the player's own loop — realtime, no
 restart.
 

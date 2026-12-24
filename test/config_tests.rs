@@ -546,7 +546,7 @@ fn the_default_layout_validates_and_round_trips() {
 
 #[test]
 fn path_for_prefers_xdg_and_falls_back_to_home() {
-    // A SAFE redirect (not a danger lane — the ZXQ-77 OPSEC law
+    // A SAFE redirect (not a danger lane — the oxyzenQ-77ADC OPSEC law
     // refuses /tmp and its kin, pinned in its own test below).
     let xdg = path_for(Some("/home/owner/xdg"), Some("/home/owner"));
     assert_eq!(
@@ -565,7 +565,7 @@ fn path_for_prefers_xdg_and_falls_back_to_home() {
 }
 
 #[test]
-fn the_zxq_danger_path_law_refuses_the_scratch_lanes() {
+fn the_adc_danger_path_law_refuses_the_scratch_lanes() {
     // night-masterzen-2, the OPSEC law: the config root (both
     // files) never lives in a world-writable or pseudo lane. An
     // XDG redirect into any danger lane is refused; a prefix of
@@ -1031,7 +1031,7 @@ fn the_stray_toml_scan_names_every_collision_but_the_chosen_one() {
 }
 
 #[test]
-fn the_global_mirror_floor_equals_the_zxq_truth_floor() {
+fn the_global_mirror_floor_equals_the_adc_truth_floor() {
     // night-cybergym-4: the `[global]` mirror and the `[zxq]` truth
     // carry ONE fade band — the two floors are pinned against each
     // other so they cannot drift (the keys/filter law's own

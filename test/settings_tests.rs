@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The ZXQ-77 settings store's pins (night-masterzen-2): the
+//! The oxyzenQ-77ADC settings store's pins (night-masterzen-2): the
 //! house-rolled SHA-512 against coreutils' own answers, the
 //! hash-verified round-trip, the tamper refusals (the whole point of
 //! the law), the parse vocabulary, the bands, the session layout
@@ -11,7 +11,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use super::{
-    Session, Settings, SettingsError, ZxqEngine, ZxqStyle, save_unified_at, sha256, sha512,
+    AdcEngine, AdcStyle, Session, Settings, SettingsError, save_unified_at, sha256, sha512,
     unified_toml,
 };
 use crate::config::{Bubble, BubbleInject, Config};
@@ -98,11 +98,11 @@ fn the_round_trip_carries_the_hash() {
     // line must verify (a parse that did not verify would have
     // refused, not returned).
     let settings = Settings {
-        style: ZxqStyle::Cut,
+        style: AdcStyle::Cut,
         size_px: 32,
         opacity: 0.5,
-        engine: ZxqEngine::LowLatency,
-        theme: crate::settings::ZxqTheme::Mariana,
+        engine: AdcEngine::LowLatency,
+        theme: crate::settings::AdcTheme::Mariana,
         color: crate::config::Rgb::parse("#00ff88").unwrap(),
         colors: vec![crate::config::Rgb::parse("#00ff88").unwrap()],
         sessions: vec![Session {
@@ -363,16 +363,16 @@ fn the_first_run_seeds_from_the_legacy_config() {
     let mut config = Config::default_config();
     config.global.size_px = 32;
     config.global.opacity = 0.5;
-    let dir = std::env::temp_dir().join(format!("zxq-seed-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("adc-seed-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("the fixture dir");
     let path = dir.join("zen.toml");
     let planted = Settings::load_unified(&path, &config).expect("the first run plants");
     assert_eq!(planted.size_px, 32);
     assert_eq!(planted.opacity, 0.5);
-    assert_eq!(planted.style, ZxqStyle::Hexagon, "the new default shape");
-    // The un-seeded fields ride the ZXQ-77 defaults.
-    assert_eq!(planted.engine, ZxqEngine::Adaptive);
+    assert_eq!(planted.style, AdcStyle::Hexagon, "the new default shape");
+    // The un-seeded fields ride the oxyzenQ-77ADC defaults.
+    assert_eq!(planted.engine, AdcEngine::Adaptive);
     // The plant wrote a verified file: reloading returns the same.
     let reloaded = Settings::load_unified(&path, &config).expect("the reload verifies");
     assert_eq!(reloaded, planted);
@@ -385,7 +385,7 @@ fn the_first_run_seeds_from_the_legacy_config() {
 
 #[test]
 fn the_fresh_plant_refuses_a_healthy_file_and_fixes_a_broken_one() {
-    let dir = std::env::temp_dir().join(format!("zxq-plant-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("adc-plant-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("the fixture dir");
     // Redirect the config root into the fixture (a SAFE lane — the
@@ -401,8 +401,8 @@ fn the_fresh_plant_refuses_a_healthy_file_and_fixes_a_broken_one() {
     let planted = Settings::load_unified(&path, &config).expect("the plant");
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(planted.opacity, config.global.opacity);
-    assert_eq!(planted.style, ZxqStyle::Hexagon);
-    assert_eq!(planted.engine, ZxqEngine::Adaptive);
+    assert_eq!(planted.style, AdcStyle::Hexagon);
+    assert_eq!(planted.engine, AdcEngine::Adaptive);
     // (plant_fresh's own healthy-refuses verdict is exercised through
     // the settings root; the load_at seam above pins the file law.)
 }
@@ -417,9 +417,9 @@ fn the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_look() {
     // pick — the shipped end moved with the law; the identity law
     // did not: the default theme IS the constants a fresh install
     // paints).
-    use crate::settings::ZxqTheme;
+    use crate::settings::AdcTheme;
     let mut seen: Vec<(crate::config::Rgb, crate::config::Rgb)> = Vec::new();
-    for theme in ZxqTheme::ALL {
+    for theme in AdcTheme::ALL {
         let pair = theme.pair();
         assert!(
             !seen.contains(&pair),
@@ -430,7 +430,7 @@ fn the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_look() {
     }
     assert_eq!(seen.len(), 11, "eleven themes, eleven distinct pairs");
     // The default: the shipped constants themselves.
-    let (start, end) = ZxqTheme::default().pair();
+    let (start, end) = AdcTheme::default().pair();
     assert_eq!(
         (start.to_hex(), end.to_hex()),
         (
@@ -440,10 +440,10 @@ fn the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_look() {
         "the default theme is the shipped look, byte for byte"
     );
     // The spelling round-trips (the file law).
-    for theme in ZxqTheme::ALL {
-        assert_eq!(ZxqTheme::parse(theme.as_str()), Ok(theme));
+    for theme in AdcTheme::ALL {
+        assert_eq!(AdcTheme::parse(theme.as_str()), Ok(theme));
     }
-    assert!(ZxqTheme::parse("laser").is_err(), "unknown words refuse");
+    assert!(AdcTheme::parse("laser").is_err(), "unknown words refuse");
 }
 
 /// HSL lightness (0.0..=1.0) — the dark-end law's own measure.
@@ -474,8 +474,8 @@ fn the_dark_end_theme_law_holds() {
     // least the WCAG AA body-text bar (4.5:1). The audit's measured
     // defect this retires: the shipped silver end #808080 at 3.95:1,
     // the lowest of the six themes, under the bar.
-    use crate::settings::ZxqTheme;
-    for theme in ZxqTheme::ALL {
+    use crate::settings::AdcTheme;
+    for theme in AdcTheme::ALL {
         let (_, end) = theme.pair();
         assert!(
             hsl_lightness(end) <= 0.25,
@@ -499,9 +499,9 @@ fn the_spaceship_steel_reads_not_the_mariana_trench() {
     // read. The steel start now clears mariana's trench navy by at
     // least 25 lightness points — a gap the eye cannot fold (the
     // landed steel sits 46 points above the trench).
-    use crate::settings::ZxqTheme;
-    let (steel, _) = ZxqTheme::Spaceship.pair();
-    let (trench, _) = ZxqTheme::Mariana.pair();
+    use crate::settings::AdcTheme;
+    let (steel, _) = AdcTheme::Spaceship.pair();
+    let (trench, _) = AdcTheme::Mariana.pair();
     assert!(
         hsl_lightness(steel) - hsl_lightness(trench) >= 0.25,
         "the spaceship steel must clear the mariana trench by 25 lightness \
@@ -535,13 +535,13 @@ fn the_migration_lands_the_old_values_and_retires_the_old_file() {
     // own seal verified) land in the unified file, and the old file
     // renames itself out of the .toml lane — the collision warning
     // never fires on zenictra's own retired store.
-    let dir = std::env::temp_dir().join(format!("zxq-migrate-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("adc-migrate-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let legacy_settings = Settings {
-        style: ZxqStyle::Cut,
+        style: AdcStyle::Cut,
         size_px: 32,
         opacity: 0.5,
-        engine: ZxqEngine::Balance,
+        engine: AdcEngine::Balance,
         color: crate::config::Rgb::parse("#00ff88").unwrap(),
         ..Settings::default()
     };
@@ -582,7 +582,7 @@ fn the_migration_lands_the_old_values_and_retires_the_old_file() {
 fn a_tampered_old_store_refuses_the_migration() {
     // The tamper law rides the migration: a tampered zen.toml
     // refuses the run (the fix named), never silently defaults.
-    let dir = std::env::temp_dir().join(format!("zxq-migrate-tamper-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("adc-migrate-tamper-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let legacy_settings = Settings {
         size_px: 32,
@@ -658,7 +658,7 @@ fn the_one_writer_round_trips_and_the_legacy_trio_mirrors() {
     assert_eq!(config_back.bubbles, config.bubbles);
     assert_eq!(config_back.console, config.console);
     // The read-back save lane: write, read, verify — one command.
-    let dir = std::env::temp_dir().join(format!("zxq-unified-save-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("adc-unified-save-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("the fixture dir");
     let path = dir.join("zenictra.toml");
@@ -736,7 +736,7 @@ fn a_legacy_sha512_seal_loads_then_reseals_as_sha256() {
     // then re-seals the same values with sha256 on the spot — the
     // owner sees `hash-sha256 =` in the file after the very next
     // run, and a second load is a plain sha256 load.
-    let dir = std::env::temp_dir().join(format!("zxq-reseal-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("adc-reseal-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("the fixture dir");
     let path = dir.join("zenictra.toml");

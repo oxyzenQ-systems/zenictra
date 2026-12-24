@@ -281,9 +281,9 @@ fn the_engine_profiles_retune_the_live_tail_deterministically() {
     let _guard = crate::inject::spin_tail_guard().lock().unwrap();
     let saved = spin_tail_ns();
     for engine in [
-        crate::settings::ZxqEngine::Adaptive,
-        crate::settings::ZxqEngine::LowLatency,
-        crate::settings::ZxqEngine::Balance,
+        crate::settings::AdcEngine::Adaptive,
+        crate::settings::AdcEngine::LowLatency,
+        crate::settings::AdcEngine::Balance,
     ] {
         set_spin_tail_ns(engine.spin_us() * 1_000);
         assert_eq!(

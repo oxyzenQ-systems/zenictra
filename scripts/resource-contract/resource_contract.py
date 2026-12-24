@@ -435,7 +435,7 @@ def main() -> int:
     pid: int | None = None
     sampler: Sampler | None = None
     # The session's workdir rides the proof battery's safe_workdir
-    # (the ZXQ-77 OPSEC law the product itself carries): the RRC's
+    # (the oxyzenQ-77ADC OPSEC law the product itself carries): the RRC's
     # first repair pointed XDG_CONFIG_HOME at a mkdtemp under /tmp
     # — and the product REFUSED its own config root there, by law,
     # naming the danger lane. The session's config home must obey

@@ -80,7 +80,7 @@ const HASH: [u8; 7] = [
 ];
 
 /// The ten digits, the same 5x7 domain (night-masterzen-2: the
-/// ZXQ-77 input strip paints hex colors and session names — the
+/// oxyzenQ-77ADC input strip paints hex colors and session names — the
 /// digits are ink now, not a refusal).
 const DIGITS: [[u8; 7]; 10] = [
     // 0

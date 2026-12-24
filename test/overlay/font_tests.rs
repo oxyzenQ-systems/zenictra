@@ -47,7 +47,7 @@ fn lowercase_answers_the_lowercase_table() {
 
 #[test]
 fn non_letters_answer_none() {
-    // night-masterzen-2: the digits ARE ink now (the ZXQ-77 input
+    // night-masterzen-2: the digits ARE ink now (the oxyzenQ-77ADC input
     // strip paints hex colors and session names) — and the compactness
     // round's deferred lanes added the HASH (the hex strip types
     // the format's own prefix, #rrggbb). The refusal set is

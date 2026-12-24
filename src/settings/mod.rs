@@ -1,16 +1,27 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The ZXQ-77 settings store (night-masterzen-2; ONE file since
+//! The oxyzenQ-77ADC settings store (night-cybergym-8 unified the
+//! architecture and the engine under ONE name: oxyzenQ-77ADC,
+//! Adaptive Dynamic Curiosity; night-masterzen-2; ONE file since
 //! night-cybergym-3): the realtime settings the set-master console
 //! drives — bubble style, size, opacity, the active color and its
-//! saved slots, the ZXQ-O2 engine profile, and the named edit
+//! saved slots, the oxyzenQ-77ADC engine profile, and the named edit
 //! sessions.
+//!
+//! The name law (night-cybergym-8): what the product used to split
+//! across two identities — the ZXQ-77 settings system and the
+//! ZXQ-O2 eBPF-supercharger engine profiles — is ONE architecture,
+//! one engine, one name: oxyzenQ-77ADC, Adaptive Dynamic Curiosity.
+//! The file grammar is FROZEN — `[zxq]` stays `[zxq]` (a sealed file
+//! on disk must keep loading byte-compatible, the seal's own law);
+//! every name a human READS (banners, windows, docs) carries the
+//! one name.
 //!
 //! # The file — ONE file
 //!
 //! `~/.config/zenictra/zenictra.toml` (XDG respected, the SAME root
-//! law the bubble config carries — including the ZXQ-77 danger-path
+//! law the bubble config carries — including the oxyzenQ-77ADC danger-path
 //! refusal: a redirect into `/tmp` or its kin is refused named).
 //! The owner's law, night-cybergym-3: "config zenictra jadi satu
 //! aja" — the settings live in the BUBBLE config's own file, as the
@@ -65,7 +76,7 @@
 //! style: the seven shapes (hexagon the default); size 12..=64 px;
 //! opacity 0.3..=1.0 (the 30 percent floor, night-cybergym-4: below
 //! it the scene is hard to see); engine: the three
-//! ZXQ-O2 profiles (adaptive the default); theme: the six whole-look
+//! oxyzenQ-77ADC profiles (adaptive the default); theme: the six whole-look
 //! presets (neon-purple the default, the shipped pair); color:
 //! `#rrggbb`; at
 //! most 10 saved color slots and 10 named sessions (a session's
@@ -145,7 +156,7 @@ pub fn canvas_to_string(canvas: (u32, u32)) -> String {
 /// the default): the set-master's style lane lists these in
 /// declaration order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum ZxqStyle {
+pub enum AdcStyle {
     /// The regular hexagon — the default shape.
     #[default]
     Hexagon,
@@ -165,17 +176,17 @@ pub enum ZxqStyle {
     Box,
 }
 
-impl ZxqStyle {
+impl AdcStyle {
     /// The file spelling.
     pub fn as_str(self) -> &'static str {
         match self {
-            ZxqStyle::Hexagon => "hexagon",
-            ZxqStyle::Circle => "circle",
-            ZxqStyle::Rounded => "rounded",
-            ZxqStyle::Octagon => "octagon",
-            ZxqStyle::Cut => "cut",
-            ZxqStyle::Orion => "orion",
-            ZxqStyle::Box => "box",
+            AdcStyle::Hexagon => "hexagon",
+            AdcStyle::Circle => "circle",
+            AdcStyle::Rounded => "rounded",
+            AdcStyle::Octagon => "octagon",
+            AdcStyle::Cut => "cut",
+            AdcStyle::Orion => "orion",
+            AdcStyle::Box => "box",
         }
     }
 
@@ -186,13 +197,13 @@ impl ZxqStyle {
     /// written in the window's words still parses.
     pub fn parse(text: &str) -> Result<Self, String> {
         match text {
-            "hexagon" => Ok(ZxqStyle::Hexagon),
-            "circle" => Ok(ZxqStyle::Circle),
-            "rounded" | "rounded-square" => Ok(ZxqStyle::Rounded),
-            "octagon" => Ok(ZxqStyle::Octagon),
-            "cut" | "cut-corner-square" | "cyber-45-degre" => Ok(ZxqStyle::Cut),
-            "orion" => Ok(ZxqStyle::Orion),
-            "box" => Ok(ZxqStyle::Box),
+            "hexagon" => Ok(AdcStyle::Hexagon),
+            "circle" => Ok(AdcStyle::Circle),
+            "rounded" | "rounded-square" => Ok(AdcStyle::Rounded),
+            "octagon" => Ok(AdcStyle::Octagon),
+            "cut" | "cut-corner-square" | "cyber-45-degre" => Ok(AdcStyle::Cut),
+            "orion" => Ok(AdcStyle::Orion),
+            "box" => Ok(AdcStyle::Box),
             _ => Err(format!(
                 "`{text}` — a style is hexagon | circle | rounded | octagon | cut | orion | box"
             )),
@@ -202,25 +213,25 @@ impl ZxqStyle {
     /// The next style in the cycle (the set-master's style pill).
     pub fn next(self) -> Self {
         match self {
-            ZxqStyle::Hexagon => ZxqStyle::Circle,
-            ZxqStyle::Circle => ZxqStyle::Rounded,
-            ZxqStyle::Rounded => ZxqStyle::Octagon,
-            ZxqStyle::Octagon => ZxqStyle::Cut,
-            ZxqStyle::Cut => ZxqStyle::Orion,
-            ZxqStyle::Orion => ZxqStyle::Box,
-            ZxqStyle::Box => ZxqStyle::Hexagon,
+            AdcStyle::Hexagon => AdcStyle::Circle,
+            AdcStyle::Circle => AdcStyle::Rounded,
+            AdcStyle::Rounded => AdcStyle::Octagon,
+            AdcStyle::Octagon => AdcStyle::Cut,
+            AdcStyle::Cut => AdcStyle::Orion,
+            AdcStyle::Orion => AdcStyle::Box,
+            AdcStyle::Box => AdcStyle::Hexagon,
         }
     }
 
     /// Every style, declaration order (the cycle's law).
-    pub const ALL: [ZxqStyle; 7] = [
-        ZxqStyle::Hexagon,
-        ZxqStyle::Circle,
-        ZxqStyle::Rounded,
-        ZxqStyle::Octagon,
-        ZxqStyle::Cut,
-        ZxqStyle::Orion,
-        ZxqStyle::Box,
+    pub const ALL: [AdcStyle; 7] = [
+        AdcStyle::Hexagon,
+        AdcStyle::Circle,
+        AdcStyle::Rounded,
+        AdcStyle::Octagon,
+        AdcStyle::Cut,
+        AdcStyle::Orion,
+        AdcStyle::Box,
     ];
 }
 
@@ -233,7 +244,7 @@ impl ZxqStyle {
 /// blur/solid gradient pure black, to avoid conflict colors") — a
 /// theme colors the bubbles, never the window behind them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum ZxqTheme {
+pub enum AdcTheme {
     /// The owner's own idea: the spaceship cockpit — deck steel
     /// fading into hull black, the cold-instrument look.
     Spaceship,
@@ -287,21 +298,21 @@ pub enum ZxqTheme {
     DepthSea,
 }
 
-impl ZxqTheme {
+impl AdcTheme {
     /// The file spelling.
     pub fn as_str(self) -> &'static str {
         match self {
-            ZxqTheme::Spaceship => "spaceship",
-            ZxqTheme::ZCyberBlade => "z-cyber-blade",
-            ZxqTheme::NeonPurple => "neon-purple",
-            ZxqTheme::LaserNanoseconds => "laser-nanoseconds",
-            ZxqTheme::Mariana => "mariana",
-            ZxqTheme::TerminalAmber => "terminal-amber",
-            ZxqTheme::Forest => "forest",
-            ZxqTheme::Carbon => "carbon",
-            ZxqTheme::Atomic => "atomic",
-            ZxqTheme::Cafe => "cafe",
-            ZxqTheme::DepthSea => "depth-sea",
+            AdcTheme::Spaceship => "spaceship",
+            AdcTheme::ZCyberBlade => "z-cyber-blade",
+            AdcTheme::NeonPurple => "neon-purple",
+            AdcTheme::LaserNanoseconds => "laser-nanoseconds",
+            AdcTheme::Mariana => "mariana",
+            AdcTheme::TerminalAmber => "terminal-amber",
+            AdcTheme::Forest => "forest",
+            AdcTheme::Carbon => "carbon",
+            AdcTheme::Atomic => "atomic",
+            AdcTheme::Cafe => "cafe",
+            AdcTheme::DepthSea => "depth-sea",
         }
     }
 
@@ -309,17 +320,17 @@ impl ZxqTheme {
     /// names the eleven).
     pub fn parse(text: &str) -> Result<Self, String> {
         match text {
-            "spaceship" => Ok(ZxqTheme::Spaceship),
-            "z-cyber-blade" => Ok(ZxqTheme::ZCyberBlade),
-            "neon-purple" => Ok(ZxqTheme::NeonPurple),
-            "laser-nanoseconds" => Ok(ZxqTheme::LaserNanoseconds),
-            "mariana" => Ok(ZxqTheme::Mariana),
-            "terminal-amber" => Ok(ZxqTheme::TerminalAmber),
-            "forest" => Ok(ZxqTheme::Forest),
-            "carbon" => Ok(ZxqTheme::Carbon),
-            "atomic" => Ok(ZxqTheme::Atomic),
-            "cafe" => Ok(ZxqTheme::Cafe),
-            "depth-sea" => Ok(ZxqTheme::DepthSea),
+            "spaceship" => Ok(AdcTheme::Spaceship),
+            "z-cyber-blade" => Ok(AdcTheme::ZCyberBlade),
+            "neon-purple" => Ok(AdcTheme::NeonPurple),
+            "laser-nanoseconds" => Ok(AdcTheme::LaserNanoseconds),
+            "mariana" => Ok(AdcTheme::Mariana),
+            "terminal-amber" => Ok(AdcTheme::TerminalAmber),
+            "forest" => Ok(AdcTheme::Forest),
+            "carbon" => Ok(AdcTheme::Carbon),
+            "atomic" => Ok(AdcTheme::Atomic),
+            "cafe" => Ok(AdcTheme::Cafe),
+            "depth-sea" => Ok(AdcTheme::DepthSea),
             _ => Err(format!(
                 "`{text}` — a theme is spaceship | z-cyber-blade | neon-purple | \
                  laser-nanoseconds | mariana | terminal-amber | forest | carbon | \
@@ -347,30 +358,30 @@ impl ZxqTheme {
             // steel start brightened past the muted mid blue — a
             // 46-point lightness gap over mariana's trench navy,
             // where the two blue-to-black walks used to read as one.
-            ZxqTheme::Spaceship => (hex("#8fa9c9"), hex("#141a22")),
-            ZxqTheme::ZCyberBlade => (hex("#00c8ff"), hex("#0d1520")),
+            AdcTheme::Spaceship => (hex("#8fa9c9"), hex("#141a22")),
+            AdcTheme::ZCyberBlade => (hex("#00c8ff"), hex("#0d1520")),
             // The default: the shipped constants themselves, so a
             // fresh install paints exactly the config's own DEFAULT
             // pair — the brand purple start kept byte-for-byte, the
             // end the KRYPTON DEEP slate (hue 270 against the
             // start's 270.7: the brand held at true dark).
-            ZxqTheme::NeonPurple => (hex("#a855f7"), hex("#281838")),
+            AdcTheme::NeonPurple => (hex("#a855f7"), hex("#281838")),
             // The dark housing the name always promised (the
             // retired end held the green too bright at the bottom).
-            ZxqTheme::LaserNanoseconds => (hex("#2eff7b"), hex("#04120a")),
-            ZxqTheme::Mariana => (hex("#0e3a5f"), hex("#030a10")),
-            ZxqTheme::TerminalAmber => (hex("#ffb454"), hex("#231708")),
+            AdcTheme::LaserNanoseconds => (hex("#2eff7b"), hex("#04120a")),
+            AdcTheme::Mariana => (hex("#0e3a5f"), hex("#030a10")),
+            AdcTheme::TerminalAmber => (hex("#ffb454"), hex("#231708")),
             // The zyntralium ports (night-cybergym-7, the owner's
             // ask): each pair walks zyntralium's own brand RGB into
             // a hue-preserving true-dark end — the dark-end law the
             // whole estate rides since cybergym-6, every port
             // measured against it before it landed (the settings
             // tests pin all eleven pairs to the law).
-            ZxqTheme::Forest => (hex("#7CB342"), hex("#1F2C11")),
-            ZxqTheme::Carbon => (hex("#D6D6D6"), hex("#0A0A0A")),
-            ZxqTheme::Atomic => (hex("#FF6D00"), hex("#321C0B")),
-            ZxqTheme::Cafe => (hex("#C68B59"), hex("#2B2017")),
-            ZxqTheme::DepthSea => (hex("#1FBFAD"), hex("#112C29")),
+            AdcTheme::Forest => (hex("#7CB342"), hex("#1F2C11")),
+            AdcTheme::Carbon => (hex("#D6D6D6"), hex("#0A0A0A")),
+            AdcTheme::Atomic => (hex("#FF6D00"), hex("#321C0B")),
+            AdcTheme::Cafe => (hex("#C68B59"), hex("#2B2017")),
+            AdcTheme::DepthSea => (hex("#1FBFAD"), hex("#112C29")),
         }
     }
 
@@ -380,29 +391,29 @@ impl ZxqTheme {
     /// depth-sea — the five whose seats measured distinct; the
     /// seven twins the port law skipped are priced in the
     /// night-cybergym-7 audit record).
-    pub const ALL: [ZxqTheme; 11] = [
-        ZxqTheme::Spaceship,
-        ZxqTheme::ZCyberBlade,
-        ZxqTheme::NeonPurple,
-        ZxqTheme::LaserNanoseconds,
-        ZxqTheme::Mariana,
-        ZxqTheme::TerminalAmber,
-        ZxqTheme::Forest,
-        ZxqTheme::Carbon,
-        ZxqTheme::Atomic,
-        ZxqTheme::Cafe,
-        ZxqTheme::DepthSea,
+    pub const ALL: [AdcTheme; 11] = [
+        AdcTheme::Spaceship,
+        AdcTheme::ZCyberBlade,
+        AdcTheme::NeonPurple,
+        AdcTheme::LaserNanoseconds,
+        AdcTheme::Mariana,
+        AdcTheme::TerminalAmber,
+        AdcTheme::Forest,
+        AdcTheme::Carbon,
+        AdcTheme::Atomic,
+        AdcTheme::Cafe,
+        AdcTheme::DepthSea,
     ];
 }
 
-/// The ZXQ-O2 engine profiles (night-masterzen-2): the touch lane's
+/// The oxyzenQ-77ADC engine profiles (night-masterzen-2): the touch lane's
 /// busy-spin budget — the tail of the precise-wait engine, the part
 /// of the click schedule the scheduler's wakeup jitter cannot touch.
 /// All three ride the same wire law (the click battery's 2 ms
 /// touch-down-to-lift bound); the profile changes how much of that
 /// budget is bought with spin (CPU) versus trusted to nanosleep.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum ZxqEngine {
+pub enum AdcEngine {
     /// 200 µs spin — the shipped default, the law the battery pins.
     #[default]
     Adaptive,
@@ -413,13 +424,13 @@ pub enum ZxqEngine {
     Balance,
 }
 
-impl ZxqEngine {
+impl AdcEngine {
     /// The file spelling.
     pub fn as_str(self) -> &'static str {
         match self {
-            ZxqEngine::Adaptive => "adaptive",
-            ZxqEngine::LowLatency => "low-latency",
-            ZxqEngine::Balance => "balance",
+            AdcEngine::Adaptive => "adaptive",
+            AdcEngine::LowLatency => "low-latency",
+            AdcEngine::Balance => "balance",
         }
     }
 
@@ -427,9 +438,9 @@ impl ZxqEngine {
     /// names the three).
     pub fn parse(text: &str) -> Result<Self, String> {
         match text {
-            "adaptive" => Ok(ZxqEngine::Adaptive),
-            "low-latency" => Ok(ZxqEngine::LowLatency),
-            "balance" => Ok(ZxqEngine::Balance),
+            "adaptive" => Ok(AdcEngine::Adaptive),
+            "low-latency" => Ok(AdcEngine::LowLatency),
+            "balance" => Ok(AdcEngine::Balance),
             _ => Err(format!(
                 "`{text}` — an engine is adaptive | low-latency | balance"
             )),
@@ -439,18 +450,18 @@ impl ZxqEngine {
     /// The next profile in the cycle (the set-master's engine pill).
     pub fn next(self) -> Self {
         match self {
-            ZxqEngine::Adaptive => ZxqEngine::LowLatency,
-            ZxqEngine::LowLatency => ZxqEngine::Balance,
-            ZxqEngine::Balance => ZxqEngine::Adaptive,
+            AdcEngine::Adaptive => AdcEngine::LowLatency,
+            AdcEngine::LowLatency => AdcEngine::Balance,
+            AdcEngine::Balance => AdcEngine::Adaptive,
         }
     }
 
     /// The busy-spin tail, microseconds (the profile's whole knob).
     pub fn spin_us(self) -> u64 {
         match self {
-            ZxqEngine::Adaptive => 200,
-            ZxqEngine::LowLatency => 600,
-            ZxqEngine::Balance => 120,
+            AdcEngine::Adaptive => 200,
+            AdcEngine::LowLatency => 600,
+            AdcEngine::Balance => 120,
         }
     }
 }
@@ -544,11 +555,11 @@ impl Session {
     }
 }
 
-/// The whole ZXQ-77 settings model.
+/// The whole oxyzenQ-77ADC settings model.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Settings {
     /// The bubble shape (the paint's own law).
-    pub style: ZxqStyle,
+    pub style: AdcStyle,
     /// The bubble size, 12..=64 px.
     pub size_px: i32,
     /// The opacity, 0.3..=1.0 — the 30% floor is the owner's law
@@ -557,15 +568,15 @@ pub struct Settings {
     /// minus walk — the parse clamps a legacy sub-floor value up to
     /// the floor so an old install keeps running).
     pub opacity: f64,
-    /// The ZXQ-O2 engine profile.
-    pub engine: ZxqEngine,
+    /// The oxyzenQ-77ADC engine profile.
+    pub engine: AdcEngine,
     /// The active color (the gradient start every bubble paints).
     pub color: Rgb,
     /// The whole-look theme (night-masterzen-4): the gradient PAIR
     /// the bubbles paint — its end rides the boot law (the theme
     /// wins over the config's legacy end; the color lane's start
     /// refinement survives on top).
-    pub theme: ZxqTheme,
+    pub theme: AdcTheme,
     /// The saved color slots, at most 10.
     pub colors: Vec<Rgb>,
     /// The named sessions, at most 10.
@@ -584,12 +595,12 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            style: ZxqStyle::Hexagon,
+            style: AdcStyle::Hexagon,
             size_px: 48,
             opacity: 1.0,
-            engine: ZxqEngine::Adaptive,
+            engine: AdcEngine::Adaptive,
             color: Rgb::parse("#a855f7").expect("the built-in default color"),
-            theme: ZxqTheme::default(),
+            theme: AdcTheme::default(),
             colors: vec![Rgb::parse("#a855f7").expect("the built-in default color")],
             sessions: Vec::new(),
             canvases: vec![DEFAULT_CANVAS],
@@ -598,7 +609,7 @@ impl Default for Settings {
     }
 }
 
-/// Every classified failure of the ZXQ-77 lane.
+/// Every classified failure of the oxyzenQ-77ADC lane.
 #[derive(Debug)]
 pub enum SettingsError {
     /// No home directory is knowable.
@@ -879,18 +890,18 @@ impl Settings {
         #[derive(PartialEq)]
         enum Section {
             None,
-            Zxq,
+            Adc,
             Color,
             Session,
             Canvas,
             /// The bubble config's lane: skipped whole.
             Foreign,
         }
-        let mut style: Option<ZxqStyle> = None;
+        let mut style: Option<AdcStyle> = None;
         let mut size_px: Option<i32> = None;
         let mut opacity: Option<f64> = None;
-        let mut engine: Option<ZxqEngine> = None;
-        let mut theme: Option<ZxqTheme> = None;
+        let mut engine: Option<AdcEngine> = None;
+        let mut theme: Option<AdcTheme> = None;
         let mut color: Option<Rgb> = None;
         let mut colors: Vec<Rgb> = Vec::new();
         let mut sessions: Vec<Session> = Vec::new();
@@ -943,7 +954,7 @@ impl Settings {
                     line_no,
                 )?;
                 section = match name.trim() {
-                    "zxq" => Section::Zxq,
+                    "zxq" => Section::Adc,
                     // The bubble lane's table (night-cybergym-3, the
                     // unified file): skipped whole.
                     "global" => Section::Foreign,
@@ -972,8 +983,8 @@ impl Settings {
                 Section::None => {
                     return Err(err(line_no, "a value before any table — open [zxq] first"));
                 }
-                Section::Zxq => match key.as_str() {
-                    "style" => style = Some(ZxqStyle::parse(&value).map_err(|e| err(line_no, &e))?),
+                Section::Adc => match key.as_str() {
+                    "style" => style = Some(AdcStyle::parse(&value).map_err(|e| err(line_no, &e))?),
                     "size_px" => {
                         size_px = Some(
                             value
@@ -992,9 +1003,9 @@ impl Settings {
                         opacity = Some(v.clamp(OPACITY_FLOOR, 1.0));
                     }
                     "engine" => {
-                        engine = Some(ZxqEngine::parse(&value).map_err(|e| err(line_no, &e))?)
+                        engine = Some(AdcEngine::parse(&value).map_err(|e| err(line_no, &e))?)
                     }
-                    "theme" => theme = Some(ZxqTheme::parse(&value).map_err(|e| err(line_no, &e))?),
+                    "theme" => theme = Some(AdcTheme::parse(&value).map_err(|e| err(line_no, &e))?),
                     "color" => {
                         color = Some(
                             Rgb::parse(&value).map_err(|e| err(line_no, &format!("color {e}")))?,
@@ -1185,7 +1196,7 @@ impl Settings {
     /// unified shape only ([`unified_toml`]).
     pub fn to_toml(&self) -> String {
         let mut out = String::new();
-        out.push_str("# zenictra ZXQ-77 settings (night-masterzen-2) — generated and\n");
+        out.push_str("# zenictra oxyzenQ-77ADC settings (night-masterzen-2) — generated and\n");
         out.push_str("# hash-verified. Hand edits are legal only while zenictra is\n");
         out.push_str("# off (the file rides read-only while the player lives); every\n");
         out.push_str("# change the product writes re-hashes the file, and a load that\n");
@@ -1261,7 +1272,7 @@ fn seal_is_legacy(text: &str) -> bool {
 pub fn unified_toml(config: &Config, settings: &Settings) -> String {
     let mut out = String::new();
     out.push_str("# zenictra configuration — ONE file (night-cybergym-3): the\n");
-    out.push_str("# bubbles, the chrome, and the ZXQ-77 settings, sealed by the\n");
+    out.push_str("# bubbles, the chrome, and the oxyzenQ-77ADC settings, sealed by the\n");
     out.push_str("# hash-sha256 line at the bottom (night-cybergym-4: sha256, the\n");
     out.push_str("# owner's simpler-and-faster law, the key explicit). The seal\n");
     out.push_str("# covers EVERY byte above it — hand edits are legal only while\n");

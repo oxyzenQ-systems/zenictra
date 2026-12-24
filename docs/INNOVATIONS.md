@@ -123,7 +123,7 @@ place (no version bump, no kernel state grown):
    table's own), the single-click door to the window. Instrument:
    `the_console_paints_the_q_face` (the ink-count pin at the
    owner's canvas, the miri-sized twin beside it).
-2. **The ZXQ-77 window** — ONE complete floating panel, CENTERED on
+2. **The oxyzenQ-77ADC window** — ONE complete floating panel, CENTERED on
    the canvas (even-width panel law: the center is the center),
    the same rounded-box craft (radius 14) the menu windows always
    carried; the three sections (`[main]`, `[advanced]`,
@@ -181,7 +181,7 @@ its controls were dishonest by construction:
    `low-latency` with nothing on the screen ever naming which
    profile was live (the owner's report: "gue sentuh nothing
    efek"). The sheet now expands the engine row to a PICKER: the
-   three ZXQ-O2 profiles with the active one carrying its `[x]`
+   three oxyzenQ-77ADC profiles with the active one carrying its `[x]`
    mark, one click apart, the row's own word carrying the live
    value (`engine: low-latency`).
 2. **The size pills were a duplicate look** — the words "size-"
@@ -255,7 +255,7 @@ sustained at the LTS schedule 0.00%, burst at five times the
 schedule 0.20% of one core, the freeze witness flat at 0 KB, peak
 RSS 7448 KB over a real seeded config, and a living player exiting
 on `off` in 0.22 s — the critical resource, end to end, is
-invisible in use: the ZXQ-O2 adaptive law buys its sub-2 ms
+invisible in use: the oxyzenQ-77ADC adaptive law buys its sub-2 ms
 precision for hundredths of a percent of one core, the comfort
 posture the LTS contract wants. Instrument: the selftest's liveness pins
 (`player_alive`, `player_words`) + the CI session's own report
@@ -263,15 +263,15 @@ artifact, which now carries measured cost rows instead of skips.
 
 ### night-masterzen-2 (2026-12-22/23) — the realtime estate and the compactness law
 
-The owner's ZXQ-77 ask, landed move by move (no version bump, no
+The owner's oxyzenQ-77ADC ask, landed move by move (no version bump, no
 kernel state grown), closing with the CI compactness law:
 
-1. **The ZXQ-77 settings store** — `~/.config/zenictra/zen.toml`,
+1. **The oxyzenQ-77ADC settings store** — `~/.config/zenictra/zen.toml`,
    the realtime settings file the set-master console drives: bubble
    style (five shapes, hexagon the default), size 12..=64, opacity
    0.0..=1.0 (zero invisible, allowed), ten saved color slots, ten
    named sessions (50 bubbles each, the owner's 50-key law), the
-   ZXQ-O2 engine profile. The OPSEC posture: a SHA-512 hash line
+   oxyzenQ-77ADC engine profile. The OPSEC posture: a SHA-512 hash line
    over the file's own bytes (every load verifies, every save
    re-verifies — tamper or corruption refuses to run, named), mode
    0444 while the player is alive, and the fresh-settings verb
@@ -283,7 +283,7 @@ kernel state grown), closing with the CI compactness law:
    cut-corner), the hexagon the default; the digit glyphs as ink.
    Instrument: `shape_sdf` + the pairwise-distinct silhouette pin
    (`the_five_shapes_paint_distinct_silhouettes`).
-3. **The ZXQ-77 sheet** — the set-master menu's `menu` pill opens
+3. **The oxyzenQ-77ADC sheet** — the set-master menu's `menu` pill opens
    nine realtime settings pills (style/size-/size+/fade/solid/
    color/engine/sess/exit); every click answers on the next frame and
    persists on the player's own loop. Instrument: the pill-ink pins

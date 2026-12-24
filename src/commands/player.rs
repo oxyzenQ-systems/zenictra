@@ -487,14 +487,14 @@ fn poll_loop(
         }
 
         // The carry lane's output: every completed drop persists to
-        // the config file; the ZXQ-77 sheet's realtime changes
+        // the config file; the oxyzenQ-77ADC sheet's realtime changes
         // persist to the ONE sealed file (hash + verify, the store's
         // own law) — the two writes the player ever makes, plus the
         // bubble-edit lane's writes (a deleted bubble leaves, a
         // loaded session's layout lands — the deferred lanes gone
         // live, the same immediate-save law a drop rides).
         persist_drops(session);
-        persist_zxq(session);
+        persist_adc(session);
         persist_bubble_edits(session);
 
         // The ring gesture's verdict (night-masterzen-1): three
@@ -1259,16 +1259,16 @@ fn inject_lane(
 /// position; the file keeps the old one, and the refusal names it.
 /// The console bubble's drop rides the same lane
 /// (night-masterzen-3): one drop, one save, one banner.
-/// The ZXQ-77 persist lane (night-masterzen-2; the ONE writer since
+/// The oxyzenQ-77ADC persist lane (night-masterzen-2; the ONE writer since
 /// night-cybergym-3): the sheet's dirty settings land in the
 /// unified zenictra.toml — BOTH halves serialized, the whole file
-/// sealed, atomic write, read back, verify — and the ZXQ-O2
+/// sealed, atomic write, read back, verify — and the oxyzenQ-77ADC
 /// profile retunes the injector's spin tail realtime. A failed save
 /// prints and the live session keeps its changes (the same honesty
 /// the drag-save lane carries).
-fn persist_zxq(session: &mut Session<'_>) {
-    if let Some(changed) = session.scene.take_zxq_change() {
-        crate::inject::set_spin_tail_ns(session.scene.zxq_engine().spin_us() * 1_000);
+fn persist_adc(session: &mut Session<'_>) {
+    if let Some(changed) = session.scene.take_adc_change() {
+        crate::inject::set_spin_tail_ns(session.scene.adc_engine().spin_us() * 1_000);
         if let Err(e) = crate::settings::save_unified(&*session.config, &changed) {
             eprintln!(
                 "zenictra: the settings save failed: {e} — the changes stay live for \

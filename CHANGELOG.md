@@ -2796,6 +2796,22 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-8 (2026-12-24) — the one-name law, the update check, the znQ face, the black-hole birth, the anti-tornado law
+
+### night-cybergym-8 — the one-name law (first lane)
+
+- **oxyzenQ-77ADC (Adaptive Dynamic Curiosity)** is the ONE name the
+  architecture and the eBPF-supercharger engine answer (the owner's
+  ask: "nama architecturenya dan engine supercharger ebpf sama jadi
+  1 aja biar simple"). What the estate used to split across the
+  ZXQ-77 settings system and the ZXQ-O2 engine profiles is one
+  architecture, one engine, one name — every banner, window, doc,
+  and identifier (`AdcEngine`, `AdcStyle`, `AdcTheme`, the persist
+  lanes) carries it. The `[zxq]` TOML grammar is FROZEN by the
+  seal's own byte-compatibility law: a sealed zenictra.toml on disk
+  keeps loading unchanged, and the settings tests still pin the
+  round-trip.
+
 ### night-cybergym-7 (2026-12-24) — the zyntralium theme port, the set-master window's total redesign
 
 Two lanes in one night, both honest to the standing rules:

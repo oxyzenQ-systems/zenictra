@@ -26,7 +26,7 @@
 //! `$XDG_CONFIG_HOME/zenictra/zenictra.toml`, or `~/.config/...`
 //! when XDG is unset — ONE file since night-cybergym-3 (the
 //! owner's ask: "config zenictra jadi satu aja"). The settings
-//! store (the ZXQ-77 sheet) lives in THIS file too, as the `[zxq]`,
+//! store (the oxyzenQ-77ADC sheet) lives in THIS file too, as the `[zxq]`,
 //! `[[colors]]`, `[[canvases]]`, and `[[sessions]]` sections under
 //! a trailing SHA-512 `hash` line that seals the WHOLE file (the
 //! old `zen.toml` migrates in on the first load, then renames
@@ -428,7 +428,7 @@ impl Config {
             // their grammar and their hash seal are the settings
             // lane's law (a refusal here would break the one-file
             // contract); unknown tables still refuse.
-            Zxq,
+            Adc,
             Colors,
             Canvases,
             Sessions,
@@ -531,7 +531,7 @@ impl Config {
                     // the unified file): skipped whole.
                     "zxq" => {
                         close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
-                        section = Section::Zxq;
+                        section = Section::Adc;
                         continue;
                     }
                     other => {
@@ -568,7 +568,7 @@ impl Config {
                 // The settings store's own sections (night-cybergym-3,
                 // the unified file): every assignment inside them is
                 // the settings parser's grammar — skipped whole.
-                Section::Zxq | Section::Colors | Section::Canvases | Section::Sessions => {
+                Section::Adc | Section::Colors | Section::Canvases | Section::Sessions => {
                     continue;
                 }
                 Section::None => {
@@ -1380,7 +1380,7 @@ fn path_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf> {
         if !Path::new(xdg).is_absolute() {
             return None;
         }
-        // The ZXQ-77 OPSEC law (night-masterzen-2): the config root
+        // The oxyzenQ-77ADC OPSEC law (night-masterzen-2): the config root
         // must not live in a world-writable danger lane — /tmp and
         // its kin are where planted files and symlink farms live.
         // The redirect is refused, named.
@@ -1397,7 +1397,7 @@ fn path_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf> {
     })
 }
 
-/// The ZXQ-77 danger-path table (night-masterzen-2, the OPSEC law):
+/// The oxyzenQ-77ADC danger-path table (night-masterzen-2, the OPSEC law):
 /// the config root (the one zenictra.toml) must
 /// never live in a shared scratch lane. `/tmp` and `/var/tmp` are
 /// world-writable by design (planted files, symlink farms);
@@ -1413,7 +1413,7 @@ pub(crate) fn config_root_is_dangerous(xdg: &str) -> bool {
         .any(|d| xdg == *d || xdg.starts_with(&format!("{d}/")))
 }
 
-/// The config ROOT directory (the ZXQ-77 OPSEC law's shared
+/// The config ROOT directory (the oxyzenQ-77ADC OPSEC law's shared
 /// resolver): the same XDG/HOME rule [`path_for`] carries, minus the
 /// file name — the settings store resolves against the
 /// SAME root the bubble config does, one law for both files.

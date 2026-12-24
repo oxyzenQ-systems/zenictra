@@ -49,7 +49,7 @@ while no edit law ran).
      and the second edit-exit save persists the walked place;
   8. the CONSOLE BUBBLE (night-masterzen-3, the [Q] face, the
      owner's engrave) — the set-master console: a single click
-     opens the ZXQ-77 window, ONE complete floating panel at the
+     opens the oxyzenQ-77ADC window, ONE complete floating panel at the
      canvas's CENTER; the setup-float-position row enters the edit
      mode, the save-setup row settles the session and returns
      through its own banner — one visible switch, no terminal, no
@@ -193,7 +193,7 @@ RING_CLICK_PX = (500, 581)
 # The set-master chrome (night-masterzen-3, the [Q] face;
 # night-masterzen-4 re-pinned at the compact pitch — 26 px rows):
 # the console's center (home (1220, 12) + 24) — a single click
-# opens the ZXQ-77 window, ONE complete panel at the canvas's
+# opens the oxyzenQ-77ADC window, ONE complete panel at the canvas's
 # CENTER. The window's geometry is pure (window_surface, pinned by
 # the scene tests): at this 1280x720 output the FIXED frame
 # (night-cybergym-4, the owner's iPhone-screen law — 553 of
@@ -265,7 +265,7 @@ ROWS = (
     "the ring gesture re-enters the edit mode",
     "the held walk parks the bubble at the release",
     "the second save persists the walked place",
-    "the console bubble opens the ZXQ-77 window",
+    "the console bubble opens the oxyzenQ-77ADC window",
     "the window's setup-float-position row enters the edit mode",
     "the window's save-setup row saves and returns",
     "the ring gesture toggles the edit mode",
@@ -358,7 +358,7 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
             ledger.fail_row("the edit battery plants the tap", f"rc={rc}: {out[:200]}")
             return
 
-    # The workdir plants OUTSIDE the danger lanes (the ZXQ-77 law):
+    # The workdir plants OUTSIDE the danger lanes (the oxyzenQ-77ADC law):
     # the battery's config home must obey the product's own path law.
     workdir = safe_workdir("zenedit-", handover_user)
     runtime_dir = os.path.join(workdir, "run")
@@ -798,7 +798,7 @@ def _edit_rows(
 
         # Rows (night-masterzen-3, the [Q] face): the console — the
         # set-master corner bubble whose single click opens the
-        # ZXQ-77 window, ONE complete panel at the canvas's CENTER.
+        # oxyzenQ-77ADC window, ONE complete panel at the canvas's CENTER.
         # The player is in PLAY mode here: the [Q] click opens the
         # window (the panel paints centered), the
         # setup-float-position row enters the mode, and the
@@ -808,12 +808,12 @@ def _edit_rows(
         menu_rows, menu_paint = poll(WINDOW_REGION, before_menu, deadline_s=5.0)
         if menu_rows is None or menu_paint < REGION_CHANGED_MIN:
             ledger.fail_row(
-                "the console bubble opens the ZXQ-77 window",
+                "the console bubble opens the oxyzenQ-77ADC window",
                 f"window-region diff {menu_paint} px — the panel never painted",
             )
             return
         ledger.pass_row(
-            "the console bubble opens the ZXQ-77 window",
+            "the console bubble opens the oxyzenQ-77ADC window",
             f"{menu_paint} px of the complete panel painted at the canvas's center",
         )
         reader.marker_seen.clear()

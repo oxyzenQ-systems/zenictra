@@ -14,7 +14,7 @@
 use super::testkit::{bubble, canvas, chrome, chrome_entry, chrome_window, style, window_view};
 use super::*;
 use crate::keys::Key;
-use crate::settings::ZxqStyle;
+use crate::settings::AdcStyle;
 
 fn count_non_transparent(pixels: &[u32], w: i32, region: (i32, i32, i32, i32)) -> usize {
     (region.1..region.3)
@@ -72,9 +72,9 @@ fn the_console_wears_the_active_style() {
         let (cx, cy) = console_home(w, s.size);
         count_non_transparent(&pixels, w, (cx, cy, cx + s.size, cy + s.size))
     };
-    let circle = paint_count(ZxqStyle::Circle);
-    let hexagon = paint_count(ZxqStyle::Hexagon);
-    let cut = paint_count(ZxqStyle::Cut);
+    let circle = paint_count(AdcStyle::Circle);
+    let hexagon = paint_count(AdcStyle::Hexagon);
+    let cut = paint_count(AdcStyle::Cut);
     assert_ne!(circle, hexagon, "a hexagon theme repaints the console");
     assert_ne!(hexagon, cut, "the cyber silhouette is its own shape");
     assert!(
@@ -442,7 +442,7 @@ fn the_letter_paints_its_ink() {
 
 #[test]
 fn the_seven_styles_paint_distinct_silhouettes() {
-    // night-masterzen-2, ZXQ-77: one bubble, seven styles — the fill
+    // night-masterzen-2, oxyzenQ-77ADC: one bubble, seven styles — the fill
     // counts are pairwise distinct (each shape's silhouette is its
     // own) and the ring paints on every shape.
     //
@@ -458,7 +458,7 @@ fn the_seven_styles_paint_distinct_silhouettes() {
     let size = 48;
     let mut counts = Vec::new();
     let full = premultiplied(LETTER_INK, 1.0);
-    for shape in crate::settings::ZxqStyle::ALL {
+    for shape in crate::settings::AdcStyle::ALL {
         // The interpreted twin: 96x96 under miri (the compactness
         // law) — the bubble's box (40..88) and every count region
         // are box-local; the native lanes keep the 128x128.
@@ -541,7 +541,7 @@ fn the_whole_letter_rides_every_shape_across_the_size_band() {
     for size in sizes {
         let mut counts = Vec::new();
         let full = premultiplied(LETTER_INK, 1.0);
-        for shape in crate::settings::ZxqStyle::ALL {
+        for shape in crate::settings::AdcStyle::ALL {
             #[cfg(miri)]
             let (w, h) = (96, 96);
             #[cfg(not(miri))]
@@ -617,7 +617,7 @@ fn the_corner_inkers_ride_whole_on_every_shape() {
     let sizes = [48, 96];
     let full = premultiplied(LETTER_INK, 1.0);
     for size in sizes {
-        for shape in crate::settings::ZxqStyle::ALL {
+        for shape in crate::settings::AdcStyle::ALL {
             for c in letters {
                 #[cfg(miri)]
                 let (w, h) = (96, 96);
@@ -695,7 +695,7 @@ fn the_x_height_letter_rides_the_half_row_lift() {
             .find(|&(py, px)| pixels[(py * w + px) as usize] == full)
             .expect("the glyph paints ink")
             .0;
-        let scale = glyph_scale_for(crate::settings::ZxqStyle::Circle, size);
+        let scale = glyph_scale_for(crate::settings::AdcStyle::Circle, size);
         let gy0 = (size - 7 * scale) / 2;
         let glyph = crate::overlay::font::glyph(c).expect("the glyph");
         let first_row = glyph.iter().position(|row| *row != 0).expect("inked") as i32;
