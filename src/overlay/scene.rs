@@ -3932,6 +3932,16 @@ impl Scene {
         self.state.bubbles.len()
     }
 
+    /// The Wayland session's own facts, cut from the connection the
+    /// scene actually bound (night-cybergym-10's verbose banner): the
+    /// negotiated compositor and layer-shell interface versions —
+    /// read straight off the bound proxies, the truth the session
+    /// runs, never a guess or a hardcoded label. The banner prints
+    /// them beside the socket name.
+    pub fn wayland_facts(&self) -> (u32, u32) {
+        (self.state.compositor.version(), self.state.layer.version())
+    }
+
     /// The edit mode's scope setter (night-cybergym-4, the
     /// separation law): the player's entering flip names the door
     /// the owner walked through — the scene's lane gates (the

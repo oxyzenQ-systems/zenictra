@@ -60,6 +60,41 @@ fn open_events_ring() -> Result<RingBuf<MapData>, String> {
     RingBuf::try_from(owned).map_err(|e| format!("the pinned events map is not a ring buffer: {e}"))
 }
 
+/// The pinned tap's own facts (night-cybergym-10's verbose banner):
+/// which entries the pin directory holds at `on` time — the program,
+/// its link, the control plane, the events ring, the dropped ledger.
+/// Honest by construction: the control and events maps already
+/// proved themselves (the verb refuses without them), and an entry
+/// that does not exist is never named — the line lists exactly what
+/// the filesystem holds, nothing the tap wishes it held.
+fn ebpf_pin_facts() -> String {
+    let pins = [
+        ("tap", pin::PIN_PROG),
+        ("tap_link", pin::PIN_LINK),
+        ("control", pin::PIN_MAP_CONTROL),
+        ("events", pin::PIN_MAP_EVENTS),
+        ("dropped", pin::PIN_MAP_DROPPED),
+    ];
+    let live: Vec<&str> = pins
+        .iter()
+        .filter(|(_, path)| std::path::Path::new(path).exists())
+        .map(|(name, _)| *name)
+        .collect();
+    if live.is_empty() {
+        format!("{} holds nothing", pin::PIN_DIR)
+    } else {
+        format!("{} holds {}", pin::PIN_DIR, live.join(", "))
+    }
+}
+
+/// The Wayland socket the session rides (night-cybergym-10's verbose
+/// banner): WAYLAND_DISPLAY names it; an unset name means the fd
+/// handoff (WAYLAND_SOCKET) opened the connection — named honestly,
+/// never guessed.
+fn wayland_socket() -> String {
+    std::env::var("WAYLAND_DISPLAY").unwrap_or_else(|_| "the WAYLAND_SOCKET fd handoff".to_string())
+}
+
 /// Run the on verb. Returns the process exit code.
 pub fn run() -> i32 {
     // 1. The control plane: refuse honestly when the tap is not
@@ -142,6 +177,34 @@ pub fn run() -> i32 {
     println!("zenictra, A realtime setup.");
     println!("Copyright (c) 2026 rezky_nightky (oxyzenQ)");
     println!("{:-<42}", "");
+    // night-cybergym-10, the owner's ask: "verbosenya bisa dibuat
+    // lebih detail contoh ada id commit, time, wayland, ebpf, etc
+    // pokoknya mirip sama cosmostrix" — the banner leads with the
+    // run's identity facts, one line each: the build (the package's
+    // version, the commit it was cut from, the build's own UTC
+    // stamp — all compile-time truth the info lane already carried
+    // for the version report), the target and the commit-signature
+    // verdict (the sig ladder's honest degraded states print as
+    // themselves — `unsigned` is a fact, not an apology), and the
+    // run's own clock and pid (the clock lane's ISO stamp, the
+    // pid the control map registered). Same tidy law as
+    // night-cybergym-3: a fact a line, no paragraph walls.
+    println!(
+        "zenictra: build v{} — commit {}, built {}",
+        crate::info::build::VERSION,
+        crate::info::build::build_hash(),
+        crate::info::build::build_time()
+    );
+    println!(
+        "zenictra: build target {} — commit signature {}",
+        crate::info::build::build_label(),
+        crate::info::build::vcs_commit_sig()
+    );
+    println!(
+        "zenictra: time {} — pid {}",
+        crate::info::clock::iso_utc_millis(),
+        my_pid_u32
+    );
     println!(
         "zenictra: {} bubbles from {}",
         config.bubbles.len(),
@@ -210,6 +273,19 @@ pub fn run() -> i32 {
         "zenictra: the arrow pad fires on the arrow keys themselves — a..z stay free for \
          your binds (up to 50 bubbles: letters, digits, no-shift symbols, arrows)"
     );
+    // The session's own facts (night-cybergym-10's verbose banner,
+    // the wayland and ebpf lines the owner asked for): the socket,
+    // the negotiated interface versions (the scene's own truth, cut
+    // from the bound proxies), and the pinned tap's live entries.
+    // One fact a line, beside the scene facts they belong to.
+    let (compositor_v, shell_v) = scene.wayland_facts();
+    println!(
+        "zenictra: wayland — socket '{}', compositor v{}, layer-shell v{}",
+        wayland_socket(),
+        compositor_v,
+        shell_v
+    );
+    println!("zenictra: ebpf tap — {}", ebpf_pin_facts());
 
     // 5. The virtual pointer: the injection lane, opened BEFORE the
     //    gate flips too (fail-before-start: a player that cannot
