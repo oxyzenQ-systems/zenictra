@@ -517,7 +517,18 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   deep-ocean steel #0e3a5f into trench black #030a10, the ledger's
   own depth rule), and `terminal-amber` (the agent's second
   design — the CRT phosphor #ffb454 over dark housing #231708, the
-  consoles this one comes from). Every pair rides the dark-end
+  consoles this one comes from), and the zyntralium ports
+  (night-cybergym-7, the owner's ask to bring the sibling project's
+  theme family home: `forest` (the deep woodland — leaf-green
+  #7cb342 over the forest-floor dark #1f2c11), `carbon` (the
+  near-mono industrial — silver #d6d6d6 over near-black #0a0a0a),
+  `atomic` (the retro lab bench — atomic orange #ff6d00 over the
+  rust-dark #321c0b), `cafe` (the warm coffee-house — caramel
+  #c68b59 over the coffee-dark #2b2017), and `depth-sea` (the deep
+  ocean — bioluminescent teal #1fbfad over the abyss-dark #112c29);
+  the other seven zyntralium palettes measured as twins of the
+  seats above and stayed home — the numbers live in the
+  night-cybergym-7 audit record). Every pair rides the dark-end
   law (night-cybergym-6: no end lighter than 25% lightness, the
   letter ink always in contrast). The theme's end also rides the BOOT law: the picked
   theme's pair wins over the config's legacy `[global]` end, the

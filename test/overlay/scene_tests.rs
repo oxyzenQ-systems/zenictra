@@ -1358,13 +1358,13 @@ fn the_add_lanes_placement_cascades_from_the_center() {
 }
 
 #[test]
-fn the_theme_row_carries_the_six_presets() {
-    // night-masterzen-4, the owner's engrave: the theme lane under
-    // [advanced] — the owner's four (spaceship, z-cyber-blade,
-    // neon-purple, laser-nanoseconds) and the agent's two (mariana,
-    // terminal-amber), one cell each, a click applying the pair
-    // realtime, the ACTIVE one wearing [active], the label carrying
-    // the live theme.
+fn the_theme_row_carries_the_eleven_presets() {
+    // night-masterzen-4's six + night-cybergym-7's zyntralium ports:
+    // the theme lane under ADVANCED carries every preset — the
+    // estate's own six, then the five ports (forest, carbon, atomic,
+    // cafe, depth-sea) in zyntralium's catalog order, one cell each,
+    // a click applying the pair realtime, the ACTIVE one wearing
+    // [active], the label carrying the live theme.
     let mut view = window_view();
     view.theme = crate::settings::ZxqTheme::TerminalAmber;
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
@@ -1382,8 +1382,13 @@ fn the_theme_row_carries_the_six_presets() {
             "laser-nanoseconds",
             "mariana",
             "terminal-amber [active]",
+            "forest",
+            "carbon",
+            "atomic",
+            "cafe",
+            "depth-sea",
         ],
-        "the six themes, the active mark on the picked one"
+        "the eleven themes, the active mark on the picked one"
     );
     assert!(
         labels.iter().any(|(w, _)| w == "theme: terminal-amber"),

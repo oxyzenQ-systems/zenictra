@@ -258,6 +258,33 @@ pub enum ZxqTheme {
     /// phosphor the consoles before this one glowed, warm over
     /// dark housing.
     TerminalAmber,
+    /// The zyntralium port (night-cybergym-7, the owner's ask: bring
+    /// zyntralium's theme family into zenictra): the deep woodland —
+    /// leaf-green brand #7CB342 over the forest floor dark, muted
+    /// where laser-nanoseconds glows (the distinct seat the port
+    /// law measured: 53 hue points from the laser's neon green).
+    Forest,
+    /// The zyntralium port: the near-mono industrial — silver brand
+    /// #D6D6D6 over near-black #0A0A0A, the one mono seat the
+    /// estate never had (the port's own identity: minimal accents,
+    /// the silver walking into the works).
+    Carbon,
+    /// The zyntralium port: the retro lab bench — atomic orange
+    /// #FF6D00 over the rust-dark #321C0B (fire orange where
+    /// terminal-amber glows soft yellow: the red lean plus 16.5
+    /// lightness points hold the seats apart).
+    Atomic,
+    /// The zyntralium port: the warm coffee-house — caramel brand
+    /// #C68B59 over the coffee-dark #2B2017, muted tan against the
+    /// amber's vivid glow (half the saturation, its own read).
+    Cafe,
+    /// The zyntralium port: the deep ocean — bioluminescent teal
+    /// #1FBFAD over the abyss-dark #112C29, the teal seat the
+    /// estate never had (the port's closest neighbor by lightness —
+    /// z-cyber-blade at 6.5 points — but a 20-hue-point, muted
+    /// deep-teal walk the bright saturated cyan blade never
+    /// paints).
+    DepthSea,
 }
 
 impl ZxqTheme {
@@ -270,11 +297,16 @@ impl ZxqTheme {
             ZxqTheme::LaserNanoseconds => "laser-nanoseconds",
             ZxqTheme::Mariana => "mariana",
             ZxqTheme::TerminalAmber => "terminal-amber",
+            ZxqTheme::Forest => "forest",
+            ZxqTheme::Carbon => "carbon",
+            ZxqTheme::Atomic => "atomic",
+            ZxqTheme::Cafe => "cafe",
+            ZxqTheme::DepthSea => "depth-sea",
         }
     }
 
     /// Parse the file spelling (unknown words refused, the fix
-    /// names the six).
+    /// names the eleven).
     pub fn parse(text: &str) -> Result<Self, String> {
         match text {
             "spaceship" => Ok(ZxqTheme::Spaceship),
@@ -283,9 +315,15 @@ impl ZxqTheme {
             "laser-nanoseconds" => Ok(ZxqTheme::LaserNanoseconds),
             "mariana" => Ok(ZxqTheme::Mariana),
             "terminal-amber" => Ok(ZxqTheme::TerminalAmber),
+            "forest" => Ok(ZxqTheme::Forest),
+            "carbon" => Ok(ZxqTheme::Carbon),
+            "atomic" => Ok(ZxqTheme::Atomic),
+            "cafe" => Ok(ZxqTheme::Cafe),
+            "depth-sea" => Ok(ZxqTheme::DepthSea),
             _ => Err(format!(
                 "`{text}` — a theme is spaceship | z-cyber-blade | neon-purple | \
-                 laser-nanoseconds | mariana | terminal-amber"
+                 laser-nanoseconds | mariana | terminal-amber | forest | carbon | \
+                 atomic | cafe | depth-sea"
             )),
         }
     }
@@ -322,17 +360,38 @@ impl ZxqTheme {
             ZxqTheme::LaserNanoseconds => (hex("#2eff7b"), hex("#04120a")),
             ZxqTheme::Mariana => (hex("#0e3a5f"), hex("#030a10")),
             ZxqTheme::TerminalAmber => (hex("#ffb454"), hex("#231708")),
+            // The zyntralium ports (night-cybergym-7, the owner's
+            // ask): each pair walks zyntralium's own brand RGB into
+            // a hue-preserving true-dark end — the dark-end law the
+            // whole estate rides since cybergym-6, every port
+            // measured against it before it landed (the settings
+            // tests pin all eleven pairs to the law).
+            ZxqTheme::Forest => (hex("#7CB342"), hex("#1F2C11")),
+            ZxqTheme::Carbon => (hex("#D6D6D6"), hex("#0A0A0A")),
+            ZxqTheme::Atomic => (hex("#FF6D00"), hex("#321C0B")),
+            ZxqTheme::Cafe => (hex("#C68B59"), hex("#2B2017")),
+            ZxqTheme::DepthSea => (hex("#1FBFAD"), hex("#112C29")),
         }
     }
 
-    /// Every theme, declaration order (the window's row order).
-    pub const ALL: [ZxqTheme; 6] = [
+    /// Every theme, declaration order (the window's row order):
+    /// the estate's own six, then the zyntralium ports in
+    /// zyntralium's catalog order (forest, carbon, atomic, cafe,
+    /// depth-sea — the five whose seats measured distinct; the
+    /// seven twins the port law skipped are priced in the
+    /// night-cybergym-7 audit record).
+    pub const ALL: [ZxqTheme; 11] = [
         ZxqTheme::Spaceship,
         ZxqTheme::ZCyberBlade,
         ZxqTheme::NeonPurple,
         ZxqTheme::LaserNanoseconds,
         ZxqTheme::Mariana,
         ZxqTheme::TerminalAmber,
+        ZxqTheme::Forest,
+        ZxqTheme::Carbon,
+        ZxqTheme::Atomic,
+        ZxqTheme::Cafe,
+        ZxqTheme::DepthSea,
     ];
 }
 

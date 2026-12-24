@@ -428,7 +428,7 @@ fn the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_look() {
         );
         seen.push(pair);
     }
-    assert_eq!(seen.len(), 6, "six themes, six distinct pairs");
+    assert_eq!(seen.len(), 11, "eleven themes, eleven distinct pairs");
     // The default: the shipped constants themselves.
     let (start, end) = ZxqTheme::default().pair();
     assert_eq!(
