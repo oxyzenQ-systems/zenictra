@@ -1166,7 +1166,9 @@ def _spawn_player(led: Ledger, seat_env: list[str], binary: str,
     # after the landing line — not through the animation's render
     # bursts (the first CI run's write slices read the bursts' own
     # noise: a 48 us median against the 28 us pin).
-    reader.birth_landed_seen.wait(12)
+    # night-cybergym-11: the landing marker is "the world stands" —
+    # every opening's own line ends in it, whatever the sheet names.
+    reader.landed_seen.wait(12)
     return player, reader
 
 

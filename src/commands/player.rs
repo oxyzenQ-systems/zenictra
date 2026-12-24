@@ -499,9 +499,12 @@ fn poll_loop(
         // The welcome's landing (night-cybergym-8): one line, once —
         // the banner the measuring batteries wait for (their windows
         // open on the landed, quiet player; the birthing one is a
-        // bounded startup).
-        if session.scene.take_birth_landed() {
-            println!("zenictra: the birth landed — the world stands");
+        // bounded startup). night-cybergym-11: the line is the
+        // OPENING's own words — the birth's historical line or the
+        // ambient mode's own name, every one ending in "the world
+        // stands" (the batteries' stable marker).
+        if let Some(landing) = session.scene.take_birth_landed() {
+            println!("zenictra: {landing}");
             let _ = std::io::stdout().flush();
         }
 

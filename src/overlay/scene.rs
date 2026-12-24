@@ -4153,12 +4153,19 @@ impl Scene {
     }
 
     /// Take the welcome's landing flag (night-cybergym-8): true
-    /// exactly once, when the black-hole birth ends — by its own
-    /// clock or by a skip (any input lands the world at once). The
-    /// player drains it into the landing banner the measuring
-    /// batteries wait for.
-    pub fn take_birth_landed(&mut self) -> bool {
-        std::mem::take(&mut self.state.birth_landed)
+    /// exactly once, when the opening ends — by its own clock or by
+    /// a skip (any input lands the world at once), and for every
+    /// ambient opening (night-cybergym-11) with the very first
+    /// frame. The player drains it into the landing banner the
+    /// measuring batteries wait for — the line is the OPENING's own
+    /// words (the birth keeps its historical line, every ambient
+    /// mode names itself), always ending in "the world stands".
+    pub fn take_birth_landed(&mut self) -> Option<&'static str> {
+        if std::mem::take(&mut self.state.birth_landed) {
+            Some(self.state.settings.opening.landing_line())
+        } else {
+            None
+        }
     }
 
     /// Take the edit form's verbose notices (night-cybergym-7):
@@ -6967,9 +6974,19 @@ impl Dispatch<super::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV1, ()> fo
                 // sized, the world about to stand — starts the
                 // black-hole birth (later configures only resize;
                 // a resize never rebirths).
+                // night-cybergym-11, the opening cinematic: the birth
+                // is one of FIVE openings now — it plays only when
+                // the [zxq] sheet names it; every ambient opening
+                // stands the world at once, its own landing banner
+                // firing with the first frame (the batteries wait on
+                // "the world stands", true in every mode).
                 if !state.configured {
-                    state.birth = Some(std::time::Instant::now());
-                    state.birth_frame = 0;
+                    if state.settings.opening == crate::settings::AdcOpening::BlackholeBirth {
+                        state.birth = Some(std::time::Instant::now());
+                        state.birth_frame = 0;
+                    } else {
+                        state.birth_landed = true;
+                    }
                 }
                 state.configured = true;
                 if width > 0 && height > 0 {

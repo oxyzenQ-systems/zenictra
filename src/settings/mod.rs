@@ -124,6 +124,94 @@ pub const DEFAULT_CANVAS: (u32, u32) = (1920, 1200);
 /// The maximum canvas presets (the owner's law).
 pub const CANVAS_SLOTS_MAX: usize = 10;
 
+/// The opening cinematic (night-cybergym-11, the owner's ask): the
+/// animation identity the world answers when zenictra comes alive
+/// — the black-hole birth (night-cybergym-8's welcome) or one of
+/// the four premium ambient modes the same ask engraved. The
+/// DEFAULT is event-horizon-hover (the owner's law: "by default
+/// zenictra pakai opening cinematic even-horizon hover"), and the
+/// setting rides the `[zxq]` sheet beside the engine it names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum AdcOpening {
+    /// The black-hole birth — night-cybergym-8's welcome: the dot,
+    /// the collapse, the emergence. A bounded one-shot (~2 s), any
+    /// input skipping to the standing world.
+    BlackholeBirth,
+    /// Gravitational lensing around the ring the pointer nears
+    /// (paint-only, motion-gated — the anti-tornado law intact).
+    #[default]
+    EventHorizonHover,
+    /// The thin theme-colored trail that follows the pointer,
+    /// easing out over ~600 ms.
+    AccretionTrail,
+    /// The set-master window's own reveal: threads drawing
+    /// themselves from the console [Q] to the frame's corners,
+    /// merging into the grey rim.
+    ConstellationLink,
+    /// The idle breathing — every ring ±1 px sinusoidal, per-bubble
+    /// phase, ±2 percent brightness, skippable on input.
+    ZenithBreath,
+}
+
+impl AdcOpening {
+    /// The file spelling.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AdcOpening::BlackholeBirth => "blackhole-birth",
+            AdcOpening::EventHorizonHover => "event-horizon-hover",
+            AdcOpening::AccretionTrail => "accretion-trail",
+            AdcOpening::ConstellationLink => "constellation-link",
+            AdcOpening::ZenithBreath => "zenith-breath",
+        }
+    }
+
+    /// Parse the file spelling (unknown words refused, the fix
+    /// names the five).
+    pub fn parse(text: &str) -> Result<Self, String> {
+        match text {
+            "blackhole-birth" => Ok(AdcOpening::BlackholeBirth),
+            "event-horizon-hover" => Ok(AdcOpening::EventHorizonHover),
+            "accretion-trail" => Ok(AdcOpening::AccretionTrail),
+            "constellation-link" => Ok(AdcOpening::ConstellationLink),
+            "zenith-breath" => Ok(AdcOpening::ZenithBreath),
+            _ => Err(format!(
+                "`{text}` — an opening is blackhole-birth | event-horizon-hover | \
+                 accretion-trail | constellation-link | zenith-breath"
+            )),
+        }
+    }
+
+    /// All five, the sheet row's own order (the birth first — the
+    /// heritage — then the four premium modes in the owner's own
+    /// listing).
+    pub const ALL: [AdcOpening; 5] = [
+        AdcOpening::BlackholeBirth,
+        AdcOpening::EventHorizonHover,
+        AdcOpening::AccretionTrail,
+        AdcOpening::ConstellationLink,
+        AdcOpening::ZenithBreath,
+    ];
+
+    /// The landing banner's own words — the line the player prints
+    /// exactly once when the world stands (the batteries' quiet
+    /// marker). The birth keeps its historical line byte-identical;
+    /// every ambient opening names itself honestly — the banner is
+    /// a fact, never a stale inheritance.
+    pub fn landing_line(self) -> &'static str {
+        match self {
+            AdcOpening::BlackholeBirth => "the birth landed — the world stands",
+            AdcOpening::EventHorizonHover => {
+                "the event-horizon-hover opening landed — the world stands"
+            }
+            AdcOpening::AccretionTrail => "the accretion-trail opening landed — the world stands",
+            AdcOpening::ConstellationLink => {
+                "the constellation-link opening landed — the world stands"
+            }
+            AdcOpening::ZenithBreath => "the zenith-breath opening landed — the world stands",
+        }
+    }
+}
+
 /// Parse a canvas spelling — `WxH` (the window's own notation,
 /// `1920x1200`).
 pub fn parse_canvas(text: &str) -> Result<(u32, u32), String> {
@@ -570,6 +658,11 @@ pub struct Settings {
     pub opacity: f64,
     /// The oxyzenQ-77ADC engine profile.
     pub engine: AdcEngine,
+    /// The opening cinematic (night-cybergym-11): the animation
+    /// identity the world answers at the spawn — the black-hole
+    /// birth or one of the four premium ambient modes. The default
+    /// is the owner's own law: event-horizon-hover.
+    pub opening: AdcOpening,
     /// The active color (the gradient start every bubble paints).
     pub color: Rgb,
     /// The whole-look theme (night-masterzen-4): the gradient PAIR
@@ -599,6 +692,7 @@ impl Default for Settings {
             size_px: 48,
             opacity: 1.0,
             engine: AdcEngine::Adaptive,
+            opening: AdcOpening::EventHorizonHover,
             color: Rgb::parse("#a855f7").expect("the built-in default color"),
             theme: AdcTheme::default(),
             colors: vec![Rgb::parse("#a855f7").expect("the built-in default color")],
@@ -901,6 +995,7 @@ impl Settings {
         let mut size_px: Option<i32> = None;
         let mut opacity: Option<f64> = None;
         let mut engine: Option<AdcEngine> = None;
+        let mut opening: Option<AdcOpening> = None;
         let mut theme: Option<AdcTheme> = None;
         let mut color: Option<Rgb> = None;
         let mut colors: Vec<Rgb> = Vec::new();
@@ -1005,6 +1100,9 @@ impl Settings {
                     "engine" => {
                         engine = Some(AdcEngine::parse(&value).map_err(|e| err(line_no, &e))?)
                     }
+                    "opening" => {
+                        opening = Some(AdcOpening::parse(&value).map_err(|e| err(line_no, &e))?)
+                    }
                     "theme" => theme = Some(AdcTheme::parse(&value).map_err(|e| err(line_no, &e))?),
                     "color" => {
                         color = Some(
@@ -1066,6 +1164,7 @@ impl Settings {
             size_px: size_px.unwrap_or(48),
             opacity: opacity.unwrap_or(1.0),
             engine: engine.unwrap_or_default(),
+            opening: opening.unwrap_or_default(),
             theme: theme.unwrap_or_default(),
             color: color
                 .unwrap_or_else(|| Rgb::parse("#a855f7").expect("the built-in default color")),
@@ -1168,6 +1267,7 @@ impl Settings {
         out.push_str(&format!("size_px = {}\n", self.size_px));
         out.push_str(&format!("opacity = {}\n", fmt_opacity(self.opacity)));
         out.push_str(&format!("engine = \"{}\"\n", self.engine.as_str()));
+        out.push_str(&format!("opening = \"{}\"\n", self.opening.as_str()));
         out.push_str(&format!("theme = \"{}\"\n", self.theme.as_str()));
         out.push_str(&format!("color = \"{}\"\n", self.color.to_hex()));
         out.push_str(&format!("canvas = \"{}\"\n", canvas_to_string(self.canvas)));

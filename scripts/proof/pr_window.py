@@ -143,8 +143,11 @@ class _PlayerReader:
         # night-cybergym-8: the black-hole birth's landing line — the
         # bounded one-shot welcome's own end. The measuring batteries
         # wait for it (their windows open on the landed, quiet
-        # player).
-        self.birth_landed_seen = threading.Event()
+        # player). night-cybergym-11: the opening is one of FIVE now
+        # and every landing line ends in "the world stands" — the
+        # stable marker every battery waits on, whatever the [zxq]
+        # sheet's opening names.
+        self.landed_seen = threading.Event()
         self.text: list[str] = []
         self._tail = ""
         self._fd = fd
@@ -173,8 +176,8 @@ class _PlayerReader:
                 self.gate_on_seen.set()
             if "player stopped" in "".join(self.text):
                 self.player_stopped.set()
-            if "the birth landed" in "".join(self.text):
-                self.birth_landed_seen.set()
+            if "the world stands" in "".join(self.text):
+                self.landed_seen.set()
 
     def snapshot(self) -> str:
         """The player's accumulated output, truncated — the hang's

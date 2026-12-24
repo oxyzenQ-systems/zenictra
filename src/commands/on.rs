@@ -267,6 +267,14 @@ pub fn run() -> i32 {
         scene.width(),
         scene.height()
     );
+    // The opening cinematic's own fact (night-cybergym-11): the
+    // animation identity the world answers — the owner's verbose
+    // law, one fact a line, the setting named where the scene facts
+    // it belongs to.
+    println!(
+        "zenictra: opening cinematic — {}",
+        settings.opening.as_str()
+    );
     println!("zenictra: play mode is click-through except the rings and the set-master console");
     println!("zenictra: the console parks wherever you drag it in edit mode");
     println!(

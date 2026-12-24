@@ -486,7 +486,8 @@ def full(binary: str, user: str) -> int:
         # reader — the black-hole birth's welcome is a bounded one-
         # shot startup (~2-3 s of 30 fps frames), and this lane
         # measures the PARKED (landed, quiet) player. The window
-        # opens after the landing line.
+        # opens after the landing line. night-cybergym-11: the marker
+        # is "the world stands" — every opening's line ends in it.
         player = subprocess.Popen(
             seat.env_for() + [binary, "on"],
             stdout=subprocess.PIPE,
@@ -512,7 +513,7 @@ def full(binary: str, user: str) -> int:
             time.sleep(0.05)
         if pid:
             if _idle_reader is not None:
-                _idle_reader.birth_landed_seen.wait(12)
+                _idle_reader.landed_seen.wait(12)
             idle_battery(ledger, pid)
             run(seat.env_for() + [binary, "off"])
             player.wait(timeout=15)

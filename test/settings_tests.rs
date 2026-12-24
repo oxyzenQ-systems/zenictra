@@ -102,6 +102,7 @@ fn the_round_trip_carries_the_hash() {
         size_px: 32,
         opacity: 0.5,
         engine: AdcEngine::LowLatency,
+        opening: crate::settings::AdcOpening::ZenithBreath,
         theme: crate::settings::AdcTheme::Mariana,
         color: crate::config::Rgb::parse("#00ff88").unwrap(),
         colors: vec![crate::config::Rgb::parse("#00ff88").unwrap()],
@@ -763,4 +764,84 @@ fn a_legacy_sha512_seal_loads_then_reseals_as_sha256() {
     let again = Settings::load_unified(&path, &config).expect("the sha256 reload");
     assert_eq!(again, Settings::default());
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_opening_parses_all_five_and_refuses_the_unknown() {
+    // night-cybergym-11, the owner's ask: the opening cinematic is a
+    // closed set of five — the birth plus the four premium modes.
+    // The file spellings parse back; an unknown word refuses with
+    // the fix naming all five (never a silent default).
+    use crate::settings::AdcOpening;
+    for (text, want) in [
+        ("blackhole-birth", AdcOpening::BlackholeBirth),
+        ("event-horizon-hover", AdcOpening::EventHorizonHover),
+        ("accretion-trail", AdcOpening::AccretionTrail),
+        ("constellation-link", AdcOpening::ConstellationLink),
+        ("zenith-breath", AdcOpening::ZenithBreath),
+    ] {
+        assert_eq!(AdcOpening::parse(text).expect("the five parse"), want);
+        assert_eq!(want.as_str(), text, "the spelling round-trips");
+    }
+    let refusal = AdcOpening::parse("big-bang").expect_err("the unknown refuses");
+    for word in [
+        "blackhole-birth",
+        "event-horizon-hover",
+        "accretion-trail",
+        "constellation-link",
+        "zenith-breath",
+    ] {
+        assert!(refusal.contains(word), "the fix names {word}: {refusal}");
+    }
+}
+
+#[test]
+fn the_default_opening_is_the_event_horizon_hover() {
+    // The owner's law, verbatim intent: "by default zenictra pakai
+    // opening cinematic even-horizon hover" — a fresh install and a
+    // legacy file without the key both load the hover opening, and
+    // the writer carries it into the file.
+    use crate::settings::AdcOpening;
+    assert_eq!(Settings::default().opening, AdcOpening::EventHorizonHover);
+    // A legacy body (no opening key) seals and loads at the default.
+    let sealed = unified_toml(&Config::default_config(), &Settings::default());
+    let (body, _) = sealed.rsplit_once("hash-sha256 = ").expect("the seal line");
+    let legacy_body = body.replace("opening = \"event-horizon-hover\"\n", "");
+    assert!(
+        !legacy_body.contains("opening"),
+        "the fixture carries no opening key"
+    );
+    let text = format!(
+        "{}hash-sha256 = \"{}\"\n",
+        legacy_body,
+        hex32(&sha256(legacy_body.as_bytes()))
+    );
+    let parsed = Settings::parse(&text, Path::new("/tmp/zen.toml")).expect("the legacy body loads");
+    assert_eq!(parsed.opening, AdcOpening::EventHorizonHover);
+    // The writer names the opening in the sealed body.
+    assert!(
+        sealed.contains("opening = \"event-horizon-hover\"\n"),
+        "the writer carries the opening"
+    );
+}
+
+#[test]
+fn every_landing_line_ends_in_the_world_stands() {
+    // The batteries' stable marker (night-cybergym-11): whatever the
+    // sheet names, the landing banner the player prints ends in
+    // "the world stands" — pr_window, sm_latency, and the
+    // supermassive idle witness all wait on it.
+    use crate::settings::AdcOpening;
+    for opening in AdcOpening::ALL {
+        let line = opening.landing_line();
+        assert!(
+            line.ends_with("the world stands"),
+            "{line} does not end in the marker"
+        );
+    }
+    assert_eq!(
+        AdcOpening::BlackholeBirth.landing_line(),
+        "the birth landed — the world stands",
+        "the birth keeps its historical line byte-identical"
+    );
 }
