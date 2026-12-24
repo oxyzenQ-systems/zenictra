@@ -2116,22 +2116,23 @@ fn the_hover_paints_the_dust_and_the_relax_clears_it() {
 }
 
 #[test]
-fn the_hover_lean_moves_the_ring_alone_never_the_fill() {
-    // night-cybergym-11, the CI round's law: the owner's words lean
-    // the RING — "ring 'menarik' 1–2px" — and the battery's attach
-    // row pins the fill box at EXACTLY zero moved pixels. This is
-    // the render-level pin of that split: a pointer riding the
-    // approach zone repaints the ring band (the lean paints) while
-    // the fill disk and the glyph inside it stay pixel identical —
-    // the whole-box lean the first CI push shipped read "the bubble
-    // jumped" in the proof battery (1 px of the fill box) and this
-    // test exists so it can never come back silently.
+fn the_hover_reach_moves_the_rims_near_side_alone() {
+    // night-cybergym-11, the CI round's law (BOTH catches): the
+    // owner's words lean the RING — "ring 'menarik' 1–2px" — and
+    // the battery's attach row pins the fill box at EXACTLY zero
+    // moved pixels. The first push leaned the whole box (the fill
+    // jumped, 1 px); the second round's TRANSLATION slid the
+    // ring's far side inward over the same box (a translated
+    // circle's far edge moves TOWARD the center). The reach is
+    // the law that holds every side: the rim extends toward the
+    // pointer alone — the fill, the glyph, and the far side of
+    // the ring stay pixel identical.
     let (w, h) = (1920, 1200);
     let s = style();
     let bubbles = [bubble(Key::Char('a'), 300, 200)];
     // The center of a 48 px bubble at (300, 200) is (324, 224); a
     // pointer 34 px below it rides the approach zone (the pull
-    // leans the ring toward it, downward).
+    // reaches the rim toward it, downward).
     let render = |pointer: Option<(f64, f64)>| {
         let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
         let mut c = chrome(MenuState::Closed, console_home(w, s.size));
@@ -2155,15 +2156,25 @@ fn the_hover_lean_moves_the_ring_alone_never_the_fill() {
     let interior_equal = (interior.1..interior.3)
         .flat_map(|py| (interior.0..interior.2).map(move |px| (py, px)))
         .all(|(py, px)| hovered[(py * w + px) as usize] == relaxed[(py * w + px) as usize]);
-    assert!(interior_equal, "the hover's lean never moves the fill");
-    // The lean paints: somewhere in the bubble's own box the two
-    // frames differ (the ring band leaned toward the pointer).
+    assert!(interior_equal, "the hover's reach never moves the fill");
+    // The far side (opposite the pointer): a 5x2 box fully inside
+    // the top band's own ink — ring pixels in both frames, no
+    // transparent edge a dust mote could bend into — stays
+    // IDENTICAL (the translation's far side slid inward; the reach
+    // never touches it).
+    let far_band = (322, 201, 327, 203);
+    let far_equal = (far_band.1..far_band.3)
+        .flat_map(|py| (far_band.0..far_band.2).map(move |px| (py, px)))
+        .all(|(py, px)| hovered[(py * w + px) as usize] == relaxed[(py * w + px) as usize]);
+    assert!(far_equal, "the reach never moves the far side");
+    // The reach paints: the rim toward the pointer differs (the
+    // near side extends by the pull's own magnitude).
     let box_differs = (196..252).any(|py| {
         (296..352).any(|px| hovered[(py * w + px) as usize] != relaxed[(py * w + px) as usize])
     });
     assert!(
         box_differs,
-        "the ring leaned under the hover (the lean paints)"
+        "the rim reached toward the pointer (the reach paints)"
     );
 }
 

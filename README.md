@@ -412,8 +412,9 @@ verb). The DEFAULT is **event-horizon-hover** (the owner's law:
 "by default zenictra pakai opening cinematic even-horizon hover")
 — the sparse deterministic dust field under the world, bending
 toward the ring the pointer approaches (gravitational lensing,
-at most 3 px) while the ring itself leans 1-2 px toward the
-pointer: gravity that reads, never a trap (the anti-tornado law
+at most 3 px) while the ring's rim reaches 1-2 px toward the
+pointer (the near side alone — the fill and the far side never
+move): gravity that reads, never a trap (the anti-tornado law
 — the mode is PAINT-ONLY, the input region and every hit-test
 riding the home geometry). The other doors: **blackhole-birth**
 (night-cybergym-8, the heritage): a point appears at the canvas's

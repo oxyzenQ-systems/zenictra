@@ -42,7 +42,7 @@ law, the flush law).
 | 49d0b48 | the contract's landing wait — the stable marker named ("the world stands") |
 | e6b67fe | the session's own look — theme, style, engine, opening, end to end |
 | (this record) | the docs sync — README, the CHANGELOG entry, the example's settings note, this audit |
-| (the CI round) | the push's own red answered — the ring-only lean, the cursor park carried to pr_window, the storm pin's fourth cluster |
+| (the CI round) | the push's own red answered — the rim's reach, the cursor park carried to pr_window, the storm pin's fourth cluster |
 
 ## The evidence, ask by ask
 
@@ -165,19 +165,32 @@ ways (the full-lane re-save, the lean legacy load).
 The push landed and the Dragon Guard fleet answered with three
 reds, each traced to its root and fixed in the same night:
 
-1. **The whole-box lean (the Proof battery, both seats).** The
-   hover's pull shipped leaning the WHOLE bubble box — fill,
-   glyph, ring — so `pr_edit`'s attach row read "1 px of the fill
-   box moved ... the bubble jumped" (its law: EXACTLY zero), and
-   the cascade skipped the eighteen rows behind it. The owner's
-   own words name the RING alone ("ring menarik 1–2px"); the
-   fix leans the ring's own SDF center only — the fill disk and
-   the glyph stay on the home geometry, the leaned band painting
-   above the fill edge where they meet. The render pin
-   `the_hover_lean_moves_the_ring_alone_never_the_fill` walks a
-   26 px interior square (every pixel inside the fill disk) both
-   ways: identical under the hover, while the ring band repaints
-   — the whole-box lean can never return silently.
+1. **The hover's pull geometry (the Proof battery, both seats —
+   TWO catches, one law).** The hover's pull shipped leaning
+   the WHOLE bubble box — fill, glyph, ring — so `pr_edit`'s
+   attach row read "1 px of the fill box moved ... the bubble
+   jumped" (its law: EXACTLY zero), and the cascade skipped the
+   eighteen rows behind it. The owner's own words name the RING
+   alone ("ring menarik 1–2px"); the first fix translated the
+   ring's own SDF center — and the re-push's same row caught the
+   translation's own fault: a translated circle's FAR edge moves
+   TOWARD the center, sliding the band inward over the same fill
+   box. The law that holds every side is the REACH: the rim
+   extends toward the pointer by the pull's own magnitude (at
+   most 2 px, easing to nothing around the circle) — the fill
+   disk, the glyph, and the far side of the ring stay pixel
+   identical. The render pin
+   `the_hover_reach_moves_the_rims_near_side_alone` walks a
+   26 px interior square (every pixel inside the fill disk) and
+   a 5x2 box inside the far band's own ink: both identical under
+   the hover, while the rim's near side repaints — neither the
+   whole-box lean nor the far-side translation can ever return
+   silently. Verified against the battery's own fixture before
+   the re-push: a local replica of the attach row's exact
+   geometry (the circle the battery's `plant_settings` pins, the
+   grab point, the parked cursor, the selected-then-grabbed
+   flip) reads 0 px of the fill moved and the ring's exact 9 —
+   the green run's own numbers.
 2. **The mode-flip row's frames (pr_window).** The ring gesture
    leaves the cursor standing ON a gesture ring, so the play2
    frame carried the ambient's proximity paint the base frame
@@ -202,15 +215,15 @@ reds, each traced to its root and fixed in the same night:
    the paint red are separate verdicts — both honest, both
    answered.
 
-The ring-only lean's own cost, measured (release, 1920x1200,
+The reach's own cost, measured (release, 1920x1200,
 seven bubbles at the owner's own coordinates, 300 frames per
 lane, this sandbox): the standing estate paints 0.102 ms/frame
-and the hover-ACTIVE lane (the pointer in the approach zone, the
-lean and the second SDF live) 0.106 ms/frame — the lean costs
-four thousandths of a millisecond, pixel-count noise beside the
-canvas fill. The no-pull guard keeps the standing lane's
-arithmetic the single-SDF shape it always was (the second SDF
-computes only while the lean lives).
+and the hover-ACTIVE lane (the pointer in the approach zone,
+the reach and the second SDF live) 0.106 ms/frame — the reach
+costs four thousandths of a millisecond, pixel-count noise
+beside the canvas fill. The no-pull guard keeps the standing
+lane's arithmetic the single-SDF shape it always was (the
+second SDF computes only while the reach lives).
 
 Miri was cancelled under the failed required checks, not red;
 the re-push runs it again.

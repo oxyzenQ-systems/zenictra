@@ -67,9 +67,9 @@ index is the map, the files are the territory.
   the theme-unified exit verbs (the red/yellow tone lane retired),
   the opening's sheet row below the canvas presets, the session's
   own look lanes (theme, style, engine, opening, end to end), and
-  the CI round's answer (the ring-only lean the owner's words
-  always named, the cursor park carried to pr_window, the storm
-  pin's fourth cluster recentered). Before it:
+  the CI round's answer (the rim's reach toward the pointer, the
+  fill never moving; the cursor park carried to pr_window, the
+  storm pin's fourth cluster recentered). Before it:
   [audit-night-cybergym-10.md](audit-night-cybergym-10.md)
   — the plain footer (the stale dash retired), the close gap, the
   region resync (the danger-critical cursor bug answered with the

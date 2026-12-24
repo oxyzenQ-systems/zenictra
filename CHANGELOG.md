@@ -2830,7 +2830,7 @@ own look lanes — the full record in
 - **The four premium modes, PAINT-ONLY (the anti-tornado law
   carried):** event-horizon-hover — the deterministic dust field
   bending toward the approached ring (lensing, at most 3 px) while
-  the ring leans 1-2 px toward the pointer; accretion-trail —
+  the ring's rim reaches 1-2 px toward the pointer; accretion-trail —
   theme-colored motes following the pointer, easing out over the
   owner's ~600 ms with a widening orbital drift;
   constellation-link — thin threads drawing themselves from the
@@ -2866,20 +2866,28 @@ own look lanes — the full record in
   that remain are the name law's own historical record, and the
   `[zxq]` file grammar is frozen by the seal's byte-compat law).
   Nothing to change; the LTS law's honest skip.
-- **The CI round (the push's own red, answered):** the first
-  push's Proof battery caught the hover's pull leaning the
-  WHOLE bubble box ("1 px of the fill box moved ... the bubble
-  jumped" — the attach row's law is EXACTLY zero) — the owner's
-  own words name the RING alone, and the fix leans the ring's
-  own SDF center only, the fill and the glyph never moving (a
-  render pin added so the whole-box lean can never return
-  silently); pr_window's mode-flip row gains the battery's own
-  cursor-park law (one neutral station before every compared
+- **The CI round (the push's own red, answered — two catches, one
+  law):** the first push's Proof battery caught the hover's pull
+  leaning the WHOLE bubble box ("1 px of the fill box moved ...
+  the bubble jumped" — the attach row's law is EXACTLY zero);
+  the ring-only TRANSLATION that answered it was itself caught
+  by the re-push (a translated circle's far edge slides TOWARD
+  the center, over the same fill box). The law that holds every
+  side is the REACH — the rim extends toward the pointer by the
+  pull's own magnitude (at most 2 px, easing to nothing around
+  the circle), the fill, the glyph, and the far side never
+  moving (the render pin walks the interior square AND the far
+  band's own ink, both identical under the hover; a local
+  replica of the attach row's exact fixture geometry read 0 px
+  and the ring's exact 9 — the green run's own numbers — before
+  the re-push); pr_window's mode-flip row gains the battery's
+  own cursor-park law (one neutral station before every compared
   frame, the ambient's proximity paint cancelling in every
   diff); and the storm pin's fourth host cluster (417..444, the
-  push's letter lane proven untouched) recentered the knee table
-  per its own law — the family envelope 314..430, the runner
-  host 322..444, the readings and the regression power named.
+  push's letter lane proven untouched) recentered the knee
+  table per its own law — the family envelope 314..430, the
+  runner host 322..444, the readings and the regression power
+  named.
 
 ### night-cybergym-10 (2026-12-24) — the plain footer, the close gap, the region resync, the verbose banner
 

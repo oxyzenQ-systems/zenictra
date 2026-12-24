@@ -2801,18 +2801,20 @@ fn paint_bubble(
     let (warp_dx, warp_dy, warp_alpha) = warp.unwrap_or((0, 0, 1.0));
     // The hover's ring pull (night-cybergym-11, the CI round's
     // law): the owner's words lean the RING alone — "ring
-    // 'menarik' 1–2px" — so the ring's own SDF center rides the
-    // pull while the fill disk, the glyph, and every other pixel
-    // stay on the home geometry. The proof battery's attach row
-    // pins the exact law this keeps: the fill box is pixel
-    // identical before and after the press (the first CI round
-    // leaned the whole box and read "the bubble jumped" — the
-    // fill's 1 px move; the ring's own change the same row
-    // carries by design, "the ring turned white — carried").
-    // The lean flag: with no pull the second SDF below never
-    // computes — the standing estate's paint cost is unchanged.
+    // 'menarik' 1–2px" — so the rim REACHES toward the pointer by
+    // the pull's own magnitude while the fill disk, the glyph,
+    // and the far side of the ring stay on the home geometry. The
+    // proof battery's attach row pins the exact law this keeps:
+    // the fill box is pixel identical before and after the press
+    // (the first CI round leaned the whole box and read "the
+    // bubble jumped" — the fill's 1 px move; the second round's
+    // translation slid the far side inward over the same box —
+    // the reach moves the pointer side out only). The lean flag:
+    // with no pull the second SDF below never computes — the
+    // standing estate's paint cost is unchanged.
     let (pull_dx, pull_dy) = ring_pull;
-    let lean = pull_dx != 0.0 || pull_dy != 0.0;
+    let pull_len = (pull_dx * pull_dx + pull_dy * pull_dy).sqrt();
+    let lean = pull_len > 0.0;
     // The breath (night-cybergym-11, the zenith opening): the
     // ring's radius walks ±BREATH_AMPLITUDE_PX and its brightness
     // ±2 percent — a PAINT law (the hit box and the touch center
@@ -2907,13 +2909,27 @@ fn paint_bubble(
             // The shape engine: one SDF serves every style — inside
             // is the fill, the last ring_w is the ring, outside is
             // nothing (the buffer stays transparent — the scene
-            // never overwrites). The hover's pull splits the ring's
-            // SDF from the fill's: the leaned ring band paints above
-            // the home fill edge wherever they meet (the ring reads
-            // on top — the lean's own shape), the fill never moving.
+            // never overwrites). The hover's reach: the rim extends
+            // toward the pointer by the pull's own magnitude (at
+            // most 2 px, easing to nothing around the circle) — a
+            // TRANSLATION was the CI round's second catch, its far
+            // side sliding inward over the fill box exactly where
+            // the attach row reads; the reach moves the pointer
+            // side OUT only, the far side and the fill never
+            // moving (the paint twin of the grab-extra's own law).
             let d = shape_sdf(style.shape, dx, dy, radius);
             let d_ring = if lean {
-                shape_sdf(style.shape, dx - pull_dx, dy - pull_dy, radius)
+                let len = (dx * dx + dy * dy).sqrt();
+                if len > 0.5 {
+                    // The pixel's own angle against the pull: the
+                    // rim reaches only where the circle faces the
+                    // pointer.
+                    let cos = (dx * pull_dx + dy * pull_dy) / (len * pull_len);
+                    let reach = pull_len * cos.max(0.0);
+                    shape_sdf(style.shape, dx, dy, radius + reach)
+                } else {
+                    d
+                }
             } else {
                 d
             };
