@@ -690,7 +690,8 @@ fn paint_console(
 /// are the crate's own law (positional tuples breed transposition
 /// bugs; the label rows grew a third field).
 pub struct WindowLabel {
-    /// The row's word, verbatim.
+    /// The row's word, verbatim — empty on a RULE row (the rule
+    /// paints a bar, not a letter; night-cybergym-9).
     pub word: String,
     /// The row's rect (the paint reads it; the hit-test never does).
     pub rect: (i32, i32, i32, i32),
@@ -700,6 +701,13 @@ pub struct WindowLabel {
     /// semua" — one flat size is hard to read; a title leads, the
     /// body names).
     pub scale: i32,
+    /// The RULE row's own flag (night-cybergym-9): true paints the
+    /// smooth 4 px bar across the rect's width (the sub-box gap's
+    /// boundary, the resize handle's own craft laid horizontal),
+    /// false paints the word's letters. The flag, not the empty
+    /// word, is the law — an explicit field, never a stringly
+    /// dispatch.
+    pub rule: bool,
 }
 
 /// The window's whole surface: the panel rect, the header's drag
@@ -756,9 +764,13 @@ pub fn window_surface(
 
     // The lines of the panel: a label paints its plain text (the
     // live value a row names), a row carries its interactive cells,
-    // and a TITLE paints one tier up (night-cybergym-8, the znQ
+    // a TITLE paints one tier up (night-cybergym-8, the znQ
     // size hierarchy — the brand line and the section markers
-    // lead at their own size, the body rows name at theirs).
+    // lead at their own size, the body rows name at theirs), and a
+    // RULE paints the smooth gap line the sub-boxes ride
+    // (night-cybergym-9, the owner's ask: "isinya itu ada
+    // gap/border subbox ... pakai line smooth kayak style di
+    // indicator bottom border").
     enum Line {
         /// The header's drag grip (the owner's "----------" strip:
         /// the whole row is the handle that moves the window).
@@ -766,6 +778,16 @@ pub fn window_surface(
         Label(String),
         /// A titled row — the size tier above the body labels.
         Title(String),
+        /// The smooth rule line: a full-row slot carrying a 4 px
+        /// rounded bar across the content's width — the group
+        /// separator the dash glyphs used to fake. The air around
+        /// the bar (the row's own slack, half above, half below)
+        /// is the sub-box gap the eye reads; the scrollable
+        /// content's boundaries are rules too — the banner's rule
+        /// below the copyright leads, the viewport's floor above
+        /// the close button closes (painted from the frame, never
+        /// scrolled).
+        Rule,
         Row(Vec<SheetCell>),
     }
     let cell = |word: &str, action: SheetAction| SheetCell {
@@ -790,33 +812,43 @@ pub fn window_surface(
     // the same three the terminal's `zenictra on` prints; the
     // copyright's lowercase spelling is the owner's
     // night-cybergym-7 sketch, verbatim): the product line, the
-    // copyright, the rule of 42 dashes. Above it all stands the
+    // copyright, the rule line. Above it all stands the
     // GRIP row (the drag handle — the owner's strip: press it
     // anywhere to move the window). The product line rides the
     // TITLE tier (night-cybergym-8, the znQ size hierarchy — the
-    // brand leads the window at the title size).
+    // brand leads the window at the title size). The third row is
+    // a RULE since night-cybergym-9 (the owner's ask: "gapnya itu
+    // mulai dari dibawah copyright header pakai line smooth kayak
+    // style di indicator bottom border"): the 42 dash glyphs
+    // retired for the smooth bar — the top boundary of the
+    // sub-box estate, standing where the dashes stood, one row,
+    // one slot, the header's geometry unchanged. The terminal's
+    // own banner keeps its dashes (a text lane speaks in text; a
+    // pixel lane speaks in bars).
     lines.push(Line::Grip);
     lines.push(Line::Title("zenictra, A realtime setup.".to_string()));
     lines.push(Line::Label(
         "copyright (c) 2026 rezky_nightky (oxyzenQ)".to_string(),
     ));
-    lines.push(Line::Label("-".repeat(42)));
+    lines.push(Line::Rule);
 
     // ── MAIN (night-cybergym-7, the owner's total redesign: the
-    // titled sections carry the single-dash rule between the
-    // groups) ─────────────────────────────────────────────────
+    // titled sections carry the rule between the groups — since
+    // night-cybergym-9 the smooth rule lines, the sub-box gaps the
+    // scroll reads, never the dash glyphs the eye misread as
+    // noise) ─────────────────────────────────────────────────
     lines.push(Line::Title("MAIN".to_string()));
-    lines.push(Line::Label("-".to_string()));
+    lines.push(Line::Rule);
     // The owner's vertical order (night-cybergym-5, carried): the
     // save FIRST — the row the flow touches most — then the float
     // door on its own row.
     lines.push(Line::Row(vec![cell("save-setup", SheetAction::SaveSetup)]));
-    lines.push(Line::Label("-".to_string()));
+    lines.push(Line::Rule);
     lines.push(Line::Row(vec![cell(
         "setup-float-position",
         SheetAction::SetupFloat,
     )]));
-    lines.push(Line::Label("-".to_string()));
+    lines.push(Line::Rule);
     // The counter (night-cybergym-7, the owner's own word): the
     // live count over the 50-key domain's ceiling.
     lines.push(Line::Label(format!(
@@ -919,7 +951,7 @@ pub fn window_surface(
             action: SheetAction::DelBubble,
         },
     ]));
-    lines.push(Line::Label("-".to_string()));
+    lines.push(Line::Rule);
     lines.push(Line::Label(format!("session: {session_active}")));
     // The named sessions: one pill each, the active one wears the
     // [active] mark, a click loads its layout.
@@ -952,7 +984,7 @@ pub fn window_surface(
 
     // ── ADVANCED ──────────────────────────────────────────────
     lines.push(Line::Title("ADVANCED".to_string()));
-    lines.push(Line::Label("-".to_string()));
+    lines.push(Line::Rule);
     lines.push(Line::Label(format!("color: {}", view.color.to_hex())));
     // The saved swatches: the fill IS the color, the active one
     // carries the [active] mark as its word.
@@ -980,7 +1012,7 @@ pub fn window_surface(
         action: SheetAction::DropColor,
     });
     lines.push(Line::Row(color_cells));
-    lines.push(Line::Label("-".to_string()));
+    lines.push(Line::Rule);
     lines.push(Line::Label(format!("style: {}", view.style.as_str())));
     // The seven styles, the owner's own words (the display names;
     // the file spelling rides its own law in the settings store).
@@ -1005,19 +1037,19 @@ pub fn window_surface(
         })
         .collect();
     lines.push(Line::Row(style_cells));
-    lines.push(Line::Label("-".to_string()));
+    lines.push(Line::Rule);
     lines.push(Line::Label(format!("size: {}", view.size_px)));
     lines.push(Line::Row(vec![
         cell("size+", SheetAction::SizeStep(4)),
         cell("size-", SheetAction::SizeStep(-4)),
     ]));
-    lines.push(Line::Label("-".to_string()));
+    lines.push(Line::Rule);
     lines.push(Line::Label(format!("fade: {:.1}", view.opacity)));
     lines.push(Line::Row(vec![
         cell("fade+", SheetAction::FadeStep(0.1)),
         cell("fade-", SheetAction::FadeStep(-0.1)),
     ]));
-    lines.push(Line::Label("-".to_string()));
+    lines.push(Line::Rule);
     lines.push(Line::Label(format!(
         "scheduler-engine: {}",
         view.engine.as_str()
@@ -1038,7 +1070,7 @@ pub fn window_surface(
     })
     .collect();
     lines.push(Line::Row(engine_cells));
-    lines.push(Line::Label("-".to_string()));
+    lines.push(Line::Rule);
     // The theme lane: the estate's six plus the zyntralium ports
     // (night-cybergym-7) — one row of cells, a click applying the
     // pair realtime, the ACTIVE one wearing [active]. The window's
@@ -1057,11 +1089,11 @@ pub fn window_surface(
         })
         .collect();
     lines.push(Line::Row(theme_cells));
-    lines.push(Line::Label("-".to_string()));
+    lines.push(Line::Rule);
 
     // ── PROGRAM ───────────────────────────────────────────────
     lines.push(Line::Title("PROGRAM".to_string()));
-    lines.push(Line::Label("-".to_string()));
+    lines.push(Line::Rule);
     // The canvas row's label names the LIVE output (the machine's
     // own truth, read from the compositor — never a stored guess).
     lines.push(Line::Label(format!(
@@ -1205,6 +1237,7 @@ pub fn window_surface(
                     word: word.clone(),
                     rect: (x + SHEET_PAD, cy, label_w(word, pill_scale), SHEET_ROW_H),
                     scale: pill_scale,
+                    rule: false,
                 });
             }
             Line::Title(word) => {
@@ -1212,6 +1245,21 @@ pub fn window_surface(
                     word: word.clone(),
                     rect: (x + SHEET_PAD, cy, label_w(word, title_scale), SHEET_ROW_H),
                     scale: title_scale,
+                    rule: false,
+                });
+            }
+            Line::Rule => {
+                // The rule's slot: one full row, the bar riding its
+                // vertical center — the slack above and below the
+                // 4 px bar is the gap the eye reads as the sub-box
+                // boundary (night-cybergym-9). The bar spans the
+                // content's width; the paint clips the scrollable
+                // ones to the viewport (the label loop's own law).
+                labels.push(WindowLabel {
+                    word: String::new(),
+                    rect: (x + SHEET_PAD, cy, content_w, SHEET_ROW_H),
+                    scale: pill_scale,
+                    rule: true,
                 });
             }
             Line::Row(cells) => {
@@ -1712,6 +1760,40 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
         } else {
             Some(viewport)
         };
+        if label.rule {
+            // The rule line (night-cybergym-9, the owner's ask:
+            // "isinya itu ada gap/border subbox ... pakai line
+            // smooth kayak style di indicator bottom border tadi
+            // bro"): the height-resize handle's own craft laid
+            // horizontal — a smooth 4 px bar, radius 2, spanning
+            // the content's width, riding its row's vertical
+            // center. The furniture law: the border's own grey,
+            // the scene's own opacity, never the label dim, never
+            // a letter. The scrollable rules clip to the viewport
+            // (the label loop's own clip law); the banner's rule
+            // rides the header unclipped.
+            let (rx, ry, rw, rh) = label.rect;
+            let bar_h = 4;
+            let rule_style = SceneStyle {
+                gradient_start: WINDOW_BORDER_GREY,
+                gradient_end: WINDOW_BORDER_GREY,
+                ..*style
+            };
+            paint_word_box_clipped(
+                pixels,
+                width,
+                height,
+                (rx, ry + (rh - bar_h) / 2, rw, bar_h),
+                "",
+                1,
+                style.opacity,
+                &rule_style,
+                2.0,
+                LETTER_INK,
+                clip,
+            );
+            continue;
+        }
         paint_word(
             pixels,
             width,
@@ -1879,6 +1961,35 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
                 LETTER_INK, cell_clip,
             );
         }
+    }
+    // The viewport's floor line (night-cybergym-9, the owner's ask:
+    // "dan bawahnya juga diatas button close itu karena disana
+    // batas gap terakhirnya"): the content sub-box's LAST boundary
+    // — a smooth 4 px bar spanning the content's width, pinned in
+    // the band between the viewport's floor and the footer's top,
+    // exactly where the scrolling content ends and the close
+    // button begins. The frame furniture law: the border's own
+    // grey, solid, painted after the content (it never moves with
+    // the scroll) and outside the viewport's clip (the content
+    // ends AT the floor, the bar rides the band below it — nothing
+    // overlaps, whatever the scroll).
+    {
+        let (bx, _by, bw, _bh) = panel;
+        let bar_h = 4;
+        let mut floor_style = *style;
+        floor_style.gradient_start = WINDOW_BORDER_GREY;
+        floor_style.gradient_end = WINDOW_BORDER_GREY;
+        paint_word_box(
+            pixels,
+            width,
+            height,
+            (bx + SHEET_PAD, viewport_bottom, bw - 2 * SHEET_PAD, bar_h),
+            "",
+            1,
+            style.opacity,
+            &floor_style,
+            2.0,
+        );
     }
     // The scroll indicator (night-cybergym-7, the owner's ask:
     // "untuk indicator agar ini bisa discroll harusnya kasih line

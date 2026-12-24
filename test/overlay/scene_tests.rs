@@ -358,17 +358,22 @@ fn the_window_centers_on_the_canvas() {
     }
     // The banner leads (night-cybergym-3, the owner's exact three
     // lines — the same the terminal prints; the copyright's
-    // lowercase is the owner's night-cybergym-7 sketch, verbatim),
-    // the sections name their groups, the live values ride their
-    // labels.
+    // lowercase is the owner's night-cybergym-7 sketch, verbatim).
+    // night-cybergym-9: the trio's third row is the RULE — an empty
+    // word riding the rule flag, the smooth bar the 42 dash glyphs
+    // became (the paint reads the flag, never a stringly dash).
     let words: Vec<&str> = labels.iter().map(|l| l.word.as_str()).collect();
     assert_eq!(
-        &words[..3],
+        &words[..2],
         &[
             "zenictra, A realtime setup.",
             "copyright (c) 2026 rezky_nightky (oxyzenQ)",
-            &"-".repeat(42),
         ]
+    );
+    assert_eq!(words[2], "", "the banner rule rides an empty word");
+    assert!(
+        labels[2].rule,
+        "the banner's third row is the smooth rule line"
     );
     assert!(words.contains(&"MAIN"));
     assert!(words.contains(&"ADVANCED"));
@@ -546,8 +551,10 @@ fn the_window_paints_its_panel_labels_and_cells() {
     // scene's opacity — a point inside the rounded box, above the
     // first label's ink, so it reads on a clamped short canvas too.
     let scrim = premultiplied(BLACK, s.opacity);
-    // Below the grip row (the header's drag handle paints grey
-    // dashes at the top; the scrim sample reads the panel proper)
+    // Below the grip row (the header's drag handle paints a plain
+    // deep grey band at the top since night-cybergym-9 — the two Q
+    // glyphs retired with the dashes before them; the scrim sample
+    // reads the panel proper)
     // and INSIDE a GAP row between lines: the samples ride a band
     // no row paints (SHEET_PAD + SHEET_ROW_H + half the gap down),
     // so the scrim owns the pixel whatever rides the rows. The X
@@ -2317,4 +2324,92 @@ fn the_znq_size_hierarchy_leads_with_the_titles() {
         ((SHEET_ROW_H - 8) / 7).max(1) + 1,
         "one tier up"
     );
+}
+
+// ── night-cybergym-9, the rule lines: the sub-box gap craft ──
+
+#[test]
+fn the_rule_lines_carry_the_sub_box_gaps() {
+    // The owner's ask: "isinya itu ada gap/border subbox ... pakai
+    // line smooth kayak style di indicator bottom border tadi bro,
+    // dan bawahnya juga diatas button close itu karena disana batas
+    // gap terakhirnya" — every group separator is a RULE row: an
+    // empty word on the rule flag, one full row slot, the bar
+    // spanning the content's width; the banner's rule leads below
+    // the copyright; the footer's dash rule STAYS a text label (the
+    // owner's night-cybergym-7 footer craft, outside the ask). The
+    // slot law: a rule occupies exactly the row the dash label
+    // occupied — the estate's depth and every row's place are
+    // unchanged, the scroll's measure honest.
+    let view = window_view();
+    let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
+    let rules: Vec<&super::WindowLabel> =
+        labels.iter().filter(|l| l.rule).collect();
+    assert!(
+        rules.len() >= 12,
+        "every group separator is a rule (found {})",
+        rules.len()
+    );
+    for label in &rules {
+        assert!(
+            label.word.is_empty(),
+            "a rule rides an empty word, never a glyph"
+        );
+        let (lx, _ly, lw, lh) = label.rect;
+        assert_eq!(lw, SHEET_CONTENT_FLOOR_W, "the bar spans the content");
+        assert_eq!(lh, SHEET_ROW_H, "the rule occupies its full row slot");
+        assert!(
+            lx == panel_left(&view, 1920, 1200) + SHEET_PAD,
+            "the bar starts at the content's own left edge"
+        );
+    }
+    // The banner's rule: the header's third row, below the
+    // copyright — the estate's FIRST boundary (the owner: "gapnya
+    // itu mulai dari dibawah copyright header").
+    assert!(labels[0].word.starts_with("zenictra"));
+    assert!(labels[1].word.starts_with("copyright"));
+    assert!(labels[2].rule, "the banner rule leads the estate");
+    // The footer's dash rule: still a TEXT label (the pinned
+    // footer's own craft, night-cybergym-7) — exactly one dash
+    // label stands, and it is the footer's.
+    let dashes: Vec<&super::WindowLabel> = labels
+        .iter()
+        .filter(|l| !l.rule && l.word == "-")
+        .collect();
+    assert_eq!(dashes.len(), 1, "only the footer's dash rule remains");
+    let footer_labels_from = labels.len() - SHEET_FOOTER_LABELS;
+    assert!(
+        labels
+            .iter()
+            .enumerate()
+            .position(|(i, l)| !l.rule && l.word == "-")
+            .expect("the footer dash")
+            >= footer_labels_from,
+        "the dash label rides the pinned footer"
+    );
+    // The slot law: the estate's own depth is unchanged — the
+    // deepest content pixel rides where the dash-label estate put
+    // it (every rule row holds the row a dash label held, the one
+    // rule-per-slot exchange never growing the scroll).
+    let deepest = cells
+        .iter()
+        .map(|c| c.rect.1 + c.rect.3)
+        .max()
+        .expect("the estate carries cells");
+    let deepest_label = labels
+        .iter()
+        .map(|l| l.rect.1 + l.rect.3)
+        .max()
+        .expect("the estate carries labels");
+    assert!(
+        deepest >= deepest_label - SHEET_ROW_H,
+        "the estate's depth rides the same rows"
+    );
+}
+
+/// The panel's left edge at the canvas's center — the helper the
+/// rule test reads (the same clamp the centered build carries).
+fn panel_left(view: &super::WindowView, w: i32, h: i32) -> i32 {
+    let (panel, _, _, _) = window_surface_centered(view, w, h);
+    panel.0
 }

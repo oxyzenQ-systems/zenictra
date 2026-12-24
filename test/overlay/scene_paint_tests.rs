@@ -1185,8 +1185,10 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
     // content paints INSIDE the viewport band and nowhere else —
     // the deep rows clipped at the floor at scroll zero, lifted
     // into the band at the ceiling; the GAP between the viewport
-    // and the footer stays empty whatever the scroll (the frame's
-    // own chrome); nothing paints below the rim; and the pinned
+    // and the footer carries exactly the floor line since
+    // night-cybergym-9 (the content's last boundary, the owner's
+    // ask) and nothing else whatever the scroll; nothing paints
+    // below the rim; and the pinned
     // footer (close, turn-off) paints the IDENTICAL pixels at
     // zero and at the ceiling — the phone-screen bottom bar.
     let (mut pixels0, w, h) = canvas();
@@ -1215,23 +1217,46 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
     chrome_max.window_origin = (px, py);
     chrome_max.window_scroll = max;
     render_scene(&mut pixels_max, w, h, &[], &[], None, None, &chrome_max, &s);
-    // The GAP band (the viewport's floor to the footer's top):
-    // pure SCRIM and nothing else at either scroll — the frame's
-    // own chrome, never the content's (the panel's black box owns
-    // every pixel there, whatever the scroll).
+    // The GAP band (the viewport's floor to the footer's top),
+    // night-cybergym-9's revised law: the band carries EXACTLY the
+    // viewport's floor line — the smooth 4 px bar the owner asked
+    // for ("dan bawahnya juga diatas button close itu karena disana
+    // batas gap terakhirnya") — and pure SCRIM everywhere else, at
+    // either scroll (the line is frame chrome, it never moves with
+    // the content; the retired law called the whole band empty).
     let scrim = premultiplied(BLACK, s.opacity);
-    let band_is_pure_scrim = |pixels: &[u32]| {
+    let grey = premultiplied(super::WINDOW_BORDER_GREY, s.opacity);
+    let bar_x0 = px + SHEET_PAD;
+    let bar_x1 = px + panel.2 - SHEET_PAD;
+    let band_is_floor_plus_scrim = |pixels: &[u32]| {
         (interior.1..interior.3)
             .flat_map(|py| (interior.0..interior.2).map(move |px| (py, px)))
-            .all(|(py, px)| pixels[(py * w + px) as usize] == scrim)
+            .all(|(py, px)| {
+                let pixel = pixels[(py * w + px) as usize];
+                let in_bar = (viewport_bottom..viewport_bottom + 4).contains(&py)
+                    && (bar_x0..bar_x1).contains(&px);
+                pixel == scrim || (in_bar && pixel == grey)
+            })
     };
     assert!(
-        band_is_pure_scrim(&pixels0),
-        "the gap band stays pure scrim at scroll zero"
+        band_is_floor_plus_scrim(&pixels0),
+        "the gap band carries exactly the floor line at scroll zero"
     );
     assert!(
-        band_is_pure_scrim(&pixels_max),
-        "the gap band stays pure scrim at the ceiling"
+        band_is_floor_plus_scrim(&pixels_max),
+        "the gap band carries exactly the floor line at the ceiling"
+    );
+    // The floor line paints, and spans the content's width (a
+    // sample deep inside the bar and a sample outside its ends).
+    assert_eq!(
+        pixels0[((viewport_bottom + 2) * w + (bar_x0 + 8)) as usize],
+        grey,
+        "the floor line's bar inks at the band's center"
+    );
+    assert_eq!(
+        pixels0[((viewport_bottom + 2) * w + (px + SHEET_PAD - 3)) as usize],
+        scrim,
+        "the floor line ends before the left pad's edge"
     );
     // Below the rim: nothing paints there at either scroll (the
     // deep estate is clipped by the viewport, never spilled).

@@ -507,7 +507,17 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   only-button law: the window resolves on its own verbs alone,
   never on a stray click):
   `MAIN` (night-cybergym-7, the owner's redesign: the titled
-  sections carrying the single-dash rule between the groups) —
+  sections carrying the rule between the groups — since
+  night-cybergym-9 the SMOOTH RULE LINES: every separator is a
+  4 px rounded bar spanning the content's width, the
+  height-resize handle's own craft laid horizontal, the air
+  around it the sub-box gap the scroll reads — "isinya itu ada
+  gap/border subbox ... pakai line smooth kayak style di
+  indicator bottom border tadi bro" — the banner's rule leading
+  below the copyright, the viewport's FLOOR LINE closing the
+  estate above the close button, "dan bawahnya juga diatas
+  button close itu karena disana batas gap terakhirnya", the
+  dash glyphs retired whole) —
   `save-setup` FIRST (night-cybergym-5, the owner's
   vertical order — the settle row at the estate's head: settle the
   edit mode, write the whole layout and the settings at once),
