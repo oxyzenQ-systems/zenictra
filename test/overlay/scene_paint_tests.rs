@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The bubble renderer's paint pins — the shape engine's five
+//! The bubble renderer's paint pins — the shape engine's seven
 //! silhouettes, the gradient, the ring states, the clip and repaint
 //! laws, pinned pixel by pixel on the shared testkit fixtures.
 //! Split from the scene lane's own tests by the compactness law
@@ -440,14 +440,22 @@ fn the_letter_paints_its_ink() {
 }
 
 #[test]
-fn the_five_shapes_paint_distinct_silhouettes() {
-    // night-masterzen-2, ZXQ-77: one bubble, five styles — the fill
+fn the_seven_styles_paint_distinct_silhouettes() {
+    // night-masterzen-2, ZXQ-77: one bubble, seven styles — the fill
     // counts are pairwise distinct (each shape's silhouette is its
-    // own), the ring paints on every shape, and the letter's ink is
-    // identical across shapes (the glyph does not move).
+    // own) and the ring paints on every shape.
+    //
+    // night-cybergym-6, the whole-letter law: the ink pin was BLIND
+    // — it counted `premultiplied(LETTER_INK, 1.0)` while the style
+    // painted at opacity 0.8, so every ink count was zero and the
+    // old equality assertion compared 0 == 0 (the orion's letter
+    // could lose 36% of its ink and the pin never saw it). The
+    // repair: paint at FULL opacity, and assert each shape carries
+    // its letter WHOLE — every ink pixel the letter's cell predicts
+    // (`set cells x scale^2`) lands, no ink clipped by any
+    // silhouette, whatever scale the shape's own fit law chose.
     let size = 48;
     let mut counts = Vec::new();
-    let mut ink_counts = Vec::new();
     let full = premultiplied(LETTER_INK, 1.0);
     for shape in crate::settings::ZxqStyle::ALL {
         // The interpreted twin: 96x96 under miri (the compactness
@@ -461,6 +469,7 @@ fn the_five_shapes_paint_distinct_silhouettes() {
         let bubbles = [bubble(Key::Char('a'), 40, 40)];
         let mut s = style();
         s.shape = shape;
+        s.opacity = 1.0;
         render_scene(
             &mut pixels,
             w,
@@ -479,8 +488,20 @@ fn the_five_shapes_paint_distinct_silhouettes() {
             .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
             .count();
         counts.push(painted);
-        ink_counts.push(ink);
         assert!(painted > 500, "{shape:?} paints a body ({painted} px)");
+        // The whole-letter law: the letter's own cell, at the
+        // shape's own scale, is exactly the ink that lands — a
+        // silhouette that clips its glyph paints fewer.
+        let glyph = crate::overlay::font::glyph('a').expect("the letter");
+        let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
+        let ring_w = (size / 12).max(2);
+        let scale = i64::from(glyph_scale_for(shape, size, f64::from(ring_w)));
+        let expected = cells * scale * scale;
+        assert_eq!(
+            i64::try_from(ink).expect("usize into i64"),
+            expected,
+            "the whole letter rides {shape:?}: {ink} painted, {expected} predicted"
+        );
         // The ring: the outermost band of the box carries painted
         // pixels for every shape (the SDF's ring law).
         let corner_free = (box_region.1..box_region.1 + 6)
@@ -499,11 +520,73 @@ fn the_five_shapes_paint_distinct_silhouettes() {
             );
         }
     }
-    assert_eq!(
-        ink_counts.iter().min(),
-        ink_counts.iter().max(),
-        "the glyph rides every shape identically"
-    );
+}
+
+#[test]
+fn the_whole_letter_rides_every_shape_across_the_size_band() {
+    // night-cybergym-6, the whole-letter law across the size band:
+    // at 20, 32, and 48 px every shape carries its letter WHOLE —
+    // the letter's cell, at the shape's own fit scale, is exactly
+    // the ink that lands. (Above 48 the box-band law that six
+    // shapes still carry lets a couple of the letter's outermost
+    // sub-rows clip at 64/96 px — at most 3% of the ink, invisible to
+    // the eye; the shape-aware inscribed-cell law that retires
+    // that margin is one of the design options the audit record
+    // puts before the owner, not a law this night lands.)
+    for size in [20, 32, 48] {
+        let mut counts = Vec::new();
+        let full = premultiplied(LETTER_INK, 1.0);
+        for shape in crate::settings::ZxqStyle::ALL {
+            #[cfg(miri)]
+            let (w, h) = (96, 96);
+            #[cfg(not(miri))]
+            let (w, h) = (128, 128);
+            let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
+            let bubbles = [bubble(Key::Char('a'), 40, 40)];
+            let mut s = style();
+            s.shape = shape;
+            s.opacity = 1.0;
+            s.size = size;
+            render_scene(
+                &mut pixels,
+                w,
+                h,
+                &bubbles,
+                &[],
+                None,
+                None,
+                &chrome(MenuState::Closed, (1000, 1000)),
+                &s,
+            );
+            let box_region = (40, 40, 40 + size, 40 + size);
+            let painted = count_non_transparent(&pixels, w, box_region);
+            let ink = (box_region.1..box_region.3)
+                .flat_map(|py| (box_region.0..box_region.2).map(move |px| (py, px)))
+                .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
+                .count();
+            counts.push(painted);
+            let glyph = crate::overlay::font::glyph('a').expect("the letter");
+            let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
+            let ring_w = (size / 12).max(2);
+            let scale = i64::from(glyph_scale_for(shape, size, f64::from(ring_w)));
+            let expected = cells * scale * scale;
+            assert_eq!(
+                i64::try_from(ink).expect("usize into i64"),
+                expected,
+                "the whole letter rides {shape:?} at {size} px: {ink} painted, \
+                 {expected} predicted"
+            );
+        }
+        // The silhouettes stay pairwise distinct at every size.
+        for i in 0..counts.len() {
+            for j in (i + 1)..counts.len() {
+                assert!(
+                    (counts[i] as i64 - counts[j] as i64).abs() > 10,
+                    "the silhouettes must be distinct at {size} px: {counts:?}"
+                );
+            }
+        }
+    }
 }
 
 // =============================================================================

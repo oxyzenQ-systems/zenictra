@@ -1546,6 +1546,12 @@ fn next_from_list(current: &mut Rgb, colors: &[Rgb], pos: usize) {
 ///
 /// Pure, pinned by the scene tests (each style's fill count is
 /// distinct; the ring and the glyph ride every shape).
+/// The orion's power exponent (night-cybergym-6, lifted from the
+/// SDF's own arm to a named constant): the L^0.6 ball — the star's
+/// silhouette law and its glyph-fit law share the one number, so
+/// the letter's cell and the shape's waist can never drift apart.
+const ORION_P: f64 = 0.6;
+
 fn shape_sdf(shape: crate::settings::ZxqStyle, dx: f64, dy: f64, r: f64) -> f64 {
     match shape {
         crate::settings::ZxqStyle::Circle => (dx * dx + dy * dy).sqrt() - r,
@@ -1585,12 +1591,39 @@ fn shape_sdf(shape: crate::settings::ZxqStyle, dx: f64, dy: f64, r: f64) -> f64 
             // tips stay at r). The power form is not a true distance
             // near the tips (the field steepens there), which the
             // ring reads as a taper — the star's own craft.
-            let p = 0.6;
+            let p = ORION_P;
             (dx.abs().powf(p) + dy.abs().powf(p)).powf(1.0 / p) - r
         }
         crate::settings::ZxqStyle::Box => {
             let a = r * std::f64::consts::FRAC_1_SQRT_2;
             dx.abs().max(dy.abs()) - a
+        }
+    }
+}
+
+/// The glyph's scale law (night-cybergym-6, the whole-letter law):
+/// the letter's cell rides EVERY shape whole — no ink is ever
+/// clipped by the silhouette. Six shapes carry the box-band law
+/// (the inner square: the ring plus a pixel of breathing room on
+/// each side, the cell's 7-row height the measure). The ORION's
+/// concave waist cannot carry a centered square at any real size —
+/// the measured defect was 36% of the letter's ink lost at the
+/// default 48 px (the cell's corners fall outside the star's waist,
+/// and the paint simply never lands there) — so its letter rides
+/// the star's own INSCRIBED cell: the largest 5x7-proportioned box
+/// whose corners stay inside the L^p ball, sized from the same
+/// [`ORION_P`] the silhouette itself paints from. The star's body
+/// is small; its letter is smaller — and whole.
+pub(crate) fn glyph_scale_for(shape: crate::settings::ZxqStyle, size: i32, ring_w: f64) -> i32 {
+    match shape {
+        crate::settings::ZxqStyle::Orion => {
+            let radius = f64::from(size) / 2.0;
+            let cell_diagonal = (2.5_f64.powf(ORION_P) + 3.5_f64.powf(ORION_P)).powf(1.0 / ORION_P);
+            ((radius / cell_diagonal) as i32).max(1)
+        }
+        _ => {
+            let inner = size - (ring_w as i32 * 2) - 4;
+            (inner / font::GLYPH_H as i32).max(1)
         }
     }
 }
@@ -1645,8 +1678,7 @@ fn paint_bubble(
 
     // The glyph scale: the letter must fit inside the fill (the ring
     // plus a pixel of breathing room on each side).
-    let inner = size - (ring_w as i32 * 2) - 4;
-    let glyph_scale = (inner / font::GLYPH_H as i32).max(1);
+    let glyph_scale = glyph_scale_for(style.shape, size, ring_w);
     let glyph_w = font::GLYPH_W as i32 * glyph_scale;
     let glyph_h = font::GLYPH_H as i32 * glyph_scale;
 
