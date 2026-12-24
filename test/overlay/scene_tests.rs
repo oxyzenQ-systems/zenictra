@@ -334,8 +334,9 @@ fn the_window_centers_on_the_canvas() {
         );
         assert!(ly >= y, "the label rect never rides above the panel");
         // The banner trio is the header's own text; the footer's
-        // dash rule and version row are pinned chrome (the LAST
-        // labels); the content labels flow from the viewport's top
+        // version row is pinned chrome (the LAST label, the dash
+        // label retired with its row, night-cybergym-10); the
+        // content labels flow from the viewport's top
         // (a deep one extends below the frame — the scroll's own
         // estate).
         let footer_labels_from = labels.len().saturating_sub(SHEET_FOOTER_LABELS);
@@ -2336,8 +2337,10 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
     // gap terakhirnya" — every group separator is a RULE row: an
     // empty word on the rule flag, one full row slot, the bar
     // spanning the content's width; the banner's rule leads below
-    // the copyright; the footer's dash rule STAYS a text label (the
-    // owner's night-cybergym-7 footer craft, outside the ask). The
+    // the copyright; the footer's dash rule RETIRES with
+    // night-cybergym-10 (the owner's verdict, "ada stale '-' di
+    // bawah button turn-off-zenictra" — the pinned footer is the
+    // two verbs and the version row, nothing between). The
     // slot law: a rule occupies exactly the row the dash label
     // occupied — the estate's depth and every row's place are
     // unchanged, the scroll's measure honest.
@@ -2368,21 +2371,24 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
     assert!(labels[0].word.starts_with("zenictra"));
     assert!(labels[1].word.starts_with("copyright"));
     assert!(labels[2].rule, "the banner rule leads the estate");
-    // The footer's dash rule: still a TEXT label (the pinned
-    // footer's own craft, night-cybergym-7) — exactly one dash
-    // label stands, and it is the footer's.
+    // The footer's dash rule: RETIRED (night-cybergym-10, the
+    // owner's verdict, "ada stale '-' di bawah button
+    // turn-off-zenictra") — not one dash label stands anywhere in
+    // the estate: every group boundary is a rule bar now, and the
+    // pinned footer is close, turn-off, version, nothing else.
     let dashes: Vec<&super::WindowLabel> =
         labels.iter().filter(|l| !l.rule && l.word == "-").collect();
-    assert_eq!(dashes.len(), 1, "only the footer's dash rule remains");
-    let footer_labels_from = labels.len() - SHEET_FOOTER_LABELS;
     assert!(
-        labels
-            .iter()
-            .enumerate()
-            .position(|(_, l)| !l.rule && l.word == "-")
-            .expect("the footer dash")
-            >= footer_labels_from,
-        "the dash label rides the pinned footer"
+        dashes.is_empty(),
+        "the footer's dash label retired — no bare `-` glyph remains"
+    );
+    // The footer's pinned label is the VERSION row alone: the last
+    // label carries the package's own version, cut at compile time.
+    let last = labels.last().expect("the estate carries labels");
+    assert!(
+        last.word.starts_with('v'),
+        "the footer's pinned label is the version row (found {:?})",
+        last.word
     );
     // The slot law: the estate's own depth is unchanged — the
     // deepest content pixel rides where the dash-label estate put

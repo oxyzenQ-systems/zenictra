@@ -1126,12 +1126,20 @@ pub fn window_surface(
     }
     lines.push(Line::Row(canvas_cells));
     // The pinned footer (the frame's bottom bar): the two exit
-    // verbs, the dash rule, and the VERSION row — dynamic, cut
-    // from the package's own version (night-cybergym-7, the
-    // owner's ask: "jangan sampai stale/hardcoded harus dynamic
-    // ngeikuti package" — env!("CARGO_PKG_VERSION") at compile
-    // time, the same constant -V prints; a version bump moves it
-    // with the package, never by hand).
+    // verbs and the VERSION row — dynamic, cut from the package's
+    // own version (night-cybergym-7, the owner's ask: "jangan sampai
+    // stale/hardcoded harus dynamic ngeikuti package" —
+    // env!("CARGO_PKG_VERSION") at compile time, the same constant
+    // -V prints; a version bump moves it with the package, never by
+    // hand). night-cybergym-10: the dash rule between the verbs and
+    // the version row RETIRES — the owner's verdict, "ada stale '-'
+    // di bawah button turn-off-zenictra": a bare `-` glyph was
+    // decoration left behind by the night-cybergym-7 footer craft,
+    // stale the day the rule lines arrived (the sub-box seams are
+    // the smooth bars now), and the footer speaks without it. The
+    // row the dash occupied leaves with it — the footer is three
+    // rows (close, turn-off, version), the pinned band that much
+    // shorter, the viewport that much taller.
     lines.push(Line::Row(vec![SheetCell {
         rect: (0, 0, cell_w("close"), SHEET_ROW_H),
         word: "close".to_string(),
@@ -1150,7 +1158,6 @@ pub fn window_surface(
         tone: Some(CellTone::TurnOff),
         action: SheetAction::TurnOff,
     }]));
-    lines.push(Line::Label("-".to_string()));
     // The VERSION row (night-cybergym-7, the owner's ask: "jangan
     // sampai stale/hardcoded harus dynamic ngeikuti package"): cut
     // straight from the package's own version at compile time —
@@ -1323,8 +1330,9 @@ pub fn window_scroll_max(view: &WindowView, width: i32, height: i32) -> i32 {
     // SHEET_FOOTER_CELLS cells are the pinned footer — everything
     // before them is scrolling content, wherever it was placed.
     let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
-    // The footer's own labels (night-cybergym-7: the dash rule and
-    // the version row) are pinned chrome — the LAST
+    // The footer's own labels (night-cybergym-7, narrowed by
+    // night-cybergym-10: the version row — the dash label retired
+    // with its row) are pinned chrome — the LAST
     // SHEET_FOOTER_LABELS labels stand outside the scroll's
     // measure, INDEX-based (a deep content label sits below the
     // footer band at scroll zero too — geometry would misread
@@ -1755,9 +1763,10 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
     // (the old index-0 special case died with the carried scale:
     // the face is ONE face now, only the size differs).
     let header_labels = SHEET_HEADER_ROWS as usize - 1; // the grip is not a label
-    // The footer's own labels (night-cybergym-7): the LAST
-    // SHEET_FOOTER_LABELS labels — the dash rule and the version
-    // row — are pinned chrome like the footer cells. INDEX-based,
+    // The footer's own labels (night-cybergym-7, narrowed by
+    // night-cybergym-10): the LAST SHEET_FOOTER_LABELS labels — the
+    // version row alone, the dash label retired with its row — are
+    // pinned chrome like the footer cells. INDEX-based,
     // never geometry: a deep content label sits below the footer
     // band at scroll zero too, and a geometry test would unclip
     // the whole deep estate under the rim (the leak the scrolled-
@@ -2908,12 +2917,15 @@ pub const SHEET_CONTENT_FLOOR_W: i32 = 553 - 2 * SHEET_PAD;
 /// and the footer), it never grows the window on its own.
 pub const SHEET_PANEL_FLOOR_H: i32 = 530;
 /// The height-resize band's floor (night-cybergym-5, the owner's
-/// "resize height doang" ask — night-cybergym-7, the widened
-/// footer's own recompute): the header (4 rows) plus the footer (4
-/// rows — the two verbs, the dash rule, the version) plus the
-/// pads and gaps plus a two-row viewport — a phone screen folded
-/// nearly shut, but never past its own chrome.
-pub const SHEET_PANEL_MIN_H: i32 = 326;
+/// "resize height doang" ask — recomputed by night-cybergym-7's
+/// widened footer, again by night-cybergym-10's three-row footer):
+/// the header (4 rows) plus the footer (3 rows — the two verbs and
+/// the version, the dash rule retired) plus the pads and gaps plus
+/// a two-row viewport — a phone screen folded nearly shut, but
+/// never past its own chrome. The arithmetic: 10 pad + 119 header +
+/// 5 gap + 57 viewport (2 rows) + 5 gap + 88 footer (3 rows) + 10
+/// pad = 294, already even — the even law adds nothing.
+pub const SHEET_PANEL_MIN_H: i32 = 294;
 /// The height-resize band's ceiling: a tall phone screen; the
 /// content still scrolls inside whatever the height (a bub-50
 /// estate outgrows any panel — the scroll law owns it).
@@ -2923,19 +2935,24 @@ pub const SHEET_PANEL_MAX_H: i32 = 900;
 /// window's own chrome, never scrolled.
 pub const SHEET_HEADER_ROWS: i32 = 4;
 /// The frame's FIXED footer rows (night-cybergym-4's scroll law,
-/// widened by night-cybergym-7, the owner's redesign): close,
-/// turn-off, the dash rule, and the VERSION row — pinned to the
-/// frame's bottom, always reachable whatever the scroll (the
-/// phone-screen bottom-bar law).
-pub const SHEET_FOOTER_ROWS: i32 = 4;
+/// widened by night-cybergym-7, narrowed by night-cybergym-10, the
+/// owner's "ada stale '-'" verdict): close, turn-off, and the
+/// VERSION row — pinned to the frame's bottom, always reachable
+/// whatever the scroll (the phone-screen bottom-bar law). The
+/// dash rule that once split the verbs from the version row left
+/// with its row: the sub-box seams are the rule lines' smooth bars,
+/// and a bare `-` glyph below the turn-off button was the last
+/// stale decoration in the pinned band.
+pub const SHEET_FOOTER_ROWS: i32 = 3;
 /// The footer's cell count — the LAST cells of the surface's vec
 /// (the hit-test's viewport guard names them; a test pins the
 /// count against the window's own build).
 pub const SHEET_FOOTER_CELLS: usize = 2;
-/// The footer's LABEL count (night-cybergym-7): the dash rule and
-/// the version row — the last labels of the surface's vec, pinned
-/// chrome beside the footer cells.
-pub const SHEET_FOOTER_LABELS: usize = 2;
+/// The footer's LABEL count (night-cybergym-7, narrowed by
+/// night-cybergym-10): the version row alone — the last label of
+/// the surface's vec, pinned chrome beside the footer cells (the
+/// dash rule label retired with its row).
+pub const SHEET_FOOTER_LABELS: usize = 1;
 
 pub const MENU_PILL_W: i32 = 96;
 /// The option menu's pill box, px tall.
