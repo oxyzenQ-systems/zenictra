@@ -548,9 +548,13 @@ words: {tail!r}",
             # idle window opens on the landed player, never through
             # the birth's render frames (the first CI run measured
             # the un-waited overlap at 1.10% against the 1.0%
-            # contract).
+            # contract). night-cybergym-11: the marker is "the
+            # world stands" — every opening's landing line ends in
+            # it, and the DEFAULT (the motion-gated hover) paints
+            # zero frames at rest, so the landed player is the
+            # quiet player by construction.
             if _landing_reader is not None:
-                _landing_reader.birth_landed_seen.wait(12)
+                _landing_reader.landed_seen.wait(12)
             sampler = Sampler(pid)
             sampler.start()
             time.sleep(2)  # the sampler's first window settle
