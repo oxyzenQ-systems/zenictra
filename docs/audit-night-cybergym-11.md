@@ -234,8 +234,46 @@ beside the canvas fill. The no-pull guard keeps the standing
 lane's arithmetic the single-SDF shape it always was (the
 second SDF computes only while the reach lives).
 
-Miri was cancelled under the failed required checks, not red;
-the re-push runs it again.
+Miri's own round: every push since the four premium modes
+landed had its Miri run CANCELLED by the next rapid push — and
+the cancellations masked a compactness debt the family carried:
+the four ambient paint tests hardcoded the owner's 1920x1200
+canvas (three to six full-canvas renders EACH — the trail alone
+3 x 2.3M interpreted element writes, the breath 6), the shape
+the paint lane's own header names as its historical runaway.
+Once the pushes stopped, the lane hit its 10-minute cap and the
+cancellation read for what it was. The fixes, all measured
+locally under the interpreter:
+
+1. **The canvas law carried to the ambient family** — the
+   reach, the trail, and the breath tests ride the testkit's
+   own canvas (160x90 interpreted, 1280x720 native) with the
+   bubble at (10, 10) and the boxes recalibrated; the paint
+   lane returned to its pre-cybergym-11 baseline (447 s local,
+   37 passed, 0 failed — the baseline itself measured at 449 s).
+2. **The constellation's zero-point tolerance** — the sequence
+   test asserted the cubic ease's value at t=0 was EXACTLY
+   0.0; the interpreter's powi path leaves a hair of rounding
+   (-6.7e-16) — a latent Miri red shipped with 7cbef6c and
+   caught only now. The pin reads "starts still" to 1e-9, FP
+   honesty instead of one evaluation order's bit pattern.
+3. **The threads test resized and slimmed** — 800x560 (the
+   554x530 panel's smallest honest canvas), two renders
+   instead of three (the bound's self-clear now reads the SAME
+   lane box: the ink that answered the mid frame reads ZERO
+   at the bound — the never-overwrite law pinned at the
+   render level without the third canvas), the lane box
+   recalibrated to the bottom-right thread's true diagonal
+   (the tall panel on a short canvas puts the top corner
+   nearly level with the console). Even so the interpreted
+   cost (~900k writes for two renders) exceeds the lane's
+   budget alone — the structural fact the 554x530 window
+   cannot shrink — so the test carries a NAMED Miri exemption
+   (cfg_attr ignore with the reason in the attribute): the
+   walk's easing and bounds stay audited under the interpreter
+   by the sequence test, and every native lane runs the paint.
+   The honest gap, named: the walk's step arithmetic and pixel
+   indexing ride the native lanes only.
 
 ## What this night deliberately did not do
 

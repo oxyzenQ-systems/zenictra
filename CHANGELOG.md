@@ -2892,7 +2892,18 @@ own look lanes — the full record in
   power named. The frame-write row's lone red on the same push
   (51 us on one guest while its four siblings read 22..31 on the
   same bytes) rides the round-17 law it already carried: the
-  pin stays, the later window arbitrates.
+  pin stays, the later window arbitrates — and the re-run read
+  green. The Miri round closed a compactness debt the rapid
+  pushes' cancellations had masked (every ambient paint test
+  hardcoded the 1920x1200 canvas; the paint lane hit its
+  10-minute cap once the pushes stopped): the canvas law carried
+  to the family (the testkit's own 160x90 interpreted twin), the
+  constellation's zero-point FP tolerance healed (a latent
+  interpreter red from the first push), the threads test
+  resized to 800x560 with two renders — and a NAMED Miri
+  exemption for the one test whose 554x530 panel cannot shrink
+  into the interpreted budget, its walk's easing and bounds
+  still audited by the sequence test under the interpreter.
 
 ### night-cybergym-10 (2026-12-24) — the plain footer, the close gap, the region resync, the verbose banner
 
