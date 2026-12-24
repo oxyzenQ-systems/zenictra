@@ -2796,6 +2796,63 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-6, the visual estate audit (2026-12-24) — the pre-LTS look measured, one blind pin repaired, the orion's letter made whole, and two designs priced for the owner
+
+The owner's ask — a total super-deep audit of the UX/UI estate
+(styles, buttons, font, themes) before the LTS close, plus two
+masterclass design options to pick from — answered with a
+temporary render harness: the REAL paint paths (paint_bubble,
+render_scene, paint_window) dumped to raw pixels (the 7 styles,
+the 6 theme pairs, the whole window at two scroll places, the
+armed and refused rows), every dump measured as ground truth
+(bounding boxes, centroids, ink counts, run structures) beside
+a vision-model read whose every claim was re-checked against
+the pixels. The harness was never committed; its findings are:
+
+- **The ink pin was blind.** The silhouette test asserted the
+  letter identical across shapes while counting ink at opacity
+  1.0 against a fixture painted at 0.8 — every count was zero,
+  the equality compared 0 == 0, and nothing about the letter
+  was ever actually pinned. Repaired: the fixture paints at full
+  opacity and each shape now asserts its letter WHOLE — every
+  ink pixel the letter's cell predicts (set cells x scale^2)
+  lands, whatever scale the shape's fit law chose.
+- **The orion clipped its letter — 36% of the ink lost at the
+  default 48 px** (21% at 12, 29% at 32, 40% at 64, 39% at 96;
+  the surviving ink sat lopsided). The star's concave waist
+  cannot carry a centered square cell; the pixel loop simply
+  never paints outside the silhouette. The fix is the
+  glyph-fit law `glyph_scale_for`: six shapes keep the box-band
+  law, the orion alone rides the star's inscribed 5x7 cell,
+  sized from the same ORION_P constant the silhouette paints
+  from (the letter and the waist cannot drift apart). Verified
+  whole at 20/32/48/64/96 px — 350 ink px at 96, identical to
+  every other style. The 12 px floor is named honestly: no 5x7
+  cell rides any 12 px star body; the floor clamps at scale 1.
+  A new pin holds the whole-letter law across the 20/32/48
+  band.
+- **The observations handed to the owner, priced as two
+  designs (nothing recolored unilaterally):** the default
+  neon-purple pair ends in a silver grey (the shipped brand
+  pair, byte-identical by law — the lowest ink contrast of the
+  six); laser-nanoseconds' end could land darker; spaceship vs
+  mariana is the one at-a-glance confusion pair; single-letter
+  bubbles sit optically low (x-height letters in the 7-row
+  cell); 5x7 `g` reads as `9` and `Q` as `0` at label scale;
+  the box-band law clips up to ~3% of the ink at 64/96 px on
+  the box and hexagon. The two options — KRYPTON DEEP (refine
+  in place: the dark-end theme law, the confusion pair
+  resolved, the inscribed-cell law for all shapes, optical
+  centering, two glyph repairs; one night, lowest risk) against
+  OBSIDIAN BLADE (the one-look jump: one silhouette, a new 6x9
+  blade face at taller label scale, one accent per theme,
+  chromatic state signals only, the 1 px blade line in the
+  chrome; two to three nights, every pinned pixel moves). The
+  audit record's honest recommendation: KRYPTON DEEP.
+
+The audit record is docs/audit-night-cybergym-6.md; the docs
+index carries it as the newest dated record.
+
 ### night-cybergym-3, the honest close (2026-12-23) — three half-wired lanes made real, the CI's four red lanes re-pinned, the pricing prose made coherent
 
 The owner's verdict — "verify complete precision works or

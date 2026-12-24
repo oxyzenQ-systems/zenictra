@@ -60,6 +60,16 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-cybergym-6.md](audit-night-cybergym-6.md)
+  — the pre-LTS visual estate audit: the render-harness method
+  (the real paint paths dumped to pixels and measured), the two
+  finds it forced into the tree (the blind ink pin, the orion's
+  clipped letter and its inscribed-cell law), the observations
+  handed to the owner (the silver end of the default pair, the
+  spaceship/mariana confusion, the low lone letters, the 5x7
+  legibility margins), and the two masterclass designs priced
+  for the owner's pick — KRYPTON DEEP (refine in place) against
+  OBSIDIAN BLADE (the one-look jump). Before it:
   [audit-night-cybergym-5.md](audit-night-cybergym-5.md)
   — the realtime slot law (the multitouch ceiling was a sizing
   bug, not a kernel/KDE/hardware limit), the release-synced
