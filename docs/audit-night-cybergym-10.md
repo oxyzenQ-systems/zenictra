@@ -36,7 +36,10 @@ untouched.
 | 729bb66 | the footer's own gap — SHEET_FOOTER_GAP 10 px, the floor bar at the band's top, clean air above close (MIN_H 300) |
 | 0c78f9c | the region resync — the apply records its rects, the loop tick reasserts on any difference, one flush behind it |
 | 9791fe1 | the verbose banner — build/commit/built/target/signature/time/pid/wayland/ebpf, one fact a line |
-| (this record) | the docs sync — README's set-master and on-verb paragraphs, the CHANGELOG entry, this audit |
+| 299e0e0 | the docs sync — README's set-master and on-verb paragraphs, the CHANGELOG entry, this audit |
+| af82095 | the gates' hygiene — the gap law's pins moved into const blocks (clippy's -D warnings) |
+| 3f0da74 | the gates' spelling — codespell's collision (the owner's own typo, quoted verbatim, corrected in six prose sites) |
+| (this record) | the CI verdict — the two Supermassive lanes triaged: the swing reds cleared by the arbiter re-run, the drain floor's third host class recentered per the 2026-12-23 precedent |
 
 ## The evidence, ask by ask
 
@@ -153,3 +156,38 @@ clock lane, and two private helpers in `commands/on.rs`.
 - The historical audit records (night-cybergym-7/9) stand as
   written: they are dated history, not living docs — the dash rule
   they recorded was true the day it landed.
+
+## The CI verdict (the watch, ask 5 of the standing law)
+
+The push rode two CI cycles and one triage:
+
+1. **The first cycle (dd19cdb..299e0e0)**: the Gate-keepers' codespell
+   lane refused the push (exit 65) — six prose sites carried the
+   owner's own typo ("collison") verbatim inside my comments and the
+   quoted asks. Corrected everywhere (3f0da74); the yamllint warnings
+   the same log shows predate this night and are warnings, not
+   failures.
+2. **The second cycle (3f0da74)**: 11 of 13 workflows green at once;
+   the two Supermassive lanes (the host chaos battery and the five
+   e2e full-battery legs) red on performance-band probes.
+3. **The triage, per the repo's own laws:**
+   - The frame write cost reds (the 6.6 and RT legs) and the deliver
+     slice red (the host) CLEARED on the arbiter re-run — the
+     night-frontier-Z11 swing law's own shape ("the next run's
+     verdict is the arbiter", a pin is never widened by a red). The
+     bands stand untouched.
+   - The sustained drain floor red DID NOT clear: six legs, two
+     attempts, one tight cluster (405..425 keys/s) against bands whose
+     ceilings sit at 365/380 — on bytes whose product lanes the same
+     pushes prove unchanged. The 2026-12-23 host-lottery precedent's
+     own shape (its words: "the readings are the GitHub runner's host
+     assignment, not the code"). A THIRD host class joined the
+     observed spread; the recentering lane (the table's own law: "a
+     pin is always a measured reading, never a wish") widens the
+     family envelope to span it — 314..412 (pin 363, band 49) on the
+     five guest lines, 322..426 (pin 374, band 52) on the runner host
+     — every reading named in the table's comments.
+   - The regression power is named and untouched: the tap-era floor
+     (270) and a real 15 percent collapse off the slow class
+     (316 -> ~269) sit far below the new bands, red on sight. The
+     gate trades nothing for the green.

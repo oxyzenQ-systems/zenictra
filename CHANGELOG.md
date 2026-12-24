@@ -2839,6 +2839,18 @@ net, one verbose upgrade — the full record in
   tap's live pinned entries — every fact the filesystem or the
   bound session actually holds, a missing entry never named.
 
+- **The CI watch (the standing law's own lane):** the first cycle's
+  codespell refusal (the owner's own "collison" typo, quoted
+  verbatim, corrected in six prose sites); the second cycle's two
+  Supermassive lanes triaged per the repo's own laws — the frame
+  write and deliver-slice reds cleared by the arbiter re-run (the
+  Z11 law: a pin is never widened by a red), the drain floor's
+  tight 405..425 cluster across six legs and two attempts named the
+  fleet's THIRD HOST CLASS, and the 2026-12-23 recentering lane
+  widened the knee envelope to span the observed spread (guests
+  314..412, runner host 322..426) with every reading named and the
+  regression power untouched.
+
 ### night-cybergym-9 (2026-12-24) — the plain header, the smooth thumb, the rule lines, the session gap
 
 Four asks, one night, every one a set-master window craft pass —

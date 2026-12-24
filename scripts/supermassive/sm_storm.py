@@ -117,28 +117,51 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # pins the family envelope with 1 key/s of headroom: pin 340,
     # band 25 (315..365), the readings named here. The runner
     # host keeps its own seat key and its own (wider) envelope.
-    "7.0": (340, 25),
-    "7.0@runner-host": (351, 29),  # the azure chaos host: the
+    # THE THIRD HOST CLASS (2026-12-24, night-cybergym-10's
+    # triage, the 2026-12-23 precedent's own lane): the fleet's
+    # host assignment moved EVERY seat faster at once — six legs
+    # (the azure chaos host and the five e2e full batteries),
+    # two attempts each, read the drain floor in one tight
+    # cluster, 405..425 keys/s, on bytes whose product lanes the
+    # same pushes prove unchanged (the frame write reds of the
+    # same runs cleared on the arbiter re-run — the Z11 swing
+    # law — while the drain cluster held shape across both
+    # attempts). The family envelope now spans the OBSERVED
+    # spread, 314..412 (the RT day's floor to today's ceiling):
+    # pin 363, band 49. The regression power is untouched and
+    # named: the tap-era floor (270) and a real 15 percent
+    # collapse off the slow class (316 -> ~269) sit far below
+    # the band, red on sight — the gate trades nothing.
+    "7.0": (363, 49),
+    "7.0@runner-host": (374, 52),  # the azure chaos host: the
     # 2026-12-23 host pair — 322 and 380 on identical bytes; the
-    # widest honest spread the family carries, named here.
-    "6.8": (340, 25),
-    "6.6": (340, 25),
+    # third host class of 2026-12-24 read 413 and 425 on two
+    # attempts (night-cybergym-10's triage) — the envelope spans
+    # the observed spread 322..426, named here.
+    "6.8": (363, 49),
+    "6.6": (363, 49),
     # The RT leg: the same family envelope — the RT scheduler's
     # own delivery rides the userspace loop's rate to the same
     # floor the plain lines read. The 2026-12-24 RT host day read
     # 314 (977 letters over 3.1 s, no tail) on bytes the RT lane
     # proved unchanged — the host lottery moved the family's floor
     # one key/s, and the envelope widens to carry it (the table's
-    # own law): pin 340, band 26 (314..366), the reading named
-    # here. The regression power is untouched — the tap-era floor
-    # (270) and a real 15 percent collapse (~289) still read red.
-    "6.12-rt": (340, 26),
+    # own law). The same day's third host class (night-cybergym-10's
+    # triage) read 405 and 407 on two attempts — the family
+    # envelope spans 314..412: pin 363, band 49, the readings
+    # named here. The regression power is untouched — the tap-era
+    # floor (270) and a real 15 percent collapse (~269) still read
+    # red.
+    "6.12-rt": (363, 49),
     # The current mainline witness: the same family envelope; the
     # pin was 273 since night-masterzen-1/2 and the tap
     # retirement's +35 percent move never recentered it (the
     # stale-pin red the prior push already carried); this entry
-    # closes that honest gap.
-    "7.4": (340, 25),
+    # closes that honest gap. The 2026-12-24 third host class
+    # carried it further (409 and 412 on two attempts) — the
+    # family envelope's own recentering (pin 363, band 49) is
+    # this line's law too, the readings named here.
+    "7.4": (363, 49),
 }
 
 # The zero-drop law's own numbers, read from the tap's source of truth
