@@ -82,10 +82,10 @@ fn the_keys_scope_letters_ride_the_rebind_lane() {
     // is selected and that bubble becomes `b`); the up half and
     // autorepeat stay silent — no injection, no held mutation, no
     // phantom release.
-    assert_eq!(lane_for(false, true, true, true, 1), KeyLane::Rebind);
-    assert_eq!(lane_for(false, true, true, true, 0), KeyLane::Silent);
+    assert_eq!(lane_for(false, true, true, true, 1, false), KeyLane::Rebind);
+    assert_eq!(lane_for(false, true, true, true, 0, false), KeyLane::Silent);
     assert_eq!(
-        lane_for(false, true, true, true, 2),
+        lane_for(false, true, true, true, 2, false),
         KeyLane::Silent,
         "autorepeat never rebinds — one press, one rebind"
     );
@@ -100,32 +100,41 @@ fn the_float_scope_keeps_the_keyboard_silent() {
     // injection (the edit mode's old crossfire, closed by the two
     // doors).
     assert_eq!(
-        lane_for(false, true, false, true, 1),
+        lane_for(false, true, false, true, 1, false),
         KeyLane::Silent,
         "the float door's down half never rebinds"
     );
     assert_eq!(
-        lane_for(false, true, false, true, 0),
+        lane_for(false, true, false, true, 0, false),
         KeyLane::Silent,
         "the float door's up half stays silent"
     );
     assert_eq!(
-        lane_for(false, true, false, true, 2),
+        lane_for(false, true, false, true, 2, false),
         KeyLane::Silent,
         "autorepeat stays the silence it always was"
     );
     // The edit mode's silence is the EDIT fact, not the domain's:
     // a non-domain key stays the drift mark wherever the mode
     // stands.
-    assert_eq!(lane_for(false, true, false, false, 1), KeyLane::Drift);
+    assert_eq!(
+        lane_for(false, true, false, false, 1, false),
+        KeyLane::Drift
+    );
 }
 
 #[test]
 fn the_play_mode_keeps_the_injection_lane() {
-    assert_eq!(lane_for(false, false, false, true, 0), KeyLane::Inject);
-    assert_eq!(lane_for(false, false, false, true, 1), KeyLane::Inject);
     assert_eq!(
-        lane_for(false, false, false, true, 2),
+        lane_for(false, false, false, true, 0, false),
+        KeyLane::Inject
+    );
+    assert_eq!(
+        lane_for(false, false, false, true, 1, false),
+        KeyLane::Inject
+    );
+    assert_eq!(
+        lane_for(false, false, false, true, 2, false),
         KeyLane::Silent,
         "autorepeat dies in the classifier, as it dies in the filter"
     );
@@ -153,8 +162,14 @@ fn the_edit_toggle_rides_the_overlay_lanes_not_a_signal() {
 
 #[test]
 fn an_observed_domain_stranger_is_the_drift_mark() {
-    assert_eq!(lane_for(false, false, false, false, 1), KeyLane::Drift);
-    assert_eq!(lane_for(false, true, false, false, 0), KeyLane::Drift);
+    assert_eq!(
+        lane_for(false, false, false, false, 1, false),
+        KeyLane::Drift
+    );
+    assert_eq!(
+        lane_for(false, true, false, false, 0, false),
+        KeyLane::Drift
+    );
 }
 
 #[test]
@@ -166,26 +181,79 @@ fn the_armed_edit_key_row_owns_the_keyboard() {
     // armed fact outranks the inject lane (play mode) and the
     // rebind lane (the edit mode's armed scopes) alike.
     assert_eq!(
-        lane_for(true, false, false, true, 1),
+        lane_for(true, false, false, true, 1, false),
         KeyLane::EditInput,
         "an armed row in play mode takes the typing over the injection"
     );
     assert_eq!(
-        lane_for(true, true, true, true, 1),
+        lane_for(true, true, true, true, 1, false),
         KeyLane::EditInput,
         "an armed row in the edit mode takes the typing over the rebind"
     );
     assert_eq!(
-        lane_for(true, false, false, true, 0),
+        lane_for(true, false, false, true, 0, false),
         KeyLane::Silent,
         "the typed stroke's up half stays silent"
     );
     assert_eq!(
-        lane_for(true, false, false, true, 2),
+        lane_for(true, false, false, true, 2, false),
         KeyLane::Silent,
         "autorepeat never types — one stroke, one key"
     );
     // A non-domain key stays the drift mark even mid-typing (the
     // filter never admits it, the classifier never lies about it).
-    assert_eq!(lane_for(true, false, false, false, 1), KeyLane::Drift);
+    assert_eq!(
+        lane_for(true, false, false, false, 1, false),
+        KeyLane::Drift
+    );
+}
+
+#[test]
+fn the_held_release_rides_the_injection_lane_whatever_owns_the_keyboard() {
+    // night-cybergym-8, the anti-tornado class's key half: the UP
+    // half of a key whose finger is still down (a held touch on its
+    // slot, or a held arrow) ALWAYS lifts — the lane that owns the
+    // keyboard (the armed edit row, the edit mode's silence, the
+    // rebind) may own every NEW stroke, but it never inherits a
+    // held finger. The owner's live report traced to this swallow:
+    // a gate key held while the set-master form armed, its release
+    // eaten by the typed-input lane, the ghost contact pinning the
+    // compositor's cursor at the bubble's position and fighting the
+    // physical mouse — the tornado.
+    // The typing lane's own up-half stays silent for an UNHELD
+    // stroke (a typed press is one stroke):
+    assert_eq!(
+        lane_for(true, false, false, true, 0, false),
+        KeyLane::Silent,
+        "an unheld stroke's up half stays the typing lane's silence"
+    );
+    // But a HELD key's release lifts, through every lane that could
+    // own the keyboard:
+    assert_eq!(
+        lane_for(true, false, false, true, 0, true),
+        KeyLane::Inject,
+        "the armed row never inherits a held finger"
+    );
+    assert_eq!(
+        lane_for(false, true, true, true, 0, true),
+        KeyLane::Inject,
+        "the rebind scope never inherits a held finger"
+    );
+    assert_eq!(
+        lane_for(false, true, false, true, 0, true),
+        KeyLane::Inject,
+        "the FLOAT scope's silence never inherits a held finger"
+    );
+    // The down half never rides the held fact (it is the inject
+    // lane's own press; the typing lane still owns a fresh stroke):
+    assert_eq!(
+        lane_for(true, false, false, true, 1, true),
+        KeyLane::EditInput,
+        "a held touch does not steal the armed row's down half"
+    );
+    assert_eq!(
+        lane_for(false, true, true, true, 1, true),
+        KeyLane::Rebind,
+        "a held touch does not steal the rebind's down half"
+    );
 }

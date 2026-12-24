@@ -3777,8 +3777,15 @@ impl Scene {
             return Ok(());
         }
         // night-cybergym-8: the edit gesture ends the welcome — the
-        // owner who acts mid-birth never waits the sequence out.
+        // owner who acts mid-birth never waits the sequence out —
+        // and disarms any live pass-through replay: the mid-hold
+        // flip is the primary swallow (the release arrives while
+        // edit_mode stands, the play-mode arm that would answer it
+        // never runs), and a left-armed `replaying` after the flip
+        // queues every later motion as a stale aim — the magnetic
+        // drag class the owner reported live.
         self.state.skip_birth();
+        self.state.disarm_replay();
         self.state.edit_mode = edit;
         // A mode flip closes the option menu (night-masterzen-2):
         // the menu asked for the flip, its job is done — and the
@@ -5618,6 +5625,26 @@ impl SceneState {
         }
     }
 
+    /// Disarm the pass-through replay (night-cybergym-8, the
+    /// anti-tornado law's pointer half): a mode flip or a modal
+    /// that consumes a live gesture's release would leave
+    /// `replaying` armed forever — every motion the cursor then
+    /// delivers over the region queues as a stale `aim`, the
+    /// virtual pointer drags the compositor's cursor back through
+    /// every replayed position (the magnetic fight the owner
+    /// reported), and the input region stays empty past the modal.
+    /// The disarm closes the gesture itself: a synthetic Release
+    /// joins the queue, and the player's drain lifts the virtual
+    /// button AND ends the pass-through window — the region and
+    /// the button can never outlive the gesture they served.
+    /// Idempotent (no gesture, no queue write).
+    fn disarm_replay(&mut self) {
+        if self.replaying {
+            self.replaying = false;
+            self.pointer_replays.push(PointerReplay::Release);
+        }
+    }
+
     fn repaint(&mut self) -> Result<(), BubbleError> {
         if !self.configured || self.closed || self.hidden {
             return Ok(());
@@ -6133,6 +6160,16 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 // click). The press never reaches the bubble lanes
                 // while the menu stands.
                 if state.menu.is_open() {
+                    // night-cybergym-8, the anti-tornado law: a
+                    // live pass-through gesture CANNOT outlive the
+                    // modal — the modal consumes every button event
+                    // (the release the play arm would answer is
+                    // swallowed here), so the gesture closes NOW:
+                    // the synthetic Release lifts the virtual
+                    // button and ends the pass-through window on
+                    // the player's next drain, and no stale `aim`
+                    // can queue behind a gesture that already died.
+                    state.disarm_replay();
                     // The window lane's RELEASE half (night-cybergym-3's
                     // completion, found by the proof battery's grip-drag
                     // row on both arches): a drag's release parks the
@@ -6447,6 +6484,15 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                     state.chrome_changed();
                                     return;
                                 }
+                                // night-cybergym-8: never twice
+                                // armed — a stale replay left
+                                // armed by an earlier swallow
+                                // closes itself here (its
+                                // synthetic Release rides ahead of
+                                // this gesture's Press), so the
+                                // queue can never stack two
+                                // gestures.
+                                state.disarm_replay();
                                 state.replaying = true;
                                 state.pointer_replays.push(PointerReplay::Press(px, py));
                             }
@@ -6606,7 +6652,11 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                     {
                         state.settle_console();
                     }
-                    _ => {}
+                    // night-cybergym-8: the bare release the edit
+                    // arm swallows is exactly the release a live
+                    // pass-through gesture waits for (the mid-hold
+                    // flip's shape) — the disarm closes it.
+                    _ => state.disarm_replay(),
                 }
             }
             // The pointer left the surface: a press or a motion

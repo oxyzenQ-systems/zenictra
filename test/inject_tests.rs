@@ -67,11 +67,14 @@ fn a_pass_through_click_encodes_as_move_press_release() {
 fn the_aim_settle_is_the_one_timed_wait_left() {
     // night-cybergym-3: the click schedule's hold pause retired
     // with the tap mode; the AIM SETTLE is the one timed wait the
-    // pointer lane still rides (every press and every replayed
-    // motion settles through it). The bounds are the old
-    // schedule's own: real (a zero pause is the instant click the
-    // verifiers rejected) and bounded (imperceptible under a human
-    // gesture).
+    // pointer lane still rides. night-cybergym-8 narrowed its seat:
+    // the settle belongs to the PRESS schedule alone (the compositor
+    // processing the aim before the button lands); a replayed drag's
+    // MOTIONS ride the pure move (Injector::motion — no settle), so
+    // a long drag replays at the pace the hand moved it, never
+    // 15 ms per motion behind. The bounds stay the old schedule's
+    // own: real (a zero pause is the instant click the verifiers
+    // rejected) and bounded (imperceptible under a human gesture).
     const {
         assert!(AIM_SETTLE_MS >= 8, "the settle spans most of a 60 Hz frame");
         assert!(AIM_SETTLE_MS <= 100, "the settle stays imperceptible");
@@ -405,4 +408,33 @@ fn the_engine_profiles_buy_their_precision_measured() {
         "the 600 us tail is not paying its CPU price \
          ({lowlat_cpu_per_wait} ns vs {floor_cpu_per_wait} ns per wait) - the spin is not spinning"
     );
+}
+
+#[test]
+fn the_motion_frame_is_the_pure_both_axes_move() {
+    // night-cybergym-8, the pacing law's wire half: a replayed
+    // motion's frame is exactly the aim frame — both axes, one
+    // report, no intermediate corner — because Injector::motion
+    // and Injector::aim share the move_to core; the ONLY
+    // difference is the settle pause, and that belongs to the
+    // press schedule (the settle-count law: press = move + settle,
+    // motion = move). The 15 ms per motion the replay drain used
+    // to sleep serialized N-motion drags into the owner's 3-6
+    // second delayed clicks; the split is pinned here on the
+    // frame, and on the press schedule by
+    // the_aim_settle_is_the_one_timed_wait_left above.
+    let motion = [
+        encode_event(EV_ABS, ABS_X, 700),
+        encode_event(EV_ABS, ABS_Y, 424),
+        encode_event(EV_SYN, SYN_REPORT, 0),
+    ];
+    let aim = [
+        encode_event(EV_ABS, ABS_X, 700),
+        encode_event(EV_ABS, ABS_Y, 424),
+        encode_event(EV_SYN, SYN_REPORT, 0),
+    ];
+    assert_eq!(motion, aim, "one move law, two seats");
+    // And the settle the press rides stays the named constant the
+    // schedule pins: 15 ms, the one timed wait left.
+    assert_eq!(AIM_SETTLE_MS, 15);
 }

@@ -522,7 +522,15 @@ fn poll_loop(
                     }
                 }
                 crate::overlay::scene::PointerReplay::Motion(x, y) => {
-                    if let Err(e) = session.injector.aim(x, y) {
+                    // night-cybergym-8: a replayed motion is the
+                    // PURE move (Injector::motion) — the 15 ms aim
+                    // settle it used to ride serialized the drain at
+                    // 15 ms per motion, so a long drag replayed
+                    // seconds behind the physical gesture and
+                    // blocked the ring drain (the owner's 3-6 s
+                    // delayed clicks). The settle belongs to the
+                    // press, never to the walk.
+                    if let Err(e) = session.injector.motion(x, y) {
                         eprintln!("zenictra: the pass-through walk failed: {e}");
                     }
                 }
@@ -696,22 +704,41 @@ enum KeyLane {
     Drift,
 }
 
-/// Classify one observed key event into its lane. Three caller
+/// Classify one observed key event into its lane. Four caller
 /// facts: `edit_input_armed` (the window holds an armed edit-key
 /// row — night-cybergym-5, the typing owns the keyboard),
-/// `edit_mode` (the mode is up), and `rebind_armed` (the mode's
-/// scope is Keys — the separation law; the Float door never arms
-/// the rebind). The armed row outranks every other lane; play mode
-/// injects; the edit mode's FLOAT scope is total keyboard silence;
-/// its KEYS scope rides the rebind lane on the down half.
+/// `edit_mode` (the mode is up), `rebind_armed` (the mode's scope
+/// is Keys — the separation law; the Float door never arms the
+/// rebind), and `held_touch` (night-cybergym-8: THIS key's down
+/// half already injected — a touch is held on its slot or an arrow
+/// key is held down). The laws, in precedence order:
+///
+/// - **The held-release law (night-cybergym-8, the anti-tornado
+///   class)**: the UP half of a key whose finger is still down
+///   ALWAYS rides the injection lane, whatever lane owns the
+///   keyboard — a swallowed release leaves the virtual finger
+///   held forever (the ghost contact that pins the compositor's
+///   cursor at a bubble's position and fights the physical
+///   mouse: the owner's live tornado report). A lane change may
+///   own every NEW stroke; it never inherits a held finger.
+/// - the armed row outranks every other lane (the down half
+///   feeds the buffer; the up half of an UNHELD stroke is
+///   silence — a typed stroke is one press);
+/// - play mode injects; the edit mode's FLOAT scope is total
+///   keyboard silence; its KEYS scope rides the rebind lane on
+///   the down half.
 fn lane_for(
     edit_input_armed: bool,
     edit_mode: bool,
     rebind_armed: bool,
     in_domain: bool,
     value: u32,
+    held_touch: bool,
 ) -> KeyLane {
     if in_domain {
+        if held_touch && value == 0 {
+            return KeyLane::Inject;
+        }
         if edit_input_armed {
             return match value {
                 // The down half feeds the row; the up half and
@@ -932,6 +959,16 @@ fn toggle_edit(
 /// Injection failures print and the player stays up; scene failures
 /// are the shutdown lane (the caller maps them to
 /// [`ExitReason::DisplayGone`]).
+///
+/// night-cybergym-8, the held-release law: the UP half of a key
+/// whose finger is still down (a held touch or a held arrow)
+/// ALWAYS rides the injection lane — the owner's live tornado
+/// report traced to a gate key's release swallowed by the typed-
+/// input lane: the ghost contact held its bubble's position
+/// forever, the compositor's cursor fought the physical mouse, and
+/// the BTN_TOUCH book desynced so badly even the anti-tornado
+/// resync's early-return skipped the sweep. A lane change may own
+/// every NEW stroke; it never inherits a held finger.
 fn handle_key_event(
     control: &mut Array<MapData, u32>,
     session: &mut Session<'_>,
@@ -948,18 +985,23 @@ fn handle_key_event(
     // the Keys and Full scopes — the Float door (the positioning
     // mode) keeps the keyboard silent, so a game key pressed
     // mid-positioning never rewrites a bubble. Pure fact into the
-    // pure classifier.
+    // pure classifier. The held-touch fact (night-cybergym-8):
+    // this key's down half already injected — its up half must
+    // lift, whatever lane owns the keyboard now.
     let rebind_armed = session.edit_mode
         && matches!(
             session.edit_scope,
             crate::overlay::scene::EditScope::Keys | crate::overlay::scene::EditScope::Full
         );
+    let held_touch =
+        key.is_some_and(|k| session.held.contains(&k) || session.held_arrows.contains_key(&k));
     match lane_for(
         edit_armed,
         session.edit_mode,
         rebind_armed,
         key.is_some(),
         value,
+        held_touch,
     ) {
         KeyLane::Silent => Ok(()),
         KeyLane::EditInput => {

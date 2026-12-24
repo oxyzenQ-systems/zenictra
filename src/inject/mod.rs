@@ -573,15 +573,31 @@ impl Injector {
     }
 
     /// Aim and settle: the move plus the settle pause every press
-    /// rides. Public since night-masterclass-5: the drag lane walks
-    /// it — a pointer replay's motion while the button is already
-    /// down is a PURE aim (the pointer moves with the button held),
-    /// so the raw evdev shape stays a human drag: ONE down, motions,
-    /// ONE up.
+    /// rides — the human-hand schedule a button-down wants ahead of
+    /// it. The press path walks this; a replay's MOTIONS never do
+    /// (see [`Injector::motion`], the night-cybergym-8 fix: a
+    /// 15 ms settle per motion serialized the replay drain at
+    /// 60+ motions a second of pure sleep — the drag lagged seconds
+    /// behind the physical gesture and starved the player's ring
+    /// drain; the motions are continuous by nature and ride the
+    /// pure move).
     pub fn aim(&self, x: i32, y: i32) -> Result<(), InjectError> {
         self.check(x, y)?;
         self.move_to(x, y)?;
         Self::pause(AIM_SETTLE_MS);
+        Ok(())
+    }
+
+    /// One replayed MOTION of a held drag (night-cybergym-8): the
+    /// pure move — both axes one frame, NO settle pause. The evdev
+    /// shape stays a human drag (ONE down, motions, ONE up); the
+    /// motions arrive at the pace the gesture actually moved, never
+    /// paced by a per-motion sleep the wire never needed. The
+    /// settle belongs to the PRESS (the compositor processing the
+    /// aim before the button), not to the walk.
+    pub fn motion(&self, x: i32, y: i32) -> Result<(), InjectError> {
+        self.check(x, y)?;
+        self.move_to(x, y)?;
         Ok(())
     }
 

@@ -231,6 +231,37 @@ pub fn touch_up_events(slot: i32, btn_touch: bool) -> Vec<[u8; 24]> {
     events
 }
 
+/// The press edge on the mask book (night-cybergym-8, the
+/// anti-tornado hardening): the bit sets — or STAYS set (a
+/// re-press on an active slot replaces the contact with a fresh
+/// tracking id and position, a legal protocol-B move, and never
+/// double-books) — and BTN_TOUCH flips to 1 only when the screen
+/// was empty behind the press. Pure, so the law is pinnable
+/// without a device.
+#[must_use]
+pub fn mask_press(mask: u64, slot: usize) -> (u64, bool) {
+    debug_assert!(slot < 64, "the 50-key domain's slots all fit the u64 book");
+    let bit = 1u64 << slot;
+    (mask | bit, btn_touch_on_down(mask.count_ones() as usize))
+}
+
+/// The lift edge on the mask book: `None` on an INACTIVE slot (a
+/// ghost lift — a release whose press was swallowed or lost — is a
+/// NO-OP; the book never double-decrements, so the wire's contact
+/// count and the book can never drift apart the way the old single
+/// count could), else the cleared mask and whether this was the
+/// LAST contact (the BTN_TOUCH 0 edge). Pure.
+#[must_use]
+pub fn mask_lift(mask: u64, slot: usize) -> Option<(u64, bool)> {
+    debug_assert!(slot < 64, "the 50-key domain's slots all fit the u64 book");
+    let bit = 1u64 << slot;
+    if mask & bit == 0 {
+        return None;
+    }
+    let new = mask & !bit;
+    Some((new, btn_touch_on_lift(new.count_ones() as usize)))
+}
+
 /// The lift-all frame's events, pure: EVERY slot's tracking id reset
 /// to the inactive marker, the button's final 0, all in ONE report
 /// (the anti-tornado lift — the player drops the whole book
@@ -252,15 +283,28 @@ pub fn lift_all_events(slots: usize, any_active: bool) -> Vec<[u8; 24]> {
 /// session start, destroyed on drop. Single-threaded by contract —
 /// the player's event loop is the only caller (the same contract the
 /// pointer carries). Every bubble owns one slot for the session; the
-/// interior-mutability books (the active-touch count and the
+/// interior-mutability books (the per-slot contact MASK and the
 /// tracking-id wheel) are the books the press/lift laws read.
+///
+/// night-cybergym-8, the anti-tornado hardening: the old book was a
+/// single active-touch COUNT — a press on an already-active slot
+/// double-booked it and a lift of an inactive slot decremented it,
+/// so the count drifted from the wire's truth until BTN_TOUCH rode
+/// a 1 with zero contacts (the ghost contact that pinned the
+/// compositor's cursor at a bubble's position — the owner's live
+/// tornado report), and `lift_all`'s early return on a zero count
+/// skipped the sweep that would have healed it. The mask book is
+/// idempotent by construction (a ghost lift is a no-op; a re-press
+/// never double-books), and the sweep ALWAYS runs.
 pub struct MultiTouch {
     fd: OwnedFd,
     slots: usize,
     max_x: i32,
     max_y: i32,
-    /// The active-touch count — the BTN_TOUCH edge law's book.
-    active: Cell<usize>,
+    /// The per-slot contact mask — one bit per slot, the wire's own
+    /// truth (night-cybergym-8: the count that could drift died with
+    /// the ghost-contact class; the mask cannot).
+    active_mask: Cell<u64>,
     /// The last tracking id handed out — the monotonic wheel.
     last_tracking_id: Cell<i32>,
 }
@@ -292,7 +336,7 @@ impl MultiTouch {
             slots,
             max_x,
             max_y,
-            active: Cell::new(0),
+            active_mask: Cell::new(0),
             last_tracking_id: Cell::new(0),
         };
         let setup = |request, bit| {
@@ -403,12 +447,17 @@ impl MultiTouch {
     pub fn press(&self, slot: usize, x: i32, y: i32) -> Result<(), TouchError> {
         self.check(x, y)?;
         let slot = self.check_slot(slot)?;
-        let active_before = self.active.get();
+        // The mask book (night-cybergym-8): a re-press on an
+        // ACTIVE slot replaces the contact (a fresh tracking id and
+        // position — a legal protocol-B move) without a second bit
+        // and without a second BTN_TOUCH edge; the book and the
+        // wire cannot drift apart.
+        let (new_mask, btn_edge) = mask_press(self.active_mask.get(), slot as usize);
         let tracking_id = advance_tracking_id(self.last_tracking_id.get());
         self.last_tracking_id.set(tracking_id);
-        let events = touch_down_events(slot, tracking_id, x, y, btn_touch_on_down(active_before));
+        let events = touch_down_events(slot, tracking_id, x, y, btn_edge);
         self.emit(&events)?;
-        self.active.set(active_before + 1);
+        self.active_mask.set(new_mask);
         Ok(())
     }
 
@@ -419,10 +468,16 @@ impl MultiTouch {
     /// is silent on the button).
     pub fn lift(&self, slot: usize) -> Result<(), TouchError> {
         let slot = self.check_slot(slot)?;
-        let active_after = self.active.get().saturating_sub(1);
-        let events = touch_up_events(slot, btn_touch_on_lift(active_after));
-        self.emit(&events)?;
-        self.active.set(active_after);
+        // The mask book: a lift of an INACTIVE slot (a ghost — the
+        // release of a press the wire never saw, or one already
+        // lifted) is a NO-OP, idempotent by construction. The old
+        // count book decremented anyway, and the drift it bred was
+        // the ghost-contact class.
+        if let Some((new_mask, last)) = mask_lift(self.active_mask.get(), slot as usize) {
+            let events = touch_up_events(slot, last);
+            self.emit(&events)?;
+            self.active_mask.set(new_mask);
+        }
         Ok(())
     }
 
@@ -437,12 +492,15 @@ impl MultiTouch {
     /// entry, and the overflow resync all ride it, so the game
     /// never inherits a held finger from a lost event.
     pub fn lift_all(&self) -> Result<(), TouchError> {
-        if self.active.get() == 0 {
-            return Ok(());
-        }
+        // The sweep ALWAYS runs (night-cybergym-8, the self-healing
+        // resync): the wire ends with zero contacts whatever the
+        // book said — the old early return on a zero count skipped
+        // the sweep exactly when a desynced book needed it most (a
+        // book that read zero while the wire still carried contacts
+        // — the ghost that outlived its own anti-tornado law).
         let events = lift_all_events(self.slots, true);
         self.emit(&events)?;
-        self.active.set(0);
+        self.active_mask.set(0);
         Ok(())
     }
 }

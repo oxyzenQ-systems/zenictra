@@ -230,3 +230,70 @@ fn out_of_range_names_both_axes_and_slots() {
         "the refusal names the device: {e}"
     );
 }
+
+// ── night-cybergym-8, the anti-tornado hardening — the mask book ──
+
+#[test]
+fn the_mask_book_presses_without_ever_double_booking() {
+    // A press on an ACTIVE slot replaces the contact (the bit stays,
+    // no second BTN_TOUCH edge) — the old count book incremented
+    // again, and the drift it bred left BTN_TOUCH riding a 1 with
+    // zero contacts: the ghost contact class.
+    let (m0, edge0) = mask_press(0, 3);
+    assert_eq!(
+        (m0, edge0),
+        (1 << 3, true),
+        "the first press sets the bit and the edge"
+    );
+    let (m1, edge1) = mask_press(m0, 3);
+    assert_eq!(
+        (m1, edge1),
+        (1 << 3, false),
+        "the re-press keeps one bit, no edge"
+    );
+    // A second slot's press mid-flight: no edge (the screen was not
+    // empty behind it).
+    let (m2, edge2) = mask_press(m1, 7);
+    assert_eq!((m2, edge2), ((1 << 3) | (1 << 7), false));
+    // The empty screen again after both lift: the next press re-edges.
+    let (m3, _) = mask_lift(m2, 3).expect("an active slot lifts");
+    let (m4, last) = mask_lift(m3, 7).expect("an active slot lifts");
+    assert_eq!((m4, last), (0, true), "the last lift carries the edge");
+    let (_, edge5) = mask_press(m4, 7);
+    assert!(edge5, "the empty screen edges again");
+}
+
+#[test]
+fn the_mask_book_lifts_idempotently() {
+    // A ghost lift (the release of a press the wire never saw, or
+    // one already lifted) is a NO-OP — the book can never go
+    // negative, and the wire's contact count can never drift from
+    // the book. The old count book decremented anyway: one ghost
+    // lift and every later edge lied.
+    assert_eq!(mask_lift(0, 2), None, "an empty book has no ghost to lift");
+    let (m, _) = mask_press(0, 2);
+    assert_eq!(mask_lift(m, 5), None, "an inactive slot is a no-op");
+    let (m, last) = mask_lift(m, 2).expect("the active slot lifts");
+    assert_eq!((m, last), (0, true), "the contact is gone, the edge rode");
+    assert_eq!(mask_lift(m, 2), None, "the second lift is the ghost no-op");
+}
+
+#[test]
+fn the_mask_book_covers_the_50_key_domain() {
+    // The 50-key law's ceiling fits the u64 book with room to spare
+    // — every slot the config lane could ever park is a bit.
+    let mut mask = 0u64;
+    for slot in 0..crate::keys::DOMAIN_SIZE {
+        let (m, edge) = mask_press(mask, slot);
+        assert_eq!(edge, slot == 0, "only the first press edges");
+        mask = m;
+    }
+    assert_eq!(mask.count_ones() as usize, crate::keys::DOMAIN_SIZE);
+    // The whole domain lifts clean, slot by slot, the last edge
+    // riding the final lift.
+    for slot in 0..crate::keys::DOMAIN_SIZE - 1 {
+        mask = mask_lift(mask, slot).expect("every domain slot lifts").0;
+    }
+    let (mask, last) = mask_lift(mask, crate::keys::DOMAIN_SIZE - 1).expect("the last lifts");
+    assert_eq!((mask, last), (0, true));
+}
