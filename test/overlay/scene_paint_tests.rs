@@ -660,6 +660,59 @@ fn the_corner_inkers_ride_whole_on_every_shape() {
     }
 }
 
+#[test]
+fn the_x_height_letter_rides_the_half_row_lift() {
+    // night-cybergym-6, KRYPTON DEEP — the optical centering: a
+    // lone x-height letter's glyph box lifts exactly half a row
+    // (rows 0-1 blank, the table's own x-height signature), so the
+    // ink mass sits centered in the round bubble. Everything else
+    // keeps the geometric seat: the full-height 'b' (rows 0-6
+    // inked), the minus (a mark — its ink already sits at the
+    // center row). The pin reads the ink's own top row against the
+    // table's first inked row: lifted for the x-height letter, dead
+    // on the seat for the others.
+    let full = premultiplied(LETTER_INK, 1.0);
+    let size = 48;
+    for (c, expect_lift) in [('a', true), ('b', false), ('-', false)] {
+        let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (128 * 128) as usize], 128, 128);
+        let (bx, by) = ((128 - size) / 2, (128 - size) / 2);
+        let bubbles = [bubble(Key::Char(c), bx, by)];
+        let mut s = style();
+        s.opacity = 1.0;
+        render_scene(
+            &mut pixels,
+            w,
+            h,
+            &bubbles,
+            &[],
+            None,
+            None,
+            &chrome(MenuState::Closed, (1000, 1000)),
+            &s,
+        );
+        let ink_top = (by..by + size)
+            .flat_map(|py| (bx..bx + size).map(move |px| (py, px)))
+            .find(|&(py, px)| pixels[(py * w + px) as usize] == full)
+            .expect("the glyph paints ink")
+            .0;
+        let scale = glyph_scale_for(crate::settings::ZxqStyle::Circle, size);
+        let gy0 = (size - 7 * scale) / 2;
+        let glyph = crate::overlay::font::glyph(c).expect("the glyph");
+        let first_row = glyph.iter().position(|row| *row != 0).expect("inked") as i32;
+        let expected_top = by + gy0 + first_row * scale - i32::from(expect_lift) * (scale / 2);
+        assert_eq!(
+            ink_top,
+            expected_top,
+            "the {c} glyph's top row must sit at the {} seat",
+            if expect_lift {
+                "half-row-lifted"
+            } else {
+                "geometric"
+            }
+        );
+    }
+}
+
 // =============================================================================
 // The typed-entry strip's paint pins (the deferred lanes, gone live): the
 // field's word and its verdict indicator (the owner's own words), the cell's

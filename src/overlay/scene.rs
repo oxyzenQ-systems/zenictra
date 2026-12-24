@@ -1756,6 +1756,37 @@ fn paint_bubble(
     let glyph_w = font::GLYPH_W as i32 * glyph_scale;
     let glyph_h = font::GLYPH_H as i32 * glyph_scale;
 
+    // The bubble's own glyph, hoisted from the walk (the optical
+    // centering below reads it, and the loop no longer re-resolves
+    // it): an arrow-INJECT bubble carries its arrow (the direction
+    // it moves a character — the function is what the eye needs
+    // mid-game), an arrow-KEYED bubble carries its key's own arrow
+    // (night-cybergym-3: the key IS the arrow button), and a
+    // character bubble its trigger's glyph.
+    let glyph = match arrow_kind(bubble.inject) {
+        Some(kind) => Some(font::arrow_glyph(kind)),
+        None => match bubble.key {
+            crate::keys::Key::Arrow(arrow) => Some(font::arrow_glyph(arrow_kind_of(arrow))),
+            crate::keys::Key::Char(c) => font::glyph(c),
+        },
+    };
+    // The optical centering (night-cybergym-6, KRYPTON DEEP — the
+    // owner's pick): a lone x-height letter rode its ink mass a
+    // row below the cell's middle (the table's own signature: the
+    // x-height letters leave rows 0-1 blank so a WORD's shared
+    // baseline reads — inside a round bubble, a lone letter reads
+    // low). The box lifts half a row so the mass sits centered;
+    // words keep the shared baseline (the window's strips and
+    // labels never ride this law), and neither do the marks — the
+    // minus at the center row and the underscore at the baseline
+    // are already their own optical law. The glyph's own table
+    // decides (rows 0-1 blank AND the bubble's key a lowercase
+    // letter): the arrows, the digits, and the ascenders keep the
+    // geometric seat.
+    let x_height = matches!(bubble.key, crate::keys::Key::Char(c) if c.is_ascii_lowercase())
+        && glyph.is_some_and(|g| g[0] == 0 && g[1] == 0);
+    let gy_lift = i32::from(x_height) * (glyph_scale / 2);
+
     // The bounding box, clipped to the buffer (the sink shifts the
     // PAINT, so the box sinks with it).
     let x0 = bubble.x.clamp(0, width);
@@ -1785,24 +1816,12 @@ fn paint_bubble(
                 Some(top.lerp(bottom, t))
             };
             let Some(mut color) = color else { continue };
-            // The letter over the fill: the glyph box sits centered,
-            // and a set glyph pixel answers the ink.
+            // The letter over the fill: the glyph box sits centered
+            // (the x-height letter lifted half a row), and a set
+            // glyph pixel answers the ink.
             let gx0 = (size - glyph_w) / 2;
-            let gy0 = (size - glyph_h) / 2;
+            let gy0 = (size - glyph_h) / 2 - gy_lift;
             let in_glyph = lx >= gx0 && lx < gx0 + glyph_w && ly >= gy0 && ly < gy0 + glyph_h;
-            // The glyph: an arrow-INJECT bubble carries its arrow
-            // (the direction it moves a character — the function is
-            // what the eye needs mid-game), an arrow-KEYED bubble
-            // carries its key's own arrow (night-cybergym-3: the
-            // key IS the arrow button), and a character bubble its
-            // trigger's glyph.
-            let glyph = match arrow_kind(bubble.inject) {
-                Some(kind) => Some(font::arrow_glyph(kind)),
-                None => match bubble.key {
-                    crate::keys::Key::Arrow(arrow) => Some(font::arrow_glyph(arrow_kind_of(arrow))),
-                    crate::keys::Key::Char(c) => font::glyph(c),
-                },
-            };
             if in_glyph && let Some(glyph) = glyph {
                 let col = ((lx - gx0) / glyph_scale) as u32;
                 let row = glyph[((ly - gy0) / glyph_scale) as usize];
