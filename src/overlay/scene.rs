@@ -128,22 +128,24 @@ const WINDOW_HEADER_GREY: Rgb = Rgb {
     b: 0x4C,
 };
 
-/// The close row's tone (night-cybergym-4, the owner's engrave:
-/// "engrave close button di set-master floating window harus
-/// berwarna yellow dimmed"): a muted brass yellow, SOLID (never a
-/// translucent wash — the solid law the same ask carries), the
-/// word riding dark ink so the verb reads at a glance.
-const CLOSE_YELLOW: Rgb = Rgb {
+/// The refusal blink's yellow (night-cybergym-7, the owner's
+/// two-color law: "change-key-to blink kuning kalau sudah taken,
+/// merah kalau invalid"): the taken-key field blinks this muted
+/// brass yellow, SOLID, dark ink. night-cybergym-11: the exit
+/// verbs' own tone lane retired (the owner's verdict: "button
+/// closed dan turn-off-zenictra sekarang stylenya harus sama
+/// seperti theme, jadi remove bro style red dan yellow itu") —
+/// this pair now serves the edit form's refusal blink alone.
+const BLINK_YELLOW: Rgb = Rgb {
     r: 0xB8,
     g: 0x99,
     b: 0x2A,
 };
 
-/// The turn-off row's tone (night-cybergym-4, the same engrave:
-/// "turn-off-zenictra harus red dimmed juga"): a deep dimmed red,
-/// solid, dark ink — the exit lane wears the color the eye reads
-/// as "stop" without shouting.
-const TURNOFF_RED: Rgb = Rgb {
+/// The refusal blink's red (the same two-color law): the
+/// invalid-input field blinks this deep dimmed red, solid, dark
+/// ink. The button tones are gone; the blink keeps its own pair.
+const BLINK_RED: Rgb = Rgb {
     r: 0x9E,
     g: 0x2A,
     b: 0x26,
@@ -154,6 +156,18 @@ const TURNOFF_RED: Rgb = Rgb {
 fn dim_ink() -> Rgb {
     LETTER_INK.lerp(BLACK, 0.5)
 }
+
+// ── the theme-unified footer verbs (night-cybergym-11) ────────────
+//
+// The owner's verdict, verbatim: "button closed dan turn-off-
+// zenictra sekarang stylenya harus sama seperti theme, jadi remove
+// bro style red dan yellow itu karena menurut gue ngak
+// sinkron/inkonsistensi" — the exit verbs wore their own dimmed
+// red and yellow since night-cybergym-4, and the owner retired the
+// split: close and turn-off-zenictra paint the THEME gradient like
+// every other row, the engraved tone lane deleted whole. The
+// refusal blink keeps its own red/yellow pair (a field's verdict
+// color, not a button style).
 
 /// How far a pressed cell or bubble sinks, px (the premium press
 /// feel, night-cybergym-3: "kalo gue sentuh dia kayak turun sedikit
@@ -796,7 +810,6 @@ pub fn window_surface(
         fill: None,
         dimmed: false,
         blink: None,
-        tone: None,
         action,
     };
 
@@ -913,7 +926,6 @@ pub fn window_surface(
         fill: None,
         dimmed: false,
         blink: refusal_blink(EditField::No),
-        tone: None,
         action: SheetAction::FocusEditNo,
     }]));
     lines.push(Line::Label(format!("current-key-use: {current_key}")));
@@ -924,7 +936,6 @@ pub fn window_surface(
         fill: None,
         dimmed: false,
         blink: refusal_blink(EditField::Key),
-        tone: None,
         action: SheetAction::FocusEditKey,
     }]));
     lines.push(Line::Row(vec![cell("confirm", SheetAction::ConfirmEdit)]));
@@ -938,7 +949,6 @@ pub fn window_surface(
             fill: None,
             dimmed: view.bubble_keys.len() >= crate::keys::DOMAIN_SIZE,
             blink: None,
-            tone: None,
             action: SheetAction::AddBubble,
         },
         SheetCell {
@@ -947,7 +957,6 @@ pub fn window_surface(
             fill: None,
             dimmed: view.bubble_keys.is_empty(),
             blink: None,
-            tone: None,
             action: SheetAction::DelBubble,
         },
     ]));
@@ -977,7 +986,6 @@ pub fn window_surface(
             fill: None,
             dimmed: view.active_session.is_none(),
             blink: None,
-            tone: None,
             action: SheetAction::DelSession,
         },
     ]));
@@ -1006,7 +1014,6 @@ pub fn window_surface(
             fill: Some(*color),
             dimmed: false,
             blink: None,
-            tone: None,
             action: SheetAction::SetColor(*color),
         });
     }
@@ -1017,7 +1024,6 @@ pub fn window_surface(
         fill: None,
         dimmed: view.colors.len() <= 1,
         blink: None,
-        tone: None,
         action: SheetAction::DropColor,
     });
     lines.push(Line::Row(color_cells));
@@ -1140,24 +1146,17 @@ pub fn window_surface(
     // row the dash occupied leaves with it — the footer is three
     // rows (close, turn-off, version), the pinned band that much
     // shorter, the viewport that much taller.
-    lines.push(Line::Row(vec![SheetCell {
-        rect: (0, 0, cell_w("close"), SHEET_ROW_H),
-        word: "close".to_string(),
-        fill: None,
-        dimmed: false,
-        blink: None,
-        tone: Some(CellTone::Close),
-        action: SheetAction::CloseWindow,
-    }]));
-    lines.push(Line::Row(vec![SheetCell {
-        rect: (0, 0, cell_w("turn-off-zenictra"), SHEET_ROW_H),
-        word: "turn-off-zenictra".to_string(),
-        fill: None,
-        dimmed: false,
-        blink: None,
-        tone: Some(CellTone::TurnOff),
-        action: SheetAction::TurnOff,
-    }]));
+    // night-cybergym-11, the theme-unified verbs: the owner retired
+    // the engraved red and yellow — "stylenya harus sama seperti
+    // theme, jadi remove bro style red dan yellow itu karena ngak
+    // sinkron/inkonsistensi" — close and turn-off-zenictra paint
+    // the THEME gradient like every other row (the tone lane is
+    // deleted whole; the refusal blink keeps its own pair).
+    lines.push(Line::Row(vec![cell("close", SheetAction::CloseWindow)]));
+    lines.push(Line::Row(vec![cell(
+        "turn-off-zenictra",
+        SheetAction::TurnOff,
+    )]));
     // The VERSION row (night-cybergym-7, the owner's ask: "jangan
     // sampai stale/hardcoded harus dynamic ngeikuti package"): cut
     // straight from the package's own version at compile time —
@@ -1448,9 +1447,10 @@ fn paint_word_box(
 }
 
 /// The ink-lawed twin of [`paint_word_box`] (night-cybergym-4): the
-/// same box craft with the CALLER's ink — the tone cells' dark ink
-/// on their dimmed yellow and red, the dimmed cell's half-light
-/// word. One geometry law, three ink laws.
+/// same box craft with the CALLER's ink — the dimmed cell's
+/// half-light word. One geometry law, two ink laws (the retired
+/// tone cells' dark ink rode this twin until night-cybergym-11
+/// retired the lane).
 #[allow(clippy::too_many_arguments)]
 fn paint_word_box_ink(
     pixels: &mut [u32],
@@ -1836,10 +1836,10 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
         // night-cybergym-4, the SOLID law (the owner's report:
         // "transparent background masih ada di beberapa button"): a
         // cell's BOX never rides below the scene's own opacity — the
-        // dim law dims the INK, the tone law colors the box, and
-        // neither leaves a translucent hole the eye reads as a
-        // missing button. Only the fade row's own knob (the scene
-        // opacity) may soften the window, all of it together.
+        // dim law dims the INK, and no lane leaves a translucent hole
+        // the eye reads as a missing button. Only the fade row's own
+        // knob (the scene opacity) may soften the window, all of it
+        // together.
         let alpha = style.opacity;
         // The scroll law: content cells clip to the viewport; the
         // pinned footer never clips.
@@ -1858,15 +1858,16 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
             // The blink law (night-cybergym-7, the owner's
             // two-color ask): the refused field paints its own
             // deep dimmed color, SOLID, dark ink — RED the invalid
-            // input, YELLOW the taken key — the same tone
-            // discipline the exit verbs ride, immune to every
-            // theme and custom color. The phase (the blip) rides
-            // the view's blink flag; the tick flips it until a
-            // correct confirm clears the refusal.
+            // input, YELLOW the taken key — immune to every
+            // theme and custom color (a field's verdict color,
+            // never a button style; the exit verbs' tone lane
+            // retired at night-cybergym-11). The phase (the blip)
+            // rides the view's blink flag; the tick flips it until
+            // a correct confirm clears the refusal.
             let mut blink_style = *style;
             blink_style.gradient_start = match blink_color {
-                EditBlink::Red => TURNOFF_RED,
-                EditBlink::Yellow => CLOSE_YELLOW,
+                EditBlink::Red => BLINK_RED,
+                EditBlink::Yellow => BLINK_YELLOW,
             };
             blink_style.gradient_end = blink_style.gradient_start;
             paint_word_box_clipped(
@@ -1878,28 +1879,6 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
                 pill_scale,
                 alpha,
                 &blink_style,
-                10.0,
-                BLACK,
-                cell_clip,
-            );
-        } else if let Some(tone) = cell.tone {
-            // The tone law (night-cybergym-4, the owner's engrave):
-            // close wears the dimmed yellow, turn-off the dimmed red —
-            // SOLID, dark ink, immune to every theme and custom color
-            // (the border's own law, carried to the two verbs the
-            // owner named).
-            let mut tone_style = *style;
-            tone_style.gradient_start = tone.color();
-            tone_style.gradient_end = tone.color();
-            paint_word_box_clipped(
-                pixels,
-                width,
-                height,
-                rect,
-                &cell.word,
-                pill_scale,
-                alpha,
-                &tone_style,
                 10.0,
                 BLACK,
                 cell_clip,
@@ -2798,35 +2777,8 @@ pub struct SheetCell {
     /// carries, the tick flips it, and a correct confirm clears
     /// it. None while no refusal stands.
     pub blink: Option<EditBlink>,
-    /// The tone law (night-cybergym-4, the owner's engrave): the
-    /// window's own exit verbs wear their own SOLID colors — close
-    /// the dimmed yellow, turn-off the dimmed red — immune to every
-    /// theme and custom color (the border's own law, carried to the
-    /// buttons the owner named).
-    pub tone: Option<CellTone>,
     /// The click's semantics.
     pub action: SheetAction,
-}
-
-/// The tone cells' engraving (night-cybergym-4) — see
-/// [`SheetCell::tone`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CellTone {
-    /// The close row: dimmed yellow, dark ink, solid.
-    Close,
-    /// The turn-off row: dimmed red, dark ink, solid.
-    TurnOff,
-}
-
-impl CellTone {
-    /// The tone's own solid pair (the gradient pinned flat — the
-    /// tone is a COLOR, not a look; no theme reaches it).
-    fn color(self) -> Rgb {
-        match self {
-            CellTone::Close => CLOSE_YELLOW,
-            CellTone::TurnOff => TURNOFF_RED,
-        }
-    }
 }
 
 /// The edit form's view (night-cybergym-7, the owner's

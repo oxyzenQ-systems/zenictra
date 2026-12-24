@@ -686,28 +686,43 @@ fn the_window_paints_its_panel_labels_and_cells() {
     );
     #[cfg(not(miri))]
     {
-        // A cell's word-ink: the close row's own word — the tone law
-        // (night-cybergym-4): close wears the DIMMED YELLOW box with
-        // DARK ink, solid, theme-proof (the border's own law carried
-        // to the verb the owner named).
+        // night-cybergym-11, the theme-unified verbs: the owner
+        // retired the engraved red and yellow — "button closed dan
+        // turn-off-zenictra sekarang stylenya harus sama seperti
+        // theme, jadi remove bro style red dan yellow itu karena
+        // menurut gue ngak sinkron/inkonsistensi" — both exit rows
+        // paint the THEME gradient with LETTER ink, exactly like
+        // every other row (the tone lane is deleted whole).
         let close = cells.iter().find(|c| c.word == "close").unwrap();
         let (cx, cy, cw, ch) = close.rect;
-        let tone_fill = premultiplied(super::CLOSE_YELLOW, s.opacity);
-        let dark_ink = premultiplied(BLACK, s.opacity);
+        let dark_ink = premultiplied(LETTER_INK, s.opacity);
         let close_ink = (cy..cy + ch)
             .flat_map(|yy| (cx..cx + cw).map(move |xx| (yy, xx)))
             .filter(|&(yy, xx)| pixels[(yy * w + xx) as usize] == dark_ink)
             .count();
         assert!(
             close_ink > 30,
-            "the 'close' cell's dark ink paints (found {close_ink} ink px, wanted >30)"
+            "the 'close' cell's letter ink paints (found {close_ink} ink px, wanted >30)"
         );
+        // The box's own gradient: the probe row rides a glyph-free
+        // column (the word centers, the left margin stays inkless),
+        // so the pixel is the theme pair at the box's vertical
+        // middle — the same paint every other row rides.
+        let theme_at = |row: i32| {
+            premultiplied(
+                s.gradient_start.lerp(
+                    s.gradient_end,
+                    (f64::from(row) + 0.5) / f64::from(SHEET_ROW_H),
+                ),
+                s.opacity,
+            )
+        };
         assert_eq!(
-            pixels[((cy + ch / 2) * w + cx + 4) as usize],
-            tone_fill,
-            "the 'close' cell wears the solid dimmed yellow"
+            pixels[((cy + SHEET_ROW_H / 2) * w + cx + 4) as usize],
+            theme_at(SHEET_ROW_H / 2),
+            "the 'close' cell wears the theme gradient like every other row"
         );
-        // The turn-off row: the dimmed red, the same law.
+        // The turn-off row: the same theme law.
         let off = cells
             .iter()
             .find(|c| c.word == "turn-off-zenictra")
@@ -715,8 +730,8 @@ fn the_window_paints_its_panel_labels_and_cells() {
         let (ox, oy, _ow, oh) = off.rect;
         assert_eq!(
             pixels[((oy + oh / 2) * w + ox + 4) as usize],
-            premultiplied(super::TURNOFF_RED, s.opacity),
-            "the 'turn-off' cell wears the solid dimmed red"
+            theme_at(oh / 2),
+            "the 'turn-off' cell wears the theme gradient like every other row"
         );
         // The swatch: the saved green slot's fill paints inside its
         // cell (the fill IS the color, the mark rides its ink).
@@ -1886,15 +1901,18 @@ fn the_footer_pair_is_the_vecs_last_two_cells() {
         "turn-off-zenictra",
         "the last cell is turn-off"
     );
-    assert_eq!(
-        cells[last - 2].tone,
-        Some(CellTone::Close),
-        "close wears the dimmed yellow"
+    // night-cybergym-11, the theme-unified verbs: the tone lane is
+    // RETIRED — close and turn-off are plain word cells (no fill
+    // swatch, no blink), painting the theme gradient like every
+    // other row. The paint-side pin (the theme pair at the box's
+    // own middle) lives in the window paint test above.
+    assert!(
+        cells[last - 2].fill.is_none() && cells[last - 2].blink.is_none(),
+        "the close cell is a plain theme word cell"
     );
-    assert_eq!(
-        cells[last - 1].tone,
-        Some(CellTone::TurnOff),
-        "turn-off wears the dimmed red"
+    assert!(
+        cells[last - 1].fill.is_none() && cells[last - 1].blink.is_none(),
+        "the turn-off cell is a plain theme word cell"
     );
 }
 

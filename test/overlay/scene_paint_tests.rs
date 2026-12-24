@@ -1293,7 +1293,7 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
     );
     assert!(
         footer_zero.iter().any(|p| *p != scrim),
-        "the footer's own cells paint (tone cells over the scrim)"
+        "the footer's own cells paint (the theme cells over the scrim)"
     );
     // The deep canvas row: at the ceiling it stands INSIDE the
     // band and paints; at scroll zero its place is clipped empty
@@ -1460,29 +1460,31 @@ fn the_scroll_indicator_rides_the_right_border() {
 fn the_refused_field_blinks_its_own_color() {
     // The owner's two-color law (night-cybergym-7): an invalid
     // input blinks the field RED, a taken key blinks it YELLOW —
-    // solid boxes, dark ink, the tone discipline the exit verbs
-    // ride. The form rides DEEP in the redesigned estate, so the
-    // pin scrolls it into the viewport (the swatch test's own
-    // precedent) and reads the box's solid color there.
+    // solid boxes, dark ink (the blink's own pair since
+    // night-cybergym-11 retired the exit verbs' tone lane; a
+    // field's verdict color, never a button style). The form rides
+    // DEEP in the redesigned estate, so the pin scrolls it into
+    // the viewport (the swatch test's own precedent) and reads the
+    // box's solid color there.
     let (w, h) = (1920, 1200);
     let s = style();
     for (field, word, color, blink) in [
         (
             EditField::Key,
             "change-key-to: v",
-            super::TURNOFF_RED,
+            super::BLINK_RED,
             EditBlink::Red,
         ),
         (
             EditField::Key,
             "change-key-to: v",
-            super::CLOSE_YELLOW,
+            super::BLINK_YELLOW,
             EditBlink::Yellow,
         ),
         (
             EditField::No,
             "bubble-to-edit-no: 1",
-            super::TURNOFF_RED,
+            super::BLINK_RED,
             EditBlink::Red,
         ),
     ] {
