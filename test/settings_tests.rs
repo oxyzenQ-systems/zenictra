@@ -7,6 +7,7 @@
 //! the law), the parse vocabulary, the bands, the session layout
 //! codec, and the fresh-plant verb's verdicts.
 
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use super::{
@@ -14,6 +15,17 @@ use super::{
     unified_toml,
 };
 use crate::config::{Bubble, BubbleInject, Config};
+
+/// Plant a fixture the way the store's own writer leaves it: mode
+/// 0600, never group- or world-writable. The loader's permission
+/// fence refuses a loose file, and a bare `std::fs::write` inherits
+/// the process umask — a umask of 002 plants 0664 and the fixture
+/// refuses itself before the law under test ever runs.
+fn write_fixture(path: &Path, bytes: impl AsRef<[u8]>) {
+    std::fs::write(path, bytes).expect("the fixture write");
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
+        .expect("the fixture mode");
+}
 
 fn hex(bytes: &[u8; 64]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
@@ -443,9 +455,9 @@ fn legacy_fixture(dir: &std::path::Path, settings: &Settings) -> std::path::Path
     let unified = dir.join("zenictra.toml");
     // The OLD bubble-config shape: no seal, no [zxq].
     let config = Config::default_config();
-    std::fs::write(&unified, config.to_toml()).expect("the legacy bubble file");
+    write_fixture(&unified, config.to_toml());
     // The OLD settings store: sealed on its own.
-    std::fs::write(dir.join("zen.toml"), settings.to_toml()).expect("the legacy settings file");
+    write_fixture(&dir.join("zen.toml"), settings.to_toml());
     unified
 }
 
@@ -514,7 +526,7 @@ fn a_tampered_old_store_refuses_the_migration() {
     let mut text = std::fs::read_to_string(&old).expect("the old store");
     let idx = text.find("size_px").expect("the body carries size_px");
     text.replace_range(idx..idx + 1, "sizE_px");
-    std::fs::write(&old, text).expect("the tampered old store");
+    write_fixture(&old, text);
     let config = Config::default_config();
     let verdict = Settings::load_unified(&unified, &config);
     assert!(
@@ -666,7 +678,7 @@ fn a_legacy_sha512_seal_loads_then_reseals_as_sha256() {
         .rsplit_once("hash-sha256 = ")
         .expect("the fresh seal line");
     let legacy_text = format!("{}hash = \"{}\"\n", body, hex(&sha512(body.as_bytes())));
-    std::fs::write(&path, &legacy_text).expect("the legacy file");
+    write_fixture(&path, &legacy_text);
     let config = Config::default_config();
     let loaded = Settings::load_unified(&path, &config).expect("the legacy seal verifies");
     assert_eq!(loaded, Settings::default(), "the values ride unchanged");
