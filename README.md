@@ -394,7 +394,14 @@ the scene — every configured bubble on one click-through layer-shell
 surface, the purple gradient at the configured opacity — creates the
 virtual pointer and the virtual touchscreen (zenictra-v3S: one
 multitouch slot per bubble, the same `/dev/uinput` grant), opens the
-gate, and runs the player in the foreground.
+gate, and runs the player in the foreground. The banner speaks the
+run's identity facts one line each (night-cybergym-10, the owner's
+ask for cosmostrix-grade detail: the build's version, commit and
+built stamp, the target shape and the commit-signature verdict, the
+run's own UTC clock and pid, the Wayland socket and the negotiated
+compositor/layer-shell versions, and the eBPF tap's live pinned
+entries — every fact the filesystem or the bound session actually
+holds, a missing entry never named).
 
 The welcome is the **black-hole birth** (night-cybergym-8, the
 owner's vision): a point appears at the canvas's center, grows,
@@ -476,8 +483,9 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   whatever the estate grows to), the height riding the owner's
   HEIGHT-ONLY RESIZE (night-cybergym-5: drag the grey bar in the
   bottom edge, the bottom edge following the finger inside a
-  326..=900 band — night-cybergym-7 recomputed the floor for the
-  widened footer — the width never moving) — with the PLAIN header
+  300..=900 band — night-cybergym-7 recomputed the floor for the
+  widened footer, night-cybergym-10 again for the three-row footer
+  and its own footer gap — the width never moving) — with the PLAIN header
   (night-cybergym-9, the owner's revision: the two `Q` glyphs of
   night-cybergym-5 retired — "header yang ada two Q hilangkan kita
   ganti biarkan polos tapi masih bisa di move" — the grip strip
@@ -487,10 +495,13 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   brand line wearing the KRYPTON title face, the oxyzenQ-systems
   crystal-cut glyphs, one scale above the body) pinned at the
   top, `close` / `turn-off-zenictra` pinned at the bottom —
-  beside the dash rule and the VERSION row (night-cybergym-7,
-  the owner's ask: `v` + the package's own version, cut from
-  the manifest at compile time, never a hand-stale copy) — and
-  the sections SCROLLING between them (the wheel, or a
+  beside the VERSION row (night-cybergym-7, the owner's ask:
+  `v` + the package's own version, cut from the manifest at
+  compile time, never a hand-stale copy; night-cybergym-10
+  retires the dash rule between the verbs and the version row —
+  "ada stale '-' di bawah button turn-off-zenictra" — the
+  footer is the two verbs and the version, nothing between, its
+  row gone with it) — and the sections SCROLLING between them (the wheel, or a
   press-drag on the panel's body — the touch-scroll law, the
   content clamped to its own height, every content change
   re-measured; night-cybergym-7 adds the owner's scroll
@@ -515,7 +526,12 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   gap/border subbox ... pakai line smooth kayak style di
   indicator bottom border tadi bro" — the banner's rule leading
   below the copyright, the viewport's FLOOR LINE closing the
-  estate above the close button, "dan bawahnya juga diatas
+  estate above the close button across the footer's own 10 px
+  gap (night-cybergym-10, the owner's ask: "diatas button close
+  kasih gap bro biar ngak collison sama border line" — the 4 px
+  bar rides the band's top and clean air stands between it and
+  the close row, the old 5 px seam left ONE pixel, the eye read
+  a collision), "dan bawahnya juga diatas
   button close itu karena disana batas gap terakhirnya", the
   dash glyphs retired whole) —
   `save-setup` FIRST (night-cybergym-5, the owner's
@@ -637,7 +653,15 @@ panel is a phone-screen frame — 554 wide (the width FIXED
  The input region swaps to
   the bubbles' own
   boxes (the rest of the desktop stays clickable — editing never
-  blocks the session) and the rings brighten. The grab law: a PRESS
+  blocks the session) and the rings brighten. Since night-cybergym-10
+  the region SELF-HEALS: every loop tick the player re-derives the
+  law's rects from the live state and reasserts the region on any
+  difference — the Wayland input region has no read back, so a lane
+  that ever misses its reapply cannot hold a stale shape (a
+  whole-output grab where the play lane's click-through should
+  stand — the desktop dead while the bubbles still answer, the
+  owner's live report) longer than one loop iteration. The grab
+  law: a PRESS
   on a bubble SELECTS it (the green ring — the rebind lane's target,
   and it stays selected until another bubble is pressed, the empty
   scene is pressed, or the mode ends; there is no clock on it). A

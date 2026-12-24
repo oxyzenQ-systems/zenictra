@@ -2796,6 +2796,49 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-10 (2026-12-24) — the plain footer, the close gap, the region resync, the verbose banner
+
+Four asks, one night — one stale decoration, one geometry
+collision, one danger-critical live bug answered with the standing
+net, one verbose upgrade — the full record in
+[docs/audit-night-cybergym-10.md](docs/audit-night-cybergym-10.md).
+
+- **The plain footer:** the dash rule between the exit verbs and
+  the VERSION row retires WITH its row (the owner's verdict, "ada
+  stale '-' di bawah button turn-off-zenictra") — the footer is
+  close, turn-off, version, nothing between; `SHEET_FOOTER_ROWS`
+  4 -> 3, `SHEET_FOOTER_LABELS` 2 -> 1, `SHEET_PANEL_MIN_H`
+  recomputed honestly (294). The rule-line test flips its verdict:
+  not one dash label stands anywhere in the estate.
+- **The close gap:** the viewport's floor band rides its own
+  10 px constant — `SHEET_FOOTER_GAP` — instead of the content
+  seams' 5 px (the owner's ask, "diatas button close kasih gap bro
+  biar ngak collison sama border line"): the night-cybergym-9
+  floor line keeps the band's top and 6 px of clean air stand
+  between the border line and the close row (the old seam left ONE
+  pixel — the eye read a collision). `SHEET_PANEL_MIN_H` -> 300.
+- **The region resync (the danger-critical one):** the owner's
+  live report — after an edit session the cursor reached nothing
+  while the bubbles still answered — was the stale whole-output
+  grab again, the same class as the first edit trip's one-way
+  ratchet. The root is structural: the Wayland input region is a
+  property with no read back, and any lane that ever misses its
+  reapply holds a stale shape forever. The fix is the standing
+  net: the apply records the rects it commits, and every loop tick
+  `Scene::resync_region` re-derives the law's rects from the
+  current state and reasserts on any difference, one flush behind
+  it — equal means fresh (zero Wayland traffic), a missed lane
+  heals within one iteration, whatever lane ever trips it again.
+- **The verbose banner:** the player's console leads with the
+  run's identity facts, one line each (the owner's ask for
+  cosmostrix-grade detail: "ada id commit, time, wayland, ebpf,
+  etc"): the build's version, commit and built stamp; the target
+  shape and the commit-signature verdict; the run's UTC clock and
+  pid; the Wayland socket and the negotiated compositor and
+  layer-shell versions (cut from the bound proxies); the eBPF
+  tap's live pinned entries — every fact the filesystem or the
+  bound session actually holds, a missing entry never named.
+
 ### night-cybergym-9 (2026-12-24) — the plain header, the smooth thumb, the rule lines, the session gap
 
 Four asks, one night, every one a set-master window craft pass —
