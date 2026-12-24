@@ -495,8 +495,7 @@ fn the_seven_styles_paint_distinct_silhouettes() {
         // silhouette that clips its glyph paints fewer.
         let glyph = crate::overlay::font::glyph('a').expect("the letter");
         let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
-        let ring_w = (size / 12).max(2);
-        let scale = i64::from(glyph_scale_for(shape, size, f64::from(ring_w)));
+        let scale = i64::from(glyph_scale_for(shape, size));
         let expected = cells * scale * scale;
         assert_eq!(
             i64::try_from(ink).expect("usize into i64"),
@@ -525,16 +524,21 @@ fn the_seven_styles_paint_distinct_silhouettes() {
 
 #[test]
 fn the_whole_letter_rides_every_shape_across_the_size_band() {
-    // night-cybergym-6, the whole-letter law across the size band:
-    // at 20, 32, and 48 px every shape carries its letter WHOLE —
-    // the letter's cell, at the shape's own fit scale, is exactly
-    // the ink that lands. (Above 48 the box-band law that six
-    // shapes still carry lets a couple of the letter's outermost
-    // sub-rows clip at 64/96 px — at most 3% of the ink, invisible to
-    // the eye; the shape-aware inscribed-cell law that retires
-    // that margin is one of the design options the audit record
-    // puts before the owner, not a law this night lands.)
-    for size in [20, 32, 48] {
+    // night-cybergym-6, the whole-letter law across the size band —
+    // and KRYPTON DEEP, the owner's pick, retired the box-band
+    // margin: the inscribed-cell law is EVERY shape's law now, so
+    // the band runs to the ceiling (96 px, where the retired law
+    // let a couple of the letter's outermost sub-rows clip on the
+    // box and hexagon — up to 3% of the ink, the audit's
+    // measurement). At every size, every shape carries its letter
+    // WHOLE: the letter's cell, at the shape's own inscribed
+    // scale, is exactly the ink that lands. (The interpreted twin
+    // rides the compact band — miri pays per element.)
+    #[cfg(miri)]
+    let sizes = [20, 32, 48];
+    #[cfg(not(miri))]
+    let sizes = [20, 32, 48, 64, 96];
+    for size in sizes {
         let mut counts = Vec::new();
         let full = premultiplied(LETTER_INK, 1.0);
         for shape in crate::settings::ZxqStyle::ALL {
@@ -543,7 +547,11 @@ fn the_whole_letter_rides_every_shape_across_the_size_band() {
             #[cfg(not(miri))]
             let (w, h) = (128, 128);
             let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
-            let bubbles = [bubble(Key::Char('a'), 40, 40)];
+            // The bubble rides the canvas's center (the 96 px body
+            // needs the 128 lane's headroom; the interpreted twin's
+            // band tops at 48).
+            let (bx, by) = ((w - size) / 2, (h - size) / 2);
+            let bubbles = [bubble(Key::Char('a'), bx, by)];
             let mut s = style();
             s.shape = shape;
             s.opacity = 1.0;
@@ -559,7 +567,7 @@ fn the_whole_letter_rides_every_shape_across_the_size_band() {
                 &chrome(MenuState::Closed, (1000, 1000)),
                 &s,
             );
-            let box_region = (40, 40, 40 + size, 40 + size);
+            let box_region = (bx, by, bx + size, by + size);
             let painted = count_non_transparent(&pixels, w, box_region);
             let ink = (box_region.1..box_region.3)
                 .flat_map(|py| (box_region.0..box_region.2).map(move |px| (py, px)))
@@ -568,8 +576,7 @@ fn the_whole_letter_rides_every_shape_across_the_size_band() {
             counts.push(painted);
             let glyph = crate::overlay::font::glyph('a').expect("the letter");
             let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
-            let ring_w = (size / 12).max(2);
-            let scale = i64::from(glyph_scale_for(shape, size, f64::from(ring_w)));
+            let scale = i64::from(glyph_scale_for(shape, size));
             let expected = cells * scale * scale;
             assert_eq!(
                 i64::try_from(ink).expect("usize into i64"),
@@ -584,6 +591,69 @@ fn the_whole_letter_rides_every_shape_across_the_size_band() {
                 assert!(
                     (counts[i] as i64 - counts[j] as i64).abs() > 10,
                     "the silhouettes must be distinct at {size} px: {counts:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn the_corner_inkers_ride_whole_on_every_shape() {
+    // night-cybergym-6, KRYPTON DEEP — the inscribed-cell law's own
+    // worst case: b, d, p, q ink the cell's very corners (the
+    // ascender crowns, the descender feet), the glyphs the retired
+    // box-band law clipped on the cut's deep top-left plane at the
+    // default size (b and k lost their stem tips) and on the box
+    // and hexagon above 48 px. Every shape, at the band's floor
+    // and ceiling: the whole glyph lands — the ink that paints is
+    // exactly the ink the glyph's cell predicts.
+    #[cfg(miri)]
+    let letters = ['b'];
+    #[cfg(not(miri))]
+    let letters = ['b', 'd', 'p', 'q'];
+    #[cfg(miri)]
+    let sizes = [48];
+    #[cfg(not(miri))]
+    let sizes = [48, 96];
+    let full = premultiplied(LETTER_INK, 1.0);
+    for size in sizes {
+        for shape in crate::settings::ZxqStyle::ALL {
+            for c in letters {
+                #[cfg(miri)]
+                let (w, h) = (96, 96);
+                #[cfg(not(miri))]
+                let (w, h) = (128, 128);
+                let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
+                let (bx, by) = ((w - size) / 2, (h - size) / 2);
+                let bubbles = [bubble(Key::Char(c), bx, by)];
+                let mut s = style();
+                s.shape = shape;
+                s.opacity = 1.0;
+                s.size = size;
+                render_scene(
+                    &mut pixels,
+                    w,
+                    h,
+                    &bubbles,
+                    &[],
+                    None,
+                    None,
+                    &chrome(MenuState::Closed, (1000, 1000)),
+                    &s,
+                );
+                let ink = (by..by + size)
+                    .flat_map(|py| (bx..bx + size).map(move |px| (py, px)))
+                    .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
+                    .count();
+                let glyph = crate::overlay::font::glyph(c).expect("the corner-inker");
+                let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
+                let scale = i64::from(glyph_scale_for(shape, size));
+                let expected = cells * scale * scale;
+                assert_eq!(
+                    i64::try_from(ink).expect("usize into i64"),
+                    expected,
+                    "the corner-inker {c} rides {shape:?} whole at {size} px: {ink} painted, \
+                     {expected} predicted"
                 );
             }
         }

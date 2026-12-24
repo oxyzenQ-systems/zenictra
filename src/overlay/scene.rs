@@ -1546,38 +1546,71 @@ fn next_from_list(current: &mut Rgb, colors: &[Rgb], pos: usize) {
 ///
 /// Pure, pinned by the scene tests (each style's fill count is
 /// distinct; the ring and the glyph ride every shape).
+///
+/// The shape engine's own constants — lifted (night-cybergym-6,
+/// KRYPTON DEEP, the owner's pick) from the SDF's arms to named
+/// laws so each silhouette and the glyph-fit law below share the
+/// one number: a shape and its letter's cell can never drift apart
+/// (the orion's ORION_P precedent, now the estate's discipline).
+///
 /// The orion's power exponent (night-cybergym-6, lifted from the
 /// SDF's own arm to a named constant): the L^0.6 ball — the star's
 /// silhouette law and its glyph-fit law share the one number, so
 /// the letter's cell and the shape's waist can never drift apart.
 const ORION_P: f64 = 0.6;
 
+/// The hexagon's inradius factor and plane normal: sqrt(3)/2.
+const HEX_SIN_60: f64 = 0.866_025_4;
+
+/// The rounded square's half-extent factor.
+const ROUNDED_HALF: f64 = 0.98;
+
+/// The rounded square's corner radius factor.
+const ROUNDED_CORNER: f64 = 0.35;
+
+/// The octagon's inradius factor: cos(22.5 degrees).
+const OCT_INRADIUS: f64 = 0.923_879_5;
+
+/// The cut-corner square's half-extent factor.
+const CUT_HALF: f64 = 0.82;
+
+/// The cut's deep top-left plane depth (a fraction of the half-extent).
+const CUT_TL: f64 = 0.7;
+
+/// The cut's shallow bottom-right plane depth (a fraction of the half-extent).
+const CUT_BR: f64 = 0.42;
+
+/// The glyph cell's half-extents the inscribed laws share: five
+/// wide, seven tall — the 5x7 glyph domain's own proportion.
+const CELL_HALF_W: f64 = 2.5;
+const CELL_HALF_H: f64 = 3.5;
+
 fn shape_sdf(shape: crate::settings::ZxqStyle, dx: f64, dy: f64, r: f64) -> f64 {
     match shape {
         crate::settings::ZxqStyle::Circle => (dx * dx + dy * dy).sqrt() - r,
         crate::settings::ZxqStyle::Hexagon => {
-            let a = r * 0.866_025_4;
-            let b1 = (dx * 0.5 + dy * 0.866_025_4).abs();
-            let b2 = (dx * 0.5 - dy * 0.866_025_4).abs();
+            let a = r * HEX_SIN_60;
+            let b1 = (dx * 0.5 + dy * HEX_SIN_60).abs();
+            let b2 = (dx * 0.5 - dy * HEX_SIN_60).abs();
             dx.abs().max(b1).max(b2) - a
         }
         crate::settings::ZxqStyle::Rounded => {
-            let a = r * 0.98;
-            let c = r * 0.35;
+            let a = r * ROUNDED_HALF;
+            let c = r * ROUNDED_CORNER;
             let qx = dx.abs() - (a - c);
             let qy = dy.abs() - (a - c);
             let corner = (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt();
             corner + qx.max(qy).min(0.0) - c
         }
         crate::settings::ZxqStyle::Octagon => {
-            let i = r * 0.923_879_5;
+            let i = r * OCT_INRADIUS;
             let diag = (dx.abs() + dy.abs()) * std::f64::consts::FRAC_1_SQRT_2;
             dx.abs().max(dy.abs()).max(diag) - i
         }
         crate::settings::ZxqStyle::Cut => {
-            let a = r * 0.82;
-            let cut_tl = a * 0.7;
-            let cut_br = a * 0.42;
+            let a = r * CUT_HALF;
+            let cut_tl = a * CUT_TL;
+            let cut_br = a * CUT_BR;
             let square = dx.abs().max(dy.abs()) - a;
             // The 45-degree cuts: top-left (deep) and bottom-right
             // (shallow) — the diagonal planes.
@@ -1601,31 +1634,72 @@ fn shape_sdf(shape: crate::settings::ZxqStyle, dx: f64, dy: f64, r: f64) -> f64 
     }
 }
 
-/// The glyph's scale law (night-cybergym-6, the whole-letter law):
-/// the letter's cell rides EVERY shape whole — no ink is ever
-/// clipped by the silhouette. Six shapes carry the box-band law
-/// (the inner square: the ring plus a pixel of breathing room on
-/// each side, the cell's 7-row height the measure). The ORION's
-/// concave waist cannot carry a centered square at any real size —
-/// the measured defect was 36% of the letter's ink lost at the
-/// default 48 px (the cell's corners fall outside the star's waist,
-/// and the paint simply never lands there) — so its letter rides
-/// the star's own INSCRIBED cell: the largest 5x7-proportioned box
-/// whose corners stay inside the L^p ball, sized from the same
-/// [`ORION_P`] the silhouette itself paints from. The star's body
-/// is small; its letter is smaller — and whole.
-pub(crate) fn glyph_scale_for(shape: crate::settings::ZxqStyle, size: i32, ring_w: f64) -> i32 {
-    match shape {
+/// The glyph's scale law (night-cybergym-6, KRYPTON DEEP — the
+/// owner's pick): EVERY shape's letter rides the shape's own
+/// INSCRIBED cell — the largest 5x7-proportioned box whose corners
+/// stay inside the silhouette, each branch sized from the same
+/// constants the shape's own SDF paints from (the orion's
+/// whole-letter law, generalized to the whole estate). No ink is
+/// ever clipped by any silhouette, at any size, for any glyph —
+/// the retired box-band law (the inner square from the ring and a
+/// pixel of breathing room) clipped the corner-inkers' stem tips
+/// on the cut's deep plane at the default size, and above 48 px it
+/// clipped even 'a' on the box and hexagon (up to ~3% at 64/96,
+/// the audit's measurements). The 12 px floor keeps the orion's
+/// honest clamp: no 5x7 cell rides any 12 px star body; the floor
+/// clamps at scale 1 and clips, documented.
+pub(crate) fn glyph_scale_for(shape: crate::settings::ZxqStyle, size: i32) -> i32 {
+    let r = f64::from(size) / 2.0;
+    let (cx, cy) = (CELL_HALF_W, CELL_HALF_H);
+    let k = match shape {
+        // The circle: the cell corner's Euclidean reach binds.
+        crate::settings::ZxqStyle::Circle => r / (cx * cx + cy * cy).sqrt(),
+        // The box: the straight wall under the cell's taller half.
+        crate::settings::ZxqStyle::Box => r * std::f64::consts::FRAC_1_SQRT_2 / cy,
+        // The hexagon: the 60-degree plane at the (+x, +y) cell
+        // corner binds — the wall (a / cx) and the mirrored plane
+        // (a / (sin60*cy - 0.5*cx)) both sit slacker by 70%+.
+        crate::settings::ZxqStyle::Hexagon => r * HEX_SIN_60 / (0.5 * cx + HEX_SIN_60 * cy),
+        // The octagon: the 45-degree plane at the (+x, +y) cell
+        // corner binds — the axis wall (i / cy) sits slacker.
+        crate::settings::ZxqStyle::Octagon => {
+            r * OCT_INRADIUS * std::f64::consts::SQRT_2 / (cx + cy)
+        }
+        // The rounded square: the cell corner rides the corner-arc
+        // circle — centered at (a - c, a - c), radius c — and the
+        // arc's upper root binds: (cx*k - q)^2 + (cy*k - q)^2 <=
+        // c^2 with q = a - c, the taller half carrying the 12 in
+        // 2*(cx+cy)*q and the 18.5 in cx^2 + cy^2. The straight
+        // wall's own ceiling (a / cy) sits just above the root and
+        // only governs the band below the arc's entry, where the
+        // root already fits.
+        crate::settings::ZxqStyle::Rounded => {
+            let (a, c) = (r * ROUNDED_HALF, r * ROUNDED_CORNER);
+            let q = a - c;
+            (q * 12.0 + (74.0 * c * c - 4.0 * q * q).sqrt()) / 37.0
+        }
+        // The cut: three budgets the four cell corners spend — the
+        // wall (a / cy), the shallow bottom-right plane at the
+        // (+x, +y) corner, and the deep top-left plane at the
+        // (-x, -y) corner. The deep cut binds (the others sit
+        // slacker by 30%+); the min carries the law without asking
+        // the reader to trust the ordering.
+        crate::settings::ZxqStyle::Cut => {
+            let a = r * CUT_HALF;
+            let wall = a / cy;
+            let tl = a * (2.0 - CUT_TL) / (cx + cy);
+            let br = a * (2.0 - CUT_BR) / (cx + cy);
+            wall.min(tl).min(br)
+        }
+        // The orion: the L^p ball's own diagonal — the star's law
+        // since the whole-letter fix, unchanged.
         crate::settings::ZxqStyle::Orion => {
-            let radius = f64::from(size) / 2.0;
-            let cell_diagonal = (2.5_f64.powf(ORION_P) + 3.5_f64.powf(ORION_P)).powf(1.0 / ORION_P);
-            ((radius / cell_diagonal) as i32).max(1)
+            let cell_diagonal =
+                (CELL_HALF_W.powf(ORION_P) + CELL_HALF_H.powf(ORION_P)).powf(1.0 / ORION_P);
+            r / cell_diagonal
         }
-        _ => {
-            let inner = size - (ring_w as i32 * 2) - 4;
-            (inner / font::GLYPH_H as i32).max(1)
-        }
-    }
+    };
+    (k as i32).max(1)
 }
 
 // The paint twin carries the same allowance as the frame above:
@@ -1676,9 +1750,9 @@ fn paint_bubble(
     };
     let ring_grab_extra = if is_grabbed { 1.0 } else { 0.0 };
 
-    // The glyph scale: the letter must fit inside the fill (the ring
-    // plus a pixel of breathing room on each side).
-    let glyph_scale = glyph_scale_for(style.shape, size, ring_w);
+    // The glyph scale: the shape's own inscribed cell — every
+    // corner-inker rides whole, no silhouette ever clips the ink.
+    let glyph_scale = glyph_scale_for(style.shape, size);
     let glyph_w = font::GLYPH_W as i32 * glyph_scale;
     let glyph_h = font::GLYPH_H as i32 * glyph_scale;
 
