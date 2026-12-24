@@ -981,6 +981,15 @@ pub fn window_surface(
             action: SheetAction::DelSession,
         },
     ]));
+    // The session group's own closing rule (night-cybergym-9, the
+    // owner's report: "bagian ADVANCED section tertimpa session
+    // live" — the ADVANCED title stood glued to the del-session
+    // row, no boundary between the groups; the owner's own sketch
+    // names the shape: del-session, gap, rule, gap, ADVANCED). The
+    // rule gives the session estate its sub-box floor and the
+    // ADVANCED title its own air — the group boundary every other
+    // seam already carries.
+    lines.push(Line::Rule);
 
     // ── ADVANCED ──────────────────────────────────────────────
     lines.push(Line::Title("ADVANCED".to_string()));
