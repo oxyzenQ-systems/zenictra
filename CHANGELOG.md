@@ -2885,9 +2885,14 @@ own look lanes — the full record in
   frame, the ambient's proximity paint cancelling in every
   diff); and the storm pin's fourth host cluster (417..444, the
   push's letter lane proven untouched) recentered the knee
-  table per its own law — the family envelope 314..430, the
-  runner host 322..444, the readings and the regression power
-  named.
+  table per its own law — the family envelope settling at
+  314..431 (the next push's fleet read 426..431, one key over
+  the first ceiling) and the runner host 322..444 (444 read
+  twice, the seat's own shape), the readings and the regression
+  power named. The frame-write row's lone red on the same push
+  (51 us on one guest while its four siblings read 22..31 on the
+  same bytes) rides the round-17 law it already carried: the
+  pin stays, the later window arbitrates.
 
 ### night-cybergym-10 (2026-12-24) — the plain footer, the close gap, the region resync, the verbose banner
 

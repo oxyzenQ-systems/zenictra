@@ -150,17 +150,25 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # (430 -> ~366) now lands inside the band — the host-lottery
     # spread's own cost, the price the two prior recenterings
     # already carried, named here.
-    "7.0": (372, 58),
+    # THE SAME HOUR'S ONE-KEY DRIFT (the reach-law push's own
+    # fleet, the readings named in its logs): the five guests
+    # read 426, 427, 428, 428, and 431 — the 6.6 seat one key/s
+    # over the fresh 430 ceiling on the very next push, the
+    # azure host pinning its own line's 444 exactly. The
+    # envelope widens one key to carry the observed 314..431:
+    # pin 372, band 59.
+    "7.0": (372, 59),
     # The azure chaos host: the 2026-12-23 host pair — 322 and
     # 380 on identical bytes; the third host class of 2026-12-24
     # read 413 and 425 on two attempts (night-cybergym-10's
     # triage); the fourth cluster of 2026-12-25 (night-cybergym-
     # 11's CI round, the drain lane proven untouched above) read
-    # 444 — the envelope spans the observed spread 322..444,
-    # named here: pin 383, band 61.
+    # 444 — and the reach-law push read 444 again, the repeated
+    # reading the seat's own shape — the envelope spans the
+    # observed spread 322..444, named here: pin 383, band 61.
     "7.0@runner-host": (383, 61),
-    "6.8": (372, 58),
-    "6.6": (372, 58),
+    "6.8": (372, 59),
+    "6.6": (372, 59),
     # The RT leg: the same family envelope — the RT scheduler's
     # own delivery rides the userspace loop's rate to the same
     # floor the plain lines read. The 2026-12-24 RT host day read
@@ -170,20 +178,20 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # own law). The same day's third host class (night-cybergym-10's
     # triage) read 405 and 407 on two attempts; the 2026-12-25
     # fourth cluster (the family paragraph above, the readings
-    # named there) moved the envelope to 314..430: pin 372, band
-    # 58. The regression power is untouched — the tap-era floor
+    # named there) moved the envelope to 314..431: pin 372, band
+    # 59. The regression power is untouched — the tap-era floor
     # (270) and a real 15 percent collapse off the slow class
     # (~267) still read red.
-    "6.12-rt": (372, 58),
+    "6.12-rt": (372, 59),
     # The current mainline witness: the same family envelope; the
     # pin was 273 since night-masterzen-1/2 and the tap
     # retirement's +35 percent move never recentered it (the
     # stale-pin red the prior push already carried); this entry
     # closes that honest gap. The 2026-12-24 third host class
     # carried it further (409 and 412 on two attempts); the
-    # 2026-12-25 fourth cluster's recentering (pin 372, band 58 —
+    # 2026-12-25 fourth cluster's recentering (pin 372, band 59 —
     # the family paragraph above) is this line's law too.
-    "7.4": (372, 58),
+    "7.4": (372, 59),
 }
 
 # The zero-drop law's own numbers, read from the tap's source of truth

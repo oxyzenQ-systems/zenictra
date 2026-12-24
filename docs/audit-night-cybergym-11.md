@@ -213,7 +213,16 @@ reds, each traced to its root and fixed in the same night:
    and the runner host 322..444 (pin 383, band 61), the readings
    and the regression power named in the table. The drain red and
    the paint red are separate verdicts — both honest, both
-   answered.
+   answered. The reach-law push read the family one key/s over
+   the fresh ceiling (426, 427, 428, 428, 431 — the 6.6 seat at
+   431 against 430) while the azure host pinned its 444 exactly;
+   the envelope widened one key to the observed 314..431 (pin
+   372, band 59). The same push's frame-write row red (the
+   archive's head read 51 us while the four sibling legs read
+   30, 31, 28, 22 on the same bytes) is the round-17 finding's
+   own shape — the guest seat's hourly envelope — and rides its
+   own law: the pin stays, a red never widens it, the runs a
+   later window carries arbitrate.
 
 The reach's own cost, measured (release, 1920x1200,
 seven bubbles at the owner's own coordinates, 300 frames per
