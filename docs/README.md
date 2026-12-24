@@ -60,6 +60,19 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-cybergym-9.md](audit-night-cybergym-9.md)
+  — the set-master craft pass: the plain header (the two Q
+  retired, the drag law untouched), the smooth thumb (the dotted
+  indicator retired, the contiguity pin), the rule lines (the
+  sub-box gaps from below the copyright to the floor line above
+  close), and the session gap — the A/B at the pixel level
+  (11,056 pixels changed, all inside the window frame). Before it:
+  [audit-night-cybergym-8.md](audit-night-cybergym-8.md)
+  — the one-name law (oxyzenQ-77ADC), the `--check-update` lane,
+  the znQ face's two-tier size hierarchy, the black-hole birth
+  (paint-only, input-skips-welcome), and the anti-tornado law
+  (the held-release, replay-disarm, mask-book, pacing-split
+  closures). Before it:
   [audit-night-cybergym-7.md](audit-night-cybergym-7.md)
   — the zyntralium theme port (five distinct seats landed, seven
   twins measured home with the numbers) and the set-master
@@ -82,7 +95,9 @@ index is the map, the files are the territory.
   — the realtime slot law (the multitouch ceiling was a sizing
   bug, not a kernel/KDE/hardware limit), the release-synced
   double buffering that killed the drag glitch, the only-button
-  law, the two-Q header, the height-only resize, and the edit-key
+  law, the grip header (its dashes, its two-Q spell, and
+  night-cybergym-9's plain band — the header's three faces, one
+  drag law), the height-only resize, and the edit-key
   rows (the 3-second confirm, the arrow words, the red blink);
   the seal question answered with the owner's own bytes. Before
   it:

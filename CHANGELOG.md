@@ -2796,6 +2796,54 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-9 (2026-12-24) — the plain header, the smooth thumb, the rule lines, the session gap
+
+Four asks, one night, every one a set-master window craft pass —
+the full record in [docs/audit-night-cybergym-9.md](docs/audit-night-cybergym-9.md).
+
+- **The plain header:** the grip strip's two corner `Q` glyphs
+  retire (the owner's ask: "header yang ada two Q hilangkan kita
+  ganti biarkan polos tapi masih bisa di move click move touchpad/
+  cursor cuma kosmeticnya aja remove"). The deep-grey band is the
+  handle's whole face; the drag law never moved — the strip's full
+  rect is the hit zone. Paint-only: the surface and the hit-test
+  are byte-identical.
+- **The smooth thumb:** the right-border scroll indicator drops
+  the dashed segments the eye read as dots (the owner's ask:
+  "dots indicator scroll di border right itu jangan pakai dots bro
+  pakai yang stylenya sama seperti di border bottom yang untuk
+  resize height bro") for ONE smooth bar — the height-resize
+  handle's own rounded craft stood upright. The paint test pins
+  the smooth law: the thumb's inked rows must run contiguous, a
+  single gap fails the suite, the dots can never return quietly.
+- **The rule lines:** every group separator in the scrollable
+  estate is a smooth 4 px rounded bar spanning the content's width
+  (the owner's ask: "isinya itu ada gap/border subbox ... pakai
+  line smooth kayak style di indicator bottom border tadi bro") —
+  the banner's 42 dash glyphs retire for the first boundary below
+  the copyright, twelve content seams ride the same rule, and the
+  viewport's FLOOR LINE closes the estate above the close button
+  ("dan bawahnya juga diatas button close itu karena disana batas
+  gap terakhirnya"). Slot discipline: a rule occupies exactly the
+  row the dash label occupied — the estate's depth, the scroll's
+  measure, and every row's place unchanged. The terminal's banner
+  keeps its dashes: a text lane speaks in text.
+- **The session gap:** the ADVANCED title stood glued to the
+  add/del-session row (the owner's report: "bagian ADVANCED
+  section tertimpa session live"); the owner's own sketch named
+  the shape — del-session, gap, rule, gap, ADVANCED. One rule row
+  at the seam: the session estate gains its sub-box floor, the
+  ADVANCED title its own air, every group seam now carries the
+  same boundary.
+
+The A/B, honest: a one-frame pixel diff between the old tree and
+this one changes exactly 11,056 pixels, all inside the window
+frame's own bounds (x 22..561, y 24..411 on the 1920x1200 canvas —
+from the grip's Qs down to the floor line), zero pixels outside
+it; the render bench's density and palette stand still (the
+grey was already the scene's), the fps delta rode the sandbox's
+noise, and the battery (343 tests) ran green before and after.
+
 ### night-cybergym-8 (2026-12-24) — the one-name law, the update check, the znQ face, the black-hole birth, the anti-tornado law
 
 Five lanes, one night, each with its evidence — the full record in
