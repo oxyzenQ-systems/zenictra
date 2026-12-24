@@ -384,6 +384,178 @@ pub fn birth_emerge(elapsed_ms: u64, index: usize) -> (f64, f64) {
     (travel, alpha)
 }
 
+// ── the ambient openings (night-cybergym-11, the owner's ask) ────
+//
+// Four premium modes beside the birth, each PAINT-ONLY — the input
+// region, the hit-test, and every interaction lane read the HOME
+// geometry whatever the paint does (the birth's own law, carried).
+// The Wayland truth the design rides: the overlay sees the pointer
+// where its input region stands — the rings, the console, and the
+// WHOLE output while a menu stands open — so the pointer-driven
+// modes (the hover, the trail) live wherever Wayland delivers the
+// pointer, and the idle mode (the breath) needs no pointer at all.
+
+/// The accretion trail's decay, ms — the owner's own figure: "memudar
+/// dengan gerakan ease-out ~600ms seperti materi akrusi mengorbit".
+pub const TRAIL_DECAY_MS: u64 = 600;
+/// The pointer modes' frame pace, ms (30 fps — the birth's own).
+pub const AMBIENT_FRAME_MS: u64 = 33;
+/// The breath's calm pace, ms (15 fps — a ±1 px sine needs no more).
+pub const BREATH_FRAME_MS: u64 = 66;
+/// One full breath cycle, ms (a calm ~3 s breath).
+pub const BREATH_PERIOD_MS: u64 = 3200;
+/// The quiet a breath waits after the last input, ms — the skip law
+/// ("bisa dilewati saat masukan masuk"): input pauses the breathing,
+/// and the world stays still until the quiet returns.
+pub const BREATH_HOLD_OFF_MS: u64 = 1200;
+/// The breath's amplitude, px — the owner's ±1 px.
+pub const BREATH_AMPLITUDE_PX: f64 = 1.0;
+/// The breath's brightness shift — the owner's 2 percent.
+pub const BREATH_BRIGHTNESS: f64 = 0.02;
+/// The per-bubble phase step, radians — never a whole divisor of the
+/// circle, so the rings never breathe in sync ("tidak pernah sinkron
+/// — seperti materi hidup").
+pub const BREATH_PHASE_STEP: f64 = 0.7;
+/// The constellation's draw phase, ms — the threads drawing
+/// themselves with exponential easing.
+pub const CONSTELLATION_DRAW_MS: u64 = 620;
+/// The constellation's merge phase, ms — the threads fading into
+/// the grey rim ("lalu melebur menjadi rim abu-abu").
+pub const CONSTELLATION_FADE_MS: u64 = 380;
+/// The lensing dust field's count — the background particles
+/// ("partikel latar"), a sparse deterministic field.
+pub const LENSING_DUST: usize = 144;
+/// The lensing's reach around an approached ring, px.
+pub const LENSING_RADIUS_PX: f64 = 92.0;
+/// The dust's maximum bend toward the ring, px — subtle curvature,
+/// gravity that reads, never a vortex.
+pub const LENSING_BEND_PX: f64 = 3.0;
+/// The ring's maximum pull toward the pointer, px — the owner's
+/// 1-2 px ("ring 'menarik' 1–2px").
+pub const HOVER_PULL_MAX_PX: f64 = 2.0;
+/// The approach zone around a ring, px — the pointer within this
+/// neighborhood of a ring's center engages the lensing.
+pub const HOVER_APPROACH_PX: f64 = 76.0;
+
+/// One bubble's breathing at `breath_ms` and its list index: the
+/// radius/brightness oscillation in -1.0..=1.0 units of amplitude —
+/// the sine's phase offset per bubble (never synchronized), the
+/// PAINT's own law (the home box never moves). Pure.
+#[must_use]
+pub fn breath_wave(breath_ms: u64, index: usize) -> f64 {
+    let phase = breath_ms as f64 / f64::from(BREATH_PERIOD_MS as u32) * std::f64::consts::TAU;
+    (phase + f64::from(index as u32) * BREATH_PHASE_STEP).sin()
+}
+
+/// The dust field's deterministic position for `index` — the same
+/// star every frame, whatever the repaint (pure, testable, never a
+/// random flicker). A splitmix-style hash walks the canvas.
+#[must_use]
+pub fn dust_at(index: usize, width: i32, height: i32) -> (f64, f64) {
+    let mut z = (index as u64)
+        .wrapping_mul(0x9E37_79B9_7F4A_7C15)
+        .wrapping_add(0x5A11_C0DE);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^= z >> 31;
+    let x = (z & 0xFFFF) as f64 / 65535.0;
+    let y = ((z >> 16) & 0xFFFF) as f64 / 65535.0;
+    (x * f64::from(width - 1), y * f64::from(height - 1))
+}
+
+/// The lensing bend on one dust mote toward an approached ring: a
+/// displacement of at most [`LENSING_BEND_PX`], falling off with the
+/// distance to the ring — gravitational lensing that curves the
+/// background without ever trapping anything (the anti-tornado law:
+/// this is PAINT, the pointer's truth never moves). Pure.
+#[must_use]
+pub fn lensing_bend(dust: (f64, f64), ring_center: (f64, f64)) -> (f64, f64) {
+    let (dx, dy) = (ring_center.0 - dust.0, ring_center.1 - dust.1);
+    let dist = (dx * dx + dy * dy).sqrt();
+    if dist < 0.5 {
+        return (0.0, 0.0);
+    }
+    let falloff = (1.0 - (dist / LENSING_RADIUS_PX).clamp(0.0, 1.0)).powi(2);
+    let bend = LENSING_BEND_PX * falloff;
+    (dx / dist * bend, dy / dist * bend)
+}
+
+/// The ring's own pull toward the pointer, px — at most
+/// [`HOVER_PULL_MAX_PX`], engaged only inside the approach zone,
+/// eased by the distance: the visible gravity the owner asked for
+/// ("ring 'menarik' 1–2px"), a PAINT offset the hit-test never
+/// reads. Pure.
+#[must_use]
+pub fn hover_pull(pointer: (f64, f64), ring_center: (f64, f64)) -> (f64, f64) {
+    let (dx, dy) = (pointer.0 - ring_center.0, pointer.1 - ring_center.1);
+    let dist = (dx * dx + dy * dy).sqrt();
+    if dist < 0.5 || dist > HOVER_APPROACH_PX {
+        return (0.0, 0.0);
+    }
+    let falloff = 1.0 - (dist / HOVER_APPROACH_PX).clamp(0.0, 1.0);
+    let pull = HOVER_PULL_MAX_PX * falloff;
+    (dx / dist * pull, dy / dist * pull)
+}
+
+/// The trail's fade at `age_ms`: the ease-out over
+/// [`TRAIL_DECAY_MS`] — the fresh sample solid, the stale one gone.
+/// Pure.
+#[must_use]
+pub fn trail_alpha(age_ms: u64) -> f64 {
+    let t = (age_ms as f64 / TRAIL_DECAY_MS as f64).clamp(0.0, 1.0);
+    1.0 - ease_out_cubic(t)
+}
+
+/// The constellation's progress at `elapsed_ms`: the draw phase's
+/// eased 0..=1 (the threads drawing themselves, exponential easing
+/// — "connect-the-dots dengan easing eksponensial"), then the
+/// merge phase's 0..=1 (the threads dissolving into the grey rim).
+/// Pure.
+#[must_use]
+pub fn constellation_progress(elapsed_ms: u64) -> (f64, f64) {
+    let draw = if elapsed_ms >= CONSTELLATION_DRAW_MS {
+        1.0
+    } else {
+        // Exponential ease-out: fast away from the console, settling
+        // into the corner.
+        1.0 - (1.0 - elapsed_ms as f64 / CONSTELLATION_DRAW_MS as f64).powi(3)
+    };
+    let merge = if elapsed_ms <= CONSTELLATION_DRAW_MS {
+        0.0
+    } else {
+        ((elapsed_ms - CONSTELLATION_DRAW_MS) as f64 / CONSTELLATION_FADE_MS as f64).clamp(0.0, 1.0)
+    };
+    (draw, merge)
+}
+
+/// The constellation's whole sequence, ms — the self-clearing bound.
+#[must_use]
+pub fn constellation_total_ms() -> u64 {
+    CONSTELLATION_DRAW_MS + CONSTELLATION_FADE_MS
+}
+
+/// The ambient opening's own view (night-cybergym-11): what the
+/// pure paint reads — the mode, the live pointer (None while it
+/// left the estate — the Wayland law, never an invented position),
+/// the trail's fresh samples with their ages, the breath's frozen
+/// phase, and the constellation's elapsed. The Wayland half stamps
+/// it; the paint never touches a proxy.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct AmbientView {
+    /// The opening the paint answers.
+    pub opening: crate::settings::AdcOpening,
+    /// The live pointer, output coordinates.
+    pub pointer: Option<(f64, f64)>,
+    /// The trail's live samples: (x, y, age_ms), the freshest last.
+    pub trail: Vec<(f64, f64, u64)>,
+    /// The breath's phase accumulator, ms — frozen while input
+    /// pauses the breathing.
+    pub breath_ms: u64,
+    /// The constellation reveal's elapsed, ms (None while none
+    /// runs).
+    pub constellation_ms: Option<u64>,
+}
+
 /// One frame's worth of scene state, flat and pure: what
 /// [`render_scene`] paints. The Wayland half builds this and hands
 /// it over; the function never touches a proxy.
@@ -463,6 +635,7 @@ pub fn render_scene(
                         selected,
                         style,
                         Some(birth_warp(width, height, bubble, style.size, travel, alpha)),
+                        0.0,
                     );
                 }
                 let (_, alpha) = birth_emerge(elapsed, bubbles.len());
@@ -472,10 +645,51 @@ pub fn render_scene(
             BirthPhase::Done => {}
         }
     }
-    for bubble in bubbles {
-        paint_bubble(
-            pixels, width, height, bubble, pressed, grabbed, selected, style, None,
+    // The ambient openings' paint-only layers (night-cybergym-11):
+    // the lensing dust UNDER the world, the trail OVER the bubbles
+    // but under the chrome, the reveal around the window. The
+    // input region and every hit-test read the HOME geometry — the
+    // anti-tornado law the modes were born under.
+    if chrome.ambient.opening == crate::settings::AdcOpening::EventHorizonHover {
+        paint_hover_dust(
+            pixels,
+            width,
+            height,
+            bubbles,
+            style,
+            chrome.ambient.pointer,
         );
+    }
+    for (index, bubble) in bubbles.iter().enumerate() {
+        // The hover's ring pull: the approached ring leans toward
+        // the pointer (at most 2 px, eased) — a paint offset the
+        // hit-test never reads. The breath: the ring's own wave at
+        // its phase. Every other opening paints the plain world.
+        let (warp, breath) = match chrome.ambient.opening {
+            crate::settings::AdcOpening::EventHorizonHover => (
+                chrome.ambient.pointer.map(|pointer| {
+                    let (dx, dy) = hover_pull(
+                        pointer,
+                        (
+                            f64::from(bubble.x + style.size / 2),
+                            f64::from(bubble.y + style.size / 2),
+                        ),
+                    );
+                    (dx.round() as i32, dy.round() as i32, 1.0)
+                }),
+                0.0,
+            ),
+            crate::settings::AdcOpening::ZenithBreath => {
+                (None, breath_wave(chrome.ambient.breath_ms, index))
+            }
+            _ => (None, 0.0),
+        };
+        paint_bubble(
+            pixels, width, height, bubble, pressed, grabbed, selected, style, warp, breath,
+        );
+    }
+    if chrome.ambient.opening == crate::settings::AdcOpening::AccretionTrail {
+        paint_trail(pixels, width, height, style, &chrome.ambient.trail);
     }
     // The chrome: the set-master console at its live parked place
     // (night-masterzen-3: wherever the owner dragged it), the oxyzenQ-77ADC
@@ -486,6 +700,15 @@ pub fn render_scene(
     paint_console(pixels, width, height, chrome.console, style, 1.0);
     if chrome.window.is_some() {
         paint_window(pixels, width, height, chrome, style);
+        // The constellation reveal (night-cybergym-11): while the
+        // opening names it, a fresh window-open runs the threads
+        // once — from the console [Q] to the frame's corners,
+        // merging into the grey rim.
+        if chrome.ambient.opening == crate::settings::AdcOpening::ConstellationLink
+            && let Some(elapsed) = chrome.ambient.constellation_ms
+        {
+            paint_constellation(pixels, width, height, chrome, style, elapsed);
+        }
     } else if let Some(entry) = &chrome.entry {
         paint_strip(pixels, width, height, chrome.console, entry, style);
     }
@@ -510,6 +733,191 @@ fn birth_warp(
     let dx = ((mid_cx - home_cx) as f64 * (1.0 - travel)).round() as i32;
     let dy = ((mid_cy - home_cy) as f64 * (1.0 - travel)).round() as i32;
     (dx, dy, alpha)
+}
+
+/// The lensing dust field (night-cybergym-11, the event-horizon
+/// opening): the sparse deterministic starfield the canvas paints
+/// under the world — each mote a single theme-tinted pixel, and
+/// while the pointer approaches a ring, the motes inside the
+/// lensing radius bend toward it (gravitational lensing, the pure
+/// [`lensing_bend`]). PAINT-ONLY: no input rect, no hit box, no
+/// capture — gravity that reads, never a trap (the anti-tornado
+/// law).
+fn paint_hover_dust(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    bubbles: &[crate::config::Bubble],
+    style: &SceneStyle,
+    pointer: Option<(f64, f64)>,
+) {
+    // The approached ring: the NEAREST ring whose approach zone
+    // holds the pointer — at most one ring engages the lensing
+    // (the world bends around one mass, not a storm of them).
+    let mut approached: Option<(f64, f64)> = None;
+    if let Some(pointer) = pointer {
+        let mut best = HOVER_APPROACH_PX;
+        for bubble in bubbles {
+            let center = (
+                f64::from(bubble.x + style.size / 2),
+                f64::from(bubble.y + style.size / 2),
+            );
+            let dist = ((pointer.0 - center.0) * (pointer.0 - center.0)
+                + (pointer.1 - center.1) * (pointer.1 - center.1))
+                .sqrt();
+            if dist < best {
+                best = dist;
+                approached = Some(center);
+            }
+        }
+    }
+    // The mote's own ink: the theme pair's middle, a touch toward
+    // the light — a faint dust the eye reads as depth, not noise.
+    let mote = style
+        .gradient_start
+        .lerp(style.gradient_end, 0.5)
+        .lerp(WHITE, 0.2);
+    for index in 0..LENSING_DUST {
+        let (mut x, mut y) = dust_at(index, width, height);
+        if let Some(ring) = approached {
+            let (bx, by) = lensing_bend((x, y), ring);
+            x += bx;
+            y += by;
+        }
+        let (px, py) = (x.round() as i32, y.round() as i32);
+        if (0..width).contains(&px) && (0..height).contains(&py) {
+            let i = (py * width + px) as usize;
+            if i < pixels.len() {
+                // The dust rides UNDER the world: a mote never
+                // overwrites a bubble's ink (the first non-zero
+                // pixel wins — the dust is background, the world
+                // paints above).
+                if pixels[i] == 0 {
+                    pixels[i] = premultiplied(mote, style.opacity * 0.42);
+                }
+            }
+        }
+    }
+}
+
+/// The accretion trail (night-cybergym-11): the thin theme-colored
+/// motes that follow the pointer, each easing out over
+/// [`TRAIL_DECAY_MS`] with a small widening orbital drift — "jejak
+/// partikel tipis warna tema mengikuti kursor, memudar dengan
+/// gerakan ease-out ~600ms seperti materi akrusi mengorbit". PAINT-
+/// ONLY, over the bubbles and under the chrome. The trail lives
+/// wherever Wayland delivers the pointer — the overlay's input
+/// estate (the rings, the console, the whole output while a menu
+/// stands open).
+fn paint_trail(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    style: &SceneStyle,
+    trail: &[(f64, f64, u64)],
+) {
+    let ink = style.gradient_start.lerp(WHITE, 0.15);
+    for (index, (sx, sy, age)) in trail.iter().enumerate() {
+        let alpha = trail_alpha(*age);
+        if alpha <= 0.01 {
+            continue;
+        }
+        // The orbital drift: the mote circles its sample point, the
+        // orbit widening as the sample ages — the accretion feel,
+        // a couple of pixels wide, never a smudge.
+        let orbit = 1.5 + f64::from(*age as u32) / TRAIL_DECAY_MS as f64 * 2.5;
+        let angle = f64::from(*age as u32) * 0.012 + f64::from(index as u32) * 0.8;
+        let x = sx + angle.cos() * orbit;
+        let y = sy + angle.sin() * orbit;
+        let (px, py) = (x.round() as i32, y.round() as i32);
+        for dy in 0..2 {
+            for dx in 0..2 {
+                let (qx, qy) = (px + dx, py + dy);
+                if (0..width).contains(&qx) && (0..height).contains(&qy) {
+                    let i = (qy * width + qx) as usize;
+                    if i < pixels.len() {
+                        pixels[i] = premultiplied(ink, style.opacity * alpha * 0.6);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The constellation reveal (night-cybergym-11): thin threads
+/// drawing themselves from the console [Q]'s center to the
+/// set-master window's four corners — connect-the-dots with
+/// exponential easing (the pure [`constellation_progress`]) — then
+/// dissolving into the window's own grey rim. One bounded sequence
+/// per window open while the constellation opening is the sheet's
+/// choice; PAINT-ONLY. One geometry law, two consumers: the panel
+/// rect is the SAME [`window_surface`] build the paint rides.
+fn paint_constellation(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    chrome: &Chrome,
+    style: &SceneStyle,
+    elapsed_ms: u64,
+) {
+    let Some(view) = &chrome.window else {
+        return;
+    };
+    let (panel, _, _, _) = window_surface(
+        view,
+        width,
+        height,
+        chrome.window_origin,
+        chrome.window_scroll,
+    );
+    let (px, py, pw, ph) = panel;
+    // The console [Q]'s center — the threads' source.
+    let size = style.size;
+    let source = (
+        f64::from(chrome.console.0 + size / 2),
+        f64::from(chrome.console.1 + size / 2),
+    );
+    let corners = [
+        (f64::from(px), f64::from(py)),
+        (f64::from(px + pw), f64::from(py)),
+        (f64::from(px), f64::from(py + ph)),
+        (f64::from(px + pw), f64::from(py + ph)),
+    ];
+    let (draw, merge) = constellation_progress(elapsed_ms);
+    if draw <= 0.0 {
+        return;
+    }
+    // The thread's ink: the theme's start dissolving into the rim's
+    // grey as the merge takes it ("melebur menjadi rim abu-abu").
+    let ink = style.gradient_start.lerp(WINDOW_BORDER_GREY, merge);
+    let alpha = (1.0 - merge) * 0.8;
+    // The never-overwrite law: a fully merged thread writes
+    // nothing — the reveal leaves the standing window alone (a
+    // zero-alpha pixel never touches the canvas).
+    if style.opacity * alpha <= 0.01 {
+        return;
+    }
+    for (cx, cy) in corners {
+        let (dx, dy) = (cx - source.0, cy - source.1);
+        let length = (dx * dx + dy * dy).sqrt();
+        if length < 1.0 {
+            continue;
+        }
+        // The thread draws itself: the eased fraction of the full
+        // segment, one pixel step at a time.
+        let drawn = (length * draw).round() as i32;
+        for step in 0..drawn {
+            let t = f64::from(step) / length;
+            let x = (source.0 + dx * t).round() as i32;
+            let y = (source.1 + dy * t).round() as i32;
+            if (0..width).contains(&x) && (0..height).contains(&y) {
+                let i = (y * width + x) as usize;
+                if i < pixels.len() {
+                    pixels[i] = premultiplied(ink, style.opacity * alpha);
+                }
+            }
+        }
+    }
 }
 
 /// The black-hole birth's own paint (night-cybergym-8, the owner's
@@ -2371,6 +2779,7 @@ fn paint_bubble(
     selected: Option<crate::keys::Key>,
     style: &SceneStyle,
     warp: Option<(i32, i32, f64)>,
+    breath: f64,
 ) {
     let size = style.size;
     // The warp: the emergence's drift — the paint box shifts by
@@ -2378,9 +2787,14 @@ fn paint_bubble(
     // fade-in (the home box's geometry is the only truth the
     // interaction lanes ever read).
     let (warp_dx, warp_dy, warp_alpha) = warp.unwrap_or((0, 0, 1.0));
-    let opacity = style.opacity * warp_alpha.clamp(0.0, 1.0);
+    // The breath (night-cybergym-11, the zenith opening): the
+    // ring's radius walks ±BREATH_AMPLITUDE_PX and its brightness
+    // ±2 percent — a PAINT law (the hit box and the touch center
+    // stay on the home geometry, the birth's own law). The wave is
+    // the pure [`breath_wave`] at the bubble's own phase.
+    let opacity = style.opacity * warp_alpha.clamp(0.0, 1.0) * (1.0 + breath * BREATH_BRIGHTNESS);
     let center = f64::from(size) / 2.0;
-    let radius = center;
+    let radius = center + breath * BREATH_AMPLITUDE_PX;
     let ring_w = (size / 12).max(2) as f64;
     let is_pressed = pressed.contains(&bubble.key);
     let is_grabbed = grabbed == Some(bubble.key);
@@ -3518,6 +3932,12 @@ pub struct Chrome {
     /// at its end (or after a skip: any input ends the welcome,
     /// the interaction never waits). None while no sequence runs.
     pub birth: Option<u64>,
+    /// The ambient opening's own view (night-cybergym-11): the
+    /// mode, the live pointer, the trail's fresh samples, the
+    /// breath's frozen phase, and the constellation reveal's
+    /// clock — what the pure paint reads, PAINT-ONLY (the input
+    /// region and every hit-test read the HOME geometry).
+    pub ambient: AmbientView,
 }
 
 /// The console's click floor, in pointer pixels
@@ -4046,6 +4466,10 @@ impl Scene {
         // the finger that acts mid-birth sees the standing world.
         if down {
             self.state.skip_birth();
+            // A key is an input (night-cybergym-11): the breath's
+            // quiet refreshes — the skip law carries to the zenith
+            // opening.
+            self.state.note_input();
         }
         let changed = if down {
             self.state.pressed.insert(key)
@@ -4112,10 +4536,13 @@ impl Scene {
     /// for the law. Repaints (the field's word carries the live
     /// buffer, the key indicator follows live).
     pub fn edit_input_press(&mut self, key: crate::keys::Key) -> Result<(), BubbleError> {
+        // An edit stroke is an input too (night-cybergym-11): the
+        // breath's quiet refreshes with every key the form feeds.
+        self.state.note_input();
+        self.state.edit_input_press(key);
         if self.state.closed {
             return Err(BubbleError::Closed);
         }
-        self.state.edit_input_press(key);
         if self.state.repaint().is_err() {
             self.state.closed = true;
             return Err(BubbleError::Disconnected(
@@ -4127,11 +4554,15 @@ impl Scene {
 
     /// The scene's next wake, whole milliseconds — the earliest
     /// clock that needs the loop again (night-cybergym-8 unified
-    /// the two): the edit form's blink cadence while a refusal
+    /// the two; night-cybergym-11 carried the law to the ambient
+    /// openings): the edit form's blink cadence while a refusal
     /// stands, the black-hole birth's next frame while the welcome
-    /// runs, None while neither lives. The player's poll rides the
-    /// answer as its timeout so neither the blip nor the birth's
-    /// animation ever depends on the compositor speaking.
+    /// runs, the ambient lanes' own frames — the trail's decay
+    /// while samples live, the breath's loop while the quiet holds,
+    /// the reveal's sequence while it runs — None while none lives.
+    /// The player's poll rides the answer as its timeout so neither
+    /// the blip nor any animation ever depends on the compositor
+    /// speaking.
     pub fn wake_ms(&self) -> Option<u64> {
         let edit = self
             .state
@@ -4139,20 +4570,33 @@ impl Scene {
             .as_ref()
             .and_then(|form| form.refusal.as_ref().map(|_| EDIT_BLINK_MS));
         let birth = self.state.birth.map(|_| BIRTH_FRAME_MS);
-        match (edit, birth) {
-            (Some(a), Some(b)) => Some(a.min(b)),
-            (Some(a), None) => Some(a),
-            (None, Some(b)) => Some(b),
-            (None, None) => None,
-        }
+        let ambient = match self.state.settings.opening {
+            crate::settings::AdcOpening::AccretionTrail if !self.state.trail.is_empty() => {
+                Some(AMBIENT_FRAME_MS)
+            }
+            crate::settings::AdcOpening::ZenithBreath if self.state.breath_live() => {
+                Some(BREATH_FRAME_MS)
+            }
+            crate::settings::AdcOpening::ConstellationLink
+                if self.state.constellation.is_some() =>
+            {
+                Some(AMBIENT_FRAME_MS)
+            }
+            _ => None,
+        };
+        [edit, birth, ambient].into_iter().flatten().min()
     }
 
     /// The clocks' tick (night-cybergym-7's edit form; night-
-    /// cybergym-8's black-hole birth): the edit form's blink and
-    /// the birth's own 30-fps frame pace. Cheap when nothing lives.
-    /// The birth repaints HERE (one frame per BIRTH_FRAME_MS), and
-    /// the sequence's END clears its own start — the final frame
-    /// paints the world standing (the timeline's Done shape).
+    /// cybergym-8's black-hole birth; night-cybergym-11's ambient
+    /// openings): the edit form's blink, the birth's own 30-fps
+    /// frame pace, and the ambient lanes — the trail's decay while
+    /// samples live, the breath's phase advance while the quiet
+    /// holds (frozen mid-breath on input), the reveal's frames
+    /// until the sequence ends. Cheap when nothing lives. Every
+    /// lane's frame flushes (the birth's own flush law — a tick
+    /// that commits without one paints into the out-buffer forever
+    /// on an idle compositor).
     pub fn tick(&mut self) {
         self.state.tick_edit_form();
         if let Some(start) = self.state.birth {
@@ -4180,6 +4624,53 @@ impl Scene {
             if painted.is_err() || self.flush().is_err() {
                 self.state.closed = true;
             }
+        }
+        // The ambient lanes' own frames (night-cybergym-11) — each
+        // at its own pace, each flushing through the same law.
+        let ambient_painted = match self.state.settings.opening {
+            crate::settings::AdcOpening::AccretionTrail => {
+                let now = self.state.clock.elapsed().as_millis() as u64;
+                let lived = !self.state.trail.is_empty();
+                self.state
+                    .trail
+                    .retain(|(_, _, t)| now.saturating_sub(*t) < TRAIL_DECAY_MS);
+                // Repaint while any sample lives, and ONE final
+                // frame after the last one dies (the cleared trail
+                // must leave the canvas with it).
+                if lived {
+                    self.state.repaint().is_ok()
+                } else {
+                    false
+                }
+            }
+            crate::settings::AdcOpening::ZenithBreath => {
+                if self.state.breath_live() {
+                    // The phase advances with the frames — frozen
+                    // mid-breath whenever input pauses the loop
+                    // (the skip law's own shape).
+                    self.state.breath_ms = self.state.breath_ms.saturating_add(BREATH_FRAME_MS);
+                    self.state.repaint().is_ok()
+                } else {
+                    false
+                }
+            }
+            crate::settings::AdcOpening::ConstellationLink => {
+                if let Some(start) = self.state.constellation {
+                    if start.elapsed().as_millis() as u64 >= constellation_total_ms() {
+                        // The sequence is over: the reveal clears
+                        // itself, one final frame painting the
+                        // window standing plain.
+                        self.state.constellation = None;
+                    }
+                    self.state.repaint().is_ok()
+                } else {
+                    false
+                }
+            }
+            _ => false,
+        };
+        if ambient_painted && self.flush().is_err() {
+            self.state.closed = true;
         }
     }
 
@@ -4596,6 +5087,27 @@ struct SceneState {
     /// is a bounded startup, and the batteries' windows open after
     /// the landing).
     birth_landed: bool,
+    /// The accretion trail's fresh samples (night-cybergym-11, the
+    /// trail opening): (x, y, the clock's ms at the sample), the
+    /// freshest last, pruned past [`TRAIL_DECAY_MS`].
+    trail: Vec<(f64, f64, u64)>,
+    /// The breath's phase accumulator, ms (night-cybergym-11, the
+    /// zenith opening): advanced only while the mode lives — input
+    /// freezes it mid-breath ("bisa dilewati saat masukan masuk").
+    breath_ms: u64,
+    /// The last input's moment, clock ms — the breath's hold-off
+    /// gate: the world stays still until the quiet returns.
+    last_input_ms: u64,
+    /// The constellation reveal's start (night-cybergym-11, the
+    /// link opening): stamped at every fresh window-open, cleared
+    /// when the sequence ends.
+    constellation: Option<std::time::Instant>,
+    /// The pointer modes' repaint gate (night-cybergym-11): a
+    /// motion/enter/leave marks the frame dirty; the pointer's own
+    /// Frame event — the compositor's batch boundary — paints ONE
+    /// coalesced repaint per batch (the window drag's own kesetrum
+    /// law, carried to the ambient lane).
+    ambient_pending: bool,
     /// The set-master's menu stack (night-masterzen-2, oxyzenQ-77ADC): the
     /// open menu state — modal, any press resolves it.
     menu: MenuState,
@@ -5162,11 +5674,13 @@ impl SceneState {
             // The opening row (night-cybergym-11): the choice SAVES
             // at once — the click is the save and the [active] mark
             // follows (the reload stays the owner's own verb). The
-            // ambient modes' live hot-swap rides their own paint
-            // commits; the birth's welcome is a startup shape, so
+            // ambient lanes hot-swap live: the trail empties, the
+            // reveal disarms, and the very next frame rides the new
+            // opening; the birth's welcome is a startup shape, so
             // its selection names the next start honestly.
             SheetAction::SetOpening(opening) => {
                 self.settings.opening = opening;
+                self.ambient_reset();
             }
             // The close row: the panel folds, the setup is untouched.
             SheetAction::CloseWindow => {
@@ -5266,6 +5780,9 @@ impl SceneState {
                     // top (the open-reset law, night-cybergym-4).
                     self.menu = MenuState::Window;
                     self.window_scroll = 0;
+                    // The fresh open stamps the reveal
+                    // (night-cybergym-11, the constellation opening).
+                    self.window_opened();
                     self.entry = None;
                 }
             }
@@ -5290,6 +5807,9 @@ impl SceneState {
                 // open-reset law, night-cybergym-4).
                 self.menu = MenuState::Window;
                 self.window_scroll = 0;
+                // The fresh open stamps the reveal
+                // (night-cybergym-11, the constellation opening).
+                self.window_opened();
                 self.entry = None;
             }
         }
@@ -5681,6 +6201,9 @@ impl SceneState {
                 // open starts from the estate's head.
                 self.menu = MenuState::Window;
                 self.window_scroll = 0;
+                // The fresh open stamps the reveal
+                // (night-cybergym-11, the constellation opening).
+                self.window_opened();
             }
         }
         if self.apply_input_region().is_err() {
@@ -5803,6 +6326,11 @@ impl SceneState {
             birth: None,
             birth_frame: 0,
             birth_landed: false,
+            trail: Vec::new(),
+            breath_ms: 0,
+            last_input_ms: 0,
+            constellation: None,
+            ambient_pending: false,
             menu: MenuState::Closed,
             settings: settings.clone(),
             adc_dirty: false,
@@ -5935,6 +6463,59 @@ impl SceneState {
         }
     }
 
+    /// The ambient lanes' input stamp (night-cybergym-11): every
+    /// pointer and key event refreshes the quiet the breath waits
+    /// for — the skip law ("bisa dilewati saat masukan masuk"), one
+    /// line.
+    fn note_input(&mut self) {
+        self.last_input_ms = self.clock.elapsed().as_millis() as u64;
+    }
+
+    /// The breath's liveness (night-cybergym-11): the zenith
+    /// opening AND the quiet both hold — input pauses the breathing
+    /// and the world stands still until [`BREATH_HOLD_OFF_MS`] of
+    /// quiet return.
+    fn breath_live(&self) -> bool {
+        self.settings.opening == crate::settings::AdcOpening::ZenithBreath
+            && self.clock.elapsed().as_millis() as u64 >= self.last_input_ms + BREATH_HOLD_OFF_MS
+    }
+
+    /// Push a trail sample (night-cybergym-11, the accretion
+    /// opening): distance-gated — a walking pointer feeds the
+    /// orbit, a resting one starves it (no idle stream of samples
+    /// at one place).
+    fn trail_push(&mut self, x: f64, y: f64) {
+        let now = self.clock.elapsed().as_millis() as u64;
+        let fresh = self
+            .trail
+            .last()
+            .is_none_or(|(lx, ly, _)| ((x - lx) * (x - lx) + (y - ly) * (y - ly)).sqrt() >= 4.0);
+        if fresh {
+            self.trail.push((x, y, now));
+        }
+    }
+
+    /// The window-open stamp (night-cybergym-11, the constellation
+    /// opening): the reveal clock starts at every fresh open — the
+    /// threads' own door, wherever the open came from (the console
+    /// click, the strips' returns). Other openings: nothing, one
+    /// line.
+    fn window_opened(&mut self) {
+        if self.settings.opening == crate::settings::AdcOpening::ConstellationLink {
+            self.constellation = Some(std::time::Instant::now());
+        }
+    }
+
+    /// The ambient lanes' reset (night-cybergym-11, the opening
+    /// row's hot swap): the trail empties, the reveal disarms — the
+    /// very next frame rides the new opening (the breath's phase
+    /// stands where it froze; the clock is the mode's, not the
+    /// swap's).
+    fn ambient_reset(&mut self) {
+        self.trail.clear();
+        self.constellation = None;
+    }
+
     /// Disarm the pass-through replay (night-cybergym-8, the
     /// anti-tornado law's pointer half): a mode flip or a modal
     /// that consumes a live gesture's release would leave
@@ -5992,6 +6573,25 @@ impl SceneState {
                 menu: self.menu,
                 console: self.console,
                 birth: self.birth.map(|start| start.elapsed().as_millis() as u64),
+                // The ambient view (night-cybergym-11): what the
+                // pure paint reads — the mode, the live pointer,
+                // the trail's aged samples, the breath's frozen
+                // phase, the reveal's clock.
+                ambient: AmbientView {
+                    opening: self.settings.opening,
+                    pointer: self.pointer,
+                    trail: {
+                        let now = self.clock.elapsed().as_millis() as u64;
+                        self.trail
+                            .iter()
+                            .map(|(x, y, t)| (*x, *y, now.saturating_sub(*t)))
+                            .collect()
+                    },
+                    breath_ms: self.breath_ms,
+                    constellation_ms: self
+                        .constellation
+                        .map(|start| start.elapsed().as_millis() as u64),
+                },
                 window_origin,
                 window_scroll: self.window_scroll,
                 window_press: self.window_press.clone(),
@@ -6348,6 +6948,23 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 ..
             } => {
                 state.pointer = Some((surface_x, surface_y));
+                // The ambient pointer lanes (night-cybergym-11):
+                // an entry is an input — the breath's quiet
+                // refreshes — and the pointer modes mark their frame
+                // (the Frame event paints one coalesced repaint per
+                // batch; the trail's first sample lands with the
+                // entry).
+                state.note_input();
+                match state.settings.opening {
+                    crate::settings::AdcOpening::EventHorizonHover => {
+                        state.ambient_pending = true;
+                    }
+                    crate::settings::AdcOpening::AccretionTrail => {
+                        state.ambient_pending = true;
+                        state.trail_push(surface_x, surface_y);
+                    }
+                    _ => {}
+                }
             }
             wl_pointer::Event::Motion {
                 surface_x,
@@ -6355,6 +6972,20 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 ..
             } => {
                 state.pointer = Some((surface_x, surface_y));
+                // The ambient pointer lanes (night-cybergym-11):
+                // every motion is an input (the breath's quiet),
+                // and the pointer modes mark their coalesced frame.
+                state.note_input();
+                match state.settings.opening {
+                    crate::settings::AdcOpening::EventHorizonHover => {
+                        state.ambient_pending = true;
+                    }
+                    crate::settings::AdcOpening::AccretionTrail => {
+                        state.ambient_pending = true;
+                        state.trail_push(surface_x, surface_y);
+                    }
+                    _ => {}
+                }
                 // The play-mode pass-through replay walk: a gesture
                 // that started on a ring replays its motions on the
                 // virtual pointer too (the implicit grab delivers
@@ -6401,6 +7032,18 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 {
                     state.window_drag_paint();
                 }
+                // The ambient pointer modes' own batch boundary
+                // (night-cybergym-11): many motions, ONE coalesced
+                // repaint per batch — the same kesetrum law the
+                // window drag rides, carried to the lensing and the
+                // trail. The flush rides read_socket's own dispatch
+                // tail (the same law the drag's paint rides).
+                if state.ambient_pending {
+                    state.ambient_pending = false;
+                    if state.repaint().is_err() {
+                        state.closed = true;
+                    }
+                }
             }
             // The wheel's lane (night-cybergym-4, the frame law): the
             // vertical axis steps the scroll while the window stands
@@ -6415,6 +7058,9 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 value,
                 time: _,
             } => {
+                // The wheel is an input too (night-cybergym-11): the
+                // breath's quiet refreshes with it.
+                state.note_input();
                 if axis == wayland_client::WEnum::Value(wl_pointer::Axis::VerticalScroll)
                     && state.menu == MenuState::Window
                 {
@@ -6435,6 +7081,10 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                     wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)
                 ) {
                     state.skip_birth();
+                    // A press is an input (night-cybergym-11): the
+                    // breath's quiet refreshes with it — the skip
+                    // law's own shape.
+                    state.note_input();
                 }
                 // The edit gesture rides the RIGHT button
                 // (night-masterzen-1, the owner's ask: three
@@ -6612,6 +7262,10 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                     // back at the top.
                                     state.menu = MenuState::Window;
                                     state.window_scroll = 0;
+                                    // The fresh open stamps the reveal
+                                    // (night-cybergym-11, the
+                                    // constellation opening).
+                                    state.window_opened();
                                     state.entry = None;
                                 }
                                 StripHit::Ok => {
@@ -6792,6 +7446,10 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                                     // at the top (the open-reset law).
                                     state.menu = MenuState::Window;
                                     state.window_scroll = 0;
+                                    // The fresh open stamps the reveal
+                                    // (night-cybergym-11, the
+                                    // constellation opening).
+                                    state.window_opened();
                                     state.chrome_changed();
                                     return;
                                 }
@@ -6988,6 +7646,18 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                     && state.resize_carry.is_none() =>
             {
                 state.pointer = None;
+                // The leave is an input, and the pointer modes'
+                // frame: the lensing relaxes (the field stands
+                // still the moment the pointer left the estate —
+                // one repaint clears the bend, night-cybergym-11).
+                state.note_input();
+                if matches!(
+                    state.settings.opening,
+                    crate::settings::AdcOpening::EventHorizonHover
+                        | crate::settings::AdcOpening::AccretionTrail
+                ) {
+                    state.ambient_pending = true;
+                }
             }
             _ => {}
         }
@@ -7159,6 +7829,7 @@ pub(crate) mod testkit {
             window_scroll: 0,
             window_press: None,
             birth: None,
+            ambient: AmbientView::default(),
         }
     }
 
@@ -7223,6 +7894,7 @@ pub(crate) mod testkit {
             window_scroll: 0,
             window_press: None,
             birth: None,
+            ambient: AmbientView::default(),
         }
     }
 
@@ -7240,6 +7912,7 @@ pub(crate) mod testkit {
             window_scroll: 0,
             window_press: None,
             birth: None,
+            ambient: AmbientView::default(),
         }
     }
 

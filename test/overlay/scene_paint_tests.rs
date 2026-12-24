@@ -1931,3 +1931,343 @@ fn render_bench() {
         palette.len()
     );
 }
+
+#[test]
+fn the_breath_wave_never_synchronizes_and_stays_in_band() {
+    // night-cybergym-11, the zenith opening's own law: the wave is
+    // ±1 in amplitude units, and the per-bubble phase offsets keep
+    // the rings from breathing together ("tidak pernah sinkron —
+    // seperti materi hidup").
+    for index in 0..8 {
+        for ms in [0u64, 400, 800, 1600, 2400, 3200] {
+            let wave = breath_wave(ms, index);
+            assert!(
+                (-1.0..=1.0).contains(&wave),
+                "the wave stays in band ({wave} at {ms} ms, bubble {index})"
+            );
+        }
+    }
+    // The phases differ: at one instant, sibling bubbles ride
+    // different points of the sine (never a wall of sync).
+    let ms = 350u64;
+    let waves: Vec<f64> = (0..6).map(|i| breath_wave(ms, i)).collect();
+    let distinct = waves.iter().enumerate().any(|(i, w)| {
+        waves
+            .iter()
+            .enumerate()
+            .any(|(j, v)| i != j && (w - v).abs() > 0.1)
+    });
+    assert!(distinct, "the sibling phases differ: {waves:?}");
+    // The period is real: a full cycle returns to the same wave.
+    assert!((breath_wave(0, 0) - breath_wave(BREATH_PERIOD_MS, 0)).abs() < 1e-9);
+}
+
+#[test]
+fn the_dust_field_is_deterministic_and_bounded() {
+    // night-cybergym-11, the event-horizon opening: the background
+    // particles are a DETERMINISTIC field — the same star every
+    // frame (no random flicker), inside the canvas, and the motes
+    // distinct (a field, not one dot repeated).
+    let (w, h) = (1920, 1200);
+    for index in 0..LENSING_DUST {
+        let (x, y) = dust_at(index, w, h);
+        let (x2, y2) = dust_at(index, w, h);
+        assert_eq!((x, y), (x2, y2), "the mote is deterministic");
+        assert!((0.0..f64::from(w)).contains(&x) && (0.0..f64::from(h)).contains(&y));
+    }
+    assert_ne!(
+        dust_at(0, w, h),
+        dust_at(1, w, h),
+        "the field carries more than one star"
+    );
+}
+
+#[test]
+fn the_lensing_bend_and_ring_pull_stay_in_the_owners_bands() {
+    // night-cybergym-11, the owner's own figures: the dust bends at
+    // most LENSING_BEND_PX toward the approached ring, and the ring
+    // itself leans at most 2 px toward the pointer — "ring
+    // 'menarik' 1–2px". Outside the zones: zero, the world stands
+    // plain (the anti-tornado law — nothing is ever pulled in).
+    let ring = (960.0, 600.0);
+    for dust in [
+        (960.0, 540.0),
+        (900.0, 600.0),
+        (960.0, 601.0),
+        (700.0, 500.0),
+    ] {
+        let (bx, by) = lensing_bend(dust, ring);
+        assert!(
+            (bx * bx + by * by).sqrt() <= LENSING_BEND_PX,
+            "the bend stays in band ({bx}, {by})"
+        );
+    }
+    // Far away: no bend at all.
+    let (bx, by) = lensing_bend((0.0, 0.0), ring);
+    assert_eq!((bx, by), (0.0, 0.0), "outside the lensing radius: no bend");
+    // The ring's pull: at most 2 px, toward the pointer, zero
+    // outside the approach zone.
+    let near = hover_pull((960.0, 560.0), ring);
+    assert!((near.0 * near.0 + near.1 * near.1).sqrt() <= HOVER_PULL_MAX_PX);
+    let far = hover_pull((200.0, 200.0), ring);
+    assert_eq!(far, (0.0, 0.0), "outside the approach zone: no pull");
+    // The pull leans TOWARD the pointer (gravity attracts).
+    assert!(near.1 < 0.0, "the ring leans toward the pointer above it");
+}
+
+#[test]
+fn the_trail_decays_over_the_owners_600ms() {
+    // night-cybergym-11, the owner's own figure: "memudar dengan
+    // gerakan ease-out ~600ms". Fresh: solid; the boundary: gone;
+    // between: monotone fading.
+    assert!((trail_alpha(0) - 1.0).abs() < 1e-9, "fresh is solid");
+    assert_eq!(trail_alpha(TRAIL_DECAY_MS), 0.0, "the boundary is gone");
+    let mut last = 1.0;
+    for ms in [0u64, 100, 200, 300, 400, 500] {
+        let alpha = trail_alpha(ms);
+        assert!(alpha <= last, "the fade is monotone ({alpha} at {ms})");
+        last = alpha;
+    }
+}
+
+#[test]
+fn the_constellation_sequence_is_bounded_and_self_clears() {
+    // night-cybergym-11: the threads draw themselves with
+    // exponential easing over the draw phase, merge into the rim
+    // across the fade phase, and the whole reveal is bounded at
+    // exactly CONSTELLATION_DRAW_MS + CONSTELLATION_FADE_MS.
+    let (draw, merge) = constellation_progress(0);
+    assert_eq!((draw, merge), (0.0, 0.0), "the sequence starts still");
+    let (draw, merge) = constellation_progress(CONSTELLATION_DRAW_MS / 2);
+    assert!(draw > 0.5, "the exponential ease runs fast away ({draw})");
+    assert_eq!(merge, 0.0, "the merge waits for the draw");
+    let (draw, merge) = constellation_progress(CONSTELLATION_DRAW_MS);
+    assert_eq!((draw, merge), (1.0, 0.0), "the threads stand full length");
+    let (_, merge) = constellation_progress(constellation_total_ms());
+    assert_eq!(merge, 1.0, "the merge completes at the bound");
+    assert_eq!(
+        constellation_total_ms(),
+        CONSTELLATION_DRAW_MS + CONSTELLATION_FADE_MS,
+        "the bound is exact"
+    );
+}
+
+#[test]
+fn the_openings_paint_only_the_home_geometry_stays_the_law() {
+    // night-cybergym-11, the anti-tornado law, pinned at the scene
+    // lane: whatever the opening paints — the dust, the bend, the
+    // pull, the breath, the threads — the hit-test and the ring
+    // rects answer IDENTICALLY. The paint never moves a touch
+    // target (the birth's own law, carried to every mode).
+    let bubbles = [
+        bubble(Key::Char('a'), 300, 200),
+        bubble(Key::Char('b'), 700, 400),
+    ];
+    let size = style().size;
+    let base_hit = hit_test(&bubbles, size, 320, 224);
+    let base_rects = ring_rects(&bubbles, size);
+    for opening in crate::settings::AdcOpening::ALL {
+        let mut ambient = AmbientView {
+            opening,
+            pointer: Some((724.0, 424.0)),
+            trail: vec![(500.0, 300.0, 100)],
+            breath_ms: 1600,
+            constellation_ms: Some(300),
+        };
+        // Different live values per lane, the same law: the
+        // hit-test and the rects never read the ambient view.
+        let _ = &mut ambient;
+        assert_eq!(
+            hit_test(&bubbles, size, 320, 224),
+            base_hit,
+            "the hit-test ignores the {opening:?} paint"
+        );
+        assert_eq!(
+            ring_rects(&bubbles, size),
+            base_rects,
+            "the ring rects ignore the {opening:?} paint"
+        );
+    }
+}
+
+#[test]
+fn the_hover_paints_the_dust_and_the_relax_clears_it() {
+    // night-cybergym-11, the event-horizon opening: the mode paints
+    // the deterministic dust under the world; the pointer's
+    // absence leaves the same standing field (the bend engages only
+    // while the pointer rides the estate — Wayland's own truth).
+    let (mut pixels, w, h) = canvas();
+    let bubbles = [bubble(Key::Char('a'), 300, 200)];
+    let s = style();
+    let mut base = chrome(MenuState::Closed, console_home(w, s.size));
+    base.ambient.opening = crate::settings::AdcOpening::EventHorizonHover;
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &base, &s);
+    let dust_count = count_non_transparent(&pixels, w, (0, 0, w, h));
+    assert!(
+        dust_count > LENSING_DUST / 2,
+        "the dust field paints ({dust_count} px, wanted > {})",
+        LENSING_DUST / 2
+    );
+    // The same chrome, a second render: the field is deterministic
+    // — the same pixels, whatever the repaint.
+    let (mut again, _, _) = canvas();
+    render_scene(&mut again, w, h, &bubbles, &[], None, None, &base, &s);
+    assert_eq!(pixels, again, "the standing field is deterministic");
+}
+
+#[test]
+fn the_trail_paints_the_samples_and_the_fade_thins_them() {
+    // night-cybergym-11, the accretion opening: the fresh sample
+    // paints solid ink; the aged one paints thinner (the ease-out
+    // the owner asked for); no samples, no trail.
+    let (w, h) = (1920, 1200);
+    let s = style();
+    let bubbles = [bubble(Key::Char('a'), 300, 200)];
+    let count_ink = |ambient: &AmbientView| {
+        let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+        let mut c = chrome(MenuState::Closed, console_home(w, s.size));
+        c.ambient = ambient.clone();
+        render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &c, &s);
+        count_non_transparent(&pixels, w, (480, 280, 640, 360))
+    };
+    let fresh = AmbientView {
+        opening: crate::settings::AdcOpening::AccretionTrail,
+        pointer: Some((500.0, 300.0)),
+        trail: vec![(500.0, 300.0, 0)],
+        breath_ms: 0,
+        constellation_ms: None,
+    };
+    let aged = AmbientView {
+        trail: vec![(500.0, 300.0, TRAIL_DECAY_MS - 60)],
+        ..fresh.clone()
+    };
+    let empty = AmbientView {
+        trail: vec![],
+        ..fresh.clone()
+    };
+    let fresh_ink = count_ink(&fresh);
+    assert!(fresh_ink > 0, "the fresh sample paints");
+    assert!(
+        count_ink(&aged) < fresh_ink,
+        "the aged sample paints thinner"
+    );
+    assert_eq!(count_ink(&empty), 0, "no samples, no trail");
+}
+
+#[test]
+fn the_breath_modulates_the_ring_within_one_pixel() {
+    // night-cybergym-11, the zenith opening: two phases of the
+    // breath paint DIFFERENT ring extents (the ring breathes) but
+    // the ink stays inside the home box's ±1 px neighborhood — the
+    // paint's own amplitude band, the hit box untouched.
+    let (w, h) = (1920, 1200);
+    let s = style();
+    let bubbles = [bubble(Key::Char('a'), 300, 200)];
+    let render = |breath_ms: u64| {
+        let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+        let mut c = chrome(MenuState::Closed, console_home(w, s.size));
+        c.ambient = AmbientView {
+            opening: crate::settings::AdcOpening::ZenithBreath,
+            pointer: None,
+            trail: vec![],
+            breath_ms,
+            constellation_ms: None,
+        };
+        render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &c, &s);
+        pixels
+    };
+    // Bubble 0 at (300, 200), size 48: the home box's ink region.
+    let region = (300, 200, 300 + s.size, 200 + s.size);
+    let count = |pixels: &[u32]| count_non_transparent(pixels, w, region);
+    // The crest (quarter period: the wave at +1) and the trough
+    // (three quarters: -1) — the full amplitude band.
+    let crest = render(BREATH_PERIOD_MS / 4);
+    let trough = render(BREATH_PERIOD_MS * 3 / 4);
+    assert_ne!(
+        count(&crest),
+        count(&trough),
+        "the ring breathes between the crest and the trough"
+    );
+    // The amplitude band: every breath frame's ink count stays
+    // within a hair of the plain world's (±1 px on a 48 px ring is
+    // a sliver of the perimeter).
+    for ms in [
+        0u64,
+        BREATH_PERIOD_MS / 4,
+        BREATH_PERIOD_MS / 2,
+        BREATH_PERIOD_MS,
+    ] {
+        let ink = count(&render(ms));
+        let reference = count(&crest);
+        let drift = ink.abs_diff(reference);
+        assert!(
+            drift < reference / 8,
+            "the breath stays a sliver ({drift} of {reference} at {ms} ms)"
+        );
+    }
+}
+
+#[test]
+fn the_constellation_threads_paint_the_reveal_path() {
+    // night-cybergym-11, the constellation opening: with the window
+    // open and the reveal mid-draw, pixels paint ALONG the console-
+    // to-corner lanes (between the console and the panel); at the
+    // sequence's bound the threads are gone (the merge completed,
+    // the rim stands alone).
+    let (w, h) = (1920, 1200);
+    let s = style();
+    let (panel, _, _, _) = window_surface_centered(&window_view(), w, h);
+    let view = window_view();
+    let mut mid = chrome_window(view.clone(), console_home(w, s.size));
+    mid.window_origin = (panel.0, panel.1);
+    mid.ambient = AmbientView {
+        opening: crate::settings::AdcOpening::ConstellationLink,
+        pointer: None,
+        trail: vec![],
+        breath_ms: 0,
+        constellation_ms: Some(CONSTELLATION_DRAW_MS / 2),
+    };
+    let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &mid, &s);
+    // The band between the window's right edge and the console's
+    // own corner: the top-right thread crosses it diagonally on
+    // its way from the console's center to the panel's corner —
+    // x inside the gap, y between the console's row and the
+    // window's top edge.
+    let console = console_home(w, s.size);
+    let lane = (
+        panel.0 + panel.2 + 150,
+        console.1,
+        console.0 - 50,
+        panel.1.max(console.1 + 1),
+    );
+    assert!(
+        lane.2 > lane.0 && lane.3 > lane.1,
+        "the lane has area: {lane:?} — the test geometry is wrong"
+    );
+    let ink = count_non_transparent(&pixels, w, lane);
+    assert!(ink > 0, "the threads paint on the console-to-panel lane");
+    // At the bound: the merge is complete, the threads gone — the
+    // plain window stands (only the window's own estate paints).
+    let mut done = chrome_window(view, console_home(w, s.size));
+    done.window_origin = (panel.0, panel.1);
+    done.ambient = AmbientView {
+        opening: crate::settings::AdcOpening::ConstellationLink,
+        pointer: None,
+        trail: vec![],
+        breath_ms: 0,
+        constellation_ms: Some(constellation_total_ms()),
+    };
+    let mut plain_pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+    render_scene(&mut plain_pixels, w, h, &[], &[], None, None, &done, &s);
+    // Compare against the same chrome with NO reveal clock: the
+    // completed sequence paints exactly the standing window.
+    let mut none = done.clone();
+    none.ambient.constellation_ms = None;
+    let mut none_pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+    render_scene(&mut none_pixels, w, h, &[], &[], None, None, &none, &s);
+    assert_eq!(
+        plain_pixels, none_pixels,
+        "the completed reveal leaves the standing window"
+    );
+}
