@@ -326,8 +326,8 @@ fn the_window_centers_on_the_canvas() {
             );
         }
     }
-    for (index, (_, rect)) in labels.iter().enumerate() {
-        let (lx, ly, lw, lh) = *rect;
+    for (index, label) in labels.iter().enumerate() {
+        let (lx, ly, lw, lh) = label.rect;
         assert!(
             lx >= x && lx + lw <= x + w,
             "the label rect sits inside the panel's width"
@@ -361,7 +361,7 @@ fn the_window_centers_on_the_canvas() {
     // lowercase is the owner's night-cybergym-7 sketch, verbatim),
     // the sections name their groups, the live values ride their
     // labels.
-    let words: Vec<&str> = labels.iter().map(|(w, _)| w.as_str()).collect();
+    let words: Vec<&str> = labels.iter().map(|l| l.word.as_str()).collect();
     assert_eq!(
         &words[..3],
         &[
@@ -572,8 +572,8 @@ fn the_window_paints_its_panel_labels_and_cells() {
         "the window's grey border paints outside the panel edge"
     );
     // The title's ink: the banner's first label's plain-text pixels.
-    let (title, _) = (labels[0].clone(), &labels);
-    let (lx, ly, lw, lh) = title.1;
+    let title = &labels[0];
+    let (lx, ly, lw, lh) = title.rect;
     let ink = premultiplied(LETTER_INK, s.opacity * 0.85);
     let title_ink = (ly..ly + lh)
         .flat_map(|yy| (lx..lx + lw).map(move |xx| (yy, xx)))
@@ -859,7 +859,7 @@ fn the_style_cells_carry_the_owners_seven_words() {
         "the seven styles, the owner's own display words"
     );
     assert!(
-        labels.iter().any(|(w, _)| w == "style: orion"),
+        labels.iter().any(|l| l.word == "style: orion"),
         "the style label carries the live value"
     );
     // The file spelling rides its own law (the settings store): the
@@ -898,7 +898,7 @@ fn the_engine_cells_carry_the_active_mark() {
     assert!(
         labels
             .iter()
-            .any(|(w, _)| w == "scheduler-engine: low-latency"),
+            .any(|l| l.word == "scheduler-engine: low-latency"),
         "the scheduler-engine label carries the live profile"
     );
 }
@@ -925,7 +925,7 @@ fn the_steppers_carry_their_operators() {
         .map(|c| c.word.as_str())
         .collect();
     assert_eq!(fade_words, ["fade+", "fade-"]);
-    assert!(labels.iter().any(|(w, _)| w == "fade: 1.0"));
+    assert!(labels.iter().any(|l| l.word == "fade: 1.0"));
 }
 
 #[test]
@@ -980,7 +980,7 @@ fn the_session_pills_carry_the_active_mark() {
         "the named sessions, the active mark"
     );
     assert!(
-        labels.iter().any(|(w, _)| w == "session: my cod setup"),
+        labels.iter().any(|l| l.word == "session: my cod setup"),
         "the session label carries the active name"
     );
     // No active session: the del row dims, the label says live.
@@ -993,7 +993,7 @@ fn the_session_pills_carry_the_active_mark() {
         .expect("the del-session cell");
     assert!(del.dimmed, "no active session: the del dims");
     assert!(
-        labels.iter().any(|(w, _)| w == "session: live"),
+        labels.iter().any(|l| l.word == "session: live"),
         "the label names the live setup"
     );
 }
@@ -1017,7 +1017,7 @@ fn the_canvas_cells_and_their_floor_law() {
     assert!(
         labels
             .iter()
-            .any(|(w, _)| w == "canvas-screen-autodetect: 1920x1200"),
+            .any(|l| l.word == "canvas-screen-autodetect: 1920x1200"),
         "the label names the LIVE output, not the preset"
     );
     let canvas_words: Vec<&str> = cells
@@ -1427,7 +1427,7 @@ fn the_theme_row_carries_the_eleven_presets() {
         "the eleven themes, the active mark on the picked one"
     );
     assert!(
-        labels.iter().any(|(w, _)| w == "theme: terminal-amber"),
+        labels.iter().any(|l| l.word == "theme: terminal-amber"),
         "the theme label carries the live theme"
     );
     // The active mark moves with the view's own theme.
@@ -1483,7 +1483,7 @@ fn the_window_size_never_moves_with_the_active_marker() {
     // The copyright row stands at its place whatever rides the rows.
     let (_, _, _, labels) = baseline;
     assert!(
-        labels.iter().any(|(word, _)| word.contains("(oxyzenQ)")),
+        labels.iter().any(|l| l.word.contains("(oxyzenQ)")),
         "the copyright line is a label"
     );
 }
@@ -1634,11 +1634,15 @@ fn the_content_rows_shift_by_the_scroll_and_the_chrome_pins() {
     assert_eq!(grip0, grip1, "the grip pins under the scroll");
     // The banner trio pins (the first three labels are the header's
     // own text).
-    for (index, (word, rect)) in labels0.iter().take(3).enumerate() {
+    for (index, label) in labels0.iter().take(3).enumerate() {
         assert_eq!(
-            Some(rect),
-            labels1.iter().find(|(w, _)| w == word).map(|(_, r)| r),
-            "the banner label {word:?} ({index}) pins under the scroll"
+            Some(label.rect),
+            labels1
+                .iter()
+                .find(|l| l.word == label.word)
+                .map(|l| l.rect),
+            "the banner label {:?} ({index}) pins under the scroll",
+            label.word
         );
     }
     // The pinned footer: the LAST SHEET_FOOTER_CELLS cells never
@@ -1688,21 +1692,31 @@ fn the_content_rows_shift_by_the_scroll_and_the_chrome_pins() {
         .iter()
         .zip(labels1[banner..content_labels_to].iter())
     {
-        assert_eq!(a.0, b.0, "the labels keep their order under the scroll");
-        assert_eq!((a.1.0, a.1.2, a.1.3), (b.1.0, b.1.2, b.1.3));
         assert_eq!(
-            a.1.1 - max,
-            b.1.1,
+            a.word, b.word,
+            "the labels keep their order under the scroll"
+        );
+        assert_eq!(
+            (a.rect.0, a.rect.2, a.rect.3),
+            (b.rect.0, b.rect.2, b.rect.3)
+        );
+        assert_eq!(
+            a.rect.1 - max,
+            b.rect.1,
             "the label {:?} lifts by the scroll",
-            a.0
+            a.word
         );
     }
     for (a, b) in labels0[content_labels_to..]
         .iter()
         .zip(labels1[content_labels_to..].iter())
     {
-        assert_eq!(a.0, b.0, "the footer labels keep their order");
-        assert_eq!(a.1, b.1, "the footer label {:?} pins under the scroll", a.0);
+        assert_eq!(a.word, b.word, "the footer labels keep their order");
+        assert_eq!(
+            a.rect, b.rect,
+            "the footer label {:?} pins under the scroll",
+            a.word
+        );
     }
 }
 
@@ -1829,12 +1843,12 @@ fn the_key_list_paints_one_row_per_live_bubble() {
     for (index, expected) in view.bubble_keys.iter().enumerate() {
         let word = format!("key-{}: {}", index + 1, expected.file_spelling());
         assert!(
-            labels.iter().any(|(w, _)| *w == word),
+            labels.iter().any(|l| l.word == word),
             "the {word} indicator rides the estate"
         );
     }
     assert!(
-        labels.iter().any(|(w, _)| *w == "list-bubble-keys: 4/50"),
+        labels.iter().any(|l| l.word == "list-bubble-keys: 4/50"),
         "the counter carries the owner's own word"
     );
     // An empty estate carries no rows (no bubbles, no indicators).
@@ -1842,11 +1856,11 @@ fn the_key_list_paints_one_row_per_live_bubble() {
     empty.bubble_keys = Vec::new();
     let (_, _, _, labels) = window_surface_centered(&empty, 1920, 1200);
     assert!(
-        labels.iter().all(|(w, _)| !w.starts_with("key-")),
+        labels.iter().all(|l| !l.word.starts_with("key-")),
         "no bubbles, no indicator rows"
     );
     assert!(
-        labels.iter().any(|(w, _)| *w == "list-bubble-keys: 0/50"),
+        labels.iter().any(|l| l.word == "list-bubble-keys: 0/50"),
         "the counter names the empty estate honestly"
     );
 }
@@ -1880,7 +1894,7 @@ fn the_edit_form_carries_its_fields_the_live_key_and_the_blink() {
         .expect("the key field carries its typed word");
     assert_eq!(key.action, SheetAction::FocusEditKey);
     assert!(
-        labels.iter().any(|(w, _)| *w == "current-key-use: d"),
+        labels.iter().any(|l| l.word == "current-key-use: d"),
         "the readonly indicator follows the typed number live — bubble 4 is 'd'"
     );
 
@@ -1897,7 +1911,7 @@ fn the_edit_form_carries_its_fields_the_live_key_and_the_blink() {
         "the key field's placeholder is v"
     );
     assert!(
-        labels.iter().any(|(w, _)| *w == "current-key-use: a"),
+        labels.iter().any(|l| l.word == "current-key-use: a"),
         "the indicator names the default bubble's key"
     );
 
@@ -1969,7 +1983,7 @@ fn the_steppers_dim_law_rides_the_rows() {
     empty.bubble_keys = Vec::new();
     let (_, _, _, labels) = window_surface_centered(&empty, 1920, 1200);
     assert!(
-        labels.iter().all(|(w, _)| !w.starts_with("key-")),
+        labels.iter().all(|l| !l.word.starts_with("key-")),
         "no bubbles, no indicator rows"
     );
 }
@@ -2255,5 +2269,52 @@ fn the_edit_form_constants_carry_the_owners_clocks() {
     assert_eq!(
         EDIT_NUMBER_CAP, 2,
         "two digits — the 50-bubble ceiling never needs a third"
+    );
+}
+
+#[test]
+fn the_znq_size_hierarchy_leads_with_the_titles() {
+    // night-cybergym-8, the owner's ask ("pastikan sesuaikan sizenya
+    // — jangan disama ratakan semua, bahaya bisa sulit dibaca"): the
+    // window's rows ride TWO tiers, never one flat size — the brand
+    // line and the section titles lead a tier above the body labels,
+    // and the body rides the cells' own scale (one glyph law for a
+    // row and its verb). The lead tier is 21 px of glyph (5x7 at
+    // scale 3), the body 14 px (scale 2) — the hierarchy the eye
+    // reads before it reads a word.
+    let (_, _, _, labels) = window_surface_centered(&window_view(), 1920, 1200);
+    let brand = labels
+        .iter()
+        .find(|l| l.word.starts_with("zenictra"))
+        .expect("the brand line");
+    let main = labels
+        .iter()
+        .find(|l| l.word == "MAIN")
+        .expect("the MAIN section title");
+    let advanced = labels
+        .iter()
+        .find(|l| l.word == "ADVANCED")
+        .expect("the ADVANCED section title");
+    let body = labels
+        .iter()
+        .find(|l| l.word.starts_with("session:"))
+        .expect("a body row");
+    assert!(
+        brand.scale > body.scale,
+        "the brand line leads the body ({} vs {})",
+        brand.scale,
+        body.scale
+    );
+    assert_eq!(brand.scale, main.scale, "the titles share the lead tier");
+    assert_eq!(main.scale, advanced.scale, "every section title leads");
+    assert_eq!(
+        body.scale,
+        ((SHEET_ROW_H - 8) / 7).max(1),
+        "the body rides the cells' own scale"
+    );
+    assert_eq!(
+        brand.scale,
+        ((SHEET_ROW_H - 8) / 7).max(1) + 1,
+        "one tier up"
     );
 }

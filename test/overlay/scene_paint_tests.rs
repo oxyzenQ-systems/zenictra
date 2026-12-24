@@ -493,7 +493,7 @@ fn the_seven_styles_paint_distinct_silhouettes() {
         // The whole-letter law: the letter's own cell, at the
         // shape's own scale, is exactly the ink that lands — a
         // silhouette that clips its glyph paints fewer.
-        let glyph = crate::overlay::font::glyph('a').expect("the letter");
+        let glyph = crate::overlay::font::znq_glyph('a').expect("the letter");
         let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
         let scale = i64::from(glyph_scale_for(shape, size));
         let expected = cells * scale * scale;
@@ -574,7 +574,7 @@ fn the_whole_letter_rides_every_shape_across_the_size_band() {
                 .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
                 .count();
             counts.push(painted);
-            let glyph = crate::overlay::font::glyph('a').expect("the letter");
+            let glyph = crate::overlay::font::znq_glyph('a').expect("the letter");
             let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
             let scale = i64::from(glyph_scale_for(shape, size));
             let expected = cells * scale * scale;
@@ -645,7 +645,7 @@ fn the_corner_inkers_ride_whole_on_every_shape() {
                     .flat_map(|py| (bx..bx + size).map(move |px| (py, px)))
                     .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
                     .count();
-                let glyph = crate::overlay::font::glyph(c).expect("the corner-inker");
+                let glyph = crate::overlay::font::znq_glyph(c).expect("the corner-inker");
                 let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
                 let scale = i64::from(glyph_scale_for(shape, size));
                 let expected = cells * scale * scale;
@@ -697,7 +697,7 @@ fn the_x_height_letter_rides_the_half_row_lift() {
             .0;
         let scale = glyph_scale_for(crate::settings::AdcStyle::Circle, size);
         let gy0 = (size - 7 * scale) / 2;
-        let glyph = crate::overlay::font::glyph(c).expect("the glyph");
+        let glyph = crate::overlay::font::znq_glyph(c).expect("the glyph");
         let first_row = glyph.iter().position(|row| *row != 0).expect("inked") as i32;
         let expected_top = by + gy0 + first_row * scale - i32::from(expect_lift) * (scale / 2);
         assert_eq!(
@@ -1310,12 +1310,12 @@ fn the_banner_brand_line_wears_the_krypton_title_face() {
     let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
     chrome.window_origin = (px, py);
     render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
-    let (word, rect) = &labels[0];
+    let (word, rect) = (&labels[0].word, labels[0].rect);
     assert!(
         word.starts_with('z'),
         "the banner's first line is the brand word"
     );
-    let (lx, ly, _lw, _lh) = *rect;
+    let (lx, ly, _lw, _lh) = rect;
     // The title rides scale pill_scale + 1 = 3: gy0 = (26 - 21)/2,
     // glyph row 2 (the z's top bar) spans ly + 2 + 6 .. ly + 2 + 9.
     // The classic z's row 2 is 0b11111; the KRYPTON cut chamfers
@@ -1488,4 +1488,40 @@ fn the_refused_field_blinks_its_own_color() {
             blink
         );
     }
+}
+
+#[test]
+#[ignore = "the local visual preview lane — renders the znQ estate to /tmp for the eye"]
+fn znq_visual_preview() {
+    // night-cybergym-8's local check: the znQ face across the whole
+    // estate (the bubbles' cut letters, the window's two-tier
+    // hierarchy, the strip) rendered to one PPM for the eye.
+    let (w, h) = (1280, 800);
+    let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+    let s = testkit::style();
+    let view = testkit::window_view();
+    let mut chrome = testkit::chrome_window(view.clone(), (w - 70, 20));
+    chrome.window_origin = (180, 60);
+    let bubbles = [
+        testkit::bubble(Key::Char('a'), 80, 700),
+        testkit::bubble(Key::Char('b'), 150, 700),
+        testkit::bubble(Key::Char('g'), 220, 700),
+        testkit::bubble(Key::Char('m'), 290, 700),
+        testkit::bubble(Key::Char('z'), 360, 700),
+        testkit::bubble(Key::Char('1'), 430, 700),
+        testkit::bubble(Key::Char('7'), 500, 700),
+        testkit::bubble(Key::Char('0'), 570, 700),
+    ];
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &chrome, &s);
+    // PPM (P6) out — the eye's own format.
+    let mut out = Vec::with_capacity((w * h * 3) as usize);
+    for px in &pixels {
+        out.push(((px >> 16) & 0xFF) as u8);
+        out.push(((px >> 8) & 0xFF) as u8);
+        out.push((px & 0xFF) as u8);
+    }
+    let path = "/tmp/znq_preview.ppm";
+    let mut ppm = format!("P6\n{w} {h}\n255\n").into_bytes();
+    ppm.extend_from_slice(&out);
+    std::fs::write(path, ppm).expect("the preview writes");
 }

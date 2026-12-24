@@ -323,7 +323,7 @@ fn paint_console(
                 let cell = (col / 6) as usize;
                 let symbol = ['[', 'Q', ']'][cell];
                 if within < font::GLYPH_W
-                    && let Some(glyph) = font::glyph(symbol)
+                    && let Some(glyph) = font::znq_glyph(symbol)
                 {
                     let row = glyph[((ly - gy0) / scale) as usize];
                     if row & (1 << (font::GLYPH_W - 1 - within)) != 0 {
@@ -339,10 +339,24 @@ fn paint_console(
     }
 }
 
-/// One label row of the window (night-masterzen-3): the word and
-/// its plain-text rect (the paint reads it; the hit-test never
-/// does).
-pub type WindowLabel = (String, (i32, i32, i32, i32));
+/// One label row of the window (night-masterzen-3; night-
+/// cybergym-8 carries the SCALE): the word, its plain-text rect
+/// (the paint reads it; the hit-test never does), and the paint
+/// scale — the znQ size hierarchy's own tier. The NAMED fields
+/// are the crate's own law (positional tuples breed transposition
+/// bugs; the label rows grew a third field).
+pub struct WindowLabel {
+    /// The row's word, verbatim.
+    pub word: String,
+    /// The row's rect (the paint reads it; the hit-test never does).
+    pub rect: (i32, i32, i32, i32),
+    /// The paint scale — the size tier the row rides: the brand
+    /// line and the section titles one notch above the body
+    /// (night-cybergym-8, the owner's ask: "jangan disama ratakan
+    /// semua" — one flat size is hard to read; a title leads, the
+    /// body names).
+    pub scale: i32,
+}
 
 /// The window's whole surface: the panel rect, the header's drag
 /// grip, the interactive cells, and the plain-text labels — the
@@ -382,16 +396,32 @@ pub fn window_surface(
     // The cell's width from its word — the pill's own law (the box
     // never drifts from the text it centers).
     let cell_w = |word: &str| (word.chars().count() as i32 * 6 - 1).max(1) * pill_scale + 16;
-    // The label's width from its word — the plain-text twin.
-    let label_w = |word: &str| word.chars().count() as i32 * pill_scale;
+    // The label's width from its word at the row's own scale — the
+    // plain-text twin, tier-aware since night-cybergym-8.
+    let label_w = |word: &str, scale: i32| word.chars().count() as i32 * 6 * scale;
+    // The znQ size hierarchy's tiers (night-cybergym-8, the
+    // owner's ask: "pastikan sesuaikan sizenya — jangan disama
+    // ratakan semua, bahaya bisa sulit dibaca"): the body rides
+    // pill_scale (the cells' own size, one glyph law for the row
+    // and its verb), and the TITLES ride one tier up — the brand
+    // line, the section markers — so the eye finds the group
+    // before it reads the row. A tier lower than the body would
+    // read as a whisper (5x7 at scale 1 is 7 px — unreadable);
+    // the hierarchy is two tiers, lead and body.
+    let title_scale = pill_scale + 1;
 
     // The lines of the panel: a label paints its plain text (the
-    // live value a row names), a row carries its interactive cells.
+    // live value a row names), a row carries its interactive cells,
+    // and a TITLE paints one tier up (night-cybergym-8, the znQ
+    // size hierarchy — the brand line and the section markers
+    // lead at their own size, the body rows name at theirs).
     enum Line {
         /// The header's drag grip (the owner's "----------" strip:
         /// the whole row is the handle that moves the window).
         Grip,
         Label(String),
+        /// A titled row — the size tier above the body labels.
+        Title(String),
         Row(Vec<SheetCell>),
     }
     let cell = |word: &str, action: SheetAction| SheetCell {
@@ -412,15 +442,17 @@ pub fn window_surface(
         .unwrap_or_else(|| "live".to_string());
 
     let mut lines: Vec<Line> = Vec::new();
-    // The banner (night-cybergym-3, the owner's exact lines — the
-    // same three the terminal's `zenictra on` prints; the
+    // The banner trio (night-cybergym-3, the owner's exact lines —
+    // the same three the terminal's `zenictra on` prints; the
     // copyright's lowercase spelling is the owner's
     // night-cybergym-7 sketch, verbatim): the product line, the
     // copyright, the rule of 42 dashes. Above it all stands the
     // GRIP row (the drag handle — the owner's strip: press it
-    // anywhere to move the window).
+    // anywhere to move the window). The product line rides the
+    // TITLE tier (night-cybergym-8, the znQ size hierarchy — the
+    // brand leads the window at the title size).
     lines.push(Line::Grip);
-    lines.push(Line::Label("zenictra, A realtime setup.".to_string()));
+    lines.push(Line::Title("zenictra, A realtime setup.".to_string()));
     lines.push(Line::Label(
         "copyright (c) 2026 rezky_nightky (oxyzenQ)".to_string(),
     ));
@@ -429,7 +461,7 @@ pub fn window_surface(
     // ── MAIN (night-cybergym-7, the owner's total redesign: the
     // titled sections carry the single-dash rule between the
     // groups) ─────────────────────────────────────────────────
-    lines.push(Line::Label("MAIN".to_string()));
+    lines.push(Line::Title("MAIN".to_string()));
     lines.push(Line::Label("-".to_string()));
     // The owner's vertical order (night-cybergym-5, carried): the
     // save FIRST — the row the flow touches most — then the float
@@ -575,7 +607,7 @@ pub fn window_surface(
     ]));
 
     // ── ADVANCED ──────────────────────────────────────────────
-    lines.push(Line::Label("ADVANCED".to_string()));
+    lines.push(Line::Title("ADVANCED".to_string()));
     lines.push(Line::Label("-".to_string()));
     lines.push(Line::Label(format!("color: {}", view.color.to_hex())));
     // The saved swatches: the fill IS the color, the active one
@@ -684,7 +716,7 @@ pub fn window_surface(
     lines.push(Line::Label("-".to_string()));
 
     // ── PROGRAM ───────────────────────────────────────────────
-    lines.push(Line::Label("PROGRAM".to_string()));
+    lines.push(Line::Title("PROGRAM".to_string()));
     lines.push(Line::Label("-".to_string()));
     // The canvas row's label names the LIVE output (the machine's
     // own truth, read from the compositor — never a stored guess).
@@ -803,7 +835,7 @@ pub fn window_surface(
     let header_len = SHEET_HEADER_ROWS as usize;
     let footer_start = lines.len().saturating_sub(SHEET_FOOTER_ROWS as usize);
     let mut out: Vec<SheetCell> = Vec::new();
-    let mut labels: Vec<(String, (i32, i32, i32, i32))> = Vec::new();
+    let mut labels: Vec<WindowLabel> = Vec::new();
     let mut grip = (0, 0, 0, 0);
     let mut cy = y + SHEET_PAD;
     for (index, line) in lines.iter().enumerate() {
@@ -825,10 +857,18 @@ pub fn window_surface(
                 grip = (x + SHEET_PAD, cy, content_w, SHEET_ROW_H);
             }
             Line::Label(word) => {
-                labels.push((
-                    word.clone(),
-                    (x + SHEET_PAD, cy, label_w(word), SHEET_ROW_H),
-                ));
+                labels.push(WindowLabel {
+                    word: word.clone(),
+                    rect: (x + SHEET_PAD, cy, label_w(word, pill_scale), SHEET_ROW_H),
+                    scale: pill_scale,
+                });
+            }
+            Line::Title(word) => {
+                labels.push(WindowLabel {
+                    word: word.clone(),
+                    rect: (x + SHEET_PAD, cy, label_w(word, title_scale), SHEET_ROW_H),
+                    scale: title_scale,
+                });
             }
             Line::Row(cells) => {
                 let mut cx = x + SHEET_PAD;
@@ -899,7 +939,7 @@ pub fn window_scroll_max(view: &WindowView, width: i32, height: i32) -> i32 {
                 .iter()
                 .enumerate()
                 .filter(|(index, _)| *index < footer_labels_from)
-                .map(|(_, (_, rect))| *rect),
+                .map(|(_, label)| label.rect),
         )
         .map(|rect| rect.1 + rect.3)
         .max()
@@ -1099,7 +1139,7 @@ fn paint_word_box_clipped(
                 let cell = (col / 6) as usize;
                 if within < font::GLYPH_W
                     && let Some(ch) = word.chars().nth(cell)
-                    && let Some(glyph) = font::glyph(ch)
+                    && let Some(glyph) = font::znq_glyph(ch)
                     && (glyph[((ly - gy0) / scale) as usize] & (1 << (font::GLYPH_W - 1 - within)))
                         != 0
                 {
@@ -1140,14 +1180,18 @@ fn paint_word(
         scale,
         alpha,
         clip,
-        font::glyph,
+        // night-cybergym-8, the znQ face: the overlay's whole text
+        // estate rides oxyzenQ-systems znQ — the local
+        // Monaspace-Krypton-inspired face; there is no second
+        // table to choose anymore, the parameter stays because the
+        // arrows and any future face keep their own lane.
+        font::znq_glyph,
     );
 }
 
 /// The face-lawed twin (night-cybergym-4): the same word craft
-/// with the CALLER's glyph table — the banner's brand line rides
-/// the KRYPTON title face, everything else the classic table. One
-/// geometry law, two faces.
+/// with the CALLER's glyph table — a custom face keeps its own
+/// lane. One geometry law, any face.
 #[allow(clippy::too_many_arguments)]
 fn paint_word_face(
     pixels: &mut [u32],
@@ -1323,6 +1367,11 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
     // panel's scrim (a touch dimmer than the cells — the labels
     // name, the cells act). The BANNER trio rides the header (never
     // clipped); the content labels ride the viewport's clip.
+    // night-cybergym-8, the znQ size hierarchy: every label paints
+    // at the scale its row carries — the brand line and the section
+    // titles lead a tier above the body, one paint law for both
+    // (the old index-0 special case died with the carried scale:
+    // the face is ONE face now, only the size differs).
     let header_labels = SHEET_HEADER_ROWS as usize - 1; // the grip is not a label
     // The footer's own labels (night-cybergym-7): the LAST
     // SHEET_FOOTER_LABELS labels — the dash rule and the version
@@ -1332,42 +1381,22 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
     // the whole deep estate under the rim (the leak the scrolled-
     // content pin caught in the first draft).
     let footer_labels_from = labels.len().saturating_sub(SHEET_FOOTER_LABELS);
-    for (index, (word, rect)) in labels.iter().enumerate() {
+    for (index, label) in labels.iter().enumerate() {
         let clip = if index < header_labels || index >= footer_labels_from {
             None
         } else {
             Some(viewport)
         };
-        // The BRAND line (index 0 — "zenictra, A realtime setup.")
-        // rides the KRYPTON title face (night-cybergym-4, the
-        // oxyzenQ-systems brand face): the crystal-cut glyphs, the
-        // banner's own signature, everything else the classic
-        // table. The scale rides a notch higher than the body —
-        // the brand line leads the window at its own size.
-        if index == 0 {
-            paint_word_face(
-                pixels,
-                width,
-                height,
-                *rect,
-                word,
-                pill_scale + 1,
-                style.opacity * 0.85,
-                clip,
-                font::title_glyph,
-            );
-        } else {
-            paint_word(
-                pixels,
-                width,
-                height,
-                *rect,
-                word,
-                pill_scale,
-                style.opacity * 0.85,
-                clip,
-            );
-        }
+        paint_word(
+            pixels,
+            width,
+            height,
+            label.rect,
+            &label.word,
+            label.scale,
+            style.opacity * 0.85,
+            clip,
+        );
     }
     for (index, cell) in cells.iter().enumerate() {
         // night-cybergym-4, the SOLID law (the owner's report:
@@ -1915,7 +1944,7 @@ fn paint_bubble(
         Some(kind) => Some(font::arrow_glyph(kind)),
         None => match bubble.key {
             crate::keys::Key::Arrow(arrow) => Some(font::arrow_glyph(arrow_kind_of(arrow))),
-            crate::keys::Key::Char(c) => font::glyph(c),
+            crate::keys::Key::Char(c) => font::znq_glyph(c),
         },
     };
     // The optical centering (night-cybergym-6, KRYPTON DEEP — the
