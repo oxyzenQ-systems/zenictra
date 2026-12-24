@@ -113,11 +113,21 @@ jobs:
   miri:
     name: ${{ matrix.leg.title }}
     runs-on: ubuntu-24.04
-    # The compactness law's runaway cap: 10 minutes against a
-    # ~4-minute expected shape (see the header). A healthy family
-    # never touches it; a burden test that slipped the admission law
-    # dies here, loudly, with its log uploaded.
-    timeout-minutes: 10
+    # The compactness law's runaway cap. The original shape: 10
+    # minutes against a ~4-minute family. The family grew with the
+    # estate (night-cybergym-11's own additions beside the
+    # pre-existing window paint pins) and the fleet's loaded days
+    # run the interpreter ~40 percent slower than its calm ones —
+    # the same envelope the latency battery's write row names. The
+    # MEASURED shapes (night-cybergym-11's CI round): the green
+    # scene lane 7m16s on a calm day, 10m15s twice on a loaded one
+    # (killed mid-family, 109 tests ok); the paint lane 6m54s
+    # after its canvas-law round. The cap grows to 16 minutes —
+    # the same ~4-minute runaway margin the original carried, now
+    # measured against the loaded-day shape, not the calm one. A
+    # burden test that slipped the admission law still dies here,
+    # loudly, with its log uploaded.
+    timeout-minutes: 16
     strategy:
       # Every family's verdict stands on its own: one red family
       # must not cancel the others' evidence.

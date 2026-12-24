@@ -274,6 +274,18 @@ locally under the interpreter:
    by the sequence test, and every native lane runs the paint.
    The honest gap, named: the walk's step arithmetic and pixel
    indexing ride the native lanes only.
+4. **The scene lane's cap re-measured** — the paint lane verified
+   green on CI (6m54s, the canvas round holding), but the SCENE
+   lane hit the 10-minute cap twice at 10m15s, killed mid-family
+   with 109 tests ok: the family grew legitimately (this night's
+   own additions beside the pre-existing window paint pins) and
+   the fleet's loaded days run the interpreter ~40 percent
+   slower than its calm ones — the same envelope the latency
+   battery's write row was naming the same hours. The cap grew
+   10 -> 16 minutes, the same ~4-minute runaway margin the
+   original carried, now measured against the loaded-day shape
+   (the green calm-day shape was 7m16s; the runaway law's teeth
+   — a burden test dying loudly — keep their bite).
 
 ## What this night deliberately did not do
 
