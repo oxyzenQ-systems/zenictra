@@ -1313,7 +1313,7 @@ pub fn window_viewport(panel: (i32, i32, i32, i32)) -> (i32, i32) {
         // gap, wider than the content's 5 px seams. The 4 px bar
         // rides the band's top; the rest is clean air above the
         // close button — the owner's ask, "diatas button close kasih
-        // gap bro biar ngak collison sama border line": the old 5 px
+        // gap bro biar ngak collision sama border line": the old 5 px
         // seam left ONE pixel between the bar's bottom edge and the
         // close row's top, the eye read it as a collision.
         y + h - SHEET_PAD - footer_h - SHEET_FOOTER_GAP,
@@ -2966,7 +2966,7 @@ pub const SHEET_FOOTER_CELLS: usize = 2;
 pub const SHEET_FOOTER_LABELS: usize = 1;
 /// The band between the viewport's floor and the footer's top, px
 /// (night-cybergym-10, the owner's ask: "diatas button close kasih
-/// gap bro biar ngak collison sama border line"). The night-cybergym-9
+/// gap bro biar ngak collision sama border line"). The night-cybergym-9
 /// floor line (the smooth 4 px border bar) rides the band's TOP;
 /// the rest is clean air — the close button never touches the
 /// border line. Wider than the content's own [`SHEET_GAP`] seams:

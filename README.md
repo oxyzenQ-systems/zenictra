@@ -528,7 +528,7 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   below the copyright, the viewport's FLOOR LINE closing the
   estate above the close button across the footer's own 10 px
   gap (night-cybergym-10, the owner's ask: "diatas button close
-  kasih gap bro biar ngak collison sama border line" — the 4 px
+  kasih gap bro biar ngak collision sama border line" — the 4 px
   bar rides the band's top and clean air stands between it and
   the close row, the old 5 px seam left ONE pixel, the eye read
   a collision), "dan bawahnya juga diatas

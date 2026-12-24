@@ -2813,7 +2813,7 @@ net, one verbose upgrade — the full record in
 - **The close gap:** the viewport's floor band rides its own
   10 px constant — `SHEET_FOOTER_GAP` — instead of the content
   seams' 5 px (the owner's ask, "diatas button close kasih gap bro
-  biar ngak collison sama border line"): the night-cybergym-9
+  biar ngak collision sama border line"): the night-cybergym-9
   floor line keeps the band's top and 6 px of clean air stand
   between the border line and the close row (the old seam left ONE
   pixel — the eye read a collision). `SHEET_PANEL_MIN_H` -> 300.

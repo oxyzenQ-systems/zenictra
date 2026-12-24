@@ -16,7 +16,7 @@ untouched.
    "ada stale '-' di bawah button turn-off-zenictra".
 2. **The close gap** — clean air between the viewport's floor line
    and the close row: "dan diatas button close kasih gap bro biar
-   ngak collison sama border line".
+   ngak collision sama border line".
 3. **The cursor bug (danger critical)** — after an edit session the
    physical cursor reached nothing while the bubbles still
    answered: "danger critical gue nemu bug setelah edit misal add
