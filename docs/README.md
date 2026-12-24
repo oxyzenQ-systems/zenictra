@@ -60,6 +60,14 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-cybergym-7.md](audit-night-cybergym-7.md)
+  — the zyntralium theme port (five distinct seats landed, seven
+  twins measured home with the numbers) and the set-master
+  window's total redesign (the titled sections, the key list, the
+  edit form with the confirm button — the 3-second settle
+  retired — the scroll indicator, the deep-grey header, the
+  dynamic version row), verified the audit's own way and read by
+  the vision model at the pixel level. Before it:
   [audit-night-cybergym-6.md](audit-night-cybergym-6.md)
   — the pre-LTS visual estate audit: the render-harness method
   (the real paint paths dumped to pixels and measured), the two

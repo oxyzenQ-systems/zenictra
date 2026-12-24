@@ -447,20 +447,34 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   whatever the estate grows to), the height riding the owner's
   HEIGHT-ONLY RESIZE (night-cybergym-5: drag the grey bar in the
   bottom edge, the bottom edge following the finger inside a
-  240..=900 band, the width never moving) — with the TWO-Q header
+  326..=900 band — night-cybergym-7 recomputed the floor for the
+  widened footer — the width never moving) — with the TWO-Q header
   (night-cybergym-5, the owner's revision: the dashes retired, a
-  `Q` glyph at each corner of the grey grip strip, the whole row
-  still the drag handle) and the banner (the brand line wearing
-  the KRYPTON title face, the oxyzenQ-systems crystal-cut glyphs,
-  one scale above the body) pinned at the top, `close` /
-  `turn-off-zenictra` pinned at the bottom, and the sections
-  SCROLLING between them (the wheel, or a press-drag on the
-  panel's body — the touch-scroll law, the content clamped to its
-  own height, every content change re-measured; an unmoved body
+  `Q` glyph at each corner of the grip strip, the whole row
+  still the drag handle; night-cybergym-7 dims the strip to the
+  header band's own deep grey — #4C walked from the rim's #80,
+  40% toward black, the solid law holding) and the banner (the
+  brand line wearing the KRYPTON title face, the oxyzenQ-systems
+  crystal-cut glyphs, one scale above the body) pinned at the
+  top, `close` / `turn-off-zenictra` pinned at the bottom —
+  beside the dash rule and the VERSION row (night-cybergym-7,
+  the owner's ask: `v` + the package's own version, cut from
+  the manifest at compile time, never a hand-stale copy) — and
+  the sections SCROLLING between them (the wheel, or a
+  press-drag on the panel's body — the touch-scroll law, the
+  content clamped to its own height, every content change
+  re-measured; night-cybergym-7 adds the owner's scroll
+  indicator: a dashed line riding the right border's inside
+  edge — the dashes language the rule under the banner speaks,
+  stood upright — its thumb the viewport's own share of the
+  content at the scroll's own place, nothing painting while the
+  content fits; an unmoved body
   press or a click outside is SWALLOWED — night-cybergym-5, the
   only-button law: the window resolves on its own verbs alone,
   never on a stray click):
-`ain]` — `save-setup` FIRST (night-cybergym-5, the owner's
+  `MAIN` (night-cybergym-7, the owner's redesign: the titled
+  sections carrying the single-dash rule between the groups) —
+  `save-setup` FIRST (night-cybergym-5, the owner's
   vertical order — the settle row at the estate's head: settle the
   edit mode, write the whole layout and the settings at once),
   `setup-float-position` on its own row beneath it (the ONE door
@@ -468,22 +482,33 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   only, the keyboard silent, a game key pressed mid-drag can never
   rebind a bubble; the desktop cadence — the three-right-press
   gesture — keeps the classic FULL mode, both powers), the
-  bubble-keys counter (`bubble-keys: 6/50`), the EDIT-KEY ROWS
-  (night-cybergym-5, the owner's redesign: one row per live
-  bubble, `edit-key-1: a` ... `edit-key-6: =` — click a row to
-  ARM it, then type: letters build a word and wait out the
-  3-second confirm (`left` binds the left-arrow button, never
-  mistaken for the free key `l` mid-word), a digit, a symbol, or
-  an arrow key settles on the press, a free domain key rebinds the
-  row's bubble LIVE (the icon and the function following), and an
-  invalid or taken key refuses BOTH ways — the terminal's verbose
-  line AND the row blinking solid red until a correct input
-  lands), the bubble-count steppers (`add-bubble+` /
+  key-list counter (`list-bubble-keys: 6/50`), the KEY LIST
+  (`key-1: a` ... `key-6: =` — one indicator row per live
+  bubble, the arrows by their words; indicators, never buttons),
+  and the EDIT FORM (night-cybergym-7, the owner's redesign —
+  the 3-second settle lane retired whole): the section title
+  `edit-bubble-bellow`, the number field `bubble-to-edit-no`
+  (click it to focus, the typed digits landing live), the
+  readonly indicator `current-key-use` (following the typed
+  number realtime — bubble 4's own key the moment `4` is typed),
+  the key field `change-key-to` (letters build a word — `left`
+  binds the left-arrow button, never mistaken for the free key
+  `l` mid-word; a digit, a symbol, or an arrow key IS the word,
+  replacing whatever stood), and the `confirm` button — the
+  judge runs on the CLICK, realtime, no delay to wait out: a
+  free domain key rebinds the numbered bubble LIVE (the icon and
+  the function following), the target's own key is the clean
+  no-op, and a wrong answer refuses in the owner's two colors —
+  an invalid input blinks the field solid RED, a taken key
+  (the collision) blinks it YELLOW, the blip standing until a
+  correct confirm resolves it — the terminal's verbose line
+  printing the same words beside), the bubble-count steppers
+  (`add-bubble+` /
   `del-bubble-`, the label naming the live count over the 50-key
   law), and the session rows (the named pills, the active one
   wearing `[active]`, a click loads; `add-session` types a name,
   `del-session` frees the active one);
-  `[advanced]` — the color row (the saved swatches, the active one
+  `ADVANCED` — the color row (the saved swatches, the active one
   carrying the mark, `type` opens the on-screen hex strip, a wrong
   format like `#ffff` refuses with the indicator on the input
   field, "wrong format colors", never a crash; `remove-colors` frees
@@ -501,7 +526,7 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   use, the whole mechanism measured and FAQ'd in
   [docs/ENGINE.md](docs/ENGINE.md)), and the theme row (night-masterzen-4, the owner's ask:
   "total ultimate focus for theme style floating window control
-  center") — six whole-look presets, one click each, the gradient
+  center") — eleven whole-look presets, one click each, the gradient
   PAIR every bubble and the console paint applying REALTIME and
   persisting in `zenictra.toml`: `spaceship` (the owner's own idea —
   deck steel #8fa9c9 fading into hull black #141a22, the
@@ -537,7 +562,7 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   control center is netral, no color conflicts behind the rows — a
   compositor blur is not a thing a shm renderer can buy honestly,
   so the solid is the law);
-  `[program]` — the canvas rows (`canvas-screen:` names the
+  `PROGRAM` — the canvas rows (`canvas-screen:` names the
   LIVE output — the machine's own truth, read from the compositor,
   never a stored guess; the preset pills with `[active]` on the
   active one. night-cybergym-4's adaptive law: the `add-custom` /

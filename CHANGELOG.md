@@ -2796,6 +2796,63 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-7 (2026-12-24) — the zyntralium theme port, the set-master window's total redesign
+
+Two lanes in one night, both honest to the standing rules:
+
+- **The zyntralium theme port (the owner's ask: "taruh ke
+  zenictra"):** five distinct seats landed — forest (#7CB342 into
+  #1F2C11), carbon (#D6D6D6 into #0A0A0A, the mono seat the
+  estate never had), atomic (#FF6D00 into #321C0B), cafe (#C68B59
+  into #2B2017), depth-sea (#1FBFAD into #112C29) — every pair
+  measured against the dark-end law before landing (ends 4-13%
+  lightness, white-ink 14.7-19.8:1, the settings tests pinning
+  all eleven). Seven zyntralium palettes measured as twins of
+  seats the estate already holds (netrunner IS neon-purple's
+  brand; night_cyber/spaceflight the cyan; server/moonlight the
+  steel; hacker the green; curiosity the violet — the table with
+  every gap lives in the audit record) and stayed home rather
+  than break the confusion-pair law cybergym-6 just earned.
+- **The set-master window's total redesign (the owner's sketch,
+  verbatim):** the titled sections (MAIN / ADVANCED / PROGRAM,
+  the single-dash rules between the groups; the copyright in the
+  sketch's own lowercase), the key list (one indicator row per
+  live bubble under the renamed `list-bubble-keys: N/50`
+  counter), and the EDIT FORM — `bubble-to-edit-no` (click to
+  focus, digits live), the readonly `current-key-use` (following
+  the typed number realtime), `change-key-to` (the word law
+  carried), and `confirm` — the judge on the CLICK, the 3-second
+  settle lane retired whole. The verdicts wear the owner's two
+  colors: RED the invalid input, YELLOW the taken key, the
+  target's own key the clean no-op, the blip standing until a
+  correct confirm resolves it (the pure judge pinned across
+  every verdict).
+- **The chrome asks:** the scroll indicator — a dashed line at
+  the right border, the dashes language the rule under the
+  banner speaks, stood upright, its thumb the viewport's share of
+  the content at the scroll's own place (pinned: a share never
+  the whole track, riding lower at the ceiling); the header
+  band's deep grey (#4C walked from the rim's #80, the solid law
+  holding); the dynamic version row (`v` + the package's own
+  version at compile time — never a hand-stale copy), pinned in
+  the widened footer (the panel's MIN height recomputed,
+  240 -> 326).
+- **Verified the audit's own way:** 313 tests green (the judge's
+  every verdict, the form's live buffers, the two-color blips,
+  the version following the package, the eleven-theme row, the
+  scroll indicator's paint); the temporary render harness (never
+  committed) + the vision model's read — the header reads darker
+  than the rim, the form's rows read exactly, the eleven theme
+  pills read by name, v1.1.0-alpha.1 reads, the scrollbar reads
+  as a scroll indicator that moves, the red/yellow blips read,
+  the pinned footer reads over the scrolled content, and
+  (oxyzenQ)'s Q still reads as Q with its tail breaking out. The
+  pressed-sink pin caught its own vacuous-green trap in the first
+  draft and now asserts against real ink, scrolled into view.
+  The live compositor run stays the owner's final eye.
+
+The audit record is docs/audit-night-cybergym-7.md.
+
 ### night-cybergym-6, the visual estate audit (2026-12-24) — the pre-LTS look measured, one blind pin repaired, the orion's letter made whole, and two designs priced for the owner
 
 The owner's ask — a total super-deep audit of the UX/UI estate
