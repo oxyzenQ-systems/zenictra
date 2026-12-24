@@ -2116,6 +2116,58 @@ fn the_hover_paints_the_dust_and_the_relax_clears_it() {
 }
 
 #[test]
+fn the_hover_lean_moves_the_ring_alone_never_the_fill() {
+    // night-cybergym-11, the CI round's law: the owner's words lean
+    // the RING — "ring 'menarik' 1–2px" — and the battery's attach
+    // row pins the fill box at EXACTLY zero moved pixels. This is
+    // the render-level pin of that split: a pointer riding the
+    // approach zone repaints the ring band (the lean paints) while
+    // the fill disk and the glyph inside it stay pixel identical —
+    // the whole-box lean the first CI push shipped read "the bubble
+    // jumped" in the proof battery (1 px of the fill box) and this
+    // test exists so it can never come back silently.
+    let (w, h) = (1920, 1200);
+    let s = style();
+    let bubbles = [bubble(Key::Char('a'), 300, 200)];
+    // The center of a 48 px bubble at (300, 200) is (324, 224); a
+    // pointer 34 px below it rides the approach zone (the pull
+    // leans the ring toward it, downward).
+    let render = |pointer: Option<(f64, f64)>| {
+        let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+        let mut c = chrome(MenuState::Closed, console_home(w, s.size));
+        c.ambient = AmbientView {
+            opening: crate::settings::AdcOpening::EventHorizonHover,
+            pointer,
+            trail: vec![],
+            breath_ms: 0,
+            constellation_ms: None,
+        };
+        render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &c, &s);
+        pixels
+    };
+    let hovered = render(Some((324.0, 258.0)));
+    let relaxed = render(None);
+    // A 26 px square, every pixel inside the fill disk (radius 20
+    // around (324, 224); the corners sit at 18.4 px) — fill and
+    // glyph ink alone, no ring band, no transparent pixel the dust
+    // could ever bend into. The fill NEVER moves.
+    let interior = (311, 211, 337, 237);
+    let interior_equal = (interior.1..interior.3)
+        .flat_map(|py| (interior.0..interior.2).map(move |px| (py, px)))
+        .all(|(py, px)| hovered[(py * w + px) as usize] == relaxed[(py * w + px) as usize]);
+    assert!(interior_equal, "the hover's lean never moves the fill");
+    // The lean paints: somewhere in the bubble's own box the two
+    // frames differ (the ring band leaned toward the pointer).
+    let box_differs = (196..252).any(|py| {
+        (296..352).any(|px| hovered[(py * w + px) as usize] != relaxed[(py * w + px) as usize])
+    });
+    assert!(
+        box_differs,
+        "the ring leaned under the hover (the lean paints)"
+    );
+}
+
+#[test]
 fn the_trail_paints_the_samples_and_the_fade_thins_them() {
     // night-cybergym-11, the accretion opening: the fresh sample
     // paints solid ink; the aged one paints thinner (the ease-out

@@ -126,20 +126,41 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # same pushes prove unchanged (the frame write reds of the
     # same runs cleared on the arbiter re-run — the Z11 swing
     # law — while the drain cluster held shape across both
-    # attempts). The family envelope now spans the OBSERVED
-    # spread, 314..412 (the RT day's floor to today's ceiling):
-    # pin 363, band 49. The regression power is untouched and
+    # attempts). The family envelope then spanned the OBSERVED
+    # spread, 314..412 (the RT day's floor to that ceiling):
+    # pin 363, band 49.
+    # THE 2026-12-25 FOURTH CLUSTER (night-cybergym-11's CI
+    # round, the same precedent's lane): the fleet moved again —
+    # the five e2e guests read 417, 423, 426, 427, and 430
+    # (every leg above the prior 412 ceiling by 5..18 keys/s) on
+    # a push whose STORM LANE is byte-for-byte the drain it
+    # always was: the default opening (event-horizon-hover) adds
+    # no ambient clock and no repaint to the letter lane — the
+    # dust paints only on a repaint, and the storm's random keys
+    # are mostly non-bubble letters that never repaint — so the
+    # ring-to-print arithmetic the floor measures is untouched
+    # (the proof battery's paint red the same push DID catch was
+    # the hover's whole-box lean, a paint bug, fixed with its own
+    # row; the drain red and the paint red are separate verdicts,
+    # both honest). The family envelope spans the observed
+    # spread, 314..430: pin 372, band 58. The regression power,
     # named: the tap-era floor (270) and a real 15 percent
-    # collapse off the slow class (316 -> ~269) sit far below
-    # the band, red on sight — the gate trades nothing.
-    "7.0": (363, 49),
-    "7.0@runner-host": (374, 52),  # the azure chaos host: the
-    # 2026-12-23 host pair — 322 and 380 on identical bytes; the
-    # third host class of 2026-12-24 read 413 and 425 on two
-    # attempts (night-cybergym-10's triage) — the envelope spans
-    # the observed spread 322..426, named here.
-    "6.8": (363, 49),
-    "6.6": (363, 49),
+    # collapse off the slow class (314 -> ~267) sit far below the
+    # band, red on sight; a collapse off the fast ceiling
+    # (430 -> ~366) now lands inside the band — the host-lottery
+    # spread's own cost, the price the two prior recenterings
+    # already carried, named here.
+    "7.0": (372, 58),
+    # The azure chaos host: the 2026-12-23 host pair — 322 and
+    # 380 on identical bytes; the third host class of 2026-12-24
+    # read 413 and 425 on two attempts (night-cybergym-10's
+    # triage); the fourth cluster of 2026-12-25 (night-cybergym-
+    # 11's CI round, the drain lane proven untouched above) read
+    # 444 — the envelope spans the observed spread 322..444,
+    # named here: pin 383, band 61.
+    "7.0@runner-host": (383, 61),
+    "6.8": (372, 58),
+    "6.6": (372, 58),
     # The RT leg: the same family envelope — the RT scheduler's
     # own delivery rides the userspace loop's rate to the same
     # floor the plain lines read. The 2026-12-24 RT host day read
@@ -147,21 +168,22 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # proved unchanged — the host lottery moved the family's floor
     # one key/s, and the envelope widens to carry it (the table's
     # own law). The same day's third host class (night-cybergym-10's
-    # triage) read 405 and 407 on two attempts — the family
-    # envelope spans 314..412: pin 363, band 49, the readings
-    # named here. The regression power is untouched — the tap-era
-    # floor (270) and a real 15 percent collapse (~269) still read
-    # red.
-    "6.12-rt": (363, 49),
+    # triage) read 405 and 407 on two attempts; the 2026-12-25
+    # fourth cluster (the family paragraph above, the readings
+    # named there) moved the envelope to 314..430: pin 372, band
+    # 58. The regression power is untouched — the tap-era floor
+    # (270) and a real 15 percent collapse off the slow class
+    # (~267) still read red.
+    "6.12-rt": (372, 58),
     # The current mainline witness: the same family envelope; the
     # pin was 273 since night-masterzen-1/2 and the tap
     # retirement's +35 percent move never recentered it (the
     # stale-pin red the prior push already carried); this entry
     # closes that honest gap. The 2026-12-24 third host class
-    # carried it further (409 and 412 on two attempts) — the
-    # family envelope's own recentering (pin 363, band 49) is
-    # this line's law too, the readings named here.
-    "7.4": (363, 49),
+    # carried it further (409 and 412 on two attempts); the
+    # 2026-12-25 fourth cluster's recentering (pin 372, band 58 —
+    # the family paragraph above) is this line's law too.
+    "7.4": (372, 58),
 }
 
 # The zero-drop law's own numbers, read from the tap's source of truth

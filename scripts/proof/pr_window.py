@@ -121,6 +121,19 @@ A_REGION = (280, 380, 380, 480)
 # 20..24 px from it — (324, 446) is 22 px below the center, inside
 # the band the play mode makes interactive (the ring gesture's lane).
 RING_CLICK_PX = (324, 446)
+# The scene rows' cursor park (night-cybergym-11, the CI round):
+# the ambient openings paint beside the pointer — the event-
+# horizon hover bends the lensing dust toward the approached ring
+# and leans that ring toward the pointer — so a frame shot with
+# the cursor standing on a gesture ring carries paint the base
+# frame (cursor wherever the bind left it) does not. The mode
+# flip's row measures the MODE's own paint — the flip repaints,
+# the restore exact — so the cursor parks at ONE neutral station,
+# far from every ring's approach zone (the 'a' ring at (324, 424)
+# and the 'q' ring at (724, 324), both hundreds of px away),
+# before every compared frame. pr_edit's own CURSOR_PARK law,
+# carried to this battery.
+CURSOR_PARK = (1000, 660)
 REGION_CHANGED_MIN = 300      # px that must differ when the scene answers
 REGION_QUIET_MAX = 250        # px that may differ when it must not
 LETTER_LATENCY_MAX_S = 0.200  # the generous CI bound (path is sub-ms)
@@ -589,6 +602,12 @@ def _scene_rows(
 
         # Baseline: the player is live in play mode — the configured
         # bubbles sit at their proof coordinates, no key has arrived.
+        # The cursor parks first (the CI round's law above): every
+        # compared frame below carries the pointer at the same
+        # neutral station, so the ambient's proximity paint and the
+        # compositor's own cursor sprite cancel in every diff.
+        pointer.move(*CURSOR_PARK)
+        time.sleep(SETTLE_S)
         if not _grim_retry(handover_user, runtime_dir, display, shot_base):
             ledger.fail_row(
                 "the scene renders — pixel facts",
@@ -673,6 +692,8 @@ def _scene_rows(
                 "the [set] marker never arrived on the gesture lane",
             )
             return
+        pointer.move(*CURSOR_PARK)
+        time.sleep(SETTLE_S)
         if not _grim(handover_user, runtime_dir, display, shot_edit):
             ledger.fail_row(
                 "the ring gesture flips the edit mode", "grim failed on the edit shot"
@@ -684,6 +705,8 @@ def _scene_rows(
                 "the [play] marker never arrived on the gesture lane",
             )
             return
+        pointer.move(*CURSOR_PARK)
+        time.sleep(SETTLE_S)
         if not _grim(handover_user, runtime_dir, display, shot_play2):
             ledger.fail_row(
                 "the ring gesture flips the edit mode", "grim failed on the play shot"

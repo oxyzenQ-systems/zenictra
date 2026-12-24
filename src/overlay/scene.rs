@@ -635,6 +635,7 @@ pub fn render_scene(
                         selected,
                         style,
                         Some(birth_warp(width, height, bubble, style.size, travel, alpha)),
+                        (0.0, 0.0),
                         0.0,
                     );
                 }
@@ -662,30 +663,40 @@ pub fn render_scene(
     }
     for (index, bubble) in bubbles.iter().enumerate() {
         // The hover's ring pull: the approached ring leans toward
-        // the pointer (at most 2 px, eased) — a paint offset the
-        // hit-test never reads. The breath: the ring's own wave at
-        // its phase. Every other opening paints the plain world.
-        let (warp, breath) = match chrome.ambient.opening {
+        // the pointer (at most 2 px, eased) — the RING's own SDF
+        // alone, the fill and the glyph never moving (the CI
+        // round's law: the owner's words lean the ring, "ring
+        // 'menarik' 1–2px", and the battery's attach row pins the
+        // fill at exactly zero). The breath: the ring's own wave
+        // at its phase. Every other opening paints the plain world.
+        let (warp, ring_pull, breath) = match chrome.ambient.opening {
             crate::settings::AdcOpening::EventHorizonHover => (
-                chrome.ambient.pointer.map(|pointer| {
-                    let (dx, dy) = hover_pull(
-                        pointer,
-                        (
-                            f64::from(bubble.x + style.size / 2),
-                            f64::from(bubble.y + style.size / 2),
-                        ),
-                    );
-                    (dx.round() as i32, dy.round() as i32, 1.0)
-                }),
+                None,
+                chrome
+                    .ambient
+                    .pointer
+                    .map(|pointer| {
+                        hover_pull(
+                            pointer,
+                            (
+                                f64::from(bubble.x + style.size / 2),
+                                f64::from(bubble.y + style.size / 2),
+                            ),
+                        )
+                    })
+                    .unwrap_or((0.0, 0.0)),
                 0.0,
             ),
-            crate::settings::AdcOpening::ZenithBreath => {
-                (None, breath_wave(chrome.ambient.breath_ms, index))
-            }
-            _ => (None, 0.0),
+            crate::settings::AdcOpening::ZenithBreath => (
+                None,
+                (0.0, 0.0),
+                breath_wave(chrome.ambient.breath_ms, index),
+            ),
+            _ => (None, (0.0, 0.0), 0.0),
         };
         paint_bubble(
-            pixels, width, height, bubble, pressed, grabbed, selected, style, warp, breath,
+            pixels, width, height, bubble, pressed, grabbed, selected, style, warp, ring_pull,
+            breath,
         );
     }
     if chrome.ambient.opening == crate::settings::AdcOpening::AccretionTrail {
@@ -2779,6 +2790,7 @@ fn paint_bubble(
     selected: Option<crate::keys::Key>,
     style: &SceneStyle,
     warp: Option<(i32, i32, f64)>,
+    ring_pull: (f64, f64),
     breath: f64,
 ) {
     let size = style.size;
@@ -2787,6 +2799,20 @@ fn paint_bubble(
     // fade-in (the home box's geometry is the only truth the
     // interaction lanes ever read).
     let (warp_dx, warp_dy, warp_alpha) = warp.unwrap_or((0, 0, 1.0));
+    // The hover's ring pull (night-cybergym-11, the CI round's
+    // law): the owner's words lean the RING alone — "ring
+    // 'menarik' 1–2px" — so the ring's own SDF center rides the
+    // pull while the fill disk, the glyph, and every other pixel
+    // stay on the home geometry. The proof battery's attach row
+    // pins the exact law this keeps: the fill box is pixel
+    // identical before and after the press (the first CI round
+    // leaned the whole box and read "the bubble jumped" — the
+    // fill's 1 px move; the ring's own change the same row
+    // carries by design, "the ring turned white — carried").
+    // The lean flag: with no pull the second SDF below never
+    // computes — the standing estate's paint cost is unchanged.
+    let (pull_dx, pull_dy) = ring_pull;
+    let lean = pull_dx != 0.0 || pull_dy != 0.0;
     // The breath (night-cybergym-11, the zenith opening): the
     // ring's radius walks ±BREATH_AMPLITUDE_PX and its brightness
     // ±2 percent — a PAINT law (the hit box and the touch center
@@ -2881,16 +2907,24 @@ fn paint_bubble(
             // The shape engine: one SDF serves every style — inside
             // is the fill, the last ring_w is the ring, outside is
             // nothing (the buffer stays transparent — the scene
-            // never overwrites).
+            // never overwrites). The hover's pull splits the ring's
+            // SDF from the fill's: the leaned ring band paints above
+            // the home fill edge wherever they meet (the ring reads
+            // on top — the lean's own shape), the fill never moving.
             let d = shape_sdf(style.shape, dx, dy, radius);
-            let color = if d > 0.0 {
-                None
-            } else if d > -(ring_w + ring_grab_extra) {
-                Some(ring)
+            let d_ring = if lean {
+                shape_sdf(style.shape, dx - pull_dx, dy - pull_dy, radius)
             } else {
+                d
+            };
+            let color = if d_ring <= 0.0 && d_ring > -(ring_w + ring_grab_extra) {
+                Some(ring)
+            } else if d <= -(ring_w + ring_grab_extra) {
                 // The gradient: t walks 0.0 (top) .. 1.0 (bottom).
                 let t = (f64::from(ly) + 0.5) / f64::from(size);
                 Some(top.lerp(bottom, t))
+            } else {
+                None
             };
             let Some(mut color) = color else { continue };
             // The letter over the fill: the glyph box sits centered

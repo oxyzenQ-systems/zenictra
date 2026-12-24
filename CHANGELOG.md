@@ -2866,6 +2866,20 @@ own look lanes — the full record in
   that remain are the name law's own historical record, and the
   `[zxq]` file grammar is frozen by the seal's byte-compat law).
   Nothing to change; the LTS law's honest skip.
+- **The CI round (the push's own red, answered):** the first
+  push's Proof battery caught the hover's pull leaning the
+  WHOLE bubble box ("1 px of the fill box moved ... the bubble
+  jumped" — the attach row's law is EXACTLY zero) — the owner's
+  own words name the RING alone, and the fix leans the ring's
+  own SDF center only, the fill and the glyph never moving (a
+  render pin added so the whole-box lean can never return
+  silently); pr_window's mode-flip row gains the battery's own
+  cursor-park law (one neutral station before every compared
+  frame, the ambient's proximity paint cancelling in every
+  diff); and the storm pin's fourth host cluster (417..444, the
+  push's letter lane proven untouched) recentered the knee table
+  per its own law — the family envelope 314..430, the runner
+  host 322..444, the readings and the regression power named.
 
 ### night-cybergym-10 (2026-12-24) — the plain footer, the close gap, the region resync, the verbose banner
 
