@@ -1138,6 +1138,13 @@ def _spawn_player(led: Ledger, seat_env: list[str], binary: str,
         player.kill()
         player.wait(timeout=5)
         return None, reader
+    # night-cybergym-8: the black-hole birth's welcome is a bounded
+    # one-shot startup animation (~2-3 s of 30 fps frames); this
+    # lane's slices measure the QUIET player, so the window opens
+    # after the landing line — not through the animation's render
+    # bursts (the first CI run's write slices read the bursts' own
+    # noise: a 48 us median against the 28 us pin).
+    reader.birth_landed_seen.wait(12)
     return player, reader
 
 

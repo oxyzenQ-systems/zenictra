@@ -497,9 +497,24 @@ def main() -> int:
                  f"XDG_CONFIG_HOME={config_dir}",
                  f"WAYLAND_DISPLAY={display}",
                  args.binary, "on"],
-                stdout=subprocess.DEVNULL,
+                # night-cybergym-8: the stdout feeds the landing
+                # reader — the black-hole birth's welcome is a
+                # bounded one-shot startup, and the idle contract
+                # below measures the PARKED (landed, quiet) player.
+                stdout=subprocess.PIPE,
                 stderr=player_err,
             )
+            _landing_reader = None
+            if player.stdout is not None:
+                _proof_dir = os.path.join(
+                    os.path.dirname(os.path.dirname(
+                        os.path.abspath(__file__))),
+                    "proof",
+                )
+                if _proof_dir not in sys.path:
+                    sys.path.insert(0, _proof_dir)
+                from pr_window import _PlayerReader as _RRCReader
+                _landing_reader = _RRCReader(player.stdout.fileno())
             deadline = t0 + 20
             while time.monotonic() < deadline:
                 pid = find_player_pid(args.user)
@@ -529,6 +544,13 @@ words: {tail!r}",
                          "spawn to the player pid living")
 
         if pid is not None and not out_of_time():
+            # night-cybergym-8: the welcome's landing line — the
+            # idle window opens on the landed player, never through
+            # the birth's render frames (the first CI run measured
+            # the un-waited overlap at 1.10% against the 1.0%
+            # contract).
+            if _landing_reader is not None:
+                _landing_reader.birth_landed_seen.wait(12)
             sampler = Sampler(pid)
             sampler.start()
             time.sleep(2)  # the sampler's first window settle

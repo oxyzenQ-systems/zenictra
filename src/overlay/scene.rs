@@ -3949,8 +3949,10 @@ impl Scene {
             let elapsed = start.elapsed().as_millis() as u64;
             let total = birth_total_ms(self.state.bubbles.len());
             let painted = if elapsed >= total {
-                // The sequence is over: the world stands.
+                // The sequence is over: the world stands (and the
+                // landing flag tells the player's banner).
                 self.state.birth = None;
+                self.state.birth_landed = true;
                 self.state.repaint()
             } else if elapsed / BIRTH_FRAME_MS > self.state.birth_frame {
                 self.state.birth_frame = elapsed / BIRTH_FRAME_MS;
@@ -3979,6 +3981,15 @@ impl Scene {
     /// frame. Delegates to [`SceneState::skip_birth`].
     pub fn skip_birth(&mut self) {
         self.state.skip_birth();
+    }
+
+    /// Take the welcome's landing flag (night-cybergym-8): true
+    /// exactly once, when the black-hole birth ends — by its own
+    /// clock or by a skip (any input lands the world at once). The
+    /// player drains it into the landing banner the measuring
+    /// batteries wait for.
+    pub fn take_birth_landed(&mut self) -> bool {
+        std::mem::take(&mut self.state.birth_landed)
     }
 
     /// Take the edit form's verbose notices (night-cybergym-7):
@@ -4348,6 +4359,13 @@ struct SceneState {
     /// the tick's own pace gate, so the animation repaints at 30 fps
     /// and the poll's wake asks exactly for the next frame.
     birth_frame: u64,
+    /// The welcome's landing flag (night-cybergym-8): true exactly
+    /// once, when the sequence ends — by its clock or its skip. The
+    /// player drains it into the landing banner line the measuring
+    /// batteries wait for (a parked player is quiet; a birthing one
+    /// is a bounded startup, and the batteries' windows open after
+    /// the landing).
+    birth_landed: bool,
     /// The set-master's menu stack (night-masterzen-2, oxyzenQ-77ADC): the
     /// open menu state — modal, any press resolves it.
     menu: MenuState,
@@ -5544,6 +5562,7 @@ impl SceneState {
             clock: std::time::Instant::now(),
             birth: None,
             birth_frame: 0,
+            birth_landed: false,
             menu: MenuState::Closed,
             settings: settings.clone(),
             adc_dirty: false,
@@ -5641,8 +5660,11 @@ impl SceneState {
     /// half — the welcome dies at once, one repaint paints the
     /// standing world. Idempotent by construction (Option::take).
     fn skip_birth(&mut self) {
-        if self.birth.take().is_some() && self.repaint().is_err() {
-            self.closed = true;
+        if self.birth.take().is_some() {
+            self.birth_landed = true;
+            if self.repaint().is_err() {
+                self.closed = true;
+            }
         }
     }
 

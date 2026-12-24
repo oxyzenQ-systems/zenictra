@@ -485,6 +485,14 @@ fn poll_loop(
             println!("\nzenictra: {notice}");
             let _ = std::io::stdout().flush();
         }
+        // The welcome's landing (night-cybergym-8): one line, once —
+        // the banner the measuring batteries wait for (their windows
+        // open on the landed, quiet player; the birthing one is a
+        // bounded startup).
+        if session.scene.take_birth_landed() {
+            println!("zenictra: the birth landed — the world stands");
+            let _ = std::io::stdout().flush();
+        }
 
         // The carry lane's output: every completed drop persists to
         // the config file; the oxyzenQ-77ADC sheet's realtime changes

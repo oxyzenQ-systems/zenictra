@@ -132,6 +132,15 @@ all (the flush law).
 
 The laws that keep it honest:
 
+- **The landing line**: the welcome ends with one banner line —
+  "zenictra: the birth landed — the world stands" — the event the
+  measuring batteries wait for (the idle, latency, and resource
+  lanes' windows open on the landed, quiet player; the birthing
+  one is a bounded one-shot startup). The first CI runs measured
+  what waiting past it costs: the idle lane read the animation's
+  frames at 1.30% against the 1% contract, and the latency lane's
+  write slices read the render bursts' noise (a 48 us median
+  against the 28 us pin).
 - **Paint-only**: the input region, the gate's touch centers, and
   every hit-test ride the HOME positions from the first frame.
 - **Input skips the welcome**: any pointer press, gate key, or

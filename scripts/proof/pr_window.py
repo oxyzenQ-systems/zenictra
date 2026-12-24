@@ -140,6 +140,11 @@ class _PlayerReader:
         self.marker_seen = threading.Event()
         self.gate_on_seen = threading.Event()
         self.player_stopped = threading.Event()
+        # night-cybergym-8: the black-hole birth's landing line — the
+        # bounded one-shot welcome's own end. The measuring batteries
+        # wait for it (their windows open on the landed, quiet
+        # player).
+        self.birth_landed_seen = threading.Event()
         self.text: list[str] = []
         self._tail = ""
         self._fd = fd
@@ -168,6 +173,8 @@ class _PlayerReader:
                 self.gate_on_seen.set()
             if "player stopped" in "".join(self.text):
                 self.player_stopped.set()
+            if "the birth landed" in "".join(self.text):
+                self.birth_landed_seen.set()
 
     def snapshot(self) -> str:
         """The player's accumulated output, truncated — the hang's

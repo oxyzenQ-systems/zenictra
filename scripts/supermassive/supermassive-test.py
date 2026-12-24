@@ -482,11 +482,20 @@ def full(binary: str, user: str) -> int:
             crash_battery(ledger, binary, user, seat.env_for())
 
         # The idle witness on a fresh player: spawn, park, sample, drain.
+        # night-cybergym-8: the player's stdout feeds the landing
+        # reader — the black-hole birth's welcome is a bounded one-
+        # shot startup (~2-3 s of 30 fps frames), and this lane
+        # measures the PARKED (landed, quiet) player. The window
+        # opens after the landing line.
         player = subprocess.Popen(
             seat.env_for() + [binary, "on"],
-            stdout=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
         )
+        _idle_reader = None
+        if player.stdout is not None:
+            from pr_window import _PlayerReader as _IdleReader
+            _idle_reader = _IdleReader(player.stdout.fileno())
         deadline = time.monotonic() + 10
         pid = None
         while time.monotonic() < deadline:
@@ -502,6 +511,8 @@ def full(binary: str, user: str) -> int:
                 break
             time.sleep(0.05)
         if pid:
+            if _idle_reader is not None:
+                _idle_reader.birth_landed_seen.wait(12)
             idle_battery(ledger, pid)
             run(seat.env_for() + [binary, "off"])
             player.wait(timeout=15)
