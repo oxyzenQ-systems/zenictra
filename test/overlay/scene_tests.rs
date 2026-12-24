@@ -1694,15 +1694,19 @@ fn the_frame_viewport_pins_between_the_header_and_the_footer() {
     // seams — the 4 px floor bar rides the band's top and clean air
     // stands between the bar's bottom edge and the close row's top
     // (the owner's collision report, "diatas button close kasih gap
-    // bro biar ngak collison sama border line").
-    assert!(
-        SHEET_FOOTER_GAP > SHEET_GAP,
-        "the footer's own gap exceeds the content seams"
-    );
-    assert!(
-        SHEET_FOOTER_GAP - 4 > 0,
-        "air stands between the floor bar's bottom edge and the close row"
-    );
+    // bro biar ngak collison sama border line"). Compile-time pins:
+    // the constants' relation is the law, checked before the binary
+    // ever exists.
+    const {
+        assert!(
+            SHEET_FOOTER_GAP > SHEET_GAP,
+            "the footer's own gap exceeds the content seams"
+        );
+        assert!(
+            SHEET_FOOTER_GAP - 4 > 0,
+            "air stands between the floor bar's bottom edge and the close row"
+        );
+    }
     // The band is a band: the floor stands below the top, and the
     // whole frame stands inside the canvas's margins (the center
     // clamp's own law).
