@@ -152,7 +152,7 @@ the window (a full 33% taller labels than today's effective 14
 px), the bubble keys at the inscribed law; (3) the palette
 discipline — one accent per theme, the dark-end law, and
 chromatic state signals ONLY (green = selected, white = carry,
-red = refusal); (4) the press feedback retuned to a 2 px sink +
+red = refusal); (4) the press feedback tuned down to a 2 px sink +
 8% luminance lift (today's 25% white lerp flattens the gradient
 under press; the subtler lift keeps the pair readable while
 pressed); (5) the window chrome gains a 1 px accent hairline
