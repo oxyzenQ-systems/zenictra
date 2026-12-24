@@ -281,9 +281,15 @@ const GLYPHS: [[u8; 7]; 26] = [
     [
         0b11110, 0b10001, 0b10001, 0b11110, 0b10000, 0b10000, 0b10000,
     ],
+    // Q — night-cybergym-6, KRYPTON DEEP: the tail BREAKS the ring
+    // (the audit's vision model read the old 1-px hugging diagonal
+    // as 0 at label scale). A 2-px stroke crosses a 2-px notch at
+    // the bottom-right corner — the rim pixels the break removes
+    // and the tail that rides through them, a structure the closed
+    // 0 cannot wear.
     // Q
     [
-        0b01110, 0b10001, 0b10001, 0b10001, 0b10101, 0b10010, 0b01101,
+        0b01110, 0b10001, 0b10001, 0b10001, 0b10011, 0b10110, 0b01101,
     ],
     // R
     [
@@ -356,9 +362,13 @@ const LOWERCASE: [[u8; 7]; 26] = [
     [
         0b00110, 0b01001, 0b01000, 0b11100, 0b01000, 0b01000, 0b01000,
     ],
+    // g — night-cybergym-6, KRYPTON DEEP: the descender tail the
+    // audit's vision model read as 9's closed bottom retired; the
+    // hook now sweeps the wide left under-swing the y's own bottom
+    // wears (the descender family's language).
     // g
     [
-        0b00000, 0b01111, 0b10001, 0b10001, 0b01111, 0b00001, 0b01110,
+        0b00000, 0b01111, 0b10001, 0b10001, 0b01111, 0b00001, 0b11110,
     ],
     // h
     [
@@ -481,6 +491,9 @@ const KRYPTON: [[u8; 7]; 26] = [
     [
         0b00110, 0b00001, 0b01000, 0b11100, 0b01000, 0b01000, 0b00000,
     ],
+    // g — the KRYPTON cut of the repaired tail: the four-wide hook
+    // chamfered at its far end (the baseline stem foot's own law),
+    // the bowl's top bar cut as it always was.
     // g
     [
         0b00000, 0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b01110,

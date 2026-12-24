@@ -249,3 +249,60 @@ fn every_krypton_glyph_is_non_empty_and_in_domain() {
         }
     }
 }
+
+// ── night-cybergym-6, KRYPTON DEEP — the two glyph repairs the
+// audit's vision model misreads priced ──────────────────────────
+
+#[test]
+fn the_g_rides_a_descender_hook_the_nine_cannot_wear() {
+    // The audit's vision model read the 5x7 `g` as `9` at label
+    // scale — the old tail (a 3-px hook under the bowl) read as
+    // 9's closed bottom. The repaired tail rides the wide left
+    // under-swing the y's own bottom wears (the descender family's
+    // language), while 9's bottom stays the thin diagonal it
+    // always was. The pins: the hook row carries at least 3 px
+    // against 9's 2, and the two glyphs' bottom rows differ.
+    let g = glyph('g').expect("the g");
+    let nine = glyph('9').expect("the 9");
+    let y = glyph('y').expect("the y");
+    assert!(
+        g[6].count_ones() >= 3,
+        "the g's descender hook sweeps wide (the y's own language)"
+    );
+    assert!(
+        y[6].count_ones() >= 3,
+        "the y keeps the descender family's wide hook"
+    );
+    assert!(
+        nine[6].count_ones() <= 2,
+        "the 9's bottom stays the thin diagonal"
+    );
+    assert_ne!(g[6], nine[6], "the two bottoms cannot read as one");
+}
+
+#[test]
+fn the_q_s_tail_breaks_the_ring() {
+    // The audit's vision model read the `Q` as `0` at label scale —
+    // the old tail (a 1-px diagonal hugging the rim) vanished at
+    // label size. The repaired tail BREAKS the ring: a 2-px stroke
+    // through a 2-px notch at the bottom-right corner. The pins:
+    // the Q and the O differ BOTH ways by at least 2 px — a tail
+    // the closed ring does not carry, and a rim opening the ring
+    // does not own — while the 0 and the O keep their rims whole
+    // (the closed rings stay closed, the slash's own housing).
+    let q = glyph('Q').expect("the Q");
+    let o = glyph('O').expect("the O");
+    let zero = glyph('0').expect("the 0");
+    let (mut tail, mut notch) = (0u32, 0u32);
+    for row in 0..7 {
+        tail += (q[row] & !o[row]).count_ones();
+        notch += (o[row] & !q[row]).count_ones();
+    }
+    assert!(tail >= 2, "the Q carries a tail at least 2 px strong");
+    assert!(notch >= 2, "the Q's ring opens where the tail crosses");
+    assert_eq!(q[5] & 0b00001, 0, "the right rim opens below the tail");
+    for row in 1..6 {
+        assert_ne!(o[row] & 0b10001, 0, "the O keeps its rims whole");
+        assert_ne!(zero[row] & 0b10001, 0, "the 0 keeps its rims whole");
+    }
+}
