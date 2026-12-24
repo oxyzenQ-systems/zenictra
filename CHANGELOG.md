@@ -2840,7 +2840,7 @@ net, one verbose upgrade — the full record in
   bound session actually holds, a missing entry never named.
 
 - **The CI watch (the standing law's own lane):** the first cycle's
-  codespell refusal (the owner's own "collison" typo, quoted
+  codespell refusal (the owner's own "collision" typo, quoted
   verbatim, corrected in six prose sites); the second cycle's two
   Supermassive lanes triaged per the repo's own laws — the frame
   write and deliver-slice reds cleared by the arbiter re-run (the

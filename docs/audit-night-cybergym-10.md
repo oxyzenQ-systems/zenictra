@@ -163,7 +163,7 @@ The push rode two CI cycles and one triage:
 
 1. **The first cycle (dd19cdb..299e0e0)**: the Gate-keepers' codespell
    lane refused the push (exit 65) — six prose sites carried the
-   owner's own typo ("collison") verbatim inside my comments and the
+   owner's own typo ("collision") verbatim inside my comments and the
    quoted asks. Corrected everywhere (3f0da74); the yamllint warnings
    the same log shows predate this night and are warnings, not
    failures.
