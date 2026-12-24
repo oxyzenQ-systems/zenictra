@@ -10,6 +10,8 @@ quiet-level = 3
 # predictor. fpr: the GPG --with-colons field the sign lanes parse
 # (/^fpr:/ is the protocol's own string) and the fingerprint
 # shorthand the stamp suite's comments ride — renaming either is
-# renaming the protocol. The vendored third_party/ protocol XML is
+# renaming the protocol. trough: the waveform's own low point (the
+# blink's three breaths pin their count by it) — the correct word,
+# not a misspelling of through. The vendored third_party/ protocol XML is
 # skipped whole (upstream text, not ours to edit).
-ignore-words-list = Dota, rezky,nightky,oxyzenq,zenictra,procfs,symlink,symlinks,rustfmt,clippy,uptodate,bpffs,evdev,uinput,paeth,fpr
+ignore-words-list = Dota, rezky,nightky,oxyzenq,zenictra,procfs,symlink,symlinks,rustfmt,clippy,uptodate,bpffs,evdev,uinput,paeth,fpr,trough
