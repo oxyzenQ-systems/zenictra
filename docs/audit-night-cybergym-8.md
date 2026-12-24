@@ -1,0 +1,168 @@
+# night-cybergym-8 — the audit record
+
+The owner's five asks, one night, each answered with its evidence:
+
+1. **The znQ font** — every text surface upgrades to
+   "oxyzenQ-systems znQ", the local Monaspace-Krypton-inspired
+   face, with sizes adjusted per surface ("jangan disama ratakan
+   semua — bahaya bisa sulit dibaca").
+2. **The missing `--check-update`** — the zyntralium reference
+   contract ported.
+3. **The one-name law** — the architecture and the eBPF
+   supercharger engine answer one name: oxyzenQ-77ADC (Adaptive
+   Dynamic Curiosity).
+4. **The black-hole birth** — `zenictra on` opens with the dot, the
+   growth, the blink, the collapse-fade, and the bubbles' elegant
+   slow emergence.
+5. **The magnetic/tornado bug** — the chess-session report: the
+   cursor caught near bubbles, vibrating, clicks 3-6 s late, the
+   double `off` to escape.
+
+## The lanes, in landing order
+
+| Commit | Lane |
+| --- | --- |
+| 922d94c | the one-name law — oxyzenQ-77ADC everywhere a human reads; `[zxq]` grammar frozen by the seal's byte-compatibility law |
+| (T2) | `--check-update` — the zyntralium contract: root refusal, hourly cooldown, sanitized tag, family report |
+| d21b271 | the znQ face — the crystal cut extended to the figures, one face for the whole overlay, the two-tier size hierarchy |
+| f6a0045 | the black-hole birth — the five-phase pure timeline, the paint-only warp, the input-skips-welcome law |
+| b301b3d | the anti-tornado law — no lane change ever inherits a held finger or a held button |
+
+## The tornado forensics (the ask #5 record)
+
+The report, reconstructed: a realtime edit (bubble moves, an add,
+save-setup) then gate jumps w->b->a; the cursor near a bubble goes
+magnetic — vibrating, jumping, staying; the harder the physical
+pull, the bigger the fight; clicks land 3-6 s late; the app below
+shows a held-drag state (the red "click correctly" indicator); the
+only exit is a fresh terminal and `zenictra off` twice.
+
+The code-level root causes, four defects of ONE class — a lane
+transition that swallows a release leaves the device it was
+releasing held forever:
+
+- **The held-key swallow (the ghost contact)**: `lane_for`'s
+  typed-input lane owns the up half of every domain key while a
+  set-master form row stands armed. A gate key held when the form
+  armed had its release eaten as `Silent`: the touch stayed down
+  forever at its bubble's center — the compositor cursor pinned
+  there, fighting the physical mouse — and the `held` book kept
+  the key.
+- **The replay swallow (the stuck button and region)**: the
+  pass-through replay arm (`replaying`) only disarms on the
+  play-mode release. The release swallowed by the edit-mode arm
+  (a mid-hold 3-right-click flip) or the modal arm (any menu
+  open) left it armed forever: every motion over the region
+  queued a stale `aim`, the virtual pointer dragging the cursor
+  back through old positions, and `pass_through` kept the input
+  region empty past every modal.
+- **The count book's drift (BTN_TOUCH lying)**: MultiTouch's
+  single active COUNT double-booked on a re-press and decremented
+  on a ghost lift, until BTN_TOUCH rode a 1 with zero contacts —
+  and `lift_all`'s early return on a zero count skipped the sweep
+  that would have healed exactly that.
+- **The settle-per-motion (the 3-6 s class)**: every replayed
+  motion slept 15 ms (`AIM_SETTLE_MS`); a multi-second drag
+  replayed seconds behind the hand while the drain starved the
+  player's ring — the delayed gate clicks.
+
+The fixes (b301b3d): the held-release law (an up half of a held
+key always rides the injection lane, whatever owns the keyboard);
+the replay disarm (a synthetic Release closes the gesture at every
+lane change — set_edit, the modal arm, the edit fallthrough, and a
+never-twice-armed guard on the play press); the per-slot u64 mask
+book (idempotent by construction, the lift-all sweep always
+runs); and the pacing split (`Injector::motion` — the pure move;
+the 15 ms settle belongs to the press schedule alone).
+
+## The znQ face (the ask #1 record)
+
+The night-cybergym-4 KRYPTON title face (lowercase, the banner's
+brand line) grew into the full znQ face:
+
+- **Letters**: the same crystal cut (every ascender crown and
+  stem foot cut at 45 degrees, every five-wide bar chamfered at
+  both ends, the round letters keeping their curves).
+- **Figures** (new): the chamfered digits 1, 2, 3, 4, 5, 7 (every
+  five-wide bar chamfered, the 1's tapered base) and the marks
+  `# + - = _`; the round estate (0, 6, 8, 9, the parens, the
+  diagonals, the dots) keeps the classic shapes. The generation
+  law holds for the figures: every znQ glyph is the classic ink
+  MINUS cut pixels, never plus (pinned).
+- **One face**: `paint_word`, the pill craft, the console's [Q],
+  and the bubbles' letters all read `znq_glyph` — no second table.
+- **The size hierarchy** (the owner's core ask): `WindowLabel`
+  carries a named scale — the brand line and the section titles
+  (MAIN, ADVANCED, PROGRAM) ride the lead tier (5x7 at scale 3,
+  21 px), the body labels and cells ride the pill tier (scale 2,
+  14 px); the strip keeps its own established sizes. Pinned by
+  `the_znq_size_hierarchy_leads_with_the_titles`.
+
+The vision verification (the local VLM lane): the window's
+hierarchy reads (the brand and MAIN larger, the body smaller),
+the bubble letters carry the cut terminals (a b g m z 1 7 0 all
+readable, centered, unclipped), and the cut digits' chamfers
+render at pill scale.
+
+## The black-hole birth (the ask #4 record)
+
+The owner's words: "muncul titik dot di center screen terus tiba
+tiba membesar sampai blinking terus meledak meledaknya itu bukan
+hancur tapi collapse fade gitu bro terus munculah bubble bubble
+zenictra dengan elegant smooth slow move".
+
+The timeline (pure, pinned by nine tests): the seed (250 ms, the
+point eases in to a fifth), the growth (600 ms, eased to full),
+the blink (750 ms, exactly three cosine breaths), the collapse
+(450 ms: the dot implodes quadratically and fades while ONLY the
+shock ring grows — the explosion that is a fade), the emergence
+(1100 ms per bubble + a 40 ms cascade: eased cubic-out drift from
+the center to each home, the fade-in completing at 40% of the
+travel so the slow settle reads).
+
+The laws that keep it honest:
+
+- **Paint-only**: the input region, the gate's touch centers, and
+  every hit-test ride the HOME positions from the first frame.
+- **Input skips the welcome**: any pointer press, gate key, or
+  edit gesture ends the sequence at once (`skip_birth`).
+- **The clock never depends on the compositor speaking**: the
+  tick repaints at 30 fps and the player's poll wake carries the
+  frame deadline (`wake_ms` — unified with the edit blink lane).
+- **A resize never rebirths**: only the first configure starts
+  the sequence.
+
+The vision verification: the contact sheet reads back — the
+point, the growth, the pulse, the ring's collapse-fade, the
+drifting hexagons, and the standing world with the [Q] console.
+
+## The local A/B numbers (the render lane)
+
+The CI batteries (supermassive, the latency lane) are
+hardware-gated; the honest local lane is the pure render path —
+10 s of whole-scene repaints at the owner's canvas (1920x1200,
+six bubbles, the open window), the same bench on the pre-change
+commit via a git worktree:
+
+| | frames / 10 s | ms/frame | ink density | distinct colors |
+| --- | --- | --- | --- | --- |
+| pre (the classic face) | 175 | 57.25 | 0.13472 | 69 |
+| post (znQ + birth) | 173 | 58.10 | 0.13472 | 69 |
+
+Debug profile; the steady-state cost of the face and the birth
+code is inside the noise (±1.5%), and the ink density at five
+decimals is unchanged (the window's panel dominates the ink; the
+cut glyphs' difference is pinned exactly by the ink-count tests —
+the znQ 'a' carries 2 fewer cells than the classic at 48 px, the
+letter-rides-whole law holding for both).
+
+## The standing rules, kept
+
+- Muscle memory: no protocol, config, or interaction change — the
+  `[zxq]` TOML grammar frozen (the owner's sealed file loads
+  byte-compatible), the click floors, the 3-second lanes, the
+  only-button law, the scroll and resize laws all untouched.
+- The version stays the owner's: no bumps, no tags.
+- All commits English, DCO-signed; check-all and gate-keepers
+  green at every landing; the full battery 342 passing (plus the
+  two ignored local lanes: the previews and the bench).

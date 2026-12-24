@@ -2798,19 +2798,52 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ### night-cybergym-8 (2026-12-24) — the one-name law, the update check, the znQ face, the black-hole birth, the anti-tornado law
 
-### night-cybergym-8 — the one-name law (first lane)
+Five lanes, one night, each with its evidence — the full record in
+[docs/audit-night-cybergym-8.md](docs/audit-night-cybergym-8.md).
 
-- **oxyzenQ-77ADC (Adaptive Dynamic Curiosity)** is the ONE name the
-  architecture and the eBPF-supercharger engine answer (the owner's
-  ask: "nama architecturenya dan engine supercharger ebpf sama jadi
-  1 aja biar simple"). What the estate used to split across the
-  ZXQ-77 settings system and the ZXQ-O2 engine profiles is one
-  architecture, one engine, one name — every banner, window, doc,
-  and identifier (`AdcEngine`, `AdcStyle`, `AdcTheme`, the persist
-  lanes) carries it. The `[zxq]` TOML grammar is FROZEN by the
-  seal's own byte-compatibility law: a sealed zenictra.toml on disk
-  keeps loading unchanged, and the settings tests still pin the
+- **The one-name law:** **oxyzenQ-77ADC (Adaptive Dynamic
+  Curiosity)** is the ONE name the architecture and the
+  eBPF-supercharger engine answer (the owner's ask: "nama
+  architecturenya dan engine supercharger ebpf sama jadi 1 aja
+  biar simple"). Every banner, window, doc, and identifier
+  (`AdcEngine`, `AdcStyle`, `AdcTheme`, the persist lanes) carries
+  it. The `[zxq]` TOML grammar is FROZEN by the seal's own
+  byte-compatibility law: a sealed zenictra.toml on disk keeps
+  loading unchanged, and the settings tests still pin the
   round-trip.
+- **`zenictra --check-update`** (the zyntralium reference contract
+  ported): the one network surface — a curl round-trip to the
+  GitHub releases API with a 15 s cap, an hourly per-user cooldown
+  (the agent-swarm bound; fail-open stamps, a disclosed throttle,
+  exit 0), a root refusal BEFORE any network I/O, and the release
+  tag sanitized at the terminal boundary (OSC 52, ANSI, forged
+  lines, and the Unicode bidi family all die). Documented in the
+  curated help reference.
+- **The znQ face:** every text surface (the bubbles, the
+  set-master window, the strips, the [Q] console) rides
+  **oxyzenQ-systems znQ** — the local Monaspace-Krypton-inspired
+  face, the crystal cut extended to the figures (the chamfered
+  digits and marks, the round estate keeping its curves), one
+  glyph table for the whole overlay — with the two-tier size
+  hierarchy the owner asked for: the brand line and the section
+  titles lead a notch above the body, never one flat size.
+- **The black-hole birth:** `zenictra on` opens with the dot at
+  the center, the growth, the three blinks, the collapse-fade (the
+  implosion with the expanding shock ring — an ending, never a
+  destruction), and the bubbles emerging from the collapse's
+  point with an eased slow drift. Paint-only by law: the
+  interaction rides the home positions from the first frame and
+  ANY input skips the welcome at once.
+- **The anti-tornado law** (the owner's chess-session report —
+  the magnetic cursor, the 3-6 s delayed clicks, the ghost drag):
+  four defects of one class closed — the held-release law (an up
+  half of a held key always lifts, whatever lane owns the
+  keyboard), the replay disarm (no lane change inherits a live
+  pass-through gesture), the per-slot mask book (the touchscreen's
+  idempotent truth, the lift-all sweep always running), and the
+  pacing split (the replayed motions ride the pure move; the 15 ms
+  settle belongs to the press alone). The lane, mask, and frame
+  batteries pin every half.
 
 ### night-cybergym-7 (2026-12-24) — the zyntralium theme port, the set-master window's total redesign
 

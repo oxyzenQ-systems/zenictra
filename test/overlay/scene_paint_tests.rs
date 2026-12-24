@@ -1832,3 +1832,53 @@ fn birth_visual_preview() {
     ppm.extend_from_slice(&out);
     std::fs::write("/tmp/birth_preview.ppm", ppm).expect("the sheet writes");
 }
+
+#[test]
+#[ignore = "the local render bench — 10 s of whole-scene repaints, the numbers for the audit"]
+fn render_bench() {
+    // night-cybergym-8's local A/B lane: the CI batteries are
+    // hardware-gated; what the sandbox CAN prove honestly is the
+    // pure render path itself — whole-scene repaints at the
+    // owner's own canvas (1920x1200), the same six-bubble estate
+    // plus the open set-master window the live session carries.
+    // Frames counted over a fixed 10 s budget: the steady-state
+    // ms/frame (the FPS proxy) and the frame's visual metrics
+    // (ink density, distinct colors — the entropy proxy).
+    let (w, h) = (1920, 1200);
+    let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+    let bubbles = [
+        testkit::bubble(Key::Char('a'), 518, 1006),
+        testkit::bubble(Key::Char('b'), 630, 795),
+        testkit::bubble(Key::Char('c'), 499, 587),
+        testkit::bubble(Key::Char('d'), 715, 479),
+        testkit::bubble(Key::Char('e'), 1037, 994),
+        testkit::bubble(Key::Char('f'), 950, 794),
+    ];
+    let s = testkit::style();
+    let mut chrome = testkit::chrome_window(testkit::window_view(), (w - 70, 20));
+    let mut frames = 0u64;
+    let start = std::time::Instant::now();
+    while start.elapsed().as_secs() < 10 {
+        render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &chrome, &s);
+        frames += 1;
+        // The live cadence the loop rides: mutate the press set
+        // every frame so nothing optimizes into a no-op.
+        if frames.is_multiple_of(2) {
+            chrome.window_scroll = (chrome.window_scroll + 1) % 64;
+        }
+    }
+    let span = start.elapsed();
+    // The visual metrics on the last frame.
+    let ink = pixels.iter().filter(|p| **p != 0xFF_00_00_00).count() as f64;
+    let density = ink / (w as f64 * h as f64);
+    let mut palette = std::collections::HashSet::new();
+    palette.extend(pixels.iter().copied());
+    println!(
+        "bench: {frames} frames in {span:?} ({:.2} ms/frame, ~{:.0} fps ceiling), \
+         ink density {:.5}, distinct colors {}",
+        span.as_secs_f64() * 1000.0 / frames as f64,
+        frames as f64 / span.as_secs_f64(),
+        density,
+        palette.len()
+    );
+}

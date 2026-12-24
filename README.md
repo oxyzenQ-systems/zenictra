@@ -359,6 +359,14 @@ Provenance, offline on every downloaded binary:
     zenictra -V             # the build facts + the masked signature
     zenictra sig            # the six-depth provenance ladder, verdict-gated
 
+Upstream, online and throttled (night-cybergym-8, the zyntralium
+reference contract): one curl round-trip per hour per user, a root
+refusal (a privileged fetch buys nothing), and a release tag
+sanitized before it ever reaches the terminal — exit 0 on every
+verdict including the disclosed throttle:
+
+    zenictra --check-update # the latest upstream GitHub release, one per hour
+
 Setup, without the installer (night-frontier-Z8, the read-only
 ledger): a machine can be planted from the binary alone — the
 canonical udev rule and the three systemd units ride the binary
@@ -386,7 +394,27 @@ the scene — every configured bubble on one click-through layer-shell
 surface, the purple gradient at the configured opacity — creates the
 virtual pointer and the virtual touchscreen (zenictra-v3S: one
 multitouch slot per bubble, the same `/dev/uinput` grant), opens the
-gate, and runs the player in the foreground. From there:
+gate, and runs the player in the foreground.
+
+The welcome is the **black-hole birth** (night-cybergym-8, the
+owner's vision): a point appears at the canvas's center, grows,
+blinks three times, then collapses — the implosion-fade with the
+expanding shock ring, an ending never a destruction — and the
+bubbles emerge from the collapse's point, drifting each to its home
+with an eased, slow settle. The sequence is paint-only: the input
+region, the gate's touch centers, and every hit-test ride the home
+positions from the first frame, and any input (a click, a gate key,
+the edit gesture) skips the welcome at once — the birth is a
+greeting, never a wait the muscle memory pays for.
+
+Every text surface — the bubbles' letters, the set-master window,
+the entry strips, the [Q] console — rides **oxyzenQ-systems znQ**
+(night-cybergym-8): the local face cut for zenictra alone,
+Monaspace-Krypton-inspired (every 45-degree bar terminal
+chamfered, every ascender crown and stem foot cut, the round
+estate keeping its curves), sized by a two-tier hierarchy — the
+brand line and the section titles lead a notch above the body
+labels, never one flat size. From there:
 
 - **Play mode (zenictra-v3S, the independent-channel architecture)**
   — press a key with a bubble, and the bubble's OWN finger lands on
