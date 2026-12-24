@@ -1799,13 +1799,23 @@ fn birth_visual_preview() {
         testkit::bubble(Key::Char('m'), 340, 250),
     ];
     let s = testkit::style();
+    // The sheet samples the clock at its own midpoints, DERIVED
+    // from the phase constants. The literals this lane carried
+    // still read the pre-tightening timeline (250/600/750/450/
+    // 1100 ms), so the budget law's retune silently orphaned them:
+    // no frame landed inside the collapse (the ring the owner
+    // named never made the sheet) and the standing world rode
+    // twice. Derived midpoints can never desync from a retune.
+    let after_grow = BIRTH_SEED_MS + BIRTH_GROW_MS;
+    let after_blink = after_grow + BIRTH_BLINK_MS;
+    let after_collapse = after_blink + BIRTH_COLLAPSE_MS;
     let frames = [
-        120u64,                 // mid-seed: the point
-        700,                    // late grow: the swelling
-        1_400,                  // mid-blink: the pulsing mass
-        1_800,                  // mid-collapse: the implosion + ring
-        2_400,                  // mid-emergence: the drift
-        birth_total_ms(5) + 50, // done: the world standing
+        BIRTH_SEED_MS / 2,                        // mid-seed: the point
+        after_grow - BIRTH_GROW_MS / 2,           // mid-grow: the swelling
+        after_blink - BIRTH_BLINK_MS / 2,         // mid-blink: the pulsing mass
+        after_collapse - BIRTH_COLLAPSE_MS / 2,   // mid-collapse: the implosion + ring
+        after_collapse + BIRTH_EMERGE_MS * 3 / 5, // mid-emergence: the drift
+        birth_total_ms(5) + 50,                   // done: the world standing
     ];
     let sheet_w = w * 3;
     let sheet_h = h * 2;
