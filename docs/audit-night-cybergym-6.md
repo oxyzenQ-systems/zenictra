@@ -188,3 +188,84 @@ says the word.
   cycle the styles and themes through the window).
 - **The two options:** text only, this record — no code, no
   config, nothing to verify beyond their prices being honest.
+
+### The pick lands — KRYPTON DEEP (the same night)
+
+The owner read the two designs and chose Option A ("gas opsi A").
+All five moves landed as micro-commits, one lane each, pure paint
+and table changes exactly as priced:
+
+- **The theme-pair law.** The dark-end law is pinned law now:
+  every gradient pair ends at true dark — never lighter than 25%
+  HSL lightness, and the white letter ink rides at least the
+  WCAG AA body-text bar over that end (both floors carried by
+  the settings tests). neon-purple keeps its #a855f7 start and
+  walks into the KRYPTON DEEP slate #281838 (hue 270 against
+  the start's 270.7 — the brand held at true dark; 16.4:1 where
+  the retired silver rode 3.95:1). laser-nanoseconds walks into
+  #04120a, the dark housing its name always promised.
+  spaceship's start brightens to the steel #8fa9c9 — 46
+  lightness points over mariana's trench, the confusion pair
+  resolved (pinned at a 25-point floor). The identity law held:
+  DEFAULT_GRADIENT_END, the example config, the store's mirror,
+  the testkit's look, and the README all carry the one pair (and
+  the README's stale zen.toml spelling rode the same paragraph —
+  the one-file law's own name).
+- **The inscribed cell is every shape's law.** The box-band law
+  retired. Each of the seven branches sizes from the same named
+  constants its own SDF paints from (HEX_SIN_60,
+  ROUNDED_HALF/CORNER, OCT_INRADIUS, CUT_HALF/TL/BR — the
+  ORION_P precedent, now the estate's discipline). The band pin
+  runs to the ceiling (20/32/48/64/96, every shape, the whole
+  letter exact), and the new corner-inker pin rides b, d, p, q —
+  the four corners of the cell — whole on every shape at 48 and
+  96 (the retired law clipped b and k's stem tips on the cut's
+  deep plane at the default size, and 'a' itself on the box and
+  hexagon above 48).
+- **The optical centering.** A lone x-height letter's glyph box
+  lifts half a row — the glyph's own table decides (rows 0-1
+  blank, the x-height signature). Words keep the shared baseline
+  (the lift lives in paint_bubble alone), and the marks keep
+  their seats (the minus at the center row, the underscore at
+  the baseline). The pin reads the ink's own top row against
+  the table's first inked row: 'a' at the lifted seat, 'b' and
+  '-' dead on the geometric one.
+- **The two glyph repairs.** The g rides the wide left
+  under-swing the y's own bottom wears (the descender family's
+  language; 9's tail stays the thin diagonal — pinned: the hook
+  3+ px against 9's 2, the bottoms differing). The Q's tail
+  BREAKS the ring — a 2-px stroke through a 2-px notch at the
+  bottom-right corner (pinned: a both-ways 2+ px delta from the
+  O, the right rim open below the tail, the 0 and O keeping
+  their rims whole). The KRYPTON g follows the subset law, the
+  four-wide hook chamfered at its far end.
+- **The verification, the audit's own method.** The render
+  harness re-wired (temporary, never committed): the real paint
+  paths dumped to pixels, measured as ground truth, and read by
+  the vision model with its claims re-checked against the
+  pixels. Ground truth: the g paints its 17 cells x scale^2
+  whole on the circle at 48 and the cut at 96; the Q its 18
+  cells whole on the cut at 96; the x-height 'a' lifted exactly
+  the half row (the ink top 4 px high at the 96-px cut, k=8);
+  every theme's bottom fill walks to its dark end (18-60
+  eight-bit luminance against 94-156 tops). The model's read:
+  the grip's two Qs read as Q — not 0 (the audit's own misread,
+  dead); "Copyright (c) 2026 rezky_nightky (oxyzenQ)" reads
+  exactly, and the model itself names the difference ("the
+  lowercase g has a rounded bowl with a descender hook, while a
+  9 would be a full closed loop"); all six bottoms read dark;
+  neon-purple reads "deep purple" (the brand hue held); the
+  steel spaceship no longer reads as mariana — the read's
+  closest pair is now the cyan/navy blue family (z-cyber-blade
+  against mariana: 50% against 21% lightness, saturated cyan
+  against muted navy — distinguishable at a glance, not the
+  retired same-walk confusion).
+- **The honest boundaries.** The live compositor run remains the
+  owner's final eye (`zenictra on`, cycle the themes through
+  the window): the harness renders the paint paths pixel-true,
+  but the owner's real seat is the last word on a look. 311
+  tests green (305 at the audit, plus the dark-end law, the
+  steel gap, the corner-inkers, the half-row lift, and the two
+  glyph pins); check-all green (audit, deny, the graph shape);
+  gate-keepers green; the Kani lane carries the same domain
+  laws it always did (no glyph bit is pinned there).

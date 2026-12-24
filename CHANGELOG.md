@@ -2850,6 +2850,57 @@ the pixels. The harness was never committed; its findings are:
   chrome; two to three nights, every pinned pixel moves). The
   audit record's honest recommendation: KRYPTON DEEP.
 
+**The pick landed the same night — the owner said "gas opsi A",
+and all five moves rode in as micro-commits, one lane each:**
+
+- **The dark-end theme law** (pinned: no end lighter than 25% HSL
+  lightness, the white letter ink at least the WCAG AA body-text
+  bar over it). neon-purple keeps #a855f7 and walks into the
+  KRYPTON DEEP slate #281838 — hue 270 against the start's 270.7,
+  the brand held at true dark, 16.4:1 where the retired silver
+  #808080 rode 3.95:1, the lowest of the six. laser-nanoseconds
+  walks into the dark housing #04120a its name always promised.
+  spaceship's start brightens to the steel #8fa9c9 — 46 lightness
+  points over mariana's trench, the one at-a-glance confusion
+  pair resolved (pinned at a 25-point floor). The identity law
+  held: the constants, the example config, the store's mirror,
+  the testkit's look, and the README carry the one pair (the
+  README's stale zen.toml spelling fixed in the same paragraph).
+- **The inscribed cell is every shape's law** — the box-band law
+  retired; each of the seven branches sized from the named
+  constants its own SDF paints from (the ORION_P precedent, now
+  the estate's discipline); the whole-letter pin runs to the
+  96-px ceiling and the new corner-inker pin (b, d, p, q — the
+  four corners of the cell) holds the retired law's measured
+  clips dead (the cut's deep plane took b and k's stem tips at
+  the default size; 'a' itself clipped on the box and hexagon
+  above 48).
+- **The optical centering** — the lone x-height letter's glyph box
+  lifts half a row (the glyph's own table decides: rows 0-1
+  blank); words keep the shared baseline, the marks keep their
+  seats; the pin reads the ink's own top row against the table's
+  first inked row.
+- **The two glyph repairs** — the g rides the wide left
+  under-swing the y's own bottom wears (9's thin diagonal cannot
+  wear it; the hook 3+ px against 9's 2, pinned), and the Q's
+  tail BREAKS the ring — a 2-px stroke through a 2-px notch at
+  the bottom-right corner (a both-ways 2+ px delta from the O,
+  the right rim open below the tail, the 0 and O keeping their
+  rims whole; the KRYPTON g follows the subset law).
+- **Verified the audit's own way** — the temporary render harness
+  (never committed) dumped the real paint paths; ground truth:
+  the g 17 cells x scale^2 whole at 48 and 96, the Q 18 cells
+  whole, the 'a' lifted exactly the half row, every bottom fill
+  walking to its dark end. The vision model's read: the grip's
+  two Qs read as Q — not 0, the audit's own misread dead;
+  "Copyright (c) 2026 rezky_nightky (oxyzenQ)" reads exactly, the
+  model itself naming the difference ("the lowercase g has a
+  rounded bowl with a descender hook, while a 9 would be a full
+  closed loop"); all six bottoms read dark; the steel no longer
+  reads as mariana. 311 tests green, check-all green (audit,
+  deny, the graph shape), gate-keepers green; the live
+  compositor run stays the owner's final eye.
+
 The audit record is docs/audit-night-cybergym-6.md; the docs
 index carries it as the newest dated record.
 
