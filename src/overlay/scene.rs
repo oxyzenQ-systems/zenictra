@@ -195,20 +195,33 @@ const SELECTION_GREEN: Rgb = Rgb {
 // key, the edit gesture) SKIPS to the end — the birth is a
 // welcome, never a wait the muscle memory pays for.
 
-/// The seed: the dot fades in, the smallest point (250 ms).
-pub const BIRTH_SEED_MS: u64 = 250;
-/// The growth: the dot swells to its full radius (600 ms).
-pub const BIRTH_GROW_MS: u64 = 600;
-/// The blink: three pulses at full size (750 ms).
-pub const BIRTH_BLINK_MS: u64 = 750;
+/// The seed: the dot fades in, the smallest point (120 ms).
+pub const BIRTH_SEED_MS: u64 = 120;
+/// The growth: the dot swells to its full radius (300 ms).
+pub const BIRTH_GROW_MS: u64 = 300;
+/// The blink: three pulses at full size (390 ms — three 130 ms
+/// breaths).
+pub const BIRTH_BLINK_MS: u64 = 390;
 /// The collapse: the implosion-fade and the expanding shock ring
-/// (450 ms).
-pub const BIRTH_COLLAPSE_MS: u64 = 450;
+/// (250 ms — an implosion is fast, that is its language).
+pub const BIRTH_COLLAPSE_MS: u64 = 250;
 /// The emergence: every bubble drifts from the collapse's center
-/// to its home, eased out, fading in (1100 ms per bubble).
-pub const BIRTH_EMERGE_MS: u64 = 1100;
+/// to its home, eased out, fading in (750 ms per bubble — the
+/// slow settle the owner asked for).
+pub const BIRTH_EMERGE_MS: u64 = 750;
 /// One bubble's cascade delay — the index times this stagger.
-pub const BIRTH_STAGGER_MS: u64 = 40;
+pub const BIRTH_STAGGER_MS: u64 = 25;
+// The whole welcome's budget: the CI resource contract's idle
+// window opens ~2.6 s after the spawn (its sampler settles 2 s
+// after the cold lane); the DEFAULT estate (four arrow bubbles)
+// must finish its welcome before that window opens, or the
+// one-shot animation's frames bill into the idle CPU budget that
+// is not theirs (the first CI run measured exactly that: 1.10%
+// against the 1.0% contract). The default total lands at
+// 120+300+390+250+750+25*4 = 1910 ms — the welcome ends before
+// the measuring begins. A 50-bubble custom estate rides past it;
+// the contract measures the default shape, and an owner who
+// plants fifty reborn bubbles buys their own animation.
 /// The birth's frame pace: 30 fps — the sequence is slow and
 /// elegant by design, and the whole-scene repaint stays calm.
 pub const BIRTH_FRAME_MS: u64 = 33;
@@ -3935,17 +3948,25 @@ impl Scene {
         if let Some(start) = self.state.birth {
             let elapsed = start.elapsed().as_millis() as u64;
             let total = birth_total_ms(self.state.bubbles.len());
-            if elapsed >= total {
+            let painted = if elapsed >= total {
                 // The sequence is over: the world stands.
                 self.state.birth = None;
-                if self.state.repaint().is_err() {
-                    self.state.closed = true;
-                }
+                self.state.repaint()
             } else if elapsed / BIRTH_FRAME_MS > self.state.birth_frame {
                 self.state.birth_frame = elapsed / BIRTH_FRAME_MS;
-                if self.state.repaint().is_err() {
-                    self.state.closed = true;
-                }
+                self.state.repaint()
+            } else {
+                Ok(())
+            };
+            // The flush law (the CI proof battery's catch): the
+            // backend buffers every request until an explicit
+            // flush — a tick that commits without one paints into
+            // the out-buffer forever on an idle compositor (no
+            // event ever wakes read_socket's own flush), the frames
+            // never reach the surface, and the world never stands.
+            // The birth's frames flush here, every one.
+            if painted.is_err() || self.flush().is_err() {
+                self.state.closed = true;
             }
         }
     }

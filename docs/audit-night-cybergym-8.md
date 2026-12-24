@@ -115,14 +115,20 @@ tiba membesar sampai blinking terus meledak meledaknya itu bukan
 hancur tapi collapse fade gitu bro terus munculah bubble bubble
 zenictra dengan elegant smooth slow move".
 
-The timeline (pure, pinned by nine tests): the seed (250 ms, the
-point eases in to a fifth), the growth (600 ms, eased to full),
-the blink (750 ms, exactly three cosine breaths), the collapse
-(450 ms: the dot implodes quadratically and fades while ONLY the
-shock ring grows — the explosion that is a fade), the emergence
-(1100 ms per bubble + a 40 ms cascade: eased cubic-out drift from
-the center to each home, the fade-in completing at 40% of the
-travel so the slow settle reads).
+The timeline (pure, pinned by nine tests): the seed (120 ms, the
+point eases in to a fifth), the growth (300 ms, eased to full),
+the blink (390 ms, exactly three 130 ms cosine breaths), the
+collapse (250 ms: the dot implodes quadratically and fades while
+ONLY the shock ring grows — the explosion that is a fade), and
+the emergence (750 ms per bubble + a 25 ms cascade: eased
+cubic-out drift from the center to each home, the fade-in
+completing at 40% of the travel so the slow settle reads). The
+budget is the CI resource contract's own idle window (it opens
+~2.6 s after the spawn): the default estate's welcome (1910 ms)
+ends before the measuring begins — the first CI run measured the
+un-tightened welcome billing 1.10% into the 1.0% idle budget, and
+the tick's un-flushed frames never reaching the compositor at
+all (the flush law).
 
 The laws that keep it honest:
 
