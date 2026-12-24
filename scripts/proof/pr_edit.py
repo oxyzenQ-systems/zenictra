@@ -207,8 +207,12 @@ RING_CLICK_PX = (500, 581)
 # The constants below are the CELL CENTERS, not the panel's.
 CONSOLE_CENTER = (1244, 36)
 WINDOW_REGION = (363, 95, 917, 625)
-WINDOW_SETUP_ROW_CENTER = (500, 304)
-WINDOW_SAVE_ROW_CENTER = (440, 273)
+# night-cybergym-7, the total redesign moved both rows (the MAIN
+# title and the dash rules added two rows above the save, two more
+# above the float door) — the unit pin (the edit battery row
+# centers test) and these pixels moved together.
+WINDOW_SETUP_ROW_CENTER = (500, 366)
+WINDOW_SAVE_ROW_CENTER = (440, 304)
 # The movable console (night-masterzen-3): the drag target parks it
 # at (640, 40) — the center the drag ends on, the region it paints
 # into; the window stays CENTERED wherever the console parks.

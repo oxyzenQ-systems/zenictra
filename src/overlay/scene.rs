@@ -116,6 +116,18 @@ const WINDOW_BORDER_GREY: Rgb = Rgb {
     b: 0x80,
 };
 
+/// The header band's deep grey (night-cybergym-7, the owner's
+/// ask: "di headernya backgroundnya dari grey ganti menjadi deep
+/// grey agak gelap/dimmed sedikit"): the border grey walked 40%
+/// of the way to black — the grip strip's own face, dimmed a touch
+/// under the rim it rides. A constant like the rim's: no theme and
+/// no custom color ever reaches it.
+const WINDOW_HEADER_GREY: Rgb = Rgb {
+    r: 0x4C,
+    g: 0x4C,
+    b: 0x4C,
+};
+
 /// The close row's tone (night-cybergym-4, the owner's engrave:
 /// "engrave close button di set-master floating window harus
 /// berwarna yellow dimmed"): a muted brass yellow, SOLID (never a
@@ -387,7 +399,7 @@ pub fn window_surface(
         word: word.to_string(),
         fill: None,
         dimmed: false,
-        blink: false,
+        blink: None,
         tone: None,
         action,
     };
@@ -401,67 +413,114 @@ pub fn window_surface(
 
     let mut lines: Vec<Line> = Vec::new();
     // The banner (night-cybergym-3, the owner's exact lines — the
-    // same three the terminal's `zenictra on` prints): the product
-    // line, the copyright, the rule of 42 dashes. Above it all
-    // stands the GRIP row (the drag handle — the dashes strip the
-    // owner drew: "----------", press it to move the window).
+    // same three the terminal's `zenictra on` prints; the
+    // copyright's lowercase spelling is the owner's
+    // night-cybergym-7 sketch, verbatim): the product line, the
+    // copyright, the rule of 42 dashes. Above it all stands the
+    // GRIP row (the drag handle — the owner's strip: press it
+    // anywhere to move the window).
     lines.push(Line::Grip);
     lines.push(Line::Label("zenictra, A realtime setup.".to_string()));
     lines.push(Line::Label(
-        "Copyright (c) 2026 rezky_nightky (oxyzenQ)".to_string(),
+        "copyright (c) 2026 rezky_nightky (oxyzenQ)".to_string(),
     ));
     lines.push(Line::Label("-".repeat(42)));
 
-    // ── [main] ──
-    lines.push(Line::Label("[main]".to_string()));
-    // The owner's vertical order (night-cybergym-5, the redesign
-    // sketch): save-setup FIRST — the row the flow touches most —
-    // then the float door on its own row (the keys door retired
-    // with the manager: the edit-key rows below ARE the keys lane,
-    // a row's arm the explicit intent), the counter, one edit-key
-    // row per live bubble, and the steppers.
+    // ── MAIN (night-cybergym-7, the owner's total redesign: the
+    // titled sections carry the single-dash rule between the
+    // groups) ─────────────────────────────────────────────────
+    lines.push(Line::Label("MAIN".to_string()));
+    lines.push(Line::Label("-".to_string()));
+    // The owner's vertical order (night-cybergym-5, carried): the
+    // save FIRST — the row the flow touches most — then the float
+    // door on its own row.
     lines.push(Line::Row(vec![cell("save-setup", SheetAction::SaveSetup)]));
+    lines.push(Line::Label("-".to_string()));
     lines.push(Line::Row(vec![cell(
         "setup-float-position",
         SheetAction::SetupFloat,
     )]));
-    // The counter (night-cybergym-4's own words): the live count
-    // over the 50-key domain's ceiling.
+    lines.push(Line::Label("-".to_string()));
+    // The counter (night-cybergym-7, the owner's own word): the
+    // live count over the 50-key domain's ceiling.
     lines.push(Line::Label(format!(
-        "bubble-keys: {}/{}",
+        "list-bubble-keys: {}/{}",
         view.bubble_keys.len(),
         crate::keys::DOMAIN_SIZE
     )));
-    // The edit-key rows (night-cybergym-5, the owner's redesign:
-    // "edit-key-1: a" — one row per live bubble, the row's identity
-    // the bubble's own key, the click the arm). The ARMED row
-    // carries the typed-so-far buffer in brackets (the eye follows
-    // the word growing), and a standing refusal rides the blink
-    // flag — the red phase paints, the tick flips it, a correct
-    // input clears it.
+    // The key list (night-cybergym-7, the owner's redesign): one
+    // indicator row per live bubble — "key-1: a", the row number
+    // and the key's own spelling, the arrows by their words.
+    // Indicators, not buttons: the edit form below owns the
+    // edits, a click never binds.
     for (index, key) in view.bubble_keys.iter().enumerate() {
-        let spelling = key.file_spelling();
-        let mut word = format!("edit-key-{}: {spelling}", index + 1);
-        let mut blink = false;
-        if let Some(arm) = &view.edit_arm
-            && arm.target == *key
-        {
-            if !arm.buffer.is_empty() {
-                word.push_str(&format!(" [{}]", arm.buffer));
-            }
-            blink = arm.refused && arm.blink_on;
-        }
-        lines.push(Line::Row(vec![SheetCell {
-            rect: (0, 0, cell_w(&word), SHEET_ROW_H),
-            word,
-            fill: None,
-            dimmed: false,
-            blink,
-            tone: None,
-            action: SheetAction::ArmEditKey(*key),
-        }]));
+        lines.push(Line::Label(format!(
+            "key-{}: {}",
+            index + 1,
+            key.file_spelling()
+        )));
     }
-    // The steppers ride the rows' tail (the quick add/del the
+    // The edit form (night-cybergym-7, the owner's redesign): the
+    // section title (a title, not a button), the number field (a
+    // box — click it to focus, the typed digits landing live), the
+    // readonly key indicator (realtime: it names the key the typed
+    // number selects), the key field (click to focus, the word
+    // building), and the confirm button — the judge on the click,
+    // no delay to wait out. A standing refusal blinks its own
+    // field: RED the invalid input, YELLOW the taken key.
+    let form = view.edit_form.as_ref();
+    let no_value = form
+        .map(|f| f.no_buffer.clone())
+        .filter(|buffer| !buffer.is_empty())
+        .unwrap_or_else(|| "1".to_string());
+    let key_value = form
+        .map(|f| f.key_buffer.clone())
+        .filter(|buffer| !buffer.is_empty())
+        .unwrap_or_else(|| "v".to_string());
+    // The live selection: the typed number's own bubble (the empty
+    // buffer rides the placeholder's default, bubble 1), the
+    // honest dash when the number stands out of range.
+    let selected = form
+        .and_then(|f| f.no_buffer.trim().parse::<usize>().ok())
+        .unwrap_or(1);
+    let current_key = if selected >= 1 && selected <= view.bubble_keys.len() {
+        view.bubble_keys[selected - 1].file_spelling()
+    } else {
+        "-".to_string()
+    };
+    // The refusal's phase on one field: Some(color) on the lit
+    // half of the blip, None on the dark half and while nothing
+    // stands.
+    let refusal_blink = |field: EditField| {
+        view.edit_form.as_ref().and_then(|f| {
+            let (refused_field, blink) = f.refusal?;
+            (refused_field == field && f.blink_on).then_some(blink)
+        })
+    };
+    lines.push(Line::Label("edit-bubble-bellow".to_string()));
+    let no_word = format!("bubble-to-edit-no: {no_value}");
+    lines.push(Line::Row(vec![SheetCell {
+        rect: (0, 0, cell_w(&no_word), SHEET_ROW_H),
+        word: no_word,
+        fill: None,
+        dimmed: false,
+        blink: refusal_blink(EditField::No),
+        tone: None,
+        action: SheetAction::FocusEditNo,
+    }]));
+    lines.push(Line::Label(format!("current-key-use: {current_key}")));
+    let key_word = format!("change-key-to: {key_value}");
+    lines.push(Line::Row(vec![SheetCell {
+        rect: (0, 0, cell_w(&key_word), SHEET_ROW_H),
+        word: key_word,
+        fill: None,
+        dimmed: false,
+        blink: refusal_blink(EditField::Key),
+        tone: None,
+        action: SheetAction::FocusEditKey,
+    }]));
+    lines.push(Line::Row(vec![cell("confirm", SheetAction::ConfirmEdit)]));
+    // The steppers ride the form's tail (the quick add/del the
     // owner already owns), the dim law painting their refusals: a
     // full domain dims the plus, an empty layout dims the minus.
     lines.push(Line::Row(vec![
@@ -470,7 +529,7 @@ pub fn window_surface(
             word: "add-bubble+".to_string(),
             fill: None,
             dimmed: view.bubble_keys.len() >= crate::keys::DOMAIN_SIZE,
-            blink: false,
+            blink: None,
             tone: None,
             action: SheetAction::AddBubble,
         },
@@ -479,11 +538,12 @@ pub fn window_surface(
             word: "del-bubble-".to_string(),
             fill: None,
             dimmed: view.bubble_keys.is_empty(),
-            blink: false,
+            blink: None,
             tone: None,
             action: SheetAction::DelBubble,
         },
     ]));
+    lines.push(Line::Label("-".to_string()));
     lines.push(Line::Label(format!("session: {session_active}")));
     // The named sessions: one pill each, the active one wears the
     // [active] mark, a click loads its layout.
@@ -508,14 +568,15 @@ pub fn window_surface(
             word: "del-session".to_string(),
             fill: None,
             dimmed: view.active_session.is_none(),
-            blink: false,
+            blink: None,
             tone: None,
             action: SheetAction::DelSession,
         },
     ]));
 
-    // ── [advanced] ──
-    lines.push(Line::Label("[advanced]".to_string()));
+    // ── ADVANCED ──────────────────────────────────────────────
+    lines.push(Line::Label("ADVANCED".to_string()));
+    lines.push(Line::Label("-".to_string()));
     lines.push(Line::Label(format!("color: {}", view.color.to_hex())));
     // The saved swatches: the fill IS the color, the active one
     // carries the [active] mark as its word.
@@ -527,7 +588,7 @@ pub fn window_surface(
             word: word.to_string(),
             fill: Some(*color),
             dimmed: false,
-            blink: false,
+            blink: None,
             tone: None,
             action: SheetAction::SetColor(*color),
         });
@@ -538,11 +599,12 @@ pub fn window_surface(
         word: "remove-colors".to_string(),
         fill: None,
         dimmed: view.colors.len() <= 1,
-        blink: false,
+        blink: None,
         tone: None,
         action: SheetAction::DropColor,
     });
     lines.push(Line::Row(color_cells));
+    lines.push(Line::Label("-".to_string()));
     lines.push(Line::Label(format!("style: {}", view.style.as_str())));
     // The seven styles, the owner's own words (the display names;
     // the file spelling rides its own law in the settings store).
@@ -567,16 +629,19 @@ pub fn window_surface(
         })
         .collect();
     lines.push(Line::Row(style_cells));
+    lines.push(Line::Label("-".to_string()));
     lines.push(Line::Label(format!("size: {}", view.size_px)));
     lines.push(Line::Row(vec![
         cell("size+", SheetAction::SizeStep(4)),
         cell("size-", SheetAction::SizeStep(-4)),
     ]));
+    lines.push(Line::Label("-".to_string()));
     lines.push(Line::Label(format!("fade: {:.1}", view.opacity)));
     lines.push(Line::Row(vec![
         cell("fade+", SheetAction::FadeStep(0.1)),
         cell("fade-", SheetAction::FadeStep(-0.1)),
     ]));
+    lines.push(Line::Label("-".to_string()));
     lines.push(Line::Label(format!(
         "scheduler-engine: {}",
         view.engine.as_str()
@@ -597,13 +662,12 @@ pub fn window_surface(
     })
     .collect();
     lines.push(Line::Row(engine_cells));
-    // The theme lane (night-masterzen-4, the owner's engrave): six
-    // whole-look presets, one row of cells — the owner's four
-    // (spaceship, z-cyber-blade, neon-purple, laser-nanoseconds)
-    // and the agent's two (mariana, terminal-amber), a click
-    // applying the pair realtime, the ACTIVE one wearing [active].
-    // The window's own panel stays pure black whatever the theme
-    // (the owner's law: no color conflicts behind the rows).
+    lines.push(Line::Label("-".to_string()));
+    // The theme lane: the estate's six plus the zyntralium ports
+    // (night-cybergym-7) — one row of cells, a click applying the
+    // pair realtime, the ACTIVE one wearing [active]. The window's
+    // own panel stays pure black whatever the theme (the owner's
+    // law: no color conflicts behind the rows).
     lines.push(Line::Label(format!("theme: {}", view.theme.as_str())));
     let theme_cells: Vec<SheetCell> = crate::settings::ZxqTheme::ALL
         .iter()
@@ -617,9 +681,11 @@ pub fn window_surface(
         })
         .collect();
     lines.push(Line::Row(theme_cells));
+    lines.push(Line::Label("-".to_string()));
 
-    // ── [program] ──
-    lines.push(Line::Label("[program]".to_string()));
+    // ── PROGRAM ───────────────────────────────────────────────
+    lines.push(Line::Label("PROGRAM".to_string()));
+    lines.push(Line::Label("-".to_string()));
     // The canvas row's label names the LIVE output (the machine's
     // own truth, read from the compositor — never a stored guess).
     lines.push(Line::Label(format!(
@@ -628,14 +694,10 @@ pub fn window_surface(
     )));
     // The canvas presets: the default plus the owner's adopted
     // customs — the active one wears [active], a click makes a
-    // preset active. night-cybergym-4, the owner's adaptive law:
-    // the add-custom/del-custom cells are GONE — zenictra is
-    // dynamic and aware of the OS's own condition (the LIVE output
-    // size is the label's own truth, read from the compositor every
-    // frame), and the coordinate limit is the KERNEL's, not
-    // zenictra's — a preset list the user curates by hand in the
-    // file (the honest lane for a rare change) needs no adoption
-    // buttons at all. Simple is the law.
+    // preset active. night-cybergym-4's adaptive law: the
+    // add-custom/del-custom cells are GONE — the LIVE output size
+    // is the label's own truth, and the coordinate limit is the
+    // KERNEL's, not zenictra's.
     let mut canvas_cells: Vec<SheetCell> = Vec::new();
     for preset in &view.canvases {
         let word = if *preset == view.canvas {
@@ -646,12 +708,19 @@ pub fn window_surface(
         canvas_cells.push(cell(&word, SheetAction::SetCanvas(*preset)));
     }
     lines.push(Line::Row(canvas_cells));
+    // The pinned footer (the frame's bottom bar): the two exit
+    // verbs, the dash rule, and the VERSION row — dynamic, cut
+    // from the package's own version (night-cybergym-7, the
+    // owner's ask: "jangan sampai stale/hardcoded harus dynamic
+    // ngeikuti package" — env!("CARGO_PKG_VERSION") at compile
+    // time, the same constant -V prints; a version bump moves it
+    // with the package, never by hand).
     lines.push(Line::Row(vec![SheetCell {
         rect: (0, 0, cell_w("close"), SHEET_ROW_H),
         word: "close".to_string(),
         fill: None,
         dimmed: false,
-        blink: false,
+        blink: None,
         tone: Some(CellTone::Close),
         action: SheetAction::CloseWindow,
     }]));
@@ -660,11 +729,18 @@ pub fn window_surface(
         word: "turn-off-zenictra".to_string(),
         fill: None,
         dimmed: false,
-        blink: false,
+        blink: None,
         tone: Some(CellTone::TurnOff),
         action: SheetAction::TurnOff,
     }]));
-
+    lines.push(Line::Label("-".to_string()));
+    // The VERSION row (night-cybergym-7, the owner's ask: "jangan
+    // sampai stale/hardcoded harus dynamic ngeikuti package"): cut
+    // straight from the package's own version at compile time —
+    // the same constant info::build::VERSION carries (kept inline
+    // so the spike binary's tree needs no info module), a version
+    // bump moving it with the package, never by hand.
+    lines.push(Line::Label(format!("v{}", env!("CARGO_PKG_VERSION"))));
     // The panel's FIXED frame (night-cybergym-4, the owner's
     // iPhone-screen law): the width reduced ~12 px and the height
     // halved from the cybergym-3 frame — 553 wide (the even-law
@@ -806,15 +882,25 @@ pub fn window_scroll_max(view: &WindowView, width: i32, height: i32) -> i32 {
     // SHEET_FOOTER_CELLS cells are the pinned footer — everything
     // before them is scrolling content, wherever it was placed.
     let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
+    // The footer's own labels (night-cybergym-7: the dash rule and
+    // the version row) are pinned chrome — the LAST
+    // SHEET_FOOTER_LABELS labels stand outside the scroll's
+    // measure, INDEX-based (a deep content label sits below the
+    // footer band at scroll zero too — geometry would misread
+    // it); the banner trio rides the header, far above the floor.
+    let footer_labels_from = labels.len().saturating_sub(SHEET_FOOTER_LABELS);
     let content_extent = cells
         .iter()
         .enumerate()
         .filter(|(index, _)| *index < footer_from)
         .map(|(_, c)| c.rect)
-        // The labels are all content (the banner trio rides the
-        // header, far above the floor — harmless in the max; the
-        // footer carries rows, never labels).
-        .chain(labels.iter().map(|(_, rect)| *rect))
+        .chain(
+            labels
+                .iter()
+                .enumerate()
+                .filter(|(index, _)| *index < footer_labels_from)
+                .map(|(_, (_, rect))| *rect),
+        )
         .map(|rect| rect.1 + rect.3)
         .max()
         .unwrap_or(viewport_bottom);
@@ -1192,9 +1278,13 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
     // stays the drag handle: press it anywhere to move the window.
     {
         let (gx, gy, gw, gh) = grip;
+        // The header band's deep grey (night-cybergym-7, the
+        // owner's ask): the strip dims under the rim's own grey —
+        // the SOLID law holds (a handle reads as furniture, and
+        // furniture is solid, never a translucent wash).
         let mut grip_style = *style;
-        grip_style.gradient_start = WINDOW_BORDER_GREY;
-        grip_style.gradient_end = WINDOW_BORDER_GREY;
+        grip_style.gradient_start = WINDOW_HEADER_GREY;
+        grip_style.gradient_end = WINDOW_HEADER_GREY;
         paint_word_box(
             pixels,
             width,
@@ -1234,8 +1324,16 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
     // name, the cells act). The BANNER trio rides the header (never
     // clipped); the content labels ride the viewport's clip.
     let header_labels = SHEET_HEADER_ROWS as usize - 1; // the grip is not a label
+    // The footer's own labels (night-cybergym-7): the LAST
+    // SHEET_FOOTER_LABELS labels — the dash rule and the version
+    // row — are pinned chrome like the footer cells. INDEX-based,
+    // never geometry: a deep content label sits below the footer
+    // band at scroll zero too, and a geometry test would unclip
+    // the whole deep estate under the rim (the leak the scrolled-
+    // content pin caught in the first draft).
+    let footer_labels_from = labels.len().saturating_sub(SHEET_FOOTER_LABELS);
     for (index, (word, rect)) in labels.iter().enumerate() {
-        let clip = if index < header_labels {
+        let clip = if index < header_labels || index >= footer_labels_from {
             None
         } else {
             Some(viewport)
@@ -1293,16 +1391,21 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
         if chrome.window_press.as_ref() == Some(&cell.action) {
             rect.1 += PRESS_SINK_PX;
         }
-        if cell.blink {
-            // The blink law (night-cybergym-5): the refused edit-key
-            // row paints the deep dimmed red, SOLID, dark ink — the
-            // same tone discipline the turn-off verb rides, immune
-            // to every theme and custom color. The phase (the blip)
-            // rides the view's blink flag; the tick flips it until a
-            // correct input clears the refusal.
+        if let Some(blink_color) = cell.blink {
+            // The blink law (night-cybergym-7, the owner's
+            // two-color ask): the refused field paints its own
+            // deep dimmed color, SOLID, dark ink — RED the invalid
+            // input, YELLOW the taken key — the same tone
+            // discipline the exit verbs ride, immune to every
+            // theme and custom color. The phase (the blip) rides
+            // the view's blink flag; the tick flips it until a
+            // correct confirm clears the refusal.
             let mut blink_style = *style;
-            blink_style.gradient_start = TURNOFF_RED;
-            blink_style.gradient_end = TURNOFF_RED;
+            blink_style.gradient_start = match blink_color {
+                EditBlink::Red => TURNOFF_RED,
+                EditBlink::Yellow => CLOSE_YELLOW,
+            };
+            blink_style.gradient_end = blink_style.gradient_start;
             paint_word_box_clipped(
                 pixels,
                 width,
@@ -1421,6 +1524,51 @@ fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, st
                 pixels, width, height, rect, &cell.word, pill_scale, alpha, style, 10.0,
                 LETTER_INK, cell_clip,
             );
+        }
+    }
+    // The scroll indicator (night-cybergym-7, the owner's ask:
+    // "untuk indicator agar ini bisa discroll harusnya kasih line
+    // di posisi border kanan bro ya bentuknya sama kayak garis di
+    // bawah center itu yang bisa di scroll ke bawah"): a dashed
+    // line riding the right border's inside edge — the dashes
+    // language the rule under the banner speaks, stood upright.
+    // The THUMB: its length is the viewport's own share of the
+    // content, its place the scroll's own fraction of the travel —
+    // the eye reads how deep the estate runs and where the row
+    // stands. Nothing paints while the content fits (a full bar
+    // on an unscrollable window is a lie).
+    {
+        let max = window_scroll_max(view, width, height);
+        if max > 0 {
+            let track_h = viewport_bottom - viewport_top;
+            let content_h = track_h + max;
+            // The viewport's share, floored at a finger-visible
+            // thumb (a 50-row estate never shrinks it to a hair).
+            let thumb_h = ((track_h * track_h) / content_h).max(24).min(track_h);
+            let travel = (track_h - thumb_h).max(0);
+            let thumb_y = viewport_top + (travel * chrome.window_scroll.max(0)) / max;
+            let (bx, _by, bw, _bh) = panel;
+            let sx = bx + bw - SHEET_PAD + 2;
+            let mut bar_style = *style;
+            bar_style.gradient_start = WINDOW_BORDER_GREY;
+            bar_style.gradient_end = WINDOW_BORDER_GREY;
+            // The dashes: 6 px segments parted by 4 px gaps — the
+            // rule line's own rhythm, upright.
+            let mut seg_y = thumb_y;
+            while seg_y + 6 <= thumb_y + thumb_h {
+                paint_word_box(
+                    pixels,
+                    width,
+                    height,
+                    (sx, seg_y, 4, 6),
+                    "",
+                    1,
+                    style.opacity,
+                    &bar_style,
+                    2.0,
+                );
+                seg_y += 10;
+            }
         }
     }
     // The height-resize handle (night-cybergym-5, the owner's
@@ -2050,14 +2198,23 @@ pub enum SheetAction {
     /// rows ARE the keys lane now — a row's ARM is the explicit
     /// intent no scope gate can beat.
     SetupFloat,
-    /// Arm the edit-key row for `Key`'s bubble (night-cybergym-5,
-    /// the owner's redesign): the row becomes the input's target —
-    /// the keys typed afterwards land in its buffer, the 3-second
-    /// settle confirms, and a refusal blinks the row red until a
-    /// correct input lands. A key that left the layout mid-press
-    /// does nothing (the surface rebuilds; the action is the
-    /// identity that survives it).
-    ArmEditKey(crate::keys::Key),
+    /// Focus the edit form's number field (night-cybergym-7, the
+    /// owner's redesign): bubble-to-edit-no — the keyboard feeds
+    /// the digits, the current-key-use indicator follows live. The
+    /// form is one state: the buffers and any standing refusal
+    /// carry across the field switch.
+    FocusEditNo,
+    /// Focus the edit form's key field: change-key-to — the
+    /// keyboard builds the new key's word (letters append, an
+    /// unambiguous stroke replaces).
+    FocusEditKey,
+    /// The confirm button (night-cybergym-7, the owner's ask:
+    /// "confirm perubahan realtime tanpa wait jeda 3 detik seperti
+    /// versi old"): the judge runs on the CLICK — a bind lands
+    /// live, an invalid input blinks the field red, a taken key
+    /// blinks it yellow, and the blink stands until a correct
+    /// confirm resolves it.
+    ConfirmEdit,
     /// Add one bubble (the count stepper's + lane): the next free
     /// letter, the default mode and inject, a cascade position —
     /// the 50-key law and the free-key law name their refusals.
@@ -2126,12 +2283,13 @@ pub struct SheetCell {
     pub fill: Option<Rgb>,
     /// The dim law: the cell that does not apply paints dimmed.
     pub dimmed: bool,
-    /// The blink law (night-cybergym-5, the owner's ask: "indicator
-    /// buttonya berubah jadi warna red blip blip sampai gue input
-    /// correct"): the refused edit-key row blinks red until a
-    /// correct input lands — the paint reads the phase the view
-    /// carries, the tick flips it.
-    pub blink: bool,
+    /// The blink law (night-cybergym-7, the owner's two-color
+    /// law): the field carrying a standing refusal blinks its own
+    /// color — RED for the invalid input, YELLOW for the taken key
+    /// (the collision) — the paint reads the phase the view
+    /// carries, the tick flips it, and a correct confirm clears
+    /// it. None while no refusal stands.
+    pub blink: Option<EditBlink>,
     /// The tone law (night-cybergym-4, the owner's engrave): the
     /// window's own exit verbs wear their own SOLID colors — close
     /// the dimmed yellow, turn-off the dimmed red — immune to every
@@ -2163,21 +2321,24 @@ impl CellTone {
     }
 }
 
-/// The armed edit-key row's view (night-cybergym-5): what the
-/// surface's edit-key row and the blink paint read — the target, the
-/// typed-so-far buffer, and the refusal's blink phase (true = the
-/// red half of the blink).
+/// The edit form's view (night-cybergym-7, the owner's
+/// redesign): what the form's rows and the blink paint — the
+/// focused field, the two typed buffers, and the standing refusal
+/// (its field, its color, and the blink's phase — true = the lit
+/// half of the blip).
 #[derive(Debug, Clone, PartialEq)]
-pub struct EditArmView {
-    /// The bubble being rebound (its key at arm time).
-    pub target: crate::keys::Key,
-    /// The typed text so far (letters build words; digits, symbols,
-    /// and the arrow keys settle at once).
-    pub buffer: String,
-    /// True while a refusal stands (the red blink, until a correct
-    /// input lands).
-    pub refused: bool,
-    /// The blink's phase — the tick flips it at the blink cadence.
+pub struct EditFormView {
+    /// The focused field (which one the keyboard feeds).
+    pub focus: EditField,
+    /// The number field's typed digits ("" = the placeholder's
+    /// default, bubble 1).
+    pub no_buffer: String,
+    /// The key field's typed word ("" = the placeholder "v").
+    pub key_buffer: String,
+    /// The standing refusal: its field, its color, and the phase
+    /// the blip paints (None while no verdict stands).
+    pub refusal: Option<(EditField, EditBlink)>,
+    /// The blink's phase — the tick flips it at the cadence.
     pub blink_on: bool,
 }
 
@@ -2207,14 +2368,15 @@ pub struct WindowView {
     /// The ACTIVE session's name (the pill that carries [active];
     /// None = the live setup, no session named yet).
     pub active_session: Option<String>,
-    /// The live bubbles' keys, in layout order (the edit-key rows'
+    /// The live bubbles' keys, in layout order (the key list rows'
     /// own estate — one row per live bubble, the counter above
     /// them).
     pub bubble_keys: Vec<crate::keys::Key>,
-    /// The armed edit-key row (night-cybergym-5): the target being
-    /// rebound, its live buffer, and the refusal blink's phase —
-    /// None while no row stands armed.
-    pub edit_arm: Option<EditArmView>,
+    /// The edit form (night-cybergym-7): the focused field, its
+    /// typed buffers, and the standing refusal — None while no
+    /// field stands focused (the rows still paint, on their
+    /// placeholder defaults).
+    pub edit_form: Option<EditFormView>,
     /// The canvas presets, at most ten (the canvas rows).
     pub canvases: Vec<(u32, u32)>,
     /// The active canvas preset (the row that carries [active]).
@@ -2257,10 +2419,12 @@ pub const SHEET_CONTENT_FLOOR_W: i32 = 553 - 2 * SHEET_PAD;
 /// and the footer), it never grows the window on its own.
 pub const SHEET_PANEL_FLOOR_H: i32 = 530;
 /// The height-resize band's floor (night-cybergym-5, the owner's
-/// "resize height doang" ask): the header plus the footer plus a
-/// two-row viewport — a phone screen folded nearly shut, but never
-/// past its own chrome.
-pub const SHEET_PANEL_MIN_H: i32 = 240;
+/// "resize height doang" ask — night-cybergym-7, the widened
+/// footer's own recompute): the header (4 rows) plus the footer (4
+/// rows — the two verbs, the dash rule, the version) plus the
+/// pads and gaps plus a two-row viewport — a phone screen folded
+/// nearly shut, but never past its own chrome.
+pub const SHEET_PANEL_MIN_H: i32 = 326;
 /// The height-resize band's ceiling: a tall phone screen; the
 /// content still scrolls inside whatever the height (a bub-50
 /// estate outgrows any panel — the scroll law owns it).
@@ -2269,15 +2433,20 @@ pub const SHEET_PANEL_MAX_H: i32 = 900;
 /// law): the drag grip + the owner's three banner lines — the
 /// window's own chrome, never scrolled.
 pub const SHEET_HEADER_ROWS: i32 = 4;
-/// The frame's FIXED footer rows (night-cybergym-4, the scroll
-/// law): close and turn-off — pinned to the frame's bottom,
-/// always reachable whatever the scroll (the phone-screen
-/// bottom-bar law).
-pub const SHEET_FOOTER_ROWS: i32 = 2;
+/// The frame's FIXED footer rows (night-cybergym-4's scroll law,
+/// widened by night-cybergym-7, the owner's redesign): close,
+/// turn-off, the dash rule, and the VERSION row — pinned to the
+/// frame's bottom, always reachable whatever the scroll (the
+/// phone-screen bottom-bar law).
+pub const SHEET_FOOTER_ROWS: i32 = 4;
 /// The footer's cell count — the LAST cells of the surface's vec
 /// (the hit-test's viewport guard names them; a test pins the
 /// count against the window's own build).
 pub const SHEET_FOOTER_CELLS: usize = 2;
+/// The footer's LABEL count (night-cybergym-7): the dash rule and
+/// the version row — the last labels of the surface's vec, pinned
+/// chrome beside the footer cells.
+pub const SHEET_FOOTER_LABELS: usize = 2;
 
 pub const MENU_PILL_W: i32 = 96;
 /// The option menu's pill box, px tall.
@@ -2608,120 +2777,184 @@ pub fn entry_commit(
 }
 
 // =============================================================================
-// The ZXQ-77 edit-key input (night-cybergym-5, the owner's redesign)
+// The ZXQ-77 edit form (night-cybergym-7, the owner's redesign)
 // =============================================================================
 //
-// The owner's contract, verbatim: click an edit-key row ("click
-// button edit-key-2 dia suruh input gue key, gue input key y ya dia
-// automatic ganti dari b ke y"), type the key on the keyboard, and
-// the row's bubble rebinds. The valid inputs are the 50-key domain's
-// own spellings — a single character (a..z, 0..9, the no-shift
-// symbols) or an arrow's word ("left", "right", "up", "down"); a
-// word must not be mistaken for a duplicate or judged too early, so
-// the confirm rides a DELAY: nothing is judged until the typing
-// PAUSES for three seconds ("tambahkan jeda/slow time confirm...
-// delay sekitar 3seconds baru confirm"), and a typo ("lefxf") after
-// the pause is confirmed INVALID — the terminal's verbose line names
-// it AND the row's indicator blinks red ("indicator buttonya berubah
-// jadi warna red blip blip sampai gue input correct baru blipnya
-// gone"), the blink standing until a correct input lands. Digits,
-// symbols, and the arrow KEYS themselves are unambiguous (no word
-// starts with them), so they settle at once — only letters ever
-// wait, because only letters build words.
+// The owner's contract, verbatim: the edit-key rows and the
+// 3-second settle retired with the manager-era lane; the edit
+// section is a FORM now — "bubble-to-edit-no: 1" (which bubble the
+// change aims at), "current-key-use: a" (the readonly indicator,
+// updating realtime as the number is typed), and "change-key-to: v"
+// (the new key) — with a CONFIRM button that judges on the click,
+// realtime, no delay to wait out. The verdicts wear their own
+// colors (the owner's two-color law): an invalid input blinks the
+// field RED, a key another bubble already owns blinks it YELLOW
+// (the collision), and a correct confirm applies silently —
+// "kalo input benar nothing bro, fine realtime work gitu bro". The
+// blink stands until a correct confirm resolves it ("sampai gue
+// input correct baru blipnya gone"), and the verbose lane prints
+// the same words the blink rides.
 
-/// The settle delay, whole milliseconds (the owner's three-second
-/// confirm: the judge never runs mid-word, only after the pause).
-pub const EDIT_CONFIRM_MS: u64 = 3_000;
 /// The refusal blink's cadence, whole milliseconds (the blip's own
 /// pace, ~2.5 Hz — the eye catches it, the repaint stays cheap).
 pub const EDIT_BLINK_MS: u64 = 400;
-/// The typed buffer's hard cap (the longest legal word is five
-/// letters; a runaway buffer is a runaway typo, judged at the
-/// settle like any other stranger).
+/// The key field's hard cap (the longest legal word is five
+/// letters; a runaway buffer is a runaway typo, refused at the
+/// confirm like any other stranger).
 pub const EDIT_BUFFER_CAP: usize = 8;
+/// The number field's cap (two digits — the 50-bubble ceiling never
+/// needs a third).
+pub const EDIT_NUMBER_CAP: usize = 2;
 
-/// The typed-input state the scene carries while an edit-key row
-/// stands armed: the target bubble, the buffer, the confirm clock,
-/// and the standing refusal (the red blink's own word and phase).
+/// The form's fields — which one the keyboard feeds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EditField {
+    /// bubble-to-edit-no: the number being typed.
+    No,
+    /// change-key-to: the key being typed.
+    Key,
+}
+
+/// The standing refusal's color (the owner's two-verdict law).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EditBlink {
+    /// The invalid input — the red blip.
+    Red,
+    /// The taken key (the collision) — the yellow blip.
+    Yellow,
+}
+
+/// The standing refusal on one field: the color the blip paints and
+/// the word the verbose lane prints.
 #[derive(Debug, Clone, PartialEq)]
-pub struct EditInput {
-    /// The bubble being rebound — the armed row's key at arm time.
-    pub target: crate::keys::Key,
-    /// The typed text so far (letters append and wait; digits,
-    /// symbols, and arrows settle on the press).
-    pub buffer: String,
-    /// The last keystroke's instant (the settle clock's zero —
-    /// every key resets it).
-    pub last_press: std::time::Instant,
-    /// The standing refusal (the blink rides it until a correct
-    /// input lands); None while no verdict stands.
-    pub refused: Option<String>,
+pub struct EditRefusal {
+    /// The field the refusal stands on.
+    pub field: EditField,
+    /// The blip's color.
+    pub blink: EditBlink,
+    /// The verbose word (the terminal prints what the blip rides).
+    pub word: String,
+}
+
+/// The live form state the scene carries while a field stands
+/// focused (the player's key lane hands every domain key here).
+#[derive(Debug, Clone, PartialEq)]
+pub struct EditForm {
+    /// The focused field — the one the keyboard feeds.
+    pub focus: EditField,
+    /// The number field's typed digits ("" = the placeholder's own
+    /// default, bubble 1).
+    pub no_buffer: String,
+    /// The key field's typed word ("" = the placeholder "v").
+    pub key_buffer: String,
+    /// The standing refusal (the blip rides until a correct confirm
+    /// resolves it); None while no verdict stands.
+    pub refusal: Option<EditRefusal>,
     /// The blink's phase — the tick flips it while a refusal stands.
     pub blink_on: bool,
     /// The blink's last flip (the cadence clock).
     pub blink_last_flip: std::time::Instant,
 }
 
-impl EditInput {
-    /// A fresh arm: an empty buffer, the clock running, no verdict.
-    /// The refusal may CARRY OVER (the owner's law: the blink
-    /// stands until a correct input, and a re-arm of the same row is
-    /// not an input).
-    fn new(target: crate::keys::Key, refused: Option<String>) -> Self {
+impl EditForm {
+    /// Focus a field: the form is ONE state — the buffers and any
+    /// standing refusal carry across the field switch (switching
+    /// fields is not a new answer). A first focus starts fresh.
+    fn focus(field: EditField, previous: Option<Self>) -> Self {
+        if let Some(mut form) = previous {
+            form.focus = field;
+            return form;
+        }
         let now = std::time::Instant::now();
-        let blink_on = refused.is_some();
         Self {
-            target,
-            buffer: String::new(),
-            last_press: now,
-            refused,
-            blink_on,
+            focus: field,
+            no_buffer: String::new(),
+            key_buffer: String::new(),
+            refusal: None,
+            blink_on: false,
             blink_last_flip: now,
         }
     }
 }
 
-/// The judge's verdict — PURE over the buffer and the layout, the
-/// same grammar the player's rebind lane prints.
+/// The confirm's verdict — PURE over the form's buffers and the
+/// layout (the decision pinned, the orchestration thin).
 #[derive(Debug, Clone, PartialEq)]
-pub enum EditVerdict {
-    /// The buffer names a FREE domain key: rebind the target to it.
-    Bind(crate::keys::Key),
-    /// The refusal word (the terminal's verbose line and the blink's
-    /// own law): not a key, a taken key, or the target's own key.
-    Refuse(String),
+pub enum ConfirmVerdict {
+    /// The number field names no live bubble — the red blip rides
+    /// the number field.
+    BadNumber(String),
+    /// The key field names no domain key — the red blip rides the
+    /// key field.
+    InvalidKey(String),
+    /// The key field names a key another bubble already owns — the
+    /// yellow blip (the collision's own color).
+    Collision(String),
+    /// The key field names the target's own key — the correct input
+    /// that was already correct: nothing changes, the blink
+    /// clears, the verbose lane still names it.
+    SameKey(String),
+    /// The rebind: bubble no. `no`'s key becomes `to`, live.
+    Bind { no: usize, to: crate::keys::Key },
 }
 
-/// The edit-key input's whole judge, PURE (the tests pin every law):
-/// the buffer names one of the 50-key domain's spellings — a single
-/// character or an arrow's word — and the key it names must be free
-/// and not the target's own. Everything else is refused with the
-/// words the verbose lane prints.
-pub fn edit_input_judge(
-    buffer: &str,
-    target: crate::keys::Key,
-    taken: &[crate::keys::Key],
-) -> EditVerdict {
-    let typed = buffer.trim();
-    let parsed = crate::keys::Key::parse(typed);
-    let key = match parsed {
+/// The confirm's whole judge, PURE (the tests pin every law): the
+/// number field names a live bubble (the empty buffer rides the
+/// placeholder's own default, bubble 1), the key field names one of
+/// the 50-key domain's spellings — a single character or an arrow's
+/// word — and the key it names must be free. Every refusal word is
+/// the word the verbose lane prints and the blip rides.
+pub fn edit_confirm_judge(
+    no_buffer: &str,
+    key_buffer: &str,
+    bubble_keys: &[crate::keys::Key],
+) -> ConfirmVerdict {
+    if bubble_keys.is_empty() {
+        return ConfirmVerdict::BadNumber("no bubble stands — add one first".to_string());
+    }
+    let typed_no = no_buffer.trim();
+    let no = if typed_no.is_empty() {
+        1
+    } else {
+        match typed_no.parse::<usize>() {
+            Ok(no) => no,
+            Err(_) => {
+                return ConfirmVerdict::BadNumber(format!(
+                    "`{typed_no}` is not a bubble number — 1..={}",
+                    bubble_keys.len()
+                ));
+            }
+        }
+    };
+    if no < 1 || no > bubble_keys.len() {
+        return ConfirmVerdict::BadNumber(format!(
+            "bubble no. {no} does not stand — the layout holds 1..={}",
+            bubble_keys.len()
+        ));
+    }
+    let target = bubble_keys[no - 1];
+    let typed = key_buffer.trim();
+    if typed.is_empty() {
+        return ConfirmVerdict::InvalidKey("the key field is empty — type the new key".to_string());
+    }
+    let key = match crate::keys::Key::parse(typed) {
         Ok(key) => key,
         Err(_) => {
-            return EditVerdict::Refuse(format!(
+            return ConfirmVerdict::InvalidKey(format!(
                 "`{typed}` is not a key — a..z, 0..9, the no-shift symbols, or \
                  up | down | left | right"
             ));
         }
     };
     if key == target {
-        return EditVerdict::Refuse(format!("bubble '{target}' already answers to '{target}'"));
+        return ConfirmVerdict::SameKey(format!("bubble no. {no} already answers to '{target}'"));
     }
-    if taken.contains(&key) {
-        return EditVerdict::Refuse(format!(
+    if bubble_keys.contains(&key) {
+        return ConfirmVerdict::Collision(format!(
             "key '{key}' already owns a bubble — pick a free key"
         ));
     }
-    EditVerdict::Bind(key)
+    ConfirmVerdict::Bind { no, to: key }
 }
 
 /// The render seam's chrome inputs: everything the window and the
@@ -3188,12 +3421,11 @@ impl Scene {
         // A mode flip closes the option menu (night-masterzen-2):
         // the menu asked for the flip, its job is done — and the
         // window's press state resolves with it (a mid-press cell
-        // never leaks into the next open), the armed edit-key row
-        // with it (a typed buffer never leaks into a closed
-        // window).
+        // never leaks into the next open), the edit form with it
+        // (a typed buffer never leaks into a closed window).
         self.state.menu = MenuState::Closed;
         self.state.window_press = None;
-        self.state.edit_input = None;
+        self.state.edit_form = None;
         // The flag lives TWICE by design - once in the state (the
         // input region and the resize path), once in the style
         // snapshot the pure renderer reads for the ring color - and
@@ -3269,17 +3501,19 @@ impl Scene {
         self.state.edit_scope
     }
 
-    /// True while an edit-key row stands armed and the window holds
-    /// it (night-cybergym-5): every domain key the player observes
-    /// routes into the row's buffer while this answers true — the
-    /// inject and rebind lanes stand down for the typing.
+    /// True while a field of the edit form stands focused and the
+    /// window holds it (night-cybergym-7): every domain key the
+    /// player observes routes into the focused field while this
+    /// answers true — the inject and rebind lanes stand down for
+    /// the typing.
     pub fn edit_input_armed(&self) -> bool {
-        self.state.menu == MenuState::Window && self.state.edit_input.is_some()
+        self.state.menu == MenuState::Window && self.state.edit_form.is_some()
     }
 
-    /// One typed domain key into the armed row (night-cybergym-5) —
-    /// see [`SceneState::edit_input_press`] for the law. Repaints
-    /// (the row's word carries the live buffer).
+    /// One typed domain key into the edit form's focused field
+    /// (night-cybergym-7) — see [`SceneState::edit_input_press`]
+    /// for the law. Repaints (the field's word carries the live
+    /// buffer, the key indicator follows live).
     pub fn edit_input_press(&mut self, key: crate::keys::Key) -> Result<(), BubbleError> {
         if self.state.closed {
             return Err(BubbleError::Closed);
@@ -3294,35 +3528,24 @@ impl Scene {
         Ok(())
     }
 
-    /// The edit-key lane's next wake, whole milliseconds
-    /// (night-cybergym-5): the confirm deadline while a buffer
-    /// waits out its pause, the blink cadence while a refusal
-    /// stands, None while no arm lives. The player's poll rides the
-    /// answer as its timeout so the clock never depends on the
-    /// compositor speaking.
+    /// The edit form's next wake, whole milliseconds
+    /// (night-cybergym-7): the blink cadence while a refusal
+    /// stands, None while no form lives or no verdict rides — the
+    /// confirm button owns the judging now, no settle clock waits.
+    /// The player's poll rides the answer as its timeout so the
+    /// blip never depends on the compositor speaking.
     pub fn edit_input_wake_ms(&self) -> Option<u64> {
-        let input = self.state.edit_input.as_ref()?;
-        if !input.buffer.is_empty() {
-            let elapsed = input.last_press.elapsed().as_millis() as u64;
-            let remain = EDIT_CONFIRM_MS.saturating_sub(elapsed);
-            if input.refused.is_some() {
-                return Some(remain.min(EDIT_BLINK_MS));
-            }
-            return Some(remain.max(1));
-        }
-        if input.refused.is_some() {
-            return Some(EDIT_BLINK_MS);
-        }
-        None
+        let form = self.state.edit_form.as_ref()?;
+        form.refusal.as_ref().map(|_| EDIT_BLINK_MS)
     }
 
-    /// The edit-key lane's clock tick (night-cybergym-5) — see
-    /// [`SceneState::tick_edit_input`]. Cheap when no arm lives.
+    /// The edit form's clock tick (night-cybergym-7) — see
+    /// [`SceneState::tick_edit_form`]. Cheap when no form lives.
     pub fn tick(&mut self) {
-        self.state.tick_edit_input();
+        self.state.tick_edit_form();
     }
 
-    /// Take the edit-key lane's verbose notices (night-cybergym-5):
+    /// Take the edit form's verbose notices (night-cybergym-7):
     /// the bind confirmations and the refusal words the player's
     /// terminal prints — the honest lane beside the blink.
     pub fn take_edit_notices(&mut self) -> Vec<String> {
@@ -3693,14 +3916,15 @@ struct SceneState {
     /// deferred lanes gone live): the buffer, its kind, and the
     /// verdict word the field paints. None while no strip is up.
     entry: Option<EntryState>,
-    /// The armed edit-key row's input (night-cybergym-5): the
-    /// target, the typed buffer, the confirm clock, and the
-    /// standing refusal — None while no row stands armed.
-    edit_input: Option<EditInput>,
-    /// The edit-key lane's verbose notices (night-cybergym-5),
-    /// queued for the player's println — the terminal's own honest
-    /// lane ("bukan hanya verbose yang kasih tahu soal invalids
-    /// input").
+    /// The live edit form (night-cybergym-7, the owner's
+    /// redesign): Some while a field stands focused — the focused
+    /// field, the two typed buffers, and any standing refusal's
+    /// blink phase. Every OTHER window action resolves it (the
+    /// click IS the intent marker; one intent at a time).
+    edit_form: Option<EditForm>,
+    /// The edit form's verbose notices (night-cybergym-7), queued
+    /// for the player's println — the terminal's own honest lane
+    /// ("bukan hanya verbose yang kasih tahu soal invalids input").
     edit_notices: Vec<String>,
     /// The ACTIVE session's name (night-masterzen-3): set by a
     /// save (the name it saved under) and by a load (the name it
@@ -3961,6 +4185,16 @@ impl SceneState {
     /// + verify + the config write) to the player's loop.
     fn window_cell_action(&mut self, action: SheetAction) {
         let before = self.settings.clone();
+        // The form's own one-intent law (night-cybergym-7): every
+        // action OUTSIDE the form resolves it — a click IS the
+        // intent marker, and the form's own three cells are the
+        // only ones that keep it standing.
+        if !matches!(
+            action,
+            SheetAction::FocusEditNo | SheetAction::FocusEditKey | SheetAction::ConfirmEdit
+        ) {
+            self.edit_form = None;
+        }
         match action {
             // The float door (night-cybergym-4, the separation law
             // carried on half-width): the same enter-toggle, the
@@ -3973,22 +4207,101 @@ impl SceneState {
                 self.edit_scope_next = EditScope::Float;
                 self.menu = MenuState::Closed;
             }
-            // The edit-key row's arm (night-cybergym-5, the owner's
-            // redesign): the row's bubble becomes the typed input's
-            // target — a fresh buffer, the confirm clock running,
-            // and a standing refusal carried over (the blink lives
-            // until a correct input, and a re-arm is not an input).
-            // A key that left the layout mid-press does nothing
-            // (the surface rebuilds; the action is the identity
-            // that survives it).
-            SheetAction::ArmEditKey(key) => {
-                if self.bubbles.iter().any(|b| b.key == key) {
-                    let refused = self
-                        .edit_input
-                        .as_ref()
-                        .filter(|input| input.target == key)
-                        .and_then(|input| input.refused.clone());
-                    self.edit_input = Some(EditInput::new(key, refused));
+            // The edit form's field focuses (night-cybergym-7, the
+            // owner's redesign): a click on a field IS the focus —
+            // the keyboard feeds it from the next stroke. The form
+            // is ONE state: the buffers and any standing refusal
+            // carry across the switch (switching fields is not a
+            // new answer).
+            SheetAction::FocusEditNo => {
+                self.edit_form = Some(EditForm::focus(EditField::No, self.edit_form.take()));
+            }
+            SheetAction::FocusEditKey => {
+                self.edit_form = Some(EditForm::focus(EditField::Key, self.edit_form.take()));
+            }
+            // The confirm button (night-cybergym-7, the owner's
+            // ask: "confirm perubahan realtime tanpa wait jeda 3
+            // detik seperti versi old"): the judge runs on the
+            // CLICK. A bind lands live (the form resolves, the
+            // blink gone); the target's own key resolves clean
+            // too (the correct input that was already correct);
+            // every refusal stands as its own color on its own
+            // field — RED the invalid input, YELLOW the taken key
+            // — the blip riding until a correct confirm clears
+            // it, the same word queued for the verbose lane.
+            SheetAction::ConfirmEdit => {
+                let Some(form) = self.edit_form.clone() else {
+                    return;
+                };
+                let bubble_keys: Vec<crate::keys::Key> =
+                    self.bubbles.iter().map(|b| b.key).collect();
+                match edit_confirm_judge(&form.no_buffer, &form.key_buffer, &bubble_keys) {
+                    ConfirmVerdict::Bind { no, to } => {
+                        let from = bubble_keys[no - 1];
+                        self.rebind_bubble_live(from, to);
+                        self.edit_notices
+                            .push(format!("bubble no. {no} is now bound to '{to}'"));
+                        // The form resolves with the bind: the field's
+                        // word resets to its placeholder, the blink is
+                        // gone (the correct input landed).
+                        self.edit_form = None;
+                    }
+                    ConfirmVerdict::SameKey(word) => {
+                        self.edit_notices.push(word);
+                        // Already correct — nothing changes, the
+                        // blink clears all the same.
+                        self.edit_form = None;
+                    }
+                    ConfirmVerdict::BadNumber(word) => {
+                        self.edit_notices.push(word.clone());
+                        // The blip stands on the number field — the
+                        // buffers stay (the eye reads what it
+                        // typed) until a correct confirm resolves.
+                        self.edit_form = Some(EditForm {
+                            focus: form.focus,
+                            no_buffer: form.no_buffer,
+                            key_buffer: form.key_buffer,
+                            refusal: Some(EditRefusal {
+                                field: EditField::No,
+                                blink: EditBlink::Red,
+                                word,
+                            }),
+                            blink_on: true,
+                            blink_last_flip: std::time::Instant::now(),
+                        });
+                    }
+                    ConfirmVerdict::InvalidKey(word) => {
+                        self.edit_notices.push(word.clone());
+                        // The red blip on the key field.
+                        self.edit_form = Some(EditForm {
+                            focus: form.focus,
+                            no_buffer: form.no_buffer,
+                            key_buffer: form.key_buffer,
+                            refusal: Some(EditRefusal {
+                                field: EditField::Key,
+                                blink: EditBlink::Red,
+                                word,
+                            }),
+                            blink_on: true,
+                            blink_last_flip: std::time::Instant::now(),
+                        });
+                    }
+                    ConfirmVerdict::Collision(word) => {
+                        self.edit_notices.push(word.clone());
+                        // The yellow blip — the taken key's own color.
+                        self.edit_form = Some(EditForm {
+                            focus: form.focus,
+                            no_buffer: form.no_buffer,
+                            key_buffer: form.key_buffer,
+                            refusal: Some(EditRefusal {
+                                field: EditField::Key,
+                                blink: EditBlink::Yellow,
+                                word,
+                            }),
+                            blink_on: true,
+                            blink_last_flip: std::time::Instant::now(),
+                        });
+                    }
                 }
             }
             // The add lane: the next free key of the 50-key domain
@@ -4015,9 +4328,11 @@ impl SceneState {
                 }
             }
             // The del lane: the layout's LAST bubble leaves —
-            // deterministic, the indicator row names the count the
-            // minus walks down. A deleted bubble disarms its own row
-            // (the target is gone; the arm is not a dangling lane).
+            // deterministic, the counter row names the count the
+            // minus walks down. The form keeps its own state (its
+            // number is judged at the confirm against whatever
+            // the layout then holds — an out-of-range number
+            // refuses there, honestly).
             SheetAction::DelBubble => {
                 if let Some(bubble) = self.bubbles.pop() {
                     self.pressed.remove(&bubble.key);
@@ -4026,13 +4341,6 @@ impl SceneState {
                     }
                     if self.carry.as_ref().is_some_and(|c| c.key == bubble.key) {
                         self.carry = None;
-                    }
-                    if self
-                        .edit_input
-                        .as_ref()
-                        .is_some_and(|input| input.target == bubble.key)
-                    {
-                        self.edit_input = None;
                     }
                     self.layout_edit = Some(self.bubbles.clone());
                 }
@@ -4187,12 +4495,12 @@ impl SceneState {
         // The premium touch's resolve law: an action that folded
         // the window (setup-float, the strips, save, close,
         // turn-off) clears the press with it — a sunk cell never
-        // leaks into the window's next open. The armed edit-key row
-        // folds with it too: a typed buffer never leaks into a
+        // leaks into the window's next open. The edit form folds
+        // with it too: a typed buffer never leaks into a
         // window that is no longer there.
         if self.menu != MenuState::Window {
             self.window_press = None;
-            self.edit_input = None;
+            self.edit_form = None;
         }
         // The size moved every hit box: the region follows, then the
         // frame. A failure closes the scene (the shutdown lane every
@@ -4306,116 +4614,89 @@ impl SceneState {
         self.layout_edit = Some(self.bubbles.clone());
     }
 
-    /// One typed keypress into the armed row (night-cybergym-5, the
-    /// player's lane hands every domain key here while a row stands
-    /// armed): a LETTER appends and re-arms the 3-second clock (only
-    /// letters build words — "left" must never be judged as the
-    /// free key "l"); a DIGIT or SYMBOL settles at once (no word
-    /// starts with them); an ARROW key settles at once as itself
-    /// (the owner's shortcut: pressing the arrow IS naming it). The
-    /// refusal clears on every stroke — a new answer to a stale
-    /// verdict.
+    /// One typed keypress into the edit form's focused field
+    /// (night-cybergym-7, the player's lane hands every domain key
+    /// here while a field stands focused): the NUMBER field owns
+    /// digits (each landing live — the current-key-use indicator
+    /// follows on the next paint, realtime); the KEY field owns the
+    /// word law — a LETTER appends (only letters build words, so
+    /// "left" is never judged as the free key "l" mid-word) and an
+    /// unambiguous stroke (a digit, a symbol, an arrow — no word
+    /// contains them) REPLACES the buffer with its own spelling. A
+    /// stroke after a refused confirm starts the buffer fresh (the
+    /// next answer), but the BLIP itself rides on — only a correct
+    /// confirm clears it, the owner's own law.
     fn edit_input_press(&mut self, key: crate::keys::Key) {
-        let Some(mut input) = self.edit_input.take() else {
+        let Some(mut form) = self.edit_form.take() else {
             return;
         };
-        input.refused = None;
-        input.blink_on = false;
-        match key {
-            crate::keys::Key::Char(c) if c.is_ascii_lowercase() => {
-                input.last_press = std::time::Instant::now();
-                if input.buffer.chars().count() < EDIT_BUFFER_CAP {
-                    input.buffer.push(c);
+        match form.focus {
+            EditField::No => {
+                // The number field: digits land under the cap (the
+                // 50-bubble ceiling never needs a third); a fresh
+                // stroke on a refused number starts the digits over.
+                if let crate::keys::Key::Char(c) = key
+                    && c.is_ascii_digit()
+                {
+                    if form
+                        .refusal
+                        .as_ref()
+                        .is_some_and(|r| r.field == EditField::No)
+                    {
+                        form.no_buffer.clear();
+                    }
+                    if form.no_buffer.chars().count() < EDIT_NUMBER_CAP {
+                        form.no_buffer.push(c);
+                    }
                 }
-                self.edit_input = Some(input);
+                // A non-digit stroke into the number field is the
+                // silent no-op (the field owns digits; the owner's
+                // other lane — the key field — owns the rest).
             }
-            key => {
-                // The unambiguous stroke: the buffer IS this key now
-                // — judged on the spot, no delay to wait out.
-                input.buffer = key.file_spelling();
-                input.last_press = std::time::Instant::now();
-                self.edit_input = Some(input);
-                self.settle_edit_input();
+            EditField::Key => {
+                // A fresh stroke after a refused confirm starts the
+                // word over — the next answer to the same question.
+                if form
+                    .refusal
+                    .as_ref()
+                    .is_some_and(|r| r.field == EditField::Key)
+                {
+                    form.key_buffer.clear();
+                }
+                match key {
+                    crate::keys::Key::Char(c) if c.is_ascii_lowercase() => {
+                        if form.key_buffer.chars().count() < EDIT_BUFFER_CAP {
+                            form.key_buffer.push(c);
+                        }
+                    }
+                    key => {
+                        // The unambiguous stroke: the buffer IS this
+                        // key's own spelling now (no word contains a
+                        // digit, a symbol, or an arrow).
+                        form.key_buffer = key.file_spelling();
+                    }
+                }
             }
         }
+        self.edit_form = Some(form);
     }
 
-    /// The judge's landing (night-cybergym-5): the buffer names a
-    /// free key — the rebind lands LIVE, the arm clears (the row
-    /// now paints the new key, the blink with it), and the verbose
-    /// notice queues for the player's terminal lane; a refusal —
-    /// the blink stands (until a correct input, the owner's law),
-    /// the buffer clears (the next stroke starts fresh), the notice
-    /// queues the same words.
-    fn settle_edit_input(&mut self) {
-        let Some(input) = self.edit_input.take() else {
+    /// The edit form's clock tick (night-cybergym-7), the player's
+    /// loop calls it every iteration: the confirm button owns the
+    /// judging now (no settle clock — the delay retired with the
+    /// old lane), so the tick's whole job is the refusal blip —
+    /// flipping its phase at the cadence, each flip repainting the
+    /// frame (the blip is a painted fact, not a promise).
+    fn tick_edit_form(&mut self) {
+        let Some(form) = self.edit_form.clone() else {
             return;
         };
-        if input.buffer.is_empty() {
-            // An empty buffer never settles (the clock only runs on
-            // a non-empty stroke); the arm returns untouched.
-            self.edit_input = Some(input);
-            return;
-        }
-        let taken: Vec<crate::keys::Key> = self.bubbles.iter().map(|b| b.key).collect();
-        match edit_input_judge(&input.buffer, input.target, &taken) {
-            EditVerdict::Bind(to) => {
-                let from = input.target;
-                self.rebind_bubble_live(from, to);
-                self.edit_notices
-                    .push(format!("bubble '{from}' is now bound to '{to}'"));
-                // The arm clears with the bind: the row's key is the
-                // new key, the blink is gone (the correct input
-                // landed).
-            }
-            EditVerdict::Refuse(word) => {
-                self.edit_notices.push(word.clone());
-                // The blink stands: the arm returns with the refusal
-                // and a fresh empty buffer — the typing continues,
-                // the blip blips.
-                self.edit_input = Some(EditInput {
-                    buffer: String::new(),
-                    last_press: std::time::Instant::now(),
-                    refused: Some(word),
-                    blink_on: true,
-                    blink_last_flip: std::time::Instant::now(),
-                    target: input.target,
-                });
-            }
-        }
-    }
-
-    /// The edit-key lane's clock tick (night-cybergym-5), the
-    /// player's loop calls it every iteration: settles the buffer
-    /// whose 3-second pause expired, and flips the refusal blink's
-    /// phase at its own cadence — each flip repaints the frame (the
-    /// blip is a painted fact, not a promise).
-    fn tick_edit_input(&mut self) {
-        let Some(input) = self.edit_input.clone() else {
-            return;
-        };
-        let now = std::time::Instant::now();
-        // The settle: only a non-empty buffer past its pause ever
-        // judges (an armed-but-untouched row waits for the typing,
-        // not the clock).
-        if !input.buffer.is_empty()
-            && now.duration_since(input.last_press)
-                >= std::time::Duration::from_millis(EDIT_CONFIRM_MS)
+        if form.refusal.is_some()
+            && form.blink_last_flip.elapsed() >= std::time::Duration::from_millis(EDIT_BLINK_MS)
         {
-            self.settle_edit_input();
-            if self.repaint().is_err() {
-                self.closed = true;
-            }
-            return;
-        }
-        // The blink: a standing refusal flips at the cadence.
-        if input.refused.is_some()
-            && now.duration_since(input.blink_last_flip)
-                >= std::time::Duration::from_millis(EDIT_BLINK_MS)
-        {
-            if let Some(live) = self.edit_input.as_mut() {
+            if let Some(live) = self.edit_form.as_mut() {
                 live.blink_on = !live.blink_on;
-                live.blink_last_flip = now;
+                live.blink_last_flip = std::time::Instant::now();
             }
             if self.repaint().is_err() {
                 self.closed = true;
@@ -4423,8 +4704,6 @@ impl SceneState {
         }
     }
 
-    /// The window's live view (the repaint and the hit-test build
-    /// the same truth — one law, two consumers).
     fn window_view(&self) -> WindowView {
         WindowView {
             style: self.settings.style,
@@ -4441,16 +4720,18 @@ impl SceneState {
                 .map(|s| s.name.clone())
                 .collect(),
             active_session: self.active_session.clone(),
-            // The edit-key rows' estate: the live bubbles' keys in
-            // layout order, one row per bubble, and the ARMED row's
-            // own state (the typed buffer, the refusal blink's
-            // phase) — the row and the blip the surface paints.
+            // The key list rows' estate: the live bubbles' keys in
+            // layout order, one row per bubble, and the FORM's own
+            // state (the focused field, the typed buffers, the
+            // refusal blip's phase) — the fields and the blip the
+            // surface paints.
             bubble_keys: self.bubbles.iter().map(|b| b.key).collect(),
-            edit_arm: self.edit_input.as_ref().map(|input| EditArmView {
-                target: input.target,
-                buffer: input.buffer.clone(),
-                refused: input.refused.is_some(),
-                blink_on: input.blink_on,
+            edit_form: self.edit_form.as_ref().map(|form| EditFormView {
+                focus: form.focus,
+                no_buffer: form.no_buffer.clone(),
+                key_buffer: form.key_buffer.clone(),
+                refusal: form.refusal.as_ref().map(|r| (r.field, r.blink)),
+                blink_on: form.blink_on,
             }),
             canvases: self.settings.canvases.clone(),
             canvas: self.settings.canvas,
@@ -4819,7 +5100,7 @@ impl SceneState {
             settings: settings.clone(),
             zxq_dirty: false,
             entry: None,
-            edit_input: None,
+            edit_form: None,
             edit_notices: Vec::new(),
             active_session: None,
             deleted_bubble: None,
@@ -4968,11 +5249,12 @@ impl SceneState {
                         .collect(),
                     active_session: self.active_session.clone(),
                     bubble_keys: self.bubbles.iter().map(|b| b.key).collect(),
-                    edit_arm: self.edit_input.as_ref().map(|input| EditArmView {
-                        target: input.target,
-                        buffer: input.buffer.clone(),
-                        refused: input.refused.is_some(),
-                        blink_on: input.blink_on,
+                    edit_form: self.edit_form.as_ref().map(|form| EditFormView {
+                        focus: form.focus,
+                        no_buffer: form.no_buffer.clone(),
+                        key_buffer: form.key_buffer.clone(),
+                        refusal: form.refusal.as_ref().map(|r| (r.field, r.blink)),
+                        blink_on: form.blink_on,
                     }),
                     canvases: self.settings.canvases.clone(),
                     canvas: self.settings.canvas,
@@ -6100,7 +6382,7 @@ pub(crate) mod testkit {
                 crate::keys::Key::Char('c'),
                 crate::keys::Key::Char('d'),
             ],
-            edit_arm: None,
+            edit_form: None,
             canvases: vec![crate::settings::DEFAULT_CANVAS],
             canvas: crate::settings::DEFAULT_CANVAS,
             live: (1920, 1200),

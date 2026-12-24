@@ -829,24 +829,41 @@ fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
     // the fixed dispatch rides, so a regression of either law
     // (the sink's depth, the single-cell scope, the
     // action-identity match) reads red here.
-    let (mut pixels, w, h) = canvas();
+    let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (1920 * 1200) as usize], 1920, 1200);
     let s = style();
     // One geometry law: the surface build the paint and the
-    // hit-test share. The add-bubble+ cell rides the [main]
-    // section's top rows — on this canvas the tall panel's lower
-    // rows clip, so the pin rides a cell that fully paints.
-    let (_, _, cells, _) = window_surface_centered(&window_view(), w, h);
+    // hit-test share. The add-bubble+ cell rides the MAIN section
+    // — night-cybergym-7 moved it deep with the redesigned estate
+    // (below the viewport at scroll zero on every canvas), so the
+    // pin rides the owner's own canvas (1920x1200) SCROLLED to
+    // lift the row into the viewport — the swatch test's own
+    // precedent — and asserts against real ink (a clipped row
+    // scans nothing: the vacuous-green trap this suite exists to
+    // kill).
+    let view = window_view();
+    let (panel, _, _, _) = window_surface_centered(&view, w, h);
+    let (viewport_top, _) = window_viewport(panel);
+    let (_, _, cells_zero, _) = window_surface_centered(&view, w, h);
+    let add_zero = cells_zero
+        .iter()
+        .find(|c| c.word == "add-bubble+")
+        .expect("the add-bubble+ cell rides the estate");
+    let scroll = (add_zero.rect.1 - viewport_top).max(0);
+    let (_, _, cells, _) = window_surface_centered_at(&view, w, h, scroll);
     let add = cells
         .iter()
         .find(|c| c.word == "add-bubble+")
-        .expect("the add-bubble+ cell rides the main rows");
+        .expect("the add-bubble+ cell rides the scrolled rows");
     let del = cells
         .iter()
         .find(|c| c.word == "del-bubble-")
         .expect("the del-bubble- cell rides the same row");
     let (ax, ay, aw, ah) = add.rect;
     let (dx, dy, dw, dh) = del.rect;
-    assert!(ay + ah <= h, "the pinned row fully paints on the canvas");
+    assert!(
+        ay >= viewport_top && ay + ah <= h,
+        "the pinned row paints inside the scrolled viewport"
+    );
 
     // The ink's topmost row inside a cell's box, scanning for the
     // letter ink at the cell's own alpha (a word cell, undimmed).
@@ -861,27 +878,25 @@ fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
     }
 
     // The unpressed baseline: both cells' ink starts at the same
-    // row (one row, one glyph law).
-    render_scene(
-        &mut pixels,
-        w,
-        h,
-        &[],
-        &[],
-        None,
-        None,
-        &chrome_window(window_view(), console_home(w, s.size)),
-        &s,
-    );
+    // row (one row, one glyph law) — and the ink is REALLY there
+    // (a None here is the vacuous-green trap, never a pass).
+    let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+    chrome.window_origin = (panel.0, panel.1);
+    chrome.window_scroll = scroll;
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
     let add_top = ink_top(&pixels, w, &s, add.rect);
     let del_top = ink_top(&pixels, w, &s, del.rect);
+    assert!(add_top.is_some(), "the add cell's ink really paints");
+    assert!(del_top.is_some(), "the del cell's ink really paints");
     assert_eq!(add_top, del_top, "one row, one ink law (the baseline)");
 
     // The press: the add cell's action is the identity — its ink
     // sinks exactly PRESS_SINK_PX rows, the del cell's never
     // moves, and neither RECT moved (the paint's own law: only
     // the ink sinks; the hit-test stays honest).
-    let mut pressed = chrome_window(window_view(), console_home(w, s.size));
+    let mut pressed = chrome_window(view.clone(), console_home(w, s.size));
+    pressed.window_origin = (panel.0, panel.1);
+    pressed.window_scroll = scroll;
     pressed.window_press = Some(SheetAction::AddBubble);
     render_scene(&mut pixels, w, h, &[], &[], None, None, &pressed, &s);
     let add_sunk = ink_top(&pixels, w, &s, add.rect);
@@ -894,8 +909,8 @@ fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
     assert_eq!(del_still, del_top, "the unpressed cell never sinks");
     // The press's box never moved: the rect is the SAME value the
     // surface build placed (the sink is ink-only, the hit-test
-    // stays honest — re-derive and compare).
-    let (_, _, cells_again, _) = window_surface_centered(&window_view(), w, h);
+    // stays honest — re-derive at the same scroll and compare).
+    let (_, _, cells_again, _) = window_surface_centered_at(&view, w, h, scroll);
     let add_again = cells_again
         .iter()
         .find(|c| c.word == "add-bubble+")
@@ -945,10 +960,14 @@ fn the_grey_rim_is_permanent_under_any_color() {
     // (the panel's cells carry it), so the rim's grey is the
     // design's override, never an accident of the style.
     let (_, _, cells, _) = window_surface_centered(&window_view(), w, h);
+    // night-cybergym-7: the add-bubble+ row moved deep with the
+    // redesigned estate (off this 720-tall canvas) — the control
+    // sample rides save-setup, the estate's HEAD row, always in
+    // the viewport at scroll zero.
     let lit = cells
         .iter()
-        .find(|c| c.word == "add-bubble+")
-        .expect("the add cell rides the main rows");
+        .find(|c| c.word == "save-setup")
+        .expect("the save row rides the estate's head");
     let (lx, ly, _, lh) = lit.rect;
     let mid = pixels[((ly + lh / 2) * w + lx + 4) as usize];
     let (lr, _lg, _lb) = ((mid >> 16) & 0xff, (mid >> 8) & 0xff, mid & 0xff);
@@ -964,10 +983,13 @@ fn the_grip_paints_solid_grey_never_a_translucent_wash() {
     // backgroundnya grey tapi transparent jadi ngak enak dilihat
     // ngak solid" — the grip used to ride 0.7 alpha, a translucent
     // grey wash over the panel. The solid law: the handle paints
-    // the FULL-opacity grey (the border's own color), solid.
-    // night-cybergym-5: the dashes word retired — the strip's face
-    // is a Q glyph at each corner now, so the sample rides the
-    // strip's own middle (clear of both glyphs — the bare fill).
+    // the FULL-opacity grey, solid. night-cybergym-5: the dashes
+    // word retired — the strip's face is a Q glyph at each corner
+    // now, so the sample rides the strip's own middle (clear of
+    // both glyphs — the bare fill). night-cybergym-7, the owner's
+    // deep-grey ask: the header band dims under the rim's own
+    // grey — SOLID all the same, the border grey walked 40% toward
+    // black, never a wash.
     let (mut pixels, w, h) = canvas();
     let s = style();
     let view = window_view();
@@ -983,8 +1005,8 @@ fn the_grip_paints_solid_grey_never_a_translucent_wash() {
     let sample = pixels[((gy + 4) * w + gx + gw / 2) as usize];
     assert_eq!(
         sample,
-        premultiplied(WINDOW_BORDER_GREY, s.opacity),
-        "the grip's grey is SOLID (full alpha, the border's own color)"
+        premultiplied(super::WINDOW_HEADER_GREY, s.opacity),
+        "the grip's deep grey is SOLID (full alpha, the header band's own color)"
     );
 }
 
@@ -1325,4 +1347,145 @@ fn the_banner_brand_line_wears_the_krypton_title_face() {
         tall_ink > 0,
         "the title face paints at its own taller scale (found {tall_ink} px in the low rows)"
     );
+}
+
+// ── night-cybergym-7, the owner's redesign: the scroll indicator
+// and the two-color blink ─────────────────────────────────────
+
+#[cfg(not(miri))]
+#[test]
+fn the_scroll_indicator_rides_the_right_border() {
+    // The owner's ask, verbatim: "untuk indicator agar ini bisa
+    // discroll harusnya kasih line di posisi border kanan bro ya
+    // bentuknya sama kayak garis di bawah center itu yang bisa di
+    // scroll ke bawah" — a dashed line at the right border, the
+    // dashes language the rule under the banner speaks, stood
+    // upright. The thumb: the viewport's own share of the content,
+    // at the scroll's own place — its ink sits LOWER at the
+    // ceiling than at scroll zero, and NOTHING paints while the
+    // content fits (a bar on an unscrollable window is a lie).
+    let (w, h) = (1920, 1200);
+    let s = style();
+    let view = window_view();
+    let (panel, _, _, _) = window_surface_centered(&view, w, h);
+    let (px, py) = (panel.0, panel.1);
+    let (viewport_top, viewport_bottom) = window_viewport(panel);
+    let max = window_scroll_max(&view, w, h);
+    assert!(max > 0, "the shipped estate scrolls (max {max})");
+    // The thumb's column: inside the right pad, clear of the rim.
+    let col = (px + panel.2 - 8, px + panel.2 - 4);
+    let grey = premultiplied(super::WINDOW_BORDER_GREY, s.opacity);
+    let thumb_rows = |pixels: &[u32]| {
+        (viewport_top..viewport_bottom)
+            .filter(|&py| (col.0..col.1).any(|x| pixels[(py * w + x) as usize] == grey))
+            .collect::<Vec<i32>>()
+    };
+    // Scroll zero: the thumb paints, in dashes (gaps between the
+    // segments — the rule line's own rhythm).
+    let mut pixels0 = vec![0xFF_00_00_00u32; (w * h) as usize];
+    let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+    chrome.window_origin = (px, py);
+    render_scene(&mut pixels0, w, h, &[], &[], None, None, &chrome, &s);
+    let rows0 = thumb_rows(&pixels0);
+    assert!(
+        !rows0.is_empty(),
+        "the thumb paints while the estate scrolls"
+    );
+    assert!(
+        rows0.len() < (viewport_bottom - viewport_top) as usize,
+        "the thumb is a share, never the whole track"
+    );
+    // The ceiling: the thumb rides lower — the deepest segment's
+    // row moves down with the scroll.
+    let mut pixels_max = vec![0xFF_00_00_00u32; (w * h) as usize];
+    let mut chrome_max = chrome_window(view.clone(), console_home(w, s.size));
+    chrome_max.window_origin = (px, py);
+    chrome_max.window_scroll = max;
+    render_scene(&mut pixels_max, w, h, &[], &[], None, None, &chrome_max, &s);
+    let rows_max = thumb_rows(&pixels_max);
+    assert!(
+        *rows_max.last().expect("the thumb paints at the ceiling")
+            > *rows0.last().expect("the thumb paints at zero"),
+        "the thumb rides lower at the ceiling ({} > {})",
+        rows_max.last().unwrap(),
+        rows0.last().unwrap()
+    );
+    // The no-overflow law (nothing paints while the content fits)
+    // is the paint's own guard — and the redesigned estate makes
+    // its case unreachable on purpose: the titled sections alone
+    // run deeper than the tallest panel (a bub-50 estate outgrows
+    // any panel — the scroll law owns it, the owner's own law), so
+    // every real view scrolls and the guard never has to lie.
+}
+
+#[cfg(not(miri))]
+#[test]
+fn the_refused_field_blinks_its_own_color() {
+    // The owner's two-color law (night-cybergym-7): an invalid
+    // input blinks the field RED, a taken key blinks it YELLOW —
+    // solid boxes, dark ink, the tone discipline the exit verbs
+    // ride. The form rides DEEP in the redesigned estate, so the
+    // pin scrolls it into the viewport (the swatch test's own
+    // precedent) and reads the box's solid color there.
+    let (w, h) = (1920, 1200);
+    let s = style();
+    for (field, word, color, blink) in [
+        (
+            EditField::Key,
+            "change-key-to: v",
+            super::TURNOFF_RED,
+            EditBlink::Red,
+        ),
+        (
+            EditField::Key,
+            "change-key-to: v",
+            super::CLOSE_YELLOW,
+            EditBlink::Yellow,
+        ),
+        (
+            EditField::No,
+            "bubble-to-edit-no: 1",
+            super::TURNOFF_RED,
+            EditBlink::Red,
+        ),
+    ] {
+        let mut view = window_view();
+        view.edit_form = Some(EditFormView {
+            focus: field,
+            no_buffer: "1".to_string(),
+            key_buffer: "v".to_string(),
+            refusal: Some((field, blink)),
+            blink_on: true,
+        });
+        // Scroll the refused field's row into the viewport.
+        let (panel, _, cells_zero, _) = window_surface_centered(&view, w, h);
+        let (viewport_top, _) = window_viewport(panel);
+        let cell_zero = cells_zero
+            .iter()
+            .find(|c| c.word == word)
+            .expect("the refused field rides the estate");
+        let scroll = (cell_zero.rect.1 - viewport_top).max(0);
+        let (_, _, cells, _) = window_surface_centered_at(&view, w, h, scroll);
+        let cell = cells
+            .iter()
+            .find(|c| c.word == word)
+            .expect("the refused field rides the scrolled rows");
+        assert_eq!(cell.blink, Some(blink), "the view carries the blip");
+        let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+        let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+        chrome.window_origin = (panel.0, panel.1);
+        chrome.window_scroll = scroll;
+        render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+        let (cx, cy, _cw, ch) = cell.rect;
+        assert!(
+            cy >= viewport_top && cy + ch <= h,
+            "the refused field paints inside the scrolled viewport"
+        );
+        assert_eq!(
+            pixels[((cy + ch / 2) * w + cx + 4) as usize],
+            premultiplied(color, s.opacity),
+            "the refused field {word:?} blinks {:?} (its own solid color)",
+            blink
+        );
+    }
 }
