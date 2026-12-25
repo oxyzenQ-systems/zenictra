@@ -189,7 +189,27 @@ fn the_deferral_law_hands_only_closed_gestures() {
     assert_eq!(
         deferred_handoff(&gesture, true),
         gesture,
-        "a closed gesture hands its whole shape — press, motions, release"
+        "a closed gesture hands its whole shape — press, motions, the closing release"
+    );
+    // The orphan's shape (the live catch, night-cybergym-17's trace
+    // round): the first deferral cut handed the recorded buffer
+    // without appending the closing release — the drain replayed an
+    // ORPHANED PRESS, the pass-through window opened and never
+    // closed, the region stood empty forever, and every later click
+    // on the desktop fell through to whatever lived below (the
+    // owner's frozen cursor on kwin, the proof battery's 0 px window
+    // row on sway — one bug, two readings). The consumer's law: the
+    // buffer closes WITH its release before the hand, and a hand
+    // that ends in anything but a Release is the orphan's shape.
+    let orphan = vec![Press(324, 446), Motion(330, 450)];
+    assert!(
+        orphan.last().is_some_and(|e| !matches!(e, Release)),
+        "the orphan's shape: a hand without its closing release"
+    );
+    assert_ne!(
+        deferred_handoff(&orphan, true),
+        orphan,
+        "never hand an open-ended shape — the press would orphan and the window would never close"
     );
     assert_eq!(
         deferred_handoff(&gesture, false),
