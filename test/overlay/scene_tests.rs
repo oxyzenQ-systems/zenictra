@@ -215,12 +215,12 @@ fn the_deferral_law_hands_only_closed_gestures() {
     // names the law: a closed hand's LAST event is a Release, and a
     // buffer that ends in anything else is the orphan the consumer
     // must never hand.
-    let orphan = vec![Press(324, 446), Motion(330, 450)];
+    let orphan = [Press(324, 446), Motion(330, 450)];
     assert!(
         orphan.last().is_some_and(|e| !matches!(e, Release)),
         "the orphan's shape: a hand whose last event is not a Release"
     );
-    let closed = vec![orphan[0], Motion(330, 450), Release];
+    let closed = [orphan[0], Motion(330, 450), Release];
     assert!(
         closed.last().is_some_and(|e| matches!(e, Release)),
         "the closed hand ends in its release — the consumer's append, before the hand"
