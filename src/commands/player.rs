@@ -625,7 +625,18 @@ fn poll_loop(
         // The pass-through lane: a real gesture that landed on a
         // ring is replayed on the virtual pointer, the region empty
         // for the press and back for the release — the app below
-        // receives the click or drag it aimed at.
+        // receives the click or drag it aimed at. Under the
+        // deferral law (night-cybergym-17's second report, the kwin
+        // wedge) the queue only ever hands CLOSED gestures: the
+        // scene recorded the press and the held button's motions
+        // and hands the whole shape at the real release, so this
+        // drain rides it in ONE pass — the window opens at the
+        // synthetic press and closes at the synthetic release,
+        // never straddling a poll, and the synthetic press never
+        // climbs onto the seat while the real button is still held
+        // (the two-downs shape that wedged kwin's button
+        // accounting, froze the cursor mid-gesture, and killed
+        // every desktop click).
         for replay in session.scene.take_pointer_replays() {
             match replay {
                 crate::overlay::scene::PointerReplay::Press(x, y) => {

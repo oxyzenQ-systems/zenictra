@@ -471,6 +471,32 @@ pub fn echo_verdict(pass_through: bool, is_left: bool, is_down: bool) -> bool {
     pass_through && is_left && is_down
 }
 
+/// The deferral law's hand-off, pure (night-cybergym-17's second
+/// report, the kwin wedge): a real gesture that landed on a ring is
+/// RECORDED, and the recording hands to the player's queue ONLY
+/// when the real release closes it — never while the real button is
+/// still held. The first cut injected the synthetic press the
+/// moment the real press armed the replay: two button-downs on one
+/// seat's pointer at once (the physical finger's own down plus the
+/// virtual one) — a wire shape a human never produces, and kwin
+/// wedged its seat's button accounting on exactly that shape (the
+/// cursor froze mid-gesture, every click on the desktop stopped
+/// answering; sway, the proof seat, tolerated it, so the batteries
+/// read green while the owner's desktop read dead). The deferral
+/// rides the synthetic gesture ONLY after the real release closed
+/// it — the compositor sees two sequential clicks, never an
+/// overlap. Pinned pure: the closed gesture hands its whole shape
+/// (press, motions, the closing release); an open gesture hands
+/// NOTHING (a swallowed gesture is discarded, never half-riding).
+#[must_use]
+pub fn deferred_handoff(buffer: &[PointerReplay], release_closed: bool) -> Vec<PointerReplay> {
+    if release_closed {
+        buffer.to_vec()
+    } else {
+        Vec::new()
+    }
+}
+
 /// The cursor lane's shape verdict, pure (night-cybergym-15): the
 /// law the Enter handler rides — record the enter's own serial, and
 /// the finger shape request rides ONLY where the compositor bound
@@ -4882,9 +4908,11 @@ impl Scene {
     }
 
     /// Take the pending play-mode pointer replays (the pass-through
-    /// lane). The player executes them on the injector: a Press
-    /// first calls [`Scene::begin_pass_through`], a Release ends
-    /// with [`Scene::end_pass_through`].
+    /// lane). Under the deferral law the queue only ever holds
+    /// CLOSED gestures (press, motions, the closing release), so
+    /// the player drains each one whole. The player executes them
+    /// on the injector: a Press first calls [`Scene::begin_pass_through`],
+    /// a Release ends with [`Scene::end_pass_through`].
     pub fn take_pointer_replays(&mut self) -> Vec<PointerReplay> {
         std::mem::take(&mut self.state.pointer_replays)
     }
@@ -5264,11 +5292,23 @@ struct SceneState {
     /// The play-mode pass-through replays, waiting for the player
     /// (the scene does not own the injector). A real gesture that
     /// landed on a ring is replayed on the virtual pointer so the
-    /// app below receives it.
+    /// app below receives it. Under the deferral law (the kwin
+    /// wedge) the queue is only ever handed a gesture the real
+    /// release ALREADY closed — [`SceneState::replay_buffer`] holds
+    /// the open shape until then.
     pointer_replays: Vec<PointerReplay>,
-    /// True between a replayed press and its release — the motions
-    /// in that window ride the replay too (the implicit grab keeps
-    /// delivering them here).
+    /// The open gesture's own recording (night-cybergym-17's second
+    /// report, the deferral law): a press that landed on a ring
+    /// opens a gesture (press + every motion of the held button);
+    /// the real release closes it and hands the WHOLE shape to the
+    /// queue in one atomic write — the synthetic press never rides
+    /// while the real button is still held (two downs on one seat
+    /// pointer at once is the wire shape that wedged kwin's button
+    /// accounting and froze the owner's desktop).
+    replay_buffer: Vec<PointerReplay>,
+    /// True while a gesture is open (a replayed press awaiting its
+    /// release — the implicit grab keeps delivering the held
+    /// button's motions here).
     replaying: bool,
     /// True while the player empties the input region for a replay
     /// press (the synthetic press must fall through to the app
@@ -6622,6 +6662,7 @@ impl SceneState {
             right_presses: std::collections::VecDeque::new(),
             edit_toggle_pending: false,
             pointer_replays: Vec::new(),
+            replay_buffer: Vec::new(),
             replaying: false,
             pass_through: false,
             clock: std::time::Instant::now(),
@@ -6785,22 +6826,20 @@ impl SceneState {
     }
 
     /// Disarm the pass-through replay (night-cybergym-8, the
-    /// anti-tornado law's pointer half): a mode flip or a modal
-    /// that consumes a live gesture's release would leave
-    /// `replaying` armed forever — every motion the cursor then
-    /// delivers over the region queues as a stale `aim`, the
-    /// virtual pointer drags the compositor's cursor back through
-    /// every replayed position (the magnetic fight the owner
-    /// reported), and the input region stays empty past the modal.
-    /// The disarm closes the gesture itself: a synthetic Release
-    /// joins the queue, and the player's drain lifts the virtual
-    /// button AND ends the pass-through window — the region and
-    /// the button can never outlive the gesture they served.
-    /// Idempotent (no gesture, no queue write).
+    /// anti-tornado law's pointer half, sharpened by the deferral
+    /// law): a mode flip or a modal that consumes a live gesture's
+    /// release would leave `replaying` armed forever — every motion
+    /// the cursor then delivers over the region records a stale
+    /// `aim`. The deferral law makes the discard total: an OPEN
+    /// gesture never rode a single synthetic event, so closing it
+    /// discards the recording (nothing to lift — the virtual button
+    /// never went down for a swallowed gesture, and no synthetic
+    /// click fires into the modal's whole-output region the flip
+    /// just armed). Idempotent (no gesture, no write).
     fn disarm_replay(&mut self) {
         if self.replaying {
             self.replaying = false;
-            self.pointer_replays.push(PointerReplay::Release);
+            self.replay_buffer.clear();
         }
     }
 
@@ -7653,23 +7692,49 @@ impl SceneState {
                             return;
                         }
                         // night-cybergym-8: never twice
-                        // armed — a stale replay left
-                        // armed by an earlier swallow
-                        // closes itself here (its
-                        // synthetic Release rides ahead of
-                        // this gesture's Press), so the
-                        // queue can never stack two
+                        // armed — a stale gesture left
+                        // open by an earlier swallow
+                        // discards itself here, so the
+                        // buffer can never stack two
                         // gestures.
                         self.disarm_replay();
+                        // The deferral law (night-cybergym-17's
+                        // second report, the kwin wedge): the
+                        // press OPENS a gesture — it records
+                        // (press and every motion of the held
+                        // button) and rides NOTHING yet. The
+                        // synthetic press never climbs onto the
+                        // seat while the real button is still
+                        // held (two downs on one pointer at
+                        // once wedged kwin's button accounting:
+                        // the cursor froze mid-gesture, every
+                        // desktop click died; sway — the proof
+                        // seat — tolerated the shape, so the
+                        // batteries read green while the
+                        // owner's desktop read dead). The real
+                        // release closes the gesture and hands
+                        // the whole shape to the queue.
                         self.replaying = true;
-                        self.pointer_replays.push(PointerReplay::Press(px, py));
+                        self.replay_buffer.push(PointerReplay::Press(px, py));
                     }
                 }
                 wayland_client::WEnum::Value(wl_pointer::ButtonState::Released)
                     if self.replaying =>
                 {
+                    // The deferral law's closing half: the real
+                    // button came up — the gesture is CLOSED and
+                    // its whole recorded shape (press, the held
+                    // button's motions, this closing release)
+                    // hands to the player's queue in ONE atomic
+                    // write. The player drains it on its next
+                    // loop pass: the pass-through window lives
+                    // only for that drain, and the compositor sees
+                    // two sequential clicks — never the overlap
+                    // that wedged its seat.
                     self.replaying = false;
-                    self.pointer_replays.push(PointerReplay::Release);
+                    let handed = deferred_handoff(&self.replay_buffer, true);
+                    self.replay_buffer.clear();
+                    self.pointer_replays.extend(handed);
                 }
                 _ => {}
             }
@@ -7834,11 +7899,12 @@ impl SceneState {
     fn pointer_motion(&mut self, surface_x: f64, surface_y: f64) {
         self.pointer = Some((surface_x, surface_y));
         // The play-mode pass-through replay walk: a gesture
-        // that started on a ring replays its motions on the
-        // virtual pointer too (the implicit grab delivers
-        // every motion of the held button here).
+        // that started on a ring records its motions too (the
+        // implicit grab delivers every motion of the held button
+        // here) — under the deferral law the recording waits in
+        // the gesture's own buffer for the closing release.
         if !self.edit_mode && self.replaying {
-            self.pointer_replays
+            self.replay_buffer
                 .push(PointerReplay::Motion(surface_x as i32, surface_y as i32));
         }
         // The carry lane: while a bubble is carried (the

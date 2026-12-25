@@ -168,6 +168,42 @@ fn the_echo_of_our_own_press_is_dropped_in_the_window() {
 }
 
 #[test]
+fn the_deferral_law_hands_only_closed_gestures() {
+    // night-cybergym-17's second report, the kwin wedge: the first
+    // cut injected the synthetic press the moment the real press
+    // armed the replay — two button-downs on one seat pointer at
+    // once, the wire shape a human never produces. kwin wedged its
+    // seat's button accounting on it: the cursor froze mid-gesture
+    // and every click on the desktop stopped answering (sway, the
+    // proof seat, tolerated the shape, so the batteries read green
+    // while the owner's desktop read dead). The deferral law: the
+    // scene RECORDS the open gesture (press + motions) and hands
+    // the whole shape only when the real release closes it — an
+    // open gesture hands NOTHING (a swallowed gesture is
+    // discarded, never half-riding).
+    use super::PointerReplay::Motion;
+    use super::PointerReplay::Press;
+    use super::PointerReplay::Release;
+    use super::deferred_handoff;
+    let gesture = vec![Press(324, 446), Motion(330, 450), Motion(340, 460), Release];
+    assert_eq!(
+        deferred_handoff(&gesture, true),
+        gesture,
+        "a closed gesture hands its whole shape — press, motions, release"
+    );
+    assert_eq!(
+        deferred_handoff(&gesture, false),
+        Vec::<super::PointerReplay>::new(),
+        "an open gesture hands NOTHING while the real button is held"
+    );
+    assert_eq!(
+        deferred_handoff(&[], true),
+        Vec::<super::PointerReplay>::new(),
+        "no gesture, no hand — the empty hands stay empty"
+    );
+}
+
+#[test]
 fn the_pass_through_replay_empties_the_region() {
     // The replay window: while the player replays a real gesture that
     // landed on a ring, the region is EMPTY regardless of mode — the
