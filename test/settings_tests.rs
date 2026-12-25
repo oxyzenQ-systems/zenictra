@@ -794,6 +794,17 @@ fn the_opening_parses_both_doors_and_refuses_the_unknown() {
         assert_eq!(AdcOpening::parse(text).expect("the two parse"), want);
         assert_eq!(want.as_str(), text, "the spelling round-trips");
     }
+    // night-cybergym-16, the migration law: the owner's own rename
+    // (brand-flash -> o-flash at night-cybergym-14) must never brick
+    // a config that still spells the retired word — the owner's live
+    // session refused line 59 and needed `rm ~/.config/zenictra/*`
+    // to start again. The retired spelling loads as the o-flash; the
+    // next save writes the current spelling clean.
+    assert_eq!(
+        AdcOpening::parse("brand-flash").expect("the retired spelling tolerates"),
+        AdcOpening::OFlash,
+        "brand-flash is the o-flash's pre-rename spelling"
+    );
     let refusal = AdcOpening::parse("big-bang").expect_err("the unknown refuses");
     for word in ["o-flash", "blackhole-birth"] {
         assert!(refusal.contains(word), "the fix names {word}: {refusal}");

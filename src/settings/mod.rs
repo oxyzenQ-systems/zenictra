@@ -164,10 +164,15 @@ impl AdcOpening {
     }
 
     /// Parse the file spelling (unknown words refused, the fix names
-    /// the two).
+    /// the two). The RETIRED spelling is tolerated on load
+    /// (night-cybergym-16, the migration law the bubble modes ride:
+    /// `brand-flash` is the pre-night-cybergym-14 spelling of the
+    /// o-flash — the owner's own rename — and a config that carries
+    /// it must LOAD as the o-flash, not refuse to run; the next save
+    /// writes the current spelling clean).
     pub fn parse(text: &str) -> Result<Self, String> {
         match text {
-            "o-flash" => Ok(AdcOpening::OFlash),
+            "o-flash" | "brand-flash" => Ok(AdcOpening::OFlash),
             "blackhole-birth" => Ok(AdcOpening::BlackholeBirth),
             _ => Err(format!(
                 "`{text}` — an opening is o-flash | blackhole-birth"
