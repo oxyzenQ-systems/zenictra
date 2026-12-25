@@ -182,6 +182,37 @@ rollover. The one-command diagnosis is in the FAQ and the levers
 doc (`sudo evtest /dev/input/eventX`, `sudo libinput debug-events`).
 As asked, the ceiling is left alone and documented.
 
+## The CI round (the push's own red, answered)
+
+The clean `on` banner red-flagged the Supermassive lanes, and the
+triage found an instrument bug the banner had been hiding:
+
+- **The storm knee's own window.** The drain-knee row measured the
+  whole letter stream's rate — banner letters included — and the
+  clean banner carries hundreds fewer a-z characters than the old
+  depth banner. Every leg read 734 letters over ~3.0 s against pins
+  baked from the old banner's counts (372..383): the whole family
+  fell off the table's bands the push the banner changed. The
+  instrument now counts the STORM's own letters — the arrivals at or
+  after the injection began — and the fixed readings named the
+  family: the runner host and every E2E guest read 193..196 keys/s
+  (500 storm letters over 2.5..2.6 s, no tail — the drain keeping
+  pace with the injector's own ~200/s pacing). The drain never
+  moved; the instrument was measuring the banner as much as the
+  storm.
+- **The table re-centered from the measured family** (pin 195, band
+  25 — an engineering margin, labeled, wide enough for the host
+  lottery and tight enough that a real 15 percent collapse reads
+  red). The Supermassive host lane read green on the re-centered
+  push; the E2E guests' drain rows passed the same band.
+- **The frame-write row's lone red** (the archive's head leg: 39 us
+  median against the pin 25 us, band 13..37 — its four siblings read
+  in-band on the same bytes) rides the round-17 law it already
+  carried: the pin stays, the later window arbitrates — the job was
+  re-run and the re-run read green.
+- The lint quad caught one quoted typo ("debugging" in the audit
+  record's owner quote) — corrected, the tree's spelling law held.
+
 ## What was deliberately not done
 
 - **The tap's pointer sight was NOT built.** It is the one lever

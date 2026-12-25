@@ -2860,6 +2860,23 @@ document. The full record in
   fractional-scale, idle-notify, xdg-activation), and the next
   sharp move — the tap's own pointer sight, deferred for the
   owner's word.
+- **The CI round — the storm knee's own window.** The clean `on`
+  banner red-flagged the Supermassive lanes: the drain-knee row had
+  been measuring the whole letter stream — banner letters included —
+  and the clean banner carries hundreds fewer a-z characters than
+  the old depth banner, so every leg fell off pins baked from the
+  old counts (372..383). The instrument now counts the STORM's own
+  letters (the arrivals after the injection began); the fixed
+  readings named the family (the runner host and every E2E guest:
+  193..196 keys/s, 500 storm letters over 2.5..2.6 s, no tail), and
+  the knee table re-centered on the measured family (pin 195, band
+  25 — a labeled engineering margin). The drain never moved; the
+  instrument was measuring the banner as much as the storm. The
+  frame-write row's lone red on the archive's head leg (39 us
+  against the pin 25 us) rides the round-17 law it already carried
+  — the re-run read green. The lint quad caught one quoted typo
+  ("debugging") in the audit record; corrected, the spelling law
+  held.
 - **The five-finger ceiling, documented honestly.** The owner's
   measurement (five held keys, a sixth press dead, the total
   never passing five) is NOT zenictra's wire (the virtual

@@ -70,7 +70,18 @@ their pins:
    deaf mid-ramp. Instrument: the pure `window_fade_alpha` pin (1.0
    at the press, 0.0 at the bound, monotonic, ease-out) + the
    paint pin (the scrim's alpha: full, partial, nothing).
-4. **The two on modes and the honest ledger.** Bare `on` is the
+4. **The storm knee's own window.** The drain-knee row measured the
+   whole letter stream — banner letters included — and the clean
+   `on` banner moved the whole family off the pins baked from the
+   old banner's counts (372..383). The instrument now counts the
+   STORM's letters (the arrivals after the injection began); the
+   fixed readings named the family (193..196 keys/s across the
+   runner host and every E2E guest, 500 storm letters over
+   2.5..2.6 s, no tail), and the table re-centered on the measured
+   family (pin 195, band 25 — a labeled engineering margin).
+   Instrument: the knee row itself, published every push on every
+   leg, and the re-centered run's green.
+5. **The two on modes and the honest ledger.** Bare `on` is the
    CLEAN lane (the brand, the scene, the bubbles, the opening, the
    gate); `on -v/--verbose` is the DEPTH lane (every build, kernel,
    Wayland fact — the socket, the negotiated versions, the pinned
