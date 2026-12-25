@@ -72,9 +72,9 @@ index is the map, the files are the territory.
   masterclass o-flash born (only the Q purple, up to 112 px,
   flash then slow fade), the four synchronized bubble-and-button
   animations below canvas-screen-autodetect (six doors since
-  night-cybergym-14: aurora-lift the scarce default, ripple, pulse,
-  comet, halo-shimmer, liquid-sink — applied realtime on the
-  click), and the honest CLI/
+  night-cybergym-14, halo-shimmer the luxury default since
+  night-cybergym-16: ripple, pulse, comet, aurora-lift,
+  liquid-sink — applied realtime on the click), and the honest CLI/
   structure notes (ebpf-prebuilt tracked; zyntralium parity not
   verifiable from a sandbox without the private sibling). Before it:
   [audit-night-cybergym-12.md](audit-night-cybergym-12.md)

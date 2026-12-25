@@ -612,12 +612,20 @@ pub fn render_scene(
         paint_bubble(
             pixels, width, height, bubble, pressed, grabbed, selected, style, None, motion,
         );
-        // The ripple/aura ring paints after the ink so the standing
-        // pixels win the never-overwrite law.
-        if pressed.contains(&bubble.key)
-            && let Some(halo) = motion.halo
-        {
-            paint_motion_halo(pixels, width, height, bubble, style, halo);
+        // The rings and the pool paint after the ink so the standing
+        // pixels win the never-overwrite law. The counter ring and
+        // the pool ride their own slots (night-cybergym-16): a
+        // motion carries what it names, nothing paints what is None.
+        if pressed.contains(&bubble.key) {
+            if let Some(halo) = motion.halo {
+                paint_motion_halo(pixels, width, height, bubble, style, halo);
+            }
+            if let Some(halo) = motion.halo2 {
+                paint_motion_halo(pixels, width, height, bubble, style, halo);
+            }
+            if let Some(pool) = motion.pool {
+                paint_motion_pool(pixels, width, height, bubble, style, pool);
+            }
         }
     }
     // The chrome: the set-master console at its live parked place
@@ -681,6 +689,20 @@ pub struct MotionPaint {
     /// The ripple/aura ring: (radius delta from the bubble's half
     /// size, alpha 0..=1). None while the motion has no ring.
     pub halo: Option<(f64, f64)>,
+    /// The counter-phase ring (night-cybergym-16, the doc's own
+    /// promise made true): the SECOND ring the shimmer breathes —
+    /// the halo swells while this one retracts, then they trade.
+    /// None while the motion carries one ring only. The night-
+    /// cybergym-14 doc promised "two thin aura rings in counter-
+    /// phase" but the struct carried ONE slot — the owner's
+    /// "nothing i see" was the gap between the words and the wire.
+    pub halo2: Option<(f64, f64)>,
+    /// The glow pool beneath the ink (night-cybergym-16, the
+    /// liquid's own promise made true): (rows below the bubble's
+    /// bottom edge, alpha 0..=1) — a soft horizontal glow that
+    /// follows the sinking ink and thins as it sinks. None while
+    /// the motion pools nothing.
+    pub pool: Option<(f64, f64)>,
 }
 
 impl MotionPaint {
@@ -692,6 +714,8 @@ impl MotionPaint {
         brighten: 0.0,
         orbit: None,
         halo: None,
+        halo2: None,
+        pool: None,
     };
 
     /// Resolve the named motion at the clock's `motion_ms`. Every
@@ -713,6 +737,8 @@ impl MotionPaint {
                     brighten: 0.10 + 0.10 * wave,
                     orbit: None,
                     halo: Some((2.0 + 8.0 * wave, 0.30 * wave)),
+                    halo2: None,
+                    pool: None,
                 }
             }
             // A thin ring expands from the pressed bubble and fades,
@@ -725,6 +751,8 @@ impl MotionPaint {
                     brighten: 0.12,
                     orbit: None,
                     halo: Some((3.0 + 26.0 * ease_out_cubic(t), 0.55 * (1.0 - t))),
+                    halo2: None,
+                    pool: None,
                 }
             }
             // The heartbeat: the rim and the fill pulse on a
@@ -738,6 +766,8 @@ impl MotionPaint {
                     brighten: 0.22 * pulse,
                     orbit: None,
                     halo: None,
+                    halo2: None,
+                    pool: None,
                 }
             }
             // The comet: a bright highlight orbits the rim.
@@ -749,6 +779,8 @@ impl MotionPaint {
                     brighten: 0.10,
                     orbit: Some(angle),
                     halo: None,
+                    halo2: None,
+                    pool: None,
                 }
             }
             // The halo shimmer (night-cybergym-14): two aura rings
@@ -758,14 +790,23 @@ impl MotionPaint {
             // rests. The pressed ink itself stays still and quietly
             // brightened: the rings ARE the motion.
             crate::settings::AdcMotion::HaloShimmer => {
+                // night-cybergym-16, the promise made true: TWO rings
+                // in counter-phase — the outer swells while the inner
+                // retracts, then they trade places, a double breath
+                // that never rests. The alphas live in the VISIBLE
+                // band (0.26..0.58): the night-cybergym-14 single
+                // ring rode 0.18..0.48 on a 1.5 px band and the
+                // owner's eye read nothing.
                 let t = (motion_ms % 1100) as f64 / 1100.0;
                 let breath = 0.5 - 0.5 * (t * std::f64::consts::TAU).cos();
                 Self {
                     lift: 0,
                     radius_delta: 0.0,
-                    brighten: 0.14,
+                    brighten: 0.10 + 0.10 * breath,
                     orbit: None,
-                    halo: Some((1.5 + 10.0 * breath, 0.18 + 0.30 * breath)),
+                    halo: Some((1.5 + 10.5 * breath, 0.26 + 0.32 * breath)),
+                    halo2: Some((12.0 - 10.5 * breath, 0.26 + 0.32 * (1.0 - breath))),
+                    pool: None,
                 }
             }
             // The liquid sink (night-cybergym-14): the pressed ink
@@ -775,14 +816,23 @@ impl MotionPaint {
             // in counter-breath (the pool thins as the ink sinks,
             // thickens as it rises).
             crate::settings::AdcMotion::LiquidSink => {
+                // night-cybergym-16, the promise made true: the ink
+                // sinks DEEPER than the aurora's crest (7 px against
+                // the lift's 5 — the mirror reads as a mirror), and
+                // a real glow POOL rides beneath the box — it follows
+                // the sinking ink down and thins as the ink lands on
+                // it (the liquid law the night-cybergym-14 doc named
+                // and the faint single ring never painted).
                 let t = (motion_ms % 900) as f64 / 900.0;
                 let wave = 0.5 - 0.5 * (t * std::f64::consts::TAU).cos();
                 Self {
-                    lift: (wave * 5.0).round() as i32,
+                    lift: (wave * 7.0).round() as i32,
                     radius_delta: 0.0,
                     brighten: 0.08 + 0.08 * wave,
                     orbit: None,
-                    halo: Some((2.0 + 7.0 * (1.0 - wave), 0.26 * (1.0 - wave) + 0.04)),
+                    halo: Some((2.0 + 6.0 * (1.0 - wave), 0.20 * (1.0 - wave) + 0.06)),
+                    halo2: None,
+                    pool: Some((2.0 + 4.0 * wave, 0.18 + 0.30 * (1.0 - wave))),
                 }
             }
         }
@@ -830,6 +880,50 @@ fn paint_motion_halo(
             let index = (py * width + px) as usize;
             if index < pixels.len() && pixels[index] == 0 {
                 pixels[index] = premultiplied(ink, style.opacity * alpha);
+            }
+        }
+    }
+}
+
+/// The glow pool a motion paints BENEATH a pressed bubble
+/// (night-cybergym-16, the liquid's own promise made true):
+/// `pool` is (rows below the bubble's bottom edge, alpha 0..=1).
+/// A soft horizontal glow — its top rides the given depth below
+/// the box, its height a fifth of the bubble (never under 4 px),
+/// its width the bubble's own reach — fading to nothing down its
+/// own rows and toward its own ends. PAINT-ONLY: the pool never
+/// moves the hit box, and a pixel any ink already owns is never
+/// overwritten (the never-overwrite law). Pure.
+fn paint_motion_pool(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    bubble: &crate::config::Bubble,
+    style: &SceneStyle,
+    pool: (f64, f64),
+) {
+    let (depth, alpha) = pool;
+    if alpha <= 0.01 {
+        return;
+    }
+    let size = style.size;
+    let pool_h = (size / 5).max(4);
+    let reach = (size / 2 + 2).max(1);
+    let center_x = bubble.x + size / 2;
+    let top = bubble.y + size + depth.round() as i32;
+    let ink = style.gradient_start.lerp(WHITE, 0.25);
+    for py in top..(top + pool_h).min(height) {
+        let row_t = (py - top) as f64 / f64::from(pool_h);
+        let row_alpha = alpha * (1.0 - row_t);
+        for px in (center_x - reach).max(0)..(center_x + reach).min(width) {
+            let dx = (px - center_x).abs() as f64 / f64::from(reach);
+            let px_alpha = row_alpha * (1.0 - dx * dx);
+            if px_alpha <= 0.01 {
+                continue;
+            }
+            let index = (py * width + px) as usize;
+            if index < pixels.len() && pixels[index] == 0 {
+                pixels[index] = premultiplied(ink, style.opacity * px_alpha);
             }
         }
     }
@@ -1531,8 +1625,9 @@ pub fn window_surface(
     // "untuk animation ini taruh dibawah button
     // canvas-screen-autodetect") — the row rides BELOW the canvas
     // presets, exactly where the owner drew it: a label naming the
-    // live choice, then the four doors (aurora-lift first — the
-    // default and the scarce one), the active one wearing [active].
+    // live choice, then the six doors (halo-shimmer first — the
+    // default, the luxury one, night-cybergym-16), the active one
+    // wearing [active].
     // A click applies REALTIME — the next pressed bubble and cell
     // ride the new motion at once, no reload and no turn-off — and
     // saves with the sheet's dirty flag.

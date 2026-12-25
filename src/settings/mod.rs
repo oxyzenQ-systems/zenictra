@@ -207,10 +207,21 @@ impl AdcOpening {
 /// saves with the rest of the settings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum AdcMotion {
-    /// The default: the pressed bubble lifts on a slow eased arc and
-    /// settles back — the owner's "naik turun kalo ditekan" — wearing a
-    /// soft aura ring that breathes with the lift. The scarce one.
+    /// THE DEFAULT (night-cybergym-16, the owner's law made true:
+    /// "by default zenictra pakai animation yang paling luxury
+    /// scarcity" — the default is the MOST LUXURY one): two aura
+    /// rings breathe around the pressed bubble in counter-phase —
+    /// one swelling while the other shrinks, the quiet luxury of a
+    /// halo that never rests, the ink still beneath the double
+    /// breath (night-cybergym-14 named it; night-cybergym-16 made
+    /// the second ring REAL — the struct had carried one slot, and
+    /// the owner's "nothing i see" was the gap between the words
+    /// and the wire).
     #[default]
+    HaloShimmer,
+    /// The pressed bubble lifts on a slow eased arc and settles back
+    /// — the owner's "naik turun kalo ditekan" — wearing a soft aura
+    /// ring that breathes with the lift.
     AuroraLift,
     /// A thin ring expands from the pressed bubble and fades, over and
     /// over while the key holds.
@@ -219,13 +230,11 @@ pub enum AdcMotion {
     Pulse,
     /// A bright comet highlight orbits the pressed bubble's rim.
     Comet,
-    /// Two thin aura rings breathe around the pressed bubble in
-    /// counter-phase — one swelling while the other shrinks, the
-    /// quiet luxury of a halo that never rests (night-cybergym-14).
-    HaloShimmer,
     /// The pressed bubble eases DOWN into its own ink — a slow sink
     /// and rise, the mirrored arc of the aurora lift — while a soft
-    /// glow pools beneath it (night-cybergym-14).
+    /// glow pools beneath it (night-cybergym-14 named it;
+    /// night-cybergym-16 made the pool REAL: a true glow beneath the
+    /// box that follows the sink and thins as the ink lands).
     LiquidSink,
 }
 
@@ -259,13 +268,14 @@ impl AdcMotion {
         }
     }
 
-    /// Every motion, declaration order (the sheet row's own listing).
+    /// Every motion, declaration order (the sheet row's own listing;
+    /// the FIRST is the default — the luxury one, night-cybergym-16).
     pub const ALL: [AdcMotion; 6] = [
+        AdcMotion::HaloShimmer,
         AdcMotion::AuroraLift,
         AdcMotion::Ripple,
         AdcMotion::Pulse,
         AdcMotion::Comet,
-        AdcMotion::HaloShimmer,
         AdcMotion::LiquidSink,
     ];
 }
@@ -771,7 +781,11 @@ impl Default for Settings {
             opacity: 1.0,
             engine: AdcEngine::Adaptive,
             opening: AdcOpening::OFlash,
-            motion: AdcMotion::AuroraLift,
+            // The sheet's own default (the enum's #[default] — the
+            // luxury halo shimmer, night-cybergym-16): the explicit
+            // spelling names the SAME variant the attribute carries
+            // (the twin-default law the engine row rides).
+            motion: AdcMotion::HaloShimmer,
             color: Rgb::parse("#a855f7").expect("the built-in default color"),
             theme: AdcTheme::default(),
             colors: vec![Rgb::parse("#a855f7").expect("the built-in default color")],

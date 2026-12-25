@@ -2182,31 +2182,43 @@ fn the_press_motions_stay_in_their_lanes() {
         let comet = MotionPaint::resolve(AdcMotion::Comet, ms);
         let angle = comet.orbit.expect("the comet carries its angle");
         assert!((0.0..std::f64::consts::TAU).contains(&angle));
-        // The halo shimmer (night-cybergym-14): the ink stays put and
-        // the counter-breathing rings live inside their band.
+        // The halo shimmer (night-cybergym-14, made true at
+        // night-cybergym-16): the ink stays put and BOTH rings ride
+        // their visible band — the counter-phase law holds (the two
+        // radii sum to one constant: one swells exactly as the other
+        // retracts).
         let shimmer = MotionPaint::resolve(AdcMotion::HaloShimmer, ms);
         assert_eq!(shimmer.lift, 0, "the shimmer never moves the ink");
-        let (r, alpha) = shimmer.halo.expect("the shimmer carries its rings");
-        assert!((1.5..=11.5).contains(&r), "the halo band: {r}");
+        let (r1, a1) = shimmer.halo.expect("the shimmer carries its outer ring");
+        let (r2, a2) = shimmer.halo2.expect("the shimmer carries its inner ring");
+        assert!((1.5..=12.0).contains(&r1), "the outer band: {r1}");
+        assert!((1.5..=12.0).contains(&r2), "the inner band: {r2}");
         assert!(
-            (0.18..=0.48).contains(&alpha),
-            "the halo alpha band: {alpha}"
+            (0.25..=0.59).contains(&a1) && (0.25..=0.59).contains(&a2),
+            "the visible alpha band: {a1} {a2}"
         );
-        // The liquid sink (night-cybergym-14): the mirror of the
-        // aurora — the ink only sinks, and the pooled aura trades
-        // thickness against it.
+        assert!(
+            ((r1 + r2) - 13.5).abs() < 0.01,
+            "counter-phase: the radii trade one constant: {r1} + {r2}"
+        );
+        // The liquid sink (night-cybergym-14, made true at
+        // night-cybergym-16): the mirror of the aurora runs DEEPER
+        // (7 against the lift's 5 — a mirror that reads as one),
+        // and the pool rides beneath with its own alpha band.
         let liquid = MotionPaint::resolve(AdcMotion::LiquidSink, ms);
         assert!(
-            (0..=5).contains(&liquid.lift),
+            (0..=7).contains(&liquid.lift),
             "the liquid only sinks: {}",
             liquid.lift
         );
-        let (r, alpha) = liquid.halo.expect("the liquid carries its pool");
-        assert!((2.0..=9.0).contains(&r), "the pool band: {r}");
+        let (depth, pool_alpha) = liquid.pool.expect("the liquid pools beneath");
+        assert!((2.0..=6.0).contains(&depth), "the pool depth band: {depth}");
         assert!(
-            (0.04..=0.30).contains(&alpha),
-            "the pool alpha band: {alpha}"
+            (0.18..=0.48).contains(&pool_alpha),
+            "the pool alpha band: {pool_alpha}"
         );
+        assert!(liquid.halo2.is_none(), "the liquid carries one ring");
+        assert!(shimmer.pool.is_none(), "the shimmer pools nothing");
     }
     // The still frame carries no motion at all.
     assert_eq!(MotionPaint::STILL, {
@@ -2216,6 +2228,8 @@ fn the_press_motions_stay_in_their_lanes() {
             brighten: 0.0,
             orbit: None,
             halo: None,
+            halo2: None,
+            pool: None,
         }
     });
     // The ripple's ring widens with the clock (the owner's expanding
@@ -2292,5 +2306,139 @@ fn a_pressed_bubble_lifts_its_ink_and_the_release_lands_home() {
         top_unpressed - top_pressed,
         3,
         "the crest carries the ink three rows above the home box"
+    );
+}
+
+#[test]
+fn the_two_cybergym_14_motions_paint_genuinely_distinct_canvases() {
+    // night-cybergym-16, the anti-gimmick proof the owner asked for
+    // ("verify complete ... proof/buktikan 100% works real biar tidak
+    // gimmick"): the night-cybergym-14 variants shipped as LEDGER
+    // truths with invisible pixels — the shimmer promised TWO rings
+    // but the struct carried one slot, the liquid promised a pool
+    // that never painted. The pin renders the SAME pressed bubble at
+    // the SAME clock under every motion and demands the canvases
+    // differ PAIRWISE — no variant may ship another variant's frame.
+    use crate::settings::AdcMotion;
+    let s = style();
+    let bubbles = [bubble(Key::Char('a'), 20, 24)];
+    let mut frames: Vec<(AdcMotion, Vec<u32>)> = Vec::new();
+    for motion in AdcMotion::ALL {
+        let (mut pixels, w, h) = canvas();
+        // The PRODUCTION canvas truth: the renderer fills transparent
+        // before every frame, and the rings' never-overwrite law
+        // reads 0 as empty — the frames here render on that same
+        // truth, not the test harness's opaque marker.
+        for px in pixels.iter_mut() {
+            *px = 0;
+        }
+        let mut pressed_chrome = chrome(MenuState::Closed, console_home(w, s.size));
+        pressed_chrome.motion = motion;
+        pressed_chrome.motion_ms = 450;
+        render_scene(
+            &mut pixels,
+            w,
+            h,
+            &bubbles,
+            &[Key::Char('a')],
+            None,
+            None,
+            &pressed_chrome,
+            &s,
+        );
+        frames.push((motion, pixels));
+    }
+    // PAIRWISE distinct over the WHOLE canvas: no variant may ship
+    // another variant's frame. The box ink itself carries motion for
+    // the pulse (the radius walk) and the comet (the orbiting rim
+    // highlight); the rings and the pool live outside it — every
+    // lane paints somewhere, so every pair must differ somewhere.
+    for i in 0..frames.len() {
+        for j in (i + 1)..frames.len() {
+            let (a, pa) = &frames[i];
+            let (b, pb) = &frames[j];
+            let diff = pa.iter().zip(pb.iter()).filter(|(x, y)| x != y).count();
+            assert!(
+                diff > 0,
+                "{:?} and {:?} paint the same canvas — a ledger-only motion",
+                a,
+                b
+            );
+        }
+    }
+}
+
+#[test]
+fn the_shimmer_paints_two_rings_and_the_liquid_paints_a_real_pool() {
+    // The promise-made-true pins, at the PIXEL plane: the shimmer's
+    // rings answer outside the box while NOTHING pools below it, and
+    // the liquid's pool paints BELOW the box — rows the box never
+    // owns — where the shimmer's frame stayed zero.
+    use crate::settings::AdcMotion;
+    let s = style();
+    let bubbles = [bubble(Key::Char('a'), 20, 24)];
+    let count_band = |px: &[u32], w: i32, y0: i32, y1: i32, x0: i32, x1: i32| -> u32 {
+        let mut n = 0;
+        for py in y0..y1 {
+            for px_i in x0..x1 {
+                if px[(py * w + px_i) as usize] != 0 {
+                    n += 1;
+                }
+            }
+        }
+        n
+    };
+    let (mut shimmer_px, w, _h) = canvas();
+    for px in shimmer_px.iter_mut() {
+        *px = 0;
+    }
+    let mut shimmer_chrome = chrome(MenuState::Closed, console_home(w, s.size));
+    shimmer_chrome.motion = AdcMotion::HaloShimmer;
+    shimmer_chrome.motion_ms = 550; // the mid-breath: both rings stand
+    render_scene(
+        &mut shimmer_px,
+        w,
+        _h,
+        &bubbles,
+        &[Key::Char('a')],
+        None,
+        None,
+        &shimmer_chrome,
+        &s,
+    );
+    // The rings' band: the rows ABOVE the box (16..24) — the outer
+    // ring at its widest reaches radius ~12 from a 24 px center.
+    let rings_band = count_band(&shimmer_px, w, 16, 24, 10, 78);
+    assert!(
+        rings_band > 0,
+        "the shimmer paints above the box: {rings_band}"
+    );
+    // The liquid's pool: BELOW the box — a FILLED band the ring arcs
+    // can never match, so the liquid's below-box census beats the
+    // shimmer's own (the pool is the liquid's signature, not a ring
+    // that happens to pass beneath).
+    let (mut liquid_px, w2, h2) = canvas();
+    for px in liquid_px.iter_mut() {
+        *px = 0;
+    }
+    let mut liquid_chrome = chrome(MenuState::Closed, console_home(w2, s.size));
+    liquid_chrome.motion = AdcMotion::LiquidSink;
+    liquid_chrome.motion_ms = 0; // the ink is home, the pool at its thickest
+    render_scene(
+        &mut liquid_px,
+        w2,
+        h2,
+        &bubbles,
+        &[Key::Char('a')],
+        None,
+        None,
+        &liquid_chrome,
+        &s,
+    );
+    let liquid_pool = count_band(&liquid_px, w2, 74, 80, 10, 78);
+    let shimmer_below = count_band(&shimmer_px, w, 74, 80, 10, 78);
+    assert!(
+        liquid_pool > shimmer_below,
+        "the liquid's pool out-paints the ring arcs beneath: {liquid_pool} vs {shimmer_below}"
     );
 }

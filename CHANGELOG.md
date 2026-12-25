@@ -2794,6 +2794,61 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-16 (2026-12-25) — the animations made true, the silent terminal, the migration
+
+Three owner reports, one night — the two night-cybergym-14 animations
+"bohong ... masih nothing i see" (halo-shimmer and liquid-sink shipped as
+ledger words with invisible pixels), the foreground terminal still dirty
+with letters during a PUBG session, and a config that refused to start on
+the retired opening spelling (`brand-flash`, line 59 — the owner needed
+`rm ~/.config/zenictra/*` to run again).
+
+- **The retired opening spelling tolerates.** The night-cybergym-14
+  rename (brand-flash -> o-flash) shipped as a hard parse refusal. The
+  migration law the bubble modes already ride lands here: the retired
+  spelling loads as the o-flash, the next save writes the current
+  spelling clean. Pinned.
+- **The clean terminal never prints a key.** The dirt was never the
+  guard's echo (night-cybergym-14's termios law holds): it was the
+  player's OWN per-key diagnostic print, on stdout in every mode. The
+  letter is the diagnostic lane, and diagnostics live in the depth
+  lane: bare `on` stays silent while the keys play; `on -v` keeps every
+  letter byte-identical; the guard's Ctrl+C law is untouched. The six
+  letter-reading instruments follow their food (pr_window's latency and
+  burst rows, sm_bubble, sm_economy, sm_storm's piped session,
+  sm_survival, sm_tap spawn the depth lane; the allowlist trace and the
+  sigint session stay on the clean lane they contract).
+- **The animations made true (the owner's anti-gimmick law).** The
+  wiring was never the lie — the wake clock, the frame consumer, and
+  the pixel painters all ran — the LIE was the docs' own promise: the
+  shimmer's "two thin aura rings in counter-phase" rode a struct with
+  ONE halo slot (one 1.5 px ring at alpha 0.18..0.48 — invisible), and
+  the liquid's "soft glow pools beneath it" never painted a pool at
+  all. night-cybergym-16 makes the promises real: `MotionPaint` gains
+  the counter ring slot and the pool lane, the shimmer breathes TWO
+  rings in true counter-phase inside the visible band
+  (0.26..0.58), and the liquid sinks 7 px (deeper than the aurora's
+  5 — a mirror that reads as one) over a REAL glow pool beneath the
+  box that follows the sink and thins as the ink lands. The default
+  moves to the luxury one (the owner's law made explicit: "by default
+  zenictra pakai animation yang paling luxury scarcity") — halo-shimmer
+  first on the sheet row, the settings default and every writer pin
+  following. The anti-gimmick proof is at the PIXEL plane: a pairwise
+  pin renders the same pressed bubble at the same clock under all six
+  doors and refuses any two that paint the same canvas; a second pin
+  demands the shimmer's rings outside the box and the liquid's pool
+  out-painting the ring arcs beneath it. The pin hunt also named a
+  test-harness truth: the shared canvas()'s opaque base marker is not
+  the production renderer's transparent fill — the new pins render on
+  the production truth, and the old opaque-marker tests are untouched
+  (the LTS law).
+- **CI honesty:** the Supermassive E2E read red on three full-battery
+  legs on two heads (43313c6 — a .gitignore-only push — and 19ec90f),
+  all three on the same frame-write tax row (37..43 us medians against
+  the 23..25 us pins, max 97 us). Same row, same day, a push that
+  touched no code: the runner family, not the estate. The failed jobs
+  re-ran per the round-17 law; the verdict rides the rerun.
+
 ### night-cybergym-15 (2026-12-25) — the finger cursor, the secrets law
 
 Two asks, one night — the secrets hygiene (the ignore table gains

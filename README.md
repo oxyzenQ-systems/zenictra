@@ -450,19 +450,23 @@ every pressed bubble AND every pressed window cell ride,
 synchronized on one clock, picked on the sheet's own row below the
 canvas presets — a click applies REALTIME (no reload, no turn-off;
 the save rides the sheet's dirty flag). Six doors
-(night-cybergym-14, the owner's count): **aurora-lift** (the
-default — the scarce one: the pressed ink rides up on a slow cosine
-arc and settles, wearing a soft aura — the owner's "naik turun kalo
-ditekan"), **ripple** (a thin ring expands from the pressed bubble
-and fades, over and over while the key holds), **pulse** (the rim
-and fill breathe on a heartbeat), **comet** (a bright highlight
-orbits the rim), **halo-shimmer** (two aura rings breathe around
-the pressed bubble in counter-phase — one swelling while the other
-retracts, the quiet luxury of a halo that never rests), and
-**liquid-sink** (the pressed ink eases down into its own pooled
-glow and rises back — the mirrored arc of the aurora lift). The
-home box never moves — the hit-test and the touch center stay
-honest; only the paint does.
+(night-cybergym-14, the owner's count): **halo-shimmer** (the
+DEFAULT, the luxury one, night-cybergym-16: two aura rings breathe
+around the pressed bubble in counter-phase — one swelling while the
+other retracts, the quiet luxury of a halo that never rests; the
+second ring was MADE REAL at night-cybergym-16 after shipping as a
+ledger-only word — the owner's "nothing i see" was the gap between
+the words and the wire), **aurora-lift** (the pressed ink rides up
+on a slow cosine arc and settles, wearing a soft aura — the
+owner's "naik turun kalo ditekan"), **ripple** (a thin ring expands
+from the pressed bubble and fades, over and over while the key
+holds), **pulse** (the rim and fill breathe on a heartbeat),
+**comet** (a bright highlight orbits the rim), **liquid-sink** (the
+pressed ink eases DOWN into its own pooled glow and rises back —
+the mirrored arc of the aurora lift, deeper than the crest; the
+pool beneath the box was MADE REAL at night-cybergym-16 the same
+way). The home box never moves — the hit-test and the touch center
+stay honest; only the paint does.
 
 **The foreground terminal guard** (night-cybergym-14, the owner's
 ask: the game keys "kotor banget" the terminal that runs the
@@ -714,10 +718,10 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   default, blackhole-birth the heritage), the saved one wearing
   `[active]`, a click the save — and, between them, the
   bubble-animation row (night-cybergym-13, six doors since
-  night-cybergym-14: aurora-lift | ripple | pulse | comet |
-  halo-shimmer | liquid-sink, aurora-lift the default and the scarce
-  one, a click applied REALTIME — the next pressed bubble and cell
-  ride it, no reload),
+  night-cybergym-14: halo-shimmer | aurora-lift | ripple | pulse |
+  comet | liquid-sink, halo-shimmer the default and the luxury one
+  since night-cybergym-16, a click applied REALTIME — the next
+  pressed bubble and cell ride it, no reload),
   `close` (the panel folds, the setup untouched), and
   `turn-off-zenictra` (the overlay leaves the desktop through the
   same clean teardown the compositor-gone path walks; the tap's

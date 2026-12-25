@@ -59,9 +59,11 @@ the click. Landed as four lanes with their instruments:
    `the_brand_word_caps_at_112_px_and_fits_a_narrow_output`.
 4. **The bubble animation.** One motion law for every pressed
    bubble and every pressed window cell, on one clock, six doors
-   since night-cybergym-14 (aurora-lift the default and the scarce
-   one, ripple, pulse, comet, halo-shimmer — counter-breathing
-   rings, liquid-sink — the mirrored sink-and-rise), the sheet row
+   since night-cybergym-14 (halo-shimmer the default since
+   night-cybergym-16 — the luxury one, its counter-breathing rings
+   made REAL that night, aurora-lift, ripple, pulse, comet,
+   liquid-sink — the mirrored sink-and-rise over a real pool), the
+   sheet row
    below the canvas presets, a click applied REALTIME (no reload)
    and saved with the sheet. Instrument:
    `the_press_motions_stay_in_their_lanes`,

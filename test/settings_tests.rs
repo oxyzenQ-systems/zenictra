@@ -844,20 +844,23 @@ fn the_motion_parses_all_four_and_refuses_the_unknown() {
 #[test]
 fn the_default_opening_is_the_brand_flash() {
     // night-cybergym-13, the owner's new law: the masterclass brand
-    // flash is the default opening, and the bubble animation defaults
-    // to the scarce aurora-lift. A legacy file without the keys loads
-    // the defaults, and the writer carries them into the file.
+    // flash is the default opening. night-cybergym-16, the owner's
+    // law made explicit ("by default zenictra pakai animation yang
+    // paling luxury scarcity"): the bubble animation defaults to the
+    // MOST LUXURY one — the halo shimmer, whose second ring the same
+    // night made real. A legacy file without the keys loads the
+    // defaults, and the writer carries them into the file.
     use crate::settings::{AdcMotion, AdcOpening};
     let defaults = Settings::default();
     assert_eq!(defaults.opening, AdcOpening::OFlash);
-    assert_eq!(defaults.motion, AdcMotion::AuroraLift);
+    assert_eq!(defaults.motion, AdcMotion::HaloShimmer);
     // A legacy body (no opening/motion keys) seals and loads at the
     // defaults.
     let sealed = unified_toml(&Config::default_config(), &Settings::default());
     let (body, _) = sealed.rsplit_once("hash-sha256 = ").expect("the seal line");
     let legacy_body = body
         .replace("opening = \"o-flash\"\n", "")
-        .replace("motion = \"aurora-lift\"\n", "");
+        .replace("motion = \"halo-shimmer\"\n", "");
     assert!(
         !legacy_body.contains("opening"),
         "the fixture carries no opening key"
@@ -869,14 +872,14 @@ fn the_default_opening_is_the_brand_flash() {
     );
     let parsed = Settings::parse(&text, Path::new("/tmp/zen.toml")).expect("the legacy body loads");
     assert_eq!(parsed.opening, AdcOpening::OFlash);
-    assert_eq!(parsed.motion, AdcMotion::AuroraLift);
+    assert_eq!(parsed.motion, AdcMotion::HaloShimmer);
     // The writer names both lanes in the sealed body.
     assert!(
         sealed.contains("opening = \"o-flash\"\n"),
         "the writer carries the opening"
     );
     assert!(
-        sealed.contains("motion = \"aurora-lift\"\n"),
+        sealed.contains("motion = \"halo-shimmer\"\n"),
         "the writer carries the motion"
     );
 }
