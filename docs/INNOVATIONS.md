@@ -35,8 +35,8 @@ the verbose ledger ... so now I want to split the 'zenictra on'
 function into a non-debug clean mode vs 'zenictra on -v/--verbose'
 fully depth debug"; and the Wayland ask ("make the most of
 Wayland's limits ... besides multitouch, what else is sharp and
-rare?"), plus the five-finger measurement to document. Landed as four fixes with
-their pins:
+rare?"), plus the five-finger measurement to document. Landed as five
+fixes with their pins:
 
 1. **The dead wake clock (the breath).** `wake_ms` answered None
    while the zenith-breath opening waited for its 1.2 s of post-

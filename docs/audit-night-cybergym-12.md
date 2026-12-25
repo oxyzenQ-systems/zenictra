@@ -52,6 +52,7 @@ input-region truth, the one-file seal, the flush law).
 | c2bf4d7 | the storm knee's own window — the instrument stops counting the banner |
 | e7e1844 | the knee table re-centered from the fixed instrument's measured family (pin 195, band 25) |
 | 9e3006d | the CI round recorded — the audit, the changelog, the innovation ledger |
+| 9095462 | the owner's quotes translated — the pure-English law held across the records |
 
 ## The evidence, ask by ask
 
