@@ -192,9 +192,10 @@ impl AdcOpening {
     }
 }
 
-/// The bubble press animation (night-cybergym-13, the owner's ask):
+/// The bubble press animation (night-cybergym-13, the owner's ask;
+/// widened to six at night-cybergym-14 by the owner's own count):
 /// the one motion law every pressed bubble AND every pressed window
-/// cell ride, synchronized. Four doors, the first the default — the
+/// cell ride, synchronized. Six doors, the first the default — the
 /// owner's law: "by default zenictra pakai animation yang paling
 /// luxury scarcity". The choice applies REALTIME on the click (no
 /// reload, no turn-off — the same seam the engine row rides) and
@@ -213,6 +214,14 @@ pub enum AdcMotion {
     Pulse,
     /// A bright comet highlight orbits the pressed bubble's rim.
     Comet,
+    /// Two thin aura rings breathe around the pressed bubble in
+    /// counter-phase — one swelling while the other shrinks, the
+    /// quiet luxury of a halo that never rests (night-cybergym-14).
+    HaloShimmer,
+    /// The pressed bubble eases DOWN into its own ink — a slow sink
+    /// and rise, the mirrored arc of the aurora lift — while a soft
+    /// glow pools beneath it (night-cybergym-14).
+    LiquidSink,
 }
 
 impl AdcMotion {
@@ -223,29 +232,36 @@ impl AdcMotion {
             AdcMotion::Ripple => "ripple",
             AdcMotion::Pulse => "pulse",
             AdcMotion::Comet => "comet",
+            AdcMotion::HaloShimmer => "halo-shimmer",
+            AdcMotion::LiquidSink => "liquid-sink",
         }
     }
 
     /// Parse the file spelling (unknown words refused, the fix names
-    /// the four).
+    /// the six).
     pub fn parse(text: &str) -> Result<Self, String> {
         match text {
             "aurora-lift" => Ok(AdcMotion::AuroraLift),
             "ripple" => Ok(AdcMotion::Ripple),
             "pulse" => Ok(AdcMotion::Pulse),
             "comet" => Ok(AdcMotion::Comet),
+            "halo-shimmer" => Ok(AdcMotion::HaloShimmer),
+            "liquid-sink" => Ok(AdcMotion::LiquidSink),
             _ => Err(format!(
-                "`{text}` — a bubble animation is aurora-lift | ripple | pulse | comet"
+                "`{text}` — a bubble animation is aurora-lift | ripple | pulse | comet | \
+                 halo-shimmer | liquid-sink"
             )),
         }
     }
 
     /// Every motion, declaration order (the sheet row's own listing).
-    pub const ALL: [AdcMotion; 4] = [
+    pub const ALL: [AdcMotion; 6] = [
         AdcMotion::AuroraLift,
         AdcMotion::Ripple,
         AdcMotion::Pulse,
         AdcMotion::Comet,
+        AdcMotion::HaloShimmer,
+        AdcMotion::LiquidSink,
     ];
 }
 

@@ -71,8 +71,10 @@ index is the map, the files are the territory.
   the 50-key domain, the four ambient openings deleted and the
   masterclass o-flash born (only the Q purple, up to 112 px,
   flash then slow fade), the four synchronized bubble-and-button
-  animations below canvas-screen-autodetect (aurora-lift the scarce
-  default, applied realtime on the click), and the honest CLI/
+  animations below canvas-screen-autodetect (six doors since
+  night-cybergym-14: aurora-lift the scarce default, ripple, pulse,
+  comet, halo-shimmer, liquid-sink — applied realtime on the
+  click), and the honest CLI/
   structure notes (ebpf-prebuilt tracked; zyntralium parity not
   verifiable from a sandbox without the private sibling). Before it:
   [audit-night-cybergym-12.md](audit-night-cybergym-12.md)

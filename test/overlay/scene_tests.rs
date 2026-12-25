@@ -1990,11 +1990,18 @@ fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
     // night-cybergym-13, the owner's ask: "untuk animation ini taruh
     // dibawah button canvas-screen-autodetect" — the motion's label
     // row stands BELOW the canvas preset cells and ABOVE the opening
-    // doors, the four doors carry their file spellings, the default
+    // doors, the six doors carry their file spellings, the default
     // wears [active], and every cell's click is the SetMotion door.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
-    for word in ["aurora-lift [active]", "ripple", "pulse", "comet"] {
+    for word in [
+        "aurora-lift [active]",
+        "ripple",
+        "pulse",
+        "comet",
+        "halo-shimmer",
+        "liquid-sink",
+    ] {
         assert!(
             cells.iter().any(|c| c.word == word),
             "the motion row carries `{word}`"

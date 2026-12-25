@@ -811,12 +811,21 @@ fn the_motion_parses_all_four_and_refuses_the_unknown() {
         ("ripple", AdcMotion::Ripple),
         ("pulse", AdcMotion::Pulse),
         ("comet", AdcMotion::Comet),
+        ("halo-shimmer", AdcMotion::HaloShimmer),
+        ("liquid-sink", AdcMotion::LiquidSink),
     ] {
-        assert_eq!(AdcMotion::parse(text).expect("the four parse"), want);
+        assert_eq!(AdcMotion::parse(text).expect("the six parse"), want);
         assert_eq!(want.as_str(), text, "the spelling round-trips");
     }
     let refusal = AdcMotion::parse("bounce").expect_err("the unknown refuses");
-    for word in ["aurora-lift", "ripple", "pulse", "comet"] {
+    for word in [
+        "aurora-lift",
+        "ripple",
+        "pulse",
+        "comet",
+        "halo-shimmer",
+        "liquid-sink",
+    ] {
         assert!(refusal.contains(word), "the fix names {word}: {refusal}");
     }
 }

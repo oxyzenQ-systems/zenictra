@@ -449,14 +449,20 @@ animasi untuk semua sinkron bubble dan button focus"): one motion law
 every pressed bubble AND every pressed window cell ride,
 synchronized on one clock, picked on the sheet's own row below the
 canvas presets — a click applies REALTIME (no reload, no turn-off;
-the save rides the sheet's dirty flag). Four doors: **aurora-lift**
-(the default — the scarce one: the pressed ink rides up on a slow
-cosine arc and settles, wearing a soft aura — the owner's "naik
-turun kalo ditekan"), **ripple** (a thin ring expands from the
-pressed bubble and fades, over and over while the key holds),
-**pulse** (the rim and fill breathe on a heartbeat), and **comet**
-(a bright highlight orbits the rim). The home box never moves — the
-hit-test and the touch center stay honest; only the paint does.
+the save rides the sheet's dirty flag). Six doors
+(night-cybergym-14, the owner's count): **aurora-lift** (the
+default — the scarce one: the pressed ink rides up on a slow cosine
+arc and settles, wearing a soft aura — the owner's "naik turun kalo
+ditekan"), **ripple** (a thin ring expands from the pressed bubble
+and fades, over and over while the key holds), **pulse** (the rim
+and fill breathe on a heartbeat), **comet** (a bright highlight
+orbits the rim), **halo-shimmer** (two aura rings breathe around
+the pressed bubble in counter-phase — one swelling while the other
+retracts, the quiet luxury of a halo that never rests), and
+**liquid-sink** (the pressed ink eases down into its own pooled
+glow and rises back — the mirrored arc of the aurora lift). The
+home box never moves — the hit-test and the touch center stay
+honest; only the paint does.
 
 Every text surface — the bubbles' letters, the set-master window,
 the entry strips, the [Q] console — rides **oxyzenQ-systems znQ**
@@ -690,10 +696,11 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   button canvas-screen-autodetect") — the two doors (o-flash the
   default, blackhole-birth the heritage), the saved one wearing
   `[active]`, a click the save — and, between them, the
-  bubble-animation row (night-cybergym-13: aurora-lift | ripple |
-  pulse | comet, aurora-lift the default and the scarce one, a click
-  applied REALTIME — the next pressed bubble and cell ride it, no
-  reload),
+  bubble-animation row (night-cybergym-13, six doors since
+  night-cybergym-14: aurora-lift | ripple | pulse | comet |
+  halo-shimmer | liquid-sink, aurora-lift the default and the scarce
+  one, a click applied REALTIME — the next pressed bubble and cell
+  ride it, no reload),
   `close` (the panel folds, the setup untouched), and
   `turn-off-zenictra` (the overlay leaves the desktop through the
   same clean teardown the compositor-gone path walks; the tap's
@@ -802,8 +809,9 @@ gradient), the active color and at
 most ten saved color slots, the oxyzenQ-77ADC engine profile
 (adaptive / low-latency / balance), the opening cinematic
 (night-cybergym-13: o-flash | blackhole-birth — the brand flash
-the default), the bubble animation (aurora-lift | ripple | pulse |
-comet — aurora-lift the default, applied realtime on the click), at
+the default), the bubble animation (aurora-lift | ripple | pulse | comet |
+halo-shimmer | liquid-sink — aurora-lift the default, applied
+realtime on the click), at
 most ten named edit
 sessions (a session's layout: at most 50 bubbles, the owner's
 50-key law — and its look lanes since night-cybergym-11: the

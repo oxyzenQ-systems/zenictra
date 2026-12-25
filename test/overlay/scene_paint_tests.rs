@@ -2130,9 +2130,10 @@ fn the_brand_word_caps_at_112_px_and_fits_a_narrow_output() {
 
 #[test]
 fn the_press_motions_stay_in_their_lanes() {
-    // The four doors resolve on one clock, each inside its own lane:
+    // The six doors resolve on one clock, each inside its own lane:
     // the aurora lifts (never sinks), the ripple's ring expands and
-    // fades, the pulse stays inside one pixel, the comet orbits.
+    // fades, the pulse stays inside one pixel, the comet orbits, the
+    // halo shimmers in counter-breath, the liquid sinks and rises.
     use crate::settings::AdcMotion;
     for ms in [0u64, 1, 225, 450, 675, 899] {
         let aurora = MotionPaint::resolve(AdcMotion::AuroraLift, ms);
@@ -2156,6 +2157,31 @@ fn the_press_motions_stay_in_their_lanes() {
         let comet = MotionPaint::resolve(AdcMotion::Comet, ms);
         let angle = comet.orbit.expect("the comet carries its angle");
         assert!((0.0..std::f64::consts::TAU).contains(&angle));
+        // The halo shimmer (night-cybergym-14): the ink stays put and
+        // the counter-breathing rings live inside their band.
+        let shimmer = MotionPaint::resolve(AdcMotion::HaloShimmer, ms);
+        assert_eq!(shimmer.lift, 0, "the shimmer never moves the ink");
+        let (r, alpha) = shimmer.halo.expect("the shimmer carries its rings");
+        assert!((1.5..=11.5).contains(&r), "the halo band: {r}");
+        assert!(
+            (0.18..=0.48).contains(&alpha),
+            "the halo alpha band: {alpha}"
+        );
+        // The liquid sink (night-cybergym-14): the mirror of the
+        // aurora — the ink only sinks, and the pooled aura trades
+        // thickness against it.
+        let liquid = MotionPaint::resolve(AdcMotion::LiquidSink, ms);
+        assert!(
+            (0..=5).contains(&liquid.lift),
+            "the liquid only sinks: {}",
+            liquid.lift
+        );
+        let (r, alpha) = liquid.halo.expect("the liquid carries its pool");
+        assert!((2.0..=9.0).contains(&r), "the pool band: {r}");
+        assert!(
+            (0.04..=0.30).contains(&alpha),
+            "the pool alpha band: {alpha}"
+        );
     }
     // The still frame carries no motion at all.
     assert_eq!(MotionPaint::STILL, {

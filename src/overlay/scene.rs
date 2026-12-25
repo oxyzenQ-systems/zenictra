@@ -737,6 +737,40 @@ impl MotionPaint {
                     halo: None,
                 }
             }
+            // The halo shimmer (night-cybergym-14): two aura rings
+            // breathe around the pressed bubble in COUNTER-phase —
+            // the halo swells while the inner ring retracts, then
+            // they trade places, a slow double breath that never
+            // rests. The pressed ink itself stays still and quietly
+            // brightened: the rings ARE the motion.
+            crate::settings::AdcMotion::HaloShimmer => {
+                let t = (motion_ms % 1100) as f64 / 1100.0;
+                let breath = 0.5 - 0.5 * (t * std::f64::consts::TAU).cos();
+                Self {
+                    lift: 0,
+                    radius_delta: 0.0,
+                    brighten: 0.14,
+                    orbit: None,
+                    halo: Some((1.5 + 10.0 * breath, 0.18 + 0.30 * breath)),
+                }
+            }
+            // The liquid sink (night-cybergym-14): the pressed ink
+            // eases DOWN and rises back — the mirrored arc of the
+            // aurora lift, the owner's "naik turun" run in reverse —
+            // while the aura pools beneath it and follows the sink
+            // in counter-breath (the pool thins as the ink sinks,
+            // thickens as it rises).
+            crate::settings::AdcMotion::LiquidSink => {
+                let t = (motion_ms % 900) as f64 / 900.0;
+                let wave = 0.5 - 0.5 * (t * std::f64::consts::TAU).cos();
+                Self {
+                    lift: (wave * 5.0).round() as i32,
+                    radius_delta: 0.0,
+                    brighten: 0.08 + 0.08 * wave,
+                    orbit: None,
+                    halo: Some((2.0 + 7.0 * (1.0 - wave), 0.26 * (1.0 - wave) + 0.04)),
+                }
+            }
         }
     }
 }
