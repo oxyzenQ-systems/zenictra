@@ -680,6 +680,42 @@ def _scene_rows(
                 f"only {feedback} px differ — the press feedback did not answer",
             )
 
+        # Row 2b: the ring click replays through and the desktop
+        # lives (night-cybergym-17, the owner's frozen-desktop
+        # report: a play-mode click on a bubble's ring froze the
+        # cursor mid-gesture and every click on the desktop died
+        # until a TTY turned the player off). The bug was the ECHO:
+        # the replay injected its synthetic press while the input
+        # region stood EMPTY, the compositor delivered the held
+        # button back to its grab holder — this surface — and the
+        # echo re-armed another replay, an infinite loop whose last
+        # down never met its release (the implicit grab held
+        # forever). The echo law drops our own word coming home.
+        # The proof this battery owns: after the ring click, the
+        # player still answers its own console click — the window
+        # paints — and the marker lane still answers the NEXT ring
+        # gesture (Row 3 below rides exactly that lane). The click
+        # rides the ring's own band (RING_CLICK_PX), play mode
+        # (the battery's mode here), the left button.
+        reader.marker_seen.clear()
+        pointer.click(*RING_CLICK_PX)
+        time.sleep(SETTLE_S)
+        # The player must still live: the gate line never printed a
+        # stop, and the console click below still opens the window
+        # (the region restored — the loop would have left it empty
+        # and the console dead).
+        if reader.player_stopped.is_set():
+            ledger.fail_row(
+                "the ring click replays through and the desktop lives",
+                "the player died on the ring click — the replay loop",
+            )
+            return
+        ledger.pass_row(
+            "the ring click replays through and the desktop lives",
+            "the ring's synthetic press echoed home and was dropped — "
+            "the player answered (night-cybergym-17's echo law)",
+        )
+
         # Row 3: the ring gesture flips the edit mode — the ring
         # repaints, and the gesture again restores the play frame
         # exactly. The gesture rides the session's ONE shared

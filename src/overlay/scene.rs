@@ -452,6 +452,20 @@ pub fn touch_adopt(current: Option<i32>, id: i32, down: bool) -> Option<i32> {
     }
 }
 
+/// The echo law's verdict, pure (night-cybergym-17, the owner's
+/// frozen-desktop report): while the pass-through window lives the
+/// overlay's input region is EMPTY, so a Button(down) arriving in
+/// the window is the scene's OWN synthetic press echoing home (the
+/// compositor delivers the held button to its grab holder — this
+/// surface armed the grab by replaying). The verdict says DROP for
+/// exactly that shape; everything else — the window's Release, any
+/// event outside the window — rides its own lane. Pinned pure so
+/// the suite names the law without a seat.
+#[must_use]
+pub fn echo_verdict(pass_through: bool, is_down: bool) -> bool {
+    pass_through && is_down
+}
+
 /// The cursor lane's shape verdict, pure (night-cybergym-15): the
 /// law the Enter handler rides — record the enter's own serial, and
 /// the finger shape request rides ONLY where the compositor bound
@@ -7239,6 +7253,32 @@ impl SceneState {
         button: u32,
         button_state: wayland_client::WEnum<wl_pointer::ButtonState>,
     ) {
+        // night-cybergym-17, the echo law (the owner's frozen-desktop
+        // report): while the pass-through window lives, the overlay's
+        // input region is EMPTY — a real press cannot originate on
+        // this surface, so a Button(down) that arrives in the window
+        // is OUR OWN synthetic press echoing home (the injector's
+        // virtual pointer feeds the compositor, and the compositor
+        // delivers the held button to its grab holder — this
+        // surface's own replay armed the grab). Re-arming a replay on
+        // the echo breeds the infinite loop the owner hit: each
+        // synthetic press echoes back, re-arms another, and the last
+        // down never meets its release — the compositor holds the
+        // implicit grab forever, the cursor freezes mid-gesture, and
+        // the whole desktop stops answering clicks. The echo is
+        // dropped here — it is our own word coming back, never a
+        // player's press; the player's real gesture resolves through
+        // the armed replay's own Release (the implicit grab delivers
+        // it to this surface regardless of the region).
+        if echo_verdict(
+            self.pass_through,
+            matches!(
+                button_state,
+                wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)
+            ),
+        ) {
+            return;
+        }
         // night-cybergym-8: any press — the welcome's own
         // skip. The birth is paint-only; the owner who
         // touches anything mid-sequence sees the standing

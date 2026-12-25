@@ -130,6 +130,40 @@ fn the_play_region_is_the_bubbles_rings_plus_the_console() {
 }
 
 #[test]
+fn the_echo_of_our_own_press_is_dropped_in_the_window() {
+    // night-cybergym-17, the owner's frozen-desktop report: a click
+    // on a bubble's ring replayed its synthetic press while the
+    // pass-through window lived — and the synthetic press ECHOED
+    // HOME (the compositor delivers the held button to the grab
+    // holder, and the overlay's own replay armed the grab). The
+    // re-armed replay bred the infinite loop: each echo re-armed
+    // another press, the last down never met its release, and the
+    // compositor held the implicit grab forever — the cursor froze
+    // mid-gesture and the whole desktop stopped answering clicks
+    // (the owner had to reach a TTY to turn the player off). The
+    // echo law: a Button(down) inside the window is our own word
+    // coming back — DROPPED, never re-armed; the window's Release
+    // and every event outside the window ride their own lanes.
+    use super::echo_verdict;
+    assert!(
+        echo_verdict(true, true),
+        "the echo inside the window: dropped"
+    );
+    assert!(
+        !echo_verdict(true, false),
+        "the window's own Release rides its lane"
+    );
+    assert!(
+        !echo_verdict(false, true),
+        "a real press outside the window rides its lane"
+    );
+    assert!(
+        !echo_verdict(false, false),
+        "outside the window: business as usual"
+    );
+}
+
+#[test]
 fn the_pass_through_replay_empties_the_region() {
     // The replay window: while the player replays a real gesture that
     // landed on a ring, the region is EMPTY regardless of mode — the
