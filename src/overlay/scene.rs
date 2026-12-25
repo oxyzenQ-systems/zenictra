@@ -7325,7 +7325,23 @@ impl SceneState {
                 wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)
             ),
         ) {
+            eprintln!(
+                "cg17-trace: ECHO-DROPPED btn={button} ptr={:?} replaying={} pass={} menu={:?}",
+                self.pointer, self.replaying, self.pass_through, self.menu
+            );
             return;
+        }
+        if cfg!(debug_assertions) || std::env::var_os("ZENICTRA_TRACE").is_some() {
+            eprintln!(
+                "cg17-trace: BTN {button:?} state={button_state:?} ptr={:?} replaying={} \
+pass_through={} menu={:?} queue={} buf={}",
+                self.pointer,
+                self.replaying,
+                self.pass_through,
+                self.menu,
+                self.pointer_replays.len(),
+                self.replay_buffer.len()
+            );
         }
         // night-cybergym-8: any press — the welcome's own
         // skip. The birth is paint-only; the owner who
@@ -7960,6 +7976,13 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 ..
             } => {
                 state.pointer = Some((surface_x, surface_y));
+                if std::env::var_os("ZENICTRA_TRACE").is_some() {
+                    eprintln!(
+                        "cg17-trace: ENTER ({surface_x:.0},{surface_y:.0}) serial={serial} \
+replaying={} pass={} menu={:?}",
+                        state.replaying, state.pass_through, state.menu
+                    );
+                }
                 // The finger cursor (night-cybergym-15, the owner's
                 // ask): the pointer ENTERED zenictra's surface — the
                 // compositor delivers Enter only where the input
@@ -8035,6 +8058,13 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
             // console carry). Under the implicit grab the
             // compositor keeps delivering to the surface that saw
             // the press anyway.
+            wl_pointer::Event::Leave { .. } if std::env::var_os("ZENICTRA_TRACE").is_some() => {
+                eprintln!(
+                    "cg17-trace: LEAVE (ptr cleared) replaying={} pass={} menu={:?}",
+                    state.replaying, state.pass_through, state.menu
+                );
+                state.pointer = None;
+            }
             wl_pointer::Event::Leave { .. }
                 if state.carry.is_none()
                     && state.console_carry.is_none()

@@ -451,7 +451,10 @@ def _battery_with_session(
     with Step(ledger, "the player starts against the session"):
         player = subprocess.Popen(
             _env_user(handover_user, runtime_dir, display)
-            + [f"XDG_CONFIG_HOME={config_dir}", binary, "on", "-v"],
+            + [
+                "ZENICTRA_TRACE=1",
+                f"XDG_CONFIG_HOME={config_dir}", binary, "on", "-v",
+            ],
             stdout=subprocess.PIPE,
             # The player's eprintln diagnostics (poll errors, scene
             # errors, panics) ride the SAME stream the reader consumes —
