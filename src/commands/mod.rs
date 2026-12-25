@@ -15,3 +15,4 @@ pub mod player;
 pub mod setup;
 pub mod sig;
 pub mod status;
+pub mod terminal;

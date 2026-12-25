@@ -464,6 +464,20 @@ glow and rises back — the mirrored arc of the aurora lift). The
 home box never moves — the hit-test and the touch center stay
 honest; only the paint does.
 
+**The foreground terminal guard** (night-cybergym-14, the owner's
+ask: the game keys "kotor banget" the terminal that runs the
+player): while the player owns the foreground, its terminal rides a
+guarded raw profile for the session — the kernel stops echoing
+typed keys and stops line-editing them, a drain thread swallows
+every byte, and **Ctrl+C is the one live key** (raw mode's `ISIG`
+off means 0x03 arrives as data; the guard forwards it as the real
+SIGINT the wake lane answers, and the exit resync runs the same as
+ever). A piped stdin (the proof batteries, the CI runners) is a
+no-op lane; the terminal is restored byte-exactly on every exit
+path. The game keys themselves keep driving the bubbles through
+the eBPF tap exactly as before — the tap reads the kernel's own
+event stream, not this terminal's.
+
 Every text surface — the bubbles' letters, the set-master window,
 the entry strips, the [Q] console — rides **oxyzenQ-systems znQ**
 (night-cybergym-8): the local face cut for zenictra alone,

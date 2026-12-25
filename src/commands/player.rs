@@ -244,6 +244,18 @@ pub fn run(
     my_pid: u32,
     verbose: bool,
 ) -> ExitReason {
+    // The foreground terminal guard (night-cybergym-14, the owner's
+    // ask: the game keys must not dirty the terminal that runs the
+    // player — "hanya ctrl+c yang bisa input lainnya ngak bisa"):
+    // a TTY stdin goes raw for the session (no echo, no line
+    // discipline), a drain thread swallows every key, and Ctrl+C —
+    // the one live byte — forwards as the real SIGINT the wake
+    // lane answers. A non-TTY stdin (the batteries, the runners)
+    // is a no-op; the guard's drop restores the terminal whatever
+    // the exit reason. The guard lives to the function's end —
+    // the terminal is restored after the exit resync, on every
+    // path.
+    let _terminal_guard = crate::commands::terminal::TerminalGuard::engage();
     // The compositor socket's raw fd, stable for the connection's
     // lifetime — polled beside the ring and the wake pipe.
     let wl_fd = scene.socket_fd().as_raw_fd();
