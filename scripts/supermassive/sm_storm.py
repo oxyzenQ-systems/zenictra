@@ -278,19 +278,31 @@ def _kernel_line() -> str | None:
     return f"{line}@{seat}"
 
 
-def _drain_floor(letters) -> tuple[int | None, float]:
+def _drain_floor(letters, since: float) -> tuple[int | None, float]:
     """The sustained drain, measured live from the letter stream's
     own arrivals: the whole-window rate (letters over the span
     first-to-last) is the consumer's floor — saturated by the
     storm's pacing (the ring holds the excess), the arrivals pace
     at the player's own per-record cost. (count, span seconds);
-    None only on the degenerate single-letter window."""
-    if len(letters) < 2:
+    None only on the degenerate single-letter window.
+
+    night-cybergym-12, the instrument's own window: the letters
+    counted are the STORM's own — the arrivals at or after the
+    injection began. The player's banner letters are the player's
+    too, but they are not the drain: the clean `on` banner (the
+    owner's two-modes law) carries hundreds fewer a-z characters
+    than the old depth banner, and the whole family's knee readings
+    fell off the table's bands the push it landed — the instrument
+    was measuring the banner as much as the storm. The knee now
+    names its window; the table re-centers from the measured
+    readings per its own law."""
+    storm = [arr for (_, arr) in letters if arr >= since]
+    if len(storm) < 2:
         return None, 0.0
-    span = letters[-1][1] - letters[0][1]
+    span = storm[-1] - storm[0]
     if span <= 0.0:
         return None, 0.0
-    return int(len(letters) / span), span
+    return int(len(storm) / span), span
 
 
 def _tail_rate(letters, inject_end: float) -> int | None:
@@ -460,10 +472,11 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
             # window by the storm's pacing), then the paced ladder
             # proving the delivery holds whole at sustained rates
             # that bracket the known seat shapes.
-            floor, span = _drain_floor(reader.letters)
+            floor, span = _drain_floor(reader.letters, t0)
             tail = _tail_rate(reader.letters, t0 + inject_s)
+            storm_letters = sum(1 for (_, arr) in reader.letters if arr >= t0)
             detail = (
-                f"{len(reader.letters)} letters over {span:.1f} s"
+                f"{storm_letters} storm letters over {span:.1f} s"
                 + (f", the post-injection tail {tail} keys/s" if tail
                    else ", no tail — the drain kept pace with the injector")
             )
