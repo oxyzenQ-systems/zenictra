@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The `doctor` verb: the system-health report, riding the sibling's
-//! byte grammar end to end (night-cybergym-13, the owner's "identic
-//! end to end" mandate). The banner carries the `· doctor`
+//! byte grammar end to end (night-cybergym-13, the owner's
+//! "identical end to end" mandate). The banner carries the `· doctor`
 //! interpunct and opens with one blank line; the BUILD block leads
 //! with the flavor/lane verdict then the seven compile-time facts
 //! (Build, Version, Commit, Variant, Built, Rustc, Profile); every

@@ -17,7 +17,7 @@
 //! (the tests below).
 //!
 //! Grammar (night-cybergym-13, the zyntralium sibling's byte law —
-//! the owner's "identic end to end" mandate): the banner, blank,
+//! the owner's "identical end to end" mandate): the banner, blank,
 //! subtitle, blank; `Usage:` and its synopsis TOUCH (no blank line
 //! between header and content); `Examples:` carries bare runnable
 //! commands; the verb sections (Run:/Read:/Set up:) open with a
