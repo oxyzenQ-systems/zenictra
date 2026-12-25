@@ -4975,6 +4975,13 @@ impl Scene {
         self.state.loaded_layout.take()
     }
 
+    /// The loaded session's name (night-cybergym-12): paired with
+    /// [`Self::take_loaded_layout`] — the banner that prints the load
+    /// names the session it loaded.
+    pub fn take_loaded_name(&mut self) -> Option<String> {
+        self.state.loaded_name.take()
+    }
+
     /// The window's layout edit (night-masterzen-3): the whole live
     /// layout after an add-bubble, a del-bubble, or a save-setup —
     /// the live scene already carries it; the player writes it into
@@ -5296,6 +5303,11 @@ struct SceneState {
     /// write (the session pill's load lane — the bubbles swapped
     /// live, the file follows on the player's loop).
     loaded_layout: Option<Vec<crate::config::Bubble>>,
+    /// The loaded session's name (night-cybergym-12, the honest
+    /// ledger): the pill that was pressed — the player's load banner
+    /// names it (the old line said only "the session loaded", four
+    /// loads in a row read as one lying line).
+    loaded_name: Option<String>,
     /// The window's layout edit (night-masterzen-3), queued for
     /// the player's config write: the whole live layout (an
     /// add-bubble, a del-bubble, or a save-setup) — the config
@@ -5765,6 +5777,7 @@ impl SceneState {
                     self.carry = None;
                     self.pressed.clear();
                     self.loaded_layout = Some(self.bubbles.clone());
+                    self.loaded_name = Some(name.clone());
                     self.active_session = Some(name);
                 }
             }
@@ -6549,6 +6562,7 @@ impl SceneState {
             active_session: None,
             deleted_bubble: None,
             loaded_layout: None,
+            loaded_name: None,
             layout_edit: None,
             // The console's live position waits for the first
             // configure (the output's size is the corner's other

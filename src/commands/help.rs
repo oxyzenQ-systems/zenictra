@@ -113,8 +113,10 @@ pub(crate) fn render_reference(color: bool) -> String {
     push("      The ONE privileged surface; every other verb stays unprivileged.".into());
     push(ok("      sudo zenictra attach"));
     push(String::new());
-    push(grey("  zenictra on"));
+    push(grey("  zenictra on [-v|--verbose]"));
     push("      Raise the bubbles and run the player in the foreground.".into());
+    push("      Bare `on` is the clean lane; -v is the depth lane (every".into());
+    push("      build, kernel, Wayland fact and the live setting ledger).".into());
     push(String::new());
     push(grey("  zenictra off"));
     push("      Close the gate — the player exits clean, idempotent.".into());

@@ -96,7 +96,7 @@ fn wayland_socket() -> String {
 }
 
 /// Run the on verb. Returns the process exit code.
-pub fn run() -> i32 {
+pub fn run(verbose: bool) -> i32 {
     // 1. The control plane: refuse honestly when the tap is not
     //    attached, before anything else happens.
     let mut control = match open_control_array() {
@@ -174,6 +174,13 @@ pub fn run() -> i32 {
     // paragraph walls, no double blank runs. Everything a line says
     // stays true for the whole run; everything transient (warnings,
     // errors) keeps the "zenictra:" prefix on stderr.
+    //
+    // night-cybergym-12, the two-modes law (the owner's ask: "pisahkan
+    // fungsi 'zenictra on' non debug clean mode vs 'zenictra on
+    // -v/--verbose' fully depth debug"): the identity header stands in
+    // both; the DEPTH facts (build, kernel, Wayland, the live setting
+    // ledger) answer only `-v`. Bare `on` says the scene, the bubbles,
+    // the opening, and the gate — nothing else.
     println!("zenictra, A realtime setup.");
     println!("Copyright (c) 2026 rezky_nightky (oxyzenQ)");
     println!("{:-<42}", "");
@@ -189,29 +196,31 @@ pub fn run() -> i32 {
     // run's own clock and pid (the clock lane's ISO stamp, the
     // pid the control map registered). Same tidy law as
     // night-cybergym-3: a fact a line, no paragraph walls.
-    println!(
-        "zenictra: build v{} — commit {}, built {}",
-        crate::info::build::VERSION,
-        crate::info::build::build_hash(),
-        crate::info::build::build_time()
-    );
-    println!(
-        "zenictra: build target {} — commit signature {}",
-        crate::info::build::build_label(),
-        crate::info::build::vcs_commit_sig()
-    );
-    println!(
-        "zenictra: time {} — pid {}",
-        crate::info::clock::iso_utc_millis(),
-        my_pid_u32
-    );
-    println!(
-        "zenictra: {} bubbles from {}",
-        config.bubbles.len(),
-        Config::path()
-            .map(|p| p.display().to_string())
-            .unwrap_or_else(|_| "the config path".to_string())
-    );
+    if verbose {
+        println!(
+            "zenictra: build v{} — commit {}, built {}",
+            crate::info::build::VERSION,
+            crate::info::build::build_hash(),
+            crate::info::build::build_time()
+        );
+        println!(
+            "zenictra: build target {} — commit signature {}",
+            crate::info::build::build_label(),
+            crate::info::build::vcs_commit_sig()
+        );
+        println!(
+            "zenictra: time {} — pid {}",
+            crate::info::clock::iso_utc_millis(),
+            my_pid_u32
+        );
+        println!(
+            "zenictra: {} bubbles from {}",
+            config.bubbles.len(),
+            Config::path()
+                .map(|p| p.display().to_string())
+                .unwrap_or_else(|_| "the config path".to_string())
+        );
+    }
     // night-cybergym-3, the load lane's warning: the retired `mode`
     // lines the file still carries — told once, tidily, with the
     // fix (the next drag-save writes the file clean; hold is the
@@ -261,39 +270,64 @@ pub fn run() -> i32 {
     // the old single-paragraph wall became four facts, one line
     // each — the canvas, the touch lane's law, the play-mode law,
     // the console's parking law. Same facts, readable at a glance.
-    println!(
-        "zenictra: scene live — {}x{} canvas, multitouch (50 slots — the law's ceiling, \
-         live adds ride free)",
-        scene.width(),
-        scene.height()
-    );
-    // The opening cinematic's own fact (night-cybergym-11): the
-    // animation identity the world answers — the owner's verbose
-    // law, one fact a line, the setting named where the scene facts
-    // it belongs to.
-    println!(
-        "zenictra: opening cinematic — {}",
-        settings.opening.as_str()
-    );
-    println!("zenictra: play mode is click-through except the rings and the set-master console");
-    println!("zenictra: the console parks wherever you drag it in edit mode");
-    println!(
-        "zenictra: the arrow pad fires on the arrow keys themselves — a..z stay free for \
-         your binds (up to 50 bubbles: letters, digits, no-shift symbols, arrows)"
-    );
-    // The session's own facts (night-cybergym-10's verbose banner,
-    // the wayland and ebpf lines the owner asked for): the socket,
-    // the negotiated interface versions (the scene's own truth, cut
-    // from the bound proxies), and the pinned tap's live entries.
-    // One fact a line, beside the scene facts they belong to.
-    let (compositor_v, shell_v) = scene.wayland_facts();
-    println!(
-        "zenictra: wayland — socket '{}', compositor v{}, layer-shell v{}",
-        wayland_socket(),
-        compositor_v,
-        shell_v
-    );
-    println!("zenictra: ebpf tap — {}", ebpf_pin_facts());
+    //
+    // night-cybergym-12: the DEPTH facts answer only `-v` — bare
+    // `on` says the scene, the bubbles, and the opening, nothing else
+    // (the clean lane the owner asked for).
+    if verbose {
+        println!(
+            "zenictra: scene live — {}x{} canvas, multitouch (50 slots — the law's ceiling, \
+             live adds ride free)",
+            scene.width(),
+            scene.height()
+        );
+        // The opening cinematic's own fact (night-cybergym-11): the
+        // animation identity the world answers — the owner's verbose
+        // law, one fact a line, the setting named where the scene facts
+        // it belongs to.
+        println!(
+            "zenictra: opening cinematic — {}",
+            settings.opening.as_str()
+        );
+        println!(
+            "zenictra: play mode is click-through except the rings and the set-master console"
+        );
+        println!("zenictra: the console parks wherever you drag it in edit mode");
+        println!(
+            "zenictra: the arrow pad fires on the arrow keys themselves — a..z stay free for \
+             your binds (up to 50 bubbles: letters, digits, no-shift symbols, arrows)"
+        );
+        // The session's own facts (night-cybergym-10's verbose banner,
+        // the wayland and ebpf lines the owner asked for): the socket,
+        // the negotiated interface versions (the scene's own truth, cut
+        // from the bound proxies), and the pinned tap's live entries.
+        // One fact a line, beside the scene facts they belong to.
+        let (compositor_v, shell_v) = scene.wayland_facts();
+        println!(
+            "zenictra: wayland — socket '{}', compositor v{}, layer-shell v{}",
+            wayland_socket(),
+            compositor_v,
+            shell_v
+        );
+        println!("zenictra: ebpf tap — {}", ebpf_pin_facts());
+        // The sealed-config fact (night-cybergym-12): the settings
+        // load verified the file's hash before this line could print
+        // — the honest statement of the OPSEC lane's own verdict.
+        println!(
+            "zenictra: settings — the sealed config verified at {}",
+            Config::path()
+                .map(|p| p.display().to_string())
+                .unwrap_or_else(|_| "the config path".to_string())
+        );
+    } else {
+        println!(
+            "zenictra: scene live — {}x{} canvas, {} bubbles, opening {}",
+            scene.width(),
+            scene.height(),
+            config.bubbles.len(),
+            settings.opening.as_str()
+        );
+    }
 
     // 5. The virtual pointer: the injection lane, opened BEFORE the
     //    gate flips too (fail-before-start: a player that cannot
@@ -337,6 +371,19 @@ pub fn run() -> i32 {
             return 1;
         }
     };
+    // The touch lane's own depth fact (night-cybergym-12): the
+    // declared slot band is the law the whole multitouch ceiling
+    // hangs on — 50 slots, the axes the canvas spans — the number
+    // the owner's five-finger question is answered by.
+    if verbose {
+        let (max_x, max_y) = touch.axes();
+        println!(
+            "zenictra: virtual touchscreen — {} slots declared, axes 0..={}, 0..={}",
+            touch.slots(),
+            max_x,
+            max_y
+        );
+    }
 
     // 6. The ring opens BEFORE the gate flips as well.
     let mut events = match open_events_ring() {
@@ -392,6 +439,7 @@ pub fn run() -> i32 {
         &touch,
         &mut config,
         my_pid_u32,
+        verbose,
     );
 
     // The disarm: the config plane is the owner's again (0600) —

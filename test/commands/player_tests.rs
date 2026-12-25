@@ -257,3 +257,54 @@ fn the_held_release_rides_the_injection_lane_whatever_owns_the_keyboard() {
         "a held touch does not steal the rebind's down half"
     );
 }
+
+#[test]
+fn the_setting_ledger_names_every_change_old_to_new() {
+    // night-cybergym-12, the honest ledger: the owner changed the
+    // scheduler engine from the sheet and the terminal said nothing
+    // ("verbose bohong"). The pure diff names every field that moved —
+    // the engine above all, with both spin tails — and nothing when
+    // nothing moved.
+    use crate::settings::{AdcEngine, AdcOpening, AdcStyle, Settings};
+    let old = Settings::default();
+    assert!(
+        setting_changes(&old, &old).is_empty(),
+        "an unchanged snapshot prints nothing"
+    );
+    let mut new = old.clone();
+    new.engine = AdcEngine::LowLatency;
+    new.style = AdcStyle::Cut;
+    new.opening = AdcOpening::ZenithBreath;
+    new.size_px = 56;
+    new.opacity = 0.9;
+    let lines = setting_changes(&old, &new);
+    assert_eq!(lines.len(), 5, "one line a changed field: {lines:?}");
+    assert!(
+        lines
+            .iter()
+            .any(|l| l.contains("engine adaptive -> low-latency")),
+        "the engine change is named: {lines:?}"
+    );
+    assert!(
+        lines.iter().any(|l| l.contains("200 us -> 600 us")),
+        "both spin tails ride the engine line: {lines:?}"
+    );
+    assert!(
+        lines.iter().any(|l| l.contains("style hexagon -> cut")),
+        "the style change is named: {lines:?}"
+    );
+    assert!(
+        lines
+            .iter()
+            .any(|l| l.contains("opening event-horizon-hover -> zenith-breath")),
+        "the opening change is named: {lines:?}"
+    );
+    assert!(
+        lines.iter().any(|l| l.contains("size 48 px -> 56 px")),
+        "the size change is named: {lines:?}"
+    );
+    assert!(
+        lines.iter().any(|l| l.contains("fade 1.0 -> 0.9")),
+        "the fade change is named: {lines:?}"
+    );
+}

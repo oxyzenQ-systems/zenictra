@@ -242,10 +242,15 @@ pub fn run(
     touch: &MultiTouch,
     config: &mut Config,
     my_pid: u32,
+    verbose: bool,
 ) -> ExitReason {
     // The compositor socket's raw fd, stable for the connection's
     // lifetime — polled beside the ring and the wake pipe.
     let wl_fd = scene.socket_fd().as_raw_fd();
+    // The diff base the honest setting ledger prints against
+    // (night-cybergym-12): taken BEFORE the scene moves into the
+    // session (the borrow checker's own ordering law).
+    let last_settings = scene.settings_snapshot();
     let mut session = Session {
         scene,
         injector,
@@ -255,6 +260,10 @@ pub fn run(
         edit_scope: crate::overlay::scene::EditScope::Float,
         held: BTreeSet::new(),
         held_arrows: BTreeMap::new(),
+        // night-cybergym-12: the diff base the honest setting ledger
+        // prints against, and the verbose lane's own flag.
+        last_settings,
+        verbose,
     };
     let Some(pipe) = WakePipe::new() else {
         // A pipe(2) refusal is an exotic sandbox. The player still
@@ -341,6 +350,15 @@ struct Session<'a> {
     /// independent — two held arrows walk a diagonal — so the
     /// bookkeeping is per key, not a shared set.
     held_arrows: BTreeMap<crate::keys::Key, u16>,
+    /// The last persisted settings snapshot (night-cybergym-12): the
+    /// diff base the honest setting ledger prints against — every
+    /// change the sheet makes lands here old-to-new, the engine above
+    /// all (the owner's report: the scheduler change never reached the
+    /// terminal).
+    last_settings: crate::settings::Settings,
+    /// The verbose lane's flag (night-cybergym-12): the setting-change
+    /// ledger answers only `zenictra on -v`; bare `on` stays clean.
+    verbose: bool,
 }
 
 /// Read the control plane and hand back the exit verdict, if any.
@@ -1331,9 +1349,95 @@ fn inject_lane(
 /// profile retunes the injector's spin tail realtime. A failed save
 /// prints and the live session keeps its changes (the same honesty
 /// the drag-save lane carries).
+/// Every setting that moved between two snapshots, named old to new
+/// (night-cybergym-12, the honest ledger): the engine above all — the
+/// owner changed the scheduler from the sheet and the terminal said
+/// nothing ("verbose bohong"). Pure over the settings model, so the
+/// vocabulary is pinned without a terminal.
+fn setting_changes(
+    old: &crate::settings::Settings,
+    new: &crate::settings::Settings,
+) -> Vec<String> {
+    let mut out = Vec::new();
+    if old.engine != new.engine {
+        out.push(format!(
+            "engine {} -> {} (spin tail {} us -> {} us)",
+            old.engine.as_str(),
+            new.engine.as_str(),
+            old.engine.spin_us(),
+            new.engine.spin_us()
+        ));
+    }
+    if old.style != new.style {
+        out.push(format!(
+            "style {} -> {}",
+            old.style.as_str(),
+            new.style.as_str()
+        ));
+    }
+    if old.theme != new.theme {
+        out.push(format!(
+            "theme {} -> {}",
+            old.theme.as_str(),
+            new.theme.as_str()
+        ));
+    }
+    if old.opening != new.opening {
+        out.push(format!(
+            "opening {} -> {}",
+            old.opening.as_str(),
+            new.opening.as_str()
+        ));
+    }
+    if old.size_px != new.size_px {
+        out.push(format!("size {} px -> {} px", old.size_px, new.size_px));
+    }
+    if old.opacity != new.opacity {
+        out.push(format!("fade {:.1} -> {:.1}", old.opacity, new.opacity));
+    }
+    if old.color != new.color {
+        out.push(format!(
+            "color {} -> {}",
+            old.color.to_hex(),
+            new.color.to_hex()
+        ));
+    }
+    if old.colors != new.colors {
+        out.push(format!(
+            "color slots {} -> {}",
+            old.colors.len(),
+            new.colors.len()
+        ));
+    }
+    if old.canvas != new.canvas {
+        out.push(format!(
+            "canvas {}x{} -> {}x{}",
+            old.canvas.0, old.canvas.1, new.canvas.0, new.canvas.1
+        ));
+    }
+    if old.canvases != new.canvases {
+        out.push(format!(
+            "canvas presets {} -> {}",
+            old.canvases.len(),
+            new.canvases.len()
+        ));
+    }
+    out
+}
+
 fn persist_adc(session: &mut Session<'_>) {
     if let Some(changed) = session.scene.take_adc_change() {
         crate::inject::set_spin_tail_ns(session.scene.adc_engine().spin_us() * 1_000);
+        // The honest ledger (night-cybergym-12): every changed field,
+        // old to new — the verbose lane only, one line a change, the
+        // terminal's own answer to the click the sheet just took.
+        if session.verbose {
+            for change in setting_changes(&session.last_settings, &changed) {
+                println!("\nzenictra: setting — {change}");
+            }
+            let _ = std::io::stdout().flush();
+        }
+        session.last_settings = changed.clone();
         if let Err(e) = crate::settings::save_unified(&*session.config, &changed) {
             eprintln!(
                 "zenictra: the settings save failed: {e} — the changes stay live for \
@@ -1411,6 +1515,14 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
     }
     if let Some(layout) = session.scene.take_loaded_layout() {
         let count = layout.len();
+        // The load's own name (night-cybergym-12, the honest ledger):
+        // the old banner said only "the session loaded" — four loads in
+        // a row read as one lying line. The pill's name answers here.
+        let name = session
+            .scene
+            .take_loaded_name()
+            .map(|n| format!("'{n}' "))
+            .unwrap_or_default();
         match session.config.set_layout(layout) {
             Ok(()) => {
                 match crate::settings::save_unified(
@@ -1419,7 +1531,7 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
                 ) {
                     Ok(()) => {
                         println!(
-                            "\nzenictra: the session loaded — {count} bubbles, the \
+                            "\nzenictra: the session {name}loaded — {count} bubbles, the \
                                       config follows"
                         )
                     }

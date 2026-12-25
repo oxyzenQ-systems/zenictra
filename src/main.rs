@@ -160,7 +160,7 @@ fn main() {
 
     let code = match cli.command {
         Some(Commands::Attach) => crate::commands::attach::run(),
-        Some(Commands::On) => crate::commands::on::run(),
+        Some(Commands::On { verbose }) => crate::commands::on::run(verbose),
         Some(Commands::Off) => crate::commands::off::run(),
         Some(Commands::Detach) => crate::commands::detach::run(),
         Some(Commands::Status) => crate::commands::status::run(),

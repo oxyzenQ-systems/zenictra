@@ -170,6 +170,10 @@ fn version_report_payload() -> (String, String) {
 #[path = "../../test/cli/version_report_tests.rs"]
 mod tests;
 
+#[cfg(test)]
+#[path = "../../test/cli/verbose_tests.rs"]
+mod verbose_tests;
+
 // The CLI definitions (night-masterzen-1, the zylaxion shell shape
 // ported): argument parsing, the version report above, the brand
 // styles, the UX bridge, and the suggestion engine — one module, the
@@ -254,7 +258,21 @@ pub enum Commands {
     /// and runs the player in the foreground. Needs the Wayland
     /// session and the `/dev/uinput` write grant (the udev uaccess
     /// rule — `zenictra setup` prints the recipe).
-    On,
+    ///
+    /// night-cybergym-12, the two-modes law (the owner's ask: "pisahkan
+    /// fungsi 'zenictra on' non debug clean mode vs 'zenictra on
+    /// -v/--verbose' fully depth debug"): bare `on` is the CLEAN lane —
+    /// the brand, the scene, the gate, and nothing else — while `-v`
+    /// opens the DEPTH lane: every build, kernel, Wayland, and live
+    /// setting fact (the honest ledger the debugging depth needs).
+    On {
+        /// Fully depth debug: every build and kernel fact, the
+        /// Wayland seat and the pinned tap, and the live
+        /// setting-change ledger (engine, style, theme, opening,
+        /// size, fade, canvas — each change named old to new).
+        #[arg(short = 'v', long = "verbose")]
+        verbose: bool,
+    },
 
     /// Close the gate, idempotent; wakes the player (regular user).
     ///
