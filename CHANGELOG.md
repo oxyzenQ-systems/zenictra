@@ -2817,6 +2817,25 @@ the set-master window never showed it) and the messy `-v` foreground
   (`echo_verdict`, four-way) and LIVE (the window battery's new Row
   2b: a play-mode left click on the ring, then the player must still
   answer — the exact gesture the owner hit).
+- **The deferral law (the second report, the kwin wedge).** The
+  owner's desktop still froze on `b9aaeea` — cursor stuck
+  mid-gesture, clicks dead, motion alive — while every CI leg read
+  green: the proof seat is sway, the owner's compositor is kwin, and
+  the two account the same wire differently. The root cause,
+  retraced: the replay injected its synthetic press the MOMENT the
+  real press armed it — two button-downs on one seat pointer at
+  once, the shape a human never produces. kwin wedged its seat's
+  button accounting on exactly that shape; sway tolerated it. The
+  deferral law: the scene RECORDS the open gesture (press + the
+  held button's motions) in its own buffer and hands the whole
+  shape to the player's queue in ONE atomic write at the real
+  release — the synthetic press never climbs onto the seat while the
+  real button is still held. A swallowed gesture (modal, mode flip)
+  discards its recording totally — nothing to lift, and no
+  synthetic click fires into the modal's whole-output region. The
+  echo law stays as the standing net for the residue class. Pinned
+  pure (`deferred_handoff` — closed hands whole, open hands
+  nothing).
 - **The letter line.** The letters write without a trailing newline
   (a held key streams its letters in place — the lane's own shape),
   and a banner landing after them glues onto the open line

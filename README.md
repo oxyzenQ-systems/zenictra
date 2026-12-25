@@ -519,7 +519,13 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   ring is replayed on the virtual pointer so the app below still
   receives it, and a game's pointer lock never touches the
   overlay), so a game under the bubbles
-  never loses a click to the overlay. A replayed grab at the
+  never loses a click to the overlay. The replay is DEFERRED
+  (night-cybergym-17's deferral law, the kwin wedge): the scene
+  records the gesture and hands the whole shape only at the real
+  release — the synthetic press never climbs onto the seat while the
+  real button is still held (two downs on one seat pointer at once
+  is the wire shape that froze kwin's cursor mid-gesture and killed
+  every desktop click; sway tolerated it, kwin did not). A replayed grab at the
   pointer's own position jitters one pixel first (the grab-jitter
   law, the pointer lane's replay half: a no-motion button-down is
   the wire shape no human produces — a touch-down needs no jitter,
