@@ -287,6 +287,7 @@ pub fn run(
         // prints against, and the verbose lane's own flag.
         last_settings,
         verbose,
+        letter_line: false,
     };
     let Some(pipe) = WakePipe::new() else {
         // A pipe(2) refusal is an exotic sandbox. The player still
@@ -398,6 +399,30 @@ struct Session<'a> {
     /// The verbose lane's flag (night-cybergym-12): the setting-change
     /// ledger answers only `zenictra on -v`; bare `on` stays clean.
     verbose: bool,
+    /// The letter line's open flag (night-cybergym-17, the owner's
+    /// messy-log report): the depth lane's letters write without a
+    /// trailing newline, so a banner that lands after them glues
+    /// onto the same line ("whoazenictra: the o-flash landed").
+    /// The flag says a letter line stands open; the NEXT banner
+    /// closes it first (a leading newline), and the first letter
+    /// after a banner opens a fresh line the same way. Pure
+    /// bookkeeping, one field, no locking — the player is the only
+    /// thread that ever prints.
+    letter_line: bool,
+}
+
+/// Close the open letter line (night-cybergym-17): a banner that
+/// lands while the depth lane's letters occupy a line writes the
+/// newline FIRST, so the banner never glues onto the letters' line
+/// (the owner's "whoazenictra: the o-flash landed"). The flag drops
+/// with the close — the next letter run opens its own fresh line.
+fn close_letter_line(session: &mut Session<'_>) {
+    if session.letter_line {
+        use std::io::Write as _;
+        let _ = std::io::stdout().write_all(b"\n");
+        session.letter_line = false;
+        let _ = std::io::stdout().flush();
+    }
 }
 
 /// Read the control plane and hand back the exit verdict, if any.
@@ -559,6 +584,7 @@ fn poll_loop(
         // Fresh region: zero Wayland traffic, the compare alone.
         session.scene.resync_region();
         for notice in session.scene.take_edit_notices() {
+            close_letter_line(session);
             println!("\nzenictra: {notice}");
             let _ = std::io::stdout().flush();
         }
@@ -570,6 +596,7 @@ fn poll_loop(
         // ambient mode's own name, every one ending in "the world
         // stands" (the batteries' stable marker).
         if let Some(landing) = session.scene.take_birth_landed() {
+            close_letter_line(session);
             println!("zenictra: {landing}");
             let _ = std::io::stdout().flush();
         }
@@ -1085,6 +1112,7 @@ fn toggle_edit(
         }
         let _ = std::io::stdout().flush();
     }
+    close_letter_line(session);
     print!("[{}]", if session.edit_mode { "set" } else { "play" });
     let _ = std::io::stdout().flush();
     session.scene.set_edit(session.edit_mode)?;
@@ -1154,6 +1182,7 @@ fn handle_key_event(
         KeyLane::Drift => {
             // An observed-domain keycode with no key is filter or
             // test drift — print the honest marker, never a lie.
+            close_letter_line(session);
             print!("[{keycode}]");
             let _ = std::io::stdout().flush();
             Ok(())
@@ -1343,6 +1372,15 @@ fn inject_lane(
         // spawn). The guard's Ctrl+C law is untouched — the one live
         // byte still answers.
         if session.verbose {
+            // night-cybergym-17, the letter line's own open: a banner
+            // closed the line before this — the first letter of a new
+            // run opens a fresh line, so the letters never glue onto
+            // a banner's line either (the same discipline both ways).
+            if !session.letter_line {
+                use std::io::Write as _;
+                let _ = std::io::stdout().write_all(b"\n");
+                session.letter_line = true;
+            }
             print!("{key}");
             let _ = std::io::stdout().flush();
         }
@@ -1554,6 +1592,7 @@ fn persist_adc(session: &mut Session<'_>) {
         // terminal's own answer to the click the sheet just took.
         if session.verbose {
             for change in setting_changes(&session.last_settings, &changed) {
+                close_letter_line(session);
                 println!("\nzenictra: setting — {change}");
             }
             let _ = std::io::stdout().flush();
@@ -1677,6 +1716,7 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
                     &session.scene.settings_snapshot(),
                 ) {
                     Ok(()) => {
+                        close_letter_line(session);
                         println!(
                             "\nzenictra: the setup saved — {count} bubbles, the \
                                       config follows"
