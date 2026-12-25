@@ -551,6 +551,28 @@ pub fn constellation_total_ms() -> u64 {
     CONSTELLATION_DRAW_MS + CONSTELLATION_FADE_MS
 }
 
+/// The floating window's close fade, ms (night-cybergym-12, the
+/// consistency law): the close row folds the window with the same
+/// elegant ramp the layer's own close rides on turn-off — the old
+/// close was an instant fold while turn-off faded, and the owner
+/// called the split out. PAINT-ONLY: the input region stays the
+/// modal's whole output until the ramp lands.
+pub const WINDOW_FADE_MS: u64 = 180;
+/// The window fade's frame pace, ms (~60 fps — a short smooth ramp).
+pub const WINDOW_FADE_FRAME_MS: u64 = 16;
+
+/// The window fade's alpha at `elapsed_ms` — 1.0 at the start, 0.0
+/// at [`WINDOW_FADE_MS`] and beyond, an ease-out cubic between
+/// (the same easing family the birth's emergence rides). Pure.
+#[must_use]
+pub fn window_fade_alpha(elapsed_ms: u64) -> f64 {
+    if elapsed_ms >= WINDOW_FADE_MS {
+        0.0
+    } else {
+        1.0 - ease_out_cubic(elapsed_ms as f64 / WINDOW_FADE_MS as f64)
+    }
+}
+
 /// The ambient opening's own view (night-cybergym-11): what the
 /// pure paint reads — the mode, the live pointer (None while it
 /// left the estate — the Wayland law, never an invented position),
@@ -727,7 +749,14 @@ pub fn render_scene(
     // the Chrome, the dim law with it).
     paint_console(pixels, width, height, chrome.console, style, 1.0);
     if chrome.window.is_some() {
-        paint_window(pixels, width, height, chrome, style);
+        // The window fade (night-cybergym-12): the close row's own
+        // ramp — the panel's ink eases out to nothing before the menu
+        // folds, the same elegant close the layer rides on turn-off.
+        let window_alpha = chrome
+            .window_closing_ms
+            .map(window_fade_alpha)
+            .unwrap_or(1.0);
+        paint_window(pixels, width, height, chrome, style, window_alpha);
         // The constellation reveal (night-cybergym-11): while the
         // opening names it, a fresh window-open runs the threads
         // once — from the console [Q] to the frame's corners,
@@ -2131,8 +2160,24 @@ fn paint_word_face(
 /// (the word boxes, the color swatches painting their own fills).
 /// The dim law rides the shared surface (the cell that does not
 /// apply renders dimmed: the eye sees what the click would do).
-fn paint_window(pixels: &mut [u32], width: i32, height: i32, chrome: &Chrome, style: &SceneStyle) {
+fn paint_window(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    chrome: &Chrome,
+    base: &SceneStyle,
+    fade: f64,
+) {
     let Some(view) = &chrome.window else { return };
+    // The fade rides the opacity alone (night-cybergym-12): the
+    // whole panel — its rim, its black scrim, every row's ink —
+    // eases out together; the geometry, the glyphs' shapes, and
+    // the hit-test never move.
+    let faded = SceneStyle {
+        opacity: base.opacity * fade,
+        ..*base
+    };
+    let style = &faded;
     let (panel, grip, cells, labels) = window_surface(
         view,
         width,
@@ -3999,6 +4044,11 @@ pub struct Chrome {
     /// at its end (or after a skip: any input ends the welcome,
     /// the interaction never waits). None while no sequence runs.
     pub birth: Option<u64>,
+    /// The floating window's close fade clock (night-cybergym-12):
+    /// the elapsed ms since the close row was pressed — the window
+    /// paints at [`window_fade_alpha`] until the ramp lands and the
+    /// menu folds. None while no fade runs.
+    pub window_closing_ms: Option<u64>,
     /// The ambient opening's own view (night-cybergym-11): the
     /// mode, the live pointer, the trail's fresh samples, the
     /// breath's frozen phase, and the constellation reveal's
@@ -4637,6 +4687,9 @@ impl Scene {
             .as_ref()
             .and_then(|form| form.refusal.as_ref().map(|_| EDIT_BLINK_MS));
         let birth = self.state.birth.map(|_| BIRTH_FRAME_MS);
+        // The window's close fade (night-cybergym-12): the ramp's own
+        // frame pace while it runs.
+        let window_fade = self.state.window_closing.map(|_| WINDOW_FADE_FRAME_MS);
         let ambient = match self.state.settings.opening {
             crate::settings::AdcOpening::AccretionTrail if !self.state.trail.is_empty() => {
                 Some(AMBIENT_FRAME_MS)
@@ -4659,7 +4712,10 @@ impl Scene {
             }
             _ => None,
         };
-        [edit, birth, ambient].into_iter().flatten().min()
+        [edit, birth, window_fade, ambient]
+            .into_iter()
+            .flatten()
+            .min()
     }
 
     /// The clocks' tick (night-cybergym-7's edit form; night-
@@ -4700,6 +4756,23 @@ impl Scene {
                 self.state.closed = true;
             }
         }
+        // The window's close fade (night-cybergym-12): every frame of
+        // the ramp repaints the panel at its eased alpha; at the bound
+        // the menu folds and the frame clears the window's own press
+        // and form state with it (the action's own tail law, carried
+        // to the clock lane — the menu stayed Window through the ramp
+        // so the tail never saw the fold).
+        let window_painted = if let Some(start) = self.state.window_closing {
+            if start.elapsed().as_millis() as u64 >= WINDOW_FADE_MS {
+                self.state.window_closing = None;
+                self.state.menu = MenuState::Closed;
+                self.state.window_press = None;
+                self.state.edit_form = None;
+            }
+            self.state.repaint().is_ok()
+        } else {
+            false
+        };
         // The ambient lanes' own frames (night-cybergym-11) — each
         // at its own pace, each flushing through the same law.
         let ambient_painted = match self.state.settings.opening {
@@ -4744,7 +4817,7 @@ impl Scene {
             }
             _ => false,
         };
-        if ambient_painted && self.flush().is_err() {
+        if (window_painted || ambient_painted) && self.flush().is_err() {
             self.state.closed = true;
         }
     }
@@ -5177,6 +5250,11 @@ struct SceneState {
     /// link opening): stamped at every fresh window-open, cleared
     /// when the sequence ends.
     constellation: Option<std::time::Instant>,
+    /// The floating window's close fade (night-cybergym-12): the
+    /// moment the close row was pressed — the panel eases out over
+    /// [`WINDOW_FADE_MS`] and the menu folds at the end. None while
+    /// no fade runs.
+    window_closing: Option<std::time::Instant>,
     /// The pointer modes' repaint gate (night-cybergym-11): a
     /// motion/enter/leave marks the frame dirty; the pointer's own
     /// Frame event — the compositor's batch boundary — paints ONE
@@ -5465,6 +5543,12 @@ impl SceneState {
     /// moved hit boxes, and the dirty flags hand the persists (hash
     /// + verify + the config write) to the player's loop.
     fn window_cell_action(&mut self, action: SheetAction) {
+        // A closing panel is deaf (night-cybergym-12): the close fade
+        // owns the window until it folds — a second press on a cell
+        // mid-ramp neither re-arms the fade nor fires a stale action.
+        if self.window_closing.is_some() {
+            return;
+        }
         let before = self.settings.clone();
         // The form's own one-intent law (night-cybergym-7): every
         // action OUTSIDE the form resolves it — a click IS the
@@ -5781,9 +5865,13 @@ impl SceneState {
                 self.settings.opening = opening;
                 self.ambient_reset();
             }
-            // The close row: the panel folds, the setup is untouched.
+            // The close row: the panel folds with the same elegant
+            // ramp the layer rides on turn-off (night-cybergym-12 —
+            // the old close was an instant fold, and the owner called
+            // the split out). The fade paints the panel out over
+            // [`WINDOW_FADE_MS`] and the menu folds at the end.
             SheetAction::CloseWindow => {
-                self.menu = MenuState::Closed;
+                self.window_closing = Some(std::time::Instant::now());
             }
             // The turn-off row: the overlay leaves the desktop — the
             // same clean teardown the compositor-gone path walks (the
@@ -6450,6 +6538,7 @@ impl SceneState {
             breath_ms: 0,
             last_input_ms: 0,
             constellation: None,
+            window_closing: None,
             ambient_pending: false,
             menu: MenuState::Closed,
             settings: settings.clone(),
@@ -6702,6 +6791,9 @@ impl SceneState {
                 menu: self.menu,
                 console: self.console,
                 birth: self.birth.map(|start| start.elapsed().as_millis() as u64),
+                window_closing_ms: self
+                    .window_closing
+                    .map(|start| start.elapsed().as_millis() as u64),
                 // The ambient view (night-cybergym-11): what the
                 // pure paint reads — the mode, the live pointer,
                 // the trail's aged samples, the breath's frozen
@@ -7958,6 +8050,7 @@ pub(crate) mod testkit {
             window_scroll: 0,
             window_press: None,
             birth: None,
+            window_closing_ms: None,
             ambient: AmbientView::default(),
         }
     }
@@ -8023,6 +8116,7 @@ pub(crate) mod testkit {
             window_scroll: 0,
             window_press: None,
             birth: None,
+            window_closing_ms: None,
             ambient: AmbientView::default(),
         }
     }
@@ -8041,6 +8135,7 @@ pub(crate) mod testkit {
             window_scroll: 0,
             window_press: None,
             birth: None,
+            window_closing_ms: None,
             ambient: AmbientView::default(),
         }
     }

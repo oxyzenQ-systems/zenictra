@@ -2000,6 +2000,69 @@ fn the_breath_hold_off_clock_arms_the_poll_until_the_quiet_returns() {
 }
 
 #[test]
+fn the_window_close_fades_its_ink_and_folds_at_the_bound() {
+    // night-cybergym-12, the consistency law: the close row fades
+    // the floating window out — the same elegant ramp the layer
+    // rides on turn-off — instead of the old instant fold. The
+    // alpha law is pure: 1.0 at the press, 0.0 at the bound,
+    // monotonic between (an ease-out, never a snap).
+    assert_eq!(window_fade_alpha(0), 1.0, "the press frame is full");
+    assert_eq!(window_fade_alpha(WINDOW_FADE_MS), 0.0, "the bound folds");
+    let mut previous = 1.0;
+    for ms in [0, 30, 60, 90, 120, 150, 180] {
+        let alpha = window_fade_alpha(ms);
+        assert!(
+            alpha <= previous,
+            "the ramp never rises ({alpha} at {ms} ms, was {previous})"
+        );
+        previous = alpha;
+    }
+    assert!(
+        window_fade_alpha(WINDOW_FADE_MS / 2) < 0.5,
+        "the ease-out front-loads the fade"
+    );
+
+    // The paint law: the whole panel — its black scrim, its rim,
+    // every row's ink — eases out together, and at the bound the
+    // panel writes NOTHING (a fully faded frame is transparent,
+    // never a ghost). The scrim's own alpha byte is the measure:
+    // the panel's inner corner is the black panel box itself, clear
+    // of every row's ink.
+    let (w, h) = {
+        let c = canvas();
+        (c.1, c.2)
+    };
+    let s = style();
+    let view = window_view();
+    let (panel, _, _, _) = window_surface_centered(&view, w, h);
+    let scrim_alpha = |closing: Option<u64>| {
+        let mut pixels = vec![0x00_00_00_00u32; (w * h) as usize];
+        let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+        chrome.window_origin = (panel.0, panel.1);
+        chrome.window_closing_ms = closing;
+        render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+        let corner = (panel.1 + 3) * w + panel.0 + 3;
+        pixels[corner as usize] >> 24
+    };
+    let full = scrim_alpha(None);
+    let mid = scrim_alpha(Some(WINDOW_FADE_MS / 2));
+    let bound = scrim_alpha(Some(WINDOW_FADE_MS));
+    // The corner rides the panel box's own rounding (an honest
+    // partial coverage even at full opacity) — the law is the RAMP:
+    // the mid frame carries a real partial alpha under the standing
+    // one, and the bound carries nothing.
+    assert!(
+        full > 0x80,
+        "the standing panel paints its scrim ({full:#x})"
+    );
+    assert!(
+        mid > 0 && mid < full,
+        "the mid fade carries a real partial alpha ({mid:#x} under {full:#x})"
+    );
+    assert_eq!(bound, 0, "the bound paints nothing — the fold is clean");
+}
+
+#[test]
 fn the_dust_field_is_deterministic_and_bounded() {
     // night-cybergym-11, the event-horizon opening: the background
     // particles are a DETERMINISTIC field — the same star every
