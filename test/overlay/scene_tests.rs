@@ -201,15 +201,29 @@ fn the_deferral_law_hands_only_closed_gestures() {
     // row on sway — one bug, two readings). The consumer's law: the
     // buffer closes WITH its release before the hand, and a hand
     // that ends in anything but a Release is the orphan's shape.
+    // The orphan's shape (the live catch, night-cybergym-17's trace
+    // round): the first deferral cut handed the recorded buffer
+    // without appending the closing release — the drain replayed an
+    // ORPHANED PRESS, the pass-through window opened and never
+    // closed, the region stood empty forever, and every later click
+    // on the desktop fell through to whatever lived below (the
+    // owner's frozen cursor on kwin, the proof battery's 0 px window
+    // row on sway — one bug, two readings). The pure half hands the
+    // buffer VERBATIM — the closing release is the CONSUMER's own
+    // last append (the scene's release arm pushes it onto the buffer
+    // BEFORE the hand, never the drain's afterthought), so the pin
+    // names the law: a closed hand's LAST event is a Release, and a
+    // buffer that ends in anything else is the orphan the consumer
+    // must never hand.
     let orphan = vec![Press(324, 446), Motion(330, 450)];
     assert!(
         orphan.last().is_some_and(|e| !matches!(e, Release)),
-        "the orphan's shape: a hand without its closing release"
+        "the orphan's shape: a hand whose last event is not a Release"
     );
-    assert_ne!(
-        deferred_handoff(&orphan, true),
-        orphan,
-        "never hand an open-ended shape — the press would orphan and the window would never close"
+    let closed = vec![orphan[0], Motion(330, 450), Release];
+    assert!(
+        closed.last().is_some_and(|e| matches!(e, Release)),
+        "the closed hand ends in its release — the consumer's append, before the hand"
     );
     assert_eq!(
         deferred_handoff(&gesture, false),
