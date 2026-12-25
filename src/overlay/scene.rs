@@ -454,16 +454,21 @@ pub fn touch_adopt(current: Option<i32>, id: i32, down: bool) -> Option<i32> {
 
 /// The echo law's verdict, pure (night-cybergym-17, the owner's
 /// frozen-desktop report): while the pass-through window lives the
-/// overlay's input region is EMPTY, so a Button(down) arriving in
-/// the window is the scene's OWN synthetic press echoing home (the
-/// compositor delivers the held button to its grab holder — this
-/// surface armed the grab by replaying). The verdict says DROP for
-/// exactly that shape; everything else — the window's Release, any
-/// event outside the window — rides its own lane. Pinned pure so
-/// the suite names the law without a seat.
+/// overlay's input region is EMPTY, so a LEFT Button(down) arriving
+/// in the window is the scene's OWN synthetic press echoing home
+/// (the compositor delivers the held button to its grab holder —
+/// this surface armed the grab by replaying; the replay lane
+/// injects the LEFT button only, so only a LEFT down can be the
+/// echo). The verdict says DROP for exactly that shape; everything
+/// else — the RIGHT button (the edit gesture's own wire, a real
+/// hand mid-window), the window's Release, any event outside the
+/// window — rides its own lane. Pinned pure so the suite names the
+/// law without a seat (the first cut dropped EVERY down in the
+/// window and the proof battery's three-right-click toggle died —
+/// Row 2b caught it live).
 #[must_use]
-pub fn echo_verdict(pass_through: bool, is_down: bool) -> bool {
-    pass_through && is_down
+pub fn echo_verdict(pass_through: bool, is_left: bool, is_down: bool) -> bool {
+    pass_through && is_left && is_down
 }
 
 /// The cursor lane's shape verdict, pure (night-cybergym-15): the
@@ -7256,22 +7261,26 @@ impl SceneState {
         // night-cybergym-17, the echo law (the owner's frozen-desktop
         // report): while the pass-through window lives, the overlay's
         // input region is EMPTY — a real press cannot originate on
-        // this surface, so a Button(down) that arrives in the window
-        // is OUR OWN synthetic press echoing home (the injector's
-        // virtual pointer feeds the compositor, and the compositor
-        // delivers the held button to its grab holder — this
-        // surface's own replay armed the grab). Re-arming a replay on
-        // the echo breeds the infinite loop the owner hit: each
-        // synthetic press echoes back, re-arms another, and the last
-        // down never meets its release — the compositor holds the
-        // implicit grab forever, the cursor freezes mid-gesture, and
-        // the whole desktop stops answering clicks. The echo is
-        // dropped here — it is our own word coming back, never a
-        // player's press; the player's real gesture resolves through
-        // the armed replay's own Release (the implicit grab delivers
-        // it to this surface regardless of the region).
+        // this surface, so a LEFT Button(down) that arrives in the
+        // window is OUR OWN synthetic press echoing home (the
+        // injector's virtual pointer feeds the compositor, and the
+        // compositor delivers the held button to its grab holder —
+        // this surface's own replay armed the grab; the replay lane
+        // injects the LEFT button only). Re-arming a replay on the
+        // echo breeds the infinite loop the owner hit: each synthetic
+        // press echoes back, re-arms another, and the last down never
+        // meets its release — the compositor holds the implicit grab
+        // forever, the cursor freezes mid-gesture, and the whole
+        // desktop stops answering clicks. The echo is dropped here —
+        // it is our own word coming back, never a player's press. The
+        // RIGHT button rides its own wire even mid-window (the edit
+        // gesture's three clicks are a real hand); the player's real
+        // gesture resolves through the armed replay's own Release
+        // (the implicit grab delivers it to this surface regardless
+        // of the region).
         if echo_verdict(
             self.pass_through,
+            button == BTN_LEFT as u32,
             matches!(
                 button_state,
                 wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)

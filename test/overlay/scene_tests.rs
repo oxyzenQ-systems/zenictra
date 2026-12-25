@@ -146,19 +146,23 @@ fn the_echo_of_our_own_press_is_dropped_in_the_window() {
     // and every event outside the window ride their own lanes.
     use super::echo_verdict;
     assert!(
-        echo_verdict(true, true),
-        "the echo inside the window: dropped"
+        echo_verdict(true, true, true),
+        "the LEFT echo inside the window: dropped"
     );
     assert!(
-        !echo_verdict(true, false),
+        !echo_verdict(true, false, true),
+        "a RIGHT down mid-window rides its own wire (the edit gesture's clicks)"
+    );
+    assert!(
+        !echo_verdict(true, true, false),
         "the window's own Release rides its lane"
     );
     assert!(
-        !echo_verdict(false, true),
+        !echo_verdict(false, true, true),
         "a real press outside the window rides its lane"
     );
     assert!(
-        !echo_verdict(false, false),
+        !echo_verdict(false, false, false),
         "outside the window: business as usual"
     );
 }
