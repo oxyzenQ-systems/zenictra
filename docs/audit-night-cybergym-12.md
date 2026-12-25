@@ -26,7 +26,7 @@ input-region truth, the one-file seal, the flush law).
 3. **The honest ledger and the two on modes** — "verbose bohong
    ngak honest, padahal gue ganti scheduler engine, dan beberapa
    key setting lainnya kok ngak terlihat di ledger verbose ini
-   bahaya bro untuk debuging depth. jadi sekarang gue mau pisahkan
+   bahaya bro untuk debugging depth. jadi sekarang gue mau pisahkan
    fungsi 'zenictra on' non debug clean mode vs 'zenictra on
    -v/--verbose' fully depth debug bro sampai dalam peak limit
    kernel & wayland."
