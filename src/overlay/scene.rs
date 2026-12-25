@@ -7748,6 +7748,18 @@ pass_through={} menu={:?} queue={} buf={}",
                     // two sequential clicks — never the overlap
                     // that wedged its seat.
                     self.replaying = false;
+                    // The closing release is the hand's own last
+                    // event — the buffer holds the press and the
+                    // held button's motions, the release CLOSES the
+                    // gesture and rides the hand as its final event
+                    // (the first deferral cut handed the recorded
+                    // shape alone: the drain replayed a press with
+                    // NO release after it, the pass-through window
+                    // never closed, the region stood empty forever —
+                    // the owner's frozen desktop and the proof
+                    // battery's 0 px window row, both the same
+                    // orphaned press).
+                    self.replay_buffer.push(PointerReplay::Release);
                     let handed = deferred_handoff(&self.replay_buffer, true);
                     self.replay_buffer.clear();
                     self.pointer_replays.extend(handed);
