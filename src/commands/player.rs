@@ -664,6 +664,33 @@ fn poll_loop(
                     if let Err(e) = session.injector.release() {
                         eprintln!("zenictra: the pass-through release failed: {e}");
                     }
+                    // The echo settle (night-cybergym-17's second
+                    // report, the tail of the kwin wedge): the
+                    // compositor applies the region commit on its
+                    // socket thread but processes the synthetic
+                    // click on its input thread — two lanes, no
+                    // ordering. A restore that rides IMMEDIATELY
+                    // after the release races the input thread: sway
+                    // (the proof seat) could apply the restored
+                    // region first, then resolve the synthetic
+                    // click against it — the click lands on the
+                    // overlay's own ring, the echo re-arms another
+                    // gesture AFTER the window closed (the echo law
+                    // only guards the open window), and the loop
+                    // self-perpetuates: every re-arm injects at the
+                    // ring's own coordinates, the cursor snaps back
+                    // (the magnetic fight), and the next real click
+                    // becomes the loop's food — the proof battery's
+                    // window row read exactly that (0 px, the
+                    // console click never opened it). The settle
+                    // holds the empty region long enough for the
+                    // input thread to drain the pair against it —
+                    // the click falls through to the app below, as
+                    // the pass-through lane always meant. One ring
+                    // click pays one 30 ms pause; the key lane never
+                    // rides it (the pause lives in the replay drain
+                    // alone, never in the poll).
+                    std::thread::sleep(std::time::Duration::from_millis(30));
                     if let Err(e) = session.scene.end_pass_through() {
                         eprintln!("zenictra: the region restore failed: {e}");
                     }
