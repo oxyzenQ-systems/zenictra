@@ -68,7 +68,6 @@ serious dan precision" — answered end to end, honestly:
   arrow-keyed pad, the prebuilt tap object is regenerated, and the
   fuzz and Kani harnesses follow the new table.
 
-
 ### night-frontier-Z8 (2026-12-21) — the setup ledger: `zenictra setup`, the recipe printed, never applied
 
 The owner's opsec call, landed as a verb (no product line moved
@@ -2520,7 +2519,6 @@ docs/audit-night-vision-1.md):
   overlapping gestures share one button by the one-button law —
   named, not hidden.
 
-
 ### night-independent-3 re-verification (2026-12-14) — the source-only law armed
 
 The fresh-session verification pass over the standing head, and
@@ -2941,6 +2939,27 @@ vocabularies compared span-for-span.
   keys, takes a fresh post-release reference, and demands two
   shots of the truly idle screen be identical — the same
   no-flicker contract under the new motion law.
+
+### night-cybergym-13, the second continuation (2026-12-25) — the CI watch's Miri round
+
+The watch continued and caught the interpreter lane: Miri had been
+red since the first pass's own head (run 291, unwatched there too),
+and the new doctor pins joined the failure. Two fixes:
+
+- **The doctor's render made pure.** Under Miri the runtime color
+  gate answers true (the raw failure dumps carry the purple span
+  bytes), so the render that read the gate itself broke its byte
+  pins — the render now takes the color decision as its parameter
+  (the help reference's own law), and the dispatcher owns the
+  gate. The seven byte pins ride the parameter, not the
+  environment.
+- **The paint test's geometry made dual-canvas.** The first pass's
+  `a_pressed_bubble_lifts_its_ink_and_the_release_lands_home`
+  planted its bubble at (100, 100) — native-only geometry, out of
+  bounds on the interpreter's 160x90 twin canvas (index 15460 over
+  len 14400). The bubble now plants at (20, 24): box, scan window,
+  and the crest ring's whole reach sit inside both canvases and
+  clear of the console's reserved corner. The same pin now rides
 
 ### night-cybergym-12 (2026-12-25) — the touch lane, the honest ledger, the two on modes, the dead clock
 
@@ -3583,7 +3602,6 @@ over the full char space), and the CI watched to ALL THIRTEEN
 lanes green on the final commit (the four re-pinned lanes
 above were the red it carried at the start).
 
-
 ### night-cybergym-3 (2026-12-23) — tap retired, hold is the only behavior; the run banner, the pricing, the floor, the collision
 
 The owner's asks, landed as five micro-commits (this is the tap
@@ -3943,7 +3961,6 @@ record's row-B addendum carries the sequence and the honest
 plain-leg findings of the same round (the 6.6 write-cost
 swing recorded for the owner, never widened).
 
-
 ### night-frontier-Z10, row B (2026-12-22) — the PREEMPT_RT leg
 
 The matrix law's own deepening, no product line moved (a
@@ -3981,7 +3998,6 @@ matrix leg, a keying unification, and docs only):
   leg list and staging steps, the keying controls in the
   clocksource dry-run, and the Z10 session record's row-B
   section.
-
 
 ### night-frontier-Z10, row A (2026-12-22) — the daemon comparison, measured
 
@@ -4031,7 +4047,6 @@ and a living ledger only):
   and staging steps, and the Z10 session record's row-A
   section.
 
-
 ### night-frontier-Z10, row D (2026-12-22) — the straight-line body, machine-checked
 
 The Z1 claim's own upgrade, no product line moved (a battery
@@ -4059,7 +4074,6 @@ row and a dry-run only):
 - docs synced: INNOVATIONS (row D), RULES (the honesty-law
   row), CREDIBILITY (claim 31), the CHANGELOG's [Unreleased]
   section, and the Z10 session record's row-D section.
-
 
 ### night-frontier-Z10, row C (2026-12-22) — the clocksource witness
 
@@ -4098,7 +4112,6 @@ dry-run, and a living ledger only):
 - the living ledger: docs/CLOCKSOURCE_LEDGER.md; the session
   record: docs/audit-night-frontier-Z10.md; the claim:
   CREDIBILITY.md row 30; the law: RULES.md's honesty inventory.
-
 
 ### night-frontier-Z9, row B (2026-12-22) — the drift ledger watches its own attach point
 
@@ -4183,4 +4196,3 @@ version bump):
 - the living ledger: docs/WITNESS_TAX_LEDGER.md; the session
   record: docs/audit-night-frontier-Z9.md; the claim:
   CREDIBILITY.md row 29; the law: RULES.md's honesty inventory.
-

@@ -258,3 +258,15 @@ was done:
   shots of the truly idle screen be identical — the same no-flicker
   contract, measured under the new law honestly (a held key is not
   an idle screen).
+- **The watch's second catch — the Miri round.** The interpreter
+  lane was ALSO red since f1e4eae (run 291, never watched), and the
+  new watch's own doctor pins joined it: under Miri the runtime
+  color gate answers true (the raw failure dumps carry
+  1;38;2;168;85;247 spans), so the doctor render that read the gate
+  itself broke its byte pins — the render now takes the color
+  decision as its parameter (the help reference's own pure-function
+  law; the dispatcher owns the gate). And the first pass's paint
+  test planted its bubble at (100, 100) — native-only geometry that
+  went out of bounds on the interpreter's 160x90 twin canvas — the
+  bubble now plants at (20, 24), box, scan window, and crest ring
+  inside both canvases, clear of the console's reserved corner.
