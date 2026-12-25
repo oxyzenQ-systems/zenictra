@@ -1963,6 +1963,43 @@ fn the_breath_wave_never_synchronizes_and_stays_in_band() {
 }
 
 #[test]
+fn the_breath_hold_off_clock_arms_the_poll_until_the_quiet_returns() {
+    // night-cybergym-12, the dead clock's fix: while the breath
+    // waits for its quiet, the wake answers the REMAINING hold-off
+    // (never None — the old law's forever-sleep killed the breath
+    // and, with it, the whole ambient lane the owner reported
+    // empty). At the deadline the answer reaches its floor and the
+    // breath goes live on the very next tick.
+    assert_eq!(
+        breath_hold_off_ms(0, 0),
+        BREATH_HOLD_OFF_MS,
+        "the full quiet stands at the start"
+    );
+    assert_eq!(
+        breath_hold_off_ms(BREATH_HOLD_OFF_MS / 2, 0),
+        BREATH_HOLD_OFF_MS / 2,
+        "half the quiet left"
+    );
+    assert_eq!(
+        breath_hold_off_ms(BREATH_HOLD_OFF_MS, 0),
+        1,
+        "the deadline answers the one-millisecond floor, never zero"
+    );
+    // A fresh input re-arms the whole quiet from that moment:
+    // the last input at 9000, the clock at 10000 — 200 ms left.
+    assert_eq!(
+        breath_hold_off_ms(10_000, 9_000),
+        200,
+        "the last input owns the clock"
+    );
+    assert_eq!(
+        breath_hold_off_ms(20_000, 1_000),
+        1,
+        "long past the deadline: the floor, never a zero"
+    );
+}
+
+#[test]
 fn the_dust_field_is_deterministic_and_bounded() {
     // night-cybergym-11, the event-horizon opening: the background
     // particles are a DETERMINISTIC field — the same star every

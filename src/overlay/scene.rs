@@ -447,6 +447,23 @@ pub fn breath_wave(breath_ms: u64, index: usize) -> f64 {
     (phase + f64::from(index as u32) * BREATH_PHASE_STEP).sin()
 }
 
+/// The breath's hold-off clock, pure (night-cybergym-12, the dead
+/// clock's fix): the milliseconds left until [`BREATH_HOLD_OFF_MS`] of
+/// quiet have passed since the last input — the deadline the player's
+/// poll must ride while the breath waits. The old law asked only
+/// "is the breath live?" and the poll blocked FOREVER during the
+/// hold-off, so the tick that would start the breathing never ran and
+/// the world never breathed (the owner's report: the four ambient
+/// openings painted nothing at all). The answer is always at least
+/// one millisecond — a zero would spin the poll.
+#[must_use]
+pub fn breath_hold_off_ms(now_ms: u64, last_input_ms: u64) -> u64 {
+    last_input_ms
+        .saturating_add(BREATH_HOLD_OFF_MS)
+        .saturating_sub(now_ms)
+        .max(1)
+}
+
 /// The dust field's deterministic position for `index` — the same
 /// star every frame, whatever the repaint (pure, testable, never a
 /// random flicker). A splitmix-style hash walks the canvas.
@@ -4624,9 +4641,17 @@ impl Scene {
             crate::settings::AdcOpening::AccretionTrail if !self.state.trail.is_empty() => {
                 Some(AMBIENT_FRAME_MS)
             }
-            crate::settings::AdcOpening::ZenithBreath if self.state.breath_live() => {
-                Some(BREATH_FRAME_MS)
-            }
+            // night-cybergym-12, the dead clock's fix: while the
+            // breath WAITS for its quiet, the poll rides the
+            // hold-off's own deadline — the old law answered None
+            // here and the loop blocked FOREVER on the wake pipe,
+            // so the tick that starts the breathing never ran and
+            // the world never breathed. Live, the frame pace rules.
+            crate::settings::AdcOpening::ZenithBreath => Some(if self.state.breath_live() {
+                BREATH_FRAME_MS
+            } else {
+                self.state.breath_hold_off_remaining()
+            }),
             crate::settings::AdcOpening::ConstellationLink
                 if self.state.constellation.is_some() =>
             {
@@ -6573,6 +6598,15 @@ impl SceneState {
     fn breath_live(&self) -> bool {
         self.settings.opening == crate::settings::AdcOpening::ZenithBreath
             && self.clock.elapsed().as_millis() as u64 >= self.last_input_ms + BREATH_HOLD_OFF_MS
+    }
+
+    /// The breath's hold-off deadline, ms (night-cybergym-12): the
+    /// clock [`Self::wake_ms`] arms while the quiet has not yet
+    /// returned — the pure [`breath_hold_off_ms`] over the live
+    /// clock. The old law armed nothing here and the player's poll
+    /// slept forever, so the breath never began.
+    fn breath_hold_off_remaining(&self) -> u64 {
+        breath_hold_off_ms(self.clock.elapsed().as_millis() as u64, self.last_input_ms)
     }
 
     /// Push a trail sample (night-cybergym-11, the accretion
