@@ -643,6 +643,9 @@ fn poll_loop(
                     if let Err(e) = session.scene.begin_pass_through() {
                         eprintln!("zenictra: the pass-through region failed: {e}");
                     }
+                    if std::env::var_os("ZENICTRA_TRACE").is_some() {
+                        eprintln!("cg17-trace: DRAIN begin pass window at ({x},{y})");
+                    }
                     if let Err(e) = session.injector.press(x, y) {
                         eprintln!("zenictra: the pass-through press failed: {e}");
                     }
@@ -693,6 +696,9 @@ fn poll_loop(
                     std::thread::sleep(std::time::Duration::from_millis(30));
                     if let Err(e) = session.scene.end_pass_through() {
                         eprintln!("zenictra: the region restore failed: {e}");
+                    }
+                    if std::env::var_os("ZENICTRA_TRACE").is_some() {
+                        eprintln!("cg17-trace: DRAIN end pass window (region restored)");
                     }
                 }
             }

@@ -194,9 +194,12 @@ class _PlayerReader:
 
     def snapshot(self) -> str:
         """The player's accumulated output, truncated — the hang's
-        own words (eprintln spam, a panic, or telling silence)."""
+        own words (eprintln spam, a panic, or telling silence).
+        night-cybergym-17's trace round: 2000 chars — the instrument
+        lane needs the whole event stream around the failure, not
+        the last four lines."""
         text = "".join(self.text)
-        return repr(text[-400:]) if text else "(no output beyond the banner lane)"
+        return repr(text[-2000:]) if text else "(no output beyond the banner lane)"
 
     def count_letters(self) -> int:
         return len(self.letters)
