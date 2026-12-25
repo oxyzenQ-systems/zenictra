@@ -155,22 +155,26 @@ expanding ring, the still frame), `a_pressed_bubble_lifts_its_ink_and_the_releas
 `the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening`
 (the placement, the four doors, the [active] mark).
 
-### The CLI and the repo structure — what was verified and what was not
+### The CLI and the repo structure — verified, then closed byte-for-byte
 
 - **`ebpf-prebuilt/` exists and is tracked.** `manifest.toml` and
   `zenictra-tap.o` are in the tree, blake3-pinned, and the parity
   gate enforces the pins. A checkout that lacks the directory is a
   stale checkout, not the repository's shape.
-- **The CLI surfaces already ride the house style.** `-h/--help`,
-  `-V/--version`, `sig`, and `doctor` open with the family banner and
-  paint the brand purple (#A855F7) on every header, the calm grey
-  (#8B8B8B) on every grammar token, and degrade byte-exact to plain
-  text under a pipe or `NO_COLOR`. The family shape is one law.
-- **The honest gap.** Byte-for-byte identity with the zyntralium
-  reference could NOT be verified from this sandbox: the sibling
-  repository is private and unreachable here. No claim of identity is
-  made — the gap is named, and the owner can diff the two outputs on
-  a machine that holds both checkouts.
+- **The CLI surfaces ride the family banner and palette** — and the
+  first pass could not reach the reference: the sibling repository
+  was unreachable from that sandbox, so no claim of identity was
+  made. **The continuation below closed the gap for real** — a later
+  sandbox reached BOTH checkouts, and the parity is now pinned
+  byte-for-byte: the sig depth rows column-aligned (column 22), the
+  help reference on the sibling's grammar end to end, and the
+  doctor on the sibling's full shape (interpunct banner, aligned
+  BUILD block, token-tier verdicts, inline-fix Warnings).
+- **`-V/--version` was already style-identical** field-for-field
+  (name, tagline, Build, Build-time, Signature, Depth-matrix,
+  Copyright, License, Source); the one content difference is the
+  sibling's `commit-sig=verified` token, which an unsigned Track-A
+  commit honestly cannot carry.
 
 ## What was deliberately not done
 
@@ -180,8 +184,65 @@ expanding ring, the still frame), `a_pressed_bubble_lifts_its_ink_and_the_releas
   The owner's "skip if peak" law held.
 - **No version bump, no tag** — the owner's law; the changelog entry
   sits under [Unreleased].
-- **The CI round is not claimed.** This night's work was verified
-  locally (`cargo test --locked`: 364 passed, 0 failed;
-  `cargo clippy --all-targets`: clean). The push and the CI watch are
-  the owner's own lane from a machine that holds the push credential;
-  this record does not claim a green it did not watch.
+- **The first pass's local verification** (`cargo test --locked`:
+  364 passed, 0 failed; `cargo clippy --all-targets`: clean) stood
+  on its own; the push and the CI watch belong to the continuation
+  below, which holds the credential.
+
+## The continuation — the parity closed, byte-for-byte (2026-12-25, later the same night)
+
+A fresh sandbox reached BOTH checkouts (the zyntralium reference
+cloned side by side with zenictra, both built with the same pinned
+1.98.1 toolchain), and the owner's "identical end to end byte to
+byte" mandate was answered with a real side-by-side diff — both
+binaries run, both surfaces captured plain and under a truecolor
+pty, every SGR vocabulary compared. What the diff found, and what
+was done:
+
+- **`sig` — one space of drift.** The depth rows padded the joined
+  D-id-and-name to column 21 while the sibling renders
+  `D{i} {name:<18} {status}` (column 22). The pad moved to 22; the
+  six rows now align column-for-column with the sibling
+  (`D0 runtime-identity   pass` in both). A new pin walks all six
+  rows and holds the column law.
+- **`-h/--help` — the grammar realigned.** Usage:/Examples: now
+  touch their first content line (the old blank line after each
+  header is gone), the top-level Examples ride bare green commands,
+  the verb descriptions move to the sibling's four-space column,
+  the annotated example pairs (`# note` + command) render inside
+  the blocks at the same four spaces, Global options: touches its
+  rows and lands its description column at 19 (the sibling's
+  flag_row law), and the reference ENDS on its last content line —
+  the license footer and the bare-invocation note are retired (the
+  version report owns both license doors, as in the sibling). Five
+  new pins hold the grammar.
+- **`doctor` — the full sibling shape.** The banner carries the `·
+  doctor` interpunct with one blank line after; the BUILD block
+  leads with the flavor/lane verdict — FULL-LIFE plus the stamped
+  eBPF lane — then seven compile-time facts (Build, Version,
+  Commit, Variant, Built, Rustc, Profile); build.rs newly stamps
+  the rustc version, the profile mode, and the real opt-level from
+  cargo's own env, and the eBPF lane from the stage that ran; every
+  fact row renders through the new `field()` two-space/eleven-
+  column law; the categorical verdicts tier their bold TOKEN
+  (YES/NO, never a whole line); the cautions close in the
+  `Warnings:` block with `!` bullets whose fix advice rides inline.
+  The provenance rows moved off the doctor — the version report
+  and `sig` own them there too. The exit law stays zenictra's own
+  deliberate contract (1 when any check fails) with its tail line
+  naming the reason — the sibling answers 0 on the same facts, a
+  behavioral difference kept on purpose. Fourteen new pins hold
+  the shape (banner, build block, field law, token tiers, warnings
+  law, root downgrade, tap states, and four stamp pins).
+- **The color lane, compared under a truecolor pty.** Both binaries
+  carry the identical SGR vocabulary on the shared classes — bold
+  purple banner `1;38;2;168;85;247`, bold green FULL-LIFE
+  `1;38;2;80;250;123`, bold-yellow Warnings `1;38;2;255;235;60`
+  (the same six spans), bold-red error tokens — and both degrade
+  byte-exact to plain under `NO_COLOR`/pipe.
+- **The watch.** The continuation holds the push credential: three
+  micro-commits pushed to origin main (the sig column, the help
+  grammar, the doctor), each riding the full local gate
+  (`build.sh check-all -q`: fmt, clippy -D warnings, the suite —
+  381 passed, 0 failed at the head), and the CI round was watched
+  to green on the pushed head.

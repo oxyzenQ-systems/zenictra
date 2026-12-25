@@ -2868,11 +2868,69 @@ surfaces and the repo structure with the mature zyntralium reference.
   checkout that lacks it is stale, not the repo. The CLI surfaces
   (-h/-V/sig/doctor) already ride the family banner and the one
   purple/grey palette; byte-for-byte parity with the zyntralium
-  reference could NOT be verified from this sandbox (the sibling
-  repository is private and unreachable here), so no claim of
-  identity is made — the honest gap, named.
+  reference could NOT be verified from that sandbox (the sibling
+  repository was unreachable there) — the gap closed by the
+  continuation entry directly below, same night.
 - **No version bump, no tag** — the owner's law; this entry sits
   under [Unreleased].
+
+### night-cybergym-13, the continuation (2026-12-25) — the CLI parity closed, byte-for-byte
+
+The owner's mandate — "-h/--help, -V/--version/sig masih beda
+stylenya dengan zyntralium harusnya identical end to end byte to
+byte, begitu juga dengan doctor" — answered with a real
+side-by-side diff: a fresh sandbox held BOTH checkouts, both
+binaries built with the same pinned 1.98.1 toolchain, every
+surface captured plain and under a truecolor pty, the SGR
+vocabularies compared span-for-span.
+
+- **`sig`: the depth rows column-aligned.** The joined D-id-and-name
+  pad moved from column 21 to the sibling's column 22
+  (`D{i} {name:<18} {status}` in the sibling); the six depth rows
+  now align column-for-column — `D0 runtime-identity   pass` in
+  both binaries. One new pin walks all six rows and holds the
+  column law.
+- **`-h/--help`: the grammar realigned to the sibling's byte law.**
+  Usage:/Examples: touch their first content line; the top-level
+  Examples ride bare green commands (the annotated pairs live
+  inside the verb blocks); the verb descriptions ride the
+  four-space column (the six-space column is retired); the
+  annotated example pairs render at the same four spaces;
+  Global options: touches its rows and lands its description
+  column at 19 (the sibling's flag_row law); and the reference
+  ends on its last content line — the license footer and the
+  bare-invocation note are retired (the version report owns both
+  license doors, as in the sibling). Five new pins hold the
+  grammar.
+- **`doctor`: the full sibling shape.** The banner carries the `·
+  doctor` interpunct with one blank line after; the BUILD block
+  leads with the flavor/lane verdict — FULL-LIFE plus the stamped
+  eBPF lane — then seven compile-time facts (Build, Version,
+  Commit, Variant, Built, Rustc, Profile; build.rs newly stamps
+  the rustc version, profile mode, and real opt-level from
+  cargo's own env, and the eBPF lane from the stage that ran);
+  every fact row rides the new `field()` two-space/eleven-column
+  law; the categorical verdicts tier their bold TOKEN (YES/NO,
+  never a whole line); the cautions close in the `Warnings:`
+  block with `!` bullets whose fix advice rides inline; the
+  provenance rows moved off the doctor (the version report and
+  sig own them there too). The exit law stays zenictra's own
+  deliberate contract — 1 when any check fails, the failing tail
+  line naming the reason — where the sibling answers 0; the
+  difference is kept on purpose and documented. Fourteen new pins
+  hold the shape.
+- **The color lane, verified span-for-span.** Both binaries carry
+  the identical SGR vocabulary on the shared classes (bold-purple
+  banner, bold-green FULL-LIFE, bold-yellow Warnings x6 in both,
+  bold-red error tokens) and degrade byte-exact to plain under
+  `NO_COLOR`/pipe.
+- **`-V/--version` needed nothing** — already style-identical
+  field-for-field; the sibling's `commit-sig=verified` token is
+  content an unsigned Track-A commit honestly cannot carry.
+- **The suite at the head: 381 passed, 0 failed** (fmt clean,
+  clippy -D warnings clean), each micro-commit riding the full
+  local gate, three pushes to origin main, the CI round watched
+  on the pushed head. No version bump, no tag — the owner's law.
 
 ### night-cybergym-12 (2026-12-25) — the touch lane, the honest ledger, the two on modes, the dead clock
 
