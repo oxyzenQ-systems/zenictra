@@ -66,3 +66,33 @@ secrets/
 *.key
 id_rsa*
 id_ed25519*
+
+# Cache and junk, now and future (night-cybergym-18): build trees and
+# tool caches at any depth, virtual environments, node modules,
+# coverage output, desktop debris, editor swap files, logs, and core
+# dumps. Root-anchored where a name could be a source directory.
+target/
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.venv/
+venv/
+node_modules/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+*.lcov
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+*.log
+/core
+/core.[0-9]*
+*.tmp
+*.orig
+*.rej
