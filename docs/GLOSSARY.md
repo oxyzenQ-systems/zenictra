@@ -244,6 +244,16 @@ drifts between docs is a bug.
   release), and an echo known by the kernel's own stamp and dropped
   so it can never arm a second replay. Pinned against a modelled
   compositor in `src/overlay/pass_through.rs`.
+- **the finger law** (night-cybergym-18, the owner's cursor ask) —
+  the pointing finger covers exactly the pixels the overlay's input
+  region owns: the bubble's outer ring band, the console's box, and
+  the whole output while a menu stands or a bubble is carried (the
+  edit mode's whole bubble boxes included). The bubble's center is
+  the app's own pixel by necessity — a bubble key injects a touch at
+  the center, and covering it would hand every key back to the
+  overlay — so the cursor there is whatever the app below wears.
+  The shape is named (`pointer`), never drawn: the theme's own hand,
+  on any Wayland compositor that ships the cursor-shape extension.
 - **zenictra-v3S, the independent-channel architecture**
   (night-cyberblade-2) — the play mode's device split: the virtual
   TOUCHSCREEN (a Linux multitouch device, 50 slots armed — the

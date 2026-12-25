@@ -2880,6 +2880,20 @@ held near a bubble.
   change while a bubble key is held (the frozen focus), and the
   bubble's center stays the app's own pixel (the native click-through
   hole).
+- **The finger law (the owner's cursor ask).** The pointing finger
+  covers exactly the pixels the input region owns: the bubble's
+  outer ring band, the console's box, and the whole output while a
+  menu stands or a bubble is carried. The bubble's center stays the
+  app's own cursor, and that is a product law, not a gap: a bubble
+  key injects a touch at the bubble's center, and a region covering
+  the center would hand every key back to the overlay instead of the
+  game. Before this round the finger also flickered with the replay
+  loop and stayed behind after a click because the release went out
+  while the region was still empty; the schedule returns the focus
+  (and the finger) on the release itself. Documented with its two
+  compositor limits: the app's cursor may show for about 20 ms while
+  a ring click is replayed, and kwin cannot change the cursor shape
+  while a bubble key is held.
 
 ### night-cybergym-17 (2026-12-25) — the echo law, the letter line
 

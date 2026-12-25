@@ -362,6 +362,74 @@ guarantees on every compositor. Verified by: the edit battery's
 held-walk row (the drag parks the bubble at the release, button
 held the whole way) and the retired law's absence from the wire.
 
+### Why did a bubble click leave the cursor in the pointing finger and
+kill every click? (night-cybergym-18)
+
+The owner's report on `f4f57b0`: a click on a bubble's ring (never
+the set-master window) and the cursor stayed a pointing finger, every
+click on the desktop stopped answering while the bubble itself still
+moved, and only a TTY could turn the player off. The night-cybergym-17
+echo law was written for exactly this and never fired, for two
+ordering faults. First, the empty input region was committed but the
+request sat in the client's buffer — nothing flushed it before the
+synthetic press — so the compositor still held the ring and handed
+our own press back to the overlay. Second, the player read its
+Wayland events only at the end of its loop pass, after the replay had
+already closed the window, so the echo was always judged outside its
+window. The echo armed a second replay, and the loop re-aimed the
+cursor on the ring about every 60 ms: the magnetic pull, the stuck
+finger, the dead desktop. The proof battery could not see it, because
+its headless sway seat has no input backend for the virtual devices.
+
+The law since is the replay schedule (`src/overlay/pass_through.rs`,
+pinned against a modelled compositor): the empty region is applied,
+and waited for with a sync roundtrip, before the synthetic press
+exists; a click presses the button in place with no motion on the
+wire; the ring region is applied again BEFORE the synthetic release,
+so the release rides the app's own grab and the focus (with the
+finger) comes home on the release itself. A press that still comes
+home is recognized by the kernel's own timestamp and dropped, so it
+can never arm a second replay. Two limits are compositor laws, not
+bugs: while a bubble key is held, kwin freezes the pointer focus (a
+held key is a touch point on the seat), so a click that lands on the
+overlay during the hold waits for the key to lift and is dropped if
+it lifts later than 200 ms; and a compositor that reads the press
+after the region returned costs that one click — never the desktop.
+If the cursor ever sticks again, note what was held, whether the
+terminal printed "replay event(s) dropped" or "the echo law dropped",
+and the compositor. Verified by: the thirteen pins in
+`test/overlay/pass_through_tests.rs` (the schedule's shape, the
+wrapping stamp window, and the modelled seat on which the old order
+arms a second replay and the new order lands the click); the live
+verdict on a kwin seat is the owner's to read, since this repo's CI
+has no compositor that sees the virtual devices.
+
+### Why is the cursor a pointing finger on the bubble's ring but the
+app's own cursor in the bubble's middle?
+
+Because the middle is not zenictra's pixel. A bubble key injects a
+touch at the bubble's CENTER on the virtual touchscreen, and that
+touch must reach the app below — if the overlay's input region
+covered the center, every bubble key would land on zenictra's own
+surface instead of the game. The center therefore stays a native
+click-through hole in play mode, and Wayland gives a client no say
+over the cursor outside its input region (there is no passive pointer
+sight — see WAYLAND_LEVERS.md). The finger covers every pixel the
+overlay owns: the bubble's outer ring band, the console, and the
+whole output while a menu is open or a bubble is carried in the edit
+mode (there the whole bubble is the finger). Two more shapes are
+honest and expected: during a ring click's replay the app under the
+pointer owns it for about 20 ms, so its own cursor may show for a
+frame; and on kwin the cursor cannot change shape while a bubble key
+is held, whatever the pointer moves over. The shape itself is named,
+never drawn: zenictra asks for the theme's own `pointer` shape, so
+the finger is whatever the desktop theme spells, and a compositor
+without the cursor-shape extension keeps its default cursor.
+Verified by: the input-region tests in `test/overlay/scene_tests.rs`
+(the ring donuts plus the console's box in play mode, the whole
+boxes in the edit mode) and the `cursor_shape_verdict` pin (the
+enter's own serial is the only legal argument for the shape).
+
 ### Can bubbles move my game character?
 
 Since night-masterzen-1: yes — an ARROW bubble injects the real
