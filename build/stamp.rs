@@ -54,6 +54,24 @@ pub(super) fn lockfile_hash() -> Option<String> {
     Some(fnv1a64(&bytes))
 }
 
+/// The rustc that compiled this binary (night-cybergym-13, the
+/// zyntralium doctor parity): runs `RUSTC --version` against the
+/// compiler cargo itself drives, answering the "rustc 1.98.1
+/// (48a229cea 2026-09-01)" shape the sibling's doctor prints.
+/// "unknown" only when the compiler could not answer — which cannot
+/// produce a binary either.
+pub(super) fn rustc_version_report() -> String {
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_string());
+    std::process::Command::new(rustc)
+        .arg("--version")
+        .output()
+        .ok()
+        .filter(|out| out.status.success())
+        .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "unknown".to_string())
+}
+
 /// FNV-1a 64 over raw bytes — the byte-stream twin of the audit
 /// harness's `fnv1a_f32` (same offset/prime constants, std only, no
 /// crate in the build script).

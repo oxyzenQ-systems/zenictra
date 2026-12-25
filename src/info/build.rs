@@ -129,6 +129,73 @@ pub(crate) fn build_time() -> &'static str {
     option_env!("ZENICTRA_BUILD_TIME").unwrap_or("unknown")
 }
 
+/// The rustc that compiled this binary (night-cybergym-13, the
+/// zyntralium doctor parity), stamped by build.rs from the `RUSTC`
+/// env cargo itself drives — "rustc 1.98.1 (48a229cea 2026-09-01)"
+/// shape, or "unknown" only when the compiler could not answer
+/// `--version` (which cannot produce a binary either).
+pub(crate) fn rustc_version() -> &'static str {
+    option_env!("ZENICTRA_RUSTC_VERSION").unwrap_or("unknown")
+}
+
+/// The cargo profile mode this binary was built through
+/// (night-cybergym-13): "release" or "debug", stamped by build.rs
+/// from cargo's own PROFILE env — compile-time truth, never a runtime
+/// guess. The "unknown" fallback only guards a build without
+/// build.rs stamping (which fails anyway).
+pub(crate) fn profile_mode() -> &'static str {
+    option_env!("ZENICTRA_PROFILE").unwrap_or("unknown")
+}
+
+/// The actual optimization level cargo used (night-cybergym-13):
+/// "3" for the shipping release contract, "0" for development
+/// builds. Stamped by build.rs from cargo's OPT_LEVEL env — the real
+/// number, so a RUSTFLAGS override shows up honestly.
+pub(crate) fn opt_level() -> &'static str {
+    option_env!("ZENICTRA_OPT_LEVEL").unwrap_or("?")
+}
+
+/// The [profile.release] contract as ONE composed literal
+/// (night-cybergym-13, the sibling's release_profile_consts law):
+/// the four facts cargo exposes no env for, read off Cargo.toml's
+/// pinned section and drift-guarded by the
+/// `release_profile_consts_pin_the_manifest_contract` test in the
+/// build test family — if the manifest changes, the test fails
+/// before the doctor can report a stale contract. Rendered only for
+/// release builds; a debug build must not claim the release
+/// contract (see [`profile_line`]).
+const RELEASE_PROFILE_CONTRACT: &str = "lto=fat, codegen-units=1, panic=unwind, strip=yes";
+
+/// The one-line profile verdict for the doctor's BUILD block
+/// (night-cybergym-13, the sibling's profile_line law). Release
+/// builds state the full contract — mode, the actual opt-level
+/// cargo used, then the pinned optimization facts. Every other mode
+/// (debug, unknown) states what it is WITHOUT claiming the release
+/// contract: a development build reporting "lto=fat" would be the
+/// exact provenance lie the claims discipline (QA.md) forbids.
+pub(crate) fn profile_line() -> String {
+    match profile_mode() {
+        "release" => format!(
+            "release, opt-level={}, {RELEASE_PROFILE_CONTRACT}",
+            opt_level()
+        ),
+        other => format!(
+            "{other}, opt-level={} (not the release contract)",
+            opt_level()
+        ),
+    }
+}
+
+/// The eBPF object lane this binary's tap rode (night-cybergym-13):
+/// "source-built" when build.rs baked the object from the nested
+/// source crate (every git checkout and CI lane), "prebuilt-staged"
+/// when it staged the maintainer-built object from ebpf-prebuilt/
+/// (a registry extract). "unstamped" only guards an out-of-tree
+/// compile that bypassed build.rs.
+pub(crate) fn ebpf_lane() -> &'static str {
+    option_env!("ZENICTRA_EBPF_LANE").unwrap_or("unstamped")
+}
+
 #[cfg(test)]
 #[path = "../../test/info/build_tests.rs"]
 mod tests;

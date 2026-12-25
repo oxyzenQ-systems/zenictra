@@ -1,20 +1,35 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The `doctor` verb: the system-health report (night-masterzen-1,
-//! the zylaxion doctor shape, ported and trimmed to zenictra's
-//! stations).
+//! The `doctor` verb: the system-health report, riding the sibling's
+//! byte grammar end to end (night-cybergym-13, the owner's "identic
+//! end to end" mandate). The banner carries the `· doctor`
+//! interpunct and opens with one blank line; the BUILD block leads
+//! with the flavor/lane verdict then the seven compile-time facts
+//! (Build, Version, Commit, Variant, Built, Rustc, Profile); every
+//! fact row renders through the two-space/eleven-column [`field`]
+//! law; the categorical verdicts tier their TOKEN (bold YES / NO —
+//! never a whole line); and the report-level cautions close in the
+//! `Warnings:` block with `!` bullets whose fix advice rides inline,
+//! exactly the way the zyntralium doctor renders the same classes.
+//! The provenance rows (Signature, Depth-matrix) moved off the
+//! doctor — the version report and `sig` own them there too, the
+//! sibling's own split.
 //!
-//! The report leads with the BUILD facts block — the binary answers
-//! "which exact artifact am I?" before anything about the host,
-//! because on a foreign build every host verdict below reads
-//! differently. Then the KERNEL station (the attach chain's four
-//! probes, re-run read-only — the same lanes `attach` and `status`
-//! use, so the three surfaces cannot drift on facts), the SESSION
-//! station (the two things `on` asks of the machine: the Wayland
-//! session and the uinput grant), and the TAP's live state
+//! The stations stay zenictra's own (the zylaxion night-masterzen-1
+//! shape, ported and trimmed): the KERNEL station (the attach
+//! chain's probes, re-run read-only — the same lanes `attach` and
+//! `status` use, so the three surfaces cannot drift on facts), the
+//! SESSION station (the two things `on` asks of the machine: the
+//! Wayland session and the uinput grant), and the TAP's live state
 //! (informational — a fresh boot has no tap, and that is not a
-//! sickness). Every verdict names its fix.
+//! sickness).
+//!
+//! The exit law is zenictra's own and stays: 0 when every verdict
+//! holds, 1 when at least one failed (the help reference's
+//! documented contract). The sibling's doctor answers 0 on the same
+//! facts — that behavioral difference is deliberate, not drift, and
+//! the failing tail line names the exit's own reason.
 //!
 //! What the doctor deliberately does NOT do: duplicate the setup
 //! ledger's machine rows (`zenictra setup --check` owns that
@@ -24,240 +39,370 @@
 use crate::ebpf::floor::{self, FloorVerdict};
 use crate::ebpf::loader;
 use crate::ebpf::pin;
-use crate::output::{fail_line, ok_line, print_stdout_line, section, tip_line, warn_line};
+use crate::output::{error_bold, fail_line, field, ok_bold, print_stdout_line, section, warn_bold};
 
-/// The doctor's verdict tier helper: a labeled row whose value rides
-/// the named verdict tier. Plain bytes when stdout cannot carry
-/// color (the gate lives inside the tier helpers).
-fn row(label: &str, value: &str) {
-    let label = label.trim_end_matches(':');
-    print_stdout_line(&format!("{label}: {value}"));
+/// The session-station verdict: what `on` asks of the desktop.
+#[derive(Debug, Clone)]
+enum WaylandState {
+    /// `$WAYLAND_DISPLAY` is set, carrying its own value.
+    Display(String),
+    /// Only `$WAYLAND_SOCKET` is set (the inherited-session shape).
+    Socket,
+    /// Neither is set — `on` has no session to ride.
+    Absent,
+}
+
+/// The tap's live state, informational by design.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TapState {
+    /// Every pin present — the deep read is `zenictra status`.
+    Complete,
+    /// Some pins present — a crashed attach; `attach` self-heals.
+    Partial,
+    /// Nothing present — a fresh boot, the lifecycle working.
+    Absent,
+}
+
+/// The 6.6 floor's verdict, owned (the floor module borrows the
+/// caller's release string; the report renders from owned facts).
+#[derive(Debug, Clone)]
+enum FloorOutcome {
+    /// The release meets the floor — the row rides the bare release.
+    Met,
+    /// Below the floor — every verb refuses there.
+    TooOld { release: String },
+    /// The release was unreadable — the safe direction refuses.
+    Unverifiable { detail: String },
+}
+
+/// The probes' whole truth, collected once and rendered pure — the
+/// sibling's CapabilityReport shape: the render is a pure function
+/// of these facts, so the test tree pins the grammar against
+/// synthetic fact sets with no host probing inside the pins.
+#[derive(Debug, Clone)]
+struct DoctorFacts {
+    /// Running as root (the distortion warning's source).
+    root: bool,
+    /// The kernel release the station read ("" when unreadable).
+    kernel_release: String,
+    /// The 6.6 floor's verdict over that release.
+    floor: FloorOutcome,
+    /// Kernel lockdown refuses the BPF syscall.
+    lockdown_blocks: bool,
+    /// bpffs is mounted at /sys/fs/bpf.
+    bpffs: bool,
+    /// /sys/kernel/btf/vmlinux is readable.
+    vmlinux_btf: bool,
+    /// The Wayland session verdict.
+    wayland: WaylandState,
+    /// /dev/uinput is writable by this user (the uaccess grant).
+    uinput_writable: bool,
+    /// The errno shape when the uinput probe refused.
+    uinput_error: Option<String>,
+    /// The tap's live pin state.
+    tap: TapState,
+}
+
+/// Collect the probes' whole truth (the only side-effecting lane —
+/// every read is read-only).
+fn collect_facts() -> DoctorFacts {
+    let root = loader::current_user_is_root();
+    let release = loader::kernel_release();
+    let floor = match floor::kernel_floor_verdict(release.as_deref()) {
+        None => FloorOutcome::Met,
+        Some(FloorVerdict::TooOld { release: seen }) => FloorOutcome::TooOld {
+            release: seen.to_string(),
+        },
+        Some(FloorVerdict::Unverifiable { detail }) => FloorOutcome::Unverifiable {
+            detail: detail.to_string(),
+        },
+    };
+    let wayland = match (
+        std::env::var_os("WAYLAND_DISPLAY"),
+        std::env::var_os("WAYLAND_SOCKET"),
+    ) {
+        (Some(display), _) => WaylandState::Display(display.to_string_lossy().into_owned()),
+        (None, Some(_)) => WaylandState::Socket,
+        (None, None) => WaylandState::Absent,
+    };
+    let (uinput_writable, uinput_error) =
+        match nix::unistd::access("/dev/uinput", nix::unistd::AccessFlags::W_OK) {
+            Ok(()) => (true, None),
+            Err(e) => (false, Some(e.to_string())),
+        };
+    let tap = if pin::all_pins_present() {
+        TapState::Complete
+    } else if pin::any_pin_present() {
+        TapState::Partial
+    } else {
+        TapState::Absent
+    };
+    DoctorFacts {
+        root,
+        kernel_release: release.unwrap_or_default(),
+        floor,
+        lockdown_blocks: loader::lockdown_blocks_bpf(),
+        bpffs: loader::bpffs_mounted(),
+        vmlinux_btf: crate::commands::status::vmlinux_btf_readable(),
+        wayland,
+        uinput_writable,
+        uinput_error,
+        tap,
+    }
+}
+
+/// Render the whole report as a pure function of the facts: the
+/// banner, the BUILD block, the three stations' fact rows, the
+/// Warnings block, and the exit verdict's own tail line. Returns
+/// the text and the ok verdict (every station holds) — the
+/// dispatcher owns the exit code and the printing, the same seam
+/// the help reference rides.
+fn render_report(facts: &DoctorFacts) -> (String, bool) {
+    let mut out = String::new();
+
+    // The banner law: the sibling's `· doctor` interpunct, one blank
+    // line after it.
+    out.push_str(&section("zenictra diagnostics report · doctor"));
+    out.push('\n');
+    out.push('\n');
+
+    // The BUILD block: the flavor verdict leads (a downloaded binary
+    // is the first question an owner asks), the seven compile-time
+    // facts follow. Every row rides the field() law; the flavor's
+    // token carries the bold tier, the facts stay plain.
+    let lane = crate::info::build::ebpf_lane();
+    let flavor = match lane {
+        "source-built" | "prebuilt-staged" => {
+            format!("{} (eBPF objects: {lane})", ok_bold("FULL-LIFE"))
+        }
+        other => format!("{} (eBPF objects: {other})", warn_bold("HALF-LIFE")),
+    };
+    out.push_str(&field("Build:", &flavor));
+    out.push('\n');
+    out.push_str(&field(
+        "Version:",
+        &format!("v{}", crate::info::build::VERSION),
+    ));
+    out.push('\n');
+    out.push_str(&field("Commit:", crate::info::build::build_hash()));
+    out.push('\n');
+    out.push_str(&field("Variant:", &crate::info::build::build_label()));
+    out.push('\n');
+    out.push_str(&field("Built:", crate::info::build::build_time()));
+    out.push('\n');
+    out.push_str(&field("Rustc:", crate::info::build::rustc_version()));
+    out.push('\n');
+    out.push_str(&field("Profile:", &crate::info::build::profile_line()));
+    out.push('\n');
+    out.push('\n');
+
+    // The kernel station — the attach chain's probes, re-run
+    // read-only. The SAME pure lanes attach and status use; no new
+    // check is invented here.
+    let kernel_row = match &facts.floor {
+        FloorOutcome::Met => facts.kernel_release.clone(),
+        FloorOutcome::TooOld { release } => {
+            format!("{release} (below the 6.6.0 minimum — attach is refused)")
+        }
+        FloorOutcome::Unverifiable { detail } => detail.clone(),
+    };
+    out.push_str(&field("Kernel:", &kernel_row));
+    out.push('\n');
+    out.push_str(&field(
+        "Lockdown:",
+        if facts.lockdown_blocks {
+            "kernel lockdown (integrity or confidentiality) refuses the BPF syscall"
+        } else {
+            "open — the BPF syscall lane is available"
+        },
+    ));
+    out.push('\n');
+    let bpffs_value = if facts.bpffs {
+        ok_bold("YES")
+    } else {
+        error_bold("NO")
+    };
+    out.push_str(&field("BPF fs:", &bpffs_value));
+    out.push('\n');
+    out.push_str(&field(
+        "vmlinux BTF:",
+        if facts.vmlinux_btf {
+            "readable at /sys/kernel/btf/vmlinux"
+        } else {
+            "/sys/kernel/btf/vmlinux is not readable — the fentry lane cannot resolve"
+        },
+    ));
+    out.push('\n');
+
+    // The session station — the two things `on` asks of the machine.
+    // Root's shell never carries a desktop session, so the station
+    // downgrades to a caution there (the zylaxion night-dinner-3
+    // stance: a root doctor must not fail on facts that describe
+    // nobody's desktop).
+    if facts.root {
+        out.push_str(&field(
+            "Wayland:",
+            "a root shell — the desktop session belongs to the user; re-run without sudo",
+        ));
+    } else {
+        match &facts.wayland {
+            WaylandState::Display(display) => {
+                out.push_str(&field("Wayland:", &format!("$WAYLAND_DISPLAY = {display}")))
+            }
+            WaylandState::Socket => out.push_str(&field(
+                "Wayland:",
+                "$WAYLAND_SOCKET is set (the inherited-session shape)",
+            )),
+            WaylandState::Absent => out.push_str(&field(
+                "Wayland:",
+                "neither $WAYLAND_DISPLAY nor $WAYLAND_SOCKET is set — `on` needs the session",
+            )),
+        }
+    }
+    out.push('\n');
+    if facts.root {
+        out.push_str(&field(
+            "uinput:",
+            "root can write every device node — the user's grant is what `on` rides",
+        ));
+    } else {
+        let uinput_row = if facts.uinput_writable {
+            "/dev/uinput is writable by this user (the uaccess grant holds)".to_string()
+        } else {
+            match &facts.uinput_error {
+                Some(err) => format!("/dev/uinput is not writable by this user ({err})"),
+                None => "/dev/uinput is not writable by this user".to_string(),
+            }
+        };
+        out.push_str(&field("uinput:", &uinput_row));
+    }
+    out.push('\n');
+    let root_value = if facts.root {
+        ok_bold("YES")
+    } else {
+        warn_bold("NO")
+    };
+    out.push_str(&field("Root:", &root_value));
+    out.push('\n');
+
+    // The tap's live state — informational, never a verdict: a fresh
+    // boot has no tap, and that is the lifecycle working, not a
+    // sickness. The deep read is `zenictra status`.
+    let tap_row = match facts.tap {
+        TapState::Complete => "attached (every pin present) — the deep read is `zenictra status`",
+        TapState::Partial => {
+            "PARTIAL — some pins are missing (a crashed attach? `sudo zenictra attach` self-heals)"
+        }
+        TapState::Absent => "not attached — `sudo zenictra attach` plants it (once per boot)",
+    };
+    out.push_str(&field("tap:", tap_row));
+    out.push('\n');
+
+    // The report-level Warnings block: the sibling's law — every
+    // caution names its fix INLINE, one `!` bullet per caution, the
+    // whole bullet riding the warn tier. The failed rows above stay
+    // factual; the alarm lives here.
+    let mut warnings: Vec<String> = Vec::new();
+    if facts.root {
+        warnings.push(
+            "running as root — the session verdicts above describe root's session, not \
+             yours; re-run without sudo"
+                .to_string(),
+        );
+    }
+    match &facts.floor {
+        FloorOutcome::Met => {}
+        FloorOutcome::TooOld { release } => warnings.push(format!(
+            "kernel {release} is below zenictra's minimum 6.6 — the tap's eBPF \
+             surfaces need 6.6.0 or newer. Upgrade the kernel (any current LTS \
+             qualifies) and re-run this command"
+        )),
+        FloorOutcome::Unverifiable { detail } => warnings.push(detail.clone()),
+    }
+    if facts.lockdown_blocks {
+        warnings.push(
+            "kernel lockdown refuses the BPF syscall — the tap cannot plant on a \
+             locked-down host"
+                .to_string(),
+        );
+    }
+    if !facts.bpffs {
+        warnings.push(
+            "BPF filesystem not mounted at /sys/fs/bpf — mount it: sudo mount -t \
+             bpf bpffs /sys/fs/bpf"
+                .to_string(),
+        );
+    }
+    if !facts.vmlinux_btf {
+        warnings.push(
+            "/sys/kernel/btf/vmlinux is not readable — the fentry lane cannot resolve \
+             symbols"
+                .to_string(),
+        );
+    }
+    if !facts.root && matches!(facts.wayland, WaylandState::Absent) {
+        warnings.push(
+            "neither $WAYLAND_DISPLAY nor $WAYLAND_SOCKET is set — run zenictra \
+             from inside the Wayland session (the desktop terminal)"
+                .to_string(),
+        );
+    }
+    if !facts.root && !facts.uinput_writable {
+        warnings.push(
+            "/dev/uinput is not writable — plant the udev uaccess rule: \
+             `zenictra setup` prints the recipe, then re-login"
+                .to_string(),
+        );
+    }
+    if !warnings.is_empty() {
+        out.push('\n');
+        out.push_str(&warn_bold("Warnings:"));
+        out.push('\n');
+        for warning in &warnings {
+            out.push_str(&warn_bold(&format!("  ! {warning}")));
+            out.push('\n');
+        }
+    }
+
+    // The exit verdict (zenictra's own law, deliberately stricter
+    // than the sibling's): the kernel, lockdown, bpffs, vmlinux, and
+    // — for a non-root run — the session station must all hold. The
+    // tap's live state never counts; the root distortion is a
+    // caution, never a failure.
+    let ok = matches!(facts.floor, FloorOutcome::Met)
+        && !facts.lockdown_blocks
+        && facts.bpffs
+        && facts.vmlinux_btf
+        && (facts.root || {
+            matches!(
+                facts.wayland,
+                WaylandState::Display(_) | WaylandState::Socket
+            ) && facts.uinput_writable
+        });
+    out.push('\n');
+    if ok {
+        out.push_str(&format!(
+            "  {} run 'zenictra on' — the bubbles go live, the keys click.\n",
+            ok_bold("Ready:")
+        ));
+    } else {
+        out.push_str(&fail_line("Some checks failed — see above for fixes."));
+        out.push('\n');
+    }
+    (out, ok)
 }
 
 /// Run the doctor verb. Returns the process exit code (0: every
 /// verdict holds; 1: at least one failed — see above for fixes).
 pub fn run() -> i32 {
-    print_stdout_line(&section("zenictra diagnostics report doctor"));
-
-    let mut ok = true;
-
-    // Privilege awareness (the zylaxion audit's warn lane): the
-    // doctor stays reachable as root (a diagnostic must diagnose),
-    // but every verdict below would describe ROOT's session — root
-    // always passes the uinput probe (root can write any device
-    // node), and root's desktop environment is not the user's. The
-    // distortion is named so the report cannot mislead.
-    let root = loader::current_user_is_root();
-    let mut warnings: Vec<&'static str> = Vec::new();
-    if root {
-        warnings.push(
-            "running as root — the session verdicts above describe root's \
-             session, not yours; re-run without sudo",
-        );
+    let facts = collect_facts();
+    let (text, ok) = render_report(&facts);
+    for line in text.lines() {
+        print_stdout_line(line);
     }
-
-    // 0. Build facts (compile-time truth — cannot fail, never counts
-    //    against the ok verdict). The binary answers "which exact
-    //    artifact am I?" first.
-    row("Version:", &format!("v{}", crate::info::build::VERSION));
-    row(
-        "Build:",
-        &format!(
-            "{} ({})",
-            crate::info::build::build_label(),
-            crate::info::build::build_hash()
-        ),
-    );
-    row("Build-time:", crate::info::build::build_time());
-    let provenance = crate::info::signature::provenance_view();
-    row("Signature:", &provenance.manifest);
-    // The Depth-matrix line is the affirmative verdict of the
-    // embedded provenance — it rides the status-green tier (the same
-    // law the -V body carries). The depth_line CARRIES its own
-    // "Depth-matrix: " label (the -V body's exact line, one source),
-    // so the wrap adds only the tier, never a second label.
-    print_stdout_line(&ok_line(&provenance.depth_line));
-
-    // 1. The kernel station — the attach chain's four probes,
-    //    re-run read-only. The SAME pure lanes attach and status
-    //    use; no new check is invented here.
-    print_stdout_line("");
-    let release = loader::kernel_release();
-    let floor_verdict = floor::kernel_floor_verdict(release.as_deref());
-    match floor_verdict {
-        None => row(
-            "kernel:",
-            &ok_line(&format!(
-                "{} — verified supported (the 6.6 floor holds)",
-                release.as_deref().unwrap_or("")
-            )),
-        ),
-        Some(FloorVerdict::TooOld { release: seen }) => {
-            row(
-                "kernel:",
-                &fail_line(&format!(
-                    "{seen} is below the 6.6 floor — the tap refuses every verb there"
-                )),
-            );
-            row(
-                "fix:",
-                &tip_line("boot a 6.6-or-newer kernel (the floor is the owner's LTS law)"),
-            );
-            ok = false;
-        }
-        Some(FloorVerdict::Unverifiable { detail }) => {
-            row("kernel:", &fail_line(detail));
-            ok = false;
-        }
-    }
-    if loader::lockdown_blocks_bpf() {
-        row(
-            "lockdown:",
-            &fail_line("kernel lockdown (integrity or confidentiality) refuses the BPF syscall"),
-        );
-        ok = false;
-    } else {
-        row(
-            "lockdown:",
-            &ok_line("open — the BPF syscall lane is available"),
-        );
-    }
-    if loader::bpffs_mounted() {
-        row("bpffs:", &ok_line("mounted at /sys/fs/bpf"));
-    } else {
-        row("bpffs:", &fail_line("not mounted at /sys/fs/bpf"));
-        row(
-            "fix:",
-            &tip_line("sudo mount -t bpf bpffs /sys/fs/bpf (or boot with bpfs mounted by init)"),
-        );
-        ok = false;
-    }
-    if crate::commands::status::vmlinux_btf_readable() {
-        row(
-            "vmlinux BTF:",
-            &ok_line("readable at /sys/kernel/btf/vmlinux"),
-        );
-    } else {
-        row(
-            "vmlinux BTF:",
-            &fail_line("/sys/kernel/btf/vmlinux is not readable — the fentry lane cannot resolve"),
-        );
-        ok = false;
-    }
-
-    // 2. The session station — the two things `on` asks of the
-    //    machine. Root's shell never carries a desktop session, so
-    //    the station downgrades to a warning there (the zylaxion
-    //    night-dinner-3 stance: a root doctor must not fail on
-    //    facts that describe nobody's desktop).
-    print_stdout_line("");
-    if root {
-        row(
-            "wayland:",
-            &warn_line(
-                "a root shell — the desktop session belongs to the user; re-run without sudo",
-            ),
-        );
-        row(
-            "uinput:",
-            &warn_line("root can write every device node — the user's grant is what `on` rides"),
-        );
-    } else {
-        match (
-            std::env::var_os("WAYLAND_DISPLAY"),
-            std::env::var_os("WAYLAND_SOCKET"),
-        ) {
-            (Some(display), _) => row(
-                "wayland:",
-                &ok_line(&format!("$WAYLAND_DISPLAY = {}", display.to_string_lossy())),
-            ),
-            (None, Some(_)) => {
-                row(
-                    "wayland:",
-                    &ok_line("$WAYLAND_SOCKET is set (the inherited-session shape)"),
-                );
-            }
-            (None, None) => {
-                row(
-                    "wayland:",
-                    &fail_line(
-                        "neither $WAYLAND_DISPLAY nor $WAYLAND_SOCKET is set — `on` needs the session",
-                    ),
-                );
-                row(
-                    "fix:",
-                    &tip_line(
-                        "run zenictra from inside the Wayland session (the desktop terminal)",
-                    ),
-                );
-                ok = false;
-            }
-        }
-        match nix::unistd::access("/dev/uinput", nix::unistd::AccessFlags::W_OK) {
-            Ok(()) => {
-                row(
-                    "uinput:",
-                    &ok_line("/dev/uinput is writable by this user (the uaccess grant holds)"),
-                );
-            }
-            Err(e) => {
-                row(
-                    "uinput:",
-                    &fail_line(&format!("/dev/uinput is not writable by this user ({e})")),
-                );
-                row(
-                    "fix:",
-                    &tip_line(
-                        "plant the udev uaccess rule — `zenictra setup` prints the recipe, then re-login",
-                    ),
-                );
-                ok = false;
-            }
-        }
-    }
-
-    // 3. The tap's live state — informational, never a verdict: a
-    //    fresh boot has no tap, and that is the lifecycle working,
-    //    not a sickness. The deep read is `zenictra status`.
-    print_stdout_line("");
-    let complete = pin::all_pins_present();
-    let partial = pin::any_pin_present();
-    if complete {
-        row(
-            "tap:",
-            &ok_line("attached (every pin present) — the deep read is `zenictra status`"),
-        );
-    } else if partial {
-        row(
-            "tap:",
-            &warn_line(
-                "PARTIAL — some pins are missing (a crashed attach? `sudo zenictra attach` self-heals)",
-            ),
-        );
-    } else {
-        row(
-            "tap:",
-            "not attached — `sudo zenictra attach` plants it (once per boot)",
-        );
-    }
-
-    // The report-level Warnings block (the zelynic shape): cautions
-    // that belong to the whole report, rendered between the facts
-    // and the exit verdict.
-    if !warnings.is_empty() {
-        print_stdout_line("");
-        print_stdout_line(&warn_line("Warnings:"));
-        for w in &warnings {
-            print_stdout_line(&warn_line(&format!("  - {w}")));
-        }
-    }
-
-    print_stdout_line("");
-    if ok {
-        print_stdout_line(&ok_line("All checks passed — zenictra is ready to run."));
-        0
-    } else {
-        print_stdout_line(&fail_line("Some checks failed — see above for fixes."));
-        1
-    }
+    i32::from(!ok)
 }
+
+#[cfg(test)]
+#[path = "../../test/commands/doctor_tests.rs"]
+mod tests;

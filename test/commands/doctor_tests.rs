@@ -1,0 +1,266 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+// doctor_tests.rs — the commands/doctor.rs test pins (the Pattern C
+// test tree: every *.rs test file lives under the crate's test/
+// directory, wired via #[path]). The module position is unchanged,
+// so super::* still resolves. The render is a pure function of the
+// synthetic fact sets below — no host probing inside the pins, the
+// same seam the help reference rides.
+
+use super::*;
+
+/// The healthy-host facts: every station holds, no warnings.
+fn healthy_facts() -> DoctorFacts {
+    DoctorFacts {
+        root: false,
+        kernel_release: "6.12.4-arch1-1".to_string(),
+        floor: FloorOutcome::Met,
+        lockdown_blocks: false,
+        bpffs: true,
+        vmlinux_btf: true,
+        wayland: WaylandState::Display("wayland-0".to_string()),
+        uinput_writable: true,
+        uinput_error: None,
+        tap: TapState::Complete,
+    }
+}
+
+/// The refusing-host facts: the kernel below the floor, no bpffs, no
+/// session, no uinput grant, no tap — the shared-sandbox shape.
+fn refusing_facts() -> DoctorFacts {
+    DoctorFacts {
+        root: false,
+        kernel_release: "5.10.134-013.15.kangaroo.al8.x86_64".to_string(),
+        floor: FloorOutcome::TooOld {
+            release: "5.10.134-013.15.kangaroo.al8.x86_64".to_string(),
+        },
+        lockdown_blocks: false,
+        bpffs: false,
+        vmlinux_btf: true,
+        wayland: WaylandState::Absent,
+        uinput_writable: false,
+        uinput_error: Some("ENOENT: No such file or directory".to_string()),
+        tap: TapState::Absent,
+    }
+}
+
+#[test]
+fn the_banner_carries_the_interpunct_and_opens_with_one_blank() {
+    // The sibling's banner law: `· doctor` — the interpunct the
+    // zyntralium doctor rides — then ONE blank line before the BUILD
+    // block, never two.
+    let (text, _) = render_report(&healthy_facts());
+    let mut lines = text.lines();
+    assert_eq!(
+        lines.next(),
+        Some("━━━ zenictra diagnostics report · doctor ━━━"),
+        "the banner carries the sibling's interpunct:\n{text}"
+    );
+    assert_eq!(
+        lines.next(),
+        Some(""),
+        "one blank line after the banner:\n{text}"
+    );
+    assert_eq!(
+        lines.next(),
+        Some("  Build:      FULL-LIFE (eBPF objects: source-built)"),
+        "the BUILD block's flavor row follows the blank (the test build rides \
+         the source-built checkout lane):\n{text}"
+    );
+}
+
+#[test]
+fn the_build_block_leads_with_the_flavor_and_the_seven_facts() {
+    // The sibling's BUILD block: the flavor/lane verdict first, then
+    // version, commit, variant, built, rustc, profile — every row on
+    // the two-space/eleven-column field() law. The Signature and
+    // Depth-matrix rows are NOT the doctor's: the version report
+    // owns them there too.
+    let (text, _) = render_report(&healthy_facts());
+    for prefix in [
+        "  Build:      ",
+        "  Version:    v",
+        "  Commit:     ",
+        "  Variant:    ",
+        "  Built:      ",
+        "  Rustc:      ",
+        "  Profile:    ",
+    ] {
+        assert!(
+            text.contains(prefix),
+            "the BUILD block's field() law (label padded to eleven):\n{text}"
+        );
+    }
+    let flavor_row = text
+        .lines()
+        .find(|line| line.starts_with("  Build:      "))
+        .expect("the flavor row exists");
+    let lane = crate::info::build::ebpf_lane();
+    assert_eq!(
+        flavor_row,
+        format!("  Build:      FULL-LIFE (eBPF objects: {lane})").as_str(),
+        "the flavor names the lane the binary actually rode:\n{text}"
+    );
+    assert!(
+        !text.contains("Depth-matrix"),
+        "the provenance rows belong to -V and sig, never the doctor:\n{text}"
+    );
+}
+
+#[test]
+fn every_fact_row_rides_the_field_law() {
+    // Every station row — kernel, lockdown, BPF fs, vmlinux BTF,
+    // Wayland, uinput, Root, tap — renders through the one field()
+    // helper, so the geometry cannot drift per row. The pad widths
+    // below are the two-space indent + the eleven-column label.
+    let (text, _) = render_report(&healthy_facts());
+    for prefix in [
+        "  Kernel:     ",
+        "  Lockdown:   ",
+        "  BPF fs:     ",
+        "  vmlinux BTF: ",
+        "  Wayland:    ",
+        "  uinput:     ",
+        "  Root:       ",
+        "  tap:        ",
+    ] {
+        assert!(
+            text.contains(prefix),
+            "the fact row rides the field() law:\n{text}"
+        );
+    }
+}
+
+#[test]
+fn the_categorical_verdicts_tier_their_token_never_the_line() {
+    // The sibling's tier law: YES / NO ride the bold token tier; the
+    // row's label and prose stay default. The plain render carries
+    // the bare tokens with zero escape bytes.
+    let (text, _) = render_report(&healthy_facts());
+    assert!(
+        text.contains("  BPF fs:     YES\n"),
+        "the categorical YES rides the row:\n{text}"
+    );
+    let (refused, _) = render_report(&refusing_facts());
+    assert!(
+        refused.contains("  BPF fs:     NO\n"),
+        "the categorical NO rides the row:\n{text}"
+    );
+    assert!(
+        refused.contains("  Root:       NO\n"),
+        "Root's NO rides the caution tier in both siblings:\n{text}"
+    );
+}
+
+#[test]
+fn a_refusing_host_names_its_fixes_inline_in_the_warnings_block() {
+    let (text, ok) = render_report(&refusing_facts());
+    assert!(!ok, "a refusing host fails the exit law");
+    assert!(
+        text.contains("Warnings:"),
+        "the report-level cautions close in the Warnings block:\n{text}"
+    );
+    assert!(
+        text.contains(
+            "  ! kernel 5.10.134-013.15.kangaroo.al8.x86_64 is below zenictra's minimum 6.6"
+        ),
+        "the floor's own bullet names the release and the fix:\n{text}"
+    );
+    assert!(
+        text
+            .contains("  ! BPF filesystem not mounted at /sys/fs/bpf — mount it: sudo mount -t bpf bpffs /sys/fs/bpf"),
+        "the bpffs bullet carries its fix inline (the sibling's shape):\n{text}"
+    );
+    assert!(
+        text.contains("  ! /dev/uinput is not writable — plant the udev uaccess rule"),
+        "the uinput bullet carries its fix inline:\n{text}"
+    );
+    assert!(
+        text.contains("Some checks failed — see above for fixes.\n"),
+        "the failing tail names the exit's own reason:\n{text}"
+    );
+}
+
+#[test]
+fn a_healthy_host_never_raises_the_warnings_block() {
+    let (text, ok) = render_report(&healthy_facts());
+    assert!(ok, "a healthy host passes the exit law");
+    assert!(
+        !text.contains("Warnings:"),
+        "no caution, no Warnings header:\n{text}"
+    );
+    assert!(
+        text.contains("  Ready: run 'zenictra on' — the bubbles go live, the keys click.\n"),
+        "the ready tail rides the sibling's Ready: shape:\n{text}"
+    );
+}
+
+#[test]
+fn a_root_run_downgrades_the_session_station_to_cautions() {
+    // The zylaxion night-dinner-3 stance, kept: a root doctor must
+    // not fail on facts that describe nobody's desktop — the session
+    // station downgrades to cautions, the Root row answers YES, and
+    // the distortion is named.
+    let mut facts = healthy_facts();
+    facts.root = true;
+    facts.tap = TapState::Absent;
+    let (text, ok) = render_report(&facts);
+    assert!(
+        ok,
+        "the root distortion is a caution, never a failure:\n{text}"
+    );
+    assert!(
+        text.contains("  Root:       YES\n"),
+        "the root run answers YES on the Root row:\n{text}"
+    );
+    assert!(
+        text.contains("a root shell — the desktop session belongs to the user"),
+        "the Wayland row names the distortion:\n{text}"
+    );
+    assert!(
+        text.contains("  ! running as root"),
+        "the Warnings block carries the distortion bullet:\n{text}"
+    );
+}
+
+#[test]
+fn the_tap_row_names_all_three_states_without_failing() {
+    // The tap's live state is informational by design: a fresh boot
+    // has no tap, and that is the lifecycle working, not a sickness.
+    for (state, needle) in [
+        (TapState::Complete, "attached (every pin present)"),
+        (
+            TapState::Partial,
+            "PARTIAL — some pins are missing (a crashed attach? `sudo zenictra attach` \
+             self-heals)",
+        ),
+        (
+            TapState::Absent,
+            "not attached — `sudo zenictra attach` plants it (once per boot)",
+        ),
+    ] {
+        let mut facts = healthy_facts();
+        facts.tap = state;
+        let (text, ok) = render_report(&facts);
+        assert!(
+            ok,
+            "the tap state never counts against the verdict:\n{text}"
+        );
+        assert!(
+            text.contains(needle),
+            "the tap row names the state:\n{text}"
+        );
+    }
+}
+
+#[test]
+fn the_plain_render_carries_no_ansi() {
+    // The render under a piped stdout is byte-exact plain text — zero
+    // escape bytes anywhere, the same degrade law every report rides.
+    let (text, _) = render_report(&refusing_facts());
+    assert!(
+        !text.contains('\x1b'),
+        "the plain render must carry zero escape bytes:\n{text}"
+    );
+}

@@ -66,6 +66,10 @@ pub(crate) const BRAND_OPEN: &str = "\x1b[1;38;2;168;85;247m";
 pub(crate) const GREY_OPEN: &str = "\x1b[38;2;139;139;139m";
 /// Status green `#50FA7B` — affirmative verdicts and runnable tips.
 pub(crate) const OK_OPEN: &str = "\x1b[38;2;80;250;123m";
+/// Status green `#50FA7B`, bold — the verdict TOKEN tier
+/// (night-cybergym-13, the sibling's ok_bold shape: the doctor's
+/// YES / SUPPORTED / FULL-LIFE class).
+pub(crate) const OK_BOLD_OPEN: &str = "\x1b[1;38;2;80;250;123m";
 /// Brand purple `#A855F7`, regular weight — the version-report header
 /// weight (the cosmostrix `version_report()` parity; the bold variant
 /// above stays the section-banner weight).
@@ -227,6 +231,50 @@ pub fn tip_line(text: &str) -> String {
         return text.to_string();
     }
     format!("{GREY_OPEN}{text}{RESET}")
+}
+
+/// The report row law (night-cybergym-13, the zyntralium family
+/// shape): a two-space indent, the label left-padded to eleven
+/// columns, one space, the value — `  Kernel:     5.10.134-...`.
+/// The doctor's every fact row renders through this one helper, so
+/// the geometry cannot drift per row, and the sibling's own
+/// `field()` renders the identical bytes.
+pub fn field(label: &str, value: &str) -> String {
+    format!("  {:<11} {}", label, value)
+}
+
+/// A verdict TOKEN in status green, bold (night-cybergym-13, the
+/// sibling's ok_bold shape): the doctor's YES / SUPPORTED /
+/// FULL-LIFE class. Tokens, never whole lines — the fact row's
+/// label and prose stay default, exactly the way the sibling
+/// tiers its categorical rows. Plain text when stdout cannot
+/// carry color.
+pub fn ok_bold(text: &str) -> String {
+    if !stdout_color_enabled() {
+        return text.to_string();
+    }
+    format!("{OK_BOLD_OPEN}{text}{RESET}")
+}
+
+/// A verdict TOKEN in error red, bold (night-cybergym-13, the
+/// sibling's error_bold shape): the doctor's NO / NOT SUPPORTED
+/// class. Plain text under a pipe or `NO_COLOR`.
+pub fn error_bold(text: &str) -> String {
+    if !stdout_color_enabled() {
+        return text.to_string();
+    }
+    format!("{ERROR_BOLD_OPEN}{text}{RESET}")
+}
+
+/// A verdict TOKEN in warning yellow, bold (night-cybergym-13, the
+/// sibling's warn_bold shape): the doctor's caution class (Root's
+/// NO, the Warnings header and bullets). Plain text under a pipe
+/// or `NO_COLOR`.
+pub fn warn_bold(text: &str) -> String {
+    if !stdout_color_enabled() {
+        return text.to_string();
+    }
+    format!("{WARN_BOLD_OPEN}{text}{RESET}")
 }
 
 /// Broken-pipe-safe stdout write + newline: a failed write is dropped,

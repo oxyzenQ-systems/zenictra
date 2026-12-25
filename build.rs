@@ -254,6 +254,27 @@ fn main() {
         println!("cargo:rustc-env=ZENICTRA_BUILD={label}");
     }
 
+    // night-cybergym-13 (the zyntralium doctor parity): the BUILD
+    // block's remaining facts — the rustc that compiled this binary,
+    // the cargo profile mode, and the real optimization level. All
+    // three are stamped from cargo's own environment (RUSTC, PROFILE,
+    // OPT_LEVEL) the same lane the sibling stamps them, so the
+    // doctor's Build rows are compile-time truth, never runtime
+    // guesses, and a RUSTFLAGS override shows up honestly in the
+    // opt-level row.
+    println!(
+        "cargo:rustc-env=ZENICTRA_RUSTC_VERSION={}",
+        stamp::rustc_version_report()
+    );
+    println!(
+        "cargo:rustc-env=ZENICTRA_PROFILE={}",
+        std::env::var("PROFILE").unwrap_or_else(|_| "unknown".to_string())
+    );
+    println!(
+        "cargo:rustc-env=ZENICTRA_OPT_LEVEL={}",
+        std::env::var("OPT_LEVEL").unwrap_or_else(|_| "?".to_string())
+    );
+
     // night-netrunner-Z1: the GPG commit-signature verdict over HEAD.
     // Stamped AFTER the commit-sha chain above — the signature verdict
     // is evidence ABOUT the commit that chain resolved, and the
@@ -318,6 +339,10 @@ fn stage_source_built(manifest_dir: &Path) {
         )
     });
     validate_and_stage(&data, manifest_dir);
+    // The lane marker (night-cybergym-13): this build baked the eBPF
+    // object from the nested source crate — the doctor's Build row
+    // names the lane the binary actually rode.
+    println!("cargo:rustc-env=ZENICTRA_EBPF_LANE=source-built");
 }
 
 /// The registry lane: stage the maintainer-built object from
@@ -412,6 +437,11 @@ fn stage_prebuilt(manifest_dir: &Path) {
         );
     }
     validate_and_stage(&data, manifest_dir);
+    // The lane marker (night-cybergym-13): this build staged the
+    // maintainer-built prebuilt object — the doctor's Build row names
+    // the lane the binary actually rode, the parity gate's pins
+    // having verified the bytes above.
+    println!("cargo:rustc-env=ZENICTRA_EBPF_LANE=prebuilt-staged");
 }
 
 /// The shared tail of both lanes: validate the object's ELF

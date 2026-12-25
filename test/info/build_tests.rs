@@ -117,3 +117,88 @@ fn vcs_commit_sig_rides_the_documented_grammar() {
         "documented stamp states only, got: {stamp}"
     );
 }
+
+/// The rustc stamp (night-cybergym-13, the sibling's doctor parity)
+/// is either the full "rustc <version> (<hash> <date>)" shape
+/// build.rs stamps from the compiler cargo drove, or the documented
+/// "unknown" fallback — never empty, never a foreign grammar, so
+/// the doctor's Rustc row stays machine-parseable.
+#[test]
+fn rustc_version_is_the_full_shape_or_unknown() {
+    let v = rustc_version();
+    if v == "unknown" {
+        return; // degraded path, documented
+    }
+    assert!(v.starts_with("rustc "), "the rustc shape: {v}");
+    assert!(
+        v.contains('(') && v.contains(')'),
+        "the (hash date) tail: {v}"
+    );
+    assert!(!v.contains('\n'), "one line: {v}");
+}
+
+/// The profile verdict (night-cybergym-13) states the release
+/// contract ONLY in a release build — a debug build must not claim
+/// "lto=fat" (the exact provenance lie the claims discipline
+/// forbids), and a release build must carry the full contract the
+/// [profile.release] section pins.
+#[test]
+fn profile_line_claims_the_release_contract_only_in_release() {
+    let line = profile_line();
+    match profile_mode() {
+        "release" => {
+            assert!(
+                line.starts_with("release, opt-level="),
+                "the mode leads: {line}"
+            );
+            assert!(
+                line.contains("lto=fat, codegen-units=1, panic=unwind, strip=yes"),
+                "the pinned contract rides the release verdict: {line}"
+            );
+        }
+        other => {
+            assert!(
+                line == format!(
+                    "{other}, opt-level={} (not the release contract)",
+                    opt_level()
+                ),
+                "the non-release verdict states its mode and opt-level without the contract: {line}"
+            );
+        }
+    }
+}
+
+/// The release-profile contract consts (night-cybergym-13) are read
+/// off Cargo.toml's pinned [profile.release] section and held here
+/// — if the manifest changes without this literal moving in the
+/// same commit, the doctor would report a stale contract.
+#[test]
+fn release_profile_consts_pin_the_manifest_contract() {
+    let manifest = std::fs::read_to_string("Cargo.toml")
+        .expect("Cargo.toml is the crate's own root — readable from the test cwd");
+    for pinned in [
+        "lto = \"fat\"",
+        "codegen-units = 1",
+        "panic = \"unwind\"",
+        "strip = true",
+    ] {
+        assert!(
+            manifest.contains(pinned),
+            "the doctor's RELEASE_PROFILE_CONTRACT must mirror [profile.release]: {pinned}"
+        );
+    }
+}
+
+/// The eBPF lane stamp (night-cybergym-13) answers one of the three
+/// documented states — "source-built" (every git checkout),
+/// "prebuilt-staged" (a registry extract), or the "unstamped"
+/// fallback for an out-of-tree compile — so the doctor's Build row
+/// names the lane the binary actually rode.
+#[test]
+fn ebpf_lane_answers_a_documented_state() {
+    let lane = ebpf_lane();
+    assert!(
+        ["source-built", "prebuilt-staged", "unstamped"].contains(&lane),
+        "documented lane states only, got: {lane}"
+    );
+}
