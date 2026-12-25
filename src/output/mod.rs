@@ -53,13 +53,13 @@
 use std::io::{IsTerminal, Write};
 
 /// Error red `#FF5A5A` — bold label prefix, red body.
-const ERROR_OPEN: &str = "\x1b[38;2;255;90;90m";
+pub(crate) const ERROR_OPEN: &str = "\x1b[38;2;255;90;90m";
 /// Error red, bold — the label token itself.
-const ERROR_BOLD_OPEN: &str = "\x1b[1;38;2;255;90;90m";
+pub(crate) const ERROR_BOLD_OPEN: &str = "\x1b[1;38;2;255;90;90m";
 /// Warning yellow `#FFEB3C` — bold label prefix, yellow body.
 const WARN_OPEN: &str = "\x1b[38;2;255;235;60m";
 /// Warning yellow, bold — the label token itself.
-const WARN_BOLD_OPEN: &str = "\x1b[1;38;2;255;235;60m";
+pub(crate) const WARN_BOLD_OPEN: &str = "\x1b[1;38;2;255;235;60m";
 /// Brand purple `#A855F7`, bold — section headers.
 pub(crate) const BRAND_OPEN: &str = "\x1b[1;38;2;168;85;247m";
 /// Calm grey `#8B8B8B` — the passive-suggestion tier.

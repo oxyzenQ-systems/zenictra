@@ -2182,8 +2182,18 @@ fn a_pressed_bubble_lifts_its_ink_and_the_release_lands_home() {
     // bubble's ink rides UP on the motion while the home box and
     // every other bubble stay put; the release lands home on the
     // next frame.
+    //
+    // The geometry must ride BOTH canvas lanes (the Miri round's
+    // lesson): the native 1280x720 and the interpreter's 160x90
+    // twin — the bubble plants at (20, 24), so the box (rows 24..72,
+    // columns 20..68), the scan window (rows 20..76, columns 20..68),
+    // and the crest ring's whole reach (rows 14..82, columns 10..78)
+    // all sit inside the 90-row canvas and clear of the console's
+    // reserved corner (columns 100..148 under Miri). The old (100,
+    // 100) placement was native-only and went out of bounds under
+    // the interpreter.
     let (mut pixels, w, h) = canvas();
-    let bubbles = [bubble(Key::Char('a'), 100, 100)];
+    let bubbles = [bubble(Key::Char('a'), 20, 24)];
     let s = style();
     let world = chrome(MenuState::Closed, console_home(w, s.size));
     render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &world, &s);
@@ -2191,8 +2201,8 @@ fn a_pressed_bubble_lifts_its_ink_and_the_release_lands_home() {
     // its reserved corner, the halo rides outside the box — neither
     // may answer the ink's own row).
     let mut top_unpressed = h;
-    for py in 96..152 {
-        for px in 100..148 {
+    for py in 20..76 {
+        for px in 20..68 {
             if pixels[(py * w + px) as usize] != 0xFF_00_00_00 {
                 top_unpressed = top_unpressed.min(py);
             }
@@ -2216,8 +2226,8 @@ fn a_pressed_bubble_lifts_its_ink_and_the_release_lands_home() {
         &s,
     );
     let mut top_pressed = h;
-    for py in 96..152 {
-        for px in 100..148 {
+    for py in 20..76 {
+        for px in 20..68 {
             if pressed_pixels[(py * w + px) as usize] != 0xFF_00_00_00 {
                 top_pressed = top_pressed.min(py);
             }

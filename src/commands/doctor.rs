@@ -39,7 +39,7 @@
 use crate::ebpf::floor::{self, FloorVerdict};
 use crate::ebpf::loader;
 use crate::ebpf::pin;
-use crate::output::{error_bold, fail_line, field, ok_bold, print_stdout_line, section, warn_bold};
+use crate::output::{field, print_stdout_line};
 
 /// The session-station verdict: what `on` asks of the desktop.
 #[derive(Debug, Clone)]
@@ -151,18 +151,35 @@ fn collect_facts() -> DoctorFacts {
     }
 }
 
-/// Render the whole report as a pure function of the facts: the
-/// banner, the BUILD block, the three stations' fact rows, the
-/// Warnings block, and the exit verdict's own tail line. Returns
-/// the text and the ok verdict (every station holds) — the
-/// dispatcher owns the exit code and the printing, the same seam
-/// the help reference rides.
-fn render_report(facts: &DoctorFacts) -> (String, bool) {
+/// Render the whole report as a pure function of the facts AND the
+/// color decision — the help reference's own law, learned the hard
+/// way by the Miri round (night-cybergym-13's continuation): a
+/// render that reads the runtime color gate itself is not pure, and
+/// under the interpreter the gate answers differently than the
+/// native test lane, so the byte pins broke. The render takes the
+/// decision as a parameter; the dispatcher owns the gate. Returns the
+/// text and the ok verdict (every station holds).
+fn render_report(facts: &DoctorFacts, color: bool) -> (String, bool) {
+    // One span painter per tier so a tier can never drift per line —
+    // the same law the help reference rides.
+    fn span(open: &str, text: &str, on: bool) -> String {
+        if on {
+            format!("{open}{text}{}", crate::output::RESET)
+        } else {
+            text.to_string()
+        }
+    }
+    let brand = |t: &str| span(crate::output::BRAND_OPEN, t, color);
+    let ok_bold = |t: &str| span(crate::output::OK_BOLD_OPEN, t, color);
+    let error_bold = |t: &str| span(crate::output::ERROR_BOLD_OPEN, t, color);
+    let warn_bold = |t: &str| span(crate::output::WARN_BOLD_OPEN, t, color);
+    let fail_line = |t: &str| span(crate::output::ERROR_OPEN, t, color);
+
     let mut out = String::new();
 
     // The banner law: the sibling's `· doctor` interpunct, one blank
     // line after it.
-    out.push_str(&section("zenictra diagnostics report · doctor"));
+    out.push_str(&brand("━━━ zenictra diagnostics report · doctor ━━━"));
     out.push('\n');
     out.push('\n');
 
@@ -396,7 +413,7 @@ fn render_report(facts: &DoctorFacts) -> (String, bool) {
 /// verdict holds; 1: at least one failed — see above for fixes).
 pub fn run() -> i32 {
     let facts = collect_facts();
-    let (text, ok) = render_report(&facts);
+    let (text, ok) = render_report(&facts, crate::output::stdout_color_enabled());
     for line in text.lines() {
         print_stdout_line(line);
     }

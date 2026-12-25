@@ -50,7 +50,7 @@ fn the_banner_carries_the_interpunct_and_opens_with_one_blank() {
     // The sibling's banner law: `· doctor` — the interpunct the
     // zyntralium doctor rides — then ONE blank line before the BUILD
     // block, never two.
-    let (text, _) = render_report(&healthy_facts());
+    let (text, _) = render_report(&healthy_facts(), false);
     let mut lines = text.lines();
     assert_eq!(
         lines.next(),
@@ -77,7 +77,7 @@ fn the_build_block_leads_with_the_flavor_and_the_seven_facts() {
     // the two-space/eleven-column field() law. The Signature and
     // Depth-matrix rows are NOT the doctor's: the version report
     // owns them there too.
-    let (text, _) = render_report(&healthy_facts());
+    let (text, _) = render_report(&healthy_facts(), false);
     for prefix in [
         "  Build:      ",
         "  Version:    v",
@@ -114,7 +114,7 @@ fn every_fact_row_rides_the_field_law() {
     // Wayland, uinput, Root, tap — renders through the one field()
     // helper, so the geometry cannot drift per row. The pad widths
     // below are the two-space indent + the eleven-column label.
-    let (text, _) = render_report(&healthy_facts());
+    let (text, _) = render_report(&healthy_facts(), false);
     for prefix in [
         "  Kernel:     ",
         "  Lockdown:   ",
@@ -137,12 +137,12 @@ fn the_categorical_verdicts_tier_their_token_never_the_line() {
     // The sibling's tier law: YES / NO ride the bold token tier; the
     // row's label and prose stay default. The plain render carries
     // the bare tokens with zero escape bytes.
-    let (text, _) = render_report(&healthy_facts());
+    let (text, _) = render_report(&healthy_facts(), false);
     assert!(
         text.contains("  BPF fs:     YES\n"),
         "the categorical YES rides the row:\n{text}"
     );
-    let (refused, _) = render_report(&refusing_facts());
+    let (refused, _) = render_report(&refusing_facts(), false);
     assert!(
         refused.contains("  BPF fs:     NO\n"),
         "the categorical NO rides the row:\n{text}"
@@ -155,7 +155,7 @@ fn the_categorical_verdicts_tier_their_token_never_the_line() {
 
 #[test]
 fn a_refusing_host_names_its_fixes_inline_in_the_warnings_block() {
-    let (text, ok) = render_report(&refusing_facts());
+    let (text, ok) = render_report(&refusing_facts(), false);
     assert!(!ok, "a refusing host fails the exit law");
     assert!(
         text.contains("Warnings:"),
@@ -184,7 +184,7 @@ fn a_refusing_host_names_its_fixes_inline_in_the_warnings_block() {
 
 #[test]
 fn a_healthy_host_never_raises_the_warnings_block() {
-    let (text, ok) = render_report(&healthy_facts());
+    let (text, ok) = render_report(&healthy_facts(), false);
     assert!(ok, "a healthy host passes the exit law");
     assert!(
         !text.contains("Warnings:"),
@@ -205,7 +205,7 @@ fn a_root_run_downgrades_the_session_station_to_cautions() {
     let mut facts = healthy_facts();
     facts.root = true;
     facts.tap = TapState::Absent;
-    let (text, ok) = render_report(&facts);
+    let (text, ok) = render_report(&facts, false);
     assert!(
         ok,
         "the root distortion is a caution, never a failure:\n{text}"
@@ -242,7 +242,7 @@ fn the_tap_row_names_all_three_states_without_failing() {
     ] {
         let mut facts = healthy_facts();
         facts.tap = state;
-        let (text, ok) = render_report(&facts);
+        let (text, ok) = render_report(&facts, false);
         assert!(
             ok,
             "the tap state never counts against the verdict:\n{text}"
@@ -258,7 +258,7 @@ fn the_tap_row_names_all_three_states_without_failing() {
 fn the_plain_render_carries_no_ansi() {
     // The render under a piped stdout is byte-exact plain text — zero
     // escape bytes anywhere, the same degrade law every report rides.
-    let (text, _) = render_report(&refusing_facts());
+    let (text, _) = render_report(&refusing_facts(), false);
     assert!(
         !text.contains('\x1b'),
         "the plain render must carry zero escape bytes:\n{text}"
