@@ -102,7 +102,8 @@ fn the_round_trip_carries_the_hash() {
         size_px: 32,
         opacity: 0.5,
         engine: AdcEngine::LowLatency,
-        opening: crate::settings::AdcOpening::ZenithBreath,
+        opening: crate::settings::AdcOpening::BlackholeBirth,
+        motion: crate::settings::AdcMotion::Comet,
         theme: crate::settings::AdcTheme::Mariana,
         color: crate::config::Rgb::parse("#00ff88").unwrap(),
         colors: vec![crate::config::Rgb::parse("#00ff88").unwrap()],
@@ -119,7 +120,8 @@ fn the_round_trip_carries_the_hash() {
             theme: Some(crate::settings::AdcTheme::Mariana),
             style: Some(crate::settings::AdcStyle::Cut),
             engine: Some(AdcEngine::LowLatency),
-            opening: Some(crate::settings::AdcOpening::ZenithBreath),
+            opening: Some(crate::settings::AdcOpening::BlackholeBirth),
+            motion: Some(crate::settings::AdcMotion::Comet),
         }],
         canvases: vec![crate::settings::DEFAULT_CANVAS, (2560, 1600)],
         canvas: (2560, 1600),
@@ -306,6 +308,7 @@ fn the_bands_refuse_outside_values() {
             style: None,
             engine: None,
             opening: None,
+            motion: None,
         })
         .collect();
     assert!(matches!(s.validate(), Err(SettingsError::Validate(_))));
@@ -777,46 +780,64 @@ fn a_legacy_sha512_seal_loads_then_reseals_as_sha256() {
 }
 
 #[test]
-fn the_opening_parses_all_five_and_refuses_the_unknown() {
-    // night-cybergym-11, the owner's ask: the opening cinematic is a
-    // closed set of five — the birth plus the four premium modes.
-    // The file spellings parse back; an unknown word refuses with
-    // the fix naming all five (never a silent default).
+fn the_opening_parses_both_doors_and_refuses_the_unknown() {
+    // night-cybergym-13, the owner's verdict: the four ambient modes
+    // are retired and the opening is a closed set of TWO — the brand
+    // flash plus the heritage birth. The file spellings parse back;
+    // an unknown word refuses with the fix naming both (never a
+    // silent default).
     use crate::settings::AdcOpening;
     for (text, want) in [
+        ("brand-flash", AdcOpening::BrandFlash),
         ("blackhole-birth", AdcOpening::BlackholeBirth),
-        ("event-horizon-hover", AdcOpening::EventHorizonHover),
-        ("accretion-trail", AdcOpening::AccretionTrail),
-        ("constellation-link", AdcOpening::ConstellationLink),
-        ("zenith-breath", AdcOpening::ZenithBreath),
     ] {
-        assert_eq!(AdcOpening::parse(text).expect("the five parse"), want);
+        assert_eq!(AdcOpening::parse(text).expect("the two parse"), want);
         assert_eq!(want.as_str(), text, "the spelling round-trips");
     }
     let refusal = AdcOpening::parse("big-bang").expect_err("the unknown refuses");
-    for word in [
-        "blackhole-birth",
-        "event-horizon-hover",
-        "accretion-trail",
-        "constellation-link",
-        "zenith-breath",
-    ] {
+    for word in ["brand-flash", "blackhole-birth"] {
         assert!(refusal.contains(word), "the fix names {word}: {refusal}");
     }
 }
 
 #[test]
-fn the_default_opening_is_the_event_horizon_hover() {
-    // The owner's law, verbatim intent: "by default zenictra pakai
-    // opening cinematic even-horizon hover" — a fresh install and a
-    // legacy file without the key both load the hover opening, and
-    // the writer carries it into the file.
-    use crate::settings::AdcOpening;
-    assert_eq!(Settings::default().opening, AdcOpening::EventHorizonHover);
-    // A legacy body (no opening key) seals and loads at the default.
+fn the_motion_parses_all_four_and_refuses_the_unknown() {
+    // night-cybergym-13: the bubble animation is a closed set of four
+    // — aurora-lift the default and the scarce one. The file spellings
+    // parse back; an unknown word refuses with the fix naming all four.
+    use crate::settings::AdcMotion;
+    for (text, want) in [
+        ("aurora-lift", AdcMotion::AuroraLift),
+        ("ripple", AdcMotion::Ripple),
+        ("pulse", AdcMotion::Pulse),
+        ("comet", AdcMotion::Comet),
+    ] {
+        assert_eq!(AdcMotion::parse(text).expect("the four parse"), want);
+        assert_eq!(want.as_str(), text, "the spelling round-trips");
+    }
+    let refusal = AdcMotion::parse("bounce").expect_err("the unknown refuses");
+    for word in ["aurora-lift", "ripple", "pulse", "comet"] {
+        assert!(refusal.contains(word), "the fix names {word}: {refusal}");
+    }
+}
+
+#[test]
+fn the_default_opening_is_the_brand_flash() {
+    // night-cybergym-13, the owner's new law: the masterclass brand
+    // flash is the default opening, and the bubble animation defaults
+    // to the scarce aurora-lift. A legacy file without the keys loads
+    // the defaults, and the writer carries them into the file.
+    use crate::settings::{AdcMotion, AdcOpening};
+    let defaults = Settings::default();
+    assert_eq!(defaults.opening, AdcOpening::BrandFlash);
+    assert_eq!(defaults.motion, AdcMotion::AuroraLift);
+    // A legacy body (no opening/motion keys) seals and loads at the
+    // defaults.
     let sealed = unified_toml(&Config::default_config(), &Settings::default());
     let (body, _) = sealed.rsplit_once("hash-sha256 = ").expect("the seal line");
-    let legacy_body = body.replace("opening = \"event-horizon-hover\"\n", "");
+    let legacy_body = body
+        .replace("opening = \"brand-flash\"\n", "")
+        .replace("motion = \"aurora-lift\"\n", "");
     assert!(
         !legacy_body.contains("opening"),
         "the fixture carries no opening key"
@@ -827,11 +848,16 @@ fn the_default_opening_is_the_event_horizon_hover() {
         hex32(&sha256(legacy_body.as_bytes()))
     );
     let parsed = Settings::parse(&text, Path::new("/tmp/zen.toml")).expect("the legacy body loads");
-    assert_eq!(parsed.opening, AdcOpening::EventHorizonHover);
-    // The writer names the opening in the sealed body.
+    assert_eq!(parsed.opening, AdcOpening::BrandFlash);
+    assert_eq!(parsed.motion, AdcMotion::AuroraLift);
+    // The writer names both lanes in the sealed body.
     assert!(
-        sealed.contains("opening = \"event-horizon-hover\"\n"),
+        sealed.contains("opening = \"brand-flash\"\n"),
         "the writer carries the opening"
+    );
+    assert!(
+        sealed.contains("motion = \"aurora-lift\"\n"),
+        "the writer carries the motion"
     );
 }
 
@@ -900,7 +926,8 @@ fn a_legacy_session_loads_with_its_look_lanes_as_none() {
     grown.sessions[0].theme = Some(crate::settings::AdcTheme::Mariana);
     grown.sessions[0].style = Some(crate::settings::AdcStyle::Orion);
     grown.sessions[0].engine = Some(AdcEngine::Balance);
-    grown.sessions[0].opening = Some(crate::settings::AdcOpening::ConstellationLink);
+    grown.sessions[0].opening = Some(crate::settings::AdcOpening::BrandFlash);
+    grown.sessions[0].motion = Some(crate::settings::AdcMotion::Ripple);
     let text = grown.to_toml();
     // The lanes ride the file in the session's own block (the
     // [zxq] body carries its own theme/style/engine/opening lines —

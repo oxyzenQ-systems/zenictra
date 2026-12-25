@@ -24,6 +24,53 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cybergym-13 (2026-12-25) — the measured precision, the brand flash, the bubble animation
+
+The owner's asks, translated: verify the precision for real (not a
+gimmick); harden the multitouch engine so a blank/no-touch state can
+never breed a ghost touch; delete the four opening animations except
+the black-hole birth and build ONE masterclass branding opening; give
+the bubbles and the buttons four synchronized animations, the default
+the scarce one, below canvas-screen-autodetect, applied realtime on
+the click. Landed as four lanes with their instruments:
+
+1. **The precision, re-measured live.** `cargo test --locked
+   the_engine_profiles -- --nocapture` on this sandbox: the raw wake
+   lands a median 55,592 ns late (p99 75,404, worst 82,832); every
+   engine profile lands ~140 ns (balance 139, adaptive 142,
+   low-latency 138) at its printed CPU price (68/149/548 µs per
+   wait). The ~400× tightening is the clock's own reading, not a
+   claim. Instrument: the pinned
+   `the_engine_profiles_buy_their_precision_measured` and the
+   end-to-end click battery in `scripts/proof/`.
+2. **The ghost-touch hardening.** The per-slot MASK book (not a
+   count) is the wire's truth; a ghost lift is a no-op, a re-press
+   never double-books, `lift_all` always sweeps. The new pin
+   `a_blank_screen_never_raises_btn_touch` walks the whole 50-key
+   domain — no blank press or ghost lift can leave BTN_TOUCH riding a
+   1. The engine was at peak; nothing was re-architected.
+3. **The brand flash.** The four ambient openings are deleted; the
+   opening is TWO doors — brand-flash (the default) and
+   blackhole-birth. `oxyzenQ-systems` at the canvas's center, only
+   the Q in #A855F7, up to the 112 px cap, a flash in (180 ms), a
+   hold (700 ms), a slow fade (2.2 s), then the bubbles. Instrument:
+   `the_brand_flash_flashes_holds_and_fades_slow_to_nothing`,
+   `the_brand_word_paints_the_lone_q_in_the_brand_purple_and_the_rest_white`,
+   `the_brand_word_caps_at_112_px_and_fits_a_narrow_output`.
+4. **The bubble animation.** One motion law for every pressed
+   bubble and every pressed window cell, on one clock, four doors
+   (aurora-lift the default and the scarce one, ripple, pulse,
+   comet), the sheet row below the canvas presets, a click applied
+   REALTIME (no reload) and saved with the sheet. Instrument:
+   `the_press_motions_stay_in_their_lanes`,
+   `a_pressed_bubble_lifts_its_ink_and_the_release_lands_home`,
+   `the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening`.
+
+The honest notes are in [the audit record](audit-night-cybergym-13.md):
+`ebpf-prebuilt/` is tracked and parity-gated; byte-for-byte parity
+with the zyntralium reference is not verifiable from a sandbox that
+cannot reach the private sibling, and no such claim is made.
+
 ### night-cybergym-12 (2026-12-25) — the touch lane, the honest ledger, the two on modes
 
 The owner's asks, translated: the four opening animations from the

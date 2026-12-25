@@ -60,6 +60,12 @@ sandbox — a quiet machine; see "on a loaded box" below):
 
 How to read it, honestly:
 
+- **The table was re-measured live at night-cybergym-13** (this
+  sandbox: Linux 5.10, CFS, a shared two-core runner): the floor
+  landed a median **55,592 ns** late (p99 75,404, worst 82,832) and
+  the three profiles 139 / 142 / 138 ns — the same law, re-proven on
+  a different machine. The precision is the clock's own reading, not
+  a claim.
 - **The spin works.** The raw scheduler wake lands a median 55 µs
   late; every profile lands ~150 ns late — the clock-read
   granularity itself. That is the ~365× tightening the engine buys,

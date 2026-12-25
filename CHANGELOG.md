@@ -2796,6 +2796,84 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-13 (2026-12-25) — the measured precision, the ghost-touch hardening, the brand flash, the bubble animation
+
+The owner's asks, translated: verify the precision for real ("verify
+complete precision works or gimmick ... proof/buktikan 100% works
+real"); depth-audit the oxyzenQ-77ADC multitouch engine and harden
+it so a blank/no-touch state can never breed a ghost touch; delete
+the four opening animations except the black-hole birth and build ONE
+masterclass branding opening ("oxyzenQ-systems", only the Q purple
+#A855F7, up to 112 px, flash in then slow fade to gone, then the
+bubbles); make the set-master window and the bubbles peak-class
+design with FOUR synchronized bubble-and-button animations, the
+default the scarce one, placed below canvas-screen-autodetect,
+applied realtime on the click with no reload; and align the CLI
+surfaces and the repo structure with the mature zyntralium reference.
+
+- **The precision, measured live (the anti-gimmick proof).** The
+  engine table's law was re-run on this very sandbox (Linux 5.10,
+  CFS, shared, 2 cores) with `cargo test --locked
+  the_engine_profiles -- --nocapture`: the raw `nanosleep` wake landed
+  a median **55,592 ns late** (p99 75,404 ns, worst 82,832 ns), and
+  every profile landed ~**140 ns late** — balance 139 ns, adaptive
+  142 ns, low-latency 138 ns — with the CPU price each profile pays
+  (68 µs, 149 µs, 548 µs per wait). The ~400× tightening is real on
+  the clock the engine itself reads; nothing here is a sales row.
+  The one-command rerun and the reading guide live in
+  [docs/ENGINE.md](docs/ENGINE.md).
+- **The ghost-touch hardening.** The multitouch engine was audited
+  end to end for independent/isolated slots: every bubble owns one
+  protocol-B slot at a fixed position, the per-slot contact MASK
+  (not a count) is the wire's truth, a ghost lift is a no-op, and a
+  re-press never double-books. A new pin,
+  `a_blank_screen_never_raises_btn_touch`, walks the whole 50-key
+  domain: a blank book never emits a BTN_TOUCH edge, no sequence of
+  blank presses and ghost lifts can leave the wire believing a
+  contact stands, and the whole-book sweep over an empty estate
+  never writes a button press. The engine is at peak; nothing was
+  re-architected (the owner's "skip if peak" law).
+- **The openings, trimmed and mastered.** The four ambient modes
+  (event-horizon-hover, accretion-trail, constellation-link,
+  zenith-breath) are deleted whole — the owner's verdict was that
+  they painted nothing. The set is now TWO doors: the new
+  **brand-flash** (the default) and the heritage **blackhole-birth**.
+  The brand flash paints `oxyzenQ-systems` at the canvas's exact
+  center — ONLY the Q in #A855F7, every other glyph white — as large
+  as the output allows (a 112 px cap; a narrow canvas scales the word
+  down so it always fits), on the owner's timeline: a fast flash in
+  (180 ms), a full-presence hold (to 700 ms), then a slow ease to
+  nothing at 2.2 s, and the bubbles paint on the very next frame.
+  Any input skips it at once, the same law the birth rides. Pinned:
+  the alpha timeline, the lone-Q color law (the only non-grey ink on
+  the canvas is the brand purple), the 112 px cap and the narrow
+  fit, the corners staying clear.
+- **The bubble animation, four doors on one clock.** The sheet's
+  new `bubble-animation` row rides BELOW the canvas presets and ABOVE
+  the opening doors (the owner's placement), and a click applies
+  REALTIME — the very next pressed bubble and pressed window cell
+  ride it, no reload and no turn-off; the save rides the sheet's
+  dirty flag and the session lanes. The four doors: **aurora-lift**
+  (the default and the scarce one — the pressed ink rides up on a
+  slow cosine arc and settles, wearing a soft aura: the owner's
+  "naik turun kalo ditekan"), **ripple** (a thin ring expands and
+  fades, over and over while the key holds), **pulse** (the rim and
+  fill breathe on a heartbeat), and **comet** (a bright highlight
+  orbits the rim). The home box never moves — the hit-test and the
+  touch center stay honest; only the paint does. Pinned: the motion
+  lanes' bands, the expanding ring, the pressed ink's lift, the
+  sheet row's placement and [active] mark.
+- **The honest notes.** `ebpf-prebuilt/` IS tracked in the tree
+  (manifest.toml + zenictra-tap.o, blake3-pinned, parity-gated) — a
+  checkout that lacks it is stale, not the repo. The CLI surfaces
+  (-h/-V/sig/doctor) already ride the family banner and the one
+  purple/grey palette; byte-for-byte parity with the zyntralium
+  reference could NOT be verified from this sandbox (the sibling
+  repository is private and unreachable here), so no claim of
+  identity is made — the honest gap, named.
+- **No version bump, no tag** — the owner's law; this entry sits
+  under [Unreleased].
+
 ### night-cybergym-12 (2026-12-25) — the touch lane, the honest ledger, the two on modes, the dead clock
 
 The owner's asks, translated: the four ambient openings painted

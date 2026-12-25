@@ -410,58 +410,53 @@ slot band — every fact the filesystem or the bound session actually
 holds, a missing entry never named. `-v` also opens the honest
 setting ledger: every change the set-master takes lands in the
 terminal old to new (the engine with both spin tails, the style,
-the theme, the opening, the size, the fade, the color, the canvas)
+the theme, the opening, the bubble animation, the size, the fade,
+the color, the canvas)
 — the owner's "the verbose lane is lying" answered, nothing hidden
 from the debugging depth.
 
-The welcome is the **opening cinematic** (night-cybergym-11, the
-owner's five doors): the world answers ONE animation identity the
-`[zxq]` sheet's `opening` key names, picked on the sheet's own row
-below the canvas presets — a click is the save (the ambient
-modes also go live on the spot; the reload stays the owner's own
-verb). The DEFAULT is **event-horizon-hover** (the owner's law:
-"by default zenictra pakai opening cinematic even-horizon hover")
-— the sparse deterministic dust field under the world, bending
-toward the ring the pointer approaches (gravitational lensing,
-at most 3 px) while the ring's rim reaches 1-2 px toward the
-pointer (the near side alone — the fill and the far side never
-move): gravity that reads, never a trap (the anti-tornado law
-— the mode is PAINT-ONLY, the input region and every hit-test
-riding the home geometry). The other doors: **blackhole-birth**
+The welcome is the **opening cinematic** (night-cybergym-13, the
+owner's verdict on the five doors: only the black-hole birth was
+real, the four ambient modes painted nothing): the world answers ONE
+animation identity the `[zxq]` sheet's `opening` key names, picked on
+the sheet's own row below the canvas presets — a click is the save
+(the reload stays the owner's own verb). The DEFAULT is the master
+class **brand-flash**: `oxyzenQ-systems` at the canvas's exact center,
+ONLY the `Q` in the brand purple #A855F7 and every other glyph white,
+as large as the output allows (a 112 px cap; a narrow canvas scales
+the word down so it always fits) — a fast flash in, a full-presence
+hold, then a slow fade to nothing, and the bubbles paint on the very
+next frame. The other door is **blackhole-birth**
 (night-cybergym-8, the heritage): a point appears at the canvas's
 center, grows, blinks three times, then collapses — the implosion-
 fade with the expanding shock ring, an ending never a destruction
-— and the bubbles emerge from the collapse's point, drifting each
-to its home with an eased, slow settle. The sequence is paint-only:
-the input region, the gate's touch centers, and every hit-test
-ride the home positions from the first frame, and any input (a
-click, a gate key, the edit gesture) skips the welcome at once —
-the birth is a greeting, never a wait the muscle memory pays for.
-**accretion-trail** — the thin theme-colored motes that follow the
-pointer, easing out over ~600 ms with a widening orbital drift,
-the premium cursor lane; **constellation-link** — the set-master
-window's own reveal: thin threads drawing themselves from the
-console [Q] to the frame's four corners with exponential easing,
-then dissolving into the grey rim, one bounded ~1 s sequence per
-window open; and **zenith-breath** — the idle breathing: every
-ring ±1 px sinusoidal with per-bubble phase (never synchronized,
-like living matter), ±2 percent brightness, input pausing the
-loop (the owner's skip law) until ~1.2 s of quiet returns. The
-pointer-driven modes live wherever Wayland delivers the pointer
-— the overlay's input estate (the rings, the console, and the
-whole output while a menu stands open), the Wayland law itself;
-the breathing needs no pointer at all. Since night-cybergym-12 the
-overlay answers **wl_touch natively** (the touchscreen's own lane,
-bound when the seat advertises it): the first finger on the
-overlay is adopted and drives the same press/release/motion law
-the mouse does, so the pointer-driven modes see a finger too, and
-the breath's wake clock rides its hold-off (the old clock slept
-through the quiet and the breath never began — the dead-clock fix
-the owner's "no effect at all" report
-flushed out). The landing banner is the
-OPENING's own words (the birth's historical line kept byte-
-identical, every ambient mode naming itself), all ending in
-"the world stands" — the batteries' stable marker.
+— and the bubbles emerge from the collapse's point, drifting each to
+its home with an eased, slow settle. Both sequences are paint-only:
+the input region, the gate's touch centers, and every hit-test ride
+the home positions from the first frame, and any input (a click, a
+gate key, the edit gesture) skips the welcome at once — the opening
+is a greeting, never a wait the muscle memory pays for. Since
+night-cybergym-12 the overlay answers **wl_touch natively** (the
+touchscreen's own lane, bound when the seat advertises it): the first
+finger on the overlay is adopted and drives the same press/release/
+motion law the mouse does. The landing banner is the OPENING's own
+words (the birth's historical line kept byte-identical, the brand
+flash naming itself), all ending in "the world stands" — the
+batteries' stable marker.
+
+**The bubble animation** (night-cybergym-13, the owner's ask: "4
+animasi untuk semua sinkron bubble dan button focus"): one motion law
+every pressed bubble AND every pressed window cell ride,
+synchronized on one clock, picked on the sheet's own row below the
+canvas presets — a click applies REALTIME (no reload, no turn-off;
+the save rides the sheet's dirty flag). Four doors: **aurora-lift**
+(the default — the scarce one: the pressed ink rides up on a slow
+cosine arc and settles, wearing a soft aura — the owner's "naik
+turun kalo ditekan"), **ripple** (a thin ring expands from the
+pressed bubble and fades, over and over while the key holds),
+**pulse** (the rim and fill breathe on a heartbeat), and **comet**
+(a bright highlight orbits the rim). The home box never moves — the
+hit-test and the touch center stay honest; only the paint does.
 
 Every text surface — the bubbles' letters, the set-master window,
 the entry strips, the [Q] console — rides **oxyzenQ-systems znQ**
@@ -690,10 +685,15 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   the OS's own condition, the coordinate limit is the kernel's, not
   zenictra's, and the preset table is curated by hand in the file
   while zenictra is off — a rare change needs no button), the
-  opening-cinematic row below the presets (night-cybergym-11, the
+  opening-cinematic row below the presets (night-cybergym-13, the
   owner's placement: "untuk opening-cinematic ini taruh dibawah
-  button canvas-screen-autodetect") — the five doors, the saved
-  one wearing `[active]`, a click the save,
+  button canvas-screen-autodetect") — the two doors (brand-flash the
+  default, blackhole-birth the heritage), the saved one wearing
+  `[active]`, a click the save — and, between them, the
+  bubble-animation row (night-cybergym-13: aurora-lift | ripple |
+  pulse | comet, aurora-lift the default and the scarce one, a click
+  applied REALTIME — the next pressed bubble and cell ride it, no
+  reload),
   `close` (the panel folds, the setup untouched), and
   `turn-off-zenictra` (the overlay leaves the desktop through the
   same clean teardown the compositor-gone path walks; the tap's
@@ -801,12 +801,14 @@ end wins the boot law over the config's legacy `[global]`
 gradient), the active color and at
 most ten saved color slots, the oxyzenQ-77ADC engine profile
 (adaptive / low-latency / balance), the opening cinematic
-(night-cybergym-11: blackhole-birth | event-horizon-hover |
-accretion-trail | constellation-link | zenith-breath — the hover
-the default), at most ten named edit
+(night-cybergym-13: brand-flash | blackhole-birth — the brand flash
+the default), the bubble animation (aurora-lift | ripple | pulse |
+comet — aurora-lift the default, applied realtime on the click), at
+most ten named edit
 sessions (a session's layout: at most 50 bubbles, the owner's
 50-key law — and its look lanes since night-cybergym-11: the
-theme, style, engine, and opening riding beside the layout), and
+theme, style, engine, opening, and bubble animation riding beside the
+layout), and
 the canvas presets (at most ten; the default
 1920x1200 plus the customs the owner adopts — the active one is
 the coordinate space the default layout generates for, so a fresh
@@ -821,7 +823,8 @@ click apart. night-cybergym-11 carries the look lanes with them,
 end to end (the owner's ask: "fungsi save/loads session itu punya
 ability advanced bisa save config theme, style, scheduler engine,
 opening theme, end to end"): a saved session cuts the live theme,
-style, engine, and opening beside its layout, and a load applies
+style, engine, opening, and bubble animation beside its layout,
+and a load applies
 them REALTIME — the same laws their own rows ride; a legacy
 session (saved before the lanes) loads with its Nones, keeping
 the live values, nothing forced. The typed-hex color strip is the same craft: the

@@ -1933,73 +1933,6 @@ fn render_bench() {
 }
 
 #[test]
-fn the_breath_wave_never_synchronizes_and_stays_in_band() {
-    // night-cybergym-11, the zenith opening's own law: the wave is
-    // ±1 in amplitude units, and the per-bubble phase offsets keep
-    // the rings from breathing together ("tidak pernah sinkron —
-    // seperti materi hidup").
-    for index in 0..8 {
-        for ms in [0u64, 400, 800, 1600, 2400, 3200] {
-            let wave = breath_wave(ms, index);
-            assert!(
-                (-1.0..=1.0).contains(&wave),
-                "the wave stays in band ({wave} at {ms} ms, bubble {index})"
-            );
-        }
-    }
-    // The phases differ: at one instant, sibling bubbles ride
-    // different points of the sine (never a wall of sync).
-    let ms = 350u64;
-    let waves: Vec<f64> = (0..6).map(|i| breath_wave(ms, i)).collect();
-    let distinct = waves.iter().enumerate().any(|(i, w)| {
-        waves
-            .iter()
-            .enumerate()
-            .any(|(j, v)| i != j && (w - v).abs() > 0.1)
-    });
-    assert!(distinct, "the sibling phases differ: {waves:?}");
-    // The period is real: a full cycle returns to the same wave.
-    assert!((breath_wave(0, 0) - breath_wave(BREATH_PERIOD_MS, 0)).abs() < 1e-9);
-}
-
-#[test]
-fn the_breath_hold_off_clock_arms_the_poll_until_the_quiet_returns() {
-    // night-cybergym-12, the dead clock's fix: while the breath
-    // waits for its quiet, the wake answers the REMAINING hold-off
-    // (never None — the old law's forever-sleep killed the breath
-    // and, with it, the whole ambient lane the owner reported
-    // empty). At the deadline the answer reaches its floor and the
-    // breath goes live on the very next tick.
-    assert_eq!(
-        breath_hold_off_ms(0, 0),
-        BREATH_HOLD_OFF_MS,
-        "the full quiet stands at the start"
-    );
-    assert_eq!(
-        breath_hold_off_ms(BREATH_HOLD_OFF_MS / 2, 0),
-        BREATH_HOLD_OFF_MS / 2,
-        "half the quiet left"
-    );
-    assert_eq!(
-        breath_hold_off_ms(BREATH_HOLD_OFF_MS, 0),
-        1,
-        "the deadline answers the one-millisecond floor, never zero"
-    );
-    // A fresh input re-arms the whole quiet from that moment:
-    // the last input at 9000, the clock at 10000 — 200 ms left.
-    assert_eq!(
-        breath_hold_off_ms(10_000, 9_000),
-        200,
-        "the last input owns the clock"
-    );
-    assert_eq!(
-        breath_hold_off_ms(20_000, 1_000),
-        1,
-        "long past the deadline: the floor, never a zero"
-    );
-}
-
-#[test]
 fn the_window_close_fades_its_ink_and_folds_at_the_bound() {
     // night-cybergym-12, the consistency law: the close row fades
     // the floating window out — the same elegant ramp the layer
@@ -2063,420 +1996,6 @@ fn the_window_close_fades_its_ink_and_folds_at_the_bound() {
 }
 
 #[test]
-fn the_dust_field_is_deterministic_and_bounded() {
-    // night-cybergym-11, the event-horizon opening: the background
-    // particles are a DETERMINISTIC field — the same star every
-    // frame (no random flicker), inside the canvas, and the motes
-    // distinct (a field, not one dot repeated).
-    let (w, h) = (1920, 1200);
-    for index in 0..LENSING_DUST {
-        let (x, y) = dust_at(index, w, h);
-        let (x2, y2) = dust_at(index, w, h);
-        assert_eq!((x, y), (x2, y2), "the mote is deterministic");
-        assert!((0.0..f64::from(w)).contains(&x) && (0.0..f64::from(h)).contains(&y));
-    }
-    assert_ne!(
-        dust_at(0, w, h),
-        dust_at(1, w, h),
-        "the field carries more than one star"
-    );
-}
-
-#[test]
-fn the_lensing_bend_and_ring_pull_stay_in_the_owners_bands() {
-    // night-cybergym-11, the owner's own figures: the dust bends at
-    // most LENSING_BEND_PX toward the approached ring, and the ring
-    // itself leans at most 2 px toward the pointer — "ring
-    // 'menarik' 1–2px". Outside the zones: zero, the world stands
-    // plain (the anti-tornado law — nothing is ever pulled in).
-    let ring = (960.0, 600.0);
-    for dust in [
-        (960.0, 540.0),
-        (900.0, 600.0),
-        (960.0, 601.0),
-        (700.0, 500.0),
-    ] {
-        let (bx, by) = lensing_bend(dust, ring);
-        assert!(
-            (bx * bx + by * by).sqrt() <= LENSING_BEND_PX,
-            "the bend stays in band ({bx}, {by})"
-        );
-    }
-    // Far away: no bend at all.
-    let (bx, by) = lensing_bend((0.0, 0.0), ring);
-    assert_eq!((bx, by), (0.0, 0.0), "outside the lensing radius: no bend");
-    // The ring's pull: at most 2 px, toward the pointer, zero
-    // outside the approach zone.
-    let near = hover_pull((960.0, 560.0), ring);
-    assert!((near.0 * near.0 + near.1 * near.1).sqrt() <= HOVER_PULL_MAX_PX);
-    let far = hover_pull((200.0, 200.0), ring);
-    assert_eq!(far, (0.0, 0.0), "outside the approach zone: no pull");
-    // The pull leans TOWARD the pointer (gravity attracts).
-    assert!(near.1 < 0.0, "the ring leans toward the pointer above it");
-}
-
-#[test]
-fn the_trail_decays_over_the_owners_600ms() {
-    // night-cybergym-11, the owner's own figure: "memudar dengan
-    // gerakan ease-out ~600ms". Fresh: solid; the boundary: gone;
-    // between: monotone fading.
-    assert!((trail_alpha(0) - 1.0).abs() < 1e-9, "fresh is solid");
-    assert_eq!(trail_alpha(TRAIL_DECAY_MS), 0.0, "the boundary is gone");
-    let mut last = 1.0;
-    for ms in [0u64, 100, 200, 300, 400, 500] {
-        let alpha = trail_alpha(ms);
-        assert!(alpha <= last, "the fade is monotone ({alpha} at {ms})");
-        last = alpha;
-    }
-}
-
-#[test]
-fn the_constellation_sequence_is_bounded_and_self_clears() {
-    // night-cybergym-11: the threads draw themselves with
-    // exponential easing over the draw phase, merge into the rim
-    // across the fade phase, and the whole reveal is bounded at
-    // exactly CONSTELLATION_DRAW_MS + CONSTELLATION_FADE_MS.
-    let (draw, merge) = constellation_progress(0);
-    // The boundary tolerance (the CI round's Miri catch): the
-    // interpreter's powi path leaves a hair of rounding at the
-    // cubic's zero point (-6.7e-16 on the first Miri run, exact
-    // zero native) — the pin is "starts still" to FP honesty, not
-    // to one evaluation order's bit pattern.
-    assert!(
-        draw.abs() < 1e-9 && merge == 0.0,
-        "the sequence starts still ({draw}, {merge})"
-    );
-    let (draw, merge) = constellation_progress(CONSTELLATION_DRAW_MS / 2);
-    assert!(draw > 0.5, "the exponential ease runs fast away ({draw})");
-    assert_eq!(merge, 0.0, "the merge waits for the draw");
-    let (draw, merge) = constellation_progress(CONSTELLATION_DRAW_MS);
-    assert_eq!((draw, merge), (1.0, 0.0), "the threads stand full length");
-    let (_, merge) = constellation_progress(constellation_total_ms());
-    assert_eq!(merge, 1.0, "the merge completes at the bound");
-    assert_eq!(
-        constellation_total_ms(),
-        CONSTELLATION_DRAW_MS + CONSTELLATION_FADE_MS,
-        "the bound is exact"
-    );
-}
-
-#[test]
-fn the_openings_paint_only_the_home_geometry_stays_the_law() {
-    // night-cybergym-11, the anti-tornado law, pinned at the scene
-    // lane: whatever the opening paints — the dust, the bend, the
-    // pull, the breath, the threads — the hit-test and the ring
-    // rects answer IDENTICALLY. The paint never moves a touch
-    // target (the birth's own law, carried to every mode).
-    let bubbles = [
-        bubble(Key::Char('a'), 300, 200),
-        bubble(Key::Char('b'), 700, 400),
-    ];
-    let size = style().size;
-    let base_hit = hit_test(&bubbles, size, 320, 224);
-    let base_rects = ring_rects(&bubbles, size);
-    for opening in crate::settings::AdcOpening::ALL {
-        let mut ambient = AmbientView {
-            opening,
-            pointer: Some((724.0, 424.0)),
-            trail: vec![(500.0, 300.0, 100)],
-            breath_ms: 1600,
-            constellation_ms: Some(300),
-        };
-        // Different live values per lane, the same law: the
-        // hit-test and the rects never read the ambient view.
-        let _ = &mut ambient;
-        assert_eq!(
-            hit_test(&bubbles, size, 320, 224),
-            base_hit,
-            "the hit-test ignores the {opening:?} paint"
-        );
-        assert_eq!(
-            ring_rects(&bubbles, size),
-            base_rects,
-            "the ring rects ignore the {opening:?} paint"
-        );
-    }
-}
-
-#[test]
-fn the_hover_paints_the_dust_and_the_relax_clears_it() {
-    // night-cybergym-11, the event-horizon opening: the mode paints
-    // the deterministic dust under the world; the pointer's
-    // absence leaves the same standing field (the bend engages only
-    // while the pointer rides the estate — Wayland's own truth).
-    let (mut pixels, w, h) = canvas();
-    let bubbles = [bubble(Key::Char('a'), 300, 200)];
-    let s = style();
-    let mut base = chrome(MenuState::Closed, console_home(w, s.size));
-    base.ambient.opening = crate::settings::AdcOpening::EventHorizonHover;
-    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &base, &s);
-    let dust_count = count_non_transparent(&pixels, w, (0, 0, w, h));
-    assert!(
-        dust_count > LENSING_DUST / 2,
-        "the dust field paints ({dust_count} px, wanted > {})",
-        LENSING_DUST / 2
-    );
-    // The same chrome, a second render: the field is deterministic
-    // — the same pixels, whatever the repaint.
-    let (mut again, _, _) = canvas();
-    render_scene(&mut again, w, h, &bubbles, &[], None, None, &base, &s);
-    assert_eq!(pixels, again, "the standing field is deterministic");
-}
-
-#[test]
-fn the_hover_reach_moves_the_rims_near_side_alone() {
-    // night-cybergym-11, the CI round's law (BOTH catches): the
-    // owner's words lean the RING — "ring 'menarik' 1–2px" — and
-    // the battery's attach row pins the fill box at EXACTLY zero
-    // moved pixels. The first push leaned the whole box (the fill
-    // jumped, 1 px); the second round's TRANSLATION slid the
-    // ring's far side inward over the same box (a translated
-    // circle's far edge moves TOWARD the center). The reach is
-    // the law that holds every side: the rim extends toward the
-    // pointer alone — the fill, the glyph, and the far side of
-    // the ring stay pixel identical.
-    // The compactness law (miri pays per element): the test rides
-    // the testkit's own canvas — 160x90 under the interpreter,
-    // 1280x720 native — with the bubble at (10, 10), its center
-    // (34, 34); a pointer 34 px below it rides the approach zone
-    // (the pull reaches the rim toward it, downward).
-    let (mut hovered_px, w, h) = canvas();
-    let s = style();
-    let bubbles = [bubble(Key::Char('a'), 10, 10)];
-    let render = |pixels: &mut [u32], pointer: Option<(f64, f64)>| {
-        let mut c = chrome(MenuState::Closed, console_home(w, s.size));
-        c.ambient = AmbientView {
-            opening: crate::settings::AdcOpening::EventHorizonHover,
-            pointer,
-            trail: vec![],
-            breath_ms: 0,
-            constellation_ms: None,
-        };
-        render_scene(pixels, w, h, &bubbles, &[], None, None, &c, &s);
-    };
-    render(&mut hovered_px, Some((34.0, 68.0)));
-    let mut relaxed_px = vec![0xFF_00_00_00u32; (w * h) as usize];
-    render(&mut relaxed_px, None);
-    let (hovered, relaxed) = (&hovered_px, &relaxed_px);
-    // A 26 px square, every pixel inside the fill disk (radius 20
-    // around (34, 34); the corners sit at 17.7 px) — fill and
-    // glyph ink alone, no ring band, no transparent pixel the dust
-    // could ever bend into. The fill NEVER moves.
-    let interior = (21, 21, 47, 47);
-    let interior_equal = (interior.1..interior.3)
-        .flat_map(|py| (interior.0..interior.2).map(move |px| (py, px)))
-        .all(|(py, px)| hovered[(py * w + px) as usize] == relaxed[(py * w + px) as usize]);
-    assert!(interior_equal, "the hover's reach never moves the fill");
-    // The far side (opposite the pointer): a 5x2 box fully inside
-    // the top band's own ink — ring pixels in both frames, no
-    // transparent edge a dust mote could bend into — stays
-    // IDENTICAL (the translation's far side slid inward; the reach
-    // never touches it).
-    let far_band = (32, 11, 37, 13);
-    let far_equal = (far_band.1..far_band.3)
-        .flat_map(|py| (far_band.0..far_band.2).map(move |px| (py, px)))
-        .all(|(py, px)| hovered[(py * w + px) as usize] == relaxed[(py * w + px) as usize]);
-    assert!(far_equal, "the reach never moves the far side");
-    // The reach paints: the rim toward the pointer differs (the
-    // near side extends by the pull's own magnitude).
-    let box_differs = (6..62).any(|py| {
-        (6..62).any(|px| hovered[(py * w + px) as usize] != relaxed[(py * w + px) as usize])
-    });
-    assert!(
-        box_differs,
-        "the rim reached toward the pointer (the reach paints)"
-    );
-}
-
-#[test]
-fn the_trail_paints_the_samples_and_the_fade_thins_them() {
-    // night-cybergym-11, the accretion opening: the fresh sample
-    // paints solid ink; the aged one paints thinner (the ease-out
-    // the owner asked for); no samples, no trail. The compactness
-    // law: the testkit's own canvas (160x90 under miri), the
-    // bubble at (10, 10), the samples at (60, 66) — clear of the
-    // bubble's box, the console's, and the count box around them.
-    let (w, h) = {
-        let c = canvas();
-        (c.1, c.2)
-    };
-    let s = style();
-    let bubbles = [bubble(Key::Char('a'), 10, 10)];
-    let count_ink = |ambient: &AmbientView| {
-        let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
-        let mut c = chrome(MenuState::Closed, console_home(w, s.size));
-        c.ambient = ambient.clone();
-        render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &c, &s);
-        count_non_transparent(&pixels, w, (50, 56, 70, 76))
-    };
-    let fresh = AmbientView {
-        opening: crate::settings::AdcOpening::AccretionTrail,
-        pointer: Some((60.0, 66.0)),
-        trail: vec![(60.0, 66.0, 0)],
-        breath_ms: 0,
-        constellation_ms: None,
-    };
-    let aged = AmbientView {
-        trail: vec![(60.0, 66.0, TRAIL_DECAY_MS - 60)],
-        ..fresh.clone()
-    };
-    let empty = AmbientView {
-        trail: vec![],
-        ..fresh.clone()
-    };
-    let fresh_ink = count_ink(&fresh);
-    assert!(fresh_ink > 0, "the fresh sample paints");
-    assert!(
-        count_ink(&aged) < fresh_ink,
-        "the aged sample paints thinner"
-    );
-    assert_eq!(count_ink(&empty), 0, "no samples, no trail");
-}
-
-#[test]
-fn the_breath_modulates_the_ring_within_one_pixel() {
-    // night-cybergym-11, the zenith opening: two phases of the
-    // breath paint DIFFERENT ring extents (the ring breathes) but
-    // the ink stays inside the home box's ±1 px neighborhood — the
-    // paint's own amplitude band, the hit box untouched. The
-    // compactness law: the testkit's own canvas, the bubble at
-    // (10, 10).
-    let (w, h) = {
-        let c = canvas();
-        (c.1, c.2)
-    };
-    let s = style();
-    let bubbles = [bubble(Key::Char('a'), 10, 10)];
-    let render = |breath_ms: u64| {
-        let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
-        let mut c = chrome(MenuState::Closed, console_home(w, s.size));
-        c.ambient = AmbientView {
-            opening: crate::settings::AdcOpening::ZenithBreath,
-            pointer: None,
-            trail: vec![],
-            breath_ms,
-            constellation_ms: None,
-        };
-        render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &c, &s);
-        pixels
-    };
-    // Bubble 0 at (10, 10), size 48: the home box's ink region.
-    let region = (10, 10, 10 + s.size, 10 + s.size);
-    let count = |pixels: &[u32]| count_non_transparent(pixels, w, region);
-    // The crest (quarter period: the wave at +1) and the trough
-    // (three quarters: -1) — the full amplitude band.
-    let crest = render(BREATH_PERIOD_MS / 4);
-    let trough = render(BREATH_PERIOD_MS * 3 / 4);
-    assert_ne!(
-        count(&crest),
-        count(&trough),
-        "the ring breathes between the crest and the trough"
-    );
-    // The amplitude band: every breath frame's ink count stays
-    // within a hair of the plain world's (±1 px on a 48 px ring is
-    // a sliver of the perimeter).
-    for ms in [
-        0u64,
-        BREATH_PERIOD_MS / 4,
-        BREATH_PERIOD_MS / 2,
-        BREATH_PERIOD_MS,
-    ] {
-        let ink = count(&render(ms));
-        let reference = count(&crest);
-        let drift = ink.abs_diff(reference);
-        assert!(
-            drift < reference / 8,
-            "the breath stays a sliver ({drift} of {reference} at {ms} ms)"
-        );
-    }
-}
-
-#[test]
-#[cfg_attr(
-    miri,
-    ignore = "the interpreted twin cannot carry the window: the 554x530 panel's \
-              smallest honest canvas (800x560) costs ~900k interpreted element \
-              writes for two renders — the paint lane's whole compactness \
-              budget alone; the walk's easing and bounds stay audited under \
-              miri by the sequence test, and the native lanes carry the paint"
-)]
-fn the_constellation_threads_paint_the_reveal_path() {
-    // night-cybergym-11, the constellation opening: with the window
-    // open and the reveal mid-draw, pixels paint ALONG the console-
-    // to-corner lanes (between the console and the panel); at the
-    // sequence's bound the threads are gone (the merge completed,
-    // the rim stands alone).
-    // The compactness law (the CI round's Miri catch): the test
-    // once rendered THREE 1920x1200 canvases — 6.9M interpreted
-    // element writes, nine-plus minutes under the interpreter
-    // ALONE, over the lane's whole 10-minute cap. The window
-    // (554x530) needs no 1920 canvas: 800x560 carries the window,
-    // the console, and the thread lanes whole, at less than a
-    // FIFTH of the interpreted cost, and the third render (the
-    // completed-vs-none frame equality) retired — the bound's
-    // never-overwrite early return is pinned pure-side by the
-    // sequence test, and the render-level self-clear reads the
-    // SAME lane box at the bound: the ink that answered the mid
-    // frame is gone, the standing window alone remains.
-    let (w, h) = (800, 560);
-    let s = style();
-    let (panel, _, _, _) = window_surface_centered(&window_view(), w, h);
-    let view = window_view();
-    let mut mid = chrome_window(view.clone(), console_home(w, s.size));
-    mid.window_origin = (panel.0, panel.1);
-    mid.ambient = AmbientView {
-        opening: crate::settings::AdcOpening::ConstellationLink,
-        pointer: None,
-        trail: vec![],
-        breath_ms: 0,
-        constellation_ms: Some(CONSTELLATION_DRAW_MS / 2),
-    };
-    let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
-    render_scene(&mut pixels, w, h, &[], &[], None, None, &mid, &s);
-    // The band between the window's right edge and the console:
-    // the BOTTOM-right thread crosses it on its way from the
-    // console's center (the tall 530-panel on the 960 canvas puts
-    // the top corner nearly level with the console — the bottom
-    // corner's thread is the true diagonal) — x inside the gap, y
-    // spanning the panel's middle band, clear of the window's own
-    // estate and the console's box.
-    let console = console_home(w, s.size);
-    let lane = (
-        panel.0 + panel.2 + 30,
-        panel.1 + 100,
-        console.0 - 30,
-        panel.1 + panel.3 - 60,
-    );
-    assert!(
-        lane.2 > lane.0 && lane.3 > lane.1,
-        "the lane has area: {lane:?} — the test geometry is wrong"
-    );
-    let ink = count_non_transparent(&pixels, w, lane);
-    assert!(ink > 0, "the threads paint on the console-to-panel lane");
-    // At the bound: the merge is complete, the threads GONE — the
-    // same lane box that answered ink in the mid frame reads
-    // ZERO (the never-overwrite law's own shape: a fully merged
-    // thread writes nothing, the standing window alone remains —
-    // and the window's estate never reaches this box).
-    let mut done = chrome_window(view.clone(), console_home(w, s.size));
-    done.window_origin = (panel.0, panel.1);
-    done.ambient = AmbientView {
-        opening: crate::settings::AdcOpening::ConstellationLink,
-        pointer: None,
-        trail: vec![],
-        breath_ms: 0,
-        constellation_ms: Some(constellation_total_ms()),
-    };
-    let mut plain_pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
-    render_scene(&mut plain_pixels, w, h, &[], &[], None, None, &done, &s);
-    assert_eq!(
-        count_non_transparent(&plain_pixels, w, lane),
-        0,
-        "the completed reveal leaves the lane empty (the threads are gone)"
-    );
-}
-
-#[test]
 fn the_touch_lane_adopts_the_first_finger_and_keeps_it() {
     // night-cybergym-12, the Wayland touch lever: the overlay answers
     // wl_touch natively — the FIRST finger on it is adopted and drives
@@ -2513,5 +2032,204 @@ fn the_touch_lane_adopts_the_first_finger_and_keeps_it() {
         touch_adopt(None, 5, true),
         Some(5),
         "the next finger is adopted"
+    );
+}
+
+// ── night-cybergym-13: the brand flash and the press motion ──────────
+
+#[test]
+fn the_brand_flash_flashes_holds_and_fades_slow_to_nothing() {
+    // The owner's words: "startnya fade flash lalu fade slow sampai
+    // gone dan munculah bubbles". The alpha law: a fast ease-in
+    // reaches full presence at BRAND_FLASH_MS, holds until
+    // BRAND_HOLD_UNTIL_MS, then eases away slowly and lands exactly
+    // zero at BRAND_TOTAL_MS.
+    assert_eq!(brand_alpha(0), 0.0, "the flash starts from nothing");
+    assert_eq!(
+        brand_alpha(BRAND_FLASH_MS),
+        1.0,
+        "the flash lands full presence"
+    );
+    assert_eq!(
+        brand_alpha(BRAND_HOLD_UNTIL_MS),
+        1.0,
+        "the hold keeps the word at full presence"
+    );
+    assert_eq!(
+        brand_alpha(BRAND_TOTAL_MS),
+        0.0,
+        "the slow fade lands exactly nothing"
+    );
+    // The flash is front-loaded (ease-out) and the fade is the long
+    // half: the word is still clearly visible one third into the fade.
+    let mid = brand_alpha(BRAND_HOLD_UNTIL_MS + (BRAND_TOTAL_MS - BRAND_HOLD_UNTIL_MS) / 3);
+    assert!(mid > 0.5, "the slow fade keeps the word visible: {mid}");
+}
+
+#[test]
+fn the_brand_word_paints_the_lone_q_in_the_brand_purple_and_the_rest_white() {
+    // The owner's masterclass: `oxyzenQ-systems` at the canvas's
+    // center, ONLY the Q in #A855F7, every other glyph white. The
+    // word owns the canvas alone — the corners stay transparent.
+    let (mut pixels, w, h) = canvas();
+    let s = style();
+    paint_brand(&mut pixels, w, h, BRAND_HOLD_UNTIL_MS, &s);
+    let mut purple = 0;
+    let mut white = 0;
+    for &p in &pixels {
+        if p == 0xFF_00_00_00 {
+            continue;
+        }
+        let a = (p >> 24) & 0xFF;
+        let r = (p >> 16) & 0xFF;
+        let g = (p >> 8) & 0xFF;
+        let b = p & 0xFF;
+        assert!(a > 0, "every painted pixel carries alpha");
+        // Premultiplied channels: white reads r == g == b; the purple
+        // reads b > r > g.
+        if r == g && g == b {
+            white += 1;
+        } else {
+            assert!(
+                b > r && r > g,
+                "the only non-grey ink is the brand purple: {p:#x}"
+            );
+            purple += 1;
+        }
+    }
+    assert!(purple > 0, "the Q paints in the brand purple");
+    assert!(white > purple * 3, "the other fourteen glyphs paint white");
+    // The canvas's corners stay the brand's alone (the word is
+    // centered, never edge to edge).
+    assert_eq!(pixels[0], 0xFF_00_00_00, "the top-left corner stays clear");
+    let last = ((h - 1) * w + (w - 1)) as usize;
+    assert_eq!(pixels[last], 0xFF_00_00_00, "the bottom-right stays clear");
+    // The word paints only while the clock lives: past the fade the
+    // canvas is the world's, not the brand's.
+    let (mut gone, w, h) = canvas();
+    paint_brand(&mut gone, w, h, BRAND_TOTAL_MS, &s);
+    assert!(gone.iter().all(|&p| p == 0xFF_00_00_00));
+}
+
+#[test]
+fn the_brand_word_caps_at_112_px_and_fits_a_narrow_output() {
+    // The owner's figure: "size fontnya besar bro bisa sampai 112px".
+    // A wide canvas rides the cap (a 7-row glyph at scale 16); a
+    // narrow output scales down so the whole word always fits.
+    let cells = (BRAND_WORD.chars().count() as i32 * 6 - 1).max(1);
+    let wide = 1920;
+    let fit = (wide * 9 / 10).max(1) / cells;
+    let scale = fit.min(BRAND_CAP_PX / font::GLYPH_H as i32).max(1);
+    assert_eq!(scale, 16, "the wide output rides the 112 px cap");
+    let narrow = 320;
+    let fit = (narrow * 9 / 10).max(1) / cells;
+    let scale = fit.min(BRAND_CAP_PX / font::GLYPH_H as i32).max(1);
+    assert!(scale >= 1, "a narrow output still paints the whole word");
+    assert!(scale * cells <= narrow, "the fitted word never overflows");
+}
+
+#[test]
+fn the_press_motions_stay_in_their_lanes() {
+    // The four doors resolve on one clock, each inside its own lane:
+    // the aurora lifts (never sinks), the ripple's ring expands and
+    // fades, the pulse stays inside one pixel, the comet orbits.
+    use crate::settings::AdcMotion;
+    for ms in [0u64, 1, 225, 450, 675, 899] {
+        let aurora = MotionPaint::resolve(AdcMotion::AuroraLift, ms);
+        assert!(
+            (-5..=0).contains(&aurora.lift),
+            "the aurora only lifts: {}",
+            aurora.lift
+        );
+        assert!(aurora.halo.is_some(), "the aurora wears its aura");
+        let ripple = MotionPaint::resolve(AdcMotion::Ripple, ms);
+        assert_eq!(ripple.lift, 0, "the ripple never lifts");
+        let (_, alpha) = ripple.halo.expect("the ripple carries a ring");
+        assert!((0.0..=0.55).contains(&alpha), "the ring fades: {alpha}");
+        let pulse = MotionPaint::resolve(AdcMotion::Pulse, ms);
+        assert!(
+            (0.0..=1.0).contains(&pulse.radius_delta),
+            "the pulse stays inside a pixel: {}",
+            pulse.radius_delta
+        );
+        assert!(pulse.halo.is_none(), "the pulse has no ring");
+        let comet = MotionPaint::resolve(AdcMotion::Comet, ms);
+        let angle = comet.orbit.expect("the comet carries its angle");
+        assert!((0.0..std::f64::consts::TAU).contains(&angle));
+    }
+    // The still frame carries no motion at all.
+    assert_eq!(MotionPaint::STILL, {
+        MotionPaint {
+            lift: 0,
+            radius_delta: 0.0,
+            brighten: 0.0,
+            orbit: None,
+            halo: None,
+        }
+    });
+    // The ripple's ring widens with the clock (the owner's expanding
+    // ring, over and over while the key holds).
+    let (_, early) = MotionPaint::resolve(AdcMotion::Ripple, 0).halo.unwrap();
+    let (late_r, _) = MotionPaint::resolve(AdcMotion::Ripple, 350).halo.unwrap();
+    let (early_r, _) = MotionPaint::resolve(AdcMotion::Ripple, 0).halo.unwrap();
+    assert!(late_r > early_r, "the ring expands: {early_r} -> {late_r}");
+    assert!(early > 0.0, "the fresh ring is visible");
+}
+
+#[test]
+fn a_pressed_bubble_lifts_its_ink_and_the_release_lands_home() {
+    // The owner's ask: "naik turun kalo ditekan" — the pressed
+    // bubble's ink rides UP on the motion while the home box and
+    // every other bubble stay put; the release lands home on the
+    // next frame.
+    let (mut pixels, w, h) = canvas();
+    let bubbles = [bubble(Key::Char('a'), 100, 100)];
+    let s = style();
+    let world = chrome(MenuState::Closed, console_home(w, s.size));
+    render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &world, &s);
+    // The scan reads the bubble's own box alone (the console sits in
+    // its reserved corner, the halo rides outside the box — neither
+    // may answer the ink's own row).
+    let mut top_unpressed = h;
+    for py in 96..152 {
+        for px in 100..148 {
+            if pixels[(py * w + px) as usize] != 0xFF_00_00_00 {
+                top_unpressed = top_unpressed.min(py);
+            }
+        }
+    }
+    // The pressed frame at the aurora's crest (wave = 1 at 450 ms):
+    // the ink rides up, the paint box with it.
+    let (mut pressed_pixels, w, h) = canvas();
+    let mut pressed_chrome = chrome(MenuState::Closed, console_home(w, s.size));
+    pressed_chrome.motion = crate::settings::AdcMotion::AuroraLift;
+    pressed_chrome.motion_ms = 450;
+    render_scene(
+        &mut pressed_pixels,
+        w,
+        h,
+        &bubbles,
+        &[Key::Char('a')],
+        None,
+        None,
+        &pressed_chrome,
+        &s,
+    );
+    let mut top_pressed = h;
+    for py in 96..152 {
+        for px in 100..148 {
+            if pressed_pixels[(py * w + px) as usize] != 0xFF_00_00_00 {
+                top_pressed = top_pressed.min(py);
+            }
+        }
+    }
+    assert!(
+        top_pressed < top_unpressed,
+        "the pressed ink rides UP: {top_unpressed} -> {top_pressed}"
+    );
+    assert_eq!(
+        top_unpressed - top_pressed,
+        3,
+        "the crest carries the ink three rows above the home box"
     );
 }

@@ -1389,6 +1389,13 @@ fn setting_changes(
             new.opening.as_str()
         ));
     }
+    if old.motion != new.motion {
+        out.push(format!(
+            "bubble animation {} -> {}",
+            old.motion.as_str(),
+            new.motion.as_str()
+        ));
+    }
     if old.size_px != new.size_px {
         out.push(format!("size {} px -> {} px", old.size_px, new.size_px));
     }

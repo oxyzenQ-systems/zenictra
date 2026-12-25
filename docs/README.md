@@ -65,16 +65,19 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
-  [audit-night-cybergym-11.md](audit-night-cybergym-11.md)
-  — the opening cinematic's five doors (event-horizon-hover the
-  default, the birth one among them, the landing banner the
-  opening's own words), the four premium paint-only ambient modes,
-  the theme-unified exit verbs (the red/yellow tone lane retired),
-  the opening's sheet row below the canvas presets, the session's
-  own look lanes (theme, style, engine, opening, end to end), and
-  the CI round's answer (the rim's reach toward the pointer, the
-  fill never moving; the cursor park carried to pr_window, the
-  storm pin's fourth cluster recentered). Before it:
+  [audit-night-cybergym-13.md](audit-night-cybergym-13.md)
+  — the precision re-measured live (the raw wake ~55 µs late, every
+  engine profile ~140 ns), the ghost-touch hardening pinned across
+  the 50-key domain, the four ambient openings deleted and the
+  masterclass brand-flash born (only the Q purple, up to 112 px,
+  flash then slow fade), the four synchronized bubble-and-button
+  animations below canvas-screen-autodetect (aurora-lift the scarce
+  default, applied realtime on the click), and the honest CLI/
+  structure notes (ebpf-prebuilt tracked; zyntralium parity not
+  verifiable from a sandbox without the private sibling). Before it:
+  [audit-night-cybergym-12.md](audit-night-cybergym-12.md)
+  — the touch lane, the close fade, the two on modes and the honest
+  ledger, the dead wake clock, the five-finger ceiling. Before it:
   [audit-night-cybergym-10.md](audit-night-cybergym-10.md)
   — the plain footer (the stale dash retired), the close gap, the
   region resync (the danger-critical cursor bug answered with the

@@ -1469,6 +1469,7 @@ fn the_commit_law_judges_the_owners_own_examples() {
             style: None,
             engine: None,
             opening: None,
+            motion: None,
         })
         .collect();
     match entry_commit(EntryKind::Name, "my cod setup", &[], &ten) {
@@ -1925,18 +1926,12 @@ fn the_opening_row_rides_below_the_canvas_presets() {
     // night-cybergym-11, the owner's ask: "untuk opening-cinematic
     // ini taruh dibawah button canvas-screen-autodetect" — the
     // opening's label row stands BELOW the canvas preset cells, the
-    // five doors carry their file spellings, the saved one wears
+    // two doors carry their file spellings, the saved one wears
     // [active], and every cell's click is the SetOpening door.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
-    // The five doors, in the owner's own listing order.
-    let doors = [
-        "blackhole-birth",
-        "event-horizon-hover [active]",
-        "accretion-trail",
-        "constellation-link",
-        "zenith-breath",
-    ];
+    // The two doors, in the sheet's own listing order.
+    let doors = ["brand-flash [active]", "blackhole-birth"];
     for word in doors {
         assert!(
             cells.iter().any(|c| c.word == word),
@@ -1963,7 +1958,7 @@ fn the_opening_row_rides_below_the_canvas_presets() {
         .expect("the canvas preset row rides the estate");
     let opening = cells
         .iter()
-        .position(|c| c.word == "event-horizon-hover [active]")
+        .position(|c| c.word == "brand-flash [active]")
         .expect("the opening row rides the estate");
     assert!(
         canvas < opening,
@@ -1975,19 +1970,77 @@ fn the_opening_row_rides_below_the_canvas_presets() {
     );
     // A different saved opening moves the [active] mark — the mark
     // follows the sheet's own value.
-    let mut zenith = window_view();
-    zenith.opening = crate::settings::AdcOpening::ZenithBreath;
-    let (_, _, zenith_cells, _) = window_surface_centered(&zenith, 1920, 1200);
+    let mut birth = window_view();
+    birth.opening = crate::settings::AdcOpening::BlackholeBirth;
+    let (_, _, birth_cells, _) = window_surface_centered(&birth, 1920, 1200);
     assert!(
-        zenith_cells
+        birth_cells
             .iter()
-            .any(|c| c.word == "zenith-breath [active]"),
+            .any(|c| c.word == "blackhole-birth [active]"),
         "the active mark follows the saved opening"
     );
     assert!(
-        !zenith_cells
-            .iter()
-            .any(|c| c.word == "event-horizon-hover [active]"),
+        !birth_cells.iter().any(|c| c.word == "brand-flash [active]"),
+        "the old mark left with the choice"
+    );
+}
+
+#[test]
+fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
+    // night-cybergym-13, the owner's ask: "untuk animation ini taruh
+    // dibawah button canvas-screen-autodetect" — the motion's label
+    // row stands BELOW the canvas preset cells and ABOVE the opening
+    // doors, the four doors carry their file spellings, the default
+    // wears [active], and every cell's click is the SetMotion door.
+    let view = window_view();
+    let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
+    for word in ["aurora-lift [active]", "ripple", "pulse", "comet"] {
+        assert!(
+            cells.iter().any(|c| c.word == word),
+            "the motion row carries `{word}`"
+        );
+    }
+    let canvas = cells
+        .iter()
+        .position(|c| c.word == "1920x1200 [active]")
+        .expect("the canvas preset row rides the estate");
+    let motion = cells
+        .iter()
+        .position(|c| c.word == "aurora-lift [active]")
+        .expect("the motion row rides the estate");
+    let opening = cells
+        .iter()
+        .position(|c| c.word == "brand-flash [active]")
+        .expect("the opening row rides the estate");
+    assert!(
+        canvas < motion && motion < opening,
+        "the motion row stands between the canvas presets and the opening"
+    );
+    assert!(
+        opening < cells.len() - SHEET_FOOTER_CELLS,
+        "the motion row stands above the pinned footer"
+    );
+    // Every door's click is the SetMotion action it spells.
+    for motion in crate::settings::AdcMotion::ALL {
+        assert!(
+            cells
+                .iter()
+                .any(|c| c.action == SheetAction::SetMotion(motion)),
+            "the `{}` door is clickable",
+            motion.as_str()
+        );
+    }
+    // A different saved motion moves the [active] mark — the mark
+    // follows the sheet's own value (the realtime law).
+    let mut saved = window_view();
+    saved.motion = crate::settings::AdcMotion::Ripple;
+    let (_, _, saved_cells, _) = window_surface_centered(&saved, 1920, 1200);
+    assert!(
+        saved_cells.iter().any(|c| c.word == "ripple [active]"),
+        "the active mark follows the saved motion"
+    );
+    assert!(
+        !saved_cells.iter().any(|c| c.word == "aurora-lift [active]"),
         "the old mark left with the choice"
     );
 }

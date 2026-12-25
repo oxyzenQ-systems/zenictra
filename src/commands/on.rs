@@ -289,6 +289,10 @@ pub fn run(verbose: bool) -> i32 {
             "zenictra: opening cinematic — {}",
             settings.opening.as_str()
         );
+        // The bubble animation's own fact (night-cybergym-13): the
+        // one motion every pressed bubble and cell rides — named
+        // beside the opening it shares the sheet with.
+        println!("zenictra: bubble animation — {}", settings.motion.as_str());
         println!(
             "zenictra: play mode is click-through except the rings and the set-master console"
         );

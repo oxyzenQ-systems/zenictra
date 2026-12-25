@@ -297,3 +297,59 @@ fn the_mask_book_covers_the_50_key_domain() {
     let (mask, last) = mask_lift(mask, crate::keys::DOMAIN_SIZE - 1).expect("the last lifts");
     assert_eq!((mask, last), (0, true));
 }
+
+// ── night-cybergym-13, the blank-touch hardening ────────────────────
+
+#[test]
+fn a_blank_screen_never_raises_btn_touch() {
+    // The owner's ask: "total hardening if blank no touch don't make
+    // ghost touch" — an EMPTY book never emits a button edge, and no
+    // sequence of ghost lifts or blank presses can leave the wire
+    // believing a contact stands. Every lane is checked over the
+    // whole 50-key domain.
+    let mut mask = 0u64;
+    for slot in 0..crate::keys::DOMAIN_SIZE {
+        // A ghost lift on a blank book is a no-op (no event frame at
+        // all — the wire never hears a release it never saw a press
+        // for).
+        assert_eq!(
+            mask_lift(mask, slot),
+            None,
+            "slot {slot}: a blank book has no contact to lift"
+        );
+        // A press on the blank book edges exactly once: the first
+        // touch flips BTN_TOUCH to 1, never before.
+        let (pressed, edge) = mask_press(mask, slot);
+        assert!(edge, "slot {slot}: the first press is the edge");
+        assert_eq!(pressed.count_ones(), 1, "one contact, one bit");
+        let (lifted, last) = mask_lift(pressed, slot).expect("the only contact lifts");
+        assert_eq!((lifted, last), (0, true), "the screen is blank again");
+        mask = lifted;
+        // A second lift of the same slot is the ghost no-op.
+        assert_eq!(
+            mask_lift(mask, slot),
+            None,
+            "slot {slot}: the release of a released contact is no-op"
+        );
+    }
+    // The whole book's blank sweep: lift_all over an empty estate
+    // writes NO button press — only the inactive markers and the
+    // final 0 (a 1 with zero contacts is the ghost class this lane
+    // retired).
+    let events = lift_all_events(4, false);
+    let tcv = |e: &[u8; 24]| {
+        (
+            u16::from_le_bytes([e[16], e[17]]),
+            u16::from_le_bytes([e[18], e[19]]),
+            i32::from_le_bytes([e[20], e[21], e[22], e[23]]),
+        )
+    };
+    assert!(
+        events.iter().all(|e| tcv(e) != (EV_KEY, BTN_TOUCH, 1)),
+        "the blank sweep never raises BTN_TOUCH"
+    );
+    assert!(btn_touch_on_down(0), "only a blank screen edges");
+    assert!(!btn_touch_on_down(1), "a live screen never re-edges");
+    assert!(btn_touch_on_lift(0), "the last lift clears");
+    assert!(!btn_touch_on_lift(1), "a remaining contact keeps it");
+}

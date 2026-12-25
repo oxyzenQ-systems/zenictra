@@ -274,7 +274,7 @@ fn the_setting_ledger_names_every_change_old_to_new() {
     let mut new = old.clone();
     new.engine = AdcEngine::LowLatency;
     new.style = AdcStyle::Cut;
-    new.opening = AdcOpening::ZenithBreath;
+    new.opening = AdcOpening::BlackholeBirth;
     new.size_px = 56;
     new.opacity = 0.9;
     let lines = setting_changes(&old, &new);
@@ -296,7 +296,7 @@ fn the_setting_ledger_names_every_change_old_to_new() {
     assert!(
         lines
             .iter()
-            .any(|l| l.contains("opening event-horizon-hover -> zenith-breath")),
+            .any(|l| l.contains("opening brand-flash -> blackhole-birth")),
         "the opening change is named: {lines:?}"
     );
     assert!(
