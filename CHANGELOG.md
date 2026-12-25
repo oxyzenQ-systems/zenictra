@@ -2796,6 +2796,80 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-12 (2026-12-25) — the touch lane, the honest ledger, the two on modes, the dead clock
+
+The owner's asks, verbatim: the four ambient openings painted
+nothing ("4 animasi opening dari cybergym-11 task nothing bro ngak
+ada apa apa efeknya sama sekali ... kecuali blackhole birth itu
+real"); the floating window's close was instant while turn-off
+faded ("kan ngak konsisten perlu di fix ini"); the verbose lane
+lied ("verbose bohong ngak honest, padahal gue ganti scheduler
+engine, dan beberapa key setting lainnya kok ngak terlihat di
+ledger verbose ... jadi sekarang gue mau pisahkan fungsi 'zenictra
+on' non debug clean mode vs 'zenictra on -v/--verbose' fully depth
+debug"); the Wayland ask ("memanfaatkan keterbatasan wayland agar
+zenictra maksimal dan sangat tajam ... selain untuk multitouch bro
+apelagi yang tajam dan langka"); and the five-finger measurement to
+document. The full record in
+[docs/audit-night-cybergym-12.md](docs/audit-night-cybergym-12.md).
+
+- **The dead wake clock — the zenith breath never breathed.**
+  `wake_ms` answered None while the breath waited for its 1.2 s of
+  post-input quiet, so the player's poll slept forever and the tick
+  that starts the breathing never ran. The wake now rides the
+  hold-off's own deadline (a 1 ms floor). The pure
+  `breath_hold_off_ms` law is pinned; the wave and its amplitude
+  band are untouched.
+- **The touch lane — the overlay answers wl_touch natively.** The
+  scene bound only `wl_pointer`, so the pointer-driven ambient
+  modes had no pointer to see on a touchscreen (and a touch-only
+  seat was inert). The seat's touch capability now binds `wl_touch`
+  under the same once-only law, and the FIRST finger on the
+  overlay is adopted — its Down the press, its Motion the follow,
+  its Up the release, Cancel a clean lift; secondary fingers never
+  steal the lane. The button, motion, and frame lanes moved into
+  three shared methods, so the mouse and the finger drive ONE
+  verdict. The pure `touch_adopt` law is pinned.
+- **The close fade — the consistency the owner called out.**
+  `close` folded the floating window instantly while turn-off
+  faded the layer out; the window now eases out over 180 ms as one
+  panel (rim, black scrim, every row's ink together) and folds the
+  menu at the bound. A closing panel is deaf mid-ramp. The pure
+  `window_fade_alpha` law and the paint ramp are pinned.
+- **The two on modes and the honest ledger.** Bare `zenictra on`
+  is the CLEAN lane (the brand, the scene, the bubbles, the
+  opening, the gate); `on -v/--verbose` is the DEPTH lane (every
+  build, kernel, Wayland fact — the socket, the negotiated
+  versions, the pinned tap, the sealed-config verdict, the virtual
+  touchscreen's declared slots). The depth lane also prints the
+  live setting ledger: every change the set-master takes, old to
+  new — the engine above all (both spin tails), the style, the
+  theme, the opening, the size, the fade, the color, the canvas.
+  The loaded-session banner names the session it loaded. The CLI
+  parse pins (both spellings, the non-global refusal) and the pure
+  `setting_changes` pin hold the law. The flag is the owner's
+  explicit ask — a sanctioned exception to the no-new-flags law.
+- **The Wayland lever inventory.** New doc
+  [docs/WAYLAND_LEVERS.md](docs/WAYLAND_LEVERS.md): the input
+  region's truth (the click-through foundation AND the passive
+  pointer sight's impossibility), the levers zenictra rides to the
+  limit (the region, the layer shell, wl_touch, the capability
+  negotiation, the software surface, the release-synced buffer, the
+  compositor's batch boundary, the scene's own clock), the levers
+  it deliberately refuses (presentation, dmabuf, cursor-shape,
+  fractional-scale, idle-notify, xdg-activation), and the next
+  sharp move — the tap's own pointer sight, deferred for the
+  owner's word.
+- **The five-finger ceiling, documented honestly.** The owner's
+  measurement (five held keys, a sixth press dead, the total
+  never passing five) is NOT zenictra's wire (the virtual
+  touchscreen declares 50 slots, `on -v` names the band), not the
+  kernel's MT core, not Wayland's `wl_touch` — the cap is the
+  panel's, the consumer's, or the keyboard's own rollover. The
+  one-command diagnosis (`evtest`, `libinput debug-events`) is in
+  the FAQ and the levers doc; the estate leaves the ceiling alone
+  as asked.
+
 ### night-cybergym-11 (2026-12-25) — the opening cinematic, the theme-unified verbs, the session's own look
 
 Five asks, one night — the exit verbs unified to the theme, the

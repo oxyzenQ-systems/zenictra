@@ -19,7 +19,9 @@ Attach once per boot, then play as your own user:
 ```bash
 sudo zenictra attach    # once per boot — the tap plants and hands over
 zenictra status         # read-only report
-zenictra on             # the bubble lives; observed letters render
+zenictra on             # the bubble lives; observed letters render (clean lane)
+zenictra on -v          # the depth lane: every build/kernel/Wayland fact
+                        # and the live setting ledger
 zenictra off            # the gate closes (idempotent)
 sudo zenictra detach    # once, when you are done for the session
 ```
@@ -86,6 +88,29 @@ keys; the two devices share one grant. Writing
 injector's own refusal). Verified by: the
 click battery, which reads the touchscreen's evdev node back
 (the tap, hold, and multitouch laws, byte for byte).
+
+### Why do I top out at five concurrent touches or keys?
+
+The owner's measurement (night-cybergym-12): five held keys, then a
+sixth press does nothing; release one, and the next press works —
+the total never passes five. The diagnosis, by elimination: it is
+NOT zenictra's wire — the virtual touchscreen declares the law's
+ceiling (50 slots, the band `on -v` names), the kernel's MT core
+carries whatever a device declares, and Wayland's `wl_touch` has no
+slot ceiling of its own. The cap is upstream and has exactly two
+(or three) candidates: the PANEL (a 5-point digitizer is the
+commonest touch hardware — `ABS_MT_SLOT` max 4, five physical
+fingers), the CONSUMER under the overlay (an app may handle five
+concurrent contacts and ignore the sixth), or — when the sixth
+press is a KEYBOARD key — the keyboard's own rollover (many boards
+register five concurrent keys and drop the sixth). One command
+names which: `sudo evtest /dev/input/eventX` on the panel (the
+ABS_MT_SLOT maximum), `sudo libinput debug-events` while holding
+five keys and pressing a sixth (a missing event is the keyboard).
+The full walk-through, with the 50-slot law's own history, is in
+[WAYLAND_LEVERS.md](WAYLAND_LEVERS.md) — the estate leaves the
+ceiling alone (five is the owner's own satisfied number) and
+documents it, exactly as asked.
 
 ### Why does KRunner appear when I press a bubble key?
 

@@ -24,6 +24,72 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cybergym-12 (2026-12-25) — the touch lane, the honest ledger, the two on modes
+
+The owner's asks: "4 animasi opening dari cybergym-11 task nothing
+bro ngak ada apa apa efeknya sama sekali" — the ambient openings
+paint nothing; "inconsistency efek pada floating window ketika
+close button dan turn-off-zenictra click ... perlu di fix";
+"verbose bohong ngak honest, padahal gue ganti scheduler engine
+... jadi sekarang gue mau pisahkan fungsi 'zenictra on' non debug
+clean mode vs 'zenictra on -v/--verbose' fully depth debug"; and
+the Wayland ask ("memanfaatkan keterbatasan wayland ... selain
+untuk multitouch bro apalagi yang tajim dan langka"), plus the
+five-finger measurement to document. Landed as four fixes with
+their pins:
+
+1. **The dead wake clock (the breath).** `wake_ms` answered None
+   while the zenith-breath opening waited for its 1.2 s of post-
+   input quiet, so the player's poll blocked FOREVER on the wake
+   pipe and the tick that starts the breathing never ran — the
+   world never breathed. The wake now answers the hold-off's own
+   remaining milliseconds (a 1 ms floor, never a spin).
+   Instrument: the pure `breath_hold_off_ms` pin (the full quiet,
+   the half, the floor, the re-arm) + the existing wave/amplitude
+   pins untouched.
+2. **The touch lane (the Wayland lever).** The overlay bound only
+   `wl_pointer`; a touchscreen's fingers reached it only through
+   compositor emulation, and a touch-only seat not at all — the
+   pointer-driven ambient modes had no pointer to see. The seat's
+   touch capability now binds `wl_touch` (the once-only law), and
+   the first finger on the overlay is ADOPTED: its Down the press
+   (the entry sample, then the button lane), its Motion the follow,
+   its Up the release, Cancel a clean lift. The button, motion, and
+   frame lanes moved into three shared methods — the mouse and the
+   touchscreen drive ONE verdict, never two drifting copies.
+   Instrument: the pure `touch_adopt` pin (the first finger adopted,
+   a second never stealing the lane, the lift freeing it) + the
+   existing paint pins (the dust, the trail, the breath).
+3. **The close fade (the consistency law).** `close` folded the
+   floating window instantly while `turn-off` faded the layer out —
+   the owner called the split inconsistent. The close now paints
+   the panel out over a 180 ms ease-out ramp (the whole panel —
+   rim, black scrim, every row's ink — easing out together) and
+   folds the menu at the bound, where the frame clears the press
+   and form state the action tail never saw; a closing panel is
+   deaf mid-ramp. Instrument: the pure `window_fade_alpha` pin (1.0
+   at the press, 0.0 at the bound, monotonic, ease-out) + the
+   paint pin (the scrim's alpha: full, partial, nothing).
+4. **The two on modes and the honest ledger.** Bare `on` is the
+   CLEAN lane (the brand, the scene, the bubbles, the opening, the
+   gate); `on -v/--verbose` is the DEPTH lane (every build, kernel,
+   Wayland fact — the socket, the negotiated versions, the pinned
+   tap, the sealed-config verdict, the virtual touchscreen's
+   declared slots — plus the live setting-change ledger: every
+   change the sheet takes printed old to new, the engine above all
+   with both spin tails). The flag rides the `on` verb alone (an
+   owner-sanctioned exception to the no-new-flags law — the
+   separation the owner asked for). The loaded-session banner names
+   the session it loaded. Instrument: the CLI parse pins (the short
+   and long spellings, the non-global refusal) + the pure
+   `setting_changes` diff pin (five fields named old to new, no
+   change no line).
+
+The Wayland lever inventory and the five-finger ceiling's honest
+diagnosis live in
+[WAYLAND_LEVERS.md](WAYLAND_LEVERS.md); the full record in
+[audit-night-cybergym-12.md](audit-night-cybergym-12.md).
+
 ### night-cybergym-2 (2026-12-23) — the engine, measured; the graph, policed on four axes
 
 The owner's ask: prove the three scheduler-engine profiles are
@@ -1249,10 +1315,18 @@ Full session record:
 
 ## Deferred (awaiting the owner's word — not yet approved)
 
-The vault is empty: every shaped move has now either landed with its
-instrument (Z1's A/B/C, Z2's D/E) or is refused for good below.
-A new deferred row only appears when the owner asks for a new depth
-the estate does not yet carry.
+- **The tap's own pointer sight** (night-cybergym-12, awaiting the
+  owner's word): Wayland cannot show a client the pointer outside
+  its input region — there is no passive pointer sight in the
+  protocol. The eBPF tap sits at `input_event()` and sees every
+  input event from every device; a pointer-sample lane in the tap
+  (a second ring record carrying absolute coordinates) would give
+  the pointer-driven ambient modes a whole-output sight with no
+  stolen clicks and no replay latency. Deferred because it widens
+  the tap's observation domain — a privacy-posture decision the
+  owner alone makes — and the modes it would sharpen are cosmetic.
+  The shape, if ever built: a separate ring buffer, paint-only
+  consumers, the same zero-drop ledger law every tap lane rides.
 
 ## Refused for good (the never-list — do not research here)
 

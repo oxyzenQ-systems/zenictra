@@ -350,7 +350,9 @@ The lifecycle, once per boot then per session:
     sudo zenictra attach    # load the tap, pin the control plane
     zenictra status         # read-only report
     zenictra doctor         # system health: build facts, kernel, session, tap
-    zenictra on             # the bubbles go live, the keys click
+    zenictra on             # the bubbles go live, the keys click (clean lane)
+    zenictra on -v          # the depth lane: every build/kernel/Wayland fact
+                            # and the live setting ledger
     zenictra off            # close the gate (idempotent)
     sudo zenictra detach    # remove every pin
 
@@ -394,14 +396,23 @@ the scene — every configured bubble on one click-through layer-shell
 surface, the purple gradient at the configured opacity — creates the
 virtual pointer and the virtual touchscreen (zenictra-v3S: one
 multitouch slot per bubble, the same `/dev/uinput` grant), opens the
-gate, and runs the player in the foreground. The banner speaks the
-run's identity facts one line each (night-cybergym-10, the owner's
-ask for cosmostrix-grade detail: the build's version, commit and
-built stamp, the target shape and the commit-signature verdict, the
-run's own UTC clock and pid, the Wayland socket and the negotiated
-compositor/layer-shell versions, and the eBPF tap's live pinned
-entries — every fact the filesystem or the bound session actually
-holds, a missing entry never named).
+gate, and runs the player in the foreground. Since night-cybergym-12
+the verb has TWO modes (the owner's ask: "pisahkan fungsi 'zenictra
+on' non debug clean mode vs 'zenictra on -v/--verbose' fully depth
+debug"): bare `on` is the CLEAN lane — the brand, the scene, the
+bubbles, the opening, the gate, nothing else — while `on -v` (or
+`--verbose`) is the DEPTH lane: the build's version, commit and built
+stamp, the target shape and the commit-signature verdict, the run's
+own UTC clock and pid, the Wayland socket and the negotiated
+compositor/layer-shell versions, the eBPF tap's live pinned entries,
+the sealed-config verdict, and the virtual touchscreen's declared
+slot band — every fact the filesystem or the bound session actually
+holds, a missing entry never named. `-v` also opens the honest
+setting ledger: every change the set-master takes lands in the
+terminal old to new (the engine with both spin tails, the style,
+the theme, the opening, the size, the fade, the color, the canvas)
+— the owner's "verbose bohong" answered, nothing hidden from the
+debugging depth.
 
 The welcome is the **opening cinematic** (night-cybergym-11, the
 owner's five doors): the world answers ONE animation identity the
@@ -439,7 +450,15 @@ loop (the owner's skip law) until ~1.2 s of quiet returns. The
 pointer-driven modes live wherever Wayland delivers the pointer
 — the overlay's input estate (the rings, the console, and the
 whole output while a menu stands open), the Wayland law itself;
-the breathing needs no pointer at all. The landing banner is the
+the breathing needs no pointer at all. Since night-cybergym-12 the
+overlay answers **wl_touch natively** (the touchscreen's own lane,
+bound when the seat advertises it): the first finger on the
+overlay is adopted and drives the same press/release/motion law
+the mouse does, so the pointer-driven modes see a finger too, and
+the breath's wake clock rides its hold-off (the old clock slept
+through the quiet and the breath never began — the dead-clock fix
+the owner's "ngak ada apa apa efeknya sama sekali" report
+flushed out). The landing banner is the
 OPENING's own words (the birth's historical line kept byte-
 identical, every ambient mode naming itself), all ending in
 "the world stands" — the batteries' stable marker.
@@ -538,7 +557,11 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   sinkron/inkonsistensi" — both exit verbs paint the THEME
   gradient like every other row, the tone lane deleted whole,
   only the edit form's refusal blink keeping its own red/yellow
-  pair, a field's verdict color, never a button style) — and the sections SCROLLING between them (the wheel, or a
+  pair, a field's verdict color, never a button style;
+  night-cybergym-12 gives `close` the same elegant 180 ms fade
+  turn-off rides — the owner called the instant-fold/elegant-fade
+  split inconsistent, and the window now eases out as one panel
+  before the menu folds) — and the sections SCROLLING between them (the wheel, or a
   press-drag on the panel's body — the touch-scroll law, the
   content clamped to its own height, every content change
   re-measured; night-cybergym-7 adds the owner's scroll
@@ -839,7 +862,12 @@ The boundary, stated once, without apology:
 - **A consumer may cap simultaneous touches.** The wire holds N
   slots; Waydroid's translation layer measured ~2 (the record:
   [docs/audit-night-cyberblade-2.md](docs/audit-night-cyberblade-2.md)).
-  Test the target's input path before relying on more.
+  Test the target's input path before relying on more. The owner's
+  own five-finger measurement (night-cybergym-12) is the same class:
+  the wire declares 50 slots and the kernel and Wayland add no cap,
+  so the ceiling is the panel's, the consumer's, or the keyboard's
+  own rollover — the one-command diagnosis is in the FAQ and in
+  [docs/WAYLAND_LEVERS.md](docs/WAYLAND_LEVERS.md).
 - **The letter is never consumed** (the tap is passive) — on KDE a
   focused desktop answers with KRunner; the FAQ names the shape
   before you aim bubbles at close buttons.
@@ -1052,6 +1080,9 @@ named there. The load-bearing ones:
   — the questions answered against the source, the words defined
 - [docs/PHILOSOPHY.md](docs/PHILOSOPHY.md) + [docs/RULES.md](docs/RULES.md)
   — the laws the estate builds against
+- [docs/WAYLAND_LEVERS.md](docs/WAYLAND_LEVERS.md) — the sharp
+  edges zenictra rides to the limit (the input region's truth,
+  wl_touch, the layer shell), the levers it refuses, the next move
 - [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) — release
   verification, command by command
 - [QA.md](QA.md) — the owner Q&A record
@@ -1059,7 +1090,7 @@ named there. The load-bearing ones:
 ## Test results
 
 No claims without proof, and the proof is CI's own verdict, every
-push: the stable gate (`build.sh check-all`), the unit suite (211
+push: the stable gate (`build.sh check-all`), the unit suite (371
 pins over the pure laws), the proof battery on the runner's real
 kernel (tap lifecycle, latency, pixel facts, the touch wire read
 back from evdev), the Kani whole-space model checks over the wire

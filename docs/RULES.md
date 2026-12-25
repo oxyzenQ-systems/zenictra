@@ -19,6 +19,9 @@ inventory — one law, one line, one gate.
 | The tap is passive: no device grab, no `/dev/input` access, no udev | The eBPF program never opens a device; the injection lane is ONE explicit virtual pointer (uinput, absolute axes + BTN_LEFT) |
 | Key PRESSES AND RELEASES only (A-Z; F1 left the domain with the terminal edit lane, night-masterclass-5); autorepeat dies in-kernel; no key text ever persisted | The in-kernel filter (`src/ebpf/filter.rs`, the M2 value law) + the ring record shape; zero storage code exists |
 | The config file (`~/.config/zenictra/zenictra.toml`) is the ONLY runtime state | Nothing else writes to disk — `src/config/mod.rs` is the only writer, and the drag-save regenerates it |
+| The overlay answers `wl_touch` natively: the first finger drives the same press/release/motion law the pointer does, secondary fingers never steal the lane | The shared `pointer_button`/`pointer_motion`/`pointer_frame` methods (one verdict, two input surfaces) + the pure `touch_adopt` pin |
+| Every animation clock rides the player's own poll — no animation depends on the compositor speaking, and every lane's wake answers its own deadline (the breath's hold-off included, the dead-clock fix) | `Scene::wake_ms` + the `breath_hold_off_ms` and `window_fade_alpha` pins |
+| `zenictra on` is the clean lane; `on -v/--verbose` is the depth lane with the live setting ledger (the owner's sanctioned exception to the no-new-flags law) | The CLI parse pins (both spellings, the non-global refusal) + the `setting_changes` diff pin |
 | Lockdown, BTF, bpffs refusals are classified and named | `AttachError` — every refusal names the cause and the fix |
 
 ## The estate laws

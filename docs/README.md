@@ -22,6 +22,11 @@ index is the map, the files are the territory.
 - [EBPF_ONLY_VS_DAEMON.md](EBPF_ONLY_VS_DAEMON.md) — the honest cost
   accounting of the eBPF-only architecture: the wins with their
   verifying instruments, the costs with their remainders.
+- [WAYLAND_LEVERS.md](WAYLAND_LEVERS.md) — the sharp edges zenictra
+  rides to the limit (the input region's truth, wl_touch, the layer
+  shell, the release-synced buffer), the levers it deliberately does
+  not pull, the next sharp move, and the five-finger ceiling's
+  honest diagnosis.
 - [MASTER-ASSET-GOVERNANCE.md](MASTER-ASSET-GOVERNANCE.md) — the
   visual identity's permanent standard: one approved master, frozen
   for the project's lifetime, with the provenance record
