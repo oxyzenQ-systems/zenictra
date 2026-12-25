@@ -2475,3 +2475,43 @@ fn the_constellation_threads_paint_the_reveal_path() {
         "the completed reveal leaves the lane empty (the threads are gone)"
     );
 }
+
+#[test]
+fn the_touch_lane_adopts_the_first_finger_and_keeps_it() {
+    // night-cybergym-12, the Wayland touch lever: the overlay answers
+    // wl_touch natively — the FIRST finger on it is adopted and drives
+    // the press/release/motion lanes the mouse drives; a second finger
+    // while the first stands never steals the lane (one overlay, one
+    // live pointer); the adopted finger's lift frees it.
+    assert_eq!(
+        touch_adopt(None, 7, true),
+        Some(7),
+        "the first finger is adopted"
+    );
+    assert_eq!(
+        touch_adopt(Some(3), 9, true),
+        Some(3),
+        "a second finger never steals the lane"
+    );
+    assert_eq!(
+        touch_adopt(Some(3), 3, false),
+        None,
+        "the adopted finger's lift frees the lane"
+    );
+    assert_eq!(
+        touch_adopt(Some(3), 9, false),
+        Some(3),
+        "a secondary finger's lift changes nothing"
+    );
+    assert_eq!(
+        touch_adopt(None, 5, false),
+        None,
+        "no ghost on an orphan lift"
+    );
+    // A new finger after the lift is adopted again (the lane is live).
+    assert_eq!(
+        touch_adopt(None, 5, true),
+        Some(5),
+        "the next finger is adopted"
+    );
+}
