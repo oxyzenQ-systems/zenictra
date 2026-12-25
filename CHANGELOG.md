@@ -2850,6 +2850,12 @@ new name, and the full-tree sweep for the retired brands.
   marker stays the toggle's last bytes, its newline within the
   16-char tail).
 
+- **The audit doc.** `docs/audit-night-cafe.md` carries the whole
+  round: the precision verdict (honest, measured, at peak - skipped
+  per the owner's own rule), the byte comparison against the built
+  zyntralium reference, the tree contracts and their honest skips,
+  and the verbose discipline.
+
 ### night-cybergym-18 (2026-12-25) — the compositor's order
 
 The owner's report, latest commit (`f4f57b0`): after a click on a
