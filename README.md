@@ -468,10 +468,13 @@ honest; only the paint does.
 ask: the game keys "kotor banget" the terminal that runs the
 player): while the player owns the foreground, its terminal rides a
 guarded raw profile for the session — the kernel stops echoing
-typed keys and stops line-editing them, a drain thread swallows
-every byte, and **Ctrl+C is the one live key** (raw mode's `ISIG`
-off means 0x03 arrives as data; the guard forwards it as the real
-SIGINT the wake lane answers, and the exit resync runs the same as
+typed keys and stops line-editing them, the player's own poll loop
+drains the bytes (no thread, zero new syscalls — the allowlist
+battery caught the first shape's clone/prctl and the on verb's
+syscall set stays the closed set it was), and **Ctrl+C is the one
+live key** (raw mode's `ISIG` off means 0x03 arrives as data; the
+drain forwards it through the wake pipe as the SIGINT byte the
+termination family answers, and the exit resync runs the same as
 ever). A piped stdin (the proof batteries, the CI runners) is a
 no-op lane; the terminal is restored byte-exactly on every exit
 path. The game keys themselves keep driving the bubbles through

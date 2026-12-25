@@ -2826,15 +2826,24 @@ yang bisa input lainnya ngak bisa") — plus the standing asks
   keys (a s d w q r) echoed back as words into the terminal running
   `zenictra on`. The guard: a TTY stdin goes raw for the session
   (ECHO/ICANON/ISIG off — the kernel stops echoing and
-  line-editing), a drain thread swallows every byte, and Ctrl+C —
-  the ONE live key — arrives as the raw 0x03 and forwards as the
-  real SIGINT the wake lane answers (the exit resync unchanged). A
-  non-TTY stdin (the proof batteries, CI) is a no-op so the
-  letter-echo instruments keep their lane; the drop restores the
-  terminal byte-exactly on every exit path. Four unit pins hold the
-  decision; scripts/proof/pr_terminal.py holds the termios law live
-  on a pty (3 rows pass: no echo with the flags, 0x03 is data with
-  -isig, echo returns after restore).
+  line-editing), the PLAYER'S OWN POLL LOOP drains the bytes (no
+  thread, zero new syscalls), and Ctrl+C — the ONE live key —
+  arrives as the raw 0x03 and forwards through the wake pipe as the
+  SIGINT byte the termination family answers (the exit resync
+  unchanged). A non-TTY stdin (the proof batteries, CI) is a no-op
+  so the letter-echo instruments keep their lane; the drop
+  restores the terminal byte-exactly on every exit path. Five unit
+  pins hold the decision and the chunk law; scripts/proof/
+  pr_terminal.py holds the termios law live on a pty (3 rows pass:
+  no echo with the flags, 0x03 is data with -isig, echo returns
+  after restore).
+- **The allowlist catch (the battery earned its keep).** The first
+  shape spawned a drain THREAD — and the supermassive allowlist
+  battery failed the push the moment it landed: `clone` and
+  `prctl` rode the `on` verb's syscall set, names its closed set
+  never carried ("the LTS drift signal, caught the push it
+  landed"). The threadless rework above is the fix; the `on`
+  verb's syscall vocabulary stays exactly what it was.
 - **The standing asks, re-verified (the honest notes).** The
   multitouch lane is at peak (the v3S independent slots, the mask
   book, the blank-screen pins — nothing re-architected, the owner's

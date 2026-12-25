@@ -13,20 +13,29 @@
 //! words into the terminal that runs zenictra — the "dirty" screen
 //! full of stray letters. The guard closes that lane:
 //!
-//! - When stdin is a TTY, the terminal is switched to RAW MODE for
-//!   the session: the kernel stops echoing typed keys and stops
-//!   line-editing them (`ECHO`/`ICANON` off, `ISIG` off with it) —
+//! - When stdin is a TTY, the terminal is switched to a guarded raw
+//!   profile for the session: the kernel stops echoing typed keys
+//!   and stops line-editing them (`ECHO`/`ICANON`/`ISIG` off) —
 //!   the terminal stays clean and the keys keep driving the bubbles
 //!   through the eBPF tap exactly as before (the tap reads the
 //!   kernel's own event stream, not this terminal's).
-//! - A small drain thread swallows every byte that arrives on
-//!   stdin — no key queues up, nothing is ever delivered to a
-//!   reader.
+//! - **No thread, no new syscall.** The drain is the PLAYER'S OWN
+//!   poll loop: stdin joins the polled fd set (the loop already
+//!   polls with `poll(2)`, `read(2)` already rides the allowlist),
+//!   and every byte the terminal delivers is drained and eaten
+//!   there — the allowlist battery (night-frontier-Z4) caught the
+//!   first shape's `clone`/`prctl`: a spawned drain thread was a
+//!   syscall the `on` verb's closed set never carried, and the
+//!   closed set is the LTS drift signal, not a formality. The
+//!   threadless shape keeps the verb's syscall set exactly what it
+//!   was.
 //! - **Ctrl+C stays the one live key.** With `ISIG` off, Ctrl+C no
-//!   longer raises SIGINT itself — it arrives as the byte `0x03` on
-//!   stdin — so the drain thread forwards it as a real SIGINT to
-//!   the player's own process (the wake lane's termination family
-//!   answers it, and the exit resync runs the same as ever).
+//!   longer raises SIGINT itself — it arrives as the byte `0x03`
+//!   on stdin — so the drain forwards it as the SIGINT byte into
+//!   the player's own WAKE PIPE (the self-pipe lane the signal
+//!   handler already writes; `write(2)` rides the allowlist), and
+//!   the poll loop's termination verdict answers it exactly as it
+//!   answers the kernel's own SIGINT.
 //! - When stdin is NOT a TTY (a piped or redirected stdin — the
 //!   proof batteries and CI runners), the guard is a NO-OP: the
 //!   letter-echo instruments read the player's stdout lane and the
@@ -41,7 +50,8 @@
 use std::os::fd::AsRawFd as _;
 
 /// The Ctrl+C byte in raw mode (`^C` with `ISIG` off is just a
-/// byte on the wire) — the one byte the drain forwards as SIGINT.
+/// byte on the wire) — the one byte the drain forwards as the SIGINT
+/// wake byte.
 pub const CTRL_C: u8 = 0x03;
 
 /// Whether the guard would engage for this stdin (a TTY check,
@@ -61,26 +71,29 @@ pub fn guard_engages(stdin_tty: bool) -> bool {
     stdin_tty
 }
 
+/// The bytes the drain reads off stdin when it POLLS ready: a
+/// fixed small buffer — a burst of typing never fragments the
+/// read loop (the bytes are swallowed whole).
+pub const DRAIN_READ_LEN: usize = 64;
+
 /// The foreground terminal guard: owns the raw-mode session.
 ///
 /// Created through [`TerminalGuard::engage`] (a no-op `None` when
 /// stdin is not a TTY); the DROP restores the terminal's original
 /// termios — the one shape that can never leave the owner's
-/// terminal raw behind.
+/// terminal raw behind. The DRAIN itself lives in the player's
+/// poll loop: [`drain_bytes`] is the one reader, called when the
+/// loop's stdin fd polls ready.
 pub struct TerminalGuard {
     /// The termios the terminal carried BEFORE the raw switch —
     /// the bytes the drop restores.
     original: libc::termios,
-    /// The drain thread's handle — joined on drop (the reader
-    /// exits when the process' stdin closes or the read refuses).
-    drain: Option<std::thread::JoinHandle<()>>,
 }
 
 impl TerminalGuard {
     /// Engage the guard when stdin is a TTY: switch the terminal to
-    /// the guarded raw profile and start the drain. Any refusal
-    /// (tcgetattr/tcsetattr, a read error) answers `None` — the
-    /// player runs unguarded, never down.
+    /// the guarded raw profile. Any refusal (tcgetattr/tcsetattr)
+    /// answers `None` — the player runs unguarded, never down.
     pub fn engage() -> Option<Self> {
         if !guard_engages(stdin_is_tty()) {
             return None;
@@ -103,73 +116,65 @@ impl TerminalGuard {
             if libc::tcsetattr(std::io::stdin().as_raw_fd(), libc::TCSANOW, &guarded) != 0 {
                 return None;
             }
-            let drain = std::thread::Builder::new()
-                .name("terminal-drain".into())
-                .spawn(Self::drain_loop)
-                .ok();
-            Some(Self { original, drain })
+            Some(Self { original })
         }
     }
 
-    /// The drain loop: read stdin forever, byte by byte, forwarding
-    /// ONLY the Ctrl+C byte as a SIGINT to this process and eating
-    /// every other byte. The read blocks — the thread sleeps in the
-    /// kernel, zero CPU, and exits when stdin closes (a read of 0)
-    /// or refuses (an error — the reader died).
-    fn drain_loop() {
-        let mut byte = [0u8; 1];
-        loop {
-            // SAFETY: a plain read(2) on the process' own stdin —
-            // the one reader the guard owns.
-            let n = unsafe {
-                libc::read(
-                    std::io::stdin().as_raw_fd(),
-                    byte.as_mut_ptr().cast(),
-                    byte.len(),
-                )
-            };
-            if n <= 0 {
-                // EOF or an error — the drain's own honest exit.
-                break;
-            }
-            if byte[0] == CTRL_C {
-                // The one live key: Ctrl+C forwards as a real
-                // SIGINT (raw mode's ISIG is off, so the terminal
-                // no longer raises it — the guard carries it).
-                // SAFETY: kill(2) on the calling process with the
-                // classic Ctrl+C signal — the same delivery the
-                // terminal kernel would have made.
-                unsafe {
-                    let me = libc::getpid();
-                    libc::kill(me, libc::SIGINT);
-                }
-            }
-            // Every other byte is swallowed — the terminal stays
-            // clean, the game keys keep driving the tap.
-        }
+    /// The drain's verdict for one read chunk: the SIGINT forward
+    /// answer — true when the chunk carried the Ctrl+C byte (the
+    /// caller writes the SIGINT byte into the wake pipe and the
+    /// poll loop's termination family answers it). Pure over the
+    /// chunk so the law is pinnable without a terminal.
+    #[must_use]
+    pub fn chunk_carries_ctrl_c(chunk: &[u8]) -> bool {
+        chunk.contains(&CTRL_C)
     }
+
+    /// The raw stdin fd the loop polls (published for the poll
+    /// loop's fd set — the loop owns the polling, the guard owns
+    /// the discipline).
+    pub fn stdin_fd() -> std::os::fd::RawFd {
+        std::io::stdin().as_raw_fd()
+    }
+}
+
+/// Drain the bytes that arrived on stdin: one `read(2)` into a
+/// fixed buffer, the bytes swallowed (the terminal stays clean),
+/// and the Ctrl+C verdict answered for the caller's wake-pipe
+/// forward. The player's poll loop calls this when its stdin fd
+/// polls ready — the ONE reader the guard owns, zero threads, zero
+/// new syscalls (`read(2)` already rides the `on` verb's closed
+/// set).
+///
+/// Returns the number of bytes drained, and whether the chunk
+/// carried the Ctrl+C byte. A read of 0 (EOF — stdin closed) or an
+/// error answers `(0, false)` and the caller may stop polling the
+/// fd (the lane is dead, never a shutdown lane).
+pub fn drain_bytes() -> (usize, bool) {
+    let mut buf = [0u8; DRAIN_READ_LEN];
+    // SAFETY: a plain read(2) on the process' own stdin — the one
+    // reader the guard owns, called from the player's poll loop
+    // only when the fd polls ready (never a blocking surprise).
+    let n = unsafe {
+        libc::read(
+            std::io::stdin().as_raw_fd(),
+            buf.as_mut_ptr().cast(),
+            buf.len(),
+        )
+    };
+    let n = usize::try_from(n).unwrap_or(0).min(buf.len());
+    (n, TerminalGuard::chunk_carries_ctrl_c(&buf[..n]))
 }
 
 impl Drop for TerminalGuard {
     fn drop(&mut self) {
-        // The restore FIRST (the terminal is the owner's — the
-        // thread's join must never delay it), then the drain
-        // joins: the reader exits at the latest when this process'
-        // stdin closes at exit.
-        // SAFETY: tcsetattr with the exact bytes tcgetattr handed
-        // back — the symmetric restore, idempotent by the kernel's
-        // own law.
+        // The restore: tcsetattr with the exact bytes tcgetattr
+        // handed back — the symmetric restore, idempotent by the
+        // kernel's own law, on every exit path.
+        // SAFETY: the calling process' own terminal, the original
+        // bytes the engage lane captured.
         unsafe {
             libc::tcsetattr(std::io::stdin().as_raw_fd(), libc::TCSANOW, &self.original);
-        }
-        if let Some(handle) = self.drain.take() {
-            // The drain thread is blocked in read(2) on stdin; the
-            // join would hang until stdin closes. Detach instead:
-            // the thread is daemonic by design (it exits on the
-            // process' own exit) — but a detach leaves no join, so
-            // we take the handle and let the process teardown reap
-            // it (the read's fd closes with the process).
-            drop(handle);
         }
     }
 }

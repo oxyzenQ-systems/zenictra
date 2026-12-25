@@ -19,8 +19,8 @@ fn only_a_tty_stdin_gets_the_guard() {
 #[test]
 fn ctrl_c_is_the_one_live_byte() {
     // The raw-mode law: 0x03 is Ctrl+C with ISIG off — the one
-    // byte the drain forwards as SIGINT. Every other key byte is
-    // swallowed noise.
+    // byte the drain forwards as the SIGINT wake byte. Every other
+    // key byte is swallowed noise.
     assert_eq!(CTRL_C, 0x03, "the Ctrl+C byte is 0x03");
     // A sample of the owner's own PUBG lane (a s d w q r) and the
     // classics (enter, space, escape, arrows' escape prefix) —
@@ -31,15 +31,46 @@ fn ctrl_c_is_the_one_live_byte() {
 }
 
 #[test]
-fn the_guard_is_the_only_owner_of_the_raw_switch() {
-    // The guard's shape is a drop-restored session: the unit law
-    // pins the design (engage on a TTY, restore on drop, no-op
-    // otherwise) without touching a real terminal — the real TTY
-    // lane is the proof battery's job (pr_window's SIGINT rows
-    // exercise the foreground path).
-    // The type exists, is Send by construction (the thread handle
-    // and the termios bytes), and never leaks a raw terminal
-    // because Drop owns the restore.
+fn the_drain_reads_the_chunk_whole_and_answers_the_ctrl_c_verdict() {
+    // The threadless shape's own law (night-cybergym-14, the
+    // allowlist fix): the drain reads a FIXED chunk and the
+    // verdict is pure over the chunk — a burst of typing is
+    // swallowed whole, and only a chunk that carries the live
+    // byte answers true.
+    assert_eq!(DRAIN_READ_LEN, 64, "the chunk is the fixed 64-byte read");
+    // The pure verdict over the chunk:
+    assert!(
+        TerminalGuard::chunk_carries_ctrl_c(&[0x03]),
+        "the lone Ctrl+C"
+    );
+    assert!(
+        TerminalGuard::chunk_carries_ctrl_c(&[b'a', b's', 0x03, b'w']),
+        "Ctrl+C buried in a burst still answers"
+    );
+    assert!(
+        !TerminalGuard::chunk_carries_ctrl_c(b"asdwqr"),
+        "the PUBG lane never answers"
+    );
+    assert!(
+        !TerminalGuard::chunk_carries_ctrl_c(&[]),
+        "an empty chunk is silence"
+    );
+    // An escape sequence's body never carries the live byte by
+    // accident (arrows: ESC [ A):
+    assert!(
+        !TerminalGuard::chunk_carries_ctrl_c(&[0x1b, b'[', b'A']),
+        "an arrow's escape sequence is swallowed noise"
+    );
+}
+
+#[test]
+fn the_guard_owns_no_thread_and_no_new_syscall() {
+    // The allowlist battery's law (night-frontier-Z4, the on verb's
+    // closed syscall set): the guard's shape carries NO thread
+    // (the first shape's clone/prctl was the LTS drift the battery
+    // caught) — the drain lives in the player's own poll loop. The
+    // type is only the termios bytes, Send by construction, and
+    // never leaks a raw terminal because Drop owns the restore.
     fn assert_send<T: Send>() {}
     assert_send::<TerminalGuard>();
 }

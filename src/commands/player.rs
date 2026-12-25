@@ -248,14 +248,25 @@ pub fn run(
     // ask: the game keys must not dirty the terminal that runs the
     // player — "hanya ctrl+c yang bisa input lainnya ngak bisa"):
     // a TTY stdin goes raw for the session (no echo, no line
-    // discipline), a drain thread swallows every key, and Ctrl+C —
-    // the one live byte — forwards as the real SIGINT the wake
-    // lane answers. A non-TTY stdin (the batteries, the runners)
-    // is a no-op; the guard's drop restores the terminal whatever
-    // the exit reason. The guard lives to the function's end —
-    // the terminal is restored after the exit resync, on every
-    // path.
+    // discipline), the POLL LOOP drains the bytes (no thread —
+    // the allowlist battery caught the first shape's clone/prctl
+    // and the closed set is the law), and Ctrl+C — the one live
+    // byte — forwards through the WAKE PIPE as the SIGINT byte
+    // the loop's termination family answers. A non-TTY stdin (the
+    // batteries, the runners) is a no-op; the guard's drop
+    // restores the terminal whatever the exit reason. The guard
+    // lives to the function's end — the terminal is restored
+    // after the exit resync, on every path.
     let _terminal_guard = crate::commands::terminal::TerminalGuard::engage();
+    // The drain lane: Some((fd, stdin_dead)) while the guard holds
+    // the terminal and stdin still lives (a read of 0 closes the
+    // lane — a piped stdin's EOF is not a shutdown), None when the
+    // guard never engaged (a non-TTY stdin: the batteries' letter
+    // instruments keep their echo lane and the loop never polls
+    // stdin at all).
+    let stdin_lane: Option<(std::os::fd::RawFd, bool)> = _terminal_guard
+        .as_ref()
+        .map(|_guard| (crate::commands::terminal::TerminalGuard::stdin_fd(), false));
     // The compositor socket's raw fd, stable for the connection's
     // lifetime — polled beside the ring and the wake pipe.
     let wl_fd = scene.socket_fd().as_raw_fd();
@@ -285,6 +296,14 @@ pub fn run(
             "zenictra: the signal wake pipe is unavailable — Ctrl+C stops the \
              player within 100 ms"
         );
+        // The guard's own Ctrl+C forward rides the wake pipe — no
+        // pipe, no forward; the terminal's ISIG is off while the
+        // guard stands, so the raw 0x03 would be a swallowed byte.
+        // The honest fallback: restore the terminal's signals by
+        // dropping the guard early (the discipline's clean-exit
+        // lane) and let the 100 ms cap answer the kernel's own
+        // SIGINT as ever.
+        drop(_terminal_guard);
         return poll_loop(
             control,
             events,
@@ -294,9 +313,15 @@ pub fn run(
             my_pid,
             None,
             &mut None,
+            None,
+            -1,
         );
     };
     install_handlers(&pipe);
+    // The guard's Ctrl+C forward writes through the wake pipe's
+    // write end — the same lane the signal handler rides, one byte,
+    // `write(2)` (allowlist-clean).
+    let stdin_wake_fd = pipe.write_fd.as_raw_fd();
     let mut dropped_seen: Option<u64> = None;
     let reason = poll_loop(
         control,
@@ -307,6 +332,8 @@ pub fn run(
         my_pid,
         Some(&pipe.read_fd),
         &mut dropped_seen,
+        stdin_lane,
+        stdin_wake_fd,
     );
     // The handlers go back to default before the exit path runs, so
     // the cleanup writes below can be interrupted the normal way.
@@ -468,6 +495,15 @@ fn poll_loop(
     my_pid: u32,
     wake: Option<&std::os::fd::OwnedFd>,
     dropped_seen: &mut Option<u64>,
+    // The terminal guard's drain lane (night-cybergym-14): Some
+    // while the guard holds a TTY stdin and the fd still lives —
+    // the loop polls it and drains the bytes there. The flag marks
+    // a dead lane (an EOF'd stdin stops polling, never a shutdown);
+    // the fd is the raw stdin number (owned by std, outlives the
+    // loop). The wake write fd is the Ctrl+C forward's own lane
+    // (the same pipe the signal handler rides).
+    mut stdin_lane: Option<(std::os::fd::RawFd, bool)>,
+    stdin_wake_fd: std::os::fd::RawFd,
 ) -> ExitReason {
     loop {
         // Drain everything available first. A short record is
@@ -607,7 +643,7 @@ fn poll_loop(
         // compositor speaks. With the wake pipe this is a FOREVER
         // BLOCK (no timer). Without the pipe (pipe(2) refused — an
         // exotic sandbox) the 100 ms cap stays as the shutdown lane.
-        let mut fds: Vec<PollFd> = Vec::with_capacity(3);
+        let mut fds: Vec<PollFd> = Vec::with_capacity(4);
         fds.push(PollFd::new(events.as_fd(), PollFlags::POLLIN));
         let wake_idx = wake.is_some() as usize;
         if let Some(wake) = wake {
@@ -616,6 +652,23 @@ fn poll_loop(
             // its AsFd impl, never a borrowed raw number.
             fds.push(PollFd::new(wake.as_fd(), PollFlags::POLLIN));
         }
+        // The terminal guard's stdin slot (night-cybergym-14): the
+        // drain lives HERE, in the loop's own poll — no thread, no
+        // new syscall (read(2) already rides the on verb's closed
+        // set; the allowlist battery caught the first shape's
+        // clone/prctl). A dead lane (stdin EOF) never polls again.
+        let stdin_idx = if let Some((fd, dead)) = stdin_lane
+            && !dead
+        {
+            // SAFETY: the process' own stdin fd — the guard engaged
+            // on it, the loop borrows the raw number for the poll
+            // slot only (the fd is std's, it outlives the loop).
+            let borrowed: BorrowedFd<'_> = unsafe { BorrowedFd::borrow_raw(fd) };
+            fds.push(PollFd::new(borrowed, PollFlags::POLLIN));
+            Some(fds.len() - 1)
+        } else {
+            None
+        };
         // SAFETY: the compositor fd is the live connection socket the
         // Scene owns (it outlives the loop).
         let wl_borrowed: BorrowedFd<'_> = unsafe { BorrowedFd::borrow_raw(wl_fd) };
@@ -680,7 +733,43 @@ fn poll_loop(
                         }
                     }
                 }
-                // The compositor slot: configure/closed/pointer events
+                // The terminal guard's drain (night-cybergym-14): the
+                // stdin slot fired — swallow the bytes (the game
+                // keys the terminal delivered are eaten, the
+                // terminal stays clean), and the ONE live key
+                // forwards: a Ctrl+C byte (0x03, ISIG off) rides the
+                // wake pipe's write end as the SIGINT byte — the
+                // next loop-top wake drain reads it and the
+                // termination family answers it exactly as the
+                // kernel's own SIGINT (allowlist-clean: write(2)).
+                if let Some(stdin_idx) = stdin_idx
+                    && fds[stdin_idx]
+                        .revents()
+                        .is_some_and(|f| f.intersects(PollFlags::POLLIN))
+                {
+                    let (n, ctrl_c) = crate::commands::terminal::drain_bytes();
+                    if ctrl_c {
+                        let byte = libc::SIGINT as u8;
+                        // SAFETY: write(2) on the wake pipe's live
+                        // write end — the same lane the signal
+                        // handler writes, one byte.
+                        unsafe {
+                            libc::write(
+                                stdin_wake_fd,
+                                &byte as *const u8 as *const libc::c_void,
+                                1,
+                            );
+                        }
+                    }
+                    if n == 0
+                        && let Some((_, dead)) = stdin_lane.as_mut()
+                    {
+                        // EOF (a closed stdin) — the lane is dead,
+                        // never a shutdown: the fd leaves the poll
+                        // set and the loop runs on.
+                        *dead = true;
+                    }
+                } // The compositor slot: configure/closed/pointer events
                 // (a carry's motion stream rides this slot). The wake
                 // slot above may have fired in the same poll — this
                 // read is independent of it.
