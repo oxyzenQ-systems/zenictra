@@ -47,7 +47,11 @@ input-region truth, the one-file seal, the flush law).
 | 694ca44 | the window's close fade — the same elegant 180 ms ramp turn-off rides |
 | 10c2c28 | the two on modes (clean vs `-v`) and the honest setting ledger, the loaded session named |
 | bfbd0c4 | the touch lane — `wl_touch` drives the same press/release/motion law the pointer does |
-| (this record) | the docs sync — the Wayland levers doc, the FAQ's five-finger answer, README, INNOVATIONS, the CHANGELOG entry, this audit |
+| 8dc835d | the docs sync — the Wayland levers doc, the FAQ's five-finger answer, README, INNOVATIONS, the CHANGELOG entry, this audit |
+| 6da32e3 | the lint quad's catch — the quoted typo corrected, codespell clean |
+| c2bf4d7 | the storm knee's own window — the instrument stops counting the banner |
+| e7e1844 | the knee table re-centered from the fixed instrument's measured family (pin 195, band 25) |
+| 9e3006d | the CI round recorded — the audit, the changelog, the innovation ledger |
 
 ## The evidence, ask by ask
 
