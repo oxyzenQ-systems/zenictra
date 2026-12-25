@@ -54,6 +54,7 @@ product's foundation and its hardest limit:
 | The release-synced double buffer | `wl_buffer.release` | A repaint draws into a FREE slot while the compositor presents the committed one — the drag-glitch class is dead | the buffer-release dispatch + the window-drag pin |
 | The compositor's batch boundary | `wl_pointer.frame` / `wl_touch.frame` | Many motion events, ONE coalesced repaint per batch — the kesetrum law (the window drag lands where the cursor IS) | the window-drag pins + the drag battery |
 | The scene's own clock | `poll(2)` + the wake pipe + the scene's wake law | No animation ever depends on the compositor speaking: the birth, the breath, the fade, and the reveal advance on the player's own clock | the wake tests + the clock pins |
+| The finger cursor (night-cybergym-15) | `wp_cursor_shape_manager_v1` + `wp_cursor_shape_device_v1` (`set_shape`) | A pointer enter on zenictra's surface wears the theme's OWN pointing hand — the client sends a NAME (`pointer`), never pixels, so the finger lands whatever the OS theme spells, with zero new syscalls (the request rides the socket lane). A compositor without the extension degrades honestly: the default cursor stays, never a failure | the `cursor_shape_verdict` pin + the enter handler's serial law (the enter's own serial is the only legal argument) |
 
 ## The levers zenictra deliberately does not pull
 
@@ -70,9 +71,6 @@ product's foundation and its hardest limit:
   toolkit dependency. A dmabuf path would buy bandwidth for a scene
   that costs ~0.5 ms per frame at 1920x1200; the cost is a GPU
   dependency the whole shipping shape refuses.
-- **`cursor-shape-v1`.** zenictra draws no cursor: the overlay is
-  click-through, and the compositor's own hardware cursor rides
-  above it. There is nothing to replace.
 - **`fractional-scale-v1` + `viewporter`.** The canvas is 1:1; the
   pixel-honest embedded fonts would blur under a fractional scale.
   The estate ships one output, one scale.

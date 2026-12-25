@@ -2035,6 +2035,31 @@ fn the_touch_lane_adopts_the_first_finger_and_keeps_it() {
     );
 }
 
+// ── night-cybergym-15: the finger-cursor lane ────────────────────────
+
+#[test]
+fn the_cursor_lane_records_the_serial_and_degrades_honestly() {
+    // The owner's ask: a click on a zenictra bubble must wear the
+    // FINGER cursor ("cursornya harus berubah kayak bentuk jari
+    // finger clicking"), whatever the OS theme — Wayland only. The
+    // law, pure: the enter's own serial is the set_shape argument
+    // (a stale serial is silently ignored by the protocol, so the
+    // book is written BEFORE the request rides), and the shape
+    // request rides ONLY where the compositor bound the manager.
+    // A non-holder compositor (no wp_cursor_shape_manager_v1
+    // global) degrades to its own default cursor — never a failure.
+    let (serial, finger) = cursor_shape_verdict(true, 7);
+    assert_eq!(serial, 7, "the enter's own serial is the request's");
+    assert!(finger, "a manager holder wears the finger shape");
+    let (serial, finger) = cursor_shape_verdict(false, 42);
+    assert_eq!(serial, 42, "the serial book stays honest without a device");
+    assert!(!finger, "an honest non-holder keeps the default cursor");
+    // A second enter re-records (the latest serial is the only legal
+    // one — the protocol's own contract).
+    let (serial, _) = cursor_shape_verdict(true, 0xFFFF_FFFF);
+    assert_eq!(serial, 0xFFFF_FFFF, "the latest enter wins the book");
+}
+
 // ── night-cybergym-13: the brand flash and the press motion ──────────
 
 #[test]

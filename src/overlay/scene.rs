@@ -452,6 +452,20 @@ pub fn touch_adopt(current: Option<i32>, id: i32, down: bool) -> Option<i32> {
     }
 }
 
+/// The cursor lane's shape verdict, pure (night-cybergym-15): the
+/// law the Enter handler rides — record the enter's own serial, and
+/// the finger shape request rides ONLY where the compositor bound
+/// the manager (an honest non-holder keeps its own default cursor;
+/// the serial book stays honest either way). The compositor
+/// delivers Enter only where the input region covers — the bubbles'
+/// rings, the console, the modal window — so entering IS hovering a
+/// zenictra control, and the shape answer is the theme's own
+/// pointing hand. Pure, so the suite pins the law without a seat.
+#[must_use]
+pub fn cursor_shape_verdict(device_bound: bool, enter_serial: u32) -> (u32, bool) {
+    (enter_serial, device_bound)
+}
+
 /// The brand flash's timeline, pure (night-cybergym-13): the owner's
 /// words — "startnya fade flash lalu fade slow sampai gone dan
 /// munculah bubbles". A fast ease-in flash reaches full presence at
@@ -5068,6 +5082,34 @@ struct SceneState {
     /// the pointer object was bound. The capability may re-announce;
     /// the bind happens exactly once per scene.
     pointer_bound: bool,
+    /// The bound wl_pointer proxy itself, kept alive for the scene's
+    /// whole life (the cursor lane's device holds its own reference
+    /// via get_pointer; the seat's capability dispatch hands the
+    /// proxy here so the object never drops while the seat speaks).
+    pointer_dispatch_sink: Option<wl_pointer::WlPointer>,
+    /// The cursor-shape lane (night-cybergym-15, the owner's ask:
+    /// a click on a zenictra bubble must wear the FINGER cursor —
+    /// "cursornya harus berubah kayak bentuk jari finger clicking"
+    /// — whatever the OS theme, Wayland only): the manager is bound
+    /// once when the pointer binds, and every wl_pointer Enter
+    /// carries the enter's own serial forward into set_shape, the
+    /// protocol's contract (a serial that does not match the latest
+    /// enter is silently ignored). The device proxy is created in
+    /// the seat's capability dispatch (the manager's get_pointer
+    /// needs the LIVE wl_pointer), so the field is Option — None
+    /// until the seat advertises a pointer on a compositor that
+    /// implements wp_cursor_shape_manager_v1. Compositors without
+    /// the extension never bind the manager: the lane degrades to
+    /// the compositor's own default cursor, never a failure (the
+    /// honest non-holder law the protocol module's doc names).
+    cursor_shape_manager:
+        Option<super::protocol::cursor_shape::wp_cursor_shape_manager_v1::WpCursorShapeManagerV1>,
+    cursor_device:
+        Option<super::protocol::cursor_shape::wp_cursor_shape_device_v1::WpCursorShapeDeviceV1>,
+    /// The serial of the LAST wl_pointer Enter (the cursor lane's
+    /// own book): set_shape's serial argument must match it, so the
+    /// Enter handler records it before the shape request rides.
+    pointer_enter_serial: u32,
     /// True once the seat's capability event advertised touch and
     /// the touch object was bound (night-cybergym-12, the touch lane):
     /// a touchscreen drives the same press/release/motion lanes the
@@ -6366,6 +6408,24 @@ impl SceneState {
         // none, and the first M2 push died on exactly that).
         let _seat: Option<wl_seat::WlSeat> = globals.bind(qh, 1..=9, ()).ok();
 
+        // The cursor-shape manager (night-cybergym-15, the finger
+        // cursor): OPTIONAL the same way — a compositor that does
+        // not implement wp_cursor_shape_manager_v1 simply never
+        // binds it, and the cursor stays the compositor's own
+        // default. The device proxy waits for the seat's pointer
+        // capability (get_pointer needs the LIVE wl_pointer), so
+        // only the MANAGER is bound here; the capability dispatch
+        // does the rest. The shape rides set_shape(serial, Pointer)
+        // on every wl_pointer Enter — the compositor resolves the
+        // shape against ITS OWN cursor theme, so the finger lands
+        // whatever the OS theme spells (the protocol's own promise:
+        // the theme is the compositor's business, the client sends
+        // a NAME, never pixels — zero new syscalls, the request
+        // rides the socket lane the scene already owns).
+        let cursor_shape_manager: Option<
+            super::protocol::cursor_shape::wp_cursor_shape_manager_v1::WpCursorShapeManagerV1,
+        > = globals.bind(qh, 1..=1, ()).ok();
+
         let surface = compositor.create_surface(qh, ());
 
         // The EMPTY input region: play mode is click-through before
@@ -6421,6 +6481,7 @@ impl SceneState {
             layer,
             compositor,
             shm,
+            cursor_shape_manager,
             slots: Vec::new(),
             slot_cursor: 0,
             width: 0,
@@ -6434,6 +6495,9 @@ impl SceneState {
             selected: None,
             pointer: None,
             pointer_bound: false,
+            pointer_dispatch_sink: None,
+            cursor_device: None,
+            pointer_enter_serial: 0,
             touch_bound: false,
             touch_id: None,
             edit_mode: false,
@@ -6984,6 +7048,39 @@ impl Dispatch<wl_region::WlRegion, ()> for SceneState {
     }
 }
 
+// The cursor-shape lane's no-op dispatches (night-cybergym-15): the
+// manager and the device carry NO events — the whole lane is
+// client-to-compositor requests (one get_pointer, one set_shape per
+// enter). The impls exist so the proxies can ride the scene's queue
+// like every other object.
+impl Dispatch<super::protocol::cursor_shape::wp_cursor_shape_manager_v1::WpCursorShapeManagerV1, ()>
+    for SceneState
+{
+    fn event(
+        _state: &mut Self,
+        _proxy: &super::protocol::cursor_shape::wp_cursor_shape_manager_v1::WpCursorShapeManagerV1,
+        _event: super::protocol::cursor_shape::wp_cursor_shape_manager_v1::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+impl Dispatch<super::protocol::cursor_shape::wp_cursor_shape_device_v1::WpCursorShapeDeviceV1, ()>
+    for SceneState
+{
+    fn event(
+        _state: &mut Self,
+        _proxy: &super::protocol::cursor_shape::wp_cursor_shape_device_v1::WpCursorShapeDeviceV1,
+        _event: super::protocol::cursor_shape::wp_cursor_shape_device_v1::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+    }
+}
+
 impl Dispatch<wl_seat::WlSeat, ()> for SceneState {
     fn event(
         state: &mut Self,
@@ -7007,7 +7104,22 @@ impl Dispatch<wl_seat::WlSeat, ()> for SceneState {
         {
             if caps.contains(wl_seat::Capability::Pointer) && !state.pointer_bound {
                 state.pointer_bound = true;
-                proxy.get_pointer(qhandle, ());
+                let pointer = proxy.get_pointer(qhandle, ());
+                // The cursor lane's own device (night-cybergym-15):
+                // the manager's get_pointer needs the LIVE wl_pointer,
+                // so the device is born HERE, beside the pointer's
+                // own bind — one proxy, one lane, and only where the
+                // compositor advertised the manager at all (an honest
+                // non-holder keeps the default cursor, the lane
+                // degrades to nothing).
+                state.cursor_device = state
+                    .cursor_shape_manager
+                    .as_ref()
+                    .map(|m| m.get_pointer(&pointer, qhandle, ()));
+                // The proxy's own dispatch is a no-op (the device
+                // carries no events) — the () data rides the same
+                // shape every scene proxy carries.
+                state.pointer_dispatch_sink = Some(pointer);
             }
             // The touchscreen's own lane (night-cybergym-12): a seat
             // that advertises touch binds the touch object under the
@@ -7634,9 +7746,26 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
             wl_pointer::Event::Enter {
                 surface_x,
                 surface_y,
+                serial,
                 ..
             } => {
                 state.pointer = Some((surface_x, surface_y));
+                // The finger cursor (night-cybergym-15, the owner's
+                // ask): the pointer ENTERED zenictra's surface — the
+                // compositor delivers Enter only where the input
+                // region covers (the bubbles' rings, the console, the
+                // modal window), so entering IS hovering a zenictra
+                // control. set_shape(Pointer) wears the theme's own
+                // pointing hand; the serial is the enter's own (the
+                // protocol ignores a stale serial — the recorded
+                // serial is written BEFORE the request rides).
+                state.pointer_enter_serial = serial;
+                if let Some(device) = &state.cursor_device {
+                    device.set_shape(
+                        serial,
+                        super::protocol::cursor_shape::wp_cursor_shape_device_v1::Shape::Pointer,
+                    );
+                }
             }
             wl_pointer::Event::Motion {
                 surface_x,

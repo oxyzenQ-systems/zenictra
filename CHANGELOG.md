@@ -2794,6 +2794,42 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-15 (2026-12-25) — the finger cursor, the secrets law
+
+Two asks, one night — the secrets hygiene (the ignore table gains
+the credential family) and the finger cursor (the owner's words:
+"apapun themenya, kalo click button zenictra itu cursornya harus
+berubah kayak bentuk jari finger clicking ... penting agar asset
+high value").
+
+- **The secrets law reaches .gitignore.** The ignore table gains
+  the credential family — `.env` and its variants, `.secret` and
+  `*.secret`, a `secrets/` directory, the PEM/key family, and the
+  SSH identities — so a token that lands in the tree is an incident
+  name, not a tracked file.
+- **The finger cursor (`wp_cursor_shape_manager_v1`, night-cybergym-15).**
+  The overlay's own ask, answered by Wayland's own protocol: every
+  `wl_pointer` Enter on zenictra's surface sends
+  `wp_cursor_shape_device_v1.set_shape(serial, pointer)` — the
+  compositor's theme resolves the shape to its own pointing hand,
+  whatever the OS theme spells, with ZERO new syscalls (the request
+  rides the socket lane the scene already owns). The serial law: the
+  enter's own serial is the request's only legal argument, so the
+  Enter handler records it BEFORE the request rides (a stale serial
+  is silently ignored by the protocol — the pure `cursor_shape_verdict`
+  pin holds the record-then-send order). The degradation law: a
+  compositor that does not implement the extension never binds the
+  manager, the lane stays None, the default cursor stands — never a
+  failure (the honest non-holder). The XML is vendored at
+  third_party/cursor-shape-v1.xml (the wayland-protocols master
+  copy, the tablet-tool request stripped — zenictra binds no tablet,
+  and the strip carries no cross-protocol reference); the bindings
+  are generated at compile time beside the layer-shell's (one module
+  per protocol, the scanner's shared helpers never collide).
+  WAYLAND_LEVERS.md's inventory moves the lever from "deliberately
+  not pulled" to the rides table with its own row; the changelog's
+  lever summary follows.
+
 ### night-cybergym-14 (2026-12-25) — the o-flash name, the six doors, the terminal guard
 
 The owner's asks, translated: rename the default opening's button to
@@ -3090,8 +3126,9 @@ five-finger measurement to document. The full record in
   pointer sight's impossibility), the levers zenictra rides to the
   limit (the region, the layer shell, wl_touch, the capability
   negotiation, the software surface, the release-synced buffer, the
-  compositor's batch boundary, the scene's own clock), the levers
-  it deliberately refuses (presentation, dmabuf, cursor-shape,
+  compositor's batch boundary, the scene's own clock, and since
+  night-cybergym-15 the cursor-shape finger), the levers
+  it deliberately refuses (presentation, dmabuf,
   fractional-scale, idle-notify, xdg-activation), and the next
   sharp move — the tap's own pointer sight, deferred for the
   owner's word.
