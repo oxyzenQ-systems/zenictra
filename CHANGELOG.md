@@ -2794,6 +2794,93 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-18 (2026-12-25) — the compositor's order
+
+The owner's report, latest commit (`f4f57b0`): after a click on a
+bubble (not the set-master window) the cursor stays in the pointing
+finger, every click on the desktop stops answering (apps, browser,
+terminal) while the bubble itself still moves, and only a TTY can
+turn the player off; the same after `zenictra on`, the set-master,
+a loaded chess session, and play. A micro magnetic pull on the
+cursor after every bubble click, and a micro tornado while a key is
+held near a bubble.
+
+- **The echo law of night-cybergym-17 was dead in practice.** It
+  was written on a true premise (a press arriving inside the
+  pass-through window cannot be ours, so it is the echo) and it was
+  pinned pure and green — and it never fired on the owner's
+  desktop. Two ordering faults, retraced from the wayland-client
+  and kwin sources, emptied it: (1) the empty input region was
+  committed but the request sat in the client's buffer — nothing
+  flushed it before the synthetic press was written — so the
+  compositor still held the ring region and handed our own press
+  back to this surface; (2) the player dispatched its Wayland
+  events only at the end of the loop pass, AFTER the drain had
+  already closed the window flag, so the echo was always judged
+  outside its window. The echo armed a second replay, the second
+  replay echoed, and the loop re-aimed the cursor on the ring every
+  ~60 ms: the magnetic pull, the stuck finger, the dead desktop.
+  The proof battery could not see it — its headless sway seat has
+  no libinput backend, so the virtual devices never reach that
+  compositor.
+- **The replay schedule (`src/overlay/pass_through.rs`, pure).** One
+  closed gesture is now a list of steps the player performs in
+  order: open the window (commit the empty region, then a
+  `wl_display.sync` roundtrip — the compositor answers the sync only
+  after it processed the commit before it, so the empty region is
+  APPLIED before the press exists), press, walk the drag's motions,
+  settle 15 ms (the press arrives on the compositor's input fd and
+  the region commit on its Wayland socket: no wire order exists
+  between the two, only time), close the window (restore the ring
+  region and wait again), and only then release. The release rides
+  the app's own implicit grab — kwin sends it to the surface that
+  saw the press — and the compositor re-evaluates the pointer focus
+  right after it, finds the ring, and hands the finger cursor back
+  on the release itself. The Wayland events are dispatched through
+  both roundtrips, while the window flag is still live.
+- **A click carries no motion.** The replay of a click presses the
+  button where the pointer stands (`Injector::press_here`): no aim,
+  no settle, no grab jitter. The aim was the owner's magnetic pull
+  — a tug back to the recorded pixel, then the one-pixel jitter. A
+  drag keeps the aimed press (the shape the night-masterzen-1
+  reverse-drag report validated), and so does a gesture born on the
+  touchscreen or a pointer that moved since its press.
+- **The quiet lane.** kwin freezes its pointer focus for as long as
+  any touch point is down, and a held bubble key is a touch point:
+  with the focus frozen, no empty region can move it off the
+  overlay, and the synthetic press would echo home (the owner's
+  tornado while a key was held). A closed gesture now waits for the
+  held key to lift and plays then; past 200 ms it is dropped, and
+  the drop is named on the terminal.
+- **The echo is known by its stamp.** Should a press still come home
+  (a stalled compositor reading the region commit before the input
+  fd, a frozen focus), it carries the kernel's monotonic stamp of
+  our own write; the player records a window around that stamp and
+  drops any left press inside it (wrapping arithmetic — the u32
+  stamp turns over every 49.7 days). The window-flag law stays as
+  the first net. A compositor that mis-orders the press past the
+  restore costs the click; it can no longer cost the desktop.
+- **Nothing waits on a ready replay.** The poll timeout drops to
+  zero when a closed gesture is waiting, so the handoff is read on
+  the next pass instead of the next pointer motion. A gesture with
+  no closing release, or an event that is not a motion between the
+  press and the release, is refused outright — a half gesture never
+  rides the wire.
+- **The proof, and its limit.** Thirteen new tests: the schedule's
+  shape for a click, an aimed click and a drag, the refusal of
+  seven half gestures, the wrapping stamp window, the patience, and
+  a modelled compositor seat (buffered region commits, the implicit
+  grab, the focus freeze, a stalled or frozen seat) on which the old
+  order arms a second replay and the new one lands the click in the
+  app with the focus back on the ring. The limit is stated as it
+  stands: the sandbox that produced this entry has no uinput device
+  and no compositor, so the live verdict on the owner's kwin seat is
+  the owner's to read. Two compositor laws zenictra cannot override
+  are documented rather than papered over: the cursor shape cannot
+  change while a bubble key is held (the frozen focus), and the
+  bubble's center stays the app's own pixel (the native click-through
+  hole).
+
 ### night-cybergym-17 (2026-12-25) — the echo law, the letter line
 
 Two owner reports, one night: the frozen desktop (a play-mode click

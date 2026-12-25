@@ -78,7 +78,8 @@ use crate::ebpf::loader::{KeyRingEvent, control};
 use crate::inject::Injector;
 use crate::keys;
 use crate::mtouch::MultiTouch;
-use crate::overlay::scene::{BubbleError, Scene};
+use crate::overlay::pass_through::{PRESS_SETTLE_MS, Step, schedule, wait_expired};
+use crate::overlay::scene::{BubbleError, PointerReplay, Scene};
 
 /// True when `pid` names a live process (kill(pid, 0) — the
 /// permission-neutral liveness probe; EPERM means alive too).
@@ -288,6 +289,7 @@ pub fn run(
         last_settings,
         verbose,
         letter_line: false,
+        replay_wait: None,
     };
     let Some(pipe) = WakePipe::new() else {
         // A pipe(2) refusal is an exotic sandbox. The player still
@@ -409,6 +411,15 @@ struct Session<'a> {
     /// bookkeeping, one field, no locking — the player is the only
     /// thread that ever prints.
     letter_line: bool,
+    /// The quiet lane's clock (night-cybergym-18): Some since the
+    /// moment a closed replay gesture first found a bubble key held.
+    /// A held key is a touch point down on the seat, and kwin
+    /// freezes the pointer focus for as long as one stands — a
+    /// synthetic press played then echoes home instead of reaching
+    /// the app. The gesture waits for the key to lift; past
+    /// `WAIT_MAX_MS` it is dropped (a click landing seconds late,
+    /// where the pointer no longer is, is worse than no click).
+    replay_wait: Option<std::time::Instant>,
 }
 
 /// Close the open letter line (night-cybergym-17): a banner that
@@ -508,6 +519,161 @@ fn resync_held_state(control: &mut Array<MapData, u32>, session: &mut Session<'_
         "zenictra: the tap overflowed ({lost} event(s) lost) — nothing held can be \
          trusted; every touch, the button, and every held arrow lifted (the anti-tornado resync)"
     );
+}
+
+/// Swap the input region for the pass-through window and wait until
+/// the compositor APPLIED it (night-cybergym-18). The swap writes a
+/// commit; the client buffers commits until a flush, and a commit
+/// the compositor never saw is a region that never changed. The sync
+/// roundtrip that follows is the proof it changed: the compositor
+/// answers the sync only after processing the commit before it.
+fn swap_region(session: &mut Session<'_>, empty: bool, lane: &str) {
+    let swapped = if empty {
+        session.scene.begin_pass_through()
+    } else {
+        session.scene.end_pass_through()
+    };
+    if let Err(e) = swapped {
+        eprintln!("zenictra: the pass-through {lane} failed: {e}");
+        return;
+    }
+    if let Err(e) = session.scene.sync_region() {
+        eprintln!("zenictra: the pass-through {lane} sync failed: {e}");
+    }
+}
+
+/// The synthetic press of one replayed gesture. The echo window opens
+/// on the clock reading taken JUST BEFORE the write — the kernel
+/// stamps the event with the same clock as it passes the write down,
+/// so the stamp the echo comes home with lands inside the window.
+/// Answers whether the button went down.
+fn replay_press(session: &mut Session<'_>, aim: Option<(i32, i32)>) -> bool {
+    let stamp = crate::inject::monotonic_ms();
+    session.scene.note_echo_press(stamp);
+    let pressed = match aim {
+        Some((x, y)) => session.injector.press(x, y),
+        None => session.injector.press_here(),
+    };
+    match pressed {
+        Ok(()) => true,
+        Err(e) => {
+            eprintln!("zenictra: the pass-through press failed: {e}");
+            false
+        }
+    }
+}
+
+/// Play one gesture's schedule on the wire, step by step, in order.
+fn play_schedule(session: &mut Session<'_>, steps: &[Step]) {
+    let mut pressed = false;
+    for step in steps {
+        match *step {
+            Step::OpenWindow => swap_region(session, true, "window"),
+            Step::PressHere(..) => pressed = replay_press(session, None),
+            Step::PressAt(x, y) => pressed = replay_press(session, Some((x, y))),
+            // night-cybergym-8: a replayed motion is the PURE move
+            // (Injector::motion) — the settle belongs to the press,
+            // never to the walk (a settle per motion serialized a
+            // long drag seconds behind the physical gesture).
+            Step::Motion(x, y) => {
+                if let Err(e) = session.injector.motion(x, y) {
+                    eprintln!("zenictra: the pass-through walk failed: {e}");
+                }
+            }
+            Step::Settle => crate::inject::pause_ns(PRESS_SETTLE_MS * 1_000_000),
+            Step::CloseWindow => swap_region(session, false, "restore"),
+            Step::Release => {
+                // A press that never went down has no release to
+                // send (a lone up is a shape no hand produces).
+                if !pressed {
+                    continue;
+                }
+                let stamp = crate::inject::monotonic_ms();
+                session.scene.note_echo_release(stamp);
+                if let Err(first) = session.injector.release() {
+                    // A down with no up is the wedge itself: one
+                    // retry, then the failure is named as it stands.
+                    if let Err(second) = session.injector.release() {
+                        eprintln!(
+                            "zenictra: the pass-through release failed twice ({first}, then \
+                             {second}) — the button may stand down on the virtual pointer"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Drain the pass-through lane (night-cybergym-18): every closed
+/// gesture the scene handed is played on the pure schedule
+/// `overlay::pass_through` builds — the empty region APPLIED before
+/// the press, the press in place when the pointer still stands where
+/// the gesture pressed, the region RESTORED before the release.
+///
+/// The quiet lane: a held bubble key is a touch point down on the
+/// seat, and kwin freezes the pointer focus for as long as one
+/// stands — the empty region could not move the focus off the
+/// overlay, so the synthetic press would echo home instead of
+/// reaching the app (the owner's tornado while a key was held). The
+/// gesture waits for the key to lift and plays then; past
+/// `WAIT_MAX_MS` it is dropped.
+fn drain_pointer_replays(session: &mut Session<'_>) {
+    if session.scene.has_pointer_replays() && !session.held.is_empty() {
+        let since = *session
+            .replay_wait
+            .get_or_insert_with(std::time::Instant::now);
+        let waited_ms = u64::try_from(since.elapsed().as_millis()).unwrap_or(u64::MAX);
+        if wait_expired(waited_ms) {
+            let dropped = session.scene.drop_pointer_replays();
+            session.replay_wait = None;
+            eprintln!(
+                "zenictra: {dropped} replay event(s) dropped — a bubble key stayed held for \
+                 {waited_ms} ms and the lane never went quiet"
+            );
+        }
+    } else {
+        session.replay_wait = None;
+        let queue = session.scene.take_pointer_replays();
+        let mut rest = queue.as_slice();
+        while !rest.is_empty() {
+            let Some(end) = rest
+                .iter()
+                .position(|step| matches!(step, PointerReplay::Release))
+            else {
+                eprintln!(
+                    "zenictra: a replay gesture without a closing release was refused — nothing \
+                     rode the wire"
+                );
+                break;
+            };
+            let (gesture, tail) = rest.split_at(end + 1);
+            rest = tail;
+            let pointer_moved = match gesture.first() {
+                Some(PointerReplay::Press(x, y)) | Some(PointerReplay::PressHere(x, y)) => {
+                    !session.scene.pointer_stands_at(*x, *y)
+                }
+                _ => true,
+            };
+            match schedule(gesture, pointer_moved) {
+                Some(steps) => play_schedule(session, &steps),
+                None => eprintln!(
+                    "zenictra: a malformed replay gesture ({} event(s)) was refused — nothing \
+                     rode the wire",
+                    gesture.len()
+                ),
+            }
+        }
+    }
+    let drops = session.scene.take_echo_drops();
+    if drops > 0 && session.verbose {
+        close_letter_line(session);
+        println!(
+            "zenictra: the echo law dropped {drops} press(es) — the overlay's own synthetic \
+             press coming home"
+        );
+        let _ = std::io::stdout().flush();
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -622,81 +788,11 @@ fn poll_loop(
             return ExitReason::DisplayGone;
         }
 
-        // The pass-through lane: a real gesture that landed on a
-        // ring is replayed on the virtual pointer, the region empty
-        // for the press and back for the release — the app below
-        // receives the click or drag it aimed at. Under the
-        // deferral law (night-cybergym-17's second report, the kwin
-        // wedge) the queue only ever hands CLOSED gestures: the
-        // scene recorded the press and the held button's motions
-        // and hands the whole shape at the real release, so this
-        // drain rides it in ONE pass — the window opens at the
-        // synthetic press and closes at the synthetic release,
-        // never straddling a poll, and the synthetic press never
-        // climbs onto the seat while the real button is still held
-        // (the two-downs shape that wedged kwin's button
-        // accounting, froze the cursor mid-gesture, and killed
-        // every desktop click).
-        for replay in session.scene.take_pointer_replays() {
-            match replay {
-                crate::overlay::scene::PointerReplay::Press(x, y) => {
-                    if let Err(e) = session.scene.begin_pass_through() {
-                        eprintln!("zenictra: the pass-through region failed: {e}");
-                    }
-                    if let Err(e) = session.injector.press(x, y) {
-                        eprintln!("zenictra: the pass-through press failed: {e}");
-                    }
-                }
-                crate::overlay::scene::PointerReplay::Motion(x, y) => {
-                    // night-cybergym-8: a replayed motion is the
-                    // PURE move (Injector::motion) — the 15 ms aim
-                    // settle it used to ride serialized the drain at
-                    // 15 ms per motion, so a long drag replayed
-                    // seconds behind the physical gesture and
-                    // blocked the ring drain (the owner's 3-6 s
-                    // delayed clicks). The settle belongs to the
-                    // press, never to the walk.
-                    if let Err(e) = session.injector.motion(x, y) {
-                        eprintln!("zenictra: the pass-through walk failed: {e}");
-                    }
-                }
-                crate::overlay::scene::PointerReplay::Release => {
-                    if let Err(e) = session.injector.release() {
-                        eprintln!("zenictra: the pass-through release failed: {e}");
-                    }
-                    // The echo settle (night-cybergym-17's second
-                    // report, the tail of the kwin wedge): the
-                    // compositor applies the region commit on its
-                    // socket thread but processes the synthetic
-                    // click on its input thread — two lanes, no
-                    // ordering. A restore that rides IMMEDIATELY
-                    // after the release races the input thread: sway
-                    // (the proof seat) could apply the restored
-                    // region first, then resolve the synthetic
-                    // click against it — the click lands on the
-                    // overlay's own ring, the echo re-arms another
-                    // gesture AFTER the window closed (the echo law
-                    // only guards the open window), and the loop
-                    // self-perpetuates: every re-arm injects at the
-                    // ring's own coordinates, the cursor snaps back
-                    // (the magnetic fight), and the next real click
-                    // becomes the loop's food — the proof battery's
-                    // window row read exactly that (0 px, the
-                    // console click never opened it). The settle
-                    // holds the empty region long enough for the
-                    // input thread to drain the pair against it —
-                    // the click falls through to the app below, as
-                    // the pass-through lane always meant. One ring
-                    // click pays one 30 ms pause; the key lane never
-                    // rides it (the pause lives in the replay drain
-                    // alone, never in the poll).
-                    std::thread::sleep(std::time::Duration::from_millis(30));
-                    if let Err(e) = session.scene.end_pass_through() {
-                        eprintln!("zenictra: the region restore failed: {e}");
-                    }
-                }
-            }
-        }
+        // The pass-through lane (night-cybergym-18): a real gesture
+        // that landed on a ring is replayed on the virtual pointer
+        // for the app below, on the pure schedule the drain plays
+        // step by step — see `drain_pointer_replays`.
+        drain_pointer_replays(session);
 
         // The compositor's own state: a closed surface ends the
         // player (the scene cannot come back).
@@ -751,8 +847,17 @@ fn poll_loop(
             let clamped = ms.clamp(1, u16::MAX as u64) as u16;
             PollTimeout::from(clamped)
         });
+        // A replay gesture ready to play never waits for the
+        // compositor to speak (night-cybergym-18): the hand-off lands
+        // at the END of a loop pass, in the socket read, and a
+        // forever-blocked poll would hold the click until the pointer
+        // next moved. A gesture waiting on the quiet lane is NOT
+        // ready — its wake is the key's own release on the ring.
+        let replay_ready = session.scene.has_pointer_replays() && session.held.is_empty();
         let timeout = if let Some(edit) = edit_wake {
             edit
+        } else if replay_ready {
+            PollTimeout::from(0u16)
         } else if wake.is_some() {
             PollTimeout::NONE
         } else {

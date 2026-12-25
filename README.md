@@ -525,11 +525,21 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   release — the synthetic press never climbs onto the seat while the
   real button is still held (two downs on one seat pointer at once
   is the wire shape that froze kwin's cursor mid-gesture and killed
-  every desktop click; sway tolerated it, kwin did not). A replayed grab at the
-  pointer's own position jitters one pixel first (the grab-jitter
-  law, the pointer lane's replay half: a no-motion button-down is
-  the wire shape no human produces — a touch-down needs no jitter,
-  a touchscreen has no hover). An
+  every desktop click; sway tolerated it, kwin did not). The replay
+  also keeps the COMPOSITOR'S ORDER (night-cybergym-18): the empty
+  region is applied — and waited for, by a sync roundtrip — before
+  the synthetic press exists, and the ring region returns before the
+  synthetic release, so the press lands on the app below and the
+  finger cursor comes home on the release itself. A click goes down
+  in place, with no motion on the wire; only a drag, a touch-born
+  gesture, or a pointer that moved since the press is aimed, and the
+  grab-jitter law rides the aimed press alone (a no-motion button-down
+  before a walk is the wire shape no human produces — a touch-down
+  needs no jitter, a touchscreen has no hover). Our own press can
+  still come home as an echo when the compositor mis-orders the two
+  or freezes the pointer focus (kwin does that for as long as a
+  bubble key is held); the echo is known by the kernel's own stamp
+  and dropped, so it can never arm a second replay. An
   ARROW bubble (`inject = "up" | "down" | "left" | "right"`,
   night-masterzen-1) injects the real arrow key on the POINTER
   device instead of a touch: a hold arrow rides its keydown and

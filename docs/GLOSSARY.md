@@ -224,13 +224,26 @@ drifts between docs is a bug.
   "left" | "right"` (night-masterzen-1): its keydown holds the
   real arrow key on the virtual device instead of clicking — the
   FPS movement pad; two held arrows walk a diagonal.
-- **the grab-jitter law** — a grab at the pointer's current
-  position jitters one pixel and back before its down
-  (night-masterzen-1): a no-motion button-down is the wire shape no
-  human produces, and the kernel drops the no-op axis write anyway.
-  Alive on the POINTER lane (the replay press); the touch lane
-  never jitters — a touch-down with no motion is the natural
-  touchscreen shape (zenictra-v3S).
+- **the grab-jitter law** — an AIMED grab jitters one pixel and back
+  before its down (night-masterzen-1): a no-motion button-down
+  ahead of a walk is the wire shape no human produces, and the
+  kernel drops the no-op axis write anyway. Alive on the POINTER
+  lane's aimed replay press — a drag, a touch-born gesture, or a
+  pointer that moved since the press; since night-cybergym-18 a
+  replayed click is not aimed (the pointer still stands there, so
+  the button goes down in place with no motion on the wire). The
+  touch lane never jitters — a touch-down with no motion is the
+  natural touchscreen shape (zenictra-v3S).
+- **the replay schedule** (night-cybergym-18) — the order the
+  player talks to the compositor in when a ring click is replayed
+  for the app below: the empty input region APPLIED (a sync
+  roundtrip waits for it) before the synthetic press, the press in
+  place for a click, a settle for the compositor to read the press,
+  the ring region APPLIED again before the synthetic release (the
+  app keeps the implicit grab, the finger cursor comes home on the
+  release), and an echo known by the kernel's own stamp and dropped
+  so it can never arm a second replay. Pinned against a modelled
+  compositor in `src/overlay/pass_through.rs`.
 - **zenictra-v3S, the independent-channel architecture**
   (night-cyberblade-2) — the play mode's device split: the virtual
   TOUCHSCREEN (a Linux multitouch device, 50 slots armed — the

@@ -431,6 +431,15 @@ fn now_ns() -> u64 {
     (ts.tv_sec as u64) * 1_000_000_000 + u64::try_from(ts.tv_nsec).unwrap_or(0)
 }
 
+/// `CLOCK_MONOTONIC` now, whole milliseconds (night-cybergym-18): the
+/// ruler of the echo identity. The kernel stamps an event with this
+/// same clock as it passes the write down, and the compositor hands
+/// that stamp to the client as the event's time — so a stamp read
+/// just before a write brackets the stamp the write comes home with.
+pub fn monotonic_ms() -> u32 {
+    u32::try_from(now_ns() / 1_000_000).unwrap_or(u32::MAX)
+}
+
 /// The virtual pointer: one uinput device, created at session start,
 /// destroyed on drop. Single-threaded by contract — the player's
 /// event loop is the only caller. Since night-masterzen-1 the device
@@ -620,7 +629,12 @@ impl Injector {
     /// refused to move until the real mouse stirred the hover. So a
     /// same-position grab jitters one pixel and back first — the
     /// settle a human hand always makes — guaranteeing two
-    /// forwarded motion frames ahead of the down.
+    /// forwarded motion frames ahead of the down. Since
+    /// night-cybergym-18 this is the AIMED press — a drag, a gesture
+    /// born on the touchscreen, or a pointer that moved since its
+    /// press ride it; a click whose pointer still stands where the
+    /// gesture pressed rides [`Injector::press_here`], with no motion
+    /// on the wire at all.
     pub fn press(&self, x: i32, y: i32) -> Result<(), InjectError> {
         self.check(x, y)?;
         if self.last.get() == (x, y) {
@@ -632,6 +646,19 @@ impl Injector {
             Self::pause(AIM_SETTLE_MS);
         }
         self.aim(x, y)?;
+        self.emit(EV_KEY, BTN_LEFT, 1)
+    }
+
+    /// Press where the pointer stands (night-cybergym-18): BTN_LEFT
+    /// down and nothing else — no aim, no settle, no grab jitter. The
+    /// replay of a click rides this: the pointer is already where the
+    /// gesture pressed (the compositor resolves a button at its
+    /// current position), and the aim the old schedule rode was the
+    /// owner's micro-magnetic cursor — a tug back to the recorded
+    /// pixel, plus the one-pixel jitter when the pixel repeated. A
+    /// press needs no motion of its own: every real click is a button
+    /// at a position the pointer reached earlier.
+    pub fn press_here(&self) -> Result<(), InjectError> {
         self.emit(EV_KEY, BTN_LEFT, 1)
     }
 

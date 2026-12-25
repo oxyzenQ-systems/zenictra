@@ -81,6 +81,7 @@ impl core::fmt::Display for BubbleError {
 impl std::error::Error for BubbleError {}
 
 use super::font;
+use super::pass_through;
 use crate::config::{Config, Rgb};
 use crate::inject::{BTN_LEFT, BTN_RIGHT};
 
@@ -4910,18 +4911,32 @@ impl Scene {
     /// Take the pending play-mode pointer replays (the pass-through
     /// lane). Under the deferral law the queue only ever holds
     /// CLOSED gestures (press, motions, the closing release), so
-    /// the player drains each one whole. The player executes them
-    /// on the injector: a Press first calls [`Scene::begin_pass_through`],
-    /// a Release ends with [`Scene::end_pass_through`].
+    /// the player drains each one whole — on the schedule
+    /// `overlay::pass_through` builds for it.
     pub fn take_pointer_replays(&mut self) -> Vec<PointerReplay> {
         std::mem::take(&mut self.state.pointer_replays)
     }
 
+    /// True while a closed gesture waits in the replay queue. The
+    /// player asks before it takes: the quiet lane (a held bubble
+    /// key) leaves the queue standing (night-cybergym-18).
+    pub fn has_pointer_replays(&self) -> bool {
+        !self.state.pointer_replays.is_empty()
+    }
+
+    /// Drop every queued gesture — the quiet lane's patience ran out.
+    /// Returns how many events left the queue.
+    pub fn drop_pointer_replays(&mut self) -> usize {
+        let dropped = self.state.pointer_replays.len();
+        self.state.pointer_replays.clear();
+        dropped
+    }
+
     /// Empty the input region for a replay press (the synthetic
-    /// gesture must fall through to the app below). The real
-    /// gesture's implicit grab keeps delivering its events here
-    /// regardless — Wayland routes the held button's motion and
-    /// release to the surface that saw the press.
+    /// gesture must fall through to the app below). The commit this
+    /// writes is BUFFERED until a flush; the player rides
+    /// [`Scene::sync_region`] right after, so the compositor applies
+    /// the empty region before the synthetic press exists.
     pub fn begin_pass_through(&mut self) -> Result<(), BubbleError> {
         if self.state.pass_through {
             return Ok(());
@@ -4931,13 +4946,67 @@ impl Scene {
     }
 
     /// End the pass-through window: the rings (or the edit boxes)
-    /// come back.
+    /// come back. The player rides this BEFORE the synthetic release
+    /// (night-cybergym-18): the app below holds the implicit grab
+    /// until the release lands, and the release is what hands the
+    /// pointer focus back to the ring — the finger cursor returns
+    /// with no synthetic motion. Ride [`Scene::sync_region`] after
+    /// it, so the restored region is applied before the release.
     pub fn end_pass_through(&mut self) -> Result<(), BubbleError> {
         if !self.state.pass_through {
             return Ok(());
         }
         self.state.pass_through = false;
         self.state.apply_input_region()
+    }
+
+    /// Wait until the compositor APPLIED the region the last commit
+    /// wrote (night-cybergym-18): a `wl_display.sync` roundtrip. The
+    /// compositor answers the sync only after it processed every
+    /// request that preceded it, so the roundtrip returning IS the
+    /// proof the region stands. Every event the compositor sent on
+    /// the way is dispatched here too — through the scene's own
+    /// handlers, while the window flag still reads what the player
+    /// last set — so an echo that arrives inside the window meets
+    /// the echo law with the law armed.
+    pub fn sync_region(&mut self) -> Result<usize, BubbleError> {
+        let dispatched = self.queue.roundtrip(&mut self.state).map_err(|e| {
+            self.state.closed = true;
+            BubbleError::Disconnected(e.to_string())
+        })?;
+        self.conn.flush().map_err(|e| {
+            self.state.closed = true;
+            BubbleError::Disconnected(e.to_string())
+        })?;
+        Ok(dispatched)
+    }
+
+    /// Open the echo window around a synthetic press: the stamp is
+    /// the kernel-clock millisecond read just before the write
+    /// (night-cybergym-18, the echo identity).
+    pub fn note_echo_press(&mut self, press_ms: u32) {
+        self.state.echo_window = Some(pass_through::echo_window_opens(press_ms));
+    }
+
+    /// Close the echo window's far edge past a synthetic release.
+    pub fn note_echo_release(&mut self, release_ms: u32) {
+        if let Some(window) = self.state.echo_window {
+            self.state.echo_window = Some(pass_through::echo_window_closes(window, release_ms));
+        }
+    }
+
+    /// True while the compositor's pointer stands exactly where a
+    /// gesture pressed (night-cybergym-18): the replay's press lands
+    /// in place only then — a pointer that moved on (the gesture
+    /// waited on a quiet lane) or left the ring gets the aim.
+    pub fn pointer_stands_at(&self, x: i32, y: i32) -> bool {
+        self.state.pointer == Some((f64::from(x), f64::from(y)))
+    }
+
+    /// Take the echo ledger: how many presses the two echo nets
+    /// dropped since the last read (the verbose lane's own line).
+    pub fn take_echo_drops(&mut self) -> u64 {
+        std::mem::take(&mut self.state.echo_drops)
     }
 
     /// The parked console's config write, handed to the player —
@@ -5313,8 +5382,22 @@ struct SceneState {
     /// True while the player empties the input region for a replay
     /// press (the synthetic press must fall through to the app
     /// below). The flag feeds [`input_rects`]; the player restores
-    /// it on the release.
+    /// it before the synthetic release (the schedule law,
+    /// night-cybergym-18 — `overlay::pass_through`).
     pass_through: bool,
+    /// The echo window (night-cybergym-18): the kernel-clock
+    /// milliseconds the player stamped around its own synthetic
+    /// press and release. A LEFT Button(down) whose stamp lies inside
+    /// it is the overlay's own press coming home, whatever the flag
+    /// above reads when the event is dispatched — the second net
+    /// behind [`echo_verdict`] (the window flag is only true while
+    /// the player is inside the drain; an echo dispatched after it
+    /// closed would otherwise read as a real press and arm the loop
+    /// the owner's desktop froze on).
+    echo_window: Option<(u32, u32)>,
+    /// How many presses the two echo nets dropped — the verbose
+    /// lane's own ledger.
+    echo_drops: u64,
     /// The input region the surface last committed, as the pure
     /// law's own rects (night-cybergym-10, the region resync law's
     /// baseline). The region is a Wayland PROPERTY with no read
@@ -5480,18 +5563,39 @@ struct SceneState {
 /// lane. A real gesture that landed on a bubble's ring is replayed on
 /// the virtual pointer while the overlay's input region is
 /// temporarily empty — the app below receives the click (or the
-/// drag, motion for motion) it aimed at, ~15 ms later.
+/// drag, motion for motion) it aimed at. Since night-cybergym-18 the
+/// lane rides the pure schedule (`overlay::pass_through`): the empty
+/// region is APPLIED before the press, the region RETURNS before the
+/// release, and a click carries no motion of its own.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum PointerReplay {
-    /// The button went down at (x, y): region empties, then the
-    /// synthetic press.
+    /// The button went down at (x, y) somewhere the pointer was not:
+    /// the gesture was born on the touchscreen, so the synthetic
+    /// press aims there first.
     Press(i32, i32),
+    /// The button went down at (x, y) where the pointer already
+    /// stood (the mouse's own gesture): the synthetic press lands in
+    /// place — no aim, no motion, nothing tugs the cursor. A gesture
+    /// that waited for a quiet lane still aims (the pointer may have
+    /// moved since); the schedule decides.
+    PressHere(i32, i32),
     /// The pointer moved while the button was down: the synthetic
     /// walk (the same pure aim the drag law rides).
     Motion(i32, i32),
-    /// The button came up: the synthetic release, then the region
-    /// returns.
+    /// The button came up: the synthetic release, after the region
+    /// returned (the app below holds the implicit grab until it
+    /// lands).
     Release,
+}
+
+/// Which surface handed the button lane its event
+/// (night-cybergym-18): the mouse's pointer, or the touchscreen's
+/// adopted finger. The replay lane presses in place only for the
+/// pointer — a finger's position was never the pointer's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ButtonOrigin {
+    Pointer,
+    Touch,
 }
 
 /// The edit gesture's window, whole milliseconds (night-masterzen-1,
@@ -6665,6 +6769,8 @@ impl SceneState {
             replay_buffer: Vec::new(),
             replaying: false,
             pass_through: false,
+            echo_window: None,
+            echo_drops: 0,
             clock: std::time::Instant::now(),
             birth: None,
             birth_frame: 0,
@@ -7296,7 +7402,33 @@ impl SceneState {
         &mut self,
         button: u32,
         button_state: wayland_client::WEnum<wl_pointer::ButtonState>,
+        stamp_ms: u32,
+        origin: ButtonOrigin,
     ) {
+        // night-cybergym-18, the echo identity — the second net. The
+        // window flag above (night-cybergym-17) is only true while
+        // the player stands inside its drain, and the player reads
+        // its socket AFTER the drain closed the window: an echo that
+        // reached the socket late was dispatched with the flag down
+        // and read as a real press — the loop the owner's desktop
+        // froze on, live through every earlier echo law. The stamp
+        // closes the gap: the event carries the kernel's own
+        // CLOCK_MONOTONIC reading of OUR write (the input core stamps
+        // an event as it passes it down), so a press whose stamp lies
+        // inside the window the player recorded around its injection
+        // is our own word whatever lane it arrives on. Only the LEFT
+        // press is judged: the RIGHT button is a real hand's wire,
+        // and a release is never an echo (nothing is armed for it to
+        // close).
+        let is_down = matches!(
+            button_state,
+            wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)
+        );
+        let is_left = button == BTN_LEFT as u32;
+        if is_left && is_down && pass_through::echo_identity(self.echo_window, stamp_ms) {
+            self.echo_drops += 1;
+            return;
+        }
         // night-cybergym-17, the echo law (the owner's frozen-desktop
         // report): while the pass-through window lives, the overlay's
         // input region is EMPTY — a real press cannot originate on
@@ -7317,14 +7449,8 @@ impl SceneState {
         // gesture resolves through the armed replay's own Release
         // (the implicit grab delivers it to this surface regardless
         // of the region).
-        if echo_verdict(
-            self.pass_through,
-            button == BTN_LEFT as u32,
-            matches!(
-                button_state,
-                wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)
-            ),
-        ) {
+        if echo_verdict(self.pass_through, is_left, is_down) {
+            self.echo_drops += 1;
             return;
         }
         // night-cybergym-8: any press — the welcome's own
@@ -7715,7 +7841,23 @@ impl SceneState {
                         // release closes the gesture and hands
                         // the whole shape to the queue.
                         self.replaying = true;
-                        self.replay_buffer.push(PointerReplay::Press(px, py));
+                        // night-cybergym-18: the mouse's own gesture
+                        // presses in place — the pointer stood here
+                        // when the button went down, and the replay's
+                        // press needs no aim to land where the gesture
+                        // did (the aim was the owner's micro-magnetic
+                        // cursor: a tug back to the pixel, then the
+                        // one-pixel grab jitter). A finger's gesture
+                        // was never the pointer's: it rides the aim.
+                        // A DRAG keeps the aim too (the shape the
+                        // reverse-drag report validated) — the
+                        // schedule decides that from the gesture's
+                        // motions, not the press's origin.
+                        self.replay_buffer.push(if origin == ButtonOrigin::Pointer {
+                            PointerReplay::PressHere(px, py)
+                        } else {
+                            PointerReplay::Press(px, py)
+                        });
                     }
                 }
                 wayland_client::WEnum::Value(wl_pointer::ButtonState::Released)
@@ -8030,12 +8172,16 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
             wl_pointer::Event::Button {
                 button,
                 state: button_state,
+                time,
                 ..
             } => {
                 // The button lane lives in ONE method (night-cybergym-12):
                 // the pointer and the touchscreen's touch drive the same
                 // press/release law — two input surfaces, one verdict.
-                state.pointer_button(button, button_state);
+                // The event's own stamp rides along (night-cybergym-18):
+                // it is the kernel's reading of the write, the echo
+                // identity's ruler.
+                state.pointer_button(button, button_state, time, ButtonOrigin::Pointer);
             }
             // The pointer left the surface: a press or a motion
             // that follows carries fresh coordinates (the enter),
@@ -8079,7 +8225,7 @@ impl Dispatch<wl_touch::WlTouch, ()> for SceneState {
         _qhandle: &QueueHandle<Self>,
     ) {
         match event {
-            wl_touch::Event::Down { id, x, y, .. } => {
+            wl_touch::Event::Down { id, x, y, time, .. } => {
                 state.touch_id = touch_adopt(state.touch_id, id, true);
                 if state.touch_id == Some(id) {
                     // The entry carries its own sample and stamp (the
@@ -8088,6 +8234,8 @@ impl Dispatch<wl_touch::WlTouch, ()> for SceneState {
                     state.pointer_button(
                         BTN_LEFT as u32,
                         wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed),
+                        time,
+                        ButtonOrigin::Touch,
                     );
                 }
             }
@@ -8096,13 +8244,15 @@ impl Dispatch<wl_touch::WlTouch, ()> for SceneState {
                     state.pointer_motion(x, y);
                 }
             }
-            wl_touch::Event::Up { id, .. } => {
+            wl_touch::Event::Up { id, time, .. } => {
                 let was_adopted = state.touch_id == Some(id);
                 state.touch_id = touch_adopt(state.touch_id, id, false);
                 if was_adopted {
                     state.pointer_button(
                         BTN_LEFT as u32,
                         wayland_client::WEnum::Value(wl_pointer::ButtonState::Released),
+                        time,
+                        ButtonOrigin::Touch,
                     );
                     state.pointer = None;
                 }
@@ -8110,11 +8260,14 @@ impl Dispatch<wl_touch::WlTouch, ()> for SceneState {
             wl_touch::Event::Frame => state.pointer_frame(),
             // The compositor cancels the touches (a grab, a seat
             // change): the adopted finger lifts through the same
-            // release law — the desktop never inherits a ghost.
+            // release law — the desktop never inherits a ghost. The
+            // cancel carries no stamp; a release is never an echo.
             wl_touch::Event::Cancel if state.touch_id.take().is_some() => {
                 state.pointer_button(
                     BTN_LEFT as u32,
                     wayland_client::WEnum::Value(wl_pointer::ButtonState::Released),
+                    0,
+                    ButtonOrigin::Touch,
                 );
                 state.pointer = None;
             }

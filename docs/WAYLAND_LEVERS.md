@@ -29,7 +29,14 @@ product's foundation and its hardest limit:
   widens the region to the whole output (every press must resolve
   it), and a pass-through replay empties it (the synthetic gesture
   must fall through). One law, three shapes, and the product stands
-  on it.
+  on it. A region change is a request, and a request is not applied
+  the moment it is written: the client buffers it until a flush, and
+  the compositor applies it when it reads it. The replay therefore
+  waits for each of its two swaps with a `wl_display.sync` roundtrip
+  (the compositor answers the sync only after it processed the
+  commit before it) — the empty region is APPLIED before the
+  synthetic press exists, and the rings are applied again before the
+  synthetic release (night-cybergym-18).
 - **The limit:** the same law means **there is no passive pointer
   sight in Wayland.** A client cannot watch the pointer outside its
   own input region — not with a trick, not with a second surface (a
@@ -46,7 +53,7 @@ product's foundation and its hardest limit:
 
 | Lever | Protocol | What it buys | The proof |
 | --- | --- | --- | --- |
-| Click-through by construction | `wl_surface.set_input_region` | The overlay steals nothing: the region is the rings + the console in play mode, the whole output while a menu stands, empty during a replay | the input-region tests + the click battery (the region rects re-derived every loop tick, the resync law) |
+| Click-through by construction | `wl_surface.set_input_region` + `wl_display.sync` | The overlay steals nothing: the region is the rings + the console in play mode, the whole output while a menu stands, empty during a replay — and each swap of the replay is waited for, so the press lands on the app below and the release finds the rings back | the input-region tests + the click battery (the region rects re-derived every loop tick, the resync law) + the replay schedule's modelled-compositor pins (`src/overlay/pass_through.rs`) |
 | The layer, not a window | `zwlr_layer_shell_v1` v4, Top layer, `exclusive_zone(-1)`, keyboard interactivity None | The overlay floats above every app and never owns the keyboard | the scene's own bind + the headless sway seat in the proof battery |
 | The touchscreen's own lane | `wl_seat.get_touch` + `wl_touch` (Down/Motion/Up/Frame/Cancel) | Fingers drive the overlay NATIVELY — the first finger adopted, its press/release/motion the same verdict the mouse gets (night-cybergym-12). No pointer emulation needed; a touch-only seat is no longer inert | the `touch_adopt` pin + the shared `pointer_button`/`pointer_motion`/`pointer_frame` methods |
 | The capability negotiation | `wl_seat` v1..=9 + the Capabilities event | Pointer and touch are bound ONLY when the seat advertises them — a headless CI seat advertises nothing and kills nothing (the first M2 push died on exactly this) | the seat dispatch's once-only law + the headless CI lane |

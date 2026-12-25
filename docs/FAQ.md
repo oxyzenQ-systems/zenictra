@@ -212,11 +212,15 @@ The owner's chess.com report, honestly split into its parts:
   the pointer's own position carries no motion of its own (the
   kernel drops a no-op axis write), so the second down arrived with
   no fresh pointermove since the drop: the exact shape a human hand
-  never produces. The grab-jitter law still precedes every
-  same-position press on the POINTER lane (the replay half) with a
-  one-pixel jitter and back — two
+  never produces. The grab-jitter law still precedes every AIMED
+  press on the POINTER lane with a one-pixel jitter and back — two
   kernel-forwarded motion frames ahead of the down, the settle a
-  human hand always makes. The bubble half of the problem is
+  human hand always makes. Since night-cybergym-18 a replayed CLICK
+  is not aimed: the pointer still stands where the gesture pressed,
+  so the button goes down in place with no motion on the wire (the
+  jitter on a click was a tug on the cursor the owner could feel). A
+  replayed drag keeps the aimed press, exactly the shape this report
+  validated. The bubble half of the problem is
   retired with v3S: a touch-down with no motion is the NATURAL
   touchscreen shape (a phone finger lands where it taps), so the
   touch lane never jitters and never needs to.
@@ -224,7 +228,9 @@ The owner's chess.com report, honestly split into its parts:
 Verified by: the multitouch row's retirement (the historical
   one-button/drag row — the whole-stroke shape — is retired with
   the law it pinned; the grab-jitter row stays alive in the
-  pointer lane's replay press, which the battery no longer drives).
+  pointer lane's aimed replay press, which the battery no longer
+  drives; the click's in-place press is pinned by
+  `schedule_a_click_carries_no_motion`).
 
 ### How do I edit bubbles without opening a terminal?
 
