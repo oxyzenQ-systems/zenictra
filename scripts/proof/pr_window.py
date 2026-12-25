@@ -774,8 +774,13 @@ def _scene_rows(
         # race the drain — the window rows' console click rides a
         # region that must already stand restored, so the cursor
         # parks at the neutral station and the settle doubles.
+        # DIAGNOSTIC (night-cybergym-17, third round): 5 full
+        # seconds — if the window rows still fail after FIVE, the
+        # residue is STATE the replay leaves, never timing (every
+        # drain the player can run has long landed). The verdict
+        # arbitrates the two families cleanly.
         pointer.move(*CURSOR_PARK)
-        time.sleep(SETTLE_S)
+        time.sleep(5.0)
 
 
 def _window_rows(
