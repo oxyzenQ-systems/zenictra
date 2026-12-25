@@ -245,4 +245,16 @@ was done:
   grammar, the doctor), each riding the full local gate
   (`build.sh check-all -q`: fmt, clippy -D warnings, the suite —
   381 passed, 0 failed at the head), and the CI round was watched
-  to green on the pushed head.
+  on the pushed head.
+- **The watch's catch — the supermassive idle probe, re-grounded.**
+  The first pass's CI was never watched, and it was red: the
+  Supermassive lane had failed since f1e4eae (run 288 onward), the
+  failing probe "the idle pair is a clean frame (no flicker)". The
+  root cause is the motion law itself working as the owner specced:
+  the harness's keydown-only presses leave every key HELD, a held
+  key now animates ("naik turun kalo ditekan"), and 10218 px of
+  intended motion read as flicker. The probe now releases the keys
+  first, takes a fresh post-release reference, and demands two
+  shots of the truly idle screen be identical — the same no-flicker
+  contract, measured under the new law honestly (a held key is not
+  an idle screen).

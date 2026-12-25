@@ -2931,6 +2931,16 @@ vocabularies compared span-for-span.
   clippy -D warnings clean), each micro-commit riding the full
   local gate, three pushes to origin main, the CI round watched
   on the pushed head. No version bump, no tag — the owner's law.
+- **The watch's catch: the supermassive idle probe re-grounded.**
+  The first pass never watched CI, and the Supermassive lane had
+  been red since the first pass's own head (run 288 onward) — the
+  "idle pair is a clean frame (no flicker)" probe read 10218 px of
+  the new press motion as flicker, because the harness's
+  keydown-only presses leave every key HELD and a held key now
+  animates by the owner's own spec. The probe now releases the
+  keys, takes a fresh post-release reference, and demands two
+  shots of the truly idle screen be identical — the same
+  no-flicker contract under the new motion law.
 
 ### night-cybergym-12 (2026-12-25) — the touch lane, the honest ledger, the two on modes, the dead clock
 

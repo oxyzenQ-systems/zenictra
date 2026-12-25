@@ -170,23 +170,30 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
                 f"only {dirty_frames}/5 frames moved pixels",
             )
 
-            # The idle pair: no key, the region returns to the baseline
-            # (the renderer does not flicker).
+            # The idle pair (night-cybergym-13's honest re-grounding):
+            # the keys RELEASE first, then two shots of the truly idle
+            # screen must be identical (the renderer does not flicker).
+            # The motion law moved the ground under the old probe: the
+            # harness's keydown-only presses leave every key HELD, and
+            # a held key now animates by the owner's own spec ("naik
+            # turun kalo ditekan") — 10218 px of intended motion read
+            # as flicker. The releases land every ink home on the next
+            # frame (the release-lands-home law), a fresh post-release
+            # reference is taken, and the idle pair is two shots of the
+            # idle screen itself: zero state change, zero pixels.
+            for code in codes:
+                injector.release(code)
+            time.sleep(0.5)  # the releases land home on the next frame
+            settled = os.path.join(shots, "mass-idle-base.png")
+            _shot(user, runtime_dir, display, settled)
             time.sleep(0.5)
             idle = os.path.join(shots, "mass-idle.png")
             _shot(user, runtime_dir, display, idle)
-            # The flicker check compares the idle shot against the LAST
-            # KEYED FRAME, not the baseline: the bubble holds its last
-            # letter until a new key or an edit flip, so the idle delta
-            # against the baseline is the bubble's own presence (5024
-            # px), not flicker - the live finding the second fleet run
-            # named.
-            last_frame = os.path.join(shots, "mass-frame-4.png")
-            idle_cells, _, _ = _region_metrics(last_frame, idle)
+            idle_cells, _, _ = _region_metrics(settled, idle)
             if idle_cells == 0:
                 led.pass_row(
                     "the idle pair is a clean frame (no flicker)",
-                    "0 px differ from the last keyed frame without a keystroke",
+                    "0 px differ across the idle window (no key held)",
                 )
             else:
                 led.fail_row(
