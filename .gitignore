@@ -51,3 +51,18 @@ __pycache__/
 # when ignored — and never the index; the commit it names is
 # already pinned by the tag itself.
 /assets/release-commit.txt
+
+# Secrets law: the repo never carries credentials - a token that
+# lands in the tree is an incident, not a convenience. The named
+# patterns are the standard spellings (.env and its variants, the
+# dotfile secret, the PEM/key family, SSH identities, and a
+# secrets/ directory).
+.env
+.env.*
+.secret
+*.secret
+secrets/
+*.pem
+*.key
+id_rsa*
+id_ed25519*
