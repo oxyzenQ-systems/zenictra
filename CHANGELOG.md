@@ -2794,6 +2794,67 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-14 (2026-12-25) — the o-flash name, the six doors, the terminal guard
+
+The owner's asks, translated: rename the default opening's button to
+the owner's own word ("nama buttonnya itu 'o-flash' bukan
+'brand-flash'"); widen the bubble-and-button animation to SIX
+synchronized doors; and harden the foreground terminal so the game
+keys stop dirtying the terminal that runs the player ("hanya ctrl+c
+yang bisa input lainnya ngak bisa") — plus the standing asks
+(multitouch depth-audit, CLI parity, structure parity) re-verified.
+
+- **The o-flash rename.** The default opening's file spelling and
+  sheet button is `o-flash` now (the enum variant follows), the
+  living docs (README, docs/README, docs/INNOVATIONS) ride the new
+  name, and the cybergym-13 audit record keeps the historical
+  spelling as history. The opening itself is unchanged — the
+  oxyzenQ-systems word, the lone Q in #A855F7, the 112 px cap, the
+  flash-hold-fade timeline; only the NAME moved. The landing banner
+  names itself honestly ("the o-flash landed — the world stands").
+- **The six bubble-animation doors.** halo-shimmer joins (two aura
+  rings breathe around the pressed bubble in counter-phase, the ink
+  itself still — the quiet luxury of a halo that never rests) and
+  liquid-sink joins (the pressed ink eases down into its own pooled
+  glow and rises back — the mirrored arc of the aurora lift). The
+  sheet's row lists all six, the default stays the scarce
+  aurora-lift, the click still applies REALTIME, and the lane pins
+  hold each new door inside its band (the shimmer's halo
+  1.5..=11.5 px at 0.18..=0.48 alpha; the liquid's pool 2..=9 px,
+  its lift 0..=5 px — only down).
+- **The foreground terminal guard.** The owner's live report: PUBG
+  keys (a s d w q r) echoed back as words into the terminal running
+  `zenictra on`. The guard: a TTY stdin goes raw for the session
+  (ECHO/ICANON/ISIG off — the kernel stops echoing and
+  line-editing), a drain thread swallows every byte, and Ctrl+C —
+  the ONE live key — arrives as the raw 0x03 and forwards as the
+  real SIGINT the wake lane answers (the exit resync unchanged). A
+  non-TTY stdin (the proof batteries, CI) is a no-op so the
+  letter-echo instruments keep their lane; the drop restores the
+  terminal byte-exactly on every exit path. Four unit pins hold the
+  decision; scripts/proof/pr_terminal.py holds the termios law live
+  on a pty (3 rows pass: no echo with the flags, 0x03 is data with
+  -isig, echo returns after restore).
+- **The standing asks, re-verified (the honest notes).** The
+  multitouch lane is at peak (the v3S independent slots, the mask
+  book, the blank-screen pins — nothing re-architected, the owner's
+  "skip if peak" law). The CLI parity re-diffed live against the
+  zyntralium sibling on a truecolor pty: the SGR vocabularies are
+  IDENTICAL on -h and -V (span-for-span, zero drift), the doctor
+  shares the byte-identical field-column law (every shared label's
+  padding identical), and the content differences that remain are
+  honest product differences (zenictra's doctor carries its own
+  Wayland/uinput/BTF facts; the sibling carries cgroup/helper facts;
+  zenictra's doctor exit-1-on-failure stays its own documented
+  contract). `ebpf-prebuilt/` verified structurally identical in
+  shape to the sibling (manifest.toml + one BTF-free eBPF ELF, the
+  blake3-pinned parity gate green: "the prebuilt lane matches the
+  ebpf/ tree, the pins hold, and the artifact is BTF-free").
+- **The suite at the head: 385 passed, 0 failed** (fmt clean,
+  clippy -D warnings clean), each micro-commit riding the local
+  gates, three pushes to origin main. No version bump, no tag —
+  the owner's law.
+
 ### night-cybergym-13 (2026-12-25) — the measured precision, the ghost-touch hardening, the brand flash, the bubble animation
 
 The owner's asks, translated: verify the precision for real ("verify
