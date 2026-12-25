@@ -2836,6 +2836,23 @@ the set-master window never showed it) and the messy `-v` foreground
   echo law stays as the standing net for the residue class. Pinned
   pure (`deferred_handoff` — closed hands whole, open hands
   nothing).
+- **The orphaned press (the third round, the trace lane's verdict).**
+  The deferral's first cut shipped its own residue: the handed
+  gesture carried the recorded press and motions WITHOUT the closing
+  release — the drain replayed an ORPHANED PRESS, the pass-through
+  window opened and never closed, the input region stood empty
+  forever, and every later click on the desktop fell through to
+  whatever lived below. One bug, two readings: on kwin the virtual
+  button stayed down (the owner's frozen cursor, dead clicks); on
+  sway the proof battery's window row read 0 px. Found by the trace
+  lane (the scene's own event stream printed around the failure —
+  `DRAIN begin` printed, `DRAIN end` never did) and fixed as the
+  hand's own law: the closing release is the buffer's LAST event,
+  appended before the handoff, never the drain's afterthought. The
+  pin names the orphan's shape so the class cannot return. The
+  trace lane itself retired with the catch (its lowercase stream
+  polluted the battery's letter counting — an instrument must never
+  feed the measurement it serves).
 - **The letter line.** The letters write without a trailing newline
   (a held key streams its letters in place — the lane's own shape),
   and a banner landing after them glues onto the open line
