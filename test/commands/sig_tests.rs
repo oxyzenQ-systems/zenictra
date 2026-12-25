@@ -87,6 +87,39 @@ fn pristine_build_reports_the_stamped_signature_truth() {
     miri,
     ignore = "sig_report runs the D3 probe (current_exe/readlink) which Miri isolation refuses - the native CI lane owns it"
 )]
+fn the_depth_rows_align_the_status_word_at_column_22() {
+    // night-cybergym-13 (the zyntralium parity law): the sibling
+    // renders `D{i} {name:<18} {status}`, landing the status word at
+    // column 22; this report pads the joined `D{i} name` to the same
+    // 22, so both depth matrices align column-for-column and read as
+    // one family. Any drift of the pad width fails here first.
+    let (text, _) = sig_report(&collect_ladder());
+    for prefix in [
+        "D0 runtime-identity",
+        "D1 embedded-marker",
+        "D2 anchor-integrity",
+        "D3 binary-self-hash",
+        "D4 tap-object",
+        "D5 commit-signature",
+    ] {
+        let line = text
+            .lines()
+            .find(|line| line.starts_with(prefix))
+            .unwrap_or_else(|| panic!("the {prefix} row must exist:\n{text}"));
+        let padded = format!("{prefix:<22}");
+        assert_eq!(
+            &line[..22],
+            padded.as_str(),
+            "the status word must land at column 22 (the sibling's column law):\n{text}"
+        );
+    }
+}
+
+#[test]
+#[cfg_attr(
+    miri,
+    ignore = "sig_report runs the D3 probe (current_exe/readlink) which Miri isolation refuses - the native CI lane owns it"
+)]
 fn report_names_the_owner_identity() {
     let (text, _) = sig_report(&collect_ladder());
     // night-ux-orion-3: the manifest itself is year-free, so the

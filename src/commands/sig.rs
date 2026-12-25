@@ -487,11 +487,16 @@ fn render_report(ladder: &SigLadder) -> String {
     let mut text = String::new();
     text.push_str(&crate::output::section("zenictra signature — depth matrix"));
     text.push('\n');
-    // The family's row frame (the zejtron byte shape): the depth id
-    // and name pad to column 21, the status word follows, then the
+    // The family's row frame (the zejtron byte shape, column-aligned
+    // with the zyntralium sibling — night-cybergym-13): the depth id
+    // and name pad to column 22, the status word follows, then the
     // em-dash and the detail — `D5 commit-signature  refused — ...`.
+    // The sibling renders `D{i} {name:<18} {status}` (3 + 18 + 1 =
+    // 22); padding the joined `D{i} name` to 22 lands the status word
+    // on the same column in both, so the two depth matrices read as
+    // one family column-for-column.
     for (i, row) in ladder.rows.iter().enumerate() {
-        text.push_str(&format!("{:<21}", format!("D{i} {}", row.name)));
+        text.push_str(&format!("{:<22}", format!("D{i} {}", row.name)));
         text.push_str(&format!("{} — {}\n", row.status.word(), row.detail));
     }
     text.push('\n');
