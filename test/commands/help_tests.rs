@@ -59,12 +59,101 @@ fn the_subtitle_is_the_manifest_description() {
 }
 
 #[test]
-fn the_reference_carries_the_shared_license_line() {
+fn the_reference_ends_on_its_last_content_line() {
+    // night-cybergym-13 (the sibling's end law): the reference
+    // carries NO license footer and no "Without a subcommand" note —
+    // the version report owns BOTH license doors (LICENSE_LINE), and
+    // the reference ends on its last content line, exactly the way
+    // the zyntralium reference ends.
     let text = render_reference(false);
     assert!(
-        text.contains("License: AGPL-3.0-only OR LicenseRef-Commercial"),
-        "both license doors ride the shared const:\n{text}"
+        !text.contains("License: AGPL"),
+        "the version report owns the license doors, never the reference:\n{text}"
     );
+    assert!(
+        !text.contains("Without a subcommand"),
+        "the sibling's reference carries no bare-invocation note:\n{text}"
+    );
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(
+        lines.last(),
+        Some(&"  --check-update   Check the latest upstream GitHub release"),
+        "the reference ends on its last content line — the final flag row:\n{text}"
+    );
+}
+
+#[test]
+fn the_usage_and_examples_headers_touch_their_first_line() {
+    // The sibling's blank law: "Usage:" and "Examples:" carry NO blank
+    // line between the header and the first content line — only the
+    // verb sections (Run:/Read:/Set up:) open with one.
+    let text = render_reference(false);
+    let lines: Vec<&str> = text.lines().collect();
+    let usage = lines
+        .iter()
+        .position(|l| *l == "Usage:")
+        .expect("the Usage: header exists");
+    assert_eq!(
+        lines[usage + 1],
+        "  zenictra [OPTIONS] [COMMAND]",
+        "the synopsis touches the Usage: header:\n{text}"
+    );
+    let examples = lines
+        .iter()
+        .position(|l| *l == "Examples:")
+        .expect("the Examples: header exists");
+    assert_eq!(
+        lines[examples + 1],
+        "  zenictra status",
+        "the first bare example touches the Examples: header:\n{text}"
+    );
+}
+
+#[test]
+fn the_verb_blocks_ride_the_four_space_description_column() {
+    // The sibling's verb-block law: the synopsis sits at the
+    // two-space indent, every description line at FOUR spaces, and
+    // the annotated example pair (`# note` above, the command below)
+    // rides the same four-space column inside the block.
+    let text = render_reference(false);
+    for needle in [
+        "    Plant the kernel tap + the pinned control plane (once per boot).",
+        "    # the privileged plant, once per boot",
+        "    sudo zenictra attach",
+        "    # probe this machine's rows",
+        "    zenictra setup --check",
+    ] {
+        assert!(text.contains(needle), "the four-space column law:\n{text}");
+    }
+    assert!(
+        !text.contains("      Plant the kernel tap"),
+        "the old six-space description column is retired:\n{text}"
+    );
+}
+
+#[test]
+fn the_global_options_column_lands_at_nineteen() {
+    // The sibling's flag_row law: the header and the rows touch (no
+    // blank after "Global options:"), and every row lands its
+    // description column at 19 — the spelling in the grey grammar
+    // tier, the description in default prose.
+    let text = render_reference(false);
+    let lines: Vec<&str> = text.lines().collect();
+    let header = lines
+        .iter()
+        .position(|l| *l == "Global options:")
+        .expect("the Global options: header exists");
+    assert_eq!(
+        lines[header + 1],
+        "  -V, --version    Print complete version and build information",
+        "the first flag row touches the header and lands at column 19:\n{text}"
+    );
+    for row in [
+        "  -h, --help       Print this reference",
+        "  --check-update   Check the latest upstream GitHub release",
+    ] {
+        assert!(text.contains(row), "the flag_row column law:\n{text}");
+    }
 }
 
 #[test]

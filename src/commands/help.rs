@@ -16,6 +16,22 @@
 //! adding a command without updating this module fails the suite
 //! (the tests below).
 //!
+//! Grammar (night-cybergym-13, the zyntralium sibling's byte law —
+//! the owner's "identic end to end" mandate): the banner, blank,
+//! subtitle, blank; `Usage:` and its synopsis TOUCH (no blank line
+//! between header and content); `Examples:` carries bare runnable
+//! commands; the verb sections (Run:/Read:/Set up:) open with a
+//! blank after the header, every verb renders a synopsis at the
+//! two-space indent in the grey grammar tier, descriptions ride the
+//! FOUR-space column, annotated example pairs (`# note` above, the
+//! command in status green below) live inside the blocks at the
+//! same four-space column, and `Global options:` rows render
+//! through the sibling's flag_row law — header and rows touch, the
+//! description column lands at 19. The reference ENDS on its last
+//! content line: no "Without a subcommand" note, no license footer
+//! — the version report owns both license doors, and the sibling's
+//! reference carries neither tail line either.
+//!
 //! Tier law (the zylaxion help contract, one palette — see
 //! [`crate::cli::styles`]): the banner and every section heading ride
 //! brand purple bold; every verb synopsis and every flag spelling
@@ -24,7 +40,7 @@
 //! stays default. Under a pipe or `NO_COLOR` everything degrades to
 //! byte-exact plain text (the stdout capability gate).
 
-use crate::cli::{ABOUT, LICENSE_LINE};
+use crate::cli::ABOUT;
 use crate::output::{BRAND_OPEN, GREY_OPEN, OK_OPEN, RESET};
 
 /// Greedy word-wrap at `width` columns: the banner's subtitle IS the
@@ -87,58 +103,59 @@ pub(crate) fn render_reference(color: bool) -> String {
     }
     push(String::new());
 
-    // The masterclass usage block: every reference opens with the one
-    // usage line and three runnable examples, so the quick-start
-    // lives above the full command tour. The grammar mirrors clap's
-    // own error footer byte for byte: one usage grammar on every
-    // surface, never a curated second spelling.
+    // Usage grammar (the sibling's byte law): the header and the
+    // synopsis touch — no blank line after "Usage:" — and the
+    // usage line itself is clap's own error-footer grammar, one
+    // spelling on every surface.
     push(brand("Usage:"));
-    push(String::new());
     push(grey("  zenictra [OPTIONS] [COMMAND]"));
     push(String::new());
+
+    // The quick-start examples (the sibling's byte law): the header
+    // and the first command touch, and the top-level examples ride
+    // BARE — the `#` annotated pairs belong to the verb blocks
+    // below, where each pair teaches one verb.
     push(brand("Examples:"));
-    push(String::new());
-    push("  # the one-screen truth, before anything else".into());
     push(ok("  zenictra status"));
-    push("  # the first stop when something feels off".into());
     push(ok("  zenictra doctor"));
-    push("  # the bubbles go live, the keys click".into());
     push(ok("  zenictra on"));
     push(String::new());
 
+    // Run: — the kernel lane and the player
     push(brand("Run:"));
     push(String::new());
     push(grey("  sudo zenictra attach"));
-    push("      Plant the kernel tap + the pinned control plane (once per boot).".into());
-    push("      The ONE privileged surface; every other verb stays unprivileged.".into());
-    push(ok("      sudo zenictra attach"));
+    push("    Plant the kernel tap + the pinned control plane (once per boot).".into());
+    push("    The ONE privileged surface; every other verb stays unprivileged.".into());
+    push("    # the privileged plant, once per boot".into());
+    push(ok("    sudo zenictra attach"));
     push(String::new());
     push(grey("  zenictra on [-v|--verbose]"));
-    push("      Raise the bubbles and run the player in the foreground.".into());
-    push("      Bare `on` is the clean lane; -v is the depth lane (every".into());
-    push("      build, kernel, Wayland fact and the live setting ledger).".into());
+    push("    Raise the bubbles and run the player in the foreground.".into());
+    push("    Bare `on` is the clean lane; -v is the depth lane (every".into());
+    push("    build, kernel, Wayland fact and the live setting ledger).".into());
     push(String::new());
     push(grey("  zenictra off"));
-    push("      Close the gate — the player exits clean, idempotent.".into());
+    push("    Close the gate — the player exits clean, idempotent.".into());
     push(String::new());
     push(grey("  sudo zenictra detach"));
-    push("      Remove every pin — nothing of zenictra remains in the kernel.".into());
+    push("    Remove every pin — nothing of zenictra remains in the kernel.".into());
     push(String::new());
 
     push(brand("Read:"));
     push(String::new());
     push(grey("  zenictra status"));
-    push("      The one-screen truth: kernel verdict, pins, gate, player.".into());
+    push("    The one-screen truth: kernel verdict, pins, gate, player.".into());
     push(String::new());
     push(grey("  zenictra sig"));
-    push("      Provenance depth-matrix report: the embedded masked".into());
-    push("      signature, verified layer by layer (exit 1 on tamper".into());
-    push("      or an unsigned commit).".into());
+    push("    Provenance depth-matrix report: the embedded masked".into());
+    push("    signature, verified layer by layer (exit 1 on tamper".into());
+    push("    or an unsigned commit).".into());
     push(String::new());
     push(grey("  zenictra --check-update"));
-    push("      Check the latest upstream GitHub release (15 s fetch,".into());
-    push("      one per hour; never sudo — exit 0 on every verdict,".into());
-    push("      including the throttle).".into());
+    push("    Check the latest upstream GitHub release (15 s fetch,".into());
+    push("    one per hour; never sudo — exit 0 on every verdict,".into());
+    push("    including the throttle).".into());
     push(String::new());
 
     push(brand("Set up:"));
@@ -146,22 +163,27 @@ pub(crate) fn render_reference(color: bool) -> String {
     push(grey(
         "  zenictra setup [--check] [--emit <SECTION>] [--json]",
     ));
-    push("      The ledger: the canonical udev rule and units, printed".into());
-    push("      with their blake3 — never applied. `--check` probes this".into());
-    push("      machine (exit 0 only when every row is OK).".into());
-    push(ok("      zenictra setup --check"));
+    push("    The ledger: the canonical udev rule and units, printed".into());
+    push("    with their blake3 — never applied. `--check` probes this".into());
+    push("    machine (exit 0 only when every row is OK).".into());
+    push("    # probe this machine's rows".into());
+    push(ok("    zenictra setup --check"));
     push(String::new());
     push(grey("  zenictra doctor"));
-    push("      System health report: build facts, kernel verdict,".into());
-    push("      session, tap. Exit 1 when any check fails.".into());
+    push("    System health report: build facts, kernel verdict,".into());
+    push("    session, tap. Exit 1 when any check fails.".into());
     push(String::new());
     push(grey("  zenictra config-setup-new"));
-    push("      Plant a fresh config file (the one sealed zenictra.toml)".into());
-    push("      when it is tampered or missing; a healthy one refuses.".into());
+    push("    Plant a fresh config file (the one sealed zenictra.toml)".into());
+    push("    when it is tampered or missing; a healthy one refuses.".into());
     push(String::new());
 
+    // Global options (the sibling's flag_row law): the header and
+    // the rows touch — no blank line between them — and every row
+    // lands its description column at 19, the spelling in the grey
+    // grammar tier, the description in default prose. One computed
+    // column so the geometry cannot drift per row.
     push(brand("Global options:"));
-    push(String::new());
     for (spelling, desc) in [
         (
             "-V, --version",
@@ -170,19 +192,14 @@ pub(crate) fn render_reference(color: bool) -> String {
         ("-h, --help", "Print this reference"),
         ("--check-update", "Check the latest upstream GitHub release"),
     ] {
-        let pad = 16usize.saturating_sub(spelling.len()).max(1);
+        let pad = 19usize.saturating_sub(spelling.len() + 2).max(1);
         push(format!("  {}{}{}", grey(spelling), " ".repeat(pad), desc));
     }
-    push(String::new());
-
-    push("Without a subcommand: this reference.".into());
-    push(String::new());
-    // The reference names BOTH license doors — the same const the
-    // version report and the file headers carry, so the license
-    // bytes can never drift.
-    push(format!(
-        "{LICENSE_LINE} | https://github.com/oxyzenQ-systems/zenictra"
-    ));
+    // The sibling's end law: the reference ends on its last content
+    // line — no "Without a subcommand" note, no license footer. The
+    // version report owns BOTH license doors (LICENSE_LINE), and the
+    // file headers own the rest; the reference carries neither tail
+    // line in the sibling's grammar either.
     out
 }
 
