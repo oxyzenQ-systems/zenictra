@@ -606,7 +606,7 @@ def battery(led: Ledger, binary: str, seat_env: list[str],
         # after the gate-on wait, restored in the finally below —
         # the leave-no-residue law holds for sysctls too.
         stats_prior: str | None = None
-        player = subprocess.Popen(seat_env + [binary, "on"],
+        player = subprocess.Popen(seat_env + [binary, "on", "-v"],
                                   stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT)
         try:

@@ -288,7 +288,7 @@ def _spawn_player(seat_env: list[str], binary: str):
     import subprocess
 
     return subprocess.Popen(
-        seat_env + [binary, "on"],
+        seat_env + [binary, "on", "-v"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
     )

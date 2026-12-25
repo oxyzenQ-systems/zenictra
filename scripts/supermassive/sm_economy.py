@@ -327,7 +327,7 @@ def battery(led: Ledger, binary: str, user: str, seat_env: list[str],
         player = subprocess.Popen(
             seat_env + [strace, "-f", "-y",
                          "-e", f"trace={_TRACE_SET}",
-                         "-o", _TRACE_PATH, binary, "on"],
+                         "-o", _TRACE_PATH, binary, "on", "-v"],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
         )

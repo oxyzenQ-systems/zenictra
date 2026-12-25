@@ -1331,8 +1331,21 @@ fn inject_lane(
         // aims with the visible circle — a corner click missed
         // the X button by half the bubble, the center click
         // lands where the eye aims.
-        print!("{key}");
-        let _ = std::io::stdout().flush();
+        //
+        // The letter is the DIAGNOSTIC lane, and diagnostics live in
+        // the depth lane (night-cybergym-16, the owner's report: a
+        // PUBG session's a s d w q r holds dirtied the clean-mode
+        // foreground terminal with a stream of letters — "di
+        // foreground terminal yang run zenictra itu kotor banget bro
+        // penuh word itu"). The clean `on` terminal now stays silent
+        // while the keys play; `on -v` keeps every letter (the proof
+        // batteries' letter instruments ride the depth lane's own
+        // spawn). The guard's Ctrl+C law is untouched — the one live
+        // byte still answers.
+        if session.verbose {
+            print!("{key}");
+            let _ = std::io::stdout().flush();
+        }
         if let Some(slot) = session.config.slot_for_key(key) {
             let (bubble_x, bubble_y, bubble_inject) = {
                 let bubble = session

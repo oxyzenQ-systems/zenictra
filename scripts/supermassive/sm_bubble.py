@@ -110,7 +110,7 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
             ["sudo", "-n", "-u", user, "-E",
              f"XDG_RUNTIME_DIR={runtime_dir}",
              f"WAYLAND_DISPLAY={display}",
-             binary, "on"],
+             binary, "on", "-v"],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
         )
