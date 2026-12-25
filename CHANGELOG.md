@@ -2833,6 +2833,22 @@ new name, and the full-tree sweep for the retired brands.
   `ebpf-prebuilt/` lane the owner asked about is ALREADY in the tree
   (manifest + object, the same schema-2 blake3 shape the reference
   carries).
+- **The verbose line discipline (the carry-over ask).** The
+  foreground `-v` terminal the owner showed in the night-cybergym-18
+  log (staggered banner columns, glued `[set]`/`[play]` markers,
+  `aabaupupdowndown` runs) answered three print laws, all cut now:
+  every banner carried a blank-line padding of its own; the mode
+  marker printed without a newline so the next line glued onto it;
+  the letter run printed bare concatenated tokens. The discipline is
+  one shape end to end: every banner and every marker ends its own
+  line, letters always start at column 0 and ride space-separated
+  (`a b up down`), and a banner that lands mid-run closes the letter
+  line first — at the four drain lanes that lacked their close (the
+  rebind lane, the toggle's settle print, the drop loop, the layout
+  load). No banner pads a blank line; no line glues. Verified by:
+  the suite (404 passed) and the marker reader's law kept (the
+  marker stays the toggle's last bytes, its newline within the
+  16-char tail).
 
 ### night-cybergym-18 (2026-12-25) — the compositor's order
 

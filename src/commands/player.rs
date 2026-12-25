@@ -402,14 +402,15 @@ struct Session<'a> {
     /// ledger answers only `zenictra on -v`; bare `on` stays clean.
     verbose: bool,
     /// The letter line's open flag (night-cybergym-17, the owner's
-    /// messy-log report): the depth lane's letters write without a
-    /// trailing newline, so a banner that lands after them glues
-    /// onto the same line ("whoazenictra: the o-flash landed").
-    /// The flag says a letter line stands open; the NEXT banner
-    /// closes it first (a leading newline), and the first letter
-    /// after a banner opens a fresh line the same way. Pure
-    /// bookkeeping, one field, no locking — the player is the only
-    /// thread that ever prints.
+    /// messy-log report; the discipline re-cut in night-cafe): the
+    /// depth lane's letters write without a trailing newline, so a
+    /// banner that lands after them glues onto the same line
+    /// ("whoazenictra: the o-flash landed"). The flag says a letter
+    /// line stands open; the NEXT banner closes it first with the
+    /// newline that ends it. Every banner and every marker ends its
+    /// own line, so letters always start at column 0, space-separated.
+    /// Pure bookkeeping, one field, no locking — the player is the
+    /// only thread that ever prints.
     letter_line: bool,
     /// The quiet lane's clock (night-cybergym-18): Some since the
     /// moment a closed replay gesture first found a bubble key held.
@@ -751,7 +752,7 @@ fn poll_loop(
         session.scene.resync_region();
         for notice in session.scene.take_edit_notices() {
             close_letter_line(session);
-            println!("\nzenictra: {notice}");
+            println!("zenictra: {notice}");
             let _ = std::io::stdout().flush();
         }
         // The welcome's landing (night-cybergym-8): one line, once —
@@ -1246,17 +1247,20 @@ fn toggle_edit(
         // pushes it out of that window).
         session.scene.settle_carry();
         persist_drops(session);
+        // The line discipline (night-cafe): the settle print below
+        // closes any open letter line first.
+        close_letter_line(session);
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
-            Ok(()) => println!("\nzenictra: the set-master session saved"),
+            Ok(()) => println!("zenictra: the set-master session saved"),
             Err(e) => eprintln!(
-                "\nzenictra: the set-master session save failed: {e} — the changes stay \
+                "zenictra: the set-master session save failed: {e} — the changes stay \
                  for this session only"
             ),
         }
         let _ = std::io::stdout().flush();
     }
     close_letter_line(session);
-    print!("[{}]", if session.edit_mode { "set" } else { "play" });
+    println!("[{}]", if session.edit_mode { "set" } else { "play" });
     let _ = std::io::stdout().flush();
     session.scene.set_edit(session.edit_mode)?;
     Ok(())
@@ -1326,7 +1330,7 @@ fn handle_key_event(
             // An observed-domain keycode with no key is filter or
             // test drift — print the honest marker, never a lie.
             close_letter_line(session);
-            print!("[{keycode}]");
+            println!("[{keycode}]");
             let _ = std::io::stdout().flush();
             Ok(())
         }
@@ -1363,11 +1367,15 @@ fn handle_key_event(
 /// arrows: the default pad is arrow-keyed, so a fresh install's
 /// a..z answer nobody but the owner.
 fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), BubbleError> {
+    // The line discipline (night-cafe): the lane prints banners, and a
+    // letter line open from the inject lane must close before the
+    // first one — one close here covers every branch's prints.
+    close_letter_line(session);
     let Some(target) = session.scene.selected_key() else {
         // The ADD lane: a free key spawns its bubble.
         if session.config.slot_for_key(key).is_some() {
             println!(
-                "\nzenictra: key '{key}' already owns a bubble — select that bubble to \
+                "zenictra: key '{key}' already owns a bubble — select that bubble to \
                  rebind it, or pick a free key"
             );
             let _ = std::io::stdout().flush();
@@ -1380,7 +1388,7 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
         // row — the two lists never drift.
         if session.config.bubbles.len() >= crate::config::MAX_BUBBLES {
             println!(
-                "\nzenictra: {} bubbles — the ceiling is {} (the owner's spec); \
+                "zenictra: {} bubbles — the ceiling is {} (the owner's spec); \
                  delete one first",
                 session.config.bubbles.len(),
                 crate::config::MAX_BUBBLES
@@ -1401,18 +1409,18 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
                 };
                 match session.config.add_bubble(bubble) {
                     Ok(()) => match session.config.save() {
-                        Ok(()) => println!(
-                            "\nzenictra: bubble '{key}' added at ({x}, {y}) — drag it home"
-                        ),
+                        Ok(()) => {
+                            println!("zenictra: bubble '{key}' added at ({x}, {y}) — drag it home")
+                        }
                         Err(e) => eprintln!(
-                            "\nzenictra: the add-save failed: {e} — '{key}' lives for this \
+                            "zenictra: the add-save failed: {e} — '{key}' lives for this \
                              session only"
                         ),
                     },
-                    Err(e) => eprintln!("\nzenictra: {e}"),
+                    Err(e) => eprintln!("zenictra: {e}"),
                 }
             }
-            Err(e) => eprintln!("\nzenictra: the add failed: {e}"),
+            Err(e) => eprintln!("zenictra: the add failed: {e}"),
         }
         let _ = std::io::stdout().flush();
         return Ok(());
@@ -1423,7 +1431,7 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
             // button — key and inject both the arrow.
             let to = crate::keys::Key::Arrow(arrow);
             if target == to {
-                println!("\nzenictra: bubble '{target}' is already the {arrow} arrow button");
+                println!("zenictra: bubble '{target}' is already the {arrow} arrow button");
                 let _ = std::io::stdout().flush();
                 return Ok(());
             }
@@ -1431,7 +1439,7 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
             match session.config.retarget_arrow(target, arrow) {
                 Ok(()) => {
                     println!(
-                        "\nzenictra: bubble '{target}' is now the {arrow} arrow button — \
+                        "zenictra: bubble '{target}' is now the {arrow} arrow button — \
                          the arrow key holds it, the arrow event is real"
                     );
                     let _ = std::io::stdout().flush();
@@ -1445,7 +1453,7 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
                 Err(e) => {
                     // A collision (another bubble already owns the
                     // arrow key) refuses without touching anything.
-                    println!("\nzenictra: {e}");
+                    println!("zenictra: {e}");
                     let _ = std::io::stdout().flush();
                     Ok(())
                 }
@@ -1453,7 +1461,7 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
         }
         key @ crate::keys::Key::Char(_) => {
             if target == key {
-                println!("\nzenictra: bubble '{target}' already answers to '{key}'");
+                println!("zenictra: bubble '{target}' already answers to '{key}'");
                 let _ = std::io::stdout().flush();
                 return Ok(());
             }
@@ -1467,7 +1475,7 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
                 .unwrap_or(crate::config::BubbleInject::Pointer);
             match session.config.rebind(target, key) {
                 Ok(()) => {
-                    println!("\nzenictra: bubble '{target}' is now bound to '{key}'");
+                    println!("zenictra: bubble '{target}' is now bound to '{key}'");
                     let _ = std::io::stdout().flush();
                     // The scene's live bubble list follows the
                     // config: the next repaint renders the new key's
@@ -1477,7 +1485,7 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
                 Err(e) => {
                     // A collision (another bubble already answers to
                     // the key) refuses without touching anything.
-                    println!("\nzenictra: {e}");
+                    println!("zenictra: {e}");
                     let _ = std::io::stdout().flush();
                     Ok(())
                 }
@@ -1515,13 +1523,14 @@ fn inject_lane(
         // spawn). The guard's Ctrl+C law is untouched — the one live
         // byte still answers.
         if session.verbose {
-            // night-cybergym-17, the letter line's own open: a banner
-            // closed the line before this — the first letter of a new
-            // run opens a fresh line, so the letters never glue onto
-            // a banner's line either (the same discipline both ways).
-            if !session.letter_line {
-                use std::io::Write as _;
-                let _ = std::io::stdout().write_all(b"\n");
+            // night-cafe, the line discipline: every banner and every
+            // marker ends its own line, so the letters always start at
+            // column 0 — no blank line opens before them, none glues
+            // onto the line before them. Tokens ride space-separated,
+            // so a run reads "a b up down" and never "aabaupupdown".
+            if session.letter_line {
+                print!(" ");
+            } else {
                 session.letter_line = true;
             }
             print!("{key}");
@@ -1736,7 +1745,7 @@ fn persist_adc(session: &mut Session<'_>) {
         if session.verbose {
             for change in setting_changes(&session.last_settings, &changed) {
                 close_letter_line(session);
-                println!("\nzenictra: setting — {change}");
+                println!("zenictra: setting — {change}");
             }
             let _ = std::io::stdout().flush();
         }
@@ -1755,14 +1764,17 @@ fn persist_drops(session: &mut Session<'_>) {
     // WHOLE estate (the bubbles, the chrome, the settings) under
     // one seal — there is no second file to drift from.
     for (key, x, y) in session.scene.take_drops() {
+        // The line discipline (night-cafe): the drop banners close any
+        // open letter line before the first one.
+        close_letter_line(session);
         if session.config.set_position(key, x, y) {
             match crate::settings::save_unified(
                 &*session.config,
                 &session.scene.settings_snapshot(),
             ) {
-                Ok(()) => println!("\nzenictra: bubble '{key}' saved at ({x}, {y})"),
+                Ok(()) => println!("zenictra: bubble '{key}' saved at ({x}, {y})"),
                 Err(e) => eprintln!(
-                    "\nzenictra: the drag-save failed: {e} — '{key}' stays at the new \
+                    "zenictra: the drag-save failed: {e} — '{key}' stays at the new \
                      place for this session only"
                 ),
             }
@@ -1771,9 +1783,9 @@ fn persist_drops(session: &mut Session<'_>) {
     if let Some((x, y)) = session.scene.take_console_drop() {
         session.config.set_console(x, y);
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
-            Ok(()) => println!("\nzenictra: the console bubble saved at ({x}, {y})"),
+            Ok(()) => println!("zenictra: the console bubble saved at ({x}, {y})"),
             Err(e) => eprintln!(
-                "\nzenictra: the console save failed: {e} — it stays at the new place \
+                "zenictra: the console save failed: {e} — it stays at the new place \
                  for this session only"
             ),
         }
@@ -1790,9 +1802,9 @@ fn persist_drops(session: &mut Session<'_>) {
     if let Some((x, y)) = session.scene.take_window_drop() {
         session.config.set_window(x, y);
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
-            Ok(()) => println!("\nzenictra: the set-master window saved at ({x}, {y})"),
+            Ok(()) => println!("zenictra: the set-master window saved at ({x}, {y})"),
             Err(e) => eprintln!(
-                "\nzenictra: the window save failed: {e} — it stays at the new place \
+                "zenictra: the window save failed: {e} — it stays at the new place \
                  for this session only"
             ),
         }
@@ -1809,9 +1821,9 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
         && session.config.remove_bubble(key)
     {
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
-            Ok(()) => println!("\nzenictra: bubble '{key}' removed — the config follows"),
+            Ok(()) => println!("zenictra: bubble '{key}' removed — the config follows"),
             Err(e) => eprintln!(
-                "\nzenictra: the remove-save failed: {e} — '{key}' stays out only \
+                "zenictra: the remove-save failed: {e} — '{key}' stays out only \
                  for this session"
             ),
         }
@@ -1834,23 +1846,24 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
                 ) {
                     Ok(()) => {
                         println!(
-                            "\nzenictra: the session {name}loaded — {count} bubbles, the \
+                            "zenictra: the session {name}loaded — {count} bubbles, the \
                                       config follows"
                         )
                     }
                     Err(e) => eprintln!(
-                        "\nzenictra: the load-save failed: {e} — the layout lives for \
+                        "zenictra: the load-save failed: {e} — the layout lives for \
                              this session only"
                     ),
                 }
             }
-            Err(e) => eprintln!("\nzenictra: the load refused: {e}"),
+            Err(e) => eprintln!("zenictra: the load refused: {e}"),
         }
     }
     // The window's layout edit (night-masterzen-3): an add-bubble, a
     // del-bubble, or a save-setup — the whole live layout, the same
     // lane a session load rides, its own honest name.
     if let Some(layout) = session.scene.take_layout_edit() {
+        close_letter_line(session);
         let count = layout.len();
         match session.config.set_layout(layout) {
             Ok(()) => {
@@ -1861,17 +1874,17 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
                     Ok(()) => {
                         close_letter_line(session);
                         println!(
-                            "\nzenictra: the setup saved — {count} bubbles, the \
+                            "zenictra: the setup saved — {count} bubbles, the \
                                       config follows"
                         )
                     }
                     Err(e) => eprintln!(
-                        "\nzenictra: the setup-save failed: {e} — the layout lives for \
+                        "zenictra: the setup-save failed: {e} — the layout lives for \
                              this session only"
                     ),
                 }
             }
-            Err(e) => eprintln!("\nzenictra: the setup refused: {e}"),
+            Err(e) => eprintln!("zenictra: the setup refused: {e}"),
         }
     }
 }
