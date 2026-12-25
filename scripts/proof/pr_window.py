@@ -767,6 +767,15 @@ def _scene_rows(
             "the ring's synthetic press echoed home and was dropped — "
             "the player answered (night-cybergym-17's echo law)",
         )
+        # The settle before the window rows: the replay's own
+        # Release (the player's drain closes the pass-through
+        # window and restores the region) needs one loop pass to
+        # land, and the click's own settle (SETTLE_S above) may
+        # race the drain — the window rows' console click rides a
+        # region that must already stand restored, so the cursor
+        # parks at the neutral station and the settle doubles.
+        pointer.move(*CURSOR_PARK)
+        time.sleep(SETTLE_S)
 
 
 def _window_rows(
