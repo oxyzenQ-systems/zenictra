@@ -2798,19 +2798,19 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ### night-cybergym-12 (2026-12-25) — the touch lane, the honest ledger, the two on modes, the dead clock
 
-The owner's asks, verbatim: the four ambient openings painted
-nothing ("4 animasi opening dari cybergym-11 task nothing bro ngak
-ada apa apa efeknya sama sekali ... kecuali blackhole birth itu
-real"); the floating window's close was instant while turn-off
-faded ("kan ngak konsisten perlu di fix ini"); the verbose lane
-lied ("verbose bohong ngak honest, padahal gue ganti scheduler
-engine, dan beberapa key setting lainnya kok ngak terlihat di
-ledger verbose ... jadi sekarang gue mau pisahkan fungsi 'zenictra
-on' non debug clean mode vs 'zenictra on -v/--verbose' fully depth
-debug"); the Wayland ask ("memanfaatkan keterbatasan wayland agar
-zenictra maksimal dan sangat tajam ... selain untuk multitouch bro
-apelagi yang tajam dan langka"); and the five-finger measurement to
-document. The full record in
+The owner's asks, translated: the four ambient openings painted
+nothing ("the four opening animations from the cybergym-11 task
+are nothing — no effect at all ... except blackhole birth, that
+one is real"); the floating window's close was instant while
+turn-off faded ("inconsistent, this needs a fix"); the verbose lane
+lied ("the verbose lane is lying, not honest: I changed the
+scheduler engine and several other key settings and none of it
+appears in the verbose ledger ... so now I want to split the
+'zenictra on' function into a non-debug clean mode vs 'zenictra on
+-v/--verbose' fully depth debug"); the Wayland ask ("make the most
+of Wayland's limits so zenictra is maximal and very sharp ...
+besides multitouch, what else is sharp and rare?"); and the
+five-finger measurement to document. The full record in
 [docs/audit-night-cybergym-12.md](docs/audit-night-cybergym-12.md).
 
 - **The dead wake clock — the zenith breath never breathed.**

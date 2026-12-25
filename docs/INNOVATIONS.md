@@ -26,16 +26,16 @@ instrument and the day its verdict last ran.
 
 ### night-cybergym-12 (2026-12-25) — the touch lane, the honest ledger, the two on modes
 
-The owner's asks: "4 animasi opening dari cybergym-11 task nothing
-bro ngak ada apa apa efeknya sama sekali" — the ambient openings
-paint nothing; "inconsistency efek pada floating window ketika
-close button dan turn-off-zenictra click ... perlu di fix";
-"verbose bohong ngak honest, padahal gue ganti scheduler engine
-... jadi sekarang gue mau pisahkan fungsi 'zenictra on' non debug
-clean mode vs 'zenictra on -v/--verbose' fully depth debug"; and
-the Wayland ask ("memanfaatkan keterbatasan wayland ... selain
-untuk multitouch bro apalagi yang tajim dan langka"), plus the
-five-finger measurement to document. Landed as four fixes with
+The owner's asks, translated: the four opening animations from the
+cybergym-11 task "are nothing — no effect at all" — the ambient
+openings paint nothing; the close/turn-off split "needs a fix";
+"the verbose lane is lying, not honest: I changed the scheduler
+engine and several other key settings and none of it appears in
+the verbose ledger ... so now I want to split the 'zenictra on'
+function into a non-debug clean mode vs 'zenictra on -v/--verbose'
+fully depth debug"; and the Wayland ask ("make the most of
+Wayland's limits ... besides multitouch, what else is sharp and
+rare?"), plus the five-finger measurement to document. Landed as four fixes with
 their pins:
 
 1. **The dead wake clock (the breath).** `wake_ms` answered None

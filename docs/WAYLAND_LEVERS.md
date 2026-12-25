@@ -4,10 +4,10 @@
 -->
 # Wayland's sharp edges — the levers zenictra rides
 
-The owner's ask, verbatim: "memanfaatkan keterbatasan wayland bro
-agar zenictra maksimal dan sangat tajam. contoh agar zenictra bisa
-memanfaatkan sampai limit wayland. selain untuk multitouch bro
-apelagi yang tajam dan langka."
+The owner's ask, translated: "make the most of Wayland's limits so
+zenictra is maximal and very sharp — for example, have zenictra
+exploit Wayland to its limit. Besides multitouch, what else is
+sharp and rare?"
 
 Wayland is not a smaller X11 — it is a set of small, hard edges, and
 every edge cuts both ways. This file is the honest inventory: which
@@ -131,5 +131,5 @@ The measurement that names which one, in one command:
 
 Since five is the owner's own satisfied number, the estate leaves
 the ceiling alone and documents it here — exactly as asked
-("kalo iya biarkan bro soalnya 5 aja udah puas gue. jadi
-dokumentasikan juga").
+(translated: "if it is a limit, leave it — five is already
+satisfying for me. Just document it too").

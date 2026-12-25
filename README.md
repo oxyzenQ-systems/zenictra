@@ -397,9 +397,9 @@ surface, the purple gradient at the configured opacity — creates the
 virtual pointer and the virtual touchscreen (zenictra-v3S: one
 multitouch slot per bubble, the same `/dev/uinput` grant), opens the
 gate, and runs the player in the foreground. Since night-cybergym-12
-the verb has TWO modes (the owner's ask: "pisahkan fungsi 'zenictra
-on' non debug clean mode vs 'zenictra on -v/--verbose' fully depth
-debug"): bare `on` is the CLEAN lane — the brand, the scene, the
+the verb has TWO modes (the owner's ask, translated: "split the
+'zenictra on' function into a non-debug clean mode vs 'zenictra on
+-v/--verbose' fully depth debug"): bare `on` is the CLEAN lane — the brand, the scene, the
 bubbles, the opening, the gate, nothing else — while `on -v` (or
 `--verbose`) is the DEPTH lane: the build's version, commit and built
 stamp, the target shape and the commit-signature verdict, the run's
@@ -411,8 +411,8 @@ holds, a missing entry never named. `-v` also opens the honest
 setting ledger: every change the set-master takes lands in the
 terminal old to new (the engine with both spin tails, the style,
 the theme, the opening, the size, the fade, the color, the canvas)
-— the owner's "verbose bohong" answered, nothing hidden from the
-debugging depth.
+— the owner's "the verbose lane is lying" answered, nothing hidden
+from the debugging depth.
 
 The welcome is the **opening cinematic** (night-cybergym-11, the
 owner's five doors): the world answers ONE animation identity the
@@ -457,7 +457,7 @@ overlay is adopted and drives the same press/release/motion law
 the mouse does, so the pointer-driven modes see a finger too, and
 the breath's wake clock rides its hold-off (the old clock slept
 through the quiet and the breath never began — the dead-clock fix
-the owner's "ngak ada apa apa efeknya sama sekali" report
+the owner's "no effect at all" report
 flushed out). The landing banner is the
 OPENING's own words (the birth's historical line kept byte-
 identical, every ambient mode naming itself), all ending in

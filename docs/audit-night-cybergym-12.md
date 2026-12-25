@@ -14,30 +14,30 @@ diagnosed and left alone as asked — nothing versioned, nothing
 tagged, every standing law held (the anti-tornado law, the
 input-region truth, the one-file seal, the flush law).
 
-1. **The four animations** — "4 animasi opening dari cybergym-11
-   task nothing bro ngak ada apa apa efeknya sama sekali bahkan
-   ketika gue udah pick pun kayak ngak pake animasi aneh, kecuali
-   blackhole birth itu real."
-2. **The close/turn-off inconsistency** — "inconsistency efek pada
-   floating window ketika close button dan turn-off-zenictra click,
-   yang pertama pada button close ketika click itu efek floating
-   windownya instan fast, eh tapi untuk turn-off-zenictra malah
-   elegant fade bro kan ngak konsisten perlu di fix ini."
-3. **The honest ledger and the two on modes** — "verbose bohong
-   ngak honest, padahal gue ganti scheduler engine, dan beberapa
-   key setting lainnya kok ngak terlihat di ledger verbose ini
-   bahaya bro untuk debugging depth. jadi sekarang gue mau pisahkan
-   fungsi 'zenictra on' non debug clean mode vs 'zenictra on
-   -v/--verbose' fully depth debug bro sampai dalam peak limit
-   kernel & wayland."
-4. **The Wayland levers** — "memanfaatkan keterbatasan wayland bro
-   agar zenictra maksimal dan sangat tajam. contoh agar zenictra
-   bisa memanfaatkan sampai limit wayland. selain untuk multitouch
-   bro apalagi yang tajam dan langka."
-5. **The five-finger ceiling** — "gue test multitouch kok cuma
-   max 5 aja bro ... apakah itu limit kernel/device gue/DE bro.
-   kalo iya biarkan bro soalnya 5 aja udah puas gue. jadi
-   dokumentasikan juga."
+1. **The four animations** — "the four opening animations from the
+   cybergym-11 task are nothing — no effect at all; even when I
+   pick one it is like there is no animation; except blackhole
+   birth, that one is real" (the owner's words, translated).
+2. **The close/turn-off inconsistency** — "an inconsistency in the
+   floating window's effect when the close button and
+   turn-off-zenictra are clicked: the close button's effect is
+   instant fast, while turn-off-zenictra is an elegant fade —
+   inconsistent, this needs a fix" (translated).
+3. **The honest ledger and the two on modes** — "the verbose lane is
+   lying, not honest: I changed the scheduler engine and several
+   other key settings and none of it appears in the verbose ledger
+   — dangerous for debugging depth. So now I want to split the
+   'zenictra on' function into a non-debug clean mode vs 'zenictra
+   on -v/--verbose' fully depth debug, down to the peak kernel &
+   Wayland limit" (translated).
+4. **The Wayland levers** — "make the most of Wayland's limits so
+   zenictra is maximal and very sharp — for example, have zenictra
+   exploit Wayland to its limit. Besides multitouch, what else is
+   sharp and rare?" (translated).
+5. **The five-finger ceiling** — "I tested multitouch and it tops
+   out at max 5 — is that a kernel/device/DE limit of mine? If it
+   is, leave it, because five is already satisfying for me; just
+   document it too" (translated).
 
 ## The lanes, in landing order
 
@@ -67,7 +67,7 @@ that would start the breathing never ran, and `breath_live` could
 never flip true. The breath was dead on arrival in every session
 that chose it (the banner still printed "the zenith-breath
 opening landed — the world stands", because the landing flag fires
-with the first configure — the owner's "ngak ada apa apa" was the
+with the first configure — the owner's "no effect at all" was the
 honest reading of a scene that never animated). The wake now
 answers the hold-off's own remaining milliseconds, floor 1 ms
 (never a spin), and the breath starts the moment the quiet
