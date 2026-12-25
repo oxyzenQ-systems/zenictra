@@ -157,7 +157,29 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # azure host pinning its own line's 444 exactly. The
     # envelope widens one key to carry the observed 314..431:
     # pin 372, band 59.
-    "7.0": (372, 59),
+    # THE 2026-12-25 FIFTH CLUSTER — THE INSTRUMENT'S OWN
+    # RE-CENTERING (night-cybergym-12, the storm knee's own
+    # window): the knee now counts the STORM's letters (the
+    # arrivals at or after the injection began) — the old counts
+    # carried the player's BANNER letters too, and the clean `on`
+    # banner (the owner's two-modes law, hundreds fewer a-z
+    # characters than the old depth banner) moved every leg off
+    # the old bands the push it landed (every leg read 734
+    # letters over ~3.0 s — the banner's count — against pins
+    # baked from the old banner's). The drain never moved: the
+    # product lanes the same pushes prove unchanged, and the
+    # fixed instrument's readings say so — the runner host and
+    # every E2E guest read 193..196 keys/s (500 storm letters
+    # over 2.5..2.6 s, no tail, the drain keeping pace with the
+    # injector's own ~200/s pacing) in one tight family cluster.
+    # The envelope centers on the measured family: pin 195, and
+    # the band is an ENGINEERING MARGIN (labeled, not an observed
+    # spread — the observed spread here is 3): 25 keys/s wide
+    # enough for the host lottery, tight enough that a real 15
+    # percent collapse off the family (195 -> ~166) reads red on
+    # sight, and the known mid-ladder collapse shape (the guests'
+    # ~16 keys/s) sits far below it.
+    "7.0": (195, 25),
     # The azure chaos host: the 2026-12-23 host pair — 322 and
     # 380 on identical bytes; the third host class of 2026-12-24
     # read 413 and 425 on two attempts (night-cybergym-10's
@@ -166,9 +188,9 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # 444 — and the reach-law push read 444 again, the repeated
     # reading the seat's own shape — the envelope spans the
     # observed spread 322..444, named here: pin 383, band 61.
-    "7.0@runner-host": (383, 61),
-    "6.8": (372, 59),
-    "6.6": (372, 59),
+    "7.0@runner-host": (195, 25),
+    "6.8": (195, 25),
+    "6.6": (195, 25),
     # The RT leg: the same family envelope — the RT scheduler's
     # own delivery rides the userspace loop's rate to the same
     # floor the plain lines read. The 2026-12-24 RT host day read
@@ -182,7 +204,7 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # 59. The regression power is untouched — the tap-era floor
     # (270) and a real 15 percent collapse off the slow class
     # (~267) still read red.
-    "6.12-rt": (372, 59),
+    "6.12-rt": (195, 25),
     # The current mainline witness: the same family envelope; the
     # pin was 273 since night-masterzen-1/2 and the tap
     # retirement's +35 percent move never recentered it (the
@@ -191,7 +213,7 @@ _KNEE_TABLES: dict[str, tuple[int, int]] = {
     # carried it further (409 and 412 on two attempts); the
     # 2026-12-25 fourth cluster's recentering (pin 372, band 59 —
     # the family paragraph above) is this line's law too.
-    "7.4": (372, 59),
+    "7.4": (195, 25),
 }
 
 # The zero-drop law's own numbers, read from the tap's source of truth
