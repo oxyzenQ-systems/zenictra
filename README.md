@@ -680,7 +680,7 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   cut-corner-squareCyber45deg, box — the active one wearing
   `[active]`), the `size+` / `size-` steppers (12..=64, the hit
   region following), the `fade+` / `fade-` steppers (0.0..=1.0, the
-  label carrying the live decimal), the scheduler-engine row
+  label carrying the live decimal), the oxyzenQ-77ADC row
   (adaptive / low-latency / balance — the oxyzenQ-77ADC touch lane's
   busy-spin budget; since night-cybergym-2 the click retunes the
   live spin tail on the spot, the very next click riding the new

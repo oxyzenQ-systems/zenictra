@@ -2794,6 +2794,20 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cafe (2026-12-25) — one name, everywhere a human reads it
+
+The owner's ask: every architecture and engine name answers ONE name —
+oxyzenQ-77ADC, Adaptive Dynamic Curiosity (the night-cybergym-8 name
+law), so the last stray brand strings retired. The set-master sheet's
+engine row label was still the retired `scheduler-engine` brand; it now
+reads `oxyzenQ-77ADC: adaptive | low-latency | balance` like every other
+surface, and the FAQ, the innovations record, the README and the test
+pins carry the same name. The historical sentences that record the
+night-cybergym-8 unification (the ZXQ-77 settings system and the ZXQ-O2
+engine profiles the name replaced) keep their history. Verified by: the
+sheet label pin (`the_engine_cells_carry_the_active_mark`) carrying the
+new name, and the full-tree sweep for the retired brands.
+
 ### night-cybergym-18 (2026-12-25) — the compositor's order
 
 The owner's report, latest commit (`f4f57b0`): after a click on a

@@ -11,7 +11,7 @@ settings system and the ZXQ-O2 engine profiles is one architecture,
 one engine, one name; the `[zxq]` file grammar is frozen by the
 seal's own byte-compatibility law).
 
-This is the FAQ for the three scheduler-engine profiles the
+This is the FAQ for the three oxyzenQ-77ADC profiles the
 set-master window offers (`[advanced]` — the engine row:
 `adaptive / low-latency / balance`). Everything below is either a
 measured number (the table), a code law you can read in one jump

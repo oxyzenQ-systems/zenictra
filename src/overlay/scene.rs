@@ -1602,7 +1602,7 @@ pub fn window_surface(
     ]));
     lines.push(Line::Rule);
     lines.push(Line::Label(format!(
-        "scheduler-engine: {}",
+        "oxyzenQ-77ADC: {}",
         view.engine.as_str()
     )));
     let engine_cells: Vec<SheetCell> = [
@@ -3459,7 +3459,7 @@ pub struct WindowView {
     pub size_px: i32,
     /// The live fade, 0.3..=1.0 (the 30% floor, night-cybergym-4).
     pub opacity: f64,
-    /// The active engine profile (the scheduler-engine row's live
+    /// The active engine profile (the oxyzenQ-77ADC row's live
     /// value).
     pub engine: crate::settings::AdcEngine,
     /// The active whole-look theme (night-masterzen-4, the theme

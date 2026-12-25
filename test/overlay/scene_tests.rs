@@ -1106,7 +1106,7 @@ fn the_style_cells_carry_the_owners_seven_words() {
 
 #[test]
 fn the_engine_cells_carry_the_active_mark() {
-    // The scheduler-engine lane: the three oxyzenQ-77ADC profiles, the
+    // The oxyzenQ-77ADC lane: the three profiles, the
     // active one wearing [active] — the picker the owner asked for,
     // verbatim ("adaptive, low-latency, balance, kasih tanda biar
     // simple artinya itu udah dipakai").
@@ -1122,8 +1122,8 @@ fn the_engine_cells_carry_the_active_mark() {
     assert!(
         labels
             .iter()
-            .any(|l| l.word == "scheduler-engine: low-latency"),
-        "the scheduler-engine label carries the live profile"
+            .any(|l| l.word == "oxyzenQ-77ADC: low-latency"),
+        "the oxyzenQ-77ADC label carries the live profile"
     );
 }
 

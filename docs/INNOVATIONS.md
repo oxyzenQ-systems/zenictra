@@ -154,7 +154,7 @@ diagnosis live in
 
 ### night-cybergym-2 (2026-12-23) — the engine, measured; the graph, policed on four axes
 
-The owner's ask: prove the three scheduler-engine profiles are
+The owner's ask: prove the three oxyzenQ-77ADC profiles are
 real, not gimmick — "we have to measure it" — and harden the
 dependency graph to near-zero supply-chain risk. Landed as two
 instruments and one honest fix:

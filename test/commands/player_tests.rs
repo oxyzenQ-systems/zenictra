@@ -261,7 +261,7 @@ fn the_held_release_rides_the_injection_lane_whatever_owns_the_keyboard() {
 #[test]
 fn the_setting_ledger_names_every_change_old_to_new() {
     // night-cybergym-12, the honest ledger: the owner changed the
-    // scheduler engine from the sheet and the terminal said nothing
+    // oxyzenQ-77ADC profile from the sheet and the terminal said nothing
     // ("verbose bohong"). The pure diff names every field that moved —
     // the engine above all, with both spin tails — and nothing when
     // nothing moved.
