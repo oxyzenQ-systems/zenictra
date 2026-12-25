@@ -413,7 +413,11 @@ terminal old to new (the engine with both spin tails, the style,
 the theme, the opening, the bubble animation, the size, the fade,
 the color, the canvas)
 — the owner's "the verbose lane is lying" answered, nothing hidden
-from the debugging depth.
+from the debugging depth. The depth lane also streams the observed
+keys' own letters, each run on its own line (night-cybergym-17's
+letter-line law: the first letter of a run opens a fresh line, every
+banner closes the open one first — the letters never glue onto a
+banner's line mid-word, and no banner rides the letters' line).
 
 The welcome is the **opening cinematic** (night-cybergym-13, the
 owner's verdict on the five doors: only the black-hole birth was

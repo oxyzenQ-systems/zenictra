@@ -2794,6 +2794,39 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybergym-17 (2026-12-25) — the echo law, the letter line
+
+Two owner reports, one night: the frozen desktop (a play-mode click
+on a bubble's ring froze the cursor mid-gesture and every click on
+the desktop stopped answering — only a TTY could turn the player off;
+the set-master window never showed it) and the messy `-v` foreground
+(letters interleaved mid-line with the banners).
+
+- **The echo law (the frozen desktop).** The root cause was never the
+  finger cursor (the shape lane was the witness, not the killer): the
+  ring press armed the replay, the player injected the synthetic press
+  while the input region stood EMPTY, and the compositor delivered the
+  held button BACK to its grab holder — this surface. The echo
+  re-armed another replay: an infinite loop whose last down never met
+  its release, so the implicit grab held forever, the cursor froze
+  mid-gesture, and the whole desktop went dead. The echo law drops
+  our own word coming home — a Button(down) arriving inside the
+  pass-through window cannot originate on this surface (the region is
+  empty), so it IS the echo; the window's Release and every event
+  outside the window ride their own lanes. Pinned pure
+  (`echo_verdict`, four-way) and LIVE (the window battery's new Row
+  2b: a play-mode left click on the ring, then the player must still
+  answer — the exact gesture the owner hit).
+- **The letter line.** The letters write without a trailing newline
+  (a held key streams its letters in place — the lane's own shape),
+  and a banner landing after them glues onto the open line
+  ("whoazenictra: the o-flash landed"). The letter line is now an
+  honest two-way lane: the first letter of a run opens a fresh line,
+  and every banner — the landing, the edit notices, the setting
+  ledger, the setup-saved, the `[set]`/`[play]` marker, the keycode
+  drift marker — closes the open letter line first. One flag, one
+  thread, no locking.
+
 ### night-cybergym-16 (2026-12-25) — the animations made true, the silent terminal, the migration
 
 Three owner reports, one night — the two night-cybergym-14 animations
