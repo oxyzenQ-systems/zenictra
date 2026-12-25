@@ -2807,6 +2807,32 @@ night-cybergym-8 unification (the ZXQ-77 settings system and the ZXQ-O2
 engine profiles the name replaced) keep their history. Verified by: the
 sheet label pin (`the_engine_cells_carry_the_active_mark`) carrying the
 new name, and the full-tree sweep for the retired brands.
+- **The reference UX shape (the zyntralium contract).** The help
+  reference carried three grouped headers (`Run:` / `Read:` /
+  `Set up:`) where the reference estate answers one `Commands:`
+  header over the whole verb lane — the groups are gone, the verb
+  blocks and their order stay. The `-V` Depth-matrix line now names
+  the commit-signature verdict the build stamped
+  (`commit-sig=<verdict>`, the honest degraded state on this
+  machine's lane, exactly the reference line's trailing field). The
+  doctor and `--check-update` surfaces already answered the
+  reference's field law (the same banner grammar, the same aligned
+  `Key:      value` rows, the same Warnings block) — captured from
+  both binaries and compared, no change needed there.
+- **The reference tree contracts.** `.markdownlint.json` and
+  `.ruff.toml` join the tree with the reference's exact rule sets
+  (the explicit-select lint core, the 100-column house style), so a
+  future lint lane inherits the same contract byte for byte. The
+  reference's `actionlint.yaml` label allowlist is NOT copied: this
+  fleet runs `ubuntu-24.04` / `24.04-arm`, labels the pinned
+  actionlint 1.7.7 already knows — an allowlist here would list
+  labels this tree never uses. The reference's `legacy-for-test/`,
+  `proofs/`, `repos-for-ci/` and `an-honor-to-curiosity.md` are
+  zyntralium's own content (its micro-VM fixtures and its CI helper
+  estate); a copy here would be a lie in zenictra's voice, and the
+  `ebpf-prebuilt/` lane the owner asked about is ALREADY in the tree
+  (manifest + object, the same schema-2 blake3 shape the reference
+  carries).
 
 ### night-cybergym-18 (2026-12-25) — the compositor's order
 

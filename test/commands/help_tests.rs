@@ -86,7 +86,7 @@ fn the_reference_ends_on_its_last_content_line() {
 fn the_usage_and_examples_headers_touch_their_first_line() {
     // The sibling's blank law: "Usage:" and "Examples:" carry NO blank
     // line between the header and the first content line — only the
-    // verb sections (Run:/Read:/Set up:) open with one.
+    // Commands: estate opens with one.
     let text = render_reference(false);
     let lines: Vec<&str> = text.lines().collect();
     let usage = lines

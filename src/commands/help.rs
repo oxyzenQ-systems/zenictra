@@ -121,8 +121,10 @@ pub(crate) fn render_reference(color: bool) -> String {
     push(ok("  zenictra on"));
     push(String::new());
 
-    // Run: — the kernel lane and the player
-    push(brand("Run:"));
+    // Commands: — the one verb estate, the sibling's grouping law:
+    // the header opens the whole estate, every verb block follows in
+    // its lane order (kernel, player, read, setup).
+    push(brand("Commands:"));
     push(String::new());
     push(grey("  sudo zenictra attach"));
     push("    Plant the kernel tap + the pinned control plane (once per boot).".into());
@@ -142,8 +144,6 @@ pub(crate) fn render_reference(color: bool) -> String {
     push("    Remove every pin — nothing of zenictra remains in the kernel.".into());
     push(String::new());
 
-    push(brand("Read:"));
-    push(String::new());
     push(grey("  zenictra status"));
     push("    The one-screen truth: kernel verdict, pins, gate, player.".into());
     push(String::new());
@@ -158,8 +158,6 @@ pub(crate) fn render_reference(color: bool) -> String {
     push("    including the throttle).".into());
     push(String::new());
 
-    push(brand("Set up:"));
-    push(String::new());
     push(grey(
         "  zenictra setup [--check] [--emit <SECTION>] [--json]",
     ));
