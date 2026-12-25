@@ -125,24 +125,29 @@ pub const DEFAULT_CANVAS: (u32, u32) = (1920, 1200);
 pub const CANVAS_SLOTS_MAX: usize = 10;
 
 /// The opening cinematic (night-cybergym-11, the owner's ask; trimmed
-/// to two at night-cybergym-13 by the owner's own verdict): the
-/// animation identity the world answers when zenictra comes alive.
-/// The owner retired the four ambient modes ("the four opening
-/// animations ... except blackhole birth, that one is real") and asked
-/// for ONE masterclass branding opening instead: `oxyzenQ-systems`
-/// flashes at the canvas's center — only the `Q` in the brand purple,
-/// every other glyph white — then eases away and the bubbles appear.
-/// The DEFAULT is the brand flash (the owner's new law), and the
-/// setting rides the `[zxq]` sheet beside the engine it names.
+/// to two at night-cybergym-13 by the owner's own verdict; the
+/// spelling renamed at night-cybergym-14): the animation identity
+/// the world answers when zenictra comes alive. The owner retired
+/// the four ambient modes ("the four opening animations ... except
+/// blackhole birth, that one is real") and asked for ONE
+/// masterclass branding opening instead: `oxyzenQ-systems` flashes
+/// at the canvas's center — only the `Q` in the brand purple,
+/// every other glyph white — then eases away and the bubbles
+/// appear. The DEFAULT is the o-flash (the owner's own button
+/// name — "nama buttonnya itu 'o-flash' bukan 'brand-flash'"),
+/// and the setting rides the `[zxq]` sheet beside the engine it
+/// names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum AdcOpening {
-    /// The brand flash (night-cybergym-13): `oxyzenQ-systems` at the
-    /// canvas's center, the lone `Q` in the brand purple #A855F7 and
-    /// every other glyph white, as large as the canvas allows (up to a
-    /// 112 px cap) — a flash in, a slow fade to nothing, then the
-    /// bubbles. A bounded one-shot; any input skips to the world.
+    /// The o-flash (night-cybergym-13; the spelling renamed at
+    /// night-cybergym-14 by the owner's own word): `oxyzenQ-systems`
+    /// at the canvas's center, the lone `Q` in the brand purple
+    /// #A855F7 and every other glyph white, as large as the canvas
+    /// allows (up to a 112 px cap) — a flash in, a slow fade to
+    /// nothing, then the bubbles. A bounded one-shot; any input
+    /// skips to the world.
     #[default]
-    BrandFlash,
+    OFlash,
     /// The black-hole birth — night-cybergym-8's welcome: the dot,
     /// the collapse, the emergence. A bounded one-shot (~2 s), any
     /// input skipping to the standing world.
@@ -153,7 +158,7 @@ impl AdcOpening {
     /// The file spelling.
     pub fn as_str(self) -> &'static str {
         match self {
-            AdcOpening::BrandFlash => "brand-flash",
+            AdcOpening::OFlash => "o-flash",
             AdcOpening::BlackholeBirth => "blackhole-birth",
         }
     }
@@ -162,26 +167,26 @@ impl AdcOpening {
     /// the two).
     pub fn parse(text: &str) -> Result<Self, String> {
         match text {
-            "brand-flash" => Ok(AdcOpening::BrandFlash),
+            "o-flash" => Ok(AdcOpening::OFlash),
             "blackhole-birth" => Ok(AdcOpening::BlackholeBirth),
             _ => Err(format!(
-                "`{text}` — an opening is brand-flash | blackhole-birth"
+                "`{text}` — an opening is o-flash | blackhole-birth"
             )),
         }
     }
 
-    /// Both, the sheet row's own order (the brand flash first — the
+    /// Both, the sheet row's own order (the o-flash first — the
     /// default — then the heritage birth).
-    pub const ALL: [AdcOpening; 2] = [AdcOpening::BrandFlash, AdcOpening::BlackholeBirth];
+    pub const ALL: [AdcOpening; 2] = [AdcOpening::OFlash, AdcOpening::BlackholeBirth];
 
     /// The landing banner's own words — the line the player prints
     /// exactly once when the world stands (the batteries' quiet
     /// marker). The birth keeps its historical line byte-identical;
-    /// the brand flash names itself honestly — the banner is a fact,
+    /// the o-flash names itself honestly — the banner is a fact,
     /// never a stale inheritance.
     pub fn landing_line(self) -> &'static str {
         match self {
-            AdcOpening::BrandFlash => "the brand flash landed — the world stands",
+            AdcOpening::OFlash => "the o-flash landed — the world stands",
             AdcOpening::BlackholeBirth => "the birth landed — the world stands",
         }
     }
@@ -744,7 +749,7 @@ impl Default for Settings {
             size_px: 48,
             opacity: 1.0,
             engine: AdcEngine::Adaptive,
-            opening: AdcOpening::BrandFlash,
+            opening: AdcOpening::OFlash,
             motion: AdcMotion::AuroraLift,
             color: Rgb::parse("#a855f7").expect("the built-in default color"),
             theme: AdcTheme::default(),

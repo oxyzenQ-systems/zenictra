@@ -69,7 +69,7 @@ index is the map, the files are the territory.
   — the precision re-measured live (the raw wake ~55 µs late, every
   engine profile ~140 ns), the ghost-touch hardening pinned across
   the 50-key domain, the four ambient openings deleted and the
-  masterclass brand-flash born (only the Q purple, up to 112 px,
+  masterclass o-flash born (only the Q purple, up to 112 px,
   flash then slow fade), the four synchronized bubble-and-button
   animations below canvas-screen-autodetect (aurora-lift the scarce
   default, applied realtime on the click), and the honest CLI/

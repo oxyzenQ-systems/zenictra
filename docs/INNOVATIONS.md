@@ -50,7 +50,7 @@ the click. Landed as four lanes with their instruments:
    domain — no blank press or ghost lift can leave BTN_TOUCH riding a
    1. The engine was at peak; nothing was re-architected.
 3. **The brand flash.** The four ambient openings are deleted; the
-   opening is TWO doors — brand-flash (the default) and
+   opening is TWO doors — o-flash (the default) and
    blackhole-birth. `oxyzenQ-systems` at the canvas's center, only
    the Q in #A855F7, up to the 112 px cap, a flash in (180 ms), a
    hold (700 ms), a slow fade (2.2 s), then the bubbles. Instrument:

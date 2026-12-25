@@ -421,7 +421,7 @@ real, the four ambient modes painted nothing): the world answers ONE
 animation identity the `[zxq]` sheet's `opening` key names, picked on
 the sheet's own row below the canvas presets — a click is the save
 (the reload stays the owner's own verb). The DEFAULT is the master
-class **brand-flash**: `oxyzenQ-systems` at the canvas's exact center,
+class **o-flash**: `oxyzenQ-systems` at the canvas's exact center,
 ONLY the `Q` in the brand purple #A855F7 and every other glyph white,
 as large as the output allows (a 112 px cap; a narrow canvas scales
 the word down so it always fits) — a fast flash in, a full-presence
@@ -687,7 +687,7 @@ panel is a phone-screen frame — 554 wide (the width FIXED
   while zenictra is off — a rare change needs no button), the
   opening-cinematic row below the presets (night-cybergym-13, the
   owner's placement: "untuk opening-cinematic ini taruh dibawah
-  button canvas-screen-autodetect") — the two doors (brand-flash the
+  button canvas-screen-autodetect") — the two doors (o-flash the
   default, blackhole-birth the heritage), the saved one wearing
   `[active]`, a click the save — and, between them, the
   bubble-animation row (night-cybergym-13: aurora-lift | ripple |
@@ -801,7 +801,7 @@ end wins the boot law over the config's legacy `[global]`
 gradient), the active color and at
 most ten saved color slots, the oxyzenQ-77ADC engine profile
 (adaptive / low-latency / balance), the opening cinematic
-(night-cybergym-13: brand-flash | blackhole-birth — the brand flash
+(night-cybergym-13: o-flash | blackhole-birth — the brand flash
 the default), the bubble animation (aurora-lift | ripple | pulse |
 comet — aurora-lift the default, applied realtime on the click), at
 most ten named edit

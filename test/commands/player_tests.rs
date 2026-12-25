@@ -296,7 +296,7 @@ fn the_setting_ledger_names_every_change_old_to_new() {
     assert!(
         lines
             .iter()
-            .any(|l| l.contains("opening brand-flash -> blackhole-birth")),
+            .any(|l| l.contains("opening o-flash -> blackhole-birth")),
         "the opening change is named: {lines:?}"
     );
     assert!(

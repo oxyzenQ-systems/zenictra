@@ -7781,7 +7781,7 @@ impl Dispatch<super::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV1, ()> fo
                             state.birth = Some(std::time::Instant::now());
                             state.birth_frame = 0;
                         }
-                        crate::settings::AdcOpening::BrandFlash => {
+                        crate::settings::AdcOpening::OFlash => {
                             state.brand = Some(std::time::Instant::now());
                             state.brand_frame = 0;
                         }
@@ -7925,7 +7925,7 @@ pub(crate) mod testkit {
             opacity: 1.0,
             engine: crate::settings::AdcEngine::Adaptive,
             theme: crate::settings::AdcTheme::NeonPurple,
-            opening: crate::settings::AdcOpening::BrandFlash,
+            opening: crate::settings::AdcOpening::OFlash,
             motion: crate::settings::AdcMotion::AuroraLift,
             color: Rgb {
                 r: 0xa8,

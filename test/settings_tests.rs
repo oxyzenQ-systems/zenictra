@@ -788,14 +788,14 @@ fn the_opening_parses_both_doors_and_refuses_the_unknown() {
     // silent default).
     use crate::settings::AdcOpening;
     for (text, want) in [
-        ("brand-flash", AdcOpening::BrandFlash),
+        ("o-flash", AdcOpening::OFlash),
         ("blackhole-birth", AdcOpening::BlackholeBirth),
     ] {
         assert_eq!(AdcOpening::parse(text).expect("the two parse"), want);
         assert_eq!(want.as_str(), text, "the spelling round-trips");
     }
     let refusal = AdcOpening::parse("big-bang").expect_err("the unknown refuses");
-    for word in ["brand-flash", "blackhole-birth"] {
+    for word in ["o-flash", "blackhole-birth"] {
         assert!(refusal.contains(word), "the fix names {word}: {refusal}");
     }
 }
@@ -829,14 +829,14 @@ fn the_default_opening_is_the_brand_flash() {
     // the defaults, and the writer carries them into the file.
     use crate::settings::{AdcMotion, AdcOpening};
     let defaults = Settings::default();
-    assert_eq!(defaults.opening, AdcOpening::BrandFlash);
+    assert_eq!(defaults.opening, AdcOpening::OFlash);
     assert_eq!(defaults.motion, AdcMotion::AuroraLift);
     // A legacy body (no opening/motion keys) seals and loads at the
     // defaults.
     let sealed = unified_toml(&Config::default_config(), &Settings::default());
     let (body, _) = sealed.rsplit_once("hash-sha256 = ").expect("the seal line");
     let legacy_body = body
-        .replace("opening = \"brand-flash\"\n", "")
+        .replace("opening = \"o-flash\"\n", "")
         .replace("motion = \"aurora-lift\"\n", "");
     assert!(
         !legacy_body.contains("opening"),
@@ -848,11 +848,11 @@ fn the_default_opening_is_the_brand_flash() {
         hex32(&sha256(legacy_body.as_bytes()))
     );
     let parsed = Settings::parse(&text, Path::new("/tmp/zen.toml")).expect("the legacy body loads");
-    assert_eq!(parsed.opening, AdcOpening::BrandFlash);
+    assert_eq!(parsed.opening, AdcOpening::OFlash);
     assert_eq!(parsed.motion, AdcMotion::AuroraLift);
     // The writer names both lanes in the sealed body.
     assert!(
-        sealed.contains("opening = \"brand-flash\"\n"),
+        sealed.contains("opening = \"o-flash\"\n"),
         "the writer carries the opening"
     );
     assert!(
@@ -926,7 +926,7 @@ fn a_legacy_session_loads_with_its_look_lanes_as_none() {
     grown.sessions[0].theme = Some(crate::settings::AdcTheme::Mariana);
     grown.sessions[0].style = Some(crate::settings::AdcStyle::Orion);
     grown.sessions[0].engine = Some(AdcEngine::Balance);
-    grown.sessions[0].opening = Some(crate::settings::AdcOpening::BrandFlash);
+    grown.sessions[0].opening = Some(crate::settings::AdcOpening::OFlash);
     grown.sessions[0].motion = Some(crate::settings::AdcMotion::Ripple);
     let text = grown.to_toml();
     // The lanes ride the file in the session's own block (the

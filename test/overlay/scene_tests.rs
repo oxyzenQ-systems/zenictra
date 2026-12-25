@@ -1931,7 +1931,7 @@ fn the_opening_row_rides_below_the_canvas_presets() {
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
     // The two doors, in the sheet's own listing order.
-    let doors = ["brand-flash [active]", "blackhole-birth"];
+    let doors = ["o-flash [active]", "blackhole-birth"];
     for word in doors {
         assert!(
             cells.iter().any(|c| c.word == word),
@@ -1958,7 +1958,7 @@ fn the_opening_row_rides_below_the_canvas_presets() {
         .expect("the canvas preset row rides the estate");
     let opening = cells
         .iter()
-        .position(|c| c.word == "brand-flash [active]")
+        .position(|c| c.word == "o-flash [active]")
         .expect("the opening row rides the estate");
     assert!(
         canvas < opening,
@@ -1980,7 +1980,7 @@ fn the_opening_row_rides_below_the_canvas_presets() {
         "the active mark follows the saved opening"
     );
     assert!(
-        !birth_cells.iter().any(|c| c.word == "brand-flash [active]"),
+        !birth_cells.iter().any(|c| c.word == "o-flash [active]"),
         "the old mark left with the choice"
     );
 }
@@ -2010,7 +2010,7 @@ fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
         .expect("the motion row rides the estate");
     let opening = cells
         .iter()
-        .position(|c| c.word == "brand-flash [active]")
+        .position(|c| c.word == "o-flash [active]")
         .expect("the opening row rides the estate");
     assert!(
         canvas < motion && motion < opening,
