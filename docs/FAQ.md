@@ -19,9 +19,9 @@ Attach once per boot, then play as your own user:
 ```bash
 sudo zenictra attach    # once per boot — the tap plants and hands over
 zenictra status         # read-only report
-zenictra on             # the bubble lives; observed letters render (clean lane)
-zenictra on -v          # the depth lane: every build/kernel/Wayland fact
-                        # and the live setting ledger
+zenictra on             # the bubble lives; the terminal stays silent (clean lane)
+zenictra on -v          # the depth lane: every build/kernel/Wayland fact,
+                        # the live setting ledger, and the per-key letters
 zenictra off            # the gate closes (idempotent)
 sudo zenictra detach    # once, when you are done for the session
 ```
