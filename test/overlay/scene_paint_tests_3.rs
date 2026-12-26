@@ -5,7 +5,12 @@
 
 //! A pure move at the #[test] boundaries (night-cybercryo-9, the 600-LOC law): every test byte-identical, the wiring in scene.rs names the five parts, and the shared ink counter lives in the testkit.
 
-use super::testkit::{canvas, chrome_window, count_non_transparent, style, window_view};
+use super::testkit::{canvas, chrome_window, style, window_view};
+// The ink counter's readers ride the native-only boxes (the dim
+// law, the swatch row, the scrolled viewport): the mirrored build
+// reads no counter here.
+#[cfg(not(miri))]
+use super::testkit::count_non_transparent;
 use super::*;
 #[cfg(not(miri))]
 #[test]
