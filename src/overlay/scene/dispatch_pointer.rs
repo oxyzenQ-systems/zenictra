@@ -228,7 +228,8 @@ impl Dispatch<crate::overlay::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV
                             state.birth = Some(std::time::Instant::now());
                             state.birth_frame = 0;
                         }
-                        crate::settings::AdcOpening::OQs => {
+                        crate::settings::AdcOpening::OQs
+                        | crate::settings::AdcOpening::OQsLaser => {
                             state.brand = Some(std::time::Instant::now());
                             state.brand_frame = 0;
                         }

@@ -385,7 +385,12 @@ impl Scene {
         // next frame.
         if let Some(start) = self.state.brand {
             let elapsed = start.elapsed().as_millis() as u64;
-            let painted = if elapsed >= BRAND_TOTAL_MS {
+            // night-cybercryo-21: the laser-led opening's end boundary
+            // is the drop plus the word's own timeline.
+            let total = brand_total_ms(
+                self.state.settings.opening == crate::settings::AdcOpening::OQsLaser,
+            );
+            let painted = if elapsed >= total {
                 self.state.brand = None;
                 self.state.birth_landed = true;
                 self.state.repaint()

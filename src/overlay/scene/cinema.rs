@@ -346,3 +346,64 @@ pub const BRAND_PURPLE: Rgb = Rgb {
     g: 0x55,
     b: 0xF7,
 };
+
+// ── the oQs laser (night-cybercryo-21, the owner's new opening) ──────
+//
+// The oQs opening's laser-led twin: before the word's own ramp a
+// dim violet neon beam drops from the canvas's top-center to its
+// bottom, and only once it has landed does `oxyzenQ-systems`
+// flash in exactly as the oQs opening paints it. The word's clock
+// starts at the landing, so the whole sequence is the drop plus the
+// brand flash's own timeline — nothing of the word's law changes.
+
+/// The laser's drop, ms — the beam's head travels the canvas's
+/// whole height over this window, accelerating under its own
+/// weight (the ease-in quadratic: a slow leave, a fast landing).
+pub const LASER_DROP_MS: u64 = 500;
+/// The landed beam's afterglow, ms — the full-height line dims to
+/// nothing over this window while the word flashes in beside it.
+pub const LASER_AFTERGLOW_MS: u64 = 220;
+/// The laser's violet neon — the brand purple's own hue, dimmed
+/// (the owner's word: "violet neon purple agak dim"): the beam's
+/// body rides this color at a reduced alpha, the head brighter.
+pub const LASER_PURPLE: Rgb = Rgb {
+    r: 0x7C,
+    g: 0x3A,
+    b: 0xED,
+};
+
+/// The brand clock's whole length, ms — the plain oQs opening rides
+/// [`BRAND_TOTAL_MS`] alone; the laser-led one prepends the drop.
+/// Pure; the tick's end boundary reads this one answer.
+#[must_use]
+pub fn brand_total_ms(laser: bool) -> u64 {
+    if laser {
+        LASER_DROP_MS + BRAND_TOTAL_MS
+    } else {
+        BRAND_TOTAL_MS
+    }
+}
+
+/// The laser's shape at `elapsed_ms` since the opening began, pure:
+/// the beam head's row (0..=`height`, the top at the start, the
+/// bottom at the landing and after it), the body's alpha, and the
+/// head's alpha. The head parks on the bottom row once landed; the
+/// body fades over the afterglow while the word flashes in; both
+/// answers are 0.0 once the afterglow is spent.
+#[must_use]
+pub fn laser_shape(elapsed_ms: u64, height: i32) -> (i32, f64, f64) {
+    let h = f64::from(height.max(1));
+    if elapsed_ms < LASER_DROP_MS {
+        // The ease-in quadratic: t * t, the beam's own weight.
+        let t = elapsed_ms as f64 / LASER_DROP_MS as f64;
+        return (((t * t * h).round() as i32).min(height), 0.55, 0.85);
+    }
+    let since = elapsed_ms - LASER_DROP_MS;
+    if since < LASER_AFTERGLOW_MS {
+        let t = since as f64 / LASER_AFTERGLOW_MS as f64;
+        let fade = 1.0 - t * t;
+        (height, 0.55 * fade, 0.85 * fade)
+    } else {
+        (height, 0.0, 0.0)
+    }
+}

@@ -112,6 +112,21 @@ pub fn render_scene(
     // canvas while it lives — nothing else paints, the bubbles arrive
     // on the very next frame after the fade lands.
     if let Some(elapsed) = chrome.brand {
+        // The oQs laser (night-cybercryo-21): the beam leads the word
+        // — it drops the canvas's center column first, and the word's
+        // own clock starts only once the beam has landed (the owner's
+        // "laser turun dari atas sampai bawah, lalu munculah nama").
+        if chrome.brand_laser {
+            paint_laser(pixels, width, height, elapsed);
+            paint_brand(
+                pixels,
+                width,
+                height,
+                elapsed.saturating_sub(LASER_DROP_MS),
+                &chrome_style,
+            );
+            return;
+        }
         paint_brand(pixels, width, height, elapsed, &chrome_style);
         return;
     }

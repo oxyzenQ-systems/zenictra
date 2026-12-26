@@ -18,6 +18,14 @@ pub enum AdcOpening {
     /// the same opening.
     #[default]
     OQs,
+    /// The oQs laser (night-cybercryo-21, the owner's new opening):
+    /// the oQs word's own ramp, led by a beam — a dim violet neon
+    /// line drops from the canvas's top-center to its bottom, the
+    /// owner's "laser yang turun dari atas center screen sampai
+    /// bawah", and only once it has landed does `oxyzenQ-systems`
+    /// flash in exactly as the oQs opening paints it. A bounded
+    /// one-shot; any input skips to the world.
+    OQsLaser,
     /// The black-hole birth — night-cybergym-8's welcome: the dot,
     /// the collapse, the emergence. A bounded one-shot (~2 s), any
     /// input skipping to the standing world.
@@ -29,12 +37,13 @@ impl AdcOpening {
     pub fn as_str(self) -> &'static str {
         match self {
             AdcOpening::OQs => "oQs",
+            AdcOpening::OQsLaser => "oqs-laser",
             AdcOpening::BlackholeBirth => "blackhole-birth",
         }
     }
 
     /// Parse the file spelling (unknown words refused, the fix names
-    /// the two). The RETIRED spellings are tolerated on load (the
+    /// the three). The RETIRED spellings are tolerated on load (the
     /// migration law the bubble modes ride: `o-flash` is the
     /// pre-night-cybercryo-1 spelling and `brand-flash` the
     /// pre-night-cybergym-14 one — a sealed file that carries either
@@ -43,14 +52,21 @@ impl AdcOpening {
     pub fn parse(text: &str) -> Result<Self, String> {
         match text {
             "oQs" | "o-flash" | "brand-flash" => Ok(AdcOpening::OQs),
+            "oqs-laser" => Ok(AdcOpening::OQsLaser),
             "blackhole-birth" => Ok(AdcOpening::BlackholeBirth),
-            _ => Err(format!("`{text}` — an opening is oQs | blackhole-birth")),
+            _ => Err(format!(
+                "`{text}` — an opening is oQs | oqs-laser | blackhole-birth"
+            )),
         }
     }
 
-    /// Both, the sheet row's own order (the oQs first — the
-    /// default — then the heritage birth).
-    pub const ALL: [AdcOpening; 2] = [AdcOpening::OQs, AdcOpening::BlackholeBirth];
+    /// All three, the sheet row's own order (the oQs first — the
+    /// default — then its laser-led twin, then the heritage birth).
+    pub const ALL: [AdcOpening; 3] = [
+        AdcOpening::OQs,
+        AdcOpening::OQsLaser,
+        AdcOpening::BlackholeBirth,
+    ];
 
     /// The landing banner's own words — the line the player prints
     /// exactly once when the world stands (the batteries' quiet
@@ -60,6 +76,7 @@ impl AdcOpening {
     pub fn landing_line(self) -> &'static str {
         match self {
             AdcOpening::OQs => "the oQs landed — the world stands",
+            AdcOpening::OQsLaser => "the oQs laser landed — the world stands",
             AdcOpening::BlackholeBirth => "the birth landed — the world stands",
         }
     }

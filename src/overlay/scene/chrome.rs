@@ -48,6 +48,10 @@ pub struct Chrome {
     /// until the fade lands (or a skip ends it at once). None while
     /// no flash runs.
     pub brand: Option<u64>,
+    /// True while the brand clock rides the oQs-laser opening
+    /// (night-cybercryo-21): the paint leads the word with the
+    /// beam, and the tick's end boundary is the longer total.
+    pub brand_laser: bool,
     /// The bubble press animation the paint answers
     /// (night-cybergym-13) and its live clock, ms — one motion law
     /// for every pressed bubble and every pressed window cell,

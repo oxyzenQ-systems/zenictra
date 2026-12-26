@@ -83,6 +83,46 @@ pub(super) fn paint_brand(
     }
 }
 
+/// The oQs laser's beam (night-cybercryo-21, the owner's opening):
+/// a dim violet neon line at the canvas's top-center column, its
+/// head dropping to the bottom row over [`LASER_DROP_MS`], the
+/// landed line dimming out over its afterglow while the word
+/// flashes in. Three pixels wide — the column and one neighbor on
+/// each side at half the body's alpha (the neon's soft rim); the
+/// head a five-pixel blob one row brighter, the one thing the eye
+/// follows down. Painted at full opacity (the fade row is a bubble
+/// property, night-cybercryo-21) and FIRST in the opening's frame,
+/// so the word's own ink wins wherever the two cross (the paint
+/// order is the overwrite law here, the brand's own precedent).
+/// Pure; clipped to the buffer like every paint.
+pub(super) fn paint_laser(pixels: &mut [u32], width: i32, height: i32, elapsed_ms: u64) {
+    let (head, body_alpha, head_alpha) = laser_shape(elapsed_ms, height);
+    if body_alpha <= 0.01 {
+        return;
+    }
+    let cx = width / 2;
+    let put = |pixels: &mut [u32], px: i32, py: i32, alpha: f64| {
+        if px < 0 || py < 0 || px >= width || py >= height {
+            return;
+        }
+        let index = (py * width + px) as usize;
+        if index < pixels.len() {
+            pixels[index] = premultiplied(LASER_PURPLE, alpha);
+        }
+    };
+    // The body: the center column full, each neighbor at half.
+    for py in 0..head {
+        put(pixels, cx, py, body_alpha);
+        put(pixels, cx - 1, py, body_alpha * 0.5);
+        put(pixels, cx + 1, py, body_alpha * 0.5);
+    }
+    // The head: a five-pixel blob around the beam's tip.
+    for dx in -2..=2 {
+        put(pixels, cx + dx, head.saturating_sub(1), head_alpha);
+        put(pixels, cx + dx, head, head_alpha * 0.6);
+    }
+}
+
 /// The black-hole birth's own paint (night-cybergym-8, the owner's
 /// vision): a POINT at the canvas's exact center, growing, then
 /// blinking, then collapsing — the implosion-fade with the

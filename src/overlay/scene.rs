@@ -132,14 +132,15 @@ pub use chrome::{
 use chrome::{in_rect, input_rects};
 pub use cinema::{
     BIRTH_BLINK_MS, BIRTH_COLLAPSE_MS, BIRTH_FRAME_MS, BIRTH_GROW_MS, BIRTH_SEED_MS, BRAND_CAP_PX,
-    BRAND_FRAME_MS, BRAND_PURPLE, BRAND_TOTAL_MS, BRAND_WORD, BirthPhase, MOTION_FRAME_MS,
-    WINDOW_FADE_FRAME_MS, WINDOW_FADE_MS, birth_blink_alpha, birth_collapse_shape,
-    birth_dot_growth, birth_emerge, birth_phase, birth_total_ms, brand_alpha, deferred_handoff,
-    ease_out_cubic, echo_verdict, touch_adopt, window_fade_alpha,
+    BRAND_FRAME_MS, BRAND_PURPLE, BRAND_WORD, BirthPhase, LASER_DROP_MS, LASER_PURPLE,
+    MOTION_FRAME_MS, WINDOW_FADE_FRAME_MS, WINDOW_FADE_MS, birth_blink_alpha, birth_collapse_shape,
+    birth_dot_growth, birth_emerge, birth_phase, birth_total_ms, brand_alpha, brand_total_ms,
+    deferred_handoff, ease_out_cubic, echo_verdict, laser_shape, touch_adopt, window_fade_alpha,
 };
 #[cfg(test)]
 use cinema::{
-    BIRTH_EMERGE_MS, BIRTH_STAGGER_MS, BRAND_FLASH_MS, BRAND_HOLD_UNTIL_MS, cursor_shape_verdict,
+    BIRTH_EMERGE_MS, BIRTH_STAGGER_MS, BRAND_FLASH_MS, BRAND_HOLD_UNTIL_MS, BRAND_TOTAL_MS,
+    LASER_AFTERGLOW_MS, cursor_shape_verdict,
 };
 #[cfg(test)]
 use entry::verdicts;
@@ -153,7 +154,7 @@ use kbd_block::kbd_cells_and_cap;
 pub use paint_box::next_free_key;
 use paint_box::{paint_word, paint_word_box, paint_word_box_clipped};
 use paint_window::paint_window;
-use painters::{paint_birth, paint_brand, paint_console};
+use painters::{paint_birth, paint_brand, paint_console, paint_laser};
 #[cfg(test)]
 use press::GESTURE_WINDOW_MS;
 pub use press::{
@@ -357,6 +358,7 @@ pub(crate) mod testkit {
             birth: None,
             window_closing_ms: None,
             brand: None,
+            brand_laser: false,
             motion: crate::settings::AdcMotion::AuroraLift,
             motion_ms: 0,
         }
@@ -426,6 +428,7 @@ pub(crate) mod testkit {
             birth: None,
             window_closing_ms: None,
             brand: None,
+            brand_laser: false,
             motion: crate::settings::AdcMotion::AuroraLift,
             motion_ms: 0,
         }

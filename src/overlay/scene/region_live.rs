@@ -226,6 +226,10 @@ impl SceneState {
                 // flash's live elapsed, the press motion and its own
                 // phase — what the pure paint reads.
                 brand: self.brand.map(|start| start.elapsed().as_millis() as u64),
+                // night-cybercryo-21: the laser-led opening rides the
+                // same brand clock with the beam painted before the
+                // word — the enum names which shape the clock serves.
+                brand_laser: self.settings.opening == crate::settings::AdcOpening::OQsLaser,
                 motion: self.settings.motion,
                 motion_ms: self.motion_ms,
                 window_origin,
