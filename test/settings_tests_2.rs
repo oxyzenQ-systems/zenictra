@@ -143,9 +143,11 @@ fn the_diff_law_skips_the_write_when_no_byte_moved() {
     );
     let changed_bytes = std::fs::read(&path).expect("the rewritten file");
     assert_ne!(changed_bytes, first_bytes, "the change landed on disk");
-    assert!(std::fs::read_to_string(&path)
-        .expect("the rewritten file")
-        .contains("size_px = 56"));
+    assert!(
+        std::fs::read_to_string(&path)
+            .expect("the rewritten file")
+            .contains("size_px = 56")
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }
 

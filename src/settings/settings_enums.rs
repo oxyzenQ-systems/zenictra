@@ -430,6 +430,20 @@ impl AdcTheme {
         }
     }
 
+    /// The theme whose pair START is the live color — the honest
+    /// verdict the theme row's `[active]` mark rides
+    /// (night-kafein-1, the owner's catch: a custom grey set
+    /// through the color lane left `oQs [active]` standing on a
+    /// look that was no longer oQs). A theme is active exactly
+    /// while the live gradient start IS its own start — the click
+    /// on a theme cell sets the color to the pair's start, a
+    /// custom color or a saved slot moves the color off it, and
+    /// the mark follows the LIVE estate, never the last saved
+    /// word. None = a custom color stands (no theme owns it).
+    pub fn for_color(color: crate::config::Rgb) -> Option<Self> {
+        Self::ALL.into_iter().find(|theme| theme.pair().0 == color)
+    }
+
     /// Every theme, declaration order (the window's row order):
     /// the estate's own six, then the zyntralium ports in
     /// zyntralium's catalog order (forest, carbon, atomic, cafe,

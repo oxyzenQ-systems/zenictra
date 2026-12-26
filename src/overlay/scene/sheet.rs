@@ -285,8 +285,12 @@ pub struct WindowView {
     /// The active engine profile (the oxyzenQ-77ADC row's live
     /// value).
     pub engine: crate::settings::AdcEngine,
-    /// The active whole-look theme (night-masterzen-4, the theme
-    /// row's live value).
+    /// The saved whole-look theme (night-masterzen-4) — the word
+    /// the file carries and the gradient END's source at boot. The
+    /// theme row's [active] mark does NOT read this field since
+    /// night-kafein-1: it follows the LIVE color
+    /// (`AdcTheme::for_color`), so a custom color never leaves a
+    /// stale theme word lit.
     pub theme: crate::settings::AdcTheme,
     /// The active opening cinematic (night-cybergym-13, the opening
     /// row's live value — the saved choice the [active] mark

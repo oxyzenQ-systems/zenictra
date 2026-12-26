@@ -384,11 +384,23 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     // pair realtime, the ACTIVE one wearing [active]. The window's
     // own panel stays pure black whatever the theme (the owner's
     // law: no color conflicts behind the rows).
-    lines.push(Line::Label(format!("theme: {}", view.theme.as_str())));
+    // night-kafein-1, the owner's catch: the [active] mark and the
+    // label follow the LIVE color, never the last saved theme word
+    // — a custom grey set through the color lane leaves every
+    // theme cell plain and the label names the custom look, while
+    // a theme click (whose law sets the color to the pair's start)
+    // lights its own cell. The stale `oQs [active]` on a grey
+    // estate dies here.
+    let live_theme = crate::settings::AdcTheme::for_color(view.color);
+    let theme_word = match live_theme {
+        Some(theme) => theme.as_str().to_string(),
+        None => "custom".to_string(),
+    };
+    lines.push(Line::Label(format!("theme: {theme_word}")));
     let theme_cells: Vec<SheetCell> = crate::settings::AdcTheme::ALL
         .iter()
         .map(|theme| {
-            let word = if *theme == view.theme {
+            let word = if Some(*theme) == live_theme {
                 format!("{} [active]", theme.as_str())
             } else {
                 theme.as_str().to_string()

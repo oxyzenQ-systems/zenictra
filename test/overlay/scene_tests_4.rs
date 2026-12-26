@@ -17,6 +17,9 @@ fn the_theme_row_carries_the_eleven_presets() {
     // [active], the label carrying the live theme.
     let mut view = window_view();
     view.theme = crate::settings::AdcTheme::TerminalAmber;
+    // night-kafein-1: the [active] mark follows the LIVE color,
+    // not the saved theme word — the picked theme's own start.
+    view.color = crate::settings::AdcTheme::TerminalAmber.pair().0;
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     let words: Vec<&str> = cells
         .iter()
@@ -50,6 +53,63 @@ fn the_theme_row_carries_the_eleven_presets() {
     assert!(
         cells.iter().any(|c| c.word == "oQs [active]"),
         "the default theme wears the mark on a fresh view"
+    );
+}
+
+#[test]
+fn the_theme_mark_follows_the_live_color_not_the_saved_word() {
+    // night-kafein-1, the owner's catch: a custom grey set through
+    // the color lane (SaveColors) left `oQs [active]` standing on
+    // a look that was no longer oQs — the saved theme word and the
+    // live color had drifted apart, and the row answered the word.
+    // The honest law: a theme is active exactly while the live
+    // color IS its pair's start; a custom color lights no theme
+    // cell and the label names the custom look.
+    let mut view = window_view();
+    // The stale shape itself: theme word oQs, live color a custom
+    // grey — no theme owns #808080.
+    view.theme = crate::settings::AdcTheme::OQs;
+    view.color = crate::config::Rgb::parse("#808080").expect("the custom grey");
+    let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
+    let theme_cells: Vec<&str> = cells
+        .iter()
+        .filter(|c| matches!(c.action, SheetAction::SetTheme(_)))
+        .map(|c| c.word.as_str())
+        .collect();
+    assert!(
+        theme_cells.iter().all(|word| !word.contains("[active]")),
+        "a custom color lights no theme cell: {theme_cells:?}"
+    );
+    assert!(
+        labels.iter().any(|l| l.word == "theme: custom"),
+        "the label names the custom look, never the stale word"
+    );
+    // The theme click's own law heals it: SetTheme sets the color
+    // to the pair's start, so the clicked theme lights at once.
+    view.color = crate::settings::AdcTheme::Spaceship.pair().0;
+    view.theme = crate::settings::AdcTheme::Spaceship;
+    let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
+    assert!(
+        cells.iter().any(|c| c.word == "spaceship [active]"),
+        "the theme click lights its own cell"
+    );
+    assert!(
+        labels.iter().any(|l| l.word == "theme: spaceship"),
+        "the label follows the live theme"
+    );
+    // The pure verdict the row rides: every theme answers its own
+    // start, a foreign color answers None.
+    for theme in crate::settings::AdcTheme::ALL {
+        assert_eq!(
+            crate::settings::AdcTheme::for_color(theme.pair().0),
+            Some(theme),
+            "a theme owns its own start"
+        );
+    }
+    assert_eq!(
+        crate::settings::AdcTheme::for_color(crate::config::Rgb::parse("#808080").expect("grey")),
+        None,
+        "a custom color owns no theme"
     );
 }
 
