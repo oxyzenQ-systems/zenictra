@@ -93,45 +93,36 @@ pub(super) fn paint_glyph_field(
     clip: Option<(i32, i32, i32, i32)>,
     ink: Rgb,
 ) {
-    let (cx, cy, cw, ch) = cell;
-    if scale < 1 || cw < 1 || ch < 1 {
+    let (cx, cy, _cw, _ch) = cell;
+    if scale < 1 {
+        return;
+    }
+    // The mask law (night-caffeine-2's performance half): the ink
+    // law pre-rendered once per (glyph, scale) — the per-frame cost
+    // is a lookup and a blend, the field walk paid at the first
+    // paint and never again (the supermassive lanes' write-cost
+    // pins ride this cache).
+    let mask = font::krypton_mask(&rows, scale);
+    if mask.w < 1 || mask.h < 1 {
         return;
     }
     let vx0 = clip.map(|c| c.0).unwrap_or(i32::MIN);
     let vx1 = clip.map(|c| c.2).unwrap_or(i32::MAX);
     let vy0 = clip.map(|c| c.1).unwrap_or(i32::MIN);
     let vy1 = clip.map(|c| c.3).unwrap_or(i32::MAX);
-    // The ink's own bounds: the strokes reach exactly the inked
-    // cells' extent (the bridges stay inside their pair's bbox), and
-    // the one-pixel band can pay ink no farther than a device pixel
-    // beyond it — the blank corners of a glyph's cell (an x-height
-    // letter's empty crown, a colon's air) skip the field walk
-    // whole.
-    let first_col = (0..5).find(|c| rows.iter().any(|r| r & (1 << (4 - *c)) != 0));
-    let first_row = (0..7).find(|r| rows[*r] != 0);
-    let (Some(fc), Some(fr)) = (first_col, first_row) else {
-        return;
-    };
-    let last_col = (0..5).rfind(|c| rows.iter().any(|r| r & (1 << (4 - *c)) != 0));
-    let last_row = (0..7).rfind(|r| rows[*r] != 0);
-    let (lc, lr) = (last_col.unwrap_or(fc), last_row.unwrap_or(fr));
-    let ink_x0 = cx + fc * scale - 1;
-    let ink_x1 = cx + (lc + 1) * scale + 1;
-    let ink_y0 = cy + fr as i32 * scale - 1;
-    let ink_y1 = cy + (lr as i32 + 1) * scale + 1;
-    let x0 = cx.clamp(0, width).max(vx0).max(ink_x0);
-    let x1 = (cx + cw).clamp(0, width).min(vx1).min(ink_x1);
-    let y0 = cy.clamp(0, height).max(vy0).max(ink_y0);
-    let y1 = (cy + ch).clamp(0, height).min(vy1).min(ink_y1);
-    let scale_f = f64::from(scale);
+    let x0 = (cx + mask.x0).clamp(0, width).max(vx0);
+    let x1 = (cx + mask.x0 + mask.w).clamp(0, width).min(vx1);
+    let y0 = (cy + mask.y0).clamp(0, height).max(vy0);
+    let y1 = (cy + mask.y0 + mask.h).clamp(0, height).min(vy1);
     for py in y0..y1 {
+        let my = py - cy - mask.y0;
         for px in x0..x1 {
-            let sx = (f64::from(px) + 0.5 - f64::from(cx)) / scale_f;
-            let sy = (f64::from(py) + 0.5 - f64::from(cy)) / scale_f;
-            let a = alpha * font::krypton_pixel_alpha(&rows, sx, sy, scale);
-            if a <= 0.0 {
+            let mx = px - cx - mask.x0;
+            let byte = mask.alpha[(my * mask.w + mx) as usize];
+            if byte == 0 {
                 continue;
             }
+            let a = alpha * f64::from(byte) / 255.0;
             let index = (py * width + px) as usize;
             if index < pixels.len() {
                 pixels[index] = blend_over(pixels[index], premultiplied(ink, a));

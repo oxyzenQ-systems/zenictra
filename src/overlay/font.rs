@@ -411,6 +411,104 @@ pub fn krypton_pixel_alpha(rows: &[u8; 7], x: f64, y: f64, scale: i32) -> f64 {
     (0.5 - d * f64::from(scale)).clamp(0.0, 1.0)
 }
 
+/// One glyph's pre-rendered alpha mask at one scale (the
+/// performance law, night-caffeine-2): the ink law evaluated once
+/// over the glyph's ink extent plus the band's one-pixel halo,
+/// stored as bytes — the blit's per-frame cost is a lookup and a
+/// blend, the field walk paid once per (glyph, scale) for the
+/// process's life (the supermassive lanes' write-cost pins ride
+/// this cache; the first draft walked the field per pixel per
+/// frame and moved the floor past their bands).
+pub struct KryptonMask {
+    /// The mask's origin, device px inside the classic glyph cell.
+    pub x0: i32,
+    /// The mask's origin, Y.
+    pub y0: i32,
+    /// The mask's width, device px.
+    pub w: i32,
+    /// The mask's height, device px.
+    pub h: i32,
+    /// The per-pixel alpha scaled to 0..=255, row-major from (x0, y0).
+    pub alpha: Vec<u8>,
+}
+
+/// The mask cache's own map type (the clippy law's own ask).
+type KryptonMaskCache = std::collections::HashMap<([u8; 7], i32), std::sync::Arc<KryptonMask>>;
+
+/// The mask cache: one build per (glyph rows, scale). The mutex
+/// keeps the law sound wherever a future lane paints from.
+fn krypton_mask_cached(rows: &[u8; 7], scale: i32) -> std::sync::Arc<KryptonMask> {
+    static CACHE: std::sync::OnceLock<std::sync::Mutex<KryptonMaskCache>> =
+        std::sync::OnceLock::new();
+    let cache = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+    let mut guard = cache.lock().unwrap_or_else(|poison| poison.into_inner());
+    std::sync::Arc::clone(
+        guard
+            .entry((*rows, scale))
+            .or_insert_with(|| std::sync::Arc::new(build_krypton_mask(rows, scale))),
+    )
+}
+
+/// Build one glyph's mask: the ink law walked over the ink extent's
+/// device rectangle plus the halo, each pixel's alpha rounded to its
+/// byte (the same rounding the premultiplied blit rides, so a full
+/// pixel's byte is exactly 255 and the pins' arithmetic holds).
+fn build_krypton_mask(rows: &[u8; 7], scale: i32) -> KryptonMask {
+    if scale < 1 {
+        return KryptonMask {
+            x0: 0,
+            y0: 0,
+            w: 0,
+            h: 0,
+            alpha: Vec::new(),
+        };
+    }
+    // The ink's own bounds (the strokes reach exactly the inked
+    // cells' extent; the bridges stay inside their pair's bbox).
+    let col_ink = |c: usize| rows.iter().any(|r| r & (1 << (4 - c)) != 0);
+    let Some(fc) = (0..5).find(|c| col_ink(*c)) else {
+        return KryptonMask {
+            x0: 0,
+            y0: 0,
+            w: 0,
+            h: 0,
+            alpha: Vec::new(),
+        };
+    };
+    let lc = (0..5).rfind(|c| col_ink(*c)).unwrap_or(fc);
+    let fr = (0..7).find(|r| rows[*r] != 0).unwrap_or(0);
+    let lr = (0..7).rfind(|r| rows[*r] != 0).unwrap_or(fr);
+    let s = scale;
+    let x0 = fc as i32 * s - 1;
+    let y0 = fr as i32 * s - 1;
+    let w = (lc as i32 - fc as i32 + 1) * s + 2;
+    let h = (lr as i32 - fr as i32 + 1) * s + 2;
+    let sf = f64::from(scale);
+    let mut alpha = vec![0u8; (w * h) as usize];
+    for dy in 0..h {
+        for dx in 0..w {
+            let sx = (f64::from(x0 + dx) + 0.5) / sf;
+            let sy = (f64::from(y0 + dy) + 0.5) / sf;
+            let a = krypton_pixel_alpha(rows, sx, sy, scale);
+            alpha[(dy * w + dx) as usize] = (a * 255.0).round() as u8;
+        }
+    }
+    KryptonMask {
+        x0,
+        y0,
+        w,
+        h,
+        alpha,
+    }
+}
+
+/// The glyph's mask at one scale, from the cache. Pure over the
+/// cached build; an impossible scale answers an empty mask.
+#[must_use]
+pub fn krypton_mask(rows: &[u8; 7], scale: i32) -> std::sync::Arc<KryptonMask> {
+    krypton_mask_cached(rows, scale)
+}
+
 #[cfg(test)]
 #[path = "../../test/overlay/font_tests.rs"]
 mod tests;

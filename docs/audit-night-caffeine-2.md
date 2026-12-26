@@ -37,7 +37,9 @@ was the correct number:
 
 ## 2. What landed, in six pushes
 
-### The krypton coverage law (c2f8007)
+### The krypton coverage law (c2f8007, the mask law landed with the
+CI watch inside the round — the sixth push and the re-run lanes
+carry it)
 
 The glyph is drawn as STROKES, the way the face was cut: a disk of
 radius 0.5 at every ink cell's center, a capsule of radius 0.5
@@ -129,11 +131,19 @@ the header/copyright/footer/margin laws recorded.
   (`overlay::font::field_tests`) — the workflow's own lockstep law.
 - The A/B benchmark (the render bench, 10 s of whole-scene repaints
   at 1920x1200): **before 1.54 ms/frame (~648 fps ceiling, 113
-  distinct colors); after 2.72 ms/frame (~368 fps ceiling, 346
-  distinct colors)**. The visual law costs 1.18 ms and stays 4.4x
-  inside the 60 Hz budget; the ink-bounds skip (a glyph cell's blank
-  corners never walk the field) bought 0.4 ms of it back. The
-  distinct-color count is the AA's continuous grays — the visual
+  distinct colors); after 1.53 ms/frame (~653 fps ceiling, 346
+  distinct colors)** — the visual law lands at the twin's own cost.
+  The road there is the audit's own honesty: the first draft walked
+  the field per pixel per frame (2.83 ms), the ink-bounds skip
+  bought it to 2.43 ms — and the supermassive lanes' write-cost
+  pins caught the moved floor on their guest seats (41-58 us against
+  the 23-28 us pins, two arbiter re-runs read the same move while
+  the calm-day bare-metal seats held green). The answer is the MASK
+  law: the ink law pre-rendered once per (glyph, scale) into a byte
+  mask, the blit a lookup and a blend — the field walk paid at the
+  first paint and never again, the render cost back at the twin's
+  baseline, the write-cost pins holding without a single re-bake.
+  The distinct-color count is the AA's continuous grays — the visual
   metric the bench carries.
 - The contact sheets rendered and LOOKED at, each iteration: the
   whole-estate preview (the window, the bubbles, the console) and
@@ -169,11 +179,11 @@ the header/copyright/footer/margin laws recorded.
   45-degree slope renders as smooth scallops, not a straight line):
   the capsule model smooths the corners, the slope between them is
   the 5x7 grid's own. Stated, not hidden.
-- The render costs 1.18 ms/frame more than the twin (2.72 vs 1.54
-  at 1920x1200): ~368 fps ceiling against the compositor's 60. The
-  cache is keyed by glyph rows and lives for the process; a future
-  lane that paints thousands of DISTINCT glyphs per frame (none
-  exists) would want a budget line of its own.
+- The mask cache is keyed by (glyph rows, scale) and lives for the
+  process; a future lane that paints thousands of DISTINCT
+  (glyph, scale) pairs per frame (none exists) would want a budget
+  line of its own — the first frame of a new pair pays one field
+  walk of its own ink extent.
 
 ## 6. Limits, stated
 

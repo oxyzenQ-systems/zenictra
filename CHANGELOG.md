@@ -2831,9 +2831,12 @@ compositor showed the desktop through. Five laws landed:
   bar rides its margin into the footer gap so a scrolled row is
   cut 3 px above it, never touching.
 
-The A/B bench: 1.54 -> 2.72 ms/frame (~368 fps ceiling, 4.4x
-inside the 60 Hz budget); the contact sheets looked at each
-iteration. The full record:
+The A/B bench: 1.54 -> 1.53 ms/frame (~653 fps ceiling — the visual
+law lands at the twin's own cost, through the MASK law: the ink
+pre-rendered once per (glyph, scale), the blit a lookup and a blend;
+the supermassive write-cost pins caught the first draft's moved
+floor and the mask law answered them without a single re-bake); the
+contact sheets looked at each iteration. The full record:
 [docs/audit-night-caffeine-2.md](docs/audit-night-caffeine-2.md).
 
 ### night-kafein-1 (2026-12-27) — the save loop's diff law, the live-color theme mark, the space cell retired
