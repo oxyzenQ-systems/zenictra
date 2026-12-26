@@ -26,9 +26,9 @@ test, and what was not verified is named as not verified.
   (now `#[default]` — the hexagon was), `AdcOpening::OQs`,
   `AdcMotion::OQs` (`#[default]`), `AdcTheme::OQs` (`#[default]`).
   The old spellings still load and are named as aliases, never
-  still load: `cut`, `cut-corner-square`, `cyber-45-degre` → `oQs`;
-  `o-flash`, `brand-flash` → `oQs`; `halo-shimmer` → `oQs`;
-  `neon-purple` → `oQs`. `to_toml()` spells `oQs` on all four
+  still load: `cut`, `cut-corner-square`, `cyber-45-degre` -> `oQs`;
+  `o-flash`, `brand-flash` -> `oQs`; `halo-shimmer` -> `oQs`;
+  `neon-purple` -> `oQs`. `to_toml()` spells `oQs` on all four
   lines; the refusal lines name the current spellings only; the
   landing line reads "the oQs landed — the world stands", and the
   "the world stands" marker the batteries wait on is byte-identical.
@@ -103,7 +103,7 @@ test, and what was not verified is named as not verified.
 - `cargo fmt --check` clean; `cargo clippy --all-targets -- -D
   warnings` clean; `cargo test --locked --bin zenictra` — 409
   passed, 0 failed, 3 ignored (404 before this round: the font
-  family grew 12 → 16 and the rebrand pin is new).
+  family grew 12 -> 16 and the rebrand pin is new).
 - `python3 scripts/proof/audit_keys.py` — exit 0: "all key checks
   pass — the written domain, the kernel filter, the kernel header
   and the face agree." The refusals were exercised by a planted
