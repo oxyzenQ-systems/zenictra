@@ -183,6 +183,27 @@ pub(super) fn paint_window(
             );
             continue;
         }
+        if label.blink {
+            // The debug indicator (night-cybercryo-21): the refusal's
+            // yellow while the form's blip stands, the letter ink on
+            // the dark half and while nothing is refused.
+            let refused = view
+                .kbd_form
+                .as_ref()
+                .is_some_and(|form| form.refusal.is_some() && form.blink_on);
+            paint_word_ink(
+                pixels,
+                width,
+                height,
+                label.rect,
+                &label.word,
+                label.scale,
+                style.opacity * 0.85,
+                clip,
+                if refused { BLINK_YELLOW } else { LETTER_INK },
+            );
+            continue;
+        }
         paint_word(
             pixels,
             width,
@@ -220,18 +241,16 @@ pub(super) fn paint_window(
             rect.1 += PRESS_SINK_PX + motion.lift;
         }
         if let Some(blink_color) = cell.blink {
-            // The blink law (night-cybergym-7, the owner's
-            // two-color ask): the refused field paints its own
-            // deep dimmed color, SOLID, dark ink — RED the invalid
-            // input, YELLOW the taken key — immune to every
+            // The blink law (night-cybergym-7's shape, one color
+            // since night-cybercryo-21 — the owner's "salah input
+            // blink yellow"): the refused field paints its own
+            // deep dimmed YELLOW, SOLID, dark ink, immune to every
             // theme and custom color (a field's verdict color,
-            // never a button style; the exit verbs' tone lane
-            // retired at night-cybergym-11). The phase (the blip)
-            // rides the view's blink flag; the tick flips it until
-            // a correct confirm clears the refusal.
+            // never a button style). The phase (the blip) rides the
+            // view's blink flag; the tick flips it until a clean
+            // verdict clears the refusal.
             let mut blink_style = *style;
             blink_style.gradient_start = match blink_color {
-                EditBlink::Red => BLINK_RED,
                 EditBlink::Yellow => BLINK_YELLOW,
             };
             blink_style.gradient_end = blink_style.gradient_start;

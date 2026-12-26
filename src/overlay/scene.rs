@@ -146,13 +146,13 @@ use cinema::{
 use entry::verdicts;
 pub use entry::{
     ColorVerdict, EDIT_BLINK_MS, EDIT_BUFFER_CAP, EditBlink, KbdConfirmVerdict, KbdField, KbdForm,
-    KbdLane, KbdRefusal, SessionVerdict, color_commit_judge, kbd_confirm_judge,
-    session_commit_judge, spawn_position,
+    KbdLane, SessionVerdict, color_commit_judge, kbd_confirm_judge, session_commit_judge,
+    spawn_position,
 };
 use kbd_block::kbd_cells_and_cap;
 
 pub use paint_box::next_free_key;
-use paint_box::{paint_word, paint_word_box, paint_word_box_clipped};
+use paint_box::{paint_word, paint_word_box, paint_word_box_clipped, paint_word_ink};
 use paint_window::paint_window;
 use painters::{paint_birth, paint_brand, paint_console, paint_laser};
 #[cfg(test)]
@@ -220,27 +220,16 @@ const WINDOW_HEADER_GREY: Rgb = Rgb {
     b: 0x4C,
 };
 
-/// The refusal blink's yellow (night-cybergym-7, the owner's
-/// two-color law: "change-key-to blinks yellow when already taken,
-/// red when invalid"): the taken-key field blinks this muted
-/// brass yellow, SOLID, dark ink. night-cybergym-11: the exit
-/// verbs' own tone lane retired (the owner's verdict: "the
-/// closed button and turn-off-zenictra must now follow the theme's
-/// style, so remove the red and yellow styles") —
-/// this pair now serves the edit form's refusal blink alone.
+/// The refusal blink's yellow (night-cybergym-7's color, the ONE
+/// verdict color since night-cybercryo-21 — the owner's law:
+/// "indicator kalo salah input itu blink yellow"; the red that
+/// once split the invalid input from the taken key retired with
+/// the round): the refused field and the debug row blink this
+/// muted brass yellow, the field SOLID with dark ink.
 const BLINK_YELLOW: Rgb = Rgb {
     r: 0xB8,
     g: 0x99,
     b: 0x2A,
-};
-
-/// The refusal blink's red (the same two-color law): the
-/// invalid-input field blinks this deep dimmed red, solid, dark
-/// ink. The button tones are gone; the blink keeps its own pair.
-const BLINK_RED: Rgb = Rgb {
-    r: 0x9E,
-    g: 0x2A,
-    b: 0x26,
 };
 
 /// The dim law's ink: the LETTER ink walked halfway to black — a

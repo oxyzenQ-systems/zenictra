@@ -200,11 +200,60 @@ pub(super) fn paint_word(
     );
 }
 
+/// The ink-lawed twin (night-cybercryo-21): the same plain word
+/// in the CALLER's ink — the debug row paints the refusal's yellow
+/// while its blip stands, the letter ink otherwise. One geometry
+/// law, any ink.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_word_ink(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    rect: (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    clip: Option<(i32, i32, i32, i32)>,
+    ink: Rgb,
+) {
+    paint_word_face_ink(
+        pixels,
+        width,
+        height,
+        rect,
+        word,
+        scale,
+        alpha,
+        clip,
+        font::oqs_glyph,
+        ink,
+    );
+}
+
 /// The face-lawed twin (night-cybergym-4): the same word craft
 /// with the CALLER's glyph table — a custom face keeps its own
 /// lane. One geometry law, any face.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn paint_word_face(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    rect: (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    clip: Option<(i32, i32, i32, i32)>,
+    face: fn(char) -> Option<[u8; 7]>,
+) {
+    paint_word_face_ink(
+        pixels, width, height, rect, word, scale, alpha, clip, face, LETTER_INK,
+    );
+}
+
+/// The plain word's own core: the face AND the ink are the
+/// caller's (the geometry never moves).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_word_face_ink(
     pixels: &mut [u32],
     width: i32,
     height: i32,
@@ -214,6 +263,7 @@ pub(super) fn paint_word_face(
     alpha: f64,
     clip: Option<(i32, i32, i32, i32)>,
     face: fn(char) -> Option<[u8; 7]>,
+    ink: Rgb,
 ) {
     let word_w = (word.chars().count() as i32 * 6 - 1).max(0) * scale;
     let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
@@ -245,7 +295,7 @@ pub(super) fn paint_word_face(
                 {
                     let index = (py * width + px) as usize;
                     if index < pixels.len() {
-                        pixels[index] = premultiplied(LETTER_INK, alpha);
+                        pixels[index] = premultiplied(ink, alpha);
                     }
                 }
             }

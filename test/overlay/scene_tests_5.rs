@@ -231,12 +231,14 @@ fn the_keyboard_form_carries_its_field_the_selected_row_and_the_blink() {
         "the default row wears the mark"
     );
 
-    // The refused blink: RED for the invalid input, YELLOW for the
-    // taken key — on the INPUT FIELD only, the dark half of the
-    // blip painting nothing, the debug row carrying the word.
+    // The refused blink (one YELLOW since night-cybercryo-21 — the
+    // owner's "salah input blink yellow"): the invalid input and
+    // the taken key wear the same color — on the INPUT FIELD only,
+    // the dark half of the blip painting nothing, the debug row
+    // carrying the word.
     for (color, word) in [
-        (EditBlink::Red, "bad number"),
-        (EditBlink::Yellow, "key 'a' already owns a bubble"),
+        (EditBlink::Yellow, "bad number"),
+        (EditBlink::Yellow, "b is already use for key-2"),
     ] {
         let mut refused = window_view();
         refused.kbd_form = Some(KbdFormView {

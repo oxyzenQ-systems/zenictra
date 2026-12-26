@@ -30,6 +30,11 @@ pub struct WindowLabel {
     /// word, is the law — an explicit field, never a stringly
     /// dispatch.
     pub rule: bool,
+    /// The DEBUG row's own flag (night-cybercryo-21): true paints
+    /// the word in the refusal's yellow while the keyboard form's
+    /// blip stands, the letter ink otherwise. The flag, never a
+    /// stringly dispatch on the word.
+    pub blink: bool,
 }
 
 /// The window's whole surface: the panel rect, the header's drag
@@ -160,6 +165,16 @@ pub fn window_surface(
                     rect: (x + SHEET_PAD, cy, label_w(word, pill_scale), SHEET_ROW_H),
                     scale: pill_scale,
                     rule: false,
+                    blink: false,
+                });
+            }
+            Line::Debug(word) => {
+                labels.push(WindowLabel {
+                    word: word.clone(),
+                    rect: (x + SHEET_PAD, cy, label_w(word, pill_scale), SHEET_ROW_H),
+                    scale: pill_scale,
+                    rule: false,
+                    blink: true,
                 });
             }
             Line::Title(word) => {
@@ -168,6 +183,7 @@ pub fn window_surface(
                     rect: (x + SHEET_PAD, cy, label_w(word, title_scale), SHEET_ROW_H),
                     scale: title_scale,
                     rule: false,
+                    blink: false,
                 });
             }
             Line::Rule => {
@@ -182,6 +198,7 @@ pub fn window_surface(
                     rect: (x + SHEET_PAD, cy, content_w, SHEET_ROW_H),
                     scale: pill_scale,
                     rule: true,
+                    blink: false,
                 });
             }
             Line::Row(cells) => {

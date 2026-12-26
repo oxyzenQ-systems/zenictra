@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //! The window's own keyboard — the shared virtual-keyboard grammar every typed lane rides
-//! (night-cybercryo-2, the owner's new simple layout): the grid's cells, the block's
+//! (night-cybercryo-2, the owner's new simple layout; night-cybercryo-21's arm / judge / commit flow): the grid's cells, the block's
 //! lines, the lanes' grammars and caps.
 
 use super::sheet_lines::{Line, cell_w};
@@ -14,43 +14,60 @@ use super::*;
 // field "[your input is ..x]" (click to focus; a physical key
 // never lands in it unless the cursor stands inside the window —
 // the independence law), the always-visible cell grid (letters,
-// digits, symbols, space — "already there before it is clicked",
-// never a pop-up), the debug indicator ("none all fine" / the
-// collision's own word), the two verbs, and — keys lane only —
-// the confirm button. The glyph lane is the STRICT grammar: only
-// what the lane's cells carry can land (a..z 0..9 symbols for the
-// keys and session lanes; # a-f 0-9 for the color lane), so a
-// "$" typed on the physical row never enters the buffer.
+// digits, symbols, the arrows, space — "already there before it
+// is clicked", never a pop-up), the debug indicator ("none all
+// fine" / the refusal's own word, judging LIVE on every stroke
+// since night-cybercryo-21), and the lane's verbs. The glyph lane
+// is the STRICT grammar: only what the lane's cells carry can
+// land (a..z 0..9 the symbols and the four arrows for the keys
+// lane, the same without the arrows for the session lane; # a-f
+// 0-9 for the color lane), so a "$" typed on the physical row
+// never enters the buffer.
+//
+// night-cybercryo-21, the owner's corrected flow: the lane's ARM
+// verb opens the keyboard (add-session / add-colors; the keys
+// lane's arm is the key-x row itself), the debug indicator judges
+// the buffer as it is typed, and the COMMIT verb lands the change
+// only when the indicator reads fine (confirm / save-session /
+// save-colors). The old verify button retired: the indicator IS
+// the double-check now, live.
 
 /// The letters row, a..z (the grid's first line).
 pub(crate) const KEYBOARD_LETTERS: [char; 26] = [
     'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's',
     't', 'u', 'v', 'w', 'x', 'y', 'z',
 ];
-/// The digits row (the owner's own sketch, verbatim: "0 1 2 3 4 5
-/// 6 7 8 9 10" — eleven cells, 0 first, the owner's naming).
-pub(crate) const KEYBOARD_DIGITS: [char; 11] =
-    ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+/// The digits row (the owner's own sketch: "0 1 2 3 4 5 6 7 8 9
+/// 10" — ten cells, 0 first; the sketch's trailing "10" COUNTS the
+/// row, it names no eleventh key — the domain has no `10` spelling,
+/// and the old table's duplicate `0` painted a second zero the eye
+/// read as a stray. Fixed night-cybercryo-21).
+pub(crate) const KEYBOARD_DIGITS: [char; 10] = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 /// The symbols row — the ten no-shift symbols, in the owner's own
 /// order (` - = [ ] \\ ; ' , . /`), the keys domain's own set.
 pub(crate) const KEYBOARD_SYMBOLS: [char; 10] =
     ['-', '=', '[', ']', '\\', ';', '\'', ',', '.', '/'];
+/// The arrows row (night-cybercryo-21, the owner's "jangan lupa
+/// ini arrow left, up, down, right") — the keys lane's four word
+/// cells, the same spellings a physical arrow stroke lands.
+pub(crate) const KEYBOARD_ARROWS: [crate::keys::Arrow; 4] = [
+    crate::keys::Arrow::Left,
+    crate::keys::Arrow::Up,
+    crate::keys::Arrow::Down,
+    crate::keys::Arrow::Right,
+];
 
 /// Build the shared keyboard block onto the lines: the guide, the
 /// field, the grid, the debug row, and the two verbs. The lane
 /// names the grammar (the cells the grid carries, the cap, the
 /// refusal words); the verbs are the caller's own pair. Pure —
 /// the same law the keys, session and color lanes paint.
-#[allow(clippy::too_many_arguments)]
 pub(super) fn kbd_block(
     lines: &mut Vec<Line>,
     view: &WindowView,
     lane: KbdLane,
     guide: &str,
-    verb_word: &str,
-    verb_action: SheetAction,
-    del_verb: &str,
-    del_action: SheetAction,
+    verbs: &[(&str, SheetAction)],
 ) {
     let kbd = view.kbd_form.as_ref().filter(|f| f.lane == lane);
     // The grammar's own cells and cap (the lane's law — the hex
@@ -82,7 +99,8 @@ pub(super) fn kbd_block(
         action: SheetAction::FocusKbdInput,
     }]));
     // The grid: whole and always visible (never a pop-up), the
-    // space button riding its own row.
+    // space button riding its own row, the keys lane's four
+    // arrows after it (their words, the physical stroke's own).
     let mut row_cells: Vec<SheetCell> = Vec::with_capacity(cells.len());
     for ch in cells {
         let word = if ch == ' ' {
@@ -99,61 +117,59 @@ pub(super) fn kbd_block(
             action: SheetAction::KbdPress(ch),
         });
     }
+    if lane == KbdLane::Keys {
+        for arrow in KEYBOARD_ARROWS {
+            let word = arrow.as_str().to_string();
+            row_cells.push(SheetCell {
+                rect: (0, 0, cell_w(&word), SHEET_ROW_H),
+                word,
+                fill: None,
+                dimmed: false,
+                blink: None,
+                action: SheetAction::KbdPressArrow(arrow),
+            });
+        }
+    }
     lines.push(Line::Row(row_cells));
-    // The debug indicator: "none all fine" while nothing stands,
-    // the refusal's own word while one does.
+    // The debug indicator (night-cybercryo-21: the LIVE judge's own
+    // row — the refusal's word while one stands, "none all fine"
+    // while none does; the word blinks the refusal's yellow on the
+    // row itself, beside the field's own box).
     let debug_word = kbd
         .and_then(|f| f.refusal_word.clone())
         .unwrap_or_else(|| "none all fine".to_string());
-    lines.push(Line::Label(format!("debug: {debug_word}")));
-    // The verbs: the caller's own pair (verify / del for the keys
-    // lane, add-session / del-session, add-colors / del-colors) —
-    // the second verb the lane's own delete (the session lane
-    // deletes the active session, the color lane frees the active
-    // slot), both dimming on an empty state their own law names.
-    lines.push(Line::Row(vec![
-        SheetCell {
-            rect: (0, 0, cell_w(verb_word), SHEET_ROW_H),
-            word: verb_word.to_string(),
-            fill: None,
-            dimmed: kbd.is_none_or(|f| f.buffer.is_empty()),
-            blink: None,
-            action: verb_action,
-        },
-        SheetCell {
-            rect: (0, 0, cell_w(del_verb), SHEET_ROW_H),
-            word: del_verb.to_string(),
-            fill: None,
-            dimmed: if del_action == SheetAction::KbdDel {
-                kbd.is_none_or(|f| f.buffer.is_empty())
-            } else {
-                // The session lane's own dim law: no active session,
-                // no delete. The color lane's: the default color
-                // never drops.
-                match del_action {
-                    SheetAction::DelSession => view.active_session.is_none(),
-                    SheetAction::DropColor => view.colors.len() <= 1,
-                    _ => false,
+    lines.push(Line::Debug(format!("debug: {debug_word}")));
+    // The verbs: the caller's own row (confirm / del for the keys
+    // lane; add-session / save-session / del-session; add-colors
+    // / save-colors / del-colors), each dimming on the empty state
+    // its own law names — the commit verbs and the buffer eraser
+    // on an empty buffer, the session and color deleters when
+    // there is nothing to delete (no typed buffer AND no active
+    // estate), the arm verbs never.
+    let typed = kbd.is_some_and(|f| !f.buffer.is_empty());
+    let verb_cells: Vec<SheetCell> = verbs
+        .iter()
+        .map(|(word, action)| {
+            let dimmed = match action {
+                SheetAction::KbdConfirm | SheetAction::SaveSession | SheetAction::SaveColors => {
+                    !typed
                 }
-            },
-            blink: None,
-            action: del_action,
-        },
-    ]));
-    // The keys lane alone carries the confirm button (the bind's
-    // own judge); the session and color lanes commit on their own
-    // verbs. The cap is the lane's own law (kept honest by the
-    // builder's caller: the buffer never outgrows it).
-    if lane == KbdLane::Keys {
-        lines.push(Line::Row(vec![SheetCell {
-            rect: (0, 0, cell_w("confirm"), SHEET_ROW_H),
-            word: "confirm".to_string(),
-            fill: None,
-            dimmed: kbd.is_none_or(|f| f.buffer.is_empty()),
-            blink: None,
-            action: SheetAction::KbdConfirm,
-        }]));
-    }
+                SheetAction::KbdDel => !typed,
+                SheetAction::DelSession => !typed && view.active_session.is_none(),
+                SheetAction::DropColor => !typed && view.colors.len() <= 1,
+                _ => false,
+            };
+            SheetCell {
+                rect: (0, 0, cell_w(word), SHEET_ROW_H),
+                word: word.to_string(),
+                fill: None,
+                dimmed,
+                blink: None,
+                action: action.clone(),
+            }
+        })
+        .collect();
+    lines.push(Line::Row(verb_cells));
     let _ = cap;
 }
 

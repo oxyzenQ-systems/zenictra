@@ -70,14 +70,16 @@ pub enum KbdField {
     Input,
 }
 
-/// The standing refusal's color (the owner's two-verdict law,
-/// carried from the edit form): RED the invalid input, YELLOW the
-/// taken key (the collision).
+/// The standing refusal's color — ONE color since
+/// night-cybercryo-21 (the owner's law: "indicator kalo salah
+/// input itu blink yellow"): every wrong input blinks the same
+/// muted yellow, the invalid key and the taken key alike. The
+/// two-color pair (red the invalid, yellow the taken) retired with
+/// the round; the enum keeps the field's shape so the view, the
+/// paint and the pins read one named color.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EditBlink {
-    /// The invalid input — the red blip.
-    Red,
-    /// The taken key (the collision) — the yellow blip.
+    /// The wrong input — the yellow blip.
     Yellow,
 }
 
@@ -95,8 +97,7 @@ pub const EDIT_BUFFER_CAP: usize = 8;
 pub struct KbdRefusal {
     /// The field the refusal stands on.
     pub field: KbdField,
-    /// The blip's color (RED the invalid input, YELLOW the taken
-    /// key — the two-color law the edit form carried).
+    /// The blip's color (the one yellow since night-cybercryo-21).
     pub blink: EditBlink,
     /// The verbose word (the terminal prints what the blip rides).
     pub word: String,
@@ -164,6 +165,30 @@ impl KbdForm {
         self.buffer.clear();
         self.refusal = None;
     }
+
+    /// Stand a refusal on the field (night-cybercryo-21): the word
+    /// the debug indicator paints and the one yellow the blip
+    /// wears, whatever the verdict kind. The buffer keeps its word
+    /// (the eye reads what it typed); only a clean verdict clears it.
+    pub fn refuse(&mut self, word: String) {
+        self.refusal = Some(KbdRefusal {
+            field: KbdField::Input,
+            blink: EditBlink::Yellow,
+            word,
+        });
+    }
+
+    /// The arrow word landing whole (night-cybercryo-21): the keys
+    /// lane's buffer BECOMES the arrow's spelling (no word contains
+    /// an arrow; the buffer IS the word) — the virtual arrow cells
+    /// and the physical stroke ride the same law.
+    pub fn press_arrow(&mut self, arrow: crate::keys::Arrow) {
+        if self.lane != KbdLane::Keys {
+            return;
+        }
+        self.refusal = None;
+        self.buffer = arrow.as_str().to_string();
+    }
 }
 
 /// The commit verdicts' refusal words (the owner's own messages,
@@ -193,11 +218,13 @@ pub enum KbdConfirmVerdict {
     /// The buffer names no domain key — the red blip.
     InvalidKey(String),
     /// The buffer names a key another bubble already owns — the
-    /// yellow blip (the collision's own color).
+    /// yellow blip, in the owner's own words: "b is already use
+    /// for key-2" (the row that owns it named).
     Collision(String),
     /// The buffer names the target's own key — the correct input
-    /// that was already correct: nothing changes, the blink
-    /// clears, the verbose lane still names it.
+    /// that was already correct: nothing changes on the confirm,
+    /// the indicator still names the row that owns it (the same
+    /// word the collision wears — the selected row IS its owner).
     SameKey(String),
     /// The rebind: the selected row's key becomes `to`, live.
     Bind { no: usize, to: crate::keys::Key },
@@ -237,12 +264,20 @@ pub fn kbd_confirm_judge(
         }
     };
     if key == target {
-        return KbdConfirmVerdict::SameKey(format!("row {no} already answers to '{target}'"));
+        return KbdConfirmVerdict::SameKey(already_use_word(key, no));
     }
-    if bubble_keys.contains(&key) {
-        return KbdConfirmVerdict::Collision(format!("key '{key}' already owns a bubble"));
+    if let Some(index) = bubble_keys.iter().position(|k| *k == key) {
+        return KbdConfirmVerdict::Collision(already_use_word(key, index + 1));
     }
     KbdConfirmVerdict::Bind { no, to: key }
+}
+
+/// The taken key's own word (night-cybercryo-21, the owner's
+/// spelling, verbatim: "debug: b is already use for key-2") — the
+/// key and the row that owns it. Pure.
+#[must_use]
+pub fn already_use_word(key: crate::keys::Key, row: usize) -> String {
+    format!("{key} is already use for key-{row}")
 }
 
 /// The session lane's commit verdict — PURE over the buffer and

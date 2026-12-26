@@ -50,6 +50,12 @@ pub(super) enum Line {
     /// the close button closes (painted from the frame, never
     /// scrolled).
     Rule,
+    /// The debug indicator row (night-cybercryo-21, the owner's
+    /// "indicator kalo salah input itu blink yellow"): the debug
+    /// word paints the refusal's YELLOW while its blip stands,
+    /// the letter ink while nothing is refused — the indicator
+    /// itself answers a wrong input, beside the field's own box.
+    Debug(String),
     Row(Vec<SheetCell>),
 }
 /// The panel's lines from the view — the build half of `window_surface`: pure,
@@ -165,18 +171,20 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     };
     lines.push(Line::Label(format!("selected key: {selected_word}")));
     // The keys lane's virtual keyboard (night-cybercryo-2, the
-    // owner's shared grammar): the guide naming the change flow,
-    // then the shared block — the input field, the grid, the debug
-    // indicator, and verify / del + confirm as the verbs.
+    // owner's shared grammar; night-cybercryo-21's flow): the guide
+    // naming the change flow, then the shared block — the input
+    // field, the grid (the arrows included), the LIVE debug
+    // indicator, and confirm / del as the verbs. The key-x row is
+    // the lane's arm; the old verify button retired.
     kbd_block::kbd_block(
         &mut lines,
         view,
         KbdLane::Keys,
-        "# type the new key e.g \"a\" for the row",
-        "verify",
-        SheetAction::KbdVerify,
-        "del",
-        SheetAction::KbdDel,
+        "# type the new key e.g \"a\" for bubble 1",
+        &[
+            ("confirm", SheetAction::KbdConfirm),
+            ("del", SheetAction::KbdDel),
+        ],
     );
     // The steppers ride the form's tail (the quick add/del the
     // owner already owns), the dim law painting their refusals: a
@@ -222,20 +230,23 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     if !session_cells.is_empty() {
         lines.push(Line::Row(session_cells));
     }
-    // The session lane's virtual keyboard (night-cybercryo-2): the
-    // SAME grammar the keys page rides — the input field, the grid,
-    // the debug indicator, the verbs — with the session lane's own
-    // two verbs (add-session / del-session) in the place the keys
-    // lane's verify / del stand, and the guide naming the save.
+    // The session lane's virtual keyboard (night-cybercryo-2; the
+    // owner's corrected flow, night-cybercryo-21): the SAME grammar
+    // the keys page rides — the input field, the grid, the LIVE
+    // debug indicator — with the lane's three verbs: add-session
+    // ARMS the keyboard, save-session commits the typed name,
+    // del-session erases a wrong input (or, with nothing typed,
+    // the active session).
     kbd_block::kbd_block(
         &mut lines,
         view,
         KbdLane::Session,
         "# type the session name e.g \"my pubg-v2\"",
-        "add-session",
-        SheetAction::AddSession,
-        "del-session",
-        SheetAction::DelSession,
+        &[
+            ("add-session", SheetAction::AddSession),
+            ("save-session", SheetAction::SaveSession),
+            ("del-session", SheetAction::DelSession),
+        ],
     );
     // The session group's own closing rule (night-cybergym-9, the
     // owner's report: "bagian ADVANCED section tertimpa session
@@ -291,20 +302,23 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     if !color_cells.is_empty() {
         lines.push(Line::Row(color_cells));
     }
-    // The color lane's virtual keyboard (night-cybercryo-2): the
-    // SAME shared grammar, the lane's own guide naming the hex
-    // format, and add-colors / del-colors as the two verbs (the
-    // deprecated `type` button retired — the window's own keyboard
-    // replaced it; `remove-colors` renamed by the owner's word).
+    // The color lane's virtual keyboard (night-cybercryo-2; the
+    // owner's corrected flow, night-cybercryo-21): the SAME shared
+    // grammar, the lane's own guide naming the hex format, and the
+    // three verbs — add-colors ARMS the keyboard, save-colors
+    // commits the hex, del-colors erases a wrong input (or, with
+    // nothing typed, frees the active slot). The deprecated `type`
+    // button stays retired; `remove-colors` stays renamed.
     kbd_block::kbd_block(
         &mut lines,
         view,
         KbdLane::Color,
-        "# type a color e.g \"#a855f7\" then add-colors",
-        "add-colors",
-        SheetAction::AddColors,
-        "del-colors",
-        SheetAction::DropColor,
+        "# type a color e.g \"#a855f7\" then save-colors",
+        &[
+            ("add-colors", SheetAction::AddColors),
+            ("save-colors", SheetAction::SaveColors),
+            ("del-colors", SheetAction::DropColor),
+        ],
     );
     lines.push(Line::Rule);
     lines.push(Line::Label(format!("style: {}", view.style.as_str())));

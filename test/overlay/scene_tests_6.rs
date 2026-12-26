@@ -36,8 +36,9 @@ fn the_confirm_judge_binds_the_domain_and_refuses_the_strays() {
             "the typed {key_buffer:?} at row {no} binds"
         );
     }
-    // The invalid keys — RED: the typo, the mid-word, the
-    // out-of-domain word, the empty buffer, the uppercase.
+    // The invalid keys (the yellow blip since night-cybercryo-21):
+    // the typo, the mid-word, the out-of-domain word, the empty
+    // buffer, the uppercase.
     for key_buffer in ["lefxf", "lef", "xy", "10", "", "LEFT", "zqx"] {
         match kbd_confirm_judge(1, key_buffer, &taken) {
             KbdConfirmVerdict::InvalidKey(word) => {
@@ -49,25 +50,31 @@ fn the_confirm_judge_binds_the_domain_and_refuses_the_strays() {
             other => panic!("the stray {key_buffer:?} must refuse, not {other:?}"),
         }
     }
-    // The collisions — YELLOW: a key ANOTHER bubble owns.
+    // The collisions — the taken key, in the owner's own spelling
+    // (night-cybercryo-21: "debug: b is already use for key-2"): the
+    // word names the key AND the row that owns it.
     match kbd_confirm_judge(2, "a", &taken) {
         KbdConfirmVerdict::Collision(word) => {
-            assert!(word.contains("already owns"), "the taken word: {word}")
+            assert_eq!(word, "a is already use for key-1", "the taken word")
         }
         other => panic!("a taken key must collide, not {other:?}"),
     }
-    // The target's own key — the clean no-op.
+    match kbd_confirm_judge(1, "d", &taken) {
+        KbdConfirmVerdict::Collision(word) => {
+            assert_eq!(word, "d is already use for key-4", "the row is the owner's")
+        }
+        other => panic!("a taken key must collide, not {other:?}"),
+    }
+    // The target's own key — the clean no-op, the same word naming
+    // the selected row as the owner.
     match kbd_confirm_judge(2, "b", &taken) {
         KbdConfirmVerdict::SameKey(word) => {
-            assert!(
-                word.contains("already answers"),
-                "the same-key word: {word}"
-            )
+            assert_eq!(word, "b is already use for key-2", "the same-key word")
         }
         other => panic!("the target's own key must no-op, not {other:?}"),
     }
-    // The bad numbers — RED: an out-of-range selected row and the
-    // empty layout.
+    // The bad numbers — an out-of-range selected row and the empty
+    // layout.
     for no in [9usize, 0, 44] {
         match kbd_confirm_judge(no, "y", &taken) {
             KbdConfirmVerdict::BadNumber(word) => {

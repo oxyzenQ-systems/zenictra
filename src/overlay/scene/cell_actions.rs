@@ -24,15 +24,23 @@ impl SceneState {
         // The keyboard's one-lane law (night-cybercryo-2): every
         // action OUTSIDE the form resolves it — a click IS the
         // intent marker, and the form's own cells (the input field,
-        // the grid, the verbs) are the only ones that keep it
-        // standing.
+        // the grid, the verbs — the ARM verbs included since
+        // night-cybercryo-21: add-session and add-colors OPEN the
+        // keyboard, they never close it) are the only ones that
+        // keep it standing.
         if !matches!(
             action,
             SheetAction::FocusKbdInput
                 | SheetAction::KbdPress(_)
-                | SheetAction::KbdVerify
+                | SheetAction::KbdPressArrow(_)
                 | SheetAction::KbdDel
                 | SheetAction::KbdConfirm
+                | SheetAction::AddSession
+                | SheetAction::SaveSession
+                | SheetAction::DelSession
+                | SheetAction::AddColors
+                | SheetAction::SaveColors
+                | SheetAction::DropColor
         ) {
             self.kbd_form = None;
         }
@@ -75,7 +83,9 @@ impl SceneState {
             }
             // One virtual-keyboard cell press: the glyph lands under
             // the lane's own grammar and cap (the STRICT filter — a
-            // char no lane cell carries never lands).
+            // char no lane cell carries never lands), and the debug
+            // indicator judges the new buffer at once
+            // (night-cybercryo-21, the live verdict).
             SheetAction::KbdPress(ch) => {
                 let lane = self.kbd_form.as_ref().map(|f| f.lane);
                 self.kbd_form = match (self.kbd_form.take(), lane) {
@@ -90,71 +100,20 @@ impl SceneState {
                     }
                 };
             }
-            // The verify button (the owner's double-check ask): the
-            // judge runs on the click — the debug indicator names the
-            // taken key while one stands, "none all fine" while none
-            // does. The buffer keeps its word (the eye reads what it
-            // typed); only a clean commit resolves the refusal.
-            SheetAction::KbdVerify => {
-                if let Some(form) = self.kbd_form.clone() {
-                    match form.lane {
-                        KbdLane::Keys => {
-                            let bubble_keys: Vec<crate::keys::Key> =
-                                self.bubbles.iter().map(|b| b.key).collect();
-                            let word = match kbd_confirm_judge(
-                                self.selected_key,
-                                &form.buffer,
-                                &bubble_keys,
-                            ) {
-                                KbdConfirmVerdict::BadNumber(word)
-                                | KbdConfirmVerdict::InvalidKey(word)
-                                | KbdConfirmVerdict::Collision(word)
-                                | KbdConfirmVerdict::SameKey(word) => word,
-                                KbdConfirmVerdict::Bind { .. } => "none all fine".to_string(),
-                            };
-                            if word == "none all fine" {
-                                if let Some(f) = self.kbd_form.as_mut() {
-                                    f.refusal = None;
-                                }
-                            } else {
-                                self.kbd_refuse(word);
-                            }
-                        }
-                        KbdLane::Session => {
-                            let word =
-                                match session_commit_judge(&form.buffer, &self.settings.sessions) {
-                                    SessionVerdict::Save { .. } => "none all fine".to_string(),
-                                    SessionVerdict::Refuse(word) => word.to_string(),
-                                };
-                            if word == "none all fine" {
-                                if let Some(f) = self.kbd_form.as_mut() {
-                                    f.refusal = None;
-                                }
-                            } else {
-                                self.kbd_refuse(word);
-                            }
-                        }
-                        KbdLane::Color => {
-                            let verdict = color_commit_judge(&form.buffer, &self.settings.colors);
-                            let word = match verdict {
-                                ColorVerdict::Apply { refusal: None, .. } => {
-                                    "none all fine".to_string()
-                                }
-                                ColorVerdict::Apply {
-                                    refusal: Some(word),
-                                    ..
-                                }
-                                | ColorVerdict::Refuse(word) => word.to_string(),
-                            };
-                            if word == "none all fine" {
-                                if let Some(f) = self.kbd_form.as_mut() {
-                                    f.refusal = None;
-                                }
-                            } else {
-                                self.kbd_refuse(word);
-                            }
-                        }
-                    }
+            // One virtual ARROW cell (night-cybercryo-21): the arrow's
+            // whole word lands in the keys lane's buffer — the same
+            // law a physical arrow stroke rides — and the indicator
+            // judges it at once.
+            SheetAction::KbdPressArrow(arrow) => {
+                if self
+                    .kbd_form
+                    .as_ref()
+                    .is_none_or(|f| f.lane != KbdLane::Keys)
+                {
+                    self.kbd_form = Some(KbdForm::new(KbdLane::Keys));
+                }
+                if let Some(form) = self.kbd_form.as_mut() {
+                    form.buffer = arrow.as_str().to_string();
                 }
             }
             // The del button (the wrong-input eraser): the buffer
@@ -191,15 +150,12 @@ impl SceneState {
                             // blink clears all the same.
                             self.kbd_form = None;
                         }
-                        KbdConfirmVerdict::BadNumber(word) => {
-                            self.edit_notices.push(word.clone());
-                            self.kbd_refuse(word);
-                        }
-                        KbdConfirmVerdict::InvalidKey(word) => {
-                            self.edit_notices.push(word.clone());
-                            self.kbd_refuse(word);
-                        }
-                        KbdConfirmVerdict::Collision(word) => {
+                        // A refusal keeps the form and its blip (the
+                        // indicator already named it live; the verbose
+                        // lane repeats it once on the click).
+                        KbdConfirmVerdict::BadNumber(word)
+                        | KbdConfirmVerdict::InvalidKey(word)
+                        | KbdConfirmVerdict::Collision(word) => {
                             self.edit_notices.push(word.clone());
                             self.kbd_refuse(word);
                         }
@@ -308,11 +264,26 @@ impl SceneState {
                     self.active_session = Some(name);
                 }
             }
-            // The add-session verb (night-cybercryo-2): the session
-            // lane's judge runs on the click — a clean save lands
-            // (the LIVE layout under the typed name, the active mark
-            // following), a refusal stands on the debug row.
+            // The add-session verb (night-cybercryo-21, the ARM): the
+            // click opens the session lane's keyboard — a fresh
+            // Session form while none stands (a standing one keeps its
+            // typed buffer), the indicator judging it at once. The
+            // save is the save-session verb's own.
             SheetAction::AddSession => {
+                if self
+                    .kbd_form
+                    .as_ref()
+                    .is_none_or(|f| f.lane != KbdLane::Session)
+                {
+                    self.kbd_form = Some(KbdForm::new(KbdLane::Session));
+                }
+            }
+            // The save-session verb (the COMMIT): the session lane's
+            // judge runs on the click — a clean save lands (the LIVE
+            // layout under the typed name, the active mark
+            // following), a standing refusal keeps its blip and the
+            // verbose lane repeats it once.
+            SheetAction::SaveSession => {
                 if let Some(form) = self.kbd_form.clone()
                     && form.lane == KbdLane::Session
                 {
@@ -352,11 +323,21 @@ impl SceneState {
                     }
                 }
             }
-            // The del-session verb: the ACTIVE named session leaves
-            // (an empty list is legal — the live setup needs no
-            // name); the session lane's form clears with it.
+            // The del-session verb (night-cybercryo-21, the owner's
+            // "delete if wrong input"): a TYPED buffer clears whole
+            // first; with nothing typed, the ACTIVE named session
+            // leaves (an empty list is legal — the live setup needs
+            // no name).
             SheetAction::DelSession => {
-                if let Some(name) = self.active_session.clone() {
+                let typed = self
+                    .kbd_form
+                    .as_ref()
+                    .is_some_and(|f| f.lane == KbdLane::Session && !f.buffer.is_empty());
+                if typed {
+                    if let Some(form) = self.kbd_form.as_mut() {
+                        form.clear();
+                    }
+                } else if let Some(name) = self.active_session.clone() {
                     self.settings.sessions.retain(|s| s.name != name);
                     self.active_session = None;
                     if let Some(form) = self.kbd_form.as_mut()
@@ -412,12 +393,27 @@ impl SceneState {
                     self.style.gradient_start = color;
                 }
             }
-            // The add-colors verb (night-cybercryo-2): the color
-            // lane's judge runs on the click — the hex applies
-            // REALTIME and its slot saves when the law allows; a
-            // duplicate refuses on the debug row ("duplicate colors"),
-            // a wrong format refuses with the owner's own words.
+            // The add-colors verb (night-cybercryo-21, the ARM): the
+            // click opens the color lane's keyboard — a fresh Color
+            // form while none stands, the indicator judging the
+            // buffer at once (a complete hex only: a prefix is a
+            // word still being typed, never a wrong format).
             SheetAction::AddColors => {
+                if self
+                    .kbd_form
+                    .as_ref()
+                    .is_none_or(|f| f.lane != KbdLane::Color)
+                {
+                    self.kbd_form = Some(KbdForm::new(KbdLane::Color));
+                }
+            }
+            // The save-colors verb (the COMMIT): the color lane's
+            // judge runs on the click — the hex applies REALTIME and
+            // its slot saves when the law allows; a duplicate refuses
+            // on the debug row ("duplicate colors"), a wrong format
+            // refuses with the owner's own words, and a standing
+            // refusal keeps its blip.
+            SheetAction::SaveColors => {
                 if let Some(form) = self.kbd_form.clone()
                     && form.lane == KbdLane::Color
                 {
@@ -448,12 +444,22 @@ impl SceneState {
                     }
                 }
             }
-            // Free the active color's saved slot (the del-colors
-            // verb, the owner's rename of remove-colors): the
-            // default branding color never drops (the floor law,
+            // The del-colors verb (the owner's rename of
+            // remove-colors, and night-cybercryo-21's "delete if
+            // wrong input"): a TYPED buffer clears whole first; with
+            // nothing typed, the active color's saved slot frees —
+            // the default branding color never drops (the floor law,
             // the dim law names it).
             SheetAction::DropColor => {
-                if self.settings.colors.len() > 1 {
+                let typed = self
+                    .kbd_form
+                    .as_ref()
+                    .is_some_and(|f| f.lane == KbdLane::Color && !f.buffer.is_empty());
+                if typed {
+                    if let Some(form) = self.kbd_form.as_mut() {
+                        form.clear();
+                    }
+                } else if self.settings.colors.len() > 1 {
                     self.settings.colors.retain(|c| *c != self.settings.color);
                 }
             }
@@ -528,6 +534,11 @@ impl SceneState {
         // scrolled past its own end. One law, one place: the
         // action's tail, while the window still stands.
         if self.menu == MenuState::Window {
+            // night-cybercryo-21: every action re-judges the standing
+            // form — a selected row that moved, a layout that grew or
+            // shrank, a buffer that changed: the debug indicator
+            // always answers the estate as it stands now.
+            self.refresh_kbd_verdict();
             self.window_clamp_scroll();
         }
         // The premium touch's resolve law: an action that folded
@@ -561,17 +572,70 @@ impl SceneState {
         let Some(form) = self.kbd_form.as_mut() else {
             return;
         };
-        let blink = if word.starts_with("duplicate") || word.contains("already owns") {
-            EditBlink::Yellow
-        } else {
-            EditBlink::Red
-        };
-        form.refusal = Some(KbdRefusal {
-            field: KbdField::Input,
-            blink,
-            word,
-        });
+        form.refuse(word);
         form.blink_on = true;
         form.blink_last_flip = std::time::Instant::now();
+    }
+
+    /// The LIVE verdict (night-cybercryo-21, the owner's corrected
+    /// flow): the standing form's buffer is judged against the
+    /// live estate on every stroke and every layout change, and the
+    /// debug indicator answers at once — the refusal's word and
+    /// its yellow blip while the judge refuses, "none all fine" and
+    /// a cleared blip while it passes (an empty buffer is fine: a
+    /// word still being typed is never a wrong input). The color
+    /// lane judges a COMPLETE hex only (seven characters); its
+    /// prefix is a word in flight. The commit verbs re-judge on
+    /// their own click, so a stale verdict can never land a change.
+    pub(super) fn refresh_kbd_verdict(&mut self) {
+        let Some(form) = self.kbd_form.clone() else {
+            return;
+        };
+        let word = match form.lane {
+            KbdLane::Keys => {
+                let bubble_keys: Vec<crate::keys::Key> =
+                    self.bubbles.iter().map(|b| b.key).collect();
+                match kbd_confirm_judge(self.selected_key, &form.buffer, &bubble_keys) {
+                    KbdConfirmVerdict::Bind { .. } => None,
+                    KbdConfirmVerdict::BadNumber(word)
+                    | KbdConfirmVerdict::InvalidKey(word)
+                    | KbdConfirmVerdict::Collision(word)
+                    | KbdConfirmVerdict::SameKey(word) => Some(word),
+                }
+            }
+            KbdLane::Session => {
+                if form.buffer.trim().is_empty() {
+                    None
+                } else {
+                    match session_commit_judge(&form.buffer, &self.settings.sessions) {
+                        SessionVerdict::Save { .. } => None,
+                        SessionVerdict::Refuse(word) => Some(word.to_string()),
+                    }
+                }
+            }
+            KbdLane::Color => {
+                if form.buffer.chars().count() < 7 {
+                    None
+                } else {
+                    match color_commit_judge(&form.buffer, &self.settings.colors) {
+                        ColorVerdict::Apply { refusal: None, .. } => None,
+                        ColorVerdict::Apply {
+                            refusal: Some(word),
+                            ..
+                        }
+                        | ColorVerdict::Refuse(word) => Some(word.to_string()),
+                    }
+                }
+            }
+        };
+        if let Some(live) = self.kbd_form.as_mut() {
+            match word {
+                Some(word) => live.refuse(word),
+                None => {
+                    live.refusal = None;
+                    live.blink_on = false;
+                }
+            }
+        }
     }
 }

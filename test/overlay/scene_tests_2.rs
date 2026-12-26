@@ -152,20 +152,29 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert!(has("key-2: b"), "the key rows are buttons now");
     assert!(has("[your input is ..]"), "the keyboard's input field");
     assert!(has("space"), "the grid's space button");
-    assert!(has("verify"), "the keys lane's double-check verb");
+    // night-cybercryo-21: the verify button retired — the debug
+    // indicator judges live; confirm is the one verb after it.
+    assert!(!has("verify"), "the verify verb is retired");
     assert!(has("del"), "the keys lane's eraser verb");
     assert!(has("confirm"), "the keys lane's confirm button");
+    assert!(has("up"), "the keys lane's arrow cells ride the grid");
+    assert!(
+        has("down") && has("left") && has("right"),
+        "all four arrows"
+    );
     assert!(has("add-bubble+"));
     assert!(has("del-bubble-"));
     assert!(has("save-setup"));
     assert!(has("zenictra [active]"), "the active session pill");
-    assert!(has("add-session"), "the session lane's save verb");
+    assert!(has("add-session"), "the session lane's arm verb");
+    assert!(has("save-session"), "the session lane's commit verb");
     assert!(has("del-session"), "the session lane's delete verb");
     // [advanced] — the deprecated `type` button retired (the
     // window's own keyboard replaced it), remove-colors renamed.
     assert!(!has("type"), "the type button is retired");
     assert!(!has("remove-colors"), "the remove-colors word retired");
-    assert!(has("add-colors"), "the color lane's save verb");
+    assert!(has("add-colors"), "the color lane's arm verb");
+    assert!(has("save-colors"), "the color lane's commit verb");
     for style_word in [
         "hexagon [active]",
         "octagon",
@@ -211,9 +220,12 @@ fn the_window_carries_every_lane_the_owner_engraved() {
         action_of("[your input is ..]"),
         Some(SheetAction::FocusKbdInput)
     );
-    assert_eq!(action_of("verify"), Some(SheetAction::KbdVerify));
     assert_eq!(action_of("del"), Some(SheetAction::KbdDel));
     assert_eq!(action_of("confirm"), Some(SheetAction::KbdConfirm));
+    assert_eq!(
+        action_of("up"),
+        Some(SheetAction::KbdPressArrow(crate::keys::Arrow::Up))
+    );
     assert_eq!(action_of("add-bubble+"), Some(SheetAction::AddBubble));
     assert_eq!(action_of("del-bubble-"), Some(SheetAction::DelBubble));
     assert_eq!(action_of("save-setup"), Some(SheetAction::SaveSetup));
@@ -222,8 +234,11 @@ fn the_window_carries_every_lane_the_owner_engraved() {
         Some(SheetAction::LoadSession("zenictra".to_string()))
     );
     assert_eq!(action_of("add-session"), Some(SheetAction::AddSession));
+    assert_eq!(action_of("save-session"), Some(SheetAction::SaveSession));
     assert_eq!(action_of("del-session"), Some(SheetAction::DelSession));
     assert_eq!(action_of("add-colors"), Some(SheetAction::AddColors));
+    assert_eq!(action_of("save-colors"), Some(SheetAction::SaveColors));
+    assert_eq!(action_of("del-colors"), Some(SheetAction::DropColor));
     assert_eq!(
         action_of("orion"),
         Some(SheetAction::SetStyle(crate::settings::AdcStyle::Orion))
@@ -242,12 +257,19 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     );
     assert_eq!(action_of("close"), Some(SheetAction::CloseWindow));
     assert_eq!(action_of("turn-off-zenictra"), Some(SheetAction::TurnOff));
-    // The dim laws: an empty keyboard buffer dims its verbs (nothing
-    // typed, nothing to verify or erase), the color dot never dims.
+    // The dim laws: an empty keyboard buffer dims its commit and
+    // erase verbs (nothing typed, nothing to commit or erase); the
+    // ARM verbs stay lit (they open the keyboard), the color dot
+    // never dims.
+    let dim_of = |word: &str| cells.iter().find(|c| c.word == word).unwrap().dimmed;
+    assert!(dim_of("confirm"), "an empty buffer dims the commit");
+    assert!(dim_of("del"), "an empty buffer dims the eraser");
     assert!(
-        cells.iter().find(|c| c.word == "verify").unwrap().dimmed,
-        "an empty buffer dims the verbs (nothing typed)"
+        dim_of("save-session") && dim_of("save-colors"),
+        "the commits dim"
     );
+    assert!(!dim_of("add-session"), "the arm verb stays lit");
+    assert!(!dim_of("add-colors"), "the arm verb stays lit");
     assert!(
         !cells
             .iter()

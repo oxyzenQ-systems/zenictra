@@ -114,11 +114,11 @@ pub enum SheetAction {
     /// glyph lands in the lane's buffer under the lane's cap —
     /// the STRICT grammar, only what a lane's own cells carry.
     KbdPress(char),
-    /// The verify button (night-cybercryo-2, the owner's
-    /// double-check ask): the collision judge runs on the click —
-    /// the debug indicator names the taken key while one stands,
-    /// "none all fine" while none does.
-    KbdVerify,
+    /// One virtual ARROW cell press (night-cybercryo-21, the
+    /// owner's "jangan lupa arrow left, up, down, right"): the
+    /// arrow's whole word lands in the keys lane's buffer — the
+    /// same law a physical arrow stroke rides.
+    KbdPressArrow(crate::keys::Arrow),
     /// The del button (night-cybercryo-2, the wrong-input eraser):
     /// the lane's buffer empties whole (the owner's "delete if
     /// wrong input" — one press, one clean slate), the refusal
@@ -126,8 +126,10 @@ pub enum SheetAction {
     KbdDel,
     /// The confirm button (night-cybercryo-2, the keys lane's
     /// judge): the rebind lands live on the click — the judge is
-    /// [`kbd_confirm_judge`], the two-color refusal law riding
-    /// the field it refused.
+    /// [`kbd_confirm_judge`]; a standing refusal keeps its blip.
+    /// The verify button RETIRED (night-cybercryo-21): the debug
+    /// indicator judges LIVE on every stroke, so the confirm is
+    /// the one verb after the indicator reads fine.
     KbdConfirm,
     /// Add one bubble (the count stepper's + lane): the next free
     /// letter, the default mode and inject, a cascade position —
@@ -143,12 +145,19 @@ pub enum SheetAction {
     SaveSetup,
     /// Load a named session (its layout becomes the live one).
     LoadSession(String),
-    /// Open the session-name lane's keyboard (the add-session
-    /// verb); the commit saves the LIVE layout under the typed
-    /// name.
+    /// Arm the session-name lane's keyboard (the add-session
+    /// verb, night-cybercryo-21's flow: click add-session, THEN
+    /// type — the keyboard serves the lane the verb opened); the
+    /// commit is [`Self::SaveSession`].
     AddSession,
-    /// Delete the ACTIVE named session (the del-session verb; the
-    /// last session may leave — an empty list is legal).
+    /// Commit the session lane (the save-session verb): the LIVE
+    /// layout saves under the typed name when the judge passes —
+    /// a standing refusal keeps its blip and saves nothing.
+    SaveSession,
+    /// Delete (the del-session verb, the owner's "delete if wrong
+    /// input"): a typed buffer clears whole; with nothing typed,
+    /// the ACTIVE named session leaves (the last session may
+    /// leave — an empty list is legal).
     DelSession,
     /// Apply a shape, realtime.
     SetStyle(crate::settings::AdcStyle),
@@ -169,13 +178,20 @@ pub enum SheetAction {
     /// Make a saved canvas preset the active one (the preset pill's
     /// click — the default-layout coordinate space).
     SetCanvas((u32, u32)),
-    /// The add-colors verb (night-cybercryo-2): the color lane's
-    /// judge — the typed hex applies REALTIME and its slot saves
-    /// when the law allows (a duplicate refuses on the debug
-    /// indicator, "duplicate colors").
+    /// Arm the color lane's keyboard (the add-colors verb,
+    /// night-cybercryo-21's flow: click add-colors, THEN type the
+    /// hex); the commit is [`Self::SaveColors`].
     AddColors,
-    /// Free the active color's saved slot (the del-colors verb —
-    /// the owner's rename of the remove-colors row; the default
+    /// Commit the color lane (the save-colors verb): the typed hex
+    /// applies REALTIME and its slot saves when the law allows (a
+    /// duplicate refuses on the debug indicator, "duplicate
+    /// colors"; a standing refusal keeps its blip and saves
+    /// nothing).
+    SaveColors,
+    /// Delete (the del-colors verb — the owner's rename of the
+    /// remove-colors row, and night-cybercryo-21's "delete if
+    /// wrong input"): a typed buffer clears whole; with nothing
+    /// typed, the active color's saved slot frees (the default
     /// branding color never drops, the dim law names the floor).
     DropColor,
     /// Apply an engine profile, realtime.

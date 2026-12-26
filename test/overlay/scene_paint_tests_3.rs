@@ -451,61 +451,106 @@ fn the_scroll_indicator_rides_the_right_border() {
 #[cfg(not(miri))]
 #[test]
 fn the_refused_field_blinks_its_own_color() {
-    // The owner's two-color law (night-cybergym-7): an invalid
-    // input blinks the field RED, a taken key blinks it YELLOW —
-    // solid boxes, dark ink (the blink's own pair since
-    // night-cybergym-11 retired the exit verbs' tone lane; a
-    // field's verdict color, never a button style). The form rides
-    // DEEP in the redesigned estate, so the pin scrolls it into
-    // the viewport (the swatch test's own precedent) and reads the
-    // box's solid color there.
+    // The owner's one-color law (night-cybercryo-21: "indicator
+    // kalo salah input itu blink yellow"): a wrong input blinks the
+    // field YELLOW — a solid box, dark ink (a field's verdict
+    // color, never a button style) — and the debug row wears the
+    // same yellow while the blip stands. The form rides DEEP in the
+    // redesigned estate, so the pin scrolls it into the viewport
+    // (the swatch test's own precedent) and reads the box's solid
+    // color there.
     let (w, h) = (1920, 1200);
     let s = style();
-    for (word, color, blink) in [
-        ("[your input is ..v]", super::BLINK_RED, EditBlink::Red),
-        (
-            "[your input is ..v]",
-            super::BLINK_YELLOW,
-            EditBlink::Yellow,
-        ),
-    ] {
-        let mut view = window_view();
-        view.kbd_form = Some(KbdFormView {
-            lane: KbdLane::Keys,
-            buffer: "v".to_string(),
-            refusal: Some((KbdField::Input, blink)),
-            refusal_word: Some(word.to_string()),
-            blink_on: true,
-        });
-        // Scroll the refused field's row into the viewport.
-        let (panel, _, cells_zero, _) = window_surface_centered(&view, w, h);
-        let (viewport_top, _) = window_viewport(panel);
-        let cell_zero = cells_zero
-            .iter()
-            .find(|c| c.word == word)
-            .expect("the refused field rides the estate");
-        let scroll = (cell_zero.rect.1 - viewport_top).max(0);
-        let (_, _, cells, _) = window_surface_centered_at(&view, w, h, scroll);
-        let cell = cells
-            .iter()
-            .find(|c| c.word == word)
-            .expect("the refused field rides the scrolled rows");
-        assert_eq!(cell.blink, Some(blink), "the view carries the blip");
-        let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
-        let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
-        chrome.window_origin = (panel.0, panel.1);
-        chrome.window_scroll = scroll;
-        render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
-        let (cx, cy, _cw, ch) = cell.rect;
-        assert!(
-            cy >= viewport_top && cy + ch <= h,
-            "the refused field paints inside the scrolled viewport"
-        );
-        assert_eq!(
-            pixels[((cy + ch / 2) * w + cx + 4) as usize],
-            premultiplied(color, 1.0),
-            "the refused field {word:?} blinks {:?} (its own solid color)",
-            blink
-        );
+    let word = "[your input is ..v]";
+    let mut view = window_view();
+    view.kbd_form = Some(KbdFormView {
+        lane: KbdLane::Keys,
+        buffer: "v".to_string(),
+        refusal: Some((KbdField::Input, EditBlink::Yellow)),
+        refusal_word: Some("b is already use for key-2".to_string()),
+        blink_on: true,
+    });
+    // Scroll the refused field's row into the viewport.
+    let (panel, _, cells_zero, _) = window_surface_centered(&view, w, h);
+    let (viewport_top, _) = window_viewport(panel);
+    let cell_zero = cells_zero
+        .iter()
+        .find(|c| c.word == word)
+        .expect("the refused field rides the estate");
+    let scroll = (cell_zero.rect.1 - viewport_top).max(0);
+    let (_, _, cells, labels) = window_surface_centered_at(&view, w, h, scroll);
+    let cell = cells
+        .iter()
+        .find(|c| c.word == word)
+        .expect("the refused field rides the scrolled rows");
+    assert_eq!(
+        cell.blink,
+        Some(EditBlink::Yellow),
+        "the view carries the blip"
+    );
+    let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+    let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+    chrome.window_origin = (panel.0, panel.1);
+    chrome.window_scroll = scroll;
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    let (cx, cy, _cw, ch) = cell.rect;
+    assert!(
+        cy >= viewport_top && cy + ch <= h,
+        "the refused field paints inside the scrolled viewport"
+    );
+    assert_eq!(
+        pixels[((cy + ch / 2) * w + cx + 4) as usize],
+        premultiplied(super::BLINK_YELLOW, 1.0),
+        "the refused field blinks its own solid yellow"
+    );
+    // The debug row (night-cybercryo-21): its word wears the same
+    // yellow on the lit half of the blip — the indicator answers a
+    // wrong input beside the field.
+    let debug = labels
+        .iter()
+        .find(|l| l.word == "debug: b is already use for key-2")
+        .expect("the debug row carries the refusal's word");
+    let mut ink = 0;
+    for py in debug.rect.1..debug.rect.1 + debug.rect.3 {
+        for px in debug.rect.0..debug.rect.0 + debug.rect.2 {
+            if pixels[(py * w + px) as usize] == premultiplied(super::BLINK_YELLOW, 0.85) {
+                ink += 1;
+            }
+        }
     }
+    assert!(
+        ink > 20,
+        "the debug row blinks yellow on the lit half ({ink} px)"
+    );
+    // The dark half of the blip: the field paints its plain box, the
+    // debug row the letter ink.
+    view.kbd_form.as_mut().expect("form").blink_on = false;
+    let (_, _, cells, labels) = window_surface_centered_at(&view, w, h, scroll);
+    let cell = cells
+        .iter()
+        .find(|c| c.word == word)
+        .expect("the refused field rides the scrolled rows");
+    let debug = labels
+        .iter()
+        .find(|l| l.word == "debug: b is already use for key-2")
+        .expect("the debug row");
+    let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+    let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+    chrome.window_origin = (panel.0, panel.1);
+    chrome.window_scroll = scroll;
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    assert_ne!(
+        pixels[((cell.rect.1 + cell.rect.3 / 2) * w + cell.rect.0 + 4) as usize],
+        premultiplied(super::BLINK_YELLOW, 1.0),
+        "the dark half paints the plain box"
+    );
+    let mut yellow = 0;
+    for py in debug.rect.1..debug.rect.1 + debug.rect.3 {
+        for px in debug.rect.0..debug.rect.0 + debug.rect.2 {
+            if pixels[(py * w + px) as usize] == premultiplied(super::BLINK_YELLOW, 0.85) {
+                yellow += 1;
+            }
+        }
+    }
+    assert_eq!(yellow, 0, "the dark half paints the letter ink");
 }

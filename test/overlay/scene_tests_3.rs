@@ -398,9 +398,12 @@ fn the_keyboard_cells_carry_the_strict_grammar() {
     // shift-row glyph) lands in NO lane's buffer: the grid IS the
     // grammar, nothing a cell does not carry can enter.
     let (keys_cells, keys_cap) = kbd_cells_and_cap(KbdLane::Keys);
+    // night-cybercryo-21: ten digits (the old table's stray second
+    // zero retired); the four arrows ride the grid as their own
+    // word cells, outside the char grammar.
     assert_eq!(
         keys_cells.len(),
-        26 + 11 + 10 + 1,
+        26 + 10 + 10 + 1,
         "letters, digits, symbols, space"
     );
     assert!(keys_cells.contains(&'a') && keys_cells.contains(&'z'));
@@ -414,7 +417,7 @@ fn the_keyboard_cells_carry_the_strict_grammar() {
     );
     assert_eq!(session_cap, crate::settings::SESSION_NAME_MAX);
     let (color_cells, color_cap) = kbd_cells_and_cap(KbdLane::Color);
-    assert_eq!(color_cells.len(), 1 + 6 + 11, "# plus a-f plus the digits");
+    assert_eq!(color_cells.len(), 1 + 6 + 10, "# plus a-f plus the digits");
     assert!(
         color_cells.contains(&'#') && color_cells.contains(&'f') && !color_cells.contains(&'g')
     );

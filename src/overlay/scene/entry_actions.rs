@@ -50,14 +50,13 @@ impl SceneState {
             // The arrow words: a physical arrow stroke names its own
             // spelling whole (no word contains an arrow; the keys
             // lane's buffer IS the word).
-            crate::keys::Key::Arrow(arrow) => {
-                let word = arrow.as_str();
-                if form.lane == KbdLane::Keys && word.chars().count() <= form.cap() {
-                    form.buffer = word.to_string();
-                }
-            }
+            crate::keys::Key::Arrow(arrow) => form.press_arrow(arrow),
         }
         self.kbd_form = Some(form);
+        // night-cybercryo-21: the indicator judges the stroke at
+        // once — the debug row answers before the confirm is
+        // ever reached.
+        self.refresh_kbd_verdict();
     }
 
     /// The keyboard's clock tick (night-cybergym-7 carried,
