@@ -195,12 +195,11 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
             "the bar starts at the content's own left edge"
         );
     }
-    // The banner's rule: the header's third row, below the
-    // copyright — the estate's FIRST boundary (the owner: "the gap
-    // starts below the copyright header").
+    // The banner's rule (night-caffeine-2: the copyright row
+    // retired, the rule rode up with it) — the estate's FIRST
+    // boundary, directly under the title.
     assert!(labels[0].word.starts_with("zenictra"));
-    assert!(labels[1].word.starts_with("copyright"));
-    assert!(labels[2].rule, "the banner rule leads the estate");
+    assert!(labels[1].rule, "the banner rule leads the estate");
     // The footer's dash rule: RETIRED (night-cybergym-10, the
     // owner's verdict, "ada stale '-' di bawah button
     // turn-off-zenictra") — not one dash label stands anywhere in

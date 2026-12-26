@@ -154,11 +154,19 @@ fn the_window_size_never_moves_with_the_active_marker() {
             }
         }
     }
-    // The copyright row stands at its place whatever rides the rows.
+    // night-caffeine-2: the owner retired the copyright row — the
+    // author's name lives in the version footer now, and the title
+    // stands alone as the banner's text.
     let (_, _, _, labels) = baseline;
     assert!(
-        labels.iter().any(|l| l.word.contains("(oxyzenQ)")),
-        "the copyright line is a label"
+        !labels.iter().any(|l| l.word.contains("copyright")),
+        "the copyright line is retired"
+    );
+    assert!(
+        labels
+            .iter()
+            .any(|l| l.word == "zenictra, A realtime setup."),
+        "the banner's title stands"
     );
 }
 
@@ -182,12 +190,14 @@ fn the_edit_battery_row_centers_hit_their_cells() {
     // the viewport at scroll zero — the battery never scrolls.
     // night-cybergym-7, the total redesign moved both rows again
     // (the MAIN title and the dash rules added two rows above the
-    // save, two more above the float door): save-setup at 304, the
-    // float door at 366 — both still INSIDE the viewport at scroll
-    // zero, the battery never scrolls.
+    // save, two more above the float door). night-caffeine-2
+    // retired the copyright row (the header one row shorter): both
+    // centers rose 31 px — save-setup at 273, the float door at
+    // 335 — both still INSIDE the viewport at scroll zero, the
+    // battery never scrolls.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1280, 720);
-    for (x, y, word) in [(500, 366, "setup-float-position"), (440, 304, "save-setup")] {
+    for (x, y, word) in [(500, 335, "setup-float-position"), (440, 273, "save-setup")] {
         let hit = cells.iter().find(|c| {
             let (cx, cy, cw, ch) = c.rect;
             x >= cx && x < cx + cw && y >= cy && y < cy + ch
@@ -315,7 +325,7 @@ fn the_content_rows_shift_by_the_scroll_and_the_chrome_pins() {
     // The scroll's own mechanics (night-cybergym-4): every CONTENT
     // row shifts UP by exactly the scroll (the touch-scroll law,
     // the placement's single arithmetic), while the CHROME — the
-    // grip, the banner trio, the pinned footer — never moves a
+    // grip, the banner pair, the pinned footer — never moves a
     // pixel whatever the scroll.
     let view = window_view();
     let max = window_scroll_max(&view, 1920, 1200);
@@ -323,9 +333,13 @@ fn the_content_rows_shift_by_the_scroll_and_the_chrome_pins() {
     let (_, grip1, cells1, labels1) = window_surface_centered_at(&view, 1920, 1200, max);
     // The grip never moves.
     assert_eq!(grip0, grip1, "the grip pins under the scroll");
-    // The banner trio pins (the first three labels are the header's
-    // own text).
-    for (index, label) in labels0.iter().take(3).enumerate() {
+    // The banner pair pins (the header's own labels — the title and
+    // its rule — never move under the scroll).
+    for (index, label) in labels0
+        .iter()
+        .take(SHEET_HEADER_ROWS as usize - 1)
+        .enumerate()
+    {
         assert_eq!(
             Some(label.rect),
             labels1

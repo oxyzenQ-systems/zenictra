@@ -209,18 +209,6 @@ const WINDOW_BORDER_GREY: Rgb = Rgb {
     b: 0x80,
 };
 
-/// The header band's deep grey (night-cybergym-7, the owner's
-/// ask: "di headernya backgroundnya dari grey ganti menjadi deep
-/// grey agak gelap/dimmed sedikit"): the border grey walked 40%
-/// of the way to black — the grip strip's own face, dimmed a touch
-/// under the rim it rides. A constant like the rim's: no theme and
-/// no custom color ever reaches it.
-const WINDOW_HEADER_GREY: Rgb = Rgb {
-    r: 0x4C,
-    g: 0x4C,
-    b: 0x4C,
-};
-
 /// The refusal blink's yellow (night-cybergym-7's color, the ONE
 /// verdict color since night-cybercryo-21 — the owner's law:
 /// "indicator kalo salah input itu blink yellow"; the red that

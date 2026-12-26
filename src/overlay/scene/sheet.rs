@@ -384,7 +384,7 @@ pub const SHEET_PANEL_MAX_H: i32 = 900;
 /// The frame's FIXED header rows (night-cybergym-4, the scroll
 /// law): the drag grip + the owner's three banner lines — the
 /// window's own chrome, never scrolled.
-pub const SHEET_HEADER_ROWS: i32 = 4;
+pub const SHEET_HEADER_ROWS: i32 = 3;
 /// The frame's FIXED footer rows (night-cybergym-4's scroll law,
 /// widened by night-cybergym-7, narrowed by night-cybergym-10, the
 /// owner's "ada stale '-'" verdict): close, turn-off, and the

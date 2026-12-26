@@ -7,15 +7,13 @@ use super::*;
 
 #[test]
 fn the_banner_lines_render_their_ink() {
-    // The owner's header (night-cybergym-3): every ink-carrying
-    // character of the banner's two text lines owns a glyph — the
-    // window's header rows paint these exact words, and a missing
-    // glyph would silently drop the punctuation from the owner's
-    // own banner.
-    for line in [
-        "zenictra, A realtime setup.",
-        "Copyright (c) 2026 rezky_nightky (oxyzenQ)",
-    ] {
+    // The owner's header (night-cybergym-3; the copyright line
+    // retired at night-caffeine-2, the author's name riding the
+    // version footer instead): every ink-carrying character of the
+    // banner's text owns a glyph — the window's header row paints
+    // this exact word, and a missing glyph would silently drop the
+    // punctuation from the owner's own banner.
+    for line in ["zenictra, A realtime setup."] {
         for c in line.chars().filter(|c| *c != ' ') {
             assert!(glyph(c).is_some(), "{c:?} from {line:?} needs a glyph");
         }

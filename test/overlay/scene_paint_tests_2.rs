@@ -461,18 +461,17 @@ fn the_grey_rim_is_permanent_under_any_color() {
 // panel's rows — the native lanes pin the window's engrave laws.
 #[cfg(not(miri))]
 #[test]
-fn the_grip_paints_solid_grey_never_a_translucent_wash() {
-    // night-cybergym-4, the owner's report: "in the header the
-    // '--------' background is grey but transparent, it looks bad,
-    // not solid" — the grip used to ride 0.7 alpha, a translucent
-    // grey wash over the panel. The solid law: the handle paints
-    // the FULL-opacity grey, solid. night-cybergym-5: the dashes
-    // word retired — the strip's face is a Q glyph at each corner
-    // now, so the sample rides the strip's own middle (clear of
-    // both glyphs — the bare fill). night-cybergym-7, the owner's
-    // deep-grey ask: the header band dims under the rim's own
-    // grey — SOLID all the same, the border grey walked 40% toward
-    // black, never a wash.
+fn the_grip_paints_nothing_the_panels_black_is_its_face() {
+    // night-caffeine-2, the owner's ask ("header yang diatas
+    // set-master floating window itu hapus aja, ganti ke background
+    // black biar konsisten sama parentnya"): the grey band RETIRES
+    // whole — the strip paints nothing, the panel's own pure black
+    // scrim IS the header's face, consistent with its parent. The
+    // handle lives on in the hit-test (the drag law never moved);
+    // the paint's sample reads the panel's black wherever the strip
+    // rides. (The band's own history: night-cybergym-4 made it
+    // solid, night-cybergym-7 dimmed it deep grey — both laws die
+    // with the band.)
     let (mut pixels, w, h) = canvas();
     let s = style();
     let view = window_view();
@@ -481,14 +480,15 @@ fn the_grip_paints_solid_grey_never_a_translucent_wash() {
     let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
     chrome.window_origin = (px, py);
     render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
-    let (gx, gy, gw, _gh) = grip;
-    // The strip's middle: inside the rounded box (radius 6), above
-    // and between the corner Q glyphs (18 px each at the ends) —
-    // the handle's bare fill.
-    let sample = pixels[((gy + 4) * w + gx + gw / 2) as usize];
-    assert_eq!(
-        sample,
-        premultiplied(super::WINDOW_HEADER_GREY, 1.0),
-        "the grip's deep grey is SOLID (full alpha, the header band's own color)"
-    );
+    let (gx, gy, gw, gh) = grip;
+    // The strip's whole middle: the panel's black scrim, solid —
+    // no band, no wash, nothing but the parent's own face.
+    let scrim = premultiplied(BLACK, 1.0);
+    for dy in [4, gh / 2, gh - 5] {
+        assert_eq!(
+            pixels[((gy + dy) * w + gx + gw / 2) as usize],
+            scrim,
+            "the grip's row {dy} paints the panel's own black"
+        );
+    }
 }

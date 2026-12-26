@@ -82,28 +82,20 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         .unwrap_or_else(|| "live".to_string());
 
     let mut lines: Vec<Line> = Vec::new();
-    // The banner trio (night-cybergym-3, the owner's exact lines —
-    // the same three the terminal's `zenictra on` prints; the
-    // copyright's lowercase spelling is the owner's
-    // night-cybergym-7 sketch, verbatim): the product line, the
-    // copyright, the rule line. Above it all stands the
-    // GRIP row (the drag handle — the owner's strip: press it
-    // anywhere to move the window). The product line rides the
-    // TITLE tier (night-cybergym-8, the oQs size hierarchy — the
-    // brand leads the window at the title size). The third row is
-    // a RULE since night-cybergym-9 (the owner's ask: "the gap
-    // starts below the copyright header, use a smooth line like the
-    // bottom-border indicator's style"): the 42 dash glyphs
-    // retired for the smooth bar — the top boundary of the
-    // sub-box estate, standing where the dashes stood, one row,
-    // one slot, the header's geometry unchanged. The terminal's
-    // own banner keeps its dashes (a text lane speaks in text; a
-    // pixel lane speaks in bars).
+    // The banner (night-cybergym-3's trio, narrowed at
+    // night-caffeine-2 by the owner's ask: "sekalian hapus
+    // copyright (c) 2026 rezky_nightky (oxyzenQ)" — the copyright
+    // row retired whole, the author's name lives in the version
+    // footer now): the GRIP row (the drag handle — press it
+    // anywhere to move the window), the product line on the TITLE
+    // tier (night-cybergym-8, the oQs size hierarchy — the brand
+    // leads the window at the title size), and the RULE
+    // (night-cybergym-9's smooth bar) as the sub-box estate's top
+    // boundary, standing where it stood. The header band itself
+    // paints no grey anymore — the drag strip reads as the panel's
+    // own black (the owner's ask: consistent with the parent).
     lines.push(Line::Grip);
     lines.push(Line::Title("zenictra, A realtime setup.".to_string()));
-    lines.push(Line::Label(
-        "copyright (c) 2026 rezky_nightky (oxyzenQ)".to_string(),
-    ));
     lines.push(Line::Rule);
 
     // ── MAIN (night-cybergym-7, the owner's total redesign: the

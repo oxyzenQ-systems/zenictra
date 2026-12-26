@@ -356,9 +356,7 @@ fn the_banner_brand_line_wears_the_krypton_title_face() {
         "the bar's center still inks (the cut is a cut, not a hole)"
     );
     // The scale law: the brand line rides ONE scale above the body
-    // — its glyph rows span 21 px, the body's 14. The copyright
-    // line (the second label) rides the classic scale: a classic
-    // 'C'... the sharp half: its ink density stays the body's.
+    // — its glyph rows span 21 px, the body's 14.
     // (Pinned by geometry: the title's 7 rows at scale 3 occupy
     // ly + 2 .. ly + 23 — the ink found below ly + 18 at the first
     // glyph proves the tall face.)

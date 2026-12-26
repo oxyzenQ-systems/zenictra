@@ -96,24 +96,20 @@ fn the_window_centers_on_the_canvas() {
             );
         }
     }
-    // The banner leads (night-cybergym-3, the owner's exact three
-    // lines — the same the terminal prints; the copyright's
-    // lowercase is the owner's night-cybergym-7 sketch, verbatim).
-    // night-cybergym-9: the trio's third row is the RULE — an empty
-    // word riding the rule flag, the smooth bar the 42 dash glyphs
-    // became (the paint reads the flag, never a stringly dash).
+    // The banner leads (night-cybergym-3's trio, narrowed at
+    // night-caffeine-2 — the copyright row retired by the owner's
+    // ask, the author's name riding the version footer now). The
+    // pair: the title, then the RULE — an empty word riding the
+    // rule flag (the paint reads the flag, never a stringly dash).
     let words: Vec<&str> = labels.iter().map(|l| l.word.as_str()).collect();
     assert_eq!(
         &words[..2],
-        &[
-            "zenictra, A realtime setup.",
-            "copyright (c) 2026 rezky_nightky (oxyzenQ)",
-        ]
+        &["zenictra, A realtime setup.", ""],
+        "the banner is the title and its rule, the copyright retired"
     );
-    assert_eq!(words[2], "", "the banner rule rides an empty word");
     assert!(
-        labels[2].rule,
-        "the banner's third row is the smooth rule line"
+        labels[1].rule,
+        "the banner's second row is the smooth rule line"
     );
     assert!(words.contains(&"MAIN"));
     assert!(words.contains(&"ADVANCED"));
@@ -321,10 +317,10 @@ fn the_window_paints_its_panel_labels_and_cells() {
     // point inside the rounded box, above the
     // first label's ink, so it reads on a clamped short canvas too.
     let scrim = premultiplied(BLACK, 1.0);
-    // Below the grip row (the header's drag handle paints a plain
-    // deep grey band at the top since night-cybergym-9 — the two Q
-    // glyphs retired with the dashes before them; the scrim sample
-    // reads the panel proper)
+    // Below the grip row (the header's drag handle paints NOTHING
+    // since night-caffeine-2 — the grey band retired, the panel's
+    // own black is the strip's face; the scrim sample reads the
+    // panel proper)
     // and INSIDE a GAP row between lines: the samples ride a band
     // no row paints (SHEET_PAD + SHEET_ROW_H + half the gap down),
     // so the scrim owns the pixel whatever rides the rows. The X

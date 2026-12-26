@@ -93,41 +93,20 @@ pub(super) fn paint_window(
     );
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
     // The grip (night-cybergym-3, the drag-by-header law): the
-    // owner's header strip. night-cybergym-4's SOLID law holds (a
-    // handle reads as furniture, and furniture is solid, never a
-    // translucent wash); night-cybergym-5's revision retired the
-    // dashes word (the owner's ask: "drop the top header's '------',
-    // change it to a simple two 'Q'"), and night-cybergym-9 retires
-    // the two Q glyphs in turn (the owner's ask: "remove the header's
-    // two Q, leave it plain but still movable") — the strip stands
-    // PLAIN, the deep grey band
-    // its own face. The whole row stays the drag handle: press it
-    // anywhere to move the window.
-    {
-        let (gx, gy, gw, gh) = grip;
-        // The header band's deep grey (night-cybergym-7, the
-        // owner's ask): the strip dims under the rim's own grey —
-        // the SOLID law holds (a handle reads as furniture, and
-        // furniture is solid, never a translucent wash).
-        let mut grip_style = *style;
-        grip_style.gradient_start = WINDOW_HEADER_GREY;
-        grip_style.gradient_end = WINDOW_HEADER_GREY;
-        paint_word_box(
-            pixels,
-            width,
-            height,
-            (gx, gy, gw, gh),
-            "",
-            2,
-            style.opacity,
-            &grip_style,
-            6.0,
-        );
-    }
+    // owner's header strip — the whole row is the handle (press it
+    // anywhere to move the window). night-caffeine-2, the owner's
+    // ask ("header yang diatas set-master floating window itu
+    // hapus aja, ganti ke background black biar konsisten sama
+    // parentnya"): the grey band RETIRES — the strip paints
+    // nothing, the panel's own pure black scrim IS the header's
+    // face, consistent with its parent. The handle lives in the
+    // hit-test, never in the paint.
+    let _ = grip;
     // The labels: plain text, the letter's own ink, riding the
     // panel's scrim (a touch dimmer than the cells — the labels
-    // name, the cells act). The BANNER trio rides the header (never
-    // clipped); the content labels ride the viewport's clip.
+    // name, the cells act). The banner pair (the title and its
+    // rule) rides the header (never clipped); the content labels
+    // ride the viewport's clip.
     // night-cybergym-8, the oQs size hierarchy: every label paints
     // at the scale its row carries — the brand line and the section
     // titles lead a tier above the body, one paint law for both
