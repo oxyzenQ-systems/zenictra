@@ -446,6 +446,21 @@ pub(crate) mod testkit {
         let (w, h) = (1280, 720);
         (vec![0xFF_00_00_00; (w * h) as usize], w, h)
     }
+
+    /// The paint pins' ink counter: the non-transparent pixel count
+    /// over one region of a canvas. The split paint family's shared
+    /// fixture (night-cybercryo-9): the helper moved whole from the
+    /// family's first part into the kit all five parts read.
+    pub(crate) fn count_non_transparent(
+        pixels: &[u32],
+        w: i32,
+        region: (i32, i32, i32, i32),
+    ) -> usize {
+        (region.1..region.3)
+            .flat_map(|py| (region.0..region.2).map(move |px| (py, px)))
+            .filter(|&(py, px)| pixels[(py * w + px) as usize] != 0xFF_00_00_00)
+            .count()
+    }
 }
 
 // The scene lane's tests ride six parts (night-cybercryo-8, the
@@ -475,6 +490,25 @@ mod tests_5;
 #[path = "../../test/overlay/scene_tests_6.rs"]
 mod tests_6;
 
+// The paint lane's pins ride five parts (night-cybercryo-9, the
+// 600-LOC split): one estate, five seats, every test byte-identical,
+// the shared ink counter living in the testkit above.
 #[cfg(test)]
 #[path = "../../test/overlay/scene_paint_tests.rs"]
 mod paint_tests;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_paint_tests_2.rs"]
+mod paint_tests_2;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_paint_tests_3.rs"]
+mod paint_tests_3;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_paint_tests_4.rs"]
+mod paint_tests_4;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_paint_tests_5.rs"]
+mod paint_tests_5;

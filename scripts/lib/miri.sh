@@ -63,9 +63,12 @@
 #                            law's scene seam; the filter covers
 #                            the family's split parts
 #                            tests_2..tests_6, night-cybercryo-8)
-#   - overlay::scene::paint_tests::    the bubble renderer's paint
+#   - overlay::scene::paint_tests    the bubble renderer's paint
 #                            pins (the heavy interpreted half - its
-#                            own seam so CI runs it as its own job)
+#                            own seam so CI runs it as its own job;
+#                            the filter covers the family's split
+#                            parts paint_tests_2..paint_tests_5,
+#                            night-cybercryo-9)
 #   The ebpf loader and pin families ride OUTSIDE the audited scope
 #   (the kernel-object estate: their fixtures touch the filesystem
 #   and the pin paths, shapes miri's isolated engine cannot run) -
@@ -117,7 +120,8 @@ resolve_nightly_name() {
 # runs them as separate parallel jobs, and the default local run
 # walks the union. The filters carry no trailing :: so one seat
 # covers a family's split parts (tests_2..tests_6 under scene,
-# night-cybercryo-8; the paint family keeps its own seam).
+# night-cybercryo-8; paint_tests_2..paint_tests_5,
+# night-cybercryo-9).
 readonly MIRI_AUDIT_MODULES=(
     "commands::"
     "ebpf::args::tests"
@@ -125,7 +129,7 @@ readonly MIRI_AUDIT_MODULES=(
     "keys::tests"
     "overlay::font::tests"
     "overlay::scene::tests"
-    "overlay::scene::paint_tests::"
+    "overlay::scene::paint_tests"
 )
 
 # show_miri_status - print the one-line stamp banner. Called from

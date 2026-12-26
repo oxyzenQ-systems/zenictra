@@ -148,7 +148,10 @@ jobs:
             families: "overlay::scene::tests"
             slug: scene-lane
           - title: "Miri UB verification - the paint lane"
-            families: "overlay::scene::paint_tests::"
+            # No trailing :: so one filter covers the family's five
+            # split parts (paint_tests_2..paint_tests_5,
+            # night-cybercryo-9).
+            families: "overlay::scene::paint_tests"
             slug: paint-lane
 
     steps:
