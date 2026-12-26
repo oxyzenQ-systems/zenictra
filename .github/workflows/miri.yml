@@ -163,9 +163,13 @@ jobs:
             slug: scene-lane
           - title: "Miri UB verification - the paint lane (the early pins)"
             # The family's first two parts: the fill, ring and style
-            # pins. No trailing :: - the comma list names the seats
-            # exactly.
-            families: "overlay::scene::paint_tests,overlay::scene::paint_tests_2"
+            # pins. The trailing :: is LOAD-BEARING here: the bare
+            # family name is a substring of paint_tests_2..5, and the
+            # first cut's bare name ran the whole family in this leg
+            # (40 tests, the wall's own count) while the deep leg ran
+            # its half - the two legs together burned the family
+            # twice. The seats are named exactly.
+            families: "overlay::scene::paint_tests::,overlay::scene::paint_tests_2::"
             slug: paint-early
           - title: "Miri UB verification - the paint lane (the deep estate)"
             # The family's last three parts: the miri-heavy boxes,
