@@ -7,23 +7,27 @@
 //! the shipped ring capacity, the shared record ABI, the tracking-id
 //! wheel, the btn_touch edges and the per-cell down/up/lift frames.
 //! One concern one file: kani_proofs.rs proves the key-domain laws,
-//! this file proves the touch-frame laws. The harness names are
-//! unchanged — the kani.yml pins ride on them — and the import list
-//! is the proofs module's own, verbatim.
+//! this file proves the touch-frame laws. The harness NAMES are
+//! unchanged; the fully-qualified paths carry the nested seat this
+//! file rides — frame_proofs::proofs under ebpf::kani_proofs — and
+//! kani.yml's three frame families pin exactly that path
+//! (night-cybercryo-6: the split left the lane's --exact match
+//! naming the old seat and every frame leg went dark; the repin is
+//! the honest fix, the names themselves never moved). The import
+//! list keeps only the names this file's own harnesses read: the
+//! moved-whole copy carried the parent module's key-domain imports
+//! verbatim and the verifier's own warnings named them dead
+//! (retired here, night-cybercryo-6).
 
 mod proofs {
-    use crate::ebpf::filter::{is_digit_or_symbol, is_letter, is_observed_key};
-    use crate::ebpf::floor::{component_number, kernel_floor_verdict};
     use crate::ebpf::loader::KeyRingEvent;
     use crate::ebpf::ring::{RECORD_BYTES, RING_BYTE_SIZE, RINGBUF_HDR_BYTES, burst_capacity};
     use crate::inject::{EV_ABS, EV_KEY};
-    use crate::keys::key_for_keycode;
     use crate::mtouch::{
         ABS_MT_POSITION_X, ABS_MT_POSITION_Y, ABS_MT_SLOT, ABS_MT_TRACKING_ID, BTN_TOUCH,
         TRACKING_ID_MAX, advance_tracking_id, btn_touch_on_down, btn_touch_on_lift,
         lift_all_events, touch_down_events, touch_up_events,
     };
-    use crate::overlay::font::{GLYPH_H, GLYPH_W, glyph};
 
     /// Decode one encoded event back into its (type, code, value) —
     /// the harnesses' eyes on the wire (the unit suite's own decode,

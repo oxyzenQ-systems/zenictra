@@ -367,6 +367,11 @@ mod proofs {
 
 // The ring/frame harness group (night-cybercryo-3, the 600-LOC split):
 // the ring and the touch-frame laws live in their own file, the
-// harness names unchanged (#[cfg(kani)] rides the parent above).
+// harness NAMES unchanged (#[cfg(kani)] rides the parent above).
+// Their fully-qualified paths gained this file's nested seat —
+// ebpf::kani_proofs::frame_proofs::proofs::… — and kani.yml's three
+// frame families pin exactly that path (night-cybercryo-6: the
+// split's --exact match named the old seat and the frame legs went
+// dark; the repin is the honest fix).
 #[path = "kani_frame.rs"]
 mod frame_proofs;
