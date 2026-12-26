@@ -1033,6 +1033,10 @@ fn the_console_paints_the_oqs_face() {
     );
 }
 
+// Back on the runner (night-cybercryo-7): this pin sat WITHOUT its
+// #[test] attribute — compiled as a dead fn, named by no caller, run
+// by nothing. The three-press law executes again.
+#[test]
 fn the_right_cadence_fires_on_three_presses_inside_the_window() {
     // The edit gesture's pure law (night-masterzen-1): three right
     // presses inside GESTURE_WINDOW_MS toggle, the firing clears the
