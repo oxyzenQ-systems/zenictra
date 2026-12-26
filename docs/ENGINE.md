@@ -123,7 +123,8 @@ tail is to buy microsecond landings on CFS, any kernel, unprivileged.
 On an RT kernel the raw wake jitter shrinks and *balance* is
 usually enough; the engine is policy, not a requirement.
 
-**Is the profile persisted?** Yes — `zen.toml`'s `engine` field
+**Is the profile persisted?** Yes — the `[zxq]` block's `engine`
+key in `~/.config/zenictra/zenictra.toml`
 (the window writes it, the boot reads it:
 `src/commands/on.rs` sets the live tail from the store at startup,
 every session load retunes it again).

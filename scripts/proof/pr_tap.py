@@ -294,14 +294,18 @@ def safe_workdir(prefix: str, for_user: str | None = None) -> str:
 
 
 def plant_settings(config_dir: str, style: str = "circle") -> None:
-    """Plant the battery's own zen.toml (night-masterzen-2): the
-    fixtures' pixel rows were calibrated on the CIRCLE silhouette,
-    so the battery pins its style explicitly the way it pins bubble
+    """Plant the battery's own settings fixture in the LEGACY shape
+    (night-masterzen-2): the retired `zen.toml` name under a bare
+    `hash` line, sealed with SHA-512 — a shape the product still
+    verifies on read and migrates on the first load. The fixtures'
+    pixel rows were calibrated on the CIRCLE silhouette, so the
+    battery pins its style explicitly the way it pins bubble
     coordinates - the shape engine's default (hexagon) stays the
     product's law, proven by the unit pins; the battery's fixture
     chooses the shape its own pixels were calibrated against. The
-    hash line is computed with the platform's own sha512 (the same
-    digest the product verifies)."""
+    current seal (`hash-sha256`, SHA-256) is the unit suite's to
+    prove; this fixture rides the legacy read lane, and that is a
+    residual to retire, named in the night-depth-cleanup record."""
     import hashlib
     planted = os.path.join(config_dir, "zenictra")
     os.makedirs(planted, exist_ok=True)

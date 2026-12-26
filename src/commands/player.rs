@@ -8,7 +8,7 @@
 //! one touch down and up on a paced schedule, hold mode is down on
 //! keydown and up on keyup, and N bubbles are N simultaneous,
 //! independent touches); the overlay's own lanes toggle the edit
-//! mode (the console bubble's option menu, the ring gesture — in: a
+//! mode (the console bubble's settings window, the ring gesture — in: a
 //! press selects
 //! a bubble, a press on the selected
 //! bubble attaches it to the pointer under the implicit grab, the
@@ -36,7 +36,7 @@
 //! SIGUSR2 bell (`zenictra edit`'s terminal toggle,
 //! night-masterclass-5) is RETIRED with the verb itself
 //! (night-masterzen-1): the edit mode's only entries are the
-//! overlay's own lanes — the console bubble's option menu and the
+//! overlay's own lanes — the console bubble's settings window and the
 //! ring gesture — so no signal lane and no terminal verb remains to
 //! reach it. A broken
 //! display-server connection (compositor closed the surface, socket
@@ -370,7 +370,7 @@ struct Session<'a> {
     touch: &'a MultiTouch,
     config: &'a mut Config,
     /// The edit mode (the overlay's own lanes toggle it — the
-    /// console's option menu and the ring gesture; the input region
+    /// console's settings window and the ring gesture; the input region
     /// and the ring color ride it).
     edit_mode: bool,
     /// The edit mode's SCOPE (night-cybergym-4, the separation
@@ -1149,7 +1149,7 @@ fn arrow_release(
 }
 
 /// Toggle the edit mode — the overlay's own lanes ring it (the
-/// console bubble's option menu, the ring gesture; the retired
+/// console bubble's settings window, the ring gesture; the retired
 /// terminal verb's SIGUSR2 lane died with the verb,
 /// night-masterzen-1). The mode flips the input
 /// region (play: click-through; edit: the bubbles' own boxes attach
@@ -1270,7 +1270,7 @@ fn toggle_edit(
 /// the touch lane (every bubble presses its own multitouch slot in
 /// play mode) and the press feedback (the scene brightens the
 /// bubble while its key is down). The edit mode itself no longer
-/// rides a key: the console's option menu and the ring gesture ring
+/// rides a key: the console's settings window and the ring gesture ring
 /// [`toggle_edit`] through the scene's own verdict lane. The terminal print stays as the diagnostic lane.
 /// Injection failures print and the player stays up; scene failures
 /// are the shutdown lane (the caller maps them to

@@ -145,7 +145,7 @@ fn the_edit_toggle_rides_the_overlay_lanes_not_a_signal() {
     // night-masterzen-1: the terminal verb is retired with its bell —
     // the wake lane's only content is the termination family and
     // off's SIGUSR1 bell, and the edit mode's entries are the
-    // overlay's own lanes (the console's option menu, the ring
+    // overlay's own lanes (the console's settings window, the ring
     // gesture). SIGUSR2 rides the wake pipe no more: a SIGUSR2 byte
     // is neither a termination nor a toggle — the loop falls through
     // to the control-map verdict, which is the honest reading of a

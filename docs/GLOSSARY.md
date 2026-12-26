@@ -199,17 +199,17 @@ drifts between docs is a bug.
   scheduler's wakeup jitter is ~a millisecond; the spin tightens
   the landing to microseconds). The click battery pins the
   touch-down -> touch-lift gap within 2 ms of the schedule.
-- **the set-master console** — the "set" console (the former
-  ">_-" bubble; the set-master name and face night-masterzen-1,
-  born night-masterzen-2, movable since night-masterzen-3): reserved
+- **the set-master console** — the console (the "set" name and
+  face night-masterzen-1, born night-masterzen-2, the `[Q]` face
+  and the drag night-masterzen-3, the settings window
+  night-cybergym-3): reserved
   chrome, never a config bubble — no key, no binding, never
-  colliding with the bubble list. Its click opens the two-pill
-  option menu (set / save; modal, any click resolves it) — the
-  retired double-click's replacement. In the edit mode it is
+  colliding with the bubble list. Its single click opens the
+  oxyzenQ-77ADC settings window (the retired double-click's and
+  two-pill menu's replacement). In the edit mode it is
   DRAGGABLE under the bubble grab law (press, walk, release parks
-  it; a click that never leaves the floor opens the menu instead),
-  its place persists as `console_x`/`console_y`, and the menu
-  follows it (flipping above, clamping at edges).
+  it; a click that never leaves the floor opens the window
+  instead), and its place persists as `console_x`/`console_y`.
 - **the tornado** — the retired double-click flow's KWin verdict:
   a carry attached to a free cursor (no button held) with the
   whole-output region swallowing every click while the overlay

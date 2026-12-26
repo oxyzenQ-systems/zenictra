@@ -41,13 +41,15 @@ product's foundation and its hardest limit:
   sight in Wayland.** A client cannot watch the pointer outside its
   own input region — not with a trick, not with a second surface (a
   second surface with a region takes the input it watches), not with
-  a protocol. The ambient opening modes that are pointer-driven
-  (event-horizon-hover, accretion-trail) therefore see the pointer
-  exactly where Wayland delivers it: the rings, the console, and the
-  whole output while the set-master window stands open. This is
-  documented as the truth it is, not papered over: the breathing
-  mode (zenith-breath) needs no pointer at all, and the constellation
-  reveal rides the window's own open event.
+  a protocol. The pointer is therefore seen exactly where Wayland
+  delivers it: the rings, the console, and the whole output while
+  the set-master window stands open — and nothing in zenictra is
+  built on sight it cannot get. This is documented as the truth it
+  is, not papered over: the four ambient openings that leaned on
+  that sight (event-horizon-hover, accretion-trail,
+  constellation-link, zenith-breath) painted nothing real and were
+  deleted at night-cybergym-13; the two that stand (o-flash,
+  blackhole-birth) are event-driven.
 
 ## The levers zenictra rides today
 

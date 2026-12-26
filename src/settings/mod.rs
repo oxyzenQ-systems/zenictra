@@ -76,7 +76,7 @@
 //! style: the seven shapes (hexagon the default); size 12..=64 px;
 //! opacity 0.3..=1.0 (the 30 percent floor, night-cybergym-4: below
 //! it the scene is hard to see); engine: the three
-//! oxyzenQ-77ADC profiles (adaptive the default); theme: the six whole-look
+//! oxyzenQ-77ADC profiles (adaptive the default); theme: the eleven whole-look
 //! presets (neon-purple the default, the shipped pair); color:
 //! `#rrggbb`; at
 //! most 10 saved color slots and 10 named sessions (a session's
@@ -366,7 +366,9 @@ impl AdcStyle {
         }
     }
 
-    /// The next style in the cycle (the set-master's style pill).
+    /// The next shape in the cycle. No row of the window rides it —
+    /// the style row is seven pills, one per shape; only the scene
+    /// tests ride the cycle.
     pub fn next(self) -> Self {
         match self {
             AdcStyle::Hexagon => AdcStyle::Circle,
@@ -393,7 +395,7 @@ impl AdcStyle {
 
 /// The theme vocabulary (night-masterzen-4, the owner's ask: "total
 /// ultimate focus for theme style floating window control center"):
-/// six whole-look presets, each one gradient PAIR (the start every
+/// eleven whole-look presets, each one gradient PAIR (the start every
 /// bubble and the console paints from, the end it walks into). The
 /// floating window's own panel stays PURE BLACK whatever the theme
 /// (the owner's law: "background floating window keep netral
@@ -603,7 +605,9 @@ impl AdcEngine {
         }
     }
 
-    /// The next profile in the cycle (the set-master's engine pill).
+    /// The next profile in the cycle. No row of the window rides it —
+    /// the engine row is three pills, one per profile; only the
+    /// scene tests pin the cycle.
     pub fn next(self) -> Self {
         match self {
             AdcEngine::Adaptive => AdcEngine::LowLatency,

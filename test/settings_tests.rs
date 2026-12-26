@@ -812,10 +812,10 @@ fn the_opening_parses_both_doors_and_refuses_the_unknown() {
 }
 
 #[test]
-fn the_motion_parses_all_four_and_refuses_the_unknown() {
-    // night-cybergym-13: the bubble animation is a closed set of four
-    // — aurora-lift the default and the scarce one. The file spellings
-    // parse back; an unknown word refuses with the fix naming all four.
+fn the_motion_parses_all_six_and_refuses_the_unknown() {
+    // night-cybergym-13 / -14 / -16: the bubble animation is a closed
+    // set of six — halo-shimmer the default. The file spellings parse
+    // back; an unknown word refuses with the fix naming all six.
     use crate::settings::AdcMotion;
     for (text, want) in [
         ("aurora-lift", AdcMotion::AuroraLift),

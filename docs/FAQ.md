@@ -234,22 +234,28 @@ Verified by: the multitouch row's retirement (the historical
 
 ### How do I edit bubbles without opening a terminal?
 
-Since night-masterzen-2 there is the console; since
-night-masterzen-1 it is the SET-MASTER: click the "set" console —
-the set-master, parked in the top-right corner until you move it.
-It is CHROME, not a config bubble (no key, no binding, never
-collides with the bubble list), and its click opens a two-pill
-option menu: `set` enters the edit mode, `save` settles the
-session and returns to play. The open menu is modal (any click resolves it),
-the pill that does not apply to the current mode renders dimmed,
-and a click anywhere else just closes it. Since night-masterzen-3
-the console is MOVABLE (the owner's ask): in the edit mode,
+The set-master — the console parked in the top-right corner until
+you move it. It is CHROME, not a config bubble (no key, no binding,
+never collides with the bubble list), and its face is the engraved
+`[Q]`. A single click opens the settings window; inside it,
+`setup-float-position` is the edit mode's door (drag only — the
+keyboard stays silent, so a game key pressed mid-drag can never
+rebind a bubble), and `save-setup` settles the mode and returns to
+play, writing the layout and the settings at once. A row that does
+not apply to the current state renders dimmed, and a click outside
+the window or an unmoved press on its body is swallowed — the
+only-button law: the window resolves on its own verbs alone,
+never on a stray click. The console is MOVABLE: in the edit mode,
 press it and walk with the button held — it parks wherever the
 release lands, the place persists in the config (`console_x` /
-`console_y`), and the option menu follows it (the pill stack
-flips above the console when it parks low, and clamps at the
-edges). A press that never leaves a few pixels is a click — the
-menu opens instead. The older ring lane still works beside it:
+`console_y`), and the window opens wherever the console stands.
+A press that never leaves a few pixels is a click — the window
+opens instead. The window itself moves by its header grip and
+parks the same way (`window_x` / `window_y`); its height is
+resized by the bar in the bottom edge, 300..=900, and never
+persisted. Every row of the window, top to bottom, is walked once,
+in the root README's set-master passage. The older ring lane still
+works beside it:
 three right-clicks on any bubble's ring (within 1.5 s) toggle the
 mode — the rings are the only bubble-owned interactive pixels in
 play mode, the centers and everything else stay click-through, and
@@ -257,9 +263,11 @@ a left click that does land on a ring is replayed on the virtual
 pointer so the app below still receives it. There is no terminal
 lane: the terminal verb retired with its bell (night-masterzen-1),
 the overlay's own lanes are the mode's only entries. Verified by:
-the edit battery's console rows (the pills paint, the set pill
-enters, the save pill returns, the drag parks and persists, the
-menu follows) and the gesture rows.
+the edit battery's console rows in `scripts/proof/pr_edit.py` (the
+click paints the panel, the console drag parks and persists) and
+the window row in `scripts/proof/pr_window.py` (the header-grip
+drag parks the window and the park persists in the file), beside
+the gesture rows.
 
 ### What protects the config file itself?
 
@@ -285,7 +293,11 @@ rc files are the stronger target.
 
 ### Why did the option menu show two empty pills?
 
-That was a coordinate-frame bug (night-masterzen-3), found by the
+History first: the two-pill option menu this question answers
+retired at night-cybergym-3, when the settings window replaced
+it; the frame law it pinned is the one every window cell rides
+today. The bug was a coordinate-frame error (night-masterzen-3),
+found by the
 owner's eye and pinned by an ink test at the owner's own canvas.
 The pills' word box was computed in the CANVAS frame (the pill's
 screen origin plus the word's offset) but compared against the

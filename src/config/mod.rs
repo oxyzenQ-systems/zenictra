@@ -28,7 +28,8 @@
 //! owner's ask: "config zenictra jadi satu aja"). The settings
 //! store (the oxyzenQ-77ADC sheet) lives in THIS file too, as the `[zxq]`,
 //! `[[colors]]`, `[[canvases]]`, and `[[sessions]]` sections under
-//! a trailing SHA-512 `hash` line that seals the WHOLE file (the
+//! a trailing SHA-256 `hash-sha256` line that seals the WHOLE file
+//! (a legacy bare SHA-512 `hash` line still verifies on read; the
 //! old `zen.toml` migrates in on the first load, then renames
 //! itself out of the way). The settings sections are THIS parser's
 //! none-of-its-business: they are accepted and skipped here, parsed

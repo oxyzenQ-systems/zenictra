@@ -801,8 +801,11 @@ def _window_rows(
     never drained the park queue: the window dragged live and
     returned to the center on the next `on` — the exact half-wired
     gap this row exists to kill; the grip's release was dead code
-    the same row caught live). The row closes the window before it
-    returns so the burst rows ride a clean play scene.
+    the same row caught live). The row leaves the window where it
+    parked: a stray click never closes it (the only-button law,
+    night-cybergym-5), and no later row needs it closed — the
+    burst rows are keyboard-driven, the off and sigint rows are the
+    CLI's own verbs.
 
     The paint-sync law (pr_edit's round-2 catch, carried here): a
     press on a pixel that was click-through BEFORE the window opened
@@ -949,10 +952,9 @@ def _window_rows(
                 f"config carries the place: {has_place}; the banner "
                 f"said '{banner_line}'"
             )
-        # Close: an off-cell click resolves the modal (a click on
-        # the canvas OUTSIDE the parked panel), so the burst rows
-        # ride a clean play scene.
-        pointer.click(900, 300)
+        # The settle before the burst rows (the pointer still, the
+        # banner printed); the window stays open — nothing under it
+        # answers a stray click while it stands.
         time.sleep(SETTLE_S)
 
 

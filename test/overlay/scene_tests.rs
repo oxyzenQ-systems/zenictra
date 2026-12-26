@@ -277,9 +277,10 @@ fn the_pass_through_replay_empties_the_region() {
 
 #[test]
 fn the_open_menu_is_modal() {
-    // night-masterzen-2: the option menu is MODAL — the whole output
-    // is input while it stands, because any click must resolve it (a
-    // pill runs its option, anything else closes it).
+    // night-masterzen-2: the open window is MODAL in its input — the
+    // whole output is input while it stands, so no press falls through
+    // to the bubbles (since night-cybergym-5 a stray press is swallowed,
+    // never a close — the only-button law).
     let bubbles = [bubble(Key::Char('a'), 10, 20)];
     assert_eq!(
         input_rects(&RegionInputs {

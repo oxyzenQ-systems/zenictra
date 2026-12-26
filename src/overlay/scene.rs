@@ -559,7 +559,7 @@ pub const BRAND_PURPLE: Rgb = Rgb {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SceneStyle {
     /// The bubble shape (night-masterzen-2, oxyzenQ-77ADC): one of the
-    /// five styles the set-master's sheet cycles — the paint's own
+    /// seven shapes the set-master's style row offers — the paint's own
     /// law, the hit region's box-band law below stays
     /// shape-agnostic.
     pub shape: crate::settings::AdcStyle,
@@ -2741,9 +2741,6 @@ fn paint_strip(
     }
 }
 
-/// Paint one bubble: the gradient circle, the ring, the letter —
-/// clipped to the buffer (a bubble carried past the edge paints its
-/// visible part and nothing else).
 /// Advance `current` to the slot after `pos` in the list (the
 /// wraparound cycle: the last slot's next is the first).
 fn next_from_list(current: &mut Rgb, colors: &[Rgb], pos: usize) {
@@ -3223,29 +3220,29 @@ pub fn clamp_pos(x: i32, y: i32, width: i32, height: i32, size: i32) -> (i32, i3
 /// The console bubble's margin from the output's edges, px
 /// (night-masterzen-2).
 pub const CONSOLE_MARGIN_PX: i32 = 12;
-/// The option menu's pill box, px wide.
 /// The set-master's menu stack (night-masterzen-2, oxyzenQ-77ADC): the
-/// console's click opens the MAIN menu; its menu pill opens the
-/// oxyzenQ-77ADC SHEET — the realtime settings surface. The deferred
-/// lanes went live (the compactness round's continuation): the
-/// sheet's color pill opens the COLOR lane (type / next / drop),
-/// its sess pill opens the SESSIONS browser (save under a typed
-/// name, load a named layout, the delete posture), and the two
-/// entry strips (HexEntry, NameEntry) carry the typed input —
-/// the on-screen cell strip the font grew its digits for. Every
-/// open state is MODAL (the whole output's input region: any
-/// click resolves the menu, never falls through).
+/// console's click opens the oxyzenQ-77ADC window — the realtime
+/// settings surface, ONE floating panel — and the window's `type`
+/// and `add-session` rows open the two entry strips (HexEntry,
+/// NameEntry) that carry the typed input, the on-screen cell strip
+/// the font grew its digits for. Every open state is MODAL in its
+/// input (the whole output's input region: a press outside never
+/// falls through) and resolves only on its own verbs (the
+/// only-button law, night-cybergym-5): a stray click is swallowed,
+/// never a close.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum MenuState {
     /// Closed — the console paints alone.
     #[default]
     Closed,
     /// The oxyzenQ-77ADC window (night-masterzen-3, the owner's engrave):
-    /// ONE complete floating panel, CENTERED on the canvas — every
-    /// lane the set-master owns as a row: the main setup rows
-    /// (float positions, the bubble count steppers, save, sessions),
-    /// the advanced rows (colors, the seven styles, size, fade, the
-    /// scheduler engine), and the program rows (the canvas presets,
+    /// ONE complete floating panel, CENTERED on the canvas until the
+    /// header grip parks it elsewhere — every lane the set-master
+    /// owns as a row: the main setup rows (save-setup, the float
+    /// door, the key list, the edit form, the bubble count steppers,
+    /// the sessions), the advanced rows (colors, the seven shapes,
+    /// size, fade, the engine, the themes), and the program rows
+    /// (the canvas presets, the bubble animation, the opening,
     /// close, turn-off). A single click on the [Q] console opens it;
     /// a row's click applies realtime, the window stays open across
     /// its own rows (the tuning law the sheet already carried).
@@ -3260,11 +3257,10 @@ pub enum MenuState {
 }
 
 impl MenuState {
-    /// The static pill words this state paints, top to bottom (the
-    /// strip states paint no pill stack at all — the window is its
-    /// own surface, built by window_surface below, and this method
-    /// exists only for the states that still ride a pill stack:
-    /// none remain besides the strips' absence).
+    /// The static pill words this state paints, top to bottom —
+    /// always none today: the window is its own surface
+    /// (window_surface) and the strips are theirs (strip_surface).
+    /// The method stays for the tests that pin the empty answer.
     pub fn pills(self) -> &'static [&'static str] {
         match self {
             MenuState::Closed | MenuState::Window | MenuState::HexEntry | MenuState::NameEntry => {
@@ -3583,10 +3579,11 @@ pub const SHEET_FOOTER_LABELS: usize = 1;
 /// between them.
 pub const SHEET_FOOTER_GAP: i32 = 10;
 
+/// A strip action cell (ok / del / exit), px wide.
 pub const MENU_PILL_W: i32 = 96;
-/// The option menu's pill box, px tall.
+/// A strip action cell, px tall.
 pub const MENU_PILL_H: i32 = 30;
-/// The option menu's vertical gap, px.
+/// The strip's vertical gap, px.
 pub const MENU_PILL_GAP: i32 = 8;
 
 // =============================================================================
@@ -4150,8 +4147,8 @@ pub struct Chrome {
 
 /// The console's click floor, in pointer pixels
 /// (night-masterzen-3): a press on the console that stays inside
-/// this neighborhood is a CLICK (the release opens the option
-/// menu); one that leaves it is a DRAG (the release parks it).
+/// this neighborhood is a CLICK (the release opens the settings
+/// window); one that leaves it is a DRAG (the release parks it).
 /// The same jitter-floor idea the retired bubble lane once used,
 /// at the scale of a deliberate hand movement.
 pub const CONSOLE_CLICK_FLOOR_PX: f64 = 4.0;
@@ -4162,11 +4159,11 @@ pub const CONSOLE_CLICK_FLOOR_PX: f64 = 4.0;
 /// their own doors in the window. The FLOAT scope
 /// (setup-float-position) owns the drag lane and disarms the
 /// rebind lane: a game key pressed mid-positioning is silence, it
-/// never rewrites a bubble. The KEYS scope (edit-bubble-keys, the
-/// bubble-key manager's own lane) arms the rebind lane and quiets
-/// the drag lane: a press on a bubble selects it (the rebind
-/// target), never carries it — the keyboard and the manager's
-/// pills own the edit. The FULL scope is the DESKTOP cadence's
+/// never rewrites a bubble. The KEYS scope was the bubble-key
+/// manager's lane (a press selects, never carries); that lane
+/// retired with the edit form, and no door assigns the scope
+/// today — the variant stays for the match arms that still
+/// read it. The FULL scope is the DESKTOP cadence's
 /// own: three right-presses on a ring enter the classic dual mode
 /// — drag AND rebind, the owner's engraved flow the proof battery
 /// pins. One power per window door; the desktop gesture keeps
@@ -4189,8 +4186,8 @@ pub enum EditScope {
 /// press that grabbed it, its grab offset, and the click-or-drag
 /// verdict. The console follows the BUBBLE grab law — the carry
 /// exists only while the button is held, and the release ALWAYS
-/// settles: a click (inside the floor) opens the option menu, a
-/// drag (outside it) parks it.
+/// settles: a click (inside the floor) opens the settings window,
+/// a drag (outside it) parks it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ConsoleCarry {
     /// The grab offset, X (pointer minus the console's top-left).
@@ -4599,8 +4596,8 @@ impl Scene {
         self.state.skip_brand();
         self.state.disarm_replay();
         self.state.edit_mode = edit;
-        // A mode flip closes the option menu (night-masterzen-2):
-        // the menu asked for the flip, its job is done — and the
+        // A mode flip closes the settings window (night-masterzen-2):
+        // the window asked for the flip, its job is done — and the
         // window's press state resolves with it (a mid-press cell
         // never leaks into the next open), the edit form with it
         // (a typed buffer never leaks into a closed window).
@@ -7492,12 +7489,13 @@ impl SceneState {
             return;
         }
         // The set-master chrome (night-masterzen-2): the
-        // corner console and its option menu. An OPEN menu is
-        // MODAL — every press resolves it: a pill runs its
-        // option, the console or the empty scene closes it,
-        // and the press is consumed (the modal's price, one
-        // click). The press never reaches the bubble lanes
-        // while the menu stands.
+        // corner console and its settings window. An OPEN window
+        // is MODAL in its input — every press is consumed here
+        // (the whole output is its input region, so the press
+        // never reaches the bubble lanes) — and since the
+        // only-button law (night-cybergym-5) it resolves only
+        // on its own verbs: a cell runs its action, a stray
+        // press outside the panel is swallowed, never a close.
         if self.menu.is_open() {
             // night-cybergym-8, the anti-tornado law: a
             // live pass-through gesture CANNOT outlive the
@@ -7669,8 +7667,8 @@ impl SceneState {
                 // row scrolled out of the band never fires;
                 // the pinned footer always does), and a press
                 // on the panel's own body rides the SCROLL
-                // CARRY — an unmoved release resolves the
-                // modal, a moved one scrolled.
+                // CARRY — an unmoved release is swallowed (the
+                // only-button law), a moved one scrolled.
                 let view = self.window_view();
                 let origin = self.window_origin_live();
                 let (panel, grip, cells, _) =
@@ -7788,8 +7786,8 @@ impl SceneState {
         // the input region for the synthetic press), so the
         // app below receives the click or drag it aimed at
         // — a ring is an affordance, never a dead pixel. The
-        // console bubble opens the option menu instead (it
-        // is chrome, not a bubble — the click is the menu's).
+        // console bubble opens the settings window instead (it
+        // is chrome, not a bubble — the click is the window's).
         if !self.edit_mode {
             match button_state {
                 wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed) => {
@@ -7899,7 +7897,7 @@ impl SceneState {
         // same grab law a bubble carries. A press on it
         // starts a CONSOLE CARRY — the click-or-drag verdict
         // rides the release: an unmoved press (inside the
-        // click floor) is a CLICK and opens the option menu,
+        // click floor) is a CLICK and opens the settings window,
         // a press that left the floor is a DRAG and parks it
         // wherever the pointer led. A press while a BUBBLE
         // carry is mid-air parks the bubble first — the drag
@@ -8026,7 +8024,7 @@ impl SceneState {
             // already is — the same one-line law covers both.
             // The console's carry settles the same way
             // (night-masterzen-3): a drag parks it, a click
-            // opens the option menu.
+            // opens the settings window.
             wayland_client::WEnum::Value(wl_pointer::ButtonState::Released)
                 if self.carry.is_some() =>
             {
