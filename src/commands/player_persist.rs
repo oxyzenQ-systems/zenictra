@@ -1,0 +1,250 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+//! The player's PERSIST half (night-cybercryo-3, the 600-LOC split): the settle writes moved whole from player.rs — setting_changes (the verbose ledger's diff), persist_adc, persist_drops, persist_bubble_edits. One concern one file.
+
+use super::Session;
+
+/// Persist the completed carries: the scene hands out (key, x, y)
+/// drops, the config takes the positions, the file is regenerated.
+/// A failed save is not fatal — the live session keeps the new
+/// position; the file keeps the old one, and the refusal names it.
+/// The console bubble's drop rides the same lane
+/// (night-masterzen-3): one drop, one save, one banner.
+/// The oxyzenQ-77ADC persist lane (night-masterzen-2; the ONE writer since
+/// night-cybergym-3): the sheet's dirty settings land in the
+/// unified zenictra.toml — BOTH halves serialized, the whole file
+/// sealed, atomic write, read back, verify — and the oxyzenQ-77ADC
+/// profile retunes the injector's spin tail realtime. A failed save
+/// prints and the live session keeps its changes (the same honesty
+/// the drag-save lane carries).
+/// Every setting that moved between two snapshots, named old to new
+/// (night-cybergym-12, the honest ledger): the engine above all — the
+/// owner changed the scheduler from the sheet and the terminal said
+/// nothing ("verbose bohong"). Pure over the settings model, so the
+/// vocabulary is pinned without a terminal.
+pub(crate) fn setting_changes(
+    old: &crate::settings::Settings,
+    new: &crate::settings::Settings,
+) -> Vec<String> {
+    let mut out = Vec::new();
+    if old.engine != new.engine {
+        out.push(format!(
+            "engine {} -> {} (spin tail {} us -> {} us)",
+            old.engine.as_str(),
+            new.engine.as_str(),
+            old.engine.spin_us(),
+            new.engine.spin_us()
+        ));
+    }
+    if old.style != new.style {
+        out.push(format!(
+            "style {} -> {}",
+            old.style.as_str(),
+            new.style.as_str()
+        ));
+    }
+    if old.theme != new.theme {
+        out.push(format!(
+            "theme {} -> {}",
+            old.theme.as_str(),
+            new.theme.as_str()
+        ));
+    }
+    if old.opening != new.opening {
+        out.push(format!(
+            "opening {} -> {}",
+            old.opening.as_str(),
+            new.opening.as_str()
+        ));
+    }
+    if old.motion != new.motion {
+        out.push(format!(
+            "bubble animation {} -> {}",
+            old.motion.as_str(),
+            new.motion.as_str()
+        ));
+    }
+    if old.size_px != new.size_px {
+        out.push(format!("size {} px -> {} px", old.size_px, new.size_px));
+    }
+    if old.opacity != new.opacity {
+        out.push(format!("fade {:.1} -> {:.1}", old.opacity, new.opacity));
+    }
+    if old.color != new.color {
+        out.push(format!(
+            "color {} -> {}",
+            old.color.to_hex(),
+            new.color.to_hex()
+        ));
+    }
+    if old.colors != new.colors {
+        out.push(format!(
+            "color slots {} -> {}",
+            old.colors.len(),
+            new.colors.len()
+        ));
+    }
+    if old.canvas != new.canvas {
+        out.push(format!(
+            "canvas {}x{} -> {}x{}",
+            old.canvas.0, old.canvas.1, new.canvas.0, new.canvas.1
+        ));
+    }
+    if old.canvases != new.canvases {
+        out.push(format!(
+            "canvas presets {} -> {}",
+            old.canvases.len(),
+            new.canvases.len()
+        ));
+    }
+    out
+}
+
+pub(super) fn persist_adc(session: &mut Session<'_>) {
+    if let Some(changed) = session.scene.take_adc_change() {
+        crate::inject::set_spin_tail_ns(session.scene.adc_engine().spin_us() * 1_000);
+        // The honest ledger (night-cybergym-12): every changed field,
+        // old to new — the verbose lane only, one line a change, the
+        // terminal's own answer to the click the sheet just took.
+        if session.verbose {
+            for change in setting_changes(&session.last_settings, &changed) {
+                say!("setting — {change}");
+            }
+        }
+        session.last_settings = changed.clone();
+        if let Err(e) = crate::settings::save_unified(&*session.config, &changed) {
+            fail!(
+                "the settings save failed: {e} — the changes stay live for \
+                 this session only"
+            );
+        }
+    }
+}
+
+pub(super) fn persist_drops(session: &mut Session<'_>) {
+    // night-cybergym-3, the ONE writer: every drag-save writes the
+    // WHOLE estate (the bubbles, the chrome, the settings) under
+    // one seal — there is no second file to drift from.
+    for (key, x, y) in session.scene.take_drops() {
+        // The line discipline (night-cafe): the drop banners close any
+        // open letter line before the first one.
+        if session.config.set_position(key, x, y) {
+            match crate::settings::save_unified(
+                &*session.config,
+                &session.scene.settings_snapshot(),
+            ) {
+                Ok(()) => say!("bubble '{key}' saved at ({x}, {y})"),
+                Err(e) => fail!(
+                    "the drag-save failed: {e} — '{key}' stays at the new \
+                     place for this session only"
+                ),
+            }
+        }
+    }
+    if let Some((x, y)) = session.scene.take_console_drop() {
+        session.config.set_console(x, y);
+        match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
+            Ok(()) => say!("the console bubble saved at ({x}, {y})"),
+            Err(e) => fail!(
+                "the console save failed: {e} — it stays at the new place \
+                 for this session only"
+            ),
+        }
+    }
+    // The set-master window's park (night-cybergym-3, the
+    // drag-by-header law): the same one-save lane a console drop
+    // rides. The scene half (settle_window -> window_drop) and the
+    // config half (set_window) have existed since the grip landed —
+    // but the player never DRAINED the queue, so the park lived for
+    // the session only and the window returned to the canvas's
+    // center on the next `on` (the exact half-wired gimmick the
+    // completion pass exists to kill). One park, one save, one
+    // banner — the window's own words.
+    if let Some((x, y)) = session.scene.take_window_drop() {
+        session.config.set_window(x, y);
+        match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
+            Ok(()) => say!("the set-master window saved at ({x}, {y})"),
+            Err(e) => fail!(
+                "the window save failed: {e} — it stays at the new place \
+                 for this session only"
+            ),
+        }
+    }
+}
+
+/// The bubble-edit persist lane (the deferred lanes gone live): the
+/// del pill's key leaves the config, the browser's loaded layout
+/// becomes the config's bubbles — each its own immediate save, the
+/// same law a drop rides (a failed save names itself; the live
+/// scene keeps its state either way).
+pub(super) fn persist_bubble_edits(session: &mut Session<'_>) {
+    if let Some(key) = session.scene.take_deleted_bubble()
+        && session.config.remove_bubble(key)
+    {
+        match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
+            Ok(()) => say!("bubble '{key}' removed — the config follows"),
+            Err(e) => fail!(
+                "the remove-save failed: {e} — '{key}' stays out only \
+                 for this session"
+            ),
+        }
+    }
+    if let Some(layout) = session.scene.take_loaded_layout() {
+        let count = layout.len();
+        // The load's own name (night-cybergym-12, the honest ledger):
+        // the old banner said only "the session loaded" — four loads in
+        // a row read as one lying line. The pill's name answers here.
+        let name = session
+            .scene
+            .take_loaded_name()
+            .map(|n| format!("'{n}' "))
+            .unwrap_or_default();
+        match session.config.set_layout(layout) {
+            Ok(()) => {
+                match crate::settings::save_unified(
+                    &*session.config,
+                    &session.scene.settings_snapshot(),
+                ) {
+                    Ok(()) => {
+                        say!(
+                            "the session {name}loaded — {count} bubbles, the \
+                                      config follows"
+                        )
+                    }
+                    Err(e) => fail!(
+                        "the load-save failed: {e} — the layout lives for \
+                             this session only"
+                    ),
+                }
+            }
+            Err(e) => fail!("the load refused: {e}"),
+        }
+    }
+    // The window's layout edit (night-masterzen-3): an add-bubble, a
+    // del-bubble, or a save-setup — the whole live layout, the same
+    // lane a session load rides, its own honest name.
+    if let Some(layout) = session.scene.take_layout_edit() {
+        let count = layout.len();
+        match session.config.set_layout(layout) {
+            Ok(()) => {
+                match crate::settings::save_unified(
+                    &*session.config,
+                    &session.scene.settings_snapshot(),
+                ) {
+                    Ok(()) => {
+                        say!(
+                            "the setup saved — {count} bubbles, the \
+                                      config follows"
+                        )
+                    }
+                    Err(e) => fail!(
+                        "the setup-save failed: {e} — the layout lives for \
+                             this session only"
+                    ),
+                }
+            }
+            Err(e) => fail!("the setup refused: {e}"),
+        }
+    }
+}
