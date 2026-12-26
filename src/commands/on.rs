@@ -6,7 +6,7 @@
 //!
 //! The start order is the contract: the control map, the foreign-
 //! player check, the config, the scene, the virtual pointer, the
-//! virtual touchscreen (zenictra-v3S — every bubble's own touch
+//! virtual touchscreen (zenictra-oxyzenQ-77ADC — every bubble's own touch
 //! slot), and the ring buffer all open BEFORE the gate flips — a
 //! player that fails to start never leaves the gate open (the exit
 //! path always cleans the gate, the task's own acceptance
@@ -348,7 +348,7 @@ pub fn run(verbose: bool) -> i32 {
         }
     };
 
-    // 5b. The virtual touchscreen: zenictra-v3S's touch lane (one
+    // 5b. The virtual touchscreen: zenictra-oxyzenQ-77ADC's touch lane (one
     //     multitouch slot per bubble), opened BEFORE the gate flips
     //     for the same fail-before-start law — a player that cannot
     //     touch never opens the gate. night-cybergym-5, the realtime

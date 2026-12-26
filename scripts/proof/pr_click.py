@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-"""The click battery (night-vision-1; the v3S rewrite, night-cyberblade-2):
+"""The click battery (night-vision-1; the oxyzenQ-77ADC rewrite, night-cyberblade-2):
 key -> tap -> player -> TOUCH.
 
 The macro engine's whole pipeline, proven end to end on a REAL
@@ -26,7 +26,7 @@ What this battery proves, in order:
 
   1. zenictra's two virtual devices exist: the multitouch
      touchscreen (zenictra-virtual-touchscreen, the bubbles' lane
-     since zenictra-v3S) and the pointer (zenictra-virtual-pointer,
+     since zenictra-oxyzenQ-77ADC) and the pointer (zenictra-virtual-pointer,
      the replay and arrow-key lane);
   2. a hold bubble touches at its key's rhythm: the 'q' keydown
      produces ABS_MT_SLOT=2,
@@ -44,7 +44,7 @@ What this battery proves, in order:
   3. a hold bubble holds: the 'a' keydown plants slot 0's touch at
      (324, 424), NO lift while the key stays down, and the lift
      rides the keyup;
-  4. THE MULTITOUCH LAW (zenictra-v3S, night-cyberblade-2 — the
+  4. THE MULTITOUCH LAW (zenictra-oxyzenQ-77ADC, night-cyberblade-2 — the
      retired one-button law's replacement): 'a' down + 'w' down are
      TWO SIMULTANEOUS touches (slots 0 and 1 both carrying fresh
      tracking ids, exactly one BTN_TOUCH 1 on the wire), 'a' up
@@ -52,7 +52,7 @@ What this battery proves, in order:
      LAST touch, not the last key), and 'w' up lifts the last — the
      phone shape, independent fingers, two bubbles held together;
   5. THE AIM-JUMP RETIREMENT (the owner's Free Fire report, the
-     reason v3S exists): while bubble keydowns land ('a', 'w',
+     reason oxyzenQ-77ADC exists): while bubble keydowns land ('a', 'w',
      'q'), the POINTER's evdev node sees ZERO events — the old
      lane walked the one pointer to each bubble before pressing,
      and the game under the overlay read that walk as a swipe,
@@ -75,7 +75,7 @@ is the shared contract).
 The retired rows, for the record (the laws they pinned are the
 touchscreen's prey): the one-button law and the drag walk ('a' +
 'w' keydowns shared ONE pointer button — the walk was a pure aim
-and the LAST held key lifted the button; v3S gives every bubble
+and the LAST held key lifted the button; oxyzenQ-77ADC gives every bubble
 its own slot, so the row's question is answered by the multitouch
 law instead), the tap-mid-hold row (a held key's touch was
 impossible while the drag held the button; every touch now rides its own
@@ -125,7 +125,7 @@ ABS_X = 0x00
 ABS_Y = 0x01
 BTN_LEFT = 0x110
 
-# The multitouch protocol-B half (zenictra-v3S, mirrors src/mtouch.rs):
+# The multitouch protocol-B half (zenictra-oxyzenQ-77ADC, mirrors src/mtouch.rs):
 # the slot selector, the tracking identity (-1 is the inactive
 # marker), the position axes, and the contact button.
 ABS_MT_SLOT = 0x2F
@@ -638,7 +638,7 @@ def _tap_row(ledger: Ledger, node: str) -> None:
                     f"the tap never lifted its slot — events: {_summarize(events)}",
                 )
                 return
-            # The no-motion law (zenictra-v3S): no legacy motion
+            # The no-motion law (zenictra-oxyzenQ-77ADC): no legacy motion
             # axis ever rides the touchscreen — the wire cannot
             # carry a swipe the protocol never wrote.
             if any((t, c) == (EV_ABS, ABS_X) or (t, c) == (EV_ABS, ABS_Y) for (t, c, v) in events):
@@ -794,7 +794,7 @@ def _hold_row(ledger: Ledger, node: str) -> None:
 
 
 def _multitouch_row(ledger: Ledger, node: str) -> None:
-    """Row 4 (zenictra-v3S, night-cyberblade-2 — the retired
+    """Row 4 (zenictra-oxyzenQ-77ADC, night-cyberblade-2 — the retired
     one-button law's replacement): 'a' down + 'w' down are TWO
     SIMULTANEOUS touches, each on its own slot, and each lift is its
     own: 'a' up lifts slot 0 with BTN_TOUCH still 1 ('w' still
@@ -890,7 +890,7 @@ def _multitouch_row(ledger: Ledger, node: str) -> None:
 
 def _aim_jump_row(ledger: Ledger, touch_node: str, pointer_node: str) -> None:
     """Row 5 (night-cyberblade-2, the owner's Free Fire report — the
-    reason v3S exists): the aim jump is retired. The old single-
+    reason oxyzenQ-77ADC exists): the aim jump is retired. The old single-
     pointer lane WALKED the one pointer to each bubble before
     pressing it, and the game under the overlay read that walk as a
     swipe: the owner's aim snapped toward wherever the last bubble

@@ -30,7 +30,7 @@
 //!   letters, the digits, the no-shift symbols, the four arrows)
 //!   the player renders.
 //! - [`mtouch`] — the virtual touchscreen: the uinput multitouch
-//!   device every bubble presses with (zenictra-v3S — one touch
+//!   device every bubble presses with (zenictra-oxyzenQ-77ADC — one touch
 //!   slot per bubble, Linux MT protocol B).
 //! - [`output`] — the color/lane system (errors, warnings, brand
 //!   tiers), one palette, one gate per stream.

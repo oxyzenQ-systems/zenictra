@@ -3,7 +3,7 @@
 
 //! The player — the M2 orchestration core: observed key events flow
 //! from the kernel ring buffer into the scene (press feedback) and
-//! into the virtual touchscreen (the touch lane, zenictra-v3S — every
+//! into the virtual touchscreen (the touch lane, zenictra-oxyzenQ-77ADC — every
 //! bubble presses its OWN slot at the bubble's CENTER: tap mode is
 //! one touch down and up on a paced schedule, hold mode is down on
 //! keydown and up on keyup, and N bubbles are N simultaneous,
@@ -19,7 +19,7 @@
 //! rebinds instead of injecting (a press would otherwise teleport
 //! the absolute pointer onto the bubble and the two pointers would
 //! fight). The virtual pointer still carries the ring pass-through
-//! replays and the arrow-key lane in play mode (the v3S split:
+//! replays and the arrow-key lane in play mode (the oxyzenQ-77ADC split:
 //! two virtual devices, one grant — see [`crate::mtouch`]).
 //!
 //! The loop (the zylaxion bridge shape, plus the compositor socket):
@@ -43,7 +43,7 @@
 //! died, protocol error) exits through [`ExitReason::DisplayGone`]
 //! — the task's "shutdown on display server disconnect" lane.
 //!
-//! The one-button law, RETIRED FOR PLAY MODE (zenictra-v3S,
+//! The one-button law, RETIRED FOR PLAY MODE (zenictra-oxyzenQ-77ADC,
 //! night-cyberblade-2): the play mode's bubbles ride the virtual
 //! touchscreen, where every bubble owns a touch slot — two held
 //! bubbles are two touches on one screen, exactly the phone shape,
@@ -416,7 +416,7 @@ pub fn run(
 struct Session<'a> {
     scene: &'a mut Scene,
     injector: &'a Injector,
-    /// The virtual touchscreen (zenictra-v3S): every play-mode
+    /// The virtual touchscreen (zenictra-oxyzenQ-77ADC): every play-mode
     /// pointer bubble presses its own touch slot.
     touch: &'a MultiTouch,
     config: &'a mut Config,
@@ -431,7 +431,7 @@ struct Session<'a> {
     /// mode — drag AND the keyboard rebind, the flow the proof
     /// battery pins.
     edit_scope: crate::overlay::scene::EditScope,
-    /// The held hold-keys (zenictra-v3S: the keys whose touch slots
+    /// The held hold-keys (zenictra-oxyzenQ-77ADC: the keys whose touch slots
     /// are down — the book the exit resync, the edit-entry lift, and
     /// the overflow lift-all read; every bubble lifts its OWN slot
     /// now, the old one-button counting law is retired). Any domain
@@ -1217,7 +1217,7 @@ fn toggle_edit(
         }
     }
     if session.edit_mode && !session.held.is_empty() {
-        // No held touch may survive into the edit lane (the v3S
+        // No held touch may survive into the edit lane (the oxyzenQ-77ADC
         // shape of the old held-button law): the touches lift
         // ATOMICALLY (the lift-all frame drops every slot in one
         // report) and the carry lane receives a clean pointer and a
@@ -1483,7 +1483,7 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
 /// The injection lane (play mode, a domain key's down/up halves).
 /// The arrow injects ride the echo law ([`arrow_press`] /
 /// [`arrow_release`]); the pointer injects press the bubble's OWN
-/// multitouch slot (zenictra-v3S); the press feedback rides both.
+/// multitouch slot (zenictra-oxyzenQ-77ADC); the press feedback rides both.
 fn inject_lane(
     control: &mut Array<MapData, u32>,
     session: &mut Session<'_>,
@@ -1535,7 +1535,7 @@ fn inject_lane(
                 // touch — the FPS movement pad. Keys are
                 // independent: a held arrow rides its keydown,
                 // two held arrows walk a diagonal. The arrow
-                // lane still rides the pointer device (the v3S
+                // lane still rides the pointer device (the oxyzenQ-77ADC
                 // split: keys are the pointer's, touches are
                 // the touchscreen's). (night-cybergym-3: the
                 // arrow tap — press, pause, release off one
@@ -1555,7 +1555,7 @@ fn inject_lane(
                     session.held_arrows.insert(key, code);
                 }
             } else {
-                // The touch lane (zenictra-v3S): the bubble's OWN
+                // The touch lane (zenictra-oxyzenQ-77ADC): the bubble's OWN
                 // slot takes the touch at the bubble's CENTER
                 // (the click-center law, night-masterclass-1 —
                 // the eye aims at the circle, the touch lands
@@ -1590,7 +1590,7 @@ fn inject_lane(
         }
     } else {
         // The up half: every bubble lifts its OWN touch slot
-        // (the v3S law: every bubble's keyup lifts its own
+        // (the oxyzenQ-77ADC law: every bubble's keyup lifts its own
         // finger — the one-button "last held key" law is
         // retired, two held bubbles are two touches and the
         // first to lift never disturbs the other), arrows

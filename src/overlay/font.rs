@@ -14,7 +14,7 @@
 //!
 //! night-cybergym-8, the oQs face: the overlay's whole text
 //! estate (the bubbles, the set-master window, the entry strips, the
-//! console's [Q]) rides **oxyzenQ-systems oQs** — the local face
+//! console's oQs) rides **oxyzenQ-systems oQs** — the local face
 //! that exists nowhere on the internet, cut for zenictra alone
 //! (born at night-cybergym-8 under the working name oQs, named oQs
 //! at night-cybercryo-1 by the owner's rebrand), with the chamfered

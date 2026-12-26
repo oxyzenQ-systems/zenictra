@@ -6,7 +6,7 @@
 //!
 //! The macro engine's output half: a kernel-created virtual input
 //! device (`/dev/uinput`) that carries ABSOLUTE pointer axes plus the
-//! left button. Since zenictra-v3S (night-cyberblade-2) the play
+//! left button. Since zenictra-oxyzenQ-77ADC (night-cyberblade-2) the play
 //! mode's own bubble presses ride the multitouch twin
 //! ([`crate::mtouch`], one touch slot per bubble — no motion, no
 //! swipe, no aim jump); THIS device stays the pointer lane: the
@@ -194,7 +194,7 @@ fn device_name_array() -> Result<[libc::c_char; 80], InjectError> {
 }
 
 // The uinput primitives, shared by the pointer and the touchscreen
-// (night-cyberblade-2, the v3S split): one open, one set-bit, one
+// (night-cyberblade-2, the oxyzenQ-77ADC split): one open, one set-bit, one
 // create, one destroy, one setup write, one event-frame write — the
 // raw syscall wire exists ONCE, and both devices' lanes wrap it in
 // their own honest error vocabulary. Every function returns the

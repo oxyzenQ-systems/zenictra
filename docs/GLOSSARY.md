@@ -200,7 +200,7 @@ drifts between docs is a bug.
   the landing to microseconds). The click battery pins the
   touch-down -> touch-lift gap within 2 ms of the schedule.
 - **the set-master console** — the console (the "set" name and
-  face night-masterzen-1, born night-masterzen-2, the `[Q]` face
+  face night-masterzen-1, born night-masterzen-2, the `oQs` face
   and the drag night-masterzen-3, the settings window
   night-cybergym-3): reserved
   chrome, never a config bubble — no key, no binding, never
@@ -233,7 +233,7 @@ drifts between docs is a bug.
   replayed click is not aimed (the pointer still stands there, so
   the button goes down in place with no motion on the wire). The
   touch lane never jitters — a touch-down with no motion is the
-  natural touchscreen shape (zenictra-v3S).
+  natural touchscreen shape (zenictra-oxyzenQ-77ADC).
 - **the replay schedule** (night-cybergym-18) — the order the
   player talks to the compositor in when a ring click is replayed
   for the app below: the empty input region APPLIED (a sync
@@ -254,7 +254,7 @@ drifts between docs is a bug.
   overlay — so the cursor there is whatever the app below wears.
   The shape is named (`pointer`), never drawn: the theme's own hand,
   on any Wayland compositor that ships the cursor-shape extension.
-- **zenictra-v3S, the independent-channel architecture**
+- **zenictra-oxyzenQ-77ADC, the independent-channel architecture**
   (night-cyberblade-2) — the play mode's device split: the virtual
   TOUCHSCREEN (a Linux multitouch device, 50 slots armed — the
   domain ceiling, live adds riding free — no motion ever on the
@@ -264,14 +264,14 @@ drifts between docs is a bug.
   and the drag walk for play mode (N bubbles are N simultaneous
   touches), and the aim jump (a touch needs no motion frame, so no
   swipe can be read from the wire — the owner's Free Fire law).
-- **the multitouch law** (zenictra-v3S) — every bubble owns its
+- **the multitouch law** (zenictra-oxyzenQ-77ADC) — every bubble owns its
   touch slot: 'a' down + 'w' down are two simultaneous touches
   (exactly one BTN_TOUCH 1), each keyup lifts its own slot, and
   BTN_TOUCH 0 rides the LAST lift. The phone's own discipline. The
   wire carries N slots; a consumer below may cap simultaneous
   touch points below N (measured on Waydroid: ~2, the owner's beta
   run of 2026-12-20) — the consumer's law, not the wire's.
-- **the aim-jump retirement** (zenictra-v3S) — the pointer's
+- **the aim-jump retirement** (zenictra-oxyzenQ-77ADC) — the pointer's
   evdev node records ZERO events while bubbles press: the old
   single-pointer lane walked the pointer to each bubble first, and
   a game read the walk as a swipe (the owner's Free Fire report);

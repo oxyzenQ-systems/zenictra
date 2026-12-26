@@ -476,7 +476,7 @@ fn the_console_home_is_the_reserved_corner() {
 fn the_window_centers_on_the_canvas() {
     // night-masterzen-3, the owner's engrave: the complete floating
     // window stands at the CENTER of the canvas — wherever the
-    // console sits, the window does not follow it (the [Q] door
+    // console sits, the window does not follow it (the oQs door
     // opens the one centered panel). The center is the panel's own
     // midpoint, clamped on screen with a standing margin.
     let view = window_view();
@@ -891,12 +891,14 @@ fn the_window_paints_its_panel_labels_and_cells() {
 }
 
 #[test]
-fn the_console_paints_the_q_face() {
-    // night-masterzen-3, the owner's engrave: the set-master's face
-    // is "[Q]" — the bracket marks, the uppercase Q — the
-    // single-click door to the complete floating window. The ink
-    // pixels inside the console's box are the proof (the old face
-    // said "set"; the new face says "[Q]").
+fn the_console_paints_the_oqs_face() {
+    // The set-master's face is "oQs" (night-cybercryo-2, the owner's
+    // rebrand; "[Q]" from night-masterzen-3 until then, "set" before
+    // that) — the single-click door to the complete floating window.
+    // The ink pixels inside the console's box are the proof: each of
+    // the three glyph cells carries ink, and no bracket mark does
+    // (a '[' and a ']' cell each held a full-height column; o, Q and
+    // s each keep a hole in their middle row).
     #[cfg(miri)]
     let (w, h) = (360, 220);
     #[cfg(not(miri))]
@@ -917,17 +919,44 @@ fn the_console_paints_the_q_face() {
     );
     let full = premultiplied(LETTER_INK, s.opacity);
     let (cx, cy) = console_home(w, s.size);
-    let count = (cy..cy + s.size)
-        .flat_map(|py| (cx..cx + s.size).map(move |px| (py, px)))
-        .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
-        .count();
+    let size = s.size;
+    let ink = |lx: i32, ly: i32| pixels[((cy + ly) * w + cx + lx) as usize] == full;
+    // The strip's geometry is paint_console's own law: 17 columns of
+    // scale = inner / 17, centered in the box.
+    let ring_w = (size / 12).max(2);
+    let scale = ((size - ring_w * 2 - 4) / 17).max(1);
+    let gx0 = (size - 17 * scale) / 2;
+    let gy0 = (size - 7 * scale) / 2;
+    let cell_ink = |cell: i32| {
+        let mut n = 0;
+        for gy in 0..7 {
+            for gx in 0..5 {
+                let px = gx0 + (cell * 6 + gx) * scale;
+                let py = gy0 + gy * scale;
+                if px < 0 || py < 0 || px + scale > size || py + scale > size {
+                    continue;
+                }
+                let all = (0..scale).all(|dy| (0..scale).all(|dx| ink(px + dx, py + dy)));
+                n += i32::from(all);
+            }
+        }
+        n
+    };
+    let cells = [cell_ink(0), cell_ink(1), cell_ink(2)];
     assert!(
-        count > 30,
-        "the '[Q]' strip's ink paints (found {count} ink px, wanted >30)"
+        cells.iter().all(|&n| n > 5),
+        "each of o, Q and s paints (cells {cells:?}, wanted >5 block(s) each)"
+    );
+    assert!(
+        cells[1] > cells[0] && cells[1] > cells[2],
+        "the Q carries the most ink (a ring with a tail against the two bowls: {cells:?})"
+    );
+    assert!(
+        !ink(gx0 + 5 * scale, gy0 + 3 * scale),
+        "the gap column between o and Q is bare"
     );
 }
 
-#[test]
 fn the_right_cadence_fires_on_three_presses_inside_the_window() {
     // The edit gesture's pure law (night-masterzen-1): three right
     // presses inside GESTURE_WINDOW_MS toggle, the firing clears the

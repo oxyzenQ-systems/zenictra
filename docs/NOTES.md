@@ -62,7 +62,7 @@ the registry provenance lane — the authored release-commit carrier a
 crates.io install names its exact source commit through on this
 sha256-format repository, the repo-root law over the git probes, and
 the owner's Waydroid + Free Fire acceptance record — is recorded in
-[audit-night-cyberblade-1.md](audit-night-cyberblade-1.md); the v3S
+[audit-night-cyberblade-1.md](audit-night-cyberblade-1.md); the oxyzenQ-77ADC
 touch architecture — the virtual touchscreen, the independent
 channels, the click battery re-aimed at the touch wire — is recorded
 in [audit-night-cyberblade-2.md](audit-night-cyberblade-2.md); the

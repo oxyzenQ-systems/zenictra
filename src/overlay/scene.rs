@@ -1139,9 +1139,9 @@ fn paint_birth(pixels: &mut [u32], width: i32, height: i32, elapsed_ms: u64, sty
 }
 
 /// Paint the set-master console (night-masterzen-2; the set-master
-/// name and face, night-masterzen-1; the [Q] face, night-masterzen-3
-/// — the owner's engrave: "bubble button set-master default now
-/// appear 'set', now change to new simple '[Q]'"): the [Q] face in
+/// name and face, night-masterzen-1; the face engraved "[Q]" at
+/// night-masterzen-3, "oQs" since night-cybercryo-2 — the owner's
+/// rebrand, the console wearing the estate's one name): the oQs face in
 /// the reserved top-right corner — the single-click door to the
 /// complete floating window. The same circle craft as a bubble
 /// (gradient fill, ring, centered ink), but a THREE-glyph strip
@@ -1167,13 +1167,12 @@ fn paint_console(
         top.lerp(BLACK, 0.35)
     };
 
-    // The [Q] strip (night-masterzen-3, the owner's "new simple
-    // [Q]"): three 5-wide glyphs with one glyph-column of gap
-    // between them — 17 columns in all, scaled to fit the fill. The
-    // glyphs come from the same table a bubble's letter paints with
-    // (the bracket marks night-compact-1 cut, the uppercase Q the
-    // glyph table's own), so the face and the bubbles share one ink
-    // law.
+    // The oQs strip (night-cybercryo-2; the "[Q]" strip of
+    // night-masterzen-3 before it): three 5-wide glyphs with one
+    // glyph-column of gap between them — 17 columns in all, scaled
+    // to fit the fill. The glyphs come from the same table a
+    // bubble's letter paints with (the lowercase o and s, the
+    // uppercase Q), so the face and the bubbles share one ink law.
     let inner = size - (ring_w as i32 * 2) - 4;
     let scale = (inner / 17).max(1);
     let strip_w = 17 * scale;
@@ -1215,7 +1214,7 @@ fn paint_console(
                 let col = ((lx - gx0) / scale) as u32;
                 let within = col % 6;
                 let cell = (col / 6) as usize;
-                let symbol = ['[', 'Q', ']'][cell];
+                let symbol = ['o', 'Q', 's'][cell];
                 if within < font::GLYPH_W
                     && let Some(glyph) = font::oqs_glyph(symbol)
                 {
@@ -3232,7 +3231,7 @@ pub enum MenuState {
     /// the sessions), the advanced rows (colors, the seven shapes,
     /// size, fade, the engine, the themes), and the program rows
     /// (the canvas presets, the bubble animation, the opening,
-    /// close, turn-off). A single click on the [Q] console opens it;
+    /// close, turn-off). A single click on the oQs console opens it;
     /// a row's click applies realtime, the window stays open across
     /// its own rows (the tuning law the sheet already carried).
     Window,
@@ -6554,7 +6553,7 @@ impl SceneState {
     /// ALWAYS resolves the stroke — a DRAG parks the console at its
     /// live place and queues the config write (exactly a bubble's
     /// drop); a CLICK (inside the floor) opens the oxyzenQ-77ADC window
-    /// (the [Q] face's single-click door, the complete floating
+    /// (the oQs face's single-click door, the complete floating
     /// panel at the canvas's center).
     fn settle_console(&mut self) {
         if let Some(carry) = self.console_carry.take() {
@@ -7750,7 +7749,7 @@ impl SceneState {
                         ) {
                             // A play-mode press on the console is
                             // a click — the oxyzenQ-77ADC window opens
-                            // (the [Q] face's single-click door).
+                            // (the oQs face's single-click door).
                             // (Dragging it is the edit mode's
                             // lane.)
                             // A fresh open: the scroll stands

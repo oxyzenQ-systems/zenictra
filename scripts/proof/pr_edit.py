@@ -47,7 +47,7 @@ while no edit law ran).
      cursor tornado (the whole-output region swallowed every click
      until `off`), so the release now ALWAYS settles the carry —
      and the second edit-exit save persists the walked place;
-  8. the CONSOLE BUBBLE (night-masterzen-3, the [Q] face, the
+  8. the CONSOLE BUBBLE (night-masterzen-3, the oQs face, the
      owner's engrave) — the set-master console: a single click
      opens the oxyzenQ-77ADC window, ONE complete floating panel at the
      canvas's CENTER; the setup-float-position row enters the edit
@@ -189,7 +189,7 @@ CLICK_BOX = (300, 220, 348, 268)  # the bubble's box: the cursor's footprint
 RING_HOME_PX = (324, 265)
 RING_DRAG2_PX = (906, 327)
 RING_CLICK_PX = (500, 581)
-# The set-master chrome (night-masterzen-3, the [Q] face;
+# The set-master chrome (night-masterzen-3, the oQs face;
 # night-masterzen-4 re-pinned at the compact pitch — 26 px rows):
 # the console's center (home (1220, 12) + 24) — a single click
 # opens the oxyzenQ-77ADC window, ONE complete panel at the canvas's
@@ -792,10 +792,10 @@ def _edit_rows(
             "the release (500, 600) minus the center offset (24, 24)",
         )
 
-        # Rows (night-masterzen-3, the [Q] face): the console — the
+        # Rows (night-masterzen-3, the oQs face): the console — the
         # set-master corner bubble whose single click opens the
         # oxyzenQ-77ADC window, ONE complete panel at the canvas's CENTER.
-        # The player is in PLAY mode here: the [Q] click opens the
+        # The player is in PLAY mode here: the oQs click opens the
         # window (the panel paints centered), the
         # setup-float-position row enters the mode, and the
         # save-setup row settles and returns.

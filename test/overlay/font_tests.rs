@@ -301,7 +301,7 @@ fn the_oqs_face_answers_letters_and_falls_back_for_the_round_estate() {
     // the 1's flag) and the chamfered marks (#, +, -, =, _). The
     // round estate keeps the CLASSIC shapes (crystal cuts land
     // where crystal cuts read): the round digits (0, 6, 8, 9), the
-    // uncut marks, the punctuation, the uppercase the [Q] console
+    // uncut marks, the punctuation, the uppercase the oQs console
     // engraves.
     for c in ['c', 'm', 'n', 'z'] {
         assert_ne!(

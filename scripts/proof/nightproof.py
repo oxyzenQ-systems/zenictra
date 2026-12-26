@@ -9,7 +9,7 @@ planted by the same `attach` the owner runs), a REAL injected
 keyboard (uinput), and a REAL Wayland compositor (headless sway, the
 layer-shell seat). The M2 lane adds the click battery: key ->
 tap -> player -> virtual devices — the multitouch touchscreen every
-bubble presses with (zenictra-v3S) and the pointer (the replay and
+bubble presses with (zenictra-oxyzenQ-77ADC) and the pointer (the replay and
 arrow-key lane), read back from both devices' evdev nodes. Every row
 lands on the ledger; PROOF-VERDICT is the rollup the CI lane relays.
 

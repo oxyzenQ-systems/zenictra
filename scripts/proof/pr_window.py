@@ -796,7 +796,7 @@ def _window_rows(
     pointer: SeatPointer,
 ) -> None:
     """night-cybergym-3, the drag-by-header park, end to end: the
-    [Q] console's click opens the window, the header GRIP drags it,
+    oQs console's click opens the window, the header GRIP drags it,
     the release parks it, and the park PERSISTS — the save banner
     names the place and the config file carries it (the player once
     never drained the park queue: the window dragged live and
@@ -817,7 +817,7 @@ def _window_rows(
     step's own evidence (the region diff, the player's output, the
     config's window lines)."""
     with Step(ledger, "the window drags by its header grip and the park persists"):
-        # The [Q] console: the reserved top-right corner on this seat
+        # The oQs console: the reserved top-right corner on this seat
         # (console_home(1280, 48) = (1220, 12); the click lands at its
         # center). A play-mode left click opens the window.
         console_click = (1244, 36)
@@ -859,7 +859,7 @@ def _window_rows(
                 f"the config's window lines: {cfg_window}",
             )
 
-        # Open: a play-mode click on the [Q] console — on the
+        # Open: a play-mode click on the oQs console — on the
         # session's ONE shared pointer (its bind already settled
         # at the battery's open).
         pointer.click(*console_click)
