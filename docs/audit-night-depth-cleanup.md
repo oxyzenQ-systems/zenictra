@@ -111,3 +111,76 @@ they stand as found, named here for the owner's word:
 
 Docs and comments; no statement of the product changed; no pins, no
 version move.
+
+## 5. The second pass (2026-12-26) — the cuts, the owner's word
+
+The owner approved the residuals: every dead item is eliminated,
+whatever its story. The four reported are cut whole, and a fresh
+sweep rode with them — the module-level `#[allow(dead_code)]`
+declarations in `main.rs` were stripped locally (never in the
+commit: they are the documented law for the tree's cross-crate
+consumers) so the compiler could enumerate everything they hid.
+
+- **The `EditScope::Keys` scope, gone whole.** The variant, the
+  scene's attach-degrade branch (the separation law's leak gate for
+  a scope no door ever assigned), the player's KEYS hint arm, the
+  rebind matcher's `Keys | Full` (now `== Full`), the `edit_scope()`
+  getter, the `edit_scope` mirror field and `set_edit_scope` — the
+  branch was the field's only reader, so the mirror went with it;
+  the session's own field carries the live scope. The
+  separation-law comments state where each half lives now: the pure
+  verdict here, the rebind gate in the player.
+- **`next_from_list`, gone** — no caller anywhere in the tree.
+- **The cycle helpers, gone.** `AdcStyle::next` and
+  `AdcEngine::next` (the sweep proved even the test callers were
+  gone). The style test now pins `AdcStyle::ALL`'s order and each
+  spelling's round-trip (`the_style_store_pins_the_seven_in_order`),
+  the engine test pins the spin budgets alone, and the rebind-lane
+  test renamed (`the_full_scope_letters_ride_the_rebind_lane` — it
+  rode the FULL facts all along).
+- **The fixture rides the current seal.** `plant_settings` now
+  takes the caller's bubble half (`pr_edit.py`'s `PROOF_CONFIG`,
+  its retired `mode = "tap"` line dropped — the parser ignores it),
+  appends the battery's `[zxq]` pins, and seals the whole file
+  under `hash-sha256` — the unified `zenictra.toml`, no legacy
+  `zen.toml`, the first load the unified lane itself. The values
+  the pixel rows were calibrated on are unchanged (circle, 48 px,
+  0.9, adaptive, `#a855f7`).
+- **The sweep's harvest, all cut:** `Press::None` (never
+  constructed; its `{}` arm with it), `SettingsError::NoHome`
+  (never constructed; the config lane's own `NoHome` stays),
+  `to_hex128` (no caller), the output bold trio
+  `ok_bold` / `error_bold` / `warn_bold` (the doctor rides its own
+  local spans over the OPEN constants), the injector's `axes()`
+  (mtouch's carries the callers), `Key`'s `is_arrow` / `arrow` /
+  `as_char` (the callers ride `BubbleInject::is_arrow` and the ebpf
+  filter's own), the `Chrome` menu field (written, never read — the
+  window replaced the menu; the `chrome`, `chrome_entry` and
+  `chrome_window` constructors and the paint tests' 32 call sites
+  follow), the `Scene::skip_birth` wrapper (the state method stays,
+  its callers ride it directly), and the dead `plant_settings`
+  imports in `pr_click.py` and `pr_window.py`.
+- **Restored, not cut.** The spike bin
+  (`src/bin/overlay-spike.rs`) is `bubble_count`'s and
+  `set_hidden`'s own consumer — the first cut broke its compile
+  (an early grep's truncated output had hidden its calls), and both
+  methods are back with their seats named in their docs.
+
+What stands after the sweep, each with its consumer named:
+`config_root_for` (the config tests), `EV_KEY` (the kani proofs and
+mtouch's import), `cursor_shape_verdict`, `window_surface_centered`,
+`window_surface_centered_at`, `pills`, `console_box` (the paint and
+scene tests), `bubble_count` / `set_hidden` (the spike),
+`AdcStyle::ALL` (the paint tests), `to_toml` / `save_at` (the
+settings test seam), and `SceneBuffer.pool` — never read, never
+dead: the `wl_shm_pool` is the buffers' lifetime anchor, and the
+drop-order law above the field names it. The `INNOVATIONS.md`
+ledger row stands as history, as before.
+
+Verified by: `cargo fmt --check` clean, `cargo clippy --all-targets`
+clean, `cargo test --locked` 404 passed / 0 failed / 3 ignored —
+the first pass's baseline, unchanged; `py_compile` on the four
+proof scripts; the final sweep's warnings each traced to a named
+consumer. The proof battery did not run here (no compositor, no
+uinput); the fixture now proves the current seal, and CI's Proof
+lane is its verdict.

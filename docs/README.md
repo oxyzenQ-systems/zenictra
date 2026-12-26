@@ -86,7 +86,8 @@ index is the map, the files are the territory.
   - [audit-night-enjoy.md](audit-night-enjoy.md) (2026-12-26) — the growth
     principle, on the front door
   - [audit-night-depth-cleanup.md](audit-night-depth-cleanup.md) (2026-12-26) — the
-    set-master window documented whole, the stale word chased out
+    set-master window documented whole, the stale word chased out;
+    then the dead code cut, the owner's word done
   - [audit-night-cybergym-13.md](audit-night-cybergym-13.md) (2026-12-25) — the
     measured precision, the ghost-touch hardening, the brand flash, the
     bubble animation

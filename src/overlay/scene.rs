@@ -2741,14 +2741,6 @@ fn paint_strip(
     }
 }
 
-/// Advance `current` to the slot after `pos` in the list (the
-/// wraparound cycle: the last slot's next is the first).
-fn next_from_list(current: &mut Rgb, colors: &[Rgb], pos: usize) {
-    if let Some(next) = colors.get(pos + 1).or_else(|| colors.first()) {
-        *current = *next;
-    }
-}
-
 /// The shape engine (night-masterzen-2, oxyzenQ-77ADC): the signed
 /// distance to a shape's boundary, centered coordinates, `r` the
 /// shape's circumradius (the box's half). `d <= 0` is inside;
@@ -3125,9 +3117,6 @@ fn premultiplied(color: Rgb, opacity: f64) -> u32 {
 /// gesture a human loses.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Press {
-    /// Nothing to do (a press on the empty scene with nothing
-    /// selected).
-    None,
     /// The selection becomes the given bubble (`None` = the empty
     /// scene was pressed: the selection clears).
     Select(Option<crate::keys::Key>),
@@ -4090,14 +4079,12 @@ pub fn edit_confirm_judge(
 }
 
 /// The render seam's chrome inputs: everything the window and the
-/// strips paint — the menu state, the console's live place, the
-/// strip's live state, and the window's complete view. Named
+/// strips paint — the console's live place, the strip's live
+/// state, and the window's complete view. Named
 /// fields, not a positional list (the RegionInputs lesson:
 /// positional surfaces breed transposition bugs).
 #[derive(Debug, Clone, Default)]
 pub struct Chrome {
-    /// The open menu state (Closed while nothing stands).
-    pub menu: MenuState,
     /// The console bubble's live parked place.
     pub console: (i32, i32),
     /// The strip's live state while an entry stands open.
@@ -4159,23 +4146,19 @@ pub const CONSOLE_CLICK_FLOOR_PX: f64 = 4.0;
 /// their own doors in the window. The FLOAT scope
 /// (setup-float-position) owns the drag lane and disarms the
 /// rebind lane: a game key pressed mid-positioning is silence, it
-/// never rewrites a bubble. The KEYS scope was the bubble-key
-/// manager's lane (a press selects, never carries); that lane
-/// retired with the edit form, and no door assigns the scope
-/// today — the variant stays for the match arms that still
-/// read it. The FULL scope is the DESKTOP cadence's
+/// never rewrites a bubble. The FULL scope is the DESKTOP cadence's
 /// own: three right-presses on a ring enter the classic dual mode
 /// — drag AND rebind, the owner's engraved flow the proof battery
 /// pins. One power per window door; the desktop gesture keeps
-/// them both (the master door, the no-terminal quick lane).
+/// them both (the master door, the no-terminal quick lane). The
+/// retired KEYS scope (the bubble-key manager's lane) is gone
+/// entirely night-depth-cleanup — no door ever assigned it, and
+/// the match arms that still read it went with it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EditScope {
     /// The positioning door: drag-and-drop, the rebind lane
     /// disarmed.
     Float,
-    /// The key-editing door: the rebind lane armed, presses
-    /// select.
-    Keys,
     /// The desktop cadence's door: BOTH powers — the classic dual
     /// mode (drag AND the keyboard rebind lane), the flow the
     /// proof battery pins and the owner's own sessions ride.
@@ -4544,8 +4527,8 @@ impl Scene {
         self.state.height
     }
 
-    /// How many bubbles the scene carries (the player's startup
-    /// report).
+    /// How many bubbles the scene carries (the overlay spike's
+    /// startup report).
     pub fn bubble_count(&self) -> usize {
         self.state.bubbles.len()
     }
@@ -4558,16 +4541,6 @@ impl Scene {
     /// them beside the socket name.
     pub fn wayland_facts(&self) -> (u32, u32) {
         (self.state.compositor.version(), self.state.layer.version())
-    }
-
-    /// The edit mode's scope setter (night-cybergym-4, the
-    /// separation law): the player's entering flip names the door
-    /// the owner walked through — the scene's lane gates (the
-    /// attach degrade, the scope accessor) read the live answer.
-    /// Pure state, no repaint (the mode flip that calls it owns
-    /// the paint).
-    pub fn set_edit_scope(&mut self, scope: EditScope) {
-        self.state.edit_scope = scope;
     }
 
     /// Flip the edit mode: the input region swaps between empty
@@ -4712,17 +4685,10 @@ impl Scene {
     /// Take the scope the NEXT edit-mode entry carries
     /// (night-cybergym-4, the separation law): the door's own ask —
     /// Full from the desktop gesture, Float from
-    /// setup-float-position, Keys from edit-bubble-keys. The
-    /// player's entering flip drains it; the default stands for
-    /// every door that never names one.
+    /// setup-float-position. The player's entering flip drains it;
+    /// the default stands for every door that never names one.
     pub fn take_edit_scope_next(&mut self) -> EditScope {
         std::mem::replace(&mut self.state.edit_scope_next, EditScope::Float)
-    }
-
-    /// The edit mode's LIVE scope — the lane gates read it (the
-    /// player's rebind arm and the scene's attach degrade).
-    pub fn edit_scope(&self) -> EditScope {
-        self.state.edit_scope
     }
 
     /// True while a field of the edit form stands focused and the
@@ -4870,16 +4836,6 @@ impl Scene {
         if (window_painted || motion_painted) && self.flush().is_err() {
             self.state.closed = true;
         }
-    }
-
-    /// Skip the black-hole birth (night-cybergym-8): any input —
-    /// a pointer press, a gate key's press feedback, the edit
-    /// gesture — ends the welcome at once. The birth is paint-only;
-    /// the interaction law never waits, and the owner who acts
-    /// mid-sequence sees the standing world on the very next
-    /// frame. Delegates to [`SceneState::skip_birth`].
-    pub fn skip_birth(&mut self) {
-        self.state.skip_birth();
     }
 
     /// Take the welcome's landing flag (night-cybergym-8): true
@@ -5332,14 +5288,6 @@ struct SceneState {
     /// The edit flag (the ring color and the input region both ride
     /// it).
     edit_mode: bool,
-    /// The edit mode's SCOPE (night-cybergym-4, the separation
-    /// law): Float owns the drag lane (the rebind lane disarmed —
-    /// a game key pressed mid-positioning never rewrites a
-    /// bubble), Keys owns the rebind lane (presses select, never
-    /// carry), Full owns both (the desktop cadence's classic dual
-    /// mode). setup-float-position enters Float;
-    /// edit-bubble-keys enters Keys; the gesture enters Full.
-    edit_scope: EditScope,
     /// The scope the NEXT edit-mode entry carries — the door's own
     /// ask, drained by the player's toggle (the gesture writes
     /// Float, the window rows write their door's scope).
@@ -6756,7 +6704,6 @@ impl SceneState {
             touch_bound: false,
             touch_id: None,
             edit_mode: false,
-            edit_scope: EditScope::Float,
             edit_scope_next: EditScope::Float,
             hidden: false,
             style,
@@ -6975,12 +6922,11 @@ impl SceneState {
             pixels.fill(0x00_00_00_00);
             let pressed: Vec<crate::keys::Key> = self.pressed.iter().copied().collect();
             let carried = self.carry.map(|c| c.key);
-            // The chrome view: the menu state, the console's live
-            // place, the strip's live buffer, and the window's
-            // complete view (the render seam carries what the
-            // surfaces paint — nothing more).
+            // The chrome view: the console's live place, the
+            // strip's live buffer, and the window's complete view
+            // (the render seam carries what the surfaces paint —
+            // nothing more).
             let chrome = Chrome {
-                menu: self.menu,
                 console: self.console,
                 birth: self.birth.map(|start| start.elapsed().as_millis() as u64),
                 window_closing_ms: self
@@ -7952,24 +7898,16 @@ impl SceneState {
                 let (px, py) = (sx as i32, sy as i32);
                 let size = self.style.size;
                 let hit = hit_test(&self.bubbles, size, px, py);
-                // night-cybergym-4, the separation law: in
-                // the KEYS scope a press on the selected
-                // bubble stays a SELECTION (the rebind
-                // target re-aimed) — the attach lane is
-                // the Float scope's own power, and the two
-                // doors never leak into each other. The
-                // pure verdict is unchanged (its tests ride
-                // their own law); the scope degrades the
-                // attach HERE, at the consumer.
+                // night-cybergym-4, the separation law: the doors
+                // never leak into each other — and the leak gate
+                // lived HERE once, in the KEYS scope's
+                // attach-to-selection degrade. The scope retired
+                // with the edit form and no door ever assigned it;
+                // the branch is cut night-depth-cleanup and the
+                // pure verdict decides (its own tests ride their
+                // own law). The rebind half of the law lives in the
+                // player's scope gate, where it still works.
                 let verdict = press_verdict(self.carry.is_some(), self.selected, hit);
-                let verdict = if self.edit_scope == EditScope::Keys {
-                    match verdict {
-                        Press::Attach => Press::Select(hit),
-                        other => other,
-                    }
-                } else {
-                    verdict
-                };
                 match verdict {
                     // A press while carrying parks the bubble
                     // where the pointer is and hands the
@@ -8012,7 +7950,6 @@ impl SceneState {
                             }
                         }
                     }
-                    Press::None => {}
                 }
             }
             // The release ALWAYS settles the carry where it
@@ -8429,12 +8366,10 @@ pub(crate) mod testkit {
         }
     }
 
-    /// A chrome view for one menu state at a console place: no
-    /// strip, no window (the tests that need the window build
-    /// their own).
-    pub(crate) fn chrome(menu: MenuState, console: (i32, i32)) -> Chrome {
+    /// A chrome view at a console place: no strip, no window (the
+    /// tests that need the window build their own).
+    pub(crate) fn chrome(console: (i32, i32)) -> Chrome {
         Chrome {
-            menu,
             console,
             entry: None,
             window: None,
@@ -8499,11 +8434,11 @@ pub(crate) mod testkit {
         }
     }
 
-    /// A chrome view carrying the oxyzenQ-77ADC window (night-masterzen-3):
-    /// the Window menu state with its live view.
+    /// A chrome view carrying the oxyzenQ-77ADC window
+    /// (night-masterzen-3): the window's live view at a console
+    /// place.
     pub(crate) fn chrome_window(view: WindowView, console: (i32, i32)) -> Chrome {
         Chrome {
-            menu: MenuState::Window,
             console,
             entry: None,
             window: Some(view),
@@ -8521,10 +8456,6 @@ pub(crate) mod testkit {
     /// A chrome view carrying a typed-entry strip.
     pub(crate) fn chrome_entry(entry: EntryState, console: (i32, i32)) -> Chrome {
         Chrome {
-            menu: match entry.kind {
-                EntryKind::Hex => MenuState::HexEntry,
-                EntryKind::Name => MenuState::NameEntry,
-            },
             console,
             entry: Some(entry),
             window: None,

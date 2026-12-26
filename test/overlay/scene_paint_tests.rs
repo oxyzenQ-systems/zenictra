@@ -35,7 +35,7 @@ fn the_corner_stays_transparent_and_the_center_is_fill() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &style(),
     );
     // (1, 1) is inside the circle (the corner of the square is not).
@@ -66,7 +66,7 @@ fn the_console_wears_the_active_style() {
             &[],
             None,
             None,
-            &chrome(MenuState::Closed, console_home(w, s.size)),
+            &chrome(console_home(w, s.size)),
             &s,
         );
         let (cx, cy) = console_home(w, s.size);
@@ -96,7 +96,7 @@ fn the_gradient_walks_start_to_end() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &s,
     );
     // The center column: top-of-bubble vs bottom-of-bubble pixels,
@@ -145,7 +145,7 @@ fn opacity_sets_the_alpha_and_premultiplies() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &style(),
     );
     let p = pixels[(24 * w + 24) as usize];
@@ -170,7 +170,7 @@ fn press_brightens_the_fill() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &style(),
     );
     render_scene(
@@ -181,7 +181,7 @@ fn press_brightens_the_fill() {
         &[Key::Char('a')],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &style(),
     );
     assert_ne!(
@@ -204,7 +204,7 @@ fn the_carried_bubble_wears_the_white_ring() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &style(),
     );
     render_scene(
@@ -215,7 +215,7 @@ fn the_carried_bubble_wears_the_white_ring() {
         &[],
         Some(Key::Char('a')),
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &style(),
     );
     // A ring pixel: on the horizontal midline, one pixel inside the
@@ -247,7 +247,7 @@ fn edit_mode_brightens_the_ring() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &edit,
     );
     edit.edit_mode = true;
@@ -259,7 +259,7 @@ fn edit_mode_brightens_the_ring() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &edit,
     );
     assert_ne!(
@@ -286,7 +286,7 @@ fn bubbles_clip_at_the_buffer_edge_without_panicking() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &style(),
     );
     // Bubble 'a' at (80, 0) spans x 80..128 — the buffer clips it at
@@ -317,7 +317,7 @@ fn a_moved_bubble_repaints_cleanly() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &style(),
     );
     // The "drag": clear, then repaint at the new spot (what the
@@ -332,7 +332,7 @@ fn a_moved_bubble_repaints_cleanly() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &style(),
     );
     assert_eq!(
@@ -359,7 +359,7 @@ fn the_selected_bubble_wears_the_green_ring() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &edit,
     );
     render_scene(
@@ -370,7 +370,7 @@ fn the_selected_bubble_wears_the_green_ring() {
         &[],
         None,
         Some(Key::Char('a')),
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &edit,
     );
     render_scene(
@@ -381,7 +381,7 @@ fn the_selected_bubble_wears_the_green_ring() {
         &[],
         Some(Key::Char('a')),
         Some(Key::Char('a')),
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &edit,
     );
     let ring = (24 * w + 2) as usize;
@@ -423,7 +423,7 @@ fn the_letter_paints_its_ink() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, 48)),
+        &chrome(console_home(w, 48)),
         &style(),
     );
     // The 'a' glyph has set pixels in its middle rows — at least one
@@ -479,7 +479,7 @@ fn the_seven_styles_paint_distinct_silhouettes() {
             &[],
             None,
             None,
-            &chrome(MenuState::Closed, (1000, 1000)),
+            &chrome((1000, 1000)),
             &s,
         );
         let box_region = (40, 40, 40 + size, 40 + size);
@@ -564,7 +564,7 @@ fn the_whole_letter_rides_every_shape_across_the_size_band() {
                 &[],
                 None,
                 None,
-                &chrome(MenuState::Closed, (1000, 1000)),
+                &chrome((1000, 1000)),
                 &s,
             );
             let box_region = (bx, by, bx + size, by + size);
@@ -638,7 +638,7 @@ fn the_corner_inkers_ride_whole_on_every_shape() {
                     &[],
                     None,
                     None,
-                    &chrome(MenuState::Closed, (1000, 1000)),
+                    &chrome((1000, 1000)),
                     &s,
                 );
                 let ink = (by..by + size)
@@ -687,7 +687,7 @@ fn the_x_height_letter_rides_the_half_row_lift() {
             &[],
             None,
             None,
-            &chrome(MenuState::Closed, (1000, 1000)),
+            &chrome((1000, 1000)),
             &s,
         );
         let ink_top = (by..by + size)
@@ -1721,7 +1721,7 @@ fn the_birth_seed_hides_the_world_and_paints_the_dot_alone() {
     let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
     let bubbles = [testkit::bubble(Key::Char('a'), 10, 10)];
     let s = testkit::style();
-    let mut chrome = testkit::chrome(MenuState::Closed, (1000, 1000));
+    let mut chrome = testkit::chrome((1000, 1000));
     // Mid-seed: the dot exists (at 0 ms it is nothing — the point
     // the ease starts from).
     chrome.birth = Some(BIRTH_SEED_MS / 2);
@@ -1760,7 +1760,7 @@ fn the_birth_emergence_paints_between_the_center_and_the_home() {
     let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
     let bubbles = [testkit::bubble(Key::Char('a'), 10, 10)];
     let s = testkit::style();
-    let mut chrome = testkit::chrome(MenuState::Closed, (1000, 1000));
+    let mut chrome = testkit::chrome((1000, 1000));
     // The base end + a tenth of the travel: ease_out_cubic(0.1) =
     // 1 - 0.9^3 = 0.271 of the way home — the early, fast drift.
     chrome.birth = Some(
@@ -1794,7 +1794,7 @@ fn the_birth_done_paints_the_world_standing() {
     let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (128 * 128) as usize], 128, 128);
     let bubbles = [testkit::bubble(Key::Char('a'), 10, 10)];
     let s = testkit::style();
-    let mut chrome = testkit::chrome(MenuState::Closed, (1000, 1000));
+    let mut chrome = testkit::chrome((1000, 1000));
     chrome.birth = Some(birth_total_ms(1) + 1);
     render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &chrome, &s);
     let standing_ink = (10..58)
@@ -1804,7 +1804,7 @@ fn the_birth_done_paints_the_world_standing() {
     assert!(standing_ink > 100, "the world stands at Done");
     // And byte-for-byte the None clock's frame.
     let (mut none_pixels, _, _) = (vec![0xFF_00_00_00u32; (128 * 128) as usize], 128, 128);
-    let mut none_chrome = testkit::chrome(MenuState::Closed, (1000, 1000));
+    let mut none_chrome = testkit::chrome((1000, 1000));
     none_chrome.birth = None;
     render_scene(
         &mut none_pixels,
@@ -1861,7 +1861,7 @@ fn birth_visual_preview() {
     let mut sheet = vec![0xFF_00_00_00u32; (sheet_w * sheet_h) as usize];
     for (i, elapsed) in frames.iter().enumerate() {
         let mut frame = vec![0xFF_00_00_00u32; (w * h) as usize];
-        let mut chrome = testkit::chrome(MenuState::Closed, (w - 70, 20));
+        let mut chrome = testkit::chrome((w - 70, 20));
         chrome.birth = Some(*elapsed);
         render_scene(&mut frame, w, h, &bubbles, &[], None, None, &chrome, &s);
         let (fx, fy) = ((i % 3) as i32 * w, (i / 3) as i32 * h);
@@ -2260,7 +2260,7 @@ fn a_pressed_bubble_lifts_its_ink_and_the_release_lands_home() {
     let (mut pixels, w, h) = canvas();
     let bubbles = [bubble(Key::Char('a'), 20, 24)];
     let s = style();
-    let world = chrome(MenuState::Closed, console_home(w, s.size));
+    let world = chrome(console_home(w, s.size));
     render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &world, &s);
     // The scan reads the bubble's own box alone (the console sits in
     // its reserved corner, the halo rides outside the box — neither
@@ -2276,7 +2276,7 @@ fn a_pressed_bubble_lifts_its_ink_and_the_release_lands_home() {
     // The pressed frame at the aurora's crest (wave = 1 at 450 ms):
     // the ink rides up, the paint box with it.
     let (mut pressed_pixels, w, h) = canvas();
-    let mut pressed_chrome = chrome(MenuState::Closed, console_home(w, s.size));
+    let mut pressed_chrome = chrome(console_home(w, s.size));
     pressed_chrome.motion = crate::settings::AdcMotion::AuroraLift;
     pressed_chrome.motion_ms = 450;
     render_scene(
@@ -2332,7 +2332,7 @@ fn the_two_cybergym_14_motions_paint_genuinely_distinct_canvases() {
         for px in pixels.iter_mut() {
             *px = 0;
         }
-        let mut pressed_chrome = chrome(MenuState::Closed, console_home(w, s.size));
+        let mut pressed_chrome = chrome(console_home(w, s.size));
         pressed_chrome.motion = motion;
         pressed_chrome.motion_ms = 450;
         render_scene(
@@ -2392,7 +2392,7 @@ fn the_shimmer_paints_two_rings_and_the_liquid_paints_a_real_pool() {
     for px in shimmer_px.iter_mut() {
         *px = 0;
     }
-    let mut shimmer_chrome = chrome(MenuState::Closed, console_home(w, s.size));
+    let mut shimmer_chrome = chrome(console_home(w, s.size));
     shimmer_chrome.motion = AdcMotion::HaloShimmer;
     shimmer_chrome.motion_ms = 550; // the mid-breath: both rings stand
     render_scene(
@@ -2421,7 +2421,7 @@ fn the_shimmer_paints_two_rings_and_the_liquid_paints_a_real_pool() {
     for px in liquid_px.iter_mut() {
         *px = 0;
     }
-    let mut liquid_chrome = chrome(MenuState::Closed, console_home(w2, s.size));
+    let mut liquid_chrome = chrome(console_home(w2, s.size));
     liquid_chrome.motion = AdcMotion::LiquidSink;
     liquid_chrome.motion_ms = 0; // the ink is home, the pool at its thickest
     render_scene(

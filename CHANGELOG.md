@@ -2794,6 +2794,54 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-depth-cleanup-2 (2026-12-26) — the dead code cut, the owner's word done
+
+The owner approved the residuals ("eliminate totally, whatever the
+story"): every dead item the first pass reported is now cut, not
+reported, plus a fresh sweep so nothing else hides. The
+`EditScope::Keys` scope is gone whole — the never-assigned variant,
+the scene's attach-degrade branch that read it, the player's KEYS
+hint arm, the rebind matcher's `Keys | Full` (now `== Full`), the
+getter, the mirror field and the setter that only the branch fed
+(the session's own field carries the live scope) — and the test
+name that said KEYS while riding the FULL facts now says FULL. The
+uncalled `next_from_list` is gone. The cycle helpers
+`AdcStyle::next` and `AdcEngine::next` are gone; the style test
+pins the `ALL` store's order and each spelling's round-trip, the
+engine test pins the spin budgets alone. The proof fixture rides
+the CURRENT lane: `plant_settings` takes the caller's bubble half,
+appends the battery's `[zxq]` pins, and seals the whole file under
+`hash-sha256` — no legacy `zen.toml`, no migration on the first
+load; the retired `mode = "tap"` line left `PROOF_CONFIG` with it.
+The fresh sweep (the module-level dead-code allows stripped
+locally) surfaced more dead-anywhere items, all cut: `Press::None`,
+`SettingsError`'s `NoHome`, `to_hex128`, the output bold trio
+`ok_bold` / `error_bold` / `warn_bold` (the doctor rides its own
+local spans over the OPEN constants), the injector's `axes()`,
+`Key`'s `is_arrow` / `arrow` / `as_char`, the `Chrome` menu field
+(written, never read — the window replaced the menu; the three
+constructors and the paint tests' 32 call sites follow), the
+`Scene::skip_birth` wrapper, and the dead `plant_settings` imports
+in `pr_click.py` and `pr_window.py`. Two sweep findings were
+RESTORED, not cut: `Scene::bubble_count` and `Scene::set_hidden`
+are the overlay spike's own consumers — the allow law's exact
+case. Eleven residuals stand, each with its consumer named (the
+tests, the spike, the kani proofs, the settings test seam, and the
+`wl_shm` lifetime anchor the dead-code lint cannot see). Verified
+by: `cargo fmt --check` clean, `cargo clippy --all-targets` clean,
+`cargo test --locked` 404 passed / 0 failed / 3 ignored — the
+first pass's baseline, unchanged; `py_compile` on the four proof
+scripts; the allow-stripped sweep read back warning by warning,
+every survivor's seat named. The proof battery did not run in the
+sandbox (no compositor, no uinput); the fixture now proves the
+current seal, and CI's Proof lane is its verdict. Docs and comments
+moved with the cuts — the separation-law comments state where each
+gate now lives.
+
+- **The audit doc.** `docs/audit-night-depth-cleanup.md` gains the
+  second pass: what was cut, what was restored, what stands and
+  why each survivor earns its seat.
+
 ### night-depth-cleanup (2026-12-26) — the set-master window documented whole, the stale word chased out
 
 The owner's ask: verify that what stands works or name it a

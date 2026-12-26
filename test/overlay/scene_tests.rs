@@ -912,7 +912,7 @@ fn the_console_paints_the_q_face() {
         &[],
         None,
         None,
-        &chrome(MenuState::Closed, console_home(w, s.size)),
+        &chrome(console_home(w, s.size)),
         &s,
     );
     let full = premultiplied(LETTER_INK, s.opacity);
@@ -1315,15 +1315,13 @@ fn the_next_free_key_walks_the_key_domain() {
 fn the_adc_engine_spin_profiles_answer_their_budgets() {
     // oxyzenQ-77ADC (night-masterzen-2): the three named profiles and
     // their spin budgets — adaptive the shipped 200 µs law, the
-    // low-latency posture 600, the balance posture 120. The cycle
-    // law rides the same declaration order the sheet paints.
+    // low-latency posture 600, the balance posture 120. The row is
+    // three pills, one per profile; nothing cycles them
+    // (night-depth-cleanup cut the unused cycle).
     use crate::settings::AdcEngine;
     assert_eq!(AdcEngine::Adaptive.spin_us(), 200);
     assert_eq!(AdcEngine::LowLatency.spin_us(), 600);
     assert_eq!(AdcEngine::Balance.spin_us(), 120);
-    assert_eq!(AdcEngine::Adaptive.next(), AdcEngine::LowLatency);
-    assert_eq!(AdcEngine::LowLatency.next(), AdcEngine::Balance);
-    assert_eq!(AdcEngine::Balance.next(), AdcEngine::Adaptive);
     // The live knob: the default is the adaptive law (the battery's
     // pin), and the set lane changes it. The whole window holds the
     // test-wide guard (night-cybergym-2): the engine instruments in
@@ -1336,20 +1334,27 @@ fn the_adc_engine_spin_profiles_answer_their_budgets() {
 }
 
 #[test]
-fn the_style_cycle_walks_all_seven() {
+fn the_style_store_pins_the_seven_in_order() {
+    // The style row is seven pills, one per shape — the pills paint
+    // from the ALL store, so the declaration order is a law of its
+    // own, and each spelling round-trips through the parser.
+    // (night-depth-cleanup: the cycle helper is gone — no row of
+    // the window cycles, the pills are one per shape.)
     use crate::settings::AdcStyle;
-    let mut shape = AdcStyle::Hexagon;
-    for want in [
-        AdcStyle::Circle,
-        AdcStyle::Rounded,
-        AdcStyle::Octagon,
-        AdcStyle::Cut,
-        AdcStyle::Orion,
-        AdcStyle::Box,
-        AdcStyle::Hexagon,
-    ] {
-        shape = shape.next();
-        assert_eq!(shape, want, "the style cycle walks the seven in order");
+    assert_eq!(
+        AdcStyle::ALL,
+        [
+            AdcStyle::Hexagon,
+            AdcStyle::Circle,
+            AdcStyle::Rounded,
+            AdcStyle::Octagon,
+            AdcStyle::Cut,
+            AdcStyle::Orion,
+            AdcStyle::Box,
+        ]
+    );
+    for shape in AdcStyle::ALL {
+        assert_eq!(AdcStyle::parse(shape.as_str()), Ok(shape));
     }
 }
 

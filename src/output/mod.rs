@@ -243,40 +243,6 @@ pub fn field(label: &str, value: &str) -> String {
     format!("  {:<11} {}", label, value)
 }
 
-/// A verdict TOKEN in status green, bold (night-cybergym-13, the
-/// sibling's ok_bold shape): the doctor's YES / SUPPORTED /
-/// FULL-LIFE class. Tokens, never whole lines — the fact row's
-/// label and prose stay default, exactly the way the sibling
-/// tiers its categorical rows. Plain text when stdout cannot
-/// carry color.
-pub fn ok_bold(text: &str) -> String {
-    if !stdout_color_enabled() {
-        return text.to_string();
-    }
-    format!("{OK_BOLD_OPEN}{text}{RESET}")
-}
-
-/// A verdict TOKEN in error red, bold (night-cybergym-13, the
-/// sibling's error_bold shape): the doctor's NO / NOT SUPPORTED
-/// class. Plain text under a pipe or `NO_COLOR`.
-pub fn error_bold(text: &str) -> String {
-    if !stdout_color_enabled() {
-        return text.to_string();
-    }
-    format!("{ERROR_BOLD_OPEN}{text}{RESET}")
-}
-
-/// A verdict TOKEN in warning yellow, bold (night-cybergym-13, the
-/// sibling's warn_bold shape): the doctor's caution class (Root's
-/// NO, the Warnings header and bullets). Plain text under a pipe
-/// or `NO_COLOR`.
-pub fn warn_bold(text: &str) -> String {
-    if !stdout_color_enabled() {
-        return text.to_string();
-    }
-    format!("{WARN_BOLD_OPEN}{text}{RESET}")
-}
-
 /// Broken-pipe-safe stdout write + newline: a failed write is dropped,
 /// never a panic (the zelynic `println_safe` semantic — `zenictra -V |
 /// head -1` must not kill the process with SIGPIPE-by-panic).

@@ -1037,7 +1037,7 @@ enum KeyLane {
 ///   feeds the buffer; the up half of an UNHELD stroke is
 ///   silence — a typed stroke is one press);
 /// - play mode injects; the edit mode's FLOAT scope is total
-///   keyboard silence; its KEYS scope rides the rebind lane on
+///   keyboard silence; its FULL scope rides the rebind lane on
 ///   the down half.
 fn lane_for(
     edit_input_armed: bool,
@@ -1162,12 +1162,12 @@ fn toggle_edit(
     if session.edit_mode {
         // The door's own ask (night-cybergym-4, the separation
         // law): the window's row named the scope when it queued the
-        // toggle — setup-float-position walks the FLOAT door,
-        // edit-bubble-keys the KEYS door; the desktop gesture's
-        // default is Float. The scene's lane gates read the same
-        // answer (one law, two consumers).
+        // toggle — setup-float-position walks the FLOAT door, the
+        // desktop cadence's three right-presses the FULL door; the
+        // default is Float. The session carries the live answer the
+        // lane gates read (the scene's mirror retired
+        // night-depth-cleanup with the KEYS scope's last reader).
         session.edit_scope = session.scene.take_edit_scope_next();
-        session.scene.set_edit_scope(session.edit_scope);
         // The grab law, announced where the session already speaks —
         // the hint names the door the owner actually walked through
         // (the two powers never share a hint: the separation the
@@ -1187,16 +1187,8 @@ fn toggle_edit(
                  the release ALWAYS settles, the carry never outlives the button), and \
                  the set-master console is draggable chrome (click it for the options, \
                  hold and move it to park it anywhere — the menu follows). The keyboard \
-                 is silent in this mode — keys never rebind here (the edit-bubble-keys \
-                 door owns that power)"
-            ),
-            crate::overlay::scene::EditScope::Keys => println!(
-                "zenictra: set-master (bubble keys) — press a bubble to select it (green \
-                 ring), press a free key to rebind the selected bubble, press an ARROW \
-                 key to make it that arrow's button (the icon and the function both \
-                 real), press a free key with nothing selected to add a bubble (up to \
-                 50 — a..z, 0..9, the no-shift symbols, the arrows). The bubbles do \
-                 not drag in this mode — setup-float-position owns that power"
+                 is silent in this mode — keys never rebind here (the window's \
+                 edit-key rows own that power)"
             ),
             crate::overlay::scene::EditScope::Full => println!(
                 "zenictra: set-master — press a bubble to select it (green ring), press \
@@ -1298,17 +1290,14 @@ fn handle_key_event(
     // the rebind lanes in either mode).
     let edit_armed = session.scene.edit_input_armed();
     // The separation law (night-cybergym-4): the rebind lane rides
-    // the Keys and Full scopes — the Float door (the positioning
-    // mode) keeps the keyboard silent, so a game key pressed
-    // mid-positioning never rewrites a bubble. Pure fact into the
-    // pure classifier. The held-touch fact (night-cybergym-8):
-    // this key's down half already injected — its up half must
-    // lift, whatever lane owns the keyboard now.
-    let rebind_armed = session.edit_mode
-        && matches!(
-            session.edit_scope,
-            crate::overlay::scene::EditScope::Keys | crate::overlay::scene::EditScope::Full
-        );
+    // the FULL scope — the Float door (the positioning mode) keeps
+    // the keyboard silent, so a game key pressed mid-positioning
+    // never rewrites a bubble. Pure fact into the pure classifier.
+    // The held-touch fact (night-cybergym-8): this key's down half
+    // already injected — its up half must lift, whatever lane owns
+    // the keyboard now.
+    let rebind_armed =
+        session.edit_mode && session.edit_scope == crate::overlay::scene::EditScope::Full;
     let held_touch =
         key.is_some_and(|k| session.held.contains(&k) || session.held_arrows.contains_key(&k));
     match lane_for(

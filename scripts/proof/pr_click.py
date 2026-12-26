@@ -107,7 +107,7 @@ from pr_inject import (  # noqa: E402
     UinputKeyboard,
 )
 from pr_report import Ledger, Step  # noqa: E402
-from pr_tap import _run, _run_as_user, safe_workdir, plant_settings  # noqa: E402
+from pr_tap import _run, _run_as_user, safe_workdir  # noqa: E402
 from pr_window import (  # noqa: E402
     _env_user,
     _wait_display,

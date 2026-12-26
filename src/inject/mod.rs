@@ -530,12 +530,6 @@ impl Injector {
         write_setup(&self.fd, &setup).map_err(|e| InjectError::Setup(e.to_string()))
     }
 
-    /// The axis range the device was created with (the session's
-    /// output size minus one on each axis).
-    pub fn axes(&self) -> (i32, i32) {
-        (self.max_x, self.max_y)
-    }
-
     /// Check a coordinate against the axes — the one guard every
     /// public entry point rides.
     fn check(&self, x: i32, y: i32) -> Result<(), InjectError> {

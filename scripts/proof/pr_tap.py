@@ -293,24 +293,26 @@ def safe_workdir(prefix: str, for_user: str | None = None) -> str:
     return tempfile.mkdtemp(prefix=prefix, dir=base)
 
 
-def plant_settings(config_dir: str, style: str = "circle") -> None:
-    """Plant the battery's own settings fixture in the LEGACY shape
-    (night-masterzen-2): the retired `zen.toml` name under a bare
-    `hash` line, sealed with SHA-512 — a shape the product still
-    verifies on read and migrates on the first load. The fixtures'
-    pixel rows were calibrated on the CIRCLE silhouette, so the
-    battery pins its style explicitly the way it pins bubble
-    coordinates - the shape engine's default (hexagon) stays the
-    product's law, proven by the unit pins; the battery's fixture
-    chooses the shape its own pixels were calibrated against. The
-    current seal (`hash-sha256`, SHA-256) is the unit suite's to
-    prove; this fixture rides the legacy read lane, and that is a
-    residual to retire, named in the night-depth-cleanup record."""
+def plant_settings(config_dir: str, bubble_config: str, style: str = "circle") -> None:
+    """Plant the battery's own settings: the caller's bubble half
+    (its curated [global] chrome and [[bubbles]] rows) sealed
+    together with the battery's pinned [zxq] block under the CURRENT
+    seal (night-depth-cleanup, the legacy fixture retired): the file
+    is the unified zenictra.toml, and the seal is `hash-sha256` —
+    SHA-256 over every byte above the seal line, the exact lane the
+    product verifies on every read. No legacy fixture, no migration:
+    the first load IS the unified lane. The fixtures' pixel rows
+    were calibrated on the CIRCLE silhouette, so the battery pins
+    its style explicitly the way it pins bubble coordinates - the
+    shape engine's default (hexagon) stays the product's law,
+    proven by the unit pins; the battery's fixture chooses the
+    shape its own pixels were calibrated against."""
     import hashlib
     planted = os.path.join(config_dir, "zenictra")
     os.makedirs(planted, exist_ok=True)
-    body = (
-        "# the battery's own fixture settings\n"
+    bubble_half = bubble_config.rstrip("\n") + "\n"
+    zxq = (
+        "\n"
         "[zxq]\n"
         f'style = "{style}"\n'
         "size_px = 48\n"
@@ -318,9 +320,10 @@ def plant_settings(config_dir: str, style: str = "circle") -> None:
         'engine = "adaptive"\n'
         'color = "#a855f7"\n'
     )
-    digest = hashlib.sha512(body.encode()).hexdigest()
-    text = body + f'hash = "{digest}"\n'
-    path = os.path.join(planted, "zen.toml")
+    body = bubble_half + zxq
+    digest = hashlib.sha256(body.encode()).hexdigest()
+    text = body + f'hash-sha256 = "{digest}"\n'
+    path = os.path.join(planted, "zenictra.toml")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(text)
     os.chmod(path, 0o600)

@@ -75,13 +75,13 @@ fn this_process_is_alive_and_pid_zero_is_not() {
 // crossfire laws cannot regress.
 
 #[test]
-fn the_keys_scope_letters_ride_the_rebind_lane() {
-    // While editing in the KEYS scope (the edit-bubble-keys door,
-    // night-cybergym-4's separation law), a letter's down half is
-    // the rebind lane (the owner's law: press `b` while a bubble
-    // is selected and that bubble becomes `b`); the up half and
-    // autorepeat stay silent — no injection, no held mutation, no
-    // phantom release.
+fn the_full_scope_letters_ride_the_rebind_lane() {
+    // While editing in the FULL scope (the desktop cadence's dual
+    // door, night-cybergym-4's separation law), a letter's down
+    // half is the rebind lane (the owner's law: press `b` while a
+    // bubble is selected and that bubble becomes `b`); the up half
+    // and autorepeat stay silent — no injection, no held mutation,
+    // no phantom release.
     assert_eq!(lane_for(false, true, true, true, 1, false), KeyLane::Rebind);
     assert_eq!(lane_for(false, true, true, true, 0, false), KeyLane::Silent);
     assert_eq!(

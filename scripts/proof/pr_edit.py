@@ -122,7 +122,6 @@ size_px = 48
 key = "q"
 x = 300
 y = 220
-mode = "tap"
 """
 
 # The bubble's box (48 px at (300, 220)) with headroom for the ring.
@@ -366,17 +365,14 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
     shots = os.path.join(workdir, "shots")
     os.mkdir(runtime_dir)
     os.mkdir(shots)
-    os.makedirs(os.path.join(config_dir, "zenictra"))
-    # The fixture's own settings: the pixel rows were calibrated on
-    # the circle silhouette (the shape engine's unit pins carry the
-    # five shapes; the battery pins its fixture's shape).
-    plant_settings(config_dir)
+    # The fixture's own estate, planted sealed under the CURRENT
+    # lane (night-depth-cleanup: no legacy fixture, no migration —
+    # the first load is the unified read): the bubble half is
+    # PROOF_CONFIG, the settings half the battery's pins (the pixel
+    # rows were calibrated on the circle silhouette; the battery
+    # pins its fixture's shape).
+    plant_settings(config_dir, PROOF_CONFIG)
     config_path = os.path.join(config_dir, "zenictra", "zenictra.toml")
-    with open(config_path, "w") as fh:
-        fh.write(PROOF_CONFIG)
-    # night-masterzen-4: the product now refuses a group/world-
-    # writable config — the battery obeys its own law.
-    os.chmod(config_path, 0o600)
     subprocess.run(["chown", "-R", handover_user, workdir], check=True, timeout=15)
     os.chmod(runtime_dir, 0o700)
 

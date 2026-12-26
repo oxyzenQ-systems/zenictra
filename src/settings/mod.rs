@@ -366,22 +366,7 @@ impl AdcStyle {
         }
     }
 
-    /// The next shape in the cycle. No row of the window rides it —
-    /// the style row is seven pills, one per shape; only the scene
-    /// tests ride the cycle.
-    pub fn next(self) -> Self {
-        match self {
-            AdcStyle::Hexagon => AdcStyle::Circle,
-            AdcStyle::Circle => AdcStyle::Rounded,
-            AdcStyle::Rounded => AdcStyle::Octagon,
-            AdcStyle::Octagon => AdcStyle::Cut,
-            AdcStyle::Cut => AdcStyle::Orion,
-            AdcStyle::Orion => AdcStyle::Box,
-            AdcStyle::Box => AdcStyle::Hexagon,
-        }
-    }
-
-    /// Every style, declaration order (the cycle's law).
+    /// Every style, declaration order (the window's pill-row law).
     pub const ALL: [AdcStyle; 7] = [
         AdcStyle::Hexagon,
         AdcStyle::Circle,
@@ -605,17 +590,6 @@ impl AdcEngine {
         }
     }
 
-    /// The next profile in the cycle. No row of the window rides it —
-    /// the engine row is three pills, one per profile; only the
-    /// scene tests pin the cycle.
-    pub fn next(self) -> Self {
-        match self {
-            AdcEngine::Adaptive => AdcEngine::LowLatency,
-            AdcEngine::LowLatency => AdcEngine::Balance,
-            AdcEngine::Balance => AdcEngine::Adaptive,
-        }
-    }
-
     /// The busy-spin tail, microseconds (the profile's whole knob).
     pub fn spin_us(self) -> u64 {
         match self {
@@ -803,8 +777,6 @@ impl Default for Settings {
 /// Every classified failure of the oxyzenQ-77ADC lane.
 #[derive(Debug)]
 pub enum SettingsError {
-    /// No home directory is knowable.
-    NoHome,
     /// The settings path was refused by the path law (relative XDG,
     /// a danger-lane redirect) — the message names the law.
     Path(String),
@@ -823,11 +795,6 @@ pub enum SettingsError {
 impl fmt::Display for SettingsError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            SettingsError::NoHome => write!(
-                f,
-                "no home directory is knowable (HOME unset) — the settings path \
-                 cannot be built"
-            ),
             SettingsError::Path(detail) => write!(f, "{detail}"),
             SettingsError::Read { path, detail } => {
                 write!(f, "cannot read {}: {detail}", path.display())
@@ -1792,15 +1759,6 @@ fn hex128(text: &str) -> Option<[u8; 64]> {
         *byte = (hi << 4) | lo;
     }
     Some(out)
-}
-
-/// 64 bytes into 128 lowercase hex chars.
-fn to_hex128(bytes: &[u8; 64]) -> String {
-    let mut out = String::with_capacity(128);
-    for b in bytes {
-        out.push_str(&format!("{b:02x}"));
-    }
-    out
 }
 
 /// 64 lowercase hex chars into 32 bytes (the sha256 seal's own

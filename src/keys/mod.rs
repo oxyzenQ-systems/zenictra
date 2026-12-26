@@ -136,27 +136,6 @@ impl Key {
         }
     }
 
-    /// True for the four arrow keys.
-    pub const fn is_arrow(self) -> bool {
-        matches!(self, Key::Arrow(_))
-    }
-
-    /// The arrow, for an arrow key.
-    pub const fn arrow(self) -> Option<Arrow> {
-        match self {
-            Key::Arrow(arrow) => Some(arrow),
-            Key::Char(_) => None,
-        }
-    }
-
-    /// The character, for a character key.
-    pub const fn as_char(self) -> Option<char> {
-        match self {
-            Key::Char(c) => Some(c),
-            Key::Arrow(_) => None,
-        }
-    }
-
     /// The kernel's key code — the evdev ABI the ring record and the
     /// injector share.
     pub const fn keycode(self) -> u32 {
