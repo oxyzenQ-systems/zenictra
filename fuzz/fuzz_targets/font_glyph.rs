@@ -24,9 +24,12 @@
 
 #![no_main]
 
-// The include law pulls the whole file; the allow rides the HARNESS
-// module (never the shipped source).
-#[allow(dead_code)]
+// The include law pulls the whole file; the allows ride the HARNESS
+// module (never the shipped source). dead_code covers the surfaces
+// the scene alone consumes; unused_imports covers the re-exports the
+// same way (the arrow vocabulary rides beside the tables for the
+// scene's sake - the standalone harness build reads it as unused).
+#[allow(dead_code, unused_imports)]
 #[path = "../../src/overlay/font.rs"]
 mod font;
 

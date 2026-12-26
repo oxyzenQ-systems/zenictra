@@ -30,10 +30,14 @@
 #![no_main]
 
 // The include law pulls the whole files; the allows ride the HARNESS
-// modules (never the shipped sources). The font rides beside the keys
-// table because the renderability law spans both: the key the table
-// admits must have a glyph the renderer can draw.
-#[allow(dead_code)]
+// modules (never the shipped sources). dead_code covers the surfaces
+// the scene alone consumes; unused_imports covers the font's
+// re-exports the same way (the arrow vocabulary rides beside the
+// tables for the scene's sake - the standalone harness build reads
+// it as unused). The font rides beside the keys table because the
+// renderability law spans both: the key the table admits must have a
+// glyph the renderer can draw.
+#[allow(dead_code, unused_imports)]
 #[path = "../../src/overlay/font.rs"]
 mod font;
 #[allow(dead_code)]
