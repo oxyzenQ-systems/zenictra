@@ -310,16 +310,16 @@ pub(super) fn paint_window(
     }
     // The viewport's floor line (night-cybergym-9, the owner's ask:
     // "and below it, above the close button, because the last gap
-    // boundary is there"): the content sub-box's LAST boundary
-    // — a smooth 4 px bar spanning the content's width, pinned at
-    // the band's top (night-cybergym-10: the band is the footer
-    // gap's own 10 px — [`SHEET_FOOTER_GAP`], no longer the content
-    // seams' 5 px, so clean air stands between the bar's bottom
-    // edge and the close row's top instead of ONE pixel). The frame
-    // furniture law: the border's own grey, solid, painted after
-    // the content (it never moves with the scroll) and outside the
-    // viewport's clip (the content ends AT the floor, the bar rides
-    // the band below it — nothing overlaps, whatever the scroll).
+    // boundary is there"): the content sub-box's LAST boundary — a
+    // smooth 4 px bar spanning the content's width. Since
+    // night-caffeine-2 the bar rides [`SHEET_RULE_MARGIN`] into the
+    // footer gap's band (night-cybergym-10's own law, widened to
+    // 14): a row scrolled to the very floor is cut 3 px above the
+    // bar — the bar and the row beneath it never read as one
+    // collision — and clean air stands between the bar's bottom
+    // edge and the close row's top. The frame furniture law: the
+    // border's own grey, solid, painted after the content (it
+    // never moves with the scroll) and outside the viewport's clip.
     {
         let (bx, _by, bw, _bh) = panel;
         let bar_h = 4;
@@ -330,7 +330,12 @@ pub(super) fn paint_window(
             pixels,
             width,
             height,
-            (bx + SHEET_PAD, viewport_bottom, bw - 2 * SHEET_PAD, bar_h),
+            (
+                bx + SHEET_PAD,
+                viewport_bottom + SHEET_RULE_MARGIN,
+                bw - 2 * SHEET_PAD,
+                bar_h,
+            ),
             "",
             1,
             style.opacity,

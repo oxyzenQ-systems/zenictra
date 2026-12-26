@@ -127,7 +127,7 @@ pub fn window_surface(
     // The viewport's own band is [`window_viewport`]'s law — the
     // paint and the hit-test both read it from the panel rect (one
     // geometry law, two consumers), never from a local here.
-    let viewport_top = y + SHEET_PAD + header_h + SHEET_GAP;
+    let viewport_top = y + SHEET_PAD + header_h + SHEET_GAP + SHEET_RULE_MARGIN;
 
     // The placement pass: the grip records its strip rect (the drag
     // handle's hit zone), the labels record their plain-text rects
@@ -141,6 +141,14 @@ pub fn window_surface(
     let mut labels: Vec<WindowLabel> = Vec::new();
     let mut grip = (0, 0, 0, 0);
     let mut cy = y + SHEET_PAD;
+    // The rule lines' breathing (night-caffeine-2): a content rule
+    // carries SHEET_RULE_MARGIN of extra air on each side — the
+    // sub-box boundaries never read as colliding with the rows they
+    // bound. The header's own rule rides the margin inside
+    // viewport_top instead (the frame's law), and the footer's
+    // floor rides it inside SHEET_FOOTER_GAP — the resets below
+    // clear the carry so no margin lands twice.
+    let mut after_rule = false;
     for (index, line) in lines.iter().enumerate() {
         if index == header_len && index < footer_start {
             // The content's own start: the viewport's top, the scroll
@@ -148,12 +156,19 @@ pub fn window_surface(
             // true rects — the paint clips, the hit-test honors the
             // viewport, nothing hidden ever fires).
             cy = viewport_top - scroll.max(0);
+            after_rule = false;
         }
         if index == footer_start {
             // The footer's pin: the frame's bottom whatever the
             // scroll — close and turn-off are always on screen.
             cy = y + panel_h - SHEET_PAD - footer_h;
+            after_rule = false;
         }
+        let is_rule = matches!(line, Line::Rule);
+        if is_rule || after_rule {
+            cy += SHEET_RULE_MARGIN;
+        }
+        after_rule = is_rule;
         match line {
             Line::Grip => {
                 // The whole first row, content-wide: the handle.
@@ -229,7 +244,7 @@ pub fn window_viewport(panel: (i32, i32, i32, i32)) -> (i32, i32) {
     let header_h = (SHEET_HEADER_ROWS * SHEET_ROW_H) + ((SHEET_HEADER_ROWS - 1) * SHEET_GAP);
     let footer_h = (SHEET_FOOTER_ROWS * SHEET_ROW_H) + ((SHEET_FOOTER_ROWS - 1) * SHEET_GAP);
     (
-        y + SHEET_PAD + header_h + SHEET_GAP,
+        y + SHEET_PAD + header_h + SHEET_GAP + SHEET_RULE_MARGIN,
         // night-cybergym-10: the floor side rides its own gap — the
         // band between the viewport's floor (the night-cybergym-9
         // border line's home) and the footer's top is the footer

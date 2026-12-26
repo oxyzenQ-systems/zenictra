@@ -228,7 +228,9 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
             .flat_map(|py| (interior.0..interior.2).map(move |px| (py, px)))
             .all(|(py, px)| {
                 let pixel = pixels[(py * w + px) as usize];
-                let in_bar = (viewport_bottom..viewport_bottom + 4).contains(&py)
+                let in_bar = (viewport_bottom + SHEET_RULE_MARGIN
+                    ..viewport_bottom + SHEET_RULE_MARGIN + 4)
+                    .contains(&py)
                     && (bar_x0..bar_x1).contains(&px);
                 pixel == scrim || (in_bar && pixel == grey)
             })
@@ -243,13 +245,15 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
     );
     // The floor line paints, and spans the content's width (a
     // sample deep inside the bar and a sample outside its ends).
+    // night-caffeine-2: the bar rides SHEET_RULE_MARGIN into the
+    // band — a scrolled row is cut 3 px above it, never touching.
     assert_eq!(
-        pixels0[((viewport_bottom + 2) * w + (bar_x0 + 8)) as usize],
+        pixels0[((viewport_bottom + SHEET_RULE_MARGIN + 2) * w + (bar_x0 + 8)) as usize],
         grey,
         "the floor line's bar inks at the band's center"
     );
     assert_eq!(
-        pixels0[((viewport_bottom + 2) * w + (px + SHEET_PAD - 3)) as usize],
+        pixels0[((viewport_bottom + SHEET_RULE_MARGIN + 2) * w + (px + SHEET_PAD - 3)) as usize],
         scrim,
         "the floor line ends before the left pad's edge"
     );

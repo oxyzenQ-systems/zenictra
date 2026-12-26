@@ -210,11 +210,11 @@ WINDOW_REGION = (363, 95, 917, 625)
 # night-cybergym-7, the total redesign moved both rows (the MAIN
 # title and the dash rules added two rows above the save, two more
 # above the float door); night-caffeine-2 retired the copyright row
-# (the header one row shorter, both centers rose 31 px) — the unit
-# pin (the edit battery row centers test) and these pixels moved
-# together.
-WINDOW_SETUP_ROW_CENTER = (500, 335)
-WINDOW_SAVE_ROW_CENTER = (440, 273)
+# and added the rule-margin law (the header one row shorter, 3 px of
+# breathing around every content rule) — the unit pin (the edit
+# battery row centers test) and these pixels moved together.
+WINDOW_SETUP_ROW_CENTER = (500, 350)
+WINDOW_SAVE_ROW_CENTER = (440, 282)
 # The settle lane's two honest verdicts (night-kafein-1, the diff
 # law): a settle that moved bytes prints SAVED, a settle over an
 # unchanged estate prints UNCHANGED and writes nothing — both prove

@@ -170,7 +170,7 @@ pub use sheet::{
     CONSOLE_MARGIN_PX, KbdFormView, MenuState, SHEET_CONTENT_FLOOR_W, SHEET_FOOTER_CELLS,
     SHEET_FOOTER_GAP, SHEET_FOOTER_LABELS, SHEET_FOOTER_ROWS, SHEET_GAP, SHEET_HEADER_ROWS,
     SHEET_PAD, SHEET_PANEL_FLOOR_H, SHEET_PANEL_MAX_H, SHEET_PANEL_MIN_H, SHEET_ROW_H,
-    SHEET_SWATCH_W, SheetAction, SheetCell, WindowView,
+    SHEET_RULE_MARGIN, SHEET_SWATCH_W, SheetAction, SheetCell, WindowView,
 };
 use state::{SceneState, ShmMapping};
 #[cfg(test)]

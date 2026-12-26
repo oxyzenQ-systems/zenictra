@@ -400,23 +400,33 @@ pub const SHEET_FOOTER_ROWS: i32 = 4;
 /// count against the window's own build).
 pub const SHEET_FOOTER_CELLS: usize = 2;
 /// The footer's LABEL count (night-cybergym-7, narrowed by
-/// night-cybergym-10): the version row alone — the last label of
-/// the surface's vec, pinned chrome beside the footer cells (the
-/// dash rule label retired with its row).
+/// night-cybergym-10, widened by night-caffeine-2): the version
+/// row and the author's row — the LAST TWO labels of the surface's
+/// vec, pinned chrome beside the footer cells (the dash rule label
+/// retired with its row).
 pub const SHEET_FOOTER_LABELS: usize = 2;
+/// The rule lines' own breathing margin, px (night-caffeine-2, the
+/// owner's ask: "gap gap antara border line itu sempit ... gue mau
+/// ada gap seperti margin 2.5px gitu biar nggak terlalu berdekatan
+/// kek collision"): every rule line carries this much EXTRA air on
+/// each side — above and below in the content's flow, between the
+/// header's rule and the content, and between the scrolled rows
+/// and the viewport's floor bar. The owner asked for 2.5; the
+/// device grid is integer, so the law rounds UP to 3 (never down
+/// — a breathing law that under-delivers is a collision with a
+/// nicer name).
+pub const SHEET_RULE_MARGIN: i32 = 3;
 /// The band between the viewport's floor and the footer's top, px
 /// (night-cybergym-10, the owner's ask: "leave a gap above the
-/// close button so it never collides with the border line").
-/// floor line (the smooth 4 px border bar) rides the band's TOP;
-/// the rest is clean air — the close button never touches the
-/// border line. Wider than the content's own [`SHEET_GAP`] seams:
-/// the old 5 px seam left a single pixel between the bar's bottom
-/// edge and the close row's top, the eye read the pair as one
-/// collision. One geometry law, two consumers: the paint reads the
-/// viewport's floor from [`window_viewport`], the footer pins from
-/// the frame's bottom — the gap is the space the law keeps
-/// between them.
-pub const SHEET_FOOTER_GAP: i32 = 10;
+/// close button so it never collides with the border line";
+/// widened by night-caffeine-2's rule-margin law). The floor line
+/// (the smooth 4 px border bar) rides [`SHEET_RULE_MARGIN`] into
+/// the band — a row scrolled to the floor never touches the bar —
+/// and the rest is clean air above the close button. One geometry
+/// law, two consumers: the paint reads the viewport's floor from
+/// [`window_viewport`], the footer pins from the frame's bottom —
+/// the gap is the space the law keeps between them.
+pub const SHEET_FOOTER_GAP: i32 = 14;
 
 /// A strip action cell (ok / del / exit), px wide.
 pub const MENU_PILL_W: i32 = 96;

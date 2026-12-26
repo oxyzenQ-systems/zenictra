@@ -191,13 +191,14 @@ fn the_edit_battery_row_centers_hit_their_cells() {
     // night-cybergym-7, the total redesign moved both rows again
     // (the MAIN title and the dash rules added two rows above the
     // save, two more above the float door). night-caffeine-2
-    // retired the copyright row (the header one row shorter): both
-    // centers rose 31 px — save-setup at 273, the float door at
-    // 335 — both still INSIDE the viewport at scroll zero, the
-    // battery never scrolls.
+    // retired the copyright row (the header one row shorter) and
+    // the rule-margin law added 3 px around each content rule: the
+    // pair settled at save-setup 282, the float door 350 — both
+    // still INSIDE the viewport at scroll zero, the battery never
+    // scrolls.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1280, 720);
-    for (x, y, word) in [(500, 335, "setup-float-position"), (440, 273, "save-setup")] {
+    for (x, y, word) in [(500, 350, "setup-float-position"), (440, 282, "save-setup")] {
         let hit = cells.iter().find(|c| {
             let (cx, cy, cw, ch) = c.rect;
             x >= cx && x < cx + cw && y >= cy && y < cy + ch
@@ -263,10 +264,13 @@ fn the_frame_viewport_pins_between_the_header_and_the_footer() {
     let (viewport_top, viewport_bottom) = window_viewport(panel);
     let header_h = (SHEET_HEADER_ROWS * SHEET_ROW_H) + ((SHEET_HEADER_ROWS - 1) * SHEET_GAP);
     let footer_h = (SHEET_FOOTER_ROWS * SHEET_ROW_H) + ((SHEET_FOOTER_ROWS - 1) * SHEET_GAP);
+    // night-caffeine-2: the header's rule carries its breathing
+    // margin into the viewport's top (the content never rides the
+    // boundary bar).
     assert_eq!(
         viewport_top,
-        y + SHEET_PAD + header_h + SHEET_GAP,
-        "the viewport opens under the header"
+        y + SHEET_PAD + header_h + SHEET_GAP + SHEET_RULE_MARGIN,
+        "the viewport opens under the header, past the rule's margin"
     );
     assert_eq!(
         viewport_bottom,
@@ -286,7 +290,7 @@ fn the_frame_viewport_pins_between_the_header_and_the_footer() {
             "the footer's own gap exceeds the content seams"
         );
         assert!(
-            SHEET_FOOTER_GAP - 4 > 0,
+            SHEET_FOOTER_GAP - SHEET_RULE_MARGIN - 4 > 0,
             "air stands between the floor bar's bottom edge and the close row"
         );
     }
