@@ -119,14 +119,21 @@ fn the_window_centers_on_the_canvas() {
     assert!(words.contains(&"fade: 1.0"));
     assert!(words.contains(&"canvas-screen-autodetect: 1920x1200"));
     assert!(words.contains(&"session: zenictra"));
-    // night-cybergym-7: the version row rides the pinned footer,
-    // cut from the package's own version — never a hand-stale
-    // copy (the test pins the shape, the value is the package's).
+    // night-cybergym-7's dynamic law, completed at
+    // night-caffeine-2: the version row rides the pinned footer
+    // with the build's own commit hash, and the author's row
+    // follows — both cut at compile time, never a hand-stale copy
+    // (the test pins the shape, the values are the package's and
+    // the build's).
     assert!(
         words
             .iter()
-            .any(|w| w == &format!("v{}", env!("CARGO_PKG_VERSION"))),
-        "the version row follows the package"
+            .any(|w| w.starts_with(&format!("v{} (", env!("CARGO_PKG_VERSION")))),
+        "the version row follows the package and carries the commit"
+    );
+    assert!(
+        words.contains(&"by rezky_nightky (oxyzenQ)"),
+        "the author's row rides the footer"
     );
 }
 

@@ -211,13 +211,23 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
         dashes.is_empty(),
         "the footer's dash label retired — no bare `-` glyph remains"
     );
-    // The footer's pinned label is the VERSION row alone: the last
-    // label carries the package's own version, cut at compile time.
+    // The footer's pinned labels (night-caffeine-2): the last two
+    // rows carry the package's own version with the build's commit
+    // hash, and the author's line — both cut at compile time.
     let last = labels.last().expect("the estate carries labels");
     assert!(
-        last.word.starts_with('v'),
-        "the footer's pinned label is the version row (found {:?})",
+        last.word == "by rezky_nightky (oxyzenQ)",
+        "the footer's last pinned label is the author's row (found {:?})",
         last.word
+    );
+    let version = labels
+        .iter()
+        .rev()
+        .nth(1)
+        .expect("the version row rides beside the author's");
+    assert!(
+        version.word.starts_with('v') && version.word.contains('('),
+        "the version row carries the package's version and the commit"
     );
     // The slot law: the estate's own depth is unchanged — the
     // deepest content pixel rides where the dash-label estate put

@@ -394,7 +394,7 @@ pub const SHEET_HEADER_ROWS: i32 = 3;
 /// with its row: the sub-box seams are the rule lines' smooth bars,
 /// and a bare `-` glyph below the turn-off button was the last
 /// stale decoration in the pinned band.
-pub const SHEET_FOOTER_ROWS: i32 = 3;
+pub const SHEET_FOOTER_ROWS: i32 = 4;
 /// The footer's cell count — the LAST cells of the surface's vec
 /// (the hit-test's viewport guard names them; a test pins the
 /// count against the window's own build).
@@ -403,7 +403,7 @@ pub const SHEET_FOOTER_CELLS: usize = 2;
 /// night-cybergym-10): the version row alone — the last label of
 /// the surface's vec, pinned chrome beside the footer cells (the
 /// dash rule label retired with its row).
-pub const SHEET_FOOTER_LABELS: usize = 1;
+pub const SHEET_FOOTER_LABELS: usize = 2;
 /// The band between the viewport's floor and the footer's top, px
 /// (night-cybergym-10, the owner's ask: "leave a gap above the
 /// close button so it never collides with the border line").

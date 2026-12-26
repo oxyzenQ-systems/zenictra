@@ -508,12 +508,23 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         "turn-off-zenictra",
         SheetAction::TurnOff,
     )]));
-    // The VERSION row (night-cybergym-7, the owner's ask: "jangan
-    // sampai stale/hardcoded harus dynamic ngeikuti package"): cut
-    // straight from the package's own version at compile time —
-    // the same constant info::build::VERSION carries (kept inline
-    // so the spike binary's tree needs no info module), a version
-    // bump moving it with the package, never by hand.
-    lines.push(Line::Label(format!("v{}", env!("CARGO_PKG_VERSION"))));
+    // The VERSION rows (night-cybergym-7's dynamic law, completed
+    // at night-caffeine-2 by the owner's ask: the copyright retired
+    // from the header, the identity moves to the footer —
+    // "v1.0.0 (id commit) by rezky_nightky (oxyzenQ)"): the
+    // package's own version and the build's own commit hash, both
+    // cut at compile time (build.rs's GIT_HASH, the same constant
+    // info::build::build_hash reads — kept INLINE so the spike
+    // binary's tree needs no info module, the version row's own
+    // precedent), followed by the author's own line. A
+    // version bump moves the pair with the package, every commit
+    // moves the hash, never by hand — and the author's name rides
+    // the same estate the copyright once owned.
+    lines.push(Line::Label(format!(
+        "v{} ({})",
+        env!("CARGO_PKG_VERSION"),
+        option_env!("GIT_HASH").unwrap_or("unknown")
+    )));
+    lines.push(Line::Label("by rezky_nightky (oxyzenQ)".to_string()));
     lines
 }
