@@ -235,12 +235,12 @@ pub struct SheetCell {
     pub fill: Option<Rgb>,
     /// The dim law: the cell that does not apply paints dimmed.
     pub dimmed: bool,
-    /// The blink law (night-cybergym-7, the owner's two-color
-    /// law): the field carrying a standing refusal blinks its own
-    /// color — RED for the invalid input, YELLOW for the taken key
-    /// (the collision) — the paint reads the phase the view
-    /// carries, the tick flips it, and a correct confirm clears
-    /// it. None while no refusal stands.
+    /// The blink law (night-cybergym-7's shape; ONE color since
+    /// night-cybercryo-21, the owner's "salah input blink yellow"):
+    /// the field carrying a standing refusal blinks the muted
+    /// YELLOW whatever the verdict kind — the paint reads the phase
+    /// the view carries, the tick flips it, and a clean verdict
+    /// clears it. None while no refusal stands.
     pub blink: Option<EditBlink>,
     /// The click's semantics.
     pub action: SheetAction,

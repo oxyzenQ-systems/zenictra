@@ -100,6 +100,7 @@ mod dispatch_globals;
 mod dispatch_pointer;
 mod entry;
 mod entry_actions;
+mod kbd_actions;
 mod kbd_block;
 mod paint_box;
 mod paint_window;
@@ -489,6 +490,14 @@ mod tests_6;
 #[cfg(test)]
 #[path = "../../test/overlay/scene_tests_7.rs"]
 mod tests_7;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_tests_8.rs"]
+mod tests_8;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_tests_9.rs"]
+mod tests_9;
 
 // The paint lane's pins ride five parts (night-cybercryo-9, the
 // 600-LOC split): one estate, five seats, every test byte-identical,

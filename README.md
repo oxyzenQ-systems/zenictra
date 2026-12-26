@@ -437,19 +437,25 @@ real, the four ambient modes painted nothing): the world answers ONE
 animation identity the `[zxq]` sheet's `opening` key names, picked on
 the sheet's own row below the canvas presets — a click is the save
 (the reload stays the owner's own verb). The DEFAULT is the master
-class **oQs** — the brand flash, spelled `o-flash` from
-night-cybergym-14 until the night-cybercryo-1 rebrand:
+class **oQs** — the brand flash (the default), spelled `o-flash`
+from night-cybergym-14 until the night-cybercryo-1 rebrand:
 `oxyzenQ-systems` at the canvas's exact center,
 ONLY the `Q` in the brand purple #A855F7 and every other glyph white,
 as large as the output allows (a 112 px cap; a narrow canvas scales
 the word down so it always fits) — a fast flash in, a full-presence
 hold, then a slow fade to nothing, and the bubbles paint on the very
-next frame. The other door is **blackhole-birth**
+next frame. The second door is **oqs-laser** (night-cybercryo-21):
+the same word on the same ramp, led by a beam — a dim violet neon
+line drops from the canvas's top-center to its bottom over 500 ms
+(an ease-in drop, a bright head the eye follows), and only once it
+has landed does `oxyzenQ-systems` flash in; the beam dims out over
+a 220 ms afterglow while the word holds. The third door is
+**blackhole-birth**
 (night-cybergym-8, the heritage): a point appears at the canvas's
 center, grows, blinks three times, then collapses — the implosion-
 fade with the expanding shock ring, an ending never a destruction
 — and the bubbles emerge from the collapse's point, drifting each to
-its home with an eased, slow settle. Both sequences are paint-only:
+its home with an eased, slow settle. All three sequences are paint-only:
 the input region, the gate's touch centers, and every hit-test ride
 the home positions from the first frame, and any input (a click, a
 gate key, the edit gesture) skips the welcome at once — the opening
@@ -505,8 +511,8 @@ path. The game keys themselves keep driving the bubbles through
 the eBPF tap exactly as before — the tap reads the kernel's own
 event stream, not this terminal's.
 
-Every text surface — the bubbles' letters, the set-master window,
-the entry strips, the oQs console — rides **oxyzenQ-systems oQs**
+Every text surface — the bubbles' letters, the set-master window
+and its keyboard, the oQs console — rides **oxyzenQ-systems oQs**
 (born night-cybergym-8 as znQ, named oQs at night-cybercryo-1 by
 the owner's rebrand): the local face that exists nowhere on the
 internet, cut for zenictra alone, Monaspace-Krypton-inspired. The
@@ -610,26 +616,49 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       keyboard silent, so a game key pressed mid-drag can never
       rebind a bubble; the three-right-press gesture keeps the
       classic FULL mode. The key list: `list-bubble-keys: N/50` and
-      one indicator row per live bubble (`key-1: a` ... —
-      indicators, never buttons). The edit form: the title
-      `edit-bubble-bellow`, the number field `bubble-to-edit-no: N`
-      (click it to focus, the typed digits landing live), the
-      readonly `current-key-use: <key>` following the typed number,
-      the key field `change-key-to: <key>` (letters build a word —
-      `left` binds the left-arrow button, never mistaken for the
-      free key `l` mid-word; a digit, a symbol, or an arrow key is
-      the word), and `confirm`: the judge runs on the click — a
-      free domain key rebinds the numbered bubble live, its own key
-      is a clean no-op, an invalid input blinks the field red and a
-      taken key yellow, the terminal's verbose line printing the
-      same words. Then the bubble-count steppers `add-bubble+` /
-      `del-bubble-` (dimmed at 50 / at 0), the session pills (the
-      active one wearing `[active]`, a click loads) and
-      `add-session` / `del-session`.
-    - **ADVANCED.** The color row: `color: #rrggbb`, the saved
-      swatches (at most fifty, the active one wearing `[active]`),
-      `type` opening the hex strip, `remove-colors` freeing the
-      active slot (dimmed at one color). The style row: seven
+      one row per live bubble (`key-1: a` ...) — an indicator AND a
+      button: a click selects the row (the bracket mark
+      `[key-2: b]` rides it, `selected key: 2` names it below). Then
+      the window's own virtual keyboard (night-cybercryo-21's flow):
+      the guide line, the input field `[your input is ..b]` (a
+      click focuses it; a physical key feeds it only while the
+      cursor stands inside the window), the always-visible cell grid
+      — `a`..`z`, `0`..`9`, the ten no-shift symbols, `space`, and
+      the four arrow words `left` `up` `down` `right` — the debug
+      indicator, and the verbs `confirm` / `del`. The grid IS the
+      grammar: a `$` on the physical row never lands (only what a
+      cell carries can enter). The indicator judges LIVE as you
+      type — `debug: none all fine`, or the refusal's own word in
+      the owner's spelling, `debug: b is already use for key-2` —
+      and every wrong input blinks the same muted yellow on the
+      field's box and on the debug row itself. When the indicator
+      reads fine, `confirm` rebinds the selected bubble live (the
+      terminal's verbose line prints the same words);
+      `del` empties the input. The old `verify` button retired: the
+      indicator is the double-check. Then the bubble-count steppers
+      `add-bubble+` / `del-bubble-` (dimmed at 50 / at 0), the
+      session estate — `session: live` (or the active name), one
+      pill per saved session (the active one wearing `[active]`, a
+      click loads it) — and the session lane's keyboard with its
+      three verbs: `add-session` ARMS the keyboard (the click comes
+      first, then the typing), `save-session` commits the typed name
+      (the live layout saves under it; a duplicate refuses on the
+      indicator, `debug: duplicate name session found`), and
+      `del-session` erases a wrong input — or, with nothing typed,
+      deletes the active session.
+    - **ADVANCED.** The color row: `color: #rrggbb` (the default
+      branding color named as the one slot that never drops), the
+      LIVE color dot — a mini box filled with the live color, a
+      dot at its center, a click cycling to the next saved slot —
+      the saved swatches (at most fifty, the active one wearing
+      `[active]`), and the color lane's keyboard with its three
+      verbs: `add-colors` ARMS the keyboard (the grid is `#`,
+      `a`-`f`, `0`-`9`), `save-colors` commits the hex (it applies
+      realtime and its slot saves; a wrong format answers "wrong
+      format colors", a duplicate "duplicate colors", a full palette
+      "slots full remove one"), and `del-colors` erases a wrong
+      input — or, with nothing typed, frees the active slot (dimmed
+      at one color). The deprecated `type` button is gone. The style row: seven The style row: seven
       pills, one per shape — hexagon, octagon, circle, orion (the
       four-point star), rounded-square, oQs (the default: the
       cut-corner square, spelled `cut-corner-square` and
@@ -663,9 +692,11 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       bubble-animation row: six pills, `oQs` (the default — `halo-shimmer`
       loads as it) | aurora-lift | ripple | pulse | comet | liquid-sink, a
       click applied realtime — the next pressed bubble and cell
-      ride it, no reload. The opening-cinematic row: two pills,
-      `oQs` (the default — `o-flash`
-      and `brand-flash` load as it) | `blackhole-birth`.
+      ride it, no reload. The opening-cinematic row: three pills,
+      `oQs` (the default — `o-flash` and `brand-flash` load as it) |
+      `oqs-laser` (the oQs word led by a dim violet beam that drops
+      from the canvas's top-center to its bottom first) |
+      `blackhole-birth`.
   - **The footer**, never scrolled: `close` (the panel folds
     through a 180 ms fade, the setup untouched),
     `turn-off-zenictra` (the overlay leaves the desktop through
@@ -692,17 +723,23 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   frame, and every change lands in `zenictra.toml` (see below) on
   the player's own loop.
 
-  **The entry strips.** `type` and `add-session` replace the
-  window with a strip while one stands, and the window returns on
-  commit; both carry `ok` (commit) / `del` (erase one character) /
-  `exit` (abandon). The hex strip: `#`,
-  `0`-`9`, `a`-`f`, at most seven characters, `#rrggbb` with the
-  `#` required — a wrong format applies nothing and answers
-  "wrong format colors", a full palette "slots full remove one".
-  The name strip: `a`-`z`, `0`-`9`, space, at most 24 characters —
-  "name is 1..=24 chars" when it breaks that law, "sessions full
-  delete 1" at fifty sessions (the 50-slot law,
-  night-cybercryo-3), a same name refuses.
+  **The keyboard.** One shared virtual keyboard serves all three
+  typed lanes inside the window (the typed-entry strips retired at
+  night-cybercryo-2; the arm / judge / commit flow landed at
+  night-cybercryo-21): a guide line, the input field, the
+  always-visible cell grid (never a pop-up), the LIVE debug
+  indicator, and the lane's verbs. The strict grammar holds on every
+  lane — the keys and session lanes carry `a`-`z`, `0`-`9`, the ten
+  no-shift symbols and `space` (the keys lane adds the four arrow
+  words), the color lane `#`, `a`-`f`, `0`-`9` — so a glyph no cell
+  carries never enters the buffer. The caps: eight characters for a
+  key (the longest arrow word is five), 24 for a session name
+  ("name is 1..=24 chars" when it breaks that law, "sessions full
+  delete 1" at fifty sessions — the 50-slot law, night-cybercryo-3),
+  seven for a hex. The indicator judges the buffer as it is typed
+  and every wrong input blinks the one muted yellow; the commit
+  verbs — `confirm`, `save-session`, `save-colors` — land the
+  change only when it reads fine.
 
   The edit mode, while it stands:
  The input region swaps to
@@ -788,12 +825,14 @@ every byte above the seal line. What it carries:
 
 - bubble style (seven shapes, oQs the default), size 12..=64 px,
   opacity 0.3..=1.0 (the 30% floor — below it the overlay is hard
-  to see);
+  to see; the fade is a BUBBLE property since night-cybercryo-21 —
+  the console and the floating window paint at full opacity
+  whatever it reads);
 - the whole-look theme (eleven presets, `oQs` the default;
   at boot the picked pair wins over the legacy `[global]`
   gradient), the active color and at most fifty saved color slots;
 - the oxyzenQ-77ADC engine profile (adaptive / low-latency /
-  balance), the opening cinematic (oQs the default |
+  balance), the opening cinematic (oQs the default | oqs-laser |
   blackhole-birth), the bubble animation (oQs the default
   | aurora-lift | ripple | pulse | comet | liquid-sink) — every
   one applied realtime on the click;
@@ -812,12 +851,14 @@ every byte above the seal line. What it carries:
   machine spreads the pad).
 
 The window's session rows wire them live: `add-session` opens the
-name strip and a same name re-saves, a click on a pill loads a
-session's bubbles and look lanes (the saved name becoming the
-active one), `del-session` frees the active one — the named presets
-for "my pubg setup 1" and "my cod setup", one click apart. The
-typed-hex strip keeps the file's own format contract (`#rrggbb`,
-the `#` required), and a full palette needs one slot removed
+name keyboard and `save-session` saves under the typed name (a
+same name refuses — `del-session` owns the cleanup), a click on a
+pill loads a session's bubbles and look lanes (the saved name
+becoming the active one), `del-session` erases a wrong input or,
+with nothing typed, frees the active one — the named presets for
+"my pubg setup 1" and "my cod setup", one click apart. The color
+keyboard keeps the file's own format contract (`#rrggbb`, the `#`
+required), and a full palette needs one slot removed
 before a new color saves. Every click in the window answers on the
 next frame, and every change lands in the file on the player's own
 loop — realtime, no restart.
