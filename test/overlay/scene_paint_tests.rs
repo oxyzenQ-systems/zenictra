@@ -5,7 +5,7 @@
 
 //! A pure move at the #[test] boundaries (night-cybercryo-9, the 600-LOC law): every test byte-identical, the wiring in scene.rs names the five parts, and the shared ink counter lives in the testkit.
 
-use super::testkit::{bubble, canvas, chrome, count_non_transparent, style};
+use super::testkit::{bubble, canvas, chrome, count_non_transparent, smooth_full_ink, style};
 use super::*;
 use crate::keys::Key;
 use crate::settings::AdcStyle;
@@ -134,7 +134,11 @@ fn opacity_sets_the_alpha_and_premultiplies() {
         &chrome(console_home(w, 48)),
         &style(),
     );
-    let p = pixels[(24 * w + 24) as usize];
+    // The probe rides the FILL (left of the glyph box, inside the
+    // ring): the letter's own pixels ride the smooth face's
+    // coverage law (night-cybercryo-22) and no longer answer the
+    // bare scene opacity.
+    let p = pixels[(24 * w + 6) as usize];
     let alpha = p >> 24;
     assert_eq!(alpha, 204, "0.8 * 255 = 204");
     // Premultiplied: every channel <= alpha.
@@ -476,13 +480,11 @@ fn the_seven_styles_paint_distinct_silhouettes() {
             .count();
         counts.push(painted);
         assert!(painted > 500, "{shape:?} paints a body ({painted} px)");
-        // The whole-letter law: the letter's own cell, at the
-        // shape's own scale, is exactly the ink that lands — a
-        // silhouette that clips its glyph paints fewer.
-        let glyph = crate::overlay::font::oqs_glyph('a').expect("the letter");
-        let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
-        let scale = i64::from(glyph_scale_for(shape, size));
-        let expected = cells * scale * scale;
+        // The whole-letter law, on the smooth face (night-cybercryo-
+        // 22): the twin's INTERIOR pixels are exactly the full ink
+        // that lands — a silhouette that clips its glyph paints
+        // fewer; the boundary pixels ride the softer coverages.
+        let expected = smooth_full_ink('a', shape, size);
         assert_eq!(
             i64::try_from(ink).expect("usize into i64"),
             expected,

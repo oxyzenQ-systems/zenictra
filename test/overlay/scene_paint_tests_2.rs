@@ -5,7 +5,10 @@
 
 //! A pure move at the #[test] boundaries (night-cybercryo-9, the 600-LOC law): every test byte-identical, the wiring in scene.rs names the five parts, and the shared ink counter lives in the testkit.
 
-use super::testkit::{bubble, chrome, chrome_window, count_non_transparent, style, window_view};
+use super::testkit::{
+    bubble, chrome, chrome_window, count_non_transparent, smooth_full_ink, smooth_top_row, style,
+    window_view,
+};
 // The canvas twin's readers ride the native-only boxes (the grey
 // rim, the grip): the mirrored build reads no canvas here.
 #[cfg(not(miri))]
@@ -64,10 +67,10 @@ fn the_whole_letter_rides_every_shape_across_the_size_band() {
                 .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
                 .count();
             counts.push(painted);
-            let glyph = crate::overlay::font::oqs_glyph('a').expect("the letter");
-            let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
-            let scale = i64::from(glyph_scale_for(shape, size));
-            let expected = cells * scale * scale;
+            // The whole-letter law, on the smooth face
+            // (night-cybercryo-22): the twin's interior pixels are
+            // exactly the full ink that lands, whatever the size.
+            let expected = smooth_full_ink('a', shape, size);
             assert_eq!(
                 i64::try_from(ink).expect("usize into i64"),
                 expected,
@@ -135,10 +138,9 @@ fn the_corner_inkers_ride_whole_on_every_shape() {
                     .flat_map(|py| (bx..bx + size).map(move |px| (py, px)))
                     .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
                     .count();
-                let glyph = crate::overlay::font::oqs_glyph(c).expect("the corner-inker");
-                let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
-                let scale = i64::from(glyph_scale_for(shape, size));
-                let expected = cells * scale * scale;
+                // The smooth face's law (night-cybercryo-22): the
+                // twin's interior pixels are the full ink.
+                let expected = smooth_full_ink(c, shape, size);
                 assert_eq!(
                     i64::try_from(ink).expect("usize into i64"),
                     expected,
@@ -161,7 +163,6 @@ fn the_x_height_letter_rides_the_half_row_lift() {
     // center row). The pin reads the ink's own top row against the
     // table's first inked row: lifted for the x-height letter, dead
     // on the seat for the others.
-    let full = premultiplied(LETTER_INK, 1.0);
     let size = 48;
     for (c, expect_lift) in [('a', true), ('b', false), ('-', false)] {
         let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (128 * 128) as usize], 128, 128);
@@ -180,16 +181,28 @@ fn the_x_height_letter_rides_the_half_row_lift() {
             &chrome((1000, 1000)),
             &s,
         );
+        // The probe rides the smooth face's own ink (night-
+        // cybercryo-22): a pixel IS face ink when its channels are
+        // LETTER_INK premultiplied at its own alpha — whatever
+        // coverage the pixel's neighborhood named. The top ROW is
+        // the law; the coverage is the twin's.
+        let is_ink = |p: u32| {
+            let a = p >> 24;
+            a > 0
+                && (p & 0xFF_FF_FF)
+                    == (premultiplied(LETTER_INK, f64::from(a) / 255.0) & 0xFF_FF_FF)
+        };
         let ink_top = (by..by + size)
             .flat_map(|py| (bx..bx + size).map(move |px| (py, px)))
-            .find(|&(py, px)| pixels[(py * w + px) as usize] == full)
+            .find(|&(py, px)| is_ink(pixels[(py * w + px) as usize]))
             .expect("the glyph paints ink")
             .0;
         let scale = glyph_scale_for(crate::settings::AdcStyle::Circle, size);
-        let gy0 = (size - 7 * scale) / 2;
-        let glyph = crate::overlay::font::oqs_glyph(c).expect("the glyph");
-        let first_row = glyph.iter().position(|row| *row != 0).expect("inked") as i32;
-        let expected_top = by + gy0 + first_row * scale - i32::from(expect_lift) * (scale / 2);
+        // The half-row lift rides the BOX (the painter's own law);
+        // the twin centers inside it and its first inked derived
+        // row lands at the half step (night-cybercryo-22).
+        let gy0 = (size - 7 * scale) / 2 - i32::from(expect_lift) * (scale / 2);
+        let expected_top = smooth_top_row(c, by + gy0, scale);
         assert_eq!(
             ink_top,
             expected_top,

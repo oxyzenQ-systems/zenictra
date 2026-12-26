@@ -62,6 +62,97 @@ pub(super) fn paint_word_box_ink(
     );
 }
 
+// ── the smooth face's blit (night-cybercryo-22) ────────────────────
+//
+// The oQs smooth twin (font::smooth_rows) rendered with its own ink
+// law: every set derived pixel paints at the coverage its
+// neighborhood names — interior pixels full, boundary pixels
+// softened — so the twin's curves read as strokes, not blocks. The
+// blit is box-compatible: it centers the twin inside the classic
+// glyph cell the caller already measured, so no layout ever moves.
+
+/// Blit one smooth twin inside the classic glyph cell `cell`
+/// ((x, y, w, h) — the box the caller measured from the 5x7
+/// metrics): the twin renders at half the classic scale, centered,
+/// every set pixel at its coverage. The caller guarantees the twin
+/// fits (scale >= font::SMOOTH_MIN_SCALE). Pure; clipped.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_glyph_smooth(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    cell: (i32, i32, i32, i32),
+    rows: [u16; 14],
+    scale: i32,
+    alpha: f64,
+    clip: Option<(i32, i32, i32, i32)>,
+    ink: Rgb,
+) {
+    let half = (scale / 2).max(1);
+    let (gw, gh) = (font::SMOOTH_W as i32 * half, font::SMOOTH_H as i32 * half);
+    let (cx, cy, cw, ch) = cell;
+    let gx = cx + (cw - gw) / 2;
+    let gy = cy + (ch - gh) / 2;
+    let vx0 = clip.map(|c| c.0).unwrap_or(i32::MIN);
+    let vx1 = clip.map(|c| c.2).unwrap_or(i32::MAX);
+    let vy0 = clip.map(|c| c.1).unwrap_or(i32::MIN);
+    let vy1 = clip.map(|c| c.3).unwrap_or(i32::MAX);
+    for (dr, row) in rows.iter().enumerate() {
+        for dc in 0..10i32 {
+            if row & (1 << (9 - dc)) == 0 {
+                continue;
+            }
+            let bx = gx + dc * half;
+            let by = gy + dr as i32 * half;
+            let x0 = bx.clamp(0, width).max(vx0);
+            let x1 = (bx + half).clamp(0, width).min(vx1);
+            let y0 = by.clamp(0, height).max(vy0);
+            let y1 = (by + half).clamp(0, height).min(vy1);
+            if x0 >= x1 || y0 >= y1 {
+                continue;
+            }
+            let a = alpha * font::smooth_coverage(&rows, dr, usize::try_from(dc).unwrap_or(0));
+            if a <= 0.0 {
+                continue;
+            }
+            let pixel = premultiplied(ink, a);
+            for py in y0..y1 {
+                for px in x0..x1 {
+                    let index = (py * width + px) as usize;
+                    if index < pixels.len() {
+                        pixels[index] = pixel;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// One word in the smooth face: every char's twin blitted at its own
+/// classic cell (6 columns of `scale` — 5 glyph, 1 gap), the face
+/// the caller names. The caller guarantees the twin fits. Pure.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_word_smooth(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    (ox, oy): (i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    clip: Option<(i32, i32, i32, i32)>,
+    ink: Rgb,
+    face: fn(char) -> Option<[u8; 7]>,
+) {
+    for (i, ch) in word.chars().enumerate() {
+        let Some(rows) = face(ch).map(font::smooth_rows) else {
+            continue;
+        };
+        let cell = (ox + i as i32 * 6 * scale, oy, 5 * scale, 7 * scale);
+        paint_glyph_smooth(pixels, width, height, cell, rows, scale, alpha, clip, ink);
+    }
+}
+
 /// The viewport-lawed twin (night-cybergym-4, the scroll law): the
 /// same craft with an optional CLIP rectangle (x0, y0, x1, y1) — the
 /// scrolling content paints inside the frame's viewport and nowhere
@@ -138,13 +229,43 @@ pub(super) fn paint_word_box_clipped(
                 continue;
             }
             let t = (f64::from(ly) + 0.5) / f64::from(h);
-            let mut color = top.lerp(bottom, t);
-            // The word's ink.
-            let in_word = lx >= gx0
-                && lx < gx0 + word_w
-                && ly >= gy0
-                && ly < gy0 + font::GLYPH_H as i32 * scale;
-            if in_word {
+            let color = top.lerp(bottom, t);
+            let index = (py * width + px) as usize;
+            if index < pixels.len() {
+                pixels[index] = premultiplied(color, alpha);
+            }
+        }
+    }
+    // The word's ink, on top of the box: the smooth face at every
+    // EVEN scale it fits (night-cybercryo-22 — the parity law keeps
+    // the odd title tier its own size), the classic table at the
+    // odd scales and the scale-1 floor. night-compact-1's empty
+    // word paints no ink.
+    if scale >= font::SMOOTH_MIN_SCALE && scale % 2 == 0 && !word.is_empty() {
+        paint_word_smooth(
+            pixels,
+            width,
+            height,
+            (x + gx0, y + gy0),
+            word,
+            scale,
+            alpha,
+            clip,
+            ink,
+            font::oqs_glyph,
+        );
+    } else if !word.is_empty() {
+        for py in y0..y1 {
+            for px in x0..x1 {
+                let lx = px - x;
+                let ly = py - y;
+                let in_word = lx >= gx0
+                    && lx < gx0 + word_w
+                    && ly >= gy0
+                    && ly < gy0 + font::GLYPH_H as i32 * scale;
+                if !in_word {
+                    continue;
+                }
                 let col = ((lx - gx0) / scale) as u32;
                 let within = col % 6;
                 let cell = (col / 6) as usize;
@@ -154,12 +275,11 @@ pub(super) fn paint_word_box_clipped(
                     && (glyph[((ly - gy0) / scale) as usize] & (1 << (font::GLYPH_W - 1 - within)))
                         != 0
                 {
-                    color = ink;
+                    let index = (py * width + px) as usize;
+                    if index < pixels.len() {
+                        pixels[index] = premultiplied(ink, alpha);
+                    }
                 }
-            }
-            let index = (py * width + px) as usize;
-            if index < pixels.len() {
-                pixels[index] = premultiplied(color, alpha);
             }
         }
     }
@@ -265,6 +385,30 @@ pub(super) fn paint_word_face_ink(
     face: fn(char) -> Option<[u8; 7]>,
     ink: Rgb,
 ) {
+    // night-cybercryo-22: the smooth face at every EVEN scale it
+    // fits — the body labels, the input fields, the debug rows all
+    // read from the twin. An ODD-scale word keeps the source table:
+    // the title tier (3) must never collapse to the body tier's
+    // glyph size (night-cybergym-8, the size hierarchy — the twin's
+    // half-step at scale 3 equals the body's, and a word's pitch
+    // has no room for the round-up). The classic table keeps the
+    // scale-1 floor.
+    if scale >= font::SMOOTH_MIN_SCALE && scale % 2 == 0 {
+        let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
+        paint_word_smooth(
+            pixels,
+            width,
+            height,
+            (x, y + gy0),
+            word,
+            scale,
+            alpha,
+            clip,
+            ink,
+            face,
+        );
+        return;
+    }
     let word_w = (word.chars().count() as i32 * 6 - 1).max(0) * scale;
     let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
     let x1 = (x + word_w)

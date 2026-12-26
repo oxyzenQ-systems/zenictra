@@ -30,6 +30,65 @@ pub(super) fn paint_brand(
     let word_h = font::GLYPH_H as i32 * scale;
     let x0 = (width - word_w) / 2;
     let y0 = (height - word_h) / 2;
+    // night-cybercryo-22: the brand word rides the smooth twin at
+    // every scale it fits — a lone word's cell has margins for the
+    // odd scales' half-step, so any scale >= 2 reads from the twin
+    // and the opening's curves are strokes, not blocks; the classic
+    // table keeps the scale-1 floor.
+    if scale >= font::SMOOTH_MIN_SCALE {
+        for (i, ch) in BRAND_WORD.chars().enumerate() {
+            let Some(rows) = font::oqs_glyph(ch).map(font::smooth_rows) else {
+                continue;
+            };
+            let ink = if ch == 'Q' { BRAND_PURPLE } else { WHITE };
+            paint_box::paint_glyph_smooth(
+                pixels,
+                width,
+                height,
+                (x0 + i as i32 * 6 * scale, y0, 5 * scale, 7 * scale),
+                rows,
+                scale,
+                alpha,
+                None,
+                ink,
+            );
+        }
+    } else {
+        paint_brand_classic(
+            pixels, width, height, elapsed_ms, style, alpha, scale, x0, y0,
+        );
+    }
+    // The underline: a thin brand-purple rule under the word, its own
+    // alpha a fraction of the word's — the one accent line the
+    // masterclass flash wears.
+    let rule_alpha = alpha * 0.55;
+    let rule_y = y0 + word_h + scale;
+    if (0..height).contains(&rule_y) {
+        for px in x0.max(0)..(x0 + word_w).min(width) {
+            let index = (rule_y * width + px) as usize;
+            if index < pixels.len() && pixels[index] == 0 {
+                pixels[index] = premultiplied(BRAND_PURPLE, rule_alpha);
+            }
+        }
+    }
+}
+
+/// The brand word's classic pass (the smooth twin's scale-1 floor):
+/// the original per-pixel walk, verbatim. Pure; clipped.
+#[allow(clippy::too_many_arguments)]
+fn paint_brand_classic(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    _elapsed_ms: u64,
+    _style: &SceneStyle,
+    alpha: f64,
+    scale: i32,
+    x0: i32,
+    y0: i32,
+) {
+    let word_w = (BRAND_WORD.chars().count() as i32 * 6 - 1).max(1) * scale;
+    let word_h = font::GLYPH_H as i32 * scale;
     let x1 = (x0 + word_w).clamp(0, width);
     let y1 = (y0 + word_h).clamp(0, height);
     let base_x = x0.clamp(0, width);
@@ -65,19 +124,6 @@ pub(super) fn paint_brand(
             let index = (py * width + px) as usize;
             if index < pixels.len() {
                 pixels[index] = premultiplied(color, alpha);
-            }
-        }
-    }
-    // The underline: a thin brand-purple rule under the word, its own
-    // alpha a fraction of the word's — the one accent line the
-    // masterclass flash wears.
-    let rule_alpha = alpha * 0.55;
-    let rule_y = y0 + word_h + scale;
-    if (0..height).contains(&rule_y) {
-        for px in x0.max(0)..(x0 + word_w).min(width) {
-            let index = (rule_y * width + px) as usize;
-            if index < pixels.len() && pixels[index] == 0 {
-                pixels[index] = premultiplied(BRAND_PURPLE, rule_alpha);
             }
         }
     }
@@ -287,28 +333,66 @@ pub(super) fn paint_console(
                 let t = (f64::from(ly) + 0.5) / f64::from(size);
                 Some(top.lerp(bottom, t))
             };
-            let Some(mut color) = color else { continue };
-            // The strip: cell = which symbol, within = the column
-            // inside it (the sixth column of every cell is the gap).
-            let in_strip = lx >= gx0 && lx < gx0 + strip_w && ly >= gy0 && ly < gy0 + strip_h;
-            if in_strip {
-                let col = ((lx - gx0) / scale) as u32;
-                let within = col % 6;
-                let cell = (col / 6) as usize;
-                let symbol = ['o', 'Q', 's'][cell];
-                if within < font::GLYPH_W
-                    && let Some(glyph) = font::oqs_glyph(symbol)
-                {
-                    let row = glyph[((ly - gy0) / scale) as usize];
-                    if row & (1 << (font::GLYPH_W - 1 - within)) != 0 {
-                        color = LETTER_INK;
-                    }
-                }
-            }
+            let Some(color) = color else { continue };
             let index = (py * width + px) as usize;
             if index < pixels.len() {
                 pixels[index] = premultiplied(color, style.opacity * alpha.clamp(0.0, 1.0));
             }
+        }
+    }
+    // The oQs strip, on top of the disc: the smooth twin at every
+    // scale it fits (night-cybercryo-22 — the console's face reads
+    // as strokes, not blocks; a lone strip's cells carry margins for
+    // the odd scales' half-step), the classic table at the scale-1
+    // floor. The strip's cell law is unchanged: three glyphs of
+    // 6 columns each, the ink over the fill.
+    let strip_alpha = style.opacity * alpha.clamp(0.0, 1.0);
+    for (cell_index, symbol) in ['o', 'Q', 's'].into_iter().enumerate() {
+        let Some(rows) = font::oqs_glyph(symbol).map(font::smooth_rows) else {
+            continue;
+        };
+        let cell_box = (
+            bx + gx0 + cell_index as i32 * 6 * scale,
+            by + gy0,
+            5 * scale,
+            7 * scale,
+        );
+        if scale >= font::SMOOTH_MIN_SCALE {
+            paint_box::paint_glyph_smooth(
+                pixels,
+                width,
+                height,
+                cell_box,
+                rows,
+                scale,
+                strip_alpha,
+                None,
+                LETTER_INK,
+            );
+        } else {
+            let glyph = font::oqs_glyph(symbol).expect("the strip symbol carries a glyph");
+            let (cx0, cy0, cw, ch) = cell_box;
+            for dr in 0..7i32 {
+                for dc in 0..5i32 {
+                    if glyph[usize::try_from(dr).unwrap_or(0)] & (1 << (4 - dc)) == 0 {
+                        continue;
+                    }
+                    for dy in 0..scale {
+                        for dx in 0..scale {
+                            let px = cx0 + dc * scale + dx;
+                            let py = cy0 + dr * scale + dy;
+                            if px < 0 || py < 0 || px >= width || py >= height {
+                                continue;
+                            }
+                            let index = (py * width + px) as usize;
+                            if index < pixels.len() {
+                                pixels[index] = premultiplied(LETTER_INK, strip_alpha);
+                            }
+                        }
+                    }
+                }
+            }
+            let _ = (cw, ch);
         }
     }
 }

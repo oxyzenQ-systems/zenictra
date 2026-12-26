@@ -440,6 +440,53 @@ pub(crate) mod testkit {
         (vec![0xFF_00_00_00; (w * h) as usize], w, h)
     }
 
+    /// The smooth face's FULL-ink prediction for one glyph at one
+    /// (shape, size) — night-cybercryo-22's whole-letter law: the
+    /// twin's interior pixels (coverage 1.0) land at exactly the
+    /// ink premultiplied at the scene's opacity, each a half-block
+    /// of `half^2` buffer pixels; boundary pixels ride the softer
+    /// coverages and never read as full. The pins compute the same
+    /// arithmetic the blit paints.
+    pub(crate) fn smooth_full_ink(c: char, shape: crate::settings::AdcStyle, size: i32) -> i64 {
+        let glyph = crate::overlay::font::oqs_glyph(c).expect("the glyph");
+        let scale = glyph_scale_for(shape, size);
+        // The scale-1 floor keeps the classic face (the twin does
+        // not fit a 5x7 cell): the classic cells at scale^2.
+        if scale < crate::overlay::font::SMOOTH_MIN_SCALE {
+            return i64::from(
+                glyph
+                    .iter()
+                    .map(|row| u32::from(*row).count_ones())
+                    .sum::<u32>(),
+            ) * i64::from(scale)
+                * i64::from(scale);
+        }
+        let twin = crate::overlay::font::smooth_rows(glyph);
+        let half = i64::from((scale / 2).max(1));
+        let mut interior = 0i64;
+        for (r, row) in twin.iter().enumerate() {
+            for cc in 0..10usize {
+                if row & (1 << (9 - cc)) != 0 && font::smooth_coverage(&twin, r, cc) == 1.0 {
+                    interior += 1;
+                }
+            }
+        }
+        interior * half * half
+    }
+
+    /// The smooth face's top-ink-row prediction: the glyph box's
+    /// seat (the caller's gy0, the half-row lift already applied),
+    /// the twin's centering margin inside the classic cell, and the
+    /// twin's first inked derived row at the half step.
+    pub(crate) fn smooth_top_row(c: char, gy0: i32, scale: i32) -> i32 {
+        let glyph = crate::overlay::font::oqs_glyph(c).expect("the glyph");
+        let twin = crate::overlay::font::smooth_rows(glyph);
+        let half = (scale / 2).max(1);
+        let margin = (font::GLYPH_H as i32 * scale - font::SMOOTH_H as i32 * half) / 2;
+        let first = twin.iter().position(|row| *row != 0).expect("inked") as i32;
+        gy0 + margin + first * half
+    }
+
     /// The paint pins' ink counter: the non-transparent pixel count
     /// over one region of a canvas. The split paint family's shared
     /// fixture (night-cybercryo-9): the helper moved whole from the

@@ -39,37 +39,59 @@ fn the_console_paints_the_oqs_face() {
     let size = s.size;
     let ink = |lx: i32, ly: i32| pixels[((cy + ly) * w + cx + lx) as usize] == full;
     // The strip's geometry is paint_console's own law: 17 columns of
-    // scale = inner / 17, centered in the box.
+    // scale = inner / 17, centered in the box. The face is the
+    // smooth twin now (night-cybercryo-22, scale 2 at this console
+    // size): each glyph cell's full ink is the twin's interior —
+    // the same prediction the bubble pins ride.
     let ring_w = (size / 12).max(2);
     let scale = ((size - ring_w * 2 - 4) / 17).max(1);
     let gx0 = (size - 17 * scale) / 2;
     let gy0 = (size - 7 * scale) / 2;
-    let cell_ink = |cell: i32| {
-        let mut n = 0;
-        for gy in 0..7 {
-            for gx in 0..5 {
-                let px = gx0 + (cell * 6 + gx) * scale;
-                let py = gy0 + gy * scale;
-                if px < 0 || py < 0 || px + scale > size || py + scale > size {
-                    continue;
+    let cell_ink = |cell: i32| -> (i32, i64) {
+        let (ox, oy) = (gx0 + cell * 6 * scale, gy0);
+        let (cw, ch) = (5 * scale, 7 * scale);
+        let mut found = 0i64;
+        for py in oy..oy + ch {
+            for px in ox..ox + cw {
+                if ink(px, py) {
+                    found += 1;
                 }
-                let all = (0..scale).all(|dy| (0..scale).all(|dx| ink(px + dx, py + dy)));
-                n += i32::from(all);
             }
         }
-        n
+        (ox, found)
     };
-    let cells = [cell_ink(0), cell_ink(1), cell_ink(2)];
+    let (ox0, n0) = cell_ink(0);
+    let (_, n1) = cell_ink(1);
+    let (_, n2) = cell_ink(2);
+    let predicted = |c: char| {
+        let glyph = crate::overlay::font::oqs_glyph(c).expect("the strip symbol");
+        let twin = crate::overlay::font::smooth_rows(glyph);
+        let half = i64::from((scale / 2).max(1));
+        let mut interior = 0i64;
+        for (r, row) in twin.iter().enumerate() {
+            for cc in 0..10usize {
+                if row & (1 << (9 - cc)) != 0 && font::smooth_coverage(&twin, r, cc) == 1.0 {
+                    interior += 1;
+                }
+            }
+        }
+        interior * half * half
+    };
     assert!(
-        cells.iter().all(|&n| n > 5),
-        "each of o, Q and s paints (cells {cells:?}, wanted >5 block(s) each)"
+        n0 > 5 && n1 > 5 && n2 > 5,
+        "each of o, Q and s paints (cells {n0}/{n1}/{n2}, wanted >5 full px each)"
+    );
+    assert_eq!(
+        (n0, n1, n2),
+        (predicted('o'), predicted('Q'), predicted('s')),
+        "the strip rides the smooth twin whole (interior counts exact)"
     );
     assert!(
-        cells[1] > cells[0] && cells[1] > cells[2],
-        "the Q carries the most ink (a ring with a tail against the two bowls: {cells:?})"
+        n1 > n0 && n1 > n2,
+        "the Q carries the most ink (a ring with a tail against the two bowls: {n0}/{n1}/{n2})"
     );
     assert!(
-        !ink(gx0 + 5 * scale, gy0 + 3 * scale),
+        !ink(ox0 + 5 * scale, gy0 + 3 * scale),
         "the gap column between o and Q is bare"
     );
 }

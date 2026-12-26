@@ -206,6 +206,130 @@ pub fn oqs_glyph(c: char) -> Option<[u8; 7]> {
     }
 }
 
+// ── the smooth twin (night-cybercryo-22, the owner's ask) ──────────
+//
+// The owner read the face at small sizes as "8bit hard": the curved
+// letters broke into staircases of single pixels and `9` stood too
+// close to `g`. The audit's answer is craft, not a new limit: the
+// scene's buffer already carries per-pixel alpha (premultiplied
+// ARGB8888 — the compositor blends it), so the boxes were the 5x7
+// GRID's own law, never a rendering ceiling. The smooth twin
+// derives a TWO-X table from the source face by a pinned, pure
+// transformation — the source 5x7 tables stand untouched (the
+// audits, the fuzz gate and the key-domain agreement keep reading
+// them), and every painter that fits the twin paints it.
+
+/// The smooth twin's width, in derived pixels (the source's 5, twice).
+pub const SMOOTH_W: u32 = 10;
+
+/// The smooth twin's height, in derived pixels (the source's 7, twice).
+pub const SMOOTH_H: u32 = 14;
+
+/// The source scale the smooth twin fits: the twin's cell is
+/// `SMOOTH` pixels per source pixel, so a painter whose classic cell
+/// is `scale` renders the twin at `scale / 2` — box-compatible at
+/// every even scale, half-stepped and centered at odd ones. Below
+/// this floor the twin does not fit the cell and the painter keeps
+/// the classic face.
+pub const SMOOTH_MIN_SCALE: i32 = 2;
+
+/// One source diagonal pair's notch, derived coordinates: the two
+/// pixels that connect the pair's 2x2 blocks across their shared
+/// corner. `up` names the upper block's bottom edge row (the odd
+/// derived row), the pair's own columns carry the rest. Pure.
+const fn notch(up_row: usize, low_col: usize, high_col: usize) -> [(usize, usize); 2] {
+    [(up_row, low_col), (up_row + 1, high_col)]
+}
+
+/// The smooth twin of one 5x7 glyph: the source's every pixel kept
+/// (each bit a 2x2 block), the diagonal staircases CONNECTED (each
+/// source diagonal pair — two set pixels sharing only a corner —
+/// gains the two derived pixels that bridge its notch, so a curve
+/// reads as one continuous stroke instead of dotted blocks), and
+/// nothing else added. The no-removal law the source face's own
+/// generation rides, pointed the other way: the twin is the source
+/// PLUS bridges, never minus. Pure; the tests pin every law and the
+/// samples byte-exact.
+#[must_use]
+pub fn smooth_rows(rows: [u8; 7]) -> [u16; 14] {
+    let mut out = [0u16; 14];
+    // The upsample: each source bit a 2x2 block.
+    for (r, row) in rows.iter().enumerate() {
+        let mut wide = 0u16;
+        for c in 0..5 {
+            if row & (1 << (4 - c)) != 0 {
+                wide |= 0b11 << (8 - 2 * c);
+            }
+        }
+        out[2 * r] = wide;
+        out[2 * r + 1] = wide;
+    }
+    // The bridges: every source diagonal pair's notch fills. A pair
+    // shares only a corner — the two anti-diagonal pixels clear.
+    let set = |r: usize, c: usize| rows[r] & (1 << (4 - c)) != 0;
+    for r in 0..6 {
+        for c in 0..4 {
+            let (a, b, ac, bc) = (set(r, c), set(r + 1, c + 1), set(r, c + 1), set(r + 1, c));
+            if a && b && !ac && !bc {
+                // The down-right pair: block (r,c) sits up-left of
+                // block (r+1,c+1); the notch is the upper block's
+                // bottom-right pixel and the lower block's top-left.
+                let [(dr1, dc1), (dr2, dc2)] = notch(2 * r + 1, 2 * c + 2, 2 * c + 1);
+                out[dr1] |= 1 << (9 - dc1);
+                out[dr2] |= 1 << (9 - dc2);
+            }
+            if ac && bc && !a && !b {
+                // The down-left pair: block (r,c+1) up-right, block
+                // (r+1,c) down-left; the notch is the upper block's
+                // bottom-left pixel and the lower block's top-right.
+                let [(dr1, dc1), (dr2, dc2)] = notch(2 * r + 1, 2 * c + 1, 2 * c + 2);
+                out[dr1] |= 1 << (9 - dc1);
+                out[dr2] |= 1 << (9 - dc2);
+            }
+        }
+    }
+    out
+}
+
+/// The smooth twin of the overlay's face: `None` exactly where the
+/// classic face answers `None` (the twin rides the same glyph
+/// domain — the key-domain agreement keeps holding). Pure.
+#[must_use]
+pub fn smooth_glyph(c: char) -> Option<[u16; 14]> {
+    oqs_glyph(c).map(smooth_rows)
+}
+
+/// The smooth ink law (night-cybercryo-22): a set derived pixel's
+/// coverage is one more than its set orthogonal neighbors, over
+/// five — an interior pixel 1.0, a straight edge 0.8, a rounded
+/// corner 0.6, a stroke end 0.4. The blit multiplies the paint's
+/// alpha by it, so the twin's curves read as strokes, not blocks.
+/// Pure; the font tests pin the values on sample glyphs.
+#[must_use]
+pub fn smooth_coverage(rows: &[u16; 14], r: usize, c: usize) -> f64 {
+    let set = |rr: usize, cc: usize| rows[rr] & (1 << (9 - cc)) != 0;
+    let mut n = 0;
+    if r > 0 && set(r - 1, c) {
+        n += 1;
+    }
+    if r < 13 && set(r + 1, c) {
+        n += 1;
+    }
+    if c > 0 && set(r, c - 1) {
+        n += 1;
+    }
+    if c < 9 && set(r, c + 1) {
+        n += 1;
+    }
+    (f64::from(n) + 1.0) / 5.0
+}
+
 #[cfg(test)]
 #[path = "../../test/overlay/font_tests.rs"]
 mod tests;
+
+// The smooth twin's own seat (night-cybercryo-22, the 600-LOC law):
+// the derived face's laws live beside the source face's pins.
+#[cfg(test)]
+#[path = "../../test/overlay/font_smooth_tests.rs"]
+mod smooth_tests;

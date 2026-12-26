@@ -9,7 +9,7 @@ use super::testkit::{canvas, chrome_window, style, window_view};
 use super::*;
 use crate::keys::Key;
 #[test]
-#[ignore = "the local visual preview lane — renders the oQs estate to /tmp for the eye"]
+#[ignore = "the local visual preview lane — the oQs face's estate to /tmp for the eye"]
 fn oqs_visual_preview() {
     // night-cybergym-8's local check: the oQs face across the whole
     // estate (the bubbles' cut letters, the window's two-tier
@@ -43,9 +43,6 @@ fn oqs_visual_preview() {
     ppm.extend_from_slice(&out);
     std::fs::write(path, ppm).expect("the preview writes");
 }
-
-// ── night-cybergym-8, the black-hole birth — the timeline's pins ──
-
 #[test]
 fn the_birth_phase_walks_its_five_phases_in_order() {
     // The owner's vision as a clock: the dot (seed, grow), the
@@ -515,3 +512,54 @@ fn the_touch_lane_adopts_the_first_finger_and_keeps_it() {
 }
 
 // ── night-cybergym-15: the finger-cursor lane ────────────────────────
+
+#[test]
+#[ignore = "the local visual preview lane — the smooth face's 9/g and curves to /tmp for the eye"]
+fn smooth_face_visual_preview() {
+    // night-cybercryo-22's local check: the owner's own complaint —
+    // the 9 against the g, the curved letters, the small sizes — as
+    // one clean sheet: three bubble estates (20, 32, 48 px) wearing
+    // the pairs and the curves, nothing else on the canvas.
+    let (w, h) = (620, 200);
+    let mut sheet = vec![0xFF_00_00_00u32; (w * h) as usize];
+    for (row, size) in [(10, 20), (60, 32), (120, 48)] {
+        let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+        let mut s = testkit::style();
+        s.size = size;
+        let x0 = 30;
+        let bubbles = [
+            testkit::bubble(Key::Char('9'), x0, row),
+            testkit::bubble(Key::Char('g'), x0 + size + 14, row),
+            testkit::bubble(Key::Char('q'), x0 + (size + 14) * 2, row),
+            testkit::bubble(Key::Char('o'), x0 + (size + 14) * 3, row),
+            testkit::bubble(Key::Char('e'), x0 + (size + 14) * 4, row),
+            testkit::bubble(Key::Char('s'), x0 + (size + 14) * 5, row),
+            testkit::bubble(Key::Char('/'), x0 + (size + 14) * 6, row),
+        ];
+        render_scene(
+            &mut pixels,
+            w,
+            h,
+            &bubbles,
+            &[],
+            None,
+            None,
+            &testkit::chrome((w + 100, 20)),
+            &s,
+        );
+        for i in 0..(w * h) as usize {
+            if pixels[i] != 0xFF_00_00_00 {
+                sheet[i] = pixels[i];
+            }
+        }
+    }
+    let mut out = Vec::with_capacity((w * h * 3) as usize);
+    for px in &sheet {
+        out.push(((px >> 16) & 0xFF) as u8);
+        out.push(((px >> 8) & 0xFF) as u8);
+        out.push((px & 0xFF) as u8);
+    }
+    let mut ppm = format!("P6\n{w} {h}\n255\n").into_bytes();
+    ppm.extend_from_slice(&out);
+    std::fs::write("/tmp/smooth_face_preview.ppm", ppm).expect("the sheet writes");
+}

@@ -338,23 +338,63 @@ pub(super) fn paint_bubble(
             } else {
                 None
             };
-            let Some(mut color) = color else { continue };
-            // The letter over the fill: the glyph box sits centered
-            // (the x-height letter lifted half a row), and a set
-            // glyph pixel answers the ink.
-            let gx0 = (size - glyph_w) / 2;
-            let gy0 = (size - glyph_h) / 2 - gy_lift;
-            let in_glyph = lx >= gx0 && lx < gx0 + glyph_w && ly >= gy0 && ly < gy0 + glyph_h;
-            if in_glyph && let Some(glyph) = glyph {
-                let col = ((lx - gx0) / glyph_scale) as u32;
-                let row = glyph[((ly - gy0) / glyph_scale) as usize];
-                if row & (1 << (font::GLYPH_W - 1 - col)) != 0 {
-                    color = LETTER_INK;
-                }
-            }
+            let Some(color) = color else { continue };
             let index = (py * width + px) as usize;
             if index < pixels.len() {
                 pixels[index] = premultiplied(color, opacity);
+            }
+        }
+    }
+    // The letter over the fill (night-cybercryo-22): the smooth twin
+    // at every scale it fits — a lone glyph's inscribed cell carries
+    // margins for the odd scales' half-step, so every bubble letter
+    // from scale 2 up reads as strokes, not blocks, its boundary
+    // pixels blending with the fill at the coverage law — and the
+    // classic table at the scale-1 floor (the 12 px bubble's own
+    // clip law, documented at the scale fn). The glyph box is the
+    // inscribed cell the scale law measured: no ink ever leaves the
+    // silhouette.
+    if let Some(glyph) = glyph {
+        let gx0 = (size - glyph_w) / 2;
+        let gy0 = (size - glyph_h) / 2 - gy_lift;
+        let cell = (
+            bubble.x + warp_dx + gx0,
+            bubble.y + sink + warp_dy + gy0,
+            glyph_w,
+            glyph_h,
+        );
+        if glyph_scale >= font::SMOOTH_MIN_SCALE {
+            paint_box::paint_glyph_smooth(
+                pixels,
+                width,
+                height,
+                cell,
+                font::smooth_rows(glyph),
+                glyph_scale,
+                opacity,
+                None,
+                LETTER_INK,
+            );
+        } else {
+            for dr in 0..7i32 {
+                for dc in 0..5i32 {
+                    if glyph[usize::try_from(dr).unwrap_or(0)] & (1 << (4 - dc)) == 0 {
+                        continue;
+                    }
+                    for dy in 0..glyph_scale {
+                        for dx in 0..glyph_scale {
+                            let px = cell.0 + dc * glyph_scale + dx;
+                            let py = cell.1 + dr * glyph_scale + dy;
+                            if px < 0 || py < 0 || px >= width || py >= height {
+                                continue;
+                            }
+                            let index = (py * width + px) as usize;
+                            if index < pixels.len() {
+                                pixels[index] = premultiplied(LETTER_INK, opacity);
+                            }
+                        }
+                    }
+                }
             }
         }
     }
