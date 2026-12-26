@@ -152,28 +152,30 @@ jobs:
           - name: ring-capacity-laws (the zero-drop arithmetic family, night-frontier-Z1)
             # The frame group's qualified paths carry frame_proofs::
             # (night-cybercryo-3 moved the ring/frame grammar whole
-            # into kani_frame.rs, nested as frame_proofs::proofs under
-            # this module; night-cybercryo-6 repinned the lane to the
-            # real paths after the split's --exact match went dark).
+            # into kani_frame.rs, seated as frame_proofs under this
+            # module; night-cybercryo-6 repinned the lane to the real
+            # paths after the split's --exact match went dark, and
+            # night-cybercryo-14 retired the inner proofs wrapper the
+            # line-length law priced at two 121-character pins).
             args: >-
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_floor_law_over_the_ring_window_at_the_shipped_stride
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_floor_law_over_the_record_window_at_the_shipped_ring
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_shipped_ring_capacity_is_the_construction_number
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_record_layout_is_the_shared_sixteen_byte_abi
+              --harness ebpf::kani_proofs::frame_proofs::the_floor_law_over_the_ring_window_at_the_shipped_stride
+              --harness ebpf::kani_proofs::frame_proofs::the_floor_law_over_the_record_window_at_the_shipped_ring
+              --harness ebpf::kani_proofs::frame_proofs::the_shipped_ring_capacity_is_the_construction_number
+              --harness ebpf::kani_proofs::frame_proofs::the_record_layout_is_the_shared_sixteen_byte_abi
           - name: touch-frame-laws (the MT protocol B frame family, night-frontier-Z1)
             args: >-
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_tracking_id_wheel_stays_in_the_band
-              --harness ebpf::kani_proofs::frame_proofs::proofs::btn_touch_is_exactly_the_empty_screen_edge
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_down_frame_cell_first_touch
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_down_frame_cell_mid_touch
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_up_frame_cell_last_touch
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_up_frame_cell_mid_lift
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_lift_all_cell_with_the_button
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_lift_all_cell_without_the_button
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_lift_all_frame_holds_the_domain_ceiling
+              --harness ebpf::kani_proofs::frame_proofs::the_tracking_id_wheel_stays_in_the_band
+              --harness ebpf::kani_proofs::frame_proofs::btn_touch_is_exactly_the_empty_screen_edge
+              --harness ebpf::kani_proofs::frame_proofs::the_down_frame_cell_first_touch
+              --harness ebpf::kani_proofs::frame_proofs::the_down_frame_cell_mid_touch
+              --harness ebpf::kani_proofs::frame_proofs::the_up_frame_cell_last_touch
+              --harness ebpf::kani_proofs::frame_proofs::the_up_frame_cell_mid_lift
+              --harness ebpf::kani_proofs::frame_proofs::the_lift_all_cell_with_the_button
+              --harness ebpf::kani_proofs::frame_proofs::the_lift_all_cell_without_the_button
+              --harness ebpf::kani_proofs::frame_proofs::the_lift_all_frame_holds_the_domain_ceiling
           - name: touch-books-law (the interleaving induction family, night-frontier-Z1)
             args: >-
-              --harness ebpf::kani_proofs::frame_proofs::proofs::the_books_survive_every_legal_interleaving
+              --harness ebpf::kani_proofs::frame_proofs::the_books_survive_every_legal_interleaving
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
