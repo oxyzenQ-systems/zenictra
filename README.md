@@ -36,7 +36,14 @@
   </a>
 </p>
 
-## What zenictra IS
+## Philosophy
+
+> Natural growth, No marketing, No hype
+
+zenictra is not a toy. It grows by use, not by campaign: one honest
+release at a time, found by the people who need it.
+
+### What zenictra IS
 
 - **A kernel-level Wayland-only macro engine** — a passive eBPF tap
   hears every keystroke; a floating layer-shell field of carryable
@@ -53,7 +60,7 @@
 - **Honest at the edges** — what the battery cannot prove, it says;
   what the product refuses, it names.
 
-## What zenictra will NEVER be — the never-be charter
+### What zenictra will NEVER be — the never-be charter
 
 zenictra's boundary is part of the product. Every row below is a
 permanent refusal, not a paused roadmap item — a contribution that

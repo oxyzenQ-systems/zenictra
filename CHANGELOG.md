@@ -2794,6 +2794,25 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-enjoy (2026-12-26) — the growth principle, on the front door
+
+The owner's ask: the root README must tell the project is not a
+toy, with the owner's own words as a project principle — "Natural
+growth, No marketing, No hype" — under `## Philosophy`, right after
+the heading and before `### What X IS`. The README had no such
+section (the two "what zenictra is / will never be" sections stood
+unwrapped at the top level); the shape the owner described is the
+zyntralium README's, so the root README now carries it: a new
+`## Philosophy` section opens the body with the owner's line as its
+lead, verbatim, and the two sections nest beneath it unchanged.
+Docs-only; no code, no pins. Verified by: the tree-wide sweep for
+anchors into the two re-nested headings (none) and for README-heading
+parsers (none).
+
+- **The audit doc.** `docs/audit-night-enjoy.md` carries the round:
+  what landed, the anchor sweep, and the honest limits (no markdown
+  lint lane runs on this tree).
+
 ### night-cafe (2026-12-25) — one name, everywhere a human reads it
 
 The owner's ask: every architecture and engine name answers ONE name —

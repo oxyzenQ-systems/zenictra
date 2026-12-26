@@ -65,6 +65,11 @@ index is the map, the files are the territory.
   verified for real, what was deferred and why. They are history,
   not living docs; superseded facts stay in them, named as
   superseded by the living law files. The newest:
+  [audit-night-enjoy.md](audit-night-enjoy.md)
+  — the growth principle on the root README's front door (the
+  owner's "Natural growth, No marketing, No hype" as the lead of a
+  new `## Philosophy` section, the "what zenictra is / will never
+  be" sections nested beneath it unchanged). Before it:
   [audit-night-cybergym-13.md](audit-night-cybergym-13.md)
   — the precision re-measured live (the raw wake ~55 µs late, every
   engine profile ~140 ns), the ghost-touch hardening pinned across
