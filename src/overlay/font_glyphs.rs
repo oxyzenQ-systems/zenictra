@@ -54,9 +54,18 @@ pub(super) const DIGITS: [[u8; 7]; 10] = [
     [
         0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110,
     ],
+    // 9 — night-cybercryo-11, the owner's pair: the tail's left curl
+    // (00001, 00010, 01100) read as g's under-sweep at label scale —
+    // the two glyphs were bowl-plus-left-curl, one row apart. The
+    // rebuilt figure stands the tail STRAIGHT (the bowl's right rim
+    // runs to the baseline): the straight descender a hook cannot
+    // wear, g's wide left sweep and q's x-height bowl stay the
+    // neighbours they were, and the crown row keeps 9 off q the way
+    // the 1's crown keeps it off l. Still a bona fide classic 5x7
+    // shape, hand-checked row by row.
     // 9
     [
-        0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00010, 0b01100,
+        0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00001, 0b00001,
     ],
 ];
 

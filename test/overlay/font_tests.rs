@@ -392,9 +392,10 @@ fn the_g_rides_a_descender_hook_the_nine_cannot_wear() {
     // scale — the old tail (a 3-px hook under the bowl) read as
     // 9's closed bottom. The repaired tail rides the wide left
     // under-swing the y's own bottom wears (the descender family's
-    // language), while 9's bottom stays the thin diagonal it
-    // always was. The pins: the hook row carries at least 3 px
-    // against 9's 2, and the two glyphs' bottom rows differ.
+    // language), while 9's bottom is the thin STRAIGHT stem
+    // (night-cybercryo-11) a hook cannot wear. The pins: the hook
+    // row carries at least 3 px against 9's 1, and the two glyphs'
+    // bottom rows differ.
     let g = glyph('g').expect("the g");
     let nine = glyph('9').expect("the 9");
     let y = glyph('y').expect("the y");
@@ -408,9 +409,38 @@ fn the_g_rides_a_descender_hook_the_nine_cannot_wear() {
     );
     assert!(
         nine[6].count_ones() <= 2,
-        "the 9's bottom stays the thin diagonal"
+        "the 9's bottom stays the thin straight stem"
     );
     assert_ne!(g[6], nine[6], "the two bottoms cannot read as one");
+}
+
+#[test]
+fn the_nine_wears_a_straight_tail_the_hook_cannot_confuse() {
+    // night-cybercryo-11, the owner's pair named again: the first
+    // face's 9 ended in a left curl — bowl plus curl, one row off
+    // g's own shape, and the eye read `9` as `g` at label scale. The
+    // rebuilt tail stands STRAIGHT: the bowl's right rim runs to the
+    // baseline, three stem rows, no curl — the descender a hook
+    // cannot wear. The q stays apart on the direct comparison (same
+    // baseline, the only way one label meets one glyph): the crown
+    // row is the 9's own, the way the 1's crown keeps it off l.
+    let nine = glyph('9').expect("the 9");
+    let g = oqs_glyph('g').expect("the g");
+    let q = oqs_glyph('q').expect("the q");
+    assert_eq!(nine[4], 0b00001, "the stem rides the right rim");
+    assert_eq!(nine[5], 0b00001, "the stem runs straight");
+    assert_eq!(nine[6], 0b00001, "the tail lands on the baseline, no curl");
+    let d = |a: [u8; 7], b: [u8; 7]| (0..7).map(|r| (a[r] ^ b[r]).count_ones()).sum::<u32>();
+    assert!(
+        d(nine, g) >= 8,
+        "the 9 and the g are {} px apart, 8 wanted",
+        d(nine, g)
+    );
+    assert!(
+        d(nine, q) >= 4,
+        "the 9 and the q are {} px apart",
+        d(nine, q)
+    );
 }
 
 #[test]
