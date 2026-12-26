@@ -165,9 +165,23 @@ the header/copyright/footer/margin laws recorded.
 ## 4. What was NOT verified here, stated
 
 - **The compositor lanes** (Proof, E2E, Resource-Contract): no
-  display server or uinput in this sandbox — CI's verdict, watched.
-- **The Kani lane locally**: Kani is not installed; the font field
-  is pure and pin-covered, its interpreted verdict is CI's.
+  display server or uinput in this sandbox — CI's verdict, watched
+  to green on the final push (Proof, Resource-Contract, Cross-Arch,
+  Reproducible: success).
+- **The Kani lane locally**: Kani is not installed; its CI lane ran
+  green on the final push.
+- **The Miri lane's full verdict**: the fleet wall. The pure core
+  leg — the seat carrying the round's own new field tests —
+  finished GREEN on the final push (111 tests running, one family
+  102 passed / 0 failed / 9 ignored at 1241 s); the other three
+  legs died at the workflow's 24-minute wall on the loaded fleet,
+  every family that completed passing with zero failures (the
+  early-pins leg's first family: 16 passed / 0 failed at 1869 s).
+  The same all-walled shape stands on the two commits before this
+  round's — the wall is the fleet's loaded day, not the payload;
+  the workflow's own comment names the remedy's owner: "If 24 still
+  kills a leg, the next measured bump is the owner's call." The
+  bump is left to the owner, stated here.
 - **The 20 px small end**: the counters tighten there — the 5x7
   source's own resolution under any honest AA. A tighter face (more
   cells per glyph) is a SOURCE-table change, the owner's call, not
@@ -190,5 +204,7 @@ the header/copyright/footer/margin laws recorded.
 The round moved one face's rendering law, one button silhouette,
 two header/footer laws, one margin law, and their docs — no
 version, no tag, no key, no config field, no source-table byte.
-Every CI lane this sandbox cannot carry is named above with its
-owner.
+The CI watch's final state on the closing push: twelve of thirteen
+lanes green, the Miri wall's residue named above with its owner.
+The write-cost pins were never widened — the mask law moved the
+code back inside their bands instead.
