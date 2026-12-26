@@ -193,6 +193,14 @@ drifts between docs is a bug.
   planted symlink), fsynced on the same handle, renamed into
   place. A crash mid-save leaves either the old file or the new
   one, never a torn one; a failed save unlinks its own temp.
+- **the diff law** (night-kafein-1) — the atomic save's gate: the
+  ONE writer reads the standing file first and compares its bytes
+  against the text it would land; byte-for-byte equal answers
+  `Unchanged` and the write lane never runs (no temp file, no
+  fsync, no rename, no read-back). A repeated `save-setup` click
+  while nothing moved costs nothing on disk; a real change writes
+  under the full atomic law. Pinned by
+  `the_diff_law_skips_the_write_when_no_byte_moved`.
 - **the precise wait** (night-masterzen-4) — the injector's pause
   engine: `clock_nanosleep` to the ABSOLUTE deadline (no drift
   accumulation) plus a busy spin over the last 200 us (the

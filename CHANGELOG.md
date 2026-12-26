@@ -2794,6 +2794,35 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-kafein-1 (2026-12-27) — the save loop's diff law, the live-color theme mark, the space cell retired
+
+The owner's three rules, landed and pinned:
+
+- **The diff law.** The ONE writer reads the standing file first
+  and compares its bytes against the text it would land: equal
+  bytes answer `SaveOutcome::Unchanged` and the write lane never
+  runs — no temp file, no fsync, no rename, no read-back. A user
+  clicking `save-setup` (or toggling the edit mode) over and over
+  while nothing moved wastes no disk and no energy; the terminal
+  names the skip ("the setup unchanged — nothing to write"). A
+  real change — a theme switch, a bigger bubble, a floated
+  position — writes under the full atomic law as before.
+- **The theme row's `[active]` mark follows the live color.** A
+  custom grey saved through the color lane used to leave
+  `oQs [active]` standing on a look that was no longer oQs; the
+  row answered the saved theme word while the live gradient start
+  had moved off it. A theme is now active exactly while the live
+  color IS its pair's start (`AdcTheme::for_color`); a custom
+  color lights no theme pill and the label reads `theme: custom`.
+- **The `space` cell is retired from the virtual keyboard.** The
+  keys domain and the kernel filter already refused it; the grid
+  still painted a button for it on the keys and session lanes.
+  The grid carries letters, digits, symbols and the four arrow
+  words only — no space button anywhere.
+
+The full record:
+[docs/audit-night-kafein-1.md](docs/audit-night-kafein-1.md).
+
 ### night-cybercryo-22 (2026-12-26) — the oQs smooth twin: the face renders strokes, not blocks
 
 The owner asked whether the small-size blockiness ("8bit hard", the

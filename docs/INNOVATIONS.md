@@ -310,9 +310,13 @@ place (no version bump, no kernel state grown):
    (`add-bubble+` the next free letter at the spawn cascade,
    `del-bubble-` the deterministic last) and `save-setup` queue
    the whole live layout through the player's config write (its
-   own lane beside the session load, its own honest message).
-   Instrument: `the_next_free_letter_walks_the_key_domain`, the
-   action pins.
+   own lane beside the session load, its own honest message —
+   and since night-kafein-1 the write is DIFF-GATED: an
+   unchanged estate answers `Unchanged` and never touches the
+   disk, so a repeated save click while nothing moved costs
+   nothing). Instrument:
+   `the_next_free_letter_walks_the_key_domain`, the
+   action pins, `the_diff_law_skips_the_write_when_no_byte_moved`.
 6. **The active-session lane** — the saved/loaded name becomes the
    active one (the `[active]` mark follows), `del-session` frees
    it (the dim law: no active session, no delete), the empty list

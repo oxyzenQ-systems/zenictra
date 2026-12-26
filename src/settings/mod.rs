@@ -409,3 +409,7 @@ mod tests;
 #[cfg(test)]
 #[path = "../../test/settings_tests_2.rs"]
 mod tests_2;
+
+#[cfg(test)]
+#[path = "../../test/settings_tests_3.rs"]
+mod tests_3;

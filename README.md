@@ -630,8 +630,11 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       the guide line, the input field `[your input is ..b]` (a
       click focuses it; a physical key feeds it only while the
       cursor stands inside the window), the always-visible cell grid
-      — `a`..`z`, `0`..`9`, the ten no-shift symbols, `space`, and
-      the four arrow words `left` `up` `down` `right` — the debug
+      — `a`..`z`, `0`..`9`, the ten no-shift symbols, and the
+      four arrow words `left` `up` `down` `right` (no `space`
+      button — the owner's night-kafein-1 law: the key domain
+      refuses it, the filter refuses it, the grid carries no cell
+      for it) — the debug
       indicator, and the verbs `confirm` / `del`. The grid IS the
       grammar: a `$` on the physical row never lands (only what a
       cell carries can enter). The indicator judges LIVE as you
@@ -689,7 +692,13 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       #112c29). Every pair rides the dark-end law (no end lighter
       than 25% lightness); at boot the picked theme's pair wins
       over the legacy `[global]` gradient end. The window's own
-      panel stays pure black whatever the theme.
+      panel stays pure black whatever the theme. The `[active]`
+      mark follows the LIVE color, never the saved theme word
+      (night-kafein-1): a theme is active exactly while the live
+      gradient start IS its own start, so a custom color saved
+      through the color lane leaves every theme pill plain and the
+      label reads `theme: custom` — a theme click lights its own
+      pill at once.
     - **PROGRAM.** `canvas-screen-autodetect: WxH` names the LIVE
       output, read from the compositor, never a stored guess. The
       canvas preset pills (at most ten, the active one wearing
@@ -736,10 +745,10 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   night-cybercryo-21): a guide line, the input field, the
   always-visible cell grid (never a pop-up), the LIVE debug
   indicator, and the lane's verbs. The strict grammar holds on every
-  lane — the keys and session lanes carry `a`-`z`, `0`-`9`, the ten
-  no-shift symbols and `space` (the keys lane adds the four arrow
-  words), the color lane `#`, `a`-`f`, `0`-`9` — so a glyph no cell
-  carries never enters the buffer. The caps: eight characters for a
+  lane — the keys and session lanes carry `a`-`z`, `0`-`9` and the
+  ten no-shift symbols (no `space` cell since night-kafein-1; the
+  keys lane adds the four arrow words), the color lane `#`, `a`-`f`,
+  `0`-`9` — so a glyph no cell carries never enters the buffer. The caps: eight characters for a
   key (the longest arrow word is five), 24 for a session name
   ("name is 1..=24 chars" when it breaks that law, "sessions full
   delete 1" at fifty sessions — the 50-slot law, night-cybercryo-3),
@@ -1276,7 +1285,16 @@ is never written through), fsynced on the same handle, renamed
 into place — a crash mid-save leaves either the old file or the
 new one, never a torn one: a claim pinned by battery
 (night-frontier-Z4 — the drag-save lane stormed by randomized
-SIGKILLs, every landing old-or-new), not merely documented. One
+SIGKILLs, every landing old-or-new), not merely documented. The
+write is also DIFF-GATED (night-kafein-1): the ONE writer reads
+the standing file first and compares its bytes against the text
+it would land — byte-for-byte equal answers `Unchanged` and the
+write lane never runs (no temp file, no fsync, no rename, no
+read-back). A user clicking `save-setup` over and over while
+nothing moved wastes no disk and no energy; a real change — a
+theme switch, a bigger bubble, a floated position — writes with
+the full atomic law above, and the terminal names the skip
+honestly ("the setup unchanged — nothing to write"). One
 accepted residual, documented
 honestly (the reference project's own stance): a symlink planted
 inside your own config directory is not chased — planting it
