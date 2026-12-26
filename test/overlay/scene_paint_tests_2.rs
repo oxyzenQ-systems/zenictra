@@ -5,9 +5,11 @@
 
 //! A pure move at the #[test] boundaries (night-cybercryo-9, the 600-LOC law): every test byte-identical, the wiring in scene.rs names the five parts, and the shared ink counter lives in the testkit.
 
-use super::testkit::{
-    bubble, canvas, chrome, chrome_window, count_non_transparent, style, window_view,
-};
+use super::testkit::{bubble, chrome, chrome_window, count_non_transparent, style, window_view};
+// The canvas twin's readers ride the native-only boxes (the grey
+// rim, the grip): the mirrored build reads no canvas here.
+#[cfg(not(miri))]
+use super::testkit::canvas;
 use super::*;
 use crate::keys::Key;
 #[test]
@@ -251,9 +253,14 @@ fn the_keyboard_field_paints_the_buffer_in_the_window() {
     chrome.window_origin = (panel.0, panel.1);
     chrome.window_scroll = scroll;
     render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
-    // The field's ink paints inside its box.
+    // The field's ink paints inside its box. The py walk clips to the
+    // canvas the paint clipped to (night-cybercryo-16): the mirrored
+    // seat's scroll lifts the field's box across the twin canvas's
+    // bottom row, and an unclipped walk read past the buffer — the
+    // index-out-of-bounds the miri lane caught (38422 in a
+    // 38400-element twin) while the native canvas never wore it.
     let (x, y, rw, rh) = field.rect;
-    let ink = (y..y + rh)
+    let ink = (y..(y + rh).min(h))
         .flat_map(|py| (x..(x + rw).min(w)).map(move |px| (py, px)))
         .filter(|&(py, px)| pixels[(py * w + px) as usize] == premultiplied(LETTER_INK, s.opacity))
         .count();
