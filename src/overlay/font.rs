@@ -115,8 +115,12 @@ use self::glyphs::{
 };
 
 // The arrow vocabulary rode beside the tables (night-cybercryo-3
-// split): re-exported so every crate::overlay::font::ArrowKind path
-// stays true.
+// split): re-exported so every ArrowKind path through the font
+// module stays true. (The comment spells the re-export without the
+// module-qualified form: this file is path-included by the fuzz
+// harness standalone, and the fuzz include law's precheck greps the
+// raw text for crate-path tokens — a comment carrying one read as
+// law on bedfca5's fuzz lane and failed all three targets honestly.)
 pub use self::glyphs::{ArrowKind, arrow_glyph};
 /// The oQs face's FIGURES — the chamfered digits and marks (night-
 /// cybergym-8, the oxyzenQ-systems face): the crystal cut extended
