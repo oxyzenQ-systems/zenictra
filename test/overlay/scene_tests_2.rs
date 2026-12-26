@@ -151,7 +151,9 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     );
     assert!(has("key-2: b"), "the key rows are buttons now");
     assert!(has("[your input is ..]"), "the keyboard's input field");
-    assert!(has("space"), "the grid's space button");
+    // night-kafein-1: the space button is retired from the grid —
+    // the owner's "total remove support key space".
+    assert!(!has("space"), "the grid carries no space button");
     // night-cybercryo-21: the verify button retired — the debug
     // indicator judges live; confirm is the one verb after it.
     assert!(!has("verify"), "the verify verb is retired");

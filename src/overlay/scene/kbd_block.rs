@@ -14,7 +14,7 @@ use super::*;
 // field "[your input is ..x]" (click to focus; a physical key
 // never lands in it unless the cursor stands inside the window —
 // the independence law), the always-visible cell grid (letters,
-// digits, symbols, the arrows, space — "already there before it
+// digits, symbols, the arrows — "already there before it
 // is clicked", never a pop-up), the debug indicator ("none all
 // fine" / the refusal's own word, judging LIVE on every stroke
 // since night-cybercryo-21), and the lane's verbs. The glyph lane
@@ -22,7 +22,10 @@ use super::*;
 // land (a..z 0..9 the symbols and the four arrows for the keys
 // lane, the same without the arrows for the session lane; # a-f
 // 0-9 for the color lane), so a "$" typed on the physical row
-// never enters the buffer.
+// never enters the buffer. The space is NOT a cell anywhere
+// (night-kafein-1, the owner's law: "total remove support key
+// space") — the keys domain refuses it, the filter refuses it,
+// and the grid carries no button for it.
 //
 // night-cybercryo-21, the owner's corrected flow: the lane's ARM
 // verb opens the keyboard (add-session / add-colors; the keys
@@ -99,15 +102,12 @@ pub(super) fn kbd_block(
         action: SheetAction::FocusKbdInput,
     }]));
     // The grid: whole and always visible (never a pop-up), the
-    // space button riding its own row, the keys lane's four
-    // arrows after it (their words, the physical stroke's own).
+    // keys lane's four arrows after the char cells (their words,
+    // the physical stroke's own). No space button rides any lane
+    // (night-kafein-1).
     let mut row_cells: Vec<SheetCell> = Vec::with_capacity(cells.len());
     for ch in cells {
-        let word = if ch == ' ' {
-            "space".to_string()
-        } else {
-            ch.to_string()
-        };
+        let word = ch.to_string();
         row_cells.push(SheetCell {
             rect: (0, 0, cell_w(&word), SHEET_ROW_H),
             word,
@@ -175,23 +175,22 @@ pub(super) fn kbd_block(
 
 /// The lane's own grid cells and buffer cap — the grammar each
 /// typed lane admits. Keys and session lanes ride the full domain
-/// grammar (a..z, 0..9, the ten symbols, the space); the color
-/// lane rides the hex grammar (#, a-f, 0-9). Pure; the tests pin
-/// every lane's cells and cap against this one law.
+/// grammar (a..z, 0..9, the ten symbols — NO space, the owner's
+/// night-kafein-1 law); the color lane rides the hex grammar (#,
+/// a-f, 0-9). Pure; the tests pin every lane's cells and cap
+/// against this one law.
 pub(crate) fn kbd_cells_and_cap(lane: KbdLane) -> (Vec<char>, usize) {
     match lane {
         KbdLane::Keys => {
             let mut cells: Vec<char> = KEYBOARD_LETTERS.to_vec();
             cells.extend(KEYBOARD_DIGITS);
             cells.extend(KEYBOARD_SYMBOLS);
-            cells.push(' ');
             (cells, EDIT_BUFFER_CAP)
         }
         KbdLane::Session => {
             let mut cells: Vec<char> = KEYBOARD_LETTERS.to_vec();
             cells.extend(KEYBOARD_DIGITS);
             cells.extend(KEYBOARD_SYMBOLS);
-            cells.push(' ');
             (cells, crate::settings::SESSION_NAME_MAX)
         }
         KbdLane::Color => {

@@ -393,22 +393,27 @@ fn the_style_store_pins_the_seven_in_order() {
 fn the_keyboard_cells_carry_the_strict_grammar() {
     // night-cybercryo-2, the owner's filter law: the keys and
     // session lanes carry the full domain grammar (a..z, the
-    // digits, the ten no-shift symbols, the space), the color lane
-    // carries the hex grammar (#, a-f, 0-9) — and a "$" (or any
-    // shift-row glyph) lands in NO lane's buffer: the grid IS the
-    // grammar, nothing a cell does not carry can enter.
+    // digits, the ten no-shift symbols — and NO space since
+    // night-kafein-1, the owner's "total remove support key
+    // space"), the color lane carries the hex grammar (#, a-f,
+    // 0-9) — and a "$" (or any shift-row glyph) lands in NO lane's
+    // buffer: the grid IS the grammar, nothing a cell does not
+    // carry can enter.
     let (keys_cells, keys_cap) = kbd_cells_and_cap(KbdLane::Keys);
     // night-cybercryo-21: ten digits (the old table's stray second
     // zero retired); the four arrows ride the grid as their own
     // word cells, outside the char grammar.
     assert_eq!(
         keys_cells.len(),
-        26 + 10 + 10 + 1,
-        "letters, digits, symbols, space"
+        26 + 10 + 10,
+        "letters, digits, symbols — no space cell"
     );
     assert!(keys_cells.contains(&'a') && keys_cells.contains(&'z'));
     assert!(keys_cells.contains(&'-') && keys_cells.contains(&'/'));
-    assert!(keys_cells.contains(&' '));
+    assert!(
+        !keys_cells.contains(&' '),
+        "the space cell is retired (night-kafein-1)"
+    );
     assert_eq!(keys_cap, EDIT_BUFFER_CAP);
     let (session_cells, session_cap) = kbd_cells_and_cap(KbdLane::Session);
     assert_eq!(

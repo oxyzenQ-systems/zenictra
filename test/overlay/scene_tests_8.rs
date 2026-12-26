@@ -47,7 +47,10 @@ fn the_keys_grid_carries_the_arrows_and_the_strict_filter_holds() {
         cells.iter().all(|c| c.is_ascii()),
         "the glyph cells are ASCII"
     );
-    assert!(cells.contains(&' '), "the space cell rides the keys lane");
+    assert!(
+        !cells.contains(&' '),
+        "no space cell rides the keys lane (night-kafein-1)"
+    );
 }
 
 #[test]

@@ -54,7 +54,9 @@ pub enum KbdLane {
     /// arrow's word from the physical keyboard).
     Keys,
     /// The session lane: the buffer names the session to save
-    /// (the full grammar, the space included).
+    /// (the full grammar, the space NOT included — the owner's
+    /// night-kafein-1 law: the grid carries no space cell, so a
+    /// name is one word of letters, digits, and symbols).
     Session,
     /// The color lane: the buffer names the custom color (# plus
     /// the hex digits, "#rrggbb", the format contract the store's
