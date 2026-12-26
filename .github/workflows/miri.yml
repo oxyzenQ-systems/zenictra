@@ -143,7 +143,9 @@ jobs:
             families: "commands::,ebpf::args::tests,ebpf::filter::tests,keys::tests,overlay::font::tests"
             slug: pure-core
           - title: "Miri UB verification - the scene lane"
-            families: "overlay::scene::tests::"
+            # No trailing :: so one filter covers the family's six
+            # split parts (tests_2..tests_6, night-cybercryo-8).
+            families: "overlay::scene::tests"
             slug: scene-lane
           - title: "Miri UB verification - the paint lane"
             families: "overlay::scene::paint_tests::"

@@ -1,0 +1,241 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+//! The scene lane's tests, part six of six: the judge and resize estate - the confirm judge's domain and strays, the edit constants, the oQs size hierarchy, the rule lines' gaps, and the panel_left fixture helper.
+
+//! A pure move at the #[test] boundaries (night-cybercryo-8, the 600-LOC law): every test byte-identical, the wiring in scene.rs names the six parts.
+
+use super::testkit::window_view;
+use super::*;
+use crate::keys::{Arrow, Key};
+#[test]
+fn the_confirm_judge_binds_the_domain_and_refuses_the_strays() {
+    // night-cybercryo-2: the judge reads the SELECTED ROW (the
+    // clicked key-x row wrote it) and the keyboard's buffer — the
+    // same two-color verdicts, the same words, the same domain.
+    let taken = [
+        Key::Char('a'),
+        Key::Char('b'),
+        Key::Char('c'),
+        Key::Char('d'),
+    ];
+    // The binds: a free letter on the default row, a free digit and
+    // a free symbol on a SELECTED row, and every arrow word.
+    for (no, key_buffer, expected) in [
+        (1, "y", Key::Char('y')),
+        (4, "5", Key::Char('5')),
+        (2, "/", Key::Char('/')),
+        (3, "left", Key::Arrow(Arrow::Left)),
+        (1, "right", Key::Arrow(Arrow::Right)),
+        (2, "up", Key::Arrow(Arrow::Up)),
+        (1, "down", Key::Arrow(Arrow::Down)),
+    ] {
+        assert_eq!(
+            kbd_confirm_judge(no, key_buffer, &taken),
+            KbdConfirmVerdict::Bind { no, to: expected },
+            "the typed {key_buffer:?} at row {no} binds"
+        );
+    }
+    // The invalid keys — RED: the typo, the mid-word, the
+    // out-of-domain word, the empty buffer, the uppercase.
+    for key_buffer in ["lefxf", "lef", "xy", "10", "", "LEFT", "zqx"] {
+        match kbd_confirm_judge(1, key_buffer, &taken) {
+            KbdConfirmVerdict::InvalidKey(word) => {
+                assert!(
+                    word.contains("not a domain key") || word.contains("empty"),
+                    "the stray {key_buffer:?} names the domain or its own emptiness: {word}"
+                );
+            }
+            other => panic!("the stray {key_buffer:?} must refuse, not {other:?}"),
+        }
+    }
+    // The collisions — YELLOW: a key ANOTHER bubble owns.
+    match kbd_confirm_judge(2, "a", &taken) {
+        KbdConfirmVerdict::Collision(word) => {
+            assert!(word.contains("already owns"), "the taken word: {word}")
+        }
+        other => panic!("a taken key must collide, not {other:?}"),
+    }
+    // The target's own key — the clean no-op.
+    match kbd_confirm_judge(2, "b", &taken) {
+        KbdConfirmVerdict::SameKey(word) => {
+            assert!(
+                word.contains("already answers"),
+                "the same-key word: {word}"
+            )
+        }
+        other => panic!("the target's own key must no-op, not {other:?}"),
+    }
+    // The bad numbers — RED: an out-of-range selected row and the
+    // empty layout.
+    for no in [9usize, 0, 44] {
+        match kbd_confirm_judge(no, "y", &taken) {
+            KbdConfirmVerdict::BadNumber(word) => {
+                assert!(
+                    word.contains("does not stand"),
+                    "the stray row {no} names the layout: {word}"
+                );
+            }
+            other => panic!("the stray row {no} must refuse, not {other:?}"),
+        }
+    }
+    match kbd_confirm_judge(1, "y", &[]) {
+        KbdConfirmVerdict::BadNumber(word) => {
+            assert!(
+                word.contains("no bubble stands"),
+                "the empty layout: {word}"
+            )
+        }
+        other => panic!("the empty layout must refuse, not {other:?}"),
+    }
+}
+
+#[test]
+fn the_edit_form_constants_carry_the_owners_clocks() {
+    // night-cybergym-7: the 3-second settle retired with the old
+    // lane (the confirm button owns the judging now — the owner's
+    // own ask, "realtime tanpa wait jeda 3 detik"); the clocks that
+    // remain are the blip's cadence and the two buffers' caps.
+    assert_eq!(EDIT_BLINK_MS, 400, "the blip's own pace");
+    assert_eq!(
+        EDIT_BUFFER_CAP, 8,
+        "the cap holds the longest word twice over"
+    );
+}
+
+#[test]
+fn the_oqs_size_hierarchy_leads_with_the_titles() {
+    // night-cybergym-8, the owner's ask ("pastikan sesuaikan sizenya
+    // — jangan disama ratakan semua, bahaya bisa sulit dibaca"): the
+    // window's rows ride TWO tiers, never one flat size — the brand
+    // line and the section titles lead a tier above the body labels,
+    // and the body rides the cells' own scale (one glyph law for a
+    // row and its verb). The lead tier is 21 px of glyph (5x7 at
+    // scale 3), the body 14 px (scale 2) — the hierarchy the eye
+    // reads before it reads a word.
+    let (_, _, _, labels) = window_surface_centered(&window_view(), 1920, 1200);
+    let brand = labels
+        .iter()
+        .find(|l| l.word.starts_with("zenictra"))
+        .expect("the brand line");
+    let main = labels
+        .iter()
+        .find(|l| l.word == "MAIN")
+        .expect("the MAIN section title");
+    let advanced = labels
+        .iter()
+        .find(|l| l.word == "ADVANCED")
+        .expect("the ADVANCED section title");
+    let body = labels
+        .iter()
+        .find(|l| l.word.starts_with("session:"))
+        .expect("a body row");
+    assert!(
+        brand.scale > body.scale,
+        "the brand line leads the body ({} vs {})",
+        brand.scale,
+        body.scale
+    );
+    assert_eq!(brand.scale, main.scale, "the titles share the lead tier");
+    assert_eq!(main.scale, advanced.scale, "every section title leads");
+    assert_eq!(
+        body.scale,
+        ((SHEET_ROW_H - 8) / 7).max(1),
+        "the body rides the cells' own scale"
+    );
+    assert_eq!(
+        brand.scale,
+        ((SHEET_ROW_H - 8) / 7).max(1) + 1,
+        "one tier up"
+    );
+}
+
+// ── night-cybergym-9, the rule lines: the sub-box gap craft ──
+
+#[test]
+fn the_rule_lines_carry_the_sub_box_gaps() {
+    // The owner's ask: "the content has a gap/border sub-box ... use
+    // a smooth line like the bottom-border indicator's style, and
+    // below it, above the close button, because the last gap
+    // boundary is there" — every group separator is a RULE row: an
+    // empty word on the rule flag, one full row slot, the bar
+    // spanning the content's width; the banner's rule leads below
+    // the copyright; the footer's dash rule RETIRES with
+    // night-cybergym-10 (the owner's verdict, "ada stale '-' di
+    // bawah button turn-off-zenictra" — the pinned footer is the
+    // two verbs and the version row, nothing between). The
+    // slot law: a rule occupies exactly the row the dash label
+    // occupied — the estate's depth and every row's place are
+    // unchanged, the scroll's measure honest.
+    let view = window_view();
+    let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
+    let rules: Vec<&super::WindowLabel> = labels.iter().filter(|l| l.rule).collect();
+    assert!(
+        rules.len() >= 12,
+        "every group separator is a rule (found {})",
+        rules.len()
+    );
+    for label in &rules {
+        assert!(
+            label.word.is_empty(),
+            "a rule rides an empty word, never a glyph"
+        );
+        let (lx, _ly, lw, lh) = label.rect;
+        assert_eq!(lw, SHEET_CONTENT_FLOOR_W, "the bar spans the content");
+        assert_eq!(lh, SHEET_ROW_H, "the rule occupies its full row slot");
+        assert!(
+            lx == panel_left(&view, 1920, 1200) + SHEET_PAD,
+            "the bar starts at the content's own left edge"
+        );
+    }
+    // The banner's rule: the header's third row, below the
+    // copyright — the estate's FIRST boundary (the owner: "the gap
+    // starts below the copyright header").
+    assert!(labels[0].word.starts_with("zenictra"));
+    assert!(labels[1].word.starts_with("copyright"));
+    assert!(labels[2].rule, "the banner rule leads the estate");
+    // The footer's dash rule: RETIRED (night-cybergym-10, the
+    // owner's verdict, "ada stale '-' di bawah button
+    // turn-off-zenictra") — not one dash label stands anywhere in
+    // the estate: every group boundary is a rule bar now, and the
+    // pinned footer is close, turn-off, version, nothing else.
+    let dashes: Vec<&super::WindowLabel> =
+        labels.iter().filter(|l| !l.rule && l.word == "-").collect();
+    assert!(
+        dashes.is_empty(),
+        "the footer's dash label retired — no bare `-` glyph remains"
+    );
+    // The footer's pinned label is the VERSION row alone: the last
+    // label carries the package's own version, cut at compile time.
+    let last = labels.last().expect("the estate carries labels");
+    assert!(
+        last.word.starts_with('v'),
+        "the footer's pinned label is the version row (found {:?})",
+        last.word
+    );
+    // The slot law: the estate's own depth is unchanged — the
+    // deepest content pixel rides where the dash-label estate put
+    // it (every rule row holds the row a dash label held, the one
+    // rule-per-slot exchange never growing the scroll).
+    let deepest = cells
+        .iter()
+        .map(|c| c.rect.1 + c.rect.3)
+        .max()
+        .expect("the estate carries cells");
+    let deepest_label = labels
+        .iter()
+        .map(|l| l.rect.1 + l.rect.3)
+        .max()
+        .expect("the estate carries labels");
+    assert!(
+        deepest >= deepest_label - SHEET_ROW_H,
+        "the estate's depth rides the same rows"
+    );
+}
+
+/// The panel's left edge at the canvas's center — the helper the
+/// rule test reads (the same clamp the centered build carries).
+fn panel_left(view: &super::WindowView, w: i32, h: i32) -> i32 {
+    let (panel, _, _, _) = window_surface_centered(view, w, h);
+    panel.0
+}

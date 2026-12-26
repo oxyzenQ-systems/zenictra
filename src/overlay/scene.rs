@@ -448,9 +448,32 @@ pub(crate) mod testkit {
     }
 }
 
+// The scene lane's tests ride six parts (night-cybercryo-8, the
+// 600-LOC split): one estate, six seats, every test byte-identical —
+// the walk cuts only at #[test] boundaries.
 #[cfg(test)]
 #[path = "../../test/overlay/scene_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_tests_2.rs"]
+mod tests_2;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_tests_3.rs"]
+mod tests_3;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_tests_4.rs"]
+mod tests_4;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_tests_5.rs"]
+mod tests_5;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_tests_6.rs"]
+mod tests_6;
 
 #[cfg(test)]
 #[path = "../../test/overlay/scene_paint_tests.rs"]

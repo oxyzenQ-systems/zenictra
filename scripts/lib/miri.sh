@@ -57,10 +57,12 @@
 #                            single-sourced kernel filter)
 #   - keys::tests            the evdev keycode table
 #   - overlay::font::tests   the 5x7 glyph table
-#   - overlay::scene::tests::          the scene laws and the
+#   - overlay::scene::tests    the scene laws and the
 #                            chrome pins (the console and pill
 #                            geometry and ink - the compactness
-#                            law's scene seam)
+#                            law's scene seam; the filter covers
+#                            the family's split parts
+#                            tests_2..tests_6, night-cybercryo-8)
 #   - overlay::scene::paint_tests::    the bubble renderer's paint
 #                            pins (the heavy interpreted half - its
 #                            own seam so CI runs it as its own job)
@@ -110,17 +112,19 @@ resolve_nightly_name() {
 }
 
 # The audited scope: the pure families (the admission law above owns
-# what may enter them). The two scene seams (tests:: vs
-# paint_tests::) are the compactness law's micro-split: CI runs them
-# as separate parallel jobs, and the default local run walks the
-# union.
+# what may enter them). The two scene seams (the tests:: parts vs
+# the paint_tests:: parts) are the compactness law's micro-split: CI
+# runs them as separate parallel jobs, and the default local run
+# walks the union. The filters carry no trailing :: so one seat
+# covers a family's split parts (tests_2..tests_6 under scene,
+# night-cybercryo-8; the paint family keeps its own seam).
 readonly MIRI_AUDIT_MODULES=(
     "commands::"
     "ebpf::args::tests"
     "ebpf::filter::tests"
     "keys::tests"
     "overlay::font::tests"
-    "overlay::scene::tests::"
+    "overlay::scene::tests"
     "overlay::scene::paint_tests::"
 )
 
