@@ -279,7 +279,9 @@ pub struct WindowView {
     pub color: Rgb,
     /// The saved color slots, at most ten (the swatch cells).
     pub colors: Vec<Rgb>,
-    /// The named sessions, at most ten (the session pills).
+    /// The named sessions, at most 50 (the session pills; the
+    /// owner's 50-slot law, night-cybercryo-3 — the list scrolls
+    /// inside the fixed frame when the estate outgrows the view).
     pub sessions: Vec<String>,
     /// The ACTIVE session's name (the pill that carries [active];
     /// None = the live setup, no session named yet).

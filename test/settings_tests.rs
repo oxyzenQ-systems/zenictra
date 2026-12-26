@@ -304,7 +304,7 @@ fn the_bands_refuse_outside_values() {
         colors: vec![crate::config::Rgb::parse("#a855f7").unwrap(); 10],
         ..Settings::default()
     };
-    s.sessions = (0..11)
+    s.sessions = (0..51)
         .map(|i| Session {
             name: format!("s{i}"),
             layout: vec![],
@@ -316,7 +316,7 @@ fn the_bands_refuse_outside_values() {
         })
         .collect();
     assert!(matches!(s.validate(), Err(SettingsError::Validate(_))));
-    s.sessions.truncate(10);
+    s.sessions.truncate(crate::settings::SESSION_SLOTS_MAX);
     s.sessions[0].name = "x".repeat(25);
     assert!(matches!(s.validate(), Err(SettingsError::Validate(_))));
     s.sessions[0].name = "x".repeat(24);
@@ -1049,4 +1049,82 @@ fn the_rebrand_unifies_the_four_names_under_oqs() {
         !theme_fix.contains("neon-purple"),
         "the fix never names a retired spelling: {theme_fix}"
     );
+}
+
+#[test]
+fn the_full_50x50_estate_round_trips_under_the_read_cap() {
+    // night-cybercryo-3, the 50-slot law's honest half: a FULL
+    // estate — fifty sessions, every one carrying fifty bubbles and
+    // every look lane ridden along — must serialize, seal, parse
+    // and validate clean. This is the pin the 64 KiB read cap
+    // broke: a legal 50x50 file serializes to ~68 KiB, so the cap
+    // walked to 128 KiB with the ceiling; this test fails the day
+    // anyone walks either number alone again (the ceiling and the
+    // cap are one law, tested as one).
+    let s = Settings {
+        sessions: (0..crate::settings::SESSION_SLOTS_MAX)
+            .map(|i| {
+                let name = format!("setup {i}");
+                let layout = (0..50)
+                    .map(|j| {
+                        // The longest key spelling (the five-char
+                        // arrow word 'right') on EVERY bubble and
+                        // 4-digit coordinates: the honest worst case
+                        // per bubble, so the size assertion below
+                        // measures the ceiling, not a lucky draw.
+                        let key = crate::keys::Key::parse("right").expect("the arrow parses");
+                        Bubble {
+                            key,
+                            x: 1000 + (j % 10) * 111,
+                            y: 1000 + (j / 10) * 111,
+                            inject: BubbleInject::Pointer,
+                        }
+                    })
+                    .collect();
+                Session {
+                    name,
+                    layout,
+                    theme: Some(crate::settings::AdcTheme::Mariana),
+                    style: Some(crate::settings::AdcStyle::Hexagon),
+                    engine: Some(crate::settings::AdcEngine::LowLatency),
+                    opening: Some(crate::settings::AdcOpening::BlackholeBirth),
+                    motion: Some(crate::settings::AdcMotion::Comet),
+                }
+            })
+            .collect(),
+        ..Settings::default()
+    };
+    assert!(
+        s.validate().is_ok(),
+        "the full 50x50 estate is legal — the 50-slot law"
+    );
+    let toml = s.to_toml();
+    let size = toml.len() as u64;
+    assert!(
+        size > 64 << 10,
+        "the fixture must honestly exceed the retired 64 KiB cap (is {size})"
+    );
+    assert!(
+        size <= 128 << 10,
+        "the full estate must sit under the 128 KiB read cap (is {size})"
+    );
+    // The sealed round-trip: the writer's own grammar, re-read and
+    // re-validated whole (the seal line included).
+    let dir = std::env::temp_dir().join("zenictra-50x50-roundtrip");
+    std::fs::create_dir_all(&dir).expect("the fixture dir");
+    let path = dir.join("zen.toml");
+    save_unified_at(&path, &Config::default_config(), &s).expect("the full save");
+    let reloaded =
+        Settings::load_unified(&path, &Config::default_config()).expect("the full estate reloads");
+    assert_eq!(
+        reloaded.sessions.len(),
+        crate::settings::SESSION_SLOTS_MAX,
+        "all fifty sessions survive the round-trip"
+    );
+    assert_eq!(reloaded.sessions[0].layout.len(), 50);
+    assert!(
+        reloaded.validate().is_ok(),
+        "the reloaded full estate validates clean"
+    );
+    std::fs::remove_dir_all(&dir).ok();
 }

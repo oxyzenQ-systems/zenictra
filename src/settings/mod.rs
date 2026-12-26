@@ -80,7 +80,7 @@
 //! oxyzenQ-77ADC profiles (adaptive the default); theme: the eleven whole-look
 //! presets (oQs the default, the shipped pair); color:
 //! `#rrggbb`; at
-//! most 10 saved color slots and 10 named sessions (a session's
+//! most 10 saved color slots and 50 named sessions (a session's
 //! layout: at most 50 bubbles, the owner's 50-key law); canvas
 //! presets: at most 10, `WxH`, the default 1920x1200 the floor law.
 
@@ -109,8 +109,12 @@ pub const COLOR_SLOTS_MAX: usize = 10;
 /// clamped value).
 pub const OPACITY_FLOOR: f64 = 0.3;
 
-/// The maximum named sessions (the owner's law).
-pub const SESSION_SLOTS_MAX: usize = 10;
+/// The maximum named sessions (the owner's law, night-cybercryo-3:
+/// the ceiling walked from ten to fifty — the session lane's own
+/// 50-slot law, the bubble keys' twin; the window's scroll viewport
+/// carries the longer list inside the same fixed phone-screen
+/// frame).
+pub const SESSION_SLOTS_MAX: usize = 50;
 
 /// The maximum characters in a session name (the sheet paints it;
 /// longer names are refused, not truncated — an honest name is a
@@ -759,7 +763,8 @@ pub struct Settings {
     pub theme: AdcTheme,
     /// The saved color slots, at most 10.
     pub colors: Vec<Rgb>,
-    /// The named sessions, at most 10.
+    /// The named sessions, at most 50 (the owner's 50-slot law,
+    /// night-cybercryo-3).
     pub sessions: Vec<Session>,
     /// The canvas presets, at most 10 (night-masterzen-3): the
     /// layout coordinate spaces the estate assumes — the default
@@ -1732,9 +1737,13 @@ fn fmt_opacity(v: f64) -> String {
 
 /// The read lane: the same path-security read the bubble config
 /// carries (owner-checked, size-capped — a shared helper would be
-/// its own refactor; the settings file is capped tighter: 64 KiB
-/// covers ten sessions of fifty bubbles with headroom).
-const SETTINGS_FILE_MAX_BYTES: u64 = 64 << 10;
+/// its own refactor; the settings file is capped tighter: 128 KiB
+/// covers the FULL legal estate — fifty sessions of fifty bubbles
+/// with every look lane ridden along — with headroom. The 64 KiB
+/// era died with the 50-slot law (night-cybercryo-3): a full
+/// 50x50 estate serializes to ~68 KiB, so the old cap would refuse
+/// the very file the law allows the owner to save).
+const SETTINGS_FILE_MAX_BYTES: u64 = 128 << 10;
 
 fn read_settings_file(path: &Path) -> std::io::Result<String> {
     if let Ok(md) = std::fs::metadata(path) {

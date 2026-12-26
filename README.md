@@ -701,7 +701,8 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   "wrong format colors", a full palette "slots full remove one".
   The name strip: `a`-`z`, `0`-`9`, space, at most 24 characters —
   "name is 1..=24 chars" when it breaks that law, "sessions full
-  delete 1" at ten sessions, a same name re-saves.
+  delete 1" at fifty sessions (the 50-slot law,
+  night-cybercryo-3), a same name refuses.
 
   The edit mode, while it stands:
  The input region swaps to
@@ -798,7 +799,8 @@ every byte above the seal line. What it carries:
   one applied realtime on the click;
 - the console and window places (`console_x` / `console_y`,
   `window_x` / `window_y` under `[global]`);
-- at most ten named edit sessions: a session is a layout (at most
+- at most 50 named edit sessions (the 50-slot law,
+  night-cybercryo-3): a session is a layout (at most
   50 bubbles) with the theme, style, engine, opening and bubble
   animation riding beside it — a saved session cuts the live look
   lanes, a load applies them realtime; a session saved before the

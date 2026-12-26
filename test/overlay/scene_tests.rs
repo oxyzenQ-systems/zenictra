@@ -1632,7 +1632,7 @@ fn the_commit_law_judges_the_owners_own_examples() {
         }
         other => panic!("'my pubg setup 1' must save: {other:?}"),
     }
-    let ten: Vec<crate::settings::Session> = (0..crate::settings::SESSION_SLOTS_MAX)
+    let full: Vec<crate::settings::Session> = (0..crate::settings::SESSION_SLOTS_MAX)
         .map(|i| crate::settings::Session {
             name: format!("setup {i}"),
             layout: vec![],
@@ -1643,13 +1643,13 @@ fn the_commit_law_judges_the_owners_own_examples() {
             motion: None,
         })
         .collect();
-    match session_commit_judge("my cod setup", &ten) {
+    match session_commit_judge("my cod setup", &full) {
         SessionVerdict::Refuse(word) => assert_eq!(word, verdicts::SESSIONS_FULL),
-        other => panic!("an eleventh session must refuse: {other:?}"),
+        other => panic!("a fifty-first session must refuse: {other:?}"),
     }
     // The duplicate law: "setup 3" is taken — the owner's own word
     // refuses it (the re-save lane retired with del-session).
-    match session_commit_judge("setup 3", &ten) {
+    match session_commit_judge("setup 3", &full) {
         SessionVerdict::Refuse(word) => {
             assert_eq!(word, verdicts::DUPLICATE_SESSION, "the owner's own word")
         }
