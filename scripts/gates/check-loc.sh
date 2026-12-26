@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only — zenictra is a Linux eBPF tool; no other OS is supported.
 #
-# ZENICTRA RUST SOURCE FILE LOC CHECK (night-cybercryo-3)
+# zenictra rust source file LOC CHECK (night-cybercryo-3)
 #
 # Ensures every Rust source file in the tree stays under the hard LOC
 # cap. Owner rule (the zyntralium twin, NIGHT-improve-44's no-mercy

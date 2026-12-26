@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only — zenictra is a Linux eBPF tool; no other OS is supported.
 #
-# ZENICTRA SCRIPTS FILE LOC CHECK (night-cybercryo-3)
+# zenictra scripts file LOC CHECK (night-cybercryo-3)
 #
 # Ensures every script under scripts/ (shell AND python, recursive)
 # stays under the hard LOC cap. Owner rule (the zyntralium twin,
