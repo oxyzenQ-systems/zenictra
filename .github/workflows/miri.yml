@@ -122,12 +122,22 @@ jobs:
     # MEASURED shapes (night-cybergym-11's CI round): the green
     # scene lane 7m16s on a calm day, 10m15s twice on a loaded one
     # (killed mid-family, 109 tests ok); the paint lane 6m54s
-    # after its canvas-law round. The cap grows to 16 minutes —
+    # after its canvas-law round. The cap grew to 16 minutes —
     # the same ~4-minute runaway margin the original carried, now
     # measured against the loaded-day shape, not the calm one. A
     # burden test that slipped the admission law still dies here,
-    # loudly, with its log uploaded.
-    timeout-minutes: 16
+    # loudly, with its log uploaded. The cap grows to 24 minutes
+    # (night-cybercryo-15, the loaded-fleet day 2026-12-26): the
+    # two heavy legs were killed at the 16-minute wall on every
+    # push that day — twenty consecutive runs, the pure core green
+    # in 3.5m each time, the test counts unchanged by the 600-LOC
+    # splits (the same tests, new module seats) — the fleet's own
+    # day ran the interpreter past the 40-percent envelope and the
+    # wall never let a leg finish. The margin over the kill point
+    # is the design's own (~8 minutes); a true burden test still
+    # dies inside it, loudly. If 24 still kills a leg, the next
+    # measured bump is the owner's call.
+    timeout-minutes: 24
     strategy:
       # Every family's verdict stands on its own: one red family
       # must not cancel the others' evidence.
