@@ -81,6 +81,12 @@ fn the_brand_word_paints_the_lone_q_in_the_brand_purple_and_the_rest_white() {
         let g = (p >> 8) & 0xFF;
         let b = p & 0xFF;
         assert!(a > 0, "every painted pixel carries alpha");
+        // The word's softest rim (night-caffeine-2's field pays
+        // fractions down to a single alpha step): too faint to
+        // classify, too faint for the eye — skip.
+        if (p & 0xFF_FF_FF) <= 0x02_02_02 {
+            continue;
+        }
         // Premultiplied channels: white reads r == g == b; the purple
         // reads b > r > g.
         if r == g && g == b {

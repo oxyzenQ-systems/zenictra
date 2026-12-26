@@ -5,7 +5,7 @@
 
 //! A pure move at the #[test] boundaries (night-cybercryo-9, the 600-LOC law): every test byte-identical, the wiring in scene.rs names the five parts, and the shared ink counter lives in the testkit.
 
-use super::testkit::{bubble, canvas, chrome, count_non_transparent, smooth_full_ink, style};
+use super::testkit::{bubble, canvas, chrome, count_non_transparent, krypton_full_ink, style};
 use super::*;
 use crate::keys::Key;
 use crate::settings::AdcStyle;
@@ -418,15 +418,17 @@ fn the_letter_paints_its_ink() {
     );
     // The 'a' glyph has set pixels in its middle rows — at least one
     // pixel in the bubble's own box must answer the near-white ink
-    // (the box scan, not the old whole-frame slice: the console
-    // bubble paints its own ink in a far corner since
-    // night-masterzen-2).
-    let alpha = (0.8_f64 * 255.0).round() as u32;
-    let ink = (alpha << 24)
-        | (((0xF2 * alpha + 127) / 255) << 16)
-        | (((0xF4 * alpha + 127) / 255) << 8)
-        | ((0xF8 * alpha + 127) / 255);
-    let found = (0..48).any(|y| (0..48).any(|x| pixels[(y * w + x) as usize] == ink));
+    // SRC-OVER the fill under it (night-caffeine-2's blend law: the
+    // letter's edge pixels compose, never overwrite — the expected
+    // byte is the same arithmetic the blit paints, the fill's own
+    // gradient at the row the pixel sits in).
+    let s = style();
+    let ink = |row: i32| {
+        let t = (f64::from(row) + 0.5) / 48.0;
+        let fill = premultiplied(s.gradient_start.lerp(s.gradient_end, t), 0.8);
+        blend_over(fill, premultiplied(LETTER_INK, 0.8))
+    };
+    let found = (0..48).any(|y| (0..48).any(|x| pixels[(y * w + x) as usize] == ink(y)));
     assert!(found, "the letter's ink appears in the bubble's box");
 }
 
@@ -480,11 +482,12 @@ fn the_seven_styles_paint_distinct_silhouettes() {
             .count();
         counts.push(painted);
         assert!(painted > 500, "{shape:?} paints a body ({painted} px)");
-        // The whole-letter law, on the smooth face (night-cybercryo-
-        // 22): the twin's INTERIOR pixels are exactly the full ink
-        // that lands — a silhouette that clips its glyph paints
-        // fewer; the boundary pixels ride the softer coverages.
-        let expected = smooth_full_ink('a', shape, size);
+        // The whole-letter law, on the field face (night-caffeine-
+        // 2): the pixels whose centers sit a half-pixel or deeper
+        // inside the ink are exactly the full ink that lands — a
+        // silhouette that clips its glyph paints fewer; the boundary
+        // pixels ride the fractional coverages.
+        let expected = krypton_full_ink('a', shape, size);
         assert_eq!(
             i64::try_from(ink).expect("usize into i64"),
             expected,

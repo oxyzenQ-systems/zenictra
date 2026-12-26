@@ -351,7 +351,10 @@ fn the_window_paints_its_panel_labels_and_cells() {
     // The title's ink: the banner's first label's plain-text pixels.
     let title = &labels[0];
     let (lx, ly, lw, lh) = title.rect;
-    let ink = premultiplied(LETTER_INK, 1.0 * 0.85);
+    // The label's ink composes src-over the black scrim
+    // (night-caffeine-2) — the alpha walks to full, the channels
+    // keep the ink's shade.
+    let ink = blend_over(premultiplied(BLACK, 1.0), premultiplied(LETTER_INK, 0.85));
     let title_ink = (ly..ly + lh)
         .flat_map(|yy| (lx..lx + lw).map(move |xx| (yy, xx)))
         .filter(|&(yy, xx)| pixels[(yy * w + xx) as usize] == ink)

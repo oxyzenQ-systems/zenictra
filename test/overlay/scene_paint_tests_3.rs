@@ -340,7 +340,10 @@ fn the_banner_brand_line_wears_the_krypton_title_face() {
     // glyph row 2 (the z's top bar) spans ly + 2 + 6 .. ly + 2 + 9.
     // The classic z's row 2 is 0b11111; the oQs cut chamfers
     // both ends (0b01110) — the first column is the proof.
-    let ink = premultiplied(LETTER_INK, 1.0 * 0.85);
+    // The label's ink composes src-over the panel's black scrim
+    // (night-caffeine-2): the alpha walks to full, the channels keep
+    // the ink's own shade — the same arithmetic the blit paints.
+    let ink = blend_over(premultiplied(BLACK, 1.0), premultiplied(LETTER_INK, 0.85));
     let bar_y = ly + 2 + 7; // the mid row of the top bar's band
     assert_ne!(
         pixels[((bar_y) * w + lx + 1) as usize],
@@ -513,7 +516,12 @@ fn the_refused_field_blinks_its_own_color() {
     let mut ink = 0;
     for py in debug.rect.1..debug.rect.1 + debug.rect.3 {
         for px in debug.rect.0..debug.rect.0 + debug.rect.2 {
-            if pixels[(py * w + px) as usize] == premultiplied(super::BLINK_YELLOW, 0.85) {
+            if pixels[(py * w + px) as usize]
+                == blend_over(
+                    premultiplied(BLACK, 1.0),
+                    premultiplied(super::BLINK_YELLOW, 0.85),
+                )
+            {
                 ink += 1;
             }
         }
@@ -547,7 +555,12 @@ fn the_refused_field_blinks_its_own_color() {
     let mut yellow = 0;
     for py in debug.rect.1..debug.rect.1 + debug.rect.3 {
         for px in debug.rect.0..debug.rect.0 + debug.rect.2 {
-            if pixels[(py * w + px) as usize] == premultiplied(super::BLINK_YELLOW, 0.85) {
+            if pixels[(py * w + px) as usize]
+                == blend_over(
+                    premultiplied(BLACK, 1.0),
+                    premultiplied(super::BLINK_YELLOW, 0.85),
+                )
+            {
                 yellow += 1;
             }
         }

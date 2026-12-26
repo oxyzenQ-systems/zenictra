@@ -154,7 +154,7 @@ jobs:
         # the lists in lockstep (the drift net above owns the catch).
         leg:
           - title: "Miri UB verification - the pure core"
-            families: "commands::,ebpf::args::tests,ebpf::filter::tests,keys::tests,overlay::font::tests"
+            families: "commands::,ebpf::args::tests,ebpf::filter::tests,keys::tests,overlay::font::tests,overlay::font::field_tests"
             slug: pure-core
           - title: "Miri UB verification - the scene lane"
             # No trailing :: so one filter covers the family's six

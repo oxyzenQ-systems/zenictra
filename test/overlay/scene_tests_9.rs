@@ -40,9 +40,9 @@ fn the_console_paints_the_oqs_face() {
     let ink = |lx: i32, ly: i32| pixels[((cy + ly) * w + cx + lx) as usize] == full;
     // The strip's geometry is paint_console's own law: 17 columns of
     // scale = inner / 17, centered in the box. The face is the
-    // smooth twin now (night-cybercryo-22, scale 2 at this console
-    // size): each glyph cell's full ink is the twin's interior —
-    // the same prediction the bubble pins ride.
+    // krypton field now (night-caffeine-2, scale 2 at this console
+    // size): each glyph cell's full ink is its half-pixel-deep
+    // interior — the same prediction the bubble pins ride.
     let ring_w = (size / 12).max(2);
     let scale = ((size - ring_w * 2 - 4) / 17).max(1);
     let gx0 = (size - 17 * scale) / 2;
@@ -65,17 +65,17 @@ fn the_console_paints_the_oqs_face() {
     let (_, n2) = cell_ink(2);
     let predicted = |c: char| {
         let glyph = crate::overlay::font::oqs_glyph(c).expect("the strip symbol");
-        let twin = crate::overlay::font::smooth_rows(glyph);
-        let half = i64::from((scale / 2).max(1));
         let mut interior = 0i64;
-        for (r, row) in twin.iter().enumerate() {
-            for cc in 0..10usize {
-                if row & (1 << (9 - cc)) != 0 && font::smooth_coverage(&twin, r, cc) == 1.0 {
+        for py in 0..7 * scale {
+            for px in 0..5 * scale {
+                let x = (f64::from(px) + 0.5) / f64::from(scale);
+                let y = (f64::from(py) + 0.5) / f64::from(scale);
+                if font::krypton_pixel_alpha(&glyph, x, y, scale) == 1.0 {
                     interior += 1;
                 }
             }
         }
-        interior * half * half
+        interior
     };
     assert!(
         n0 > 5 && n1 > 5 && n2 > 5,
@@ -84,7 +84,7 @@ fn the_console_paints_the_oqs_face() {
     assert_eq!(
         (n0, n1, n2),
         (predicted('o'), predicted('Q'), predicted('s')),
-        "the strip rides the smooth twin whole (interior counts exact)"
+        "the strip rides the field whole (interior counts exact)"
     );
     assert!(
         n1 > n0 && n1 > n2,

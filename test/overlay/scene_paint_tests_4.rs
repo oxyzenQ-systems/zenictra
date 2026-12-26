@@ -514,9 +514,9 @@ fn the_touch_lane_adopts_the_first_finger_and_keeps_it() {
 // ── night-cybergym-15: the finger-cursor lane ────────────────────────
 
 #[test]
-#[ignore = "the local visual preview lane — the smooth face's 9/g and curves to /tmp for the eye"]
-fn smooth_face_visual_preview() {
-    // night-cybercryo-22's local check: the owner's own complaint —
+#[ignore = "the local visual preview lane — the field face's 9/g and curves to /tmp for the eye"]
+fn field_face_visual_preview() {
+    // night-caffeine-2's local check: the owner's own complaint —
     // the 9 against the g, the curved letters, the small sizes — as
     // one clean sheet: three bubble estates (20, 32, 48 px) wearing
     // the pairs and the curves, nothing else on the canvas.
@@ -561,5 +561,5 @@ fn smooth_face_visual_preview() {
     }
     let mut ppm = format!("P6\n{w} {h}\n255\n").into_bytes();
     ppm.extend_from_slice(&out);
-    std::fs::write("/tmp/smooth_face_preview.ppm", ppm).expect("the sheet writes");
+    std::fs::write("/tmp/field_face_preview.ppm", ppm).expect("the sheet writes");
 }

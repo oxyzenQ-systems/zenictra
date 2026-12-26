@@ -6,7 +6,7 @@
 //! A pure move at the #[test] boundaries (night-cybercryo-9, the 600-LOC law): every test byte-identical, the wiring in scene.rs names the five parts, and the shared ink counter lives in the testkit.
 
 use super::testkit::{
-    bubble, chrome, chrome_window, count_non_transparent, smooth_full_ink, smooth_top_row, style,
+    bubble, chrome, chrome_window, count_non_transparent, krypton_full_ink, krypton_top_row, style,
     window_view,
 };
 // The canvas twin's readers ride the native-only boxes (the grey
@@ -67,10 +67,11 @@ fn the_whole_letter_rides_every_shape_across_the_size_band() {
                 .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
                 .count();
             counts.push(painted);
-            // The whole-letter law, on the smooth face
-            // (night-cybercryo-22): the twin's interior pixels are
-            // exactly the full ink that lands, whatever the size.
-            let expected = smooth_full_ink('a', shape, size);
+            // The whole-letter law, on the field face
+            // (night-caffeine-2): the pixels whose centers sit a
+            // half-pixel or deeper inside the ink are exactly the
+            // full ink that lands, whatever the size.
+            let expected = krypton_full_ink('a', shape, size);
             assert_eq!(
                 i64::try_from(ink).expect("usize into i64"),
                 expected,
@@ -138,9 +139,9 @@ fn the_corner_inkers_ride_whole_on_every_shape() {
                     .flat_map(|py| (bx..bx + size).map(move |px| (py, px)))
                     .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
                     .count();
-                // The smooth face's law (night-cybercryo-22): the
-                // twin's interior pixels are the full ink.
-                let expected = smooth_full_ink(c, shape, size);
+                // The field face's law (night-caffeine-2): the
+                // half-pixel-deep centers are the full ink.
+                let expected = krypton_full_ink(c, shape, size);
                 assert_eq!(
                     i64::try_from(ink).expect("usize into i64"),
                     expected,
@@ -181,11 +182,12 @@ fn the_x_height_letter_rides_the_half_row_lift() {
             &chrome((1000, 1000)),
             &s,
         );
-        // The probe rides the smooth face's own ink (night-
-        // cybercryo-22): a pixel IS face ink when its channels are
-        // LETTER_INK premultiplied at its own alpha — whatever
-        // coverage the pixel's neighborhood named. The top ROW is
-        // the law; the coverage is the twin's.
+        // The probe rides the field face's own ink (night-caffeine-
+        // 2): the glyph's TOP row is grid-aligned — its top edge sits
+        // on a device boundary — so every pixel of that row
+        // saturates to the full ink composed src-over the fill
+        // (identical bytes to the old overwrite at alpha 1.0). The
+        // top ROW is the law; the coverage is the field's.
         let is_ink = |p: u32| {
             let a = p >> 24;
             a > 0
@@ -199,10 +201,11 @@ fn the_x_height_letter_rides_the_half_row_lift() {
             .0;
         let scale = glyph_scale_for(crate::settings::AdcStyle::Circle, size);
         // The half-row lift rides the BOX (the painter's own law);
-        // the twin centers inside it and its first inked derived
-        // row lands at the half step (night-cybercryo-22).
+        // the field never shrinks a glyph, so the first inked device
+        // row lands exactly at the source table's first inked row
+        // times the scale (night-caffeine-2).
         let gy0 = (size - 7 * scale) / 2 - i32::from(expect_lift) * (scale / 2);
-        let expected_top = smooth_top_row(c, by + gy0, scale);
+        let expected_top = krypton_top_row(c, by + gy0, scale);
         assert_eq!(
             ink_top,
             expected_top,

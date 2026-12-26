@@ -62,77 +62,89 @@ pub(super) fn paint_word_box_ink(
     );
 }
 
-// ── the smooth face's blit (night-cybercryo-22) ────────────────────
+// ── the krypton field's blit (night-caffeine-2) ────────────────────
 //
-// The oQs smooth twin (font::smooth_rows) rendered with its own ink
-// law: every set derived pixel paints at the coverage its
-// neighborhood names — interior pixels full, boundary pixels
-// softened — so the twin's curves read as strokes, not blocks. The
-// blit is box-compatible: it centers the twin inside the classic
-// glyph cell the caller already measured, so no layout ever moves.
+// The oQs field (font::glyph_field) rendered with its own ink law:
+// every device pixel paints the coverage its own center earns
+// under `clamp(0.5 - d * scale, 0, 1)`, SRC-OVER the destination —
+// the twin's overwrite law died here (a half-alpha edge pixel used
+// to REPLACE the fill it rode, storing its own half-transparency
+// and punching a soft hole the compositor showed the desktop
+// through; the fill under a soft edge stays now, the way a real
+// rasterizer composes). Box-compatible at every scale: the ink
+// never leaves the classic glyph cell the caller measured.
 
-/// Blit one smooth twin inside the classic glyph cell `cell`
+/// Blit one glyph's field inside the classic glyph cell `cell`
 /// ((x, y, w, h) — the box the caller measured from the 5x7
-/// metrics): the twin renders at half the classic scale, centered,
-/// every set pixel at its coverage. The caller guarantees the twin
-/// fits (scale >= font::SMOOTH_MIN_SCALE). Pure; clipped.
+/// metrics): every device pixel in the cell paints at the alpha its
+/// center earns, composed src-over the destination. At scale 1 the
+/// field is the classic face byte-for-byte; at every scale above,
+// the aligned strokes stay pixel-exact and the curves soften.
+/// Pure; clipped.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn paint_glyph_smooth(
+pub(super) fn paint_glyph_field(
     pixels: &mut [u32],
     width: i32,
     height: i32,
     cell: (i32, i32, i32, i32),
-    rows: [u16; 14],
+    rows: [u8; 7],
     scale: i32,
     alpha: f64,
     clip: Option<(i32, i32, i32, i32)>,
     ink: Rgb,
 ) {
-    let half = (scale / 2).max(1);
-    let (gw, gh) = (font::SMOOTH_W as i32 * half, font::SMOOTH_H as i32 * half);
     let (cx, cy, cw, ch) = cell;
-    let gx = cx + (cw - gw) / 2;
-    let gy = cy + (ch - gh) / 2;
+    if scale < 1 || cw < 1 || ch < 1 {
+        return;
+    }
     let vx0 = clip.map(|c| c.0).unwrap_or(i32::MIN);
     let vx1 = clip.map(|c| c.2).unwrap_or(i32::MAX);
     let vy0 = clip.map(|c| c.1).unwrap_or(i32::MIN);
     let vy1 = clip.map(|c| c.3).unwrap_or(i32::MAX);
-    for (dr, row) in rows.iter().enumerate() {
-        for dc in 0..10i32 {
-            if row & (1 << (9 - dc)) == 0 {
-                continue;
-            }
-            let bx = gx + dc * half;
-            let by = gy + dr as i32 * half;
-            let x0 = bx.clamp(0, width).max(vx0);
-            let x1 = (bx + half).clamp(0, width).min(vx1);
-            let y0 = by.clamp(0, height).max(vy0);
-            let y1 = (by + half).clamp(0, height).min(vy1);
-            if x0 >= x1 || y0 >= y1 {
-                continue;
-            }
-            let a = alpha * font::smooth_coverage(&rows, dr, usize::try_from(dc).unwrap_or(0));
+    // The ink's own bounds: the strokes reach exactly the inked
+    // cells' extent (the bridges stay inside their pair's bbox), and
+    // the one-pixel band can pay ink no farther than a device pixel
+    // beyond it — the blank corners of a glyph's cell (an x-height
+    // letter's empty crown, a colon's air) skip the field walk
+    // whole.
+    let first_col = (0..5).find(|c| rows.iter().any(|r| r & (1 << (4 - *c)) != 0));
+    let first_row = (0..7).find(|r| rows[*r] != 0);
+    let (Some(fc), Some(fr)) = (first_col, first_row) else {
+        return;
+    };
+    let last_col = (0..5).rfind(|c| rows.iter().any(|r| r & (1 << (4 - *c)) != 0));
+    let last_row = (0..7).rfind(|r| rows[*r] != 0);
+    let (lc, lr) = (last_col.unwrap_or(fc), last_row.unwrap_or(fr));
+    let ink_x0 = cx + fc * scale - 1;
+    let ink_x1 = cx + (lc + 1) * scale + 1;
+    let ink_y0 = cy + fr as i32 * scale - 1;
+    let ink_y1 = cy + (lr as i32 + 1) * scale + 1;
+    let x0 = cx.clamp(0, width).max(vx0).max(ink_x0);
+    let x1 = (cx + cw).clamp(0, width).min(vx1).min(ink_x1);
+    let y0 = cy.clamp(0, height).max(vy0).max(ink_y0);
+    let y1 = (cy + ch).clamp(0, height).min(vy1).min(ink_y1);
+    let scale_f = f64::from(scale);
+    for py in y0..y1 {
+        for px in x0..x1 {
+            let sx = (f64::from(px) + 0.5 - f64::from(cx)) / scale_f;
+            let sy = (f64::from(py) + 0.5 - f64::from(cy)) / scale_f;
+            let a = alpha * font::krypton_pixel_alpha(&rows, sx, sy, scale);
             if a <= 0.0 {
                 continue;
             }
-            let pixel = premultiplied(ink, a);
-            for py in y0..y1 {
-                for px in x0..x1 {
-                    let index = (py * width + px) as usize;
-                    if index < pixels.len() {
-                        pixels[index] = pixel;
-                    }
-                }
+            let index = (py * width + px) as usize;
+            if index < pixels.len() {
+                pixels[index] = blend_over(pixels[index], premultiplied(ink, a));
             }
         }
     }
 }
 
-/// One word in the smooth face: every char's twin blitted at its own
+/// One word in the field face: every char blitted at its own
 /// classic cell (6 columns of `scale` — 5 glyph, 1 gap), the face
-/// the caller names. The caller guarantees the twin fits. Pure.
+/// the caller names, one law at every scale. Pure.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn paint_word_smooth(
+pub(super) fn paint_word_field(
     pixels: &mut [u32],
     width: i32,
     height: i32,
@@ -145,11 +157,11 @@ pub(super) fn paint_word_smooth(
     face: fn(char) -> Option<[u8; 7]>,
 ) {
     for (i, ch) in word.chars().enumerate() {
-        let Some(rows) = face(ch).map(font::smooth_rows) else {
+        let Some(rows) = face(ch) else {
             continue;
         };
         let cell = (ox + i as i32 * 6 * scale, oy, 5 * scale, 7 * scale);
-        paint_glyph_smooth(pixels, width, height, cell, rows, scale, alpha, clip, ink);
+        paint_glyph_field(pixels, width, height, cell, rows, scale, alpha, clip, ink);
     }
 }
 
@@ -236,13 +248,14 @@ pub(super) fn paint_word_box_clipped(
             }
         }
     }
-    // The word's ink, on top of the box: the smooth face at every
-    // EVEN scale it fits (night-cybercryo-22 — the parity law keeps
-    // the odd title tier its own size), the classic table at the
-    // odd scales and the scale-1 floor. night-compact-1's empty
-    // word paints no ink.
-    if scale >= font::SMOOTH_MIN_SCALE && scale % 2 == 0 && !word.is_empty() {
-        paint_word_smooth(
+    // The word's ink, on top of the box, in the field face at every
+    // scale (night-caffeine-2, one law): at scale 1 the field is the
+    // classic face byte-for-byte, at every scale above the aligned
+    // strokes stay pixel-exact and the curves soften — no parity
+    // law, no floor, no second path. night-compact-1's empty word
+    // paints no ink.
+    if !word.is_empty() {
+        paint_word_field(
             pixels,
             width,
             height,
@@ -254,34 +267,6 @@ pub(super) fn paint_word_box_clipped(
             ink,
             font::oqs_glyph,
         );
-    } else if !word.is_empty() {
-        for py in y0..y1 {
-            for px in x0..x1 {
-                let lx = px - x;
-                let ly = py - y;
-                let in_word = lx >= gx0
-                    && lx < gx0 + word_w
-                    && ly >= gy0
-                    && ly < gy0 + font::GLYPH_H as i32 * scale;
-                if !in_word {
-                    continue;
-                }
-                let col = ((lx - gx0) / scale) as u32;
-                let within = col % 6;
-                let cell = (col / 6) as usize;
-                if within < font::GLYPH_W
-                    && let Some(ch) = word.chars().nth(cell)
-                    && let Some(glyph) = font::oqs_glyph(ch)
-                    && (glyph[((ly - gy0) / scale) as usize] & (1 << (font::GLYPH_W - 1 - within)))
-                        != 0
-                {
-                    let index = (py * width + px) as usize;
-                    if index < pixels.len() {
-                        pixels[index] = premultiplied(ink, alpha);
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -385,64 +370,22 @@ pub(super) fn paint_word_face_ink(
     face: fn(char) -> Option<[u8; 7]>,
     ink: Rgb,
 ) {
-    // night-cybercryo-22: the smooth face at every EVEN scale it
-    // fits — the body labels, the input fields, the debug rows all
-    // read from the twin. An ODD-scale word keeps the source table:
-    // the title tier (3) must never collapse to the body tier's
-    // glyph size (night-cybergym-8, the size hierarchy — the twin's
-    // half-step at scale 3 equals the body's, and a word's pitch
-    // has no room for the round-up). The classic table keeps the
-    // scale-1 floor.
-    if scale >= font::SMOOTH_MIN_SCALE && scale % 2 == 0 {
-        let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
-        paint_word_smooth(
-            pixels,
-            width,
-            height,
-            (x, y + gy0),
-            word,
-            scale,
-            alpha,
-            clip,
-            ink,
-            face,
-        );
-        return;
-    }
-    let word_w = (word.chars().count() as i32 * 6 - 1).max(0) * scale;
+    // night-caffeine-2, one law at every scale: the field face —
+    // at scale 1 it IS the classic face, at every scale above the
+    // aligned strokes stay pixel-exact and the curves soften (the
+    // title tier's odd scale rides it as sharp as the body, the
+    // twin's half-step shrink and the parity law both gone).
     let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
-    let x1 = (x + word_w)
-        .clamp(0, width)
-        .min(clip.map(|c| c.2).unwrap_or(i32::MAX));
-    let y1 = (y + h)
-        .clamp(0, height)
-        .min(clip.map(|c| c.3).unwrap_or(i32::MAX));
-    let y0 = y
-        .clamp(0, height)
-        .max(clip.map(|c| c.1).unwrap_or(i32::MIN));
-    let x0 = x.clamp(0, width).max(clip.map(|c| c.0).unwrap_or(i32::MIN));
-    for py in y0..y1 {
-        for px in x0..x1 {
-            let lx = px - x;
-            let ly = py - y;
-            let in_word =
-                lx >= 0 && lx < word_w && ly >= gy0 && ly < gy0 + font::GLYPH_H as i32 * scale;
-            if in_word {
-                let col = (lx / scale) as u32;
-                let within = col % 6;
-                let cell_index = (col / 6) as usize;
-                if within < font::GLYPH_W
-                    && let Some(ch) = word.chars().nth(cell_index)
-                    && let Some(glyph) = face(ch)
-                    && (glyph[((ly - gy0) / scale) as usize] & (1 << (font::GLYPH_W - 1 - within)))
-                        != 0
-                {
-                    let index = (py * width + px) as usize;
-                    if index < pixels.len() {
-                        pixels[index] = premultiplied(ink, alpha);
-                    }
-                }
-            }
-        }
-    }
+    paint_word_field(
+        pixels,
+        width,
+        height,
+        (x, y + gy0),
+        word,
+        scale,
+        alpha,
+        clip,
+        ink,
+        face,
+    );
 }

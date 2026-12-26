@@ -345,14 +345,14 @@ pub(super) fn paint_bubble(
             }
         }
     }
-    // The letter over the fill (night-cybercryo-22): the smooth twin
-    // at every scale it fits — a lone glyph's inscribed cell carries
-    // margins for the odd scales' half-step, so every bubble letter
-    // from scale 2 up reads as strokes, not blocks, its boundary
-    // pixels blending with the fill at the coverage law — and the
-    // classic table at the scale-1 floor (the 12 px bubble's own
-    // clip law, documented at the scale fn). The glyph box is the
-    // inscribed cell the scale law measured: no ink ever leaves the
+    // The letter over the fill (night-caffeine-2, one law at every
+    // scale): the krypton field — at scale 1 it IS the classic
+    // face, at every scale above the aligned strokes stay
+    // pixel-exact and the curves soften, every edge pixel composed
+    // SRC-OVER the fill under it (the twin's overwrite law punched
+    // soft holes a half-alpha wide around every letter; the fill
+    // under a soft edge stays now). The glyph box is the inscribed
+    // cell the scale law measured: no ink ever leaves the
     // silhouette.
     if let Some(glyph) = glyph {
         let gx0 = (size - glyph_w) / 2;
@@ -363,40 +363,17 @@ pub(super) fn paint_bubble(
             glyph_w,
             glyph_h,
         );
-        if glyph_scale >= font::SMOOTH_MIN_SCALE {
-            paint_box::paint_glyph_smooth(
-                pixels,
-                width,
-                height,
-                cell,
-                font::smooth_rows(glyph),
-                glyph_scale,
-                opacity,
-                None,
-                LETTER_INK,
-            );
-        } else {
-            for dr in 0..7i32 {
-                for dc in 0..5i32 {
-                    if glyph[usize::try_from(dr).unwrap_or(0)] & (1 << (4 - dc)) == 0 {
-                        continue;
-                    }
-                    for dy in 0..glyph_scale {
-                        for dx in 0..glyph_scale {
-                            let px = cell.0 + dc * glyph_scale + dx;
-                            let py = cell.1 + dr * glyph_scale + dy;
-                            if px < 0 || py < 0 || px >= width || py >= height {
-                                continue;
-                            }
-                            let index = (py * width + px) as usize;
-                            if index < pixels.len() {
-                                pixels[index] = premultiplied(LETTER_INK, opacity);
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        paint_box::paint_glyph_field(
+            pixels,
+            width,
+            height,
+            cell,
+            glyph,
+            glyph_scale,
+            opacity,
+            None,
+            LETTER_INK,
+        );
     }
 }
 
@@ -407,4 +384,26 @@ pub(super) fn premultiplied(color: Rgb, opacity: f64) -> u32 {
     let a = ((opacity.clamp(0.0, 1.0)) * 255.0).round() as u32;
     let m = |channel: u8| -> u32 { (u32::from(channel) * a + 127) / 255 };
     (a << 24) | (m(color.r) << 16) | (m(color.g) << 8) | m(color.b)
+}
+
+/// The premultiplied src-over law (night-caffeine-2): `src` over
+/// `dst`, both premultiplied ARGB8888 — the compositor's own
+/// arithmetic, done at the paint so a soft edge can sit on an
+/// opaque fill without punching a hole in it. `out_a = src_a +
+/// dst_a * (1 - src_a)` and the channels the same, each rounded
+/// as `premultiplied` rounds. Pure.
+pub(super) fn blend_over(dst: u32, src: u32) -> u32 {
+    let sa = (src >> 24) & 0xFF;
+    if sa == 255 {
+        return src;
+    }
+    if sa == 0 {
+        return dst;
+    }
+    let da = (dst >> 24) & 0xFF;
+    let factor = 255 - sa;
+    let blend = |sc: u32, dc: u32| -> u32 { sc + (dc * factor + 127) / 255 };
+    let a = blend(sa, da);
+    let channel = |shift: u32| -> u32 { blend((src >> shift) & 0xFF, (dst >> shift) & 0xFF) };
+    (a << 24) | (channel(16) << 16) | (channel(8) << 8) | channel(0)
 }

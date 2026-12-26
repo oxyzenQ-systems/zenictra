@@ -206,130 +206,217 @@ pub fn oqs_glyph(c: char) -> Option<[u8; 7]> {
     }
 }
 
-// ── the smooth twin (night-cybercryo-22, the owner's ask) ──────────
+// ── the krypton coverage (night-caffeine-2, the owner's ask) ──────
 //
-// The owner read the face at small sizes as "8bit hard": the curved
-// letters broke into staircases of single pixels and `9` stood too
-// close to `g`. The audit's answer is craft, not a new limit: the
-// scene's buffer already carries per-pixel alpha (premultiplied
-// ARGB8888 — the compositor blends it), so the boxes were the 5x7
-// GRID's own law, never a rendering ceiling. The smooth twin
-// derives a TWO-X table from the source face by a pinned, pure
-// transformation — the source 5x7 tables stand untouched (the
-// audits, the fuzz gate and the key-domain agreement keep reading
-// them), and every painter that fits the twin paints it.
+// The owner read the smooth twin (night-cybercryo-22) as still not
+// peak: the coverages rode five rungs on a doubled grid, the odd
+// scales shrank a half step, and — the audit's own find — the
+// boundary pixels OVERWROTE the fill they rode (a premultiplied
+// blit that stored its own half-alpha and threw the fill's away, so
+// every soft edge was also a soft HOLE: the compositor showed the
+// desktop through the letter's rim; the "kotak kotak" the eye read
+// as blocks was partly ink and partly the world behind it).
+//
+// The masterclass answer is the estate's own reference read honest
+// (Monaspace Krypton — crisp terminals, nothing soft where the grid
+// aligns, everything smooth where it turns): the glyph's ink is
+// drawn as STROKES, the way the face was cut —
+//
+// - a DISK of radius 0.5 at every ink cell's center (an isolated
+//   cell is a dot), a CAPSULE of radius 0.5 between every pair of
+//   4-adjacent ink centers (the stems, the bars, the walls: their
+//   sides land EXACTLY on the source grid, sharp at every scale —
+//   the capsule's straight side is the classic edge, and the
+//   terminals round like a stroke's end), and a THIN capsule of
+//   radius 0.35 between every pair of diagonal-adjacent ink centers
+//   (the bridges: the shoulder of an o, the slash's slope, the
+//   curve corners that read as dotted staircases connect as one
+//   continuous hairline).
+// - the ink law `clamp(0.5 - d * scale, 0, 1)` over the exact
+//   signed distance to that union: a one-device-pixel band centered
+//   on the stroke's edge, paying CONTINUOUS fractions — no twin
+//   table, no rungs, no parity law, no scale floor. A stem's
+//   aligned sides render pixel-exact at every scale (the edge is a
+//   device boundary, both neighbors saturate); only the arcs and
+//   the bridges earn fractional coverage — sharp where the grid
+//   aligns, smooth where it turns.
+// - the ink stays inside the classic cell: the disks and capsules
+//   span exactly the ink cells' extent (the bridges' lens reaches
+//   only into the two cells that share the bridged corner), so a
+//   pixel center a half-pixel or more outside the cell paints
+//   nothing — the footprint is the classic footprint.
+//
+// The field is computed once per glyph on a quarter-cell sample
+// grid and cached (a build is ~600 exact evaluations); every later
+// frame answers with a bilinear lookup — the pixel centers of every
+// integer scale land on or between the samples, the straight runs
+// interpolate exactly, and only the arcs ride the interpolation's
+// own smoothness.
 
-/// The smooth twin's width, in derived pixels (the source's 5, twice).
-pub const SMOOTH_W: u32 = 10;
+/// The krypton field's sample density: samples per source cell
+/// edge. 4 puts a sample on every quarter-cell position — the
+/// scale-1 and scale-2 pixel centers land exactly on samples.
+pub const KRYPTON_SS: usize = 4;
 
-/// The smooth twin's height, in derived pixels (the source's 7, twice).
-pub const SMOOTH_H: u32 = 14;
+/// The diagonal bridge's radius: the hairline that connects a
+/// diagonal-adjacent ink pair — thinner than a stroke on purpose
+/// (a bridge reads as a curve's joint, never as a second stroke).
+const KRYPTON_BRIDGE: f64 = 0.35;
 
-/// The source scale the smooth twin fits: the twin's cell is
-/// `SMOOTH` pixels per source pixel, so a painter whose classic cell
-/// is `scale` renders the twin at `scale / 2` — box-compatible at
-/// every even scale, half-stepped and centered at odd ones. Below
-/// this floor the twin does not fit the cell and the painter keeps
-/// the classic face.
-pub const SMOOTH_MIN_SCALE: i32 = 2;
+/// The sample grid's halo, in samples: the grid reaches half a
+/// source pixel past the cell on every side, so the edge clamp a
+/// query beyond the cell reads the TRUE field (still growing), never
+/// a stale boundary sample.
+const KRYPTON_HALO: usize = 2;
 
-/// One source diagonal pair's notch, derived coordinates: the two
-/// pixels that connect the pair's 2x2 blocks across their shared
-/// corner. `up` names the upper block's bottom edge row (the odd
-/// derived row), the pair's own columns carry the rest. Pure.
-const fn notch(up_row: usize, low_col: usize, high_col: usize) -> [(usize, usize); 2] {
-    [(up_row, low_col), (up_row + 1, high_col)]
+/// One glyph's stroke field: the exact signed distance to the
+/// capsule union, sampled on the quarter-cell grid (with the
+/// halo). `field[i * cols + j]` is the distance at source
+/// `((j - halo) / 4, (i - halo) / 4)`.
+struct KryptonGlyph {
+    cols: usize,
+    rows: usize,
+    field: Vec<f32>,
 }
 
-/// The smooth twin of one 5x7 glyph: the source's every pixel kept
-/// (each bit a 2x2 block), the diagonal staircases CONNECTED (each
-/// source diagonal pair — two set pixels sharing only a corner —
-/// gains the two derived pixels that bridge its notch, so a curve
-/// reads as one continuous stroke instead of dotted blocks), and
-/// nothing else added. The no-removal law the source face's own
-/// generation rides, pointed the other way: the twin is the source
-/// PLUS bridges, never minus. Pure; the tests pin every law and the
-/// samples byte-exact.
-#[must_use]
-pub fn smooth_rows(rows: [u8; 7]) -> [u16; 14] {
-    let mut out = [0u16; 14];
-    // The upsample: each source bit a 2x2 block.
-    for (r, row) in rows.iter().enumerate() {
-        let mut wide = 0u16;
-        for c in 0..5 {
-            if row & (1 << (4 - c)) != 0 {
-                wide |= 0b11 << (8 - 2 * c);
+impl KryptonGlyph {
+    fn build(glyph: &[u8; 7]) -> Self {
+        let ss = KRYPTON_SS;
+        let cols = 5 * ss + 1 + 2 * KRYPTON_HALO;
+        let rows = 7 * ss + 1 + 2 * KRYPTON_HALO;
+        let mut field = vec![0f32; cols * rows];
+        for i in 0..rows {
+            for j in 0..cols {
+                let x = (f64::from(j as u32) - KRYPTON_HALO as f64) / ss as f64;
+                let y = (f64::from(i as u32) - KRYPTON_HALO as f64) / ss as f64;
+                field[i * cols + j] = glyph_field(glyph, x, y) as f32;
             }
         }
-        out[2 * r] = wide;
-        out[2 * r + 1] = wide;
+        Self { cols, rows, field }
     }
-    // The bridges: every source diagonal pair's notch fills. A pair
-    // shares only a corner — the two anti-diagonal pixels clear.
-    let set = |r: usize, c: usize| rows[r] & (1 << (4 - c)) != 0;
-    for r in 0..6 {
-        for c in 0..4 {
-            let (a, b, ac, bc) = (set(r, c), set(r + 1, c + 1), set(r, c + 1), set(r + 1, c));
-            if a && b && !ac && !bc {
-                // The down-right pair: block (r,c) sits up-left of
-                // block (r+1,c+1); the notch is the upper block's
-                // bottom-right pixel and the lower block's top-left.
-                let [(dr1, dc1), (dr2, dc2)] = notch(2 * r + 1, 2 * c + 2, 2 * c + 1);
-                out[dr1] |= 1 << (9 - dc1);
-                out[dr2] |= 1 << (9 - dc2);
+
+    /// The stroke field at a point, bilinear over the samples,
+    /// clamped at the grid's edges (the halo keeps the clamp honest
+    /// for the half-pixel beyond the cell). Pure over the built
+    /// glyph.
+    fn at(&self, x: f64, y: f64) -> f64 {
+        let ss = KRYPTON_SS as f64;
+        let fx = (x * ss + KRYPTON_HALO as f64).clamp(0.0, (self.cols - 1) as f64);
+        let fy = (y * ss + KRYPTON_HALO as f64).clamp(0.0, (self.rows - 1) as f64);
+        let (j0, i0) = (fx.floor() as usize, fy.floor() as usize);
+        let (j1, i1) = ((j0 + 1).min(self.cols - 1), (i0 + 1).min(self.rows - 1));
+        let (tx, ty) = (fx - j0 as f64, fy - i0 as f64);
+        let sample = |i: usize, j: usize| f64::from(self.field[i * self.cols + j]);
+        let top = sample(i0, j0) * (1.0 - tx) + sample(i0, j1) * tx;
+        let bottom = sample(i1, j0) * (1.0 - tx) + sample(i1, j1) * tx;
+        top * (1.0 - ty) + bottom * ty
+    }
+}
+
+/// The stroke-field cache: one build per glyph, keyed by the
+/// glyph's own rows (every face and the arrows ride the same
+/// table). The mutex keeps the law sound wherever a future lane
+/// paints from; the uncontended lock is nanoseconds against a
+/// bilinear lookup.
+fn krypton_glyph(rows: &[u8; 7]) -> std::sync::Arc<KryptonGlyph> {
+    static CACHE: std::sync::OnceLock<
+        std::sync::Mutex<std::collections::HashMap<[u8; 7], std::sync::Arc<KryptonGlyph>>>,
+    > = std::sync::OnceLock::new();
+    let cache = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+    let mut guard = cache.lock().unwrap_or_else(|poison| poison.into_inner());
+    std::sync::Arc::clone(guard.entry(*rows).or_insert_with(|| {
+        let built = KryptonGlyph::build(rows);
+        std::sync::Arc::new(built)
+    }))
+}
+
+/// The exact signed distance from a point to the glyph's STROKE
+/// union, in source pixels: the min over the disks at the ink
+/// cells' centers, the capsules along the 4-adjacent pairs, and the
+/// thin bridges along the diagonal pairs — negative inside ink.
+/// Only the cells within Chebyshev 2 of the point's own cell can
+/// contribute a distance under 1 (anything farther sits past every
+/// band the ink law reads), so the walk stays local and exact.
+/// Pure; the sampled field's own sampler.
+fn glyph_field(rows: &[u8; 7], x: f64, y: f64) -> f64 {
+    let col = x.floor() as i64;
+    let row = y.floor() as i64;
+    let ink = |r: i64, c: i64| -> bool {
+        (0..7).contains(&r)
+            && (0..5).contains(&c)
+            && rows[r as usize] & (1 << (4 - c as usize)) != 0
+    };
+    // One capsule's distance: the segment a..b at `radius`.
+    let capsule = |ax: f64, ay: f64, bx: f64, by: f64, radius: f64| -> f64 {
+        let (pax, pay) = (x - ax, y - ay);
+        let (bax, bay) = (bx - ax, by - ay);
+        let length = bax * bax + bay * bay;
+        let h = if length <= 0.0 {
+            0.0
+        } else {
+            ((pax * bax + pay * bay) / length).clamp(0.0, 1.0)
+        };
+        let (dx, dy) = (pax - h * bax, pay - h * bay);
+        (dx * dx + dy * dy).sqrt() - radius
+    };
+    let mut best = f64::INFINITY;
+    for r in (row - 2)..=(row + 2) {
+        for c in (col - 2)..=(col + 2) {
+            if !ink(r, c) {
+                continue;
             }
-            if ac && bc && !a && !b {
-                // The down-left pair: block (r,c+1) up-right, block
-                // (r+1,c) down-left; the notch is the upper block's
-                // bottom-left pixel and the lower block's top-right.
-                let [(dr1, dc1), (dr2, dc2)] = notch(2 * r + 1, 2 * c + 1, 2 * c + 2);
-                out[dr1] |= 1 << (9 - dc1);
-                out[dr2] |= 1 << (9 - dc2);
+            let (cx, cy) = (f64::from(c as u32) + 0.5, f64::from(r as u32) + 0.5);
+            // The cell's own disk.
+            let (dx, dy) = (x - cx, y - cy);
+            best = best.min((dx * dx + dy * dy).sqrt() - 0.5);
+            // The strokes and the bridges: each pair visited once
+            // from its up-left member (right, down, and the two
+            // diagonals).
+            for (dr, dc, radius) in [
+                (0i64, 1i64, 0.5),
+                (1, 0, 0.5),
+                (1, 1, KRYPTON_BRIDGE),
+                (1, -1, KRYPTON_BRIDGE),
+            ] {
+                if ink(r + dr, c + dc) {
+                    best = best.min(capsule(
+                        cx,
+                        cy,
+                        f64::from((c + dc) as u32) + 0.5,
+                        f64::from((r + dr) as u32) + 0.5,
+                        radius,
+                    ));
+                }
             }
         }
     }
-    out
+    // No ink in reach: the band saturates bare far sooner than 1.0,
+    // and a saturated constant keeps the bilinear free of infinities.
+    best.min(1.0)
 }
 
-/// The smooth twin of the overlay's face: `None` exactly where the
-/// classic face answers `None` (the twin rides the same glyph
-/// domain — the key-domain agreement keeps holding). Pure.
+/// The krypton ink law (night-caffeine-2): the alpha one device
+/// pixel earns, from its center in the glyph's source space — the
+/// stroke field's distance scaled into device pixels, clamped to a
+/// one-pixel band centered on the stroke's edge. An edge crossing a
+/// pixel at a fraction pays exactly that fraction; an edge on the
+/// pixel boundary pays nothing. (A smoothstep contrast curve was
+/// A/B'd against this on the rendered sheets and RETIRED: it
+/// steepened the fringe at 32-48 px but read as closing the small
+/// o's counter at 20 px — the linear band is the honest law.)
+/// Pure.
 #[must_use]
-pub fn smooth_glyph(c: char) -> Option<[u16; 14]> {
-    oqs_glyph(c).map(smooth_rows)
-}
-
-/// The smooth ink law (night-cybercryo-22): a set derived pixel's
-/// coverage is one more than its set orthogonal neighbors, over
-/// five — an interior pixel 1.0, a straight edge 0.8, a rounded
-/// corner 0.6, a stroke end 0.4. The blit multiplies the paint's
-/// alpha by it, so the twin's curves read as strokes, not blocks.
-/// Pure; the font tests pin the values on sample glyphs.
-#[must_use]
-pub fn smooth_coverage(rows: &[u16; 14], r: usize, c: usize) -> f64 {
-    let set = |rr: usize, cc: usize| rows[rr] & (1 << (9 - cc)) != 0;
-    let mut n = 0;
-    if r > 0 && set(r - 1, c) {
-        n += 1;
-    }
-    if r < 13 && set(r + 1, c) {
-        n += 1;
-    }
-    if c > 0 && set(r, c - 1) {
-        n += 1;
-    }
-    if c < 9 && set(r, c + 1) {
-        n += 1;
-    }
-    (f64::from(n) + 1.0) / 5.0
+pub fn krypton_pixel_alpha(rows: &[u8; 7], x: f64, y: f64, scale: i32) -> f64 {
+    let d = krypton_glyph(rows).at(x, y);
+    (0.5 - d * f64::from(scale)).clamp(0.0, 1.0)
 }
 
 #[cfg(test)]
 #[path = "../../test/overlay/font_tests.rs"]
 mod tests;
 
-// The smooth twin's own seat (night-cybercryo-22, the 600-LOC law):
-// the derived face's laws live beside the source face's pins.
+// The krypton field's own seat (night-caffeine-2, the 600-LOC law):
+// the field's laws live beside the source face's pins.
 #[cfg(test)]
-#[path = "../../test/overlay/font_smooth_tests.rs"]
-mod smooth_tests;
+#[path = "../../test/overlay/font_field_tests.rs"]
+mod field_tests;

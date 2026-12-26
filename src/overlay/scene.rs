@@ -120,7 +120,7 @@ mod window_drag;
 pub use api::{Carry, Scene};
 #[cfg(test)]
 use bubble_paint::glyph_scale_for;
-use bubble_paint::{paint_bubble, premultiplied, shape_sdf};
+use bubble_paint::{blend_over, paint_bubble, premultiplied, shape_sdf};
 use buffers::SceneBuffer;
 #[cfg(test)]
 use buffers::next_free_slot;
@@ -440,51 +440,43 @@ pub(crate) mod testkit {
         (vec![0xFF_00_00_00; (w * h) as usize], w, h)
     }
 
-    /// The smooth face's FULL-ink prediction for one glyph at one
-    /// (shape, size) — night-cybercryo-22's whole-letter law: the
-    /// twin's interior pixels (coverage 1.0) land at exactly the
-    /// ink premultiplied at the scene's opacity, each a half-block
-    /// of `half^2` buffer pixels; boundary pixels ride the softer
-    /// coverages and never read as full. The pins compute the same
-    /// arithmetic the blit paints.
-    pub(crate) fn smooth_full_ink(c: char, shape: crate::settings::AdcStyle, size: i32) -> i64 {
+    /// The field face's FULL-ink prediction for one glyph at one
+    /// (shape, size) — night-caffeine-2's whole-letter law: a device
+    /// pixel is FULL exactly when the field's alpha saturates at 1.0
+    /// (its center sits a half-pixel or deeper inside the ink), and
+    /// the pins compute the same arithmetic the blit paints.
+    pub(crate) fn krypton_full_ink(c: char, shape: crate::settings::AdcStyle, size: i32) -> i64 {
         let glyph = crate::overlay::font::oqs_glyph(c).expect("the glyph");
         let scale = glyph_scale_for(shape, size);
-        // The scale-1 floor keeps the classic face (the twin does
-        // not fit a 5x7 cell): the classic cells at scale^2.
-        if scale < crate::overlay::font::SMOOTH_MIN_SCALE {
-            return i64::from(
-                glyph
-                    .iter()
-                    .map(|row| u32::from(*row).count_ones())
-                    .sum::<u32>(),
-            ) * i64::from(scale)
-                * i64::from(scale);
-        }
-        let twin = crate::overlay::font::smooth_rows(glyph);
-        let half = i64::from((scale / 2).max(1));
+        let (gw, gh) = (5 * scale, 7 * scale);
+        // The rendered-byte criterion — the same rounding the blit's
+        // premultiplied byte rides (the blurred field's float tail
+        // saturates the byte a hair below 1.0).
+        let full = |a: f64| (a * 255.0).round() >= 255.0;
         let mut interior = 0i64;
-        for (r, row) in twin.iter().enumerate() {
-            for cc in 0..10usize {
-                if row & (1 << (9 - cc)) != 0 && font::smooth_coverage(&twin, r, cc) == 1.0 {
+        for py in 0..gh {
+            for px in 0..gw {
+                let x = (f64::from(px) + 0.5) / f64::from(scale);
+                let y = (f64::from(py) + 0.5) / f64::from(scale);
+                if full(crate::overlay::font::krypton_pixel_alpha(
+                    &glyph, x, y, scale,
+                )) {
                     interior += 1;
                 }
             }
         }
-        interior * half * half
+        interior
     }
 
-    /// The smooth face's top-ink-row prediction: the glyph box's
-    /// seat (the caller's gy0, the half-row lift already applied),
-    /// the twin's centering margin inside the classic cell, and the
-    /// twin's first inked derived row at the half step.
-    pub(crate) fn smooth_top_row(c: char, gy0: i32, scale: i32) -> i32 {
+    /// The field face's top-ink-row prediction: the glyph box's seat
+    /// (the caller's gy0, the half-row lift already applied) and the
+    /// source table's first inked row at the full scale — the field
+    /// never shrinks a glyph, so the first inked device row lands
+    /// exactly where the classic face put it.
+    pub(crate) fn krypton_top_row(c: char, gy0: i32, scale: i32) -> i32 {
         let glyph = crate::overlay::font::oqs_glyph(c).expect("the glyph");
-        let twin = crate::overlay::font::smooth_rows(glyph);
-        let half = (scale / 2).max(1);
-        let margin = (font::GLYPH_H as i32 * scale - font::SMOOTH_H as i32 * half) / 2;
-        let first = twin.iter().position(|row| *row != 0).expect("inked") as i32;
-        gy0 + margin + first * half
+        let first = glyph.iter().position(|row| *row != 0).expect("inked") as i32;
+        gy0 + first * scale
     }
 
     /// The paint pins' ink counter: the non-transparent pixel count
