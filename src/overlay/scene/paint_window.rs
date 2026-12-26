@@ -240,6 +240,10 @@ pub(super) fn paint_window(
             let motion = MotionPaint::resolve(chrome.motion, chrome.motion_ms);
             rect.1 += PRESS_SINK_PX + motion.lift;
         }
+        // The crystal cut (night-caffeine-2): every cell wears the
+        // chamfered octagon and the machined bevel — the blink and
+        // dim laws paint their own flat fills inside the same cut (a
+        // verdict is a color, the silhouette is the craft).
         if let Some(blink_color) = cell.blink {
             // The blink law (night-cybergym-7's shape, one color
             // since night-cybercryo-21 — the owner's "salah input
@@ -249,27 +253,16 @@ pub(super) fn paint_window(
             // never a button style). The phase (the blip) rides the
             // view's blink flag; the tick flips it until a clean
             // verdict clears the refusal.
-            let mut blink_style = *style;
-            blink_style.gradient_start = match blink_color {
+            let yellow = match blink_color {
                 EditBlink::Yellow => BLINK_YELLOW,
             };
-            blink_style.gradient_end = blink_style.gradient_start;
-            paint_word_box_clipped(
-                pixels,
-                width,
-                height,
-                rect,
-                &cell.word,
-                pill_scale,
-                alpha,
-                &blink_style,
-                10.0,
-                BLACK,
+            paint_box::paint_cell_crystal(
+                pixels, width, height, rect, &cell.word, pill_scale, alpha, yellow, yellow, BLACK,
                 cell_clip,
             );
         } else if let Some(color) = cell.fill {
             // A swatch: the fill IS the saved color (a flat pair,
-            // the pill's gradient pinned at the slot's own value).
+            // the plate pinned at the slot's own value).
             // night-cybergym-3, the 'ti' leak fix: the active slot
             // used to carry "[active]" as its WORD, and the word
             // overflows a 30 px swatch — the middle glyphs ("ti")
@@ -278,27 +271,15 @@ pub(super) fn paint_window(
             // grey slot). The mark is now an INK DOT inside the
             // swatch's own box: nothing leaves its rect, whatever
             // the lane carries.
-            let mut swatch_style = *style;
-            swatch_style.gradient_start = color;
-            swatch_style.gradient_end = color;
+            paint_box::paint_cell_crystal(
+                pixels, width, height, rect, "", pill_scale, alpha, color, color, LETTER_INK,
+                cell_clip,
+            );
             // night-cybercryo-21: the LIVE color dot (the owner's
             // "isinya cuma dots di center") wears the same center
             // dot the active swatch carries — the mini box reads as
             // a color with a mark, never a bare square.
             let active = !cell.word.is_empty() || cell.action == SheetAction::CycleColor;
-            paint_word_box_clipped(
-                pixels,
-                width,
-                height,
-                rect,
-                "",
-                pill_scale,
-                alpha,
-                &swatch_style,
-                8.0,
-                LETTER_INK,
-                cell_clip,
-            );
             if active {
                 // The active mark: a white dot at the swatch's
                 // center (6 px, inside the box — the eye reads the
@@ -315,7 +296,8 @@ pub(super) fn paint_window(
                         if px >= 0 && py >= 0 && px < width && py < height && py >= vy0 && py < vy1
                         {
                             let index = (py * width + px) as usize;
-                            pixels[index] = premultiplied(LETTER_INK, alpha);
+                            pixels[index] =
+                                blend_over(pixels[index], premultiplied(LETTER_INK, alpha));
                         }
                     }
                 }
@@ -324,19 +306,9 @@ pub(super) fn paint_window(
             // night-cybergym-3, the owner's dim law: a cell that
             // does not apply (no session to de-session, no custom
             // to drop, the live canvas already the active preset)
-            // paints DIMMED BLACK — a solid dark box with dim ink,
-            // not the old alpha-transparent gradient over the scrim
-            // (hard to see). The eye sees a dead button as a
-            // button, not as a hole. night-cybergym-4, the solid
-            // law's completion: the box rides FULL alpha and the
-            // DIM rides the ink alone (the letter walked halfway to
-            // black) — a translucent box over the panel's rim read
-            // as a missing button, exactly the wash the owner
-            // hunted out of the window.
-            let mut dim_style = *style;
-            dim_style.gradient_start = BLACK;
-            dim_style.gradient_end = BLACK;
-            paint_word_box_clipped(
+            // paints DIMMED BLACK — a solid dark plate with dim ink.
+            // The eye sees a dead button as a button, not as a hole.
+            paint_box::paint_cell_crystal(
                 pixels,
                 width,
                 height,
@@ -344,14 +316,15 @@ pub(super) fn paint_window(
                 &cell.word,
                 pill_scale,
                 alpha,
-                &dim_style,
-                10.0,
+                BLACK,
+                BLACK,
                 dim_ink(),
                 cell_clip,
             );
         } else {
-            paint_word_box_clipped(
-                pixels, width, height, rect, &cell.word, pill_scale, alpha, style, 10.0,
+            let (top, bottom) = (style.gradient_start, style.gradient_end);
+            paint_box::paint_cell_crystal(
+                pixels, width, height, rect, &cell.word, pill_scale, alpha, top, bottom,
                 LETTER_INK, cell_clip,
             );
         }

@@ -5,7 +5,7 @@
 
 //! A pure move at the #[test] boundaries (night-cybercryo-9, the 600-LOC law): every test byte-identical, the wiring in scene.rs names the five parts, and the shared ink counter lives in the testkit.
 
-use super::testkit::{bubble, canvas, chrome, style};
+use super::testkit::{bubble, canvas, chrome, chrome_window, style, window_view};
 use super::*;
 use crate::keys::Key;
 #[test]
@@ -417,5 +417,83 @@ fn the_shimmer_paints_two_rings_and_the_liquid_paints_a_real_pool() {
     assert!(
         liquid_pool > shimmer_below,
         "the liquid's pool out-paints the ring arcs beneath: {liquid_pool} vs {shimmer_below}"
+    );
+}
+
+#[test]
+fn the_cells_wear_the_crystal_cut() {
+    // night-caffeine-2, the owner's retirement of the rounded pill:
+    // every set-master cell wears the CHAMFERED OCTAGON — the 45
+    // degree cut at each corner (the face's own crystal-cut
+    // vocabulary), the theme gradient for the plate, and the
+    // one-pixel machined bevel: the top edge catches the light (a
+    // white lift), the bottom edge sits in shadow (a black seat).
+    // Pinned on the close cell, byte-exact through the same
+    // arithmetic the paint rides.
+    let (w, h) = (1920, 1200);
+    let s = style();
+    let view = window_view();
+    let (panel, _, cells, _) = window_surface_centered(&view, w, h);
+    let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+    let mut chrome = chrome_window(view, console_home(w, s.size));
+    chrome.window_origin = (panel.0, panel.1);
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    let close = cells
+        .iter()
+        .find(|c| c.word == "close")
+        .expect("the close row");
+    let (cx, cy, cw, _ch) = close.rect;
+    let (top, bottom) = (s.gradient_start, s.gradient_end);
+    let scrim = premultiplied(BLACK, 1.0);
+    let plate = |row: i32| premultiplied(top.lerp(bottom, (f64::from(row) + 0.5) / 26.0), 1.0);
+    // The plate's middle: the plain gradient, unbeveled (the cell's
+    // center sits deep inside every edge's band).
+    let mid_x = cx + cw / 2;
+    assert_eq!(
+        pixels[((cy + 13) * w + mid_x) as usize],
+        plate(13),
+        "the plate's middle wears the plain theme gradient"
+    );
+    // The machined bevel: the top row lifts toward white, the bottom
+    // row seats toward black — one pixel each, the same arithmetic.
+    assert_eq!(
+        pixels[(cy * w + mid_x) as usize],
+        premultiplied(top.lerp(bottom, 0.5 / 26.0).lerp(WHITE, 0.58), 1.0),
+        "the top edge catches the light"
+    );
+    assert_eq!(
+        pixels[((cy + 25) * w + mid_x) as usize],
+        premultiplied(top.lerp(bottom, 25.5 / 26.0).lerp(BLACK, 0.45), 1.0),
+        "the bottom edge sits in shadow"
+    );
+    // The left edge's lower half seats too (the straight side keeps
+    // the bevel, not just the corners).
+    assert_eq!(
+        pixels[((cy + 13) * w + cx) as usize],
+        premultiplied(top.lerp(bottom, 13.5 / 26.0).lerp(BLACK, 0.45), 1.0),
+        "the left edge's lower half seats"
+    );
+    // The corner CUT: the pixel deep inside the chamfer's triangle
+    // (local (3.5, 3.5), a full 3/√2 past the plane) paints NOTHING
+    // — the retired pill's arc filled this corner whole. The pixel
+    // exactly ON the cut plane (local (5.5, 4.5)) pays the plate at
+    // half over the scrim.
+    assert_eq!(
+        pixels[((cy + 3) * w + cx + 3) as usize],
+        scrim,
+        "the chamfer's triangle is bare (the pill once filled it)"
+    );
+    let cut_color = top.lerp(bottom, 4.5 / 26.0);
+    assert_eq!(
+        pixels[((cy + 4) * w + cx + 5) as usize],
+        blend_over(scrim, premultiplied(cut_color, 0.5)),
+        "the plane's own pixel pays the plate at half"
+    );
+    // And the cut is a cut, not a hole: one pixel inside the plane
+    // still reads the plate full.
+    assert_eq!(
+        pixels[((cy + 8) * w + cx + 8) as usize],
+        plate(8),
+        "the plate's body rides whole beside the cut"
     );
 }

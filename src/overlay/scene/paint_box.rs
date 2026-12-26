@@ -165,6 +165,130 @@ pub(super) fn paint_word_field(
     }
 }
 
+// ── the crystal-cut cell (night-caffeine-2, the owner's ask) ──────
+//
+// The owner retired the rounded pill ("gue bosen bro lihat
+// buttonnya cuma rounded kek gitu") and asked for the rare,
+// not-yet-a-product look: sharper, futuristic, masterclass LTS. The
+// answer is the face's own cut vocabulary — the oQs letters wear
+// chamfered terminals, the crystal cut; the buttons wear it too: a
+// CHAMFERED OCTAGON (a 45-degree cut at each corner, the same
+// craft the oQs z's chamfered bars carry), the theme gradient for
+// the fill, and a one-pixel machined BEVEL — the top edge and the
+// upper chamfers catch the light (a white lift), the bottom edge
+// and the lower chamfers sit in shadow (a black seat) — a plate
+// that reads extruded, never decorated. The window's own furniture
+// (the rim, the scrim, the rules, the floor) keeps the owner's
+// rounding law; the CELLS alone wear the cut.
+
+/// The crystal cut's chamfer, px on the 26 px row: the 45-degree
+/// corner cut, sized to READ — a third of the row's height (the
+/// first draft's 7 px cut invisibly at label scale; the owner's eye
+/// named it on the rendered sheet). The word's own 8 px side
+/// margins keep every glyph clear of it: at the word's first column
+/// the cut reaches only the two rows above the ink.
+const CELL_CHAMFER: f64 = 10.0;
+
+/// The bevel's light lift and shadow seat: the one-pixel inner band
+/// along the silhouette's top walks toward white, along the bottom
+/// toward black — the machined edge, sized to read as edge LIGHT
+/// (the first drafts' soft pair read as gloss against the bright
+/// purple top, the rendered sheet said so twice).
+const CELL_BEVEL_LIGHT: f64 = 0.58;
+const CELL_BEVEL_SEAT: f64 = 0.45;
+
+/// Paint one set-master cell in the crystal cut (night-caffeine-2):
+/// the chamfered octagon silhouette (a one-pixel anti-aliased band,
+/// the same clamp law the glyphs ride), the caller's fill pair as a
+/// vertical gradient, the machined bevel, and the word's ink in the
+/// field face at the cell's own centering. Pure; clipped.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_cell_crystal(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    rect: (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    top: Rgb,
+    bottom: Rgb,
+    ink: Rgb,
+    clip: Option<(i32, i32, i32, i32)>,
+) {
+    let (x, y, w, h) = rect;
+    if w < 1 || h < 1 {
+        return;
+    }
+    let vx0 = clip.map(|c| c.0).unwrap_or(i32::MIN);
+    let vx1 = clip.map(|c| c.2).unwrap_or(i32::MAX);
+    let vy0 = clip.map(|c| c.1).unwrap_or(i32::MIN);
+    let vy1 = clip.map(|c| c.3).unwrap_or(i32::MAX);
+    let x0 = x.clamp(0, width).max(vx0);
+    let x1 = (x + w).clamp(0, width).min(vx1);
+    let y0 = y.clamp(0, height).max(vy0);
+    let y1 = (y + h).clamp(0, height).min(vy1);
+    let (wf, hf) = (f64::from(w), f64::from(h));
+    let root2 = std::f64::consts::SQRT_2;
+    for py in y0..y1 {
+        for px in x0..x1 {
+            // The pixel's center in the cell's own frame.
+            let lx = f64::from(px - x) + 0.5;
+            let ly = f64::from(py - y) + 0.5;
+            // The octagon's field: the box's distance, cut by the
+            // four chamfer planes (ux + uy >= chamfer keeps the
+            // corner; the plane's own distance is the cut's).
+            let sx = (-lx).max(lx - wf);
+            let sy = (-ly).max(ly - hf);
+            let box_d = (sx.max(0.0) * sx.max(0.0) + sy.max(0.0) * sy.max(0.0)).sqrt()
+                + sx.max(sy).min(0.0);
+            let ux = lx.min(wf - lx);
+            let uy = ly.min(hf - ly);
+            let cut = (CELL_CHAMFER - ux - uy) / root2;
+            let d = box_d.max(cut);
+            let a = (0.5 - d).clamp(0.0, 1.0) * alpha;
+            if a <= 0.0 {
+                continue;
+            }
+            // The fill: the gradient at the row's own walk; the
+            // bevel's one-pixel inner band (d in (-1.5, -0.5])
+            // rides the silhouette's light half and shadow half.
+            let t = ly / hf;
+            let mut color = top.lerp(bottom, t);
+            if d > -1.5 && d <= -0.5 {
+                color = if ly * 2.0 <= hf {
+                    color.lerp(WHITE, CELL_BEVEL_LIGHT)
+                } else {
+                    color.lerp(BLACK, CELL_BEVEL_SEAT)
+                };
+            }
+            let index = (py * width + px) as usize;
+            if index < pixels.len() {
+                pixels[index] = blend_over(pixels[index], premultiplied(color, a));
+            }
+        }
+    }
+    // The word's ink, on top of the plate: the field face at the
+    // cell's own centering (the same law the retired pill rode).
+    if !word.is_empty() {
+        let word_w = (word.chars().count() as i32 * 6 - 1).max(0) * scale;
+        let gx0 = (w - word_w) / 2;
+        let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
+        paint_word_field(
+            pixels,
+            width,
+            height,
+            (x + gx0, y + gy0),
+            word,
+            scale,
+            alpha,
+            clip,
+            ink,
+            font::oqs_glyph,
+        );
+    }
+}
+
 /// The viewport-lawed twin (night-cybergym-4, the scroll law): the
 /// same craft with an optional CLIP rectangle (x0, y0, x1, y1) — the
 /// scrolling content paints inside the frame's viewport and nowhere
