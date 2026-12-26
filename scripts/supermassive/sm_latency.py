@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+# LOC_EXEMPT: the latency physics battery is one self-contained harness by design — every stage shares the injector, the trace capture and the verdict plumbing, so splitting means a module package, not a script (over the 1000 scripts cap under night-cybercryo-3 — tracked debt, the split is its own night task)
 """The latency physics battery (night-frontier-Z6).
 
 The propagation depth: the tap's per-key latency rows measured one

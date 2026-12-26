@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+# LOC_EXEMPT: one self-contained proof harness by design — the battery bundles its uinput injector, its compositor witness and its verdict plumbing in one file the CI lane runs whole, so splitting means a module package, not a script (over the 1000 scripts cap under night-cybercryo-3 — tracked debt, the split is its own night task)
 """The floating-window battery (night-independent-1, the M2 shape).
 
 The compositor half of the proof: a REAL Wayland session (headless
