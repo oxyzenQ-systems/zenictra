@@ -2794,6 +2794,44 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-depth-cleanup (2026-12-26) — the set-master window documented whole, the stale word chased out
+
+The owner's ask: verify that what stands works or name it a
+gimmick; clean to the peak without over-engineering; bring every
+doc along so nothing reads stale; and document the set-master
+floating window complete but simple. The source was read as the
+truth and the docs followed it. The root README's set-master
+passage — one 212-line bullet of round-by-round story with four
+facts the code had left behind (the fade floor, the canvas cell's
+name, `zen.toml`, and "any off-cell click closes it", false since
+the only-button law) — is now a 118-line walk of the window as
+`window_surface` builds it: every row of MAIN, ADVANCED and
+PROGRAM in order, its cells and its law, the two entry strips, the
+carries and the four park keys. The settings-file block, the
+example config, the FAQ, the glossary, `WAYLAND_LEVERS.md` and
+`ENGINE.md` lost their retired facts (the two-pill menu, the
+deleted ambient openings, five styles, six themes, the SHA-512
+seal, the `a`..`z` key domain). Twenty-seven stale source and
+test comments were corrected; the proof battery's window row lost a
+dead off-cell click; the motion test's name stopped saying four.
+`docs/README.md` now lists every one of the 44 audit records and
+gives `ENGINE.md` and the seven ledgers entries of their own (a
+link walk proves every doc named once). Verified by: `cargo fmt
+--check` and `cargo clippy --all-targets` clean, `cargo test
+--locked` 404 passed / 0 failed / 3 ignored, `py_compile` on the
+proof scripts, codespell clean, the commit gate green on every
+commit. The proof battery did not run in the sandbox; CI's Proof
+lane is its verdict. The A/B benchmark was skipped (no timed path
+touched). Residuals reported, not cut: the dead `EditScope::Keys`
+arm, the uncalled `next_from_list`, the test-only `AdcStyle::next` /
+`AdcEngine::next`, the legacy `pr_tap.py` fixture, and the dated
+ledger row that still reads `zen.toml`. Docs and comments; no
+statement of the product changed, no pins, no version move.
+
+- **The audit doc.** `docs/audit-night-depth-cleanup.md` carries
+  the round: what landed, what was verified, and every residual
+  with its seat named.
+
 ### night-enjoy (2026-12-26) — the growth principle, on the front door
 
 The owner's ask: the root README must tell the project is not a

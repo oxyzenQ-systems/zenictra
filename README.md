@@ -666,7 +666,8 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
 
   **The entry strips.** `type` and `add-session` replace the
   window with a strip while one stands, and the window returns on
-  commit; both carry `ok` / `del` / `exit`. The hex strip: `#`,
+  commit; both carry `ok` (commit) / `del` (erase one character) /
+  `exit` (abandon). The hex strip: `#`,
   `0`-`9`, `a`-`f`, at most seven characters, `#rrggbb` with the
   `#` required — a wrong format applies nothing and answers
   "wrong format colors", a full palette "slots full remove one".
