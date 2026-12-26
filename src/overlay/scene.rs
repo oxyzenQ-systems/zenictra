@@ -109,6 +109,7 @@ mod press;
 mod region_live;
 mod render;
 mod sheet;
+mod sheet_lines;
 mod state;
 mod state_new;
 mod window;
