@@ -627,7 +627,7 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       active one wearing `[active]`, a click loads) and
       `add-session` / `del-session`.
     - **ADVANCED.** The color row: `color: #rrggbb`, the saved
-      swatches (at most ten, the active one wearing `[active]`),
+      swatches (at most fifty, the active one wearing `[active]`),
       `type` opening the hex strip, `remove-colors` freeing the
       active slot (dimmed at one color). The style row: seven
       pills, one per shape — hexagon, octagon, circle, orion (the
@@ -791,7 +791,7 @@ every byte above the seal line. What it carries:
   to see);
 - the whole-look theme (eleven presets, `oQs` the default;
   at boot the picked pair wins over the legacy `[global]`
-  gradient), the active color and at most ten saved color slots;
+  gradient), the active color and at most fifty saved color slots;
 - the oxyzenQ-77ADC engine profile (adaptive / low-latency /
   balance), the opening cinematic (oQs the default |
   blackhole-birth), the bubble animation (oQs the default

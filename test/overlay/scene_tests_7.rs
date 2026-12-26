@@ -508,3 +508,58 @@ fn the_digits_row_counts_ten_with_no_stray_zero() {
         "the ten digits ride the keys lane once each"
     );
 }
+
+#[test]
+fn the_live_color_dot_wears_its_center_dot() {
+    // night-cybercryo-21: the live color's mini box paints a center
+    // dot like the active swatch (the owner's "isinya cuma dots di
+    // center"), its fill the live color whatever it stands at.
+    let (w, h) = (1920, 1200);
+    let s = style();
+    let view = window_view();
+    // The color lane rides DEEP in the estate: scroll the dot's row
+    // into the viewport (the swatch test's own precedent).
+    let (panel, _, cells_zero, _) = window_surface_centered(&view, w, h);
+    let viewport_top = window_viewport(panel).0;
+    let dot_zero = cells_zero
+        .iter()
+        .find(|c| c.action == SheetAction::CycleColor)
+        .expect("the live dot rides the row");
+    assert!(dot_zero.word.is_empty(), "the live dot carries no word");
+    let scroll = (dot_zero.rect.1 - viewport_top).max(0);
+    let (_, _, cells, _) = window_surface_centered_at(&view, w, h, scroll);
+    let dot = cells
+        .iter()
+        .find(|c| c.action == SheetAction::CycleColor)
+        .expect("the live dot rides the scrolled rows");
+    let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+    let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+    chrome.window_origin = (panel.0, panel.1);
+    chrome.window_scroll = scroll;
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    let (x, y, cw, ch) = dot.rect;
+    let center = pixels[((y + ch / 2) * w + x + cw / 2) as usize];
+    assert_eq!(
+        center,
+        premultiplied(LETTER_INK, 1.0),
+        "the live dot's center is the ink dot"
+    );
+    let fill = pixels[((y + ch / 2) * w + x + 3) as usize];
+    assert_eq!(
+        fill,
+        premultiplied(view.color, 1.0),
+        "the fill is the live color"
+    );
+    // The saved swatches' estate is the view's own: a fifty-slot
+    // palette rides the row (the cap the owner walked).
+    let mut wide = window_view();
+    wide.colors = (0..crate::settings::COLOR_SLOTS_MAX)
+        .map(|i| crate::config::Rgb::parse(&format!("#{i:02x}{i:02x}{i:02x}")).unwrap())
+        .collect();
+    let (_, _, cells, _) = window_surface_centered(&wide, w, h);
+    assert_eq!(
+        cells.iter().filter(|c| c.fill.is_some()).count(),
+        crate::settings::COLOR_SLOTS_MAX + 1,
+        "the live dot plus one swatch per saved slot"
+    );
+}

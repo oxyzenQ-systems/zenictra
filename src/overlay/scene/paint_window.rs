@@ -281,7 +281,11 @@ pub(super) fn paint_window(
             let mut swatch_style = *style;
             swatch_style.gradient_start = color;
             swatch_style.gradient_end = color;
-            let active = !cell.word.is_empty();
+            // night-cybercryo-21: the LIVE color dot (the owner's
+            // "isinya cuma dots di center") wears the same center
+            // dot the active swatch carries — the mini box reads as
+            // a color with a mark, never a bare square.
+            let active = !cell.word.is_empty() || cell.action == SheetAction::CycleColor;
             paint_word_box_clipped(
                 pixels,
                 width,

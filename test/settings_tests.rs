@@ -292,13 +292,14 @@ pub(super) fn the_bands_refuse_outside_values() {
         ..Settings::default()
     };
     assert!(s.validate().is_ok());
+    // night-cybercryo-21: the color slots walked from ten to fifty.
     let s = Settings {
-        colors: vec![crate::config::Rgb::parse("#a855f7").unwrap(); 11],
+        colors: vec![crate::config::Rgb::parse("#a855f7").unwrap(); 51],
         ..Settings::default()
     };
     assert!(matches!(s.validate(), Err(SettingsError::Validate(_))));
     let mut s = Settings {
-        colors: vec![crate::config::Rgb::parse("#a855f7").unwrap(); 10],
+        colors: vec![crate::config::Rgb::parse("#a855f7").unwrap(); 50],
         ..Settings::default()
     };
     s.sessions = (0..51)

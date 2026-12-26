@@ -80,7 +80,7 @@
 //! oxyzenQ-77ADC profiles (adaptive the default); theme: the eleven whole-look
 //! presets (oQs the default, the shipped pair); color:
 //! `#rrggbb`; at
-//! most 10 saved color slots and 50 named sessions (a session's
+//! most 50 saved color slots and 50 named sessions (a session's
 //! layout: at most 50 bubbles, the owner's 50-key law); canvas
 //! presets: at most 10, `WxH`, the default 1920x1200 the floor law.
 
@@ -95,9 +95,13 @@ use crate::config::{Bubble, BubbleInject, Rgb};
 /// past the migration.
 const LEGACY_FILE_NAME: &str = "zen.toml";
 
-/// The maximum saved color slots (the owner's law: fill all ten and
-/// a new color needs one removed first).
-pub const COLOR_SLOTS_MAX: usize = 10;
+/// The maximum saved color slots (the owner's law, walked from ten
+/// to fifty at night-cybercryo-21 — the color lane's own 50-slot
+/// law, the sessions' and the bubble keys' twin; the window's scroll
+/// viewport carries the longer swatch estate inside the same fixed
+/// frame). Fill all fifty and a new color still applies realtime;
+/// its slot needs one removed first.
+pub const COLOR_SLOTS_MAX: usize = 50;
 
 /// The whole-scene opacity floor (night-cybergym-4, the owner's
 /// law): the fade never rides below 0.3 — below it the overlay is
@@ -315,7 +319,7 @@ pub struct Settings {
     /// wins over the config's legacy end; the color lane's start
     /// refinement survives on top).
     pub theme: AdcTheme,
-    /// The saved color slots, at most 10.
+    /// The saved color slots, at most 50 (night-cybercryo-21).
     pub colors: Vec<Rgb>,
     /// The named sessions, at most 50 (the owner's 50-slot law,
     /// night-cybercryo-3).

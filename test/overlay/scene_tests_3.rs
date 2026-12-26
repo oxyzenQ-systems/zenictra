@@ -498,7 +498,7 @@ fn the_commit_law_judges_the_owners_own_examples() {
         }
         other => panic!("a saved duplicate must refuse now: {other:?}"),
     }
-    // The ten-slot law: a full palette still applies a NEW color
+    // The fifty-slot law (night-cybercryo-21; ten before): a full palette still applies a NEW color
     // (realtime), and the verdict names the slot law.
     let mut full_colors = vec![purple; crate::settings::COLOR_SLOTS_MAX];
     full_colors[9] = crate::config::Rgb::parse("#010203").unwrap();
@@ -509,7 +509,7 @@ fn the_commit_law_judges_the_owners_own_examples() {
             refusal,
         } => {
             assert_eq!(color, crate::config::Rgb::parse("#010204").unwrap());
-            assert!(!push_slot, "the law refuses the eleventh slot");
+            assert!(!push_slot, "the law refuses the slot past the cap");
             assert_eq!(refusal, Some(verdicts::SLOTS_FULL));
         }
         other => panic!("a full palette still applies realtime: {other:?}"),
