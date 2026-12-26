@@ -212,7 +212,14 @@ pub(super) fn toggle_edit(
         // The line discipline: the settle line below rides the
         // writer, which closes any open letter line first.
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
-            Ok(()) => say!("the set-master session saved"),
+            Ok(crate::settings::SaveOutcome::Written) => {
+                say!("the set-master session saved")
+            }
+            // The diff law (night-kafein-1): an edit toggle that
+            // moved nothing writes nothing — the banner names it.
+            Ok(crate::settings::SaveOutcome::Unchanged) => {
+                say!("the set-master session unchanged — nothing to write")
+            }
             Err(e) => fail!(
                 "the set-master session save failed: {e} — the changes stay \
                  for this session only"

@@ -36,6 +36,22 @@ pub(crate) fn seal_is_legacy(text: &str) -> bool {
         })
 }
 
+/// The unified save's verdict (night-kafein-1, the owner's diff
+/// law: "if there is no byte-to-byte change, skip — a user can
+/// keep clicking save while nothing moved"): `Written` when the
+/// atomic write landed, `Unchanged` when the file already carried
+/// the exact bytes the writer would have produced — no temp file,
+/// no fsync, no rename, no read-back (the energy and the disk
+/// both stay untouched; the banners name the skip honestly).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SaveOutcome {
+    /// The bytes differed — the atomic write landed and verified.
+    Written,
+    /// The file already stood byte-for-byte identical — nothing was
+    /// written (the brute-force save lane's own block).
+    Unchanged,
+}
+
 /// The ONE writer (night-cybergym-3): the whole estate in one file
 /// — the bubbles and their `[global]` chrome, the settings' own
 /// `[zxq]` family — sealed by one SHA-256 hash over every byte
@@ -92,21 +108,37 @@ pub fn unified_toml(config: &Config, settings: &Settings) -> String {
     out
 }
 
-/// The unified save at an explicit path: validate BOTH halves, write
-/// atomically (0600), then READ THE FILE BACK and verify the seal —
-/// the settings that run are the settings that verified on the
-/// disk, not the ones in memory (the OPSEC law's read-back, widened
-/// to the whole estate).
+/// The unified save at an explicit path: validate BOTH halves, then
+/// the DIFF LAW (night-kafein-1) — read the standing file and
+/// compare its bytes against the text the writer would land; equal
+/// bytes answer [`SaveOutcome::Unchanged`] and the write never
+/// runs (no temp file, no fsync, no rename, no read-back — the
+/// repeated save-click the owner flagged wastes nothing). A
+/// missing file (the first-run plant), a refused read (the path
+/// law's own verdict — the write lane reports its own error), or
+/// differing bytes rides the atomic write (0600), then the file is
+/// READ BACK and the seal verified — the settings that run are the
+/// settings that verified on the disk, not the ones in memory (the
+/// OPSEC law's read-back, widened to the whole estate).
 pub fn save_unified_at(
     path: &Path,
     config: &Config,
     settings: &Settings,
-) -> Result<(), SettingsError> {
+) -> Result<SaveOutcome, SettingsError> {
     config
         .validate()
         .map_err(|e| SettingsError::Validate(e.to_string()))?;
     settings.validate()?;
     let text = unified_toml(config, settings);
+    // The diff law: the exact bytes already on disk mean the save
+    // is a no-op. `read_settings_file` is the path-security read —
+    // a planted file is refused there and falls through to the
+    // write lane below, which names its own refusal.
+    if let Ok(standing) = read_settings_file(path)
+        && standing == text
+    {
+        return Ok(SaveOutcome::Unchanged);
+    }
     atomic_write(path, &text, 0o600)
         .map_err(|e| SettingsError::Write(format!("{}: {e}", path.display())))?;
     let back = read_settings_file(path).map_err(|e| {
@@ -119,13 +151,13 @@ pub fn save_unified_at(
         )),
         other => other,
     })?;
-    Ok(())
+    Ok(SaveOutcome::Written)
 }
 
 /// The unified save to the config's own path (the player's every
 /// persist lane — a bubble drop, a sheet change, an add, a remove —
 /// rides this one writer).
-pub fn save_unified(config: &Config, settings: &Settings) -> Result<(), SettingsError> {
+pub fn save_unified(config: &Config, settings: &Settings) -> Result<SaveOutcome, SettingsError> {
     let path = Config::path().map_err(|e| SettingsError::Path(e.to_string()))?;
     save_unified_at(&path, config, settings)
 }

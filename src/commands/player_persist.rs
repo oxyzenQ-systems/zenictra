@@ -113,11 +113,15 @@ pub(super) fn persist_adc(session: &mut Session<'_>) {
             }
         }
         session.last_settings = changed.clone();
-        if let Err(e) = crate::settings::save_unified(&*session.config, &changed) {
-            fail!(
+        match crate::settings::save_unified(&*session.config, &changed) {
+            // The diff law (night-kafein-1): the bytes already stood
+            // — nothing to write, nothing to say.
+            Ok(crate::settings::SaveOutcome::Unchanged) => {}
+            Ok(crate::settings::SaveOutcome::Written) => {}
+            Err(e) => fail!(
                 "the settings save failed: {e} — the changes stay live for \
                  this session only"
-            );
+            ),
         }
     }
 }
@@ -134,7 +138,12 @@ pub(super) fn persist_drops(session: &mut Session<'_>) {
                 &*session.config,
                 &session.scene.settings_snapshot(),
             ) {
-                Ok(()) => say!("bubble '{key}' saved at ({x}, {y})"),
+                Ok(crate::settings::SaveOutcome::Written) => {
+                    say!("bubble '{key}' saved at ({x}, {y})")
+                }
+                // The diff law (night-kafein-1): the file already
+                // carried this place — the banner stays silent.
+                Ok(crate::settings::SaveOutcome::Unchanged) => {}
                 Err(e) => fail!(
                     "the drag-save failed: {e} — '{key}' stays at the new \
                      place for this session only"
@@ -145,7 +154,10 @@ pub(super) fn persist_drops(session: &mut Session<'_>) {
     if let Some((x, y)) = session.scene.take_console_drop() {
         session.config.set_console(x, y);
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
-            Ok(()) => say!("the console bubble saved at ({x}, {y})"),
+            Ok(crate::settings::SaveOutcome::Written) => {
+                say!("the console bubble saved at ({x}, {y})")
+            }
+            Ok(crate::settings::SaveOutcome::Unchanged) => {}
             Err(e) => fail!(
                 "the console save failed: {e} — it stays at the new place \
                  for this session only"
@@ -164,7 +176,10 @@ pub(super) fn persist_drops(session: &mut Session<'_>) {
     if let Some((x, y)) = session.scene.take_window_drop() {
         session.config.set_window(x, y);
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
-            Ok(()) => say!("the set-master window saved at ({x}, {y})"),
+            Ok(crate::settings::SaveOutcome::Written) => {
+                say!("the set-master window saved at ({x}, {y})")
+            }
+            Ok(crate::settings::SaveOutcome::Unchanged) => {}
             Err(e) => fail!(
                 "the window save failed: {e} — it stays at the new place \
                  for this session only"
@@ -183,7 +198,10 @@ pub(super) fn persist_bubble_edits(session: &mut Session<'_>) {
         && session.config.remove_bubble(key)
     {
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
-            Ok(()) => say!("bubble '{key}' removed — the config follows"),
+            Ok(crate::settings::SaveOutcome::Written) => {
+                say!("bubble '{key}' removed — the config follows")
+            }
+            Ok(crate::settings::SaveOutcome::Unchanged) => {}
             Err(e) => fail!(
                 "the remove-save failed: {e} — '{key}' stays out only \
                  for this session"
@@ -206,12 +224,13 @@ pub(super) fn persist_bubble_edits(session: &mut Session<'_>) {
                     &*session.config,
                     &session.scene.settings_snapshot(),
                 ) {
-                    Ok(()) => {
+                    Ok(crate::settings::SaveOutcome::Written) => {
                         say!(
                             "the session {name}loaded — {count} bubbles, the \
                                       config follows"
                         )
                     }
+                    Ok(crate::settings::SaveOutcome::Unchanged) => {}
                     Err(e) => fail!(
                         "the load-save failed: {e} — the layout lives for \
                              this session only"
@@ -232,11 +251,18 @@ pub(super) fn persist_bubble_edits(session: &mut Session<'_>) {
                     &*session.config,
                     &session.scene.settings_snapshot(),
                 ) {
-                    Ok(()) => {
+                    Ok(crate::settings::SaveOutcome::Written) => {
                         say!(
                             "the setup saved — {count} bubbles, the \
                                       config follows"
                         )
+                    }
+                    // The diff law (night-kafein-1): the brute-force
+                    // save-setup — a user clicking save over and over
+                    // while nothing moved — writes nothing, fsyncs
+                    // nothing, and the banner names the skip.
+                    Ok(crate::settings::SaveOutcome::Unchanged) => {
+                        say!("the setup unchanged — nothing to write")
                     }
                     Err(e) => fail!(
                         "the setup-save failed: {e} — the layout lives for \

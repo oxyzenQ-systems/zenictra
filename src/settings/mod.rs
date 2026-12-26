@@ -176,7 +176,8 @@ pub use enums::{
 pub(crate) use hash::{sha256, sha512};
 #[allow(unused_imports)]
 pub use seal::{
-    arm_readonly, disarm_readonly, plant_fresh, save_unified, save_unified_at, unified_toml,
+    SaveOutcome, arm_readonly, disarm_readonly, plant_fresh, save_unified, save_unified_at,
+    unified_toml,
 };
 
 /// One named edit session: a saved bubble layout under a name the

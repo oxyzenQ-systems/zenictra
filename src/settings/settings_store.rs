@@ -41,11 +41,15 @@ impl Settings {
                     // run — the next successful save re-seals it).
                     if seal_is_legacy(&text) {
                         match save_unified_at(path, config, &settings) {
-                            Ok(()) => eprintln!(
+                            Ok(SaveOutcome::Written) => eprintln!(
                                 "zenictra: {} re-sealed with sha256 (the hash-sha256 line — \
                                  the legacy sha512 seal verified first)",
                                 path.display()
                             ),
+                            // The diff law cannot answer Unchanged here
+                            // (the legacy seal's bytes differ by
+                            // construction) — the arm stays total anyway.
+                            Ok(SaveOutcome::Unchanged) => {}
                             Err(e) => eprintln!(
                                 "zenictra: the sha256 re-seal did not land ({e}) — the \
                                  legacy seal stays, the run continues"

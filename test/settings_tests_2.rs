@@ -11,8 +11,8 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use super::{
-    AdcEngine, AdcStyle, Session, Settings, SettingsError, save_unified_at, sha256, sha512,
-    unified_toml,
+    AdcEngine, AdcStyle, SaveOutcome, Session, Settings, SettingsError, save_unified_at, sha256,
+    sha512, unified_toml,
 };
 use crate::config::{Bubble, BubbleInject, Config};
 
@@ -95,6 +95,57 @@ fn the_one_writer_round_trips_and_the_legacy_trio_mirrors() {
     save_unified_at(&path, &config, &settings).expect("the unified save verifies itself");
     let on_disk = std::fs::read_to_string(&path).expect("the written file");
     assert!(on_disk.contains("hash-sha256 = "), "the seal landed");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_diff_law_skips_the_write_when_no_byte_moved() {
+    // night-kafein-1, the owner's law: "if there is no change byte to
+    // byte, skip — a user can keep clicking save while nothing
+    // moved." The second save of the SAME estate answers Unchanged
+    // and the file's bytes stand untouched; a real change answers
+    // Written and lands.
+    let dir = std::env::temp_dir().join(format!("adc-diff-law-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("the fixture dir");
+    let path = dir.join("zenictra.toml");
+    let config = Config::default_config();
+    let settings = Settings::default();
+    // The first save: nothing stood — the write lands.
+    assert_eq!(
+        save_unified_at(&path, &config, &settings).expect("the first save"),
+        SaveOutcome::Written,
+        "a missing file is written"
+    );
+    let first_bytes = std::fs::read(&path).expect("the written file");
+    // The brute-force lane: the SAME save again — no byte moved, no
+    // write (the verdict names the skip, the bytes stand identical).
+    assert_eq!(
+        save_unified_at(&path, &config, &settings).expect("the identical save"),
+        SaveOutcome::Unchanged,
+        "an identical estate writes nothing"
+    );
+    assert_eq!(
+        std::fs::read(&path).expect("the standing file"),
+        first_bytes,
+        "the unchanged save never touched the bytes"
+    );
+    // A real change (the owner's example: a bigger bubble) — the
+    // write lands and the seal covers the new bytes.
+    let bigger = Settings {
+        size_px: 56,
+        ..Settings::default()
+    };
+    assert_eq!(
+        save_unified_at(&path, &config, &bigger).expect("the changed save"),
+        SaveOutcome::Written,
+        "a moved value is written"
+    );
+    let changed_bytes = std::fs::read(&path).expect("the rewritten file");
+    assert_ne!(changed_bytes, first_bytes, "the change landed on disk");
+    assert!(std::fs::read_to_string(&path)
+        .expect("the rewritten file")
+        .contains("size_px = 56"));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
