@@ -415,7 +415,8 @@ kernel state grown), closing with the CI compactness law:
    nine realtime settings pills (style/size-/size+/fade/solid/
    color/engine/sess/exit); every click answers on the next frame and
    persists on the player's own loop. Instrument: the pill-ink pins
-   in `test/overlay/scene_tests.rs`.
+   in `test/overlay/scene_tests_3.rs` (the scene family's split
+   parts, night-cybercryo-8).
 3b. **The deferred lanes, gone live** (the compactness round's
    continuation) — the store's three unwired abilities became the
    overlay's own surfaces: the TYPED-ENTRY STRIP (an on-screen cell

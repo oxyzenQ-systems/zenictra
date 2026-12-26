@@ -2794,6 +2794,67 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybercryo-4..11 (2026-12-26) — the precision law completed, the staircase straightened, the nine stands apart
+
+The owner's ask: verify the 600-LOC precision law complete or name
+it a gimmick, with real proof — split every tracked `*.rs` still
+over the cap, no mercy, then flip the section-15 warn hard; keep the
+CI watched until green; improve the oQs face again (still hard to
+read at small sizes, the curved words worst, `9` against `g`
+indistinguishable); and fix the raw-mode staircase — the
+`zenictra: ...` verbose lines walking down and off the right edge
+under the terminal guard. What landed, one commit per task: the
+terminal guard keeps the kernel's output disciplines on now
+(`OPOST`/`ONLCR` ride untouched — the input stays raw, the Ctrl+C
+forward unchanged), remembers the descriptor it engaged, and the
+staircase law is pinned on a real pty (the wire test writes the
+owner's own saved-at line and proves `\n` lands as `\r\n`); the
+fuzz include law reads code again (the font split's arrow note
+carried a module-qualified path token in its prose and the
+precheck's raw grep failed all three targets on a comment — the
+prose spells the re-export without the token); the Kani lane's
+frame legs name their real seat (the 600-LOC split nested the
+ring/frame grammar as `frame_proofs::proofs` and `kani.yml` kept
+pinning the old seat with `--exact`, so ring-capacity, touch-frame
+and touch-books went red on every push since e197c80 — the repin
+carries the real path for all fourteen frame harnesses and the
+four dead imports the verifier's own warnings named retired); the
+three-press cadence pin runs again (it had lost its `#[test]` —
+compiled, named by nobody, run by nothing; the orphan walk found
+exactly one); `scene_tests.rs` splits at the `#[test]` boundaries
+into six parts (527/588/589/488/485/241 lines, every test
+byte-identical, imports re-tailored on clippy's verdicts, the miri
+scope's one seat covering the parts) and `scene_paint_tests.rs`
+into five (509/467/506/517/415, the walk climbing to the top of
+each test's attribute stack, the shared ink counter moving to the
+testkit) — the five- and four-part estimates were honest and
+wrong, the indivisible seams admit no smaller honest partition;
+the burn-down window closes with the section-15 flip (eleven
+pre-split files sat over the cap when the law landed; nine split
+across the earlier waves, the last two split here, the tree is
+green, the warn retires the way its own comment promised); and the
+nine stands a straight tail — the bowl's right rim runs to the
+baseline in three stem rows, the stroke language g's left sweep
+cannot wear, the pair's shift-aligned distance 4 -> 6 px and the
+direct 18 -> 19, with the trade stated: the shifted 9 sits one
+crown row off the q (1 px, the residual class the estate already
+accepts for `i`/`l`) while the direct comparison holds 14 px and
+the crown is the at-a-glance cue. What proved: `build.sh check-all
+-q` exit 0 in 14 s warm (fmt clean, clippy `-D warnings` clean,
+410 passed / 0 failed / 3 ignored), `gate-keepers.sh` all gates
+passed with section 15 hard and green, `check-loc.sh` all 147
+tracked `.rs` files within the cap, `audit_keys.py` exit 0, the
+pty wire test green, and the face rendered before and after at 9x
+from the parsed tables and read by eye — the curl and the stem
+read as two shapes (the eye check cybercryo-1 could not do). What
+it did NOT prove, stated: the proof battery, the supermassive E2E,
+the resource contract, Kani and Miri ride CI from here (no
+compositor, no uinput, no Kani in this sandbox); the FPS-band A/B
+is CI's — the render bench rode the suite green and the visual A/B
+is the image pair plus the pair distances. The record:
+[docs/audit-night-cybercryo-4.md](docs/audit-night-cybercryo-4.md).
+No pin moved except the deliberate nine, no version move, no tag.
+
 ### night-cybercryo-1 (2026-12-26) — the oQs rebrand, the legible face, the compact output, the keys audit
 
 The owner's ask: verify complete that what stands works or name it a gimmick, with real proof; rebrand the estate whole under one name, oQs (oxyzenQ-systems, origins) — the bubble style cut-corner-square / cyber-45-degre, the opening o-flash, the bubble animation halo-shimmer and the theme neon-purple, each the default; rename the font and make it legible at small sizes (the owner's report: at small sizes it read 8-bit hard, the curved letters worst of all, 9 against g indistinguishable); run a keys audit in Python over a..z, 1..0, the symbols and space; tell the docs plainly that the key limitation is deliberate and that zenictra promises no 99%-smooth run; and fix the verbose output, which zig-zagged in a small or a large terminal, into something simple and compact. What landed: the four lanes are `AdcStyle::OQs` (now the default shape; the hexagon was), `AdcOpening::OQs`, `AdcMotion::OQs` and `AdcTheme::OQs` — every old spelling still loads as an alias, so no file needs a migration; `to_toml()` spells `oQs` on all four lines, the refusal lines name the current spellings, the landing reads "the oQs landed — the world stands". The face, born znQ at night-cybergym-8, is oxyzenQ-systems oQs under the legibility law: the classic line of every letter kept, chamfers only where no stroke loses a pixel, the 1 on its base, g on a descender hook the nine cannot wear — the letter pairs two pixels or less apart went from 7 to 2, the letters off their line from 13 to 0, g against 9 from 2 to 4 pixels shift-aligned. The terminal: `player.rs` owns ONE writer (`say!`, `fail!`, `mark!`), each closing the open letter line first over a process-wide static, so no path can forget the close — 59 print sites ride it, 18 hand flushes and the session's letter-line field are gone, the edit help is two compact lines. The keys audit is `scripts/proof/audit_keys.py`: the 50-key table read straight from the key module against the kernel predicate (evaluated), the kernel's own input-event-codes header and the overlay's face, the refusal list, the no-chord fact (the ring record carries no modifier state), the space statement, and `--config` over a file's own binds — gate-keepers section 2 runs it on every seat. The docs: every living "letters only / A-Z" claim (true until night-cybergym-3 widened the domain) now says the 50-key domain and why; the README's "Limitations (honest)" carries the deliberate key domain (space is NOT in the domain — the owner's list names it, the code refuses it, and the docs keep the two apart), the no-99%-smooth statement (Waydroid and Steam are set up from their OWN settings; zenictra owns the wire alone) and the shortcut-collision case (the owner's YouTube bubble on `f`, colliding with the browser's own `f`; the rebind to `v` worked); the FAQ, RULES, CREDIBILITY, SECURITY, PHILOSOPHY and the GLOSSARY say the same. The owner's quotes that enter the project are pure English — the README's three Indonesian quotes are translated, and a word sweep over the source, tests and scripts reads 0 sites. What it proved: `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` clean; `cargo test --locked --bin zenictra` 409 passed / 0 failed / 3 ignored (404 before: the font family grew 12 to 16, the rebrand pin is new); the audit exits 0 on the tree and 1 on a planted config binding space or a key twice; `config-setup-new` plants a sealed file spelling `oQs` on all four lines and refuses to overwrite it; the click and window batteries' fixtures (pinned to the hexagon their pixels were calibrated on) read back healthy. What it did NOT prove, stated: the face was measured, not looked at (no eye check in the sandbox — the owner's eye is the verdict); the proof battery and the supermassive E2E did not run here (no compositor, no uinput) — CI's Proof lane is the verdict for the compact output on the wire. The record: [docs/audit-night-cybercryo-1.md](docs/audit-night-cybercryo-1.md). No pin move, no version move.
