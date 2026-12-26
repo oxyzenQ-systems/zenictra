@@ -23,7 +23,9 @@
 
 use std::path::Path;
 
-use crate::TAP_STAGED_OBJECT as STAGED_OBJECT_NAME;
+// night-cybercryo-3 (the 600-LOC split): the staged-object name
+// moved to build/ebpf_build.rs with the staging lane that owns it.
+use crate::ebpf_build::TAP_STAGED_OBJECT as STAGED_OBJECT_NAME;
 
 /// BLAKE3 over the staged object bytes, stamped
 /// `ZENICTRA_TAP_OBJECT_B3` so the runtime can re-hash what it
