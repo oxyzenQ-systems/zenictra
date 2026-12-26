@@ -83,6 +83,9 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-cybercryo-21.md](audit-night-cybercryo-21.md) (2026-12-26) — the
+    fade's bubble-only scope, the oqs-laser opening, the typed lanes'
+    arm / judge / commit flow, fifty color slots
   - [audit-night-cybercryo-4.md](audit-night-cybercryo-4.md) (2026-12-26) — the
     precision law completed (the scene lanes split, the warn flips
     hard), the staircase fix, the Kani and fuzz and miri lanes

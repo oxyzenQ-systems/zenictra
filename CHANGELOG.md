@@ -2794,6 +2794,39 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybercryo-21 (2026-12-26) — the fade's bubble-only scope, the oqs-laser opening, the typed lanes' arm / judge / commit flow, fifty color slots
+
+The owner's four new rules, landed and pinned:
+
+- **The fade is a bubble property.** The fade row dims the bubbles
+  alone; the set-master console, the floating window and the
+  opening's own ink paint at full opacity whatever it reads — a
+  0.3 fade dims the world, never the controls that tune it.
+- **The `oqs-laser` opening** (the third door beside `oQs` and
+  `blackhole-birth`): a dim violet beam drops from the canvas's
+  top-center to its bottom over 500 ms, and only once it has landed
+  does `oxyzenQ-systems` flash in on the oQs word's own ramp; the
+  beam dims out over a 220 ms afterglow. The default stays `oQs`.
+- **The typed lanes ride the corrected flow.** The debug indicator
+  judges the buffer LIVE on every stroke and every window action;
+  the commit verb (`confirm`, `save-session`, `save-colors`) lands
+  the change only when it reads fine; the old `verify` button
+  retired. Every wrong input blinks ONE muted yellow — the field's
+  box and the debug row itself. The keys grid gains the four arrow
+  word cells; the taken key's word is the owner's own spelling
+  (`b is already use for key-2`). `add-session` and `add-colors`
+  ARM their keyboards (the click first, then the typing);
+  `del-session` / `del-colors` erase a wrong input, or delete the
+  active estate when nothing is typed. The digits row lost its
+  stray second zero.
+- **Fifty custom color slots** (from ten) and the live color dot
+  wearing its center mark.
+
+The round's own files rode under the 600-line cap (the typed lanes'
+arms moved whole into their own seat; the scene tests' part two
+split at the console-face seam). The full record:
+[docs/audit-night-cybercryo-21.md](docs/audit-night-cybercryo-21.md).
+
 ### night-cybercryo-4..18 (2026-12-26) — the precision law completed, the staircase straightened, the nine stands apart, the CI lanes repinned
 
 The owner's ask: verify the 600-LOC precision law complete or name

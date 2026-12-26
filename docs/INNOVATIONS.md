@@ -50,7 +50,12 @@ the click. Landed as four lanes with their instruments:
    domain — no blank press or ghost lift can leave BTN_TOUCH riding a
    1. The engine was at peak; nothing was re-architected.
 3. **The brand flash.** The four ambient openings are deleted; the
-   opening is TWO doors — o-flash (the default) and
+   opening is THREE doors — oQs (the default; spelled o-flash until
+   the night-cybercryo-1 rebrand), oqs-laser (night-cybercryo-21:
+   a dim violet beam drops the canvas's center column first and the
+   word's own ramp starts at the landing — instrument:
+   `the_oqs_laser_clock_drops_then_hands_the_word_its_own_clock`,
+   `the_oqs_laser_paints_the_beam_before_the_word`) and
    blackhole-birth. `oxyzenQ-systems` at the canvas's center, only
    the Q in #A855F7, up to the 112 px cap, a flash in (180 ms), a
    hold (700 ms), a slow fade (2.2 s), then the bubbles. Instrument:
