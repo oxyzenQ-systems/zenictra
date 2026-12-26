@@ -276,6 +276,10 @@ fn the_keyboard_field_paints_the_buffer_in_the_window() {
 }
 
 #[test]
+#[cfg_attr(
+    miri,
+    ignore = "the owner's own 1920x1200 canvas, scrolled: 2.3M elements the interpreter pays element by element - the press-sink pin's geometry has no twin, so the native lanes own it (the miri admission law's named-ignore shape; the paint seam's wall priced it at the whole leg's budget)"
+)]
 fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
     // night-cybergym-3, the premium touch's paint law (the
     // completion pass): the pressed cell's INK paints
