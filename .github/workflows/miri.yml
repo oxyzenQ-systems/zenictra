@@ -144,10 +144,14 @@ jobs:
       fail-fast: false
       matrix:
         # The weight seams (the compactness law): the instant pure
-        # families share one job; the scene lane and the paint lane
-        # (the heavy interpreted half) ride their own. The union of
-        # these filters is MIRI_AUDIT_MODULES - keep the two lists in
-        # lockstep (the drift net above owns the catch).
+        # families share one job; the scene lane and the paint
+        # family ride their own — the paint family splits AGAIN at
+        # its own seam (night-cybercryo-18): the early pins and the
+        # deep estate (the birth walk, the previews, the bench)
+        # measure as two lanes under the loaded fleet, so one job
+        # per half keeps every leg inside the cap the measured way.
+        # The union of these filters is MIRI_AUDIT_MODULES - keep
+        # the lists in lockstep (the drift net above owns the catch).
         leg:
           - title: "Miri UB verification - the pure core"
             families: "commands::,ebpf::args::tests,ebpf::filter::tests,keys::tests,overlay::font::tests"
@@ -157,12 +161,17 @@ jobs:
             # split parts (tests_2..tests_6, night-cybercryo-8).
             families: "overlay::scene::tests"
             slug: scene-lane
-          - title: "Miri UB verification - the paint lane"
-            # No trailing :: so one filter covers the family's five
-            # split parts (paint_tests_2..paint_tests_5,
-            # night-cybercryo-9).
-            families: "overlay::scene::paint_tests"
-            slug: paint-lane
+          - title: "Miri UB verification - the paint lane (the early pins)"
+            # The family's first two parts: the fill, ring and style
+            # pins. No trailing :: - the comma list names the seats
+            # exactly.
+            families: "overlay::scene::paint_tests,overlay::scene::paint_tests_2"
+            slug: paint-early
+          - title: "Miri UB verification - the paint lane (the deep estate)"
+            # The family's last three parts: the miri-heavy boxes,
+            # the birth walk, the previews and the bench.
+            families: "overlay::scene::paint_tests_3,overlay::scene::paint_tests_4,overlay::scene::paint_tests_5"
+            slug: paint-deep
 
     steps:
       - name: Checkout

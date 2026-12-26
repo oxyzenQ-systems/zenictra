@@ -2,7 +2,7 @@
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
-# night-cybercryo-4..11 audit (2026-12-26)
+# night-cybercryo-4..18 audit (2026-12-26)
 
 The owner's ask, as the night received it: verify the 600-LOC
 precision law complete or name it a gimmick, with real proof — and
@@ -104,6 +104,26 @@ at, and what was not verified is named as not verified.
   pins at the family's first part now names the part that holds
   them, the RULES row carries the hard date, and this record is the
   round's own dated seat.
+- **The CI watch's own tail (nights 12-18).** The round watched
+  every push's lanes and fixed what the lanes named: the fuzz
+  precheck fix opened the door to the harness builds' own
+  zero-warning law (the font re-export reads unused standalone; the
+  allows ride the harness modules — the include law's own stated
+  shape) and Fuzz went green; the wholesale lane's line-length law
+  priced the Kani repin's two longest pins at 121 characters — the
+  split's inner `mod proofs` wrapper retired (a copy artifact, the
+  paths one seat shorter, the names never moved) and Kani went
+  green whole for the first time since e197c80; the miri wall moved
+  16 -> 24 on twenty consecutive kill records; the wall's first
+  full run named what it had been burying: the keyboard field's pin
+  read past its mirrored canvas (index 38422 in a 38400-element
+  twin — miri-only, the native canvas never wears it), the walk now
+  clips to the canvas the paint clips to, pinned green under the
+  local interpreter (164 s); the mirrored seats' native-only
+  imports carry their own gate; and the paint family split AGAIN at
+  its own weight seam (the early pins | the deep estate), the
+  compactness law's own instrument, so every miri leg fits the cap
+  the measured way.
 
 ## 2. What was verified
 
@@ -141,7 +161,10 @@ at, and what was not verified is named as not verified.
   are their verdict — watched, not run.
 - **The Kani and Miri lanes locally.** Kani 0.68 is not installed
   here; the repinned frame families' green is the CI Kani lane's
-  verdict on this push. Miri likewise rides CI.
+  verdict on this push. The miri lane rides CI for the full scope —
+  ONE pinned test (the keyboard field's) ran under the local
+  interpreter to name its failure exactly, and its fix carries the
+  local green.
 - **The A/B benchmark.** The repo's perf instruments (the render
   bench rode the suite green; the storm/latency/witness batteries)
   need the compositor lanes or are table-local: a glyph-table swap

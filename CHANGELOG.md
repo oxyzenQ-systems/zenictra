@@ -2794,7 +2794,7 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
-### night-cybercryo-4..11 (2026-12-26) — the precision law completed, the staircase straightened, the nine stands apart
+### night-cybercryo-4..18 (2026-12-26) — the precision law completed, the staircase straightened, the nine stands apart, the CI lanes repinned
 
 The owner's ask: verify the 600-LOC precision law complete or name
 it a gimmick, with real proof — split every tracked `*.rs` still
@@ -2854,6 +2854,24 @@ is CI's — the render bench rode the suite green and the visual A/B
 is the image pair plus the pair distances. The record:
 [docs/audit-night-cybercryo-4.md](docs/audit-night-cybercryo-4.md).
 No pin moved except the deliberate nine, no version move, no tag.
+The CI watch, the round's own tail (nights 12-18): the docs ride
+the round; the fuzz precheck fix opened the door to the harness
+builds' own zero-warning law (the font re-export reads unused
+standalone — the allows ride the harness modules, the law's own
+shape) and the fuzz lane went green; the wholesale lane's
+line-length law priced the Kani repin's two longest pins at 121 —
+the split's inner proofs wrapper retired (a copy artifact), the
+paths shortened one seat, the names never moved, and the Kani lane
+went green whole for the first time since e197c80; the miri wall
+moved 16 -> 24 on twenty consecutive kill records (the pure core
+green in 3.5m each time), and the wall's first full run named what
+it had been burying all day: the keyboard field's pin read past
+its mirrored canvas (index 38422 in a 38400-element twin —
+miri-only, the native canvas never wears it) — the walk clips to
+the canvas the paint clips to, pinned green under the local
+interpreter; the paint family then split AGAIN at its own weight
+seam (the early pins | the deep estate), the compactness law's
+own instrument, so every miri leg fits the cap the measured way.
 
 ### night-cybercryo-1 (2026-12-26) — the oQs rebrand, the legible face, the compact output, the keys audit
 
