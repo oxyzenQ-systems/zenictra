@@ -213,7 +213,14 @@ drifts between docs is a bug.
 - **the tornado** — the retired double-click flow's KWin verdict:
   a carry attached to a free cursor (no button held) with the
   whole-output region swallowing every click while the overlay
-  thrashed per-motion, until `off`. The law since
+  thrashed per-motion, until `off`.
+- **the independence law** (night-cybercryo-2, the oxyzenQ-77ADC
+  architecture) — an open set-master claims only its own panel as
+  input, never the whole output: the cursor outside it belongs to
+  the apps below, the window stays open where it is, and only the
+  cursor inside moves, scrolls and presses it. A window dragged by
+  its grip, scrolled or resized is a carry (the whole output while
+  the button is held). The law since
   night-masterzen-2: the release ALWAYS settles the carry — it
   exists only while the button is held.
 - **the ring gesture** — three right-clicks on a bubble's ring
@@ -246,9 +253,11 @@ drifts between docs is a bug.
   compositor in `src/overlay/pass_through.rs`.
 - **the finger law** (night-cybergym-18, the owner's cursor ask) —
   the pointing finger covers exactly the pixels the overlay's input
-  region owns: the bubble's outer ring band, the console's box, and
-  the whole output while a menu stands or a bubble is carried (the
-  edit mode's whole bubble boxes included). The bubble's center is
+  region owns: the bubble's outer ring band, the console's box, the
+  open window's own panel (night-cybercryo-2: an open window never
+  claims the whole output — the independence law), and the whole
+  output while a window is dragged by its grip or a bubble is
+  carried (the edit mode's whole bubble boxes included). The bubble's center is
   the app's own pixel by necessity — a bubble key injects a touch at
   the center, and covering it would hand every key back to the
   overlay — so the cursor there is whatever the app below wears.

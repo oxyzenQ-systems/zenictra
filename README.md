@@ -676,10 +676,19 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   **The frame.** Height only: drag the bar in the bottom edge
   inside a 300..=900 band; the height is not persisted. A row that
   does not apply renders dimmed. The only-button law: an unmoved
-  body press or a click outside the window is swallowed — the
-  window resolves on its own verbs alone, never on a stray click;
-  it closes by `close`, `turn-off-zenictra`, `save-setup` or
-  `setup-float-position` alone. Every click answers on the next
+  press on the panel's body is swallowed — the window resolves on
+  its own verbs alone, never on a stray click; it closes by
+  `close`, a second click on the console, `turn-off-zenictra`,
+  `save-setup` or `setup-float-position` alone. The window is
+  INDEPENDENT (night-cybercryo-2, the oxyzenQ-77ADC law): while it
+  stands open, the input region claims only its own panel beside
+  the bubbles and the console — never the whole output — so the
+  cursor outside it scrolls, clicks and types in any app as if
+  zenictra were not there, the window stays where it is, and only
+  the cursor inside moves it (the grip), scrolls it (a body drag)
+  and presses its cells. Only a window dragged by its grip,
+  scrolled or resized owns the whole output, like any carry, for
+  as long as the button is held. Every click answers on the next
   frame, and every change lands in `zenictra.toml` (see below) on
   the player's own loop.
 

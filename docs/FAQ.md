@@ -315,10 +315,21 @@ never collides with the bubble list), and its face is the engraved
 keyboard stays silent, so a game key pressed mid-drag can never
 rebind a bubble), and `save-setup` settles the mode and returns to
 play, writing the layout and the settings at once. A row that does
-not apply to the current state renders dimmed, and a click outside
-the window or an unmoved press on its body is swallowed — the
-only-button law: the window resolves on its own verbs alone,
-never on a stray click. The console is MOVABLE: in the edit mode,
+not apply to the current state renders dimmed, and an unmoved
+press on the panel's body is swallowed — the only-button law: the
+window resolves on its own verbs alone, never on a stray click.
+
+The window is INDEPENDENT (night-cybercryo-2, the oxyzenQ-77ADC
+law): while it stands open, the input region claims only its own
+panel beside the bubbles and the console — never the whole
+output. The cursor outside it scrolls, clicks and types in any
+app as if zenictra were not there; the window stays where it is
+and never closes on its own; the cursor inside moves it (the grip),
+scrolls it (a body drag) and presses its cells. Only a window
+dragged by its grip, scrolled or resized owns the whole output,
+for as long as the button is held. It closes by `close`, by a
+second click on the console, `turn-off-zenictra`, `save-setup` or
+`setup-float-position`. The console is MOVABLE: in the edit mode,
 press it and walk with the button held — it parks wherever the
 release lands, the place persists in the config (`console_x` /
 `console_y`), and the window opens wherever the console stands.
@@ -500,8 +511,10 @@ surface instead of the game. The center therefore stays a native
 click-through hole in play mode, and Wayland gives a client no say
 over the cursor outside its input region (there is no passive pointer
 sight — see WAYLAND_LEVERS.md). The finger covers every pixel the
-overlay owns: the bubble's outer ring band, the console, and the
-whole output while a menu is open or a bubble is carried in the edit
+overlay owns: the bubble's outer ring band, the console, the open
+window's own panel (since night-cybercryo-2 — an open window never
+claims the whole output), and the whole output while a window is
+dragged by its grip or a bubble is carried in the edit
 mode (there the whole bubble is the finger). Two more shapes are
 honest and expected: during a ring click's replay the app under the
 pointer owns it for about 20 ms, so its own cursor may show for a

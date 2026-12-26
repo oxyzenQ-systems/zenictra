@@ -92,7 +92,7 @@ fn the_play_region_is_the_bubbles_rings_plus_the_console() {
             height: 720,
             carrying: false,
             pass_through: false,
-            menu_open: false,
+            menu_rects: &[],
             console: (1220, 12),
         }),
         vec![
@@ -119,13 +119,30 @@ fn the_play_region_is_the_bubbles_rings_plus_the_console() {
             size: 48,
             width: 1280,
             height: 720,
-            carrying: true,
+            carrying: false,
             pass_through: false,
-            menu_open: false,
+            menu_rects: &[],
             console: (1220, 12),
         }),
         vec![console_box(1280, 48)],
         "no bubbles, no rings — only the console stays input"
+    );
+    // A play-mode carry is a window dragged by its grip since
+    // night-cybercryo-2 (the independence law): the whole output.
+    assert_eq!(
+        input_rects(&RegionInputs {
+            edit_mode: false,
+            bubbles: &[],
+            size: 48,
+            width: 1280,
+            height: 720,
+            carrying: true,
+            pass_through: false,
+            menu_rects: &[(400, 150, 573, 530)],
+            console: (1220, 12),
+        }),
+        vec![(0, 0, 1280, 720)],
+        "a window dragged in the play mode owns the whole output"
     );
 }
 
@@ -252,7 +269,7 @@ fn the_pass_through_replay_empties_the_region() {
             height: 720,
             carrying: false,
             pass_through: true,
-            menu_open: false,
+            menu_rects: &[],
             console: (1220, 12),
         })
         .is_empty(),
@@ -267,35 +284,77 @@ fn the_pass_through_replay_empties_the_region() {
             height: 720,
             carrying: true,
             pass_through: true,
-            menu_open: true,
+            menu_rects: &[(400, 150, 573, 530)],
             console: (1220, 12),
         })
         .is_empty(),
-        "even a carried bubble or an open menu yields to the replay"
+        "even a carried bubble or an open window yields to the replay"
     );
 }
 
 #[test]
-fn the_open_menu_is_modal() {
-    // night-masterzen-2: the open window is MODAL in its input — the
-    // whole output is input while it stands, so no press falls through
-    // to the bubbles (since night-cybergym-5 a stray press is swallowed,
-    // never a close — the only-button law).
-    let bubbles = [bubble(Key::Char('a'), 10, 20)];
-    assert_eq!(
-        input_rects(&RegionInputs {
-            edit_mode: false,
+fn the_open_window_claims_only_its_own_rects() {
+    // night-cybercryo-2, the oxyzenQ-77ADC independence law: the
+    // open set-master claims ONLY its own rects beside the mode's —
+    // never the whole output. The desktop between and around it
+    // stays the apps' own (the owner's ask: the cursor outside the
+    // floating window is free to touch any app, the window stays
+    // open where it is). The whole-output rect (night-masterzen-2's
+    // modal law) is gone with the law it pinned.
+    let bubbles = [
+        bubble(Key::Char('a'), 10, 20),
+        bubble(Key::Char('b'), 100, 200),
+    ];
+    let panel = (400, 150, 573, 530);
+    let (dx, dy) = (1100, 500);
+    for (edit_mode, lanes) in [(true, "the bubbles' boxes"), (false, "the rings")] {
+        let rects = input_rects(&RegionInputs {
+            edit_mode,
             bubbles: &bubbles,
             size: 48,
             width: 1280,
             height: 720,
             carrying: false,
             pass_through: false,
-            menu_open: true,
+            menu_rects: &[panel],
+            console: (1220, 12),
+        });
+        assert!(
+            !rects.contains(&(0, 0, 1280, 720)),
+            "{lanes}: the whole output is never the open window's claim"
+        );
+        assert!(
+            rects.contains(&panel),
+            "{lanes}: the panel's own rect is the window's claim"
+        );
+        assert!(
+            rects.contains(&console_box(1280, 48)),
+            "{lanes}: the console's box rides beside it"
+        );
+        assert!(
+            !rects
+                .iter()
+                .any(|r| r.0 <= dx && dx < r.0 + r.2 && r.1 <= dy && dy < r.1 + r.3),
+            "{lanes}: a desktop point between the lanes is claimed by nothing"
+        );
+    }
+    // A window dragged by its grip, scrolled or resized is a carry:
+    // the whole output is its input while the button is held, like
+    // any other carry (the release must always arrive).
+    assert_eq!(
+        input_rects(&RegionInputs {
+            edit_mode: true,
+            bubbles: &bubbles,
+            size: 48,
+            width: 1280,
+            height: 720,
+            carrying: true,
+            pass_through: false,
+            menu_rects: &[panel],
             console: (1220, 12),
         }),
         vec![(0, 0, 1280, 720)],
-        "the open menu owns the whole output's input — modal"
+        "a window mid-drag owns the whole output's input — the carry law"
     );
 }
 
@@ -314,7 +373,7 @@ fn the_edit_region_is_the_bubbles_plus_the_console() {
             height: 720,
             carrying: false,
             pass_through: false,
-            menu_open: false,
+            menu_rects: &[],
             console: (1220, 12),
         }),
         vec![(10, 20, 48, 48), (100, 200, 48, 48), console_box(1280, 48)],
@@ -330,7 +389,7 @@ fn the_edit_region_is_the_bubbles_plus_the_console() {
             height: 720,
             carrying: false,
             pass_through: false,
-            menu_open: false,
+            menu_rects: &[],
             console: (1220, 12),
         }),
         vec![console_box(1280, 48)],
@@ -350,7 +409,7 @@ fn the_carry_region_is_the_whole_output() {
             height: 720,
             carrying: true,
             pass_through: false,
-            menu_open: false,
+            menu_rects: &[],
             console: (1220, 12),
         }),
         vec![(0, 0, 1280, 720)],
@@ -376,7 +435,7 @@ fn the_region_resync_law_catches_every_missed_lane() {
     let base = |edit_mode: bool,
                 carrying: bool,
                 pass_through: bool,
-                menu_open: bool,
+                menu_rects: &'static [(i32, i32, i32, i32)],
                 console: (i32, i32),
                 bubble_x: i32| {
         let moved = [bubble(Key::Char('a'), bubble_x, 20)];
@@ -388,64 +447,67 @@ fn the_region_resync_law_catches_every_missed_lane() {
             height: 720,
             carrying,
             pass_through,
-            menu_open,
+            menu_rects,
             console,
         })
     };
     // The healthy play-mode scene: the applied record and the law's
     // rects agree — the resync sees fresh, commits NOTHING.
-    let applied = base(false, false, false, false, (1220, 12), 10);
+    let applied = base(false, false, false, CLOSED, (1220, 12), 10);
     assert_eq!(
-        base(false, false, false, false, (1220, 12), 10),
+        base(false, false, false, CLOSED, (1220, 12), 10),
         applied,
         "healthy play mode: the law's rects and the applied record agree"
     );
     // A healthy edit-mode scene: fresh the same way.
-    let applied_edit = base(true, false, false, false, (1220, 12), 10);
+    let applied_edit = base(true, false, false, CLOSED, (1220, 12), 10);
     assert_eq!(
-        base(true, false, false, false, (1220, 12), 10),
+        base(true, false, false, CLOSED, (1220, 12), 10),
         applied_edit,
         "healthy edit mode: fresh"
     );
+    // An open window's own rects (the panel): the lanes' fourth move.
+    const OPEN: &[(i32, i32, i32, i32)] = &[(400, 150, 573, 530)];
+    const CLOSED: &[(i32, i32, i32, i32)] = &[];
     // THE MISSED LANES — each one a state move whose lane forgot its
     // reapply. The law's rects drift from the record; the resync
     // must see stale and heal within one tick.
     assert_ne!(
-        base(false, false, false, true, (1220, 12), 10),
+        base(false, false, false, OPEN, (1220, 12), 10),
         applied,
         "the window opened without its apply: the surface would hold \
-         the play region while the modal law says the whole output — \
-         the missed lane the resync heals"
+         the play region while the independence law adds the panel's \
+         own rect — the missed lane the resync heals"
     );
     assert_ne!(
-        base(false, false, true, false, (1220, 12), 10),
+        base(false, false, true, CLOSED, (1220, 12), 10),
         applied,
         "the pass-through armed without its apply: the rings would \
          eat the synthetic press's fall-through"
     );
     assert_ne!(
-        base(true, true, false, false, (1220, 12), 10),
+        base(true, true, false, CLOSED, (1220, 12), 10),
         applied_edit,
         "a carry attached without its apply: the carried bubble could \
          escape the cursor past its own box"
     );
     assert_ne!(
-        base(false, false, false, false, (600, 12), 10),
+        base(false, false, false, CLOSED, (600, 12), 10),
         applied,
         "the console parked without its apply: the new home would be \
          click-through, the old one a dead grab"
     );
     assert_ne!(
-        base(false, false, false, false, (1220, 12), 400),
+        base(false, false, false, CLOSED, (1220, 12), 400),
         applied,
         "a bubble moved without its apply: the old ring eats clicks, \
          the new home passes them through"
     );
     // And the heal closes the loop: the resync's own apply records
     // the fresh rects, the next verdict reads fresh again.
-    let healed = base(false, false, false, true, (1220, 12), 10);
+    let healed = base(false, false, false, OPEN, (1220, 12), 10);
     assert_eq!(
-        base(false, false, false, true, (1220, 12), 10),
+        base(false, false, false, OPEN, (1220, 12), 10),
         healed,
         "the healed record agrees with the law again — the stale shape \
          is gone"
@@ -1296,7 +1358,7 @@ fn the_menu_stack_law_holds() {
     // The stack's own law (night-masterzen-3): closed paints
     // nothing, the WINDOW is the one surface (its own panel, never
     // a pill stack — pills() stays empty so no paint path mistakes
-    // it), the strips are the entry lanes, and the modal flag
+    // it), the strips are the entry lanes, and the open flag
     // follows the open states.
     assert_eq!(MenuState::Closed.pills().len(), 0);
     assert_eq!(MenuState::Window.pills().len(), 0);

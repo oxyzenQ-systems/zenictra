@@ -3649,6 +3649,10 @@ pub fn entry_cap(kind: EntryKind) -> usize {
 /// Owned rects — the paint and the hit-test read the same build.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StripSurface {
+    /// The whole strip's bounds — field, grid and pills as one box
+    /// (the input region's claim while the strip stands,
+    /// night-cybercryo-2).
+    pub bounds: (i32, i32, i32, i32),
     /// The field: the buffer's (or the verdict's) word box.
     pub field: (i32, i32, i32, i32),
     /// The cells: (box, char) in click order.
@@ -3707,6 +3711,7 @@ pub fn strip_surface(
         *pill = (ax, actions_y, MENU_PILL_W, MENU_PILL_H);
     }
     StripSurface {
+        bounds: (x, y, surface_w, stack),
         field,
         cells: cell_rects,
         actions,
@@ -4280,6 +4285,16 @@ fn in_rect(px: i32, py: i32, rect: (i32, i32, i32, i32)) -> bool {
 /// carried out past its own box — the whole-output region keeps
 /// every motion and the drop-click arriving on the surface).
 ///
+/// night-cybercryo-2, the oxyzenQ-77ADC independence law (the
+/// owner's ask: with the floating set-master open, the cursor
+/// outside it must be free to touch any app, the window stays
+/// where it is, and only the cursor INSIDE it moves, touches and
+/// scrolls the set-master): an OPEN window or entry strip claims
+/// its OWN rects — the panel's (the strip's bounds) — beside the
+/// mode's bubble and console rects, never the whole output. The
+/// desktop between and around it stays the apps' own; the window
+/// never closes on its own — it resolves only on its own verbs.
+///
 /// The input region's pure law — every mode branch lives here and
 /// only here. The interactive band is SHAPE-AGNOSTIC (the box's
 /// outer quarter-band, whatever the paint's shape): the hit region
@@ -4298,8 +4313,10 @@ fn in_rect(px: i32, py: i32, rect: (i32, i32, i32, i32)) -> bool {
 /// The centers and everything between the bubbles stay
 /// click-through. The CONSOLE bubble's box is input in every mode
 /// (night-masterzen-2: the set-master corner console is the
-/// set/save switch), and an OPEN menu is MODAL — the whole output — because
-/// any click must resolve it. During a pass-through replay the
+/// set/save switch). An open window claims ONLY its own rects since
+/// night-cybercryo-2 (the independence law above); a carried
+/// bubble, a dragged console or a window mid-drag (scroll, resize)
+/// owns the whole output. During a pass-through replay the
 /// region is EMPTY regardless of mode: the synthetic press must
 /// fall through to the app below.
 fn input_rects(inputs: &RegionInputs<'_>) -> Vec<(i32, i32, i32, i32)> {
@@ -4308,36 +4325,39 @@ fn input_rects(inputs: &RegionInputs<'_>) -> Vec<(i32, i32, i32, i32)> {
         // synthetic gesture it is replaying.
         return Vec::new();
     }
-    if inputs.menu_open || (inputs.edit_mode && inputs.carrying) {
-        // The open menu is modal; a carried bubble owns the whole
-        // output's input.
+    if inputs.carrying {
+        // A carried bubble, a dragged console, or a window dragged
+        // by its grip, scrolled or resized owns the whole output.
         return vec![(0, 0, inputs.width.max(0), inputs.height.max(0))];
     }
     let console = (inputs.console.0, inputs.console.1, inputs.size, inputs.size);
-    if inputs.edit_mode {
-        // The bubbles' boxes plus the console's.
-        let mut rects: Vec<(i32, i32, i32, i32)> = inputs
+    // The mode's own rects: the bubbles' boxes in the edit mode
+    // (the presses on them arrive), their rings in the play mode.
+    let mut rects: Vec<(i32, i32, i32, i32)> = if inputs.edit_mode {
+        inputs
             .bubbles
             .iter()
             .map(|b| (b.x, b.y, inputs.size, inputs.size))
-            .collect();
-        rects.push(console);
-        rects
+            .collect()
     } else {
-        // The rings plus the console's box.
-        let mut rects = ring_rects(inputs.bubbles, inputs.size);
-        rects.push(console);
-        rects
-    }
+        ring_rects(inputs.bubbles, inputs.size)
+    };
+    // The console's box, then the open window's (or the entry
+    // strip's) own rects — the independence law.
+    rects.push(console);
+    rects.extend_from_slice(inputs.menu_rects);
+    rects
 }
 
 /// The input-region law's inputs, NAMED (night-masterzen-2: the
 /// fourth boolean arrived, and positional booleans breed
 /// transposition bugs — the pins now read like the law).
 /// `console` is the console bubble's LIVE position
-/// (night-masterzen-3) and `carrying` covers BOTH carries — a
-/// carried bubble and a dragged console each own the whole output
-/// while mid-air.
+/// (night-masterzen-3), `carrying` covers EVERY carry — a carried
+/// bubble, a dragged console and a window mid-drag each own the
+/// whole output while the button is held — and `menu_rects` is the
+/// open window's own rects (empty while it is closed): the panel's,
+/// or the entry strip's bounds (night-cybercryo-2).
 pub struct RegionInputs<'a> {
     pub edit_mode: bool,
     pub bubbles: &'a [crate::config::Bubble],
@@ -4346,7 +4366,7 @@ pub struct RegionInputs<'a> {
     pub height: i32,
     pub carrying: bool,
     pub pass_through: bool,
-    pub menu_open: bool,
+    pub menu_rects: &'a [(i32, i32, i32, i32)],
     pub console: (i32, i32),
 }
 
@@ -4696,7 +4716,12 @@ impl Scene {
     /// answers true — the inject and rebind lanes stand down for
     /// the typing.
     pub fn edit_input_armed(&self) -> bool {
-        self.state.menu == MenuState::Window && self.state.edit_form.is_some()
+        // night-cybercryo-2: the keyboard feeds the form only while
+        // the cursor stands inside the window — outside, the apps
+        // below own the keys (the independence law).
+        self.state.menu == MenuState::Window
+            && self.state.edit_form.is_some()
+            && self.state.pointer_over_menu()
     }
 
     /// One typed domain key into the edit form's focused field
@@ -6774,14 +6799,76 @@ impl SceneState {
             size: self.style.size,
             width: self.width,
             height: self.height,
-            // EITHER carry owns the whole output while mid-air: a
-            // dragged bubble and a dragged console are the same
-            // grab law (night-masterzen-3).
-            carrying: self.carry.is_some() || self.console_carry.is_some(),
+            // EVERY carry owns the whole output while the button is
+            // held: a dragged bubble, a dragged console and a
+            // window dragged by its grip, scrolled or resized are
+            // the same grab law (night-masterzen-3; the window's
+            // three since night-cybercryo-2).
+            carrying: self.carry.is_some()
+                || self.console_carry.is_some()
+                || self.window_carry.is_some()
+                || self.scroll_carry.is_some()
+                || self.resize_carry.is_some(),
             pass_through: self.pass_through,
-            menu_open: self.menu.is_open(),
+            menu_rects: &self.menu_rects_live(),
             console: self.console,
         })
+    }
+
+    /// The open window's own rects (night-cybercryo-2, the
+    /// independence law's live half): the panel's rect at its live
+    /// origin, the entry strip's bounds while a strip stands, and
+    /// NOTHING while the menu is closed. The pointer's hit-test and
+    /// the typed-input gate read the same rects.
+    fn menu_rects_live(&self) -> Vec<(i32, i32, i32, i32)> {
+        match self.menu {
+            MenuState::Closed => Vec::new(),
+            MenuState::Window => {
+                let view = self.window_view();
+                let origin = self.window_pos.unwrap_or_else(|| {
+                    // The measure is geometric — the panel's own frame.
+                    let (frame, _, _, _) =
+                        window_surface(&view, self.width, self.height, (0, 0), 0);
+                    window_origin(
+                        self.window_from_config,
+                        self.width,
+                        self.height,
+                        frame.2,
+                        frame.3,
+                    )
+                });
+                let (panel, _, _, _) =
+                    window_surface(&view, self.width, self.height, origin, self.window_scroll);
+                vec![panel]
+            }
+            MenuState::HexEntry | MenuState::NameEntry => {
+                let Some(entry) = self.entry.as_ref() else {
+                    return Vec::new();
+                };
+                let surface = strip_surface(
+                    self.console,
+                    self.style.size,
+                    self.width,
+                    self.height,
+                    entry.kind,
+                );
+                vec![surface.bounds]
+            }
+        }
+    }
+
+    /// True while the pointer stands INSIDE the open window's own
+    /// rects (night-cybercryo-2): the cursor is home, the set-master
+    /// takes its touches and its typed keys; outside, the apps
+    /// below take both.
+    fn pointer_over_menu(&self) -> bool {
+        let Some((sx, sy)) = self.pointer else {
+            return false;
+        };
+        let (px, py) = (sx as i32, sy as i32);
+        self.menu_rects_live()
+            .iter()
+            .any(|rect| in_rect(px, py, *rect))
     }
 
     /// The staleness verdict (night-cybergym-10, the region resync
@@ -7496,6 +7583,7 @@ impl SceneState {
                 }
                 return;
             }
+            let outside = !self.pointer_over_menu();
             // Only PRESSES resolve the menu: the release of
             // the very click that opened it must not close
             // it again (round 1's catch — the pills never
@@ -7507,6 +7595,12 @@ impl SceneState {
             ) && let Some((sx, sy)) = self.pointer
             {
                 let (px, py) = (sx as i32, sy as i32);
+                // night-cybercryo-2, the independence law: a press
+                // OUTSIDE the window's own rects is no press of the
+                // window's — it falls through to the lanes below
+                // (the bubbles, the replay), and the window stays
+                // open where it is. Only the cursor inside moves,
+                // touches and scrolls the set-master.
                 // The strip surface: the entry strips carry
                 // their own geometry (the field, the cells,
                 // the action pills) — one build, hit-tested
@@ -7514,7 +7608,7 @@ impl SceneState {
                 // hit is computed under a shared borrow and
                 // resolved after it (the commit needs the
                 // whole scene).
-                if self.menu.is_strip() {
+                if self.menu.is_strip() && !outside {
                     enum StripHit {
                         Field,
                         Cell(char),
@@ -7713,16 +7807,18 @@ impl SceneState {
                             });
                             self.chrome_changed();
                         }
-                        // The outside press: consumed by the
-                        // window's modality (the input region
-                        // is the whole output while it stands)
-                        // and otherwise ignored — the modal's
-                        // price, one click, without the close
-                        // the old law stole.
+                        // A press on the panel's own body, not on a button: consumed
+                        // and otherwise ignored — the window resolves ONLY on
+                        // its own verbs (the owner's only-button law).
                     }
                 }
             }
-            return;
+            // A press inside the window's rects is resolved here;
+            // an outside press falls through to the lanes below
+            // (night-cybercryo-2, the independence law).
+            if !outside {
+                return;
+            }
         }
         // Play mode: the pass-through lane. A left gesture
         // that landed on a ring is replayed on the virtual
@@ -7748,10 +7844,26 @@ impl SceneState {
                             ),
                         ) {
                             // A play-mode press on the console is
-                            // a click — the oxyzenQ-77ADC window opens
-                            // (the oQs face's single-click door).
-                            // (Dragging it is the edit mode's
-                            // lane.)
+                            // a click on the oQs face's door: the
+                            // oxyzenQ-77ADC window opens — and since
+                            // night-cybercryo-2 (the independence law:
+                            // the console's box is the window's
+                            // neighbor, no longer inside its
+                            // claim) the same press CLOSES an open
+                            // window, through the close row's own
+                            // fade. The door toggles; nothing
+                            // else ever closes the window.
+                            // (Dragging the console is the edit
+                            // mode's lane.)
+                            if self.menu.is_open() {
+                                if self.window_closing.is_none() {
+                                    self.entry = None;
+                                    self.edit_form = None;
+                                    self.window_closing = Some(std::time::Instant::now());
+                                    self.chrome_changed();
+                                }
+                                return;
+                            }
                             // A fresh open: the scroll stands
                             // at the top (the open-reset law).
                             self.menu = MenuState::Window;
