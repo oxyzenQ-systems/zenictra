@@ -20,7 +20,7 @@ pub struct SceneStyle {
     pub gradient_end: Rgb,
     /// The BUBBLES' alpha, 0.3..=1.0 (the 30% floor,
     /// night-cybergym-4; the bubble-only scope since
-    /// night-cybercryo-19 — the owner's new rule: the fade row
+    /// night-cybercryo-21 — the owner's new rule: the fade row
     /// fades the bubbles alone; the set-master console, the
     /// floating window and the opening paint at full opacity
     /// whatever the row stands at, so a 0.3 fade dims the world
@@ -65,7 +65,7 @@ pub fn render_scene(
     chrome: &Chrome,
     style: &SceneStyle,
 ) {
-    // night-cybercryo-19, the fade's bubble-only scope: the chrome
+    // night-cybercryo-21, the fade's bubble-only scope: the chrome
     // (the console, the window, the opening's own ink) paints at
     // FULL opacity — the fade row is a bubble property, never a
     // scene property. One style value, built once per frame; the

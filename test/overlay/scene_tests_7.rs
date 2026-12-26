@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The scene lane's tests, part seven: the night-cybercryo-19 estate - the fade's bubble-only scope, the oQs-laser opening's clock and paint, and the three typed lanes' arm / judge / commit flow.
+//! The scene lane's tests, part seven: the night-cybercryo-21 estate - the fade's bubble-only scope, the oQs-laser opening's clock and paint, and the three typed lanes' arm / judge / commit flow.
 
 use super::testkit::{canvas, chrome_window, style, window_view};
 use super::*;
@@ -9,7 +9,7 @@ use crate::keys::Key;
 
 #[test]
 fn the_fade_row_fades_the_bubbles_alone() {
-    // night-cybercryo-19, the owner's new rule: the fade is a
+    // night-cybercryo-21, the owner's new rule: the fade is a
     // BUBBLE property. At the 0.3 floor the bubble's ink rides the
     // fade, while the set-master console and the floating window
     // (its rim, its scrim, its cells) paint at FULL opacity — the
@@ -67,7 +67,7 @@ fn the_fade_row_fades_the_bubbles_alone() {
     assert_eq!(
         rim,
         premultiplied(WINDOW_BORDER_GREY, 1.0),
-        "the window's rim ignores the fade row (night-cybercryo-19): got {rim:#010x} panel {panel:?}"
+        "the window's rim ignores the fade row (night-cybercryo-21): got {rim:#010x} panel {panel:?}"
     );
     // The console: the oQs face's ink at FULL opacity.
     let (cx, cy) = console_home(w, s.size);

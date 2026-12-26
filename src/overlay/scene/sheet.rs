@@ -156,7 +156,7 @@ pub enum SheetAction {
     SizeStep(i32),
     /// Step the fade, ±0.1 — clamped to the owner's 0.3..=1.0 band
     /// (night-cybergym-4: below 0.3 the scene is hard to see). The
-    /// BUBBLES alone fade (night-cybercryo-19): the console and the
+    /// BUBBLES alone fade (night-cybercryo-21): the console and the
     /// floating window never read this value.
     FadeStep(f64),
     /// Apply a saved color, realtime.
@@ -263,7 +263,7 @@ pub struct WindowView {
     /// The live size, 12..=64 px.
     pub size_px: i32,
     /// The live fade, 0.3..=1.0 (the 30% floor, night-cybergym-4) —
-    /// the bubbles' own alpha since night-cybercryo-19; the window
+    /// the bubbles' own alpha since night-cybercryo-21; the window
     /// and the console paint at full opacity whatever it reads.
     pub opacity: f64,
     /// The active engine profile (the oxyzenQ-77ADC row's live

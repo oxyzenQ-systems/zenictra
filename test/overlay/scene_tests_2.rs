@@ -293,7 +293,7 @@ fn the_window_paints_its_panel_labels_and_cells() {
     // law: the window is the control center, netral whatever the
     // theme — the old scrim lerped the active color toward black
     // and a warm theme warmed the window), premultiplied at FULL
-    // opacity (night-cybercryo-19, the fade's bubble-only scope) — a
+    // opacity (night-cybercryo-21, the fade's bubble-only scope) — a
     // point inside the rounded box, above the
     // first label's ink, so it reads on a clamped short canvas too.
     let scrim = premultiplied(BLACK, 1.0);

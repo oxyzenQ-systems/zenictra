@@ -294,7 +294,7 @@ pub struct Settings {
     /// see, so 0.0 is refused at parse, at validate, and at the fade
     /// row's minus walk — the parse clamps a legacy sub-floor value
     /// up to the floor so an old install keeps running). The scope
-    /// is bubble-only since night-cybercryo-19 (the owner's new
+    /// is bubble-only since night-cybercryo-21 (the owner's new
     /// rule): the set-master console and the floating window paint
     /// at full opacity whatever this field holds.
     pub opacity: f64,

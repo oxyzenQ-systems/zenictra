@@ -415,7 +415,7 @@ fn the_grey_rim_is_permanent_under_any_color() {
     chrome.window_origin = (px, py);
     render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
     // The rim's left band, a GAP row below the grip: grey at FULL
-    // opacity whatever the gradient carried (night-cybercryo-19: the
+    // opacity whatever the gradient carried (night-cybercryo-21: the
     // fade row is a bubble property, the window never reads it).
     let rim = premultiplied(WINDOW_BORDER_GREY, 1.0);
     assert_eq!(

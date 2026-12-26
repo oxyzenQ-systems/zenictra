@@ -490,7 +490,7 @@ mod tests_5;
 #[path = "../../test/overlay/scene_tests_6.rs"]
 mod tests_6;
 
-// night-cybercryo-19: the round's own estate rides a seventh seat
+// night-cybercryo-21: the round's own estate rides a seventh seat
 // (the fade's bubble-only scope, the oQs-laser opening, the typed
 // lanes' arm / judge / commit flow) — a new law gets a new seat,
 // the six moved parts stay byte-identical.
