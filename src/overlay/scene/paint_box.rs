@@ -1,0 +1,254 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+//! The rounded-box word painter the window and its cells ride — box, ink, clip and letter face.
+
+use super::*;
+
+/// The next free key for the window's add-bubble lane
+/// (night-masterzen-3; the domain walk since night-cybergym-3): the
+/// first key of the 50-key domain no live bubble owns — a letter
+/// first, then a digit, then a no-shift symbol, then an arrow. Pure
+/// — pinned by the scene tests.
+pub fn next_free_key(bubbles: &[crate::config::Bubble]) -> Option<crate::keys::Key> {
+    crate::keys::domain()
+        .into_iter()
+        .find(|key| !bubbles.iter().any(|b| b.key == *key))
+}
+
+/// Paint one rounded box with a word in it — the shared craft every
+/// chrome surface rides (the pill stacks, the strip's field, the
+/// strip's cells, the action pills). The word's ink is the same
+/// glyph law a bubble's letter paints with; a space paints its gap
+/// (the blank cell column), a None glyph paints nothing — the box
+/// stays a box. The scale is the caller's law (pills size their
+/// own words; the field's long verdicts ride a smaller one).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_word_box(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    rect: (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    style: &SceneStyle,
+    radius: f64,
+) {
+    paint_word_box_ink(
+        pixels, width, height, rect, word, scale, alpha, style, radius, LETTER_INK,
+    );
+}
+
+/// The ink-lawed twin of [`paint_word_box`] (night-cybergym-4): the
+/// same box craft with the CALLER's ink — the dimmed cell's
+/// half-light word. One geometry law, two ink laws (the retired
+/// tone cells' dark ink rode this twin until night-cybergym-11
+/// retired the lane).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_word_box_ink(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    rect: (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    style: &SceneStyle,
+    radius: f64,
+    ink: Rgb,
+) {
+    paint_word_box_clipped(
+        pixels, width, height, rect, word, scale, alpha, style, radius, ink, None,
+    );
+}
+
+/// The viewport-lawed twin (night-cybergym-4, the scroll law): the
+/// same craft with an optional CLIP rectangle (x0, y0, x1, y1) — the
+/// scrolling content paints inside the frame's viewport and nowhere
+/// else. The loop bounds narrow to the clip; the glyph math rides
+/// the box's own frame unchanged (a clipped row is a row cut at the
+/// viewport's edge, the phone-screen scroll look).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_word_box_clipped(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    (x, y, w, h): (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    style: &SceneStyle,
+    radius: f64,
+    ink: Rgb,
+    clip: Option<(i32, i32, i32, i32)>,
+) {
+    let (top, bottom) = (style.gradient_start, style.gradient_end);
+    // The word: one glyph-column of gap between letters — N
+    // letters span (N*6 - 1) columns. The width is COMPUTED from
+    // the word (the set-master's words differ: "set" is 3, "save"
+    // is 4), so the box can never drift from the text it centers.
+    // The .max(0) is night-compact-1's: the tree panel paints as
+    // an empty word (fill only, no ink), and N=0 would span a
+    // negative width; clamped, the panel is a plain box.
+    let word_w = (word.chars().count() as i32 * 6 - 1).max(0) * scale;
+    // The word box in the BOX'S OWN FRAME (lx/ly below are
+    // box-frame: px - x, py - y). The first draft of this craft
+    // added x/y here and the word never painted — the mixed frames
+    // made `lx >= gx0` always false at any canvas size
+    // (night-masterzen-3, the owner's "empty pills" report).
+    let gx0 = (w - word_w) / 2;
+    let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
+
+    // The paint bounds: the buffer's own clip, narrowed to the
+    // caller's viewport when one stands (the scroll law).
+    let x0 = x.clamp(0, width).max(clip.map(|c| c.0).unwrap_or(i32::MIN));
+    let x1 = (x + w)
+        .clamp(0, width)
+        .min(clip.map(|c| c.2).unwrap_or(i32::MAX));
+    let y0 = y
+        .clamp(0, height)
+        .max(clip.map(|c| c.1).unwrap_or(i32::MIN));
+    let y1 = (y + h)
+        .clamp(0, height)
+        .min(clip.map(|c| c.3).unwrap_or(i32::MAX));
+    for py in y0..y1 {
+        for px in x0..x1 {
+            let lx = px - x;
+            let ly = py - y;
+            // The rounded box: the core rectangle plus four
+            // corner circles of the box's radius.
+            let cx = f64::from(lx) + 0.5;
+            let cy = f64::from(ly) + 0.5;
+            let r_edge = if cx < radius && cy < radius {
+                ((cx - radius) * (cx - radius) + (cy - radius) * (cy - radius)).sqrt()
+            } else if cx > f64::from(w) - radius && cy < radius {
+                let e = f64::from(w) - radius;
+                ((cx - e) * (cx - e) + (cy - radius) * (cy - radius)).sqrt()
+            } else if cx < radius && cy > f64::from(h) - radius {
+                let e = f64::from(h) - radius;
+                ((cx - radius) * (cx - radius) + (cy - e) * (cy - e)).sqrt()
+            } else if cx > f64::from(w) - radius && cy > f64::from(h) - radius {
+                let ex = f64::from(w) - radius;
+                let ey = f64::from(h) - radius;
+                ((cx - ex) * (cx - ex) + (cy - ey) * (cy - ey)).sqrt()
+            } else {
+                0.0
+            };
+            if r_edge > radius {
+                continue;
+            }
+            let t = (f64::from(ly) + 0.5) / f64::from(h);
+            let mut color = top.lerp(bottom, t);
+            // The word's ink.
+            let in_word = lx >= gx0
+                && lx < gx0 + word_w
+                && ly >= gy0
+                && ly < gy0 + font::GLYPH_H as i32 * scale;
+            if in_word {
+                let col = ((lx - gx0) / scale) as u32;
+                let within = col % 6;
+                let cell = (col / 6) as usize;
+                if within < font::GLYPH_W
+                    && let Some(ch) = word.chars().nth(cell)
+                    && let Some(glyph) = font::oqs_glyph(ch)
+                    && (glyph[((ly - gy0) / scale) as usize] & (1 << (font::GLYPH_W - 1 - within)))
+                        != 0
+                {
+                    color = ink;
+                }
+            }
+            let index = (py * width + px) as usize;
+            if index < pixels.len() {
+                pixels[index] = premultiplied(color, alpha);
+            }
+        }
+    }
+}
+
+/// Paint one plain word — text without a box (the window's label
+/// rows: the title, the copyright, the section headers, the live
+/// values). The same glyph law every chrome word rides, the ink the
+/// letter's own, no fill, no rounding — the scrim behind it is the
+/// panel's, not the word's. The optional clip narrows the paint
+/// bounds (the scroll law's viewport, night-cybergym-4).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_word(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    rect: (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    clip: Option<(i32, i32, i32, i32)>,
+) {
+    paint_word_face(
+        pixels,
+        width,
+        height,
+        rect,
+        word,
+        scale,
+        alpha,
+        clip,
+        // night-cybergym-8, the oQs face: the overlay's whole text
+        // estate rides oxyzenQ-systems oQs — the local
+        // Monaspace-Krypton-inspired face; there is no second
+        // table to choose anymore, the parameter stays because the
+        // arrows and any future face keep their own lane.
+        font::oqs_glyph,
+    );
+}
+
+/// The face-lawed twin (night-cybergym-4): the same word craft
+/// with the CALLER's glyph table — a custom face keeps its own
+/// lane. One geometry law, any face.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_word_face(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    (x, y, _w, h): (i32, i32, i32, i32),
+    word: &str,
+    scale: i32,
+    alpha: f64,
+    clip: Option<(i32, i32, i32, i32)>,
+    face: fn(char) -> Option<[u8; 7]>,
+) {
+    let word_w = (word.chars().count() as i32 * 6 - 1).max(0) * scale;
+    let gy0 = (h - font::GLYPH_H as i32 * scale) / 2;
+    let x1 = (x + word_w)
+        .clamp(0, width)
+        .min(clip.map(|c| c.2).unwrap_or(i32::MAX));
+    let y1 = (y + h)
+        .clamp(0, height)
+        .min(clip.map(|c| c.3).unwrap_or(i32::MAX));
+    let y0 = y
+        .clamp(0, height)
+        .max(clip.map(|c| c.1).unwrap_or(i32::MIN));
+    let x0 = x.clamp(0, width).max(clip.map(|c| c.0).unwrap_or(i32::MIN));
+    for py in y0..y1 {
+        for px in x0..x1 {
+            let lx = px - x;
+            let ly = py - y;
+            let in_word =
+                lx >= 0 && lx < word_w && ly >= gy0 && ly < gy0 + font::GLYPH_H as i32 * scale;
+            if in_word {
+                let col = (lx / scale) as u32;
+                let within = col % 6;
+                let cell_index = (col / 6) as usize;
+                if within < font::GLYPH_W
+                    && let Some(ch) = word.chars().nth(cell_index)
+                    && let Some(glyph) = face(ch)
+                    && (glyph[((ly - gy0) / scale) as usize] & (1 << (font::GLYPH_W - 1 - within)))
+                        != 0
+                {
+                    let index = (py * width + px) as usize;
+                    if index < pixels.len() {
+                        pixels[index] = premultiplied(LETTER_INK, alpha);
+                    }
+                }
+            }
+        }
+    }
+}

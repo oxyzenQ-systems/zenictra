@@ -50,6 +50,9 @@ mod keys;
 #[path = "../mtouch/mod.rs"]
 mod mtouch;
 #[allow(dead_code)]
+// The scene's re-exports for the player (a module the spike does
+// not carry) read as unused imports here — allowed the same way.
+#[allow(unused_imports)]
 #[path = "../overlay/mod.rs"]
 mod overlay;
 #[allow(dead_code)]
