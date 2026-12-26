@@ -559,216 +559,122 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   FAQ's KRunner answer before aiming bubbles at close buttons.
 - **The set-master — the bubble-setting mode (three right-clicks on
   a bubble's ring, or the window's `setup-float-position` row)** — on
-  the desktop, not a key and
-  no terminal verb: F1 collided with every app that owns it (a
-  browser opens its help first), so the mode left the keyboard
-  (night-masterclass-5) and the terminal verb that later carried it
-  retired with its bell (night-masterzen-1) — the overlay's own
-  lanes are the mode's only entries. The gesture rides
-  the overlay's own pointer lane (three right-presses within
-  1.5 s on any ring, counted by a pure cadence law; a pointer-locked
-  game never delivers those events, so the gesture cannot fire
-  mid-game). And since night-masterzen-2 there is the CONSOLE:
-  the SET-MASTER — always on screen, never part
-  of the config's bubble list, never colliding with it (reserved
-  chrome) — whose face, since night-masterzen-3, is the owner's
-  engrave `[Q]`: a single click opens the oxyzenQ-77ADC (Adaptive
-  Dynamic Curiosity) window, ONE
-  complete floating panel at the canvas's CENTER (the same
-  rounded-box craft the menu windows always carried) — the whole
-  set-master estate in one place. Since night-cybergym-4 the
-panel is a phone-screen frame — 554 wide (the width FIXED
-  whatever the estate grows to), the height riding the owner's
-  HEIGHT-ONLY RESIZE (night-cybergym-5: drag the grey bar in the
-  bottom edge, the bottom edge following the finger inside a
-  300..=900 band — night-cybergym-7 recomputed the floor for the
-  widened footer, night-cybergym-10 again for the three-row footer
-  and its own footer gap — the width never moving) — with the PLAIN header
-  (night-cybergym-9, the owner's revision: the two `Q` glyphs of
-  night-cybergym-5 retired — "header yang ada two Q hilangkan kita
-  ganti biarkan polos tapi masih bisa di move" — the grip strip
-  stands a plain deep-grey band, #4C walked from the rim's #80,
-  40% toward black, the solid law holding, the whole row still
-  the drag handle) and the banner (the
-  brand line wearing the KRYPTON title face, the oxyzenQ-systems
-  crystal-cut glyphs, one scale above the body) pinned at the
-  top, `close` / `turn-off-zenictra` pinned at the bottom —
-  beside the VERSION row (night-cybergym-7, the owner's ask:
-  `v` + the package's own version, cut from the manifest at
-  compile time, never a hand-stale copy; night-cybergym-10
-  retires the dash rule between the verbs and the version row —
-  "ada stale '-' di bawah button turn-off-zenictra" — the
-  footer is the two verbs and the version, nothing between, its
-  row gone with it; night-cybergym-11 retires the engraved
-  tone lane with it — "button closed dan turn-off-zenictra
-  sekarang stylenya harus sama seperti theme, jadi remove bro
-  style red dan yellow itu karena menurut gue ngak
-  sinkron/inkonsistensi" — both exit verbs paint the THEME
-  gradient like every other row, the tone lane deleted whole,
-  only the edit form's refusal blink keeping its own red/yellow
-  pair, a field's verdict color, never a button style;
-  night-cybergym-12 gives `close` the same elegant 180 ms fade
-  turn-off rides — the owner called the instant-fold/elegant-fade
-  split inconsistent, and the window now eases out as one panel
-  before the menu folds) — and the sections SCROLLING between them (the wheel, or a
-  press-drag on the panel's body — the touch-scroll law, the
-  content clamped to its own height, every content change
-  re-measured; night-cybergym-7 adds the owner's scroll
-  indicator: a thumb riding the right border's inside edge —
-  night-cybergym-9 retires the dashed segments for ONE SMOOTH
-  bar, the height-resize handle's own rounded craft stood
-  upright ("dots indicator scroll di border right itu jangan
-  pakai dots bro pakai yang stylenya sama seperti di border
-  bottom yang untuk resize height bro") — its length the
-  viewport's own share of the
-  content at the scroll's own place, nothing painting while the
-  content fits; an unmoved body
-  press or a click outside is SWALLOWED — night-cybergym-5, the
-  only-button law: the window resolves on its own verbs alone,
-  never on a stray click):
-  `MAIN` (night-cybergym-7, the owner's redesign: the titled
-  sections carrying the rule between the groups — since
-  night-cybergym-9 the SMOOTH RULE LINES: every separator is a
-  4 px rounded bar spanning the content's width, the
-  height-resize handle's own craft laid horizontal, the air
-  around it the sub-box gap the scroll reads — "isinya itu ada
-  gap/border subbox ... pakai line smooth kayak style di
-  indicator bottom border tadi bro" — the banner's rule leading
-  below the copyright, the viewport's FLOOR LINE closing the
-  estate above the close button across the footer's own 10 px
-  gap (night-cybergym-10, the owner's ask: "diatas button close
-  kasih gap bro biar ngak collision sama border line" — the 4 px
-  bar rides the band's top and clean air stands between it and
-  the close row, the old 5 px seam left ONE pixel, the eye read
-  a collision), "dan bawahnya juga diatas
-  button close itu karena disana batas gap terakhirnya", the
-  dash glyphs retired whole) —
-  `save-setup` FIRST (night-cybergym-5, the owner's
-  vertical order — the settle row at the estate's head: settle the
-  edit mode, write the whole layout and the settings at once),
-  `setup-float-position` on its own row beneath it (the ONE door
-  that remains of the separation law: the positioning scope — drag
-  only, the keyboard silent, a game key pressed mid-drag can never
-  rebind a bubble; the desktop cadence — the three-right-press
-  gesture — keeps the classic FULL mode, both powers), the
-  key-list counter (`list-bubble-keys: 6/50`), the KEY LIST
-  (`key-1: a` ... `key-6: =` — one indicator row per live
-  bubble, the arrows by their words; indicators, never buttons),
-  and the EDIT FORM (night-cybergym-7, the owner's redesign —
-  the 3-second settle lane retired whole): the section title
-  `edit-bubble-bellow`, the number field `bubble-to-edit-no`
-  (click it to focus, the typed digits landing live), the
-  readonly indicator `current-key-use` (following the typed
-  number realtime — bubble 4's own key the moment `4` is typed),
-  the key field `change-key-to` (letters build a word — `left`
-  binds the left-arrow button, never mistaken for the free key
-  `l` mid-word; a digit, a symbol, or an arrow key IS the word,
-  replacing whatever stood), and the `confirm` button — the
-  judge runs on the CLICK, realtime, no delay to wait out: a
-  free domain key rebinds the numbered bubble LIVE (the icon and
-  the function following), the target's own key is the clean
-  no-op, and a wrong answer refuses in the owner's two colors —
-  an invalid input blinks the field solid RED, a taken key
-  (the collision) blinks it YELLOW, the blip standing until a
-  correct confirm resolves it — the terminal's verbose line
-  printing the same words beside), the bubble-count steppers
-  (`add-bubble+` /
-  `del-bubble-`, the label naming the live count over the 50-key
-  law), and the session rows (the named pills, the active one
-  wearing `[active]`, a click loads; `add-session` types a name,
-  `del-session` frees the active one);
-  `ADVANCED` — the color row (the saved swatches, the active one
-  carrying the mark, `type` opens the on-screen hex strip, a wrong
-  format like `#ffff` refuses with the indicator on the input
-  field, "wrong format colors", never a crash; `remove-colors` frees
-  the slot the active color holds, the owner's ten-slot law), the
-  style row (the SEVEN shapes in the owner's own words — hexagon,
-  octagon, circle, orion the four-point star, rounded-square,
-  cut-corner-squareCyber45deg, box — the active one wearing
-  `[active]`), the `size+` / `size-` steppers (12..=64, the hit
-  region following), the `fade+` / `fade-` steppers (0.0..=1.0, the
-  label carrying the live decimal), the oxyzenQ-77ADC row
-  (adaptive / low-latency / balance — the oxyzenQ-77ADC touch lane's
-  busy-spin budget; since night-cybergym-2 the click retunes the
-  live spin tail on the spot, the very next click riding the new
-  profile — `[active]` naming the one in
-  use, the whole mechanism measured and FAQ'd in
-  [docs/ENGINE.md](docs/ENGINE.md)), and the theme row (night-masterzen-4, the owner's ask:
-  "total ultimate focus for theme style floating window control
-  center") — eleven whole-look presets, one click each, the gradient
-  PAIR every bubble and the console paint applying REALTIME and
-  persisting in `zenictra.toml`: `spaceship` (the owner's own idea —
-  deck steel #8fa9c9 fading into hull black #141a22, the
-  cold-instrument cockpit; the steel brightened at night-cybergym-6
-  so it can never read as mariana's trench), `z-cyber-blade` (the
-  estate's cyber heritage — a cyan blade #00c8ff over near-black
-  #0d1520), `neon-purple` (the shipped brand pair itself, #a855f7
-  into #281838 — the DEFAULT, so a fresh install keeps its look
-  byte-for-byte; the end is night-cybergym-6's KRYPTON DEEP slate,
-  the brand hue held at true dark), `laser-nanoseconds` (the
-  latency lane's own color — a coherent green beam #2eff7b over
-  the dark housing #04120a), `mariana` (the agent's first design —
-  deep-ocean steel #0e3a5f into trench black #030a10, the ledger's
-  own depth rule), and `terminal-amber` (the agent's second
-  design — the CRT phosphor #ffb454 over dark housing #231708, the
-  consoles this one comes from), and the zyntralium ports
-  (night-cybergym-7, the owner's ask to bring the sibling project's
-  theme family home: `forest` (the deep woodland — leaf-green
-  #7cb342 over the forest-floor dark #1f2c11), `carbon` (the
-  near-mono industrial — silver #d6d6d6 over near-black #0a0a0a),
-  `atomic` (the retro lab bench — atomic orange #ff6d00 over the
-  rust-dark #321c0b), `cafe` (the warm coffee-house — caramel
-  #c68b59 over the coffee-dark #2b2017), and `depth-sea` (the deep
-  ocean — bioluminescent teal #1fbfad over the abyss-dark #112c29);
-  the other seven zyntralium palettes measured as twins of the
-  seats above and stayed home — the numbers live in the
-  night-cybergym-7 audit record). Every pair rides the dark-end
-  law (night-cybergym-6: no end lighter than 25% lightness, the
-  letter ink always in contrast). The theme's end also rides the BOOT law: the picked
-  theme's pair wins over the config's legacy `[global]` end, the
-  color lane's start refinement layered on top. The window's own
-  panel stays PURE BLACK whatever the theme (the owner's law: the
-  control center is netral, no color conflicts behind the rows — a
-  compositor blur is not a thing a shm renderer can buy honestly,
-  so the solid is the law);
-  `PROGRAM` — the canvas rows (`canvas-screen:` names the
-  LIVE output — the machine's own truth, read from the compositor,
-  never a stored guess; the preset pills with `[active]` on the
-  active one. night-cybergym-4's adaptive law: the `add-custom` /
-  `del-custom` cells are retired — zenictra is dynamic and aware of
-  the OS's own condition, the coordinate limit is the kernel's, not
-  zenictra's, and the preset table is curated by hand in the file
-  while zenictra is off — a rare change needs no button), the
-  opening-cinematic row below the presets (night-cybergym-13, the
-  owner's placement: "untuk opening-cinematic ini taruh dibawah
-  button canvas-screen-autodetect") — the two doors (o-flash the
-  default, blackhole-birth the heritage), the saved one wearing
-  `[active]`, a click the save — and, between them, the
-  bubble-animation row (night-cybergym-13, six doors since
-  night-cybergym-14: halo-shimmer | aurora-lift | ripple | pulse |
-  comet | liquid-sink, halo-shimmer the default and the luxury one
-  since night-cybergym-16, a click applied REALTIME — the next
-  pressed bubble and cell ride it, no reload),
-  `close` (the panel folds, the setup untouched), and
-  `turn-off-zenictra` (the overlay leaves the desktop through the
-  same clean teardown the compositor-gone path walks; the tap's
-  on/off stays the CLI verb's lane). The set-master console itself
-  WEARS the active shape — hexagon theme, hexagon set button —
-  never a stale circle. The
-  window is modal (any off-cell click closes it), the cell that
-  does not apply renders dimmed, and every click answers on the
-  next frame — the tuning law the sheet carried, one panel wide
-  now. The entry strips (the typed hex, the session name) replace
-  the window while one stands and return to it on commit. Since
-  night-masterzen-3 the
-  console is MOVABLE (the owner's ask): in the edit mode press it
-  and walk with the button held — it parks wherever the release
-  lands under the same grab law a bubble carries (a click that
-  never leaves a few pixels still opens the window), the place
-  persists in the config (`console_x` / `console_y` under
-  `[global]`, written by the drag-save). Every change lands in
-  `zen.toml` (see below) on the player's
-  own loop.
+  the desktop, not a key and no terminal verb: the overlay's own
+  lanes are the mode's only entries. The gesture rides the overlay's
+  own pointer lane (three right-presses within 1.5 s on any ring,
+  counted by a pure cadence law; a pointer-locked game never
+  delivers those events, so the gesture cannot fire mid-game).
+
+  **The console.** The set-master is always on screen, never part of
+  the config's bubble list, never colliding with it (reserved
+  chrome). Its face is the engraved `[Q]`, wearing the active shape,
+  never a stale circle. In the edit mode, press it and walk with
+  the button held to park it wherever the release lands (a press
+  that never leaves a few pixels is a click, not a drag); the place
+  persists as `console_x` / `console_y` under `[global]`.
+
+  **The window.** One click on the console opens the oxyzenQ-77ADC
+  (Adaptive Dynamic Curiosity) window: ONE floating panel, 554
+  wide — the width is fixed — and 530 tall by default, a phone
+  screen's frame in three pinned-free parts:
+
+  - **The header**, never scrolled: a plain drag grip (press and
+    walk to move the window; the place persists as `window_x` /
+    `window_y` under `[global]`), the title `zenictra, A realtime
+    setup.`, the copyright line, a smooth rule.
+  - **The body**, scrolling between the header and the footer: the
+    wheel, or a press-drag on the body, scrolls it; a smooth thumb
+    on the right border's inside edge shows the viewport's share of
+    the content, and nothing paints while the content fits. The
+    rows, in order:
+    - **MAIN.** `save-setup` first: it settles the edit mode and
+      writes the layout and the settings at once. Beneath it
+      `setup-float-position`, the edit mode's door — drag only, the
+      keyboard silent, so a game key pressed mid-drag can never
+      rebind a bubble; the three-right-press gesture keeps the
+      classic FULL mode. The key list: `list-bubble-keys: N/50` and
+      one indicator row per live bubble (`key-1: a` ... —
+      indicators, never buttons). The edit form: the title
+      `edit-bubble-bellow`, the number field `bubble-to-edit-no: N`
+      (click it to focus, the typed digits landing live), the
+      readonly `current-key-use: <key>` following the typed number,
+      the key field `change-key-to: <key>` (letters build a word —
+      `left` binds the left-arrow button, never mistaken for the
+      free key `l` mid-word; a digit, a symbol, or an arrow key is
+      the word), and `confirm`: the judge runs on the click — a
+      free domain key rebinds the numbered bubble live, its own key
+      is a clean no-op, an invalid input blinks the field red and a
+      taken key yellow, the terminal's verbose line printing the
+      same words. Then the bubble-count steppers `add-bubble+` /
+      `del-bubble-` (dimmed at 50 / at 0), the session pills (the
+      active one wearing `[active]`, a click loads) and
+      `add-session` / `del-session`.
+    - **ADVANCED.** The color row: `color: #rrggbb`, the saved
+      swatches (at most ten, the active one wearing `[active]`),
+      `type` opening the hex strip, `remove-colors` freeing the
+      active slot (dimmed at one color). The style row: seven
+      pills, one per shape — hexagon (the default), octagon,
+      circle, orion (the four-point star), rounded-square,
+      cut-corner-squareCyber45deg, box. `size: N` with `size+` /
+      `size-` (steps of 4, clamped 12..=64). `fade: N.N` with
+      `fade+` / `fade-` (steps of 0.1, clamped 0.3..=1.0).
+      `oxyzenQ-77ADC: <profile>`: three pills — adaptive (the
+      default), low-latency, balance — the touch lane's busy-spin
+      budget; a click retunes the live spin tail on the spot (the
+      mechanism in [docs/ENGINE.md](docs/ENGINE.md)).
+      `theme: <name>`: eleven pills, the gradient pair every bubble
+      and the console paint applying realtime — `spaceship` (steel
+      #8fa9c9 into hull black #141a22), `z-cyber-blade` (cyan
+      #00c8ff over near-black #0d1520), `neon-purple` (the brand
+      pair #a855f7 into #281838 — the default), `laser-nanoseconds`
+      (green #2eff7b over #04120a), `mariana` (ocean steel
+      #0e3a5f into #030a10), `terminal-amber` (phosphor #ffb454
+      over #231708), `forest` (#7cb342 over #1f2c11), `carbon`
+      (#d6d6d6 over #0a0a0a), `atomic` (#ff6d00 over #321c0b),
+      `cafe` (#c68b59 over #2b2017), `depth-sea` (#1fbfad over
+      #112c29). Every pair rides the dark-end law (no end lighter
+      than 25% lightness); at boot the picked theme's pair wins
+      over the legacy `[global]` gradient end. The window's own
+      panel stays pure black whatever the theme.
+    - **PROGRAM.** `canvas-screen-autodetect: WxH` names the LIVE
+      output, read from the compositor, never a stored guess. The
+      canvas preset pills (at most ten, the active one wearing
+      `[active]`) — curated by hand in the file while zenictra is
+      off; there are no `add-custom` / `del-custom` cells, because
+      the coordinate limit is the kernel's, not zenictra's. The
+      bubble-animation row: six pills, `halo-shimmer` (the default)
+      | aurora-lift | ripple | pulse | comet | liquid-sink, a
+      click applied realtime — the next pressed bubble and cell
+      ride it, no reload. The opening-cinematic row: two pills,
+      `o-flash` (the default) | `blackhole-birth`.
+  - **The footer**, never scrolled: `close` (the panel folds
+    through a 180 ms fade, the setup untouched),
+    `turn-off-zenictra` (the overlay leaves the desktop through
+    the same teardown the compositor-gone path walks; the tap's
+    on/off stays the CLI verb's lane), and the version row
+    `v<CARGO_PKG_VERSION>`, cut from the manifest at compile time.
+
+  **The frame.** Height only: drag the bar in the bottom edge
+  inside a 300..=900 band; the height is not persisted. A row that
+  does not apply renders dimmed. The only-button law: an unmoved
+  body press or a click outside the window is swallowed — the
+  window resolves on its own verbs alone, never on a stray click;
+  it closes by `close`, `turn-off-zenictra`, `save-setup` or
+  `setup-float-position` alone. Every click answers on the next
+  frame, and every change lands in `zenictra.toml` (see below) on
+  the player's own loop.
+
+  **The entry strips.** `type` and `add-session` replace the
+  window with a strip while one stands, and the window returns on
+  commit; both carry `ok` / `del` / `exit`. The hex strip: `#`,
+  `0`-`9`, `a`-`f`, at most seven characters, `#rrggbb` with the
+  `#` required — a wrong format applies nothing and answers
+  "wrong format colors", a full palette "slots full remove one".
+  The name strip: `a`-`z`, `0`-`9`, space, at most 24 characters —
+  "name is 1..=24 chars" when it breaks that law, "sessions full
+  delete 1" at ten sessions, a same name re-saves.
+
+  The edit mode, while it stands:
  The input region swaps to
   the bubbles' own
   boxes (the rest of the desktop stays clickable — editing never
@@ -832,8 +738,9 @@ from the same inventory, five pins under a complete attach).
 ## The config
 
 `~/.config/zenictra/zenictra.toml` (XDG respected). The bands: at
-most 50 bubbles (the owner's law), one bubble per key `a`..`z`, opacity 0.1..=1.0,
-size_px 12..=64, coordinates are output pixels. The example file
+most 50 bubbles (the owner's law — one bubble per key of the 50-key
+domain: `a`..`z`, `0`..`9`, ten no-shift symbols, four arrows), opacity
+0.3..=1.0, size_px 12..=64, coordinates are output pixels. The example file
 ([assets/zenictra.toml.example](assets/zenictra.toml.example))
 carries the shape: the W/A/S/D hold square for a game's movement
 keys and a Q tap bubble over a browser button. In-game, lower the
@@ -844,55 +751,49 @@ reason.
 
 ### The oxyzenQ-77ADC settings file — `zenictra.toml`
 
-The set-master console's realtime settings ride the ONE file,
-`~/.config/zenictra/zenictra.toml` (night-cybergym-3, the one-file
-law: the bubbles, the chrome, and the settings sealed together,
-one SHA-256 over every byte above the seal line): bubble style
-(the SEVEN shapes, hexagon the default), size 12..=64 px, opacity
-0.3..=1.0 (the 30% floor, night-cybergym-4 — below it the overlay
-is hard to see), the whole-look theme (eleven presets,
-`neon-purple` the default — the shipped pair; its
-end wins the boot law over the config's legacy `[global]`
-gradient), the active color and at
-most ten saved color slots, the oxyzenQ-77ADC engine profile
-(adaptive / low-latency / balance), the opening cinematic
-(night-cybergym-13: o-flash | blackhole-birth — the brand flash
-the default), the bubble animation (aurora-lift | ripple | pulse | comet |
-halo-shimmer | liquid-sink — aurora-lift the default, applied
-realtime on the click), at
-most ten named edit
-sessions (a session's layout: at most 50 bubbles, the owner's
-50-key law — and its look lanes since night-cybergym-11: the
-theme, style, engine, opening, and bubble animation riding beside the
-layout), and
-the canvas presets (at most ten; the default
-1920x1200 plus the customs the owner adopts — the active one is
-the coordinate space the default layout generates for, so a fresh
-bigger machine spreads the pad). The window's session rows wire
-them live: the live layout saves under a typed name (`add-session`
-opens the name strip, a same name re-saves), a click on a pill
-loads its bubbles (the config follows on the player's loop, the
-saved name becoming the active one), and `del-session` frees the
-active one — the named presets for
-"my pubg setup 1" and "my cod setup" the owner asked for, one
-click apart. night-cybergym-11 carries the look lanes with them,
-end to end (the owner's ask: "fungsi save/loads session itu punya
-ability advanced bisa save config theme, style, scheduler engine,
-opening theme, end to end"): a saved session cuts the live theme,
-style, engine, opening, and bubble animation beside its layout,
-and a load applies
-them REALTIME — the same laws their own rows ride; a legacy
-session (saved before the lanes) loads with its Nones, keeping
-the live values, nothing forced. The typed-hex color strip is the same craft: the
-format contract is the file's own (`#rrggbb`, the `#` required),
-a wrong format refuses with the field's indicator, and a full
-palette needs one slot removed before a new color saves. Every
-click in the oxyzenQ-77ADC window answers on the next frame, and every
-change lands in the file on the player's own loop — realtime, no
-restart.
+The set-master's realtime settings ride the ONE file,
+`~/.config/zenictra/zenictra.toml`: the bubbles, the chrome and the
+settings sealed together under one SHA-256 (`hash-sha256`) over
+every byte above the seal line. What it carries:
 
-The OPSEC posture, two fences deep: the file carries a SHA-512
-hash of its own bytes, and every load recomputes and compares — a
+- bubble style (seven shapes, hexagon the default), size 12..=64 px,
+  opacity 0.3..=1.0 (the 30% floor — below it the overlay is hard
+  to see);
+- the whole-look theme (eleven presets, `neon-purple` the default;
+  at boot the picked pair wins over the legacy `[global]`
+  gradient), the active color and at most ten saved color slots;
+- the oxyzenQ-77ADC engine profile (adaptive / low-latency /
+  balance), the opening cinematic (o-flash the default |
+  blackhole-birth), the bubble animation (halo-shimmer the default
+  | aurora-lift | ripple | pulse | comet | liquid-sink) — every
+  one applied realtime on the click;
+- the console and window places (`console_x` / `console_y`,
+  `window_x` / `window_y` under `[global]`);
+- at most ten named edit sessions: a session is a layout (at most
+  50 bubbles) with the theme, style, engine, opening and bubble
+  animation riding beside it — a saved session cuts the live look
+  lanes, a load applies them realtime; a session saved before the
+  look lanes existed loads with its Nones, keeping the live values,
+  nothing forced;
+- the canvas presets (at most ten: the default 1920x1200 plus the
+  customs adopted by hand — the active one is the coordinate
+  space the default layout generates for, so a fresh bigger
+  machine spreads the pad).
+
+The window's session rows wire them live: `add-session` opens the
+name strip and a same name re-saves, a click on a pill loads a
+session's bubbles and look lanes (the saved name becoming the
+active one), `del-session` frees the active one — the named presets
+for "my pubg setup 1" and "my cod setup", one click apart. The
+typed-hex strip keeps the file's own format contract (`#rrggbb`,
+the `#` required), and a full palette needs one slot removed
+before a new color saves. Every click in the window answers on the
+next frame, and every change lands in the file on the player's own
+loop — realtime, no restart.
+
+The OPSEC posture, two fences deep: the file carries a SHA-256
+hash of its own bytes (a legacy bare `hash` line from the retired
+`zen.toml` still verifies on read and migrates), and every load
 mismatch (tampering, corruption, a collision attempt, injected
 content) REFUSES TO RUN, named, with the fix: repair the file by
 hand while zenictra is off, or `zenictra config-setup-new` plants
