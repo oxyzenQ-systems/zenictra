@@ -100,3 +100,111 @@ fn engage_on_a_pipe_is_a_noop() {
         assert!(engaged.is_none(), "a piped stdin is a no-op");
     }
 }
+
+/// The pty fixture's termios reader: tcgetattr(3) into a zeroed
+/// shape the caller owns, asserted so a silent refusal can never
+/// fake a verdict.
+fn pty_termios(fd: libc::c_int) -> libc::termios {
+    // SAFETY: tcgetattr(3) on the fixture's own descriptor.
+    unsafe {
+        let mut t: libc::termios = std::mem::zeroed();
+        assert_eq!(libc::tcgetattr(fd, &mut t), 0, "tcgetattr on the pty");
+        t
+    }
+}
+
+#[test]
+#[cfg_attr(
+    miri,
+    ignore = "opens a pty and calls foreign libc termios - not interpretable under miri"
+)]
+fn raw_input_keeps_post_processed_output_on_a_pty() {
+    // The staircase law (night-cybercryo-4): the guarded profile is
+    // raw INPUT with the OUTPUT disciplines alive. The first cut
+    // cleared OPOST wholesale, so every bare \n the player wrote
+    // landed one row down at the previous line's write column — the
+    // staircase of zenictra: lines walking off the right edge. On a
+    // real pty this pin walks the whole law:
+    //   - the input side: ECHO/ICANON/ISIG land off (no echo, no
+    //     line buffer, no signals),
+    //   - the output side, ON THE WIRE: a bare \n the terminal
+    //     writes arrives at the peer as \r\n — the kernel's own
+    //     OPOST/ONLCR translation still standing, so a notice line
+    //     always lands at column 0,
+    //   - the drop restores the captured termios whole.
+    let mut master: libc::c_int = -1;
+    let mut slave: libc::c_int = -1;
+    // SAFETY: openpty(3) into the two out-slots this test owns;
+    // both descriptors are closed at the end of the test.
+    unsafe {
+        assert_eq!(
+            libc::openpty(
+                &mut master,
+                &mut slave,
+                std::ptr::null_mut(),
+                std::ptr::null(),
+                std::ptr::null(),
+            ),
+            0,
+            "the pty fixture opened"
+        );
+    }
+    let before = pty_termios(slave);
+    let guard =
+        TerminalGuard::engage_on_fd(slave).expect("a pty slave is a terminal - the guard engages");
+
+    // The input side is raw:
+    let now = pty_termios(slave);
+    assert_eq!(
+        now.c_lflag & (libc::ECHO | libc::ICANON | libc::ISIG),
+        0,
+        "the input disciplines are off"
+    );
+    assert_eq!(
+        now.c_iflag & (libc::IXON | libc::ICRNL | libc::BRKINT),
+        0,
+        "the input translation clears ride too"
+    );
+    // The output side stays post-processed — the flags and, below,
+    // the wire itself:
+    assert!(now.c_oflag & libc::OPOST != 0, "OPOST stays on");
+    assert!(now.c_oflag & libc::ONLCR != 0, "ONLCR stays on");
+
+    let written = b"zenictra: bubble 'a' saved at (822, 700)\n";
+    let expected = b"zenictra: bubble 'a' saved at (822, 700)\r\n";
+    // SAFETY: write(2) on the fixture's own slave descriptor — the
+    // bytes are a literal the test owns (the owner's own saved-at
+    // notice, the line the staircase wore).
+    let n = unsafe { libc::write(slave, written.as_ptr().cast(), written.len()) };
+    assert_eq!(n, written.len() as isize, "the whole line went out");
+    let mut wire = [0u8; 128];
+    let mut got = 0usize;
+    while got < expected.len() {
+        // SAFETY: read(2) on the fixture's own master descriptor,
+        // into the remaining window of the wire buffer.
+        let r = unsafe { libc::read(master, wire[got..].as_mut_ptr().cast(), wire.len() - got) };
+        if r <= 0 {
+            break;
+        }
+        got += usize::try_from(r).unwrap_or(0);
+    }
+    assert_eq!(
+        &wire[..got],
+        &expected[..],
+        "the kernel still translates \\n to \\r\\n on the wire - no staircase"
+    );
+
+    drop(guard);
+    let after = pty_termios(slave);
+    assert_eq!(after.c_iflag, before.c_iflag, "the iflags restored");
+    assert_eq!(after.c_oflag, before.c_oflag, "the oflags restored");
+    assert_eq!(after.c_cflag, before.c_cflag, "the cflags restored");
+    assert_eq!(after.c_lflag, before.c_lflag, "the lflags restored");
+    assert_eq!(after.c_cc, before.c_cc, "the control chars restored");
+
+    // SAFETY: closing the fixture's own two descriptors.
+    unsafe {
+        libc::close(master);
+        libc::close(slave);
+    }
+}
