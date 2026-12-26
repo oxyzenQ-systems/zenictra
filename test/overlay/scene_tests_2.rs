@@ -292,10 +292,11 @@ fn the_window_paints_its_panel_labels_and_cells() {
     // The panel's scrim: PURE BLACK (night-masterzen-4, the owner's
     // law: the window is the control center, netral whatever the
     // theme — the old scrim lerped the active color toward black
-    // and a warm theme warmed the window), premultiplied at the
-    // scene's opacity — a point inside the rounded box, above the
+    // and a warm theme warmed the window), premultiplied at FULL
+    // opacity (night-cybercryo-19, the fade's bubble-only scope) — a
+    // point inside the rounded box, above the
     // first label's ink, so it reads on a clamped short canvas too.
-    let scrim = premultiplied(BLACK, s.opacity);
+    let scrim = premultiplied(BLACK, 1.0);
     // Below the grip row (the header's drag handle paints a plain
     // deep grey band at the top since night-cybergym-9 — the two Q
     // glyphs retired with the dashes before them; the scrim sample
@@ -317,7 +318,7 @@ fn the_window_paints_its_panel_labels_and_cells() {
     // The engraved border: the grey rim (night-cybergym-3, the
     // owner's law — permanent, theme-proof, 2 px out from the
     // panel).
-    let rim = premultiplied(super::WINDOW_BORDER_GREY, s.opacity);
+    let rim = premultiplied(super::WINDOW_BORDER_GREY, 1.0);
     assert_eq!(
         pixels[((py + 38) * w + px - 1) as usize],
         rim,
@@ -326,7 +327,7 @@ fn the_window_paints_its_panel_labels_and_cells() {
     // The title's ink: the banner's first label's plain-text pixels.
     let title = &labels[0];
     let (lx, ly, lw, lh) = title.rect;
-    let ink = premultiplied(LETTER_INK, s.opacity * 0.85);
+    let ink = premultiplied(LETTER_INK, 1.0 * 0.85);
     let title_ink = (ly..ly + lh)
         .flat_map(|yy| (lx..lx + lw).map(move |xx| (yy, xx)))
         .filter(|&(yy, xx)| pixels[(yy * w + xx) as usize] == ink)
@@ -346,7 +347,7 @@ fn the_window_paints_its_panel_labels_and_cells() {
         // every other row (the tone lane is deleted whole).
         let close = cells.iter().find(|c| c.word == "close").unwrap();
         let (cx, cy, cw, ch) = close.rect;
-        let dark_ink = premultiplied(LETTER_INK, s.opacity);
+        let dark_ink = premultiplied(LETTER_INK, 1.0);
         let close_ink = (cy..cy + ch)
             .flat_map(|yy| (cx..cx + cw).map(move |xx| (yy, xx)))
             .filter(|&(yy, xx)| pixels[(yy * w + xx) as usize] == dark_ink)
@@ -365,7 +366,7 @@ fn the_window_paints_its_panel_labels_and_cells() {
                     s.gradient_end,
                     (f64::from(row) + 0.5) / f64::from(SHEET_ROW_H),
                 ),
-                s.opacity,
+                1.0,
             )
         };
         assert_eq!(
@@ -434,7 +435,7 @@ fn the_window_paints_its_panel_labels_and_cells() {
                     g: 0xff,
                     b: 0x00
                 },
-                s.opacity
+                1.0
             ),
             "the green swatch's fill paints"
         );
@@ -468,7 +469,7 @@ fn the_console_paints_the_oqs_face() {
         &chrome(console_home(w, s.size)),
         &s,
     );
-    let full = premultiplied(LETTER_INK, s.opacity);
+    let full = premultiplied(LETTER_INK, 1.0);
     let (cx, cy) = console_home(w, s.size);
     let size = s.size;
     let ink = |lx: i32, ly: i32| pixels[((cy + ly) * w + cx + lx) as usize] == full;

@@ -20,10 +20,12 @@ pub(super) fn paint_window(
     fade: f64,
 ) {
     let Some(view) = &chrome.window else { return };
-    // The fade rides the opacity alone (night-cybergym-12): the
-    // whole panel — its rim, its black scrim, every row's ink —
+    // The close ramp rides the opacity alone (night-cybergym-12):
+    // the whole panel — its rim, its black scrim, every row's ink —
     // eases out together; the geometry, the glyphs' shapes, and
-    // the hit-test never move.
+    // the hit-test never move. night-cybercryo-19: the fade ROW
+    // never reaches this lane — the caller hands a full-opacity
+    // chrome style, so `fade` here is the close ramp alone.
     let faded = SceneStyle {
         opacity: base.opacity * fade,
         ..*base
@@ -195,11 +197,11 @@ pub(super) fn paint_window(
     for (index, cell) in cells.iter().enumerate() {
         // night-cybergym-4, the SOLID law (the owner's report:
         // "transparent background masih ada di beberapa button"): a
-        // cell's BOX never rides below the scene's own opacity — the
+        // cell's BOX never rides below the chrome's own opacity — the
         // dim law dims the INK, and no lane leaves a translucent hole
-        // the eye reads as a missing button. Only the fade row's own
-        // knob (the scene opacity) may soften the window, all of it
-        // together.
+        // the eye reads as a missing button. Since night-cybercryo-19
+        // only the close ramp softens the window, all of it together;
+        // the fade row is a bubble property and never reaches here.
         let alpha = style.opacity;
         // The scroll law: content cells clip to the viewport; the
         // pinned footer never clips.

@@ -18,8 +18,13 @@ pub struct SceneStyle {
     pub gradient_start: Rgb,
     /// The gradient's bottom color (the grey).
     pub gradient_end: Rgb,
-    /// The whole-scene alpha, 0.3..=1.0 (the 30% floor,
-    /// night-cybergym-4).
+    /// The BUBBLES' alpha, 0.3..=1.0 (the 30% floor,
+    /// night-cybergym-4; the bubble-only scope since
+    /// night-cybercryo-19 — the owner's new rule: the fade row
+    /// fades the bubbles alone; the set-master console, the
+    /// floating window and the opening paint at full opacity
+    /// whatever the row stands at, so a 0.3 fade dims the world
+    /// and never the controls that tune it).
     pub opacity: f64,
     /// The bubble edge length, 12..=64 pixels.
     pub size: i32,
@@ -60,17 +65,27 @@ pub fn render_scene(
     chrome: &Chrome,
     style: &SceneStyle,
 ) {
+    // night-cybercryo-19, the fade's bubble-only scope: the chrome
+    // (the console, the window, the opening's own ink) paints at
+    // FULL opacity — the fade row is a bubble property, never a
+    // scene property. One style value, built once per frame; the
+    // bubbles keep reading `style` itself.
+    let chrome_style = SceneStyle {
+        opacity: 1.0,
+        ..*style
+    };
     if let Some(elapsed) = chrome.birth {
         match birth_phase(elapsed, bubbles.len()) {
             BirthPhase::Seed | BirthPhase::Grow | BirthPhase::Blink | BirthPhase::Collapse => {
                 // The world does not exist yet: the dot alone.
-                paint_birth(pixels, width, height, elapsed, style);
+                paint_birth(pixels, width, height, elapsed, &chrome_style);
                 return;
             }
             BirthPhase::Emerge => {
                 // The shock ring keeps expanding; the bubbles drift
-                // home, fading in, the console with them.
-                paint_birth(pixels, width, height, elapsed, style);
+                // home, fading in (the bubbles ride the fade row),
+                // the console with them (at full opacity).
+                paint_birth(pixels, width, height, elapsed, &chrome_style);
                 for (index, bubble) in bubbles.iter().enumerate() {
                     let (travel, alpha) = birth_emerge(elapsed, index);
                     paint_bubble(
@@ -87,7 +102,7 @@ pub fn render_scene(
                     );
                 }
                 let (_, alpha) = birth_emerge(elapsed, bubbles.len());
-                paint_console(pixels, width, height, chrome.console, style, alpha);
+                paint_console(pixels, width, height, chrome.console, &chrome_style, alpha);
                 return;
             }
             BirthPhase::Done => {}
@@ -97,7 +112,7 @@ pub fn render_scene(
     // canvas while it lives — nothing else paints, the bubbles arrive
     // on the very next frame after the fade lands.
     if let Some(elapsed) = chrome.brand {
-        paint_brand(pixels, width, height, elapsed, style);
+        paint_brand(pixels, width, height, elapsed, &chrome_style);
         return;
     }
     // The press motion (night-cybergym-13): every pressed bubble —
@@ -131,7 +146,7 @@ pub fn render_scene(
     // ONE complete panel, centered, its own surface; since
     // night-cybercryo-2 the window's own keyboard rides INSIDE the
     // panel — the typed-entry strips retired whole).
-    paint_console(pixels, width, height, chrome.console, style, 1.0);
+    paint_console(pixels, width, height, chrome.console, &chrome_style, 1.0);
     if chrome.window.is_some() {
         // The window fade (night-cybergym-12): the close row's own
         // ramp — the panel's ink eases out to nothing before the menu
@@ -140,7 +155,7 @@ pub fn render_scene(
             .window_closing_ms
             .map(window_fade_alpha)
             .unwrap_or(1.0);
-        paint_window(pixels, width, height, chrome, style, window_alpha);
+        paint_window(pixels, width, height, chrome, &chrome_style, window_alpha);
     }
 }
 

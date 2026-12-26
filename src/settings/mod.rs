@@ -289,11 +289,14 @@ pub struct Settings {
     pub style: AdcStyle,
     /// The bubble size, 12..=64 px.
     pub size_px: i32,
-    /// The opacity, 0.3..=1.0 — the 30% floor is the owner's law
-    /// (night-cybergym-4: below it the scene is hard to see, so 0.0
-    /// is refused at parse, at validate, and at the fade row's
-    /// minus walk — the parse clamps a legacy sub-floor value up to
-    /// the floor so an old install keeps running).
+    /// The BUBBLES' opacity, 0.3..=1.0 — the 30% floor is the
+    /// owner's law (night-cybergym-4: below it the scene is hard to
+    /// see, so 0.0 is refused at parse, at validate, and at the fade
+    /// row's minus walk — the parse clamps a legacy sub-floor value
+    /// up to the floor so an old install keeps running). The scope
+    /// is bubble-only since night-cybercryo-19 (the owner's new
+    /// rule): the set-master console and the floating window paint
+    /// at full opacity whatever this field holds.
     pub opacity: f64,
     /// The oxyzenQ-77ADC engine profile.
     pub engine: AdcEngine,

@@ -262,7 +262,7 @@ fn the_keyboard_field_paints_the_buffer_in_the_window() {
     let (x, y, rw, rh) = field.rect;
     let ink = (y..(y + rh).min(h))
         .flat_map(|py| (x..(x + rw).min(w)).map(move |px| (py, px)))
-        .filter(|&(py, px)| pixels[(py * w + px) as usize] == premultiplied(LETTER_INK, s.opacity))
+        .filter(|&(py, px)| pixels[(py * w + px) as usize] == premultiplied(LETTER_INK, 1.0))
         .count();
     assert!(
         ink > 40,
@@ -336,11 +336,10 @@ fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
     // letter ink at the cell's own alpha (a word cell, undimmed).
     // A plain fn, not a closure: the closure held the pixel
     // borrow across the repaints.
-    fn ink_top(pixels: &[u32], w: i32, s: &SceneStyle, rect: (i32, i32, i32, i32)) -> Option<i32> {
+    fn ink_top(pixels: &[u32], w: i32, rect: (i32, i32, i32, i32)) -> Option<i32> {
         let (x, y, rw, rh) = rect;
         (y..y + rh).find(|&py| {
-            (x..x + rw)
-                .any(|px| pixels[(py * w + px) as usize] == premultiplied(LETTER_INK, s.opacity))
+            (x..x + rw).any(|px| pixels[(py * w + px) as usize] == premultiplied(LETTER_INK, 1.0))
         })
     }
 
@@ -351,8 +350,8 @@ fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
     chrome.window_origin = (panel.0, panel.1);
     chrome.window_scroll = scroll;
     render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
-    let add_top = ink_top(&pixels, w, &s, add.rect);
-    let del_top = ink_top(&pixels, w, &s, del.rect);
+    let add_top = ink_top(&pixels, w, add.rect);
+    let del_top = ink_top(&pixels, w, del.rect);
     assert!(add_top.is_some(), "the add cell's ink really paints");
     assert!(del_top.is_some(), "the del cell's ink really paints");
     assert_eq!(add_top, del_top, "one row, one ink law (the baseline)");
@@ -366,8 +365,8 @@ fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
     pressed.window_scroll = scroll;
     pressed.window_press = Some(SheetAction::AddBubble);
     render_scene(&mut pixels, w, h, &[], &[], None, None, &pressed, &s);
-    let add_sunk = ink_top(&pixels, w, &s, add.rect);
-    let del_still = ink_top(&pixels, w, &s, del.rect);
+    let add_sunk = ink_top(&pixels, w, add.rect);
+    let del_still = ink_top(&pixels, w, del.rect);
     assert_eq!(
         add_sunk,
         add_top.map(|top| top + PRESS_SINK_PX),
@@ -415,9 +414,10 @@ fn the_grey_rim_is_permanent_under_any_color() {
     let mut chrome = chrome_window(window_view(), console_home(w, s.size));
     chrome.window_origin = (px, py);
     render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
-    // The rim's left band, a GAP row below the grip: grey at the
-    // scene's opacity, whatever the gradient carried.
-    let rim = premultiplied(WINDOW_BORDER_GREY, s.opacity);
+    // The rim's left band, a GAP row below the grip: grey at FULL
+    // opacity whatever the gradient carried (night-cybercryo-19: the
+    // fade row is a bubble property, the window never reads it).
+    let rim = premultiplied(WINDOW_BORDER_GREY, 1.0);
     assert_eq!(
         pixels[((py + 38) * w + px - 1) as usize],
         rim,
@@ -472,7 +472,7 @@ fn the_grip_paints_solid_grey_never_a_translucent_wash() {
     let sample = pixels[((gy + 4) * w + gx + gw / 2) as usize];
     assert_eq!(
         sample,
-        premultiplied(super::WINDOW_HEADER_GREY, s.opacity),
+        premultiplied(super::WINDOW_HEADER_GREY, 1.0),
         "the grip's deep grey is SOLID (full alpha, the header band's own color)"
     );
 }

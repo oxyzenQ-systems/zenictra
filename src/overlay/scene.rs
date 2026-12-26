@@ -490,6 +490,14 @@ mod tests_5;
 #[path = "../../test/overlay/scene_tests_6.rs"]
 mod tests_6;
 
+// night-cybercryo-19: the round's own estate rides a seventh seat
+// (the fade's bubble-only scope, the oQs-laser opening, the typed
+// lanes' arm / judge / commit flow) — a new law gets a new seat,
+// the six moved parts stay byte-identical.
+#[cfg(test)]
+#[path = "../../test/overlay/scene_tests_7.rs"]
+mod tests_7;
+
 // The paint lane's pins ride five parts (night-cybercryo-9, the
 // 600-LOC split): one estate, five seats, every test byte-identical,
 // the shared ink counter living in the testkit above.

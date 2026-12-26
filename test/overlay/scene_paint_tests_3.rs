@@ -62,14 +62,14 @@ fn the_dim_law_paints_a_dead_button_as_solid_black() {
     let fill = pixels[((dy + dh / 2) * w + dx + 4) as usize];
     assert_eq!(
         fill,
-        premultiplied(BLACK, s.opacity),
+        premultiplied(BLACK, 1.0),
         "the dead button paints a solid black box"
     );
     // The dim law's INK: the dead button's word rides the
     // half-light ink (night-cybergym-4 — the letters dim, the box
     // stays solid).
     let (dx2, dy2, dw2, dh2) = dimmed.rect;
-    let dim_word = premultiplied(dim_ink(), s.opacity);
+    let dim_word = premultiplied(dim_ink(), 1.0);
     let ink_px = (dy2..dy2 + dh2)
         .flat_map(|yy| (dx2..dx2 + dw2).map(move |xx| (yy, xx)))
         .filter(|&(yy, xx)| pixels[(yy * w + xx) as usize] == dim_word)
@@ -144,7 +144,7 @@ fn the_swatch_row_never_leaks_ink_outside_its_boxes() {
         .map(|c| c.rect.0 + c.rect.2)
         .max()
         .expect("swatches");
-    let ink = premultiplied(LETTER_INK, s.opacity);
+    let ink = premultiplied(LETTER_INK, 1.0);
     let mut leaks = 0usize;
     for py in ay..ay + ah {
         for px in span_x0..span_x1 {
@@ -167,7 +167,7 @@ fn the_swatch_row_never_leaks_ink_outside_its_boxes() {
     let passive_fill = passive.fill.expect("the passive swatch carries its color");
     assert_eq!(
         pixels[((sy + sh / 2) * w + sx + 2) as usize],
-        premultiplied(passive_fill, s.opacity),
+        premultiplied(passive_fill, 1.0),
         "the passive swatch paints its own color clean"
     );
 }
@@ -219,8 +219,8 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
     // gap boundary is there") — and pure SCRIM everywhere else, at
     // either scroll (the line is frame chrome, it never moves with
     // the content; the retired law called the whole band empty).
-    let scrim = premultiplied(BLACK, s.opacity);
-    let grey = premultiplied(super::WINDOW_BORDER_GREY, s.opacity);
+    let scrim = premultiplied(BLACK, 1.0);
+    let grey = premultiplied(super::WINDOW_BORDER_GREY, 1.0);
     let bar_x0 = px + SHEET_PAD;
     let bar_x1 = px + panel.2 - SHEET_PAD;
     let band_is_floor_plus_scrim = |pixels: &[u32]| {
@@ -340,7 +340,7 @@ fn the_banner_brand_line_wears_the_krypton_title_face() {
     // glyph row 2 (the z's top bar) spans ly + 2 + 6 .. ly + 2 + 9.
     // The classic z's row 2 is 0b11111; the oQs cut chamfers
     // both ends (0b01110) — the first column is the proof.
-    let ink = premultiplied(LETTER_INK, s.opacity * 0.85);
+    let ink = premultiplied(LETTER_INK, 1.0 * 0.85);
     let bar_y = ly + 2 + 7; // the mid row of the top bar's band
     assert_ne!(
         pixels[((bar_y) * w + lx + 1) as usize],
@@ -397,7 +397,7 @@ fn the_scroll_indicator_rides_the_right_border() {
     assert!(max > 0, "the shipped estate scrolls (max {max})");
     // The thumb's column: inside the right pad, clear of the rim.
     let col = (px + panel.2 - 8, px + panel.2 - 4);
-    let grey = premultiplied(super::WINDOW_BORDER_GREY, s.opacity);
+    let grey = premultiplied(super::WINDOW_BORDER_GREY, 1.0);
     let thumb_rows = |pixels: &[u32]| {
         (viewport_top..viewport_bottom)
             .filter(|&py| (col.0..col.1).any(|x| pixels[(py * w + x) as usize] == grey))
@@ -503,7 +503,7 @@ fn the_refused_field_blinks_its_own_color() {
         );
         assert_eq!(
             pixels[((cy + ch / 2) * w + cx + 4) as usize],
-            premultiplied(color, s.opacity),
+            premultiplied(color, 1.0),
             "the refused field {word:?} blinks {:?} (its own solid color)",
             blink
         );
