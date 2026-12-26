@@ -1,0 +1,486 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+//! The look-lane vocabulary (night-cybercryo-3, the 600-LOC split): the five whole-look enums and their parse/spell lanes moved whole from settings/mod.rs — opening, motion, style, theme, engine — plus the canvas grammar. One concern one file: mod.rs owns the types, this file owns the look words.
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum AdcOpening {
+    /// The oQs opening (born night-cybergym-13 as the brand flash;
+    /// spelled `o-flash` at night-cybergym-14 by the owner's own
+    /// word, and `oQs` since night-cybercryo-1): `oxyzenQ-systems`
+    /// at the canvas's center, the lone `Q` in the brand purple
+    /// #A855F7 and every other glyph white, as large as the canvas
+    /// allows (up to a 112 px cap) — a flash in, a slow fade to
+    /// nothing, then the bubbles. A bounded one-shot; any input
+    /// skips to the world. The spelling is `oQs` since
+    /// night-cybercryo-1 (the owner's rebrand: the estate's four
+    /// names answer to one word); the two older spellings load as
+    /// the same opening.
+    #[default]
+    OQs,
+    /// The black-hole birth — night-cybergym-8's welcome: the dot,
+    /// the collapse, the emergence. A bounded one-shot (~2 s), any
+    /// input skipping to the standing world.
+    BlackholeBirth,
+}
+
+impl AdcOpening {
+    /// The file spelling.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AdcOpening::OQs => "oQs",
+            AdcOpening::BlackholeBirth => "blackhole-birth",
+        }
+    }
+
+    /// Parse the file spelling (unknown words refused, the fix names
+    /// the two). The RETIRED spellings are tolerated on load (the
+    /// migration law the bubble modes ride: `o-flash` is the
+    /// pre-night-cybercryo-1 spelling and `brand-flash` the
+    /// pre-night-cybergym-14 one — a sealed file that carries either
+    /// must LOAD as the same opening, not refuse to run; the next
+    /// save writes the current spelling clean).
+    pub fn parse(text: &str) -> Result<Self, String> {
+        match text {
+            "oQs" | "o-flash" | "brand-flash" => Ok(AdcOpening::OQs),
+            "blackhole-birth" => Ok(AdcOpening::BlackholeBirth),
+            _ => Err(format!("`{text}` — an opening is oQs | blackhole-birth")),
+        }
+    }
+
+    /// Both, the sheet row's own order (the oQs first — the
+    /// default — then the heritage birth).
+    pub const ALL: [AdcOpening; 2] = [AdcOpening::OQs, AdcOpening::BlackholeBirth];
+
+    /// The landing banner's own words — the line the player prints
+    /// exactly once when the world stands (the batteries' quiet
+    /// marker). The birth keeps its historical line byte-identical;
+    /// the oQs opening names itself honestly — the banner is a fact,
+    /// never a stale inheritance.
+    pub fn landing_line(self) -> &'static str {
+        match self {
+            AdcOpening::OQs => "the oQs landed — the world stands",
+            AdcOpening::BlackholeBirth => "the birth landed — the world stands",
+        }
+    }
+}
+
+/// The bubble press animation (night-cybergym-13, the owner's ask;
+/// widened to six at night-cybergym-14 by the owner's own count):
+/// the one motion law every pressed bubble AND every pressed window
+/// cell ride, synchronized. Six doors, the first the default — the
+/// owner's law: "by default zenictra uses the most luxurious,
+/// scarcest animation". The choice applies REALTIME on the click (no
+/// reload, no turn-off — the same seam the engine row rides) and
+/// saves with the rest of the settings.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum AdcMotion {
+    /// THE DEFAULT — `oQs` on the file since night-cybercryo-1 (the
+    /// owner's rebrand; the retired `halo-shimmer` loads as this
+    /// same motion): the double-ring halo breath
+    /// (night-cybergym-16, the owner's law made true:
+    /// "by default zenictra uses the most luxurious,
+    /// scarcest animation" — the default is the MOST LUXURY one): two aura
+    /// rings breathe around the pressed bubble in counter-phase —
+    /// one swelling while the other shrinks, the quiet luxury of a
+    /// halo that never rests, the ink still beneath the double
+    /// breath (night-cybergym-14 named it; night-cybergym-16 made
+    /// the second ring REAL — the struct had carried one slot, and
+    /// the owner's "nothing i see" was the gap between the words
+    /// and the wire).
+    #[default]
+    OQs,
+    /// The pressed bubble lifts on a slow eased arc and settles back
+    /// — the owner's "rise and fall when pressed" — wearing a soft aura
+    /// ring that breathes with the lift.
+    AuroraLift,
+    /// A thin ring expands from the pressed bubble and fades, over and
+    /// over while the key holds.
+    Ripple,
+    /// The pressed bubble's rim and fill pulse on a heartbeat beat.
+    Pulse,
+    /// A bright comet highlight orbits the pressed bubble's rim.
+    Comet,
+    /// The pressed bubble eases DOWN into its own ink — a slow sink
+    /// and rise, the mirrored arc of the aurora lift — while a soft
+    /// glow pools beneath it (night-cybergym-14 named it;
+    /// night-cybergym-16 made the pool REAL: a true glow beneath the
+    /// box that follows the sink and thins as the ink lands).
+    LiquidSink,
+}
+
+impl AdcMotion {
+    /// The file spelling.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AdcMotion::AuroraLift => "aurora-lift",
+            AdcMotion::Ripple => "ripple",
+            AdcMotion::Pulse => "pulse",
+            AdcMotion::Comet => "comet",
+            AdcMotion::OQs => "oQs",
+            AdcMotion::LiquidSink => "liquid-sink",
+        }
+    }
+
+    /// Parse the file spelling (unknown words refused, the fix names
+    /// the six). The retired `halo-shimmer` spelling loads as the
+    /// default motion it always named (night-cybercryo-1, the
+    /// rebrand's own migration law: a sealed file never bricks).
+    pub fn parse(text: &str) -> Result<Self, String> {
+        match text {
+            "aurora-lift" => Ok(AdcMotion::AuroraLift),
+            "ripple" => Ok(AdcMotion::Ripple),
+            "pulse" => Ok(AdcMotion::Pulse),
+            "comet" => Ok(AdcMotion::Comet),
+            "oQs" | "halo-shimmer" => Ok(AdcMotion::OQs),
+            "liquid-sink" => Ok(AdcMotion::LiquidSink),
+            _ => Err(format!(
+                "`{text}` — a bubble animation is oQs | aurora-lift | ripple | pulse | comet | \
+                 liquid-sink"
+            )),
+        }
+    }
+
+    /// Every motion, declaration order (the sheet row's own listing;
+    /// the FIRST is the default — the luxury one, night-cybergym-16).
+    pub const ALL: [AdcMotion; 6] = [
+        AdcMotion::OQs,
+        AdcMotion::AuroraLift,
+        AdcMotion::Ripple,
+        AdcMotion::Pulse,
+        AdcMotion::Comet,
+        AdcMotion::LiquidSink,
+    ];
+}
+
+/// Parse a canvas spelling — `WxH` (the window's own notation,
+/// `1920x1200`).
+pub fn parse_canvas(text: &str) -> Result<(u32, u32), String> {
+    let (w, h) = text
+        .split_once('x')
+        .ok_or_else(|| format!("`{text}` — a canvas is WxH, like 1920x1200"))?;
+    let (w, h): (u32, u32) = (
+        w.trim()
+            .parse()
+            .map_err(|_| format!("`{text}` — the width is a whole number"))?,
+        h.trim()
+            .parse()
+            .map_err(|_| format!("`{text}` — the height is a whole number"))?,
+    );
+    if !(640..=16384).contains(&w) || !(480..=16384).contains(&h) {
+        return Err(format!(
+            "`{text}` — a canvas is at least 640x480 and at most 16384x16384"
+        ));
+    }
+    Ok((w, h))
+}
+
+/// The canvas spelling — `WxH`.
+pub fn canvas_to_string(canvas: (u32, u32)) -> String {
+    format!("{}x{}", canvas.0, canvas.1)
+}
+
+/// The bubble style vocabulary (night-masterzen-2, five shapes;
+/// orion and box joined at night-masterzen-3 — seven, the hexagon
+/// the default until night-cybercryo-1): the set-master's style lane
+/// lists these in declaration order. The default is the oQs since
+/// night-cybercryo-1 — the owner's rebrand: the estate's name rides
+/// the estate's own shape.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum AdcStyle {
+    /// The regular hexagon — the default shape until
+    /// night-cybercryo-1.
+    Hexagon,
+    /// The circle — the original bubble.
+    Circle,
+    /// The rounded square.
+    Rounded,
+    /// The regular octagon.
+    Octagon,
+    /// The cut-corner square, cyberpunk 45-degree — two asymmetric
+    /// corner cuts (the deep top-left plane, the shallow
+    /// bottom-right). THE DEFAULT, and the estate's own name: `oQs`
+    /// on the file (night-cybercryo-1; `cut`, `cut-corner-square`
+    /// and `cyber-45-degre` load as this same shape).
+    #[default]
+    OQs,
+    /// The four-point star (night-masterzen-3, the owner's window
+    /// list) — the concave diamond silhouette.
+    Orion,
+    /// The plain square — no rounding, the four walls straight.
+    Box,
+}
+
+impl AdcStyle {
+    /// The file spelling.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AdcStyle::Hexagon => "hexagon",
+            AdcStyle::Circle => "circle",
+            AdcStyle::Rounded => "rounded",
+            AdcStyle::Octagon => "octagon",
+            AdcStyle::OQs => "oQs",
+            AdcStyle::Orion => "orion",
+            AdcStyle::Box => "box",
+        }
+    }
+
+    /// Parse the file spelling (unknown words refused, the fix
+    /// names the seven). The window's own display words ride as
+    /// aliases — `rounded-square` and the cut's three older names
+    /// (`cut`, `cut-corner-square`, `cyber-45-degre` — its spellings
+    /// before the night-cybercryo-1 rebrand) name the shapes their
+    /// owner already calls them, so a sealed file written in any of
+    /// those words still parses, never bricks.
+    pub fn parse(text: &str) -> Result<Self, String> {
+        match text {
+            "hexagon" => Ok(AdcStyle::Hexagon),
+            "circle" => Ok(AdcStyle::Circle),
+            "rounded" | "rounded-square" => Ok(AdcStyle::Rounded),
+            "octagon" => Ok(AdcStyle::Octagon),
+            "oQs" | "cut" | "cut-corner-square" | "cyber-45-degre" => Ok(AdcStyle::OQs),
+            "orion" => Ok(AdcStyle::Orion),
+            "box" => Ok(AdcStyle::Box),
+            _ => Err(format!(
+                "`{text}` — a style is oQs | hexagon | circle | rounded | octagon | orion | box"
+            )),
+        }
+    }
+
+    /// Every style, declaration order (the window's pill-row law).
+    pub const ALL: [AdcStyle; 7] = [
+        AdcStyle::Hexagon,
+        AdcStyle::Circle,
+        AdcStyle::Rounded,
+        AdcStyle::Octagon,
+        AdcStyle::OQs,
+        AdcStyle::Orion,
+        AdcStyle::Box,
+    ];
+}
+
+/// The theme vocabulary (night-masterzen-4, the owner's ask: "total
+/// ultimate focus for theme style floating window control center"):
+/// eleven whole-look presets, each one gradient PAIR (the start every
+/// bubble and the console paints from, the end it walks into). The
+/// floating window's own panel stays PURE BLACK whatever the theme
+/// (the owner's law: "background floating window keep netral
+/// blur/solid gradient pure black, to avoid conflict colors") — a
+/// theme colors the bubbles, never the window behind them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum AdcTheme {
+    /// The owner's own idea: the spaceship cockpit — deck steel
+    /// fading into hull black, the cold-instrument look.
+    Spaceship,
+    /// The estate's cyber heritage (the cut-corner nights): a cyan
+    /// blade over near-black — the sharp, metallic edge.
+    ZCyberBlade,
+    /// The shipped brand pair, named (night-masterzen-4's default):
+    /// the purple the estate has always painted, walking into the
+    /// oQs DEEP slate (night-cybergym-6, the owner's dark-end
+    /// pick — the brand hue held at true dark, the white letter ink
+    /// riding 16.4:1 where the retired silver rode 3.95:1) — a fresh
+    /// install keeps its look byte-for-byte. `oQs` on the file
+    /// since night-cybercryo-1 (the owner's rebrand; the retired
+    /// `neon-purple` loads as this same pair).
+    #[default]
+    OQs,
+    /// The latency lane's own color (the nanosecond heritage): a
+    /// coherent green beam over dark — laser-precise.
+    LaserNanoseconds,
+    /// The agent's first design: the mariana — the ledger's own
+    /// depth rule, deep-ocean steel fading to the trench black.
+    Mariana,
+    /// The agent's second design: the terminal amber — the CRT
+    /// phosphor the consoles before this one glowed, warm over
+    /// dark housing.
+    TerminalAmber,
+    /// The zyntralium port (night-cybergym-7, the owner's ask: bring
+    /// zyntralium's theme family into zenictra): the deep woodland —
+    /// leaf-green brand #7CB342 over the forest floor dark, muted
+    /// where laser-nanoseconds glows (the distinct seat the port
+    /// law measured: 53 hue points from the laser's neon green).
+    Forest,
+    /// The zyntralium port: the near-mono industrial — silver brand
+    /// #D6D6D6 over near-black #0A0A0A, the one mono seat the
+    /// estate never had (the port's own identity: minimal accents,
+    /// the silver walking into the works).
+    Carbon,
+    /// The zyntralium port: the retro lab bench — atomic orange
+    /// #FF6D00 over the rust-dark #321C0B (fire orange where
+    /// terminal-amber glows soft yellow: the red lean plus 16.5
+    /// lightness points hold the seats apart).
+    Atomic,
+    /// The zyntralium port: the warm coffee-house — caramel brand
+    /// #C68B59 over the coffee-dark #2B2017, muted tan against the
+    /// amber's vivid glow (half the saturation, its own read).
+    Cafe,
+    /// The zyntralium port: the deep ocean — bioluminescent teal
+    /// #1FBFAD over the abyss-dark #112C29, the teal seat the
+    /// estate never had (the port's closest neighbor by lightness —
+    /// z-cyber-blade at 6.5 points — but a 20-hue-point, muted
+    /// deep-teal walk the bright saturated cyan blade never
+    /// paints).
+    DepthSea,
+}
+
+impl AdcTheme {
+    /// The file spelling.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AdcTheme::Spaceship => "spaceship",
+            AdcTheme::ZCyberBlade => "z-cyber-blade",
+            AdcTheme::OQs => "oQs",
+            AdcTheme::LaserNanoseconds => "laser-nanoseconds",
+            AdcTheme::Mariana => "mariana",
+            AdcTheme::TerminalAmber => "terminal-amber",
+            AdcTheme::Forest => "forest",
+            AdcTheme::Carbon => "carbon",
+            AdcTheme::Atomic => "atomic",
+            AdcTheme::Cafe => "cafe",
+            AdcTheme::DepthSea => "depth-sea",
+        }
+    }
+
+    /// Parse the file spelling (unknown words refused, the fix
+    /// names the eleven). The retired `neon-purple` spelling loads as
+    /// the default pair it always named (night-cybercryo-1, the
+    /// rebrand's own migration law: a sealed file never bricks).
+    pub fn parse(text: &str) -> Result<Self, String> {
+        match text {
+            "spaceship" => Ok(AdcTheme::Spaceship),
+            "z-cyber-blade" => Ok(AdcTheme::ZCyberBlade),
+            "oQs" | "neon-purple" => Ok(AdcTheme::OQs),
+            "laser-nanoseconds" => Ok(AdcTheme::LaserNanoseconds),
+            "mariana" => Ok(AdcTheme::Mariana),
+            "terminal-amber" => Ok(AdcTheme::TerminalAmber),
+            "forest" => Ok(AdcTheme::Forest),
+            "carbon" => Ok(AdcTheme::Carbon),
+            "atomic" => Ok(AdcTheme::Atomic),
+            "cafe" => Ok(AdcTheme::Cafe),
+            "depth-sea" => Ok(AdcTheme::DepthSea),
+            _ => Err(format!(
+                "`{text}` — a theme is oQs | spaceship | z-cyber-blade | \
+                 laser-nanoseconds | mariana | terminal-amber | forest | carbon | \
+                 atomic | cafe | depth-sea"
+            )),
+        }
+    }
+
+    /// The theme's gradient pair — the (start, end) every bubble's
+    /// fill walks. Pure, pinned by the settings tests (each theme
+    /// distinct, the default byte-identical to the shipped pair).
+    ///
+    /// night-cybergym-6, oQs DEEP (the owner's pick): the
+    /// dark-end theme law — every pair ends at TRUE DARK, never
+    /// lighter than 25% HSL lightness, so the white letter ink
+    /// always rides contrast (the audit measured the retired
+    /// silver end at 3.95:1, the lowest of the six, under the
+    /// WCAG AA body-text bar; the law is pinned beside these
+    /// constants in the settings tests).
+    pub fn pair(self) -> (crate::config::Rgb, crate::config::Rgb) {
+        use crate::config::Rgb;
+        let hex = |text: &str| Rgb::parse(text).expect("the built-in theme pair");
+        match self {
+            // The confusion pair resolved (night-cybergym-6): the
+            // steel start brightened past the muted mid blue — a
+            // 46-point lightness gap over mariana's trench navy,
+            // where the two blue-to-black walks used to read as one.
+            AdcTheme::Spaceship => (hex("#8fa9c9"), hex("#141a22")),
+            AdcTheme::ZCyberBlade => (hex("#00c8ff"), hex("#0d1520")),
+            // The default: the shipped constants themselves, so a
+            // fresh install paints exactly the config's own DEFAULT
+            // pair — the brand purple start kept byte-for-byte, the
+            // end the oQs DEEP slate (hue 270 against the
+            // start's 270.7: the brand held at true dark).
+            AdcTheme::OQs => (hex("#a855f7"), hex("#281838")),
+            // The dark housing the name always promised (the
+            // retired end held the green too bright at the bottom).
+            AdcTheme::LaserNanoseconds => (hex("#2eff7b"), hex("#04120a")),
+            AdcTheme::Mariana => (hex("#0e3a5f"), hex("#030a10")),
+            AdcTheme::TerminalAmber => (hex("#ffb454"), hex("#231708")),
+            // The zyntralium ports (night-cybergym-7, the owner's
+            // ask): each pair walks zyntralium's own brand RGB into
+            // a hue-preserving true-dark end — the dark-end law the
+            // whole estate rides since cybergym-6, every port
+            // measured against it before it landed (the settings
+            // tests pin all eleven pairs to the law).
+            AdcTheme::Forest => (hex("#7CB342"), hex("#1F2C11")),
+            AdcTheme::Carbon => (hex("#D6D6D6"), hex("#0A0A0A")),
+            AdcTheme::Atomic => (hex("#FF6D00"), hex("#321C0B")),
+            AdcTheme::Cafe => (hex("#C68B59"), hex("#2B2017")),
+            AdcTheme::DepthSea => (hex("#1FBFAD"), hex("#112C29")),
+        }
+    }
+
+    /// Every theme, declaration order (the window's row order):
+    /// the estate's own six, then the zyntralium ports in
+    /// zyntralium's catalog order (forest, carbon, atomic, cafe,
+    /// depth-sea — the five whose seats measured distinct; the
+    /// seven twins the port law skipped are priced in the
+    /// night-cybergym-7 audit record).
+    pub const ALL: [AdcTheme; 11] = [
+        AdcTheme::Spaceship,
+        AdcTheme::ZCyberBlade,
+        AdcTheme::OQs,
+        AdcTheme::LaserNanoseconds,
+        AdcTheme::Mariana,
+        AdcTheme::TerminalAmber,
+        AdcTheme::Forest,
+        AdcTheme::Carbon,
+        AdcTheme::Atomic,
+        AdcTheme::Cafe,
+        AdcTheme::DepthSea,
+    ];
+}
+
+/// The oxyzenQ-77ADC engine profiles (night-masterzen-2): the touch lane's
+/// busy-spin budget — the tail of the precise-wait engine, the part
+/// of the click schedule the scheduler's wakeup jitter cannot touch.
+/// All three ride the same wire law (the click battery's 2 ms
+/// touch-down-to-lift bound); the profile changes how much of that
+/// budget is bought with spin (CPU) versus trusted to nanosleep.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum AdcEngine {
+    /// 200 µs spin — the shipped default, the law the battery pins.
+    #[default]
+    Adaptive,
+    /// 600 µs spin — the tighter landing under load, the gamer's
+    /// posture.
+    LowLatency,
+    /// 120 µs spin — the relaxed tail, the battery-friendly posture.
+    Balance,
+}
+
+impl AdcEngine {
+    /// The file spelling.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AdcEngine::Adaptive => "adaptive",
+            AdcEngine::LowLatency => "low-latency",
+            AdcEngine::Balance => "balance",
+        }
+    }
+
+    /// Parse the file spelling (unknown words refused, the fix
+    /// names the three).
+    pub fn parse(text: &str) -> Result<Self, String> {
+        match text {
+            "adaptive" => Ok(AdcEngine::Adaptive),
+            "low-latency" => Ok(AdcEngine::LowLatency),
+            "balance" => Ok(AdcEngine::Balance),
+            _ => Err(format!(
+                "`{text}` — an engine is adaptive | low-latency | balance"
+            )),
+        }
+    }
+
+    /// The busy-spin tail, microseconds (the profile's whole knob).
+    pub fn spin_us(self) -> u64 {
+        match self {
+            AdcEngine::Adaptive => 200,
+            AdcEngine::LowLatency => 600,
+            AdcEngine::Balance => 120,
+        }
+    }
+}
