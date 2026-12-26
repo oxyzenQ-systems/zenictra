@@ -25,7 +25,7 @@
 //!
 //! `$XDG_CONFIG_HOME/zenictra/zenictra.toml`, or `~/.config/...`
 //! when XDG is unset — ONE file since night-cybergym-3 (the
-//! owner's ask: "config zenictra jadi satu aja"). The settings
+//! owner's ask: "make the zenictra config one file"). The settings
 //! store (the oxyzenQ-77ADC sheet) lives in THIS file too, as the `[zxq]`,
 //! `[[colors]]`, `[[canvases]]`, and `[[sessions]]` sections under
 //! a trailing SHA-256 `hash-sha256` line that seals the WHOLE file
@@ -129,7 +129,7 @@ pub const MIN_OPACITY: f64 = 0.3;
 pub const DEFAULT_GRADIENT_START: &str = "#a855f7";
 
 /// The deep slate, hex (the default gradient end — night-cybergym-6,
-/// KRYPTON DEEP, the owner's pick: the brand purple's own hue held at
+/// oQs DEEP, the owner's pick: the brand purple's own hue held at
 /// true dark, the white letter ink riding 16.4:1 over it; the retired
 /// grey #808080 carried the estate's lowest ink contrast, 3.95:1
 /// under the WCAG AA body-text bar).

@@ -76,7 +76,7 @@ smallness that keeps the whole source auditable in one sitting.
 | No game inside the tool — no score, no streaks, no gamification, no marketing-hype expansion | zenictra automates input for whatever the user runs it over; the tool itself is not a toy and ships no dopamine. Boring and serious is the contract. |
 | No AI/ML in any lane — no LLM, no Claude-style assistant hooks, no telemetry or data plane feeding one, no model in the input path | The kernel policy is deterministic, proven, and explainable; a model in the loop is unverifiable, and an AI data plane is a leak the tap's no-storage law forbids by construction. |
 | No telemetry, no analytics, no phone-home, no crash reporter, no update check | The tool speaks to its kernel and its terminal — nothing else. A tool that listens can be attacked; a tool that reports is a leak. |
-| No keystroke storage, no text capture, no recording of any input | The tap observes key press/release codes (letters only) and forgets them; there is no buffer to subpoena and no corpus to sell. |
+| No keystroke storage, no text capture, no recording of any input | The tap observes key press/release codes of the 50-key domain and forgets them; there is no buffer to subpoena and no corpus to sell. |
 | No daemon, no background service, no always-running process | Enforcement lives in the kernel; a userspace daemon is a new failure domain, not a feature. The player runs in your foreground terminal or not at all. |
 | No bloat TUI, no GUI toolkit, no desktop integration beyond the bubbles | The layer-shell bubble field IS the product's surface; the CLI stays sharp — one curated help, no dump. |
 | No cloud account, no network listener, no IPC server | zenictra talks to its own kernel. A listener is a new attack surface a macro engine has no honest need for. |
@@ -87,7 +87,7 @@ smallness that keeps the whole source auditable in one sitting.
 |---------|--------------------|
 | No non-Linux support, ever — no macOS, no Windows | The eBPF tap IS the product; an abstraction layer would betray it. |
 | No X11, no legacy display servers | The layer-shell protocol is the surface; X11 re-opens every aim-jump accident the architecture retired. |
-| No keylogging, no input surveillance, no "full input capture" modes | Letters only, press and release, by kernel-enforced filter. The tool cannot record text even if you ask it to. |
+| No keylogging, no input surveillance, no "full input capture" modes | The 50-key domain only, press and release, by kernel-enforced filter, and nothing observed is ever written. The tool has no recording mode: it cannot keep text even if you ask it to. |
 | No feature families while the estate is this young | The roadmap is deliberately uncommitted (nothing is promised); hype is the enemy of boring and serious. |
 
 **Never ask** — trust fences, what it demands or leaks:
@@ -162,10 +162,12 @@ The locked decisions every milestone builds against:
   else ever writes a byte. Two toml files in the directory are a
   WARNING, not a refusal: `zenictra.toml` runs, the strays are
   named and ignored.
-- Tap filter (M2): `EV_KEY` press AND release, A-Z — a hold
-  bubble needs both halves; autorepeat (2) dies in the kernel
-  (letters only, since the edit mode moved to the terminal lane:
-  F1 goes back to the apps that own it).
+- Tap filter (M2): `EV_KEY` press AND release over the 50-key
+  domain — a..z, 0..9, the ten no-shift symbols, the four arrows
+  (widened at night-cybergym-3) — a hold bubble needs both
+  halves; autorepeat (2) dies in the kernel (F1 left the domain
+  when the edit mode moved to the terminal lane: the key goes
+  back to the apps that own it).
 - The injection lane is TWO virtual devices on one grant (the v3S
   split): the multitouch touchscreen every bubble presses with — a
   kernel-created uinput device speaking Linux MT protocol B (one
@@ -422,9 +424,12 @@ the color, the canvas)
 — the owner's "the verbose lane is lying" answered, nothing hidden
 from the debugging depth. The depth lane also streams the observed
 keys' own letters, each run on its own line (night-cybergym-17's
-letter-line law: the first letter of a run opens a fresh line, every
-banner closes the open one first — the letters never glue onto a
-banner's line mid-word, and no banner rides the letters' line).
+letter-line law, closed whole at night-cybercryo-1: every line the
+player writes — a notice, an error, a battery marker — goes through
+ONE writer that closes the open letter line FIRST, so no path can
+forget the close; the letters never glue onto a banner's line
+mid-word, no banner rides the letters' line, and every line starts
+at column 0 in a small or a large terminal).
 
 The welcome is the **opening cinematic** (night-cybergym-13, the
 owner's verdict on the five doors: only the black-hole birth was
@@ -432,7 +437,9 @@ real, the four ambient modes painted nothing): the world answers ONE
 animation identity the `[zxq]` sheet's `opening` key names, picked on
 the sheet's own row below the canvas presets — a click is the save
 (the reload stays the owner's own verb). The DEFAULT is the master
-class **o-flash**: `oxyzenQ-systems` at the canvas's exact center,
+class **oQs** — the brand flash, spelled `o-flash` from
+night-cybergym-14 until the night-cybercryo-1 rebrand:
+`oxyzenQ-systems` at the canvas's exact center,
 ONLY the `Q` in the brand purple #A855F7 and every other glyph white,
 as large as the output allows (a 112 px cap; a narrow canvas scales
 the word down so it always fits) — a fast flash in, a full-presence
@@ -455,21 +462,23 @@ words (the birth's historical line kept byte-identical, the brand
 flash naming itself), all ending in "the world stands" — the
 batteries' stable marker.
 
-**The bubble animation** (night-cybergym-13, the owner's ask: "4
-animasi untuk semua sinkron bubble dan button focus"): one motion law
+**The bubble animation** (night-cybergym-13, the owner's ask,
+translated: "four animations, synchronized on every bubble and the
+focused button"): one motion law
 every pressed bubble AND every pressed window cell ride,
 synchronized on one clock, picked on the sheet's own row below the
 canvas presets — a click applies REALTIME (no reload, no turn-off;
 the save rides the sheet's dirty flag). Six doors
-(night-cybergym-14, the owner's count): **halo-shimmer** (the
-DEFAULT, the luxury one, night-cybergym-16: two aura rings breathe
+(night-cybergym-14, the owner's count): **oQs** (the DEFAULT —
+the luxury one, spelled `halo-shimmer` until the night-cybercryo-1
+rebrand; night-cybergym-16: two aura rings breathe
 around the pressed bubble in counter-phase — one swelling while the
 other retracts, the quiet luxury of a halo that never rests; the
 second ring was MADE REAL at night-cybergym-16 after shipping as a
 ledger-only word — the owner's "nothing i see" was the gap between
 the words and the wire), **aurora-lift** (the pressed ink rides up
 on a slow cosine arc and settles, wearing a soft aura — the
-owner's "naik turun kalo ditekan"), **ripple** (a thin ring expands
+owner's "it rises and falls when pressed"), **ripple** (a thin ring expands
 from the pressed bubble and fades, over and over while the key
 holds), **pulse** (the rim and fill breathe on a heartbeat),
 **comet** (a bright highlight orbits the rim), **liquid-sink** (the
@@ -480,8 +489,8 @@ way). The home box never moves — the hit-test and the touch center
 stay honest; only the paint does.
 
 **The foreground terminal guard** (night-cybergym-14, the owner's
-ask: the game keys "kotor banget" the terminal that runs the
-player): while the player owns the foreground, its terminal rides a
+ask, translated: the game keys "really dirty" the terminal that
+runs the player): while the player owns the foreground, its terminal rides a
 guarded raw profile for the session — the kernel stops echoing
 typed keys and stops line-editing them, the player's own poll loop
 drains the bytes (no thread, zero new syscalls — the allowlist
@@ -497,11 +506,19 @@ the eBPF tap exactly as before — the tap reads the kernel's own
 event stream, not this terminal's.
 
 Every text surface — the bubbles' letters, the set-master window,
-the entry strips, the [Q] console — rides **oxyzenQ-systems znQ**
-(night-cybergym-8): the local face cut for zenictra alone,
-Monaspace-Krypton-inspired (every 45-degree bar terminal
-chamfered, every ascender crown and stem foot cut, the round
-estate keeping its curves), sized by a two-tier hierarchy — the
+the entry strips, the [Q] console — rides **oxyzenQ-systems oQs**
+(born night-cybergym-8 as znQ, named oQs at night-cybercryo-1 by
+the owner's rebrand): the local face that exists nowhere on the
+internet, cut for zenictra alone, Monaspace-Krypton-inspired. The
+legibility law (night-cybercryo-1): the first cut dropped ascender
+crowns, baseline feet and stem pixels, and at small sizes the
+round letters read "8-bit hard" — `9` and `g` as one glyph; the
+face now keeps the classic line of every letter and chamfers only
+where no stroke loses a pixel (the mouth of the c, the shoulders
+of m and n, the ends of z's bars), the figure `1` stands on its
+base, and g rides a descender hook the nine cannot wear — the
+font test family pins each distinction. The face is sized by a
+two-tier hierarchy — the
 brand line and the section titles lead a notch above the body
 labels, never one flat size. From there:
 
@@ -613,9 +630,10 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       swatches (at most ten, the active one wearing `[active]`),
       `type` opening the hex strip, `remove-colors` freeing the
       active slot (dimmed at one color). The style row: seven
-      pills, one per shape — hexagon (the default), octagon,
-      circle, orion (the four-point star), rounded-square,
-      cut-corner-squareCyber45deg, box. `size: N` with `size+` /
+      pills, one per shape — hexagon, octagon, circle, orion (the
+      four-point star), rounded-square, oQs (the default: the
+      cut-corner square, spelled `cut-corner-square` and
+      `cyber-45-degre` until the night-cybercryo-1 rebrand), box. `size: N` with `size+` /
       `size-` (steps of 4, clamped 12..=64). `fade: N.N` with
       `fade+` / `fade-` (steps of 0.1, clamped 0.3..=1.0).
       `oxyzenQ-77ADC: <profile>`: three pills — adaptive (the
@@ -625,8 +643,8 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       `theme: <name>`: eleven pills, the gradient pair every bubble
       and the console paint applying realtime — `spaceship` (steel
       #8fa9c9 into hull black #141a22), `z-cyber-blade` (cyan
-      #00c8ff over near-black #0d1520), `neon-purple` (the brand
-      pair #a855f7 into #281838 — the default), `laser-nanoseconds`
+      #00c8ff over near-black #0d1520), `oQs` (the brand pair #a855f7 into
+      #281838 — the default; `neon-purple` loads as it), `laser-nanoseconds`
       (green #2eff7b over #04120a), `mariana` (ocean steel
       #0e3a5f into #030a10), `terminal-amber` (phosphor #ffb454
       over #231708), `forest` (#7cb342 over #1f2c11), `carbon`
@@ -642,11 +660,12 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       `[active]`) — curated by hand in the file while zenictra is
       off; there are no `add-custom` / `del-custom` cells, because
       the coordinate limit is the kernel's, not zenictra's. The
-      bubble-animation row: six pills, `halo-shimmer` (the default)
-      | aurora-lift | ripple | pulse | comet | liquid-sink, a
+      bubble-animation row: six pills, `oQs` (the default — `halo-shimmer`
+      loads as it) | aurora-lift | ripple | pulse | comet | liquid-sink, a
       click applied realtime — the next pressed bubble and cell
       ride it, no reload. The opening-cinematic row: two pills,
-      `o-flash` (the default) | `blackhole-birth`.
+      `oQs` (the default — `o-flash`
+      and `brand-flash` load as it) | `blackhole-birth`.
   - **The footer**, never scrolled: `close` (the panel folds
     through a 180 ms fade, the setup untouched),
     `turn-off-zenictra` (the overlay leaves the desktop through
@@ -757,15 +776,15 @@ The set-master's realtime settings ride the ONE file,
 settings sealed together under one SHA-256 (`hash-sha256`) over
 every byte above the seal line. What it carries:
 
-- bubble style (seven shapes, hexagon the default), size 12..=64 px,
+- bubble style (seven shapes, oQs the default), size 12..=64 px,
   opacity 0.3..=1.0 (the 30% floor — below it the overlay is hard
   to see);
-- the whole-look theme (eleven presets, `neon-purple` the default;
+- the whole-look theme (eleven presets, `oQs` the default;
   at boot the picked pair wins over the legacy `[global]`
   gradient), the active color and at most ten saved color slots;
 - the oxyzenQ-77ADC engine profile (adaptive / low-latency /
-  balance), the opening cinematic (o-flash the default |
-  blackhole-birth), the bubble animation (halo-shimmer the default
+  balance), the opening cinematic (oQs the default |
+  blackhole-birth), the bubble animation (oQs the default
   | aurora-lift | ripple | pulse | comet | liquid-sink) — every
   one applied realtime on the click;
 - the console and window places (`console_x` / `console_y`,
@@ -811,9 +830,37 @@ refused, named. The parser is the same hand-written TOML subset
 
 The boundary, stated once, without apology:
 
-- **Letters only.** The tap observes A-Z press/release — by
-  kernel-enforced filter, F1 included in nothing. Numbers,
-  modifiers, and F-keys are not macro material.
+- **The key domain is 50 keys, by deliberate choice.** A bubble
+  binds `a`-`z`, `0`-`9`, the ten no-shift symbols `-=[]\;',./`
+  and the four arrow keys — by kernel-enforced filter, nothing
+  else. F1..F12, space, enter, tab, backspace, the modifiers and
+  every shifted spelling (`!`, `?`, an upper-case `A`) are not
+  macro material, and the key positions are the US layout's. The
+  refusal is the owner's own simplicity law: zenictra is not an
+  emulator's gamepad and binds no chords — there is no `ctrl+1`,
+  no `ctrl+shift+c`. The wire carries a key code and a value,
+  never a modifier state, so a bound key still fires while a
+  modifier is held. Space is NOT in the domain: the owner's list
+  names it, the code refuses it (KEY_SPACE 57 sits outside all
+  three filter rows) and this line keeps the two honest. Audit it
+  yourself, no root needed: `python3 scripts/proof/audit_keys.py`,
+  or `--config <file>` for a config's own binds (the FAQ carries
+  both).
+- **No 99%-smooth promise.** zenictra does not promise a smooth
+  run in every target. A Waydroid container, a Steam game through
+  its runtime or any other container has to be set up from that
+  target's OWN settings — Waydroid's, Steam's — to run at its
+  best, and none of that setup lives in zenictra. What zenictra
+  owns is the wire: a key press becomes a real multitouch at the
+  bubble's center, byte-verified on every push.
+- **Keys can collide with the target's own shortcuts.** The tap
+  is passive — the letter is never consumed — so a bubble bound
+  to a key the focused app also uses fires both. The owner's own
+  case: watching YouTube with a bubble bound to `f` for "next
+  video"; the browser's `f` shortcut answered as well, the owner
+  first blamed zenictra, and a rebind to `v` — free in the
+  browser — worked. Before a session, check the target's keys
+  and rebind a colliding bubble.
 - **One output.** The scene spans the default output; multi-output
   support is not promised.
 - **KDE is the tested seat.** The layer-shell protocol is
@@ -1020,7 +1067,7 @@ zenictra programs the kernel datapath and automates input, so
 security is part of the product. Found something? **Report it
 privately** — the policy, supported versions, and what counts as a
 vulnerability live in [SECURITY.md](SECURITY.md). The architecture's
-own guarantees: the tap observes letters only and stores nothing
+own guarantees: the tap observes the 50-key domain only and stores nothing
 (no buffer to subpoena), the config path carries the night-masterzen-4
 walls (owner-checked, atomic writes), the syscall allowlist pins
 each verb's kernel contact as a closed set under an unfiltered
@@ -1248,7 +1295,7 @@ separable assets, and each use case below adapts one or more of them:
 - **Remote desktop / VDI** — input observability without device
   access, session-safe by construction.
 - **Security / observability tools** — kernel-side input event
-  observability (letters only, press and release — never text, by
+  observability (the 50-key domain only, press and release — never text kept, by
   the contract's no-storage law) for auditing and compliance.
 - **Embedded devices** — the software-rendered overlay needs no
   font files, no toolkit, no GPU; it renders on a memfd.

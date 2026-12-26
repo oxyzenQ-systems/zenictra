@@ -236,8 +236,8 @@ DRAG2_POINT = (900, 300)
 # leaves the bubble at (476, 576).
 CENTER2 = (906, 306)
 DROP2_POINT = (500, 600)
-# The rebind letter: KEY_B is the owner's own example ("gue click
-# keyboard B buat gantiin A"). 'b' is free in the proof config.
+# The rebind letter: KEY_B is the owner's own example ("I press the
+# keyboard B to replace A"). 'b' is free in the proof config.
 KEY_B = 48  # KEY_B — the owner's own example letter (press b, the bubble becomes b)
 # The retired double-click window was 500 ms; the rebind row waits
 # three times that before the letter press.

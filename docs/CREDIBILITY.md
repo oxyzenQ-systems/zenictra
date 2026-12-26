@@ -31,7 +31,7 @@ being edited out of the record.
 | 3 | The tap is fast: median 0.0 ms, max under the 200 ms bound | the same battery's latency rows; the supermassive tap metrics over all 26 letters with percentiles (`sudo scripts/supermassive/supermassive-test.sh --full --binary target/release/zenictra`) |
 | 4 | The ring buffer drops nothing under load | the proof battery's 60-key burst, the supermassive 500-key storm (both zero-drop rows) |
 | 5 | The kernel floor is 6.6 LTS, and below-floor kernels refuse with the floor named | `cargo test` (the pinned verdict tests), plus the KVM matrix: 5.4/5.15/6.1 legs refuse, 6.6/6.8/head and 6.12-rt legs run the full battery (.github/workflows/supermassive-e2e.yml; the RT line keyed as its OWN line — night-frontier-Z10 row B) |
-| 6 | The observation domain is exactly A-Z press+release, nothing more | `cargo kani` (the filter-laws family proves it over all 2^32 keycodes), the unit tests, the fuzz targets |
+| 6 | The observation domain is exactly the 50 keys (a..z, 0..9, the ten no-shift symbols, the four arrows), press+release, nothing more | `cargo kani` (the filter-laws family proves it over all 2^32 keycodes), the unit tests, the fuzz targets, and `python3 scripts/proof/audit_keys.py` — the written table against the kernel predicate, the kernel header and the glyph face, static on every push (gate-keepers section 2) |
 | 7 | A key press becomes a real touch at the bubble's coordinates: tap, hold, and the multitouch law, byte for byte (zenictra-v3S) | the click battery — pr_click.py reads zenictra-virtual-touchscreen's evdev node (ABS_MT_SLOT + tracking id + position + BTN_TOUCH 1 -> 0; quiet while held; two bubbles hold together, each lift its own) and pins the aim-jump retirement (the pointer's node stays at zero events during bubble presses) |
 | 8 | The player costs almost nothing | the resource contract session (.github/workflows/resource-contract.yml — idle CPU, sustained/burst CPU, RSS, self-exit; the RRC-VERDICT line and the JSON report artifact) |
 | 9 | The binary links no X11/xcb and embeds the tap object | the supermassive static battery (soname probe, byte probes — run with the self-test lane) |
@@ -93,6 +93,22 @@ being edited out of the record.
   platform carries (GitHub's included); the committed bytes are the
   contract, and the three lanes in `gate-keepers` section 10 verify
   those, not any host's rendering of them.
+- **Chord binds and keys outside the 50-key domain** — `ctrl+1`,
+  `ctrl+shift+c`, the F-keys, space and every shifted spelling are
+  refused by design (the owner's simplicity law): the ring record
+  carries a key code and a value, never a modifier state.
+  `python3 scripts/proof/audit_keys.py --config ~/.config/zenictra/zenictra.toml`
+  names every out-of-domain and double bind in a config.
+- **A smooth run inside a target** — Waydroid, Steam through its
+  runtime and every other container are set up from their OWN
+  settings; zenictra owns the wire alone (the touch bytes the click
+  battery reads back). By the owner's own word (night-cybercryo-1)
+  no 99%-smooth promise is made, and no instrument claims it.
+- **The target's own shortcuts** — the tap is passive, so a bubble
+  key the focused app also uses fires both (the owner's YouTube
+  `f` to `v` rebind, reported at night-cybercryo-1). A dated
+  owner's record, not a re-runnable instrument, and stated as
+  exactly that.
 - **crates.io / releases** — the lanes exist and are dormant until
   the owner cuts the first tag (the no-bump law).
 

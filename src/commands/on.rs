@@ -175,18 +175,18 @@ pub fn run(verbose: bool) -> i32 {
     // stays true for the whole run; everything transient (warnings,
     // errors) keeps the "zenictra:" prefix on stderr.
     //
-    // night-cybergym-12, the two-modes law (the owner's ask: "pisahkan
-    // fungsi 'zenictra on' non debug clean mode vs 'zenictra on
-    // -v/--verbose' fully depth debug"): the identity header stands in
+    // night-cybergym-12, the two-modes law (the owner's ask: "separate
+    // the 'zenictra on' clean non-debug mode from 'zenictra on
+    // -v/--verbose' full depth debug"): the identity header stands in
     // both; the DEPTH facts (build, kernel, Wayland, the live setting
     // ledger) answer only `-v`. Bare `on` says the scene, the bubbles,
     // the opening, and the gate — nothing else.
     println!("zenictra, A realtime setup.");
     println!("Copyright (c) 2026 rezky_nightky (oxyzenQ)");
     println!("{:-<42}", "");
-    // night-cybergym-10, the owner's ask: "verbosenya bisa dibuat
-    // lebih detail contoh ada id commit, time, wayland, ebpf, etc
-    // pokoknya mirip sama cosmostrix" — the banner leads with the
+    // night-cybergym-10, the owner's ask: "the verbose output could
+    // be more detailed — the commit id, time, wayland, ebpf, etc,
+    // basically like cosmostrix" — the banner leads with the
     // run's identity facts, one line each: the build (the package's
     // version, the commit it was cut from, the build's own UTC
     // stamp — all compile-time truth the info lane already carried
@@ -471,6 +471,9 @@ pub fn run(verbose: bool) -> i32 {
         );
     }
 
-    println!("\nzenictra: player stopped ({reason}) — gate off");
+    // night-cybercryo-1: the player's writer owns the letter line —
+    // its close lands the newline, the stop line starts at column 0.
+    crate::commands::player::close_letter_line();
+    println!("zenictra: player stopped ({reason}) — gate off");
     0
 }

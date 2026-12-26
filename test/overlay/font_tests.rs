@@ -143,146 +143,239 @@ fn the_glyphs_are_pairwise_distinct() {
     }
 }
 
-// ── night-cybergym-4, the oxyzenQ-systems title face ─────────────
-// The KRYPTON glyphs — the brand face the banner's first line
-// wears.
+// ── the oQs face — oxyzenQ-systems oQs, the whole overlay's table ─
 
 #[test]
-fn the_znq_face_is_the_crystal_cut_of_the_classic() {
-    // The generation law (night-cybergym-4): every KRYPTON glyph
-    // is the classic glyph MINUS cut pixels, never plus — the face
-    // is a SUBSET of the classic ink, so the two tables can never
-    // drift apart in shape, only in their corners. The cut letters
-    // carry at least one cut; the round letters keep their curves.
-    let cut_letters = [
-        'a', 'b', 'd', 'e', 'f', 'g', 'h', 'i', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 't', 'u', 'x',
-        'y', 'z',
-    ];
-    let uncut_letters = ['c', 'j', 'o', 's', 'v', 'w'];
+fn the_oqs_face_is_the_crystal_cut_of_the_classic() {
+    // The generation law: every oQs glyph is the classic glyph
+    // MINUS cut pixels, never plus — the face is a SUBSET of the
+    // classic ink, so the two tables can never drift apart in shape,
+    // only in their corners. Four letters carry a chamfer (the
+    // legibility law of night-cybercryo-1: a cut lands only where it
+    // costs no stroke a pixel — c's mouth, the m and n shoulders,
+    // z's bars); every other letter rides the classic glyph as it
+    // is.
+    let cut_letters = ['c', 'm', 'n', 'z'];
     for c in 'a'..='z' {
         let classic = glyph(c).expect("the classic glyph");
-        let krypton = znq_glyph(c).expect("the title glyph");
+        let oqs = oqs_glyph(c).expect("the face's glyph");
         for row in 0..7 {
             assert_eq!(
-                krypton[row] & classic[row],
-                krypton[row],
+                oqs[row] & classic[row],
+                oqs[row],
                 "the {c} cut stays inside the classic ink (row {row})"
             );
         }
         if cut_letters.contains(&c) {
-            assert_ne!(
-                krypton, classic,
-                "the cut letter {c} carries its crystal cut"
-            );
-        }
-        if uncut_letters.contains(&c) {
-            assert_eq!(
-                krypton, classic,
-                "the round letter {c} keeps its classic curve"
-            );
+            assert_ne!(oqs, classic, "the cut letter {c} carries its chamfer");
+        } else {
+            assert_eq!(oqs, classic, "the letter {c} keeps the classic line");
         }
     }
-    // The brand word wears the face: its letters are a mix of cut
-    // and classic glyphs, the crystals reading at a glance.
+    // The brand word wears the face: "zenictra" carries the cut z.
     for c in "zenictra".chars() {
-        assert!(znq_glyph(c).is_some(), "the brand word covers {c}");
+        assert!(oqs_glyph(c).is_some(), "the brand word covers {c}");
+    }
+    assert_ne!(oqs_glyph('z'), glyph('z'), "the brand word's z is cut");
+}
+
+#[test]
+fn the_oqs_letters_stand_on_their_line() {
+    // The legibility law (night-cybercryo-1): the first face's cut
+    // took the ascender crowns and the baseline feet off thirteen
+    // letters (b d f h i k l m n p q r x stood a row short) and the
+    // letters floated — the owner's "hard to read". The rebuilt face
+    // pins the classic line: an ascender letter inks row 0 and row
+    // 6, an x-height letter inks row 2 and row 6, a descender
+    // letter still reaches row 6.
+    for c in "bdfhkl".chars() {
+        let g = oqs_glyph(c).expect("the face's glyph");
+        assert_ne!(g[0], 0, "the ascender {c} crowns at row 0");
+        assert_ne!(g[6], 0, "the ascender {c} stands on the baseline");
+    }
+    for c in "acemnorsuvwxz".chars() {
+        let g = oqs_glyph(c).expect("the face's glyph");
+        assert_eq!(g[0], 0, "the x-height {c} owns no crown");
+        assert_eq!(g[1], 0, "the x-height {c} owns no ascender");
+        assert_ne!(g[2], 0, "the x-height {c} tops out at row 2");
+        assert_ne!(g[6], 0, "the x-height {c} stands on the baseline");
+    }
+    for c in "gpqy".chars() {
+        let g = oqs_glyph(c).expect("the face's glyph");
+        assert_ne!(g[6], 0, "the descender {c} reaches the last row");
     }
 }
 
 #[test]
-fn the_znq_face_answers_letters_and_falls_back_for_the_round_estate() {
-    // The face law (night-cybergym-8, the znQ face — the whole
-    // overlay's table): the lowercase letters ride the ZNQ table,
+fn the_stems_whole_the_first_face_broke() {
+    // night-cybercryo-1, the audit's three broken letters of the
+    // first face: e carried a lone corner pixel at its top right
+    // (the crossbar's chamfer cut the pixel the corner hangs on),
+    // f's stem top was gone, u's right foot stood off. The rebuilt
+    // face pins the stroke pixels themselves.
+    let e = oqs_glyph('e').expect("the e");
+    assert_eq!(
+        e[4], 0b11111,
+        "the e's crossbar reaches its top-right corner"
+    );
+    let f = oqs_glyph('f').expect("the f");
+    assert_ne!(f[1] & 0b01000, 0, "the f's stem rises into its hook");
+    assert_ne!(f[6], 0, "the f's stem stands on the baseline");
+    let u = oqs_glyph('u').expect("the u");
+    assert_eq!(
+        u[5] & 0b00011,
+        0b00011,
+        "the u's right stem reaches its bowl"
+    );
+    for c in ['h', 'n', 'r', 'i', 'x', 'm'] {
+        let g = oqs_glyph(c).expect("the face's glyph");
+        assert_ne!(g[6], 0, "the {c} stands on the baseline");
+    }
+}
+
+#[test]
+fn the_painted_g_stands_apart_from_the_nine() {
+    // The owner's pair (night-cybercryo-1): `9` and `g` read as one
+    // glyph at label scale. The classic g took the wide under-swing
+    // at night-cybergym-6 — but the overlay paints oqs_glyph, and
+    // the first face's g kept the old 9-like tail. The painted g now
+    // IS the repaired classic g: a bottom bar at least 3 px wide
+    // against the 9's thin tail, and the two shapes at least 4 px
+    // apart even when one is shifted a row against the other (a
+    // label shows one glyph: the eye compares shapes, not
+    // baselines).
+    let g = oqs_glyph('g').expect("the g");
+    let nine = oqs_glyph('9').expect("the 9");
+    assert_eq!(
+        g,
+        glyph('g').expect("the classic g"),
+        "the painted g is the repaired g"
+    );
+    assert!(g[6].count_ones() >= 3, "the g's under-swing sweeps wide");
+    assert!(
+        nine[6].count_ones() <= 2,
+        "the 9's bottom stays the thin tail"
+    );
+    let rows = |g: [u8; 7]| g;
+    let d = |a: [u8; 7], b: [u8; 7]| (0..7).map(|r| (a[r] ^ b[r]).count_ones()).sum::<u32>();
+    let up = (0..6)
+        .map(|r| (rows(g)[r + 1] ^ nine[r]).count_ones())
+        .sum::<u32>();
+    let down = (0..6)
+        .map(|r| (g[r] ^ nine[r + 1]).count_ones())
+        .sum::<u32>();
+    let least = d(g, nine).min(up).min(down);
+    assert!(least >= 4, "the g and the 9 are {least} px apart, 4 wanted");
+}
+
+#[test]
+fn the_one_stands_on_its_base() {
+    // The first face's 1 wore a tapered base — no foot — and read as
+    // l and i at label scale (three pixels apart). The rebuilt figure
+    // keeps the base whole and chamfers the flag's free end instead:
+    // a subset of the classic ink, apart from l and i by 4 px.
+    let one = oqs_glyph('1').expect("the 1");
+    let classic = glyph('1').expect("the classic 1");
+    for row in 0..7 {
+        assert_eq!(
+            one[row] & classic[row],
+            one[row],
+            "the 1 stays inside the classic ink"
+        );
+    }
+    assert_eq!(one[6], 0b01110, "the 1 stands on its base");
+    assert_ne!(one, classic, "the 1 carries its chamfer (the flag)");
+    let l = oqs_glyph('l').expect("the l");
+    let i = oqs_glyph('i').expect("the i");
+    let d = |a: [u8; 7], b: [u8; 7]| (0..7).map(|r| (a[r] ^ b[r]).count_ones()).sum::<u32>();
+    assert!(d(one, l) >= 4, "the 1 and the l are {} px apart", d(one, l));
+    assert!(d(one, i) >= 3, "the 1 and the i are {} px apart", d(one, i));
+}
+
+#[test]
+fn the_oqs_face_answers_letters_and_falls_back_for_the_round_estate() {
+    // The face law (night-cybergym-8, the oQs face — the whole
+    // overlay's table): the lowercase letters ride the OQS table,
     // and the FIGURES wear their own cuts — the chamfered digits
     // (1, 2, 3, 4, 5, 7 — a five-wide bar chamfered at both ends,
-    // the 1's tapered base) and the chamfered marks (#, +, -, =, _).
-    // The round estate keeps the CLASSIC shapes (crystal cuts land
+    // the 1's flag) and the chamfered marks (#, +, -, =, _). The
+    // round estate keeps the CLASSIC shapes (crystal cuts land
     // where crystal cuts read): the round digits (0, 6, 8, 9), the
     // uncut marks, the punctuation, the uppercase the [Q] console
     // engraves.
-    for c in [
-        'a', 'b', 'd', 'e', 'f', 'g', 'h', 'i', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 't', 'u', 'x',
-        'y', 'z',
-    ] {
+    for c in ['c', 'm', 'n', 'z'] {
         assert_ne!(
-            znq_glyph(c),
+            oqs_glyph(c),
             glyph(c),
-            "the cut letter {c} rides the znQ face"
-        );
-    }
-    for c in ['c', 'j', 'o', 's', 'v', 'w'] {
-        assert_eq!(
-            znq_glyph(c),
-            glyph(c),
-            "the round letter {c} falls back to the classic table"
+            "the cut letter {c} rides the oQs face"
         );
     }
     for c in ['1', '2', '3', '4', '5', '7'] {
         assert_ne!(
-            znq_glyph(c),
+            oqs_glyph(c),
             glyph(c),
-            "the chamfered digit {c} rides the znQ face"
+            "the chamfered digit {c} rides the oQs face"
         );
     }
     for c in ['0', '6', '8', '9'] {
         assert_eq!(
-            znq_glyph(c),
+            oqs_glyph(c),
             glyph(c),
             "the round digit {c} falls back to the classic table"
         );
     }
     for c in ['#', '+', '-', '=', '_'] {
         assert_ne!(
-            znq_glyph(c),
+            oqs_glyph(c),
             glyph(c),
-            "the bar figure {c} rides the chamfered znQ face"
+            "the bar figure {c} rides the chamfered oQs face"
         );
     }
     for c in [',', '.', '(', ')', '[', ']', ':', '/', '\\', ';', '\''] {
         assert_eq!(
-            znq_glyph(c),
+            oqs_glyph(c),
             glyph(c),
             "the mark {c} rides the classic table"
         );
     }
     assert_eq!(
-        znq_glyph('A'),
+        oqs_glyph('A'),
         glyph('A'),
         "the uppercase rides the classic table"
     );
 }
 
 #[test]
-fn every_znq_figure_is_the_crystal_cut_of_the_classic() {
+fn every_oqs_figure_is_the_crystal_cut_of_the_classic() {
     // The figures carry the letters' own generation law (night-
-    // cybergym-8): every znQ figure is the classic glyph MINUS cut
+    // cybergym-8): every oQs figure is the classic glyph MINUS cut
     // pixels, never plus — a subset of the classic ink, so the
     // face's digits and marks can never drift apart in shape from
     // the table every other surface still reads.
     for c in ['1', '2', '3', '4', '5', '7', '#', '+', '-', '=', '_'] {
         let classic = glyph(c).expect("the classic figure");
-        let znq = znq_glyph(c).expect("the znQ figure");
+        let oqs = oqs_glyph(c).expect("the oQs figure");
         for row in 0..7 {
             assert_eq!(
-                znq[row] & classic[row],
-                znq[row],
+                oqs[row] & classic[row],
+                oqs[row],
                 "the {c} cut stays inside the classic ink (row {row})"
             );
         }
-        assert_ne!(znq, classic, "the figure {c} carries its cut");
+        assert_ne!(oqs, classic, "the figure {c} carries its cut");
         assert!(
-            znq.iter().any(|row| *row != 0),
+            oqs.iter().any(|row| *row != 0),
             "the figure {c} keeps its ink"
         );
     }
 }
 
 #[test]
-fn every_znq_glyph_is_non_empty_and_in_domain() {
+fn every_oqs_glyph_is_non_empty_and_in_domain() {
     // The table's own health: every glyph non-empty, every row in
     // the 5-bit domain — the same law the classic table rides.
     for c in 'a'..='z' {
-        let g = znq_glyph(c).expect("the title glyph");
+        let g = oqs_glyph(c).expect("the face's glyph");
         assert!(g.iter().any(|row| *row != 0), "the {c} glyph carries ink");
         for row in &g {
             assert!(*row <= 0b11111, "the {c} glyph stays in the 5-bit domain");
@@ -290,7 +383,7 @@ fn every_znq_glyph_is_non_empty_and_in_domain() {
     }
 }
 
-// ── night-cybergym-6, KRYPTON DEEP — the two glyph repairs the
+// ── night-cybergym-6, oQs DEEP — the two glyph repairs the
 // audit's vision model misreads priced ──────────────────────────
 
 #[test]

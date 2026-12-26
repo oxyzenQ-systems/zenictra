@@ -219,6 +219,20 @@ else
     section_fail 2 "a proof battery carries statements Python can never reach — see the findings above"
 fi
 
+# The key-domain audit (night-cybercryo-1): the 50-key law read
+# from the source — the userspace table against the kernel
+# predicate (parity), the kernel's own header (every keycode is
+# the one linux/input-event-codes.h names), and the overlay's face
+# (every key paints). The domain is the product's documented limit
+# (no chords, no space, no F-keys); this pins that the code, the
+# header and the face still say the same thing. Static: no seat, no
+# root — it runs on every seat.
+if python3 scripts/proof/audit_keys.py > /dev/null; then
+    :
+else
+    section_fail 2 "the key domain drifted — the key table, the kernel filter, the kernel header or the face disagree; see the findings above"
+fi
+
 # The proof pointer's codec (night-masterclass-2): the edit battery's
 # pointer speaks the Wayland wire format by hand against the virtual
 # pointer protocol, and a wrong word would surface only on a CI

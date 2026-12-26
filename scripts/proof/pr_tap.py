@@ -302,11 +302,13 @@ def plant_settings(config_dir: str, bubble_config: str, style: str = "circle") -
     SHA-256 over every byte above the seal line, the exact lane the
     product verifies on every read. No legacy fixture, no migration:
     the first load IS the unified lane. The fixtures' pixel rows
-    were calibrated on the CIRCLE silhouette, so the battery pins
-    its style explicitly the way it pins bubble coordinates - the
-    shape engine's default (hexagon) stays the product's law,
-    proven by the unit pins; the battery's fixture chooses the
-    shape its own pixels were calibrated against."""
+    were calibrated on one silhouette apiece, so every battery
+    pins its style explicitly the way it pins bubble coordinates —
+    the product's default shape (the oQs since night-cybercryo-1,
+    the hexagon before) stays the product's law, proven by the unit
+    pins; a fixture chooses the shape its own pixels were calibrated
+    against. The default argument keeps the CIRCLE the tap battery's
+    rows were measured on."""
     import hashlib
     planted = os.path.join(config_dir, "zenictra")
     os.makedirs(planted, exist_ok=True)

@@ -46,10 +46,10 @@ fn the_corner_stays_transparent_and_the_center_is_fill() {
 
 #[test]
 fn the_console_wears_the_active_style() {
-    // night-compact-1, the owner's ask: "button set-master
-    // stylenya harusnya mengikuti apa yang user lakukan misal
-    // ganti ke style hexagon/cyber ya harus ikut realtime change
-    // jangan stale" — the console paints with the SAME shape SDF a
+    // night-compact-1, the owner's ask: "the set-master button's
+    // style must follow what the user does — say the style changes
+    // to hexagon or cyber, it must follow in realtime, never
+    // stale" — the console paints with the SAME shape SDF a
     // bubble paints with, so the silhouette follows the live
     // theme: distinct styles, distinct console fills (the stale
     // circle this console hardcoded before is gone).
@@ -74,7 +74,7 @@ fn the_console_wears_the_active_style() {
     };
     let circle = paint_count(AdcStyle::Circle);
     let hexagon = paint_count(AdcStyle::Hexagon);
-    let cut = paint_count(AdcStyle::Cut);
+    let cut = paint_count(AdcStyle::OQs);
     assert_ne!(circle, hexagon, "a hexagon theme repaints the console");
     assert_ne!(hexagon, cut, "the cyber silhouette is its own shape");
     assert!(
@@ -120,7 +120,7 @@ fn the_gradient_walks_start_to_end() {
     );
     let grey_drift = |p: u32| red(p).abs_diff(green(p)) + blue(p).abs_diff(green(p));
     // The gradient walks toward the deep slate (night-cybergym-6,
-    // KRYPTON DEEP): the bottom fill pixel's channel spread
+    // oQs DEEP): the bottom fill pixel's channel spread
     // collapses (the fill zone ends at the ring, so t never quite
     // reaches 1.0 — the drift there is a fraction of the top's
     // violet spread).
@@ -493,7 +493,7 @@ fn the_seven_styles_paint_distinct_silhouettes() {
         // The whole-letter law: the letter's own cell, at the
         // shape's own scale, is exactly the ink that lands — a
         // silhouette that clips its glyph paints fewer.
-        let glyph = crate::overlay::font::znq_glyph('a').expect("the letter");
+        let glyph = crate::overlay::font::oqs_glyph('a').expect("the letter");
         let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
         let scale = i64::from(glyph_scale_for(shape, size));
         let expected = cells * scale * scale;
@@ -525,7 +525,7 @@ fn the_seven_styles_paint_distinct_silhouettes() {
 #[test]
 fn the_whole_letter_rides_every_shape_across_the_size_band() {
     // night-cybergym-6, the whole-letter law across the size band —
-    // and KRYPTON DEEP, the owner's pick, retired the box-band
+    // and oQs DEEP, the owner's pick, retired the box-band
     // margin: the inscribed-cell law is EVERY shape's law now, so
     // the band runs to the ceiling (96 px, where the retired law
     // let a couple of the letter's outermost sub-rows clip on the
@@ -574,7 +574,7 @@ fn the_whole_letter_rides_every_shape_across_the_size_band() {
                 .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
                 .count();
             counts.push(painted);
-            let glyph = crate::overlay::font::znq_glyph('a').expect("the letter");
+            let glyph = crate::overlay::font::oqs_glyph('a').expect("the letter");
             let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
             let scale = i64::from(glyph_scale_for(shape, size));
             let expected = cells * scale * scale;
@@ -599,7 +599,7 @@ fn the_whole_letter_rides_every_shape_across_the_size_band() {
 
 #[test]
 fn the_corner_inkers_ride_whole_on_every_shape() {
-    // night-cybergym-6, KRYPTON DEEP — the inscribed-cell law's own
+    // night-cybergym-6, oQs DEEP — the inscribed-cell law's own
     // worst case: b, d, p, q ink the cell's very corners (the
     // ascender crowns, the descender feet), the glyphs the retired
     // box-band law clipped on the cut's deep top-left plane at the
@@ -645,7 +645,7 @@ fn the_corner_inkers_ride_whole_on_every_shape() {
                     .flat_map(|py| (bx..bx + size).map(move |px| (py, px)))
                     .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
                     .count();
-                let glyph = crate::overlay::font::znq_glyph(c).expect("the corner-inker");
+                let glyph = crate::overlay::font::oqs_glyph(c).expect("the corner-inker");
                 let cells: i64 = glyph.iter().map(|row| i64::from(row.count_ones())).sum();
                 let scale = i64::from(glyph_scale_for(shape, size));
                 let expected = cells * scale * scale;
@@ -662,7 +662,7 @@ fn the_corner_inkers_ride_whole_on_every_shape() {
 
 #[test]
 fn the_x_height_letter_rides_the_half_row_lift() {
-    // night-cybergym-6, KRYPTON DEEP — the optical centering: a
+    // night-cybergym-6, oQs DEEP — the optical centering: a
     // lone x-height letter's glyph box lifts exactly half a row
     // (rows 0-1 blank, the table's own x-height signature), so the
     // ink mass sits centered in the round bubble. Everything else
@@ -697,7 +697,7 @@ fn the_x_height_letter_rides_the_half_row_lift() {
             .0;
         let scale = glyph_scale_for(crate::settings::AdcStyle::Circle, size);
         let gy0 = (size - 7 * scale) / 2;
-        let glyph = crate::overlay::font::znq_glyph(c).expect("the glyph");
+        let glyph = crate::overlay::font::oqs_glyph(c).expect("the glyph");
         let first_row = glyph.iter().position(|row| *row != 0).expect("inked") as i32;
         let expected_top = by + gy0 + first_row * scale - i32::from(expect_lift) * (scale / 2);
         assert_eq!(
@@ -924,15 +924,15 @@ fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
 #[cfg(not(miri))]
 #[test]
 fn the_grey_rim_is_permanent_under_any_color() {
-    // night-cybergym-3, the owner's law, verbatim: "border always
-    // permanen pakai color grey — kalo user ganti theme/custom
-    // color ngak ngaruh, by design disengaja". The rim paints from
-    // a CONSTANT, not the style: a scene whose whole gradient is a
+    // night-cybergym-3, the owner's law, verbatim: "the border is
+    // always permanent, grey — if the user changes the theme or a
+    // custom color it has no effect, deliberate by design". The rim
+    // paints from a CONSTANT, not the style: a scene whose whole
     // hot red still frames the window in the same grey.
     let (mut pixels, w, h) = canvas();
     let mut s = style();
-    // A custom color far from grey: the owner's own test lane ("gue
-    // set custom color red/blue/grey").
+    // A custom color far from grey: the owner's own test lane ("I
+    // set a custom color, red/blue/grey").
     s.gradient_start = Rgb {
         r: 0xff,
         g: 0x10,
@@ -979,9 +979,9 @@ fn the_grey_rim_is_permanent_under_any_color() {
 #[cfg(not(miri))]
 #[test]
 fn the_grip_paints_solid_grey_never_a_translucent_wash() {
-    // night-cybergym-4, the owner's report: "di headernya '--------'
-    // backgroundnya grey tapi transparent jadi ngak enak dilihat
-    // ngak solid" — the grip used to ride 0.7 alpha, a translucent
+    // night-cybergym-4, the owner's report: "in the header the
+    // '--------' background is grey but transparent, it looks bad,
+    // not solid" — the grip used to ride 0.7 alpha, a translucent
     // grey wash over the panel. The solid law: the handle paints
     // the FULL-opacity grey, solid. night-cybergym-5: the dashes
     // word retired — the strip's face is a Q glyph at each corner
@@ -1013,9 +1013,9 @@ fn the_grip_paints_solid_grey_never_a_translucent_wash() {
 #[cfg(not(miri))]
 #[test]
 fn the_dim_law_paints_a_dead_button_as_solid_black() {
-    // night-cybergym-3, the owner's law: "button yang kalo ngak ada
-    // datanya ngak bisa diclick ... stylenya harusnya dimmed black
-    // jangan transparent backgroundnya susah dilihat". A cell that
+    // night-cybergym-3, the owner's law: "a button with no data
+    // that cannot be clicked ... its style must be dimmed black,
+    // not transparent — the background is hard to see". A cell that
     // does not apply paints a SOLID BLACK box at a dimmed alpha —
     // a dead button reads as a button, never as a hole in the
     // panel. The del-session cell dims exactly when no session is
@@ -1221,8 +1221,8 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
     // The GAP band (the viewport's floor to the footer's top),
     // night-cybergym-9's revised law: the band carries EXACTLY the
     // viewport's floor line — the smooth 4 px bar the owner asked
-    // for ("dan bawahnya juga diatas button close itu karena disana
-    // batas gap terakhirnya") — and pure SCRIM everywhere else, at
+    // for ("and below it, above the close button, because the last
+    // gap boundary is there") — and pure SCRIM everywhere else, at
     // either scroll (the line is frame chrome, it never moves with
     // the content; the retired law called the whole band empty).
     let scrim = premultiplied(BLACK, s.opacity);
@@ -1322,9 +1322,9 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
 fn the_banner_brand_line_wears_the_krypton_title_face() {
     // night-cybergym-4, the oxyzenQ-systems brand face: the
     // banner's FIRST line — "zenictra, A realtime setup." — paints
-    // in the KRYPTON glyphs (the crystal cut), one scale above the
+    // in the oQs glyphs (the crystal cut), one scale above the
     // body text. The pin: the brand word's first glyph 'z' wears
-    // the KRYPTON top bar (chamfered at both ends — the first
+    // the oQs top bar (chamfered at both ends — the first
     // pixel-column of the bar is NOT ink, where the classic glyph
     // would ink it) while the bar's center still inks — the cut,
     // not an empty row.
@@ -1344,7 +1344,7 @@ fn the_banner_brand_line_wears_the_krypton_title_face() {
     let (lx, ly, _lw, _lh) = rect;
     // The title rides scale pill_scale + 1 = 3: gy0 = (26 - 21)/2,
     // glyph row 2 (the z's top bar) spans ly + 2 + 6 .. ly + 2 + 9.
-    // The classic z's row 2 is 0b11111; the KRYPTON cut chamfers
+    // The classic z's row 2 is 0b11111; the oQs cut chamfers
     // both ends (0b01110) — the first column is the proof.
     let ink = premultiplied(LETTER_INK, s.opacity * 0.85);
     let bar_y = ly + 2 + 7; // the mid row of the top bar's band
@@ -1381,15 +1381,14 @@ fn the_banner_brand_line_wears_the_krypton_title_face() {
 #[cfg(not(miri))]
 #[test]
 fn the_scroll_indicator_rides_the_right_border() {
-    // The owner's ask, verbatim: "untuk indicator agar ini bisa
-    // discroll harusnya kasih line di posisi border kanan bro ya
-    // bentuknya sama kayak garis di bawah center itu yang bisa di
-    // scroll ke bawah" — the thumb at the right border, and since
-    // night-cybergym-9 SMOOTH: "dots indicator scroll di border
-    // right itu jangan pakai dots bro pakai yang stylenya sama
-    // seperti di border bottom yang untuk resize height bro" — the
-    // height-resize handle's own rounded craft stood upright, one
-    // continuous bar, never the dotted segments the eye misread.
+    // The owner's ask, verbatim: "put a line at the right border
+    // for the indicator so this can be scrolled, shaped like the
+    // line at the bottom center that can be scrolled down" — the
+    // thumb at the right border, and since night-cybergym-9 SMOOTH:
+    // "no dots for the scroll dots indicator on the right border —
+    // use the same style as the bottom border's height-resize line"
+    // — the height-resize handle's own rounded craft stood upright,
+    // one continuous bar, never the dotted segments the eye misread.
     // The thumb: the viewport's own share of the content, at the
     // scroll's own place — its ink sits LOWER at the ceiling than
     // at scroll zero, and NOTHING paints while the content fits (a
@@ -1530,9 +1529,9 @@ fn the_refused_field_blinks_its_own_color() {
 }
 
 #[test]
-#[ignore = "the local visual preview lane — renders the znQ estate to /tmp for the eye"]
-fn znq_visual_preview() {
-    // night-cybergym-8's local check: the znQ face across the whole
+#[ignore = "the local visual preview lane — renders the oQs estate to /tmp for the eye"]
+fn oqs_visual_preview() {
+    // night-cybergym-8's local check: the oQs face across the whole
     // estate (the bubbles' cut letters, the window's two-tier
     // hierarchy, the strip) rendered to one PPM for the eye.
     let (w, h) = (1280, 800);
@@ -1559,7 +1558,7 @@ fn znq_visual_preview() {
         out.push(((px >> 8) & 0xFF) as u8);
         out.push((px & 0xFF) as u8);
     }
-    let path = "/tmp/znq_preview.ppm";
+    let path = "/tmp/oqs_preview.ppm";
     let mut ppm = format!("P6\n{w} {h}\n255\n").into_bytes();
     ppm.extend_from_slice(&out);
     std::fs::write(path, ppm).expect("the preview writes");
@@ -1654,7 +1653,7 @@ fn the_birth_dot_grows_from_a_point_and_the_blink_breathes_thrice() {
 
 #[test]
 fn the_birth_collapse_is_a_fade_not_a_burst() {
-    // "meledaknya bukan hancur tapi collapse fade": the dot's
+    // "the burst is a collapse fade, not a destruction": the dot's
     // radius implodes to nothing, its alpha fades to nothing, and
     // the ONLY thing that grows is the shock ring — the expansion
     // the collapse sends out.
@@ -2040,8 +2039,8 @@ fn the_touch_lane_adopts_the_first_finger_and_keeps_it() {
 #[test]
 fn the_cursor_lane_records_the_serial_and_degrades_honestly() {
     // The owner's ask: a click on a zenictra bubble must wear the
-    // FINGER cursor ("cursornya harus berubah kayak bentuk jari
-    // finger clicking"), whatever the OS theme — Wayland only. The
+    // FINGER cursor ("the cursor should change to the shape
+    // of a finger clicking"), whatever the OS theme — Wayland only. The
     // law, pure: the enter's own serial is the set_shape argument
     // (a stale serial is silently ignored by the protocol, so the
     // book is written BEFORE the request rides), and the shape
@@ -2138,7 +2137,7 @@ fn the_brand_word_paints_the_lone_q_in_the_brand_purple_and_the_rest_white() {
 
 #[test]
 fn the_brand_word_caps_at_112_px_and_fits_a_narrow_output() {
-    // The owner's figure: "size fontnya besar bro bisa sampai 112px".
+    // The owner's figure: "the font size is large, up to 112 px".
     // A wide canvas rides the cap (a 7-row glyph at scale 16); a
     // narrow output scales down so the whole word always fits.
     let cells = (BRAND_WORD.chars().count() as i32 * 6 - 1).max(1);
@@ -2187,7 +2186,7 @@ fn the_press_motions_stay_in_their_lanes() {
         // their visible band — the counter-phase law holds (the two
         // radii sum to one constant: one swells exactly as the other
         // retracts).
-        let shimmer = MotionPaint::resolve(AdcMotion::HaloShimmer, ms);
+        let shimmer = MotionPaint::resolve(AdcMotion::OQs, ms);
         assert_eq!(shimmer.lift, 0, "the shimmer never moves the ink");
         let (r1, a1) = shimmer.halo.expect("the shimmer carries its outer ring");
         let (r2, a2) = shimmer.halo2.expect("the shimmer carries its inner ring");
@@ -2243,7 +2242,7 @@ fn the_press_motions_stay_in_their_lanes() {
 
 #[test]
 fn a_pressed_bubble_lifts_its_ink_and_the_release_lands_home() {
-    // The owner's ask: "naik turun kalo ditekan" — the pressed
+    // The owner's ask: "rise and fall when pressed" — the pressed
     // bubble's ink rides UP on the motion while the home box and
     // every other bubble stay put; the release lands home on the
     // next frame.
@@ -2312,8 +2311,8 @@ fn a_pressed_bubble_lifts_its_ink_and_the_release_lands_home() {
 #[test]
 fn the_two_cybergym_14_motions_paint_genuinely_distinct_canvases() {
     // night-cybergym-16, the anti-gimmick proof the owner asked for
-    // ("verify complete ... proof/buktikan 100% works real biar tidak
-    // gimmick"): the night-cybergym-14 variants shipped as LEDGER
+    // ("verify complete ... prove 100% it works for real, so it is
+    // not a gimmick"): the night-cybergym-14 variants shipped as LEDGER
     // truths with invisible pixels — the shimmer promised TWO rings
     // but the struct carried one slot, the liquid promised a pool
     // that never painted. The pin renders the SAME pressed bubble at
@@ -2393,7 +2392,7 @@ fn the_shimmer_paints_two_rings_and_the_liquid_paints_a_real_pool() {
         *px = 0;
     }
     let mut shimmer_chrome = chrome(console_home(w, s.size));
-    shimmer_chrome.motion = AdcMotion::HaloShimmer;
+    shimmer_chrome.motion = AdcMotion::OQs;
     shimmer_chrome.motion_ms = 550; // the mid-breath: both rings stand
     render_scene(
         &mut shimmer_px,

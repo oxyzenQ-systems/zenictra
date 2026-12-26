@@ -66,7 +66,7 @@ from pr_inject import (  # noqa: E402
 from pr_png import diff_region, read_png  # noqa: E402
 from pr_pointer import SeatPointer, SeatPointerError  # noqa: E402
 from pr_report import Ledger, Step  # noqa: E402
-from pr_tap import _run, _run_as_user, safe_workdir  # noqa: E402
+from pr_tap import _run, _run_as_user, plant_settings, safe_workdir  # noqa: E402
 
 # The socket name sway is ASKED to bind (libwayland's
 # wl_display_add_socket_auto honors $WAYLAND_DISPLAY for the server
@@ -347,12 +347,13 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
         shots = os.path.join(workdir, "shots")
         os.mkdir(runtime_dir)
         os.mkdir(shots)
-        os.makedirs(os.path.join(config_dir, "zenictra"))
-        with open(os.path.join(config_dir, "zenictra", "zenictra.toml"), "w") as fh:
-            fh.write(PROOF_CONFIG)
-        # night-masterzen-4: the product now refuses a group/world-
-        # writable config — the battery obeys its own law.
-        os.chmod(os.path.join(config_dir, "zenictra", "zenictra.toml"), 0o600)
+        # night-cybercryo-1: the sealed plant, its shape pinned to
+        # the HEXAGON this battery's click rows were calibrated
+        # against — the product's default moved to the oQs with the
+        # rebrand. The plant writes 0600 (night-masterzen-4: the
+        # product refuses a group/world-writable config — the battery
+        # obeys its own law).
+        plant_settings(config_dir, PROOF_CONFIG, style="hexagon")
         subprocess.run(
             ["chown", "-R", handover_user, workdir], check=True, timeout=15
         )

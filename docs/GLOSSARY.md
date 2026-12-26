@@ -173,7 +173,7 @@ drifts between docs is a bug.
 ## The user side
 
 - **the player** — the `on` verb's foreground process: the gate is
-  open, the bubble renders observed letters, Ctrl+C or `off` ends it.
+  open, the bubble renders observed keys, Ctrl+C or `off` ends it.
 - **the bubble** — the layer-shell overlay: a software-rendered
   memfd circle with the embedded 5x7 glyphs (a letter, or an arrow
   since night-masterzen-1); in play mode only the outer RING BAND
@@ -278,12 +278,19 @@ drifts between docs is a bug.
   a touch lands where it lives, so no walk exists.
 - **the gate** — the control map's enabled bit; `on` opens it,
   `off` closes it (idempotent).
-- **the observation domain** — the A-Z presses and releases, and
-  nothing else: three evdev letter rows (16..=25, 30..=38, 44..=50),
-  enforced in the kernel (letters only since
-  night-masterclass-5 — F1 left the domain when the edit mode left
-  the keyboard; the terminal verb that later carried the mode
-  retired with its bell, night-masterzen-1).
+- **the one writer** — the player's single terminal door
+  (night-cybercryo-1): `say!` (a notice), `fail!` (an error),
+  `mark!` (a battery marker, verbatim), each closing the open
+  letter line first, so no line glues onto typed letters or starts
+  mid-column.
+- **the observation domain** — the 50-key presses and releases,
+  and nothing else: three evdev letter rows (16..=25, 30..=38,
+  44..=50), the digit and symbol keys (2..=13, 26/27, 39/40, 43,
+  51..=53) and the four arrows (103/105/106/108), enforced in the
+  kernel. Letters only from night-masterclass-5 (F1 left the
+  domain when the edit mode left the keyboard) until the real
+  arrows needed observing — widened to the 50 at night-cybergym-3,
+  by the owner's simplicity law: no chords, no space, no F-keys.
 
 ## The estate
 

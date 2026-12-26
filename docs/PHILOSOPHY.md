@@ -29,7 +29,8 @@ refusal names its cause and its fix.
 
 ## 2. The kernel does the filtering
 
-The letters-only domain is enforced in the kernel, before the ring
+The 50-key domain (letters, digits, no-shift symbols, arrows —
+nothing else) is enforced in the kernel, before the ring
 buffer is woken. The tap is never woken for anything the player
 cannot display. This is not an optimization first and a privacy
 property second — it is both, and the order matters: the cheapest

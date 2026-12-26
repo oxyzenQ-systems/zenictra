@@ -51,19 +51,92 @@ the static battery's no-X11-soname probe.
 
 ### Does zenictra see my passwords?
 
-It observes key PRESSES AND RELEASES for A-Z — the letters only,
-since the edit mode moved to the terminal lane in
-night-masterclass-5 (F1 left the domain: the key goes back to the
-apps that own it, a browser's help first). The kernel-side filter
-drops everything else (digits, punctuation,
-autorepeat, F1) before the ring buffer is ever woken. The release
-half exists so a hold bubble knows when to lift the virtual button;
-the letters themselves are never stored anywhere. The only persistent
-runtime state is the config file
+It observes key PRESSES AND RELEASES over the 50-key domain —
+a..z, 0..9, the ten no-shift symbols `-=[]\;',./` and the four
+arrows, widened to exactly that at night-cybergym-3 — through a
+kernel-side filter; F1 left the domain when the edit mode moved to
+the terminal lane (night-masterclass-5: the key goes back to the
+apps that own it, a browser's help first). The filter drops
+everything else (space, enter, tab, backspace, the modifiers and
+every shifted `!` / `?` spelling, autorepeat, the F-keys) before
+the ring buffer is ever woken. Be exact about what that means: a
+password typed in lower-case letters and digits is inside the
+domain, so its key codes pass the filter like any bubble key.
+What zenictra does not have is a place to keep them — no keystroke
+buffer, no stats map, no log; an event is matched against the
+bubbles and dropped, the release half exists so a hold bubble
+knows when to lift the virtual button, and the modifier state is
+never observed (upper and lower case are one code). The only
+persistent runtime state is the config file
 (`~/.config/zenictra/zenictra.toml`): pixel coordinates, colors,
 and modes — never key text. Verified by: the filter unit tests, the
 Kani filter-laws family (the domain proven over all 2^32 keycodes),
 and the zero-storage-shape audit records.
+
+### Which keys can a bubble take — and why no `ctrl+1`?
+
+A bubble key is one of exactly 50: `a`-`z`, `0`-`9`, the ten
+no-shift symbols `-=[]\;',./` and the four arrow keys. That is the
+owner's deliberate simplicity law (night-cybergym-3 widened the
+domain to exactly this and no further): zenictra is not an
+emulator's gamepad, so there are no chords — no `ctrl+1`, no
+`ctrl+shift+c`, no `alt`-something. The wire carries a key code
+and a press/release value, never a modifier state; a bound key
+therefore still fires while you hold ctrl or shift. Outside the
+domain, refused by the kernel filter itself: F1–F12, space,
+enter, tab, backspace, the modifiers, caps and every shifted
+spelling (`!`, `?`, an upper-case `A`) — and the key positions
+are the US layout's. Space is a special honesty case: the owner's
+list names it, the code does not take it (KEY_SPACE 57 is outside
+all three filter rows), and this answer keeps the two apart. Audit
+it yourself, no root needed:
+
+```bash
+python3 scripts/proof/audit_keys.py
+python3 scripts/proof/audit_keys.py --config ~/.config/zenictra/zenictra.toml
+```
+
+The first prints the 50-row table (each key against the kernel
+filter, the kernel's own input-event-codes header and the glyph
+face) and the refusal list; the second checks every `key = "…"`
+bind in a config for domain, double binds and glyph, and names
+keys that common apps own as shortcuts. Either exits 1 with the
+findings named; gate-keepers step 2 runs the table on every push.
+
+### Will zenictra run my Waydroid or Steam game smoothly?
+
+It does not promise that — no 99%-smooth claim is made, by the
+owner's own word. A Waydroid container, a Steam game through its
+runtime or any other target has to be set up from that target's
+OWN settings — Waydroid's, Steam's — to run at its best, and none
+of that setup lives in zenictra. What zenictra owns is the wire: a
+key press becomes a real multitouch at the bubble's center (the
+click battery reads the bytes back on every push). The target
+turning that touch into a game action is the target's behavior —
+recorded as the owner's dated run, not as a re-runnable
+instrument ([docs/CREDIBILITY.md](CREDIBILITY.md)).
+
+### Why did a bubble key do something else in my browser?
+
+The tap is passive: the letter is never consumed, so a bubble
+bound to a key the focused app also uses fires both — zenictra's
+click and the app's own shortcut. The owner's case: watching
+YouTube, a bubble bound to `f` for "next video"; the browser's
+`f` shortcut answered as well, and the rebind to `v` — free in
+the browser — clicked next. Before a session, check the target's
+keys and rebind a colliding bubble; the keys audit names the
+common shortcut keys against your config
+(`scripts/proof/audit_keys.py --config …`).
+
+### Why did the player's lines zig-zag in my terminal?
+
+Before night-cybercryo-1 the letter-line close lived on the
+session, and a banner written from a path that never called it
+glued onto the typed letters or started mid-column. Now every
+line the player writes — notice, error, battery marker — goes
+through ONE writer that closes the open letter line first:
+lines start at column 0 in a small or a large terminal, and the
+edit help is compact.
 
 ### Where do the touches come from?
 
@@ -500,7 +573,8 @@ witness.
 
 You do not have to trust anyone: the Dragon Guard fleet runs the
 REAL binary against a REAL kernel on every push — the proof battery
-(attach/on/letters/pixels/burst), the resource contract session, the
+(attach/on/letters/pixels/burst), the static key-domain audit,
+the resource contract session, the
 supermassive whole-chaos lane, the KVM kernel matrix (6.6/6.8/head
 and 6.12-rt full batteries, 5.4/5.15/6.1 refusal witnesses), and
 the arm64
@@ -524,6 +598,8 @@ sudo python3 scripts/resource-contract/resource-contract.sh session \
 The rootless self-tests run anywhere:
 
 ```bash
+python3 scripts/proof/audit_keys.py
+python3 scripts/proof/audit_keys.py --config ~/.config/zenictra/zenictra.toml
 python3 scripts/resource-contract/resource_contract_selftest.py
 ./scripts/supermassive/supermassive-test.sh --self-test \
     --binary target/release/zenictra

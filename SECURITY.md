@@ -20,9 +20,11 @@ they are security decisions, not conveniences:
   injector's own virtual pointer (`/dev/uinput`, named
   `zenictra-virtual-pointer`): a device the project creates, never
   a captured one.
-- **Letters only, no text storage.** The in-kernel filter admits
-  `EV_KEY` presses and releases of the letters A-Z — the observation
-  domain (F1 left it with the terminal edit lane, night-masterclass-5).
+- **The 50-key domain only, no text storage.** The in-kernel filter
+  admits `EV_KEY` presses and releases of exactly the 50-key domain
+  — a..z, 0..9, the ten no-shift symbols and the four arrows
+  (widened at night-cybergym-3; F1 left it with the terminal edit
+  lane, night-masterclass-5).
   There is
   no keystroke buffer, no stats map, no persistence of anything
   observed. The bubble config file (M2, under

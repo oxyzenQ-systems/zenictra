@@ -98,7 +98,7 @@ fn the_round_trip_carries_the_hash() {
     // line must verify (a parse that did not verify would have
     // refused, not returned).
     let settings = Settings {
-        style: AdcStyle::Cut,
+        style: AdcStyle::OQs,
         size_px: 32,
         opacity: 0.5,
         engine: AdcEngine::LowLatency,
@@ -118,7 +118,7 @@ fn the_round_trip_carries_the_hash() {
             // night-cybergym-11: the advanced look lanes ride the
             // round trip with the layout.
             theme: Some(crate::settings::AdcTheme::Mariana),
-            style: Some(crate::settings::AdcStyle::Cut),
+            style: Some(crate::settings::AdcStyle::OQs),
             engine: Some(AdcEngine::LowLatency),
             opening: Some(crate::settings::AdcOpening::BlackholeBirth),
             motion: Some(crate::settings::AdcMotion::Comet),
@@ -242,13 +242,17 @@ fn rehash(text: &str) -> String {
 #[test]
 fn the_vocabulary_refuses_unknown_words_with_the_line() {
     let base = Settings::default().to_toml();
-    let bad_style = rehash(&base.replace("style = \"hexagon\"", "style = \"triangle\""));
+    let bad_style = rehash(&base.replace("style = \"oQs\"", "style = \"triangle\""));
+    assert!(
+        bad_style != base,
+        "the fixture replaced the default style spelling"
+    );
     match Settings::parse(&bad_style, Path::new("/tmp/zen.toml")) {
         Err(SettingsError::Parse { line, detail }) => {
             assert!(line > 0, "the refusal names its line");
             assert!(
-                detail.contains("hexagon"),
-                "the fix names the five: {detail}"
+                detail.contains("oQs") && detail.contains("hexagon"),
+                "the fix names the seven, the default first: {detail}"
             );
         }
         other => panic!("an unknown style must refuse: {other:?}"),
@@ -384,7 +388,11 @@ fn the_first_run_seeds_from_the_legacy_config() {
     let planted = Settings::load_unified(&path, &config).expect("the first run plants");
     assert_eq!(planted.size_px, 32);
     assert_eq!(planted.opacity, 0.5);
-    assert_eq!(planted.style, AdcStyle::Hexagon, "the new default shape");
+    assert_eq!(
+        planted.style,
+        AdcStyle::OQs,
+        "the default shape since the rebrand"
+    );
     // The un-seeded fields ride the oxyzenQ-77ADC defaults.
     assert_eq!(planted.engine, AdcEngine::Adaptive);
     // The plant wrote a verified file: reloading returns the same.
@@ -415,7 +423,7 @@ fn the_fresh_plant_refuses_a_healthy_file_and_fixes_a_broken_one() {
     let planted = Settings::load_unified(&path, &config).expect("the plant");
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(planted.opacity, config.global.opacity);
-    assert_eq!(planted.style, AdcStyle::Hexagon);
+    assert_eq!(planted.style, AdcStyle::OQs);
     assert_eq!(planted.engine, AdcEngine::Adaptive);
     // (plant_fresh's own healthy-refuses verdict is exercised through
     // the settings root; the load_at seam above pins the file law.)
@@ -427,7 +435,7 @@ fn the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_look() {
     // presets, each a gradient PAIR — every pair distinct (a theme
     // that repeats another is a row that lies), and the DEFAULT
     // byte-identical to the shipped constants (the pair itself is
-    // night-cybergym-6's KRYPTON DEEP spec, the owner's dark-end
+    // night-cybergym-6's oQs DEEP spec, the owner's dark-end
     // pick — the shipped end moved with the law; the identity law
     // did not: the default theme IS the constants a fresh install
     // paints).
@@ -482,7 +490,7 @@ fn white_ink_contrast(c: crate::config::Rgb) -> f64 {
 
 #[test]
 fn the_dark_end_theme_law_holds() {
-    // night-cybergym-6, KRYPTON DEEP (the owner's pick): every
+    // night-cybergym-6, oQs DEEP (the owner's pick): every
     // gradient pair ends at TRUE DARK — never lighter than 25% HSL
     // lightness — and the white letter ink over that end rides at
     // least the WCAG AA body-text bar (4.5:1). The audit's measured
@@ -508,7 +516,7 @@ fn the_dark_end_theme_law_holds() {
 
 #[test]
 fn the_spaceship_steel_reads_not_the_mariana_trench() {
-    // night-cybergym-6, KRYPTON DEEP — the confusion pair resolved:
+    // night-cybergym-6, oQs DEEP — the confusion pair resolved:
     // both themes used to walk dark-blue-to-black, one at-a-glance
     // read. The steel start now clears mariana's trench navy by at
     // least 25 lightness points — a gap the eye cannot fold (the
@@ -552,7 +560,7 @@ fn the_migration_lands_the_old_values_and_retires_the_old_file() {
     let dir = std::env::temp_dir().join(format!("adc-migrate-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let legacy_settings = Settings {
-        style: AdcStyle::Cut,
+        style: AdcStyle::OQs,
         size_px: 32,
         opacity: 0.5,
         engine: AdcEngine::Balance,
@@ -710,8 +718,8 @@ fn the_config_parser_skips_the_settings_sections_and_vice_versa() {
 
 #[test]
 fn the_seal_names_its_algorithm_in_its_own_key() {
-    // night-cybergym-4, the owner's law: "di confignya harus
-    // explicit sebut hash-sha256 = jangan cuma hash = doang" — a
+    // night-cybergym-4, the owner's law: "in the config it must
+    // say hash-sha256 = explicitly, not just a bare hash =" — a
     // digest names its algorithm. Every seal the product writes
     // carries the explicit key, never the bare `hash` spelling, and
     // the digest is exactly 64 hex chars (a sha256, not a sha512).
@@ -782,59 +790,74 @@ fn a_legacy_sha512_seal_loads_then_reseals_as_sha256() {
 #[test]
 fn the_opening_parses_both_doors_and_refuses_the_unknown() {
     // night-cybergym-13, the owner's verdict: the four ambient modes
-    // are retired and the opening is a closed set of TWO — the brand
+    // are retired and the opening is a closed set of TWO — the oQs
     // flash plus the heritage birth. The file spellings parse back;
     // an unknown word refuses with the fix naming both (never a
     // silent default).
     use crate::settings::AdcOpening;
     for (text, want) in [
-        ("o-flash", AdcOpening::OFlash),
+        ("oQs", AdcOpening::OQs),
         ("blackhole-birth", AdcOpening::BlackholeBirth),
     ] {
         assert_eq!(AdcOpening::parse(text).expect("the two parse"), want);
         assert_eq!(want.as_str(), text, "the spelling round-trips");
     }
-    // night-cybergym-16, the migration law: the owner's own rename
-    // (brand-flash -> o-flash at night-cybergym-14) must never brick
-    // a config that still spells the retired word — the owner's live
-    // session refused line 59 and needed `rm ~/.config/zenictra/*`
-    // to start again. The retired spelling loads as the o-flash; the
-    // next save writes the current spelling clean.
-    assert_eq!(
-        AdcOpening::parse("brand-flash").expect("the retired spelling tolerates"),
-        AdcOpening::OFlash,
-        "brand-flash is the o-flash's pre-rename spelling"
-    );
+    // night-cybercryo-1, the rebrand's own migration law: the two
+    // retired spellings (`o-flash`, the name before the rebrand, and
+    // `brand-flash`, its name before night-cybergym-14) must never
+    // brick a sealed config — night-cybergym-16 learned that the hard
+    // way (the owner's live session refused line 59 and needed
+    // `rm ~/.config/zenictra/*` to start again). Both load as the oQs
+    // opening; the next save writes the current spelling clean.
+    for retired in ["o-flash", "brand-flash"] {
+        assert_eq!(
+            AdcOpening::parse(retired).expect("the retired spelling tolerates"),
+            AdcOpening::OQs,
+            "{retired} is the oQs opening's retired spelling"
+        );
+    }
     let refusal = AdcOpening::parse("big-bang").expect_err("the unknown refuses");
-    for word in ["o-flash", "blackhole-birth"] {
+    for word in ["oQs", "blackhole-birth"] {
         assert!(refusal.contains(word), "the fix names {word}: {refusal}");
     }
+    assert!(
+        !refusal.contains("o-flash"),
+        "the fix names the current spellings only: {refusal}"
+    );
 }
 
 #[test]
 fn the_motion_parses_all_six_and_refuses_the_unknown() {
     // night-cybergym-13 / -14 / -16: the bubble animation is a closed
-    // set of six — halo-shimmer the default. The file spellings parse
-    // back; an unknown word refuses with the fix naming all six.
+    // set of six — the oQs breath the default (the `halo-shimmer`
+    // name until night-cybercryo-1). The file spellings parse back; an
+    // unknown word refuses with the fix naming all six. The retired
+    // `halo-shimmer` spelling loads as the same motion (the rebrand's
+    // migration law: a sealed file never bricks).
     use crate::settings::AdcMotion;
     for (text, want) in [
+        ("oQs", AdcMotion::OQs),
         ("aurora-lift", AdcMotion::AuroraLift),
         ("ripple", AdcMotion::Ripple),
         ("pulse", AdcMotion::Pulse),
         ("comet", AdcMotion::Comet),
-        ("halo-shimmer", AdcMotion::HaloShimmer),
         ("liquid-sink", AdcMotion::LiquidSink),
     ] {
         assert_eq!(AdcMotion::parse(text).expect("the six parse"), want);
         assert_eq!(want.as_str(), text, "the spelling round-trips");
     }
+    assert_eq!(
+        AdcMotion::parse("halo-shimmer").expect("the retired spelling tolerates"),
+        AdcMotion::OQs,
+        "halo-shimmer is the oQs motion's retired spelling"
+    );
     let refusal = AdcMotion::parse("bounce").expect_err("the unknown refuses");
     for word in [
+        "oQs",
         "aurora-lift",
         "ripple",
         "pulse",
         "comet",
-        "halo-shimmer",
         "liquid-sink",
     ] {
         assert!(refusal.contains(word), "the fix names {word}: {refusal}");
@@ -842,25 +865,26 @@ fn the_motion_parses_all_six_and_refuses_the_unknown() {
 }
 
 #[test]
-fn the_default_opening_is_the_brand_flash() {
-    // night-cybergym-13, the owner's new law: the masterclass brand
-    // flash is the default opening. night-cybergym-16, the owner's
-    // law made explicit ("by default zenictra pakai animation yang
-    // paling luxury scarcity"): the bubble animation defaults to the
-    // MOST LUXURY one — the halo shimmer, whose second ring the same
-    // night made real. A legacy file without the keys loads the
-    // defaults, and the writer carries them into the file.
+fn the_default_opening_and_motion_are_the_oqs() {
+    // night-cybergym-13, the owner's law: the brand flash is the
+    // default opening. night-cybergym-16, the owner's law made
+    // explicit ("by default zenictra uses the most luxurious,
+    // scarcest animation"): the bubble animation defaults to the
+    // MOST LUXURY one — the double-ring halo breath, whose second
+    // ring the same night made real. Both wear the estate's own name
+    // since night-cybercryo-1 (the owner's rebrand). A legacy body
+    // without the keys loads the defaults, and the writer carries
+    // them into the file.
     use crate::settings::{AdcMotion, AdcOpening};
     let defaults = Settings::default();
-    assert_eq!(defaults.opening, AdcOpening::OFlash);
-    assert_eq!(defaults.motion, AdcMotion::HaloShimmer);
-    // A legacy body (no opening/motion keys) seals and loads at the
-    // defaults.
+    assert_eq!(defaults.opening, AdcOpening::OQs);
+    assert_eq!(defaults.motion, AdcMotion::OQs);
+    // A sealed body (no opening/motion keys) loads at the defaults.
     let sealed = unified_toml(&Config::default_config(), &Settings::default());
     let (body, _) = sealed.rsplit_once("hash-sha256 = ").expect("the seal line");
     let legacy_body = body
-        .replace("opening = \"o-flash\"\n", "")
-        .replace("motion = \"halo-shimmer\"\n", "");
+        .replace("opening = \"oQs\"\n", "")
+        .replace("motion = \"oQs\"\n", "");
     assert!(
         !legacy_body.contains("opening"),
         "the fixture carries no opening key"
@@ -871,15 +895,16 @@ fn the_default_opening_is_the_brand_flash() {
         hex32(&sha256(legacy_body.as_bytes()))
     );
     let parsed = Settings::parse(&text, Path::new("/tmp/zen.toml")).expect("the legacy body loads");
-    assert_eq!(parsed.opening, AdcOpening::OFlash);
-    assert_eq!(parsed.motion, AdcMotion::HaloShimmer);
-    // The writer names both lanes in the sealed body.
+    assert_eq!(parsed.opening, AdcOpening::OQs);
+    assert_eq!(parsed.motion, AdcMotion::OQs);
+    // The writer names both lanes in the sealed body, in the current
+    // spellings.
     assert!(
-        sealed.contains("opening = \"o-flash\"\n"),
+        sealed.contains("opening = \"oQs\"\n"),
         "the writer carries the opening"
     );
     assert!(
-        sealed.contains("motion = \"halo-shimmer\"\n"),
+        sealed.contains("motion = \"oQs\"\n"),
         "the writer carries the motion"
     );
 }
@@ -949,7 +974,7 @@ fn a_legacy_session_loads_with_its_look_lanes_as_none() {
     grown.sessions[0].theme = Some(crate::settings::AdcTheme::Mariana);
     grown.sessions[0].style = Some(crate::settings::AdcStyle::Orion);
     grown.sessions[0].engine = Some(AdcEngine::Balance);
-    grown.sessions[0].opening = Some(crate::settings::AdcOpening::OFlash);
+    grown.sessions[0].opening = Some(crate::settings::AdcOpening::OQs);
     grown.sessions[0].motion = Some(crate::settings::AdcMotion::Ripple);
     let text = grown.to_toml();
     // The lanes ride the file in the session's own block (the
@@ -962,4 +987,66 @@ fn a_legacy_session_loads_with_its_look_lanes_as_none() {
     let back =
         Settings::parse(&text, Path::new("/tmp/zen.toml")).expect("the grown session round trips");
     assert_eq!(back.sessions[0], grown.sessions[0]);
+}
+
+#[test]
+fn the_rebrand_unifies_the_four_names_under_oqs() {
+    // night-cybercryo-1, the owner's rebrand: the style button
+    // (cut-corner-square, cyber-45-degre), the opening (o-flash),
+    // the motion (halo-shimmer) and the theme (neon-purple) all
+    // answer to one word — the estate's own name. Every retired
+    // spelling still loads as the same value (the migration law: a
+    // sealed file never bricks), the writer spells the current word,
+    // and the refusal lines name it first.
+    use crate::settings::{AdcMotion, AdcOpening, AdcStyle, AdcTheme};
+    for retired in ["cut", "cut-corner-square", "cyber-45-degre"] {
+        assert_eq!(
+            AdcStyle::parse(retired).expect("the retired style spelling tolerates"),
+            AdcStyle::OQs,
+            "{retired} is the oQs style's retired spelling"
+        );
+    }
+    assert_eq!(AdcStyle::parse("oQs"), Ok(AdcStyle::OQs));
+    assert_eq!(AdcTheme::parse("neon-purple"), Ok(AdcTheme::OQs));
+    assert_eq!(AdcTheme::parse("oQs"), Ok(AdcTheme::OQs));
+    for (text, want) in [
+        (AdcStyle::OQs.as_str(), "oQs"),
+        (AdcTheme::OQs.as_str(), "oQs"),
+        (AdcOpening::OQs.as_str(), "oQs"),
+        (AdcMotion::OQs.as_str(), "oQs"),
+    ] {
+        assert_eq!(text, want, "the writer spells the estate's name");
+    }
+    // The default is the oQs on all four lanes, and the file a fresh
+    // install writes spells each of them.
+    let defaults = Settings::default();
+    assert_eq!(
+        defaults.style,
+        AdcStyle::OQs,
+        "the oQs is the default shape"
+    );
+    assert_eq!(defaults.theme, AdcTheme::OQs);
+    assert_eq!(defaults.opening, AdcOpening::OQs);
+    assert_eq!(defaults.motion, AdcMotion::OQs);
+    assert_eq!(AdcStyle::default(), AdcStyle::OQs);
+    let toml = defaults.to_toml();
+    for lane in ["style", "theme", "opening", "motion"] {
+        assert!(
+            toml.contains(&format!("{lane} = \"oQs\"\n")),
+            "the file spells the {lane} in the estate's name: {toml}"
+        );
+    }
+    // The refusal lines name the default first, and never a retired
+    // spelling.
+    let style_fix = AdcStyle::parse("triangle").expect_err("the unknown refuses");
+    assert!(
+        style_fix.starts_with("`triangle` — a style is oQs | hexagon"),
+        "{style_fix}"
+    );
+    let theme_fix = AdcTheme::parse("magenta").expect_err("the unknown refuses");
+    assert!(theme_fix.contains("a theme is oQs |"), "{theme_fix}");
+    assert!(
+        !theme_fix.contains("neon-purple"),
+        "the fix never names a retired spelling: {theme_fix}"
+    );
 }

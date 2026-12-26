@@ -83,6 +83,8 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-cybercryo-1.md](audit-night-cybercryo-1.md) (2026-12-26) — the
+    oQs rebrand, the legible face, the compact output, the keys audit
   - [audit-night-enjoy.md](audit-night-enjoy.md) (2026-12-26) — the growth
     principle, on the front door
   - [audit-night-depth-cleanup.md](audit-night-depth-cleanup.md) (2026-12-26) — the

@@ -259,9 +259,9 @@ pub enum Commands {
     /// session and the `/dev/uinput` write grant (the udev uaccess
     /// rule — `zenictra setup` prints the recipe).
     ///
-    /// night-cybergym-12, the two-modes law (the owner's ask: "pisahkan
-    /// fungsi 'zenictra on' non debug clean mode vs 'zenictra on
-    /// -v/--verbose' fully depth debug"): bare `on` is the CLEAN lane —
+    /// night-cybergym-12, the two-modes law (the owner's ask: "separate
+    /// the 'zenictra on' clean non-debug mode from 'zenictra on
+    /// -v/--verbose' full depth debug"): bare `on` is the CLEAN lane —
     /// the brand, the scene, the gate, and nothing else — while `-v`
     /// opens the DEPTH lane: every build, kernel, Wayland, and live
     /// setting fact (the honest ledger the debugging depth needs).

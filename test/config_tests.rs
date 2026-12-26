@@ -832,8 +832,8 @@ fn the_path_security_law_holds() {
 
 #[test]
 fn the_shipped_example_parses_with_its_arrow_pad() {
-    // night-masterzen-4, the owner's ask ("gue bingung lagi cari
-    // bubble arrow key left,right,up,down"): the shipped example
+    // night-masterzen-4, the owner's ask ("I keep looking for the
+    // left, right, up, down arrow-key bubbles"): the shipped example
     // must parse AND carry the arrow pad visibly — four hold
     // bubbles, each holding its matching arrow key, plus the tap
     // pointer bubble. A broken example can never hide again.

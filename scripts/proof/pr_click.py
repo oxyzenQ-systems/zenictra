@@ -107,7 +107,7 @@ from pr_inject import (  # noqa: E402
     UinputKeyboard,
 )
 from pr_report import Ledger, Step  # noqa: E402
-from pr_tap import _run, _run_as_user, safe_workdir  # noqa: E402
+from pr_tap import _run, _run_as_user, plant_settings, safe_workdir  # noqa: E402
 from pr_window import (  # noqa: E402
     _env_user,
     _wait_display,
@@ -426,11 +426,12 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
         config_dir = os.path.join(workdir, "config")
         os.mkdir(runtime_dir)
         os.mkdir(config_dir)
-        os.makedirs(os.path.join(config_dir, "zenictra"))
-        config_path = os.path.join(config_dir, "zenictra", "zenictra.toml")
-        with open(config_path, "w") as fh:
-            fh.write(PROOF_CONFIG)
-        os.chmod(config_path, 0o600)
+        # night-cybercryo-1: the fixture rides the sealed plant, its
+        # shape pinned to the HEXAGON this battery's pixel rows were
+        # calibrated against — the product's own default moved to the
+        # oQs with the rebrand, and an unpinned file would re-shape
+        # every bubble under the battery's measured rows.
+        plant_settings(config_dir, PROOF_CONFIG, style="hexagon")
         subprocess.run(
             ["chown", "-R", handover_user, workdir], check=True, timeout=15
         )

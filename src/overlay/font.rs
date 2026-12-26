@@ -12,17 +12,33 @@
 //! bubbles print lowercase (the masterclass UX law: the config's
 //! keys are lowercase, the glyph is lowercase, nothing shouts).
 //!
-//! night-cybergym-8, the znQ face: the overlay's whole text estate
-//! (the bubbles, the set-master window, the entry strips, the
-//! console's [Q]) rides **oxyzenQ-systems znQ** — the local face
-//! that exists nowhere on the internet, cut for zenictra alone,
-//! inspired by Monaspace Krypton's crystal-cut terminals. The
-//! night-cybergym-4 KRYPTON title face (lowercase only, the banner's
-//! brand line) grew into the full znQ face: the same cut vocabulary
-//! — every 45° bar terminal chamfered, every ascender crown and
-//! stem foot cut — extended to the figures (the digits and the
-//! marks) the overlay paints, with the same generation law: every
-//! znQ glyph is the classic glyph MINUS cut pixels, never plus.
+//! night-cybergym-8, the oQs face: the overlay's whole text
+//! estate (the bubbles, the set-master window, the entry strips, the
+//! console's [Q]) rides **oxyzenQ-systems oQs** — the local face
+//! that exists nowhere on the internet, cut for zenictra alone
+//! (born at night-cybergym-8 under the working name oQs, named oQs
+//! at night-cybercryo-1 by the owner's rebrand), with the chamfered
+//! terminals of a crystal-cut face. The brand line's first face
+//! (lowercase only) grew into the full face: the same cut vocabulary
+//! extended to the figures (the digits and the marks) the overlay
+//! paints.
+//!
+//! # The legibility law (night-cybercryo-1)
+//!
+//! The owner read the first face as hard to read at small sizes —
+//! "8bit hard", the curved letters, and `9` against `g` as one
+//! glyph. The audit of the table agreed: the cut had removed
+//! ascender crowns (b d f h k l topped out one row low), baseline
+//! feet (h n r u x stood a row short), and in e f u p q whole
+//! stroke pixels, so letters floated, broke, and collided (b against
+//! h differed by two pixels, c against o by one). The rebuilt face
+//! keeps the classic LINE of every letter — the crown, the baseline,
+//! every stem — and lands a chamfer only where no stroke loses a
+//! pixel of its own: the shoulders of m and n, the ends of z's bars,
+//! the mouth of c. The generation law holds whole: every oQs glyph
+//! is the classic glyph MINUS cut pixels, never plus, and the tests
+//! pin the line (ascenders ink row 0, every letter inks the baseline
+//! row, no lone pixel) on top of the subset law.
 
 /// The glyph width of the embedded font, in pixels.
 pub const GLYPH_W: u32 = 5;
@@ -293,7 +309,7 @@ const GLYPHS: [[u8; 7]; 26] = [
     [
         0b11110, 0b10001, 0b10001, 0b11110, 0b10000, 0b10000, 0b10000,
     ],
-    // Q — night-cybergym-6, KRYPTON DEEP: the tail BREAKS the ring
+    // Q — night-cybergym-6, oQs DEEP: the tail BREAKS the ring
     // (the audit's vision model read the old 1-px hugging diagonal
     // as 0 at label scale). A 2-px stroke crosses a 2-px notch at
     // the bottom-right corner — the rim pixels the break removes
@@ -374,10 +390,12 @@ const LOWERCASE: [[u8; 7]; 26] = [
     [
         0b00110, 0b01001, 0b01000, 0b11100, 0b01000, 0b01000, 0b01000,
     ],
-    // g — night-cybergym-6, KRYPTON DEEP: the descender tail the
+    // g — night-cybergym-6, oQs DEEP: the descender tail the
     // audit's vision model read as 9's closed bottom retired; the
     // hook now sweeps the wide left under-swing the y's own bottom
-    // wears (the descender family's language).
+    // wears (the descender family's language). Since
+    // night-cybercryo-1 the painted face wears this very glyph (the
+    // first face kept the old 9-like tail).
     // g
     [
         0b00000, 0b01111, 0b10001, 0b10001, 0b01111, 0b00001, 0b11110,
@@ -460,65 +478,58 @@ const LOWERCASE: [[u8; 7]; 26] = [
     ],
 ];
 
-/// The 26 znQ title glyphs (night-cybergym-4's KRYPTON face,
-/// grown into night-cybergym-8's **oxyzenQ-systems znQ** — the
-/// owner's local face, Monaspace-Krypton-inspired, the whole
-/// overlay's text estate) — the classic letterforms with the
-/// crystal cut: every ASCENDER crown and BASELINE stem foot cut at
-/// 45 degrees (the angled terminal), every five-wide bar chamfered
-/// at both ends, every clean corner of a bowl or shoulder
-/// chamfered where a horizontal meets a vertical. The letterforms
-/// keep the classic topology — the stems, the bowls, the
-/// diagonals — so the face READS at a glance; only the corners
-/// and the terminals carry the cut, the cut-crystal signature.
-/// The x-height shoulders stay square (a letter that loses its
-/// shoulders stops being itself); the round letters (o, c, s, v,
-/// w) keep their curves — crystal cuts land where crystal cuts
-/// read.
+/// The 26 oQs letter glyphs — **oxyzenQ-systems oQs**, the
+/// owner's local face, the whole overlay's text estate. The rebuilt
+/// table (night-cybercryo-1, the legibility law the module doc
+/// carries): every letter keeps the classic line — the ascender's
+/// crown at row 0, the baseline foot at row 6, every stem whole —
+/// and only four letters wear a chamfer: c's mouth opens a pixel
+/// wider (it read as o at label scale, one pixel apart), m and n
+/// carry the chamfered shoulder, z keeps the first face's chamfered
+/// bars (the banner's brand line pins that cut). The rest ride the
+/// classic glyphs as they are: a cut that costs a stem, a crown or a
+/// foot is a cut that breaks the letter.
 ///
 /// The generation law (pinned by the font tests): every glyph is
 /// the classic glyph minus cut pixels, never plus — the face is a
 /// SUBSET of the classic ink, so the two tables can never drift
 /// apart in shape, only in their corners.
-const ZNQ: [[u8; 7]; 26] = [
+const OQS: [[u8; 7]; 26] = [
     // a
     [
-        0b00000, 0b00000, 0b01110, 0b00001, 0b01111, 0b10001, 0b01110,
+        0b00000, 0b00000, 0b01110, 0b00001, 0b01111, 0b10001, 0b01111,
     ],
     // b
     [
-        0b00000, 0b10000, 0b11100, 0b10010, 0b10010, 0b10010, 0b01100,
+        0b10000, 0b10000, 0b11100, 0b10010, 0b10010, 0b10010, 0b11100,
     ],
     // c
     [
-        0b00000, 0b00000, 0b01110, 0b10001, 0b10000, 0b10001, 0b01110,
+        0b00000, 0b00000, 0b01110, 0b10001, 0b10000, 0b10000, 0b01110,
     ],
     // d
     [
-        0b00000, 0b00001, 0b01111, 0b10001, 0b10001, 0b10001, 0b01110,
+        0b00001, 0b00001, 0b01111, 0b10001, 0b10001, 0b10001, 0b01111,
     ],
     // e
     [
-        0b00000, 0b00000, 0b01110, 0b10001, 0b11110, 0b10000, 0b01110,
+        0b00000, 0b00000, 0b01110, 0b10001, 0b11111, 0b10000, 0b01110,
     ],
     // f
     [
-        0b00110, 0b00001, 0b01000, 0b11100, 0b01000, 0b01000, 0b00000,
+        0b00110, 0b01001, 0b01000, 0b11100, 0b01000, 0b01000, 0b01000,
     ],
-    // g — the KRYPTON cut of the repaired tail: the four-wide hook
-    // chamfered at its far end (the baseline stem foot's own law),
-    // the bowl's top bar cut as it always was.
     // g
     [
-        0b00000, 0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b01110,
+        0b00000, 0b01111, 0b10001, 0b10001, 0b01111, 0b00001, 0b11110,
     ],
     // h
     [
-        0b00000, 0b10000, 0b11100, 0b10010, 0b10010, 0b10010, 0b00000,
+        0b10000, 0b10000, 0b11100, 0b10010, 0b10010, 0b10010, 0b10010,
     ],
     // i
     [
-        0b00100, 0b00000, 0b00100, 0b00100, 0b00100, 0b00100, 0b00000,
+        0b00100, 0b00000, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100,
     ],
     // j
     [
@@ -526,19 +537,19 @@ const ZNQ: [[u8; 7]; 26] = [
     ],
     // k
     [
-        0b00000, 0b10000, 0b10010, 0b10100, 0b11000, 0b10100, 0b00010,
+        0b10000, 0b10000, 0b10010, 0b10100, 0b11000, 0b10100, 0b10010,
     ],
     // l
     [
-        0b00000, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00000,
+        0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100,
     ],
     // m
     [
-        0b00000, 0b00000, 0b01110, 0b10101, 0b10101, 0b10101, 0b00000,
+        0b00000, 0b00000, 0b01110, 0b10101, 0b10101, 0b10101, 0b10101,
     ],
     // n
     [
-        0b00000, 0b00000, 0b01100, 0b10010, 0b10010, 0b10010, 0b00000,
+        0b00000, 0b00000, 0b01100, 0b10010, 0b10010, 0b10010, 0b10010,
     ],
     // o
     [
@@ -546,15 +557,15 @@ const ZNQ: [[u8; 7]; 26] = [
     ],
     // p
     [
-        0b00000, 0b01100, 0b10010, 0b10010, 0b11100, 0b10000, 0b00000,
+        0b00000, 0b11100, 0b10010, 0b10010, 0b11100, 0b10000, 0b10000,
     ],
     // q
     [
-        0b00000, 0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00000,
+        0b00000, 0b01111, 0b10001, 0b10001, 0b01111, 0b00001, 0b00001,
     ],
     // r
     [
-        0b00000, 0b00000, 0b10110, 0b11001, 0b10000, 0b10000, 0b00000,
+        0b00000, 0b00000, 0b10110, 0b11001, 0b10000, 0b10000, 0b10000,
     ],
     // s
     [
@@ -562,11 +573,11 @@ const ZNQ: [[u8; 7]; 26] = [
     ],
     // t
     [
-        0b00000, 0b01000, 0b11100, 0b01000, 0b01000, 0b01001, 0b00110,
+        0b01000, 0b01000, 0b11100, 0b01000, 0b01000, 0b01001, 0b00110,
     ],
     // u
     [
-        0b00000, 0b00000, 0b10010, 0b10010, 0b10010, 0b10000, 0b01100,
+        0b00000, 0b00000, 0b10010, 0b10010, 0b10010, 0b10011, 0b01101,
     ],
     // v
     [
@@ -578,11 +589,11 @@ const ZNQ: [[u8; 7]; 26] = [
     ],
     // x
     [
-        0b00000, 0b00000, 0b10010, 0b10010, 0b01100, 0b10010, 0b00000,
+        0b00000, 0b00000, 0b10010, 0b10010, 0b01100, 0b10010, 0b10010,
     ],
     // y
     [
-        0b00000, 0b00000, 0b10010, 0b10010, 0b01110, 0b00010, 0b11100,
+        0b00000, 0b10010, 0b10010, 0b10010, 0b01110, 0b00010, 0b11100,
     ],
     // z
     [
@@ -590,7 +601,7 @@ const ZNQ: [[u8; 7]; 26] = [
     ],
 ];
 
-/// The znQ face's FIGURES — the chamfered digits and marks (night-
+/// The oQs face's FIGURES — the chamfered digits and marks (night-
 /// cybergym-8, the oxyzenQ-systems face): the crystal cut extended
 /// from the letters to the figures the overlay paints. Pure,
 /// table-local, the same 5x7 law; every cut glyph stays a subset
@@ -598,19 +609,21 @@ const ZNQ: [[u8; 7]; 26] = [
 ///
 /// The figures' cut law — the same vocabulary the letters wear,
 /// applied where it reads on figures: every FIVE-WIDE BAR
-/// chamfered at both ends (the digits' crossbars and top bars,
-/// the hash's rails, the minus, the equals' pair, the underscore
-/// — exactly what the KRYPTON z's own bars carry), and the 1's
-/// three-wide base cut at both ends (the taper a chamfered bar
-/// wears at terminal scale). The round figures — 0, 6, 8, 9, the
-/// parens, the diagonals — keep their classic shapes (crystal
-/// cuts land where crystal cuts read).
-fn znq_figure(c: char) -> Option<[u8; 7]> {
+/// chamfered at both ends (the digits' crossbars and top bars, the
+/// hash's rails, the minus, the equals' pair, the underscore —
+/// exactly what the oQs z's own bars carry). The round figures —
+/// 0, 6, 8, 9, the parens, the diagonals — keep their classic
+/// shapes (crystal cuts land where crystal cuts read), and since
+/// night-cybercryo-1 so does the 1's base: a foot the digit needs
+/// to stand apart from l and i.
+fn oqs_figure(c: char) -> Option<[u8; 7]> {
     Some(match c {
-        // 1 — the three-wide base cut at both ends (the terminal
-        // taper; the flag and stem keep their shape).
+        // 1 — the base rides whole (night-cybercryo-1: the first
+        // face's tapered base took the foot off the one and it read
+        // as l and i at label scale, three pixels apart); the cut
+        // lands on the flag instead, its free end chamfered.
         '1' => [
-            0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100,
+            0b00100, 0b01000, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110,
         ],
         // 2 — the five-wide baseline bar chamfered at both ends.
         '2' => [
@@ -658,17 +671,17 @@ fn znq_figure(c: char) -> Option<[u8; 7]> {
     })
 }
 
-/// The znQ face's glyph, the whole overlay's table (night-
-/// cybergym-8): the ZNQ cut for the lowercase letters, the cut
+/// The oQs face's glyph, the whole overlay's table (night-
+/// cybergym-8): the OQS cut for the lowercase letters, the cut
 /// figures for the chamfered digits and marks, the classic glyphs
 /// for everything else — the digits, the marks, the punctuation,
 /// the uppercase — the shapes a brand face reshapes are the
 /// LETTERS and the FIGURES a cut reads on; nothing else moves.
 /// Pure, table-local, the same 5x7 law.
-pub fn znq_glyph(c: char) -> Option<[u8; 7]> {
+pub fn oqs_glyph(c: char) -> Option<[u8; 7]> {
     match c {
-        'a'..='z' => Some(ZNQ[c as usize - 'a' as usize]),
-        _ => znq_figure(c).or_else(|| glyph(c)),
+        'a'..='z' => Some(OQS[c as usize - 'a' as usize]),
+        _ => oqs_figure(c).or_else(|| glyph(c)),
     }
 }
 

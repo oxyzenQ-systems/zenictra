@@ -217,7 +217,7 @@ assets, and each use case below adapts one or more of them:
 - **Remote desktop / VDI** — input observability without device
   access, session-safe by construction.
 - **Security / observability tools** — kernel-side input event
-  observability (letters only, press and release — never text, by
+  observability (the 50-key domain only, press and release — never text kept, by
   the contract's no-storage law) for auditing, parental control, or
   compliance.
 - **Embedded devices** — the software-rendered overlay needs no

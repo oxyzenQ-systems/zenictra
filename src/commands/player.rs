@@ -69,6 +69,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write as _;
 use std::os::fd::{AsFd as _, AsRawFd as _, BorrowedFd};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use aya::maps::{Array, MapData, RingBuf};
 use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
@@ -80,6 +81,57 @@ use crate::keys;
 use crate::mtouch::MultiTouch;
 use crate::overlay::pass_through::{PRESS_SETTLE_MS, Step, schedule, wait_expired};
 use crate::overlay::scene::{BubbleError, PointerReplay, Scene};
+/// The terminal's ONE writer (night-cybercryo-1, the compact-output
+/// law — the owner's report: the verbose lines zig-zagged, glued onto
+/// typed letters and started mid-column in a small or a large
+/// terminal). Every line the player writes to the terminal goes
+/// through `say!` (a notice, stdout), `fail!` (an error, stderr) or
+/// `mark!` (a battery marker, stdout, verbatim). Each one closes the
+/// open letter line FIRST — the newline lands before the line, so a
+/// notice never glues onto the letters (`whoazenictra: …`) and
+/// always starts at column 0. The flag is a process-wide static: the
+/// error paths that have no `Session` in hand ride the same door,
+/// and a stderr line lands the same way as a stdout one.
+///
+/// night-cybergym-17 opened this law; its flag lived on the session,
+/// so a save banner written from a path that never called the close
+/// (the drop lanes, the remove lane) still glued. The close now
+/// belongs to the writer itself — there is no path that can forget it.
+static LETTER_LINE_OPEN: AtomicBool = AtomicBool::new(false);
+
+/// Close the open letter line: the newline first, the flag dropped —
+/// the next letter run opens its own fresh line.
+pub(crate) fn close_letter_line() {
+    if LETTER_LINE_OPEN.swap(false, Ordering::SeqCst) {
+        println!();
+    }
+}
+
+/// A notice on stdout — `zenictra: ` at column 0, one line.
+macro_rules! say {
+    ($($arg:tt)*) => {{
+        crate::commands::player::close_letter_line();
+        println!("zenictra: {}", format!($($arg)*));
+    }};
+}
+
+/// An error on stderr — `zenictra: ` at column 0, one line.
+macro_rules! fail {
+    ($($arg:tt)*) => {{
+        crate::commands::player::close_letter_line();
+        eprintln!("zenictra: {}", format!($($arg)*));
+    }};
+}
+
+/// A battery marker on stdout, verbatim (the `[set]` / `[play]`
+/// toggles, the drift code, the landing banner — the proof batteries
+/// and the supermassive witnesses wait on these bytes).
+macro_rules! mark {
+    ($($arg:tt)*) => {{
+        crate::commands::player::close_letter_line();
+        println!("{}", format!($($arg)*));
+    }};
+}
 
 /// True when `pid` names a live process (kill(pid, 0) — the
 /// permission-neutral liveness probe; EPERM means alive too).
@@ -247,7 +299,7 @@ pub fn run(
 ) -> ExitReason {
     // The foreground terminal guard (night-cybergym-14, the owner's
     // ask: the game keys must not dirty the terminal that runs the
-    // player — "hanya ctrl+c yang bisa input lainnya ngak bisa"):
+    // player — "only ctrl+c can be an input, nothing else can"):
     // a TTY stdin goes raw for the session (no echo, no line
     // discipline), the POLL LOOP drains the bytes (no thread —
     // the allowlist battery caught the first shape's clone/prctl
@@ -288,15 +340,14 @@ pub fn run(
         // prints against, and the verbose lane's own flag.
         last_settings,
         verbose,
-        letter_line: false,
         replay_wait: None,
     };
     let Some(pipe) = WakePipe::new() else {
         // A pipe(2) refusal is an exotic sandbox. The player still
         // runs — the poll gains a 100 ms cap and a verdict check on
         // every wake as the shutdown lane.
-        eprintln!(
-            "zenictra: the signal wake pipe is unavailable — Ctrl+C stops the \
+        fail!(
+            "the signal wake pipe is unavailable — Ctrl+C stops the \
              player within 100 ms"
         );
         // The guard's own Ctrl+C forward rides the wake pipe — no
@@ -401,17 +452,6 @@ struct Session<'a> {
     /// The verbose lane's flag (night-cybergym-12): the setting-change
     /// ledger answers only `zenictra on -v`; bare `on` stays clean.
     verbose: bool,
-    /// The letter line's open flag (night-cybergym-17, the owner's
-    /// messy-log report; the discipline re-cut in night-cafe): the
-    /// depth lane's letters write without a trailing newline, so a
-    /// banner that lands after them glues onto the same line
-    /// ("whoazenictra: the o-flash landed"). The flag says a letter
-    /// line stands open; the NEXT banner closes it first with the
-    /// newline that ends it. Every banner and every marker ends its
-    /// own line, so letters always start at column 0, space-separated.
-    /// Pure bookkeeping, one field, no locking — the player is the
-    /// only thread that ever prints.
-    letter_line: bool,
     /// The quiet lane's clock (night-cybergym-18): Some since the
     /// moment a closed replay gesture first found a bubble key held.
     /// A held key is a touch point down on the seat, and kwin
@@ -421,20 +461,6 @@ struct Session<'a> {
     /// `WAIT_MAX_MS` it is dropped (a click landing seconds late,
     /// where the pointer no longer is, is worse than no click).
     replay_wait: Option<std::time::Instant>,
-}
-
-/// Close the open letter line (night-cybergym-17): a banner that
-/// lands while the depth lane's letters occupy a line writes the
-/// newline FIRST, so the banner never glues onto the letters' line
-/// (the owner's "whoazenictra: the o-flash landed"). The flag drops
-/// with the close — the next letter run opens its own fresh line.
-fn close_letter_line(session: &mut Session<'_>) {
-    if session.letter_line {
-        use std::io::Write as _;
-        let _ = std::io::stdout().write_all(b"\n");
-        session.letter_line = false;
-        let _ = std::io::stdout().flush();
-    }
 }
 
 /// Read the control plane and hand back the exit verdict, if any.
@@ -498,7 +524,7 @@ fn resync_held_state(control: &mut Array<MapData, u32>, session: &mut Session<'_
     // The touch lane lifts atomically (the lift-all frame drops
     // every slot in one report) — the books follow.
     if let Err(e) = session.touch.lift_all() {
-        eprintln!("zenictra: the touch lift-all failed: {e}");
+        fail!("the touch lift-all failed: {e}");
     }
     for key in session
         .held
@@ -516,8 +542,8 @@ fn resync_held_state(control: &mut Array<MapData, u32>, session: &mut Session<'_
         let _ = arrow_release(control, session.injector, code);
         let _ = session.scene.set_pressed(key, false);
     }
-    eprintln!(
-        "zenictra: the tap overflowed ({lost} event(s) lost) — nothing held can be \
+    fail!(
+        "the tap overflowed ({lost} event(s) lost) — nothing held can be \
          trusted; every touch, the button, and every held arrow lifted (the anti-tornado resync)"
     );
 }
@@ -535,11 +561,11 @@ fn swap_region(session: &mut Session<'_>, empty: bool, lane: &str) {
         session.scene.end_pass_through()
     };
     if let Err(e) = swapped {
-        eprintln!("zenictra: the pass-through {lane} failed: {e}");
+        fail!("the pass-through {lane} failed: {e}");
         return;
     }
     if let Err(e) = session.scene.sync_region() {
-        eprintln!("zenictra: the pass-through {lane} sync failed: {e}");
+        fail!("the pass-through {lane} sync failed: {e}");
     }
 }
 
@@ -558,7 +584,7 @@ fn replay_press(session: &mut Session<'_>, aim: Option<(i32, i32)>) -> bool {
     match pressed {
         Ok(()) => true,
         Err(e) => {
-            eprintln!("zenictra: the pass-through press failed: {e}");
+            fail!("the pass-through press failed: {e}");
             false
         }
     }
@@ -578,7 +604,7 @@ fn play_schedule(session: &mut Session<'_>, steps: &[Step]) {
             // long drag seconds behind the physical gesture).
             Step::Motion(x, y) => {
                 if let Err(e) = session.injector.motion(x, y) {
-                    eprintln!("zenictra: the pass-through walk failed: {e}");
+                    fail!("the pass-through walk failed: {e}");
                 }
             }
             Step::Settle => crate::inject::pause_ns(PRESS_SETTLE_MS * 1_000_000),
@@ -595,8 +621,8 @@ fn play_schedule(session: &mut Session<'_>, steps: &[Step]) {
                     // A down with no up is the wedge itself: one
                     // retry, then the failure is named as it stands.
                     if let Err(second) = session.injector.release() {
-                        eprintln!(
-                            "zenictra: the pass-through release failed twice ({first}, then \
+                        fail!(
+                            "the pass-through release failed twice ({first}, then \
                              {second}) — the button may stand down on the virtual pointer"
                         );
                     }
@@ -628,8 +654,8 @@ fn drain_pointer_replays(session: &mut Session<'_>) {
         if wait_expired(waited_ms) {
             let dropped = session.scene.drop_pointer_replays();
             session.replay_wait = None;
-            eprintln!(
-                "zenictra: {dropped} replay event(s) dropped — a bubble key stayed held for \
+            fail!(
+                "{dropped} replay event(s) dropped — a bubble key stayed held for \
                  {waited_ms} ms and the lane never went quiet"
             );
         }
@@ -642,8 +668,8 @@ fn drain_pointer_replays(session: &mut Session<'_>) {
                 .iter()
                 .position(|step| matches!(step, PointerReplay::Release))
             else {
-                eprintln!(
-                    "zenictra: a replay gesture without a closing release was refused — nothing \
+                fail!(
+                    "a replay gesture without a closing release was refused — nothing \
                      rode the wire"
                 );
                 break;
@@ -658,8 +684,8 @@ fn drain_pointer_replays(session: &mut Session<'_>) {
             };
             match schedule(gesture, pointer_moved) {
                 Some(steps) => play_schedule(session, &steps),
-                None => eprintln!(
-                    "zenictra: a malformed replay gesture ({} event(s)) was refused — nothing \
+                None => fail!(
+                    "a malformed replay gesture ({} event(s)) was refused — nothing \
                      rode the wire",
                     gesture.len()
                 ),
@@ -668,12 +694,10 @@ fn drain_pointer_replays(session: &mut Session<'_>) {
     }
     let drops = session.scene.take_echo_drops();
     if drops > 0 && session.verbose {
-        close_letter_line(session);
-        println!(
-            "zenictra: the echo law dropped {drops} press(es) — the overlay's own synthetic \
+        say!(
+            "the echo law dropped {drops} press(es) — the overlay's own synthetic \
              press coming home"
         );
-        let _ = std::io::stdout().flush();
     }
 }
 
@@ -728,7 +752,7 @@ fn poll_loop(
                 }
                 // The setup-class errors cannot occur post-connect.
                 Err(e) => {
-                    eprintln!("zenictra: the scene errored: {e} — stopping the player");
+                    fail!("the scene errored: {e} — stopping the player");
                     return ExitReason::DisplayGone;
                 }
             }
@@ -751,9 +775,7 @@ fn poll_loop(
         // Fresh region: zero Wayland traffic, the compare alone.
         session.scene.resync_region();
         for notice in session.scene.take_edit_notices() {
-            close_letter_line(session);
-            println!("zenictra: {notice}");
-            let _ = std::io::stdout().flush();
+            say!("{notice}");
         }
         // The welcome's landing (night-cybergym-8): one line, once —
         // the banner the measuring batteries wait for (their windows
@@ -763,9 +785,7 @@ fn poll_loop(
         // ambient mode's own name, every one ending in "the world
         // stands" (the batteries' stable marker).
         if let Some(landing) = session.scene.take_birth_landed() {
-            close_letter_line(session);
-            println!("zenictra: {landing}");
-            let _ = std::io::stdout().flush();
+            say!("{landing}");
         }
 
         // The carry lane's output: every completed drop persists to
@@ -785,7 +805,7 @@ fn poll_loop(
         if session.scene.take_edit_toggle()
             && let Err(e) = toggle_edit(control, session)
         {
-            eprintln!("zenictra: the edit toggle errored: {e}");
+            fail!("the edit toggle errored: {e}");
             return ExitReason::DisplayGone;
         }
 
@@ -966,7 +986,7 @@ fn poll_loop(
                 }
             }
             Err(e) => {
-                eprintln!("zenictra: ring buffer poll error: {e} — retrying");
+                fail!("ring buffer poll error: {e} — retrying");
                 std::thread::sleep(std::time::Duration::from_millis(10));
             }
         }
@@ -1109,7 +1129,7 @@ fn arrow_code(inject: crate::config::BubbleInject) -> Option<u16> {
 fn arrow_echo_arm(control: &mut Array<MapData, u32>, code: u16) {
     let armed = u32::from(code);
     if let Err(e) = control.set(control::ECHO_SUPPRESS, &armed, 0) {
-        eprintln!("zenictra: arming the arrow echo slot failed: {e}");
+        fail!("arming the arrow echo slot failed: {e}");
     }
 }
 
@@ -1118,7 +1138,7 @@ fn arrow_echo_arm(control: &mut Array<MapData, u32>, code: u16) {
 fn arrow_echo_clear(control: &mut Array<MapData, u32>) {
     let zero: u32 = 0;
     if let Err(e) = control.set(control::ECHO_SUPPRESS, &zero, 0) {
-        eprintln!("zenictra: clearing the arrow echo slot failed: {e}");
+        fail!("clearing the arrow echo slot failed: {e}");
     }
 }
 
@@ -1181,28 +1201,20 @@ fn toggle_edit(
         // session stayed in edit mode, and the burst below it went
         // silent under the edit lane).
         match session.edit_scope {
-            crate::overlay::scene::EditScope::Float => println!(
-                "zenictra: set-master (positioning) — press a bubble to select it (green \
-                 ring), press the selected bubble and hold to drag it (release drops it — \
-                 the release ALWAYS settles, the carry never outlives the button), and \
-                 the set-master console is draggable chrome (click it for the options, \
-                 hold and move it to park it anywhere — the menu follows). The keyboard \
-                 is silent in this mode — keys never rebind here (the window's \
-                 edit-key rows own that power)"
+            // night-cybercryo-1, the compact law: the toggle's help
+            // is one short line, not a six-line wall at every toggle —
+            // the full walk of the mode lives in the docs.
+            crate::overlay::scene::EditScope::Float => say!(
+                "set-master (positioning): press a bubble to select it, press it \
+                 again and hold to drag — the keyboard is silent here, the window's \
+                 edit-key rows own the rebinds"
             ),
-            crate::overlay::scene::EditScope::Full => println!(
-                "zenictra: set-master — press a bubble to select it (green ring), press \
-                 the selected bubble and hold to drag it (release drops it — the release \
-                 ALWAYS settles, the carry never outlives the button), press a free key \
-                 to rebind the selected bubble, press an ARROW key to make it that \
-                 arrow's button (the icon and the function both real), press a free key \
-                 with nothing selected to add a bubble (up to 50 — a..z, 0..9, the \
-                 no-shift symbols, the arrows), and the set-master console is draggable \
-                 chrome (click it for the options, hold and move it to park it anywhere \
-                 — the menu follows)"
+            crate::overlay::scene::EditScope::Full => say!(
+                "set-master: press a bubble to select it, press it again and hold \
+                 to drag; a free key rebinds it, an arrow key makes it that arrow's \
+                 button, a free key with nothing selected adds a bubble"
             ),
         }
-        let _ = std::io::stdout().flush();
     }
     if session.edit_mode && !session.held.is_empty() {
         // No held touch may survive into the edit lane (the v3S
@@ -1212,7 +1224,7 @@ fn toggle_edit(
         // clean screen — a held finger would fight every carry and
         // every click.
         if let Err(e) = session.touch.lift_all() {
-            eprintln!("zenictra: the touch lift on entering edit failed: {e}");
+            fail!("the touch lift on entering edit failed: {e}");
         }
         session.held.clear();
     }
@@ -1221,7 +1233,7 @@ fn toggle_edit(
         // the character forever while the owner edits bubbles.
         for (key, code) in session.held_arrows.clone() {
             if let Err(e) = arrow_release(control, session.injector, code) {
-                eprintln!("zenictra: the arrow release for '{key}' failed: {e}");
+                fail!("the arrow release for '{key}' failed: {e}");
             }
         }
         session.held_arrows.clear();
@@ -1239,21 +1251,17 @@ fn toggle_edit(
         // pushes it out of that window).
         session.scene.settle_carry();
         persist_drops(session);
-        // The line discipline (night-cafe): the settle print below
-        // closes any open letter line first.
-        close_letter_line(session);
+        // The line discipline: the settle line below rides the
+        // writer, which closes any open letter line first.
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
-            Ok(()) => println!("zenictra: the set-master session saved"),
-            Err(e) => eprintln!(
-                "zenictra: the set-master session save failed: {e} — the changes stay \
+            Ok(()) => say!("the set-master session saved"),
+            Err(e) => fail!(
+                "the set-master session save failed: {e} — the changes stay \
                  for this session only"
             ),
         }
-        let _ = std::io::stdout().flush();
     }
-    close_letter_line(session);
-    println!("[{}]", if session.edit_mode { "set" } else { "play" });
-    let _ = std::io::stdout().flush();
+    mark!("[{}]", if session.edit_mode { "set" } else { "play" });
     session.scene.set_edit(session.edit_mode)?;
     Ok(())
 }
@@ -1318,9 +1326,7 @@ fn handle_key_event(
         KeyLane::Drift => {
             // An observed-domain keycode with no key is filter or
             // test drift — print the honest marker, never a lie.
-            close_letter_line(session);
-            println!("[{keycode}]");
-            let _ = std::io::stdout().flush();
+            mark!("[{keycode}]");
             Ok(())
         }
         KeyLane::Rebind => {
@@ -1356,18 +1362,17 @@ fn handle_key_event(
 /// arrows: the default pad is arrow-keyed, so a fresh install's
 /// a..z answer nobody but the owner.
 fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), BubbleError> {
-    // The line discipline (night-cafe): the lane prints banners, and a
-    // letter line open from the inject lane must close before the
-    // first one — one close here covers every branch's prints.
-    close_letter_line(session);
+    // The line discipline (night-cafe, re-cut in night-cybercryo-1):
+    // this lane prints banners, and every one rides the writer, which
+    // closes a letter line the inject lane left open before the first
+    // — no lane needs a close of its own.
     let Some(target) = session.scene.selected_key() else {
         // The ADD lane: a free key spawns its bubble.
         if session.config.slot_for_key(key).is_some() {
-            println!(
-                "zenictra: key '{key}' already owns a bubble — select that bubble to \
+            say!(
+                "key '{key}' already owns a bubble — select that bubble to \
                  rebind it, or pick a free key"
             );
-            let _ = std::io::stdout().flush();
             return Ok(());
         }
         // The guards first (the key free, the list under the 50-key
@@ -1376,13 +1381,12 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
         // an arrow key spawns the arrow button), then the config's
         // row — the two lists never drift.
         if session.config.bubbles.len() >= crate::config::MAX_BUBBLES {
-            println!(
-                "zenictra: {} bubbles — the ceiling is {} (the owner's spec); \
+            say!(
+                "{} bubbles — the ceiling is {} (the owner's spec); \
                  delete one first",
                 session.config.bubbles.len(),
                 crate::config::MAX_BUBBLES
             );
-            let _ = std::io::stdout().flush();
             return Ok(());
         }
         match session.scene.spawn_bubble(key) {
@@ -1399,19 +1403,18 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
                 match session.config.add_bubble(bubble) {
                     Ok(()) => match session.config.save() {
                         Ok(()) => {
-                            println!("zenictra: bubble '{key}' added at ({x}, {y}) — drag it home")
+                            say!("bubble '{key}' added at ({x}, {y}) — drag it home")
                         }
-                        Err(e) => eprintln!(
-                            "zenictra: the add-save failed: {e} — '{key}' lives for this \
+                        Err(e) => fail!(
+                            "the add-save failed: {e} — '{key}' lives for this \
                              session only"
                         ),
                     },
-                    Err(e) => eprintln!("zenictra: {e}"),
+                    Err(e) => fail!("{e}"),
                 }
             }
-            Err(e) => eprintln!("zenictra: the add failed: {e}"),
+            Err(e) => fail!("the add failed: {e}"),
         }
-        let _ = std::io::stdout().flush();
         return Ok(());
     };
     match key {
@@ -1420,18 +1423,16 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
             // button — key and inject both the arrow.
             let to = crate::keys::Key::Arrow(arrow);
             if target == to {
-                println!("zenictra: bubble '{target}' is already the {arrow} arrow button");
-                let _ = std::io::stdout().flush();
+                say!("bubble '{target}' is already the {arrow} arrow button");
                 return Ok(());
             }
             let inject = crate::config::inject_for_arrow(arrow);
             match session.config.retarget_arrow(target, arrow) {
                 Ok(()) => {
-                    println!(
-                        "zenictra: bubble '{target}' is now the {arrow} arrow button — \
+                    say!(
+                        "bubble '{target}' is now the {arrow} arrow button — \
                          the arrow key holds it, the arrow event is real"
                     );
-                    let _ = std::io::stdout().flush();
                     // The scene's live bubble list follows the
                     // config: the next repaint renders the arrow
                     // glyph at the same place. A scene failure here
@@ -1442,16 +1443,14 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
                 Err(e) => {
                     // A collision (another bubble already owns the
                     // arrow key) refuses without touching anything.
-                    println!("zenictra: {e}");
-                    let _ = std::io::stdout().flush();
+                    say!("{e}");
                     Ok(())
                 }
             }
         }
         key @ crate::keys::Key::Char(_) => {
             if target == key {
-                println!("zenictra: bubble '{target}' already answers to '{key}'");
-                let _ = std::io::stdout().flush();
+                say!("bubble '{target}' already answers to '{key}'");
                 return Ok(());
             }
             // The inject rides unchanged (the function stays; the
@@ -1464,8 +1463,7 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
                 .unwrap_or(crate::config::BubbleInject::Pointer);
             match session.config.rebind(target, key) {
                 Ok(()) => {
-                    println!("zenictra: bubble '{target}' is now bound to '{key}'");
-                    let _ = std::io::stdout().flush();
+                    say!("bubble '{target}' is now bound to '{key}'");
                     // The scene's live bubble list follows the
                     // config: the next repaint renders the new key's
                     // glyph at the same place.
@@ -1474,8 +1472,7 @@ fn rebind_lane(session: &mut Session<'_>, key: crate::keys::Key) -> Result<(), B
                 Err(e) => {
                     // A collision (another bubble already answers to
                     // the key) refuses without touching anything.
-                    println!("zenictra: {e}");
-                    let _ = std::io::stdout().flush();
+                    say!("{e}");
                     Ok(())
                 }
             }
@@ -1504,9 +1501,9 @@ fn inject_lane(
         // The letter is the DIAGNOSTIC lane, and diagnostics live in
         // the depth lane (night-cybergym-16, the owner's report: a
         // PUBG session's a s d w q r holds dirtied the clean-mode
-        // foreground terminal with a stream of letters — "di
-        // foreground terminal yang run zenictra itu kotor banget bro
-        // penuh word itu"). The clean `on` terminal now stays silent
+        // foreground terminal with a stream of letters — "the
+        // foreground terminal that runs zenictra is really dirty,
+        // full of words"). The clean `on` terminal now stays silent
         // while the keys play; `on -v` keeps every letter (the proof
         // batteries' letter instruments ride the depth lane's own
         // spawn). The guard's Ctrl+C law is untouched — the one live
@@ -1517,10 +1514,8 @@ fn inject_lane(
             // column 0 — no blank line opens before them, none glues
             // onto the line before them. Tokens ride space-separated,
             // so a run reads "a b up down" and never "aabaupupdown".
-            if session.letter_line {
+            if LETTER_LINE_OPEN.swap(true, Ordering::SeqCst) {
                 print!(" ");
-            } else {
-                session.letter_line = true;
             }
             print!("{key}");
             let _ = std::io::stdout().flush();
@@ -1555,7 +1550,7 @@ fn inject_lane(
                 if let Err(e) = arrow_press(control, session.injector, code) {
                     // Not a shutdown lane: the write hiccup names
                     // itself and the session continues.
-                    eprintln!("zenictra: the arrow key for '{key}' failed: {e}");
+                    fail!("the arrow key for '{key}' failed: {e}");
                 } else {
                     session.held_arrows.insert(key, code);
                 }
@@ -1588,7 +1583,7 @@ fn inject_lane(
                 if let Err(e) = result {
                     // Not a shutdown lane: the write hiccup names
                     // itself and the session continues.
-                    eprintln!("zenictra: the touch for '{key}' failed: {e}");
+                    fail!("the touch for '{key}' failed: {e}");
                 }
             }
             session.scene.set_pressed(key, true)?;
@@ -1615,12 +1610,12 @@ fn inject_lane(
                 if session.held_arrows.remove(&key) == Some(code)
                     && let Err(e) = arrow_release(control, session.injector, code)
                 {
-                    eprintln!("zenictra: the arrow release failed: {e}");
+                    fail!("the arrow release failed: {e}");
                 }
             } else {
                 session.held.remove(&key);
                 if let Err(e) = session.touch.lift(slot) {
-                    eprintln!("zenictra: the touch lift for '{key}' failed: {e}");
+                    fail!("the touch lift for '{key}' failed: {e}");
                 }
             }
         }
@@ -1733,15 +1728,13 @@ fn persist_adc(session: &mut Session<'_>) {
         // terminal's own answer to the click the sheet just took.
         if session.verbose {
             for change in setting_changes(&session.last_settings, &changed) {
-                close_letter_line(session);
-                println!("zenictra: setting — {change}");
+                say!("setting — {change}");
             }
-            let _ = std::io::stdout().flush();
         }
         session.last_settings = changed.clone();
         if let Err(e) = crate::settings::save_unified(&*session.config, &changed) {
-            eprintln!(
-                "zenictra: the settings save failed: {e} — the changes stay live for \
+            fail!(
+                "the settings save failed: {e} — the changes stay live for \
                  this session only"
             );
         }
@@ -1755,15 +1748,14 @@ fn persist_drops(session: &mut Session<'_>) {
     for (key, x, y) in session.scene.take_drops() {
         // The line discipline (night-cafe): the drop banners close any
         // open letter line before the first one.
-        close_letter_line(session);
         if session.config.set_position(key, x, y) {
             match crate::settings::save_unified(
                 &*session.config,
                 &session.scene.settings_snapshot(),
             ) {
-                Ok(()) => println!("zenictra: bubble '{key}' saved at ({x}, {y})"),
-                Err(e) => eprintln!(
-                    "zenictra: the drag-save failed: {e} — '{key}' stays at the new \
+                Ok(()) => say!("bubble '{key}' saved at ({x}, {y})"),
+                Err(e) => fail!(
+                    "the drag-save failed: {e} — '{key}' stays at the new \
                      place for this session only"
                 ),
             }
@@ -1772,9 +1764,9 @@ fn persist_drops(session: &mut Session<'_>) {
     if let Some((x, y)) = session.scene.take_console_drop() {
         session.config.set_console(x, y);
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
-            Ok(()) => println!("zenictra: the console bubble saved at ({x}, {y})"),
-            Err(e) => eprintln!(
-                "zenictra: the console save failed: {e} — it stays at the new place \
+            Ok(()) => say!("the console bubble saved at ({x}, {y})"),
+            Err(e) => fail!(
+                "the console save failed: {e} — it stays at the new place \
                  for this session only"
             ),
         }
@@ -1791,9 +1783,9 @@ fn persist_drops(session: &mut Session<'_>) {
     if let Some((x, y)) = session.scene.take_window_drop() {
         session.config.set_window(x, y);
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
-            Ok(()) => println!("zenictra: the set-master window saved at ({x}, {y})"),
-            Err(e) => eprintln!(
-                "zenictra: the window save failed: {e} — it stays at the new place \
+            Ok(()) => say!("the set-master window saved at ({x}, {y})"),
+            Err(e) => fail!(
+                "the window save failed: {e} — it stays at the new place \
                  for this session only"
             ),
         }
@@ -1810,9 +1802,9 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
         && session.config.remove_bubble(key)
     {
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
-            Ok(()) => println!("zenictra: bubble '{key}' removed — the config follows"),
-            Err(e) => eprintln!(
-                "zenictra: the remove-save failed: {e} — '{key}' stays out only \
+            Ok(()) => say!("bubble '{key}' removed — the config follows"),
+            Err(e) => fail!(
+                "the remove-save failed: {e} — '{key}' stays out only \
                  for this session"
             ),
         }
@@ -1834,25 +1826,24 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
                     &session.scene.settings_snapshot(),
                 ) {
                     Ok(()) => {
-                        println!(
-                            "zenictra: the session {name}loaded — {count} bubbles, the \
+                        say!(
+                            "the session {name}loaded — {count} bubbles, the \
                                       config follows"
                         )
                     }
-                    Err(e) => eprintln!(
-                        "zenictra: the load-save failed: {e} — the layout lives for \
+                    Err(e) => fail!(
+                        "the load-save failed: {e} — the layout lives for \
                              this session only"
                     ),
                 }
             }
-            Err(e) => eprintln!("zenictra: the load refused: {e}"),
+            Err(e) => fail!("the load refused: {e}"),
         }
     }
     // The window's layout edit (night-masterzen-3): an add-bubble, a
     // del-bubble, or a save-setup — the whole live layout, the same
     // lane a session load rides, its own honest name.
     if let Some(layout) = session.scene.take_layout_edit() {
-        close_letter_line(session);
         let count = layout.len();
         match session.config.set_layout(layout) {
             Ok(()) => {
@@ -1861,19 +1852,18 @@ fn persist_bubble_edits(session: &mut Session<'_>) {
                     &session.scene.settings_snapshot(),
                 ) {
                     Ok(()) => {
-                        close_letter_line(session);
-                        println!(
-                            "zenictra: the setup saved — {count} bubbles, the \
+                        say!(
+                            "the setup saved — {count} bubbles, the \
                                       config follows"
                         )
                     }
-                    Err(e) => eprintln!(
-                        "zenictra: the setup-save failed: {e} — the layout lives for \
+                    Err(e) => fail!(
+                        "the setup-save failed: {e} — the layout lives for \
                              this session only"
                     ),
                 }
             }
-            Err(e) => eprintln!("zenictra: the setup refused: {e}"),
+            Err(e) => fail!("the setup refused: {e}"),
         }
     }
 }

@@ -361,10 +361,10 @@ fn the_carry_region_is_the_whole_output() {
 
 #[test]
 fn the_region_resync_law_catches_every_missed_lane() {
-    // night-cybergym-10, the owner's live bug: "setelah edit misal
-    // add bubble terus click click ya biasa main catur eh kok cursor
-    // gue ngak bisa touch anything bro tapi bubble gue masih bisa
-    // untuk sentuh/click click gitu" — the desktop unreachable while
+    // night-cybergym-10, the owner's live bug: "after an edit — say
+    // I add a bubble and click around, I am just playing chess — why
+    // can't my cursor touch anything while my bubbles can still be
+    // touched and clicked" — the desktop unreachable while
     // the bubbles answered. The region is a Wayland property with no
     // read back; the resync law re-derives the rects from the
     // CURRENT state every loop tick and reasserts them when they
@@ -632,7 +632,7 @@ fn the_window_carries_every_lane_the_owner_engraved() {
         "circle",
         "orion",
         "rounded-square",
-        "cut-corner-squareCyber45deg",
+        "oQs",
         "box",
     ] {
         assert!(has(style_word), "the style cell '{style_word}'");
@@ -796,10 +796,10 @@ fn the_window_paints_its_panel_labels_and_cells() {
     #[cfg(not(miri))]
     {
         // night-cybergym-11, the theme-unified verbs: the owner
-        // retired the engraved red and yellow — "button closed dan
-        // turn-off-zenictra sekarang stylenya harus sama seperti
-        // theme, jadi remove bro style red dan yellow itu karena
-        // menurut gue ngak sinkron/inkonsistensi" — both exit rows
+        // retired the engraved red and yellow — "the closed button
+        // and turn-off-zenictra must now follow the theme's style,
+        // so remove the red and yellow styles — in my view they are
+        // out of sync and inconsistent" — both exit rows
         // paint the THEME gradient with LETTER ink, exactly like
         // every other row (the tone lane is deleted whole).
         let close = cells.iter().find(|c| c.word == "close").unwrap();
@@ -1078,7 +1078,7 @@ fn the_style_cells_carry_the_owners_seven_words() {
             "circle",
             "orion [active]",
             "rounded-square",
-            "cut-corner-squareCyber45deg",
+            "oQs",
             "box",
         ],
         "the seven styles, the owner's own display words"
@@ -1093,7 +1093,8 @@ fn the_style_cells_carry_the_owners_seven_words() {
     for (word, style) in [
         ("hexagon", crate::settings::AdcStyle::Hexagon),
         ("rounded-square", crate::settings::AdcStyle::Rounded),
-        ("cut-corner-square", crate::settings::AdcStyle::Cut),
+        ("oQs", crate::settings::AdcStyle::OQs),
+        ("cut-corner-square", crate::settings::AdcStyle::OQs),
         ("orion", crate::settings::AdcStyle::Orion),
         ("box", crate::settings::AdcStyle::Box),
     ] {
@@ -1109,8 +1110,8 @@ fn the_style_cells_carry_the_owners_seven_words() {
 fn the_engine_cells_carry_the_active_mark() {
     // The oxyzenQ-77ADC lane: the three profiles, the
     // active one wearing [active] — the picker the owner asked for,
-    // verbatim ("adaptive, low-latency, balance, kasih tanda biar
-    // simple artinya itu udah dipakai").
+    // verbatim ("adaptive, low-latency, balance — mark it so it is
+    // simple: it is already in use").
     let mut view = window_view();
     view.engine = AdcEngine::LowLatency;
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
@@ -1348,7 +1349,7 @@ fn the_style_store_pins_the_seven_in_order() {
             AdcStyle::Circle,
             AdcStyle::Rounded,
             AdcStyle::Octagon,
-            AdcStyle::Cut,
+            AdcStyle::OQs,
             AdcStyle::Orion,
             AdcStyle::Box,
         ]
@@ -1649,7 +1650,7 @@ fn the_theme_row_carries_the_eleven_presets() {
         [
             "spaceship",
             "z-cyber-blade",
-            "neon-purple",
+            "oQs",
             "laser-nanoseconds",
             "mariana",
             "terminal-amber [active]",
@@ -1669,7 +1670,7 @@ fn the_theme_row_carries_the_eleven_presets() {
     let default_view = window_view();
     let (_, _, cells, _) = window_surface_centered(&default_view, 1920, 1200);
     assert!(
-        cells.iter().any(|c| c.word == "neon-purple [active]"),
+        cells.iter().any(|c| c.word == "oQs [active]"),
         "the default theme wears the mark on a fresh view"
     );
 }
@@ -1677,7 +1678,7 @@ fn the_theme_row_carries_the_eleven_presets() {
 #[test]
 fn the_window_size_never_moves_with_the_active_marker() {
     // night-cybergym-3, the owner's report: switching the theme
-    // row resized the whole window ("nama copyright gue gone") —
+    // row resized the whole window ("my copyright name is gone") —
     // the active marker lengthened one cell, the content width
     // owned the panel, every wrap rewrote itself. The fixed-window
     // law answered on the X axis; night-cybergym-4's frame law
@@ -1704,7 +1705,7 @@ fn the_window_size_never_moves_with_the_active_marker() {
             AdcEngine::LowLatency,
             AdcEngine::Balance,
         ] {
-            for style in [AdcStyle::Hexagon, AdcStyle::Cut, AdcStyle::Box] {
+            for style in [AdcStyle::Hexagon, AdcStyle::OQs, AdcStyle::Box] {
                 view.engine = engine;
                 view.style = style;
                 let (rect, _, _, _) = window_surface_centered(&view, 1920, 1200);
@@ -1827,8 +1828,8 @@ fn the_frame_viewport_pins_between_the_header_and_the_footer() {
     // night-cybergym-10: the footer gap is wider than the content's
     // seams — the 4 px floor bar rides the band's top and clean air
     // stands between the bar's bottom edge and the close row's top
-    // (the owner's collision report, "diatas button close kasih gap
-    // bro biar ngak collision sama border line"). Compile-time pins:
+    // (the owner's collision report, "leave a gap above the close
+    // button so it never collides with the border line"). Compile-time pins:
     // the constants' relation is the law, checked before the binary
     // ever exists.
     const {
@@ -2037,15 +2038,15 @@ fn the_footer_pair_is_the_vecs_last_two_cells() {
 
 #[test]
 fn the_opening_row_rides_below_the_canvas_presets() {
-    // night-cybergym-11, the owner's ask: "untuk opening-cinematic
-    // ini taruh dibawah button canvas-screen-autodetect" — the
+    // night-cybergym-11, the owner's ask: "put this opening-cinematic
+    // below the canvas-screen-autodetect button" — the
     // opening's label row stands BELOW the canvas preset cells, the
     // two doors carry their file spellings, the saved one wears
     // [active], and every cell's click is the SetOpening door.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
     // The two doors, in the sheet's own listing order.
-    let doors = ["o-flash [active]", "blackhole-birth"];
+    let doors = ["oQs [active]", "blackhole-birth"];
     for word in doors {
         assert!(
             cells.iter().any(|c| c.word == word),
@@ -2070,10 +2071,17 @@ fn the_opening_row_rides_below_the_canvas_presets() {
         .iter()
         .position(|c| c.word == "1920x1200 [active]")
         .expect("the canvas preset row rides the estate");
+    // The word alone is ambiguous since the rebrand — the theme
+    // cell spells the same `oQs [active]` — so the door is found by
+    // its action, and the action's cell carries the word.
     let opening = cells
         .iter()
-        .position(|c| c.word == "o-flash [active]")
+        .position(|c| c.action == SheetAction::SetOpening(crate::settings::AdcOpening::OQs))
         .expect("the opening row rides the estate");
+    assert_eq!(
+        cells[opening].word, "oQs [active]",
+        "the default door wears the mark"
+    );
     assert!(
         canvas < opening,
         "the opening doors stand below the canvas presets"
@@ -2094,15 +2102,16 @@ fn the_opening_row_rides_below_the_canvas_presets() {
         "the active mark follows the saved opening"
     );
     assert!(
-        !birth_cells.iter().any(|c| c.word == "o-flash [active]"),
+        !birth_cells.iter().any(|c| c.word == "oQs [active]"
+            && c.action == SheetAction::SetOpening(crate::settings::AdcOpening::OQs)),
         "the old mark left with the choice"
     );
 }
 
 #[test]
 fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
-    // night-cybergym-13, the owner's ask: "untuk animation ini taruh
-    // dibawah button canvas-screen-autodetect" — the motion's label
+    // night-cybergym-13, the owner's ask: "put this animation below
+    // the canvas-screen-autodetect button" — the motion's label
     // row stands BELOW the canvas preset cells and ABOVE the opening
     // doors, the six doors carry their file spellings, the default
     // wears [active], and every cell's click is the SetMotion door.
@@ -2113,7 +2122,7 @@ fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
         "ripple",
         "pulse",
         "comet",
-        "halo-shimmer",
+        "oQs",
         "liquid-sink",
     ] {
         assert!(
@@ -2129,10 +2138,17 @@ fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
         .iter()
         .position(|c| c.word == "aurora-lift [active]")
         .expect("the motion row rides the estate");
+    // The word alone is ambiguous since the rebrand — the theme
+    // cell spells the same `oQs [active]` — so the door is found by
+    // its action, and the action's cell carries the word.
     let opening = cells
         .iter()
-        .position(|c| c.word == "o-flash [active]")
+        .position(|c| c.action == SheetAction::SetOpening(crate::settings::AdcOpening::OQs))
         .expect("the opening row rides the estate");
+    assert_eq!(
+        cells[opening].word, "oQs [active]",
+        "the default door wears the mark"
+    );
     assert!(
         canvas < motion && motion < opening,
         "the motion row stands between the canvas presets and the opening"
@@ -2489,7 +2505,7 @@ fn the_free_slot_search_walks_the_round_robin() {
 
 #[test]
 fn the_height_only_resize_grows_and_shrinks_the_frame_inside_its_band() {
-    // night-cybergym-5, the owner's "resize height doang" law: the
+    // night-cybergym-5, the owner's height-only-resize law: the
     // panel's height follows the view's override, clamped to the
     // MIN..=MAX band and rounded even; the WIDTH never moves (the
     // fixed-frame law — no override, no drag, nothing resizes it).
@@ -2659,7 +2675,7 @@ fn the_edit_form_constants_carry_the_owners_clocks() {
 }
 
 #[test]
-fn the_znq_size_hierarchy_leads_with_the_titles() {
+fn the_oqs_size_hierarchy_leads_with_the_titles() {
     // night-cybergym-8, the owner's ask ("pastikan sesuaikan sizenya
     // — jangan disama ratakan semua, bahaya bisa sulit dibaca"): the
     // window's rows ride TWO tiers, never one flat size — the brand
@@ -2709,10 +2725,10 @@ fn the_znq_size_hierarchy_leads_with_the_titles() {
 
 #[test]
 fn the_rule_lines_carry_the_sub_box_gaps() {
-    // The owner's ask: "isinya itu ada gap/border subbox ... pakai
-    // line smooth kayak style di indicator bottom border tadi bro,
-    // dan bawahnya juga diatas button close itu karena disana batas
-    // gap terakhirnya" — every group separator is a RULE row: an
+    // The owner's ask: "the content has a gap/border sub-box ... use
+    // a smooth line like the bottom-border indicator's style, and
+    // below it, above the close button, because the last gap
+    // boundary is there" — every group separator is a RULE row: an
     // empty word on the rule flag, one full row slot, the bar
     // spanning the content's width; the banner's rule leads below
     // the copyright; the footer's dash rule RETIRES with
@@ -2744,8 +2760,8 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
         );
     }
     // The banner's rule: the header's third row, below the
-    // copyright — the estate's FIRST boundary (the owner: "gapnya
-    // itu mulai dari dibawah copyright header").
+    // copyright — the estate's FIRST boundary (the owner: "the gap
+    // starts below the copyright header").
     assert!(labels[0].word.starts_with("zenictra"));
     assert!(labels[1].word.starts_with("copyright"));
     assert!(labels[2].rule, "the banner rule leads the estate");

@@ -273,7 +273,7 @@ fn the_setting_ledger_names_every_change_old_to_new() {
     );
     let mut new = old.clone();
     new.engine = AdcEngine::LowLatency;
-    new.style = AdcStyle::Cut;
+    new.style = AdcStyle::Hexagon;
     new.opening = AdcOpening::BlackholeBirth;
     new.size_px = 56;
     new.opacity = 0.9;
@@ -290,13 +290,13 @@ fn the_setting_ledger_names_every_change_old_to_new() {
         "both spin tails ride the engine line: {lines:?}"
     );
     assert!(
-        lines.iter().any(|l| l.contains("style hexagon -> cut")),
+        lines.iter().any(|l| l.contains("style oQs -> hexagon")),
         "the style change is named: {lines:?}"
     );
     assert!(
         lines
             .iter()
-            .any(|l| l.contains("opening o-flash -> blackhole-birth")),
+            .any(|l| l.contains("opening oQs -> blackhole-birth")),
         "the opening change is named: {lines:?}"
     );
     assert!(

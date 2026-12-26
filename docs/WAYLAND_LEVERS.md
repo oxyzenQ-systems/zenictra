@@ -48,7 +48,8 @@ product's foundation and its hardest limit:
   is, not papered over: the four ambient openings that leaned on
   that sight (event-horizon-hover, accretion-trail,
   constellation-link, zenith-breath) painted nothing real and were
-  deleted at night-cybergym-13; the two that stand (o-flash,
+  deleted at night-cybergym-13; the two that stand (the oQs
+  opening — spelled `o-flash` until night-cybercryo-1 — and
   blackhole-birth) are event-driven.
 
 ## The levers zenictra rides today

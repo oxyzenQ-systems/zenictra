@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The foreground terminal guard (night-cybergym-14, the owner's
-//! ask: "fix bro agar zenictra on/verbose itu di foreground
-//! terminal ngak dirty ... gue mau enable hardening protection
-//! cleaning bro jadi hanya ctrl+c yang bisa input lainnya ngak
-//! bisa").
+//! ask: "fix it so zenictra on/verbose never dirties the foreground
+//! terminal ... I want hardening protection and cleaning, so only
+//! ctrl+c can be an input, nothing else can").
 //!
 //! The player runs in the FOREGROUND terminal, and the game keys
 //! that drive the bubbles are also the terminal's own input: every

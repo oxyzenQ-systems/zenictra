@@ -175,8 +175,8 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
             # screen must be identical (the renderer does not flicker).
             # The motion law moved the ground under the old probe: the
             # harness's keydown-only presses leave every key HELD, and
-            # a held key now animates by the owner's own spec ("naik
-            # turun kalo ditekan") — 10218 px of intended motion read
+            # a held key now animates by the owner's own spec ("rise
+            # and fall when pressed") — 10218 px of intended motion read
             # as flicker. The releases land every ink home on the next
             # frame (the release-lands-home law), a fresh post-release
             # reference is taken, and the idle pair is two shots of the

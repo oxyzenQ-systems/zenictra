@@ -107,10 +107,10 @@ const WHITE: Rgb = Rgb {
 };
 
 /// The window's engraved border: grey, PERMANENT by design
-/// (night-cybergym-3, the owner's law: "border always permanen pakai
-/// color grey — kalo user ganti theme/custom color ngak ngaruh, by
-/// design disengaja"). A constant, not a style field: no theme and
-/// no custom color can ever reach it.
+/// (night-cybergym-3, the owner's law: "the border is always
+/// permanent, grey — if the user changes the theme or a custom
+/// color it has no effect, deliberate by design"). A constant, not
+/// a style field: no theme and no custom color can ever reach it.
 const WINDOW_BORDER_GREY: Rgb = Rgb {
     r: 0x80,
     g: 0x80,
@@ -130,12 +130,12 @@ const WINDOW_HEADER_GREY: Rgb = Rgb {
 };
 
 /// The refusal blink's yellow (night-cybergym-7, the owner's
-/// two-color law: "change-key-to blink kuning kalau sudah taken,
-/// merah kalau invalid"): the taken-key field blinks this muted
+/// two-color law: "change-key-to blinks yellow when already taken,
+/// red when invalid"): the taken-key field blinks this muted
 /// brass yellow, SOLID, dark ink. night-cybergym-11: the exit
-/// verbs' own tone lane retired (the owner's verdict: "button
-/// closed dan turn-off-zenictra sekarang stylenya harus sama
-/// seperti theme, jadi remove bro style red dan yellow itu") —
+/// verbs' own tone lane retired (the owner's verdict: "the
+/// closed button and turn-off-zenictra must now follow the theme's
+/// style, so remove the red and yellow styles") —
 /// this pair now serves the edit form's refusal blink alone.
 const BLINK_YELLOW: Rgb = Rgb {
     r: 0xB8,
@@ -160,10 +160,10 @@ fn dim_ink() -> Rgb {
 
 // ── the theme-unified footer verbs (night-cybergym-11) ────────────
 //
-// The owner's verdict, verbatim: "button closed dan turn-off-
-// zenictra sekarang stylenya harus sama seperti theme, jadi remove
-// bro style red dan yellow itu karena menurut gue ngak
-// sinkron/inkonsistensi" — the exit verbs wore their own dimmed
+// The owner's verdict, verbatim: "the closed button and
+// turn-off-zenictra must now follow the theme's style, so remove
+// the red and yellow styles — in my view they are out of sync and
+// inconsistent" — the exit verbs wore their own dimmed
 // red and yellow since night-cybergym-4, and the owner retired the
 // split: close and turn-off-zenictra paint the THEME gradient like
 // every other row, the engraved tone lane deleted whole. The
@@ -171,8 +171,8 @@ fn dim_ink() -> Rgb {
 // color, not a button style).
 
 /// How far a pressed cell or bubble sinks, px (the premium press
-/// feel, night-cybergym-3: "kalo gue sentuh dia kayak turun sedikit
-/// lalu balik lagi" — the touch moves it down a touch, the release
+/// feel, night-cybergym-3: "when I touch it it sinks a little
+/// and then comes back" — the touch moves it down a touch, the release
 /// restores it).
 pub const PRESS_SINK_PX: i32 = 2;
 
@@ -197,11 +197,11 @@ const SELECTION_GREEN: Rgb = Rgb {
 
 // ── the black-hole birth (night-cybergym-8, the owner's ask) ────────
 //
-// The owner's vision, verbatim: "ketika gue run zenictra on muncul
-// titik dot di center screen terus tiba tiba membesar sampai
-// blinking terus meledak meledaknya itu bukan hancur tapi collapse
-// fade gitu bro terus munculah bubble bubble zenictra dengan
-// elegant smooth slow move gitu bro" — a dot at the center, it
+// The owner's vision, verbatim: "when I run zenictra on a dot
+// appears at the screen center, then suddenly grows while blinking;
+// the burst is not a destruction but a collapse fade, and then the
+// zenictra bubbles appear with an elegant smooth slow move" —
+// a dot at the center, it
 // grows, it blinks, the "explosion" is a collapse-fade (not
 // destruction), then the bubbles emerge with an elegant slow
 // drift. The timeline below is the whole sequence, a PURE function
@@ -262,7 +262,7 @@ pub enum BirthPhase {
     /// Three pulses at full size.
     Blink,
     /// The implosion-fade: the dot collapses and the shock ring
-    /// expands — "meledaknya bukan hancur tapi collapse fade".
+    /// expands — "the burst is a collapse fade, not a destruction".
     Collapse,
     /// The bubbles drift from the center to their homes.
     Emerge,
@@ -771,8 +771,8 @@ impl MotionPaint {
     pub fn resolve(motion: crate::settings::AdcMotion, motion_ms: u64) -> Self {
         match motion {
             // The default — the scarce one: the bubble rises on a
-            // slow cosine arc and settles ("naik turun kalo
-            // ditekan"), wearing a soft aura that breathes with the
+            // slow cosine arc and settles ("rise and fall
+            // when pressed"), wearing a soft aura that breathes with the
             // lift.
             crate::settings::AdcMotion::AuroraLift => {
                 let t = (motion_ms % 900) as f64 / 900.0;
@@ -835,7 +835,7 @@ impl MotionPaint {
             // they trade places, a slow double breath that never
             // rests. The pressed ink itself stays still and quietly
             // brightened: the rings ARE the motion.
-            crate::settings::AdcMotion::HaloShimmer => {
+            crate::settings::AdcMotion::OQs => {
                 // night-cybergym-16, the promise made true: TWO rings
                 // in counter-phase — the outer swells while the inner
                 // retracts, then they trade places, a double breath
@@ -1016,7 +1016,7 @@ fn paint_brand(pixels: &mut [u32], width: i32, height: i32, elapsed_ms: u64, sty
             let Some(ch) = BRAND_WORD.chars().nth(cell_index) else {
                 continue;
             };
-            let Some(glyph) = font::znq_glyph(ch) else {
+            let Some(glyph) = font::oqs_glyph(ch) else {
                 continue;
             };
             let row = (ly / scale) as usize;
@@ -1051,8 +1051,8 @@ fn paint_brand(pixels: &mut [u32], width: i32, height: i32, elapsed_ms: u64, sty
 /// The black-hole birth's own paint (night-cybergym-8, the owner's
 /// vision): a POINT at the canvas's exact center, growing, then
 /// blinking, then collapsing — the implosion-fade with the
-/// expanding shock ring ("meledak... bukan hancur tapi collapse
-/// fade"). The dot wears the theme's own accent (the gradient's
+/// expanding shock ring ("the burst is not a destruction but a
+/// collapse fade"). The dot wears the theme's own accent (the gradient's
 /// start color) as its accretion glow with a black core — the
 /// black-hole look, whatever theme stands. Pure; clipped to the
 /// buffer like every paint.
@@ -1192,8 +1192,8 @@ fn paint_console(
             let dx = f64::from(lx) + 0.5 - center;
             let dy = f64::from(ly) + 0.5 - center;
             // The console WEARS the active shape (night-compact-1,
-            // the owner's ask: "button set-master harusnya mengikuti
-            // apa yang user lakukan — jangan stale"): the same SDF a
+            // the owner's ask: "the set-master button must follow what
+            // the user does — never stale"): the same SDF a
             // bubble paints with, realtime — a hexagon theme paints
             // a hexagon set button, a cyber theme the cut-corner
             // silhouette, never the stale circle this console
@@ -1217,7 +1217,7 @@ fn paint_console(
                 let cell = (col / 6) as usize;
                 let symbol = ['[', 'Q', ']'][cell];
                 if within < font::GLYPH_W
-                    && let Some(glyph) = font::znq_glyph(symbol)
+                    && let Some(glyph) = font::oqs_glyph(symbol)
                 {
                     let row = glyph[((ly - gy0) / scale) as usize];
                     if row & (1 << (font::GLYPH_W - 1 - within)) != 0 {
@@ -1236,7 +1236,7 @@ fn paint_console(
 /// One label row of the window (night-masterzen-3; night-
 /// cybergym-8 carries the SCALE): the word, its plain-text rect
 /// (the paint reads it; the hit-test never does), and the paint
-/// scale — the znQ size hierarchy's own tier. The NAMED fields
+/// scale — the oQs size hierarchy's own tier. The NAMED fields
 /// are the crate's own law (positional tuples breed transposition
 /// bugs; the label rows grew a third field).
 pub struct WindowLabel {
@@ -1301,7 +1301,7 @@ pub fn window_surface(
     // The label's width from its word at the row's own scale — the
     // plain-text twin, tier-aware since night-cybergym-8.
     let label_w = |word: &str, scale: i32| word.chars().count() as i32 * 6 * scale;
-    // The znQ size hierarchy's tiers (night-cybergym-8, the
+    // The oQs size hierarchy's tiers (night-cybergym-8, the
     // owner's ask: "pastikan sesuaikan sizenya — jangan disama
     // ratakan semua, bahaya bisa sulit dibaca"): the body rides
     // pill_scale (the cells' own size, one glyph law for the row
@@ -1314,13 +1314,13 @@ pub fn window_surface(
 
     // The lines of the panel: a label paints its plain text (the
     // live value a row names), a row carries its interactive cells,
-    // a TITLE paints one tier up (night-cybergym-8, the znQ
+    // a TITLE paints one tier up (night-cybergym-8, the oQs
     // size hierarchy — the brand line and the section markers
     // lead at their own size, the body rows name at theirs), and a
     // RULE paints the smooth gap line the sub-boxes ride
-    // (night-cybergym-9, the owner's ask: "isinya itu ada
-    // gap/border subbox ... pakai line smooth kayak style di
-    // indicator bottom border").
+    // (night-cybergym-9, the owner's ask: "the content has a
+    // gap/border sub-box ... use a smooth line like the
+    // bottom-border indicator's style").
     enum Line {
         /// The header's drag grip (the owner's "----------" strip:
         /// the whole row is the handle that moves the window).
@@ -1364,11 +1364,11 @@ pub fn window_surface(
     // copyright, the rule line. Above it all stands the
     // GRIP row (the drag handle — the owner's strip: press it
     // anywhere to move the window). The product line rides the
-    // TITLE tier (night-cybergym-8, the znQ size hierarchy — the
+    // TITLE tier (night-cybergym-8, the oQs size hierarchy — the
     // brand leads the window at the title size). The third row is
-    // a RULE since night-cybergym-9 (the owner's ask: "gapnya itu
-    // mulai dari dibawah copyright header pakai line smooth kayak
-    // style di indicator bottom border"): the 42 dash glyphs
+    // a RULE since night-cybergym-9 (the owner's ask: "the gap
+    // starts below the copyright header, use a smooth line like the
+    // bottom-border indicator's style"): the 42 dash glyphs
     // retired for the smooth bar — the top boundary of the
     // sub-box estate, standing where the dashes stood, one row,
     // one slot, the header's geometry unchanged. The terminal's
@@ -1573,7 +1573,7 @@ pub fn window_surface(
         (AdcStyle::Circle, "circle"),
         (AdcStyle::Orion, "orion"),
         (AdcStyle::Rounded, "rounded-square"),
-        (AdcStyle::Cut, "cut-corner-squareCyber45deg"),
+        (AdcStyle::OQs, "oQs"),
         (AdcStyle::Box, "box"),
     ];
     let style_cells: Vec<SheetCell> = style_names
@@ -1668,10 +1668,10 @@ pub fn window_surface(
     }
     lines.push(Line::Row(canvas_cells));
     // ── the bubble animation (night-cybergym-13, the owner's ask:
-    // "untuk animation ini taruh dibawah button
-    // canvas-screen-autodetect") — the row rides BELOW the canvas
+    // "put this animation below the
+    // canvas-screen-autodetect button") — the row rides BELOW the canvas
     // presets, exactly where the owner drew it: a label naming the
-    // live choice, then the six doors (halo-shimmer first — the
+    // live choice, then the six doors (the oQs first — the
     // default, the luxury one, night-cybergym-16), the active one
     // wearing [active].
     // A click applies REALTIME — the next pressed bubble and cell
@@ -1695,13 +1695,13 @@ pub fn window_surface(
         .collect();
     lines.push(Line::Row(motion_cells));
     // ── the opening cinematic (night-cybergym-13, the owner's ask:
-    // "untuk opening-cinematic ini taruh dibawah button
-    // canvas-screen-autodetect") — the row rides BELOW the canvas
+    // "put this opening-cinematic below the
+    // canvas-screen-autodetect button") — the row rides BELOW the canvas
     // presets, exactly where the owner drew it: a label naming the
     // saved choice, then the two doors (the brand flash first — the
     // default — then the heritage birth), the saved one wearing
     // [active]. A click SAVES the choice at once (the owner's flow:
-    // "gue easy click button ... save turn off zenictra dan reload" —
+    // "click the button ... save, turn zenictra off and reload" —
     // the reload the owner's own verb; both openings are startup
     // shapes, naming the next start honestly).
     lines.push(Line::Rule);
@@ -1737,9 +1737,9 @@ pub fn window_surface(
     // rows (close, turn-off, version), the pinned band that much
     // shorter, the viewport that much taller.
     // night-cybergym-11, the theme-unified verbs: the owner retired
-    // the engraved red and yellow — "stylenya harus sama seperti
-    // theme, jadi remove bro style red dan yellow itu karena ngak
-    // sinkron/inkonsistensi" — close and turn-off-zenictra paint
+    // the engraved red and yellow — "the style must now follow the
+    // theme, so remove the red and yellow styles — in my view they
+    // are out of sync and inconsistent" — close and turn-off-zenictra paint
     // the THEME gradient like every other row (the tone lane is
     // deleted whole; the refusal blink keeps its own pair).
     lines.push(Line::Row(vec![cell("close", SheetAction::CloseWindow)]));
@@ -1901,10 +1901,11 @@ pub fn window_viewport(panel: (i32, i32, i32, i32)) -> (i32, i32) {
         // border line's home) and the footer's top is the footer
         // gap, wider than the content's 5 px seams. The 4 px bar
         // rides the band's top; the rest is clean air above the
-        // close button — the owner's ask, "diatas button close kasih
-        // gap bro biar ngak collision sama border line": the old 5 px
-        // seam left ONE pixel between the bar's bottom edge and the
-        // close row's top, the eye read it as a collision.
+        // close button — the owner's ask, "leave a gap above the
+        // close button so it never collides with the border line":
+        // the old 5 px seam left ONE pixel between the bar's bottom
+        // edge and the close row's top, the eye read it as a
+        // collision.
         y + h - SHEET_PAD - footer_h - SHEET_FOOTER_GAP,
     )
 }
@@ -2147,7 +2148,7 @@ fn paint_word_box_clipped(
                 let cell = (col / 6) as usize;
                 if within < font::GLYPH_W
                     && let Some(ch) = word.chars().nth(cell)
-                    && let Some(glyph) = font::znq_glyph(ch)
+                    && let Some(glyph) = font::oqs_glyph(ch)
                     && (glyph[((ly - gy0) / scale) as usize] & (1 << (font::GLYPH_W - 1 - within)))
                         != 0
                 {
@@ -2188,12 +2189,12 @@ fn paint_word(
         scale,
         alpha,
         clip,
-        // night-cybergym-8, the znQ face: the overlay's whole text
-        // estate rides oxyzenQ-systems znQ — the local
+        // night-cybergym-8, the oQs face: the overlay's whole text
+        // estate rides oxyzenQ-systems oQs — the local
         // Monaspace-Krypton-inspired face; there is no second
         // table to choose anymore, the parameter stays because the
         // arrows and any future face keep their own lane.
-        font::znq_glyph,
+        font::oqs_glyph,
     );
 }
 
@@ -2340,11 +2341,11 @@ fn paint_window(
     // owner's header strip. night-cybergym-4's SOLID law holds (a
     // handle reads as furniture, and furniture is solid, never a
     // translucent wash); night-cybergym-5's revision retired the
-    // dashes word (the owner's ask: "hilangkan header atas pada
-    // '------' ganti ke simple two 'Q' aja"), and night-cybergym-9
-    // retires the two Q glyphs in turn (the owner's ask: "header
-    // yang ada two Q hilangkan kita ganti biarkan polos tapi masih
-    // bisa di move") — the strip stands PLAIN, the deep grey band
+    // dashes word (the owner's ask: "drop the top header's '------',
+    // change it to a simple two 'Q'"), and night-cybergym-9 retires
+    // the two Q glyphs in turn (the owner's ask: "remove the header's
+    // two Q, leave it plain but still movable") — the strip stands
+    // PLAIN, the deep grey band
     // its own face. The whole row stays the drag handle: press it
     // anywhere to move the window.
     {
@@ -2372,7 +2373,7 @@ fn paint_window(
     // panel's scrim (a touch dimmer than the cells — the labels
     // name, the cells act). The BANNER trio rides the header (never
     // clipped); the content labels ride the viewport's clip.
-    // night-cybergym-8, the znQ size hierarchy: every label paints
+    // night-cybergym-8, the oQs size hierarchy: every label paints
     // at the scale its row carries — the brand line and the section
     // titles lead a tier above the body, one paint law for both
     // (the old index-0 special case died with the carried scale:
@@ -2395,9 +2396,9 @@ fn paint_window(
         };
         if label.rule {
             // The rule line (night-cybergym-9, the owner's ask:
-            // "isinya itu ada gap/border subbox ... pakai line
-            // smooth kayak style di indicator bottom border tadi
-            // bro"): the height-resize handle's own craft laid
+            // "the content has a gap/border sub-box ... use a smooth
+            // line like the bottom-border indicator's style"):
+            // the height-resize handle's own craft laid
             // horizontal — a smooth 4 px bar, radius 2, spanning
             // the content's width, riding its row's vertical
             // center. The furniture law: the border's own grey,
@@ -2547,7 +2548,7 @@ fn paint_window(
             // to drop, the live canvas already the active preset)
             // paints DIMMED BLACK — a solid dark box with dim ink,
             // not the old alpha-transparent gradient over the scrim
-            // ("susah dilihat"). The eye sees a dead button as a
+            // (hard to see). The eye sees a dead button as a
             // button, not as a hole. night-cybergym-4, the solid
             // law's completion: the box rides FULL alpha and the
             // DIM rides the ink alone (the letter walked halfway to
@@ -2578,8 +2579,8 @@ fn paint_window(
         }
     }
     // The viewport's floor line (night-cybergym-9, the owner's ask:
-    // "dan bawahnya juga diatas button close itu karena disana
-    // batas gap terakhirnya"): the content sub-box's LAST boundary
+    // "and below it, above the close button, because the last gap
+    // boundary is there"): the content sub-box's LAST boundary
     // — a smooth 4 px bar spanning the content's width, pinned at
     // the band's top (night-cybergym-10: the band is the footer
     // gap's own 10 px — [`SHEET_FOOTER_GAP`], no longer the content
@@ -2608,13 +2609,12 @@ fn paint_window(
         );
     }
     // The scroll indicator (night-cybergym-7, the owner's ask:
-    // "untuk indicator agar ini bisa discroll harusnya kasih line
-    // di posisi border kanan bro ya bentuknya sama kayak garis di
-    // bawah center itu yang bisa di scroll ke bawah"): the thumb
-    // riding the right border's inside edge. night-cybergym-9, the
-    // owner's revision: "dots indicator scroll di border right itu
-    // jangan pakai dots bro pakai yang stylenya sama seperti di
-    // border bottom yang untuk resize height bro" — the dashed
+    // "put a line at the right border for the indicator so this can
+    // be scrolled, shaped like the line at the bottom center that can
+    // be scrolled down"): the thumb riding the right border's inside
+    // edge. night-cybergym-9, the owner's revision: "no dots for the
+    // scroll dots indicator on the right border — use the same style
+    // as the bottom border's height-resize line" — the dashed
     // segments (6 px blobs parted by 4 px gaps, the eye read them
     // as dots) retire for ONE SMOOTH bar: the height-resize
     // handle's own craft stood upright, the same rounded solid the
@@ -2655,7 +2655,7 @@ fn paint_window(
         }
     }
     // The height-resize handle (night-cybergym-5, the owner's
-    // "resize height doang" ask): a short grey bar centered in the
+    // height-only-resize ask): a short grey bar centered in the
     // panel's bottom pad — the affordance the eye reads, the hit
     // zone the whole bottom strip carries. The width never resizes
     // (the fixed-frame law); the bar paints the border's own grey,
@@ -2768,7 +2768,7 @@ fn paint_strip(
 /// distinct; the ring and the glyph ride every shape).
 ///
 /// The shape engine's own constants — lifted (night-cybergym-6,
-/// KRYPTON DEEP, the owner's pick) from the SDF's arms to named
+/// oQs DEEP, the owner's pick) from the SDF's arms to named
 /// laws so each silhouette and the glyph-fit law below share the
 /// one number: a shape and its letter's cell can never drift apart
 /// (the orion's ORION_P precedent, now the estate's discipline).
@@ -2827,7 +2827,7 @@ fn shape_sdf(shape: crate::settings::AdcStyle, dx: f64, dy: f64, r: f64) -> f64 
             let diag = (dx.abs() + dy.abs()) * std::f64::consts::FRAC_1_SQRT_2;
             dx.abs().max(dy.abs()).max(diag) - i
         }
-        crate::settings::AdcStyle::Cut => {
+        crate::settings::AdcStyle::OQs => {
             let a = r * CUT_HALF;
             let cut_tl = a * CUT_TL;
             let cut_br = a * CUT_BR;
@@ -2854,7 +2854,7 @@ fn shape_sdf(shape: crate::settings::AdcStyle, dx: f64, dy: f64, r: f64) -> f64 
     }
 }
 
-/// The glyph's scale law (night-cybergym-6, KRYPTON DEEP — the
+/// The glyph's scale law (night-cybergym-6, oQs DEEP — the
 /// owner's pick): EVERY shape's letter rides the shape's own
 /// INSCRIBED cell — the largest 5x7-proportioned box whose corners
 /// stay inside the silhouette, each branch sized from the same
@@ -2904,7 +2904,7 @@ pub(crate) fn glyph_scale_for(shape: crate::settings::AdcStyle, size: i32) -> i3
         // (-x, -y) corner. The deep cut binds (the others sit
         // slacker by 30%+); the min carries the law without asking
         // the reader to trust the ordering.
-        crate::settings::AdcStyle::Cut => {
+        crate::settings::AdcStyle::OQs => {
             let a = r * CUT_HALF;
             let wall = a / cy;
             let tl = a * (2.0 - CUT_TL) / (cx + cy);
@@ -2962,12 +2962,12 @@ fn paint_bubble(
     let radius = center + if is_pressed { motion.radius_delta } else { 0.0 };
     let ring_w = (size / 12).max(2) as f64;
     // The press sink (night-cybergym-3, the premium touch — the
-    // owner's ask: "kalo gue click keyboard a di bubble dengan icon
-    // a dia ada efek click"): the pressed bubble's ink paints a
-    // couple of rows lower and returns on the keyup, beside the
+    // owner's ask: "when I press the keyboard key a on the bubble
+    // with the a icon, it has a click effect"): the pressed bubble's
+    // ink paints a couple of rows lower and returns on the keyup,
     // long-standing brighten. The motion's own lift rides on top:
-    // the aurora's negative lift carries the ink UP — the "naik
-    // turun kalo ditekan" the owner asked for.
+    // the aurora's negative lift carries the ink UP — the "rise
+    // and fall when pressed" the owner asked for.
     let sink = if is_pressed {
         PRESS_SINK_PX + motion.lift
     } else {
@@ -3010,10 +3010,10 @@ fn paint_bubble(
         Some(kind) => Some(font::arrow_glyph(kind)),
         None => match bubble.key {
             crate::keys::Key::Arrow(arrow) => Some(font::arrow_glyph(arrow_kind_of(arrow))),
-            crate::keys::Key::Char(c) => font::znq_glyph(c),
+            crate::keys::Key::Char(c) => font::oqs_glyph(c),
         },
     };
-    // The optical centering (night-cybergym-6, KRYPTON DEEP — the
+    // The optical centering (night-cybergym-6, oQs DEEP — the
     // owner's pick): a lone x-height letter rode its ink mass a
     // row below the cell's middle (the table's own signature: the
     // x-height letters leave rows 0-1 blank so a WORD's shared
@@ -3517,7 +3517,7 @@ pub const SHEET_CONTENT_FLOOR_W: i32 = 553 - 2 * SHEET_PAD;
 /// and the footer), it never grows the window on its own.
 pub const SHEET_PANEL_FLOOR_H: i32 = 530;
 /// The height-resize band's floor (night-cybergym-5, the owner's
-/// "resize height doang" ask — recomputed by night-cybergym-7's
+/// height-only-resize ask — recomputed by night-cybergym-7's
 /// widened footer, again by night-cybergym-10's three-row footer
 /// and its own footer gap): the header (4 rows) plus the footer (3
 /// rows — the two verbs and the version, the dash rule retired)
@@ -3555,8 +3555,8 @@ pub const SHEET_FOOTER_CELLS: usize = 2;
 /// dash rule label retired with its row).
 pub const SHEET_FOOTER_LABELS: usize = 1;
 /// The band between the viewport's floor and the footer's top, px
-/// (night-cybergym-10, the owner's ask: "diatas button close kasih
-/// gap bro biar ngak collision sama border line"). The night-cybergym-9
+/// (night-cybergym-10, the owner's ask: "leave a gap above the
+/// close button so it never collides with the border line").
 /// floor line (the smooth 4 px border bar) rides the band's TOP;
 /// the rest is clean air — the close button never touches the
 /// border line. Wider than the content's own [`SHEET_GAP`] seams:
@@ -3911,9 +3911,9 @@ pub fn entry_commit(
 // colors (the owner's two-color law): an invalid input blinks the
 // field RED, a key another bubble already owns blinks it YELLOW
 // (the collision), and a correct confirm applies silently —
-// "kalo input benar nothing bro, fine realtime work gitu bro". The
-// blink stands until a correct confirm resolves it ("sampai gue
-// input correct baru blipnya gone"), and the verbose lane prints
+// "when the input is right, nothing — just fine realtime work". The
+// blink stands until a correct confirm resolves it ("the blink goes
+// away once I enter a correct input"), and the verbose lane prints
 // the same words the blink rides.
 
 /// The refusal blink's cadence, whole milliseconds (the blip's own
@@ -4224,7 +4224,7 @@ pub struct ScrollCarry {
 }
 
 /// The window's height-only resize carry (night-cybergym-5, the
-/// owner's "resize height doang" law): a press on the panel's
+/// owner's height-only-resize law): a press on the panel's
 /// bottom-edge grip, held and moved. The panel's bottom edge
 /// follows the finger (the top edge stays — the origin never
 /// moves); the release settles the height where the finger left it.
@@ -4594,8 +4594,8 @@ impl Scene {
     }
 
     /// The region resync (night-cybergym-10, the owner's live bug:
-    /// "setelah edit ... kok cursor gue ngak bisa touch anything bro
-    /// tapi bubble gue masih bisa untuk sentuh/click click gitu" —
+    /// "after an edit ... why can't my cursor touch anything while
+    /// my bubbles can still be touched and clicked" —
     /// the desktop dead while the bubbles answered, the same shape
     /// as the one-way ratchet the input law's doc already records
     /// from an earlier live trip). The Wayland input region is a
@@ -5253,7 +5253,7 @@ struct SceneState {
     pointer_dispatch_sink: Option<wl_pointer::WlPointer>,
     /// The cursor-shape lane (night-cybergym-15, the owner's ask:
     /// a click on a zenictra bubble must wear the FINGER cursor —
-    /// "cursornya harus berubah kayak bentuk jari finger clicking"
+    /// "the cursor should change to the shape of a finger clicking"
     /// — whatever the OS theme, Wayland only): the manager is bound
     /// once when the pointer binds, and every wl_pointer Enter
     /// carries the enter's own serial forward into set_shape, the
@@ -5414,7 +5414,7 @@ struct SceneState {
     edit_form: Option<EditForm>,
     /// The edit form's verbose notices (night-cybergym-7), queued
     /// for the player's println — the terminal's own honest lane
-    /// ("bukan hanya verbose yang kasih tahu soal invalids input").
+    /// ("not only the verbose lane should tell about invalid input").
     edit_notices: Vec<String>,
     /// The ACTIVE session's name (night-masterzen-3): set by a
     /// save (the name it saved under) and by a load (the name it
@@ -6454,7 +6454,7 @@ impl SceneState {
     }
 
     /// The resize carry's follow (night-cybergym-5, the owner's
-    /// "resize height doang" law): the panel's bottom edge follows
+    /// height-only-resize law): the panel's bottom edge follows
     /// the finger — the height is the press's height plus the drag's
     /// dy, clamped to the band AND the output (a panel taller than
     /// the screen it lives on is not a shape the law allows). The
@@ -6667,7 +6667,7 @@ impl SceneState {
         // the settings store; the gradient's END is the THEME's own
         // (night-masterzen-4: the whole-look pair wins at boot — the
         // default theme's pair IS the shipped constants, the
-        // night-cybergym-6 KRYPTON DEEP pair a fresh install paints;
+        // night-cybergym-6 oQs DEEP pair a fresh install paints;
         // a picked theme's end rides every boot after, the color
         // lane's start refinement layered on top).
         let style = SceneStyle {
@@ -7697,11 +7697,10 @@ impl SceneState {
                         // release decides: a MOVED one
                         // scrolled; an UNMOVED press is the
                         // desktop's own click, SWALLOWED.
-                        // night-cybergym-5, the owner's
-                        // only-button law ("kalo gue click di
-                        // luar boxnya atau didalam boxnya
-                        // misal bukan click button dia auto
-                        // close sendiri harusnya jangan"):
+                        // night-cybergym-5, the owner's only-button
+                        // law ("when I click outside the box or inside
+                        // it, if it is not a click on a button it must
+                        // not close by itself"):
                         // a press OUTSIDE the panel is
                         // swallowed the same way — the window
                         // resolves ONLY on its own verbs (the
@@ -8254,7 +8253,7 @@ impl Dispatch<super::protocol::zwlr_layer_surface_v1::ZwlrLayerSurfaceV1, ()> fo
                             state.birth = Some(std::time::Instant::now());
                             state.birth_frame = 0;
                         }
-                        crate::settings::AdcOpening::OFlash => {
+                        crate::settings::AdcOpening::OQs => {
                             state.brand = Some(std::time::Instant::now());
                             state.brand_frame = 0;
                         }
@@ -8335,7 +8334,7 @@ pub(crate) mod testkit {
     use super::*;
     use crate::config::{Bubble, Rgb};
 
-    /// The default look: the brand purple fading into the KRYPTON
+    /// The default look: the brand purple fading into the oQs
     /// DEEP slate (night-cybergym-6, the owner's dark-end pick —
     /// the default theme's own pair), 80% opacity, 48 px bubbles.
     pub(crate) fn style() -> SceneStyle {
@@ -8395,8 +8394,8 @@ pub(crate) mod testkit {
             size_px: 48,
             opacity: 1.0,
             engine: crate::settings::AdcEngine::Adaptive,
-            theme: crate::settings::AdcTheme::NeonPurple,
-            opening: crate::settings::AdcOpening::OFlash,
+            theme: crate::settings::AdcTheme::OQs,
+            opening: crate::settings::AdcOpening::OQs,
             motion: crate::settings::AdcMotion::AuroraLift,
             color: Rgb {
                 r: 0xa8,
