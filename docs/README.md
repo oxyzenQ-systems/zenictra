@@ -83,6 +83,11 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-caffeine-2.md](audit-night-caffeine-2.md) (2026-12-27) — the
+    krypton coverage (the face renders as capsule strokes, src-over,
+    one law at every scale), the crystal-cut cell, the retired
+    header band and copyright, the dynamic version footer, the
+    rule-margin breathing law
   - [audit-night-cybercryo-22.md](audit-night-cybercryo-22.md) (2026-12-26) — the
     oQs smooth twin (the face renders strokes, not blocks; the 9-vs-g
     pair and the curved letters re-proven on the twin)

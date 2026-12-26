@@ -222,14 +222,31 @@ drifts between docs is a bug.
   a carry attached to a free cursor (no button held) with the
   whole-output region swallowing every click while the overlay
   thrashed per-motion, until `off`.
-- **the smooth twin** (night-cybercryo-22): the oQs face's derived
-  2x rendering — every source pixel kept, every source diagonal
-  pair's notch bridged (curves read as continuous strokes), and a
-  coverage ink law (`(set orthogonal neighbors + 1) / 5`) softening
-  the boundary. Box-compatible with the classic metrics (the twin
-  centers in the same cell); words ride it at even scales, lone
-  glyphs from scale 2 up; the odd title tier keeps the source face
-  so the size hierarchy never collapses.
+- **the krypton coverage** (night-caffeine-2): the oQs face's
+  rendering law — the glyph drawn as STROKES (a disk at every ink
+  cell's center, a capsule along every 4-adjacent pair, a thin
+  bridge across every diagonal pair), every device pixel paying
+  `clamp(0.5 - d*scale, 0, 1)` over the exact signed distance to
+  that union, sampled once per glyph on a quarter-cell grid and
+  cached, composed src-over the destination. One law for every
+  scale: the aligned strokes render pixel-exact (an edge on the
+  source grid lands on a device boundary), the arcs pay continuous
+  fractions, a scale-1 pixel answers the classic bit, the ink never
+  leaves the classic cell. Replaced the smooth twin
+  (night-cybercryo-22) — whose quantized coverage rungs and whose
+  half-alpha overwrite (a soft edge that punched a hole the
+  compositor showed the desktop through) both died here.
+- **the crystal cut** (night-caffeine-2): the set-master cell's
+  silhouette — a chamfered octagon (a 45-degree corner cut, a third
+  of the row's height) with a one-pixel machined bevel (a 0.58
+  white lip on the top edge, a 0.45 black seat on the bottom), the
+  theme gradient for the plate. The face's own cut vocabulary worn
+  by the buttons; the window's furniture keeps the rounding law.
+- **the rule margin** (night-caffeine-2): SHEET_RULE_MARGIN, 3 px
+  of breathing every rule line carries on each side (the owner's
+  "gap seperti margin 2.5px" ask, rounded UP to the integer grid) —
+  around every content rule, between the header's rule and the
+  content, and between the scrolled rows and the floor bar.
 - **the independence law** (night-cybercryo-2, the oxyzenQ-77ADC
   architecture) — an open set-master claims only its own panel as
   input, never the whole output: the cursor outside it belongs to

@@ -24,6 +24,33 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-caffeine-2 (2026-12-27) — the krypton coverage, the crystal-cut cell, the retired header, the dynamic footer, the rule margins
+
+The owner's five asks, landed and pinned. The oQs face renders as
+STROKES: disks at the ink cells' centers, capsules along the
+4-adjacent pairs (stems pixel-exact at every scale), thin bridges
+across the diagonal pairs (the curves' joints), every device pixel
+paying a one-pixel band over the exact signed distance, sampled
+once per glyph and cached, composed SRC-OVER (the twin's
+half-alpha overwrite — a soft edge that punched a hole the
+compositor showed the desktop through — was the audit's own find).
+The set-master's cells wear the crystal cut: a chamfered octagon,
+a machined 1 px bevel (a bright lip, a dark seat), tuned against
+the rendered sheet three times. The header's grey band and the
+copyright row retired (the panel's black is the strip's face; the
+identity moves to the footer); the version footer is dynamic end
+to end — `v{package} ({commit})` and the author's line, both cut at
+compile time; and every border line breathes SHEET_RULE_MARGIN
+(the owner's 2.5 px, rounded up to the integer grid). Instruments:
+`font::glyph_field` / `font::krypton_pixel_alpha` +
+`paint_glyph_field` / `paint_cell_crystal` + `blend_over` + the
+field tests (the scale-1 bits, the stem sharpness across scales
+1..8, the band's half-edge arithmetic, the continuous coverage,
+the inward-only corners) + the crystal pin (byte-exact on the
+close cell) + the margin pins (the breathing arithmetic) + the
+A/B bench (1.54 -> 2.72 ms/frame, ~368 fps ceiling, 4.4x inside
+the 60 Hz budget) + the contact sheets looked at each iteration.
+
 ### night-cybercryo-22 (2026-12-26) — the oQs smooth twin: the face's curves as strokes
 
 The owner's question — "apakah bisa dibuat smooth tanpa ada kotak

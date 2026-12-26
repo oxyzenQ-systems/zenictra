@@ -523,14 +523,21 @@ face now keeps the classic line of every letter and chamfers only
 where no stroke loses a pixel (the mouth of the c, the shoulders
 of m and n, the ends of z's bars), the figure `1` stands on its
 base, and g rides a descender hook the nine cannot wear — the
-font test family pins each distinction. The smooth twin
-(night-cybercryo-22): the owner asked whether the boxes are a
-rendering ceiling — they are not — and every word and every lone
-glyph now renders the face's derived 2x twin, its diagonal pairs
-bridged so curves read as continuous strokes and its boundary
-pixels softened by a coverage law, box-compatible with the classic
-metrics (the source 5x7 tables stand untouched as the law's
-anchor). The face is sized by a
+font test family pins each distinction. The krypton coverage
+(night-caffeine-2, the owner's Monaspace-Krypton reference read
+honest): every word and every lone glyph renders the face as
+STROKES — a disk at every ink cell's center, a capsule along every
+4-adjacent pair (the stems' sides land exactly on the source grid,
+sharp at every scale), a thin capsule across every diagonal pair
+(the curves' joints) — and every device pixel pays a one-pixel band
+over the exact signed distance to that union, composed src-over
+the fill under it (the smooth twin's quantized rungs and its
+half-alpha overwrite — a soft edge that punched a hole the
+compositor showed the desktop through — both died here). One law
+for every scale: the aligned strokes render pixel-exact, the arcs
+pay continuous fractions, a scale-1 pixel answers the classic bit,
+and the ink never leaves the classic cell (the source 5x7 tables
+stand untouched as the law's anchor). The face is sized by a
 two-tier hierarchy — the
 brand line and the section titles lead a notch above the body
 labels, never one flat size. From there:
@@ -611,11 +618,17 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   - **The header**, never scrolled: a plain drag grip (press and
     walk to move the window; the place persists as `window_x` /
     `window_y` under `[global]`), the title `zenictra, A realtime
-    setup.`, the copyright line, a smooth rule.
+    setup.`, a smooth rule — no band, no copyright (both retired at
+    night-caffeine-2; the panel's own black is the strip's face,
+    the identity lives in the footer).
   - **The body**, scrolling between the header and the footer: the
     wheel, or a press-drag on the body, scrolls it; a smooth thumb
     on the right border's inside edge shows the viewport's share of
-    the content, and nothing paints while the content fits. The
+    the content, and nothing paints while the content fits. Every
+    cell wears the CRYSTAL CUT (night-caffeine-2, the rounded pill
+    retired): a chamfered octagon — a 45-degree corner cut — with a
+    one-pixel machined bevel, a bright lip on the top edge and a
+    dark seat on the bottom, the theme gradient for the plate. The
     rows, in order:
     - **MAIN.** `save-setup` first: it settles the edit mode and
       writes the layout and the settings at once. Beneath it
@@ -717,8 +730,10 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
     through a 180 ms fade, the setup untouched),
     `turn-off-zenictra` (the overlay leaves the desktop through
     the same teardown the compositor-gone path walks; the tap's
-    on/off stays the CLI verb's lane), and the version row
-    `v<CARGO_PKG_VERSION>`, cut from the manifest at compile time.
+    on/off stays the CLI verb's lane), and the two identity rows
+    `v<CARGO_PKG_VERSION> (<GIT_HASH>)` and
+    `by rezky_nightky (oxyzenQ)` — the manifest's version and the
+    build's own commit, both cut at compile time, never hand-stale.
 
   **The frame.** Height only: drag the bar in the bottom edge
   inside a 300..=900 band; the height is not persisted. A row that

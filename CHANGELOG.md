@@ -2794,6 +2794,48 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-caffeine-2 (2026-12-27) — the krypton coverage, the crystal-cut cell, the retired header, the dynamic footer, the rule margins
+
+The owner rated night-cybercryo-22 7/10 and asked for the peak. The
+audit verified the twin real (its pixels rendered, its pins held) —
+but found a defect under the craft: the boundary pixels OVERWROTE
+the fill they rode, so every soft edge was also a soft hole the
+compositor showed the desktop through. Five laws landed:
+
+- **The krypton coverage.** The oQs face renders as STROKES — a
+  disk at every ink cell's center, a capsule along every
+  4-adjacent pair (the stems' sides land exactly on the source
+  grid, sharp at every scale), a thin capsule across every diagonal
+  pair (the curves' joints) — and every device pixel pays a
+  one-pixel band over the exact signed distance to that union,
+  sampled once per glyph and cached, composed SRC-OVER. One law for
+  every scale: the aligned strokes pixel-exact, the arcs continuous
+  (the twin's five rungs died), a scale-1 pixel the classic bit
+  (the floor, the parity law and the half-step shrink died), the
+  ink never outside the classic cell. A smoothstep contrast curve
+  was A/B'd and retired — the linear band is the honest law.
+- **The crystal-cut cell.** The rounded pill retired: a chamfered
+  octagon (a 45-degree cut, a third of the row's height) with a
+  one-pixel machined bevel — a bright lip, a dark seat — the theme
+  gradient for the plate. Tuned against the rendered sheet three
+  times; the blink and dim fills ride the same silhouette.
+- **The header band and the copyright retired.** The grey grip
+  strip paints nothing (the panel's pure black is its face); the
+  copyright row is gone, the banner is the grip, the title, the
+  rule.
+- **The dynamic version footer.** `v{package} ({commit})` and
+  `by rezky_nightky (oxyzenQ)` — the package's version and the
+  build's own commit hash, both compile-time, never hand-stale.
+- **The rule margins.** SHEET_RULE_MARGIN (3 px — the owner's 2.5,
+  rounded up): every border line breathes on each side; the floor
+  bar rides its margin into the footer gap so a scrolled row is
+  cut 3 px above it, never touching.
+
+The A/B bench: 1.54 -> 2.72 ms/frame (~368 fps ceiling, 4.4x
+inside the 60 Hz budget); the contact sheets looked at each
+iteration. The full record:
+[docs/audit-night-caffeine-2.md](docs/audit-night-caffeine-2.md).
+
 ### night-kafein-1 (2026-12-27) — the save loop's diff law, the live-color theme mark, the space cell retired
 
 The owner's three rules, landed and pinned:
