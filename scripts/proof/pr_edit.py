@@ -213,6 +213,23 @@ WINDOW_REGION = (363, 95, 917, 625)
 # centers test) and these pixels moved together.
 WINDOW_SETUP_ROW_CENTER = (500, 366)
 WINDOW_SAVE_ROW_CENTER = (440, 304)
+# The settle lane's two honest verdicts (night-kafein-1, the diff
+# law): a settle that moved bytes prints SAVED, a settle over an
+# unchanged estate prints UNCHANGED and writes nothing — both prove
+# the lane RAN and answered; neither spelling is a missing save.
+SESSION_SAVED = "the set-master session saved"
+SESSION_UNCHANGED = "the set-master session unchanged — nothing to write"
+def settle_verdict(text):
+    """The settle lane's answer in the captured terminal text: the
+    banner the diff law (night-kafein-1) prints — SAVED when bytes
+    moved, UNCHANGED when the estate already stood byte-for-byte on
+    disk. None when the lane never answered."""
+    if SESSION_SAVED in text:
+        return SESSION_SAVED
+    if SESSION_UNCHANGED in text:
+        return SESSION_UNCHANGED
+    return None
+
 # The movable console (night-masterzen-3): the drag target parks it
 # at (640, 40) — the center the drag ends on, the region it paints
 # into; the window stays CENTERED wherever the console parks.
@@ -850,16 +867,17 @@ def _edit_rows(
                 "the [play] marker never arrived on the save row's click",
             )
             return
-        if "the set-master session saved" not in "".join(reader.text):
+        verdict = settle_verdict("".join(reader.text))
+        if verdict is None:
             ledger.fail_row(
                 "the window's save-setup row saves and returns",
-                "the settle lane never saved the session",
+                "the settle lane never answered (neither saved nor unchanged)",
             )
             return
         ledger.pass_row(
             "the window's save-setup row saves and returns",
             "the save-setup row settled the session and returned to play through "
-            "its own banner",
+            f"its own banner ({verdict})",
         )
 
         # Rows (night-masterzen-1): the ring gesture — three
@@ -891,16 +909,17 @@ def _edit_rows(
                 "the [play] marker never arrived on the second gesture",
             )
             return
-        if "the set-master session saved" not in "".join(reader.text):
+        verdict = settle_verdict("".join(reader.text))
+        if verdict is None:
             ledger.fail_row(
                 "the ring gesture saves and returns",
-                "the settle lane never saved the session",
+                "the settle lane never answered (neither saved nor unchanged)",
             )
             return
         ledger.pass_row(
             "the ring gesture saves and returns",
             "three right-clicks again: the [play] marker arrived and the "
-            "settle lane saved the session",
+            f"settle lane answered ({verdict})",
         )
 
         # Rows (night-masterzen-3): the movable console — the set-master
@@ -990,10 +1009,11 @@ def _edit_rows(
                 "the [play] marker never arrived on the centered save row",
             )
             return
-        if "the set-master session saved" not in "".join(reader.text):
+        verdict = settle_verdict("".join(reader.text))
+        if verdict is None:
             ledger.fail_row(
                 "the window stays centered wherever the console parks",
-                "the settle lane never saved the session",
+                "the settle lane never answered (neither saved nor unchanged)",
             )
             return
         ledger.pass_row(
