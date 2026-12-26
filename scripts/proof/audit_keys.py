@@ -181,8 +181,12 @@ NAME_OF.update({d: d for d in DIGITS})
 NAME_OF.update({v: k for k, v in US_LAYOUT.items()})
 NAME_OF.update({a.lower(): a.upper() for a in ARROWS})
 
-# ── 4. the glyphs (src/overlay/font.rs) ────────────────────────
+# ── 4. the glyphs (src/overlay/font.rs + its table estate) ─────
+# night-cybercryo-3: the glyph TABLES live in font_glyphs.rs (the
+# 600-LOC split), the draw fns stay in font.rs — the face is ONE
+# estate across the two files, so the audit reads both.
 font_src = (ROOT / "src/overlay/font.rs").read_text(encoding="utf-8")
+font_src += "\n" + (ROOT / "src/overlay/font_glyphs.rs").read_text(encoding="utf-8")
 
 
 def vals_of(block):
