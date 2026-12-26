@@ -39,6 +39,50 @@ if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
 
+# The seat's bubble half (night-depth-cleanup-2): the product's own
+# default layout — the arrow pad the seat's batteries' pixel rows
+# were calibrated on — under the battery's [global] mirror (the
+# settings' own trio, one truth, never two numbers for one knob).
+# Exactly the state the legacy flow's first load produced: the
+# player seeded the default config, the migration merged it with the
+# fixture's settings, one unified file sealed the whole estate.
+SEAT_BUBBLE_CONFIG = """\
+# zenictra proof config (night-depth-cleanup-2): the supermassive
+# seat's bubble half — the product's default arrow pad, the shape
+# every seat battery's rows were calibrated against.
+
+[global]
+opacity = 0.9
+gradient_start = "#a855f7"
+gradient_end = "#281838"
+size_px = 48
+
+[[bubbles]]
+key = "up"
+x = 120
+y = 560
+inject = "up"
+
+[[bubbles]]
+key = "left"
+x = 120
+y = 720
+inject = "left"
+
+[[bubbles]]
+key = "down"
+x = 230
+y = 720
+inject = "down"
+
+[[bubbles]]
+key = "right"
+x = 230
+y = 560
+inject = "right"
+"""
+
+
 def wait_display(runtime_dir: str, timeout: float = 20.0) -> str | None:
     """The display name sway actually bound (the hint, or a socket)."""
     deadline = time.monotonic() + timeout
@@ -86,9 +130,13 @@ class Seat:
         # chowned with the workdir, torn down with it.
         self.config_dir = os.path.join(self.workdir, "config")
         os.mkdir(self.config_dir)
-        # The fixture's own settings (circle — every pixel row the
-        # supermassive engine reads was calibrated on that shape).
-        plant_settings(self.config_dir)
+        # The fixture's own estate, planted sealed under the CURRENT
+        # lane (night-depth-cleanup-2): the bubble half is the
+        # product's default arrow pad (the pixel rows were calibrated
+        # on the circle silhouette; the battery pins its fixture's
+        # shape), the settings half the battery's pins, one
+        # hash-sha256 seal over the whole file.
+        plant_settings(self.config_dir, SEAT_BUBBLE_CONFIG)
         subprocess.run(["chown", "-R", self.user, self.workdir], check=True, timeout=15)
         os.chmod(self.runtime_dir, 0o700)
         os.chmod(self.config_dir, 0o700)

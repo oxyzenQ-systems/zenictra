@@ -2813,6 +2813,13 @@ the CURRENT lane: `plant_settings` takes the caller's bubble half,
 appends the battery's `[zxq]` pins, and seals the whole file under
 `hash-sha256` — no legacy `zen.toml`, no migration on the first
 load; the retired `mode = "tap"` line left `PROOF_CONFIG` with it.
+The supermassive seat's fixture rides it too (`sm_seat.py`): its
+bubble half is the product's own default arrow pad under the
+battery's `[global]` mirror — the exact state the legacy flow's
+first load produced. The first push's full-battery E2E legs caught
+the caller the round had missed (the seat's one-argument
+`plant_settings`), the seat followed in the same round, and the
+full-battery legs are its verdict.
 The fresh sweep (the module-level dead-code allows stripped
 locally) surfaced more dead-anywhere items, all cut: `Press::None`,
 `SettingsError`'s `NoHome`, `to_hex128`, the output bold trio
@@ -2833,8 +2840,11 @@ by: `cargo fmt --check` clean, `cargo clippy --all-targets` clean,
 first pass's baseline, unchanged; `py_compile` on the four proof
 scripts; the allow-stripped sweep read back warning by warning,
 every survivor's seat named. The proof battery did not run in the
-sandbox (no compositor, no uinput); the fixture now proves the
-current seal, and CI's Proof lane is its verdict. Docs and comments
+sandbox (no compositor, no uinput); the fixture was verified by the
+product's own parse and validate (`config-setup-new` reads each
+planted fixture, calls it healthy, refuses to overwrite it), the
+battery's and the seat's alike — and CI's Proof lane plus the
+full-battery E2E legs are the end-to-end verdict. Docs and comments
 moved with the cuts — the separation-law comments state where each
 gate now lives.
 

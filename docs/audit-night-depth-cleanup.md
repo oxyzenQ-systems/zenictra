@@ -146,6 +146,18 @@ consumers) so the compiler could enumerate everything they hid.
   `zen.toml`, the first load the unified lane itself. The values
   the pixel rows were calibrated on are unchanged (circle, 48 px,
   0.9, adaptive, `#a855f7`).
+- **The seat follows (the E2E legs' catch).** The first push's
+  full-battery E2E legs went red on `plant_settings() missing 1
+  required positional argument` — the supermassive seat
+  (`scripts/supermassive/sm_seat.py`) plants the battery's settings
+  fixture too, a caller the round's greps had missed (they swept
+  `scripts/proof/` only). Its bubble half is now
+  `SEAT_BUBBLE_CONFIG`: the product's own default arrow pad (read
+  back from a fresh `config-setup-new` plant) under the battery's
+  `[global]` mirror — the exact state the legacy flow's first load
+  produced, one `hash-sha256` seal over the whole file. The
+  refusal probe verifies it healthy (the product's own parse and
+  validate).
 - **The sweep's harvest, all cut:** `Press::None` (never
   constructed; its `{}` arm with it), `SettingsError::NoHome`
   (never constructed; the config lane's own `NoHome` stays),
