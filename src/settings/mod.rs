@@ -397,3 +397,7 @@ impl std::error::Error for SettingsError {}
 #[cfg(test)]
 #[path = "../../test/settings_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "../../test/settings_tests_2.rs"]
+mod tests_2;

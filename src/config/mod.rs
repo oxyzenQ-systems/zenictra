@@ -398,3 +398,7 @@ impl std::error::Error for ConfigError {}
 #[cfg(test)]
 #[path = "../../test/config_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "../../test/config_tests_2.rs"]
+mod tests_2;
