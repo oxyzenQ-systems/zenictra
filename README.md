@@ -523,7 +523,14 @@ face now keeps the classic line of every letter and chamfers only
 where no stroke loses a pixel (the mouth of the c, the shoulders
 of m and n, the ends of z's bars), the figure `1` stands on its
 base, and g rides a descender hook the nine cannot wear — the
-font test family pins each distinction. The face is sized by a
+font test family pins each distinction. The smooth twin
+(night-cybercryo-22): the owner asked whether the boxes are a
+rendering ceiling — they are not — and every word and every lone
+glyph now renders the face's derived 2x twin, its diagonal pairs
+bridged so curves read as continuous strokes and its boundary
+pixels softened by a coverage law, box-compatible with the classic
+metrics (the source 5x7 tables stand untouched as the law's
+anchor). The face is sized by a
 two-tier hierarchy — the
 brand line and the section titles lead a notch above the body
 labels, never one flat size. From there:

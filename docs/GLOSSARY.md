@@ -214,6 +214,14 @@ drifts between docs is a bug.
   a carry attached to a free cursor (no button held) with the
   whole-output region swallowing every click while the overlay
   thrashed per-motion, until `off`.
+- **the smooth twin** (night-cybercryo-22): the oQs face's derived
+  2x rendering — every source pixel kept, every source diagonal
+  pair's notch bridged (curves read as continuous strokes), and a
+  coverage ink law (`(set orthogonal neighbors + 1) / 5`) softening
+  the boundary. Box-compatible with the classic metrics (the twin
+  centers in the same cell); words ride it at even scales, lone
+  glyphs from scale 2 up; the odd title tier keeps the source face
+  so the size hierarchy never collapses.
 - **the independence law** (night-cybercryo-2, the oxyzenQ-77ADC
   architecture) — an open set-master claims only its own panel as
   input, never the whole output: the cursor outside it belongs to

@@ -83,6 +83,9 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-cybercryo-22.md](audit-night-cybercryo-22.md) (2026-12-26) — the
+    oQs smooth twin (the face renders strokes, not blocks; the 9-vs-g
+    pair and the curved letters re-proven on the twin)
   - [audit-night-cybercryo-21.md](audit-night-cybercryo-21.md) (2026-12-26) — the
     fade's bubble-only scope, the oqs-laser opening, the typed lanes'
     arm / judge / commit flow, fifty color slots

@@ -24,6 +24,25 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cybercryo-22 (2026-12-26) — the oQs smooth twin: the face's curves as strokes
+
+The owner's question — "apakah bisa dibuat smooth tanpa ada kotak
+kotak renderingnya? apakah itu kena limitasi?" — answered: not a
+limitation. The buffer already carries per-pixel alpha; the boxes
+were the 5x7 grid's own law. The twin derives 2x from the source
+face (no-removal, diagonal bridges), a coverage ink law softens the
+boundary, and the blit is box-compatible — no layout moves. The 9
+against the g re-measured on the twin (the rim's straight columns
+against the sweep's left reach), the bridges pinned on the o, the
+coverage values pinned, and two contact sheets rendered and looked
+at. Instruments: `font::smooth_rows` / `font::smooth_coverage` +
+`paint_glyph_smooth` + the font smooth tests
+(`the_smooth_twin_keeps_every_source_pixel_and_adds_bridges_only`,
+`the_smooth_twin_connects_the_curves_and_keeps_the_line`,
+`the_smooth_coverage_law_names_its_own_values`) + the whole-letter
+and lift pins restated per seat (`smooth_full_ink`,
+`smooth_top_row`).
+
 ### night-cybergym-13 (2026-12-25) — the measured precision, the brand flash, the bubble animation
 
 The owner's asks, translated: verify the precision for real (not a

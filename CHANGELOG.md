@@ -2794,6 +2794,25 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybercryo-22 (2026-12-26) — the oQs smooth twin: the face renders strokes, not blocks
+
+The owner asked whether the small-size blockiness ("8bit hard", the
+curved letters, 9 against g) is a rendering limitation. It is not:
+the buffer carries per-pixel alpha, so the boxes were the 5x7
+grid's own law. The face gains a derived 2x smooth twin — every
+source pixel kept, every diagonal pair's notch bridged (curves read
+as one continuous stroke), boundary pixels softened by the coverage
+law `(set orthogonal neighbors + 1) / 5` — box-compatible with the
+classic metrics: no layout, cell metric, key domain or row geometry
+moves. Words ride the twin at every even scale; a lone glyph (the
+bubble letter, the brand word, the console strip) from scale 2 up;
+the odd title tier keeps the source face so the size hierarchy
+never collapses; the scale-1 floor keeps the classic table where
+the twin cannot fit. The 5x7 source tables stand byte-identical —
+the keys audit, the fuzz gate and the kernel-filter agreement keep
+reading them. The full record:
+[docs/audit-night-cybercryo-22.md](docs/audit-night-cybercryo-22.md).
+
 ### night-cybercryo-21 (2026-12-26) — the fade's bubble-only scope, the oqs-laser opening, the typed lanes' arm / judge / commit flow, fifty color slots
 
 The owner's four new rules, landed and pinned:
