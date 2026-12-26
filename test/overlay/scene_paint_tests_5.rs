@@ -474,8 +474,8 @@ fn the_cells_wear_the_crystal_cut() {
         "the left edge's lower half seats"
     );
     // The corner CUT: the pixel deep inside the chamfer's triangle
-    // (local (3.5, 3.5), a full 3/√2 past the plane) paints NOTHING
-    // — the retired pill's arc filled this corner whole. The pixel
+    // (local (3.5, 3.5), well past the cut plane) paints NOTHING —
+    // the retired pill's arc filled this corner whole. The pixel
     // exactly ON the cut plane (local (5.5, 4.5)) pays the plate at
     // half over the scrim.
     assert_eq!(
