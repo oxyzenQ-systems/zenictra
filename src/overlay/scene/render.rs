@@ -126,11 +126,11 @@ pub fn render_scene(
         }
     }
     // The chrome: the set-master console at its live parked place
-    // (night-masterzen-3: wherever the owner dragged it), the oxyzenQ-77ADC
-    // window while it stands open (night-masterzen-3 — ONE complete
-    // panel, centered, its own surface), and the typed-entry strip
-    // while one stands (the deferred lanes gone live — the words ride
-    // the Chrome, the dim law with it).
+    // (night-masterzen-3: wherever the owner dragged it) and the
+    // oxyzenQ-77ADC window while it stands open (night-masterzen-3 —
+    // ONE complete panel, centered, its own surface; since
+    // night-cybercryo-2 the window's own keyboard rides INSIDE the
+    // panel — the typed-entry strips retired whole).
     paint_console(pixels, width, height, chrome.console, style, 1.0);
     if chrome.window.is_some() {
         // The window fade (night-cybergym-12): the close row's own
@@ -141,8 +141,6 @@ pub fn render_scene(
             .map(window_fade_alpha)
             .unwrap_or(1.0);
         paint_window(pixels, width, height, chrome, style, window_alpha);
-    } else if let Some(entry) = &chrome.entry {
-        paint_strip(pixels, width, height, chrome.console, entry, style);
     }
 }
 

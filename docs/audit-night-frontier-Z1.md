@@ -86,7 +86,7 @@ text.
 
 ## C — the touch wire machine-checked
 
-The click battery pins the v3S wire byte-for-byte; the Kani lane now
+The click battery pins the oxyzenQ-77ADC wire byte-for-byte; the Kani lane now
 proves the wire's laws in the shapes the solver can walk honestly
 (fourteen harnesses across the three new families, all PROVED locally
 in 1m57s on the installed verifier before the push):

@@ -21,15 +21,20 @@ impl SceneState {
             return;
         }
         let before = self.settings.clone();
-        // The form's own one-intent law (night-cybergym-7): every
+        // The keyboard's one-lane law (night-cybercryo-2): every
         // action OUTSIDE the form resolves it — a click IS the
-        // intent marker, and the form's own three cells are the
-        // only ones that keep it standing.
+        // intent marker, and the form's own cells (the input field,
+        // the grid, the verbs) are the only ones that keep it
+        // standing.
         if !matches!(
             action,
-            SheetAction::FocusEditNo | SheetAction::FocusEditKey | SheetAction::ConfirmEdit
+            SheetAction::FocusKbdInput
+                | SheetAction::KbdPress(_)
+                | SheetAction::KbdVerify
+                | SheetAction::KbdDel
+                | SheetAction::KbdConfirm
         ) {
-            self.edit_form = None;
+            self.kbd_form = None;
         }
         match action {
             // The float door (night-cybergym-4, the separation law
@@ -43,100 +48,161 @@ impl SceneState {
                 self.edit_scope_next = EditScope::Float;
                 self.menu = MenuState::Closed;
             }
-            // The edit form's field focuses (night-cybergym-7, the
-            // owner's redesign): a click on a field IS the focus —
-            // the keyboard feeds it from the next stroke. The form
-            // is ONE state: the buffers and any standing refusal
-            // carry across the switch (switching fields is not a
-            // new answer).
-            SheetAction::FocusEditNo => {
-                self.edit_form = Some(EditForm::focus(EditField::No, self.edit_form.take()));
+            // The key-row selection (night-cybercryo-2, the owner's
+            // redesign): the clicked key-x row writes its number into
+            // the view — the bracket mark rides the row, the selected
+            // indicator follows live, and the keyboard below edits
+            // THAT bubble's key on the confirm. The keys lane's form
+            // stands armed with it (a fresh Keys form if none stood).
+            SheetAction::SelectKeyRow(no) => {
+                self.selected_key = no;
+                if self
+                    .kbd_form
+                    .as_ref()
+                    .is_none_or(|f| f.lane != KbdLane::Keys)
+                {
+                    self.kbd_form = Some(KbdForm::new(KbdLane::Keys));
+                }
             }
-            SheetAction::FocusEditKey => {
-                self.edit_form = Some(EditForm::focus(EditField::Key, self.edit_form.take()));
+            // The input field's focus (night-cybercryo-2): a click IS
+            // the focus — the form's own lane stands, the buffer
+            // keeping whatever it carried (the click never erases a
+            // typed word).
+            SheetAction::FocusKbdInput => {
+                if self.kbd_form.is_none() {
+                    self.kbd_form = Some(KbdForm::new(KbdLane::Keys));
+                }
             }
-            // The confirm button (night-cybergym-7, the owner's
-            // ask: "confirm perubahan realtime tanpa wait jeda 3
-            // detik seperti versi old"): the judge runs on the
-            // CLICK. A bind lands live (the form resolves, the
-            // blink gone); the target's own key resolves clean
-            // too (the correct input that was already correct);
-            // every refusal stands as its own color on its own
-            // field — RED the invalid input, YELLOW the taken key
-            // — the blip riding until a correct confirm clears
-            // it, the same word queued for the verbose lane.
-            SheetAction::ConfirmEdit => {
-                let Some(form) = self.edit_form.clone() else {
-                    return;
+            // One virtual-keyboard cell press: the glyph lands under
+            // the lane's own grammar and cap (the STRICT filter — a
+            // char no lane cell carries never lands).
+            SheetAction::KbdPress(ch) => {
+                let lane = self.kbd_form.as_ref().map(|f| f.lane);
+                self.kbd_form = match (self.kbd_form.take(), lane) {
+                    (Some(mut form), _) => {
+                        form.press(ch);
+                        Some(form)
+                    }
+                    (None, Some(_)) | (None, None) => {
+                        let mut form = KbdForm::new(KbdLane::Keys);
+                        form.press(ch);
+                        Some(form)
+                    }
                 };
-                let bubble_keys: Vec<crate::keys::Key> =
-                    self.bubbles.iter().map(|b| b.key).collect();
-                match edit_confirm_judge(&form.no_buffer, &form.key_buffer, &bubble_keys) {
-                    ConfirmVerdict::Bind { no, to } => {
-                        let from = bubble_keys[no - 1];
-                        self.rebind_bubble_live(from, to);
-                        self.edit_notices
-                            .push(format!("bubble no. {no} is now bound to '{to}'"));
-                        // The form resolves with the bind: the field's
-                        // word resets to its placeholder, the blink is
-                        // gone (the correct input landed).
-                        self.edit_form = None;
+            }
+            // The verify button (the owner's double-check ask): the
+            // judge runs on the click — the debug indicator names the
+            // taken key while one stands, "none all fine" while none
+            // does. The buffer keeps its word (the eye reads what it
+            // typed); only a clean commit resolves the refusal.
+            SheetAction::KbdVerify => {
+                if let Some(form) = self.kbd_form.clone() {
+                    match form.lane {
+                        KbdLane::Keys => {
+                            let bubble_keys: Vec<crate::keys::Key> =
+                                self.bubbles.iter().map(|b| b.key).collect();
+                            let word = match kbd_confirm_judge(
+                                self.selected_key,
+                                &form.buffer,
+                                &bubble_keys,
+                            ) {
+                                KbdConfirmVerdict::BadNumber(word)
+                                | KbdConfirmVerdict::InvalidKey(word)
+                                | KbdConfirmVerdict::Collision(word)
+                                | KbdConfirmVerdict::SameKey(word) => word,
+                                KbdConfirmVerdict::Bind { .. } => "none all fine".to_string(),
+                            };
+                            if word == "none all fine" {
+                                if let Some(f) = self.kbd_form.as_mut() {
+                                    f.refusal = None;
+                                }
+                            } else {
+                                self.kbd_refuse(word);
+                            }
+                        }
+                        KbdLane::Session => {
+                            let word =
+                                match session_commit_judge(&form.buffer, &self.settings.sessions) {
+                                    SessionVerdict::Save { .. } => "none all fine".to_string(),
+                                    SessionVerdict::Refuse(word) => word.to_string(),
+                                };
+                            if word == "none all fine" {
+                                if let Some(f) = self.kbd_form.as_mut() {
+                                    f.refusal = None;
+                                }
+                            } else {
+                                self.kbd_refuse(word);
+                            }
+                        }
+                        KbdLane::Color => {
+                            let verdict = color_commit_judge(&form.buffer, &self.settings.colors);
+                            let word = match verdict {
+                                ColorVerdict::Apply { refusal: None, .. } => {
+                                    "none all fine".to_string()
+                                }
+                                ColorVerdict::Apply {
+                                    refusal: Some(word),
+                                    ..
+                                }
+                                | ColorVerdict::Refuse(word) => word.to_string(),
+                            };
+                            if word == "none all fine" {
+                                if let Some(f) = self.kbd_form.as_mut() {
+                                    f.refusal = None;
+                                }
+                            } else {
+                                self.kbd_refuse(word);
+                            }
+                        }
                     }
-                    ConfirmVerdict::SameKey(word) => {
-                        self.edit_notices.push(word);
-                        // Already correct — nothing changes, the
-                        // blink clears all the same.
-                        self.edit_form = None;
-                    }
-                    ConfirmVerdict::BadNumber(word) => {
-                        self.edit_notices.push(word.clone());
-                        // The blip stands on the number field — the
-                        // buffers stay (the eye reads what it
-                        // typed) until a correct confirm resolves.
-                        self.edit_form = Some(EditForm {
-                            focus: form.focus,
-                            no_buffer: form.no_buffer,
-                            key_buffer: form.key_buffer,
-                            refusal: Some(EditRefusal {
-                                field: EditField::No,
-                                blink: EditBlink::Red,
-                                word,
-                            }),
-                            blink_on: true,
-                            blink_last_flip: std::time::Instant::now(),
-                        });
-                    }
-                    ConfirmVerdict::InvalidKey(word) => {
-                        self.edit_notices.push(word.clone());
-                        // The red blip on the key field.
-                        self.edit_form = Some(EditForm {
-                            focus: form.focus,
-                            no_buffer: form.no_buffer,
-                            key_buffer: form.key_buffer,
-                            refusal: Some(EditRefusal {
-                                field: EditField::Key,
-                                blink: EditBlink::Red,
-                                word,
-                            }),
-                            blink_on: true,
-                            blink_last_flip: std::time::Instant::now(),
-                        });
-                    }
-                    ConfirmVerdict::Collision(word) => {
-                        self.edit_notices.push(word.clone());
-                        // The yellow blip — the taken key's own color.
-                        self.edit_form = Some(EditForm {
-                            focus: form.focus,
-                            no_buffer: form.no_buffer,
-                            key_buffer: form.key_buffer,
-                            refusal: Some(EditRefusal {
-                                field: EditField::Key,
-                                blink: EditBlink::Yellow,
-                                word,
-                            }),
-                            blink_on: true,
-                            blink_last_flip: std::time::Instant::now(),
-                        });
+                }
+            }
+            // The del button (the wrong-input eraser): the buffer
+            // empties whole, the refusal clearing with it.
+            SheetAction::KbdDel => {
+                if let Some(form) = self.kbd_form.as_mut() {
+                    form.clear();
+                }
+            }
+            // The confirm button (the keys lane's judge): the rebind
+            // lands live on the click — a bind resolves the form, a
+            // refusal stands as its own color on the field (RED the
+            // invalid input, YELLOW the taken key), the blip riding
+            // until a clean confirm clears it.
+            SheetAction::KbdConfirm => {
+                if let Some(form) = self.kbd_form.clone()
+                    && form.lane == KbdLane::Keys
+                {
+                    let bubble_keys: Vec<crate::keys::Key> =
+                        self.bubbles.iter().map(|b| b.key).collect();
+                    match kbd_confirm_judge(self.selected_key, &form.buffer, &bubble_keys) {
+                        KbdConfirmVerdict::Bind { no, to } => {
+                            let from = bubble_keys[no - 1];
+                            self.rebind_bubble_live(from, to);
+                            self.edit_notices
+                                .push(format!("bubble no. {no} is now bound to '{to}'"));
+                            // The form resolves with the bind: the
+                            // buffer resets, the blink is gone.
+                            self.kbd_form = None;
+                        }
+                        KbdConfirmVerdict::SameKey(word) => {
+                            self.edit_notices.push(word);
+                            // Already correct — nothing changes, the
+                            // blink clears all the same.
+                            self.kbd_form = None;
+                        }
+                        KbdConfirmVerdict::BadNumber(word) => {
+                            self.edit_notices.push(word.clone());
+                            self.kbd_refuse(word);
+                        }
+                        KbdConfirmVerdict::InvalidKey(word) => {
+                            self.edit_notices.push(word.clone());
+                            self.kbd_refuse(word);
+                        }
+                        KbdConfirmVerdict::Collision(word) => {
+                            self.edit_notices.push(word.clone());
+                            self.kbd_refuse(word);
+                        }
                     }
                 }
             }
@@ -242,20 +308,62 @@ impl SceneState {
                     self.active_session = Some(name);
                 }
             }
-            // The add-session row: the name entry strip opens (its
-            // own modal surface — the commit saves the LIVE layout
-            // under the typed name, the window returns).
+            // The add-session verb (night-cybercryo-2): the session
+            // lane's judge runs on the click — a clean save lands
+            // (the LIVE layout under the typed name, the active mark
+            // following), a refusal stands on the debug row.
             SheetAction::AddSession => {
-                self.menu = MenuState::NameEntry;
-                self.entry = Some(EntryState::new(EntryKind::Name));
+                if let Some(form) = self.kbd_form.clone()
+                    && form.lane == KbdLane::Session
+                {
+                    match session_commit_judge(&form.buffer, &self.settings.sessions) {
+                        SessionVerdict::Save { name } => {
+                            let layout = self.bubbles.clone();
+                            // The saved look lanes ride with it
+                            // (night-cybergym-11): the theme, style,
+                            // engine, opening, motion the estate wears
+                            // at the save.
+                            let look = (
+                                Some(self.settings.theme),
+                                Some(self.settings.style),
+                                Some(self.settings.engine),
+                                Some(self.settings.opening),
+                                Some(self.settings.motion),
+                            );
+                            self.active_session = Some(name.clone());
+                            self.settings.sessions.push(crate::settings::Session {
+                                name,
+                                layout,
+                                theme: look.0,
+                                style: look.1,
+                                engine: look.2,
+                                opening: look.3,
+                                motion: look.4,
+                            });
+                            self.adc_dirty = true;
+                            // The form resolves with the save: the
+                            // buffer resets, the blink is gone.
+                            self.kbd_form = None;
+                        }
+                        SessionVerdict::Refuse(word) => {
+                            self.edit_notices.push(word.to_string());
+                            self.kbd_refuse(word.to_string());
+                        }
+                    }
+                }
             }
-            // The del-session row: the ACTIVE named session leaves
-            // (the pill that wore [active]); an empty list is legal —
-            // the live setup needs no name.
+            // The del-session verb: the ACTIVE named session leaves
+            // (an empty list is legal — the live setup needs no
+            // name); the session lane's form clears with it.
             SheetAction::DelSession => {
                 if let Some(name) = self.active_session.clone() {
                     self.settings.sessions.retain(|s| s.name != name);
                     self.active_session = None;
+                    if let Some(form) = self.kbd_form.as_mut()
+                        && form.lane == KbdLane::Session
+                    {
+                        form.clear();
+                    }
                 }
             }
             SheetAction::SetStyle(style) => {
@@ -287,15 +395,63 @@ impl SceneState {
             SheetAction::SetCanvas(preset) => {
                 self.settings.canvas = preset;
             }
-            // The typed hex strip replaces the window (its own modal
-            // surface — the commit returns or refuses with the
-            // verdict word).
-            SheetAction::OpenHex => {
-                self.menu = MenuState::HexEntry;
-                self.entry = Some(EntryState::new(EntryKind::Hex));
+            // The color dot's cycle (night-cybercryo-2): the live
+            // color walks the saved list forward, wrapping — the
+            // realtime switch the mini box owns ("if I fill white,
+            // the box turns white" — the fill IS the value).
+            SheetAction::CycleColor => {
+                if let Some(index) = self
+                    .settings
+                    .colors
+                    .iter()
+                    .position(|c| *c == self.settings.color)
+                {
+                    let next = (index + 1) % self.settings.colors.len();
+                    let color = self.settings.colors[next];
+                    self.settings.color = color;
+                    self.style.gradient_start = color;
+                }
             }
-            // Free the active color's saved slot (the ten-slot
-            // law; the last color stays — the dim law names it).
+            // The add-colors verb (night-cybercryo-2): the color
+            // lane's judge runs on the click — the hex applies
+            // REALTIME and its slot saves when the law allows; a
+            // duplicate refuses on the debug row ("duplicate colors"),
+            // a wrong format refuses with the owner's own words.
+            SheetAction::AddColors => {
+                if let Some(form) = self.kbd_form.clone()
+                    && form.lane == KbdLane::Color
+                {
+                    match color_commit_judge(&form.buffer, &self.settings.colors) {
+                        ColorVerdict::Refuse(word) => {
+                            self.edit_notices.push(word.to_string());
+                            self.kbd_refuse(word.to_string());
+                        }
+                        ColorVerdict::Apply {
+                            color,
+                            push_slot,
+                            refusal,
+                        } => {
+                            // The color applies REALTIME (every
+                            // bubble's gradient on the next frame);
+                            // the slot pushes when the law allows.
+                            self.settings.color = color;
+                            self.style.gradient_start = color;
+                            self.adc_dirty = true;
+                            if push_slot {
+                                self.settings.colors.push(color);
+                            }
+                            match refusal {
+                                Some(word) => self.kbd_refuse(word.to_string()),
+                                None => self.kbd_form = None,
+                            }
+                        }
+                    }
+                }
+            }
+            // Free the active color's saved slot (the del-colors
+            // verb, the owner's rename of remove-colors): the
+            // default branding color never drops (the floor law,
+            // the dim law names it).
             SheetAction::DropColor => {
                 if self.settings.colors.len() > 1 {
                     self.settings.colors.retain(|c| *c != self.settings.color);
@@ -382,7 +538,7 @@ impl SceneState {
         // window that is no longer there.
         if self.menu != MenuState::Window {
             self.window_press = None;
-            self.edit_form = None;
+            self.kbd_form = None;
         }
         // The size moved every hit box: the region follows, then the
         // frame. A failure closes the scene (the shutdown lane every
@@ -393,5 +549,29 @@ impl SceneState {
         if self.repaint().is_err() {
             self.closed = true;
         }
+    }
+
+    /// The standing refusal on the keyboard's field
+    /// (night-cybercryo-2): the word lands on the debug row and the
+    /// blip's color follows the verdict kind — RED the invalid
+    /// input, YELLOW the taken key (the two-color law the edit
+    /// form carried). The buffer keeps its word (the eye reads
+    /// what it typed); only a clean commit resolves the refusal.
+    fn kbd_refuse(&mut self, word: String) {
+        let Some(form) = self.kbd_form.as_mut() else {
+            return;
+        };
+        let blink = if word.starts_with("duplicate") || word.contains("already owns") {
+            EditBlink::Yellow
+        } else {
+            EditBlink::Red
+        };
+        form.refusal = Some(KbdRefusal {
+            field: KbdField::Input,
+            blink,
+            word,
+        });
+        form.blink_on = true;
+        form.blink_last_flip = std::time::Instant::now();
     }
 }

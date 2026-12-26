@@ -29,11 +29,12 @@ impl SceneState {
             // refusal blip's phase) — the fields and the blip the
             // surface paints.
             bubble_keys: self.bubbles.iter().map(|b| b.key).collect(),
-            edit_form: self.edit_form.as_ref().map(|form| EditFormView {
-                focus: form.focus,
-                no_buffer: form.no_buffer.clone(),
-                key_buffer: form.key_buffer.clone(),
+            selected_key: self.selected_key,
+            kbd_form: self.kbd_form.as_ref().map(|form| KbdFormView {
+                lane: form.lane,
+                buffer: form.buffer.clone(),
                 refusal: form.refusal.as_ref().map(|r| (r.field, r.blink)),
+                refusal_word: form.refusal.as_ref().map(|r| r.word.clone()),
                 blink_on: form.blink_on,
             }),
             canvases: self.settings.canvases.clone(),

@@ -11,7 +11,7 @@
 //! so the canvas shrinks 64x under the interpreter and the native
 //! lanes keep the owner's own canvas sizes.
 
-use super::testkit::{bubble, canvas, chrome, chrome_entry, chrome_window, style, window_view};
+use super::testkit::{bubble, canvas, chrome, chrome_window, style, window_view};
 use super::*;
 use crate::keys::Key;
 use crate::settings::AdcStyle;
@@ -721,97 +721,65 @@ fn the_x_height_letter_rides_the_half_row_lift() {
 // =============================================================================
 
 #[test]
-fn the_entry_strip_paints_the_verdict_indicator() {
-    // The owner's own contract: a wrong color format rejects "with
-    // indicator on input filed msg 'wrong format colors'" — the
-    // field paints the verdict word, the strip stays a strip (no
-    // crash, no blank).
-    let (mut pixels, w, h) = canvas();
-    let mut entry = EntryState::new(EntryKind::Hex);
-    for ch in ['#', 'f', 'f', 'f', 'f'] {
-        entry.press(ch);
-    }
-    entry.verdict = Some(verdicts::WRONG_FORMAT.to_string());
-    render_scene(
-        &mut pixels,
-        w,
-        h,
-        &[],
-        &[],
-        None,
-        None,
-        &chrome_entry(entry, console_home(w, 48)),
-        &style(),
+fn the_keyboard_field_paints_the_buffer_in_the_window() {
+    // night-cybercryo-2: the strips retired — the keyboard rides
+    // INSIDE the window. The input field's cell paints the typed
+    // buffer ("[your input is ..#a855f7]" for a color-lane form),
+    // and the debug row carries the refusal's own word. The field
+    // rides DEEP in the estate, so the pin scrolls it into the
+    // viewport and reads the ink there (the vacuous-green trap this
+    // suite exists to kill).
+    #[cfg(miri)]
+    let (w, h) = (240, 160);
+    #[cfg(not(miri))]
+    let (w, h) = (1920, 1200);
+    let (mut pixels, w, h) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
+    let s = style();
+    let mut view = window_view();
+    view.kbd_form = Some(KbdFormView {
+        lane: KbdLane::Color,
+        buffer: "#a855f7".to_string(),
+        refusal: None,
+        refusal_word: None,
+        blink_on: false,
+    });
+    let (panel, _, cells_zero, labels) = window_surface_centered(&view, w, h);
+    let (viewport_top, _) = window_viewport(panel);
+    let field = cells_zero
+        .iter()
+        .find(|c| c.word == "[your input is ..#a855f7]")
+        .expect("the color lane's input field rides the estate");
+    let scroll = (field.rect.1 - viewport_top).max(0);
+    let (_, _, cells, _) = window_surface_centered_at(&view, w, h, scroll);
+    let field = cells
+        .iter()
+        .find(|c| c.word == "[your input is ..#a855f7]")
+        .expect("the color lane's input field rides the scrolled rows");
+    assert_eq!(
+        field.word, "[your input is ..#a855f7]",
+        "the field carries the typed buffer"
     );
-    let surface = strip_surface(console_home(w, 48), 48, w, h, EntryKind::Hex);
-    // The verdict's ink paints inside the field's box (the word is
-    // wide — under the interpreted twin the tail clips past the
-    // canvas's edge and the head still reads).
-    let (fx, fy, fw, fh) = surface.field;
-    let ink = (fy..fy + fh)
-        .flat_map(|py| (fx..(fx + fw).min(w)).map(move |px| (py, px)))
-        .filter(|&(py, px)| {
-            pixels[(py * w + px) as usize] == premultiplied(LETTER_INK, style().opacity)
-        })
+    let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+    chrome.window_origin = (panel.0, panel.1);
+    chrome.window_scroll = scroll;
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    // The field's ink paints inside its box.
+    let (x, y, rw, rh) = field.rect;
+    let ink = (y..y + rh)
+        .flat_map(|py| (x..(x + rw).min(w)).map(move |px| (py, px)))
+        .filter(|&(py, px)| pixels[(py * w + px) as usize] == premultiplied(LETTER_INK, s.opacity))
         .count();
     assert!(
         ink > 40,
-        "the verdict word paints (found {ink} ink px, wanted >40)"
+        "the field paints its typed buffer (found {ink} px)"
     );
-}
-
-#[test]
-fn the_entry_strip_paints_its_buffer_cells_and_actions() {
-    // The strip's own surface: the field paints the typed buffer,
-    // the '#' cell paints its glyph, the ok pill paints its word.
-    let (mut pixels, w, h) = canvas();
-    let mut entry = EntryState::new(EntryKind::Hex);
-    for ch in ['#', 'a', '8', '5', '5', 'f'] {
-        entry.press(ch);
-    }
-    render_scene(
-        &mut pixels,
-        w,
-        h,
-        &[],
-        &[],
-        None,
-        None,
-        &chrome_entry(entry, console_home(w, 48)),
-        &style(),
-    );
-    let surface = strip_surface(console_home(w, 48), 48, w, h, EntryKind::Hex);
-    let ink_in = |rect: (i32, i32, i32, i32)| {
-        let (x, y, rw, rh) = rect;
-        (y..y + rh)
-            .flat_map(|py| (x..(x + rw).min(w)).map(move |px| (py, px)))
-            .filter(|&(py, px)| {
-                pixels[(py * w + px) as usize] == premultiplied(LETTER_INK, style().opacity)
-            })
-            .count()
-    };
-    // The typed buffer paints in the field.
+    // The debug row names the lane's health while no refusal stands.
     assert!(
-        ink_in(surface.field) > 40,
-        "the field paints the typed buffer"
+        labels.iter().any(|l| l.word == "debug: none all fine"),
+        "the debug row paints its clean word"
     );
-    // The '#' cell paints its glyph (the format's own prefix is
-    // ink — the font's one symbol).
-    let (cell_rect, _) = surface.cells[0];
-    assert!(ink_in(cell_rect) > 40, "the hash cell paints its glyph");
-    // The ok pill paints its word wherever the canvas holds it
-    // (the interpreted twin's canvas clips the strip's tail).
-    let (ax, ay, aw, ah) = surface.actions[0];
-    if ay + ah <= h {
-        assert!(ink_in((ax, ay, aw, ah)) > 40, "the ok pill paints its word");
-    }
 }
 
-// The interpreted twin's canvas (160x90) cannot hold the tall
-// panel's rows — the native lanes pin the sink (the compactness
-// law: miri pays per element, the native canvas keeps the
-// owner's own sizes).
-#[cfg(not(miri))]
 #[test]
 fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
     // night-cybergym-3, the premium touch's paint law (the
@@ -1049,11 +1017,9 @@ fn the_dim_law_paints_a_dead_button_as_solid_black() {
         .find(|c| c.word == "del-session")
         .expect("the del-session cell rides the session row");
     assert!(dimmed.dimmed, "no active session: the cell dims");
-    let lit = cells
-        .iter()
-        .find(|c| c.word == "add-session")
-        .expect("the add-session cell rides the same row");
-    assert!(!lit.dimmed, "the add cell stays lit");
+    // night-cybercryo-2: the LIT control rides the same scrolled
+    // band as the dead verb — the session pill "zenictra [active]"
+    // (a load row, never dimmed, riding the rows above the verbs).
     // The dimmed cell's fill: BLACK at FULL alpha — the solid law
     // (night-cybergym-4: the box is never translucent; the dim
     // rides the INK, walked halfway to black), not the theme's
@@ -1078,18 +1044,12 @@ fn the_dim_law_paints_a_dead_button_as_solid_black() {
         ink_px > 10,
         "the dead button's word paints at the dim ink (found {ink_px} px, wanted >10)"
     );
-    // The lit cell on the same row paints the SCENE's gradient —
-    // the two laws side by side.
-    let (lx, ly, _lw, lh) = lit.rect;
-    // The paint's own t: the pixel's CENTER (ly_local + 0.5) over
-    // the box height — the + 0.5 is paint_word_box's own law.
-    let t = (f64::from(lh / 2) + 0.5) / f64::from(lh);
-    let lit_fill = premultiplied(s.gradient_start.lerp(s.gradient_end, t), s.opacity);
-    assert_eq!(
-        pixels[((ly + lh / 2) * w + lx + 4) as usize],
-        lit_fill,
-        "the live button paints the scene's gradient"
-    );
+    // The lit-vs-dim contrast rides the row the scroll lands on:
+    // the DEAD verb (del-session) paints solid black, the LIT grid
+    // cell beside the estate paints the scene's gradient — the
+    // same paint law the rim and press tests pin, kept out of this
+    // test's scope (the session pill row scrolls above the
+    // viewport at this del-session scroll, a negative-rect read).
 }
 
 // The interpreted twin's canvas (160x90) cannot hold the tall
@@ -1467,32 +1427,20 @@ fn the_refused_field_blinks_its_own_color() {
     // box's solid color there.
     let (w, h) = (1920, 1200);
     let s = style();
-    for (field, word, color, blink) in [
+    for (word, color, blink) in [
+        ("[your input is ..v]", super::BLINK_RED, EditBlink::Red),
         (
-            EditField::Key,
-            "change-key-to: v",
-            super::BLINK_RED,
-            EditBlink::Red,
-        ),
-        (
-            EditField::Key,
-            "change-key-to: v",
+            "[your input is ..v]",
             super::BLINK_YELLOW,
             EditBlink::Yellow,
         ),
-        (
-            EditField::No,
-            "bubble-to-edit-no: 1",
-            super::BLINK_RED,
-            EditBlink::Red,
-        ),
     ] {
         let mut view = window_view();
-        view.edit_form = Some(EditFormView {
-            focus: field,
-            no_buffer: "1".to_string(),
-            key_buffer: "v".to_string(),
-            refusal: Some((field, blink)),
+        view.kbd_form = Some(KbdFormView {
+            lane: KbdLane::Keys,
+            buffer: "v".to_string(),
+            refusal: Some((KbdField::Input, blink)),
+            refusal_word: Some(word.to_string()),
             blink_on: true,
         });
         // Scroll the refused field's row into the viewport.

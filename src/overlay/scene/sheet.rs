@@ -9,14 +9,15 @@ use super::*;
 pub const CONSOLE_MARGIN_PX: i32 = 12;
 /// The set-master's menu stack (night-masterzen-2, oxyzenQ-77ADC): the
 /// console's click opens the oxyzenQ-77ADC window — the realtime
-/// settings surface, ONE floating panel — and the window's `type`
-/// and `add-session` rows open the two entry strips (HexEntry,
-/// NameEntry) that carry the typed input, the on-screen cell strip
-/// the font grew its digits for. Every open state is MODAL in its
-/// input (the whole output's input region: a press outside never
-/// falls through) and resolves only on its own verbs (the
-/// only-button law, night-cybergym-5): a stray click is swallowed,
-/// never a close.
+/// settings surface, ONE floating panel, INDEPENDENT since
+/// night-cybercryo-2 (the window claims only its own panel's
+/// rect in the input region; the cursor outside it owns the apps
+/// below). The typed-entry strips retired with the
+/// night-cybercryo-2 redesign: the keyboard is the window's own
+/// always-visible cell grid (the strict grammar — a lane's
+/// buffer admits only what its own cells carry). The window
+/// resolves only on its own verbs (the only-button law,
+/// night-cybergym-5): a stray click is swallowed, never a close.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum MenuState {
     /// Closed — the console paints alone.
@@ -26,7 +27,7 @@ pub enum MenuState {
     /// ONE complete floating panel, CENTERED on the canvas until the
     /// header grip parks it elsewhere — every lane the set-master
     /// owns as a row: the main setup rows (save-setup, the float
-    /// door, the key list, the edit form, the bubble count steppers,
+    /// door, the key list, the keyboard, the bubble count steppers,
     /// the sessions), the advanced rows (colors, the seven shapes,
     /// size, fade, the engine, the themes), and the program rows
     /// (the canvas presets, the bubble animation, the opening,
@@ -34,32 +35,25 @@ pub enum MenuState {
     /// a row's click applies realtime, the window stays open across
     /// its own rows (the tuning law the sheet already carried).
     Window,
-    /// The typed-hex entry strip: the # 0-9 a-f cells, the field
-    /// with the owner's own verdict words, the ok / del / exit
-    /// actions.
-    HexEntry,
-    /// The session-name entry strip: the a-z 0-9 space cells, the
-    /// field with the name laws, the same actions.
-    NameEntry,
 }
 
 impl MenuState {
     /// The static pill words this state paints, top to bottom —
     /// always none today: the window is its own surface
-    /// (window_surface) and the strips are theirs (strip_surface).
-    /// The method stays for the tests that pin the empty answer.
+    /// (window_surface). The method stays for the tests that pin
+    /// the empty answer.
     pub fn pills(self) -> &'static [&'static str] {
         match self {
-            MenuState::Closed | MenuState::Window | MenuState::HexEntry | MenuState::NameEntry => {
-                &[]
-            }
+            MenuState::Closed | MenuState::Window => &[],
         }
     }
 
-    /// True while this state paints a typed-entry strip (the
-    /// field/cell surface) instead of the window.
+    /// True while this state paints a typed-entry strip — always
+    /// false since night-cybercryo-2 (the strips retired into the
+    /// window's own keyboard; the flag stays for the region law's
+    /// match arms and the tests that pin the retired estate).
     pub fn is_strip(self) -> bool {
-        matches!(self, MenuState::HexEntry | MenuState::NameEntry)
+        false
     }
 
     /// True when any menu state is open (the modal law's flag).
@@ -104,23 +98,37 @@ pub enum SheetAction {
     /// rows ARE the keys lane now — a row's ARM is the explicit
     /// intent no scope gate can beat.
     SetupFloat,
-    /// Focus the edit form's number field (night-cybergym-7, the
-    /// owner's redesign): bubble-to-edit-no — the keyboard feeds
-    /// the digits, the current-key-use indicator follows live. The
-    /// form is one state: the buffers and any standing refusal
-    /// carry across the field switch.
-    FocusEditNo,
-    /// Focus the edit form's key field: change-key-to — the
-    /// keyboard builds the new key's word (letters append, an
-    /// unambiguous stroke replaces).
-    FocusEditKey,
-    /// The confirm button (night-cybergym-7, the owner's ask:
-    /// "confirm perubahan realtime tanpa wait jeda 3 detik seperti
-    /// versi old"): the judge runs on the CLICK — a bind lands
-    /// live, an invalid input blinks the field red, a taken key
-    /// blinks it yellow, and the blink stands until a correct
-    /// confirm resolves it.
-    ConfirmEdit,
+    /// Select a key row for the edit (night-cybercryo-2, the
+    /// owner's redesign): the key-x rows are indicator + BUTTON now
+    /// — a click writes the row's number into the view (the
+    /// bracket mark rides the selected row, the selected-key
+    /// indicator follows live), the keyboard below edits THAT
+    /// bubble's key.
+    SelectKeyRow(usize),
+    /// Focus the window's own input field (night-cybercryo-2):
+    /// the shared keyboard block's "[your input is ..]" cell — a
+    /// click IS the focus, the physical keyboard feeding it while
+    /// the cursor stands inside the window (the independence law).
+    FocusKbdInput,
+    /// One virtual-keyboard cell press (night-cybercryo-2): the
+    /// glyph lands in the lane's buffer under the lane's cap —
+    /// the STRICT grammar, only what a lane's own cells carry.
+    KbdPress(char),
+    /// The verify button (night-cybercryo-2, the owner's
+    /// double-check ask): the collision judge runs on the click —
+    /// the debug indicator names the taken key while one stands,
+    /// "none all fine" while none does.
+    KbdVerify,
+    /// The del button (night-cybercryo-2, the wrong-input eraser):
+    /// the lane's buffer empties whole (the owner's "delete if
+    /// wrong input" — one press, one clean slate), the refusal
+    /// clears with it.
+    KbdDel,
+    /// The confirm button (night-cybercryo-2, the keys lane's
+    /// judge): the rebind lands live on the click — the judge is
+    /// [`kbd_confirm_judge`], the two-color refusal law riding
+    /// the field it refused.
+    KbdConfirm,
     /// Add one bubble (the count stepper's + lane): the next free
     /// letter, the default mode and inject, a cascade position —
     /// the 50-key law and the free-key law name their refusals.
@@ -135,10 +143,11 @@ pub enum SheetAction {
     SaveSetup,
     /// Load a named session (its layout becomes the live one).
     LoadSession(String),
-    /// Open the session-name entry strip (the add-session row); the
-    /// commit saves the LIVE layout under the typed name.
+    /// Open the session-name lane's keyboard (the add-session
+    /// verb); the commit saves the LIVE layout under the typed
+    /// name.
     AddSession,
-    /// Delete the ACTIVE named session (the del-session row; the
+    /// Delete the ACTIVE named session (the del-session verb; the
     /// last session may leave — an empty list is legal).
     DelSession,
     /// Apply a shape, realtime.
@@ -150,13 +159,22 @@ pub enum SheetAction {
     FadeStep(f64),
     /// Apply a saved color, realtime.
     SetColor(Rgb),
+    /// Cycle the live color to the next saved slot
+    /// (night-cybercryo-2, the color dot): a press on the dot
+    /// walks the saved list forward, wrapping — the realtime
+    /// switch the mini box owns.
+    CycleColor,
     /// Make a saved canvas preset the active one (the preset pill's
     /// click — the default-layout coordinate space).
     SetCanvas((u32, u32)),
-    /// Open the typed hex strip (the color row's type cell).
-    OpenHex,
-    /// Free the active color's saved slot (the ten-slot law; the
-    /// remove-color row).
+    /// The add-colors verb (night-cybercryo-2): the color lane's
+    /// judge — the typed hex applies REALTIME and its slot saves
+    /// when the law allows (a duplicate refuses on the debug
+    /// indicator, "duplicate colors").
+    AddColors,
+    /// Free the active color's saved slot (the del-colors verb —
+    /// the owner's rename of the remove-colors row; the default
+    /// branding color never drops, the dim law names the floor).
     DropColor,
     /// Apply an engine profile, realtime.
     SetEngine(crate::settings::AdcEngine),
@@ -210,23 +228,25 @@ pub struct SheetCell {
     pub action: SheetAction,
 }
 
-/// The edit form's view (night-cybergym-7, the owner's
-/// redesign): what the form's rows and the blink paint — the
-/// focused field, the two typed buffers, and the standing refusal
-/// (its field, its color, and the blink's phase — true = the lit
-/// half of the blip).
+/// The keyboard form's view (night-cybercryo-2): what the shared
+/// block's field and debug row paint — the lane the form rides,
+/// its typed buffer, and the standing refusal (the field and
+/// color it blinks). The blink's PHASE is the view's own flag
+/// (the tick flips it at the cadence, the dark half paints
+/// nothing).
 #[derive(Debug, Clone, PartialEq)]
-pub struct EditFormView {
-    /// The focused field (which one the keyboard feeds).
-    pub focus: EditField,
-    /// The number field's typed digits ("" = the placeholder's
-    /// default, bubble 1).
-    pub no_buffer: String,
-    /// The key field's typed word ("" = the placeholder "v").
-    pub key_buffer: String,
-    /// The standing refusal: its field, its color, and the phase
-    /// the blip paints (None while no verdict stands).
-    pub refusal: Option<(EditField, EditBlink)>,
+pub struct KbdFormView {
+    /// The lane whose buffer this form carries (keys, session or
+    /// color — the grammar and the verbs follow it).
+    pub lane: KbdLane,
+    /// The typed buffer so far ("" paints the bare placeholder).
+    pub buffer: String,
+    /// The standing refusal: its field and its color (None while
+    /// no verdict stands).
+    pub refusal: Option<(KbdField, EditBlink)>,
+    /// The refusal's own word — what the debug row paints (the
+    /// terminal prints the same).
+    pub refusal_word: Option<String>,
     /// The blink's phase — the tick flips it at the cadence.
     pub blink_on: bool,
 }
@@ -268,11 +288,17 @@ pub struct WindowView {
     /// own estate — one row per live bubble, the counter above
     /// them).
     pub bubble_keys: Vec<crate::keys::Key>,
-    /// The edit form (night-cybergym-7): the focused field, its
-    /// typed buffers, and the standing refusal — None while no
-    /// field stands focused (the rows still paint, on their
-    /// placeholder defaults).
-    pub edit_form: Option<EditFormView>,
+    /// The selected key row (night-cybercryo-2): the bubble the
+    /// keyboard's confirm edits — the CLICKED key row writes it
+    /// (the bracket mark rides that row), the default 1 while
+    /// nothing stands. Honest while out of range (the indicator
+    /// paints the dash).
+    pub selected_key: usize,
+    /// The window's own keyboard form (night-cybercryo-2): the
+    /// lane, the buffer, and the standing refusal — None while no
+    /// lane holds a typed buffer (the blocks still paint, on
+    /// their empty placeholders).
+    pub kbd_form: Option<KbdFormView>,
     /// The canvas presets, at most ten (the canvas rows).
     pub canvases: Vec<(u32, u32)>,
     /// The active canvas preset (the row that carries [active]).
@@ -374,20 +400,18 @@ pub const MENU_PILL_H: i32 = 30;
 pub const MENU_PILL_GAP: i32 = 8;
 
 // =============================================================================
-// The oxyzenQ-77ADC typed-entry strip (the deferred lanes, gone live)
+// The window's own keyboard (night-cybercryo-2, the owner's redesign)
 // =============================================================================
 //
-// The owner's contract, verbatim: a user "can set other color with
-// rules code format should same as a default if wrong input code
-// color format zenictra not crash but reject with indicator on
-// input filed msg 'wrong format colors'", and "enter name session
-// 'my pubg setup 1' click save successfully". The overlay owns NO
-// keyboard (KeyboardInteractivity::None is the law — a macro
-// engine's layer must never steal the session's keys, and the tap
-// itself observes letters only, so digits never ride the kernel
-// lane), so the typing surface is the ON-SCREEN CELL STRIP the
-// font grew its digits for: one clickable cell per glyph, the
-// field above showing the buffer and the verdict words, the
-// actions (ok / del / exit) as pills below — one geometry, one
-// paint, one hit-test, the same rounded-box grammar every pill
-// already carries.
+// The owner's contract, carried: a wrong color format never crashes —
+// it refuses with the debug indicator's own word ("wrong format
+// colors"); a session name commits on the click ("enter name session
+// 'my pubg setup 1' click save successfully"). The overlay owns NO
+// keyboard focus (KeyboardInteractivity::None is the law — a macro
+// engine's layer must never steal the session's keys), so the typing
+// surface is the WINDOW'S OWN ALWAYS-VISIBLE CELL GRID: the same
+// clickable cells the strips carried, now riding inside the panel
+// beside their lane — one geometry, one paint, one hit-test, the
+// same rounded-box grammar every pill already carries, and the
+// STRICT grammar law (a lane's buffer admits only what its own
+// cells carry — a "$" typed on the physical row never lands).

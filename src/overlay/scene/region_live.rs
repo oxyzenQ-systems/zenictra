@@ -58,19 +58,6 @@ impl SceneState {
                     window_surface(&view, self.width, self.height, origin, self.window_scroll);
                 vec![panel]
             }
-            MenuState::HexEntry | MenuState::NameEntry => {
-                let Some(entry) = self.entry.as_ref() else {
-                    return Vec::new();
-                };
-                let surface = strip_surface(
-                    self.console,
-                    self.style.size,
-                    self.width,
-                    self.height,
-                    entry.kind,
-                );
-                vec![surface.bounds]
-            }
         }
     }
 
@@ -244,7 +231,6 @@ impl SceneState {
                 window_origin,
                 window_scroll: self.window_scroll,
                 window_press: self.window_press.clone(),
-                entry: self.entry.clone(),
                 // The window's own view: Some only while it stands
                 // open — the live values the labels and cells paint,
                 // rebuilt every frame so a click answers on the very
@@ -267,11 +253,12 @@ impl SceneState {
                         .collect(),
                     active_session: self.active_session.clone(),
                     bubble_keys: self.bubbles.iter().map(|b| b.key).collect(),
-                    edit_form: self.edit_form.as_ref().map(|form| EditFormView {
-                        focus: form.focus,
-                        no_buffer: form.no_buffer.clone(),
-                        key_buffer: form.key_buffer.clone(),
+                    selected_key: self.selected_key,
+                    kbd_form: self.kbd_form.as_ref().map(|form| KbdFormView {
+                        lane: form.lane,
+                        buffer: form.buffer.clone(),
                         refusal: form.refusal.as_ref().map(|r| (r.field, r.blink)),
+                        refusal_word: form.refusal.as_ref().map(|r| r.word.clone()),
                         blink_on: form.blink_on,
                     }),
                     canvases: self.settings.canvases.clone(),

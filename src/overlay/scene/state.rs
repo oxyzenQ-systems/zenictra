@@ -212,19 +212,20 @@ pub(super) struct SceneState {
     /// True when the settings changed since the player's last
     /// persist (the save lane's trigger).
     pub(super) adc_dirty: bool,
-    /// The typed-entry state while a strip stands open (the
-    /// deferred lanes gone live): the buffer, its kind, and the
-    /// verdict word the field paints. None while no strip is up.
-    pub(super) entry: Option<EntryState>,
-    /// The live edit form (night-cybergym-7, the owner's
-    /// redesign): Some while a field stands focused — the focused
-    /// field, the two typed buffers, and any standing refusal's
-    /// blink phase. Every OTHER window action resolves it (the
-    /// click IS the intent marker; one intent at a time).
-    pub(super) edit_form: Option<EditForm>,
-    /// The edit form's verbose notices (night-cybergym-7), queued
-    /// for the player's println — the terminal's own honest lane
-    /// ("not only the verbose lane should tell about invalid input").
+    /// The window's own keyboard form (night-cybercryo-2): Some
+    /// while a lane holds a typed buffer — the lane, the buffer,
+    /// and any standing refusal's blink phase. Every OTHER window
+    /// action resolves it (the click IS the intent marker; one
+    /// lane at a time).
+    pub(super) kbd_form: Option<KbdForm>,
+    /// The selected key row (night-cybercryo-2): the bubble the
+    /// keyboard's confirm edits — the clicked key-x row writes
+    /// it, the default 1.
+    pub(super) selected_key: usize,
+    /// The keyboard's verbose notices (the edit form's own lane,
+    /// carried), queued for the player's println — the terminal's
+    /// own honest lane ("not only the verbose lane should tell
+    /// about invalid input").
     pub(super) edit_notices: Vec<String>,
     /// The ACTIVE session's name (night-masterzen-3): set by a
     /// save (the name it saved under) and by a load (the name it

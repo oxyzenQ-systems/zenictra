@@ -5,7 +5,7 @@
 
 # Audit — night-cyberblade-2 (2026-12-20)
 
-zenictra-v3S, the independent-channel architecture: the virtual
+zenictra-oxyzenQ-77ADC, the independent-channel architecture: the virtual
 touchscreen. The owner's Free Fire report (recorded in
 [audit-night-cyberblade-1.md](audit-night-cyberblade-1.md)) named
 the single-pointer lane's design limit from live play, and asked
@@ -32,7 +32,7 @@ inside the pointer lane cannot exist (a second press needs a
 second position, and one absolute pointer is one position). The
 architecture itself had to change.
 
-## The architecture (v3S — the independent channels)
+## The architecture (oxyzenQ-77ADC — the independent channels)
 
 Play mode carries TWO virtual devices beside the host's own mouse:
 
@@ -86,7 +86,7 @@ pointer-lane halves still apply (the replay press, the edit carry).
    touches' origin; the chess answers under the multitouch law —
    click-click is the native phone method, the two-bubble drag
    retired with the one-pointer lane), CREDIBILITY row 7 and the
-   consumption note, GLOSSARY (v3S, the multitouch law, the
+   consumption note, GLOSSARY (oxyzenQ-77ADC, the multitouch law, the
    aim-jump retirement, the grab-jitter law's new home), QA's
    proof lane, CHANGELOG (this section).
 
@@ -190,7 +190,7 @@ capture lane there is future battery work, not this night's.
 
 ## The owner's beta run — the consumption answered (2026-12-20)
 
-The owner ran the v3S device on the real target the same night,
+The owner ran the oxyzenQ-77ADC device on the real target the same night,
 outside every CI lane. Three data points, named precisely:
 
 1. The wire, verified independently of the proof battery: a host

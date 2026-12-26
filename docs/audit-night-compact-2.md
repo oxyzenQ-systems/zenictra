@@ -30,7 +30,7 @@ Two verdicts from the owner, both structural:
 - **The M3 entry is gone.** The roadmap reads M0, M1, M2 — DONE,
   each claim verified against the tree during this session's audit
   (the lifecycle verbs, the eBPF filter, the ring and pin, the
-  layer-shell scene, the uinput pointer and the v3S multitouch
+  layer-shell scene, the uinput pointer and the oxyzenQ-77ADC multitouch
   supersession, the serde-free config and its edit mode and its
   drag-save) — and the future as deliberately uncommitted: no
   feature families, no named candidates, nothing promised. The

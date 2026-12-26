@@ -13,8 +13,6 @@ use super::*;
 pub struct Chrome {
     /// The console bubble's live parked place.
     pub console: (i32, i32),
-    /// The strip's live state while an entry stands open.
-    pub entry: Option<EntryState>,
     /// The oxyzenQ-77ADC window's view (night-masterzen-3): Some while the
     /// window stands open — the live values its labels and cells
     /// paint, the whole set-master estate in one panel.

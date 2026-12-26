@@ -147,7 +147,7 @@ index is the map, the files are the territory.
   - [audit-night-frontier-Z1.md](audit-night-frontier-Z1.md) (2026-12-20) — the
     proof-depth pass: the zero-drop law as arithmetic, the per-event budget
     counted, the touch wire machine-checked
-  - [audit-night-cyberblade-2.md](audit-night-cyberblade-2.md) (2026-12-20) — zenictra-v3S,
+  - [audit-night-cyberblade-2.md](audit-night-cyberblade-2.md) (2026-12-20) — zenictra-oxyzenQ-77ADC,
     the independent-channel architecture: the virtual touchscreen
   - [audit-night-cyberblade-1.md](audit-night-cyberblade-1.md) (2026-12-20) — the
     registry commit-id lane, and the Waydroid acceptance recorded

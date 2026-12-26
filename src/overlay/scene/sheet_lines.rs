@@ -24,7 +24,7 @@ pub(super) fn label_w(word: &str, scale: i32) -> i32 {
     word.chars().count() as i32 * 6 * scale
 }
 
-pub(super) // The lines of the panel: a label paints its plain text (the
+// The lines of the panel: a label paints its plain text (the
 // live value a row names), a row carries its interactive cells,
 // a TITLE paints one tier up (night-cybergym-8, the oQs
 // size hierarchy — the brand line and the section markers
@@ -33,7 +33,7 @@ pub(super) // The lines of the panel: a label paints its plain text (the
 // (night-cybergym-9, the owner's ask: "the content has a
 // gap/border sub-box ... use a smooth line like the
 // bottom-border indicator's style").
-enum Line {
+pub(super) enum Line {
     /// The header's drag grip (the owner's "----------" strip:
     /// the whole row is the handle that moves the window).
     Grip,
@@ -118,82 +118,66 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     )]));
     lines.push(Line::Rule);
     // The counter (night-cybergym-7, the owner's own word): the
-    // live count over the 50-key domain's ceiling.
+    // live count over the 50-key domain's ceiling — the slot law's
+    // own indicator (the estate saves up to fifty bubbles).
     lines.push(Line::Label(format!(
         "list-bubble-keys: {}/{}",
         view.bubble_keys.len(),
         crate::keys::DOMAIN_SIZE
     )));
-    // The key list (night-cybergym-7, the owner's redesign): one
-    // indicator row per live bubble — "key-1: a", the row number
-    // and the key's own spelling, the arrows by their words.
-    // Indicators, not buttons: the edit form below owns the
-    // edits, a click never binds.
+    // The guide row (night-cybercryo-2, the owner's new simple
+    // layout): one comment line naming the flow — click a key row
+    // to select it, click confirm to save the setting. The guide
+    // is a LABEL (plain ink, never a button).
+    lines.push(Line::Label(
+        "# click a key row, then confirm to save".to_string(),
+    ));
+    // The selection's law (night-cybercryo-2): the row the edit
+    // rides — the clicked key row writes it into the view (the
+    // default 1 while nothing stands), the selected row carrying
+    // the bracket mark so the owner's eye reads the target at
+    // rest ("[key-1: a]"). An out-of-range number marks nothing
+    // (the selected indicator below paints the honest dash).
+    let selected = view.selected_key;
     for (index, key) in view.bubble_keys.iter().enumerate() {
-        lines.push(Line::Label(format!(
-            "key-{}: {}",
-            index + 1,
-            key.file_spelling()
-        )));
+        let word = if index + 1 == selected {
+            format!("[key-{}: {}]", index + 1, key.file_spelling())
+        } else {
+            format!("key-{}: {}", index + 1, key.file_spelling())
+        };
+        lines.push(Line::Row(vec![SheetCell {
+            rect: (0, 0, cell_w(&word), SHEET_ROW_H),
+            word,
+            fill: None,
+            dimmed: false,
+            blink: None,
+            action: SheetAction::SelectKeyRow(index + 1),
+        }]));
     }
-    // The edit form (night-cybergym-7, the owner's redesign): the
-    // section title (a title, not a button), the number field (a
-    // box — click it to focus, the typed digits landing live), the
-    // readonly key indicator (realtime: it names the key the typed
-    // number selects), the key field (click to focus, the word
-    // building), and the confirm button — the judge on the click,
-    // no delay to wait out. A standing refusal blinks its own
-    // field: RED the invalid input, YELLOW the taken key.
-    let form = view.edit_form.as_ref();
-    let no_value = form
-        .map(|f| f.no_buffer.clone())
-        .filter(|buffer| !buffer.is_empty())
-        .unwrap_or_else(|| "1".to_string());
-    let key_value = form
-        .map(|f| f.key_buffer.clone())
-        .filter(|buffer| !buffer.is_empty())
-        .unwrap_or_else(|| "v".to_string());
-    // The live selection: the typed number's own bubble (the empty
-    // buffer rides the placeholder's default, bubble 1), the
-    // honest dash when the number stands out of range.
-    let selected = form
-        .and_then(|f| f.no_buffer.trim().parse::<usize>().ok())
-        .unwrap_or(1);
-    let current_key = if selected >= 1 && selected <= view.bubble_keys.len() {
-        view.bubble_keys[selected - 1].file_spelling()
+    // The selected indicator (night-cybercryo-2): the row the form
+    // rides, named plainly — "selected key: 1" under the rows it
+    // names; the honest dash while the typed number stands out of
+    // range.
+    let selected_word = if selected >= 1 && selected <= view.bubble_keys.len() {
+        format!("{selected}")
     } else {
         "-".to_string()
     };
-    // The refusal's phase on one field: Some(color) on the lit
-    // half of the blip, None on the dark half and while nothing
-    // stands.
-    let refusal_blink = |field: EditField| {
-        view.edit_form.as_ref().and_then(|f| {
-            let (refused_field, blink) = f.refusal?;
-            (refused_field == field && f.blink_on).then_some(blink)
-        })
-    };
-    lines.push(Line::Label("edit-bubble-bellow".to_string()));
-    let no_word = format!("bubble-to-edit-no: {no_value}");
-    lines.push(Line::Row(vec![SheetCell {
-        rect: (0, 0, cell_w(&no_word), SHEET_ROW_H),
-        word: no_word,
-        fill: None,
-        dimmed: false,
-        blink: refusal_blink(EditField::No),
-        action: SheetAction::FocusEditNo,
-    }]));
-    lines.push(Line::Label(format!("current-key-use: {current_key}")));
-    let key_word = format!("change-key-to: {key_value}");
-    lines.push(Line::Row(vec![SheetCell {
-        rect: (0, 0, cell_w(&key_word), SHEET_ROW_H),
-        word: key_word,
-        fill: None,
-        dimmed: false,
-        blink: refusal_blink(EditField::Key),
-        action: SheetAction::FocusEditKey,
-    }]));
-    lines.push(Line::Row(vec![cell("confirm", SheetAction::ConfirmEdit)]));
+    lines.push(Line::Label(format!("selected key: {selected_word}")));
+    // The keys lane's virtual keyboard (night-cybercryo-2, the
+    // owner's shared grammar): the guide naming the change flow,
+    // then the shared block — the input field, the grid, the debug
+    // indicator, and verify / del + confirm as the verbs.
+    kbd_block::kbd_block(
+        &mut lines,
+        view,
+        KbdLane::Keys,
+        "# type the new key e.g \"a\" for the row",
+        "verify",
+        SheetAction::KbdVerify,
+        "del",
+        SheetAction::KbdDel,
+    );
     // The steppers ride the form's tail (the quick add/del the
     // owner already owns), the dim law painting their refusals: a
     // full domain dims the plus, an empty layout dims the minus.
@@ -215,6 +199,13 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
             action: SheetAction::DelBubble,
         },
     ]));
+    // The session estate (night-cybercryo-2, the owner's new simple
+    // layout): the live-or-named indicator, the rows as buttons
+    // (a click loads, realtime), then the shared virtual-keyboard
+    // block — same grammar as the keys page: guide, input field,
+    // grid, debug, and the two verbs. The shared blocks come from
+    // one builder (the same law painted three times over three
+    // lanes, one place).
     lines.push(Line::Rule);
     lines.push(Line::Label(format!("session: {session_active}")));
     // The named sessions: one pill each, the active one wears the
@@ -231,19 +222,21 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     if !session_cells.is_empty() {
         lines.push(Line::Row(session_cells));
     }
-    // The del row dims while no session is active (there is nothing
-    // to delete — the dim law names the refusal).
-    lines.push(Line::Row(vec![
-        cell("add-session", SheetAction::AddSession),
-        SheetCell {
-            rect: (0, 0, cell_w("del-session"), SHEET_ROW_H),
-            word: "del-session".to_string(),
-            fill: None,
-            dimmed: view.active_session.is_none(),
-            blink: None,
-            action: SheetAction::DelSession,
-        },
-    ]));
+    // The session lane's virtual keyboard (night-cybercryo-2): the
+    // SAME grammar the keys page rides — the input field, the grid,
+    // the debug indicator, the verbs — with the session lane's own
+    // two verbs (add-session / del-session) in the place the keys
+    // lane's verify / del stand, and the guide naming the save.
+    kbd_block::kbd_block(
+        &mut lines,
+        view,
+        KbdLane::Session,
+        "# type the session name e.g \"my pubg-v2\"",
+        "add-session",
+        SheetAction::AddSession,
+        "del-session",
+        SheetAction::DelSession,
+    );
     // The session group's own closing rule (night-cybergym-9, the
     // owner's report: "bagian ADVANCED section tertimpa session
     // live" — the ADVANCED title stood glued to the del-session
@@ -257,7 +250,30 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     // ── ADVANCED ──────────────────────────────────────────────
     lines.push(Line::Title("ADVANCED".to_string()));
     lines.push(Line::Rule);
-    lines.push(Line::Label(format!("color: {}", view.color.to_hex())));
+    // The color indicator (night-cybercryo-2, the owner's law):
+    // "color: #a855f7" — the LIVE color, spelled #rrggbb, with the
+    // DEFAULT branding color named as the one slot that never
+    // drops (the floor law the del-colors dim carries).
+    let color_word = if view.color.to_hex() == crate::config::DEFAULT_GRADIENT_START {
+        format!("color: {} (default, never removed)", view.color.to_hex())
+    } else {
+        format!("color: {}", view.color.to_hex())
+    };
+    lines.push(Line::Label(color_word));
+    // The active color dot (night-cybercryo-2, the owner's
+    // indicator + button): a mini box like every other button,
+    // filled with the LIVE color — the switchable realtime door
+    // (a press cycles to the next saved color, wrapping), the
+    // fill moving the moment the color does ("if I fill white,
+    // the box turns white" — the fill IS the value).
+    lines.push(Line::Row(vec![SheetCell {
+        rect: (0, 0, SHEET_SWATCH_W, SHEET_ROW_H),
+        word: String::new(),
+        fill: Some(view.color),
+        dimmed: false,
+        blink: None,
+        action: SheetAction::CycleColor,
+    }]));
     // The saved swatches: the fill IS the color, the active one
     // carries the [active] mark as its word.
     let mut color_cells: Vec<SheetCell> = Vec::new();
@@ -272,16 +288,24 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
             action: SheetAction::SetColor(*color),
         });
     }
-    color_cells.push(cell("type", SheetAction::OpenHex));
-    color_cells.push(SheetCell {
-        rect: (0, 0, cell_w("remove-colors"), SHEET_ROW_H),
-        word: "remove-colors".to_string(),
-        fill: None,
-        dimmed: view.colors.len() <= 1,
-        blink: None,
-        action: SheetAction::DropColor,
-    });
-    lines.push(Line::Row(color_cells));
+    if !color_cells.is_empty() {
+        lines.push(Line::Row(color_cells));
+    }
+    // The color lane's virtual keyboard (night-cybercryo-2): the
+    // SAME shared grammar, the lane's own guide naming the hex
+    // format, and add-colors / del-colors as the two verbs (the
+    // deprecated `type` button retired — the window's own keyboard
+    // replaced it; `remove-colors` renamed by the owner's word).
+    kbd_block::kbd_block(
+        &mut lines,
+        view,
+        KbdLane::Color,
+        "# type a color e.g \"#a855f7\" then add-colors",
+        "add-colors",
+        SheetAction::AddColors,
+        "del-colors",
+        SheetAction::DropColor,
+    );
     lines.push(Line::Rule);
     lines.push(Line::Label(format!("style: {}", view.style.as_str())));
     // The seven styles, the owner's own words (the display names;

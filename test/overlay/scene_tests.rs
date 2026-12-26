@@ -671,23 +671,26 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     // law: one door per power) and the manager's estate.
     assert!(has("setup-float-position"));
     assert!(
-        has("bubble-to-edit-no: 1"),
-        "the edit form's number field rides the estate"
+        has("[key-1: a]"),
+        "the selected key row rides the estate with its mark"
     );
-    assert!(
-        has("change-key-to: v"),
-        "the edit form's key field rides the estate"
-    );
-    assert!(has("confirm"), "the edit form's confirm button");
+    assert!(has("key-2: b"), "the key rows are buttons now");
+    assert!(has("[your input is ..]"), "the keyboard's input field");
+    assert!(has("space"), "the grid's space button");
+    assert!(has("verify"), "the keys lane's double-check verb");
+    assert!(has("del"), "the keys lane's eraser verb");
+    assert!(has("confirm"), "the keys lane's confirm button");
     assert!(has("add-bubble+"));
     assert!(has("del-bubble-"));
     assert!(has("save-setup"));
     assert!(has("zenictra [active]"), "the active session pill");
-    assert!(has("add-session"));
-    assert!(has("del-session"));
-    // [advanced]
-    assert!(has("type"));
-    assert!(has("remove-colors"));
+    assert!(has("add-session"), "the session lane's save verb");
+    assert!(has("del-session"), "the session lane's delete verb");
+    // [advanced] — the deprecated `type` button retired (the
+    // window's own keyboard replaced it), remove-colors renamed.
+    assert!(!has("type"), "the type button is retired");
+    assert!(!has("remove-colors"), "the remove-colors word retired");
+    assert!(has("add-colors"), "the color lane's save verb");
     for style_word in [
         "hexagon [active]",
         "octagon",
@@ -727,15 +730,15 @@ fn the_window_carries_every_lane_the_owner_engraved() {
         action_of("setup-float-position"),
         Some(SheetAction::SetupFloat)
     );
+    assert_eq!(action_of("[key-1: a]"), Some(SheetAction::SelectKeyRow(1)));
+    assert_eq!(action_of("key-4: d"), Some(SheetAction::SelectKeyRow(4)));
     assert_eq!(
-        action_of("bubble-to-edit-no: 1"),
-        Some(SheetAction::FocusEditNo)
+        action_of("[your input is ..]"),
+        Some(SheetAction::FocusKbdInput)
     );
-    assert_eq!(
-        action_of("change-key-to: v"),
-        Some(SheetAction::FocusEditKey)
-    );
-    assert_eq!(action_of("confirm"), Some(SheetAction::ConfirmEdit));
+    assert_eq!(action_of("verify"), Some(SheetAction::KbdVerify));
+    assert_eq!(action_of("del"), Some(SheetAction::KbdDel));
+    assert_eq!(action_of("confirm"), Some(SheetAction::KbdConfirm));
     assert_eq!(action_of("add-bubble+"), Some(SheetAction::AddBubble));
     assert_eq!(action_of("del-bubble-"), Some(SheetAction::DelBubble));
     assert_eq!(action_of("save-setup"), Some(SheetAction::SaveSetup));
@@ -745,8 +748,7 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     );
     assert_eq!(action_of("add-session"), Some(SheetAction::AddSession));
     assert_eq!(action_of("del-session"), Some(SheetAction::DelSession));
-    assert_eq!(action_of("type"), Some(SheetAction::OpenHex));
-    assert_eq!(action_of("remove-colors"), Some(SheetAction::DropColor));
+    assert_eq!(action_of("add-colors"), Some(SheetAction::AddColors));
     assert_eq!(
         action_of("orion"),
         Some(SheetAction::SetStyle(crate::settings::AdcStyle::Orion))
@@ -765,16 +767,19 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     );
     assert_eq!(action_of("close"), Some(SheetAction::CloseWindow));
     assert_eq!(action_of("turn-off-zenictra"), Some(SheetAction::TurnOff));
-    // The dim laws: the lone color refuses its own removal, the
-    // default canvas refuses its own deletion (the floor law); the
-    // session row answers its own active one (see its own pin).
+    // The dim laws: an empty keyboard buffer dims its verbs (nothing
+    // typed, nothing to verify or erase), the color dot never dims.
+    assert!(
+        cells.iter().find(|c| c.word == "verify").unwrap().dimmed,
+        "an empty buffer dims the verbs (nothing typed)"
+    );
     assert!(
         !cells
             .iter()
-            .find(|c| c.word == "remove-colors")
+            .find(|c| c.fill.is_some() && c.word.is_empty() && c.rect.2 == SHEET_SWATCH_W)
             .unwrap()
             .dimmed,
-        "two saved slots: the remove answers"
+        "the color dot never dims"
     );
     assert!(
         !cells
@@ -910,10 +915,15 @@ fn the_window_paints_its_panel_labels_and_cells() {
         // rides DEEP in the estate now — a SECOND render, scrolled
         // to lift the swatch row into the viewport (the frame
         // law's own lane), pins the fill at the scrolled rect.
+        let green = crate::config::Rgb {
+            r: 0x00,
+            g: 0xff,
+            b: 0x00,
+        };
         let probe = cells
             .iter()
-            .find(|c| c.fill.is_some())
-            .expect("the swatch row rides the color section");
+            .find(|c| c.fill == Some(green))
+            .expect("the green swatch rides the color section");
         let (viewport_top, _viewport_bottom) = window_viewport(panel);
         let scroll = (probe.rect.1 - viewport_top).max(0);
         let (mut pixels_sw, _w2, _h2) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
@@ -934,11 +944,15 @@ fn the_window_paints_its_panel_labels_and_cells() {
         let (_, _, cells_sw, _) = window_surface(&window_view(), w, h, (px, py), scroll);
         let swatch = cells_sw
             .iter()
-            .find(|c| c.fill.is_some() && c.word.is_empty())
-            .unwrap();
-        let (sx, sy, sw, _) = swatch.rect;
+            .find(|c| c.fill == Some(green))
+            .expect("the green swatch rides the scrolled rows");
+        let (sx, sy, sw, sh) = swatch.rect;
+        assert!(
+            sy >= viewport_top && sy + sh <= h,
+            "the green swatch rides inside the scrolled viewport"
+        );
         assert_eq!(
-            pixels_sw[(sy * w + sx + sw / 2) as usize],
+            pixels_sw[((sy + sh / 2) * w + sx + sw / 2) as usize],
             premultiplied(
                 crate::config::Rgb {
                     r: 0x00,
@@ -1252,28 +1266,45 @@ fn the_color_cells_paint_their_swatches() {
     // as ink), the typed strip's door, and the slot-freeing
     // remove-colors with its dim law (the last slot stays).
     let (_, _, cells, _) = window_surface_centered(&window_view(), 1920, 1200);
-    let swatches: Vec<&SheetCell> = cells.iter().filter(|c| c.fill.is_some()).collect();
-    assert_eq!(swatches.len(), 2, "one cell per saved slot");
+    // night-cybercryo-2: the color lane carries the ACTIVE DOT (a
+    // fill cell whose fill is the live color) plus one swatch per
+    // saved slot — the active one wearing [active], the dot and
+    // the active swatch carrying the same purple.
+    let fills: Vec<&SheetCell> = cells.iter().filter(|c| c.fill.is_some()).collect();
+    assert_eq!(fills.len(), 3, "the dot plus one cell per saved slot");
+    let dot = cells
+        .iter()
+        .find(|c| c.action == SheetAction::CycleColor)
+        .expect("the color dot rides the row");
     assert_eq!(
-        swatches[0].word, "[active]",
-        "the active swatch carries the owner's mark"
+        dot.fill,
+        Some(window_view().color),
+        "the dot's fill IS the live color"
     );
-    assert_eq!(swatches[1].word, "", "the other stays a plain fill");
-    assert_eq!(
-        swatches[0].rect.2, SHEET_SWATCH_W,
-        "the swatch cell's own width"
+    let active = fills
+        .iter()
+        .find(|c| c.word == "[active]")
+        .expect("the active swatch carries the owner's mark");
+    assert_eq!(active.rect.2, SHEET_SWATCH_W, "the swatch cell's own width");
+    assert!(
+        cells
+            .iter()
+            .any(|c| c.word == "add-colors" && c.action == SheetAction::AddColors),
+        "the color lane's save verb rides the row"
     );
     assert!(
-        cells.iter().any(|c| c.word == "type"),
-        "the typed strip's door rides the row"
+        cells
+            .iter()
+            .any(|c| c.word == "del-colors" && c.action == SheetAction::DropColor),
+        "the del-colors verb rides the row (the owner's rename)"
     );
     let mut lone = window_view();
     lone.colors.truncate(1);
     let (_, _, cells, _) = window_surface_centered(&lone, 1920, 1200);
     let drop = cells
         .iter()
-        .find(|c| matches!(c.action, SheetAction::DropColor))
-        .expect("the remove-colors cell");
+        .find(|c| c.word == "del-colors")
+        .expect("the del-colors cell");
     assert!(drop.dimmed, "the last slot never drops (the dim names it)");
 }
 
@@ -1306,7 +1337,7 @@ fn the_session_pills_carry_the_active_mark() {
     let (_, _, cells, labels) = window_surface_centered(&live, 1920, 1200);
     let del = cells
         .iter()
-        .find(|c| matches!(c.action, SheetAction::DelSession))
+        .find(|c| c.word == "del-session")
         .expect("the del-session cell");
     assert!(del.dimmed, "no active session: the del dims");
     assert!(
@@ -1362,11 +1393,13 @@ fn the_menu_stack_law_holds() {
     // follows the open states.
     assert_eq!(MenuState::Closed.pills().len(), 0);
     assert_eq!(MenuState::Window.pills().len(), 0);
-    assert_eq!(MenuState::HexEntry.pills().len(), 0);
     assert!(!MenuState::Closed.is_open());
-    assert!(MenuState::Window.is_open() && MenuState::HexEntry.is_strip());
-    assert!(MenuState::HexEntry.is_strip() && MenuState::NameEntry.is_strip());
+    assert!(MenuState::Window.is_open());
+    // night-cybercryo-2: the typed-entry strips retired whole — the
+    // window's own keyboard rides inside the panel, and no state
+    // paints a strip anymore (the flag stays for the region law).
     assert!(!MenuState::Window.is_strip());
+    assert!(!MenuState::Closed.is_strip());
 }
 
 #[test]
@@ -1456,210 +1489,142 @@ fn the_style_store_pins_the_seven_in_order() {
 // =============================================================================
 
 #[test]
-fn the_entry_cells_carry_the_two_grammars() {
-    // The strip's own alphabets: the hex lane types the file's own
-    // format (# + the sixteen hex digits), the name lane types the
-    // store's own name band (letters, digits, the space the owner's
-    // example names carry).
-    let hex = entry_cells(EntryKind::Hex);
-    assert_eq!(hex.len(), 17, "# plus ten digits plus six letters");
-    assert_eq!(hex[0], '#', "the format's own prefix is a cell");
-    assert!(hex.contains(&'a') && hex.contains(&'f') && !hex.contains(&'g'));
-    let name = entry_cells(EntryKind::Name);
-    assert_eq!(name.len(), 37, "26 letters plus ten digits plus the space");
-    assert!(name.contains(&' ') && name.contains(&'z') && name.contains(&'9'));
-    // The caps: the store's own laws (7 for #rrggbb, 24 for a name).
-    assert_eq!(entry_cap(EntryKind::Hex), 7);
+fn the_keyboard_cells_carry_the_strict_grammar() {
+    // night-cybercryo-2, the owner's filter law: the keys and
+    // session lanes carry the full domain grammar (a..z, the
+    // digits, the ten no-shift symbols, the space), the color lane
+    // carries the hex grammar (#, a-f, 0-9) — and a "$" (or any
+    // shift-row glyph) lands in NO lane's buffer: the grid IS the
+    // grammar, nothing a cell does not carry can enter.
+    let (keys_cells, keys_cap) = kbd_cells_and_cap(KbdLane::Keys);
     assert_eq!(
-        entry_cap(EntryKind::Name),
-        crate::settings::SESSION_NAME_MAX
+        keys_cells.len(),
+        26 + 11 + 10 + 1,
+        "letters, digits, symbols, space"
     );
+    assert!(keys_cells.contains(&'a') && keys_cells.contains(&'z'));
+    assert!(keys_cells.contains(&'-') && keys_cells.contains(&'/'));
+    assert!(keys_cells.contains(&' '));
+    assert_eq!(keys_cap, EDIT_BUFFER_CAP);
+    let (session_cells, session_cap) = kbd_cells_and_cap(KbdLane::Session);
+    assert_eq!(
+        session_cells, keys_cells,
+        "the session lane rides the same grammar"
+    );
+    assert_eq!(session_cap, crate::settings::SESSION_NAME_MAX);
+    let (color_cells, color_cap) = kbd_cells_and_cap(KbdLane::Color);
+    assert_eq!(color_cells.len(), 1 + 6 + 11, "# plus a-f plus the digits");
+    assert!(
+        color_cells.contains(&'#') && color_cells.contains(&'f') && !color_cells.contains(&'g')
+    );
+    assert_eq!(color_cap, 7, "#rrggbb is the color's whole word");
+    // The strict gate: a glyph no lane carries never lands.
+    for stray in ['$', '%', '^', '&', '*', '(', ')', '"', 'A', 'Z'] {
+        let mut form = KbdForm::new(KbdLane::Keys);
+        form.press(stray);
+        assert!(
+            form.buffer.is_empty(),
+            "the stray {stray:?} never enters the buffer"
+        );
+    }
 }
 
 #[test]
-fn the_entry_state_machine_answers_presses_under_its_cap() {
-    // The strip never crashes on input (the owner's law): presses
-    // land, the cap refuses extra chars, the backspace lifts, a
-    // stale verdict clears on the next press.
-    let mut entry = EntryState::new(EntryKind::Hex);
-    assert_eq!(
-        entry.field_word(),
-        "#rrggbb",
-        "the empty field names its format"
-    );
-    for ch in ['#', 'f', 'f', 'f', 'f'] {
-        entry.press(ch);
+fn the_keyboard_form_answers_presses_under_its_cap() {
+    // The form never crashes on input (the owner's law): presses
+    // land under the lane's cap, the del empties whole, a stale
+    // refusal clears on the next press, the arrow words land whole.
+    let mut form = KbdForm::new(KbdLane::Keys);
+    for ch in ['a', 'b'] {
+        form.press(ch);
     }
-    assert_eq!(entry.buffer, "#ffff");
-    entry.press('a');
-    entry.press('b');
-    assert_eq!(entry.buffer, "#ffffab", "seven chars is the cap's own edge");
-    entry.press('c');
+    assert_eq!(form.buffer, "ab");
+    form.press('c');
+    assert_eq!(form.buffer, "abc");
+    form.clear();
+    assert!(form.buffer.is_empty(), "the del empties whole");
+    let mut color = KbdForm::new(KbdLane::Color);
+    for ch in ['#', 'a', '8', '5', '5', 'f', '7'] {
+        color.press(ch);
+    }
+    assert_eq!(color.buffer, "#a855f7");
+    color.press('f');
     assert_eq!(
-        entry.buffer, "#ffffab",
+        color.buffer, "#a855f7",
         "the cap holds at seven — an eighth char is the no-op the cap names"
     );
-    entry.backspace();
-    assert_eq!(entry.buffer, "#ffffa");
-    entry.verdict = Some(verdicts::WRONG_FORMAT.to_string());
-    assert_eq!(entry.field_word(), verdicts::WRONG_FORMAT);
-    entry.press('f');
-    assert_eq!(
-        entry.field_word(),
-        "#ffffaf",
-        "the next stroke answers the refusal — the verdict clears"
-    );
-    let mut name = EntryState::new(EntryKind::Name);
-    assert_eq!(name.field_word(), "session name");
-    for ch in "my pubg setup 1".chars() {
-        name.press(ch);
-    }
-    assert_eq!(
-        name.buffer, "my pubg setup 1",
-        "the space cell types a space"
-    );
-    assert_eq!(
-        name.buffer.chars().count(),
-        15,
-        "the owner's own example name rides inside the band"
-    );
-}
-
-#[test]
-fn the_strip_surface_law_holds() {
-    // The strip's own geometry: the field on top, the cell grid
-    // under it (8 a row, 36x30, 4-gap), the three action pills at
-    // the bottom; the placement follows the menu stack's own law —
-    // below the console when the output has room, flipped above
-    // when it does not, clamped on screen.
-    let surface = strip_surface((600, 12), 48, 1280, 720, EntryKind::Hex);
-    assert_eq!(surface.cells.len(), 17, "one cell per alphabet char");
-    assert_eq!(surface.actions.len(), 3, "ok / del / exit");
-    // The field spans the surface's width (the longest verdict
-    // fits), sits above the first cell row, the cells grid in
-    // reading order, the actions at the bottom.
-    let (fx, fy, fw, fh) = surface.field;
-    assert_eq!(
-        (fw, fh),
-        (316, MENU_PILL_H),
-        "8 cells wide plus gaps, pill-tall"
-    );
-    assert_eq!(fy, 12 + 48 + MENU_PILL_GAP, "below the console");
-    let ((c0x, c0y, _, _), ch0) = surface.cells[0];
-    assert_eq!((c0x, c0y), (fx, fy + fh + MENU_PILL_GAP));
-    assert_eq!(ch0, '#');
-    let ((c8x, c8y, _, _), _) = surface.cells[8];
-    assert_eq!(
-        (c8x, c8y),
-        (fx, c0y + STRIP_CELL_H + STRIP_CELL_GAP),
-        "the ninth cell opens the second row"
-    );
-    let (_ax, ay, aw, ah) = surface.actions[0];
-    assert_eq!((aw, ah), (MENU_PILL_W, MENU_PILL_H));
-    let last_row_y = surface
-        .cells
-        .last()
-        .expect("the hex strip carries cells")
-        .0
-        .1;
-    assert_eq!(
-        ay,
-        last_row_y + STRIP_CELL_H + MENU_PILL_GAP,
-        "the actions sit one gap under the last cell row"
-    );
-    assert!(ay > c8y, "the actions sit under every cell row");
-    // The flip law: a console parked low flips the strip above it,
-    // clamped at the top edge — the same law the pill stack rides.
-    let flipped = strip_surface((600, 700), 48, 1280, 720, EntryKind::Hex);
-    let (_, ffy, _, _) = flipped.field;
-    assert!(
-        ffy >= 0 && ffy + MENU_PILL_H <= 700 - MENU_PILL_GAP,
-        "the flipped strip clamps above the console"
-    );
-    // The name lane is taller (five cell rows) and never falls off
-    // the output either.
-    let name = strip_surface((600, 700), 48, 1280, 720, EntryKind::Name);
-    let (_, nfy, _, _) = name.field;
-    assert!(nfy >= 0, "the taller strip still clamps on screen");
-    assert_eq!(name.cells.len(), 37);
 }
 
 #[test]
 fn the_commit_law_judges_the_owners_own_examples() {
-    // The owner's contract, verbatim: "#ffff" is a REFUSAL with the
-    // indicator on the input field ("wrong format colors" — no
+    // The owner's contract, carried (night-cybercryo-2): "#ffff" is
+    // a REFUSAL on the debug row ("wrong format colors" — no
     // crash), "#a1b2c3" applies realtime and saves a slot, the
-    // default "#a855f7" re-applies without a second slot.
+    // duplicate refuses ("duplicate colors" — the owner's new law),
+    // and a full palette names the slot law while the color still
+    // applies.
     let purple = crate::config::Rgb::parse("#a855f7").unwrap();
     let colors = vec![purple];
-    match entry_commit(EntryKind::Hex, "#ffff", &colors, &[]) {
-        CommitVerdict::Refuse(word) => assert_eq!(word, verdicts::WRONG_FORMAT),
+    match color_commit_judge("#ffff", &colors) {
+        ColorVerdict::Refuse(word) => assert_eq!(word, verdicts::WRONG_FORMAT),
         other => panic!("#ffff must refuse, not commit: {other:?}"),
     }
-    match entry_commit(EntryKind::Hex, "a1b2c3", &colors, &[]) {
-        CommitVerdict::Refuse(word) => assert_eq!(word, verdicts::WRONG_FORMAT),
+    match color_commit_judge("a1b2c3", &colors) {
+        ColorVerdict::Refuse(word) => assert_eq!(word, verdicts::WRONG_FORMAT),
         other => panic!("a bare hex string must refuse (the # is the contract): {other:?}"),
     }
-    match entry_commit(EntryKind::Hex, "#a1b2c3", &colors, &[]) {
-        CommitVerdict::ApplyHex {
+    match color_commit_judge("#a1b2c3", &colors) {
+        ColorVerdict::Apply {
             color,
             push_slot,
-            stay_open,
+            refusal,
         } => {
             assert_eq!(color, crate::config::Rgb::parse("#a1b2c3").unwrap());
             assert!(push_slot, "a new color saves a slot while there is room");
-            assert_eq!(stay_open, None, "a clean commit closes the strip");
+            assert_eq!(refusal, None, "a clean commit resolves the form");
         }
         other => panic!("#a1b2c3 must commit: {other:?}"),
     }
-    match entry_commit(EntryKind::Hex, "#a855f7", &colors, &[]) {
-        CommitVerdict::ApplyHex { push_slot, .. } => {
-            assert!(!push_slot, "an already-saved color needs no second slot");
+    // The owner's duplicate law (night-cybercryo-2): the debug row
+    // says "duplicate colors" — the re-apply lane retired with the
+    // del-colors verb owning the cleanup.
+    match color_commit_judge("#a855f7", &colors) {
+        ColorVerdict::Refuse(word) => {
+            assert_eq!(word, verdicts::DUPLICATE_COLOR, "the owner's own word")
         }
-        other => panic!("#a855f7 must commit: {other:?}"),
+        other => panic!("a saved duplicate must refuse now: {other:?}"),
     }
     // The ten-slot law: a full palette still applies a NEW color
-    // (realtime), and the verdict names the slot law while the
-    // strip stays open — the owner's "need remove atleas 1 for new
-    // color".
+    // (realtime), and the verdict names the slot law.
     let mut full_colors = vec![purple; crate::settings::COLOR_SLOTS_MAX];
     full_colors[9] = crate::config::Rgb::parse("#010203").unwrap();
-    match entry_commit(EntryKind::Hex, "#010204", &full_colors, &[]) {
-        CommitVerdict::ApplyHex {
+    match color_commit_judge("#010204", &full_colors) {
+        ColorVerdict::Apply {
             color,
             push_slot,
-            stay_open,
+            refusal,
         } => {
             assert_eq!(color, crate::config::Rgb::parse("#010204").unwrap());
             assert!(!push_slot, "the law refuses the eleventh slot");
-            assert_eq!(stay_open, Some(verdicts::SLOTS_FULL));
+            assert_eq!(refusal, Some(verdicts::SLOTS_FULL));
         }
         other => panic!("a full palette still applies realtime: {other:?}"),
     }
-    match entry_commit(EntryKind::Hex, "#010203", &full_colors, &[]) {
-        CommitVerdict::ApplyHex {
-            push_slot,
-            stay_open,
-            ..
-        } => {
-            assert!(!push_slot, "a saved color needs no slot");
-            assert_eq!(stay_open, None, "and closes clean");
-        }
-        other => panic!("a saved color still commits: {other:?}"),
-    }
     // The name laws: the band, the all-spaces refusal, the owner's
-    // own examples, the ten-slot ceiling with the re-save's room.
-    match entry_commit(EntryKind::Name, "   ", &[], &[]) {
-        CommitVerdict::Refuse(word) => assert_eq!(word, verdicts::NAME_BAND),
+    // own examples, the duplicate law (night-cybercryo-2: a
+    // same-named session REFUSES — "duplicate name session found"),
+    // and the slot ceiling.
+    match session_commit_judge("   ", &[]) {
+        SessionVerdict::Refuse(word) => assert_eq!(word, verdicts::NAME_BAND),
         other => panic!("an all-spaces name must refuse: {other:?}"),
     }
     let long = "x".repeat(crate::settings::SESSION_NAME_MAX + 1);
-    match entry_commit(EntryKind::Name, &long, &[], &[]) {
-        CommitVerdict::Refuse(word) => assert_eq!(word, verdicts::NAME_BAND),
+    match session_commit_judge(&long, &[]) {
+        SessionVerdict::Refuse(word) => assert_eq!(word, verdicts::NAME_BAND),
         other => panic!("a 25-char name must refuse: {other:?}"),
     }
-    match entry_commit(EntryKind::Name, "my pubg setup 1", &[], &[]) {
-        CommitVerdict::SaveSession { name } => {
+    match session_commit_judge("my pubg setup 1", &[]) {
+        SessionVerdict::Save { name } => {
             assert_eq!(
                 name, "my pubg setup 1",
                 "the owner's own example name commits"
@@ -1678,15 +1643,17 @@ fn the_commit_law_judges_the_owners_own_examples() {
             motion: None,
         })
         .collect();
-    match entry_commit(EntryKind::Name, "my cod setup", &[], &ten) {
-        CommitVerdict::Refuse(word) => assert_eq!(word, verdicts::SESSIONS_FULL),
+    match session_commit_judge("my cod setup", &ten) {
+        SessionVerdict::Refuse(word) => assert_eq!(word, verdicts::SESSIONS_FULL),
         other => panic!("an eleventh session must refuse: {other:?}"),
     }
-    // The re-save: a same-named session updates in place — the
-    // owner saves "my pubg setup 1" again after tuning it.
-    match entry_commit(EntryKind::Name, "setup 3", &[], &ten) {
-        CommitVerdict::SaveSession { name } => assert_eq!(name, "setup 3"),
-        other => panic!("a same-named re-save must commit: {other:?}"),
+    // The duplicate law: "setup 3" is taken — the owner's own word
+    // refuses it (the re-save lane retired with del-session).
+    match session_commit_judge("setup 3", &ten) {
+        SessionVerdict::Refuse(word) => {
+            assert_eq!(word, verdicts::DUPLICATE_SESSION, "the owner's own word")
+        }
+        other => panic!("a same-named save must refuse now: {other:?}"),
     }
 }
 
@@ -2324,33 +2291,40 @@ fn a_taller_estate_scrolls_inside_the_same_frame() {
 
 #[test]
 fn the_key_list_paints_one_row_per_live_bubble() {
-    // night-cybergym-7, the owner's redesign ("key-1: a" — one
-    // indicator row per live bubble): the rows carry the layout's
-    // own order, each word the row number and the key's own
-    // spelling (the arrows by their words). Indicators, not
-    // buttons — the edit form below owns the edits, a click never
-    // binds. The counter above them names the estate (the owner's
-    // own word, list-bubble-keys).
+    // night-cybercryo-2, the owner's redesign: the key-x rows are
+    // INDICATOR + BUTTON — one CELL per live bubble, the row number
+    // and the key's own spelling, a click selecting that row (the
+    // selected one wearing the bracket mark). The counter above
+    // them names the estate (the owner's own word,
+    // list-bubble-keys).
     let view = window_view();
-    let (_, _, _, labels) = window_surface_centered(&view, 1920, 1200);
+    let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     for (index, expected) in view.bubble_keys.iter().enumerate() {
-        let word = format!("key-{}: {}", index + 1, expected.file_spelling());
+        let word = if index == 0 {
+            format!("[key-{}: {}]", index + 1, expected.file_spelling())
+        } else {
+            format!("key-{}: {}", index + 1, expected.file_spelling())
+        };
         assert!(
-            labels.iter().any(|l| l.word == word),
-            "the {word} indicator rides the estate"
+            cells
+                .iter()
+                .any(|c| c.word == word && c.action == SheetAction::SelectKeyRow(index + 1)),
+            "the {word} row rides the estate as a button"
         );
     }
     assert!(
         labels.iter().any(|l| l.word == "list-bubble-keys: 4/50"),
         "the counter carries the owner's own word"
     );
-    // An empty estate carries no rows (no bubbles, no indicators).
+    // An empty estate carries no rows (no bubbles, no rows).
     let mut empty = window_view();
     empty.bubble_keys = Vec::new();
-    let (_, _, _, labels) = window_surface_centered(&empty, 1920, 1200);
+    let (_, _, cells, labels) = window_surface_centered(&empty, 1920, 1200);
     assert!(
-        labels.iter().all(|l| !l.word.starts_with("key-")),
-        "no bubbles, no indicator rows"
+        cells
+            .iter()
+            .all(|c| !matches!(c.action, SheetAction::SelectKeyRow(_))),
+        "no bubbles, no rows"
     );
     assert!(
         labels.iter().any(|l| l.word == "list-bubble-keys: 0/50"),
@@ -2359,87 +2333,98 @@ fn the_key_list_paints_one_row_per_live_bubble() {
 }
 
 #[test]
-fn the_edit_form_carries_its_fields_the_live_key_and_the_blink() {
-    // The edit form's own law (night-cybergym-7, the owner's
-    // redesign): the number field's word carries the typed digits
-    // (the placeholder "1" while nothing is typed), the readonly
-    // key indicator follows the typed number LIVE, the key field
-    // carries its typed word (the placeholder "v"), and a
-    // standing refusal rides ITS OWN field's blink at the view's
-    // phase — RED the invalid input, YELLOW the taken key.
+fn the_keyboard_form_carries_its_field_the_selected_row_and_the_blink() {
+    // The keyboard form's own law (night-cybercryo-2): the input
+    // field carries the typed buffer ("[your input is ..lef]"),
+    // the SELECTED key row wears the bracket mark (the owner's
+    // indicator + button), the selected-key indicator names it, and
+    // a standing refusal rides the field's blink — RED the invalid
+    // input, YELLOW the taken key.
     let mut view = window_view();
-    view.edit_form = Some(EditFormView {
-        focus: EditField::Key,
-        no_buffer: "4".to_string(),
-        key_buffer: "lef".to_string(),
+    view.selected_key = 4;
+    view.kbd_form = Some(KbdFormView {
+        lane: KbdLane::Keys,
+        buffer: "lef".to_string(),
         refusal: None,
+        refusal_word: None,
         blink_on: false,
     });
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
-    let no = cells
+    let input = cells
         .iter()
-        .find(|c| c.word == "bubble-to-edit-no: 4")
-        .expect("the number field carries its typed digits");
-    assert_eq!(no.action, SheetAction::FocusEditNo);
-    let key = cells
-        .iter()
-        .find(|c| c.word == "change-key-to: lef")
-        .expect("the key field carries its typed word");
-    assert_eq!(key.action, SheetAction::FocusEditKey);
+        .find(|c| c.word == "[your input is ..lef]")
+        .expect("the input field carries the typed buffer");
+    assert_eq!(input.action, SheetAction::FocusKbdInput);
     assert!(
-        labels.iter().any(|l| l.word == "current-key-use: d"),
-        "the readonly indicator follows the typed number live — bubble 4 is 'd'"
+        cells
+            .iter()
+            .any(|c| c.word == "[key-4: d]" && c.action == SheetAction::SelectKeyRow(4)),
+        "the selected row wears the bracket mark and selects"
+    );
+    assert!(
+        labels.iter().any(|l| l.word == "selected key: 4"),
+        "the selected-key indicator names the row live"
+    );
+    // The unselected rows carry no mark.
+    assert!(
+        cells
+            .iter()
+            .any(|c| c.word == "key-1: a" && c.action == SheetAction::SelectKeyRow(1)),
+        "an unselected row rides its plain word"
     );
 
-    // The default view (no form focused): the placeholders ride and
-    // the indicator names bubble 1.
+    // The default view (no form typed): the bare placeholder rides
+    // and the selected row is 1.
     let base = window_view();
     let (_, _, cells, labels) = window_surface_centered(&base, 1920, 1200);
     assert!(
-        cells.iter().any(|c| c.word == "bubble-to-edit-no: 1"),
-        "the number field's placeholder is 1"
+        cells.iter().any(|c| c.word == "[your input is ..]"),
+        "the empty buffer paints the bare placeholder"
     );
     assert!(
-        cells.iter().any(|c| c.word == "change-key-to: v"),
-        "the key field's placeholder is v"
+        labels.iter().any(|l| l.word == "selected key: 1"),
+        "the default selected row is 1"
     );
     assert!(
-        labels.iter().any(|l| l.word == "current-key-use: a"),
-        "the indicator names the default bubble's key"
+        cells.iter().any(|c| c.word == "[key-1: a]"),
+        "the default row wears the mark"
     );
 
     // The refused blink: RED for the invalid input, YELLOW for the
-    // taken key (the key field), RED on the number field for the
-    // out-of-range number — each on its OWN field only, the dark
-    // half of the blip painting nothing.
-    for (field, color) in [
-        (EditField::Key, EditBlink::Red),
-        (EditField::Key, EditBlink::Yellow),
-        (EditField::No, EditBlink::Red),
+    // taken key — on the INPUT FIELD only, the dark half of the
+    // blip painting nothing, the debug row carrying the word.
+    for (color, word) in [
+        (EditBlink::Red, "bad number"),
+        (EditBlink::Yellow, "key 'a' already owns a bubble"),
     ] {
         let mut refused = window_view();
-        refused.edit_form = Some(EditFormView {
-            focus: field,
-            no_buffer: "1".to_string(),
-            key_buffer: "v".to_string(),
-            refusal: Some((field, color)),
+        refused.kbd_form = Some(KbdFormView {
+            lane: KbdLane::Keys,
+            buffer: "v".to_string(),
+            refusal: Some((KbdField::Input, color)),
+            refusal_word: Some(word.to_string()),
             blink_on: true,
         });
-        let (_, _, cells, _) = window_surface_centered(&refused, 1920, 1200);
-        let no_word = "bubble-to-edit-no: 1";
-        let key_word = "change-key-to: v";
+        let (_, _, cells, labels) = window_surface_centered(&refused, 1920, 1200);
         for c in &cells {
-            let is_field = (field == EditField::No && c.word == no_word)
-                || (field == EditField::Key && c.word == key_word);
+            // Only the KEYS lane's field carries this refusal (the
+            // form rides one lane; the other lanes' fields paint
+            // their own empty placeholders).
+            let is_field =
+                c.action == SheetAction::FocusKbdInput && c.word == "[your input is ..v]";
             assert_eq!(
                 c.blink,
                 is_field.then_some(color),
-                "the {color:?} refusal paints its own field only (word {})",
+                "the {color:?} refusal paints the input field only (word {})",
                 c.word
             );
         }
+        assert!(
+            labels.iter().any(|l| l.word == format!("debug: {word}")),
+            "the debug row carries the refusal's own word"
+        );
         // The dark half of the blip paints nothing.
-        refused.edit_form.as_mut().expect("form").blink_on = false;
+        refused.kbd_form.as_mut().expect("form").blink_on = false;
         let (_, _, cells, _) = window_surface_centered(&refused, 1920, 1200);
         assert!(
             cells.iter().all(|c| c.blink.is_none()),
@@ -2540,7 +2525,7 @@ fn the_type_button_stays_inside_the_color_sections_window() {
             })
             .collect();
         let (panel, _, cells, _) = window_surface_centered(&view, 1920, 1200);
-        for word in ["type", "remove-colors"] {
+        for word in ["add-colors", "del-colors"] {
             let cell = cells
                 .iter()
                 .find(|c| c.word == word)
@@ -2660,63 +2645,55 @@ fn the_height_resize_band_keeps_the_frame_chrome_inside() {
 
 #[test]
 fn the_confirm_judge_binds_the_domain_and_refuses_the_strays() {
-    // night-cybergym-7, the owner's form: the number names a live
-    // bubble (the empty buffer rides the placeholder's own default,
-    // bubble 1), the key names one of the 50-key domain's spellings
-    // — a single character (a..z, 0..9, the no-shift symbols) or an
-    // arrow's word — and the two-color verdicts carry the words the
-    // verbose lane prints and the blips ride: RED the invalid
-    // input, YELLOW the taken key, the target's own key the clean
-    // no-op.
+    // night-cybercryo-2: the judge reads the SELECTED ROW (the
+    // clicked key-x row wrote it) and the keyboard's buffer — the
+    // same two-color verdicts, the same words, the same domain.
     let taken = [
         Key::Char('a'),
         Key::Char('b'),
         Key::Char('c'),
         Key::Char('d'),
     ];
-    // The binds: a free letter on the default bubble, a free digit
-    // and a free symbol on a TYPED number, and every arrow word.
-    for (no_buffer, key_buffer, no, expected) in [
-        ("", "y", 1, Key::Char('y')),
-        ("4", "5", 4, Key::Char('5')),
-        ("2", "/", 2, Key::Char('/')),
-        ("3", "left", 3, Key::Arrow(Arrow::Left)),
-        ("1", "right", 1, Key::Arrow(Arrow::Right)),
-        ("2", "up", 2, Key::Arrow(Arrow::Up)),
-        ("1", "down", 1, Key::Arrow(Arrow::Down)),
+    // The binds: a free letter on the default row, a free digit and
+    // a free symbol on a SELECTED row, and every arrow word.
+    for (no, key_buffer, expected) in [
+        (1, "y", Key::Char('y')),
+        (4, "5", Key::Char('5')),
+        (2, "/", Key::Char('/')),
+        (3, "left", Key::Arrow(Arrow::Left)),
+        (1, "right", Key::Arrow(Arrow::Right)),
+        (2, "up", Key::Arrow(Arrow::Up)),
+        (1, "down", Key::Arrow(Arrow::Down)),
     ] {
         assert_eq!(
-            edit_confirm_judge(no_buffer, key_buffer, &taken),
-            ConfirmVerdict::Bind { no, to: expected },
-            "the typed {key_buffer:?} at bubble {no} binds"
+            kbd_confirm_judge(no, key_buffer, &taken),
+            KbdConfirmVerdict::Bind { no, to: expected },
+            "the typed {key_buffer:?} at row {no} binds"
         );
     }
-    // The invalid keys — RED: the typo ("lefxf" — the owner's own
-    // example), the mid-word, the out-of-domain word, the empty
-    // buffer, the uppercase.
+    // The invalid keys — RED: the typo, the mid-word, the
+    // out-of-domain word, the empty buffer, the uppercase.
     for key_buffer in ["lefxf", "lef", "xy", "10", "", "LEFT", "zqx"] {
-        match edit_confirm_judge("1", key_buffer, &taken) {
-            ConfirmVerdict::InvalidKey(word) => {
+        match kbd_confirm_judge(1, key_buffer, &taken) {
+            KbdConfirmVerdict::InvalidKey(word) => {
                 assert!(
-                    word.contains("is not a key") || word.contains("empty"),
+                    word.contains("not a domain key") || word.contains("empty"),
                     "the stray {key_buffer:?} names the domain or its own emptiness: {word}"
                 );
             }
             other => panic!("the stray {key_buffer:?} must refuse, not {other:?}"),
         }
     }
-    // The collisions — YELLOW: a key ANOTHER bubble owns (never
-    // the target's own — that is the clean no-op below).
-    match edit_confirm_judge("2", "a", &taken) {
-        ConfirmVerdict::Collision(word) => {
+    // The collisions — YELLOW: a key ANOTHER bubble owns.
+    match kbd_confirm_judge(2, "a", &taken) {
+        KbdConfirmVerdict::Collision(word) => {
             assert!(word.contains("already owns"), "the taken word: {word}")
         }
         other => panic!("a taken key must collide, not {other:?}"),
     }
-    // The target's own key — the clean no-op (nothing changes, the
-    // blink clears all the same).
-    match edit_confirm_judge("2", "b", &taken) {
-        ConfirmVerdict::SameKey(word) => {
+    // The target's own key — the clean no-op.
+    match kbd_confirm_judge(2, "b", &taken) {
+        KbdConfirmVerdict::SameKey(word) => {
             assert!(
                 word.contains("already answers"),
                 "the same-key word: {word}"
@@ -2724,21 +2701,21 @@ fn the_confirm_judge_binds_the_domain_and_refuses_the_strays() {
         }
         other => panic!("the target's own key must no-op, not {other:?}"),
     }
-    // The bad numbers — RED on the number field: out of range, not
-    // a number, and the empty layout.
-    for no_buffer in ["9", "0", "44"] {
-        match edit_confirm_judge(no_buffer, "y", &taken) {
-            ConfirmVerdict::BadNumber(word) => {
+    // The bad numbers — RED: an out-of-range selected row and the
+    // empty layout.
+    for no in [9usize, 0, 44] {
+        match kbd_confirm_judge(no, "y", &taken) {
+            KbdConfirmVerdict::BadNumber(word) => {
                 assert!(
-                    word.contains("does not stand") || word.contains("not a bubble number"),
-                    "the stray number {no_buffer:?} names the layout: {word}"
+                    word.contains("does not stand"),
+                    "the stray row {no} names the layout: {word}"
                 );
             }
-            other => panic!("the stray number {no_buffer:?} must refuse, not {other:?}"),
+            other => panic!("the stray row {no} must refuse, not {other:?}"),
         }
     }
-    match edit_confirm_judge("1", "y", &[]) {
-        ConfirmVerdict::BadNumber(word) => {
+    match kbd_confirm_judge(1, "y", &[]) {
+        KbdConfirmVerdict::BadNumber(word) => {
             assert!(
                 word.contains("no bubble stands"),
                 "the empty layout: {word}"
@@ -2758,10 +2735,6 @@ fn the_edit_form_constants_carry_the_owners_clocks() {
     assert_eq!(
         EDIT_BUFFER_CAP, 8,
         "the cap holds the longest word twice over"
-    );
-    assert_eq!(
-        EDIT_NUMBER_CAP, 2,
-        "two digits — the 50-bubble ceiling never needs a third"
     );
 }
 

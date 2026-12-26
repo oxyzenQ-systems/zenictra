@@ -223,11 +223,11 @@ they decide the owner's next move:
   contract): the commit SIGNATURE cannot be verified without the
   `.git` the tarball cannot carry; the commit ID now riding the
   tarball changes the Build line, never the sig ladder.
-- The v3S multitouch architecture the owner sketched after the
+- The oxyzenQ-77ADC multitouch architecture the owner sketched after the
   Free Fire run (one virtual pointer's design limits under
   simultaneous touches): noted by the owner, deliberately out of
   this task's scope. This record carries the acceptance evidence
-  that motivates it. Update (2026-12-20): v3S landed as
+  that motivates it. Update (2026-12-20): oxyzenQ-77ADC landed as
   night-cyberblade-2
   ([audit-night-cyberblade-2.md](audit-night-cyberblade-2.md)), and
   the owner's beta run answered the consumption split the same

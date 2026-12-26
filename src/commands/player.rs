@@ -1037,8 +1037,8 @@ enum KeyLane {
 }
 
 /// Classify one observed key event into its lane. Four caller
-/// facts: `edit_input_armed` (the window holds an armed edit-key
-/// row — night-cybergym-5, the typing owns the keyboard),
+/// facts: `kbd_input_armed` (the window holds an armed keyboard
+/// lane — night-cybercryo-2, the typing owns the keyboard),
 /// `edit_mode` (the mode is up), `rebind_armed` (the mode's scope
 /// is Keys — the separation law; the Float door never arms the
 /// rebind), and `held_touch` (night-cybergym-8: THIS key's down
@@ -1296,7 +1296,7 @@ fn handle_key_event(
     // for its key, the typing owns the keyboard — the armed fact
     // feeds the pure classifier FIRST (it outranks the inject and
     // the rebind lanes in either mode).
-    let edit_armed = session.scene.edit_input_armed();
+    let edit_armed = session.scene.kbd_input_armed();
     // The separation law (night-cybergym-4): the rebind lane rides
     // the FULL scope — the Float door (the positioning mode) keeps
     // the keyboard silent, so a game key pressed mid-positioning
@@ -1321,7 +1321,7 @@ fn handle_key_event(
             // lane_for guarantees: a domain key, the down edge, while
             // a row stands armed (pinned by the lane tests).
             let key = key.expect("the typed-input lane implies a domain key");
-            session.scene.edit_input_press(key)
+            session.scene.kbd_input_press(key)
         }
         KeyLane::Drift => {
             // An observed-domain keycode with no key is filter or

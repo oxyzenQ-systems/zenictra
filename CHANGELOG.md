@@ -622,7 +622,7 @@ surface, the kernel state, or the version:
 
 See docs/audit-night-frontier-Z1.md for the full record.
 
-### night-cyberblade-2 (2026-12-20) — zenictra-v3S, the independent-channel architecture: the virtual touchscreen
+### night-cyberblade-2 (2026-12-20) — zenictra-oxyzenQ-77ADC, the independent-channel architecture: the virtual touchscreen
 
 The owner's Free Fire report named the single-pointer lane's
 design limit: a second bubble's press had to WALK the one pointer
@@ -659,11 +659,11 @@ speaks the phone's own wire:
   drag walk, tap-mid-hold, grab-jitter) are documented with their
   laws' new homes; the grab-jitter law stays alive in the pointer
   lane's replay press.
-- Docs synced: README (the v3S play-mode contract, the proof
+- Docs synced: README (the oxyzenQ-77ADC play-mode contract, the proof
   battery description, the tagline), FAQ (the touches' origin,
   the chess answers under the multitouch law — click-click is the
   native phone method now, the two-bubble drag retired with the
-  one-pointer lane), CREDIBILITY row 7, the glossary (v3S, the
+  one-pointer lane), CREDIBILITY row 7, the glossary (oxyzenQ-77ADC, the
   multitouch law, the aim-jump retirement), QA's proof lane.
 - Verified: nine new unit rows pin the protocol frames (184
   green total), clippy/fmt clean, and the landed tree's CI board
@@ -3287,7 +3287,7 @@ yang bisa input lainnya ngak bisa") — plus the standing asks
   landed"). The threadless rework above is the fix; the `on`
   verb's syscall vocabulary stays exactly what it was.
 - **The standing asks, re-verified (the honest notes).** The
-  multitouch lane is at peak (the v3S independent slots, the mask
+  multitouch lane is at peak (the oxyzenQ-77ADC independent slots, the mask
   book, the blank-screen pins — nothing re-architected, the owner's
   "skip if peak" law). The CLI parity re-diffed live against the
   zyntralium sibling on a truecolor pty: the SGR vocabularies are

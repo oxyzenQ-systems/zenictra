@@ -166,7 +166,7 @@ impl Scene {
         // (a typed buffer never leaks into a closed window).
         self.state.menu = MenuState::Closed;
         self.state.window_press = None;
-        self.state.edit_form = None;
+        self.state.kbd_form = None;
         // The flag lives TWICE by design - once in the state (the
         // input region and the resize path), once in the style
         // snapshot the pure renderer reads for the ring color - and
@@ -281,26 +281,26 @@ impl Scene {
         std::mem::replace(&mut self.state.edit_scope_next, EditScope::Float)
     }
 
-    /// True while a field of the edit form stands focused and the
-    /// window holds it (night-cybergym-7): every domain key the
-    /// player observes routes into the focused field while this
+    /// True while the window's own keyboard form stands and the
+    /// window holds it (night-cybercryo-2): every domain key the
+    /// player observes routes into the lane's buffer while this
     /// answers true — the inject and rebind lanes stand down for
     /// the typing.
-    pub fn edit_input_armed(&self) -> bool {
+    pub fn kbd_input_armed(&self) -> bool {
         // night-cybercryo-2: the keyboard feeds the form only while
         // the cursor stands inside the window — outside, the apps
         // below own the keys (the independence law).
         self.state.menu == MenuState::Window
-            && self.state.edit_form.is_some()
+            && self.state.kbd_form.is_some()
             && self.state.pointer_over_menu()
     }
 
-    /// One typed domain key into the edit form's focused field
-    /// (night-cybergym-7) — see [`SceneState::edit_input_press`]
+    /// One typed domain key into the keyboard's lane buffer
+    /// (night-cybercryo-2) — see [`SceneState::kbd_input_press`]
     /// for the law. Repaints (the field's word carries the live
-    /// buffer, the key indicator follows live).
-    pub fn edit_input_press(&mut self, key: crate::keys::Key) -> Result<(), BubbleError> {
-        self.state.edit_input_press(key);
+    /// buffer, the debug indicator follows live).
+    pub fn kbd_input_press(&mut self, key: crate::keys::Key) -> Result<(), BubbleError> {
+        self.state.kbd_input_press(key);
         if self.state.closed {
             return Err(BubbleError::Closed);
         }
@@ -325,7 +325,7 @@ impl Scene {
     pub fn wake_ms(&self) -> Option<u64> {
         let edit = self
             .state
-            .edit_form
+            .kbd_form
             .as_ref()
             .and_then(|form| form.refusal.as_ref().map(|_| EDIT_BLINK_MS));
         let birth = self.state.birth.map(|_| BIRTH_FRAME_MS);
@@ -342,16 +342,16 @@ impl Scene {
             .min()
     }
 
-    /// The clocks' tick (night-cybergym-7's edit form; night-
+    /// The clocks' tick (night-cybercryo-2's keyboard form; night-
     /// cybergym-8's black-hole birth; night-cybergym-13's brand flash
-    /// and press motion): the edit form's blink, the birth's own
+    /// and press motion): the form's blink, the birth's own
     /// 30-fps frame pace, the brand's ramp, and the motion's loop
     /// while a key or a cell is held. Cheap when nothing lives. Every
     /// lane's frame flushes (the birth's own flush law — a tick that
     /// commits without one paints into the out-buffer forever on an
     /// idle compositor).
     pub fn tick(&mut self) {
-        self.state.tick_edit_form();
+        self.state.tick_kbd_form();
         if let Some(start) = self.state.birth {
             let elapsed = start.elapsed().as_millis() as u64;
             let total = birth_total_ms(self.state.bubbles.len());
@@ -412,7 +412,7 @@ impl Scene {
                 self.state.window_closing = None;
                 self.state.menu = MenuState::Closed;
                 self.state.window_press = None;
-                self.state.edit_form = None;
+                self.state.kbd_form = None;
             }
             self.state.repaint().is_ok()
         } else {

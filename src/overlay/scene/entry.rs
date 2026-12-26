@@ -1,133 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-//! The typed-entry lane — the strips' cells and geometry, the commit verdicts, the edit form and its pure judge.
+//! The window's own keyboard — the typed lanes' shared form and judges, the add lane's spawn placement.
 
 use super::*;
-
-/// One entry strip cell, px wide (one glyph plus its margins).
-pub const STRIP_CELL_W: i32 = 36;
-/// One entry strip cell, px tall (the pill's own height).
-pub const STRIP_CELL_H: i32 = 30;
-/// The gap between strip cells, px.
-pub const STRIP_CELL_GAP: i32 = 4;
-/// The cells per strip row (the strip's width is this many cells:
-/// 8x36 + 7x4 = 316 px, wide enough for the three 96-px action
-/// pills plus their gaps).
-pub const STRIP_COLS: usize = 8;
-
-/// Which strip stands open (the two typed-entry lanes).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum EntryKind {
-    /// The hex color strip: the cells # 0-9 a-f, the buffer capped
-    /// at 7 (#rrggbb), the commit parsed by the store's own
-    /// Rgb::parse — the format contract stays the file's.
-    Hex,
-    /// The session-name strip: the cells a-z 0-9 space, the buffer
-    /// capped at the store's SESSION_NAME_MAX (24).
-    Name,
-}
-
-/// The strip's cells, in click order (pure — the strip paints and
-/// hit-tests this list).
-pub fn entry_cells(kind: EntryKind) -> Vec<char> {
-    match kind {
-        EntryKind::Hex => {
-            let mut cells = vec!['#'];
-            cells.extend('0'..='9');
-            cells.extend('a'..='f');
-            cells
-        }
-        EntryKind::Name => {
-            let mut cells: Vec<char> = ('a'..='z').collect();
-            cells.extend('0'..='9');
-            cells.push(' ');
-            cells
-        }
-    }
-}
-
-/// The buffer cap per lane (the store's own laws: 7 for the color
-/// (#rrggbb), SESSION_NAME_MAX for the name).
-pub fn entry_cap(kind: EntryKind) -> usize {
-    match kind {
-        EntryKind::Hex => 7,
-        EntryKind::Name => crate::settings::SESSION_NAME_MAX,
-    }
-}
-
-/// The strip's whole painted surface: the field's box, the cell
-/// boxes (with the char each paints), and the three action pills.
-/// Owned rects — the paint and the hit-test read the same build.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StripSurface {
-    /// The whole strip's bounds — field, grid and pills as one box
-    /// (the input region's claim while the strip stands,
-    /// night-cybercryo-2).
-    pub bounds: (i32, i32, i32, i32),
-    /// The field: the buffer's (or the verdict's) word box.
-    pub field: (i32, i32, i32, i32),
-    /// The cells: (box, char) in click order.
-    pub cells: Vec<((i32, i32, i32, i32), char)>,
-    /// The action pills: ok / del / exit, left to right.
-    pub actions: [(i32, i32, i32, i32); 3],
-}
-
-/// Build the strip's surface for one entry kind: the field on top,
-/// the cell grid below it, the three action pills at the bottom.
-/// The placement is the menu stack's own law — below the console
-/// when the output has room, flipped above it when it does not,
-/// clamped at the output's edges — so the strip follows the parked
-/// console the same way every pill stack does.
-pub fn strip_surface(
-    console: (i32, i32),
-    size: i32,
-    width: i32,
-    height: i32,
-    kind: EntryKind,
-) -> StripSurface {
-    let cells = entry_cells(kind);
-    let rows = cells.len().div_ceil(STRIP_COLS);
-    let grid_w = (STRIP_COLS as i32 * STRIP_CELL_W) + ((STRIP_COLS as i32 - 1) * STRIP_CELL_GAP);
-    let actions_w = 3 * MENU_PILL_W + 2 * MENU_PILL_GAP;
-    let surface_w = grid_w.max(actions_w);
-    let field_h = MENU_PILL_H;
-    let stack = field_h
-        + MENU_PILL_GAP
-        + (rows as i32 * STRIP_CELL_H)
-        + ((rows as i32 - 1).max(0) * STRIP_CELL_GAP)
-        + MENU_PILL_GAP
-        + MENU_PILL_H;
-    let x = (console.0 + size - surface_w).clamp(0, (width - surface_w).max(0));
-    let below = console.1 + size + MENU_PILL_GAP;
-    let y = if height - below >= stack {
-        below
-    } else {
-        (console.1 - MENU_PILL_GAP - stack).max(0)
-    };
-    let field = (x, y, surface_w, field_h);
-    let mut cell_rects = Vec::with_capacity(cells.len());
-    for (i, ch) in cells.iter().enumerate() {
-        let row = i / STRIP_COLS;
-        let col = (i % STRIP_COLS) as i32;
-        let cx = x + col * (STRIP_CELL_W + STRIP_CELL_GAP);
-        let cy = y + field_h + MENU_PILL_GAP + (row as i32 * (STRIP_CELL_H + STRIP_CELL_GAP));
-        cell_rects.push(((cx, cy, STRIP_CELL_W, STRIP_CELL_H), *ch));
-    }
-    let actions_y = y + stack - MENU_PILL_H;
-    let mut actions = [(0, 0, 0, 0); 3];
-    for (pill, ax) in actions
-        .iter_mut()
-        .zip((0..3).map(|i| x + i * (MENU_PILL_W + MENU_PILL_GAP)))
-    {
-        *pill = (ax, actions_y, MENU_PILL_W, MENU_PILL_H);
-    }
-    StripSurface {
-        bounds: (x, y, surface_w, stack),
-        field,
-        cells: cell_rects,
-        actions,
-    }
-}
 
 /// The add lane's placement, PURE over the live bubbles (the
 /// deferred lanes gone live): the output's center, cascading one
@@ -152,206 +27,52 @@ pub fn spawn_position(
     (x, y)
 }
 
-/// The typed-entry state the scene carries while a strip stands
-/// open: the kind, the buffer, and the verdict word (None while the
-/// field paints the buffer; Some while it names the refusal — the
-/// owner's own words, cleared by the next cell press).
-#[derive(Debug, Clone, PartialEq)]
-pub struct EntryState {
-    /// Which strip is open.
-    pub kind: EntryKind,
-    /// The typed text so far.
-    pub buffer: String,
-    /// The refusal word the field paints (None = the buffer).
-    pub verdict: Option<String>,
-}
-
-impl EntryState {
-    /// A fresh, empty strip of one kind.
-    pub fn new(kind: EntryKind) -> Self {
-        Self {
-            kind,
-            buffer: String::new(),
-            verdict: None,
-        }
-    }
-
-    /// One cell press: the verdict clears (a new stroke answers a
-    /// stale refusal), the char lands under the lane's cap. A cell
-    /// past the cap is the no-op the cap names (the field keeps
-    /// painting the buffer; the strip never crashes on input — the
-    /// owner's law).
-    pub fn press(&mut self, ch: char) {
-        self.verdict = None;
-        if self.buffer.chars().count() < entry_cap(self.kind) {
-            self.buffer.push(ch);
-        }
-    }
-
-    /// The backspace: the verdict clears, the last char lifts.
-    pub fn backspace(&mut self) {
-        self.verdict = None;
-        self.buffer.pop();
-    }
-
-    /// The field's word: the verdict when one stands, else the
-    /// buffer (an empty buffer paints the placeholder that names
-    /// the lane's format).
-    pub fn field_word(&self) -> &str {
-        if let Some(word) = &self.verdict {
-            return word;
-        }
-        match self.buffer.as_str() {
-            "" => match self.kind {
-                EntryKind::Hex => "#rrggbb",
-                EntryKind::Name => "session name",
-            },
-            other => other,
-        }
-    }
-}
-
-/// The verdict words (the owner's own message, verbatim — the
-/// words the field paints).
-pub mod verdicts {
-    /// The wrong color format (the owner's exact words).
-    pub const WRONG_FORMAT: &str = "wrong format colors";
-    /// The ten-slot law, refused politely.
-    pub const SLOTS_FULL: &str = "slots full remove one";
-    /// The name band.
-    pub const NAME_BAND: &str = "name is 1..=24 chars";
-    /// The session-slot law.
-    pub const SESSIONS_FULL: &str = "sessions full delete 1";
-}
-
-/// The commit's own verdict — PURE over the buffer and the store's
-/// laws (the repo's own discipline: the decision pinned, the
-/// orchestration thin). The strip's ok action matches on this.
-#[derive(Debug, Clone, PartialEq)]
-pub enum CommitVerdict {
-    /// The refusal word: the field paints it, the strip stays open
-    /// (no crash — the owner's law, the indicator on the input
-    /// field).
-    Refuse(&'static str),
-    /// The hex commit: apply the color realtime; push the saved
-    /// slot when there is room (a full ten with a NEW color still
-    /// applies, and the verdict names the slot law while it stays).
-    ApplyHex {
-        color: crate::config::Rgb,
-        push_slot: bool,
-        stay_open: Option<&'static str>,
-    },
-    /// The name commit: save (or re-save) this session name.
-    SaveSession { name: String },
-}
-
-/// The commit's whole law, pure over the typed buffer: the store's
-/// own judges (Rgb::parse's format contract, the name band, the
-/// ten-slot ceilings) — the same grammar the file carries, the
-/// same words the field paints.
-pub fn entry_commit(
-    kind: EntryKind,
-    buffer: &str,
-    colors: &[crate::config::Rgb],
-    sessions: &[crate::settings::Session],
-) -> CommitVerdict {
-    match kind {
-        EntryKind::Hex => match crate::config::Rgb::parse(buffer) {
-            // The owner's contract, verbatim: a wrong color code
-            // format rejects with "wrong format colors" — the store's
-            // own Rgb::parse is the judge (the # required, exactly six
-            // hex digits; "#ffff" is a refusal, never a crash).
-            Err(_) => CommitVerdict::Refuse(verdicts::WRONG_FORMAT),
-            Ok(color) => {
-                // The saved slots: at most ten (the owner's law —
-                // full means one removed first); a color already
-                // saved needs no second slot.
-                if colors.contains(&color) {
-                    CommitVerdict::ApplyHex {
-                        color,
-                        push_slot: false,
-                        stay_open: None,
-                    }
-                } else if colors.len() >= crate::settings::COLOR_SLOTS_MAX {
-                    // Full: the color still applies (realtime), the
-                    // verdict names the slot law while the strip
-                    // stays open.
-                    CommitVerdict::ApplyHex {
-                        color,
-                        push_slot: false,
-                        stay_open: Some(verdicts::SLOTS_FULL),
-                    }
-                } else {
-                    CommitVerdict::ApplyHex {
-                        color,
-                        push_slot: true,
-                        stay_open: None,
-                    }
-                }
-            }
-        },
-        EntryKind::Name => {
-            // The name laws: 1..=24 chars (the store's own band),
-            // not all spaces; a same-named session's layout updates
-            // in place (the re-save), ten slots the ceiling (a slot
-            // freed first, the refusal names it).
-            let trimmed = buffer.trim();
-            let len = buffer.chars().count();
-            if trimmed.is_empty() || len == 0 || len > crate::settings::SESSION_NAME_MAX {
-                return CommitVerdict::Refuse(verdicts::NAME_BAND);
-            }
-            let full = sessions.len() >= crate::settings::SESSION_SLOTS_MAX
-                && !sessions.iter().any(|s| s.name == trimmed);
-            if full {
-                return CommitVerdict::Refuse(verdicts::SESSIONS_FULL);
-            }
-            CommitVerdict::SaveSession {
-                name: trimmed.to_string(),
-            }
-        }
-    }
-}
-
 // =============================================================================
-// The oxyzenQ-77ADC edit form (night-cybergym-7, the owner's redesign)
+// The window's own keyboard (night-cybercryo-2, the owner's redesign)
 // =============================================================================
 //
-// The owner's contract, verbatim: the edit-key rows and the
-// 3-second settle retired with the manager-era lane; the edit
-// section is a FORM now — "bubble-to-edit-no: 1" (which bubble the
-// change aims at), "current-key-use: a" (the readonly indicator,
-// updating realtime as the number is typed), and "change-key-to: v"
-// (the new key) — with a CONFIRM button that judges on the click,
-// realtime, no delay to wait out. The verdicts wear their own
-// colors (the owner's two-color law): an invalid input blinks the
-// field RED, a key another bubble already owns blinks it YELLOW
-// (the collision), and a correct confirm applies silently —
-// "when the input is right, nothing — just fine realtime work". The
-// blink stands until a correct confirm resolves it ("the blink goes
-// away once I enter a correct input"), and the verbose lane prints
-// the same words the blink rides.
+// The owner's contract, verbatim: the typed-entry strips retire —
+// "key-x is not just an indicator but indicator + button that can be
+// clicked, and the virtual keyboard is already always there below
+// it, ready to use, not popping up on demand". Every typed lane
+// (the keys page, the session page, the color page) rides the SAME
+// grammar: a guide comment, the input field ("[your input is ..b]"),
+// the always-visible cell grid (the strict glyph law — only what
+// the lane's cells carry can land, so a "$" on the physical row
+// never enters), the debug indicator ("none all fine" / the
+// refusal's own word), and the two verbs. The physical keyboard
+// feeds the SAME buffer while the cursor stands inside the window
+// (the independence law: outside it, the apps below own the keys).
 
-/// The refusal blink's cadence, whole milliseconds (the blip's own
-/// pace, ~2.5 Hz — the eye catches it, the repaint stays cheap).
-pub const EDIT_BLINK_MS: u64 = 400;
-/// The key field's hard cap (the longest legal word is five
-/// letters; a runaway buffer is a runaway typo, refused at the
-/// confirm like any other stranger).
-pub const EDIT_BUFFER_CAP: usize = 8;
-/// The number field's cap (two digits — the 50-bubble ceiling never
-/// needs a third).
-pub const EDIT_NUMBER_CAP: usize = 2;
-
-/// The form's fields — which one the keyboard feeds.
+/// Which typed lane the keyboard serves (night-cybercryo-2): the
+/// keys page (the rebind), the session page (the save), or the
+/// color page (the hex).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum EditField {
-    /// bubble-to-edit-no: the number being typed.
-    No,
-    /// change-key-to: the key being typed.
-    Key,
+pub enum KbdLane {
+    /// The keys lane: the buffer names the new key for the
+    /// selected row (a..z, 0..9, the symbols — one glyph, or an
+    /// arrow's word from the physical keyboard).
+    Keys,
+    /// The session lane: the buffer names the session to save
+    /// (the full grammar, the space included).
+    Session,
+    /// The color lane: the buffer names the custom color (# plus
+    /// the hex digits, "#rrggbb", the format contract the store's
+    /// own Rgb::parse judges).
+    Color,
 }
 
-/// The standing refusal's color (the owner's two-verdict law).
+/// The form's one field — the input field (the single field the
+/// shared grammar carries; the enum keeps the refusal law's shape).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum KbdField {
+    /// The input field — the buffer's own home.
+    Input,
+}
+
+/// The standing refusal's color (the owner's two-verdict law,
+/// carried from the edit form): RED the invalid input, YELLOW the
+/// taken key (the collision).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EditBlink {
     /// The invalid input — the red blip.
@@ -360,135 +81,240 @@ pub enum EditBlink {
     Yellow,
 }
 
-/// The standing refusal on one field: the color the blip paints and
-/// the word the verbose lane prints.
+/// The refusal blink's cadence, whole milliseconds (the blip's own
+/// pace, ~2.5 Hz — the eye catches it, the repaint stays cheap).
+pub const EDIT_BLINK_MS: u64 = 400;
+/// The keyboard buffer's hard cap (the keys lane: the longest
+/// legal word is five letters; the session and color lanes carry
+/// their own caps from the store — the tests pin each lane's own).
+pub const EDIT_BUFFER_CAP: usize = 8;
+
+/// The standing refusal on the field: the color the blip paints and
+/// the word the debug indicator prints.
 #[derive(Debug, Clone, PartialEq)]
-pub struct EditRefusal {
+pub struct KbdRefusal {
     /// The field the refusal stands on.
-    pub field: EditField,
-    /// The blip's color.
+    pub field: KbdField,
+    /// The blip's color (RED the invalid input, YELLOW the taken
+    /// key — the two-color law the edit form carried).
     pub blink: EditBlink,
     /// The verbose word (the terminal prints what the blip rides).
     pub word: String,
 }
 
-/// The live form state the scene carries while a field stands
-/// focused (the player's key lane hands every domain key here).
+/// The live keyboard state the scene carries while a lane holds a
+/// typed buffer (the player's key lane hands every domain key into
+/// it while the cursor stands inside the window).
 #[derive(Debug, Clone, PartialEq)]
-pub struct EditForm {
-    /// The focused field — the one the keyboard feeds.
-    pub focus: EditField,
-    /// The number field's typed digits ("" = the placeholder's own
-    /// default, bubble 1).
-    pub no_buffer: String,
-    /// The key field's typed word ("" = the placeholder "v").
-    pub key_buffer: String,
-    /// The standing refusal (the blip rides until a correct confirm
+pub struct KbdForm {
+    /// The lane whose buffer this form carries.
+    pub lane: KbdLane,
+    /// The typed buffer ("" paints the bare placeholder).
+    pub buffer: String,
+    /// The standing refusal (the blip rides until a clean commit
     /// resolves it); None while no verdict stands.
-    pub refusal: Option<EditRefusal>,
+    pub refusal: Option<KbdRefusal>,
     /// The blink's phase — the tick flips it while a refusal stands.
     pub blink_on: bool,
     /// The blink's last flip (the cadence clock).
     pub blink_last_flip: std::time::Instant,
 }
 
-impl EditForm {
-    /// Focus a field: the form is ONE state — the buffers and any
-    /// standing refusal carry across the field switch (switching
-    /// fields is not a new answer). A first focus starts fresh.
-    pub(super) fn focus(field: EditField, previous: Option<Self>) -> Self {
-        if let Some(mut form) = previous {
-            form.focus = field;
-            return form;
-        }
+impl KbdForm {
+    /// A fresh, empty form of one lane.
+    pub fn new(lane: KbdLane) -> Self {
         let now = std::time::Instant::now();
         Self {
-            focus: field,
-            no_buffer: String::new(),
-            key_buffer: String::new(),
+            lane,
+            buffer: String::new(),
             refusal: None,
             blink_on: false,
             blink_last_flip: now,
         }
     }
+
+    /// The lane's own buffer cap (the store's laws: 24 for a
+    /// session name, 7 for the color, the keys lane's own 8).
+    pub fn cap(&self) -> usize {
+        match self.lane {
+            KbdLane::Keys => EDIT_BUFFER_CAP,
+            KbdLane::Session => crate::settings::SESSION_NAME_MAX,
+            KbdLane::Color => 7,
+        }
+    }
+
+    /// One glyph press — the STRICT grammar's gate: the char lands
+    /// only if the lane's own cells carry it (the owner's filter
+    /// law: "if the user inputs via physical keyboard a value like
+    /// `$` it never enters, because it is filtered to only the
+    /// no-shift symbols"). A cell past the cap is the no-op the cap
+    /// names (the strip never crashes on input — the owner's law).
+    pub fn press(&mut self, ch: char) {
+        self.refusal = None;
+        let (cells, _) = kbd_cells_and_cap(self.lane);
+        if cells.contains(&ch) && self.buffer.chars().count() < self.cap() {
+            self.buffer.push(ch);
+        }
+    }
+
+    /// The del button (the owner's wrong-input eraser): the buffer
+    /// empties WHOLE — one press, one clean slate, the refusal
+    /// clearing with it ("delete if wrong input").
+    pub fn clear(&mut self) {
+        self.buffer.clear();
+        self.refusal = None;
+    }
 }
 
-/// The confirm's verdict — PURE over the form's buffers and the
+/// The commit verdicts' refusal words (the owner's own messages,
+/// verbatim where the owner spelled them).
+pub mod verdicts {
+    /// The wrong color format (the owner's exact words).
+    pub const WRONG_FORMAT: &str = "wrong format colors";
+    /// The color-slot law, refused politely.
+    pub const SLOTS_FULL: &str = "slots full remove one";
+    /// The name band.
+    pub const NAME_BAND: &str = "name is 1..=24 chars";
+    /// The session-slot law.
+    pub const SESSIONS_FULL: &str = "sessions full delete 1";
+    /// The duplicate session name (the owner's own words).
+    pub const DUPLICATE_SESSION: &str = "duplicate name session found";
+    /// The duplicate custom color (the owner's own words).
+    pub const DUPLICATE_COLOR: &str = "duplicate colors";
+}
+
+/// The keys lane's confirm verdict — PURE over the buffer and the
 /// layout (the decision pinned, the orchestration thin).
 #[derive(Debug, Clone, PartialEq)]
-pub enum ConfirmVerdict {
+pub enum KbdConfirmVerdict {
     /// The number field names no live bubble — the red blip rides
-    /// the number field.
+    /// the field (the selected row stands out of range).
     BadNumber(String),
-    /// The key field names no domain key — the red blip rides the
-    /// key field.
+    /// The buffer names no domain key — the red blip.
     InvalidKey(String),
-    /// The key field names a key another bubble already owns — the
+    /// The buffer names a key another bubble already owns — the
     /// yellow blip (the collision's own color).
     Collision(String),
-    /// The key field names the target's own key — the correct input
+    /// The buffer names the target's own key — the correct input
     /// that was already correct: nothing changes, the blink
     /// clears, the verbose lane still names it.
     SameKey(String),
-    /// The rebind: bubble no. `no`'s key becomes `to`, live.
+    /// The rebind: the selected row's key becomes `to`, live.
     Bind { no: usize, to: crate::keys::Key },
 }
 
-/// The confirm's whole judge, PURE (the tests pin every law): the
-/// number field names a live bubble (the empty buffer rides the
-/// placeholder's own default, bubble 1), the key field names one of
-/// the 50-key domain's spellings — a single character or an arrow's
-/// word — and the key it names must be free. Every refusal word is
-/// the word the verbose lane prints and the blip rides.
-pub fn edit_confirm_judge(
-    no_buffer: &str,
-    key_buffer: &str,
+/// The keys lane's whole judge, PURE (the tests pin every law):
+/// the selected row must stand (a live bubble), and the buffer
+/// must name one of the 50-key domain's spellings — a single
+/// character or an arrow's word — and the key it names must be
+/// free. Every refusal word is the word the verbose lane prints
+/// and the blip rides.
+pub fn kbd_confirm_judge(
+    no: usize,
+    buffer: &str,
     bubble_keys: &[crate::keys::Key],
-) -> ConfirmVerdict {
+) -> KbdConfirmVerdict {
     if bubble_keys.is_empty() {
-        return ConfirmVerdict::BadNumber("no bubble stands — add one first".to_string());
+        return KbdConfirmVerdict::BadNumber("no bubble stands — add one first".to_string());
     }
-    let typed_no = no_buffer.trim();
-    let no = if typed_no.is_empty() {
-        1
-    } else {
-        match typed_no.parse::<usize>() {
-            Ok(no) => no,
-            Err(_) => {
-                return ConfirmVerdict::BadNumber(format!(
-                    "`{typed_no}` is not a bubble number — 1..={}",
-                    bubble_keys.len()
-                ));
-            }
-        }
-    };
     if no < 1 || no > bubble_keys.len() {
-        return ConfirmVerdict::BadNumber(format!(
-            "bubble no. {no} does not stand — the layout holds 1..={}",
+        return KbdConfirmVerdict::BadNumber(format!(
+            "row {no} does not stand (1..={})",
             bubble_keys.len()
         ));
     }
     let target = bubble_keys[no - 1];
-    let typed = key_buffer.trim();
+    let typed = buffer.trim();
     if typed.is_empty() {
-        return ConfirmVerdict::InvalidKey("the key field is empty — type the new key".to_string());
+        return KbdConfirmVerdict::InvalidKey(
+            "the input field is empty — type the new key".to_string(),
+        );
     }
     let key = match crate::keys::Key::parse(typed) {
         Ok(key) => key,
         Err(_) => {
-            return ConfirmVerdict::InvalidKey(format!(
-                "`{typed}` is not a key — a..z, 0..9, the no-shift symbols, or \
-                 up | down | left | right"
-            ));
+            return KbdConfirmVerdict::InvalidKey(format!("`{typed}` is not a domain key"));
         }
     };
     if key == target {
-        return ConfirmVerdict::SameKey(format!("bubble no. {no} already answers to '{target}'"));
+        return KbdConfirmVerdict::SameKey(format!("row {no} already answers to '{target}'"));
     }
     if bubble_keys.contains(&key) {
-        return ConfirmVerdict::Collision(format!(
-            "key '{key}' already owns a bubble — pick a free key"
-        ));
+        return KbdConfirmVerdict::Collision(format!("key '{key}' already owns a bubble"));
     }
-    ConfirmVerdict::Bind { no, to: key }
+    KbdConfirmVerdict::Bind { no, to: key }
+}
+
+/// The session lane's commit verdict — PURE over the buffer and
+/// the store's sessions.
+#[derive(Debug, Clone, PartialEq)]
+pub enum SessionVerdict {
+    /// The refusal word (the field paints it on the debug row).
+    Refuse(&'static str),
+    /// The save: the LIVE layout under the typed name (a
+    /// same-named session re-saves in place — the owner's own law).
+    Save { name: String },
+}
+
+/// The session lane's judge, PURE: the name band (1..=24 chars,
+/// not all spaces), the duplicate law (the owner's redesign: a
+/// same-named session REFUSES on the debug indicator now — "debug:
+/// duplicate name session found" — the re-save lane retired with
+/// the del-session verb owning the cleanup), and the slot law.
+pub fn session_commit_judge(buffer: &str, sessions: &[crate::settings::Session]) -> SessionVerdict {
+    let trimmed = buffer.trim();
+    let len = buffer.chars().count();
+    if trimmed.is_empty() || len == 0 || len > crate::settings::SESSION_NAME_MAX {
+        return SessionVerdict::Refuse(verdicts::NAME_BAND);
+    }
+    if sessions.iter().any(|s| s.name == trimmed) {
+        return SessionVerdict::Refuse(verdicts::DUPLICATE_SESSION);
+    }
+    if sessions.len() >= crate::settings::SESSION_SLOTS_MAX {
+        return SessionVerdict::Refuse(verdicts::SESSIONS_FULL);
+    }
+    SessionVerdict::Save {
+        name: trimmed.to_string(),
+    }
+}
+
+/// The color lane's commit verdict — PURE over the buffer and the
+/// saved slots.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ColorVerdict {
+    /// The refusal word (the debug indicator paints it).
+    Refuse(&'static str),
+    /// The apply: the color lands realtime, the slot saving when
+    /// the law allows.
+    Apply {
+        color: crate::config::Rgb,
+        push_slot: bool,
+        refusal: Option<&'static str>,
+    },
+}
+
+/// The color lane's judge, PURE: the store's own Rgb::parse is the
+/// format contract (# required, exactly six hex digits — "#ffff" is
+/// a refusal, never a crash), a saved duplicate refuses ("debug:
+/// duplicate colors"), and a full slot list names the law while
+/// the color still applies realtime.
+pub fn color_commit_judge(buffer: &str, colors: &[crate::config::Rgb]) -> ColorVerdict {
+    let Ok(color) = crate::config::Rgb::parse(buffer) else {
+        return ColorVerdict::Refuse(verdicts::WRONG_FORMAT);
+    };
+    if colors.contains(&color) {
+        return ColorVerdict::Refuse(verdicts::DUPLICATE_COLOR);
+    }
+    if colors.len() >= crate::settings::COLOR_SLOTS_MAX {
+        return ColorVerdict::Apply {
+            color,
+            push_slot: false,
+            refusal: Some(verdicts::SLOTS_FULL),
+        };
+    }
+    ColorVerdict::Apply {
+        color,
+        push_slot: true,
+        refusal: None,
+    }
 }

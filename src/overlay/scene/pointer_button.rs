@@ -184,96 +184,7 @@ impl SceneState {
                 // (the bubbles, the replay), and the window stays
                 // open where it is. Only the cursor inside moves,
                 // touches and scrolls the set-master.
-                // The strip surface: the entry strips carry
-                // their own geometry (the field, the cells,
-                // the action pills) — one build, hit-tested
-                // here and painted by render_scene. The
-                // hit is computed under a shared borrow and
-                // resolved after it (the commit needs the
-                // whole scene).
-                if self.menu.is_strip() && !outside {
-                    enum StripHit {
-                        Field,
-                        Cell(char),
-                        Ok,
-                        Backspace,
-                        Exit,
-                        Off,
-                    }
-                    let strip_kind = self.entry.as_ref().map(|e| e.kind);
-                    let hit = match strip_kind {
-                        Some(kind) => {
-                            let surface = strip_surface(
-                                self.console,
-                                self.style.size,
-                                self.width,
-                                self.height,
-                                kind,
-                            );
-                            if in_rect(px, py, surface.field) {
-                                StripHit::Field
-                            } else if let Some((_, ch)) =
-                                surface.cells.iter().find(|(r, _)| in_rect(px, py, *r))
-                            {
-                                StripHit::Cell(*ch)
-                            } else if in_rect(px, py, surface.actions[0]) {
-                                StripHit::Ok
-                            } else if in_rect(px, py, surface.actions[1]) {
-                                StripHit::Backspace
-                            } else if in_rect(px, py, surface.actions[2]) {
-                                StripHit::Exit
-                            } else {
-                                StripHit::Off
-                            }
-                        }
-                        None => StripHit::Off,
-                    };
-                    match hit {
-                        StripHit::Field => {
-                            // The field's own click clears a
-                            // stale verdict (the next stroke
-                            // answers the refusal).
-                            if let Some(entry) = self.entry.as_mut() {
-                                entry.verdict = None;
-                            }
-                        }
-                        StripHit::Cell(ch) => {
-                            if let Some(entry) = self.entry.as_mut() {
-                                // A cell press: the verdict clears,
-                                // the char lands under the cap —
-                                // the strip never crashes on input
-                                // (the owner's law).
-                                entry.press(ch);
-                            }
-                        }
-                        StripHit::Backspace => {
-                            if let Some(entry) = self.entry.as_mut() {
-                                entry.backspace();
-                            }
-                        }
-                        StripHit::Exit | StripHit::Off => {
-                            // The strip opened FROM the window:
-                            // abandoning it returns there (the
-                            // window is the set-master's home).
-                            // The strip's exit returns to the
-                            // window: a fresh open, the scroll
-                            // back at the top.
-                            self.menu = MenuState::Window;
-                            self.window_scroll = 0;
-                            self.entry = None;
-                        }
-                        StripHit::Ok => {
-                            // The commit — the lane's own law
-                            // (the color's format contract, the
-                            // name's band): a refusal stays open
-                            // with the verdict word, a clean
-                            // commit closes the strip.
-                            self.commit_entry();
-                        }
-                    }
-                    self.chrome_changed();
-                    return;
-                }
+                //
                 // The oxyzenQ-77ADC window (night-masterzen-3): the
                 // shared surface build (one geometry law, the
                 // paint and the hit-test read the same truth),
@@ -341,9 +252,9 @@ impl SceneState {
                         self.window_cell_action(cells[i].action.clone());
                         // window_cell_action's own tail clears
                         // the press when the action resolved
-                        // the window (setup-float, the strips,
-                        // save, close, turn-off) — nothing
-                        // leaks into the next open.
+                        // the window (setup-float, save, close,
+                        // turn-off) — nothing leaks into the
+                        // next open.
                     }
                     None => {
                         // night-cybergym-5, the height-only
@@ -440,8 +351,7 @@ impl SceneState {
                             // mode's lane.)
                             if self.menu.is_open() {
                                 if self.window_closing.is_none() {
-                                    self.entry = None;
-                                    self.edit_form = None;
+                                    self.kbd_form = None;
                                     self.window_closing = Some(std::time::Instant::now());
                                     self.chrome_changed();
                                 }

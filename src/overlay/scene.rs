@@ -100,6 +100,7 @@ mod dispatch_globals;
 mod dispatch_pointer;
 mod entry;
 mod entry_actions;
+mod kbd_block;
 mod paint_box;
 mod paint_window;
 mod painters;
@@ -143,15 +144,15 @@ use cinema::{
 #[cfg(test)]
 use entry::verdicts;
 pub use entry::{
-    CommitVerdict, ConfirmVerdict, EDIT_BLINK_MS, EDIT_BUFFER_CAP, EDIT_NUMBER_CAP, EditBlink,
-    EditField, EditForm, EditRefusal, EntryKind, EntryState, edit_confirm_judge, entry_commit,
-    spawn_position, strip_surface,
+    ColorVerdict, EDIT_BLINK_MS, EDIT_BUFFER_CAP, EditBlink, KbdConfirmVerdict, KbdField, KbdForm,
+    KbdLane, KbdRefusal, SessionVerdict, color_commit_judge, kbd_confirm_judge,
+    session_commit_judge, spawn_position,
 };
-#[cfg(test)]
-use entry::{STRIP_CELL_GAP, STRIP_CELL_H, entry_cap, entry_cells};
+use kbd_block::kbd_cells_and_cap;
+
 pub use paint_box::next_free_key;
 use paint_box::{paint_word, paint_word_box, paint_word_box_clipped};
-use paint_window::{paint_strip, paint_window};
+use paint_window::paint_window;
 use painters::{paint_birth, paint_brand, paint_console};
 #[cfg(test)]
 use press::GESTURE_WINDOW_MS;
@@ -164,11 +165,10 @@ use press::{arrow_kind, arrow_kind_of};
 use render::birth_warp;
 pub use render::{MotionPaint, SceneStyle, render_scene};
 pub use sheet::{
-    CONSOLE_MARGIN_PX, EditFormView, MENU_PILL_GAP, MENU_PILL_H, MENU_PILL_W, MenuState,
-    SHEET_CONTENT_FLOOR_W, SHEET_FOOTER_CELLS, SHEET_FOOTER_GAP, SHEET_FOOTER_LABELS,
-    SHEET_FOOTER_ROWS, SHEET_GAP, SHEET_HEADER_ROWS, SHEET_PAD, SHEET_PANEL_FLOOR_H,
-    SHEET_PANEL_MAX_H, SHEET_PANEL_MIN_H, SHEET_ROW_H, SHEET_SWATCH_W, SheetAction, SheetCell,
-    WindowView,
+    CONSOLE_MARGIN_PX, KbdFormView, MenuState, SHEET_CONTENT_FLOOR_W, SHEET_FOOTER_CELLS,
+    SHEET_FOOTER_GAP, SHEET_FOOTER_LABELS, SHEET_FOOTER_ROWS, SHEET_GAP, SHEET_HEADER_ROWS,
+    SHEET_PAD, SHEET_PANEL_FLOOR_H, SHEET_PANEL_MAX_H, SHEET_PANEL_MIN_H, SHEET_ROW_H,
+    SHEET_SWATCH_W, SheetAction, SheetCell, WindowView,
 };
 use state::{SceneState, ShmMapping};
 #[cfg(test)]
@@ -350,7 +350,6 @@ pub(crate) mod testkit {
     pub(crate) fn chrome(console: (i32, i32)) -> Chrome {
         Chrome {
             console,
-            entry: None,
             window: None,
             window_origin: (0, 0),
             window_scroll: 0,
@@ -405,7 +404,8 @@ pub(crate) mod testkit {
                 crate::keys::Key::Char('c'),
                 crate::keys::Key::Char('d'),
             ],
-            edit_form: None,
+            selected_key: 1,
+            kbd_form: None,
             canvases: vec![crate::settings::DEFAULT_CANVAS],
             canvas: crate::settings::DEFAULT_CANVAS,
             live: (1920, 1200),
@@ -419,25 +419,7 @@ pub(crate) mod testkit {
     pub(crate) fn chrome_window(view: WindowView, console: (i32, i32)) -> Chrome {
         Chrome {
             console,
-            entry: None,
             window: Some(view),
-            window_origin: (0, 0),
-            window_scroll: 0,
-            window_press: None,
-            birth: None,
-            window_closing_ms: None,
-            brand: None,
-            motion: crate::settings::AdcMotion::AuroraLift,
-            motion_ms: 0,
-        }
-    }
-
-    /// A chrome view carrying a typed-entry strip.
-    pub(crate) fn chrome_entry(entry: EntryState, console: (i32, i32)) -> Chrome {
-        Chrome {
-            console,
-            entry: Some(entry),
-            window: None,
             window_origin: (0, 0),
             window_scroll: 0,
             window_press: None,
