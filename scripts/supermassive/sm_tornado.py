@@ -370,6 +370,12 @@ def _drill_window(led: Ledger, binary: str, seat_env: list[str],
                 )
                 return
 
+            # The player's own words on record (the honesty law: a
+            # refusal names itself) — the banner and the landing
+            # lines the drill's window opened on.
+            led.info("the drill player's own words, observed",
+                    (reader.snapshot() or "(none)")[-400:])
+
             # ── 1. The held finger ──────────────────────────────
             codes = _letter_codes()
             injector.press(_ARROW_LEFT)  # the keydown with no release
@@ -393,6 +399,14 @@ def _drill_window(led: Ledger, binary: str, seat_env: list[str],
             down, why = _btn_touch(touch_node)
             arrow_down, arrow_why = _key_bit(pointer_node, _ARROW_LEFT)
             ok, detail = judge_held(down, why)
+            if not ok or not arrow_down:
+                led.info(
+                    "the drill's wires and words, observed",
+                    f"touch {touch_node} BTN_TOUCH={down!r} ({why}); "
+                    f"pointer {pointer_node} KEY_LEFT={arrow_down!r} "
+                    f"({arrow_why}); the player's words: "
+                    f"{(reader.snapshot() or '(none)')[-400:]}",
+                )
             if ok:
                 led.pass_row("the held key holds a real finger on the wire", detail)
             else:
