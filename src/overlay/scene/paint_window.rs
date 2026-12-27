@@ -91,6 +91,13 @@ pub(super) fn paint_window(
         &panel_style,
         14.0,
     );
+    // The backdrop (night-caffeine-3, the owner's ask): the brand
+    // purple's light over the black vault — the ACTIVE variant is
+    // the owner's pick (`WINDOW_BACKDROP` below; both candidates are
+    // implemented and pinned). Painted over the black scrim, inside
+    // the panel's own silhouette — the rim, the header tier, and
+    // every row's ink read above it (light behind smoke).
+    paint_window_backdrop(pixels, width, height, panel, WINDOW_BACKDROP, style.opacity);
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
     // The grip (night-cybergym-3, the drag-by-header law): the
     // owner's header strip — the whole row is the handle (press it
@@ -417,3 +424,166 @@ pub(super) fn paint_window(
         );
     }
 }
+
+// ── night-caffeine-3, the owner's backdrop ask ──────────────────────
+//
+// "background set-master floating window: gradient purple branding +
+// pure black — bukan gradient biasa kayak teknik css" — two
+// candidates, both implemented and pinned, ONE word carries the
+// owner's pick:
+//
+// - `WindowBackdrop::AuroraVault` — the body pools the brand
+//   purple's deep twin from the base upward: a shaped, eased,
+//   ORDERED-DITHERED sweep that never steps into bands (t^1.8: the
+//   light pools at the base, slow to start); the header tier and
+//   the rim stay the pure black the owner's earlier laws carved.
+// - `WindowBackdrop::NebulaVignette` — the purple breathes from the
+//   body's CENTER: a radial glow behind the machinery, eased by the
+//   estate's own ease-out family; the rim is a black vault, the
+//   glow may bleed faintly under the header's seam (that bleed IS
+//   the nebula's character — the aurora is the strict-black-header
+//   candidate).
+//
+// Both laws: the light's identity is the brand purple at 30%
+// luminance (the rows' ink reads above it — light behind smoke,
+// never a paint job over the machinery), the weight rides one 4x4
+// ordered dither, and the paint stays inside the panel's own
+// rounded silhouette at the panel's alpha. Neither is a CSS-rotate
+// linear gradient: the luminance curves are shaped, the banding is
+// killed, and the silhouette is the window's own.
+
+/// The backdrop's light identity: the brand purple's deep twin —
+/// the same hue at 30% luminance (#A855F7 -> #32194A; the rows'
+/// ink reads above the light).
+const BACKDROP_INK: Rgb = Rgb {
+    r: 0x32,
+    g: 0x19,
+    b: 0x4A,
+};
+
+/// The two candidate backdrops (the owner picks; [`WINDOW_BACKDROP`]
+/// carries the choice — a flip is one word, the unpicked variant
+/// stays implemented and pinned).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum WindowBackdrop {
+    /// The vertical aurora sweep: the purple pools from the body's
+    /// base, the header tier stays black.
+    AuroraVault,
+    /// The radial nebula: the purple breathes from the body's
+    /// center, the rim a black vault.
+    NebulaVignette,
+}
+
+/// The ACTIVE candidate — the owner's call (night-caffeine-3: both
+/// render from the same law, the pick is this word).
+pub(crate) const WINDOW_BACKDROP: WindowBackdrop = WindowBackdrop::AuroraVault;
+
+/// AuroraVault's weight at one body row: the eased deepening — the
+/// light pools toward the base (t^1.8: slow start, deep finish),
+/// 0 at the body's top. Pure.
+fn aurora_weight(t: f64) -> f64 {
+    t.clamp(0.0, 1.0).powf(1.8)
+}
+
+/// NebulaVignette's weight at one pixel: the radial glow's eased
+/// fall from the body's center (the estate's own ease-out cubic
+/// family), 0 at the radius. Pure.
+fn nebula_weight(dx: f64, dy: f64, radius: f64) -> f64 {
+    if radius <= 0.0 {
+        return 0.0;
+    }
+    let d = ((dx * dx + dy * dy).sqrt() / radius).clamp(0.0, 1.0);
+    ease_out_cubic(1.0 - d)
+}
+
+/// The 4x4 ordered dither, +-1/64 of the weight — the banding never
+/// steps: the gradient reads as one continuous light field, the
+/// same craft the font's field law carries to the light. Pure.
+fn bayer_dither(x: i32, y: i32) -> f64 {
+    const BAYER: [i32; 16] = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    let cell = (y.rem_euclid(4) * 4 + x.rem_euclid(4)) as usize;
+    (f64::from(BAYER[cell]) - 7.5) / 16.0 / 64.0
+}
+
+/// Paint the window's backdrop — the light over the black vault,
+/// inside the panel's own rounded silhouette, over the solid black
+/// scrim, under every row's ink. The aurora's body begins below the
+/// header band (the owner's header law: the black face IS the
+/// header's); the nebula's glow is centered on the body and may
+/// bleed faintly under the header's seam by design.
+pub(crate) fn paint_window_backdrop(
+    pixels: &mut [u32],
+    width: i32,
+    height: i32,
+    panel: (i32, i32, i32, i32),
+    variant: WindowBackdrop,
+    alpha: f64,
+) {
+    let (bx, by, bw, bh) = panel;
+    let radius = 14.0_f64;
+    let body_top = by + SHEET_HEADER_ROWS * SHEET_ROW_H;
+    let body_h = f64::from(((by + bh) - body_top).max(1));
+    let cx = f64::from(bw) / 2.0;
+    // The glow centers on the BODY (below the header band), not the
+    // panel: the light source sits behind the machinery.
+    let body_local_top = (body_top - by).max(0);
+    let cy = f64::from(body_local_top + bh) / 2.0;
+    let glow_radius = f64::from(bw.max(bh)) * 0.62;
+    for py in by..(by + bh) {
+        for px in bx..(bx + bw) {
+            // The panel's own silhouette: the core rectangle plus
+            // four corner circles of the panel's radius (the same
+            // shape law paint_box's box painter rides).
+            let lx = px - bx;
+            let ly = py - by;
+            let cxl = f64::from(lx) + 0.5;
+            let cyl = f64::from(ly) + 0.5;
+            let r_edge = if cxl < radius && cyl < radius {
+                ((cxl - radius) * (cxl - radius) + (cyl - radius) * (cyl - radius)).sqrt()
+            } else if cxl > f64::from(bw) - radius && cyl < radius {
+                let e = f64::from(bw) - radius;
+                ((cxl - e) * (cxl - e) + (cyl - radius) * (cyl - radius)).sqrt()
+            } else if cxl < radius && cyl > f64::from(bh) - radius {
+                let e = f64::from(bh) - radius;
+                ((cxl - radius) * (cxl - radius) + (cyl - e) * (cyl - e)).sqrt()
+            } else if cxl > f64::from(bw) - radius && cyl > f64::from(bh) - radius {
+                let ex = f64::from(bw) - radius;
+                let ey = f64::from(bh) - radius;
+                ((cxl - ex) * (cxl - ex) + (cyl - ey) * (cyl - ey)).sqrt()
+            } else {
+                0.0
+            };
+            if r_edge > radius {
+                continue;
+            }
+            let weight = match variant {
+                WindowBackdrop::AuroraVault => {
+                    if py < body_top {
+                        0.0
+                    } else {
+                        let t = (f64::from(py) - f64::from(body_top)) / body_h;
+                        (aurora_weight(t) + bayer_dither(px, py)).clamp(0.0, 1.0)
+                    }
+                }
+                WindowBackdrop::NebulaVignette => {
+                    let dx = cxl - cx;
+                    let dy = cyl - cy;
+                    (nebula_weight(dx, dy, glow_radius) + bayer_dither(px, py)).clamp(0.0, 1.0)
+                }
+            };
+            let color = Rgb {
+                r: (f64::from(BACKDROP_INK.r) * weight) as u8,
+                g: (f64::from(BACKDROP_INK.g) * weight) as u8,
+                b: (f64::from(BACKDROP_INK.b) * weight) as u8,
+            };
+            let index = (py * width + px) as usize;
+            if index < pixels.len() {
+                pixels[index] = premultiplied(color, alpha);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "../../test/overlay/backdrop_tests.rs"]
+mod backdrop_tests;
