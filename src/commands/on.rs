@@ -396,11 +396,20 @@ pub fn run(verbose: bool) -> i32 {
     // the owner's five-finger question is answered by.
     if verbose {
         let (max_x, max_y) = touch.axes();
+        // The kernel-acceptance fact (night-caffeine-3, the adaptive
+        // multitouch law): the armed band is the kernel's own word —
+        // the domain's ceiling when accepted as declared, the shrunk
+        // band when a kernel refused — the number the owner reads is
+        // never a hardcoded law, always the kernel's.
+        let armed = touch.slots();
+        let band_note = if armed == crate::keys::DOMAIN_SIZE {
+            "the kernel accepted the domain's ceiling"
+        } else {
+            "the kernel's own band — the wire follows the kernel's word"
+        };
         println!(
-            "zenictra: virtual touchscreen — {} slots declared, axes 0..={}, 0..={}",
-            touch.slots(),
-            max_x,
-            max_y
+            "zenictra: virtual touchscreen — {armed} slots declared ({band_note}), axes \
+             0..={max_x}, 0..={max_y}"
         );
     }
 

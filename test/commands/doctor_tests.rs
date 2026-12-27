@@ -298,3 +298,23 @@ fn the_reboot_case_names_the_trigger_command() {
         "the installed-rule state never asks to plant the rule again:\n{text}"
     );
 }
+
+/// night-caffeine-3: the multitouch row names the KERNEL's own law
+/// (no protocol-B slot ceiling, the consumers carry their own) with
+/// the kernel release inline — never a hardcoded band.
+#[test]
+fn the_multitouch_row_names_the_kernel_law() {
+    let (text, _) = render_report(&healthy_facts(), false);
+    assert!(
+        text.contains("Multitouch:"),
+        "the doctor names the kernel's multitouch law:\n{text}"
+    );
+    assert!(
+        text.contains("no protocol-B slot ceiling"),
+        "the row carries the kernel's own truth:\n{text}"
+    );
+    assert!(
+        text.contains("6.12.4-arch1-1"),
+        "the row names the kernel release:\n{text}"
+    );
+}

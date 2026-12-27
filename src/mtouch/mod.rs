@@ -133,6 +133,22 @@ pub enum TouchError {
     SlotOutOfRange { slot: usize, slots: usize },
 }
 
+/// The adaptive arm's floor (night-caffeine-3): below eight slots
+/// the touchscreen lane stops being a multitouch estate — a kernel
+/// refusing even this band is a kernel the lane names loudly, never
+/// a silent shrink past usefulness.
+const SLOT_BAND_FLOOR: usize = 8;
+
+/// The next band the adaptive arm offers a refusing kernel: the
+/// band halved, while the result stays at or above the floor — None
+/// when the floor is reached (the kernel refused every shape the
+/// estate can honestly arm, and the refusal names that). Pure —
+/// pinned by the slot band tests.
+fn next_slot_band(band: usize) -> Option<usize> {
+    let next = band / 2;
+    (next >= SLOT_BAND_FLOOR).then_some(next)
+}
+
 impl core::fmt::Display for TouchError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
@@ -350,7 +366,7 @@ impl MultiTouch {
             };
             TouchError::Open(detail)
         })?;
-        let touch = Self {
+        let mut touch = Self {
             fd,
             slots,
             max_x,
@@ -369,8 +385,33 @@ impl MultiTouch {
         setup(UI_SET_ABSBIT, ABS_MT_TRACKING_ID as u64)?;
         setup(UI_SET_ABSBIT, ABS_MT_POSITION_X as u64)?;
         setup(UI_SET_ABSBIT, ABS_MT_POSITION_Y as u64)?;
-        touch.commit_setup()?;
-        create_device(&touch.fd).map_err(|e| TouchError::Create(e.to_string()))?;
+        // The kernel-acceptance arm (night-caffeine-3, the adaptive
+        // multitouch law): the declared band is the DOMAIN's ceiling
+        // and every kernel 6.6-and-newer arms it as declared — but
+        // the arm FOLLOWS THE KERNEL'S WORD: a UI_DEV_CREATE EINVAL
+        // (a future kernel's own ceiling, a constrained build)
+        // halves the band and re-arms, down to the floor. The armed
+        // count is the truth the session reports; live adds past a
+        // shrunk band are refused loud by the bounds guard (the slot
+        // law's own naming). No hardcoded band survives a kernel
+        // that speaks otherwise.
+        let mut armed = slots;
+        loop {
+            touch.slots = armed;
+            touch.commit_setup()?;
+            match create_device(&touch.fd) {
+                Ok(()) => break,
+                Err(e) if e.kind() == std::io::ErrorKind::InvalidInput => {
+                    armed = next_slot_band(armed).ok_or_else(|| {
+                        TouchError::Create(format!(
+                            "the kernel refused every band down to {armed} slots \
+                             (EINVAL at UI_DEV_CREATE): {e}"
+                        ))
+                    })?;
+                }
+                Err(e) => return Err(TouchError::Create(e.to_string())),
+            }
+        }
         Ok(touch)
     }
 

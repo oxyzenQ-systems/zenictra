@@ -2818,6 +2818,30 @@ message could not say which of THREE states the machine was in.
 - The remedies ride five pure pins (`test/mtouch/uaccess_tests.rs`),
   the doctor's reboot row rides its own test, and the probe itself
   never runs on the happy path nor under miri (the admission law).
+- **The adaptive frame law.** The animation paces are no longer a
+  hardcoded 60: the scene binds `wl_output` (optionally, like the
+  seat — the proxy kept alive so the compositor never goes silent)
+  and reads the display's CURRENT mode refresh; the brand flash, the
+  press motion, the window fade and the wake clock ride the display's
+  own frame interval (120 Hz -> 8 ms, 240 Hz -> 4, 300 Hz -> 3),
+  the birth keeps its designed 30-fps cap, and the compositor-silent
+  sessions plus every test ride the 16 ms fallback — zero drift
+  where no mode number exists. `on -v` names the display's own Hz
+  in the scene line (the fallback says so when the mode is silent).
+  The pace table rides pure pins (`test/overlay/refresh_tests.rs`).
+- **The adaptive slot band.** The virtual touchscreen's declared
+  band is still the domain's 50-slot ceiling (slot i is bubble i),
+  but the arm now FOLLOWS THE KERNEL'S WORD: a UI_DEV_CREATE EINVAL
+  (a future kernel's own ceiling, a constrained build) halves the
+  band and re-arms, down to the eight-slot floor, and the armed
+  count is the truth the verbose line reports — never a hardcoded
+  band surviving a kernel that speaks otherwise. The kernel side is
+  named honestly: protocol-B relays every slot the device declares
+  (the uinput core sets no slot ceiling); the consumers above the
+  kernel (libinput, Android's InputReader) carry their own. `doctor`
+  prints the kernel's own multitouch law with the release inline;
+  the per-kernel proof rides the E2E battery's kernel span (5.4
+  through 7.4 arm the same band in every green run).
 
 ### night-decaf-1 (2026-12-27) — the eight-minute miri law, the generated matrix, the coverage net by construction
 

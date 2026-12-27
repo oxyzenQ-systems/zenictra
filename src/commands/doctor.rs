@@ -309,6 +309,23 @@ fn render_report(facts: &DoctorFacts, color: bool) -> (String, bool) {
         out.push_str(&field("uinput:", &uinput_row));
     }
     out.push('\n');
+    // The multitouch kernel row (night-caffeine-3): the doctor names
+    // what the KERNEL does for multitouch — the peak truth, not a
+    // hardcoded band. Protocol-B relays every slot the device
+    // declares (the kernel's uinput core sets no slot ceiling; the
+    // abs band IS the declaration), the consumers above the kernel
+    // carry their own ceilings, and the session's adaptive arm
+    // follows the kernel's word at create time.
+    out.push_str(&field(
+        "Multitouch:",
+        &format!(
+            "the kernel ({}) sets no protocol-B slot ceiling — the session's virtual \
+             touchscreen declares the domain's band; consumers above the kernel carry \
+             their own",
+            facts.kernel_release
+        ),
+    ));
+    out.push('\n');
     let root_value = if facts.root {
         ok_bold("YES")
     } else {

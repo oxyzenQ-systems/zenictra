@@ -352,3 +352,24 @@ fn a_blank_screen_never_raises_btn_touch() {
     assert!(btn_touch_on_lift(0), "the last lift clears");
     assert!(!btn_touch_on_lift(1), "a remaining contact keeps it");
 }
+
+// ── night-caffeine-3, the adaptive slot band ─────────────────────
+
+/// The band halving follows the kernel's word down to the floor and
+/// no further: a kernel that refuses every honest shape is named,
+/// never silently shrunk past usefulness.
+#[test]
+fn the_adaptive_band_halves_to_the_floor() {
+    assert_eq!(super::next_slot_band(50), Some(25));
+    assert_eq!(super::next_slot_band(25), Some(12));
+    assert_eq!(
+        super::next_slot_band(12),
+        None,
+        "6 is below the eight-slot floor — the kernel is named, not obeyed into uselessness"
+    );
+    assert_eq!(
+        super::next_slot_band(8),
+        None,
+        "the floor itself has no lower honest band"
+    );
+}
