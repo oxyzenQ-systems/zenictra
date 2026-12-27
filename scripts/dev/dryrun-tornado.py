@@ -84,6 +84,12 @@ def main() -> int:
     ok, detail = sm_tornado.judge_resync(True, True)
     check("a finger that survived the lift is red — the desktop would drag",
           not ok and "STILL answers 1" in detail, detail)
+    ok, detail = sm_tornado.judge_resync(True, False, None)
+    check("an unreadable pointer after the resync is red",
+          not ok and "did not read" in detail, detail)
+    ok, detail = sm_tornado.judge_resync(True, False, False)
+    check("an arrow that survived the lift is red — the desktop would keep moving",
+          not ok and "STILL down" in detail, detail)
 
     # ── The recovery judge ──────────────────────────────────────
     ok, detail = sm_tornado.judge_recovery(True, True)

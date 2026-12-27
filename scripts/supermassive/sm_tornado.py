@@ -16,11 +16,15 @@ were never judged on the wire.
 
 The drill, one player, one window:
 
-  1. A REAL held finger: a keydown with no release — the touch
-     lane presses the bubble's finger and the virtual
-     touchscreen's BTN_TOUCH answers 1 on its own wire
-     (EVIOCGKEY on the node's fd). The witness that what follows
-     is lifted was genuinely held.
+  1. A REAL held finger: KEY_LEFT down with no release (the
+     default layout plants bubbles for the four arrows only — the
+     a..z alphabet stays free for the owner's binds) — the touch
+     lane presses the left bubble's finger (BTN_TOUCH 1 on the
+     virtual touchscreen's own wire, EVIOCGKEY on the node's fd)
+     AND the bubble's injected arrow is down on the pointer's own
+     wire — the exact desktop-drag state the resync exists to
+     lift. The witness that what follows is lifted was genuinely
+     held.
   2. The stall: the player's OWN pid (read from the control map's
      PLAYER_PID slot — the product's contract, the same lane `off`
      rides) takes SIGSTOP; the held finger stays on the wire
@@ -34,9 +38,11 @@ The drill, one player, one window:
      flood).
   4. The resync: SIGCONT; the player's loop reads the grown
      ledger and lifts EVERYTHING (the anti-tornado resync's own
-     words on its stdout, and BTN_TOUCH answering 0 on the wire).
-  5. The recovery: a fresh press after the resync lands its own
-     down/up on the wire — the player answers, not merely lifted.
+     words on its stdout, and both wires flat — the touchscreen's
+     BTN_TOUCH 0, the pointer's held arrow released).
+  5. The recovery: a fresh arrow press after the resync lands its
+     own down/up on the wire — the player answers, not merely
+     lifted.
 
 The honest rows, and what the drill refuses to fake: the drill
 runs a stopped consumer on purpose — the drops are the kernel's
@@ -86,10 +92,20 @@ _STORM_MAX_PRESSES = 4000
 # control_slots::PLAYER_PID = 1 — the same lane `off` wakes).
 _PID_SLOT = 1
 
-# The held-finger witness: EVIOCGKEY(96) — the key-state bitmap over
-# the touchscreen's own fd (BTN_TOUCH is bit 330: byte 41, bit 2).
+# The held-key witnesses: EVIOCGKEY(96) — the key-state bitmap over
+# the device's own fd (BTN_TOUCH is bit 330: byte 41, bit 2).
 _KEY_BITMAP_BYTES = 96
 _EVIOCGKEY = (0x80000000 | (_KEY_BITMAP_BYTES << 16) | (0x45 << 8) | 0x18)
+
+# The held key must be an ARROW: the default layout plants bubbles for
+# the four arrows only (src/config/mutate.rs default_config — the
+# a..z alphabet stays FREE for the owner's binds), so a letter press
+# touches nothing. The drill holds KEY_LEFT (its bubble's finger on
+# the touchscreen AND the arrow it injects on the pointer — the exact
+# desktop-drag state the anti-tornado resync exists to lift), and the
+# recovery rides KEY_UP.
+_ARROW_LEFT = 105  # KEY_LEFT
+_ARROW_UP = 103    # KEY_UP
 
 # The resync's own words (src/commands/player_feed.rs's resync line —
 # the player announces the lift itself; the drill waits on the
@@ -97,11 +113,10 @@ _EVIOCGKEY = (0x80000000 | (_KEY_BITMAP_BYTES << 16) | (0x45 << 8) | 0x18)
 _RESYNC_WORDS = "anti-tornado resync"
 
 
-def _btn_touch(node: str) -> tuple[bool | None, str]:
-    """The virtual touchscreen's BTN_TOUCH bit, read through
-    EVIOCGKEY on the node's own fd: (True/False, "") or (None, the
-    named reason). The wire's truth, never a claim about the
-    desktop."""
+def _key_bit(node: str, code: int) -> tuple[bool | None, str]:
+    """One key bit of a virtual device's own wire, read through
+    EVIOCGKEY on the node's fd: (True/False, "") or (None, the named
+    reason). The wire's truth, never a claim about the desktop."""
     try:
         fd = os.open(node, os.O_RDONLY | os.O_NONBLOCK)
     except OSError as exc:
@@ -112,10 +127,15 @@ def _btn_touch(node: str) -> tuple[bool | None, str]:
             fcntl.ioctl(fd, _EVIOCGKEY, buf)
         except OSError as exc:
             return None, f"EVIOCGKEY on {node} refused: {exc}"
-        byte = buf[BTN_TOUCH // 8]
-        return bool(byte & (1 << (BTN_TOUCH % 8))), ""
+        byte = buf[code // 8]
+        return bool(byte & (1 << (code % 8))), ""
     finally:
         os.close(fd)
+
+
+def _btn_touch(node: str) -> tuple[bool | None, str]:
+    """The virtual touchscreen's BTN_TOUCH bit (the finger's wire)."""
+    return _key_bit(node, BTN_TOUCH)
 
 
 # ── The drill's pure judges (the dry-run plants every shape) ───────────────
@@ -162,10 +182,12 @@ def judge_overflow(dropped_before: int | None, dropped_after: int | None,
     )
 
 
-def judge_resync(resync_seen: bool, up: bool | None) -> tuple[bool, str]:
+def judge_resync(resync_seen: bool, up: bool | None,
+                  arrow_flat: bool | None = True) -> tuple[bool, str]:
     """The lift witness's verdict: the player announced the resync AND
-    the wire answers BTN_TOUCH 0. Both halves — the words and the
-    wire — or it is not proven."""
+    the wire answers everything flat — the touchscreen's finger AND
+    the pointer's held arrow. All the halves — the words and both
+    wires — or it is not proven."""
     if not resync_seen:
         return False, (
             f"the player never printed the resync line "
@@ -178,9 +200,18 @@ def judge_resync(resync_seen: bool, up: bool | None) -> tuple[bool, str]:
             "the resync announced and BTN_TOUCH STILL answers 1 — the "
             "finger survived the lift; the desktop would drag"
         )
+    if arrow_flat is None:
+        return False, (
+            "the pointer's arrow state did not read after the resync"
+        )
+    if not arrow_flat:
+        return False, (
+            "the finger lifted and the pointer's held arrow is STILL "
+            "down — the desktop would keep moving"
+        )
     return True, (
-        "the player announced the resync and BTN_TOUCH answers 0 on "
-        "the wire — everything held was lifted"
+        "the player announced the resync; BTN_TOUCH answers 0 and the "
+        "pointer's held arrow is flat — everything held was lifted"
     )
 
 
@@ -256,9 +287,8 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
 
             # ── 1. The held finger ──────────────────────────────
             codes = _letter_codes()
-            held_code = codes[0]
-            injector.press(held_code)  # the keydown with no release
-            time.sleep(0.3)
+            injector.press(_ARROW_LEFT)  # the keydown with no release
+            time.sleep(0.5)  # the aim settle's own gap before the arrow write
             touch_node = _find_node("zenictra-virtual-touchscreen", timeout=10)
             if touch_node is None:
                 led.fail_row(
@@ -267,12 +297,33 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
                     "within 10 s",
                 )
                 return
+            pointer_node = _find_node("zenictra-virtual-pointer", timeout=10)
+            if pointer_node is None:
+                led.fail_row(
+                    "the drill's pointer node resolves",
+                    "no zenictra-virtual-pointer device appeared within "
+                    "10 s",
+                )
+                return
             down, why = _btn_touch(touch_node)
+            arrow_down, arrow_why = _key_bit(pointer_node, _ARROW_LEFT)
             ok, detail = judge_held(down, why)
             if ok:
                 led.pass_row("the held key holds a real finger on the wire", detail)
             else:
                 led.fail_row("the held key holds a real finger on the wire", detail)
+            if arrow_down:
+                led.pass_row(
+                    "the held arrow is down on the pointer's own wire",
+                    "KEY_LEFT answers 1 on zenictra-virtual-pointer — "
+                    "the desktop-drag state the resync exists to lift",
+                )
+            else:
+                led.fail_row(
+                    "the held arrow is down on the pointer's own wire",
+                    f"KEY_LEFT answers {arrow_down!r} on the pointer "
+                    f"({arrow_why or 'the bubble injected nothing'})",
+                )
             if not ok:
                 return
 
@@ -346,7 +397,11 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
             # ── 4. The resync ──────────────────────────────────
             resync_seen = _wait_resync(reader, 12.0)
             up, why = _btn_touch(touch_node)
-            ok, detail = judge_resync(resync_seen, up)
+            arrow_down_after, _ = _key_bit(pointer_node, _ARROW_LEFT)
+            arrow_flat = (
+                None if arrow_down_after is None else not arrow_down_after
+            )
+            ok, detail = judge_resync(resync_seen, up, arrow_flat)
             if ok:
                 led.pass_row("the resync lifts everything held", detail)
             else:
@@ -356,10 +411,9 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
 
             # ── 5. The recovery: a fresh press lands ───────────
             time.sleep(1.0)  # the backlog's own letters drain first
-            fresh = codes[1] if len(codes) > 1 else codes[0]
-            injector.press(fresh)
+            injector.press(_ARROW_UP)
             down_seen, _ = _wait_bit(touch_node, True, 1.0)
-            injector.release(fresh)
+            injector.release(_ARROW_UP)
             up_seen, _ = _wait_bit(touch_node, False, 1.0)
             ok, detail = judge_recovery(bool(down_seen), bool(up_seen))
             if ok:

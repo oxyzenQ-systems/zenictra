@@ -2862,15 +2862,17 @@ The zero-drop law's sustained half — the counted ledger plus the
 anti-tornado resync — had never been drilled with intent; the one
 live drop the estate ever observed was an accident (the 6.8 leg's
 214 under an unpaced injector). The drill lands in the supermassive
-full lane right after the storm: a real held finger (BTN_TOUCH 1
-on the virtual touchscreen's own wire), the player stalled past the
-ring's capacity (its own pid read from the control map's PLAYER_PID
-slot under SIGSTOP), a full-speed storm whose overflow the tap
-COUNTS, SIGCONT answered by the resync (the player's own words AND
-BTN_TOUCH back to 0), and a fresh press landing its own down and up
+full lane right after the storm: a real held finger (KEY_LEFT
+down — the default layout plants bubbles for the four arrows only;
+BTN_TOUCH 1 on the virtual touchscreen's own wire and the injected
+arrow down on the pointer's), the player stalled past the ring's
+capacity (its own pid read from the control map's PLAYER_PID slot
+under SIGSTOP), a full-speed storm whose overflow the tap COUNTS,
+SIGCONT answered by the resync (the player's own words AND both
+wires flat), and a fresh arrow press landing its own down and up
 afterwards. A drill that cannot make the ledger grow is the
 instrument's own red, never a silent pass. Instruments: the drill's
-rows in the full lane + the local dry-run's fifteen controls.
+rows in the full lane + the local dry-run's seventeen controls.
 
 The same night's second move, the wake-seat witness: the latency
 battery's untraced window now publishes the physics' environment

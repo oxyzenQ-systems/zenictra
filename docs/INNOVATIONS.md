@@ -39,10 +39,15 @@ unpaced injector), and the resync's own words were never judged on
 the wire. The drill (scripts/supermassive/sm_tornado.py, riding the
 full lane right after the storm), one player, one window:
 
-1. **A real held finger** — a keydown with no release; the touch
-   lane presses the bubble's finger and the virtual touchscreen's
-   BTN_TOUCH answers 1 on its own wire (EVIOCGKEY on the node's
-   fd). The witness that what follows is lifted was genuinely held.
+1. **A real held finger** — KEY_LEFT down with no release (the
+   default layout plants bubbles for the four arrows only; the
+   a..z alphabet stays free for the owner's binds): the touch lane
+   presses the left bubble's finger (the virtual touchscreen's
+   BTN_TOUCH answers 1 on its own wire, EVIOCGKEY on the node's
+   fd) AND the bubble's injected arrow is down on the pointer's
+   own wire (KEY_LEFT answers 1 on zenictra-virtual-pointer) — the
+   exact desktop-drag state the resync exists to lift. The witness
+   that what follows is lifted was genuinely held.
 2. **The stall** — the player's OWN pid (read from the control
    map's PLAYER_PID slot, the same lane `off` wakes) takes SIGSTOP;
    the held finger stays on the wire (the kernel's device state
@@ -56,15 +61,17 @@ full lane right after the storm), one player, one window:
    derived capacity is the shape, not luck).
 4. **The resync** — SIGCONT; the player's loop reads the grown
    ledger and lifts EVERYTHING: the anti-tornado resync's own words
-   on its stdout AND BTN_TOUCH answering 0 on the wire — both
-   halves or it is not proven.
-5. **The recovery** — a fresh press after the resync lands its own
-   down AND up on the wire: the player answers, not merely lifted.
+   on its stdout AND both wires flat (the touchscreen's BTN_TOUCH
+   0, the pointer's held arrow released) — every half or it is not
+   proven.
+5. **The recovery** — a fresh press (KEY_UP) after the resync
+   lands its own down AND up on the wire: the player answers, not
+   merely lifted.
 
 The honest row: a drill that cannot make the ledger grow is the
 instrument's own red, never a silent pass (the overflow the drill
 exists to cause must be caused). Instruments: the drill's rows in
-the supermassive full lane + the local dry-run's fifteen controls
+the supermassive full lane + the local dry-run's seventeen controls
 (scripts/dev/dryrun-tornado.py — every negative shape caught,
 plus the live refusal lanes naming their absences on a seat with
 no tap).
