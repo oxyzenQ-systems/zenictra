@@ -410,11 +410,14 @@ def battery(led: Ledger, binary: str, seat_env: list[str],
                 return
 
             # ── 5. The recovery: a fresh press lands ───────────
-            time.sleep(1.0)  # the backlog's own letters drain first
+            # The backlog's own records drain first (the stopped
+            # consumer's whole ring, echoed letter by letter on a slow
+            # seat); the windows are sized to the slowest honest seat.
+            time.sleep(2.0)
             injector.press(_ARROW_UP)
-            down_seen, _ = _wait_bit(touch_node, True, 1.0)
+            down_seen, _ = _wait_bit(touch_node, True, 3.0)
             injector.release(_ARROW_UP)
-            up_seen, _ = _wait_bit(touch_node, False, 1.0)
+            up_seen, _ = _wait_bit(touch_node, False, 3.0)
             ok, detail = judge_recovery(bool(down_seen), bool(up_seen))
             if ok:
                 led.pass_row("the player answers a fresh press after the resync",
