@@ -185,14 +185,27 @@ pub(super) struct SceneState {
     /// is a bounded startup, and the batteries' windows open after
     /// the landing).
     pub(super) birth_landed: bool,
+    /// The bound wl_output proxy, kept alive for the scene's whole
+    /// life (night-caffeine-3): a dropped wl_output sends its release
+    /// and the compositor stops speaking modes — the adaptive frame
+    /// law would go silent with it. None on a session with no output
+    /// global at all (headless CI) — the fallback pace rides.
+    pub(super) output: Option<wl_output::WlOutput>,
     /// The brand flash's start (night-cybergym-13): Some while the
     /// opening runs — set at the FIRST configure like the birth,
     /// cleared at its end or its skip. None afterwards and for every
     /// re-configure (a resize never re-flashes).
     pub(super) brand: Option<std::time::Instant>,
-    /// The brand flash's last painted frame (elapsed / BRAND_FRAME_MS)
-    /// — the tick's own pace gate.
+    /// The brand flash's last painted frame (elapsed / the adaptive
+    /// frame pace) — the tick's own pace gate.
     pub(super) brand_frame: u64,
+    /// The display's refresh, millihertz, from the bound wl_output's
+    /// mode event (night-caffeine-3, the adaptive frame law): the
+    /// compositor's own number, never a hardcoded 60. 0 while the
+    /// compositor has not named a mode (headless sessions, virtual
+    /// outputs) — the fallback pace rides then, zero drift for the
+    /// tests and the silent seats.
+    pub(super) display_refresh_mhz: u32,
     /// The press motion's phase accumulator, ms
     /// (night-cybergym-13): advanced only while a key or a window
     /// cell is held, so the four motions loop on the sheet's choice.
@@ -336,5 +349,38 @@ impl Drop for ShmMapping {
         unsafe {
             libc::munmap(self.ptr as *mut libc::c_void, self.len);
         }
+    }
+}
+
+/// The fallback frame pace, ms: the 60 Hz grid the animation consts
+/// were cut on — the pace every compositor-silent session and every
+/// test rides (night-caffeine-3's adaptive law never drifts where no
+/// mode number exists).
+const DEFAULT_FRAME_MS: u64 = 16;
+
+/// The adaptive frame pace, whole milliseconds (night-caffeine-3):
+/// the display's OWN frame interval from its mode's refresh — the
+/// compositor's number, not a hardcoded 60. The floor law: the pace
+/// never sits SLOWER than the display can show (a 16 ms pace on a
+/// 120 Hz screen wastes every second vblank): 60 Hz -> 16 ms,
+/// 90 -> 11, 120 -> 8, 144 -> 6, 165 -> 6, 240 -> 4, 300 -> 3 —
+/// floored to the ms grid, clamped 1..=16 (sub-millisecond displays
+/// ride 1, sub-60 displays ride 16; the compositor coalesces either
+/// way, and every animation's position is computed from elapsed
+/// time, so the pace touches smoothness, never the timeline). A
+/// silent mode (0 mHz) rides the fallback: zero drift where no
+/// number exists. Pure — pinned by the refresh tests.
+pub(super) fn display_frame_ms(refresh_mhz: u32) -> u64 {
+    match refresh_mhz {
+        0 => DEFAULT_FRAME_MS,
+        _ => (1_000_000 / u64::from(refresh_mhz)).clamp(1, DEFAULT_FRAME_MS),
+    }
+}
+
+impl SceneState {
+    /// The scene's live frame pace: the display's own interval (the
+    /// adaptive law) or the fallback when the mode stayed silent.
+    pub(super) fn frame_ms(&self) -> u64 {
+        Self::display_frame_ms(self.display_refresh_mhz)
     }
 }

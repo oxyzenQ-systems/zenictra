@@ -90,6 +90,30 @@ impl Dispatch<wl_surface::WlSurface, ()> for SceneState {
     }
 }
 
+// The output's own dispatch (night-caffeine-3, the adaptive frame
+// law): the Mode events carry the display's refresh in millihertz —
+// the scene's frame paces read the latest CURRENT mode through
+// state.frame_ms(), the floor law in state.rs's display_frame_ms. A
+// silent output (headless, virtual) keeps the 0 default and the
+// fallback pace; Geometry/Scale/Done ride past untouched.
+impl Dispatch<wl_output::WlOutput, ()> for SceneState {
+    fn event(
+        state: &mut Self,
+        _proxy: &wl_output::WlOutput,
+        event: wl_output::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qhandle: &QueueHandle<Self>,
+    ) {
+        if let wl_output::Event::Mode { flags, refresh, .. } = event
+            && let wayland_client::WEnum::Value(flags) = flags
+            && flags.contains(wl_output::Mode::Current)
+        {
+            state.display_refresh_mhz = refresh.max(0) as u32;
+        }
+    }
+}
+
 impl Dispatch<wl_region::WlRegion, ()> for SceneState {
     fn event(
         _state: &mut Self,

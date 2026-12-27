@@ -33,8 +33,8 @@ use std::os::fd::{AsFd as _, AsRawFd as _, BorrowedFd, FromRawFd as _, OwnedFd};
 
 use wayland_client::globals::{GlobalList, GlobalListContents, registry_queue_init};
 use wayland_client::protocol::{
-    wl_buffer, wl_compositor, wl_pointer, wl_region, wl_registry, wl_seat, wl_shm, wl_shm_pool,
-    wl_surface, wl_touch,
+    wl_buffer, wl_compositor, wl_output, wl_pointer, wl_region, wl_registry, wl_seat, wl_shm,
+    wl_shm_pool, wl_surface, wl_touch,
 };
 use wayland_client::{Connection, Dispatch, EventQueue, Proxy, QueueHandle};
 
@@ -548,3 +548,9 @@ mod paint_tests_4;
 #[cfg(test)]
 #[path = "../../test/overlay/scene_paint_tests_5.rs"]
 mod paint_tests_5;
+
+// The adaptive frame law's own pins (night-caffeine-3): the pace
+// table, the fallback law, the birth's cap — pure, no compositor.
+#[cfg(test)]
+#[path = "../../test/overlay/refresh_tests.rs"]
+mod refresh_tests;

@@ -275,12 +275,27 @@ pub fn run(verbose: bool) -> i32 {
     // `on` says the scene, the bubbles, and the opening, nothing else
     // (the clean lane the owner asked for).
     if verbose {
-        println!(
-            "zenictra: scene live — {}x{} canvas, multitouch (50 slots — the law's ceiling, \
-             live adds ride free)",
-            scene.width(),
-            scene.height()
-        );
+        // The adaptive frame law's own fact (night-caffeine-3): the
+        // display's refresh, named where the scene facts live — the
+        // animation paces follow the display's own interval, never a
+        // hardcoded 60. The compositor-silent sessions say so.
+        let hz = scene.display_hz();
+        if hz == 0 {
+            println!(
+                "zenictra: scene live — {}x{} canvas, adaptive frame pace (the compositor's \
+                 mode is silent — the 60 Hz fallback), multitouch (50 slots — the law's \
+                 ceiling, live adds ride free)",
+                scene.width(),
+                scene.height()
+            );
+        } else {
+            println!(
+                "zenictra: scene live — {}x{} canvas, adaptive frame pace at {hz} Hz, \
+                 multitouch (50 slots — the law's ceiling, live adds ride free)",
+                scene.width(),
+                scene.height()
+            );
+        }
         // The opening cinematic's own fact (night-cybergym-11): the
         // animation identity the world answers — the owner's verbose
         // law, one fact a line, the setting named where the scene facts

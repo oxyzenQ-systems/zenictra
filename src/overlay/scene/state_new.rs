@@ -35,6 +35,16 @@ impl SceneState {
         // none, and the first M2 push died on exactly that).
         let _seat: Option<wl_seat::WlSeat> = globals.bind(qh, 1..=9, ()).ok();
 
+        // The display's own refresh (night-caffeine-3, the adaptive
+        // frame law): the output is bound OPTIONALLY like the seat —
+        // a session with no output global (headless CI) keeps the
+        // fallback pace — and the proxy is KEPT ALIVE in the state (a
+        // dropped wl_output sends its release and the compositor
+        // stops speaking modes). The Mode events ride the dispatch in
+        // dispatch_globals; the frame paces read the latest CURRENT
+        // mode through state.frame_ms().
+        let output: Option<wl_output::WlOutput> = globals.bind(qh, 1..=4, ()).ok();
+
         // The cursor-shape manager (night-cybergym-15, the finger
         // cursor): OPTIONAL the same way — a compositor that does
         // not implement wp_cursor_shape_manager_v1 simply never
@@ -145,6 +155,12 @@ impl SceneState {
             birth_landed: false,
             brand: None,
             brand_frame: 0,
+            // The adaptive frame law's seed (night-caffeine-3): 0 mHz
+            // — silent until the output's mode event names the
+            // display's own refresh; the fallback pace rides until
+            // then, so the tests and the headless seats never drift.
+            output: output,
+            display_refresh_mhz: 0,
             motion_ms: 0,
             window_closing: None,
             menu: MenuState::Closed,

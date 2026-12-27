@@ -32,7 +32,11 @@ pub const BIRTH_STAGGER_MS: u64 = 25;
 // the contract measures the default shape, and an owner who
 // plants fifty reborn bubbles buys their own animation.
 /// The birth's frame pace: 30 fps — the sequence is slow and
-/// elegant by design, and the whole-scene repaint stays calm.
+/// elegant by design, and the whole-scene repaint stays calm. The
+/// adaptive law keeps this as the CAP (night-caffeine-3): the live
+/// pace is max(this, the display's own interval), so a 60 Hz screen
+/// rides the display's slower grid and the cinema never speeds past
+/// its designed look on fast displays.
 pub const BIRTH_FRAME_MS: u64 = 33;
 /// The full sequence for `count` bubbles, ms — the Done boundary.
 #[must_use]
@@ -203,9 +207,14 @@ pub fn birth_emerge(elapsed_ms: u64, index: usize) -> (f64, f64) {
 // hit-test, and every interaction lane read the HOME geometry
 // whatever the paint does.
 
-/// The brand flash's frame pace, ms (~60 fps — the flash's own ramp).
+/// The brand flash's FALLBACK frame pace, ms (night-caffeine-3: the
+/// live pace is the display's own frame interval — 120 Hz rides 8,
+/// 240 Hz rides 4 — and this 60 Hz-grid value rides only when the
+/// compositor's mode stays silent; the tests and the headless
+/// seats).
 pub const BRAND_FRAME_MS: u64 = 16;
-/// The press motion's frame pace, ms (~60 fps while a key holds).
+/// The press motion's FALLBACK frame pace, ms (the adaptive law's
+/// fallback, same shape as [`BRAND_FRAME_MS`] — while a key holds).
 pub const MOTION_FRAME_MS: u64 = 16;
 
 /// The floating window's close fade, ms (night-cybergym-12, the
@@ -215,7 +224,8 @@ pub const MOTION_FRAME_MS: u64 = 16;
 /// called the split out. PAINT-ONLY: the input region stays the
 /// modal's whole output until the ramp lands.
 pub const WINDOW_FADE_MS: u64 = 180;
-/// The window fade's frame pace, ms (~60 fps — a short smooth ramp).
+/// The window fade's FALLBACK frame pace, ms (the adaptive law's
+/// fallback, same shape as [`BRAND_FRAME_MS`] — a short smooth ramp).
 pub const WINDOW_FADE_FRAME_MS: u64 = 16;
 
 /// The window fade's alpha at `elapsed_ms` — 1.0 at the start, 0.0

@@ -117,6 +117,15 @@ impl Scene {
         self.state.height
     }
 
+    /// The display's own refresh, Hz (night-caffeine-3, the adaptive
+    /// frame law's source): the bound wl_output's CURRENT mode,
+    /// rounded up to the whole-Hz grid (59.997 reads 60). 0 when the
+    /// compositor never named a mode — the headless sessions and the
+    /// tests — the fallback pace rides there.
+    pub fn display_hz(&self) -> u32 {
+        self.state.display_refresh_mhz.div_ceil(1000)
+    }
+
     /// How many bubbles the scene carries (the overlay spike's
     /// startup report).
     pub fn bubble_count(&self) -> usize {
@@ -321,21 +330,28 @@ impl Scene {
     /// window's close fade, and the press motion's loop while a key
     /// or a cell is held — None while none lives. The player's poll
     /// rides the answer as its timeout so neither the blip nor any
-    /// animation ever depends on the compositor speaking.
+    /// animation ever depends on the compositor speaking. The
+    /// animation paces are ADAPTIVE (night-caffeine-3): the display's
+    /// own frame interval from the bound wl_output's mode — 120 Hz
+    /// rides 8 ms, 240 Hz rides 4 — with the birth keeping its
+    /// deliberate 30-fps cap and the compositor-silent sessions the
+    /// 16 ms fallback (zero drift where no number exists).
     pub fn wake_ms(&self) -> Option<u64> {
+        let frame = self.state.frame_ms();
+        let birth_pace = BIRTH_FRAME_MS.max(frame);
         let edit = self
             .state
             .kbd_form
             .as_ref()
             .and_then(|form| form.refusal.as_ref().map(|_| EDIT_BLINK_MS));
-        let birth = self.state.birth.map(|_| BIRTH_FRAME_MS);
-        let brand = self.state.brand.map(|_| BRAND_FRAME_MS);
+        let birth = self.state.birth.map(|_| birth_pace);
+        let brand = self.state.brand.map(|_| frame);
         // The window's close fade (night-cybergym-12): the ramp's own
         // frame pace while it runs.
-        let window_fade = self.state.window_closing.map(|_| WINDOW_FADE_FRAME_MS);
+        let window_fade = self.state.window_closing.map(|_| frame);
         // The press motion (night-cybergym-13): while a key or a
         // window cell is held, the motion loops at the frame pace.
-        let motion = self.state.motion_live().then_some(MOTION_FRAME_MS);
+        let motion = self.state.motion_live().then_some(frame);
         [edit, birth, brand, window_fade, motion]
             .into_iter()
             .flatten()
@@ -344,14 +360,17 @@ impl Scene {
 
     /// The clocks' tick (night-cybercryo-2's keyboard form; night-
     /// cybergym-8's black-hole birth; night-cybergym-13's brand flash
-    /// and press motion): the form's blink, the birth's own
-    /// 30-fps frame pace, the brand's ramp, and the motion's loop
-    /// while a key or a cell is held. Cheap when nothing lives. Every
-    /// lane's frame flushes (the birth's own flush law — a tick that
-    /// commits without one paints into the out-buffer forever on an
-    /// idle compositor).
+    /// and press motion): the form's blink, the birth's own 30-fps
+    /// cap (the display's own interval when the display is SLOWER —
+    /// night-caffeine-3's adaptive law), the brand's ramp, and the
+    /// motion's loop while a key or a cell is held. Cheap when
+    /// nothing lives. Every lane's frame flushes (the birth's own
+    /// flush law — a tick that commits without one paints into the
+    /// out-buffer forever on an idle compositor).
     pub fn tick(&mut self) {
         self.state.tick_kbd_form();
+        let frame = self.state.frame_ms();
+        let birth_pace = BIRTH_FRAME_MS.max(frame);
         if let Some(start) = self.state.birth {
             let elapsed = start.elapsed().as_millis() as u64;
             let total = birth_total_ms(self.state.bubbles.len());
@@ -361,8 +380,8 @@ impl Scene {
                 self.state.birth = None;
                 self.state.birth_landed = true;
                 self.state.repaint()
-            } else if elapsed / BIRTH_FRAME_MS > self.state.birth_frame {
-                self.state.birth_frame = elapsed / BIRTH_FRAME_MS;
+            } else if elapsed / birth_pace > self.state.birth_frame {
+                self.state.birth_frame = elapsed / birth_pace;
                 self.state.repaint()
             } else {
                 Ok(())
@@ -394,8 +413,8 @@ impl Scene {
                 self.state.brand = None;
                 self.state.birth_landed = true;
                 self.state.repaint()
-            } else if elapsed / BRAND_FRAME_MS > self.state.brand_frame {
-                self.state.brand_frame = elapsed / BRAND_FRAME_MS;
+            } else if elapsed / frame > self.state.brand_frame {
+                self.state.brand_frame = elapsed / frame;
                 self.state.repaint()
             } else {
                 Ok(())
@@ -428,7 +447,7 @@ impl Scene {
         // every frame repaints the pressed ink; the release lands
         // home on the very next frame.
         let motion_painted = if self.state.motion_live() {
-            self.state.motion_ms = self.state.motion_ms.saturating_add(MOTION_FRAME_MS);
+            self.state.motion_ms = self.state.motion_ms.saturating_add(frame);
             self.state.repaint().is_ok()
         } else {
             false
