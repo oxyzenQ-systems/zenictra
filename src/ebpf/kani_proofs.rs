@@ -66,13 +66,13 @@
 mod proofs {
     use crate::ebpf::filter::{is_digit_or_symbol, is_letter, is_observed_key};
     use crate::ebpf::floor::{component_number, kernel_floor_verdict};
-    use crate::ebpf::loader::KeyRingEvent;
-    use crate::ebpf::ring::{RECORD_BYTES, RING_BYTE_SIZE, RINGBUF_HDR_BYTES, burst_capacity};
-    use crate::inject::{EV_ABS, EV_KEY};
     use crate::keys::key_for_keycode;
-    // night-caffeine-3: the touch-frame imports live in kani_frame.rs
-    // (their harnesses moved at the split); this module's own harnesses
-    // read none of them — the deny gate named the dead list.
+    // night-caffeine-3, the deny gate's verifier-lane lesson: the ring
+    // and touch-frame harnesses live in kani_frame.rs since the
+    // night-cybercryo-3 split, so their loader/ring/inject/mtouch
+    // imports are dead HERE — visible only under --cfg kani, the one
+    // compile the local stable lanes never run. The remaining list is
+    // exactly this module's own harnesses: filter, floor, keys, font.
     use crate::overlay::font::{GLYPH_H, GLYPH_W, glyph};
 
     /// The row constants of the written observation domain — the
