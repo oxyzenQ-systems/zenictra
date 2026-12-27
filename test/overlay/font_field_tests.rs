@@ -30,6 +30,10 @@ fn is_bare(a: f64) -> bool {
 }
 
 #[test]
+#[cfg_attr(
+    miri,
+    ignore = "the scale-one law walks the WHOLE 50-glyph domain's field under the interpreter - measured past 9 min on the CI evening fleet (night-caffeine-5's third run, the glyph-fields seat's grind after its four fast oks, unfinished at the wall) while its native lane runs the same assertions in under a second - the estate pin's own precedent: the named-ignore carries its measured price, the native lanes own the pin"
+)]
 fn the_scale_one_face_keeps_the_classic_bits() {
     // The scale-1 law, over the WHOLE glyph domain: every INK cell's
     // center sits a full radius inside its own disk — full ink,
