@@ -136,6 +136,14 @@ jobs:
     name: The leg table (the generated matrix)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    # The wire the miri job's matrix reads (needs.legs.outputs.matrix):
+    # a job-level output MUST be declared here - a GITHUB_OUTPUT write
+    # alone stays inside the job, the consumer sees an empty object,
+    # and fromJSON('') never creates a leg (the 10bab90 lesson: the
+    # run died with the legs job green and zero matrix jobs, and
+    # actionlint named the same wire statically).
+    outputs:
+      matrix: ${{ steps.legs.outputs.matrix }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
