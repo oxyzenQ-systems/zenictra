@@ -2842,6 +2842,19 @@ message could not say which of THREE states the machine was in.
   prints the kernel's own multitouch law with the release inline;
   the per-kernel proof rides the E2E battery's kernel span (5.4
   through 7.4 arm the same band in every green run).
+- **The backdrop candidates.** The set-master window's background
+  wears the brand light over the black vault — two candidates
+  implemented and pinned (AuroraVault: the eased, dithered base
+  pooling, the header tier byte-black; NebulaVignette: the radial
+  breath from the body's center), ONE word carries the owner's
+  pick, and the unpicked variant stays implemented. The light is
+  the brand purple at 30% luminance; the banding never steps; the
+  silhouette is the window's own.
+- **The hardening read.** The scan's verdict: zero `.unwrap()` in
+  runtime source, the unsafe surface inside its declared
+  boundaries, the input paths riding the bounds guards — the
+  posture stands at its peak for the LTS close. The round's record:
+  [docs/audit-night-caffeine-3.md](docs/audit-night-caffeine-3.md).
 
 ### night-decaf-1 (2026-12-27) — the eight-minute miri law, the generated matrix, the coverage net by construction
 

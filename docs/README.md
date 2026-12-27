@@ -83,6 +83,12 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-caffeine-3.md](audit-night-caffeine-3.md) (2026-12-27) — the
+    precision verification (real, at its stated peak), the uinput
+    reboot bug's state machine, the adaptive frame law (the display's
+    own mode), the adaptive slot band (the kernel's word), the
+    hardening posture's peak confirmation, the two backdrop
+    candidates (the owner's pick), the LTS close readiness
   - [audit-night-caffeine-2.md](audit-night-caffeine-2.md) (2026-12-27) — the
     krypton coverage (the face renders as capsule strokes, src-over,
     one law at every scale), the crystal-cut cell, the retired
