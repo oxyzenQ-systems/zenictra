@@ -60,7 +60,7 @@ pub(crate) enum WindowBackdrop {
 
 /// The ACTIVE candidate — the owner's call (night-caffeine-3: both
 /// render from the same law, the pick is this word).
-pub(crate) const WINDOW_BACKDROP: WindowBackdrop = WindowBackdrop::AuroraVault;
+pub(crate) const WINDOW_BACKDROP: WindowBackdrop = WindowBackdrop::NebulaVignette;
 
 /// AuroraVault's weight at one body row: the eased deepening — the
 /// light pools toward the base (t^1.8: slow start, deep finish),

@@ -2847,7 +2847,10 @@ message could not say which of THREE states the machine was in.
   implemented and pinned (AuroraVault: the eased, dithered base
   pooling, the header tier byte-black; NebulaVignette: the radial
   breath from the body's center), ONE word carries the owner's
-  pick, and the unpicked variant stays implemented. The light is
+  pick, and the unpicked variant stays implemented. The pick
+  landed (2026-12-27): NebulaVignette carries the word, the
+  radial breath rides the stage, AuroraVault keeps its pin.
+  The light is
   the brand purple at 30% luminance; the banding never steps; the
   silhouette is the window's own.
 - **The hardening read.** The scan's verdict: zero `.unwrap()` in
