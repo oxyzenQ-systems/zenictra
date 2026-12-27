@@ -27,7 +27,7 @@ What this battery proves, in order:
 
   1. zenictra's two virtual devices exist: the multitouch
      touchscreen (zenictra-virtual-touchscreen, the bubbles' lane
-     since zenictra-oxyzenQ-77ADC) and the pointer (zenictra-virtual-pointer,
+     since oxyzenQ-77ADC) and the pointer (zenictra-virtual-pointer,
      the replay and arrow-key lane);
   2. a hold bubble touches at its key's rhythm: the 'q' keydown
      produces ABS_MT_SLOT=2,
@@ -45,7 +45,7 @@ What this battery proves, in order:
   3. a hold bubble holds: the 'a' keydown plants slot 0's touch at
      (324, 424), NO lift while the key stays down, and the lift
      rides the keyup;
-  4. THE MULTITOUCH LAW (zenictra-oxyzenQ-77ADC, night-cyberblade-2 — the
+  4. THE MULTITOUCH LAW (oxyzenQ-77ADC, night-cyberblade-2 — the
      retired one-button law's replacement): 'a' down + 'w' down are
      TWO SIMULTANEOUS touches (slots 0 and 1 both carrying fresh
      tracking ids, exactly one BTN_TOUCH 1 on the wire), 'a' up
@@ -126,7 +126,7 @@ ABS_X = 0x00
 ABS_Y = 0x01
 BTN_LEFT = 0x110
 
-# The multitouch protocol-B half (zenictra-oxyzenQ-77ADC, mirrors src/mtouch.rs):
+# The multitouch protocol-B half (oxyzenQ-77ADC, mirrors src/mtouch.rs):
 # the slot selector, the tracking identity (-1 is the inactive
 # marker), the position axes, and the contact button.
 ABS_MT_SLOT = 0x2F
@@ -639,7 +639,7 @@ def _tap_row(ledger: Ledger, node: str) -> None:
                     f"the tap never lifted its slot — events: {_summarize(events)}",
                 )
                 return
-            # The no-motion law (zenictra-oxyzenQ-77ADC): no legacy motion
+            # The no-motion law (oxyzenQ-77ADC): no legacy motion
             # axis ever rides the touchscreen — the wire cannot
             # carry a swipe the protocol never wrote.
             if any((t, c) == (EV_ABS, ABS_X) or (t, c) == (EV_ABS, ABS_Y) for (t, c, v) in events):
@@ -795,7 +795,7 @@ def _hold_row(ledger: Ledger, node: str) -> None:
 
 
 def _multitouch_row(ledger: Ledger, node: str) -> None:
-    """Row 4 (zenictra-oxyzenQ-77ADC, night-cyberblade-2 — the retired
+    """Row 4 (oxyzenQ-77ADC, night-cyberblade-2 — the retired
     one-button law's replacement): 'a' down + 'w' down are TWO
     SIMULTANEOUS touches, each on its own slot, and each lift is its
     own: 'a' up lifts slot 0 with BTN_TOUCH still 1 ('w' still

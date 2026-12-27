@@ -451,7 +451,7 @@ pub(super) fn rebind_lane(
 /// The injection lane (play mode, a domain key's down/up halves).
 /// The arrow injects ride the echo law ([`arrow_press`] /
 /// [`arrow_release`]); the pointer injects press the bubble's OWN
-/// multitouch slot (zenictra-oxyzenQ-77ADC); the press feedback rides both.
+/// multitouch slot (oxyzenQ-77ADC); the press feedback rides both.
 pub(super) fn inject_lane(
     control: &mut Array<MapData, u32>,
     session: &mut Session<'_>,
@@ -523,7 +523,7 @@ pub(super) fn inject_lane(
                     session.held_arrows.insert(key, code);
                 }
             } else {
-                // The touch lane (zenictra-oxyzenQ-77ADC): the bubble's OWN
+                // The touch lane (oxyzenQ-77ADC): the bubble's OWN
                 // slot takes the touch at the bubble's CENTER
                 // (the click-center law, night-masterclass-1 —
                 // the eye aims at the circle, the touch lands

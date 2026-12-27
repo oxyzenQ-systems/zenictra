@@ -6,7 +6,7 @@
 //!
 //! The macro engine's output half: a kernel-created virtual input
 //! device (`/dev/uinput`) that carries ABSOLUTE pointer axes plus the
-//! left button. Since zenictra-oxyzenQ-77ADC (night-cyberblade-2) the play
+//! left button. Since oxyzenQ-77ADC (night-cyberblade-2) the play
 //! mode's own bubble presses ride the multitouch twin
 //! ([`crate::mtouch`], one touch slot per bubble — no motion, no
 //! swipe, no aim jump); THIS device stays the pointer lane: the

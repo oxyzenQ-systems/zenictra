@@ -146,7 +146,7 @@ multitouch device (MT protocol B) where every bubble owns ONE touch
 slot — a key press becomes a touch-down at the bubble's center
 (slot, fresh tracking id, position, BTN_TOUCH), the keyup becomes
 the lift, and N bubbles are N simultaneous independent touches
-(zenictra-oxyzenQ-77ADC). The wire carries all N slots at once; a consumer
+(oxyzenQ-77ADC). The wire carries all N slots at once; a consumer
 below the compositor may cap simultaneous touch points below N
 (measured on Waydroid: ~2, the owner's beta run of 2026-12-20) —
 test the target's input path before relying on more than 2
@@ -252,7 +252,7 @@ The owner's chess.com report, honestly split into its parts:
   move (or a deselect). The center-pixel law is the fix on the
   owner's side: in the edit mode, center the bubble's circle ON the
   square it must click.
-- The WIRE shape was the deeper problem — until zenictra-oxyzenQ-77ADC retired
+- The WIRE shape was the deeper problem — until oxyzenQ-77ADC retired
   the whole lane it lived on: before
   night-masterclass-5, a hold-bubble keydown while another hold key
   was already down wrote BTN_LEFT 1 a SECOND time — a double-down
@@ -420,7 +420,7 @@ the game did, and whether the banner printed "the tap overflowed".
 piece with the real mouse?
 
 That was the one-button law's blind side
-(night-masterzen-3), closed then and retired whole by zenictra-oxyzenQ-77ADC.
+(night-masterzen-3), closed then and retired whole by oxyzenQ-77ADC.
 The virtual pointer carried ONE button, and
 the law already made a HOLD keydown while the button was down a
 pure aim — but a TAP bubble's keydown still interleaved its full

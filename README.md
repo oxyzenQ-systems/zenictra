@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  A passive eBPF input tap hears every keystroke; a floating layer-shell field of carryable bubbles (press to select, press-and-hold to drag, a letter rebinds) turns each bound key into a touch at the bubble's center on one virtual touchscreen — every bubble its own multitouch finger (zenictra-oxyzenQ-77ADC). Personal tool, not a product.
+  A passive eBPF input tap hears every keystroke; a floating layer-shell field of carryable bubbles (press to select, press-and-hold to drag, a letter rebinds) turns each bound key into a touch at the bubble's center on one virtual touchscreen — every bubble its own multitouch finger (oxyzenQ-77ADC). Personal tool, not a product.
 </p>
 
 <div align="center">
@@ -49,7 +49,7 @@ release at a time, found by the people who need it.
   hears every keystroke; a floating layer-shell field of carryable
   bubbles turns each bound key into a touch at the bubble's center
   on one virtual touchscreen (every bubble its own multitouch
-  finger, zenictra-oxyzenQ-77ADC) or a real injected key.
+  finger, oxyzenQ-77ADC) or a real injected key.
 - **Zero daemon** — the tap is pinned kernel state; the player is a
   foreground process; nothing runs in between, because nothing
   exists.
@@ -403,7 +403,7 @@ surface's sig verdict contract).
 file plants the default movement square and names the path), raises
 the scene — every configured bubble on one click-through layer-shell
 surface, the purple gradient at the configured opacity — creates the
-virtual pointer and the virtual touchscreen (zenictra-oxyzenQ-77ADC: one
+virtual pointer and the virtual touchscreen (oxyzenQ-77ADC: one
 multitouch slot per bubble, the same `/dev/uinput` grant), opens the
 gate, and runs the player in the foreground. Since night-cybergym-12
 the verb has TWO modes (the owner's ask, translated: "split the
@@ -542,7 +542,7 @@ two-tier hierarchy — the
 brand line and the section titles lead a notch above the body
 labels, never one flat size. From there:
 
-- **Play mode (zenictra-oxyzenQ-77ADC, the independent-channel architecture)**
+- **Play mode (oxyzenQ-77ADC, the independent-channel architecture)**
   — press a key with a bubble, and the bubble's OWN finger lands on
   the virtual touchscreen at that bubble's center. `mode = "tap"` is
   one touch per press; `mode = "hold"` plants the touch on keydown
@@ -992,7 +992,7 @@ measured), the scene rendering pixel-by-pixel from screenshots
 (at startup, under a press, under the edit-mode flip), a 60-key
 ring-buffer burst with zero drops, and `off` reaping the player
 through its own banner. The click battery reads the virtual
-TOUCHSCREEN's evdev node back (zenictra-oxyzenQ-77ADC): a tap keydown lands
+TOUCHSCREEN's evdev node back (oxyzenQ-77ADC): a tap keydown lands
 ABS_MT_SLOT + a fresh tracking id + the position at the bubble's
 center + BTN_TOUCH 1 -> 0 with no motion axis anywhere on the wire,
 a hold keydown plants the touch until the keyup, and the
@@ -1027,7 +1027,7 @@ behaves as the tap-passive law predicts — a focused text field (the
 in-game chat) receives the letters, so the owner disables the
 bubbles to type. The record and its scope live in
 [docs/audit-night-cyberblade-1.md](docs/audit-night-cyberblade-1.md).
-For zenictra-oxyzenQ-77ADC the owner's run has happened too (2026-12-20, the
+For oxyzenQ-77ADC the owner's run has happened too (2026-12-20, the
 beta): a host browser multitouch test registered every point the
 virtual touchscreen emits — the wire holds all slots, witnessed
 independently of the battery — while the Waydroid consumption

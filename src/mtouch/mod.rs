@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The touch lane — the virtual touchscreen every bubble presses
-//! with (zenictra-oxyzenQ-77ADC, the independent-channel architecture,
+//! with (oxyzenQ-77ADC, the independent-channel architecture,
 //! night-cyberblade-2).
 //!
 //! The single virtual pointer served the desktop well, but a game
