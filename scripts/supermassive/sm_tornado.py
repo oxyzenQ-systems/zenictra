@@ -32,16 +32,20 @@ The drill, one player, one window:
      rides) takes SIGSTOP; the held finger stays on the wire
      (the kernel's device state persists while the owner is
      stopped).
-  3. The storm: full-speed presses through the real tap while the
-     consumer is stopped — the ring fills (2730 records by the
-     single-sourced arithmetic), the reservation fails, the tap
+  3. The storm: full-speed press/release PAIRS through the real tap
+     while the consumer is stopped — the ring fills (2730 records by
+     the single-sourced arithmetic), the reservation fails, the tap
      COUNTS the drop in the overflow ledger. The loop stops at the
      first growth (the drill wants one counted overflow, not a
-     flood).
+     flood). The pairs balance: an unpaired storm keydown would
+     replay a held state after the resync — the first live round read
+     exactly that.
   4. The resync: SIGCONT; the player's loop reads the grown
      ledger and lifts EVERYTHING (the anti-tornado resync's own
-     words on its stdout, and both wires flat — the touchscreen's
-     BTN_TOUCH 0, the pointer's held arrow released).
+     words on its stdout). The backlog's own records drain first
+     (the stopped consumer's whole ring echoes letter by letter);
+     then both wires are judged flat — the touchscreen's BTN_TOUCH
+     0, the pointer's held arrow released.
   5. The recovery: a fresh arrow press after the resync lands its
      own down/up on the wire — the player answers, not merely
      lifted.
@@ -324,6 +328,25 @@ def _wait_resync(reader: _PlayerReader, timeout_s: float) -> bool:
     return _resync_seen(reader)
 
 
+def _wait_quiet(reader: _PlayerReader, quiet_s: float,
+                 timeout_s: float) -> bool:
+    """Wait until the player's own stream goes quiet (no new letter
+    for `quiet_s`) or the window closes: the backlog's drain witness.
+    True when quiet was reached, False on the timeout."""
+    deadline = time.monotonic() + timeout_s
+    last_count = len(reader.letters)
+    quiet_since = time.monotonic()
+    while time.monotonic() < deadline:
+        count = len(reader.letters)
+        if count != last_count:
+            last_count = count
+            quiet_since = time.monotonic()
+        elif time.monotonic() - quiet_since >= quiet_s:
+            return True
+        time.sleep(0.05)
+    return False
+
+
 def _wait_bit(node: str, want: bool, timeout_s: float) -> tuple[bool | None, str]:
     """Poll BTN_TOUCH until it answers `want` or the window closes."""
     deadline = time.monotonic() + timeout_s
@@ -470,7 +493,12 @@ def _drill_window(led: Ledger, binary: str, seat_env: list[str],
                     and (dropped_now is None or dropped_before is None
                          or dropped_now <= dropped_before)
                 ):
-                    injector.press(codes[(presses * 7 + 3) % len(codes)])
+                    # press/release PAIRS: the storm's own records must
+                    # balance (an unpaired storm keydown would replay a
+                    # held state after the resync — the first live round
+                    # read exactly that: the resync lifted everything and
+                    # the backlog's unpaired 'z' re-pressed the arrow).
+                    injector.tap(codes[(presses * 7 + 3) % len(codes)], hold_ms=0)
                     presses += 1
                     if presses % 32 == 0:
                         dropped_now, _ = _read_dropped()
@@ -513,6 +541,11 @@ def _drill_window(led: Ledger, binary: str, seat_env: list[str],
 
             # ── 4. The resync ──────────────────────────────────
             resync_seen = _wait_resync(reader, 12.0)
+            # The backlog's own records drain before the wires are
+            # judged: the stopped consumer's whole ring echoes letter
+            # by letter, and a wire read mid-drain would judge a
+            # replay's transient, not the resync's landing.
+            _wait_quiet(reader, 0.5, 30.0)
             up, why = _btn_touch(touch_node)
             arrow_down_after, _ = _key_bit(pointer_node, _ARROW_LEFT)
             arrow_flat = (
