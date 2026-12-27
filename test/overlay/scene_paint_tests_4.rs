@@ -409,6 +409,10 @@ fn render_bench() {
 }
 
 #[test]
+#[cfg_attr(
+    miri,
+    ignore = "the close ramp walks the whole window render at every fade step under the interpreter - measured past 8.5 min on the CI evening fleet (night-caffeine-5's run, the seat's grind from the last ok to the wall) while its native lane runs the same assertions in under a second - the estate pin's own precedent: the named-ignore carries its measured price, the native lanes own the pin"
+)]
 fn the_window_close_fades_its_ink_and_folds_at_the_bound() {
     // night-cybergym-12, the consistency law: the close row fades
     // the floating window out — the same elegant ramp the layer

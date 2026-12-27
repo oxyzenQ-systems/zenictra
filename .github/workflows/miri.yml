@@ -32,9 +32,12 @@
 # at 1241 s under fleet contention - the wall kept killing healthy
 # work, so the wall was not the fix. The legs are RE-CUT instead:
 #
-#   1. `--bins` in the runner: the doc-test lane never compiles under
-#      miri - docs are prose, not UB surface. The native cargo test
-#      lanes still own every doctest.
+#   1. `--bin zenictra` in the runner: the doc-test lane never
+#      compiles under miri - docs are prose, not UB surface - and
+#      the spike binary's duplicate copy never runs (--bins overrode
+#      the manifest's test = false and every scene family paid its
+#      interpreted price twice; night-caffeine-5's CI evidence).
+#      The native cargo test lanes still own every doctest.
 #   2. The interpreted twins: the paint pins fixture miri-sized
 #      canvases (the testkit law in src/overlay/scene.rs - the
 #      canvas shrinks 64x under the interpreter).
@@ -112,11 +115,17 @@ on:
 permissions:
   contents: read
 
-# Rapid pushes to the same ref cancel the superseded run instead of
-# queueing a duplicate miri build.
+# night-caffeine-5, the owner's ask ("the miri lane always ends
+# cancelled - it must PASS"): rapid pushes cancelled every in-flight
+# run, and a cancelled run can never carry a verdict - the chained
+# sessions of 2026-12-27 left the lane with zero completed runs all
+# day. The trade shifts from latency to verdicts: a superseded run
+# now QUEUES (each ~10 min, the leg wall) instead of dying, so every
+# push keeps its verdict; the wasted superseded run is the price of
+# the owner's law that this lane PASSES.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
@@ -239,8 +248,9 @@ jobs:
       # locally. --no-install is the CI contract: the pinned toolchain
       # above is the only nightly this lane may ride, so a missing
       # component must fail loudly rather than silently download a
-      # moving one. The runner rides --bins (the doc-test lane never
-      # compiles under the interpreter) and fails loudly if the
+      # moving one. The runner rides --bin zenictra (the doc-test
+      # lane never compiles under the interpreter, and the spike's
+      # duplicate test copy never builds) and fails loudly if the
       # filter matches zero tests (the drift net's second layer).
       - name: Run Miri (scripts/build.sh miri --no-install --filter)
         run: |

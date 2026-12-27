@@ -24,11 +24,18 @@
 # that kills healthy work is not a budget - the legs were re-cut so
 # the budget holds before any wall is reached:
 #
-#   - `--bins`: the doc-test lane NEVER compiles under miri - docs
-#     are prose, not UB surface (the interpreted run had been
-#     building the doctest target after every unit family, a lane
-#     the owner watched burn minutes "testing docs"). The native
-#     `cargo test` lanes still own the doctests.
+#   - `--bin zenictra`: the doc-test lane NEVER compiles under miri
+#     - docs are prose, not UB surface (the interpreted run had
+#     been building the doctest target after every unit family, a
+#     lane the owner watched burn minutes "testing docs") - AND the
+#     spike binary's duplicate copy never runs. `--bins` overrode
+#     the overlay-spike's manifest `test = false` (night-caffeine-5,
+#     the CI evidence: every scene family's leg ran its tests
+#     TWICE - "running 9 tests" in both the main and the spike
+#     harness - doubling every interpreted seat for bytes the main
+#     harness had already verified). One bin, one home - the
+#     manifest's own law, honored at last. The native `cargo test`
+#     lanes still own the doctests.
 #   - the fixtures' interpreted twins: the heavy paint pins run on
 #     miri-sized canvases (the testkit law in src/overlay/scene.rs),
 #   - THE LEG TABLE (below): the audited scope pre-cut at the weight
@@ -169,12 +176,22 @@ readonly MIRI_AUDIT_MODULES=(
 #   - the verb core and the tables split (the pure families are
 #     instant, but the fleet's contention floor is per-job - two
 #     small legs read the loaded day better than one fat one),
-#   - the scene family's TEN seats (tests, tests_2..tests_9) split
-#     three ways - the old one-leg shape measured 7m16s calm /
-#     10m15s loaded BEFORE seats seven through nine existed,
-#   - the paint family's five seats: the early pins together, the
-#     mid estate together, the deep estate ALONE (the birth walk,
-#     the previews, the bench - the shape that died at the walls).
+#   - the scene family's TEN seats (tests, tests_2..tests_9) cut
+#     one-per-seat where the evening fleet proved the fat seats
+#     over the wall (night-caffeine-5's CI evidence: seats 4-6
+#     read 603 s for the main harness ALONE on the loaded evening,
+#     and the spike's duplicate copy pushed the same seats past
+#     the ten-minute wall; tests_4's own window-size walk measured
+#     287 s inside it) - the old one-leg shape measured 7m16s calm
+#     / 10m15s loaded BEFORE seats seven through nine existed,
+#   - the paint family's five seats: the early pins split per seat
+#     (the second seat's window renders measured past 7 min on the
+#     loaded evening), the mid estate together (the birth walk is
+#     fast; its one close-fade monster is priced to the native
+#     lanes), the deep estate ALONE,
+#   - the glyph fields on their own leg: the curve-coverage walk
+#     measured past 8 min under the interpreter and the mixed table
+#     seat could never hold it.
 # The trailing :: on a base seat (tests::, paint_tests::) is
 # LOAD-BEARING: the bare family name is a substring of its numbered
 # siblings, and a bare base seat would run the whole family on that
@@ -184,12 +201,16 @@ readonly MIRI_AUDIT_MODULES=(
 # name + _N; the coverage net parses exactly that grammar.
 readonly MIRI_LEGS=(
     "pure-verbs|Miri UB verification - the verb core|commands::,ebpf::args::tests,ebpf::filter::tests"
-    "pure-tables|Miri UB verification - the tables and fields|keys::tests,overlay::font::tests,overlay::font::field_tests"
+    "pure-tables|Miri UB verification - the tables and the glyph faces|keys::tests,overlay::font::tests"
+    "pure-fields|Miri UB verification - the glyph fields|overlay::font::field_tests"
     "scene-1-2|Miri UB verification - the scene seats one and two|overlay::scene::tests::,overlay::scene::tests_2::"
     "scene-3|Miri UB verification - the scene seat three|overlay::scene::tests_3::"
-    "scene-4-6|Miri UB verification - the scene seats four through six|overlay::scene::tests_4,overlay::scene::tests_5,overlay::scene::tests_6"
-    "scene-7-9|Miri UB verification - the scene seats seven through nine|overlay::scene::tests_7,overlay::scene::tests_8,overlay::scene::tests_9"
-    "paint-early|Miri UB verification - the paint lane (the early pins)|overlay::scene::paint_tests::,overlay::scene::paint_tests_2::"
+    "scene-4|Miri UB verification - the scene seat four|overlay::scene::tests_4"
+    "scene-5-6|Miri UB verification - the scene seats five and six|overlay::scene::tests_5,overlay::scene::tests_6"
+    "scene-7-8|Miri UB verification - the scene seats seven and eight|overlay::scene::tests_7,overlay::scene::tests_8"
+    "scene-9|Miri UB verification - the scene seat nine|overlay::scene::tests_9"
+    "paint-early|Miri UB verification - the paint lane (the early pins)|overlay::scene::paint_tests::"
+    "paint-early-2|Miri UB verification - the paint lane (the early pins, second seat)|overlay::scene::paint_tests_2::"
     "paint-mid|Miri UB verification - the paint lane (the mid estate)|overlay::scene::paint_tests_3,overlay::scene::paint_tests_4"
     "paint-deep|Miri UB verification - the paint lane (the deep estate)|overlay::scene::paint_tests_5"
 )
@@ -478,10 +499,14 @@ run_miri() {
         echo "Scope: ${#harness_args[@]} families (${harness_args[*]})"
     fi
 
-    # 6. Run Miri. --bins: the compactness law - the unit-test
-    #    families ONLY; the doc-test lane never compiles under the
-    #    interpreter (docs are prose, not UB surface; the native
-    #    lanes own them). --locked: the lockfile-freeze contract
+    # 6. Run Miri. --bin zenictra: the compactness law - the MAIN
+    #    binary's unit-test families ONLY; the doc-test lane never
+    #    compiles under the interpreter (docs are prose, not UB
+    #    surface; the native lanes own them), and the spike binary's
+    #    #[path]-resolved duplicate families never build - the
+    #    manifest's test=false, honored at last (--bins overrode it
+    #    and every scene family paid its interpreted price twice;
+    #    night-caffeine-5's CI evidence). --locked: the lockfile-freeze contract
     #    (Cargo.lock is committed; an interpreter build must not
     #    silently re-resolve the dependency graph). Miri flags stay
     #    empty by default - see the isolation contract in the
@@ -501,7 +526,7 @@ run_miri() {
     rm -f "${MIRI_LOG_FILE}"
     local miri_exit=0
     MIRIFLAGS="${MIRIFLAGS:-}" \
-        cargo "+${nightly_name}" miri test --bins --locked -- "${harness_args[@]+"${harness_args[@]}"}" 2>&1 | tee "${MIRI_LOG_FILE}" || miri_exit=1
+        cargo "+${nightly_name}" miri test --bin zenictra --locked -- "${harness_args[@]+"${harness_args[@]}"}" 2>&1 | tee "${MIRI_LOG_FILE}" || miri_exit=1
 
     end_ms=$(date +%s%3N 2>/dev/null || date +%s)
     duration_ms=$((end_ms - start_ms))

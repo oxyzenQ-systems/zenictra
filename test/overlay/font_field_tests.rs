@@ -150,6 +150,10 @@ fn the_band_pays_the_fraction_the_crossing_earns() {
 }
 
 #[test]
+#[cfg_attr(
+    miri,
+    ignore = "the curves' continuous coverage walks the glyph field grid at every scale under the interpreter - measured past 8 min on the CI evening fleet (night-caffeine-5's run, the seat's grind from the last ok to the wall) while its native lane runs the same assertions in under a second - the estate pin's own precedent: the named-ignore carries its measured price, the native lanes own the pin"
+)]
 fn the_curves_earn_continuous_coverage() {
     // The smoothness law: the staircase corners ride the blurred
     // field — their device pixels carry fractional alpha, CONTINUOUS

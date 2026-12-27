@@ -8,6 +8,10 @@ use super::*;
 use crate::keys::Key;
 
 #[test]
+#[cfg_attr(
+    miri,
+    ignore = "the fade walk renders the whole bubble estate at every fade step under the interpreter - measured past 10 min on the CI evening fleet (night-caffeine-5's run, the seat's first test, zero completions before the wall) while its native lane runs the same assertions in under a second - the estate pin's own precedent: the named-ignore carries its measured price, the native lanes own the pin"
+)]
 fn the_fade_row_fades_the_bubbles_alone() {
     // night-cybercryo-21, the owner's new rule: the fade is a
     // BUBBLE property. At the 0.3 floor the bubble's ink rides the
