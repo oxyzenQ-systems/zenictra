@@ -118,7 +118,7 @@ on a kernel line. Landed as the transparency log's v2 grammar:
    their history whole; one chain carries both eras by digest, the
    seam invisible to the replay).
 2. **The drift battery's seal rows** — the live tag read off the
-   pin's own fdinfo (`prog_tags`, the same value the kernel
+   pin's own fdinfo (`prog_tag`, the same value the kernel
    printed), the attestation record judged against it (the log
    and the kernel agreeing; the kernel is the truth, the log is
    the evidence — a record that disagrees with the live pin names

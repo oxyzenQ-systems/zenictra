@@ -44,12 +44,13 @@ uname, so the ledger between pushes is a one-line diff.
 night-frontier-Z13 deepens the same lane with the ADMISSION-IMAGE
 SEAL: the program tag the kernel computes over the admitted
 instruction stream (bpf_prog_info's tag, the pin's own fdinfo
-`prog_tags`), sealed into the transparency record at attach
+`prog_tag`), sealed into the transparency record at attach
 (src/ebpf/attest/log.rs's v2 grammar) and pinned here per kernel
 line. Three rows ride it:
 
-  - The live tag reads off the pin (the kernel's own digest over
-    the admitted image, not a claim about it).
+  - The live tag reads off the pin's own fdinfo (`prog_tag`, the
+    kernel's spelling in bpf_prog_show_fdinfo — the kernel's own
+    digest over the admitted image, not a claim about it).
   - The attestation record carries the SAME tag (the log and the
     kernel agree; the kernel is the truth, the log is evidence — a
     record that disagrees with the live pin names itself).
@@ -219,7 +220,7 @@ def _major_minor(release: str) -> str | None:
 
 def _read_prog_tag() -> tuple[str | None, str]:
     """The live program's own tag through the same lane the cost
-    row rides: BPF_OBJ_GET the pin, read `prog_tags` from the fd's
+    row rides: BPF_OBJ_GET the pin, read `prog_tag` from the fd's
     own fdinfo (the kernel's digest over the admitted instruction
     stream, printed as 16 hex), close the fd. Returns (tag, "") or
     (None, the named reason)."""
@@ -237,10 +238,14 @@ def _read_prog_tag() -> tuple[str | None, str]:
             key, sep, value = line.partition(":")
             if sep:
                 facts[key.strip()] = value.strip()
-        tag = facts.get("prog_tags")
+        # The kernel's own spelling (bpf_prog_show_fdinfo,
+        # kernel/bpf/syscall.c): `prog_tag` — bin2hex of the eight
+        # tag bytes, the same order aya's from_be_bytes reads and the
+        # seal serializes.
+        tag = facts.get("prog_tag")
         if tag is None:
             return None, (
-                "the fdinfo carries no prog_tags — a kernel older than "
+                "the fdinfo carries no prog_tag — a kernel older than "
                 "the field's own commit, or an unexpected shape"
             )
         return tag, ""
@@ -352,7 +357,7 @@ def _seal_rows(led: Ledger, binary: str, user: str, release: str, line: str) -> 
             return
         led.pass_row(
             "the live program's tag reads",
-            f"prog_tags {tag} on {release} — the kernel's own digest over "
+            f"prog_tag {tag} on {release} — the kernel's own digest over "
             "the admitted image, read live off the pin's fdinfo",
         )
 

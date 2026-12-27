@@ -259,16 +259,16 @@ def _wait_bit(node: str, want: bool, timeout_s: float) -> tuple[bool | None, str
     return last
 
 
-def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
-            display: str, injector: UinputKeyboard) -> None:
+def battery(led: Ledger, binary: str, seat_env: list[str],
+            injector: UinputKeyboard) -> None:
     """The drill, one player, one window: hold, stall, storm,
-    resync, recover."""
+    resync, recover. The player rides the SEAT's env (the config
+    home carries the default layout's four arrow bubbles — the
+    default config's own row; the user's home config is not the
+    drill's to assume)."""
     with Step(led, "the tornado drill (night-frontier-Z12)"):
         player = subprocess.Popen(
-            ["sudo", "-n", "-u", user, "-E",
-             f"XDG_RUNTIME_DIR={runtime_dir}",
-             f"WAYLAND_DISPLAY={display}",
-             binary, "on", "-v"],
+            seat_env + [binary, "on", "-v"],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
         )
@@ -429,10 +429,7 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
                 except OSError:
                     pass
             subprocess.run(
-                ["sudo", "-n", "-u", user, "-E",
-                 f"XDG_RUNTIME_DIR={runtime_dir}",
-                 f"WAYLAND_DISPLAY={display}",
-                 binary, "off"],
+                seat_env + [binary, "off"],
                 capture_output=True,
                 timeout=30,
             )

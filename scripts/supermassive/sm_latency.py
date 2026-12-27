@@ -1116,7 +1116,17 @@ def _seat_rows(led: Ledger) -> None:
     environment half of the latency physics, observed and published.
     The player must be alive (the untraced window's own spawn)."""
     with Step(led, "the wake-seat witness (night-frontier-Z12)"):
-        injector_cpu = os.sched_getcpu()
+        # The battery's own last-run CPU — the writer's context the
+        # injector's presses (and the fentry body) ran in. Python's os
+        # carries no sched_getcpu; the kernel's own stat field is the
+        # honest lane.
+        injector_cpu, cpu_why = _last_run_cpu(os.getpid())
+        if injector_cpu is None:
+            led.fail_row(
+                "the injector's own CPU names the tap's context",
+                f"/proc/self/stat does not parse: {cpu_why}",
+            )
+            return
         led.pass_row(
             "the injector's own CPU names the tap's context",
             f"cpu {injector_cpu} — the fentry body ran in this writer's "

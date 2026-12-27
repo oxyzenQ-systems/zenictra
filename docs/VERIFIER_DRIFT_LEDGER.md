@@ -57,7 +57,7 @@ name.
 The same battery seals the admission IMAGE, not just its cost:
 the kernel's own program tag over the admitted instruction stream
 (`bpf_prog_info`'s tag, read live off the pin's fdinfo as
-`prog_tags`), sealed into the attach record (the transparency
+`prog_tag`), sealed into the attach record (the transparency
 log's v2 grammar — src/ebpf/attest/log.rs) and pinned here per
 kernel line. A tag admits no band — any difference IS the drift:
 the verifier's rewrite of the same object moving on the same
