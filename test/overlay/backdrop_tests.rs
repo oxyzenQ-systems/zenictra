@@ -68,14 +68,14 @@ fn the_aurora_keeps_the_header_black_and_pools_the_base() {
     let (w, h) = (240_i32, 320_i32);
     let panel = (20, 20, 200, 280);
     let mut px = vec![0xFF_00_00_00; (w * h) as usize];
-    paint_window_backdrop(&mut px, w, h, panel, WindowBackdrop::AuroraVault, 1.0);
+    paint_window_backdrop(&mut px, w, h, panel, &[], WindowBackdrop::AuroraVault, 1.0);
     let read = |x: i32, y: i32| px[(y * w + x) as usize];
     let header_y = panel.1 + 8;
     let mid_x = panel.0 + panel.2 / 2;
     assert_eq!(
         read(mid_x, header_y),
         0xFF_00_00_00,
-        "the header tier stays byte-black (the owner's header law)"
+        "the stage's top rows stay byte-black (the pooled light's slow start)"
     );
     let base_y = panel.1 + panel.3 - 12;
     let base = read(mid_x, base_y);
@@ -100,7 +100,7 @@ fn the_nebula_renders_the_vault_and_the_breath() {
     let (w, h) = (240_i32, 320_i32);
     let panel = (20, 20, 200, 280);
     let mut px = vec![0xFF_00_00_00; (w * h) as usize];
-    paint_window_backdrop(&mut px, w, h, panel, WindowBackdrop::NebulaVignette, 1.0);
+    paint_window_backdrop(&mut px, w, h, panel, &[], WindowBackdrop::NebulaVignette, 1.0);
     let read = |x: i32, y: i32| px[(y * w + x) as usize];
     let mid_x = panel.0 + panel.2 / 2;
     // The breath's seat: the glow centers on the BODY, not the panel.
@@ -129,5 +129,41 @@ fn the_active_pick_is_a_named_candidate() {
     assert!(
         WINDOW_BACKDROP == WindowBackdrop::AuroraVault
             || WINDOW_BACKDROP == WindowBackdrop::NebulaVignette
+    );
+}
+
+/// night-caffeine-3's viewport law: the light yields to the
+/// machinery — an exclusion rect (a cell's or a label's own stage)
+/// keeps its untouched black, the pins over the scrim unmoved.
+#[test]
+fn the_light_yields_to_the_machinerys_rects() {
+    let (w, h) = (240_i32, 320_i32);
+    let stage = (20, 20, 200, 280);
+    // A cell-sized rect deep inside the stage, where the aurora's
+    // light would otherwise pool hardest.
+    let cell_rect = (100, 240, 40, 16);
+    let mut px = vec![0xFF_00_00_00; (w * h) as usize];
+    paint_window_backdrop(
+        &mut px,
+        w,
+        h,
+        stage,
+        &[cell_rect],
+        WindowBackdrop::AuroraVault,
+        1.0,
+    );
+    let read = |x: i32, y: i32| px[(y * w + x) as usize];
+    // Inside the rect: untouched (the ink's own black-backed stage).
+    assert_eq!(
+        read(cell_rect.0 + 20, cell_rect.1 + 8),
+        0xFF_00_00_00,
+        "the machinery's rect keeps its own black stage"
+    );
+    // Just outside the same rect, same row: the light reads.
+    let outside = read(cell_rect.0 - 12, cell_rect.1 + 8);
+    let (r, g, b) = ((outside >> 16) & 0xFF, (outside >> 8) & 0xFF, outside & 0xFF);
+    assert!(
+        b > 0,
+        "the light reads right beside the machinery: {outside:08x} (r {r} g {g} b {b})"
     );
 }
