@@ -76,6 +76,7 @@ if _PROOF_DIR not in sys.path:
 from pr_click import BTN_TOUCH, _find_node  # noqa: E402
 from pr_inject import UinputKeyboard, _letter_codes  # noqa: E402
 from pr_window import _PlayerReader  # noqa: E402
+from sm_latency import _restore_config  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 from sm_storm import _ring_capacity  # noqa: E402
 from sm_survival import _read_control_slot, _read_dropped  # noqa: E402
@@ -111,6 +112,53 @@ _ARROW_UP = 103    # KEY_UP
 # the player announces the lift itself; the drill waits on the
 # announcement AND judges the wire).
 _RESYNC_WORDS = "anti-tornado resync"
+
+# The drill's OWN layout (the latency battery's plant/restore
+# discipline): the seat's shared config home at the drill's point is
+# the render metrics' MASS_CONFIG (the qwert letters — no arrow
+# bubbles), so a held arrow would touch nothing. The drill plants the
+# default config's four arrow bubbles (src/config/mutate.rs
+# default_config — the movement square), runs its window, and
+# restores the engine's contract layout after — both directions,
+# the same law the latency battery rides.
+_DRILL_CONFIG = (
+    "[global]\n"
+    "opacity = 0.9\n"
+    'gradient_start = "#a855f7"\n'
+    'gradient_end = "#808080"\n'
+    "size_px = 48\n\n"
+    '[[bubbles]]\nkey = "up"\nx = 120\ny = 560\n\n'
+    '[[bubbles]]\nkey = "left"\nx = 120\ny = 720\n\n'
+    '[[bubbles]]\nkey = "down"\nx = 230\ny = 720\n\n'
+    '[[bubbles]]\nkey = "right"\nx = 230\ny = 560\n\n'
+)
+
+
+def _plant_config(led: Ledger, seat_env: list[str]) -> bool:
+    """The drill's arrow layout into the seat's own config home —
+    the latency battery's plant shape, its own layout. The path
+    security law rides with it (0600, the user's own)."""
+    config_home = None
+    for token in seat_env:
+        if token.startswith("XDG_CONFIG_HOME="):
+            config_home = token.split("=", 1)[1]
+            break
+    if config_home is None:
+        led.fail_row(
+            "the drill plants its own arrow layout",
+            "the seat env carries no XDG_CONFIG_HOME — the drill "
+            "cannot plant the layout the held arrow needs",
+        )
+        return False
+    planted_dir = os.path.join(config_home, "zenictra")
+    os.makedirs(planted_dir, exist_ok=True)
+    planted = os.path.join(planted_dir, "zenictra.toml")
+    with open(planted, "w", encoding="utf-8") as fh:
+        fh.write(_DRILL_CONFIG)
+    os.chmod(planted, 0o600)
+    user = seat_env[seat_env.index("-u") + 1] if "-u" in seat_env else "root"
+    subprocess.run(["chown", "-R", user, config_home], check=True, timeout=15)
+    return True
 
 
 def _key_bit(node: str, code: int) -> tuple[bool | None, str]:
@@ -262,11 +310,14 @@ def _wait_bit(node: str, want: bool, timeout_s: float) -> tuple[bool | None, str
 def battery(led: Ledger, binary: str, seat_env: list[str],
             injector: UinputKeyboard) -> None:
     """The drill, one player, one window: hold, stall, storm,
-    resync, recover. The player rides the SEAT's env (the config
-    home carries the default layout's four arrow bubbles — the
-    default config's own row; the user's home config is not the
-    drill's to assume)."""
+    resync, recover. The drill plants its OWN arrow layout (the
+    default config's movement square — the seat's shared config home
+    is the render metrics' letter layout, which carries no arrow
+    bubbles) and restores the engine's contract layout after, the
+    latency battery's discipline both directions."""
     with Step(led, "the tornado drill (night-frontier-Z12)"):
+        if not _plant_config(led, seat_env):
+            return
         player = subprocess.Popen(
             seat_env + [binary, "on", "-v"],
             stdout=subprocess.PIPE,
@@ -440,3 +491,6 @@ def battery(led: Ledger, binary: str, seat_env: list[str],
                 player.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 player.kill()
+            # The engine's own contract layout back the way the seat
+            # found it — the batteries after this one ride it.
+            _restore_config(seat_env)

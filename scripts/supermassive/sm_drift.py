@@ -78,6 +78,7 @@ _PROOF_DIR = os.path.join(_REPO_ROOT, "scripts", "proof")
 if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
+from sm_env import run  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 from sm_tap import _bpf_obj_get, _PROG_PIN  # noqa: E402
 
@@ -332,18 +333,28 @@ def _judge_tag_pin(pin: str | None, tag: str, line: str, release: str) -> tuple[
     )
 
 
+def _judge_chain_line(report: str) -> tuple[str | None, str]:
+    """The attest-log line off a sig report — the pure half of the
+    chain row, pinned by the dry-run: (the line, "") or (None, the
+    named reason)."""
+    line = next((l for l in report.splitlines() if "attest-log" in l), None)
+    if line is None:
+        return None, (
+            f"the sig report carries no attest-log line: {report[-160:]}"
+        )
+    return line.strip(), ""
+
+
 def _attest_chain_verdict(binary: str, user: str) -> tuple[str | None, str]:
     """The transparency chain's replay verdict through the product's
     OWN verifier (the sig verb, run unprivileged against the 0644
     log): (the report's attest-log line, "") or (None, the named
     reason). The chain is proven live by the code that ships it."""
     rc, out = run(["sudo", "-n", "-u", user, binary, "sig"], timeout=30)
-    line = next((l for l in out.splitlines() if "attest-log" in l), None)
+    line, why = _judge_chain_line(out)
     if line is None:
-        return None, (
-            f"the sig report carries no attest-log line (rc={rc}): {out[-160:]}"
-        )
-    return line.strip(), ""
+        return None, f"{why} (rc={rc})"
+    return line, ""
 
 
 def _seal_rows(led: Ledger, binary: str, user: str, release: str, line: str) -> None:

@@ -155,6 +155,25 @@ def main() -> int:
     check("a moved tag is the named drift",
           not ok and "MOVED" in detail and "fedcba9876543210" in detail, detail)
 
+    # ── The chain-line judge (the sig report's attest-log line) ───
+    ok_line, why = sm_drift._judge_chain_line(
+        "verdict: verified\nattest-log  3 records, head b3:"
+        + "a" * 64
+        + " — chain intact\nnote: the self-hash is a fingerprint\n"
+    )
+    check("the attest-log line lifts off a healthy report",
+          ok_line is not None and "chain intact" in ok_line, why or ok_line or "")
+    ok_line, why = sm_drift._judge_chain_line(
+        "attest-log  2 records, head b3:"
+        + "b" * 64
+        + " — TAMPERED HISTORY at line 2: the record's digest does not recompute\n"
+    )
+    check("a tampered history's line lifts too — the row judges the words",
+          ok_line is not None and "TAMPERED" in ok_line, why or ok_line or "")
+    ok_line, why = sm_drift._judge_chain_line("verdict: verified\n")
+    check("a report with no attest-log line is named",
+          ok_line is None and "no attest-log line" in why, why)
+
     print()
     if FAILURES:
         print(f"{FAILURES} control(s) failed — the seal battery's judges are not proven")
