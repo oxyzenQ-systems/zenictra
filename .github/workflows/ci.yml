@@ -23,6 +23,13 @@
 #           (gate-keepers.sh) and the ELF structure validation.
 #           No system packages: aya-ebpf is pure Rust and the
 #           object needs no host headers.
+#
+# The no-mercy warning law (night-caffeine-3, the owner's ask): a
+# build with a warning IS a failed build. The law lives in the
+# MANIFESTS ([lints.rust] warnings = "deny" — root, ebpf, fuzz), so
+# every cargo invocation these lanes run — the check lane's
+# fmt/clippy/test battery, the ebpf lane's build — refuses any
+# rustc warning; no per-lane RUSTFLAGS to drift out of sync.
 
 ---
 name: Dragon Guard - CI

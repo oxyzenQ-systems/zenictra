@@ -154,6 +154,15 @@ include = [
 # compiles under cfg(kani) only, and the registry below keeps the
 # -D-warnings lanes from reading that verifier-only cfg as unexpected.
 unexpected_cfgs = { level = "allow", check-cfg = ['cfg(kani)'] }
+# The no-mercy warning law (night-caffeine-3, the owner's CI ask:
+# "kalo ada indicator build punya warning = failed bro, biar clean
+# no mercy"): rustc's own warnings are DENIED at the manifest, so
+# every compile lane — clippy, cargo build, cargo test, the doc
+# builds, the release matrix — fails on ANY warning, not only the
+# clippy lane that carried -D warnings alone. The manifest is the
+# one seat every cargo invocation reads; the workflows carry no
+# per-lane RUSTFLAGS to drift out of sync with it.
+warnings = "deny"
 
 [dependencies]
 # The userspace half of the pure-Rust eBPF stack (the zylaxion

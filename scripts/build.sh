@@ -37,6 +37,13 @@
 #                            the Security Audit CI lane). Enable it
 #                            with:  cargo install cargo-deny
 #
+# The no-mercy warning law (night-caffeine-3): rustc warnings are
+# denied in the MANIFESTS ([lints.rust] warnings = "deny" — root,
+# ebpf, fuzz), so steps 2 AND 3 — and every other cargo invocation,
+# plain builds included — fail on any warning. -D warnings on the
+# clippy step is the belt over the suspenders the manifests already
+# wear; a warning nowhere survives.
+#
 # The eBPF boundary (the stable/nightly law, M0 shape): the ebpf/
 # crate under ebpf/ is a detached workspace on its own dated nightly
 # pin, and the ROOT manifest never resolves it — the stable lane's

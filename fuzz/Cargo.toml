@@ -76,4 +76,11 @@ test = false
 doc = false
 bench = false
 
+[lints.rust]
+# The no-mercy warning law (night-caffeine-3, the owner's CI ask):
+# the fuzz lane compiles the same pure bytes the binary ships (the
+# include law) — a warning here is a warning in the shipped source,
+# and the lane refuses it like every other lane does.
+warnings = "deny"
+
 [workspace]

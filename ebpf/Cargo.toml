@@ -65,4 +65,12 @@ aya-ebpf = "0.3"
 name = "zenictra-tap"
 path = "src/main.rs"
 
+[lints.rust]
+# The no-mercy warning law (night-caffeine-3, the owner's CI ask):
+# the tap's own build lane — the CI ebpf job's cargo build, the
+# nested build.rs staging build, every local invocation inside
+# ebpf/ — fails on ANY rustc warning. The kernel lane is the
+# product's highest blast radius; a warning here is never cosmetic.
+warnings = "deny"
+
 [workspace]
