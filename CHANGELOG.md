@@ -70,6 +70,17 @@ landed, one seat at a time:
   their signing lane; `signature-assets.md` carries the whole
   state, including the interim (three sidecar lanes are the
   complete integrity record until the fresh `.asc` lands).
+- **The signature landed (`aa438d6`, 2026-12-28).** The owner
+  cut the fresh `.asc` at their console (03:11 WIB, EDDSA over
+  the new master bytes) and pushed it under their signing lane.
+  Verified end to end from the repo-pinned key alone
+  (`gpg --import assets/gpg/maintainer-9877FF11433117A3.asc`
+  then `gpg --verify`): Good signature from the SIGN-LOCAL
+  subkey `825D1B98FC8233A21FDF33266CB3A1E31A796990`, primary
+  fingerprint
+  `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` - the
+  fourth evidence lane is whole again, the record above now reads
+  as history: the interim closed the same day it opened.
 - **The prose.** `signature-assets.md` (the row and the detached
   section), `MASTER-ASSET-GOVERNANCE.md` (the archive seat's
   first occupant), and the evidence records (timeline,

@@ -96,16 +96,18 @@ it should.
 The 2026-12-27 master change (the owner's second approved
 artwork, night-cafe round three) removed the stale `.asc` in the
 same commit that landed the new bytes: a signature over the
-superseded master is not evidence for the new one. The owner cuts
-the fresh signature at their own console after pulling this
-commit — `gpg --local-user 825D1B98FC8233A21FDF33266CB3A1E31A796990
+superseded master is not evidence for the new one. The owner cut
+the fresh signature at their own console after pulling —
+`gpg --local-user 825D1B98FC8233A21FDF33266CB3A1E31A796990
 --armor --detach-sign --output
 assets/zenictra-original-logo-2026.png.asc
-assets/zenictra-original-logo-2026.png` — and commits it under
-their signing lane. Until that commit lands, this section's
-verification command names a file that does not exist; the three
-sidecar lanes above are the logo's complete integrity record in
-the meantime.
+assets/zenictra-original-logo-2026.png` — and committed it under
+their signing lane (`aa438d6`, 2026-12-28 03:11 WIB, EDDSA over
+the new master bytes, verified against this repo's pinned key
+alone: Good signature, subkey `825D1B98FC8233A21FDF33266CB3A1E3
+1A796990`, primary `42A3 798A 67CA A831 A6B3  A926 9877 FF11
+4331 17A3`). The fourth lane is whole again: the three sidecar
+lanes pin the bytes, the `.asc` binds the owner to them.
 
 When an asset legitimately changes, refresh the matching row in the
 same commit that replaces the file, and regenerate all three sidecar
