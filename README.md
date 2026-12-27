@@ -1115,12 +1115,15 @@ row B), the refusal witness on
 5.4/5.15/6.1 guests (supermassive-e2e.yml); the whole proof
 battery again on the arm64 runner (cross-arch-parity.yml); the
 CodeQL Rust analysis (codeql.yml); the Miri UB verification of the
-pure core (miri.yml) — micro-split into parallel family jobs and
-held to the CI compactness law (night-masterzen-2: no lane runs
-long past its budget until something cancels it; the interpreted
-lane never compiles the doc-tests, and its heavy paint pins run on
-miri-sized fixture canvases so the whole lane settles in the
-~5-minute band with the rest); and the fuzz regression net over the pure
+pure core (miri.yml) — micro-split into EIGHT parallel legs pre-cut
+in the runner's own leg table (`scripts/lib/miri.sh`, MIRI_LEGS —
+the workflow's matrix is GENERATED from it by a setup job, so a
+contributor's `--leg <slug>` and CI's parallel jobs cannot drift)
+and held to the eight-minute owner law (night-decaf-1: no miri leg
+RUNS longer than eight minutes, calm or loaded-fleet; the runaway
+cap is twelve — the law plus the design's own four-minute margin;
+the interpreted lane never compiles the doc-tests, and its heavy
+paint pins run on miri-sized fixture canvases); and the fuzz regression net over the pure
 observation surfaces (fuzz.yml). The release era is tag-gated and
 dormant until the owner cuts a tag: the strict-tag Release lane
 (release.yml), the two-host reproducible chain (reproducible.yml),

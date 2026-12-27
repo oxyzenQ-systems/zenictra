@@ -505,20 +505,31 @@ kernel state grown), closing with the CI compactness law:
    interpreted minutes PER TEST (the 921k-element canvas
    allocations miri pays element by element), and the fail-fast cap
    cancelled a healthy run 39 minutes in with the verdict unknown.
-   Three instruments hold the lane in the ~5-minute band now:
-   `--lib` (the doc-test lane never compiles under the interpreter
-   — docs are prose, not UB surface), the interpreted twins (the
-   paint fixtures shrink 64x under miri, every assertion
-   bubble-local or canvas-relative so the same law reads at either
-   size), and the micro-split (three parallel jobs at the weight
-   seams: the pure core, the scene lane, the paint lane — the
-   runner's `--filter` takes a comma list, a zero-match filter
-   fails loudly as the drift net). Instrument: `miri.yml`'s matrix
-   + `scripts/lib/miri.sh` + the testkit interpreted twins in
-   `src/overlay/scene.rs`; measured locally: the pure core 51
-   tests in 13 s, the scene lane 19 tests in 167 s, the paint lane
-   11 tests in 52 s, all inside a 10-minute runaway cap against a
-   ~4-minute expected shape. The same law's first supermassive
+   Three instruments hold the lane inside its budget now: `--bins`
+   (the doc-test lane never compiles under the interpreter — docs
+   are prose, not UB surface), the interpreted twins (the paint
+   fixtures shrink 64x under miri, every assertion bubble-local or
+   canvas-relative so the same law reads at either size), and the
+   micro-split (parallel legs at the weight seams — the runner's
+   `--filter` takes a comma list, a zero-match filter fails loudly
+   as the drift net). Instrument: `miri.yml`'s matrix +
+   `scripts/lib/miri.sh` + the testkit interpreted twins in
+   `src/overlay/scene.rs`; measured locally at the law's birth: the
+   pure core 51 tests in 13 s, the scene lane 19 tests in 167 s,
+   the paint lane 11 tests in 52 s. The estate grew (the scene
+   family alone reached ten seats) and the loaded fleet outgrew the
+   shape: night-decaf-1 (2026-12-27) re-cut the split into EIGHT
+   legs pre-cut in the runner's own leg table (MIRI_LEGS — the
+   workflow's matrix is GENERATED from it by a setup job, so a
+   contributor's `--leg <slug>` and CI's parallel legs cannot
+   drift), added the coverage net (a leg reaching no audited family,
+   an audited family no leg reaches, or a leg carrying no families
+   turns the setup job red before any toolchain download — its
+   first catch: overlay::font::field_tests rode CI's pure-core leg
+   while the audited list had never heard of it), and re-based the
+   cap onto the owner's eight-minute law: no miri leg RUNS longer
+   than eight minutes, calm or loaded; the runaway cap is twelve
+   (the law plus the design's own four-minute margin). The same law's first supermassive
    catch (2026-12-22, the compactness round's continuation): the
    knee table's "7.0" line carried TWO seats — the chaos lane's
    bare-metal runner host and the e2e head guest — whose floors

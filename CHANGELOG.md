@@ -2794,6 +2794,60 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-decaf-1 (2026-12-27) — the eight-minute miri law, the generated matrix, the coverage net by construction
+
+The owner's law: no miri run may cost more than eight minutes -
+local or CI, calm or loaded fleet - because a wall that kills
+healthy work is a tax, not a budget. The measured shapes that
+forced it: the scene leg (one job over ten seats by then) read
+7m16s calm / 10m15s loaded BEFORE seats seven through nine existed;
+the paint deep estate died at the 16- and 24-minute walls twenty
+consecutive times; the "instant" pure core finished green at
+1241 s under fleet contention.
+
+- **The leg table.** The audited scope is pre-cut into EIGHT legs
+  (`MIRI_LEGS` in `scripts/lib/miri.sh`), each <= four seats: the
+  verb core and the tables split, the scene family's ten seats ride
+  three legs (1-3 / 4-6 / 7-9), the paint family rides early / mid /
+  deep with the deep estate ALONE (the birth walk, the previews, the
+  bench - the shape the walls kept killing).
+- **The generated matrix.** The workflow's `strategy.matrix` is no
+  longer hand-written: a setup job runs `build.sh miri --legs-json`
+  and `fromJSON` feeds the miri job - the table is the SINGLE source
+  of truth, a contributor's `--leg <slug>` and CI's parallel jobs
+  cannot drift, and adding a family means editing one file. New
+  surfaces: `miri --legs` (the table), `miri --legs-json` (the
+  matrix), `miri --leg <slug>` (one leg locally, the filtered
+  partial-run law intact).
+- **The coverage net, by construction.** The emitter turns the
+  setup job red before any toolchain download when a leg carries no
+  families, a leg's token reaches no audited family, or an audited
+  family is reached by no leg. Its first catch was REAL:
+  overlay::font::field_tests rode CI's pure-core leg while
+  MIRI_AUDIT_MODULES had never heard of it - audited in the
+  workflow, absent from the local default run and the stamp, exactly
+  the lockstep gap the comment-only law kept asking to be remembered.
+- **The runaway cap re-based.** 24 -> 12 minutes: the law's own
+  eight plus the design's original four-minute runaway margin,
+  measured against the LAW, not the fleet's weather. A healthy leg
+  never nears it; a burden test that slipped the admission law dies
+  inside it at half the waste.
+- The two-layer drift net is named honestly: the static net owns
+  grammar and list lockstep (and refuses to duplicate the Rust seat
+  inventory); a seat renamed INSIDE the family grammar
+  (tests_9 -> tests_99) passes the net by design and dies loudly at
+  the harness's own zero-match law.
+
+Verified without a toolchain (the round's sandbox carries no Rust):
+18 checks green - bash -n, the JSON round-trip (8 legs, one line,
+fromJSON shape), the grammar truth table (the load-bearing
+exact-seat guard holds), three red drift scenarios, and the
+workflow's parse and wiring. NOT verified here, stated: a real
+interpreted run and fresh fleet timings (the leg weights carry the
+estate's own recorded measurements), and the CI verdict itself - the
+owner's push lights the lane. The full record:
+[docs/audit-night-decaf-1.md](docs/audit-night-decaf-1.md).
+
 ### night-caffeine-2 (2026-12-27) — the krypton coverage, the crystal-cut cell, the retired header, the dynamic footer, the rule margins
 
 The owner rated night-cybercryo-22 7/10 and asked for the peak. The
