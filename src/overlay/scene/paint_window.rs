@@ -543,12 +543,16 @@ pub(crate) fn paint_window_backdrop(
     variant: WindowBackdrop,
     alpha: f64,
 ) {
-    let (sx, sy, sx2, sy2) = stage;
-    let sw = sx2 - sx;
-    let sh = sy2 - sy;
+    let (sx, sy, sw, sh) = stage;
+    let sx2 = sx + sw;
+    let sy2 = sy + sh;
     let cx = f64::from(sw) / 2.0;
     let cy = f64::from(sh) / 2.0;
-    let glow_radius = f64::from(sw.max(sh)) * 0.62;
+    // The vault's own reach: 55% of the stage's long side — the
+    // glow covers the full height yet the stage's corners stay
+    // byte-black (the corners sit past the radius, the ease dies
+    // before them): a breath inside a black vault, not a wash.
+    let glow_radius = f64::from(sw.max(sh)) * 0.55;
     let in_exclusion = |px: i32, py: i32| -> bool {
         exclusions
             .iter()

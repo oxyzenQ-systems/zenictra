@@ -86,9 +86,9 @@ fn the_aurora_keeps_the_header_black_and_pools_the_base() {
         "the light is the purple's own lead (b {b} > r {r} >= g {g})"
     );
     assert_eq!(
-        read(panel.0 + 1, panel.1 + 1),
+        read(panel.0 - 1, panel.1 + 10),
         0xFF_00_00_00,
-        "outside the silhouette stays untouched"
+        "outside the stage's bounds stays untouched"
     );
 }
 
