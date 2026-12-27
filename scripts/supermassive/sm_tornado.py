@@ -16,15 +16,17 @@ were never judged on the wire.
 
 The drill, one player, one window:
 
-  1. A REAL held finger: KEY_LEFT down with no release (the
-     default layout plants bubbles for the four arrows only — the
-     a..z alphabet stays free for the owner's binds) — the touch
-     lane presses the left bubble's finger (BTN_TOUCH 1 on the
-     virtual touchscreen's own wire, EVIOCGKEY on the node's fd)
-     AND the bubble's injected arrow is down on the pointer's own
-     wire — the exact desktop-drag state the resync exists to
-     lift. The witness that what follows is lifted was genuinely
-     held.
+  1. A REAL held finger AND a REAL held arrow: KEY_LEFT down
+     (the left bubble — the click inject, the default) presses the
+     finger (BTN_TOUCH 1 on the virtual touchscreen's own wire,
+     EVIOCGKEY on the node's fd), and KEY_Z down (the z bubble
+     carries inject = "left") holds a real arrow on the pointer's
+     own wire — the exact desktop-drag state the resync exists to
+     lift. The witnesses that what follows is lifted was genuinely
+     held. (The coordinates sit inside the seat's 1280x720 output —
+     the first live round's 1920x1200-scaled positions put a
+     bubble's center past the seat's edge, and the player named the
+     refusal.)
   2. The stall: the player's OWN pid (read from the control map's
      PLAYER_PID slot — the product's contract, the same lane `off`
      rides) takes SIGSTOP; the held finger stays on the wire
@@ -133,17 +135,32 @@ _RESYNC_WORDS = "anti-tornado resync"
 # default_config — the movement square), runs its window, and
 # restores the engine's contract layout after — both directions,
 # the same law the latency battery rides.
+# The drill's layout: the four arrow bubbles (the click inject, the
+# default — a held arrow key holds a real finger) and one letter
+# bubble carrying an arrow INJECT (the 'z' bubble injects LEFT — the
+# desktop-drag state on the pointer). The coordinates sit well inside
+# the headless seat's 1280x720 output: the first live round's default
+# positions (scaled for 1920x1200) put a bubble's center at y=744,
+# past the seat's own 719 edge — the player named it ("a bubble sits
+# beyond the session's output size") and the touch never pressed.
 _DRILL_CONFIG = (
     "[global]\n"
     "opacity = 0.9\n"
     'gradient_start = "#a855f7"\n'
     'gradient_end = "#808080"\n'
     "size_px = 48\n\n"
-    '[[bubbles]]\nkey = "up"\nx = 120\ny = 560\n\n'
-    '[[bubbles]]\nkey = "left"\nx = 120\ny = 720\n\n'
-    '[[bubbles]]\nkey = "down"\nx = 230\ny = 720\n\n'
-    '[[bubbles]]\nkey = "right"\nx = 230\ny = 560\n\n'
+    '[[bubbles]]\nkey = "up"\nx = 400\ny = 250\n\n'
+    '[[bubbles]]\nkey = "left"\nx = 300\ny = 350\n\n'
+    '[[bubbles]]\nkey = "down"\nx = 400\ny = 450\n\n'
+    '[[bubbles]]\nkey = "right"\nx = 500\ny = 350\n\n'
+    '[[bubbles]]\nkey = "z"\nx = 600\ny = 350\ninject = "left"\n\n'
 )
+
+# The held keys: KEY_LEFT holds the left bubble's FINGER (the click
+# inject), and KEY_Z holds the z bubble's injected ARROW on the
+# pointer (the drag state the resync must lift). Both stay down with
+# no release until the resync.
+_HOLD_LETTER = 44  # KEY_Z — the arrow-inject bubble's key
 
 
 def _plant_config(led: Ledger, seat_env: list[str]) -> bool:
@@ -376,9 +393,10 @@ def _drill_window(led: Ledger, binary: str, seat_env: list[str],
             led.info("the drill player's own words, observed",
                     (reader.snapshot() or "(none)")[-400:])
 
-            # ── 1. The held finger ──────────────────────────────
+            # ── 1. The held finger and the held arrow ──────────
             codes = _letter_codes()
-            injector.press(_ARROW_LEFT)  # the keydown with no release
+            injector.press(_ARROW_LEFT)  # the keydowns with no release:
+            injector.press(_HOLD_LETTER)  # the finger AND the arrow
             time.sleep(0.5)  # the aim settle's own gap before the arrow write
             touch_node = _find_node("zenictra-virtual-touchscreen", timeout=10)
             if touch_node is None:
