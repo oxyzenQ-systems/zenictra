@@ -42,18 +42,33 @@
 //!
 //! ```text
 //! v1 <timestamp> <commit> <tap-b3> <sig-state> <chain-step> <prev-b3> <record-b3>
+//! v2 <timestamp> <commit> <tap-b3> <sig-state> <chain-step> <seal> <prev-b3> <record-b3>
 //! ```
 //!
-//! `v1` is the grammar version; the timestamp is the runtime UTC
+//! `v1` is the grammar the log shipped with (night-netrunner-Z1);
+//! `v2` is the grammar every attach writes since night-frontier-Z13,
+//! the same six fields plus the ADMISSION SEAL — the kernel's own
+//! verdict over the object it just admitted (the program tag the
+//! kernel computes over the admitted image, the processed
+//! instruction count, and the two image lengths), or `none` when
+//! the seat could not answer (an honest gap, never a blocked
+//! attach). The verifier replays BOTH grammars: a v1 line is
+//! recomputed with the v1 payload (byte-exact, the hosts that
+//! predate the seal keep their history whole), a v2 line with its
+//! own; the chain links across the grammar change by digest, so one
+//! log carries both eras without a seam.
+//!
+//! `v1`/`v2` is the grammar token; the timestamp is the runtime UTC
 //! clock's ISO shape (`2026-10-11T07:41:44.284Z`, the zero-time-
 //! crates lane in info::clock); `tap-b3` is the digest the anchor
 //! gate verified over the bytes that actually loaded; `sig-state`
 //! is the build's commit-signature stamp verbatim (evidence rides
 //! the log); `chain-step` is the attach chain step that won;
-//! `prev-b3` is the previous record's digest (64 zero hex for the
-//! genesis line); `record-b3` is the BLAKE3 over the domain tag and
-//! the record's own fields plus `prev-b3`. No field ever contains a
-//! space, so `split_whitespace` is the whole parser.
+//! `seal` is `tag:verified:xlated:jited` in hex and decimal, or
+//! `none`; `prev-b3` is the previous record's digest (64 zero hex
+//! for the genesis line); `record-b3` is the BLAKE3 over the domain
+//! tag and the record's own fields plus `prev-b3`. No field ever
+//! contains a space, so `split_whitespace` is the whole parser.
 
 use std::io::Write;
 use std::path::Path;
@@ -75,6 +90,69 @@ const DOMAIN: &str = "zenictra/attest-log/v1";
 /// of one).
 const GENESIS: &str = "0000000000000000000000000000000000000000000000000000000000000000";
 
+/// The admission seal (night-frontier-Z13): the kernel's own verdict
+/// over the object it just admitted — read through aya's typed
+/// ProgramInfo the moment the program loads, sealed into the
+/// transparency record, and pinned per kernel line by the drift
+/// battery. The honest limits, stated plainly:
+///
+/// - `tag` is the kernel's own digest over the admitted instruction
+///   stream (bpf_prog_info's tag, the same value the pin's fdinfo
+///   publishes as `prog_tags`); it is a fingerprint, not the
+///   verifier's prose — aya's typed surface keeps the successful
+///   verifier log internal, so the admitted image's own hash is the
+///   seal an honest implementation can carry.
+/// - `verified_insns` is the processed-instruction count (v5.16's
+///   field); `xlated_len`/`jited_len` are the translated and JIT
+///   image sizes in bytes (0 on an interpreted seat).
+/// - The per-load values that are history, not verdict (the program
+///   id, the load time), stay out of the record on purpose: the
+///   record carries what a kernel line ANSWERS, not which instance
+///   answered it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct AdmissionSeal {
+    /// bpf_prog_info's tag — the kernel's own digest over the
+    /// admitted instruction stream, load-stable on a kernel line.
+    pub tag: u64,
+    /// The processed instruction count the verifier walked.
+    pub verified_insns: u32,
+    /// The translated (xlated) image's size in bytes.
+    pub xlated_len: u32,
+    /// The JIT image's size in bytes (0 on an interpreted seat).
+    pub jited_len: u32,
+}
+
+impl AdmissionSeal {
+    /// The wire token: `tag:verified:xlated:jited` — the tag in 16
+    /// hex digits (the kernel's own byte order, big-endian, the way
+    /// fdinfo prints it), the three counts in decimal. No spaces.
+    fn token(self) -> String {
+        format!(
+            "{:016x}:{}:{}:{}",
+            self.tag, self.verified_insns, self.xlated_len, self.jited_len
+        )
+    }
+
+    /// The token's exact inverse (the verifier's recompute source):
+    /// None on any malformed shape — the caller names the line.
+    fn parse(token: &str) -> Option<Self> {
+        let mut parts = token.split(':');
+        let tag = u64::from_str_radix(parts.next()?, 16).ok()?;
+        let verified_insns = parts.next()?.parse::<u32>().ok()?;
+        let xlated_len = parts.next()?.parse::<u32>().ok()?;
+        let jited_len = parts.next()?.parse::<u32>().ok()?;
+        if parts.next().is_some() {
+            return None;
+        }
+        Some(Self {
+            tag,
+            verified_insns,
+            xlated_len,
+            jited_len,
+        })
+    }
+}
+
 /// One attestation record's fields (the line's first six fields; the
 /// chain fields are derived by the writer).
 pub(crate) struct AttestRecord {
@@ -91,12 +169,18 @@ pub(crate) struct AttestRecord {
     pub sig_state: String,
     /// The attach chain step that won (the TapKind label).
     pub chain_step: String,
+    /// The admission seal (night-frontier-Z13): the kernel's own
+    /// verdict over the admitted object, or None when the seat
+    /// could not answer (the record then carries `none` — an
+    /// honest gap, never a blocked attach: the log is evidence).
+    pub seal: Option<AdmissionSeal>,
 }
 
-/// The record's digest: BLAKE3 over the domain tag and the record's
-/// own fields plus the previous record's digest — the chain link.
-/// Byte-exact mirror of the verifier's recompute; changing one side
-/// without the other breaks every existing log.
+/// The v1 record's digest (night-netrunner-Z1's payload, byte-exact
+/// and untouched): BLAKE3 over the domain tag and the record's six
+/// own fields plus the previous record's digest. Changing this
+/// function breaks every pre-seal log on every host — it is frozen
+/// exactly as it shipped, the replay's whole point.
 fn record_digest(prev_b3: &str, rec: &AttestRecord) -> String {
     let payload = format!(
         "{DOMAIN} {} {} {} {} {} {prev_b3}",
@@ -105,13 +189,38 @@ fn record_digest(prev_b3: &str, rec: &AttestRecord) -> String {
     blake3::hash(payload.as_bytes()).to_hex().to_string()
 }
 
+/// The v2 record's digest: the same domain tag, the grammar token,
+/// the six fields, the seal token, and the previous digest. The
+/// grammar token in the payload makes a v1 and a v2 payload
+/// disjoint by construction (no v1 payload begins with `v2`).
+fn record_digest_v2(prev_b3: &str, rec: &AttestRecord) -> String {
+    let seal = seal_token(&rec.seal);
+    let payload = format!(
+        "{DOMAIN} v2 {} {} {} {} {} {seal} {prev_b3}",
+        rec.timestamp, rec.commit, rec.tap_b3, rec.sig_state, rec.chain_step
+    );
+    blake3::hash(payload.as_bytes()).to_hex().to_string()
+}
+
+/// The seal's wire token (the writer and the verifier's one
+/// serializer — `none` when the seat could not answer).
+fn seal_token(seal: &Option<AdmissionSeal>) -> String {
+    seal.map(AdmissionSeal::token)
+        .unwrap_or_else(|| "none".to_string())
+}
+
 /// The full log line for one record (the append format AND the
 /// verifier's recomputation source — one serializer, no drift).
 fn record_line(prev_b3: &str, rec: &AttestRecord) -> String {
-    let digest = record_digest(prev_b3, rec);
+    let digest = record_digest_v2(prev_b3, rec);
     format!(
-        "v1 {} {} {} {} {} {prev_b3} {digest}",
-        rec.timestamp, rec.commit, rec.tap_b3, rec.sig_state, rec.chain_step
+        "v2 {} {} {} {} {} {} {prev_b3} {digest}",
+        rec.timestamp,
+        rec.commit,
+        rec.tap_b3,
+        rec.sig_state,
+        rec.chain_step,
+        seal_token(&rec.seal)
     )
 }
 
@@ -145,8 +254,13 @@ fn current_head(path: &Path) -> Option<String> {
     let text = std::fs::read_to_string(path).ok()?;
     let last = text.lines().rev().find(|l| !l.trim().is_empty())?;
     let tokens: Vec<&str> = last.split_whitespace().collect();
-    if tokens.len() == 8 && tokens[0] == "v1" {
-        Some(tokens[7].to_string())
+    let well_shaped = match tokens.first() {
+        Some(&"v1") => tokens.len() == 8,
+        Some(&"v2") => tokens.len() == 9,
+        _ => false,
+    };
+    if well_shaped {
+        tokens.last().map(|t| t.to_string())
     } else {
         None
     }
@@ -197,17 +311,48 @@ pub(crate) fn verify_chain(path: &Path) -> ChainVerdict {
             continue;
         }
         let tokens: Vec<&str> = line.split_whitespace().collect();
-        if tokens.len() != 8 || tokens[0] != "v1" {
-            return broken(records, prev, number, "the line is not a v1 record");
-        }
+        let (seal, prev_at, digest_at) = match tokens.first() {
+            Some(&"v1") if tokens.len() == 8 => (None, &tokens[6], &tokens[7]),
+            Some(&"v2") if tokens.len() == 9 => {
+                // The seal token: `none` when the seat could not
+                // answer, else the exact `tag:verified:xlated:jited`
+                // shape the writer serialized — a malformed token is
+                // a broken line, named by the parse.
+                let seal = if tokens[6] == "none" {
+                    None
+                } else {
+                    match AdmissionSeal::parse(tokens[6]) {
+                        Some(seal) => Some(seal),
+                        None => {
+                            return broken(
+                                records,
+                                prev,
+                                number,
+                                "the record's admission seal does not parse (the token is malformed)",
+                            );
+                        }
+                    }
+                };
+                (seal, &tokens[7], &tokens[8])
+            }
+            _ => {
+                return broken(records, prev, number, "the line is not a v1 or v2 record");
+            }
+        };
         let rec = AttestRecord {
             timestamp: tokens[1].to_string(),
             commit: tokens[2].to_string(),
             tap_b3: tokens[3].to_string(),
             sig_state: tokens[4].to_string(),
             chain_step: tokens[5].to_string(),
+            seal,
         };
-        if tokens[6] != prev {
+        let recomputed = if tokens[0] == "v1" {
+            record_digest(&prev, &rec)
+        } else {
+            record_digest_v2(&prev, &rec)
+        };
+        if *prev_at != prev {
             return broken(
                 records,
                 prev,
@@ -215,8 +360,7 @@ pub(crate) fn verify_chain(path: &Path) -> ChainVerdict {
                 "the record's prev link does not match the chain head",
             );
         }
-        let expected = record_digest(&prev, &rec);
-        if tokens[7] != expected {
+        if *digest_at != recomputed {
             return broken(
                 records,
                 prev,
@@ -224,7 +368,7 @@ pub(crate) fn verify_chain(path: &Path) -> ChainVerdict {
                 "the record's digest does not recompute (a field was edited)",
             );
         }
-        prev = expected;
+        prev = recomputed;
         records += 1;
     }
     ChainVerdict {

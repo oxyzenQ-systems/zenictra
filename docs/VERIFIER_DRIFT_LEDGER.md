@@ -52,6 +52,29 @@ processes five more instructions for the same straight-line
 image — the per-line verifier difference the table exists to
 name.
 
+## The admission-image seal (night-frontier-Z13)
+
+The same battery seals the admission IMAGE, not just its cost:
+the kernel's own program tag over the admitted instruction stream
+(`bpf_prog_info`'s tag, read live off the pin's fdinfo as
+`prog_tags`), sealed into the attach record (the transparency
+log's v2 grammar — src/ebpf/attest/log.rs) and pinned here per
+kernel line. A tag admits no band — any difference IS the drift:
+the verifier's rewrite of the same object moving on the same
+line. The table is CALIBRATION-OPEN by law: it starts empty,
+every line lands the forcing row's red on its first run (the Z5
+law — a new line cannot land silently), and each pin is baked
+from that line's own measured reading with its provenance below.
+
+| Line | Tag | Provenance |
+| --- | --- | --- |
+
+The first green runs' readings are the pins. The record-vs-pin
+agreement row and the chain's live replay (the product's own
+`sig` verifier) ride the same step; a record that disagrees
+with the live pin names itself — the kernel is the truth, the
+log is the evidence.
+
 ## The upstream history (the quoted API results)
 
 Built by the dev tool (scripts/dev/build_drift_ledger.py), which

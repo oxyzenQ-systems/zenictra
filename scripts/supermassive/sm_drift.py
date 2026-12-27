@@ -40,6 +40,27 @@ refuse the attach before any pin exists); the guest legs and
 the runner do, each with its own table row. The published detail
 carries the reading, the table's band, and the kernel's own
 uname, so the ledger between pushes is a one-line diff.
+
+night-frontier-Z13 deepens the same lane with the ADMISSION-IMAGE
+SEAL: the program tag the kernel computes over the admitted
+instruction stream (bpf_prog_info's tag, the pin's own fdinfo
+`prog_tags`), sealed into the transparency record at attach
+(src/ebpf/attest/log.rs's v2 grammar) and pinned here per kernel
+line. Three rows ride it:
+
+  - The live tag reads off the pin (the kernel's own digest over
+    the admitted image, not a claim about it).
+  - The attestation record carries the SAME tag (the log and the
+    kernel agree; the kernel is the truth, the log is evidence — a
+    record that disagrees with the live pin names itself).
+  - The tag holds its pin on this line (exact by nature: a hash
+    admits no band, so any difference IS the drift — the verifier's
+    rewrite of the image moving under the same object). An
+    unpinned line is the forcing row's red, publishing its reading.
+
+The table is CALIBRATION-OPEN by law: it starts empty, every line
+lands the forcing row on the first run, and the pins are baked
+from those readings with their provenance here — never guessed.
 """
 
 from __future__ import annotations
@@ -114,6 +135,20 @@ _DRIFT_TABLE: dict[str, int] = {
 # The band half-width around each pin (see the table's comment).
 _DRIFT_BAND = 4
 
+# The admission-image seal's pin table (night-frontier-Z13),
+# uname-keyed by kernel line: the program tag the kernel computes
+# over the admitted instruction stream of THIS image on that line.
+# A tag admits no band — any difference is the drift — so the pin
+# is the exact 16-hex reading. CALIBRATION-OPEN: the table starts
+# empty, each line lands the forcing row's red on its first run,
+# and the pin is baked from that reading with its provenance in the
+# comment (the Z4 calibration law, the same discipline the
+# verified_insns table above rides).
+_SEAL_TABLE: dict[str, str] = {}
+
+# The attestation log's path (src/ebpf/attest/log.rs's own).
+_ATTEST_LOG = "/var/lib/zenictra/attestation.log"
+
 # The floor's minimum: kernels below 5.6 carry no verified_insns
 # field at all (v5.16's aba64c7da983); the refusal legs name that
 # themselves. A pinned-table kernel whose fdinfo lacks the field
@@ -182,7 +217,172 @@ def _major_minor(release: str) -> str | None:
     return line
 
 
-def battery(led: Ledger) -> None:
+def _read_prog_tag() -> tuple[str | None, str]:
+    """The live program's own tag through the same lane the cost
+    row rides: BPF_OBJ_GET the pin, read `prog_tags` from the fd's
+    own fdinfo (the kernel's digest over the admitted instruction
+    stream, printed as 16 hex), close the fd. Returns (tag, "") or
+    (None, the named reason)."""
+    fd, why = _bpf_obj_get(_PROG_PIN)
+    if fd < 0:
+        return None, f"{why} — the pin's own fd never opened"
+    try:
+        try:
+            with open(f"/proc/self/fdinfo/{fd}", encoding="utf-8") as fh:
+                text = fh.read()
+        except OSError as exc:
+            return None, f"/proc/self/fdinfo/{fd} does not read: {exc}"
+        facts: dict[str, str] = {}
+        for line in text.splitlines():
+            key, sep, value = line.partition(":")
+            if sep:
+                facts[key.strip()] = value.strip()
+        tag = facts.get("prog_tags")
+        if tag is None:
+            return None, (
+                "the fdinfo carries no prog_tags — a kernel older than "
+                "the field's own commit, or an unexpected shape"
+            )
+        return tag, ""
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+
+
+def _last_attest_seal(path: str = _ATTEST_LOG) -> tuple[str | None, str]:
+    """The attestation log's last record's seal tag, or (None, the
+    named reason). The record is the attach lane's own sealed
+    verdict (src/ebpf/attest/log.rs's v2 grammar); root reads the
+    0644 file the attach wrote."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError as exc:
+        return None, f"{path} does not read: {exc}"
+    last = next((l for l in reversed(text.splitlines()) if l.strip()), None)
+    if last is None:
+        return None, "the attestation log is empty — attach has not run on this host"
+    tokens = last.split()
+    if tokens[0] == "v1":
+        return None, (
+            "the last record is a v1 line (the pre-seal grammar) — the seal "
+            "landed with night-frontier-Z13 and this record predates it"
+        )
+    if tokens[0] != "v2" or len(tokens) != 9:
+        return None, (
+            f"the last attestation line is not a well-shaped v2 record: "
+            f"{last[:120]!r}"
+        )
+    if tokens[6] == "none":
+        return None, (
+            "the last attestation record carries 'none' for its seal — the "
+            "seat did not answer the admission query at attach"
+        )
+    return tokens[6].split(":", 1)[0], ""
+
+
+def _judge_agreement(record_tag: str | None, live_tag: str,
+                     why: str = "") -> tuple[bool, str]:
+    """The record-vs-kernel agreement verdict: (ok, detail). Pure
+    over the two readings so the dry-run plants every shape."""
+    if record_tag is None:
+        return False, why
+    if record_tag != live_tag:
+        return False, (
+            f"the record's seal reads {record_tag} against the live pin's "
+            f"{live_tag} — the log and the kernel disagree; the kernel is "
+            "the truth, the log is the evidence"
+        )
+    return True, (
+        f"the last attach's record sealed {record_tag}; the live pin answers "
+        "the same — the sealed verdict and the running object agree"
+    )
+
+
+def _judge_tag_pin(pin: str | None, tag: str, line: str, release: str) -> tuple[bool, str]:
+    """The per-line seal table's verdict: (ok, detail). An unpinned
+    line is the forcing row (the reading published for the bake);
+    a moved tag is the drift; the exact match is the only green."""
+    if pin is None:
+        return False, (
+            f"kernel {release} (line {line}) is NOT in the seal table "
+            f"— the reading today is {tag}; pin it from a measured "
+            "green run with its provenance in the comment, so an "
+            "LTS's verifier change is named in the ledger before a "
+            "user meets it"
+        )
+    if pin != tag:
+        return False, (
+            f"kernel {release} (line {line}): the tag reads {tag} "
+            f"against the pin {pin} — the admitted image MOVED on the "
+            "same line (a verifier rewrite, a JIT change, a BTF "
+            "difference); the drift is named here the push it moved"
+        )
+    return True, (
+        f"kernel {release} (line {line}): the admitted image's tag "
+        f"reads {tag}, the pin's exact value — the verifier's "
+        "verdict over this image is unchanged on this line"
+    )
+
+
+def _attest_chain_verdict(binary: str, user: str) -> tuple[str | None, str]:
+    """The transparency chain's replay verdict through the product's
+    OWN verifier (the sig verb, run unprivileged against the 0644
+    log): (the report's attest-log line, "") or (None, the named
+    reason). The chain is proven live by the code that ships it."""
+    rc, out = run(["sudo", "-n", "-u", user, binary, "sig"], timeout=30)
+    line = next((l for l in out.splitlines() if "attest-log" in l), None)
+    if line is None:
+        return None, (
+            f"the sig report carries no attest-log line (rc={rc}): {out[-160:]}"
+        )
+    return line.strip(), ""
+
+
+def _seal_rows(led: Ledger, binary: str, user: str, release: str, line: str) -> None:
+    """The admission-image seal's rows (night-frontier-Z13): the live
+    tag off the pin, the attestation record's copy of it, the chain's
+    live replay, and the per-line pin."""
+    with Step(led, "the admission-image seal (night-frontier-Z13)"):
+        tag, why = _read_prog_tag()
+        if tag is None:
+            led.fail_row("the live program's tag reads", why)
+            return
+        led.pass_row(
+            "the live program's tag reads",
+            f"prog_tags {tag} on {release} — the kernel's own digest over "
+            "the admitted image, read live off the pin's fdinfo",
+        )
+
+        record_tag, why = _last_attest_seal()
+        ok, detail = _judge_agreement(record_tag, tag, why)
+        if ok:
+            led.pass_row("the attestation record carries the same seal", detail)
+        else:
+            led.fail_row("the attestation record carries the same seal", detail)
+
+        verdict, why = _attest_chain_verdict(binary, user)
+        if verdict is None:
+            led.fail_row("the attestation chain verifies on this seat", why)
+        elif "chain intact" in verdict:
+            led.pass_row("the attestation chain verifies on this seat", verdict)
+        else:
+            led.fail_row("the attestation chain verifies on this seat", verdict)
+
+        ok, detail = _judge_tag_pin(_SEAL_TABLE.get(line), tag, line, release)
+        if ok:
+            led.pass_row(
+                "the admission-image seal holds its pin on this kernel line", detail
+            )
+        else:
+            led.fail_row(
+                "the admission-image seal holds its pin on this kernel line", detail
+            )
+
+
+def battery(led: Ledger, binary: str, user: str) -> None:
     """The verifier-admission drift table, one row per kernel
     seat. Row 1: the pin table names this kernel and the reading
     rides its band. Row 2 (the forcing row): an unpinned kernel
@@ -220,6 +420,11 @@ def battery(led: Ledger) -> None:
                 "kernel version",
             )
             return
+
+        # The admission-image seal's rows ride the same seat reading,
+        # published BEFORE the cost table's judgment so a new line's
+        # seal reading publishes even on the forcing row's red.
+        _seal_rows(led, binary, user, release, line)
 
         reading, why = _read_admission(led)
         if reading is None:

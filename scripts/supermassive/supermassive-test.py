@@ -439,7 +439,7 @@ def full(binary: str, user: str) -> int:
             # with a tight per-line band, an unpinned kernel line red
             # as its own forcing row, so an LTS bump is named in the
             # ledger before a user meets it.
-            drift_battery(ledger)
+            drift_battery(ledger, binary, user)
             # The syscall economy (night-frontier-Z2, the vault's D):
             # its own player spawn under the stock strace — the exact
             # syscall count per touch lifecycle, typed over the same

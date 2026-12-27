@@ -324,7 +324,7 @@ pub fn attach() -> Result<String, AttachError> {
     // The failure protocol from here on: clean every pin this attempt
     // planted, then return the error. Nothing half-attached.
     match plant(&btf) {
-        Ok(()) => {
+        Ok(seal) => {
             // 7. Hand the pins to the desktop user so the
             //    unprivileged player and CLI can open them afterwards.
             let mut ownership = hand_pins_to_desktop_user();
@@ -347,12 +347,19 @@ pub fn attach() -> Result<String, AttachError> {
             //    an attempt (failures carry the attach error lane).
             //    zenictra's chain step is the single fentry path —
             //    there is no fallback chain to name.
+            if seal.is_none() {
+                crate::output::warning(
+                    "the kernel did not answer the admission query — the attestation \
+                     record carries 'none' for its seal; the attach stands",
+                );
+            }
             let record = crate::ebpf::attest::log::AttestRecord {
                 timestamp: crate::info::clock::iso_utc_millis(),
                 commit: crate::info::build::build_hash().to_string(),
                 tap_b3: crate::ebpf::attest::tap_object_digest_hex(),
                 sig_state: crate::info::build::vcs_commit_sig().to_string(),
                 chain_step: "fentry".to_string(),
+                seal,
             };
             let log_path = std::path::Path::new(crate::ebpf::attest::log::ATTEST_LOG_PATH);
             if let Err(e) = crate::ebpf::attest::log::append(log_path, &record) {
@@ -384,7 +391,7 @@ pub fn attach() -> Result<String, AttachError> {
 /// The plant half (after the pre-flight): load the object, load the
 /// fentry program against the kernel's BTF, pin the link, then
 /// initialize and pin the control plane.
-fn plant(btf: &Btf) -> Result<(), AttachError> {
+fn plant(btf: &Btf) -> Result<Option<crate::ebpf::attest::log::AdmissionSeal>, AttachError> {
     // The alignment preflight (the AlignedElf contract):
     // structurally impossible now, kept so a regression diagnoses in
     // one line.
@@ -415,6 +422,25 @@ fn plant(btf: &Btf) -> Result<(), AttachError> {
         .map_err(|e| AttachError::ProgramLoad {
             detail: e.to_string(),
         })?;
+
+    // The admission seal (night-frontier-Z13): the kernel's own
+    // verdict over the object it just admitted — the program tag the
+    // kernel computes over the admitted image, the processed
+    // instruction count, and the two image lengths. Read through
+    // aya's typed ProgramInfo while the load's fd is live, never
+    // through a second load: the seal answers for THIS object, the
+    // one the pin below keeps. A seat that cannot answer is `none`
+    // in the record — the log is evidence, not a gate, and no
+    // query failure may block a legitimate attach.
+    let seal = prog
+        .info()
+        .ok()
+        .map(|info| crate::ebpf::attest::log::AdmissionSeal {
+            tag: info.tag(),
+            verified_insns: info.verified_instruction_count().unwrap_or(0),
+            xlated_len: info.size_translated().unwrap_or(0),
+            jited_len: info.size_jitted(),
+        });
 
     use std::os::fd::{AsFd as _, AsRawFd as _};
     let prog_fd = prog
@@ -486,73 +512,7 @@ fn plant(btf: &Btf) -> Result<(), AttachError> {
             path: format!("{} ({e})", pin::PIN_MAP_DROPPED),
         })?;
 
-    Ok(())
-}
-
-/// True when the effective user is root.
-pub fn current_user_is_root() -> bool {
-    nix::unistd::geteuid().is_root()
-}
-
-/// The running kernel release (/proc/sys/kernel/osrelease), None when
-/// unreadable — the verdict lane names that honestly.
-pub fn kernel_release() -> Option<String> {
-    std::fs::read_to_string("/proc/sys/kernel/osrelease")
-        .ok()
-        .map(|s| s.trim().to_string())
-}
-
-/// The 6.6 floor verdict (the night-independent-3 law): `Some(classified
-/// refusal)` when the kernel is too old or the release is unreadable,
-/// `None` when the floor holds. Each version component reads by its
-/// leading digits, so a git-built rc release ("6.13-rc5" — the two-part
-/// shape the merge window builds) gets the verdict of its line instead
-/// of a bogus below-floor refusal; a digit-free component still refuses,
-/// the safe direction.
-/// The 6.6 floor verdict (the night-independent-3 law): `Some(classified
-/// refusal)` when the kernel is too old or the release is unreadable,
-/// `None` when the floor holds. The pure parse lane lives in
-/// [`crate::ebpf::floor`] (std-only, the verifier lane's own module);
-/// this wrapper translates its verdicts into the attach refusal
-/// vocabulary the attach chain speaks.
-pub fn kernel_floor_verdict(release: Option<&str>) -> Option<AttachError> {
-    crate::ebpf::floor::kernel_floor_verdict(release).map(|verdict| match verdict {
-        crate::ebpf::floor::FloorVerdict::TooOld { release } => AttachError::KernelTooOld {
-            release: release.to_string(),
-        },
-        crate::ebpf::floor::FloorVerdict::Unverifiable { detail } => AttachError::Unknown {
-            detail: detail.to_string(),
-        },
-    })
-}
-
-/// True when kernel lockdown is active in a mode that blocks BPF
-/// program load (integrity or confidentiality). An unreadable lockdown
-/// file reads as NOT active — the honest answer for a kernel built
-/// without CONFIG_SECURITY_LOCKDOWN_LSM, where lockdown cannot block
-/// anything.
-pub fn lockdown_blocks_bpf() -> bool {
-    let Ok(content) = std::fs::read_to_string("/sys/kernel/security/lockdown") else {
-        return false;
-    };
-    let content = content.trim();
-    // The file renders as "[none] integrity confidentiality" — the
-    // bracketed value is the active mode.
-    let active = content
-        .split(['[', ']'])
-        .find(|s| !s.is_empty() && content.contains(&format!("[{s}]")))
-        .unwrap_or("none");
-    !(active == "none" || active.is_empty())
-}
-
-/// True when /sys/fs/bpf is a mounted bpffs (the statfs f_type check —
-/// BPF_FS_MAGIC, 0xcafe4a11).
-pub fn bpffs_mounted() -> bool {
-    // SAFETY: a plain statfs(2) over a fixed path into a kernel-owned
-    // struct; nothing outlives the call.
-    let mut buf: libc::statfs = unsafe { std::mem::zeroed() };
-    let rc = unsafe { libc::statfs(c"/sys/fs/bpf".as_ptr(), &mut buf) };
-    rc == 0 && buf.f_type == 0xcafe4a11
+    Ok(seal)
 }
 
 /// Chown the pinned files and the pin directory to the desktop user
@@ -565,6 +525,17 @@ pub fn bpffs_mounted() -> bool {
 /// other-read (a user who knows a path may walk it; nobody gains
 /// listing, and the pins themselves stay 0600).
 ///
+// The probe cluster (night-frontier-Z13, the 600-LOC law): the
+// root, kernel-release, floor, lockdown, and bpffs probes the whole
+// CLI reads through `loader::` live in their own file; the re-export
+// below carries them, so the names are unchanged at every call site.
+#[path = "loader_probes.rs"]
+mod probes;
+
+pub use self::probes::{
+    bpffs_mounted, current_user_is_root, kernel_floor_verdict, kernel_release, lockdown_blocks_bpf,
+};
+
 // The pin-handover cluster (night-cybercryo-3, the 600-LOC split):
 // the desktop-recipient resolution, the chown handover, the bpffs
 // traversal relax and the lane's diagnostic line live in their own

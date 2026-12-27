@@ -4,7 +4,9 @@
 // attest_log_tests.rs — the ebpf/attest/log.rs pins (the Pattern C
 // test tree). The chain is exercised through real files in the
 // system temp dir: append, replay, tamper, truncate — every arm the
-// honest-limits doc names.
+// honest-limits doc names, plus the v2 grammar's seal lane
+// (night-frontier-Z13) and the v1 replay the grammar change must
+// never break.
 
 use super::*;
 use std::path::PathBuf;
@@ -19,10 +21,20 @@ fn temp_log(tag: &str) -> PathBuf {
     ))
 }
 
-/// A sample record with stable fields (the digests in the pinned
-/// expectations below derive from exactly these values — changing
-/// the fixture changes every expectation, on purpose: the chain is
-/// byte-exact or it is nothing).
+/// The fixture seal: a stable tag and the three counts. The digests
+/// in the pinned expectations below derive from exactly these values —
+/// changing the fixture changes every expectation, on purpose: the
+/// chain is byte-exact or it is nothing.
+fn sample_seal() -> AdmissionSeal {
+    AdmissionSeal {
+        tag: 0x0123_4567_89ab_cdef,
+        verified_insns: 114,
+        xlated_len: 912,
+        jited_len: 880,
+    }
+}
+
+/// A sample record with stable fields.
 fn sample_record(commit: &str, tap_b3: &str) -> AttestRecord {
     AttestRecord {
         timestamp: "2026-11-23T16:30:00.000Z".to_string(),
@@ -30,7 +42,19 @@ fn sample_record(commit: &str, tap_b3: &str) -> AttestRecord {
         tap_b3: tap_b3.to_string(),
         sig_state: "verified:42A3798A67CAA831A6B3A9269877FF11433117A3".to_string(),
         chain_step: "fentry:input_event".to_string(),
+        seal: Some(sample_seal()),
     }
+}
+
+/// A literal v1 line over the six fields, digested with the frozen
+/// v1 payload — the pre-seal hosts' shape, written verbatim the way
+/// night-netrunner-Z1 shipped it.
+fn v1_line(prev_b3: &str, rec: &AttestRecord) -> String {
+    let digest = record_digest(prev_b3, rec);
+    format!(
+        "v1 {} {} {} {} {} {prev_b3} {digest}",
+        rec.timestamp, rec.commit, rec.tap_b3, rec.sig_state, rec.chain_step
+    )
 }
 
 #[test]
@@ -70,8 +94,22 @@ fn append_then_replay_answers_one_intact_record() {
     // The head is the record's digest — recomputed independently by
     // the verifier, so the append and the replay agree by construction
     // only when both sides serialize identically.
-    let expected = record_digest(&"0".repeat(64), &sample_record("089badd", &"a".repeat(64)));
+    let expected = record_digest_v2(&"0".repeat(64), &sample_record("089badd", &"a".repeat(64)));
     assert_eq!(verdict.head, expected);
+    // The line itself carries the v2 grammar and the seal token — the
+    // wire shape, read straight off the file.
+    let text = std::fs::read_to_string(&path).expect("the log exists");
+    assert!(text.starts_with("v2 "), "the writer's grammar:\n{text}");
+    let tokens: Vec<&str> = text.split_whitespace().collect();
+    assert_eq!(
+        tokens.len(),
+        9,
+        "six fields + seal + prev + digest:\n{text}"
+    );
+    assert_eq!(
+        tokens[6], "0123456789abcdef:114:912:880",
+        "the seal token is the kernel's verdict:\n{text}"
+    );
     let _ = std::fs::remove_file(&path);
 }
 
@@ -127,6 +165,28 @@ fn an_edited_field_breaks_the_chain_by_line_number() {
     let _ = std::fs::remove_file(&path);
 }
 
+/// The seal is INSIDE the digest: an edited tag is a broken line the
+/// same as an edited commit — the kernel's verdict cannot be swapped
+/// without the chain saying so.
+#[test]
+#[cfg_attr(
+    miri,
+    ignore = "real file I/O in the system temp dir - the native CI lane owns it"
+)]
+fn an_edited_seal_breaks_the_chain_by_line_number() {
+    let path = temp_log("seal-tamper");
+    let _ = std::fs::remove_file(&path);
+    append(&path, &sample_record("089badd", &"a".repeat(64))).expect("append");
+    let text = std::fs::read_to_string(&path).expect("the log exists");
+    let tampered = text.replace("0123456789abcdef", "fedcba9876543210");
+    assert_ne!(tampered, text, "the tamper must change something");
+    std::fs::write(&path, tampered).expect("write the tampered copy");
+    let verdict = verify_chain(&path);
+    assert!(!verdict.intact, "an edited seal must break the chain");
+    assert_eq!(verdict.break_line, Some(1));
+    let _ = std::fs::remove_file(&path);
+}
+
 #[test]
 #[cfg_attr(
     miri,
@@ -139,7 +199,8 @@ fn a_spliced_record_breaks_the_prev_linkage() {
     // The splice: a second line whose prev link is NOT the first
     // record's digest (a record lifted from another host's log).
     let forged = format!(
-        "v1 2026-11-23T17:00:00.000Z deadbee {} unsigned kprobe:input_event {} {}\n",
+        "v2 2026-11-23T17:00:00.000Z deadbee {} unsigned kprobe:input_event \
+         0123456789abcdef:114:912:880 {} {}\n",
         "c".repeat(64),
         "0".repeat(64),
         "d".repeat(64)
@@ -171,15 +232,103 @@ fn a_torn_tail_line_is_named_not_swallowed() {
     // disk leaves behind. The verifier names it by line number — the
     // surviving prefix's facts stay readable.
     let mut text = std::fs::read_to_string(&path).expect("the log exists");
-    text.push_str("v1 2026-11-23T18:00:00.000Z half");
+    text.push_str("v2 2026-11-23T18:00:00.000Z half");
     std::fs::write(&path, text).expect("write the torn log");
     let verdict = verify_chain(&path);
     assert!(!verdict.intact, "a torn line must not verify");
     assert_eq!(verdict.break_line, Some(2));
     assert_eq!(verdict.records, 1, "the surviving prefix still counts");
     assert!(
-        verdict.reason.contains("not a v1 record"),
+        verdict.reason.contains("not a v1 or v2 record"),
         "the reason names the shape:\n{}",
+        verdict.reason
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+/// The v1 grammar replays byte-exact after the seal landed: the hosts
+/// whose logs predate night-frontier-Z13 keep their history whole —
+/// the replay contract the grammar change must never break.
+#[test]
+#[cfg_attr(
+    miri,
+    ignore = "real file I/O in the system temp dir - the native CI lane owns it"
+)]
+fn a_v1_line_replays_byte_exact_after_the_grammar_change() {
+    let path = temp_log("v1-replay");
+    let _ = std::fs::remove_file(&path);
+    let rec = sample_record("089badd", &"a".repeat(64));
+    let line = v1_line(&"0".repeat(64), &rec);
+    std::fs::write(&path, format!("{line}\n")).expect("write the v1 log");
+    let verdict = verify_chain(&path);
+    assert!(verdict.intact, "{}", verdict.reason);
+    assert_eq!(verdict.records, 1);
+    assert_eq!(
+        verdict.head,
+        record_digest(&"0".repeat(64), &rec),
+        "the v1 head recomputes with the frozen v1 payload"
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+/// One log carries both eras: a v2 record and a v1 record chain onto
+/// each other by digest, the seam invisible to the replay.
+#[test]
+#[cfg_attr(
+    miri,
+    ignore = "real file I/O in the system temp dir - the native CI lane owns it"
+)]
+fn a_mixed_chain_links_the_grammar_change() {
+    let path = temp_log("mixed");
+    let _ = std::fs::remove_file(&path);
+    append(&path, &sample_record("089badd", &"a".repeat(64))).expect("the v2 append");
+    let head = verify_chain(&path).head;
+    let old = sample_record("81f24b6", &"b".repeat(64));
+    let old_line = v1_line(&head, &old);
+    let mut text = std::fs::read_to_string(&path).expect("the log exists");
+    text.push_str(&old_line);
+    text.push('\n');
+    std::fs::write(&path, text).expect("append the v1 line");
+    let verdict = verify_chain(&path);
+    assert!(verdict.intact, "{}", verdict.reason);
+    assert_eq!(verdict.records, 2);
+    assert_eq!(
+        verdict.head,
+        record_digest(&head, &old),
+        "the mixed head is the v1 line's digest"
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+/// A malformed seal token is a named break, never a silent pass: the
+/// verifier refuses to guess what a corrupt verdict said.
+#[test]
+#[cfg_attr(
+    miri,
+    ignore = "real file I/O in the system temp dir - the native CI lane owns it"
+)]
+fn a_malformed_seal_token_is_a_named_break() {
+    let path = temp_log("seal-malformed");
+    let _ = std::fs::remove_file(&path);
+    let mut rec = sample_record("089badd", &"a".repeat(64));
+    rec.seal = Some(AdmissionSeal {
+        tag: 0,
+        verified_insns: 0,
+        xlated_len: 0,
+        jited_len: 0,
+    });
+    append(&path, &rec).expect("append");
+    let mut text = std::fs::read_to_string(&path).expect("the log exists");
+    let token = "0000000000000000:0:0:0";
+    assert!(text.contains(token), "the zero seal token is on the wire");
+    text = text.replace(token, "bogus-token");
+    std::fs::write(&path, text).expect("write the malformed seal");
+    let verdict = verify_chain(&path);
+    assert!(!verdict.intact, "a malformed seal must break the chain");
+    assert_eq!(verdict.break_line, Some(1));
+    assert!(
+        verdict.reason.contains("admission seal does not parse"),
+        "the reason names the parse:\n{}",
         verdict.reason
     );
     let _ = std::fs::remove_file(&path);
@@ -200,4 +349,47 @@ fn the_digest_folds_the_previous_head() {
             .bytes()
             .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
     );
+}
+
+/// The v2 digest folds the seal: two records differing ONLY in the
+/// kernel's verdict answer different digests — the chain binds the
+/// seal exactly as it binds the commit.
+#[test]
+fn the_v2_digest_folds_the_seal() {
+    let mut sealed = sample_record("089badd", &"a".repeat(64));
+    let unsealed = AttestRecord {
+        seal: None,
+        ..sample_record("089badd", &"a".repeat(64))
+    };
+    sealed.seal = Some(sample_seal());
+    let a = record_digest_v2(&"0".repeat(64), &sealed);
+    let b = record_digest_v2(&"0".repeat(64), &unsealed);
+    assert_ne!(a, b, "the seal must change the v2 digest");
+    // And the two grammars never collide: the same fields answer
+    // different digests under the two payloads.
+    let v1 = record_digest(&"0".repeat(64), &sealed);
+    assert_ne!(a, v1, "the grammar token keeps the payloads disjoint");
+}
+
+/// The seal's token round-trips exactly and refuses malformed shapes
+/// (the writer and the verifier's one serializer, pinned both ways).
+#[test]
+fn the_seal_token_round_trips_and_refuses_malformed_shapes() {
+    let seal = sample_seal();
+    let token = AdmissionSeal::token(seal);
+    assert_eq!(token, "0123456789abcdef:114:912:880");
+    assert_eq!(AdmissionSeal::parse(&token), Some(seal));
+    for malformed in [
+        "0123456789abcdef:114:912",       // a field short
+        "0123456789abcdef:114:912:880:9", // a field long
+        "0123456789abcdeg:114:912:880",   // a non-hex tag digit
+        "0123456789abcdef:x:912:880",     // a non-decimal count
+        "",                               // empty
+    ] {
+        assert_eq!(
+            AdmissionSeal::parse(malformed),
+            None,
+            "the malformed token {malformed:?} must not parse"
+        );
+    }
 }

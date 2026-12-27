@@ -24,6 +24,53 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z13 (2026-12-28) — the admission seal: the kernel's own verdict, sealed per attach
+
+The verifier's own verdict over the admitted object, sealed — the
+transparency log's depth move. The estate pinned the admission
+COST (night-frontier-Z2, the processed instruction count) but
+never sealed the admission IMAGE: nothing bound what the kernel
+actually admitted to what the log said ran. aya's typed surface
+keeps the successful verifier log internal (`retry_with_verifier_logs`
+drops the String on the Ok path — read in the pinned aya 0.16
+source), so the honest seal is not the verifier's prose but the
+kernel's own digest: `bpf_prog_info`'s program tag, the digest the
+kernel computes over the admitted instruction stream, load-stable
+on a kernel line. Landed as the transparency log's v2 grammar:
+
+1. **The seal in the record** — the loader reads the live
+   `ProgramInfo` the moment the program loads (the tag, the
+   processed-instruction count, the translated and JIT image
+   lengths) and seals them into the attach record: `v2 <timestamp>
+   <commit> <tap-b3> <sig-state> <chain-step> <seal> <prev-b3>
+   <record-b3>`, the seal `tag:verified:xlated:jited` or `none` (an
+   honest gap when the seat could not answer — the log is
+   evidence, not a gate; no query failure may block an attach).
+   The v1 grammar replays byte-exact (the pre-seal hosts keep
+   their history whole; one chain carries both eras by digest, the
+   seam invisible to the replay).
+2. **The drift battery's seal rows** — the live tag read off the
+   pin's own fdinfo (`prog_tags`, the same value the kernel
+   printed), the attestation record judged against it (the log
+   and the kernel agreeing; the kernel is the truth, the log is
+   the evidence — a record that disagrees with the live pin names
+   itself), the chain replayed live through the product's own
+   `sig` verifier, and the tag pinned per kernel line — exact by
+   nature (a hash admits no band; any difference is the drift:
+   the verifier's rewrite moving under the same object), the
+   table calibration-open until the first green run's readings
+   bake.
+
+Instruments: the attest-log pins
+(`test/ebpf/attest_log_tests.rs` — the v2 round-trip, the v1
+replay, the mixed-era chain, the edited seal, the malformed token)
++ the seal battery's rows (`scripts/supermassive/sm_drift.py`
+`_seal_rows`) + the local dry-run's controls
+(`scripts/dev/dryrun-admission.py` — twelve controls, every
+negative caught) + the living ledger
+([VERIFIER_DRIFT_LEDGER.md](VERIFIER_DRIFT_LEDGER.md)'s seal
+table).
+
 ### night-caffeine-2 (2026-12-27) — the krypton coverage, the crystal-cut cell, the retired header, the dynamic footer, the rule margins
 
 The owner's five asks, landed and pinned. The oQs face renders as

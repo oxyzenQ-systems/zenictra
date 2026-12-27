@@ -2856,6 +2856,30 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z13 (2026-12-28) — the admission seal: the kernel's own verdict, sealed per attach
+
+The transparency log's depth move: the estate pinned the admission
+COST (the processed instruction count) but never sealed the
+admission IMAGE — nothing bound what the kernel actually admitted
+to what the log said ran. aya's typed surface keeps the successful
+verifier log internal, so the honest seal is the kernel's own
+digest over the admitted instruction stream (`bpf_prog_info`'s
+program tag), not the verifier's prose. Landed as the log's v2
+grammar: the loader reads the live `ProgramInfo` the moment the
+program loads (the tag, the processed count, the translated and
+JIT image lengths) and seals them into the attach record; the
+seal is `tag:verified:xlated:jited`, or `none` when the seat could
+not answer (an honest gap — the log is evidence, not a gate). The
+v1 grammar replays byte-exact, one chain carrying both eras by
+digest. The drift battery pins the tag per kernel line (a hash
+admits no band), judges the record against the live pin (the
+kernel is the truth), and replays the chain through the product's
+own `sig` verifier. Instruments: the attest-log pins (the v2
+round-trip, the v1 replay, the mixed-era chain, the edited seal,
+the malformed token) + the seal battery's rows + the local
+dry-run's twelve controls + the calibration-open seal table in
+the verifier drift ledger.
+
 ### night-cafe, round two + night-depth-cleanup (2026-12-27) — the remainders closed: one engine name, the reference's README shape, the ignore gaps
 
 The first night-cafe (2026-12-25) carried the reference's UX
