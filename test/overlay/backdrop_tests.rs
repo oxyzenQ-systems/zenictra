@@ -161,7 +161,11 @@ fn the_light_yields_to_the_machinerys_rects() {
     );
     // Just outside the same rect, same row: the light reads.
     let outside = read(cell_rect.0 - 12, cell_rect.1 + 8);
-    let (r, g, b) = ((outside >> 16) & 0xFF, (outside >> 8) & 0xFF, outside & 0xFF);
+    let (r, g, b) = (
+        (outside >> 16) & 0xFF,
+        (outside >> 8) & 0xFF,
+        outside & 0xFF,
+    );
     assert!(
         b > 0,
         "the light reads right beside the machinery: {outside:08x} (r {r} g {g} b {b})"
