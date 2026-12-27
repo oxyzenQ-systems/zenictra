@@ -172,7 +172,11 @@ pub use sheet::{
     SHEET_PAD, SHEET_PANEL_FLOOR_H, SHEET_PANEL_MAX_H, SHEET_PANEL_MIN_H, SHEET_ROW_H,
     SHEET_RULE_MARGIN, SHEET_SWATCH_W, SheetAction, SheetCell, WindowView,
 };
-use state::{SceneState, ShmMapping, display_frame_ms};
+use state::{SceneState, ShmMapping};
+// The frame-pace law's own read rides the tests only (the adaptive
+// table's pins); the live paces call it inside state's own module.
+#[cfg(test)]
+use state::display_frame_ms;
 #[cfg(test)]
 use window::{WindowLabel, window_surface_centered, window_surface_centered_at};
 pub use window::{window_origin, window_scroll_max, window_surface, window_viewport};
