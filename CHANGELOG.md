@@ -2794,6 +2794,49 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cafe, round two + night-depth-cleanup (2026-12-27) — the remainders closed: one engine name, the reference's README shape, the ignore gaps
+
+The first night-cafe (2026-12-25) carried the reference's UX
+byte comparison and the tree contracts; the night-enjoy ask of
+this session landed with the 12-26 round already (the
+Philosophy line, verified in HEAD, nothing to add). This round
+closes what the first pass left, every verification run against
+the reference clone itself:
+
+- **One engine, one name** (d7ed309): the hyphenated stray
+  "zenictra-oxyzenQ-77ADC" - 33 places across the live tree - is
+  retired; exactly one name remains everywhere the tree speaks
+  of the engine: oxyzenQ-77ADC, full form oxyzenQ-77ADC
+  (Adaptive Dynamic Curiosity). The dated records keep their own
+  spelling: history is not renamed.
+- **The README restructured into the reference's shape**
+  (0023197): Demo and Why lead, Quick Start holds Requirements
+  and the install lanes, the Project contract becomes Safety
+  Features, Architecture carries the story and the Repository
+  layout, Philosophy (the owner's line still first after its
+  heading) moves behind it, Branches joins as the one-table
+  shape - every existing block moved byte-identical, each
+  section's sha256 conserved through the move.
+- **The ignore law closed to the reference's shape** (ced2bf0):
+  `!.env.example`, `.idea/` and `.vscode/`, and `*.o` at any
+  depth join the strong now-and-future set - the tracked
+  ebpf-prebuilt objects immune by git's own law (an ignore rule
+  never touches a tracked file). Verified live: a stray .o is
+  ignored, the tracked prebuilt still lists, the example checks
+  in.
+- **The tell-once sweep** (9722995): no stale cross-reference
+  survived the restructure, the duplicate-line census across the
+  live docs found only a command's spelling - and the one real
+  duplication, born this round (the new Why section restating
+  Philosophy's identity rows), is fixed: the sharpness bullets
+  now carry the facts Philosophy does not.
+- **Verified, no delta**: the UX surfaces (-h, -V,
+  --check-update, doctor) re-verified at the source level
+  against the reference; ebpf-prebuilt tracked and mirrored;
+  actionlint.yaml skipped again with round one's own reason
+  (this fleet runs ubuntu-24.04 - the reference's file
+  allowlists labels its fleet uses and this one does not).
+
 ### night-caffeine-5 (2026-12-27) — the miri lane's survival kit, the owner's week-one field record
 
 The owner's asks: the miri lane always ended cancelled - it must

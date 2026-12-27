@@ -91,6 +91,12 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-cafe-2.md](audit-night-cafe-2.md) (2026-12-27) — the
+    second cafe round, the remainders: the hyphenated engine name
+    retired (one name, oxyzenQ-77ADC), the README restructured into
+    the reference's shape (every block byte-conserved), the ignore
+    gaps closed, the UX surfaces re-verified with no delta, and the
+    tell-once sweep
   - [audit-night-caffeine-5.md](audit-night-caffeine-5.md) (2026-12-27) — the
     miri lane's survival kit (the duplicate copy, the single-test
     walls, the canceller - all three causes named from the CI's
