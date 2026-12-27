@@ -317,6 +317,10 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
 }
 
 #[test]
+#[cfg_attr(
+    miri,
+    ignore = "the banner's own krypton field at scale 3 walks the whole brand word's glyph masks under the interpreter: measured 1422 s on the 240x160-class twin's own machine (night-caffeine-4's priced wall - the mid-estate leg's one miri seat, alone past the ten-minute law; every earlier run of the leg was cancelled by the next push and never exposed it) - while its native lane runs the same assertions in under a second. The press-sink pin's own precedent: the named-ignore carries its measured price, the native lanes own the pin"
+)]
 fn the_banner_brand_line_wears_the_krypton_title_face() {
     // night-cybergym-4, the oxyzenQ-systems brand face: the
     // banner's FIRST line — "zenictra, A realtime setup." — paints
