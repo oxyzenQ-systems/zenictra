@@ -24,6 +24,51 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z12 (2026-12-28) — the tornado drill: the zero-drop law's dirty half, drilled live
+
+The zero-drop law has two halves: the burst half (arithmetic,
+kani-proven — the ring holds the whole demand) and the sustained
+half (the counted ledger plus the anti-tornado resync,
+night-masterzen-4). The clean half is drilled everywhere (the
+survival battery's flat ledger through churn and S3). The DIRTY
+half — the consumer stalled past the ring's capacity, the ledger
+growing, the resync lifting everything held, the desktop NOT
+dragged — had never been drilled with intent: the one live drop the
+estate ever observed was an accident (the 6.8 leg's 214 under an
+unpaced injector), and the resync's own words were never judged on
+the wire. The drill (scripts/supermassive/sm_tornado.py, riding the
+full lane right after the storm), one player, one window:
+
+1. **A real held finger** — a keydown with no release; the touch
+   lane presses the bubble's finger and the virtual touchscreen's
+   BTN_TOUCH answers 1 on its own wire (EVIOCGKEY on the node's
+   fd). The witness that what follows is lifted was genuinely held.
+2. **The stall** — the player's OWN pid (read from the control
+   map's PLAYER_PID slot, the same lane `off` wakes) takes SIGSTOP;
+   the held finger stays on the wire (the kernel's device state
+   persists while the owner is stopped).
+3. **The storm** — full-speed presses through the real tap while
+   the consumer is stopped: the ring fills (2730 records by the
+   single-sourced arithmetic), the reservation fails, the tap
+   COUNTS the drop in the overflow ledger; the loop stops at the
+   first growth. The construction row rides beside the reading
+   (sm_storm's own capacity arithmetic — the demand past the
+   derived capacity is the shape, not luck).
+4. **The resync** — SIGCONT; the player's loop reads the grown
+   ledger and lifts EVERYTHING: the anti-tornado resync's own words
+   on its stdout AND BTN_TOUCH answering 0 on the wire — both
+   halves or it is not proven.
+5. **The recovery** — a fresh press after the resync lands its own
+   down AND up on the wire: the player answers, not merely lifted.
+
+The honest row: a drill that cannot make the ledger grow is the
+instrument's own red, never a silent pass (the overflow the drill
+exists to cause must be caused). Instruments: the drill's rows in
+the supermassive full lane + the local dry-run's fifteen controls
+(scripts/dev/dryrun-tornado.py — every negative shape caught,
+plus the live refusal lanes naming their absences on a seat with
+no tap).
+
 ### night-frontier-Z13 (2026-12-28) — the admission seal: the kernel's own verdict, sealed per attach
 
 The verifier's own verdict over the admitted object, sealed — the

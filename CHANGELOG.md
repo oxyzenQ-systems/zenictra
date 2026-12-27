@@ -2856,6 +2856,22 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z12 (2026-12-28) — the tornado drill: the zero-drop law's dirty half, drilled live
+
+The zero-drop law's sustained half — the counted ledger plus the
+anti-tornado resync — had never been drilled with intent; the one
+live drop the estate ever observed was an accident (the 6.8 leg's
+214 under an unpaced injector). The drill lands in the supermassive
+full lane right after the storm: a real held finger (BTN_TOUCH 1
+on the virtual touchscreen's own wire), the player stalled past the
+ring's capacity (its own pid read from the control map's PLAYER_PID
+slot under SIGSTOP), a full-speed storm whose overflow the tap
+COUNTS, SIGCONT answered by the resync (the player's own words AND
+BTN_TOUCH back to 0), and a fresh press landing its own down and up
+afterwards. A drill that cannot make the ledger grow is the
+instrument's own red, never a silent pass. Instruments: the drill's
+rows in the full lane + the local dry-run's fifteen controls.
+
 ### night-frontier-Z13 (2026-12-28) — the admission seal: the kernel's own verdict, sealed per attach
 
 The transparency log's depth move: the estate pinned the admission

@@ -112,6 +112,7 @@ from sm_report import Ledger, Step  # noqa: E402
 from sm_seat import Seat  # noqa: E402
 from sm_static import battery as static_battery  # noqa: E402
 from sm_storm import battery as storm_battery  # noqa: E402
+from sm_tornado import battery as tornado_battery  # noqa: E402
 from sm_survival import hotplug_battery, suspend_battery  # noqa: E402
 from sm_tap import battery as tap_battery  # noqa: E402
 from sm_witness import battery as witness_battery  # noqa: E402
@@ -472,6 +473,10 @@ def full(binary: str, user: str) -> int:
             bubble_battery(ledger, binary, user, runtime_dir, display,
                            "/tmp/zenmass-shots", injector)
             storm_battery(ledger, binary, user, runtime_dir, display, injector)
+            # night-frontier-Z12: the dirty half of the zero-drop law,
+            # drilled with intent right after the clean half's storm —
+            # the stopped consumer, the counted overflow, the resync.
+            tornado_battery(ledger, binary, user, runtime_dir, display, injector)
             # The environment survival (night-frontier-Z3): input
             # devices churn around the tap (a second keyboard's
             # plug/unplug rounds, and one destroyed mid-press), and
