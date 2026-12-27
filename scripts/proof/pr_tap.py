@@ -222,7 +222,7 @@ def battery(ledger: Ledger, binary: str, handover_user: str) -> None:
         # sudo'd verb's probe reads.
         rule_src = os.path.join(
             os.path.dirname(os.path.abspath(__file__)),
-            "..", "..", "package", "60-zenictra-uinput.rules",
+            "..", "package", "60-zenictra-uinput.rules",
         )
         rule_dst = "/etc/udev/rules.d/60-zenictra-uinput.rules"
         seat_marker = "/run/user/0"

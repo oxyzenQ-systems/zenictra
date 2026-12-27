@@ -108,8 +108,19 @@ def battery(ledger: Ledger, binary: str, seat_env: list[str]) -> None:
             stderr=subprocess.STDOUT,
             text=False,
         )
+        registry: str | None = None
+        registry_error: str | None = None
         try:
             lines = _read_verbose_lines(player)
+            # The registry read rides the LIVE player — the virtual
+            # touchscreen dies with it (the destroy on drop), so the
+            # kernel's own registry is read BEFORE the drain, never
+            # after.
+            try:
+                with open("/proc/bus/input/devices", encoding="utf-8") as fh:
+                    registry = fh.read()
+            except OSError as exc:
+                registry_error = str(exc)
         finally:
             # The drain rides the off verb (idempotent by contract)
             # — the player exits with the scene torn down, whatever
@@ -167,15 +178,13 @@ def battery(ledger: Ledger, binary: str, seat_env: list[str]) -> None:
                 f"the declared band says {armed} while the support line "
                 f"says {supported} — the two truths drifted apart",
             )
-        try:
-            with open("/proc/bus/input/devices", encoding="utf-8") as fh:
-                registry = fh.read()
-        except OSError as exc:
+        if registry_error is not None:
             ledger.fail_row(
                 "the virtual touchscreen lives in the kernel's registry",
-                f"/proc/bus/input/devices did not read: {exc}",
+                f"/proc/bus/input/devices did not read: {registry_error}",
             )
             return
+        assert registry is not None
         if _TOUCHSCREEN_NAME in registry:
             ledger.pass_row(
                 "the virtual touchscreen lives in the kernel's registry",
@@ -185,5 +194,5 @@ def battery(ledger: Ledger, binary: str, seat_env: list[str]) -> None:
             ledger.fail_row(
                 "the virtual touchscreen lives in the kernel's registry",
                 f"{_TOUCHSCREEN_NAME} never appeared in "
-                "/proc/bus/input/devices",
+                "/proc/bus/input/devices while the player lived",
             )
