@@ -67,6 +67,12 @@ secrets/
 id_rsa*
 id_ed25519*
 
+# The one deliberate exception (the zyntralium shape): a committed
+# .env.example template is documentation, not a secret - the
+# negation keeps the example committable while every real .env
+# stays ignored above.
+!.env.example
+
 # Cache and junk, now and future (night-cybergym-18): build trees and
 # tool caches at any depth, virtual environments, node modules,
 # coverage output, desktop debris, editor swap files, logs, and core
@@ -96,3 +102,13 @@ Thumbs.db
 *.tmp
 *.orig
 *.rej
+# IDE workspaces (the zyntralium mirror): a contributor's editor
+# state is theirs, never the tree's.
+.idea/
+.vscode/
+# Stray object files at any depth - C builds, experiments, whatever
+# a future lane drops. The tracked ebpf-prebuilt objects are immune
+# by git's own law (an ignore rule never touches a tracked file;
+# the reference's identical shape: it ignores *.o and commits its
+# embedded objects).
+*.o
