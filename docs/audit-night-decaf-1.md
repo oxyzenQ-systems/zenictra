@@ -167,3 +167,41 @@ any commit.
   step banners say [1/4] and [4/5] for the same five-step run.
 - No version bump, no tag, no source-table byte, no Rust file
   touched: this round is runner, workflow, and docs only.
+
+## 7. The first push's verdict: the wire fix (a same-day follow-up)
+
+The first CI run on the series (10bab90) told the truth, and the
+truth had one root cause with two symptoms:
+
+- **The runtime symptom.** The run failed with exactly ONE job -
+  the `legs` setup job, green - and ZERO matrix jobs. The emitter
+  step wrote `matrix=` to `GITHUB_OUTPUT`, but a job-level output
+  must also be DECLARED on the job (`outputs:`) for a consumer to
+  read it; undeclared, `needs.legs.outputs.matrix` evaluates
+  empty, `fromJSON('')` yields no matrix, and no leg is ever
+  created.
+- **The static symptom.** The Gate-keepers lint quad died on
+  actionlint 1.7.7's `miri.yml:168:28: property "matrix" is not
+  defined in object type {}` - the same missing declaration, seen
+  statically: with no `outputs:` block, `needs.legs.outputs` is
+  typed `{}`.
+
+The handoff's 18 shell-level checks could not catch this (they
+verified the JSON shape and the YAML parse, not the cross-job
+output wiring - stated, not excused). The fix is the declaration:
+
+```yaml
+outputs:
+  matrix: ${{ steps.legs.outputs.matrix }}
+```
+
+Reproduced locally with the CI's own actionlint 1.7.7 (error seen
+before the fix, clean after), then the whole lint quad: yamllint
+1.38.0 clean (five pre-existing comment warnings in untouched
+files, exit 0 as on every earlier green push), codespell 2.4.3
+clean. The fix landed as 6e08be5; a real interpreted leg run and
+the estate's full verdict still ride the watch. The two stale
+comments the round's map carried (the window doc-comment still
+naming the retired copyright row, and the "grip + banner trio"
+wording the narrowed header outgrew) were read against the paint
+code and corrected in the same docs sweep.

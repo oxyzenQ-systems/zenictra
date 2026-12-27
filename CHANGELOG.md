@@ -2837,6 +2837,16 @@ consecutive times; the "instant" pure core finished green at
   inventory); a seat renamed INSIDE the family grammar
   (tests_9 -> tests_99) passes the net by design and dies loudly at
   the harness's own zero-match law.
+- **The first push's verdict: the wire fix (6e08be5).** The first
+  CI run on the series died at the matrix evaluation: the `legs`
+  job wrote `matrix=` to `GITHUB_OUTPUT` but never DECLARED the
+  job-level output, so `needs.legs.outputs.matrix` read empty -
+  `fromJSON('')` created zero legs while the setup job itself rode
+  green, and actionlint named the same wire statically (property
+  `matrix` is not defined in object type `{}`). The fix is the
+  declaration (`outputs: matrix: ${{ steps.legs.outputs.matrix }}`),
+  reproduced locally with actionlint 1.7.7 before the fix and clean
+  after it (yamllint 1.38.0 and codespell 2.4.3 alongside).
 
 Verified without a toolchain (the round's sandbox carries no Rust):
 18 checks green - bash -n, the JSON round-trip (8 legs, one line,

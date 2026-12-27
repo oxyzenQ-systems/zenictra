@@ -49,7 +49,7 @@ pub type WindowSurface = (
 
 /// Build the oxyzenQ-77ADC window's surface (night-masterzen-3, the
 /// owner's engrave): ONE complete floating panel, CENTERED on the
-/// canvas — the title and copyright, the [main] / [advanced] /
+/// canvas — the title, the [main] / [advanced] /
 /// [program] sections, every lane as a label row (the live value,
 /// plain text) or a cell row (the click it owns), the cells
 /// wrapping within the panel's width. Pure — pinned by the scene
@@ -57,7 +57,8 @@ pub type WindowSurface = (
 /// (one geometry law, two consumers, the sheet's own discipline).
 ///
 /// night-cybergym-4, the frame law: the panel is a FIXED iPhone-like
-/// frame — the header (the grip + the banner trio) and the footer
+/// frame — the header (the banner's trio: the grip, the title, the
+/// rule) and the footer
 /// (close, turn-off) pinned, the sections scrolling between them
 /// under `scroll` (the wheel and the panel-drag lane own it; the
 /// paint clips the viewport, the hit-test honors it, and the footer
