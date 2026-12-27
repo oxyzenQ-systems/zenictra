@@ -116,7 +116,12 @@ pub(super) fn paint_window(
         // loops bound on sx+sw, sy+sh - a corner pair passed whole
         // would paint past the viewport's bottom into the gap band,
         // the 8cb4fbf lesson the scroll pin named).
-        (viewport.0, viewport.1, viewport.2 - viewport.0, viewport.3 - viewport.1),
+        (
+            viewport.0,
+            viewport.1,
+            viewport.2 - viewport.0,
+            viewport.3 - viewport.1,
+        ),
         &exclusions,
         WINDOW_BACKDROP,
         style.opacity,

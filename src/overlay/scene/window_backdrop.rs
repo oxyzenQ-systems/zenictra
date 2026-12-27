@@ -151,7 +151,6 @@ pub(crate) fn paint_window_backdrop(
     }
 }
 
-
 #[cfg(test)]
 // The three ups: this module rides the scene/ DIRECTORY (one
 // level deeper than scene.rs, whose own mounts ride two) - a
