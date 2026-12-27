@@ -134,9 +134,9 @@ use chrome::{in_rect, input_rects};
 pub use cinema::{
     BIRTH_BLINK_MS, BIRTH_COLLAPSE_MS, BIRTH_FRAME_MS, BIRTH_GROW_MS, BIRTH_SEED_MS, BRAND_CAP_PX,
     BRAND_PURPLE, BRAND_WORD, BirthPhase, LASER_DROP_MS, LASER_PURPLE, WINDOW_FADE_MS,
-    birth_blink_alpha, birth_collapse_shape,
-    birth_dot_growth, birth_emerge, birth_phase, birth_total_ms, brand_alpha, brand_total_ms,
-    deferred_handoff, ease_out_cubic, echo_verdict, laser_shape, touch_adopt, window_fade_alpha,
+    birth_blink_alpha, birth_collapse_shape, birth_dot_growth, birth_emerge, birth_phase,
+    birth_total_ms, brand_alpha, brand_total_ms, deferred_handoff, ease_out_cubic, echo_verdict,
+    laser_shape, touch_adopt, window_fade_alpha,
 };
 #[cfg(test)]
 use cinema::{
