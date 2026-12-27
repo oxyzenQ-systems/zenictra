@@ -74,6 +74,14 @@ index is the map, the files are the territory.
 - [BRANDING.md](BRANDING.md) — the name law, the marks (the frozen
   master logo among them), the house voice.
 
+## The field record
+
+- [FIELD_RECORD.md](FIELD_RECORD.md) — the owner's own one-week
+  field testimony: PUBG Mobile and Mobile Legends: Bang Bang,
+  smooth, beyond expectations, rank pushed to the highest levels -
+  the words attributed, the estate's measured rows named beside
+  them, nothing invented.
+
 ## The dated records
 
 - `audit-night-*.md` — the task records: what landed, what was

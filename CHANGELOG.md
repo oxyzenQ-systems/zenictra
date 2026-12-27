@@ -2794,6 +2794,41 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-caffeine-5 (2026-12-27) — the miri lane's survival kit, the owner's week-one field record
+
+The owner's asks: the miri lane always ended cancelled - it must
+PASS - and the local machine stops being the verifier (the CI is
+the machine now); and the owner's one-week field test gets its
+documented record.
+
+- **The miri survival kit.** The lane's first left-alone run
+  (12 of 13 lanes green around it) exposed the real shape from
+  its own logs: the runner's `--bins` OVERRIDES the spike
+  binary's manifest `test = false`, so every scene family's leg
+  ran its tests TWICE - the runner now rides `--bin zenictra`
+  (one bin, one home, the doc-test exclusion keeps). Four
+  whole-estate render walks measured as single-test walls on
+  the evening fleet (the keyboard field past 7 min, the close
+  fade past 8.5, the curve coverage past 8, the fade row past
+  10) take the estate pin's own precedent - the named-ignore
+  carries its measured price, the native lane owns the pin. The
+  fat seats are re-cut (scene 4 alone - its window-size walk
+  measured 287 s inside a 603 s seat - then 5-6, 7-8, 9; the
+  glyph fields their own leg; the paint early pins per seat),
+  the coverage net holds over the thirteen-leg table, and the
+  workflow's canceller is retired (`cancel-in-progress: false`)
+  - a cancelled run can never carry a verdict, and a superseded
+  run now queues (~10 min) so every push keeps its own.
+- **The field record.** `docs/FIELD_RECORD.md`: the owner's own
+  one-week testimony - PUBG Mobile and Mobile Legends: Bang
+  Bang, the play smooth, the results beyond expectations, the
+  rank pushed to the highest levels - the words attributed to
+  the owner, the estate's measured rows (the 77ADC multitouch
+  split, the daemon-less lane, the latency pin tables, the
+  resource contract, the adaptive frame law) named beside them
+  with their instruments, and nothing invented: no rank names,
+  no scores, no field FPS numbers the owner did not state.
+
 ### night-caffeine-4 (2026-12-27) — the labels ride the light, the fixes become CI facts
 
 The owner's report: titles sat in sharp-cornered pure-black boxes
