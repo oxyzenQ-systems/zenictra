@@ -347,16 +347,21 @@ def _wait_quiet(reader: _PlayerReader, quiet_s: float,
     return False
 
 
-def _wait_bit(node: str, want: bool, timeout_s: float) -> tuple[bool | None, str]:
-    """Poll BTN_TOUCH until it answers `want` or the window closes."""
+def _wait_bit(node: str, want: bool, timeout_s: float) -> tuple[bool, str]:
+    """Poll BTN_TOUCH until it answers `want` or the window closes:
+    (reached, the last read's detail). The FIRST live round's own
+    lesson: the raw bit's value is not the wait's verdict — a flat
+    read (False) IS the lifted state the release wait wants, and the
+    caller read the bit as the verdict (a false red on a lifted
+    wire)."""
     deadline = time.monotonic() + timeout_s
     last: tuple[bool | None, str] = (None, "no read")
     while time.monotonic() < deadline:
         last = _btn_touch(node)
         if last[0] == want:
-            return last
+            return True, ""
         time.sleep(0.02)
-    return last
+    return False, f"the wire answered {last[0]!r} ({last[1]})"
 
 
 def battery(led: Ledger, binary: str, seat_env: list[str]) -> None:
