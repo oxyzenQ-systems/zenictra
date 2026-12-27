@@ -115,6 +115,7 @@ mod sheet_lines;
 mod state;
 mod state_new;
 mod window;
+mod window_backdrop;
 mod window_drag;
 
 pub use api::{Carry, Scene};
