@@ -110,6 +110,40 @@ fn the_nebula_renders_the_vault_and_the_breath() {
         1.0,
     );
     let read = |x: i32, y: i32| px[(y * w + x) as usize];
+    // The unpicked engine stays proven through the same pin —
+    // STRONG-light-equal and BLACK-equal, never byte-equal: the two
+    // engines' whole point is different BRIGHTNESS ladders (oklab's
+    // perceptual fade vs the gamma ramp), and at the glow's faint
+    // boundary the two ladders straddle the 8-bit floor differently
+    // (oklab's darker fade rounds a weight the gamma ramp still
+    // shows). The contract that holds: where one engine reads
+    // VISIBLE light (say blue >= 8, comfortably past quantization
+    // ties) both read some light, and where one reads pure black
+    // deep past the radius both read black — the silhouette's
+    // shape, not its sub-visible skirt.
+    let mut gx = vec![0xFF_00_00_00; (w * h) as usize];
+    paint_window_backdrop_with(
+        &mut gx,
+        w,
+        h,
+        panel,
+        &[],
+        WindowBackdrop::NebulaVignette,
+        BackdropColor::GammaRamp,
+        1.0,
+    );
+    let blue_of = |p: u32| (p >> 8) & 0xFF;
+    for index in 0..px.len() {
+        let (o, g) = (blue_of(px[index]), blue_of(gx[index]));
+        assert!(
+            !(o >= 8 && g == 0),
+            "a pixel visibly lit in oklab is never black in gamma at {index}"
+        );
+        assert!(
+            !(g >= 8 && o == 0),
+            "a pixel visibly lit in gamma is never black in oklab at {index}"
+        );
+    }
     let mid_x = panel.0 + panel.2 / 2;
     // The breath's seat: the glow centers on the BODY, not the panel.
     let center_y = panel.1 + 200;
@@ -177,5 +211,121 @@ fn the_light_yields_to_the_machinerys_rects() {
     assert!(
         b > 0,
         "the light reads right beside the machinery: {outside:08x} (r {r} g {g} b {b})"
+    );
+}
+
+/// The oklab engine's own pins (night-caffeine-3, the cosmostrix
+/// craft): the ramp runs pure black at zero, the ink at one, the
+/// lightness MONOTONIC between (a fade that never brightens), and
+/// the hue's ORDER holds everywhere — the oklab interpolation keeps
+/// the purple's own lead (b > r >= g) through the whole band, the
+/// branding the owner asked for where the gamma ramp drains toward
+/// grey.
+#[test]
+fn the_oklab_ramp_fades_pure_and_keeps_the_hue() {
+    assert_eq!(
+        oklab_ink_at(0.0),
+        Rgb { r: 0, g: 0, b: 0 },
+        "the ramp's zero is pure black"
+    );
+    assert_eq!(
+        oklab_ink_at(1.0),
+        Rgb {
+            r: 0x32,
+            g: 0x19,
+            b: 0x4A
+        },
+        "the ramp's one is the ink itself (the round trip is identity at the ends)"
+    );
+    let mut prev_l = 0.0f64;
+    for step in 0..=64 {
+        let w = f64::from(step) / 64.0;
+        let ink = oklab_ink_at(w);
+        // The sRGB lightness proxy (Rec.709 luma): monotonic, never
+        // brightening as the weight rises.
+        let l = f64::from(ink.r) * 0.2126 + f64::from(ink.g) * 0.7152 + f64::from(ink.b) * 0.0722;
+        assert!(
+            l >= prev_l,
+            "the fade never brightens: w {w} read {l} after {prev_l}"
+        );
+        prev_l = l;
+        // The hue's order: the purple's own lead at every weight
+        // where the channels sit far enough apart for the order to
+        // MEAN something — the near-black 8-bit ties (a 1-1-1 pixel)
+        // are the grid's own rounding, not a hue shift.
+        if ink.b > 1 && ink.r + ink.g > 2 {
+            assert!(
+                ink.b > ink.r && ink.r >= ink.g,
+                "the purple's own lead holds at w {w}: r {} g {} b {}",
+                ink.r,
+                ink.g,
+                ink.b
+            );
+        }
+    }
+}
+
+/// The LUT's law: the oklab ramp sampled at 256 weights, entry
+/// zero the pure black, the last entry the ink, and the per-pixel
+/// lookup agrees with the pure function at every sampled weight
+/// (the LUT never becomes a second truth).
+#[test]
+fn the_lut_is_the_ramp() {
+    let lut = backdrop_lut();
+    assert_eq!(
+        lut[0],
+        Rgb { r: 0, g: 0, b: 0 },
+        "entry 0 is the pure black"
+    );
+    assert_eq!(
+        lut[255],
+        Rgb {
+            r: 0x32,
+            g: 0x19,
+            b: 0x4A
+        },
+        "the last entry is the ink"
+    );
+    for (step, entry) in lut.iter().enumerate() {
+        let w = step as f64 / 255.0;
+        assert_eq!(
+            *entry,
+            oklab_ink_at(w),
+            "the LUT and the pure function agree at w {w}"
+        );
+    }
+    // The ink_at door reads the LUT at the sampled weights.
+    for step in 0..=255usize {
+        let w = step as f64 / 255.0;
+        assert_eq!(
+            ink_at(w, BackdropColor::OklabPerceptual),
+            oklab_ink_at(w),
+            "the engine's door answers the pure function at w {w}"
+        );
+    }
+}
+
+/// The gamma engine stays honest: its own ramp is the original
+/// law (ink * weight), kept for the flip-back and the comparison.
+#[test]
+fn the_gamma_ramp_keeps_the_original_law() {
+    assert_eq!(
+        gamma_ink_at(1.0),
+        Rgb {
+            r: 0x32,
+            g: 0x19,
+            b: 0x4A
+        },
+        "the gamma ramp's one is the ink"
+    );
+    assert_eq!(gamma_ink_at(0.0), Rgb { r: 0, g: 0, b: 0 });
+    assert_eq!(
+        gamma_ink_at(0.5),
+        Rgb {
+            r: 0x32 / 2,
+            g: 0x19 / 2,
+            b: 0x4A / 2
+        },
+        "the gamma ramp is the linear ink scale (the original law)"
     );
 }

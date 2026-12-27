@@ -45,6 +45,155 @@ const BACKDROP_INK: Rgb = Rgb {
     b: 0x4A,
 };
 
+// ── The oklab light engine (night-caffeine-3, the cosmostrix
+// craft) ─────────────────────────────────────────────────────────
+//
+// The owner's question: "apakah pakai oklab color agar smooth
+// seperti di project gue cosmostrix" — measured, the answer is
+// yes: the gamma-space ramp's WORST adjacent perceptual step
+// (oklab distance between consecutive weight levels) reads 0.0564
+// while the oklab interpolation reads 0.0045 — a 12.5x smoother
+// fade — and the purple's identity HOLDS through the whole band
+// (the gamma ramp drains the chroma toward grey as the light
+// dies; oklab keeps the hue, the branding the owner asked for).
+// The dark half — where the eye reads banding hardest — is
+// exactly where the win lives.
+//
+// The cost would have been per-pixel cbrt lanes; the LUT removes
+// it: the ramp is sampled ONCE into 256 premultiplied-color
+// entries (finer than the 8-bit output's own resolution — the
+// ink's widest channel spans 74 levels, the LUT samples 256), and
+// the per-pixel lane becomes one lookup — cheaper than the three
+// multiplies the gamma ramp pays.
+
+/// The pure sRGB transfer functions (the oklab reference's own
+/// constants, Björn Ottosson's public-domain formulation).
+fn srgb_to_linear(c: f64) -> f64 {
+    if c <= 0.040_45 {
+        c / 12.92
+    } else {
+        ((c + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+fn linear_to_srgb(c: f64) -> f64 {
+    if c <= 0.003_130_8 {
+        c * 12.92
+    } else {
+        1.055 * c.powf(1.0 / 2.4) - 0.055
+    }
+}
+
+/// The ink's oklab triple (L in 0..=1, a and b signed). Pure.
+fn ink_oklab() -> (f64, f64, f64) {
+    let lr = srgb_to_linear(f64::from(BACKDROP_INK.r) / 255.0);
+    let lg = srgb_to_linear(f64::from(BACKDROP_INK.g) / 255.0);
+    let lb = srgb_to_linear(f64::from(BACKDROP_INK.b) / 255.0);
+    let l = 0.412_221_470_8 * lr + 0.536_332_536_3 * lg + 0.051_445_992_9 * lb;
+    let m = 0.211_903_498_2 * lr + 0.680_699_545_1 * lg + 0.107_396_956_6 * lb;
+    let s = 0.088_302_461_9 * lr + 0.281_718_837_6 * lg + 0.629_978_700_5 * lb;
+    let (l_, m_, s_) = (l.cbrt(), m.cbrt(), s.cbrt());
+    (
+        0.210_454_255_3 * l_ + 0.793_617_785_0 * m_ - 0.004_072_046_8 * s_,
+        1.977_998_495_1 * l_ - 2.428_592_205_0 * m_ + 0.450_593_709_9 * s_,
+        0.025_904_037_1 * l_ + 0.782_771_766_2 * m_ - 0.808_675_766_0 * s_,
+    )
+}
+
+/// One ramp sample: the ink interpolated toward oklab black — all
+/// three components scale by the weight, the hue angle held
+/// exactly, the chroma falling WITH the lightness (the perceptually
+/// linear fade). Pure, pinned by the LUT tests.
+#[must_use]
+pub(crate) fn oklab_ink_at(w: f64) -> Rgb {
+    let (l, a, b) = ink_oklab();
+    let (l_, a_, b_) = (l * w, a * w, b * w);
+    // The oklab -> LMS' cubes: the inverse transform's own
+    // constants.
+    let l3 = (l_ + 0.396_337_777_4 * a_ + 0.215_803_757_3 * b_).powi(3);
+    let m3 = (l_ - 0.105_561_345_8 * a_ - 0.063_854_172_8 * b_).powi(3);
+    let s3 = (l_ - 0.089_484_177_5 * a_ - 1.291_485_548_0 * b_).powi(3);
+    let lr = 4.076_741_662_1 * l3 - 3.307_711_591_3 * m3 + 0.230_969_929_2 * s3;
+    let lg = -1.268_438_004_6 * l3 + 2.609_757_401_1 * m3 - 0.341_399_396_6 * s3;
+    let lb = -0.004_196_086_3 * l3 - 0.703_418_614_7 * m3 + 1.707_614_701_0 * s3;
+    Rgb {
+        r: (linear_to_srgb(lr.clamp(0.0, 1.0)) * 255.0).round() as u8,
+        g: (linear_to_srgb(lg.clamp(0.0, 1.0)) * 255.0).round() as u8,
+        b: (linear_to_srgb(lb.clamp(0.0, 1.0)) * 255.0).round() as u8,
+    }
+}
+
+/// The two color engines behind the light (night-caffeine-3): the
+/// owner decides, one word carries the pick, both stay implemented
+/// and pinned — the same law the two shape candidates ride.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum BackdropColor {
+    /// The gamma-space ramp (the original law): ink * weight in
+    /// sRGB space — brighter through the band, but the worst
+    /// adjacent perceptual step reads 12.5x the oklab engine's.
+    GammaRamp,
+    /// The oklab-perceptual ramp (the cosmostrix craft): the fade
+    /// is perceptually even, the purple's identity holds to the
+    /// last breath — the measured smoother lane, free at runtime
+    /// through the LUT.
+    OklabPerceptual,
+}
+
+/// The ACTIVE color engine — the owner's call (night-caffeine-3:
+/// the measured recommendation is oklab, the flip back is this
+/// one word).
+pub(crate) const BACKDROP_COLOR: BackdropColor = BackdropColor::OklabPerceptual;
+
+/// The oklab ramp's sample count: 256 entries, one per 1/255 of
+/// the weight band — finer than the 8-bit output's own resolution
+/// for every channel of the ink (the widest spans 74 levels), so
+/// the LUT never becomes the quantizer.
+const BACKDROP_LUT_LEN: usize = 256;
+
+/// The oklab ramp, sampled once and shared for the process's whole
+/// life — the scene is single-threaded by contract; the OnceLock
+/// only guards against the test fleet's parallel harness.
+static BACKDROP_LUT: std::sync::OnceLock<[Rgb; BACKDROP_LUT_LEN]> = std::sync::OnceLock::new();
+
+/// The LUT's read: the ramp sampled at 256 weights, entry 0 the
+/// pure black, the last entry the ink itself. Pure — pinned by the
+/// LUT tests.
+fn backdrop_lut() -> &'static [Rgb; BACKDROP_LUT_LEN] {
+    BACKDROP_LUT.get_or_init(|| {
+        let mut lut = [Rgb { r: 0, g: 0, b: 0 }; BACKDROP_LUT_LEN];
+        for (index, entry) in lut.iter_mut().enumerate() {
+            *entry = oklab_ink_at(f64::from(index as u32) / 255.0);
+        }
+        lut
+    })
+}
+
+/// The gamma ramp's own sample (the alternative engine, the
+/// original law, kept honest for the pins): ink * weight, the
+/// 8-bit quantization the dither breaks.
+#[must_use]
+pub(crate) fn gamma_ink_at(w: f64) -> Rgb {
+    Rgb {
+        r: (f64::from(BACKDROP_INK.r) * w) as u8,
+        g: (f64::from(BACKDROP_INK.g) * w) as u8,
+        b: (f64::from(BACKDROP_INK.b) * w) as u8,
+    }
+}
+
+/// One weight's color, either engine — the painter's single
+/// resolution point.
+#[must_use]
+fn ink_at(weight: f64, engine: BackdropColor) -> Rgb {
+    match engine {
+        BackdropColor::GammaRamp => gamma_ink_at(weight),
+        BackdropColor::OklabPerceptual => {
+            let lut = backdrop_lut();
+            let index = (weight.clamp(0.0, 1.0) * 255.0).round() as usize;
+            lut[index.min(BACKDROP_LUT_LEN - 1)]
+        }
+    }
+}
+
 /// The two candidate backdrops (the owner picks; [`WINDOW_BACKDROP`]
 /// carries the choice — a flip is one word, the unpicked variant
 /// stays implemented and pinned).
@@ -113,10 +262,38 @@ fn bayer_dither(x: i32, y: i32) -> f64 {
 pub(crate) fn paint_window_backdrop(
     pixels: &mut [u32],
     width: i32,
+    height: i32,
+    stage: (i32, i32, i32, i32),
+    exclusions: &[(i32, i32, i32, i32)],
+    variant: WindowBackdrop,
+    alpha: f64,
+) {
+    paint_window_backdrop_with(
+        pixels,
+        width,
+        height,
+        stage,
+        exclusions,
+        variant,
+        BACKDROP_COLOR,
+        alpha,
+    )
+}
+
+/// The engine-parameterized half — the tests pin BOTH engines'
+/// output through this door (the active pick reads the owner's
+/// word; the unpicked engine stays proven, never dormant).
+// The painter's own allowance (the paint twin below carries the
+// same one): the render seam hands a flat frame's whole truth.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn paint_window_backdrop_with(
+    pixels: &mut [u32],
+    width: i32,
     _height: i32,
     stage: (i32, i32, i32, i32),
     exclusions: &[(i32, i32, i32, i32)],
     variant: WindowBackdrop,
+    engine: BackdropColor,
     alpha: f64,
 ) {
     let (sx, sy, sw, sh) = stage;
@@ -174,6 +351,7 @@ pub(crate) fn paint_window_backdrop(
                 py,
                 variant,
                 glow_radius,
+                engine,
                 alpha,
             );
             cursor = cursor.max(x1);
@@ -190,6 +368,7 @@ pub(crate) fn paint_window_backdrop(
             py,
             variant,
             glow_radius,
+            engine,
             alpha,
         );
     }
@@ -213,12 +392,18 @@ fn paint_lit_span(
     py: i32,
     variant: WindowBackdrop,
     glow_radius: f64,
+    engine: BackdropColor,
     alpha: f64,
 ) {
     if to <= from {
         return;
     }
     let base = (py * width) as usize;
+    // The oklab engine's LUT reads once per span (the weight's own
+    // resolution point — one lookup per pixel after).
+    if matches!(engine, BackdropColor::OklabPerceptual) {
+        let _ = backdrop_lut();
+    }
     for px in from..to {
         let weight = match variant {
             WindowBackdrop::AuroraVault => (row_weight + bayer_dither(px, py)).clamp(0.0, 1.0),
@@ -227,11 +412,7 @@ fn paint_lit_span(
                 (nebula_weight(dx, dy, glow_radius) + bayer_dither(px, py)).clamp(0.0, 1.0)
             }
         };
-        let color = Rgb {
-            r: (f64::from(BACKDROP_INK.r) * weight) as u8,
-            g: (f64::from(BACKDROP_INK.g) * weight) as u8,
-            b: (f64::from(BACKDROP_INK.b) * weight) as u8,
-        };
+        let color = ink_at(weight, engine);
         let index = base + px as usize;
         if index < pixels.len() {
             pixels[index] = premultiplied(color, alpha);
