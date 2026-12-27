@@ -107,6 +107,18 @@ _EVIOCGKEY = (0x80000000 | (_KEY_BITMAP_BYTES << 16) | (0x45 << 8) | 0x18)
 # recovery rides KEY_UP.
 _ARROW_LEFT = 105  # KEY_LEFT
 _ARROW_UP = 103    # KEY_UP
+_ARROW_RIGHT = 106  # KEY_RIGHT
+_ARROW_DOWN = 108   # KEY_DOWN
+
+# The drill's OWN injector: the battery's shared UinputKeyboard
+# declares the letter domain only (pr_inject's default keybits), and
+# the input core silently drops a write for an undeclared key — the
+# drill's first two live rounds pressed arrows into that silence. The
+# drill's device declares the letters AND the four arrows (the whole
+# 50-key domain it touches), its own device for its own window.
+_DRILL_KEYBITS = _letter_codes() + [
+    _ARROW_UP, _ARROW_LEFT, _ARROW_RIGHT, _ARROW_DOWN,
+]
 
 # The resync's own words (src/commands/player_feed.rs's resync line —
 # the player announces the lift itself; the drill waits on the
@@ -307,17 +319,39 @@ def _wait_bit(node: str, want: bool, timeout_s: float) -> tuple[bool | None, str
     return last
 
 
-def battery(led: Ledger, binary: str, seat_env: list[str],
-            injector: UinputKeyboard) -> None:
+def battery(led: Ledger, binary: str, seat_env: list[str]) -> None:
     """The drill, one player, one window: hold, stall, storm,
     resync, recover. The drill plants its OWN arrow layout (the
     default config's movement square — the seat's shared config home
     is the render metrics' letter layout, which carries no arrow
-    bubbles) and restores the engine's contract layout after, the
-    latency battery's discipline both directions."""
+    bubbles), spawns its OWN arrow-capable injector (the battery's
+    shared one declares letters only, and an undeclared key's write is
+    silently dropped by the input core), and restores the engine's
+    contract layout after — the latency battery's discipline both
+    directions."""
+    if not _plant_config(led, seat_env):
+        return
+    try:
+        injector = UinputKeyboard(keybits=_DRILL_KEYBITS)
+        injector.__enter__()
+    except OSError as exc:
+        led.fail_row(
+            "the drill's arrow-capable injector rises",
+            f"the uinput device refused: {exc}",
+        )
+        _restore_config(seat_env)
+        return
+    try:
+        _drill_window(led, binary, seat_env, injector)
+    finally:
+        injector.__exit__(None, None, None)
+
+
+def _drill_window(led: Ledger, binary: str, seat_env: list[str],
+                  injector: UinputKeyboard) -> None:
+    """The drill's window proper, under its own stage banner: one
+    player, hold, stall, storm, resync, recover."""
     with Step(led, "the tornado drill (night-frontier-Z12)"):
-        if not _plant_config(led, seat_env):
-            return
         player = subprocess.Popen(
             seat_env + [binary, "on", "-v"],
             stdout=subprocess.PIPE,

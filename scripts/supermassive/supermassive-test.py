@@ -476,7 +476,7 @@ def full(binary: str, user: str) -> int:
             # night-frontier-Z12: the dirty half of the zero-drop law,
             # drilled with intent right after the clean half's storm —
             # the stopped consumer, the counted overflow, the resync.
-            tornado_battery(ledger, binary, seat.env_for(), injector)
+            tornado_battery(ledger, binary, seat.env_for())
             # The environment survival (night-frontier-Z3): input
             # devices churn around the tap (a second keyboard's
             # plug/unplug rounds, and one destroyed mid-press), and
