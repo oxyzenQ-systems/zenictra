@@ -115,11 +115,18 @@ index is the map, the files are the territory.
     own mode), the adaptive slot band (the kernel's word), the
     hardening posture's peak confirmation, the two backdrop
     candidates (the owner's pick), the LTS close readiness
+  - [audit-night-decaf-1.md](audit-night-decaf-1.md) (2026-12-27) — the
+    eight-minute miri law (the measured walls that forced it), the
+    eight-leg matrix the CI now runs, the coverage net by
+    construction
   - [audit-night-caffeine-2.md](audit-night-caffeine-2.md) (2026-12-27) — the
     krypton coverage (the face renders as capsule strokes, src-over,
     one law at every scale), the crystal-cut cell, the retired
     header band and copyright, the dynamic version footer, the
     rule-margin breathing law
+  - [audit-night-kafein-1.md](audit-night-kafein-1.md) (2026-12-27) — the
+    save loop's diff law (equal bytes write nothing), the live-color
+    theme mark, the space cell retired
   - [audit-night-cybercryo-22.md](audit-night-cybercryo-22.md) (2026-12-26) — the
     oQs smooth twin (the face renders strokes, not blocks; the 9-vs-g
     pair and the curved letters re-proven on the twin)
