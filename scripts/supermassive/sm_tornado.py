@@ -573,8 +573,13 @@ def _drill_window(led: Ledger, binary: str, seat_env: list[str],
                 led.pass_row("the player answers a fresh press after the resync",
                              detail)
             else:
-                led.fail_row("the player answers a fresh press after the resync",
-                             detail)
+                led.fail_row(
+                    "the player answers a fresh press after the resync",
+                    f"{detail}; the wires now: BTN_TOUCH="
+                    f"{_btn_touch(touch_node)[0]!r}, pointer KEY_LEFT="
+                    f"{_key_bit(pointer_node, _ARROW_LEFT)[0]!r}; the "
+                    f"player's words: {(reader.snapshot() or '(none)')[-300:]}",
+                )
         finally:
             if stopped and pid is not None:
                 try:
