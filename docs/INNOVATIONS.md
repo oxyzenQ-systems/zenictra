@@ -69,6 +69,22 @@ the supermassive full lane + the local dry-run's fifteen controls
 plus the live refusal lanes naming their absences on a seat with
 no tap).
 
+The same night's second move, the WAKE-SEAT WITNESS (the latency
+physics' environment half): the ledger publishes the wake's
+bimodality (a blocked poll ~150-190 us, an already-readable ring
+~3 us) but never answered WHERE the wake landed — the seat's input
+IRQs, the injector's own CPU (the context the fentry body actually
+ran in — uinput's write path carries no IRQ, the writer's core is
+the tap's seat), the player's allowed CPUs, and the player's
+last-run CPU sampled against the injector's. Published as
+observations, unpinned (the same discipline the wake and decision
+medians ride); the per-wake CPU stamp inside the ring record is
+the parked deeper lane (the record's ABI, the owner's word).
+Instruments: the seat rows riding the latency battery's untraced
+window (sm_latency.py `_seat_rows`) + the dry-run's controls
+(scripts/dev/dryrun-latency.py — the planted interrupts table,
+the quiet seat, the live affinity and last-run readers).
+
 ### night-frontier-Z13 (2026-12-28) — the admission seal: the kernel's own verdict, sealed per attach
 
 The verifier's own verdict over the admitted object, sealed — the

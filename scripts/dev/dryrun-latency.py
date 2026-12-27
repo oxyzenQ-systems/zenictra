@@ -565,6 +565,53 @@ def pairing_dry_run() -> None:
           and tp[1][1]["ts"] == 2_000_000 + 100_040)
 
 
+def seat_dry_run() -> None:
+    """The wake-seat witness's controls (night-frontier-Z12): the IRQ
+    reader over a planted interrupts table, the affinity reader and
+    the last-run-CPU reader against the selftest's own pid (live,
+    pure userspace — the instrument proves itself)."""
+    print("── the wake-seat witness " + "─" * 37)
+    with tempfile.NamedTemporaryFile("w", suffix=".interrupts", delete=False) as fh:
+        fh.write(
+            "           CPU0       CPU1\n"
+            "  1:       1002          0  IR-IO-APIC   1-edge      i8042\n"
+            "  4:          0          0  IR-IO-APIC   4-edge      ttyS0\n"
+            " 12:        512        480  IR-IO-APIC  12-edge      i8042\n"
+        )
+        planted = fh.name
+    try:
+        rows, why = sm_latency._input_irqs(planted)
+        check("the keyboard IRQs parse with their totals",
+              not why and len(rows) == 2
+              and any("i8042" in r and "1002" in r for r in rows)
+              and any("992" in r for r in rows),
+              "; ".join(rows) or why)
+    finally:
+        os.unlink(planted)
+    with tempfile.NamedTemporaryFile("w", suffix=".interrupts", delete=False) as fh:
+        fh.write("           CPU0\n  4:   10  IR-IO-APIC  4-edge  ttyS0\n")
+        quiet = fh.name
+    try:
+        rows, why = sm_latency._input_irqs(quiet)
+        check("a seat with no keyboard IRQ answers empty, not a refusal",
+              not why and rows == [], why or f"{len(rows)} row(s)")
+    finally:
+        os.unlink(quiet)
+    _, why = sm_latency._input_irqs("/nonexistent/interrupts")
+    check("an unreadable interrupts table names its absence",
+          "does not read" in why, why)
+
+    allowed, why = sm_latency._cpu_allowed_list(os.getpid())
+    check("the affinity reader answers the selftest's own mask",
+          allowed is not None and allowed != "", why or allowed or "")
+    cpu, why = sm_latency._last_run_cpu(os.getpid())
+    check("the last-run CPU reader answers an int for a living pid",
+          cpu is not None and cpu >= 0, why or str(cpu))
+    _, why = sm_latency._last_run_cpu(999_999_999)
+    check("a dead pid names its absence",
+          "does not parse" in why or "does not read" in why, why)
+
+
 def main() -> int:
     splitter_dry_run()
     parser_dry_run()
@@ -577,6 +624,7 @@ def main() -> int:
     judge_dry_run()
     segment_dry_run()
     pairing_dry_run()
+    seat_dry_run()
     if FAILURES:
         print(f"DRY-RUN: FAIL ({FAILURES} control(s) did not behave)")
         return 1

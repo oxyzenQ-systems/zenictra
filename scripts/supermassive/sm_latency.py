@@ -110,6 +110,7 @@ from pr_inject import (  # noqa: E402
 )
 from pr_window import _PlayerReader  # noqa: E402
 from sm_drift import _major_minor  # noqa: E402
+from sm_survival import _read_control_slot  # noqa: E402
 from sm_economy import (  # noqa: E402
     _DOWN_FRAME_BYTES,
     _find_touch_fd,
@@ -1041,6 +1042,138 @@ _TABLE_KEY = {
 }
 
 
+# ── The wake-seat witness (night-frontier-Z12) ────────────────────────────
+#
+# The latency physics' environment half, published as OBSERVATIONS
+# (never pins — the same discipline the wake and decision medians ride):
+# the seat's input IRQs, the injector's own CPU (the context the fentry
+# body actually ran in — uinput's write path), the player's allowed
+# CPUs, and the player's last-run CPU sampled against the injector's.
+# The wake's bimodality (a blocked poll ~150-190 us, an
+# already-readable ring ~3 us) gains its environment fact: whether the
+# wake landed on the writer's own core or crossed cores. The per-wake
+# CPU stamp inside the ring record is the parked deeper lane (the
+# record's ABI, the owner's word).
+
+_PLAYER_PID_SLOT = 1  # ebpf/src/main.rs control_slots::PLAYER_PID
+_SEAT_SAMPLES = 8
+_SEAT_SAMPLE_INTERVAL_S = 0.06
+
+
+def _input_irqs(path: str = "/proc/interrupts") -> tuple[list[str], str]:
+    """The seat's keyboard-ish IRQ rows from /proc/interrupts (names
+    and the CPU columns' nonzero sums, the environment's own fact).
+    ([], "") when the seat carries none — the honest note, not a
+    refusal: a virtual-only seat (the guests) has no hardware
+    keyboard IRQ; the injected path rides the writer's CPU."""
+    rows: list[str] = []
+    try:
+        with open(path, encoding="utf-8") as fh:
+            lines = fh.readlines()
+    except OSError as exc:
+        return [], f"{path} does not read: {exc}"
+    for line in lines[1:]:
+        name = line.split(":", 1)[0].strip()
+        rest = line.split(":", 1)[1] if ":" in line else ""
+        parts = rest.split()
+        if len(parts) < 2:
+            continue
+        label = parts[-1]
+        if any(mark in label.lower() for mark in ("i8042", "atkbd", "kbd", "keyboard", "serio")):
+            counts = parts[:-1]
+            total = sum(int(c) for c in counts if c.isdigit())
+            rows.append(f"{name} {label} (total {total})")
+    return rows, ""
+
+
+def _cpu_allowed_list(pid: int) -> tuple[str | None, str]:
+    """The player's allowed CPU list from its own status — the
+    scheduler's seat for this player."""
+    try:
+        with open(f"/proc/{pid}/status", encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("Cpus_allowed_list:"):
+                    return line.split(":", 1)[1].strip(), ""
+    except OSError as exc:
+        return None, f"/proc/{pid}/status does not read: {exc}"
+    return None, "the status carries no Cpus_allowed_list"
+
+
+def _last_run_cpu(pid: int) -> tuple[int | None, str]:
+    """The CPU of the player's LAST run (stat's processor field) —
+    the wake's landing core, read after the fact."""
+    try:
+        with open(f"/proc/{pid}/stat", encoding="utf-8") as fh:
+            stat = fh.read()
+        fields = stat.rsplit(")", 1)[1].split()
+        return int(fields[36]), ""  # field 39: the last-run processor
+    except (OSError, IndexError, ValueError) as exc:
+        return None, f"/proc/{pid}/stat does not parse: {exc}"
+
+
+def _seat_rows(led: Ledger) -> None:
+    """The wake-seat witness's rows (night-frontier-Z12): the
+    environment half of the latency physics, observed and published.
+    The player must be alive (the untraced window's own spawn)."""
+    with Step(led, "the wake-seat witness (night-frontier-Z12)"):
+        injector_cpu = os.sched_getcpu()
+        led.pass_row(
+            "the injector's own CPU names the tap's context",
+            f"cpu {injector_cpu} — the fentry body ran in this writer's "
+            "context (uinput's write path); the wake's other end is "
+            "named below",
+        )
+
+        rows, why = _input_irqs()
+        if why:
+            led.fail_row("the seat's input IRQs read", why)
+        elif rows:
+            led.info("the seat's input IRQs, observed", "; ".join(rows))
+        else:
+            led.info(
+                "the seat's input IRQs, observed",
+                "no hardware keyboard IRQ on this seat — the injected "
+                "path rides the writer's CPU (uinput carries no IRQ); "
+                "the observation names the seat's own shape",
+            )
+
+        pid, why = _read_control_slot(_PLAYER_PID_SLOT)
+        if pid is None or pid <= 0:
+            led.fail_row(
+                "the player's pid reads for the seat rows",
+                f"control slot {_PLAYER_PID_SLOT} read {pid!r}: {why}",
+            )
+            return
+        allowed, why = _cpu_allowed_list(pid)
+        if allowed is None:
+            led.fail_row("the player's CPU affinity reads", why)
+        else:
+            led.info("the player's CPU affinity, observed",
+                     f"pid {pid}: Cpus_allowed_list {allowed}")
+
+        samples: list[int] = []
+        reason = ""
+        for _ in range(_SEAT_SAMPLES):
+            cpu, why = _last_run_cpu(pid)
+            if cpu is None:
+                reason = why
+                break
+            samples.append(cpu)
+            time.sleep(_SEAT_SAMPLE_INTERVAL_S)
+        if reason:
+            led.fail_row("the player's last-run CPU samples", reason)
+        elif samples:
+            same = sum(1 for cpu in samples if cpu == injector_cpu)
+            led.info(
+                "the wake-seat split, observed",
+                f"{same} of {len(samples)} samples on the injector's cpu "
+                f"{injector_cpu} (same-core surface), "
+                f"{len(samples) - same} cross-core; the samples read "
+                f"{sorted(set(samples))} — the wake's bimodality gains "
+                "its environment half, published every push, unpinned",
+            )
+
+
 def _domain_rows(led: Ledger, records: list[_Press]) -> None:
     """The domain witness: every press's keyboard stamp must land
     inside the battery's own monotonic bracket around the injecting
@@ -1298,6 +1431,10 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
                     "early and the rows above named it)",
                 )
             _domain_rows(led, records)
+            # night-frontier-Z12: the wake-seat witness rides the
+            # still-living untraced player — the environment half of
+            # the physics the rows above just published.
+            _seat_rows(led)
         finally:
             if player is not None:
                 _drain_player(seat_env, binary, player)

@@ -185,6 +185,50 @@ def _bpf_obj_get(pin: str) -> tuple[int, str]:
     return int(rc), ""
 
 
+def _read_control_slot(slot: int) -> tuple[int | None, str]:
+    """The control map's slot value through the kernel's own bpf(2)
+    lane: BPF_OBJ_GET the pin, BPF_MAP_LOOKUP_ELEM the slot, the fd
+    closed after (the leave-no-residue law). (value, "") or (None,
+    the named reason). The PLAYER_PID slot (1) is the same lane `off`
+    wakes — the batteries read the player's own pid through the
+    product's own contract (night-frontier-Z12/Z13)."""
+    machine = os.uname().machine
+    nr = _BPF_NR.get(machine)
+    if nr is None:
+        return None, f"no __NR_bpf mapping for {machine}"
+    fd, why = _bpf_obj_get(_PIN_CONTROL)
+    if fd < 0:
+        return None, why
+    try:
+        key = ctypes.c_uint32(slot)
+        value = ctypes.c_uint32(0)
+        attr = _BpfLookupAttr(
+            map_fd=fd,
+            pad=0,
+            key=ctypes.addressof(key),
+            value=ctypes.addressof(value),
+        )
+        ctypes.set_errno(0)
+        rc = _LIBC.syscall(
+            ctypes.c_long(nr),
+            ctypes.c_long(_BPF_MAP_LOOKUP_ELEM),
+            ctypes.byref(attr),
+            ctypes.c_long(ctypes.sizeof(attr)),
+        )
+        if rc < 0:
+            err = ctypes.get_errno()
+            return None, (
+                f"bpf(BPF_MAP_LOOKUP_ELEM, control slot {slot}) failed: "
+                f"{os.strerror(err)} ({err})"
+            )
+        return int(value.value), ""
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+
+
 def _pin_fdinfo(pin: str) -> tuple[dict[str, str], str]:
     """The pin's fdinfo fields (map_id for a map pin, prog_id and
     prog_type for the program pin): ({}, "") on success or

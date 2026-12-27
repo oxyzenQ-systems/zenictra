@@ -2872,6 +2872,15 @@ afterwards. A drill that cannot make the ledger grow is the
 instrument's own red, never a silent pass. Instruments: the drill's
 rows in the full lane + the local dry-run's fifteen controls.
 
+The same night's second move, the wake-seat witness: the latency
+battery's untraced window now publishes the physics' environment
+half — the seat's keyboard-ish IRQ rows (or the honest note that a
+virtual-only seat carries none), the injector's own CPU (the
+context the fentry body ran in), the player's allowed CPUs, and
+the player's last-run CPU sampled against the injector's — as
+observations, unpinned. Instruments: the seat rows in the full lane
++ the dry-run's controls.
+
 ### night-frontier-Z13 (2026-12-28) — the admission seal: the kernel's own verdict, sealed per attach
 
 The transparency log's depth move: the estate pinned the admission

@@ -72,14 +72,7 @@ from pr_inject import UinputKeyboard, _letter_codes  # noqa: E402
 from pr_window import _PlayerReader  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 from sm_storm import _ring_capacity  # noqa: E402
-from sm_survival import (  # noqa: E402
-    _BPF_MAP_LOOKUP_ELEM,
-    _BpfLookupAttr,
-    _LIBC,
-    _PIN_CONTROL,
-    _bpf_obj_get,
-    _read_dropped,
-)
+from sm_survival import _read_control_slot, _read_dropped  # noqa: E402
 
 # The drill's storm bound: full-speed presses while the consumer is
 # stopped; the loop STOPS at the ledger's first growth, and this
@@ -123,47 +116,6 @@ def _btn_touch(node: str) -> tuple[bool | None, str]:
         return bool(byte & (1 << (BTN_TOUCH % 8))), ""
     finally:
         os.close(fd)
-
-
-def _read_control_slot(slot: int) -> tuple[int | None, str]:
-    """The control map's slot value through the kernel's own bpf(2)
-    lane (BPF_OBJ_GET the pin, BPF_MAP_LOOKUP_ELEM the slot, the fd
-    closed): (value, "") or (None, the named reason)."""
-    machine = os.uname().machine
-    nr = {"x86_64": 321, "aarch64": 280}.get(machine)
-    if nr is None:
-        return None, f"no __NR_bpf mapping for {machine}"
-    fd, why = _bpf_obj_get(_PIN_CONTROL)
-    if fd < 0:
-        return None, why
-    try:
-        key = ctypes.c_uint32(slot)
-        value = ctypes.c_uint32(0)
-        attr = _BpfLookupAttr(
-            map_fd=fd,
-            pad=0,
-            key=ctypes.addressof(key),
-            value=ctypes.addressof(value),
-        )
-        ctypes.set_errno(0)
-        rc = _LIBC.syscall(
-            ctypes.c_long(nr),
-            ctypes.c_long(_BPF_MAP_LOOKUP_ELEM),
-            ctypes.byref(attr),
-            ctypes.c_long(ctypes.sizeof(attr)),
-        )
-        if rc < 0:
-            err = ctypes.get_errno()
-            return None, (
-                f"bpf(BPF_MAP_LOOKUP_ELEM, control slot {slot}) failed: "
-                f"{os.strerror(err)} ({err})"
-            )
-        return int(value.value), ""
-    finally:
-        try:
-            os.close(fd)
-        except OSError:
-            pass
 
 
 # ── The drill's pure judges (the dry-run plants every shape) ───────────────
