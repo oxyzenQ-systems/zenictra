@@ -585,5 +585,9 @@ pub(crate) fn paint_window_backdrop(
 }
 
 #[cfg(test)]
-#[path = "../../test/overlay/backdrop_tests.rs"]
+// The three ups: paint_window rides the scene/ DIRECTORY (one level
+// deeper than scene.rs itself, whose own mounts ride two) - a two-up
+// mount here resolves into src/test and the file is never found (the
+// ffd0368 lesson: the whole compile estate went red on one dot).
+#[path = "../../../test/overlay/backdrop_tests.rs"]
 mod backdrop_tests;
