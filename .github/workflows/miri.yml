@@ -246,9 +246,15 @@ jobs:
       # The failure evidence outlives the runner: the interpreted log
       # (which test, which allocation, which borrow). The artifact
       # name carries the leg - the parallel families must not
-      # overwrite each other's evidence.
+      # overwrite each other's evidence. The condition reads CANCELLED
+      # too: a leg the runaway cap kills at the wall is cancelled, not
+      # failed - `if: failure()` alone let the seven 12.2-minute wall
+      # deaths (the first real interpreted run of the eight-leg shape,
+      # 2026-12-27) vanish with no log and no diagnosis, the exact
+      # silence the "loudly, with its log uploaded" contract was
+      # written against. A quiet death is a bug, not a verdict.
       - name: Upload Miri log on failure
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, estate SHA pin
         with:
           name: miri-log-${{ matrix.leg.slug }}
