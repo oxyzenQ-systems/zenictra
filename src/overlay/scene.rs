@@ -133,8 +133,8 @@ pub use chrome::{
 use chrome::{in_rect, input_rects};
 pub use cinema::{
     BIRTH_BLINK_MS, BIRTH_COLLAPSE_MS, BIRTH_FRAME_MS, BIRTH_GROW_MS, BIRTH_SEED_MS, BRAND_CAP_PX,
-    BRAND_FRAME_MS, BRAND_PURPLE, BRAND_WORD, BirthPhase, LASER_DROP_MS, LASER_PURPLE,
-    MOTION_FRAME_MS, WINDOW_FADE_FRAME_MS, WINDOW_FADE_MS, birth_blink_alpha, birth_collapse_shape,
+    BRAND_PURPLE, BRAND_WORD, BirthPhase, LASER_DROP_MS, LASER_PURPLE, WINDOW_FADE_MS,
+    birth_blink_alpha, birth_collapse_shape,
     birth_dot_growth, birth_emerge, birth_phase, birth_total_ms, brand_alpha, brand_total_ms,
     deferred_handoff, ease_out_cubic, echo_verdict, laser_shape, touch_adopt, window_fade_alpha,
 };
@@ -172,7 +172,7 @@ pub use sheet::{
     SHEET_PAD, SHEET_PANEL_FLOOR_H, SHEET_PANEL_MAX_H, SHEET_PANEL_MIN_H, SHEET_ROW_H,
     SHEET_RULE_MARGIN, SHEET_SWATCH_W, SheetAction, SheetCell, WindowView,
 };
-use state::{SceneState, ShmMapping};
+use state::{SceneState, ShmMapping, display_frame_ms};
 #[cfg(test)]
 use window::{WindowLabel, window_surface_centered, window_surface_centered_at};
 pub use window::{window_origin, window_scroll_max, window_surface, window_viewport};

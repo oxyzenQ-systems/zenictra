@@ -381,6 +381,6 @@ impl SceneState {
     /// The scene's live frame pace: the display's own interval (the
     /// adaptive law) or the fallback when the mode stayed silent.
     pub(super) fn frame_ms(&self) -> u64 {
-        Self::display_frame_ms(self.display_refresh_mhz)
+        display_frame_ms(self.display_refresh_mhz)
     }
 }

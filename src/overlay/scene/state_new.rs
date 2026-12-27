@@ -159,7 +159,7 @@ impl SceneState {
             // — silent until the output's mode event names the
             // display's own refresh; the fallback pace rides until
             // then, so the tests and the headless seats never drift.
-            output: output,
+            output,
             display_refresh_mhz: 0,
             motion_ms: 0,
             window_closing: None,

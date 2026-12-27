@@ -18,25 +18,25 @@ use super::*;
 fn the_pace_table_reads_the_display_mode() {
     // The silent mode rides the fallback grid — zero drift where no
     // number exists (the headless seats, the tests).
-    assert_eq!(SceneState::display_frame_ms(0), 16);
+    assert_eq!(display_frame_ms(0), 16);
     // The classic grid, floored: never slower than the display.
-    assert_eq!(SceneState::display_frame_ms(60_000), 16);
-    assert_eq!(SceneState::display_frame_ms(90_000), 11);
-    assert_eq!(SceneState::display_frame_ms(120_000), 8);
-    assert_eq!(SceneState::display_frame_ms(144_000), 6);
-    assert_eq!(SceneState::display_frame_ms(165_000), 6);
-    assert_eq!(SceneState::display_frame_ms(240_000), 4);
-    assert_eq!(SceneState::display_frame_ms(300_000), 3);
+    assert_eq!(display_frame_ms(60_000), 16);
+    assert_eq!(display_frame_ms(90_000), 11);
+    assert_eq!(display_frame_ms(120_000), 8);
+    assert_eq!(display_frame_ms(144_000), 6);
+    assert_eq!(display_frame_ms(165_000), 6);
+    assert_eq!(display_frame_ms(240_000), 4);
+    assert_eq!(display_frame_ms(300_000), 3);
     // The grid's edges.
-    assert_eq!(SceneState::display_frame_ms(1_000_000), 1);
-    assert_eq!(SceneState::display_frame_ms(4_000_000), 1);
+    assert_eq!(display_frame_ms(1_000_000), 1);
+    assert_eq!(display_frame_ms(4_000_000), 1);
     assert_eq!(
-        SceneState::display_frame_ms(55_000),
+        display_frame_ms(55_000),
         16,
         "sub-60 modes clamp to the grid's 16"
     );
     assert_eq!(
-        SceneState::display_frame_ms(30_000),
+        display_frame_ms(30_000),
         16,
         "a 30 Hz mode rides the fallback, never a slower pace"
     );
@@ -48,20 +48,20 @@ fn the_pace_table_reads_the_display_mode() {
 /// wake and the tick ride.
 #[test]
 fn the_birth_keeps_its_designed_cap() {
-    let pace = SceneState::display_frame_ms(120_000);
+    let pace = display_frame_ms(120_000);
     assert_eq!(
         BIRTH_FRAME_MS.max(pace),
         33,
         "the birth stays 30 fps on a 120 Hz screen"
     );
-    let slow = SceneState::display_frame_ms(30_000);
+    let slow = display_frame_ms(30_000);
     assert_eq!(
         BIRTH_FRAME_MS.max(slow),
         33,
         "a sub-60 display keeps the cap too"
     );
     assert_eq!(
-        BIRTH_FRAME_MS.max(SceneState::display_frame_ms(60_000)),
+        BIRTH_FRAME_MS.max(display_frame_ms(60_000)),
         33,
         "at 60 Hz the cap and the interval agree on the grid"
     );

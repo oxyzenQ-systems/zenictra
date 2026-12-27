@@ -514,7 +514,7 @@ fn bayer_dither(x: i32, y: i32) -> f64 {
 pub(crate) fn paint_window_backdrop(
     pixels: &mut [u32],
     width: i32,
-    height: i32,
+    _height: i32,
     panel: (i32, i32, i32, i32),
     variant: WindowBackdrop,
     alpha: f64,

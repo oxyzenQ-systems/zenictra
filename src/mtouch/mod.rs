@@ -72,7 +72,7 @@
 use std::cell::Cell;
 use std::os::fd::OwnedFd;
 
-mod uaccess;
+pub(crate) mod uaccess;
 
 use crate::inject::{
     ABS_CNT, EV_ABS, EV_KEY, EV_SYN, UI_SET_ABSBIT, UI_SET_EVBIT, UI_SET_KEYBIT, create_device,
