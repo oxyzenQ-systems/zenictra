@@ -111,7 +111,12 @@ pub(super) fn paint_window(
         pixels,
         width,
         height,
-        viewport,
+        // The stage rides the estate's own (x, y, w, h) shape: the
+        // viewport's corner pair narrows to it here (the painter's
+        // loops bound on sx+sw, sy+sh - a corner pair passed whole
+        // would paint past the viewport's bottom into the gap band,
+        // the 8cb4fbf lesson the scroll pin named).
+        (viewport.0, viewport.1, viewport.2 - viewport.0, viewport.3 - viewport.1),
         &exclusions,
         WINDOW_BACKDROP,
         style.opacity,
