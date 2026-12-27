@@ -70,11 +70,9 @@ mod proofs {
     use crate::ebpf::ring::{RECORD_BYTES, RING_BYTE_SIZE, RINGBUF_HDR_BYTES, burst_capacity};
     use crate::inject::{EV_ABS, EV_KEY};
     use crate::keys::key_for_keycode;
-    use crate::mtouch::{
-        ABS_MT_POSITION_X, ABS_MT_POSITION_Y, ABS_MT_SLOT, ABS_MT_TRACKING_ID, BTN_TOUCH,
-        TRACKING_ID_MAX, advance_tracking_id, btn_touch_on_down, btn_touch_on_lift,
-        lift_all_events, touch_down_events, touch_up_events,
-    };
+    // night-caffeine-3: the touch-frame imports live in kani_frame.rs
+    // (their harnesses moved at the split); this module's own harnesses
+    // read none of them — the deny gate named the dead list.
     use crate::overlay::font::{GLYPH_H, GLYPH_W, glyph};
 
     /// The row constants of the written observation domain — the
@@ -375,5 +373,13 @@ mod proofs {
 // wrapper — a copy artifact the wholesale lane's line-length law
 // priced at two 121-character pins — so the harness fns are
 // frame_proofs' own items and the paths shortened by one seat).
+// night-caffeine-3, the no-mercy warning law's own lesson: the
+// module rides #[cfg(kani)] like its sibling — the harnesses (and
+// this file's own mtouch imports) exist for the VERIFIER alone,
+// and a plain build compiling them bred the unused-import warnings
+// the deny gate correctly refused. The gate and the verifier agree:
+// the seat exists under --cfg kani, exactly where the --harness
+// paths resolve.
+#[cfg(kani)]
 #[path = "kani_frame.rs"]
 mod frame_proofs;

@@ -313,6 +313,11 @@ fn the_window_paints_its_panel_labels_and_cells() {
     // two consumers, the same truth).
     let (panel, _, cells, labels) = window_surface_centered(&window_view(), w, h);
     let (px, py, _pw, _ph) = panel;
+    // The miri build compiles the fixture small; the cells' readers
+    // below ride cfg(not(miri)), so the bind is consumed only there —
+    // the underscore keeps the miri leg's deny honest.
+    #[cfg(miri)]
+    let _ = &cells;
     let mut chrome = chrome_window(window_view(), console_home(w, s.size));
     chrome.window_origin = (px, py);
     render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &chrome, &s);
