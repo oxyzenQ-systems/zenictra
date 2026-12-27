@@ -91,6 +91,12 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-caffeine-5.md](audit-night-caffeine-5.md) (2026-12-27) — the
+    miri lane's survival kit (the duplicate copy, the single-test
+    walls, the canceller - all three causes named from the CI's
+    own logs), the seven measured walls priced to their native
+    lanes, the lane's first full green COMPLETED verdict, and the
+    owner's week-one field record
   - [audit-night-caffeine-4.md](audit-night-caffeine-4.md) (2026-12-27) — the
     verification round (all six audit asks re-read against the tree),
     the title-box fix (the labels ride the light, proven by the A/B

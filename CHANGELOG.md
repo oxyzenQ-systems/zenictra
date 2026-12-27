@@ -2806,19 +2806,27 @@ documented record.
   its own logs: the runner's `--bins` OVERRIDES the spike
   binary's manifest `test = false`, so every scene family's leg
   ran its tests TWICE - the runner now rides `--bin zenictra`
-  (one bin, one home, the doc-test exclusion keeps). Four
-  whole-estate render walks measured as single-test walls on
-  the evening fleet (the keyboard field past 7 min, the close
-  fade past 8.5, the curve coverage past 8, the fade row past
-  10) take the estate pin's own precedent - the named-ignore
-  carries its measured price, the native lane owns the pin. The
-  fat seats are re-cut (scene 4 alone - its window-size walk
-  measured 287 s inside a 603 s seat - then 5-6, 7-8, 9; the
-  glyph fields their own leg; the paint early pins per seat),
-  the coverage net holds over the thirteen-leg table, and the
-  workflow's canceller is retired (`cancel-in-progress: false`)
-  - a cancelled run can never carry a verdict, and a superseded
-  run now queues (~10 min) so every push keeps its own.
+  (one bin, one home, the doc-test exclusion keeps). The
+  single-test walls - whole-estate render walks and whole-grid
+  field walks that outrun the ten-minute wall ALONE - took the
+  estate pin's own precedent one CI verdict at a time: the
+  keyboard field (past 7 min), the close fade (past 8.5), the
+  curve coverage (past 8), the fade row (past 10), then the
+  corners' rounding walk (past 10), the live color dot (a
+  2.3M-pixel estate render, past 9.5), and the scale-one domain
+  walk (past 9) - each named-ignore carries its measured price,
+  the native lane owns the pin. The fat seats are re-cut (scene
+  4 alone - its window-size walk measured 287 s inside a 603 s
+  seat - then 5-6, 7-8, 9; the glyph fields their own leg; the
+  paint early pins per seat), the coverage net holds over the
+  thirteen-leg table, and the workflow's canceller is retired
+  (`cancel-in-progress: false`) - a cancelled run can never
+  carry a verdict, and a superseded run now queues (~10 min) so
+  every push keeps its own. **The lane's verdict after the
+  kit: thirteen of thirteen legs green - its first full
+  COMPLETED pass**, the local interpreter retired for good (the
+  CI's own logs carried every number this round, exactly as the
+  owner asked).
 - **The field record.** `docs/FIELD_RECORD.md`: the owner's own
   one-week testimony - PUBG Mobile and Mobile Legends: Bang
   Bang, the play smooth, the results beyond expectations, the
