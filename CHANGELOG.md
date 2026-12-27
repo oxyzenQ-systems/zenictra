@@ -2914,8 +2914,16 @@ shape) and judges every held socket against the kernel's own unix
 table — an fd outside the categories, or a socket outside the
 family (the smuggled listener), is red with the target named.
 Instruments: the engine's own selftest (the categorizer's every
-shape, the unix-table parser over a planted table, the judge's
-clean and smuggled shapes).
+shape, the unix-table parser over a planted table, the judge's clean
+and smuggled shapes).
+
+The census's first live run caught exactly the shape it exists to
+name: the player's fd 2 held the battery's own stderr capture
+(.zt-battery/zenrrc-*/player.err) — the harness's fd, not the
+player's design. The category is now named (harness — a file under
+the session's own workdir), so the census judges the player's
+design and names the harness's own files honestly, never a silent
+pass and never a false red.
 
 ### night-cafe, round two + night-depth-cleanup (2026-12-27) — the remainders closed: one engine name, the reference's README shape, the ignore gaps
 

@@ -256,16 +256,23 @@ def run(cmd: list[str], timeout: int = 60) -> tuple[int, str]:
 #   pipe   — pipe:[...] (the wake pipe, the harness's stdio)
 #   stdio  — /dev/null, /dev/pts/* (a terminal's own files)
 #   anon   — anon_inode:[...] (a bpf object fd taken from the load)
+#   harness — a file under the SESSION's own workdir (the battery's
+#             stderr capture the player was spawned with — the
+#             harness's fd, named by the session, not the player's
+#             design; the first live census caught exactly this
+#             file and named it)
 #
 # A target outside this set answers "unknown" and the row is red with
 # the target printed — the syscall allowlist's sibling at the fd layer.
 
 
-def categorize_fd(target: str) -> str:
+def categorize_fd(target: str, harness_dir: str = "") -> str:
     """The fd's category from its /proc link target — the design's own
     shape; an unrecognized target answers "unknown" (red by name)."""
     if target.startswith("/sys/fs/bpf/zenictra/"):
         return "pin"
+    if harness_dir and target.startswith(harness_dir + os.sep):
+        return "harness"
     if target == "/dev/uinput":
         return "uinput"
     if target.startswith("socket:"):
@@ -281,7 +288,7 @@ def categorize_fd(target: str) -> str:
     return "unknown"
 
 
-def fd_census(pid: int) -> tuple[dict[str, int], list[str], list[str], str]:
+def fd_census(pid: int, harness_dir: str = "") -> tuple[dict[str, int], list[str], list[str], str]:
     """The held-fd surface of one pid: (counts per category, the
     unknown targets, the held socket inodes, "") or ({}, [], [], the
     named reason). An fd that vanishes between listdir and readlink is
@@ -299,7 +306,7 @@ def fd_census(pid: int) -> tuple[dict[str, int], list[str], list[str], str]:
             target = os.readlink(f"/proc/{pid}/fd/{name}")
         except OSError:
             continue
-        category = categorize_fd(target)
+        category = categorize_fd(target, harness_dir)
         if category == "unknown":
             unknown.append(target)
         elif category == "socket":
@@ -353,10 +360,12 @@ def judge_fd_census(counts: dict[str, int], unknown: list[str],
     return True, detail or "(no held fds)"
 
 
-def fd_census_row(led: Ledger, pid: int) -> None:
+def fd_census_row(led: Ledger, pid: int, harness_dir: str = "") -> None:
     """The player's held-fd surface, censused at rest (the landed,
-    quiet player — the session's own instrument)."""
-    counts, unknown, sockets, why = fd_census(pid)
+    quiet player — the session's own instrument). `harness_dir` names
+    the session's own workdir: the battery's stderr capture rides the
+    player's fd 2, an honest harness fd, never the player's design."""
+    counts, unknown, sockets, why = fd_census(pid, harness_dir)
     if why:
         led.result("the player's held-fd surface reads", "SKIP", why)
         return
@@ -693,7 +702,7 @@ words: {tail!r}",
             # The held-fd surface (night-frontier-Z13): the landed,
             # quiet player censused by category — the design's own
             # shape, an fd outside it red with the target named.
-            fd_census_row(led, pid)
+            fd_census_row(led, pid, workdir)
 
             print("── WARMUP " + "─" * 56, flush=True)
             if not player_alive(pid):

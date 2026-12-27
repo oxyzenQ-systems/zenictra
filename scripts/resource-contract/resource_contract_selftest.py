@@ -157,6 +157,9 @@ def main() -> int:
     # (A socket's FAMILY is not visible in the fd target — every
     # socket reads "socket:[inode]"; the family witness is the unix
     # table row below, never the categorizer's guess.)
+    check("the harness's own capture file under the session workdir is a named category",
+          categorize_fd("/home/runner/.zt-battery/zenrrc-54ysixdd/player.err",
+                        "/home/runner/.zt-battery/zenrrc-54ysixdd") == "harness")
     for target in (
         "/dev/input/event3",    # a device grab the contract forbids
         "/home/user/.config/zenictra/zenictra.toml",  # a held config file

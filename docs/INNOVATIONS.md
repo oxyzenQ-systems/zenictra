@@ -140,7 +140,12 @@ on a kernel line. Landed as the transparency log's v2 grammar:
    socket's family; a held socket whose inode is ABSENT from it is
    another family entirely — the smuggled listener). An fd
    outside the categories, or a socket outside the family, is red
-   with the target named.
+   with the target named. The first live run caught exactly the
+   shape the census exists to name: the player's fd 2 holding the
+   battery's own stderr capture (the harness's fd, not the
+   player's design) — now the named `harness` category (a file
+   under the session's own workdir), judged honestly instead of
+   silently passed or falsely redded.
 
 Instruments: the attest-log pins
 (`test/ebpf/attest_log_tests.rs` — the v2 round-trip, the v1
