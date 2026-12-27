@@ -15,53 +15,68 @@
 #
 # THE COMPACTNESS LAW (night-masterzen-2, the owner's own rule, the
 # whole CI's law now): no lane may run long past its budget until
-# something cancels it without a reason. The first shape of this lane
-# broke the law - one job interpreted the whole audited scope, the
-# scene paint pins alone cost ~2.5 interpreted minutes PER TEST
-# (921k-element canvas allocations the interpreter pays element by
-# element), and the 15-minute fail-fast cap cancelled a HEALTHY run
-# mid-family (39 minutes wall, verdict unknown). Three instruments
-# hold the lane inside the ~5-minute wall now:
+# something cancels it. The first shape of this lane broke the law -
+# one job interpreted the whole audited scope, the scene paint pins
+# alone cost ~2.5 interpreted minutes PER TEST (921k-element canvas
+# allocations the interpreter pays element by element), and the
+# 15-minute fail-fast cap cancelled a HEALTHY run mid-family (39
+# minutes wall, verdict unknown).
+#
+# THE EIGHT-MINUTE OWNER LAW (night-decaf-1, 2026-12-27): no miri leg
+# may RUN longer than eight minutes - not calm, not on the loaded
+# fleet's ~40-percent-slower days. The measured shapes that forced
+# the law: the scene lane (one job over ten seats by then) 7m16s
+# calm / 10m15s loaded BEFORE seats seven through nine even existed;
+# the paint deep estate killed at the 16- and 24-minute walls twenty
+# consecutive times on 2026-12-26; and the "instant" pure core green
+# at 1241 s under fleet contention - the wall kept killing healthy
+# work, so the wall was not the fix. The legs are RE-CUT instead:
 #
 #   1. `--bins` in the runner: the doc-test lane never compiles under
-#      miri - docs are prose, not UB surface. The interpreted run had
-#      been building the doctest target after the unit families (the
-#      owner watched it "testing docs"); the native cargo test lanes
-#      still own every doctest.
+#      miri - docs are prose, not UB surface. The native cargo test
+#      lanes still own every doctest.
 #   2. The interpreted twins: the paint pins fixture miri-sized
-#      canvases (the testkit law in src/overlay/scene.rs - the canvas
-#      shrinks 64x under the interpreter; every assertion is
-#      bubble-local or canvas-relative, so the same law reads at
-#      either size, and the native lanes keep the owner's own
-#      canvas).
-#   3. The micro-split below: the audited families ride PARALLEL jobs
-#      split at the WEIGHT seams, not per module - three jobs, not
-#      six: (a) the pure core (the instant families together), (b)
-#      the scene lane, (c) the paint lane (the heavy interpreted
-#      half). Fewer, heavier-right-sized jobs also keep the runner
-#      queue honest - every extra parallel job contends with the
-#      other twelve workflows' jobs for a hosted runner, and a queued
-#      job is as wasted as a slow one.
+#      canvases (the testkit law in src/overlay/scene.rs - the
+#      canvas shrinks 64x under the interpreter).
+#   3. THE LEG TABLE (night-decaf-1): the audited scope pre-cut at
+#      the weight seams into EIGHT legs, each <= four seats - the
+#      verb core and the tables split, the scene family's ten seats
+#      split three ways (1-3 / 4-6 / 7-9), the paint family rides
+#      early / mid / deep with the deep estate ALONE (the birth
+#      walk, the previews, the bench - the shape that died at the
+#      walls). The table lives ONCE, in scripts/lib/miri.sh
+#      (MIRI_LEGS), and this workflow's matrix is GENERATED from it
+#      by the setup job below (`build.sh miri --legs-json`) - a
+#      contributor's `--leg <slug>` and CI's parallel jobs can never
+#      drift apart, and adding a family means editing one file.
+#      Eight parallel legs (four before) contend with the other
+#      lanes' jobs for hosted runners - the queue-wait tradeoff is
+#      the law's own: a queued leg still RUNS inside eight minutes,
+#      and the concurrency group below cancels the superseded runs
+#      that would queue duplicates.
+#
+# THE COVERAGE NET, BY CONSTRUCTION: the setup job's emitter fails
+# loudly when a leg's family filter reaches no audited family (a
+# seat renamed or moved - caught before any toolchain download) or
+# when an audited family is reached by no leg (audited locally,
+# never here - the exact gap that hid overlay::font::field_tests
+# from MIRI_AUDIT_MODULES until night-decaf-1). The harness's own
+# zero-match law stays as the second layer: a filtered run that
+# matches zero tests is red, never silently green.
 #
 # Scope: the audited pure families (MIRI_AUDIT_MODULES in
 # scripts/lib/miri.sh) - the verb decision core, the input-event BTF
 # slot contract, the observation-domain predicate, the evdev keycode
-# table, the 5x7 glyph table, the scene laws and chrome pins, and the
-# bubble renderer's paint pins. The admission law lives with the
-# list: a test that reads /proc, /sys, or the filesystem, spawns
-# processes or threads, or calls the foreign libc ABI must never
-# enter the families without #[cfg_attr(miri, ignore = "reason")] -
-# it keeps running NATIVELY in every other lane (ci.yml's cargo test
-# and the proof battery own the filesystem and kernel surface). The
-# loader and pin families stay outside the scope by the same boundary
-# law: they are the kernel-object estate.
-#
-# The drift net: a matrix job whose filter matches ZERO tests fails
-# loudly (the runner's filtered zero-match law) - a renamed module
-# turns the lane red instead of silently green. The union of the
-# matrix filters IS MIRI_AUDIT_MODULES: a family added there without
-# a job here is caught by the local default run (the stamp's
-# modules= line), a family here without a module dies at zero-match.
+# table, the 5x7 glyph table and its field tests, the scene laws and
+# chrome pins, and the bubble renderer's paint pins. The admission
+# law lives with the list: a test that reads /proc, /sys, or the
+# filesystem, spawns processes or threads, or calls the foreign libc
+# ABI must never enter the families without
+# #[cfg_attr(miri, ignore = "reason")] - it keeps running NATIVELY in
+# every other lane (ci.yml's cargo test and the proof battery own
+# the filesystem and kernel surface). The loader and pin families
+# stay outside the scope by the same boundary law: they are the
+# kernel-object estate.
 #
 # The push and pull_request triggers STAY (the owner's contract is a
 # fast UB net on every code push, not an absent one): UNFILTERED (the
@@ -79,12 +94,11 @@
 # ebpf-build cache the ci.yml lanes ride. No system packages: the
 # pure families need no host headers.
 #
-# The interpreted run is bounded by the fail-fast cap below; a
-# burden test that slips past the admission law dies loudly inside it
-# instead of hanging the runner. The cap is 10 minutes against a
-# ~4-minute expected shape - four times the headroom: only a true
-# runaway dies, never a healthy run (the cancelled-at-15 shape was
-# the law's violation, not its enforcement).
+# The runaway cap: twelve minutes - the law's own eight plus the
+# design's original ~4-minute runaway margin, re-based onto the LAW
+# instead of the fleet's weather. A healthy leg never nears it; a
+# burden test that slipped the admission law dies inside it, loudly,
+# with its log uploaded - at half the waste the 24-minute wall paid.
 
 name: Dragon Guard - Miri
 
@@ -110,72 +124,48 @@ env:
   RUST_BACKTRACE: 1
 
 jobs:
+  # The matrix is GENERATED, not hand-written (night-decaf-1): the
+  # leg table in scripts/lib/miri.sh is the single source of truth,
+  # this job prints it and emits the JSON the miri job feeds to
+  # fromJSON. The coverage net runs inside the emitter - a drifted
+  # seat turns THIS job red before a single toolchain download, and
+  # the miri job never starts on a split that cannot cover the
+  # audited scope. Five minutes is a generous ceiling: the emitter is
+  # table arithmetic (no cargo, no git, no rustup).
+  legs:
+    name: The leg table (the generated matrix)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          # The checkout token never outlives this step - no later
+          # step can read it back.
+          persist-credentials: false
+
+      - name: Emit the matrix from the runner (the drift net, by construction)
+        id: legs
+        run: |
+          ./scripts/build.sh miri --legs
+          MATRIX="$(./scripts/build.sh miri --legs-json)"
+          echo "matrix=${MATRIX}" >> "${GITHUB_OUTPUT}"
+
   miri:
     name: ${{ matrix.leg.title }}
+    needs: legs
     runs-on: ubuntu-24.04
-    # The compactness law's runaway cap. The original shape: 10
-    # minutes against a ~4-minute family. The family grew with the
-    # estate (night-cybergym-11's own additions beside the
-    # pre-existing window paint pins) and the fleet's loaded days
-    # run the interpreter ~40 percent slower than its calm ones —
-    # the same envelope the latency battery's write row names. The
-    # MEASURED shapes (night-cybergym-11's CI round): the green
-    # scene lane 7m16s on a calm day, 10m15s twice on a loaded one
-    # (killed mid-family, 109 tests ok); the paint lane 6m54s
-    # after its canvas-law round. The cap grew to 16 minutes —
-    # the same ~4-minute runaway margin the original carried, now
-    # measured against the loaded-day shape, not the calm one. A
-    # burden test that slipped the admission law still dies here,
-    # loudly, with its log uploaded. The cap grows to 24 minutes
-    # (night-cybercryo-15, the loaded-fleet day 2026-12-26): the
-    # two heavy legs were killed at the 16-minute wall on every
-    # push that day — twenty consecutive runs, the pure core green
-    # in 3.5m each time, the test counts unchanged by the 600-LOC
-    # splits (the same tests, new module seats) — the fleet's own
-    # day ran the interpreter past the 40-percent envelope and the
-    # wall never let a leg finish. The margin over the kill point
-    # is the design's own (~8 minutes); a true burden test still
-    # dies inside it, loudly. If 24 still kills a leg, the next
-    # measured bump is the owner's call.
-    timeout-minutes: 24
+    # The compactness law's runaway cap (see the header: the law's
+    # own eight minutes plus the design's ~4-minute margin).
+    timeout-minutes: 12
     strategy:
       # Every family's verdict stands on its own: one red family
       # must not cancel the others' evidence.
       fail-fast: false
-      matrix:
-        # The weight seams (the compactness law): the instant pure
-        # families share one job; the scene lane and the paint
-        # family ride their own — the paint family splits AGAIN at
-        # its own seam (night-cybercryo-18): the early pins and the
-        # deep estate (the birth walk, the previews, the bench)
-        # measure as two lanes under the loaded fleet, so one job
-        # per half keeps every leg inside the cap the measured way.
-        # The union of these filters is MIRI_AUDIT_MODULES - keep
-        # the lists in lockstep (the drift net above owns the catch).
-        leg:
-          - title: "Miri UB verification - the pure core"
-            families: "commands::,ebpf::args::tests,ebpf::filter::tests,keys::tests,overlay::font::tests,overlay::font::field_tests"
-            slug: pure-core
-          - title: "Miri UB verification - the scene lane"
-            # No trailing :: so one filter covers the family's six
-            # split parts (tests_2..tests_6, night-cybercryo-8).
-            families: "overlay::scene::tests"
-            slug: scene-lane
-          - title: "Miri UB verification - the paint lane (the early pins)"
-            # The family's first two parts: the fill, ring and style
-            # pins. The trailing :: is LOAD-BEARING here: the bare
-            # family name is a substring of paint_tests_2..5, and the
-            # first cut's bare name ran the whole family in this leg
-            # (40 tests, the wall's own count) while the deep leg ran
-            # its half - the two legs together burned the family
-            # twice. The seats are named exactly.
-            families: "overlay::scene::paint_tests::,overlay::scene::paint_tests_2::"
-            slug: paint-early
-          - title: "Miri UB verification - the paint lane (the deep estate)"
-            # The family's last three parts: the miri-heavy boxes,
-            # the birth walk, the previews and the bench.
-            families: "overlay::scene::paint_tests_3,overlay::scene::paint_tests_4,overlay::scene::paint_tests_5"
-            slug: paint-deep
+      # The generated matrix (the legs job above): one entry per leg
+      # of MIRI_LEGS, each carrying title, families (the runner's
+      # --filter comma list) and slug.
+      matrix: ${{ fromJSON(needs.legs.outputs.matrix) }}
 
     steps:
       - name: Checkout
@@ -240,7 +230,7 @@ jobs:
       # component must fail loudly rather than silently download a
       # moving one. The runner rides --bins (the doc-test lane never
       # compiles under the interpreter) and fails loudly if the
-      # filter matches zero tests (the drift net).
+      # filter matches zero tests (the drift net's second layer).
       - name: Run Miri (scripts/build.sh miri --no-install --filter)
         run: |
           ./scripts/build.sh miri --no-install --filter "${{ matrix.leg.families }}"
