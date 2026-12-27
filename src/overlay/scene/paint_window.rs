@@ -97,16 +97,19 @@ pub(super) fn paint_window(
     // implemented and pinned). The light paints the VIEWPORT's stage
     // (the scroll law's own bounds — the header, the footer, and the
     // gap bands stay the panel's pure black) and YIELDS to the
-    // machinery: every cell's and every label's rect is the ink's
-    // own black-backed stage (the crystal cut and the blink fills
-    // blend over the scrim exactly as their pins were cut), the
-    // light reading in the gaps and margins between them — light
-    // behind smoke.
-    let exclusions: Vec<(i32, i32, i32, i32)> = cells
-        .iter()
-        .map(|c| c.rect)
-        .chain(labels.iter().map(|l| l.rect))
-        .collect();
+    // machinery's plates: every CELL's rect is the ink's own
+    // black-backed stage (the crystal cut and the blink fills blend
+    // over the scrim exactly as their pins were cut), the light
+    // reading in the gaps and margins between them — light behind
+    // smoke. night-caffeine-4, the owner's report ("the titles sit
+    // in sharp-cornered black boxes, unsynced with the gradient
+    // background"): the LABELS ride the light now — a plain word's
+    // rect is NOT an exclusion anymore (a title is ink, not
+    // machinery; the light's identity is the 30%-luminance law the
+    // ink reads above by design), so the stage's gradient flows
+    // under every title, value, and debug row, and the black stage
+    // boxes the owner watched are gone by construction.
+    let exclusions: Vec<(i32, i32, i32, i32)> = cells.iter().map(|c| c.rect).collect();
     paint_window_backdrop(
         pixels,
         width,

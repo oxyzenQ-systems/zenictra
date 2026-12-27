@@ -515,15 +515,25 @@ fn the_refused_field_blinks_its_own_color() {
         .iter()
         .find(|l| l.word == "debug: b is already use for key-2")
         .expect("the debug row carries the refusal's word");
+    // night-caffeine-4, the labels-ride-the-light law: the debug
+    // row is a LABEL — the backdrop's light flows under its glyphs,
+    // so the ink composes over the nebula, never over the retired
+    // black stage box. The two inks stay told apart by their OWN
+    // channels whatever the light beneath them: the yellow's lead
+    // (r far above g, g far above b, the verdict color's identity)
+    // against the letter ink's neutral-bright read.
+    let yellow_lead = |pixel: u32| {
+        let (r, g, b) = ((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF);
+        r > g + 15 && r > b + 60 && r > 140
+    };
+    let letter_lead = |pixel: u32| {
+        let (r, g, b) = ((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF);
+        r > 180 && g > 180 && b > 170 && (r.max(g).max(b) - r.min(g).min(b)) < 40
+    };
     let mut ink = 0;
     for py in debug.rect.1..debug.rect.1 + debug.rect.3 {
         for px in debug.rect.0..debug.rect.0 + debug.rect.2 {
-            if pixels[(py * w + px) as usize]
-                == blend_over(
-                    premultiplied(BLACK, 1.0),
-                    premultiplied(super::BLINK_YELLOW, 0.85),
-                )
-            {
+            if yellow_lead(pixels[(py * w + px) as usize]) {
                 ink += 1;
             }
         }
@@ -555,17 +565,21 @@ fn the_refused_field_blinks_its_own_color() {
         "the dark half paints the plain box"
     );
     let mut yellow = 0;
+    let mut letters = 0;
     for py in debug.rect.1..debug.rect.1 + debug.rect.3 {
         for px in debug.rect.0..debug.rect.0 + debug.rect.2 {
-            if pixels[(py * w + px) as usize]
-                == blend_over(
-                    premultiplied(BLACK, 1.0),
-                    premultiplied(super::BLINK_YELLOW, 0.85),
-                )
-            {
+            let pixel = pixels[(py * w + px) as usize];
+            if yellow_lead(pixel) {
                 yellow += 1;
+            }
+            if letter_lead(pixel) {
+                letters += 1;
             }
         }
     }
     assert_eq!(yellow, 0, "the dark half paints the letter ink");
+    assert!(
+        letters > 20,
+        "the dark half's debug row wears the letter ink over the light ({letters} px)"
+    );
 }

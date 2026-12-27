@@ -329,3 +329,86 @@ fn the_gamma_ramp_keeps_the_original_law() {
         "the gamma ramp is the linear ink scale (the original law)"
     );
 }
+
+/// night-caffeine-4, the owner's report ("the titles sit in
+/// sharp-cornered black boxes, unsynced with the gradient"): the
+/// light flows UNDER the labels and yields to the cells. Rendered
+/// whole on the owner's own canvas — the content label nearest the
+/// stage's center reads the LIGHT at its own rect's ink-free bottom
+/// row (the black stage box is gone), while the content cell
+/// nearest the same center keeps its black-backed stage at the
+/// chamfer's cut corner (the crystal plates' pins were cut over the
+/// black scrim, and they hold). Native-only: one full window render
+/// walks the whole 2.3M-pixel estate — the miri admission law's
+/// named-ignore shape (the press-sink pin's own precedent; the
+/// interpreted walk pays the whole estate for one pixel's truth).
+#[test]
+#[cfg_attr(
+    miri,
+    ignore = "the owner's own 1920x1200 canvas, one full window render: the interpreted walk pays the whole 2.3M-pixel estate for one pixel's truth - the press-sink pin's own precedent, the native lanes own it"
+)]
+fn the_light_flows_under_the_labels_and_yields_to_the_cells() {
+    let (w, h) = (1920, 1200);
+    let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+    let s = testkit::style();
+    let view = testkit::window_view();
+    let (panel, _grip, cells, labels) = window_surface_centered(&view, w, h);
+    let (viewport_top, viewport_bottom) = window_viewport(panel);
+    let mut chrome = testkit::chrome_window(view, console_home(w, s.size));
+    chrome.window_origin = (panel.0, panel.1);
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    // The stage's own center — the glow's seat — and the candidate
+    // filters: content labels (a word, not a rule) and content
+    // cells (before the pinned footer) whose rects stand whole
+    // inside the viewport band, the rows the light actually reaches
+    // at scroll zero.
+    let center = (
+        f64::from(panel.0 + panel.2 / 2),
+        f64::from((viewport_top + viewport_bottom) / 2),
+    );
+    let dist = |rect: (i32, i32, i32, i32)| {
+        let (cx, cy) = (rect.0 + rect.2 / 2, rect.1 + rect.3 / 2);
+        (f64::from(cx) - center.0).hypot(f64::from(cy) - center.1)
+    };
+    let in_band =
+        |rect: (i32, i32, i32, i32)| rect.1 >= viewport_top && rect.1 + rect.3 <= viewport_bottom;
+    let label = labels
+        .iter()
+        .filter(|l| !l.rule && !l.word.is_empty() && in_band(l.rect))
+        .min_by(|a, b| dist(a.rect).total_cmp(&dist(b.rect)))
+        .expect("a content label rides the viewport's lit band");
+    let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
+    let cell = cells
+        .iter()
+        .enumerate()
+        .filter(|(index, c)| *index < footer_from && in_band(c.rect))
+        .min_by(|(_, a), (_, b)| dist(a.rect).total_cmp(&dist(b.rect)))
+        .map(|(_, c)| c)
+        .expect("a content cell rides the viewport's lit band");
+    // The label's truth: its rect's own bottom row (the glyphs end
+    // rows above it at every label scale — the body's 14 px band
+    // ends 6 px up, the title's 21 px band 3 px up) at the rect's
+    // horizontal middle reads the LIGHT, never the panel's black —
+    // the old lane excluded the whole rect and left this exact
+    // pixel the sharp-cornered box the owner watched.
+    let (lx, ly, lw, lh) = label.rect;
+    let probe = pixels[((ly + lh - 2) * w + lx + lw / 2) as usize];
+    assert_ne!(
+        probe,
+        premultiplied(BLACK, 1.0),
+        "the label '{}' rides the light — its rect's ink-free band reads the nebula, \
+         never the black stage box",
+        label.word
+    );
+    // The cell's truth: its rect's own top-left corner sits INSIDE
+    // the chamfer's cut (the octagon never paints it), and the
+    // exclusion keeps it the panel's pure black — the plates' pins
+    // hold over the black scrim, whatever the light around them.
+    let (cx, cy, _cw, _ch) = cell.rect;
+    assert_eq!(
+        pixels[((cy + 1) * w + cx + 1) as usize],
+        premultiplied(BLACK, 1.0),
+        "the cell '{}' keeps its black-backed stage at the chamfer's cut corner",
+        cell.word
+    );
+}

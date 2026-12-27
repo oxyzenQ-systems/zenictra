@@ -31,10 +31,15 @@ use super::*;
 // smoke, never a paint job over the machinery), the weight rides
 // one 4x4 ordered dither, and the paint stays inside the VIEWPORT's
 // own band (the scroll law's stage) at the panel's alpha, yielding
-// to every cell's and every label's rect — their pins were cut over
-// the black scrim, and the scrim under the ink does not move.
-// Neither is a CSS-rotate linear gradient: the luminance curves are
-// shaped, the banding is killed, and the stage is the window's own.
+// to every CELL's rect — the plates' pins were cut over the black
+// scrim, and the scrim under the ink does not move.
+// night-caffeine-4, the owner's report ("the titles sit in
+// sharp-cornered black boxes"): the LABELS ride the light — the
+// window painter passes the cells' rects alone, so the gradient
+// flows under every plain word and the ink reads above it (the
+// light's own identity law). Neither is a CSS-rotate linear
+// gradient: the luminance curves are shaped, the banding is killed,
+// and the stage is the window's own.
 
 /// The backdrop's light identity: the brand purple's deep twin —
 /// the same hue at 30% luminance (#A855F7 -> #32194A; the rows'
@@ -242,11 +247,14 @@ fn bayer_dither(x: i32, y: i32) -> f64 {
 /// inside the stage's own bounds (the viewport: the scroll law's
 /// band — the header, the footer and the gap bands stay the panel's
 /// pure black), YIELDING to the machinery: every exclusion rect (a
-/// cell's or a label's own rect) keeps the ink's black-backed stage,
-/// the crystal cut and the blink fills blending over the scrim
-/// exactly as their pins were cut. The light reads in the gaps and
-/// margins between the machinery — light behind smoke. The aurora
-/// pools over the stage's height; the nebula centers on the stage.
+/// cell's own plate) keeps the ink's black-backed stage, the crystal
+/// cut and the blink fills blending over the scrim exactly as their
+/// pins were cut. night-caffeine-4: the caller hands the CELLS'
+/// rects alone — the labels ride the light (the ink reads above it),
+/// and the black stage boxes the owner watched are gone. The light
+/// reads in the gaps and margins between the machinery — light
+/// behind smoke. The aurora pools over the stage's height; the
+/// nebula centers on the stage.
 ///
 /// The drag lane's own law (night-caffeine-3, the drag-lag fix): the
 /// exclusion test is ROW-BANDED, never per-pixel — the old lane ran
