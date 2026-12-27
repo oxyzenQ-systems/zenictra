@@ -252,10 +252,24 @@ pub const PRESS_SINK_PX: i32 = 2;
 
 /// The window drag's repaint pace (night-cybergym-4, the "kesetrum"
 /// fix): the coalescing's time gate — one full-scene repaint per
-/// ~16 ms while the header grip is held, the Frame event flushing
-/// the batch's final position. Compositor-independent (a seat too
-/// old for Frame events still rides the pace alone).
-const WINDOW_DRAG_PACE: std::time::Duration = std::time::Duration::from_millis(16);
+/// frame interval while the header grip is held, the Frame event
+/// flushing the batch's final position. Compositor-independent (a
+/// seat too old for Frame events still rides the pace alone).
+///
+/// night-caffeine-3, the drag-lag fix: the pace is DERIVED, never a
+/// hardcoded 16 — the display's own frame interval
+/// ([`SceneState::frame_ms`], the adaptive law the animations ride)
+/// keeps the drag's repaint cadence at the screen's own rate: a
+/// 120 Hz screen drags at 8 ms coalescing, a 300 Hz panel at 3,
+/// and a compositor-silent session keeps the 16 ms fallback. The
+/// old fixed gate capped every drag at ~60 fps even on fast
+/// panels, and once the backdrop's per-pixel exclusion cost landed
+/// the two stacked into the heavy, glitching drag the owner
+/// reported — the pace now follows the same law as every other
+/// animation (one adaptive law, every clock).
+fn window_drag_pace(frame_ms: u64) -> std::time::Duration {
+    std::time::Duration::from_millis(frame_ms)
+}
 
 /// The selection ring: green. A single press on a bubble selects it
 /// (the rebind lane's target); the ring is the only indicator, so it

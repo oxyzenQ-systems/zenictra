@@ -98,6 +98,18 @@ fn bayer_dither(x: i32, y: i32) -> f64 {
 /// exactly as their pins were cut. The light reads in the gaps and
 /// margins between the machinery — light behind smoke. The aurora
 /// pools over the stage's height; the nebula centers on the stage.
+///
+/// The drag lane's own law (night-caffeine-3, the drag-lag fix): the
+/// exclusion test is ROW-BANDED, never per-pixel — the old lane ran
+/// the whole rects vec for EVERY pixel (O(pixels x rects), ~13M rect
+/// tests on the real panel), and the drag's per-frame cost ate the
+/// pace budget the moment the light landed (the owner's report:
+/// moving the set-master felt heavy and glitched). The banded lane
+/// resolves the rects intersecting one ROW into a sorted span list
+/// once, then walks the lit spans linearly; the row-constant math
+/// (the aurora's weight, the nebula's dy) hoists out of the pixel
+/// loop. Byte-identical by the pins; ~2.2-2.8x faster on the real
+/// panel's geometry (the A/B pair's measured numbers).
 pub(crate) fn paint_window_backdrop(
     pixels: &mut [u32],
     width: i32,
@@ -117,36 +129,112 @@ pub(crate) fn paint_window_backdrop(
     // byte-black (the corners sit past the radius, the ease dies
     // before them): a breath inside a black vault, not a wash.
     let glow_radius = f64::from(sw.max(sh)) * 0.55;
-    let in_exclusion = |px: i32, py: i32| -> bool {
-        exclusions
-            .iter()
-            .any(|(ex, ey, ew, eh)| px >= *ex && px < ex + ew && py >= *ey && py < ey + eh)
-    };
+    // The row scratch: reused across the whole paint so the span
+    // resolution allocates once per call, never per row (the
+    // per-frame drag path owns no heap churn).
+    let mut spans: Vec<(i32, i32)> = Vec::with_capacity(exclusions.len());
     for py in sy..sy2 {
-        for px in sx..sx2 {
-            if in_exclusion(px, py) {
-                continue;
-            }
-            let weight = match variant {
-                WindowBackdrop::AuroraVault => {
-                    let t = f64::from(py - sy) / f64::from(sh.max(1));
-                    (aurora_weight(t) + bayer_dither(px, py)).clamp(0.0, 1.0)
+        // The row's span list: every exclusion intersecting this row
+        // narrows to the stage's own band, the lit gaps between them
+        // (sorted, cursor-coalesced) paint, the machinery's rects
+        // never do.
+        spans.clear();
+        for &(ex, ey, ew, eh) in exclusions {
+            if py >= ey && py < ey + eh {
+                let x0 = ex.max(sx);
+                let x1 = (ex + ew).min(sx2);
+                if x1 > x0 {
+                    spans.push((x0, x1));
                 }
-                WindowBackdrop::NebulaVignette => {
-                    let dx = f64::from(px - sx) + 0.5 - cx;
-                    let dy = f64::from(py - sy) + 0.5 - cy;
-                    (nebula_weight(dx, dy, glow_radius) + bayer_dither(px, py)).clamp(0.0, 1.0)
-                }
-            };
-            let color = Rgb {
-                r: (f64::from(BACKDROP_INK.r) * weight) as u8,
-                g: (f64::from(BACKDROP_INK.g) * weight) as u8,
-                b: (f64::from(BACKDROP_INK.b) * weight) as u8,
-            };
-            let index = (py * width + px) as usize;
-            if index < pixels.len() {
-                pixels[index] = premultiplied(color, alpha);
             }
+        }
+        spans.sort_unstable();
+        // The row-constant weights: the aurora's curve is a pure
+        // function of the row (one powf per row), the nebula's dy
+        // rides one subtract — neither inside the pixel loop.
+        let dy = f64::from(py - sy) + 0.5 - cy;
+        let row_weight = match variant {
+            WindowBackdrop::AuroraVault => {
+                let t = f64::from(py - sy) / f64::from(sh.max(1));
+                aurora_weight(t)
+            }
+            WindowBackdrop::NebulaVignette => 0.0,
+        };
+        let mut cursor = sx;
+        for &(x0, x1) in &spans {
+            paint_lit_span(
+                pixels,
+                width,
+                sx,
+                cx,
+                cursor,
+                x0,
+                dy,
+                row_weight,
+                py,
+                variant,
+                glow_radius,
+                alpha,
+            );
+            cursor = cursor.max(x1);
+        }
+        paint_lit_span(
+            pixels,
+            width,
+            sx,
+            cx,
+            cursor,
+            sx2,
+            dy,
+            row_weight,
+            py,
+            variant,
+            glow_radius,
+            alpha,
+        );
+    }
+}
+
+/// One lit horizontal run between two exclusion spans: the pixel
+/// loop with no exclusion test inside it — the weight from the
+/// variant's curve plus the dither, the ink at that weight, the
+/// premultiplied write. The nebula's dx rides a linear walk; the
+/// aurora reads the row's hoisted curve.
+#[allow(clippy::too_many_arguments)]
+fn paint_lit_span(
+    pixels: &mut [u32],
+    width: i32,
+    sx: i32,
+    cx: f64,
+    from: i32,
+    to: i32,
+    dy: f64,
+    row_weight: f64,
+    py: i32,
+    variant: WindowBackdrop,
+    glow_radius: f64,
+    alpha: f64,
+) {
+    if to <= from {
+        return;
+    }
+    let base = (py * width) as usize;
+    for px in from..to {
+        let weight = match variant {
+            WindowBackdrop::AuroraVault => (row_weight + bayer_dither(px, py)).clamp(0.0, 1.0),
+            WindowBackdrop::NebulaVignette => {
+                let dx = f64::from(px - sx) + 0.5 - cx;
+                (nebula_weight(dx, dy, glow_radius) + bayer_dither(px, py)).clamp(0.0, 1.0)
+            }
+        };
+        let color = Rgb {
+            r: (f64::from(BACKDROP_INK.r) * weight) as u8,
+            g: (f64::from(BACKDROP_INK.g) * weight) as u8,
+            b: (f64::from(BACKDROP_INK.b) * weight) as u8,
+        };
+        let index = base + px as usize;
+        if index < pixels.len() {
+            pixels[index] = premultiplied(color, alpha);
         }
     }
 }

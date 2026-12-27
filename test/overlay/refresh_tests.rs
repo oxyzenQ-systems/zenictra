@@ -79,3 +79,27 @@ fn the_hz_report_rounds_the_mode_up() {
     let mhz: u32 = 165_000;
     assert_eq!(mhz.div_ceil(1000), 165);
 }
+
+/// The drag's pace follows the same adaptive law (night-caffeine-3,
+/// the drag-lag fix): the window drag's coalescing gate is the
+/// display's own frame interval — never a hardcoded 16 — so a drag
+/// on a 120 Hz screen repaints at 8 ms, a 300 Hz panel at 3, and a
+/// compositor-silent session keeps the 60 Hz fallback. The scroll
+/// and the resize carries ride the same gate.
+#[test]
+fn the_drag_pace_rides_the_adaptive_frame_law() {
+    assert_eq!(window_drag_pace(16), std::time::Duration::from_millis(16));
+    assert_eq!(window_drag_pace(11), std::time::Duration::from_millis(11));
+    assert_eq!(window_drag_pace(8), std::time::Duration::from_millis(8));
+    assert_eq!(window_drag_pace(3), std::time::Duration::from_millis(3));
+    assert_eq!(
+        window_drag_pace(display_frame_ms(120_000)),
+        std::time::Duration::from_millis(8),
+        "a 120 Hz drag coalesces at the screen's own interval"
+    );
+    assert_eq!(
+        window_drag_pace(display_frame_ms(0)),
+        std::time::Duration::from_millis(16),
+        "the silent seat rides the fallback grid"
+    );
+}

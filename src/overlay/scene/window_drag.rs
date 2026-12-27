@@ -77,14 +77,16 @@ impl SceneState {
     /// every motion (cheap state — the hit-test and the park read
     /// the truth, never a stale frame), but the REPAINT — the full
     /// software render of the whole scene — rides the pace law
-    /// (one per [`WINDOW_DRAG_PACE`]) and the Frame event's flush
-    /// (the compositor's own event-batch boundary). The old lane
-    /// repainted per motion: a high-rate pointer outran the
-    /// compositor's frame pacing, the commit queue backed up, and
-    /// the window hopped after the cursor in bursts — the owner's
-    /// "move-nya ngeglitch kek orang kesetrum" report. The
-    /// bubbles' own carry stays per-motion (the owner measured it
-    /// smooth — one bubble's paint is a fraction of the window's).
+    /// (one per [`window_drag_pace`], the display's own frame
+    /// interval — night-caffeine-3's adaptive law, never a fixed
+    /// 16) and the Frame event's flush (the compositor's own
+    /// event-batch boundary). The old lane repainted per motion: a
+    /// high-rate pointer outran the compositor's frame pacing, the
+    /// commit queue backed up, and the window hopped after the
+    /// cursor in bursts — the owner's "move-nya ngeglitch kek
+    /// orang kesetrum" report. The bubbles' own carry stays
+    /// per-motion (the owner measured it smooth — one bubble's
+    /// paint is a fraction of the window's).
     pub(super) fn window_follow(&mut self) {
         let Some(carry) = self.window_carry else {
             return;
@@ -99,12 +101,19 @@ impl SceneState {
             .clamp(margin, (self.height - carry.panel_h - margin).max(margin));
         self.window_pos = Some((x, y));
         self.window_pending = true;
-        let paced = self
-            .window_last_paint
-            .is_none_or(|at| at.elapsed() >= WINDOW_DRAG_PACE);
+        let paced = self.window_drag_paced();
         if paced {
             self.window_drag_paint();
         }
+    }
+
+    /// The pace gate (one law, three carries — the window drag, the
+    /// scroll, the resize): the elapsed window since the last paint
+    /// against the display's own frame interval. Pure over the
+    /// clock and the frame law; pinned with the pace pins.
+    pub(super) fn window_drag_paced(&mut self) -> bool {
+        self.window_last_paint
+            .is_none_or(|at| at.elapsed() >= window_drag_pace(self.frame_ms()))
     }
 
     /// The window drag's paint half: the coalesced flush — the
@@ -138,10 +147,7 @@ impl SceneState {
             });
         }
         self.window_pending = true;
-        let paced = self
-            .window_last_paint
-            .is_none_or(|at| at.elapsed() >= WINDOW_DRAG_PACE);
-        if paced {
+        if self.window_drag_paced() {
             self.window_drag_paint();
         }
     }
@@ -185,10 +191,7 @@ impl SceneState {
         self.window_height = Some(h);
         self.window_clamp_scroll();
         self.window_pending = true;
-        let paced = self
-            .window_last_paint
-            .is_none_or(|at| at.elapsed() >= WINDOW_DRAG_PACE);
-        if paced {
+        if self.window_drag_paced() {
             self.window_drag_paint();
         }
     }
