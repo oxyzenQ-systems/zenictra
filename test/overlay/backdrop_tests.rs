@@ -37,7 +37,11 @@ fn the_nebula_breathes_from_the_center() {
         half > 0.5,
         "the ease-out breath reads past half light at the halfway ring: {half}"
     );
-    assert_eq!(nebula_weight(0.0, 0.0, 0.0), 0.0, "a zero radius sheds no light");
+    assert_eq!(
+        nebula_weight(0.0, 0.0, 0.0),
+        0.0,
+        "a zero radius sheds no light"
+    );
 }
 
 /// The ordered dither stays inside +-1/64 of the weight — the
