@@ -187,6 +187,10 @@ fn the_curves_earn_continuous_coverage() {
 }
 
 #[test]
+#[cfg_attr(
+    miri,
+    ignore = "the corners' rounding walk crosses the glyph field grid at every scale under the interpreter - measured past 10 min on the CI evening fleet (night-caffeine-5's second run, the glyph-fields seat's grind after its two fast oks, unfinished at the wall) while its native lane runs the same assertions in under a second - the estate pin's own precedent: the named-ignore carries its measured price, the native lanes own the pin"
+)]
 fn the_corners_round_inward_never_spilling() {
     // The corner law: the blur rounds the CONVEX corners and fills
     // the concave notches, and a straight edge never moves — so the

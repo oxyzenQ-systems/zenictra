@@ -225,6 +225,10 @@ fn the_digits_row_counts_ten_with_no_stray_zero() {
 }
 
 #[test]
+#[cfg_attr(
+    miri,
+    ignore = "the live color dot renders the whole 2.3M-pixel owner estate under the interpreter - measured past 9.5 min on the CI evening fleet (night-caffeine-5's second run, the 7-8 seat's grind after its six fast oks, unfinished at the wall) while its native lane runs the same assertions in under a second - the estate pin's own precedent: the named-ignore carries its measured price, the native lanes own the pin"
+)]
 fn the_live_color_dot_wears_its_center_dot() {
     // night-cybercryo-21: the live color's mini box paints a center
     // dot like the active swatch (the owner's "isinya cuma dots di
