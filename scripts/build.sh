@@ -7,6 +7,17 @@
 # Usage:
 #   ./scripts/build.sh check-all [-q]
 #   ./scripts/build.sh miri [--filter <pat>] [--no-install] [--full]
+#   ./scripts/build.sh miri --leg <slug> [--no-install]
+#   ./scripts/build.sh miri --legs | --legs-json
+#
+# The miri micro-split (night-decaf-1, the eight-minute owner law):
+# `--leg <slug>` runs ONE pre-cut leg from the runner's leg table
+# (scripts/lib/miri.sh, MIRI_LEGS - the same table CI's matrix is
+# GENERATED from), `--legs` prints the table, and `--legs-json`
+# emits the matrix JSON the miri workflow's setup job feeds to
+# fromJSON - one implementation, two surfaces, zero drift. --leg is
+# a filtered partial run: no stamp update, the zero-match drift law
+# armed. --filter and --leg are exclusive by law.
 #
 # check-all runs five checks in order:
 #   1. cargo fmt --check   — formatting must be clean.
@@ -92,8 +103,24 @@ case "$MODE" in
                 MIRI_FULL=1
                 shift
                 ;;
+            --leg)
+                [ "$#" -ge 2 ] || {
+                    echo "Usage: miri --leg <slug> (see: miri --legs)" >&2
+                    exit 2
+                }
+                MIRI_LEG="$2"
+                shift 2
+                ;;
+            --legs)
+                MIRI_LIST_LEGS=1
+                shift
+                ;;
+            --legs-json)
+                MIRI_LEGS_JSON=1
+                shift
+                ;;
             *)
-                echo "Usage: ./scripts/build.sh check-all [-q] | miri [--filter <pat>] [--no-install] [--full]" >&2
+                echo "Usage: ./scripts/build.sh check-all [-q] | miri [--filter <pat>] [--leg <slug>] [--legs | --legs-json] [--no-install] [--full]" >&2
                 exit 2
                 ;;
             esac
@@ -115,6 +142,30 @@ fi
 # implementation, two surfaces - the contributor and CI share it.
 . "${SCRIPT_DIR}/lib/miri.sh"
 if [ "$MODE" = "miri" ]; then
+    # The table surfaces (night-decaf-1): they answer from the leg
+    # table alone - no toolchain, no git, no stamp banner - so the
+    # workflow's setup job can generate its matrix from a bare
+    # checkout and a contributor can see the legs before paying for
+    # one. --legs-json prints ONLY the JSON on stdout: the setup job
+    # captures it verbatim.
+    if [ "${MIRI_LEGS_JSON:-0}" = "1" ]; then
+        emit_miri_legs_json || exit 1
+        exit 0
+    fi
+    if [ "${MIRI_LIST_LEGS:-0}" = "1" ]; then
+        list_miri_legs
+        exit 0
+    fi
+    # The single-leg surface rides the filtered partial-run path
+    # (no stamp update, the zero-match drift law armed). Exclusive
+    # with --filter by law: one command names its scope one way.
+    if [ -n "${MIRI_LEG:-}" ]; then
+        if [ -n "${MIRI_FILTER}" ]; then
+            echo "error: --leg and --filter are exclusive - one command names its scope one way." >&2
+            exit 2
+        fi
+        resolve_miri_leg "${MIRI_LEG}" || exit $?
+    fi
     run_miri
     exit 0
 fi

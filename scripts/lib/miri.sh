@@ -13,17 +13,39 @@
 #
 # The compactness law (night-masterzen-2, the owner's own rule): no
 # CI lane may run long past its budget until something cancels it.
-# Two instruments hold the miri lane inside the ~5-minute wall:
-#   - `--bins`: the doc-test lane NEVER compiles under miri — docs
+# THE EIGHT-MINUTE OWNER LAW (night-decaf-1): no miri leg may RUN
+# longer than eight minutes - not on a calm day, not on the loaded
+# fleet's ~40-percent-slower days. The loaded-day measurements that
+# forced the law: the scene lane 7m16s calm / 10m15s loaded BEFORE
+# its seats seven through nine even existed (the comment's own
+# numbers predate the estate's growth), the paint deep estate killed
+# at the 16- and 24-minute walls twenty consecutive times, and the
+# "instant" pure core green at 1241 s under fleet contention. A wall
+# that kills healthy work is not a budget - the legs were re-cut so
+# the budget holds before any wall is reached:
+#
+#   - `--bins`: the doc-test lane NEVER compiles under miri - docs
 #     are prose, not UB surface (the interpreted run had been
 #     building the doctest target after every unit family, a lane
 #     the owner watched burn minutes "testing docs"). The native
 #     `cargo test` lanes still own the doctests.
 #   - the fixtures' interpreted twins: the heavy paint pins run on
 #     miri-sized canvases (the testkit law in src/overlay/scene.rs),
-#     and the workflow micro-splits the families into parallel jobs
-#     (the runner's --filter takes a comma list - one job may audit
-#     several families, OR-matched by the harness).
+#   - THE LEG TABLE (below): the audited scope pre-cut at the weight
+#     seams into eight legs, each <= four seats, the deep paint
+#     estate alone on its leg. The table is the SINGLE SOURCE OF
+#     TRUTH: the workflow's matrix is GENERATED from it (`--legs-json`
+#     through a setup job), and a contributor runs one leg locally
+#     with `--leg <slug>` - one implementation, two surfaces, zero
+#     drift between what CI splits and what a contributor splits.
+#   - THE COVERAGE NET (by construction): `--legs-json` fails loudly
+#     if a leg's family filter reaches no audited family (a seat
+#     drifted or renamed) or if an audited family is reached by no
+#     leg (audited locally, never in CI). The lockstep law is no
+#     longer a comment asking to be remembered - it is the gate that
+#     turns red. It caught its first real drift on the day it
+#     landed: overlay::font::field_tests rode the workflow's
+#     pure-core leg while MIRI_AUDIT_MODULES had never heard of it.
 #
 # One implementation, two surfaces: the runner logic lives here (the
 # audited-families list, the admission law, the stamp), dispatched by
@@ -95,6 +117,9 @@
 MIRI_FILTER="${MIRI_FILTER:-}"
 MIRI_NO_INSTALL="${MIRI_NO_INSTALL:-0}"
 MIRI_FULL="${MIRI_FULL:-0}"
+MIRI_LEG="${MIRI_LEG:-}"
+MIRI_LIST_LEGS="${MIRI_LIST_LEGS:-0}"
+MIRI_LEGS_JSON="${MIRI_LEGS_JSON:-0}"
 
 # The stamp and the log anchor to the REPO ROOT, not to the caller's
 # cwd: build.sh's cargo steps are manifest-anchored and the runner can
@@ -115,22 +140,213 @@ resolve_nightly_name() {
 }
 
 # The audited scope: the pure families (the admission law above owns
-# what may enter them). The two scene seams (the tests:: parts vs
-# the paint_tests:: parts) are the compactness law's micro-split: CI
-# runs them as separate parallel jobs, and the default local run
-# walks the union. The filters carry no trailing :: so one seat
-# covers a family's split parts (tests_2..tests_6 under scene,
-# night-cybercryo-8; paint_tests_2..paint_tests_5,
-# night-cybercryo-9).
+# what may enter them). The scene and paint seams are the compactness
+# law's micro-split: CI runs them as separate parallel jobs (the leg
+# table below), and the default local run walks the union. The
+# filters carry no trailing :: so one seat covers a family's split
+# parts (tests_2..tests_9 under scene, night-cybercryo-8/21;
+# paint_tests_2..paint_tests_5, night-cybercryo-9).
+# overlay::font::field_tests rides here since night-decaf-1: the
+# workflow's pure-core leg had carried it while this list did not -
+# the coverage net's first catch, now fixed at the source of truth.
 readonly MIRI_AUDIT_MODULES=(
     "commands::"
     "ebpf::args::tests"
     "ebpf::filter::tests"
     "keys::tests"
     "overlay::font::tests"
+    "overlay::font::field_tests"
     "overlay::scene::tests"
     "overlay::scene::paint_tests"
 )
+
+# THE LEG TABLE (night-decaf-1) - the single source of truth for the
+# CI matrix AND the local --leg surface. One row per leg:
+#   "slug|title|families"
+# The families field is the runner's own --filter comma list. Cut at
+# the weight seams so every leg's interpreted payload stays inside
+# the eight-minute owner law on a loaded day:
+#   - the verb core and the tables split (the pure families are
+#     instant, but the fleet's contention floor is per-job - two
+#     small legs read the loaded day better than one fat one),
+#   - the scene family's TEN seats (tests, tests_2..tests_9) split
+#     three ways - the old one-leg shape measured 7m16s calm /
+#     10m15s loaded BEFORE seats seven through nine existed,
+#   - the paint family's five seats: the early pins together, the
+#     mid estate together, the deep estate ALONE (the birth walk,
+#     the previews, the bench - the shape that died at the walls).
+# The trailing :: on a base seat (tests::, paint_tests::) is
+# LOAD-BEARING: the bare family name is a substring of its numbered
+# siblings, and a bare base seat would run the whole family on that
+# leg while the sibling legs ran their halves - the family burned
+# twice (the night-cybercryo-18 lesson, kept as law).
+# Keep the grammar: a family is a name, its numbered seats are the
+# name + _N; the coverage net parses exactly that grammar.
+readonly MIRI_LEGS=(
+    "pure-verbs|Miri UB verification - the verb core|commands::,ebpf::args::tests,ebpf::filter::tests"
+    "pure-tables|Miri UB verification - the tables and fields|keys::tests,overlay::font::tests,overlay::font::field_tests"
+    "scene-1-3|Miri UB verification - the scene seats one through three|overlay::scene::tests::,overlay::scene::tests_2::,overlay::scene::tests_3::"
+    "scene-4-6|Miri UB verification - the scene seats four through six|overlay::scene::tests_4,overlay::scene::tests_5,overlay::scene::tests_6"
+    "scene-7-9|Miri UB verification - the scene seats seven through nine|overlay::scene::tests_7,overlay::scene::tests_8,overlay::scene::tests_9"
+    "paint-early|Miri UB verification - the paint lane (the early pins)|overlay::scene::paint_tests::,overlay::scene::paint_tests_2::"
+    "paint-mid|Miri UB verification - the paint lane (the mid estate)|overlay::scene::paint_tests_3,overlay::scene::paint_tests_4"
+    "paint-deep|Miri UB verification - the paint lane (the deep estate)|overlay::scene::paint_tests_5"
+)
+
+# miri_filter_covers - does a leg's family filter token reach an
+# audited family's tests? Two token shapes, two laws (the harness
+# matches the filter as a SUBSTRING of the full test path, so the
+# laws below mirror it exactly - the estate's grammar: a family is a
+# name, its numbered seats are name_N, and a family entry may carry
+# its own trailing ::):
+#   - exact-seat tokens (trailing ::): reach the named family and its
+#     numbered seats - "fam::" matches fam's own test paths, and
+#     "fam_N::" matches the paths of the seat fam_N, which is a
+#     member of fam's estate. They must NOT leak into a SIBLING
+#     family: "paint_tests::" never reaches "paint_tests_2" read as
+#     its own family (the load-bearing lesson, night-cybercryo-18).
+#   - bare tokens: the substring law, both directions - fam is
+#     reached when the token equals it, names one of its numbered
+#     seats (token = fam_N), or names the umbrella fam lives under
+#     (fam = token_N).
+miri_filter_covers() {
+    local token="$1" fam="${2%::}" seat
+    case "${token}" in
+    *::)
+        # Exact seat: the seat itself, or a numbered member of fam's
+        # estate - never a sibling family.
+        seat="${token%::}"
+        if [ "${seat}" = "${fam}" ]; then return 0; fi
+        case "${seat}" in "${fam}"_*) return 0 ;; esac
+        return 1
+        ;;
+    *)
+        # Bare token: the substring law, both directions, numbered
+        # seats included (the family grammar: fam, fam_N).
+        if [ "${token}" = "${fam}" ]; then return 0; fi
+        case "${token}" in "${fam}"_*) return 0 ;; esac
+        case "${fam}" in "${token}"_*) return 0 ;; esac
+        return 1
+        ;;
+    esac
+}
+
+# check_miri_leg_coverage - THE DRIFT NET, by construction. Fails
+# loudly (non-zero, a named reason per line) when:
+#   - a leg row carries no families at all (a leg that promises a run
+#     and audits nothing),
+#   - a leg's family token reaches no audited family under the
+#     grammar above (a family renamed out of its estate, or moved -
+#     caught in the setup job, before any toolchain download),
+#   - an audited family is reached by no leg (audited by the local
+#     default run, never by CI - the exact gap that hid
+#     overlay::font::field_tests from this file's own list).
+# THE TWO-LAYER SPLIT, named so nobody expects the wrong layer: this
+# net owns GRAMMAR and LIST lockstep and refuses to duplicate the
+# Rust seat inventory into a second source of truth - a seat renamed
+# INSIDE the family grammar (tests_9 -> tests_99) passes here by
+# design and dies loudly at the harness's own zero-match law (a
+# filtered run that matches zero tests is red, locally and in CI).
+check_miri_leg_coverage() {
+    local rc=0 row slug title families token fam found
+    for row in "${MIRI_LEGS[@]}"; do
+        IFS='|' read -r slug title families <<<"${row}"
+        if [ -z "${families}" ]; then
+            echo "error: leg '${slug}' carries no families - a leg that audits nothing. Fill its families field or delete the leg." >&2
+            rc=1
+            continue
+        fi
+        IFS=',' read -r -a families <<<"${families}"
+        for token in "${families[@]}"; do
+            found=0
+            for fam in "${MIRI_AUDIT_MODULES[@]}"; do
+                if miri_filter_covers "${token}" "${fam}"; then
+                    found=1
+                    break
+                fi
+            done
+            if [ "${found}" -ne 1 ]; then
+                echo "error: leg '${slug}' family '${token}' reaches no audited family - a seat drifted (renamed or moved). Fix the leg table or MIRI_AUDIT_MODULES." >&2
+                rc=1
+            fi
+        done
+    done
+    for fam in "${MIRI_AUDIT_MODULES[@]}"; do
+        found=0
+        for row in "${MIRI_LEGS[@]}"; do
+            IFS='|' read -r slug title families <<<"${row}"
+            if [ -z "${families}" ]; then
+                continue
+            fi
+            IFS=',' read -r -a families <<<"${families}"
+            for token in "${families[@]}"; do
+                if miri_filter_covers "${token}" "${fam}"; then
+                    found=1
+                    break 2
+                fi
+            done
+        done
+        if [ "${found}" -ne 1 ]; then
+            echo "error: audited family '${fam}' is reached by no leg - audited locally, never in CI. Add a leg (or a token) for it." >&2
+            rc=1
+        fi
+    done
+    return "${rc}"
+}
+
+# list_miri_legs - the human-readable table (the --legs surface).
+list_miri_legs() {
+    local row slug title families
+    for row in "${MIRI_LEGS[@]}"; do
+        IFS='|' read -r slug title families <<<"${row}"
+        printf '%-12s %s\n' "${slug}:" "${families}"
+    done
+}
+
+# resolve_miri_leg - map a leg slug to its families comma list, into
+# MIRI_FILTER (the --leg surface rides the filtered partial-run path:
+# no stamp update, the zero-match drift law armed). An unknown slug
+# is a usage error that prints the table.
+resolve_miri_leg() {
+    local want="$1" row slug title families
+    for row in "${MIRI_LEGS[@]}"; do
+        IFS='|' read -r slug title families <<<"${row}"
+        if [ "${slug}" = "${want}" ]; then
+            MIRI_FILTER="${families}"
+            return 0
+        fi
+    done
+    echo "error: unknown miri leg '${want}'. Known legs:" >&2
+    list_miri_legs >&2
+    return 2
+}
+
+# emit_miri_legs_json - the workflow's matrix, GENERATED from the
+# table. Shape: {"leg":[{"title":...,"families":...,"slug":...}]} -
+# fromJSON in .github/workflows/miri.yml feeds strategy.matrix
+# directly, and the coverage net runs FIRST: a drifted seat turns
+# the setup job red before any toolchain download. No cargo, no git,
+# no rustup - the emitter is pure table arithmetic, so the setup job
+# needs nothing but the checkout. The estate's titles carry no
+# quotes or backslashes (the JSON law this emitter assumes).
+emit_miri_legs_json() {
+    if ! check_miri_leg_coverage; then
+        echo "error: the leg table fails the coverage net - the matrix is not emitted. Fix the drift above." >&2
+        return 1
+    fi
+    local row slug title families json='{"leg":[' first=1
+    for row in "${MIRI_LEGS[@]}"; do
+        IFS='|' read -r slug title families <<<"${row}"
+        if [ "${first}" -eq 1 ]; then
+            first=0
+        else
+            json+=","
+        fi
+        json+="{\"title\":\"${title}\",\"families\":\"${families}\",\"slug\":\"${slug}\"}"
+    done
+    json+="]}"
+    printf '%s\n' "${json}"
+}
 
 # show_miri_status - print the one-line stamp banner. Called from
 # build.sh on every invocation; quiet under -q.
