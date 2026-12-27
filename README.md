@@ -36,223 +36,63 @@
   </a>
 </p>
 
-## Philosophy
+## Demo
 
-> Natural growth, No marketing, No hype
+No screenshot yet - the overlay is a live Wayland layer-shell field,
+and a static capture flattens what matters (the press, the drag, the
+rebind, the touch landing where the bubble sits). The text contract:
 
-zenictra is not a toy. It grows by use, not by campaign: one honest
-release at a time, found by the people who need it.
+- A field of carryable bubbles floats over the game - press to
+  select, press-and-hold to drag, a letter rebinds ([the CLI's
+  verb docs](#the-cli-the-macro-engine) own the full grammar).
+- Press a bound key. The kernel's passive tap hears it, the virtual
+  touchscreen takes the touch at that bubble's center - every
+  bubble its own finger, no pointer walk, no aim jump.
+- The week-one live evidence: the owner's PUBG Mobile and Mobile
+  Legends: Bang Bang field record
+  ([docs/FIELD_RECORD.md](docs/FIELD_RECORD.md)) - smooth, beyond
+  expectations, rank pushed to the highest levels.
 
-### What zenictra IS
+## Why zenictra?
 
-- **A kernel-level Wayland-only macro engine** — a passive eBPF tap
-  hears every keystroke; a floating layer-shell field of carryable
-  bubbles turns each bound key into a touch at the bubble's center
-  on one virtual touchscreen (every bubble its own multitouch
-  finger, oxyzenQ-77ADC) or a real injected key.
-- **Zero daemon** — the tap is pinned kernel state; the player is a
-  foreground process; nothing runs in between, because nothing
-  exists.
-- **Boring and serious** — one input path (fentry, no fallback), a
-  hand-written TOML subset (no serde), a dated ledger for every
-  claim, and a CI fleet that proves the product on real kernels
-  every push.
-- **Honest at the edges** — what the battery cannot prove, it says;
-  what the product refuses, it names.
+The problem this exists to solve is narrow and real: phone-native
+games need multitouch - five fingers on five points, held and
+released independently - and a desktop gives you one pointer that
+walks between clicks. Emulator solutions bolt a virtual hand onto
+that one pointer and the camera jerks every time a touch lands
+(the aim jump). zenictra answers with the kernel, not with a
+hand: one virtual touchscreen, N bubbles, N independent touches.
 
-### What zenictra will NEVER be — the never-be charter
+### What zenictra actually saves
 
-zenictra's boundary is part of the product. Every row below is a
-permanent refusal, not a paused roadmap item — a contribution that
-crosses one is rejected on sight, however good its implementation.
-The fence protects the two things the tool cannot trade away: the
-kernel's trust (a passive tap that never records), and the honest
-smallness that keeps the whole source auditable in one sitting.
+- **The aim jump** - touches land on the bubble's own multitouch
+  finger; the mouse stays the camera, untouched by the macro.
+- **The daemon tax** - nothing sits between the kernel and the
+  player: no daemon to schedule, no socket, no PID file, no
+  `input` group membership (the receipts:
+  [docs/EBPF_ONLY_VS_DAEMON.md](docs/EBPF_ONLY_VS_DAEMON.md)).
+- **The trust problem** - the tap observes key events, never
+  records text; every claim this README makes has a dated ledger
+  behind it ([docs/CREDIBILITY.md](docs/CREDIBILITY.md) is the
+  skeptic's door).
 
-**Never become** — identity fences, what the tool can grow into:
+### What makes zenictra sharp
 
-| Refusal | The fence's reason |
-|---------|--------------------|
-| No game inside the tool — no score, no streaks, no gamification, no marketing-hype expansion | zenictra automates input for whatever the user runs it over; the tool itself is not a toy and ships no dopamine. Boring and serious is the contract. |
-| No AI/ML in any lane — no LLM, no Claude-style assistant hooks, no telemetry or data plane feeding one, no model in the input path | The kernel policy is deterministic, proven, and explainable; a model in the loop is unverifiable, and an AI data plane is a leak the tap's no-storage law forbids by construction. |
-| No telemetry, no analytics, no phone-home, no crash reporter, no update check | The tool speaks to its kernel and its terminal — nothing else. A tool that listens can be attacked; a tool that reports is a leak. |
-| No keystroke storage, no text capture, no recording of any input | The tap observes key press/release codes of the 50-key domain and forgets them; there is no buffer to subpoena and no corpus to sell. |
-| No daemon, no background service, no always-running process | Enforcement lives in the kernel; a userspace daemon is a new failure domain, not a feature. The player runs in your foreground terminal or not at all. |
-| No bloat TUI, no GUI toolkit, no desktop integration beyond the bubbles | The layer-shell bubble field IS the product's surface; the CLI stays sharp — one curated help, no dump. |
-| No cloud account, no network listener, no IPC server | zenictra talks to its own kernel. A listener is a new attack surface a macro engine has no honest need for. |
+- One input path - `fentry:input_event` into a ring buffer; if the
+  attach fails, print the reason and exit. No fallback lane.
+- A hand-written TOML subset - no serde, no dependency graph the
+  owner cannot read.
+- A dated ledger for every claim, and a CI fleet that proves the
+  product on real kernels (6.6 through 7.4, arm64, Kani, miri,
+  CodeQL) on every push.
 
-**Never expand** — scope fences, what it refuses to also be:
+## Quick Start
 
-| Refusal | The fence's reason |
-|---------|--------------------|
-| No non-Linux support, ever — no macOS, no Windows | The eBPF tap IS the product; an abstraction layer would betray it. |
-| No X11, no legacy display servers | The layer-shell protocol is the surface; X11 re-opens every aim-jump accident the architecture retired. |
-| No keylogging, no input surveillance, no "full input capture" modes | The 50-key domain only, press and release, by kernel-enforced filter, and nothing observed is ever written. The tool has no recording mode: it cannot keep text even if you ask it to. |
-| No feature families while the estate is this young | The roadmap is deliberately uncommitted (nothing is promised); hype is the enemy of boring and serious. |
+The whole lifecycle is three verbs - `attach` (root, once per
+boot), `on` (your user, foreground), `off`. The first build needs
+the eBPF bootstrap; the rest is cargo.
 
-**Never ask** — trust fences, what it demands or leaks:
-
-| Refusal | The fence's reason |
-|---------|--------------------|
-| No root beyond the documented surface (`attach`/`detach`, once per boot) | The privilege matrix is the project contract; every other verb runs as the regular user, and the hand-over hands the pins to your account. |
-| No silent state — every refusal, verdict, and failure names itself in text | A quiet failure is an unverified failure; the attach chain names the first failing probe, and the battery publishes what it cannot prove. |
-
-Cross-platform demand? The owner's answer is fixed: **"pay me or I
-go."** The Wayland-only law is not a limitation to negotiate — it is
-the product. And the tap itself, the owner's own words, engraved:
-**"eBPF for server? no — this my vision, just use I want it, not
-for you."** The eBPF input tap exists for THIS desktop tool; it is
-not a general server platform and never becomes one.
-
-## Project contract
-
-The locked decisions every milestone builds against:
-
-- Lifecycle: `attach` (root, once per boot), `on` / `off` (regular
-  user), `detach`. The kernel tap stays resident while pinned; the
-  player lives only while `on`.
-- One input path: `fentry:input_event` into a ring buffer. If the
-  attach fails, print the reason and exit — there is no fallback
-  lane.
-- Overlay: Wayland layer-shell (KDE). No X11, no legacy systems.
-- Kernel floor: 6.6 LTS or newer (the night-independent-3 law —
-  6.5 and older are refused at attach, named and classified).
-- CPU floor: x86-64-v3, and the release output is that one v3
-  package only (the night-independent-4 contract — no v4 tier, no
-  below-v3 tier; a pre-v3 host is refused loud by the installer).
-- No daemon, no socket, no PID file, no `input` group membership, no
-  stats, no keystroke storage. The tap observes key events; it never
-  records text. The receipts (night-cybergym-2, for the skeptic
-  who checks instead of trusting): the release binary's dynamic
-  link table is the C runtime alone — `linux-vdso`, `libgcc_s`,
-  `libm`, `libc`, `ld-linux`; no `libX11`, no `xcb`, no
-  `libwayland` (the protocol is a raw socket + shm the tree speaks
-  itself), and no `fork`/daemonize/dbus call exists anywhere in
-  `src/` (the `setup` verb may PLANT systemd unit files for the
-  boot-attach lane — it never enables or starts them;
-  `daemon-reload` is the owner's). The player is one foreground
-  process per session; between it and the kernel sits nothing,
-  because nothing exists.
-- No serde anywhere first-party (the dependency law): the estate
-  serializes nothing, so the family is banned from the root resolve
-  by name (deny.toml) and reachability-guarded in every lock
-  (scripts/gates/check-dep-bans.sh).
-- The dependency graph is a policed shape (night-cybergym-2, four
-  axes in deny.toml, hard-gated in CI and locally): advisories (a
-  yanked pin is an incident), bans (the serde-family tripwire, no
-  wildcards, and a monomorphic Linux resolve — one version of any
-  crate the binary links, the only tolerated pairs being
-  target-gated windows families that never compile here), licenses
-  (permissive-only, AGPL-compatible, a closed allow-list — a
-  copyleft arrival fails the build), sources (crates.io alone, no
-  git deps). `--locked` everywhere plus the lockfile's per-crate
-  SHA-256 checksums close the resolve: a replaced release cannot
-  match the pin. The engine's own knob, the three scheduler
-  profiles, is measured — not claimed — in
-  [docs/ENGINE.md](docs/ENGINE.md): the FAQ, the landing table,
-  and which profile to pick and why.
-- The config file (`~/.config/zenictra/zenictra.toml`) is the only
-  persistent runtime state: hand-editable bubbles (key, place, and
-  since night-masterzen-1 what the key INJECTS — the touch at the
-  bubble's center or one of the four arrow keys; the old `tap`/`hold`
-  mode line is retired since night-cybergym-3 — hold is the only
-  behavior, the line is accepted and ignored) and the look; a
-  carry drop or an edit-exit settle
-  regenerates it. Nothing
-  else ever writes a byte. Two toml files in the directory are a
-  WARNING, not a refusal: `zenictra.toml` runs, the strays are
-  named and ignored.
-- Tap filter (M2): `EV_KEY` press AND release over the 50-key
-  domain — a..z, 0..9, the ten no-shift symbols, the four arrows
-  (widened at night-cybergym-3) — a hold bubble needs both
-  halves; autorepeat (2) dies in the kernel (F1 left the domain
-  when the edit mode moved to the terminal lane: the key goes
-  back to the apps that own it).
-- The injection lane is TWO virtual devices on one grant (the oxyzenQ-77ADC
-  split): the multitouch touchscreen every bubble presses with — a
-  kernel-created uinput device speaking Linux MT protocol B (one
-  slot per bubble, a fresh tracking id per press, no motion ever —
-  no swipe can be read from the wire, no aim jump), and the virtual
-  pointer — a kernel-created uinput device with absolute axes plus
-  BTN_LEFT (the ydotool shape — the only aiming that works on
-  Wayland, where no client learns where the pointer is) carrying
-  the ring pass-through replays and the arrow keys. Writing
-  `/dev/uinput` needs the `uinput` group:
-  the ONE permission `on` asks of the owner's account.
-
-## Repository layout
-
-- `/` — the userspace package. Single package on the pinned stable
-  toolchain (`rust-toolchain.toml`, 1.98.1). No workspace table: the
-  root build graph never enters the eBPF path. `build.rs` stages the
-  eBPF object (a nested `rustup run <nightly> cargo` build inside
-  ebpf/) into `OUT_DIR` for the loader to embed.
-- `ebpf/` — the kernel-side tap. A DETACHED workspace (its own
-  empty `[workspace]` table) on its own dated nightly pin
-  (`ebpf/rust-toolchain.toml`), building the `zenictra-tap` BPF ELF
-  object with aya-ebpf, `-Z build-std=core`, and the pinned
-  bpf-linker. The version mirrors the root package (the provenance
-  law).
-- `scripts/` — the gates and the proof estate: `build.sh` (the
-  stable lane's local CI, plus the `miri` UB-verification runner in
-  `lib/miri.sh`), `gate-keepers.sh` + `gates/` (the wholesale
-  non-code gates, the serde family law and the actions-pin freshness
-  sweep among them, and the commit-time gate the pre-commit hook
-  execs), `dev/bootstrap-ebpf.sh` (the one-command host bootstrap),
-  `dev/update-deps.sh` (the weekly every-lock refresh), and
-  `dev/version-to.sh` (the owner's one-command version bump, with
-  `lib/ux_palette.sh` the shared palette), `package/` (the
-  install-on-my-machine + uninstall pair), `ci/ship-dependency-lane.sh`
-  (the zero-secret weekly lane ship: pull request, fast-lane
-  dispatch, auto-merge, watchdog), `ci/lane-expiry.sh` +
-  `ci/lane-janitor.sh` (the daily lane hygiene passes: the 24h
-  expiry, the branch sweep) and `ci/cla-dco-gate.sh` (the CLA/DCO
-  acceptance gate), `ci/zenictra-init.sh` (the KVM
-  guest's PID 1), `release/` (the reproducible-build recipe and the
-  publish gate's CI watcher), `resource-contract/` (the RRC session:
-  cold start, idle/sustained/burst CPU, RSS, self-exit, tap memory —
-  the RRC-VERDICT sentinel), `supermassive/` (the whole-chaos E2E engine: journey, tap metrics
-  (latency percentiles plus the per-event kernel budget and the
-  verifier-contract row), the syscall economy of one touch
-  lifecycle (the exact syscall count, pinned under the stock strace), the
-  environment survival (the input churn around the tap and the
-  ACPI S3 freeze/thaw under it, night-frontier-Z3), the
-  torn-save impossibility under SIGKILL storms and the
-  whole-binary syscall allowlist per lifecycle verb
-  (night-frontier-Z4), the verifier-admission drift table
-  (the admission cost pinned per kernel line with tight bands
-  and a forcing row for unpinned lines,
-  night-frontier-Z5), the latency physics of one press
-  (the propagation chain kernel-stamped at both ends, decomposed
-  hop by hop — the wake, the decision, the write cost, the
-  deliver slice — and pinned per kernel line, night-frontier-Z6),
-  the 500-key storm with its zero-drop arithmetic and the drain
-  knee (the consumer's sustained drain floor measured live per
-  kernel line, the paced ladder holding the delivery whole,
-  night-frontier-Z7), the witness tax of the tap's presence (the
-  cost the host's own input path pays for the tap being
-  attached, measured attached against detached in one ABBA
-  window through the product's own verbs, the level contrast
-  killing a linear envelope exactly, the far pairing the pure
-  drift meter, night-frontier-Z9), render metrics, idle, static,
-  repro, BTF — the MASS-VERDICT sentinel), and `proof/` (the python proof battery: tap lifecycle,
-  floating window, latency — the no-claims-without-proof lane).
-- `docs/` — the law and the records: the kernel compatibility law,
-  the rules, the philosophy, the maintenance handbook, the
-  credibility ledger, the FAQ, the glossary, the release
-  verification record, the asset-governance standard
-  ([docs/README.md](docs/README.md) is the index).
-- `assets/` — the shipped assets: the frozen master logo (the
-  identity, under
-  [docs/MASTER-ASSET-GOVERNANCE.md](docs/MASTER-ASSET-GOVERNANCE.md)),
-  its three-lane integrity sidecars, the release-signing trust
-  anchors, and the config example.
-- `IP-EVIDENCE/` — the master identity's provenance record: the
-  raw pick, the selected master's byte-identical twin, the human
-  record, the decision log, the conversion recipe, and the
-  triple-hash manifests ([IP-EVIDENCE/README.md](IP-EVIDENCE/README.md)).
-
-## Requirements
+### Requirements
 
 The honest floor, every row enforced at attach (the refusal names
 itself):
@@ -270,7 +110,7 @@ itself):
 - **Root, once per boot** — `sudo zenictra attach` plants the tap;
   every other verb runs as the regular user.
 
-## Build
+### Install from source
 
 One-time host bootstrap (installs the dated nightly pin and
 bpf-linker 0.11.1, idempotent — the ROOT build needs it too: the
@@ -351,6 +191,242 @@ binary to `/usr/bin`, the boot oneshot and the login hand-over to
 `sudo zenictra detach` unpins the kernel side; the uninstaller
 sweeps the binary seats, the units, and the kernel side, and
 preserves the live config by default (`--purge` removes it).
+
+## Safety Features
+
+The locked decisions every milestone builds against:
+
+- Lifecycle: `attach` (root, once per boot), `on` / `off` (regular
+  user), `detach`. The kernel tap stays resident while pinned; the
+  player lives only while `on`.
+- One input path: `fentry:input_event` into a ring buffer. If the
+  attach fails, print the reason and exit — there is no fallback
+  lane.
+- Overlay: Wayland layer-shell (KDE). No X11, no legacy systems.
+- Kernel floor: 6.6 LTS or newer (the night-independent-3 law —
+  6.5 and older are refused at attach, named and classified).
+- CPU floor: x86-64-v3, and the release output is that one v3
+  package only (the night-independent-4 contract — no v4 tier, no
+  below-v3 tier; a pre-v3 host is refused loud by the installer).
+- No daemon, no socket, no PID file, no `input` group membership, no
+  stats, no keystroke storage. The tap observes key events; it never
+  records text. The receipts (night-cybergym-2, for the skeptic
+  who checks instead of trusting): the release binary's dynamic
+  link table is the C runtime alone — `linux-vdso`, `libgcc_s`,
+  `libm`, `libc`, `ld-linux`; no `libX11`, no `xcb`, no
+  `libwayland` (the protocol is a raw socket + shm the tree speaks
+  itself), and no `fork`/daemonize/dbus call exists anywhere in
+  `src/` (the `setup` verb may PLANT systemd unit files for the
+  boot-attach lane — it never enables or starts them;
+  `daemon-reload` is the owner's). The player is one foreground
+  process per session; between it and the kernel sits nothing,
+  because nothing exists.
+- No serde anywhere first-party (the dependency law): the estate
+  serializes nothing, so the family is banned from the root resolve
+  by name (deny.toml) and reachability-guarded in every lock
+  (scripts/gates/check-dep-bans.sh).
+- The dependency graph is a policed shape (night-cybergym-2, four
+  axes in deny.toml, hard-gated in CI and locally): advisories (a
+  yanked pin is an incident), bans (the serde-family tripwire, no
+  wildcards, and a monomorphic Linux resolve — one version of any
+  crate the binary links, the only tolerated pairs being
+  target-gated windows families that never compile here), licenses
+  (permissive-only, AGPL-compatible, a closed allow-list — a
+  copyleft arrival fails the build), sources (crates.io alone, no
+  git deps). `--locked` everywhere plus the lockfile's per-crate
+  SHA-256 checksums close the resolve: a replaced release cannot
+  match the pin. The engine's own knob, the three scheduler
+  profiles, is measured — not claimed — in
+  [docs/ENGINE.md](docs/ENGINE.md): the FAQ, the landing table,
+  and which profile to pick and why.
+- The config file (`~/.config/zenictra/zenictra.toml`) is the only
+  persistent runtime state: hand-editable bubbles (key, place, and
+  since night-masterzen-1 what the key INJECTS — the touch at the
+  bubble's center or one of the four arrow keys; the old `tap`/`hold`
+  mode line is retired since night-cybergym-3 — hold is the only
+  behavior, the line is accepted and ignored) and the look; a
+  carry drop or an edit-exit settle
+  regenerates it. Nothing
+  else ever writes a byte. Two toml files in the directory are a
+  WARNING, not a refusal: `zenictra.toml` runs, the strays are
+  named and ignored.
+- Tap filter (M2): `EV_KEY` press AND release over the 50-key
+  domain — a..z, 0..9, the ten no-shift symbols, the four arrows
+  (widened at night-cybergym-3) — a hold bubble needs both
+  halves; autorepeat (2) dies in the kernel (F1 left the domain
+  when the edit mode moved to the terminal lane: the key goes
+  back to the apps that own it).
+- The injection lane is TWO virtual devices on one grant (the oxyzenQ-77ADC
+  split): the multitouch touchscreen every bubble presses with — a
+  kernel-created uinput device speaking Linux MT protocol B (one
+  slot per bubble, a fresh tracking id per press, no motion ever —
+  no swipe can be read from the wire, no aim jump), and the virtual
+  pointer — a kernel-created uinput device with absolute axes plus
+  BTN_LEFT (the ydotool shape — the only aiming that works on
+  Wayland, where no client learns where the pointer is) carrying
+  the ring pass-through replays and the arrow keys. Writing
+  `/dev/uinput` needs the `uinput` group:
+  the ONE permission `on` asks of the owner's account.
+
+## Architecture
+
+zenictra is a passive eBPF input tap plus a foreground player -
+and nothing in between. The tap (`fentry:input_event` into a ring
+buffer) is planted once per boot and stays as pinned kernel
+state; the player reads the ring, paints the bubble field on a
+Wayland layer-shell surface, and writes each bound key as a touch
+at its bubble's center on one virtual touchscreen (the
+oxyzenQ-77ADC split - every bubble its own multitouch finger).
+The deep accounting - what the daemon-less choice wins, what it
+costs - is [docs/EBPF_ONLY_VS_DAEMON.md](docs/EBPF_ONLY_VS_DAEMON.md);
+the Wayland sharp edges it rides are
+[docs/WAYLAND_LEVERS.md](docs/WAYLAND_LEVERS.md).
+
+### Repository layout
+
+- `/` — the userspace package. Single package on the pinned stable
+  toolchain (`rust-toolchain.toml`, 1.98.1). No workspace table: the
+  root build graph never enters the eBPF path. `build.rs` stages the
+  eBPF object (a nested `rustup run <nightly> cargo` build inside
+  ebpf/) into `OUT_DIR` for the loader to embed.
+- `ebpf/` — the kernel-side tap. A DETACHED workspace (its own
+  empty `[workspace]` table) on its own dated nightly pin
+  (`ebpf/rust-toolchain.toml`), building the `zenictra-tap` BPF ELF
+  object with aya-ebpf, `-Z build-std=core`, and the pinned
+  bpf-linker. The version mirrors the root package (the provenance
+  law).
+- `scripts/` — the gates and the proof estate: `build.sh` (the
+  stable lane's local CI, plus the `miri` UB-verification runner in
+  `lib/miri.sh`), `gate-keepers.sh` + `gates/` (the wholesale
+  non-code gates, the serde family law and the actions-pin freshness
+  sweep among them, and the commit-time gate the pre-commit hook
+  execs), `dev/bootstrap-ebpf.sh` (the one-command host bootstrap),
+  `dev/update-deps.sh` (the weekly every-lock refresh), and
+  `dev/version-to.sh` (the owner's one-command version bump, with
+  `lib/ux_palette.sh` the shared palette), `package/` (the
+  install-on-my-machine + uninstall pair), `ci/ship-dependency-lane.sh`
+  (the zero-secret weekly lane ship: pull request, fast-lane
+  dispatch, auto-merge, watchdog), `ci/lane-expiry.sh` +
+  `ci/lane-janitor.sh` (the daily lane hygiene passes: the 24h
+  expiry, the branch sweep) and `ci/cla-dco-gate.sh` (the CLA/DCO
+  acceptance gate), `ci/zenictra-init.sh` (the KVM
+  guest's PID 1), `release/` (the reproducible-build recipe and the
+  publish gate's CI watcher), `resource-contract/` (the RRC session:
+  cold start, idle/sustained/burst CPU, RSS, self-exit, tap memory —
+  the RRC-VERDICT sentinel), `supermassive/` (the whole-chaos E2E engine: journey, tap metrics
+  (latency percentiles plus the per-event kernel budget and the
+  verifier-contract row), the syscall economy of one touch
+  lifecycle (the exact syscall count, pinned under the stock strace), the
+  environment survival (the input churn around the tap and the
+  ACPI S3 freeze/thaw under it, night-frontier-Z3), the
+  torn-save impossibility under SIGKILL storms and the
+  whole-binary syscall allowlist per lifecycle verb
+  (night-frontier-Z4), the verifier-admission drift table
+  (the admission cost pinned per kernel line with tight bands
+  and a forcing row for unpinned lines,
+  night-frontier-Z5), the latency physics of one press
+  (the propagation chain kernel-stamped at both ends, decomposed
+  hop by hop — the wake, the decision, the write cost, the
+  deliver slice — and pinned per kernel line, night-frontier-Z6),
+  the 500-key storm with its zero-drop arithmetic and the drain
+  knee (the consumer's sustained drain floor measured live per
+  kernel line, the paced ladder holding the delivery whole,
+  night-frontier-Z7), the witness tax of the tap's presence (the
+  cost the host's own input path pays for the tap being
+  attached, measured attached against detached in one ABBA
+  window through the product's own verbs, the level contrast
+  killing a linear envelope exactly, the far pairing the pure
+  drift meter, night-frontier-Z9), render metrics, idle, static,
+  repro, BTF — the MASS-VERDICT sentinel), and `proof/` (the python proof battery: tap lifecycle,
+  floating window, latency — the no-claims-without-proof lane).
+- `docs/` — the law and the records: the kernel compatibility law,
+  the rules, the philosophy, the maintenance handbook, the
+  credibility ledger, the FAQ, the glossary, the release
+  verification record, the asset-governance standard
+  ([docs/README.md](docs/README.md) is the index).
+- `assets/` — the shipped assets: the frozen master logo (the
+  identity, under
+  [docs/MASTER-ASSET-GOVERNANCE.md](docs/MASTER-ASSET-GOVERNANCE.md)),
+  its three-lane integrity sidecars, the release-signing trust
+  anchors, and the config example.
+- `IP-EVIDENCE/` — the master identity's provenance record: the
+  raw pick, the selected master's byte-identical twin, the human
+  record, the decision log, the conversion recipe, and the
+  triple-hash manifests ([IP-EVIDENCE/README.md](IP-EVIDENCE/README.md)).
+
+## Philosophy
+
+> Natural growth, No marketing, No hype
+
+zenictra is not a toy. It grows by use, not by campaign: one honest
+release at a time, found by the people who need it.
+
+### What zenictra IS
+
+- **A kernel-level Wayland-only macro engine** — a passive eBPF tap
+  hears every keystroke; a floating layer-shell field of carryable
+  bubbles turns each bound key into a touch at the bubble's center
+  on one virtual touchscreen (every bubble its own multitouch
+  finger, oxyzenQ-77ADC) or a real injected key.
+- **Zero daemon** — the tap is pinned kernel state; the player is a
+  foreground process; nothing runs in between, because nothing
+  exists.
+- **Boring and serious** — one input path (fentry, no fallback), a
+  hand-written TOML subset (no serde), a dated ledger for every
+  claim, and a CI fleet that proves the product on real kernels
+  every push.
+- **Honest at the edges** — what the battery cannot prove, it says;
+  what the product refuses, it names.
+
+### What zenictra will NEVER be — the never-be charter
+
+zenictra's boundary is part of the product. Every row below is a
+permanent refusal, not a paused roadmap item — a contribution that
+crosses one is rejected on sight, however good its implementation.
+The fence protects the two things the tool cannot trade away: the
+kernel's trust (a passive tap that never records), and the honest
+smallness that keeps the whole source auditable in one sitting.
+
+**Never become** — identity fences, what the tool can grow into:
+
+| Refusal | The fence's reason |
+|---------|--------------------|
+| No game inside the tool — no score, no streaks, no gamification, no marketing-hype expansion | zenictra automates input for whatever the user runs it over; the tool itself is not a toy and ships no dopamine. Boring and serious is the contract. |
+| No AI/ML in any lane — no LLM, no Claude-style assistant hooks, no telemetry or data plane feeding one, no model in the input path | The kernel policy is deterministic, proven, and explainable; a model in the loop is unverifiable, and an AI data plane is a leak the tap's no-storage law forbids by construction. |
+| No telemetry, no analytics, no phone-home, no crash reporter, no update check | The tool speaks to its kernel and its terminal — nothing else. A tool that listens can be attacked; a tool that reports is a leak. |
+| No keystroke storage, no text capture, no recording of any input | The tap observes key press/release codes of the 50-key domain and forgets them; there is no buffer to subpoena and no corpus to sell. |
+| No daemon, no background service, no always-running process | Enforcement lives in the kernel; a userspace daemon is a new failure domain, not a feature. The player runs in your foreground terminal or not at all. |
+| No bloat TUI, no GUI toolkit, no desktop integration beyond the bubbles | The layer-shell bubble field IS the product's surface; the CLI stays sharp — one curated help, no dump. |
+| No cloud account, no network listener, no IPC server | zenictra talks to its own kernel. A listener is a new attack surface a macro engine has no honest need for. |
+
+**Never expand** — scope fences, what it refuses to also be:
+
+| Refusal | The fence's reason |
+|---------|--------------------|
+| No non-Linux support, ever — no macOS, no Windows | The eBPF tap IS the product; an abstraction layer would betray it. |
+| No X11, no legacy display servers | The layer-shell protocol is the surface; X11 re-opens every aim-jump accident the architecture retired. |
+| No keylogging, no input surveillance, no "full input capture" modes | The 50-key domain only, press and release, by kernel-enforced filter, and nothing observed is ever written. The tool has no recording mode: it cannot keep text even if you ask it to. |
+| No feature families while the estate is this young | The roadmap is deliberately uncommitted (nothing is promised); hype is the enemy of boring and serious. |
+
+**Never ask** — trust fences, what it demands or leaks:
+
+| Refusal | The fence's reason |
+|---------|--------------------|
+| No root beyond the documented surface (`attach`/`detach`, once per boot) | The privilege matrix is the project contract; every other verb runs as the regular user, and the hand-over hands the pins to your account. |
+| No silent state — every refusal, verdict, and failure names itself in text | A quiet failure is an unverified failure; the attach chain names the first failing probe, and the battery publishes what it cannot prove. |
+
+Cross-platform demand? The owner's answer is fixed: **"pay me or I
+go."** The Wayland-only law is not a limitation to negotiate — it is
+the product. And the tap itself, the owner's own words, engraved:
+**"eBPF for server? no — this my vision, just use I want it, not
+for you."** The eBPF input tap exists for THIS desktop tool; it is
+not a general server platform and never becomes one.
+
+## Branches
+
+| Branch | Purpose | Status |
+|--------|---------|--------|
+| `main` | The product lane - the eBPF tap, the overlay player, the CI fleet | Active |
 
 ## The CLI (the macro engine)
 
