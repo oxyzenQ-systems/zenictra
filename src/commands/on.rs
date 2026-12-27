@@ -278,20 +278,24 @@ pub fn run(verbose: bool) -> i32 {
         // The adaptive frame law's own fact (night-caffeine-3): the
         // display's refresh, named where the scene facts live — the
         // animation paces follow the display's own interval, never a
-        // hardcoded 60. The compositor-silent sessions say so.
+        // hardcoded 60. The compositor-silent sessions say so. The
+        // multitouch slot count does NOT ride this line anymore: the
+        // number the owner reads is the kernel's own armed band, and
+        // the touchscreen lane below owns that truth (the scene line
+        // used to hardcode the law's ceiling before the device even
+        // existed — a number that could already be stale by the time
+        // the touchscreen reported its real arm).
         let hz = scene.display_hz();
         if hz == 0 {
             println!(
                 "zenictra: scene live — {}x{} canvas, adaptive frame pace (the compositor's \
-                 mode is silent — the 60 Hz fallback), multitouch (50 slots — the law's \
-                 ceiling, live adds ride free)",
+                 mode is silent — the 60 Hz fallback)",
                 scene.width(),
                 scene.height()
             );
         } else {
             println!(
-                "zenictra: scene live — {}x{} canvas, adaptive frame pace at {hz} Hz, \
-                 multitouch (50 slots — the law's ceiling, live adds ride free)",
+                "zenictra: scene live — {}x{} canvas, adaptive frame pace at {hz} Hz",
                 scene.width(),
                 scene.height()
             );
@@ -392,8 +396,8 @@ pub fn run(verbose: bool) -> i32 {
     };
     // The touch lane's own depth fact (night-cybergym-12): the
     // declared slot band is the law the whole multitouch ceiling
-    // hangs on — 50 slots, the axes the canvas spans — the number
-    // the owner's five-finger question is answered by.
+    // hangs on — the armed slots, the axes the canvas spans — the
+    // number the owner's five-finger question is answered by.
     if verbose {
         let (max_x, max_y) = touch.axes();
         // The kernel-acceptance fact (night-caffeine-3, the adaptive
@@ -410,6 +414,21 @@ pub fn run(verbose: bool) -> i32 {
         println!(
             "zenictra: virtual touchscreen — {armed} slots declared ({band_note}), axes \
              0..={max_x}, 0..={max_y}"
+        );
+        // The kernel's multitouch ceiling, named (night-caffeine-3,
+        // the owner's ask: the verbose lane must SHOW what the
+        // kernel supports): protocol B carries every slot the
+        // device declares — the kernel's uinput core sets no slot
+        // ceiling of its own, so the armed band IS the support this
+        // kernel gives — and the arm FOLLOWS the kernel's word: a
+        // future kernel that accepts a wider band needs no zenictra
+        // change, the domain's ceiling rides as declared wherever
+        // the kernel takes it.
+        println!(
+            "zenictra: kernel multitouch support — protocol B carries the declared band \
+             ({} slots armed on this kernel; no hardcoded cap below it — a wider band \
+             lands by the same declaration)",
+            armed
         );
     }
 
