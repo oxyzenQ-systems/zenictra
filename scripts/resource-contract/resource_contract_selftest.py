@@ -27,7 +27,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from resource_contract import (  # noqa: E402
     Ledger,
     Sample,
+    categorize_fd,
+    fd_census,
     find_player_pid,
+    judge_fd_census,
+    unix_table_inodes,
     kernel_floor_ok,
     parse_kernel_release,
     player_alive,
@@ -134,6 +138,75 @@ def main() -> int:
     print("── the player scan posture " + "─" * 40, flush=True)
     check("the player scan answers None on a clean host",
           find_player_pid("definitely-not-a-real-user-zenrrc") is None)
+
+    print("── the held-fd surface " + "─" * 41, flush=True)
+    # The categorizer: every pinned shape answers its category, every
+    # foreign shape answers unknown (the row's red is born here).
+    for target, category in (
+        ("/sys/fs/bpf/zenictra/control", "pin"),
+        ("/dev/uinput", "uinput"),
+        ("socket:[12345]", "socket"),
+        ("memfd:zenictra-canvas (deleted)", "memfd"),
+        ("pipe:[67890]", "pipe"),
+        ("/dev/null", "stdio"),
+        ("/dev/pts/3", "stdio"),
+        ("anon_inode:[eventpoll]", "anon"),
+    ):
+        check(f"categorize {target!r}", categorize_fd(target) == category,
+              category)
+    # (A socket's FAMILY is not visible in the fd target — every
+    # socket reads "socket:[inode]"; the family witness is the unix
+    # table row below, never the categorizer's guess.)
+    for target in (
+        "/dev/input/event3",    # a device grab the contract forbids
+        "/home/user/.config/zenictra/zenictra.toml",  # a held config file
+        "anon_inode",           # a truncated target
+    ):
+        check(f"the foreign target {target!r} answers unknown",
+              categorize_fd(target) == "unknown")
+
+    # The judge: a census inside the categories is green with the
+    # counts named; an fd outside them is red with the target named;
+    # a held socket outside the unix family is red with the inode named.
+    ok, detail = judge_fd_census({"pin": 3, "uinput": 2, "socket": 1,
+                                  "memfd": 4, "pipe": 2}, [])
+    check("a clean census is green with the counts named",
+          ok and "pin 3" in detail and "uinput 2" in detail, detail)
+    ok, detail = judge_fd_census({"pin": 3, "unknown": 1},
+                                 ["/dev/input/event3"])
+    check("a device grab is red with the target named",
+          not ok and "/dev/input/event3" in detail, detail)
+    ok, detail = judge_fd_census({"socket": 2}, [], ["12345"])
+    check("a socket outside the unix family is red with the inode named",
+          not ok and "12345" in detail and "unix family" in detail, detail)
+
+    # The unix-table parser over a planted table: the inode column
+    # parsed, the header skipped, a short table answering empty.
+    with tempfile.NamedTemporaryFile("w", suffix=".unix", delete=False) as fh:
+        fh.write(
+            "Num       RefCount Protocol Flags    Type St Inode Path\n"
+            "0000000000000000: 00000002 00000000 00010000 0001 01 4210 /run/user/1000/wayland-0\n"
+            "0000000000000001: 00000001 00000000 00000000 0001 01 4211\n"
+        )
+        planted = fh.name
+    try:
+        parsed = unix_table_inodes(planted)
+        check("the unix table's inode column parses",
+              parsed == {"4210", "4211"}, ", ".join(sorted(parsed)))
+    finally:
+        os.unlink(planted)
+    check("a missing unix table answers empty",
+          unix_table_inodes("/nonexistent/net/unix") == set())
+
+    # The live census over the selftest's own pid: it runs, it counts,
+    # and its reason lane stays silent (the reader's own proof).
+    counts, unknown, sockets, why = fd_census(os.getpid())
+    check("the census of a living pid answers counts, not a reason",
+          not why and bool(counts), why or ", ".join(
+              f"{k} {v}" for k, v in sorted(counts.items())))
+    _, _, _, why = fd_census(999_999_999)
+    check("the census of a dead pid names its absence",
+          "does not read" in why, why)
 
     if FAILURES:
         print(f"SELFTEST-VERDICT: FAIL ({FAILURES} check(s) failed)", flush=True)

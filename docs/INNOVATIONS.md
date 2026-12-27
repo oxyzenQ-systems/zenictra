@@ -60,6 +60,19 @@ on a kernel line. Landed as the transparency log's v2 grammar:
    the verifier's rewrite moving under the same object), the
    table calibration-open until the first green run's readings
    bake.
+3. **The player's held-fd surface (the syscall allowlist's
+   sibling at the fd layer)** — the daemon comparison censuses
+   ydotoold's held fds by category; the player — the estate's own
+   only long-lived surface — was never censused. The resource
+   contract session now censuses the landed, quiet player's held
+   fds by category (the design's own shape: the bpffs pins, the
+   uinput nodes, the wayland socket, the memfd canvases, the wake
+   pipe, the harness's stdio, anon inodes), and every held socket
+   is judged against the kernel's own unix table (the wayland
+   socket's family; a held socket whose inode is ABSENT from it is
+   another family entirely — the smuggled listener). An fd
+   outside the categories, or a socket outside the family, is red
+   with the target named.
 
 Instruments: the attest-log pins
 (`test/ebpf/attest_log_tests.rs` — the v2 round-trip, the v1
@@ -69,7 +82,12 @@ replay, the mixed-era chain, the edited seal, the malformed token)
 (`scripts/dev/dryrun-admission.py` — twelve controls, every
 negative caught) + the living ledger
 ([VERIFIER_DRIFT_LEDGER.md](VERIFIER_DRIFT_LEDGER.md)'s seal
-table).
+table) + the fd census's row in the resource-contract session
+(`scripts/resource-contract/resource_contract.py` `fd_census_row`)
++ the engine's own selftest
+(`scripts/resource-contract/resource_contract_selftest.py` — the
+categorizer's every shape, the unix-table parser over a planted
+table, the judge's clean and smuggled shapes).
 
 ### night-caffeine-2 (2026-12-27) — the krypton coverage, the crystal-cut cell, the retired header, the dynamic footer, the rule margins
 

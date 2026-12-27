@@ -240,6 +240,137 @@ def run(cmd: list[str], timeout: int = 60) -> tuple[int, str]:
         return 127, f"{type(exc).__name__}: {exc}"
 
 
+# ── The player's held-fd surface (night-frontier-Z13) ──────────────────────
+#
+# The daemon comparison pins ydotoold's held-fd surface by category;
+# the player — the estate's own only long-lived surface — was never
+# censused. A dependency that smuggles a socket (netlink, udp, a
+# listener) or holds any fd outside the design's own categories is red
+# the push it lands. The categories are the design's own shape, not a
+# measured envelope:
+#
+#   pin    — /sys/fs/bpf/zenictra/* (the four maps the verbs open)
+#   uinput — /dev/uinput (the virtual pointer + the touchscreen)
+#   socket — socket:[...] (the wayland socket — the only socket)
+#   memfd  — memfd:... (the canvas/pool shm)
+#   pipe   — pipe:[...] (the wake pipe, the harness's stdio)
+#   stdio  — /dev/null, /dev/pts/* (a terminal's own files)
+#   anon   — anon_inode:[...] (a bpf object fd taken from the load)
+#
+# A target outside this set answers "unknown" and the row is red with
+# the target printed — the syscall allowlist's sibling at the fd layer.
+
+
+def categorize_fd(target: str) -> str:
+    """The fd's category from its /proc link target — the design's own
+    shape; an unrecognized target answers "unknown" (red by name)."""
+    if target.startswith("/sys/fs/bpf/zenictra/"):
+        return "pin"
+    if target == "/dev/uinput":
+        return "uinput"
+    if target.startswith("socket:"):
+        return "socket"
+    if target.startswith("memfd:"):
+        return "memfd"
+    if target.startswith("pipe:"):
+        return "pipe"
+    if target == "/dev/null" or target.startswith("/dev/pts/"):
+        return "stdio"
+    if target.startswith("anon_inode:"):
+        return "anon"
+    return "unknown"
+
+
+def fd_census(pid: int) -> tuple[dict[str, int], list[str], list[str], str]:
+    """The held-fd surface of one pid: (counts per category, the
+    unknown targets, the held socket inodes, "") or ({}, [], [], the
+    named reason). An fd that vanishes between listdir and readlink is
+    a racing close, not part of the census — skipped, never guessed
+    at."""
+    counts: dict[str, int] = {}
+    unknown: list[str] = []
+    sockets: list[str] = []
+    try:
+        entries = sorted(os.listdir(f"/proc/{pid}/fd"))
+    except OSError as exc:
+        return {}, [], [], f"/proc/{pid}/fd does not read: {exc}"
+    for name in entries:
+        try:
+            target = os.readlink(f"/proc/{pid}/fd/{name}")
+        except OSError:
+            continue
+        category = categorize_fd(target)
+        if category == "unknown":
+            unknown.append(target)
+        elif category == "socket":
+            sockets.append(target[len("socket:"):].strip("[]"))
+        counts[category] = counts.get(category, 0) + 1
+    return counts, unknown, sockets, ""
+
+
+def unix_table_inodes(path: str = "/proc/net/unix") -> set[str]:
+    """The inode column of the kernel's own unix socket table — the
+    family witness the census's socket row rides (the wayland socket
+    is AF_UNIX; a held socket whose inode is ABSENT from this table is
+    another family entirely — the smuggled listener)."""
+    inodes: set[str] = set()
+    try:
+        with open(path, encoding="utf-8") as fh:
+            rows = fh.readlines()[1:]
+    except OSError:
+        return inodes
+    for row in rows:
+        fields = row.split()
+        if len(fields) >= 7:
+            inodes.add(fields[6])
+    return inodes
+
+
+def judge_fd_census(counts: dict[str, int], unknown: list[str],
+                    foreign_sockets: list[str] | None = None) -> tuple[bool, str]:
+    """The census's verdict: (ok, detail) — the row's pure core, so the
+    selftest plants every shape. An fd outside the pinned categories, or
+    a held socket outside the unix family, is red with the witness
+    named."""
+    detail = ", ".join(
+        f"{category} {count}" for category, count in sorted(counts.items())
+        if category != "unknown"
+    )
+    foreign = foreign_sockets or []
+    if unknown or foreign:
+        parts: list[str] = []
+        if unknown:
+            parts.append(
+                f"{len(unknown)} fd(s) outside the pinned categories: "
+                + ", ".join(unknown[:4])
+            )
+        if foreign:
+            parts.append(
+                "socket inode(s) outside the unix family: "
+                + ", ".join(foreign[:4])
+            )
+        return False, "; ".join(parts)
+    return True, detail or "(no held fds)"
+
+
+def fd_census_row(led: Ledger, pid: int) -> None:
+    """The player's held-fd surface, censused at rest (the landed,
+    quiet player — the session's own instrument)."""
+    counts, unknown, sockets, why = fd_census(pid)
+    if why:
+        led.result("the player's held-fd surface reads", "SKIP", why)
+        return
+    unix = unix_table_inodes()
+    foreign = [inode for inode in sockets if inode not in unix]
+    ok, detail = judge_fd_census(counts, unknown, foreign)
+    led.contract(
+        "the player's held-fd surface",
+        "inside the pinned categories, every socket unix",
+        detail,
+        ok,
+    )
+
+
 def parse_kernel_release(release: str) -> tuple[int, int] | None:
     match = re.match(r"^(\d+)\.(\d+)", release)
     if not match:
@@ -558,6 +689,11 @@ words: {tail!r}",
             sampler = Sampler(pid)
             sampler.start()
             time.sleep(2)  # the sampler's first window settle
+
+            # The held-fd surface (night-frontier-Z13): the landed,
+            # quiet player censused by category — the design's own
+            # shape, an fd outside it red with the target named.
+            fd_census_row(led, pid)
 
             print("── WARMUP " + "─" * 56, flush=True)
             if not player_alive(pid):

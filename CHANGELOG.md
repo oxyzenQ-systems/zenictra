@@ -2880,6 +2880,16 @@ the malformed token) + the seal battery's rows + the local
 dry-run's twelve controls + the calibration-open seal table in
 the verifier drift ledger.
 
+The same night's second move, the syscall allowlist's sibling at
+the fd layer: the resource-contract session censuses the landed,
+quiet player's held-fd surface by category (the design's own
+shape) and judges every held socket against the kernel's own unix
+table — an fd outside the categories, or a socket outside the
+family (the smuggled listener), is red with the target named.
+Instruments: the engine's own selftest (the categorizer's every
+shape, the unix-table parser over a planted table, the judge's
+clean and smuggled shapes).
+
 ### night-cafe, round two + night-depth-cleanup (2026-12-27) — the remainders closed: one engine name, the reference's README shape, the ignore gaps
 
 The first night-cafe (2026-12-25) carried the reference's UX
