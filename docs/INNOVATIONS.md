@@ -76,6 +76,19 @@ the supermassive full lane + the local dry-run's seventeen controls
 plus the live refusal lanes naming their absences on a seat with
 no tap).
 
+The drill's live rounds, recorded: nine pushes to green, every red
+named by the log itself — the held letter touched nothing (the
+default layout plants arrow bubbles only); the seat's shared config
+home is the render metrics' letter layout (the drill plants its own
+arrow layout); the input core silently drops an undeclared key (the
+drill spawns its own arrow-capable injector); the first config's
+1920x1200-scaled positions put a bubble's center past the seat's 720
+edge (the player named the refusal); the storm's unpaired keydowns
+replayed a held state after the resync (the pairs balance); and the
+release wait returned the raw bit while the caller read it as the
+verdict (a false red on a lifted wire). Every lesson lives in the
+code's comments where it bit.
+
 The same night's second move, the WAKE-SEAT WITNESS (the latency
 physics' environment half): the ledger publishes the wake's
 bimodality (a blocked poll ~150-190 us, an already-readable ring
@@ -125,9 +138,13 @@ on a kernel line. Landed as the transparency log's v2 grammar:
    itself), the chain replayed live through the product's own
    `sig` verifier, and the tag pinned per kernel line — exact by
    nature (a hash admits no band; any difference is the drift:
-   the verifier's rewrite moving under the same object), the
-   table calibration-open until the first green run's readings
-   bake.
+   the verifier's rewrite moving under the same object). The first
+   live harvest (2026-12-28) baked the table and taught it its own
+   law: the tag follows the VERIFIER FAMILY — the 6.x LTS lines
+   (6.6, 6.8, the 6.12 RT) answer one digest, the 7.x lines (the
+   7.0.0-56 guest AND the 7.0.0-1020-azure runner, two builds on
+   one line) answer another; the verifier's own rewrite of the same
+   object is the family property the table publishes.
 3. **The player's held-fd surface (the syscall allowlist's
    sibling at the fd layer)** — the daemon comparison censuses
    ydotoold's held fds by category; the player — the estate's own

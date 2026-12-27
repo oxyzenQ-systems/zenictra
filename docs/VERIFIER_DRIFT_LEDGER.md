@@ -68,12 +68,20 @@ from that line's own measured reading with its provenance below.
 
 | Line | Tag | Provenance |
 | --- | --- | --- |
+| 6.6 | 67deda2234a6afd1 | the supermassive-e2e full leg (the 6.6.162 guest), 2026-12-28 — the forcing row's published reading, baked verbatim |
+| 6.8 | 67deda2234a6afd1 | the supermassive-e2e full leg (the 6.8.0-155 noble guest), 2026-12-28 |
+| 6.12-rt | 67deda2234a6afd1 | the supermassive-e2e full leg (the 6.12.117+deb13-rt guest), 2026-12-28 — the RT line keyed as its own line, the same digest the 6.x LTS family carries |
+| 7.0 | 2ac4fab20a3f9c9d | the supermassive-e2e full leg (the 7.0.0-56-generic head guest), 2026-12-28, AND the chaos lane's own run the same day (the 7.0.0-1020-azure runner) — two builds, one line, the SAME tag |
+| 7.4 | 2ac4fab20a3f9c9d | the supermassive-e2e full leg (the 7.4.0-070400 mainline witness), 2026-12-28 |
 
-The first green runs' readings are the pins. The record-vs-pin
-agreement row and the chain's live replay (the product's own
-`sig` verifier) ride the same step; a record that disagrees
-with the live pin names itself — the kernel is the truth, the
-log is the evidence.
+The first harvest taught the table its own law: the tag follows the
+VERIFIER FAMILY, not the build — the 6.x LTS lines all answer one
+digest, the 7.x lines another (the 7.0 line's two seats, different
+builds, answer the same tag). The verifier's own rewrite of the same
+object is the family property the table publishes. The record-vs-pin
+agreement row and the chain's live replay (the product's own `sig`
+verifier) ride the same step; a record that disagrees with the live
+pin names itself — the kernel is the truth, the log is the evidence.
 
 ## The upstream history (the quoted API results)
 

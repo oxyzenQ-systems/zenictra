@@ -2874,6 +2874,19 @@ afterwards. A drill that cannot make the ledger grow is the
 instrument's own red, never a silent pass. Instruments: the drill's
 rows in the full lane + the local dry-run's seventeen controls.
 
+The drill's live rounds, recorded: nine pushes to green, every red
+named by the log itself — the held letter touched nothing (the
+default layout plants arrow bubbles only); the seat's shared config
+home is the render metrics' letter layout (the drill plants its own
+arrow layout); the input core silently drops an undeclared key (the
+drill spawns its own arrow-capable injector); the first config's
+1920x1200-scaled positions put a bubble's center past the seat's 720
+edge (the player named the refusal); the storm's unpaired keydowns
+replayed a held state after the resync (the pairs balance); and the
+release wait returned the raw bit while the caller read it as the
+verdict (a false red on a lifted wire). Every lesson lives in the
+code's comments where it bit.
+
 The same night's second move, the wake-seat witness: the latency
 battery's untraced window now publishes the physics' environment
 half — the seat's keyboard-ish IRQ rows (or the honest note that a
@@ -2906,6 +2919,19 @@ round-trip, the v1 replay, the mixed-era chain, the edited seal,
 the malformed token) + the seal battery's rows + the local
 dry-run's twelve controls + the calibration-open seal table in
 the verifier drift ledger.
+
+The seal table baked (2026-12-28) from the first live harvest — the
+supermassive-e2e full legs and the chaos lane's own run: the 6.x LTS
+lines (6.6.162, 6.8.0-155, the Debian 6.12 RT) answer one digest
+(67deda2234a6afd1), the 7.x lines (the 7.0.0-56-generic guest AND
+the 7.0.0-1020-azure runner — two builds, one line) answer another
+(2ac4fab20a3f9c9d) — the tag follows the verifier family, the
+verifier's own rewrite of the same object the family property the
+table publishes. The lane's live lessons, recorded: the fdinfo key is
+`prog_tag`, not `prog_tags` (read from the v6.6 source after the
+first red); the chain row's live lane needed its `run` import (the
+first stage crash named it); and the chain-line judge became a pure
+function pinned by the dry-run.
 
 The same night's second move, the syscall allowlist's sibling at
 the fd layer: the resource-contract session censuses the landed,

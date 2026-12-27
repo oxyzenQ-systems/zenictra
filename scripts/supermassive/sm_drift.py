@@ -140,13 +140,36 @@ _DRIFT_BAND = 4
 # The admission-image seal's pin table (night-frontier-Z13),
 # uname-keyed by kernel line: the program tag the kernel computes
 # over the admitted instruction stream of THIS image on that line.
-# A tag admits no band — any difference is the drift — so the pin
-# is the exact 16-hex reading. CALIBRATION-OPEN: the table starts
-# empty, each line lands the forcing row's red on its first run,
-# and the pin is baked from that reading with its provenance in the
-# comment (the Z4 calibration law, the same discipline the
-# verified_insns table above rides).
-_SEAL_TABLE: dict[str, str] = {}
+# A tag admits no band — any difference is the drift — so the pin is
+# the exact 16-hex reading. The first live harvest (2026-12-28, the
+# supermassive-e2e full legs and the chaos lane's own run) taught the
+# table its own law: the tag follows the VERIFIER FAMILY, not the
+# build — the 6.x LTS lines (6.6.162, 6.8.0-155, the Debian 6.12 RT)
+# all answer one digest, the 7.x lines (7.0.0-56-generic AND
+# 7.0.0-1020-azure — two builds, one line) all answer another; the
+# verifier's own rewrite of the same object is the family property the
+# table publishes. Every pin below is that line's own measured reading,
+# its provenance named (the Z4 calibration law).
+_SEAL_TABLE: dict[str, str] = {
+    # The supermassive-e2e full leg, 2026-12-28 (the 6.6.162 guest's
+    # own reading — the forcing row's published value, baked verbatim).
+    "6.6": "67deda2234a6afd1",
+    # The supermassive-e2e full leg, 2026-12-28 (the 6.8.0-155 noble
+    # guest's own reading).
+    "6.8": "67deda2234a6afd1",
+    # The supermassive-e2e full leg, 2026-12-28 (the 6.12.117+deb13-rt
+    # guest's own reading — the RT line keyed as its own line, the
+    # same digest the 6.x LTS family carries).
+    "6.12-rt": "67deda2234a6afd1",
+    # The supermassive-e2e full leg, 2026-12-28 (the 7.0.0-56-generic
+    # head guest's own reading) AND the chaos lane's own run the same
+    # day (the 7.0.0-1020-azure runner) — two builds, one line, the
+    # SAME tag: the family law's own proof.
+    "7.0": "2ac4fab20a3f9c9d",
+    # The supermassive-e2e full leg, 2026-12-28 (the 7.4.0-070400
+    # mainline witness's own reading).
+    "7.4": "2ac4fab20a3f9c9d",
+}
 
 # The attestation log's path (src/ebpf/attest/log.rs's own).
 _ATTEST_LOG = "/var/lib/zenictra/attestation.log"
