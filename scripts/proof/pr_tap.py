@@ -200,6 +200,132 @@ def battery(ledger: Ledger, binary: str, handover_user: str) -> None:
                 "the foreign probe could not be planted (bpffs permission shape)",
             )
 
+    with Step(ledger, "the reboot case's heal lane (night-caffeine-4)"):
+        # The owner's report, walked on a REAL udev host: after a
+        # reboot the rule WAS installed but the session's /dev/uinput
+        # ACL had never landed (the node is born before any seat
+        # session exists), and `sudo zenictra attach` answered "tap
+        # is already attached — nothing to do" while the next
+        # unprivileged `on` refused at the injector door. The heal
+        # lane (night-caffeine-3) rides attach's OWN root moments,
+        # firing the one-command udevadm trigger when — and only
+        # when — the three-state probe reads AclPending. This row
+        # reproduces the reboot state and proves the heal fires:
+        # the shipped rule at its canonical home, the seat marker
+        # the probe reads for the root uid the sudo verb runs under
+        # (/run/user/0 — the local-seat fact, created here the way
+        # logind's own session creates it for the desktop user), and
+        # the tap already planted — the idempotent early return,
+        # the exact path the owner's report walked. The runner
+        # shell itself carries no seat (the NoSeat state by design
+        # for the runner user); the ROOT uid's marker is what the
+        # sudo'd verb's probe reads.
+        rule_src = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "..", "..", "package", "60-zenictra-uinput.rules",
+        )
+        rule_dst = "/etc/udev/rules.d/60-zenictra-uinput.rules"
+        seat_marker = "/run/user/0"
+        rule_was = os.path.isfile(rule_dst)
+        installed = False
+        if not rule_was:
+            try:
+                subprocess.run(
+                    ["cp", rule_src, rule_dst], check=True, timeout=15
+                )
+                subprocess.run(
+                    ["udevadm", "control", "--reload-rules"],
+                    check=True,
+                    timeout=30,
+                )
+                installed = True
+            except (OSError, subprocess.SubprocessError) as exc:
+                ledger.fail_row(
+                    "the reboot state lands on a real udev host",
+                    f"the rule install refused: {exc}",
+                )
+        marker_was = os.path.isdir(seat_marker)
+        made_marker = False
+        if marker_was:
+            ledger.info(
+                "the reboot state lands on a real udev host",
+                f"{rule_dst} and {seat_marker} already stood — the "
+                f"state is live without the row's own hands",
+            )
+        else:
+            try:
+                os.makedirs(seat_marker, exist_ok=True)
+                made_marker = True
+            except OSError as exc:
+                ledger.fail_row(
+                    "the reboot state lands on a real udev host",
+                    f"the seat marker refused: {exc}",
+                )
+        try:
+            # The verb itself: the idempotent attach over the live
+            # tap — the exact invocation the owner ran after the
+            # reboot — must answer "already attached" AND carry the
+            # heal's own note (the lane fired the trigger and the
+            # trigger answered green).
+            rc, out = _run(binary, ["attach"], sudo_user=handover_user)
+            healed = "uinput ACL healed" in out
+            if rc == 0 and "tap is already attached" in out and healed:
+                heal_line = next(
+                    line for line in out.splitlines() if "uinput ACL healed" in line
+                )
+                ledger.pass_row(
+                    "attach heals the reboot case's unlanded ACL",
+                    f"the idempotent early return carried the heal: "
+                    f"{heal_line[:90]}",
+                )
+            else:
+                ledger.fail_row(
+                    "attach heals the reboot case's unlanded ACL",
+                    f"rc={rc}, healed={healed}: {out[:240]}",
+                )
+            # The heal's own command, standalone: the trigger the
+            # lane runs must exit green on the real udev host — the
+            # same one-command remedy the diagnosis prints.
+            trigger = subprocess.run(
+                [
+                    "udevadm", "trigger", "--subsystem-match=misc",
+                    "--sysname-match=uinput",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            if trigger.returncode == 0:
+                ledger.pass_row(
+                    "the heal's udevadm trigger runs green on real udev",
+                    "exit 0 — the one-command remedy the diagnosis names",
+                )
+            else:
+                ledger.fail_row(
+                    "the heal's udevadm trigger runs green on real udev",
+                    f"exit {trigger.returncode}: "
+                    f"{(trigger.stdout + trigger.stderr)[:160]}",
+                )
+        finally:
+            # The host restored: the runner's own grant shape (the
+            # mode bit the click battery names) stays the battery's
+            # contract — the rule and the marker leave with the row.
+            if made_marker:
+                try:
+                    os.rmdir(seat_marker)
+                except OSError:
+                    pass
+            if installed:
+                try:
+                    os.remove(rule_dst)
+                    subprocess.run(
+                        ["udevadm", "control", "--reload-rules"],
+                        timeout=30,
+                        capture_output=True,
+                    )
+                except (OSError, subprocess.SubprocessError):
+                    pass
+
     with Step(ledger, "unprivileged read-back — the handover's whole point"):
         rc, out = _run_as_user(binary, ["status"], handover_user)
         if rc == 0 and "tap: attached" in out and "gate: off" in out:
