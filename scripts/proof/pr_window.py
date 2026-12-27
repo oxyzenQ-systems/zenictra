@@ -868,19 +868,29 @@ def _window_rows(
         # window region until the panel paints BEFORE any further
         # press — a press on pre-window click-through pixels is
         # interactive only once the modal region's commit lands,
-        # and the paint is the observable proof it landed.
-        if not _grim_retry(
-            handover_user, runtime_dir, display,
-            os.path.join(shots, "window_probe.png"),
-        ):
-            _fail("grim never answered on the open probe")
-            return
-        # read_png answers (width, height, bpp, rows) — the diff
-        # rides the ROWS (the fourth element), never the shape
-        # tuple (the first live run's TypeError, named here).
-        _, _, _, probe_rows = read_png(os.path.join(shots, "window_probe.png"))
+        # and the paint is the observable proof it landed. The poll
+        # reads the DIFF, not grim's own success: a screenshot that
+        # lands between the click and the commit reads the bare
+        # desktop, and the panel's paint rides its own frame's tail
+        # (the backdrop's craft added its milliseconds to the
+        # window's paint - the first live run lost the open exactly
+        # to this race, and the probe's law is to wait for the
+        # paint, not to win it).
         _, _, _, base_rows = read_png(os.path.join(shots, "base.png"))
-        painted = diff_region(base_rows, probe_rows, window_region)
+        deadline = time.monotonic() + 15.0
+        painted = -1
+        probe_shot = os.path.join(shots, "window_probe.png")
+        while time.monotonic() < deadline:
+            if not _grim_retry(
+                handover_user, runtime_dir, display, probe_shot, tries=1
+            ):
+                _fail("grim never answered on the open probe")
+                return
+            _, _, _, probe_rows = read_png(probe_shot)
+            painted = diff_region(base_rows, probe_rows, window_region)
+            if painted >= REGION_CHANGED_MIN:
+                break
+            time.sleep(0.2)
         if painted < REGION_CHANGED_MIN:
             _fail(
                 f"the window never painted after the console click "
