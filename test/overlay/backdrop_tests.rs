@@ -100,7 +100,15 @@ fn the_nebula_renders_the_vault_and_the_breath() {
     let (w, h) = (240_i32, 320_i32);
     let panel = (20, 20, 200, 280);
     let mut px = vec![0xFF_00_00_00; (w * h) as usize];
-    paint_window_backdrop(&mut px, w, h, panel, &[], WindowBackdrop::NebulaVignette, 1.0);
+    paint_window_backdrop(
+        &mut px,
+        w,
+        h,
+        panel,
+        &[],
+        WindowBackdrop::NebulaVignette,
+        1.0,
+    );
     let read = |x: i32, y: i32| px[(y * w + x) as usize];
     let mid_x = panel.0 + panel.2 / 2;
     // The breath's seat: the glow centers on the BODY, not the panel.
