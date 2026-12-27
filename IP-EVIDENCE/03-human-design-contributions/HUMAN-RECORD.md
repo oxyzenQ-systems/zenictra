@@ -24,6 +24,16 @@ tooling executing the mechanical steps those choices specified.
   declared the approved master permanent for the project's lifetime
   under the governance standard this evidence system implements
   (`docs/MASTER-ASSET-GOVERNANCE.md`, this commit).
+- The second-master selection (2026-12-27, the night-cafe round
+  three change): the owner produced and approved the replacement
+  artwork pick (1254x1254, 1,447,142 bytes as uploaded) and chose
+  it as the project's second master — the first master's seat
+  moves to the archive, the new artwork takes the active master
+  name and the same round-corner canvas, and the owner cuts the
+  fresh detached signature at their own console after pulling the
+  change. The tooling executed only the mechanical steps: the
+  documented rounding recipe, the manifest and sidecar
+  regeneration, the archive move.
 
 No external party contributed to the identity's design; the
 repository's signed commits and the owner's release key

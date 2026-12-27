@@ -31,3 +31,14 @@ expression of each decision.
    recipe (`scripts/dev/generate-evidence-manifests.sh`), and
    gate-keepers section 10 land - the freeze becomes a rule the build
    enforces, not a sentence in a document.
+6. **Select the second master** (2026-12-27, this commit, the
+   night-cafe round three change): the owner approves the
+   replacement artwork pick; the new raw bytes replace
+   `00-original-master/zenictra-logo-master.png`, the active master
+   and its evidence mirror take the new artwork on the same
+   round-corner canvas, the superseded first master is archived
+   under `01-design-iterations/` (the seat's first occupant), the
+   three manifests and three sidecars are regenerated over the new
+   bytes in the same commit, and the stale first-master `.asc` is
+   removed — the owner cuts the fresh signature at their own
+   console after pulling this commit.

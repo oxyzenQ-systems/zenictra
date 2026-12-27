@@ -36,6 +36,14 @@ match the zylaxion registry's rows on all three lanes — the two
 ledgers hold each other on the trust anchors they share. The logo
 row is this tree's own: no sibling shares these bytes.
 
+The 2026-12-27 row refresh: the owner approved a second artwork
+master (the night-cafe round three change), the logo row above now
+pins those bytes (1,209,099, BLAKE3
+`62253579f3ce471c03f18488bbfaa1f2667518dd9526ffde280270eca9fe2f28`),
+and the superseded first master is archived under
+`IP-EVIDENCE/01-design-iterations/` per the governance standard's
+archive policy.
+
 Tools: `b3sum` (the BLAKE3 team's canonical CLI),
 `sha512sum` (coreutils), and any SHA-3 implementation with an
 explicit output length (Python's `hashlib.shake_256` below).
@@ -53,7 +61,7 @@ python3 -c "import hashlib,sys; bad=[p for l in open('assets/signature.shake256'
 |------|-------|--------|
 | gpg/maintainer-9877FF11433117A3.asc | 2,395 | `ed1bc60b5ef7abbdb6dc281af7111ba6b7cb0769c9c97221f681407cdf25bb89` |
 | gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
-| zenictra-original-logo-2026.png | 1,145,145 | `b6f0737264a569357c67e5bca2fc33459b3577025e47782a80b734d10d7b9f74` |
+| zenictra-original-logo-2026.png | 1,209,099 | `62253579f3ce471c03f18488bbfaa1f2667518dd9526ffde280270eca9fe2f28` |
 
 ## the logo's detached signature (assets/zenictra-original-logo-2026.png.asc)
 
@@ -84,6 +92,20 @@ owner's console on 2026-12-15 (commit c637205) with
 same command, and a re-encoded logo needs a fresh signature in
 the same commit or the old `.asc` fails verification exactly as
 it should.
+
+The 2026-12-27 master change (the owner's second approved
+artwork, night-cafe round three) removed the stale `.asc` in the
+same commit that landed the new bytes: a signature over the
+superseded master is not evidence for the new one. The owner cuts
+the fresh signature at their own console after pulling this
+commit — `gpg --local-user 825D1B98FC8233A21FDF33266CB3A1E31A796990
+--armor --detach-sign --output
+assets/zenictra-original-logo-2026.png.asc
+assets/zenictra-original-logo-2026.png` — and commits it under
+their signing lane. Until that commit lands, this section's
+verification command names a file that does not exist; the three
+sidecar lanes above are the logo's complete integrity record in
+the meantime.
 
 When an asset legitimately changes, refresh the matching row in the
 same commit that replaces the file, and regenerate all three sidecar

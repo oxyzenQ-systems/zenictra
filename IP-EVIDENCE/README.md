@@ -17,10 +17,10 @@ The layout:
 - `01-design-iterations/` - superseded visual states, archived rather
   than deleted (the archive policy, section 4 of the governance
   standard); the git history remains the canonical chronology, these
-  files are the self-contained snapshot. The seat is born empty: no
-  superseded state exists at adoption, and the standard forbids
-  theater, so the directory appears with the first genuinely
-  superseded state, not before.
+  files are the self-contained snapshot. The seat was born empty at
+  adoption; its first occupant is the superseded first master
+  (`zenictra-original-logo-2026-superseded-2026-12-27.png`, archived
+  by the 2026-12-27 second-master change).
 - `02-selected-master/` - the one selected master, byte-identical to
   the active asset; the gate `scripts/gates/check-evidence-hashes.sh`
   fails the build the moment these two diverge.
@@ -33,7 +33,8 @@ The layout:
 - `manifests/` - the triple-hash manifests: BLAKE3, SHA-512, and
   SHAKE256 (64-byte output), one lane per algorithm family. The three
   manifests exclude each other by design; every other file under
-  `IP-EVIDENCE/` (seven files) is covered by all three.
+  `IP-EVIDENCE/` (eight files since the archive seat's first
+  occupant) is covered by all three.
 - `timeline.md` - the chronological record, pinned to commits.
 
 Verification is mechanical and does not trust this page: run

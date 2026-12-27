@@ -27,6 +27,57 @@ v0.1.0
 
 ## [v1.1.0-alpha.1] — 2026-12-21
 
+### night-cafe, round three (2026-12-27) — the second master: the owner's new artwork takes every seat, the first master archives, the evidence system re-pins the new bytes
+
+The owner's ask: swap the project logo to the newly uploaded
+artwork, round its corners per the documented toolkit recipe
+(`assets/tools.md`: the 1254x1254 canvas, the 68px corner radius),
+refresh the checksum lanes, and leave the detached `.asc`
+signature to the owner's own console (git pull, then sign). What
+landed, one seat at a time:
+
+- **The rounding.** The new raw pick (1,447,142 bytes, 1254x1254,
+  corners opaque) took the toolkit's round-corner mask - rendered
+  through the recipe's Pillow expression (this seat carries no
+  ImageMagick binary, the same honesty note the conversion record
+  carries), verified at the exact arc geometry and pixel-compared
+  against the first master's mask: zero differing alpha pixels
+  over the whole 1,572,516-pixel canvas. The rounded master is
+  1,209,099 bytes.
+- **Every seat.** The active asset
+  (`assets/zenictra-original-logo-2026.png`), the evidence mirror
+  (`IP-EVIDENCE/02-selected-master/`, byte-identical by `cmp` and
+  by the gate), and the raw pick seat
+  (`IP-EVIDENCE/00-original-master/zenictra-logo-master.png`, the
+  new un-rounded bytes) all carry the new artwork; the superseded
+  first master is archived at
+  `IP-EVIDENCE/01-design-iterations/zenictra-original-logo-2026-superseded-2026-12-27.png`
+  - the archive seat's first occupant, per the governance
+  standard's section 4.
+- **The registries.** The three signature sidecars
+  (`assets/signature.b3sum`, `sha512sum`, `shake256`) and the
+  three evidence manifests (`IP-EVIDENCE/manifests/`) are
+  regenerated over the new bytes by the one recipe each lane
+  names; all six lanes verify clean (`b3sum -c`, `sha512sum -c`,
+  the SHAKE256 check, and the evidence gate end to end).
+- **The `.asc`.** The stale first-master signature is REMOVED in
+  this commit: a signature over the superseded bytes is not
+  evidence for the new master. The owner cuts the fresh signature
+  at their console after pulling (`gpg --local-user
+  825D1B98FC8233A21FDF33266CB3A1E31A796990 --armor --detach-sign
+  --output assets/zenictra-original-logo-2026.png.asc
+  assets/zenictra-original-logo-2026.png`) and commits it under
+  their signing lane; `signature-assets.md` carries the whole
+  state, including the interim (three sidecar lanes are the
+  complete integrity record until the fresh `.asc` lands).
+- **The prose.** `signature-assets.md` (the row and the detached
+  section), `MASTER-ASSET-GOVERNANCE.md` (the archive seat's
+  first occupant), and the evidence records (timeline,
+  human-record, decisions, conversion recipe, the directory
+  README) all tell the change once, where each fact lives.
+
+Docs and assets only; no code, no pins, no version move.
+
 ### night-cybergym-3 (2026-12-23) — the precision pass: the 50-key domain, the one config file, the window engrave
 
 The owner's verdict — "task ini belum benar benar done end to end,

@@ -74,9 +74,15 @@ provenance notes, while the git history remains the canonical
 chronology. Only the officially selected master belongs in the active
 master seat (`assets/zenictra-original-logo-2026.png`); an old state
 found there is a gate failure, not a heritage display. The archive
-seat is born empty: no superseded state exists at adoption, and the
-first superseded state creates the directory - the standard forbids
-an empty scaffold pretending to be a record.
+seat was born empty at adoption (the standard forbids an empty
+scaffold pretending to be a record); its first occupant is the
+superseded first master, archived by the owner-approved 2026-12-27
+second-master change (night-cafe round three), which is the one
+documented, owner-approved identity change this standard permits -
+a master change that follows the whole law: the new bytes land in
+every seat, the superseded state archives, the three evidence
+manifests and three sidecar lanes regenerate in the same commit,
+and the owner's detached signature re-cuts at their console.
 
 ## 5. Ownership and provenance
 

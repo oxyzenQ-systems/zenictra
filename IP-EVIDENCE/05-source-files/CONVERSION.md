@@ -24,23 +24,26 @@ magick input.png \
   with a 68-pixel corner radius, composed as the alpha mask
   (`CopyOpacity`) - the corners become transparent, every interior
   pixel keeps its original color.
-- Input: the raw artwork pick (1,162,455 bytes, 1254x1254), recorded
-  in `00-original-master/`.
-- Output: the selected master (1,145,145 bytes, 1254x1254), recorded
+- Input: the raw artwork pick (1,447,142 bytes, 1254x1254, the
+  2026-12-27 second-master pick), recorded in
+  `00-original-master/`.
+- Output: the selected master (1,209,099 bytes, 1254x1254), recorded
   in `02-selected-master/` and active at
   `assets/zenictra-original-logo-2026.png`.
 
 Honesty notes, on purpose:
 
-- The current master bytes were rendered through the recipe's Pillow
-  expression: the rendering host of this session carried no
+- The 2026-12-27 master bytes were rendered through the recipe's
+  Pillow expression: the rendering host of this session carried no
   ImageMagick binary, so the identical full-canvas rounded-rectangle
   geometry (the 68px corner radius, the same mask composition) was
-  drawn at 4x scale and downsampled with a Lanczos filter - the
-  anti-aliased corner the recipe's own draw smoothing produces. The
+  drawn as a 1254x1254 alpha mask and applied by pixel copy. The
   recipe is the standard; the rendered corners were verified at the
   exact arc geometry (corners transparent, edges and interior
-  opaque) before the bytes were approved.
+  opaque, boundary at distance 68 from each corner arc center) and
+  the alpha channel was verified pixel-identical to the first
+  master's mask (zero differing pixels over the full 1,572,516-pixel
+  canvas) before the bytes were pinned.
 - Byte-identity across ImageMagick versions is deliberately not
   claimed - encoder metadata can differ between builds - because the
   evidence system does not need it: the master's integrity is carried
