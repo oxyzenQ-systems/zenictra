@@ -106,6 +106,7 @@ from sm_env import (  # noqa: E402
 from sm_idle import battery as idle_battery  # noqa: E402
 from sm_journey import battery as journey_battery  # noqa: E402
 from sm_latency import battery as latency_battery  # noqa: E402
+from sm_multitouch import battery as multitouch_battery  # noqa: E402
 from sm_repro import battery as repro_battery  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 from sm_seat import Seat  # noqa: E402
@@ -427,6 +428,12 @@ def full(binary: str, user: str) -> int:
 
         with UinputKeyboard() as injector:
             tap_battery(ledger, binary, seat.env_for(), injector)
+            # The multitouch ceiling witness (night-caffeine-4, the
+            # owner's ask): the verbose lane's own truth lines, read
+            # from a live player on THIS kernel — the declared band,
+            # the support line's agreement, and the device's own
+            # registry entry. One bounded spawn, drained by `off`.
+            multitouch_battery(ledger, binary, seat.env_for())
             # The verifier-admission drift table (night-frontier-Z5):
             # the Z2 signal made FAIL-able — a uname-keyed pin table
             # with a tight per-line band, an unpinned kernel line red
