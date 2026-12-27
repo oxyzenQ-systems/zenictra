@@ -78,13 +78,20 @@ hand: one virtual touchscreen, N bubbles, N independent touches.
 
 ### What makes zenictra sharp
 
-- One input path - `fentry:input_event` into a ring buffer; if the
-  attach fails, print the reason and exit. No fallback lane.
-- A hand-written TOML subset - no serde, no dependency graph the
-  owner cannot read.
-- A dated ledger for every claim, and a CI fleet that proves the
-  product on real kernels (6.6 through 7.4, arm64, Kani, miri,
-  CodeQL) on every push.
+The sharpness rows Philosophy does not carry (the identity rows
+[below](#philosophy) own the one-input-path, no-serde laws):
+
+- Formal verification lanes on every push - Kani proofs, miri's
+  interpreted UB walk over the whole unit estate, CodeQL, and a
+  ten-kernel live witness (6.6 through 7.4, arm64) booting real
+  VMs to press real keys.
+- A reproducible release chain - the binary rebuilds bit-identical
+  from the tag, and the embedded eBPF object ships pinned and
+  parity-checked (`ebpf-prebuilt/`).
+- Living pin tables - the latency, drain, witness-tax, and
+  clocksource ledgers re-measure on every push; a regression is
+  red the push it moves, not at the next release
+  ([the ledgers](#documentation) are re-runnable, every one).
 
 ## Quick Start
 
