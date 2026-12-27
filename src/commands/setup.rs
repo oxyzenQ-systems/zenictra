@@ -214,8 +214,8 @@ fn uinput_capability() -> (Verdict, String) {
         Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => (
             Verdict::Denied,
             format!(
-                "{UINPUT_NODE} refuses this user — the uaccess rule has not landed, \
-                 or no local seat holds it (an SSH session never gets the ACL)"
+                "{UINPUT_NODE} refuses this user — {}",
+                crate::mtouch::uaccess::note(crate::mtouch::uaccess::probe())
             ),
         ),
         Err(e) => (Verdict::Inconclusive, format!("{UINPUT_NODE}: {e}")),

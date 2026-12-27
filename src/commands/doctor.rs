@@ -39,6 +39,7 @@
 use crate::ebpf::floor::{self, FloorVerdict};
 use crate::ebpf::loader;
 use crate::ebpf::pin;
+use crate::mtouch::uaccess::{self, UaccessState};
 use crate::output::{field, print_stdout_line};
 
 /// The session-station verdict: what `on` asks of the desktop.
@@ -99,6 +100,11 @@ struct DoctorFacts {
     uinput_writable: bool,
     /// The errno shape when the uinput probe refused.
     uinput_error: Option<String>,
+    /// The uaccess state when the node refused (night-caffeine-3: no
+    /// rule, the reboot case's unlanded ACL, or no local seat — each
+    /// row and bullet names its own remedy). None when the node is
+    /// writable or the read rides root's shell.
+    uaccess: Option<UaccessState>,
     /// The tap's live pin state.
     tap: TapState,
 }
@@ -130,6 +136,11 @@ fn collect_facts() -> DoctorFacts {
             Ok(()) => (true, None),
             Err(e) => (false, Some(e.to_string())),
         };
+    let uaccess = if !root && !uinput_writable {
+        Some(uaccess::probe())
+    } else {
+        None
+    };
     let tap = if pin::all_pins_present() {
         TapState::Complete
     } else if pin::any_pin_present() {
@@ -147,6 +158,7 @@ fn collect_facts() -> DoctorFacts {
         wayland,
         uinput_writable,
         uinput_error,
+        uaccess,
         tap,
     }
 }
@@ -283,7 +295,7 @@ fn render_report(facts: &DoctorFacts, color: bool) -> (String, bool) {
             "root can write every device node — the user's grant is what `on` rides",
         ));
     } else {
-        let uinput_row = if facts.uinput_writable {
+        let mut uinput_row = if facts.uinput_writable {
             "/dev/uinput is writable by this user (the uaccess grant holds)".to_string()
         } else {
             match &facts.uinput_error {
@@ -291,6 +303,9 @@ fn render_report(facts: &DoctorFacts, color: bool) -> (String, bool) {
                 None => "/dev/uinput is not writable by this user".to_string(),
             }
         };
+        if let Some(state) = facts.uaccess {
+            uinput_row.push_str(&format!(" — {}", uaccess::note(state)));
+        }
         out.push_str(&field("uinput:", &uinput_row));
     }
     out.push('\n');
@@ -365,11 +380,17 @@ fn render_report(facts: &DoctorFacts, color: bool) -> (String, bool) {
         );
     }
     if !facts.root && !facts.uinput_writable {
-        warnings.push(
-            "/dev/uinput is not writable — plant the udev uaccess rule: \
-             `zenictra setup` prints the recipe, then re-login"
+        let bullet = match facts.uaccess {
+            Some(UaccessState::AclPending) => format!(
+                "/dev/uinput is not writable — the reboot case: the rule is installed \
+                 but the session's ACL has not landed; run: {}",
+                uaccess::TRIGGER_REMEDY
+            ),
+            _ => "/dev/uinput is not writable — plant the udev uaccess rule: \
+                  `zenictra setup` prints the recipe, then re-login"
                 .to_string(),
-        );
+        };
+        warnings.push(bullet);
     }
     if !warnings.is_empty() {
         out.push('\n');

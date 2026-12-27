@@ -184,20 +184,19 @@ fn the_device_name_rides_the_kernel_char_width() {
 
 #[test]
 fn error_messages_name_the_fix() {
-    // The Open refusal carries the same uaccess-rule recipe the
-    // pointer lane's does — one grant, two devices.
+    // A bare Open construction carries the cause only (night-
+    // caffeine-3: the remedy moved to the open's call site, where
+    // the TRUE uaccess state is probed — the state-aware recipes are
+    // pinned in test/mtouch/uaccess_tests.rs). The refusal itself
+    // still names the device.
     let text = TouchError::Open("permission denied".to_string()).to_string();
     assert!(
         text.contains("uinput"),
         "the refusal names the device: {text}"
     );
     assert!(
-        text.contains("udev"),
-        "the refusal names the grant lane: {text}"
-    );
-    assert!(
-        text.contains("rules.d"),
-        "the refusal names the rule path: {text}"
+        text.contains("permission denied"),
+        "the refusal carries its cause verbatim: {text}"
     );
 
     let text = TouchError::Setup("zero slots".to_string()).to_string();

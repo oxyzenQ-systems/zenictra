@@ -22,6 +22,7 @@ fn healthy_facts() -> DoctorFacts {
         wayland: WaylandState::Display("wayland-0".to_string()),
         uinput_writable: true,
         uinput_error: None,
+        uaccess: None,
         tap: TapState::Complete,
     }
 }
@@ -41,6 +42,7 @@ fn refusing_facts() -> DoctorFacts {
         wayland: WaylandState::Absent,
         uinput_writable: false,
         uinput_error: Some("ENOENT: No such file or directory".to_string()),
+        uaccess: Some(crate::mtouch::uaccess::UaccessState::RuleMissing),
         tap: TapState::Absent,
     }
 }
@@ -262,5 +264,37 @@ fn the_plain_render_carries_no_ansi() {
     assert!(
         !text.contains('\x1b'),
         "the plain render must carry zero escape bytes:\n{text}"
+    );
+}
+
+/// night-caffeine-3, the reboot case: the rule installed, the seat
+/// live, the node's ACL unlanded — the row and the bullet name the
+/// ONE command instead of the generic install ask.
+#[test]
+fn the_reboot_case_names_the_trigger_command() {
+    let mut facts = refusing_facts();
+    facts.kernel_release = "6.12.4-arch1-1".to_string();
+    facts.floor = FloorOutcome::Met;
+    facts.bpffs = true;
+    facts.wayland = WaylandState::Display("wayland-0".to_string());
+    facts.uinput_error = Some("Permission denied (os error 13)".to_string());
+    facts.uaccess = Some(crate::mtouch::uaccess::UaccessState::AclPending);
+    facts.tap = TapState::Complete;
+    let (text, ok) = render_report(&facts, false);
+    assert!(
+        !ok,
+        "an unlanded ACL still refuses the run — the doctor says why"
+    );
+    assert!(
+        text.contains(crate::mtouch::uaccess::TRIGGER_REMEDY),
+        "the reboot-case row carries the one-command trigger:\n{text}"
+    );
+    assert!(
+        text.contains("the reboot case"),
+        "the bullet names the reboot case as what this is:\n{text}"
+    );
+    assert!(
+        !text.contains("plant the udev uaccess rule"),
+        "the installed-rule state never asks to plant the rule again:\n{text}"
     );
 }

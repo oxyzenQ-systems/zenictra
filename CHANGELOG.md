@@ -2794,6 +2794,31 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-caffeine-3 (2026-12-27) — the uinput refusal names its true state
+
+The owner's reboot bug: after every boot, `zenictra on` refused with
+the generic "install the udev uaccess rule" line even when the rule
+WAS installed — /dev/uinput is born at boot, before any seat session
+exists, so the uaccess ACL never lands for the session and one static
+message could not say which of THREE states the machine was in.
+
+- **The state machine.** `src/mtouch/uaccess.rs`: RuleMissing (the
+  install recipe), AclPending (the rule installed, the seat live,
+  the ACL unlanded — the reboot case; the remedy is ONE command:
+  `sudo udevadm trigger --subsystem-match=misc --sysname-match=uinput`),
+  NoSeat (the designed refusal's own words). The open's EACCES arm,
+  `doctor`'s row and warning bullet, and `setup`'s capability row
+  all render from the same module — the wording cannot drift.
+- **The grant is untouched.** No group fallback, no mode loosening,
+  no root path: the reboot case was a diagnosis gap, not a design
+  gap — the uaccess philosophy (active-seat-scoped, gone at logout)
+  stays whole.
+- **The ENOENT arm.** A missing node now names the module, not the
+  grant: `sudo modprobe uinput`.
+- The remedies ride five pure pins (`test/mtouch/uaccess_tests.rs`),
+  the doctor's reboot row rides its own test, and the probe itself
+  never runs on the happy path nor under miri (the admission law).
+
 ### night-decaf-1 (2026-12-27) — the eight-minute miri law, the generated matrix, the coverage net by construction
 
 The owner's law: no miri run may cost more than eight minutes -

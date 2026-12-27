@@ -72,6 +72,8 @@
 use std::cell::Cell;
 use std::os::fd::OwnedFd;
 
+mod uaccess;
+
 use crate::inject::{
     ABS_CNT, EV_ABS, EV_KEY, EV_SYN, UI_SET_ABSBIT, UI_SET_EVBIT, UI_SET_KEYBIT, create_device,
     destroy_device, encode_event, name_array, open_node, set_bit, write_frame, write_setup,
@@ -134,13 +136,13 @@ pub enum TouchError {
 impl core::fmt::Display for TouchError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
-            TouchError::Open(detail) => write!(
-                f,
-                "cannot open /dev/uinput: {detail} — install the udev uaccess rule \
-                 (sudo cp scripts/package/60-zenictra-uinput.rules /etc/udev/rules.d/, then \
-                 sudo udevadm control --reload-rules && sudo udevadm trigger) or run `on` \
-                 through sudo"
-            ),
+            // The remedy rides the detail: the open's call site names
+            // the TRUE uaccess state (night-caffeine-3 — the reboot
+            // bug) through `uaccess::remedy`, so the one line the
+            // owner reads carries the exact command their state
+            // needs. A bare construction keeps the cause only; the
+            // state-aware recipes are pinned in the uaccess tests.
+            TouchError::Open(detail) => write!(f, "cannot open /dev/uinput: {detail}"),
             TouchError::Setup(detail) => {
                 write!(f, "the virtual touchscreen setup failed: {detail}")
             }
@@ -330,7 +332,24 @@ impl MultiTouch {
                 "{slots} slots — the slot axis cannot carry them"
             )));
         }
-        let fd = open_node().map_err(|e| TouchError::Open(e.to_string()))?;
+        let fd = open_node().map_err(|e| {
+            // The refusal names its true state (night-caffeine-3): a
+            // permission denial is one of THREE live facts (no rule,
+            // the reboot case's unlanded ACL, no local seat), a
+            // missing node is a module question — each carries its
+            // own one-command remedy, probed without root on the
+            // error path alone (never the happy path, never miri).
+            let detail = match e.kind() {
+                std::io::ErrorKind::PermissionDenied => {
+                    format!("{e} — {}", uaccess::remedy(uaccess::probe()))
+                }
+                std::io::ErrorKind::NotFound => {
+                    format!("{e} — {}", uaccess::MODULE_MISSING_REMEDY)
+                }
+                _ => e.to_string(),
+            };
+            TouchError::Open(detail)
+        })?;
         let touch = Self {
             fd,
             slots,
