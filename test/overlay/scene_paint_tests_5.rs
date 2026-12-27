@@ -421,6 +421,10 @@ fn the_shimmer_paints_two_rings_and_the_liquid_paints_a_real_pool() {
 }
 
 #[test]
+#[cfg_attr(
+    miri,
+    ignore = "the crystal-cut close row's SDF walk over the full set-master estate: the sampled footer rows have no honest small-canvas twin, and the interpreted cost priced the deep leg past its whole budget - the native lanes own the byte-exact pin (the admission law's named-ignore shape)"
+)]
 fn the_cells_wear_the_crystal_cut() {
     // night-caffeine-2, the owner's retirement of the rounded pill:
     // every set-master cell wears the CHAMFERED OCTAGON — the 45
@@ -429,7 +433,7 @@ fn the_cells_wear_the_crystal_cut() {
     // one-pixel machined bevel: the top edge catches the light (a
     // white lift), the bottom edge sits in shadow (a black seat).
     // Pinned on the close cell, byte-exact through the same
-    // arithmetic the paint rides.
+    // arithmetic the paint rides. The owner's own canvas.
     let (w, h) = (1920, 1200);
     let s = style();
     let view = window_view();

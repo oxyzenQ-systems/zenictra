@@ -292,6 +292,10 @@ fn the_window_carries_every_lane_the_owner_engraved() {
 }
 
 #[test]
+#[cfg_attr(
+    miri,
+    ignore = "the whole set-master estate renders twice at the interpreter's own pace: the panel's ~100 crystal-cut cells walk their SDF fields and glyph masks element by element - measured 500 s on the 240x160 twin (night-caffeine-3's priced wall), ~7 loaded CI minutes for ONE test - while its native lane runs the same assertions in under a second. The scrim, rim and title samples stay miri-owned through the geometry seats; this paint pin rides the native lanes (the admission law's named-ignore shape, the press-sink pin's own precedent)"
+)]
 fn the_window_paints_its_panel_labels_and_cells() {
     // The window's own paint proof: the centered panel's scrim (a
     // darkened pixel where the canvas was black), the title's ink,

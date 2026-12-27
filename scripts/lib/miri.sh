@@ -185,7 +185,8 @@ readonly MIRI_AUDIT_MODULES=(
 readonly MIRI_LEGS=(
     "pure-verbs|Miri UB verification - the verb core|commands::,ebpf::args::tests,ebpf::filter::tests"
     "pure-tables|Miri UB verification - the tables and fields|keys::tests,overlay::font::tests,overlay::font::field_tests"
-    "scene-1-3|Miri UB verification - the scene seats one through three|overlay::scene::tests::,overlay::scene::tests_2::,overlay::scene::tests_3::"
+    "scene-1-2|Miri UB verification - the scene seats one and two|overlay::scene::tests::,overlay::scene::tests_2::"
+    "scene-3|Miri UB verification - the scene seat three|overlay::scene::tests_3::"
     "scene-4-6|Miri UB verification - the scene seats four through six|overlay::scene::tests_4,overlay::scene::tests_5,overlay::scene::tests_6"
     "scene-7-9|Miri UB verification - the scene seats seven through nine|overlay::scene::tests_7,overlay::scene::tests_8,overlay::scene::tests_9"
     "paint-early|Miri UB verification - the paint lane (the early pins)|overlay::scene::paint_tests::,overlay::scene::paint_tests_2::"

@@ -108,14 +108,16 @@ fn the_heal_lane_fires_only_on_the_reboot_case() {
 /// the node, closed at once, never access(2)'s arithmetic alone.
 /// The probe's contract: Ok(()) means the node OPENED; the Err
 /// carries the errno-shaped detail the doctor's row prints. The
-/// filesystem itself stays outside the interpreted families (the
-/// admission law) — this pin holds the contract's SHAPE: the
-/// function is callable as `on` calls it, and its refusal renders
-/// a detail string, never a bare bool.
+/// filesystem stays outside the interpreted families (the
+/// admission law, the uaccess module's own doc): under miri the
+/// OPEN ITSELF is the native lanes' proof surface, and this pin
+/// rides only there — miri's isolation contract refuses the
+/// filesystem by design, the call is not a shape it can interpret.
 #[test]
+#[cfg(not(miri))]
 fn the_real_open_probe_is_the_lane_on_rides() {
-    // The contract is behavioral: on THIS sandbox the node is one
-    // of the two truths, and whichever it is, the probe answers it
+    // The contract is behavioral: on THIS host the node is one of
+    // the two truths, and whichever it is, the probe answers it
     // without panicking — the doctor's row renders from the same
     // verdict. (The live host's shapes are the native lanes' own
     // proof surface; here the contract is the call itself.)

@@ -289,7 +289,7 @@ pub(crate) fn paint_window_backdrop(
 pub(crate) fn paint_window_backdrop_with(
     pixels: &mut [u32],
     width: i32,
-    _height: i32,
+    height: i32,
     stage: (i32, i32, i32, i32),
     exclusions: &[(i32, i32, i32, i32)],
     variant: WindowBackdrop,
@@ -299,6 +299,20 @@ pub(crate) fn paint_window_backdrop_with(
     let (sx, sy, sw, sh) = stage;
     let sx2 = sx + sw;
     let sy2 = sy + sh;
+    // THE CANVAS GATE (night-caffeine-3, the miri wall's own find):
+    // the stage's band narrowed to the buffer's own extent BEFORE
+    // any math — a window clamped onto a canvas shorter than the
+    // panel (the miri fixture, a half-off-screen drag in production)
+    // once walked rows the buffer could not hold, paying the full
+    // weight ladder for pixels the index guard discarded. The
+    // stage's OWN geometry stays untouched (cx/cy/the radius read
+    // the full band), so every surviving pixel paints the same byte
+    // it always did — the skipped rows wrote nothing by law.
+    let py_lo = sy.max(0);
+    let py_hi = sy2.min(height);
+    if py_lo >= py_hi {
+        return;
+    }
     let cx = f64::from(sw) / 2.0;
     let cy = f64::from(sh) / 2.0;
     // The vault's own reach: 55% of the stage's long side — the
@@ -310,7 +324,7 @@ pub(crate) fn paint_window_backdrop_with(
     // resolution allocates once per call, never per row (the
     // per-frame drag path owns no heap churn).
     let mut spans: Vec<(i32, i32)> = Vec::with_capacity(exclusions.len());
-    for py in sy..sy2 {
+    for py in py_lo..py_hi {
         // The row's span list: every exclusion intersecting this row
         // narrows to the stage's own band, the lit gaps between them
         // (sorted, cursor-coalesced) paint, the machinery's rects
