@@ -83,6 +83,12 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-caffeine-4.md](audit-night-caffeine-4.md) (2026-12-27) — the
+    verification round (all six audit asks re-read against the tree),
+    the title-box fix (the labels ride the light, proven by the A/B
+    flip and measured in the render bench), the reboot heal's CI row
+    on a real udev host, the multitouch ceiling's witnessed row on
+    every kernel the matrix boots, the LTS close readiness
   - [audit-night-caffeine-3.md](audit-night-caffeine-3.md) (2026-12-27) — the
     precision verification (real, at its stated peak), the uinput
     reboot bug's state machine, the adaptive frame law (the display's

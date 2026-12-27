@@ -2794,6 +2794,59 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-caffeine-4 (2026-12-27) — the labels ride the light, the fixes become CI facts
+
+The owner's report: titles sat in sharp-cornered pure-black boxes
+over the nebula gradient, unsynced with the background the round
+before built; and the standing asks — verify the round before is
+real (never a gimmick), prove the reboot fix in CI, witness the
+multitouch ceiling across the kernel matrix, sync the docs,
+prepare the LTS close.
+
+- **The labels ride the light.** The backdrop's exclusion list now
+  carries the CELLS' rects alone: a plain word is ink, not
+  machinery, and the light's identity is the 30%-luminance law
+  the ink reads above — so the gradient flows under every title,
+  value, and debug row and the black stage boxes are gone by
+  construction. The cells keep their black-backed stages (the
+  crystal plates' pins hold byte-identical). The new pin was run
+  against BOTH laws — red under the old one, green under the new
+  — and the debug-row blink pins were re-cut to the inks' own
+  channel leads, told apart whatever the light beneath them.
+  Measured (the render bench, 10 s whole-scene repaints at
+  1920x1200, the audit sandbox): 3.04 -> 4.14 ms/frame (the
+  light's extra painted estate), density 0.06132 -> 0.08127,
+  469 -> 580 distinct colors — still inside the 300 Hz pace, and
+  the pace law is elapsed-time-based.
+- **The reboot heal's CI proof.** The tap battery grows the row
+  that walks the reboot state on the proof runner's real udev:
+  the shipped rule at its canonical home, the seat marker the
+  probe reads (`/run/user/0`), the owner's exact idempotent
+  attach — and the "uinput ACL healed" note demanded beside the
+  "already attached" answer, with the heal's own udevadm trigger
+  as its own green row and the host restored behind the row. The
+  honest limit named: the runner carries no seat, so the
+  desktop-session ACL's landing stays logind's contract — the
+  row proves the lane (probe -> AclPending -> trigger -> note).
+- **The multitouch ceiling witnessed.** `sm_multitouch` rides the
+  full E2E battery on every kernel the matrix boots (6.6 LTS,
+  6.12 RT, 7.4 mainline): one bounded `on -v` spawn, drained by
+  `off`, reading the player's own truth lines — the declared band
+  (pinned to the domain's 50 accepted as declared; a kernel that
+  arms less is a red carrying its name), the support line's
+  agreement with it, and the device's name in the kernel's own
+  registry.
+- **The verification round.** All six audit asks re-read against
+  the tree (the owner's binary at report time predates
+  night-caffeine-3, which already carried the fixes): the
+  deny-warnings law in all three manifests, the wl_output-paced
+  frame law, the oklab nebula with its measured 12.5x smoother
+  fade, the daemon-less performance architecture with its
+  calibration-open latency pins and the resource contract, the
+  EINVAL-halving slot band, and the hardening posture. SKIP
+  stands where the peak already holds — no over-engineering.
+- The record lives in `docs/audit-night-caffeine-4.md`.
+
 ### night-caffeine-3 (2026-12-27) — the uinput refusal names its true state
 
 The owner's reboot bug: after every boot, `zenictra on` refused with
