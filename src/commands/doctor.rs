@@ -96,7 +96,8 @@ struct DoctorFacts {
     vmlinux_btf: bool,
     /// The Wayland session verdict.
     wayland: WaylandState,
-    /// /dev/uinput is writable by this user (the uaccess grant).
+    /// /dev/uinput opens O_RDWR for this user (the real-open
+    /// verdict `on` itself rides — night-caffeine-3).
     uinput_writable: bool,
     /// The errno shape when the uinput probe refused.
     uinput_error: Option<String>,
@@ -131,11 +132,19 @@ fn collect_facts() -> DoctorFacts {
         (None, Some(_)) => WaylandState::Socket,
         (None, None) => WaylandState::Absent,
     };
-    let (uinput_writable, uinput_error) =
-        match nix::unistd::access("/dev/uinput", nix::unistd::AccessFlags::W_OK) {
-            Ok(()) => (true, None),
-            Err(e) => (false, Some(e.to_string())),
-        };
+    // The uinput grant's REAL verdict (night-caffeine-3): the
+    // doctor opens the node the way `on` does (O_RDWR, closed at
+    // once) — access(2)'s arithmetic answers the kernel's mode
+    // math, but the reboot case showed the shape it cannot tell
+    // apart: a grant that will hold from one mid-flight. The open
+    // IS the fact `on` rides; the doctor reports the same fact
+    // from the same lane. The errno shape rides beside it, and the
+    // uaccess state machine (the three-state probe) still names
+    // the remedy on refusal.
+    let (uinput_writable, uinput_error) = match crate::mtouch::uaccess::real_open_access() {
+        Ok(()) => (true, None),
+        Err(detail) => (false, Some(detail)),
+    };
     let uaccess = if !root && !uinput_writable {
         Some(uaccess::probe())
     } else {
@@ -296,7 +305,9 @@ fn render_report(facts: &DoctorFacts, color: bool) -> (String, bool) {
         ));
     } else {
         let mut uinput_row = if facts.uinput_writable {
-            "/dev/uinput is writable by this user (the uaccess grant holds)".to_string()
+            "/dev/uinput opens read-write for this user (the uaccess grant holds — probed by \
+             the real open `on` rides)"
+                .to_string()
         } else {
             match &facts.uinput_error {
                 Some(err) => format!("/dev/uinput is not writable by this user ({err})"),

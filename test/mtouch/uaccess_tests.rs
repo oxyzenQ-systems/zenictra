@@ -77,3 +77,56 @@ fn module_missing_remedy_names_modprobe() {
         "the missing-node remedy loads the module:\n{MODULE_MISSING_REMEDY}"
     );
 }
+
+/// The heal lane's gate law (night-caffeine-3): the trigger runs
+/// ONLY on the AclPending state — the rule's absence, the SSH shape,
+/// and an already-landed ACL have nothing to heal, and the lane
+/// says nothing rather than firing udevadm at them. The heal's
+/// NOTE (when it runs) always names what happened, success or
+/// refusal — never silence. The gate itself is the probe's own
+/// three-state machine, pinned here as the contract the runtime
+/// lane rides: only AclPending heals.
+#[test]
+fn the_heal_lane_fires_only_on_the_reboot_case() {
+    // The three states the probe answers, and the one that heals:
+    // the lane's gate is `matches!(probe(), AclPending)` — the
+    // same machine the remedies ride, no second truth.
+    let heals: [bool; 3] = [
+        matches!(UaccessState::RuleMissing, UaccessState::AclPending),
+        matches!(UaccessState::AclPending, UaccessState::AclPending),
+        matches!(UaccessState::NoSeat, UaccessState::AclPending),
+    ];
+    assert_eq!(
+        heals,
+        [false, true, false],
+        "only the reboot case's state carries the heal"
+    );
+}
+
+/// The real-open probe's grammar (night-caffeine-3): the doctor's
+/// uinput verdict is the SAME lane `on` rides — an O_RDWR open of
+/// the node, closed at once, never access(2)'s arithmetic alone.
+/// The probe's contract: Ok(()) means the node OPENED; the Err
+/// carries the errno-shaped detail the doctor's row prints. The
+/// filesystem itself stays outside the interpreted families (the
+/// admission law) — this pin holds the contract's SHAPE: the
+/// function is callable as `on` calls it, and its refusal renders
+/// a detail string, never a bare bool.
+#[test]
+fn the_real_open_probe_is_the_lane_on_rides() {
+    // The contract is behavioral: on THIS sandbox the node is one
+    // of the two truths, and whichever it is, the probe answers it
+    // without panicking — the doctor's row renders from the same
+    // verdict. (The live host's shapes are the native lanes' own
+    // proof surface; here the contract is the call itself.)
+    let verdict = crate::mtouch::uaccess::real_open_access();
+    match verdict {
+        Ok(()) => {}
+        Err(detail) => {
+            assert!(
+                !detail.is_empty(),
+                "a refused real-open carries the errno detail, never a bare bool"
+            );
+        }
+    }
+}

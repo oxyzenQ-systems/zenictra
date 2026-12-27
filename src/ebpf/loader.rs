@@ -204,9 +204,22 @@ pub fn attach() -> Result<String, AttachError> {
     //    the pins are root-owned — this lane is the one-command heal:
     //    `sudo zenictra attach` after login hands them over without
     //    the detach cycle).
+    //
+    //    night-caffeine-3, the owner's reboot report: the same root
+    //    lane now heals the uinput ACL too — the reboot case (the
+    //    node born before the session, uaccess landing for nobody)
+    //    is exactly the shape the owner's `sudo zenictra attach`
+    //    already answers, so the trigger runs here instead of
+    //    waiting for the owner to type the remedy by hand. The
+    //    hand-over and the heal are the early return's two jobs.
     if pin::all_pins_present() {
         let ownership = if current_user_is_root() {
-            hand_pins_to_desktop_user()
+            let healed = crate::mtouch::uaccess::heal_acls();
+            let mut note = hand_pins_to_desktop_user();
+            if let Some(heal_note) = healed {
+                note.push_str(&format!("; {heal_note}"));
+            }
+            note
         } else {
             String::new()
         };
@@ -314,7 +327,14 @@ pub fn attach() -> Result<String, AttachError> {
         Ok(()) => {
             // 7. Hand the pins to the desktop user so the
             //    unprivileged player and CLI can open them afterwards.
-            let ownership = hand_pins_to_desktop_user();
+            let mut ownership = hand_pins_to_desktop_user();
+            // The uinput ACL heal rides the same root lane
+            // (night-caffeine-3): a fresh attach IS the right moment
+            // for the reboot case's trigger — the node's grant lands
+            // with the pins, one command fewer for the owner.
+            if let Some(heal_note) = crate::mtouch::uaccess::heal_acls() {
+                ownership.push_str(&format!("; {heal_note}"));
+            }
             // 8. THE TRANSPARENCY RECORD (night-netrunner-Z1): what
             //    loaded, when, from which commit, under whose
             //    signature — appended to the local hash-chained

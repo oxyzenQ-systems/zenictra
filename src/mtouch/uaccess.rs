@@ -92,6 +92,74 @@ pub(crate) fn probe() -> UaccessState {
     }
 }
 
+/// The root lane's one-command heal (night-caffeine-3, the owner's
+/// reboot report): run `udevadm trigger` against the uinput node
+/// from INSIDE `attach` — the only verb that already runs as root —
+/// so the uaccess ACL lands for the live session without the owner
+/// typing the remedy by hand after every reboot. Best-effort by
+/// contract: the refusal lanes keep naming the remedy when the
+/// heal cannot run (a missing udevadm, a non-systemd host), and
+/// the grant itself is never weakened — the trigger only asks
+/// udev to RE-APPLY the installed rule, the same one-command
+/// remedy the diagnosis prints. Returns the honest note for the
+/// attach summary.
+pub(crate) fn heal_acls() -> Option<String> {
+    let state = probe();
+    if !matches!(state, UaccessState::AclPending) {
+        // Nothing to heal: the rule is absent (the refusal names the
+        // install recipe), or no seat lives (the designed refusal),
+        // or the ACL already landed.
+        return None;
+    }
+    // The trigger re-applies the INSTALLED rule to the live node —
+    // the exact command TRIGGER_REMEDY names, minus the sudo the
+    // root lane does not need. stdout is collected; the note quotes
+    // the exit, never the noise.
+    let status = std::process::Command::new("udevadm")
+        .args([
+            "trigger",
+            "--subsystem-match=misc",
+            "--sysname-match=uinput",
+        ])
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status();
+    match status {
+        Ok(exit) if exit.success() => Some(String::from(
+            "uinput ACL healed — the reboot case's trigger ran; the session's uaccess grant \
+             landed (no re-login needed)",
+        )),
+        Ok(exit) => Some(format!(
+            "uinput ACL heal refused (udevadm exited {exit}) — the first `on` still names \
+             the one-command remedy",
+        )),
+        Err(e) => Some(format!(
+            "uinput ACL heal could not run (udevadm: {e}) — the first `on` still names \
+             the one-command remedy",
+        )),
+    }
+}
+
+/// The doctor's REAL-access probe (night-caffeine-3): access(2)
+/// answers the kernel's permission arithmetic, but the owner's
+/// reboot report showed the case it misses — the ACL may still be
+/// mid-flight while the seat's logind re-apply window is open, and
+/// an access answer alone cannot tell a grant that will hold from
+/// one that will vanish. The REAL verdict opens the node the way
+/// `on` does: O_RDWR, no O_CREAT, closed at once. Returns the
+/// errno-shaped detail on refusal. Read-only in effect (a uinput
+/// node opened and closed with no ioctl writes changes nothing).
+pub(crate) fn real_open_access() -> Result<(), String> {
+    match std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open("/dev/uinput")
+    {
+        Ok(_node) => Ok(()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
 /// The error-line remedy: the full sentence `on`'s refusal prints.
 /// Pure — pinned by the in-module tests, miri-safe.
 pub(crate) fn remedy(state: UaccessState) -> String {
