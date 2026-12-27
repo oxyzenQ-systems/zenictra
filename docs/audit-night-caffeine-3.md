@@ -150,3 +150,99 @@ this round) and the owner's desktop. The compile gates ride CI
 (no toolchain here; the required lane was green at every push). The
 Miri wall's evidence is collected; the diagnosis of where its
 seconds go rides the artifacts the `cancelled()` fix now uploads.
+
+## 9. The continuation round (the same night, later)
+
+The owner's follow-up: the drag felt heavy and glitched once the
+backdrop landed, the reboot uinput bug still bit after `attach`,
+the verbose lane must SHOW the multitouch truth, and the oklab
+question stood. All landed this round, each with its own commit
+and its own evidence:
+
+- **The drag's clock** (`87f5fd9`): two stacked causes, both fixed.
+  The pace — `WINDOW_DRAG_PACE` was the last hardcoded 16 ms gate
+  while every other clock went adaptive; the drag now rides the
+  display's own frame interval (120 Hz -> 8 ms coalescing, 300 Hz
+  -> 3, silent seats keep the 16 ms fallback), one law for the
+  window drag, the scroll and the resize through one pace gate.
+  The paint — the backdrop's exclusion test ran the whole rects
+  vec for EVERY pixel (O(pixels x rects), ~13M rect tests on the
+  real panel); the banded lane resolves one ROW's spans once and
+  walks them linearly, the row-constant math hoisted. The A/B pair
+  measured 2.2-2.8x per frame at the real panel's geometry,
+  byte-identical by the pins.
+- **The root lane heals the reboot case** (`65c6458`): the owner's
+  own report walked it — `sudo zenictra attach` answered "already
+  attached, nothing to do" while the session's /dev/uinput ACL had
+  never landed. The heal lane now rides attach's root moments (the
+  idempotent early return AND the fresh plant): the reboot-case
+  udev trigger runs when and only when the three-state probe
+  reads AclPending, and the summary names what happened. The
+  doctor's uinput verdict became the REAL open (O_RDWR, closed at
+  once — the same lane `on` rides), replacing access(2)'s
+  arithmetic. Proven live on a uinput-less sandbox: ENOENT named,
+  exit 1, the remedies rendered.
+- **The verbose lane owns one truth per line** (`155da94`): the
+  scene-live line no longer hardcodes "50 slots" before the
+  touchscreen exists; the touchscreen line owns the armed band
+  (the kernel's own word), and a new kernel-support line names the
+  law — protocol B carries the declared band, no cap below it, a
+  wider band on a future kernel lands by the same declaration.
+- **The light fades on the perceptual axis** (`15fe535`): the oklab
+  question answered by measurement — the gamma ramp's worst
+  adjacent perceptual step reads 0.0564, the oklab interpolation
+  0.0045 (12.5x smoother), and the purple's identity holds through
+  the band where the gamma ramp drains toward grey. The cost
+  (per-pixel cbrt) removed by a 256-entry LUT sampled once —
+  finer than the 8-bit output's own resolution. Both engines stay
+  implemented and pinned (`BackdropColor`); the pick is one word,
+  oklab today.
+- **The no-mercy warning law** (`fa70f0a` + `d0a08dd`): rustc
+  warnings are denied in the MANIFESTS (root, ebpf, fuzz) — every
+  cargo lane fails on any warning, no per-lane RUSTFLAGS to drift.
+  The law's first CI round caught what the local stable lanes
+  could not see: the kani verifier's plain-build compile of the
+  proof seats and the miri lane's small-fixture compile each held
+  a warning the deny correctly refused (kani_frame.rs now rides
+  #[cfg(kani)] like its parent; the dead mtouch imports in
+  mod proofs retired; the miri fixture's bind carries its cfg
+  read). Root-caused from the CI logs; the fix heals the proof,
+  miri and e2e family at the one shared crate compile.
+
+## 10. The UI/UX premium verdict (the deep audit ask)
+
+Read against the tree, not the claims: the estate's face is the
+capsule/SDI krypton font (the 0.35 signed-distance union, the
+20 px small end at its 5x7 source's own resolution — a source-table
+question, never a rendering gap), the crystal-cut chamfered
+octagon with its machined bevel, the pure-black neutrality law
+(SCRIM_BLACK — no theme ever warms the control center), the
+ordered-dither discipline that kills banding at +-1/64, and now
+the oklab perceptual fade behind the machinery. The floating
+window's furniture (the retired grey header, the smooth rule bars,
+the smooth scroll thumb, the height-resize handle) speaks one
+bevel language; the press sink and the six motion lanes give the
+premium touch; the adaptive frame law paces every animation at
+the display's own clock. Verdict: peak for the LTS close — the
+identity is owner-frozen by law (MASTER-ASSET-GOVERNANCE), and
+nothing here is a gimmick waiting to be redone. SKIP stands.
+
+## 11. The performance verdict (stable over extreme, the kernel peak)
+
+The estate's ledgers own the numbers, and they are measured, not
+argued: the witness tax (the tap's presence cost, ABBA-measured,
+published negative-as-noise), the drain knee (seat-aware, per
+kernel line), the latency physics (kernel-stamped at both ends,
+decomposed under strace), the syscall economy (K = 3 per touch
+lifecycle), the verifier drift bands, the zero-drop arithmetic
+(single-sourced constants, storm-proven) — every claim pinned per
+kernel line from 5.4 through 7.4 on the KVM matrix, calibration
+open where no reading exists yet. The design's own peak: ONE
+fentry path (no fallback chain), no daemon (the competitor laugh
+is measured in DAEMON_SHAPE_LEDGER), the passive tap, the ring's
+burst capacity, and now the drag at the display's own clock with
+a banded paint. The click/touch path cannot go lower than the
+kernel's own input core — the tap IS at the kernel's front door,
+and the ledgers prove the tax it pays for standing there. Verdict:
+at the design's kernel peak; stable-by-measurement over
+extreme-by-claim.

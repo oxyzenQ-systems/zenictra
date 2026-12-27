@@ -5043,3 +5043,22 @@ version bump):
 - the living ledger: docs/WITNESS_TAX_LEDGER.md; the session
   record: docs/audit-night-frontier-Z9.md; the claim:
   CREDIBILITY.md row 29; the law: RULES.md's honesty inventory.
+
+### night-caffeine-3 (the continuation round)
+
+- The drag rides the screen's own clock: the window-drag pace is
+  the display's frame interval (adaptive, never a hardcoded 16),
+  and the backdrop's exclusion scan is row-banded (2.2-2.8x per
+  frame at the real panel's geometry, byte-identical).
+- The root lane heals the reboot case: `sudo zenictra attach`
+  lands the uaccess ACL when the session's grant never did, and
+  `doctor`'s uinput verdict is the real O_RDWR open `on` rides.
+- The verbose lane owns one truth per line: the armed slot band
+  and the kernel's own multitouch law, never a hardcoded ceiling.
+- The light fades on the perceptual axis: the oklab engine (the
+  cosmostrix craft, 12.5x smoother by measurement, hue held
+  through the band) behind a 256-entry LUT; both engines pinned,
+  one word carries the pick.
+- The no-mercy warning law: rustc warnings denied in all three
+  manifests — every cargo lane fails on any warning, and the
+  verifier lanes (kani, miri, the e2e compile) meet the same law.
