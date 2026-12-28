@@ -109,9 +109,7 @@ pub(crate) fn setting_changes(
 /// diff — the ledger's words can never drift from the landing.
 fn live_tail_us(engine: crate::settings::AdcEngine) -> u64 {
     match engine {
-        crate::settings::AdcEngine::Adaptive => {
-            crate::inject::adaptive_tail_ns() / 1_000
-        }
+        crate::settings::AdcEngine::Adaptive => crate::inject::adaptive_tail_ns() / 1_000,
         _ => engine.spin_us(),
     }
 }

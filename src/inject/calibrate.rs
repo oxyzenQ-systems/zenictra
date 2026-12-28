@@ -77,8 +77,7 @@ pub const CAP_NS: u64 = 600_000;
 /// boot" (the nominal law answers); any other value is the tail
 /// the boot adopted. Relaxed ordering — the player is
 /// single-threaded at every reader and writer.
-static CALIBRATED: std::sync::atomic::AtomicU64 =
-    std::sync::atomic::AtomicU64::new(0);
+static CALIBRATED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// The pure law: the samples' own worst plus the margin, clamped
 /// into the family's span. Whole-space by arithmetic — the bounds

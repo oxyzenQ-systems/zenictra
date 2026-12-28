@@ -345,7 +345,7 @@ pub use pacing::{AIM_SETTLE_MS, monotonic_ms, pause_ns, set_spin_tail_ns, spin_t
 // pin), so the line carries the honest allow.
 #[allow(unused_imports)]
 pub use calibrate::{
-    adaptive_tail_ns, adopt, calibrated_tail_ns, measure, CAP_NS, FLOOR_NS, MARGIN_NS, SAMPLES,
+    CAP_NS, FLOOR_NS, MARGIN_NS, SAMPLES, adaptive_tail_ns, adopt, calibrated_tail_ns, measure,
 };
 #[cfg(test)]
 pub(crate) use pacing::{now_ns, spin_tail_guard};
