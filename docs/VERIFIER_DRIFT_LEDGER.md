@@ -82,6 +82,73 @@ object is the family property the table publishes. The record-vs-pin
 agreement row and the chain's live replay (the product's own `sig`
 verifier) ride the same step; a record that disagrees with the live
 pin names itself — the kernel is the truth, the log is the evidence.
+The observation became a predictive invariant in night-frontier-Z15:
+the family law, the next section.
+
+## The family law (night-frontier-Z15)
+
+Z13's harvest taught the seal table its observation (the tag follows
+the verifier family). An observation records; a law predicts. This
+section is that observation made into a predictive invariant the
+battery judges on every full leg, every push — and a kernel line the
+table has never met can REFUTE before its pin exists.
+
+**The families are the table's own compression.** The battery derives
+them from the seal table at load (`scripts/supermassive/sm_drift.py`
+`_derive_families`): the lines grouped by the digest they answered,
+each family's span the lowest-to-highest line it was measured on.
+There is no second table to keep in step and no boundary typed by
+hand:
+
+| Family | Digest | Measured on | Span |
+| --- | --- | --- | --- |
+| the 6.x verifier family | 67deda2234a6afd1 | 6.6, 6.8, 6.12-rt | 6.6 .. 6.12 |
+| the 7.x verifier family | 2ac4fab20a3f9c9d | 7.0, 7.4 | 7.0 .. 7.4 |
+
+**The prediction, for any kernel line, from the families alone:**
+
+| Where the line sits | The law predicts | Scope |
+| --- | --- | --- |
+| inside a family's span | that family's digest, alone | CONFIRMED — the lines the table measured |
+| after one family's last line and before the next family's first (today 6.13 .. 6.99) | either family's digest | the BOUNDARY WINDOW — honestly two-valued: the switch happened somewhere in it and the table cannot say where |
+| after the last family's last line (today 7.5 and later, on any later major) | the last family's digest | PREDICTED — the law's forward reach, the shape the next LTS tests on its first run |
+| before the first family's first line (today 6.5 and older), or on a range no family was measured on | nothing | UNOBSERVED — the law refuses to guess backwards; the reading is the table's first evidence there |
+
+**What refutes it.** A line answering a digest outside its predicted
+set is RED, the digest and the set both named (`REFUTED`): a 7.x
+line answering the 6.x family's digest, a third digest inside the
+boundary window, a malformed tag. The pin must NOT be baked until
+the families are re-derived from that reading — the refutation is
+the finding, never noise. The unobserved range is red too (the
+family forcing row, the Z5 law's sibling): a line the law cannot
+predict cannot land silently.
+
+**What narrows it.** The boundary window recomputes from the table
+the moment a pin lands inside it. A 6.13 pin answering the 6.x family
+moves the window's start to 6.14; a 6.13 pin answering the 7.x
+family closes the window whole (the 7.x family's span becomes
+6.13 .. 7.4 — the switch pinned at 6.13); a third digest anywhere
+becomes a family of its own and the window in front of it
+recomputes. The dry-run plants all three bakes and pins each
+resulting window — nobody retypes a boundary.
+
+**Scope, stated.** The law is CONFIRMED on the five measured lines
+(two families: three 6.x LTS lines, two 7.x lines, two builds on the
+7.0 line), PREDICTED beyond them, and silent before 6.6. It claims
+the tag is a property of the verifier's rewrite family and of
+nothing else on a line — the build, the distro, and the RT scheduler
+do not move it (the RT build answered the plain line's digest; the
+Azure and the generic 7.0 builds answered one digest). The cost table
+above carries the same family shape (114 against 107) and stays its
+own instrument — a counted reading with a band, never a law.
+
+Instruments: the family row in the seal battery (`sm_drift.py`
+`_family_row` — the live tag judged against the derived families,
+riding every full leg and the runner) + the local dry-run's controls
+(`scripts/dev/dryrun-admission.py` — the derivation pinned against
+the live table, the four scopes planted, the window's three bakes
+narrowing exactly as the law says, an interleaved table refused, and
+every refutation shape caught red).
 
 ## The upstream history (the quoted API results)
 
@@ -182,7 +249,11 @@ inline of `input_event()` refuses the attach at load time (the
 refusal vocabulary names it at runtime; the ledger names the
 file's traffic first) — the forcing row will name the new line,
 the pin will come from its measured reading, and this ledger
-will carry the next line's provenance here.
+will carry the next line's provenance here. The family law (the
+section above) is the same standing prediction in its testable
+form: it names the digest the next line will answer BEFORE the
+line runs, and the family row goes red the first run if it is
+wrong.
 
 ## Rebuilding
 

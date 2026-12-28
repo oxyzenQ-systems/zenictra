@@ -62,6 +62,37 @@ line. Three rows ride it:
 The table is CALIBRATION-OPEN by law: it starts empty, every line
 lands the forcing row on the first run, and the pins are baked
 from those readings with their provenance here — never guessed.
+
+night-frontier-Z15 turns the first harvest's own observation (the
+tag follows the VERIFIER FAMILY, not the build) into the FAMILY
+LAW — a predictive invariant, not a history. The families are
+DERIVED from the seal table (one source: the table grouped by its
+digests, each family's span the lowest-to-highest line it was
+measured on), and the prediction for ANY kernel line follows from
+the families alone:
+
+  - inside a family's measured span: that family's digest alone
+    (CONFIRMED — the lines the table measured);
+  - inside the BOUNDARY WINDOW between two families (after the
+    earlier family's last line, before the later family's first):
+    either digest — the window is honestly two-valued, because
+    the switch happened somewhere in it and the table cannot say
+    where; a reading inside it NARROWS the window the moment its
+    pin is baked (the spans recompute; nobody retypes a boundary);
+  - after the last family's last line: the last family's digest
+    (PREDICTED — the law's forward reach, the shape the next LTS
+    tests on its first run, before its pin exists);
+  - before the first family's first line, or on a range no family
+    was measured on: NO prediction (UNOBSERVED — the law refuses
+    to guess backwards; the reading is the table's first evidence
+    there and the family follows from the bake).
+
+A line answering a digest OUTSIDE its predicted set REFUTES the
+law: red with the digest named, and the pin must not be baked
+until the families are re-derived from that reading. The row is
+the ledger's falsifier — a table that only records what each line
+answered can never be wrong; a law that predicts what the next
+line will answer can be, and that is the whole point.
 """
 
 from __future__ import annotations
@@ -180,6 +211,86 @@ _ATTEST_LOG = "/var/lib/zenictra/attestation.log"
 # is a red row here — the table refuses to judge what it cannot
 # read.
 _KNOWN_FLOOR = "5.6"
+
+
+# ── The family law (night-frontier-Z15) ─────────────────────────────
+#
+# The families are not a second table to keep in step: they are the
+# seal table's own compression, derived below at import and never
+# typed by hand. One source (the Z4 law), one derivation, and the
+# dry-run pins the derivation against the live table every time.
+_Version = tuple[int, int]
+_Family = tuple[str, tuple[_Version, _Version]]
+
+
+def _release_version(release: str) -> _Version | None:
+    """The (major, minor) of a uname release — the family law's own
+    key: '6.8.0-155-generic' -> (6, 8); '6.12.117+deb13-rt-amd64' ->
+    (6, 12) (the RT marker is a LINE key for the cost tables, never a
+    family key: the RT build answered the plain line's digest, which
+    is part of the law's own evidence); None if the shape is not a
+    kernel version string."""
+    parts = release.split(".")
+    if len(parts) < 2 or not parts[0].isdigit() or not parts[1].isdigit():
+        return None
+    return int(parts[0]), int(parts[1])
+
+
+def _line_version(line: str) -> _Version | None:
+    """A seal-table line key back to its version: '6.8' -> (6, 8);
+    '6.12-rt' -> (6, 12); None if the key is not a line."""
+    base = line.removesuffix("-rt")
+    parts = base.split(".")
+    if len(parts) != 2 or not parts[0].isdigit() or not parts[1].isdigit():
+        return None
+    return int(parts[0]), int(parts[1])
+
+
+def _derive_families(seal: dict[str, str]) -> list[_Family] | None:
+    """The seal table grouped by digest, each family its measured span
+    (the lowest and the highest line the digest answered), ordered by
+    the span's low end. None if a line key does not parse — a table
+    the law cannot read is named, never guessed at."""
+    members: dict[str, list[_Version]] = {}
+    for line, digest in seal.items():
+        version = _line_version(line)
+        if version is None:
+            return None
+        members.setdefault(digest, []).append(version)
+    families = [(d, (min(v), max(v))) for d, v in members.items()]
+    families.sort(key=lambda family: family[1][0])
+    return families
+
+
+def _families_are_ordered(families: list[_Family]) -> bool:
+    """Consecutive families must not interleave: every family's first
+    line is strictly after the previous family's last. A table whose
+    digests interleave (a tag that flipped back) is a law the table
+    itself refutes — named red by the dry-run, never derived from."""
+    return all(earlier[1][1] < later[1][0]
+               for earlier, later in zip(families, families[1:]))
+
+
+# The live derivation, once, at import: the families ARE the table.
+_FAMILIES = _derive_families(_SEAL_TABLE)
+
+
+def _predict_family(version: _Version,
+                    families: list[_Family]) -> tuple[frozenset[str] | None, str]:
+    """The family law's prediction for a kernel line: (the digests the
+    line may answer, the scope's name). The empty prediction (None)
+    is the UNOBSERVED scope — the law makes no claim there."""
+    for digest, (low, high) in families:
+        if low <= version <= high:
+            return frozenset({digest}), "confirmed"
+    if version < families[0][1][0]:
+        return None, "unobserved"
+    for index in range(len(families) - 1):
+        earlier_digest, (_, earlier_high) = families[index]
+        later_digest, (later_low, _) = families[index + 1]
+        if earlier_high < version < later_low:
+            return frozenset({earlier_digest, later_digest}), "boundary"
+    return frozenset({families[-1][0]}), "predicted"
 
 
 def _read_admission(led: Ledger) -> tuple[int | None, str]:
@@ -356,6 +467,77 @@ def _judge_tag_pin(pin: str | None, tag: str, line: str, release: str) -> tuple[
     )
 
 
+def _judge_family(predicted: frozenset[str] | None, scope: str, tag: str,
+                  line: str, release: str) -> tuple[bool, str]:
+    """The family law's verdict over one live reading: (ok, detail).
+    Pure over the prediction and the tag so the dry-run plants every
+    scope: the three green shapes each naming its scope, the
+    unobserved range's honest refusal, and the refutation (a digest
+    outside the predicted set) with the set and the digest named."""
+    if predicted is None:
+        return False, (
+            f"kernel {release} (line {line}) answers {tag}, but the family "
+            "law makes NO prediction for this range (unobserved: before "
+            "the first measured family) — this reading is the family "
+            "table's first evidence here; bake the pin and the family "
+            "follows from it"
+        )
+    digests = "{%s}" % ", ".join(sorted(predicted))
+    if tag not in predicted:
+        return False, (
+            f"kernel {release} (line {line}): the tag reads {tag} — OUTSIDE "
+            f"its predicted set {digests} (the {scope} scope) — the family "
+            "law is REFUTED on this line: a verifier rewrite the table "
+            "does not know, or a boundary the table draws wrong; do NOT "
+            "bake the pin until the families are re-derived from this "
+            "reading"
+        )
+    if scope == "boundary":
+        return True, (
+            f"kernel {release} (line {line}): the tag reads {tag} inside "
+            f"the boundary window's two digests {digests} — the reading "
+            "NARROWS the window to this family's side; bake the pin and "
+            "the window recomputes from the table"
+        )
+    if scope == "predicted":
+        return True, (
+            f"kernel {release} (line {line}): the tag reads {tag} — "
+            "PREDICTED: the line lies past the family's last measured "
+            "line, and the law's forward reach held"
+        )
+    return True, (
+        f"kernel {release} (line {line}): the tag reads {tag}, its "
+        "verifier family's digest — CONFIRMED: the line lies inside the "
+        "span the family was measured on"
+    )
+
+
+def _family_row(tag: str, release: str, line: str) -> tuple[bool, str]:
+    """The live family row: the release's version through the derived
+    families into the pure judge. A release that does not parse as a
+    version, or a table the derivation refused, is the row's own red
+    (the dry-run names both first; this is the backstop)."""
+    version = _release_version(release)
+    if version is None:
+        return False, (
+            f"the osrelease {release!r} does not parse as a kernel "
+            "version — the family law cannot key it"
+        )
+    if _FAMILIES is None:
+        return False, (
+            "the seal table carries a line key that does not parse — the "
+            "families cannot be derived; the table itself is the drift"
+        )
+    if not _families_are_ordered(_FAMILIES):
+        return False, (
+            "the seal table's families interleave (one digest's span "
+            "crosses another's) — the table refutes the law it is "
+            "derived from; re-read the pins against their provenance"
+        )
+    predicted, scope = _predict_family(version, _FAMILIES)
+    return _judge_family(predicted, scope, tag, line, release)
+
+
 def _judge_chain_line(report: str) -> tuple[str | None, str]:
     """The attest-log line off a sig report — the pure half of the
     chain row, pinned by the dry-run: (the line, "") or (None, the
@@ -383,7 +565,8 @@ def _attest_chain_verdict(binary: str, user: str) -> tuple[str | None, str]:
 def _seal_rows(led: Ledger, binary: str, user: str, release: str, line: str) -> None:
     """The admission-image seal's rows (night-frontier-Z13): the live
     tag off the pin, the attestation record's copy of it, the chain's
-    live replay, and the per-line pin."""
+    live replay, the per-line pin, and (night-frontier-Z15) the family
+    law's verdict over the same tag."""
     with Step(led, "the admission-image seal (night-frontier-Z13)"):
         tag, why = _read_prog_tag()
         if tag is None:
@@ -418,6 +601,19 @@ def _seal_rows(led: Ledger, binary: str, user: str, release: str, line: str) -> 
         else:
             led.fail_row(
                 "the admission-image seal holds its pin on this kernel line", detail
+            )
+
+        # The family law's row (night-frontier-Z15): the same live tag
+        # judged against the family the line belongs to — the
+        # prediction a new line tests before its pin exists.
+        ok, detail = _family_row(tag, release, line)
+        if ok:
+            led.pass_row(
+                "the admitted image answers its verifier family's digest", detail
+            )
+        else:
+            led.fail_row(
+                "the admitted image answers its verifier family's digest", detail
             )
 
 

@@ -24,6 +24,61 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z15, move 1 (2026-12-28) — the family law: the verifier's rewrite family, made a predictive invariant
+
+Z13's first seal harvest made an observation: the tag follows the
+VERIFIER FAMILY, not the build — three 6.x LTS lines answering one
+digest, two 7.x lines (two builds on the 7.0 line) answering
+another. An observation records; a law predicts. This move makes
+the observation a predictive invariant the battery judges on every
+full leg, every push, and a kernel line the table has never met can
+refute before its pin exists:
+
+1. **The families are the table's own compression.** The battery
+   derives them from the seal table at load (`sm_drift.py`
+   `_derive_families`): the lines grouped by the digest they
+   answered, each family's span the lowest-to-highest line it was
+   measured on. No second table to keep in step and no boundary
+   typed by hand; the dry-run pins the derivation against the live
+   table it is derived from.
+2. **The prediction, from the families alone.** Four scopes, each
+   named in the row: CONFIRMED inside a family's span (the measured
+   lines); the BOUNDARY WINDOW between two families (today 6.13 ..
+   6.99), honestly two-valued because the switch happened somewhere
+   in it and the table cannot say where; PREDICTED after the last
+   family's last line (today 7.5 and later, on any later major) —
+   the law's forward reach, the shape the next LTS tests on its
+   first run; and UNOBSERVED before the first measured family, where
+   the law refuses to guess backwards (red: the family forcing row).
+3. **The refutation.** A line answering a digest outside its
+   predicted set is red with the digest and the set both named (a
+   7.x line answering the 6.x family's digest, a third digest inside
+   the window, a malformed tag), and the pin must not be baked until
+   the families are re-derived from the reading. The window narrows
+   itself from the bake: a 6.13 pin on either family moves or closes
+   it, a third digest becomes a family of its own — the dry-run
+   plants all three bakes and pins each resulting window.
+
+Scope, stated: CONFIRMED on the five measured lines, PREDICTED
+beyond them, silent before 6.6. The claim is narrow and testable —
+the admitted image's tag is a property of the verifier's rewrite
+family and of nothing else on a line; the build, the distro, and the
+RT scheduler do not move it (the RT build answered the plain line's
+digest; the Azure and the generic 7.0 builds answered one digest).
+The cost table carries the same family shape and stays its own
+instrument — a counted reading with a band, never a law.
+
+Instruments: the family row in the seal battery
+(`scripts/supermassive/sm_drift.py` `_family_row`, riding every full
+leg and the runner) + the local dry-run's controls
+(`scripts/dev/dryrun-admission.py` — thirty-eight family controls,
+every refutation shape caught; one caught its own author's wrong
+expectation — the first draft read a 6.14 line as PREDICTED after a
+6.13 bake on the 7.x family, and the law answered CONFIRMED, the
+family's span having become contiguous) + the living ledger
+([VERIFIER_DRIFT_LEDGER.md](VERIFIER_DRIFT_LEDGER.md)'s family law
+section).
+
 ### night-frontier-Z14, move 1 (2026-12-28) — the syscall floor: the economy proven minimal, not merely counted
 
 The owner approved the deepening menu's certificate lane: the

@@ -22,6 +22,20 @@ these controls prove it can, before it ever rides a seat.
   - The tag-pin judge: an unpinned line is the forcing row (the
     reading published for the bake); a moved tag is the drift; the
     exact match is the only green.
+
+night-frontier-Z15 adds the FAMILY LAW's controls — the Z13
+observation (the tag follows the verifier family) made a predictive
+invariant. The families are DERIVED from the live seal table (the
+dry-run pins the derivation against the table itself), the
+prediction's four scopes are each planted (confirmed, the
+boundary window at both of its ends, predicted, unobserved), the
+window's self-narrowing is proven over planted bakes (a 6.13 pin on
+either family moves the boundary; a third digest on 7.6 becomes a
+family of its own), a table whose spans interleave is refused, and
+the judge is red on every refutation shape (the 7.x line answering
+the 6.x family's digest, a third digest inside the window, a short
+tag, the unobserved range) and green on each scope with the scope
+named.
 """
 
 from __future__ import annotations
@@ -173,6 +187,130 @@ def main() -> int:
     ok_line, why = sm_drift._judge_chain_line("verdict: verified\n")
     check("a report with no attest-log line is named",
           ok_line is None and "no attest-log line" in why, why)
+
+    # ── The family law (night-frontier-Z15) ──────────────────────
+    A, B, C = "67deda2234a6afd1", "2ac4fab20a3f9c9d", "c0ffee0000000000"
+
+    # The derivation is the live table's own compression, pinned
+    # against the table it is derived from.
+    families = sm_drift._derive_families(sm_drift._SEAL_TABLE)
+    check("the live seal table derives exactly two families, ordered by span",
+          families == [(A, ((6, 6), (6, 12))), (B, ((7, 0), (7, 4)))],
+          repr(families))
+    check("the import-time derivation is the live table's",
+          families == sm_drift._FAMILIES)
+    check("the live families do not interleave",
+          sm_drift._families_are_ordered(families))
+    for line, digest in sm_drift._SEAL_TABLE.items():
+        predicted, scope = sm_drift._predict_family(
+            sm_drift._line_version(line), families)
+        check(f"the pinned line {line} sits CONFIRMED inside its family's span",
+              predicted == frozenset({digest}) and scope == "confirmed",
+              f"{sorted(predicted or [])} {scope}")
+
+    check("the RT line key keys back to its plain version",
+          sm_drift._line_version("6.12-rt") == (6, 12))
+    check("a line key that is not a line is named None",
+          sm_drift._line_version("lts") is None)
+    check("a table carrying an unparseable key is refused whole",
+          sm_drift._derive_families({"6.8": A, "lts": B}) is None)
+
+    def predict(release: str) -> tuple:
+        return sm_drift._predict_family(
+            sm_drift._release_version(release), families)
+
+    check("a measured 6.x line is CONFIRMED to its family's digest alone",
+          predict("6.8.0-155-generic") == (frozenset({A}), "confirmed"))
+    check("the RT build keys to the plain line's family (the law's own evidence)",
+          predict("6.12.117+deb13-rt-amd64") == (frozenset({A}), "confirmed"))
+    check("the runner's 7.0 line is CONFIRMED to the second family",
+          predict("7.0.0-1020-azure") == (frozenset({B}), "confirmed"))
+    check("the boundary window is two-valued at its first line",
+          predict("6.13.0") == (frozenset({A, B}), "boundary"))
+    check("the boundary window is two-valued at its last line",
+          predict("6.99.0") == (frozenset({A, B}), "boundary"))
+    check("the line after the last measured is PREDICTED the last family",
+          predict("7.5.0") == (frozenset({B}), "predicted"))
+    check("a later major is PREDICTED the last family — the law's forward reach",
+          predict("8.0.0") == (frozenset({B}), "predicted"))
+    check("before the first measured family the law makes no prediction",
+          predict("6.5.0") == (None, "unobserved"))
+    check("a release that is not a version keys to None",
+          sm_drift._release_version("not-a-kernel") is None)
+
+    # The window narrows itself from the bake — nobody types a boundary.
+    baked = sm_drift._derive_families({**sm_drift._SEAL_TABLE, "6.13": A})
+    check("a 6.13 bake on the 6.x family moves the window's start to 6.14",
+          sm_drift._predict_family((6, 13), baked) == (frozenset({A}), "confirmed")
+          and sm_drift._predict_family((6, 14), baked) == (frozenset({A, B}), "boundary"))
+    baked = sm_drift._derive_families({**sm_drift._SEAL_TABLE, "6.13": B})
+    check("a 6.13 bake on the 7.x family closes the window — the switch pinned at 6.13",
+          sm_drift._predict_family((6, 13), baked) == (frozenset({B}), "confirmed")
+          and sm_drift._predict_family((6, 12), baked) == (frozenset({A}), "confirmed")
+          # the window is gone: 6.14 is INSIDE the 7.x family's new
+          # contiguous span (6.13..7.4), confirmed, never two-valued
+          and sm_drift._predict_family((6, 14), baked) == (frozenset({B}), "confirmed"))
+    baked = sm_drift._derive_families({**sm_drift._SEAL_TABLE, "7.6": C})
+    check("a third digest on 7.6 is a family of its own: 7.5 the window, 7.6 confirmed, 7.7 predicted",
+          sm_drift._predict_family((7, 5), baked) == (frozenset({B, C}), "boundary")
+          and sm_drift._predict_family((7, 6), baked) == (frozenset({C}), "confirmed")
+          and sm_drift._predict_family((7, 7), baked) == (frozenset({C}), "predicted"))
+
+    interleaved = sm_drift._derive_families(
+        {"6.6": A, "7.2": A, "7.0": B, "7.4": B})
+    check("a digest whose span crosses another's is refused as interleaved",
+          interleaved is not None and not sm_drift._families_are_ordered(interleaved))
+
+    # The judge: each green shape names its scope.
+    ok, detail = sm_drift._judge_family(frozenset({A}), "confirmed", A,
+                                        "6.8", "6.8.0-155-generic")
+    check("a confirmed line answering its family is green, the scope named",
+          ok and "CONFIRMED" in detail, detail)
+    ok, detail = sm_drift._judge_family(frozenset({A, B}), "boundary", A,
+                                        "6.13", "6.13.0")
+    check("a boundary reading inside the window is green and names the narrowing",
+          ok and "NARROWS" in detail, detail)
+    ok, detail = sm_drift._judge_family(frozenset({B}), "predicted", B,
+                                        "7.6", "7.6.0-generic")
+    check("a predicted line answering the family is green, the prediction named",
+          ok and "PREDICTED" in detail, detail)
+
+    # The judge: every refutation shape is red.
+    ok, detail = sm_drift._judge_family(None, "unobserved", A,
+                                        "6.1", "6.1.0-50-amd64")
+    check("an unobserved range is red — the law refuses to guess backwards",
+          not ok and "NO prediction" in detail, detail)
+    ok, detail = sm_drift._judge_family(frozenset({B}), "predicted", A,
+                                        "7.6", "7.6.0-generic")
+    check("a 7.x line answering the 6.x family's digest REFUTES the law",
+          not ok and "REFUTED" in detail and A in detail and B in detail, detail)
+    ok, detail = sm_drift._judge_family(frozenset({A, B}), "boundary", C,
+                                        "6.13", "6.13.0")
+    check("a third digest inside the window REFUTES the law",
+          not ok and "REFUTED" in detail and C in detail, detail)
+    ok, detail = sm_drift._judge_family(frozenset({A}), "confirmed", "67deda2234a6afd",
+                                        "6.8", "6.8.0-155-generic")
+    check("a short (malformed) tag is outside every set",
+          not ok and "OUTSIDE" in detail, detail)
+
+    # The live row's backstops (the dry-run names them first).
+    ok, detail = sm_drift._family_row(A, "not-a-kernel", "6.8")
+    check("the live row refuses a release it cannot key",
+          not ok and "cannot key" in detail, detail)
+    saved = sm_drift._FAMILIES
+    try:
+        sm_drift._FAMILIES = None
+        ok, detail = sm_drift._family_row(A, "6.8.0-155-generic", "6.8")
+        check("the live row names a table the derivation refused",
+              not ok and "cannot be derived" in detail, detail)
+        sm_drift._FAMILIES = interleaved
+        ok, detail = sm_drift._family_row(A, "7.2.0", "7.2")
+        check("the live row names an interleaved table",
+              not ok and "interleave" in detail, detail)
+    finally:
+        sm_drift._FAMILIES = saved
+    ok, detail = sm_drift._family_row(A, "6.8.0-155-generic", "6.8")
+    check("the live row is green again on the restored table", ok, detail)
 
     print()
     if FAILURES:

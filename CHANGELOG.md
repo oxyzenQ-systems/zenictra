@@ -2856,6 +2856,36 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z15, move 1 (2026-12-28) — the family law: the verifier's rewrite family, made a predictive invariant
+
+Z13's seal harvest observed that the tag follows the verifier
+family, not the build. An observation records; a law predicts. The
+families are now DERIVED from the seal table at load (the lines
+grouped by digest, each span the lowest-to-highest line measured -
+one source, no second table, no boundary typed by hand), and the
+prediction for any kernel line follows from the families alone:
+CONFIRMED inside a family's span; the BOUNDARY WINDOW between two
+families (today 6.13 .. 6.99) honestly two-valued, because the
+switch happened somewhere in it and the table cannot say where;
+PREDICTED after the last family's last line (the forward reach the
+next LTS tests on its first run); UNOBSERVED before the first
+measured family, where the law refuses to guess backwards. A line
+answering a digest outside its predicted set is red with both
+named, and the pin must not be baked until the families are
+re-derived from the reading; the window recomputes from the table
+the moment a pin lands inside it (a 6.13 bake on either family
+moves or closes it; a third digest becomes a family of its own).
+One concern one file: the law rides sm_drift.py. Instruments: the
+family row in the seal battery (every full leg and the runner) +
+the dry-run's thirty-eight family controls (the derivation pinned
+against the live table, the four scopes, the three narrowing
+bakes, the interleaved table refused, every refutation shape red;
+one control caught its own author's wrong expectation - a 6.14
+line after a 6.13 bake on the 7.x family is CONFIRMED inside the
+family's contiguous span, not PREDICTED). The CREDIBILITY table's
+duplicate row numbers (two 34s, two 35s) were caught by the move's
+doc sweep and renumbered in the same commit.
+
 ### night-frontier-Z14, move 4 (2026-12-28) — the self-calibrating tail: the adaptive profile's name finally true
 
 The precision-to-the-limit lane: the adaptive profile's live tail
