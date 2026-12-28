@@ -212,7 +212,7 @@ def main() -> int:
           sm_drift._line_version("6.12-rt") == (6, 12))
     check("a line key that is not a line is named None",
           sm_drift._line_version("lts") is None)
-    check("a table carrying an unparseable key is refused whole",
+    check("a table carrying an unparsable key is refused whole",
           sm_drift._derive_families({"6.8": A, "lts": B}) is None)
 
     def predict(release: str) -> tuple:
