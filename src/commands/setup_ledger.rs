@@ -88,17 +88,45 @@ pub fn run(check: bool, emit: Option<String>, json: bool) -> i32 {
     print_stdout_raw("\n");
 
     print_stdout_line("[3] The systemd units (the canonical files)");
-    print_stdout_line(&format!("    attach:        {ATTACH_UNIT_PATH}"));
-    print_stdout_line(&format!("    handover path: {HANDOVER_PATH_UNIT_PATH}"));
-    print_stdout_line(&format!("    handover svc:  {HANDOVER_SERVICE_UNIT_PATH}"));
+    // night-cafe-4, the staleness audit's catch: the README and the
+    // module doc promise every canonical file's blake3; the block
+    // printed paths alone. The fingerprints are here now — one line
+    // a unit — and --emit remains the content's door (the units'
+    // bodies are long; the ledger names their bytes by hash, the
+    // packager redirects the exact ones).
+    print_stdout_line(&format!(
+        "    attach:        {}\n    blake3:        {}",
+        ATTACH_UNIT_PATH,
+        blake3_hex(ATTACH_UNIT)
+    ));
+    print_stdout_line(&format!(
+        "    handover path: {}\n    blake3:        {}",
+        HANDOVER_PATH_UNIT_PATH,
+        blake3_hex(HANDOVER_PATH_UNIT)
+    ));
+    print_stdout_line(&format!(
+        "    handover svc:  {}\n    blake3:        {}",
+        HANDOVER_SERVICE_UNIT_PATH,
+        blake3_hex(HANDOVER_SERVICE_UNIT)
+    ));
+    print_stdout_line(
+        "    content: `--emit attach | handover-path | handover-service` prints the exact bytes",
+    );
     print_stdout_raw("\n");
 
     print_stdout_line("[4] The commands to run (copy-paste — the binary never runs these)");
     print_stdout_line(&format!(
         "    zenictra setup --emit udev | sudo tee {UDEV_RULE_PATH}"
     ));
+    // night-cafe-4, the staleness audit's catch: the block printed
+    // the path-form trigger while the udev rule's own comment, the
+    // hand-over unit and every diagnosis lane spell the
+    // subsystem form — the same device, but the rule's comment
+    // promises setup names "this exact command". One spelling
+    // everywhere now.
     print_stdout_line(
-        "    sudo udevadm control --reload-rules && sudo udevadm trigger /sys/class/misc/uinput",
+        "    sudo udevadm control --reload-rules && \\
+sudo udevadm trigger --subsystem-match=misc --sysname-match=uinput",
     );
     print_stdout_line(&format!(
         "    zenictra setup --emit attach | sudo tee {ATTACH_UNIT_PATH}"
@@ -110,8 +138,11 @@ pub fn run(check: bool, emit: Option<String>, json: bool) -> i32 {
         "    zenictra setup --emit handover-service | sudo tee {HANDOVER_SERVICE_UNIT_PATH}"
     ));
     print_stdout_line("    sudo systemctl daemon-reload");
+    // night-cafe-4: the bare `start zenictra-attach` after
+    // `enable --now` retired — --now already starts the unit, and a
+    // redundant command in the copy-paste block is the stale
+    // decoration class the owner's own law refuses.
     print_stdout_line("    sudo systemctl enable --now zenictra-attach zenictra-handover.path");
-    print_stdout_line("    sudo systemctl start zenictra-attach");
     print_stdout_raw("\n");
 
     print_stdout_line("[5] Verify");
