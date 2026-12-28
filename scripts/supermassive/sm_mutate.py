@@ -580,8 +580,14 @@ def _load_prog(words: list[int], btf_id: int) -> tuple[int, str]:
     )
     rc, err = _bpf(_BPF_PROG_LOAD, attr)
     if rc < 0:
+        # The verdict rides the log's TAIL (the refusal line and
+        # the processed-insns summary are the last lines the
+        # verifier wrote — the head is the preamble every body
+        # shares). The first capture took the head and hid the
+        # answer; the tail is the law.
         text = log.value.decode(errors="replace").strip().splitlines()
-        words_of_kernel = "; ".join(text[:2]) if text else os.strerror(err)
+        tail = text[-6:] if text else []
+        words_of_kernel = "; ".join(tail) if tail else os.strerror(err)
         return -1, f"errno {err}: {words_of_kernel}"
     return rc, ""
 
