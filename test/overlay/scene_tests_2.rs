@@ -170,7 +170,10 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert!(has("add-bubble+"));
     assert!(has("del-bubble-"));
     assert!(has("save-setup"));
-    assert!(has("zenictra [active]"), "the active session pill");
+    assert!(
+        has("zenictra"),
+        "the active session pill — night-cafe-5: the word is bare, the underline answers"
+    );
     assert!(has("add-session"), "the session lane's arm verb");
     assert!(has("save-session"), "the session lane's commit verb");
     assert!(has("del-session"), "the session lane's delete verb");
@@ -186,7 +189,7 @@ fn the_window_carries_every_lane_the_owner_engraved() {
         "circle",
         "orion",
         "rounded-square",
-        "oQs [active]",
+        "oQs",
         "box",
     ] {
         assert!(has(style_word), "the style cell '{style_word}'");
@@ -195,11 +198,11 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert!(has("size-"));
     assert!(has("fade+"));
     assert!(has("fade-"));
-    assert!(has("adaptive [active]"));
+    assert!(has("adaptive"));
     assert!(has("low-latency"));
     assert!(has("balance"));
     // [program]
-    assert!(has("1920x1200 [active]"), "the default canvas pill");
+    assert!(has("1920x1200"), "the default canvas pill");
     // night-cybergym-4, the adaptive law: the adoption cells are
     // GONE — the live output names itself in the label, the kernel
     // is the limit, and no custom needs a button to be adopted.
@@ -232,7 +235,7 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert_eq!(action_of("del-bubble-"), Some(SheetAction::DelBubble));
     assert_eq!(action_of("save-setup"), Some(SheetAction::SaveSetup));
     assert_eq!(
-        action_of("zenictra [active]"),
+        action_of("zenictra"),
         Some(SheetAction::LoadSession("zenictra".to_string()))
     );
     assert_eq!(action_of("add-session"), Some(SheetAction::AddSession));

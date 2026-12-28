@@ -34,7 +34,7 @@ fn the_theme_row_carries_the_eleven_presets() {
             "oQs",
             "laser-nanoseconds",
             "mariana",
-            "terminal-amber [active]",
+            "terminal-amber",
             "forest",
             "carbon",
             "atomic",
@@ -51,7 +51,7 @@ fn the_theme_row_carries_the_eleven_presets() {
     let default_view = window_view();
     let (_, _, cells, _) = window_surface_centered(&default_view, 1920, 1200);
     assert!(
-        cells.iter().any(|c| c.word == "oQs [active]"),
+        cells.iter().any(|c| c.word == "oQs" && c.active),
         "the default theme wears the mark on a fresh view"
     );
 }
@@ -90,7 +90,7 @@ fn the_theme_mark_follows_the_live_color_not_the_saved_word() {
     view.theme = crate::settings::AdcTheme::Spaceship;
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     assert!(
-        cells.iter().any(|c| c.word == "spaceship [active]"),
+        cells.iter().any(|c| c.word == "spaceship" && c.active),
         "the theme click lights its own cell"
     );
     assert!(
@@ -502,7 +502,7 @@ fn the_opening_row_rides_below_the_canvas_presets() {
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
     // The two doors, in the sheet's own listing order.
-    let doors = ["oQs [active]", "blackhole-birth"];
+    let doors = ["oQs", "blackhole-birth"];
     for word in doors {
         assert!(
             cells.iter().any(|c| c.word == word),
@@ -525,7 +525,7 @@ fn the_opening_row_rides_below_the_canvas_presets() {
     // last two cells — pinned by its own test above).
     let canvas = cells
         .iter()
-        .position(|c| c.word == "1920x1200 [active]")
+        .position(|c| c.word == "1920x1200")
         .expect("the canvas preset row rides the estate");
     // The word alone is ambiguous since the rebrand — the theme
     // cell spells the same `oQs [active]` — so the door is found by
@@ -535,8 +535,12 @@ fn the_opening_row_rides_below_the_canvas_presets() {
         .position(|c| c.action == SheetAction::SetOpening(crate::settings::AdcOpening::OQs))
         .expect("the opening row rides the estate");
     assert_eq!(
-        cells[opening].word, "oQs [active]",
-        "the default door wears the mark"
+        cells[opening].word, "oQs",
+        "the default door's word is bare (night-cafe-5)"
+    );
+    assert!(
+        cells[opening].active,
+        "the default door wears the silent mark"
     );
     assert!(
         canvas < opening,
@@ -554,11 +558,12 @@ fn the_opening_row_rides_below_the_canvas_presets() {
     assert!(
         birth_cells
             .iter()
-            .any(|c| c.word == "blackhole-birth [active]"),
+            .any(|c| c.word == "blackhole-birth" && c.active),
         "the active mark follows the saved opening"
     );
     assert!(
-        !birth_cells.iter().any(|c| c.word == "oQs [active]"
+        !birth_cells.iter().any(|c| c.word == "oQs"
+            && c.active
             && c.action == SheetAction::SetOpening(crate::settings::AdcOpening::OQs)),
         "the old mark left with the choice"
     );

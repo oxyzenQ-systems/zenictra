@@ -17,7 +17,7 @@ fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
     for word in [
-        "aurora-lift [active]",
+        "aurora-lift",
         "ripple",
         "pulse",
         "comet",
@@ -31,11 +31,11 @@ fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
     }
     let canvas = cells
         .iter()
-        .position(|c| c.word == "1920x1200 [active]")
+        .position(|c| c.word == "1920x1200")
         .expect("the canvas preset row rides the estate");
     let motion = cells
         .iter()
-        .position(|c| c.word == "aurora-lift [active]")
+        .position(|c| c.word == "aurora-lift")
         .expect("the motion row rides the estate");
     // The word alone is ambiguous since the rebrand — the theme
     // cell spells the same `oQs [active]` — so the door is found by
@@ -45,7 +45,7 @@ fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
         .position(|c| c.action == SheetAction::SetOpening(crate::settings::AdcOpening::OQs))
         .expect("the opening row rides the estate");
     assert_eq!(
-        cells[opening].word, "oQs [active]",
+        cells[opening].word, "oQs",
         "the default door wears the mark"
     );
     assert!(
@@ -72,11 +72,13 @@ fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
     saved.motion = crate::settings::AdcMotion::Ripple;
     let (_, _, saved_cells, _) = window_surface_centered(&saved, 1920, 1200);
     assert!(
-        saved_cells.iter().any(|c| c.word == "ripple [active]"),
+        saved_cells.iter().any(|c| c.word == "ripple" && c.active),
         "the active mark follows the saved motion"
     );
     assert!(
-        !saved_cells.iter().any(|c| c.word == "aurora-lift [active]"),
+        !saved_cells
+            .iter()
+            .any(|c| c.word == "aurora-lift" && c.active),
         "the old mark left with the choice"
     );
 }

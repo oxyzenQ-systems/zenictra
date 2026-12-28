@@ -104,6 +104,7 @@ pub(super) fn kbd_block(
         fill: None,
         dimmed: false,
         blink: kbd_blink(KbdField::Input),
+        active: false,
         action: SheetAction::FocusKbdInput,
     }]));
     // The grid: whole and always visible (never a pop-up), the
@@ -119,6 +120,7 @@ pub(super) fn kbd_block(
             fill: None,
             dimmed: false,
             blink: None,
+            active: false,
             action: SheetAction::KbdPress(ch),
         });
     }
@@ -131,6 +133,7 @@ pub(super) fn kbd_block(
                 fill: None,
                 dimmed: false,
                 blink: None,
+                active: false,
                 action: SheetAction::KbdPressArrow(arrow),
             });
         }
@@ -170,6 +173,7 @@ pub(super) fn kbd_block(
                 fill: None,
                 dimmed,
                 blink: None,
+                active: false,
                 action: action.clone(),
             }
         })

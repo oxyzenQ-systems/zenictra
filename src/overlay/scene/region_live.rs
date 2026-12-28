@@ -282,6 +282,8 @@ impl SceneState {
                 window_origin,
                 window_scroll: self.window_scroll,
                 window_press: self.window_press.clone(),
+                // night-cafe-5: the hover's own identity.
+                window_hover: self.window_hover.clone(),
                 // The window's own view: Some only while it stands
                 // open — the live values the labels and cells paint,
                 // rebuilt every frame so a click answers on the very

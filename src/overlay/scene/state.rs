@@ -375,6 +375,12 @@ pub(super) struct SceneState {
     /// The window's pressed cell (the premium touch's state — the
     /// paint reads the ACTION, the release clears it).
     pub(super) window_press: Option<SheetAction>,
+    /// The window's HOVERED cell (night-cafe-5, the owner's
+    /// Option B pick): the cell's ACTION under the pointer while no
+    /// press owns the lane — the plate lifts one pixel and its
+    /// bevel brightens, the press law's quiet sibling. None while
+    /// the pointer is off the cells or a press stands.
+    pub(super) window_hover: Option<SheetAction>,
 }
 
 /// A memfd-backed, mmap-ed ARGB8888 pixel buffer shared with the

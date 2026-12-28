@@ -29,6 +29,43 @@ impl SceneState {
         // scrolled content its (night-cybergym-4, the frame
         // law) — the touch-scroll lane, the content under
         // the finger.
+        // The hover lane (night-cafe-5, the owner's Option B pick):
+        // the cell under the finger lifts — judged only while the
+        // window stands and no press owns the lane, and repainted
+        // ONLY on a change of hovered cell (a motion inside one
+        // cell paints nothing; the cursor's own lane is the
+        // compositor's).
+        if self.menu == MenuState::Window && self.window_press.is_none() {
+            let (px, py) = (surface_x as i32, surface_y as i32);
+            let view = self.window_view();
+            let (panel, _grip, cells, _labels) = window_surface(
+                &view,
+                self.width,
+                self.height,
+                self.window_pos.unwrap_or((0, 0)),
+                self.window_scroll,
+            );
+            let (viewport_top, viewport_bottom) = window_viewport(panel);
+            let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
+            let hover = cells.iter().enumerate().position(|(i, c)| {
+                in_rect(px, py, c.rect)
+                    && (i >= footer_from || (py >= viewport_top && py < viewport_bottom))
+            });
+            let hover_action = hover.map(|i| cells[i].action.clone());
+            if hover_action != self.window_hover {
+                self.window_hover = hover_action;
+                if self.repaint().is_err() {
+                    self.closed = true;
+                }
+            }
+        } else if self.window_hover.is_some() {
+            // A press owns the lane or the window folded: the hover
+            // clears with a paint (the lifted plate settles).
+            self.window_hover = None;
+            if self.repaint().is_err() {
+                self.closed = true;
+            }
+        }
         if self.carry.is_some() {
             self.carry_follow();
         } else if self.console_carry.is_some() {

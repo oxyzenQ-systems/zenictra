@@ -274,7 +274,15 @@ pub(super) fn paint_window(
         if chrome.window_press.as_ref() == Some(&cell.action) {
             let motion = MotionPaint::resolve(chrome.motion, chrome.motion_ms);
             rect.1 += PRESS_SINK_PX + motion.lift;
+        } else if chrome.window_hover.as_ref() == Some(&cell.action) {
+            // night-cafe-5, the hover lift (the owner's Option B
+            // pick): the cell under the finger rises one pixel —
+            // the press sink's quiet sibling, the approach's own
+            // token from the cinema vocabulary.
+            rect.1 -= cinema::HOVER_LIFT_PX;
         }
+        let hovered = chrome.window_hover.as_ref() == Some(&cell.action)
+            && chrome.window_press.as_ref() != Some(&cell.action);
         // The crystal cut (night-caffeine-2; the silhouette the
         // style's own since night-cafe-3): every cell wears the
         // LIVE STYLE's silhouette and the machined bevel — the
@@ -296,7 +304,7 @@ pub(super) fn paint_window(
             };
             paint_cell::paint_cell_crystal(
                 pixels, width, height, rect, &cell.word, pill_scale, alpha, yellow, yellow, BLACK,
-                cell_clip, view.style,
+                cell_clip, view.style, hovered,
             );
         } else if let Some(color) = cell.fill {
             // A swatch: the fill IS the saved color (a flat pair,
@@ -311,7 +319,7 @@ pub(super) fn paint_window(
             // the lane carries.
             paint_cell::paint_cell_crystal(
                 pixels, width, height, rect, "", pill_scale, alpha, color, color, LETTER_INK,
-                cell_clip, view.style,
+                cell_clip, view.style, hovered,
             );
             // night-cybercryo-21: the LIVE color dot (the owner's
             // "isinya cuma dots di center") wears the same center
@@ -359,13 +367,40 @@ pub(super) fn paint_window(
                 dim_ink(),
                 cell_clip,
                 view.style,
+                hovered,
             );
         } else {
             let (top, bottom) = (style.gradient_start, style.gradient_end);
             paint_cell::paint_cell_crystal(
                 pixels, width, height, rect, &cell.word, pill_scale, alpha, top, bottom,
-                LETTER_INK, cell_clip, view.style,
+                LETTER_INK, cell_clip, view.style, hovered,
             );
+            // The SILENT state's mark (night-cafe-5, the owner's
+            // Option B pick): the row's live cell wears a 2 px
+            // live-color underline INSIDE its plate — the state
+            // reads as geometry+light, never as a word. The bar
+            // sits above the bevel's seat band, inset past every
+            // silhouette's cut (the chamfer, the shoulder, the
+            // scoop — twelve clears them all at the 26 px row),
+            // clipped to the viewport when the row scrolls.
+            if cell.active {
+                let (x, y, w, h) = rect;
+                let inset = 12;
+                let bar_y = y + h - 5;
+                let (vy0, vy1) = cell_clip.map_or((i32::MIN, i32::MAX), |c| (c.1, c.3));
+                for py in bar_y..bar_y + 2 {
+                    for px in x + inset..x + w - inset {
+                        if px >= 0 && py >= 0 && px < width && py < height && py >= vy0 && py < vy1
+                        {
+                            let index = (py * width + px) as usize;
+                            pixels[index] = blend_over(
+                                pixels[index],
+                                premultiplied(style.gradient_start, alpha),
+                            );
+                        }
+                    }
+                }
+            }
         }
     }
     // The viewport's floor line (night-cybergym-9, the owner's ask:

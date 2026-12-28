@@ -33,6 +33,10 @@ pub struct Chrome {
     /// shift), and the sink follows the cell that now carries the
     /// action, never a stale rect.
     pub window_press: Option<SheetAction>,
+    /// The window's hovered cell (night-cafe-5, the owner's
+    /// Option B pick): the ACTION under the pointer while no press
+    /// stands — the plate lifts one pixel and its bevel brightens.
+    pub window_hover: Option<SheetAction>,
     /// The black-hole birth's live clock (night-cybergym-8): the
     /// elapsed ms since the sequence began — the world stands only
     /// at its end (or after a skip: any input ends the welcome,

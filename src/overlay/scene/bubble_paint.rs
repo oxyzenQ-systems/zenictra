@@ -318,7 +318,9 @@ pub(super) fn paint_bubble(
     let ring = if is_grabbed {
         WHITE
     } else if selected == Some(bubble.key) {
-        SELECTION_GREEN
+        // night-cafe-5: the rebind target wears the live color's
+        // bright twin — the estate's one mark language.
+        selection_ring_color(top)
     } else if style.edit_mode {
         oklab::mix(top, WHITE, 0.45)
     } else {

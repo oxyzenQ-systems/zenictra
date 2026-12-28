@@ -234,7 +234,7 @@ fn the_opening_row_carries_the_laser_door_between_its_siblings() {
     saved.opening = crate::settings::AdcOpening::OQsLaser;
     let (_, _, cells, _) = window_surface_centered(&saved, 1920, 1200);
     assert!(
-        cells.iter().any(|c| c.word == "oqs-laser [active]"),
+        cells.iter().any(|c| c.word == "oqs-laser" && c.active),
         "the active mark follows the saved laser choice"
     );
 }

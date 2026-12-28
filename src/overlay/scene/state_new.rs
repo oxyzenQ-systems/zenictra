@@ -171,6 +171,7 @@ impl SceneState {
             window_closing: None,
             farewell: None,
             farewell_frame: 0,
+            window_hover: None,
             menu: MenuState::Closed,
             settings: settings.clone(),
             adc_dirty: false,

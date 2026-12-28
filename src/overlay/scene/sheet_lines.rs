@@ -71,6 +71,19 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         fill: None,
         dimmed: false,
         blink: None,
+        active: false,
+        action,
+    };
+    // night-cafe-5, the silent state (the owner's Option B pick):
+    // the row's LIVE cell — the word suffix retired, the 2 px
+    // live-color underline answers.
+    let live = |word: &str, action: SheetAction| SheetCell {
+        rect: (0, 0, cell_w(word), SHEET_ROW_H),
+        word: word.to_string(),
+        fill: None,
+        dimmed: false,
+        blink: None,
+        active: true,
         action,
     };
 
@@ -154,6 +167,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
             fill: None,
             dimmed: false,
             blink: None,
+            active: false,
             action: SheetAction::SelectKeyRow(index + 1),
         }]));
     }
@@ -193,6 +207,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
             fill: None,
             dimmed: view.bubble_keys.len() >= crate::keys::DOMAIN_SIZE,
             blink: None,
+            active: false,
             action: SheetAction::AddBubble,
         },
         SheetCell {
@@ -201,6 +216,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
             fill: None,
             dimmed: view.bubble_keys.is_empty(),
             blink: None,
+            active: false,
             action: SheetAction::DelBubble,
         },
     ]));
@@ -217,12 +233,11 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     // [active] mark, a click loads its layout.
     let mut session_cells: Vec<SheetCell> = Vec::new();
     for name in &view.sessions {
-        let word = if Some(name) == view.active_session.as_ref() {
-            format!("{name} [active]")
+        if Some(name) == view.active_session.as_ref() {
+            session_cells.push(live(name, SheetAction::LoadSession(name.clone())));
         } else {
-            name.clone()
-        };
-        session_cells.push(cell(&word, SheetAction::LoadSession(name.clone())));
+            session_cells.push(cell(name, SheetAction::LoadSession(name.clone())));
+        }
     }
     if !session_cells.is_empty() {
         lines.push(Line::Row(session_cells));
@@ -280,6 +295,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         fill: Some(view.color),
         dimmed: false,
         blink: None,
+        active: false,
         action: SheetAction::CycleColor,
     }]));
     // The saved swatches: the fill IS the color, the active one
@@ -293,6 +309,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
             fill: Some(*color),
             dimmed: false,
             blink: None,
+            active: false,
             action: SheetAction::SetColor(*color),
         });
     }
@@ -336,12 +353,11 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     let style_cells: Vec<SheetCell> = style_names
         .iter()
         .map(|(style, name)| {
-            let word = if *style == view.style {
-                format!("{name} [active]")
+            if *style == view.style {
+                live(name, SheetAction::SetStyle(*style))
             } else {
-                (*name).to_string()
-            };
-            cell(&word, SheetAction::SetStyle(*style))
+                cell(name, SheetAction::SetStyle(*style))
+            }
         })
         .collect();
     lines.push(Line::Row(style_cells));
@@ -369,12 +385,11 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     ]
     .iter()
     .map(|engine| {
-        let word = if *engine == view.engine {
-            format!("{} [active]", engine.as_str())
+        if *engine == view.engine {
+            live(engine.as_str(), SheetAction::SetEngine(*engine))
         } else {
-            engine.as_str().to_string()
-        };
-        cell(&word, SheetAction::SetEngine(*engine))
+            cell(engine.as_str(), SheetAction::SetEngine(*engine))
+        }
     })
     .collect();
     lines.push(Line::Row(engine_cells));
@@ -400,12 +415,11 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     let theme_cells: Vec<SheetCell> = crate::settings::AdcTheme::ALL
         .iter()
         .map(|theme| {
-            let word = if Some(*theme) == live_theme {
-                format!("{} [active]", theme.as_str())
+            if Some(*theme) == live_theme {
+                live(theme.as_str(), SheetAction::SetTheme(*theme))
             } else {
-                theme.as_str().to_string()
-            };
-            cell(&word, SheetAction::SetTheme(*theme))
+                cell(theme.as_str(), SheetAction::SetTheme(*theme))
+            }
         })
         .collect();
     lines.push(Line::Row(theme_cells));
@@ -428,12 +442,12 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     // KERNEL's, not zenictra's.
     let mut canvas_cells: Vec<SheetCell> = Vec::new();
     for preset in &view.canvases {
-        let word = if *preset == view.canvas {
-            format!("{}x{} [active]", preset.0, preset.1)
+        let word = format!("{}x{}", preset.0, preset.1);
+        if *preset == view.canvas {
+            canvas_cells.push(live(&word, SheetAction::SetCanvas(*preset)));
         } else {
-            format!("{}x{}", preset.0, preset.1)
-        };
-        canvas_cells.push(cell(&word, SheetAction::SetCanvas(*preset)));
+            canvas_cells.push(cell(&word, SheetAction::SetCanvas(*preset)));
+        }
     }
     lines.push(Line::Row(canvas_cells));
     // ── the bubble animation (night-cybergym-13, the owner's ask:
@@ -454,12 +468,11 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     let motion_cells: Vec<SheetCell> = crate::settings::AdcMotion::ALL
         .iter()
         .map(|motion| {
-            let word = if *motion == view.motion {
-                format!("{} [active]", motion.as_str())
+            if *motion == view.motion {
+                live(motion.as_str(), SheetAction::SetMotion(*motion))
             } else {
-                motion.as_str().to_string()
-            };
-            cell(&word, SheetAction::SetMotion(*motion))
+                cell(motion.as_str(), SheetAction::SetMotion(*motion))
+            }
         })
         .collect();
     lines.push(Line::Row(motion_cells));
@@ -481,12 +494,11 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     let opening_cells: Vec<SheetCell> = crate::settings::AdcOpening::ALL
         .iter()
         .map(|opening| {
-            let word = if *opening == view.opening {
-                format!("{} [active]", opening.as_str())
+            if *opening == view.opening {
+                live(opening.as_str(), SheetAction::SetOpening(*opening))
             } else {
-                opening.as_str().to_string()
-            };
-            cell(&word, SheetAction::SetOpening(*opening))
+                cell(opening.as_str(), SheetAction::SetOpening(*opening))
+            }
         })
         .collect();
     lines.push(Line::Row(opening_cells));

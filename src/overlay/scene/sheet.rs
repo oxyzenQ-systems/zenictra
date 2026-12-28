@@ -235,6 +235,12 @@ pub struct SheetCell {
     pub fill: Option<Rgb>,
     /// The dim law: the cell that does not apply paints dimmed.
     pub dimmed: bool,
+    /// The SILENT state mark (night-cafe-5, the owner's Option B
+    /// pick): true on the row's LIVE cell — the paint answers with
+    /// the 2 px live-color underline inside the plate, and the old
+    /// "[active]" word suffix is retired (the state reads as
+    /// geometry+light, never as text).
+    pub active: bool,
     /// The blink law (night-cybergym-7's shape; ONE color since
     /// night-cybercryo-21, the owner's "salah input blink yellow"):
     /// the field carrying a standing refusal blinks the muted

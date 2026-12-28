@@ -334,7 +334,7 @@ fn a_moved_bubble_repaints_cleanly() {
 }
 
 #[test]
-fn the_selected_bubble_wears_the_green_ring() {
+fn the_selected_bubble_wears_the_live_colors_bright_twin() {
     let (mut pixels_a, w, h) = canvas();
     let (mut pixels_b, _, _) = canvas();
     let (mut pixels_c, _, _) = canvas();
@@ -381,10 +381,18 @@ fn the_selected_bubble_wears_the_green_ring() {
     assert_ne!(plain, selected, "the selection repaints the ring");
     let alpha = selected >> 24;
     let premul = |channel: u32| (channel * alpha + 127) / 255;
+    // night-cafe-5, the owner's Option B pick: the selection ring
+    // is the LIVE COLOR'S BRIGHT TWIN — oklab, forty percent toward
+    // white — computed by the same law the paint rides, never a
+    // hardcoded green again.
+    let twin = crate::overlay::scene::selection_ring_color(edit.gradient_start);
     assert_eq!(
         selected,
-        (alpha << 24) | (premul(0x22) << 16) | (premul(0xC5) << 8) | premul(0x5E),
-        "the selected ring is the selection green (premultiplied)"
+        (alpha << 24)
+            | (premul(u32::from(twin.r)) << 16)
+            | (premul(u32::from(twin.g)) << 8)
+            | premul(u32::from(twin.b)),
+        "the selected ring is the live color's bright twin (premultiplied)"
     );
     assert_ne!(
         selected,

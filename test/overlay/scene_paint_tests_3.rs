@@ -300,7 +300,7 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
     let (_, _, cells_max, _) = window_surface(&view, w, h, (px, py), max);
     let deep = cells_max
         .iter()
-        .find(|c| c.word == "1920x1200 [active]")
+        .find(|c| c.word == "1920x1200")
         .expect("the canvas preset row rides the estate");
     assert!(
         deep.rect.1 >= viewport_top && deep.rect.1 + deep.rect.3 <= viewport_bottom,

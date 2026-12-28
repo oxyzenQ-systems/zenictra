@@ -281,15 +281,19 @@ fn window_drag_pace(frame_ms: u64) -> std::time::Duration {
 
 /// The selection ring: green. A single press on a bubble selects it
 /// (the rebind lane's target); the ring is the only indicator, so it
-/// must differ from every other ring the scene paints — the play
-/// dark, the edit bright, the carry white — and from the brand
-/// purple the fill wears (the owner's night-masterclass-4 ask: the
-/// edit signal is green, done/normal stays the purple brand).
-const SELECTION_GREEN: Rgb = Rgb {
-    r: 0x22,
-    g: 0xC5,
-    b: 0x5E,
-};
+/// night-cafe-5, the owner's Option B pick: the selection ring's
+/// hardcoded green retired — the rebind target now reads the LIVE
+/// COLOR'S BRIGHT TWIN (oklab, forty percent toward white), one
+/// mark language with the cells' underline and the theme itself.
+/// The law the old green carried holds: the ring must differ from
+/// every other ring the scene paints — the play dark, the edit
+/// bright, the carry white — and from the fill's own color (the
+/// twin's lift guarantees it). The refusal yellow stays its own
+/// law: a verdict color, never a state color.
+#[must_use]
+pub(crate) fn selection_ring_color(live: Rgb) -> Rgb {
+    oklab::mix(live, WHITE, 0.4)
+}
 
 // ── the black-hole birth (night-cybergym-8, the owner's ask) ────────
 //
@@ -333,6 +337,10 @@ mod tests_11;
 #[cfg(test)]
 #[path = "../../test/overlay/scene_tests_12.rs"]
 mod tests_12;
+
+#[cfg(test)]
+#[path = "../../test/overlay/scene_tests_13.rs"]
+mod tests_13;
 
 #[cfg(test)]
 #[path = "../../test/overlay/scene_tests_2.rs"]

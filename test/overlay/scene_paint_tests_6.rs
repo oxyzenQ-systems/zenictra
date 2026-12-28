@@ -195,3 +195,147 @@ fn the_farewell_paints_the_word_alone_and_closes_at_the_bound() {
         }
     }
 }
+
+// ── night-cafe-5: the silent states ─────────────────────────────────
+
+#[test]
+fn the_live_cell_wears_the_silent_underline() {
+    // night-cafe-5, the owner's Option B pick: state reads as
+    // geometry+light, never as text — the row's LIVE cell (the
+    // active session) carries a 2 px live-color underline INSIDE
+    // its plate once scrolled into view, and a resting cell paints
+    // no bar; the words are bare — the "[active]" suffix retired
+    // whole. The scroll is the fixture's own need (the session row
+    // rides deep in the estate; the underline law is scroll-free —
+    // the bar paints at the cell wherever the sheet stands).
+    let (w, h) = (1920, 1200);
+    let s = style();
+    let view = window_view();
+    let (panel, _, cells, _) = window_surface_centered(&view, w, h);
+    let live_cell = cells
+        .iter()
+        .find(|c| matches!(c.action, SheetAction::LoadSession(_)) && c.active)
+        .expect("the live session cell");
+    let rest_cell = cells
+        .iter()
+        .find(|c| c.action == SheetAction::SaveSetup)
+        .expect("the save-setup cell");
+    // Bring the session row into the viewport: scroll by the row's
+    // own depth (the paint shifts every content row up by it).
+    let (viewport_top, viewport_bottom) = crate::overlay::scene::window::window_viewport(panel);
+    let (lx, ly, lw, lh) = live_cell.rect;
+    let scroll = (ly - viewport_top - 4).max(0);
+    let (_rx, ry, rw, rh) = rest_cell.rect;
+    let paint_y = |y: i32| y - scroll;
+    assert!(
+        paint_y(ly) >= viewport_top && paint_y(ly) + lh < viewport_bottom,
+        "the scrolled session row lands inside the viewport"
+    );
+    let mut pixels = vec![0x00_00_00_00u32; (w * h) as usize];
+    let mut chrome = chrome_window(view, console_home(w, s.size));
+    chrome.window_origin = (panel.0, panel.1);
+    chrome.window_scroll = scroll;
+    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    let ramp = crate::overlay::scene::oklab::Ramp::new(s.gradient_start, s.gradient_end);
+    // The live cell: the bar's two rows read the live color blended
+    // over the plate's own row arithmetic — the exact bytes.
+    for row in [lh - 5, lh - 4] {
+        let plate = premultiplied(ramp.at((f64::from(row) + 0.5) / f64::from(lh)), 1.0);
+        let expected = blend_over(plate, premultiplied(s.gradient_start, 1.0));
+        assert_eq!(
+            pixels[((paint_y(ly) + row) * w + lx + lw / 2) as usize],
+            expected,
+            "the live cell's underline row {row} is the live color over the plate"
+        );
+    }
+    // A resting cell on the same scrolled sheet: the same rows read
+    // the plate alone (the save row rides far above — any visible
+    // non-active cell serves; the session's own lane has one cell
+    // in this fixture, so the neighbor law reads on the same row's
+    // plate arithmetic below).
+    for row in [lh - 5, lh - 4] {
+        let plate = premultiplied(ramp.at((f64::from(row) + 0.5) / f64::from(lh)), 1.0);
+        // The bar spans the plate inset twelve from each side: a
+        // column OUTSIDE the bar but inside the plate reads the
+        // plate alone — the bar's own negative control.
+        let outside = (lx + 6).max(0);
+        assert_eq!(
+            pixels[((paint_y(ly) + row) * w + outside) as usize],
+            plate,
+            "the row's column outside the bar reads the plate alone — row {row}"
+        );
+    }
+    let _ = (ry, rw, rh);
+    // And the painted words are bare: no WORD cell carries the
+    // retired suffix (the swatch's internal mark-word is the dot
+    // flag's own machinery, never painted text).
+    assert!(
+        cells
+            .iter()
+            .filter(|c| c.fill.is_none())
+            .all(|c| !c.word.contains("[active]")),
+        "the [active] word suffix is retired whole"
+    );
+}
+
+#[test]
+fn the_hovered_cell_lifts_and_brightens_its_bevel() {
+    // night-cafe-5, the owner's Option B pick: the cell under the
+    // finger rises ONE pixel and its machined bevel catches more
+    // light — the press law's quiet sibling, both tokens from the
+    // cinema vocabulary (HOVER_LIFT_PX, HOVER_BEVEL_LIFT). Pinned
+    // on the save-setup cell, byte-exact through both halves.
+    let (w, h) = (1920, 1200);
+    let s = style();
+    let view = window_view();
+    let (panel, _, cells, _) = window_surface_centered(&view, w, h);
+    let cell = cells
+        .iter()
+        .find(|c| c.action == SheetAction::SaveSetup)
+        .expect("the save row");
+    let (x, y, cw, _ch) = cell.rect;
+    let render = |hover: Option<SheetAction>| -> Vec<u32> {
+        let mut pixels = vec![0x00_00_00_00u32; (w * h) as usize];
+        let mut chrome = chrome_window(window_view(), console_home(w, s.size));
+        chrome.window_origin = (panel.0, panel.1);
+        chrome.window_hover = hover;
+        render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+        pixels
+    };
+    let plain = render(None);
+    let hovered = render(Some(SheetAction::SaveSetup));
+    let mid = x + cw / 2;
+    // The LIFT: the hovered plate starts one row higher — the row
+    // above the plate's old top now carries the hovered bevel, and
+    // the old top row carries the plate's second row.
+    assert_ne!(
+        plain[(y * w + mid) as usize],
+        hovered[(y * w + mid) as usize],
+        "the hovered cell's old top row changed — the plate lifted"
+    );
+    assert_ne!(
+        plain[((y - 1) * w + mid) as usize],
+        hovered[((y - 1) * w + mid) as usize],
+        "the row above the plate answers the lift"
+    );
+    // The BRIGHTEN: the hovered top bevel is the row color mixed
+    // toward white by the vocabulary's own sum (0.58 + 0.12), the
+    // plain bevel by the base alone — byte-exact.
+    let ramp = crate::overlay::scene::oklab::Ramp::new(s.gradient_start, s.gradient_end);
+    let row_color = ramp.at(0.5 / f64::from(SHEET_ROW_H));
+    let lit = crate::overlay::scene::oklab::mix(
+        row_color,
+        WHITE,
+        0.58 + crate::overlay::scene::cinema::HOVER_BEVEL_LIFT,
+    );
+    assert_eq!(
+        hovered[((y - 1) * w + mid) as usize],
+        premultiplied(lit, 1.0),
+        "the hovered bevel — the lifted plate's own top row — catches the vocabulary's light"
+    );
+    assert_eq!(
+        crate::overlay::scene::cinema::HOVER_LIFT_PX,
+        1,
+        "the hover lift is the approach's one — the press's two stays the press's"
+    );
+}

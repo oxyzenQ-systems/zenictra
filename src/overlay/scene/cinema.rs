@@ -240,6 +240,17 @@ pub fn window_fade_alpha(elapsed_ms: u64) -> f64 {
     }
 }
 
+/// The hover lift, px (night-cafe-5, the owner's Option B pick):
+/// the cell under the finger rises one pixel — the press law's
+/// quiet sibling, the same vocabulary the press sink rides (the
+/// sink is the press's TWO; the hover is the approach's ONE).
+pub const HOVER_LIFT_PX: i32 = 1;
+
+/// The hover's bevel brighten (night-cafe-5): the machined edge
+/// catches a little more light under the finger — the plate reads
+/// touched before it is pressed, the crystal cut's own answer.
+pub const HOVER_BEVEL_LIFT: f64 = 0.12;
+
 /// The touch lane's adoption law, pure (night-cybergym-12): the
 /// FIRST finger on the overlay is adopted and drives its lanes; a
 /// second finger while the adopted one stands changes nothing (one

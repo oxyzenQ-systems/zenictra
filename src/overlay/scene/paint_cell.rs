@@ -206,6 +206,7 @@ pub(super) fn paint_cell_crystal(
     ink: Rgb,
     clip: Option<(i32, i32, i32, i32)>,
     shape: crate::settings::AdcStyle,
+    hover: bool,
 ) {
     let (x, y, w, h) = rect;
     if w < 1 || h < 1 {
@@ -223,13 +224,22 @@ pub(super) fn paint_cell_crystal(
     // night-cafe-2: the cell's fill walks oklab through the pair's
     // cached ramp; the bevel's one-pixel band mixes in oklab directly.
     let ramp = oklab::Ramp::new(top, bottom);
+    // night-cafe-5, the hover's bevel (the owner's Option B pick):
+    // the machined edge catches a little more light under the
+    // finger — the plate reads touched before it is pressed.
+    let bevel_light = CELL_BEVEL_LIGHT
+        + if hover {
+            super::cinema::HOVER_BEVEL_LIFT
+        } else {
+            0.0
+        };
     for py in y0..y1 {
         // The row's fill and its two bevel shades are the row's alone:
         // mixed ONCE per row (the oklab mixes cost two transforms
         // each - per pixel they read a register).
         let row_ly = f64::from(py - y) + 0.5;
         let row_color = ramp.at(row_ly / hf);
-        let row_lit = oklab::mix(row_color, WHITE, CELL_BEVEL_LIGHT);
+        let row_lit = oklab::mix(row_color, WHITE, bevel_light);
         let row_seat = oklab::mix(row_color, BLACK, CELL_BEVEL_SEAT);
         for px in x0..x1 {
             // The pixel's center in the cell's own frame.
