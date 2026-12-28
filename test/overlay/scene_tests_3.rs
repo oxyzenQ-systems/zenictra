@@ -90,7 +90,7 @@ fn the_style_cells_carry_the_owners_seven_words() {
         "the seven styles, the owner's own display words"
     );
     assert!(
-        labels.iter().any(|l| l.word == "style: orion"),
+        labels.iter().any(|l| l.word == "button-style: orion"),
         "the style label carries the live value"
     );
     // The file spelling rides its own law (the settings store): the
@@ -130,7 +130,7 @@ fn the_engine_cells_carry_the_active_mark() {
     assert!(
         labels
             .iter()
-            .any(|l| l.word == "oxyzenQ-77ADC: low-latency"),
+            .any(|l| l.word == "oxyzenQ-77ADC engine: low-latency"),
         "the oxyzenQ-77ADC label carries the live profile"
     );
 }
@@ -157,7 +157,7 @@ fn the_steppers_carry_their_operators() {
         .map(|c| c.word.as_str())
         .collect();
     assert_eq!(fade_words, ["fade+", "fade-"]);
-    assert!(labels.iter().any(|l| l.word == "fade: 1.0"));
+    assert!(labels.iter().any(|l| l.word == "button-fade: 1.0"));
 }
 
 #[test]

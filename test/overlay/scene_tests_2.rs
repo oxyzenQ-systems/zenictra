@@ -115,8 +115,8 @@ fn the_window_centers_on_the_canvas() {
     assert!(words.contains(&"ADVANCED"));
     assert!(words.contains(&"PROGRAM"));
     assert!(words.contains(&"list-bubble-keys: 4/50"));
-    assert!(words.contains(&"size: 48"));
-    assert!(words.contains(&"fade: 1.0"));
+    assert!(words.contains(&"button-size: 48"));
+    assert!(words.contains(&"button-fade: 1.0"));
     assert!(words.contains(&"canvas-screen-autodetect: 1920x1200"));
     assert!(words.contains(&"session: zenictra"));
     // night-cybergym-7's dynamic law, completed at

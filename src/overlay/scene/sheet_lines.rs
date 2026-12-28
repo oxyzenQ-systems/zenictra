@@ -318,7 +318,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         ],
     );
     lines.push(Line::Rule);
-    lines.push(Line::Label(format!("style: {}", view.style.as_str())));
+    lines.push(Line::Label(format!("button-style: {}", view.style.as_str())));
     // The seven styles, the owner's own words (the display names;
     // the file spelling rides its own law in the settings store).
     let style_names: [(AdcStyle, &str); 7] = [
@@ -343,20 +343,20 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         .collect();
     lines.push(Line::Row(style_cells));
     lines.push(Line::Rule);
-    lines.push(Line::Label(format!("size: {}", view.size_px)));
+    lines.push(Line::Label(format!("button-size: {}", view.size_px)));
     lines.push(Line::Row(vec![
         cell("size+", SheetAction::SizeStep(4)),
         cell("size-", SheetAction::SizeStep(-4)),
     ]));
     lines.push(Line::Rule);
-    lines.push(Line::Label(format!("fade: {:.1}", view.opacity)));
+    lines.push(Line::Label(format!("button-fade: {:.1}", view.opacity)));
     lines.push(Line::Row(vec![
         cell("fade+", SheetAction::FadeStep(0.1)),
         cell("fade-", SheetAction::FadeStep(-0.1)),
     ]));
     lines.push(Line::Rule);
     lines.push(Line::Label(format!(
-        "oxyzenQ-77ADC: {}",
+        "oxyzenQ-77ADC engine: {}",
         view.engine.as_str()
     )));
     let engine_cells: Vec<SheetCell> = [
