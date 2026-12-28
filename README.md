@@ -718,7 +718,10 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
     walk to move the window; the place persists as `window_x` /
     `window_y` under `[global]`), the title `zenictra set-master
     control` (night-cafe-3's rename — the panel names what it is;
-    the old tagline stays the CLI banner's own word), a smooth
+    the old tagline stays the CLI banner's own word) riding the
+    panel's midline (night-cafe-4: the frame's own chrome centers
+    dynamically — whatever the width, the header's title and the
+    footer's every row stay on the panel's true center), a smooth
     rule — no band, no copyright (both retired at
     night-caffeine-2; the panel's own black is the strip's face,
     the identity lives in the footer).
@@ -746,8 +749,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       button: a click selects the row (the bracket mark
       `[key-2: b]` rides it, `selected key: 2` names it below). Then
       the window's own virtual keyboard (night-cybercryo-21's flow):
-      the guide line, the input field `[your input is ..b]` (a
-      click focuses it; a physical key feeds it only while the
+      the guide line, the input field `your input: b`
+      (night-cafe-4's wording — a click focuses it; a physical key
+      feeds it only while the
       cursor stands inside the window), the always-visible cell grid
       — `a`..`z`, `0`..`9`, the ten no-shift symbols, and the
       four arrow words `left` `up` `down` `right` (no `space`
@@ -787,14 +791,17 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       format colors", a duplicate "duplicate colors", a full palette
       "slots full remove one"), and `del-colors` erases a wrong
       input — or, with nothing typed, frees the active slot (dimmed
-      at one color). The deprecated `type` button is gone. The style row: seven The style row: seven
-      pills, one per shape — hexagon, octagon, circle, orion (the
-      four-point star), rounded-square, oQs (the default: the
-      cut-corner square, spelled `cut-corner-square` and
-      `cyber-45-degre` until the night-cybercryo-1 rebrand), box. `size: N` with `size+` /
-      `size-` (steps of 4, clamped 12..=64). `fade: N.N` with
-      `fade+` / `fade-` (steps of 0.1, clamped 0.3..=1.0).
-      `oxyzenQ-77ADC: <profile>`: three pills — adaptive (the
+      at one color). The deprecated `type` button is gone. The
+      button-style row (night-cafe-4's disambiguation — the rows
+      pick the button's look): seven pills, one per shape —
+      hexagon, octagon, circle, orion (the four-point star),
+      rounded-square, oQs (the default: the cut-corner square,
+      spelled `cut-corner-square` and `cyber-45-degre` until the
+      night-cybercryo-1 rebrand), box. `button-size: N` with
+      `size+` / `size-` (steps of 4, clamped 12..=64).
+      `button-fade: N.N` with `fade+` / `fade-` (steps of 0.1,
+      clamped 0.3..=1.0). `oxyzenQ-77ADC engine: <profile>`: three
+      pills — adaptive (the
       default), low-latency, balance — the touch lane's busy-spin
       budget; a click retunes the live spin tail on the spot (the
       mechanism in [docs/ENGINE.md](docs/ENGINE.md)).
@@ -832,7 +839,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       `oqs-laser` (the oQs word led by a dim violet beam that drops
       from the canvas's top-center to its bottom first) |
       `blackhole-birth`.
-  - **The footer**, never scrolled: `close` (the panel folds
+  - **The footer**, never scrolled — every row on the panel's
+    midline, like the header's title (night-cafe-4's dynamic
+    centering): `close` (the panel folds
     through a 180 ms fade, the setup untouched),
     `turn-off-zenictra` (night-cafe-3: the goodbye plays FIRST —
     the oQs opening cinematic replayed as the leaving word, the
@@ -1298,6 +1307,9 @@ named there. The load-bearing ones:
   — the questions answered against the source, the words defined
 - [docs/PHILOSOPHY.md](docs/PHILOSOPHY.md) + [docs/RULES.md](docs/RULES.md)
   — the laws the estate builds against
+- [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) — the dependency
+  ledger: the measured crate graph, the "no GUI toolkit" answer,
+  and the gates that keep the tree lean.
 - [docs/WAYLAND_LEVERS.md](docs/WAYLAND_LEVERS.md) — the sharp
   edges zenictra rides to the limit (the input region's truth,
   wl_touch, the layer shell), the levers it refuses, the next move

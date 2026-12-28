@@ -24,6 +24,37 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cafe-4 (2026-12-29) — the centered frame, the wall-clock cure, the ledger audited
+
+The owner's second UI night. The moves land one entry each below
+as they close; the record is
+[audit-night-cafe-4.md](audit-night-cafe-4.md).
+
+1. **The frame's chrome centers dynamically** — the header's
+   title and the footer's four rows on the panel's true midline
+   (panel_w, not the odd content floor), the body keeping the
+   left-to-right law. Instrument: the two-law placement pin
+   (`the_body_flows_left`, part eleven's own seat) — green, and
+   the first draft's half-pixel drift was caught by the pin
+   before CI.
+2. **The micro-blink cured at its root** — the per-pass
+   accumulator clocks (the rim, the press motion) raced at
+   pointer-event speed; both now walk MEASURED wall time with
+   cadence-gated repaints. Instruments: the pure phase pins
+   byte-identical through the change + the wall-clock wiring (the
+   live-seat shape every Instant clock rides; the crest's smooth
+   54 s walk through a drag is the owner's own next proof).
+3. **The setup ledger audited live** — built and run, three
+   stale finds fixed (the canonical trigger spelling, the units'
+   blake3 the README always promised, the redundant start).
+   Instruments: the setup family's 7 pins + the live output read
+   against the canonical bytes.
+4. **The dependency ledger as a document** — the measured graph
+   (10 direct, 57 unique), the no-toolkit answer with every
+   craft's own file named, the bans, the priced costs.
+   Instrument: the doc's own re-verify commands (cargo tree,
+   the lock grep, the dep-bans gate) — every number re-runnable.
+
 ### night-cafe-3 (2026-12-29) — the set-master's own name, the shapes follow the style, the goodbye word
 
 The owner's five asks, one entry each, each closed the night it

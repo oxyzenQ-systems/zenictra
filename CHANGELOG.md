@@ -2856,6 +2856,86 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cafe-4 (2026-12-29) — the centered frame, the wall-clock cure, the ledger audited
+
+The owner's seven asks, one commit each, each verified before it
+landed:
+
+The frame's chrome centers. The header's title and the footer's
+every row (close, turn-off-zenictra, the version, the author's
+line) ride the panel's TRUE midline whatever the width — the
+centering reads panel_w itself, so the even-law's rounded pixel
+never leaves the chrome half a pixel off (the first draft centered
+on the content floor and the pin caught the 1-px drift live). The
+body keeps night-cafe-3's left-to-right law whole; the grip and
+the full-width rules take no centering; the two laws share one
+placement pass and one pin (`the_body_flows_left`, split into its
+own part eleven when the 600-line cap caught the author a second
+night running).
+
+The wording. The keyboard field reads `your input: b` (the
+bracketed "[your input is ..b]" retired; the empty field trims
+its trailing space so the box pays no ghost glyph); the guides
+wear the owner's `//` mark (the color guide's "then" folding to a
+comma — the longer prefix crossed the panel's fixed-width law at
+552 px and the estate's own pin refused it); and the ADVANCED
+titles name their subject — button-style, button-size,
+button-fade, oxyzenQ-77ADC engine (the TOML schema untouched: a
+hand-edited zenictra.toml loads byte-identically).
+
+The micro-blink, cured at its root. The owner's report — "kalo
+gue move, scroll ... kadang micro blink/glitch" — read to the
+root before anything was touched, and the root was a CLASS of
+defect: the rim's clock advanced 80 ms PER LOOP PASS and the
+press motion's one frame per pass, while the loop runs once per
+pointer event under interaction. At a 125 Hz mouse the crest
+teleported five turns a second — every drag and scroll repaint
+painting the border's bright hill at a wild new phase, the exact
+flicker the eye names — and a 1000 Hz pointer paid a thousand
+full frame builds a second in the rim lane alone. Both clocks now
+accumulate MEASURED microseconds off one Instant anchor, their
+repaints gated on their own designed cadence (the rim's 80 ms
+tick, the motion's display frame) — the wall-clock discipline
+every other animation clock in the tree already rode. The idle
+wakes, the closed-window pause law and every pure phase pin ride
+unchanged; the ruled-out suspects (the buffer slots' documented
+degraded fallback, the wheel's deliberate per-event repaint, the
+diff engine) are named in the record so the next report starts
+from evidence.
+
+The rim slows another 1.5x: thirty-six seconds a turn became
+fifty-four (the owner's word: the 3x still read too fast), the
+constant and the four living docs following, the dated records
+keeping their history.
+
+The `zenictra setup` output, audited LIVE — the binary built and
+run, the output read against the canonical files and the README's
+promises. Three finds fixed: the [4] trigger command now spells
+the estate's canonical subsystem form (the udev rule's own
+comment promises setup names "this exact command"; the block
+printed a different spelling of the same device), the [3] block
+prints every unit's blake3 (the README always promised all four
+files' hashes; the ledger delivered the rule's alone), and the
+redundant `systemctl start` after `enable --now` retires. The
+rest verified current and named: the four canonical files, the
+6.6 floor row, the never-does contract, the enabled rows'
+two-unit law.
+
+The dependency ledger — the depth audit the owner asked for as a
+DOCUMENT, so the questions stop being asked:
+[docs/DEPENDENCIES.md](../docs/DEPENDENCIES.md) answers "no GUI
+toolkit, really?" (the wayland crates are protocol bindings, not
+a framework; every toolkit job named with the tree's own file
+that does it) and "bloat deps?" (10 direct, 57 unique crates,
+measured with cargo tree; serde banned by name and gated; the
+from-scratch engineering reasons; the costs priced, not sold).
+README's architecture section and the docs index link it.
+
+The record is [docs/audit-night-cafe-4.md](docs/audit-night-cafe-4.md);
+RULES and CREDIBILITY carry the refined placement row and the new
+wall-clock row (54). Gates at every commit: fmt clean, clippy
+zero, 483/483, all 170 files under the 600-line cap.
+
 ### night-cafe-3 (2026-12-29) — the set-master's own name, the shapes follow the style, the goodbye word
 
 The owner's five asks, each landed as its own commit, each pinned:

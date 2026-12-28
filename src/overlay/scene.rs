@@ -327,6 +327,10 @@ pub(crate) mod testkit;
 mod tests;
 
 #[cfg(test)]
+#[path = "../../test/overlay/scene_tests_11.rs"]
+mod tests_11;
+
+#[cfg(test)]
 #[path = "../../test/overlay/scene_tests_2.rs"]
 mod tests_2;
 
