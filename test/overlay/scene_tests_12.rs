@@ -8,9 +8,16 @@
 //! from part nine at the test boundary (the 600-LOC law's pure
 //! move, every test byte-identical).
 
+// The fixtures serve the RENDERED pins alone (both non-miri); the
+// pure wave pins need none of them, so the imports ride the same
+// gate — the Miri lane's -D warnings would name them unused
+// otherwise (the CI catch this night).
+#[cfg(not(miri))]
 use super::chrome::console_home;
+#[cfg(not(miri))]
 use super::testkit::{bubble, chrome_window, style, window_view};
 use super::*;
+#[cfg(not(miri))]
 use crate::keys::Key;
 
 #[test]
