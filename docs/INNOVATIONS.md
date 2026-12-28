@@ -64,7 +64,22 @@ pass rides its own entries below.
    a color it has seen). The pins caught their author twice on the
    first draft (an arithmetic slip in an expected byte; the wrong
    channel as the purple-vs-steel tell).
-3. **The shipped example refreshed** (the owner's report: the
+3. **The multitouch audit** (the owner's ask: audit first, document
+   the limits honestly). zenictra's wire is independent by
+   construction — one slot per bubble, one complete MT-B frame per
+   keydown and per keyup, the button edges from a mask of active
+   slots, no path reading another slot's state — and now pinned over
+   the owner's exact seven-key shape in any lift order (the movement
+   four and the skill three held together: fourteen frames, each
+   naming one slot, the button rising once and falling once) beside
+   the live click battery's `a` + `w` row. The audit record
+   ([audit-night-cafe-1.md](audit-night-cafe-1.md)) names where the
+   Waydroid collision can live instead: the host keyboard's rollover,
+   the game's one-pointer joystick law (the phone's own), and
+   Waydroid's InputReader ceiling — the last not measured here and
+   said so. Instruments: the two interleaved-session pins
+   (`test/mtouch_tests.rs`).
+4. **The shipped example refreshed** (the owner's report: the
    example had drifted from the latest file's shape). The full
    settings row set the product writes sits in the example as the
    product spells it — the `[zxq]` rows with every theme, style,

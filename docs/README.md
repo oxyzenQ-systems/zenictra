@@ -91,6 +91,10 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-cafe-1.md](audit-night-cafe-1.md) (2026-12-28) — the close-LTS
+    pass: the multitouch audit (the wire independent by
+    construction, the collision's homes named), the example
+    refreshed, the dynamic cursor, the ambient window light.
   - [audit-night-cafe-2.md](audit-night-cafe-2.md) (2026-12-27) — the
     second cafe round, the remainders: the hyphenated engine name
     retired (one name, oxyzenQ-77ADC), the README restructured into

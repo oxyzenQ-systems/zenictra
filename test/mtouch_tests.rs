@@ -373,3 +373,150 @@ fn the_adaptive_band_halves_to_the_floor() {
         "the floor itself has no lower honest band"
     );
 }
+
+/// A held-keys session over the pure lane (night-cafe-1, the audit's
+/// instrument): every step is one frame, built exactly as
+/// `MultiTouch::press` and `lift` build it (the mask book decides the
+/// button edges, the wheel hands fresh ids), so the wire a set of
+/// held keys produces is readable without a device. `true` = a key
+/// down on the slot, `false` = its keyup.
+fn drain(steps: &[(usize, bool)]) -> Vec<Vec<(u16, u16, i32)>> {
+    let mut mask: u64 = 0;
+    let mut id: i32 = 0;
+    let mut frames = Vec::new();
+    for &(slot, down) in steps {
+        let events = if down {
+            let (next, edge) = mask_press(mask, slot);
+            mask = next;
+            id = advance_tracking_id(id);
+            touch_down_events(slot as i32, id, 100 + slot as i32 * 10, 200, edge)
+        } else {
+            match mask_lift(mask, slot) {
+                Some((next, last)) => {
+                    mask = next;
+                    touch_up_events(slot as i32, last)
+                }
+                None => continue,
+            }
+        };
+        frames.push(events.iter().map(decode).collect());
+    }
+    frames
+}
+
+#[test]
+fn two_held_keys_are_two_independent_fingers_through_any_interleaving() {
+    // night-cafe-1, the owner's report (a MOBA on Waydroid: "button a
+    // and b together still collide"). The audit's first half, on the
+    // wire: two keys held together are two contacts on two slots,
+    // each frame names ONE slot, the button rides exactly the screen's
+    // edges (1 on the first down, nothing in between, 0 on the last
+    // lift), and the lift of one finger never touches the other's
+    // slot — whichever order the keys arrive and leave in.
+    let (a, b) = (0usize, 1usize);
+    let both_then_a_first = drain(&[(a, true), (b, true), (a, false), (b, false)]);
+    assert_eq!(both_then_a_first.len(), 4, "four steps, four frames");
+    // a down: the first finger raises the button.
+    assert_eq!(both_then_a_first[0][0], (EV_ABS, ABS_MT_SLOT, 0));
+    assert!(both_then_a_first[0].contains(&(EV_KEY, BTN_TOUCH, 1)));
+    // b down: the second finger rides NO button event, names slot 1 only.
+    assert!(!both_then_a_first[1].iter().any(|e| e.0 == EV_KEY));
+    assert!(
+        both_then_a_first[1]
+            .iter()
+            .all(|e| e.1 != ABS_MT_SLOT || e.2 == 1),
+        "the second finger's frame names its own slot alone"
+    );
+    // a up while b stands: the button STAYS down (no BTN_TOUCH 0), slot 0 alone.
+    assert!(!both_then_a_first[2].iter().any(|e| e.1 == BTN_TOUCH));
+    assert!(
+        both_then_a_first[2]
+            .iter()
+            .all(|e| e.1 != ABS_MT_SLOT || e.2 == 0),
+        "the lift names the lifted slot alone"
+    );
+    // b up: the last finger lowers the button.
+    assert!(both_then_a_first[3].contains(&(EV_KEY, BTN_TOUCH, 0)));
+    // The other lift order: b first, a last - the same independence.
+    let b_first = drain(&[(a, true), (b, true), (b, false), (a, false)]);
+    assert!(
+        !b_first[2].iter().any(|e| e.1 == BTN_TOUCH),
+        "b's lift leaves a's finger on the wire"
+    );
+    assert!(
+        b_first[3].contains(&(EV_KEY, BTN_TOUCH, 0)),
+        "a's lift is the screen's edge"
+    );
+    // Distinct identities: the two downs carry two different tracking ids.
+    let id_of = |frame: &[(u16, u16, i32)]| {
+        frame
+            .iter()
+            .find(|e| e.1 == ABS_MT_TRACKING_ID)
+            .map(|e| e.2)
+            .expect("a down frame carries its id")
+    };
+    assert_ne!(id_of(&both_then_a_first[0]), id_of(&both_then_a_first[1]));
+}
+
+#[test]
+fn seven_held_keys_stay_seven_fingers_in_any_lift_order() {
+    // night-cafe-1, the owner's exact shape: a, w, d, s (movement)
+    // and i, o, k (attack and skills) held together - seven keys,
+    // seven slots, lifted in a shuffled order. Every frame names one
+    // slot; the button rises once and falls once; a finger's lift
+    // never carries another slot's number.
+    let slots = [0usize, 1, 2, 3, 8, 9, 10];
+    let mut steps: Vec<(usize, bool)> = slots.iter().map(|&s| (s, true)).collect();
+    let lift_order = [3usize, 9, 0, 10, 1, 8, 2];
+    steps.extend(lift_order.iter().map(|&s| (s, false)));
+    let frames = drain(&steps);
+    assert_eq!(
+        frames.len(),
+        14,
+        "seven downs and seven lifts, one frame each"
+    );
+    let buttons: Vec<i32> = frames
+        .iter()
+        .flatten()
+        .filter(|e| e.1 == BTN_TOUCH)
+        .map(|e| e.2)
+        .collect();
+    assert_eq!(
+        buttons,
+        vec![1, 0],
+        "the button rides the screen's edges alone"
+    );
+    for (frame, &(slot, down)) in frames.iter().zip(steps.iter()) {
+        let slot_events: Vec<i32> = frame
+            .iter()
+            .filter(|e| e.1 == ABS_MT_SLOT)
+            .map(|e| e.2)
+            .collect();
+        assert_eq!(
+            slot_events,
+            vec![slot as i32],
+            "a frame names its own slot alone"
+        );
+        let ids: Vec<i32> = frame
+            .iter()
+            .filter(|e| e.1 == ABS_MT_TRACKING_ID)
+            .map(|e| e.2)
+            .collect();
+        assert_eq!(ids.len(), 1, "one identity per frame");
+        if down {
+            assert!(ids[0] > 0, "a down carries a fresh positive id");
+        } else {
+            assert_eq!(ids[0], -1, "a lift carries the inactive marker");
+        }
+    }
+    let ids: std::collections::BTreeSet<i32> = frames[..7]
+        .iter()
+        .map(|f| {
+            f.iter()
+                .find(|e| e.1 == ABS_MT_TRACKING_ID)
+                .map(|e| e.2)
+                .unwrap()
+        })
+        .collect();
+    assert_eq!(ids.len(), 7, "seven fingers, seven distinct identities");
+}

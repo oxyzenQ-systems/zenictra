@@ -1092,7 +1092,14 @@ MULTITOUCH law holds byte for byte ('a' down + 'w' down are two
 SIMULTANEOUS touches on their own slots with exactly one BTN_TOUCH
 1; 'a' up lifts its own slot alone, the button staying 1 until the
 last touch lifts — the phone shape, the retired one-button law's
-replacement); the AIM-JUMP RETIREMENT is pinned on the wire itself
+replacement); the same law rides the pure lane over any interleaving
+(night-cafe-1: the seven-key shape - the movement four and the
+skill three held together and lifted in a shuffled order - is
+fourteen frames, each naming one slot, the button rising once and
+falling once; where a game can still collide - the keyboard's
+rollover, a one-pointer joystick, the platform's reader - is named
+in [docs/audit-night-cafe-1.md](docs/audit-night-cafe-1.md)); the
+AIM-JUMP RETIREMENT is pinned on the wire itself
 ('a', 'w', 'q' keydowns while the pointer's evdev node records
 ZERO events — the old lane's teleport-walk that the game read as a
 swipe is gone by construction), and an arrow bubble holds its real

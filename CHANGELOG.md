@@ -2894,6 +2894,27 @@ pins' first-draft expectations were the author's own arithmetic slips
 (169 x 0.3 is 50, not 51; the purple-vs-steel tell is the green
 channel, not the red) - caught by the pins themselves, fixed.
 
+Move 4, the multitouch audit (the owner's ask: audit first whether
+the MOBA collision on Waydroid is zenictra's or the platform's, and
+document the limits honestly). Read end to end, zenictra's wire is
+independent by construction: every touch bubble owns one slot, a
+keydown writes one complete MT-B frame on that slot, the keyup one
+lift frame, the button edges decided by a mask of active slots -
+nothing in the path reads another slot's state. The live click
+battery already pins a + w as two simultaneous touches; this move
+adds the owner's exact seven-key shape over any interleaving (the
+movement four and the skill three held together, lifted in a
+shuffled order: fourteen frames, each naming ONE slot, the button
+rising once and falling once, seven distinct ids) and the two-key
+shape in both lift orders. The collision is therefore not born on
+this wire; the audit record names where it can live - the host
+keyboard's rollover (a key it never sends never lights a bubble),
+the game's own one-pointer joystick law (two bubbles over one pad
+are never two directions, on a phone either), Waydroid's Android
+InputReader ceiling (not measured here - no Android seat in the
+sandbox, and nothing claims it was) - and a one-minute check for
+the owner. Record: docs/audit-night-cafe-1.md.
+
 Move 1, the shipped example (the owner's report: the example file
 had drifted from the latest file's shape): the full settings row
 set the product writes now sits in the example as the product
