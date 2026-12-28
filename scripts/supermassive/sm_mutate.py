@@ -861,6 +861,11 @@ def _run_probe_battery(device: ProbeDevice, maps: dict) -> tuple[bool, str]:
     why = _control_set(maps[_ROLE_CONTROL], 0, 1)
     if why:
         return False, f"the gate re-arm refused: {why}"
+    # The dropped lane: a REAL overflow against the 170-record
+    # ring — 100 press/release pairs, 200 records of demand.
+    for _ in range(_OVERFLOW_TAPS):
+        device.event(_EV_KEY, _PROBE_KEY_Q, 1)
+        device.event(_EV_KEY, _PROBE_KEY_Q, 0)
     t2_us = time.monotonic_ns() // 1000
     records, why = _ring_records(maps[_ROLE_EVENTS])
     if why:
