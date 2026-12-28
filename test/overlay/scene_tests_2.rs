@@ -486,3 +486,87 @@ fn the_window_paints_its_panel_labels_and_cells() {
         );
     }
 }
+
+#[test]
+fn the_window_content_starts_left_and_flows_left_to_right() {
+    // night-cafe-3, the owner's ask ("pastikan semua content yang
+    // ada di set-master control itu start dari left to right,
+    // bukan center bukan right to left"): the placement law, pinned
+    // so it can never drift. The panel may stand at the canvas's
+    // CENTER (the phone-screen law — the owner's own engrave), but
+    // the CONTENT always starts at the panel's LEFT content edge
+    // and flows LEFT TO RIGHT: every label, title and rule anchors
+    // at the left pad, every row's first cell anchors there, the
+    // cells inside a row run in ascending x (never right-to-left),
+    // and a wrapped row returns to the left pad for its next line.
+    let (w, h) = (1920, 1200);
+    let view = window_view();
+    let (panel, _grip, cells, labels) = window_surface_centered(&view, w, h);
+    let left = panel.0 + SHEET_PAD;
+    // The labels: every label, title and rule rides the left edge.
+    for label in &labels {
+        assert_eq!(
+            label.rect.0, left,
+            "the label '{}' starts at the left pad, never centered",
+            label.word
+        );
+    }
+    // The cells: group into rows by their y, then pin each row's
+    // own law — the first cell at the left pad, the run ascending.
+    let mut rows: std::collections::BTreeMap<i32, Vec<&crate::overlay::scene::SheetCell>> =
+        std::collections::BTreeMap::new();
+    for cell in &cells {
+        rows.entry(cell.rect.1).or_default().push(cell);
+    }
+    assert!(
+        rows.len() > 1,
+        "the fixture's estate carries more than one row"
+    );
+    for (y, row) in &rows {
+        let mut sorted = row.clone();
+        sorted.sort_by_key(|c| c.rect.0);
+        assert_eq!(
+            sorted[0].rect.0, left,
+            "the row at y={y} starts at the left pad (its first cell '{}')",
+            sorted[0].word
+        );
+        let xs: Vec<i32> = sorted.iter().map(|c| c.rect.0).collect();
+        let mut ascending = xs.clone();
+        ascending.dedup();
+        assert_eq!(
+            xs, ascending,
+            "the row at y={y} flows left to right, never right to left"
+        );
+    }
+    // The wrap law: a row whose cells exceed the content width
+    // returns to the LEFT pad for its continuation — the style row
+    // (seven cells) is the fixture's own wrapper. The cells are
+    // picked by their ACTION (the identity), never their words
+    // (the estate's other lanes carry colliding words).
+    let style_cells: Vec<(i32, i32)> = cells
+        .iter()
+        .filter(|c| matches!(c.action, SheetAction::SetStyle(_)))
+        .map(|c| (c.rect.1, c.rect.0))
+        .collect();
+    assert_eq!(
+        style_cells.len(),
+        crate::settings::AdcStyle::ALL.len(),
+        "the style row's seven cells stand"
+    );
+    let ys: std::collections::BTreeSet<i32> = style_cells.iter().map(|c| c.0).collect();
+    if ys.len() > 1 {
+        // The row wrapped: every wrapped line starts at the left pad.
+        for y in &ys {
+            let min_x = style_cells
+                .iter()
+                .filter(|c| c.0 == *y)
+                .map(|c| c.1)
+                .min()
+                .expect("the wrapped line's own leftmost cell");
+            assert_eq!(
+                min_x, left,
+                "the style row's wrapped line at y={y} returns to the left pad"
+            );
+        }
+    }
+}
