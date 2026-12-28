@@ -37,6 +37,37 @@ interpreter's path between the two writes — and that last part
 is constant across states (userspace never feels the tap), so
 the A/B difference kills it by construction.
 
+## The closure, and the floor it rides (night-frontier-Z14, move 2)
+
+The tax is not merely pinned — it is EXPLAINED. The witness
+battery arms the kernel's own run-time accounting for the whole
+ABBA window, and the walk's last attach loads a FRESH program
+whose whole-life run_cnt and run_time_ns are exactly the last
+phase's dispatches. The floor: 2 dispatches per press pair (the
+KEY write and the SYN write, both through input_event) at the
+kernel's own measured average. The closure rows judge the level
+contrast against that floor, derived from the same window:
+
+- a tax BELOW its own floor past a labeled 5 us slack is the
+  contradiction that catches a broken estimator or an accounting
+  that never saw the window — red;
+- a tax ABOVE the floor past a labeled 40 us band names a cost
+  nobody accounted for — red (the band absorbs the fentry
+  trampoline's own dispatch cost, the unmeasured residue of a
+  run-time clock that brackets the program body alone, plus the
+  loaded-day marginal cost the Z11 first-swing record taught);
+- a NEGATIVE tax keeps its lane: published as the noise-floor
+  finding, never red (the Z9 discipline, kept whole);
+- the accounting-window cross-check refuses to judge any window
+  whose run_cnt is not the probe's own dispatch count (one
+  iteration is 4 — the defensive release's pair plus the press's
+  pair; only the press's 2 ride inside the w_r bracket).
+
+The closure lives in its own module (scripts/supermassive/
+sm_closure.py, one concern one file), its judges pure and
+dry-run-pinned (scripts/dev/dryrun-witness.py's closure lane).
+The readings publish on every push with the battery's own rows.
+
 ## The design
 
 - **ABBA**: attached at phases 1 and 4, detached at 2 and 3.

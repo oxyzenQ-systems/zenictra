@@ -70,6 +70,45 @@ strace window) + the local dry-run's controls
 write lane, the phantom node, and the torn batch all caught RED
 by the real judges).
 
+### night-frontier-Z14, move 2 (2026-12-28) — the cross-battery closure: the witness tax explained by the tap's own execution
+
+Z9 measured the tap's presence (the ABBA level contrast over the
+host's own input path); Z1 measured the tap's execution (the
+kernel's own bpf_stats clock). Two instruments over the same
+physics, never once compared on the same window — the tax was
+pinned, but not EXPLAINED. The closure rows ride the witness
+battery's own ABBA window with the kernel's accounting armed: the
+walk's last attach loads a FRESH program whose whole-life run_cnt
+and run_time_ns are exactly the last phase's dispatches, so the
+expected tax — 2 dispatches per press pair at the kernel's own
+measured average — derives from the same window the level
+contrast measured. The law, with its scopes stated: the tap's own
+measured execution is a FLOOR of the tax (the host's path pays it
+inside the pair-spanning interval by construction — a tax below
+its own floor past a labeled 5 us slack is the contradiction that
+catches a broken estimator or an accounting that never saw the
+window, red), and the residue above the floor rides inside a
+labeled 40 us band (the fentry trampoline's own dispatch cost —
+the unmeasured residue of a run-time clock that brackets the
+program body alone — plus the loaded-day marginal cost the Z11
+first-swing record taught). The negative tax keeps its Z9 lane:
+published as the noise-floor finding, never red. The
+accounting-window cross-check pins that the kernel's own run_cnt
+covers the probe's dispatches (one iteration is 4 — the defensive
+release's pair plus the press's pair; only the press's 2 ride
+inside the w_r bracket) before any comparison rides it. The
+closure lives in its own module by the pacing.rs discipline (one
+concern one file): sm_closure.py, the witness battery's window
+arming the clock and handing the level contrast over.
+
+Instruments: the closure rows (sm_closure.py's `closure_rows`,
+riding the witness battery in the supermassive full lane, the
+kernel's accounting armed and restored by the leave-no-residue
+law) + the accounting-window cross-check + the local dry-run's
+controls (dryrun-witness.py — the agreeing instruments green, the
+below-floor and above-band disagreements caught RED, the negative
+lane admitted, the foreign run_cnt refused).
+
 ### night-frontier-Z12 (2026-12-28) — the tornado drill: the zero-drop law's dirty half, drilled live
 
 The zero-drop law has two halves: the burst half (arithmetic,

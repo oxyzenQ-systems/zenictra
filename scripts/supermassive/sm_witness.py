@@ -140,9 +140,12 @@ if _PROOF_DIR not in sys.path:
 
 from pr_inject import UinputKeyboard  # noqa: E402
 from sm_drift import _major_minor  # noqa: E402
+from sm_env import run  # noqa: E402
 from sm_latency import _UsReader, _find_node  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
+from sm_closure import closure_rows  # noqa: E402
 from sm_survival import _read_dropped  # noqa: E402
+from sm_tap import _BPF_STATS  # noqa: E402
 
 # The pressed row (the engine's own MASS row, q..t — the shared
 # contract every seat battery rides; this battery plants nothing
@@ -736,13 +739,65 @@ def battery(led: Ledger, binary: str, user: str, seat_env: list[str],
         "plane, untouched until this battery's own walk",
     )
     kb = _UsReader(kb_node)
+    # The kernel's own accounting, armed for the whole closure
+    # window (night-frontier-Z14, move 2): the walk's last attach
+    # loads a FRESH program whose whole-life run_cnt and run_time_ns
+    # are exactly the last phase's dispatches, and the closure rows
+    # read them before the battery leaves — the tax and the tap's
+    # own execution, one window, two instruments, compared. The
+    # restore rides FIRST in the finally (the leave-no-residue law,
+    # the sm_tap discipline).
+    stats_prior: str | None = None
+    try:
+        with open(_BPF_STATS, encoding="utf-8") as fh:
+            stats_prior = fh.read().strip()
+        with open(_BPF_STATS, "w", encoding="utf-8") as fh:
+            fh.write("1")
+    except OSError as exc:
+        stats_prior = None
+        led.fail_row(
+            "the tap's budget clock arms for the closure window",
+            f"{_BPF_STATS}: {exc} — the kernel's own accounting, "
+            "not the tap, is missing",
+        )
+    if stats_prior is not None:
+        led.pass_row(
+            "the tap's budget clock arms for the closure window",
+            "the kernel's own run-time accounting, armed for the "
+            "whole ABBA window and restored after it — the closure "
+            "rows read the same physics the tax rows measured",
+        )
     try:
         with Step(led, "the witness tax of the tap's presence"):
             phases = _walk(led, binary, user, injector, kb)
             if phases is None:
                 return
             _rows(led, phases)
+            # The cross-battery closure (night-frontier-Z14, move 2):
+            # the tax judged against the tap's own measured execution
+            # on the same window — the level contrast the crown row
+            # judged, handed to the closure with the walk's own
+            # last-phase facts (the fresh program's whole life).
+            if stats_prior is not None:
+                level, _far = _level_and_far(phases)
+                last_attached = [p for p in phases if p["attached"]][-1]
+                if level is not None:
+                    closure_rows(
+                        led, level,
+                        len(last_attached["rounds"]),
+                        _PRESSES_PER_ROUND,
+                    )
     finally:
+        if stats_prior is not None:
+            try:
+                with open(_BPF_STATS, "w", encoding="utf-8") as fh:
+                    fh.write(stats_prior)
+            except OSError as exc:
+                led.fail_row(
+                    "the tap's budget clock restores",
+                    f"{_BPF_STATS}: {exc} — the sysctl residue stands, "
+                    "named, not hidden",
+                )
         kb.close()
         after, why = _read_dropped()
         if after is None:

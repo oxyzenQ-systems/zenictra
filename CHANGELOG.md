@@ -2856,6 +2856,27 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z14, move 2 (2026-12-28) — the cross-battery closure: the witness tax explained by the tap's own execution
+
+Z9 measured the tap's presence (the ABBA level contrast); Z1
+measured the tap's execution (the kernel's own bpf_stats clock).
+Two instruments over the same physics, never once compared on the
+same window. The closure rows ride the witness battery's own
+window with the accounting armed: the walk's last attach loads a
+FRESH program whose whole-life run_cnt and run_time_ns are the
+last phase's dispatches, the expected tax derives from the same
+window (2 dispatches per press pair at the kernel's own measured
+average), the accounting-window cross-check pins that the
+accounting saw the probe's own dispatches, and the tax must ride
+above its own floor inside a labeled slack and below it inside a
+labeled band — a contradiction on either side red the push it
+lands, the negative lane kept whole (published, never red). The
+closure lives in its own module (sm_closure.py, one concern one
+file). Instruments: the closure rows + the cross-check +
+dryrun-witness.py's closure controls (the agreeing instruments
+green, the below-floor and above-band disagreements caught RED,
+the foreign run_cnt refused).
+
 ### night-frontier-Z14, move 1 (2026-12-28) — the syscall floor: the economy proven minimal, not merely counted
 
 The owner approved the deepening menu's certificate lane (the

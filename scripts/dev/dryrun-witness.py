@@ -26,6 +26,14 @@ prove it can, before it ever rides a seat.
     models are phase dicts of the walk's own shape.
   - the stability row's band: a synthetic swinging phase must
     trip it, a steady one must not.
+  - the cross-battery closure (night-frontier-Z14, move 2): the
+    expected tax from the kernel's own accounting (2 dispatches
+    per press pair at the measured average) judged against the
+    tax — agreement green inside the labeled bands, a tax below
+    its own floor caught RED, a tax far above it caught RED, the
+    negative lane admitted as the noise floor (published never
+    red), and the accounting window's cross-check refusing a
+    foreign run_cnt.
 """
 
 from __future__ import annotations
@@ -38,6 +46,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, "..", "supermassive"))
 sys.path.insert(0, os.path.join(_HERE, "..", "..", "scripts", "proof"))
 
+import sm_closure  # noqa: E402
 import sm_witness  # noqa: E402
 from sm_report import Ledger  # noqa: E402
 
@@ -295,12 +304,87 @@ def constants_dry_run() -> None:
     )
 
 
+def closure_dry_run() -> None:
+    """The cross-battery closure's own controls (Z14, move 2): the
+    judges are pure, and every verdict lane is proven before the
+    rows ever ride a seat."""
+    # The expected-tax arithmetic: 1000 ns average per dispatch,
+    # 2 dispatches per press pair -> 2.0 us.
+    expected, why = sm_closure.closure_expected(360_000, 360)
+    check(
+        "the expected tax derives from the kernel's own accounting",
+        expected is not None and abs(expected - 2.0) < 1e-9,
+        f"expected={expected} why={why!r}",
+    )
+    expected, why = sm_closure.closure_expected(0, 0)
+    check(
+        "an empty accounting window refuses judgment",
+        expected is None and "run_cnt is 0" in why,
+        why,
+    )
+
+    # The verdict lanes.
+    kind, detail = sm_closure.closure_verdict(2, 2.0)
+    check(
+        "the agreeing instruments ride green",
+        kind == "green" and "agreeing" in detail,
+        detail,
+    )
+    kind, detail = sm_closure.closure_verdict(-3, 1.0)
+    check(
+        "the negative tax rides the noise-floor lane, never red",
+        kind == "noise-floor" and "NEGATIVE" in detail,
+        detail,
+    )
+    kind, detail = sm_closure.closure_verdict(2, 12.0)
+    check(
+        "a tax below its own floor is caught RED",
+        kind == "red" and "BELOW the floor" in detail,
+        detail,
+    )
+    kind, detail = sm_closure.closure_verdict(60, 2.0)
+    check(
+        "a tax far above its floor is caught RED",
+        kind == "red" and "ABOVE the floor" in detail,
+        detail,
+    )
+    # The lower slack's own honesty: a tax inside the labeled slack
+    # of the floor is agreement at the instrument's resolution.
+    kind, _detail = sm_closure.closure_verdict(0, 3.0)
+    check(
+        "a tax inside the labeled slack rides green",
+        kind == "green",
+        "0 us against a 3.0 us floor sits inside the 5 us slack",
+    )
+
+    # The accounting-window cross-check.
+    ok, detail = sm_closure.dispatch_window_verdict(360, 360)
+    check(
+        "the accounting window pins the probe window",
+        ok and "IS the probe window" in detail,
+        detail,
+    )
+    ok, detail = sm_closure.dispatch_window_verdict(360, 100)
+    check(
+        "a foreign run_cnt is caught RED",
+        not ok and "NOT the probe window" in detail,
+        detail,
+    )
+    ok, detail = sm_closure.dispatch_window_verdict(360, 600)
+    check(
+        "a run_cnt past the stray allowance is caught RED",
+        not ok and "NOT the probe window" in detail,
+        detail,
+    )
+
+
 def main() -> int:
     abba_algebra_dry_run()
     crown_gate_dry_run()
     judge_model_dry_run()
     stability_band_dry_run()
     constants_dry_run()
+    closure_dry_run()
     if FAILURES:
         print(f"DRY-RUN: FAIL ({FAILURES} control(s) did not behave)")
         return 1
