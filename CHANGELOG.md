@@ -2874,6 +2874,26 @@ reaches the compositor only on a change of shape, and a fresh Enter
 re-requests whatever the pointer landed on. One concern one file:
 src/overlay/scene/cursor.rs. Instruments: the pure-law pin.
 
+Move 3, the ambient window light (the owner's ask: the window's
+gradient follows the picked theme or custom color, realtime, no
+overhead): the backdrop's ink was one hardcoded purple (the brand
+color's deep twin). It is now the LIVE color at the backdrop's own
+30% luminance (`ambient_ink`, pure - the law the shipped twin already
+carried, #a855f7 to #32194a, now applied to a theme's start or a
+custom color alike; the default pair reproduces the shipped ink
+byte-for-byte). The oklab ramp is rebuilt once per color the owner
+picks and cached per ink (bounded to the eleven themes plus a custom
+color, the oldest evicted); a frame pays one short search and one
+reference count, never a rebuild. The window's body, header and
+footer keep the pure black the owner's law carved. Instruments: the
+eleven existing backdrop byte-pins (unchanged - the default ink is
+the same bytes) + two new pins (the ink law over every theme, eleven
+distinct lights; the stage lit differently under two inks, the cache
+answering the same ramp for a color it has seen). Two of the new
+pins' first-draft expectations were the author's own arithmetic slips
+(169 x 0.3 is 50, not 51; the purple-vs-steel tell is the green
+channel, not the red) - caught by the pins themselves, fixed.
+
 Move 1, the shipped example (the owner's report: the example file
 had drifted from the latest file's shape): the full settings row
 set the product writes now sits in the example as the product

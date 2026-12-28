@@ -26,9 +26,12 @@ use super::*;
 //   vault. Both candidates stay inside the viewport band, so the
 //   header, the footer and the gap bands keep their pure black.
 //
-// Both laws: the light's identity is the brand purple at 30%
-// luminance (the machinery's ink reads above it — light behind
-// smoke, never a paint job over the machinery), the weight rides
+// Both laws: the light's identity is the LIVE COLOR at 30% luminance
+// (night-cafe-1, the owner's ask: the light follows the picked
+// theme or custom color — the brand purple for the default pair, so
+// a fresh install paints byte-for-byte what it always did; the
+// machinery's ink reads above it — light behind smoke, never a paint
+// job over the machinery), the weight rides
 // one 4x4 ordered dither, and the paint stays inside the VIEWPORT's
 // own band (the scroll law's stage) at the panel's alpha, yielding
 // to every CELL's rect — the plates' pins were cut over the black
@@ -49,6 +52,21 @@ const BACKDROP_INK: Rgb = Rgb {
     g: 0x19,
     b: 0x4A,
 };
+
+/// The AMBIENT ink, pure (night-cafe-1, the owner's ask: the window's
+/// light follows the picked color, never a hardcoded purple): the live
+/// color at the backdrop's own 30% luminance - the law the shipped
+/// twin already carried (#A855F7 -> #32194A, byte-for-byte), now
+/// applied to a theme's start or a custom color alike. A black color
+/// is no light; a white one a grey breath; the hue is the owner's.
+#[must_use]
+pub(crate) fn ambient_ink(color: Rgb) -> Rgb {
+    Rgb {
+        r: (f64::from(color.r) * 0.30) as u8,
+        g: (f64::from(color.g) * 0.30) as u8,
+        b: (f64::from(color.b) * 0.30) as u8,
+    }
+}
 
 // ── The oklab light engine (night-caffeine-3, the cosmostrix
 // craft) ─────────────────────────────────────────────────────────
@@ -90,10 +108,10 @@ fn linear_to_srgb(c: f64) -> f64 {
 }
 
 /// The ink's oklab triple (L in 0..=1, a and b signed). Pure.
-fn ink_oklab() -> (f64, f64, f64) {
-    let lr = srgb_to_linear(f64::from(BACKDROP_INK.r) / 255.0);
-    let lg = srgb_to_linear(f64::from(BACKDROP_INK.g) / 255.0);
-    let lb = srgb_to_linear(f64::from(BACKDROP_INK.b) / 255.0);
+fn ink_oklab(ink: Rgb) -> (f64, f64, f64) {
+    let lr = srgb_to_linear(f64::from(ink.r) / 255.0);
+    let lg = srgb_to_linear(f64::from(ink.g) / 255.0);
+    let lb = srgb_to_linear(f64::from(ink.b) / 255.0);
     let l = 0.412_221_470_8 * lr + 0.536_332_536_3 * lg + 0.051_445_992_9 * lb;
     let m = 0.211_903_498_2 * lr + 0.680_699_545_1 * lg + 0.107_396_956_6 * lb;
     let s = 0.088_302_461_9 * lr + 0.281_718_837_6 * lg + 0.629_978_700_5 * lb;
@@ -111,7 +129,14 @@ fn ink_oklab() -> (f64, f64, f64) {
 /// linear fade). Pure, pinned by the LUT tests.
 #[must_use]
 pub(crate) fn oklab_ink_at(w: f64) -> Rgb {
-    let (l, a, b) = ink_oklab();
+    oklab_ink_at_ink(w, BACKDROP_INK)
+}
+
+/// [`oklab_ink_at`] over any ink (night-cafe-1: the ambient light's
+/// own color). Pure.
+#[must_use]
+pub(crate) fn oklab_ink_at_ink(w: f64, ink: Rgb) -> Rgb {
+    let (l, a, b) = ink_oklab(ink);
     let (l_, a_, b_) = (l * w, a * w, b * w);
     // The oklab -> LMS' cubes: the inverse transform's own
     // constants.
@@ -160,16 +185,54 @@ const BACKDROP_LUT_LEN: usize = 256;
 /// only guards against the test fleet's parallel harness.
 static BACKDROP_LUT: std::sync::OnceLock<[Rgb; BACKDROP_LUT_LEN]> = std::sync::OnceLock::new();
 
+// night-cafe-1, the AMBIENT light: the ink is no longer one purple -
+// it is the live color (a theme's start or a custom color) at the
+// backdrop's own 30% luminance, and the LUT follows it. The ramp is
+// rebuilt ONCE per color the owner picks and cached per ink (the
+// thread's own: the scene is single-threaded by contract), bounded to
+// the eleven themes plus a custom color, the oldest entry evicted -
+// a frame pays one short search and one reference count, never a
+// rebuild, so the realtime color click costs nothing per frame.
+thread_local! {
+    static BACKDROP_LUTS: std::cell::RefCell<Vec<(Rgb, std::rc::Rc<[Rgb; BACKDROP_LUT_LEN]>)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+/// The per-color LUT cache's bound: the eleven themes plus the
+/// custom color, the oldest evicted past it.
+const BACKDROP_LUT_CACHE: usize = 12;
+
 /// The LUT's read: the ramp sampled at 256 weights, entry 0 the
 /// pure black, the last entry the ink itself. Pure — pinned by the
 /// LUT tests.
 fn backdrop_lut() -> &'static [Rgb; BACKDROP_LUT_LEN] {
-    BACKDROP_LUT.get_or_init(|| {
-        let mut lut = [Rgb { r: 0, g: 0, b: 0 }; BACKDROP_LUT_LEN];
-        for (index, entry) in lut.iter_mut().enumerate() {
-            *entry = oklab_ink_at(f64::from(index as u32) / 255.0);
+    BACKDROP_LUT.get_or_init(|| build_backdrop_lut(BACKDROP_INK))
+}
+
+/// The ramp over one ink, sampled at 256 weights - entry 0 the pure
+/// black, the last entry the ink itself. Pure.
+fn build_backdrop_lut(ink: Rgb) -> [Rgb; BACKDROP_LUT_LEN] {
+    let mut lut = [Rgb { r: 0, g: 0, b: 0 }; BACKDROP_LUT_LEN];
+    for (index, entry) in lut.iter_mut().enumerate() {
+        *entry = oklab_ink_at_ink(f64::from(index as u32) / 255.0, ink);
+    }
+    lut
+}
+
+/// The LUT for any ink (night-cafe-1): the cached ramp when the
+/// color was seen before, a fresh build otherwise. The default ink
+/// rides the process-wide OnceLock above (the pins read it).
+fn backdrop_lut_for(ink: Rgb) -> std::rc::Rc<[Rgb; BACKDROP_LUT_LEN]> {
+    BACKDROP_LUTS.with(|cache| {
+        let mut cache = cache.borrow_mut();
+        if let Some((_, lut)) = cache.iter().find(|(cached, _)| *cached == ink) {
+            return std::rc::Rc::clone(lut);
         }
-        lut
+        let fresh: std::rc::Rc<[Rgb; BACKDROP_LUT_LEN]> = std::rc::Rc::new(build_backdrop_lut(ink));
+        if cache.len() >= BACKDROP_LUT_CACHE {
+            cache.remove(0);
+        }
+        cache.push((ink, std::rc::Rc::clone(&fresh)));
+        fresh
     })
 }
 
@@ -178,21 +241,25 @@ fn backdrop_lut() -> &'static [Rgb; BACKDROP_LUT_LEN] {
 /// 8-bit quantization the dither breaks.
 #[must_use]
 pub(crate) fn gamma_ink_at(w: f64) -> Rgb {
+    gamma_ink_at_ink(w, BACKDROP_INK)
+}
+
+/// [`gamma_ink_at`] over any ink. Pure.
+fn gamma_ink_at_ink(w: f64, ink: Rgb) -> Rgb {
     Rgb {
-        r: (f64::from(BACKDROP_INK.r) * w) as u8,
-        g: (f64::from(BACKDROP_INK.g) * w) as u8,
-        b: (f64::from(BACKDROP_INK.b) * w) as u8,
+        r: (f64::from(ink.r) * w) as u8,
+        g: (f64::from(ink.g) * w) as u8,
+        b: (f64::from(ink.b) * w) as u8,
     }
 }
 
 /// One weight's color, either engine — the painter's single
 /// resolution point.
 #[must_use]
-fn ink_at(weight: f64, engine: BackdropColor) -> Rgb {
+fn ink_at(weight: f64, engine: BackdropColor, ink: Rgb, lut: &[Rgb; BACKDROP_LUT_LEN]) -> Rgb {
     match engine {
-        BackdropColor::GammaRamp => gamma_ink_at(weight),
+        BackdropColor::GammaRamp => gamma_ink_at_ink(weight, ink),
         BackdropColor::OklabPerceptual => {
-            let lut = backdrop_lut();
             let index = (weight.clamp(0.0, 1.0) * 255.0).round() as usize;
             lut[index.min(BACKDROP_LUT_LEN - 1)]
         }
@@ -267,6 +334,9 @@ fn bayer_dither(x: i32, y: i32) -> f64 {
 /// (the aurora's weight, the nebula's dy) hoists out of the pixel
 /// loop. Byte-identical by the pins; ~2.2-2.8x faster on the real
 /// panel's geometry (the A/B pair's measured numbers).
+// The painter's own allowance: the ink rides beside the variant
+// (the paint twin below carries the same one).
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn paint_window_backdrop(
     pixels: &mut [u32],
     width: i32,
@@ -274,6 +344,7 @@ pub(crate) fn paint_window_backdrop(
     stage: (i32, i32, i32, i32),
     exclusions: &[(i32, i32, i32, i32)],
     variant: WindowBackdrop,
+    ink: Rgb,
     alpha: f64,
 ) {
     paint_window_backdrop_with(
@@ -284,6 +355,7 @@ pub(crate) fn paint_window_backdrop(
         exclusions,
         variant,
         BACKDROP_COLOR,
+        ink,
         alpha,
     )
 }
@@ -302,8 +374,13 @@ pub(crate) fn paint_window_backdrop_with(
     exclusions: &[(i32, i32, i32, i32)],
     variant: WindowBackdrop,
     engine: BackdropColor,
+    ink: Rgb,
     alpha: f64,
 ) {
+    // The ambient light's own ramp (night-cafe-1): resolved ONCE per
+    // paint - the cached LUT for this ink - and the pixel lane reads it.
+    let lut = backdrop_lut_for(ink);
+    let lut: &[Rgb; BACKDROP_LUT_LEN] = &lut;
     let (sx, sy, sw, sh) = stage;
     let sx2 = sx + sw;
     let sy2 = sy + sh;
@@ -374,6 +451,8 @@ pub(crate) fn paint_window_backdrop_with(
                 variant,
                 glow_radius,
                 engine,
+                ink,
+                lut,
                 alpha,
             );
             cursor = cursor.max(x1);
@@ -391,6 +470,8 @@ pub(crate) fn paint_window_backdrop_with(
             variant,
             glow_radius,
             engine,
+            ink,
+            lut,
             alpha,
         );
     }
@@ -415,17 +496,14 @@ fn paint_lit_span(
     variant: WindowBackdrop,
     glow_radius: f64,
     engine: BackdropColor,
+    ink: Rgb,
+    lut: &[Rgb; BACKDROP_LUT_LEN],
     alpha: f64,
 ) {
     if to <= from {
         return;
     }
     let base = (py * width) as usize;
-    // The oklab engine's LUT reads once per span (the weight's own
-    // resolution point — one lookup per pixel after).
-    if matches!(engine, BackdropColor::OklabPerceptual) {
-        let _ = backdrop_lut();
-    }
     for px in from..to {
         let weight = match variant {
             WindowBackdrop::AuroraVault => (row_weight + bayer_dither(px, py)).clamp(0.0, 1.0),
@@ -434,7 +512,7 @@ fn paint_lit_span(
                 (nebula_weight(dx, dy, glow_radius) + bayer_dither(px, py)).clamp(0.0, 1.0)
             }
         };
-        let color = ink_at(weight, engine);
+        let color = ink_at(weight, engine, ink, lut);
         let index = base + px as usize;
         if index < pixels.len() {
             pixels[index] = premultiplied(color, alpha);

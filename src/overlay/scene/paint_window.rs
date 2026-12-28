@@ -127,6 +127,8 @@ pub(super) fn paint_window(
         ),
         &exclusions,
         WINDOW_BACKDROP,
+        // night-cafe-1: the light's ink is the live color's own twin.
+        ambient_ink(style.gradient_start),
         style.opacity,
     );
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
@@ -456,4 +458,4 @@ pub(super) fn paint_window(
     }
 }
 
-use super::window_backdrop::{WINDOW_BACKDROP, paint_window_backdrop};
+use super::window_backdrop::{WINDOW_BACKDROP, ambient_ink, paint_window_backdrop};

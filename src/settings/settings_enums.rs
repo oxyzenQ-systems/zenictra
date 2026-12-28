@@ -283,7 +283,10 @@ impl AdcStyle {
 /// floating window's own panel stays PURE BLACK whatever the theme
 /// (the owner's law: "background floating window keep netral
 /// blur/solid gradient pure black, to avoid conflict colors") — a
-/// theme colors the bubbles, never the window behind them.
+/// theme colors the bubbles, and since night-cafe-1 it tints the
+/// window's AMBIENT light too (the backdrop's ink is the live color
+/// at 30% luminance); the window's body, header and footer stay the
+/// pure black the law carved, so the ink never conflicts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum AdcTheme {
     /// The owner's own idea: the spaceship cockpit — deck steel

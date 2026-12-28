@@ -44,7 +44,27 @@ pass rides its own entries below.
    pointer landed on (a Leave may have reset the compositor's own
    cursor). One concern one file: `src/overlay/scene/cursor.rs`.
    Instrument: the pure-law pin (`test/overlay/scene_tests_9.rs`).
-2. **The shipped example refreshed** (the owner's report: the
+2. **The ambient window light** (the owner's ask: the window's
+   gradient follows the picked theme or custom color, realtime, no
+   overhead). The backdrop's ink — one hardcoded purple, the brand
+   color's deep twin — is now the LIVE color at the backdrop's own
+   30% luminance (`window_backdrop.rs` `ambient_ink`, pure: the law
+   the shipped twin already carried, now applied to a theme's start
+   or a custom color alike; the default pair reproduces the shipped
+   ink byte-for-byte, so a fresh install paints what it always
+   did). The oklab ramp is rebuilt once per color the owner picks and
+   cached per ink, bounded to the eleven themes plus a custom color;
+   a frame pays one short search and one reference count, never a
+   rebuild. The window's body, header and footer keep the pure black
+   the owner's earlier law carved, so the light never conflicts with
+   the ink. Instruments: the eleven existing backdrop byte-pins
+   (unchanged) + two pins (`test/overlay/backdrop_tests.rs`: the ink
+   law over every theme — eleven distinct lights; the stage lit
+   differently under two inks, the cache answering the same ramp for
+   a color it has seen). The pins caught their author twice on the
+   first draft (an arithmetic slip in an expected byte; the wrong
+   channel as the purple-vs-steel tell).
+3. **The shipped example refreshed** (the owner's report: the
    example had drifted from the latest file's shape). The full
    settings row set the product writes sits in the example as the
    product spells it — the `[zxq]` rows with every theme, style,

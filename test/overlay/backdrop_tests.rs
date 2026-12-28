@@ -68,7 +68,16 @@ fn the_aurora_keeps_the_header_black_and_pools_the_base() {
     let (w, h) = (240_i32, 320_i32);
     let panel = (20, 20, 200, 280);
     let mut px = vec![0xFF_00_00_00; (w * h) as usize];
-    paint_window_backdrop(&mut px, w, h, panel, &[], WindowBackdrop::AuroraVault, 1.0);
+    paint_window_backdrop(
+        &mut px,
+        w,
+        h,
+        panel,
+        &[],
+        WindowBackdrop::AuroraVault,
+        BACKDROP_INK,
+        1.0,
+    );
     let read = |x: i32, y: i32| px[(y * w + x) as usize];
     let header_y = panel.1 + 8;
     let mid_x = panel.0 + panel.2 / 2;
@@ -107,6 +116,7 @@ fn the_nebula_renders_the_vault_and_the_breath() {
         panel,
         &[],
         WindowBackdrop::NebulaVignette,
+        BACKDROP_INK,
         1.0,
     );
     let read = |x: i32, y: i32| px[(y * w + x) as usize];
@@ -130,6 +140,7 @@ fn the_nebula_renders_the_vault_and_the_breath() {
         &[],
         WindowBackdrop::NebulaVignette,
         BackdropColor::GammaRamp,
+        BACKDROP_INK,
         1.0,
     );
     let blue_of = |p: u32| (p >> 8) & 0xFF;
@@ -192,6 +203,7 @@ fn the_light_yields_to_the_machinerys_rects() {
         stage,
         &[cell_rect],
         WindowBackdrop::AuroraVault,
+        BACKDROP_INK,
         1.0,
     );
     let read = |x: i32, y: i32| px[(y * w + x) as usize];
@@ -298,7 +310,12 @@ fn the_lut_is_the_ramp() {
     for step in 0..=255usize {
         let w = step as f64 / 255.0;
         assert_eq!(
-            ink_at(w, BackdropColor::OklabPerceptual),
+            ink_at(
+                w,
+                BackdropColor::OklabPerceptual,
+                BACKDROP_INK,
+                backdrop_lut()
+            ),
             oklab_ink_at(w),
             "the engine's door answers the pure function at w {w}"
         );
@@ -410,5 +427,135 @@ fn the_light_flows_under_the_labels_and_yields_to_the_cells() {
         premultiplied(BLACK, 1.0),
         "the cell '{}' keeps its black-backed stage at the chamfer's cut corner",
         cell.word
+    );
+}
+
+#[test]
+fn the_ambient_ink_is_the_live_color_at_the_backdrops_luminance() {
+    // night-cafe-1, the owner's ask: the window's light follows the
+    // picked color, never a hardcoded purple. The law the shipped
+    // twin carried (#A855F7 -> #32194A, 30% luminance) applied to the
+    // live color: the brand purple reproduces the shipped ink
+    // byte-for-byte (a fresh install paints exactly what it always
+    // did), a theme's start becomes its own twin, a custom color its
+    // own - black is no light, white a grey breath.
+    let purple = Rgb::parse("#a855f7").expect("the brand purple parses");
+    assert_eq!(
+        ambient_ink(purple),
+        BACKDROP_INK,
+        "the default color is the shipped ink"
+    );
+    let steel = Rgb::parse("#8fa9c9").expect("the spaceship start parses");
+    assert_eq!(
+        ambient_ink(steel),
+        Rgb {
+            r: 0x2A,
+            g: 0x32,
+            b: 0x3C
+        },
+        "the theme's start at 30% is the theme's own twin"
+    );
+    assert_eq!(
+        ambient_ink(Rgb { r: 0, g: 0, b: 0 }),
+        Rgb { r: 0, g: 0, b: 0 },
+        "a black color is no light"
+    );
+    assert_eq!(
+        ambient_ink(Rgb {
+            r: 255,
+            g: 255,
+            b: 255
+        }),
+        Rgb {
+            r: 0x4C,
+            g: 0x4C,
+            b: 0x4C
+        },
+        "a white color is a grey breath"
+    );
+    // The wheel's independence: every theme's ink is its own - no two
+    // themes share a light.
+    let inks: std::collections::BTreeSet<[u8; 3]> = crate::settings::AdcTheme::ALL
+        .iter()
+        .map(|theme| {
+            let ink = ambient_ink(theme.pair().0);
+            [ink.r, ink.g, ink.b]
+        })
+        .collect();
+    assert_eq!(
+        inks.len(),
+        crate::settings::AdcTheme::ALL.len(),
+        "eleven themes, eleven lights"
+    );
+}
+
+#[test]
+fn the_backdrop_follows_the_ambient_ink_pixel_by_pixel() {
+    // night-cafe-1: the same stage painted under two inks lights the
+    // same pixels differently - the light's identity is the ink's -
+    // and the LUT cache hands back the SAME ramp for a color it has
+    // seen (a frame never rebuilds) and a different one for a new one.
+    let (w, h) = (200, 120);
+    let panel = (0, 0, w, h);
+    let mut under_purple = vec![0u32; (w * h) as usize];
+    let mut under_steel = vec![0u32; (w * h) as usize];
+    let steel = ambient_ink(Rgb::parse("#8fa9c9").expect("the spaceship start parses"));
+    paint_window_backdrop(
+        &mut under_purple,
+        w,
+        h,
+        panel,
+        &[],
+        WindowBackdrop::NebulaVignette,
+        BACKDROP_INK,
+        1.0,
+    );
+    paint_window_backdrop(
+        &mut under_steel,
+        w,
+        h,
+        panel,
+        &[],
+        WindowBackdrop::NebulaVignette,
+        steel,
+        1.0,
+    );
+    let lit = |buf: &[u32]| buf.iter().filter(|&&p| p != 0).count();
+    assert!(
+        lit(&under_purple) > 0,
+        "the stage lights under the default ink"
+    );
+    assert_eq!(
+        lit(&under_purple),
+        lit(&under_steel),
+        "the same stage lights the same cells"
+    );
+    assert_ne!(
+        under_purple, under_steel,
+        "the light's color is the ink's own"
+    );
+    let center = ((h / 2) * w + w / 2) as usize;
+    let green = |p: u32| (p >> 8) & 0xFF;
+    let blue = |p: u32| p & 0xFF;
+    // The green channel is the identity's tell: the purple's ink
+    // holds a third of its blue in green, the steel's five sixths.
+    assert!(
+        green(under_purple[center]) * 2 < blue(under_purple[center]),
+        "the purple's light holds its green low"
+    );
+    assert!(
+        green(under_steel[center]) * 5 > blue(under_steel[center]) * 3,
+        "the steel's light holds its green high - never a purple"
+    );
+    let first = backdrop_lut_for(steel);
+    let again = backdrop_lut_for(steel);
+    assert!(
+        std::rc::Rc::ptr_eq(&first, &again),
+        "a color the cache has seen answers the same ramp - no rebuild"
+    );
+    let other = backdrop_lut_for(ambient_ink(Rgb::parse("#ffb454").expect("amber parses")));
+    assert!(
+        !std::rc::Rc::ptr_eq(&first, &other),
+        "a new color is a new ramp"
     );
 }
