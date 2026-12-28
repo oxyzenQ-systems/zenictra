@@ -133,7 +133,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     // to select it, click confirm to save the setting. The guide
     // is a LABEL (plain ink, never a button).
     lines.push(Line::Label(
-        "# click a key row, then confirm to save".to_string(),
+        "// click a key row, then confirm to save".to_string(),
     ));
     // The selection's law (night-cybercryo-2): the row the edit
     // rides — the clicked key row writes it into the view (the
@@ -177,7 +177,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         &mut lines,
         view,
         KbdLane::Keys,
-        "# type the new key e.g \"a\" for bubble 1",
+        "// type the new key e.g \"a\" for bubble 1",
         &[
             ("confirm", SheetAction::KbdConfirm),
             ("del", SheetAction::KbdDel),
@@ -238,7 +238,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         &mut lines,
         view,
         KbdLane::Session,
-        "# type the session name e.g \"my pubg-v2\"",
+        "// type the session name e.g \"my pubg-v2\"",
         &[
             ("add-session", SheetAction::AddSession),
             ("save-session", SheetAction::SaveSession),
@@ -310,7 +310,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         &mut lines,
         view,
         KbdLane::Color,
-        "# type a color e.g \"#a855f7\" then save-colors",
+        "// type a color e.g \"#a855f7\", save-colors",
         &[
             ("add-colors", SheetAction::AddColors),
             ("save-colors", SheetAction::SaveColors),

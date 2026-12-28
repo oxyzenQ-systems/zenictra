@@ -149,7 +149,7 @@ fn keyboard_lanes_visual_preview() {
         refusal_word: Some("b is already use for key-2".to_string()),
         blink_on: true,
     });
-    views.push((keys, "# virtual keyboard"));
+    views.push((keys, "// virtual keyboard"));
     let mut session = window_view();
     session.kbd_form = Some(KbdFormView {
         lane: KbdLane::Session,

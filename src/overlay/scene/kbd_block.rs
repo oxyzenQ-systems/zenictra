@@ -78,7 +78,7 @@ pub(super) fn kbd_block(
     // domain grammar).
     let (cells, cap) = kbd_cells_and_cap(lane);
     // The guide (the owner's comment line, verbatim placement).
-    lines.push(Line::Label("# virtual keyboard".to_string()));
+    lines.push(Line::Label("// virtual keyboard".to_string()));
     lines.push(Line::Label(guide.to_string()));
     // The input field: the buffer the lane holds, the blink on a
     // standing refusal.
