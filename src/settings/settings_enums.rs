@@ -473,7 +473,12 @@ impl AdcTheme {
 /// budget is bought with spin (CPU) versus trusted to nanosleep.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum AdcEngine {
-    /// 200 µs spin — the shipped default, the law the battery pins.
+    /// The self-calibrating posture (night-frontier-Z14, move 4):
+    /// the NOMINAL law is 200 µs (the shipped default, the value
+    /// the batteries pin and a session that never calibrates
+    /// rides); the LIVE tail is the seat's own measured law —
+    /// the boot's worst raw-wake sample plus a 50 µs margin,
+    /// clamped into [50 µs, 600 µs] (src/inject/calibrate.rs).
     #[default]
     Adaptive,
     /// 600 µs spin — the tighter landing under load, the gamer's

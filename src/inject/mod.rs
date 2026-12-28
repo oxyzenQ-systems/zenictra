@@ -330,11 +330,23 @@ pub fn encode_event(event_type: u16, code: u16, value: i32) -> [u8; 24] {
 // stay here, the names re-exported unchanged at every call site.
 mod pacing;
 
+// The adaptive profile's self-calibration (night-frontier-Z14,
+// move 4): the boot's own jitter measurement and the calibrated
+// tail — one concern one file, the pacing split's own shape.
+mod calibrate;
+
 // The re-exports keep every crate::inject::<name> call site true
 // across both binary targets (night-cybercryo-3 split); the two
 // targets' uses differ, so the line carries the honest allow.
 #[allow(unused_imports)]
 pub use pacing::{AIM_SETTLE_MS, monotonic_ms, pause_ns, set_spin_tail_ns, spin_tail_ns};
+// The allow mirrors the pacing re-export's own: the two binary
+// targets' uses differ (the player's on verb adopts, the tests
+// pin), so the line carries the honest allow.
+#[allow(unused_imports)]
+pub use calibrate::{
+    adaptive_tail_ns, adopt, calibrated_tail_ns, measure, CAP_NS, FLOOR_NS, MARGIN_NS, SAMPLES,
+};
 #[cfg(test)]
 pub(crate) use pacing::{now_ns, spin_tail_guard};
 /// The virtual pointer: one uinput device, created at session start,

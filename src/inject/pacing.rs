@@ -26,6 +26,14 @@ pub const AIM_SETTLE_MS: u64 = 15;
 /// retunes realtime from the settings store, [`set_spin_tail_ns`]. The
 /// default stays the adaptive law's 200 µs — a binary that never
 /// loads settings pins exactly the law the click battery pins.
+///
+/// Since night-frontier-Z14 (move 4) the ADAPTIVE profile's live
+/// tail is the seat's own measured law: the boot measures the
+/// raw wake jitter once ([`crate::inject::calibrate`]) and adopts
+/// worst-plus-margin clamped into [50 µs, 600 µs] — the nominal
+/// 200 µs stays the law before any calibration, the law a
+/// mid-session switch rides when the boot ran another profile,
+/// and the law every fixed-tail pin still names.
 pub const SPIN_TAIL_NS: u64 = 200_000;
 
 /// The live spin tail (see [`SPIN_TAIL_NS`]): the player sets it

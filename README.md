@@ -1426,7 +1426,10 @@ death — releases everything held; the desktop never inherits a
 stuck button or a held finger. **The precise wait**: the touch
 lane's pauses are
 nanosecond clock_nanosleep (TIMER_ABSTIME, no drift accumulation)
-plus a 200 µs busy-spin tail, and the click battery pins the
+plus a busy-spin tail (nominal 200 µs; the adaptive profile's
+live tail is the seat's own measured law since night-frontier-Z14
+— the boot's worst-sample plus margin, clamped into
+[50 µs, 600 µs]), and the click battery pins the
 touch-down -> touch-lift gap within 2 ms of the schedule on the
 kernel's
 own evdev timestamps — the shape a human tap holds, at the

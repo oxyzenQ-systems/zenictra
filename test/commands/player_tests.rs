@@ -266,6 +266,11 @@ fn the_setting_ledger_names_every_change_old_to_new() {
     // the engine above all, with both spin tails — and nothing when
     // nothing moved.
     use crate::settings::{AdcEngine, AdcOpening, AdcStyle, Settings};
+    // The engine line's spin-tail words read the LIVE tail since
+    // night-frontier-Z14 (the adaptive side rides the boot
+    // calibration cache) — the whole window holds the test-wide
+    // guard, the same law every tail-value assertion carries.
+    let _guard = crate::inject::spin_tail_guard().lock().unwrap();
     let old = Settings::default();
     assert!(
         setting_changes(&old, &old).is_empty(),

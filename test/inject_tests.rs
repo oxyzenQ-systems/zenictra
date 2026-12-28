@@ -438,3 +438,137 @@ fn the_motion_frame_is_the_pure_both_axes_move() {
     // schedule pins: 15 ms, the one timed wait left.
     assert_eq!(AIM_SETTLE_MS, 15);
 }
+
+// The self-calibrating adaptive tail (night-frontier-Z14, move 4):
+// the pure law, the boot cache, and the measured guarantee — the
+// profile's name finally true, pinned where every push re-proves
+// it.
+
+#[test]
+fn the_calibration_law_is_bounded_and_covering() {
+    // The pure law, whole-space by arithmetic: the tail is the
+    // samples' own worst plus the labeled margin, clamped into
+    // the family's span [50 us, 600 us] — the boundary cells
+    // including u64::MAX's saturating path, the coverage law
+    // (the tail covers the worst whenever the clamp does not
+    // bite), and the monotonicity (a worse seat never buys a
+    // shorter tail).
+    use crate::inject::{CAP_NS, FLOOR_NS, calibrated_tail_ns};
+    const {
+        assert!(FLOOR_NS < CAP_NS);
+    }
+    // The empty window and the clock-tight seat: the floor.
+    assert_eq!(calibrated_tail_ns(&[]), FLOOR_NS);
+    assert_eq!(calibrated_tail_ns(&[0]), FLOOR_NS);
+    // The coverage law: worst + margin while inside the span.
+    assert_eq!(calibrated_tail_ns(&[100_000]), 150_000);
+    assert_eq!(
+        calibrated_tail_ns(&[63_000, 100, 7_200, 63_000]),
+        113_000,
+        "the law reads the window's own WORST, not its average"
+    );
+    // The cap: the low-latency profile's own ceiling.
+    assert_eq!(calibrated_tail_ns(&[550_000]), CAP_NS);
+    assert_eq!(calibrated_tail_ns(&[600_000]), CAP_NS);
+    // The saturating path: u64::MAX's margin cannot overflow into
+    // a small tail.
+    assert_eq!(calibrated_tail_ns(&[u64::MAX]), CAP_NS);
+    // Monotonicity: a worse seat never buys a shorter tail (the
+    // ascending pairs, to u64::MAX itself — the saturating path's
+    // own neighbor).
+    let cells = [0u64, 1, 49_999, 50_000, 123_456, 549_999, 550_000, u64::MAX];
+    for pair in cells.windows(2) {
+        assert!(
+            calibrated_tail_ns(&[pair[0]]) <= calibrated_tail_ns(&[pair[1]]),
+            "monotonicity broke between {} and {}",
+            pair[0],
+            pair[1],
+        );
+    }
+}
+
+#[test]
+fn the_adaptive_tail_cache_answers_the_boot() {
+    // The boot's cache: the nominal 200 us law before any
+    // calibration (the binary that never runs `on`'s adaptive
+    // boot pins exactly the law the fixed-tail batteries pin),
+    // the adopted number after, and the adopt lane landing the
+    // live atomic in the same call (the instant-switch law's own
+    // lane). The whole window holds the test-wide guard — the
+    // cache and the tail are one boot's state.
+    let _guard = crate::inject::spin_tail_guard().lock().unwrap();
+    let saved = spin_tail_ns();
+    assert_eq!(
+        crate::inject::adaptive_tail_ns(),
+        crate::inject::pacing::SPIN_TAIL_NS,
+        "before any calibration the nominal law answers"
+    );
+    crate::inject::adopt(151_000);
+    assert_eq!(crate::inject::adaptive_tail_ns(), 151_000);
+    assert_eq!(spin_tail_ns(), 151_000, "adopt lands the live atomic too");
+    // The reset: cache zero is "no calibration this boot" — the
+    // nominal law answers again, and the tail restores by hand
+    // (adopt(0) would clamp the live tail to the 1 us floor, the
+    // set lane's own law).
+    crate::inject::adopt(0);
+    assert_eq!(
+        crate::inject::adaptive_tail_ns(),
+        crate::inject::pacing::SPIN_TAIL_NS
+    );
+    set_spin_tail_ns(saved);
+}
+
+#[test]
+fn the_self_calibrated_tail_buys_its_precision_measured() {
+    // The measured half (night-cybergym-2's law, re-run under the
+    // seat's OWN tail): the boot's measurement runs (24 absolute
+    // waits, the bounded one-time cost), the tail lands inside
+    // the family's span and equals the pure law over the measured
+    // worst (the plumbing pinned), and the precision law holds —
+    // the median overshoot under the calibrated tail must beat
+    // the raw nanosleep wake's median, the same class law the
+    // fixed-tail table carries. The p99 and worst ride the print
+    // as readings (the calibrated tail is sized by a sample of
+    // the distribution's worst, not its bound — the labeled
+    // scope, stated).
+    const WAIT_NS: u64 = 2_000_000;
+    const RUNS: usize = 80;
+    let _guard = crate::inject::spin_tail_guard().lock().unwrap();
+    let saved = spin_tail_ns();
+    let (worst, tail) = crate::inject::measure();
+    assert!(
+        crate::inject::FLOOR_NS <= tail && tail <= crate::inject::CAP_NS,
+        "the calibrated tail {tail} ns rides outside the family's span"
+    );
+    assert_eq!(
+        tail,
+        (worst.saturating_add(crate::inject::MARGIN_NS))
+            .clamp(crate::inject::FLOOR_NS, crate::inject::CAP_NS),
+        "measure() answers exactly the pure law over its own worst"
+    );
+    let median_under = |tail_ns: u64| {
+        set_spin_tail_ns(tail_ns);
+        let mut overshoot: Vec<u64> = Vec::with_capacity(RUNS);
+        for _ in 0..RUNS {
+            let start = now_ns();
+            pause_ns(WAIT_NS);
+            overshoot.push(now_ns() - start - WAIT_NS);
+        }
+        overshoot.sort_unstable();
+        overshoot[RUNS / 2]
+    };
+    let calibrated_median = median_under(tail);
+    let raw_median = median_under(1_000);
+    println!(
+        "calibrated tail {tail} ns (worst sample {worst} ns): median \
+         overshoot {calibrated_median} ns against the raw wake's \
+         {raw_median} ns"
+    );
+    set_spin_tail_ns(saved);
+    assert!(
+        calibrated_median < raw_median,
+        "the self-calibrated tail did not beat the raw wake's median \
+         ({calibrated_median} ns vs {raw_median} ns) — the seat's own \
+         measured law is not buying precision"
+    );
+}

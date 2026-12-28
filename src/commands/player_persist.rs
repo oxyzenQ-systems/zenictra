@@ -33,8 +33,8 @@ pub(crate) fn setting_changes(
             "engine {} -> {} (spin tail {} us -> {} us)",
             old.engine.as_str(),
             new.engine.as_str(),
-            old.engine.spin_us(),
-            new.engine.spin_us()
+            live_tail_us(old.engine),
+            live_tail_us(new.engine)
         ));
     }
     if old.style != new.style {
@@ -101,9 +101,24 @@ pub(crate) fn setting_changes(
     out
 }
 
+/// The profile's LIVE tail, microseconds — the number the click
+/// actually lands (night-frontier-Z14, move 4): the adaptive
+/// profile rides its boot calibration (the nominal 200 us law
+/// when the boot ran another profile), the fixed profiles their
+/// own constants. One source for the retune and the verbose
+/// diff — the ledger's words can never drift from the landing.
+fn live_tail_us(engine: crate::settings::AdcEngine) -> u64 {
+    match engine {
+        crate::settings::AdcEngine::Adaptive => {
+            crate::inject::adaptive_tail_ns() / 1_000
+        }
+        _ => engine.spin_us(),
+    }
+}
+
 pub(super) fn persist_adc(session: &mut Session<'_>) {
     if let Some(changed) = session.scene.take_adc_change() {
-        crate::inject::set_spin_tail_ns(session.scene.adc_engine().spin_us() * 1_000);
+        crate::inject::set_spin_tail_ns(live_tail_us(session.scene.adc_engine()) * 1_000);
         // The honest ledger (night-cybergym-12): every changed field,
         // old to new — the verbose lane only, one line a change, the
         // terminal's own answer to the click the sheet just took.

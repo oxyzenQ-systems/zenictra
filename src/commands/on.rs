@@ -259,6 +259,28 @@ pub fn run(verbose: bool) -> i32 {
     // retunes realtime on every sheet change (the player's persist
     // lane).
     crate::inject::set_spin_tail_ns(settings.engine.spin_us() * 1_000);
+    // night-frontier-Z14, move 4: the ADAPTIVE profile calibrates
+    // at boot — the seat's own raw wake jitter (24 absolute waits
+    // of 2 ms, no spin, once) sets the tail: worst-plus-margin
+    // clamped into the family's own span [50 µs, 600 µs]. The
+    // guarantee travels to seats the fixed 200 µs never met, a
+    // quiet seat pays less CPU, and the other two profiles keep
+    // their fixed tails (their contract is a number). A
+    // mid-session switch to adaptive rides this boot's number.
+    let mut adc_calibration: Option<String> = None;
+    if settings.engine == crate::settings::AdcEngine::Adaptive {
+        let (worst, tail) = crate::inject::measure();
+        crate::inject::adopt(tail);
+        adc_calibration = Some(format!(
+            "engine adaptive self-calibrated — the seat's worst raw wake \
+             {worst} ns over {} samples, the tail adopted {} µs (the \
+             family's own span {}..{} µs)",
+            crate::inject::SAMPLES,
+            tail / 1_000,
+            crate::inject::FLOOR_NS / 1_000,
+            crate::inject::CAP_NS / 1_000,
+        ));
+    }
     let mut scene = match Scene::connect(&config, &settings) {
         Ok(scene) => scene,
         Err(e) => {
@@ -312,6 +334,12 @@ pub fn run(verbose: bool) -> i32 {
         // one motion every pressed bubble and cell rides — named
         // beside the opening it shares the sheet with.
         println!("zenictra: bubble animation — {}", settings.motion.as_str());
+        // The engine's own fact (night-frontier-Z14, move 4): the
+        // adaptive profile's tail is the seat's own number — the
+        // boot's calibration, named where the scene facts live.
+        if let Some(fact) = &adc_calibration {
+            println!("zenictra: {fact}");
+        }
         println!(
             "zenictra: play mode is click-through except the rings and the set-master console"
         );

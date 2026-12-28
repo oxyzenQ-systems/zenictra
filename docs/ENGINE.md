@@ -33,9 +33,11 @@ pointer's aim settle and every other timed gap rides
 2. a busy spin (with `spin_loop` hints) holds the core through the
    last `tail` nanoseconds to the deadline.
 
-The *engine profile* is that `tail`: **adaptive 200 µs,
-low-latency 600 µs, balance 120 µs** (all three from
-`AdcEngine::spin_us`, `src/settings/mod.rs`). A sleeping thread
+The *engine profile* is that `tail`: **adaptive — the seat's
+own measured law since Z14 (nominal 200 µs)**, low-latency
+600 µs, balance 120 µs (the fixed pair from
+`AdcEngine::spin_us`, the adaptive law from
+`src/inject/calibrate.rs`). A sleeping thread
 wakes with scheduler jitter — on this sandbox's kernel, a median
 **55 µs late** and a worst observed **113 µs late** (the floor row
 of the table). The spin's whole job is to be *awake already* when
@@ -55,7 +57,7 @@ sandbox — a quiet machine; see "on a loaded box" below):
 | --- | --- | --- | --- | --- |
 | (floor: 1 µs — raw `nanosleep` wake) | 55,335 ns | 69,148 ns | 113,337 ns | 6 µs |
 | **balance** 120 µs | 152 ns | 388 ns | 393 ns | 68 µs |
-| **adaptive** 200 µs (default) | 152 ns | 446 ns | 501 ns | 147 µs |
+| **adaptive** 200 µs (the nominal, default) | 152 ns | 446 ns | 501 ns | 147 µs |
 | **low-latency** 600 µs | 146 ns | 644 ns | 1,463 ns | 549 µs |
 
 How to read it, honestly:
@@ -94,16 +96,43 @@ How to read it, honestly:
 
 **Is the switch real or cosmetic?** Real, and since
 night-cybergym-2 it is *instant*: the window's row handler calls
-`set_spin_tail_ns(engine.spin_us() * 1_000)` on the very click, so
-the very next click's wait loop rides the new tail — no reload, no
-restart (the seam: `window_cell_action`'s `SetEngine` arm, pinned
-by `the_engine_profiles_retune_the_live_tail_deterministically`).
+`set_spin_tail_ns` on the very click, so the very next click's
+wait loop rides the new tail — no reload, no restart (the seam:
+`window_cell_action`'s `SetEngine` arm, pinned by
+`the_engine_profiles_retune_the_live_tail_deterministically`).
 Before that night the retune happened at boot and session save
 only — that half-law is why this file exists.
 
+**What does "adaptive" actually adapt to? (night-frontier-Z14,
+move 4)** Since Z14 the answer is: *your seat*. The adaptive
+profile's live tail is no longer the fixed 200 µs — at boot the
+player measures the seat's own raw wake jitter once (24 absolute
+`clock_nanosleep` waits of 2 ms, no spin, ~48 ms one-time) and
+adopts the measured worst plus a labeled 50 µs margin, clamped
+into the family's own span **[50 µs, 600 µs]**. The nominal
+200 µs stays the law before any calibration, the law a
+mid-session switch rides when the boot ran another profile, and
+the law every fixed-tail pin names. The measured proof (this
+project's own test lane, a shared two-core seat): the seat's
+worst raw wake read 62,463 ns, the adopted tail 112,463 ns, and
+the median overshoot under it landed **141 ns against the raw
+wake's 54,928 ns** — the same clock-granularity class as the
+fixed tails, with 44% less spin than the nominal 200 µs. The
+guarantee travels: a seat whose jitter rides past 200 µs gets a
+tail that still covers it, and a clock-tight seat pays less CPU.
+The scopes, stated: the margin absorbs the tail risk a
+24-sample window cannot see (an empirical worst is a sample of
+the distribution's worst, not its bound); the low-latency and
+balance profiles keep their fixed tails — their contract is a
+number.
+
 **Which one should I run?** Default to **adaptive** (it is the
-default for a reason): 200 µs covers 3.6× the typical wake jitter
-at a CPU cost no modern core feels. Move to **low-latency** when
+default for a reason): since Z14 it is the only profile that
+covers YOUR seat by measurement — the boot's own worst-sample
+plus margin, never a guess about the machine you actually run
+(the nominal 200 µs covered 3.6× the typical wake jitter; the
+calibrated tail covers the measured worst at a CPU cost no
+modern core feels). Move to **low-latency** when
 you can *measure* a late-click problem under real load (a
 competitive session, a busy desktop) — 600 µs absorbs wakes 10× the
 median. Move to **balance** on a thermally-throttled or

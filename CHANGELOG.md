@@ -2856,6 +2856,26 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z14, move 4 (2026-12-28) — the self-calibrating tail: the adaptive profile's name finally true
+
+The precision-to-the-limit lane: the adaptive profile's live tail
+becomes the seat's own measured law — the boot measures the raw
+wake jitter once (24 absolute waits, ~48 ms one-time) and adopts
+worst-plus-50 µs clamped into [50 µs, 600 µs] (the family's own
+span: never below the spin's dignity, never above the
+low-latency posture). The nominal 200 µs stays the
+pre-calibration law, the mid-session-switch law when the boot ran
+another profile, and the fixed profiles' contract. Measured on
+the test lane's seat: worst raw wake 62,463 ns, adopted tail
+112,463 ns, median overshoot 141 ns against the raw wake's
+54,928 ns — the clock-granularity class at 44% less spin than the
+nominal. The verbose setting diff now prints the LIVE tails (the
+numbers the click lands), its pin holding the test-wide guard.
+One concern one file: src/inject/calibrate.rs. Instruments: the
+pure-law pins (bounds, coverage, monotonicity, u64::MAX's
+saturating path), the cache pins, the measured row, and the
+boot's verbose line.
+
 ### night-frontier-Z14, move 3 (2026-12-28) — the mutation-minimality certificate: every instruction of the tap's body, proven load-bearing
 
 The flagship: the counted straight line becomes the proven-minimal

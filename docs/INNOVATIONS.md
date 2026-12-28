@@ -174,6 +174,60 @@ instructions in the "healthy" fixture and the analysis caught
 both — the controls prove the certificate by catching their own
 author).
 
+### night-frontier-Z14, move 4 (2026-12-28) — the self-calibrating tail: the adaptive profile's name finally true
+
+The owner approved the menu's precision-to-the-limit lane: the
+adaptive profile shipped a fixed 200 µs tail since
+night-masterzen-2 — the word promised adaptation, the number was
+a constant. The deepening keeps every surface (the three profile
+names, the sheet's row, the [zxq] grammar, the nominal pins) and
+makes the NAME true: at boot the player measures the seat's own
+raw wake jitter once (24 absolute clock_nanosleep waits of 2 ms,
+no spin, ~48 ms one-time, before the scene connects) and adopts
+the measured worst plus a labeled 50 µs margin, clamped into the
+family's own span [50 µs, 600 µs] — the floor keeps the spin's
+dignity, the cap is the low-latency profile's own ceiling
+(adaptive never out-spins the gamer posture). The nominal 200 µs
+stays the law before any calibration, the law a mid-session
+switch rides when the boot ran another profile (one number per
+boot, no click ever blocks on a 48 ms calibration), and the law
+every fixed-tail pin still names. The other two profiles keep
+their fixed tails — their contract is a number.
+
+The guarantee the law buys, scopes stated: with the tail at the
+seat's own measured worst-plus-margin, the median overshoot lands
+in the clock-read granularity class BY CONSTRUCTION on any seat —
+the fixed 200 µs only bought that on seats whose jitter rode
+under it. The margin absorbs the tail risk a 24-sample window
+cannot see (the empirical worst is a sample of the distribution's
+worst, not its bound — labeled, stated). The whole-space proof is
+the pure law's arithmetic (bounds and coverage for every input,
+u64::MAX's saturating path pinned); the per-seat guarantee is
+measured: the test lane's own seat read a worst raw wake of
+62,463 ns, adopted 112,463 ns, and landed a 141 ns median
+overshoot against the raw wake's 54,928 ns — the same
+clock-granularity class as the fixed tails at 44% less spin than
+the nominal.
+
+The honest-ledger law rode along: the verbose setting diff's
+engine line now prints the LIVE tails (the numbers the click
+actually lands — adaptive reads its boot calibration), never the
+nominal when the live is another number; the boot's calibration
+line names the sample's worst, the adopted tail, and the span.
+The diff pin holds the guard since its words read runtime state
+(the test-wide guard's own law).
+
+Instruments: the pure-law pins
+(the_calibration_law_is_bounded_and_covering — the boundary
+cells, the saturating path, the coverage and monotonicity laws) +
+the cache pins (the_adaptive_tail_cache_answers_the_boot) + the
+measured row
+(the_self_calibrated_tail_buys_its_precision_measured — the same
+class law the fixed-tail table carries, re-run under the seat's
+own tail) + the boot's verbose line + the guarded diff pin
+(test/inject_tests.rs, test/commands/player_tests.rs;
+src/inject/calibrate.rs the one-concern-one-file home).
+
 ### night-frontier-Z12 (2026-12-28) — the tornado drill: the zero-drop law's dirty half, drilled live
 
 The zero-drop law has two halves: the burst half (arithmetic,
