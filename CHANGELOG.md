@@ -2856,6 +2856,79 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cafe-6 (2026-12-29) — one glowing line, a rim at twice the pace, the ceiling bar
+
+The owner's asks, one commit each, each verified on rendered bytes
+before it landed:
+
+The verification first. A scratch render harness (the real
+`render_scene` on the owner's own canvas, never committed) was
+looked at with the eye and probed pixel by pixel BEFORE a line
+moved, and settled two facts: the night-cafe-5 family of ridges
+IS real in source (a seat that sees "a circle" runs a binary older
+than night-cafe-5 — the nebula was the pick before it), and the
+header's black band is real: the header's rule sat a row-slot's
+slack (16 px) above the stage while the footer's floor bar hugged
+it at 3 px.
+
+The long-horizon stars is ONE line. The owner's review — already
+implemented in night-cafe-5, but still short: ONE horizontal line,
+big size, exactly at the center, glowing but never too loud — the
+family and its sky floor retired whole. The line's center is the
+stage's VERTICAL CENTER (`sh / 2`, a whole pixel row on an odd
+stage), it bows 18 px down at the wings, its core a flat-topped
+~7 px band of the live color's new 50% mid twin with a raised-cosine
+anti-alias edge, wearing a Gaussian halo (sigma 28, peak 0.45, never
+above its peak, smooth at the join) that reads about thirty rows
+each side and dies into the panel's black. Two live findings: the
+dither's one-level whisper at the saturated top (pinned as what it
+is), and the label law narrowed to the law itself — a label's rect is
+NEVER an exclusion, proven against a backdrop-only render at two
+scrolls, a label scrolled onto the line reading the ridge under its
+band. The backdrop pins split into part three at the 600-line cap.
+
+The rim at twice the pace: `RIM_PERIOD_MS` 54 s to 27 s a turn on
+the owner's word; the compact crest makes the faster walk readable
+(~6.5 px per 80 ms tick), the 360 pin constant-driven and green at
+the new period, the four living docs following.
+
+The ceiling bar. The header's gap line now sits exactly at the
+scrollable sub-box's boundary, the footer's own law mirrored: one
+pure law (`window_rule_bars`) names the two boundary bars — the
+CEILING (the header's rule, its rect now the bar itself) and the
+FLOOR — each a 4 px bar one rule margin OUTSIDE the viewport at the
+frame's full content span, sharing x, width and height; no black
+band stands between a bar and the stage at either end. A new rendered
+pin proves the header band carries exactly the ceiling line and pure
+scrim at scroll zero and at the ceiling scroll.
+
+The A/B, measured on the same scratch bench over both trees (release,
+10 s): the picture carries less wash (mean luminance 0.077 -> 0.071)
+and is more structured (entropy 2.28 -> 1.63 bits, Gini 0.830 ->
+0.888); the per-frame cost within the seat's noise (2.26 -> 2.16 ms);
+the rim's per-tick dirty count flat at half the ticks per turn; the one
+real cost the stage rebuild's `exp()` (3.5 -> 4.4 ms, once per stage
+key, off the frame path — not LUT-ed by the LTS law).
+
+The record is [docs/audit-night-cafe-6.md](docs/audit-night-cafe-6.md);
+RULES and CREDIBILITY carry the new rows (58, 59) and the retuned
+ones. Gates at every commit: fmt clean, clippy zero, 498/498, all
+files under the 600-line cap, check-all and gate-keepers green.
+**Final: 13 of 13 lanes green** on head `136c425` — CI, Gate-keepers, Fuzz, Kani,
+Miri, CodeQL, Security Audit, Resource Contract, Release Chain, and the
+four live batteries: **Supermassive, Cross-Arch arm64, Proof (green on
+the x86 pool at the first attempt — the lane night-cafe-5 left red on its
+udev setup step) and Supermassive E2E, the whole nine-seat kernel fleet
+— on attempt 2**: the first attempt rode night-cafe-4's documented noise
+class exactly once, the 6.6 seat's frame-write-cost band (the straced
+write(2) duration of the injection lane's touch frame: median 55 us against
+the 28 us pin, max 114 over 9 records) with every other seat green on the
+same attempt; the lane re-ran on the byte-identical binary and all nine
+seats went green. The injection path carries zero diff this night (`ebpf/`
+untouched, the prebuilt parity gate green). The two earlier pushes were
+superseded in flight by the next commit (the concurrency cancel; Proof on
+the rim commit read red once and green on the final head).
+
 ### night-cafe-5 (2026-12-29) — the two-sided kernel contract, the crest that plays, the silent states
 
 The owner's six asks, one commit each, each verified before it

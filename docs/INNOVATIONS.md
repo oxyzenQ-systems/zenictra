@@ -24,6 +24,27 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cafe-6 (2026-12-29) — one glowing line, the rim at twice the pace, the ceiling bar
+
+The owner's fourth UI night, the night-cafe-5 work verified on
+rendered bytes first. The record is
+[audit-night-cafe-6.md](audit-night-cafe-6.md).
+
+1. **The long-horizon stars is ONE line** — the exact-center law
+   (`sh / 2`), the flat-topped core over a Gaussian halo, the live
+   color's mid twin. Instruments: the pure center/bow, core/halo and
+   ink pins, the ridge-alone render pin, the window-worn pin.
+2. **The label law as a law** — a label's rect is never an
+   exclusion, proven against a backdrop-only render at two scrolls.
+   Instrument: the part-three pin.
+3. **The ceiling bar** — the header's rule is the viewport's
+   ceiling bar, the floor bar's exact mirror, one pure law
+   (`window_rule_bars`). Instruments: the rule pins in
+   scene_tests_6 + the rendered header-band pin.
+4. **The rim at twice the pace** — 27 s a turn on the owner's
+   word, the compact crest carrying the faster walk. Instrument: the
+   constant-driven 360 pin.
+
 ### night-cafe-5 (2026-12-29) — the two-sided kernel contract, the crest that plays, the silent states
 
 The owner's third UI night plus the kernel contract. The record is
@@ -39,11 +60,10 @@ The owner's third UI night plus the kernel contract. The record is
    end-to-end pin.
 3. **The adaptive label law** — tier, then tail; the frame never
    moves. Instruments: the pure pins + the worst-case estate pin.
-4. **The long-horizon stars** — the owner's named backdrop, ONE
-   big line since night-cafe-6: the exact-center law, the core over
-   a Gaussian halo, the live color's mid twin. Instruments: the
-   center/bow, core/halo and ink pins, the ridge-alone and
-   window-worn render pins + the pick pin.
+4. **The long-horizon stars** — the owner's named backdrop, the
+   oklab floor's perceptual tuning found live by the probe.
+   Instruments: the bow/family/ridge pins + the pick pin. (The
+   family reshaped to ONE line the next night — night-cafe-6 below.)
 5. **The silent states (Option B)** — the underline, the ring
    twin, the hover, the cinema tokens. Instruments: byte-exact
    pins for every half.
