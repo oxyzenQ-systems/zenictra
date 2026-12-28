@@ -4,8 +4,8 @@
 #
 # Dragon Guard - Kani (night-independent-3): the proven-laws lane.
 # The bounded-model-checking verifier compiles the pure law harnesses
-# in src/ebpf/kani_proofs.rs - thirty-six of them across the matrix's
-# eight legs - and proves each invariant, not a sampled slice of it.
+# in src/ebpf/kani_proofs.rs - forty of them across the matrix's
+# nine legs - and proves each invariant, not a sampled slice of it.
 # Unit tests sample; this lane quantifies or, where the law is a
 # concrete boundary cell, it proves the cell whole: the floor corpus
 # rides ONE HARNESS PER CELL (a literal release, literal numbers), so
@@ -176,6 +176,17 @@ jobs:
           - name: touch-books-law (the interleaving induction family, night-frontier-Z1)
             args: >-
               --harness ebpf::kani_proofs::frame_proofs::the_books_survive_every_legal_interleaving
+          # night-frontier-Z15: the three-wire confluence family, its
+          # own leg (every family its own runner and cap - the wire
+          # group's diamond quantifies the three books against every
+          # cross-wire event pair; scalar state only, seconds-scale
+          # by construction, measured locally before the pin).
+          - name: input-confluence-law (the three-wire books family, night-frontier-Z15)
+            args: >-
+              --harness ebpf::kani_proofs::wire_proofs::a_touch_down_reaches_the_lane_only_as_the_adopted_finger
+              --harness ebpf::kani_proofs::wire_proofs::a_touch_up_reaches_the_lane_only_as_the_adopted_finger
+              --harness ebpf::kani_proofs::wire_proofs::the_cross_wire_diamond_leaves_every_book_identical
+              --harness ebpf::kani_proofs::wire_proofs::the_shared_lane_serializes_two_presses_by_design
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin

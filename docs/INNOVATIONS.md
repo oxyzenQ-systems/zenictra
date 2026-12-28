@@ -24,6 +24,70 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z15, move 2 (2026-12-28) — the confluence law: three wires, the books commute, the lane serializes
+
+The "one verdict, two surfaces" law (the mouse and the adopted
+finger drive ONE button lane) was pinned by unit samples of the
+pure `touch_adopt` rule. This move asks the question a serialized
+event loop leaves open — can the ORDER in which the three wires'
+events (pointer, touch, keyboard) interleave change the player's
+state beyond the order the shared lane itself judges? — and answers
+it whole-space, in two named halves:
+
+1. **The rule made pure in the product.** The touch wire's lane rule
+   is one function now, `touch_lane(book, id, down)` — the adoption
+   book after the event AND whether the event reaches the shared
+   button lane, in one answer — and the dispatch rides it (the
+   behavior identical; the unit pins cover its corners). The Kani
+   lane therefore quantifies over the product's own law, never over
+   a copy of it.
+2. **The reach law, whole id space** (`kani_wire.rs`): every
+   adoption book (`Option<i32>`) against every finger id (`i32`) —
+   a Down reaches the lane exactly as the adopted finger after the
+   adoption (the first finger, or the adopted finger's own re-down);
+   a second finger neither steals nor reaches; an Up reaches exactly
+   as the adopted finger before the lift and frees the book; any
+   other lift leaves the book whole.
+3. **The local diamond (the Church-Rosser step).** A model of the
+   three wires' books — the adoption book (the touch wire), the key
+   book (the keyboard, the Z1 books abstraction), the edit lane's
+   carry and selection (whatever reaches the shared lane, through the
+   product's own `press_verdict`) — whose transitions are the
+   product's pure laws. For ANY state and ANY two events of
+   DIFFERENT wires that do not both reach the lane, the two orders
+   leave every book identical, and each event's reach verdict is the
+   same in both orders (a reach verdict reads the adoption book,
+   which only the touch wire writes). No wire's event hides in
+   another wire's book: the interleaving cannot breed a divergence
+   the lane never saw.
+4. **The named boundary.** Two events that BOTH reach the shared lane
+   — the pointer's press and the adopted finger's press — serialize
+   by design: a concrete cell pins that two presses on different
+   bubbles select different bubbles in the two orders. That is the
+   one-verdict law itself (the surfaces share one lane), and a
+   confluence claim over the lane would be theater. A finite sweep
+   of the same model before the proof measured the boundary's
+   weight: 108,288 cross-wire pairs commute, 16,128 lane-meeting
+   pairs serialize, and 7,568 of those genuinely diverge — the
+   boundary is real, never vacuous.
+
+Scope, stated: the model's transitions are the product's pure laws;
+the arms' effects on the books (a Select moves the selection, an
+Attach stands the carry, a Drop parks it, a release settles it) are
+the documented law of the edit lane's bubble arms, read off the
+dispatch. The play mode's replay arms, the modal windows, and the
+echo filter are Wayland-bound imperative code outside the model, and
+nothing here claims them. The reach laws are whole-space; the diamond
+is whole-state over every event-kind pair with the bubble identity
+bounded to four letters (the verdict reads identity and nothing else).
+
+Instruments: the product rule (`src/overlay/scene/cinema.rs`
+`touch_lane`, the dispatch riding it) + the unit pin
+(`test/overlay/scene_tests_9.rs` — the rule's corners) + the Kani
+family (`src/ebpf/kani_wire.rs`, four harnesses on their own leg in
+`kani.yml` — the two reach laws, the diamond, the serialization cell)
++ this ledger's statement of the boundary.
+
 ### night-frontier-Z15, move 1 (2026-12-28) — the family law: the verifier's rewrite family, made a predictive invariant
 
 Z13's first seal harvest made an observation: the tag follows the

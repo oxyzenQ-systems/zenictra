@@ -40,7 +40,16 @@
 //!   full frames;
 //! - the books law (night-frontier-Z1): one induction step over an
 //!   arbitrary state and an arbitrary legal action — the
-//!   active-touch book survives every interleaving of every length.
+//!   active-touch book survives every interleaving of every length;
+//! - the confluence law (night-frontier-Z15, kani_wire.rs): the
+//!   touch wire's reach verdict over the WHOLE id space (a touch
+//!   event reaches the shared button lane only as the adopted
+//!   finger — the product's own `touch_lane` rule), and the local
+//!   diamond over the three wires: two events of different wires
+//!   that do not both reach the shared lane leave every book
+//!   identical in either order, while the pair that meets on the
+//!   lane serializes by design (a concrete cell pins that divergence
+//!   — one verdict, two surfaces, never a claimed lane confluence).
 //!
 //! The harnesses run under `cargo kani` (.github/workflows/kani.yml);
 //! they compile under nothing else — `cfg(kani)` keeps them invisible
@@ -383,3 +392,13 @@ mod proofs {
 #[cfg(kani)]
 #[path = "kani_frame.rs"]
 mod frame_proofs;
+
+// The three-wire harness group (night-frontier-Z15): the input
+// resolution's confluence law lives in its own file under the same
+// seat law — ebpf::kani_proofs::wire_proofs::… — and kani.yml's
+// input-confluence family pins exactly that path. The group reads
+// the overlay's pure laws (touch_lane, press_verdict), so its imports
+// exist for the VERIFIER alone, under --cfg kani like its siblings.
+#[cfg(kani)]
+#[path = "kani_wire.rs"]
+mod wire_proofs;

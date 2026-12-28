@@ -137,12 +137,12 @@ pub use cinema::{
     BRAND_PURPLE, BRAND_WORD, BirthPhase, LASER_DROP_MS, LASER_PURPLE, WINDOW_FADE_MS,
     birth_blink_alpha, birth_collapse_shape, birth_dot_growth, birth_emerge, birth_phase,
     birth_total_ms, brand_alpha, brand_total_ms, deferred_handoff, ease_out_cubic, echo_verdict,
-    laser_shape, touch_adopt, window_fade_alpha,
+    laser_shape, touch_lane, window_fade_alpha,
 };
 #[cfg(test)]
 use cinema::{
     BIRTH_EMERGE_MS, BIRTH_STAGGER_MS, BRAND_FLASH_MS, BRAND_HOLD_UNTIL_MS, BRAND_TOTAL_MS,
-    LASER_AFTERGLOW_MS, cursor_shape_verdict,
+    LASER_AFTERGLOW_MS, cursor_shape_verdict, touch_adopt,
 };
 #[cfg(test)]
 use entry::verdicts;

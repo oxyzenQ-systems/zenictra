@@ -257,6 +257,27 @@ pub fn touch_adopt(current: Option<i32>, id: i32, down: bool) -> Option<i32> {
     }
 }
 
+/// The touch wire's lane rule, pure (night-frontier-Z15): one touch
+/// event against the adoption book answers `(the book after, whether
+/// the event reaches the shared button lane)`. A Down reaches the
+/// lane exactly when it is the adopted finger's AFTER the adoption
+/// — the first finger (the empty book) or the adopted finger's own
+/// re-down; a second finger's Down changes nothing and reaches
+/// nothing. An Up reaches the lane exactly when it was the adopted
+/// finger's BEFORE the lift, and that lift frees the book; any other
+/// Up leaves the book whole. The dispatch rides this one rule, so
+/// the Kani lane quantifies over the product's own law (the reach
+/// verdict over the whole id space), never over a copy of it.
+#[must_use]
+pub fn touch_lane(book: Option<i32>, id: i32, down: bool) -> (Option<i32>, bool) {
+    if down {
+        let after = touch_adopt(book, id, true);
+        (after, after == Some(id))
+    } else {
+        (touch_adopt(book, id, false), book == Some(id))
+    }
+}
+
 /// The echo law's verdict, pure (night-cybergym-17, the owner's
 /// frozen-desktop report): while the pass-through window lives the
 /// overlay's input region is EMPTY, so a LEFT Button(down) arriving

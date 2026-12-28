@@ -2856,6 +2856,35 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z15, move 2 (2026-12-28) — the confluence law: three wires, the books commute, the lane serializes
+
+The one-verdict-two-surfaces law, asked the question a serialized
+event loop leaves open: can the order in which the pointer's, the
+touchscreen's and the keyboard's events interleave change the
+player's state beyond the order the shared lane itself judges? The
+touch wire's lane rule is one pure function now (`touch_lane`: the
+adoption book after the event and whether the event reaches the
+shared lane, in one answer; the dispatch rides it, the behavior
+identical). The Kani lane quantifies over the product's own rule:
+the reach law over the WHOLE id space (a touch event reaches the
+lane only as the adopted finger - the first, or the adopted one's
+own re-down; a second finger neither steals nor reaches; the
+adopted lift frees the book, any other lift leaves it whole), and
+the local diamond over the three wires - two events of different
+wires that do not both reach the lane leave every book identical in
+either order, each reach verdict the same in both orders. The pair
+that meets on the lane serializes BY DESIGN, and a concrete cell
+pins that divergence instead of denying it: one verdict, two
+surfaces, never a claimed lane confluence. A finite sweep of the
+model before the proof weighed the boundary: 108,288 cross-wire
+pairs commute, 16,128 lane-meeting pairs serialize, 7,568 of those
+genuinely diverge. Scope: the model's transitions are the product's
+pure laws (`touch_lane`, `press_verdict`); the play mode's replay
+arms, the modal windows and the echo filter stay outside it, named.
+One concern one file: src/ebpf/kani_wire.rs (the harness group on
+its own kani.yml leg). Instruments: the unit pin (the rule's
+corners) + the four Kani harnesses.
+
 ### night-frontier-Z15, move 1 (2026-12-28) — the family law: the verifier's rewrite family, made a predictive invariant
 
 Z13's seal harvest observed that the tag follows the verifier

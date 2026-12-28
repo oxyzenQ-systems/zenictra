@@ -133,8 +133,12 @@ impl Dispatch<wl_touch::WlTouch, ()> for SceneState {
     ) {
         match event {
             wl_touch::Event::Down { id, x, y, time, .. } => {
-                state.touch_id = touch_adopt(state.touch_id, id, true);
-                if state.touch_id == Some(id) {
+                // The lane rule, pure (night-frontier-Z15): the book
+                // after and the reach verdict in one answer — the
+                // Kani lane proves this rule over the whole id space.
+                let (book, reaches) = touch_lane(state.touch_id, id, true);
+                state.touch_id = book;
+                if reaches {
                     // The entry carries its own sample and stamp (the
                     // pointer's Enter law), then the press lands.
                     state.pointer_motion(x, y);
@@ -152,8 +156,8 @@ impl Dispatch<wl_touch::WlTouch, ()> for SceneState {
                 }
             }
             wl_touch::Event::Up { id, time, .. } => {
-                let was_adopted = state.touch_id == Some(id);
-                state.touch_id = touch_adopt(state.touch_id, id, false);
+                let (book, was_adopted) = touch_lane(state.touch_id, id, false);
+                state.touch_id = book;
                 if was_adopted {
                     state.pointer_button(
                         BTN_LEFT as u32,

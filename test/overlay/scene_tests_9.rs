@@ -174,3 +174,49 @@ fn the_press_law_has_no_clock() {
         "the press while carrying parks it wherever it lands"
     );
 }
+
+#[test]
+fn the_touch_wires_lane_rule_reaches_the_lane_as_the_adopted_finger_only() {
+    // night-frontier-Z15, the confluence law's product half: one
+    // touch event against the adoption book answers the book after
+    // AND whether the event reaches the shared button lane — the
+    // dispatch rides this rule, so the Kani lane quantifies over the
+    // product's own law over the whole id space. These cells pin the
+    // rule's corners; the Kani harnesses own the whole space.
+    // A Down on the empty book adopts and reaches.
+    assert_eq!(
+        touch_lane(None, 7, true),
+        (Some(7), true),
+        "the first finger presses the lane"
+    );
+    // A second finger's Down neither steals nor reaches.
+    assert_eq!(
+        touch_lane(Some(3), 9, true),
+        (Some(3), false),
+        "a second finger never reaches the lane"
+    );
+    // The adopted finger's own re-down reaches again and keeps the book.
+    assert_eq!(
+        touch_lane(Some(3), 3, true),
+        (Some(3), true),
+        "the adopted finger's own down is the lane's press"
+    );
+    // The adopted finger's Up reaches and frees the book.
+    assert_eq!(
+        touch_lane(Some(3), 3, false),
+        (None, true),
+        "the adopted finger's lift releases the lane and frees it"
+    );
+    // A secondary finger's Up changes nothing and releases nothing.
+    assert_eq!(
+        touch_lane(Some(3), 9, false),
+        (Some(3), false),
+        "a secondary finger's lift never releases the lane"
+    );
+    // An orphan lift on an empty book releases nothing.
+    assert_eq!(
+        touch_lane(None, 5, false),
+        (None, false),
+        "no ghost on an orphan lift"
+    );
+}
