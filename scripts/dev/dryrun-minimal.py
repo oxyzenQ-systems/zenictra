@@ -440,6 +440,47 @@ def main() -> int:
         detail,
     )
 
+    # ── The residue class (the named admission rule) ───────────
+    null_guard = [
+        enc(0x85, 0, 0, 0, 1),        # call 1 (the lookup)
+        enc(0x15, 0, 0, 5, 0),        # jeq r0, 0, +5 (the null guard)
+        EXIT,
+    ]
+    ok, name = sm_minimal.is_residue(null_guard, 1)
+    check(
+        "the null-check guard after a call is admitted residue",
+        ok and "null-check" in name,
+        name,
+    )
+    key_prep = [
+        enc(0xB4, 1, 0, 0, 2),        # mov32 r1, 2 (the key constant)
+        enc(0x63, 10, 1, -8, 0),      # stx [r10-8], r1 (the key slot)
+        EXIT,
+    ]
+    ok, name = sm_minimal.is_residue(key_prep, 0)
+    check(
+        "the key-constant prep feeding the stack key is admitted "
+        "residue",
+        ok and "key-constant" in name,
+        name,
+    )
+    ok, _name = sm_minimal.is_residue(key_prep, 1)
+    check(
+        "the stack store itself is NOT residue",
+        not ok,
+        "only the constant prep and the null guard are the class",
+    )
+    stray = [
+        enc(0xB7, 3, 0, 0, 7),        # a plain mov — a clean survivor
+        EXIT,                          # outside the class is RED
+    ]
+    ok, _name = sm_minimal.is_residue(stray, 0)
+    check(
+        "a clean survivor outside the class is not admitted",
+        not ok,
+        "the contradiction class stays red",
+    )
+
     if FAILURES:
         print(f"\ndryrun-minimal: {FAILURES} control(s) failed", flush=True)
         return 1

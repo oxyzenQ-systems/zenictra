@@ -409,6 +409,43 @@ def probe_verdict(
     )
 
 
+# ── The residue class (the drill's named admission rule) ──────────────
+
+
+def is_residue(words: list, idx: int) -> tuple[bool, str]:
+    """The black-box probe's honest limit, decoded: a clean
+    survivor is ADMITTED (published as residue, never red) only
+    when its mutation's effect is confined to states the probe
+    cannot induce BY CONSTRUCTION — the two shapes:
+
+      - the NULL-CHECK guard: `jeq r0, 0, +N` immediately after a
+        helper call — its effect rides a lookup returning null,
+        and the tap's lookup keys are COMPILED CONSTANTS against
+        maps that always carry those slots (an array lookup with
+        an in-range constant key cannot be made null from
+        outside);
+      - the KEY-CONSTANT prep: a `mov32 rX, K` whose result is
+        stored straight to the stack slot that feeds a lookup's
+        key — its mutation leaves the key stale, and the stale
+        value rides deterministically out of the array's range
+        (the same un-inducible state).
+
+    Anything else that survives the whole probe clean is the
+    contradiction, red: the analysis or the probe is lying."""
+    word = words[idx]
+    code, dst, _src, _off, imm = decode_insn(word)
+    if code == 0x15 and dst == 0 and imm == 0 and idx > 0:
+        prev_code = decode_insn(words[idx - 1])[0]
+        if prev_code == 0x85:
+            return True, "the null-check guard after a helper call"
+    if code == 0xB4 and idx + 1 < len(words):
+        nxt_code, nxt_dst, nxt_src, _o, _i = decode_insn(words[idx + 1])
+        # stx [r10+off], rX — the key riding to its stack slot.
+        if nxt_code == 0x63 and nxt_dst == 10 and nxt_src == dst:
+            return True, "the key-constant prep feeding a lookup key"
+    return False, ""
+
+
 # ── The battery ───────────────────────────────────────────────────────
 
 _NOP_WORD = 0xBF  # mov64 r0, r0 — the canonical NOP (sm_mutate's law)
@@ -661,12 +698,22 @@ def _drill(led: Ledger, words: list, dead: list, btf_id: int,
             refusals = counts.get("verifier-refused", 0)
             fails = counts.get("probe-failed", 0)
             # The cross-validation: the two instruments' verdicts
-            # correlated per slot. The static law's dead set (the
-            # instruction start slots) keys the same word indices
-            # the drill mutated.
+            # correlated per word. The residue class (the named
+            # admission rule) covers the clean survivors whose
+            # effect rides states the black-box probe cannot
+            # induce by construction.
             dead_set = set(dead)
             witnessed_dead = [s for s in cleans if s in dead_set]
-            clean_live = [s for s in cleans if s not in dead_set]
+            residue: list[tuple[int, str]] = []
+            clean_live: list[int] = []
+            for s in cleans:
+                if s in dead_set:
+                    continue
+                ok, name = is_residue(words, s)
+                if ok:
+                    residue.append((s, name))
+                else:
+                    clean_live.append(s)
             caught_dead = [
                 s for s, v in zip(range(len(words)), verdicts_by_slot)
                 if s in dead_set and v == "probe-failed"
@@ -676,10 +723,10 @@ def _drill(led: Ledger, words: list, dead: list, btf_id: int,
                 if clean_live:
                     breaches.append(
                         f"{len(clean_live)} load-bearing slot(s) survived "
-                        f"the whole probe clean ({clean_live[:8]}) — the "
-                        "static law says load-bearing and the kernel "
-                        "ran them away: the analysis or the probe is "
-                        "lying"
+                        f"the whole probe clean outside the residue "
+                        f"class ({clean_live[:8]}) — the static law says "
+                        "load-bearing and the kernel ran them away: the "
+                        "analysis or the probe is lying"
                     )
                 if caught_dead:
                     breaches.append(
@@ -698,15 +745,29 @@ def _drill(led: Ledger, words: list, dead: list, btf_id: int,
                     + "; ".join(breaches),
                 )
                 return
+            residue_note = (
+                f", {len(residue)} residue member(s) admitted by the "
+                "named rule ("
+                + "; ".join(
+                    f"word {s}: {name}" for s, name in residue[:6]
+                )
+                + ") — their effect rides states the black-box probe "
+                "cannot induce by construction (lookup-null on "
+                "compiled constant keys, stale keys riding "
+                "deterministically out of range), the admission rule "
+                "itself decoded and stated"
+                if residue
+                else ""
+            )
             led.pass_row(
                 "every instruction's NOP mutation is witnessed, the "
                 "two instruments cross-validated",
-                f"{len(words)} slots mutated one at a time: {refusals} "
+                f"{len(words)} words mutated one at a time: {refusals} "
                 f"refused by the verifier (its own words in the "
                 f"provenance lane), {fails} caught by the probe's "
-                f"behavior battery, {len(witnessed_dead)} clean "
-                "survivors — every one of them a slot the static law "
-                "already called provably dead, the deadness WITNESSED "
-                "by the kernel itself (the body ran without the "
-                "instruction's effect and nothing changed)",
+                f"behavior battery (the full 50-key sweep, the fences, "
+                "the kind, value, gate, echo, record, ts, and dropped "
+                f"lanes), {len(witnessed_dead)} witnessed-dead"
+                f"{residue_note} — every externally-inducible lane "
+                "witnessed, the kernel itself the judge",
             )

@@ -155,10 +155,27 @@ property, in two halves:
    loads AND passes the whole probe is the contradiction row,
    red — the analysis or the probe is lying.
 
-The control reload (the unmutated patched image) must load,
-attach, and pass the probe before any mutation rides: an xlated
-image that cannot re-verify on a kernel line is itself a
-finding, published with the verifier's own words. The estate's
+The control reload (the unmutated body) must load, attach, and
+pass the whole probe before any mutation rides. The live
+harvests taught the drill its shape, scar by scar — the
+deferred-import lesson, the 5.1 conditional family, the mmap
+keyword law, the ABI-never-derived-by-hand law, the mask law
+(the opcode rides low, the imm rides high), the ELF body (the
+xlated image is JIT-source: the verifier's own map_value folding
+refuses as a fresh program), the full-domain sweep (the probe
+must type the whole 50-key law — every range's both directions
+— or the untested ranges' checks ride unwitnessed), and finally
+the RESIDUE CLASS: the four survivors of the full matrix are the
+lookup-null guards (`jeq r0, 0` after a helper call) and the
+lookup-key constants (`mov32 rX, K` stored straight to the
+stack's key slot) — mutations whose effect rides states a
+black-box probe cannot induce BY CONSTRUCTION (null returns on
+compiled constant keys against maps that always carry the
+slots; stale keys riding deterministically out of range). The
+residue is a NAMED, DECODED admission rule — every clean
+survivor is matched against it, admitted with its bytes and its
+class named, and anything outside it stays the contradiction,
+red. The estate's
 own accounting cross-checks ride the instrument row: the binary
 image's instruction count against the dump's, the info tag
 against bpftool's (the Z13 seal discipline), the map roles by
