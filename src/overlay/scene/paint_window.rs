@@ -294,7 +294,7 @@ pub(super) fn paint_window(
             let yellow = match blink_color {
                 EditBlink::Yellow => BLINK_YELLOW,
             };
-            paint_box::paint_cell_crystal(
+            paint_cell::paint_cell_crystal(
                 pixels, width, height, rect, &cell.word, pill_scale, alpha, yellow, yellow, BLACK,
                 cell_clip, view.style,
             );
@@ -309,7 +309,7 @@ pub(super) fn paint_window(
             // grey slot). The mark is now an INK DOT inside the
             // swatch's own box: nothing leaves its rect, whatever
             // the lane carries.
-            paint_box::paint_cell_crystal(
+            paint_cell::paint_cell_crystal(
                 pixels, width, height, rect, "", pill_scale, alpha, color, color, LETTER_INK,
                 cell_clip, view.style,
             );
@@ -346,7 +346,7 @@ pub(super) fn paint_window(
             // to drop, the live canvas already the active preset)
             // paints DIMMED BLACK — a solid dark plate with dim ink.
             // The eye sees a dead button as a button, not as a hole.
-            paint_box::paint_cell_crystal(
+            paint_cell::paint_cell_crystal(
                 pixels,
                 width,
                 height,
@@ -362,7 +362,7 @@ pub(super) fn paint_window(
             );
         } else {
             let (top, bottom) = (style.gradient_start, style.gradient_end);
-            paint_box::paint_cell_crystal(
+            paint_cell::paint_cell_crystal(
                 pixels, width, height, rect, &cell.word, pill_scale, alpha, top, bottom,
                 LETTER_INK, cell_clip, view.style,
             );
