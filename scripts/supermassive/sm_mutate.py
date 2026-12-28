@@ -114,26 +114,32 @@ _DRILL_RING_CAPACITY = _DRILL_RING_BYTES // 24   # 170
 # The probe's own uinput device: the in-domain keys the probe
 # exercises (KEY_Q 16, KEY_LEFT 105), the out-of-domain refusal
 # (KEY_F1 59 — outside the 50-key law since night-masterclass-5),
-# and the MSC lane (EV_MSC 0x04, code 16 — a code that COLLIDES
-# with KEY_Q's keycode while riding a different event type, the
-# kind law's sharpest probe: only the EV_KEY check refuses it).
-# The device rides the MODERN setup lane (UI_DEV_SETUP and the
-# bit ioctls — the floor probe's own proven shape, green on every
-# leg since move 1): no abs arrays, no legacy write.
+# and the ABS lane (EV_ABS 0x03, ABS_HAT0X 0x10 — a code that
+# COLLIDES with KEY_Q's keycode while riding a different event
+# type, the kind law's sharpest probe: only the EV_KEY check
+# refuses it). The device rides the MODERN setup lane end to end:
+# UI_ABS_SETUP (the axis's bit AND its range in one ioctl — the
+# kernel's own documented replacement for the absbit-plus-legacy-
+# write dance), UI_DEV_SETUP, and UI_DEV_CREATE, every constant
+# computed through pr_inject's _IOC — the live runs' three scars
+# (a swallowed traceback, a hand-derived constant one digit off,
+# and an MSC code past MSC_MAX the kernel refused) taught the
+# lane its shape.
 _PROBE_KEY_Q = 16
 _PROBE_KEY_F1 = 59
 _PROBE_KEY_LEFT = 105
-_PROBE_MSC_CODE = 0x10
+_PROBE_ABS_HAT0X = 0x10
 _EV_KEY = 0x01
-_EV_MSC = 0x04
+_EV_ABS = 0x03
 _EV_SYN = 0x00
 _SYN_REPORT = 0
-# UI_SET_MSCBIT — _IOW('U', 104, int): the MSC lane's own bit,
-# computed through pr_inject's own _IOC machinery (the first live
-# run's lesson, the third scar: a hand-derived constant was one
-# digit off — 0x40045569 is the LEDBIT — and the errno named it;
-# the ABI is never derived by hand again, this file included).
-_UI_SET_MSCBIT = _IOC(_IOC_WRITE, 104, 4)
+# UI_ABS_SETUP — _IOW('U', 4, struct uinput_abs_setup[16]):
+# computed, never hand-derived.
+_UI_ABS_SETUP = _IOC(_IOC_WRITE, 4, 16)
+# struct uinput_abs_setup: u16 code, s16 minimum, s16 maximum,
+# s16 fuzz, s16 flat, 2 pad, s32 resolution — 16 bytes, the C
+# layout's own alignment.
+_ABS_SETUP = struct.Struct("=Hhhhh2xi")
 
 # The overflow: 100 press/release pairs = 200 records against the
 # 170-capacity ring — the dropped lane's drill.
@@ -694,10 +700,16 @@ class ProbeDevice:
         self.fd = os.open("/dev/uinput", os.O_RDWR | os.O_NONBLOCK)
         try:
             fcntl.ioctl(self.fd, UI_SET_EVBIT, _EV_KEY)
-            fcntl.ioctl(self.fd, UI_SET_EVBIT, _EV_MSC)
+            fcntl.ioctl(self.fd, UI_SET_EVBIT, _EV_ABS)
             for code in (_PROBE_KEY_Q, _PROBE_KEY_F1, _PROBE_KEY_LEFT):
                 fcntl.ioctl(self.fd, UI_SET_KEYBIT, code)
-            fcntl.ioctl(self.fd, _UI_SET_MSCBIT, _PROBE_MSC_CODE)
+            # The axis: ABS_HAT0X's bit and range in the one
+            # modern ioctl (0..1023, the same dignity a real
+            # gamepad's hat carries).
+            fcntl.ioctl(
+                self.fd, _UI_ABS_SETUP,
+                bytearray(_ABS_SETUP.pack(_PROBE_ABS_HAT0X, 0, 1023, 0, 0, 0)),
+            )
             setup = _UINPUT_SETUP.pack(
                 0x06, 0x1, 0x1, 0x1, self.NAME.ljust(80, b"\x00"), 0,
             )
@@ -744,10 +756,10 @@ def _run_probe_battery(device: ProbeDevice, maps: dict) -> tuple[bool, str]:
     # The domain law: F1 is outside the 50-key domain.
     device.event(_EV_KEY, _PROBE_KEY_F1, 1)
     device.event(_EV_KEY, _PROBE_KEY_F1, 0)
-    # The kind law: the MSC event carries KEY_Q's own CODE on a
+    # The kind law: the ABS event carries KEY_Q's own CODE on a
     # different event type — only the EV_KEY check refuses it.
-    device.event(_EV_MSC, _PROBE_MSC_CODE, 1)
-    device.event(_EV_MSC, _PROBE_MSC_CODE, 0)
+    device.event(_EV_ABS, _PROBE_ABS_HAT0X, 1)
+    device.event(_EV_ABS, _PROBE_ABS_HAT0X, 0)
     # The echo law: the armed arrow dies, the disarmed lift lands.
     why = _control_set(maps[_ROLE_CONTROL], 2, _PROBE_KEY_LEFT)
     if why:
