@@ -96,8 +96,10 @@ index is the map, the files are the territory.
     refresh, the multitouch band, the design verdict with its named
     gap, the kernel-peak performance record), the hardening pass
     with its two real finds (the layout parser's missing laws, the
-    separator that was a key), and the oklab pipeline as the only
-    color path (the gamma engine retired, the ink token named).
+    separator that was a key), the oklab pipeline as the only
+    color path (the gamma engine retired, the ink token named), and
+    the oQs face's descender row (the 9/g pair at its root, the
+    small-size limit named).
   - [audit-night-cafe-1.md](audit-night-cafe-1.md) (2026-12-28) — the close-LTS
     pass: the multitouch audit (the wire independent by
     construction, the collision's homes named), the example

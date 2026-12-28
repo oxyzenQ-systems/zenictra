@@ -463,8 +463,10 @@ pub(crate) mod testkit {
     /// the pins compute the same arithmetic the blit paints.
     pub(crate) fn krypton_full_ink(c: char, shape: crate::settings::AdcStyle, size: i32) -> i64 {
         let glyph = crate::overlay::font::oqs_glyph(c).expect("the glyph");
-        let scale = glyph_scale_for(shape, size);
-        let (gw, gh) = (5 * scale, 7 * scale);
+        // night-cafe-2: the seat decides the scale (a descender
+        // letter may ride one step smaller so its tail stays whole).
+        let (scale, _) = bubble_paint::seat_glyph(shape, size, Some(glyph), c.is_ascii_lowercase());
+        let (gw, gh) = (5 * scale, crate::overlay::font::GLYPH_ROWS as i32 * scale);
         // The rendered-byte criterion — the same rounding the blit's
         // premultiplied byte rides (the blurred field's float tail
         // saturates the byte a hair below 1.0).

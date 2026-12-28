@@ -69,7 +69,7 @@ fn the_scale_one_face_keeps_the_classic_bits() {
 }
 
 /// The ink bit at a cell, grid-safe (outside the 5x7 is blank).
-fn ink_at(rows: &[u8; 7], r: i64, c: i64) -> bool {
+fn ink_at(rows: &[u8; 8], r: i64, c: i64) -> bool {
     (0..7).contains(&r) && (0..5).contains(&c) && rows[r as usize] & (1 << (4 - c as usize)) != 0
 }
 
@@ -198,18 +198,22 @@ fn the_curves_earn_continuous_coverage() {
 fn the_corners_round_inward_never_spilling() {
     // The corner law: the blur rounds the CONVEX corners and fills
     // the concave notches, and a straight edge never moves — so the
-    // ink stays inside the classic cell at every scale. A pixel
-    // center a half-pixel or more outside the glyph's cell paints
-    // nothing, whatever the glyph.
+    // ink stays inside the glyph's TABLE rows at every scale. A
+    // pixel center a half-pixel or more outside the table paints
+    // nothing, whatever the glyph (night-cafe-2: the table carries
+    // eight rows - the classic seven and the descender row - and a
+    // glyph that leaves the descender row blank is bare below the
+    // classic cell as it always was).
     for c in DOMAIN {
         let rows = oqs_glyph(*c).expect("the glyph");
+        let below = if rows[7] == 0 { 7.0 } else { 8.0 };
         for scale in 1..=8 {
             let sf = f64::from(scale);
             for &(x, y) in &[
                 (-0.5 / sf, 3.5),
                 (5.0 + 0.5 / sf, 3.5),
                 (2.5, -0.5 / sf),
-                (2.5, 7.0 + 0.5 / sf),
+                (2.5, below + 0.5 / sf),
             ] {
                 assert!(
                     is_bare(krypton_pixel_alpha(&rows, x, y, scale)),
@@ -229,15 +233,23 @@ fn the_nine_and_the_g_stay_apart_on_the_field() {
     // tables carry, rendered without losing a stroke).
     let nine = oqs_glyph('9').expect("the 9 glyph");
     let g = oqs_glyph('g').expect("the g glyph");
-    // The tail law, on the source rows: 9's last row is the right
-    // rim alone; g's last row is the wide left sweep.
-    assert_eq!(nine[6], 0b00001, "the 9's tail stands straight");
-    assert_eq!(g[6], 0b11110, "the g's sweep reaches left");
+    // The tail law, on the source rows (night-cafe-2, the descender
+    // row): 9's last inked row is the baseline's right rim alone and
+    // its descender row is bare; g's bowl closes on the baseline's
+    // row and its wide left sweep rides the DESCENDER row - the row
+    // a 9 never wears.
+    assert_eq!(
+        nine[6], 0b00001,
+        "the 9's tail stands straight to the baseline"
+    );
+    assert_eq!(nine[7], 0b00000, "the 9 never wears the descender row");
+    assert_eq!(g[6], 0b00011, "the g's stem lands on the baseline");
+    assert_eq!(g[7], 0b11110, "the g's sweep rides the descender row");
     // The rendered masks at scale 2 keep their whole letters.
     for c in ['9', 'g'] {
         let rows = oqs_glyph(c).expect("the glyph");
         let mut full = 0;
-        for py in 0..14 {
+        for py in 0..16 {
             for px in 0..10 {
                 let x = (f64::from(px) + 0.5) / 2.0;
                 let y = (f64::from(py) + 0.5) / 2.0;
@@ -270,7 +282,7 @@ fn field_grids_preview() {
     // (8): every pixel as one of ten shades, the curves' ramps
     // visible in the characters themselves.
     for (word, scale) in [("9g", 2), ("oq", 2), ("ecsa", 2), ("9g", 8), ("oQs", 8)] {
-        let glyphs: Vec<[u8; 7]> = word.chars().filter_map(oqs_glyph).collect();
+        let glyphs: Vec<[u8; 8]> = word.chars().filter_map(oqs_glyph).collect();
         println!("== {word} at scale {scale} ==");
         for r in 0..7 * scale {
             let mut line = String::new();

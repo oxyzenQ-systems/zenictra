@@ -169,3 +169,190 @@ fn the_ramp_cache_hands_the_same_cells_back_for_a_pair() {
     );
     assert_eq!(first.at(0.3), again.at(0.3), "and the reads agree");
 }
+
+#[test]
+#[ignore = "the local visual preview lane — the face at small sizes to /tmp for the eye"]
+fn oqs_font_small_size_preview() {
+    // The confusables the owner named (9 against g) and their
+    // neighbours, at the small bubble sizes, next to the window's
+    // own label scale.
+    let keys = [
+        '9', 'g', 'q', 'a', 'o', '0', 'O', '1', 'l', 'I', '5', 'S', '2', 'Z', '8', 'B',
+    ];
+    let sizes = [28_i32, 32, 36, 44];
+    let cell = 64;
+    let (w, h) = (cell * keys.len() as i32, cell * sizes.len() as i32 + 120);
+    let mut sheet = vec![0xFF_10_10_18u32; (w * h) as usize];
+    for (row, size) in sizes.iter().enumerate() {
+        let mut s = super::testkit::style();
+        s.size = *size;
+        eprintln!(
+            "PREVIEW size={size} glyph_scale={} shape={:?}",
+            super::bubble_paint::glyph_scale_for(s.shape, *size),
+            s.shape
+        );
+        for (col, key) in keys.into_iter().enumerate() {
+            let bubble = crate::config::Bubble {
+                key: crate::keys::Key::Char(key),
+                x: col as i32 * cell + (cell - size) / 2,
+                y: row as i32 * cell + (cell - size) / 2,
+                inject: crate::config::default_inject_for(crate::keys::Key::Char(key)),
+            };
+            let mut chrome =
+                super::testkit::chrome_window(super::testkit::window_view(), (-10_000, -10_000));
+            chrome.window = None;
+            chrome.brand = None;
+            chrome.brand_laser = false;
+            super::render_scene(&mut sheet, w, h, &[bubble], &[], None, None, &chrome, &s);
+        }
+    }
+    // The window's own label scale: the word box at scale 3 on a
+    // dark plate, the words the owner reads.
+    let words = [
+        "key-9",
+        "key-g",
+        "grip jqy p",
+        "close",
+        "#a855f7",
+        "O0o 1lI 5S 2Z",
+    ];
+    let (px, mut py) = (8_i32, cell * sizes.len() as i32 + 8);
+    for word in words {
+        let gw = (word.chars().count() as i32 * 6 - 1).max(0) * 3;
+        let plate = super::testkit::style();
+        super::paint_box::paint_word_box(
+            &mut sheet,
+            w,
+            h,
+            (px, py, gw + 16, 26),
+            word,
+            3,
+            1.0,
+            &plate,
+            5.0,
+        );
+        py += 22;
+    }
+    let mut out = Vec::with_capacity((w * h * 3) as usize);
+    for p in &sheet {
+        out.push(((p >> 16) & 0xFF) as u8);
+        out.push(((p >> 8) & 0xFF) as u8);
+        out.push((p & 0xFF) as u8);
+    }
+    let mut ppm = format!("P6\n{w} {h}\n255\n").into_bytes();
+    ppm.extend_from_slice(&out);
+    std::fs::write("/tmp/oqs_font_preview.ppm", ppm).expect("the sheet writes");
+}
+
+#[test]
+fn the_descender_letters_ride_whole_on_every_shape_and_size() {
+    // The descender law's no-clip half (night-cafe-2): g, j, p, q and
+    // y carry ink below the baseline, and on every shape at every
+    // size in the band the ink that paints is exactly the ink the
+    // seat predicts - the tail steps the scale down where the
+    // silhouette would cut it, never losing a stroke.
+    for size in [12_i32, 20, 28, 36, 48, 96] {
+        for shape in crate::settings::AdcStyle::ALL {
+            for c in ['g', 'j', 'p', 'q', 'y'] {
+                let (w, h) = (128, 128);
+                let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+                let (bx, by) = ((w - size) / 2, (h - size) / 2);
+                let bubbles = [crate::config::Bubble {
+                    key: crate::keys::Key::Char(c),
+                    x: bx,
+                    y: by,
+                    inject: crate::config::default_inject_for(crate::keys::Key::Char(c)),
+                }];
+                let mut s = super::testkit::style();
+                s.shape = shape;
+                s.opacity = 1.0;
+                s.size = size;
+                let mut chrome = super::testkit::chrome_window(
+                    super::testkit::window_view(),
+                    (-10_000, -10_000),
+                );
+                chrome.window = None;
+                super::render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &chrome, &s);
+                let full = super::premultiplied(super::LETTER_INK, 1.0);
+                let ink = (by..by + size)
+                    .flat_map(|py| (bx..bx + size).map(move |px| (py, px)))
+                    .filter(|&(py, px)| pixels[(py * w + px) as usize] == full)
+                    .count();
+                let expected = super::testkit::krypton_full_ink(c, shape, size);
+                assert_eq!(
+                    i64::try_from(ink).expect("usize into i64"),
+                    expected,
+                    "the descender letter {c} rides {shape:?} whole at {size} px: {ink} painted, \
+                     {expected} predicted"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn the_descender_letter_seats_on_its_ink_and_steps_down_only_to_fit() {
+    // The seat's arithmetic: at the default size on the circle a
+    // descender letter keeps the cell's scale (5) and its ink - the
+    // rows from the first inked one to the descender row - is
+    // centered in the bubble; the 9 keeps the geometric seat (its
+    // ink fills the classic cell, no lift, no descender).
+    let glyph = |c: char| crate::overlay::font::oqs_glyph(c).expect("the glyph");
+    let circle = crate::settings::AdcStyle::Circle;
+    let (g_scale, g_top) = super::bubble_paint::seat_glyph(circle, 48, Some(glyph('g')), true);
+    assert_eq!(
+        g_scale, 5,
+        "the g keeps the cell's scale at the default size"
+    );
+    let ink_rows = 6; // rows 2..=7
+    assert_eq!(
+        g_top,
+        (48 - ink_rows * 5) / 2 - 2 * 5,
+        "the g's ink (its bowl and tail) is centered in the bubble"
+    );
+    let (nine_scale, nine_top) =
+        super::bubble_paint::seat_glyph(circle, 48, Some(glyph('9')), false);
+    assert_eq!(nine_scale, 5);
+    assert_eq!(nine_top, (48 - 35) / 2, "the 9 keeps the geometric seat");
+    // The step-down, measured (night-cafe-2): the g's ink is six
+    // rows - shorter than the seven-row cell - so seated on its ink
+    // it fits wherever the cell fits and never steps on the circle;
+    // the p's and the y's ink is seven rows hung one row low, and on
+    // the circle at 44 px the cell's scale (5) would push the tail's
+    // corner past the silhouette, so the seat steps to 4 - never
+    // under 1, never above the cell's own scale.
+    for c in ['g', 'q', 'j'] {
+        for size in [12_i32, 20, 28, 36, 44, 48, 64, 96] {
+            let (scale, _) = super::bubble_paint::seat_glyph(circle, size, Some(glyph(c)), true);
+            assert_eq!(
+                scale,
+                super::bubble_paint::glyph_scale_for(circle, size),
+                "{c} at {size}"
+            );
+        }
+    }
+    let (p_scale, _) = super::bubble_paint::seat_glyph(circle, 44, Some(glyph('p')), true);
+    assert_eq!(
+        p_scale, 4,
+        "the p's tail steps the circle's 44 px seat down from 5"
+    );
+    assert_eq!(super::bubble_paint::glyph_scale_for(circle, 44), 5);
+    for shape in crate::settings::AdcStyle::ALL {
+        for c in ['g', 'j', 'p', 'q', 'y'] {
+            for size in [12_i32, 16, 20, 24, 36, 44, 60, 96] {
+                let (scale, top) =
+                    super::bubble_paint::seat_glyph(shape, size, Some(glyph(c)), true);
+                let cell = super::bubble_paint::glyph_scale_for(shape, size);
+                assert!(
+                    scale >= 1 && scale <= cell,
+                    "{c} on {shape:?} at {size}: scale {scale}"
+                );
+                let first = (0..8).find(|r| glyph(c)[*r] != 0).expect("inked") as i32;
+                assert!(
+                    top + first * scale >= 0,
+                    "the first inked row starts inside the bubble: {c} on {shape:?} at {size}"
+                );
+            }
+        }
+    }
+}

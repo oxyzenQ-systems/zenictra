@@ -2981,6 +2981,46 @@ night's record lives at docs/audit-night-cafe-2-lts.md. The
 changelog, the innovation ledger, RULES, CREDIBILITY and the docs
 index sync in the same commit.
 
+Move 5, the oQs face's descender row (the owner's report: hard to
+read at small sizes, 9 and g indistinguishable, "is that a
+limitation?"). It was, and the estate's own pins were the proof: the
+5x7 cell had been pushed to its measured limit over earlier nights -
+the g's wide under-sweep, the 9's straight stem, pins holding the
+two "at least 8 px apart, 4 under a one-row shift" - and the owner
+still read them as one glyph, because in seven rows a g can only be
+a 9 shifted down a row: the cell has no row under the baseline. The
+tables carry EIGHT rows now (`GLYPH_ROWS`; the classic seven and one
+descender row): the g is an x-height bowl (rows 2-5, where o, c and
+e live) with its wide sweep BELOW the baseline, the q a bowl on a
+two-row stem, the y its arms on a sweep, the j its hook, the p its
+stem one row past the bowl - and every other glyph leaves the row
+bare, so no digit, capital or mark can wear a descender's shape.
+Measured on the rows: g against 9 reads 23 px apart on the direct
+alignment and never under 12 on any one-row shift (8 and 4 before);
+the rendered sheet (the preview lane, /tmp/oqs_font_preview.ppm)
+shows key-9 and key-g as plainly different words at label scale and
+the g and q bubbles reading as letters from 36 px up. The line
+keeps its seven rows (`GLYPH_H`): every box, scale and seat is the
+classic cell's, so every glyph without a descender paints the bytes
+it painted before, and a descender hangs below the line into the
+box's own padding. In a bubble a descender letter seats on its INK
+(the bowl above the middle, the tail under it) and its scale steps
+down only where the tail's corner would leave the silhouette -
+measured: the g, j and q never step on the circle (their ink is
+shorter than the cell), the p and y step at 44 px - never under 1,
+never above the cell's scale. The honest limit, named: at 28-32 px
+a bubble's letter is 15x21 px, the physics of a 28 px button, and
+the difference between two round letters is one row of pixels
+there; at scale 1 the face is the bitmap by law (nothing user-facing
+renders at scale 1 except the 12 px floor). Instruments: the
+rewritten pair pins (the descender family, the painted g, the field
+pair) + the no-clip pin (g, j, p, q and y ride whole on every shape
+at 12, 20, 28, 36, 48 and 96 px) + the seat pin + the preview lane.
+The proof lane's key audit read the tables as seven rows and would
+have gone blind on the eighth; it reads the table's own count now.
+The changelog, the innovation ledger, RULES, CREDIBILITY and the
+docs index sync in the same commit.
+
 ### night-cafe-1 (2026-12-28) — prepare close LTS: the example refreshed, the dynamic cursor
 
 The owner's close-LTS pass, one ask per move.

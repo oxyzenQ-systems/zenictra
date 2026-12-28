@@ -87,7 +87,7 @@ pub(super) fn paint_glyph_field(
     width: i32,
     height: i32,
     cell: (i32, i32, i32, i32),
-    rows: [u8; 7],
+    rows: [u8; 8],
     scale: i32,
     alpha: f64,
     clip: Option<(i32, i32, i32, i32)>,
@@ -145,7 +145,7 @@ pub(super) fn paint_word_field(
     alpha: f64,
     clip: Option<(i32, i32, i32, i32)>,
     ink: Rgb,
-    face: fn(char) -> Option<[u8; 7]>,
+    face: fn(char) -> Option<[u8; 8]>,
 ) {
     for (i, ch) in word.chars().enumerate() {
         let Some(rows) = face(ch) else {
@@ -474,7 +474,7 @@ pub(super) fn paint_word_face(
     scale: i32,
     alpha: f64,
     clip: Option<(i32, i32, i32, i32)>,
-    face: fn(char) -> Option<[u8; 7]>,
+    face: fn(char) -> Option<[u8; 8]>,
 ) {
     paint_word_face_ink(
         pixels, width, height, rect, word, scale, alpha, clip, face, LETTER_INK,
@@ -493,7 +493,7 @@ pub(super) fn paint_word_face_ink(
     scale: i32,
     alpha: f64,
     clip: Option<(i32, i32, i32, i32)>,
-    face: fn(char) -> Option<[u8; 7]>,
+    face: fn(char) -> Option<[u8; 8]>,
     ink: Rgb,
 ) {
     // night-caffeine-2, one law at every scale: the field face —

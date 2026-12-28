@@ -185,6 +185,73 @@ pub(crate) fn glyph_scale_for(shape: crate::settings::AdcStyle, size: i32) -> i3
     (k as i32).max(1)
 }
 
+/// The descender law (night-cafe-2, the owner's "9 vs g"): since
+/// the night the glyph tables carry EIGHT rows - the classic seven
+/// and one descender row under the baseline - and g, j, p, q and y
+/// wear it. A letter with ink below the baseline seats on its INK
+/// in a bubble (the bowl above the middle, the tail under it: the
+/// shape a reader tells a 9 by - the 9's bowl rides the cap line
+/// and its stem ends ON the baseline), and its scale steps down -
+/// one step at a time, never below 1 - while any ink cell's far
+/// corner would leave the silhouette: the no-clip law
+/// (night-cybergym-6) holds for the tail exactly as it held for
+/// the cell. Every other glyph keeps the cell's own scale and the
+/// optical lift. Pure; returns the scale and the cell's top edge
+/// inside the bubble.
+pub(super) fn seat_glyph(
+    shape: crate::settings::AdcStyle,
+    size: i32,
+    glyph: Option<[u8; 8]>,
+    lowercase: bool,
+) -> (i32, i32) {
+    let cell_scale = glyph_scale_for(shape, size);
+    let Some(glyph) = glyph else {
+        return (cell_scale, (size - font::GLYPH_H as i32 * cell_scale) / 2);
+    };
+    if glyph[7] == 0 {
+        // The optical centering (night-cybergym-6): a lone x-height
+        // letter lifts half a row so its mass sits centered.
+        let x_height = lowercase && glyph[0] == 0 && glyph[1] == 0;
+        let lift = i32::from(x_height) * (cell_scale / 2);
+        return (
+            cell_scale,
+            (size - font::GLYPH_H as i32 * cell_scale) / 2 - lift,
+        );
+    }
+    let first = (0..font::GLYPH_ROWS as usize)
+        .find(|r| glyph[*r] != 0)
+        .unwrap_or(0) as i32;
+    let rows = font::GLYPH_ROWS as i32;
+    let (center, radius) = (f64::from(size) / 2.0, f64::from(size) / 2.0);
+    let fits = |scale: i32, cell_top: i32| -> bool {
+        for r in first..rows {
+            for c in 0..5 {
+                if glyph[r as usize] & (1 << (4 - c)) == 0 {
+                    continue;
+                }
+                for (dx, dy) in [(0, 0), (scale, 0), (0, scale), (scale, scale)] {
+                    let px = (size - font::GLYPH_W as i32 * scale) / 2 + c * scale + dx;
+                    let py = cell_top + r * scale + dy;
+                    let (ex, ey) = (f64::from(px) - center, f64::from(py) - center);
+                    if shape_sdf(shape, ex, ey, radius) > 0.0 {
+                        return false;
+                    }
+                }
+            }
+        }
+        true
+    };
+    let mut scale = cell_scale;
+    loop {
+        let ink_h = (rows - first) * scale;
+        let cell_top = (size - ink_h) / 2 - first * scale;
+        if scale <= 1 || fits(scale, cell_top) {
+            return (scale, cell_top);
+        }
+        scale -= 1;
+    }
+}
+
 // The paint twin carries the same allowance as the frame above:
 // one flat value, eight fields of one bubble's render, not a
 // design smell.
@@ -262,9 +329,6 @@ pub(super) fn paint_bubble(
 
     // The glyph scale: the shape's own inscribed cell — every
     // corner-inker rides whole, no silhouette ever clips the ink.
-    let glyph_scale = glyph_scale_for(style.shape, size);
-    let glyph_w = font::GLYPH_W as i32 * glyph_scale;
-    let glyph_h = font::GLYPH_H as i32 * glyph_scale;
 
     // The bubble's own glyph, hoisted from the walk (the optical
     // centering below reads it, and the loop no longer re-resolves
@@ -293,9 +357,11 @@ pub(super) fn paint_bubble(
     // decides (rows 0-1 blank AND the bubble's key a lowercase
     // letter): the arrows, the digits, and the ascenders keep the
     // geometric seat.
-    let x_height = matches!(bubble.key, crate::keys::Key::Char(c) if c.is_ascii_lowercase())
-        && glyph.is_some_and(|g| g[0] == 0 && g[1] == 0);
-    let gy_lift = i32::from(x_height) * (glyph_scale / 2);
+    // The seat (the same optical law, and the descender law beside
+    // it - night-cafe-2): the glyph's own table decides.
+    let lowercase = matches!(bubble.key, crate::keys::Key::Char(c) if c.is_ascii_lowercase());
+    let (glyph_scale, gy0) = seat_glyph(style.shape, size, glyph, lowercase);
+    let glyph_w = font::GLYPH_W as i32 * glyph_scale;
 
     // The bounding box, clipped to the buffer (the sink shifts the
     // PAINT, so the box sinks with it; the birth's warp shifts it
@@ -364,12 +430,11 @@ pub(super) fn paint_bubble(
     // silhouette.
     if let Some(glyph) = glyph {
         let gx0 = (size - glyph_w) / 2;
-        let gy0 = (size - glyph_h) / 2 - gy_lift;
         let cell = (
             bubble.x + warp_dx + gx0,
             bubble.y + sink + warp_dy + gy0,
             glyph_w,
-            glyph_h,
+            font::GLYPH_ROWS as i32 * glyph_scale,
         );
         paint_box::paint_glyph_field(
             pixels,

@@ -82,7 +82,7 @@ fn non_letters_answer_none() {
     }
     for c in ['=', '\\', ';', '\'', ',', '/', '(', ')', '_'] {
         let g = glyph(c).expect("the mark");
-        assert_eq!(g.len(), 7, "{c:?} carries seven rows");
+        assert_eq!(g.len(), 8, "{c:?} carries the table's eight rows");
         assert!(g.iter().any(|row| *row != 0), "{c:?} paints ink");
         assert!(
             g.iter().all(|row| row & !0b1_1111 == 0),
@@ -233,37 +233,39 @@ fn the_stems_whole_the_first_face_broke() {
 
 #[test]
 fn the_painted_g_stands_apart_from_the_nine() {
-    // The owner's pair (night-cybercryo-1): `9` and `g` read as one
-    // glyph at label scale. The classic g took the wide under-swing
-    // at night-cybergym-6 — but the overlay paints oqs_glyph, and
-    // the first face's g kept the old 9-like tail. The painted g now
-    // IS the repaired classic g: a bottom bar at least 3 px wide
-    // against the 9's thin tail, and the two shapes at least 4 px
-    // apart even when one is shifted a row against the other (a
-    // label shows one glyph: the eye compares shapes, not
-    // baselines).
+    // The owner's pair, named again at night-cafe-2: the 5x7 cell
+    // was pushed to its measured limit (a wide under-swing, a
+    // straight 9, the pins holding the two "8 px apart") and the
+    // owner still read them as one glyph - the proof that the CELL
+    // was the limit, not the shapes. The table carries a descender
+    // row now: the g's bowl is x-height (rows 2-5, where o, c and e
+    // live) and its wide sweep rides row 7 - BELOW the baseline -
+    // while the 9's bowl rides the cap line and its stem ends ON
+    // the baseline with the descender row bare. The pins: the two
+    // tables (classic and oQs) agree on the g, the painted g is the
+    // descender g, and the shapes sit at least 12 px apart on every
+    // alignment a label can show (direct, and each shifted one row
+    // against the other).
     let g = oqs_glyph('g').expect("the g");
-    let nine = oqs_glyph('9').expect("the 9");
-    assert_eq!(
-        g,
-        glyph('g').expect("the classic g"),
-        "the painted g is the repaired g"
-    );
-    assert!(g[6].count_ones() >= 3, "the g's under-swing sweeps wide");
-    assert!(
-        nine[6].count_ones() <= 2,
-        "the 9's bottom stays the thin tail"
-    );
-    let rows = |g: [u8; 7]| g;
-    let d = |a: [u8; 7], b: [u8; 7]| (0..7).map(|r| (a[r] ^ b[r]).count_ones()).sum::<u32>();
-    let up = (0..6)
-        .map(|r| (rows(g)[r + 1] ^ nine[r]).count_ones())
+    let classic = glyph('g').expect("the classic g");
+    assert_eq!(g, classic, "the painted g is the classic g");
+    assert_eq!(g[7], 0b11110, "the g's wide sweep rides the descender row");
+    assert_eq!(g[6], 0b00011, "the g's stem lands on the baseline");
+    assert_eq!(g[1], 0, "the g's bowl is x-height - the cap line is bare");
+    let nine = oqs_glyph('9').expect("the nine");
+    assert_eq!(nine[7], 0, "the 9 never wears the descender row");
+    let d = |a: [u8; 8], b: [u8; 8]| (0..8).map(|r| (a[r] ^ b[r]).count_ones()).sum::<u32>();
+    let up = (0..7)
+        .map(|r| (g[r + 1] ^ nine[r]).count_ones())
         .sum::<u32>();
-    let down = (0..6)
+    let down = (0..7)
         .map(|r| (g[r] ^ nine[r + 1]).count_ones())
         .sum::<u32>();
     let least = d(g, nine).min(up).min(down);
-    assert!(least >= 4, "the g and the 9 are {least} px apart, 4 wanted");
+    assert!(
+        least >= 12,
+        "the g and the 9 are {least} px apart, 12 wanted"
+    );
 }
 
 #[test]
@@ -285,7 +287,7 @@ fn the_one_stands_on_its_base() {
     assert_ne!(one, classic, "the 1 carries its chamfer (the flag)");
     let l = oqs_glyph('l').expect("the l");
     let i = oqs_glyph('i').expect("the i");
-    let d = |a: [u8; 7], b: [u8; 7]| (0..7).map(|r| (a[r] ^ b[r]).count_ones()).sum::<u32>();
+    let d = |a: [u8; 8], b: [u8; 8]| (0..7).map(|r| (a[r] ^ b[r]).count_ones()).sum::<u32>();
     assert!(d(one, l) >= 4, "the 1 and the l are {} px apart", d(one, l));
     assert!(d(one, i) >= 3, "the 1 and the i are {} px apart", d(one, i));
 }
@@ -386,30 +388,46 @@ fn every_oqs_glyph_is_non_empty_and_in_domain() {
 
 #[test]
 fn the_g_rides_a_descender_hook_the_nine_cannot_wear() {
-    // The audit's vision model read the 5x7 `g` as `9` at label
-    // scale — the old tail (a 3-px hook under the bowl) read as
-    // 9's closed bottom. The repaired tail rides the wide left
-    // under-swing the y's own bottom wears (the descender family's
-    // language), while 9's bottom is the thin STRAIGHT stem
-    // (night-cybercryo-11) a hook cannot wear. The pins: the hook
-    // row carries at least 3 px against 9's 1, and the two glyphs'
-    // bottom rows differ.
-    let g = glyph('g').expect("the g");
+    // The descender family (night-cafe-2): g, j, p, q and y carry
+    // ink BELOW the baseline - the row the classic 5x7 cell never
+    // had - and every other glyph leaves it bare, so a digit, a
+    // capital or a mark can never wear a descender's shape.
+    for c in ['g', 'j', 'p', 'q', 'y'] {
+        let g = glyph(c).expect("the descender letter");
+        let face = oqs_glyph(c).expect("the face's descender letter");
+        assert_ne!(g[7], 0, "{c} wears the descender row");
+        assert_eq!(g, face, "{c} wears one shape in both tables");
+        let nine = glyph('9').expect("the 9");
+        assert_ne!(g[7], nine[7], "the {c}'s bottom is not the 9's bottom");
+    }
     let nine = glyph('9').expect("the 9");
-    let y = glyph('y').expect("the y");
-    assert!(
-        g[6].count_ones() >= 3,
-        "the g's descender hook sweeps wide (the y's own language)"
-    );
-    assert!(
-        y[6].count_ones() >= 3,
-        "the y keeps the descender family's wide hook"
-    );
+    assert_eq!(nine[7], 0, "the 9's descender row is bare");
     assert!(
         nine[6].count_ones() <= 2,
         "the 9's bottom stays the thin straight stem"
     );
-    assert_ne!(g[6], nine[6], "the two bottoms cannot read as one");
+    // Every letter that is not a descender letter keeps row 7 bare.
+    for c in 'a'..='z' {
+        if "gjpqy".contains(c) {
+            continue;
+        }
+        let g = glyph(c).expect("the letter");
+        assert_eq!(g[7], 0, "{c} never wears the descender row");
+    }
+    for c in 'A'..='Z' {
+        assert_eq!(
+            glyph(c).expect("the capital")[7],
+            0,
+            "{c} never wears the descender row"
+        );
+    }
+    for c in '0'..='9' {
+        assert_eq!(
+            glyph(c).expect("the digit")[7],
+            0,
+            "{c} never wears the descender row"
+        );
+    }
 }
 
 #[test]
@@ -428,7 +446,7 @@ fn the_nine_wears_a_straight_tail_the_hook_cannot_confuse() {
     assert_eq!(nine[4], 0b00001, "the stem rides the right rim");
     assert_eq!(nine[5], 0b00001, "the stem runs straight");
     assert_eq!(nine[6], 0b00001, "the tail lands on the baseline, no curl");
-    let d = |a: [u8; 7], b: [u8; 7]| (0..7).map(|r| (a[r] ^ b[r]).count_ones()).sum::<u32>();
+    let d = |a: [u8; 8], b: [u8; 8]| (0..7).map(|r| (a[r] ^ b[r]).count_ones()).sum::<u32>();
     assert!(
         d(nine, g) >= 8,
         "the 9 and the g are {} px apart, 8 wanted",

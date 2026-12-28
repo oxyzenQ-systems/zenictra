@@ -193,17 +193,24 @@ def vals_of(block):
     return [int(x, 2) for x in re.findall(r"0b([01]{5})", block)]
 
 
+# night-cafe-2: the glyph tables carry EIGHT 5-bit rows - the
+# classic seven plus the descender row (g, j, p, q and y wear it;
+# every other glyph leaves it blank). The audit reads the table's
+# own count, so a ninth row could never pass unseen.
+GLYPH_ROWS = 8
+
+
 def rows_of(block):
-    """One glyph: exactly seven 5-bit rows, or None."""
+    """One glyph: exactly the table's 5-bit rows, or None."""
     v = vals_of(block)
-    return v if len(v) == 7 else None
+    return v if len(v) == GLYPH_ROWS else None
 
 
 def const_rows(name):
     """A const table: every row of its values, or None."""
     m = re.search(r"const %s[^=]*=\s*\[(.*?)\];" % name, font_src, re.S)
     v = vals_of(m.group(1)) if m else []
-    return v if v and len(v) % 7 == 0 else None
+    return v if v and len(v) % GLYPH_ROWS == 0 else None
 
 
 def has_ink(rows):
@@ -229,10 +236,17 @@ def glyph_ink(sp):
     the face carries over the classic ones, the marks by dispatch."""
     if sp in LETTERS:
         i = "abcdefghijklmnopqrstuvwxyz".index(sp)
-        return FACE[7 * i:7 * i + 7] if FACE and len(FACE) == 7 * 26 else None
+        return (
+            FACE[GLYPH_ROWS * i:GLYPH_ROWS * (i + 1)]
+            if FACE and len(FACE) == GLYPH_ROWS * 26
+            else None
+        )
     if sp in DIGITS:
-        return FIG.get(sp) or (DIGITS_G[7 * int(sp):7 * int(sp) + 7]
-                              if DIGITS_G and len(DIGITS_G) == 70 else None)
+        return FIG.get(sp) or (
+            DIGITS_G[GLYPH_ROWS * int(sp):GLYPH_ROWS * (int(sp) + 1)]
+            if DIGITS_G and len(DIGITS_G) == GLYPH_ROWS * 10
+            else None
+        )
     return FIG.get(sp) or const_rows(MARK[sp]) if sp in MARK else None  # the dispatch names the const
 
 

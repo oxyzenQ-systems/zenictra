@@ -46,6 +46,15 @@ pub const GLYPH_W: u32 = 5;
 /// The glyph height of the embedded font, in pixels.
 pub const GLYPH_H: u32 = 7;
 
+/// The glyph TABLE's row count (night-cafe-2, the owner's "9 vs g"):
+/// the classic seven rows plus ONE descender row under the baseline,
+/// the row a 5x7 cell never had and the reason a g could only be a 9
+/// shifted down one row. g, j, p, q and y wear it; every other glyph
+/// leaves it blank, so the LINE keeps `GLYPH_H` rows (the boxes, the
+/// scales and every line's seat are the classic cell's) and a
+/// descender hangs below the line into the box's own padding.
+pub const GLYPH_ROWS: u32 = 8;
+
 /// The letter `c` as 7 row bytes (the low 5 bits of each byte are
 /// the row, MSB left). LOWERCASE letters answer the lowercase glyph
 /// table (night-masterclass-1: the owner's UX law — a bubble bound
@@ -53,7 +62,7 @@ pub const GLYPH_H: u32 = 7;
 /// classic shapes so the table stays reachable, but nothing in the
 /// product renders uppercase anymore. Everything else answers
 /// `None`.
-pub fn glyph(c: char) -> Option<[u8; 7]> {
+pub fn glyph(c: char) -> Option<[u8; 8]> {
     let index = match c {
         'a'..='z' => return Some(LOWERCASE[c as usize - 'a' as usize]),
         'A'..='Z' => c as usize - 'A' as usize,
@@ -137,56 +146,56 @@ pub use self::glyphs::{ArrowKind, arrow_glyph};
 /// shapes (crystal cuts land where crystal cuts read), and since
 /// night-cybercryo-1 so does the 1's base: a foot the digit needs
 /// to stand apart from l and i.
-fn oqs_figure(c: char) -> Option<[u8; 7]> {
+fn oqs_figure(c: char) -> Option<[u8; 8]> {
     Some(match c {
         // 1 — the base rides whole (night-cybercryo-1: the first
         // face's tapered base took the foot off the one and it read
         // as l and i at label scale, three pixels apart); the cut
         // lands on the flag instead, its free end chamfered.
         '1' => [
-            0b00100, 0b01000, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110,
+            0b00100, 0b01000, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110, 0b00000,
         ],
         // 2 — the five-wide baseline bar chamfered at both ends.
         '2' => [
-            0b01110, 0b10001, 0b00001, 0b00010, 0b00100, 0b01000, 0b01110,
+            0b01110, 0b10001, 0b00001, 0b00010, 0b00100, 0b01000, 0b01110, 0b00000,
         ],
         // 3 — the five-wide top bar chamfered at both ends.
         '3' => [
-            0b01110, 0b00010, 0b00100, 0b00010, 0b00001, 0b10001, 0b01110,
+            0b01110, 0b00010, 0b00100, 0b00010, 0b00001, 0b10001, 0b01110, 0b00000,
         ],
         // 4 — the crossbar chamfered at both ends (the bar between
         // the stem and the wall, tapered like the z's bars).
         '4' => [
-            0b00010, 0b00110, 0b01010, 0b10010, 0b01110, 0b00010, 0b00010,
+            0b00010, 0b00110, 0b01010, 0b10010, 0b01110, 0b00010, 0b00010, 0b00000,
         ],
         // 5 — the five-wide top bar chamfered at both ends.
         '5' => [
-            0b01110, 0b10000, 0b11110, 0b00001, 0b00001, 0b10001, 0b01110,
+            0b01110, 0b10000, 0b11110, 0b00001, 0b00001, 0b10001, 0b01110, 0b00000,
         ],
         // 7 — the five-wide top bar chamfered at both ends.
         '7' => [
-            0b01110, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000,
+            0b01110, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000, 0b00000,
         ],
         // # — both rails chamfered at both ends (the rails now span
         // exactly the two uprights, the grid reading tighter).
         '#' => [
-            0b01010, 0b01010, 0b01110, 0b01010, 0b01110, 0b01010, 0b01010,
+            0b01010, 0b01010, 0b01110, 0b01010, 0b01110, 0b01010, 0b01010, 0b00000,
         ],
         // + — the five-wide bar chamfered at both ends.
         '+' => [
-            0b00000, 0b00100, 0b00100, 0b01110, 0b00100, 0b00100, 0b00000,
+            0b00000, 0b00100, 0b00100, 0b01110, 0b00100, 0b00100, 0b00000, 0b00000,
         ],
         // - — the same single bar, chamfered.
         '-' => [
-            0b00000, 0b00000, 0b00000, 0b01110, 0b00000, 0b00000, 0b00000,
+            0b00000, 0b00000, 0b00000, 0b01110, 0b00000, 0b00000, 0b00000, 0b00000,
         ],
         // = — both bars chamfered (the two tapers).
         '=' => [
-            0b00000, 0b00000, 0b01110, 0b00000, 0b01110, 0b00000, 0b00000,
+            0b00000, 0b00000, 0b01110, 0b00000, 0b01110, 0b00000, 0b00000, 0b00000,
         ],
         // _ — the baseline bar chamfered at both ends.
         '_' => [
-            0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b01110,
+            0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b01110, 0b00000,
         ],
         _ => return None,
     })
@@ -199,7 +208,7 @@ fn oqs_figure(c: char) -> Option<[u8; 7]> {
 /// the uppercase — the shapes a brand face reshapes are the
 /// LETTERS and the FIGURES a cut reads on; nothing else moves.
 /// Pure, table-local, the same 5x7 law.
-pub fn oqs_glyph(c: char) -> Option<[u8; 7]> {
+pub fn oqs_glyph(c: char) -> Option<[u8; 8]> {
     match c {
         'a'..='z' => Some(OQS[c as usize - 'a' as usize]),
         _ => oqs_figure(c).or_else(|| glyph(c)),
@@ -280,10 +289,10 @@ struct KryptonGlyph {
 }
 
 impl KryptonGlyph {
-    fn build(glyph: &[u8; 7]) -> Self {
+    fn build(glyph: &[u8; 8]) -> Self {
         let ss = KRYPTON_SS;
         let cols = 5 * ss + 1 + 2 * KRYPTON_HALO;
-        let rows = 7 * ss + 1 + 2 * KRYPTON_HALO;
+        let rows = glyph.len() * ss + 1 + 2 * KRYPTON_HALO;
         let mut field = vec![0f32; cols * rows];
         for i in 0..rows {
             for j in 0..cols {
@@ -318,9 +327,9 @@ impl KryptonGlyph {
 /// table). The mutex keeps the law sound wherever a future lane
 /// paints from; the uncontended lock is nanoseconds against a
 /// bilinear lookup.
-fn krypton_glyph(rows: &[u8; 7]) -> std::sync::Arc<KryptonGlyph> {
+fn krypton_glyph(rows: &[u8; 8]) -> std::sync::Arc<KryptonGlyph> {
     static CACHE: std::sync::OnceLock<
-        std::sync::Mutex<std::collections::HashMap<[u8; 7], std::sync::Arc<KryptonGlyph>>>,
+        std::sync::Mutex<std::collections::HashMap<[u8; 8], std::sync::Arc<KryptonGlyph>>>,
     > = std::sync::OnceLock::new();
     let cache = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
     let mut guard = cache.lock().unwrap_or_else(|poison| poison.into_inner());
@@ -338,11 +347,11 @@ fn krypton_glyph(rows: &[u8; 7]) -> std::sync::Arc<KryptonGlyph> {
 /// contribute a distance under 1 (anything farther sits past every
 /// band the ink law reads), so the walk stays local and exact.
 /// Pure; the sampled field's own sampler.
-fn glyph_field(rows: &[u8; 7], x: f64, y: f64) -> f64 {
+fn glyph_field(rows: &[u8; 8], x: f64, y: f64) -> f64 {
     let col = x.floor() as i64;
     let row = y.floor() as i64;
     let ink = |r: i64, c: i64| -> bool {
-        (0..7).contains(&r)
+        (0..rows.len() as i64).contains(&r)
             && (0..5).contains(&c)
             && rows[r as usize] & (1 << (4 - c as usize)) != 0
     };
@@ -406,7 +415,7 @@ fn glyph_field(rows: &[u8; 7], x: f64, y: f64) -> f64 {
 /// o's counter at 20 px — the linear band is the honest law.)
 /// Pure.
 #[must_use]
-pub fn krypton_pixel_alpha(rows: &[u8; 7], x: f64, y: f64, scale: i32) -> f64 {
+pub fn krypton_pixel_alpha(rows: &[u8; 8], x: f64, y: f64, scale: i32) -> f64 {
     let d = krypton_glyph(rows).at(x, y);
     (0.5 - d * f64::from(scale)).clamp(0.0, 1.0)
 }
@@ -433,11 +442,11 @@ pub struct KryptonMask {
 }
 
 /// The mask cache's own map type (the clippy law's own ask).
-type KryptonMaskCache = std::collections::HashMap<([u8; 7], i32), std::sync::Arc<KryptonMask>>;
+type KryptonMaskCache = std::collections::HashMap<([u8; 8], i32), std::sync::Arc<KryptonMask>>;
 
 /// The mask cache: one build per (glyph rows, scale). The mutex
 /// keeps the law sound wherever a future lane paints from.
-fn krypton_mask_cached(rows: &[u8; 7], scale: i32) -> std::sync::Arc<KryptonMask> {
+fn krypton_mask_cached(rows: &[u8; 8], scale: i32) -> std::sync::Arc<KryptonMask> {
     static CACHE: std::sync::OnceLock<std::sync::Mutex<KryptonMaskCache>> =
         std::sync::OnceLock::new();
     let cache = CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
@@ -453,7 +462,7 @@ fn krypton_mask_cached(rows: &[u8; 7], scale: i32) -> std::sync::Arc<KryptonMask
 /// device rectangle plus the halo, each pixel's alpha rounded to its
 /// byte (the same rounding the premultiplied blit rides, so a full
 /// pixel's byte is exactly 255 and the pins' arithmetic holds).
-fn build_krypton_mask(rows: &[u8; 7], scale: i32) -> KryptonMask {
+fn build_krypton_mask(rows: &[u8; 8], scale: i32) -> KryptonMask {
     if scale < 1 {
         return KryptonMask {
             x0: 0,
@@ -476,8 +485,8 @@ fn build_krypton_mask(rows: &[u8; 7], scale: i32) -> KryptonMask {
         };
     };
     let lc = (0..5).rfind(|c| col_ink(*c)).unwrap_or(fc);
-    let fr = (0..7).find(|r| rows[*r] != 0).unwrap_or(0);
-    let lr = (0..7).rfind(|r| rows[*r] != 0).unwrap_or(fr);
+    let fr = (0..rows.len()).find(|r| rows[*r] != 0).unwrap_or(0);
+    let lr = (0..rows.len()).rfind(|r| rows[*r] != 0).unwrap_or(fr);
     let s = scale;
     let x0 = fc as i32 * s - 1;
     let y0 = fr as i32 * s - 1;
@@ -505,7 +514,7 @@ fn build_krypton_mask(rows: &[u8; 7], scale: i32) -> KryptonMask {
 /// The glyph's mask at one scale, from the cache. Pure over the
 /// cached build; an impossible scale answers an empty mask.
 #[must_use]
-pub fn krypton_mask(rows: &[u8; 7], scale: i32) -> std::sync::Arc<KryptonMask> {
+pub fn krypton_mask(rows: &[u8; 8], scale: i32) -> std::sync::Arc<KryptonMask> {
     krypton_mask_cached(rows, scale)
 }
 

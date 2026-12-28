@@ -91,7 +91,7 @@ each below as they close.
    per-bubble lanes (brightening, bevels, the dim ink, the backdrop's
    walk toward black) and a cached per-pair ramp for every gradient,
    read once per row - the per-pixel read cost the window frame
-   1.72 → 2.44 ms and the row hoist returned it to 1.75 ms (release,
+   1.72 to 2.44 ms and the row hoist returned it to 1.75 ms (release,
    the audit seat). The gamma engine that stood beside the oklab
    backdrop as a one-word flip is retired whole, with the backdrop's
    duplicate transform; the light's ink token (the channel-space
@@ -100,6 +100,22 @@ each below as they close.
    tenth seat's source pins (no channel-space blend in the lane, one
    transform in one module, the ramp cache's contract) and the
    backdrop's retirement pin.
+
+5. **The oQs face's descender row** (the owner's "9 vs g
+   indistinguishable - is that a limitation?"). It was the cell:
+   the 5x7 domain had been pushed to its measured limit (pins
+   holding the pair 8 px apart) and still read as one glyph. The
+   tables carry eight rows - the classic seven plus a descender row
+   - and g, j, p, q and y wear it: the g is an x-height bowl with
+   its sweep below the baseline (23 px from the 9 on the direct
+   alignment, never under 12 under a shift; 8 and 4 before). The
+   line keeps seven rows, so every other glyph paints the bytes it
+   painted; in a bubble a descender letter seats on its ink and
+   steps its scale down only where the tail would clip (pinned
+   whole on every shape at six sizes). The limit named: a 28 px
+   bubble's letter is 15x21 px. Instruments: the rewritten pair
+   pins, the no-clip pin, the seat pin, the preview lane, and the
+   proof lane's key audit reading the table's own row count.
 
 ### night-cafe-1 (2026-12-28) — prepare close LTS: the example refreshed, the dynamic cursor
 

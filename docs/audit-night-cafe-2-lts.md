@@ -78,13 +78,13 @@ those laws pinned by a test that can fail. The engineering culture
 is the luxury: nothing in the window is a hardcoded color anymore.
 
 The gap, named by the owner and confirmed here: the oQs font at
-small sizes. The letters come from a low-resolution bitmap domain
-walked through a signed-distance field, which smooths the edges but
-cannot add shape information the bitmap never had - curved letters
-(`9`, `g`) collapse toward each other when a bubble is 12-16 px. The
-night's font move (the record's own entry) addresses the two letters
-the owner named and measures what the field can and cannot do; the
-honest limit is stated there. The second cost is speed: the sheet's
+small sizes. The letters come from a bitmap domain walked through a
+signed-distance field, which smooths the edges but cannot add shape
+information the bitmap never had - and the domain, seven rows, had
+no row under the baseline, so a `g` could only be a `9` shifted down
+one row. Section 8 is the night's font move: the descender row, the
+pair measured before and after, and the small-size limit named with
+its number. The second cost is speed: the sheet's
 own ink (labels and cells) is the remainder of the window frame after
 the backdrop was staged (1.6 ms of 1.75 ms on the audit seat) - a
 design cost with a number, not a law, and the next staging candidate.
@@ -252,3 +252,58 @@ Two catches on the way out, both the estate's own gates:
   round's remainders), which lived at `audit-night-cafe-2.md`. That
   record is restored byte-for-byte from its commit and this night's
   record lives here; the index lists both.
+
+## 8. The font: the limitation named, and the descender row (the owner's "9 vs g - is that a limitation?")
+
+What stood before, checked in the tree and in the pins: the glyph
+tables were 5x7 - 35 cells a glyph, no row under the baseline - and
+earlier nights had already pushed that cell to its measured limit
+for the owner's pair: the `g` wore a wide under-sweep, the `9` a
+straight stem, and the pins held the two "at least 8 px apart on
+the direct alignment, 4 under a one-row shift". Rendered on the
+preview lane (the bubbles at 28, 32, 36 and 44 px), `9`, `g` and `q`
+read as one letter at 28-32 px and `g` against `q` differed by one
+row at every size. The owner's eye was right and the pins were not
+wrong: the CELL was the limit. Yes - it was a limitation.
+
+What stands now:
+
+- The tables carry eight rows (`font.rs` `GLYPH_ROWS`): the classic
+  seven and ONE descender row under the baseline. `g` is an
+  x-height bowl (rows 2-5, where `o`, `c` and `e` live) with its
+  stem on the baseline and its wide sweep on the descender row; `q`
+  the same bowl on a two-row stem; `y` its arms on a sweep; `j` its
+  dot, stem and hook; `p` its stem one row past the bowl. Every
+  other glyph leaves the row bare, so no digit, capital or mark can
+  wear a descender's shape (pinned over the whole domain).
+- Measured on the rows: `g` against `9` is 23 px apart on the direct
+  alignment and never under 12 on any one-row shift (8 and 4
+  before). On the rendered sheet `key-9` and `key-g` read as
+  different words at label scale, and the `g` and `q` bubbles read
+  as letters from 36 px up.
+- The line keeps seven rows (`GLYPH_H`): every box, every scale and
+  every seat is the classic cell's, so a glyph without a descender
+  paints the bytes it painted before (the whole suite's byte pins
+  held untouched), and a descender hangs below the line into its
+  box's own padding.
+- In a bubble a descender letter seats on its INK - the bowl above
+  the middle, the tail under it - and its scale steps down only
+  where the tail's corner would leave the silhouette. Measured: the
+  `g`, `j` and `q` never step on the circle (their ink is six rows,
+  shorter than the cell); the `p` and `y` step at 44 px. Never under
+  1, never above the cell's own scale; whole on every shape at 12,
+  20, 28, 36, 48 and 96 px (pinned).
+
+The honest limit, with its number: at 28-32 px a bubble's letter is
+15x21 px - the physics of a 28 px button, not a font's fault - and
+two round letters differ there by a row of pixels; the descender row
+makes the difference a SHAPE (where the bowl sits, where the tail
+goes) instead of one row's width, which is what the eye can use.
+At scale 1 the face is the bitmap by law; nothing user-facing rides
+scale 1 except the 12 px floor.
+
+One instrument caught on the way: the proof lane's key audit
+(`scripts/proof/audit_keys.py`) parsed the tables as seven rows and
+would have answered "NONE" for every key on the eighth; it reads the
+table's own row count now.
+
