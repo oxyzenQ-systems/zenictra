@@ -3,7 +3,9 @@
 
 //! The scene lane's tests, part nine: the console face and the gesture laws - the oQs console's ink, the three-press cadence and the press law's clocklessness (moved whole from part two at night-cybercryo-21, the 600-LOC law).
 
-use super::testkit::{bubble, chrome, chrome_window, style, window_view};
+use super::testkit::{bubble, chrome, style};
+#[cfg(not(miri))]
+use super::testkit::{chrome_window, window_view};
 use super::*;
 use crate::keys::Key;
 
