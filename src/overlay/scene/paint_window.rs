@@ -275,10 +275,13 @@ pub(super) fn paint_window(
             let motion = MotionPaint::resolve(chrome.motion, chrome.motion_ms);
             rect.1 += PRESS_SINK_PX + motion.lift;
         }
-        // The crystal cut (night-caffeine-2): every cell wears the
-        // chamfered octagon and the machined bevel — the blink and
-        // dim laws paint their own flat fills inside the same cut (a
-        // verdict is a color, the silhouette is the craft).
+        // The crystal cut (night-caffeine-2; the silhouette the
+        // style's own since night-cafe-3): every cell wears the
+        // LIVE STYLE's silhouette and the machined bevel — the
+        // blink and dim laws paint their own flat fills inside the
+        // same cut (a verdict is a color, the silhouette is the
+        // craft), and the style row's click re-cuts every button
+        // realtime (the default the estate's own oQs).
         if let Some(blink_color) = cell.blink {
             // The blink law (night-cybergym-7's shape, one color
             // since night-cybercryo-21 — the owner's "salah input
@@ -293,7 +296,7 @@ pub(super) fn paint_window(
             };
             paint_box::paint_cell_crystal(
                 pixels, width, height, rect, &cell.word, pill_scale, alpha, yellow, yellow, BLACK,
-                cell_clip,
+                cell_clip, view.style,
             );
         } else if let Some(color) = cell.fill {
             // A swatch: the fill IS the saved color (a flat pair,
@@ -308,7 +311,7 @@ pub(super) fn paint_window(
             // the lane carries.
             paint_box::paint_cell_crystal(
                 pixels, width, height, rect, "", pill_scale, alpha, color, color, LETTER_INK,
-                cell_clip,
+                cell_clip, view.style,
             );
             // night-cybercryo-21: the LIVE color dot (the owner's
             // "isinya cuma dots di center") wears the same center
@@ -355,12 +358,13 @@ pub(super) fn paint_window(
                 BLACK,
                 dim_ink(),
                 cell_clip,
+                view.style,
             );
         } else {
             let (top, bottom) = (style.gradient_start, style.gradient_end);
             paint_box::paint_cell_crystal(
                 pixels, width, height, rect, &cell.word, pill_scale, alpha, top, bottom,
-                LETTER_INK, cell_clip,
+                LETTER_INK, cell_clip, view.style,
             );
         }
     }

@@ -181,12 +181,12 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert!(has("add-colors"), "the color lane's arm verb");
     assert!(has("save-colors"), "the color lane's commit verb");
     for style_word in [
-        "hexagon [active]",
+        "hexagon",
         "octagon",
         "circle",
         "orion",
         "rounded-square",
-        "oQs",
+        "oQs [active]",
         "box",
     ] {
         assert!(has(style_word), "the style cell '{style_word}'");

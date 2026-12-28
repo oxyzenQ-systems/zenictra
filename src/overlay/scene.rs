@@ -370,13 +370,15 @@ pub(crate) mod testkit {
     }
 
     /// The window's default view (night-masterzen-3): the shipped
-    /// settings — hexagon, 48 px, full fade, adaptive — with two
-    /// saved color slots, one named session (the active one), four
-    /// live bubbles, the default canvas preset, and a 1920x1200
-    /// live output (the estate's own machine).
+    /// settings — oQs (the default since night-cybercryo-1; the
+    /// fixture's stale hexagon retired at night-cafe-3, the shapes
+    /// following the style now), 48 px, full fade, adaptive — with
+    /// two saved color slots, one named session (the active one),
+    /// four live bubbles, the default canvas preset, and a
+    /// 1920x1200 live output (the estate's own machine).
     pub(crate) fn window_view() -> WindowView {
         WindowView {
-            style: crate::settings::AdcStyle::Hexagon,
+            style: crate::settings::AdcStyle::OQs,
             size_px: 48,
             opacity: 1.0,
             engine: crate::settings::AdcEngine::Adaptive,

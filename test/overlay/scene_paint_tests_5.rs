@@ -426,13 +426,14 @@ fn the_shimmer_paints_two_rings_and_the_liquid_paints_a_real_pool() {
     ignore = "the crystal-cut close row's SDF walk over the full set-master estate: the sampled footer rows have no honest small-canvas twin, and the interpreted cost priced the deep leg past its whole budget - the native lanes own the byte-exact pin (the admission law's named-ignore shape)"
 )]
 fn the_cells_wear_the_crystal_cut() {
-    // night-caffeine-2, the owner's retirement of the rounded pill:
-    // every set-master cell wears the CHAMFERED OCTAGON — the 45
-    // degree cut at each corner (the face's own crystal-cut
-    // vocabulary), the theme gradient for the plate, and the
-    // one-pixel machined bevel: the top edge catches the light (a
-    // white lift), the bottom edge sits in shadow (a black seat).
-    // Pinned on the close cell, byte-exact through the same
+    // night-caffeine-2, the owner's retirement of the rounded pill;
+    // night-cafe-3, the silhouette the style's own: every set-master
+    // cell wears the LIVE STYLE's cut — the oQs pair by default (the
+    // DEEP top-left plane, the SHALLOW bottom-right one, the
+    // estate's own signature) — the theme gradient for the plate,
+    // and the one-pixel machined bevel: the top edge catches the
+    // light (a white lift), the bottom edge sits in shadow (a black
+    // seat). Pinned on the close cell, byte-exact through the same
     // arithmetic the paint rides. The owner's own canvas.
     let (w, h) = (1920, 1200);
     let s = style();
@@ -480,21 +481,29 @@ fn the_cells_wear_the_crystal_cut() {
         premultiplied(super::oklab::mix(ramp.at(13.5 / 26.0), BLACK, 0.45), 1.0),
         "the left edge's lower half seats"
     );
-    // The corner CUT: the pixel deep inside the chamfer's triangle
-    // (local (3.5, 3.5), well past the cut plane) paints NOTHING —
-    // the retired pill's arc filled this corner whole. The pixel
-    // exactly ON the cut plane (local (5.5, 4.5)) pays the plate at
-    // half over the scrim.
+    // The DEEP top-left cut (7 px legs): the pixel deep inside the
+    // cut's triangle (local (1.5, 1.5), past the plane) paints
+    // NOTHING, and the pixel exactly ON the plane (local (2.5, 4.5):
+    // 2.5 + 4.5 = 7) pays the plate at half over the scrim — the
+    // integer legs are why the half-plane pixel exists at all.
     assert_eq!(
-        pixels[((cy + 3) * w + cx + 3) as usize],
+        pixels[((cy + 1) * w + cx + 1) as usize],
         scrim,
-        "the chamfer's triangle is bare (the pill once filled it)"
+        "the deep cut's triangle is bare (the pill once filled it)"
     );
     let cut_color = ramp.at(4.5 / 26.0);
     assert_eq!(
-        pixels[((cy + 4) * w + cx + 5) as usize],
+        pixels[((cy + 4) * w + cx + 2) as usize],
         blend_over(scrim, premultiplied(cut_color, 0.5)),
-        "the plane's own pixel pays the plate at half"
+        "the deep plane's own pixel pays the plate at half"
+    );
+    // The SHALLOW bottom-right cut (4 px legs): the corner pixel
+    // (local (cw-1.5, 24.5): 1.5 + 1.5 = 3 < 4) is bare, the cut's
+    // own signature on the diagonal's far corner.
+    assert_eq!(
+        pixels[((cy + 24) * w + cx + cw - 1) as usize],
+        scrim,
+        "the shallow bottom-right cut keeps its corner bare"
     );
     // And the cut is a cut, not a hole: one pixel inside the plane
     // still reads the plate full.
@@ -502,5 +511,122 @@ fn the_cells_wear_the_crystal_cut() {
         pixels[((cy + 8) * w + cx + 8) as usize],
         plate(8),
         "the plate's body rides whole beside the cut"
+    );
+}
+
+// ── night-cafe-3: the cells' silhouette follows the style, realtime ──
+
+#[test]
+fn the_cell_silhouette_follows_the_style_realtime() {
+    // The owner's next-level ask: "when the user changes the button
+    // style from hexagon to oQs, the buttons inside the set-master
+    // window follow" — every cell wears the SAME shape law the
+    // bubbles ride, and a style click re-cuts the whole panel on
+    // the very next frame (no reload, no turn-off; the default the
+    // estate's own oQs). Pinned twice over: (1) the seven styles
+    // paint SEVEN DISTINCT silhouettes on the same cell — the plate
+    // counts all differ, and the identity probes hold their own
+    // laws (the box alone fills its corner; the hexagon's shoulder
+    // and the orion's scoop alone bare the top edge at the word's
+    // margin; the oQs pair's deep plane pays the half plate exactly
+    // on its integer leg); (2) the REALTIME re-cut — the same view,
+    // one style flipped, repaints DIFFERENT bytes, the very next
+    // frame the owner's click rides.
+    use crate::settings::AdcStyle;
+    let (w, h) = (1920, 1200);
+    let s = style();
+    let scrim = premultiplied(BLACK, 1.0);
+    // The plate-count probe: the pixels inside the close cell's rect
+    // that are NOT the panel's pure black — the silhouette's own
+    // coverage, whatever the shape.
+    let paint_cell = |shape: AdcStyle| -> (u32, u32, u32, u32) {
+        let mut view = window_view();
+        view.style = shape;
+        let (panel, _, cells, _) = window_surface_centered(&view, w, h);
+        let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+        let mut chrome = chrome_window(view, console_home(w, s.size));
+        chrome.window_origin = (panel.0, panel.1);
+        render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+        let close = cells
+            .iter()
+            .find(|c| c.word == "close")
+            .expect("the close row");
+        let (cx, cy, cw, ch) = close.rect;
+        let mut count = 0u32;
+        for py in cy..cy + ch {
+            for px in cx..cx + cw {
+                if pixels[(py * w + px) as usize] != scrim {
+                    count += 1;
+                }
+            }
+        }
+        // The identity probes, byte-exact: the rect's very corner
+        // pixel, the top edge at the word's margin (8 px in), and
+        // the oQs deep plane's own half-plate pixel (local
+        // (2.5, 4.5): 2.5 + 4.5 = 7 — the integer leg).
+        let corner = pixels[(cy * w + cx) as usize];
+        let top_margin = pixels[(cy * w + cx + 8) as usize];
+        let deep_plane = pixels[((cy + 4) * w + cx + 2) as usize];
+        (count, corner, top_margin, deep_plane)
+    };
+    let mut counts: Vec<u32> = Vec::new();
+    for shape in AdcStyle::ALL {
+        let (count, corner, top_margin, deep_plane) = paint_cell(shape);
+        counts.push(count);
+        // The cut family's shared law: six styles bare the rect's own
+        // corner; the box alone fills it (its four walls are the
+        // whole silhouette).
+        match shape {
+            AdcStyle::Box => {
+                assert_ne!(corner, scrim, "the box alone fills its corner ({shape:?})")
+            }
+            _ => assert_eq!(
+                corner, scrim,
+                "the {shape:?} cut keeps the rect's corner bare"
+            ),
+        }
+        // The deep-reach family: the octagon's 10 px chamfer, the
+        // hexagon's 10 px shoulder and the orion's scoop all reach
+        // past the word's 8 px margin along the top edge — the
+        // plate is bare there. The box, the rounded corners, the
+        // stadium caps and the oQs pair (its deep leg is 7) keep
+        // the wall painted at the margin.
+        match shape {
+            AdcStyle::Hexagon | AdcStyle::Octagon | AdcStyle::Orion => assert_eq!(
+                top_margin, scrim,
+                "the {shape:?} cut reaches past the word's margin"
+            ),
+            _ => assert_ne!(
+                top_margin, scrim,
+                "the {shape:?} keeps its top wall at the word's margin"
+            ),
+        }
+        // The oQs signature: the deep plane's own pixel (its center
+        // exactly ON the 7 px leg) pays the plate at half — every
+        // other style pays full (inside), bare, or another cut's
+        // slope there. The count keeps the seven distinct; this pin
+        // keeps the PAIR's arithmetic honest.
+        if shape == AdcStyle::OQs {
+            let ramp = super::oklab::Ramp::new(s.gradient_start, s.gradient_end);
+            let half = blend_over(scrim, premultiplied(ramp.at(4.5 / 26.0), 0.5));
+            assert_eq!(
+                deep_plane, half,
+                "the oQs deep plane's own pixel pays the plate at half"
+            );
+        }
+    }
+    counts.dedup();
+    assert_eq!(
+        counts.len(),
+        AdcStyle::ALL.len(),
+        "the seven styles paint seven distinct silhouettes on the same cell"
+    );
+    // The REALTIME re-cut: hexagon painted, then oQs painted — the
+    // bytes differ (the click's very next frame).
+    let (hex_count, ..) = paint_cell(AdcStyle::Hexagon);
+    let (oqs_count, ..) = paint_cell(AdcStyle::OQs);
+    assert_ne!(
+        hex_count, oqs_count,
+        "a style click re-cuts the panel's buttons on the next frame"
     );
 }

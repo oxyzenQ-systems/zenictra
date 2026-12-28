@@ -392,14 +392,15 @@ fn the_light_flows_under_the_labels_and_yields_to_the_cells() {
         label.word
     );
     // The cell's truth: its rect's own top-left corner sits INSIDE
-    // the chamfer's cut (the octagon never paints it), and the
+    // the oQs cut's deep top-left plane (the default silhouette
+    // never paints it — night-cafe-3's dynamic cut), and the
     // exclusion keeps it the panel's pure black — the plates' pins
     // hold over the black scrim, whatever the light around them.
     let (cx, cy, _cw, _ch) = cell.rect;
     assert_eq!(
         pixels[((cy + 1) * w + cx + 1) as usize],
         premultiplied(BLACK, 1.0),
-        "the cell '{}' keeps its black-backed stage at the chamfer's cut corner",
+        "the cell '{}' keeps its black-backed stage at the cut's corner",
         cell.word
     );
 }
