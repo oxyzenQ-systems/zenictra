@@ -265,19 +265,31 @@ def main() -> int:
     roles = {0: "events", 2: "control", 4: "dropped"}
     maps = {"events": 31, "control": 32, "dropped": 33}
     patched, why = sm_mutate._patch_maps(body, roles, maps)
+    # The round-trip anchor (the fifth scar's own lesson): the
+    # patched word must DECODE to the original code, dst, src, and
+    # off, with the imm replaced by the fd — the decoder is
+    # independent of the patcher's mask, so a wrong mask cannot
+    # pass this control (the first control was hand-computed from
+    # the same wrong model as the bug it pinned).
+    def decodes_same_with(word, original, imm):
+        got = sm_minimal.decode_insn(word)
+        want = sm_minimal.decode_insn(original)
+        return got[:4] == want[:4] and got[4] == imm
+
     ok_patch = (
         not why
         and patched is not None
-        and patched[0] == (enc(0x18, 6, 1, 0, 0xAAAA) & 0xFFFFFFFF00000000) | 31
-        and patched[2] & 0xFFFFFFFF == 32
-        and patched[4] & 0xFFFFFFFF == 33
+        and decodes_same_with(patched[0], body[0], 31)
+        and decodes_same_with(patched[2], body[2], 32)
+        and decodes_same_with(patched[4], body[4], 33)
         and patched[1] == 0 and patched[3] == 0 and patched[5] == 0
         and patched[6] == EXIT
     )
     check(
-        "the fd patcher rewrites every pseudo map imm by role",
+        "the fd patcher keeps the opcode and swaps the imm (the "
+        "decoder's own round-trip)",
         ok_patch,
-        f"why={why!r} patched={patched[:3] if patched else None}",
+        f"why={why!r} decoded0={sm_minimal.decode_insn(patched[0]) if patched else None}",
     )
     _p, why = sm_mutate._patch_maps(body, {0: "events"}, maps)
     check(

@@ -538,7 +538,19 @@ def _patch_maps(
                         f"no drill map for the role {role} — the maps "
                         "never carried it"
                     )
-                out[idx] = (insn.word & 0xFFFFFFFF00000000) | (fd & 0xFFFFFFFF)
+                # The encoding law, spelled: the opcode, regs, and
+                # offset ride bits 0..31; the IMMEDIATE rides bits
+                # 32..63 — the patch keeps the instruction's own
+                # low half and replaces the imm with the fd (the
+                # fifth scar was this mask inverted, the opcode
+                # overwritten by the fd number, every map load
+                # destroyed — and the dry-run control pinned the
+                # bug because it was written from the same wrong
+                # model; the control now round-trips the DECODER,
+                # an anchor independent of the patcher's mask).
+                out[idx] = (insn.word & 0xFFFFFFFF) | (
+                    (fd & 0xFFFFFFFF) << 32
+                )
             idx += 2
         else:
             idx += 1
