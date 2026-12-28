@@ -153,7 +153,7 @@ fn the_window_carries_every_lane_the_owner_engraved() {
         "the selected key row rides the estate with its mark"
     );
     assert!(has("key-2: b"), "the key rows are buttons now");
-    assert!(has("[your input is ..]"), "the keyboard's input field");
+    assert!(has("your input:"), "the keyboard's input field");
     // night-kafein-1: the space button is retired from the grid —
     // the owner's "total remove support key space".
     assert!(!has("space"), "the grid carries no space button");
@@ -222,7 +222,7 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert_eq!(action_of("[key-1: a]"), Some(SheetAction::SelectKeyRow(1)));
     assert_eq!(action_of("key-4: d"), Some(SheetAction::SelectKeyRow(4)));
     assert_eq!(
-        action_of("[your input is ..]"),
+        action_of("your input:"),
         Some(SheetAction::FocusKbdInput)
     );
     assert_eq!(action_of("del"), Some(SheetAction::KbdDel));

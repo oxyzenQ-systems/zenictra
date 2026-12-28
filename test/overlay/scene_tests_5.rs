@@ -176,7 +176,7 @@ fn the_key_list_paints_one_row_per_live_bubble() {
 #[test]
 fn the_keyboard_form_carries_its_field_the_selected_row_and_the_blink() {
     // The keyboard form's own law (night-cybercryo-2): the input
-    // field carries the typed buffer ("[your input is ..lef]"),
+    // field carries the typed buffer ("your input: lef"),
     // the SELECTED key row wears the bracket mark (the owner's
     // indicator + button), the selected-key indicator names it, and
     // a standing refusal rides the field's blink — RED the invalid
@@ -193,7 +193,7 @@ fn the_keyboard_form_carries_its_field_the_selected_row_and_the_blink() {
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     let input = cells
         .iter()
-        .find(|c| c.word == "[your input is ..lef]")
+        .find(|c| c.word == "your input: lef")
         .expect("the input field carries the typed buffer");
     assert_eq!(input.action, SheetAction::FocusKbdInput);
     assert!(
@@ -219,7 +219,7 @@ fn the_keyboard_form_carries_its_field_the_selected_row_and_the_blink() {
     let base = window_view();
     let (_, _, cells, labels) = window_surface_centered(&base, 1920, 1200);
     assert!(
-        cells.iter().any(|c| c.word == "[your input is ..]"),
+        cells.iter().any(|c| c.word == "your input:"),
         "the empty buffer paints the bare placeholder"
     );
     assert!(
@@ -254,7 +254,7 @@ fn the_keyboard_form_carries_its_field_the_selected_row_and_the_blink() {
             // form rides one lane; the other lanes' fields paint
             // their own empty placeholders).
             let is_field =
-                c.action == SheetAction::FocusKbdInput && c.word == "[your input is ..v]";
+                c.action == SheetAction::FocusKbdInput && c.word == "your input: v";
             assert_eq!(
                 c.blink,
                 is_field.then_some(color),

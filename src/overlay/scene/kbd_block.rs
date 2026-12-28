@@ -11,7 +11,7 @@ use super::*;
 //
 // The owner's new simple layout, verbatim: every typed lane rides
 // the SAME block — a guide comment naming the flow, the input
-// field "[your input is ..x]" (click to focus; a physical key
+// field "your input: x" (click to focus; a physical key
 // never lands in it unless the cursor stands inside the window —
 // the independence law), the always-visible cell grid (letters,
 // digits, symbols, the arrows — "already there before it
@@ -92,7 +92,14 @@ pub(super) fn kbd_block(
             (refused_field == field && f.blink_on).then_some(blink)
         })
     };
-    let input_field = format!("[your input is ..{input_word}]");
+    // night-cafe-4, the owner's rename: the field reads plainly —
+    // "your input: b" while a buffer stands, "your input:" while
+    // none does (the trailing space trimmed so the empty field's
+    // box never pays for a ghost glyph). The old bracketed
+    // "[your input is ..x]" wording retired whole.
+    let input_field = format!("your input: {input_word}")
+        .trim_end()
+        .to_string();
     lines.push(Line::Row(vec![SheetCell {
         rect: (0, 0, cell_w(&input_field), SHEET_ROW_H),
         word: input_field,

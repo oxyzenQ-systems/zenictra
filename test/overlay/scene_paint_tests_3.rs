@@ -471,7 +471,7 @@ fn the_refused_field_blinks_its_own_color() {
     // color there.
     let (w, h) = (1920, 1200);
     let s = style();
-    let word = "[your input is ..v]";
+    let word = "your input: v";
     let mut view = window_view();
     view.kbd_form = Some(KbdFormView {
         lane: KbdLane::Keys,

@@ -36,7 +36,7 @@ pub fn spawn_position(
 // clicked, and the virtual keyboard is already always there below
 // it, ready to use, not popping up on demand". Every typed lane
 // (the keys page, the session page, the color page) rides the SAME
-// grammar: a guide comment, the input field ("[your input is ..b]"),
+// grammar: a guide comment, the input field ("your input: b"),
 // the always-visible cell grid (the strict glyph law — only what
 // the lane's cells carry can land, so a "$" on the physical row
 // never enters), the debug indicator ("none all fine" / the

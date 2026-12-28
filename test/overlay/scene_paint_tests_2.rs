@@ -234,7 +234,7 @@ fn the_x_height_letter_rides_the_half_row_lift() {
 fn the_keyboard_field_paints_the_buffer_in_the_window() {
     // night-cybercryo-2: the strips retired — the keyboard rides
     // INSIDE the window. The input field's cell paints the typed
-    // buffer ("[your input is ..#a855f7]" for a color-lane form),
+    // buffer ("your input: #a855f7" for a color-lane form),
     // and the debug row carries the refusal's own word. The field
     // rides DEEP in the estate, so the pin scrolls it into the
     // viewport and reads the ink there (the vacuous-green trap this
@@ -257,16 +257,16 @@ fn the_keyboard_field_paints_the_buffer_in_the_window() {
     let (viewport_top, _) = window_viewport(panel);
     let field = cells_zero
         .iter()
-        .find(|c| c.word == "[your input is ..#a855f7]")
+        .find(|c| c.word == "your input: #a855f7")
         .expect("the color lane's input field rides the estate");
     let scroll = (field.rect.1 - viewport_top).max(0);
     let (_, _, cells, _) = window_surface_centered_at(&view, w, h, scroll);
     let field = cells
         .iter()
-        .find(|c| c.word == "[your input is ..#a855f7]")
+        .find(|c| c.word == "your input: #a855f7")
         .expect("the color lane's input field rides the scrolled rows");
     assert_eq!(
-        field.word, "[your input is ..#a855f7]",
+        field.word, "your input: #a855f7",
         "the field carries the typed buffer"
     );
     let mut chrome = chrome_window(view.clone(), console_home(w, s.size));

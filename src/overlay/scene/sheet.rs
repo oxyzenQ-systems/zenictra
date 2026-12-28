@@ -106,7 +106,7 @@ pub enum SheetAction {
     /// bubble's key.
     SelectKeyRow(usize),
     /// Focus the window's own input field (night-cybercryo-2):
-    /// the shared keyboard block's "[your input is ..]" cell — a
+    /// the shared keyboard block's "your input:" cell — a
     /// click IS the focus, the physical keyboard feeding it while
     /// the cursor stands inside the window (the independence law).
     FocusKbdInput,
