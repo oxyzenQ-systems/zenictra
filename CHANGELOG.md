@@ -2856,6 +2856,25 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z14, move 3 (2026-12-28) — the mutation-minimality certificate: every instruction of the tap's body, proven load-bearing
+
+The flagship: the counted straight line becomes the proven-minimal
+straight line. The static law (a conservative dataflow liveness
+over the binary xlated image — every instruction must carry a
+side effect, a control effect, or a live-read definition; a
+provably NOP-removable instruction is red by slot) and the
+dynamic drill (every slot, ldimm64 halves included, NOP-mutated
+and reloaded through the kernel's own BPF_PROG_LOAD with the
+drill's own shape-resolved fresh maps — the verifier's refusal or
+the whole probe battery's behavior catch, the unmutated control
+reload verifying first; a clean survivor is the contradiction,
+red). The estate's tap stays attached with its gate off; the
+drill's maps are its own. One concern one file: the pure analysis
+in sm_minimal.py (nineteen dry-run controls — which caught two
+genuinely-dead instructions planted in their own first-draft
+fixture, the certificate proving itself by catching its own
+author), the live lane in sm_mutate.py.
+
 ### night-frontier-Z14, move 2 (2026-12-28) — the cross-battery closure: the witness tax explained by the tap's own execution
 
 Z9 measured the tap's presence (the ABBA level contrast); Z1

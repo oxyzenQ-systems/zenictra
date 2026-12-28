@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+"""The mutation-minimality battery's local dry-run
+(night-frontier-Z14, move 3).
+
+The Z3/Z4 discipline, kept: before the push, every pure helper of
+the certificate proves itself against synthetic fixtures — the
+healthy case pins, and every negative control FAILS as designed.
+The judges never see a kernel; the drill (sm_mutate.py) is the
+live lane's own concern. The controls:
+
+  - the decoder: the 64-bit encoding round-trips (code, dst, src,
+    the signed offsets and immediates — the negative shapes
+    included);
+  - the parser: the ldimm64 pair owns two slots, the lone half
+    refuses judgment, the slot numbering advances exactly;
+  - the dataflow certificate: a healthy straight-line body (the
+    tap's own shape — an ldimm64 map load, a lookup call, a
+    conditional early-out, the record stores, the exit) reads
+    dataflow-minimal; a planted dead mov (its register redefined
+    before any read) is caught RED; a ja-to-the-next-slot (the
+    one NOP-equivalent jump) is caught RED; a store, a call, a
+    conditional jump, and the exit are live by their own laws
+    even when nothing reads them; the call's argument mov is
+    live through the call's own use; an out-of-bounds jump and a
+    body without an exit refuse judgment;
+  - the probe verdict judge: the healthy readings ride green; a
+    leaked autorepeat record, a shifted head, an overflow record
+    of a foreign shape, a broken delivered+dropped identity, a
+    never-overflowed ledger, and a stale timestamp are all caught
+    RED.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+
+sys.dont_write_bytecode = True
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(_HERE, "..", "supermassive"))
+sys.path.insert(0, os.path.join(_HERE, "..", "..", "scripts", "proof"))
+
+import sm_minimal  # noqa: E402
+
+FAILURES = 0
+
+
+def check(name: str, ok: bool, detail: str = "") -> None:
+    global FAILURES
+    mark = "PASS" if ok else "FAIL"
+    print(f"[{mark}] {name}" + (f" — {detail}" if detail else ""))
+    if not ok:
+        FAILURES += 1
+
+
+def enc(code: int, dst: int, src: int, off: int, imm: int) -> int:
+    """The little-endian 64-bit instruction encoding (the pure
+    builder the fixtures ride)."""
+    regs = (src & 0xF) << 4 | (dst & 0xF)
+    return (
+        (code & 0xFF)
+        | (regs << 8)
+        | ((off & 0xFFFF) << 16)
+        | ((imm & 0xFFFFFFFF) << 32)
+    )
+
+
+MOV_R0_1 = enc(0xB7, 0, 0, 0, 1)
+MOV_R0_2 = enc(0xB7, 0, 0, 0, 2)
+MOV_R1_5 = enc(0xB7, 1, 0, 0, 5)
+EXIT = enc(0x95, 0, 0, 0, 0)
+CALL_1 = enc(0x85, 0, 0, 0, 1)
+JA_NEXT = enc(0x05, 0, 0, 0, 0)          # ja +0: the next slot
+JA_FWD = enc(0x05, 0, 0, 1, 0)           # ja +1: lands on the exit
+JNE_R3_1_FWD = enc(0x55, 3, 0, 2, 1)     # jne r3, 1, +2 -> slot 4
+MOV_R1_R6 = enc(0xBF, 1, 6, 0, 0)        # r1 = r6 (the map)
+STX_R2_AT_R1 = enc(0x7B, 1, 2, 0, 0)     # stx *(u64*)(r1+0), r2
+LDX_R3_AT_R1 = enc(0x79, 3, 1, 0, 0)     # r3 = *(u64*)(r1+0)
+LDIMM64_R6_MAP = enc(0x18, 6, 1, 0, 0x1234)  # ldimm64 r6, map fd
+
+
+def main() -> int:
+    # ── The decoder ────────────────────────────────────────────
+    code, dst, src, off, imm = sm_minimal.decode_insn(
+        enc(0x55, 3, 4, -2, -7)
+    )
+    check(
+        "the decoder round-trips the signed fields",
+        (code, dst, src, off, imm) == (0x55, 3, 4, -2, -7),
+        f"{(code, dst, src, off, imm)}",
+    )
+    check(
+        "the ldimm64 opcode is the pair's own",
+        sm_minimal.is_ldimm64(0x18) and not sm_minimal.is_ldimm64(0x79),
+    )
+
+    # ── The parser ─────────────────────────────────────────────
+    insns, err = sm_minimal.parse_insns(
+        [MOV_R0_1, LDIMM64_R6_MAP, 0, EXIT],
+    )
+    check(
+        "the ldimm64 pair owns two slots",
+        not err
+        and len(insns) == 3
+        and insns[0].slot == 0
+        and insns[1].slot == 1
+        and insns[2].slot == 3
+        and insns[1].wide,
+        f"slots={[i.slot for i in insns]} err={err!r}",
+    )
+    _insns, err = sm_minimal.parse_insns([LDIMM64_R6_MAP])
+    check(
+        "a lone ldimm64 half refuses judgment",
+        bool(err),
+        err,
+    )
+
+    # ── The dataflow certificate ───────────────────────────────
+    # The tap's own shape, in miniature: the gate lookup with its
+    # conditional early-out, the record store, the exit.
+    healthy = [
+        LDX_R3_AT_R1,               # 0: r3 = gate (from r1)
+        JNE_R3_1_FWD,               # 1: the gate's early-out
+        LDIMM64_R6_MAP,             # 2..3: the map
+        0,
+        MOV_R1_R6,                  # 4: the call's map argument
+        CALL_1,                     # 5: the lookup/reserve
+        STX_R2_AT_R1,               # 6: the record store
+        EXIT,                       # 7
+    ]
+    insns, dead, shape, err = sm_minimal.dce_dead_slots(healthy)
+    check(
+        "a healthy straight-line body reads dataflow-minimal",
+        not err and not dead and shape["instructions"] == 7
+        and shape["slots"] == 8,
+        f"err={err!r} dead={dead} shape={shape}",
+    )
+
+    # A planted dead mov: r0 redefined before the exit reads it.
+    _ins, dead, _shape, err = sm_minimal.dce_dead_slots(
+        [MOV_R0_1, MOV_R0_2, EXIT],
+    )
+    check(
+        "a dead mov (redefined before any read) is caught RED",
+        not err and dead == [0],
+        f"dead={dead}",
+    )
+
+    # The ja-to-next-slot: the one NOP-equivalent jump.
+    _ins, dead, _shape, err = sm_minimal.dce_dead_slots(
+        [MOV_R0_1, JA_NEXT, EXIT],
+    )
+    check(
+        "a ja to the next slot is caught RED",
+        not err and dead == [1],
+        f"dead={dead}",
+    )
+
+    # A forward ja is a control effect, live by law.
+    _ins, dead, _shape, err = sm_minimal.dce_dead_slots(
+        [MOV_R0_1, JA_FWD, MOV_R0_2, EXIT],
+    )
+    check(
+        "a forward ja is a control effect, live by law",
+        not err and not dead,
+        f"dead={dead}",
+    )
+
+    # A store nobody reads is live by its own side effect.
+    _ins, dead, _shape, err = sm_minimal.dce_dead_slots(
+        [MOV_R0_1, STX_R2_AT_R1, EXIT],
+    )
+    check(
+        "a store is live by side effect",
+        not err and not dead,
+        f"dead={dead}",
+    )
+
+    # The call's argument mov is live through the call's use.
+    _ins, dead, _shape, err = sm_minimal.dce_dead_slots(
+        [MOV_R1_5, CALL_1, MOV_R0_1, EXIT],
+    )
+    check(
+        "the call's argument mov is live through the call",
+        not err and not dead,
+        f"dead={dead}",
+    )
+
+    # An out-of-bounds jump refuses judgment.
+    _ins, _dead, _shape, err = sm_minimal.dce_dead_slots(
+        [enc(0x05, 0, 0, 9, 0), EXIT],
+    )
+    check(
+        "an out-of-bounds jump refuses judgment",
+        bool(err),
+        err,
+    )
+
+    # A body without an exit refuses judgment.
+    _ins, _dead, _shape, err = sm_minimal.dce_dead_slots([MOV_R0_1])
+    check(
+        "a body without an exit refuses judgment",
+        bool(err),
+        err,
+    )
+
+    # ── The probe verdict judge ────────────────────────────────
+    head = [(16, 1), (16, 0), (105, 0)]
+    demand = 200
+    ok, detail = sm_minimal.probe_verdict(
+        [(5_000_000, c, v) for c, v in head]
+        + [(5_000_001, 16, 1), (5_000_002, 16, 0)] * 83
+        + [(5_000_003, 16, 1)],
+        33, 4_000_000, 6_000_000, head, demand,
+    )
+    check(
+        "the healthy readings ride green",
+        ok and "identity" in detail,
+        detail,
+    )
+
+    ok, detail = sm_minimal.probe_verdict(
+        [(5_000_000, c, v) for c, v in head] + [(5_000_004, 16, 2)],
+        200, 4_000_000, 6_000_000, head, demand,
+    )
+    check(
+        "a leaked autorepeat record is caught RED",
+        not ok and "overflow record" in detail,
+        detail,
+    )
+
+    ok, detail = sm_minimal.probe_verdict(
+        [(5_000_000, 16, 1), (5_000_001, 16, 0)],
+        1, 4_000_000, 6_000_000, head, demand,
+    )
+    check(
+        "a missing head record is caught RED",
+        not ok and "never landed" in detail,
+        detail,
+    )
+
+    ok, detail = sm_minimal.probe_verdict(
+        [(5_000_000, c, v) for c, v in head]
+        + [(5_000_005, 59, 1)],
+        200, 4_000_000, 6_000_000, head, demand,
+    )
+    check(
+        "a foreign overflow record is caught RED",
+        not ok and "overflow record" in detail,
+        detail,
+    )
+
+    ok, detail = sm_minimal.probe_verdict(
+        [(5_000_000, c, v) for c, v in head]
+        + [(5_000_006, 16, 1)] * 150,
+        40, 4_000_000, 6_000_000, head, demand,
+    )
+    check(
+        "a broken delivered+dropped identity is caught RED",
+        not ok and "identity" in detail,
+        detail,
+    )
+
+    ok, detail = sm_minimal.probe_verdict(
+        [(5_000_000, c, v) for c, v in head]
+        + [(5_000_007, 16, 1)] * 197,
+        0, 4_000_000, 6_000_000, head, demand,
+    )
+    check(
+        "a never-overflowed ledger is caught RED",
+        not ok and "never overflowed" in detail,
+        detail,
+    )
+
+    ok, detail = sm_minimal.probe_verdict(
+        [(9_000_000, c, v) for c, v in head]
+        + [(5_000_008, 16, 1)] * 167,
+        33, 4_000_000, 6_000_000, head, demand,
+    )
+    check(
+        "a stale timestamp is caught RED",
+        not ok and "monotonic window" in detail,
+        detail,
+    )
+
+    if FAILURES:
+        print(f"\ndryrun-minimal: {FAILURES} control(s) failed", flush=True)
+        return 1
+    print("\ndryrun-minimal: every control held", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -106,6 +106,7 @@ from sm_env import (  # noqa: E402
 from sm_idle import battery as idle_battery  # noqa: E402
 from sm_journey import battery as journey_battery  # noqa: E402
 from sm_latency import battery as latency_battery  # noqa: E402
+from sm_minimal import battery as minimal_battery  # noqa: E402
 from sm_multitouch import battery as multitouch_battery  # noqa: E402
 from sm_repro import battery as repro_battery  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
@@ -429,6 +430,17 @@ def full(binary: str, user: str) -> int:
 
         with UinputKeyboard() as injector:
             tap_battery(ledger, binary, seat.env_for(), injector)
+            # The mutation-minimality certificate
+            # (night-frontier-Z14, move 3): the counted straight
+            # line becomes the proven-minimal straight line — the
+            # static dataflow law over the binary image, then the
+            # per-instruction NOP drill through the kernel's own
+            # load/attach/probe. Rides right after the tap
+            # battery: the plane stands (the journey's law) and
+            # the tap's gate is OFF (the tap battery's player is
+            # drained) — the estate's own maps are never touched
+            # by the drill's fresh ones.
+            minimal_battery(ledger, binary, seat.env_for(), injector)
             # The multitouch ceiling witness (night-caffeine-4, the
             # owner's ask): the verbose lane's own truth lines, read
             # from a live player on THIS kernel — the declared band,

@@ -109,6 +109,71 @@ controls (dryrun-witness.py — the agreeing instruments green, the
 below-floor and above-band disagreements caught RED, the negative
 lane admitted, the foreign run_cnt refused).
 
+### night-frontier-Z14, move 3 (2026-12-28) — the mutation-minimality certificate: every instruction of the tap's body, proven load-bearing
+
+The flagship of the owner-approved menu: Z1 counted the body and
+Z10 row D machine-checked its shape — but "no dead weight" was a
+claim about effort, not a property with a witness. Now it is a
+property, in two halves:
+
+1. **The static law (whole-space, the certificate).** A
+   conservative dataflow liveness over the binary xlated image
+   (read through the kernel's own info syscall, the sm_tap ABI
+   law): every instruction must carry a side effect (a store, a
+   helper call, the exit), a control effect (a conditional
+   branch; a ja whose target is not the next slot), or define a
+   register a live read reaches before any redefinition. An
+   instruction none of those reach is provably NOP-removable —
+   and its existence is red, named by its slot. The scopes,
+   stated: conservative by design (control effects live by law;
+   value-identity redundancy out of scope) — a green row proves
+   the absence of PROVABLY-dead instructions, never the absence
+   of all redundancy.
+2. **The dynamic drill (the witness, per instruction).** Every
+   slot of the body — both halves of every ldimm64 pair — is
+   mutated to the canonical eBPF NOP (mov64 r0, r0) and
+   reloaded through the kernel's own BPF_PROG_LOAD, the
+   pseudo-ldimm64 map references patched to the drill's own
+   fresh maps by shape-resolved role (the verifier's own
+   resolve_pseudo_ldimm64 rewrote the imm to the kernel's map
+   pointer, so a re-load must carry its own fds). A body the
+   verifier refuses is witnessed by the verifier (its own words
+   in the provenance lane); a body that loads is attached
+   BESIDE the estate's own tap (the plane stands, the tap's gate
+   off — the estate's ring and ledger untouched) and run
+   through the whole probe battery: the kind law (an ABS event
+   carrying KEY_Q's own keycode), the value law (autorepeat),
+   the gate law, the domain law (F1), the echo law (the armed
+   arrow), the record's exact shape, the timestamp's monotonic
+   window, and the dropped lane under a REAL overflow (a
+   4096-byte ring, 170 records, 200 of demand). A mutation that
+   loads AND passes the whole probe is the contradiction row,
+   red — the analysis or the probe is lying.
+
+The control reload (the unmutated patched image) must load,
+attach, and pass the probe before any mutation rides: an xlated
+image that cannot re-verify on a kernel line is itself a
+finding, published with the verifier's own words. The estate's
+own accounting cross-checks ride the instrument row: the binary
+image's instruction count against the dump's, the info tag
+against bpftool's (the Z13 seal discipline), the map roles by
+kernel shape. The module split is the pacing.rs discipline: the
+pure analysis and the verdict judges live in sm_minimal.py
+(dry-run-pinned, never seeing a kernel), the live lane (the
+ctypes bpf(2) surface, the probe device, the protocol) in
+sm_mutate.py.
+
+Instruments: the certificate row + the control row + the
+per-slot witness table (sm_minimal.py's battery, riding the
+supermassive full lane right after the tap battery) + the local
+dry-run's nineteen controls (scripts/dev/dryrun-minimal.py — the
+dead mov, the ja-to-next, the mid-pair landing, the missing
+exit, and every probe-verdict breach kind all caught RED; the
+dry-run's own first drafts planted two genuinely-dead
+instructions in the "healthy" fixture and the analysis caught
+both — the controls prove the certificate by catching their own
+author).
+
 ### night-frontier-Z12 (2026-12-28) — the tornado drill: the zero-drop law's dirty half, drilled live
 
 The zero-drop law has two halves: the burst half (arithmetic,

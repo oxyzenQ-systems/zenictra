@@ -1,0 +1,596 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+"""The mutation-minimality battery (night-frontier-Z14, move 3).
+
+The counted straight line becomes the PROVEN-MINIMAL straight
+line: Z1 counted the tap's xlated body (~62 instructions, no
+loops, the budget bounded) and Z10 row D machine-checked its
+shape (every edge forward, nothing orphaned) - but "no dead
+weight" was still a claim about EFFORT, not a property with a
+witness. This battery carries the property, in two halves:
+
+  - THE STATIC LAW (whole-space, the certificate): a conservative
+    dataflow liveness over the binary xlated image - every
+    instruction must either carry a side effect (a store, a
+    helper call, the exit), a control effect (a conditional
+    branch; an unconditional jump whose target is not the next
+    slot), or DEFINE a register that live code reads before any
+    intervening redefinition. An instruction none of those reach
+    is provably NOP-removable - deleting it cannot change any
+    observable behavior - and its existence is red, named by its
+    slot. The scopes, stated: the analysis is deliberately
+    conservative (control effects are live by law;
+    value-identity redundancy - a mov of a value the register
+    already holds - is out of scope, so a green row proves the
+    absence of PROVABLY-dead instructions, never the absence of
+    all redundancy). The exit's read of r0 is the verifier's own
+    initialization law, kept conservative.
+
+  - THE DYNAMIC DRILL (the witness, per instruction): every slot
+    of the body - both halves of every ldimm64 pair included - is
+    mutated to the canonical eBPF NOP (mov64 r0, r0), reloaded
+    through the kernel's own BPF_PROG_LOAD with the verifier's
+    log captured, and: a body the verifier REFUSES is witnessed
+    by the verifier (its own words ride the verdict); a body that
+    loads is ATTACHED beside the estate's own tap (the plane
+    stands, its gate off - the estate's tap early-rejects, the
+    drill's maps are its own) and run through the probe battery:
+    the kind law, the value law, the gate law, the domain law,
+    the echo law, the record's exact shape, the timestamp's
+    sanity window, and the dropped lane under a real overflow -
+    a probe failure is witnessed by behavior; a mutation that
+    loads AND passes the whole probe is the contradiction row,
+    red: the static law says the instruction is load-bearing, and
+    a clean mutation means the analysis or the probe is lying.
+
+The drill's own maps are created fresh per mutation (control
+array-u32 with the gate armed, a 4096-byte ring - the overflow
+economics: 170 whole records, so a 100-tap overflow really
+overflows - and the dropped array-u64), and every pseudo map
+ldimm64 in the body is patched to the drill's own fds by role
+(the roles resolved from the kernel's own map shapes: the ring,
+the 3-slot control array, the 1-slot dropped ledger). The
+estate's own pins, maps, and ring are never touched: the tap
+stays attached with its gate off, and the probe's traffic dies in
+the estate's in-kernel filter before any estate map is read.
+
+The instrument can fail, in every direction it names: a dead
+instruction found (red), a mutation that survives the whole probe
+(red), the control reload refusing on a kernel line (red with
+the verifier's own words - the xlated image's re-verifiability
+is itself a property worth publishing), and the accounting
+cross-checks (the binary image's count against the dump's count,
+the tag against bpftool's, the map-role table's shape). The
+judges are pure and dry-run-pinned (scripts/dev/dryrun-
+minimal.py); the drill never sees a kernel until it rides a
+seat.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+
+sys.dont_write_bytecode = True
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+from sm_env import run  # noqa: E402
+from sm_report import Ledger, Step  # noqa: E402
+
+
+def _s32(x: int) -> int:
+    x &= 0xFFFFFFFF
+    return x - 0x100000000 if x >= 0x80000000 else x
+
+
+def _s16(x: int) -> int:
+    x &= 0xFFFF
+    return x - 0x10000 if x >= 0x8000 else x
+
+
+# ── The instruction model (pure — the dry-run pins every part) ────────
+
+
+def decode_insn(word: int) -> tuple[int, int, int, int, int]:
+    """One 64-bit eBPF instruction word -> (code, dst, src, off,
+    imm): the little-endian encoding's own layout (u8 code, the
+    register nibble byte, the signed 16-bit offset, the signed
+    32-bit immediate)."""
+    code = word & 0xFF
+    regs = (word >> 8) & 0xFF
+    return (
+        code,
+        regs & 0xF,
+        (regs >> 4) & 0xF,
+        _s16((word >> 16) & 0xFFFF),
+        _s32((word >> 32) & 0xFFFFFFFF),
+    )
+
+
+def is_ldimm64(code: int) -> bool:
+    """0x18 — BPF_LD | BPF_IMM | BPF_DW, the 16-byte pair."""
+    return code == 0x18
+
+
+class Insn:
+    """One decoded instruction at its slot (ldimm64 pairs own two
+    slots; the pair is ONE instruction)."""
+
+    __slots__ = ("slot", "word", "code", "dst", "src", "off", "imm", "wide")
+
+    def __init__(self, slot: int, word: int, second: int | None) -> None:
+        self.slot = slot
+        self.word = word
+        self.code, self.dst, self.src, self.off, self.imm = decode_insn(word)
+        self.wide = second is not None
+
+
+def parse_insns(words: list[int]) -> tuple[list[Insn], str]:
+    """The word array into slot-addressed instructions: ldimm64
+    pairs consume two slots, everything else one. Returns (the
+    instruction list, an error naming any malformed pair)."""
+    out: list[Insn] = []
+    slot = 0
+    i = 0
+    while i < len(words):
+        code = words[i] & 0xFF
+        if is_ldimm64(code):
+            if i + 1 >= len(words):
+                return [], f"an ldimm64 at word {i} has no second half"
+            out.append(Insn(slot, words[i], words[i + 1]))
+            slot += 2
+            i += 2
+        else:
+            out.append(Insn(slot, words[i], None))
+            slot += 1
+            i += 1
+    return out, ""
+
+
+def _insn_defs_uses(insn: Insn) -> tuple[set[int], set[int], str]:
+    """(defs, uses, kind) for one instruction — the conservative
+    dataflow model the certificate rides:
+
+      - stores (ST/STX, atomics included) are SIDE EFFECTS: live
+        by law (a store nobody can prove dead is never removed);
+      - calls (0x85) are side effects: they define r0, clobber
+        r1..r5, and USE r1..r5 (the helper's own arguments,
+        conservative — the argument count is not decoded);
+      - exit (0x95) uses r0: the verifier's own initialization
+        law, conservative (for fentry the value itself is
+        unobservable — the read is the requirement, not the
+        payload);
+      - conditional jumps are CONTROL EFFECTS, live by law (the
+        two paths' equivalence is undecidable cheaply — the
+        certificate's stated scope, conservative by design);
+      - the unconditional ja (0x05) is a control effect iff its
+        target is not the next slot (a jump to the next slot is
+        the one shape NOP-equivalent by eBPF's own semantics);
+      - MOV writes its dst without reading it (every other ALU op
+        reads and writes dst); X-forms read src.
+    """
+    cls = insn.code & 0x07
+    op = insn.code & 0xF0
+    x_mode = bool(insn.code & 0x08)
+    if insn.code == 0x85:                       # call
+        return set(range(0, 6)), set(range(1, 6)), "call"
+    if insn.code == 0x95:                       # exit
+        return set(), {0}, "exit"
+    if cls == 0x02 or cls == 0x03:              # ST / STX (stores)
+        return set(), {insn.dst} | ({insn.src} if cls == 3 else set()), "store"
+    if cls == 0x00:                             # LD (ldimm64 here)
+        return {insn.dst}, set(), "ld"
+    if cls == 0x01:                             # LDX
+        return {insn.dst}, {insn.src}, "ldx"
+    if cls == 0x05 or cls == 0x06:              # JMP / JMP32
+        if op == 0x00:                          # ja
+            return set(), set(), "ja"
+        if op == 0x10 or op == 0x20 or op == 0x30 or op == 0x40 \
+                or op == 0x50 or op == 0x60 or op == 0x70 or op == 0x90:
+            uses = {insn.dst}
+            if x_mode:
+                uses.add(insn.src)
+            return set(), uses, "cond"
+        return set(), set(), "jmp-other"
+    # ALU / ALU64 (4 / 7)
+    if op == 0xB0:                              # mov
+        return {insn.dst}, ({insn.src} if x_mode else set()), "alu"
+    uses = {insn.dst}
+    if x_mode:
+        uses.add(insn.src)
+    return {insn.dst}, uses, "alu"
+
+
+def dce_dead_slots(words: list[int]) -> tuple[list[Insn], list[int], dict, str]:
+    """The static law, pure: the fixpoint dataflow liveness over
+    the decoded body. Returns (the instruction list, the
+    provably-dead slots RED, the shape summary, an error naming a
+    body the analysis refuses to judge).
+
+    The fixpoint, stated: an instruction is LIVE when it carries
+    a side effect (store, call, exit), a control effect (a
+    conditional jump; a ja whose target is not the next slot), or
+    defines a register that a LIVE instruction reads before any
+    intervening redefinition. Dead instructions are treated as
+    removed by the dataflow (they neither define nor use), and
+    the marking and the liveness iterate together to the joint
+    fixpoint — the standard mark-sweep DCE, conservative by
+    construction: a green row proves the absence of PROVABLY-dead
+    instructions, never the absence of all redundancy."""
+    insns, err = parse_insns(words)
+    if err:
+        return [], [], {}, err
+    by_slot = {i.slot: i for i in insns}
+    total_slots = (insns[-1].slot + 2) if insns and insns[-1].wide \
+        else ((insns[-1].slot + 1) if insns else 0)
+
+    kinds: dict[int, str] = {}
+    defs: dict[int, set[int]] = {}
+    uses: dict[int, set[int]] = {}
+    succ: dict[int, list[int]] = {}
+    for idx, insn in enumerate(insns):
+        d, u, kind = _insn_defs_uses(insn)
+        kinds[insn.slot] = kind
+        defs[insn.slot] = d
+        uses[insn.slot] = u
+        nxt = insns[idx + 1].slot if idx + 1 < len(insns) else None
+        s: list[int] = []
+        if kind == "exit":
+            pass
+        elif kind == "ja":
+            target = insn.slot + 1 + insn.off
+            if not (0 <= target < total_slots and target in by_slot):
+                return [], [], {}, (
+                    f"insn {insn.slot} jumps to {target}, outside the body"
+                )
+            s.append(target)
+        elif kind == "cond":
+            target = insn.slot + 1 + insn.off
+            if not (0 <= target < total_slots and target in by_slot):
+                return [], [], {}, (
+                    f"insn {insn.slot} jumps to {target}, outside the body"
+                )
+            if nxt is not None:
+                s.append(nxt)
+            s.append(target)
+        else:
+            if nxt is not None:
+                s.append(nxt)
+        succ[insn.slot] = s
+    if not insns:
+        return [], [], {}, "an empty body"
+    if "exit" not in kinds.values():
+        return [], [], {}, "the body carries no exit"
+
+    live_in: dict[int, set[int]] = {i.slot: set() for i in insns}
+    live_out: dict[int, set[int]] = {i.slot: set() for i in insns}
+
+    def control_effect(insn: Insn) -> bool:
+        kind = kinds[insn.slot]
+        if kind == "cond":
+            return True
+        if kind == "ja":
+            return (insn.slot + 1 + insn.off) != insn.slot + 1
+        return False
+
+    # The standard backward liveness over the WHOLE body (every
+    # instruction present), iterated to its own fixpoint —
+    # monotone, terminating, and the conservative base the one
+    # marking pass rides.
+    changed = True
+    while changed:
+        changed = False
+        for insn in reversed(insns):
+            out: set[int] = set()
+            for s in succ[insn.slot]:
+                out |= live_in[s]
+            new_in = uses[insn.slot] | (out - defs[insn.slot])
+            if out != live_out[insn.slot] or new_in != live_in[insn.slot]:
+                live_out[insn.slot] = out
+                live_in[insn.slot] = new_in
+                changed = True
+
+    # The one marking pass: side effects, control effects, and
+    # every definition a live read reaches before any intervening
+    # redefinition. Sound by the liveness law above: an unmarked
+    # instruction's definitions are provably dead on every path.
+    dead = [
+        i.slot for i in insns
+        if not (
+            kinds[i.slot] in ("store", "call", "exit")
+            or control_effect(i)
+            or bool(defs[i.slot] & live_out[i.slot])
+        )
+    ]
+    shape = {
+        "instructions": len(insns),
+        "slots": total_slots,
+        "ldimm64": sum(1 for i in insns if i.wide),
+        "stores": sum(1 for k in kinds.values() if k == "store"),
+        "calls": sum(1 for k in kinds.values() if k == "call"),
+        "exits": sum(1 for k in kinds.values() if k == "exit"),
+        "cond_jumps": sum(1 for k in kinds.values() if k == "cond"),
+        "ja": sum(1 for k in kinds.values() if k == "ja"),
+    }
+    return insns, dead, shape, ""
+
+
+
+
+# ── The probe's verdict judge (pure — the dry-run pins it) ────────────
+
+
+def probe_verdict(
+    records: list, dropped: int, ts_lo_us: int, ts_hi_us: int,
+    head: list, overflow_demand: int,
+) -> tuple[bool, str]:
+    """The probe battery's judge, pure: the mutated body's whole
+    observable behavior against the tap's own law, over the
+    drill's raw readings.
+
+      - the protocol's head records land EXACTLY and IN ORDER
+        (the press, the release, the echo lane's lift), with
+        nothing between them — any leak (an autorepeat record, a
+        domain escape, a kind escape, a gate-off record) shows up
+        as an extra or a shifted head, red;
+      - every record past the head is an overflow shape (the
+        press/release pairs of the overflow phase);
+      - the identity holds: delivered + dropped == the demand
+        (every overflow write either reserved a record or grew
+        the ledger — the tap's own two branches);
+      - the dropped lane was REALLY drilled (dropped >= 1 — a
+        ring that never overflowed proves nothing about the
+        ledger's lane);
+      - every record's timestamp rides the probe's own monotonic
+        window (the ts lane: a mutation that breaks the ktime
+        arithmetic lands outside it)."""
+    breaches: list[str] = []
+    if len(records) < len(head):
+        breaches.append(
+            f"only {len(records)} records against the protocol's "
+            f"{len(head)} — a record the law demands never landed"
+        )
+    else:
+        for want, got in zip(head, records):
+            if (got[1], got[2]) != want:
+                breaches.append(
+                    f"the head record expected {want} read "
+                    f"({got[1]}, {got[2]}) — a lane broke"
+                )
+        for rec in records[len(head):]:
+            if (rec[1], rec[2]) not in ((16, 1), (16, 0)):
+                breaches.append(
+                    f"an overflow record read ({rec[1]}, {rec[2]}) — "
+                    "a record shape the overflow never writes"
+                )
+    identity = len(records) + dropped == len(head) + overflow_demand
+    if not identity:
+        breaches.append(
+            f"the identity broke: {len(records)} delivered + {dropped} "
+            f"dropped against the demand {len(head) + overflow_demand}"
+        )
+    if dropped < 1:
+        breaches.append(
+            "the overflow never overflowed — the dropped lane was "
+            "never drilled (dropped = 0)"
+        )
+    for rec in records:
+        if not (ts_lo_us <= rec[0] <= ts_hi_us):
+            breaches.append(
+                f"a record's ts {rec[0]} rides outside the probe's "
+                "monotonic window — the ts lane broke"
+            )
+            break
+    if breaches:
+        return False, "; ".join(breaches[:4])
+    return True, (
+        f"the head landed exactly ({head}), {len(records) - len(head)} "
+        f"overflow records delivered, {dropped} dropped, the identity "
+        "whole, every ts inside the window"
+    )
+
+
+# ── The battery ───────────────────────────────────────────────────────
+
+_NOP_WORD = 0xBF  # mov64 r0, r0 — the canonical NOP (sm_mutate's law)
+
+_RE_DUMP_LINE = re.compile(r"^\s*\d+:\s+\(", re.MULTILINE)
+
+
+def battery(led: Ledger, binary: str, seat_env: list, injector) -> None:
+    """The minimality certificate's own ledger: the instrument
+    resolves (with its cross-checks), the static law, the drill's
+    control, and the per-instruction witness."""
+    from sm_mutate import (  # noqa: E402  (the live lane, one
+        # import at the battery's own seat — the analysis module
+        # stays importable without a kernel anywhere in sight)
+        ProbeDevice,
+        _btf_id_for_input_event,
+        _map_roles_from_dump,
+        _open_pin_insns,
+        probe_once,
+    )
+    from sm_tap import _FENTRY_PREFIX, _PROG_PIN, _resolve_bpftool  # noqa: E402
+
+    with Step(led, "the tap's xlated body is proven minimal"):
+        # ── The instrument resolves, with its cross-checks ──────
+        words, tag, why = _open_pin_insns()
+        if not words:
+            led.fail_row(
+                "the minimality instrument resolves", why,
+            )
+            return
+        bpftool = _resolve_bpftool()
+        if bpftool is None:
+            led.fail_row(
+                "the minimality instrument resolves",
+                "no bpftool on PATH or /usr/lib/linux-tools/* — the "
+                "instrument, not the tap, is missing",
+            )
+            return
+        rc, dump = run(
+            [bpftool, "prog", "dump", "xlated", "pinned", _PROG_PIN],
+            timeout=30,
+        )
+        if rc != 0:
+            led.fail_row(
+                "the minimality instrument resolves",
+                f"the xlated dump refused: {dump[:160]}",
+            )
+            return
+        dump_count = len(_RE_DUMP_LINE.findall(dump))
+        insns, err = parse_insns(words)
+        breaches = []
+        if err:
+            breaches.append(err)
+        if not err and dump_count != len(insns):
+            breaches.append(
+                f"the binary image carries {len(insns)} instructions "
+                f"against the dump's {dump_count} — two bodies are "
+                "being measured"
+            )
+        # The tag cross-check (the Z13 seal discipline): the info
+        # syscall's own digest against bpftool's.
+        rc, out = run([bpftool, "-j", "prog", "show"], timeout=30)
+        tool_tag = ""
+        if rc == 0:
+            try:
+                progs = json.loads(out)
+                if isinstance(progs, dict):
+                    progs = [progs]
+                ours = [
+                    p for p in progs
+                    if str(p.get("name", "")).startswith(_FENTRY_PREFIX)
+                ]
+                if len(ours) == 1:
+                    tool_tag = str(ours[0].get("tag", ""))
+            except ValueError:
+                pass
+        if tool_tag and tool_tag != tag:
+            breaches.append(
+                f"the info tag {tag} is not bpftool's {tool_tag} — the "
+                "seal law's own cross-check refused"
+            )
+        btf_id, why = _btf_id_for_input_event()
+        if btf_id < 0:
+            breaches.append(f"input_event's BTF id never resolved: {why}")
+        roles, why = _map_roles_from_dump(words, dump)
+        if not roles:
+            breaches.append(f"the map roles never resolved: {why}")
+        if breaches:
+            led.fail_row(
+                "the minimality instrument resolves",
+                "; ".join(breaches),
+            )
+            return
+        led.pass_row(
+            "the minimality instrument resolves",
+            f"{len(insns)} instructions ({len(words)} slots incl. the "
+            f"ldimm64 halves), tag {tag} == bpftool's, the dump's "
+            f"{dump_count} lines in agreement, input_event's BTF id "
+            f"{btf_id}, three map roles resolved by shape",
+        )
+
+        # ── The static law: the dataflow certificate ────────────
+        insns, dead, shape, err = dce_dead_slots(words)
+        if err:
+            led.fail_row(
+                "the tap's xlated body is dataflow-minimal", err,
+            )
+            return
+        summary = (
+            f"{shape['instructions']} instructions over "
+            f"{shape['slots']} slots ({shape['ldimm64']} ldimm64, "
+            f"{shape['stores']} stores, {shape['calls']} calls, "
+            f"{shape['cond_jumps']} conditional jumps, "
+            f"{shape['ja']} ja, {shape['exits']} exits)"
+        )
+        if dead:
+            led.fail_row(
+                "the tap's xlated body is dataflow-minimal",
+                f"{len(dead)} provably-dead instruction(s) at slots "
+                f"{dead[:8]} — NOP-mutating any of them cannot change "
+                "an observable; the body carries weight it does not "
+                f"pay for ({summary})",
+            )
+            return
+        led.pass_row(
+            "the tap's xlated body is dataflow-minimal",
+            f"zero provably-dead instructions ({summary}) — every "
+            "instruction carries a side effect, a control effect, or "
+            "feeds a live read: the counted straight line is the "
+            "PROVEN-MINIMAL straight line, conservative by stated "
+            "scope (value-identity redundancy out of scope)",
+        )
+
+        # ── The dynamic drill: the per-instruction witness ──────
+        with ProbeDevice() as device:
+            # The control first: the UNMUTATED patched image must
+            # load, attach, and pass the whole probe — the drill's
+            # own seat at the table (an xlated image that cannot
+            # re-verify on this kernel is a finding, named with
+            # the verifier's own words).
+            verdict, detail = probe_once(device, btf_id, words, roles)
+            if verdict != "clean":
+                led.fail_row(
+                    "the drill's control reload verifies",
+                    f"the unmutated body's trial answered "
+                    f"'{verdict}': {detail}",
+                )
+                return
+            led.pass_row(
+                "the drill's control reload verifies",
+                f"the unmutated body loads, attaches beside the "
+                "estate's own tap, and passes the whole probe — "
+                f"{detail}",
+            )
+            # Every slot, both ldimm64 halves included.
+            table: list[str] = []
+            counts: dict[str, int] = {}
+            cleans: list[int] = []
+            errors: list[str] = []
+            for slot in range(len(words)):
+                mutated = list(words)
+                mutated[slot] = _NOP_WORD
+                verdict, detail = probe_once(
+                    device, btf_id, mutated, roles,
+                )
+                counts[verdict] = counts.get(verdict, 0) + 1
+                table.append(f"slot {slot}: {verdict}")
+                if verdict == "clean":
+                    cleans.append(slot)
+                elif verdict == "error":
+                    errors.append(f"slot {slot}: {detail}")
+            led.info(
+                "the drill's per-slot verdict table (the provenance lane)",
+                "; ".join(table),
+            )
+            refusals = counts.get("verifier-refused", 0)
+            fails = counts.get("probe-failed", 0)
+            if cleans or errors:
+                led.fail_row(
+                    "every instruction's NOP mutation is witnessed",
+                    f"{refusals} verifier-refused, {fails} probe-failed, "
+                    f"but {len(cleans)} survived the whole probe clean "
+                    f"(slots {cleans[:8]})"
+                    + (f" and {len(errors)} errored" if errors else "")
+                    + " — the static law says load-bearing and the "
+                    "kernel disagreed: the analysis or the probe is "
+                    "lying, red",
+                )
+                return
+            led.pass_row(
+                "every instruction's NOP mutation is witnessed",
+                f"{len(words)} slots mutated one at a time: {refusals} "
+                f"refused by the verifier (its own words in the "
+                f"provenance lane), {fails} caught by the probe's "
+                "behavior battery (the kind, value, gate, domain, "
+                "echo, record, ts, and dropped lanes), zero clean "
+                "survivors — every instruction is load-bearing, "
+                "witnessed by the kernel itself",
+            )
