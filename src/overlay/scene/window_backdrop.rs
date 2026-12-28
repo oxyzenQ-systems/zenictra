@@ -25,6 +25,14 @@ use super::*;
 //   estate's own ease-out family; the stage's corners are a black
 //   vault. Both candidates stay inside the viewport band, so the
 //   header, the footer and the gap bands keep their pure black.
+// - `WindowBackdrop::LongHorizonStars` (night-cafe-5, the owner's
+//   named pick: "long-horizon stars") — a family of horizontal
+//   light LINES bowing DOWNWARD at the stage's far left and right,
+//   the planet's horizon seen edge-on: flat at the center, sagging
+//   at the wings, one light ridge every forty-six rows over a deep
+//   ambient floor — the lines read as the horizon family, the floor
+//   keeps night-caffeine-4's law (a label between lines still rides
+//   the light, never a void-black stage box).
 //
 // Both laws: the light's identity is the LIVE COLOR at 30% luminance
 // (night-cafe-1, the owner's ask: the light follows the picked
@@ -198,11 +206,77 @@ pub(crate) enum WindowBackdrop {
     /// The radial nebula: the purple breathes from the body's
     /// center, the rim a black vault.
     NebulaVignette,
+    /// The long-horizon stars (night-cafe-5, the owner's named
+    /// pick): horizontal light lines bowing down at the wings over
+    /// a deep ambient floor — the planet's horizon edge-on.
+    LongHorizonStars,
 }
 
-/// The ACTIVE candidate — the owner's call (night-caffeine-3: both
-/// render from the same law, the pick is this word).
-pub(crate) const WINDOW_BACKDROP: WindowBackdrop = WindowBackdrop::NebulaVignette;
+/// The ACTIVE candidate — the owner's call (night-caffeine-3's two
+/// candidates, night-cafe-5's third: the owner named the pick
+/// "long-horizon stars"; the flip is this word).
+pub(crate) const WINDOW_BACKDROP: WindowBackdrop = WindowBackdrop::LongHorizonStars;
+
+/// The horizon family's spacing, stage rows between one light line
+/// and the next (night-cafe-5): a hair under the sheet's two-row
+/// rhythm — the lines read as a family, never a texture.
+pub(crate) const HORIZON_LINE_GAP: f64 = 46.0;
+
+/// The horizon family's sag, px (night-cafe-5): the lines bow
+/// DOWNWARD by this much at the stage's far left and right — the
+/// owner's own words, "line nya yang paling ujung kanan dan kiri
+/// melengkung kebawah", the planet's horizon seen from the side.
+pub(crate) const HORIZON_SAG: f64 = 12.0;
+
+/// One horizon line's half-width, px (night-cafe-5): the light
+/// ridge's soft edge — crisp as a line, never a band.
+pub(crate) const HORIZON_LINE_HALF: f64 = 2.2;
+
+/// The deep ambient floor between the lines (night-cafe-5): the
+/// sky between horizon lines stays lit — the lines read as the
+/// horizon family against a deep sky, and night-caffeine-4's law
+/// holds (a label between lines still rides the light, never a
+/// void-black stage box). The value is PERCEPTUAL, not decorative:
+/// the light's LUT walks oklab, and the ink itself is a dark
+/// twin — a 0.12 floor mixes to near-black bytes (the first cut's
+/// live finding: the floor was there and invisible); 0.42 keeps
+/// the sky a readable deep purple with the lines at the full ink
+/// a clear ridge above it.
+pub(crate) const HORIZON_FLOOR: f64 = 0.42;
+
+/// One horizon line's center row at a column, stage-local, PURE
+/// (night-cafe-5): line `index` runs flat at `HORIZON_LINE_GAP`
+/// spacing through the stage's middle and sags
+/// `HORIZON_SAG` at the wings — `x_norm` is the column's normalized
+/// distance from the stage's center, -1 at the far left, 1 at the
+/// far right, and the parabola `x_norm^2` is the bow (flat at the
+/// center by construction: its derivative is zero there).
+#[must_use]
+pub(crate) fn horizon_line_y(index: usize, x_norm: f64) -> f64 {
+    (f64::from(index as i32) + 0.5) * HORIZON_LINE_GAP + HORIZON_SAG * x_norm * x_norm
+}
+
+/// The horizon family's weight at one stage pixel, PURE
+/// (night-cafe-5): the raised-cosine ridge of the NEAREST line
+/// (the curve followed column by column), raised over the deep
+/// ambient floor — 1.0 on a line's center, the floor between the
+/// lines, never less than the floor.
+#[must_use]
+pub(crate) fn horizon_weight(py: f64, x_norm: f64, sh: i32) -> f64 {
+    let line_count = (f64::from(sh.max(1)) / HORIZON_LINE_GAP).ceil() as usize + 1;
+    let mut best = f64::INFINITY;
+    for index in 0..line_count {
+        let d = (py - horizon_line_y(index, x_norm)).abs();
+        if d < best {
+            best = d;
+        }
+    }
+    if best >= HORIZON_LINE_HALF {
+        return HORIZON_FLOOR;
+    }
+    let ridge = 0.5 + 0.5 * (std::f64::consts::PI * best / HORIZON_LINE_HALF).cos();
+    HORIZON_FLOOR + (1.0 - HORIZON_FLOOR) * ridge
+}
 
 /// AuroraVault's weight at one body row: the eased deepening — the
 /// light pools toward the base (t^1.8: slow start, deep finish),
@@ -365,6 +439,7 @@ fn paint_lit_span(
     dy: f64,
     row_weight: f64,
     py: i32,
+    sh: i32,
     variant: WindowBackdrop,
     glow_radius: f64,
     lut: &[Rgb; BACKDROP_LUT_LEN],
@@ -374,12 +449,20 @@ fn paint_lit_span(
         return;
     }
     let base = (py * width) as usize;
+    // night-cafe-5: the horizon family's column-normalized position,
+    // row-constant per span — the bow's own coordinate.
+    let half_w = f64::from(width.max(1)) / 2.0;
     for px in from..to {
         let weight = match variant {
             WindowBackdrop::AuroraVault => (row_weight + bayer_dither(px, py)).clamp(0.0, 1.0),
             WindowBackdrop::NebulaVignette => {
                 let dx = f64::from(px - sx) + 0.5 - cx;
                 (nebula_weight(dx, dy, glow_radius) + bayer_dither(px, py)).clamp(0.0, 1.0)
+            }
+            WindowBackdrop::LongHorizonStars => {
+                let x_norm = ((f64::from(px) + 0.5 - cx) / half_w).clamp(-1.0, 1.0);
+                (horizon_weight(f64::from(py) + 0.5, x_norm, sh) + bayer_dither(px, py))
+                    .clamp(0.0, 1.0)
             }
         };
         let color = ink_at(weight, lut);
@@ -398,3 +481,11 @@ fn paint_lit_span(
 // dot).
 #[path = "../../../test/overlay/backdrop_tests.rs"]
 mod backdrop_tests;
+
+// night-cafe-5: the part-two mount carries its OWN cfg gate (the
+// first cut rode the comment block's proximity to part one's gate
+// and compiled into the plain bin, where the stripped tests left
+// the glob unused — clippy --all-targets caught it).
+#[cfg(test)]
+#[path = "../../../test/overlay/backdrop_tests_2.rs"]
+mod backdrop_tests_2;

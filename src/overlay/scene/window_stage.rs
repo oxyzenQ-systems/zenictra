@@ -75,7 +75,10 @@ pub(super) fn backdrop_stage(
             let dy = f64::from(ly) + 0.5 - cy;
             let row_weight = match variant {
                 WindowBackdrop::AuroraVault => aurora_weight(f64::from(ly) / f64::from(sh.max(1))),
-                WindowBackdrop::NebulaVignette => 0.0,
+                // The horizon family's weight is per-PIXEL (the bow
+                // is column-dependent), like the nebula's — the row
+                // carries no constant.
+                WindowBackdrop::NebulaVignette | WindowBackdrop::LongHorizonStars => 0.0,
             };
             paint_lit_span(
                 &mut cells,
@@ -87,6 +90,7 @@ pub(super) fn backdrop_stage(
                 dy,
                 row_weight,
                 ly,
+                sh,
                 variant,
                 glow_radius,
                 lut,

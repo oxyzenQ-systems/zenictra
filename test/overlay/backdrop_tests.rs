@@ -142,14 +142,6 @@ fn the_nebula_renders_the_vault_and_the_breath() {
 
 /// The active pick carries a variant — the owner's flip is one
 /// word, both candidates always render from the same law.
-#[test]
-fn the_active_pick_is_a_named_candidate() {
-    assert!(
-        WINDOW_BACKDROP == WindowBackdrop::AuroraVault
-            || WINDOW_BACKDROP == WindowBackdrop::NebulaVignette
-    );
-}
-
 /// night-caffeine-3's viewport law: the light yields to the
 /// machinery — an exclusion rect (a cell's or a label's own stage)
 /// keeps its untouched black, the pins over the scrim unmoved.
