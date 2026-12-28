@@ -331,6 +331,10 @@ mod tests;
 mod tests_11;
 
 #[cfg(test)]
+#[path = "../../test/overlay/scene_tests_12.rs"]
+mod tests_12;
+
+#[cfg(test)]
 #[path = "../../test/overlay/scene_tests_2.rs"]
 mod tests_2;
 
