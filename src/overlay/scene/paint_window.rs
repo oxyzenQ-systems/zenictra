@@ -143,8 +143,10 @@ pub(super) fn paint_window(
         ),
         &exclusions,
         WINDOW_BACKDROP,
-        // night-cafe-1: the light's ink is the live color's own twin.
-        ambient_ink(style.gradient_start),
+        // night-cafe-1: the light's ink is the live color's own twin
+        // (night-cafe-6: the VARIANT's twin — the horizon's core wears
+        // its mid twin, the candidates the 30% ambient one).
+        backdrop_ink(WINDOW_BACKDROP, style.gradient_start),
         style.opacity,
     );
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
@@ -513,5 +515,5 @@ pub(super) fn paint_window(
     }
 }
 
-use super::window_backdrop::{WINDOW_BACKDROP, ambient_ink, paint_window_backdrop};
+use super::window_backdrop::{WINDOW_BACKDROP, ambient_ink, backdrop_ink, paint_window_backdrop};
 use super::window_rim::paint_rim_life;

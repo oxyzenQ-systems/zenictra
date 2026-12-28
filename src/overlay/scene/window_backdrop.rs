@@ -26,24 +26,30 @@ use super::*;
 //   vault. Both candidates stay inside the viewport band, so the
 //   header, the footer and the gap bands keep their pure black.
 // - `WindowBackdrop::LongHorizonStars` (night-cafe-5, the owner's
-//   named pick: "long-horizon stars") — a family of horizontal
-//   light LINES bowing DOWNWARD at the stage's far left and right,
-//   the planet's horizon seen edge-on: flat at the center, sagging
-//   at the wings, one light ridge every forty-six rows over a deep
-//   ambient floor — the lines read as the horizon family, the floor
-//   keeps night-caffeine-4's law (a label between lines still rides
-//   the light, never a void-black stage box).
+//   named pick: "long-horizon stars"; ONE line since night-cafe-6,
+//   the owner's review: "already implemented in night-cafe-5, but my
+//   review finds it still short — I want ONE horizontal line, big
+//   size, exactly at the center position, and not just a plain line
+//   but with a glowing, shining effect") — ONE big light line at the
+//   stage's exact vertical center, bowing DOWNWARD at the far left
+//   and right (the planet's limb seen edge-on), wearing a soft
+//   Gaussian halo over the panel's black — the core the live
+//   color's mid twin, the halo a whisper the labels read over. No sky
+//   floor: the stage far from the line is the panel's own black, the
+//   frame reads as one dark panel with a horizon across it.
 //
-// Both laws: the light's identity is the LIVE COLOR at 30% luminance
-// (night-cafe-1, the owner's ask: the light follows the picked
-// theme or custom color — the brand purple for the default pair, so
-// a fresh install paints byte-for-byte what it always did; the
-// machinery's ink reads above it — light behind smoke, never a paint
-// job over the machinery), the weight rides
-// one 4x4 ordered dither, and the paint stays inside the VIEWPORT's
-// own band (the scroll law's stage) at the panel's alpha, yielding
-// to every CELL's rect — the plates' pins were cut over the black
-// scrim, and the scrim under the ink does not move.
+// The laws: the light's identity is the LIVE COLOR (night-cafe-1,
+// the owner's ask: the light follows the picked theme or custom
+// color — the brand purple for the default pair, so a fresh install
+// paints byte-for-byte what it always did; the machinery's ink reads
+// above it — light behind smoke, never a paint job over the
+// machinery) at the variant's own luminance — 30% for the two
+// candidates, the horizon's 50% mid twin for its core (night-cafe-6,
+// [`backdrop_ink`] resolves it from the live color alone) — the weight
+// rides one 4x4 ordered dither, and the paint stays inside the
+// VIEWPORT's own band (the scroll law's stage) at the panel's alpha,
+// yielding to every CELL's rect — the plates' pins were cut over the
+// black scrim, and the scrim under the ink does not move.
 // night-caffeine-4, the owner's report ("the titles sit in
 // sharp-cornered black boxes"): the LABELS ride the light — the
 // window painter passes the cells' rects alone, so the gradient
@@ -207,8 +213,9 @@ pub(crate) enum WindowBackdrop {
     /// center, the rim a black vault.
     NebulaVignette,
     /// The long-horizon stars (night-cafe-5, the owner's named
-    /// pick): horizontal light lines bowing down at the wings over
-    /// a deep ambient floor — the planet's horizon edge-on.
+    /// pick; ONE line since night-cafe-6): a big light line at the
+    /// stage's vertical center, bowing down at the wings over a soft
+    /// halo — the planet's limb seen edge-on.
     LongHorizonStars,
 }
 
@@ -217,65 +224,138 @@ pub(crate) enum WindowBackdrop {
 /// "long-horizon stars"; the flip is this word).
 pub(crate) const WINDOW_BACKDROP: WindowBackdrop = WindowBackdrop::LongHorizonStars;
 
-/// The horizon family's spacing, stage rows between one light line
-/// and the next (night-cafe-5): a hair under the sheet's two-row
-/// rhythm — the lines read as a family, never a texture.
-pub(crate) const HORIZON_LINE_GAP: f64 = 46.0;
+// ── The long-horizon stars, ONE line (night-cafe-6, the owner's
+// review of the night-cafe-5 family) ──────────────────────────────
+//
+// "Already implemented in night-cafe-5, but my review finds it
+// still short: I want that ONE horizontal line, BIG, exactly at the
+// center position, and not just a plain line but a glowing, shining
+// effect — never too loud or high-contrast, why? because it could
+// disturb the setup/tuning." The family of thin lines retires for
+// ONE line, BIG, at the stage's exact vertical center, wearing a
+// soft halo (the glow) that never reaches the machinery's
+// brightness: a core of the live color's mid twin over a wide, faint
+// Gaussian skirt. The line BOWS as before — the owner's words: "a
+// simple line curving downward like planet Earth lit by the sun but
+// seen from the side ... the line's far left and right ends curve
+// downward" — flat at the center column, sagging at both wings, the
+// planet's limb seen edge-on.
 
-/// The horizon family's sag, px (night-cafe-5): the lines bow
-/// DOWNWARD by this much at the stage's far left and right — the
-/// owner's own words, "line nya yang paling ujung kanan dan kiri
-/// melengkung kebawah", the planet's horizon seen from the side.
-pub(crate) const HORIZON_SAG: f64 = 12.0;
+/// The horizon line's sag, px (night-cafe-5's 12, deepened to 18 for
+/// ONE hero line at night-cafe-6): the line bows DOWNWARD by this
+/// much at the stage's far left and right — the owner's words, "the
+/// line's far left and right ends curve downward", the planet's
+/// horizon seen from the side.
+pub(crate) const HORIZON_SAG: f64 = 18.0;
 
-/// One horizon line's half-width, px (night-cafe-5): the light
-/// ridge's soft edge — crisp as a line, never a band.
-pub(crate) const HORIZON_LINE_HALF: f64 = 2.2;
+/// The horizon core's half-width, px (night-cafe-6, the owner's "big
+/// size"): the bright ridge runs flat to [`HORIZON_CORE_HALF`] minus
+/// its anti-alias band and falls to nothing at the half-width itself
+/// — a ~7 px band at the full extent, a ~5 px flat top, the furniture
+/// bars' 4 px left behind.
+pub(crate) const HORIZON_CORE_HALF: f64 = 3.5;
 
-/// The deep ambient floor between the lines (night-cafe-5): the
-/// sky between horizon lines stays lit — the lines read as the
-/// horizon family against a deep sky, and night-caffeine-4's law
-/// holds (a label between lines still rides the light, never a
-/// void-black stage box). The value is PERCEPTUAL, not decorative:
-/// the light's LUT walks oklab, and the ink itself is a dark
-/// twin — a 0.12 floor mixes to near-black bytes (the first cut's
-/// live finding: the floor was there and invisible); 0.42 keeps
-/// the sky a readable deep purple with the lines at the full ink
-/// a clear ridge above it.
-pub(crate) const HORIZON_FLOOR: f64 = 0.42;
+/// The core's anti-alias band, px each side of the flat top's end:
+/// the edge falls over this reach with a raised cosine (zero slope
+/// at both ends — the join with the flat top and with the halo is
+/// smooth), so the ridge never steps and never aliases.
+pub(crate) const HORIZON_CORE_AA: f64 = 1.25;
+
+/// The halo's Gaussian sigma, px: the glow's reach — one e-fold of
+/// its peak per sigma. The weight still reads past the dither at one
+/// and a half sigmas; the oklab LUT walks it to BYTES by a near-cubic,
+/// so the skirt reads to about thirty rows each side and dies to
+/// black well inside the stage (measured: row 38 the first black on
+/// the 281-row stage).
+pub(crate) const HORIZON_GLOW_SIGMA: f64 = 28.0;
+
+/// The halo's peak weight, at the core's shoulder: the glow's own
+/// ceiling — well under the core's 1.0, so the line reads as a line
+/// wearing light, never a band. The low ceiling is the owner's "never
+/// too loud": the halo stays a whisper the labels read over.
+pub(crate) const HORIZON_GLOW_PEAK: f64 = 0.45;
+
+/// The horizon ink's luminance, a share of the live color's bytes
+/// (night-cafe-6): the core is the live color's MID twin — brighter
+/// than the backdrop's 30% ambient twin (the glow must read as light
+/// beside it), far under the live color the rim's crest and the
+/// cells' plates wear (never a competing brightness on the tuning
+/// surface).
+pub(crate) const HORIZON_LUMINANCE: f64 = 0.50;
+
+/// The horizon's ink: the live color at [`HORIZON_LUMINANCE`] — the
+/// core's own color, the LUT's last entry for the horizon variant.
+/// The same byte-scaling law [`ambient_ink`] rides (a black color is
+/// no light, a white one a grey breath). Pure — pinned beside the
+/// ambient law.
+#[must_use]
+pub(crate) fn horizon_ink(color: Rgb) -> Rgb {
+    Rgb {
+        r: (f64::from(color.r) * HORIZON_LUMINANCE) as u8,
+        g: (f64::from(color.g) * HORIZON_LUMINANCE) as u8,
+        b: (f64::from(color.b) * HORIZON_LUMINANCE) as u8,
+    }
+}
+
+/// The variant's own ink for a live color — the painter's single
+/// resolution point (the caller hands the live color, never a
+/// hand-picked twin): the horizon wears its mid twin, the other
+/// candidates the 30% ambient twin. Pure.
+#[must_use]
+pub(crate) fn backdrop_ink(variant: WindowBackdrop, color: Rgb) -> Rgb {
+    match variant {
+        WindowBackdrop::LongHorizonStars => horizon_ink(color),
+        WindowBackdrop::AuroraVault | WindowBackdrop::NebulaVignette => ambient_ink(color),
+    }
+}
 
 /// One horizon line's center row at a column, stage-local, PURE
-/// (night-cafe-5): line `index` runs flat at `HORIZON_LINE_GAP`
-/// spacing through the stage's middle and sags
-/// `HORIZON_SAG` at the wings — `x_norm` is the column's normalized
+/// (night-cafe-6): the line sits at the stage's VERTICAL CENTER —
+/// `sh / 2`, so the center column's pixel row is exactly the
+/// midline (an odd height lands the center pixel dead on it, an even
+/// one splits it between the two middle rows) — and sags
+/// [`HORIZON_SAG`] at the wings: `x_norm` is the column's normalized
 /// distance from the stage's center, -1 at the far left, 1 at the
 /// far right, and the parabola `x_norm^2` is the bow (flat at the
 /// center by construction: its derivative is zero there).
 #[must_use]
-pub(crate) fn horizon_line_y(index: usize, x_norm: f64) -> f64 {
-    (f64::from(index as i32) + 0.5) * HORIZON_LINE_GAP + HORIZON_SAG * x_norm * x_norm
+pub(crate) fn horizon_line_y(sh: i32, x_norm: f64) -> f64 {
+    f64::from(sh) / 2.0 + HORIZON_SAG * x_norm * x_norm
 }
 
-/// The horizon family's weight at one stage pixel, PURE
-/// (night-cafe-5): the raised-cosine ridge of the NEAREST line
-/// (the curve followed column by column), raised over the deep
-/// ambient floor — 1.0 on a line's center, the floor between the
-/// lines, never less than the floor.
+/// The core's weight at a distance from the line's center, PURE:
+/// the flat top to [`HORIZON_CORE_HALF`] - [`HORIZON_CORE_AA`], the
+/// raised-cosine fall across the anti-alias band, nothing beyond the
+/// half-width.
+fn horizon_core(d: f64) -> f64 {
+    let flat = HORIZON_CORE_HALF - HORIZON_CORE_AA;
+    if d <= flat {
+        return 1.0;
+    }
+    if d >= HORIZON_CORE_HALF {
+        return 0.0;
+    }
+    0.5 + 0.5 * (std::f64::consts::PI * (d - flat) / HORIZON_CORE_AA).cos()
+}
+
+/// The halo's weight at a distance from the line's center, PURE: the
+/// Gaussian skirt at its peak weight.
+fn horizon_glow(d: f64) -> f64 {
+    let n = d / HORIZON_GLOW_SIGMA;
+    HORIZON_GLOW_PEAK * (-n * n).exp()
+}
+
+/// The horizon's weight at one stage pixel, PURE (night-cafe-6): the
+/// core raised over the halo where they meet — `glow + (1 - glow) *
+/// core` — so the weight is exactly 1.0 on the line's center, is the
+/// halo alone beyond the core's half-width, and the join between
+/// them is smooth (both shapes carry zero slope at the join). Never
+/// negative, never above 1; the stage far from the line is black.
 #[must_use]
 pub(crate) fn horizon_weight(py: f64, x_norm: f64, sh: i32) -> f64 {
-    let line_count = (f64::from(sh.max(1)) / HORIZON_LINE_GAP).ceil() as usize + 1;
-    let mut best = f64::INFINITY;
-    for index in 0..line_count {
-        let d = (py - horizon_line_y(index, x_norm)).abs();
-        if d < best {
-            best = d;
-        }
-    }
-    if best >= HORIZON_LINE_HALF {
-        return HORIZON_FLOOR;
-    }
-    let ridge = 0.5 + 0.5 * (std::f64::consts::PI * best / HORIZON_LINE_HALF).cos();
-    HORIZON_FLOOR + (1.0 - HORIZON_FLOOR) * ridge
+    let d = (py - horizon_line_y(sh, x_norm)).abs();
+    let glow = horizon_glow(d);
+    glow + (1.0 - glow) * horizon_core(d)
 }
 
 /// AuroraVault's weight at one body row: the eased deepening — the
@@ -489,3 +569,11 @@ mod backdrop_tests;
 #[cfg(test)]
 #[path = "../../../test/overlay/backdrop_tests_2.rs"]
 mod backdrop_tests_2;
+
+// night-cafe-6: the label law's pin outgrew part one at the file
+// cap; part three carries it whole, under its own cfg gate (the
+// part-two lesson: a gate riding a comment block's proximity
+// compiles the glob into the plain bin).
+#[cfg(test)]
+#[path = "../../../test/overlay/backdrop_tests_3.rs"]
+mod backdrop_tests_3;

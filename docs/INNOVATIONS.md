@@ -39,9 +39,11 @@ The owner's third UI night plus the kernel contract. The record is
    end-to-end pin.
 3. **The adaptive label law** — tier, then tail; the frame never
    moves. Instruments: the pure pins + the worst-case estate pin.
-4. **The long-horizon stars** — the owner's named backdrop, the
-   oklab floor's perceptual tuning found live by the probe.
-   Instruments: the bow/family/ridge pins + the pick pin.
+4. **The long-horizon stars** — the owner's named backdrop, ONE
+   big line since night-cafe-6: the exact-center law, the core over
+   a Gaussian halo, the live color's mid twin. Instruments: the
+   center/bow, core/halo and ink pins, the ridge-alone and
+   window-worn render pins + the pick pin.
 5. **The silent states (Option B)** — the underline, the ring
    twin, the hover, the cinema tokens. Instruments: byte-exact
    pins for every half.
