@@ -60,16 +60,21 @@ was asked. The record is
    legs) + the default pin — all green.
 
 4. **The turn-off plays the goodbye.** The oQs opening cinematic
-   shows twice now, start to turn-off: the turn-off row and the
-   CLI `off` verdict arm a farewell that paints the word alone
-   over an inert, empty-region canvas and closes the scene at the
-   word's plain 2.2 s bound. The CLI verdict defers through the
-   word; a replacement outranks it; a hard interrupt skips it.
+   shows twice now, start to turn-off: the turn-off ROW (the GUI
+   button, the ask's own words) arms a farewell that paints the
+   word alone over an inert, empty-region canvas and closes the
+   scene at the word's plain 2.2 s bound. The first cut also
+   deferred the CLI `off` verdict through the word — and the
+   supermassive lanes caught the takeover player missing its
+   10 s exit on three of six seats (green at 2.28 s on the 6.8
+   seat: the goodbye live, the exit contract broken); the
+   deferral is reverted the same hour and the CLI keeps its
+   synchronous exit, the root-cause hunt named as the follow-up.
    Instruments: the farewell pins (the inert region law over
-   every mode shape, the word-alone paint, exactly nothing at the
-   bound) — green; the wall-clock completion lane (the tick) is
-   the same untestable shape the startup openings ride, proven on
-   a live seat, stated in the record.
+   every mode shape, the word-alone paint, exactly nothing at
+   the bound) — green; the wall-clock completion lane (the tick)
+   is the same untestable shape the startup openings ride, proven
+   live on the 6.8 seat's 2.28 s gap, stated in the record.
 
 5. **The left-to-right law, verified and pinned.** The audit
    found the placement pass already true (labels, titles, rules

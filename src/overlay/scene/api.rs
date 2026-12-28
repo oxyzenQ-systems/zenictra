@@ -322,15 +322,6 @@ impl Scene {
         Ok(())
     }
 
-    /// Begin the farewell (night-cafe-3): the player's CLI lane —
-    /// `zenictra off` closes the gate, the verdict arrives, and the
-    /// goodbye word plays over the desktop while the player walks
-    /// out (the owner's ask: the opening cinematic twice, start to
-    /// turn-off). Idempotent; a no-op on a scene already closed.
-    pub fn begin_farewell(&mut self) {
-        self.state.begin_farewell();
-    }
-
     /// The scene's next wake, whole milliseconds — the earliest
     /// clock that needs the loop again (night-cybergym-8 unified
     /// the two): the edit form's blink cadence while a refusal

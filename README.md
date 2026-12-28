@@ -835,9 +835,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
     canvas inert under it, the opening shown twice from start to
     turn-off — and the overlay leaves the desktop through the same
     teardown the compositor-gone path walks at the word's bound;
-    `zenictra off` plays the same goodbye, the hard interrupt
-    alone skipping it; the tap's on/off stays the CLI verb's
-    lane), and the two identity rows
+    `zenictra off` keeps its own synchronous exit, the scripted
+    contract; the tap's on/off stays the CLI verb's lane), and
+    the two identity rows
     `v<CARGO_PKG_VERSION> (<GIT_HASH>)` and
     `by rezky_nightky (oxyzenQ)` — the manifest's version and the
     build's own commit, both cut at compile time, never hand-stale.

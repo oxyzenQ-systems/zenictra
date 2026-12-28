@@ -276,13 +276,6 @@ pub(super) fn poll_loop(
     mut stdin_lane: Option<(std::os::fd::RawFd, bool)>,
     stdin_wake_fd: std::os::fd::RawFd,
 ) -> ExitReason {
-    // The deferred exit (night-cafe-3): the CLI `off` verdict does
-    // not return at once — the goodbye word plays first (the
-    // owner's ask: the opening cinematic shows twice, start to
-    // turn-off), the loop running on until the scene closes at the
-    // word's bound, and THEN the saved verdict returns. None while
-    // no goodbye runs.
-    let mut pending_exit: Option<ExitReason> = None;
     loop {
         // Drain everything available first. A short record is
         // skipped, never failed — the tap stays truthful.
@@ -378,12 +371,9 @@ pub(super) fn poll_loop(
         drain_pointer_replays(session);
 
         // The compositor's own state: a closed surface ends the
-        // player (the scene cannot come back) — the deferred `off`
-        // verdict returns here once the goodbye word has landed
-        // (night-cafe-3), the GUI turn-off and every display-gone
-        // lane keeping their own reason.
+        // player (the scene cannot come back).
         if session.scene.is_closed() {
-            return pending_exit.unwrap_or(ExitReason::DisplayGone);
+            return ExitReason::DisplayGone;
         }
 
         // Block until the ring rings, a signal wakes, or the
@@ -476,35 +466,16 @@ pub(super) fn poll_loop(
                                 return ExitReason::Terminated;
                             }
                             if let Some(reason) = read_verdict(control, my_pid) {
-                                // night-cafe-3: the gate-closed
-                                // verdict (the CLI `off`) plays the
-                                // goodbye word before it returns —
-                                // the deferred exit; a replacement
-                                // outranks the goodbye (the new
-                                // player owns the screen at once).
-                                if matches!(reason, ExitReason::GateClosed) {
-                                    session.scene.begin_farewell();
-                                    pending_exit.get_or_insert(reason);
-                                } else {
-                                    return reason;
-                                }
+                                return reason;
                             }
                         }
                     }
                     // The capped shape (no wake pipe): a timer or an event
                     // woke the poll — re-check the verdict on EVERY wake
-                    // (the timer is the shutdown lane). The gate-closed
-                    // verdict defers through the goodbye word here too
-                    // (night-cafe-3); the re-wakes re-read it harmlessly
-                    // (the farewell arms once, the saved verdict once).
+                    // (the timer is the shutdown lane).
                     None => {
                         if let Some(reason) = read_verdict(control, my_pid) {
-                            if matches!(reason, ExitReason::GateClosed) {
-                                session.scene.begin_farewell();
-                                pending_exit.get_or_insert(reason);
-                            } else {
-                                return reason;
-                            }
+                            return reason;
                         }
                     }
                 }

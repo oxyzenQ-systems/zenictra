@@ -95,7 +95,7 @@ wide-button orion is its CURVE, not its pinch. If the owner wants
 the true stretched star despite the word cost, that is a one-arm
 change in `cell_shape_d`.
 
-## 5. The farewell: the law and its two honest edges
+## 5. The farewell: the law, and the CI catch that cut it back
 
 Checked: the turn-off row calls `begin_farewell` (no direct
 `closed = true` anymore); `begin_farewell` clears any live
@@ -106,22 +106,36 @@ and arms the word; the render paints the brand word alone while
 the farewell lives (the estate's boxes stay empty — pinned); the
 tick closes the scene at `brand_total_ms(false)` — the plain
 2.2 s word, never the laser variant (a named decision: the
-goodbye is the default oQs opening by the owner's own words); the
-CLI `off` verdict defers through the word (`pending_exit`), and
-the two outranks are named: a REPLACEMENT returns at once (the
-new player owns the screen), and a hard interrupt (Ctrl+C,
-SIGTERM) skips the goodbye (interrupt semantics hold). The
-region law's farewell branch is pure and pinned over every mode
-shape — empty region with the estate armed, the window open, a
-carry mid-flight.
+goodbye is the default oQs opening by the owner's own words).
+The region law's farewell branch is pure and pinned over every
+mode shape — empty region with the estate armed, the window
+open, a carry mid-flight.
+
+The first cut ALSO deferred the CLI `off` verdict through the
+word — and the supermassive lanes caught it: the chaos battery's
+takeover player did not exit within its 10 s wait of `off` on
+the runner host (7.0) and the 6.6 and latest E2E seats, while
+the 6.8 E2E seat ran the same goodbye green at a 2.28 s
+takeover-to-continue gap — the goodbye itself proven live on one
+seat, the exit contract broken on three. Every path in the
+deferred loop traces non-blocking from a headless reading, and
+the root cause is invisible without a live seat (no strace, no
+repro here); the honest verdict under this night's own mandate
+is that an unexplained exit hang is a defect, not a feature
+waiting for a defense. The CLI deferral is REVERTED whole the
+same hour: `zenictra off` keeps its synchronous exit (the
+scripted contract the batteries have pinned since before this
+night), and the goodbye is the GUI turn-off button's own lane —
+the ask's own words. The root-cause hunt on the owner's live
+desktop (a strace of the deferred player mid-goodbye) is the
+named follow-up; the CLI goodbye re-lands only with the cause
+named.
 
 What is NOT claimed: the goodbye does not close the kernel gate
-for the GUI lane (the tap's on/off stays the CLI verb's lane —
-the owner's own law, unchanged), so the macro engine is live
-during the word for a GUI turn-off; the overlay is inert, the
-engine is not, and that is the system's honest state until
-teardown. For the CLI lane the gate is already closed before the
-bell rings, so the goodbye is fully silent.
+(the tap's on/off stays the CLI verb's lane — the owner's own
+law, unchanged), so the macro engine is live during the word;
+the overlay is inert, the engine is not, and that is the
+system's honest state until teardown.
 
 ## 6. The left-to-right law: true by construction, pinned anyway
 

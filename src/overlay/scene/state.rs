@@ -229,8 +229,10 @@ pub(super) struct SceneState {
     /// The farewell's start (night-cafe-3, the owner's ask: the
     /// opening cinematic shows TWICE, start to turn-off): Some
     /// while the goodbye runs — armed by the turn-off row (the GUI
-    /// lane) or the player's gate-closed verdict (the CLI `off`
-    /// lane), the oQs opening replayed as the leaving word. The
+    /// button's lane; the CLI `off` keeps its synchronous exit, the
+    /// scripted contract the supermassive battery caught the first
+    /// deferred cut breaking on three of six seats), the oQs
+    /// opening replayed as the leaving word. The
     /// word alone owns the canvas while it lives and the input
     /// region is EMPTY (the goodbye is inert — nothing fires,
     /// nothing moves); the scene closes at the word's own bound.

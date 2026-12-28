@@ -2909,24 +2909,34 @@ next frame.
 The turn-off plays the goodbye. The owner's ask: "total ada 2x
 opening cinematic show mulai dari start sampai turn off zenictra"
 — the oQs opening cinematic replays as the LEAVING word: the
-turn-off row (the GUI lane) and the gate-closed verdict (the CLI
-`off` lane) arm a farewell that paints the brand word alone over
-an INERT canvas (the input region EMPTY for the word's whole
-life — nothing fires, nothing moves, every click falling through
-to the apps below), and the scene closes at the word's own bound
-(the brand flash's plain 2.2 s timeline; the laser-led variant is
-a startup shape), walking the same closed-flag teardown the
-turn-off always walked. The CLI verdict DEFERS through the word
-(a saved pending exit returns when the scene closes), a
-replacement outranks the goodbye (the new player owns the screen
-at once), and a hard interrupt (Ctrl+C, SIGTERM) skips it — the
-interrupt semantics hold. Any live opening dies with the arm (a
-turn-off racing the startup welcome keeps the landing banner
-honest — the world never stood), the replay disarms, the window
-folds. Pins: the inert region law (empty whatever the mode,
-estate armed, window open, carry mid-flight) and the word-alone
-paint (the estate's boxes stay empty under the word; exactly
-nothing at the bound).
+turn-off ROW (the GUI button, the ask's own words) arms a
+farewell that paints the brand word alone over an INERT canvas
+(the input region EMPTY for the word's whole life — nothing
+fires, nothing moves, every click falling through to the apps
+below), and the scene closes at the word's own bound (the brand
+flash's plain 2.2 s timeline; the laser-led variant is a startup
+shape), walking the same closed-flag teardown the turn-off always
+walked. Any live opening dies with the arm (a turn-off racing the
+startup welcome keeps the landing banner honest — the world never
+stood), the replay disarms, the window folds. Pins: the inert
+region law (empty whatever the mode, estate armed, window open,
+carry mid-flight) and the word-alone paint (the estate's boxes
+stay empty under the word; exactly nothing at the bound).
+
+The first cut ALSO deferred the CLI `off` verdict through the
+goodbye word — and CI broke it, honestly recorded: the
+supermassive chaos lane's takeover player failed to exit within
+its 10 s wait of `off` on three of six seats (the runner host
+7.0, the 6.6 E2E, the latest E2E) while the 6.8 E2E proved the
+goodbye itself completing at 2.28 s green. The root cause is
+invisible from a headless seat (every path in the deferred loop
+traces non-blocking), and an unexplained exit hang is the
+opposite of the night's own mandate — the CLI deferral is
+REVERTED whole the same hour: `zenictra off` keeps its
+synchronous exit, the scripted contract the batteries pin, and
+the goodbye is the GUI button's own lane (the owner's primary
+ask). The root-cause hunt on a live seat is the named follow-up;
+the re-land of the CLI goodbye rides on it.
 
 The left-to-right law, verified and pinned. The owner's ask
 ("pastikan semua content yang ada di set-master control itu start

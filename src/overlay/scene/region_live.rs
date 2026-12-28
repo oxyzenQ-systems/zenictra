@@ -152,8 +152,8 @@ impl SceneState {
     /// Begin the farewell (night-cafe-3, the owner's ask: the
     /// opening cinematic shows twice, start to turn-off): the oQs
     /// word replayed as the leaving word — armed by the turn-off
-    /// row (the GUI lane) or the player's gate-closed verdict (the
-    /// CLI `off` lane). The goodbye owns the canvas alone: any live
+    /// row (the GUI button's lane). The goodbye owns the canvas
+    /// alone: any live
     /// opening dies with the fold, the window and its form with
     /// it, the replay disarmed, the input region emptied (nothing
     /// fires while the word runs), and the scene CLOSES at the
