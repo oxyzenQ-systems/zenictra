@@ -102,7 +102,7 @@ these so the next "glitch" report starts from evidence.
 
 ## 5. The rim's 1.5x
 
-Checked: 36 s → 54 s, the constant and the four living docs
+Checked: 36 s -> 54 s, the constant and the four living docs
 (README, RULES row, CREDIBILITY row 45, INNOVATIONS) follow; the
 night-cafe-3 records keep their historical thirty-six (dated
 records are never rewritten). The pure laws and the 80 ms tick
@@ -110,7 +110,7 @@ unchanged.
 
 ## 6. The setup ledger, audited live
 
-The binary was BUILT and RUN on this seat (`cargo build` →
+The binary was BUILT and RUN on this seat (`cargo build` ->
 `zenictra setup`), the output read against the canonical files,
 the README's promises and the estate's own cross-references.
 Three finds, all fixed:
