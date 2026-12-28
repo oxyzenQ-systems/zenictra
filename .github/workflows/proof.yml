@@ -122,6 +122,29 @@ jobs:
           sudo modprobe uinput
           test -e /dev/uinput && echo "uinput: present"
 
+      - name: The uaccess rule tags the uinput node (the reboot fix's udev half)
+        run: |
+          # night-cafe-2, the owner's reboot bug closed in two halves:
+          # the RULE tags the node for logind (proven here, on the
+          # runner's own udev), and the installer's login hand-over
+          # re-triggers the node at the first desktop login (the unit
+          # carries the step; systemd-analyze verifies its syntax). The
+          # logind half - the ACL landing for a live seat session -
+          # needs a seat no headless runner has, and nothing here
+          # claims it: the owner's next reboot is that proof.
+          sudo install -Dm644 scripts/package/60-zenictra-uinput.rules \
+            /etc/udev/rules.d/60-zenictra-uinput.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --subsystem-match=misc --sysname-match=uinput
+          udevadm info --query=property --path=/sys/class/misc/uinput \
+            | grep -q 'TAGS=:uaccess:'
+          grep -q 'udevadm trigger --subsystem-match=misc --sysname-match=uinput' \
+            assets/zenictra-handover.service
+          sed 's#^ExecStart=/usr/bin/zenictra attach#ExecStart=/bin/true#' \
+            assets/zenictra-handover.service > /tmp/zenictra-handover-verify.service
+          systemd-analyze verify /tmp/zenictra-handover-verify.service
+          echo "uaccess: the node carries the tag, the hand-over carries the trigger"
+
       - name: Restore the eBPF build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
         with:

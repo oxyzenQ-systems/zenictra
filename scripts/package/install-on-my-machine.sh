@@ -296,7 +296,7 @@ if command -v systemctl >/dev/null 2>&1; then
     # /run/user entry already exists), so the just-planted or
     # already-planted pins land owned by this user without a reboot.
     if "${SUDO}" systemctl enable --now "${PROJECT_NAME}-handover.path" >/dev/null 2>&1; then
-        echo "   enabled: ${PROJECT_NAME}-handover.path (hands the pins over at the first login)"
+        echo "   enabled: ${PROJECT_NAME}-handover.path (hands the pins over at the first login, and lands the /dev/uinput ACL the reboot leaves pending - night-cafe-2)"
     else
         echo "   (enable manually: sudo systemctl enable --now ${PROJECT_NAME}-handover.path)"
     fi

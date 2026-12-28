@@ -28,15 +28,18 @@
 # ACL stays absent and `on` refuses loud with the fix named - the
 # designed failure, never a fallback.
 #
-# The reboot case (night-caffeine-3): /dev/uinput is born at boot,
-# BEFORE any seat session exists - on some systems the uaccess ACL
-# never lands for the session and `on` refuses even with this rule
-# installed. The one-command remedy, no reboot needed:
+# The reboot case (night-caffeine-3, closed night-cafe-2): /dev/uinput
+# is born at boot, BEFORE any seat session exists - on some systems
+# the uaccess ACL never lands for the session and `on` refuses after
+# every reboot. The installer's login hand-over (assets/
+# zenictra-handover.service) now re-triggers this node at the first
+# desktop login, the one moment the session exists, so the ACL lands
+# by itself. Without the hand-over, the one-command remedy (no
+# reboot) is:
 #   sudo udevadm trigger --subsystem-match=misc --sysname-match=uinput
 # (`zenictra on`, `zenictra doctor` and `zenictra setup` name this
 # exact command when they see the state - the diagnosis rides
 # src/mtouch/uaccess.rs. The grant itself is never weakened: no
-# group fallback, no mode loosening - a diagnosis gap, not a
-# design gap.)
+# group fallback, no mode loosening.)
 
 KERNEL=="uinput", TAG+="uaccess"

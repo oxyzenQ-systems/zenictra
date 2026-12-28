@@ -172,8 +172,10 @@ pub(crate) fn remedy(state: UaccessState) -> String {
         UaccessState::AclPending => format!(
             "the udev uaccess rule is installed and a local seat session is live, but the \
              node's ACL has not landed for this session (the reboot case: /dev/uinput is born \
-             at boot, before the session) — run: {TRIGGER_REMEDY} (one command, no reboot; \
-             or log out and back in)"
+             at boot, before the session) — the installer's login hand-over lands it by \
+             itself (night-cafe-2); a refusal here means the hand-over is not installed \
+             or the session began before it ran — run: {TRIGGER_REMEDY} (one command, no \
+             reboot)"
         ),
         UaccessState::NoSeat => String::from(
             "the udev uaccess rule is installed but this session carries no local seat \
@@ -191,7 +193,7 @@ pub(crate) fn note(state: UaccessState) -> String {
         UaccessState::RuleMissing => String::from("no uaccess rule is installed"),
         UaccessState::AclPending => format!(
             "the rule is installed but the session's ACL has not landed (the reboot \
-             case) — run: {TRIGGER_REMEDY}"
+             case; the login hand-over lands it, night-cafe-2) — run: {TRIGGER_REMEDY}"
         ),
         UaccessState::NoSeat => {
             String::from("the rule is installed but no local seat holds this shell")

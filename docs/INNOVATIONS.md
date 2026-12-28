@@ -24,6 +24,33 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cafe-2 (2026-12-28) — prepare close LTS, round two
+
+The owner's close-LTS pass, second round. The moves land one entry
+each below as they close.
+
+1. **The uinput reboot bug, closed at its root.** The owner's
+   transcript showed `on` refusing after every reboot with the rule
+   installed and the login hand-over run. The binary in the
+   transcript predates the night-caffeine-3 diagnosis (the generic
+   line it printed is the pre-diagnosis text), and behind the
+   diagnosis a real race stayed open: the hand-over fires the moment
+   /run/user/<uid> appears, attach's heal lane reads "a live seat
+   session" before the session is active, reads no seat, and stays
+   quiet. The hand-over unit (`assets/zenictra-handover.service`)
+   now re-triggers the uinput node after the attach - a
+   twelve-second retry loop, the leading dash keeping a failed
+   trigger non-fatal - so logind grants the active seat user the ACL
+   the moment the session is active. No group, no mode change, no
+   sudo after a reboot. Instruments: the diagnosis pins (seven, the
+   remedies naming the hand-over) + the proof lane's udev half
+   (`.github/workflows/proof.yml`: the rule installed on the
+   runner's udev, the node pinned to carry the `uaccess` tag, the
+   hand-over unit pinned to carry the trigger and to pass
+   systemd-analyze). The logind half - the ACL landing for a live
+   seat session - cannot be proven on a headless runner and is said
+   so; the owner's next reboot is that proof.
+
 ### night-cafe-1 (2026-12-28) — prepare close LTS: the example refreshed, the dynamic cursor
 
 The owner's close-LTS pass, five moves: the dynamic cursor, the

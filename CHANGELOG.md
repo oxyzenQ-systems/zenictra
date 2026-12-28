@@ -2856,6 +2856,32 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cafe-2 (2026-12-28) — prepare close LTS, round two
+
+Move 1, the uinput reboot bug (the owner's transcript: `on` refuses
+after every reboot with "cannot open /dev/uinput: Permission denied"
+while the rule IS installed and the hand-over HAS run). Read to the
+root: the owner's binary (commit 01eeb32, night-caffeine-2) predates
+the night-caffeine-3 diagnosis, so it printed the generic install
+line - and behind the diagnosis a real race stayed open. The login
+hand-over runs `zenictra attach` as root the moment /run/user/<uid>
+appears, and attach's own heal lane fires only when the probe reads
+"a local seat session is live and the ACL has not landed"; at that
+breath the session is not active yet, the probe reads no seat, the
+heal stays quiet, and the ACL never lands. The hand-over unit now
+carries its own trigger after the attach: a twelve-second retry loop
+of `udevadm trigger` against the uinput node (the leading dash keeps
+a failed trigger from failing the hand-over), so logind grants the
+active seat user the ACL the moment the session is active - no sudo
+after a reboot, no group, no mode change. The remedies and the
+rule's comment name the hand-over as the standing fix. The CI proof
+is honest about its two halves: the proof lane installs the rule on
+the runner's own udev and pins that the node carries the uaccess
+tag, and that the hand-over unit carries the trigger and passes
+systemd-analyze; the logind half - the ACL landing for a live seat
+session - needs a seat no headless runner has, and the owner's next
+reboot is that proof.
+
 ### night-cafe-1 (2026-12-28) — prepare close LTS: the example refreshed, the dynamic cursor
 
 The owner's close-LTS pass, one ask per move.
