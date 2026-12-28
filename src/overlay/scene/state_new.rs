@@ -164,6 +164,7 @@ impl SceneState {
             output,
             display_refresh_mhz: 0,
             motion_ms: 0,
+            rim_ms: 0,
             window_closing: None,
             menu: MenuState::Closed,
             settings: settings.clone(),

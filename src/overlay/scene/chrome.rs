@@ -58,6 +58,9 @@ pub struct Chrome {
     /// synchronized.
     pub motion: crate::settings::AdcMotion,
     pub motion_ms: u64,
+    /// The window border's ambient clock, ms (night-cafe-1): the
+    /// crest's phase around the rim while the window stands open.
+    pub rim_ms: u64,
 }
 
 /// The console's click floor, in pointer pixels

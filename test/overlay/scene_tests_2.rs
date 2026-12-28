@@ -351,14 +351,20 @@ fn the_window_paints_its_panel_labels_and_cells() {
         scrim,
         "the panel's scrim paints pure black inside the rounded box"
     );
-    // The engraved border: the grey rim (night-cybergym-3, the
-    // owner's law — permanent, theme-proof, 2 px out from the
-    // panel).
-    let rim = premultiplied(super::WINDOW_BORDER_GREY, 1.0);
-    assert_eq!(
-        pixels[((py + 38) * w + px - 1) as usize],
+    // The engraved border: the ambient rim (night-cafe-1, the owner's
+    // new word — the live color's dark twin with its crest walking,
+    // 2 px out from the panel; the retired law's constant grey is
+    // gone), at full opacity.
+    let rim = pixels[((py + 38) * w + px - 1) as usize];
+    assert_ne!(
         rim,
-        "the window's grey border paints outside the panel edge"
+        premultiplied(super::WINDOW_BORDER_GREY, 1.0),
+        "the old grey is gone"
+    );
+    assert_eq!(
+        rim >> 24,
+        0xFF,
+        "the window's border paints outside the panel edge, fully opaque"
     );
     // The title's ink: the banner's first label's plain-text pixels.
     let title = &labels[0];

@@ -26,8 +26,9 @@ instrument and the day its verdict last ran.
 
 ### night-cafe-1 (2026-12-28) — prepare close LTS: the example refreshed, the dynamic cursor
 
-The owner's close-LTS pass. Two moves landed here; the rest of the
-pass rides its own entries below.
+The owner's close-LTS pass, five moves: the dynamic cursor, the
+ambient window light, the multitouch audit, the window border's
+ambient life, and the shipped example refreshed.
 
 1. **The dynamic cursor** (the owner's ask: the hand is for a control
    under the pointer, the plain arrow for the empty black). Inside
@@ -79,7 +80,27 @@ pass rides its own entries below.
    Waydroid's InputReader ceiling — the last not measured here and
    said so. Instruments: the two interleaved-session pins
    (`test/mtouch_tests.rs`).
-4. **The shipped example refreshed** (the owner's report: the
+4. **The window border's ambient life** (the owner's ask: the border
+   is ambient like the background and it lives - its colors turning
+   360 degrees from the front top-left corner back to it, slow).
+   night-cybergym-3's law ("the border is always permanent, grey -
+   a theme or a custom color has no effect") is retired by the
+   owner's new word: the rim rests in the live color's own dark twin
+   and one crest of the live color walks it clockwise from the
+   front top-left corner, one turn every twelve seconds
+   (`src/overlay/scene/window_rim.rs`: the pure position law along
+   the perimeter, a raised-cosine crest, the ink-to-color mix). The
+   cost, stated: the crest advances on the player's slowest tick
+   (80 ms) and nothing ticks while the window is closed; every tick
+   repaints the window into the out-buffer and the diff engine
+   uploads the rim's moved cells alone; the walk reads the rim's
+   two-pixel band only. The inner separators keep their grey.
+   Instruments: the pure-law pins + the paint pin (the rim differs
+   between two phases, the motion on the band alone, the live color
+   under the crest, the old grey gone) + the three old grey-rim pins
+   rewritten with the retired law named (`test/overlay/
+   scene_tests_2.rs`, `scene_tests_7.rs`, `scene_paint_tests_2.rs`).
+5. **The shipped example refreshed** (the owner's report: the
    example had drifted from the latest file's shape). The full
    settings row set the product writes sits in the example as the
    product spells it — the `[zxq]` rows with every theme, style,

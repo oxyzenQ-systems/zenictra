@@ -408,44 +408,51 @@ fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
 // The interpreted twin's canvas (160x90) cannot hold the tall
 // panel's rows — the native lanes pin the window's engrave laws.
 #[cfg(not(miri))]
-#[test]
-fn the_grey_rim_is_permanent_under_any_color() {
-    // night-cybergym-3, the owner's law, verbatim: "the border is
-    // always permanent, grey — if the user changes the theme or a
-    // custom color it has no effect, deliberate by design". The rim
-    // paints from a CONSTANT, not the style: a scene whose whole
-    // hot red still frames the window in the same grey.
+fn the_rim_is_ambient_under_any_color() {
+    // night-cybergym-3's law had the rim a CONSTANT grey ("if the
+    // user changes the theme or a custom color it has no effect,
+    // deliberate by design"); night-cafe-1, the owner's new word,
+    // retired it: the rim is ambient like the window's light - its
+    // resting shade the live color's own dark twin, the crest that
+    // walks it the live color itself. A scene whose whole hot red
+    // frames the window in red's twin, and the old grey is gone.
     let (mut pixels, w, h) = canvas();
     let mut s = style();
-    // A custom color far from grey: the owner's own test lane ("I
-    // set a custom color, red/blue/grey").
-    s.gradient_start = Rgb {
+    let red = Rgb {
         r: 0xff,
         g: 0x10,
         b: 0x10,
     };
-    s.gradient_end = Rgb {
-        r: 0xff,
-        g: 0x10,
-        b: 0x10,
-    };
+    s.gradient_start = red;
+    s.gradient_end = red;
     let (panel, _, _, _) = window_surface_centered(&window_view(), w, h);
     let (px, py, _pw, _ph) = panel;
     let mut chrome = chrome_window(window_view(), console_home(w, s.size));
     chrome.window_origin = (px, py);
     render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
-    // The rim's left band, a GAP row below the grip: grey at FULL
-    // opacity whatever the gradient carried (night-cybercryo-21: the
-    // fade row is a bubble property, the window never reads it).
-    let rim = premultiplied(WINDOW_BORDER_GREY, 1.0);
-    assert_eq!(
-        pixels[((py + 38) * w + px - 1) as usize],
-        rim,
-        "the rim stays the constant grey under a red scene"
+    // The rim's left band, a GAP row below the grip: a shade between
+    // the red's ink and the red itself at FULL opacity (the fade row
+    // is a bubble property, the window never reads it) - never grey.
+    let pixel = pixels[((py + 38) * w + px - 1) as usize];
+    let ink = super::window_backdrop::ambient_ink(red);
+    let (r, g) = ((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF);
+    assert_ne!(
+        pixel,
+        premultiplied(WINDOW_BORDER_GREY, 1.0),
+        "the old grey is gone from the rim"
     );
-    // The control half: the scene's own gradient really was red
-    // (the panel's cells carry it), so the rim's grey is the
-    // design's override, never an accident of the style.
+    assert!(
+        r >= u32::from(ink.r) && r <= u32::from(red.r),
+        "the red channel rides the ink-to-color band: {r}"
+    );
+    assert!(
+        g <= u32::from(red.g),
+        "no grey's green ever rides the red scene's rim: {g}"
+    );
+    assert_eq!(pixel >> 24, 0xFF, "the rim paints at full opacity");
+    // The control half: the scene's own gradient really was red (the
+    // panel's cells carry it), so the rim's red twin is the ambient
+    // law reading the live color, never an accident of the style.
     let (_, _, cells, _) = window_surface_centered(&window_view(), w, h);
     // night-cybergym-7: the add-bubble+ row moved deep with the
     // redesigned estate (off this 720-tall canvas) — the control

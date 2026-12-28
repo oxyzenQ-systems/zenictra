@@ -352,7 +352,11 @@ impl Scene {
         // The press motion (night-cybergym-13): while a key or a
         // window cell is held, the motion loops at the frame pace.
         let motion = self.state.motion_live().then_some(frame);
-        [edit, birth, brand, window_fade, motion]
+        // The window border's crest (night-cafe-1): its own slow tick
+        // while the window stands open - the slowest clock the loop
+        // owns, and nothing at all while the window is closed.
+        let rim = (self.state.menu == MenuState::Window).then_some(RIM_TICK_MS);
+        [edit, birth, brand, window_fade, motion, rim]
             .into_iter()
             .flatten()
             .min()
@@ -452,7 +456,16 @@ impl Scene {
         } else {
             false
         };
-        if (window_painted || motion_painted) && self.flush().is_err() {
+        // The window border's crest (night-cafe-1): the phase steps on
+        // the slow tick and the frame repaints; the diff engine finds
+        // the rim's moved cells alone to upload.
+        let rim_painted = if self.state.menu == MenuState::Window {
+            self.state.rim_ms = self.state.rim_ms.saturating_add(RIM_TICK_MS);
+            self.state.repaint().is_ok()
+        } else {
+            false
+        };
+        if (window_painted || motion_painted || rim_painted) && self.flush().is_err() {
             self.state.closed = true;
         }
     }

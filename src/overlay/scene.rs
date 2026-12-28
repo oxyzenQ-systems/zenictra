@@ -118,6 +118,10 @@ mod state_new;
 mod window;
 mod window_backdrop;
 mod window_drag;
+mod window_rim;
+use window_rim::RIM_TICK_MS;
+#[cfg(test)]
+use window_rim::{rim_color, rim_pos, rim_wave};
 
 pub use api::{Carry, Scene};
 #[cfg(test)]
@@ -359,6 +363,7 @@ pub(crate) mod testkit {
             brand_laser: false,
             motion: crate::settings::AdcMotion::AuroraLift,
             motion_ms: 0,
+            rim_ms: 0,
         }
     }
 
@@ -429,6 +434,7 @@ pub(crate) mod testkit {
             brand_laser: false,
             motion: crate::settings::AdcMotion::AuroraLift,
             motion_ms: 0,
+            rim_ms: 0,
         }
     }
 

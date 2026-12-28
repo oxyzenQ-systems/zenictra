@@ -218,6 +218,9 @@ pub(super) struct SceneState {
     /// (night-cybergym-13): advanced only while a key or a window
     /// cell is held, so the four motions loop on the sheet's choice.
     pub(super) motion_ms: u64,
+    /// The window border's ambient clock (night-cafe-1), advanced on
+    /// its own slow tick while the window is open.
+    pub(super) rim_ms: u64,
     /// The floating window's close fade (night-cybergym-12): the
     /// moment the close row was pressed — the panel eases out over
     /// [`WINDOW_FADE_MS`] and the menu folds at the end. None while

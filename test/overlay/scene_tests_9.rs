@@ -3,7 +3,7 @@
 
 //! The scene lane's tests, part nine: the console face and the gesture laws - the oQs console's ink, the three-press cadence and the press law's clocklessness (moved whole from part two at night-cybercryo-21, the 600-LOC law).
 
-use super::testkit::{bubble, chrome, style};
+use super::testkit::{bubble, chrome, chrome_window, style, window_view};
 use super::*;
 use crate::keys::Key;
 
@@ -243,5 +243,159 @@ fn the_cursor_law_hands_the_finger_only_over_a_control() {
     assert!(
         !cursor_is_finger(true, false),
         "open: the empty black under the pointer is the plain arrow"
+    );
+}
+
+#[test]
+fn the_rim_crest_walks_the_perimeter_from_the_front_top_left_corner() {
+    // night-cafe-1, the owner's ask: the border's colors turn 360
+    // degrees - start at the front top-left, arrive back there. The
+    // position walks clockwise along the top, down the right, back
+    // along the bottom, up the left; the crest is one hill under its
+    // phase and a trough half a turn away.
+    let outer = (0, 0, 100, 50);
+    assert_eq!(
+        rim_pos(0, 0, outer),
+        0.0,
+        "the front top-left corner is the start"
+    );
+    let top_right = rim_pos(99, 0, outer);
+    let bottom_right = rim_pos(99, 49, outer);
+    let bottom_left = rim_pos(0, 49, outer);
+    assert!(
+        top_right > 0.3 && top_right < 0.4,
+        "the top-right corner sits a third in: {top_right}"
+    );
+    assert!(
+        (bottom_right - 0.5).abs() < 0.01,
+        "the bottom-right corner is half a turn in: {bottom_right}"
+    );
+    assert!(
+        bottom_left > 0.8 && bottom_left < 0.86,
+        "the bottom-left sits five sixths in (the left side is the last sixth): {bottom_left}"
+    );
+    assert!(
+        rim_pos(50, 1, outer) < top_right,
+        "the top edge walks left to right"
+    );
+    assert!(
+        rim_pos(50, 48, outer) > bottom_right,
+        "the bottom edge walks right to left"
+    );
+    assert!(
+        rim_pos(1, 25, outer) > bottom_left,
+        "the left edge walks bottom to top"
+    );
+    assert_eq!(
+        rim_wave(0.25, 0.25),
+        1.0,
+        "the crest's weight is one under its phase"
+    );
+    assert!(
+        rim_wave(0.75, 0.25) < 1e-9,
+        "half a turn away the crest is nothing"
+    );
+    assert!(
+        (rim_wave(0.0, 0.25) - 0.5).abs() < 1e-9,
+        "a quarter turn is the half-light"
+    );
+    let ink = Rgb {
+        r: 10,
+        g: 20,
+        b: 30,
+    };
+    let lit = Rgb {
+        r: 110,
+        g: 220,
+        b: 255,
+    };
+    assert_eq!(rim_color(ink, lit, 0.0), ink, "no crest: the resting shade");
+    assert_eq!(
+        rim_color(ink, lit, 1.0),
+        lit,
+        "under the crest: the live color"
+    );
+    assert_eq!(
+        rim_color(ink, lit, 0.5),
+        Rgb {
+            r: 60,
+            g: 120,
+            b: 143
+        },
+        "the half-light is the even mix (142.5 rounds up)"
+    );
+}
+
+#[cfg(not(miri))]
+#[test]
+fn the_window_rim_lives_and_turns_with_the_ambient_clock() {
+    // night-cafe-1: the painted rim differs between two phases of the
+    // clock (the crest moved), the difference lives ONLY on the rim's
+    // band (the panel's interior is the same bytes at both phases),
+    // and under the crest the rim reads the live color's light while
+    // the resting shade is the ink's - never the old grey.
+    #[cfg(miri)]
+    let (w, h) = (360, 240);
+    #[cfg(not(miri))]
+    let (w, h) = (1920, 1200);
+    let bubbles = [bubble(Key::Char('a'), 300, 200)];
+    let s = style();
+    let (panel, _, _, _) = window_surface_centered(&window_view(), w, h);
+    let (px, py, pw, ph) = panel;
+    let paint = |rim_ms: u64| {
+        let mut pixels = vec![0u32; (w * h) as usize];
+        let mut chrome = chrome_window(window_view(), console_home(w, s.size));
+        chrome.window_origin = (px, py);
+        chrome.rim_ms = rim_ms;
+        render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &chrome, &s);
+        pixels
+    };
+    let at_start = paint(0);
+    let quarter = paint(3_000);
+    assert_ne!(
+        at_start, quarter,
+        "the crest moved: the rim differs between phases"
+    );
+    let changed = |a: &[u32], b: &[u32]| -> Vec<(i32, i32)> {
+        let mut cells = Vec::new();
+        for y in (py - 4)..(py + ph + 4) {
+            for x in (px - 4)..(px + pw + 4) {
+                let i = (y * w + x) as usize;
+                if a[i] != b[i] {
+                    cells.push((x, y));
+                }
+            }
+        }
+        cells
+    };
+    let moved = changed(&at_start, &quarter);
+    assert!(
+        moved.len() > 100,
+        "the whole rim turns, not a corner: {}",
+        moved.len()
+    );
+    let on_band = moved
+        .iter()
+        .all(|&(x, y)| x < px || x >= px + pw || y < py || y >= py + ph);
+    assert!(on_band, "the crest's motion lives on the rim's band alone");
+    let ink = super::window_backdrop::ambient_ink(s.gradient_start);
+    let resting = premultiplied(ink, 1.0);
+    let lit = premultiplied(s.gradient_start, 1.0);
+    let rim_pixels: Vec<u32> = (py - 2..py + ph + 2)
+        .flat_map(|y| (px - 2..px + pw + 2).map(move |x| (x, y)))
+        .filter(|&(x, y)| x < px || x >= px + pw || y < py || y >= py + ph)
+        .map(|(x, y)| at_start[(y * w + x) as usize])
+        .collect();
+    assert!(
+        rim_pixels.contains(&lit),
+        "under the crest the rim is the live color"
+    );
+    assert!(
+        rim_pixels.contains(&resting),
+        "far from the crest the rim rests in the ink"
+    );
+    assert!(
+        !rim_pixels.contains(&premultiplied(WINDOW_BORDER_GREY, 1.0)),
+        "the old hardcoded grey is gone from the rim"
     );
 }

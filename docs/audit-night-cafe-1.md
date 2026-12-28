@@ -96,5 +96,16 @@ reader's or the game's, and the evdev node is the next thing to read
 - **The ambient window light** (`window_backdrop.rs` `ambient_ink`):
   the backdrop's ink is the live color at the backdrop's 30%
   luminance; the ramp rebuilt once per color and cached per ink.
-- **The window border's ambient life**: the record below names what
-  landed and what it costs.
+- **The window border's ambient life**
+  (`src/overlay/scene/window_rim.rs`): the rim rests in the live
+  color's dark twin and one crest of the live color walks it
+  clockwise from the front top-left corner, one turn every twelve
+  seconds, on the player's slowest tick (80 ms); nothing ticks while
+  the window is closed, every tick repaints the window into the
+  out-buffer and the diff engine uploads the rim's moved cells alone.
+  night-cybergym-3's permanent-grey law is retired by the owner's
+  word; three old grey-rim pins were rewritten with the retired law
+  named in each. Pinned: the corners' positions on the perimeter,
+  the crest's weights, the mixes, and the paint (the rim differs
+  between two phases, the motion on the band alone, the live color
+  under the crest, the old grey gone).

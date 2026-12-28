@@ -232,6 +232,7 @@ impl SceneState {
                 brand_laser: self.settings.opening == crate::settings::AdcOpening::OQsLaser,
                 motion: self.settings.motion,
                 motion_ms: self.motion_ms,
+                rim_ms: self.rim_ms,
                 window_origin,
                 window_scroll: self.window_scroll,
                 window_press: self.window_press.clone(),

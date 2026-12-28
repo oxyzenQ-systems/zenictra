@@ -2894,6 +2894,31 @@ pins' first-draft expectations were the author's own arithmetic slips
 (169 x 0.3 is 50, not 51; the purple-vs-steel tell is the green
 channel, not the red) - caught by the pins themselves, fixed.
 
+Move 5, the window border's ambient life (the owner's ask: the
+border is not a hardcoded grey but ambient like the background, and
+it LIVES - its colors turning 360 degrees, starting and ending at
+the front top-left corner, slow). night-cybergym-3's law ("the
+border is always permanent, grey - a theme or a custom color has no
+effect, deliberate") is retired by the owner's new word: the rim's
+resting shade is the live color's own dark twin (the window light's
+ink) and ONE crest of the live color walks the rim clockwise from
+the front top-left corner, one turn every twelve seconds. The
+position law is pure (rim_pos: 0 at the corner, clockwise along the
+top, down the right, back along the bottom, up the left), the crest
+a raised cosine (one hill, a trough half a turn away), the color
+the ink toward the live color by the crest's weight. The cost,
+stated: the crest advances on its own slow tick (80 ms, the slowest
+clock the player owns) and nothing ticks while the window is closed;
+every tick repaints the window into the out-buffer and the diff
+engine uploads the rim's moved cells alone; the walk reads the rim's
+2-pixel frame band only, never the panel. The inner separators keep
+their grey. Instruments: the pure-law pins (the corners' positions,
+the crest's weights, the mixes) + the paint pin (the rim differs
+between two phases, the motion lives on the band alone, the live
+color rides under the crest, the old grey is gone) + the three old
+grey-rim pins rewritten to the new law (the retired law named in
+each). One concern one file: src/overlay/scene/window_rim.rs.
+
 Move 4, the multitouch audit (the owner's ask: audit first whether
 the MOBA collision on Waydroid is zenictra's or the platform's, and
 document the limits honestly). Read end to end, zenictra's wire is

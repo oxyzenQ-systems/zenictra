@@ -47,15 +47,18 @@ pub(super) fn paint_window(
     // SHEET_FOOTER_CELLS cells are the pinned footer (close,
     // turn-off) — everything before them is scrolling content.
     let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
-    // The engraved border (night-cybergym-3, the owner's law): a
-    // grey rim, 2 px, rounded with the panel's own craft — painted
-    // from a CONSTANT, so no theme and no custom color can touch it
-    // (by design, disengaja). The rim rides under the panel: a
-    // slightly larger grey box, the black panel over its center.
-    let (bx, by, bw, bh) = panel;
+    // The engraved border (night-cybergym-3's law had it a permanent
+    // grey, theme-proof by design; night-cafe-1, the owner's new
+    // word, retired that): the AMBIENT rim - the live color's own
+    // dark twin at rest, a crest of the live color walking it - 2 px
+    // out from the panel, rounded with the panel's own craft.
     let mut rim_style = *style;
-    rim_style.gradient_start = WINDOW_BORDER_GREY;
-    rim_style.gradient_end = WINDOW_BORDER_GREY;
+    // night-cafe-1, the ambient rim: the border's resting shade is
+    // the live color's own dark twin (the window light's ink), never
+    // a hardcoded grey; the crest that travels the rim rides below.
+    let rim_ink = ambient_ink(style.gradient_start);
+    rim_style.gradient_start = rim_ink;
+    rim_style.gradient_end = rim_ink;
     paint_word_box(
         pixels,
         width,
@@ -109,6 +112,19 @@ pub(super) fn paint_window(
     // ink reads above by design), so the stage's gradient flows
     // under every title, value, and debug row, and the black stage
     // boxes the owner watched are gone by construction.
+    // night-cafe-1, the border's life: the crest walks the rim from
+    // the front top-left corner, one turn every RIM_PERIOD_MS.
+    paint_rim_life(
+        pixels,
+        width,
+        height,
+        panel,
+        premultiplied(rim_ink, style.opacity),
+        rim_ink,
+        style.gradient_start,
+        style.opacity,
+        chrome.rim_ms,
+    );
     let exclusions: Vec<(i32, i32, i32, i32)> = cells.iter().map(|c| c.rect).collect();
     paint_window_backdrop(
         pixels,
@@ -459,3 +475,4 @@ pub(super) fn paint_window(
 }
 
 use super::window_backdrop::{WINDOW_BACKDROP, ambient_ink, paint_window_backdrop};
+use super::window_rim::paint_rim_life;

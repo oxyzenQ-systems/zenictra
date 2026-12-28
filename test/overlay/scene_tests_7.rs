@@ -64,13 +64,13 @@ fn the_fade_row_fades_the_bubbles_alone() {
         })
         .count();
     assert_eq!(full, 0, "no bubble pixel rides full alpha at the 0.3 fade");
-    // The window's rim: the constant grey at FULL opacity — the
+    // The window's rim: FULL opacity whatever the fade reads — the
     // fade never reaches the panel (the rim's left band, a gap row
-    // below the grip).
+    // below the grip); its shade is the ambient one (night-cafe-1).
     let rim = pixels[((panel.1 + 38) * w + panel.0 - 1) as usize];
     assert_eq!(
-        rim,
-        premultiplied(WINDOW_BORDER_GREY, 1.0),
+        rim >> 24,
+        0xFF,
         "the window's rim ignores the fade row (night-cybercryo-21): got {rim:#010x} panel {panel:?}"
     );
     // The console: the oQs face's ink at FULL opacity.
