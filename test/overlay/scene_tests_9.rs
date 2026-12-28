@@ -401,3 +401,86 @@ fn the_window_rim_lives_and_turns_with_the_ambient_clock() {
         "the old hardcoded grey is gone from the rim"
     );
 }
+
+/// The window frame's cost, measured on demand (night-cafe-2; the
+/// estate's measured-lane shape: ignored by default, run with
+/// `--ignored --nocapture` in release). Before the staged backdrop the
+/// frame read 4.09 ms and the backdrop alone 4.60 ms of it (one
+/// release build, the audit seat); after it the backdrop reads a
+/// fraction of a millisecond and the frame's remainder is the sheet's
+/// own ink.
+#[cfg(not(miri))]
+#[test]
+#[ignore]
+fn the_window_frame_cost_is_measured() {
+    let (w, h) = (1920i32, 1200i32);
+    let bubbles = [bubble(Key::Char('a'), 300, 200)];
+    let s = style();
+    let (panel, _, _, _) = window_surface_centered(&window_view(), w, h);
+    let (px, py, _pw, _ph) = panel;
+    let mut chrome = chrome_window(window_view(), console_home(w, s.size));
+    chrome.window_origin = (px, py);
+    let mut pixels = vec![0u32; (w * h) as usize];
+    let n = 60u32;
+    let t0 = std::time::Instant::now();
+    for _ in 0..n {
+        render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &chrome, &s);
+    }
+    let frame = t0.elapsed() / n;
+    // The pieces: the window closed (the bubbles alone), the backdrop
+    // alone at the panel's size, the rim alone.
+    let mut closed = chrome_window(window_view(), console_home(w, s.size));
+    closed.window = None;
+    let t2 = std::time::Instant::now();
+    for _ in 0..n {
+        render_scene(&mut pixels, w, h, &bubbles, &[], None, None, &closed, &s);
+    }
+    let bare = t2.elapsed() / n;
+    let (bw, bh) = (panel.2, panel.3);
+    let mut buf = vec![0u32; (bw * bh) as usize];
+    let ink = super::window_backdrop::ambient_ink(s.gradient_start);
+    let stage = (0, 0, bw, bh - 60);
+    let t3 = std::time::Instant::now();
+    for _ in 0..n {
+        super::window_backdrop::paint_window_backdrop(
+            &mut buf,
+            bw,
+            bh,
+            stage,
+            &[],
+            super::window_backdrop::WindowBackdrop::NebulaVignette,
+            ink,
+            1.0,
+        );
+    }
+    let backdrop = t3.elapsed() / n;
+    let t4 = std::time::Instant::now();
+    for _ in 0..n {
+        super::window_rim::paint_rim_life(
+            &mut buf,
+            bw,
+            bh,
+            (2, 2, bw - 4, bh - 4),
+            0,
+            ink,
+            s.gradient_start,
+            1.0,
+            0,
+        );
+    }
+    let rim = t4.elapsed() / n;
+    let flushbuf = pixels.clone();
+    let t5 = std::time::Instant::now();
+    for _ in 0..n {
+        let changed = flushbuf
+            .iter()
+            .zip(pixels.iter())
+            .filter(|(a, b)| a != b)
+            .count();
+        std::hint::black_box(changed);
+    }
+    let diff = t5.elapsed() / n;
+    eprintln!(
+        "BENCH window_open={frame:?} window_closed={bare:?} backdrop_alone={backdrop:?} rim_alone={rim:?} full_diff={diff:?} panel={panel:?}"
+    );
+}

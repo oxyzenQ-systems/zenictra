@@ -2882,6 +2882,26 @@ systemd-analyze; the logind half - the ACL landing for a live seat
 session - needs a seat no headless runner has, and the owner's next
 reboot is that proof.
 
+Move 2, the drag made lightspeed (the owner's report: moving the
+set-master window felt heavy). Measured before touching anything
+(release, the audit seat): the window frame cost 4.09 ms and the
+backdrop ALONE 4.60 ms of it - the oklab nebula's per-pixel weight
+walk was the frame - against 6 us for the rim and 0.85 ms for the
+full-buffer diff; the drag path itself was already paced per frame
+and coalesced at the Frame event, so the walk was the whole story.
+The light field depends on the stage's size, the variant, the
+engine, the ink and the alpha alone, never on the frame: it is now
+rendered ONCE per that key into a stage cache and every frame copies
+the lit spans out of it (a memcpy per span, the exclusions applied at
+the copy). After: the backdrop 0.135 ms (34x), the window frame 1.75
+ms; the remainder is the sheet's own ink (labels and cells), named
+as the next cost with its number. Instruments: the thirteen
+byte-pins unchanged (the default stage paints the same bytes) + the
+staging pin (two offsets carry the same stage-local bytes, a second
+paint is byte-identical, the canvas gate and the exclusions hold on
+the copy path) + the measured lane (`the_window_frame_cost_is_measured`,
+ignored by default).
+
 ### night-cafe-1 (2026-12-28) — prepare close LTS: the example refreshed, the dynamic cursor
 
 The owner's close-LTS pass, one ask per move.

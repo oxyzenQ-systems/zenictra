@@ -1,0 +1,106 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+//! The staged backdrop (night-cafe-2, the owner's "lightspeed" drag):
+//! the window's light depends on the stage's size, the variant, the
+//! engine, the ink and the alpha alone - never on the frame - so it
+//! is rendered ONCE per that key and every frame copies the lit spans
+//! out of the cache. A child of the painter: the cache and the copy
+//! read the painter's private weight laws.
+
+use super::*;
+
+/// One lit span copied out of the stage cache: the canvas span
+/// narrowed to the stage's band and the buffer's extent, then the
+/// bytes moved in one copy. (The painter's own allowance: the span's
+/// two coordinate frames ride as arguments rather than a struct per
+/// row.)
+#[allow(clippy::too_many_arguments)]
+pub(super) fn copy_lit_span(
+    pixels: &mut [u32],
+    out_row: usize,
+    cells: &[u32],
+    cache_row: usize,
+    sx: i32,
+    from: i32,
+    to: i32,
+    x_lo: i32,
+    x_hi: i32,
+) {
+    let from = from.max(x_lo);
+    let to = to.min(x_hi);
+    if to <= from {
+        return;
+    }
+    let local = cache_row + (from - sx) as usize;
+    let out = out_row + from as usize;
+    let len = (to - from) as usize;
+    pixels[out..out + len].copy_from_slice(&cells[local..local + len]);
+}
+
+/// The staged light: the whole stage rendered once, stage-local.
+pub(super) struct StageCache {
+    key: (i32, i32, WindowBackdrop, BackdropColor, Rgb, u64),
+    pub(super) cells: Vec<u32>,
+}
+
+thread_local! {
+    static STAGED_BACKDROP: std::cell::RefCell<Option<std::rc::Rc<StageCache>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// The stage cache for this key: the one staged light the thread
+/// holds (a window shows one stage at a time), rebuilt when the size,
+/// the variant, the engine, the ink or the alpha moves.
+pub(super) fn backdrop_stage(
+    sw: i32,
+    sh: i32,
+    variant: WindowBackdrop,
+    engine: BackdropColor,
+    ink: Rgb,
+    alpha: f64,
+    lut: &[Rgb; BACKDROP_LUT_LEN],
+) -> std::rc::Rc<StageCache> {
+    STAGED_BACKDROP.with(|slot| {
+        let mut slot = slot.borrow_mut();
+        if let Some(held) = slot.as_ref()
+            && held.key == (sw, sh, variant, engine, ink, alpha.to_bits())
+        {
+            return std::rc::Rc::clone(held);
+        }
+        let cx = f64::from(sw) / 2.0;
+        let cy = f64::from(sh) / 2.0;
+        let glow_radius = f64::from(sw.max(sh)) * 0.55;
+        let mut cells = vec![0u32; (sw * sh) as usize];
+        for ly in 0..sh {
+            let dy = f64::from(ly) + 0.5 - cy;
+            let row_weight = match variant {
+                WindowBackdrop::AuroraVault => aurora_weight(f64::from(ly) / f64::from(sh.max(1))),
+                WindowBackdrop::NebulaVignette => 0.0,
+            };
+            paint_lit_span(
+                &mut cells,
+                sw,
+                0,
+                cx,
+                0,
+                sw,
+                dy,
+                row_weight,
+                ly,
+                variant,
+                glow_radius,
+                engine,
+                ink,
+                lut,
+                alpha,
+            );
+        }
+        let built = std::rc::Rc::new(StageCache {
+            key: (sw, sh, variant, engine, ink, alpha.to_bits()),
+            cells,
+        });
+        *slot = Some(std::rc::Rc::clone(&built));
+        built
+    })
+}

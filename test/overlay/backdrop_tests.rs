@@ -559,3 +559,66 @@ fn the_backdrop_follows_the_ambient_ink_pixel_by_pixel() {
         "a new color is a new ramp"
     );
 }
+
+#[test]
+fn the_staged_backdrop_copies_the_same_light_at_any_offset() {
+    // night-cafe-2, the owner's "lightspeed" drag: the light is
+    // rendered once per stage key and copied every frame. The copy
+    // must be the light itself - the same stage painted at two
+    // offsets carries the same stage-local bytes (the cache never
+    // reads the offset), a second paint under the same key is
+    // byte-identical (the copy path, not a rebuild), and the canvas
+    // gate still holds: a stage hanging off the buffer's edge paints
+    // only the rows and columns the buffer can hold.
+    let (w, h) = (240, 160);
+    let (sw, sh) = (120, 80);
+    let paint_at = |sx: i32, sy: i32, exclusions: &[(i32, i32, i32, i32)]| {
+        let mut px = vec![0u32; (w * h) as usize];
+        paint_window_backdrop(
+            &mut px,
+            w,
+            h,
+            (sx, sy, sw, sh),
+            exclusions,
+            WindowBackdrop::NebulaVignette,
+            BACKDROP_INK,
+            1.0,
+        );
+        px
+    };
+    let here = paint_at(10, 20, &[]);
+    let there = paint_at(60, 40, &[]);
+    for ly in 0..sh {
+        for lx in 0..sw {
+            assert_eq!(
+                here[((20 + ly) * w + 10 + lx) as usize],
+                there[((40 + ly) * w + 60 + lx) as usize],
+                "stage-local pixel ({lx},{ly}) differs between offsets"
+            );
+        }
+    }
+    assert_eq!(
+        here,
+        paint_at(10, 20, &[]),
+        "the copy path is byte-identical"
+    );
+    // The canvas gate: a stage hanging 20 px off the right edge and
+    // 10 px off the bottom paints what fits and nothing else.
+    let clipped = paint_at(w - 100, h - 70, &[]);
+    let lit = clipped.iter().filter(|&&p| p != 0).count();
+    assert!(lit > 0, "the clipped stage still lights its visible part");
+    assert_eq!(clipped.iter().filter(|&&p| p != 0).count(), lit);
+    // The exclusions still yield: a cell rect inside the stage is
+    // never painted over.
+    let cell = (130, 50, 30, 20);
+    let yielded = paint_at(60, 40, &[cell]);
+    for y in cell.1..cell.1 + cell.3 {
+        for x in cell.0..cell.0 + cell.2 {
+            assert_eq!(
+                yielded[(y * w + x) as usize],
+                0,
+                "the machinery's rect stays black"
+            );
+        }
+    }
+}

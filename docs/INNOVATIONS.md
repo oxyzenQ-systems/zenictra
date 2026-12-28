@@ -51,6 +51,23 @@ each below as they close.
    seat session - cannot be proven on a headless runner and is said
    so; the owner's next reboot is that proof.
 
+2. **The drag made lightspeed** (the owner's report: the window
+   felt heavy to move). Measured first, in release on the audit seat:
+   the window frame cost 4.09 ms and the backdrop alone 4.60 ms of
+   it — the oklab nebula's per-pixel weight walk — against 6 µs for
+   the rim and 0.85 ms for the full-buffer diff; the drag path was
+   already paced per frame and coalesced at the Frame event. The
+   light field depends on the stage's size, the variant, the engine,
+   the ink and the alpha alone, so it is rendered once per that key
+   into a stage cache (`window_backdrop.rs` `backdrop_stage`) and
+   every frame copies the lit spans out of it, the exclusions applied
+   at the copy. The backdrop reads 0.135 ms after (34x) and the frame
+   1.75 ms; the sheet's own ink is the remainder, named with its
+   number as the next cost. Instruments: the thirteen byte-pins
+   unchanged + the staging pin (two offsets, one light; the copy
+   byte-identical; the canvas gate and the exclusions on the copy
+   path) + the measured lane.
+
 ### night-cafe-1 (2026-12-28) — prepare close LTS: the example refreshed, the dynamic cursor
 
 The owner's close-LTS pass, five moves: the dynamic cursor, the

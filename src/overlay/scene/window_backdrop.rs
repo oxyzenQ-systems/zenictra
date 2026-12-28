@@ -382,37 +382,37 @@ pub(crate) fn paint_window_backdrop_with(
     let lut = backdrop_lut_for(ink);
     let lut: &[Rgb; BACKDROP_LUT_LEN] = &lut;
     let (sx, sy, sw, sh) = stage;
+    if sw <= 0 || sh <= 0 {
+        return;
+    }
     let sx2 = sx + sw;
     let sy2 = sy + sh;
-    // THE CANVAS GATE (night-caffeine-3, the miri wall's own find):
-    // the stage's band narrowed to the buffer's own extent BEFORE
-    // any math — a window clamped onto a canvas shorter than the
-    // panel (the miri fixture, a half-off-screen drag in production)
-    // once walked rows the buffer could not hold, paying the full
-    // weight ladder for pixels the index guard discarded. The
-    // stage's OWN geometry stays untouched (cx/cy/the radius read
-    // the full band), so every surviving pixel paints the same byte
-    // it always did — the skipped rows wrote nothing by law.
     let py_lo = sy.max(0);
     let py_hi = sy2.min(height);
     if py_lo >= py_hi {
         return;
     }
-    let cx = f64::from(sw) / 2.0;
-    let cy = f64::from(sh) / 2.0;
-    // The vault's own reach: 55% of the stage's long side — the
-    // glow covers the full height yet the stage's corners stay
-    // byte-black (the corners sit past the radius, the ease dies
-    // before them): a breath inside a black vault, not a wash.
-    let glow_radius = f64::from(sw.max(sh)) * 0.55;
-    // The row scratch: reused across the whole paint so the span
-    // resolution allocates once per call, never per row (the
-    // per-frame drag path owns no heap churn).
+    // night-cafe-2, the STAGED backdrop (the owner's "lightspeed"
+    // drag): the light field depends on the stage's size, the variant,
+    // the engine, the ink and the alpha alone - never on the frame -
+    // so it is rendered ONCE per that key into the stage cache and
+    // every frame copies the lit spans out of it, a memcpy per span.
+    // Measured before this change (one release build, this seat): the
+    // whole window frame 4.09 ms, the backdrop alone 4.60 ms of it;
+    // the per-pixel weight walk was the frame. The walk now runs on a
+    // resize, a color click or a variant flip - a handful of times a
+    // session - and the drag's frame pays the copy alone.
+    let staged = backdrop_stage(sw, sh, variant, engine, ink, alpha, lut);
+    let x_lo = sx.max(0);
+    let x_hi = sx2.min(width);
+    if x_hi <= x_lo {
+        return;
+    }
     let mut spans: Vec<(i32, i32)> = Vec::with_capacity(exclusions.len());
     for py in py_lo..py_hi {
         // The row's span list: every exclusion intersecting this row
         // narrows to the stage's own band, the lit gaps between them
-        // (sorted, cursor-coalesced) paint, the machinery's rects
+        // (sorted, cursor-coalesced) copy, the machinery's rects
         // never do.
         spans.clear();
         for &(ex, ey, ew, eh) in exclusions {
@@ -425,63 +425,44 @@ pub(crate) fn paint_window_backdrop_with(
             }
         }
         spans.sort_unstable();
-        // The row-constant weights: the aurora's curve is a pure
-        // function of the row (one powf per row), the nebula's dy
-        // rides one subtract — neither inside the pixel loop.
-        let dy = f64::from(py - sy) + 0.5 - cy;
-        let row_weight = match variant {
-            WindowBackdrop::AuroraVault => {
-                let t = f64::from(py - sy) / f64::from(sh.max(1));
-                aurora_weight(t)
-            }
-            WindowBackdrop::NebulaVignette => 0.0,
-        };
-        let mut cursor = sx;
+        let out_row = (py * width) as usize;
+        let cache_row = (py - sy) as usize * sw as usize;
+        let mut cursor = x_lo;
         for &(x0, x1) in &spans {
-            paint_lit_span(
+            copy_lit_span(
                 pixels,
-                width,
+                out_row,
+                &staged.cells,
+                cache_row,
                 sx,
-                cx,
                 cursor,
                 x0,
-                dy,
-                row_weight,
-                py,
-                variant,
-                glow_radius,
-                engine,
-                ink,
-                lut,
-                alpha,
+                x_lo,
+                x_hi,
             );
             cursor = cursor.max(x1);
         }
-        paint_lit_span(
+        copy_lit_span(
             pixels,
-            width,
+            out_row,
+            &staged.cells,
+            cache_row,
             sx,
-            cx,
             cursor,
             sx2,
-            dy,
-            row_weight,
-            py,
-            variant,
-            glow_radius,
-            engine,
-            ink,
-            lut,
-            alpha,
+            x_lo,
+            x_hi,
         );
     }
 }
 
-/// One lit horizontal run between two exclusion spans: the pixel
-/// loop with no exclusion test inside it — the weight from the
-/// variant's curve plus the dither, the ink at that weight, the
-/// premultiplied write. The nebula's dx rides a linear walk; the
-/// aurora reads the row's hoisted curve.
+// The staged light (night-cafe-2) lives in its own file under this
+// module: the stage cache and the span copy read this module's
+// private weight laws, so the seat is a child of the painter.
+#[path = "window_stage.rs"]
+mod stage;
+use stage::{backdrop_stage, copy_lit_span};
+
 #[allow(clippy::too_many_arguments)]
 fn paint_lit_span(
     pixels: &mut [u32],
