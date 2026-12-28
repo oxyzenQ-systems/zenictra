@@ -51,11 +51,11 @@ pub(super) fn paint_window(
     // grey, theme-proof by design; night-cafe-1, the owner's new
     // word, retired that): the AMBIENT rim - the live color's own
     // dark twin at rest, a crest of the live color walking it - 2 px
-    // out from the panel, rounded with the panel's own craft.
+    // out from the panel, rounded with the panel's own craft. The rim
+    // rides under the panel: a slightly larger box, the black panel
+    // over its center; the crest that travels it rides below.
+    let (bx, by, bw, bh) = panel;
     let mut rim_style = *style;
-    // night-cafe-1, the ambient rim: the border's resting shade is
-    // the live color's own dark twin (the window light's ink), never
-    // a hardcoded grey; the crest that travels the rim rides below.
     let rim_ink = ambient_ink(style.gradient_start);
     rim_style.gradient_start = rim_ink;
     rim_style.gradient_end = rim_ink;
