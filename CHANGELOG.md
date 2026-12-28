@@ -2856,6 +2856,69 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cafe-5 (2026-12-29) — the two-sided kernel contract, the crest that plays, the silent states
+
+The owner's six asks, one commit each, each verified before it
+landed:
+
+The kernel line's contract, both sides honest. A kernel below the
+6.6 LTS minimum is a cold professional refusal at `on`, `doctor`
+and `setup` — never a crash, never a degraded run that pretends —
+and a kernel beyond the newest TESTED line (7.4, the E2E fleet's
+newest green seat) runs on with the owner's own words: "too
+latest, no smooth-run promise; running with care, as tuned". The
+pure ceiling law rides the floor module's std-only borrowed
+contract; the reject half verified LIVE on this seat's own 5.10
+kernel (on refuses clean at the kernel gate, before the tap's
+control plane); the doctor's exit verdict admits the beyond-tested
+shape as a healthy machine carrying a caution; the Kani corpus
+stays on the refusing floor (an always-admit caution buys nothing
+from the bounded-model ceremony — the split documented).
+
+The rim's "stuck" cured at its shape. The night-cafe-4 wall clocks
+traced correct at every link — the root cause was the crest
+itself: a raised cosine HALF A TURN wide, a thousand-pixel ambient
+wash whose peak's per-tick step vanished into the gradient it sat
+inside. The crest is now a compact traveling light (one twelfth of
+the rim, full live color at its peak, wrapping the seam) and the
+new pin proves the 360 END-TO-END on rendered bytes: 26 frames
+across the turn, the peak monotone between samples, one seam
+crossing, closing where it began.
+
+The adaptive labels. The truncation report answered with a law:
+`fit_label` steps a too-wide word ONE tier down the size ladder,
+then truncates with the estate's ".." tail into the pixel budget
+(keeping the value's head; the cut names itself). The width is
+fixed BY DESIGN — the text yields, the frame never moves. Pinned
+pure and end-to-end on a worst-case estate with a free refusal
+word far past any cap.
+
+The long-horizon stars. The owner's named backdrop pick: light
+lines bowing down at the stage's wings, the planet's horizon
+edge-on, over a deep lit sky. Two live findings answered honestly:
+the oklab LUT mixes the dark ink's low weights to near-black
+bytes (the first 0.12 floor was there and invisible — tuned to
+the perceptual 0.42, night-caffeine-4's label law holding under
+the new look), and the part-two test mount's missing cfg gate
+(clippy --all-targets catching the stripped glob in the plain
+bin).
+
+Option B, the silent states, as the owner picked it. The
+"[active]" word suffix retired from every word cell — the live
+cell wears a 2 px live-color underline inside its plate,
+byte-exact; the selection ring's hardcoded green retired for the
+live color's bright twin; the hover arrives — the cell under the
+finger lifts one pixel and its bevel catches more light, both
+tokens from cinema.rs, the one file that owns how zenictra moves,
+repainting only on a change of hovered cell; the refusal yellow
+keeps its own verdict law.
+
+The record is [docs/audit-night-cafe-5.md](docs/audit-night-cafe-5.md);
+RULES and CREDIBILITY carry the new rows. Gates at every commit:
+fmt clean, clippy zero, 495/495, all 173 files under the 600-line
+cap (the cap's product this night: test parts eleven, twelve and
+thirteen).
+
 ### night-cafe-4 (2026-12-29) — the centered frame, the wall-clock cure, the ledger audited
 
 The owner's seven asks, one commit each, each verified before it

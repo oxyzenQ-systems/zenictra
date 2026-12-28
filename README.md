@@ -106,7 +106,13 @@ itself):
 
 - **Linux 6.6 or newer** — the LTS floor (the night-independent-3
   law); 6.5-and-older refuse by name, witnessed live on 5.4/5.15/6.1
-  guests every push.
+  guests every push. The contract is TWO-SIDED (night-cafe-5): a
+  kernel newer than the newest TESTED line — **7.4**, the E2E
+  fleet's newest green seat — is not refused; `on`, `doctor` and
+  `status` carry the honest warning ("too latest, no smooth-run
+  promise; running with care, as tuned") and the verbs run. The
+  dragon knows its limits; it does not sell hope in either
+  direction.
 - **x86-64-v3** — the CPU baseline the release ships for; a pre-v3
   host is refused loud by the installer.
 - **A Wayland compositor with the layer-shell protocol** (KDE is the
@@ -671,7 +677,11 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   AMBIENT and alive (night-cafe-1): it rests in the picked color's
   own dark twin and one crest of the live color walks it clockwise
   from the front top-left corner, one turn every fifty-four seconds (the
-  night-cafe-3 3x slowdown, the night-cafe-4 1.5x on top), on
+  night-cafe-3 3x slowdown, the night-cafe-4 1.5x on top) — a COMPACT
+  traveling light since night-cafe-5 (one twelfth of the rim, full
+  live color at its peak, wrapping the seam; the half-turn wash it
+  replaced read static whatever its pace, the shape was the
+  defect), on
   the player's slowest tick — nothing ticks while the window is
   closed, and the diff engine uploads the rim's moved cells alone. A click goes down
   in place, with no motion on the wire; only a drag, a touch-born
@@ -771,8 +781,10 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       indicator is the double-check. Then the bubble-count steppers
       `add-bubble+` / `del-bubble-` (dimmed at 50 / at 0), the
       session estate — `session: live` (or the active name), one
-      pill per saved session (the active one wearing `[active]`, a
-      click loads it) — and the session lane's keyboard with its
+      pill per saved session (the live one wearing the SILENT
+      UNDERLINE since night-cafe-5 — a 2 px live-color bar inside
+      its plate, never a word suffix; a click loads it) — and the
+      session lane's keyboard with its
       three verbs: `add-session` ARMS the keyboard (the click comes
       first, then the typing), `save-session` commits the typed name
       (the live layout saves under it; a duplicate refuses on the
@@ -783,8 +795,8 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       branding color named as the one slot that never drops), the
       LIVE color dot — a mini box filled with the live color, a
       dot at its center, a click cycling to the next saved slot —
-      the saved swatches (at most fifty, the active one wearing
-      `[active]`), and the color lane's keyboard with its three
+      the saved swatches (at most fifty, the live one carrying the
+      center dot), and the color lane's keyboard with its three
       verbs: `add-colors` ARMS the keyboard (the grid is `#`,
       `a`-`f`, `0`-`9`), `save-colors` commits the hex (it applies
       realtime and its slot saves; a wrong format answers "wrong
@@ -818,17 +830,19 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       #112c29). Every pair rides the dark-end law (no end lighter
       than 25% lightness); at boot the picked theme's pair wins
       over the legacy `[global]` gradient end. The window's own
-      panel stays pure black whatever the theme. The `[active]`
-      mark follows the LIVE color, never the saved theme word
-      (night-kafein-1): a theme is active exactly while the live
-      gradient start IS its own start, so a custom color saved
-      through the color lane leaves every theme pill plain and the
-      label reads `theme: custom` — a theme click lights its own
-      pill at once.
+      panel stays pure black whatever the theme. The silent
+      underline follows the LIVE color, never the saved theme word
+      (night-kafein-1, the mark text retiring at night-cafe-5): a
+      theme is live exactly while the live gradient start IS its
+      own start, so a custom color saved through the color lane
+      leaves every theme pill plain and the label reads
+      `theme: custom` — a theme click underlines its own pill at
+      once. The hovered cell lifts one pixel and its bevel catches
+      more light (night-cafe-5) — the press sink's quiet sibling.
     - **PROGRAM.** `canvas-screen-autodetect: WxH` names the LIVE
       output, read from the compositor, never a stored guess. The
-      canvas preset pills (at most ten, the active one wearing
-      `[active]`) — curated by hand in the file while zenictra is
+      canvas preset pills (at most ten, the live one underlined) —
+      curated by hand in the file while zenictra is
       off; there are no `add-custom` / `del-custom` cells, because
       the coordinate limit is the kernel's, not zenictra's. The
       bubble-animation row: six pills, `oQs` (the default — `halo-shimmer`

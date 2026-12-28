@@ -9,6 +9,20 @@ come from. A resolved entry is RESOLVED — not worked around: the
 fix lives in the code and the entry records why, so nobody
 re-litigates it as a zenictra bug later.
 
+## The tested ceiling (night-cafe-5)
+
+The floor has a mirror: the newest line the E2E fleet has PROVEN
+green is **7.4 mainline** — a kernel NEWER than it is not refused.
+`on`, `doctor` and `status` carry the honest warning ("too latest,
+no smooth-run promise; running with care, as tuned") and the verbs
+run; the doctor's exit verdict counts the shape as healthy with a
+caution. The ceiling is a constant (`TESTED_CEILING` in
+[src/ebpf/floor.rs](../src/ebpf/floor.rs)) that moves when the
+owner's next tested line lands; the Kani corpus stays on the
+refusing floor (the ceiling admits everything it reads — an
+always-admit caution buys nothing from the bounded-model
+ceremony).
+
 ## The kernel floor
 
 zenictra requires **Linux 6.6 or newer** (the night-independent-3

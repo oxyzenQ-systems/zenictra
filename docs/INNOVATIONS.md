@@ -24,6 +24,28 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cafe-5 (2026-12-29) — the two-sided kernel contract, the crest that plays, the silent states
+
+The owner's third UI night plus the kernel contract. The record is
+[audit-night-cafe-5.md](audit-night-cafe-5.md).
+
+1. **The kernel contract, both sides** — below 6.6 a cold refusal,
+   beyond 7.4 an honest no-promise warning. Instruments: the pure
+   ceiling pins + the LIVE reject on this seat's own 5.10 + the
+   doctor/status/setup render pins.
+2. **The crest that plays** — the half-turn wash that read static
+   became a compact traveling light; the 360 proven on rendered
+   bytes (26 frames, monotone, one seam crossing). Instrument: the
+   end-to-end pin.
+3. **The adaptive label law** — tier, then tail; the frame never
+   moves. Instruments: the pure pins + the worst-case estate pin.
+4. **The long-horizon stars** — the owner's named backdrop, the
+   oklab floor's perceptual tuning found live by the probe.
+   Instruments: the bow/family/ridge pins + the pick pin.
+5. **The silent states (Option B)** — the underline, the ring
+   twin, the hover, the cinema tokens. Instruments: byte-exact
+   pins for every half.
+
 ### night-cafe-4 (2026-12-29) — the centered frame, the wall-clock cure, the ledger audited
 
 The owner's second UI night. The moves land one entry each below
