@@ -81,9 +81,16 @@ fuzz_target!(|data: &[u8]| {
 
     // The 5-bit row law: every admitted glyph's rows stay inside the
     // pixel domain the renderer's blit assumes (the low 5 bits, MSB
-    // left - bit 5 and above must be empty).
+    // left - bit 5 and above must be empty). The row count is the
+    // TABLE's (night-cafe-2: the classic seven plus the descender
+    // row), and only the descender letters wear that last row.
     if let Some(rows) = rows {
-        assert_eq!(rows.len(), font::GLYPH_H as usize);
+        assert_eq!(rows.len(), font::GLYPH_ROWS as usize);
+        assert_eq!(
+            rows[font::GLYPH_ROWS as usize - 1] != 0,
+            matches!(c, 'g' | 'j' | 'p' | 'q' | 'y'),
+            "the descender row belongs to g, j, p, q and y alone: {c}"
+        );
         for (i, row) in rows.iter().enumerate() {
             assert_eq!(
                 row & 0b1110_0000,

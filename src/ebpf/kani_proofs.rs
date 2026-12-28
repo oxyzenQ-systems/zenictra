@@ -82,7 +82,7 @@ mod proofs {
     // imports are dead HERE — visible only under --cfg kani, the one
     // compile the local stable lanes never run. The remaining list is
     // exactly this module's own harnesses: filter, floor, keys, font.
-    use crate::overlay::font::{GLYPH_H, GLYPH_W, glyph};
+    use crate::overlay::font::{GLYPH_ROWS, GLYPH_W, glyph};
 
     /// The row constants of the written observation domain — the
     /// doc-table the drift law pins the compiled predicate against.
@@ -325,8 +325,11 @@ mod proofs {
 
     /// The glyph law: every letter in EITHER case renders a
     /// non-empty glyph whose rows stay inside the 5-bit row domain,
-    /// the row count is the documented GLYPH_H, and the width
-    /// constant carries the 5-bit contract the renderer shifts by.
+    /// the row count is the table's documented GLYPH_ROWS (the
+    /// classic seven plus the descender row, night-cafe-2), the
+    /// descender row belongs to the lowercase descender letters
+    /// alone, and the width constant carries the 5-bit contract the
+    /// renderer shifts by.
     #[kani::proof]
     fn every_letter_glyph_stays_in_the_row_domain() {
         let index: u8 = kani::any();
@@ -335,7 +338,13 @@ mod proofs {
         let lower = (b'a' + index) as char;
         for letter in [upper, lower] {
             let rows = glyph(letter).expect("every letter renders");
-            assert_eq!(rows.len(), GLYPH_H as usize);
+            assert_eq!(rows.len(), GLYPH_ROWS as usize);
+            let descender = matches!(letter, 'g' | 'j' | 'p' | 'q' | 'y');
+            assert_eq!(
+                rows[GLYPH_ROWS as usize - 1] != 0,
+                descender,
+                "only the descender letters wear the descender row"
+            );
             let mut non_empty = false;
             for row in rows {
                 assert!(
