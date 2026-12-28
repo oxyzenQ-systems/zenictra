@@ -225,11 +225,14 @@ pub(super) fn paint_console(
     let radius = center;
     let ring_w = (size / 12).max(2) as f64;
     let (top, bottom) = (style.gradient_start, style.gradient_end);
+    // night-cafe-2: the console rides the same oklab pipeline as the
+    // bubbles - the ring once, the gradient through the cached ramp.
     let ring = if style.edit_mode {
-        top.lerp(WHITE, 0.45)
+        oklab::mix(top, WHITE, 0.45)
     } else {
-        top.lerp(BLACK, 0.35)
+        oklab::mix(top, BLACK, 0.35)
     };
+    let ramp = oklab::Ramp::new(top, bottom);
 
     // The oQs strip (night-cybercryo-2; the "[Q]" strip of
     // night-masterzen-3 before it): three 5-wide glyphs with one
@@ -249,6 +252,9 @@ pub(super) fn paint_console(
     let y0 = by.clamp(0, height);
     let y1 = (by + size).clamp(0, height);
     for py in y0..y1 {
+        // The gradient is the row's alone (night-cafe-2): one ramp
+        // read per row, never per pixel.
+        let row_color = ramp.at((f64::from(py - by) + 0.5) / f64::from(size));
         for px in x0..x1 {
             let lx = px - bx;
             let ly = py - by;
@@ -267,8 +273,7 @@ pub(super) fn paint_console(
             } else if d > -ring_w {
                 Some(ring)
             } else {
-                let t = (f64::from(ly) + 0.5) / f64::from(size);
-                Some(top.lerp(bottom, t))
+                Some(row_color)
             };
             let Some(color) = color else { continue };
             let index = (py * width + px) as usize;

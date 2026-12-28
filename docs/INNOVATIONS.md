@@ -70,7 +70,7 @@ each below as they close.
 
 3. **The five audits and the hardening pass** (the owner's ask:
    audit whether, and why). The record is
-   [audit-night-cafe-2.md](audit-night-cafe-2.md): CI warnings denied
+   [audit-night-cafe-2-lts.md](audit-night-cafe-2-lts.md): CI warnings denied
    at the manifests; the refresh rate read off the compositor; the
    multitouch band at the domain's ceiling with the kernel's refusal
    halving it honestly (the "10" is the guest reader's, above the
@@ -84,6 +84,22 @@ each below as they close.
    (a `;`-keyed bubble could never round-trip; the pipe separates
    now, legacy layouts still load, pinned). Instruments: the two
    layout pins + the rewritten 50x50 fixture with its premise stated.
+
+4. **The oklab pipeline as the only color path** (the owner's law:
+   "all colors through the oklab pipeline only - no other option").
+   One module (`src/overlay/scene/oklab.rs`): `mix` for the
+   per-bubble lanes (brightening, bevels, the dim ink, the backdrop's
+   walk toward black) and a cached per-pair ramp for every gradient,
+   read once per row - the per-pixel read cost the window frame
+   1.72 → 2.44 ms and the row hoist returned it to 1.75 ms (release,
+   the audit seat). The gamma engine that stood beside the oklab
+   backdrop as a one-word flip is retired whole, with the backdrop's
+   duplicate transform; the light's ink token (the channel-space
+   deep twin, the approved #32194A) is the one named remainder, a
+   definition and not a walk. Instruments: the arithmetic pin, the
+   tenth seat's source pins (no channel-space blend in the lane, one
+   transform in one module, the ramp cache's contract) and the
+   backdrop's retirement pin.
 
 ### night-cafe-1 (2026-12-28) — prepare close LTS: the example refreshed, the dynamic cursor
 

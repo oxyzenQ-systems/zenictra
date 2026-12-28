@@ -2,187 +2,101 @@
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
-# night-cafe-2 audit (2026-12-28)
+# night-cafe audit, round two (2026-12-27)
 
-The owner's ask, as the night received it: prepare the close-LTS pass
-- the oklab pipeline as the only color path, a lightspeed window
-drag, a more legible oQs font, and five AUDITS: whether the CI fails
-on any Rust warning, whether the refresh rate is adaptive, whether
-the bubbles and the window are world-class design, whether zenictra
-sits at the kernel's performance peak for low-latency clicks, and
-whether the multitouch band follows the kernel's limit; plus a
-hardening pass over the set-master window and every CLI verb, and a
-reboot bug with a CI proof. Every claim below names what it was
-checked against.
+The second night-cafe session, with the night-enjoy and
+night-depth-cleanup asks riding along. The first night-cafe
+(2026-12-25, [audit-night-cafe.md](audit-night-cafe.md)) already
+carried the reference's UX byte comparison, the tree contracts,
+and the junk-law re-verification; this round closes the
+remainders the first pass left. Every verification below ran
+against the reference clone itself, not against memory.
 
-## 1. Does the CI fail on any Rust warning? Yes - at the manifest
+## 1. night-enjoy: the Philosophy line — already in HEAD
 
-Checked: `Cargo.toml` line 165, `ebpf/Cargo.toml` line 74 and
-`fuzz/Cargo.toml` line 84 each carry `[lints.rust] warnings = "deny"`,
-so EVERY build fails on a rustc warning - plain builds included, not
-only CI - with no per-lane `RUSTFLAGS` to drift out of sync (the
-`ci.yml` header's own law); `scripts/build.sh check-all` runs
-`cargo clippy --all-targets --all-features -- -D warnings` as its
-second check, and the Miri lane rides the same crate tests. The
-night's own evidence: the move-5 push of night-cafe-1 broke nine
-lanes on one missing binding, and the Miri lane refused two unused
-imports under `cfg(miri)` - the no-mercy law catching its author,
-twice, in one night. Nothing to add.
+The ask ("Natural growth, No marketing, No hype" in Philosophy,
+right after the heading, before the IS subsection) landed with
+the 12-26 round and rode into this session's base: the quote
+line, then the "not a toy" sentence, then `### What zenictra
+IS` - exactly the requested position. Nothing to add - a second
+line would be a duplicate (the tell-once law). Verified,
+skipped.
 
-## 2. Is the refresh rate adaptive? Yes - read off the compositor
+## 2. One engine, one name - the hyphenated stray retired (d7ed309)
 
-Checked: `src/overlay/scene/dispatch_globals.rs` stores the
-`wl_output` mode's refresh (in mHz) when the mode carries the
-`Current` flag; `display_frame_ms` turns it into the frame interval
-(`1_000_000 / mHz`, clamped to 1..=16 ms) and a silent mode reads 0
-and rides the 16 ms fallback (60 Hz). No rate is typed anywhere:
-60 Hz rides 16 ms, 90 Hz 11, 120 Hz 8, 144 Hz 6, 240 Hz 4, 300 Hz 3,
-and the player's wake clock (`wake_ms`) takes the fastest live
-animation's pace, so a 300 Hz seat animates at 3 ms and a 60 Hz seat
-at 16. The verbose line prints the detected rate ("adaptive frame
-pace at {hz} Hz") or names the fallback. The night's own addition
-rides it: the window border's crest is the slowest clock in that
-minimum (80 ms) and never slows a faster one.
+The first cafe round fixed the sheet's engine row; the
+hyphenated spelling "zenictra-oxyzenQ-77ADC" survived in 33
+places across the live tree. It is retired across every live
+surface (seven source modules, two proof scripts, the README,
+four living docs) - exactly one name remains: oxyzenQ-77ADC,
+full form oxyzenQ-77ADC (Adaptive Dynamic Curiosity). The dated
+records (the audit archives, the changelog's dated headings)
+keep their own spelling: history is not renamed.
 
-## 3. Does the multitouch band follow the kernel? Yes - and the
-"10" is not zenictra's
+## 3. The ignore law closed to the reference's shape (ced2bf0)
 
-Checked: `zenictra on` arms the virtual touchscreen with the
-DOMAIN's ceiling - fifty slots, the 50-key law, because a bubble is
-a finger and there can be no more bubbles than keys - never a typed
-ten. If the kernel refuses the shape (`EINVAL`), the adaptive arm
-halves the band (50, 25, 12) down to a floor of eight and the
-verbose line names which law won: "the kernel accepted the domain's
-ceiling" or "the kernel's own band - the wire follows the kernel's
-word". The supermassive matrix pins fifty on every kernel it boots,
-the 6.6 LTS floor through the 7.4 mainline (the DECLARED row, with
-the kernel's own multitouch support line and the device registry
-cross-checked against it). The Linux uinput layer imposes no slot
-ceiling below the domain: the kernel accepts the count the creator
-declares. The number ten the owner has in mind lives ABOVE the
-kernel - Android's InputReader (the Waydroid guest) carries its own
-pointer ceiling, and the multitouch module's header has said so
-since the lane landed. zenictra cannot raise a consumer's ceiling;
-it can keep the wire honest under any ceiling, and does.
+The three gaps the reference carries and this tree lacked:
+`!.env.example` (the example is documentation, not a secret),
+`.idea/` and `.vscode/` (editor state is the contributor's),
+and `*.o` at any depth (the tracked ebpf-prebuilt objects are
+immune by git's own law - an ignore rule never touches a
+tracked file; the reference's exact shape, it ignores *.o and
+commits its embedded objects). Verified live: a stray .o is
+ignored, the tracked prebuilt still lists in the index, the
+example checks in.
 
-## 4. Is the design world-class? Honest verdict, with its one named gap
+## 4. The README restructured into the reference's shape (0023197)
 
-What the estate can show, checked in the tree: seven bubble shapes
-with pure hit laws, eleven whole-look themes with their pairs pinned
-to a dark-end contrast law, the window's light through an oklab
-perceptual ramp (measured 12.5x smoother than the gamma ramp), the
-window border as an ambient living crest (night-cafe-1), the cursor
-as a verdict, the dynamic cursor inside the window, and every one of
-those laws pinned by a test that can fail. The engineering culture
-is the luxury: nothing in the window is a hardcoded color anymore.
+Demo and Why lead, Quick Start holds Requirements and the
+install lanes (the old Build rides under it as Install from
+source), the Project contract becomes Safety Features,
+Architecture carries the tap/player story and the Repository
+layout, Philosophy - the owner's line still first after its
+heading - moves behind it, Branches joins as the one-table
+shape. Every existing block moved byte-identical: each
+section's sha256 conserved through the move, checked by the
+restructure script itself. The tail already mirrored the
+reference (Roadmap, Support, the licensing sections).
 
-The gap, named by the owner and confirmed here: the oQs font at
-small sizes. The letters come from a low-resolution bitmap domain
-walked through a signed-distance field, which smooths the edges but
-cannot add shape information the bitmap never had - curved letters
-(`9`, `g`) collapse toward each other when a bubble is 12-16 px. The
-night's font move (the record's own entry) addresses the two letters
-the owner named and measures what the field can and cannot do; the
-honest limit is stated there. The second cost is speed: the sheet's
-own ink (labels and cells) is the remainder of the window frame after
-the backdrop was staged (1.6 ms of 1.75 ms on the audit seat) - a
-design cost with a number, not a law, and the next staging candidate.
+## 5. Verified against the reference, no delta found
 
-## 5. Is zenictra at the kernel's peak for low-latency stable clicks?
-What is proven, and what "peak" can honestly mean
+- **The UX surfaces** (-h, -V, --check-update, doctor): the
+  first cafe round's byte captures fixed the last deltas; this
+  round re-verified at the source level against the reference
+  clone - banner frame, tier laws, the flag_row column at 19,
+  the single-line version header, the doctor field rows. What
+  differs is product content, not style.
+- **ebpf-prebuilt**: tracked, exists, mirrors the reference's
+  manifest + objects shape (the reference has two embedded
+  objects, this product has one tap).
+- **actionlint.yaml: skipped again, same reason as round one.**
+  The reference's file allowlists ubuntu-26.04 labels its fleet
+  uses; this fleet runs ubuntu-24.04 everywhere. Imitation
+  without the cause is the over-engineering the owner's law
+  forbids.
 
-The competitors' daemons are a design choice zenictra refused by
-construction: a daemon is a second process, a socket, a scheduler
-entry, a restart story - and a wakeup on every event. zenictra's tap
-is a `fentry` on `input_event()` in the kernel with no daemon, no
-socket, and a straight-line body proven MINIMAL (night-frontier-Z14
-move 3: every instruction of the xlated body load-bearing, every
-slot NOP-mutated and reloaded through the kernel's own verifier).
+## 6. night-depth-cleanup: the tell-once sweep (9722995)
 
-What is proven, each by its instrument, read from the ledgers:
+The depth pass over the living docs (the audit archives
+excluded - dated records keep their own truth): no stale
+cross-reference survived the restructure (nothing in the tree
+names the README's old section positions), and the
+duplicate-line census across the live docs found one shared
+line - a runnable command's spelling, not a law told twice. The
+one real duplication was born this round and is fixed: the new
+Why section's sharpness bullets restated Philosophy's identity
+rows; they now carry the facts Philosophy does not (the formal
+verification lanes, the reproducible chain with its pinned
+prebuilt objects, the living pin tables). Each law, one home,
+pointers between them.
 
-- **The syscall economy is minimal, not merely counted**: K = 2 per
-  complete touch lifecycle (the down and the lift are two real
-  instants the realtime hold forbids merging), the floor derived as
-  protocol law and measured equal to it (night-frontier-Z14 move 1).
-- **The tap's presence is explained, not just measured**: the witness
-  tax closes against the tap's own execution (two dispatches per
-  press pair at the kernel's measured average; below-floor and
-  above-band disagreements are red the push they land - move 2).
-- **The latency physics is pinned per kernel line** with its
-  environment half published every push (the seat's IRQs, the
-  injector's CPU) - a 6.8 LTS seat reads a 23 +- 10 us frame write
-  (the latency ledger's own table).
-- **The wake tail is the seat's own measured law**: the adaptive
-  profile measures the raw wake jitter once at boot and adopts the
-  worst-plus-50 us, so the overshoot is the clock-granularity class
-  (median 141 ns against a 54.9 us raw wake) at 44% less spin than
-  the nominal (move 4).
-- **The ring cannot silently drop**: 2730 whole records in flight,
-  the capacity proven as the floor of the stride fit over the whole
-  ring window and the whole record window (night-frontier-Z1), and
-  the dirty half - a stalled player under a storm - DRILLED live
-  (night-frontier-Z12).
+## 7. Limits, stated
 
-What "peak" can honestly mean, and where the remaining room is: the
-numbers above are the floor of what the kernel's own interfaces
-admit for this design - two syscalls, a verifier-minimal tap, a
-wake tail bounded by the clock's granularity. The room that remains
-is not in zenictra's hands: the compositor's frame (the game renders
-on its own schedule), the guest's reader (the InputReader ceiling
-above), and the hardware keyboard's rollover. A competitor's daemon
-cannot go below the same two syscalls; it can only add its own
-wakeup in front of them.
-
-## 6. Hardening: the set-master window and every CLI verb
-
-Checked surface by surface. What held: the CLI is clap-parsed with
-five verbs and no free-form input; the config file is SHA-256 sealed
-over every byte above the seal, written 0600 atomically, and parsed
-by a hand-written subset parser that refuses unknown keys with the
-line number; the set-master's typed lanes bound their input at the
-keystroke (the color keyboard stops at seven characters, the session
-name at `SESSION_NAME_MAX`, the sessions and colors at fifty slots,
-and only the lane's own cells can be typed); the edit notices are
-drained every poll; the ring records are length-checked before the
-cast; the window's input resolves only through the lane laws pinned in
-night-frontier-Z15; and the tree carries no `unwrap()` outside tests.
-
-What it found, and what changed:
-
-1. **The session layout parser held neither of the config lane's
-   two laws.** A sealed file is hand-editable while zenictra is off,
-   and `Session::parse_layout` accepted any bubble count and any key
-   repetition: a sixty-bubble layout loaded whole and reached the
-   touchscreen lane as a slot the device refuses only at press time,
-   and two bubbles on one key loaded whole while the slot map silently
-   kept one of them. Both laws now hold at the parse, with the config
-   lane's own words (at most fifty; every key once). Pinned
-   (`a_session_layout_refuses_the_two_laws_the_config_lane_holds`).
-2. **The layout separator was itself a domain key.** The layout codec
-   joined bubbles with the semicolon - one of the fifty keys - so a
-   bubble keyed `;` was written as its own separator and misparsed on
-   load: it could never round-trip a session. The separator is the
-   pipe now (a character the domain never spells), and a legacy
-   semicolon-separated layout still loads whole (a layout without a
-   pipe is the legacy spelling). Pinned
-   (`a_semicolon_keyed_bubble_round_trips_a_session_layout`).
-3. **The version fast path could panic.** `main` read
-   `std::env::args()` for the `-V` / `--version` shortcut, which
-   panics on a non-UTF-8 argv; it reads the OS strings now and clap
-   (the real parse) refuses such an argument quietly, as it always
-   did.
-4. **The 50x50 read-cap fixture was not law-abiding.** It keyed every
-   bubble `right` - fifty times the same key - and crossed the retired
-   64 KiB read cap only because of that. With the one-key law held the
-   honest worst case a law-abiding file reaches is about 58 KiB,
-   under the retired cap and well under the 128 KiB cap the lane
-   carries; the fixture rides the fifty-key domain now and its premise
-   says so.
-
-Recorded, not changed (the LTS law: no behavior change without the
-owner's word): the pass-through replay buffer grows with a gesture's
-motion samples until the release closes it - bounded by the gesture's
-own life and the modal's close, freed at the release, but not capped
-in count; a cap would change the replayed gesture, which is the
-owner's call.
+- The CI lanes are product-scaled, not reference-identical: this
+  product has no server fleet or PR-ship lanes; the lane HOUSE
+  (names, pins, the lint quad, the gate set) is the same.
+- The UX verdict is source-level this round (the toolchain-free
+  session; the CI owns execution); the first cafe round's
+  captured-byte comparison stands as the byte-level evidence.
+- The doc-index and changelog entries ride this round's final
+  commit; the CI watch follows to green.

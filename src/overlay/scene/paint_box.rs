@@ -221,7 +221,17 @@ pub(super) fn paint_cell_crystal(
     let y1 = (y + h).clamp(0, height).min(vy1);
     let (wf, hf) = (f64::from(w), f64::from(h));
     let root2 = std::f64::consts::SQRT_2;
+    // night-cafe-2: the cell's fill walks oklab through the pair's
+    // cached ramp; the bevel's one-pixel band mixes in oklab directly.
+    let ramp = oklab::Ramp::new(top, bottom);
     for py in y0..y1 {
+        // The row's fill and its two bevel shades are the row's alone:
+        // mixed ONCE per row (the oklab mixes cost two transforms
+        // each - per pixel they read a register).
+        let row_ly = f64::from(py - y) + 0.5;
+        let row_color = ramp.at(row_ly / hf);
+        let row_lit = oklab::mix(row_color, WHITE, CELL_BEVEL_LIGHT);
+        let row_seat = oklab::mix(row_color, BLACK, CELL_BEVEL_SEAT);
         for px in x0..x1 {
             // The pixel's center in the cell's own frame.
             let lx = f64::from(px - x) + 0.5;
@@ -244,13 +254,12 @@ pub(super) fn paint_cell_crystal(
             // The fill: the gradient at the row's own walk; the
             // bevel's one-pixel inner band (d in (-1.5, -0.5])
             // rides the silhouette's light half and shadow half.
-            let t = ly / hf;
-            let mut color = top.lerp(bottom, t);
+            let mut color = row_color;
             if d > -1.5 && d <= -0.5 {
-                color = if ly * 2.0 <= hf {
-                    color.lerp(WHITE, CELL_BEVEL_LIGHT)
+                color = if row_ly * 2.0 <= hf {
+                    row_lit
                 } else {
-                    color.lerp(BLACK, CELL_BEVEL_SEAT)
+                    row_seat
                 };
             }
             let index = (py * width + px) as usize;
@@ -301,6 +310,7 @@ pub(super) fn paint_word_box_clipped(
     clip: Option<(i32, i32, i32, i32)>,
 ) {
     let (top, bottom) = (style.gradient_start, style.gradient_end);
+    let ramp = oklab::Ramp::new(top, bottom);
     // The word: one glyph-column of gap between letters — N
     // letters span (N*6 - 1) columns. The width is COMPUTED from
     // the word (the set-master's words differ: "set" is 3, "save"
@@ -330,6 +340,9 @@ pub(super) fn paint_word_box_clipped(
         .clamp(0, height)
         .min(clip.map(|c| c.3).unwrap_or(i32::MAX));
     for py in y0..y1 {
+        // The gradient is the row's alone (night-cafe-2): one ramp
+        // read per row, never per pixel.
+        let row_color = ramp.at((f64::from(py - y) + 0.5) / f64::from(h));
         for px in x0..x1 {
             let lx = px - x;
             let ly = py - y;
@@ -355,11 +368,9 @@ pub(super) fn paint_word_box_clipped(
             if r_edge > radius {
                 continue;
             }
-            let t = (f64::from(ly) + 0.5) / f64::from(h);
-            let color = top.lerp(bottom, t);
             let index = (py * width + px) as usize;
             if index < pixels.len() {
-                pixels[index] = premultiplied(color, alpha);
+                pixels[index] = premultiplied(row_color, alpha);
             }
         }
     }

@@ -405,12 +405,12 @@ fn the_window_paints_its_panel_labels_and_cells() {
         // column (the word centers, the left margin stays inkless),
         // so the pixel is the theme pair at the box's vertical
         // middle — the same paint every other row rides.
+        // night-cafe-2: the rows' fill walks oklab (the owner's one
+        // pipeline), so the expectation reads the same ramp the painter does.
+        let ramp = super::oklab::Ramp::new(s.gradient_start, s.gradient_end);
         let theme_at = |row: i32| {
             premultiplied(
-                s.gradient_start.lerp(
-                    s.gradient_end,
-                    (f64::from(row) + 0.5) / f64::from(SHEET_ROW_H),
-                ),
+                ramp.at((f64::from(row) + 0.5) / f64::from(SHEET_ROW_H)),
                 1.0,
             )
         };

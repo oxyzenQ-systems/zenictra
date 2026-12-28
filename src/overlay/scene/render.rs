@@ -393,7 +393,7 @@ pub(super) fn paint_motion_halo(
     let x1 = (center.0 + reach).ceil().min(f64::from(width)) as i32;
     let y0 = (center.1 - reach).floor().max(0.0) as i32;
     let y1 = (center.1 + reach).ceil().min(f64::from(height)) as i32;
-    let ink = style.gradient_start.lerp(WHITE, 0.25);
+    let ink = oklab::mix(style.gradient_start, WHITE, 0.25);
     for py in y0..y1 {
         for px in x0..x1 {
             let dx = f64::from(px) + 0.5 - center.0;
@@ -436,7 +436,7 @@ pub(super) fn paint_motion_pool(
     let reach = (size / 2 + 2).max(1);
     let center_x = bubble.x + size / 2;
     let top = bubble.y + size + depth.round() as i32;
-    let ink = style.gradient_start.lerp(WHITE, 0.25);
+    let ink = oklab::mix(style.gradient_start, WHITE, 0.25);
     for py in top..(top + pool_h).min(height) {
         let row_t = (py - top) as f64 / f64::from(pool_h);
         let row_alpha = alpha * (1.0 - row_t);

@@ -2883,7 +2883,7 @@ session - needs a seat no headless runner has, and the owner's next
 reboot is that proof.
 
 Move 3, the five audits and the hardening pass (the owner's ask:
-audit whether, and why). The record is docs/audit-night-cafe-2.md;
+audit whether, and why). The record is docs/audit-night-cafe-2-lts.md;
 its verdicts, each checked against the tree: (1) the CI fails on
 any Rust warning - `warnings = "deny"` at all three manifests, so
 every build fails, plain builds included, with clippy -D warnings in
@@ -2935,6 +2935,51 @@ staging pin (two offsets carry the same stage-local bytes, a second
 paint is byte-identical, the canvas gate and the exclusions hold on
 the copy path) + the measured lane (`the_window_frame_cost_is_measured`,
 ignored by default).
+
+Move 4, the oklab pipeline as the only color path (the owner's law:
+"all colors through the oklab pipeline only - no other option").
+Until this night the window's backdrop alone walked oklab while
+every bubble gradient, the console's, every pressed brightening, the
+cells' bevels, the ripples and the press pools were channel-space
+blends (`Rgb::lerp`), and the backdrop still carried a SECOND engine
+beside the oklab ramp - the gamma-space ramp, kept whole for a
+one-word flip back - plus its own copy of the oklab transform. All
+of it rides one module now (`src/overlay/scene/oklab.rs`): `mix` is
+the per-bubble lane (a brightening, a bevel, the dim ink, and the
+backdrop's walk toward black - black's oklab triple is exactly zero,
+so the bytes the backdrop painted before are the bytes it paints
+now, its fourteen pins unchanged) and the gradients read a per-pair
+RAMP - the walk sampled once into 256 entries, cached per pair (128
+entries, a solid pair never building) and read once per ROW, never
+per pixel: the first cut read the ramp per pixel and the window
+frame rose from 1.72 to 2.44 ms; the row hoist at the four gradient
+sites (the bubble fill, the console, the word box, the cells)
+returned it to 1.75 ms, the pre-pipeline number, measured in release
+on the audit seat. The gamma engine is retired whole
+(`BackdropColor`, `gamma_ink_at`, the engine-parameterized painter
+door and the stage key's engine field are gone, and the backdrop's
+own transform folded into the pipeline); its return is a failing
+pin. The one channel-space line the lane keeps is named in the
+record: the light's INK token (the live color's deep twin, 0.30 per
+channel - the approved #32194A for the brand purple), a definition
+and not a walk; a fully oklab-derived ink at the same 0.30 reads
+#1A082C for the brand purple, half the light the owner approved, so
+the token stayed and the flip is the owner's one line. Instruments:
+the arithmetic pin (the ramp IS the mix, the ends exact) + the tenth
+seat's source pins (no channel-space blend in any of the thirty-four
+scene sources, the one transform in the one module, the ramp cache's
+contract - a pair reads one build, a solid reads its color at every
+weight) + the backdrop's retirement pin. The gate caught the author
+on the way out: the staging pins of move 2 had pushed
+`test/overlay/backdrop_tests.rs` to 624 lines, over the estate's
+hard 600 cap, and the gate-keepers and CI lanes were red at the last
+two pushed heads; the retired gamma pins bring the file to 593 and
+the gate reads zero over. Also mended: this night's record had been
+written over the earlier "night-cafe audit, round two" (2026-12-27)
+at the same path - that record is restored byte-for-byte and this
+night's record lives at docs/audit-night-cafe-2-lts.md. The
+changelog, the innovation ledger, RULES, CREDIBILITY and the docs
+index sync in the same commit.
 
 ### night-cafe-1 (2026-12-28) — prepare close LTS: the example refreshed, the dynamic cursor
 

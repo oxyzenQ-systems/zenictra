@@ -103,6 +103,7 @@ mod entry;
 mod entry_actions;
 mod kbd_actions;
 mod kbd_block;
+mod oklab;
 mod paint_box;
 mod paint_window;
 mod painters;
@@ -231,10 +232,11 @@ const BLINK_YELLOW: Rgb = Rgb {
     b: 0x2A,
 };
 
-/// The dim law's ink: the LETTER ink walked halfway to black — a
-/// dead button's word reads at half light, its box stays solid.
+/// The dim law's ink: the LETTER ink walked halfway to black in
+/// oklab (night-cafe-2, the one pipeline) — a dead button's word
+/// reads at half light, its box stays solid.
 fn dim_ink() -> Rgb {
-    LETTER_INK.lerp(BLACK, 0.5)
+    oklab::mix(LETTER_INK, BLACK, 0.5)
 }
 
 // ── the theme-unified footer verbs (night-cybergym-11) ────────────
@@ -551,6 +553,13 @@ mod tests_8;
 #[cfg(test)]
 #[path = "../../test/overlay/scene_tests_9.rs"]
 mod tests_9;
+
+// night-cafe-2: the oklab law's own seat - the law proven at the
+// source (no channel-space blend in the paint lane, the one
+// transform in the one module) and the ramp cache's contract.
+#[cfg(test)]
+#[path = "../../test/overlay/scene_tests_10.rs"]
+mod tests_10;
 
 // The paint lane's pins ride five parts (night-cybercryo-9, the
 // 600-LOC split): one estate, five seats, every test byte-identical,

@@ -425,7 +425,10 @@ fn the_letter_paints_its_ink() {
     let s = style();
     let ink = |row: i32| {
         let t = (f64::from(row) + 0.5) / 48.0;
-        let fill = premultiplied(s.gradient_start.lerp(s.gradient_end, t), 0.8);
+        let fill = premultiplied(
+            super::oklab::Ramp::new(s.gradient_start, s.gradient_end).at(t),
+            0.8,
+        );
         blend_over(fill, premultiplied(LETTER_INK, 0.8))
     };
     let found = (0..48).any(|y| (0..48).any(|x| pixels[(y * w + x) as usize] == ink(y)));

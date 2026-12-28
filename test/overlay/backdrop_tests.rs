@@ -120,41 +120,6 @@ fn the_nebula_renders_the_vault_and_the_breath() {
         1.0,
     );
     let read = |x: i32, y: i32| px[(y * w + x) as usize];
-    // The unpicked engine stays proven through the same pin —
-    // STRONG-light-equal and BLACK-equal, never byte-equal: the two
-    // engines' whole point is different BRIGHTNESS ladders (oklab's
-    // perceptual fade vs the gamma ramp), and at the glow's faint
-    // boundary the two ladders straddle the 8-bit floor differently
-    // (oklab's darker fade rounds a weight the gamma ramp still
-    // shows). The contract that holds: where one engine reads
-    // VISIBLE light (say blue >= 8, comfortably past quantization
-    // ties) both read some light, and where one reads pure black
-    // deep past the radius both read black — the silhouette's
-    // shape, not its sub-visible skirt.
-    let mut gx = vec![0xFF_00_00_00; (w * h) as usize];
-    paint_window_backdrop_with(
-        &mut gx,
-        w,
-        h,
-        panel,
-        &[],
-        WindowBackdrop::NebulaVignette,
-        BackdropColor::GammaRamp,
-        BACKDROP_INK,
-        1.0,
-    );
-    let blue_of = |p: u32| (p >> 8) & 0xFF;
-    for index in 0..px.len() {
-        let (o, g) = (blue_of(px[index]), blue_of(gx[index]));
-        assert!(
-            !(o >= 8 && g == 0),
-            "a pixel visibly lit in oklab is never black in gamma at {index}"
-        );
-        assert!(
-            !(g >= 8 && o == 0),
-            "a pixel visibly lit in gamma is never black in oklab at {index}"
-        );
-    }
     let mid_x = panel.0 + panel.2 / 2;
     // The breath's seat: the glow centers on the BODY, not the panel.
     let center_y = panel.1 + 200;
@@ -310,41 +275,50 @@ fn the_lut_is_the_ramp() {
     for step in 0..=255usize {
         let w = step as f64 / 255.0;
         assert_eq!(
-            ink_at(
-                w,
-                BackdropColor::OklabPerceptual,
-                BACKDROP_INK,
-                backdrop_lut()
-            ),
+            ink_at(w, backdrop_lut()),
             oklab_ink_at(w),
             "the engine's door answers the pure function at w {w}"
         );
     }
 }
 
-/// The gamma engine stays honest: its own ramp is the original
-/// law (ink * weight), kept for the flip-back and the comparison.
+/// night-cafe-2, the owner's word ("all colors through the oklab
+/// pipeline only - no other option"): the gamma engine is RETIRED,
+/// and the retirement is a law the source holds - no second engine,
+/// no gamma sample, and the walk the backdrop paints is the one
+/// pipeline's own (the ink toward black IS `oklab::mix`, so a pinned
+/// LUT entry and the pipeline agree at every weight).
 #[test]
-fn the_gamma_ramp_keeps_the_original_law() {
-    assert_eq!(
-        gamma_ink_at(1.0),
-        Rgb {
-            r: 0x32,
-            g: 0x19,
-            b: 0x4A
-        },
-        "the gamma ramp's one is the ink"
+fn the_oklab_pipeline_is_the_backdrop_s_only_engine() {
+    let source = include_str!("../../src/overlay/scene/window_backdrop.rs");
+    for retired in [
+        "GammaRamp",
+        "gamma_ink_at",
+        "BackdropColor",
+        "paint_window_backdrop_with",
+    ] {
+        assert!(
+            !source.contains(retired),
+            "{retired} returned to the backdrop - one engine, no other option"
+        );
+    }
+    assert!(
+        source.contains("oklab::mix(BLACK, ink, w)"),
+        "the backdrop's walk reads the estate's pipeline"
     );
-    assert_eq!(gamma_ink_at(0.0), Rgb { r: 0, g: 0, b: 0 });
-    assert_eq!(
-        gamma_ink_at(0.5),
-        Rgb {
-            r: 0x32 / 2,
-            g: 0x19 / 2,
-            b: 0x4A / 2
-        },
-        "the gamma ramp is the linear ink scale (the original law)"
+    let pipeline = include_str!("../../src/overlay/scene/oklab.rs");
+    assert!(
+        pipeline.contains("0.412_221_470_8"),
+        "the one transform lives in the one module"
     );
+    for step in 0..=255usize {
+        let w = step as f64 / 255.0;
+        assert_eq!(
+            oklab_ink_at(w),
+            super::super::oklab::mix(BLACK, BACKDROP_INK, w),
+            "the ramp sample is the pipeline's mix at w {w}"
+        );
+    }
 }
 
 /// night-caffeine-4, the owner's report ("the titles sit in

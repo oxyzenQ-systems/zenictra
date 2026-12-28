@@ -241,19 +241,23 @@ pub(super) fn paint_bubble(
     // end at the bottom), brightened under the key's press, with the
     // ring chosen by the scene's mode.
     let (mut top, mut bottom) = (style.gradient_start, style.gradient_end);
+    // night-cafe-2: every mix here walks oklab (the owner's one
+    // pipeline) - the brightening and the ring once per bubble, the
+    // gradient per pixel through the pair's cached ramp.
     if is_pressed {
-        top = top.lerp(WHITE, 0.25 + motion.brighten);
-        bottom = bottom.lerp(WHITE, 0.25 + motion.brighten);
+        top = oklab::mix(top, WHITE, 0.25 + motion.brighten);
+        bottom = oklab::mix(bottom, WHITE, 0.25 + motion.brighten);
     }
     let ring = if is_grabbed {
         WHITE
     } else if selected == Some(bubble.key) {
         SELECTION_GREEN
     } else if style.edit_mode {
-        top.lerp(WHITE, 0.45)
+        oklab::mix(top, WHITE, 0.45)
     } else {
-        top.lerp(BLACK, 0.35)
+        oklab::mix(top, BLACK, 0.35)
     };
+    let ramp = oklab::Ramp::new(top, bottom);
     let ring_grab_extra = if is_grabbed { 1.0 } else { 0.0 };
 
     // The glyph scale: the shape's own inscribed cell — every
@@ -302,6 +306,11 @@ pub(super) fn paint_bubble(
     let y1 = (bubble.y + sink + warp_dy + size).clamp(0, height);
 
     for py in y0..y1 {
+        // The gradient is the row's alone (night-cafe-2): read once per
+        // row, never per pixel - the ramp lookup sits behind a shared
+        // buffer the optimizer cannot hoist on its own.
+        let row_color =
+            ramp.at((f64::from(py - bubble.y - sink - warp_dy) + 0.5) / f64::from(size));
         for px in x0..x1 {
             // The pixel's position in the bubble's own frame.
             let lx = px - bubble.x - warp_dx;
@@ -333,8 +342,7 @@ pub(super) fn paint_bubble(
                 }
             } else if d <= -(ring_w + ring_grab_extra) {
                 // The gradient: t walks 0.0 (top) .. 1.0 (bottom).
-                let t = (f64::from(ly) + 0.5) / f64::from(size);
-                Some(top.lerp(bottom, t))
+                Some(row_color)
             } else {
                 None
             };

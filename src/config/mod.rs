@@ -185,9 +185,12 @@ impl Rgb {
         format!("#{:02x}{:02x}{:02x}", self.r, self.g, self.b)
     }
 
-    /// A linear blend toward `other` by `t` in 0.0..=1.0 — the
-    /// gradient walk and the pressed-state brightening both ride
-    /// this. Integer-safe: rounding, no channel wrap.
+    /// A channel-space blend toward `other` by `t` in 0.0..=1.0 —
+    /// the CONFIG lane's arithmetic (a parsed color's own math), no
+    /// longer a paint law: since night-cafe-2 every rendered color
+    /// walks oklab (`scene::oklab`), and this stays as the contrast
+    /// the pins measure the pipeline against. Integer-safe: rounding,
+    /// no channel wrap.
     pub fn lerp(self, other: Self, t: f64) -> Self {
         let t = t.clamp(0.0, 1.0);
         let mix = |a: u8, b: u8| -> u8 {

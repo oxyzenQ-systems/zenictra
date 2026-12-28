@@ -3,7 +3,7 @@
 
 //! The staged backdrop (night-cafe-2, the owner's "lightspeed" drag):
 //! the window's light depends on the stage's size, the variant, the
-//! engine, the ink and the alpha alone - never on the frame - so it
+//! ink and the alpha alone - never on the frame - so it
 //! is rendered ONCE per that key and every frame copies the lit spans
 //! out of the cache. A child of the painter: the cache and the copy
 //! read the painter's private weight laws.
@@ -40,7 +40,7 @@ pub(super) fn copy_lit_span(
 
 /// The staged light: the whole stage rendered once, stage-local.
 pub(super) struct StageCache {
-    key: (i32, i32, WindowBackdrop, BackdropColor, Rgb, u64),
+    key: (i32, i32, WindowBackdrop, Rgb, u64),
     pub(super) cells: Vec<u32>,
 }
 
@@ -51,12 +51,11 @@ thread_local! {
 
 /// The stage cache for this key: the one staged light the thread
 /// holds (a window shows one stage at a time), rebuilt when the size,
-/// the variant, the engine, the ink or the alpha moves.
+/// the variant, the ink or the alpha moves.
 pub(super) fn backdrop_stage(
     sw: i32,
     sh: i32,
     variant: WindowBackdrop,
-    engine: BackdropColor,
     ink: Rgb,
     alpha: f64,
     lut: &[Rgb; BACKDROP_LUT_LEN],
@@ -64,7 +63,7 @@ pub(super) fn backdrop_stage(
     STAGED_BACKDROP.with(|slot| {
         let mut slot = slot.borrow_mut();
         if let Some(held) = slot.as_ref()
-            && held.key == (sw, sh, variant, engine, ink, alpha.to_bits())
+            && held.key == (sw, sh, variant, ink, alpha.to_bits())
         {
             return std::rc::Rc::clone(held);
         }
@@ -90,14 +89,12 @@ pub(super) fn backdrop_stage(
                 ly,
                 variant,
                 glow_radius,
-                engine,
-                ink,
                 lut,
                 alpha,
             );
         }
         let built = std::rc::Rc::new(StageCache {
-            key: (sw, sh, variant, engine, ink, alpha.to_bits()),
+            key: (sw, sh, variant, ink, alpha.to_bits()),
             cells,
         });
         *slot = Some(std::rc::Rc::clone(&built));

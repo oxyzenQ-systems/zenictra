@@ -449,7 +449,10 @@ fn the_cells_wear_the_crystal_cut() {
     let (cx, cy, cw, _ch) = close.rect;
     let (top, bottom) = (s.gradient_start, s.gradient_end);
     let scrim = premultiplied(BLACK, 1.0);
-    let plate = |row: i32| premultiplied(top.lerp(bottom, (f64::from(row) + 0.5) / 26.0), 1.0);
+    // night-cafe-2: the plate's fill walks oklab (the owner's one
+    // pipeline), so the expectation reads the same ramp the painter does.
+    let ramp = super::oklab::Ramp::new(top, bottom);
+    let plate = |row: i32| premultiplied(ramp.at((f64::from(row) + 0.5) / 26.0), 1.0);
     // The plate's middle: the plain gradient, unbeveled (the cell's
     // center sits deep inside every edge's band).
     let mid_x = cx + cw / 2;
@@ -462,19 +465,19 @@ fn the_cells_wear_the_crystal_cut() {
     // row seats toward black — one pixel each, the same arithmetic.
     assert_eq!(
         pixels[(cy * w + mid_x) as usize],
-        premultiplied(top.lerp(bottom, 0.5 / 26.0).lerp(WHITE, 0.58), 1.0),
+        premultiplied(super::oklab::mix(ramp.at(0.5 / 26.0), WHITE, 0.58), 1.0),
         "the top edge catches the light"
     );
     assert_eq!(
         pixels[((cy + 25) * w + mid_x) as usize],
-        premultiplied(top.lerp(bottom, 25.5 / 26.0).lerp(BLACK, 0.45), 1.0),
+        premultiplied(super::oklab::mix(ramp.at(25.5 / 26.0), BLACK, 0.45), 1.0),
         "the bottom edge sits in shadow"
     );
     // The left edge's lower half seats too (the straight side keeps
     // the bevel, not just the corners).
     assert_eq!(
         pixels[((cy + 13) * w + cx) as usize],
-        premultiplied(top.lerp(bottom, 13.5 / 26.0).lerp(BLACK, 0.45), 1.0),
+        premultiplied(super::oklab::mix(ramp.at(13.5 / 26.0), BLACK, 0.45), 1.0),
         "the left edge's lower half seats"
     );
     // The corner CUT: the pixel deep inside the chamfer's triangle
@@ -487,7 +490,7 @@ fn the_cells_wear_the_crystal_cut() {
         scrim,
         "the chamfer's triangle is bare (the pill once filled it)"
     );
-    let cut_color = top.lerp(bottom, 4.5 / 26.0);
+    let cut_color = ramp.at(4.5 / 26.0);
     assert_eq!(
         pixels[((cy + 4) * w + cx + 5) as usize],
         blend_over(scrim, premultiplied(cut_color, 0.5)),

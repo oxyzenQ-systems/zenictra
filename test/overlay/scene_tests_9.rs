@@ -484,3 +484,82 @@ fn the_window_frame_cost_is_measured() {
         "BENCH window_open={frame:?} window_closed={bare:?} backdrop_alone={backdrop:?} rim_alone={rim:?} full_diff={diff:?} panel={panel:?}"
     );
 }
+
+#[test]
+fn the_oklab_pipeline_is_the_only_mix_the_paint_knows() {
+    // night-cafe-2, the owner's law: every color zenictra renders
+    // walks oklab - a custom #rrggbb arrives as sRGB and is RENDERED
+    // through oklab. The mix keeps the hue through the walk where the
+    // retired gamma blend drained it toward grey; the ramp's ends are
+    // the pair itself; the same pair answers the same cached ramp.
+    let (top, bottom) = (
+        Rgb {
+            r: 0xa8,
+            g: 0x55,
+            b: 0xf7,
+        },
+        Rgb {
+            r: 0x28,
+            g: 0x18,
+            b: 0x38,
+        },
+    );
+    let gamma_mid = top.lerp(bottom, 0.5);
+    let oklab_mid = super::oklab::mix(top, bottom, 0.5);
+    assert_ne!(
+        gamma_mid, oklab_mid,
+        "the two engines are not the same paint"
+    );
+    // The tell: the purple's green channel sits low in both ends
+    // (0x55 and 0x18); oklab holds the chroma through the middle, the
+    // gamma midpoint sinks the green toward the ends' mean.
+    assert!(
+        oklab_mid.g < gamma_mid.g,
+        "oklab keeps the purple's low green through the walk: oklab {} vs gamma {}",
+        oklab_mid.g,
+        gamma_mid.g
+    );
+    assert_eq!(
+        super::oklab::mix(top, bottom, 0.0),
+        top,
+        "the mix's start is exact"
+    );
+    assert_eq!(
+        super::oklab::mix(top, bottom, 1.0),
+        bottom,
+        "the mix's end is exact"
+    );
+    let ramp = super::oklab::Ramp::new(top, bottom);
+    assert_eq!(ramp.at(0.0), top, "the ramp's first entry is the top");
+    assert_eq!(ramp.at(1.0), bottom, "the ramp's last entry is the bottom");
+    assert_eq!(
+        ramp.at(0.5),
+        // The ramp samples the walk at 256 weights: its middle reads
+        // the 128th sample (0.5 rounds to it), one 255th past the mix.
+        super::oklab::mix(top, bottom, 128.0 / 255.0),
+        "the ramp's middle is the walk's middle sample"
+    );
+    let again = super::oklab::Ramp::new(top, bottom);
+    assert_eq!(
+        again.at(0.37),
+        ramp.at(0.37),
+        "a pair answers the same ramp every time"
+    );
+    // White and black are fixed points of the pipeline: mixing a
+    // color with itself is the color, whatever the weight.
+    for color in [
+        Rgb {
+            r: 255,
+            g: 255,
+            b: 255,
+        },
+        Rgb { r: 0, g: 0, b: 0 },
+        top,
+    ] {
+        assert_eq!(
+            super::oklab::mix(color, color, 0.73),
+            color,
+            "a color mixed with itself holds"
+        );
+    }
+}
