@@ -416,8 +416,8 @@ def battery(led: Ledger, binary: str, seat_env: list, injector) -> None:
         # import at the battery's own seat — the analysis module
         # stays importable without a kernel anywhere in sight)
         _btf_id_for_input_event,
-        _map_roles_from_dump,
         _open_pin_insns,
+        elf_body_and_roles,
     )
     from sm_tap import _FENTRY_PREFIX, _PROG_PIN, _resolve_bpftool  # noqa: E402
 
@@ -483,21 +483,34 @@ def battery(led: Ledger, binary: str, seat_env: list, injector) -> None:
         btf_id, why = _btf_id_for_input_event()
         if btf_id < 0:
             breaches.append(f"input_event's BTF id never resolved: {why}")
-        roles, why = _map_roles_from_dump(words, dump)
-        if not roles:
-            breaches.append(f"the map roles never resolved: {why}")
+        # The DRILL's body: the ORIGINAL (pre-verification) tap,
+        # straight from the tracked ELF the loader itself embeds —
+        # the xlated image is JIT-source, not re-load-source (the
+        # live run taught the law in the verifier's own words: the
+        # verifier's map_value folding is 'pointer arithmetic on
+        # map_ptr prohibited' as a fresh program), so the dynamic
+        # witness rides the source body, loaded exactly the way the
+        # estate's own loader loads it every attach.
+        orig_words, orig_roles, why = elf_body_and_roles()
+        if not orig_words:
+            breaches.append(f"the drill's original body never resolved: {why}")
         if breaches:
             led.fail_row(
                 "the minimality instrument resolves",
                 "; ".join(breaches),
             )
             return
+        role_counts: dict[str, int] = {}
+        for _slot, role in orig_roles.items():
+            role_counts[role] = role_counts.get(role, 0) + 1
         led.pass_row(
             "the minimality instrument resolves",
-            f"{len(insns)} instructions ({len(words)} slots incl. the "
-            f"ldimm64 halves), tag {tag} == bpftool's, the dump's "
-            f"{dump_count} lines in agreement, input_event's BTF id "
-            f"{btf_id}, three map roles resolved by shape",
+            f"the xlated truth: {len(insns)} instructions ({len(words)} "
+            f"slots), tag {tag} == bpftool's, the dump's {dump_count} "
+            f"lines in agreement; the original body: "
+            f"{len(orig_words)} instructions from the tracked ELF, "
+            f"{len(orig_roles)} map relocations by name "
+            f"({role_counts}); input_event's BTF id {btf_id}",
         )
 
         # ── The static law: the dataflow certificate ────────────
@@ -550,12 +563,39 @@ def battery(led: Ledger, binary: str, seat_env: list, injector) -> None:
                 "scope)",
             )
 
+        # The source-level certificate: the ORIGINAL body (the
+        # drill's own subject) carries its own static law — the
+        # claim the estate can act on (a dead instruction here is
+        # a Rust/aya codegen finding, fixable at the source).
+        orig_insns, orig_dead, orig_shape, err = dce_dead_slots(orig_words)
+        if err:
+            led.fail_row(
+                "the tap's original body is dataflow-minimal", err,
+            )
+            return
+        if orig_dead:
+            led.fail_row(
+                "the tap's original body is dataflow-minimal",
+                f"{len(orig_dead)} provably-dead instruction(s) at slots "
+                f"{orig_dead} — the SOURCE body carries weight it does "
+                f"not pay for ({orig_shape['instructions']} "
+                "instructions): a codegen finding, fixable at the source",
+            )
+        else:
+            led.pass_row(
+                "the tap's original body is dataflow-minimal",
+                f"zero provably-dead instructions "
+                f"({orig_shape['instructions']} instructions, "
+                f"{orig_shape['slots']} slots) — the source-level "
+                "certificate, the drill's own subject",
+            )
+
         # ── The dynamic drill: the per-instruction witness ──────
         # The instrument names its own failure site (the first
         # live runs taught the lesson: a swallowed traceback is a
         # second CI cycle's price) — the full stack rides the row.
         try:
-            _drill(led, words, dead, btf_id, roles)
+            _drill(led, orig_words, orig_dead, btf_id, orig_roles)
         except Exception:  # noqa: BLE001 - the row names it all
             led.fail_row(
                 "the drill's own lane resolves",

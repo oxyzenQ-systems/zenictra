@@ -130,18 +130,23 @@ property, in two halves:
    the absence of PROVABLY-dead instructions, never the absence
    of all redundancy.
 2. **The dynamic drill (the witness, per instruction).** Every
-   slot of the body — both halves of every ldimm64 pair — is
-   mutated to the canonical eBPF NOP (mov64 r0, r0) and
-   reloaded through the kernel's own BPF_PROG_LOAD, the
-   pseudo-ldimm64 map references patched to the drill's own
-   fresh maps by shape-resolved role (the verifier's own
-   resolve_pseudo_ldimm64 rewrote the imm to the kernel's map
-   pointer, so a re-load must carry its own fds). A body the
-   verifier refuses is witnessed by the verifier (its own words
-   in the provenance lane); a body that loads is attached
-   BESIDE the estate's own tap (the plane stands, the tap's gate
-   off — the estate's ring and ledger untouched) and run
-   through the whole probe battery: the kind law (an MSC event
+   word of the ORIGINAL body — the tracked prebuilt ELF the
+   loader itself embeds, its map relocations naming the three
+   maps by symbol, loaded exactly the way the estate loads it
+   every attach — is mutated to the canonical eBPF NOP (mov64
+   r0, r0) and reloaded through the kernel's own BPF_PROG_LOAD,
+   the relocated map ldimm64s patched to the drill's own fresh
+   fds in the verifier's own pseudo-fd form. (The xlated image —
+   the static law's subject — is JIT-source, not re-load-source:
+   the live run published the verifier's own words, "pointer
+   arithmetic on map_ptr prohibited", the verifier's map_value
+   folding refusing its own rewrites as a fresh program — so the
+   drill rides the source body, the claim the estate can act
+   on.) A body the verifier refuses is witnessed by the verifier
+   (its own words in the provenance lane); a body that loads is
+   attached BESIDE the estate's own tap (the plane stands, the
+   tap's gate off — the estate's ring and ledger untouched) and
+   run through the whole probe battery: the kind law (an MSC event
    carrying KEY_Q's own keycode), the value law (autorepeat),
    the gate law, the domain law (F1), the echo law (the armed
    arrow), the record's exact shape, the timestamp's monotonic

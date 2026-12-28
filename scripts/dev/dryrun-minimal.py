@@ -252,49 +252,48 @@ def main() -> int:
         err,
     )
 
-    # ── The fd patcher (the fourth live-run scar, pinned) ──────
+    # ── The fd patcher (the fifth live-run scar, pinned) ──────
     body = [
-        enc(0x18, 6, 1, 0, 0xAAAA),   # slot 0..1: the ring map
+        enc(0x18, 1, 0, 0, 0),        # word 0: the control map (src 0)
+        0,                             # word 1: the pair's second half
+        enc(0x18, 6, 0, 0, 0),        # word 2: the events map
         0,
-        enc(0x18, 7, 1, 0, 0xBBBB),   # slot 2..3: the control map
+        enc(0x18, 7, 0, 0, 0),        # word 4: the dropped map
         0,
-        enc(0x18, 8, 1, 0, 0xCCCC),   # slot 4..5: the dropped map
-        0,
-        EXIT,                          # slot 6
+        EXIT,                          # word 6
     ]
-    roles = {0: "events", 2: "control", 4: "dropped"}
+    roles = {0: "control", 2: "events", 4: "dropped"}
     maps = {"events": 31, "control": 32, "dropped": 33}
     patched, why = sm_mutate._patch_maps(body, roles, maps)
     # The round-trip anchor (the fifth scar's own lesson): the
-    # patched word must DECODE to the original code, dst, src, and
-    # off, with the imm replaced by the fd — the decoder is
-    # independent of the patcher's mask, so a wrong mask cannot
-    # pass this control (the first control was hand-computed from
-    # the same wrong model as the bug it pinned).
-    def decodes_same_with(word, original, imm):
-        got = sm_minimal.decode_insn(word)
-        want = sm_minimal.decode_insn(original)
-        return got[:4] == want[:4] and got[4] == imm
+    # patched word must DECODE to the original code, dst, and off,
+    # with src_reg the pseudo-fd form (1) and the imm the fd — the
+    # decoder is independent of the patcher's mask, so a wrong
+    # mask cannot pass this control (the first control was
+    # hand-computed from the same wrong model as the bug it
+    # pinned).
+    def decodes(word):
+        return sm_minimal.decode_insn(word)
 
     ok_patch = (
         not why
         and patched is not None
-        and decodes_same_with(patched[0], body[0], 31)
-        and decodes_same_with(patched[2], body[2], 32)
-        and decodes_same_with(patched[4], body[4], 33)
+        and decodes(patched[0]) == (0x18, 1, 1, 0, 32)
+        and decodes(patched[2]) == (0x18, 6, 1, 0, 31)
+        and decodes(patched[4]) == (0x18, 7, 1, 0, 33)
         and patched[1] == 0 and patched[3] == 0 and patched[5] == 0
         and patched[6] == EXIT
     )
     check(
-        "the fd patcher keeps the opcode and swaps the imm (the "
-        "decoder's own round-trip)",
+        "the fd patcher sets the pseudo-fd form and swaps the imm "
+        "(the decoder's own round-trip)",
         ok_patch,
-        f"why={why!r} decoded0={sm_minimal.decode_insn(patched[0]) if patched else None}",
+        f"why={why!r} decoded0={decodes(patched[0]) if patched else None}",
     )
-    _p, why = sm_mutate._patch_maps(body, {0: "events"}, maps)
+    _p, why = sm_mutate._patch_maps(body, {3: "control"}, maps)
     check(
-        "an un-roled pseudo load refuses judgment",
-        bool(why) and "no role" in why,
+        "a relocation on a non-ldimm64 refuses judgment",
+        bool(why) and "not an ldimm64" in why,
         why,
     )
     _p, why = sm_mutate._patch_maps(body, roles, {"events": 31})
@@ -302,6 +301,23 @@ def main() -> int:
         "a missing drill map refuses judgment",
         bool(why) and "no drill map" in why,
         why,
+    )
+
+    # ── The ELF lane (the tracked prebuilt, the dry-run's own
+    # fixture: the real artifact, parsed every push) ───────────
+    elf_words, elf_roles, why = sm_mutate.elf_body_and_roles()
+    ok_elf = (
+        not why
+        and len(elf_words) > 0
+        and all((elf_words[i] & 0xFF) == 0x18 for i in elf_roles)
+        and sorted(elf_roles.values()) == [
+            "control", "control", "dropped", "events",
+        ]
+    )
+    check(
+        "the tracked ELF's original body parses with its map roles",
+        ok_elf,
+        f"words={len(elf_words)} roles={elf_roles} why={why!r}",
     )
 
     # ── The probe verdict judge ────────────────────────────────

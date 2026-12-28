@@ -37,9 +37,8 @@ import time
 sys.dont_write_bytecode = True
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_PROOF_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(_HERE)), "scripts", "proof",
-)
+_REPO_ROOT = os.path.dirname(os.path.dirname(_HERE))
+_PROOF_DIR = os.path.join(_REPO_ROOT, "scripts", "proof")
 for _p in (_HERE, _PROOF_DIR):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -63,7 +62,6 @@ from pr_inject import (  # noqa: E402
 # table's own entry for the dry-run's import control).
 UI_SET_ABSBIT = _IOC(_IOC_WRITE, 103, 4)
 from sm_env import run  # noqa: E402
-from sm_minimal import parse_insns  # noqa: E402
 from sm_tap import (  # noqa: E402
     _BPF_NR,
     _LIBC,
@@ -81,7 +79,6 @@ from sm_tap import (  # noqa: E402
 _BPF_MAP_LOOKUP_ELEM = 1
 _BPF_MAP_UPDATE_ELEM = 2
 _BPF_MAP_CREATE = 0
-_BPF_MAP_GET_FD_BY_ID = 14
 _BPF_OBJ_GET_INFO_BY_FD = 15
 _BPF_PROG_LOAD = 5
 _BPF_LINK_CREATE = 28
@@ -375,82 +372,6 @@ def _open_pin_insns() -> tuple[list[int], str, str]:
             pass
 
 
-def _map_shape(map_fd: int) -> tuple[tuple[int, int, int, int] | None, str]:
-    """(type, key_size, value_size, max_entries) of one map fd,
-    or (None, the named reason)."""
-    info = _MapInfoPrefix()
-    attr = _AttrInfo(
-        bpf_fd=map_fd, info_len=ctypes.sizeof(info),
-        info=ctypes.cast(ctypes.byref(info), ctypes.c_void_p).value or 0,
-    )
-    rc, err = _bpf(_BPF_OBJ_GET_INFO_BY_FD, attr)
-    if rc != 0:
-        return None, os.strerror(err)
-    return (info.type, info.key_size, info.value_size, info.max_entries), ""
-
-
-def _role_for_shape(shape: tuple[int, int, int, int]) -> str | None:
-    """The map's role from the kernel's own shape — the single
-    source, no names, no order: the ringbuf is the events ring;
-    the array of u32 x 3 is the control plane; the array of u64 x
-    1 is the dropped ledger. None when the shape matches nothing
-    the tap's body references."""
-    mtype, _key, value, entries = shape
-    if mtype == _BPF_MAP_TYPE_RINGBUF:
-        return _ROLE_EVENTS
-    if mtype == _BPF_MAP_TYPE_ARRAY and value == 4 and entries == 3:
-        return _ROLE_CONTROL
-    if mtype == _BPF_MAP_TYPE_ARRAY and value == 8 and entries == 1:
-        return _ROLE_DROPPED
-    return None
-
-
-def _map_roles_from_dump(words: list[int], dump: str) -> tuple[dict, str]:
-    """The ldimm64 slot -> role table, from the dump text's own
-    map[id:N] annotations (slot-ordered, cross-checked against the
-    binary's pseudo-load count) and the kernel's own map shapes.
-    The binary's imm field carries the kernel's map POINTER (the
-    verifier's own rewrite — resolve_pseudo_ldimm64 replaces the
-    fd with the pointer), so the TEXT annotation is the fd-free
-    association the shapes key on."""
-    insns, err = parse_insns(words)
-    if err:
-        return {}, err
-    pseudo = [i for i in insns if i.wide and i.src == 1]
-    ids = [int(m.group(1)) for m in _RE_MAP_ID.finditer(dump)]
-    if len(pseudo) != len(ids):
-        return {}, (
-            f"the binary carries {len(pseudo)} pseudo map loads but the "
-            f"dump annotates {len(ids)} — the association refuses to "
-            "be guessed"
-        )
-    roles: dict[int, str] = {}
-    for insn, map_id in zip(pseudo, ids):
-        fd_attr = _AttrMapById(id=map_id, open_flags=0)
-        rc, err = _bpf(_BPF_MAP_GET_FD_BY_ID, fd_attr)
-        if rc < 0:
-            return {}, (
-                f"map id {map_id} never opened: {os.strerror(err)} ({err})"
-            )
-        try:
-            shape, why = _map_shape(rc)
-            if shape is None:
-                return {}, f"map id {map_id} never answered its shape: {why}"
-            role = _role_for_shape(shape)
-            if role is None:
-                return {}, (
-                    f"map id {map_id} carries the shape {shape} — a role "
-                    "the tap's body does not reference"
-                )
-            roles[insn.slot] = role
-        finally:
-            try:
-                os.close(rc)
-            except OSError:
-                pass
-    return roles, ""
-
-
 def _create_drill_maps() -> tuple[dict, str]:
     """The drill's own three maps, fresh: control (gate ON, echo
     off), the small ring, the dropped ledger. Returns
@@ -509,51 +430,36 @@ def _create_drill_maps() -> tuple[dict, str]:
 def _patch_maps(
     words: list[int], roles: dict, maps: dict,
 ) -> tuple[list[int], str]:
-    """The body with every pseudo map ldimm64's imm rewritten to
-    the drill's own fd for that role (the verifier's own
-    resolve_pseudo_ldimm64 will read OUR fds at load time — the
-    xlated image's imm carries the kernel's map pointer, useless
-    and un-usable across loads). The two tables, named: `roles`
-    maps the ldimm64's SLOT to its role name, `maps` the role
-    name to the drill's own fd — the fourth live-run scar was a
-    KeyError between them, caught by the traceback row and pinned
-    at home ever since (the dry-run's patch control)."""
-    insns, err = parse_insns(words)
-    if err:
-        return [], err
+    """The ORIGINAL body with every relocated map ldimm64 rewritten
+    to the drill's own fd in the verifier's own pseudo-fd form: the
+    relocation table (not the encoding) names the maps — LLVM emits
+    the map loads with src_reg 0 and a relocation against the map's
+    symbol, and the loader sets BPF_PSEUDO_MAP_FD at load time. The
+    patch does the same: the code, dst, and offset ride untouched,
+    src_reg becomes 1, and the imm becomes the fd (the fifth scar's
+    law, kept: the opcode rides low, the imm rides high — the
+    control round-trips the decoder, an anchor independent of the
+    mask). `roles` maps the ldimm64's WORD INDEX to its role name,
+    `maps` the role name to the drill's own fd."""
     out = list(words)
-    idx = 0
-    for insn in insns:
-        if insn.wide:
-            if insn.src == 1:
-                role = roles.get(insn.slot)
-                if role is None:
-                    return [], (
-                        f"the pseudo map load at slot {insn.slot} carries "
-                        "no role — the drill refuses to guess"
-                    )
-                fd = maps.get(role)
-                if fd is None:
-                    return [], (
-                        f"no drill map for the role {role} — the maps "
-                        "never carried it"
-                    )
-                # The encoding law, spelled: the opcode, regs, and
-                # offset ride bits 0..31; the IMMEDIATE rides bits
-                # 32..63 — the patch keeps the instruction's own
-                # low half and replaces the imm with the fd (the
-                # fifth scar was this mask inverted, the opcode
-                # overwritten by the fd number, every map load
-                # destroyed — and the dry-run control pinned the
-                # bug because it was written from the same wrong
-                # model; the control now round-trips the DECODER,
-                # an anchor independent of the patcher's mask).
-                out[idx] = (insn.word & 0xFFFFFFFF) | (
-                    (fd & 0xFFFFFFFF) << 32
-                )
-            idx += 2
-        else:
-            idx += 1
+    for idx, role_name in roles.items():
+        if not 0 <= idx < len(words):
+            return [], f"the relocation's word {idx} rides outside the body"
+        word = words[idx]
+        if (word & 0xFF) != 0x18:
+            return [], (
+                f"the relocated word {idx} is not an ldimm64 — the "
+                "relocation table and the body disagree"
+            )
+        fd = maps.get(role_name)
+        if fd is None:
+            return [], (
+                f"no drill map for the role {role_name} — the maps "
+                "never carried it"
+            )
+        out[idx] = (
+            (word & 0xFFFF0FFF) | (1 << 12) | ((fd & 0xFFFFFFFF) << 32)
+        )
     return out, ""
 
 
@@ -706,6 +612,113 @@ def _btf_id_for_input_event() -> tuple[int, str]:
             except ValueError:
                 return -1, f"the FUNC line does not parse: {line[:120]}"
     return -1, "no FUNC 'input_event' rides the vmlinux BTF dump"
+
+
+# The tracked prebuilt ELF (the loader's own single source, the
+# parity gate's artifact): the ORIGINAL (pre-verification) body the
+# drill rides. The xlated image (the runtime truth the static law
+# reads) is JIT-source, not re-load-source — the live run taught the
+# law in the verifier's own words ("R1 pointer arithmetic on
+# map_ptr prohibited": the verifier's map_value folding is illegal
+# as a fresh program) — so the DRILL rides the original body, the
+# source-level claim the estate can act on, loaded exactly the way
+# the estate's own loader loads it every attach.
+_ELF_NAME = "zenictra-tap.o"
+_ELF_PROG_SECTION = b"fentry/input_event\x00"
+
+
+def elf_body_and_roles() -> tuple[list[int], dict, str]:
+    """The ORIGINAL tap body and its map roles, from the tracked
+    ELF: the program section's instruction words and the relocation
+    table's word-index -> map-name roles (the symbol names ARE the
+    tap's own map names). Pure file arithmetic — the dry-run pins
+    it against the real ELF every push."""
+    path = os.path.join(_REPO_ROOT, "ebpf-prebuilt", _ELF_NAME)
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read()
+    except OSError as exc:
+        return [], {}, f"the prebuilt ELF never opened: {exc}"
+    if len(data) < 0x40 or data[:4] != b"\x7fELF":
+        return [], {}, "the prebuilt file is not an ELF"
+    e_shoff, = struct.unpack_from("<Q", data, 0x28)
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from(
+        "<HHH", data, 0x3A,
+    )
+    if not e_shoff or not e_shnum:
+        return [], {}, "the ELF carries no section headers"
+
+    def sh(i: int) -> dict:
+        off = e_shoff + i * e_shentsize
+        name, typ, _flags, _addr, offset, size, link, _info, _al, entsz = \
+            struct.unpack_from("<IIQQQQIIQQ", data, off)
+        return dict(name=name, typ=typ, offset=offset, size=size,
+                    link=link, entsize=entsz)
+
+    def cstr(base: int, off: int) -> str:
+        end = data.index(b"\x00", base + off)
+        return data[base + off:end].decode(errors="replace")
+
+    shstr = sh(e_shstrndx)
+    prog = None
+    rel = None
+    symtab = None
+    strtab = None
+    for i in range(e_shnum):
+        s = sh(i)
+        name = cstr(shstr["offset"], s["name"])
+        if name.encode(errors="replace") + b"\x00" == _ELF_PROG_SECTION:
+            prog = s
+        elif name == ".rel" + "fentry/input_event":
+            rel = s
+        elif name == ".symtab":
+            symtab = s
+    if prog is None:
+        return [], {}, "the fentry/input_event section never resolved"
+    if rel is None or symtab is None:
+        return [], {}, (
+            "the relocation table or the symbol table never resolved "
+            "- the map roles refuse to be guessed"
+        )
+    strtab = sh(symtab["link"])
+    if prog["size"] % 8 != 0:
+        return [], {}, "the program section is not whole instructions"
+    words = [
+        struct.unpack_from("<Q", data, prog["offset"] + 8 * i)[0]
+        for i in range(prog["size"] // 8)
+    ]
+    symbols = []
+    for i in range(symtab["size"] // 24):
+        st_name, = struct.unpack_from(
+            "<I", data, symtab["offset"] + i * 24,
+        )
+        symbols.append(cstr(strtab["offset"], st_name))
+    role_for_name = {
+        "control": _ROLE_CONTROL,
+        "events": _ROLE_EVENTS,
+        "dropped": _ROLE_DROPPED,
+    }
+    roles: dict[int, str] = {}
+    for i in range(rel["size"] // 16):
+        r_offset, r_info = struct.unpack_from(
+            "<QQ", data, rel["offset"] + i * 16,
+        )
+        if r_offset % 8 != 0:
+            return [], {}, (
+                f"a relocation at byte {r_offset} is not on an "
+                "instruction boundary"
+            )
+        sym_idx = r_info >> 32
+        if sym_idx >= len(symbols):
+            return [], {}, f"a relocation names symbol {sym_idx} past the table"
+        role = role_for_name.get(symbols[sym_idx])
+        if role is None:
+            return [], {}, (
+                f"the relocation names the map {symbols[sym_idx]!r} - a "
+                "map the tap's body does not reference"
+            )
+        roles[r_offset // 8] = role
+    return words, roles, ""
 
 
 # ── The probe's own device, and the one-mutation protocol ────────────
