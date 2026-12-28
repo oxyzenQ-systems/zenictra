@@ -563,16 +563,19 @@ def _ring_records(ring_fd: int) -> tuple[list[tuple[int, int, int]], str]:
     8-byte header (the busy/discard bits named) then the 16-byte
     KeyRingEvent payload."""
     try:
+        # The keywords are the law (the first live harvest's own
+        # lesson: a positional PROT in the flags seat is a MAP_
+        # PRIVATE|MAP_SHARED chimera, EINVAL on every kernel).
         cons_map = mmap.mmap(
-            ring_fd, _PAGE, mmap.PROT_READ | mmap.PROT_WRITE,
-            mmap.MAP_SHARED,
+            ring_fd, _PAGE, flags=mmap.MAP_SHARED,
+            prot=mmap.PROT_READ | mmap.PROT_WRITE,
         )
     except OSError as exc:
         return [], f"the consumer page never mapped: {exc}"
     try:
         data_map = mmap.mmap(
-            ring_fd, _PAGE + 2 * _DRILL_RING_BYTES, mmap.PROT_READ,
-            mmap.MAP_SHARED, offset=_PAGE,
+            ring_fd, _PAGE + 2 * _DRILL_RING_BYTES,
+            flags=mmap.MAP_SHARED, prot=mmap.PROT_READ, offset=_PAGE,
         )
     except OSError as exc:
         cons_map.close()

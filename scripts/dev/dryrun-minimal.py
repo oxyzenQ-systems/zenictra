@@ -207,6 +207,33 @@ def main() -> int:
         f"dead={dead}",
     )
 
+    # The 5.1 conditional ops (the first live harvest's lesson:
+    # the domain checks compile to JLT pairs — an analysis that
+    # misses one opcode reads a load-bearing range check as dead;
+    # these fixtures are the exact pattern the real body rides).
+    jlt_pair = [
+        enc(0x04, 1, 0, 0, -44),        # w1 += -44
+        enc(0xA6, 1, 0, 0, 7),          # if w1 < 0x7 goto +0 (the exit)
+        EXIT,
+    ]
+    _ins, dead, _shape, err = sm_minimal.dce_dead_slots(jlt_pair)
+    check(
+        "a JLT range pair (the domain check's own shape) is live",
+        not err and not dead,
+        f"dead={dead} err={err!r}",
+    )
+    for op, name in [
+        (0xB6, "JLE"), (0xC6, "JSLT"), (0xD6, "JSLE"),
+        (0x16, "JEQ"), (0x66, "JSGT"),
+    ]:
+        body = [enc(0x04, 1, 0, 0, -30), enc(op, 1, 0, 0, 9), EXIT]
+        _ins, dead, _shape, err = sm_minimal.dce_dead_slots(body)
+        check(
+            f"a {name} range pair is live",
+            not err and not dead,
+            f"dead={dead}",
+        )
+
     # An out-of-bounds jump refuses judgment.
     _ins, _dead, _shape, err = sm_minimal.dce_dead_slots(
         [enc(0x05, 0, 0, 9, 0), EXIT],

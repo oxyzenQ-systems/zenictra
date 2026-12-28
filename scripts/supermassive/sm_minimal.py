@@ -190,13 +190,18 @@ def _insn_defs_uses(insn: Insn) -> tuple[set[int], set[int], str]:
     if cls == 0x05 or cls == 0x06:              # JMP / JMP32
         if op == 0x00:                          # ja
             return set(), set(), "ja"
-        if op == 0x10 or op == 0x20 or op == 0x30 or op == 0x40 \
-                or op == 0x50 or op == 0x60 or op == 0x70 or op == 0x90:
-            uses = {insn.dst}
-            if x_mode:
-                uses.add(insn.src)
-            return set(), uses, "cond"
-        return set(), set(), "jmp-other"
+        # Every other opcode in the jump classes is a CONDITIONAL
+        # branch — JEQ/JGT/JGE/JSET/JNE/JSGT/JSGE (the classic
+        # set) AND JLT/JLE/JSLT/JSLE (the 5.1 additions, the very
+        # ops the domain checks compile to: `w1 += -44; if w1 < 7
+        # goto hit` is a JLT pair). The first live harvest taught
+        # the lesson: an enumeration that misses one opcode reads
+        # a load-bearing range check as dead. The class itself is
+        # the law; the opcode list is not.
+        uses = {insn.dst}
+        if x_mode:
+            uses.add(insn.src)
+        return set(), uses, "cond"
     # ALU / ALU64 (4 / 7)
     if op == 0xB0:                              # mov
         return {insn.dst}, ({insn.src} if x_mode else set()), "alu"

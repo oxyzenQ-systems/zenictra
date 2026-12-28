@@ -176,7 +176,17 @@ live run taught the deferred-import lesson: the battery defers
 its live-lane import to the call seat, and a name pr_inject
 never exported (UI_SET_ABSBIT) died on every KVM leg, never at
 home — the dry-run now imports the live lane whole at its own
-seat, the control row the lesson's own scar.
+seat, the control row the lesson's own scar. The second live
+run taught two more, both the certificate catching its own
+author: the classifier enumerated the conditional-jump opcodes
+and missed the 5.1 family (JLT/JLE/JSLT/JSLE — the very ops the
+domain checks compile to), reading ten load-bearing range pairs
+as dead until the self-explaining row printed their bytes and
+the pattern was unmistakable; and a positional PROT in the
+mmap flags seat was an EINVAL on every kernel. The opcode list
+is gone (the jump CLASS itself is the law — every non-ja,
+non-call, non-exit op is conditional), the mmap rides keywords,
+and the dry-run carries the whole 5.1 op family as fixtures.
 
 ### night-frontier-Z14, move 4 (2026-12-28) — the self-calibrating tail: the adaptive profile's name finally true
 
