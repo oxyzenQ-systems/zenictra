@@ -46,6 +46,8 @@ for _p in (_HERE, _PROOF_DIR):
 
 from pr_inject import (  # noqa: E402
     _INPUT_EVENT,
+    _IOC,
+    _IOC_WRITE,
     _UINPUT_SETUP,
     UI_DEV_CREATE,
     UI_DEV_DESTROY,
@@ -54,11 +56,12 @@ from pr_inject import (  # noqa: E402
     UI_SET_KEYBIT,
 )
 
-# UI_SET_ABSBIT — _IOW('U', 103, int) = 0x40045567, the uinput
-# header's own arithmetic (the same derivation src/inject/mod.rs
-# documents for its ABI table; pr_inject carries only the keybit
-# twin, so the absbit rides here, derived once with its math).
-UI_SET_ABSBIT = 0x40045567
+# UI_SET_ABSBIT — _IOW('U', 103, int), the uinput header's own
+# arithmetic computed through pr_inject's _IOC (the same
+# derivation src/inject/mod.rs documents for its ABI table; the
+# probe no longer sets an abs axis, the constant stays as the ABI
+# table's own entry for the dry-run's import control).
+UI_SET_ABSBIT = _IOC(_IOC_WRITE, 103, 4)
 from sm_env import run  # noqa: E402
 from sm_minimal import parse_insns  # noqa: E402
 from sm_tap import (  # noqa: E402
@@ -125,8 +128,12 @@ _EV_KEY = 0x01
 _EV_MSC = 0x04
 _EV_SYN = 0x00
 _SYN_REPORT = 0
-# UI_SET_MSCBIT — _IOW('U', 104, int): the MSC lane's own bit.
-_UI_SET_MSCBIT = 0x40045569
+# UI_SET_MSCBIT — _IOW('U', 104, int): the MSC lane's own bit,
+# computed through pr_inject's own _IOC machinery (the first live
+# run's lesson, the third scar: a hand-derived constant was one
+# digit off — 0x40045569 is the LEDBIT — and the errno named it;
+# the ABI is never derived by hand again, this file included).
+_UI_SET_MSCBIT = _IOC(_IOC_WRITE, 104, 4)
 
 # The overflow: 100 press/release pairs = 200 records against the
 # 170-capacity ring — the dropped lane's drill.
