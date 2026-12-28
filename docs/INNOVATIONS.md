@@ -141,7 +141,7 @@ property, in two halves:
    in the provenance lane); a body that loads is attached
    BESIDE the estate's own tap (the plane stands, the tap's gate
    off — the estate's ring and ledger untouched) and run
-   through the whole probe battery: the kind law (an ABS event
+   through the whole probe battery: the kind law (an MSC event
    carrying KEY_Q's own keycode), the value law (autorepeat),
    the gate law, the domain law (F1), the echo law (the armed
    arrow), the record's exact shape, the timestamp's monotonic

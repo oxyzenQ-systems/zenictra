@@ -72,6 +72,7 @@ import json
 import os
 import re
 import sys
+import traceback
 
 sys.dont_write_bytecode = True
 
@@ -414,11 +415,9 @@ def battery(led: Ledger, binary: str, seat_env: list, injector) -> None:
     from sm_mutate import (  # noqa: E402  (the live lane, one
         # import at the battery's own seat — the analysis module
         # stays importable without a kernel anywhere in sight)
-        ProbeDevice,
         _btf_id_for_input_event,
         _map_roles_from_dump,
         _open_pin_insns,
-        probe_once,
     )
     from sm_tap import _FENTRY_PREFIX, _PROG_PIN, _resolve_bpftool  # noqa: E402
 
@@ -552,7 +551,23 @@ def battery(led: Ledger, binary: str, seat_env: list, injector) -> None:
             )
 
         # ── The dynamic drill: the per-instruction witness ──────
-        with ProbeDevice() as device:
+        # The instrument names its own failure site (the first
+        # live runs taught the lesson: a swallowed traceback is a
+        # second CI cycle's price) — the full stack rides the row.
+        try:
+            _drill(led, words, dead, btf_id, roles)
+        except Exception:  # noqa: BLE001 - the row names it all
+            led.fail_row(
+                "the drill's own lane resolves",
+                "the drill raised:\n" + traceback.format_exc()[-1200:],
+            )
+
+
+def _drill(led: Ledger, words: list, dead: list, btf_id: int,
+           roles: dict) -> None:
+    from sm_mutate import ProbeDevice, probe_once  # noqa: E402
+
+    with ProbeDevice() as device:
             # The control first: the UNMUTATED patched image must
             # load, attach, and pass the whole probe — the drill's
             # own seat at the table (an xlated image that cannot

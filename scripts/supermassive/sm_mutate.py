@@ -46,9 +46,10 @@ for _p in (_HERE, _PROOF_DIR):
 
 from pr_inject import (  # noqa: E402
     _INPUT_EVENT,
-    _UINPUT_USER_DEV,
+    _UINPUT_SETUP,
     UI_DEV_CREATE,
     UI_DEV_DESTROY,
+    UI_DEV_SETUP,
     UI_SET_EVBIT,
     UI_SET_KEYBIT,
 )
@@ -110,17 +111,22 @@ _DRILL_RING_CAPACITY = _DRILL_RING_BYTES // 24   # 170
 # The probe's own uinput device: the in-domain keys the probe
 # exercises (KEY_Q 16, KEY_LEFT 105), the out-of-domain refusal
 # (KEY_F1 59 — outside the 50-key law since night-masterclass-5),
-# and ABS_HAT0X (0x10 = 16, a code that COLLIDES with KEY_Q's
-# keycode while riding a different event type — the kind law's
-# sharpest probe: only the EV_KEY check refuses it).
+# and the MSC lane (EV_MSC 0x04, code 16 — a code that COLLIDES
+# with KEY_Q's keycode while riding a different event type, the
+# kind law's sharpest probe: only the EV_KEY check refuses it).
+# The device rides the MODERN setup lane (UI_DEV_SETUP and the
+# bit ioctls — the floor probe's own proven shape, green on every
+# leg since move 1): no abs arrays, no legacy write.
 _PROBE_KEY_Q = 16
 _PROBE_KEY_F1 = 59
 _PROBE_KEY_LEFT = 105
-_PROBE_ABS_HAT0X = 0x10
+_PROBE_MSC_CODE = 0x10
 _EV_KEY = 0x01
-_EV_ABS = 0x03
+_EV_MSC = 0x04
 _EV_SYN = 0x00
 _SYN_REPORT = 0
+# UI_SET_MSCBIT — _IOW('U', 104, int): the MSC lane's own bit.
+_UI_SET_MSCBIT = 0x40045569
 
 # The overflow: 100 press/release pairs = 200 records against the
 # 170-capacity ring — the dropped lane's drill.
@@ -663,14 +669,14 @@ def _btf_id_for_input_event() -> tuple[int, str]:
 
 
 class ProbeDevice:
-    """The drill's own uinput device: the three keys the probe
-    exercises (KEY_Q in-domain, KEY_F1 outside the 50-key law,
-    KEY_LEFT the echo lane's arrow) and ABS_HAT0X — whose code
-    COLLIDES with KEY_Q's keycode while riding a different event
-    type, the kind law's sharpest probe (only the EV_KEY check
-    refuses it). The legacy setup write (the product's own pointer
-    device shape — the abs arrays ride the one write, the same
-    uinput contract src/inject/mod.rs speaks)."""
+    """The drill's own uinput device: the keys the probe exercises
+    (KEY_Q in-domain, KEY_F1 outside the 50-key law, KEY_LEFT the
+    echo lane's arrow) and the MSC lane — EV_MSC code 16 collides
+    with KEY_Q's keycode while riding a different event type, the
+    kind law's sharpest probe (only the EV_KEY check refuses it).
+    The modern setup lane (UI_DEV_SETUP and the bit ioctls — the
+    floor probe's own proven shape, green on every leg since
+    move 1)."""
 
     NAME = b"zenictra-minimal-probe"
 
@@ -680,26 +686,16 @@ class ProbeDevice:
     def __enter__(self) -> "ProbeDevice":
         self.fd = os.open("/dev/uinput", os.O_RDWR | os.O_NONBLOCK)
         try:
-            fcntl.ioctl(self.fd, UI_SET_EVBIT, 0x01)  # EV_KEY
-            fcntl.ioctl(self.fd, UI_SET_EVBIT, 0x03)  # EV_ABS
+            fcntl.ioctl(self.fd, UI_SET_EVBIT, _EV_KEY)
+            fcntl.ioctl(self.fd, UI_SET_EVBIT, _EV_MSC)
             for code in (_PROBE_KEY_Q, _PROBE_KEY_F1, _PROBE_KEY_LEFT):
                 fcntl.ioctl(self.fd, UI_SET_KEYBIT, code)
-            fcntl.ioctl(self.fd, UI_SET_ABSBIT, _PROBE_ABS_HAT0X)
-            absmax = [0] * 64
-            absmax[_PROBE_ABS_HAT0X] = 1023
-            legacy = _UINPUT_USER_DEV.pack(
-                self.NAME.ljust(80, b"\x00"),
-                0x06, 0x1, 0x1, 0x1, 0,
-                *[0] * 64,           # absmin
-                *absmax,
-                *[0] * 64,           # absfuzz
-                *[0] * 64,           # absflat
+            fcntl.ioctl(self.fd, _UI_SET_MSCBIT, _PROBE_MSC_CODE)
+            setup = _UINPUT_SETUP.pack(
+                0x06, 0x1, 0x1, 0x1, self.NAME.ljust(80, b"\x00"), 0,
             )
-            os.write(self.fd, legacy)
+            fcntl.ioctl(self.fd, UI_DEV_SETUP, bytearray(setup))
             fcntl.ioctl(self.fd, UI_DEV_CREATE)
-            # The kernel registers the node at once; the probe's
-            # own events need no node (the drill reads its ring,
-            # never the evdev wire).
             return self
         except OSError:
             self.__exit__(None, None, None)
@@ -741,10 +737,10 @@ def _run_probe_battery(device: ProbeDevice, maps: dict) -> tuple[bool, str]:
     # The domain law: F1 is outside the 50-key domain.
     device.event(_EV_KEY, _PROBE_KEY_F1, 1)
     device.event(_EV_KEY, _PROBE_KEY_F1, 0)
-    # The kind law: ABS_HAT0X carries KEY_Q's own CODE on a
+    # The kind law: the MSC event carries KEY_Q's own CODE on a
     # different event type — only the EV_KEY check refuses it.
-    device.event(_EV_ABS, _PROBE_ABS_HAT0X, 1)
-    device.event(_EV_ABS, _PROBE_ABS_HAT0X, 0)
+    device.event(_EV_MSC, _PROBE_MSC_CODE, 1)
+    device.event(_EV_MSC, _PROBE_MSC_CODE, 0)
     # The echo law: the armed arrow dies, the disarmed lift lands.
     why = _control_set(maps[_ROLE_CONTROL], 2, _PROBE_KEY_LEFT)
     if why:
