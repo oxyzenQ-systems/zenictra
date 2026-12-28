@@ -339,3 +339,106 @@ fn the_hovered_cell_lifts_and_brightens_its_bevel() {
         "the hover lift is the approach's one — the press's two stays the press's"
     );
 }
+
+#[cfg(not(miri))]
+#[test]
+fn the_header_band_carries_exactly_the_ceiling_line() {
+    // night-cafe-6, the owner's report ("in the header, below the
+    // gap line, near the scrollable sub-box's border there is still
+    // black background left, while at the footer the gap line sits
+    // exactly at the boundary"): the header's rule is the viewport's
+    // CEILING bar — the floor bar's exact mirror. Rendered: the band
+    // under the title down to the viewport's top carries EXACTLY the
+    // ceiling line (the smooth 4 px bar at window_rule_bars' ceiling
+    // rect) and pure scrim everywhere else, at scroll zero and at the
+    // ceiling (the line is frame chrome, it never moves with the
+    // content); the two boundary bars read the same grey across the
+    // same span, each one SHEET_RULE_MARGIN off the stage.
+    let (_blank, w, h) = super::testkit::canvas();
+    let s = style();
+    let view = window_view();
+    let (panel, _, _, labels) = window_surface_centered(&view, w, h);
+    let (px, py) = (panel.0, panel.1);
+    let (viewport_top, viewport_bottom) = window_viewport(panel);
+    let [ceiling, floor] = window_rule_bars(panel);
+    let max = window_scroll_max(&view, w, h);
+    let (_tx, title_y, _tw, title_h) = labels[0].rect;
+    assert!(
+        labels[0].word.starts_with("zenictra"),
+        "the first label is the banner's title"
+    );
+    let render = |scroll: i32| {
+        let (mut pixels, _w, _h) = super::testkit::canvas();
+        let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+        chrome.window_origin = (px, py);
+        chrome.window_scroll = scroll;
+        render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+        pixels
+    };
+    let pixels0 = render(0);
+    let pixels_max = render(max);
+    let scrim = premultiplied(BLACK, 1.0);
+    let grey = premultiplied(WINDOW_BORDER_GREY, 1.0);
+    // The header band: the title row's bottom edge to the viewport's
+    // top — the ceiling line and nothing else.
+    let band = (panel.0, title_y + title_h, panel.0 + panel.2, viewport_top);
+    let in_bar = |x: i32, y: i32| {
+        (ceiling.1..ceiling.1 + ceiling.3).contains(&y)
+            && (ceiling.0..ceiling.0 + ceiling.2).contains(&x)
+    };
+    for (name, pixels) in [
+        ("scroll zero", &pixels0),
+        ("the ceiling scroll", &pixels_max),
+    ] {
+        for y in band.1..band.3 {
+            for x in band.0..band.2 {
+                let pixel = pixels[(y * w + x) as usize];
+                assert!(
+                    pixel == scrim || (in_bar(x, y) && pixel == grey),
+                    "the header band carries exactly the ceiling line at {name}: {pixel:08x} at ({x},{y})"
+                );
+            }
+        }
+    }
+    // The line paints across its span, and the bar is the mirror of
+    // the floor bar: same x, width and height, each one
+    // SHEET_RULE_MARGIN outside the stage.
+    let (cx, cy, cw, ch) = ceiling;
+    let (fx, fy, fw, fh) = floor;
+    assert_eq!(
+        (cx, cw, ch),
+        (fx, fw, fh),
+        "the boundary bars share x, width and height"
+    );
+    assert_eq!(
+        viewport_top - (cy + ch),
+        SHEET_RULE_MARGIN,
+        "the ceiling rides the margin above the stage"
+    );
+    assert_eq!(
+        fy - viewport_bottom,
+        SHEET_RULE_MARGIN,
+        "the floor rides the margin below the stage"
+    );
+    for x in [cx + 8, cx + cw / 2, cx + cw - 8] {
+        assert_eq!(
+            pixels0[((cy + 2) * w + x) as usize],
+            grey,
+            "the ceiling line inks at its center row"
+        );
+        assert_eq!(
+            pixels0[((fy + 2) * w + x) as usize],
+            grey,
+            "the floor line inks at the same column"
+        );
+    }
+    assert_eq!(
+        pixels0[((cy + 2) * w + (cx - 3)) as usize],
+        scrim,
+        "the ceiling line ends before the left pad's edge"
+    );
+    // The air the owner watched is gone by construction: the band
+    // between the title and the stage is the bar plus scrim, nothing
+    // else — the margin's own three rows stand between the bar's
+    // bottom and the stage, the footer's mirror, proven above.
+}

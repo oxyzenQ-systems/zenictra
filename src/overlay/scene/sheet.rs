@@ -379,9 +379,11 @@ pub const SHEET_PANEL_FLOOR_H: i32 = 530;
 /// rows — the two verbs and the version, the dash rule retired)
 /// plus the pads, the content seams, the footer gap, and a two-row
 /// viewport — a phone screen folded nearly shut, but never past its
-/// own chrome. The arithmetic: 10 pad + 119 header + 5 gap + 57
-/// viewport (2 rows) + 10 footer gap + 88 footer (3 rows) + 10 pad
-/// = 299, odd — the even law rounds it to 300.
+/// own chrome. The arithmetic (night-cafe-6, the current constants):
+/// 10 pad + 88 header (3 rows) + 5 gap + 3 rule margin + 51
+/// viewport (two rows less a seam) + 14 footer gap (the 3 px margin,
+/// the 4 px floor bar and 7 px of air) + 119 footer (4 rows) + 10
+/// pad = 300 — even, the law's own number.
 pub const SHEET_PANEL_MIN_H: i32 = 300;
 /// The height-resize band's ceiling: a tall phone screen; the
 /// content still scrolls inside whatever the height (a bub-50
@@ -422,6 +424,13 @@ pub const SHEET_FOOTER_LABELS: usize = 2;
 /// — a breathing law that under-delivers is a collision with a
 /// nicer name).
 pub const SHEET_RULE_MARGIN: i32 = 3;
+/// The rule bars' own height, px (night-cafe-6, named for the two
+/// boundary bars): the height-resize handle's own craft laid
+/// horizontal — the smooth 4 px bar every rule line paints (the
+/// content rules at their row's vertical center, the viewport's
+/// CEILING and FLOOR bars at [`SHEET_RULE_MARGIN`] outside the stage
+/// — `window_rule_bars`, one law, two consumers).
+pub const RULE_BAR_H: i32 = 4;
 /// The band between the viewport's floor and the footer's top, px
 /// (night-cybergym-10, the owner's ask: "leave a gap above the
 /// close button so it never collides with the border line";

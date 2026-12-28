@@ -175,10 +175,17 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
     // occupied — the estate's depth and every row's place are
     // unchanged, the scroll's measure honest.
     let view = window_view();
-    let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
-    let rules: Vec<&super::WindowLabel> = labels.iter().filter(|l| l.rule).collect();
+    let (panel, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
+    // night-cafe-6: the banner's rule is the viewport's CEILING bar —
+    // a boundary bar (its rect IS the bar, the floor bar's mirror), not
+    // a content separator; the content rules keep their row slots.
+    let ceiling = window_rule_bars(panel)[0];
+    let rules: Vec<&super::WindowLabel> = labels
+        .iter()
+        .filter(|l| l.rule && l.rect != ceiling)
+        .collect();
     assert!(
-        rules.len() >= 12,
+        rules.len() >= 11,
         "every group separator is a rule (found {})",
         rules.len()
     );
@@ -197,9 +204,39 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
     }
     // The banner's rule (night-caffeine-2: the copyright row
     // retired, the rule rode up with it) — the estate's FIRST
-    // boundary, directly under the title.
+    // boundary, directly under the title; since night-cafe-6 it is
+    // the viewport's ceiling bar, the floor bar's exact mirror (the
+    // owner's report: the header's line sat a row-slot's slack above
+    // the stage while the footer's hugged it — no black band stands
+    // between a boundary bar and the stage any more).
     assert!(labels[0].word.starts_with("zenictra"));
     assert!(labels[1].rule, "the banner rule leads the estate");
+    assert_eq!(
+        labels[1].rect, ceiling,
+        "the banner rule IS the viewport's ceiling bar"
+    );
+    let (floor_x, floor_y, floor_w, floor_h) = window_rule_bars(panel)[1];
+    assert_eq!(
+        (ceiling.0, ceiling.2, ceiling.3),
+        (floor_x, floor_w, floor_h),
+        "the two boundary bars share x, width and height — the frame's own span, the floor bar's always"
+    );
+    let (viewport_top, viewport_bottom) = window_viewport(panel);
+    assert_eq!(
+        viewport_top - (ceiling.1 + ceiling.3),
+        SHEET_RULE_MARGIN,
+        "the ceiling bar rides the margin ABOVE the stage"
+    );
+    assert_eq!(
+        floor_y - viewport_bottom,
+        SHEET_RULE_MARGIN,
+        "the floor bar rides the margin BELOW the stage — the mirror"
+    );
+    assert_eq!(
+        floor_y - ceiling.1,
+        viewport_bottom - viewport_top + 2 * SHEET_RULE_MARGIN + RULE_BAR_H,
+        "the bars stand a viewport's height apart, margin to margin"
+    );
     // The footer's dash rule: RETIRED (night-cybergym-10, the
     // owner's verdict, "ada stale '-' di bawah button
     // turn-off-zenictra") — not one dash label stands anywhere in

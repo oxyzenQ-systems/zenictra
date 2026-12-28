@@ -196,10 +196,11 @@ pub(super) fn paint_window(
             // center. The furniture law: the border's own grey,
             // the scene's own opacity, never the label dim, never
             // a letter. The scrollable rules clip to the viewport
-            // (the label loop's own clip law); the banner's rule
-            // rides the header unclipped.
+            // (the label loop's own clip law); the banner's rule —
+            // the viewport's CEILING bar since night-cafe-6, its rect
+            // the bar itself — rides the header unclipped.
             let (rx, ry, rw, rh) = label.rect;
-            let bar_h = 4;
+            let bar_h = RULE_BAR_H;
             let rule_style = SceneStyle {
                 gradient_start: WINDOW_BORDER_GREY,
                 gradient_end: WINDOW_BORDER_GREY,
@@ -414,12 +415,14 @@ pub(super) fn paint_window(
     // 14): a row scrolled to the very floor is cut 3 px above the
     // bar — the bar and the row beneath it never read as one
     // collision — and clean air stands between the bar's bottom
-    // edge and the close row's top. The frame furniture law: the
+    // edge and the close row's top. night-cafe-6: the rect is
+    // [`window_rule_bars`]'s floor half — the same law the header's
+    // ceiling bar reads from the surface, so the sub-box is framed
+    // identically at both ends. The frame furniture law: the
     // border's own grey, solid, painted after the content (it
     // never moves with the scroll) and outside the viewport's clip.
     {
-        let (bx, _by, bw, _bh) = panel;
-        let bar_h = 4;
+        let [_ceiling, floor] = window_rule_bars(panel);
         let mut floor_style = *style;
         floor_style.gradient_start = WINDOW_BORDER_GREY;
         floor_style.gradient_end = WINDOW_BORDER_GREY;
@@ -427,12 +430,7 @@ pub(super) fn paint_window(
             pixels,
             width,
             height,
-            (
-                bx + SHEET_PAD,
-                viewport_bottom + SHEET_RULE_MARGIN,
-                bw - 2 * SHEET_PAD,
-                bar_h,
-            ),
+            floor,
             "",
             1,
             style.opacity,

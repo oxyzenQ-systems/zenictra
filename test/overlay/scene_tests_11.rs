@@ -204,7 +204,10 @@ fn no_label_ever_exceeds_the_fixed_content_width() {
     let content_w = 553 - 2 * SHEET_PAD;
     let left = panel.0 + SHEET_PAD;
     let mut adapted = 0;
-    for label in &labels {
+    // The TEXT labels: a rule is geometry (the content rules span the
+    // content's own width, the ceiling bar the frame's — pinned in
+    // scene_tests_6), never a word to fit.
+    for label in labels.iter().filter(|l| !l.rule) {
         assert!(
             label.rect.0 + label.rect.2 <= left + content_w,
             "the label {:?} ({} px) stays inside the fixed width",

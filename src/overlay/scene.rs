@@ -175,10 +175,10 @@ use press::{arrow_kind, arrow_kind_of};
 use render::birth_warp;
 pub use render::{MotionPaint, SceneStyle, render_scene};
 pub use sheet::{
-    CONSOLE_MARGIN_PX, KbdFormView, MenuState, SHEET_CONTENT_FLOOR_W, SHEET_FOOTER_CELLS,
-    SHEET_FOOTER_GAP, SHEET_FOOTER_LABELS, SHEET_FOOTER_ROWS, SHEET_GAP, SHEET_HEADER_ROWS,
-    SHEET_PAD, SHEET_PANEL_FLOOR_H, SHEET_PANEL_MAX_H, SHEET_PANEL_MIN_H, SHEET_ROW_H,
-    SHEET_RULE_MARGIN, SHEET_SWATCH_W, SheetAction, SheetCell, WindowView,
+    CONSOLE_MARGIN_PX, KbdFormView, MenuState, RULE_BAR_H, SHEET_CONTENT_FLOOR_W,
+    SHEET_FOOTER_CELLS, SHEET_FOOTER_GAP, SHEET_FOOTER_LABELS, SHEET_FOOTER_ROWS, SHEET_GAP,
+    SHEET_HEADER_ROWS, SHEET_PAD, SHEET_PANEL_FLOOR_H, SHEET_PANEL_MAX_H, SHEET_PANEL_MIN_H,
+    SHEET_ROW_H, SHEET_RULE_MARGIN, SHEET_SWATCH_W, SheetAction, SheetCell, WindowView,
 };
 use state::{SceneState, ShmMapping};
 // The frame-pace law's own read rides the tests only (the adaptive
@@ -187,7 +187,9 @@ use state::{SceneState, ShmMapping};
 use state::display_frame_ms;
 #[cfg(test)]
 use window::{WindowLabel, window_surface_centered, window_surface_centered_at};
-pub use window::{window_origin, window_scroll_max, window_surface, window_viewport};
+pub use window::{
+    window_origin, window_rule_bars, window_scroll_max, window_surface, window_viewport,
+};
 
 /// The letter ink: near-white (alpha applied at paint time).
 const LETTER_INK: Rgb = Rgb {

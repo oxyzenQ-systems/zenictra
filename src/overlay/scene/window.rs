@@ -47,6 +47,11 @@ pub type WindowSurface = (
     Vec<WindowLabel>,
 );
 
+/// The viewport's two BOUNDARY bars (night-cafe-6) as (x, y, w, h)
+/// rects: entry 0 the CEILING (the header's own rule), entry 1 the
+/// FLOOR (the footer's line) — `window_rule_bars`.
+pub type RuleBars = [(i32, i32, i32, i32); 2];
+
 /// Build the oxyzenQ-77ADC window's surface (night-masterzen-3, the
 /// owner's engrave): ONE complete floating panel, CENTERED on the
 /// canvas — the title, the [main] / [advanced] /
@@ -197,9 +202,10 @@ pub fn window_surface(
     // The rule lines' breathing (night-caffeine-2): a content rule
     // carries SHEET_RULE_MARGIN of extra air on each side — the
     // sub-box boundaries never read as colliding with the rows they
-    // bound. The header's own rule rides the margin inside
-    // viewport_top instead (the frame's law), and the footer's
-    // floor rides it inside SHEET_FOOTER_GAP — the resets below
+    // bound. The header's own rule is the viewport's CEILING bar
+    // (night-cafe-6, see `window_rule_bars`) — it takes no row
+    // breathing here, its rect IS the bar — and the footer's floor
+    // rides the margin inside SHEET_FOOTER_GAP; the resets below
     // clear the carry so no margin lands twice.
     let mut after_rule = false;
     for (index, line) in lines.iter().enumerate() {
@@ -282,19 +288,40 @@ pub fn window_surface(
                 });
             }
             Line::Rule => {
-                // The rule's slot: one full row, the bar riding its
-                // vertical center — the slack above and below the
-                // 4 px bar is the gap the eye reads as the sub-box
-                // boundary (night-cybergym-9). The bar spans the
-                // content's width; the paint clips the scrollable
-                // ones to the viewport (the label loop's own law).
-                labels.push(WindowLabel {
-                    word: String::new(),
-                    rect: (x + SHEET_PAD, cy, content_w, SHEET_ROW_H),
-                    scale: pill_scale,
-                    rule: true,
-                    blink: false,
-                });
+                // The header's own rule is the viewport's ceiling bar
+                // (night-cafe-6, the owner's report: "in the header,
+                // below the gap line, near the scrollable sub-box's
+                // border there is still black background left, while
+                // at the footer the gap line sits exactly at the
+                // boundary") — the footer's floor bar's mirror: its
+                // rect IS the bar, SHEET_RULE_MARGIN above the stage,
+                // the same width the floor bar wears, so the two
+                // boundary bars frame the sub-box identically and no
+                // black band stands between the line and the stage.
+                if index + 1 == header_len {
+                    labels.push(WindowLabel {
+                        word: String::new(),
+                        rect: window_rule_bars((x, y, panel_w, panel_h))[0],
+                        scale: pill_scale,
+                        rule: true,
+                        blink: false,
+                    });
+                } else {
+                    // A content rule's slot: one full row, the bar
+                    // riding its vertical center — the slack above
+                    // and below the 4 px bar is the gap the eye reads
+                    // as the sub-box boundary (night-cybergym-9). The
+                    // bar spans the content's width; the paint clips
+                    // the scrollable ones to the viewport (the label
+                    // loop's own law).
+                    labels.push(WindowLabel {
+                        word: String::new(),
+                        rect: (x + SHEET_PAD, cy, content_w, SHEET_ROW_H),
+                        scale: pill_scale,
+                        rule: true,
+                        blink: false,
+                    });
+                }
             }
             Line::Row(cells) => {
                 // A frame row centers its whole span on the midline
@@ -349,6 +376,37 @@ pub fn window_viewport(panel: (i32, i32, i32, i32)) -> (i32, i32) {
         // collision.
         y + h - SHEET_PAD - footer_h - SHEET_FOOTER_GAP,
     )
+}
+
+/// The viewport's two BOUNDARY bars (night-cafe-6) over the panel rect
+/// — [`RuleBars`]: the CEILING (the header's own rule) and the FLOOR.
+/// One law, two bars: each rides [`SHEET_RULE_MARGIN`]
+/// OUTSIDE the viewport's own side (the ceiling above the viewport's
+/// top, the floor below its bottom), [`RULE_BAR_H`] tall and the
+/// panel less its pads wide (the even-law's rounded pixel included —
+/// the span the floor bar always wore), so the sub-box is framed
+/// identically at both ends and no black band stands between a bar
+/// and the stage (the owner's report at night-cafe-6: the header's
+/// line sat a row-slot's slack above the stage while the footer's
+/// hugged it). The air below the floor bar is the footer gap the
+/// owner asked for above the close row; the air above the ceiling
+/// bar is the header's own. Pure; the surface (the ceiling label's
+/// rect) and the paint (the floor bar) both read it — one geometry
+/// law, two consumers.
+#[must_use]
+pub fn window_rule_bars(panel: (i32, i32, i32, i32)) -> RuleBars {
+    let (bx, _by, bw, _bh) = panel;
+    let (top, bottom) = window_viewport(panel);
+    let (bar_x, bar_w) = (bx + SHEET_PAD, bw - 2 * SHEET_PAD);
+    [
+        (
+            bar_x,
+            top - SHEET_RULE_MARGIN - RULE_BAR_H,
+            bar_w,
+            RULE_BAR_H,
+        ),
+        (bar_x, bottom + SHEET_RULE_MARGIN, bar_w, RULE_BAR_H),
+    ]
 }
 
 /// The scroll's own ceiling (night-cybergym-4): the content height
