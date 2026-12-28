@@ -322,6 +322,15 @@ impl Scene {
         Ok(())
     }
 
+    /// Begin the farewell (night-cafe-3): the player's CLI lane —
+    /// `zenictra off` closes the gate, the verdict arrives, and the
+    /// goodbye word plays over the desktop while the player walks
+    /// out (the owner's ask: the opening cinematic twice, start to
+    /// turn-off). Idempotent; a no-op on a scene already closed.
+    pub fn begin_farewell(&mut self) {
+        self.state.begin_farewell();
+    }
+
     /// The scene's next wake, whole milliseconds — the earliest
     /// clock that needs the loop again (night-cybergym-8 unified
     /// the two): the edit form's blink cadence while a refusal
@@ -346,6 +355,10 @@ impl Scene {
             .and_then(|form| form.refusal.as_ref().map(|_| EDIT_BLINK_MS));
         let birth = self.state.birth.map(|_| birth_pace);
         let brand = self.state.brand.map(|_| frame);
+        // The farewell (night-cafe-3): the goodbye word's own frame
+        // pace while it runs — the loop wakes for every frame of the
+        // leaving word, never waiting on the compositor to speak.
+        let farewell = self.state.farewell.map(|_| frame);
         // The window's close fade (night-cybergym-12): the ramp's own
         // frame pace while it runs.
         let window_fade = self.state.window_closing.map(|_| frame);
@@ -356,7 +369,7 @@ impl Scene {
         // while the window stands open - the slowest clock the loop
         // owns, and nothing at all while the window is closed.
         let rim = (self.state.menu == MenuState::Window).then_some(RIM_TICK_MS);
-        [edit, birth, brand, window_fade, motion, rim]
+        [edit, birth, brand, farewell, window_fade, motion, rim]
             .into_iter()
             .flatten()
             .min()
@@ -425,6 +438,31 @@ impl Scene {
             };
             // The flush law rides here too — a word that never
             // flushes is a word the screen never sees.
+            if painted.is_err() || self.flush().is_err() {
+                self.state.closed = true;
+            }
+        }
+        // The farewell (night-cafe-3, the owner's ask: the opening
+        // cinematic shows twice, start to turn-off): every frame of
+        // the goodbye repaints the word at its eased alpha; at the
+        // bound the scene CLOSES — the turn-off's own cleanup lane,
+        // the same closed flag the compositor-gone path walks (no
+        // final repaint: the surface is about to die, the word's
+        // last flushed frame is the desktop's goodbye).
+        if let Some(start) = self.state.farewell {
+            let elapsed = start.elapsed().as_millis() as u64;
+            // The goodbye is the PLAIN oQs word (never the laser-led
+            // variant): the total is the brand flash's own bound.
+            let painted = if elapsed >= brand_total_ms(false) {
+                self.state.farewell = None;
+                self.state.closed = true;
+                Ok(())
+            } else if elapsed / frame > self.state.farewell_frame {
+                self.state.farewell_frame = elapsed / frame;
+                self.state.repaint()
+            } else {
+                Ok(())
+            };
             if painted.is_err() || self.flush().is_err() {
                 self.state.closed = true;
             }

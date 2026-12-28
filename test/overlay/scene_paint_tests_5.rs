@@ -630,3 +630,70 @@ fn the_cell_silhouette_follows_the_style_realtime() {
         "a style click re-cuts the panel's buttons on the next frame"
     );
 }
+
+#[test]
+fn the_farewell_paints_the_word_alone_and_closes_at_the_bound() {
+    // night-cafe-3, the owner's ask: "jadi total ada 2x opening
+    // cinematic show mulai dari start sampai turn off zenictra" —
+    // the turn-off replays the oQs opening as its goodbye, and the
+    // WORD ALONE owns the canvas while it runs: the bubbles do not
+    // paint, the console does not paint, the panel does not paint —
+    // the leaving word is the whole frame, and the scene's own
+    // bound is the brand flash's plain total (the laser-led variant
+    // is a startup shape; the goodbye is the plain word).
+    let (w, h) = (1920, 1200);
+    let s = style();
+    // The goodbye's pure bound: the plain word's own timeline.
+    assert_eq!(
+        brand_total_ms(false),
+        BRAND_TOTAL_MS,
+        "the farewell rides the plain oQs word's own bound"
+    );
+    // The paint: a standing estate (bubbles, console) under a live
+    // farewell — the word owns the canvas alone at the hold, and
+    // the fade's end leaves nothing (the scene closes there, the
+    // tick's own lane).
+    for (elapsed, visible) in [(BRAND_HOLD_UNTIL_MS / 2, true), (BRAND_TOTAL_MS, false)] {
+        let mut chrome = chrome((w / 2, h / 2));
+        chrome.farewell = Some(elapsed);
+        let mut pixels = vec![0x00_00_00_00u32; (w * h) as usize];
+        render_scene(
+            &mut pixels,
+            w,
+            h,
+            &[bubble(Key::Char('a'), 100, 200)],
+            &[],
+            None,
+            None,
+            &chrome,
+            &s,
+        );
+        let ink = pixels.iter().filter(|p| **p != 0x00_00_00_00).count();
+        if visible {
+            assert!(
+                ink > 0,
+                "the goodbye word paints at the hold (elapsed {elapsed})"
+            );
+            // The word ALONE: the bubble's own box stays empty —
+            // its paint never rides the goodbye's frames.
+            let (bx, by, bs) = (100, 200, s.size);
+            let mut bubble_ink = 0;
+            for py in by..by + bs {
+                for px in bx..bx + bs {
+                    if pixels[(py * w + px) as usize] != 0x00_00_00_00 {
+                        bubble_ink += 1;
+                    }
+                }
+            }
+            assert_eq!(
+                bubble_ink, 0,
+                "the goodbye's frames carry the word alone, never the estate"
+            );
+        } else {
+            assert_eq!(
+                ink, 0,
+                "the goodbye fades to exactly nothing at its bound (elapsed {elapsed})"
+            );
+        }
+    }
+}

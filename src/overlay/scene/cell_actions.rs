@@ -269,14 +269,18 @@ impl SceneState {
             SheetAction::CloseWindow => {
                 self.window_closing = Some(std::time::Instant::now());
             }
-            // The turn-off row: the overlay leaves the desktop — the
-            // same clean teardown the compositor-gone path walks (the
-            // player's loop reads the closed flag and the process
-            // exits through the surface's own destroy). The tap's
-            // on/off stays the CLI verb's lane.
+            // The turn-off row (night-cafe-3, the owner's ask: the
+            // opening cinematic shows twice, start to turn-off):
+            // the goodbye word plays FIRST — the oQs opening
+            // replayed as the leaving word over an inert, empty
+            // region — and the scene closes at the word's own bound
+            // (the tick's lane), the same clean teardown the
+            // compositor-gone path walks from there (the player's
+            // loop reads the closed flag and the process exits
+            // through the surface's own destroy). The tap's on/off
+            // stays the CLI verb's lane.
             SheetAction::TurnOff => {
-                self.menu = MenuState::Closed;
-                self.closed = true;
+                self.begin_farewell();
             }
         }
         if self.settings != before {

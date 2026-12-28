@@ -226,6 +226,19 @@ pub(super) struct SceneState {
     /// [`WINDOW_FADE_MS`] and the menu folds at the end. None while
     /// no fade runs.
     pub(super) window_closing: Option<std::time::Instant>,
+    /// The farewell's start (night-cafe-3, the owner's ask: the
+    /// opening cinematic shows TWICE, start to turn-off): Some
+    /// while the goodbye runs — armed by the turn-off row (the GUI
+    /// lane) or the player's gate-closed verdict (the CLI `off`
+    /// lane), the oQs opening replayed as the leaving word. The
+    /// word alone owns the canvas while it lives and the input
+    /// region is EMPTY (the goodbye is inert — nothing fires,
+    /// nothing moves); the scene closes at the word's own bound.
+    /// None while no goodbye runs.
+    pub(super) farewell: Option<std::time::Instant>,
+    /// The farewell's last painted frame (elapsed / the adaptive
+    /// frame pace) — the tick's own pace gate.
+    pub(super) farewell_frame: u64,
     /// The set-master's menu stack (night-masterzen-2, oxyzenQ-77ADC): the
     /// open menu state — modal, any press resolves it.
     pub(super) menu: MenuState,

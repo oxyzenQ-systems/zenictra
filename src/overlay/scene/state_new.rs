@@ -166,6 +166,8 @@ impl SceneState {
             motion_ms: 0,
             rim_ms: 0,
             window_closing: None,
+            farewell: None,
+            farewell_frame: 0,
             menu: MenuState::Closed,
             settings: settings.clone(),
             adc_dirty: false,

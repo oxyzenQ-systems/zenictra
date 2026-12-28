@@ -62,6 +62,44 @@ fn clamp_pos_keeps_bubbles_on_screen() {
 // except for the one bubble in hand.
 
 #[test]
+fn the_farewell_region_is_empty_whatever_the_mode() {
+    // night-cafe-3, the owner's ask (the opening cinematic twice,
+    // start to turn-off): while the goodbye word runs the overlay is
+    // INERT — the input region EMPTY whatever the mode, the estate
+    // armed, the window open, a carry mid-flight: the turn-off is
+    // committed, nothing fires and nothing moves for the word's
+    // short life, every click falling through to the apps below.
+    let bubbles = [
+        bubble(Key::Char('a'), 10, 20),
+        bubble(Key::Char('b'), 100, 200),
+    ];
+    for (edit_mode, carrying, menu) in [
+        (false, false, false),
+        (true, false, false),
+        (false, true, false),
+        (true, true, true),
+    ] {
+        let rects = input_rects(&RegionInputs {
+            edit_mode,
+            bubbles: &bubbles,
+            size: 48,
+            width: 1280,
+            height: 720,
+            carrying,
+            pass_through: false,
+            farewell: true,
+            menu_rects: if menu { &[(0, 0, 554, 530)] } else { &[] },
+            console: (1220, 12),
+        });
+        assert!(
+            rects.is_empty(),
+            "the goodbye is inert whatever the mode (edit {edit_mode}, carry {carrying}, \
+             menu {menu})"
+        );
+    }
+}
+
+#[test]
 fn the_play_region_is_the_bubbles_rings_plus_the_console() {
     // night-masterzen-1: the play mode carries the RING DONUTS — the
     // right-click edit gesture's lane — instead of nothing. The
@@ -84,6 +122,7 @@ fn the_play_region_is_the_bubbles_rings_plus_the_console() {
             height: 720,
             carrying: false,
             pass_through: false,
+            farewell: false,
             menu_rects: &[],
             console: (1220, 12),
         }),
@@ -113,6 +152,7 @@ fn the_play_region_is_the_bubbles_rings_plus_the_console() {
             height: 720,
             carrying: false,
             pass_through: false,
+            farewell: false,
             menu_rects: &[],
             console: (1220, 12),
         }),
@@ -130,6 +170,7 @@ fn the_play_region_is_the_bubbles_rings_plus_the_console() {
             height: 720,
             carrying: true,
             pass_through: false,
+            farewell: false,
             menu_rects: &[(400, 150, 573, 530)],
             console: (1220, 12),
         }),
@@ -261,6 +302,7 @@ fn the_pass_through_replay_empties_the_region() {
             height: 720,
             carrying: false,
             pass_through: true,
+            farewell: false,
             menu_rects: &[],
             console: (1220, 12),
         })
@@ -276,6 +318,7 @@ fn the_pass_through_replay_empties_the_region() {
             height: 720,
             carrying: true,
             pass_through: true,
+            farewell: false,
             menu_rects: &[(400, 150, 573, 530)],
             console: (1220, 12),
         })
@@ -308,6 +351,7 @@ fn the_open_window_claims_only_its_own_rects() {
             height: 720,
             carrying: false,
             pass_through: false,
+            farewell: false,
             menu_rects: &[panel],
             console: (1220, 12),
         });
@@ -342,6 +386,7 @@ fn the_open_window_claims_only_its_own_rects() {
             height: 720,
             carrying: true,
             pass_through: false,
+            farewell: false,
             menu_rects: &[panel],
             console: (1220, 12),
         }),
@@ -365,6 +410,7 @@ fn the_edit_region_is_the_bubbles_plus_the_console() {
             height: 720,
             carrying: false,
             pass_through: false,
+            farewell: false,
             menu_rects: &[],
             console: (1220, 12),
         }),
@@ -381,6 +427,7 @@ fn the_edit_region_is_the_bubbles_plus_the_console() {
             height: 720,
             carrying: false,
             pass_through: false,
+            farewell: false,
             menu_rects: &[],
             console: (1220, 12),
         }),
@@ -401,6 +448,7 @@ fn the_carry_region_is_the_whole_output() {
             height: 720,
             carrying: true,
             pass_through: false,
+            farewell: false,
             menu_rects: &[],
             console: (1220, 12),
         }),
@@ -439,6 +487,7 @@ fn the_region_resync_law_catches_every_missed_lane() {
             height: 720,
             carrying,
             pass_through,
+            farewell: false,
             menu_rects,
             console,
         })

@@ -130,6 +130,17 @@ pub fn render_scene(
         paint_brand(pixels, width, height, elapsed, &chrome_style);
         return;
     }
+    // The farewell (night-cafe-3, the owner's ask: the opening
+    // cinematic shows twice, start to turn-off): the oQs word alone
+    // owns the canvas while the goodbye runs — nothing else paints,
+    // the scene closes at the word's own bound (the tick's lane).
+    // PAINT-ONLY like the openings before it: the input region is
+    // the goodbye's own inertness (empty — the region law), never
+    // the painted world.
+    if let Some(elapsed) = chrome.farewell {
+        paint_brand(pixels, width, height, elapsed, &chrome_style);
+        return;
+    }
     // The press motion (night-cybergym-13): every pressed bubble —
     // and every pressed window cell, through the window's own paint —
     // rides the ONE motion law the sheet names, synchronized on the

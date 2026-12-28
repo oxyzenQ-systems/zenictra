@@ -43,6 +43,12 @@ pub struct Chrome {
     /// paints at [`window_fade_alpha`] until the ramp lands and the
     /// menu folds. None while no fade runs.
     pub window_closing_ms: Option<u64>,
+    /// The farewell's live clock (night-cafe-3, the owner's ask:
+    /// the opening cinematic twice, start to turn-off): the elapsed
+    /// ms since the turn-off began — the oQs word alone owns the
+    /// canvas while the goodbye runs, and the scene closes at the
+    /// word's own bound. None while no goodbye runs.
+    pub farewell: Option<u64>,
     /// The brand flash's live clock (night-cybergym-13): the elapsed
     /// ms since the opening began — the word alone owns the canvas
     /// until the fade lands (or a skip ends it at once). None while
@@ -252,6 +258,14 @@ pub(super) fn input_rects(inputs: &RegionInputs<'_>) -> Vec<(i32, i32, i32, i32)
         // synthetic gesture it is replaying.
         return Vec::new();
     }
+    if inputs.farewell {
+        // The goodbye window (night-cafe-3): while the farewell's
+        // word owns the canvas the overlay is INERT — the turn-off
+        // is committed, nothing fires and nothing moves for the
+        // word's short life, every click falling through to the
+        // apps below.
+        return Vec::new();
+    }
     if inputs.carrying {
         // A carried bubble, a dragged console, or a window dragged
         // by its grip, scrolled or resized owns the whole output.
@@ -293,6 +307,9 @@ pub struct RegionInputs<'a> {
     pub height: i32,
     pub carrying: bool,
     pub pass_through: bool,
+    /// True while the farewell word runs (night-cafe-3): the
+    /// goodbye is inert, the region empty.
+    pub farewell: bool,
     pub menu_rects: &'a [(i32, i32, i32, i32)],
     pub console: (i32, i32),
 }

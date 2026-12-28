@@ -27,6 +27,9 @@ impl SceneState {
                 || self.scroll_carry.is_some()
                 || self.resize_carry.is_some(),
             pass_through: self.pass_through,
+            // night-cafe-3: the goodbye word's own inertness — the
+            // region empties for the farewell's whole life.
+            farewell: self.farewell.is_some(),
             menu_rects: &self.menu_rects_live(),
             console: self.console,
         })
@@ -146,6 +149,43 @@ impl SceneState {
         }
     }
 
+    /// Begin the farewell (night-cafe-3, the owner's ask: the
+    /// opening cinematic shows twice, start to turn-off): the oQs
+    /// word replayed as the leaving word — armed by the turn-off
+    /// row (the GUI lane) or the player's gate-closed verdict (the
+    /// CLI `off` lane). The goodbye owns the canvas alone: any live
+    /// opening dies with the fold, the window and its form with
+    /// it, the replay disarmed, the input region emptied (nothing
+    /// fires while the word runs), and the scene CLOSES at the
+    /// word's own bound — the tick's lane, the same cleanup the
+    /// closed flag always walked. Idempotent (a second call while
+    /// the word runs is silence), and a no-op on a scene already
+    /// closed (there is no screen left to say goodbye on).
+    pub(super) fn begin_farewell(&mut self) {
+        if self.closed || self.farewell.is_some() {
+            return;
+        }
+        self.birth = None;
+        self.brand = None;
+        // A turn-off that races the startup landing keeps the
+        // banner honest: the world never stood, the goodbye owns
+        // the story and the banner is the opening's own word.
+        self.birth_landed = false;
+        self.farewell = Some(std::time::Instant::now());
+        self.farewell_frame = 0;
+        self.window_closing = None;
+        self.menu = MenuState::Closed;
+        self.window_press = None;
+        self.kbd_form = None;
+        self.disarm_replay();
+        if self.apply_input_region().is_err() {
+            self.closed = true;
+        }
+        if self.repaint().is_err() {
+            self.closed = true;
+        }
+    }
+
     /// Skip the brand flash (night-cybergym-13): any input ends the
     /// opening at once — the same law the birth rides, the
     /// interaction never waits. Idempotent.
@@ -221,6 +261,12 @@ impl SceneState {
                 birth: self.birth.map(|start| start.elapsed().as_millis() as u64),
                 window_closing_ms: self
                     .window_closing
+                    .map(|start| start.elapsed().as_millis() as u64),
+                // The goodbye's own clock (night-cafe-3): the
+                // farewell's live elapsed — the word the paint
+                // reads while the goodbye runs.
+                farewell: self
+                    .farewell
                     .map(|start| start.elapsed().as_millis() as u64),
                 // The opening clock (night-cybergym-13): the brand
                 // flash's live elapsed, the press motion and its own
