@@ -295,7 +295,7 @@ fn the_crest_plays_the_full_360_on_rendered_bytes() {
     // ending where it began.
     let period = super::window_rim::RIM_PERIOD_MS;
     let mut positions: Vec<f64> = Vec::new();
-    // 26 points: phases 0.02, 0.06, ..., 0.98, 1.02 (≡ 0.02) — the
+    // 26 points: phases 0.02, 0.06, ..., 0.98, 1.02 (== 0.02) — the
     // LAST pair straddles the seam and closes the turn.
     for k in 0..=25u64 {
         let phase_ms = ((2 * k + 1) * period) / 50;
