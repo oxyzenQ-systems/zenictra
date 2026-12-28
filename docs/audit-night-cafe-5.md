@@ -110,9 +110,13 @@ The owner quoted the option whole; it landed whole:
   swatch keeps its center dot (its own mark language; its internal
   mark-word is machinery, never painted).
 - **The selection ring's green retired** for the live color's
-  bright twin (oklab, 0.40 toward white) — one mark language with
+  bright twin (oklab, 0.55 toward white) — one mark language with
   the underline and the theme; the refusal yellow keeps its own
-  verdict law, untouched.
+  verdict law, untouched. CI's PROOF BATTERY caught the first
+  cut live: a 0.40 twin sat BENEATH the edit ring's 0.45 white
+  lift and the ring-pixel probe read 0 px of change — the
+  selection must ride ABOVE the ring it sits beside, and the
+  distinctness is now a pinned law beside the twin's own bytes.
 - **The hover**: the cell under the finger lifts one pixel and its
   bevel catches more light — both tokens (`HOVER_LIFT_PX`,
   `HOVER_BEVEL_LIFT`) live in cinema.rs, the one file that owns
