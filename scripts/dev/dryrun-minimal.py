@@ -464,11 +464,23 @@ def main() -> int:
         ok and "key-constant" in name,
         name,
     )
-    ok, _name = sm_minimal.is_residue(key_prep, 1)
+    ok, name = sm_minimal.is_residue(key_prep, 1)
     check(
-        "the stack store itself is NOT residue",
+        "the key-prep unit's store half is admitted residue (the "
+        "stale stack value is kernel garbage, probe-uninducible)",
+        ok and "key store half" in name,
+        name,
+    )
+    stray_store = [
+        enc(0x07, 2, 0, 0, -4),       # an add, not the key const
+        enc(0x63, 10, 2, -4, 0),      # a stack store without the prep
+        EXIT,
+    ]
+    ok, _name = sm_minimal.is_residue(stray_store, 1)
+    check(
+        "a stack store outside the prep unit is NOT residue",
         not ok,
-        "only the constant prep and the null guard are the class",
+        "only the key lane's own unit is the class",
     )
     stray = [
         enc(0xB7, 3, 0, 0, 7),        # a plain mov — a clean survivor

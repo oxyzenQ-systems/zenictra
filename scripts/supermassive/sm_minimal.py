@@ -443,6 +443,24 @@ def is_residue(words: list, idx: int) -> tuple[bool, str]:
         # stx [r10+off], rX — the key riding to its stack slot.
         if nxt_code == 0x63 and nxt_dst == 10 and nxt_src == dst:
             return True, "the key-constant prep feeding a lookup key"
+    if code == 0x63 and dst == 10 and idx > 0:
+        # The key-prep unit's STORE half: `stx [r10+off], rX` whose
+        # previous word is the key constant — one semantic unit
+        # with the mov32 (the lookup's key lane). Its mutation's
+        # effect rides the STALE STACK VALUE (kernel-determined
+        # garbage, probe-uninducible): one kernel's garbage lands
+        # out of range and the probe catches the broken key, and
+        # another's lands on a working slot and the probe sees a
+        # whole healthy run — the live harvest's own lesson, the
+        # same word witnessed on one kernel line and clean on
+        # another).
+        prev_code, _pd, _ps, _po, prev_imm = decode_insn(words[idx - 1])
+        if prev_code == 0xB4:
+            return True, (
+                f"the key store half of the prep unit (the constant "
+                f"{prev_imm}'s stack slot — the stale value is the "
+                "kernel's own garbage, probe-uninducible)"
+            )
     return False, ""
 
 
