@@ -252,6 +252,46 @@ def main() -> int:
         err,
     )
 
+    # ── The fd patcher (the fourth live-run scar, pinned) ──────
+    body = [
+        enc(0x18, 6, 1, 0, 0xAAAA),   # slot 0..1: the ring map
+        0,
+        enc(0x18, 7, 1, 0, 0xBBBB),   # slot 2..3: the control map
+        0,
+        enc(0x18, 8, 1, 0, 0xCCCC),   # slot 4..5: the dropped map
+        0,
+        EXIT,                          # slot 6
+    ]
+    roles = {0: "events", 2: "control", 4: "dropped"}
+    maps = {"events": 31, "control": 32, "dropped": 33}
+    patched, why = sm_mutate._patch_maps(body, roles, maps)
+    ok_patch = (
+        not why
+        and patched is not None
+        and patched[0] == (enc(0x18, 6, 1, 0, 0xAAAA) & 0xFFFFFFFF00000000) | 31
+        and patched[2] & 0xFFFFFFFF == 32
+        and patched[4] & 0xFFFFFFFF == 33
+        and patched[1] == 0 and patched[3] == 0 and patched[5] == 0
+        and patched[6] == EXIT
+    )
+    check(
+        "the fd patcher rewrites every pseudo map imm by role",
+        ok_patch,
+        f"why={why!r} patched={patched[:3] if patched else None}",
+    )
+    _p, why = sm_mutate._patch_maps(body, {0: "events"}, maps)
+    check(
+        "an un-roled pseudo load refuses judgment",
+        bool(why) and "no role" in why,
+        why,
+    )
+    _p, why = sm_mutate._patch_maps(body, roles, {"events": 31})
+    check(
+        "a missing drill map refuses judgment",
+        bool(why) and "no drill map" in why,
+        why,
+    )
+
     # ── The probe verdict judge ────────────────────────────────
     head = [(16, 1), (16, 0), (105, 0)]
     demand = 200

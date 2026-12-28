@@ -506,12 +506,18 @@ def _create_drill_maps() -> tuple[dict, str]:
     }, ""
 
 
-def _patch_maps(words: list[int], roles: dict) -> tuple[list[int], str]:
+def _patch_maps(
+    words: list[int], roles: dict, maps: dict,
+) -> tuple[list[int], str]:
     """The body with every pseudo map ldimm64's imm rewritten to
     the drill's own fd for that role (the verifier's own
     resolve_pseudo_ldimm64 will read OUR fds at load time — the
     xlated image's imm carries the kernel's map pointer, useless
-    and un-usable across loads)."""
+    and un-usable across loads). The two tables, named: `roles`
+    maps the ldimm64's SLOT to its role name, `maps` the role
+    name to the drill's own fd — the fourth live-run scar was a
+    KeyError between them, caught by the traceback row and pinned
+    at home ever since (the dry-run's patch control)."""
     insns, err = parse_insns(words)
     if err:
         return [], err
@@ -526,7 +532,13 @@ def _patch_maps(words: list[int], roles: dict) -> tuple[list[int], str]:
                         f"the pseudo map load at slot {insn.slot} carries "
                         "no role — the drill refuses to guess"
                     )
-                out[idx] = (insn.word & 0xFFFFFFFF00000000) | (roles[role] & 0xFFFFFFFF)
+                fd = maps.get(role)
+                if fd is None:
+                    return [], (
+                        f"no drill map for the role {role} — the maps "
+                        "never carried it"
+                    )
+                out[idx] = (insn.word & 0xFFFFFFFF00000000) | (fd & 0xFFFFFFFF)
             idx += 2
         else:
             idx += 1
@@ -816,7 +828,7 @@ def probe_once(
     if not maps:
         return "error", why
     try:
-        patched, why = _patch_maps(words, roles)
+        patched, why = _patch_maps(words, roles, maps)
         if not patched:
             return "error", why
         prog_fd, why = _load_prog(patched, btf_id)
