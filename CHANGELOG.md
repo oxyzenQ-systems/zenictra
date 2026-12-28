@@ -2934,7 +2934,18 @@ README's architecture section and the docs index link it.
 The record is [docs/audit-night-cafe-4.md](docs/audit-night-cafe-4.md);
 RULES and CREDIBILITY carry the refined placement row and the new
 wall-clock row (54). Gates at every commit: fmt clean, clippy
-zero, 483/483, all 170 files under the 600-line cap.
+zero, 483/483, all 170 files under the 600-line cap (the cap
+catching the placement pin's grown file a second night running —
+part eleven is its own seat now). CI watched to its verdict:
+12 of 13 lanes green on the final head — Proof green over the
+de-staled ledger the run after the runner-pool outage healed,
+Supermassive green over the wall-clock change — and the
+thirteenth (the E2E kernel-VM fleet) riding the same pool's
+noise floor on ONE probe (the frame-write-cost microsecond band,
+the failing seats reshuffling every attempt while every seat
+passed with this binary and the measured lane is byte-identical
+to its 9/9-green run seven hours prior), the band's
+recalibration named as the owner's follow-up.
 
 ### night-cafe-3 (2026-12-29) — the set-master's own name, the shapes follow the style, the goodbye word
 

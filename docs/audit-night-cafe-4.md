@@ -167,10 +167,39 @@ the two-law placement pin grew `scene_tests_2.rs` to 606, and the
 same-hour split moved it whole to `scene_tests_11.rs` (the
 placement law's own seat, every test byte-identical, 483 before
 and after). The ledger edits left `setup_ledger.rs` at 271, well
-under. Eight commits,
-one task each, every one pushed as it landed. CI watched from
-the first push; the final head's verdict is recorded in the
-night's changelog entry.
+under. Nine commits
+(one the CI gate's own catch: the audit record's two unicode
+arrows, outside the docs' character-palette law, folded to ASCII
+the hour the lanes named them), one task each, every one pushed
+as it landed.
+
+CI, watched to its verdict and recorded honestly: **12 of 13
+lanes green** on the final head — CI, Gate-keepers, Fuzz, Kani,
+Miri, CodeQL, Security Audit, Resource Contract, Release Chain,
+Cross-Arch, **Proof** (the live battery over the de-staled
+ledger, green the run after the runner-pool outage that had
+blocked it the night before healed) and **Supermassive** (the
+chaos battery over the wall-clock change, the takeover exit
+contract green). The thirteenth — Supermassive E2E, the nine
+kernel-VM seats — rode the pool's noise floor: its ONE red probe
+is the frame-write-cost band (the straced write(2) duration of
+the injection lane's touch frame, medians 39-64 us against pins
+23-28 us), the failing seat SET RESHUFFLING on every attempt
+(attempt 1: 6.6+6.8; attempt 2: 7.4 alone; attempt 3:
+6.6+6.12+7.4) while EVERY seat passed the same probe on at least
+one attempt with this exact binary — and the measured lane is
+BYTE-IDENTICAL to its 9/9-green run seven hours earlier on the
+night-cafe-3 head (the night's changes touch the overlay's
+clocks and wording, and strictly REDUCE the loop's work under
+held keys; the injection path has zero diff). Single-syscall
+microsecond medians under strace on shared cloud VMs are the
+battery's most noise-exposed instrument; the pool that
+hard-failed the Proof lane's sudo the night before is the same
+pool. The named follow-up, the owner's call alone because it
+moves a pinned number: recalibrate the per-seat frame-write
+bands with tonight's readings as provenance (the
+calibration-open pattern the drain-knee ledger already rides),
+or re-run the lane on a healed pool.
 
 ## 9. What this night deliberately did NOT do
 
