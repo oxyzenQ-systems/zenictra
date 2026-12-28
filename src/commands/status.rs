@@ -18,7 +18,7 @@
 
 use aya::maps::{Array, Map, MapData};
 
-use crate::ebpf::floor::{FloorVerdict, kernel_floor_verdict};
+use crate::ebpf::floor::{FloorVerdict, kernel_ceiling_verdict, kernel_floor_verdict};
 use crate::ebpf::loader;
 use crate::ebpf::loader::control;
 use crate::ebpf::pin;
@@ -125,12 +125,28 @@ pub(crate) fn kernel_support_line(
     if let Some(verdict) = kernel_floor_verdict(Some(release)) {
         return match verdict {
             FloorVerdict::TooOld { release } => {
-                format!("kernel: {release} (below the 6.6 floor — attach refuses)")
+                // night-cafe-5, the owner's cold refusal: the row
+                // names the minimum and the lane, professional and
+                // clean.
+                format!(
+                    "kernel: {release} (below the 6.6 LTS minimum — zenictra \
+                     refuses to run here)"
+                )
             }
             FloorVerdict::Unverifiable { detail } => {
                 format!("kernel: {release} (unverifiable: {detail})")
             }
         };
+    }
+    // night-cafe-5: beyond the newest tested line, the row carries
+    // the honest caution — never a refusal.
+    if let Some(crate::ebpf::floor::CeilingVerdict::BeyondTested { release: seen }) =
+        kernel_ceiling_verdict(Some(release))
+    {
+        return format!(
+            "kernel: {seen} (beyond the newest tested line 7.4 — too latest, no \
+             smooth-run promise; running with care, as tuned)"
+        );
     }
     if lockdown_blocks {
         return format!("kernel: {release} (floor holds; lockdown blocks BPF program load)");

@@ -88,3 +88,61 @@ fn the_kernel_floor_reads_rc_shaped_releases_by_their_numeric_prefix() {
     assert!(kernel_floor_verdict(Some("6.rc")).is_some());
     assert!(kernel_floor_verdict(Some("rc.1")).is_some());
 }
+
+#[test]
+fn the_tested_ceiling_admits_the_tested_span_and_names_every_newer_line() {
+    // night-cafe-5, the owner's two-sided contract's upper half: the
+    // E2E matrix's newest proven line is 7.4 — every release at or
+    // below it reads None (the span admits), and every NEWER line
+    // reads BeyondTested: 7.5, 7.10, 8.0, a future 9.1. The patch
+    // tail of the tested line is INSIDE the line (7.4.3 admits — a
+    // patch release never widens the promise past its own line).
+    use crate::ebpf::floor::{CeilingVerdict, TESTED_CEILING, kernel_ceiling_verdict};
+    assert_eq!(
+        TESTED_CEILING,
+        (7, 4),
+        "the owner's next tested line moves this constant"
+    );
+    // The tested span: the floor itself, the mid LTS lines, the
+    // ceiling's own line and its patch tails.
+    for release in [
+        "6.6.0-arch1-1",
+        "6.8.0-1018-azure",
+        "6.12.0-arch1-1",
+        "7.0.0-42-default",
+        "7.4.0",
+        "7.4.1-zen",
+        "7.4.12-custom",
+    ] {
+        assert!(
+            kernel_ceiling_verdict(Some(release)).is_none(),
+            "{release} sits inside the tested span"
+        );
+    }
+    // The beyond lines: minor past the ceiling, the next major, a
+    // far future — all named, none refused.
+    for release in ["7.5.0", "7.10.5-generic", "8.0.0", "9.1.2-future"] {
+        assert!(
+            matches!(
+                kernel_ceiling_verdict(Some(release)),
+                Some(CeilingVerdict::BeyondTested { .. })
+            ),
+            "{release} is beyond the newest tested line — the caution names it"
+        );
+    }
+    // The rc shape rides the same numeric-prefix law as the floor.
+    assert!(kernel_ceiling_verdict(Some("7.5-rc1")).is_some());
+    assert!(kernel_ceiling_verdict(Some("7.4-rc7+")).is_none());
+}
+
+#[test]
+fn the_tested_ceiling_is_silent_where_it_cannot_speak() {
+    // night-cafe-5: the ceiling is a CAUTION, never a refusal — an
+    // unreadable release (None, empty, unparsable) is the FLOOR's
+    // refusal to make; the ceiling stays silent there, because a
+    // warning that guesses is the fake hope this contract refuses.
+    use crate::ebpf::floor::kernel_ceiling_verdict;
+    assert!(kernel_ceiling_verdict(None).is_none());
+    assert!(kernel_ceiling_verdict(Some("")).is_none());
+    assert!(kernel_ceiling_verdict(Some("not-a-kernel")).is_none());
+}

@@ -38,7 +38,7 @@
 //! exact capability `on` needs, named by its refusal (EACCES: the
 //! uaccess grant has not landed or no local seat holds it).
 
-use crate::ebpf::floor::kernel_floor_verdict;
+use crate::ebpf::floor::{kernel_ceiling_verdict, kernel_floor_verdict};
 use crate::ebpf::loader;
 use crate::ebpf::pin;
 use crate::output::{fail_line, ok_line, warn_line};
@@ -278,15 +278,30 @@ fn probe_rows() -> Vec<Row> {
     let release = loader::kernel_release();
     let release_s = release.as_deref().unwrap_or("(unreadable)");
     rows.push(match kernel_floor_verdict(release.as_deref()) {
-        None => Row::new(
-            "kernel",
-            Verdict::Ok,
-            format!("{release_s} — the 6.6 floor holds"),
-        ),
+        None => match kernel_ceiling_verdict(release.as_deref()) {
+            // night-cafe-5: the floor holds AND the line is beyond
+            // the newest tested seat — the row stays OK, the honest
+            // caution rides the note (the machine works; the
+            // promise does not follow it past the tested span).
+            Some(crate::ebpf::floor::CeilingVerdict::BeyondTested { release: seen }) => Row::new(
+                "kernel",
+                Verdict::Ok,
+                format!(
+                    "{seen} — the 6.6 floor holds; beyond the newest tested \
+                         line 7.4: no smooth-run promise, running with care"
+                ),
+            ),
+            None => Row::new(
+                "kernel",
+                Verdict::Ok,
+                format!("{release_s} — the 6.6 floor holds"),
+            ),
+        },
         Some(crate::ebpf::floor::FloorVerdict::TooOld { release }) => Row::new(
             "kernel",
             Verdict::Denied,
-            format!("{release} is below the 6.6 floor"),
+            // night-cafe-5, the owner's cold refusal wording.
+            format!("{release} is below the 6.6 LTS minimum — zenictra refuses to run here"),
         ),
         Some(crate::ebpf::floor::FloorVerdict::Unverifiable { detail }) => Row::new(
             "kernel",

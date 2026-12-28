@@ -47,6 +47,58 @@ fn refusing_facts() -> DoctorFacts {
     }
 }
 
+/// night-cafe-5's third shape: the floor holds AND the line is
+/// newer than the matrix's newest proven seat — the caution rows,
+/// never a refusal.
+fn beyond_tested_facts() -> DoctorFacts {
+    DoctorFacts {
+        root: false,
+        kernel_release: "8.0.0-future".to_string(),
+        floor: FloorOutcome::BeyondTested {
+            release: "8.0.0-future".to_string(),
+        },
+        lockdown_blocks: false,
+        bpffs: true,
+        vmlinux_btf: true,
+        wayland: WaylandState::Display("wayland-1".to_string()),
+        uinput_writable: true,
+        uinput_error: None,
+        uaccess: None,
+        tap: TapState::Complete,
+    }
+}
+
+#[test]
+fn the_beyond_tested_kernel_row_carries_the_caution_never_a_refusal() {
+    // night-cafe-5, the owner's upper half: a kernel newer than the
+    // newest tested line (7.4) is a WARNING — the row names the
+    // honest "no smooth-run promise", the warnings block carries the
+    // same caution with the report-back fix, and NOTHING in the text
+    // reads as a refusal (the machine works; the promise does not
+    // follow it past the tested span).
+    let (text, healthy) = render_report(&beyond_tested_facts(), false);
+    assert!(
+        text.contains("8.0.0-future (beyond the newest tested line 7.4"),
+        "the kernel row carries the beyond-tested caution:\n{text}"
+    );
+    assert!(
+        text.contains("no smooth-run promise"),
+        "the row sells no hope:\n{text}"
+    );
+    assert!(
+        !text.contains("refuses to run"),
+        "the beyond-tested row never refuses:\n{text}"
+    );
+    assert!(
+        text.contains("! kernel 8.0.0-future is newer than the newest tested line"),
+        "the warnings block carries the caution's own bullet:\n{text}"
+    );
+    assert!(
+        healthy,
+        "the beyond-tested shape is a healthy machine carrying a caution"
+    );
+}
+
 #[test]
 fn the_banner_carries_the_interpunct_and_opens_with_one_blank() {
     // The sibling's banner law: `· doctor` — the interpunct the

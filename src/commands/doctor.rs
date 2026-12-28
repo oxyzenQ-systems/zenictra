@@ -36,7 +36,7 @@
 //! verdict, and the doctor says so), invent new probes, or touch
 //! any state — the verb is read-only end to end.
 
-use crate::ebpf::floor::{self, FloorVerdict};
+use crate::ebpf::floor::{self, CeilingVerdict, FloorVerdict};
 use crate::ebpf::loader;
 use crate::ebpf::pin;
 use crate::mtouch::uaccess::{self, UaccessState};
@@ -70,6 +70,10 @@ enum TapState {
 enum FloorOutcome {
     /// The release meets the floor — the row rides the bare release.
     Met,
+    /// The release meets the floor AND sits beyond the newest
+    /// tested line (night-cafe-5): the honest caution — too latest,
+    /// no smooth-run promise — rides the row, the verbs still run.
+    BeyondTested { release: String },
     /// Below the floor — every verb refuses there.
     TooOld { release: String },
     /// The release was unreadable — the safe direction refuses.
@@ -116,7 +120,15 @@ fn collect_facts() -> DoctorFacts {
     let root = loader::current_user_is_root();
     let release = loader::kernel_release();
     let floor = match floor::kernel_floor_verdict(release.as_deref()) {
-        None => FloorOutcome::Met,
+        None => match floor::kernel_ceiling_verdict(release.as_deref()) {
+            // night-cafe-5: the floor holds AND the line is newer
+            // than the matrix's newest proven seat — the caution
+            // rides the row, never a refusal.
+            Some(CeilingVerdict::BeyondTested { release: seen }) => FloorOutcome::BeyondTested {
+                release: seen.to_string(),
+            },
+            None => FloorOutcome::Met,
+        },
         Some(FloorVerdict::TooOld { release: seen }) => FloorOutcome::TooOld {
             release: seen.to_string(),
         },
@@ -239,8 +251,21 @@ fn render_report(facts: &DoctorFacts, color: bool) -> (String, bool) {
     // check is invented here.
     let kernel_row = match &facts.floor {
         FloorOutcome::Met => facts.kernel_release.clone(),
+        // night-cafe-5, the owner's honest caution: the line runs,
+        // the promise does not follow it past the tested span.
+        FloorOutcome::BeyondTested { release } => {
+            format!(
+                "{release} (beyond the newest tested line 7.4 — too latest, no \
+                 smooth-run promise; running with care, as tuned)"
+            )
+        }
+        // night-cafe-5, the owner's cold refusal: professional,
+        // named, clean — never a crash, never a degraded run.
         FloorOutcome::TooOld { release } => {
-            format!("{release} (below the 6.6.0 minimum — attach is refused)")
+            format!(
+                "{release} (below the 6.6 LTS minimum — zenictra refuses to run \
+                 here: the fentry input tap needs the 6.6+ kernel lane)"
+            )
         }
         FloorOutcome::Unverifiable { detail } => detail.clone(),
     };
@@ -372,6 +397,16 @@ fn render_report(facts: &DoctorFacts, color: bool) -> (String, bool) {
     }
     match &facts.floor {
         FloorOutcome::Met => {}
+        // night-cafe-5: the beyond-tested caution rides the warnings
+        // block too — the inline fix pattern holds (the fix is
+        // knowledge, not a command: report back, the owner's next
+        // tested line widens the span).
+        FloorOutcome::BeyondTested { release } => warnings.push(format!(
+            "kernel {release} is newer than the newest tested line (7.4) — too \
+             latest: no smooth-run promise at this line. zenictra runs with care, \
+             as tuned; if a kernel lane misbehaves here, report the release — the \
+             owner's next tested line widens the span"
+        )),
         FloorOutcome::TooOld { release } => warnings.push(format!(
             "kernel {release} is below zenictra's minimum 6.6 — the tap's eBPF \
              surfaces need 6.6.0 or newer. Upgrade the kernel (any current LTS \
@@ -435,8 +470,14 @@ fn render_report(facts: &DoctorFacts, color: bool) -> (String, bool) {
     // — for a non-root run — the session station must all hold. The
     // tap's live state never counts; the root distortion is a
     // caution, never a failure.
-    let ok = matches!(facts.floor, FloorOutcome::Met)
-        && !facts.lockdown_blocks
+    // night-cafe-5: the beyond-tested line is a HEALTHY machine
+    // carrying a caution (the owner's contract: too latest is a
+    // warning, never a refusal) — the exit verdict admits it with
+    // the floor-met shape.
+    let ok = matches!(
+        facts.floor,
+        FloorOutcome::Met | FloorOutcome::BeyondTested { .. }
+    ) && !facts.lockdown_blocks
         && facts.bpffs
         && facts.vmlinux_btf
         && (facts.root || {

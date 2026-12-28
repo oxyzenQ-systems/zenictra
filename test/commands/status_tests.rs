@@ -23,15 +23,40 @@ fn the_kernel_row_says_verified_supported_when_all_four_surfaces_hold() {
 
 #[test]
 fn the_kernel_row_names_the_release_when_the_floor_refuses() {
+    // night-cafe-5, the owner's cold refusal wording: professional,
+    // named, clean — never a crash.
     assert_eq!(
         kernel_support_line(Some("5.15.0-1027-aws"), false, true, true),
-        "kernel: 5.15.0-1027-aws (below the 6.6 floor — attach refuses)"
+        "kernel: 5.15.0-1027-aws (below the 6.6 LTS minimum — zenictra refuses to run here)"
     );
     // The superseded 6.1 floor (night-independent-3's pinned case):
     // below 6.6, refused by name.
     assert_eq!(
         kernel_support_line(Some("6.1.0-vanilla"), false, true, true),
-        "kernel: 6.1.0-vanilla (below the 6.6 floor — attach refuses)"
+        "kernel: 6.1.0-vanilla (below the 6.6 LTS minimum — zenictra refuses to run here)"
+    );
+}
+
+#[test]
+fn the_kernel_row_carries_the_beyond_tested_caution_never_a_refusal() {
+    // night-cafe-5, the upper half of the owner's contract: a kernel
+    // newer than the newest tested line runs ON — the row carries
+    // the honest caution, no smooth-run promise, and the refusal
+    // vocabulary never fires there.
+    assert_eq!(
+        kernel_support_line(Some("7.5.0-arch1-1"), false, true, true),
+        "kernel: 7.5.0-arch1-1 (beyond the newest tested line 7.4 — too latest, no \
+         smooth-run promise; running with care, as tuned)"
+    );
+    assert_eq!(
+        kernel_support_line(Some("8.0.0-future"), false, true, true),
+        "kernel: 8.0.0-future (beyond the newest tested line 7.4 — too latest, no \
+         smooth-run promise; running with care, as tuned)"
+    );
+    // The tested span itself keeps the quiet row.
+    assert_eq!(
+        kernel_support_line(Some("7.4.0-mainline"), false, true, true),
+        "kernel: 7.4.0-mainline (verified supported)"
     );
 }
 

@@ -97,6 +97,38 @@ fn wayland_socket() -> String {
 
 /// Run the on verb. Returns the process exit code.
 pub fn run(verbose: bool) -> i32 {
+    // 0. The kernel line's two-sided contract (night-cafe-5, the
+    //    owner's ask): a kernel below the 6.6 LTS minimum is a cold
+    //    professional refusal — never a crash, never a degraded run
+    //    that pretends — and a kernel beyond the newest TESTED line
+    //    (7.4) runs on with the honest warning: too latest, no
+    //    smooth-run promise, running with care as tuned. The dragon
+    //    knows its limits; it does not sell hope in either
+    //    direction.
+    let release = crate::ebpf::loader::kernel_release();
+    match crate::ebpf::floor::kernel_floor_verdict(release.as_deref()) {
+        None => {}
+        Some(crate::ebpf::floor::FloorVerdict::TooOld { release: seen }) => {
+            eprintln!(
+                "zenictra: kernel {seen} is below the 6.6 LTS minimum — this build refuses \
+                 to run here (the fentry input tap needs the 6.6+ kernel lane)"
+            );
+            return 1;
+        }
+        Some(crate::ebpf::floor::FloorVerdict::Unverifiable { detail }) => {
+            eprintln!("zenictra: {detail}");
+            return 1;
+        }
+    }
+    if let Some(crate::ebpf::floor::CeilingVerdict::BeyondTested { release: seen }) =
+        crate::ebpf::floor::kernel_ceiling_verdict(release.as_deref())
+    {
+        eprintln!(
+            "zenictra: kernel {seen} is newer than the newest tested line (7.4) — too \
+             latest: no smooth-run promise at this line, running with care, as tuned"
+        );
+    }
+
     // 1. The control plane: refuse honestly when the tap is not
     //    attached, before anything else happens.
     let mut control = match open_control_array() {
