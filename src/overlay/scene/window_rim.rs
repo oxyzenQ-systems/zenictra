@@ -57,15 +57,38 @@ pub(crate) fn rim_pos(x: i32, y: i32, outer: (i32, i32, i32, i32)) -> f64 {
     walked / f64::from(2 * (ow + oh))
 }
 
+/// The crest's half-width, as a fraction of the perimeter
+/// (night-cafe-5): the traveling light spans one twelfth of the rim
+/// (a ~180 px banner on the set-master's frame), its peak at the
+/// phase, falling to nothing at a twenty-fourth each way.
+///
+/// night-cafe-5, the owner's live report ("the rim reads stuck, not
+/// playing the 360"): the first crest was a raised cosine HALF A
+/// TURN wide — a thousand-pixel ambient wash whose peak's 3 px step
+/// per tick was invisible against the gradient it sat inside. The
+/// pace was already right (the owner set it); the SHAPE read dead.
+/// The compact crest is the fix: one distinct light, full live
+/// color at its peak and pure ink a twenty-fourth of the rim away,
+/// so the SAME 80 ms tick now moves a READABLE light around the
+/// border — the 360 plays.
+pub(crate) const RIM_CREST_HALF: f64 = 1.0 / 24.0;
+
 /// The crest's weight at one perimeter position, pure: 1.0 under the
-/// crest, fading to 0.0 half a turn away, a raised cosine (one
-/// smooth hill, no second crest). The crest sits at `phase` (0..1),
-/// so phase 0 is the front top-left corner and phase 1 is the corner
-/// again — the 360-degree walk the owner asked for.
+/// crest's peak, a raised cosine falling to 0.0 at
+/// [`RIM_CREST_HALF`] each way (one compact hill, no second crest,
+/// nothing beyond the crest's span). The crest sits at `phase`
+/// (0..1), so phase 0 is the front top-left corner and phase 1 is
+/// the corner again — the 360-degree walk the owner asked for; the
+/// distance wraps (a crest at 0.99 lights 0.01's neighborhood), the
+/// wrap the perimeter's own law.
 #[must_use]
 pub(crate) fn rim_wave(pos: f64, phase: f64) -> f64 {
-    let delta = pos - phase;
-    0.5 + 0.5 * (std::f64::consts::TAU * delta).cos()
+    let raw = (pos - phase).abs();
+    let delta = raw.min(1.0 - raw);
+    if delta >= RIM_CREST_HALF {
+        return 0.0;
+    }
+    0.5 + 0.5 * (std::f64::consts::PI * delta / RIM_CREST_HALF).cos()
 }
 
 /// One rim pixel's color, pure: the ink (the live color's dark twin,
