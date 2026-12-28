@@ -104,7 +104,7 @@ fn the_window_centers_on_the_canvas() {
     let words: Vec<&str> = labels.iter().map(|l| l.word.as_str()).collect();
     assert_eq!(
         &words[..2],
-        &["zenictra, A realtime setup.", ""],
+        &["zenictra set-master control", ""],
         "the banner is the title and its rule, the copyright retired"
     );
     assert!(

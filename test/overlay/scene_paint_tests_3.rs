@@ -323,7 +323,8 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
 )]
 fn the_banner_brand_line_wears_the_krypton_title_face() {
     // night-cybergym-4, the oxyzenQ-systems brand face: the
-    // banner's FIRST line — "zenictra, A realtime setup." — paints
+    // banner's FIRST line — "zenictra set-master control"
+    // (night-cafe-3's rename) — paints
     // in the oQs glyphs (the crystal cut), one scale above the
     // body text. The pin: the brand word's first glyph 'z' wears
     // the oQs top bar (chamfered at both ends — the first

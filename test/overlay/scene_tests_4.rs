@@ -165,7 +165,7 @@ fn the_window_size_never_moves_with_the_active_marker() {
     assert!(
         labels
             .iter()
-            .any(|l| l.word == "zenictra, A realtime setup."),
+            .any(|l| l.word == "zenictra set-master control"),
         "the banner's title stands"
     );
 }

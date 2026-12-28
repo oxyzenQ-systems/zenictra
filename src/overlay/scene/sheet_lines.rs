@@ -95,7 +95,12 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     // paints no grey anymore — the drag strip reads as the panel's
     // own black (the owner's ask: consistent with the parent).
     lines.push(Line::Grip);
-    lines.push(Line::Title("zenictra, A realtime setup.".to_string()));
+    // night-cafe-3, the owner's rename: the window's header names
+    // what the panel IS — the set-master's control surface. The
+    // old product tagline ("zenictra, A realtime setup.") stays
+    // the CLI banner's own word (its own surface, on.rs's lane);
+    // the window's title is the control center's own name.
+    lines.push(Line::Title("zenictra set-master control".to_string()));
     lines.push(Line::Rule);
 
     // ── MAIN (night-cybergym-7, the owner's total redesign: the

@@ -13,7 +13,7 @@ fn the_banner_lines_render_their_ink() {
     // banner's text owns a glyph — the window's header row paints
     // this exact word, and a missing glyph would silently drop the
     // punctuation from the owner's own banner.
-    for line in ["zenictra, A realtime setup."] {
+    for line in ["zenictra set-master control"] {
         for c in line.chars().filter(|c| *c != ' ') {
             assert!(glyph(c).is_some(), "{c:?} from {line:?} needs a glyph");
         }

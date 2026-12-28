@@ -96,10 +96,11 @@ pub fn glyph(c: char) -> Option<[u8; 8]> {
         ',' => return Some(MARK_COMMA),
         '/' => return Some(MARK_SLASH),
         // The banner's own punctuation (night-cybergym-3, the
-        // owner's header): "zenictra, A realtime setup." and
-        // "Copyright (c) 2026 rezky_nightky (oxyzenQ)" carry the
-        // comma and the paren pair — the glyphs the window's header
-        // rows paint with, the same ink every word rides.
+        // owner's header; night-cafe-3 renamed the window's title
+        // to "zenictra set-master control"): the paren pair and the
+        // underscore are the glyphs the window's header rows and
+        // the footer's author line paint with, the same ink every
+        // word rides.
         '(' => return Some(MARK_LEFT_PAREN),
         ')' => return Some(MARK_RIGHT_PAREN),
         // The owner's own name carries an underscore
