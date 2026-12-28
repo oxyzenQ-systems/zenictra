@@ -139,11 +139,10 @@ if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
 from pr_inject import UinputKeyboard  # noqa: E402
-from sm_drift import _major_minor  # noqa: E402
-from sm_env import run  # noqa: E402
-from sm_latency import _UsReader, _find_node  # noqa: E402
-from sm_report import Ledger, Step  # noqa: E402
 from sm_closure import closure_rows  # noqa: E402
+from sm_drift import _major_minor  # noqa: E402
+from sm_latency import _find_node, _UsReader  # noqa: E402
+from sm_report import Ledger, Step  # noqa: E402
 from sm_survival import _read_dropped  # noqa: E402
 from sm_tap import _BPF_STATS  # noqa: E402
 

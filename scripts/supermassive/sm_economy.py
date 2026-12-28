@@ -76,7 +76,6 @@ import os
 import re
 import select
 import shutil
-import struct
 import subprocess
 import sys
 import time
@@ -90,16 +89,16 @@ _PROOF_DIR = os.path.join(
 if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
+from pr_inject import _INPUT_EVENT as _FLOOR_EVENT  # noqa: E402
 from pr_inject import (  # noqa: E402
+    _UINPUT_SETUP,
+    _UINPUT_USER_DEV,
     UI_DEV_CREATE,
     UI_DEV_DESTROY,
     UI_DEV_SETUP,
     UI_SET_EVBIT,
     UI_SET_KEYBIT,
     UinputKeyboard,
-    _INPUT_EVENT as _FLOOR_EVENT,
-    _UINPUT_SETUP,
-    _UINPUT_USER_DEV,
     letter_for_code,
 )
 from pr_window import _PlayerReader  # noqa: E402
