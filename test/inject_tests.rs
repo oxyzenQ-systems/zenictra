@@ -537,7 +537,7 @@ fn the_self_calibrated_tail_buys_its_precision_measured() {
     let saved = spin_tail_ns();
     let (worst, tail) = crate::inject::measure();
     assert!(
-        crate::inject::FLOOR_NS <= tail && tail <= crate::inject::CAP_NS,
+        (crate::inject::FLOOR_NS..=crate::inject::CAP_NS).contains(&tail),
         "the calibrated tail {tail} ns rides outside the family's span"
     );
     assert_eq!(

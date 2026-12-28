@@ -511,22 +511,40 @@ def battery(led: Ledger, binary: str, seat_env: list, injector) -> None:
             f"{shape['ja']} ja, {shape['exits']} exits)"
         )
         if dead:
+            # The finding's own evidence, verbatim: the dead slots'
+            # dump lines ride the row itself — a finding that names
+            # its own bytes needs no second run to be understood.
+            dump_lines: dict[int, str] = {}
+            for m in re.finditer(r"^\s*(\d+):.*$", dump, re.MULTILINE):
+                dump_lines[int(m.group(1))] = m.group(0).strip()
+            evidence = " | ".join(
+                dump_lines.get(s, f"slot {s} (no dump line)")
+                for s in dead
+            )
             led.fail_row(
                 "the tap's xlated body is dataflow-minimal",
                 f"{len(dead)} provably-dead instruction(s) at slots "
-                f"{dead[:8]} — NOP-mutating any of them cannot change "
-                "an observable; the body carries weight it does not "
-                f"pay for ({summary})",
+                f"{dead} — deleting any of them cannot change an "
+                "observable; the body carries weight it does not "
+                f"pay for ({summary}) — the dead slots' own bytes: "
+                f"{evidence}",
             )
-            return
-        led.pass_row(
-            "the tap's xlated body is dataflow-minimal",
-            f"zero provably-dead instructions ({summary}) — every "
-            "instruction carries a side effect, a control effect, or "
-            "feeds a live read: the counted straight line is the "
-            "PROVEN-MINIMAL straight line, conservative by stated "
-            "scope (value-identity redundancy out of scope)",
-        )
+            # The drill runs anyway (the cross-validation law): the
+            # dynamic half either WITNESSES the deadness (a NOP
+            # mutation loading clean and passing the whole probe —
+            # the kernel itself running the body without the
+            # instruction's effect) or contradicts it (a probe
+            # catch — the analysis is wrong, named red below).
+        else:
+            led.pass_row(
+                "the tap's xlated body is dataflow-minimal",
+                f"zero provably-dead instructions ({summary}) — every "
+                "instruction carries a side effect, a control effect, "
+                "or feeds a live read: the counted straight line is "
+                "the PROVEN-MINIMAL straight line, conservative by "
+                "stated scope (value-identity redundancy out of "
+                "scope)",
+            )
 
         # ── The dynamic drill: the per-instruction witness ──────
         with ProbeDevice() as device:
@@ -554,6 +572,7 @@ def battery(led: Ledger, binary: str, seat_env: list, injector) -> None:
             counts: dict[str, int] = {}
             cleans: list[int] = []
             errors: list[str] = []
+            verdicts_by_slot: list[str] = []
             for slot in range(len(words)):
                 mutated = list(words)
                 mutated[slot] = _NOP_WORD
@@ -561,6 +580,7 @@ def battery(led: Ledger, binary: str, seat_env: list, injector) -> None:
                     device, btf_id, mutated, roles,
                 )
                 counts[verdict] = counts.get(verdict, 0) + 1
+                verdicts_by_slot.append(verdict)
                 table.append(f"slot {slot}: {verdict}")
                 if verdict == "clean":
                     cleans.append(slot)
@@ -572,25 +592,53 @@ def battery(led: Ledger, binary: str, seat_env: list, injector) -> None:
             )
             refusals = counts.get("verifier-refused", 0)
             fails = counts.get("probe-failed", 0)
-            if cleans or errors:
+            # The cross-validation: the two instruments' verdicts
+            # correlated per slot. The static law's dead set (the
+            # instruction start slots) keys the same word indices
+            # the drill mutated.
+            dead_set = set(dead)
+            witnessed_dead = [s for s in cleans if s in dead_set]
+            clean_live = [s for s in cleans if s not in dead_set]
+            caught_dead = [
+                s for s, v in zip(range(len(words)), verdicts_by_slot)
+                if s in dead_set and v == "probe-failed"
+            ]
+            if clean_live or errors or caught_dead:
+                breaches = []
+                if clean_live:
+                    breaches.append(
+                        f"{len(clean_live)} load-bearing slot(s) survived "
+                        f"the whole probe clean ({clean_live[:8]}) — the "
+                        "static law says load-bearing and the kernel "
+                        "ran them away: the analysis or the probe is "
+                        "lying"
+                    )
+                if caught_dead:
+                    breaches.append(
+                        f"{len(caught_dead)} provably-dead slot(s) caught "
+                        f"by the probe ({caught_dead[:8]}) — deleting "
+                        "them CHANGED behavior: the analysis is wrong, "
+                        "named"
+                    )
+                if errors:
+                    breaches.append(f"{len(errors)} trial(s) errored")
                 led.fail_row(
-                    "every instruction's NOP mutation is witnessed",
+                    "every instruction's NOP mutation is witnessed, the "
+                    "two instruments cross-validated",
                     f"{refusals} verifier-refused, {fails} probe-failed, "
-                    f"but {len(cleans)} survived the whole probe clean "
-                    f"(slots {cleans[:8]})"
-                    + (f" and {len(errors)} errored" if errors else "")
-                    + " — the static law says load-bearing and the "
-                    "kernel disagreed: the analysis or the probe is "
-                    "lying, red",
+                    f"{len(witnessed_dead)} witnessed-dead — "
+                    + "; ".join(breaches),
                 )
                 return
             led.pass_row(
-                "every instruction's NOP mutation is witnessed",
+                "every instruction's NOP mutation is witnessed, the "
+                "two instruments cross-validated",
                 f"{len(words)} slots mutated one at a time: {refusals} "
                 f"refused by the verifier (its own words in the "
                 f"provenance lane), {fails} caught by the probe's "
-                "behavior battery (the kind, value, gate, domain, "
-                "echo, record, ts, and dropped lanes), zero clean "
-                "survivors — every instruction is load-bearing, "
-                "witnessed by the kernel itself",
+                f"behavior battery, {len(witnessed_dead)} clean "
+                "survivors — every one of them a slot the static law "
+                "already called provably dead, the deadness WITNESSED "
+                "by the kernel itself (the body ran without the "
+                "instruction's effect and nothing changed)",
             )
