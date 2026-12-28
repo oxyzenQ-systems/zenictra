@@ -379,6 +379,21 @@ impl Scene {
         self.state.tick_kbd_form();
         let frame = self.state.frame_ms();
         let birth_pace = BIRTH_FRAME_MS.max(frame);
+        // night-cafe-4, the wall-clock law: the accumulator clocks
+        // (the rim, the press motion) advance by the REAL time
+        // since the last pass — measured in MICROSECONDS, because a
+        // drag or a scroll wakes the loop at pointer-event speed
+        // and the old per-pass `+=` raced the rim's crest (its
+        // phase teleporting around the border through every
+        // interaction — the owner's "micro blink") and the held
+        // motion with it. Whatever the loop's cadence, the clocks
+        // now walk at wall speed.
+        let now = std::time::Instant::now();
+        let dt_us = now
+            .duration_since(self.state.clock_mark)
+            .as_micros()
+            .min(u128::from(u64::MAX)) as u64;
+        self.state.clock_mark = now;
         if let Some(start) = self.state.birth {
             let elapsed = start.elapsed().as_millis() as u64;
             let total = birth_total_ms(self.state.bubbles.len());
@@ -480,8 +495,17 @@ impl Scene {
         // every frame repaints the pressed ink; the release lands
         // home on the very next frame.
         let motion_painted = if self.state.motion_live() {
-            self.state.motion_ms = self.state.motion_ms.saturating_add(frame);
-            self.state.repaint().is_ok()
+            self.state.motion_us = self.state.motion_us.saturating_add(dt_us);
+            // The pace gate: one repaint per FRAME of measured
+            // motion — a loop woken faster than the display never
+            // repaints faster than the motion's own design.
+            let step = self.state.motion_us / (frame.max(1) * 1_000);
+            if step > self.state.motion_step {
+                self.state.motion_step = step;
+                self.state.repaint().is_ok()
+            } else {
+                false
+            }
         } else {
             false
         };
@@ -489,8 +513,19 @@ impl Scene {
         // the slow tick and the frame repaints; the diff engine finds
         // the rim's moved cells alone to upload.
         let rim_painted = if self.state.menu == MenuState::Window {
-            self.state.rim_ms = self.state.rim_ms.saturating_add(RIM_TICK_MS);
-            self.state.repaint().is_ok()
+            self.state.rim_us = self.state.rim_us.saturating_add(dt_us);
+            // The tick gate: one repaint per RIM_TICK_MS of measured
+            // time — the crest's own designed cadence, never the
+            // loop's (a drag at 1000 Hz paid 1000 full frame builds
+            // a second here before the gate; now it pays 12.5, the
+            // diff engine uploading the crest's moved cells alone).
+            let step = self.state.rim_us / (RIM_TICK_MS * 1_000);
+            if step > self.state.rim_step {
+                self.state.rim_step = step;
+                self.state.repaint().is_ok()
+            } else {
+                false
+            }
         } else {
             false
         };

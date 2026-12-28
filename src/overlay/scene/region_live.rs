@@ -277,8 +277,8 @@ impl SceneState {
                 // word — the enum names which shape the clock serves.
                 brand_laser: self.settings.opening == crate::settings::AdcOpening::OQsLaser,
                 motion: self.settings.motion,
-                motion_ms: self.motion_ms,
-                rim_ms: self.rim_ms,
+                motion_ms: self.motion_us / 1_000,
+                rim_ms: self.rim_us / 1_000,
                 window_origin,
                 window_scroll: self.window_scroll,
                 window_press: self.window_press.clone(),

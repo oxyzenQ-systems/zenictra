@@ -214,13 +214,36 @@ pub(super) struct SceneState {
     /// outputs) — the fallback pace rides then, zero drift for the
     /// tests and the silent seats.
     pub(super) display_refresh_mhz: u32,
-    /// The press motion's phase accumulator, ms
-    /// (night-cybergym-13): advanced only while a key or a window
-    /// cell is held, so the four motions loop on the sheet's choice.
-    pub(super) motion_ms: u64,
-    /// The window border's ambient clock (night-cafe-1), advanced on
-    /// its own slow tick while the window is open.
-    pub(super) rim_ms: u64,
+    /// The press motion's phase accumulator, MICROSECONDS
+    /// (night-cybergym-13; night-cafe-4's wall-clock law): advanced
+    /// only while a key or a window cell is held — by MEASURED wall
+    /// time, never by loop passes (the per-pass `+= frame` raced the
+    /// phase at pointer-event speed, the held halo flickering
+    /// through every interaction), so the four motions loop on the
+    /// sheet's choice at the display's own pace whatever the loop's.
+    pub(super) motion_us: u64,
+    /// The motion's last painted frame step (elapsed / the frame
+    /// pace) — the tick's own pace gate.
+    pub(super) motion_step: u64,
+    /// The window border's ambient clock, MICROSECONDS
+    /// (night-cafe-1; night-cafe-4's wall-clock law): advanced by
+    /// MEASURED wall time while the window is open — the per-pass
+    /// `+= RIM_TICK_MS` raced the crest at loop speed, its phase
+    /// teleporting through every drag and scroll (the border's
+    /// "micro blink" the owner's eye named); the wall clock walks
+    /// the crest at its designed 54 s turn whatever the loop's
+    /// cadence.
+    pub(super) rim_us: u64,
+    /// The rim's last painted tick step (elapsed / RIM_TICK_MS) —
+    /// the repaint's own pace gate, so a fast loop never repaints
+    /// the window faster than the crest's own tick.
+    pub(super) rim_step: u64,
+    /// The accumulator clocks' wall anchor (night-cafe-4): the
+    /// Instant the last tick measured from — the rim and the motion
+    /// accumulate the REAL elapsed time between passes, in
+    /// microseconds (the millisecond grid would lose half the
+    /// clock at a 1000 Hz pointer's pass rate).
+    pub(super) clock_mark: std::time::Instant,
     /// The floating window's close fade (night-cybergym-12): the
     /// moment the close row was pressed — the panel eases out over
     /// [`WINDOW_FADE_MS`] and the menu folds at the end. None while

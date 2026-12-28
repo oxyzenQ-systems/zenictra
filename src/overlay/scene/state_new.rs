@@ -163,8 +163,11 @@ impl SceneState {
             // then, so the tests and the headless seats never drift.
             output,
             display_refresh_mhz: 0,
-            motion_ms: 0,
-            rim_ms: 0,
+            motion_us: 0,
+            motion_step: 0,
+            rim_us: 0,
+            rim_step: 0,
+            clock_mark: std::time::Instant::now(),
             window_closing: None,
             farewell: None,
             farewell_frame: 0,
