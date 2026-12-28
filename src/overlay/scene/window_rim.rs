@@ -18,9 +18,12 @@
 
 use super::*;
 
-/// One full turn of the crest around the rim, in ms: twelve seconds
-/// — the ambient pace (a strip's rainbow walks in two).
-pub(crate) const RIM_PERIOD_MS: u64 = 12_000;
+/// One full turn of the crest around the rim, in ms: thirty-six
+/// seconds — the ambient pace, slowed 3x at night-cafe-3 (the
+/// owner's word: the twelve-second turn still read too fast; a
+/// strip's rainbow walks in two, the rim's crest is slower than
+/// any of them now).
+pub(crate) const RIM_PERIOD_MS: u64 = 36_000;
 
 /// The rim's own tick: the crest advances every 80 ms (about twelve
 /// steps a second), the slowest clock the player owns.
