@@ -142,6 +142,37 @@ _ABS_SETUP = struct.Struct("=Hhhhh2xi")
 # 170-capacity ring — the dropped lane's drill.
 _OVERFLOW_TAPS = 100
 
+# The probe's own mirror of the 50-key law (filter.rs's domain,
+# spelled once here for the sweep; the CONTROL row proves the
+# mirror every run — a wrong table fails the control's own sweep,
+# the boundary leaks naming the drift — and the audit_keys gate
+# keeps the source seats aligned): the digit row 2..=13, the
+# letters 16..=25 and 30..=38 and 44..=50, the brackets 26/27,
+# the semicolon/quote 39/40, the backslash 43, the comma/period/
+# slash 51..=53, the four arrows.
+_DOMAIN = (
+    list(range(2, 14)) + list(range(16, 28)) + list(range(30, 41))
+    + [43] + list(range(44, 54)) + [103, 105, 106, 108]
+)
+# The boundary refusals: the codes just OUTSIDE every range (and
+# the far-outs) — a NOP'd range check leaks one of these into the
+# ring, and the sweep catches it.
+_OUTSIDE = [1, 14, 15, 28, 29, 41, 42, 54, 100, 104, 107, 109]
+
+# The probe's whole expected protocol: the domain sweep (press
+# and release per key, in order), the value lane's pair, and the
+# echo lane's lift. The judge compares records against this list
+# exactly; the overflow rides past it.
+def _protocol() -> list:
+    head: list = []
+    for code in _DOMAIN:
+        head.append((code, 1))
+        head.append((code, 0))
+    head.append((_PROBE_KEY_Q, 1))
+    head.append((_PROBE_KEY_Q, 0))
+    head.append((_PROBE_KEY_LEFT, 0))
+    return head
+
 # The map roles, keyed by the kernel's own map shapes (the shape
 # query is the role's whole derivation — no name parsing, no
 # order assumptions).
@@ -447,10 +478,11 @@ def _patch_maps(
             return [], f"the relocation's word {idx} rides outside the body"
         word = words[idx]
         if (word & 0xFF) != 0x18:
-            return [], (
-                f"the relocated word {idx} is not an ldimm64 — the "
-                "relocation table and the body disagree"
-            )
+            # The word was MUTATED (the drill's own NOP): the pair
+            # is already broken, the fd patch has nothing to ride,
+            # and the verifier's own refusal is the mutation's
+            # witness — skip, never error.
+            continue
         fd = maps.get(role_name)
         if fd is None:
             return [], (
@@ -744,7 +776,9 @@ class ProbeDevice:
         try:
             fcntl.ioctl(self.fd, UI_SET_EVBIT, _EV_KEY)
             fcntl.ioctl(self.fd, UI_SET_EVBIT, _EV_ABS)
-            for code in (_PROBE_KEY_Q, _PROBE_KEY_F1, _PROBE_KEY_LEFT):
+            for code in sorted(
+                set(_DOMAIN + _OUTSIDE + [_PROBE_KEY_F1]),
+            ):
                 fcntl.ioctl(self.fd, UI_SET_KEYBIT, code)
             # The axis: ABS_HAT0X's bit and range in the one
             # modern ioctl (0..1023, the same dignity a real
@@ -792,13 +826,19 @@ def _run_probe_battery(device: ProbeDevice, maps: dict) -> tuple[bool, str]:
     lives in sm_minimal.py (probe_verdict, dry-run-pinned); this
     runner only drives and reads."""
     t0_us = time.monotonic_ns() // 1000
+    # The full-domain sweep: every range's both directions — a
+    # missing in-domain record names a broken range, a leaked
+    # boundary record names a broken fence.
+    for code in _DOMAIN:
+        device.event(_EV_KEY, code, 1)
+        device.event(_EV_KEY, code, 0)
+    for code in _OUTSIDE:
+        device.event(_EV_KEY, code, 1)
+        device.event(_EV_KEY, code, 0)
     # The record law: press, (autorepeat dies), release.
     device.event(_EV_KEY, _PROBE_KEY_Q, 1)
     device.event(_EV_KEY, _PROBE_KEY_Q, 2)   # autorepeat: no record
     device.event(_EV_KEY, _PROBE_KEY_Q, 0)
-    # The domain law: F1 is outside the 50-key domain.
-    device.event(_EV_KEY, _PROBE_KEY_F1, 1)
-    device.event(_EV_KEY, _PROBE_KEY_F1, 0)
     # The kind law: the ABS event carries KEY_Q's own CODE on a
     # different event type — only the EV_KEY check refuses it.
     device.event(_EV_ABS, _PROBE_ABS_HAT0X, 1)
@@ -821,11 +861,6 @@ def _run_probe_battery(device: ProbeDevice, maps: dict) -> tuple[bool, str]:
     why = _control_set(maps[_ROLE_CONTROL], 0, 1)
     if why:
         return False, f"the gate re-arm refused: {why}"
-    # The dropped lane: a REAL overflow against the 170-record
-    # ring — 100 press/release pairs, 200 records of demand.
-    for _ in range(_OVERFLOW_TAPS):
-        device.event(_EV_KEY, _PROBE_KEY_Q, 1)
-        device.event(_EV_KEY, _PROBE_KEY_Q, 0)
     t2_us = time.monotonic_ns() // 1000
     records, why = _ring_records(maps[_ROLE_EVENTS])
     if why:
@@ -840,8 +875,7 @@ def _run_probe_battery(device: ProbeDevice, maps: dict) -> tuple[bool, str]:
     # the analysis module).
     return sm_minimal.probe_verdict(
         records, dropped, t0_us - 2_000_000, t2_us + 2_000_000,
-        [(_PROBE_KEY_Q, 1), (_PROBE_KEY_Q, 0), (_PROBE_KEY_LEFT, 0)],
-        2 * _OVERFLOW_TAPS,
+        _protocol(), 2 * _OVERFLOW_TAPS,
     )
 
 

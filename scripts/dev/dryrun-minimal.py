@@ -290,11 +290,19 @@ def main() -> int:
         ok_patch,
         f"why={why!r} decoded0={decodes(patched[0]) if patched else None}",
     )
-    _p, why = sm_mutate._patch_maps(body, {3: "control"}, maps)
+    # A MUTATED map word (the NOP broke the ldimm64): the patcher
+    # skips it — the verifier's own refusal is that mutation's
+    # witness, never the patcher's error.
+    _p, why = sm_mutate._patch_maps(
+        [EXIT] + body[1:], {0: "control", 2: "events", 4: "dropped"}, maps,
+    )
     check(
-        "a relocation on a non-ldimm64 refuses judgment",
-        bool(why) and "not an ldimm64" in why,
-        why,
+        "a mutated map word is skipped, not refused",
+        not why
+        and _p is not None
+        and _p[0] == EXIT
+        and sm_minimal.decode_insn(_p[2]) == (0x18, 6, 1, 0, 31),
+        f"why={why!r}",
     )
     _p, why = sm_mutate._patch_maps(body, roles, {"events": 31})
     check(
@@ -321,13 +329,13 @@ def main() -> int:
     )
 
     # ── The probe verdict judge ────────────────────────────────
-    head = [(16, 1), (16, 0), (105, 0)]
+    protocol = [(16, 1), (16, 0), (105, 0)]
     demand = 200
     ok, detail = sm_minimal.probe_verdict(
-        [(5_000_000, c, v) for c, v in head]
+        [(5_000_000, c, v) for c, v in protocol]
         + [(5_000_001, 16, 1), (5_000_002, 16, 0)] * 83
         + [(5_000_003, 16, 1)],
-        33, 4_000_000, 6_000_000, head, demand,
+        33, 4_000_000, 6_000_000, protocol, demand,
     )
     check(
         "the healthy readings ride green",
@@ -336,8 +344,8 @@ def main() -> int:
     )
 
     ok, detail = sm_minimal.probe_verdict(
-        [(5_000_000, c, v) for c, v in head] + [(5_000_004, 16, 2)],
-        200, 4_000_000, 6_000_000, head, demand,
+        [(5_000_000, c, v) for c, v in protocol] + [(5_000_004, 16, 2)],
+        200, 4_000_000, 6_000_000, protocol, demand,
     )
     check(
         "a leaked autorepeat record is caught RED",
@@ -347,18 +355,51 @@ def main() -> int:
 
     ok, detail = sm_minimal.probe_verdict(
         [(5_000_000, 16, 1), (5_000_001, 16, 0)],
-        1, 4_000_000, 6_000_000, head, demand,
+        1, 4_000_000, 6_000_000, protocol, demand,
     )
     check(
-        "a missing head record is caught RED",
+        "a missing protocol record is caught RED",
         not ok and "never landed" in detail,
         detail,
     )
 
+    # A broken RANGE: the protocol's own mid-sweep record missing
+    # (the sweep types 50 keys; a NOP'd range check drops one).
+    long_protocol = [(c, v) for c in range(2, 14) for v in (1, 0)]
+    torn = [
+        (5_000_000 + i, c, v)
+        for i, (c, v) in enumerate(long_protocol)
+        if not (c == 7 and v == 1)   # the '7' key's press never lands
+    ]
     ok, detail = sm_minimal.probe_verdict(
-        [(5_000_000, c, v) for c, v in head]
+        torn, 200, 4_000_000, 6_000_000, long_protocol, 200,
+    )
+    check(
+        "a broken range (a missing mid-sweep record) is caught RED",
+        not ok and "never landed" in detail,
+        detail,
+    )
+
+    # A leaked FENCE: an out-of-domain record inside the sweep.
+    leaky = [
+        (5_000_000, 2, 1), (5_000_001, 2, 0),
+        (5_000_002, 15, 1),              # the fence code 15 leaked
+        (5_000_003, 3, 1),
+    ]
+    ok, detail = sm_minimal.probe_verdict(
+        leaky, 200, 4_000_000, 6_000_000,
+        [(2, 1), (2, 0), (3, 1)], 200,
+    )
+    check(
+        "a leaked fence record is caught RED",
+        not ok,
+        detail,
+    )
+
+    ok, detail = sm_minimal.probe_verdict(
+        [(5_000_000, c, v) for c, v in protocol]
         + [(5_000_005, 59, 1)],
-        200, 4_000_000, 6_000_000, head, demand,
+        200, 4_000_000, 6_000_000, protocol, demand,
     )
     check(
         "a foreign overflow record is caught RED",
@@ -367,9 +408,9 @@ def main() -> int:
     )
 
     ok, detail = sm_minimal.probe_verdict(
-        [(5_000_000, c, v) for c, v in head]
+        [(5_000_000, c, v) for c, v in protocol]
         + [(5_000_006, 16, 1)] * 150,
-        40, 4_000_000, 6_000_000, head, demand,
+        40, 4_000_000, 6_000_000, protocol, demand,
     )
     check(
         "a broken delivered+dropped identity is caught RED",
@@ -378,9 +419,9 @@ def main() -> int:
     )
 
     ok, detail = sm_minimal.probe_verdict(
-        [(5_000_000, c, v) for c, v in head]
+        [(5_000_000, c, v) for c, v in protocol]
         + [(5_000_007, 16, 1)] * 197,
-        0, 4_000_000, 6_000_000, head, demand,
+        0, 4_000_000, 6_000_000, protocol, demand,
     )
     check(
         "a never-overflowed ledger is caught RED",
@@ -389,9 +430,9 @@ def main() -> int:
     )
 
     ok, detail = sm_minimal.probe_verdict(
-        [(9_000_000, c, v) for c, v in head]
+        [(9_000_000, c, v) for c, v in protocol]
         + [(5_000_008, 16, 1)] * 167,
-        33, 4_000_000, 6_000_000, head, demand,
+        33, 4_000_000, 6_000_000, protocol, demand,
     )
     check(
         "a stale timestamp is caught RED",

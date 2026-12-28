@@ -83,6 +83,10 @@ if _HERE not in sys.path:
 from sm_env import run  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 
+# The overflow lane's key (the probe's own Q — sm_mutate's table,
+# mirrored for the pure judge's overflow-shape law).
+_PROBE_KEY_Q = 16
+
 
 def _s32(x: int) -> int:
     x &= 0xFFFFFFFF
@@ -333,52 +337,54 @@ def dce_dead_slots(words: list[int]) -> tuple[list[Insn], list[int], dict, str]:
 
 def probe_verdict(
     records: list, dropped: int, ts_lo_us: int, ts_hi_us: int,
-    head: list, overflow_demand: int,
+    protocol: list, overflow_demand: int,
 ) -> tuple[bool, str]:
     """The probe battery's judge, pure: the mutated body's whole
     observable behavior against the tap's own law, over the
     drill's raw readings.
 
-      - the protocol's head records land EXACTLY and IN ORDER
-        (the press, the release, the echo lane's lift), with
-        nothing between them — any leak (an autorepeat record, a
-        domain escape, a kind escape, a gate-off record) shows up
-        as an extra or a shifted head, red;
-      - every record past the head is an overflow shape (the
+      - the PROTOCOL's records land EXACTLY and IN ORDER — the
+        full-domain sweep (a missing in-domain record names a
+        broken range), the boundary refusals riding BETWEEN them
+        (a leaked boundary record names a broken fence), the
+        value lane's pair, and the echo lane's lift;
+      - every record past the protocol is an overflow shape (the
         press/release pairs of the overflow phase);
       - the identity holds: delivered + dropped == the demand
         (every overflow write either reserved a record or grew
         the ledger — the tap's own two branches);
-      - the dropped lane was REALLY drilled (dropped >= 1 — a
-        ring that never overflowed proves nothing about the
-        ledger's lane);
+      - the dropped lane was REALLY drilled (dropped >= 1);
       - every record's timestamp rides the probe's own monotonic
-        window (the ts lane: a mutation that breaks the ktime
-        arithmetic lands outside it)."""
+        window (the ts lane)."""
     breaches: list[str] = []
-    if len(records) < len(head):
+    if len(records) < len(protocol):
         breaches.append(
             f"only {len(records)} records against the protocol's "
-            f"{len(head)} — a record the law demands never landed"
+            f"{len(protocol)} — record(s) the law demands never "
+            "landed (a broken range or a broken lane)"
         )
     else:
-        for want, got in zip(head, records):
-            if (got[1], got[2]) != want:
+        for i, want in enumerate(protocol):
+            got = (records[i][1], records[i][2])
+            if got != want:
                 breaches.append(
-                    f"the head record expected {want} read "
-                    f"({got[1]}, {got[2]}) — a lane broke"
+                    f"record {i} expected {want} read {got} — a lane "
+                    "or a fence broke"
                 )
-        for rec in records[len(head):]:
-            if (rec[1], rec[2]) not in ((16, 1), (16, 0)):
+                break
+        for rec in records[len(protocol):]:
+            if (rec[1], rec[2]) not in ((_PROBE_KEY_Q, 1), (_PROBE_KEY_Q, 0)):
                 breaches.append(
                     f"an overflow record read ({rec[1]}, {rec[2]}) — "
                     "a record shape the overflow never writes"
                 )
-    identity = len(records) + dropped == len(head) + overflow_demand
+                break
+    identity = len(records) + dropped == len(protocol) + overflow_demand
     if not identity:
         breaches.append(
-            f"the identity broke: {len(records)} delivered + {dropped} "
-            f"dropped against the demand {len(head) + overflow_demand}"
+            f"the identity broke: {len(records)} delivered + "
+            f"{dropped} dropped against the demand "
+            f"{len(protocol) + overflow_demand}"
         )
     if dropped < 1:
         breaches.append(
@@ -395,9 +401,11 @@ def probe_verdict(
     if breaches:
         return False, "; ".join(breaches[:4])
     return True, (
-        f"the head landed exactly ({head}), {len(records) - len(head)} "
-        f"overflow records delivered, {dropped} dropped, the identity "
-        "whole, every ts inside the window"
+        f"the protocol landed exactly ({len(protocol)} records: the "
+        f"50-key sweep, the fences, the value and echo lanes), "
+        f"{len(records) - len(protocol)} overflow records delivered, "
+        f"{dropped} dropped, the identity whole, every ts inside "
+        "the window"
     )
 
 
