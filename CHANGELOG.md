@@ -2893,7 +2893,15 @@ drill's maps are its own. One concern one file: the pure analysis
 in sm_minimal.py (nineteen dry-run controls — which caught two
 genuinely-dead instructions planted in their own first-draft
 fixture, the certificate proving itself by catching its own
-author), the live lane in sm_mutate.py. The first live run taught the deferred-import lesson (a name pr_inject never exported died on every KVM leg, never at home) — the dry-run now imports the live lane whole at its own seat, the control row the lesson's own scar.
+author), the live lane in sm_mutate.py. The first live run taught the deferred-import lesson (a name pr_inject never exported died on every KVM leg, never at home) — the dry-run now imports the live lane whole at its own seat, the control row the lesson's own scar. The second
+taught two more, both the certificate catching its own author:
+the classifier's opcode enumeration missed the 5.1 conditional
+family (JLT/JLE/JSLT/JSLE — the ops the domain checks compile
+to), reading ten load-bearing range pairs as dead until the
+self-explaining row printed their bytes; and a positional PROT
+in the mmap flags seat was an EINVAL on every kernel. The class
+is now the law, the mmap rides keywords, and the dry-run
+carries the whole 5.1 family as fixtures.
 
 ### night-frontier-Z14, move 2 (2026-12-28) — the cross-battery closure: the witness tax explained by the tap's own execution
 
