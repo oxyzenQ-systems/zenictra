@@ -165,17 +165,26 @@ xlated image is JIT-source: the verifier's own map_value folding
 refuses as a fresh program), the full-domain sweep (the probe
 must type the whole 50-key law — every range's both directions
 — or the untested ranges' checks ride unwitnessed), and finally
-the RESIDUE CLASS: the four survivors of the full matrix are the
+the RESIDUE CLASS: the survivors of the full matrix are the
 lookup-null guards (`jeq r0, 0` after a helper call) and the
-lookup-key constants (`mov32 rX, K` stored straight to the
-stack's key slot) — mutations whose effect rides states a
-black-box probe cannot induce BY CONSTRUCTION (null returns on
+lookup-key prep unit (the `mov32 rX, K` constant and its stack
+store `stx [r10+off], rX`) — mutations whose effect rides states
+a black-box probe cannot induce BY CONSTRUCTION (null returns on
 compiled constant keys against maps that always carry the
-slots; stale keys riding deterministically out of range). The
-residue is a NAMED, DECODED admission rule — every clean
+slots; the stale key or stack value being the kernel's own
+deterministic garbage — the live harvest proved it across
+kernel lines: the SAME store-word mutation was probe-caught on
+the 7.0 runner (the garbage lands out of range) and clean on
+the 6.6 leg (the garbage lands on a working slot), one
+instruction, two kernels, the difference the stack's own init).
+The residue is a NAMED, DECODED admission rule — every clean
 survivor is matched against it, admitted with its bytes and its
 class named, and anything outside it stays the contradiction,
-red. The estate's
+red. The first fully green fleet run (2026-12-28, every lane,
+the runner host and all five KVM legs): 43-46 verifier-refused,
+40-41 probe-failed, the residue admitted by name — every
+externally-inducible lane witnessed, the kernel itself the
+judge. The estate's
 own accounting cross-checks ride the instrument row: the binary
 image's instruction count against the dump's, the info tag
 against bpftool's (the Z13 seal discipline), the map roles by

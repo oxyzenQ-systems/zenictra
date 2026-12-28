@@ -2901,7 +2901,29 @@ to), reading ten load-bearing range pairs as dead until the
 self-explaining row printed their bytes; and a positional PROT
 in the mmap flags seat was an EINVAL on every kernel. The class
 is now the law, the mmap rides keywords, and the dry-run
-carries the whole 5.1 family as fixtures.
+carries the whole 5.1 family as fixtures. The third through
+seventh scars, each named by the instruments that caught them:
+an ABI constant derived by hand one digit off (the MSCBIT is
+nr 104, and a code-16 MSC bit is past MSC_MAX — the keycode
+collision moved to ABS_HAT0X through the modern UI_ABS_SETUP),
+a dict-key confusion between the roles and maps tables, the fd
+patcher's mask inverted (the opcode rides low, the imm rides
+high — and the dry-run control now round-trips the DECODER, an
+anchor independent of the mask), the xlated image's
+non-reloadability (the verifier's own map_value folding is
+"pointer arithmetic on map_ptr prohibited" as a fresh program —
+the drill rides the ORIGINAL body from the tracked ELF, its
+relocations naming the maps by symbol), the probe's own domain
+gap (three keys typed against a 50-key law — the sweep now
+types every range's both directions plus the boundary fences),
+an edit slice that swallowed the overflow loop, and the residue
+class itself: the lookup-null guards and the key-prep unit,
+whose mutations ride kernel-determined garbage and null states
+a black-box probe cannot induce — the same word witnessed on
+one kernel line and clean on another, the stack's own init the
+only difference. The first fully green fleet run: every lane,
+the runner host and all five KVM legs, 43-46 verifier-refused
+and 40-41 probe-failed with the residue admitted by name.
 
 ### night-frontier-Z14, move 2 (2026-12-28) — the cross-battery closure: the witness tax explained by the tap's own execution
 
