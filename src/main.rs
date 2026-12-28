@@ -116,7 +116,10 @@ fn main() {
     // version rendering carries the same report body (the two
     // surfaces share one body via cli::version_body, they cannot
     // drift on facts).
-    if std::env::args()
+    // night-cafe-2: the fast path reads the OS strings - `args()`
+    // panics on a non-UTF-8 argv, and clap (which owns the real parse)
+    // would have refused it quietly instead.
+    if std::env::args_os()
         .nth(1)
         .is_some_and(|a| a == "-V" || a == "--version")
     {

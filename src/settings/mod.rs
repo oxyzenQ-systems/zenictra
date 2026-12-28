@@ -227,7 +227,12 @@ impl Session {
                 )
             })
             .collect::<Vec<_>>()
-            .join("; ")
+            // night-cafe-2, the hardening pass: the separator is the
+            // pipe - a character the fifty-key domain never spells. The
+            // old separator was the semicolon, which IS a domain key, so
+            // a bubble keyed `;` could never round-trip a session (it was
+            // written as its own separator and misparsed on load).
+            .join("|")
     }
 
     /// Parse the layout line (the inverse; each bubble's grammar is
@@ -246,7 +251,16 @@ impl Session {
     /// [`crate::keys::Key::parse`].
     pub fn parse_layout(text: &str) -> Result<Vec<Bubble>, String> {
         let mut out = Vec::new();
-        for part in text.split(';') {
+        // A layout carrying a pipe is the current spelling; a layout
+        // without one is a LEGACY semicolon-separated layout (written
+        // before the pipe, when no `;` key could be encoded) and still
+        // loads whole.
+        let parts: Vec<&str> = if text.contains('|') {
+            text.split('|').collect()
+        } else {
+            text.split(';').collect()
+        };
+        for part in parts {
             let part = part.trim();
             if part.is_empty() {
                 continue;
@@ -282,6 +296,29 @@ impl Session {
                 _ => BubbleInject::Pointer,
             };
             out.push(Bubble { key, x, y, inject });
+        }
+        // night-cafe-2, the hardening pass: a sealed file is hand-editable
+        // while zenictra is off, and a session layout that rode past the
+        // config lane's laws reached the touchscreen lane as a slot the
+        // device refuses at press time (too many bubbles) or as a key
+        // two bubbles claimed - the slot map keeping one and silently
+        // never touching the other. The config lane's two laws now hold
+        // HERE too, at the parse, with the config lane's own words.
+        if out.len() > crate::config::MAX_BUBBLES {
+            return Err(format!(
+                "{} bubbles - the ceiling is {} (the owner's spec)",
+                out.len(),
+                crate::config::MAX_BUBBLES
+            ));
+        }
+        let mut seen = std::collections::BTreeSet::new();
+        for bubble in &out {
+            if !seen.insert(bubble.key) {
+                return Err(format!(
+                    "bubble key `{}` appears twice - every key maps to ONE bubble",
+                    bubble.key
+                ));
+            }
         }
         Ok(out)
     }

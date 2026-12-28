@@ -68,6 +68,23 @@ each below as they close.
    byte-identical; the canvas gate and the exclusions on the copy
    path) + the measured lane.
 
+3. **The five audits and the hardening pass** (the owner's ask:
+   audit whether, and why). The record is
+   [audit-night-cafe-2.md](audit-night-cafe-2.md): CI warnings denied
+   at the manifests; the refresh rate read off the compositor; the
+   multitouch band at the domain's ceiling with the kernel's refusal
+   halving it honestly (the "10" is the guest reader's, above the
+   kernel); the design verdict with the font's small-size legibility
+   as its named gap; the performance record with the remaining room
+   named as the compositor's, the guest's and the keyboard's. The
+   hardening pass found and fixed two real defects in the session
+   layout codec — the parser held neither of the config lane's laws
+   (`src/settings/mod.rs` `parse_layout`: at most fifty bubbles,
+   every key once, pinned), and the separator was itself a domain key
+   (a `;`-keyed bubble could never round-trip; the pipe separates
+   now, legacy layouts still load, pinned). Instruments: the two
+   layout pins + the rewritten 50x50 fixture with its premise stated.
+
 ### night-cafe-1 (2026-12-28) — prepare close LTS: the example refreshed, the dynamic cursor
 
 The owner's close-LTS pass, five moves: the dynamic cursor, the

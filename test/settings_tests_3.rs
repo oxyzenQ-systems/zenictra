@@ -278,6 +278,14 @@ fn the_rebrand_unifies_the_four_names_under_oqs() {
     );
 }
 
+/// The fifty-key domain's spellings, in domain order (the fixture's
+/// law-abiding key table).
+const DOMAIN_KEYS: [&str; 50] = [
+    "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s",
+    "t", "u", "v", "w", "x", "y", "z", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "-", "=",
+    "[", "]", "\\", ";", "'", ",", ".", "/", "up", "left", "down", "right",
+];
+
 #[test]
 fn the_full_50x50_estate_round_trips_under_the_read_cap() {
     // night-cybercryo-3, the 50-slot law's honest half: a FULL
@@ -299,11 +307,16 @@ fn the_full_50x50_estate_round_trips_under_the_read_cap() {
                         // 4-digit coordinates: the honest worst case
                         // per bubble, so the size assertion below
                         // measures the ceiling, not a lucky draw.
-                        let key = crate::keys::Key::parse("right").expect("the arrow parses");
+                        // night-cafe-2: the layout parser holds the
+                        // one-key-one-bubble law now, so the fixture rides
+                        // the fifty-key domain in order - every key once -
+                        // with the same 4-digit coordinates (the honest
+                        // worst case a law-abiding file can reach).
+                        let key = crate::keys::Key::parse(DOMAIN_KEYS[j]).expect("the key parses");
                         Bubble {
                             key,
-                            x: 1000 + (j % 10) * 111,
-                            y: 1000 + (j / 10) * 111,
+                            x: 1000 + ((j % 10) * 111) as i32,
+                            y: 1000 + ((j / 10) * 111) as i32,
                             inject: BubbleInject::Pointer,
                         }
                     })
@@ -327,9 +340,16 @@ fn the_full_50x50_estate_round_trips_under_the_read_cap() {
     );
     let toml = s.to_toml();
     let size = toml.len() as u64;
+    // night-cafe-2: the fixture once keyed every bubble `right` (fifty
+    // times the same key) and so crossed the retired 64 KiB cap; the
+    // layout parser holds the one-key-one-bubble law now, and the honest
+    // worst case a LAW-ABIDING file reaches is the fifty-key domain
+    // itself - about fifty-eight KiB, under the retired cap. The read cap the
+    // lane carries keeps its headroom over that; the premise is
+    // recorded, not quietly kept.
     assert!(
-        size > 64 << 10,
-        "the fixture must honestly exceed the retired 64 KiB cap (is {size})"
+        size > 56 << 10,
+        "the law-abiding worst case sits past fifty-six KiB (is {size})"
     );
     assert!(
         size <= 128 << 10,
@@ -403,4 +423,78 @@ fn the_migration_lands_the_old_values_and_retires_the_old_file() {
     assert_eq!(again, migrated);
     assert!(!dir.join("zen.toml").exists());
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_session_layout_refuses_the_two_laws_the_config_lane_holds() {
+    // night-cafe-2, the hardening pass: a sealed file is hand-editable
+    // while zenictra is off, so a session layout read from it carries
+    // the config lane's own two laws at the parse - at most fifty
+    // bubbles, every key once. Before this pin a layout of sixty
+    // bubbles loaded whole and reached the touchscreen lane as a slot
+    // the device refuses only at press time; two bubbles on one key
+    // loaded whole and the slot map silently kept one of them.
+    let mut crowded = String::new();
+    let mut add = |key: &str| {
+        if !crowded.is_empty() {
+            crowded.push('|');
+        }
+        crowded.push_str(&format!("{key} 10 20"));
+    };
+    for key in 'a'..='z' {
+        add(&key.to_string());
+    }
+    for key in 0..10 {
+        add(&key.to_string());
+    }
+    for sym in ["-", "=", "[", "]", "\\", ";", "'", ",", ".", "/"] {
+        add(sym);
+    }
+    for word in ["up", "left", "down", "right"] {
+        add(word);
+    }
+    let fifty = Session::parse_layout(&crowded).expect("exactly fifty is the ceiling");
+    assert_eq!(fifty.len(), 50);
+    crowded.push_str("|q 10 20");
+    let refused = Session::parse_layout(&crowded).expect_err("the fifty-first is refused");
+    assert!(
+        refused.contains("51 bubbles") && refused.contains("the ceiling is 50"),
+        "{refused}"
+    );
+    let twice =
+        Session::parse_layout("a 10 20|b 30 40|a 50 60").expect_err("a key twice is refused");
+    assert!(twice.contains("`a` appears twice"), "{twice}");
+    // The laws hold at exactly the boundary and below it.
+    assert_eq!(Session::parse_layout("a 10 20|b 30 40").unwrap().len(), 2);
+}
+
+#[test]
+fn a_semicolon_keyed_bubble_round_trips_a_session_layout() {
+    // night-cafe-2, the hardening pass: the layout separator was the
+    // semicolon - itself one of the fifty keys - so a bubble keyed `;`
+    // was written as its own separator and misparsed on load. The
+    // separator is the pipe now (a character the domain never spells),
+    // and a legacy semicolon-separated layout still loads whole.
+    let layout = [
+        Bubble {
+            key: crate::keys::Key::Char(';'),
+            x: 10,
+            y: 20,
+            inject: BubbleInject::Pointer,
+        },
+        Bubble {
+            key: crate::keys::Key::Char('a'),
+            x: 30,
+            y: 40,
+            inject: BubbleInject::Pointer,
+        },
+    ];
+    let text = Session::layout_to_string(&layout);
+    assert!(text.split('|').count() == 2, "the pipe separates: {text}");
+    let back = Session::parse_layout(&text).expect("the `;` key reloads");
+    assert_eq!(back, layout, "the `;` key round-trips whole");
+    // The legacy spelling (semicolons, no `;` key) still loads.
+    let legacy = Session::parse_layout("a 10 20 pointer;b 30 40 pointer").expect("legacy loads");
+    assert_eq!(legacy.len(), 2);
+    assert_eq!(legacy[1].key, crate::keys::Key::Char('b'));
 }

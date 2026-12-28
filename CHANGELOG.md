@@ -2882,6 +2882,40 @@ systemd-analyze; the logind half - the ACL landing for a live seat
 session - needs a seat no headless runner has, and the owner's next
 reboot is that proof.
 
+Move 3, the five audits and the hardening pass (the owner's ask:
+audit whether, and why). The record is docs/audit-night-cafe-2.md;
+its verdicts, each checked against the tree: (1) the CI fails on
+any Rust warning - `warnings = "deny"` at all three manifests, so
+every build fails, plain builds included, with clippy -D warnings in
+check-all (the night's own two catches are the evidence); (2) the
+refresh rate is adaptive - read off the wl_output mode's refresh,
+60 Hz riding 16 ms through 300 Hz riding 3 ms, a silent mode on the
+16 ms fallback, the verbose line printing the detected rate;
+(3) the multitouch band follows the kernel - zenictra arms the
+DOMAIN's ceiling (fifty, the 50-key law), halves on a kernel's
+refusal down to a floor of eight, names which law won, and is pinned
+at fifty on every matrix kernel from the 6.6 LTS to the 7.4
+mainline; the "10" lives above the kernel, in the guest's reader;
+(4) the design verdict - strong in law and instrumentation, with the
+font's small-size legibility as the one named gap; (5) the
+performance record - the syscall floor proven minimal, the tap
+proven instruction-minimal, the wake tail the seat's own measured
+law, the ring's capacity a proof - and where the remaining room
+lives (the compositor, the guest, the keyboard), never a daemon's.
+The hardening pass found two real defects and fixed both: the
+session layout parser held neither of the config lane's laws (a
+hand-edited sealed file could load sixty bubbles, or two bubbles on
+one key - the slot map silently keeping one), and the layout
+separator was itself a domain key (a bubble keyed `;` could never
+round-trip a session); the parser holds both laws at the parse now
+and the separator is the pipe, legacy semicolon layouts still
+loading. Also: the version fast path reads the OS strings (args()
+panics on a non-UTF-8 argv), and the 50x50 read-cap fixture - which
+keyed every bubble `right` and so crossed the retired 64 KiB cap
+only by breaking the one-key law - rides the domain now with its
+premise stated (the law-abiding worst case is about 58 KiB). The
+replay buffer's growth with a gesture is recorded, not capped.
+
 Move 2, the drag made lightspeed (the owner's report: moving the
 set-master window felt heavy). Measured before touching anything
 (release, the audit seat): the window frame cost 4.09 ms and the

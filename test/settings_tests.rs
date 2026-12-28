@@ -351,7 +351,7 @@ pub(super) fn the_session_layout_codec_round_trips() {
     // night-cybergym-3: the retired mode words left the codec —
     // `key x y inject`, four words at most, the pointer explicit;
     // the key itself may be an arrow word (the arrow-keyed pad).
-    assert_eq!(text, "w 300 400 pointer; up 640 200 up");
+    assert_eq!(text, "w 300 400 pointer|up 640 200 up");
     let back = Session::parse_layout(&text).expect("the codec round trips");
     assert_eq!(back, layout);
     // The inject word is optional (the pointer default) — and a
