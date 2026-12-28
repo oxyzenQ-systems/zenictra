@@ -24,6 +24,59 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cafe-3 (2026-12-29) — the set-master's own name, the shapes follow the style, the goodbye word
+
+The owner's five asks, one entry each, each closed the night it
+was asked. The record is
+[audit-night-cafe-3.md](audit-night-cafe-3.md).
+
+1. **The header renames.** The floating window's title is
+   "zenictra set-master control" — the panel names what it is; the
+   CLI banner keeps the old tagline (its own surface). One line in
+   the sheet, the living comments and the pins following.
+   Instrument: the banner pins (the surface's title row, the
+   krypton title face, the font lane's glyph coverage) — all
+   re-run green the same hour.
+
+2. **The rim crest slows 3x.** Twelve seconds a turn read fast to
+   the owner's eye; the turn is thirty-six now, the pure laws and
+   the 80 ms tick untouched (the phase advances a third as far per
+   tick), the four living docs that name the turn following.
+   Instrument: the rim pins (unchanged — the laws are the same;
+   the period is a constant) — green.
+
+3. **Every button follows the style, realtime.** The cells'
+   silhouette was one hardcoded chamfered octagon; now the seven
+   shapes the style row names ride the wide frame as true-pixel
+   SDFs — every cut inside the word's 8 px margins (no ink
+   clipped), the one-pixel machined bevel on every shape, the
+   oQs pair the default (the estate's own signature), the orion
+   a concave-scooped plate (the star's waist curves — the full
+   star cannot hold a full-width word and the curve is the
+   honest wide-button reading, a decision the record names).
+   Instruments: the dynamic-silhouette pin (seven distinct plate
+   counts on the same cell, the identity probes, the next-frame
+   re-cut) + the re-cut crystal pin (byte-exact, the integer
+   legs) + the default pin — all green.
+
+4. **The turn-off plays the goodbye.** The oQs opening cinematic
+   shows twice now, start to turn-off: the turn-off row and the
+   CLI `off` verdict arm a farewell that paints the word alone
+   over an inert, empty-region canvas and closes the scene at the
+   word's plain 2.2 s bound. The CLI verdict defers through the
+   word; a replacement outranks it; a hard interrupt skips it.
+   Instruments: the farewell pins (the inert region law over
+   every mode shape, the word-alone paint, exactly nothing at the
+   bound) — green; the wall-clock completion lane (the tick) is
+   the same untestable shape the startup openings ride, proven on
+   a live seat, stated in the record.
+
+5. **The left-to-right law, verified and pinned.** The audit
+   found the placement pass already true (labels, titles, rules
+   and rows anchored at the left content pad; ascending x;
+   wrapped lines returning to the left pad) and the pin keeps it
+   LTS-true. Instrument: the placement pin — green.
+
 ### night-cafe-2 (2026-12-28) — prepare close LTS, round two
 
 The owner's close-LTS pass, second round. The moves land one entry

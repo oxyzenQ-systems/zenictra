@@ -712,19 +712,26 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
 
   - **The header**, never scrolled: a plain drag grip (press and
     walk to move the window; the place persists as `window_x` /
-    `window_y` under `[global]`), the title `zenictra, A realtime
-    setup.`, a smooth rule — no band, no copyright (both retired at
+    `window_y` under `[global]`), the title `zenictra set-master
+    control` (night-cafe-3's rename — the panel names what it is;
+    the old tagline stays the CLI banner's own word), a smooth
+    rule — no band, no copyright (both retired at
     night-caffeine-2; the panel's own black is the strip's face,
     the identity lives in the footer).
   - **The body**, scrolling between the header and the footer: the
     wheel, or a press-drag on the body, scrolls it; a smooth thumb
     on the right border's inside edge shows the viewport's share of
     the content, and nothing paints while the content fits. Every
-    cell wears the CRYSTAL CUT (night-caffeine-2, the rounded pill
-    retired): a chamfered octagon — a 45-degree corner cut — with a
-    one-pixel machined bevel, a bright lip on the top edge and a
-    dark seat on the bottom, the theme gradient for the plate. The
-    rows, in order:
+    cell wears the CRYSTAL CRAFT (night-caffeine-2, the rounded
+    pill retired) and the LIVE STYLE'S SILHOUETTE (night-cafe-3,
+    the owner's next-level ask): a click on the style row — hexagon,
+    oQs, circle, any of the seven — re-cuts every button in the
+    panel on the very next frame, realtime, no reload and no
+    turn-off, the default the estate's own oQs (the deep
+    top-left cut, the shallow bottom-right); the machined bevel
+    stays whatever the shape — a bright lip on the top edge, a
+    dark seat on the bottom, the theme gradient for the plate.
+    The rows, in order:
     - **MAIN.** `save-setup` first: it settles the edit mode and
       writes the layout and the settings at once. Beneath it
       `setup-float-position`, the edit mode's door — drag only, the
@@ -823,9 +830,14 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       `blackhole-birth`.
   - **The footer**, never scrolled: `close` (the panel folds
     through a 180 ms fade, the setup untouched),
-    `turn-off-zenictra` (the overlay leaves the desktop through
-    the same teardown the compositor-gone path walks; the tap's
-    on/off stays the CLI verb's lane), and the two identity rows
+    `turn-off-zenictra` (night-cafe-3: the goodbye plays FIRST —
+    the oQs opening cinematic replayed as the leaving word, the
+    canvas inert under it, the opening shown twice from start to
+    turn-off — and the overlay leaves the desktop through the same
+    teardown the compositor-gone path walks at the word's bound;
+    `zenictra off` plays the same goodbye, the hard interrupt
+    alone skipping it; the tap's on/off stays the CLI verb's
+    lane), and the two identity rows
     `v<CARGO_PKG_VERSION> (<GIT_HASH>)` and
     `by rezky_nightky (oxyzenQ)` — the manifest's version and the
     build's own commit, both cut at compile time, never hand-stale.

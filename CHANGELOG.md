@@ -2856,6 +2856,111 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cafe-3 (2026-12-29) — the set-master's own name, the shapes follow the style, the goodbye word
+
+The owner's five asks, each landed as its own commit, each pinned:
+
+The header renames. The floating window's title is "zenictra
+set-master control" — the panel names what it IS (the owner's
+word), the old product tagline staying the CLI banner's own (its
+own surface). The sheet's title line, the living code comments,
+and every test pin follow; the font lane's glyph-coverage pin
+rides the new word whole.
+
+The rim crest slows 3x. One full turn of the live color's crest
+around the window's border now takes thirty-six seconds (the
+owner's word: twelve still read too fast). The pure laws and the
+80 ms tick are unchanged — the phase advances a third as far per
+tick — and the four living docs that name the turn follow
+(README, RULES, CREDIBILITY, INNOVATIONS).
+
+Every button in the set-master follows the style, REALTIME. The
+cells' silhouette is no longer one hardcoded cut: the same seven
+shapes the style row names (and the bubbles ride) cut to the
+cell's wide frame as TRUE-PIXEL SDFs — the box's plain walls, the
+rounded square's 4.5 px corners, the circle's stadium caps (a
+true oval's tips read squashed at button width), the hexagon's
+flat-top shoulders, the octagon's symmetric 45-degree chamfers
+(the night-caffeine-2 crystal cut, byte-identical), the oQs pair
+(the deep 7 px top-left plane, the shallow 4 px bottom-right —
+THE DEFAULT, the estate's own signature) and the orion's concave
+corner scoops (the star's waist curves; the full four-point star
+cannot hold a full-width word — its waist at the word's first
+column is under a pixel tall — so the CURVE is the honest cell
+shape, not the pinch). Every cut lives inside the word's own
+8 px side margins — no ink is ever clipped, the bubble estate's
+no-clip law holding on the wide frame — and the one-pixel
+machined bevel rides every shape (the true-pixel SDFs keep the
+band one pixel whatever the silhouette). A click on the style row
+re-cuts the whole panel on the very next frame (the view carries
+settings.style; the action's tail repaints — realtime by
+construction, no reload, no turn-off). The test fixture's stale
+hexagon (a leftover from before the night-cybercryo-1 default)
+retires to the shipped oQs, the crystal pin re-cuts to the oQs
+pair (the integer legs keep the half-plane pixel exact), and the
+new pin holds the law twice over: the seven styles paint SEVEN
+DISTINCT silhouettes on the same cell (the counts all differ; the
+box alone fills its corner; the deep-reach family — octagon,
+hexagon, orion — bares the top edge past the word's margin; the
+oQs deep plane pays the half plate exactly on its leg), and the
+REALTIME re-cut — one style flipped, different bytes, the very
+next frame.
+
+The turn-off plays the goodbye. The owner's ask: "total ada 2x
+opening cinematic show mulai dari start sampai turn off zenictra"
+— the oQs opening cinematic replays as the LEAVING word: the
+turn-off row (the GUI lane) and the gate-closed verdict (the CLI
+`off` lane) arm a farewell that paints the brand word alone over
+an INERT canvas (the input region EMPTY for the word's whole
+life — nothing fires, nothing moves, every click falling through
+to the apps below), and the scene closes at the word's own bound
+(the brand flash's plain 2.2 s timeline; the laser-led variant is
+a startup shape), walking the same closed-flag teardown the
+turn-off always walked. The CLI verdict DEFERS through the word
+(a saved pending exit returns when the scene closes), a
+replacement outranks the goodbye (the new player owns the screen
+at once), and a hard interrupt (Ctrl+C, SIGTERM) skips it — the
+interrupt semantics hold. Any live opening dies with the arm (a
+turn-off racing the startup welcome keeps the landing banner
+honest — the world never stood), the replay disarms, the window
+folds. Pins: the inert region law (empty whatever the mode,
+estate armed, window open, carry mid-flight) and the word-alone
+paint (the estate's boxes stay empty under the word; exactly
+nothing at the bound).
+
+The left-to-right law, verified and pinned. The owner's ask
+("pastikan semua content yang ada di set-master control itu start
+dari left to right, bukan center bukan right to left"): the
+placement pass already holds it by construction — every label,
+title and rule anchors at the panel's left content pad, every
+row's first cell anchors there, cells flow ascending x, a wrapped
+row returns to the left pad (the panel may stand at the canvas's
+CENTER — the phone-screen law, the owner's own engrave — but the
+content starts at the panel's left, never centered, never
+right-to-left). The audit found it true; the new pin keeps it
+LTS-true: labels at the left pad, rows at the left pad, ascending
+x per row, the style row's wrapped lines returning to the left
+pad, the cells picked by their ACTION (the identity, never their
+colliding words).
+
+The cap caught the night's own author, as it is designed to: the
+new pins and the cell SDFs pushed scene_paint_tests_5.rs to 699
+and paint_box.rs to 656, and the two mod wires pushed scene.rs
+itself to 602. Three same-hour splits, each a pure move with the
+gates green in between: the cell craft to paint_cell.rs (its own
+seam — the SDFs, the bevel, the plate painter), the night's two
+paint pins to scene_paint_tests_6.rs (part six of the paint
+lane), and the scene fixtures to scene/testkit.rs. Every test
+byte-identical; 483 before and after each split, all 169 files
+under the cap.
+
+Docs synced: README (the title, the dynamic cell craft, the
+turn-off's goodbye), RULES and CREDIBILITY (the rim's 36 s turn;
+three new rows each — the dynamic silhouette, the farewell, the
+left law), INNOVATIONS (this night's section), and this record.
+The night's own audit record lives at
+docs/audit-night-cafe-3.md.
+
 ### night-cafe-2 (2026-12-28) — prepare close LTS, round two
 
 Move 1, the uinput reboot bug (the owner's transcript: `on` refuses
