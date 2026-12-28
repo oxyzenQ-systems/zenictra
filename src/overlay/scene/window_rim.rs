@@ -18,12 +18,14 @@
 
 use super::*;
 
-/// One full turn of the crest around the rim, in ms: fifty-four
-/// seconds — the ambient pace, slowed 3x at night-cafe-3 and
-/// another 1.5x at night-cafe-4 (the owner's word: thirty-six
-/// still read too fast; the crest now walks slower than any
-/// ambient light the desktop owns).
-pub(crate) const RIM_PERIOD_MS: u64 = 54_000;
+/// One full turn of the crest around the rim, in ms: twenty-seven
+/// seconds — the ambient pace, slowed 3x at night-cafe-3 and another
+/// 1.5x at night-cafe-4, then doubled in pace at night-cafe-6 (the
+/// owner's word: the rim still read too slow — 2x). The compact crest
+/// (one twelfth of the rim, full live color at its peak) made the
+/// faster walk readable: ~6.5 px per 80 ms tick on the set-master's
+/// frame, never a strobe.
+pub(crate) const RIM_PERIOD_MS: u64 = 27_000;
 
 /// The rim's own tick: the crest advances every 80 ms (about twelve
 /// steps a second), the slowest clock the player owns.

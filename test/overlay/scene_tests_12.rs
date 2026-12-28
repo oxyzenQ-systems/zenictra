@@ -253,7 +253,7 @@ fn the_crest_plays_the_full_360_on_rendered_bytes() {
     // the turn, advances MONOTONE around the perimeter and wraps
     // past the seam — the full 360 plays, frame by frame, proven on
     // pixels rather than promised by a clock. One tick (80 ms of the
-    // 54 s turn) moves the peak one tick's worth; the whole turn
+    // 27 s turn) moves the peak one tick's worth; the whole turn
     // visits every edge.
     let (w, h) = (1920, 1200);
     let s = style();

@@ -676,8 +676,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   compositor only on a change of shape. The window's border is
   AMBIENT and alive (night-cafe-1): it rests in the picked color's
   own dark twin and one crest of the live color walks it clockwise
-  from the front top-left corner, one turn every fifty-four seconds (the
-  night-cafe-3 3x slowdown, the night-cafe-4 1.5x on top) — a COMPACT
+  from the front top-left corner, one turn every twenty-seven seconds (the
+  night-cafe-3 3x slowdown, the night-cafe-4 1.5x on top, the
+  night-cafe-6 2x pace-up: the compact crest reads at the faster walk) — a COMPACT
   traveling light since night-cafe-5 (one twelfth of the rim, full
   live color at its peak, wrapping the seam; the half-turn wash it
   replaced read static whatever its pace, the shape was the
