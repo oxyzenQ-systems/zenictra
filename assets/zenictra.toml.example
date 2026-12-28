@@ -7,6 +7,15 @@
 # ~/.config/zenictra/zenictra.toml) — or just run `zenictra on` once:
 # a missing file is planted with the default movement square.
 #
+# LOCAL FIRST, BY DESIGN (night-cafe-1, the owner's law): this file
+# is NOT meant to be imported or exported. The settings half below
+# is sealed under one SHA-256 (`hash-sha256`, the last line of a
+# file the product wrote) over every byte above it, and the seal is
+# the file's OWN — a file copied from someone else's machine carries
+# their layout, their places and their seal, never yours. Anything
+# from outside can be dangerous; set your own file up by hand, in
+# the set-master window or in a text editor while zenictra is OFF.
+#
 # THE KEYS (night-cybergym-3, the owner's 50-key law): a bubble key
 # is one of a..z, the digits 0..9, the ten no-shift symbols
 # -=[]\;',./, or one of the four arrows (up | down | left | right,
@@ -21,10 +30,11 @@
 # key holds the touch down and the keyup lifts it. The parser still
 # accepts the line in any old file and ignores it; the writer never
 # writes it back):
-#   - POINTER bubble (no `inject` line, the default): the bubble
-#     owns a place on screen — a key press plants the touch at the
-#     bubble's center on the virtual touchscreen and the keyup
-#     lifts it; two held keys are two independent fingers.
+#   - TOUCH bubble (no `inject` line, the default): the bubble owns
+#     one slot on the virtual touchscreen — a key press plants a
+#     touch at the bubble's center and the keyup lifts it; two held
+#     keys are two independent fingers (one MT-B frame each, the
+#     kernel's own multitouch protocol).
 #   - ARROW bubble (`inject = "up"` / "down" / "left" / "right"): the
 #     key press holds the matching ARROW KEY on the virtual
 #     keyboard. An ARROW-KEYED bubble is the arrow's own button —
@@ -37,6 +47,10 @@
 
 [global]
 opacity = 0.8
+# The LEGACY gradient lanes: still read at boot, and overwritten by
+# the picked theme's pair (the `[zxq]` theme and color rows below)
+# the first time the set-master writes the file. A fresh install
+# paints the oQs pair — the brand purple start, the deep slate end.
 gradient_start = "#a855f7"
 gradient_end = "#281838"
 size_px = 48
@@ -80,28 +94,54 @@ y = 560
 inject = "right"
 
 # ── The touch lane ──────────────────────────────────────────────
-# Q is a POINTER bubble: no `inject` line (the pointer is the
-# default) — the key holds a touch at the bubble's center and the
-# keyup lifts it (the realtime law: the touch is the key's own
-# duration). Drag it in the edit mode wherever the game needs its
-# touches.
+# Q is a TOUCH bubble: no `inject` line (the touch is the default)
+# — the key holds a touch at the bubble's center and the keyup
+# lifts it (the realtime law: the touch is the key's own duration).
+# Drag it in the edit mode wherever the game needs its touches.
 [[bubbles]]
 key = "q"
 x = 1600
 y = 90
 
 # ── The settings half (night-cybergym-3, the ONE file) ───────────
-# The realtime settings ([zxq], [[colors]], [[canvases]],
-# [[sessions]]) are the product's own lane — `zenictra on` plants
-# them sealed the first run, and the set-master window writes them
-# live (hand edits are legal only while zenictra is off; the
-# SHA-256 seal at the bottom covers every byte above it). Two of
-# the [zxq] lanes, the window's own PROGRAM rows:
-#   opening = "o-flash"   # the default — or blackhole-birth
-#   motion = "halo-shimmer"   # the default — or aurora-lift |
-#   # ripple | pulse | comet | liquid-sink
-# A named session ([[sessions]]) carries its look lanes beside the
-# layout — theme, style, engine, opening, and motion, written by the
-# product's save; a block without them (a legacy file) loads with
-# the live values kept. The whole row set, top to bottom, is in the
-# root README's set-master passage.
+# The realtime settings below are the product's own lane — `zenictra
+# on` plants them sealed the first run, and the set-master window
+# writes them live (hand edits are legal only while zenictra is off;
+# the SHA-256 seal at the bottom covers every byte above it). The
+# whole row set, exactly as the product writes it:
+#
+# [zxq]
+# style = "oQs"        # hexagon | circle | rounded | octagon | oQs | orion | box
+# size_px = 48         # 12..=64
+# opacity = 0.8        # 0.3..=1.0
+# engine = "adaptive"  # adaptive | low-latency | balance
+# opening = "oQs"      # oQs | oqs-laser | blackhole-birth
+# motion = "oQs"       # oQs | aurora-lift | ripple | pulse | comet | liquid-sink
+# theme = "oQs"        # oQs | spaceship | z-cyber-blade | laser-nanoseconds |
+#                      # mariana | terminal-amber | forest | carbon | atomic |
+#                      # cafe | depth-sea
+# color = "#a855f7"    # the live color: a theme's start, or your own #rrggbb
+# canvas = "1920x1200" # the active canvas preset
+#
+# [[colors]]           # the saved color slots, at most fifty, one block each
+# hex = "#a855f7"
+#
+# [[canvases]]         # the canvas presets, at most ten
+# size = "1920x1200"
+#
+# [[sessions]]         # the named sessions, at most fifty: a layout
+# name = "..."         # with the look lanes riding beside it
+# layout = "..."       # the product's own encoded layout
+# theme = "..."        # the lanes a saved session cuts; a legacy
+# style = "..."        # block without them keeps the live values
+# engine = "..."
+# opening = "..."
+# motion = "..."
+#
+# hash-sha256 = "..."  # the seal — the product's, never typed by hand
+#
+# The window's session rows wire them live: a click on a theme cell
+# sets the color to the pair's start, a custom color moves it off
+# every theme, and the whole-look theme follows the bubbles AND the
+# floating window's ambient light (night-cafe-1). The whole row set
+# is in the root README's set-master passage.

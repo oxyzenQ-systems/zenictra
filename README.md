@@ -923,8 +923,11 @@ most 50 bubbles (the owner's law — one bubble per key of the 50-key
 domain: `a`..`z`, `0`..`9`, ten no-shift symbols, four arrows), opacity
 0.3..=1.0, size_px 12..=64, coordinates are output pixels. The example file
 ([assets/zenictra.toml.example](assets/zenictra.toml.example))
-carries the shape: the W/A/S/D hold square for a game's movement
-keys and a Q tap bubble over a browser button. In-game, lower the
+carries the shape: the four ARROW keys' own hold square for a
+game's movement keys and a Q touch bubble over a game's button. The
+file is local first by design: its settings half is sealed under the
+product's own SHA-256, so a file copied from someone else's machine
+is never yours to import - set your own up by hand. In-game, lower the
 opacity — the overlay must not eat your eyesight. The parser is
 hand-written (the serde law): the zenictra SUBSET of TOML, and
 anything outside the subset refuses with the line number and the
