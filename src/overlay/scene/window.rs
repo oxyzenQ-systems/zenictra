@@ -64,6 +64,58 @@ pub type WindowSurface = (
 /// paint clips the viewport, the hit-test honors it, and the footer
 /// cells are the vec's LAST [`SHEET_FOOTER_CELLS`] so the guard can
 /// name them).
+/// The label's adaptive fit into the FIXED content width
+/// (night-cafe-5, the owner's ask: "textnya harus adaptive terhadap
+/// width nya karena width di floating window itu emang by design
+/// fixed"). The frame never moves; the TEXT adapts, in two honest
+/// steps: a word wider than the content at its own tier first steps
+/// ONE scale tier down (a title reads at the body size, a body word
+/// at the small size — the size hierarchy's own ladder, one rung),
+/// and a word still wider TRUNCATES with the estate's own ".." tail
+/// (the input field's idiom, the glyphs the face owns) to the pixel
+/// budget — a cut VALUE names its cut honestly, never bleeding past
+/// the panel's edge onto the desktop. Pure; the placement and the
+/// pins read the one law.
+///
+/// The arms that never adapt: the RULE rows and the GRIP are
+/// geometry, not text (full-width bars); the CELLS wrap by the row
+/// law (night-cybergym-4); the banner's title at 486 px and every
+/// estate string at today's caps fit untouched — the law exists for
+/// the FREE strings (a lane's refusal word, a custom session name)
+/// and for whatever a future estate carries.
+#[must_use]
+pub fn fit_label(word: &str, scale: i32, content_w: i32) -> (String, i32, i32) {
+    let mut scale = scale;
+    let mut text = word.to_string();
+    let mut w = label_w(&text, scale);
+    if w > content_w && scale > 1 {
+        scale -= 1;
+        w = label_w(&text, scale);
+    }
+    if w > content_w {
+        // The honest tail: keep trimming the end until the word plus
+        // its ".." fits. Two glyphs stay as a floor ("x.." never
+        // becomes a bare ".." of nothing).
+        let chars: Vec<char> = text.chars().collect();
+        let mut keep = chars.len();
+        while keep > 2 {
+            let trimmed: String = chars[..keep].iter().collect();
+            let candidate = format!("{trimmed}..");
+            if label_w(&candidate, scale) <= content_w {
+                text = candidate;
+                w = label_w(&text, scale);
+                break;
+            }
+            keep -= 1;
+        }
+        if keep <= 2 {
+            text = format!("{}..", chars[..2].iter().collect::<String>());
+            w = label_w(&text, scale);
+        }
+    }
+    (text, scale, w)
+}
+
 pub fn window_surface(
     view: &WindowView,
     width: i32,
@@ -195,30 +247,36 @@ pub fn window_surface(
                 grip = (x + SHEET_PAD, cy, content_w, SHEET_ROW_H);
             }
             Line::Label(word) => {
-                let w = label_w(word, pill_scale);
+                // night-cafe-5: the adaptive fit — the text yields to
+                // the fixed width, never the reverse.
+                let (text, scale, w) = fit_label(word, pill_scale, content_w);
                 labels.push(WindowLabel {
-                    word: word.clone(),
+                    word: text,
                     rect: (center_x(w), cy, w, SHEET_ROW_H),
-                    scale: pill_scale,
+                    scale,
                     rule: false,
                     blink: false,
                 });
             }
             Line::Debug(word) => {
+                // The refusal row rides the same adaptive law — its
+                // word is a FREE string (the lane's own verdict),
+                // the one label the estate does not cap.
+                let (text, scale, w) = fit_label(word, pill_scale, content_w);
                 labels.push(WindowLabel {
-                    word: word.clone(),
-                    rect: (x + SHEET_PAD, cy, label_w(word, pill_scale), SHEET_ROW_H),
-                    scale: pill_scale,
+                    word: text,
+                    rect: (center_x(w), cy, w, SHEET_ROW_H),
+                    scale,
                     rule: false,
                     blink: true,
                 });
             }
             Line::Title(word) => {
-                let w = label_w(word, title_scale);
+                let (text, scale, w) = fit_label(word, title_scale, content_w);
                 labels.push(WindowLabel {
-                    word: word.clone(),
+                    word: text,
                     rect: (center_x(w), cy, w, SHEET_ROW_H),
-                    scale: title_scale,
+                    scale,
                     rule: false,
                     blink: false,
                 });
