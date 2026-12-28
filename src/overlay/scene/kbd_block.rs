@@ -97,9 +97,7 @@ pub(super) fn kbd_block(
     // none does (the trailing space trimmed so the empty field's
     // box never pays for a ghost glyph). The old bracketed
     // "[your input is ..x]" wording retired whole.
-    let input_field = format!("your input: {input_word}")
-        .trim_end()
-        .to_string();
+    let input_field = format!("your input: {input_word}").trim_end().to_string();
     lines.push(Line::Row(vec![SheetCell {
         rect: (0, 0, cell_w(&input_field), SHEET_ROW_H),
         word: input_field,

@@ -221,10 +221,7 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     );
     assert_eq!(action_of("[key-1: a]"), Some(SheetAction::SelectKeyRow(1)));
     assert_eq!(action_of("key-4: d"), Some(SheetAction::SelectKeyRow(4)));
-    assert_eq!(
-        action_of("your input:"),
-        Some(SheetAction::FocusKbdInput)
-    );
+    assert_eq!(action_of("your input:"), Some(SheetAction::FocusKbdInput));
     assert_eq!(action_of("del"), Some(SheetAction::KbdDel));
     assert_eq!(action_of("confirm"), Some(SheetAction::KbdConfirm));
     assert_eq!(
@@ -488,31 +485,55 @@ fn the_window_paints_its_panel_labels_and_cells() {
 }
 
 #[test]
-fn the_window_content_starts_left_and_flows_left_to_right() {
-    // night-cafe-3, the owner's ask ("pastikan semua content yang
-    // ada di set-master control itu start dari left to right,
-    // bukan center bukan right to left"): the placement law, pinned
-    // so it can never drift. The panel may stand at the canvas's
-    // CENTER (the phone-screen law — the owner's own engrave), but
-    // the CONTENT always starts at the panel's LEFT content edge
-    // and flows LEFT TO RIGHT: every label, title and rule anchors
-    // at the left pad, every row's first cell anchors there, the
-    // cells inside a row run in ascending x (never right-to-left),
-    // and a wrapped row returns to the left pad for its next line.
+fn the_body_flows_left_and_the_frame_chrome_centers() {
+    // night-cafe-3's left-to-right law, refined by night-cafe-4's
+    // ask ("header ... titlenya harus dynamic center ... footer
+    // yang include button close, turn-off-zenictra, version id
+    // commit, by rezky_nightky (oxyzenQ) juga"): TWO laws, one
+    // placement pass. The BODY starts at the panel's left content
+    // pad and flows left to right (labels, titles, rules, rows;
+    // ascending x; a wrapped row returning to the left pad) — and
+    // the FRAME'S OWN CHROME centers dynamically on the panel's
+    // midline whatever the width: the header's title, and the
+    // footer's every row (the close and turn-off buttons, the
+    // version, the author's line). The grip (the whole first row
+    // is the handle) and the rules (full-width bars) take no
+    // centering.
     let (w, h) = (1920, 1200);
     let view = window_view();
     let (panel, _grip, cells, labels) = window_surface_centered(&view, w, h);
     let left = panel.0 + SHEET_PAD;
-    // The labels: every label, title and rule rides the left edge.
-    for label in &labels {
-        assert_eq!(
-            label.rect.0, left,
-            "the label '{}' starts at the left pad, never centered",
-            label.word
-        );
+    // The frame's boundaries in the lines' own terms: the header
+    // is the first SHEET_HEADER_ROWS lines, the footer the last
+    // SHEET_FOOTER_ROWS.
+    let header_labels = SHEET_HEADER_ROWS as usize - 1; // the grip is not a label
+    let footer_labels_from = labels.len().saturating_sub(SHEET_FOOTER_LABELS);
+    for (index, label) in labels.iter().enumerate() {
+        let word_w = crate::overlay::scene::sheet_lines::label_w(&label.word, label.scale);
+        if label.rule {
+            // The rules are full-width bars, wherever they stand.
+            assert_eq!(label.rect.0, left, "the rule spans from the left pad");
+            continue;
+        }
+        let frame = index < header_labels || index >= footer_labels_from;
+        if frame {
+            assert_eq!(
+                label.rect.0,
+                (panel.0 + (panel.2 - word_w).max(0) / 2).max(left),
+                "the frame label '{}' rides the panel's midline",
+                label.word
+            );
+        } else {
+            assert_eq!(
+                label.rect.0, left,
+                "the body label '{}' starts at the left pad, never centered",
+                label.word
+            );
+        }
     }
-    // The cells: group into rows by their y, then pin each row's
-    // own law — the first cell at the left pad, the run ascending.
+    // The cells: the footer's rows center their span (judged by
+    // the row's own ACTION identity — CloseWindow | TurnOff), the
+    // body's rows keep the left pad and flow ascending.
     let mut rows: std::collections::BTreeMap<i32, Vec<&crate::overlay::scene::SheetCell>> =
         std::collections::BTreeMap::new();
     for cell in &cells {
@@ -525,11 +546,27 @@ fn the_window_content_starts_left_and_flows_left_to_right() {
     for (y, row) in &rows {
         let mut sorted = row.clone();
         sorted.sort_by_key(|c| c.rect.0);
-        assert_eq!(
-            sorted[0].rect.0, left,
-            "the row at y={y} starts at the left pad (its first cell '{}')",
-            sorted[0].word
+        let span: i32 = sorted.iter().map(|c| c.rect.2).sum::<i32>()
+            + SHEET_GAP * (sorted.len().saturating_sub(1)) as i32;
+        let first = &sorted[0];
+        let is_footer = matches!(
+            first.action,
+            SheetAction::CloseWindow | SheetAction::TurnOff
         );
+        if is_footer {
+            assert_eq!(
+                first.rect.0,
+                (panel.0 + (panel.2 - span).max(0) / 2).max(left),
+                "the footer row at y={y} ('{}') centers its span on the panel's midline",
+                first.word
+            );
+        } else {
+            assert_eq!(
+                first.rect.0, left,
+                "the body row at y={y} starts at the left pad (its first cell '{}')",
+                first.word
+            );
+        }
         let xs: Vec<i32> = sorted.iter().map(|c| c.rect.0).collect();
         let mut ascending = xs.clone();
         ascending.dedup();
@@ -538,11 +575,9 @@ fn the_window_content_starts_left_and_flows_left_to_right() {
             "the row at y={y} flows left to right, never right to left"
         );
     }
-    // The wrap law: a row whose cells exceed the content width
-    // returns to the LEFT pad for its continuation — the style row
-    // (seven cells) is the fixture's own wrapper. The cells are
-    // picked by their ACTION (the identity), never their words
-    // (the estate's other lanes carry colliding words).
+    // The wrap law (the body's own): the style row's seven cells —
+    // picked by their ACTION (the identity, never their colliding
+    // words) — return to the LEFT pad for every wrapped line.
     let style_cells: Vec<(i32, i32)> = cells
         .iter()
         .filter(|c| matches!(c.action, SheetAction::SetStyle(_)))
@@ -555,7 +590,6 @@ fn the_window_content_starts_left_and_flows_left_to_right() {
     );
     let ys: std::collections::BTreeSet<i32> = style_cells.iter().map(|c| c.0).collect();
     if ys.len() > 1 {
-        // The row wrapped: every wrapped line starts at the left pad.
         for y in &ys {
             let min_x = style_cells
                 .iter()

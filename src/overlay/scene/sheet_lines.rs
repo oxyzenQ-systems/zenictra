@@ -318,7 +318,10 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         ],
     );
     lines.push(Line::Rule);
-    lines.push(Line::Label(format!("button-style: {}", view.style.as_str())));
+    lines.push(Line::Label(format!(
+        "button-style: {}",
+        view.style.as_str()
+    )));
     // The seven styles, the owner's own words (the display names;
     // the file spelling rides its own law in the settings store).
     let style_names: [(AdcStyle, &str); 7] = [

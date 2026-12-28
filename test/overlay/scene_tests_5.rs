@@ -253,8 +253,7 @@ fn the_keyboard_form_carries_its_field_the_selected_row_and_the_blink() {
             // Only the KEYS lane's field carries this refusal (the
             // form rides one lane; the other lanes' fields paint
             // their own empty placeholders).
-            let is_field =
-                c.action == SheetAction::FocusKbdInput && c.word == "your input: v";
+            let is_field = c.action == SheetAction::FocusKbdInput && c.word == "your input: v";
             assert_eq!(
                 c.blink,
                 is_field.then_some(color),

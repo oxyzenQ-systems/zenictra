@@ -170,15 +170,35 @@ pub fn window_surface(
             cy += SHEET_RULE_MARGIN;
         }
         after_rule = is_rule;
+        // night-cafe-4, the owner's ask: the frame's own chrome
+        // CENTERS dynamically — the header's title and every footer
+        // row ride the PANEL's midline whatever the frame's width
+        // (the even-law's rounded pixel included: the centering
+        // reads panel_w itself, so the chrome sits on the panel's
+        // true midline, never half a pixel off the content floor's
+        // odd width), while the BODY keeps night-cafe-3's
+        // left-to-right law (the content starts at the left pad,
+        // flows ascending x, wraps back to the left pad). The grip
+        // (the whole first row is the handle) and the rules
+        // (full-width bars) carry no centering to take.
+        let frame_centered = (index > 0 && index < header_len) || index >= footer_start;
+        let center_x = |word_w: i32| -> i32 {
+            if frame_centered {
+                (x + (panel_w - word_w).max(0) / 2).max(x + SHEET_PAD)
+            } else {
+                x + SHEET_PAD
+            }
+        };
         match line {
             Line::Grip => {
                 // The whole first row, content-wide: the handle.
                 grip = (x + SHEET_PAD, cy, content_w, SHEET_ROW_H);
             }
             Line::Label(word) => {
+                let w = label_w(word, pill_scale);
                 labels.push(WindowLabel {
                     word: word.clone(),
-                    rect: (x + SHEET_PAD, cy, label_w(word, pill_scale), SHEET_ROW_H),
+                    rect: (center_x(w), cy, w, SHEET_ROW_H),
                     scale: pill_scale,
                     rule: false,
                     blink: false,
@@ -194,9 +214,10 @@ pub fn window_surface(
                 });
             }
             Line::Title(word) => {
+                let w = label_w(word, title_scale);
                 labels.push(WindowLabel {
                     word: word.clone(),
-                    rect: (x + SHEET_PAD, cy, label_w(word, title_scale), SHEET_ROW_H),
+                    rect: (center_x(w), cy, w, SHEET_ROW_H),
                     scale: title_scale,
                     rule: false,
                     blink: false,
@@ -218,7 +239,19 @@ pub fn window_surface(
                 });
             }
             Line::Row(cells) => {
-                let mut cx = x + SHEET_PAD;
+                // A frame row centers its whole span on the midline
+                // (night-cafe-4 — the footer's verb rows); a body
+                // row keeps the left pad. The span is the cells plus
+                // their gaps; the wrap law below still owns any row
+                // that outgrows the content (a wrapped line returns
+                // to the left pad, the body's own law).
+                let span: i32 = cells.iter().map(|c| c.rect.2).sum::<i32>()
+                    + SHEET_GAP * (cells.len().saturating_sub(1)) as i32;
+                let mut cx = if frame_centered {
+                    (x + (panel_w - span).max(0) / 2).max(x + SHEET_PAD)
+                } else {
+                    x + SHEET_PAD
+                };
                 for c in cells {
                     if cx > x + SHEET_PAD && cx + c.rect.2 > x + SHEET_PAD + content_w {
                         cx = x + SHEET_PAD;
