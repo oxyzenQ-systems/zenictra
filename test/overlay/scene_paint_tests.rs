@@ -382,11 +382,13 @@ fn the_selected_bubble_wears_the_live_colors_bright_twin() {
     let alpha = selected >> 24;
     let premul = |channel: u32| (channel * alpha + 127) / 255;
     // night-cafe-5, the owner's Option B pick: the selection ring
-    // is the LIVE COLOR'S BRIGHT TWIN — oklab, fifty-five percent
-    // toward white, riding ABOVE the edit ring's 0.45 (the proof
-    // battery's ring-pixel probe caught the first cut's 0.40
-    // colliding with it) — computed by the same law the paint
-    // rides, never a hardcoded green again.
+    // is the LIVE COLOR'S BRIGHT TWIN — oklab, seventy-five percent
+    // toward white — computed by the same law the paint rides,
+    // never a hardcoded green again. The proof battery enforced the
+    // separation LIVE, twice: the twin must clear the battery's
+    // 16-unit screenshot tolerance against the edit ring's 0.45
+    // (the 0.55 cut landed exactly ON it), and this pin holds the
+    // twin ABOVE every ring it sits beside by more than that.
     let twin = crate::overlay::scene::selection_ring_color(edit.gradient_start);
     assert_eq!(
         selected,
@@ -401,14 +403,19 @@ fn the_selected_bubble_wears_the_live_colors_bright_twin() {
         (alpha << 24) | (premul(0xA8) << 16) | (premul(0x55) << 8) | premul(0xF7),
         "the selection ring must not read as the brand purple"
     );
-    // night-cafe-5, the proof battery's live catch made a law: the
-    // twin must differ from the EDIT ring it sits beside (0.45
-    // toward white) — the selection reads as its own state at
-    // every channel.
+    // night-cafe-5, the proof battery's live catches made a law: the
+    // twin must clear the battery's 16-unit screenshot tolerance
+    // against the EDIT ring it sits beside (0.45 toward white) in
+    // at least one channel — the 0.55 cut landed exactly ON the
+    // tolerance on the real seat.
     let edit_ring = crate::overlay::scene::oklab::mix(edit.gradient_start, WHITE, 0.45);
-    assert_ne!(
-        twin, edit_ring,
-        "the twin rides above the edit ring — never the same bytes"
+    let gap = (i32::from(twin.r) - i32::from(edit_ring.r))
+        .abs()
+        .max((i32::from(twin.g) - i32::from(edit_ring.g)).abs())
+        .max((i32::from(twin.b) - i32::from(edit_ring.b)).abs());
+    assert!(
+        gap > 16,
+        "the twin clears the battery's tolerance above the edit ring: gap {gap}"
     );
     // The carry outranks the selection: a carried bubble is white.
     let carried_alpha = carried >> 24;

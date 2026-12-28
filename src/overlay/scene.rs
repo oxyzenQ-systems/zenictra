@@ -283,19 +283,22 @@ fn window_drag_pace(frame_ms: u64) -> std::time::Duration {
 /// (the rebind lane's target); the ring is the only indicator, so it
 /// night-cafe-5, the owner's Option B pick: the selection ring's
 /// hardcoded green retired — the rebind target now reads the LIVE
-/// COLOR'S BRIGHT TWIN (oklab, fifty-five percent toward white),
-/// one mark language with the cells' underline and the theme
-/// itself. The law the old green carried holds, and the proof
-/// battery enforced it live: the ring must differ from EVERY other
-/// ring the scene paints — the play dark (toward black), the edit
-/// bright (0.45 toward white — the twin rides ABOVE it, the first
-/// cut's 0.40 sat beneath and the battery's ring-pixel probe
-/// caught the collision), the carry white (the twin never
-/// reaches it) — and from the fill's own color. The refusal
-/// yellow stays its own law: a verdict color, never a state color.
+/// COLOR'S BRIGHT TWIN (oklab, seventy-five percent toward white:
+/// a near-white lift of the live hue), one mark language with the
+/// cells' underline and the theme itself. The law the old green
+/// carried holds, and the proof battery enforced it LIVE, twice:
+/// the ring must differ from EVERY other ring the scene paints by
+/// MORE than the battery's 16-unit screenshot tolerance — the play
+/// dark (toward black), the edit bright (0.45 toward white: the
+/// first cut's 0.40 sat BENEATH it, the second cut's 0.55 cleared
+/// it in the unit pins but landed exactly ON the tolerance on the
+/// real seat — the third cut clears it decisively), the carry
+/// white (0.75 never reaches it) — and from the fill's own color.
+/// The refusal yellow stays its own law: a verdict color, never a
+/// state color.
 #[must_use]
 pub(crate) fn selection_ring_color(live: Rgb) -> Rgb {
-    oklab::mix(live, WHITE, 0.55)
+    oklab::mix(live, WHITE, 0.75)
 }
 
 // ── the black-hole birth (night-cybergym-8, the owner's ask) ────────
