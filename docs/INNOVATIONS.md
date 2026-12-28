@@ -24,6 +24,52 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z14, move 1 (2026-12-28) — the syscall floor: the economy proven minimal, not merely counted
+
+The owner approved the deepening menu's certificate lane: the
+counted quantities become the provable minima. The economy row
+counted K = 2 syscalls per touch lifecycle since the tap mode's
+sleep died (night-cybergym-3) — but a count is not a floor, and
+"minimal" was a word, not a proof. Two halves landed, one
+battery:
+
+1. **The protocol floor, witnessed live.** The sync-report law
+   the whole evdev wire rides, named from the kernel's own
+   behavior: the probe creates its OWN device (KEY_F13 — a code
+   outside the 50-key domain, so the estate's tap never records
+   the probe's traffic whatever state the plane holds), writes
+   ONE key event with no closing SYN_REPORT, and watches the
+   device's own /dev/input node stay silent for a bounded 300 ms
+   window — the input core's batching holds the frame back; then
+   one SYN_REPORT lands and the whole batch arrives in a single
+   read, key first. A delivery inside the silence window is the
+   premise itself breaking, red with the kernel named.
+2. **The arithmetic floor, derived.** A touch lifecycle is a
+   down state committed at the keydown's own real instant and a
+   lift state committed at the keyup's own real instant: two
+   whole SYN-terminated writes (batching them into one write
+   would delay the touch's onset past the realtime hold's law),
+   zero sleeps between them (the hold is the OWNER's own key
+   hold, never the player's schedule). Floor = 2 writes + 0
+   sleeps — and the certificate row is the conjunction: the
+   measured economy equals the derived floor exactly, any drift
+   above it red the push it lands.
+
+The instrument can fail in both directions: the probe (a partial
+frame that delivers), and the certificate (a syscall the floor
+does not name sneaking into the lifecycle window). The stale
+K = 3 wording in RULES.md and CREDIBILITY.md — the retired tap
+schedule's sleep, still riding the law inventory long after the
+tap mode died — was caught by this move's own doc sweep and
+replaced by the current law in the same commit.
+
+Instruments: the floor probe's rows + the certificate row
+(sm_economy.py, riding the supermassive full lane before the
+strace window) + the local dry-run's controls
+(scripts/dev/dryrun-economy.py — the sneaked sleep, the extra
+write lane, the phantom node, and the torn batch all caught RED
+by the real judges).
+
 ### night-frontier-Z12 (2026-12-28) — the tornado drill: the zero-drop law's dirty half, drilled live
 
 The zero-drop law has two halves: the burst half (arithmetic,

@@ -44,13 +44,39 @@ socket traffic) is not this estate's contract; the touch lane's
 economy is, and the ring's own consume stays mmap (zero syscalls
 per record, the Z1 arithmetic's twin claim — nothing to count is
 the point).
+
+Since night-frontier-Z14 (move 1) the battery also carries the
+FLOOR half of the economy: K = 2 is not merely what the estate
+pays — it is the least any implementation speaking this wire can
+pay, and the battery proves both directions. The protocol floor,
+witnessed live: a frame without its closing SYN_REPORT is delivered
+to NO client (the probe writes a lone key event, watches the
+device's own /dev/input node stay silent for a bounded window,
+then completes the frame and watches the whole batch land in one
+read) — the sync-report law the whole evdev wire rides, named from
+the kernel's own behavior, never from a document. The arithmetic
+floor, derived: a touch lifecycle is a down state committed at the
+keydown's own real instant (one whole SYN-terminated write —
+batching it would delay the touch's onset past the realtime law)
+and a lift state committed at the keyup's own real instant (a
+second whole write — the hold between them is the OWNER's own key
+hold, never the player's schedule, so the two writes cannot merge
+and no sleep may ride between them): floor = 2 writes + 0 sleeps.
+The certificate row is the conjunction: the floor, the witness,
+and the measured K above — the estate pays exactly the protocol
+floor, and any drift above it is red the push it lands.
 """
 
 from __future__ import annotations
 
+import errno
+import fcntl
+import glob
 import os
 import re
+import select
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -64,7 +90,18 @@ _PROOF_DIR = os.path.join(
 if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
-from pr_inject import UinputKeyboard, letter_for_code  # noqa: E402
+from pr_inject import (  # noqa: E402
+    UI_DEV_CREATE,
+    UI_DEV_DESTROY,
+    UI_DEV_SETUP,
+    UI_SET_EVBIT,
+    UI_SET_KEYBIT,
+    UinputKeyboard,
+    _INPUT_EVENT as _FLOOR_EVENT,
+    _UINPUT_SETUP,
+    _UINPUT_USER_DEV,
+    letter_for_code,
+)
 from pr_window import _PlayerReader  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 
@@ -306,10 +343,248 @@ def _economy_rows(led: Ledger, facts: dict, typed: int) -> None:
         "per record is the point, not a number to count",
     )
 
+    # The certificate row (night-frontier-Z14, move 1): the floor
+    # and the measured economy are ONE story — the probe rows above
+    # witnessed the protocol floor live (a partial frame delivers
+    # nothing), this row closes the conjunction with the measured
+    # counts: the estate pays exactly the protocol floor, and any
+    # syscall the floor does not name is red the push it lands.
+    floor_ok, floor_detail = _floor_verdict(typed, len(writes), sleeps)
+    if floor_ok:
+        led.pass_row(
+            "the syscall economy pays exactly the protocol floor",
+            floor_detail,
+        )
+    else:
+        led.fail_row(
+            "the syscall economy pays exactly the protocol floor",
+            floor_detail,
+        )
+
+
+# The probe's own device: one key OUTSIDE the tap's 50-key domain
+# (KEY_F13 = 183 - no letter, no digit, no symbol, no arrow), so
+# the estate's own tap never records the probe's traffic whatever
+# state the plane holds (the in-kernel filter refuses the code
+# before any gate is read). The probe speaks only to the KERNEL's
+# own delivery law: a frame without its closing SYN_REPORT is not
+# a frame on the evdev wire.
+_FLOOR_PROBE_NAME = "zenictra-floor-probe"
+_KEY_F13 = 183
+_EV_SYN = 0x00
+_EV_KEY = 0x01
+# EVIOCGNAME(80) - _IOC(_IOC_READ, 'E', 0x06, 80): the node's own
+# name, the belt over the before/after node diff (a node nobody
+# else created, named as this probe's own).
+_EVIOCGNAME_80 = 0x80504506
+# The silence window: a partial frame must stay undelivered for a
+# bound far past any honest scheduling noise - a delivery inside it
+# is the law's premise breaking, named red.
+_SILENCE_S = 0.3
+
+
+def _floor_nodes(before: set, after: set) -> tuple:
+    """The probe's own node: the one /dev/input/event* the device's
+    creation added, or (None, the named reason). Pure - the dry-run
+    pins the shape (exactly one new node; zero or many refuse)."""
+    added = sorted(after - before)
+    if not added:
+        return None, "no /dev/input/event* node appeared at UI_DEV_CREATE"
+    if len(added) != 1:
+        return None, f"{len(added)} nodes appeared at once: {added}"
+    return added[0], ""
+
+
+def _floor_parse_batch(data: bytes) -> tuple:
+    """The delivered batch as (type, code, value) rows - 24 bytes an
+    event, the struct's own law. Pure - the dry-run pins it against
+    torn and padded shapes."""
+    events = []
+    if len(data) % 24 != 0:
+        return events, f"a {len(data)}-B read is not whole 24-B events"
+    for off in range(0, len(data), 24):
+        _sec, _usec, etype, code, value = _FLOOR_EVENT.unpack_from(data, off)
+        events.append((etype, code, value))
+    return events, ""
+
+
+def _floor_verdict(typed: int, writes: int, sleeps: int) -> tuple[bool, str]:
+    """The certificate's own judge, pure: the measured economy
+    against the derived floor — the down state committed at the
+    keydown's own real instant (one whole SYN-terminated write;
+    batching it would delay the touch's onset past the realtime
+    law), the lift state at the keyup's own real instant (a second
+    whole write; the hold between them is the OWNER's own key
+    hold, never the player's schedule, so the two writes cannot
+    merge and no sleep may ride between). Returns (ok, the row's
+    detail) — the probe's protocol witness is the row's other
+    half, judged live in the battery's own lane."""
+    exact = typed > 0 and writes == 2 * typed and sleeps == 0
+    return exact, (
+        f"floor 2 writes + 0 sleeps per lifecycle (the realtime hold's "
+        f"own arithmetic), measured {writes} writes + {sleeps} sleeps "
+        f"over {typed} touches = "
+        + ("exactly the floor"
+           if exact else
+           f"{writes / typed if typed else 0:.1f} writes + "
+           f"{sleeps / typed if typed else 0:.1f} sleeps per lifecycle "
+           "— ABOVE the floor: a syscall the floor does not name rode "
+           "the touch lane")
+    )
+
+
+def _floor_probe(led: Ledger) -> None:
+    """The protocol floor, witnessed live: a partial frame (an event
+    with no closing SYN_REPORT) is delivered to no client, and the
+    completed frame lands whole at the sync. The probe is the
+    economy's own instrument - it runs before the strace window, on
+    its own device, and the rows it lands are the floor's premise."""
+    try:
+        nodes_before = set(glob.glob("/dev/input/event*"))
+    except OSError as exc:
+        led.fail_row(
+            "the floor probe lists the input nodes",
+            f"glob(/dev/input/event*) failed: {exc}",
+        )
+        return
+    fd = None
+    try:
+        fd = os.open("/dev/uinput", os.O_RDWR | os.O_NONBLOCK)
+        fcntl.ioctl(fd, UI_SET_EVBIT, _EV_KEY)
+        fcntl.ioctl(fd, UI_SET_KEYBIT, _KEY_F13)
+        name = _FLOOR_PROBE_NAME.encode().ljust(80, b"\x00")
+        try:
+            setup = _UINPUT_SETUP.pack(
+                0x06, 0x1, 0x1, 0x1, name, 0,
+            )
+            fcntl.ioctl(fd, UI_DEV_SETUP, bytearray(setup))
+        except OSError as exc:
+            if exc.errno != errno.EINVAL:
+                raise
+            legacy = _UINPUT_USER_DEV.pack(
+                name, 0x06, 0x1, 0x1, 0x1, 0, *[0] * 256,
+            )
+            os.write(fd, legacy)
+        fcntl.ioctl(fd, UI_DEV_CREATE)
+        time.sleep(0.2)  # the kernel registers the node
+        node, why = _floor_nodes(
+            nodes_before, set(glob.glob("/dev/input/event*")),
+        )
+        if node is None:
+            led.fail_row("the floor probe's device node resolves", why)
+            return
+        try:
+            nfd = os.open(node, os.O_RDONLY | os.O_NONBLOCK)
+        except OSError as exc:
+            led.fail_row(
+                "the floor probe's device node resolves",
+                f"open({node}) failed: {exc} - the strict lane demands it",
+            )
+            return
+        try:
+            # The identity belt: the node's own name answers.
+            raw = bytearray(80)
+            try:
+                fcntl.ioctl(nfd, _EVIOCGNAME_80, raw)
+                got = raw.split(b"\x00", 1)[0].decode(errors="replace")
+            except OSError:
+                got = ""
+            if got != _FLOOR_PROBE_NAME:
+                led.fail_row(
+                    "the floor probe's device node resolves",
+                    f"{node} names itself {got!r}, not {_FLOOR_PROBE_NAME!r}",
+                )
+                return
+            led.pass_row(
+                "the floor probe's device node resolves",
+                f"{node} - the probe's own device, named by its own node",
+            )
+            # Drain any stale delivery (a fresh device carries none;
+            # the drain makes the silence claim airtight anyway).
+            while True:
+                try:
+                    if not os.read(nfd, 4096):
+                        break
+                except BlockingIOError:
+                    break
+            # The partial frame: ONE key event, no SYN_REPORT.
+            os.write(fd, _FLOOR_EVENT.pack(0, 0, _EV_KEY, _KEY_F13, 1))
+            quiet, _n, _err = select.select([nfd], [], [], _SILENCE_S)
+            if quiet:
+                led.fail_row(
+                    "a frame without SYN_REPORT is delivered to no client",
+                    f"the partial frame became readable inside {_SILENCE_S * 1000:.0f} ms "
+                    "- the sync-report law's own premise broke on this "
+                    "kernel, named red",
+                )
+                return
+            led.pass_row(
+                "a frame without SYN_REPORT is delivered to no client",
+                f"the lone key event stayed undelivered for the whole "
+                f"{_SILENCE_S * 1000:.0f} ms window - neither the input "
+                "core's batching nor any client's buffer carries a "
+                "frame before its sync",
+            )
+            # The completion: one SYN_REPORT, and the whole batch
+            # lands in one read.
+            os.write(fd, _FLOOR_EVENT.pack(0, 0, _EV_SYN, 0, 0))
+            deadline = time.monotonic() + 2.0
+            data = b""
+            while time.monotonic() < deadline:
+                ready, _n, _err = select.select([nfd], [], [], 0.2)
+                if not ready:
+                    continue
+                try:
+                    data += os.read(nfd, 4096)
+                except BlockingIOError:
+                    continue
+                if len(data) >= 48:
+                    break
+            events, why = _floor_parse_batch(data)
+            if not events:
+                led.fail_row(
+                    "the completed frame lands whole at the sync",
+                    f"nothing readable within 2 s of the SYN_REPORT "
+                    f"({why or 'an empty read'})",
+                )
+                return
+            if events[0] == (_EV_KEY, _KEY_F13, 1) and len(events) >= 2:
+                led.pass_row(
+                    "the completed frame lands whole at the sync",
+                    f"{len(events)} events in one batch, the key first {events[0]} "
+                    "then the sync - the frame the partial write could "
+                    "not buy, delivered the moment the SYN_REPORT "
+                    "closed it",
+                )
+            else:
+                led.fail_row(
+                    "the completed frame lands whole at the sync",
+                    f"the batch parsed as {events} - the key-down event is not "
+                    "the batch's first row",
+                )
+        finally:
+            os.close(nfd)
+    except OSError as exc:
+        led.fail_row(
+            "the floor probe's uinput device creates",
+            f"the probe's own uinput lane refused: {exc}",
+        )
+    finally:
+        if fd is not None:
+            try:
+                fcntl.ioctl(fd, UI_DEV_DESTROY)
+            except OSError:
+                pass
+            os.close(fd)
+
 
 def battery(led: Ledger, binary: str, user: str, seat_env: list[str],
             injector: UinputKeyboard) -> None:
     with Step(led, "the syscall economy of one touch lifecycle"):
+        # The protocol floor first (night-frontier-Z14, move 1): the
+        # premise the arithmetic rides, witnessed live on the probe's
+        # own device before the strace window opens.
+        _floor_probe(led)
         strace = shutil.which("strace")
         if strace is None:
             led.fail_row(

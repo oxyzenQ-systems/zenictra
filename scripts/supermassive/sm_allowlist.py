@@ -3,12 +3,14 @@
 """The syscall allowlist battery (night-frontier-Z4).
 
 The whole-binary economy, the vault's second row: sm_economy
-pinned K = 3 syscalls per touch lifecycle; this battery pins the
-CLOSED SET of syscall NAMES each lifecycle verb may spend —
-attach, on, off, detach — under the stock strace, every push. A
-dependency bump that smuggles a new syscall into a lifecycle verb
-is a red row the same push it lands: the LTS drift signal at the
-whole-binary level, a signal no competitor publishes.
+pinned K = 2 syscalls per touch lifecycle (the protocol floor,
+proven minimal since night-frontier-Z14 move 1); this battery
+pins the CLOSED SET of syscall NAMES each lifecycle verb may
+spend — attach, on, off, detach — under the stock strace, every
+push. A dependency bump that smuggles a new syscall into a
+lifecycle verb is a red row the same push it lands: the LTS
+drift signal at the whole-binary level, a signal no competitor
+publishes.
 
 The pin's shape, honestly split (the sm_economy discipline):
 

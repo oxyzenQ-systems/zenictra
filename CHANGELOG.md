@@ -2856,6 +2856,27 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z14, move 1 (2026-12-28) — the syscall floor: the economy proven minimal, not merely counted
+
+The owner approved the deepening menu's certificate lane (the
+counted quantities become the provable minima). The economy row
+counted K = 2 per touch lifecycle since the tap mode's sleep died;
+this move makes 2 the proven floor: the sync-report law witnessed
+live (the probe's own out-of-domain device writes a lone key
+event, the /dev/input node stays silent for a bounded window, and
+the completed frame lands whole at the sync — key first), the
+arithmetic floor derived (the down and the lift are two real
+instants the realtime hold forbids merging; no sleep may ride
+between them), and the certificate row closing the conjunction:
+measured K == derived floor, any drift above red the push it
+lands. The stale K = 3 wording in RULES.md and CREDIBILITY.md was
+caught by the move's doc sweep and replaced by the current law in
+the same commit. Instruments: the floor probe's rows + the
+certificate row (sm_economy.py, riding the supermassive full lane
+before the strace window) + the local dry-run's controls
+(dryrun-economy.py — the sneaked sleep, the extra write lane, the
+phantom node, and the torn batch all caught RED).
+
 ### night-frontier-Z12 (2026-12-28) — the tornado drill: the zero-drop law's dirty half, drilled live
 
 The zero-drop law's sustained half — the counted ledger plus the

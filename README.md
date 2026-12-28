@@ -1145,9 +1145,12 @@ metrics over all 26 letters with the per-event kernel budget
 the verifier-contract row (the admission cost pinned per kernel leg
 from the pinned program's own fd — bpf(BPF_OBJ_GET) on the pin,
 the LTS-drift signal, published every push), the syscall economy of
-one touch lifecycle (K = 3
-syscalls exact: two whole-frame writes and the one hold sleep,
-nothing else on the device, under the stock strace), the
+one touch lifecycle (K = 2
+syscalls exact — two whole-frame writes and zero sleeps, the
+realtime hold; and K = 2 is the proven protocol floor itself:
+the partial frame's silence and the completed frame's whole
+landing witnessed live, nothing else on the device, under the
+stock strace), the
 environment survival (night-frontier-Z3: the input churn around
 the tap — a keyboard destroyed mid-press, the delivery whole —
 and, on the KVM legs, one REAL ACPI S3 freeze/thaw with a held
