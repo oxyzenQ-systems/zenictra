@@ -666,8 +666,8 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   compositor only on a change of shape. The window's border is
   AMBIENT and alive (night-cafe-1): it rests in the picked color's
   own dark twin and one crest of the live color walks it clockwise
-  from the front top-left corner, one turn every thirty-six seconds (the
-  night-cafe-3 3x slowdown), on
+  from the front top-left corner, one turn every fifty-four seconds (the
+  night-cafe-3 3x slowdown, the night-cafe-4 1.5x on top), on
   the player's slowest tick — nothing ticks while the window is
   closed, and the diff engine uploads the rim's moved cells alone. A click goes down
   in place, with no motion on the wire; only a drag, a touch-born

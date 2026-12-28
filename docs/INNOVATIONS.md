@@ -238,7 +238,7 @@ ambient life, and the shipped example refreshed.
    a theme or a custom color has no effect") is retired by the
    owner's new word: the rim rests in the live color's own dark twin
    and one crest of the live color walks it clockwise from the
-   front top-left corner, one turn every thirty-six seconds (night-cafe-3, the 3x slowdown)
+   front top-left corner, one turn every fifty-four seconds (night-cafe-3's 3x, night-cafe-4's 1.5x on top)
    (`src/overlay/scene/window_rim.rs`: the pure position law along
    the perimeter, a raised-cosine crest, the ink-to-color mix). The
    cost, stated: the crest advances on the player's slowest tick
