@@ -144,9 +144,28 @@ away); `cargo test` 495 passed, 0 failed, 9 ignored;
 `check-loc.sh` OK over all 173 files (the cap caught the night's
 author the FOURTH night running — parts eleven, twelve and
 thirteen are its product). The full `check-all` lane's audit/deny
-halves stay CI's (the soft-skip contract for fresh dev seats). CI
-watched from the first push; the final head's verdict is in the
-changelog entry.
+halves stay CI's (the soft-skip contract for fresh dev seats).
+
+CI, watched to the verdict on the final head — and this night the
+batteries did their best work: the PROOF BATTERY caught the
+selection twin TWICE live (the 0.40-beneath-the-edit-ring
+collision, then the 0.55-exactly-on-the-16-unit-tolerance
+collision — both fixed the same hour, the tolerance separation
+now a pinned law), the MIRI LANE caught the part-twelve fixture
+imports under the interpreter, and the palette gate caught one
+comment glyph. **Final: 12 of 13 lanes green** — CI, Gate-keepers,
+Fuzz, Kani, Miri, CodeQL, Security Audit, Resource Contract,
+Release Chain, and the three live batteries: **Supermassive,
+Supermassive E2E (the whole kernel fleet, including the µs-band
+probe that rode the last nights' noise — green on this run), and
+Cross-Arch arm64** (which runs the SAME uaccess setup step
+green on its own pool). The one red — Proof on the x86 pool —
+failed three attempts at the uaccess SETUP step with zero output,
+the runner-image degradation class night-cafe-4 documented (five
+attempts, same step, healed overnight): the step is
+byte-identical to its green runs on the arm64 lane TONIGHT and on
+prior heads, the battery's own probes never ran, and the rerun is
+one click on a healed pool.
 
 ## 7. What this night deliberately did NOT do
 

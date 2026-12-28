@@ -2917,7 +2917,14 @@ The record is [docs/audit-night-cafe-5.md](docs/audit-night-cafe-5.md);
 RULES and CREDIBILITY carry the new rows. Gates at every commit:
 fmt clean, clippy zero, 495/495, all 173 files under the 600-line
 cap (the cap's product this night: test parts eleven, twelve and
-thirteen).
+thirteen). CI's final verdict: 12 of 13 lanes green — the three
+live batteries among them (Supermassive, the whole E2E kernel
+fleet, and Cross-Arch arm64, whose own uaccess setup ran green on
+its pool) — with the proof battery itself catching the selection
+twin's two live collisions the same hours they landed; the one
+red is the x86 pool's udev setup step (three attempts, zero
+output, the runner-image class night-cafe-4 documented, the step
+byte-identical to its green runs) — one click on a healed pool.
 
 ### night-cafe-4 (2026-12-29) — the centered frame, the wall-clock cure, the ledger audited
 
