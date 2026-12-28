@@ -220,3 +220,28 @@ fn the_touch_wires_lane_rule_reaches_the_lane_as_the_adopted_finger_only() {
         "no ghost on an orphan lift"
     );
 }
+
+#[test]
+fn the_cursor_law_hands_the_finger_only_over_a_control() {
+    // night-cafe-1, the owner's ask ("not near a button: the plain
+    // arrow"): the window CLOSED, the input region is the controls
+    // themselves, so the hand is always right; the window OPEN, the
+    // whole output is the region, so the hand rides only a control
+    // under the pointer and the arrow owns the empty black.
+    assert!(
+        cursor_is_finger(false, false),
+        "closed: an Enter IS a hover"
+    );
+    assert!(
+        cursor_is_finger(false, true),
+        "closed: a control is a hover"
+    );
+    assert!(
+        cursor_is_finger(true, true),
+        "open: a control under the pointer is the hand"
+    );
+    assert!(
+        !cursor_is_finger(true, false),
+        "open: the empty black under the pointer is the plain arrow"
+    );
+}

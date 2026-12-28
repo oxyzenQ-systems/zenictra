@@ -657,7 +657,13 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   region is applied — and waited for, by a sync roundtrip — before
   the synthetic press exists, and the ring region returns before the
   synthetic release, so the press lands on the app below and the
-  finger cursor comes home on the release itself. A click goes down
+  finger cursor comes home on the release itself. Inside the open
+  set-master window the cursor is DYNAMIC (night-cafe-1): the pointing
+  hand only while the pointer rests over one of the window's own
+  controls (the header grip, a visible cell, the resize strip), the
+  plain arrow over the empty black — the verdict rides once per
+  crossed pixel, never per motion event, and a request reaches the
+  compositor only on a change of shape. A click goes down
   in place, with no motion on the wire; only a drag, a touch-born
   gesture, or a pointer that moved since the press is aimed, and the
   grab-jitter law rides the aimed press alone (a no-motion button-down

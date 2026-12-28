@@ -84,6 +84,14 @@ pub(super) struct SceneState {
     /// own book): set_shape's serial argument must match it, so the
     /// Enter handler records it before the shape request rides.
     pub(super) pointer_enter_serial: u32,
+    /// The cursor lane's shape book (night-cafe-1, the dynamic
+    /// cursor): the hand/arrow verdict last REQUESTED (so a pointer
+    /// that stays over the same kind of surface never re-requests),
+    /// and the pixel it was judged at (the verdict re-runs once per
+    /// crossed pixel while the window stands open, never per motion
+    /// event — a 1000 Hz mouse crossing one pixel pays one verdict).
+    pub(super) cursor_finger: Option<bool>,
+    pub(super) cursor_pixel: Option<(i32, i32)>,
     /// True once the seat's capability event advertised touch and
     /// the touch object was bound (night-cybergym-12, the touch lane):
     /// a touchscreen drives the same press/release/motion lanes the

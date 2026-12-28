@@ -31,12 +31,13 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 // protocol ignores a stale serial — the recorded
                 // serial is written BEFORE the request rides).
                 state.pointer_enter_serial = serial;
-                if let Some(device) = &state.cursor_device {
-                    device.set_shape(
-                        serial,
-                        crate::overlay::protocol::cursor_shape::wp_cursor_shape_device_v1::Shape::Pointer,
-                    );
-                }
+                // night-cafe-1, the dynamic cursor: a fresh Enter may
+                // follow a Leave the compositor answered with its own
+                // default, so the shape book is cleared and the verdict
+                // rides whatever the pointer landed on (the hand over a
+                // control, the arrow over the open window's black).
+                state.cursor_finger = None;
+                state.cursor_follow(surface_x as i32, surface_y as i32);
             }
             wl_pointer::Event::Motion {
                 surface_x,
@@ -44,6 +45,10 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 ..
             } => {
                 state.pointer_motion(surface_x, surface_y);
+                // The cursor's verdict re-runs once per crossed pixel
+                // (night-cafe-1) — the shape follows the pointer while
+                // the window stands open, and costs nothing when closed.
+                state.cursor_follow(surface_x as i32, surface_y as i32);
             }
             // The compositor's own batch boundary (night-cybergym-4,
             // the "kesetrum" fix): the pointer's event group closes

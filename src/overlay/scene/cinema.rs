@@ -337,6 +337,20 @@ pub fn cursor_shape_verdict(device_bound: bool, enter_serial: u32) -> (u32, bool
     (enter_serial, device_bound)
 }
 
+/// The dynamic cursor law, pure (night-cafe-1, the owner's ask: the
+/// hand is for a control under the pointer, the plain arrow for the
+/// empty black). The window CLOSED, the input region IS the controls
+/// (the rings, the console), so every Enter hovers one and the hand
+/// is always right. The window OPEN, the whole output is the region
+/// (the modal consumes every press), so the shape follows the
+/// pointer: the hand only while it rests over one of the window's own
+/// controls, the arrow everywhere else. Pinned pure so the suite
+/// names the law without a seat.
+#[must_use]
+pub fn cursor_is_finger(window_open: bool, over_control: bool) -> bool {
+    !window_open || over_control
+}
+
 /// The brand flash's timeline, pure (night-cybergym-13): the owner's
 /// words — "startnya fade flash lalu fade slow sampai gone dan
 /// munculah bubbles". A fast ease-in flash reaches full presence at

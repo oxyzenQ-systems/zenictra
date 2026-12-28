@@ -2856,6 +2856,38 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cafe-1 (2026-12-28) — prepare close LTS: the example refreshed, the dynamic cursor
+
+The owner's close-LTS pass, one ask per move.
+
+Move 2, the dynamic cursor (the owner's ask: "not near a button, the
+plain arrow"): inside the open set-master window the cursor was the
+pointing hand everywhere - the window's input region is the whole
+output, so every Enter read as a hover. The shape now follows the
+pointer: the hand only while it rests over one of the window's own
+controls (the header grip, a visible cell, the resize strip - the
+same rects the press arm resolves), the plain arrow over the empty
+black. The verdict rides the pure cursor_is_finger law (the window
+closed, the region IS the controls and the hand is always right) and
+re-runs once per CROSSED pixel, never per motion event; a request
+reaches the compositor only on a change of shape, and a fresh Enter
+re-requests whatever the pointer landed on. One concern one file:
+src/overlay/scene/cursor.rs. Instruments: the pure-law pin.
+
+Move 1, the shipped example (the owner's report: the example file
+had drifted from the latest file's shape): the full settings row
+set the product writes now sits in the example as the product
+spells it (the [zxq] rows with every theme, style, engine, opening
+and motion word - oqs-laser included, which the old comment lacked
+- the [[colors]], [[canvases]] and [[sessions]] block shapes and the
+hash-sha256 seal line), the legacy status of the [global] gradient
+lanes is named, the touch bubble is named for what it is (one MT-B
+frame per held key), and the owner's local-first law rides the top
+of the file: the file is sealed under its own digest, a file copied
+from someone else's machine is never yours to import, set it up by
+hand. The README's example line synced to the arrow-keyed square the
+file actually carries.
+
 ### night-frontier-Z15, move 2 (2026-12-28) — the confluence law: three wires, the books commute, the lane serializes
 
 The one-verdict-two-surfaces law, asked the question a serialized

@@ -135,6 +135,8 @@ impl SceneState {
             pointer_dispatch_sink: None,
             cursor_device: None,
             pointer_enter_serial: 0,
+            cursor_finger: None,
+            cursor_pixel: None,
             touch_bound: false,
             touch_id: None,
             edit_mode: false,

@@ -24,6 +24,39 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cafe-1 (2026-12-28) — prepare close LTS: the example refreshed, the dynamic cursor
+
+The owner's close-LTS pass. Two moves landed here; the rest of the
+pass rides its own entries below.
+
+1. **The dynamic cursor** (the owner's ask: the hand is for a control
+   under the pointer, the plain arrow for the empty black). Inside
+   the open set-master window the cursor was the pointing hand
+   everywhere — the window's input region is the whole output (the
+   modal consumes every press), so every Enter read as a hover under
+   the night-cybergym-15 law. The shape now follows the pointer: the
+   hand only over one of the window's own controls (the header grip,
+   a visible cell, the resize strip — the same rects the press arm
+   resolves), the arrow elsewhere. The verdict rides the pure
+   `cursor_is_finger` law and re-runs once per crossed pixel, never
+   per motion event; a request reaches the compositor only on a
+   change of shape, and a fresh Enter re-requests whatever the
+   pointer landed on (a Leave may have reset the compositor's own
+   cursor). One concern one file: `src/overlay/scene/cursor.rs`.
+   Instrument: the pure-law pin (`test/overlay/scene_tests_9.rs`).
+2. **The shipped example refreshed** (the owner's report: the
+   example had drifted from the latest file's shape). The full
+   settings row set the product writes sits in the example as the
+   product spells it — the `[zxq]` rows with every theme, style,
+   engine, opening and motion word (`oqs-laser` included), the
+   `[[colors]]`, `[[canvases]]` and `[[sessions]]` block shapes, the
+   `hash-sha256` seal line — the legacy status of the `[global]`
+   gradient lanes named, the touch bubble named for what it is (one
+   MT-B frame per held key), and the owner's local-first law at the
+   top: the file is sealed under its own digest, a copied file is
+   never yours to import, set it up by hand. Instrument: the shipped
+   example's own parse pin (`the_shipped_example_parses_with_its_arrow_pad`).
+
 ### night-frontier-Z15, move 2 (2026-12-28) — the confluence law: three wires, the books commute, the lane serializes
 
 The "one verdict, two surfaces" law (the mouse and the adopted
