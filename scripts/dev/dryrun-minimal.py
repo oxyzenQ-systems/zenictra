@@ -44,6 +44,14 @@ sys.path.insert(0, os.path.join(_HERE, "..", "..", "scripts", "proof"))
 
 import sm_minimal  # noqa: E402
 
+# The live lane imports WHOLE at the dry-run's own seat — the
+# move-3 first live run taught the lesson (an import error inside
+# a deferred battery import dies on the seat, never at home): the
+# battery imports sm_mutate at its call seat, so the dry-run
+# imports it at its own, and any bad name in the live lane's
+# import block is caught HERE, red, before a kernel ever sees it.
+import sm_mutate  # noqa: E402
+
 FAILURES = 0
 
 
@@ -82,6 +90,17 @@ LDIMM64_R6_MAP = enc(0x18, 6, 1, 0, 0x1234)  # ldimm64 r6, map fd
 
 
 def main() -> int:
+    # ── The live lane's own import ─────────────────────────────
+    check(
+        "the live lane imports whole (the deferred-import lesson)",
+        hasattr(sm_mutate, "UI_SET_ABSBIT")
+        and sm_mutate.UI_SET_ABSBIT == 0x40045567
+        and hasattr(sm_mutate, "ProbeDevice")
+        and hasattr(sm_mutate, "probe_once"),
+        "sm_mutate's import block answers every name the battery "
+        "defers to it",
+    )
+
     # ── The decoder ────────────────────────────────────────────
     code, dst, src, off, imm = sm_minimal.decode_insn(
         enc(0x55, 3, 4, -2, -7)

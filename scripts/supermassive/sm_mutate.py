@@ -49,10 +49,15 @@ from pr_inject import (  # noqa: E402
     _UINPUT_USER_DEV,
     UI_DEV_CREATE,
     UI_DEV_DESTROY,
-    UI_SET_ABSBIT,
     UI_SET_EVBIT,
     UI_SET_KEYBIT,
 )
+
+# UI_SET_ABSBIT — _IOW('U', 103, int) = 0x40045567, the uinput
+# header's own arithmetic (the same derivation src/inject/mod.rs
+# documents for its ABI table; pr_inject carries only the keybit
+# twin, so the absbit rides here, derived once with its math).
+UI_SET_ABSBIT = 0x40045567
 from sm_env import run  # noqa: E402
 from sm_minimal import parse_insns  # noqa: E402
 from sm_tap import (  # noqa: E402

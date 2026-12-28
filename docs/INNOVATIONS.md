@@ -166,13 +166,17 @@ sm_mutate.py.
 Instruments: the certificate row + the control row + the
 per-slot witness table (sm_minimal.py's battery, riding the
 supermassive full lane right after the tap battery) + the local
-dry-run's nineteen controls (scripts/dev/dryrun-minimal.py — the
-dead mov, the ja-to-next, the mid-pair landing, the missing
-exit, and every probe-verdict breach kind all caught RED; the
-dry-run's own first drafts planted two genuinely-dead
-instructions in the "healthy" fixture and the analysis caught
-both — the controls prove the certificate by catching their own
-author).
+dry-run's controls (scripts/dev/dryrun-minimal.py — the dead
+mov, the ja-to-next, the mid-pair landing, the missing exit, and
+every probe-verdict breach kind all caught RED; the dry-run's
+own first drafts planted two genuinely-dead instructions in the
+"healthy" fixture and the analysis caught both — the controls
+prove the certificate by catching their own author). The first
+live run taught the deferred-import lesson: the battery defers
+its live-lane import to the call seat, and a name pr_inject
+never exported (UI_SET_ABSBIT) died on every KVM leg, never at
+home — the dry-run now imports the live lane whole at its own
+seat, the control row the lesson's own scar.
 
 ### night-frontier-Z14, move 4 (2026-12-28) — the self-calibrating tail: the adaptive profile's name finally true
 

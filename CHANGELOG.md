@@ -2893,7 +2893,7 @@ drill's maps are its own. One concern one file: the pure analysis
 in sm_minimal.py (nineteen dry-run controls — which caught two
 genuinely-dead instructions planted in their own first-draft
 fixture, the certificate proving itself by catching its own
-author), the live lane in sm_mutate.py.
+author), the live lane in sm_mutate.py. The first live run taught the deferred-import lesson (a name pr_inject never exported died on every KVM leg, never at home) — the dry-run now imports the live lane whole at its own seat, the control row the lesson's own scar.
 
 ### night-frontier-Z14, move 2 (2026-12-28) — the cross-battery closure: the witness tax explained by the tap's own execution
 
