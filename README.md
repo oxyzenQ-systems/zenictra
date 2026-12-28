@@ -287,7 +287,11 @@ oxyzenQ-77ADC split - every bubble its own multitouch finger).
 The deep accounting - what the daemon-less choice wins, what it
 costs - is [docs/EBPF_ONLY_VS_DAEMON.md](docs/EBPF_ONLY_VS_DAEMON.md);
 the Wayland sharp edges it rides are
-[docs/WAYLAND_LEVERS.md](docs/WAYLAND_LEVERS.md).
+[docs/WAYLAND_LEVERS.md](docs/WAYLAND_LEVERS.md); and the two
+questions every new reader asks - "no GUI toolkit, really?" and
+"does it carry bloat dependencies?" - are answered with the
+measured crate graph in
+[docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
 
 ### Repository layout
 
