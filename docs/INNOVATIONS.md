@@ -1967,6 +1967,34 @@ Full session record:
 
 ## Deferred (awaiting the owner's word — not yet approved)
 
+- **The paint cost model as arithmetic** (night-frontier-Z15, scoped
+  and deferred with its reason): the A/B bench's ms/frame
+  (1.54 -> 2.72 for the crystal cut) is a sandbox reading, not a
+  law. The law the menu named — `bytes_touched = f(scene state)`,
+  coefficients pinned per canvas, the measured frame held under the
+  model plus a margin — was scoped against the painters and found
+  to need two instruments this move did not land. (1) The cost unit
+  that IS additive is the VISITED pixel: every painter is a box
+  walk (`for py in y0..y1 { for px in x0..x1 { ... } }`) whose
+  bounds are arithmetic in the painters, so `visits = sum of box
+  areas per pass` is exact and additive — but counting it needs
+  either a pure box-extent function shared with every painter or a
+  counter behind `cfg(test)`; the WRITTEN pixel count, which a
+  sentinel render can measure with no product intrusion, is a
+  UNION (the rings overlap the body, the glyph sits inside it) and
+  cannot be summed from per-bubble coefficients. (2) The time half
+  — ns per visited pixel — is a seat property: pinning it needs a
+  calibration lane on the KVM matrix like the latency pins, and a
+  pin baked from one host's reading would be a false red on every
+  other seat. A census without the time law is a counted quantity
+  with its instrument missing; landing it alone would be scope
+  growth, not a law. The shape, if ever built: a pure
+  `paint_visits(scene)` shared with the painters' box arithmetic,
+  the visited count pinned exactly by a test, the ns-per-visit
+  coefficient calibration-open per seat (the forcing row on a new
+  seat, the Z6 law), and the frame judged from BOTH sides (under
+  the model plus its margin, above the model's floor — the ring
+  capacity law's shape, for render).
 - **The tap's own pointer sight** (night-cybergym-12, awaiting the
   owner's word): Wayland cannot show a client the pointer outside
   its input region — there is no passive pointer sight in the
