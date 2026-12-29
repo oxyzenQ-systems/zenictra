@@ -246,3 +246,12 @@ perturbation 293/431 µs). The evening's load waves, it does not
 drain linearly — the night-cafe-8 shape read again on the landing
 head's own docs-only bytes; no band moved, no re-sample; the
 ledger's evening table carries the row.
+
+The fourth follow-on window (`52606b4`, docs-only, read 17:12)
+narrowed the wave back to one seat: the 6.12-rt back inside its
+bands and 6.8 alone held the write row — 39 µs against the pin 23
+(band 13..33, max 107), every witness source calm (steal 0.00%,
+wait share 0.01, PSI 0.28%, the tracer's own perturbation 383 µs).
+Twelve of thirteen lanes green; the class holding the same row it
+always holds, on the landing head's own docs-only bytes; no band
+moved, no re-sample; the ledger's evening table carries the row.
