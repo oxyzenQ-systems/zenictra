@@ -8,7 +8,7 @@ The owner's two rows for this pass, as the task received them, each
 one commit and each proven by its own instrument before it rode a
 seat:
 
-3. **The fentry trampoline's residual, measured directly** — tax ≡
+3. **The fentry trampoline's residual, measured directly** — tax IS
    body (`run_time_ns`) + dispatch (the marginal cost of a NULL program
    loaded beside the tap, the same ABBA estimator) + a pinned residual;
    a residual outside a narrow band is red. The value: license claim
@@ -175,7 +175,7 @@ window empty.
 | the diamond commutes where claimed | `cross_wire_events_commute_unless_one_reads_the_other`, 3.5 s locally |
 | the boundary is real | the three cells (echo, modal, mode) pin a divergence in reach AND in the books |
 | the NULL body is the kernel's | the uapi bit layout computed in the dry-run; the raw lane's verifier log refuses anything else at load time |
-| the identity's arithmetic | dryrun-trampoline.py (tax − body − dispatch, a sub-resolution tax, the judge's table) |
+| the identity's arithmetic | dryrun-trampoline.py (tax - body - dispatch, a sub-resolution tax, the judge's table) |
 
 ## 5. The fleet
 
