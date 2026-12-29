@@ -271,6 +271,7 @@ regression shape, never re-sampled"):
 | `8f04390` | 7.4 | 40 | 23 (11..35) | — | wait 0.01, PSI 0.34 % |
 | `a3cc620` (10:20) | the archive's head, 7.0 | 51 | 25 (13..37) | 58 | PSI 0.73 % |
 | `a3cc620` (10:20) | 6.8 | 51 | 23 (13..33) | 58 | steal 0.00 %, wait 0.01, PSI 0.49 %, the instrument 452 µs |
+| `d9f4380` (10:40) | 6.8 | 52 | 23 (13..33) | — | the witness tax -3 µs against the pin 4 (band -2..10) red on the same seat - the first-swing class above |
 
 The same shape as the morning's, four reds on: the write alone, at
 twice its pin, the untraced press at its usual median, the sources

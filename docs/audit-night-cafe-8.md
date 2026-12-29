@@ -270,6 +270,13 @@ table names the four readings, 40..51 µs against pins of 23 and 25).
 The three diffs touch the set-master's scene and the theme enum - not
 one byte of the tap, the player's touch lane or the batteries - so
 the red is the fleet's own load, the swing-prone quantity the ledger
-names; no band moved, no re-sample, the human re-run the arbiter (the
-lane re-runs on the next push; this record's own push is the fresh
-window, and its verdict is the ledger's to carry).
+names; no band moved, no re-sample, the human re-run the arbiter. The
+record's own push (`d9f4380`) was the fresh window and read the same
+6.8 noble seat red on the write once more (52 µs against 23) with the
+witness tax one microsecond under its band beside it (-3 against the
+pin 4, band -2..10) - the loaded seat's two quantities, the class the
+ledger names; the ledger's evening table carries it. The lane's red
+is the fleet's load on that seat, the open finding the ledger leaves
+for the next calibration (the write's own noise floor under load); the
+night's product change stands on its own lanes, every other seat
+green.
