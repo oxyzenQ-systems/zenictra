@@ -205,38 +205,58 @@ against 0 ±6 — the first-swing class the witness tax ledger records
 (a loaded seat pays the dispatch on every write), red by one
 microsecond; the same law.
 
-**THE LOADED MORNING (2026-12-29, 07:30–08:30 UTC, head `b297e4c`).**
-The next full run read the straced write red on three seats at once —
-6.6 at 52 against 28 (band 16..40), 7.4 at 38 against 23 (11..35), 6.8
-at 39 against 23 (13..33) — with every witness source calm on each
-(steal 0.00 %, wait share 0.01, PSI some avg10 0.42..0.77 %, the
-instrument's perturbation 336..494 µs, inside the green range's own
-upper end): "the regression shape, never re-sampled", the law's verdict
-whole. The product bytes were the previous green run's own (the diff
-since `9ad1780`: the residual table and its docs), so the morning's VM
+**THE LOADED MORNING (2026-12-29, 07:10–08:30 UTC).** Across five
+heads with byte-identical product and latency code (the diff since the
+all-green `9ad1780`: the residual table and its docs), the straced
+write median read red on one or two seats per head while every witness
+source read calm and the untraced window rode its usual medians — "the
+regression shape, never re-sampled", the arbiter's verdict whole every
+time:
+
+| head (UTC) | seat | write (µs) | pin (band) | press (µs) | the instrument (µs) | the other sources |
+|---|---|---|---|---|---|---|
+| `278ae1b` (07:12) | 6.12-rt | 66 | 26 (14..38) | 31 | 452 | steal 0.03 %, wait 0.01, PSI 0.85 % |
+| `b297e4c` (07:38) | 6.6 | 52 | 28 (16..40) | 38 | 494 | steal 0.00 %, wait 0.01, PSI 0.77 % |
+| `b297e4c` (07:38) | 7.4 | 38 | 23 (11..35) | 51 | 409 | steal 0.00 %, wait 0.01, PSI 0.42 % |
+| `b297e4c` (07:38) | 6.8 | 39 | 23 (13..33) | 52 | 336 | steal 0.00 %, wait 0.01, PSI 0.42 % |
+| `b43ae5e` (07:50) | 6.8 | 42 | 23 (13..33) | 95 | — | the closure read 32 µs beside it |
+| `5927573` (08:06) | 6.8 | 52 | 23 (13..33) | 43 | 461 | steal 0.00 %, wait 0.01, PSI 0.33 % |
+| `5927573` (08:06) | the host lane, 7.0 azure | 40 | 25 (13..37) | 12 | 426 | steal 0.00 %, wait 0.00, PSI 0.16 % |
+| `cf22a87` (08:26) | 7.4 | 43 | 23 (11..35) | 44 | 334 | steal 0.00 %, wait 0.01, PSI 0.26 % |
+
+The class moved from seat to seat (the 6.8 noble seat three heads
+running, then the bare-metal host lane itself, then 7.4) while the other
+seats read inside their bands on the same heads; every one of them read
+its write row green at 06:49 on `9ad1780`, the same code. So the
+morning's VM and runner
 hosts were the load, and the straced write cost — the tracer-mediated
-duration — is the quantity that carries it first; the untraced press
-rode 38..52 µs, mildly lifted. This is the day the witness's first cut
-does not see: four sources, all inside their thresholds, a write at
-1.7× its pin. The thresholds stay (a red never retunes them; a retune
-rides logged readings with provenance, and the four reds of this
-morning are the provenance the next calibration weighs), the bands stay,
-and the arbiter for that morning is the law's own last word — the human
-re-run, today a fresh push (the lane's re-run endpoint answered 404 for
-forty minutes on both of `278ae1b`'s lanes, past the lag the helper
-documents, and kept answering 404 through the morning). The window
-widened before it closed: the 6.8 noble seat read 39, 42 and 52 against
-23 on three consecutive heads, and at 08:06 UTC the bare-metal host lane
-itself read 40 against 25 (band 13..37) with the untraced press at 12 µs
-and every source calm (the instrument at 426 µs) — the same shape on the
-shared runner, the same verdict. By that head the other E2E seats were
-back inside their bands. The lane re-run helper's 404 and the straced
-write's own noise floor are the two findings this morning leaves for the
-next calibration: a source that reads the tracer-mediated cost of a
-CHEAP syscall in the same window (the daemon's own bpf lookups, whose
-kernel work is constant) would tell the tracer's ping-pong from the
-write's own kernel work — a next row, with its own readings, never a
-retune on a red.
+duration — is the quantity that carries it first: 1.5..2.5× its pin
+with the untraced press barely lifted and the instrument's
+perturbation inside the green range's own span (219..488 µs). This is
+the day the witness's first cut does not see: four sources, all inside
+their thresholds, a write at twice its pin. The thresholds stay (a red
+never retunes them; a retune rides logged readings with provenance,
+and the eight reds of this morning are the provenance the next
+calibration weighs), the bands stay, and the arbiter for that morning
+is the law's own last word — the human re-run, today a fresh push (the
+lane re-run endpoint answered 404 on every run it was asked of through
+the morning, past the lag the helper documents; the credential file is
+this morning's own — the helper re-saves it on each successful push —
+so the 404 was never a permission change on this side).
+
+Two findings this morning leaves for the next calibration, as rows
+with their own readings, never a retune on a red:
+
+- the tracer-mediated write cost has a noise floor of its own on a
+  loaded host — the RT guest and the bare-metal runner alike;
+- a source that reads the tracer's cost of a CHEAP syscall in the same
+  window (the daemon's own bpf lookups, whose kernel work is constant)
+  would tell the tracer's ping-pong from the write's own kernel work.
+
+The same morning read the arm64 runner's hold-gap timing probe red
+(`cf22a87`: the touch 29 ms past the key's 120 ms hold, gaps 143..149
+ms) — the arm64 fleet's load the same way, the lane the owner's rule
+names ("if GitHub's arm64 runner does not support it, skip it").
 
 ## The closure row's band
 
