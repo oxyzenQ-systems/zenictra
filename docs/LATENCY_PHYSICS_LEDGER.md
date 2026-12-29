@@ -279,6 +279,7 @@ regression shape, never re-sampled"):
 | `01a953b` (13:45) | 7.4 | 52 | 23 (11..35) | — | steal 0.00 %, wait 0.01, PSI 0.50 %, the instrument 484 µs - and the SAME push read the bare-metal host lane GREEN (the root Supermassive's row back inside its band), the rotation's other side |
 | `6697c07` (14:05) | 7.4 | — | — | — | the WRITE row green on the same seat that was red at `01a953b`; the seat's red moved to the WITNESS TAX row (7 µs against the pin 0, band -6..6) - the first-swing class the witness tax ledger records, one microsecond past the band edge, the load rotating rows within the seat |
 | `8100920` (14:16) | the whole fleet | — | — | — | ALL THIRTEEN LANES GREEN on the same bytes - the E2E's 7.4 seat back inside every band (the write and the tax both), the Supermassive host lane green, Miri green: the rotation the class predicts, read whole. The evening's reds stand recorded as the fleet's load; no band moved to win this row - the window moved, not the pin |
+| `1f1a969` (14:3x) | 6.8, 7.4 | 50, 40 | 23 (13..33), 23 (11..35) | — | the evening's load widened with the hour: two seats at once again, the write row on both and the witness tax's first-swing on 6.8 beside it (11 against 4, band -2..10; the residual identity +13.5 against its +12.6 edge) - every witness source calm, the bytes the 13/13-green window's own, an hour later on the clock. The class's whole evening shape, read again |
 
 Seven heads, seven seats in turn (7.0, 7.4, 6.8 twice, 6.12-rt, then the
 bare-metal host lane, 6.6 and the archive's head together on the
