@@ -107,7 +107,16 @@ measured, beside the tap, on the day, with the same estimator:
   law); a residual outside its band is red the push it moves; a
   NULL reading past its sanity ceiling (60 µs — an EMPTY trampoline
   cannot cost the host's path that much) names the window: a load,
-  or a foreign program on the hook.
+  or a foreign program on the hook. And the noise-floor lane is the
+  witness battery's own law kept whole: a NEGATIVE tax is the window's
+  noise floor dominating a sub-resolution reading (the tap cannot make
+  the host's path faster), so the residual inherits that lane —
+  published as the finding, never a red. (The identity row's first
+  live red was its own: head `5ef4ca6`, the archive head read the tax
+  at -7 µs, the tax row passed it as the noise floor and the identity
+  row read -8.3 against +4.5 and called it a cost — a sentence that
+  cannot be true of a negative reading; corrected the push it moved, the
+  band untouched for every non-negative tax.)
 - **What the reading means at this resolution, stated:** a quiet
   seat's trampoline dispatch is tens of nanoseconds a call — two
   calls per press is a fraction of the estimator's microsecond —

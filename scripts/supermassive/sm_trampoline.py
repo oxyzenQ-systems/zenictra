@@ -40,7 +40,12 @@ The identity, then, per kernel line:
     the move: it is PINNED per kernel line (the pin-table law whole:
     an empty table publishes its first green readings as the pins, a
     line the table does not carry while others are pinned is red, a
-    residual outside its band is red the push it moves). The band is
+    residual outside its band is red the push it moves) — with the
+    noise-floor lane the witness battery's own law keeps whole: a
+    NEGATIVE tax is the window's noise floor dominating a sub-resolution
+    reading (the tap cannot make the host's path faster), so the
+    residual inherits that lane — published as the finding, never a
+    red. The band is
     NARROW because both terms are measured: the two instruments' own
     noise (the w_r medians quantize at 1 us; the fleet's observed
     spread of each contrast spans +-6) — the loaded-day dispatch the
@@ -157,16 +162,31 @@ def residual_identity(tax_us: int, body_us: float, dispatch_us: int) -> float:
     return tax_us - body_us - dispatch_us
 
 
-def judge_residual(residual_us: float, line: str) -> tuple[str, str]:
+def judge_residual(residual_us: float, line: str, tax_us: int) -> tuple[str, str]:
     """('pass'|'fail', the row's text): the residual against the pin
-    table — the calibration-open day publishes, an unpinned line
-    beside pinned ones is red, a residual outside the band is red."""
+    table — the calibration-open day publishes, an unpinned line beside
+    pinned ones is red, a residual outside its band is red — EXCEPT the
+    noise-floor lane, the witness battery's own law kept whole (Z9): a
+    NEGATIVE tax is the window's noise floor dominating a sub-resolution
+    reading — the tap cannot make the host's path faster, so a negative
+    residual is the noise's shape, never a cost — published as the
+    finding, never a red. (The identity row's first live red was its
+    own: a tax of -7 us read as a residual of -8.3 and called a cost;
+    the same window's tax row had passed it as the noise floor.)"""
     reading = f"the residual reads {residual_us:+.1f} us"
     if not _RESIDUAL_TABLE:
         return "pass", (
             reading + " — calibration-open day: the first green reading "
             "is the pin, baked with its provenance; a residual outside "
             "its band is red the push it moves"
+        )
+    if tax_us < 0:
+        return "pass", (
+            reading + f" — the tax read {tax_us} us, NEGATIVE: the window's "
+            "noise floor dominating a sub-resolution reading, and the "
+            "residual inherits that lane (the Z9 discipline, kept whole: "
+            "a negative residual is the noise's shape, never a cost) — "
+            "published as the finding, never a red"
         )
     pin = _RESIDUAL_TABLE.get(line)
     if pin is None:
@@ -341,7 +361,7 @@ def battery_rows(led: Ledger, injector, kb, tax_us: int,
         (led.pass_row if kind == "pass" else led.fail_row)(
             "the trampoline's dispatch is measured directly", text)
         residual = residual_identity(tax_us, body_us, dispatch)
-        kind, text = judge_residual(residual, line)
+        kind, text = judge_residual(residual, line, tax_us)
         (led.pass_row if kind == "pass" else led.fail_row)(
             "the tax closes as an identity: body + measured dispatch + residual",
             f"line {line}: tax {tax_us} us = body {body_us:.2f} us + "

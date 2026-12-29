@@ -157,6 +157,17 @@ verification summed, 16 s wall, against the leg's 12-minute cap.
   host lane -2.3 (-2 = 0.28 + 0). The table is pinned from these
   readings (7.0 from the archive head's leg, the tax pin's precedent;
   the host lane's reading beside it inside the band).
+- **The identity row's first live red was its own** (head
+  `5ef4ca6`, the archive head): the witness tax read -7 µs — a
+  NEGATIVE reading, the window's noise floor, which the tap's own tax
+  row passed as the finding (the Z9 law) — and the identity row read
+  it as a residual of -8.3 against the pin +4.5 and called it a cost
+  the body and the dispatch do not explain: a sentence that cannot be
+  true of a negative reading (a cost cannot make the host's path
+  faster). The row now keeps the witness battery's law whole — a
+  negative tax is the noise-floor lane, the residual inherits it,
+  published as the finding, never a red — with the band untouched for
+  every non-negative tax; two dry-run controls pin it (34).
 - **The first live load refused the NULL program's name** (the host
   lane, head `d37c7ca`): errno 22 with an empty verifier log — the
   kernel's own name law, BPF_OBJ_NAME_LEN (16) counting the

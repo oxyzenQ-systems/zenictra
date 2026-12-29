@@ -423,7 +423,13 @@ measured identity per LTS line.
    table does not carry while others are pinned is red (the forcing
    law); a residual outside its band is red the push it moves; a
    NULL reading past its sanity ceiling (60 µs) names the window —
-   an EMPTY trampoline cannot cost the host's path that much. The
+   an EMPTY trampoline cannot cost the host's path that much; and a
+   NEGATIVE tax is the noise-floor lane the witness battery's own law
+   keeps whole (Z9: the tap cannot make the host's path faster) — the
+   residual inherits it, published as the finding, never a red (the
+   identity row's first live red, head `5ef4ca6`, was its own: a tax
+   of -7 µs read as a cost; corrected the push it moved, the band
+   untouched for every non-negative tax). The
    first green run (2026-12-29, head `9ad1780`, every seat's row
    PASS) landed the pins: 6.6 -2.2, 6.8 +0.6, 6.12-rt +3.8, 7.4 -2.1,
    7.0 +4.5 (the archive head's leg; the shared host lane read -2.3
@@ -450,8 +456,8 @@ the NULL words, the load and release through sm_mutate's raw lane,
 the ABBA walk riding sm_witness's round measure and level contrast,
 the identity, the residual pin table) wired inside the witness
 battery's stats-armed window after the closure rows + the local
-dry-run (`scripts/dev/dryrun-trampoline.py`, 32 controls: the landed
-table's every line judged, the words
+dry-run (`scripts/dev/dryrun-trampoline.py`, 34 controls: the landed
+table's every line judged, the noise-floor lane, the words
 against the kernel's encoding and the name against the kernel's own
 length law, the walk's state sequence over a scripted seat with the
 held program released on a red round, the identity's arithmetic, the

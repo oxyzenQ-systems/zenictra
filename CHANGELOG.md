@@ -2927,12 +2927,26 @@ seat, the stated physics read back - and landed the residual pins:
 head's leg, the shared host lane reading -2.3 beside it, both inside
 the band). The module (scripts/supermassive/sm_trampoline.py) rides
 the witness battery's stats-armed window after the closure rows; the
-dry-run (scripts/dev/dryrun-trampoline.py, 32 controls) pins the
-landed table's every line, the words against the kernel's encoding
+dry-run (scripts/dev/dryrun-trampoline.py, 34 controls) pins the
+landed table's every line, the noise-floor lane, the words against the
+kernel's encoding
 and the name against its length law, the walk's state sequence, the
 identity, the judge's whole table and the ceiling. RULES (the
 witness-tax row), CREDIBILITY (row 65), the witness tax ledger and
 INNOVATIONS carry it.
+
+The identity row's first live red was its own (head 5ef4ca6): the
+archive head read the witness tax at -7 us - a NEGATIVE reading, the
+window's noise floor, which the tap's own tax row passed as the finding
+(Z9: the tap cannot make the host's path faster, a negative is the
+noise's shape, never physics) - and the identity row read it as a
+residual of -8.3 against +4.5 and called it a cost the body and the
+dispatch do not explain: a sentence that cannot be true of a negative
+reading. The row now keeps the witness battery's law whole - a negative
+tax is the noise-floor lane, the residual inherits it, published as the
+finding, never a red - with the band untouched for every non-negative
+tax (two dry-run controls: the -7 window published, a zero tax judged
+against its pin like any other; 34 controls).
 
 ### night-frontier-Z16 (2026-12-29) — the seat-load witness and the non-widening arbiter, the per-verb syscall certificate
 
