@@ -177,6 +177,34 @@ arbiter never widened. The three kernel books stay too: a guest-side
 load (the seat's own tenants, its own runqueue) is theirs to name; the
 instrument names the host's.
 
+## The witness's own blind spot, named (night-frontier-Z16, the day after the instrument half)
+
+The first head to carry the landed residual pins (`278ae1b`) read the
+6.12-rt e2e seat red on the write cost through its whole trail: 66 µs
+against the pin 26 (band 14..38) in the first window — elevated,
+re-sampled twice under a calm witness, the calm re-samples still red —
+"the regression shape stands", the law whole, the human re-run the
+arbiter for that seat. What makes the reading worth recording: the
+untraced window was calm (press 31 µs, decision 314 µs) and all four
+sources read calm on the re-samples (steal 0.03 % of the budget, wait
+share 0.01, PSI some avg10 0.85 %, the instrument's perturbation 452 µs
+— inside the green range's upper end) while the STRACED WRITE ALONE
+read two and a half times its pin. The same seat read 23 µs green on
+the previous full run with byte-identical product code (the head's
+diff was the residual table and its docs). So a fifth shape exists:
+the straced write inflating on its own while the untraced path, the
+kernel books and the instrument's ping-pong all stay calm — a
+tracer-mediated write cost has a noise floor of its own on an RT guest
+(the write's kernel work under an RT scheduler on a throttled vCPU is
+a candidate, not a finding). The thresholds do not move on a red: the
+reading is published here with its provenance, the band stays 14..38,
+and the re-run judges the seat — never a re-pin, never a wider band.
+
+The same run's archive-head seat (7.0) read the witness tax at 7 µs
+against 0 ±6 — the first-swing class the witness tax ledger records
+(a loaded seat pays the dispatch on every write), red by one
+microsecond; the same re-run law.
+
 ## The closure row's band
 
 The chain's endpoints are kernel-stamped and its middle is
