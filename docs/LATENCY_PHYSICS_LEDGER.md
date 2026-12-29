@@ -224,7 +224,19 @@ morning are the provenance the next calibration weighs), the bands stay,
 and the arbiter for that morning is the law's own last word — the human
 re-run, today a fresh push (the lane's re-run endpoint answered 404 for
 forty minutes on both of `278ae1b`'s lanes, past the lag the helper
-documents).
+documents, and kept answering 404 through the morning). The window
+widened before it closed: the 6.8 noble seat read 39, 42 and 52 against
+23 on three consecutive heads, and at 08:06 UTC the bare-metal host lane
+itself read 40 against 25 (band 13..37) with the untraced press at 12 µs
+and every source calm (the instrument at 426 µs) — the same shape on the
+shared runner, the same verdict. By that head the other E2E seats were
+back inside their bands. The lane re-run helper's 404 and the straced
+write's own noise floor are the two findings this morning leaves for the
+next calibration: a source that reads the tracer-mediated cost of a
+CHEAP syscall in the same window (the daemon's own bpf lookups, whose
+kernel work is constant) would tell the tracer's ping-pong from the
+write's own kernel work — a next row, with its own readings, never a
+retune on a red.
 
 ## The closure row's band
 

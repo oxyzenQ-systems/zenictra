@@ -200,14 +200,20 @@ red on four E2E seats across two heads (6.12-rt 66 against 26 on
 `278ae1b`; 6.6 52, 7.4 38, 6.8 39 on `b297e4c`) with every witness
 source calm and the arbiter's verdict whole — the blind spot the
 latency ledger names; the product bytes were the previous green run's
-own throughout, and no band moved. The Proof lane's udev uaccess race is closed at its cause:
+own throughout, and no band moved. By 08:06 UTC the bare-metal host lane read the same shape (write 40
+against 25, the untraced press at 12, every source calm), and the 6.8
+noble seat read 39, 42 and 52 against 23 on three consecutive heads —
+the fleet's most swing-prone quantity on its most swing-prone seat, the
+class the latency ledger has recorded since the first observed swing.
+The Proof lane's udev uaccess race is closed at its cause:
 `udevadm trigger` queues change events for both of the node's sysfs
 entries and two workers re-process the same devpath, so the tag stands
 on one probe and is gone on the next while the queue drains (a first
 bounded poll, `b43ae5e`, broke on that flip 0.4 s after the trigger and
 read it gone); the step now waits for udev's queue to settle and
 demands a STABLE tag — two probes apart, bounded ten seconds — a node
-that never carries it stays red. The lane re-run endpoint answered 404 for
+that never carries it stays red; the lane read green on the first head
+that carried it (`5927573`), after six red heads. The lane re-run endpoint answered 404 for
 forty minutes on this day's runs; the pushes were the fresh windows.
 
 The witness's own readings, the floor certificate's rows and the
