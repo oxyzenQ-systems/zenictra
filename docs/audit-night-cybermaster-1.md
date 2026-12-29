@@ -144,6 +144,19 @@ toolchain locally, stated), and the first all-green window
 since the previous day's 14:16 UTC row. The CI watch is closed:
 all passed, all green.
 
+The watch's own last row (`8b57a7c`, the all-green recording's
+docs-only push, read 19:10, IDENTICAL product bytes) read the
+wave back two seats wide — 7.4's write at 61 µs against the pin
+23 (band 11..35, max 148) and 6.6's at 50 µs against 28 (band
+16..40, max 131), every witness source calm (steal 0.00%, wait
+share 0.00/0.01, PSI 0.40/0.47%) — the class the ledger has read
+all evening, on bytes the all-green window itself proved: the
+environment's wave, not a change's. Forty-eight of fifty lanes
+green, zero cancelled; no band moved, no re-sample; the row
+lands in the ledger's evening table and the watch closes
+there — the product's verdict stands on the all-green window
+before it.
+
 ## 5. Findings reported, not silently fixed
 
 - The docs index's dated-records list (docs/README.md) stops at
