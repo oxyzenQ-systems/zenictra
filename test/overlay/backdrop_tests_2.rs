@@ -161,17 +161,18 @@ fn the_core_is_big_and_the_halo_is_a_whisper() {
 }
 
 #[test]
-fn the_horizon_ink_is_the_live_color_at_its_luminance() {
+fn the_mid_ink_is_the_live_color_at_its_luminance() {
     // night-cafe-6: the core's color is the live color's MID twin —
     // the backdrop's own byte-scaling law at the horizon's luminance
     // (the brand purple reads #542A7B), the same for a theme's start
     // and a custom color; black is no light, white a grey breath.
     // The variant's ink resolves from the live color alone: the
-    // horizon wears its mid twin, the two candidates the 30% ambient
-    // twin night-cafe-1 pinned.
+    // horizon and (night-cafe-7) the two star fields wear the mid twin
+    // — a full star reads as a pinprick above the ambient — the two
+    // washes the 30% ambient twin night-cafe-1 pinned.
     let purple = Rgb::parse("#a855f7").expect("the brand purple parses");
     assert_eq!(
-        horizon_ink(purple),
+        mid_ink(purple),
         Rgb {
             r: 0x54,
             g: 0x2A,
@@ -179,11 +180,17 @@ fn the_horizon_ink_is_the_live_color_at_its_luminance() {
         },
         "the brand purple's mid twin"
     );
-    assert_eq!(
-        backdrop_ink(WindowBackdrop::LongHorizonStars, purple),
-        horizon_ink(purple),
-        "the horizon's ink is its own twin"
-    );
+    for variant in [
+        WindowBackdrop::LongHorizonStars,
+        WindowBackdrop::StillSky,
+        WindowBackdrop::SettlingDust,
+    ] {
+        assert_eq!(
+            backdrop_ink(variant, purple),
+            mid_ink(purple),
+            "{variant:?} wears the mid twin"
+        );
+    }
     for variant in [WindowBackdrop::AuroraVault, WindowBackdrop::NebulaVignette] {
         assert_eq!(
             backdrop_ink(variant, purple),
@@ -192,12 +199,12 @@ fn the_horizon_ink_is_the_live_color_at_its_luminance() {
         );
     }
     assert_eq!(
-        horizon_ink(Rgb { r: 0, g: 0, b: 0 }),
+        mid_ink(Rgb { r: 0, g: 0, b: 0 }),
         Rgb { r: 0, g: 0, b: 0 },
         "a black color is no light"
     );
     assert_eq!(
-        horizon_ink(Rgb {
+        mid_ink(Rgb {
             r: 255,
             g: 255,
             b: 255
@@ -214,7 +221,7 @@ fn the_horizon_ink_is_the_live_color_at_its_luminance() {
     // cells' plates. Every theme follows its own color.
     for theme in crate::settings::AdcTheme::ALL {
         let color = theme.pair().0;
-        let (mid, ambient) = (horizon_ink(color), ambient_ink(color));
+        let (mid, ambient) = (mid_ink(color), ambient_ink(color));
         assert!(
             mid.b >= ambient.b && mid.b <= color.b,
             "{theme:?}: the mid twin sits between the ambient twin and the live color"
@@ -405,34 +412,45 @@ fn the_long_horizon_renders_one_glowing_line_at_the_center() {
 
 #[cfg(not(miri))]
 #[test]
-fn the_window_wears_the_horizon_in_the_viewport_alone() {
-    // night-cafe-6, rendered on the REAL frame: the horizon rides the
-    // viewport's stage — its ridge found at the law's rows in the
-    // panel's pad columns (machinery never paints the pads, so the
-    // backdrop alone answers), brightest at the line and falling
-    // away above it — while the header tier and the footer band
-    // stay the panel's pure black (the backdrop never leaves the
-    // viewport's own band).
+fn the_horizon_paints_its_ridge_on_the_viewports_stage() {
+    // night-cafe-6, rendered on the real frame; night-cafe-7: the
+    // horizon left the pick on the owner's review ("ugly - a weird
+    // collision with the grey border line") and the pin went
+    // VARIANT-EXPLICIT: the law is proven on the horizon's own solo
+    // stage at the window's seat — the very stage the frame copies
+    // its spans from (the same painter, the cells' rects as the
+    // exclusions). The ridge sits at the law's rows in the panel's pad
+    // column (machinery never paints the pads), brightest at the line
+    // and falling away above it — while the header tier and the
+    // footer band stay untouched (the stage never leaves the
+    // viewport's own band). The FRAME is proven to wear the ACTIVE
+    // pick — whichever the owner's word made it — by the next pin.
     let (w, h) = (1920, 1200);
-    let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
     let s = testkit::style();
     let view = testkit::window_view();
-    let (panel, _grip, _cells, _labels) = window_surface_centered(&view, w, h);
+    let (panel, _grip, cells, _labels) = window_surface_centered(&view, w, h);
     let (viewport_top, viewport_bottom) = window_viewport(panel);
-    let mut chrome = testkit::chrome_window(view, chrome::console_home(w, s.size));
-    chrome.window_origin = (panel.0, panel.1);
-    render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+    let sh = viewport_bottom - viewport_top;
+    let horizon = WindowBackdrop::LongHorizonStars;
+    let ink = backdrop_ink(horizon, s.gradient_start);
+    let mut stage = vec![0u32; (w * h) as usize];
+    let exclusions: Vec<(i32, i32, i32, i32)> = cells.iter().map(|c| c.rect).collect();
+    paint_window_backdrop(
+        &mut stage,
+        w,
+        h,
+        (panel.0, viewport_top, panel.2, sh),
+        &exclusions,
+        horizon,
+        ink,
+        // render_scene paints the window at FULL opacity (the fade
+        // row is a bubble property, never the window's).
+        1.0,
+    );
     let brightness = |x: i32, y: i32| -> u32 {
-        let v = pixels[(y * w + x) as usize];
+        let v = stage[(y * w + x) as usize];
         ((v >> 16 & 0xFF) + ((v >> 8) & 0xFF) + (v & 0xFF)) as u32
     };
-    let sh = viewport_bottom - viewport_top;
-    // The panel's scrim paints black over the opaque black canvas:
-    // the frame's own pixel wherever no light lands.
-    // render_scene paints the chrome at FULL opacity (the fade row is
-    // a bubble property, never the window's): the ink reads unbroken.
-    let frame_black = premultiplied(BLACK, 1.0);
-    let ink = backdrop_ink(WINDOW_BACKDROP, s.gradient_start);
     // The left pad's inner column (x = panel.0 + 4): the content's
     // cells, labels and rule bars all start at the pad's own edge
     // (x + SHEET_PAD), so the pad answers for the backdrop alone.
@@ -491,20 +509,20 @@ fn the_window_wears_the_horizon_in_the_viewport_alone() {
         (HORIZON_SAG * x_norm * x_norm).round() as i32,
         "the wing's ridge sits the bow's sag below the center's row"
     );
-    // The header tier and the footer band: the panel's pure black
-    // (the opaque canvas's own pixel — the scrim, untouched by light).
-    for y in [panel.1 + 6, panel.1 + 60, viewport_top - 1] {
+    // The header tier and the footer band: UNTOUCHED by the stage (the
+    // solo buffer's own zero — the painter never leaves the band).
+    for y in [
+        panel.1 + 6,
+        panel.1 + 60,
+        viewport_top - 1,
+        viewport_bottom,
+        viewport_bottom + 1,
+        panel.1 + panel.3 - 6,
+    ] {
         assert_eq!(
-            pixels[(y * w + wing_x) as usize],
-            frame_black,
-            "the header tier stays the panel's black at row {y}"
-        );
-    }
-    for y in [viewport_bottom, viewport_bottom + 1, panel.1 + panel.3 - 6] {
-        assert_eq!(
-            pixels[(y * w + wing_x) as usize],
-            frame_black,
-            "the footer band stays the panel's black at row {y}"
+            stage[(y * w + wing_x) as usize],
+            0,
+            "the stage never leaves the viewport's band: row {y} untouched"
         );
     }
 }
@@ -518,10 +536,15 @@ fn the_active_pick_is_a_named_candidate() {
         WINDOW_BACKDROP == WindowBackdrop::AuroraVault
             || WINDOW_BACKDROP == WindowBackdrop::NebulaVignette
             || WINDOW_BACKDROP == WindowBackdrop::LongHorizonStars
+            || WINDOW_BACKDROP == WindowBackdrop::StillSky
+            || WINDOW_BACKDROP == WindowBackdrop::SettlingDust
     );
+    // night-cafe-7: the horizon's review ("ugly - a weird collision
+    // with the grey border line") retired it as the pick; two star
+    // fields were offered and the owner named the still sky.
     assert_eq!(
         WINDOW_BACKDROP,
-        WindowBackdrop::LongHorizonStars,
-        "the owner's named pick: long-horizon stars"
+        WindowBackdrop::StillSky,
+        "the owner's named pick: the still sky"
     );
 }

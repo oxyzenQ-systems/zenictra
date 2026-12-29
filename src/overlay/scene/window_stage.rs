@@ -78,7 +78,10 @@ pub(super) fn backdrop_stage(
                 // The horizon family's weight is per-PIXEL (the bow
                 // is column-dependent), like the nebula's — the row
                 // carries no constant.
-                WindowBackdrop::NebulaVignette | WindowBackdrop::LongHorizonStars => 0.0,
+                WindowBackdrop::NebulaVignette
+                | WindowBackdrop::LongHorizonStars
+                | WindowBackdrop::StillSky
+                | WindowBackdrop::SettlingDust => 0.0,
             };
             paint_lit_span(
                 &mut cells,

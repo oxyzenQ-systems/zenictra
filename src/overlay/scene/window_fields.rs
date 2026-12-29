@@ -1,0 +1,217 @@
+// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+//! The backdrop's pure light FIELDS (night-cafe-7's split of
+//! window_backdrop.rs at the 600-line cap): the per-pixel weight laws
+//! that read a pixel's place in the stage — the horizon line
+//! (night-cafe-6, moved here whole) and the night's two candidates for
+//! the owner's pick, the still sky and the settling dust. Pure; the
+//! painter's span walk and the stage cache read the names.
+
+// ── The long-horizon stars, ONE line (night-cafe-6, the owner's
+// review of the night-cafe-5 family) ──────────────────────────────
+//
+// "Already implemented in night-cafe-5, but my review finds it
+// still short: I want that ONE horizontal line, BIG, exactly at the
+// center position, and not just a plain line but a glowing, shining
+// effect — never too loud or high-contrast, why? because it could
+// disturb the setup/tuning." The family of thin lines retires for
+// ONE line, BIG, at the stage's exact vertical center, wearing a
+// soft halo (the glow) that never reaches the machinery's
+// brightness: a core of the live color's mid twin over a wide, faint
+// Gaussian skirt. The line BOWS as before — the owner's words: "a
+// simple line curving downward like planet Earth lit by the sun but
+// seen from the side ... the line's far left and right ends curve
+// downward" — flat at the center column, sagging at both wings, the
+// planet's limb seen edge-on.
+
+/// The horizon line's sag, px (night-cafe-5's 12, deepened to 18 for
+/// ONE hero line at night-cafe-6): the line bows DOWNWARD by this
+/// much at the stage's far left and right — the owner's words, "the
+/// line's far left and right ends curve downward", the planet's
+/// horizon seen from the side.
+pub(crate) const HORIZON_SAG: f64 = 18.0;
+
+/// The horizon core's half-width, px (night-cafe-6, the owner's "big
+/// size"): the bright ridge runs flat to [`HORIZON_CORE_HALF`] minus
+/// its anti-alias band and falls to nothing at the half-width itself
+/// — a ~7 px band at the full extent, a ~5 px flat top, the furniture
+/// bars' 4 px left behind.
+pub(crate) const HORIZON_CORE_HALF: f64 = 3.5;
+
+/// The core's anti-alias band, px each side of the flat top's end:
+/// the edge falls over this reach with a raised cosine (zero slope
+/// at both ends — the join with the flat top and with the halo is
+/// smooth), so the ridge never steps and never aliases.
+pub(crate) const HORIZON_CORE_AA: f64 = 1.25;
+
+/// The halo's Gaussian sigma, px: the glow's reach — one e-fold of
+/// its peak per sigma. The weight still reads past the dither at one
+/// and a half sigmas; the oklab LUT walks it to BYTES by a near-cubic,
+/// so the skirt reads to about thirty rows each side and dies to
+/// black well inside the stage (measured: row 38 the first black on
+/// the 281-row stage).
+pub(crate) const HORIZON_GLOW_SIGMA: f64 = 28.0;
+
+/// The halo's peak weight, at the core's shoulder: the glow's own
+/// ceiling — well under the core's 1.0, so the line reads as a line
+/// wearing light, never a band. The low ceiling is the owner's "never
+/// too loud": the halo stays a whisper the labels read over.
+pub(crate) const HORIZON_GLOW_PEAK: f64 = 0.45;
+
+/// One horizon line's center row at a column, stage-local, PURE
+/// (night-cafe-6): the line sits at the stage's VERTICAL CENTER —
+/// `sh / 2`, so the center column's pixel row is exactly the
+/// midline (an odd height lands the center pixel dead on it, an even
+/// one splits it between the two middle rows) — and sags
+/// [`HORIZON_SAG`] at the wings: `x_norm` is the column's normalized
+/// distance from the stage's center, -1 at the far left, 1 at the
+/// far right, and the parabola `x_norm^2` is the bow (flat at the
+/// center by construction: its derivative is zero there).
+#[must_use]
+pub(crate) fn horizon_line_y(sh: i32, x_norm: f64) -> f64 {
+    f64::from(sh) / 2.0 + HORIZON_SAG * x_norm * x_norm
+}
+
+/// The core's weight at a distance from the line's center, PURE:
+/// the flat top to [`HORIZON_CORE_HALF`] - [`HORIZON_CORE_AA`], the
+/// raised-cosine fall across the anti-alias band, nothing beyond the
+/// half-width.
+fn horizon_core(d: f64) -> f64 {
+    let flat = HORIZON_CORE_HALF - HORIZON_CORE_AA;
+    if d <= flat {
+        return 1.0;
+    }
+    if d >= HORIZON_CORE_HALF {
+        return 0.0;
+    }
+    0.5 + 0.5 * (std::f64::consts::PI * (d - flat) / HORIZON_CORE_AA).cos()
+}
+
+/// The halo's weight at a distance from the line's center, PURE: the
+/// Gaussian skirt at its peak weight.
+fn horizon_glow(d: f64) -> f64 {
+    let n = d / HORIZON_GLOW_SIGMA;
+    HORIZON_GLOW_PEAK * (-n * n).exp()
+}
+
+/// The horizon's weight at one stage pixel, PURE (night-cafe-6): the
+/// core raised over the halo where they meet — `glow + (1 - glow) *
+/// core` — so the weight is exactly 1.0 on the line's center, is the
+/// halo alone beyond the core's half-width, and the join between
+/// them is smooth (both shapes carry zero slope at the join). Never
+/// negative, never above 1; the stage far from the line is black.
+#[must_use]
+pub(crate) fn horizon_weight(py: f64, x_norm: f64, sh: i32) -> f64 {
+    let d = (py - horizon_line_y(sh, x_norm)).abs();
+    let glow = horizon_glow(d);
+    glow + (1.0 - glow) * horizon_core(d)
+}
+
+// ── The star fields (night-cafe-7, the owner's two options) ───────
+//
+// The owner's review of the horizon line ("ugly - a weird collision
+// with the grey border line"): any BACKDROP that is a line fights the
+// frame's own lines, and any backdrop that is LIT under a cell shows
+// the cell's black-backed stage rect as a black box around the plate
+// (the exclusion law keeps the crystal cut's pins over the scrim). So
+// the field that collides with nothing is a field of POINTS on a black
+// stage: the stars paint where no machinery stands, the cells' rects
+// stay pure black, and no line exists to fight a separator. Two
+// candidates, the owner picks one; both are a pure, deterministic
+// function of the stage-local pixel — a hash of the coordinates and
+// nothing else — so the field is still (never flickers), stable under
+// a resize (the field extends, it never reshuffles), and costs the
+// stage cache one build per key.
+
+/// The fields' denominator: one star per DEN pixels at the even
+/// density (a ~110-star sky on the shipped 554x281 stage — the eye's
+/// pick between a ~60-star field that read empty and this one, which
+/// reads as a sky and never as noise).
+pub(crate) const SKY_DEN: u32 = 1250;
+
+/// The faintest star's weight, a share of the ink: a star never fades
+/// into the dither's whisper — it reads as a star or it is not there.
+/// The ink is the live color's mid twin (50%), so the floor's own
+/// pixels sit near the ambient twin's brightness and the full ones
+/// twice above it.
+pub(crate) const SKY_MAG_FLOOR: f64 = 0.40;
+
+/// The luminosity law's power: a star's magnitude is the square (this
+/// power) of its draw — many faint and a few full, the real sky's own
+/// lean; an even draw read as noise.
+pub(crate) const SKY_MAG_POWER: f64 = 2.0;
+
+/// The settling dust's presence numerator at the ceiling over
+/// [`SKY_DEN`]: the dust is as sparse as the sky at the top of the
+/// stage.
+pub(crate) const DUST_TOP: u32 = 1;
+
+/// The settling dust's presence numerator at the floor over
+/// [`SKY_DEN`]: ~18x the sky's density at the very bottom edge (one
+/// mote per ~70 px), the dust "settling" toward the floor bar.
+pub(crate) const DUST_FLOOR: u32 = 18;
+
+/// The settling's grade: the density rises with the normalized depth
+/// to this power — 2.0 keeps the upper half of the stage nearly the
+/// sky and gathers the dust toward the floor.
+pub(crate) const DUST_GRADE: f64 = 2.0;
+
+/// The fields' hash: the splitmix64 finalizer over the pixel's
+/// stage-local coordinates packed as one word — a well-mixed
+/// 64-bit value with no visible lattice (two coordinate multipliers
+/// would draw lines on the pixel grid), deterministic for the process's
+/// whole life and across every run. Pure.
+fn star_hash(x: i32, y: i32) -> u64 {
+    let mut z = ((x as u64) << 32) | (y as u32 as u64);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+/// A present star's magnitude from the hash's TOP twenty bits — bits
+/// the presence test (the low twelve, against a denominator under 4096)
+/// never reads, so a star's presence and its brightness are
+/// independent draws: a share of the ink in [`SKY_MAG_FLOOR`]..=1.0
+/// under the luminosity law — a sky of many faint and a few full
+/// stars, never two magnitudes and never even noise. (The first cut
+/// read the magnitude through a second shift that left twelve of the
+/// hash's bits: every star landed on the floor's own value, and the
+/// spread pin caught it.)
+fn star_magnitude(h: u64) -> f64 {
+    let t = (h >> 44) as f64 / ((1u64 << 20) as f64);
+    SKY_MAG_FLOOR + (1.0 - SKY_MAG_FLOOR) * t.powf(SKY_MAG_POWER)
+}
+
+/// The still sky's weight at a stage-local pixel, PURE (night-cafe-7,
+/// the owner's named pick): zero everywhere except on a star — one pixel in
+/// [`SKY_DEN`] — where the hash's own magnitude decides its share of
+/// the ink. The void is EXACTLY black (no dither rides a star field:
+/// there is no gradient to de-band, and a star is a star).
+#[must_use]
+pub(crate) fn sky_weight(x: i32, y: i32) -> f64 {
+    let h = star_hash(x, y);
+    if !h.is_multiple_of(u64::from(SKY_DEN)) {
+        return 0.0;
+    }
+    star_magnitude(h)
+}
+
+/// The settling dust's weight at a stage-local pixel, PURE
+/// (night-cafe-7's second candidate, not the pick): the still sky at
+/// the ceiling, denser by
+/// the [`DUST_FLOOR`]-fold at the floor — the density grades with the
+/// square of the depth (a gradient made of POINTS rather than of
+/// luminance: the stage stays black, the light never bands and never
+/// lights a cell's rect). A present dust mote carries the sky's own
+/// magnitudes.
+#[must_use]
+pub(crate) fn dust_weight(x: i32, y: i32, sh: i32) -> f64 {
+    let h = star_hash(x, y);
+    let depth = (f64::from(y) / f64::from(sh.max(1))).clamp(0.0, 1.0);
+    let numerator = f64::from(DUST_TOP) + f64::from(DUST_FLOOR - DUST_TOP) * depth.powf(DUST_GRADE);
+    if (h % u64::from(SKY_DEN)) as f64 >= numerator {
+        return 0.0;
+    }
+    star_magnitude(h)
+}

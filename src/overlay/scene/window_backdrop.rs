@@ -36,7 +36,21 @@ use super::*;
 //   Gaussian halo over the panel's black — the core the live
 //   color's mid twin, the halo a whisper the labels read over. No sky
 //   floor: the stage far from the line is the panel's own black, the
-//   frame reads as one dark panel with a horizon across it.
+//   frame reads as one dark panel with a horizon across it. Retired
+//   as the pick by night-cafe-7's review ("ugly - a weird collision
+//   with the grey border line"); implemented and pinned whole, its
+//   pins variant-explicit.
+// - `WindowBackdrop::StillSky` (night-cafe-7, the owner's named pick
+//   from two candidates) — a still field of stars over the black
+//   stage: a pure hash of each pixel's place, one star per SKY_DEN
+//   pixels, a few bright and many faint under a luminosity law, in
+//   the live color's mid twin. No line, no wash: nothing to collide
+//   with a separator, the stage is black, and only the cells' rects
+//   yield.
+// - `WindowBackdrop::SettlingDust` (night-cafe-7's second candidate,
+//   the owner passed on it; implemented and pinned) — the sky's own
+//   stars, their density rising toward the floor bar: a gradient
+//   made of POINTS, the stage itself black.
 //
 // The laws: the light's identity is the LIVE COLOR (night-cafe-1,
 // the owner's ask: the light follows the picked theme or custom
@@ -44,9 +58,12 @@ use super::*;
 // paints byte-for-byte what it always did; the machinery's ink reads
 // above it — light behind smoke, never a paint job over the
 // machinery) at the variant's own luminance — 30% for the two
-// candidates, the horizon's 50% mid twin for its core (night-cafe-6,
-// [`backdrop_ink`] resolves it from the live color alone) — the weight
-// rides one 4x4 ordered dither, and the paint stays inside the
+// washes, the 50% mid twin for the horizon's core (night-cafe-6) and
+// for the star fields (night-cafe-7: a full star reads as a pinprick
+// above the ambient, a faint one sinks to it; [`backdrop_ink`]
+// resolves it from the live color alone) — the washes' weight rides
+// one 4x4 ordered dither (a star field carries no gradient to
+// de-band: exact weights, a byte-black void), and the paint stays inside the
 // VIEWPORT's own band (the scroll law's stage) at the panel's alpha,
 // yielding to every CELL's rect — the plates' pins were cut over the
 // black scrim, and the scrim under the ink does not move.
@@ -215,147 +232,66 @@ pub(crate) enum WindowBackdrop {
     /// The long-horizon stars (night-cafe-5, the owner's named
     /// pick; ONE line since night-cafe-6): a big light line at the
     /// stage's vertical center, bowing down at the wings over a soft
-    /// halo — the planet's limb seen edge-on.
+    /// halo — the planet's limb seen edge-on. night-cafe-7's review:
+    /// "ugly - a weird collision with the grey border line"; it stays
+    /// implemented and pinned, no longer the pick.
     LongHorizonStars,
+    /// The still sky (night-cafe-7, the owner's named pick): a still
+    /// field of sparse stars of the live color's mid twin over a black
+    /// stage — a pure hash of each pixel's place, one star per SKY_DEN
+    /// pixels, a few bright and many faint, never a line, never a lit
+    /// cell's rect.
+    StillSky,
+    /// The settling dust (night-cafe-7's second candidate, not the
+    /// pick): the still sky's stars, their density rising toward the
+    /// floor bar — a gradient made of points, the stage itself black.
+    SettlingDust,
 }
 
 /// The ACTIVE candidate — the owner's call (night-caffeine-3's two
-/// candidates, night-cafe-5's third: the owner named the pick
-/// "long-horizon stars"; the flip is this word).
-pub(crate) const WINDOW_BACKDROP: WindowBackdrop = WindowBackdrop::LongHorizonStars;
+/// candidates, night-cafe-5's third, night-cafe-7's two star fields:
+/// the owner reviews and names the pick; the flip is this word).
+/// night-cafe-7: the horizon line left the pick on the owner's review
+/// ("ugly - a weird collision with the grey border line"); two star
+/// fields were offered, and the owner named the still sky (the
+/// settling dust stays one word away, implemented and pinned).
+pub(crate) const WINDOW_BACKDROP: WindowBackdrop = WindowBackdrop::StillSky;
 
-// ── The long-horizon stars, ONE line (night-cafe-6, the owner's
-// review of the night-cafe-5 family) ──────────────────────────────
-//
-// "Already implemented in night-cafe-5, but my review finds it
-// still short: I want that ONE horizontal line, BIG, exactly at the
-// center position, and not just a plain line but a glowing, shining
-// effect — never too loud or high-contrast, why? because it could
-// disturb the setup/tuning." The family of thin lines retires for
-// ONE line, BIG, at the stage's exact vertical center, wearing a
-// soft halo (the glow) that never reaches the machinery's
-// brightness: a core of the live color's mid twin over a wide, faint
-// Gaussian skirt. The line BOWS as before — the owner's words: "a
-// simple line curving downward like planet Earth lit by the sun but
-// seen from the side ... the line's far left and right ends curve
-// downward" — flat at the center column, sagging at both wings, the
-// planet's limb seen edge-on.
+/// The mid twin's luminance, a share of the live color's bytes
+/// (night-cafe-6): the live color's MID twin — brighter than the
+/// backdrop's 30% ambient twin (a point or a line of it reads as light
+/// beside it), far under the live color the rim's crest and the cells'
+/// plates wear (never a competing brightness on the tuning surface).
+pub(crate) const MID_LUMINANCE: f64 = 0.50;
 
-/// The horizon line's sag, px (night-cafe-5's 12, deepened to 18 for
-/// ONE hero line at night-cafe-6): the line bows DOWNWARD by this
-/// much at the stage's far left and right — the owner's words, "the
-/// line's far left and right ends curve downward", the planet's
-/// horizon seen from the side.
-pub(crate) const HORIZON_SAG: f64 = 18.0;
-
-/// The horizon core's half-width, px (night-cafe-6, the owner's "big
-/// size"): the bright ridge runs flat to [`HORIZON_CORE_HALF`] minus
-/// its anti-alias band and falls to nothing at the half-width itself
-/// — a ~7 px band at the full extent, a ~5 px flat top, the furniture
-/// bars' 4 px left behind.
-pub(crate) const HORIZON_CORE_HALF: f64 = 3.5;
-
-/// The core's anti-alias band, px each side of the flat top's end:
-/// the edge falls over this reach with a raised cosine (zero slope
-/// at both ends — the join with the flat top and with the halo is
-/// smooth), so the ridge never steps and never aliases.
-pub(crate) const HORIZON_CORE_AA: f64 = 1.25;
-
-/// The halo's Gaussian sigma, px: the glow's reach — one e-fold of
-/// its peak per sigma. The weight still reads past the dither at one
-/// and a half sigmas; the oklab LUT walks it to BYTES by a near-cubic,
-/// so the skirt reads to about thirty rows each side and dies to
-/// black well inside the stage (measured: row 38 the first black on
-/// the 281-row stage).
-pub(crate) const HORIZON_GLOW_SIGMA: f64 = 28.0;
-
-/// The halo's peak weight, at the core's shoulder: the glow's own
-/// ceiling — well under the core's 1.0, so the line reads as a line
-/// wearing light, never a band. The low ceiling is the owner's "never
-/// too loud": the halo stays a whisper the labels read over.
-pub(crate) const HORIZON_GLOW_PEAK: f64 = 0.45;
-
-/// The horizon ink's luminance, a share of the live color's bytes
-/// (night-cafe-6): the core is the live color's MID twin — brighter
-/// than the backdrop's 30% ambient twin (the glow must read as light
-/// beside it), far under the live color the rim's crest and the
-/// cells' plates wear (never a competing brightness on the tuning
-/// surface).
-pub(crate) const HORIZON_LUMINANCE: f64 = 0.50;
-
-/// The horizon's ink: the live color at [`HORIZON_LUMINANCE`] — the
-/// core's own color, the LUT's last entry for the horizon variant.
-/// The same byte-scaling law [`ambient_ink`] rides (a black color is
-/// no light, a white one a grey breath). Pure — pinned beside the
+/// The live color's mid twin: the color at [`MID_LUMINANCE`] — the
+/// horizon core's own color (the LUT's last entry for that variant)
+/// and, since night-cafe-7, the star fields' ink: the brightest stars
+/// read as clear pinpricks above the ambient, the faint ones sink to
+/// it. The same byte-scaling law [`ambient_ink`] rides (a black color
+/// is no light, a white one a grey breath). Pure — pinned beside the
 /// ambient law.
 #[must_use]
-pub(crate) fn horizon_ink(color: Rgb) -> Rgb {
+pub(crate) fn mid_ink(color: Rgb) -> Rgb {
     Rgb {
-        r: (f64::from(color.r) * HORIZON_LUMINANCE) as u8,
-        g: (f64::from(color.g) * HORIZON_LUMINANCE) as u8,
-        b: (f64::from(color.b) * HORIZON_LUMINANCE) as u8,
+        r: (f64::from(color.r) * MID_LUMINANCE) as u8,
+        g: (f64::from(color.g) * MID_LUMINANCE) as u8,
+        b: (f64::from(color.b) * MID_LUMINANCE) as u8,
     }
 }
 
 /// The variant's own ink for a live color — the painter's single
 /// resolution point (the caller hands the live color, never a
-/// hand-picked twin): the horizon wears its mid twin, the other
-/// candidates the 30% ambient twin. Pure.
+/// hand-picked twin): the horizon and the star fields wear the mid
+/// twin, the two washes the 30% ambient twin. Pure.
 #[must_use]
 pub(crate) fn backdrop_ink(variant: WindowBackdrop, color: Rgb) -> Rgb {
     match variant {
-        WindowBackdrop::LongHorizonStars => horizon_ink(color),
+        WindowBackdrop::LongHorizonStars
+        | WindowBackdrop::StillSky
+        | WindowBackdrop::SettlingDust => mid_ink(color),
         WindowBackdrop::AuroraVault | WindowBackdrop::NebulaVignette => ambient_ink(color),
     }
-}
-
-/// One horizon line's center row at a column, stage-local, PURE
-/// (night-cafe-6): the line sits at the stage's VERTICAL CENTER —
-/// `sh / 2`, so the center column's pixel row is exactly the
-/// midline (an odd height lands the center pixel dead on it, an even
-/// one splits it between the two middle rows) — and sags
-/// [`HORIZON_SAG`] at the wings: `x_norm` is the column's normalized
-/// distance from the stage's center, -1 at the far left, 1 at the
-/// far right, and the parabola `x_norm^2` is the bow (flat at the
-/// center by construction: its derivative is zero there).
-#[must_use]
-pub(crate) fn horizon_line_y(sh: i32, x_norm: f64) -> f64 {
-    f64::from(sh) / 2.0 + HORIZON_SAG * x_norm * x_norm
-}
-
-/// The core's weight at a distance from the line's center, PURE:
-/// the flat top to [`HORIZON_CORE_HALF`] - [`HORIZON_CORE_AA`], the
-/// raised-cosine fall across the anti-alias band, nothing beyond the
-/// half-width.
-fn horizon_core(d: f64) -> f64 {
-    let flat = HORIZON_CORE_HALF - HORIZON_CORE_AA;
-    if d <= flat {
-        return 1.0;
-    }
-    if d >= HORIZON_CORE_HALF {
-        return 0.0;
-    }
-    0.5 + 0.5 * (std::f64::consts::PI * (d - flat) / HORIZON_CORE_AA).cos()
-}
-
-/// The halo's weight at a distance from the line's center, PURE: the
-/// Gaussian skirt at its peak weight.
-fn horizon_glow(d: f64) -> f64 {
-    let n = d / HORIZON_GLOW_SIGMA;
-    HORIZON_GLOW_PEAK * (-n * n).exp()
-}
-
-/// The horizon's weight at one stage pixel, PURE (night-cafe-6): the
-/// core raised over the halo where they meet — `glow + (1 - glow) *
-/// core` — so the weight is exactly 1.0 on the line's center, is the
-/// halo alone beyond the core's half-width, and the join between
-/// them is smooth (both shapes carry zero slope at the join). Never
-/// negative, never above 1; the stage far from the line is black.
-#[must_use]
-pub(crate) fn horizon_weight(py: f64, x_norm: f64, sh: i32) -> f64 {
-    let d = (py - horizon_line_y(sh, x_norm)).abs();
-    let glow = horizon_glow(d);
-    glow + (1.0 - glow) * horizon_core(d)
 }
 
 /// AuroraVault's weight at one body row: the eased deepening — the
@@ -508,6 +444,28 @@ pub(crate) fn paint_window_backdrop(
 mod stage;
 use stage::{backdrop_stage, copy_lit_span};
 
+// The pure light FIELDS (night-cafe-7's split at the 600-line cap):
+// the per-pixel weight laws that are functions of a pixel's place in
+// the stage — the horizon line, the still sky, the settling dust —
+// live in their own child module. A pure move of the horizon's block
+// plus the night's two new fields; the painter reads the names.
+#[path = "window_fields.rs"]
+mod fields;
+// The painter's own three weight laws; the constants and the line's
+// own law ride the pins only (the scene.rs discipline for test-only
+// names).
+#[cfg(test)]
+use fields::{
+    DUST_FLOOR, HORIZON_CORE_AA, HORIZON_CORE_HALF, HORIZON_GLOW_PEAK, HORIZON_GLOW_SIGMA,
+    HORIZON_SAG, SKY_DEN, SKY_MAG_FLOOR, SKY_MAG_POWER, horizon_line_y,
+};
+use fields::{dust_weight, horizon_weight, sky_weight};
+
+/// One lit span of the STAGE-LOCAL light: the stage build's own walk
+/// (the span painter of the staged cache — the only caller, so the
+/// coordinates are the stage's own: sx 0, py the stage's row). Each
+/// variant reads its weight law at the pixel and writes the LUT's
+/// color at the panel's alpha.
 #[allow(clippy::too_many_arguments)]
 fn paint_lit_span(
     pixels: &mut [u32],
@@ -544,6 +502,13 @@ fn paint_lit_span(
                 (horizon_weight(f64::from(py) + 0.5, x_norm, sh) + bayer_dither(px, py))
                     .clamp(0.0, 1.0)
             }
+            // The star fields read their pixel's place in the stage and
+            // nothing else — the walk is STAGE-LOCAL by construction
+            // (the stage build is its only caller: sx 0, py the stage's
+            // own row): a star's weight is exact (no dither — there is
+            // no gradient to de-band) and the void is byte-black.
+            WindowBackdrop::StillSky => sky_weight(px, py),
+            WindowBackdrop::SettlingDust => dust_weight(px, py, sh),
         };
         let color = ink_at(weight, lut);
         let index = base + px as usize;
@@ -577,3 +542,8 @@ mod backdrop_tests_2;
 #[cfg(test)]
 #[path = "../../../test/overlay/backdrop_tests_3.rs"]
 mod backdrop_tests_3;
+
+// night-cafe-7: the star fields' pins, part four (the file cap).
+#[cfg(test)]
+#[path = "../../../test/overlay/backdrop_tests_4.rs"]
+mod backdrop_tests_4;
