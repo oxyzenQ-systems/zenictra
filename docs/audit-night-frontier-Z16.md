@@ -200,11 +200,14 @@ red on four E2E seats across two heads (6.12-rt 66 against 26 on
 `278ae1b`; 6.6 52, 7.4 38, 6.8 39 on `b297e4c`) with every witness
 source calm and the arbiter's verdict whole — the blind spot the
 latency ledger names; the product bytes were the previous green run's
-own throughout, and no band moved. The Proof lane's udev uaccess race
-— `udevadm trigger` returning before the worker tags the node — is
-closed at its cause since `b297e4c`'s successor: the step waits for
-the tag a bounded ten seconds and still demands it (a node that never
-carries the tag stays red). The lane re-run endpoint answered 404 for
+own throughout, and no band moved. The Proof lane's udev uaccess race is closed at its cause:
+`udevadm trigger` queues change events for both of the node's sysfs
+entries and two workers re-process the same devpath, so the tag stands
+on one probe and is gone on the next while the queue drains (a first
+bounded poll, `b43ae5e`, broke on that flip 0.4 s after the trigger and
+read it gone); the step now waits for udev's queue to settle and
+demands a STABLE tag — two probes apart, bounded ten seconds — a node
+that never carries it stays red. The lane re-run endpoint answered 404 for
 forty minutes on this day's runs; the pushes were the fresh windows.
 
 The witness's own readings, the floor certificate's rows and the

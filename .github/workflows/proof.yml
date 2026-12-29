@@ -136,21 +136,33 @@ jobs:
             /etc/udev/rules.d/60-zenictra-uinput.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --subsystem-match=misc --sysname-match=uinput
-          # night-frontier-Z16: udevadm trigger is ASYNCHRONOUS - the
-          # worker tags the node a moment after the trigger returns,
-          # and a single immediate query raced it on most pushes (the
-          # night-cafe-5 record named the race; the re-run click was
-          # the remedy). The step waits for the tag a bounded 10 s and
-          # still demands it: a node that never carries the tag stays red.
+          # night-frontier-Z16: udevadm trigger is ASYNCHRONOUS, and the
+          # node's two sysfs entries are re-processed by two workers -
+          # the uaccess tag can stand on one probe and be gone on the
+          # next while the queue drains (the night-cafe-5 record's race,
+          # re-run by hand until now; a first bounded poll broke on the
+          # flipping tag and read it gone). The step waits for the queue
+          # to settle, then demands a STABLE tag - two probes 0.2 s
+          # apart, bounded ten seconds - a node that never carries it
+          # stays red.
+          udevadm settle --timeout=15 || true
+          tagged=0
           for _ in $(seq 1 50); do
             if udevadm info --query=property --path=/sys/class/misc/uinput \
               | grep -q 'TAGS=:uaccess:'; then
-              break
+              sleep 0.2
+              if udevadm info --query=property --path=/sys/class/misc/uinput \
+                | grep -q 'TAGS=:uaccess:'; then
+                tagged=1
+                break
+              fi
             fi
             sleep 0.2
           done
-          udevadm info --query=property --path=/sys/class/misc/uinput \
-            | grep -q 'TAGS=:uaccess:'
+          if [ "$tagged" != 1 ]; then
+            echo "uaccess: the tag never stood stable on /sys/class/misc/uinput"
+            exit 1
+          fi
           grep -q 'udevadm trigger --subsystem-match=misc --sysname-match=uinput' \
             assets/zenictra-handover.service
           sed 's#^ExecStart=/usr/bin/zenictra attach#ExecStart=/bin/true#' \

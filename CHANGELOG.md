@@ -3008,8 +3008,14 @@ ledger records the readings with their provenance, no threshold retuned
 on a red, no band moved. The Proof lane's udev uaccess race
 (udevadm trigger returning before the worker tags the node, the
 night-cafe-5 record's named race, re-run by hand until now) is closed at
-its cause: the step waits for the tag a bounded ten seconds and still
-demands it (a node that never carries the tag stays red). The lane
+its cause: the trigger queues change events for both of the node's sysfs
+entries and two workers re-process the same devpath, so the tag stands
+on one probe and is gone on the next while the queue drains (the first
+bounded poll broke on that flip and read it gone - 0.4 s after the
+trigger); the step now waits for udev's queue to settle and demands a
+STABLE tag, two probes apart, bounded ten seconds - a node that never
+carries it stays red (exercised locally against a flipping fake and a
+never-tagged fake). The lane
 re-run endpoint answered 404 for forty minutes on this day's runs;
 the pushes were the fresh windows.
 
