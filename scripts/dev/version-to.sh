@@ -329,15 +329,31 @@ changelog_carry_detail() {
     # previous version section or "## [Unreleased]") — and the running
     # body drops out of "## [Unreleased]" (the header keeps one blank
     # spacer for the fresh cycle). Held blanks normalize to exactly one
-    # blank line at every seam. Heading and body ride through the
-    # environment: awk -v would eat backslash escapes, and prose
-    # carries them.
+    # blank line at every seam. Heading and body ride through temp
+    # FILES, never the environment: a single environment string is
+    # kernel-capped at 128 KiB (MAX_ARG_STRLEN — E2BIG at the exec,
+    # "Argument list too long"), and the carried body is the whole
+    # [Unreleased] section, which grows with every night the ledger
+    # runs (the v1.1.0-alpha.1 cycle crossed 220 KiB and the awk exec
+    # died mid-bump, leaving the tree half-versioned). getline reads
+    # the bytes literally from the files — the same escape-safety
+    # that kept the lane off `awk -v` (prose carries backslashes);
+    # the paths themselves ride -v (a mktemp path carries no escapes).
+    local htmp btmp
+    htmp="$(mktemp)" || return 1
+    btmp="$(mktemp)" || { rm -f "${htmp}"; return 1; }
+    printf '%s\n' "${heading}" >"${htmp}"
+    printf '%s\n' "${body}" >"${btmp}"
     local tmp
-    tmp="$(mktemp)"
-    ZENICTRA_CARRY_HEADING="${heading}" ZENICTRA_CARRY_BODY="${body}" awk '
+    tmp="$(mktemp)" || { rm -f "${htmp}" "${btmp}"; return 1; }
+    awk -v hfile="${htmp}" -v bfile="${btmp}" '
         BEGIN {
-            h = ENVIRON["ZENICTRA_CARRY_HEADING"]
-            b = ENVIRON["ZENICTRA_CARRY_BODY"]
+            h = ""
+            while ((getline line < hfile) > 0) h = h (h == "" ? "" : ORS) line
+            close(hfile)
+            b = ""
+            while ((getline line < bfile) > 0) b = b (b == "" ? "" : ORS) line
+            close(bfile)
         }
         /^## \[Released\]$/ && !rseen {
             rseen = 1
@@ -397,6 +413,12 @@ changelog_carry_detail() {
             }
         }
     ' CHANGELOG.md >"${tmp}"
+    local awk_rc=$?
+    rm -f "${htmp}" "${btmp}"
+    if [ "${awk_rc}" -ne 0 ]; then
+        rm -f "${tmp}"
+        return 1
+    fi
     mv "${tmp}" CHANGELOG.md
     echo -e "  ${GREEN}OK${NC} CHANGELOG.md        -> detail carried under ## [Released] as ## [${ver}] (${date_stamp})"
 }

@@ -165,3 +165,46 @@ before it.
   gap this night did not widen (tonight's entry is indexed;
   the gap is the estate's to backfill as its own task, one
   line per record by the section's own law).
+
+## 6. The version bump's mid-bump death — fixed, proven, recoverable
+
+The owner's report, pasted verbatim from the real machine: a
+future-mitigation rehearsal (`./scripts/dev/version-to.sh
+v80.0.0-alpha.1`) died mid-bump with
+`line 337: /usr/bin/awk: Argument list too long` — the tree left
+half-versioned at seven modified files. The cause, measured: the
+changelog carry passed the whole `[Unreleased]` body (the
+cycle's running prose) to awk through an ENVIRONMENT variable,
+and the kernel caps a single environment string at 128 KiB
+(MAX_ARG_STRLEN; E2BIG at the exec). The [Unreleased] section
+had grown past it — 225,632 bytes this night — so the exec
+died. Not premature: the first cycle whose ledger crossed the
+cap.
+
+The fix is the transport, nothing else: the heading and body
+now ride through temp files read by getline (byte-literal —
+the same escape-safety that kept the lane off `awk -v`), the
+splice program's 58 logic lines unchanged. Proven, not claimed:
+
+- A/B on a small body: the old and new transports produce
+  byte-identical ledgers.
+- The old transport reproduced the owner's death exactly — the
+  same error line, exit 126, the same seven-file half-bumped
+  tree (end-to-end in a throwaway clone with the machine's cargo
+  shape emulated: offline blocked, online pass moving the lock
+  version lines).
+- The recovery, proven on that exact half-bumped clone: a plain
+  re-run of the same command heals through the script's own
+  already-at branch — locks re-verified, "detail carried", exit 0
+  — and a further re-run is a quiet no-op with the changelog
+  byte-untouched. A fresh clean landing and the recovery path
+  land byte-identical ledgers.
+- The repo's own batteries on the fixed script: the changelog
+  carry battery 24 passed, 0 failed (F1-F10, including the
+  byte-verbatim carry and the idempotence pin); the sibling
+  scan battery 11 passed, 0 failed.
+
+The one thing this sandbox could not run is a real cargo — the
+lock lanes ran emulated, and the owner's real machine is the
+final seat for those (their locks had already verified past the
+death point).
