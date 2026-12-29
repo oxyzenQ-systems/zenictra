@@ -73,7 +73,7 @@ def _attach_trace(maps: int = 3, pins: int = 5, chowns: int = 6) -> str:
     for n in names:
         lines.append(f'4242 bpf(BPF_MAP_CREATE, {{map_type=BPF_MAP_TYPE_ARRAY, map_name="{n}", ...}}, 128) = 4')
     lines.append("4242 bpf(BPF_PROG_LOAD, {prog_type=BPF_PROG_TYPE_TRACING, ...}, 148) = 7")
-    lines.append("4242 bpf(BPF_LINK_CREATE, {prog_fd=7, attach_type=BPF_FENTRY, ...}, 32) = 8")
+    lines.append("4242 bpf(BPF_RAW_TRACEPOINT_OPEN, {name=NULL, prog_fd=7}, 16) = 8")
     for i, n in zip(range(pins), ["tap_link", "tap", "control", "events", "dropped"]):
         lines.append(f'4242 bpf(BPF_OBJ_PIN, {i}, "/sys/fs/bpf/zenictra/{n}") = 0')
     lines.append("4242 bpf(BPF_MAP_UPDATE_ELEM, 4, [0], [0], 0) = 0")
@@ -193,7 +193,7 @@ def floor_controls() -> None:
     attach = sm_floor.floors("attach", shape.maps, shape.progs)
     check("attach's floor follows the shape: every map created, the program loaded, every pin planted",
           attach["bpf:BPF_MAP_CREATE"] == shape.maps and attach["bpf:BPF_PROG_LOAD"] == shape.progs
-          and attach["bpf:BPF_LINK_CREATE"] == 1 and attach["bpf:BPF_OBJ_PIN"] == pins
+          and attach["bpf:link"] == 1 and attach["bpf:BPF_OBJ_PIN"] == pins
           and attach["bpf:BPF_MAP_UPDATE_ELEM"] == 1, str(attach))
     check("the root verb's hand-over: the directory and every pin (maps + program + link + 1)",
           attach["chown"] == pins + 1 and attach["mkdir"] == 1
@@ -236,6 +236,17 @@ def floor_controls() -> None:
                                      shape.maps, shape.progs)
     check("a hand-over that skipped a pin is BELOW the floor",
           not ok and short == ["chown 5/6"], text)
+    counts = sm_floor.spend_from_lines([
+        "1 bpf(BPF_LINK_CREATE, {prog_fd=7}, 32) = 8",
+        "2 bpf(BPF_RAW_TRACEPOINT_OPEN, {name=NULL, prog_fd=7}, 16) = 9",
+    ])
+    check("the link's two spellings sum into one step (the loader's own lane is the raw open)",
+          counts["bpf:link"] == 2 and counts["bpf:BPF_LINK_CREATE"] == 1
+          and counts["bpf:BPF_RAW_TRACEPOINT_OPEN"] == 1, str(counts))
+    ok, text, short = sm_floor.judge("attach", sm_floor.spend_from_lines(_NOOP_TRACE.splitlines()),
+                                    shape.maps, shape.progs)
+    check("an attach that never opened the link is BELOW the floor, the link member named",
+          not ok and "bpf:link 0/1" in short, f"{short} {text}")
     ok, text, _ = sm_floor.judge("detach", sm_floor.spend_from_lines(_NOOP_TRACE.splitlines()),
                                 shape.maps, shape.progs, plane_stands=False)
     check("the no-op detach passes its (empty) floor and names the absent plane",
@@ -301,7 +312,12 @@ class _FakeSub:
     DEVNULL = subprocess.DEVNULL
     TimeoutExpired = subprocess.TimeoutExpired
 
-    def run(self, *a, **k):
+    def run(self, argv, **k):
+        # the on branch's own stop: the traced off — its -o names the
+        # trace the real strace would write
+        if "-o" in argv:
+            with open(argv[argv.index("-o") + 1], "w", encoding="utf-8") as fh:
+                fh.write(_OFF_TRACE)
         return types.SimpleNamespace(returncode=0, stdout=b"", stderr=b"")
 
     def Popen(self, argv, **k):

@@ -470,7 +470,10 @@ verb's FLOOR, and "a system that does not name a floor is red".
 
 2. **The floors, per verb, each the shape's own arithmetic**
    (`scripts/supermassive/sm_floor.py`): attach owes MAP_CREATE >= maps,
-   PROG_LOAD >= progs, LINK_CREATE >= 1, OBJ_PIN >= maps + progs + 1,
+   PROG_LOAD >= progs, the link opened >= 1 (LINK_CREATE or
+   RAW_TRACEPOINT_OPEN — the loader's own lane is the latter: a raw
+   tracepoint open with a NULL name routes a tracing program to the
+   trampoline link), OBJ_PIN >= maps + progs + 1,
    MAP_UPDATE_ELEM >= 1 (the gate's own initialization), mkdir >= 1
    (the pin directory), chown >= maps + progs + 2 (the directory and
    every pin handed to the desktop user — the root verb's whole
@@ -478,7 +481,8 @@ verb's FLOOR, and "a system that does not name a floor is red".
    owes OBJ_GET >= maps (every map pin opened), MAP_UPDATE_ELEM >= 1
    (the gate-on write), /dev/uinput opened and UI_DEV_CREATE called
    >= devices; off owes OBJ_GET >= 1, MAP_UPDATE_ELEM >= 1 (the gate
-   closed) and kill >= 1 (the bell); detach owes unlink >= maps +
+   closed) and kill >= 1 (the bell — the walk traces the off that
+   STOPS the parked player); detach owes unlink >= maps +
    progs + 1 and rmdir >= 1 while the plane stands — an absent plane
    is the honest no-op, the row names it. A verb the table does not
    name is red by law (the certificate refuses to pass a verb it
@@ -496,7 +500,20 @@ verb's FLOOR, and "a system that does not name a floor is red".
    after attach: the pin directory holds exactly the ELF's maps (by
    name), the program's pin and the link's.
 
-4. **The due-diligence picture.** `attach` runs as root, and this is
+4. **The first live reading judged the instrument, twice** (the host
+   lane, head `178b2dd`). attach's link member read 0/1 while its
+   five pins stood planted — the loader never calls BPF_LINK_CREATE:
+   `bpf_syscall.rs` opens the tracing link through
+   BPF_RAW_TRACEPOINT_OPEN with a NULL name (aya's FEntry idiom), and
+   the floor had named the wrong spelling; the link is a FAMILY now,
+   both spellings summed. off's bell read 0/1 — the allowlist walk
+   stopped the parked player with an UNTRACED off (that one rang the
+   bell) and then traced a SECOND off against an empty pid slot: every
+   name legal, the bell never inside the window. The stop now rides
+   under its own strace, so the traced off IS the bell. Both are the
+   certificate doing its job on its own author.
+
+5. **The due-diligence picture.** `attach` runs as root, and this is
    what that root verb spends: every name in the closed set, every
    count at or above its shape's floor, the plane holding what the
    ELF declares — the three maps created, the program loaded, the
@@ -506,14 +523,15 @@ verb's FLOOR, and "a system that does not name a floor is red".
 Instruments: the shape and floor module (`sm_floor.py`) + the rows in
 the allowlist battery's verb walk (`sm_allowlist.py`: one row per verb
 after its closed-set row, the plane's row after attach) + the local
-dry-run (`scripts/dev/dryrun-floor.py`, 31 controls: the real ELF to
+dry-run (`scripts/dev/dryrun-floor.py`, 33 controls: the real ELF to
 the symbol, a synthetic object whose SECTION symbol must not count,
 every floor's arithmetic, the judge's red shapes, the parser's
 spellings, and the REAL allowlist walk over a scripted seat — the
 strace stub writing each verb's canned trace, the pin plane a temp
 directory the stub plants and removes, a pin never planted, a map
-never created, a foreign pin on the plane, an object that does not
-read). RULES (the closed-set row), CREDIBILITY (row 64) carry it.
+never created, the link never opened, a foreign pin on the plane, an
+object that does not read). RULES (the closed-set row), CREDIBILITY
+(row 64) carry it.
 
 ### night-frontier-Z17, move 4 (2026-12-29) — the confluence law completed: the whole dispatch, the boundary as a law
 

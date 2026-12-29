@@ -21,9 +21,12 @@ spend, DERIVED from the estate itself and never typed as a number —
 
 The floors, per verb, each the shape's own arithmetic:
 
-  attach   MAP_CREATE >= maps; PROG_LOAD >= progs; LINK_CREATE >= 1;
-           OBJ_PIN >= maps + progs + 1 (every map, the program and the
-           link pinned — the unprivileged player's whole access);
+  attach   MAP_CREATE >= maps; PROG_LOAD >= progs; the link opened >= 1
+           (LINK_CREATE or RAW_TRACEPOINT_OPEN — the loader's own lane
+           is the latter: a raw tracepoint open with a NULL name routes
+           a tracing program to the trampoline link); OBJ_PIN >= maps +
+           progs + 1 (every map, the program and the link pinned — the
+           unprivileged player's whole access);
            MAP_UPDATE_ELEM >= 1 (the gate's own initialization — the
            control plane live); mkdir >= 1 (the pin directory on a fresh
            plane); chown >= maps + progs + 2 (the directory and every
@@ -33,7 +36,10 @@ The floors, per verb, each the shape's own arithmetic:
            the dropped ledger); MAP_UPDATE_ELEM >= 1 (the gate-on write);
            /dev/uinput opened and UI_DEV_CREATE called >= devices;
   off      OBJ_GET >= 1 (the control pin); MAP_UPDATE_ELEM >= 1 (the
-           gate closed); kill >= 1 (the bell);
+           gate closed); kill >= 1 (the bell — the walk traces the off
+           that STOPS the parked player, so the bell is inside the
+           traced window; a second off against an empty pid slot has
+           no bell to ring, and the first live reading said so);
   detach   unlink >= maps + progs + 1 and rmdir >= 1 while the plane
            stands (the removal lane's whole job; an absent plane is the
            honest no-op — the verb ran, nothing to remove, and the row
@@ -197,7 +203,7 @@ def floors(verb: str, maps: int, progs: int, devices: int = _DEVICES,
         return {
             "bpf:BPF_MAP_CREATE": maps,
             "bpf:BPF_PROG_LOAD": progs,
-            "bpf:BPF_LINK_CREATE": 1,
+            "bpf:link": 1,  # LINK_CREATE or RAW_TRACEPOINT_OPEN — the loader's spelling
             "bpf:BPF_OBJ_PIN": pins,
             "bpf:BPF_MAP_UPDATE_ELEM": 1,
             "mkdir": 1,
@@ -298,6 +304,17 @@ _FAMILIES = {
     "open": ("open", "openat", "openat2"),
 }
 
+# The bpf families: one step of the shape, two of the kernel's
+# spellings. The link: the first live reading of this certificate
+# taught the loader's own lane — src/ebpf/bpf_syscall.rs opens the
+# tracing link through BPF_RAW_TRACEPOINT_OPEN with a NULL name (aya's
+# FEntry idiom: a program with attach_btf_id routes to the trampoline
+# link), never through BPF_LINK_CREATE; the floor names the STEP, the
+# family sums the spellings so the pin is a law, not a lottery.
+_BPF_FAMILIES = {
+    "bpf:link": ("bpf:BPF_LINK_CREATE", "bpf:BPF_RAW_TRACEPOINT_OPEN"),
+}
+
 
 def spend_from_lines(lines: list[str]) -> dict[str, int]:
     """{spend key: count} from an unfiltered strace's lines: every
@@ -332,6 +349,8 @@ def spend_from_lines(lines: list[str]) -> dict[str, int]:
     # the families are the SUM of their members' counts (a family may
     # share its name with a member — never counted twice)
     for family, members in _FAMILIES.items():
+        raw[family] = sum(raw.get(member, 0) for member in members)
+    for family, members in _BPF_FAMILIES.items():
         raw[family] = sum(raw.get(member, 0) for member in members)
     return raw
 

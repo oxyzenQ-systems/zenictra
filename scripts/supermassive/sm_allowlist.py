@@ -350,7 +350,10 @@ def battery(led: Ledger, binary: str, user: str,
       - on as the SEAT USER (the player needs the live compositor
         — the engine wires this battery inside the seat's
         lifetime for exactly this reason);
-      - off as the SEAT USER (the bell lane);
+      - off as the SEAT USER (the bell lane — the walk traces the
+        off that STOPS the parked player, so the bell is inside the
+        window; the first live reading of the floor certificate named
+        the untraced stop and the empty second off);
       - detach as ROOT again (the removal lane).
     """
     with Step(led, "the whole-binary syscall allowlist"):
@@ -378,6 +381,7 @@ def battery(led: Ledger, binary: str, user: str,
         # seat verbs ride the seat env (the sudo -u user prefix).
         # The detach-first walk gives attach a FRESH pin plane so
         # its trace is the load lane's own spend.
+        bell_traced = False  # the on branch's own stop lands off.trace
         for verb in ("detach", "attach", "on", "off", "detach"):
             if verb == "detach" and os.path.isdir("/sys/fs/bpf/zenictra"):
                 # The plane stands: the removal lane is the verb's
@@ -386,7 +390,7 @@ def battery(led: Ledger, binary: str, user: str,
                 # its trace is the no-op's own spend.
                 pass
             trace_path = os.path.join(_TRACE_DIR, f"{verb}.trace")
-            if os.path.exists(trace_path):
+            if os.path.exists(trace_path) and not (verb == "off" and bell_traced):
                 os.remove(trace_path)
             # The removal lane's floor is judged against the plane that
             # STOOD before the verb ran: an absent plane is the honest
@@ -421,8 +425,23 @@ def battery(led: Ledger, binary: str, user: str,
                         )
                         return
                     time.sleep(0.3)
-                    subprocess.run(seat_env + [binary, "off"],
-                                   capture_output=True, timeout=30)
+                    # The bell IS the traced off: the parked player's
+                    # own stop rides under its own strace (the seat env
+                    # outside it, the traced process the verb itself),
+                    # so off.trace carries the bell — the verb's whole
+                    # job — and the walk's off iteration judges THAT
+                    # trace. (Before night-frontier-Z16's floor
+                    # certificate the stop ran untraced and the off
+                    # iteration traced a SECOND off against an empty
+                    # pid slot: names legal, the bell never inside
+                    # the window — the first live reading named it.)
+                    subprocess.run(
+                        seat_env + [strace, "-f", "-o",
+                                   os.path.join(_TRACE_DIR, "off.trace"),
+                                   binary, "off"],
+                        capture_output=True, timeout=30,
+                    )
+                    bell_traced = True
                     try:
                         player.wait(timeout=10)
                     except subprocess.TimeoutExpired:
@@ -450,10 +469,15 @@ def battery(led: Ledger, binary: str, user: str,
                         f"the {verb} verb's allowlist window runs", why
                     )
                     return
+            elif bell_traced:
+                # The off trace already stands: the on branch's own
+                # bell, traced (nothing to run — the window was the
+                # parked player's own stop).
+                pass
             else:
-                # The seat verbs (off) ride the seat env: strace
-                # goes INSIDE the sudo prefix so the traced process
-                # is the verb itself, not sudo.
+                # The seat verbs (off, when no player parked) ride the
+                # seat env: strace goes INSIDE the sudo prefix so the
+                # traced process is the verb itself, not sudo.
                 ok, why = _trace_verb(
                     strace, trace_path, seat_env, binary, verb
                 )
