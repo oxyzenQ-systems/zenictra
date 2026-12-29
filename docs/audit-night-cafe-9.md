@@ -321,3 +321,20 @@ own logic run locally over the whole tree. The closure record
 give: the same ledger's 14:16 UTC window stands as the shape of
 the calm that closes it. No band moved, no re-sample, the whole
 night through.
+
+The correction the record owes (written the next day,
+night-cybermaster-1): the window after the standing state
+(`b873ea7`'s own, read 18:16, its verdict pasted by the owner from
+the run itself) was misread in the session's closing report —
+only the first FAIL annotation was read, and the write row was
+called green with the tax alone red. The window's own verdict:
+TWO rows red on the archive's head — the frame write cost 53 µs
+against the pin 25 (band 13..37, max 115) and the witness tax 7 µs
+against the pin 0 (band -6..6, one µs past the edge), every
+witness source calm (steal 0.00%, wait share 0.01, PSI 0.59%, the
+tracer's own perturbation 550 µs). This makes the night's watched
+windows eleven, not ten; the class is unchanged — the red on the
+ledger's documented rows, the bytes the landing head's own, no
+band moved, no re-sample. The misread is corrected here, in the
+record, not edited away: the annotations of a failing seat must
+be read to the last row before a window is called.
