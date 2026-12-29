@@ -224,3 +224,14 @@ the tracer's own perturbation 446 µs). Twelve of thirteen lanes
 green; the rotation the loaded-seat class predicts, unwinding
 seat by seat; no band moved, no re-sample; the ledger's evening
 table carries the row.
+
+The second follow-on window (`807844e`, docs-only, read 16:48)
+moved the rotation again: the 7.4 seat back inside its bands (50
+the window before) and the archive's head alone held the class's
+row — the frame write cost, 38 µs against the pin 25 (band 13..37,
+ONE µs past the edge, max 65), every witness source calm (steal
+0.00%, wait share 0.03, PSI 0.52%, the tracer's own perturbation
+477 µs). Twelve of thirteen lanes green; the readings converging
+on the bands window by window (66, 52/35, 50, 38) — the loaded-seat
+class draining with the hour; no band moved, no re-sample; the
+ledger's evening table carries the row.
