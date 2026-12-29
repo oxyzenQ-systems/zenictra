@@ -274,9 +274,11 @@ names; no band moved, no re-sample, the human re-run the arbiter. The
 record's own push (`d9f4380`) was the fresh window and read the same
 6.8 noble seat red on the write once more (52 µs against 23) with the
 witness tax one microsecond under its band beside it (-3 against the
-pin 4, band -2..10) - the loaded seat's two quantities, the class the
-ledger names; the ledger's evening table carries it. The lane's red
-is the fleet's load on that seat, the open finding the ledger leaves
-for the next calibration (the write's own noise floor under load); the
-night's product change stands on its own lanes, every other seat
-green.
+pin 4, band -2..10), and the ledger's own push (`dd93083`) read the
+6.12-rt seat red on the same row (46 µs against 26) with its witness
+tax at 7 against 0 ±6 - five heads, five seats in turn (7.0, 7.4,
+6.8 twice, 6.12-rt), the same row every time, the loaded seat's own
+quantities. The lane's red is the fleet's evening load, the open
+finding the ledger leaves for the next calibration (the write's own
+noise floor under load); the night's product change stands on its own
+lanes, every other seat green on every head.
