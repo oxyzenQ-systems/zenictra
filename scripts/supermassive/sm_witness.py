@@ -97,6 +97,15 @@ stability row gates the within-phase envelope, the far
 control gates the linear drift, and the bake has its own
 honesty gate: a day whose readings disagree does not bake.
 
+Since night-frontier-Z17 (move 3) the battery's window carries a
+second walk: a NULL fentry program (an empty body on the same hook)
+is loaded beside the tap, the same ABBA estimator is walked around
+it, and the tap's tax closes as an identity — tax = body + the
+measured dispatch + a residual pinned per line (sm_trampoline.py,
+riding this battery's stats-armed window right after the closure
+rows; the tap's accounting is read before the NULL's presses ride
+it, the NULL is released at the walk's end, no pin touched).
+
 The instrument's own controls, the Z3/Z4 discipline: the pure
 helpers prove themselves against synthetic fixtures in
 scripts/dev/dryrun-witness.py — the healthy model pins, the
@@ -139,6 +148,7 @@ if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
 from pr_inject import UinputKeyboard  # noqa: E402
+import sm_trampoline  # noqa: E402
 from sm_closure import closure_rows  # noqa: E402
 from sm_drift import _major_minor  # noqa: E402
 from sm_latency import _find_node, _UsReader  # noqa: E402
@@ -786,6 +796,15 @@ def battery(led: Ledger, binary: str, user: str, seat_env: list[str],
                         len(last_attached["rounds"]),
                         _PRESSES_PER_ROUND,
                     )
+                    # night-frontier-Z17 (move 3): the residue the
+                    # closure band once labeled, measured — a NULL
+                    # fentry program loaded beside the tap, the same ABBA
+                    # estimator, the identity closed with a pinned
+                    # residual (inside the same stats-armed window, the
+                    # tap's accounting read before the NULL's presses).
+                    line = _kernel_line(led)
+                    if line is not None:
+                        sm_trampoline.battery_rows(led, injector, kb, level, line)
     finally:
         if stats_prior is not None:
             try:

@@ -381,6 +381,72 @@ ambient life, and the shipped example refreshed.
    never yours to import, set it up by hand. Instrument: the shipped
    example's own parse pin (`the_shipped_example_parses_with_its_arrow_pad`).
 
+### night-frontier-Z17, move 3 (2026-12-29) — the trampoline's dispatch measured directly, the tax a measured identity
+
+The owner approved the residual-closing menu's third row: the
+closure battery (Z14, move 2) judged the tap's tax against a FLOOR
+(the kernel's own run_time_ns per dispatch) and bounded everything
+above it with a LABELED band of 40 µs — "the fentry trampoline's own
+dispatch cost (the unmeasured residue of the run-time clock, which
+brackets the program body alone) plus the loaded-day marginal
+dispatch cost". Nobody had measured the dispatch. This move measures
+it, and the license's first claim ("the passive tap") becomes a
+measured identity per LTS line.
+
+1. **The NULL program.** The fentry trampoline around an EMPTY body
+   — `r0 = 0; exit`, two instructions in the kernel's own encoding —
+   loaded on input_event's own BTF id through the mutate battery's
+   raw lane (BPF_PROG_LOAD with the verifier's log, BPF_LINK_CREATE
+   with the fentry shape) and attached BESIDE the tap. It costs the
+   host's input path nothing but the trampoline's dispatch.
+
+2. **The same ABBA estimator, around a different moving part.** The
+   NULL beside the tap at phases 1 and 4, absent at 2 and 3, the tap
+   attached throughout; the level contrast is the NULL's marginal
+   cost per press pair (two input_event dispatches), on the day, on
+   the seat, under the load the day carries. The walk ends with the
+   NULL released (its link and program fds closed, no pin touched —
+   the leave-nothing law), and the tap's own accounting is read
+   BEFORE the NULL's presses ride it, so the closure window stays
+   the walk's last attached phase exactly as before.
+
+3. **The identity, per kernel line: tax = body + dispatch +
+   residual.** The tax is the witness walk's own level contrast;
+   the body is the kernel's run_time_ns, two dispatches per press
+   pair (the closure's floor); the dispatch is the NULL contrast,
+   measured on the day; the residual is what the two measured terms
+   leave — PINNED per line from its first green reading inside a
+   narrow band (±12 µs: the two instruments' own noise — the w_r
+   medians quantize at 1 µs, each contrast's observed spread spans
+   ±6). The loaded-day dispatch the 40 µs band once swallowed rides
+   the DISPATCH term now, read on the day it happens. A line the
+   table does not carry while others are pinned is red (the forcing
+   law); a residual outside its band is red the push it moves; a
+   NULL reading past its sanity ceiling (60 µs) names the window —
+   an EMPTY trampoline cannot cost the host's path that much.
+
+4. **What the reading means at this resolution, stated.** A quiet
+   seat's trampoline dispatch is tens of nanoseconds a call — two
+   calls per press is a fraction of the estimator's microsecond —
+   so the NULL contrast reads 0 ± the noise on a quiet day, and
+   THAT is the measured claim: the fentry dispatch is below the
+   instrument's resolution on a quiet seat, and a day that lifts it
+   is read, not assumed.
+
+Instruments: the module (`scripts/supermassive/sm_trampoline.py` —
+the NULL words, the load and release through sm_mutate's raw lane,
+the ABBA walk riding sm_witness's round measure and level contrast,
+the identity, the residual pin table) wired inside the witness
+battery's stats-armed window after the closure rows + the local
+dry-run (`scripts/dev/dryrun-trampoline.py`, 30 controls: the words
+against the kernel's encoding, the walk's state sequence over a
+scripted seat with the held program released on a red round, the
+identity's arithmetic, the residual judge's whole table, the
+ceiling, the rows through the real battery_rows). RULES (the
+witness-tax row), CREDIBILITY (row 65) and the witness tax ledger
+(the trampoline section, the residual table on its
+calibration-open day) carry it.
+
 ### night-frontier-Z16, move 2 (2026-12-29) — the per-verb syscall floor certificate
 
 The owner approved the residual-closing menu's second row: the Z14

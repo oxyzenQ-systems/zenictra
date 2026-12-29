@@ -2894,6 +2894,38 @@ verification summed against the leg's 12-minute cap. RULES (the
 touch row), CREDIBILITY (row 63, row 41's scope closed) and
 INNOVATIONS carry the law.
 
+The trampoline's dispatch, measured directly (move 3). The closure
+battery (Z14, move 2) judged the tap's tax against a floor and
+bounded everything above it with a LABELED band of 40 us - "the
+fentry trampoline's own dispatch cost (the unmeasured residue) plus
+the loaded-day marginal dispatch cost". Nobody had measured the
+dispatch. A NULL fentry program - an empty body, r0 = 0; exit, on
+input_event's own BTF id through the mutate battery's raw lane - is
+now loaded beside the tap and walked by the same ABBA estimator
+(beside the tap at phases 1 and 4, absent at 2 and 3, the tap
+attached throughout): its level contrast is the trampoline's
+dispatch per press pair, on the day. The tax closes as an identity
+per kernel line - tax = body (the kernel's run_time_ns, two
+dispatches per pair, read before the NULL's presses ride it) +
+measured dispatch + a residual pinned from its first green reading
+inside a narrow band (the two instruments' own noise); the
+loaded-day dispatch the 40 us band once swallowed rides the
+dispatch term now, read on the day it happens. On a quiet seat the
+NULL contrast reads 0 plus the noise - tens of nanoseconds a call
+is a fraction of the estimator's microsecond - and that IS the
+measured claim: the fentry dispatch is below the instrument's
+resolution on a quiet day, and a day that lifts it is read, not
+assumed. The NULL is released at the walk's end (no pin touched).
+The residual table is empty on its calibration-open day (the first
+green readings land as the pins with their provenance). The module
+(scripts/supermassive/sm_trampoline.py) rides the witness battery's
+stats-armed window after the closure rows; the dry-run
+(scripts/dev/dryrun-trampoline.py, 30 controls) pins the words
+against the kernel's encoding, the walk's state sequence, the
+identity, the judge's whole table and the ceiling. RULES (the
+witness-tax row), CREDIBILITY (row 65), the witness tax ledger and
+INNOVATIONS carry it.
+
 ### night-frontier-Z16 (2026-12-29) — the seat-load witness and the non-widening arbiter, the per-verb syscall certificate
 
 The owner approved the residual-closing menu's two rows, one commit

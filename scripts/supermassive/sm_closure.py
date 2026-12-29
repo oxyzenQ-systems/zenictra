@@ -33,6 +33,14 @@ Z11 first-swing record taught — bounded by a labeled engineering
 band, never a law. A NEGATIVE tax rides the noise-floor lane
 published, never red (the Z9 discipline, kept whole).
 
+Since night-frontier-Z17 (move 3) the dispatch is MEASURED, and the
+residue the band once labeled is pinned: sm_trampoline.py loads a
+NULL fentry program beside the tap, walks the same ABBA estimator
+around it, and closes the identity per line — tax = body + measured
+dispatch + residual. This module's rows stand as the floor's own
+judge; the identity rides after them, in the same stats-armed
+window.
+
 The instrument's own controls ride scripts/dev/dryrun-witness.py
 with the witness battery's own: the planted disagreement caught
 RED on both sides, the noise floor admitted, and the accounting

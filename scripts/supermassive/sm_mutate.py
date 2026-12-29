@@ -495,10 +495,13 @@ def _patch_maps(
     return out, ""
 
 
-def _load_prog(words: list[int], btf_id: int) -> tuple[int, str]:
+def _load_prog(words: list[int], btf_id: int,
+                name: bytes = b"zminimal_probe") -> tuple[int, str]:
     """One BPF_PROG_LOAD of the (patched, maybe mutated) body:
     (prog fd, "") or (-1, the verifier's own words — the log's
-    first verdict lines, named, never paraphrased)."""
+    first verdict lines, named, never paraphrased). The program's
+    name is the caller's (the trampoline battery's NULL program
+    carries its own, night-frontier-Z17)."""
     n = len(words)
     buf = (ctypes.c_uint64 * n)(*words)
     license_buf = ctypes.create_string_buffer(b"GPL\x00")
@@ -514,7 +517,7 @@ def _load_prog(words: list[int], btf_id: int) -> tuple[int, str]:
         expected_attach_type=_BPF_TRACE_FENTRY,
         attach_btf_id=btf_id,
         attach_btf_obj_fd=0,
-        prog_name=b"zminimal_probe",
+        prog_name=name,
     )
     rc, err = _bpf(_BPF_PROG_LOAD, attr)
     if rc < 0:

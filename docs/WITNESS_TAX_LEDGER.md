@@ -68,6 +68,68 @@ sm_closure.py, one concern one file), its judges pure and
 dry-run-pinned (scripts/dev/dryrun-witness.py's closure lane).
 The readings publish on every push with the battery's own rows.
 
+## The trampoline's dispatch, measured — and the identity (night-frontier-Z17, move 3)
+
+The 40 us band above was a label: "the fentry trampoline's own
+dispatch cost (the unmeasured residue of the run-time clock, which
+brackets the program body alone) plus the loaded-day marginal
+dispatch cost". Nobody had measured the dispatch. Now it is
+measured, beside the tap, on the day, with the same estimator:
+
+- **The NULL program.** The fentry trampoline around an EMPTY body
+  — `r0 = 0; exit`, two instructions in the kernel's own encoding —
+  loaded on input_event's own BTF id through the mutate battery's
+  raw lane (BPF_PROG_LOAD with the verifier's log, BPF_LINK_CREATE
+  with the fentry shape) and attached BESIDE the tap. It costs the
+  host's input path nothing but the trampoline's dispatch.
+- **The same ABBA estimator.** The NULL beside the tap at phases 1
+  and 4, absent at 2 and 3, the tap attached throughout; the level
+  contrast is the NULL's marginal cost per press pair (two
+  input_event dispatches), the quiet phases one per side, the
+  post-transition phases one per side — the witness walk's own
+  balance, around a different moving part. The walk ends with the
+  NULL released (its link and program fds closed; no pin touched)
+  and the tap's own accounting is read BEFORE the NULL's presses
+  ride it, so the closure window stays the walk's last attached
+  phase exactly as before.
+- **The identity, per kernel line:** tax = body + dispatch +
+  residual. The tax is the witness walk's own level contrast; the
+  body is the kernel's run_time_ns, two dispatches per press pair
+  (the closure's floor); the dispatch is the NULL contrast,
+  measured on the day; the residual is what the two measured
+  terms leave — PINNED per line from its first green reading,
+  inside a narrow band: the two instruments' own noise (the w_r
+  medians quantize at 1 µs; each contrast's observed spread spans
+  ±6 — the band spans their sum, ±12). The loaded-day dispatch
+  the 40 µs band once swallowed rides the DISPATCH term now, read
+  on the day it happens, and the residual stays small. A line the
+  table does not carry while others are pinned is red (the forcing
+  law); a residual outside its band is red the push it moves; a
+  NULL reading past its sanity ceiling (60 µs — an EMPTY trampoline
+  cannot cost the host's path that much) names the window: a load,
+  or a foreign program on the hook.
+- **What the reading means at this resolution, stated:** a quiet
+  seat's trampoline dispatch is tens of nanoseconds a call — two
+  calls per press is a fraction of the estimator's microsecond —
+  so the NULL contrast reads 0 ± the noise on a quiet day, and
+  THAT is the measured claim: the fentry dispatch is below the
+  instrument's resolution on a quiet seat, and a day that lifts
+  it is read, not assumed. The license's first claim ("the passive
+  tap") stops riding an adjective.
+
+The residual pin table (uname-keyed by kernel line, the witness
+battery's own keying; empty on the calibration-open day — the
+first green readings land as the pins with their provenance):
+
+| Line | Residual | Band | Provenance |
+| --- | --- | --- | --- |
+| — | — | ±12 | calibration-open: the first green reading of each line is the pin |
+
+The module is scripts/supermassive/sm_trampoline.py (one concern
+one file), its pure half dry-run-pinned in
+scripts/dev/dryrun-trampoline.py; the rows ride the witness
+battery's own stats-armed window, after the closure rows.
+
 ## The design
 
 - **ABBA**: attached at phases 1 and 4, detached at 2 and 3.
