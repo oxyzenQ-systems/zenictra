@@ -50,27 +50,45 @@ def drain_dry_run() -> None:
     bounded by the injector's own pace), and the degenerate
     spans the row refuses to guess on."""
     # The slow leg: 500 letters arriving 62 ms apart — a 16.1/s
-    # consumer the storm's pacing saturated.
+    # consumer the storm's pacing saturated. The window opens at
+    # the injection's start (night-cybergym-3's `since`): the
+    # letters at or after it are the drain.
     slow = [("q", 100.0 + i * 0.062) for i in range(500)]
-    floor, span = sm_storm._drain_floor(slow)
+    floor, span = sm_storm._drain_floor(slow, 100.0)
     check("the slow leg's saturated drain is the whole-window rate",
           floor == 16 and abs(span - 31.0) < 0.1,
           f"floor={floor} keys/s, span={span:.1f} s")
+
+    # The instrument's window: a banner's letters BEFORE the
+    # injection began are not the drain (the clean `on` banner
+    # carries hundreds of a-z characters) — the same slow stream
+    # behind a banner reads the same floor, never the banner's rate.
+    banner = [("z", 90.0 + i * 0.001) for i in range(300)] + slow
+    floor, span = sm_storm._drain_floor(banner, 100.0)
+    check("a banner before the injection is not the drain",
+          floor == 16 and abs(span - 31.0) < 0.1,
+          f"floor={floor} keys/s, span={span:.1f} s")
+    floor, _span = sm_storm._drain_floor(banner, 90.0)
+    check("a window opened before the banner reads the banner too — the control that can fail",
+          floor != 16, f"floor={floor} keys/s")
 
     # The fast leg: the drain kept pace with the injector — the
     # floor reads the injector's own pacing (an honest lower
     # bound on the consumer, never a claim about its ceiling).
     fast = [("q", 100.0 + i * 0.005) for i in range(500)]
-    floor, _span = sm_storm._drain_floor(fast)
+    floor, _span = sm_storm._drain_floor(fast, 100.0)
     check("the fast leg's floor is bounded by the injector's pacing",
           floor == 200, f"floor={floor} keys/s")
 
     # The degenerate shapes refuse to guess.
-    floor, _span = sm_storm._drain_floor([("q", 1.0)])
+    floor, _span = sm_storm._drain_floor([("q", 1.0)], 1.0)
     check("a single letter refuses to name a drain",
           floor is None)
-    floor, _span = sm_storm._drain_floor([])
+    floor, _span = sm_storm._drain_floor([], 0.0)
     check("an empty stream refuses to name a drain",
+          floor is None)
+    floor, _span = sm_storm._drain_floor(slow, 200.0)
+    check("a window past every letter refuses to name a drain",
           floor is None)
 
 
