@@ -67,3 +67,11 @@ is a claim, not a change.
 Small, self-contained commits, English messages, honest
 descriptions. Do not rebase over an open review; do not force-push
 shared refs.
+
+A commit's trailers are the author's own: the `Signed-off-by` line
+and whatever co-author identity the author chose. A tool vendor's
+attribution trailer (a `Co-Authored-By:` naming the vendor or an
+address at its domain) never rides a commit — the `commit-msg` gate
+(`.githooks/commit-msg` -> `scripts/gates/check-commit-trailers.sh`)
+refuses it by name, the same `core.hooksPath` wiring the commit gate
+rides.

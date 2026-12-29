@@ -86,9 +86,13 @@ while IFS= read -r -d '' path; do
             staged_bad=1
         fi
         ;;
-    .githooks/pre-commit)
+    .githooks/pre-commit | .githooks/commit-msg)
+        # The named extension-less exceptions: git requires its hooks
+        # at .githooks/<name> with no extension, executable
+        # (night-independent-2, the zylaxion commit-gate shape; the
+        # commit-msg shim joined at night-cybermaster-2).
         if [ ! -x "$path" ]; then
-            echo "FAIL: staged ${path}: the pre-commit hook must stay executable (755)"
+            echo "FAIL: staged ${path}: a git hook must stay executable (755)"
             staged_bad=1
         fi
         ;;

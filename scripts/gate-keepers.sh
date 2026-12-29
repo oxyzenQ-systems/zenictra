@@ -11,9 +11,10 @@
 # check-all and this gate's full run on the eBPF lane of every push.
 #
 # Sections:
-#   0. Pre-commit hook self-install (the wiring, not a check:
+#   0. Commit hooks self-install (the wiring, not a check:
 #      core.hooksPath=.githooks, so every commit runs the commit
-#      gate even when the wholesale gates are forgotten)
+#      gate and the commit-msg trailer gate even when the wholesale
+#      gates are forgotten) + the trailer gate's own fixture matrix
 #   1. Build prerequisites (rustup, the stable pin + components, the
 #      ebpf nightly pin + components, bpf-linker — the tools
 #      ./scripts/dev/bootstrap-ebpf.sh installs)
@@ -104,19 +105,28 @@ section_fail() {
     fail=1
 }
 
-# ── [0/16] Pre-commit hook self-install (the wiring, not a check) ───────────
-echo "==> [0/16] pre-commit hook self-install"
+# ── [0/16] Commit hooks self-install (the wiring, not a check) ────────────
+echo "==> [0/16] commit hooks self-install"
 
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     hook_path="$(git config --local core.hooksPath 2>/dev/null || true)"
     if [ "$hook_path" = ".githooks" ]; then
-        ok "[0] core.hooksPath already .githooks - the commit gate is active"
+        ok "[0] core.hooksPath already .githooks - the commit gate and the commit-msg gate are active"
     else
         git config --local core.hooksPath .githooks
-        ok "[0] core.hooksPath=.githooks - every commit now runs the commit gate"
+        ok "[0] core.hooksPath=.githooks - every commit now runs the commit gate and the commit-msg gate"
     fi
 else
     echo -e "${YELLOW}[gate-keepers]${NC} [0] not inside a git work tree - hook self-install skipped"
+fi
+
+# The commit-msg gate's own fixture matrix rides the wholesale run
+# (night-cybermaster-2): a gate that refuses a vendor's attribution
+# trailer is itself refused the day its matrix goes red.
+if bash scripts/gates/check-commit-trailers.sh --self-test; then
+    ok "[0] commit-msg trailer gate - the fixture matrix is green"
+else
+    section_fail 0 "the commit-msg trailer gate's fixture matrix is red"
 fi
 
 # ── [1/16] Build prerequisites ───────────────────────────────────────────────
@@ -185,12 +195,13 @@ while IFS= read -r line; do
         [ "$mode" = "100755" ] ||
             section_fail 2 "${path}: a shell script must carry mode 755"
         ;;
-    .githooks/pre-commit)
-        # The named extension-less exception: git requires the hook
-        # at .githooks/pre-commit with no extension, executable
-        # (night-independent-2, the zylaxion commit-gate shape).
+    .githooks/pre-commit | .githooks/commit-msg)
+        # The named extension-less exceptions: git requires its hooks
+        # at .githooks/<name> with no extension, executable
+        # (night-independent-2, the zylaxion commit-gate shape; the
+        # commit-msg shim joined at night-cybermaster-2).
         [ "$mode" = "100755" ] ||
-            section_fail 2 "${path}: the pre-commit hook must carry mode 755"
+            section_fail 2 "${path}: a git hook must carry mode 755"
         ;;
     *)
         [ "$mode" = "100644" ] ||
@@ -255,7 +266,7 @@ else
     section_fail 2 "the proof pointer's codec failed its selftest — see the findings above"
 fi
 
-[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the pre-commit hook excepted by name; no tracked python bytecode; every proof battery's rows reachable; the proof pointer's codec proves itself"
+[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the two git hooks excepted by name; no tracked python bytecode; every proof battery's rows reachable; the proof pointer's codec proves itself"
 
 # ── [3/16] SPDX headers ──────────────────────────────────────────────────────
 echo "==> [3/16] SPDX headers"
