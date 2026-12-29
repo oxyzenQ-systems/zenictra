@@ -305,43 +305,51 @@ pub enum AdcTheme {
     /// `neon-purple` loads as this same pair).
     #[default]
     OQs,
-    /// The latency lane's own color (the nanosecond heritage): a
-    /// coherent green beam over dark — laser-precise.
+    /// The latency lane's own color (the nanosecond heritage): the
+    /// red of a REAL laser, measured (night-cafe-8, the owner's word:
+    /// "the color should be a real laser's red, 99% identical,
+    /// measured") — the He-Ne line, 632.8 nm, through the CIE 1931
+    /// 2-degree observer and the sRGB gamut's edge on the white ->
+    /// line ray: #FF0048, the hue whole (its dominant wavelength
+    /// 633 nm against the line's 632.8) and the most chroma the
+    /// gamut carries along that ray (an excitation purity of 68.8%
+    /// against the pure line's 100%). The neon green it wore until
+    /// night-cafe-8 was a design, not a laser; the deep red housing
+    /// is the line's own hue at true dark.
     LaserNanoseconds,
     /// The agent's first design: the mariana — the ledger's own
     /// depth rule, deep-ocean steel fading to the trench black.
     Mariana,
-    /// The agent's second design: the terminal amber — the CRT
-    /// phosphor the consoles before this one glowed, warm over
-    /// dark housing.
-    TerminalAmber,
     /// The zyntralium port (night-cybergym-7, the owner's ask: bring
     /// zyntralium's theme family into zenictra): the deep woodland —
-    /// leaf-green brand #7CB342 over the forest floor dark, muted
-    /// where laser-nanoseconds glows (the distinct seat the port
-    /// law measured: 53 hue points from the laser's neon green).
+    /// leaf-green brand #7CB342 (Material Design's Light Green 600,
+    /// byte-identical — night-cafe-8 measured) over the forest
+    /// floor dark, muted where the aurora glows.
     Forest,
     /// The zyntralium port: the near-mono industrial — silver brand
     /// #D6D6D6 over near-black #0A0A0A, the one mono seat the
     /// estate never had (the port's own identity: minimal accents,
     /// the silver walking into the works).
     Carbon,
-    /// The zyntralium port: the retro lab bench — atomic orange
-    /// #FF6D00 over the rust-dark #321C0B (fire orange where
-    /// terminal-amber glows soft yellow: the red lean plus 16.5
-    /// lightness points hold the seats apart).
-    Atomic,
-    /// The zyntralium port: the warm coffee-house — caramel brand
-    /// #C68B59 over the coffee-dark #2B2017, muted tan against the
-    /// amber's vivid glow (half the saturation, its own read).
-    Cafe,
-    /// The zyntralium port: the deep ocean — bioluminescent teal
-    /// #1FBFAD over the abyss-dark #112C29, the teal seat the
-    /// estate never had (the port's closest neighbor by lightness —
-    /// z-cyber-blade at 6.5 points — but a 20-hue-point, muted
-    /// deep-teal walk the bright saturated cyan blade never
-    /// paints).
-    DepthSea,
+    /// The real aurora borealis, measured (night-cafe-8, the owner's
+    /// word: "the colors must match the real aurora borealis, 99%
+    /// identical and measured from the source"): the display's own
+    /// light is spectral — the green line is atomic oxygen's 557.7
+    /// nm, the violet fringe the N2+ band at 427.8 nm — and each
+    /// is taken through the CIE 1931 2-degree observer to the sRGB
+    /// gamut's edge on the white -> line ray. The start is the green
+    /// line, #92FF00 (dominant wavelength 558 nm against 557.7;
+    /// purity 75.8% of the pure line); the end is the violet
+    /// fringe's own hue at the dark-end law's true dark, #20112D —
+    /// the green walking down into the violet, the display's own
+    /// shape.
+    AuroraBorealis,
+    /// codename-storm (night-cafe-8, the owner's ask: "golden x
+    /// storm violet purple"): the gold of the W3C CSS Color Module,
+    /// #FFD700 (a named color IS its own measurement), walking into
+    /// the dark of a storm violet — CSS darkviolet #9400D3's own
+    /// hue at true dark, #24122B.
+    CodenameStorm,
 }
 
 impl AdcTheme {
@@ -353,19 +361,21 @@ impl AdcTheme {
             AdcTheme::OQs => "oQs",
             AdcTheme::LaserNanoseconds => "laser-nanoseconds",
             AdcTheme::Mariana => "mariana",
-            AdcTheme::TerminalAmber => "terminal-amber",
             AdcTheme::Forest => "forest",
             AdcTheme::Carbon => "carbon",
-            AdcTheme::Atomic => "atomic",
-            AdcTheme::Cafe => "cafe",
-            AdcTheme::DepthSea => "depth-sea",
+            AdcTheme::AuroraBorealis => "aurora-borealis",
+            AdcTheme::CodenameStorm => "codename-storm",
         }
     }
 
     /// Parse the file spelling (unknown words refused, the fix
-    /// names the eleven). The retired `neon-purple` spelling loads as
+    /// names the nine). The retired `neon-purple` spelling loads as
     /// the default pair it always named (night-cybercryo-1, the
-    /// rebrand's own migration law: a sealed file never bricks).
+    /// rebrand's own migration law: a sealed file never bricks), and
+    /// so do the four themes night-cafe-8 retired on the owner's
+    /// word (terminal-amber, atomic, cafe, depth-sea) — the same
+    /// law: a file that names a retired theme still boots, on the
+    /// default pair.
     pub fn parse(text: &str) -> Result<Self, String> {
         match text {
             "spaceship" => Ok(AdcTheme::Spaceship),
@@ -373,16 +383,16 @@ impl AdcTheme {
             "oQs" | "neon-purple" => Ok(AdcTheme::OQs),
             "laser-nanoseconds" => Ok(AdcTheme::LaserNanoseconds),
             "mariana" => Ok(AdcTheme::Mariana),
-            "terminal-amber" => Ok(AdcTheme::TerminalAmber),
             "forest" => Ok(AdcTheme::Forest),
             "carbon" => Ok(AdcTheme::Carbon),
-            "atomic" => Ok(AdcTheme::Atomic),
-            "cafe" => Ok(AdcTheme::Cafe),
-            "depth-sea" => Ok(AdcTheme::DepthSea),
+            "aurora-borealis" => Ok(AdcTheme::AuroraBorealis),
+            "codename-storm" => Ok(AdcTheme::CodenameStorm),
+            // The retired spellings (night-cafe-8): the default pair.
+            "terminal-amber" | "atomic" | "cafe" | "depth-sea" => Ok(AdcTheme::OQs),
             _ => Err(format!(
                 "`{text}` — a theme is oQs | spaceship | z-cyber-blade | \
-                 laser-nanoseconds | mariana | terminal-amber | forest | carbon | \
-                 atomic | cafe | depth-sea"
+                 laser-nanoseconds | mariana | forest | carbon | \
+                 aurora-borealis | codename-storm"
             )),
         }
     }
@@ -416,20 +426,24 @@ impl AdcTheme {
             AdcTheme::OQs => (hex("#a855f7"), hex("#281838")),
             // The dark housing the name always promised (the
             // retired end held the green too bright at the bottom).
-            AdcTheme::LaserNanoseconds => (hex("#2eff7b"), hex("#04120a")),
+            // The He-Ne line measured (night-cafe-8): 632.8 nm to the
+            // gamut's edge, and its hue at true dark.
+            AdcTheme::LaserNanoseconds => (hex("#ff0048"), hex("#2d1118")),
             AdcTheme::Mariana => (hex("#0e3a5f"), hex("#030a10")),
-            AdcTheme::TerminalAmber => (hex("#ffb454"), hex("#231708")),
             // The zyntralium ports (night-cybergym-7, the owner's
             // ask): each pair walks zyntralium's own brand RGB into
             // a hue-preserving true-dark end — the dark-end law the
             // whole estate rides since cybergym-6, every port
             // measured against it before it landed (the settings
-            // tests pin all eleven pairs to the law).
+            // tests pin all nine pairs to the law).
             AdcTheme::Forest => (hex("#7CB342"), hex("#1F2C11")),
             AdcTheme::Carbon => (hex("#D6D6D6"), hex("#0A0A0A")),
-            AdcTheme::Atomic => (hex("#FF6D00"), hex("#321C0B")),
-            AdcTheme::Cafe => (hex("#C68B59"), hex("#2B2017")),
-            AdcTheme::DepthSea => (hex("#1FBFAD"), hex("#112C29")),
+            // The measured pair (night-cafe-8): the aurora's own
+            // green line and its violet fringe at true dark.
+            AdcTheme::AuroraBorealis => (hex("#92FF00"), hex("#20112D")),
+            // The named colors (night-cafe-8): CSS gold into CSS
+            // darkviolet's hue at true dark.
+            AdcTheme::CodenameStorm => (hex("#FFD700"), hex("#24122B")),
         }
     }
 
@@ -448,23 +462,22 @@ impl AdcTheme {
     }
 
     /// Every theme, declaration order (the window's row order):
-    /// the estate's own six, then the zyntralium ports in
-    /// zyntralium's catalog order (forest, carbon, atomic, cafe,
-    /// depth-sea — the five whose seats measured distinct; the
-    /// seven twins the port law skipped are priced in the
-    /// night-cybergym-7 audit record).
-    pub const ALL: [AdcTheme; 11] = [
+    /// the estate's own five, the two zyntralium ports the owner
+    /// kept (forest, carbon), and night-cafe-8's two measured
+    /// themes (aurora-borealis, codename-storm). The four the owner
+    /// retired on the night's word (terminal-amber, atomic, cafe,
+    /// depth-sea) load as the default pair — the parse's migration
+    /// law.
+    pub const ALL: [AdcTheme; 9] = [
         AdcTheme::Spaceship,
         AdcTheme::ZCyberBlade,
         AdcTheme::OQs,
         AdcTheme::LaserNanoseconds,
         AdcTheme::Mariana,
-        AdcTheme::TerminalAmber,
         AdcTheme::Forest,
         AdcTheme::Carbon,
-        AdcTheme::Atomic,
-        AdcTheme::Cafe,
-        AdcTheme::DepthSea,
+        AdcTheme::AuroraBorealis,
+        AdcTheme::CodenameStorm,
     ];
 }
 

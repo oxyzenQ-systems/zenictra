@@ -242,3 +242,67 @@ fn a_legacy_sha512_seal_loads_then_reseals_as_sha256() {
     assert_eq!(again, Settings::default());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+pub(super) fn the_measured_themes_carry_their_sources_bytes() {
+    // night-cafe-8, the owner's word: "aurora-borealis (the colors
+    // must match the real aurora borealis, 99% identical, measured
+    // from the source), codename-storm (golden x storm violet
+    // purple), laser-nanoseconds must be a real laser's red from the
+    // source, 99% identical, measured." The measurements live in
+    // docs/audit-night-cafe-8.md (scripts/c8_colors.py: the CIE 1931
+    // 2-degree observer, the sRGB gamut's edge on the white -> line
+    // ray); the pair constants are pinned to the measured bytes.
+    use crate::config::Rgb;
+    use crate::settings::AdcTheme;
+    let hex = |t: &str| Rgb::parse(t).expect("the measured hex parses");
+    // The He-Ne line 632.8 nm at the gamut's edge, its hue at true dark.
+    assert_eq!(
+        AdcTheme::LaserNanoseconds.pair(),
+        (hex("#ff0048"), hex("#2d1118")),
+        "laser-nanoseconds is the He-Ne red"
+    );
+    // OI 557.7 nm at the gamut's edge, the N2+ 427.8 nm hue at true dark.
+    assert_eq!(
+        AdcTheme::AuroraBorealis.pair(),
+        (hex("#92ff00"), hex("#20112d")),
+        "aurora-borealis is the green line into the violet fringe"
+    );
+    // CSS gold into CSS darkviolet's hue at true dark.
+    assert_eq!(
+        AdcTheme::CodenameStorm.pair(),
+        (hex("#ffd700"), hex("#24122b")),
+        "codename-storm is gold x storm violet"
+    );
+    // The hue of the laser is a RED: its green channel is zero and
+    // its red is full - never the neon green it wore before.
+    let (laser, _) = AdcTheme::LaserNanoseconds.pair();
+    assert!(
+        laser.r == 0xFF && laser.g == 0 && laser.b < 0x80,
+        "the laser reads red: {laser:?}"
+    );
+    // The retired spellings never brick a sealed file: each loads as
+    // the default pair (the neon-purple migration law, widened).
+    for retired in ["terminal-amber", "atomic", "cafe", "depth-sea"] {
+        assert_eq!(
+            AdcTheme::parse(retired),
+            Ok(AdcTheme::OQs),
+            "the retired {retired} loads as the default pair"
+        );
+    }
+    // The dark-end law rides the measured pairs too (the loop pin
+    // covers them through ALL; the numbers named here for the record).
+    for theme in [
+        AdcTheme::LaserNanoseconds,
+        AdcTheme::AuroraBorealis,
+        AdcTheme::CodenameStorm,
+    ] {
+        let (_, end) = theme.pair();
+        assert!(
+            super::tests::hsl_lightness(end) <= 0.25
+                && super::tests::white_ink_contrast(end) >= 4.5,
+            "the {} end rides the dark-end law",
+            theme.as_str()
+        );
+    }
+}

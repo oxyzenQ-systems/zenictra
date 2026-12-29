@@ -172,16 +172,16 @@ static BACKDROP_LUT: std::sync::OnceLock<[Rgb; BACKDROP_LUT_LEN]> = std::sync::O
 // backdrop's own 30% luminance, and the LUT follows it. The ramp is
 // rebuilt ONCE per color the owner picks and cached per ink (the
 // thread's own: the scene is single-threaded by contract), bounded to
-// the eleven themes plus a custom color, the oldest entry evicted -
+// the nine themes plus a custom color, the oldest entry evicted -
 // a frame pays one short search and one reference count, never a
 // rebuild, so the realtime color click costs nothing per frame.
 thread_local! {
     static BACKDROP_LUTS: std::cell::RefCell<Vec<(Rgb, std::rc::Rc<[Rgb; BACKDROP_LUT_LEN]>)>> =
         const { std::cell::RefCell::new(Vec::new()) };
 }
-/// The per-color LUT cache's bound: the eleven themes plus the
+/// The per-color LUT cache's bound: the nine themes plus the
 /// custom color, the oldest evicted past it.
-const BACKDROP_LUT_CACHE: usize = 12;
+const BACKDROP_LUT_CACHE: usize = 10;
 
 /// The LUT's read: the ramp sampled at 256 weights, entry 0 the
 /// pure black, the last entry the ink itself. Pure — pinned by the

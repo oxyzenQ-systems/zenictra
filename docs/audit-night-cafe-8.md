@@ -183,7 +183,80 @@ seat pin iterates both). Rendered before/after under three colors
 (the scratch harness): the still sky against the blackhole under the
 default pair, the blackhole under the spaceship steel and a red.
 
-## 5. The fleet
+## 5. The themes — measured from their sources
 
-Added as the night's commits ride; see the CHANGELOG's night-cafe-8
-entry.
+The owner's word: "add aurora-borealis (the colors must match the
+real aurora borealis, not guesswork - straight from the source, 99%
+identical and measured) and codename-storm (golden x storm violet
+purple); laser-nanoseconds must be a REAL laser's red from the
+source, 99% identical, measured; delete terminal-amber, atomic,
+cafe, depth-sea; and audit every existing theme against its source
+the same way."
+
+The method (`scripts/dev/theme_colors.py`, the night's instrument): a
+spectral line is a delta, so its CIE XYZ tristimulus is the 1931
+2-degree Standard Observer's colour matching functions AT the
+wavelength (the table at 1 nm, fetched from colour-science's
+dataset; its own check - equal-energy white sums X 106.865, Y
+106.857, Z 106.892 against the CIE's 106.9 - passes). A pure line
+sits outside the sRGB gamut; the honest reduction walks the ray
+from the D65 white toward the line's chromaticity to the gamut's
+edge - the colour whose DOMINANT WAVELENGTH is the line's own (the
+hue whole by construction, checked against an independent
+dominant-wavelength solver) - and the excitation purity it keeps
+is the honest number against the pure line's 100%. "99%
+identical" is therefore true of the HUE to a fraction of a
+nanometre and bounded by the gamut for the purity; both are stated.
+
+| the line | source | XYZ (the observer at the line) | sRGB at the gamut's edge | dominant wavelength | excitation purity kept |
+|---|---|---|---|---|---|
+| OI 557.7 nm | atomic oxygen's green line, the aurora's dominant light | (0.5563, 0.9986, 0.0046) | #92FF00 | 558 nm (off 0.3) | 75.8% |
+| N2+ 427.8 nm | the first-negative band, the violet fringe | (0.2560, 0.0096, 1.2442) | #8800FF | 429 nm (off 1.2) | 73.7% |
+| He-Ne 632.8 nm | THE red laser | (0.5851, 0.2372, 0.0000) | #FF0048 | 633 nm (off 0.2) | 68.8% |
+| OI 630.0 nm | the red line (the top fringe) | (0.6424, 0.2650, 0.0000) | #FF0045 | 630 nm (off 0.0) | 70.4% |
+
+The pairs (the dark-end law rides every end: at most 16% HSL
+lightness, the white letter ink 14.7:1 or better):
+
+| theme | start | end | what the start IS |
+|---|---|---|---|
+| laser-nanoseconds | #FF0048 | #2D1118 | the He-Ne 632.8 nm line at the gamut's edge; the end its hue at true dark. The neon green it wore was a design, never a laser |
+| aurora-borealis | #92FF00 | #20112D | the green line OI 557.7 nm at the gamut's edge, walking into the violet fringe's (N2+ 427.8 nm) hue at true dark - the display's own shape |
+| codename-storm | #FFD700 | #24122B | the W3C CSS gold (a named color IS its own measurement), into CSS darkviolet #9400D3's hue at true dark - the storm |
+
+The first reduction tried (the nearest in-gamut colour keeping the
+line's oklab lightness and hue) carried the green line's unit-Y
+lightness of 0.97 into #E8FFD9, a pale mint - a pure line's
+lightness is its intensity, not its identity. The chromaticity ray
+keeps the hue and takes the most purity the gamut has, the way the
+aurora and a laser's dot are seen.
+
+The audit of the existing themes against their sources:
+
+| theme | start | the source | measured |
+|---|---|---|---|
+| oQs | #A855F7 | Tailwind CSS v3's purple-500 (the fetched colors.js says `500: '#a855f7'`) | byte-identical, distance 0. Tailwind v4's oklch re-expression (62.7% 0.265 303.9) reads #AD46FF - 96.3% channel-identical to v3; the theme keeps v3's bytes, the pair a fresh install always painted |
+| forest | #7CB342 | zyntralium's leaf-green brand (the port's own source) and Material Design's Light Green 600 (m2.material.io's palette listing says #7CB342) | byte-identical, distance 0 |
+| spaceship, z-cyber-blade, mariana, carbon | #8FA9C9, #00C8FF, #0E3A5F, #D6D6D6 | the estate's own designs and zyntralium's silver - no external source exists | a design is its own source; nothing external to measure against - stated as designs, never as measured |
+| terminal-amber, atomic, cafe, depth-sea | - | retired on the owner's word | the retired spellings load as the default pair (the neon-purple migration law, widened: a sealed file never bricks) |
+
+The distinctness of the nine: every pair byte-distinct (the settings
+pin); the nearest neighbours in oklab sit 0.115 apart (spaceship vs
+z-cyber-blade), the two greens (aurora 86 deg of hue at full
+saturation against forest's 89 at 46%) apart by more than the six
+closest pairs' band.
+
+Pinned: `the_measured_themes_carry_their_sources_bytes` (the three
+pairs' bytes, the laser reading red, the four retired spellings
+loading as the default pair, the dark-end law on the measured
+ends), the nine-distinct-pairs and spelling round-trip pins, the
+dark-end law over ALL, the theme row of nine with the active mark on
+aurora-borealis, the nine lights of the backdrop's ink wheel.
+Rendered: the sheet of all nine at the owner's canvas (the window's
+rim, furniture and blackhole in the live color, one bubble wearing
+the pair's walk).
+
+## 6. The fleet
+
+Every push re-runs the lanes; the readings are theirs. Added as the
+night's commits ride; see the CHANGELOG's night-cafe-8 entry.

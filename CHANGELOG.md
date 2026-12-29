@@ -2856,7 +2856,7 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
-### night-cafe-8 (2026-12-29) — the corners passed whole, two crests at 2.5x, the blink audited, the blackhole
+### night-cafe-8 (2026-12-29) — the corners passed whole, two crests at 2.5x, the blink audited, the blackhole, the themes measured
 
 The owner's sixth UI night on the set-master window, part one: the
 rim and the blink. "Kalo animasi rimnya melewati round corner itu
@@ -2900,11 +2900,29 @@ leaning 35% toward its approaching side; the still sky and the
 settling dust stay one word away, their window-seat pin iterating
 both. Pinned in the backdrop's part five (the pure law, the
 rendered stage exactly the law, the ring a thin closed loop, the
-ink twin, the pick, the seat count). README, RULES (the backdrop row
-and three rim rows rewritten, two added), CREDIBILITY (rows 43, 45,
-54, 56, 61 rewritten; 66, 67 and 68 added), INNOVATIONS,
-DEPENDENCIES (the diff-engine row corrected) and the audit record
-carry the night.
+ink twin, the pick, the seat count). Part three: the themes.
+"Aurora-borealis (the colors must match the real aurora borealis,
+99% identical and measured from the source), codename-storm (golden x
+storm violet purple); laser-nanoseconds must be a real laser's red
+from the source, measured; delete terminal-amber, atomic, cafe,
+depth-sea; audit every existing theme against its source." A
+spectral line is a delta - its XYZ the CIE 1931 2-degree observer's
+functions at the wavelength; the sRGB gamut's edge taken on the
+white -> line ray (the hue whole by construction, the purity the
+honest number): the He-Ne 632.8 nm line -> #FF0048 (dominant
+wavelength 633 nm, 0.2 off; excitation purity 68.8% of the pure
+line), the aurora's OI 557.7 nm -> #92FF00 (558 nm, 75.8%) into the
+N2+ 427.8 nm violet's hue at true dark, CSS gold into CSS
+darkviolet's hue at true dark. The audit: oQs's start is Tailwind
+v3's purple-500 byte for byte (fetched), forest's Material Light
+Green 600 byte for byte (m2.material.io), four are designs with no
+external source (stated as such); the four retired themes load as
+the default pair (a sealed file never bricks). Nine pairs, every
+end true dark. README, RULES (the theme row and the backdrop row,
+three rim rows rewritten, two added), CREDIBILITY (rows 43, 45, 54,
+56, 61 rewritten; 66, 67, 68 and 69 added), INNOVATIONS,
+DEPENDENCIES (the diff-engine and theming rows corrected) and the
+audit record carry the night.
 
 ### night-frontier-Z17 (2026-12-29) — the confluence law completed: the whole dispatch, the boundary as a law
 

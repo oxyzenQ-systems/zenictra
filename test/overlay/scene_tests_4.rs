@@ -8,18 +8,19 @@
 use super::testkit::window_view;
 use super::*;
 #[test]
-fn the_theme_row_carries_the_eleven_presets() {
-    // night-masterzen-4's six + night-cybergym-7's zyntralium ports:
-    // the theme lane under ADVANCED carries every preset — the
-    // estate's own six, then the five ports (forest, carbon, atomic,
-    // cafe, depth-sea) in zyntralium's catalog order, one cell each,
-    // a click applying the pair realtime, the ACTIVE one wearing
-    // [active], the label carrying the live theme.
+fn the_theme_row_carries_the_nine_presets() {
+    // night-masterzen-4's six + night-cybergym-7's zyntralium ports,
+    // pruned and measured at night-cafe-8: the theme lane under
+    // ADVANCED carries every preset — the estate's own five, the two
+    // ports the owner kept (forest, carbon), the two measured themes
+    // (aurora-borealis, codename-storm) — one cell each, a click
+    // applying the pair realtime, the ACTIVE one wearing [active],
+    // the label carrying the live theme.
     let mut view = window_view();
-    view.theme = crate::settings::AdcTheme::TerminalAmber;
+    view.theme = crate::settings::AdcTheme::AuroraBorealis;
     // night-kafein-1: the [active] mark follows the LIVE color,
     // not the saved theme word — the picked theme's own start.
-    view.color = crate::settings::AdcTheme::TerminalAmber.pair().0;
+    view.color = crate::settings::AdcTheme::AuroraBorealis.pair().0;
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     let words: Vec<&str> = cells
         .iter()
@@ -34,17 +35,15 @@ fn the_theme_row_carries_the_eleven_presets() {
             "oQs",
             "laser-nanoseconds",
             "mariana",
-            "terminal-amber",
             "forest",
             "carbon",
-            "atomic",
-            "cafe",
-            "depth-sea",
+            "aurora-borealis",
+            "codename-storm",
         ],
-        "the eleven themes, the active mark on the picked one"
+        "the nine themes, the active mark on the picked one"
     );
     assert!(
-        labels.iter().any(|l| l.word == "theme: terminal-amber"),
+        labels.iter().any(|l| l.word == "theme: aurora-borealis"),
         "the theme label carries the live theme"
     );
     // The active mark moves with the view's own theme.

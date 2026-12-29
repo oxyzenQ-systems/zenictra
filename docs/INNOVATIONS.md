@@ -24,12 +24,12 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
-### night-cafe-8 (2026-12-29) — the corners passed whole, two crests at 2.5x, the ambient lane never tears, the blackhole
+### night-cafe-8 (2026-12-29) — the corners passed whole, two crests at 2.5x, the ambient lane never tears, the blackhole, the themes measured
 
 The owner's sixth UI night on the set-master window: the rim's
 corner cut audited and retired, two crests at 2.5x the pace, the
 blink audited lane by lane, the still sky replaced by the
-blackhole. The record is
+blackhole, the themes measured against their sources. The record is
 [audit-night-cafe-8.md](audit-night-cafe-8.md).
 
 1. **The corners are walked, and the perimeter is the rounded
@@ -103,6 +103,33 @@ blackhole. The record is
    loop, 422 pixels at 0.9+), the ink twin byte-exact, the pick, the
    window-seat count against the cells' rects, the rendered
    before/after under three colors.
+5. **Three theme starts measured from their sources, four themes
+   retired** - the owner's word: "aurora-borealis (the colors must
+   match the real aurora borealis, 99% identical and measured from
+   the source), codename-storm (golden x storm violet purple);
+   laser-nanoseconds must be a real laser's red, 99% identical,
+   measured; delete terminal-amber, atomic, cafe, depth-sea; and
+   audit every existing theme against its source." A spectral line
+   is a delta: its XYZ is the CIE 1931 2-degree observer's functions
+   AT the wavelength; the sRGB gamut's edge is taken on the white ->
+   line ray, so the HUE is whole by construction and the purity the
+   gamut allows is the honest number. Measured (the CIE table at
+   1 nm, fetched; its equal-energy sums checked at 106.86): the
+   He-Ne 632.8 nm line -> #FF0048 (dominant wavelength 633 nm,
+   0.2 off; excitation purity 68.8%); the aurora's OI 557.7 nm line
+   -> #92FF00 (558 nm, 0.3 off; 75.8%), into the N2+ 427.8 nm
+   fringe's hue at true dark (#20112D); CSS gold #FFD700 into CSS
+   darkviolet #9400D3's hue at true dark (#24122B). The audit of
+   the existing: oQs's start is Tailwind CSS v3's purple-500 byte
+   for byte (fetched) - v4's oklch re-expression reads #AD46FF, 96.3%
+   channel-identical; forest's is Material Design's Light Green 600
+   byte for byte (m2.material.io); spaceship, z-cyber-blade, mariana
+   and carbon are designs with no external source - stated as such,
+   never as measured; every end at or under 16% HSL lightness, the
+   white ink at 14.7:1 or better. Instruments: the settings pins
+   (the measured bytes, the retired spellings loading as the default
+   pair, the dark-end law over nine distinct pairs, the theme row
+   of nine), the rendered sheet of all nine at the owner's canvas.
 
 ### night-cafe-7 (2026-12-29) — the still sky, the long crest, the ambient furniture
 

@@ -843,17 +843,24 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       default), low-latency, balance — the touch lane's busy-spin
       budget; a click retunes the live spin tail on the spot (the
       mechanism in [docs/ENGINE.md](docs/ENGINE.md)).
-      `theme: <name>`: eleven pills, the gradient pair every bubble
+      `theme: <name>`: nine pills, the gradient pair every bubble
       and the console paint applying realtime — `spaceship` (steel
       #8fa9c9 into hull black #141a22), `z-cyber-blade` (cyan
       #00c8ff over near-black #0d1520), `oQs` (the brand pair #a855f7 into
-      #281838 — the default; `neon-purple` loads as it), `laser-nanoseconds`
-      (green #2eff7b over #04120a), `mariana` (ocean steel
-      #0e3a5f into #030a10), `terminal-amber` (phosphor #ffb454
-      over #231708), `forest` (#7cb342 over #1f2c11), `carbon`
-      (#d6d6d6 over #0a0a0a), `atomic` (#ff6d00 over #321c0b),
-      `cafe` (#c68b59 over #2b2017), `depth-sea` (#1fbfad over
-      #112c29). Every pair rides the dark-end law (no end lighter
+      #281838 — the default, Tailwind CSS v3's purple-500 byte for
+      byte; `neon-purple` loads as it), `laser-nanoseconds` (a REAL
+      laser's red, measured at night-cafe-8: the He-Ne 632.8 nm line
+      at the sRGB gamut's edge, #ff0048 over #2d1118), `mariana` (ocean
+      steel #0e3a5f into #030a10), `forest` (Material Design's Light
+      Green 600 #7cb342 over #1f2c11), `carbon`
+      (#d6d6d6 over #0a0a0a), `aurora-borealis` (the real aurora's
+      own light, measured: the green line OI 557.7 nm at the gamut's
+      edge, #92ff00, into the violet fringe's true dark #20112d),
+      `codename-storm` (the W3C CSS gold #ffd700 into CSS
+      darkviolet's hue at true dark #24122b). The four night-cafe-8
+      retired on the owner's word (`terminal-amber`, `atomic`,
+      `cafe`, `depth-sea`) load as the default pair — a sealed file
+      never bricks. Every pair rides the dark-end law (no end lighter
       than 25% lightness); at boot the picked theme's pair wins
       over the legacy `[global]` gradient end. The window's own
       panel stays pure black whatever the theme. The silent
@@ -1022,7 +1029,7 @@ every byte above the seal line. What it carries:
   to see; the fade is a BUBBLE property since night-cybercryo-21 —
   the console and the floating window paint at full opacity
   whatever it reads);
-- the whole-look theme (eleven presets, `oQs` the default;
+- the whole-look theme (nine presets, `oQs` the default;
   at boot the picked pair wins over the legacy `[global]`
   gradient), the active color and at most fifty saved color slots;
 - the oxyzenQ-77ADC engine profile (adaptive / low-latency /

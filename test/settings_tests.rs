@@ -448,7 +448,7 @@ pub(super) fn the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_lo
         );
         seen.push(pair);
     }
-    assert_eq!(seen.len(), 11, "eleven themes, eleven distinct pairs");
+    assert_eq!(seen.len(), 9, "nine themes, nine distinct pairs");
     // The default: the shipped constants themselves.
     let (start, end) = AdcTheme::default().pair();
     assert_eq!(
