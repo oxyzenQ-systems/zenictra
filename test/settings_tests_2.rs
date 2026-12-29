@@ -271,11 +271,13 @@ pub(super) fn the_measured_themes_carry_their_sources_bytes() {
         (hex("#92ff00"), hex("#20112d")),
         "aurora-borealis is the green line into the violet fringe"
     );
-    // CSS gold into CSS darkviolet's hue at true dark.
+    // CSS darkviolet into its own hue at true dark (night-cafe-9's
+    // revision: the first landing's gold start retired on the
+    // owner's word — the pair is the storm violet whole).
     assert_eq!(
         AdcTheme::CodenameStorm.pair(),
-        (hex("#ffd700"), hex("#24122b")),
-        "codename-storm is gold x storm violet"
+        (hex("#9400d3"), hex("#24122b")),
+        "codename-storm is the storm violet into its own true dark"
     );
     // The hue of the laser is a RED: its green channel is zero and
     // its red is full - never the neon green it wore before.

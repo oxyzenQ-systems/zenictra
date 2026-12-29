@@ -344,11 +344,18 @@ pub enum AdcTheme {
     /// the green walking down into the violet, the display's own
     /// shape.
     AuroraBorealis,
-    /// codename-storm (night-cafe-8, the owner's ask: "golden x
-    /// storm violet purple"): the gold of the W3C CSS Color Module,
-    /// #FFD700 (a named color IS its own measurement), walking into
-    /// the dark of a storm violet — CSS darkviolet #9400D3's own
-    /// hue at true dark, #24122B.
+    /// codename-storm (night-cafe-8's ask, revised at night-cafe-9
+    /// on the owner's word — "codename-storm is still gold, it
+    /// should be cyber storm violet purple"): the storm violet of
+    /// the W3C CSS Color Module, #9400D3 (a named color IS its own
+    /// measurement), walking into its own hue at true dark, #24122B
+    /// — the whole pair one violet family, the storm's own. The
+    /// first landing read the ask's "golden x storm violet" as a
+    /// gold start and carried #FFD700; the revision retires the
+    /// gold: the start is the storm violet itself, the end the
+    /// darkviolet hue it always walked into. The estate's oQs
+    /// purple (#A855F7) stands measured beside it (oklab dE 0.118,
+    /// above the row's smallest gap, byte-distinct).
     CodenameStorm,
     /// The Tron: Legacy lightbike's neon WHITE, measured
     /// (night-cafe-8's second landing, the owner's ask: "tron-legacy
@@ -477,9 +484,11 @@ impl AdcTheme {
             // The measured pair (night-cafe-8): the aurora's own
             // green line and its violet fringe at true dark.
             AdcTheme::AuroraBorealis => (hex("#92FF00"), hex("#20112D")),
-            // The named colors (night-cafe-8): CSS gold into CSS
-            // darkviolet's hue at true dark.
-            AdcTheme::CodenameStorm => (hex("#FFD700"), hex("#24122B")),
+            // The storm violet (night-cafe-9's revision): CSS
+            // darkviolet into its own hue at true dark — the pair
+            // the first landing walked gold into, retired on the
+            // owner's word.
+            AdcTheme::CodenameStorm => (hex("#9400D3"), hex("#24122B")),
             // The Tron: Legacy pair (night-cafe-8's second landing):
             // the measured film light — the white glow into the
             // grid's night, the ribbon blue into its own hue at

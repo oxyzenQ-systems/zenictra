@@ -22,8 +22,10 @@ equal-energy white sums 106.86 - runs at the load); the emission
 lines are the aurora's own - OI 557.7 nm (the green line), OI
 630.0 nm (the red line), the N2+ first-negative band 427.8 nm (the
 violet fringe) - and the He-Ne laser's 632.8 nm. The named colours
-are the W3C CSS Color Module's own hex (gold #FFD700, darkviolet
-#9400D3) - a source whose value IS its measurement. The Tron:
+are the W3C CSS Color Module's own hex (darkviolet #9400D3 - the
+storm start since night-cafe-9's revision; the first landing's gold
+#FFD700 is the historical reading its line still prints) - a source
+whose value IS its measurement. The Tron:
 Legacy pair is measured from the FILM'S OWN LIGHT: a fetched corpus
 of Tron: Legacy stills and the film's official flat art (fetched
 2026-12-29 through the image-search service; the per-image medians
@@ -269,9 +271,9 @@ dark_end(green, "aurora green (for reference)")
 dark_end(violet, "N2+ violet")
 dark_end(laser, "He-Ne red")
 gold = (0xff, 0xd7, 0x00)
-dark_end(gold, "gold")
+dark_end(gold, "gold (the first landing's storm start, retired night-cafe-9)")
 dv = (0x94, 0x00, 0xd3)
-dark_end(dv, "darkviolet")
+dark_end(dv, "darkviolet (the storm start itself, night-cafe-9's revision)")
 # The shipped storm end #24122B (sat 41%) is the night's historical
 # reading - the first cut's unpack rode the start's lightness as the
 # saturation - and the byte stands as shipped; the reference above
@@ -301,7 +303,7 @@ print(f"Tailwind v4 purple-500 oklch(62.7% 0.265 303.9) -> {hexs(rgb)} {rgb}; th
 print("== the eleven starts: oklab distance between neighbours of the same hue family ==")
 starts = {"spaceship": (0x8f, 0xa9, 0xc9), "z-cyber-blade": (0x00, 0xc8, 0xff), "oQs": (0xa8, 0x55, 0xf7),
           "laser-nanoseconds": (0xff, 0x00, 0x48), "mariana": (0x0e, 0x3a, 0x5f), "forest": (0x7c, 0xb3, 0x42),
-          "carbon": (0xd6, 0xd6, 0xd6), "aurora-borealis": (0x92, 0xff, 0x00), "codename-storm": (0xff, 0xd7, 0x00),
+          "carbon": (0xd6, 0xd6, 0xd6), "aurora-borealis": (0x92, 0xff, 0x00), "codename-storm": (0x94, 0x00, 0xd3),
           "tron-legacy-white": (0xf6, 0xf6, 0xf4), "tron-legacy-blue": (0x00, 0xae, 0xdb)}
 oks = {k: oklab(*(decode(v / 255) for v in rgb)) for k, rgb in starts.items()}
 keys = list(starts)

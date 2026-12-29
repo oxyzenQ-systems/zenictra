@@ -856,8 +856,10 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       (#d6d6d6 over #0a0a0a), `aurora-borealis` (the real aurora's
       own light, measured: the green line OI 557.7 nm at the gamut's
       edge, #92ff00, into the violet fringe's true dark #20112d),
-      `codename-storm` (the W3C CSS gold #ffd700 into CSS
-      darkviolet's hue at true dark #24122b), `tron-legacy-blue`
+      `codename-storm` (the W3C CSS storm violet #9400d3 into its
+      own hue at true dark #24122b — night-cafe-9's revision: the
+      first landing's gold start retired on the owner's word),
+      `tron-legacy-blue`
       (the Tron: Legacy light ribbon measured from the film's own
       light — the stills corpus's ribbon body pooled median
       #00aedb into its own true dark #11272d) and
