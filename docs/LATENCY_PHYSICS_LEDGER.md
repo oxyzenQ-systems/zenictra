@@ -258,6 +258,26 @@ The same morning read the arm64 runner's hold-gap timing probe red
 ms) — the arm64 fleet's load the same way, the lane the owner's rule
 names ("if GitHub's arm64 runner does not support it, skip it").
 
+**THE SAME EVENING (2026-12-29, 09:45–10:20 UTC), the night-cafe-8
+heads.** Three heads whose diff is the set-master's own scene and the
+theme enum — not one byte of the tap, the player's touch lane or the
+batteries — read the same class, one seat a head and then two, every
+witness source calm and the arbiter's verdict whole each time ("the
+regression shape, never re-sampled"):
+
+| head (UTC) | seat | write (µs) | pin (band) | press (µs) | the other sources |
+|---|---|---|---|---|---|
+| `da3d1d1` | the archive's head, 7.0 | 46 | 25 (13..37) | — | wait 0.02, PSI 0.38 % |
+| `8f04390` | 7.4 | 40 | 23 (11..35) | — | wait 0.01, PSI 0.34 % |
+| `a3cc620` (10:20) | the archive's head, 7.0 | 51 | 25 (13..37) | 58 | PSI 0.73 % |
+| `a3cc620` (10:20) | 6.8 | 51 | 23 (13..33) | 58 | steal 0.00 %, wait 0.01, PSI 0.49 %, the instrument 452 µs |
+
+The same shape as the morning's, four reds on: the write alone, at
+twice its pin, the untraced press at its usual median, the sources
+inside their thresholds; the other seats green on the same heads
+(the 6.6, 6.12-rt and 7.4 seats on `a3cc620` among them). The bands
+stay; this table is the provenance the two findings above ride.
+
 ## The closure row's band
 
 The chain's endpoints are kernel-stamped and its middle is

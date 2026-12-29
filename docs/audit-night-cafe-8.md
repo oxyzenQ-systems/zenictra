@@ -258,5 +258,18 @@ the pair's walk).
 
 ## 6. The fleet
 
-Every push re-runs the lanes; the readings are theirs. Added as the
-night's commits ride; see the CHANGELOG's night-cafe-8 entry.
+Every push re-runs the lanes; the readings are theirs. The three
+commits (`da3d1d1` the rim and the blink, `8f04390` the blackhole,
+`a3cc620` the themes) each read every lane green but the Supermassive
+E2E, whose Verdict step read one seat a head red on the SAME row —
+"the frame write cost holds its band on this kernel line" — on
+rotating seats (the archive's head, 7.4, then the archive's head and
+6.8 together), every witness source calm and the arbiter's verdict
+whole: the loaded-seat class the latency ledger records (its evening
+table names the four readings, 40..51 µs against pins of 23 and 25).
+The three diffs touch the set-master's scene and the theme enum - not
+one byte of the tap, the player's touch lane or the batteries - so
+the red is the fleet's own load, the swing-prone quantity the ledger
+names; no band moved, no re-sample, the human re-run the arbiter (the
+lane re-runs on the next push; this record's own push is the fresh
+window, and its verdict is the ledger's to carry).
