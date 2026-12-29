@@ -416,7 +416,9 @@ read to every seat's last annotation row.
 us, inside every line's band). The witness tax pins (the witness
 tax ledger's own: its ten unbiased log readings top out at 6
 against edges of 6..10 - thin, never a population; a first-swing
-class that ledger already records). The seat-load witness's
+class that ledger already records; its judge's LOWER edge, which
+read noise red five times, was retired the same night - that
+ledger's own paragraph). The seat-load witness's
 thresholds (a first cut with its own retune lane). The arbiter,
 whole.
 

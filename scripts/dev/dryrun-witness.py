@@ -15,7 +15,7 @@ prove it can, before it ever rides a seat.
     microsecond) while carrying a planted tax whole; the far
     pairing must read the ramp alone (level minus far = 2R, the
     pure drift term, exact to the microsecond).
-  - the crown gate: a negative reading refused, a past-ceiling
+  - the crown gate: a negative reading admitted, a past-ceiling
     reading refused, a healthy one admitted.
   - the kernel-model control, the battery's own proof of
     honesty: a synthetic four-phase window where the attached
@@ -234,18 +234,45 @@ def judge_model_dry_run() -> None:
             led2.failures == 0,
             f"failures={led2.failures}",
         )
-        # The first live round's own lesson, as a model: a
-        # NEGATIVE reading (the noise floor) is published by the
-        # finding row and ADMITTED by the judge — never a red.
-        led2b = Ledger("the kernel-model control (noise floor)")
-        sm_witness._judge_tax(
-            led2b, "the model judge row (noise floor)", -2, "6.6"
-        )
-        check(
-            "a negative reading is published, never red",
-            led2b.failures == 0,
-            f"failures={led2b.failures}",
-        )
+        # The first live round's own lesson, as a model - made
+        # whole at night-cybermaster-2: a NEGATIVE reading (the
+        # noise floor) is published by the finding row AND passes
+        # the judge with the finding in its row, never a red. The
+        # shapes are the fleet's own logged reds: -7 and -12 on
+        # the 7.0 line (pin 0 +- 6) and -3 on the 6.8 line (pin
+        # 4 +- 6) each sat UNDER the band's lower edge and were
+        # read red by the old judge; the control that had claimed
+        # "never red" judged -2 inside a band of -10..10 and never
+        # met the edge.
+        sm_witness._WITNESS_TABLES["7.0"] = {"tax": (0, 6)}
+        sm_witness._WITNESS_TABLES["6.8"] = {"tax": (4, 6)}
+        for tax, line in ((-7, "7.0"), (-12, "7.0"), (-3, "6.8")):
+            led2b = Ledger(f"the kernel-model control (noise floor {tax})")
+            sm_witness._judge_tax(
+                led2b, "the model judge row (noise floor)", tax, line
+            )
+            detail = [d for _k, r, d in led2b.rows
+                      if r == "the model judge row (noise floor)"][0]
+            check(
+                f"a negative reading ({tax} us on line {line}) passes the "
+                "judge with the noise-floor finding in its row, never red",
+                led2b.failures == 0 and "NEGATIVE" in detail
+                and f"the witness tax reads {tax} us" in detail,
+                f"failures={led2b.failures}, row: {detail[:120]!r}",
+            )
+        # The upper edge stays whole: the first-swing class keeps
+        # its red, one microsecond past the edge and further.
+        for tax, line in ((7, "7.0"), (11, "6.8")):
+            led2c = Ledger(f"the kernel-model control (first swing {tax})")
+            sm_witness._judge_tax(
+                led2c, "the model judge row (first swing)", tax, line
+            )
+            check(
+                f"a positive reading ({tax} us on line {line}) past the "
+                "band's upper edge is still red",
+                led2c.failures == 1,
+                f"failures={led2c.failures}",
+            )
         # The unpinned-line forcing row (the Z5 law): a table
         # that carries 6.6 but a leg on 6.12 is red.
         led3 = Ledger("the kernel-model control (forcing)")

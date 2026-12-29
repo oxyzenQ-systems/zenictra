@@ -416,6 +416,27 @@ def _judge_tax(led: Ledger, row: str, tax: int, line: str) -> int:
         )
         return tax
     pin, band = entry
+    if tax < 0:
+        # The noise-floor lane, made whole (night-cybermaster-2). A
+        # NEGATIVE tax is the window's noise floor dominating a
+        # sub-resolution reading - the tap cannot make the host's
+        # path faster, so a negative is the noise's shape, never
+        # physics (the first live round's own lesson, RULES.md's
+        # witness-tax row). Until this night the judge published
+        # that finding beside a band that still bit the reading:
+        # the lower edge read -7 and -12 against 0 +- 6 and -3
+        # against 4 +- 6 red, four fleet reds in one day, each a
+        # noise reading named "the drift" by the row's own words.
+        # The lower edge has nothing to bite; the row passes with
+        # the finding published in it, never silently. The upper
+        # edge is whole - the first-swing class keeps its red - and
+        # the forcing row above still decides an unpinned line.
+        led.pass_row(
+            row,
+            f"the witness tax reads {tax} us against the pin {pin} us "
+            f"(band {pin - band}..{pin + band}) — " + _noise_floor_finding(tax),
+        )
+        return tax
     if not (pin - band <= tax <= pin + band):
         led.fail_row(
             row,
@@ -659,9 +680,10 @@ def _rows(led: Ledger, phases: list[dict]) -> None:
     # window's noise floor dominating a sub-resolution tax, the
     # first live round's own lesson (the gate bit on a healthy
     # window and the bite was a sign error, not teeth): published
-    # as the finding, the pin stands, and the judge's own band
-    # decides the verdict (a negative rides under a pin of 0+-6
-    # by the table's arithmetic).
+    # as the finding, and since night-cybermaster-2 the judge's
+    # own noise-floor lane passes it with the finding in the row
+    # (the lower edge of the band has nothing to bite; the upper
+    # edge and the forcing row are whole).
     refusal = _crown_gate(level)
     if refusal is not None:
         led.fail_row(

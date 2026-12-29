@@ -223,8 +223,25 @@ faster, so a negative is the noise's shape, never physics —
 published as the finding, never a red; the 7.0 pin is baked
 from the quiet head leg, not the runner (a disagreeing day does
 not bake), and the teeth stay where they really bite: the
-judge's band, the sanity ceiling, the drift row, the stability
-row.
+judge's band (its upper edge - the lower edge retired at
+night-cybermaster-2, the paragraph below), the sanity ceiling,
+the drift row, the stability row.
+
+**THE LOWER EDGE RETIRED (2026-12-30, night-cybermaster-2).** The
+lesson above was published but never made whole: the finding row
+carried "never a red" while the judge beside it still bit every
+negative with the band's lower edge - and the fleet read it red
+five times in two days on noise alone: -12 and -7 against 0 ± 6 on
+the 7.0 seats, -8 on 7.4, -3 against 4 ± 6 on 6.8 (twice), each
+named "the drift" by the row's own words while the physics says a
+negative is the noise's shape. The dry-run's control had judged -2
+inside a band of -10..10 and had never met the edge. The judge now
+passes a negative with the noise-floor finding in its row
+(published, never silent); the upper edge is whole - the
+first-swing class keeps its red (7 against 0 ± 6, 11 against 4 ± 6,
+dry-run-proven on the fleet's own shapes) - and the forcing row is
+whole. The pin table does not move: no pin, no band width, only
+the edge that had nothing to bite.
 
 A kernel line absent from a non-empty table is a red row of its
 own (the forcing row, the Z5 law) — a new LTS cannot land
@@ -246,4 +263,6 @@ never a widened band.
   noise floor dominating a sub-resolution tax, published as the
   finding, never a red (the tap cannot make the host's path
   faster; a negative is the noise's shape, never physics — the
-  first live round's own lesson, recorded above).
+  first live round's own lesson, recorded above; since
+  night-cybermaster-2 the judge passes it with the finding in its
+  row, whatever the band's lower edge would have said).
