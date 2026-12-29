@@ -395,7 +395,10 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     lines.push(Line::Row(engine_cells));
     lines.push(Line::Rule);
     // The theme lane: the estate's six plus the zyntralium ports
-    // (night-cybergym-7) — one row of cells, a click applying the
+    // (night-cybergym-7) and the measured themes (night-cafe-8, the
+    // aurora/storm pair and the Tron: Legacy pair) — one row of
+    // cells (wrapping inside the fixed frame's own wrap law), a
+    // click applying the
     // pair realtime, the ACTIVE one wearing [active]. The window's
     // own panel stays pure black whatever the theme (the owner's
     // law: no color conflicts behind the rows).

@@ -8,12 +8,13 @@
 use super::testkit::window_view;
 use super::*;
 #[test]
-fn the_theme_row_carries_the_nine_presets() {
+fn the_theme_row_carries_the_eleven_presets() {
     // night-masterzen-4's six + night-cybergym-7's zyntralium ports,
     // pruned and measured at night-cafe-8: the theme lane under
     // ADVANCED carries every preset — the estate's own five, the two
     // ports the owner kept (forest, carbon), the two measured themes
-    // (aurora-borealis, codename-storm) — one cell each, a click
+    // (aurora-borealis, codename-storm) and the Tron: Legacy pair
+    // (tron-legacy-white, tron-legacy-blue) — one cell each, a click
     // applying the pair realtime, the ACTIVE one wearing [active],
     // the label carrying the live theme.
     let mut view = window_view();
@@ -39,8 +40,10 @@ fn the_theme_row_carries_the_nine_presets() {
             "carbon",
             "aurora-borealis",
             "codename-storm",
+            "tron-legacy-white",
+            "tron-legacy-blue",
         ],
-        "the nine themes, the active mark on the picked one"
+        "the eleven themes, the active mark on the picked one"
     );
     assert!(
         labels.iter().any(|l| l.word == "theme: aurora-borealis"),

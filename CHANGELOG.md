@@ -2924,6 +2924,37 @@ three rim rows rewritten, two added), CREDIBILITY (rows 43, 45, 54,
 DEPENDENCIES (the diff-engine and theming rows corrected) and the
 audit record carry the night.
 
+#### night-cafe-8, the second landing — the Tron: Legacy pair, measured from the film's own light
+
+The first landing missed the owner's Tron: Legacy ask ("tron-legacy
+lightbike, two neon color variants, white and blue") — the row
+carried nine pairs and no Tron. The second landing measures the
+film's own light the way the aurora was measured: a fetched corpus
+of twelve stills and official art (2026-12-29), the selection laws
+stated before a pixel was read. The ribbon BODY (value >= 0.60,
+saturation >= 0.55, lightness <= 0.85 — the cap is the honesty
+guard: the bloom's near-whites read a false HLS saturation at
+extreme lightness; the first cut's uncapped median landed on a
+blown #f4fdff, caught and re-measured) pools 1,383,193 pixels to
+#00AEDB, HSL(192, 100, 43) — `tron-legacy-blue`, into its own hue
+at true dark #11272D. The white GLOW band (value >= 0.82,
+saturation <= 0.14, lightness 0.94-0.985) pools 7,684 pixels to
+#F6F6F4 — the film's whites read neutral, the corpus's warmth is
+the JPG's, stated — `tron-legacy-white`, into the grid's night
+#22221C. The closeness stated where it lands (dE 0.080 against
+z-cyber-blade, 0.097 against carbon — the row's two smallest gaps,
+byte-distinct pairs). The tron pins caught an instrument bug:
+`dark_end` unpacked colorsys's (h, l, s) as (h, s, l) — the start's
+lightness rode as the twin's saturation; darkviolet's shipped
+#24122B carries that historical reading and stands as shipped, the
+instrument now unpacks correctly and names the history. The row is
+eleven pairs, every end true dark; the per-color LUT cache rides to
+12 with it. Pinned: the tron bytes (the white reads white, the blue
+reads the ribbon), the dark-end law over the pair, the theme row of
+eleven, the ink wheel's eleven lights. README, RULES (the theme
+row), CREDIBILITY (rows 43 and 69 updated, 70 added), INNOVATIONS,
+DEPENDENCIES and the audit record's section 5b carry the landing.
+
 ### night-frontier-Z17 (2026-12-29) — the confluence law completed: the whole dispatch, the boundary as a law
 
 The owner approved the residual-closing menu's fourth row: the Z15

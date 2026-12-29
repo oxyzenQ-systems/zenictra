@@ -75,7 +75,7 @@ over every tracked lock.
 | Layout | `src/overlay/scene/window.rs` | The set-master's one placement pass — labels, rows, rules, wrapping, hit rects — pure, pinned, one geometry law for paint and hit-test. |
 | Input | `scene/dispatch_*.rs`, `chrome.rs` | The input-region law (click-through, rings, the panel's own rects), pointer/touch adoption, the hit-test — Wayland regions, no event-translation layer. |
 | Animation | `scene/cinema.rs`, the tick clocks | Eased one-shots and ambient loops on wall-clock accumulators — no tweening library. |
-| Theming | `settings_enums.rs`, `oklab.rs` | Seven shapes, nine themes (three measured from their sources at night-cafe-8), the live color — arithmetic, not a style system. |
+| Theming | `settings_enums.rs`, `oklab.rs` | Seven shapes, eleven themes (five measured from their sources at night-cafe-8: the aurora, the storm, the laser's line, and the Tron: Legacy pair), the live color — arithmetic, not a style system. |
 
 ## Why from scratch is the honest engineering choice here
 

@@ -350,6 +350,37 @@ pub enum AdcTheme {
     /// the dark of a storm violet — CSS darkviolet #9400D3's own
     /// hue at true dark, #24122B.
     CodenameStorm,
+    /// The Tron: Legacy lightbike's neon WHITE, measured
+    /// (night-cafe-8's second landing, the owner's ask: "tron-legacy
+    /// lightbike, two neon color variants, white and blue"): the
+    /// film's own light measured from a fetched corpus of Tron:
+    /// Legacy stills and official art (the corpus, the selection
+    /// law and the pooled medians in `scripts/dev/theme_colors.py`
+    /// — 7,684 glow pixels, value >= 0.82, saturation <= 0.14,
+    /// HSL lightness 0.94-0.985: the white LIGHT at its brightest
+    /// honest band, never the blown bloom and never a grey body).
+    /// The start #F6F6F4 is that glow's pooled median — the film's
+    /// whites read neutral (the corpus's warmth is the JPG's, the
+    /// instrument prints it); the end is the glow's own hue at the
+    /// dark-end law's true dark, #22221C — the grid's night. The
+    /// estate's carbon silver (#D6D6D6) stands measured beside it
+    /// (oklab dE 0.097, the row's smallest gap, stated): the muted
+    /// metal and the white light.
+    TronLegacyWhite,
+    /// The Tron: Legacy lightbike's ribbon BLUE, measured (the
+    /// owner's ask, the same night): the light ribbon's own color —
+    /// the corpus's ribbon BODY pooled median (value >= 0.60,
+    /// saturation >= 0.55, HSL lightness <= 0.85 so the bloom's
+    /// near-whites never poison the pool, the cyan-blue family):
+    /// 1,383,193 pixels read #00AEDB, HSL(192, 100, 43), the hue
+    /// deciles 162-204 centered under it. The end is the ribbon's
+    /// hue at the dark-end law's true dark, #11272D (15.5:1 under
+    /// the white ink). The estate's z-cyber-blade cyan (#00C8FF, a
+    /// design) stands measured beside it (oklab dE 0.080, the
+    /// row's smallest gap, stated): the film's ribbon and the
+    /// estate's blade read as two seats on the same family — every
+    /// pair stays byte-distinct (the settings pin).
+    TronLegacyBlue,
 }
 
 impl AdcTheme {
@@ -365,11 +396,13 @@ impl AdcTheme {
             AdcTheme::Carbon => "carbon",
             AdcTheme::AuroraBorealis => "aurora-borealis",
             AdcTheme::CodenameStorm => "codename-storm",
+            AdcTheme::TronLegacyWhite => "tron-legacy-white",
+            AdcTheme::TronLegacyBlue => "tron-legacy-blue",
         }
     }
 
     /// Parse the file spelling (unknown words refused, the fix
-    /// names the nine). The retired `neon-purple` spelling loads as
+    /// names the eleven). The retired `neon-purple` spelling loads as
     /// the default pair it always named (night-cybercryo-1, the
     /// rebrand's own migration law: a sealed file never bricks), and
     /// so do the four themes night-cafe-8 retired on the owner's
@@ -387,12 +420,15 @@ impl AdcTheme {
             "carbon" => Ok(AdcTheme::Carbon),
             "aurora-borealis" => Ok(AdcTheme::AuroraBorealis),
             "codename-storm" => Ok(AdcTheme::CodenameStorm),
+            "tron-legacy-white" => Ok(AdcTheme::TronLegacyWhite),
+            "tron-legacy-blue" => Ok(AdcTheme::TronLegacyBlue),
             // The retired spellings (night-cafe-8): the default pair.
             "terminal-amber" | "atomic" | "cafe" | "depth-sea" => Ok(AdcTheme::OQs),
             _ => Err(format!(
                 "`{text}` — a theme is oQs | spaceship | z-cyber-blade | \
                  laser-nanoseconds | mariana | forest | carbon | \
-                 aurora-borealis | codename-storm"
+                 aurora-borealis | codename-storm | tron-legacy-white | \
+                 tron-legacy-blue"
             )),
         }
     }
@@ -435,7 +471,7 @@ impl AdcTheme {
             // a hue-preserving true-dark end — the dark-end law the
             // whole estate rides since cybergym-6, every port
             // measured against it before it landed (the settings
-            // tests pin all nine pairs to the law).
+            // tests pin all eleven pairs to the law).
             AdcTheme::Forest => (hex("#7CB342"), hex("#1F2C11")),
             AdcTheme::Carbon => (hex("#D6D6D6"), hex("#0A0A0A")),
             // The measured pair (night-cafe-8): the aurora's own
@@ -444,6 +480,12 @@ impl AdcTheme {
             // The named colors (night-cafe-8): CSS gold into CSS
             // darkviolet's hue at true dark.
             AdcTheme::CodenameStorm => (hex("#FFD700"), hex("#24122B")),
+            // The Tron: Legacy pair (night-cafe-8's second landing):
+            // the measured film light — the white glow into the
+            // grid's night, the ribbon blue into its own hue at
+            // true dark (the corpus in scripts/dev/theme_colors.py).
+            AdcTheme::TronLegacyWhite => (hex("#F6F6F4"), hex("#22221C")),
+            AdcTheme::TronLegacyBlue => (hex("#00AEDB"), hex("#11272D")),
         }
     }
 
@@ -463,12 +505,13 @@ impl AdcTheme {
 
     /// Every theme, declaration order (the window's row order):
     /// the estate's own five, the two zyntralium ports the owner
-    /// kept (forest, carbon), and night-cafe-8's two measured
-    /// themes (aurora-borealis, codename-storm). The four the owner
-    /// retired on the night's word (terminal-amber, atomic, cafe,
-    /// depth-sea) load as the default pair — the parse's migration
-    /// law.
-    pub const ALL: [AdcTheme; 9] = [
+    /// kept (forest, carbon), night-cafe-8's two measured themes
+    /// (aurora-borealis, codename-storm), and the Tron: Legacy
+    /// lightbike's two measured variants (tron-legacy-white,
+    /// tron-legacy-blue). The four the owner retired on the
+    /// night's word (terminal-amber, atomic, cafe, depth-sea) load
+    /// as the default pair — the parse's migration law.
+    pub const ALL: [AdcTheme; 11] = [
         AdcTheme::Spaceship,
         AdcTheme::ZCyberBlade,
         AdcTheme::OQs,
@@ -478,6 +521,8 @@ impl AdcTheme {
         AdcTheme::Carbon,
         AdcTheme::AuroraBorealis,
         AdcTheme::CodenameStorm,
+        AdcTheme::TronLegacyWhite,
+        AdcTheme::TronLegacyBlue,
     ];
 }
 

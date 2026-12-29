@@ -368,7 +368,7 @@ fn the_ambient_ink_is_the_live_color_at_the_backdrops_luminance() {
     assert_eq!(
         inks.len(),
         crate::settings::AdcTheme::ALL.len(),
-        "nine themes, nine lights"
+        "eleven themes, eleven lights"
     );
 }
 

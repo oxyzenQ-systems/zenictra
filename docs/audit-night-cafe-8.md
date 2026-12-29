@@ -249,12 +249,69 @@ closest pairs' band.
 Pinned: `the_measured_themes_carry_their_sources_bytes` (the three
 pairs' bytes, the laser reading red, the four retired spellings
 loading as the default pair, the dark-end law on the measured
-ends), the nine-distinct-pairs and spelling round-trip pins, the
-dark-end law over ALL, the theme row of nine with the active mark on
-aurora-borealis, the nine lights of the backdrop's ink wheel.
-Rendered: the sheet of all nine at the owner's canvas (the window's
-rim, furniture and blackhole in the live color, one bubble wearing
-the pair's walk).
+ends), the distinct-pairs and spelling round-trip pins, the
+dark-end law over ALL, the theme row of eleven with the active mark
+on aurora-borealis, the eleven lights of the backdrop's ink wheel.
+Rendered: the sheet of all eleven at the owner's canvas (the
+window's rim, furniture and blackhole in the live color, one bubble
+wearing the pair's walk).
+
+## 5b. The Tron: Legacy pair — the film's own light, measured
+
+The owner's ask named the Tron: Legacy lightbike with TWO neon
+variants — white and blue — and the first landing carried only the
+three measured starts; the pair was missing from the tree. The
+second landing measures it the same way the night measured the
+aurora: from the source, never guesswork.
+
+The source: a fetched corpus of twelve stills (2026-12-29, the
+image-search service re-hosting web hits) — the film's light-ribbon
+frames, the official flat art, the franchise's own renderings —
+named in the instrument (`scripts/dev/theme_colors.py`), which now
+carries the corpus's per-image medians as its record. The selection
+laws, stated before a pixel was read: the ribbon BODY is a pixel
+with value >= 0.60, saturation >= 0.55 and HSL lightness <= 0.85 in
+the cyan-blue hue family 162-216 degrees — the lightness cap is the
+honesty guard, because the bloom's near-white pixels read a false
+HLS saturation at extreme lightness and would have poisoned the
+pool (the first cut's uncapped pooled median landed on a blown
+#f4fdff; caught, capped, re-measured). The white GLOW is a pixel
+with value >= 0.82, saturation <= 0.14, in the 0.94-0.985
+lightness band — the white LIGHT at its brightest honest band,
+never the blown bloom and never the grey body.
+
+The readings: the ribbon body pools 1,383,193 pixels to
+#00AEDB, HSL(192, 100, 43) — the hue deciles 162, 187, 190, 197,
+204 centered under it — and the official art's flat cyan (#2999da,
+hue 202) stands beside it. The white glow band pools 7,684 pixels
+to #F6F6F4, HSL(60, 10, 96) — the film's whites read neutral; the
+corpus's warmth is the JPG's own, stated and not carried into a
+color. The dark ends ride the dark-end law: the blue's hue 192 at
+true dark #11272D (15.5:1), the white glow's near-neutral hue at
+true dark #22221C (16.0:1).
+
+The honesty notes. First, the closeness stated where it lands:
+tron-legacy-blue stands oklab dE 0.080 from z-cyber-blade and
+tron-legacy-white 0.097 from carbon — the row's two smallest gaps,
+both byte-distinct pairs (the pinned law); the film's ribbon and
+the estate's blade ARE family, and the row says so instead of
+fudging a byte. Second, an instrument bug the tron pins caught:
+`dark_end` unpacked `colorsys.rgb_to_hls` as (h, s, l) when it
+returns (h, l, s) — the start's LIGHTNESS rode as the twin's
+saturation. Every shipped end that difference touches (darkviolet's
+#24122B, sat 41%) is the shipped byte's own record and stands as
+shipped, never recomputed; the instrument now unpacks correctly and
+its note names the history. Third, the pinned bytes are the corpus
+medians exactly as measured — no aesthetic nudge after the fact:
+the first cut's hand-picked hue-197 byte (#009ad6) was REPLACED by
+the honest pooled median when the corrected pool landed 192.
+
+Pinned: the tron pairs' bytes (the white reads white — every
+channel over 0xE0; the blue reads the ribbon — red empty, green the
+mid walk, blue full), the dark-end law over the pair, the theme row
+of eleven, the eleven lights of the ink wheel. The instrument's
+tron section re-runs the whole derivation and asserts the pinned
+starts.
 
 ## 6. The fleet
 

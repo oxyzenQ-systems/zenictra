@@ -843,7 +843,7 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       default), low-latency, balance — the touch lane's busy-spin
       budget; a click retunes the live spin tail on the spot (the
       mechanism in [docs/ENGINE.md](docs/ENGINE.md)).
-      `theme: <name>`: nine pills, the gradient pair every bubble
+      `theme: <name>`: eleven pills, the gradient pair every bubble
       and the console paint applying realtime — `spaceship` (steel
       #8fa9c9 into hull black #141a22), `z-cyber-blade` (cyan
       #00c8ff over near-black #0d1520), `oQs` (the brand pair #a855f7 into
@@ -857,7 +857,13 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       own light, measured: the green line OI 557.7 nm at the gamut's
       edge, #92ff00, into the violet fringe's true dark #20112d),
       `codename-storm` (the W3C CSS gold #ffd700 into CSS
-      darkviolet's hue at true dark #24122b). The four night-cafe-8
+      darkviolet's hue at true dark #24122b), `tron-legacy-blue`
+      (the Tron: Legacy light ribbon measured from the film's own
+      light — the stills corpus's ribbon body pooled median
+      #00aedb into its own true dark #11272d) and
+      `tron-legacy-white` (the film's white glow band pooled
+      median #f6f6f4 into the grid's night #22221c). The four
+      night-cafe-8
       retired on the owner's word (`terminal-amber`, `atomic`,
       `cafe`, `depth-sea`) load as the default pair — a sealed file
       never bricks. Every pair rides the dark-end law (no end lighter
@@ -1029,7 +1035,7 @@ every byte above the seal line. What it carries:
   to see; the fade is a BUBBLE property since night-cybercryo-21 —
   the console and the floating window paint at full opacity
   whatever it reads);
-- the whole-look theme (nine presets, `oQs` the default;
+- the whole-look theme (eleven presets, `oQs` the default;
   at boot the picked pair wins over the legacy `[global]`
   gradient), the active color and at most fifty saved color slots;
 - the oxyzenQ-77ADC engine profile (adaptive / low-latency /

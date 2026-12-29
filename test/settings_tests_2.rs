@@ -250,9 +250,12 @@ pub(super) fn the_measured_themes_carry_their_sources_bytes() {
     // from the source), codename-storm (golden x storm violet
     // purple), laser-nanoseconds must be a real laser's red from the
     // source, 99% identical, measured." The measurements live in
-    // docs/audit-night-cafe-8.md (scripts/c8_colors.py: the CIE 1931
-    // 2-degree observer, the sRGB gamut's edge on the white -> line
-    // ray); the pair constants are pinned to the measured bytes.
+    // docs/audit-night-cafe-8.md (scripts/dev/theme_colors.py: the
+    // CIE 1931 2-degree observer, the sRGB gamut's edge on the
+    // white -> line ray); the pair constants are pinned to the
+    // measured bytes. The Tron: Legacy pair rides the same pin (the
+    // film's light measured from the fetched stills' corpus, the
+    // method and the per-image medians in the instrument).
     use crate::config::Rgb;
     use crate::settings::AdcTheme;
     let hex = |t: &str| Rgb::parse(t).expect("the measured hex parses");
@@ -281,6 +284,34 @@ pub(super) fn the_measured_themes_carry_their_sources_bytes() {
         laser.r == 0xFF && laser.g == 0 && laser.b < 0x80,
         "the laser reads red: {laser:?}"
     );
+    // The Tron: Legacy pair, measured from the film's light (the
+    // corpus's pooled medians: the white the glow band's own, the
+    // blue the ribbon body's — the selection law and the pools in
+    // the instrument).
+    assert_eq!(
+        AdcTheme::TronLegacyWhite.pair(),
+        (hex("#f6f6f4"), hex("#22221c")),
+        "tron-legacy-white is the film's white glow into the grid's night"
+    );
+    assert_eq!(
+        AdcTheme::TronLegacyBlue.pair(),
+        (hex("#00aedb"), hex("#11272d")),
+        "tron-legacy-blue is the light ribbon's blue into its own true dark"
+    );
+    // The white variant is a WHITE: near-neutral and bright - never
+    // a grey (carbon's muted silver) and never a color.
+    let (tron_white, _) = AdcTheme::TronLegacyWhite.pair();
+    assert!(
+        tron_white.r > 0xE0 && tron_white.g > 0xE0 && tron_white.b > 0xE0,
+        "the tron white reads as white light: {tron_white:?}"
+    );
+    // The blue variant is a BLUE: the red channel empty, the green
+    // the mid walk, the blue full - the ribbon's own shape.
+    let (tron_blue, _) = AdcTheme::TronLegacyBlue.pair();
+    assert!(
+        tron_blue.r == 0 && tron_blue.g > 0x60 && tron_blue.b > 0xC0,
+        "the tron blue reads as the ribbon: {tron_blue:?}"
+    );
     // The retired spellings never brick a sealed file: each loads as
     // the default pair (the neon-purple migration law, widened).
     for retired in ["terminal-amber", "atomic", "cafe", "depth-sea"] {
@@ -296,6 +327,8 @@ pub(super) fn the_measured_themes_carry_their_sources_bytes() {
         AdcTheme::LaserNanoseconds,
         AdcTheme::AuroraBorealis,
         AdcTheme::CodenameStorm,
+        AdcTheme::TronLegacyWhite,
+        AdcTheme::TronLegacyBlue,
     ] {
         let (_, end) = theme.pair();
         assert!(

@@ -128,8 +128,15 @@ blackhole, the themes measured against their sources. The record is
    never as measured; every end at or under 16% HSL lightness, the
    white ink at 14.7:1 or better. Instruments: the settings pins
    (the measured bytes, the retired spellings loading as the default
-   pair, the dark-end law over nine distinct pairs, the theme row
-   of nine), the rendered sheet of all nine at the owner's canvas.
+   pair, the dark-end law over eleven distinct pairs, the theme row
+   of eleven), the rendered sheet of all eleven at the owner's
+   canvas. The night's second landing added the Tron: Legacy pair,
+   measured from the film's own light: the ribbon body's pooled
+   median #00AEDB (1,383,193 px under the stated selection law)
+   into its own true dark #11272D, the white glow band's pooled
+   median #F6F6F4 (7,684 px, brightness 0.94-0.985) into the grid's
+   night #22221C - the closeness stated where it lands (dE 0.080
+   against z-cyber-blade, 0.097 against carbon).
 
 ### night-cafe-7 (2026-12-29) — the still sky, the long crest, the ambient furniture
 

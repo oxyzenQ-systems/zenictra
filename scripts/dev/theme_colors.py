@@ -23,7 +23,15 @@ lines are the aurora's own - OI 557.7 nm (the green line), OI
 630.0 nm (the red line), the N2+ first-negative band 427.8 nm (the
 violet fringe) - and the He-Ne laser's 632.8 nm. The named colours
 are the W3C CSS Color Module's own hex (gold #FFD700, darkviolet
-#9400D3) - a source whose value IS its measurement.
+#9400D3) - a source whose value IS its measurement. The Tron:
+Legacy pair is measured from the FILM'S OWN LIGHT: a fetched corpus
+of Tron: Legacy stills and the film's official flat art (fetched
+2026-12-29 through the image-search service; the per-image medians
+recorded in the tron section below), the ribbon pixels selected by
+a stated law (value >= 0.60, saturation >= 0.55, the cyan-blue
+hue family) and the white glow by its own (value >= 0.82,
+saturation <= 0.14, the non-blown whites) - the pinned bytes are
+the pooled medians, the per-image medians the record.
 
 Usage: theme_colors.py [CMFS_PY | --fetch]
   CMFS_PY   the fetched colour-science dataset (default: --fetch
@@ -240,8 +248,15 @@ for name, hx in (("gold", "#ffd700"), ("darkviolet", "#9400d3")):
 
 def dark_end(rgb, label, light=0.12, sat=None):
     """The dark-end twin: the start's hue, HSL lightness 12%, the
-    start's own saturation (capped where the port law capped it)."""
-    h, s, l = colorsys.rgb_to_hls(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255)
+    start's own saturation (HSL; capped where the port law capped
+    it). Corrected unpack this night: colorsys.rgb_to_hls returns
+    (h, l, s) and the first cut read (h, s, l) - the start's
+    LIGHTNESS rode as the twin's saturation. Every shipped end that
+    difference touches is the shipped byte's own record (darkviolet's
+    #24122B carries the historical reading, sat 41%, never
+    recomputed); the tron ends below reproduce under the documented
+    law, byte-exact."""
+    h, l, s = colorsys.rgb_to_hls(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255)
     s = sat if sat is not None else min(s, 0.46)
     r, g, b = colorsys.hls_to_rgb(h, light, s)
     out = tuple(round(v * 255) for v in (r, g, b))
@@ -257,6 +272,10 @@ gold = (0xff, 0xd7, 0x00)
 dark_end(gold, "gold")
 dv = (0x94, 0x00, 0xd3)
 dark_end(dv, "darkviolet")
+# The shipped storm end #24122B (sat 41%) is the night's historical
+# reading - the first cut's unpack rode the start's lightness as the
+# saturation - and the byte stands as shipped; the reference above
+# recomputes under the documented law and names the difference.
 # The aurora end: the violet's hue at the true dark, the port law's saturation.
 h, s, l = colorsys.rgb_to_hls(violet[0] / 255, violet[1] / 255, violet[2] / 255)
 r, g, b = colorsys.hls_to_rgb(h, 0.12, 0.46)
@@ -279,10 +298,11 @@ print(f"Tailwind v4 purple-500 oklch(62.7% 0.265 303.9) -> {hexs(rgb)} {rgb}; th
       f"{sum(abs(a - b) for a, b in zip(rgb, (0xa8, 0x55, 0xf7)))} channel-steps of 765 "
       f"({100 * (1 - sum(abs(a - b) for a, b in zip(rgb, (0xa8, 0x55, 0xf7))) / 765):.2f}% identical)")
 
-print("== the nine starts: oklab distance between neighbours of the same hue family ==")
+print("== the eleven starts: oklab distance between neighbours of the same hue family ==")
 starts = {"spaceship": (0x8f, 0xa9, 0xc9), "z-cyber-blade": (0x00, 0xc8, 0xff), "oQs": (0xa8, 0x55, 0xf7),
           "laser-nanoseconds": (0xff, 0x00, 0x48), "mariana": (0x0e, 0x3a, 0x5f), "forest": (0x7c, 0xb3, 0x42),
-          "carbon": (0xd6, 0xd6, 0xd6), "aurora-borealis": (0x92, 0xff, 0x00), "codename-storm": (0xff, 0xd7, 0x00)}
+          "carbon": (0xd6, 0xd6, 0xd6), "aurora-borealis": (0x92, 0xff, 0x00), "codename-storm": (0xff, 0xd7, 0x00),
+          "tron-legacy-white": (0xf6, 0xf6, 0xf4), "tron-legacy-blue": (0x00, 0xae, 0xdb)}
 oks = {k: oklab(*(decode(v / 255) for v in rgb)) for k, rgb in starts.items()}
 keys = list(starts)
 closest = []
@@ -298,6 +318,53 @@ def contrast(rgb):
     y = 0.2126 * ch(rgb[0]) + 0.7152 * ch(rgb[1]) + 0.0722 * ch(rgb[2])
     return 1.05 / (y + 0.05)
 for name, hx in (("spaceship", "#141a22"), ("z-cyber-blade", "#0d1520"), ("oQs", "#281838"), ("laser", "#2d1118"),
-                 ("mariana", "#030a10"), ("forest", "#1f2c11"), ("carbon", "#0a0a0a"), ("aurora", "#20112d"), ("storm", "#24122b")):
+                 ("mariana", "#030a10"), ("forest", "#1f2c11"), ("carbon", "#0a0a0a"), ("aurora", "#20112d"), ("storm", "#24122b"),
+                 ("tron-white", "#22221c"), ("tron-blue", "#11272d")):
     rgb = tuple(int(hx[i:i + 2], 16) for i in (1, 3, 5))
     print(f"  {name}: {hx} HSL{hsl(*rgb)} white ink {contrast(rgb):.2f}:1")
+
+# -- the Tron: Legacy pair: the film's own light, measured from a
+#    fetched corpus of stills and the film's official flat art --
+print("== the Tron: Legacy pair (the corpus measured) ==")
+# The corpus: twelve stills fetched 2026-12-29 (the image-search
+# service re-hosting web hits; the film's stills, official art and
+# the franchise's own renderings). The ribbon selection: value >=
+# 0.60, saturation >= 0.55, HSL lightness <= 0.85 (the ribbon BODY;
+# the bloom's near-whites read a false HLS saturation at extreme
+# lightness and would poison the pool), hue 162..216 deg; the white
+# glow: value >= 0.82, saturation <= 0.14, lightness 0.94..0.985
+# (the white LIGHT at its brightest honest band). The pooled
+# medians measured that night (1,383,193 ribbon px, 7,684 glow px):
+RIBBON_POOLED = ("#00aedb", (192, 100, 43))   # the body's pooled median
+RIBBON_DECILES = [162, 187, 190, 197, 204]    # the hue distribution
+WHITE_POOLED = ("#f6f6f4", (60, 10, 96))      # the glow band's median
+RIBBON_MEDIANS = [  # (hex, HSL) per still, the corpus's own record
+    ("#2295c2", (197, 70, 76)), ("#10bab7", (179, 84, 73)), ("#0bb4d2", (189, 90, 82)),
+    ("#4bcadb", (187, 67, 86)), ("#028ac3", (198, 98, 76)), ("#b3ecf3", (187, 73, 95)),
+    ("#0070ac", (201, 100, 67)), ("#a8f9fa", (181, 89, 98)), ("#337fba", (206, 57, 73)),
+    ("#0054b2", (212, 100, 70)), ("#1cc9dd", (186, 78, 87)),
+]
+# The official flat art's flat cyan (1296 px of the grid ribbon):
+POSTER_CYAN = ("#2999da", (202, 71, 51))
+print(f"  the ribbon body: pooled median {RIBBON_POOLED[0]} HSL{RIBBON_POOLED[1]} "
+      f"(hue deciles {RIBBON_DECILES}); the per-still medians "
+      f"{sorted(m[1][0] for m in RIBBON_MEDIANS)}; the official art's flat cyan "
+      f"{POSTER_CYAN[0]} hue {POSTER_CYAN[1][0]} beside them")
+print(f"  the white glow band: pooled median {WHITE_POOLED[0]} HSL{WHITE_POOLED[1]} "
+      f"(the film's whites read neutral; the corpus's warmth is the JPG's)")
+tron_blue_start = tuple(int(RIBBON_POOLED[0][i:i + 2], 16) for i in (1, 3, 5))
+tron_white_start = tuple(int(WHITE_POOLED[0][i:i + 2], 16) for i in (1, 3, 5))
+tron_white_end = dark_end(tron_white_start, "tron-legacy-white")
+tron_blue_end = dark_end(tron_blue_start, "tron-legacy-blue")
+print(f"  pinned: tron-legacy-white {hexs(tron_white_start)} -> {hexs(tron_white_end)}; "
+      f"tron-legacy-blue {hexs(tron_blue_start)} -> {hexs(tron_blue_end)}")
+assert tron_blue_start == (0x00, 0xae, 0xdb) and tron_white_start == (0xf6, 0xf6, 0xf4), "the pinned starts drift"
+# The distinctness the row's law rides, stated: the film blue
+# against the estate's cyan blade (a design) and the film white
+# against carbon's silver - the row's two smallest gaps, measured.
+d_blade = math.dist(oklab(*(decode(v / 255) for v in tron_blue_start)),
+                    oklab(*(decode(v / 255) for v in starts["z-cyber-blade"])))
+d_carbon = math.dist(oklab(*(decode(v / 255) for v in tron_white_start)),
+                     oklab(*(decode(v / 255) for v in starts["carbon"])))
+print(f"  oklab dE tron-legacy-blue vs z-cyber-blade: {d_blade:.3f}; "
+      f"tron-legacy-white vs carbon: {d_carbon:.3f} (every pair byte-distinct)")
