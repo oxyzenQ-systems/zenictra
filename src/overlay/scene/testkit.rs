@@ -12,6 +12,16 @@
 use super::*;
 use crate::config::{Bubble, Rgb};
 
+/// The RETIRED permanent grey (night-cybergym-3's border law, the
+/// #808080 the rim retired at night-cafe-1 and the frame's furniture
+/// at night-cafe-7): a negative control for the pins that prove the
+/// old grey is gone from a pixel — never a color the product paints.
+pub(crate) const RETIRED_GREY: Rgb = Rgb {
+    r: 0x80,
+    g: 0x80,
+    b: 0x80,
+};
+
 /// The default look: the brand purple fading into the oQs
 /// DEEP slate (night-cybergym-6, the owner's dark-end pick —
 /// the default theme's own pair), 80% opacity, 48 px bubbles.

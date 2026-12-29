@@ -320,7 +320,8 @@ ambient life, and the shipped example refreshed.
    (80 ms) and nothing ticks while the window is closed; every tick
    repaints the window into the out-buffer and the diff engine
    uploads the rim's moved cells alone; the walk reads the rim's
-   two-pixel band only. The inner separators keep their grey.
+   two-pixel band only. The inner separators kept their grey until
+   night-cafe-7 retired it whole (the furniture law).
    Instruments: the pure-law pins + the paint pin (the rim differs
    between two phases, the motion on the band alone, the live color
    under the crest, the old grey gone) + the three old grey-rim pins

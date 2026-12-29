@@ -438,7 +438,7 @@ fn the_rim_is_ambient_under_any_color() {
     let (r, g) = ((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF);
     assert_ne!(
         pixel,
-        premultiplied(WINDOW_BORDER_GREY, 1.0),
+        premultiplied(testkit::RETIRED_GREY, 1.0),
         "the old grey is gone from the rim"
     );
     assert!(

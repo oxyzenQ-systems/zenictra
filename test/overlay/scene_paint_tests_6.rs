@@ -378,7 +378,7 @@ fn the_header_band_carries_exactly_the_ceiling_line() {
     let pixels0 = render(0);
     let pixels_max = render(max);
     let scrim = premultiplied(BLACK, 1.0);
-    let grey = premultiplied(WINDOW_BORDER_GREY, 1.0);
+    let grey = premultiplied(super::window_backdrop::ambient_ink(s.gradient_start), 1.0);
     // The header band: the title row's bottom edge to the viewport's
     // top — the ceiling line and nothing else.
     let band = (panel.0, title_y + title_h, panel.0 + panel.2, viewport_top);
@@ -441,4 +441,118 @@ fn the_header_band_carries_exactly_the_ceiling_line() {
     // between the title and the stage is the bar plus scrim, nothing
     // else — the margin's own three rows stand between the bar's
     // bottom and the stage, the footer's mirror, proven above.
+}
+
+#[cfg(not(miri))]
+#[test]
+fn the_frame_furniture_wears_the_ambient_ink_whatever_the_theme() {
+    // night-cafe-7, the owner's word ("the gap lines must separate
+    // the buttons and the sections in a dynamic ambient color, never
+    // the hardcoded grey - following the theme like the border"):
+    // every piece of the frame's furniture — the content rule bars,
+    // the two boundary bars, the scroll thumb and the resize handle
+    // — paints the live color's dark twin (the rim's own resting
+    // ink), byte-exact, under a purple, a steel and a white; the
+    // retired permanent grey appears nowhere in the window under a
+    // non-grey color, and a white color is a grey breath (0x4C),
+    // never the retired 0x80.
+    let (w, h) = (1280, 720);
+    let view = window_view();
+    let (panel, _grip, _cells, labels) = window_surface_centered(&view, w, h);
+    let (bx, by, bw, bh) = panel;
+    let (viewport_top, viewport_bottom) = window_viewport(panel);
+    let [_ceiling, floor] = window_rule_bars(panel);
+    // A content rule (a row-slot separator): its bar rides the row's
+    // vertical center.
+    let rule = labels
+        .iter()
+        .filter(|l| l.rule && l.rect.3 == SHEET_ROW_H)
+        .find(|l| l.rect.1 >= viewport_top)
+        .expect("a content rule rides the viewport");
+    let retired = premultiplied(testkit::RETIRED_GREY, 1.0);
+    let steel = Rgb::parse("#8fa9c9").expect("the steel start parses");
+    for (name, color) in [
+        (
+            "the brand purple",
+            Rgb::parse("#a855f7").expect("purple parses"),
+        ),
+        ("the steel", steel),
+        (
+            "a white",
+            Rgb {
+                r: 0xFF,
+                g: 0xFF,
+                b: 0xFF,
+            },
+        ),
+    ] {
+        let mut s = style();
+        s.gradient_start = color;
+        s.gradient_end = Rgb {
+            r: 0x18,
+            g: 0x20,
+            b: 0x2c,
+        };
+        let ink = premultiplied(super::window_backdrop::ambient_ink(color), 1.0);
+        let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+        let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+        chrome.window_origin = (bx, by);
+        render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+        let at = |x: i32, y: i32| pixels[(y * w + x) as usize];
+        // The content rule's bar, the two boundary bars, the thumb
+        // (the shipped estate scrolls) and the handle.
+        assert_eq!(
+            at(
+                rule.rect.0 + 20,
+                rule.rect.1 + (SHEET_ROW_H - RULE_BAR_H) / 2 + 2
+            ),
+            ink,
+            "{name}: the content rule paints the ambient ink"
+        );
+        assert_eq!(
+            at(bx + SHEET_PAD + 20, viewport_top - SHEET_RULE_MARGIN - 3),
+            ink,
+            "{name}: the ceiling bar paints the ambient ink"
+        );
+        assert_eq!(
+            at(floor.0 + 20, floor.1 + 2),
+            ink,
+            "{name}: the floor bar paints the ambient ink"
+        );
+        let (thumb_x0, thumb_x1) = (bx + bw - SHEET_PAD + 2, bx + bw - SHEET_PAD + 6);
+        let thumb =
+            (viewport_top..viewport_bottom).any(|y| (thumb_x0..thumb_x1).any(|x| at(x, y) == ink));
+        assert!(thumb, "{name}: the scroll thumb paints the ambient ink");
+        assert_eq!(
+            at(bx + (bw - 120) / 2 + 10, by + bh - SHEET_PAD + 5),
+            ink,
+            "{name}: the resize handle paints the ambient ink"
+        );
+        if color.r != 0xFF {
+            // A non-grey color never paints the retired grey anywhere
+            // in the panel (the rim, the furniture, the cells and the
+            // labels over it).
+            let grey_count = ((by - 2)..(by + bh + 2))
+                .flat_map(|y| ((bx - 2)..(bx + bw + 2)).map(move |x| (x, y)))
+                .filter(|&(x, y)| at(x, y) == retired)
+                .count();
+            assert_eq!(
+                grey_count, 0,
+                "{name}: the retired grey appears nowhere in the window"
+            );
+        }
+        if color.r == 0xFF {
+            assert_eq!(
+                ambient_ink_bytes(color),
+                (0x4C, 0x4C, 0x4C),
+                "a white color is a grey breath, never the retired 0x80"
+            );
+        }
+        let _ = floor;
+    }
+}
+
+fn ambient_ink_bytes(color: Rgb) -> (u8, u8, u8) {
+    let ink = super::window_backdrop::ambient_ink(color);
+    (ink.r, ink.g, ink.b)
 }

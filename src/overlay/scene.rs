@@ -212,17 +212,6 @@ const WHITE: Rgb = Rgb {
     b: 0xFF,
 };
 
-/// The window's engraved border: grey, PERMANENT by design
-/// (night-cybergym-3, the owner's law: "the border is always
-/// permanent, grey — if the user changes the theme or a custom
-/// color it has no effect, deliberate by design"). A constant, not
-/// a style field: no theme and no custom color can ever reach it.
-const WINDOW_BORDER_GREY: Rgb = Rgb {
-    r: 0x80,
-    g: 0x80,
-    b: 0x80,
-};
-
 /// The refusal blink's yellow (night-cybergym-7's color, the ONE
 /// verdict color since night-cybercryo-21 — the owner's law:
 /// "indicator kalo salah input itu blink yellow"; the red that

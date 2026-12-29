@@ -59,6 +59,15 @@ pub(super) fn paint_window(
     let rim_ink = ambient_ink(style.gradient_start);
     rim_style.gradient_start = rim_ink;
     rim_style.gradient_end = rim_ink;
+    // night-cafe-7, the owner's word ("the gap lines must separate
+    // the buttons and the sections in a DYNAMIC AMBIENT color, never
+    // the hardcoded grey - following the theme like the border"):
+    // the frame's FURNITURE — every rule bar, the two boundary bars,
+    // the scroll thumb and the resize handle — wears the SAME ink the
+    // rim rests in: the live color's dark twin (night-cafe-1's law,
+    // now the whole family's). The retired permanent grey of
+    // night-cybergym-3 is gone from the window whole.
+    let furniture = ambient_ink(style.gradient_start);
     paint_word_box(
         pixels,
         width,
@@ -193,17 +202,18 @@ pub(super) fn paint_window(
             // the height-resize handle's own craft laid
             // horizontal — a smooth 4 px bar, radius 2, spanning
             // the content's width, riding its row's vertical
-            // center. The furniture law: the border's own grey,
-            // the scene's own opacity, never the label dim, never
+            // center. The furniture law: the ambient ink, the
+            // scene's own opacity, never the label dim, never a
             // a letter. The scrollable rules clip to the viewport
             // (the label loop's own clip law); the banner's rule —
             // the viewport's CEILING bar since night-cafe-6, its rect
-            // the bar itself — rides the header unclipped.
+            // the bar itself — rides the header unclipped. The ink is
+            // the furniture's ambient twin since night-cafe-7.
             let (rx, ry, rw, rh) = label.rect;
             let bar_h = RULE_BAR_H;
             let rule_style = SceneStyle {
-                gradient_start: WINDOW_BORDER_GREY,
-                gradient_end: WINDOW_BORDER_GREY,
+                gradient_start: furniture,
+                gradient_end: furniture,
                 ..*style
             };
             paint_word_box_clipped(
@@ -419,13 +429,13 @@ pub(super) fn paint_window(
     // [`window_rule_bars`]'s floor half — the same law the header's
     // ceiling bar reads from the surface, so the sub-box is framed
     // identically at both ends. The frame furniture law: the
-    // border's own grey, solid, painted after the content (it
+    // ambient ink, solid, painted after the content (it
     // never moves with the scroll) and outside the viewport's clip.
     {
         let [_ceiling, floor] = window_rule_bars(panel);
         let mut floor_style = *style;
-        floor_style.gradient_start = WINDOW_BORDER_GREY;
-        floor_style.gradient_end = WINDOW_BORDER_GREY;
+        floor_style.gradient_start = furniture;
+        floor_style.gradient_end = furniture;
         paint_word_box(
             pixels,
             width,
@@ -466,8 +476,8 @@ pub(super) fn paint_window(
             let (bx, _by, bw, _bh) = panel;
             let sx = bx + bw - SHEET_PAD + 2;
             let mut bar_style = *style;
-            bar_style.gradient_start = WINDOW_BORDER_GREY;
-            bar_style.gradient_end = WINDOW_BORDER_GREY;
+            bar_style.gradient_start = furniture;
+            bar_style.gradient_end = furniture;
             // The smooth thumb: one bar, 4 px wide, the thumb's
             // whole length, radius 2 — the resize handle's own
             // rounded craft, upright.
@@ -485,11 +495,12 @@ pub(super) fn paint_window(
         }
     }
     // The height-resize handle (night-cybergym-5, the owner's
-    // height-only-resize ask): a short grey bar centered in the
+    // height-only-resize ask): a short bar centered in the
     // panel's bottom pad — the affordance the eye reads, the hit
     // zone the whole bottom strip carries. The width never resizes
-    // (the fixed-frame law); the bar paints the border's own grey,
-    // solid, the furniture law the grip rides.
+    // (the fixed-frame law); the bar paints the ambient ink (the
+    // furniture's own since night-cafe-7), solid, the furniture law
+    // the grip rides.
     {
         let (bx, by, bw, bh) = panel;
         let bar_w = 120;
@@ -497,8 +508,8 @@ pub(super) fn paint_window(
         let bar_x = bx + (bw - bar_w) / 2;
         let bar_y = by + bh - SHEET_PAD + 3;
         let mut bar_style = *style;
-        bar_style.gradient_start = WINDOW_BORDER_GREY;
-        bar_style.gradient_end = WINDOW_BORDER_GREY;
+        bar_style.gradient_start = furniture;
+        bar_style.gradient_end = furniture;
         paint_word_box(
             pixels,
             width,

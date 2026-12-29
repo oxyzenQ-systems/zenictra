@@ -211,7 +211,7 @@ fn the_window_rim_lives_and_turns_with_the_ambient_clock() {
         "far from the crest the rim rests in the ink"
     );
     assert!(
-        !rim_pixels.contains(&premultiplied(WINDOW_BORDER_GREY, 1.0)),
+        !rim_pixels.contains(&premultiplied(testkit::RETIRED_GREY, 1.0)),
         "the old hardcoded grey is gone from the rim"
     );
     // And at the corner phase the crest still lights the band near

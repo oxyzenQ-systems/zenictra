@@ -358,7 +358,7 @@ fn the_window_paints_its_panel_labels_and_cells() {
     let rim = pixels[((py + 38) * w + px - 1) as usize];
     assert_ne!(
         rim,
-        premultiplied(super::WINDOW_BORDER_GREY, 1.0),
+        premultiplied(testkit::RETIRED_GREY, 1.0),
         "the old grey is gone"
     );
     assert_eq!(

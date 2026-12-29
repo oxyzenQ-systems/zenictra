@@ -220,7 +220,9 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
     // either scroll (the line is frame chrome, it never moves with
     // the content; the retired law called the whole band empty).
     let scrim = premultiplied(BLACK, 1.0);
-    let grey = premultiplied(super::WINDOW_BORDER_GREY, 1.0);
+    // night-cafe-7: the floor bar paints the furniture's ambient ink
+    // (the live color's dark twin), never the retired grey.
+    let grey = premultiplied(super::window_backdrop::ambient_ink(s.gradient_start), 1.0);
     let bar_x0 = px + SHEET_PAD;
     let bar_x1 = px + panel.2 - SHEET_PAD;
     let band_is_floor_plus_scrim = |pixels: &[u32]| {
@@ -407,7 +409,8 @@ fn the_scroll_indicator_rides_the_right_border() {
     assert!(max > 0, "the shipped estate scrolls (max {max})");
     // The thumb's column: inside the right pad, clear of the rim.
     let col = (px + panel.2 - 8, px + panel.2 - 4);
-    let grey = premultiplied(super::WINDOW_BORDER_GREY, 1.0);
+    // night-cafe-7: the thumb paints the furniture's ambient ink.
+    let grey = premultiplied(super::window_backdrop::ambient_ink(s.gradient_start), 1.0);
     let thumb_rows = |pixels: &[u32]| {
         (viewport_top..viewport_bottom)
             .filter(|&py| (col.0..col.1).any(|x| pixels[(py * w + x) as usize] == grey))
