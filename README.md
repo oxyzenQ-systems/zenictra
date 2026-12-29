@@ -752,7 +752,12 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
 
   - **The header**, never scrolled: a plain drag grip (press and
     walk to move the window; the place persists as `window_x` /
-    `window_y` under `[global]`), the title `zenictra set-master
+    `window_y` under `[global]`; **adaptive-oQs-v7** — night-cafe-9,
+    the owner's method: a hold past 200 ms self-freezes the window's
+    heavy effects for the drag's whole life, the move rides the
+    paced paints alone, and the unfreeze waits 200 ms past the
+    release — a hold inside the confirm window is a click that
+    never froze anything), the title `zenictra set-master
     control` (night-cafe-3's rename — the panel names what it is;
     the old tagline stays the CLI banner's own word) riding the
     panel's midline (night-cafe-4: the frame's own chrome centers

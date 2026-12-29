@@ -203,6 +203,11 @@ impl SceneState {
             window_height: None,
             window_from_config: config.window,
             window_carry: None,
+            // adaptive-oQs-v7 (night-cafe-9): the freeze lane's
+            // clocks start cold — nothing held, nothing frozen.
+            window_press_at: None,
+            window_frozen: false,
+            window_release_at: None,
             window_drop: None,
             window_press: None,
             // The surface ships with the setup's own EMPTY region

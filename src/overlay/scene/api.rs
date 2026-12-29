@@ -509,13 +509,23 @@ impl Scene {
         } else {
             false
         };
+        // adaptive-oQs-v7's own tick (night-cafe-9, the owner's
+        // method): the confirm and the release lag ride the scene's
+        // clock — one state-machine step per pass, the verdict the
+        // rim's arm reads below. The drag's paints and the park are
+        // untouched: the freeze takes the effects, not the move.
+        self.state.window_freeze_tick();
         // The window border's crests (night-cafe-1): the phase steps on
         // the slow tick and the frame repaints; the compositor's diff
         // finds the rim's moved cells alone to upload. The repaint is
         // the AMBIENT one (night-cafe-8): a beat every slot is busy is
         // a beat skipped, never a frame torn into a buffer the
-        // compositor still reads.
-        let rim_painted = if self.state.menu == MenuState::Window {
+        // compositor still reads. adaptive-oQs-v7 (night-cafe-9): the
+        // frozen drag stands the whole lane down — the clock stops
+        // (the crest holds its place) and the beats stop (the move's
+        // paced paints carry the drag alone, the 31-a-second overlap
+        // gone for the frozen window's whole life).
+        let rim_painted = if self.state.menu == MenuState::Window && !self.state.window_frozen {
             self.state.rim_us = self.state.rim_us.saturating_add(dt_us);
             // The tick gate: one repaint per RIM_TICK_MS of measured
             // time — the crests' own designed cadence, never the

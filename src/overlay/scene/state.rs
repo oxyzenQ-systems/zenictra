@@ -339,6 +339,20 @@ pub(super) struct SceneState {
     /// The set-master window's live drag — see [`WindowCarry`]. The
     /// carry exists only while the button is held.
     pub(super) window_carry: Option<WindowCarry>,
+    /// adaptive-oQs-v7's confirm clock (night-cafe-9, the owner's
+    /// method): the grip press's own instant. The freeze engages
+    /// past its confirm window; the settle clears it — a release
+    /// inside the window never froze anything.
+    pub(super) window_press_at: Option<std::time::Instant>,
+    /// adaptive-oQs-v7's verdict (night-cafe-9): true while the
+    /// window's heavy effects stand still — the rim's clock and its
+    /// ambient beats frozen, the drag's own paced paints carrying
+    /// the move alone. Cleared by the release lag's tick.
+    pub(super) window_frozen: bool,
+    /// adaptive-oQs-v7's release clock (night-cafe-9): the frozen
+    /// drag's release instant — the unfreeze lag's only input,
+    /// recorded by the settle when a frozen drag ends.
+    pub(super) window_release_at: Option<std::time::Instant>,
     /// The window drag's paint coalescing (night-cybergym-4, the
     /// "kesetrum" glitch fix): true when a motion moved the window
     /// and the frame has not painted it yet — the Frame event (the

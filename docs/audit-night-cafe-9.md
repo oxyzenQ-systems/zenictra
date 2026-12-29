@@ -88,3 +88,43 @@ The instrument's named-colour section carries the revision with the
 history (darkviolet the start; the gold's derivation line still
 printed, labeled retired). README's pill list, RULES's theme row,
 CREDIBILITY row 69 (rewritten) and row 71 (added) carry it.
+
+## 2. adaptive-oQs-v7 — the drag confirms itself before it spends
+
+The owner's report: the set-master's move still reads heavy, fast
+or slow. The overlap was measurable, not mysterious: the rim's
+ambient lane (31 full scene renders a second, night-cafe-8's own
+tick) ran BESIDE the drag's paced move paints (one per frame
+interval) — during every drag the render budget paid for both.
+
+The method (the owner's own name, the owner's own numbers): a grip
+hold crosses **200 ms** and the window SELF-FREEZES — the rim's
+clock stops (the crest holds its place), the ambient beats stop,
+every heavy effect stands still — and the move rides the paced
+paints alone. The release is not an instant life: the freeze holds
+**200 ms** past it, then the window lives again. A hold inside the
+confirm window is a click, never a move intent: nothing froze at
+all. The state machine is PURE — `freeze_step(frozen, press_at,
+release_at)` at one instant, pinned by five freeze pins (the
+confirm's edge, the lag's hold and clear, the quick hold's
+no-freeze, the owner's two numbers pinned as constants, the stale
+confirm's irrelevance while frozen). The wiring is thin and named:
+the grip press arms the confirm clock, the settle closes it (and
+records the release clock only when frozen), the scene's clock lane
+steps the machine every pass, and the rim's arm gates on the
+verdict.
+
+The A/B, measured (release build, this seat, the real sheet
+rendered headless, one simulated 10-second drag at the real
+cadences — 61 move paints + 31 rim beats a second unfrozen, the 61
+alone frozen): the unfrozen drag spent **1,590.8 ms** of render,
+the frozen drag **1,058.1 ms** — **the freeze hands back 532.7 ms
+per 10 seconds of dragging, 33% of the drag's whole render
+budget**, the rim lane's own share. The scope, stated: the freeze
+takes the window's heavy effects, never the move — the paced move
+paints, the park and the save ride untouched (the window must
+track the cursor; the kesetrum fix's law stands); the overlay's
+bubble motion is the overlay's lane, not the window's, and rides
+as it always did. The maintenance point is the owner's own: the
+overlap this retires is the shape the blink-move bugs and the
+glitches fed on.

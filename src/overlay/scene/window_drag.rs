@@ -1,10 +1,81 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //! The set-master's drag laws — the live view and origin, the grip follow, the scroll and resize carries, the parks.
+//!
+//! adaptive-oQs-v7 (night-cafe-9, the owner's own name for the
+//! method): the drag confirms itself before it spends anything. A
+//! grip hold crosses [`DRAG_FREEZE_CONFIRM_MS`] and the window
+//! SELF-FREEZES — the rim's clock stops, its ambient beats stop,
+//! every heavy effect stands still — and the move rides the paced
+//! paints alone. The release is not an instant life: the freeze
+//! holds [`DRAG_UNFREEZE_LAG_MS`] past it (the owner's word: "it
+//! is not an instant unfreeze — it waits 200 ms"), then the window
+//! lives again. A hold inside the confirm window is a click, never
+//! a move intent: nothing froze at all. The point is the move's
+//! own overhead — the rim's 31 ambient scene renders a second ran
+//! BESIDE the drag's paced paints (the overlap the owner read as
+//! heavy, fast or slow) — and the maintenance cost of the
+//! blink-move shapes that overlap fed.
 
 use super::*;
 
+/// adaptive-oQs-v7's confirm window, milliseconds (night-cafe-9,
+/// the owner's number): a grip hold shorter than this is a click,
+/// never a move intent — the freeze never engages.
+pub(super) const DRAG_FREEZE_CONFIRM_MS: u64 = 200;
+
+/// adaptive-oQs-v7's release lag, milliseconds (night-cafe-9, the
+/// owner's number): a frozen window stays frozen this long past
+/// the release, then lives again.
+pub(super) const DRAG_UNFREEZE_LAG_MS: u64 = 200;
+
+/// adaptive-oQs-v7's own state machine (night-cafe-9), PURE: the
+/// (freeze verdict, the release clock) at one instant, from the
+/// verdict, the confirm clock and the release clock. The confirm
+/// engages past [`DRAG_FREEZE_CONFIRM_MS`] of hold; the release
+/// lag holds the freeze [`DRAG_UNFREEZE_LAG_MS`] past the release
+/// and then clears both clocks' effects; a hold whose clock was
+/// cleared by the settle (a release inside the confirm window)
+/// reads as no confirm — the freeze never engages. Pinned by the
+/// freeze pins.
+pub(super) fn freeze_step(
+    frozen: bool,
+    press_at: Option<std::time::Instant>,
+    release_at: Option<std::time::Instant>,
+) -> (bool, Option<std::time::Instant>) {
+    if frozen {
+        // The release lag: the freeze holds until the lag elapses,
+        // then the window lives again (the release clock clears
+        // with the verdict — a spent lag is a spent clock).
+        if release_at.is_some_and(|at| at.elapsed().as_millis() as u64 >= DRAG_UNFREEZE_LAG_MS) {
+            return (false, None);
+        }
+        return (true, release_at);
+    }
+    // The confirm: a hold past the window IS the move intent — the
+    // freeze engages (the release clock stays None; the settle
+    // records it when the frozen drag ends).
+    let engaged =
+        press_at.is_some_and(|at| at.elapsed().as_millis() as u64 >= DRAG_FREEZE_CONFIRM_MS);
+    (engaged, release_at)
+}
+
 impl SceneState {
+    /// adaptive-oQs-v7's tick (night-cafe-9): one state-machine
+    /// step per frame, called from the scene's clock lane before
+    /// the rim's arm reads the verdict. The drag's own paints and
+    /// the park ride untouched — the freeze takes the effects, not
+    /// the move.
+    pub(super) fn window_freeze_tick(&mut self) {
+        let (frozen, release_at) = freeze_step(
+            self.window_frozen,
+            self.window_press_at,
+            self.window_release_at,
+        );
+        self.window_frozen = frozen;
+        self.window_release_at = release_at;
+    }
+
     pub(super) fn window_view(&self) -> WindowView {
         WindowView {
             style: self.settings.style,
@@ -246,10 +317,17 @@ impl SceneState {
     /// The window carry's settle: the release parks the window
     /// exactly where it stands and queues the config write (the
     /// same one-save lane a console park rides). The window STAYS
-    /// OPEN — the grip is a handle, not a resolver.
+    /// OPEN — the grip is a handle, not a resolver. adaptive-oQs-v7
+    /// (night-cafe-9): the confirm clock closes here; a FROZEN drag
+    /// keeps its freeze the release lag long (the tick clears it),
+    /// a hold inside the confirm window never froze at all.
     pub(super) fn settle_window(&mut self) {
         self.window_carry = None;
         self.window_press = None;
+        self.window_press_at = None;
+        if self.window_frozen {
+            self.window_release_at = Some(std::time::Instant::now());
+        }
         self.window_pending = false;
         self.window_last_paint = None;
         if let Some(pos) = self.window_pos {

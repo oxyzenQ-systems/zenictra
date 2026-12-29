@@ -216,13 +216,18 @@ impl SceneState {
                 if in_rect(px, py, grip) {
                     // The header grip: the drag starts (the
                     // grab offset and the panel's own size —
-                    // the clamp's other half).
+                    // the clamp's other half). adaptive-oQs-v7
+                    // (night-cafe-9): the confirm window's clock
+                    // starts at the press — 200 ms of hold is the
+                    // move intent, the freeze's own gate; a
+                    // shorter hold is a click and never freezes.
                     self.window_carry = Some(WindowCarry {
                         offset_x: px - panel.0,
                         offset_y: py - panel.1,
                         panel_w: panel.2,
                         panel_h: panel.3,
                     });
+                    self.window_press_at = Some(std::time::Instant::now());
                     self.chrome_changed();
                     return;
                 }

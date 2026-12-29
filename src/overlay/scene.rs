@@ -390,6 +390,12 @@ mod tests_9;
 #[path = "../../test/overlay/scene_tests_10.rs"]
 mod tests_10;
 
+// adaptive-oQs-v7's freeze pins (night-cafe-9, the owner's method):
+// the confirm, the release lag, the quick hold's no-freeze.
+#[cfg(test)]
+#[path = "../../test/overlay/scene_freeze_tests.rs"]
+mod freeze_tests;
+
 // The paint lane's pins ride five parts (night-cybercryo-9, the
 // 600-LOC split): one estate, five seats, every test byte-identical,
 // the shared ink counter living in the testkit above.
