@@ -53,16 +53,20 @@ pin per kernel line. The pins, each with its provenance:
 
 | Line | write | deliver | Provenance |
 | --- | --- | --- | --- |
-| 7.0 | 25±12 | 22±30 | the green runs of 2026-12-21 (rounds 10-17). THE PIN TABLE'S HONEST SHAPE: the CI fleet's hourly load swings the absolute propagation medians 19..217 us across one day's green runs (the press row bit three times — each bite a fleet swing, not a regression), so only the quantities that NEVER swung on any leg any round are pinned (write 19..31 us, deliver -4..48 us, and the closure row keeps its own inline 250 us agreement band), and press/release/wake/decision publish their readings every push, unpinned until a calmer envelope. The wake is bimodal by the loop's own shape (a blocked poll ~150-190 us, an already-readable ring ~3 us). The deliver slice crosses zero by design: the kernel stamps the frame's admission INSIDE the write, before the write returns. AMENDED 2026-12-22 (night-frontier-Z11): the never-swung claim met its first exception — write itself, on the 6.8 seat, a whole-window load day; the record and the reading live in the 6.8 row. |
-| 6.8 | 23±10 | 14±25 | the green e2e runs of 2026-12-21 (the noble GA guest): write 19..28, closure 1. THE FIRST OBSERVED SWING OF A PINNED QUANTITY (2026-12-22, the e2e round on this leg, night-frontier-Z11's record): write median 51 us (max 98) against the band 13..33 — red named the push it moved — with the whole window elevated together (press 91, release 116, wake 65, decision 562): the seat-load signature, not a code move. The failed job's re-run on the same commit judged green (the next run's verdict was the arbiter that day — a human click, now a law: the seat-load witness and the arbiter below, night-frontier-Z16). The band stays 13..33 — a pin is never widened by a red; the row remains the gross-regression sentinel, and the diagnostic it keeps: a write red with the propagation medians calm is the regression shape, a write red with the whole window elevated is a seat-load day. THE DAY THE CLICK RAN OUT (2026-12-29, the night-cafe-7 pushes, before the witness landed): the 6.8 e2e seat read write 44, 38 and 64 us on three attempts of one head, every other probe and seat green each time, and the Supermassive host lane read 176 us once against its 25 pin — the arbiter was the re-run click, four times. |
-| 6.6 | 28±12 | 20±30 | the green e2e runs of 2026-12-21 (the mainline guest): write 25..38, closure 1 |
-| 6.12-rt | 26±12 | -2±30 | the RT leg's first run, 2026-12-22 (night-frontier-Z10 row B, the readings line): write 26 us, deliver -2 us, closure 1 us; press 35, release 46, wake 142, decision 418 us published unpinned (the fleet-swing discipline; the RT wake shape stays the observation it is). Bands mirror the 7.0 entry's. |
-| 7.4 | 23±12 | 0±30 | RE-BAKED (night-cybergym-1, 2026-12-22): the line's calm-day write cost settled from the first run's 36 us to the plain lines' own floor — 23 us on the push and 23 again on the arbiter re-run (a repeated reading, the seat's shape; 26 in between, the fleet's swing). The pin follows the repeated measured reading; the day-one 36 stays the named history, and a loaded day above the band rides the arbiter. Deliver unchanged from the first run's 0 us. |
+| 7.0 | 44±35 | 22±30 | RE-CALIBRATED (night-cybermaster-2, 2026-12-30): the write pin and band are the population calibration's — the section below carries the population, the decision and what it costs; the day-one provenance follows. The green runs of 2026-12-21 (rounds 10-17). THE PIN TABLE'S HONEST SHAPE: the CI fleet's hourly load swings the absolute propagation medians 19..217 us across one day's green runs (the press row bit three times — each bite a fleet swing, not a regression), so only the quantities that NEVER swung on any leg any round are pinned (write 19..31 us, deliver -4..48 us, and the closure row keeps its own inline 250 us agreement band), and press/release/wake/decision publish their readings every push, unpinned until a calmer envelope. The wake is bimodal by the loop's own shape (a blocked poll ~150-190 us, an already-readable ring ~3 us). The deliver slice crosses zero by design: the kernel stamps the frame's admission INSIDE the write, before the write returns. AMENDED 2026-12-22 (night-frontier-Z11): the never-swung claim met its first exception — write itself, on the 6.8 seat, a whole-window load day; the record and the reading live in the 6.8 row. |
+| 6.8 | 44±35 | 14±25 | RE-CALIBRATED (night-cybermaster-2, 2026-12-30): the write pin and band are the population calibration's — the section below; the day-one provenance follows. The green e2e runs of 2026-12-21 (the noble GA guest): write 19..28, closure 1. THE FIRST OBSERVED SWING OF A PINNED QUANTITY (2026-12-22, the e2e round on this leg, night-frontier-Z11's record): write median 51 us (max 98) against the band 13..33 — red named the push it moved — with the whole window elevated together (press 91, release 116, wake 65, decision 562): the seat-load signature, not a code move. The failed job's re-run on the same commit judged green (the next run's verdict was the arbiter that day — a human click, now a law: the seat-load witness and the arbiter below, night-frontier-Z16). The band stays 13..33 — a pin is never widened by a red; the row remains the gross-regression sentinel, and the diagnostic it keeps: a write red with the propagation medians calm is the regression shape, a write red with the whole window elevated is a seat-load day. THE DAY THE CLICK RAN OUT (2026-12-29, the night-cafe-7 pushes, before the witness landed): the 6.8 e2e seat read write 44, 38 and 64 us on three attempts of one head, every other probe and seat green each time, and the Supermassive host lane read 176 us once against its 25 pin — the arbiter was the re-run click, four times. |
+| 6.6 | 44±35 | 20±30 | RE-CALIBRATED (night-cybermaster-2, 2026-12-30): the write pin and band are the population calibration's — the section below; the day-one provenance follows. The green e2e runs of 2026-12-21 (the mainline guest): write 25..38, closure 1 |
+| 6.12-rt | 44±35 | -2±30 | RE-CALIBRATED (night-cybermaster-2, 2026-12-30): the write pin and band are the population calibration's — the section below; the day-one provenance follows. The RT leg's first run, 2026-12-22 (night-frontier-Z10 row B, the readings line): write 26 us, deliver -2 us, closure 1 us; press 35, release 46, wake 142, decision 418 us published unpinned (the fleet-swing discipline; the RT wake shape stays the observation it is). Bands mirror the 7.0 entry's. |
+| 7.4 | 44±35 | 0±30 | RE-CALIBRATED (night-cybermaster-2, 2026-12-30): the write pin and band are the population calibration's — the section below; the re-bake's provenance follows. RE-BAKED (night-cybergym-1, 2026-12-22): the line's calm-day write cost settled from the first run's 36 us to the plain lines' own floor — 23 us on the push and 23 again on the arbiter re-run (a repeated reading, the seat's shape; 26 in between, the fleet's swing). The pin follows the repeated measured reading; the day-one 36 stays the named history, and a loaded day above the band rides the arbiter. Deliver unchanged from the first run's 0 us. |
 
 A kernel line absent from a non-empty table is a red row of its
 own (the forcing row, the Z5 law) — a new LTS cannot land
 silently. A pin is always a measured reading from a green run,
-never a widened band.
+never a widened band — and a calibration rides the LOGGED
+population with its provenance (the retune lane the arbiter's own
+section names), never a red: the write row's band is the
+population calibration's since night-cybermaster-2 (the section
+below).
 
 ## The seat-load witness and the arbiter (night-frontier-Z16, move 1)
 
@@ -294,6 +298,7 @@ regression shape, never re-sampled"):
 | `fe3d9c4` (18:56) | the whole fleet | — | — | — | ALL THIRTEEN LANES GREEN on the rebrand's own bytes - the night-cybermaster-1 final push (the correction, the oQs-ZADC rebrand, the oQs-BW1 bot, and the night's record: four commits) read FIFTY check-runs, every one SUCCESS, zero cancelled - the conclusion distribution read itself, never assumed - the compile-and-test proof a sandbox without a Rust toolchain could not run, carried whole by the fleet, and the first all-green window since the previous day's 14:16 UTC row |
 | `8b57a7c` (19:10) | 7.4, 6.6 | 61, 50 | 23 (11..35), 28 (16..40) | — | the all-green window's own recording, read twenty minutes later on IDENTICAL product bytes (docs-only above fe3d9c4): the wave back two seats wide (7.4's write 61 against 23 max 148; 6.6's write 50 against 28 max 131), every witness source calm (steal 0.00 %, wait share 0.00/0.01, PSI 0.40/0.47 %) - the class the ledger has read all evening, on bytes the all-green window itself proved: the environment's wave, not a change's; no band moved, no re-sample, and this row closes the night's watch |
 | `151e384` (20:17) | 6.8, 6.6, 7.4 | 42, 63, 47 | 23 (13..33), 28 (16..40), 23 (11..35) | — | the version-to fix's final window, read to every seat's last annotation row: the gates GREEN (the codespell fix proven by the fleet a third time this night), the chaos root lane green, the whole product battery green - and the wave three seats wide (the night's widest, all write-row, every witness calm: steal 0.00 %, wait share 0.01/0.02), the product bytes the all-green window's own, a tooling-and-docs-only diff - the environment's wave on a calm evening's own shape; no band moved, no re-sample |
+| `92da057` (20:20) | the archive's head, 6.12-rt, 7.4 | 59, 56 to 39, 47 | 25 (13..37), 26 (14..38), 23 (11..35) | — | the final recording's own docs-only window, the last the day-one bands judged: the archive's head red at 59 against 25 (calm witness); the 6.12-rt seat red through its whole trail (56 under an elevated witness - PSI some avg10 1.21 %, the load named - then the calm re-sample at 39 still OUT of the old band); 7.4 red at 47; 6.8 and 6.6 green AT the bands' edges (33 against 13..33, 39 against 16..40); every other lane of the fleet green - the population the calibration below weighs, closed by its own last row |
 
 Seven heads, seven seats in turn (7.0, 7.4, 6.8 twice, 6.12-rt, then the
 bare-metal host lane, 6.6 and the archive's head together on the
@@ -318,8 +323,102 @@ red a single seat's single row each time.
 The same shape as the morning's, four reds on: the write alone, at
 twice its pin, the untraced press at its usual median, the sources
 inside their thresholds; the other seats green on the same heads
-(the 6.6, 6.12-rt and 7.4 seats on `a3cc620` among them). The bands
-stay; this table is the provenance the two findings above ride.
+(the 6.6, 6.12-rt and 7.4 seats on `a3cc620` among them). This
+table is the provenance the population calibration below rode, and
+the two findings above still ride it.
+
+## The population calibration (night-cybermaster-2)
+
+The owner's word, the day after: a band too tight keeps the CI red
+on every push, and a red lane on a release push is a failed release
+- fix the band rules so the range is not over-tightened, dynamic
+but still strict, inside the laws that stand. The laws that stand:
+a band never widens at arbitration (the arbiter above, untouched),
+a pin is never widened by a red, and a calibration rides LOGGED
+readings with their provenance. The provenance is this ledger's
+own tables.
+
+**The population.** Sixty calm-witness `frame write cost` medians,
+every one on bytes the all-green windows (`8100920`, `fe3d9c4`)
+proved: the first witness head's six seats, the loaded morning's
+eight rows, the evening table's rows, the individually logged prose
+readings (the 6.8 first swing and its three attempts, the 7.4
+re-bake's readings, the guest-seat swing of 2026-12-24) and the
+`92da057` window. They read 18..66 us, median 43.5, sigma 11.4:
+
+| line | readings | min | median | max | the day-one band | outside it |
+|---|---|---|---|---|---|---|
+| 7.0 | 14 | 18 | 43 | 59 | 13..37 | 11 of 14 |
+| 6.8 | 16 | 22 | 43 | 64 | 13..33 | 15 of 16 |
+| 6.6 | 6 | 42 | 51 | 63 | 16..40 | 6 of 6 |
+| 6.12-rt | 8 | 23 | 48 | 66 | 14..38 | 7 of 8 |
+| 7.4 | 16 | 23 | 40 | 61 | 11..35 | 12 of 16 |
+
+Fifty-one of the sixty readings (85 percent) sat OUTSIDE the band of
+the line they were read on. The day-one pins (23..28 us) were the
+calmest day's floor, baked as a fine drift signal under a claim -
+write never swings - that a day of readings falsified: the
+tracer-mediated duration carries the host's scheduling first, the
+blind-spot finding above, on every seat in turn. With five E2E
+battery seats a push (seven, with the two host lanes), a band that
+refuses six readings in six cannot be green; the lane was red on
+one to three seats of every push from 07:12 to 20:20 on 2026-12-29,
+on byte-identical product code, and the two "green" seats of the
+last window sat ON the bands' edges (33 against 13..33, 39 against
+16..40).
+
+**The calibration.** Pin 44 us (the population's median, rounded -
+itself a logged reading), band 35 us (three sigma, rounded up):
+9..79 on every pinned line, pooled. The per-line medians (40..51
+over 6..16 readings each) differ by less than the population's own
+sampling spread, so one pin serves every line - the shape the
+day-one table already had (23..28).
+
+What it KEEPS: the row stays the GROSS-regression sentinel - a
+tracer-mediated write at or past 80 us (near twice the fleet's
+median) is red the push it lands; a reading under 9 us is an
+instrument no longer seeing the write, red the same way.
+
+What it COSTS, stated: a drift inside the envelope - tens of
+microseconds of kernel work on the write path - is not this row's
+to catch. The fine signal waits on an instrument that reads the
+tracer's cost of a cheap syscall in the same window (the second
+finding above) - and none rides the trace today: the ring is an
+mmap'd ring buffer polled by fd, so no per-iteration syscall exists
+to baseline the tracer against.
+
+**Evaluated and refused: the dynamic center.** The second finding
+suggests the instrument's own reading - the straced-against-untraced
+press contrast, measured every window - as the tracer's cost. The
+twenty-three individually logged pairs read Pearson r = 0.81
+(r-squared 0.66): the physics is real, the same host handoffs
+inflate both quantities, and the fitted line (write is about 4.5
+plus 0.092 times the perturbation) leaves residuals of -11..+20 us.
+A band that holds those residuals is a tenth to a third tighter
+than the pooled band over the same population - at the price of a
+one-day, twenty-three-pair model whose slope the naive handoff
+count does not predict. Marginal gain, real model risk: refused,
+and recorded here so the next calibration does not walk it blind.
+
+**The proof.** `scripts/dev/dryrun-seatload.py` replays the whole
+logged population through the real table and the real arbiter (the
+population replay): every logged reading inside the calibrated band
+on its own line and on every line; a write one past the top edge, a
+doubling of the pin and the bare-metal host lane's loaded 176 us all
+red under a calm witness, never re-sampled; a write under the floor
+red as the instrument shape; the band deciding to the microsecond
+on both edges; and the day-one bands' refusal of 51 of 60 read back
+as the red day's cause. Ninety-five controls green. The fleet's own
+verdict is the next window - the E2E seats on the calibrated band,
+read to every seat's last annotation row.
+
+**Not moved, stated.** The deliver pins (ten logged readings, 2..7
+us, inside every line's band). The witness tax pins (the witness
+tax ledger's own: its ten unbiased log readings top out at 6
+against edges of 6..10 - thin, never a population; a first-swing
+class that ledger already records). The seat-load witness's
+thresholds (a first cut with its own retune lane). The arbiter,
+whole.
 
 ## The closure row's band
 

@@ -672,6 +672,104 @@ CALM_SAMPLES = (
 )
 
 
+# ── The population replay (night-cybermaster-2) ──────────────────────────
+
+# Every calm-witness `frame write cost` median the latency ledger
+# logged - its three dated tables (the first witness head, the loaded
+# morning, the evening table), the individually logged prose
+# readings (the 6.8 swing and its three attempts, the 7.4 re-bake,
+# the guest-seat swing) and the 92da057 window - keyed by kernel
+# line. This is the population the write pin's calibration weighed
+# (docs/LATENCY_PHYSICS_LEDGER.md, "The population calibration").
+_WRITE_POPULATION: list[tuple[int, str]] = [
+    (18, "7.0"), (22, "6.8"), (23, "6.12-rt"), (23, "7.4"), (23, "7.4"),
+    (26, "7.4"), (26, "7.4"), (29, "7.0"), (30, "7.0"), (35, "6.8"),
+    (36, "7.4"), (37, "7.4"), (38, "6.8"), (38, "7.0"), (38, "7.0"),
+    (38, "7.4"), (39, "6.12-rt"), (39, "6.8"), (39, "6.8"), (39, "7.0"),
+    (40, "6.8"), (40, "7.0"), (40, "7.4"), (40, "7.4"), (41, "6.12-rt"),
+    (42, "6.6"), (42, "6.6"), (42, "6.8"), (42, "6.8"), (43, "7.4"),
+    (44, "6.8"), (46, "6.12-rt"), (46, "7.0"), (47, "7.4"), (47, "7.4"),
+    (49, "7.0"), (50, "6.12-rt"), (50, "6.6"), (50, "6.8"), (50, "7.0"),
+    (50, "7.4"), (51, "6.8"), (51, "6.8"), (51, "7.0"), (52, "6.6"),
+    (52, "6.8"), (52, "6.8"), (52, "7.4"), (52, "7.4"), (53, "7.0"),
+    (53, "7.0"), (55, "6.8"), (56, "6.12-rt"), (59, "7.0"), (61, "7.4"),
+    (63, "6.6"), (63, "6.6"), (64, "6.8"), (66, "6.12-rt"), (66, "6.12-rt"),
+]
+
+# The day-one write bands the calibration replaced, so the replay
+# pins the CAUSE of the fleet's red day, not only its cure.
+_OLD_WRITE_BANDS = {
+    "7.0": (25, 12), "6.8": (23, 10), "6.6": (28, 12),
+    "6.12-rt": (26, 12), "7.4": (23, 12),
+}
+
+
+def population_replay() -> None:
+    """The logged population through the REAL table and the REAL
+    arbiter: every logged calm reading inside the calibrated band on
+    its own line (and on every line - the pin is pooled); the gross
+    regressions red under a calm witness, never re-sampled; the band
+    deciding to the microsecond on both edges; and the old bands'
+    refusal of the population read back as the flake's cause."""
+    calm = sm_seatload.CALM
+    calm_text = "steal 0.00% of the seat's budget, PSI cpu some avg10 0.30%"
+    lines = sorted(sm_latency._LATENCY_TABLES)
+    check("the replay population is the ledger's sixty logged calm readings",
+          len(_WRITE_POPULATION) == 60, str(len(_WRITE_POPULATION)))
+
+    bands = {line: sm_latency._band_for("frame write cost", line) for line in lines}
+    for line in lines:
+        pin, band = bands[line]
+        outside = [v for v, read_on in _WRITE_POPULATION
+                   if read_on == line and not (pin - band <= v <= pin + band)]
+        check(f"every logged calm write reading of line {line} sits inside the "
+              f"calibrated band {pin - band}..{pin + band}",
+          not outside, f"outside: {outside}")
+    pooled = {line: [v for v, _ in _WRITE_POPULATION
+                     if not (bands[line][0] - bands[line][1] <= v
+                             <= bands[line][0] + bands[line][1])]
+              for line in lines}
+    check("the pin is pooled - every line's band holds the whole logged population",
+          not any(pooled.values()), str({k: v for k, v in pooled.items() if v}))
+
+    # The gross regressions, judged by the real arbiter on the real
+    # band: one past the top edge, a doubling of the pin, and the
+    # bare-metal host lane's loaded 176 us.
+    for line in lines:
+        pin, band = bands[line]
+        planted = (pin + band + 1, 2 * pin, 176)
+        verdicts = [sm_seatload.arbitrate(
+            [sm_seatload.Reading(v, v + 60, 9, pin - band <= v <= pin + band,
+                                 calm, calm_text)],
+            "frame write cost", pin, band) for v in planted]
+        check(f"line {line}: a write past {pin + band} us is the regression shape - "
+              "red under a calm witness, never re-sampled",
+              all(v == "fail" and "regression shape, never re-sampled" in t
+                  for v, t in verdicts),
+              "; ".join(t for v, t in verdicts if v != "fail"))
+        under = pin - band - 1
+        verdict, text = sm_seatload.arbitrate(
+            [sm_seatload.Reading(under, under, 9, False, calm, calm_text)],
+            "frame write cost", pin, band)
+        check(f"line {line}: a write under {pin - band} us is the instrument shape - red",
+              verdict == "fail", text)
+        edges = [sm_seatload.arbitrate(
+            [sm_seatload.Reading(v, v, 9, pin - band <= v <= pin + band, calm, calm_text)],
+            "frame write cost", pin, band)[0]
+            for v in (pin - band, pin + band, pin - band - 1, pin + band + 1)]
+        check(f"line {line}: the calibrated band decides to the microsecond on both edges",
+              edges == ["pass", "pass", "fail", "fail"], str(edges))
+
+    # The cause, read back: the day-one bands refused most of the
+    # population on the lines it was read on.
+    refused = [v for v, line in _WRITE_POPULATION
+               if not (_OLD_WRITE_BANDS[line][0] - _OLD_WRITE_BANDS[line][1] <= v
+                       <= _OLD_WRITE_BANDS[line][0] + _OLD_WRITE_BANDS[line][1])]
+    share = len(refused) * 100 // len(_WRITE_POPULATION)
+    check("the day-one bands refused the logged population - the red day's cause, pinned",
+          share >= 80, f"{len(refused)} of {len(_WRITE_POPULATION)} ({share} percent)")
+
+
 def main() -> int:
     parser_controls()
     arithmetic_controls()
@@ -680,6 +778,7 @@ def main() -> int:
     arbiter_controls()
     window_controls()
     loop_controls()
+    population_replay()
     print()
     if FAILURES:
         print(f"FAIL: {FAILURES} control(s) red — the arbiter is not honest")

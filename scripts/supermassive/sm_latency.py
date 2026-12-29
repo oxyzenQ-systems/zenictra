@@ -277,14 +277,59 @@ _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     # reader: a write red on THIS leg, propagation rows calm, a
     # same-artifact green control hours apart — is the guest seat's
     # envelope, not a code move.
+    # THE POPULATION CALIBRATION (2026-12-30, night-cybermaster-2).
+    # The claim every paragraph above rode - write as a quantity
+    # that never swung - is dead by a day of logged readings: SIXTY
+    # calm-witness write medians (the latency ledger's dated tables,
+    # 2026-12-21..30, plus the two failed seats of the 92da057
+    # window), every one on bytes the all-green windows proved, read
+    # 18..66 us with a median of 43.5 and a sigma of 11.4 - and 51 of
+    # the 60 (85 percent) sat OUTSIDE the band of the line they were
+    # read on (top edges 33..40). The pins were the calmest day's
+    # floor baked as a fine drift signal; the fleet's envelope is
+    # three times wider, so the row read red on one to three seats
+    # of every push for a day. This is the retune the ledger's own
+    # law names - a calibration rides LOGGED READINGS with their
+    # provenance, never a red - and the owner approved it: pin 44
+    # (the population's median, itself a logged reading), band 35
+    # (three sigma, rounded up): 9..79 on every pinned line, pooled
+    # because the per-line medians (40..51 over 6..16 readings each)
+    # sit inside the population's own sampling noise. What it keeps:
+    # the row stays the GROSS-regression sentinel - a tracer-mediated
+    # write at or past 80 us (near twice the fleet's median) is red
+    # the push it lands, a reading under 9 us is an instrument no
+    # longer seeing the write. What it costs, stated: a drift inside
+    # the envelope - tens of microseconds of kernel work - is not
+    # this row's to catch; the tracer-mediated duration carries the
+    # host's scheduling first (the ledger's blind-spot finding), and
+    # the fine signal waits on the cheap-syscall tracer baseline the
+    # ledger names (the ring is an mmap'd ringbuf polled by fd - no
+    # per-iteration syscall rides the trace to baseline against
+    # today). EVALUATED AND REFUSED: centering the band per window on
+    # the instrument's own reading (the straced-against-untraced
+    # press contrast). The 23 individually logged pairs read r =
+    # 0.81 - the physics is real, the same host handoffs inflate
+    # both - but the fitted line's residuals span -11..+20 us, a
+    # tenth to a third tighter at the price of a one-day, 23-pair
+    # model whose slope the naive handoff count does not predict.
+    # Marginal gain, real model risk: refused. The arbiter is
+    # untouched - non-widening, a calm red never re-sampled, an
+    # elevated red re-sampled under the calm gate. The deliver
+    # entries are the day-one pins, unchanged (their ten logged
+    # readings, 2..7 us, sit inside every line's band).
+    # The dry-run replays the whole logged population through this
+    # table and the real arbiter (scripts/dev/dryrun-seatload.py,
+    # the population replay): every logged reading in band, the
+    # gross regressions red, the old bands' refusal of the
+    # population pinned as the cause.
     "7.0": {
-        "write": (25, 12), "deliver": (22, 30),
+        "write": (44, 35), "deliver": (22, 30),
     },
     "6.8": {
-        "write": (23, 10), "deliver": (14, 25),
+        "write": (44, 35), "deliver": (14, 25),
     },
     "6.6": {
-        "write": (28, 12), "deliver": (20, 30),
+        "write": (44, 35), "deliver": (20, 30),
     },
     # The RT leg's first run (2026-12-22, night-frontier-Z10 row
     # B, the readings line in its log): write 26 us, deliver
@@ -292,9 +337,11 @@ _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     # plain lines pin (press 35, release 46, wake 142, decision
     # 418 us publish unpinned, the fleet-swing discipline; the
     # RT scheduler's own wake shape stays the published
-    # observation it is). Bands mirror the 7.0 entry's.
+    # observation it is). Bands mirror the 7.0 entry's. The write
+    # entry is the population calibration's since
+    # night-cybermaster-2 (the comment above the 7.0 entry).
     "6.12-rt": {
-        "write": (26, 12), "deliver": (-2, 30),
+        "write": (44, 35), "deliver": (-2, 30),
     },
     # The current mainline witness (night-cybergym-1's re-bake,
     # 2026-12-22): the line's first run read write 36 us
@@ -303,12 +350,14 @@ _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     # floor: 23 us on the night-cybergym-1 push (19:08, the readings
     # line) and 23 again on the arbiter re-run — a repeated
     # reading, the seat's shape, not noise (26 in between, the
-    # fleet's own swing). The pin follows the repeated measured
+    # fleet's own swing). The pin followed the repeated measured
     # reading; the day-one 36 stays the named history. A loaded day
     # above the band is the round-17 finding's own shape: the
-    # arbiter re-run judges it.
+    # arbiter re-run judges it. Since night-cybermaster-2 the write
+    # entry is the population calibration's (the comment above the
+    # 7.0 entry); this history stays as the record of the re-bake.
     "7.4": {
-        "write": (23, 12), "deliver": (0, 30),
+        "write": (44, 35), "deliver": (0, 30),
     },
 }
 
