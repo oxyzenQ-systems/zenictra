@@ -675,17 +675,28 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   crossed pixel, never per motion event, and a request reaches the
   compositor only on a change of shape. The window's border is
   AMBIENT and alive (night-cafe-1): it rests in the picked color's
-  own dark twin and one crest of the live color walks it clockwise
-  from the front top-left corner, one turn every thirteen and a half
-  seconds (the night-cafe-3 3x slowdown, the night-cafe-4 1.5x on top,
-  the night-cafe-6 and night-cafe-7 2x pace-ups on the owner's word) —
-  a LONG traveling light since night-cafe-7 (a quarter of the rim, full
+  own dark twin and TWO crests of the live color walk it clockwise
+  from the front top-left corner, half a turn apart, one turn every
+  five and a half seconds (the night-cafe-3 3x slowdown, the
+  night-cafe-4 1.5x on top, the night-cafe-6 and night-cafe-7 2x
+  pace-ups, the night-cafe-8 2.5x on the owner's word) — each a LONG
+  traveling light (a quarter of the rim since night-cafe-8 — one
+  twelfth each way at night-cafe-5, a sixth at night-cafe-7 — full
   live color at its peak, wrapping the seam; one whole edge of the
   frame lit at a time, the crest's peak still sliding ~13 px a tick;
   the compact crest was night-cafe-5's cure for the half-turn wash that
-  read static whatever its pace — the shape was the defect), on
-  the player's slowest tick — nothing ticks while the window is
-  closed, and the diff engine uploads the rim's moved cells alone. The
+  read static whatever its pace — the shape was the defect), on a
+  32 ms tick — nothing ticks while the window is closed, and the
+  compositor's diff uploads the rim's moved cells alone (the repaint
+  damages the WHOLE surface; no diff engine lives in this tree). The
+  perimeter is the ROUNDED box's own since night-cafe-8 (the straight
+  runs by length, the four corner arcs by their angle), so the crests
+  pass the rounded corners whole — the owner's "kereta masuk rel
+  bawah tanah" was the walk visiting the frame band alone, never the
+  corner squares; never a Wayland limit. The ambient lane never
+  draws into a busy buffer slot (night-cafe-8, the blink audit's
+  one tree-side tear lane): a beat every slot is held is a beat
+  skipped. The
   window's separators, boundary bars, scroll thumb and resize handle
   rest in that same dark twin (night-cafe-7's furniture law: a
   theme-following ambient ink, never a hardcoded grey), and behind

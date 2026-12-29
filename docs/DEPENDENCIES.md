@@ -70,7 +70,7 @@ over every tracked lock.
 | --- | --- | --- |
 | Fonts | `src/overlay/font.rs`, `font_glyphs.rs` | The estate's own 5x7 face + the krypton "crystal-cut" variant, hand-cut glyph tables, a descender row, a field anti-aliasing pass — no rasterizer, no vector hints, byte-pinned. |
 | 2D rendering | `src/overlay/scene/paint_*.rs` | A hand-rolled pixel pipeline: true-pixel SDF silhouettes (`bubble_paint.rs`, `paint_cell.rs`), an oklab-only color module (`oklab.rs` — every gradient, bevel and blend walks it), premultiplied src-over composition. |
-| Damage tracking | the player's diff engine | Full-frame render into a back buffer, cell-granular diff, only moved cells uploaded — the toolkit's "dirty region" done in ~50 lines the tree owns. |
+| Damage tracking | `region_live.rs` (the whole-surface `damage_buffer`) | Full-frame render into a release-synced slot and the WHOLE surface damaged on every commit; whatever cell-granular diff runs is the COMPOSITOR's — the "player's diff engine" the earlier records named was never in this tree (the night-cafe-8 blink audit corrected this row). The ambient rim lane skips a beat when every slot is held rather than tearing a frame. |
 | Double buffering | `src/overlay/scene/buffers.rs` | Release-synced shm slots over own memfd pools — the compositor's read and the renderer's write never share pixels. |
 | Layout | `src/overlay/scene/window.rs` | The set-master's one placement pass — labels, rows, rules, wrapping, hit rects — pure, pinned, one geometry law for paint and hit-test. |
 | Input | `scene/dispatch_*.rs`, `chrome.rs` | The input-region law (click-through, rings, the panel's own rects), pointer/touch adoption, the hit-test — Wayland regions, no event-translation layer. |

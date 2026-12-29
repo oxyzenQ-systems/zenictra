@@ -123,15 +123,18 @@ mod window_drag;
 mod window_rim;
 use window_rim::RIM_TICK_MS;
 #[cfg(test)]
-use window_rim::{rim_color, rim_pos, rim_wave};
+use window_rim::{on_rim, rim_color, rim_crest, rim_perimeter, rim_pos, rim_wave};
 
 pub use api::{Carry, Scene};
 #[cfg(test)]
 use bubble_paint::glyph_scale_for;
 use bubble_paint::{blend_over, paint_bubble, premultiplied, shape_sdf};
 use buffers::SceneBuffer;
+// The ambient lane's slot law (night-cafe-8): the region's ambient
+// repaint reads it beside the interactive acquire.
 #[cfg(test)]
 use buffers::next_free_slot;
+use buffers::{MAX_BUFFER_SLOTS, ambient_slot};
 #[cfg(test)]
 use chrome::console_box;
 pub use chrome::{

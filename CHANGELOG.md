@@ -2856,6 +2856,40 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cafe-8 (2026-12-29) — the corners passed whole, two crests at 2.5x, the blink audited
+
+The owner's sixth UI night on the set-master window, part one: the
+rim and the blink. "Kalo animasi rimnya melewati round corner itu
+gue lihat seperti dia terpotong - kereta masuk rel bawah tanah;
+audit apakah itu limitasi wayland atau di zenictra ada bug." It was
+ours: the walk visited the frame band alone and never the corner
+squares, so the arcs' diagonal pixels kept the resting shade while
+the crest passed (a Wayland limit ruled out by construction -
+nothing between the painter and the buffer can cut a pixel the
+painter never wrote). The rim is now named by the painter's own
+geometry (`on_rim`), its position the rounded box's own perimeter
+(the straight runs by length, the four corner arcs by their angle),
+and the walk visits every corner square; pinned at 72 phases (the
+paint is the law on every rim pixel; every rim pixel lit by a
+passing crest). "Butuh increase 2.5x speed, bodynya long/panjang,
+dan harus ada 2 animasi rim": one turn in 5.4 s (13.5 s / 2.5), the
+tick 80 -> 32 ms so the per-step slide holds at ~13 px, the body a
+quarter of the rim each (1/8 each way - the constant lands what the
+record claimed; the twelfth-each-way had read as a sixth), two
+crests half a turn apart. The cost, measured and stated: the frame
+1.59 -> 1.76 ms, the open window ~55 ms of render a second on the
+audit seat (5.5% of one core). "Kadang floating windownya berkedip
+beberapa detik - apakah itu by design karena update cache/diff
+engine rendernya atau ada bug kecil": the diff engine is not in
+this tree (the repaint damages the whole surface); the stage cache
+is keyed and stable; the one lane that can tear a frame is the slot
+policy's degraded reuse under four held releases, and the rim's
+tick now skips its beat there instead of drawing into a busy slot
+(`ambient_slot`, `repaint_ambient`). README, RULES (three rows
+rewritten, two added), CREDIBILITY (rows 45, 54, 56 rewritten; 66
+and 67 added), INNOVATIONS, DEPENDENCIES (the diff-engine row
+corrected) and the audit record carry the night.
+
 ### night-frontier-Z17 (2026-12-29) — the confluence law completed: the whole dispatch, the boundary as a law
 
 The owner approved the residual-closing menu's fourth row: the Z15

@@ -139,6 +139,26 @@ pub(super) fn next_free_slot(busy: &[bool], cursor: usize) -> Option<usize> {
         .find(|&index| !busy[index])
 }
 
+/// The AMBIENT lane's slot, PURE (night-cafe-8, the blink audit's
+/// one tree-side tear lane): any free slot, else the growth slot
+/// below the cap — and `None` when every slot is busy AT the cap. The
+/// interactive repaint degrades to the cursor's busy slot there (a
+/// frame that must land, the honest last resort); the ambient lane -
+/// the rim's crests - would rather skip its beat: drawing into a
+/// buffer the compositor may still be reading is the one frame the
+/// desktop can watch tear, and a crest that arrives a beat late (its
+/// clock walks the wall) costs nothing. An empty set answers the
+/// first slot only under a positive cap.
+pub(super) fn ambient_slot(busy: &[bool], cap: usize) -> Option<usize> {
+    let len = busy.len();
+    if len == 0 {
+        return (cap > 0).then_some(0);
+    }
+    (0..len)
+        .find(|&index| !busy[index])
+        .or((len < cap).then_some(len))
+}
+
 /// One memfd ftruncate'd to `len` bytes — the wl_shm pool's backing.
 pub(super) fn memfd(len: usize) -> Result<OwnedFd, BubbleError> {
     // SAFETY: a plain memfd_create call with a NUL-terminated name;

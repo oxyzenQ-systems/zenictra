@@ -509,20 +509,23 @@ impl Scene {
         } else {
             false
         };
-        // The window border's crest (night-cafe-1): the phase steps on
-        // the slow tick and the frame repaints; the diff engine finds
-        // the rim's moved cells alone to upload.
+        // The window border's crests (night-cafe-1): the phase steps on
+        // the slow tick and the frame repaints; the compositor's diff
+        // finds the rim's moved cells alone to upload. The repaint is
+        // the AMBIENT one (night-cafe-8): a beat every slot is busy is
+        // a beat skipped, never a frame torn into a buffer the
+        // compositor still reads.
         let rim_painted = if self.state.menu == MenuState::Window {
             self.state.rim_us = self.state.rim_us.saturating_add(dt_us);
             // The tick gate: one repaint per RIM_TICK_MS of measured
-            // time — the crest's own designed cadence, never the
+            // time — the crests' own designed cadence, never the
             // loop's (a drag at 1000 Hz paid 1000 full frame builds
-            // a second here before the gate; now it pays 12.5, the
-            // diff engine uploading the crest's moved cells alone).
+            // a second here before the gate; now it pays 31, the diff
+            // engine uploading the crests' moved cells alone).
             let step = self.state.rim_us / (RIM_TICK_MS * 1_000);
             if step > self.state.rim_step {
                 self.state.rim_step = step;
-                self.state.repaint().is_ok()
+                self.state.repaint_ambient().is_ok()
             } else {
                 false
             }

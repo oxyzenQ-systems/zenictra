@@ -424,6 +424,51 @@ fn the_free_slot_search_walks_the_round_robin() {
 }
 
 #[test]
+fn the_ambient_lane_skips_a_beat_rather_than_tearing_a_frame() {
+    // night-cafe-8, the blink audit's one tree-side tear lane: the
+    // interactive acquire degrades to the cursor's BUSY slot when the
+    // whole set is committed at the cap (a frame that must land); the
+    // ambient lane - the rim's crests - refuses that slot: every slot
+    // busy at the cap answers None and the beat is skipped, never a
+    // frame drawn into a buffer the compositor may still be reading.
+    assert_eq!(
+        super::buffers::ambient_slot(&[], 0),
+        None,
+        "nothing to build under a zero cap"
+    );
+    assert_eq!(
+        super::buffers::ambient_slot(&[], 4),
+        Some(0),
+        "an empty set under a positive cap builds its first slot"
+    );
+    assert_eq!(
+        super::buffers::ambient_slot(&[true, true], 4),
+        Some(2),
+        "every slot busy BELOW the cap: the growth slot serves"
+    );
+    assert_eq!(
+        super::buffers::ambient_slot(&[true, true], 2),
+        None,
+        "every slot busy AT the cap: no frame this beat — never the cursor's busy slot"
+    );
+    assert_eq!(
+        super::buffers::ambient_slot(&[true, true, true, true], 4),
+        None,
+        "the degraded reuse's very shape — the lane that can tear — is None here"
+    );
+    assert_eq!(
+        super::buffers::ambient_slot(&[true, false, true, true], 4),
+        Some(1),
+        "any free slot serves — the cursor is the interactive lane's"
+    );
+    assert_eq!(
+        super::buffers::ambient_slot(&[true, false, true, true], 0),
+        Some(1),
+        "a free slot serves under any cap (the cap bounds growth alone)"
+    );
+}
+
+#[test]
 fn the_height_only_resize_grows_and_shrinks_the_frame_inside_its_band() {
     // night-cybergym-5, the owner's height-only-resize law: the
     // panel's height follows the view's override, clamped to the

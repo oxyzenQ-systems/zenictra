@@ -24,6 +24,64 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cafe-8 (2026-12-29) — the corners passed whole, two crests at 2.5x, the ambient lane never tears
+
+The owner's sixth UI night on the set-master window: the rim's
+corner cut audited and retired, two crests at 2.5x the pace, the
+blink audited lane by lane. The record is
+[audit-night-cafe-8.md](audit-night-cafe-8.md).
+
+1. **The corners are walked, and the perimeter is the rounded
+   box's** — the owner's "kereta masuk rel bawah tanah" read in the
+   code: the night-cafe-7 walk visited the frame band (the outer two
+   rows and columns) and never the corner squares; the arcs'
+   diagonal pixels kept the resting shade while the crest passed. A
+   Wayland limit was ruled out by construction - nothing between the
+   painter and the buffer can cut a pixel the painter never wrote.
+   The rim is now NAMED by the painter's own geometry (`on_rim`:
+   inside the rim box's 16 px corner circle, outside the panel's
+   14 px), its position the straight runs by length and the four
+   corner arcs by their angle at the corner's center, and the walk
+   visits every corner square. Instruments: the ring pin (every
+   corner-square pixel against the two circles), the rendered pin at
+   72 phases (the paint is the law on every rim pixel; every rim
+   pixel lit by a passing crest; the blind diagonal pixel wearing the
+   live color), the before/after renders (8 phases at the seam).
+2. **Two long crests at 2.5x the pace** — 5.4 s a turn (the owner's
+   word: still too slow, 2.5x; 13.5 s at night-cafe-7), the tick
+   80 -> 32 ms so the per-step slide holds at ~13 px (an 80 ms tick
+   would have jumped the peak ~32 px a step), the body a quarter of
+   the rim each (1/8 each way: the constant lands what the record
+   had claimed since night-cafe-7 - a twelfth each way had read as a
+   sixth) and the second crest half a turn ahead (the owner's "harus
+   ada 2 animasi rim"). The measured cost, stated: the window frame
+   1.59 -> 1.76 ms on the audit seat (the rim's own walk 220 us - the
+   corner squares and the atan2 positions), the dirty cells per tick
+   686 -> 2110 and the ticks 2.5x, so the open window pays ~55 ms of
+   render a second (5.5% of one core; 2% before) for the pace the
+   owner asked for. Instruments: the constant-driven 360 pin on the
+   plain grid (37 frames, corners included), the two-crest pure pins,
+   the seam pins, the A/B bench.
+3. **The ambient lane never tears a frame** — the blink audit ("the
+   floating window blinks a few seconds, not often, at certain
+   moments - the cache/diff update or a small bug?"). Read lane by
+   lane: the "diff engine" the records named is NOT in this tree
+   (the repaint damages the whole surface; whatever cell diff runs
+   is the compositor's - the DEPENDENCIES row corrected); the stage
+   cache is keyed and stable (one key, one build per resize/color/
+   variant); the input region's resync commits nothing while the
+   rects stand; the clocks walk the wall. The ONE lane that can show
+   a torn frame is the slot policy's degraded reuse: four releases
+   held by a slow or busy compositor (a loaded morning, a game's
+   exclusive frame) and the cursor's BUSY slot is redrawn under its
+   reader. The interactive frame keeps that last resort; the rim's
+   tick now repaints through `repaint_ambient`, which skips its beat
+   when every slot is held - a crest arrives a beat late, its clock
+   walking the wall, never torn. Instruments: the pure `ambient_slot`
+   pins beside the acquire policy. What stays the owner's: whether
+   the blink still shows on the seat (a compositor-side diff would
+   be outside this tree) - the next report tells.
+
 ### night-cafe-7 (2026-12-29) — the still sky, the long crest, the ambient furniture
 
 The owner's fifth UI night: the horizon's review, two candidates

@@ -223,6 +223,33 @@ impl SceneState {
         }
     }
 
+    /// The AMBIENT repaint (night-cafe-8, the owner's "the floating
+    /// window blinks a few seconds at certain moments" - is it the
+    /// cache/diff update or a bug?): the scene's own lanes were read
+    /// one by one and the diff engine is not in this tree (the repaint
+    /// damages the WHOLE surface; whatever cell diff runs is the
+    /// compositor's), the stage cache is keyed and stable, the input
+    /// region's resync commits nothing while the rects stand. The ONE
+    /// lane that can show a torn frame is the slot policy's degraded
+    /// reuse: four releases held by a slow or busy compositor (a loaded
+    /// morning, a game's exclusive frame) and the cursor's BUSY slot
+    /// is redrawn under its reader. The interactive frame keeps that
+    /// last resort (a drag must land); the ambient lane - the rim's
+    /// crests, nothing else rides this - refuses it: no free slot, no
+    /// frame this beat (the crest's clock walks the wall and resumes
+    /// where it should). `Ok` either way: a skipped beat is the
+    /// design, not a failure.
+    pub(super) fn repaint_ambient(&mut self) -> Result<(), BubbleError> {
+        if !self.configured || self.closed || self.hidden {
+            return Ok(());
+        }
+        let busy: Vec<bool> = self.slots.iter().map(|slot| slot.busy).collect();
+        if ambient_slot(&busy, MAX_BUFFER_SLOTS).is_none() {
+            return Ok(());
+        }
+        self.repaint()
+    }
+
     pub(super) fn repaint(&mut self) -> Result<(), BubbleError> {
         if !self.configured || self.closed || self.hidden {
             return Ok(());

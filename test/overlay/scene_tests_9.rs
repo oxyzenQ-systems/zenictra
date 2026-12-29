@@ -307,7 +307,6 @@ fn the_window_frame_cost_is_measured() {
             bw,
             bh,
             (2, 2, bw - 4, bh - 4),
-            0,
             ink,
             s.gradient_start,
             1.0,

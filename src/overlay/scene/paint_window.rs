@@ -121,14 +121,16 @@ pub(super) fn paint_window(
     // ink reads above by design), so the stage's gradient flows
     // under every title, value, and debug row, and the black stage
     // boxes the owner watched are gone by construction.
-    // night-cafe-1, the border's life: the crest walks the rim from
-    // the front top-left corner, one turn every RIM_PERIOD_MS.
+    // night-cafe-1, the border's life: the crests walk the rim from
+    // the front top-left corner, one turn every RIM_PERIOD_MS; the
+    // rounded corners are walked too since night-cafe-8 (the owner's
+    // "kereta masuk rel bawah tanah" - the crest no longer drops into
+    // a corner: the arc's every pixel carries its place).
     paint_rim_life(
         pixels,
         width,
         height,
         panel,
-        premultiplied(rim_ink, style.opacity),
         rim_ink,
         style.gradient_start,
         style.opacity,
