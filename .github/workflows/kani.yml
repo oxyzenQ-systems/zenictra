@@ -199,11 +199,11 @@ jobs:
             args: >-
               --harness ebpf::kani_proofs::dispatch_proofs::the_echo_nets_drop_exactly_the_left_down_inside_them
               --harness ebpf::kani_proofs::dispatch_proofs::the_echo_window_brackets_the_synthetic_press
-              --harness ebpf::kani_proofs::dispatch_proofs::the_replay_arm_hands_a_recorded_gesture_only_when_its_release_closes_it
+              --harness ebpf::kani_proofs::dispatch_proofs::the_handoff_hands_a_recorded_gesture_only_on_its_release
               --harness ebpf::kani_proofs::dispatch_proofs::the_open_window_consumes_exactly_the_press_inside_its_rects
               --harness ebpf::kani_proofs::dispatch_proofs::the_reach_of_every_event_reads_only_its_named_books
               --harness ebpf::kani_proofs::dispatch_proofs::every_event_writes_only_its_named_books
-              --harness ebpf::kani_proofs::dispatch_proofs::cross_wire_events_commute_unless_one_reads_what_the_other_writes
+              --harness ebpf::kani_proofs::dispatch_proofs::cross_wire_events_commute_unless_one_reads_the_other
               --harness ebpf::kani_proofs::dispatch_proofs::the_echo_boundary_judges_the_same_press_by_its_order
               --harness ebpf::kani_proofs::dispatch_proofs::the_modal_boundary_judges_the_same_press_by_the_door
               --harness ebpf::kani_proofs::dispatch_proofs::the_mode_boundary_judges_the_same_press_by_the_mode

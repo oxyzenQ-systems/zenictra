@@ -156,7 +156,7 @@ fn the_echo_window_brackets_the_synthetic_press() {
 /// a symbolic capacity splits the heap); the content stays whole-space
 /// — every coordinate, every shape, every position.
 #[kani::proof]
-fn the_replay_arm_hands_a_recorded_gesture_only_when_its_release_closes_it() {
+fn the_handoff_hands_a_recorded_gesture_only_on_its_release() {
     for len in 0..=3usize {
         let mut buffer: Vec<PointerReplay> = Vec::new();
         let mut tag: Vec<(i32, i32, u8)> = Vec::new();
@@ -310,7 +310,7 @@ fn every_event_writes_only_its_named_books() {
 /// edit gesture's wire, the modal's door and the echo nets ride the
 /// same law, and the boundary is the complement, named.
 #[kani::proof]
-fn cross_wire_events_commute_unless_one_reads_what_the_other_writes() {
+fn cross_wire_events_commute_unless_one_reads_the_other() {
     let books = any_books();
     let first: u8 = kani::any();
     let second: u8 = kani::any();
