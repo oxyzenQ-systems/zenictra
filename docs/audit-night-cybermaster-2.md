@@ -239,3 +239,20 @@ every later window's own. This record rides the night's recording
 push; its window is watched to every seat's last annotation row
 and its readings land in the latency ledger's evening table by a
 follow-up docs-only push - the pattern the previous night kept.
+
+The recording push's window (`875fb38`, read to every seat's last
+annotation row) answered WHOLE: ALL THIRTEEN LANES GREEN - zero
+failures, zero cancellations, the conclusion distribution read from
+the API itself - the first all-green window since `fe3d9c4` the
+evening before. The write row read green on all five battery seats
+(6.12-rt at 56 under an elevated witness, in band on the first
+window - the ordinary pass, no re-sample; 6.8 at 33; the archive's
+head at 25; 7.4 at 25) and the host lane at 20 us. The 6.6 seat read 72 us (max 89) with every
+witness source calm: the highest write median ever logged, six past
+the calibration population's own maximum, inside the calibrated
+band by 7 us and red under the day-one band - the envelope the
+population named, read one window wider, and the calibration's
+margin carrying it. The witness tax read 1, -4, 3, 1 and -1 us
+across the seats, the -4 riding the lower edge the night retired.
+The CI watch is closed: all passed, all green, on the bytes that
+carry every one of the night's six commits.
