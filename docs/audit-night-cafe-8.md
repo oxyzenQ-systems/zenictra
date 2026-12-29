@@ -361,4 +361,8 @@ seat's WRITE row green and its red moved to the witness tax's
 first-swing class (7 µs against the pin 0, band -6..6) — the second
 documented environment class, one microsecond past the edge, the
 load rotating rows within the seat while every product lane stayed
-green.
+green. And the ninth window (`8100920`, the readings' own push)
+read the closure whole: ALL THIRTEEN LANES GREEN on the same bytes —
+the 7.4 seat back inside every band, the host lane green, Miri
+green — the rotation the class predicts, read whole. No band moved
+to win it: the window moved, not the pin.
