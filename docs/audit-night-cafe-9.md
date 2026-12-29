@@ -200,3 +200,16 @@ machine and a systemd unit — not one byte of the tap, the touch
 lane or the batteries — so the red is the fleet's load, now read
 aloud by the witness; no band moved, no re-sample; the ledger's
 evening table carries the row.
+
+The recording window (`56ca25d`, docs-only, read 15:59 — the
+landing head's own product bytes) carried the rotation one seat
+further: twelve of thirteen lanes green again and the E2E's two
+seats red at once — 6.8 and 7.4, the tenth window's double-seat
+shape back — the write row on both (35 µs against the pin 23, band
+13..33, two µs past the edge; 52 µs against 23, band 11..35), every
+witness source calm this time (steal 0.00%, wait share 0.01, PSI
+0.37% and 0.49% — under the 1% line the landing window crossed),
+and the 6.12-rt seat that carried the landing's red back inside
+its bands. The loaded-seat class's own rotation, read on docs-only
+bytes: no band moved, no re-sample; the ledger's evening table
+carries the row.
