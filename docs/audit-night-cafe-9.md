@@ -213,3 +213,14 @@ and the 6.12-rt seat that carried the landing's red back inside
 its bands. The loaded-seat class's own rotation, read on docs-only
 bytes: no band moved, no re-sample; the ledger's evening table
 carries the row.
+
+The follow-on window (`b21eb6e`, docs-only, the landing head's
+own product bytes, read 16:37) unwound the double seat to one:
+the E2E's 6.8 seat back inside its bands (it read two µs past the
+edge the window before) and 7.4 alone held the class's row — the
+frame write cost, 50 µs against the pin 23 (band 11..35, max 111),
+every witness source calm (steal 0.00%, wait share 0.01, PSI 0.49%,
+the tracer's own perturbation 446 µs). Twelve of thirteen lanes
+green; the rotation the loaded-seat class predicts, unwinding
+seat by seat; no band moved, no re-sample; the ledger's evening
+table carries the row.
