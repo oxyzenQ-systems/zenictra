@@ -81,7 +81,8 @@ pub(super) fn backdrop_stage(
                 WindowBackdrop::NebulaVignette
                 | WindowBackdrop::LongHorizonStars
                 | WindowBackdrop::StillSky
-                | WindowBackdrop::SettlingDust => 0.0,
+                | WindowBackdrop::SettlingDust
+                | WindowBackdrop::BlackHole => 0.0,
             };
             paint_lit_span(
                 &mut cells,

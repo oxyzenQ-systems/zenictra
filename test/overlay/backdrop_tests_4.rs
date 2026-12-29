@@ -258,77 +258,76 @@ fn the_star_field_paints_the_viewports_stage_and_yields_to_the_cells() {
     // the cells' rects — counted from the rects themselves — and the
     // cells' rects stay untouched (the frame's black-backed plates
     // show through). The frame's wearing of this stage is the active
-    // pick's own pin (part two).
-    let pick = WINDOW_BACKDROP;
-    assert!(
-        pick == WindowBackdrop::StillSky || pick == WindowBackdrop::SettlingDust,
-        "this pin reads a star-field pick (today {pick:?})"
-    );
-    let (w, h) = (1920, 1200);
-    let s = testkit::style();
-    let view = testkit::window_view();
-    let (panel, _grip, cells, _labels) = window_surface_centered(&view, w, h);
-    let (viewport_top, viewport_bottom) = window_viewport(panel);
-    let mut solo = vec![0u32; (w * h) as usize];
-    let exclusions: Vec<(i32, i32, i32, i32)> = cells.iter().map(|c| c.rect).collect();
-    paint_window_backdrop(
-        &mut solo,
-        w,
-        h,
-        (
-            panel.0,
-            viewport_top,
-            panel.2,
-            viewport_bottom - viewport_top,
-        ),
-        &exclusions,
-        pick,
-        backdrop_ink(pick, s.gradient_start),
-        1.0,
-    );
-    let sh = viewport_bottom - viewport_top;
-    // A lit pixel reads by its OWN channels (the void is the painter's
-    // opaque black, never a zero word).
-    let lit_solo = (viewport_top..viewport_bottom)
-        .flat_map(|y| (panel.0..panel.0 + panel.2).map(move |x| (x, y)))
-        .filter(|&(x, y)| solo[(y * w + x) as usize] & 0xFF_FF_FF != 0)
-        .count();
-    let stars = stars_of(
-        |x, y| match pick {
-            WindowBackdrop::StillSky => sky_weight(x, y),
-            WindowBackdrop::SettlingDust => dust_weight(x, y, sh),
-            _ => 0.0,
-        },
-        (0, 0, panel.2, sh),
-    );
-    assert!(lit_solo > 0, "the field lights the viewport");
-    // The cells' rects catch the stars that fall under them — counted
-    // from the rects themselves (the stage-local star carried to its
-    // window seat), never searched: exactly the law's stars outside the
-    // rects light the solo stage, and the rects stay the buffer's zero.
-    let under_cell = |x: i32, y: i32| {
-        let (lx, ly) = (x + panel.0, y + viewport_top);
-        cells.iter().any(|c| {
+    // pick's own pin (part two). night-cafe-8: the star fields stay
+    // implemented candidates one word away, so the pin reads EACH of
+    // them at the seat (the pick moved to the blackhole — part five).
+    for pick in [WindowBackdrop::StillSky, WindowBackdrop::SettlingDust] {
+        let (w, h) = (1920, 1200);
+        let s = testkit::style();
+        let view = testkit::window_view();
+        let (panel, _grip, cells, _labels) = window_surface_centered(&view, w, h);
+        let (viewport_top, viewport_bottom) = window_viewport(panel);
+        let mut solo = vec![0u32; (w * h) as usize];
+        let exclusions: Vec<(i32, i32, i32, i32)> = cells.iter().map(|c| c.rect).collect();
+        paint_window_backdrop(
+            &mut solo,
+            w,
+            h,
+            (
+                panel.0,
+                viewport_top,
+                panel.2,
+                viewport_bottom - viewport_top,
+            ),
+            &exclusions,
+            pick,
+            backdrop_ink(pick, s.gradient_start),
+            1.0,
+        );
+        let sh = viewport_bottom - viewport_top;
+        // A lit pixel reads by its OWN channels (the void is the painter's
+        // opaque black, never a zero word).
+        let lit_solo = (viewport_top..viewport_bottom)
+            .flat_map(|y| (panel.0..panel.0 + panel.2).map(move |x| (x, y)))
+            .filter(|&(x, y)| solo[(y * w + x) as usize] & 0xFF_FF_FF != 0)
+            .count();
+        let stars = stars_of(
+            |x, y| match pick {
+                WindowBackdrop::StillSky => sky_weight(x, y),
+                WindowBackdrop::SettlingDust => dust_weight(x, y, sh),
+                _ => 0.0,
+            },
+            (0, 0, panel.2, sh),
+        );
+        assert!(lit_solo > 0, "the field lights the viewport");
+        // The cells' rects catch the stars that fall under them — counted
+        // from the rects themselves (the stage-local star carried to its
+        // window seat), never searched: exactly the law's stars outside the
+        // rects light the solo stage, and the rects stay the buffer's zero.
+        let under_cell = |x: i32, y: i32| {
+            let (lx, ly) = (x + panel.0, y + viewport_top);
+            cells.iter().any(|c| {
+                let (cx, cy, cw, ch) = c.rect;
+                (cx..cx + cw).contains(&lx) && (cy..cy + ch).contains(&ly)
+            })
+        };
+        let caught = stars.iter().filter(|s| under_cell(s.0, s.1)).count();
+        assert_eq!(
+            lit_solo,
+            stars.len() - caught,
+            "exactly the stars outside the cells' rects light the viewport"
+        );
+        for c in &cells {
             let (cx, cy, cw, ch) = c.rect;
-            (cx..cx + cw).contains(&lx) && (cy..cy + ch).contains(&ly)
-        })
-    };
-    let caught = stars.iter().filter(|s| under_cell(s.0, s.1)).count();
-    assert_eq!(
-        lit_solo,
-        stars.len() - caught,
-        "exactly the stars outside the cells' rects light the viewport"
-    );
-    for c in &cells {
-        let (cx, cy, cw, ch) = c.rect;
-        for y in cy.max(viewport_top)..(cy + ch).min(viewport_bottom) {
-            for x in cx..cx + cw {
-                assert_eq!(
-                    solo[(y * w + x) as usize],
-                    0,
-                    "the cell '{}' keeps its rect untouched at ({x},{y})",
-                    c.word
-                );
+            for y in cy.max(viewport_top)..(cy + ch).min(viewport_bottom) {
+                for x in cx..cx + cw {
+                    assert_eq!(
+                        solo[(y * w + x) as usize],
+                        0,
+                        "the cell '{}' keeps its rect untouched at ({x},{y})",
+                        c.word
+                    );
+                }
             }
         }
     }

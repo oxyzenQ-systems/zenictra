@@ -2856,7 +2856,7 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
-### night-cafe-8 (2026-12-29) — the corners passed whole, two crests at 2.5x, the blink audited
+### night-cafe-8 (2026-12-29) — the corners passed whole, two crests at 2.5x, the blink audited, the blackhole
 
 The owner's sixth UI night on the set-master window, part one: the
 rim and the blink. "Kalo animasi rimnya melewati round corner itu
@@ -2885,10 +2885,26 @@ this tree (the repaint damages the whole surface); the stage cache
 is keyed and stable; the one lane that can tear a frame is the slot
 policy's degraded reuse under four held releases, and the rim's
 tick now skips its beat there instead of drawing into a busy slot
-(`ambient_slot`, `repaint_ambient`). README, RULES (three rows
-rewritten, two added), CREDIBILITY (rows 45, 54, 56 rewritten; 66
-and 67 added), INNOVATIONS, DEPENDENCIES (the diff-engine row
-corrected) and the audit record carry the night.
+(`ambient_slot`, `repaint_ambient`). Part two: the backdrop. "Ganti
+ke blackhole aja: the center circle, the hole, black matching the
+default black background; the ring around it and the event horizon
+dynamic, following the theme - this one is rare" (the still sky
+rated 5/10): `WindowBackdrop::BlackHole` is the pick - a pure
+function of the stage-local pixel's place, a black disk at the
+stage's center (20% of the short side), a thin ring hugging its edge
+in the live color's RING twin (75% of the live color - the one
+backdrop field above the mid twin; a thin ring has no area to
+compete with the plates), the event horizon's glow (a third of the
+ring, an e-fold every 30 px, exactly nothing five reaches out)
+leaning 35% toward its approaching side; the still sky and the
+settling dust stay one word away, their window-seat pin iterating
+both. Pinned in the backdrop's part five (the pure law, the
+rendered stage exactly the law, the ring a thin closed loop, the
+ink twin, the pick, the seat count). README, RULES (the backdrop row
+and three rim rows rewritten, two added), CREDIBILITY (rows 43, 45,
+54, 56, 61 rewritten; 66, 67 and 68 added), INNOVATIONS,
+DEPENDENCIES (the diff-engine row corrected) and the audit record
+carry the night.
 
 ### night-frontier-Z17 (2026-12-29) — the confluence law completed: the whole dispatch, the boundary as a law
 

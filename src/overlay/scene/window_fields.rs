@@ -215,3 +215,89 @@ pub(crate) fn dust_weight(x: i32, y: i32, sh: i32) -> f64 {
     }
     star_magnitude(h)
 }
+
+// ── The blackhole (night-cafe-8, the owner's named pick) ─────────────
+//
+// The owner's review of the still sky (rated 5/10): "replace it
+// with a blackhole - the center circle, the hole, black matching the
+// default black background; the circle/ring around it is dynamic,
+// following the theme, and the event horizon likewise - this one is
+// rare." A light that is a SHAPE: a black disk at the stage's center
+// (the hole - the panel's own black, nothing painted), a thin bright
+// RING hugging its edge (the photon ring, the live color's mid twin at
+// its full weight), and the event horizon's glow falling outward from
+// the ring - the light a real image shows bent around the shadow. The
+// glow LEANS: the side of the horizon a disk's matter approaches
+// from glows brighter (the beaming the first M87 image made famous),
+// a share of the glow's own weight, never of the ring's. Still (a
+// pure function of the pixel's place in the stage), never a line,
+// never a wash under a cell (the cells' rects yield as every field's
+// do), and the hole is black on black - the shape reads by its ring,
+// the ring's own ink the live color at [`super::RING_LUMINANCE`] (the
+// blackhole is the one field that wears more than the mid twin: a
+// thin ring has no area to compete with, and the hero wants its light).
+
+/// The hole's radius, a share of the stage's SHORT side: a disk the
+/// default 554x281 stage can hold whole - ~56 px - with the ring and
+/// the glow fading to nothing well inside the header and footer bands.
+pub(crate) const HOLE_SHARE: f64 = 0.20;
+
+/// The ring's inner ramp, px: the hole's edge takes one pixel to rise
+/// from black to the ring's full light (the edge never steps), and
+/// [`RING_WIDTH`] to fall outward to the glow.
+pub(crate) const RING_INNER: f64 = 1.0;
+pub(crate) const RING_WIDTH: f64 = 4.5;
+
+/// The event horizon's glow: its peak weight at the ring's outer
+/// edge (a third of the ring's light, so the ring reads as a ring
+/// and the glow as its atmosphere), its e-fold reach in px, and its
+/// lean - the approaching side brighter by this share.
+pub(crate) const HORIZON_PEAK: f64 = 0.35;
+pub(crate) const HORIZON_REACH: f64 = 30.0;
+pub(crate) const HORIZON_LEAN: f64 = 0.35;
+
+/// The hole's radius for a stage, px.
+#[must_use]
+pub(crate) fn hole_radius(sw: i32, sh: i32) -> f64 {
+    HOLE_SHARE * f64::from(sw.min(sh).max(0))
+}
+
+/// The blackhole's weight at a stage-local pixel, PURE (night-cafe-8):
+/// nothing inside the hole (the panel's black), the ring's raised
+/// light at the hole's edge, the event horizon's glow outward - a
+/// raised cosine up over [`RING_INNER`] and down over
+/// [`RING_WIDTH`], the glow an exponential from the ring's outer
+/// edge leaning toward its approaching side (the stage's RIGHT, the
+/// disk's matter rising toward the viewer there). Never above 1.
+#[must_use]
+pub(crate) fn blackhole_weight(px: i32, py: i32, sw: i32, sh: i32) -> f64 {
+    let hole = hole_radius(sw, sh);
+    if hole <= 0.0 {
+        return 0.0;
+    }
+    let dx = f64::from(px) + 0.5 - f64::from(sw) / 2.0;
+    let dy = f64::from(py) + 0.5 - f64::from(sh) / 2.0;
+    let d = (dx * dx + dy * dy).sqrt();
+    if d <= hole - RING_INNER {
+        return 0.0;
+    }
+    let ring = if d <= hole {
+        0.5 + 0.5 * (std::f64::consts::PI * (d - hole) / RING_INNER).cos()
+    } else if d < hole + RING_WIDTH {
+        0.5 + 0.5 * (std::f64::consts::PI * (d - hole) / RING_WIDTH).cos()
+    } else {
+        0.0
+    };
+    // The glow begins OUTSIDE the hole: the hole's own edge is the
+    // ring's ramp alone, crisp.
+    // Five reaches out the glow lands on exactly nothing (the void
+    // is black by law, as every field's is; the step is below the
+    // byte's own resolution - the tail there reads 0.4% of the ink).
+    let reach = d - hole - RING_WIDTH;
+    let glow = if d <= hole || reach > 5.0 * HORIZON_REACH {
+        0.0
+    } else {
+        HORIZON_PEAK * (-reach / HORIZON_REACH).exp() * (1.0 + HORIZON_LEAN * dx / d)
+    };
+    ring.max(glow).clamp(0.0, 1.0)
+}

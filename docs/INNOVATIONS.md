@@ -24,11 +24,12 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
-### night-cafe-8 (2026-12-29) — the corners passed whole, two crests at 2.5x, the ambient lane never tears
+### night-cafe-8 (2026-12-29) — the corners passed whole, two crests at 2.5x, the ambient lane never tears, the blackhole
 
 The owner's sixth UI night on the set-master window: the rim's
 corner cut audited and retired, two crests at 2.5x the pace, the
-blink audited lane by lane. The record is
+blink audited lane by lane, the still sky replaced by the
+blackhole. The record is
 [audit-night-cafe-8.md](audit-night-cafe-8.md).
 
 1. **The corners are walked, and the perimeter is the rounded
@@ -81,6 +82,27 @@ blink audited lane by lane. The record is
    pins beside the acquire policy. What stays the owner's: whether
    the blink still shows on the seat (a compositor-side diff would
    be outside this tree) - the next report tells.
+4. **The blackhole is the backdrop** — the still sky rated 5/10 and
+   the owner named the pick: "the center circle, the hole, black
+   matching the default black background; the ring around it and
+   the event horizon dynamic, following the theme - this one is
+   rare." A pure function of the stage-local pixel's place: a black
+   disk at the stage's center (20% of the short side), a ring hugging
+   its edge (a raised cosine 1 px up from the hole and 4.5 px down,
+   the live color's RING twin at full weight - 75% of the live color,
+   the one backdrop field above the mid twin: a thin ring has no
+   area to compete with the plates), and the event horizon's glow
+   (a third of the ring at its outer edge, an e-fold every 30 px,
+   exactly nothing five reaches out) leaning 35% toward its
+   approaching side - the beaming the first M87 image made famous.
+   The still sky and the settling dust stay one word away, pinned
+   (their window-seat pin iterates both). Instruments: the pure-law
+   pins (the hole black, the ring's peak at the horizon, the monotone
+   glow, the lean's ratio, the e-fold, the bounds), the rendered stage
+   exactly the law with a sentinel exclusion (the ring a thin closed
+   loop, 422 pixels at 0.9+), the ink twin byte-exact, the pick, the
+   window-seat count against the cells' rects, the rendered
+   before/after under three colors.
 
 ### night-cafe-7 (2026-12-29) — the still sky, the long crest, the ambient furniture
 

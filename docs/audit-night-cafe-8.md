@@ -134,7 +134,56 @@ What stays the owner's: whether a blink still shows on the seat. A
 compositor-side diff or release policy is outside this tree; the
 next report tells, and the lane is named for it.
 
-## 4. The fleet
+## 4. The blackhole
+
+The owner's word: "ganti ke blackhole aja - the center circle, the
+hole, black matching the default black background; the circle/ring
+around it is dynamic following the theme, and the event horizon
+likewise - this one is rare."
+
+The law (`window_fields.rs` `blackhole_weight`, a pure function of
+the stage-local pixel's place):
+
+- the hole: a disk at the stage's center, 20% of the stage's short
+  side (56.2 px on the shipped 554x281 stage) - pure black, nothing
+  painted inside it (the panel's own black);
+- the ring: a raised cosine rising over 1 px from the hole's edge
+  and falling over 4.5 px outward, at full weight the live color's
+  RING twin - 75% of the live color (#A855F7 -> (126, 63, 185)); the
+  one backdrop field above the mid twin: a thin ring has no area to
+  compete with the plates, and the owner's hero wants its light;
+- the event horizon's glow: from the ring's outer edge outward, a
+  third of the ring's light, an e-fold every 30 px, exactly nothing
+  five reaches out (the void black by law), leaning 35% toward the
+  stage's right - the beaming the first M87 image made famous (the
+  side a disk's matter approaches from glows brighter).
+
+Tuned on the renders: the first cut (a quarter of the mid twin's
+light for the glow, a 22 px reach, the mid twin for the ring) read
+as a faint circle - the owner's "rare" wanted a hero; the glow rose
+to a third of the ring over 30 px and the ring took its own 75% twin
+and 4.5 px. The glow was also first evaluated inside the hole's
+one-pixel ramp, where it outweighed the ramp and softened the
+horizon's edge; it begins outside the hole now, the edge the ring's
+ramp alone (the pure-law pin caught it: the ramp's first pixel read
+0.41 where the ramp says 0.21).
+
+Pinned (the backdrop's part five): the pure law (the hole black at
+five probes, the last pixel inside the ramp black, the ring's peak
+at the horizon's radius on the center row, the monotone glow, the
+lean's ratio and the e-fold, the y symmetry, the void exactly zero at
+the corners, every pixel bounded); the rendered stage exactly the law
+through the LUT (the hole and the void the painter's black, a
+sentinel exclusion surviving whole, the ring a thin closed loop -
+422 pixels at 0.9+ on the shipped stage, measured and pinned); the
+ink twin byte-exact; the pick; the window's own seat (exactly the
+LUT-lit pixels outside the cells' rects, counted from the rects).
+The still sky and the settling dust keep their own pins (part four's
+seat pin iterates both). Rendered before/after under three colors
+(the scratch harness): the still sky against the blackhole under the
+default pair, the blackhole under the spaceship steel and a red.
+
+## 5. The fleet
 
 Added as the night's commits ride; see the CHANGELOG's night-cafe-8
 entry.

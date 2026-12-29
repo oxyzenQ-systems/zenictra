@@ -46,7 +46,15 @@ use super::*;
 //   pixels, a few bright and many faint under a luminosity law, in
 //   the live color's mid twin. No line, no wash: nothing to collide
 //   with a separator, the stage is black, and only the cells' rects
-//   yield.
+//   yield. Retired as the pick by night-cafe-8's review (5/10),
+//   implemented and pinned.
+// - `WindowBackdrop::BlackHole` (night-cafe-8, the owner's named pick:
+//   "the center circle, the hole, black matching the default black
+//   background; the ring around it and the event horizon dynamic,
+//   following the theme - this one is rare") - a black disk at the
+//   stage's center wearing a thin bright ring of the live color's mid
+//   twin at its edge, the event horizon's glow falling outward and
+//   leaning toward its approaching side (window_fields.rs).
 // - `WindowBackdrop::SettlingDust` (night-cafe-7's second candidate,
 //   the owner passed on it; implemented and pinned) — the sky's own
 //   stars, their density rising toward the floor bar: a gradient
@@ -246,6 +254,13 @@ pub(crate) enum WindowBackdrop {
     /// pick): the still sky's stars, their density rising toward the
     /// floor bar — a gradient made of points, the stage itself black.
     SettlingDust,
+    /// The blackhole (night-cafe-8, the owner's named pick after the
+    /// still sky's 5/10): a black disk at the stage's center — the
+    /// hole, the panel's own black — wearing a thin bright ring of the
+    /// live color's mid twin at its edge, the event horizon's glow
+    /// falling outward from it. The shape reads by its ring: light
+    /// that is a hole.
+    BlackHole,
 }
 
 /// The ACTIVE candidate — the owner's call (night-caffeine-3's two
@@ -255,7 +270,10 @@ pub(crate) enum WindowBackdrop {
 /// ("ugly - a weird collision with the grey border line"); two star
 /// fields were offered, and the owner named the still sky (the
 /// settling dust stays one word away, implemented and pinned).
-pub(crate) const WINDOW_BACKDROP: WindowBackdrop = WindowBackdrop::StillSky;
+/// night-cafe-8: the still sky rated 5/10 and the owner named the
+/// blackhole ("this one is rare"); every earlier candidate stays one
+/// word away, implemented and pinned.
+pub(crate) const WINDOW_BACKDROP: WindowBackdrop = WindowBackdrop::BlackHole;
 
 /// The mid twin's luminance, a share of the live color's bytes
 /// (night-cafe-6): the live color's MID twin — brighter than the
@@ -280,16 +298,36 @@ pub(crate) fn mid_ink(color: Rgb) -> Rgb {
     }
 }
 
+/// The blackhole's ring ink, a share of the live color's bytes
+/// (night-cafe-8): brighter than the mid twin — a thin ring has no
+/// area to compete with the plates, and the hero wants its light — a
+/// quarter short of the live color the cells' plates wear. The same
+/// byte-scaling law [`ambient_ink`] rides. Pure — pinned beside the
+/// ambient law.
+pub(crate) const RING_LUMINANCE: f64 = 0.75;
+
+/// The live color's ring twin: the color at [`RING_LUMINANCE`]. Pure.
+#[must_use]
+pub(crate) fn ring_ink(color: Rgb) -> Rgb {
+    Rgb {
+        r: (f64::from(color.r) * RING_LUMINANCE) as u8,
+        g: (f64::from(color.g) * RING_LUMINANCE) as u8,
+        b: (f64::from(color.b) * RING_LUMINANCE) as u8,
+    }
+}
+
 /// The variant's own ink for a live color — the painter's single
 /// resolution point (the caller hands the live color, never a
 /// hand-picked twin): the horizon and the star fields wear the mid
-/// twin, the two washes the 30% ambient twin. Pure.
+/// twin, the blackhole its ring twin, the two washes the 30% ambient
+/// twin. Pure.
 #[must_use]
 pub(crate) fn backdrop_ink(variant: WindowBackdrop, color: Rgb) -> Rgb {
     match variant {
         WindowBackdrop::LongHorizonStars
         | WindowBackdrop::StillSky
         | WindowBackdrop::SettlingDust => mid_ink(color),
+        WindowBackdrop::BlackHole => ring_ink(color),
         WindowBackdrop::AuroraVault | WindowBackdrop::NebulaVignette => ambient_ink(color),
     }
 }
@@ -456,10 +494,11 @@ mod fields;
 // names).
 #[cfg(test)]
 use fields::{
-    DUST_FLOOR, HORIZON_CORE_AA, HORIZON_CORE_HALF, HORIZON_GLOW_PEAK, HORIZON_GLOW_SIGMA,
-    HORIZON_SAG, SKY_DEN, SKY_MAG_FLOOR, SKY_MAG_POWER, horizon_line_y,
+    DUST_FLOOR, HOLE_SHARE, HORIZON_CORE_AA, HORIZON_CORE_HALF, HORIZON_GLOW_PEAK,
+    HORIZON_GLOW_SIGMA, HORIZON_LEAN, HORIZON_PEAK, HORIZON_REACH, HORIZON_SAG, RING_INNER,
+    RING_WIDTH, SKY_DEN, SKY_MAG_FLOOR, SKY_MAG_POWER, hole_radius, horizon_line_y,
 };
-use fields::{dust_weight, horizon_weight, sky_weight};
+use fields::{blackhole_weight, dust_weight, horizon_weight, sky_weight};
 
 /// One lit span of the STAGE-LOCAL light: the stage build's own walk
 /// (the span painter of the staged cache — the only caller, so the
@@ -509,6 +548,9 @@ fn paint_lit_span(
             // no gradient to de-band) and the void is byte-black.
             WindowBackdrop::StillSky => sky_weight(px, py),
             WindowBackdrop::SettlingDust => dust_weight(px, py, sh),
+            // The blackhole is stage-local by the same construction:
+            // its center is the stage's.
+            WindowBackdrop::BlackHole => blackhole_weight(px, py, width, sh),
         };
         let color = ink_at(weight, lut);
         let index = base + px as usize;
@@ -547,3 +589,8 @@ mod backdrop_tests_3;
 #[cfg(test)]
 #[path = "../../../test/overlay/backdrop_tests_4.rs"]
 mod backdrop_tests_4;
+
+// night-cafe-8: the blackhole's pins, part five (the file cap).
+#[cfg(test)]
+#[path = "../../../test/overlay/backdrop_tests_5.rs"]
+mod backdrop_tests_5;

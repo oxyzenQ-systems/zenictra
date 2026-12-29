@@ -700,12 +700,16 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   window's separators, boundary bars, scroll thumb and resize handle
   rest in that same dark twin (night-cafe-7's furniture law: a
   theme-following ambient ink, never a hardcoded grey), and behind
-  the viewport sits the STILL SKY (night-cafe-7, the owner's pick
-  from two candidates after the long-horizon line's review): a still
-  field of stars in the live color's mid twin over the black stage —
-  a pure hash of each pixel's place, one star per 1250 px, a few
-  bright and many faint — never a line, never a wash, the cells'
-  black-backed plates alone yielding to it. A click goes down
+  the viewport sits the BLACKHOLE (night-cafe-8, the owner's named
+  pick after the still sky's 5/10): a black disk at the stage's
+  center — the hole, the panel's own black — wearing a thin bright
+  ring of the live color's RING twin (75% of the live color) at its
+  edge, the event horizon's glow falling outward from the ring and
+  leaning toward its approaching side (the beaming the first M87 image
+  made famous) — a pure function of each pixel's place, never a line,
+  never a wash, the cells' black-backed plates alone yielding to it;
+  the still sky and the settling dust (night-cafe-7) stay one word
+  away, implemented and pinned. A click goes down
   in place, with no motion on the wire; only a drag, a touch-born
   gesture, or a pointer that moved since the press is aimed, and the
   grab-jitter law rides the aimed press alone (a no-motion button-down

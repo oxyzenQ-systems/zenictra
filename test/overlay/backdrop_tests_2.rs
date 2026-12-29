@@ -191,6 +191,20 @@ fn the_mid_ink_is_the_live_color_at_its_luminance() {
             "{variant:?} wears the mid twin"
         );
     }
+    // night-cafe-8: the blackhole's ring twin - the live color at 75%,
+    // #A855F7 -> (126, 63, 185): a thin ring has no area to compete
+    // with the plates, and the hero wants its light.
+    let ring = Rgb {
+        r: 126,
+        g: 63,
+        b: 185,
+    };
+    assert_eq!(ring_ink(purple), ring, "the brand purple's ring twin");
+    assert_eq!(
+        backdrop_ink(WindowBackdrop::BlackHole, purple),
+        ring,
+        "the blackhole wears the ring twin"
+    );
     for variant in [WindowBackdrop::AuroraVault, WindowBackdrop::NebulaVignette] {
         assert_eq!(
             backdrop_ink(variant, purple),
@@ -538,13 +552,16 @@ fn the_active_pick_is_a_named_candidate() {
             || WINDOW_BACKDROP == WindowBackdrop::LongHorizonStars
             || WINDOW_BACKDROP == WindowBackdrop::StillSky
             || WINDOW_BACKDROP == WindowBackdrop::SettlingDust
+            || WINDOW_BACKDROP == WindowBackdrop::BlackHole
     );
     // night-cafe-7: the horizon's review ("ugly - a weird collision
     // with the grey border line") retired it as the pick; two star
     // fields were offered and the owner named the still sky.
+    // night-cafe-8: the still sky rated 5/10 and the owner named the
+    // blackhole ("this one is rare").
     assert_eq!(
         WINDOW_BACKDROP,
-        WindowBackdrop::StillSky,
-        "the owner's named pick: the still sky"
+        WindowBackdrop::BlackHole,
+        "the owner's named pick: the blackhole"
     );
 }
