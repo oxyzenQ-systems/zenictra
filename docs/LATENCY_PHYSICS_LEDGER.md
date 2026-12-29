@@ -277,6 +277,7 @@ regression shape, never re-sampled"):
 | `60ae764` (11:00) | 6.6 | 42 | 28 (16..40) | 50 | the witness tax 2 inside |
 | `60ae764` (11:00) | the archive's head, 7.0 | 53 | 25 (13..37) | 82 | the witness tax -12 µs against 0 ±6 - the loaded seat's second quantity |
 | `01a953b` (13:45) | 7.4 | 52 | 23 (11..35) | — | steal 0.00 %, wait 0.01, PSI 0.50 %, the instrument 484 µs - and the SAME push read the bare-metal host lane GREEN (the root Supermassive's row back inside its band), the rotation's other side |
+| `6697c07` (14:05) | 7.4 | — | — | — | the WRITE row green on the same seat that was red at `01a953b`; the seat's red moved to the WITNESS TAX row (7 µs against the pin 0, band -6..6) - the first-swing class the witness tax ledger records, one microsecond past the band edge, the load rotating rows within the seat |
 
 Seven heads, seven seats in turn (7.0, 7.4, 6.8 twice, 6.12-rt, then the
 bare-metal host lane, 6.6 and the archive's head together on the
@@ -290,7 +291,13 @@ theme enum's data rows only - not one byte of the tap, the player's
 touch lane, the batteries or the latency lane's own code - and read
 the root Supermassive lane GREEN on the same push: the seat that was
 red at `60ae764` held its band two windows later on the same bytes,
-the rotation the class predicts.
+the rotation the class predicts. The eighth window (`6697c07`, the
+readings' own docs-only push) completed the rotation's picture: the
+same seat's write row GREEN and its red moved to the witness tax's
+first-swing class (7 against 0 ±6), the second documented
+environment class the ledgers already carry - every product lane
+green on every head, twelve of thirteen lanes in both windows, the
+red a single seat's single row each time.
 
 The same shape as the morning's, four reds on: the write alone, at
 twice its pin, the untraced press at its usual median, the sources

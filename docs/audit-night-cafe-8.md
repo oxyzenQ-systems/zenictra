@@ -356,3 +356,9 @@ witness source calm (steal 0.00 %, wait share 0.01, PSI 0.50 %, the
 instrument's perturbation 484 µs): twelve of thirteen lanes green on
 the landing head, the loaded-seat class holding its record. No band
 moved, no re-sample; the ledger's evening table carries the row.
+The readings' own push (`6697c07`) completed the picture: the same
+seat's WRITE row green and its red moved to the witness tax's
+first-swing class (7 µs against the pin 0, band -6..6) — the second
+documented environment class, one microsecond past the edge, the
+load rotating rows within the seat while every product lane stayed
+green.
