@@ -70,7 +70,9 @@ fn the_rim_crest_walks_the_perimeter_from_the_front_top_left_corner() {
         "half a turn away the crest is nothing"
     );
     // night-cafe-5, the compact crest (the owner's "the rim reads
-    // stuck" cure): the traveling light spans a twelfth of the rim —
+    // stuck" cure), a quarter of the rim since night-cafe-7 (the
+    // owner's "short" word): the traveling light spans the crest's
+    // own half-width each way —
     // the half-light at the span's midpoint, nothing at its edge,
     // and beyond the span the rim is the pure resting ink (the old
     // half-turn wash left a gradient everywhere, and a broad wash
@@ -91,7 +93,7 @@ fn the_rim_crest_walks_the_perimeter_from_the_front_top_left_corner() {
     );
     assert!(
         (rim_wave(0.0, 0.25)).abs() < 1e-9,
-        "a quarter turn is beyond the compact crest — pure ink now, \
+        "a quarter turn is beyond the long crest — pure ink now, \
          the old half-light of the half-turn wash retired"
     );
     // The wrap: a crest at 0.999 lights 0.001's neighborhood (the
@@ -253,7 +255,7 @@ fn the_crest_plays_the_full_360_on_rendered_bytes() {
     // the turn, advances MONOTONE around the perimeter and wraps
     // past the seam — the full 360 plays, frame by frame, proven on
     // pixels rather than promised by a clock. One tick (80 ms of the
-    // 27 s turn) moves the peak one tick's worth; the whole turn
+    // 13.5 s turn) moves the peak one tick's worth; the whole turn
     // visits every edge.
     let (w, h) = (1920, 1200);
     let s = style();

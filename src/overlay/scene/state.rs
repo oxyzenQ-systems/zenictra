@@ -231,7 +231,7 @@ pub(super) struct SceneState {
     /// `+= RIM_TICK_MS` raced the crest at loop speed, its phase
     /// teleporting through every drag and scroll (the border's
     /// "micro blink" the owner's eye named); the wall clock walks
-    /// the crest at its designed 27 s turn whatever the loop's
+    /// the crest at its designed 13.5 s turn whatever the loop's
     /// cadence.
     pub(super) rim_us: u64,
     /// The rim's last painted tick step (elapsed / RIM_TICK_MS) —

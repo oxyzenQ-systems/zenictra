@@ -18,14 +18,15 @@
 
 use super::*;
 
-/// One full turn of the crest around the rim, in ms: twenty-seven
-/// seconds — the ambient pace, slowed 3x at night-cafe-3 and another
-/// 1.5x at night-cafe-4, then doubled in pace at night-cafe-6 (the
-/// owner's word: the rim still read too slow — 2x). The compact crest
-/// (one twelfth of the rim, full live color at its peak) made the
-/// faster walk readable: ~6.5 px per 80 ms tick on the set-master's
-/// frame, never a strobe.
-pub(crate) const RIM_PERIOD_MS: u64 = 27_000;
+/// One full turn of the crest around the rim, in ms: thirteen and a
+/// half seconds — the ambient pace, slowed 3x at night-cafe-3 and
+/// another 1.5x at night-cafe-4, then doubled in pace at night-cafe-6
+/// and doubled again at night-cafe-7 (the owner's word, twice: the
+/// rim still read too slow — 2x). The long crest (a quarter of the
+/// rim since night-cafe-7, full live color at its peak) carries the
+/// faster walk: ~13 px per 80 ms tick on the set-master's frame, a
+/// readable slide, never a strobe.
+pub(crate) const RIM_PERIOD_MS: u64 = 13_500;
 
 /// The rim's own tick: the crest advances every 80 ms (about twelve
 /// steps a second), the slowest clock the player owns.
@@ -60,20 +61,23 @@ pub(crate) fn rim_pos(x: i32, y: i32, outer: (i32, i32, i32, i32)) -> f64 {
 }
 
 /// The crest's half-width, as a fraction of the perimeter
-/// (night-cafe-5): the traveling light spans one twelfth of the rim
-/// (a ~180 px banner on the set-master's frame), its peak at the
-/// phase, falling to nothing at a twenty-fourth each way.
+/// (night-cafe-7): the traveling light spans a QUARTER of the rim
+/// (a ~546 px banner on the set-master's frame), its peak at the
+/// phase, falling to nothing at an eighth each way.
 ///
 /// night-cafe-5, the owner's live report ("the rim reads stuck, not
 /// playing the 360"): the first crest was a raised cosine HALF A
 /// TURN wide — a thousand-pixel ambient wash whose peak's 3 px step
 /// per tick was invisible against the gradient it sat inside. The
 /// pace was already right (the owner set it); the SHAPE read dead.
-/// The compact crest is the fix: one distinct light, full live
-/// color at its peak and pure ink a twenty-fourth of the rim away,
-/// so the SAME 80 ms tick now moves a READABLE light around the
-/// border — the 360 plays.
-pub(crate) const RIM_CREST_HALF: f64 = 1.0 / 24.0;
+/// The compact crest (one twelfth, a twenty-fourth each way) was the
+/// fix that night. night-cafe-7, the owner's review: the crest read
+/// SHORT and slow — the pace doubled (RIM_PERIOD_MS) and the body
+/// doubled with it (a quarter of the rim, an eighth each way): at
+/// twice the speed the long crest's peak still slides ~13 px a
+/// tick, the readable walk the compact one bought at half the pace,
+/// and the half-turn wash stays retired by the same arithmetic.
+pub(crate) const RIM_CREST_HALF: f64 = 1.0 / 12.0;
 
 /// The crest's weight at one perimeter position, pure: 1.0 under the
 /// crest's peak, a raised cosine falling to 0.0 at

@@ -676,13 +676,14 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   compositor only on a change of shape. The window's border is
   AMBIENT and alive (night-cafe-1): it rests in the picked color's
   own dark twin and one crest of the live color walks it clockwise
-  from the front top-left corner, one turn every twenty-seven seconds (the
-  night-cafe-3 3x slowdown, the night-cafe-4 1.5x on top, the
-  night-cafe-6 2x pace-up: the compact crest reads at the faster walk) — a COMPACT
-  traveling light since night-cafe-5 (one twelfth of the rim, full
-  live color at its peak, wrapping the seam; the half-turn wash it
-  replaced read static whatever its pace, the shape was the
-  defect), on
+  from the front top-left corner, one turn every thirteen and a half
+  seconds (the night-cafe-3 3x slowdown, the night-cafe-4 1.5x on top,
+  the night-cafe-6 and night-cafe-7 2x pace-ups on the owner's word) —
+  a LONG traveling light since night-cafe-7 (a quarter of the rim, full
+  live color at its peak, wrapping the seam; one whole edge of the
+  frame lit at a time, the crest's peak still sliding ~13 px a tick;
+  the compact crest was night-cafe-5's cure for the half-turn wash that
+  read static whatever its pace — the shape was the defect), on
   the player's slowest tick — nothing ticks while the window is
   closed, and the diff engine uploads the rim's moved cells alone. A click goes down
   in place, with no motion on the wire; only a drag, a touch-born

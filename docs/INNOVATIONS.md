@@ -87,7 +87,7 @@ as they close; the record is
    cadence-gated repaints. Instruments: the pure phase pins
    byte-identical through the change + the wall-clock wiring (the
    live-seat shape every Instant clock rides; the crest's smooth
-   27 s walk through a drag is the owner's own next proof).
+   13.5 s walk through a drag is the owner's own next proof).
 3. **The setup ledger audited live** — built and run, three
    stale finds fixed (the canonical trigger spelling, the units'
    blake3 the README always promised, the redundant start).
@@ -313,7 +313,7 @@ ambient life, and the shipped example refreshed.
    a theme or a custom color has no effect") is retired by the
    owner's new word: the rim rests in the live color's own dark twin
    and one crest of the live color walks it clockwise from the
-   front top-left corner, one turn every twenty-seven seconds (night-cafe-3's 3x, night-cafe-4's 1.5x on top, night-cafe-6's 2x pace-up)
+   front top-left corner, one turn every thirteen and a half seconds (night-cafe-3's 3x, night-cafe-4's 1.5x on top, night-cafe-6's and night-cafe-7's 2x pace-ups)
    (`src/overlay/scene/window_rim.rs`: the pure position law along
    the perimeter, a raised-cosine crest, the ink-to-color mix). The
    cost, stated: the crest advances on the player's slowest tick
