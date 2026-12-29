@@ -18,6 +18,22 @@ two halves:
     MEASURED PAIR (the tracee's and its tracer's /proc/<pid>/schedstat —
     the runqueue wait against the run time). Independent of zenictra's
     bytes by construction: the kernel writes them, the battery reads.
+  - The fourth source is the INSTRUMENT's own cost, and the first live
+    run named it: the 6.6 seat's three kernel books read INSIDE the green
+    seats' own range (steal 0.03% of the budget, runqueue wait share
+    0.00, PSI some avg10 0.38%) while its straced write median read 63 us
+    against the pin 28 — on a head whose product bytes were every green
+    seat's own. The guest's books cannot see the host's sub-millisecond
+    scheduling latency between the tracee's syscall stop and the
+    tracer's wake, and that latency IS a strace-mediated duration's
+    floor. The instrument reads it directly: the straced window's press
+    median against the same run's untraced press median (the tracer's
+    own perturbation, the quantity the latency battery already
+    published as provenance) — 750 us on that red seat, 219..488 us on
+    every green seat of two runs. Independent of the code under test to
+    first order: the product's own propagation cancels at the medians
+    (the same run, traced against untraced); a code that adds syscalls
+    per press moves it, and the syscall count is the allowlist's pin.
   - The arbiter, non-widening: a red median with a CALM witness is the
     regression shape and stays red — never re-sampled, because a
     re-sample could wash a real drift out by luck. A red with an
@@ -41,7 +57,9 @@ The thresholds are a FIRST CUT from the physics, not from a fleet
 calibration: steal above 2% of the seat's CPU budget over the window,
 the measured pair waiting on runqueues more than it ran (a wait share
 above a half), PSI's own "some" avg10 at or above 1%, or its total over
-the window above 1% of the wall. The witness publishes its readings every
+the window above 1% of the wall), and the tracer's own perturbation of
+the press above 600 us (the green seats' first ten readings span 219..488
+us; the first red seat read 750). The witness publishes its readings every
 run (the provenance lane the pin table itself rides — the readings lines
 in the supermassive and e2e logs); the thresholds retune from logged
 readings with their provenance, never widen by a red.
@@ -76,6 +94,7 @@ _STEAL_SHARE_ELEVATED = 0.02      # of the seat's CPU budget over the window
 _WAIT_SHARE_ELEVATED = 0.50       # the pair waited more than it ran
 _PSI_AVG10_ELEVATED = 1.0         # percent, the kernel's own 10 s average
 _PSI_SHARE_ELEVATED = 0.01        # of the wall, the window's own total
+_PERTURBATION_ELEVATED_US = 600   # the tracer's own perturbation of the press
 
 CALM = "calm"
 ELEVATED = "elevated"
@@ -269,6 +288,7 @@ def load(before: SeatSample, after: SeatSample, hz: int | None = None) -> dict:
         "run_ns": None,
         "psi_avg10": None,
         "psi_share": None,
+        "perturbation_us": None,  # the instrument's reading joins later
         "absent": sorted(set(before.absent) | set(after.absent)),
     }
     if before.steal_j is not None and after.steal_j is not None:
@@ -289,6 +309,16 @@ def load(before: SeatSample, after: SeatSample, hz: int | None = None) -> dict:
         out["psi_share"] = ((after.psi["some_total_us"] - before.psi["some_total_us"]) * 1e3
                             / wall_ns)
     return out
+
+
+def instrument(straced_med: int | None, untraced_med: int | None) -> dict:
+    """The instrument's own reading for one window: the straced press
+    median against the same run's untraced press median — the tracer's
+    own perturbation of the product's path (microseconds). None where
+    either median is missing: never a zero pretending to be a reading."""
+    if straced_med is None or untraced_med is None:
+        return {"perturbation_us": None}
+    return {"perturbation_us": straced_med - untraced_med}
 
 
 def _pct(share: float | None) -> str:
@@ -312,6 +342,12 @@ def describe(window: dict) -> str:
         + ("absent" if window["psi_avg10"] is None else f"{window['psi_avg10']:.2f}%")
         + f", {_pct(window['psi_share'])} of the {window['wall_s']:.1f} s window"
     )
+    if window.get("perturbation_us") is None:
+        parts.append("the tracer's own perturbation absent (no press median "
+                     "to contrast this run)")
+    else:
+        parts.append(f"the tracer's own perturbation {window['perturbation_us']} us "
+                     "(the straced press against the untraced, at the medians)")
     if window["absent"]:
         parts.append("absent: " + "; ".join(window["absent"]))
     return ", ".join(parts)
@@ -332,6 +368,11 @@ def sources_above(window: dict) -> list[str]:
     if window["psi_share"] is not None and window["psi_share"] > _PSI_SHARE_ELEVATED:
         high.append(f"PSI some {_pct(window['psi_share'])} of the window over "
                     f"{_PSI_SHARE_ELEVATED * 100:.0f}%")
+    perturbation = window.get("perturbation_us")
+    if perturbation is not None and perturbation > _PERTURBATION_ELEVATED_US:
+        high.append(f"the tracer's own perturbation {perturbation} us over "
+                    f"{_PERTURBATION_ELEVATED_US} us (the seat's scheduling "
+                    "as the tracer itself felt it)")
     return high
 
 
@@ -344,7 +385,10 @@ def witness(window: dict) -> tuple[str, str]:
     text = describe(window)
     if high:
         return ELEVATED, "the load named: " + "; ".join(high) + " — " + text
-    readable = [s for s in ("steal_share", "wait_share", "psi_share") if window[s] is not None]
+    readable = [s for s in ("steal_share", "wait_share", "psi_share")
+                if window[s] is not None]
+    if window.get("perturbation_us") is not None:
+        readable.append("perturbation_us")
     if not readable:
         return ABSENT, "no source read — " + text
     return CALM, text

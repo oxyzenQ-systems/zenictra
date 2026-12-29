@@ -1557,6 +1557,19 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
             if window is None:
                 state, text = sm_seatload.ABSENT, "the witness never sampled"
             else:
+                # The instrument's own reading joins the kernel books:
+                # the straced press against the untraced one, the
+                # tracer's perturbation this very window (the first live
+                # reading's teacher — the books the guest keeps cannot
+                # see the host's scheduling as the tracer felt it).
+                window.update(sm_seatload.instrument(
+                    _median(samples["straced press"])
+                    if samples["straced press"] else None,
+                    press_med))
+                led.info(
+                    "the seat-load witness, observed (night-frontier-Z16)",
+                    sm_seatload.describe(window),
+                )
                 state, text = sm_seatload.witness(window)
             if window_index == 1:
                 for what, row in straced_rows:
@@ -1750,12 +1763,9 @@ def _straced_window(led: Ledger, binary: str, user: str, seat_env: list[str],
         return None, None
     if before is None or after is None:
         return srecords, None
-    window = sm_seatload.load(before, after)
-    led.info(
-        "the seat-load witness, observed (night-frontier-Z16)",
-        sm_seatload.describe(window),
-    )
-    return srecords, window
+    # The readings publish in the caller (the loop), beside the
+    # instrument's own reading, once the window's slices exist.
+    return srecords, sm_seatload.load(before, after)
 
 
 def _decompose(led: Ledger, srecords: list[_Press],

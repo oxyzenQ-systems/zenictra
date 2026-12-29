@@ -2883,13 +2883,41 @@ row red with its trail named; an absent witness never opens the gate
 `sm_latency.py` riding it). The thresholds are a first cut from the
 physics, published with every window; they retune from logged
 readings, never widen by a red. The dry-run (`scripts/dev/
-dryrun-seatload.py`, 127 controls) drove the real parsers over
-synthetic proc files, the load arithmetic to the digit, every
-witness state, the arbiter's whole decision table, the band's edges
-to the microsecond, and the battery's OWN loop over a scripted seat —
-and caught the steal column counted twice before any seat saw it.
-RULES (the latency row), CREDIBILITY (row 62), the latency ledger
-and INNOVATIONS carry the law.
+dryrun-seatload.py`) drove the real parsers over synthetic proc
+files, the load arithmetic to the digit, every witness state, the
+arbiter's whole decision table, the band's edges to the microsecond,
+and the battery's OWN loop over a scripted seat — and caught the
+steal column counted twice before any seat saw it.
+
+The first live reading named the fourth source — the instrument's
+own. The first head to carry the witness read green on five seats
+and red on the 6.6 e2e seat: write 63 us (max 281) against the 28
+pin, while its three kernel books read INSIDE the green seats' own
+range (steal 0.03%, runqueue wait share 0.00, PSI some avg10 0.38%
+— the greens read 0.00%, 0.01, 0.23..1.01%) and the product bytes
+were every green seat's own. The arbiter judged as its law said
+(calm books, the regression shape, never re-sampled) and was honest
+and wrong about the cause: a strace-mediated duration is the tracee's
+syscall plus two scheduler handoffs, and the host's sub-millisecond
+scheduling latency between them sits below the guest's steal
+accounting, below PSI and below the measured pair's own schedstat
+(the guest's runqueue saw them run: 484 us waited against 177,839 us
+run). The reading that DID see it was already in the log as
+provenance, never judged: the tracer's own perturbation of the press
+— the straced press median against the same run's untraced one — 750
+us on the red seat against 219..488 us on every green seat of two
+runs. The witness carries it now as its fourth source, joined to the
+kernel books before the witness speaks; the threshold a first cut
+with the readings on either side (600 us); the same law rides it —
+a red under calm books and an elevated instrument is a seat-load
+finding, re-sampled under the calm gate, published, never silent,
+and a seat whose instrument never calms leaves the red standing with
+its trail. The band did not move: the 6.6 write pin stays 28 (16..40).
+The dry-run grew from 61 controls to 72 with the shape itself (the
+6.6 reading judged, the green range calm, the threshold's edge, the
+instrument-only readable window, and the loop's own 6.6 shape on both
+outcomes). RULES (the latency row), CREDIBILITY (row 62), the latency
+ledger and INNOVATIONS carry the law and the reading.
 
 ### night-cafe-7 (2026-12-29) — the still sky, a rim at twice the pace with a long body, the furniture ambient
 

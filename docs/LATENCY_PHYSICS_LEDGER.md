@@ -116,6 +116,67 @@ battery's own loop over a scripted seat — one window on a calm
 seat, exactly three on a seat that never calms, the gate shut on
 every loaded re-sample.
 
+## The first live reading named the fourth source (night-frontier-Z16, move 1 — the instrument half)
+
+The first head to carry the witness (`7fe57a4`, 2026-12-29 — one run,
+one binary, six seats) read as follows:
+
+| seat | steal | wait share | PSI some avg10 | write median (us) | pin (band) | the tracer's own perturbation (us) | verdict |
+|---|---|---|---|---|---|---|---|
+| host lane, 7.0 azure | 0.00% | 0.01 | 0.59% | 18 | 25 (13..37) | 219 | pass |
+| 6.8 guest | 0.00% | 0.01 | 0.23% | 22 | 23 (13..33) | 302 | pass |
+| 6.12-rt guest | 0.00% | 0.01 | 1.01% | 23 | 26 (14..38) | 235 | pass |
+| 7.4 guest | 0.00% | 0.01 | 0.28% | 26 | 23 (11..35) | 265 | pass |
+| the archive's head | 0.00% | 0.01 | 0.58% | 30 | 25 (13..37) | 398 | pass |
+| 6.6 guest | 0.03% | 0.00 | 0.38% | 63 (max 281) | 28 (16..40) | 750 | red, the books calm |
+
+The 6.6 red: the three kernel books read INSIDE the green seats' own
+range, the straced write median read twice the pin, and the product
+bytes were every green seat's own (the head's diff was the battery and
+its docs — the e2e seats built the same code). The arbiter judged as
+its law said — calm witness, the regression shape, never re-sampled —
+and the verdict was honest and wrong about the cause: the seat was
+loaded in a way the guest's books cannot see. A strace-mediated
+duration is the tracee's syscall plus two scheduler handoffs (the
+syscall-entry stop to the tracer's wake, the exit stop to its wake
+again), and the host's sub-millisecond scheduling latency between
+them sits below the guest's steal accounting (the paravirt steal
+clock's own granularity), below PSI, and below the measured pair's own
+schedstat — the guest's runqueue saw them run (484 µs waited against
+177,839 µs run) while the host kept scheduling them slowly. The
+reading that DID see it was already in the log as provenance, never
+judged: the tracer's own perturbation of the press — the straced press
+median against the same run's untraced one — 750 µs on the red seat
+against 219..488 µs on every green seat of two runs.
+
+So the witness carries a fourth source, the INSTRUMENT's own: each
+window's straced press median against the run's untraced press median,
+joined to the kernel books before the witness speaks (the readings NOTE
+carries all four). It is the quantity a straced row actually rides —
+the tracer's ping-pong is the floor of every `-T` duration — and it is
+independent of the code under test to first order: the same run, the
+same code, traced against untraced, the product's own propagation
+cancels at the medians; a code that adds syscalls per press moves the
+allowlist's pin, not this one's. The threshold is a first cut with the
+two runs' readings on either side of it: 600 µs (219..488 green, 750
+red), and the same law rides it — a red under calm books and an
+elevated instrument is a seat-load finding, re-sampled under the calm
+gate, published, never silent; a seat whose instrument never calms
+leaves the red standing with its trail; the instrument at its line is
+not over it. The dry-run grew the shape: the 6.6 reading itself (calm
+books, the instrument alone names the load), the green range reading
+calm, the threshold edge, an instrument-only readable window (never
+ABSENT while it reads), and the loop's own 6.6 shape — a red under calm
+books re-samples and passes WITH the finding, a never-calming
+instrument leaves the red standing, the readings NOTE carrying the
+instrument's number beside the books.
+
+What the day's reading does not change: the band. The 6.6 write pin
+stays 28 (16..40) — the seat's red is a finding, not a re-pin, and the
+arbiter never widened. The three kernel books stay too: a guest-side
+load (the seat's own tenants, its own runqueue) is theirs to name; the
+instrument names the host's.
+
 ## The closure row's band
 
 The chain's endpoints are kernel-stamped and its middle is

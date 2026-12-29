@@ -419,16 +419,49 @@ avg10 at or above 1% or its window share above 1%), published with
 every window as the provenance lane the pins themselves ride; they
 retune from logged readings, never widen by a red.
 
+The first live reading named the fourth source — the INSTRUMENT's
+own. The first head to carry the witness read green on five seats
+(write 18..30 us) and red on the 6.6 e2e seat (63 us, max 281,
+against the 28 pin) while that seat's three kernel books read
+INSIDE the green seats' own range (steal 0.03%, wait share 0.00,
+PSI some avg10 0.38%) and the product bytes were every green seat's
+own. The arbiter judged as its law said and was honest and wrong
+about the cause: a strace-mediated duration is the tracee's syscall
+plus two scheduler handoffs, and the host's sub-millisecond
+scheduling latency between them sits below the guest's steal
+accounting, below PSI and below the measured pair's own schedstat
+(the guest's runqueue saw them run: 484 us waited against 177,839
+us run — while the host kept scheduling them slowly). The reading
+that DID see it was already in the log as provenance, never judged:
+the tracer's own perturbation of the press — the straced press
+median against the same run's untraced one — 750 us on the red seat
+against 219..488 us on every green seat of two runs. The witness
+carries it as its fourth source now, joined to the kernel books
+before the witness speaks: the quantity a straced row actually
+rides (the tracer's ping-pong is the floor of every `-T` duration),
+independent of the code under test to first order (the same run,
+traced against untraced, the product's own propagation cancels at
+the medians; a code that adds syscalls per press moves the
+allowlist's pin). Threshold a first cut, 600 us, the readings on
+either side; the same law rides it — a red under calm books and an
+elevated instrument is a seat-load finding, re-sampled under the
+calm gate, published, never silent; a seat whose instrument never
+calms leaves the red standing with its trail. The band did not move
+(the 6.6 write pin stays 28, 16..40): a finding is not a re-pin.
+
 Instruments: the witness and the arbitration (`sm_seatload.py`) + the
 straced window riding them (`sm_latency.py`) + the local dry-run's
-controls (`scripts/dev/dryrun-seatload.py` — the parsers over
-synthetic proc files, the load arithmetic to the digit, every
+controls (`scripts/dev/dryrun-seatload.py`, 72 checks — the parsers
+over synthetic proc files, the load arithmetic to the digit, every
 witness state, the arbiter's whole decision table, the band's edges
-to the microsecond, and the battery's OWN loop over a scripted seat:
-one window on a calm seat, exactly three at the bound, the gate shut
-on every loaded re-sample). The dry-run's first run caught the steal
-column counted twice — the aggregate and the per-cpu rows summed
-together — before any seat saw it.
+to the microsecond, the battery's OWN loop over a scripted seat —
+one window on a calm seat, exactly three at the bound, the gate
+shut on every loaded re-sample — and the instrument's own shape: the
+6.6 reading judged, the green range calm, the threshold's edge, the
+instrument-only readable window, the loop's 6.6 shape on both
+outcomes). The dry-run's first run caught the steal column counted
+twice — the aggregate and the per-cpu rows summed together — before
+any seat saw it.
 
 ### night-frontier-Z15, move 2 (2026-12-28) — the confluence law: three wires, the books commute, the lane serializes
 

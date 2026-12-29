@@ -51,8 +51,12 @@ from sm_report import Ledger  # noqa: E402
 FAILURES = 0
 
 
+CHECKS = 0
+
+
 def check(name: str, ok: bool, detail: str = "") -> None:
-    global FAILURES
+    global FAILURES, CHECKS
+    CHECKS += 1
     mark = "PASS" if ok else "FAIL"
     print(f"[{mark}] {name}" + (f" — {detail}" if detail else ""))
     if not ok:
@@ -150,6 +154,10 @@ def arithmetic_controls() -> None:
           window["psi_avg10"] == 0.3, f"{window['psi_avg10']}")
     check("the window names its length", abs(window["wall_s"] - 10.0) < 1e-9)
     check("no source absent on this seat", window["absent"] == [], str(window["absent"]))
+    check("the kernel books carry no instrument reading until the window joins it",
+          window["perturbation_us"] is None
+          and "tracer's own perturbation absent" in sm_seatload.describe(window),
+          str(window.get("perturbation_us")))
 
     # the absent sources ride as None, never as a zero
     bare_b = sm_seatload.SeatSample(wall_ns=0)
@@ -211,6 +219,42 @@ def witness_controls() -> None:
     state, text = sm_seatload.witness(partial)
     check("one readable source over its line is still a load",
           state == sm_seatload.ELEVATED, text)
+
+    # The instrument's own reading: the medians in, the perturbation
+    # out; a missing median is absent, never zero.
+    check("the instrument reads the straced press against the untraced one",
+          sm_seatload.instrument(948, 198) == {"perturbation_us": 750}
+          and sm_seatload.instrument(419, 200) == {"perturbation_us": 219},
+          str(sm_seatload.instrument(948, 198)))
+    check("a missing median reads absent, never a zero",
+          sm_seatload.instrument(None, 200) == {"perturbation_us": None}
+          and sm_seatload.instrument(700, None) == {"perturbation_us": None},
+          "the instrument invented a reading")
+
+    # the first live reading's shape: every kernel book calm (inside the
+    # green seats' own range), the instrument alone elevated.
+    red_seat = dict(base, steal_share=0.0003, wait_share=0.003, psi_avg10=0.0038,
+                    perturbation_us=750)
+    state, text = sm_seatload.witness(red_seat)
+    check("the 6.6 seat's shape: calm books, the instrument alone names the load",
+          state == sm_seatload.ELEVATED
+          and "the tracer's own perturbation 750 us over 600 us" in text
+          and "steal 0.03%" in text, text)
+    green_seat = dict(base, perturbation_us=488)
+    state, text = sm_seatload.witness(green_seat)
+    check("the green seats' own range (219..488 us) reads calm",
+          state == sm_seatload.CALM and "the tracer's own perturbation 488 us" in text,
+          text)
+    edge = dict(base, perturbation_us=600)
+    state, _ = sm_seatload.witness(edge)
+    check("the threshold itself is not over the line",
+          state == sm_seatload.CALM, "600 us read as a load")
+    bare = dict(base, steal_share=None, steal_ms=None, wait_share=None,
+                psi_avg10=None, psi_share=None, perturbation_us=400,
+                absent=["PSI: absent", "steal: absent", "schedstat: absent"])
+    state, text = sm_seatload.witness(bare)
+    check("the instrument alone is a readable source (never ABSENT while it reads)",
+          state == sm_seatload.CALM and "perturbation 400 us" in text, text)
 
 
 # ── The sample over synthetic files ─────────────────────────────────────
@@ -385,7 +429,10 @@ def _run_loop(script: list[tuple[dict | None, dict]]) -> tuple[Ledger, int]:
             "wake slice": [150] * 9, "decision slice": [400] * 9,
             "frame write cost": [canned["write"]] * 9,
             "deliver slice": [canned["deliver"]] * 9,
-            "closure": [1] * 9, "straced press": [700] * 9,
+            "closure": [1] * 9,
+            # the untraced press median of this loop reads 200 (the
+            # Window A stub): the canned straced press IS the instrument
+            "straced press": [canned.get("straced", 700)] * 9,
         }
 
     saved = {
@@ -507,9 +554,10 @@ def window_controls() -> None:
           window is not None and abs(window["steal_share"] - 0.0005) < 1e-12
           and abs(window["wait_share"] - 60 / 70) < 1e-12, str(window))
     note = [d for k, r, d in led.rows if r == "the seat-load witness, observed (night-frontier-Z16)"]
-    check("the readings publish as the provenance NOTE",
-          len(note) == 1 and "steal 0.05% of the seat's budget (10 ms)" in note[0]
-          and "runqueue wait share 0.86" in note[0], str(note))
+    check("the readings publish in the loop, beside the instrument's own — never here",
+          not note and window.get("perturbation_us") is None
+          and "steal 0.05% of the seat's budget (10 ms)" in sm_seatload.describe(window),
+          f"note={note}")
 
 
 def sm_report_step(led: Ledger):
@@ -577,6 +625,38 @@ def loop_controls() -> None:
           and "could not read" in [d for k, r, d in led.rows if r == WRITE_ROW][0],
           f"windows={windows}")
 
+    # The instrument source (the first live reading's teacher): the
+    # kernel books calm, the straced press 900 us above the untraced one.
+    note = [d for k, r, d in led.rows if r == "the seat-load witness, observed (night-frontier-Z16)"]
+    led, windows = _run_loop([(CALM_WINDOW, in_band)])
+    note = [d for k, r, d in led.rows if r == "the seat-load witness, observed (night-frontier-Z16)"]
+    check("the readings NOTE carries the instrument's own reading (500 us: 700 straced against 200)",
+          len(note) == 1 and "the tracer's own perturbation 500 us" in note[0]
+          and "steal 0.10%" in note[0], str(note))
+
+    # The instrument rides the samples (the loop derives it from the
+    # window's own slices, never from a scripted key): the straced
+    # press 1100 against the untraced 200 reads 900 us.
+    loud = dict(red, straced=1100)
+    led, windows = _run_loop([(CALM_WINDOW, loud), (CALM_WINDOW, in_band)])
+    finding = [d for k, r, d in led.rows if r == WRITE_ROW][0]
+    check("a red under calm books and an elevated instrument re-samples — the 6.6 shape, judged",
+          windows == 2 and _kinds(led, WRITE_ROW) == ["PASS"]
+          and "SEAT-LOAD FINDING" in finding
+          and "the tracer's own perturbation 900 us over 600 us" in finding
+          and f"a calm re-sample read {in_band['write']} us" in finding, finding)
+    led, windows = _run_loop([(CALM_WINDOW, loud), (CALM_WINDOW, loud),
+                              (CALM_WINDOW, loud), (CALM_WINDOW, in_band)])
+    exhausted = [d for k, r, d in led.rows if r == WRITE_ROW][0]
+    check("a seat whose instrument never calms leaves the red standing, the trail named",
+          windows == 3 and _kinds(led, WRITE_ROW) == ["FAIL"]
+          and "never calmed inside the bound" in exhausted, exhausted)
+    led, windows = _run_loop([(CALM_WINDOW, dict(red, straced=800))])
+    check("the instrument at its line is calm — the red is the regression shape",
+          windows == 1 and _kinds(led, WRITE_ROW) == ["FAIL"]
+          and "never re-sampled" in [d for k, r, d in led.rows if r == WRITE_ROW][0],
+          f"windows={windows}")
+
     # The unpinned slices ride _judge untouched: the wake on every line
     # publishes, never a band.
     led, windows = _run_loop([(LOAD_WINDOW, red), (CALM_WINDOW, in_band)])
@@ -604,7 +684,7 @@ def main() -> int:
     if FAILURES:
         print(f"FAIL: {FAILURES} control(s) red — the arbiter is not honest")
         return 1
-    print("PASS: every seat-load control green")
+    print(f"PASS: all {CHECKS} seat-load controls green")
     return 0
 
 
