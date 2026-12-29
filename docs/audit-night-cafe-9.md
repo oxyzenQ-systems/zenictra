@@ -235,3 +235,14 @@ ONE µs past the edge, max 65), every witness source calm (steal
 on the bands window by window (66, 52/35, 50, 38) — the loaded-seat
 class draining with the hour; no band moved, no re-sample; the
 ledger's evening table carries the row.
+
+The third follow-on window (`06710c9`, docs-only, read 17:00)
+brought the wave back two seats wide: the archive's head that read
+ONE µs past the edge went green, and 6.8 with 6.12-rt held the
+write row instead (40 µs against 23, band 13..33, max 44; 41 µs
+against 26, band 14..38, max 78), every witness source calm (steal
+0.00/0.03%, wait share 0.01, PSI 0.26/0.95%, the tracer's own
+perturbation 293/431 µs). The evening's load waves, it does not
+drain linearly — the night-cafe-8 shape read again on the landing
+head's own docs-only bytes; no band moved, no re-sample; the
+ledger's evening table carries the row.
