@@ -175,8 +175,8 @@ verification summed, 16 s wall, against the leg's 12-minute cap.
   `ztramp_null` (11) now and the dry-run pins the law. The same lane
   read the corrected floor certificate green on every row.
 
-The dry-run (`scripts/dev/dryrun-trampoline.py`, 32 controls): the
-landed table's every line judged, the
+The dry-run (`scripts/dev/dryrun-trampoline.py`, 34 controls): the
+landed table's every line judged, the noise-floor lane,
 words against the kernel's encoding and the name against the kernel's
 own length law, the walk's state sequence over a
 scripted seat with the held program released on a red round, the level
