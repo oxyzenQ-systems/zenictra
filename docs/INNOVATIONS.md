@@ -381,6 +381,55 @@ ambient life, and the shipped example refreshed.
    never yours to import, set it up by hand. Instrument: the shipped
    example's own parse pin (`the_shipped_example_parses_with_its_arrow_pad`).
 
+### night-frontier-Z16, move 1 (2026-12-29) — the seat-load witness and the non-widening arbiter
+
+The owner approved the residual-closing menu's first row: the
+fleet's reds were judged by a human clicking re-run — a click,
+not a law. The Z11 ledger already recorded a swing a single re-run
+could not clear, and the night before this move the 6.8 e2e seat
+read the write median red on three attempts of one head while the
+host lane read 176 us once; four clicks bought a green. The law,
+in two halves (the record: the night's audit at
+audit-night-frontier-Z16.md):
+
+1. **The witness reads the seat, never the code under test.**
+   Around the straced ladder the battery samples the kernel's own
+   PSI (`/proc/pressure/cpu`), the guest's own steal accounting
+   (`/proc/stat`'s steal column), and the scheduler's accounting for
+   the measured pair — the tracee and its tracer, their runqueue
+   wait against their run time. The kernel writes them; the battery
+   only reads. A source that does not read is named absent, never a
+   zero pretending to be a reading.
+2. **The arbiter, non-widening.** A red median with a calm witness
+   is the regression shape and stays red — never re-sampled (a
+   re-sample could wash a real drift out by luck). A red with an
+   elevated witness is a seat-load finding, published as such and
+   never silently green: the battery re-samples inside its own
+   window, bounded (two re-samples at most), each gated by the
+   witness — only a calm re-sample's median judges, in band (the
+   row passes WITH the finding, the first reading and the witness
+   numbers in the row) or out of band (the red stands as the
+   regression shape). A seat that never calms inside the bound
+   leaves the row red with its trail named: the human re-run stays
+   the arbiter for THAT seat. No witness, no re-sample.
+
+The thresholds are a first cut from the physics (steal above 2% of
+the seat's CPU budget, the pair's wait share above a half, PSI some
+avg10 at or above 1% or its window share above 1%), published with
+every window as the provenance lane the pins themselves ride; they
+retune from logged readings, never widen by a red.
+
+Instruments: the witness and the arbitration (`sm_seatload.py`) + the
+straced window riding them (`sm_latency.py`) + the local dry-run's
+controls (`scripts/dev/dryrun-seatload.py` — the parsers over
+synthetic proc files, the load arithmetic to the digit, every
+witness state, the arbiter's whole decision table, the band's edges
+to the microsecond, and the battery's OWN loop over a scripted seat:
+one window on a calm seat, exactly three at the bound, the gate shut
+on every loaded re-sample). The dry-run's first run caught the steal
+column counted twice — the aggregate and the per-cpu rows summed
+together — before any seat saw it.
+
 ### night-frontier-Z15, move 2 (2026-12-28) — the confluence law: three wires, the books commute, the lane serializes
 
 The "one verdict, two surfaces" law (the mouse and the adopted

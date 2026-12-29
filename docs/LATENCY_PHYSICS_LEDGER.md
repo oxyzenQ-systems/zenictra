@@ -54,7 +54,7 @@ pin per kernel line. The pins, each with its provenance:
 | Line | write | deliver | Provenance |
 | --- | --- | --- | --- |
 | 7.0 | 25±12 | 22±30 | the green runs of 2026-12-21 (rounds 10-17). THE PIN TABLE'S HONEST SHAPE: the CI fleet's hourly load swings the absolute propagation medians 19..217 us across one day's green runs (the press row bit three times — each bite a fleet swing, not a regression), so only the quantities that NEVER swung on any leg any round are pinned (write 19..31 us, deliver -4..48 us, and the closure row keeps its own inline 250 us agreement band), and press/release/wake/decision publish their readings every push, unpinned until a calmer envelope. The wake is bimodal by the loop's own shape (a blocked poll ~150-190 us, an already-readable ring ~3 us). The deliver slice crosses zero by design: the kernel stamps the frame's admission INSIDE the write, before the write returns. AMENDED 2026-12-22 (night-frontier-Z11): the never-swung claim met its first exception — write itself, on the 6.8 seat, a whole-window load day; the record and the reading live in the 6.8 row. |
-| 6.8 | 23±10 | 14±25 | the green e2e runs of 2026-12-21 (the noble GA guest): write 19..28, closure 1. THE FIRST OBSERVED SWING OF A PINNED QUANTITY (2026-12-22, the e2e round on this leg, night-frontier-Z11's record): write median 51 us (max 98) against the band 13..33 — red named the push it moved — with the whole window elevated together (press 91, release 116, wake 65, decision 562): the seat-load signature, not a code move. The failed job's re-run on the same commit judged green (the next run's verdict is the arbiter). The band stays 13..33 — a pin is never widened by a red; the row remains the gross-regression sentinel, and the diagnostic it keeps: a write red with the propagation medians calm is the regression shape, a write red with the whole window elevated is a seat-load day. |
+| 6.8 | 23±10 | 14±25 | the green e2e runs of 2026-12-21 (the noble GA guest): write 19..28, closure 1. THE FIRST OBSERVED SWING OF A PINNED QUANTITY (2026-12-22, the e2e round on this leg, night-frontier-Z11's record): write median 51 us (max 98) against the band 13..33 — red named the push it moved — with the whole window elevated together (press 91, release 116, wake 65, decision 562): the seat-load signature, not a code move. The failed job's re-run on the same commit judged green (the next run's verdict was the arbiter that day — a human click, now a law: the seat-load witness and the arbiter below, night-frontier-Z16). The band stays 13..33 — a pin is never widened by a red; the row remains the gross-regression sentinel, and the diagnostic it keeps: a write red with the propagation medians calm is the regression shape, a write red with the whole window elevated is a seat-load day. THE DAY THE CLICK RAN OUT (2026-12-29, the night-cafe-7 pushes, before the witness landed): the 6.8 e2e seat read write 44, 38 and 64 us on three attempts of one head, every other probe and seat green each time, and the Supermassive host lane read 176 us once against its 25 pin — the arbiter was the re-run click, four times. |
 | 6.6 | 28±12 | 20±30 | the green e2e runs of 2026-12-21 (the mainline guest): write 25..38, closure 1 |
 | 6.12-rt | 26±12 | -2±30 | the RT leg's first run, 2026-12-22 (night-frontier-Z10 row B, the readings line): write 26 us, deliver -2 us, closure 1 us; press 35, release 46, wake 142, decision 418 us published unpinned (the fleet-swing discipline; the RT wake shape stays the observation it is). Bands mirror the 7.0 entry's. |
 | 7.4 | 23±12 | 0±30 | RE-BAKED (night-cybergym-1, 2026-12-22): the line's calm-day write cost settled from the first run's 36 us to the plain lines' own floor — 23 us on the push and 23 again on the arbiter re-run (a repeated reading, the seat's shape; 26 in between, the fleet's swing). The pin follows the repeated measured reading; the day-one 36 stays the named history, and a loaded day above the band rides the arbiter. Deliver unchanged from the first run's 0 us. |
@@ -63,6 +63,58 @@ A kernel line absent from a non-empty table is a red row of its
 own (the forcing row, the Z5 law) — a new LTS cannot land
 silently. A pin is always a measured reading from a green run,
 never a widened band.
+
+## The seat-load witness and the arbiter (night-frontier-Z16, move 1)
+
+The arbiter that told a code drift from a seat's load was a human
+clicking re-run. It is a law now (`scripts/supermassive/sm_seatload.py`,
+the straced window of `sm_latency.py` riding it), in two halves:
+
+- **The witness reads the seat, never the code.** Around the
+  straced ladder the battery samples the kernel's own PSI
+  (`/proc/pressure/cpu`, v4.20+), the guest's own steal accounting
+  (`/proc/stat`'s steal column — the cloud seat's host-contention
+  witness), and the scheduler's accounting for the measured pair —
+  the tracee (the daemon under the tracer) and its tracer, their
+  `/proc/<pid>/schedstat` runqueue wait against their run time. A
+  source that does not read is named absent, never a zero.
+- **The arbiter, non-widening.** A red median with a CALM witness is
+  the regression shape and stays red — never re-sampled (a re-sample
+  could wash a real drift out by luck). A red with an ELEVATED
+  witness is a SEAT-LOAD FINDING, published as such and never
+  silently green: the battery re-samples inside its own window,
+  bounded (two re-samples at most), each gated by the witness — a
+  re-sample under a load again does NOT judge; only a calm
+  re-sample's median decides, in band (the row passes WITH the
+  finding: the first reading and the witness numbers named in the
+  row) or out of band (the red stands as the regression shape). A
+  seat that never calms inside the bound leaves the row red with
+  the trail named — the human re-run remains the arbiter for THAT
+  seat. An absent witness never opens the gate: no witness, no
+  re-sample.
+
+The thresholds are a FIRST CUT from the physics, not a fleet
+calibration, published with every window (the readings lines the
+pins themselves ride): steal above 2% of the seat's CPU budget over
+the window; the pair's runqueue wait share above a half; PSI's
+"some" avg10 at or above 1%; PSI's "some" total above 1% of the
+window's wall. Any one source above its line is a load, and the
+source is named. The readings the fleet logs after this push are
+the calibration's provenance; a threshold retunes from them the
+way a pin does, and a red never widens a band.
+
+The instrument can fail: the dry-run (`scripts/dev/dryrun-seatload.py`)
+drives the real parsers over synthetic proc files (the calm and the
+loaded seat, each source alone, the absent and the malformed shapes
+— the dry-run's own first run caught the steal column counted
+twice, the aggregate and the per-cpu rows summed together), the
+arbitration table over synthetic trails (a calm red never
+re-samples, a calm in-band re-sample passes WITH the finding, a calm
+out-of-band re-sample fails, a seat that never calms fails with its
+trail, the band deciding to the microsecond on both edges), and the
+battery's own loop over a scripted seat — one window on a calm
+seat, exactly three on a seat that never calms, the gate shut on
+every loaded re-sample.
 
 ## The closure row's band
 

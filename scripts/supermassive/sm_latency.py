@@ -117,6 +117,7 @@ from sm_economy import (  # noqa: E402
     _strip_pid,
 )
 from sm_report import Ledger, Step  # noqa: E402
+import sm_seatload  # noqa: E402
 from sm_survival import _read_dropped  # noqa: E402
 
 # The ladder's letters and slots: five tap bubbles (the engine's
@@ -245,8 +246,12 @@ _LATENCY_TABLES: dict[str, dict[str, tuple[int, int]]] = {
     # window rode elevated with it (press 91, release 116, decision
     # 562): the seat-load signature, not a code move. The failed
     # job's re-run on the same commit judged green — the next run's
-    # verdict is the arbiter, and the band stays (a pin is never
-    # widened by a red). What the finding buys the reader: a write
+    # verdict was the arbiter that day — a human click; since
+    # night-frontier-Z16 (move 1) the straced window samples the seat
+    # and the arbiter is a law (sm_seatload.py: a calm red never
+    # re-samples, an elevated red re-samples under a calm gate), and
+    # the band stays (a pin is never widened by a red). What the
+    # finding buys the reader: a write
     # red with the propagation medians calm is still the regression
     # shape; a write red with the whole window elevated is a
     # seat-load day.
@@ -1450,47 +1455,6 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
                 _drain_player(seat_env, binary, player)
 
         # ── Window B: the straced decomposition ────────────────────
-        os.makedirs(_TRACE_DIR, exist_ok=True)
-        subprocess.run(["chown", "-R", user, _TRACE_DIR], check=True,
-                       timeout=15)
-        if os.path.exists(_TRACE_PATH):
-            os.remove(_TRACE_PATH)
-        straced_player = None
-        try:
-            straced_player, _reader = _spawn_player(
-                led, seat_env, binary, strace
-            )
-            if straced_player is None:
-                return
-            touch_node = _find_node("zenictra-virtual-touchscreen",
-                                    timeout=10)
-            if touch_node is None:
-                led.fail_row(
-                    "the touchscreen node resolves for the straced window",
-                    "no zenictra-virtual-touchscreen device appeared "
-                    "within 10 s",
-                )
-                return
-            kb = _UsReader(kb_node)
-            touch = _UsReader(touch_node)
-            try:
-                srecords = _run_ladder(led, injector, kb, touch,
-                                       fast_phase=True)
-            finally:
-                kb.close()
-                touch.close()
-            if len(srecords) < 9:
-                return
-        finally:
-            if straced_player is not None:
-                _drain_player(seat_env, binary, straced_player)
-
-        rt_now_us, _mono_now_us = _clock_pair()
-        facts, why = _parse_trace(_TRACE_PATH, rt_now_us)
-        if facts is None:
-            led.fail_row("the latency trace parses", why)
-            return
-
         # The kernel line the pins ride (the single sm_drift
         # keying, RT-aware since night-frontier-Z10 row B: an RT
         # kernel is its own line, so a plain line's latency
@@ -1547,159 +1511,126 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
                     "kernel line",
                "release propagation", release, line)
 
-        # The straced window's decomposition, per clean record: the
-        # write paired with the wake that carried its record (the
-        # nearest preceding poll return — a write cannot precede
-        # its own record's wake), the segments each an independent
-        # difference of independently measured moments.
-        polls = facts["polls"]
-        down_writes = facts["down_writes"]
-        # The time-anchored pairing (the helper's own docstring
-        # carries the finding): the backlog's writes ride ahead of
-        # every ladder press and are skipped by the anchor itself.
-        paired = _pair_writes(srecords[:9], down_writes, _CLOSURE_TOL_US)
-        if len(paired) < 9:
-            led.fail_row(
-                "the chain pairs every clean write with its wake",
-                f"only {len(paired)} of the ladder's 9 records found their "
-                "own down-write in the trace (the first write whose entry "
-                "follows the record's keydown) — the backlog writes rode "
-                "ahead, the pairing refused to guess, the decomposition "
-                "rows refuse to run",
-            )
-            return
-        wake_samples: list[int] = []
-        decision_samples: list[int] = []
-        write_samples: list[int] = []
-        deliver_samples: list[int] = []
-        closure_samples: list[int] = []
-        straced_press: list[int] = []
-        for rec, w in paired:
-            entry = w["ts"]
-            # The poll that carried this record: the LAST poll
-            # ENTERED before the write's entry (the single-threaded
-            # loop: poll, record, write), woken at its entry plus
-            # its own block duration — the -tt stamps are ENTRY
-            # moments (the eleventh round's finding).
-            prior = [p for p in polls if p[0] <= entry]
-            if not prior:
-                led.fail_row(
-                    "the chain pairs every clean write with its wake",
-                    "a record's write has no poll return before it — the "
-                    "pairing broke, the decomposition rows refuse to run",
-                )
-                return
-            poll_entry, poll_dur = prior[-1]
-            poll_wake = poll_entry + poll_dur
-            wake_samples.append(poll_wake - rec.off_press - rec.t_key)
-            decision_samples.append(entry - poll_wake)
-            write_samples.append(w["dur"])
-            # The deliver slice rides the write's RETURN (the entry
-            # stamp plus the write's own duration): the frame's
-            # admission names the moment the kernel took the whole
-            # frame, and the write's cost is its own slice — never
-            # counted twice.
-            deliver_samples.append(
-                rec.t_frame - (w["ts"] + w["dur"] - rec.off_collect)
-            )
-            closure_samples.append(abs(rec.off_press - rec.off_collect))
-            straced_press.append(rec.t_frame - rec.t_key)
-
-        _judge(led, "the wake slice holds its band on this kernel line",
-               "wake slice", wake_samples, line)
-        _judge(led, "the decision slice holds its band on this kernel line",
-               "decision slice", decision_samples, line)
-        _judge(led, "the frame write cost holds its band on this kernel "
-                    "line",
-               "frame write cost", write_samples, line)
-        _judge(led, "the deliver slice holds its band on this kernel line",
-               "deliver slice", deliver_samples, line)
-
-        # The closure row: the two independent bridge samples' own
-        # agreement — the fail-able form of the chain's sum (the
-        # module docstring's named refusal of the tautological
-        # algebra).
-        worst_closure = max(closure_samples) if closure_samples else None
-        worst_local = max(rec.local_drift for rec in srecords[:9])
-        if worst_closure is None:
-            led.fail_row(
-                "the chain's closure row has its samples",
-                "no clean straced record produced a closure reading",
-            )
-        elif worst_closure <= _CLOSURE_TOL_US:
-            led.pass_row(
-                "the chain closes through one measured bridge",
-                f"the press-side and frame-side offset samples agree "
-                f"within {worst_closure} us over {len(closure_samples)} "
-                f"records (the labeled band {_CLOSURE_TOL_US} us; the "
-                f"brackets' own local drift never above "
-                f"{worst_local} us) — the kernel-stamped endpoints and "
-                "the tracer-stamped middle meet at one bridge, and its "
-                "drift is the row",
-            )
-        else:
-            led.fail_row(
-                "the chain closes through one measured bridge",
-                f"the two offset samples disagree by {worst_closure} us "
-                f"over {len(closure_samples)} records (the labeled band "
-                f"{_CLOSURE_TOL_US} us) — a clock step or a hard slew "
-                "rode the window; the environment's own finding, named",
-            )
-
-        # The A/B observation: the tracer's own cost, published
-        # never pinned (window A against window B, both
-        # kernel-stamped at the endpoints).
-        if press_med is not None and straced_press:
-            led.info(
-                "the tracer's own cost, observed (never pinned)",
-                f"the press propagation reads {_median(straced_press)} us "
-                f"under the tracer against {press_med} us untraced — the "
-                f"instrument's own perturbation "
-                f"({_median(straced_press) - press_med} us at the "
-                "medians), the honest price of the decomposition window",
-            )
-
-        # The coalescing shape, observed: the fast phase's writes
-        # against the wakes that carried them, the window bounded
-        # by the phase's own writes. The backlog rode AHEAD of the
-        # clean rounds (the pairing's own finding) and the fast
-        # phase rode BEHIND them, so the fast phase's writes are
-        # the writes after the last PAIRED write — by time, never
-        # by index (the index shape was the backlog's own trap).
-        if len(down_writes) > 9 and paired:
-            clean_end = paired[-1][1]["ts"]
-            fast_writes = [w for w in down_writes if w["ts"] > clean_end]
-            # The fast phase's wakes: the poll RETURNS (entry plus
-            # the block's own duration) inside the phase's window.
-            fast_polls = [p for p in polls
-                          if clean_end <= p[0] + p[1]
-                          <= fast_writes[-1]["ts"] + fast_writes[-1]["dur"]]
-            led.info(
-                "the coalescing shape, observed (never pinned)",
-                f"the 100 ms fast phase landed {len(fast_writes)} down "
-                f"frames across {len(fast_polls)} poll returns — the "
-                "records-per-wake shape the clean regime refuses to "
-                "pin, published as the observation it is",
-            )
-
-        # The day's readings — the provenance lane the first green
-        # run's pins are baked from (one line, greppable). The
-        # empty lists are named, never crashed on (the eighth
-        # round's own lesson: the readings line must survive a
-        # row's missing samples).
-        led.info(
-            "the day's readings (the pin table's provenance lane)",
-            f"line {line}: press {_median(press)} us (max {max(press)}), "
-            f"release "
-            + (f"{_median(release)} us (max {max(release)})"
-               if release else "(no samples — the hold rounds' stamps "
-                               "are named above)")
-            + f", wake {_median(wake_samples)} us, "
-            f"decision {_median(decision_samples)} us, "
-            f"write {_median(write_samples)} us, "
-            f"deliver {_median(deliver_samples)} us — "
-            f"closure {worst_closure} us",
+        # The straced window, under the seat-load witness and the
+        # non-widening arbiter (night-frontier-Z16, move 1). The first
+        # window judges every slice as it always did; a banded slice
+        # that reads red under an ELEVATED witness becomes a seat-load
+        # finding and the battery re-samples — bounded, each re-sample
+        # gated by a CALM witness, the only state whose samples judge.
+        rt_now_us, _mono_now_us = _clock_pair()
+        straced_rows = (
+            ("wake slice", "the wake slice holds its band on this kernel line"),
+            ("decision slice",
+             "the decision slice holds its band on this kernel line"),
+            ("frame write cost",
+             "the frame write cost holds its band on this kernel line"),
+            ("deliver slice",
+             "the deliver slice holds its band on this kernel line"),
         )
+        pending: list[tuple[str, str, list[sm_seatload.Reading]]] = []
+        re_samples = 0
+        window_index = 0
+        while True:
+            srecords, window = _straced_window(
+                led, binary, user, seat_env, strace, kb_node, injector)
+            if srecords is None:
+                for row, what, trail in pending:
+                    # A re-sample window that broke leaves the finding
+                    # red with the trail it had — never a pending row
+                    # that never resolves. The row keeps its own name.
+                    entry = _band_for(what, line)
+                    _verdict, text = sm_seatload.arbitrate(
+                        trail + [sm_seatload.Reading(
+                            0, 0, 0, False, sm_seatload.ABSENT,
+                            "the re-sample window broke (the row above)")],
+                        what, entry[0], entry[1])
+                    led.fail_row(row, text)
+                return
+            window_index += 1
+            facts, why = _parse_trace(_TRACE_PATH, rt_now_us)
+            if facts is None:
+                led.fail_row("the latency trace parses", why)
+                return
+            samples = _decompose(led, srecords, facts)
+            if samples is None:
+                return
+            if window is None:
+                state, text = sm_seatload.ABSENT, "the witness never sampled"
+            else:
+                state, text = sm_seatload.witness(window)
+            if window_index == 1:
+                for what, row in straced_rows:
+                    vals = samples[what]
+                    entry = _band_for(what, line)
+                    if entry is None or not vals:
+                        _judge(led, row, what, vals, line)
+                        continue
+                    med = _median(vals)
+                    reading = sm_seatload.Reading(
+                        med, max(vals), len(vals),
+                        bool(entry[0] - entry[1] <= med <= entry[0] + entry[1]),
+                        state, text)
+                    verdict, detail = sm_seatload.arbitrate(
+                        [reading], what, entry[0], entry[1])
+                    if verdict == "pending":
+                        led.info(
+                            f"the {what} row's seat-load finding "
+                            "(night-frontier-Z16)",
+                            detail + " — re-sampled inside the battery, "
+                            "bounded, each re-sample gated by a calm witness")
+                        pending.append((row, what, [reading]))
+                    else:
+                        _row_of(led, verdict, row, detail)
+                _first_window_rows(led, srecords, facts, samples, press_med,
+                                   line, press, release)
+            elif pending:
+                # The re-sample window: only a CALM witness opens the gate.
+                if state != sm_seatload.CALM:
+                    led.info(
+                        "the re-sample gate stays shut (night-frontier-Z16)",
+                        f"re-sample {re_samples} ran under {state} witness "
+                        f"({text}) — its samples do not judge; a calm window "
+                        "is the only judge")
+                    for _row, _what, trail in pending:
+                        trail.append(sm_seatload.Reading(
+                            _median(samples[_what]), max(samples[_what]),
+                            len(samples[_what]), False, state, text))
+                else:
+                    still: list[tuple[str, str, list[sm_seatload.Reading]]] = []
+                    for row, what, trail in pending:
+                        vals = samples[what]
+                        entry = _band_for(what, line)
+                        assert entry is not None
+                        med = _median(vals)
+                        trail.append(sm_seatload.Reading(
+                            med, max(vals), len(vals),
+                            bool(entry[0] - entry[1] <= med <= entry[0] + entry[1]),
+                            state, text))
+                        verdict, detail = sm_seatload.arbitrate(
+                            trail, what, entry[0], entry[1])
+                        if verdict == "pending":
+                            still.append((row, what, trail))
+                        else:
+                            _row_of(led, verdict, row, detail)
+                    pending = still
+                led.info(
+                    "the day's readings, the re-sample window "
+                    "(night-frontier-Z16)",
+                    f"line {line}: wake {_median(samples['wake slice'])} us, "
+                    f"decision {_median(samples['decision slice'])} us, "
+                    f"write {_median(samples['frame write cost'])} us, "
+                    f"deliver {_median(samples['deliver slice'])} us — "
+                    f"witness {state}: {text}")
+            if not pending or re_samples >= _RESAMPLE_MAX:
+                break
+            re_samples += 1
+        for row, what, trail in pending:
+            # The bound spent: the seat never calmed — the row keeps its
+            # own name and reads the red with its trail.
+            entry = _band_for(what, line)
+            assert entry is not None
+            _verdict, text = sm_seatload.arbitrate(trail, what, entry[0], entry[1])
+            led.fail_row(row, text)
 
         # The dropped bracket over both windows.
         after, why = _read_dropped()
@@ -1732,3 +1663,257 @@ def _windows(led: Ledger, binary: str, user: str, seat_env: list[str],
                 "the ledger GREW through the latency window; the "
                 "kernel's own backpressure names it red",
             )
+
+
+
+# ── Window B under the seat-load witness (night-frontier-Z16) ────────────
+#
+# The straced window, its decomposition, and the arbiter's rows. The
+# window is a function of its own now (the battery re-samples it under
+# the seat-load arbiter); the decomposition hands the slices back as
+# samples so the first window's rows and a calm re-sample's judgment
+# read the same code. At most two re-samples: a seat that never calms
+# inside the bound leaves the row red with its trail named.
+_RESAMPLE_MAX = 2
+
+
+def _band_for(what: str, line: str) -> tuple[int, int] | None:
+    """(pin, band) for a banded quantity on a line, None where the table
+    pins nothing (the empty table, an unpinned line, a published-only
+    quantity — the lanes `_judge` owns)."""
+    table = _LATENCY_TABLES.get(line)
+    if table is None:
+        return None
+    return table.get(_TABLE_KEY[what])
+
+
+def _row_of(led: Ledger, verdict: str, row: str, detail: str) -> None:
+    """One row from the arbiter's verdict."""
+    if verdict == "pass":
+        led.pass_row(row, detail)
+    else:
+        led.fail_row(row, detail)
+
+
+def _straced_window(led: Ledger, binary: str, user: str, seat_env: list[str],
+                    strace: str, kb_node: str,
+                    injector: UinputKeyboard) -> tuple[list[_Press] | None, dict | None]:
+    """Window B once: the straced player spawned, the ladder run between
+    the seat-load witness's two samples (around the tracee and its
+    tracer), the trace left on the disk for the caller to parse.
+    Returns (the clean records, the witness window) or (None, None) —
+    the rows that broke it already named."""
+    os.makedirs(_TRACE_DIR, exist_ok=True)
+    subprocess.run(["chown", "-R", user, _TRACE_DIR], check=True,
+                   timeout=15)
+    if os.path.exists(_TRACE_PATH):
+        os.remove(_TRACE_PATH)
+    straced_player = None
+    try:
+        straced_player, _reader = _spawn_player(
+            led, seat_env, binary, strace
+        )
+        if straced_player is None:
+            return None, None
+        touch_node = _find_node("zenictra-virtual-touchscreen",
+                                timeout=10)
+        if touch_node is None:
+            led.fail_row(
+                "the touchscreen node resolves for the straced window",
+                "no zenictra-virtual-touchscreen device appeared "
+                "within 10 s",
+            )
+            return None, None
+        pid, why = _read_control_slot(_PLAYER_PID_SLOT)
+        if pid is None or pid <= 0:
+            led.info(
+                "the seat-load witness samples (night-frontier-Z16)",
+                f"skipped: the tracee's pid reads {pid!r} from control "
+                f"slot {_PLAYER_PID_SLOT}: {why} — the window runs "
+                "without a witness and a red stays red")
+            pid = None
+        kb = _UsReader(kb_node)
+        touch = _UsReader(touch_node)
+        before = sm_seatload.sample(pid) if pid else None
+        srecords = None
+        try:
+            srecords = _run_ladder(led, injector, kb, touch,
+                                   fast_phase=True)
+        finally:
+            after = sm_seatload.sample(pid) if pid else None
+            kb.close()
+            touch.close()
+    finally:
+        if straced_player is not None:
+            _drain_player(seat_env, binary, straced_player)
+    if srecords is None or len(srecords) < 9:
+        return None, None
+    if before is None or after is None:
+        return srecords, None
+    window = sm_seatload.load(before, after)
+    led.info(
+        "the seat-load witness, observed (night-frontier-Z16)",
+        sm_seatload.describe(window),
+    )
+    return srecords, window
+
+
+def _decompose(led: Ledger, srecords: list[_Press],
+               facts: dict) -> dict[str, list[int]] | None:
+    """The straced window's slices per clean record: the write paired
+    with the wake that carried its record (the nearest preceding poll
+    return — a write cannot precede its own record's wake), the
+    segments each an independent difference of independently measured
+    moments. Returns the sample lists by slice name, None when the
+    pairing broke (the row named it)."""
+    polls = facts["polls"]
+    down_writes = facts["down_writes"]
+    # The time-anchored pairing (the helper's own docstring
+    # carries the finding): the backlog's writes ride ahead of
+    # every ladder press and are skipped by the anchor itself.
+    paired = _pair_writes(srecords[:9], down_writes, _CLOSURE_TOL_US)
+    if len(paired) < 9:
+        led.fail_row(
+            "the chain pairs every clean write with its wake",
+            f"only {len(paired)} of the ladder's 9 records found their "
+            "own down-write in the trace (the first write whose entry "
+            "follows the record's keydown) — the backlog writes rode "
+            "ahead, the pairing refused to guess, the decomposition "
+            "rows refuse to run",
+        )
+        return None
+    out: dict[str, list[int]] = {
+        "wake slice": [], "decision slice": [], "frame write cost": [],
+        "deliver slice": [], "closure": [], "straced press": [],
+    }
+    for rec, w in paired:
+        entry = w["ts"]
+        # The poll that carried this record: the LAST poll
+        # ENTERED before the write's entry (the single-threaded
+        # loop: poll, record, write), woken at its entry plus
+        # its own block duration — the -tt stamps are ENTRY
+        # moments (the eleventh round's finding).
+        prior = [p for p in polls if p[0] <= entry]
+        if not prior:
+            led.fail_row(
+                "the chain pairs every clean write with its wake",
+                "a record's write has no poll return before it — the "
+                "pairing broke, the decomposition rows refuse to run",
+            )
+            return None
+        poll_entry, poll_dur = prior[-1]
+        poll_wake = poll_entry + poll_dur
+        out["wake slice"].append(poll_wake - rec.off_press - rec.t_key)
+        out["decision slice"].append(entry - poll_wake)
+        out["frame write cost"].append(w["dur"])
+        # The deliver slice rides the write's RETURN (the entry
+        # stamp plus the write's own duration): the frame's
+        # admission names the moment the kernel took the whole
+        # frame, and the write's cost is its own slice — never
+        # counted twice.
+        out["deliver slice"].append(
+            rec.t_frame - (w["ts"] + w["dur"] - rec.off_collect)
+        )
+        out["closure"].append(abs(rec.off_press - rec.off_collect))
+        out["straced press"].append(rec.t_frame - rec.t_key)
+    return out
+
+
+def _first_window_rows(led: Ledger, srecords: list[_Press], facts: dict,
+                       samples: dict[str, list[int]], press_med: int | None,
+                       line: str, press: list[int],
+                       release: list[int]) -> None:
+    """The first straced window's rows beyond the banded slices: the
+    closure row, the tracer's own cost, the coalescing shape and the
+    day's readings line — the rows that ride the window of record,
+    never a re-sample."""
+    closure_samples = samples["closure"]
+    straced_press = samples["straced press"]
+    # The closure row: the two independent bridge samples' own
+    # agreement — the fail-able form of the chain's sum (the
+    # module docstring's named refusal of the tautological
+    # algebra).
+    worst_closure = max(closure_samples) if closure_samples else None
+    worst_local = max(rec.local_drift for rec in srecords[:9])
+    if worst_closure is None:
+        led.fail_row(
+            "the chain's closure row has its samples",
+            "no clean straced record produced a closure reading",
+        )
+    elif worst_closure <= _CLOSURE_TOL_US:
+        led.pass_row(
+            "the chain closes through one measured bridge",
+            f"the press-side and frame-side offset samples agree "
+            f"within {worst_closure} us over {len(closure_samples)} "
+            f"records (the labeled band {_CLOSURE_TOL_US} us; the "
+            f"brackets' own local drift never above "
+            f"{worst_local} us) — the kernel-stamped endpoints and "
+            "the tracer-stamped middle meet at one bridge, and its "
+            "drift is the row",
+        )
+    else:
+        led.fail_row(
+            "the chain closes through one measured bridge",
+            f"the two offset samples disagree by {worst_closure} us "
+            f"over {len(closure_samples)} records (the labeled band "
+            f"{_CLOSURE_TOL_US} us) — a clock step or a hard slew "
+            "rode the window; the environment's own finding, named",
+        )
+
+    # The A/B observation: the tracer's own cost, published
+    # never pinned (window A against window B, both
+    # kernel-stamped at the endpoints).
+    if press_med is not None and straced_press:
+        led.info(
+            "the tracer's own cost, observed (never pinned)",
+            f"the press propagation reads {_median(straced_press)} us "
+            f"under the tracer against {press_med} us untraced — the "
+            f"instrument's own perturbation "
+            f"({_median(straced_press) - press_med} us at the "
+            "medians), the honest price of the decomposition window",
+        )
+
+    # The coalescing shape, observed: the fast phase's writes
+    # against the wakes that carried them, the window bounded
+    # by the phase's own writes. The backlog rode AHEAD of the
+    # clean rounds (the pairing's own finding) and the fast
+    # phase rode BEHIND them, so the fast phase's writes are
+    # the writes after the last PAIRED write — by time, never
+    # by index (the index shape was the backlog's own trap).
+    down_writes = facts["down_writes"]
+    polls = facts["polls"]
+    paired = _pair_writes(srecords[:9], down_writes, _CLOSURE_TOL_US)
+    if len(down_writes) > 9 and paired:
+        clean_end = paired[-1][1]["ts"]
+        fast_writes = [w for w in down_writes if w["ts"] > clean_end]
+        # The fast phase's wakes: the poll RETURNS (entry plus
+        # the block's own duration) inside the phase's window.
+        fast_polls = [p for p in polls
+                      if clean_end <= p[0] + p[1]
+                      <= fast_writes[-1]["ts"] + fast_writes[-1]["dur"]]
+        led.info(
+            "the coalescing shape, observed (never pinned)",
+            f"the 100 ms fast phase landed {len(fast_writes)} down "
+            f"frames across {len(fast_polls)} poll returns — the "
+            "records-per-wake shape the clean regime refuses to "
+            "pin, published as the observation it is",
+        )
+
+    # The day's readings — the provenance lane the first green
+    # run's pins are baked from (one line, greppable). The
+    # empty lists are named, never crashed on (the eighth
+    # round's own lesson: the readings line must survive a
+    # row's missing samples).
+    led.info(
+        "the day's readings (the pin table's provenance lane)",
+        f"line {line}: press {_median(press)} us (max {max(press)}), "
+        f"release "
+        + (f"{_median(release)} us (max {max(release)})"
+           if release else "(no samples — the hold rounds' stamps "
+                           "are named above)")
+        + f", wake {_median(samples['wake slice'])} us, "
+        f"decision {_median(samples['decision slice'])} us, "
+        f"write {_median(samples['frame write cost'])} us, "
+        f"deliver {_median(samples['deliver slice'])} us — "
+        f"closure {worst_closure} us",
+    )

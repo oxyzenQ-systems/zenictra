@@ -2856,6 +2856,41 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z16 (2026-12-29) — the seat-load witness and the non-widening arbiter, the per-verb syscall certificate
+
+The owner approved the residual-closing menu's two rows, one commit
+each, each proven by its own instrument before it rode a seat.
+
+The arbiter became a law. The latency battery's reds were judged by a
+human clicking re-run — the Z11 ledger recorded a swing one re-run
+could not clear, and the night before this move the 6.8 e2e seat read
+the write median red on three attempts of one head (44, 38, 64 us
+against the 23 us pin) while the Supermassive host lane read 176 us
+once: four clicks bought a green. Since this move the straced window
+samples the SEAT around its ladder — the kernel's own PSI
+(`/proc/pressure/cpu`), the guest's own steal accounting, and the
+scheduler's accounting for the measured pair (the tracee and its
+tracer: runqueue wait against run time) — independent of the code
+under test by construction, and the arbiter never widens: a red
+median with a CALM witness is the regression shape and never
+re-samples; a red with an ELEVATED witness is a seat-load finding,
+published as such and re-sampled inside the battery (at most two
+re-samples, each gated by a calm witness — only a calm re-sample's
+median judges, in band the row passes WITH the finding, out of band
+the red stands); a seat that never calms inside the bound leaves the
+row red with its trail named; an absent witness never opens the gate
+(`scripts/supermassive/sm_seatload.py`, the straced window of
+`sm_latency.py` riding it). The thresholds are a first cut from the
+physics, published with every window; they retune from logged
+readings, never widen by a red. The dry-run (`scripts/dev/
+dryrun-seatload.py`, 127 controls) drove the real parsers over
+synthetic proc files, the load arithmetic to the digit, every
+witness state, the arbiter's whole decision table, the band's edges
+to the microsecond, and the battery's OWN loop over a scripted seat —
+and caught the steal column counted twice before any seat saw it.
+RULES (the latency row), CREDIBILITY (row 62), the latency ledger
+and INNOVATIONS carry the law.
+
 ### night-cafe-7 (2026-12-29) — the still sky, a rim at twice the pace with a long body, the furniture ambient
 
 The owner's asks, one commit each, each verified on rendered bytes
