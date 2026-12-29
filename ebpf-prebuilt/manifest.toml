@@ -19,11 +19,11 @@
 # These are the bytes a registry-install build embeds.
 
 schema = 2
-generated = "2026-12-27T12:08:16Z"
+generated = "2026-12-29T18:27:26Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "debe7403d11324f3330a6808c53b43fe8f076213cb2bbbb302ea5ad48951f207"
-built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
+ebpf_tree_blake3 = "78ddd46128b728fa03ed3a0ef5c8af31ee4173f2cfd03ae39f6eafa45ecc690e"
+built_by = "unknown identity (no git config)"
 
 [[object]]
 name = "zenictra-tap"
