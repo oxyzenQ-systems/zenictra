@@ -24,6 +24,43 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cafe-7 (2026-12-29) — the still sky, the long crest, the ambient furniture
+
+The owner's fifth UI night: the horizon's review, two candidates
+offered and one named, the rim's second pace-up, the grey retired
+from the frame. The record is
+[audit-night-cafe-7.md](audit-night-cafe-7.md).
+
+1. **The still sky is the backdrop** — a pure hash of each
+   stage-local pixel's place: presence and magnitude independent
+   draws, a luminosity law (the draw squared) over the live color's
+   mid twin, one star per 1250 px, the void exactly zero, the stage
+   black under the machinery (the live finding: a lit stage boxes
+   every cell). The settling dust, the horizon and the two washes
+   stay implemented and pinned, every pin VARIANT-EXPLICIT (the
+   horizon's law on its own solo stage; the frame proven to wear
+   the ACTIVE pick byte for byte). Instruments: the backdrop pins
+   part four (the pure laws, the luminosity law, the sentinel-backed
+   stage render, the window-seat count against the cells' rects),
+   part three's frame pin, the pick pin.
+2. **The label law's strength claim, fitted to both pick families** —
+   a sparse field carries no line for a label to ride onto; the
+   first cut's two-scroll probe would have passed vacuous. The pin
+   sweeps a fixed twelve-scroll ladder and asserts the lit probes;
+   the horizon's ridge claim rides with it whenever that pick
+   returns. Instrument: the part-three pin.
+3. **The rim's long crest at twice the pace** — 13.5 s a turn, a
+   quarter of the rim lit, on the owner's word; the dirty count per
+   tick doubles and the ticks per turn halve (a turn costs the same,
+   the light walks twice as fast). Instrument: the constant-driven
+   360 pin + the crest-shape pin.
+4. **The furniture law** — every separator, the two boundary bars,
+   the thumb and the handle in the live color's dark twin, the
+   rim's own resting ink; night-cybergym-3's permanent grey retired
+   from the product whole. Instrument: the furniture pin in paint
+   part six (byte-exact under three colors, the retired grey
+   counted to zero).
+
 ### night-cafe-6 (2026-12-29) — one glowing line, the rim at twice the pace, the ceiling bar
 
 The owner's fourth UI night, the night-cafe-5 work verified on
@@ -34,6 +71,8 @@ rendered bytes first. The record is
    (`sh / 2`), the flat-topped core over a Gaussian halo, the live
    color's mid twin. Instruments: the pure center/bow, core/halo and
    ink pins, the ridge-alone render pin, the window-worn pin.
+   (No longer the pick since night-cafe-7; the pins went
+   variant-explicit so the flip back stays proven.)
 2. **The label law as a law** — a label's rect is never an
    exclusion, proven against a backdrop-only render at two scrolls.
    Instrument: the part-three pin.
@@ -63,7 +102,9 @@ The owner's third UI night plus the kernel contract. The record is
 4. **The long-horizon stars** — the owner's named backdrop, the
    oklab floor's perceptual tuning found live by the probe.
    Instruments: the bow/family/ridge pins + the pick pin. (The
-   family reshaped to ONE line the next night — night-cafe-6 below.)
+   family reshaped to ONE line the next night — night-cafe-6 below;
+   the line left the pick at night-cafe-7 for the still sky, its pins
+   variant-explicit.)
 5. **The silent states (Option B)** — the underline, the ring
    twin, the hover, the cinema tokens. Instruments: byte-exact
    pins for every half.

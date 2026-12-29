@@ -685,7 +685,16 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   the compact crest was night-cafe-5's cure for the half-turn wash that
   read static whatever its pace — the shape was the defect), on
   the player's slowest tick — nothing ticks while the window is
-  closed, and the diff engine uploads the rim's moved cells alone. A click goes down
+  closed, and the diff engine uploads the rim's moved cells alone. The
+  window's separators, boundary bars, scroll thumb and resize handle
+  rest in that same dark twin (night-cafe-7's furniture law: a
+  theme-following ambient ink, never a hardcoded grey), and behind
+  the viewport sits the STILL SKY (night-cafe-7, the owner's pick
+  from two candidates after the long-horizon line's review): a still
+  field of stars in the live color's mid twin over the black stage —
+  a pure hash of each pixel's place, one star per 1250 px, a few
+  bright and many faint — never a line, never a wash, the cells'
+  black-backed plates alone yielding to it. A click goes down
   in place, with no motion on the wire; only a drag, a touch-born
   gesture, or a pointer that moved since the press is aimed, and the
   grab-jitter law rides the aimed press alone (a no-motion button-down

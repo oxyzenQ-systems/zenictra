@@ -2856,6 +2856,84 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cafe-7 (2026-12-29) — the still sky, a rim at twice the pace with a long body, the furniture ambient
+
+The owner's asks, one commit each, each verified on rendered bytes
+before it landed. The record is
+[docs/audit-night-cafe-7.md](docs/audit-night-cafe-7.md).
+
+The verification first. The same scratch render harness (the real
+`render_scene` on the owner's 1920x1200 canvas, never committed)
+rendered the night-cafe-6 head before a line moved: the horizon's
+core and halo DO cross the content's separators over the
+night-cybergym-3 grey (`#808080`, one constant for every rule bar,
+the two boundary bars, the thumb and the handle whatever the
+theme); the rim's compact crest is a ~182 px body walking ~6.5 px a
+tick at 27 s a turn. One live finding shaped the backdrop: rendering
+the AuroraVault wash on the real frame shows every cell's exclusion
+rect as a black box around its plate — the exclusion law is right
+(the plates' pins were cut over a black scrim), so the candidate
+must be black where the machinery stands: a field of POINTS.
+
+The rim at twice the pace with a long body. `RIM_PERIOD_MS` 27 s ->
+13.5 s and `RIM_CREST_HALF` a twenty-fourth -> a twelfth of the
+perimeter on the owner's word ("still too slow, 2x; a long body — it
+reads short and very slow"): the crest spans a QUARTER of the rim
+(a ~546 px banner, one whole edge lit at a time), its peak sliding
+~13 px per 80 ms tick; the half-turn wash stays retired by the same
+arithmetic. The 360 pin is constant-driven and green at the new
+constants; four frames across the turn show the crest on each edge
+(`660634a`).
+
+The furniture is ambient. One resolution in the window painter hands
+every rule bar, the two boundary bars, the scroll thumb and the
+resize handle `ambient_ink(style.gradient_start)` — the SAME ink the
+rim rests in — on the owner's word ("a dynamic ambient color, not
+a hardcoded grey: it follows the theme like the border"); the grey
+constant is gone from the product whole. A new furniture pin proves
+the law byte-exact under the brand purple, the steel start and a
+white (a grey breath at 0x4C, never the retired 0x80), and the
+retired grey counted to zero over the whole panel under both
+non-grey colors; the pins that proved the old grey absent read a
+test-only RETIRED_GREY negative control (`3502a51`).
+
+The still sky is the backdrop. The owner's review of the horizon
+("ugly, a weird collision with the grey border line") retired it as
+the pick; two candidates were offered ("give me two options, I pick
+one of them") and the owner named the still sky: a still field of
+stars over the black viewport stage — a pure splitmix64 hash of each
+stage-local pixel's place, presence and magnitude independent draws
+(the low bits against `SKY_DEN`, the top twenty SQUARED into
+`SKY_MAG_FLOOR`..=1.0 of the live color's 50% mid twin — a few bright
+pinpricks, many faint specks), one star per 1250 px (~110 on the
+shipped stage), the void exactly zero by the law, no dither, the
+labels riding the light and the cells' rects alone yielding. The
+settling dust (the same stars graded to 18x at the floor by the
+depth's square) stays implemented and pinned, one word away; so do
+the horizon and the two washes, every pin variant-explicit: the
+horizon's law is proven on its own solo stage at the window's seat,
+a generic pin proves the frame wears the ACTIVE pick byte for byte,
+and the label law's strength claim is fitted to both pick families
+on a fixed twelve-scroll ladder (the first cut's two-scroll probe
+found no star under any label — the equality would have passed
+vacuous). Live findings: the magnitude read through a second shift
+left every star on the floor (the spread pin caught it); the void is
+the painter's OPAQUE black and an exclusion is never written (a
+sentinel-backed stage pin); a seven-F mask counted the void as lit.
+The densities 2500, 1700 and 1250 were rendered at 1x and judged with
+the eye (2500 read empty). The pure fields live in `window_fields.rs`
+(the file cap); the backdrop pins split into part four. The A/B on
+both trees (release, 10 s each): the frame 1.57 -> 1.60 ms (the
+seat's noise; the frame lane is the same span copy), the stage
+rebuild 3.88 -> 0.80 ms (4.9x, no `exp()` per pixel, no dither), the
+mean luminance 0.0584 -> 0.0550 and the entropy 1.52 -> 1.04 bits
+(less wash, more structure), the rim's dirty count 686 a tick either
+way (`693be48`).
+
+Gates at every commit: `cargo fmt --check` clean, `cargo clippy
+--all-targets` zero, `cargo test` 504 passed / 0 failed / 9 ignored
+on the final head, `check-all -q` and `gate-keepers.sh` green.
+
 ### night-cafe-6 (2026-12-29) — one glowing line, a rim at twice the pace, the ceiling bar
 
 The owner's asks, one commit each, each verified on rendered bytes
