@@ -276,9 +276,17 @@ record's own push (`d9f4380`) was the fresh window and read the same
 witness tax one microsecond under its band beside it (-3 against the
 pin 4, band -2..10), and the ledger's own push (`dd93083`) read the
 6.12-rt seat red on the same row (46 µs against 26) with its witness
-tax at 7 against 0 ±6 - five heads, five seats in turn (7.0, 7.4,
-6.8 twice, 6.12-rt), the same row every time, the loaded seat's own
-quantities. The lane's red is the fleet's evening load, the open
-finding the ledger leaves for the next calibration (the write's own
-noise floor under load); the night's product change stands on its own
-lanes, every other seat green on every head.
+tax at 7 against 0 ±6, and `60ae764` - a DOCS-ONLY commit, the
+product bytes the a3cc620 tree's own - read the row on three seats at
+once: the bare-metal host lane (38 against 25), 6.6 (42 against 28)
+and the archive's head (53 against 25, its witness tax -12 against
+0 ±6). Six heads, six seats in turn, the same row every time, the
+loaded seats' own quantities - on the last three heads with no product
+change at all, so the red is the fleet's evening load by construction:
+the open finding the ledger leaves for the next calibration (the
+write's own noise floor under load). The night's product change stands
+on its own eleven lanes, every one of them green on every head from
+`a3cc620` on (CI, CodeQL, arm64, Fuzz, Gate-keepers, Kani, Miri,
+Proof, Reproducible Release Chain, Resource Contract, Security Audit,
+the Supermassive host lane green until `60ae764` read the same row);
+the two latency lanes are the fleet's load, not the night's.

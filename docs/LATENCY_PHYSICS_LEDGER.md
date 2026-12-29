@@ -273,11 +273,17 @@ regression shape, never re-sampled"):
 | `a3cc620` (10:20) | 6.8 | 51 | 23 (13..33) | 58 | steal 0.00 %, wait 0.01, PSI 0.49 %, the instrument 452 µs |
 | `d9f4380` (10:40) | 6.8 | 52 | 23 (13..33) | — | the witness tax -3 µs against the pin 4 (band -2..10) red on the same seat - the first-swing class above |
 | `dd93083` (10:52) | 6.12-rt | 46 | 26 (14..38) | 61 | the witness tax 7 µs against 0 ±6 on the same seat, inside the first-swing class |
+| `60ae764` (11:00) | the host lane, 7.0 azure | 38 | 25 (13..37) | 21 | wait 0.00, PSI 0.38 %, the instrument 294 µs; the witness tax 1 inside |
+| `60ae764` (11:00) | 6.6 | 42 | 28 (16..40) | 50 | the witness tax 2 inside |
+| `60ae764` (11:00) | the archive's head, 7.0 | 53 | 25 (13..37) | 82 | the witness tax -12 µs against 0 ±6 - the loaded seat's second quantity |
 
-Five heads, five seats in turn (7.0, 7.4, 6.8 twice, 6.12-rt), the
-same row every time: the evening's load is the fleet's, and the
+Six heads, six seats in turn (7.0, 7.4, 6.8 twice, 6.12-rt, then the
+bare-metal host lane, 6.6 and the archive's head together on the
+last), the same row every time; the last three heads are DOCS-ONLY
+commits whose product bytes are the a3cc620 tree's own, so the red
+cannot be a change's - the evening's load is the fleet's, and the
 straced write is the quantity that carries it first - the morning's
-sentence, read again.
+sentence, read again, now on the host lane too.
 
 The same shape as the morning's, four reds on: the write alone, at
 twice its pin, the untraced press at its usual median, the sources
