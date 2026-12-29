@@ -353,7 +353,10 @@ jobs:
             exit 1
           fi
 
-          git config user.name "zenictra-deps-bot"
+          # The lane's commit identity (night-cybermaster-1):
+          # oQs-BW1, oxyzenQ-systems Bot Work 1 (renamed from
+          # zenictra-deps-bot; the landed history keeps its name).
+          git config user.name "oQs-BW1"
           git config user.email "130107241+oxyzenQ@users.noreply.github.com"
           # The exact lockfile paths from the refresh walk plus the
           # prebuilt lane - the set the validate job proved, nothing
@@ -374,7 +377,7 @@ jobs:
           check green merges this lane automatically, red closes it
           with one decision left to the owner.
 
-          Signed-off-by: zenictra-deps-bot <130107241+oxyzenQ@users.noreply.github.com>"
+          Signed-off-by: oQs-BW1 <130107241+oxyzenQ@users.noreply.github.com>"
 
       - name: Write the lane pull request body
         shell: bash
