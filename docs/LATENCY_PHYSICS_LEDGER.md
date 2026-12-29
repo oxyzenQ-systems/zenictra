@@ -198,12 +198,33 @@ tracer-mediated write cost has a noise floor of its own on an RT guest
 (the write's kernel work under an RT scheduler on a throttled vCPU is
 a candidate, not a finding). The thresholds do not move on a red: the
 reading is published here with its provenance, the band stays 14..38,
-and the re-run judges the seat — never a re-pin, never a wider band.
+and the next run judges the seat — never a re-pin, never a wider band.
 
 The same run's archive-head seat (7.0) read the witness tax at 7 µs
 against 0 ±6 — the first-swing class the witness tax ledger records
 (a loaded seat pays the dispatch on every write), red by one
-microsecond; the same re-run law.
+microsecond; the same law.
+
+**THE LOADED MORNING (2026-12-29, 07:30–08:30 UTC, head `b297e4c`).**
+The next full run read the straced write red on three seats at once —
+6.6 at 52 against 28 (band 16..40), 7.4 at 38 against 23 (11..35), 6.8
+at 39 against 23 (13..33) — with every witness source calm on each
+(steal 0.00 %, wait share 0.01, PSI some avg10 0.42..0.77 %, the
+instrument's perturbation 336..494 µs, inside the green range's own
+upper end): "the regression shape, never re-sampled", the law's verdict
+whole. The product bytes were the previous green run's own (the diff
+since `9ad1780`: the residual table and its docs), so the morning's VM
+hosts were the load, and the straced write cost — the tracer-mediated
+duration — is the quantity that carries it first; the untraced press
+rode 38..52 µs, mildly lifted. This is the day the witness's first cut
+does not see: four sources, all inside their thresholds, a write at
+1.7× its pin. The thresholds stay (a red never retunes them; a retune
+rides logged readings with provenance, and the four reds of this
+morning are the provenance the next calibration weighs), the bands stay,
+and the arbiter for that morning is the law's own last word — the human
+re-run, today a fresh push (the lane's re-run endpoint answered 404 for
+forty minutes on both of `278ae1b`'s lanes, past the lag the helper
+documents).
 
 ## The closure row's band
 

@@ -194,9 +194,18 @@ would).
 
 ## 5. The fleet
 
-The lanes carry the live proof from each push: the host Supermassive
-lane and the E2E seats (6.6, 6.8, 6.12-rt, 7.4, the archive's head,
-the below-floor witnesses). The Proof lane's udev uaccess race (the
-night-cafe-5 named noise) is re-run, never reinterpreted; the seat-load
-witness's own rows ride the same lanes, publishing their readings
-every push.
+Every push re-ran the lanes; the readings above are theirs. The
+loaded morning of 2026-12-29 (07:30–08:30 UTC) read the straced write
+red on four E2E seats across two heads (6.12-rt 66 against 26 on
+`278ae1b`; 6.6 52, 7.4 38, 6.8 39 on `b297e4c`) with every witness
+source calm and the arbiter's verdict whole — the blind spot the
+latency ledger names; the product bytes were the previous green run's
+own throughout, and no band moved. The Proof lane's udev uaccess race
+— `udevadm trigger` returning before the worker tags the node — is
+closed at its cause since `b297e4c`'s successor: the step waits for
+the tag a bounded ten seconds and still demands it (a node that never
+carries the tag stays red). The lane re-run endpoint answered 404 for
+forty minutes on this day's runs; the pushes were the fresh windows.
+
+The witness's own readings, the floor certificate's rows and the
+identity's row publish on every push in the supermassive and e2e logs.

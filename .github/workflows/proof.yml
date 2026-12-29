@@ -136,6 +136,19 @@ jobs:
             /etc/udev/rules.d/60-zenictra-uinput.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --subsystem-match=misc --sysname-match=uinput
+          # night-frontier-Z16: udevadm trigger is ASYNCHRONOUS - the
+          # worker tags the node a moment after the trigger returns,
+          # and a single immediate query raced it on most pushes (the
+          # night-cafe-5 record named the race; the re-run click was
+          # the remedy). The step waits for the tag a bounded 10 s and
+          # still demands it: a node that never carries the tag stays red.
+          for _ in $(seq 1 50); do
+            if udevadm info --query=property --path=/sys/class/misc/uinput \
+              | grep -q 'TAGS=:uaccess:'; then
+              break
+            fi
+            sleep 0.2
+          done
           udevadm info --query=property --path=/sys/class/misc/uinput \
             | grep -q 'TAGS=:uaccess:'
           grep -q 'udevadm trigger --subsystem-match=misc --sysname-match=uinput' \

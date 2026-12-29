@@ -2997,6 +2997,22 @@ instrument-only readable window, and the loop's own 6.6 shape on both
 outcomes). RULES (the latency row), CREDIBILITY (row 62), the latency
 ledger and INNOVATIONS carry the law and the reading.
 
+The loaded morning (2026-12-29, 07:30-08:30 UTC) named the witness's
+own blind spot and the Proof lane's race. Four E2E seats across two
+heads read the straced write red (6.12-rt 66 against 26; 6.6 52, 7.4
+38, 6.8 39 against their pins) with every witness source calm and the
+arbiter's verdict whole - the regression shape, never re-sampled - on
+product bytes identical to the previous green run's: the VM hosts'
+load, carried first by the tracer-mediated write cost; the latency
+ledger records the readings with their provenance, no threshold retuned
+on a red, no band moved. The Proof lane's udev uaccess race
+(udevadm trigger returning before the worker tags the node, the
+night-cafe-5 record's named race, re-run by hand until now) is closed at
+its cause: the step waits for the tag a bounded ten seconds and still
+demands it (a node that never carries the tag stays red). The lane
+re-run endpoint answered 404 for forty minutes on this day's runs;
+the pushes were the fresh windows.
+
 The per-verb syscall floor certificate (move 2). The Z14 floor
 certificate proves the touch lifecycle pays exactly its protocol
 floor (K = 2); every other lifecycle verb had only a NAME allowlist —

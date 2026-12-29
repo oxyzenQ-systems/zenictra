@@ -191,14 +191,18 @@ window empty.
 ## 5. The fleet
 
 The Kani lane carried the whole-dispatch leg green (the ten harnesses
-on their own runner, the cap far away); the witness battery's
+on their own runner, seconds against its cap). The witness battery's
 stats-armed window carries the trampoline walk on every full seat —
-the host lane and the E2E seats — and the first full run (`9ad1780`)
-read the Supermassive and the Supermassive E2E lanes both SUCCESS with
-every identity row PASS and the residual pins landed from it. The
-gate-keepers' palette gate refused two symbols in this record's first
-cut (the identical-to sign and the Unicode minus) — both spelled in
-ASCII (`a077fd4`), and the lesson recorded: the gate scans tracked
-files, so the tree is staged before it is judged. The Proof lane's
-udev uaccess race (the night-cafe-5 named noise) is re-run, never
-reinterpreted.
+the host lane and the E2E seats: the first full run (`9ad1780`) read
+the Supermassive and the Supermassive E2E lanes both SUCCESS with every
+identity row PASS and the residual pins landed from it, and the next
+head (`278ae1b`) judged every identity row against its landed pin and
+passed on every seat that ran (the host lane: tax 0 = body 0.20 +
+dispatch 1 + residual -1.2 against the pin +4.5, inside the band).
+The gate-keepers' palette gate refused two symbols in this record's
+first cut (the identical-to sign and the Unicode minus) — both spelled
+in ASCII (`a077fd4`), and the lesson recorded: the gate scans tracked
+files, so the tree is staged before it is judged. The E2E reds of this
+day (the loaded morning on the VM hosts — four straced-write readings
+with every witness source calm) are the Z16 record's and the latency
+ledger's, never this move's: the identity rows passed beside them.
