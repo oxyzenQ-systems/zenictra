@@ -199,7 +199,7 @@ pub fn canvas_to_string(canvas: (u32, u32)) -> String {
 
 /// The bubble style vocabulary (night-masterzen-2, five shapes;
 /// orion and box joined at night-masterzen-3 — seven, the hexagon
-/// the default until night-cybercryo-1): the set-master's style lane
+/// the default until night-cybercryo-1): the oQs-control's style lane
 /// lists these in declaration order. The default is the oQs since
 /// night-cybercryo-1 — the owner's rebrand: the estate's name rides
 /// the estate's own shape.

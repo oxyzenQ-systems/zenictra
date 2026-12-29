@@ -15,7 +15,7 @@ pub struct Chrome {
     pub console: (i32, i32),
     /// The oQs-ZADC window's view (night-masterzen-3): Some while the
     /// window stands open — the live values its labels and cells
-    /// paint, the whole set-master estate in one panel.
+    /// paint, the whole oQs-control estate in one panel.
     pub window: Option<WindowView>,
     /// The window's live origin (night-cybergym-3, the
     /// drag-by-header law): the parked place, else the canvas's
@@ -127,7 +127,7 @@ pub struct ConsoleCarry {
     pub dragging: bool,
 }
 
-/// The set-master window's live drag (night-cybergym-3, the
+/// The oQs-control window's live drag (night-cybergym-3, the
 /// drag-by-header law): the grip's grab offset and the panel's own
 /// size (the clamp on screen needs it while mid-air). The carry
 /// exists only while the button is held — the release ALWAYS parks
@@ -187,7 +187,7 @@ pub fn console_dragging(px: f64, py: f64, press_x: f64, press_y: f64) -> bool {
 }
 
 /// The console's home: the top-right corner, reserved. The
-/// set-master console is CHROME, not a config bubble — it has no
+/// oQs-control console is CHROME, not a config bubble — it has no
 /// key, no binding, and never collides with the bubble list by
 /// construction. Since night-masterzen-3 it is MOVABLE: the config
 /// parks it wherever the owner dragged it, and this corner is the
@@ -223,10 +223,10 @@ pub(super) fn in_rect(px: i32, py: i32, rect: (i32, i32, i32, i32)) -> bool {
 /// every motion and the drop-click arriving on the surface).
 ///
 /// night-cybercryo-2, the oQs-ZADC independence law (the
-/// owner's ask: with the floating set-master open, the cursor
+/// owner's ask: with the floating oQs-control open, the cursor
 /// outside it must be free to touch any app, the window stays
 /// where it is, and only the cursor INSIDE it moves, touches and
-/// scrolls the set-master): an OPEN window or entry strip claims
+/// scrolls the oQs-control): an OPEN window or entry strip claims
 /// its OWN rects — the panel's (the strip's bounds) — beside the
 /// mode's bubble and console rects, never the whole output. The
 /// desktop between and around it stays the apps' own; the window
@@ -249,7 +249,7 @@ pub(super) fn in_rect(px: i32, py: i32, rect: (i32, i32, i32, i32)) -> bool {
 /// DONUTS instead of nothing: the right-click edit gesture's lane.
 /// The centers and everything between the bubbles stay
 /// click-through. The CONSOLE bubble's box is input in every mode
-/// (night-masterzen-2: the set-master corner console is the
+/// (night-masterzen-2: the oQs-control corner console is the
 /// set/save switch). An open window claims ONLY its own rects since
 /// night-cybercryo-2 (the independence law above); a carried
 /// bubble, a dragged console or a window mid-drag (scroll, resize)

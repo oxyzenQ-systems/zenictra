@@ -177,7 +177,7 @@ pub(super) fn persist_drops(session: &mut Session<'_>) {
             ),
         }
     }
-    // The set-master window's park (night-cybergym-3, the
+    // The oQs-control window's park (night-cybergym-3, the
     // drag-by-header law): the same one-save lane a console drop
     // rides. The scene half (settle_window -> window_drop) and the
     // config half (set_window) have existed since the grip landed —
@@ -190,7 +190,7 @@ pub(super) fn persist_drops(session: &mut Session<'_>) {
         session.config.set_window(x, y);
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
             Ok(crate::settings::SaveOutcome::Written) => {
-                say!("the set-master window saved at ({x}, {y})")
+                say!("the oQs-control window saved at ({x}, {y})")
             }
             Ok(crate::settings::SaveOutcome::Unchanged) => {}
             Err(e) => fail!(

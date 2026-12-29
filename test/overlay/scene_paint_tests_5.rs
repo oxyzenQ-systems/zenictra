@@ -423,11 +423,11 @@ fn the_shimmer_paints_two_rings_and_the_liquid_paints_a_real_pool() {
 #[test]
 #[cfg_attr(
     miri,
-    ignore = "the crystal-cut close row's SDF walk over the full set-master estate: the sampled footer rows have no honest small-canvas twin, and the interpreted cost priced the deep leg past its whole budget - the native lanes own the byte-exact pin (the admission law's named-ignore shape)"
+    ignore = "the crystal-cut close row's SDF walk over the full oQs-control estate: the sampled footer rows have no honest small-canvas twin, and the interpreted cost priced the deep leg past its whole budget - the native lanes own the byte-exact pin (the admission law's named-ignore shape)"
 )]
 fn the_cells_wear_the_crystal_cut() {
     // night-caffeine-2, the owner's retirement of the rounded pill;
-    // night-cafe-3, the silhouette the style's own: every set-master
+    // night-cafe-3, the silhouette the style's own: every oQs-control
     // cell wears the LIVE STYLE's cut — the oQs pair by default (the
     // DEEP top-left plane, the SHALLOW bottom-right one, the
     // estate's own signature) — the theme gradient for the plate,

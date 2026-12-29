@@ -11,7 +11,7 @@ use crate::keys::Key;
 
 #[test]
 fn the_console_paints_the_oqs_face() {
-    // The set-master's face is "oQs" (night-cybercryo-2, the owner's
+    // The oQs-control's face is "oQs" (night-cybercryo-2, the owner's
     // rebrand; "[Q]" from night-masterzen-3 until then, "set" before
     // that) — the single-click door to the complete floating window.
     // The ink pixels inside the console's box are the proof: each of

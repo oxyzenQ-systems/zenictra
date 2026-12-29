@@ -14,7 +14,7 @@
 # the file's OWN — a file copied from someone else's machine carries
 # their layout, their places and their seal, never yours. Anything
 # from outside can be dangerous; set your own file up by hand, in
-# the set-master window or in a text editor while zenictra is OFF.
+# the oQs-control window or in a text editor while zenictra is OFF.
 #
 # THE KEYS (night-cybergym-3, the owner's 50-key law): a bubble key
 # is one of a..z, the digits 0..9, the ten no-shift symbols
@@ -49,12 +49,12 @@
 opacity = 0.8
 # The LEGACY gradient lanes: still read at boot, and overwritten by
 # the picked theme's pair (the `[zxq]` theme and color rows below)
-# the first time the set-master writes the file. A fresh install
+# the first time the oQs-control writes the file. A fresh install
 # paints the oQs pair — the brand purple start, the deep slate end.
 gradient_start = "#a855f7"
 gradient_end = "#281838"
 size_px = 48
-# The set-master's parked places: the console chrome parks here once
+# The oQs-control's parked places: the console chrome parks here once
 # dragged in the edit mode (absent keys mean the reserved top-right
 # corner); the settings window parks where its header grip is
 # released. The window's height is never written — 530 until the
@@ -105,7 +105,7 @@ y = 90
 
 # ── The settings half (night-cybergym-3, the ONE file) ───────────
 # The realtime settings below are the product's own lane — `zenictra
-# on` plants them sealed the first run, and the set-master window
+# on` plants them sealed the first run, and the oQs-control window
 # writes them live (hand edits are legal only while zenictra is off;
 # the SHA-256 seal at the bottom covers every byte above it). The
 # whole row set, exactly as the product writes it:
@@ -144,4 +144,4 @@ y = 90
 # sets the color to the pair's start, a custom color moves it off
 # every theme, and the whole-look theme follows the bubbles AND the
 # floating window's ambient light (night-cafe-1). The whole row set
-# is in the root README's set-master passage.
+# is in the root README's oQs-control passage.

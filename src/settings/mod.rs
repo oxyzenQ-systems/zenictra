@@ -4,7 +4,7 @@
 //! The oQs-ZADC settings store (night-cybergym-8 unified the
 //! architecture and the engine under ONE name: oQs-ZADC,
 //! Zenlysium Adaptive Dynamic Curiosity; night-masterzen-2; ONE file since
-//! night-cybergym-3): the realtime settings the set-master console
+//! night-cybergym-3): the realtime settings the oQs-control console
 //! drives — bubble style, size, opacity, the active color and its
 //! saved slots, the oQs-ZADC engine profile, and the named edit
 //! sessions.
@@ -339,7 +339,7 @@ pub struct Settings {
     /// row's minus walk — the parse clamps a legacy sub-floor value
     /// up to the floor so an old install keeps running). The scope
     /// is bubble-only since night-cybercryo-21 (the owner's new
-    /// rule): the set-master console and the floating window paint
+    /// rule): the oQs-control console and the floating window paint
     /// at full opacity whatever this field holds.
     pub opacity: f64,
     /// The oQs-ZADC engine profile.

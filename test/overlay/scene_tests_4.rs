@@ -165,9 +165,7 @@ fn the_window_size_never_moves_with_the_active_marker() {
         "the copyright line is retired"
     );
     assert!(
-        labels
-            .iter()
-            .any(|l| l.word == "zenictra set-master control"),
+        labels.iter().any(|l| l.word == "zenictra oQs-control"),
         "the banner's title stands"
     );
 }

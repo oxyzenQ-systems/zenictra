@@ -113,7 +113,7 @@ impl Scene {
         self.state.console_drop.take()
     }
 
-    /// The parked set-master window's config write (night-cybergym-3,
+    /// The parked oQs-control window's config write (night-cybergym-3,
     /// the drag-by-header law): the same lane a console drop rides —
     /// one park, one save, one banner.
     pub fn take_window_drop(&mut self) -> Option<(i32, i32)> {

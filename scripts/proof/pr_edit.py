@@ -49,7 +49,7 @@ while no edit law ran).
      until `off`), so the release now ALWAYS settles the carry —
      and the second edit-exit save persists the walked place;
   8. the CONSOLE BUBBLE (night-masterzen-3, the oQs face, the
-     owner's engrave) — the set-master console: a single click
+     owner's engrave) — the oQs-control console: a single click
      opens the oQs-ZADC window, ONE complete floating panel at the
      canvas's CENTER; the setup-float-position row enters the edit
      mode, the save-setup row settles the session and returns
@@ -62,7 +62,7 @@ while no edit law ran).
      region), and three more save the session and return through the
      settle lane's own banner;
   10. the MOVABLE CONSOLE (night-masterzen-3, the owner's ask) —
-     the set-master console parks wherever the owner drags it: a press
+     the oQs-control console parks wherever the owner drags it: a press
      and a held walk park it at (640, 40) (the pixel facts: the
      new region paints, the corner empties), the drop persists
      through the same save lane a bubble's drop rides (file facts:
@@ -190,7 +190,7 @@ CLICK_BOX = (300, 220, 348, 268)  # the bubble's box: the cursor's footprint
 RING_HOME_PX = (324, 265)
 RING_DRAG2_PX = (906, 327)
 RING_CLICK_PX = (500, 581)
-# The set-master chrome (night-masterzen-3, the oQs face;
+# The oQs-control chrome (night-masterzen-3, the oQs face;
 # night-masterzen-4 re-pinned at the compact pitch — 26 px rows):
 # the console's center (home (1220, 12) + 24) — a single click
 # opens the oQs-ZADC window, ONE complete panel at the canvas's
@@ -219,8 +219,8 @@ WINDOW_SAVE_ROW_CENTER = (440, 282)
 # law): a settle that moved bytes prints SAVED, a settle over an
 # unchanged estate prints UNCHANGED and writes nothing — both prove
 # the lane RAN and answered; neither spelling is a missing save.
-SESSION_SAVED = "the set-master session saved"
-SESSION_UNCHANGED = "the set-master session unchanged — nothing to write"
+SESSION_SAVED = "the oQs-control session saved"
+SESSION_UNCHANGED = "the oQs-control session unchanged — nothing to write"
 def settle_verdict(text):
     """The settle lane's answer in the captured terminal text: the
     banner the diff law (night-kafein-1) prints — SAVED when bytes
@@ -813,7 +813,7 @@ def _edit_rows(
         )
 
         # Rows (night-masterzen-3, the oQs face): the console — the
-        # set-master corner bubble whose single click opens the
+        # oQs-control corner bubble whose single click opens the
         # oQs-ZADC window, ONE complete panel at the canvas's CENTER.
         # The player is in PLAY mode here: the oQs click opens the
         # window (the panel paints centered), the
@@ -924,7 +924,7 @@ def _edit_rows(
             f"settle lane answered ({verdict})",
         )
 
-        # Rows (night-masterzen-3): the movable console — the set-master
+        # Rows (night-masterzen-3): the movable console — the oQs-control
         # bubble parks wherever the owner drags it, and the menu
         # follows. The drag is the bubble grab law carried to
         # chrome: press, walk with the button held, release parks;

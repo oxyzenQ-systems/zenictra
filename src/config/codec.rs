@@ -77,9 +77,9 @@ impl Config {
         let mut gradient_end: Option<Rgb> = None;
         let mut size_px: Option<i32> = None;
 
-        // The set-master console's parked place (night-masterzen-3):
+        // The oQs-control console's parked place (night-masterzen-3):
         // the console is movable chrome — one pair of keys under
-        // [global]. The set-master WINDOW's parked place
+        // [global]. The oQs-control WINDOW's parked place
         // (night-cybergym-3): the grip row parks it, the same
         // pair law. Half a pair is a refusal (an honest config
         // mistake); a missing pair is the default (the corner for

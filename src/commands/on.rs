@@ -373,7 +373,7 @@ pub fn run(verbose: bool) -> i32 {
             println!("zenictra: {fact}");
         }
         println!(
-            "zenictra: play mode is click-through except the rings and the set-master console"
+            "zenictra: play mode is click-through except the rings and the oQs-control console"
         );
         println!("zenictra: the console parks wherever you drag it in edit mode");
         println!(
@@ -433,7 +433,7 @@ pub fn run(verbose: bool) -> i32 {
     //     touch never opens the gate. night-cybergym-5, the realtime
     //     slot law: the device arms the LAW's ceiling
     //     ([`crate::keys::DOMAIN_SIZE`] = 50), not the boot-time
-    //     bubble count — a bubble added by the set-master mid-session
+    //     bubble count — a bubble added by the oQs-control mid-session
     //     (the 7th, the 8th) lands on its own slot the very keydown,
     //     no off/on reload. The old lane sized the device to the
     //     bubble count at `on` time, so every live add pushed its

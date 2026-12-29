@@ -750,7 +750,7 @@ def _scene_rows(
         # forever). The echo law drops our own word coming home.
         # The proof this battery owns: after the ring click, the
         # player still answers — the window rows below open the
-        # set-master window through the console's own click lane,
+        # oQs-control window through the console's own click lane,
         # the exact answer the frozen desktop never gave. The row
         # rides AFTER the toggle rows (the first placement, before
         # them, starved the gesture lane — the echo's own settle
@@ -917,7 +917,7 @@ def _window_rows(
         banner_line = None
         while time.monotonic() < deadline:
             for line in "".join(reader.text).splitlines():
-                if "set-master window saved at (" in line:
+                if "oQs-control window saved at (" in line:
                     banner_line = line.strip()
                     break
             if banner_line is not None:

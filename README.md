@@ -510,7 +510,7 @@ compositor/layer-shell versions, the eBPF tap's live pinned entries,
 the sealed-config verdict, and the virtual touchscreen's declared
 slot band — every fact the filesystem or the bound session actually
 holds, a missing entry never named. `-v` also opens the honest
-setting ledger: every change the set-master takes lands in the
+setting ledger: every change the oQs-control takes lands in the
 terminal old to new (the engine with both spin tails, the style,
 the theme, the opening, the bubble animation, the size, the fade,
 the color, the canvas)
@@ -604,7 +604,7 @@ path. The game keys themselves keep driving the bubbles through
 the eBPF tap exactly as before — the tap reads the kernel's own
 event stream, not this terminal's.
 
-Every text surface — the bubbles' letters, the set-master window
+Every text surface — the bubbles' letters, the oQs-control window
 and its keyboard, the oQs console — rides **oxyzenQ-systems oQs**
 (born night-cybergym-8 as znQ, named oQs at night-cybercryo-1 by
 the owner's rebrand): the local face that exists nowhere on the
@@ -668,7 +668,7 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   the synthetic press exists, and the ring region returns before the
   synthetic release, so the press lands on the app below and the
   finger cursor comes home on the release itself. Inside the open
-  set-master window the cursor is DYNAMIC (night-cafe-1): the pointing
+  oQs-control window the cursor is DYNAMIC (night-cafe-1): the pointing
   hand only while the pointer rests over one of the window's own
   controls (the header grip, a visible cell, the resize strip), the
   plain arrow over the empty black — the verdict rides once per
@@ -729,7 +729,7 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   consumed (the tap is passive by law) — on KDE that half meets
   Plasma's desktop search when no window holds focus; see the
   FAQ's KRunner answer before aiming bubbles at close buttons.
-- **The set-master — the bubble-setting mode (three right-clicks on
+- **The oQs-control — the bubble-setting mode (three right-clicks on
   a bubble's ring, or the window's `setup-float-position` row)** — on
   the desktop, not a key and no terminal verb: the overlay's own
   lanes are the mode's only entries. The gesture rides the overlay's
@@ -737,7 +737,7 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   counted by a pure cadence law; a pointer-locked game never
   delivers those events, so the gesture cannot fire mid-game).
 
-  **The console.** The set-master is always on screen, never part of
+  **The console.** The oQs-control is always on screen, never part of
   the config's bubble list, never colliding with it (reserved
   chrome). Its face is the engraved `oQs`, wearing the active shape,
   never a stale circle. In the edit mode, press it and walk with
@@ -757,15 +757,15 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
     heavy effects for the drag's whole life, the move rides the
     paced paints alone, and the unfreeze waits 200 ms past the
     release — a hold inside the confirm window is a click that
-    never froze anything), the title `zenictra set-master
-    control` (night-cafe-3's rename — the panel names what it is;
-    the old tagline stays the CLI banner's own word) riding the
-    panel's midline (night-cafe-4: the frame's own chrome centers
-    dynamically — whatever the width, the header's title and the
-    footer's every row stay on the panel's true center), a smooth
-    rule — no band, no copyright (both retired at
-    night-caffeine-2; the panel's own black is the strip's face,
-    the identity lives in the footer).
+    never froze anything), the title `zenictra oQs-control`
+    (night-cybermaster-2, the owner's rename of night-cafe-3's
+    title — the panel carries the oQs name; the old tagline stays
+    the CLI banner's own word) riding the panel's midline
+    (night-cafe-4: the frame's own chrome centers dynamically —
+    whatever the width, the header's title and the footer's every
+    row stay on the panel's true center), a smooth rule — no band,
+    no copyright (both retired at night-caffeine-2; the panel's own
+    black is the strip's face, the identity lives in the footer).
   - **The body**, scrolling between the header and the footer: the
     wheel, or a press-drag on the body, scrolls it; a smooth thumb
     on the right border's inside edge shows the viewport's share of
@@ -1032,7 +1032,7 @@ reason.
 
 ### The oQs-ZADC settings file — `zenictra.toml`
 
-The set-master's realtime settings ride the ONE file,
+The oQs-control's realtime settings ride the ONE file,
 `~/.config/zenictra/zenictra.toml`: the bubbles, the chrome and the
 settings sealed together under one SHA-256 (`hash-sha256`) over
 every byte above the seal line. What it carries:

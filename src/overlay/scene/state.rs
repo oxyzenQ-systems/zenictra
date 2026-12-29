@@ -264,7 +264,7 @@ pub(super) struct SceneState {
     /// The farewell's last painted frame (elapsed / the adaptive
     /// frame pace) — the tick's own pace gate.
     pub(super) farewell_frame: u64,
-    /// The set-master's menu stack (night-masterzen-2, oQs-ZADC): the
+    /// The oQs-control's menu stack (night-masterzen-2, oQs-ZADC): the
     /// open menu state — modal, any press resolves it.
     pub(super) menu: MenuState,
     /// The live oQs-ZADC settings (night-masterzen-2): the sheet's
@@ -329,14 +329,14 @@ pub(super) struct SceneState {
     /// The parked console's config write, queued for the player
     /// exactly like a bubble's drop.
     pub(super) console_drop: Option<(i32, i32)>,
-    /// The set-master window's live origin (night-cybergym-3): the
+    /// The oQs-control window's live origin (night-cybergym-3): the
     /// dragged-or-parked top-left; None while it never moved (the
     /// parked-from-config or centered derivation answers then).
     pub(super) window_pos: Option<(i32, i32)>,
     /// The config's parked window place, verbatim (the live
     /// origin's first-open seed).
     pub(super) window_from_config: Option<(i32, i32)>,
-    /// The set-master window's live drag — see [`WindowCarry`]. The
+    /// The oQs-control window's live drag — see [`WindowCarry`]. The
     /// carry exists only while the button is held.
     pub(super) window_carry: Option<WindowCarry>,
     /// adaptive-oQs-v7's confirm clock (night-cafe-9, the owner's

@@ -365,7 +365,7 @@ fn render_bench() {
     // hardware-gated; what the sandbox CAN prove honestly is the
     // pure render path itself — whole-scene repaints at the
     // owner's own canvas (1920x1200), the same six-bubble estate
-    // plus the open set-master window the live session carries.
+    // plus the open oQs-control window the live session carries.
     // Frames counted over a fixed 10 s budget: the steady-state
     // ms/frame (the FPS proxy) and the frame's visual metrics
     // (ink density, distinct colors — the entropy proxy).

@@ -163,12 +163,12 @@ pub(super) fn toggle_edit(
             // is one short line, not a six-line wall at every toggle —
             // the full walk of the mode lives in the docs.
             crate::overlay::scene::EditScope::Float => say!(
-                "set-master (positioning): press a bubble to select it, press it \
+                "oQs-control (positioning): press a bubble to select it, press it \
                  again and hold to drag — the keyboard is silent here, the window's \
                  edit-key rows own the rebinds"
             ),
             crate::overlay::scene::EditScope::Full => say!(
-                "set-master: press a bubble to select it, press it again and hold \
+                "oQs-control: press a bubble to select it, press it again and hold \
                  to drag; a free key rebinds it, an arrow key makes it that arrow's \
                  button, a free key with nothing selected adds a bubble"
             ),
@@ -213,15 +213,15 @@ pub(super) fn toggle_edit(
         // writer, which closes any open letter line first.
         match crate::settings::save_unified(&*session.config, &session.scene.settings_snapshot()) {
             Ok(crate::settings::SaveOutcome::Written) => {
-                say!("the set-master session saved")
+                say!("the oQs-control session saved")
             }
             // The diff law (night-kafein-1): an edit toggle that
             // moved nothing writes nothing — the banner names it.
             Ok(crate::settings::SaveOutcome::Unchanged) => {
-                say!("the set-master session unchanged — nothing to write")
+                say!("the oQs-control session unchanged — nothing to write")
             }
             Err(e) => fail!(
-                "the set-master session save failed: {e} — the changes stay \
+                "the oQs-control session save failed: {e} — the changes stay \
                  for this session only"
             ),
         }

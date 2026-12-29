@@ -318,12 +318,12 @@ pub struct Bubble {
 }
 
 /// The whole configuration: one `[global]` table plus the bubble
-/// list, in file order. `console` carries the set-master console's
+/// list, in file order. `console` carries the oQs-control console's
 /// parked place (night-masterzen-3: the console is movable
 /// chrome — dragged in the edit mode, persisted here like any
 /// bubble's drop); `None` means the file never placed it and the
 /// scene parks it in the reserved top-right corner. `window`
-/// carries the set-master WINDOW's parked place (night-cybergym-3,
+/// carries the oQs-control WINDOW's parked place (night-cybergym-3,
 /// the drag-by-header law — the grip row parks it, the same
 /// one-save lane); `None` means the window stands at the canvas's
 /// center.

@@ -307,7 +307,7 @@ Verified by: the multitouch row's retirement (the historical
 
 ### How do I edit bubbles without opening a terminal?
 
-The set-master — the console parked in the top-right corner until
+The oQs-control — the console parked in the top-right corner until
 you move it. It is CHROME, not a config bubble (no key, no binding,
 never collides with the bubble list), and its face is the engraved
 `oQs`. A single click opens the settings window; inside it,
@@ -338,7 +338,7 @@ opens instead. The window itself moves by its header grip and
 parks the same way (`window_x` / `window_y`); its height is
 resized by the bar in the bottom edge, 300..=900, and never
 persisted. Every row of the window, top to bottom, is walked once,
-in the root README's set-master passage. The older ring lane still
+in the root README's oQs-control passage. The older ring lane still
 works beside it:
 three right-clicks on any bubble's ring (within 1.5 s) toggle the
 mode — the rings are the only bubble-owned interactive pixels in
@@ -462,7 +462,7 @@ held the whole way) and the retired law's absence from the wire.
 kill every click? (night-cybergym-18)
 
 The owner's report on `f4f57b0`: a click on a bubble's ring (never
-the set-master window) and the cursor stayed a pointing finger, every
+the oQs-control window) and the cursor stayed a pointing finger, every
 click on the desktop stopped answering while the bubble itself still
 moved, and only a TTY could turn the player off. The night-cybergym-17
 echo law was written for exactly this and never fired, for two

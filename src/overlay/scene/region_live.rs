@@ -65,7 +65,7 @@ impl SceneState {
     }
 
     /// True while the pointer stands INSIDE the open window's own
-    /// rects (night-cybercryo-2): the cursor is home, the set-master
+    /// rects (night-cybercryo-2): the cursor is home, the oQs-control
     /// takes its touches and its typed keys; outside, the apps
     /// below take both.
     pub(super) fn pointer_over_menu(&self) -> bool {

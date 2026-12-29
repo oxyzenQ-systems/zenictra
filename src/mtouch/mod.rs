@@ -53,7 +53,7 @@
 //! the player lives). night-cybergym-5, the realtime slot law: the
 //! device arms the DOMAIN's ceiling (50 slots,
 //! [`crate::keys::DOMAIN_SIZE`]) at `on` time, NOT the boot-time
-//! bubble count — a bubble the set-master adds mid-session owns its
+//! bubble count — a bubble the oQs-control adds mid-session owns its
 //! slot on the very keydown, and the realtime principle holds
 //! (no off/on reload to touch a live add; the old count-sized band
 //! refused exactly there: "slot 7 is outside 0..=5"). The config

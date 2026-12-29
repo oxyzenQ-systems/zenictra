@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-//! The set-master's LINES — every row the panel shows, built from the view: the
+//! The oQs-control's LINES — every row the panel shows, built from the view: the
 //! header, the sections with their labels and cells, the pinned footer. The frame
 //! and the placement pass (window_surface) turn these lines into the surface.
 
@@ -109,11 +109,11 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     // own black (the owner's ask: consistent with the parent).
     lines.push(Line::Grip);
     // night-cafe-3, the owner's rename: the window's header names
-    // what the panel IS — the set-master's control surface. The
+    // what the panel IS — the oQs-control's control surface. The
     // old product tagline ("zenictra, A realtime setup.") stays
     // the CLI banner's own word (its own surface, on.rs's lane);
     // the window's title is the control center's own name.
-    lines.push(Line::Title("zenictra set-master control".to_string()));
+    lines.push(Line::Title("zenictra oQs-control".to_string()));
     lines.push(Line::Rule);
 
     // ── MAIN (night-cybergym-7, the owner's total redesign: the

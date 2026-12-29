@@ -107,7 +107,7 @@ fn the_play_region_is_the_bubbles_rings_plus_the_console() {
     // empty center, so a click aimed at a bubble's CENTER (every
     // click the product injects) still falls through.
     // night-masterzen-2: the CONSOLE's box rides along —
-    // the set-master corner console is the set/save switch, input in
+    // the oQs-control corner console is the set/save switch, input in
     // every mode.
     let bubbles = [
         bubble(Key::Char('a'), 10, 20),
@@ -330,7 +330,7 @@ fn the_pass_through_replay_empties_the_region() {
 #[test]
 fn the_open_window_claims_only_its_own_rects() {
     // night-cybercryo-2, the oQs-ZADC independence law: the
-    // open set-master claims ONLY its own rects beside the mode's —
+    // open oQs-control claims ONLY its own rects beside the mode's —
     // never the whole output. The desktop between and around it
     // stays the apps' own (the owner's ask: the cursor outside the
     // floating window is free to touch any app, the window stays

@@ -14,7 +14,7 @@ frozen by the seal's own byte-compatibility law). The dated
 records keep the oxyzenQ-77ADC spelling: history is not renamed.
 
 This is the FAQ for the three oQs-ZADC profiles the
-set-master window offers (`[advanced]` — the engine row:
+oQs-control window offers (`[advanced]` — the engine row:
 `adaptive / low-latency / balance`). Everything below is either a
 measured number (the table), a code law you can read in one jump
 (`src/inject/mod.rs`, `src/settings/mod.rs`), or a pinned test that

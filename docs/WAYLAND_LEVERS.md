@@ -43,7 +43,7 @@ product's foundation and its hardest limit:
   second surface with a region takes the input it watches), not with
   a protocol. The pointer is therefore seen exactly where Wayland
   delivers it: the rings, the console, and the whole output while
-  the set-master window stands open — and nothing in zenictra is
+  the oQs-control window stands open — and nothing in zenictra is
   built on sight it cannot get. This is documented as the truth it
   is, not papered over: the four ambient openings that leaned on
   that sight (event-horizon-hover, accretion-trail,

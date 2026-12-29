@@ -139,12 +139,14 @@ fn the_label_fit_law_adapts_text_to_the_fixed_width() {
     // fits never touches. The frame is fixed BY DESIGN — the text
     // yields, the panel never moves.
     let content_w = 533;
-    // Fits: untouched (the banner's 486 px title at its own tier).
+    // Fits: untouched (the banner's 360 px title at its own tier —
+    // 20 characters at 18 px, night-cybermaster-2's rename; the
+    // night-cafe-3 title read 486 px at 27).
     let (text, scale, w) =
-        crate::overlay::scene::window::fit_label("zenictra set-master control", 3, content_w);
-    assert_eq!(text, "zenictra set-master control");
+        crate::overlay::scene::window::fit_label("zenictra oQs-control", 3, content_w);
+    assert_eq!(text, "zenictra oQs-control");
     assert_eq!(scale, 3);
-    assert_eq!(w, 486);
+    assert_eq!(w, 360);
     // A title too wide steps one tier down (18 -> 12 px a char).
     let long_title = "x".repeat(31); // 31 * 18 = 558 > 533
     let (text, scale, w) = crate::overlay::scene::window::fit_label(&long_title, 3, content_w);

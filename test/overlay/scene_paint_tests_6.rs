@@ -17,7 +17,7 @@ use crate::keys::Key;
 #[test]
 fn the_cell_silhouette_follows_the_style_realtime() {
     // The owner's next-level ask: "when the user changes the button
-    // style from hexagon to oQs, the buttons inside the set-master
+    // style from hexagon to oQs, the buttons inside the oQs-control
     // window follow" — every cell wears the SAME shape law the
     // bubbles ride, and a style click re-cuts the whole panel on
     // the very next frame (no reload, no turn-off; the default the

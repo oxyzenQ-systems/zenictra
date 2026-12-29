@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The set-master cell's own craft (night-caffeine-2's crystal cut;
+//! The oQs-control cell's own craft (night-caffeine-2's crystal cut;
 //! night-cafe-3's dynamic silhouette): the seven true-pixel SDFs the
 //! style row names, the machined bevel, and the plate painter — the
 //! one cell silhouette law the whole panel rides, split from
@@ -185,7 +185,7 @@ pub(super) fn cell_shape_d(
     }
 }
 
-/// Paint one set-master cell in the crystal craft
+/// Paint one oQs-control cell in the crystal craft
 /// (night-caffeine-2; the silhouette the style's own since
 /// night-cafe-3): the live shape's silhouette (a one-pixel
 /// anti-aliased band, the same clamp law the glyphs ride), the

@@ -180,7 +180,7 @@ pub(super) fn paint_word_box_clipped(
     let ramp = oklab::Ramp::new(top, bottom);
     // The word: one glyph-column of gap between letters — N
     // letters span (N*6 - 1) columns. The width is COMPUTED from
-    // the word (the set-master's words differ: "set" is 3, "save"
+    // the word (the oQs-control's words differ: "set" is 3, "save"
     // is 4), so the box can never drift from the text it centers.
     // The .max(0) is night-compact-1's: the tree panel paints as
     // an empty word (fill only, no ink), and N=0 would span a

@@ -110,7 +110,7 @@ impl SceneState {
         if button != BTN_LEFT as u32 {
             return;
         }
-        // The set-master chrome (night-masterzen-2): the
+        // The oQs-control chrome (night-masterzen-2): the
         // corner console and its settings window. An OPEN window
         // is MODAL in its input — every press is consumed here
         // (the whole output is its input region, so the press
@@ -190,7 +190,7 @@ impl SceneState {
                 // window's — it falls through to the lanes below
                 // (the bubbles, the replay), and the window stays
                 // open where it is. Only the cursor inside moves,
-                // touches and scrolls the set-master.
+                // touches and scrolls the oQs-control.
                 //
                 // The oQs-ZADC window (night-masterzen-3): the
                 // shared surface build (one geometry law, the

@@ -15,7 +15,7 @@ use crate::keys::Key;
 fn the_fade_row_fades_the_bubbles_alone() {
     // night-cybercryo-21, the owner's new rule: the fade is a
     // BUBBLE property. At the 0.3 floor the bubble's ink rides the
-    // fade, while the set-master console and the floating window
+    // fade, while the oQs-control console and the floating window
     // (its rim, its scrim, its cells) paint at FULL opacity — the
     // controls that tune the world never dim with it.
     let (mut pixels, w, h) = canvas();

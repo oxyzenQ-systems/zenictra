@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-//! The set-master's painter — the panel frame, its rows, the rules, the scroll thumb and the resize handle.
+//! The oQs-control's painter — the panel frame, its rows, the rules, the scroll thumb and the resize handle.
 
 use super::*;
 

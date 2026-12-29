@@ -134,7 +134,7 @@ impl Config {
         self.console = Some((x, y));
     }
 
-    /// Park the set-master window and remember it — the header
+    /// Park the oQs-control window and remember it — the header
     /// grip's drop write (night-cybergym-3, the drag-by-header law).
     /// The caller saves (a window park is exactly one save, the same
     /// lane a console drop rides).

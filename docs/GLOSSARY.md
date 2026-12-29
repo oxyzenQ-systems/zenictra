@@ -207,10 +207,12 @@ drifts between docs is a bug.
   scheduler's wakeup jitter is ~a millisecond; the spin tightens
   the landing to microseconds). The click battery pins the
   touch-down -> touch-lift gap within 2 ms of the schedule.
-- **the set-master console** — the console (the "set" name and
+- **the oQs-control console** — the console (the "set" name and
   face night-masterzen-1, born night-masterzen-2, the `oQs` face
   and the drag night-masterzen-3, the settings window
-  night-cybergym-3): reserved
+  night-cybergym-3, the title night-cafe-3; NAMED oQs-control at
+  night-cybermaster-2, 2026-12-30 — the owner's rename of the
+  whole surface, window, console, cells and passage alike): reserved
   chrome, never a config bubble — no key, no binding, never
   colliding with the bubble list. Its single click opens the
   oQs-ZADC settings window (the retired double-click's and
@@ -236,7 +238,7 @@ drifts between docs is a bug.
   (night-cybercryo-22) — whose quantized coverage rungs and whose
   half-alpha overwrite (a soft edge that punched a hole the
   compositor showed the desktop through) both died here.
-- **the crystal cut** (night-caffeine-2): the set-master cell's
+- **the crystal cut** (night-caffeine-2): the oQs-control cell's
   silhouette — a chamfered octagon (a 45-degree corner cut, a third
   of the row's height) with a one-pixel machined bevel (a 0.58
   white lip on the top edge, a 0.45 black seat on the bottom), the
@@ -248,7 +250,7 @@ drifts between docs is a bug.
   around every content rule, between the header's rule and the
   content, and between the scrolled rows and the floor bar.
 - **the independence law** (night-cybercryo-2, the oQs-ZADC
-  architecture) — an open set-master claims only its own panel as
+  architecture) — an open oQs-control claims only its own panel as
   input, never the whole output: the cursor outside it belongs to
   the apps below, the window stays open where it is, and only the
   cursor inside moves, scrolls and presses it. A window dragged by

@@ -229,7 +229,7 @@ fn the_x_height_letter_rides_the_half_row_lift() {
 #[test]
 #[cfg_attr(
     miri,
-    ignore = "the whole set-master window renders scrolled at the 240x160 twin under the interpreter - measured past 7 min on the CI evening fleet (night-caffeine-5's run, the seat's grind from the last ok to the wall) while its native lane runs the same assertions in under a second - the estate pin's own precedent: the named-ignore carries its measured price, the native lanes own the pin"
+    ignore = "the whole oQs-control window renders scrolled at the 240x160 twin under the interpreter - measured past 7 min on the CI evening fleet (night-caffeine-5's run, the seat's grind from the last ok to the wall) while its native lane runs the same assertions in under a second - the estate pin's own precedent: the named-ignore carries its measured price, the native lanes own the pin"
 )]
 fn the_keyboard_field_paints_the_buffer_in_the_window() {
     // night-cybercryo-2: the strips retired — the keyboard rides

@@ -13,7 +13,7 @@
 //! keys are lowercase, the glyph is lowercase, nothing shouts).
 //!
 //! night-cybergym-8, the oQs face: the overlay's whole text
-//! estate (the bubbles, the set-master window, the entry strips, the
+//! estate (the bubbles, the oQs-control window, the entry strips, the
 //! console's oQs) rides **oxyzenQ-systems oQs** — the local face
 //! that exists nowhere on the internet, cut for zenictra alone
 //! (born at night-cybergym-8 under the working name oQs, named oQs
@@ -97,7 +97,7 @@ pub fn glyph(c: char) -> Option<[u8; 8]> {
         '/' => return Some(MARK_SLASH),
         // The banner's own punctuation (night-cybergym-3, the
         // owner's header; night-cafe-3 renamed the window's title
-        // to "zenictra set-master control"): the paren pair and the
+        // to "zenictra oQs-control"): the paren pair and the
         // underscore are the glyphs the window's header rows and
         // the footer's author line paint with, the same ink every
         // word rides.

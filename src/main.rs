@@ -39,7 +39,7 @@
 //! - [`settings`] — the oQs-ZADC (Zenlysium Adaptive Dynamic Curiosity)
 //!   settings store (the [zxq] sections of
 //!   the one zenictra.toml): the
-//!   realtime settings the set-master drives, hash-verified
+//!   realtime settings the oQs-control drives, hash-verified
 //!   (night-masterzen-2). Since night-cybergym-8 the architecture
 //!   and the eBPF-supercharger engine answer ONE name:
 //!   oQs-ZADC — the file grammar stays `[zxq]` (frozen, the

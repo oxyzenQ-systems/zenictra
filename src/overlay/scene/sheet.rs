@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-//! The set-master's types — the menu states, the cell actions, the view the paint and the hit-test read, the frame's constants.
+//! The oQs-control's types — the menu states, the cell actions, the view the paint and the hit-test read, the frame's constants.
 
 use super::*;
 
 /// The console bubble's margin from the output's edges, px
 /// (night-masterzen-2).
 pub const CONSOLE_MARGIN_PX: i32 = 12;
-/// The set-master's menu stack (night-masterzen-2, oQs-ZADC): the
+/// The oQs-control's menu stack (night-masterzen-2, oQs-ZADC): the
 /// console's click opens the oQs-ZADC window — the realtime
 /// settings surface, ONE floating panel, INDEPENDENT since
 /// night-cybercryo-2 (the window claims only its own panel's
@@ -25,7 +25,7 @@ pub enum MenuState {
     Closed,
     /// The oQs-ZADC window (night-masterzen-3, the owner's engrave):
     /// ONE complete floating panel, CENTERED on the canvas until the
-    /// header grip parks it elsewhere — every lane the set-master
+    /// header grip parks it elsewhere — every lane the oQs-control
     /// owns as a row: the main setup rows (save-setup, the float
     /// door, the key list, the keyboard, the bubble count steppers,
     /// the sessions), the advanced rows (colors, the seven shapes,
@@ -74,7 +74,7 @@ impl MenuState {
 // pill cycled its profile invisibly (nothing on the screen named
 // adaptive from low-latency from balance), and every pill floated
 // as its own small box. The compact tree answers with ONE panel:
-// a single floating box under the set-master, every setting a ROW
+// a single floating box under the oQs-control, every setting a ROW
 // with its live value ("style: hexagon", "engine: adaptive"), and
 // a row's click EXPANDS ITS OWN OPTIONS INLINE — the tree the
 // owner drew: "style - list style : hexagon [x] cyber", the

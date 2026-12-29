@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-//! The set-master's drag laws — the live view and origin, the grip follow, the scroll and resize carries, the parks.
+//! The oQs-control's drag laws — the live view and origin, the grip follow, the scroll and resize carries, the parks.
 //!
 //! adaptive-oQs-v7 (night-cafe-9, the owner's own name for the
 //! method): the drag confirms itself before it spends anything. A

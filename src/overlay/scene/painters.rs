@@ -202,7 +202,7 @@ pub(super) fn paint_birth(
     }
 }
 
-/// Paint the set-master console (night-masterzen-2; the set-master
+/// Paint the oQs-control console (night-masterzen-2; the oQs-control
 /// name and face, night-masterzen-1; the face engraved "[Q]" at
 /// night-masterzen-3, "oQs" since night-cybercryo-2 — the owner's
 /// rebrand, the console wearing the estate's one name): the oQs face in

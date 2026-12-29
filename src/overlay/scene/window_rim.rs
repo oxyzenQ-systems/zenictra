@@ -27,7 +27,7 @@ use super::*;
 /// slowed 3x at night-cafe-3 and 1.5x at night-cafe-4, doubled at
 /// night-cafe-6 and again at night-cafe-7, 2.5x at night-cafe-8. The
 /// long crests (a quarter of the rim each, full live color at their
-/// peaks) carry the faster walk: ~13 px per tick on the set-master's
+/// peaks) carry the faster walk: ~13 px per tick on the oQs-control's
 /// frame - the same slide the owner read at night-cafe-7, now at 31
 /// steps a second, never a strobe.
 pub(crate) const RIM_PERIOD_MS: u64 = 5_400;
@@ -174,7 +174,7 @@ pub(crate) fn rim_pos(x: i32, y: i32, outer: (i32, i32, i32, i32)) -> f64 {
 
 /// The crest's half-width, as a fraction of the perimeter
 /// (night-cafe-8): ONE EIGHTH each way - the traveling light spans a
-/// QUARTER of the rim (~546 px on the set-master's frame), its peak
+/// QUARTER of the rim (~546 px on the oQs-control's frame), its peak
 /// at the phase, falling to nothing a quarter turn from it.
 ///
 /// The body's history: night-cafe-5's compact crest (one twelfth each

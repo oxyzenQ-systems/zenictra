@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-//! The oQs-ZADC set-master's geometry — the surface build, its viewport, scroll and origin laws.
+//! The oQs-ZADC oQs-control's geometry — the surface build, its viewport, scroll and origin laws.
 
 use super::sheet_lines::{Line, label_w, pill_scale, sheet_lines};
 use super::*;

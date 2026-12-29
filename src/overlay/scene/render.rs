@@ -10,7 +10,7 @@ use super::*;
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SceneStyle {
     /// The bubble shape (night-masterzen-2, oQs-ZADC): one of the
-    /// seven shapes the set-master's style row offers — the paint's own
+    /// seven shapes the oQs-control's style row offers — the paint's own
     /// law, the hit region's box-band law below stays
     /// shape-agnostic.
     pub shape: crate::settings::AdcStyle,
@@ -21,7 +21,7 @@ pub struct SceneStyle {
     /// The BUBBLES' alpha, 0.3..=1.0 (the 30% floor,
     /// night-cybergym-4; the bubble-only scope since
     /// night-cybercryo-21 — the owner's new rule: the fade row
-    /// fades the bubbles alone; the set-master console, the
+    /// fades the bubbles alone; the oQs-control console, the
     /// floating window and the opening paint at full opacity
     /// whatever the row stands at, so a 0.3 fade dims the world
     /// and never the controls that tune it).
@@ -166,7 +166,7 @@ pub fn render_scene(
             }
         }
     }
-    // The chrome: the set-master console at its live parked place
+    // The chrome: the oQs-control console at its live parked place
     // (night-masterzen-3: wherever the owner dragged it) and the
     // oQs-ZADC window while it stands open (night-masterzen-3 —
     // ONE complete panel, centered, its own surface; since

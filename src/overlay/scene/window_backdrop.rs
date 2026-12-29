@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The set-master window's backdrop (night-caffeine-3): the
+//! The oQs-control window's backdrop (night-caffeine-3): the
 //! owner's own ask, moved here whole from paint_window.rs by the
 //! LOC cap's no-mercy law - a pure move, the craft unchanged.
 
@@ -377,7 +377,7 @@ fn bayer_dither(x: i32, y: i32) -> f64 {
 /// the whole rects vec for EVERY pixel (O(pixels x rects), ~13M rect
 /// tests on the real panel), and the drag's per-frame cost ate the
 /// pace budget the moment the light landed (the owner's report:
-/// moving the set-master felt heavy and glitched). The banded lane
+/// moving the oQs-control felt heavy and glitched). The banded lane
 /// resolves the rects intersecting one ROW into a sorted span list
 /// once, then walks the lit spans linearly; the row-constant math
 /// (the aurora's weight, the nebula's dy) hoists out of the pixel

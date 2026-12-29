@@ -216,7 +216,7 @@ fn the_held_release_rides_the_injection_lane_whatever_owns_the_keyboard() {
     // keyboard (the armed edit row, the edit mode's silence, the
     // rebind) may own every NEW stroke, but it never inherits a
     // held finger. The owner's live report traced to this swallow:
-    // a gate key held while the set-master form armed, its release
+    // a gate key held while the oQs-control form armed, its release
     // eaten by the typed-input lane, the ghost contact pinning the
     // compositor's cursor at the bubble's position and fighting the
     // physical mouse — the tornado.
