@@ -24,6 +24,56 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cybermaster-2 (2026-12-30) — the control surface named oQs-control, the write row calibrated from its population, the trailer gate
+
+- **oQs-control is the control surface's one name** — the owner's
+  word: rename the set-master control, all of it. Live-tree-only
+  by the estate's history law (119 replacements over 53 files; the
+  window's title, the daemon's spoken strings and their proof
+  selectors in lockstep, the comments, the pins, the live docs;
+  the GLOSSARY entry names the date and the lineage). Instrument:
+  the suite read 517 passed, 0 failed before and after on the
+  pinned toolchain; the title's width pin follows the measured
+  arithmetic (360 px at 20 characters).
+- **The write row's band is the logged population's** — the
+  flake's cause measured, not argued: 60 calm-witness readings
+  logged in the latency ledger span 18..66 us and 51 of them fell
+  outside the day-one band of their line; the lane was red on one
+  to three seats of every push for a day on byte-identical code.
+  The calibration (pin 44, band 35: three sigma, pooled; the
+  ledger's own retune lane, the owner's approval) keeps the row the
+  gross-regression sentinel and states its cost; a dynamic center
+  on the instrument's reading was evaluated and refused with its
+  numbers (r = 0.81, residuals -11..+20 us). The arbiter is
+  untouched. Instrument: the seat-load dry-run's population replay
+  - every logged reading through the real table and the real
+  arbiter, the gross regressions red, the day-one bands' refusal of
+  51 of 60 read back as the cause - 95 controls green.
+- **The commit-msg trailer gate** — a tool vendor's attribution
+  trailer never rides a commit: git's own trailer parser over the
+  message, an anchored denylist of vendor identities, one match
+  refusing the commit with the line named; prose naming the vendor
+  passes, a human co-author passes. Instrument: a ten-case fixture
+  matrix on gate-keepers section 0 and the end-to-end pair (a
+  planted vendor line refused with HEAD unchanged, the owner's
+  shape landing byte-for-byte). The law row: RULES.md.
+- **The storm dry-run repaired** — it had crashed on the drain
+  floor's window since night-cybergym-3; the window is now a
+  proven control (a banner ahead of the injection is not the
+  drain; the control that can fail reads 19 against 16).
+  Instrument: DRY-RUN: PASS, every healthy case pinned, every
+  control red.
+- **The witness tax judge's lower edge retired** - the written
+  law ("a NEGATIVE reading ... never a red") was published beside a
+  judge that still bit negatives with the band's floor and read
+  noise red five times in two days; the dry-run's control had
+  judged -2 inside a band of -10..10 and never met the edge. The
+  judge now passes a negative with the noise-floor finding in its
+  row; the upper edge and the forcing row are whole. Instrument:
+  the witness dry-run replays the fleet's own shapes (-7, -12 on
+  7.0; -3 on 6.8 - all green with the finding; 7 and 11 past the
+  upper edge - red; the planted +40 red; the unpinned line red).
+
 ### night-cybermaster-1 (2026-12-30) — the one name re-branded, the estate's bots one identity
 
 - **oQs-ZADC (Zenlysium Adaptive Dynamic Curiosity) is the one

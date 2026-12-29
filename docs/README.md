@@ -91,6 +91,11 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-cybermaster-2.md](audit-night-cybermaster-2.md) (2026-12-30) — oQs-control
+    is the control surface's name (live tree only, the pins in
+    lockstep), the write row's band calibrated from 60 logged
+    readings (the red day closed by its own provenance), the
+    commit-msg trailer gate, and the storm dry-run repaired
   - [audit-night-cybermaster-1.md](audit-night-cybermaster-1.md) (2026-12-30) — the
     rebrand: oQs-ZADC is the one name (the engine, live tree only,
     migration-safe by the seal's own law), oQs-BW1 the estate's

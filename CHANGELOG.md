@@ -2856,6 +2856,64 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybermaster-2 (2026-12-30) — oQs-control is the control surface's name, the write row's band calibrated, the trailer gate
+
+The owner's word, one night: rename the set-master control whole to
+oQs-control, fix the band rules so a too-tight range stops keeping
+the CI red (dynamic but still strict, inside the laws that stand),
+prove the commit tool-chain carries no vendor trailer, and watch
+the CI to its last row.
+
+- **oQs-control** is the name of the control surface - window,
+  console, cells and passage alike (119 replacements over 53 live
+  files: the window's title `zenictra oQs-control`, the daemon's
+  spoken strings with their proof-battery selectors in lockstep,
+  the Rust comments, the test pins, the example config, and the
+  live docs; the GLOSSARY entry carries the rename's date and
+  lineage). The dated records keep the old spelling - history is
+  not renamed - and so do the owner's own five quoted words. The
+  title's width pin follows the arithmetic (360 px at 20
+  characters; the night-cafe-3 title read 486 at 27).
+- **The write row's band is the logged population's.** The frame
+  write cost row read red on one to three E2E seats of every push
+  for a day on byte-identical code with every witness calm. The
+  cause, measured: 60 calm-witness readings logged in the latency
+  ledger span 18..66 us (median 43.5, sigma 11.4) and 51 of them
+  (85 percent) fell outside the day-one band of the line they were
+  read on. The calibration - the ledger's own retune lane, the
+  owner's approval - pins 44 with a band of 35 (three sigma):
+  9..79 on every line, pooled. The row stays the gross-regression
+  sentinel (80 us and past is red; under 9 is the instrument
+  shape); the cost is stated (a drift inside the envelope is not
+  this row's to catch). A dynamic center on the instrument's own
+  reading was evaluated and refused with its numbers (r = 0.81,
+  residuals -11..+20 us: a tenth to a third tighter for a one-day
+  model). The arbiter is untouched. The seat-load dry-run replays
+  the whole population through the real table and the real arbiter:
+  95 controls green.
+- **The commit-msg trailer gate.** A tool vendor's attribution
+  trailer never rides a commit: git's own trailer parser reads the
+  message, an anchored denylist of vendor identities judges every
+  trailer line of any key, one match refuses the commit with the
+  line named. Proven end to end (a planted vendor line refused,
+  the owner's shape landing byte-for-byte) and by a ten-case
+  fixture matrix that rides gate-keepers section 0. RULES.md
+  carries the law; CONTRIBUTING.md the commit shape.
+- **The storm dry-run repaired**: it had crashed on the drain
+  floor's window since night-cybergym-3 (no CI lane runs the
+  dry-runs); the window is now a proven control.
+- **The witness tax judge's lower edge retired.** The law said a
+  negative tax is the noise floor, "never a red"; the judge beside
+  that law still bit every negative with the band's lower edge and
+  read noise red five times in two days (-12, -8, -7, -3, -3). The
+  judge now passes a negative with the finding in its row; the
+  upper edge (the first-swing class) and the forcing row are whole,
+  dry-run-proven on the fleet's own shapes. No pin, no band width
+  moved.
+- The night's record: audit-night-cybermaster-2.md; the population
+  and the decision: LATENCY_PHYSICS_LEDGER.md, "The population
+  calibration".
+
 ### night-cybermaster-1 (2026-12-30) — the rebrand: oQs-ZADC is the one name, oQs-BW1 the estate's bot
 
 The owner's word, one night: every architecture/engine name answers
