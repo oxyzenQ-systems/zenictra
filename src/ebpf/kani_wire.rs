@@ -37,9 +37,12 @@
 //! books (a Select moves the selection, an Attach stands the carry,
 //!   a Drop parks it, a release settles it) are the documented law
 //!   of the edit lane's bubble arms, read off the dispatch. The play
-//!   mode's replay arms, the modal windows, and the echo filter are
-//!   outside this model — they are Wayland-bound imperative code the
-//!   verifier cannot compile, and nothing here claims them. The
+//!   mode's replay arms, the modal windows, and the echo filter were
+//!   outside this model when it landed — night-frontier-Z17 brought
+//!   them in (kani_dispatch_model.rs, kani_dispatch.rs: their verdicts
+//!   made pure in the product, the diamond completed over every wire,
+//!   the boundary stated as a law; this file's diamond stays the
+//!   three-wire special case). The
 //!   reach laws ride the WHOLE id space (every `Option<i32>` book
 //!   against every `i32` id); the diamond rides the whole state of
 //!   the three books against every pair of event kinds, the bubble

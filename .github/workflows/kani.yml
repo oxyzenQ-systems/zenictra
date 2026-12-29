@@ -187,6 +187,26 @@ jobs:
               --harness ebpf::kani_proofs::wire_proofs::a_touch_up_reaches_the_lane_only_as_the_adopted_finger
               --harness ebpf::kani_proofs::wire_proofs::the_cross_wire_diamond_leaves_every_book_identical
               --harness ebpf::kani_proofs::wire_proofs::the_shared_lane_serializes_two_presses_by_design
+          # night-frontier-Z17: the whole-dispatch family — the Z15
+          # diamond's completeness (the replay arms, the modal's door,
+          # the echo nets and the mode brought into the model; the
+          # boundary stated as a law, its read and write sets proven
+          # honest) — its own leg: every family its own runner and cap,
+          # measured locally before the pin (the ten harnesses prove in
+          # the seconds-scale, the diamond whole-state over every
+          # cross-wire pair).
+          - name: whole-dispatch-law (the Z15 diamond completed, night-frontier-Z17)
+            args: >-
+              --harness ebpf::kani_proofs::dispatch_proofs::the_echo_nets_drop_exactly_the_left_down_inside_them
+              --harness ebpf::kani_proofs::dispatch_proofs::the_echo_window_brackets_the_synthetic_press
+              --harness ebpf::kani_proofs::dispatch_proofs::the_replay_arm_hands_a_recorded_gesture_only_when_its_release_closes_it
+              --harness ebpf::kani_proofs::dispatch_proofs::the_open_window_consumes_exactly_the_press_inside_its_rects
+              --harness ebpf::kani_proofs::dispatch_proofs::the_reach_of_every_event_reads_only_its_named_books
+              --harness ebpf::kani_proofs::dispatch_proofs::every_event_writes_only_its_named_books
+              --harness ebpf::kani_proofs::dispatch_proofs::cross_wire_events_commute_unless_one_reads_what_the_other_writes
+              --harness ebpf::kani_proofs::dispatch_proofs::the_echo_boundary_judges_the_same_press_by_its_order
+              --harness ebpf::kani_proofs::dispatch_proofs::the_modal_boundary_judges_the_same_press_by_the_door
+              --harness ebpf::kani_proofs::dispatch_proofs::the_mode_boundary_judges_the_same_press_by_the_mode
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin

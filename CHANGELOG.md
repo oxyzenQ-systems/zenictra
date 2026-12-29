@@ -2856,6 +2856,44 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-frontier-Z17 (2026-12-29) — the confluence law completed: the whole dispatch, the boundary as a law
+
+The owner approved the residual-closing menu's fourth row: the Z15
+diamond proved the three wires' books commute and named its scope —
+the play mode's replay arms, the modal window and the echo filter
+were "outside the model". This move brings them in: completeness,
+not a new depth. The two echo nets and the modal's consume law ride
+one pure verdict each in the product now (`echo_drop`,
+`modal_consumes` in cinema.rs; the dispatch rides both, the behavior
+identical). The model (kani_dispatch_model.rs) carries the Z15 books
+plus the pass-through flag, the echo window, the modal's door, the
+mode, the pending toggle and the replay's armed flag, against ten
+event kinds on five wires, each with a named read set and write set,
+stepped through the product's own pure laws in the dispatch's own
+order (the touch lane, the echo nets, the modal's block — only a
+PRESS fires a cell, its writes over-approximated — then the arms by
+the mode). Ten harnesses on their own Kani leg (`whole-dispatch-law`):
+the whole-space laws of the new arms (the echo nets drop exactly the
+LEFT down inside them; the echo window brackets its press with a
+release that follows it; the hand-off hands a recorded gesture whole
+only when its release closes it; the open window consumes exactly the
+inside press), the faithfulness of the sets (the reach reads only its
+named books, the step writes only its named books), the diamond
+completed (cross-wire events with disjoint writes and no cross reads
+leave every book identical and each reach verdict equal in both
+orders), and the boundary as a law — the complement, pinned by three
+cells (the echo, the modal, the mode boundary: a divergence in reach
+and in the books, never denied). The verifier refused its own model
+twice: a release inside the open window fired a cell's writes (the
+write-set law and the diamond both failed — the product's "only
+PRESSES resolve the menu" named the fix), and an arbitrary release
+stamp met the drain's own order as its premise. A symbolic Vec
+length cost the hand-off harness six minutes; restated per concrete
+length it proves in four seconds. Ten harnesses, 10.7 s of
+verification summed against the leg's 12-minute cap. RULES (the
+touch row), CREDIBILITY (row 63, row 41's scope closed) and
+INNOVATIONS carry the law.
+
 ### night-frontier-Z16 (2026-12-29) — the seat-load witness and the non-widening arbiter, the per-verb syscall certificate
 
 The owner approved the residual-closing menu's two rows, one commit

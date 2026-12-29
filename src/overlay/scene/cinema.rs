@@ -308,6 +308,41 @@ pub fn echo_verdict(pass_through: bool, is_left: bool, is_down: bool) -> bool {
     pass_through && is_left && is_down
 }
 
+/// The two echo nets in one verdict, pure (night-frontier-Z17): the
+/// stamp net — the kernel's own reading of our write, matched
+/// against the window the player recorded around its injection
+/// ([`pass_through::echo_identity`], night-cybergym-18) — and the
+/// flag net ([`echo_verdict`]) OR'ed exactly as the dispatch rides
+/// them. A LEFT Button(down) is dropped when its stamp lies inside
+/// the echo window OR the pass-through flag stands; the RIGHT button
+/// and every release are never the echo's, whatever the books hold.
+/// The dispatch rides this one law and the Kani lane
+/// (kani_dispatch.rs, the whole-dispatch family) quantifies over it
+/// whole-space, the wrap included.
+#[must_use]
+pub fn echo_drop(
+    pass_through: bool,
+    echo_window: Option<(u32, u32)>,
+    is_left: bool,
+    is_down: bool,
+    stamp_ms: u32,
+) -> bool {
+    (is_left && is_down && pass_through::echo_identity(echo_window, stamp_ms))
+        || echo_verdict(pass_through, is_left, is_down)
+}
+
+/// The modal's consume law, pure (night-frontier-Z17): the open
+/// window consumes a button event exactly when the event lands
+/// inside the window's own rects — an outside press falls through
+/// to the lanes below (night-cybercryo-2's independence law) and the
+/// window stays open where it is. The dispatch rides this one law
+/// and the Kani lane quantifies over it whole-space: the reach of
+/// every press to the bubble lanes reads the modal's door.
+#[must_use]
+pub fn modal_consumes(menu_open: bool, inside: bool) -> bool {
+    menu_open && inside
+}
+
 /// The deferral law's hand-off, pure (night-cybergym-17's second
 /// report, the kwin wedge): a real gesture that landed on a ring is
 /// RECORDED, and the recording hands to the player's queue ONLY

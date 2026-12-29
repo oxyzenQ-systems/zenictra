@@ -381,6 +381,112 @@ ambient life, and the shipped example refreshed.
    never yours to import, set it up by hand. Instrument: the shipped
    example's own parse pin (`the_shipped_example_parses_with_its_arrow_pad`).
 
+### night-frontier-Z17, move 4 (2026-12-29) — the confluence law completed: the whole dispatch, the boundary as a law
+
+The owner approved the residual-closing menu's fourth row: the
+Z15 diamond proved the three wires' books commute and NAMED its
+scope — the play mode's replay arms, the modal window and the echo
+filter were "outside the model". This move brings them in. It is
+COMPLETENESS, not a new depth: "the whole dispatch is proven" means
+the diamond's scope now covers every wire the overlay's button
+dispatch answers, and the boundary Z15 listed as a scope is stated as
+a LAW.
+
+1. **The laws made pure in the product.** The two echo nets (the
+   stamp net around the synthetic press, the pass-through flag net)
+   rode two `if`s in the dispatch; they ride ONE pure verdict now,
+   `echo_drop(pass_through, echo_window, is_left, is_down, stamp_ms)`
+   — a LEFT Button(down) is dropped exactly when its stamp lies
+   inside the echo window OR the flag stands; the RIGHT button and
+   every release are never the echo's. The modal's consume law is
+   pure too: `modal_consumes(menu_open, inside)`. The dispatch rides
+   both (the behavior identical; the unit pins cover the corners).
+
+2. **The model** (`src/ebpf/kani_dispatch_model.rs`): the books
+   the dispatch writes — the adoption book, the key's held book,
+   the edit lane's carry and selection, and the new six: the
+   pass-through flag, the echo window, the modal's door, the mode,
+   the pending toggle, the replay's armed flag — against ten event
+   kinds on five wires (the pointer's left and right buttons, the
+   adopted finger's down and up, the key's down and up, the drain's
+   open and close, the mode flip), each kind with a NAMED read set
+   and write set, and a step through the product's own pure laws in
+   the dispatch's own order: the touch lane's rule, the echo nets,
+   the modal's block (every button event disarms a live gesture;
+   only a PRESS inside the rects fires a cell — the cell's writes
+   over-approximated to any value, every real cell action a subset;
+   a release inside is swallowed with no book moved), then the arms
+   by the mode (the edit lane's Select/Attach/Drop and the release's
+   settle; the play arms — the console's door toggles, a press
+   elsewhere opens a recording, a release closes it).
+
+3. **The laws proven** (`src/ebpf/kani_dispatch.rs`, ten harnesses
+   on their own leg in `kani.yml`):
+   - the whole-space laws of the new arms — the echo nets drop
+     exactly the LEFT down inside them (the wrap included); the echo
+     window brackets its own press, its edges included, one past
+     either edge outside; a release that follows its press (a held
+     gesture under the 49.7-day u32 wrap — the order the drain
+     itself rides) lands inside the closed window; the hand-off
+     hands a recorded gesture whole and in order only when its
+     release closes it, nothing while open (every length its own
+     branch, every coordinate and shape symbolic); the open window
+     consumes exactly the press inside its rects;
+   - the faithfulness of the sets — the reach of every event reads
+     ONLY its named books (two states equal on them answer the same
+     verdict), and no step moves a book outside its named writes;
+   - **the diamond, completed** — for every state and every pair of
+     events of DIFFERENT wires whose write sets are disjoint and
+     that read no book the other writes, both orders leave every
+     book identical and each reach verdict equal. Z15's three wires
+     are the special case;
+   - **the boundary, as a law** — the exact complement: two events
+     that both write one book, or one of which reads what the other
+     writes, do NOT commute, and the loop judges them in the order
+     it receives. Three concrete cells pin the three classes: the
+     echo boundary (the same left press is the player's before the
+     drain opens the window and an echo after), the modal boundary
+     (the same press fires a cell while the window stands and
+     reaches the lane after the player's flip closed it), the mode
+     boundary (in the edit mode the press is the lane's, in the play
+     mode the same press opens a recording) — each cell pins a
+     divergence in reach AND in the books, never denied.
+
+4. **What the verifier caught, on its own model.** The first cut of
+   the model let a RELEASE inside the open window fire the cell's
+   writes. Two harnesses failed at once — the write-set law (a
+   release moved books outside its named writes) and the completed
+   diamond (a RIGHT press and a swallowed finger-up both wrote the
+   pending toggle in one order only) — and the product's own guard
+   named the fix ("only PRESSES resolve the menu"). A second cut
+   asserted the echo window's closing edge against an arbitrary
+   release stamp, and the release-before-the-press cell refused it:
+   the premise is the drain's own order, stated now. The hand-off
+   harness rode a symbolic Vec length for six minutes (the heap
+   model splits on a symbolic capacity); restated per concrete
+   length with symbolic contents it proves in four seconds. Ten
+   harnesses, 10.7 s of verification summed, the leg's cap 12
+   minutes.
+
+Scope, stated: the model's transitions are the product's pure laws
+(`touch_lane`, `echo_drop`, `modal_consumes`, `echo_window_opens`
+and `_closes`, `press_verdict`, `deferred_handoff`); the modal's
+cell actions write the books through an over-approximation (a
+consumed press may write the lane's books, the door and the pending
+toggle to any value — the kbd form, the window's own carries, the
+settings and the scroll are not books here); the play arms' reach is
+the dispatch's (a press on the console, a press elsewhere, a
+release). The Wayland binding, the repaint and the config writes
+stay outside every Kani model, as they always have.
+
+Instruments: the product laws (`src/overlay/scene/cinema.rs`
+`echo_drop`, `modal_consumes`; the dispatch riding them in
+`pointer_button.rs`) + the unit pins (`cargo test`, the echo corners)
++ the Kani family (`src/ebpf/kani_dispatch.rs` with its model
+`kani_dispatch_model.rs`, ten harnesses on the leg
+`whole-dispatch-law` in `kani.yml` — every family its own runner and
+cap). RULES (the touch row), CREDIBILITY (row 63) carry the law.
+
 ### night-frontier-Z16, move 1 (2026-12-29) — the seat-load witness and the non-widening arbiter
 
 The owner approved the residual-closing menu's first row: the
@@ -515,10 +621,13 @@ the arms' effects on the books (a Select moves the selection, an
 Attach stands the carry, a Drop parks it, a release settles it) are
 the documented law of the edit lane's bubble arms, read off the
 dispatch. The play mode's replay arms, the modal windows, and the
-echo filter are Wayland-bound imperative code outside the model, and
-nothing here claims them. The reach laws are whole-space; the diamond
-is whole-state over every event-kind pair with the bubble identity
-bounded to four letters (the verdict reads identity and nothing else).
+echo filter were Wayland-bound imperative code outside the model
+when this landed, and nothing here claimed them — night-frontier-Z17
+(move 4, above) brought them in: their verdicts made pure in the
+product, the diamond completed over every wire, the boundary stated
+as a law. The reach laws are whole-space; the diamond is whole-state
+over every event-kind pair with the bubble identity bounded to four
+letters (the verdict reads identity and nothing else).
 
 Instruments: the product rule (`src/overlay/scene/cinema.rs`
 `touch_lane`, the dispatch riding it) + the unit pin

@@ -144,13 +144,18 @@ pub use cinema::{
     BRAND_PURPLE, BRAND_WORD, BirthPhase, LASER_DROP_MS, LASER_PURPLE, WINDOW_FADE_MS,
     birth_blink_alpha, birth_collapse_shape, birth_dot_growth, birth_emerge, birth_phase,
     birth_total_ms, brand_alpha, brand_total_ms, cursor_is_finger, deferred_handoff,
-    ease_out_cubic, echo_verdict, laser_shape, touch_lane, window_fade_alpha,
+    ease_out_cubic, echo_drop, laser_shape, modal_consumes, touch_lane, window_fade_alpha,
 };
 #[cfg(test)]
 use cinema::{
     BIRTH_EMERGE_MS, BIRTH_STAGGER_MS, BRAND_FLASH_MS, BRAND_HOLD_UNTIL_MS, BRAND_TOTAL_MS,
     LASER_AFTERGLOW_MS, cursor_shape_verdict, touch_adopt,
 };
+// night-frontier-Z17: the dispatch rides `echo_drop` now (the two
+// nets in one verdict); the flag net's own verdict stays the pins'
+// to read, crate-visible under the test build alone.
+#[cfg(test)]
+pub(crate) use cinema::echo_verdict;
 #[cfg(test)]
 use entry::verdicts;
 pub use entry::{

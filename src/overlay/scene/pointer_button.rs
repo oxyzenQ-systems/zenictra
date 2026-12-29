@@ -37,7 +37,13 @@ impl SceneState {
             wayland_client::WEnum::Value(wl_pointer::ButtonState::Pressed)
         );
         let is_left = button == BTN_LEFT as u32;
-        if is_left && is_down && pass_through::echo_identity(self.echo_window, stamp_ms) {
+        if echo_drop(
+            self.pass_through,
+            self.echo_window,
+            is_left,
+            is_down,
+            stamp_ms,
+        ) {
             self.echo_drops += 1;
             return;
         }
@@ -61,10 +67,11 @@ impl SceneState {
         // gesture resolves through the armed replay's own Release
         // (the implicit grab delivers it to this surface regardless
         // of the region).
-        if echo_verdict(self.pass_through, is_left, is_down) {
-            self.echo_drops += 1;
-            return;
-        }
+        //
+        // night-frontier-Z17: the two nets ride ONE pure law now
+        // (`echo_drop`, cinema.rs — the stamp net OR the flag net,
+        // the same order the two ifs above rode); the Kani lane
+        // quantifies over the product's own verdict whole-space.
         // night-cybergym-8: any press — the welcome's own
         // skip. The birth is paint-only; the owner who
         // touches anything mid-sequence sees the standing
@@ -309,8 +316,10 @@ impl SceneState {
             }
             // A press inside the window's rects is resolved here;
             // an outside press falls through to the lanes below
-            // (night-cybercryo-2, the independence law).
-            if !outside {
+            // (night-cybercryo-2, the independence law) — the modal's
+            // consume law (`modal_consumes`, cinema.rs since
+            // night-frontier-Z17; the menu stands open in this block).
+            if modal_consumes(self.menu.is_open(), !outside) {
                 return;
             }
         }

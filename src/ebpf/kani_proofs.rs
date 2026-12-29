@@ -49,7 +49,14 @@
 //!   that do not both reach the shared lane leave every book
 //!   identical in either order, while the pair that meets on the
 //!   lane serializes by design (a concrete cell pins that divergence
-//!   — one verdict, two surfaces, never a claimed lane confluence).
+//!   — one verdict, two surfaces, never a claimed lane confluence);
+//! - the completed diamond (night-frontier-Z17, kani_dispatch.rs and
+//!   its model): the replay drain, the mode flip, the edit gesture,
+//!   the modal's door and the echo nets brought into the model
+//!   through the product's own pure laws (`echo_drop`,
+//!   `modal_consumes`), the read and write sets proven faithful, and
+//!   the boundary stated as a law — the complement, each class
+//!   pinned by a concrete cell.
 //!
 //! The harnesses run under `cargo kani` (.github/workflows/kani.yml);
 //! they compile under nothing else — `cfg(kani)` keeps them invisible
@@ -411,3 +418,16 @@ mod frame_proofs;
 #[cfg(kani)]
 #[path = "kani_wire.rs"]
 mod wire_proofs;
+
+// The whole-dispatch harness group (night-frontier-Z17): the Z15
+// diamond's completeness — the replay arms, the modal's door, the
+// echo nets and the mode brought into the model, the boundary stated
+// as a law — lives in its own file under the same seat law,
+// ebpf::kani_proofs::dispatch_proofs::…, and kani.yml's
+// whole-dispatch family pins exactly that path on its own leg.
+#[cfg(kani)]
+#[path = "kani_dispatch_model.rs"]
+mod dispatch_model;
+#[cfg(kani)]
+#[path = "kani_dispatch.rs"]
+mod dispatch_proofs;
