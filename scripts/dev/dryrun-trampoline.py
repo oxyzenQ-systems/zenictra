@@ -166,18 +166,28 @@ def judge_controls() -> None:
           abs(residual + 0.3) < 1e-9, f"{residual}")
 
     saved = dict(sm_trampoline._RESIDUAL_TABLE)
+    # the landed table itself: every line of the first green run, judged
+    for line, residual in sm_trampoline._RESIDUAL_TABLE.items():
+        kind, text = sm_trampoline.judge_residual(residual, line)
+        if kind != "pass":
+            break
+    else:
+        kind, text = sm_trampoline.judge_residual(99.0, "6.6")
+    check("the landed table: every line's own first reading passes, a far residual is red",
+          kind == "fail" and "against the pin -2.2 us" in text and len(sm_trampoline._RESIDUAL_TABLE) == 5,
+          f"{sm_trampoline._RESIDUAL_TABLE} {text}")
     try:
         sm_trampoline._RESIDUAL_TABLE.clear()
         kind, text = sm_trampoline.judge_residual(2.58, "7.0")
         check("the calibration-open day publishes the reading and passes",
               kind == "pass" and "calibration-open" in text and "+2.6" in text, text)
-        sm_trampoline._RESIDUAL_TABLE.update({"7.0": 2, "6.8": 0})
+        sm_trampoline._RESIDUAL_TABLE.update({"7.0": 2.0, "6.8": 0.0})
         kind, text = sm_trampoline.judge_residual(5.0, "7.0")
         check("a pinned line inside the band passes, the band named",
-              kind == "pass" and "against the pin +2 us (band -10..+14)" in text, text)
+              kind == "pass" and "against the pin +2.0 us (band -10.0..+14.0)" in text, text)
         kind, text = sm_trampoline.judge_residual(15.0, "7.0")
         check("a residual past the band is red — a cost the two terms do not explain",
-              kind == "fail" and "against the pin +2 us" in text and "named here the push it moves" in text, text)
+              kind == "fail" and "against the pin +2.0 us" in text and "named here the push it moves" in text, text)
         kind, text = sm_trampoline.judge_residual(-10.0, "7.0")
         check("the band's far edge: -10 is +12 from +2 — inside",
               kind == "pass", text)
@@ -189,7 +199,7 @@ def judge_controls() -> None:
               kind == "fail" and "7.4 is NOT in the residual table" in text, text)
         kind, text = sm_trampoline.judge_residual(0.5, "6.8")
         check("every pinned line judges against its own pin",
-              kind == "pass" and "against the pin +0 us" in text, text)
+              kind == "pass" and "against the pin +0.0 us" in text, text)
     finally:
         sm_trampoline._RESIDUAL_TABLE.clear()
         sm_trampoline._RESIDUAL_TABLE.update(saved)

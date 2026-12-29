@@ -2919,13 +2919,17 @@ assumed. The NULL is released at the walk's end (no pin touched).
 The first live load refused the NULL program's 16-character name with
 EINVAL before the verifier could speak - BPF_OBJ_NAME_LEN (16) counts
 the terminator - and the name is 11 characters now, the law pinned in
-the dry-run. The residual table is empty on its calibration-open day
-(the first green readings land as the pins with their provenance). The module
-(scripts/supermassive/sm_trampoline.py) rides the witness battery's
-stats-armed window after the closure rows; the dry-run
-(scripts/dev/dryrun-trampoline.py, 31 controls) pins the words
-against the kernel's encoding and the name against its length law,
-the walk's state sequence, the
+the dry-run. The first green run (head 9ad1780, every
+seat's row PASS) read the dispatch at -1..2 us on every seat - the
+empty trampoline costs the host's path nothing measurable on a quiet
+seat, the stated physics read back - and landed the residual pins:
+6.6 -2.2, 6.8 +0.6, 6.12-rt +3.8, 7.4 -2.1, 7.0 +4.5 (the archive
+head's leg, the shared host lane reading -2.3 beside it, both inside
+the band). The module (scripts/supermassive/sm_trampoline.py) rides
+the witness battery's stats-armed window after the closure rows; the
+dry-run (scripts/dev/dryrun-trampoline.py, 32 controls) pins the
+landed table's every line, the words against the kernel's encoding
+and the name against its length law, the walk's state sequence, the
 identity, the judge's whole table and the ceiling. RULES (the
 witness-tax row), CREDIBILITY (row 65), the witness tax ledger and
 INNOVATIONS carry it.

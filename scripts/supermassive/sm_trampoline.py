@@ -125,10 +125,29 @@ _RESIDUAL_BAND_US = 12
 # The residual pin table, uname-keyed by kernel line (the witness
 # battery's own keying, RT-aware: an RT kernel is its own line). The
 # pins land from a measured green run with their provenance in the
-# comment (the Z5 calibration law whole — an empty table publishes its
-# readings; a line the table does not carry while others are pinned is
-# red; a residual outside its band is red the push it moves).
-_RESIDUAL_TABLE: dict[str, int] = {}
+# comment (the Z5 calibration law whole — a line the table does not
+# carry while others are pinned is red; a residual outside its band is
+# red the push it moves).
+#
+# THE FIRST GREEN RUN (2026-12-29, head 9ad1780 — the identity's
+# calibration-open day, every seat's row PASS; the readings lines in
+# the supermassive and e2e logs): 6.6 tax 0 = body 0.16 + dispatch 2 +
+# residual -2.2; 6.8 tax 0 = 0.37 + (-1) + 0.6; 6.12-rt tax 4 = 0.21 +
+# 0 + 3.8; 7.4 tax -1 = 0.09 + 1 + (-2.1); the archive head (7.0)
+# tax 5 = 0.51 + 0 + 4.5; the shared host lane (also 7.0, azure) tax
+# -2 = 0.28 + 0 + (-2.3) — the two 7.0 seats 6.8 apart, both inside
+# the band, and the pin is baked from the archive head's leg (the
+# witness table's own precedent: the head leg, the runner published
+# beside it). Every dispatch read -1..2 us: the empty trampoline costs
+# the host's path nothing measurable on a quiet seat, the stated
+# physics read back.
+_RESIDUAL_TABLE: dict[str, float] = {
+    "6.6": -2.2,
+    "6.8": 0.6,
+    "6.12-rt": 3.8,
+    "7.4": -2.1,
+    "7.0": 4.5,
+}
 
 
 def residual_identity(tax_us: int, body_us: float, dispatch_us: int) -> float:
@@ -158,14 +177,14 @@ def judge_residual(residual_us: float, line: str) -> tuple[str, str]:
         )
     if abs(residual_us - pin) > _RESIDUAL_BAND_US:
         return "fail", (
-            reading + f" against the pin {pin:+d} us (band "
-            f"{pin - _RESIDUAL_BAND_US:+d}..{pin + _RESIDUAL_BAND_US:+d}) "
+            reading + f" against the pin {pin:+.1f} us (band "
+            f"{pin - _RESIDUAL_BAND_US:+.1f}..{pin + _RESIDUAL_BAND_US:+.1f}) "
             "— a cost the body and the measured dispatch do not explain "
             "rode the host's path, named here the push it moves"
         )
     return "pass", (
-        reading + f" against the pin {pin:+d} us (band "
-        f"{pin - _RESIDUAL_BAND_US:+d}..{pin + _RESIDUAL_BAND_US:+d}) — "
+        reading + f" against the pin {pin:+.1f} us (band "
+        f"{pin - _RESIDUAL_BAND_US:+.1f}..{pin + _RESIDUAL_BAND_US:+.1f}) — "
         "the identity closes: the tax is the body, the measured "
         "dispatch and a pinned residual; published every push on this leg"
     )

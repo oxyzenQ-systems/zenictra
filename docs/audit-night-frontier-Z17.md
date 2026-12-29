@@ -144,9 +144,19 @@ verification summed, 16 s wall, against the leg's 12-minute cap.
   stops riding an adjective: the tap's cost is its body's own kernel
   clock, a dispatch the estate measures beside it, and a residual it
   pins.
-- The residual table is EMPTY on its calibration-open day (the
+- The residual table opened EMPTY on its calibration-open day (the
   first green readings land as the pins with their provenance — the
-  pin-table law whole).
+  pin-table law whole; the next bullet is that landing).
+- **The first green run landed the pins** (2026-12-29, head
+  `9ad1780`, every seat's row PASS): the dispatch read -1..2 µs on
+  every seat — the empty trampoline costs the host's path nothing
+  measurable on a quiet seat, the stated physics read back — and the
+  residual per line: 6.6 -2.2 (tax 0 = body 0.16 + dispatch 2), 6.8
+  +0.6 (0 = 0.37 + (-1)), 6.12-rt +3.8 (4 = 0.21 + 0), 7.4 -2.1
+  (-1 = 0.09 + 1), the archive head +4.5 (5 = 0.51 + 0), the shared
+  host lane -2.3 (-2 = 0.28 + 0). The table is pinned from these
+  readings (7.0 from the archive head's leg, the tax pin's precedent;
+  the host lane's reading beside it inside the band).
 - **The first live load refused the NULL program's name** (the host
   lane, head `d37c7ca`): errno 22 with an empty verifier log — the
   kernel's own name law, BPF_OBJ_NAME_LEN (16) counting the
@@ -154,7 +164,8 @@ verification summed, 16 s wall, against the leg's 12-minute cap.
   `ztramp_null` (11) now and the dry-run pins the law. The same lane
   read the corrected floor certificate green on every row.
 
-The dry-run (`scripts/dev/dryrun-trampoline.py`, 31 controls): the
+The dry-run (`scripts/dev/dryrun-trampoline.py`, 32 controls): the
+landed table's every line judged, the
 words against the kernel's encoding and the name against the kernel's
 own length law, the walk's state sequence over a
 scripted seat with the held program released on a red round, the level
@@ -179,9 +190,15 @@ window empty.
 
 ## 5. The fleet
 
-The Kani lane carried the new leg green on `178b2dd`'s predecessor
-readings; the witness battery's stats-armed window now carries the
-trampoline walk on every full seat (the host lane and the E2E seats);
-the residual table waits for the lanes' first green readings to land
-as its pins. The Proof lane's udev uaccess race (the night-cafe-5
-named noise) is re-run, never reinterpreted.
+The Kani lane carried the whole-dispatch leg green (the ten harnesses
+on their own runner, the cap far away); the witness battery's
+stats-armed window carries the trampoline walk on every full seat —
+the host lane and the E2E seats — and the first full run (`9ad1780`)
+read the Supermassive and the Supermassive E2E lanes both SUCCESS with
+every identity row PASS and the residual pins landed from it. The
+gate-keepers' palette gate refused two symbols in this record's first
+cut (the identical-to sign and the Unicode minus) — both spelled in
+ASCII (`a077fd4`), and the lesson recorded: the gate scans tracked
+files, so the tree is staged before it is judged. The Proof lane's
+udev uaccess race (the night-cafe-5 named noise) is re-run, never
+reinterpreted.

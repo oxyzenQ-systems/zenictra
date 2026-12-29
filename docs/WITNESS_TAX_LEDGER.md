@@ -117,13 +117,35 @@ measured, beside the tap, on the day, with the same estimator:
   it is read, not assumed. The license's first claim ("the passive
   tap") stops riding an adjective.
 
+The first green run (2026-12-29, head `9ad1780` — the identity's
+calibration-open day, every seat's row PASS) read the dispatch at
+-1..2 µs on every seat — the empty trampoline costs the host's path
+nothing measurable on a quiet seat, the stated physics read back —
+and the residual per line:
+
+| Line | Tax | Body | Dispatch | Residual |
+| --- | --- | --- | --- | --- |
+| 6.6 (the mainline guest) | 0 | 0.16 | 2 | -2.2 |
+| 6.8 (the noble GA guest) | 0 | 0.37 | -1 | +0.6 |
+| 6.12-rt (the Debian RT guest) | 4 | 0.21 | 0 | +3.8 |
+| 7.4 (the mainline witness) | -1 | 0.09 | 1 | -2.1 |
+| 7.0 (the archive's head) | 5 | 0.51 | 0 | +4.5 |
+| 7.0 (the shared host lane, azure) | -2 | 0.28 | 0 | -2.3 |
+
 The residual pin table (uname-keyed by kernel line, the witness
-battery's own keying; empty on the calibration-open day — the
-first green readings land as the pins with their provenance):
+battery's own keying), each pin the line's own first green reading:
 
 | Line | Residual | Band | Provenance |
 | --- | --- | --- | --- |
-| — | — | ±12 | calibration-open: the first green reading of each line is the pin |
+| 6.6 | -2.2 | ±12 | the mainline guest's first green run, 2026-12-29 (head `9ad1780`): tax 0 = body 0.16 + dispatch 2 + residual -2.2 |
+| 6.8 | +0.6 | ±12 | the noble GA guest's first green run, 2026-12-29: tax 0 = 0.37 + (-1) + 0.6 |
+| 6.12-rt | +3.8 | ±12 | the Debian RT guest's first green run, 2026-12-29: tax 4 = 0.21 + 0 + 3.8 |
+| 7.4 | -2.1 | ±12 | the current mainline witness's first green run, 2026-12-29: tax -1 = 0.09 + 1 + (-2.1) |
+| 7.0 | +4.5 | ±12 | the archive head's first green run, 2026-12-29: tax 5 = 0.51 + 0 + 4.5 — the shared host lane (also 7.0) read -2.3 beside it, 6.8 apart, both inside the band; the pin is baked from the head leg, the tax pin's own precedent |
+
+A kernel line absent from the table is a red row of its own (the
+forcing row, the Z5 law); a residual outside its band is red the push
+it moves; a pin is never widened by a red.
 
 The module is scripts/supermassive/sm_trampoline.py (one concern
 one file), its pure half dry-run-pinned in

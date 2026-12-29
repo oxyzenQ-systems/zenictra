@@ -423,7 +423,12 @@ measured identity per LTS line.
    table does not carry while others are pinned is red (the forcing
    law); a residual outside its band is red the push it moves; a
    NULL reading past its sanity ceiling (60 µs) names the window —
-   an EMPTY trampoline cannot cost the host's path that much.
+   an EMPTY trampoline cannot cost the host's path that much. The
+   first green run (2026-12-29, head `9ad1780`, every seat's row
+   PASS) landed the pins: 6.6 -2.2, 6.8 +0.6, 6.12-rt +3.8, 7.4 -2.1,
+   7.0 +4.5 (the archive head's leg; the shared host lane read -2.3
+   beside it, both inside the band) — and every dispatch read -1..2
+   µs, the stated physics read back.
 
 4. **The first live load refused the NULL program's name** (the host
    lane, head `d37c7ca`): errno 22 before the verifier could speak —
@@ -445,15 +450,16 @@ the NULL words, the load and release through sm_mutate's raw lane,
 the ABBA walk riding sm_witness's round measure and level contrast,
 the identity, the residual pin table) wired inside the witness
 battery's stats-armed window after the closure rows + the local
-dry-run (`scripts/dev/dryrun-trampoline.py`, 31 controls: the words
+dry-run (`scripts/dev/dryrun-trampoline.py`, 32 controls: the landed
+table's every line judged, the words
 against the kernel's encoding and the name against the kernel's own
 length law, the walk's state sequence over a scripted seat with the
 held program released on a red round, the identity's arithmetic, the
 residual judge's whole table, the ceiling, the rows through the real
 battery_rows). RULES (the
 witness-tax row), CREDIBILITY (row 65) and the witness tax ledger
-(the trampoline section, the residual table on its
-calibration-open day) carry it.
+(the trampoline section, the residual table landed from
+the first green run) carry it.
 
 ### night-frontier-Z16, move 2 (2026-12-29) — the per-verb syscall floor certificate
 
