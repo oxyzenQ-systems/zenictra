@@ -128,6 +128,22 @@ readings land in the ledger's evening table as they complete.
 A cancelled lane is an unread lane: this night does not call a
 window green it did not read whole.
 
+The final window answered whole (`fe3d9c4`, read 18:56): FIFTY
+check-runs, every one SUCCESS — zero failures, zero
+cancellations, the conclusion distribution read from the API
+itself, never assumed (the superseded windows' lanes were
+cancelled in flight, never failed; their bytes are this window's
+own). The whole battery — CI, the tap build, every E2E seat,
+Kani, Miri, the proof battery, CodeQL, arm64, the fuzz lanes,
+the reproducible chain, the security audit, the gate lanes, the
+Supermassive host lane — green on the bytes that carry all four
+of the night's commits: the correction, the oQs-ZADC rebrand,
+the oQs-BW1 bot, and the night's record. This is the
+compile-and-test proof the sandbox could not run (no Rust
+toolchain locally, stated), and the first all-green window
+since the previous day's 14:16 UTC row. The CI watch is closed:
+all passed, all green.
+
 ## 5. Findings reported, not silently fixed
 
 - The docs index's dated-records list (docs/README.md) stops at
