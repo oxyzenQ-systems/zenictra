@@ -2916,12 +2916,16 @@ is a fraction of the estimator's microsecond - and that IS the
 measured claim: the fentry dispatch is below the instrument's
 resolution on a quiet day, and a day that lifts it is read, not
 assumed. The NULL is released at the walk's end (no pin touched).
-The residual table is empty on its calibration-open day (the first
-green readings land as the pins with their provenance). The module
+The first live load refused the NULL program's 16-character name with
+EINVAL before the verifier could speak - BPF_OBJ_NAME_LEN (16) counts
+the terminator - and the name is 11 characters now, the law pinned in
+the dry-run. The residual table is empty on its calibration-open day
+(the first green readings land as the pins with their provenance). The module
 (scripts/supermassive/sm_trampoline.py) rides the witness battery's
 stats-armed window after the closure rows; the dry-run
-(scripts/dev/dryrun-trampoline.py, 30 controls) pins the words
-against the kernel's encoding, the walk's state sequence, the
+(scripts/dev/dryrun-trampoline.py, 31 controls) pins the words
+against the kernel's encoding and the name against its length law,
+the walk's state sequence, the
 identity, the judge's whole table and the ceiling. RULES (the
 witness-tax row), CREDIBILITY (row 65), the witness tax ledger and
 INNOVATIONS carry it.

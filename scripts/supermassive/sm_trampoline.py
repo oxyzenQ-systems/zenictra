@@ -102,7 +102,13 @@ def null_words() -> list[int]:
     return [_NULL_MOV_R0_0, _NULL_EXIT]
 
 
-_NULL_NAME = b"ztrampoline_null"
+# The NULL program's object name: the kernel's own law is BPF_OBJ_NAME_LEN
+# (16) INCLUDING the terminator — 15 characters at most, or
+# bpf_obj_name_cpy refuses the load with EINVAL before the verifier can
+# speak (the first live load of a 16-character name said so; the
+# dry-run pins the length).
+BPF_OBJ_NAME_LEN = 16
+_NULL_NAME = b"ztramp_null"
 
 # The sanity ceiling for the NULL's marginal cost per press pair: an
 # EMPTY trampoline cannot cost the host's path this much on any seat; a

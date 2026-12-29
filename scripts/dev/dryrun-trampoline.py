@@ -69,6 +69,14 @@ def words_controls() -> None:
     check("every word is a whole 64-bit instruction with no offset, source or immediate",
           all(0 <= w < 1 << 32 for w in words) and sm_trampoline.null_words() is not words,
           "the words carry stray bits or the builder hands out one list")
+    # The kernel's own name law: BPF_OBJ_NAME_LEN counts the terminator.
+    # The first live load of a 16-character name was refused with EINVAL
+    # before the verifier could speak.
+    name = sm_trampoline._NULL_NAME
+    check("the NULL program's name fits BPF_OBJ_NAME_LEN with its terminator",
+          0 < len(name) < sm_trampoline.BPF_OBJ_NAME_LEN and name.isascii() and b"\x00" not in name,
+          f"{name!r} is {len(name)} characters against the limit of "
+          f"{sm_trampoline.BPF_OBJ_NAME_LEN - 1}")
 
 
 # ── The walk over a scripted seat ─────────────────────────────────────────

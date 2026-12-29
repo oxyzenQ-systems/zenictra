@@ -425,7 +425,14 @@ measured identity per LTS line.
    NULL reading past its sanity ceiling (60 µs) names the window —
    an EMPTY trampoline cannot cost the host's path that much.
 
-4. **What the reading means at this resolution, stated.** A quiet
+4. **The first live load refused the NULL program's name** (the host
+   lane, head `d37c7ca`): errno 22 before the verifier could speak —
+   the kernel's own name law, BPF_OBJ_NAME_LEN (16) counting the
+   terminator, refused a 16-character name. The name is 11 characters
+   now and the dry-run pins the law (the floor certificate's rows in
+   the same lane read all green after their two corrections).
+
+5. **What the reading means at this resolution, stated.** A quiet
    seat's trampoline dispatch is tens of nanoseconds a call — two
    calls per press is a fraction of the estimator's microsecond —
    so the NULL contrast reads 0 ± the noise on a quiet day, and
@@ -438,11 +445,12 @@ the NULL words, the load and release through sm_mutate's raw lane,
 the ABBA walk riding sm_witness's round measure and level contrast,
 the identity, the residual pin table) wired inside the witness
 battery's stats-armed window after the closure rows + the local
-dry-run (`scripts/dev/dryrun-trampoline.py`, 30 controls: the words
-against the kernel's encoding, the walk's state sequence over a
-scripted seat with the held program released on a red round, the
-identity's arithmetic, the residual judge's whole table, the
-ceiling, the rows through the real battery_rows). RULES (the
+dry-run (`scripts/dev/dryrun-trampoline.py`, 31 controls: the words
+against the kernel's encoding and the name against the kernel's own
+length law, the walk's state sequence over a scripted seat with the
+held program released on a red round, the identity's arithmetic, the
+residual judge's whole table, the ceiling, the rows through the real
+battery_rows). RULES (the
 witness-tax row), CREDIBILITY (row 65) and the witness tax ledger
 (the trampoline section, the residual table on its
 calibration-open day) carry it.
