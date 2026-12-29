@@ -276,14 +276,21 @@ regression shape, never re-sampled"):
 | `60ae764` (11:00) | the host lane, 7.0 azure | 38 | 25 (13..37) | 21 | wait 0.00, PSI 0.38 %, the instrument 294 µs; the witness tax 1 inside |
 | `60ae764` (11:00) | 6.6 | 42 | 28 (16..40) | 50 | the witness tax 2 inside |
 | `60ae764` (11:00) | the archive's head, 7.0 | 53 | 25 (13..37) | 82 | the witness tax -12 µs against 0 ±6 - the loaded seat's second quantity |
+| `01a953b` (13:45) | 7.4 | 52 | 23 (11..35) | — | steal 0.00 %, wait 0.01, PSI 0.50 %, the instrument 484 µs - and the SAME push read the bare-metal host lane GREEN (the root Supermassive's row back inside its band), the rotation's other side |
 
-Six heads, six seats in turn (7.0, 7.4, 6.8 twice, 6.12-rt, then the
+Seven heads, seven seats in turn (7.0, 7.4, 6.8 twice, 6.12-rt, then the
 bare-metal host lane, 6.6 and the archive's head together on the
 last), the same row every time; the last three heads are DOCS-ONLY
 commits whose product bytes are the a3cc620 tree's own, so the red
 cannot be a change's - the evening's load is the fleet's, and the
 straced write is the quantity that carries it first - the morning's
-sentence, read again, now on the host lane too.
+sentence, read again, now on the host lane too. The seventh head
+(`01a953b`, the Tron landing) carried one product change to the
+theme enum's data rows only - not one byte of the tap, the player's
+touch lane, the batteries or the latency lane's own code - and read
+the root Supermassive lane GREEN on the same push: the seat that was
+red at `60ae764` held its band two windows later on the same bytes,
+the rotation the class predicts.
 
 The same shape as the morning's, four reds on: the write alone, at
 twice its pin, the untraced press at its usual median, the sources

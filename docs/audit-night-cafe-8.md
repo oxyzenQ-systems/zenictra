@@ -347,3 +347,12 @@ on its own eleven lanes, every one of them green on every head from
 Proof, Reproducible Release Chain, Resource Contract, Security Audit,
 the Supermassive host lane green until `60ae764` read the same row);
 the two latency lanes are the fleet's load, not the night's.
+
+The Tron landing's own window (`01a953b`, 13:45 UTC) kept the shape
+rotating: the ROOT Supermassive lane - red on `60ae764`'s host seat -
+read GREEN again on the same push, and the E2E's one red seat (7.4)
+read the same row (52 µs against the pin 23, band 11..35) with every
+witness source calm (steal 0.00 %, wait share 0.01, PSI 0.50 %, the
+instrument's perturbation 484 µs): twelve of thirteen lanes green on
+the landing head, the loaded-seat class holding its record. No band
+moved, no re-sample; the ledger's evening table carries the row.
