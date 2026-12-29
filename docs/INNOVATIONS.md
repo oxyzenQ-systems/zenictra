@@ -24,6 +24,34 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cybermaster-1 (2026-12-30) — the one name re-branded, the estate's bots one identity
+
+- **oQs-ZADC (Zenlysium Adaptive Dynamic Curiosity) is the one
+  name** — the owner's word: "total semua nama architecture/engine
+  ke ini biar konsisten dan simple sesuai branding gue." The rename
+  is live-tree-only by law (the estate's own d7ed309 precedent:
+  the dated records keep their spelling, history is not renamed),
+  and migration-safe by construction: the settings seal hashes the
+  file's own bytes above the seal line — `read_settings_file`
+  carries no template check — so a standing sealed config keeps
+  loading byte-compatible and the new header text lands only on
+  the next save; the `[zxq]` grammar stays frozen by the seal's
+  byte-compatibility law. The label and its test pin changed in one
+  commit (lockstep), 141+4 replacements across 56 live files.
+- **oQs-BW1 (oxyzenQ-systems Bot Work 1) is the estate's bot** —
+  the sweep read the whole tree first: AXP1 lives only inside a
+  dated zylaxion audit's prose (the mirror machinery that stayed
+  unported), gitbot appears nowhere, and the ONE live bot identity
+  was the maintenance lane's zenictra-deps-bot — now oQs-BW1, in
+  its commit identity and its Signed-off-by, with the landed deps
+  commit keeping its historical author (history is not renamed).
+- **The correction the record owed**: night-cafe-9's eleventh
+  window was misread in a closing report (only the first FAIL
+  annotation read, the write called green); the correction lands
+  in the record itself, with the law named — read the annotations
+  to the last row before a window is called. The honest estate
+  corrects its own record, it does not edit it away.
+
 ### night-cafe-9 (2026-12-29) — the drag confirms itself before it spends, the storm violet whole, the boot hand-over self-heals, the trailer probe
 
 - **adaptive-oQs-v7 (the owner's method, the owner's numbers): the

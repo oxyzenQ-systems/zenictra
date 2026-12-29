@@ -2856,6 +2856,38 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybermaster-1 (2026-12-30) — the rebrand: oQs-ZADC is the one name, oQs-BW1 the estate's bot
+
+The owner's word, one night: every architecture/engine name answers
+one brand, every bot answers one identity, and the record keeps its
+honesty (a misread corrected, the stale names retired whole).
+
+- **The correction first** (night-cafe-9's debt): the eleventh
+  window recorded and the closing report's misread corrected in
+  the record — the archive's head read TWO rows red (the write 53
+  against 25, band 13..37; the witness tax 7 against 0, band
+  -6..6), not one; the lesson named: a failing seat's annotations
+  are read to the last row before a window is called.
+- **The engine re-branded whole**: oQs-ZADC — Zenlysium Adaptive
+  Dynamic Curiosity — is the ONE name (141 name occurrences and 4
+  full-form occurrences re-branded across the live tree: src
+  comments, the sealed-file headers, the window's engine label
+  and its test pin in lockstep, the proof scripts, README, and the
+  live doc surfaces). The dated records keep the oxyzenQ-77ADC
+  spelling — history is not renamed, the estate's own law. The
+  rename is migration-safe by construction, verified before a byte
+  moved: the seal recomputes its hash over the file's own bytes
+  above the seal line, so a standing sealed config keeps loading
+  byte-compatible; the new header lands on the next save, the
+  legal re-seal lane; the `[zxq]` grammar stays frozen.
+- **The bot identity**: the maintenance lane's commit identity is
+  oQs-BW1 (oxyzenQ-systems Bot Work 1), renamed from
+  zenictra-deps-bot — the sweep's only live bot (AXP1 lives only
+  in a dated zylaxion audit's prose; gitbot appears nowhere); the
+  landed deps commit keeps its historical author.
+- The night's record: audit-night-cybermaster-1.md; the windows'
+  readings: LATENCY_PHYSICS_LEDGER.md's evening table.
+
 ### night-cafe-9 (2026-12-29) — the drag confirms itself before it spends, the storm violet whole, the boot hand-over self-heals
 
 The owner's seventh UI night, three asks and a tool-chain probe.

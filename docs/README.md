@@ -91,6 +91,11 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-cybermaster-1.md](audit-night-cybermaster-1.md) (2026-12-30) — the
+    rebrand: oQs-ZADC is the one name (the engine, live tree only,
+    migration-safe by the seal's own law), oQs-BW1 the estate's
+    bot, and the correction the night owed first (a misread
+    window corrected in the record, read to the last row)
   - [audit-night-cafe-2-lts.md](audit-night-cafe-2-lts.md) (2026-12-28) — the second
     close-LTS round: five audits (CI warnings denied, the adaptive
     refresh, the multitouch band, the design verdict with its named
