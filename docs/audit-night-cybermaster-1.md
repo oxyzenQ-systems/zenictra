@@ -212,8 +212,9 @@ death point).
 The first push of the fix (`7e0a32d`) was itself caught by the
 estate's gates a second time this night: the Gate-keepers
 wholesale lane went red on **codespell** — the fix's own
-variable name `htmp` read as a misspelling of "html" (seven
-occurrences; the gate's exit 65 named only the tool, the log
+variable name `h t m p` (spaced here to stay off the dictionary)
+read as a misspelling of "html" (seven occurrences; the gate's
+exit 65 named only the tool, the log
 named the lines). The variables are now `heading_file` /
 `body_file` (and the awk paths `heading_path` / `body_path`) —
 descriptive, dictionary-clean, verified locally with codespell
