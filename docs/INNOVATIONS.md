@@ -381,6 +381,74 @@ ambient life, and the shipped example refreshed.
    never yours to import, set it up by hand. Instrument: the shipped
    example's own parse pin (`the_shipped_example_parses_with_its_arrow_pad`).
 
+### night-frontier-Z16, move 2 (2026-12-29) — the per-verb syscall floor certificate
+
+The owner approved the residual-closing menu's second row: the Z14
+floor certificate (sm_economy) proves the touch lifecycle pays exactly
+its protocol floor, K = 2 — and every OTHER lifecycle verb had only a
+NAME allowlist (sm_allowlist, the closed set). A verb could spend a
+hundred syscalls of legal names, or silently skip a step of its own
+shape — a pin never planted, a map never created, the hand-over never
+made — and every name would still be legal. This move names each
+verb's FLOOR, and "a system that does not name a floor is red".
+
+1. **The floor is DERIVED from the estate's own shape, never typed
+   as a number.** The shape is read from the tap's own ELF (the
+   tracked prebuilt object the loader embeds, the parity gate's own
+   artifact): the `.maps`/`maps` section's OBJECT symbols are the maps
+   (3, by name — control, dropped, events; a SECTION symbol is not
+   counted), the program sections are the programs (1,
+   fentry/input_event); the device the player creates is the one
+   uinput touchscreen (a named constant with its source named); the
+   pin plane those imply is every map, the program and the link (5).
+
+2. **The floors, per verb, each the shape's own arithmetic**
+   (`scripts/supermassive/sm_floor.py`): attach owes MAP_CREATE >= maps,
+   PROG_LOAD >= progs, LINK_CREATE >= 1, OBJ_PIN >= maps + progs + 1,
+   MAP_UPDATE_ELEM >= 1 (the gate's own initialization), mkdir >= 1
+   (the pin directory), chown >= maps + progs + 2 (the directory and
+   every pin handed to the desktop user — the root verb's whole
+   reason), open >= 1 and write >= 1 (the transparency record); on
+   owes OBJ_GET >= maps (every map pin opened), MAP_UPDATE_ELEM >= 1
+   (the gate-on write), /dev/uinput opened and UI_DEV_CREATE called
+   >= devices; off owes OBJ_GET >= 1, MAP_UPDATE_ELEM >= 1 (the gate
+   closed) and kill >= 1 (the bell); detach owes unlink >= maps +
+   progs + 1 and rmdir >= 1 while the plane stands — an absent plane
+   is the honest no-op, the row names it. A verb the table does not
+   name is red by law (the certificate refuses to pass a verb it
+   cannot account for); an object that does not read derives no
+   floor and every verb is red.
+
+3. **The spend is counted from the SAME trace the allowlist rides**
+   (no new instrument): the bpf lane split by its command, the
+   uinput ioctl in all three of strace's spellings, the open of
+   /dev/uinput, the unlink/chown/mkdir/open families summed over
+   their spellings. The floors are lower bounds by design: the names
+   stay the allowlist's business and the count above the floor is the
+   seat's — what the floor catches is a step of the estate's shape
+   that never happened. One more row witnesses the plane itself
+   after attach: the pin directory holds exactly the ELF's maps (by
+   name), the program's pin and the link's.
+
+4. **The due-diligence picture.** `attach` runs as root, and this is
+   what that root verb spends: every name in the closed set, every
+   count at or above its shape's floor, the plane holding what the
+   ELF declares — the three maps created, the program loaded, the
+   link created, five objects pinned, six ownerships handed over,
+   the directory made, the record written — counted, not asserted.
+
+Instruments: the shape and floor module (`sm_floor.py`) + the rows in
+the allowlist battery's verb walk (`sm_allowlist.py`: one row per verb
+after its closed-set row, the plane's row after attach) + the local
+dry-run (`scripts/dev/dryrun-floor.py`, 31 controls: the real ELF to
+the symbol, a synthetic object whose SECTION symbol must not count,
+every floor's arithmetic, the judge's red shapes, the parser's
+spellings, and the REAL allowlist walk over a scripted seat — the
+strace stub writing each verb's canned trace, the pin plane a temp
+directory the stub plants and removes, a pin never planted, a map
+never created, a foreign pin on the plane, an object that does not
+read). RULES (the closed-set row), CREDIBILITY (row 64) carry it.
+
 ### night-frontier-Z17, move 4 (2026-12-29) — the confluence law completed: the whole dispatch, the boundary as a law
 
 The owner approved the residual-closing menu's fourth row: the

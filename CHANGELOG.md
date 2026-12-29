@@ -2957,6 +2957,38 @@ instrument-only readable window, and the loop's own 6.6 shape on both
 outcomes). RULES (the latency row), CREDIBILITY (row 62), the latency
 ledger and INNOVATIONS carry the law and the reading.
 
+The per-verb syscall floor certificate (move 2). The Z14 floor
+certificate proves the touch lifecycle pays exactly its protocol
+floor (K = 2); every other lifecycle verb had only a NAME allowlist —
+a verb could skip a step of its own shape (a pin never planted, a map
+never created, the hand-over never made) and every name would still
+be legal. Each verb's floor is named now and DERIVED from the
+estate's own shape, never typed as a number: the maps (3, by name)
+and the program (1) read from the tap's own ELF — the tracked
+prebuilt object the loader embeds — the one uinput device the player
+creates, the pin plane those imply (5). attach owes every map created,
+the program loaded, the link created, every pin planted, the hand-over
+for the directory and every pin, the directory and the transparency
+record; on owes every map pin opened, the gate-on write and the
+device born; off owes the control pin, the gate closed and the bell;
+detach owes every pin unlinked and the directory removed while the
+plane stands (an absent plane the honest no-op, named); a verb the
+table does not name, or an object that does not read, is red by law
+("a system that does not name a floor is red" — the owner's row). The
+spend is counted from the same unfiltered trace the allowlist rides
+(no new instrument; the bpf lane split by its command, the families
+summed over their spellings); the floors are lower bounds by design,
+the names stay the allowlist's business, and what the floor catches is
+a step of the shape that never happened. One more row witnesses the
+plane after attach (exactly the ELF's maps, the program, the link).
+attach runs as root: this is the root verb's counted due-diligence
+picture. `scripts/supermassive/sm_floor.py`, the rows in
+sm_allowlist.py's verb walk, the dry-run `scripts/dev/dryrun-floor.py`
+(31 controls: the real ELF to the symbol, a synthetic object whose
+SECTION symbol must not count, every floor's arithmetic, the judge's
+red shapes, the parser's spellings, and the REAL walk over a scripted
+seat). RULES (the closed-set row), CREDIBILITY (row 64), INNOVATIONS.
+
 ### night-cafe-7 (2026-12-29) — the still sky, a rim at twice the pace with a long body, the furniture ambient
 
 The owner's asks, one commit each, each verified on rendered bytes

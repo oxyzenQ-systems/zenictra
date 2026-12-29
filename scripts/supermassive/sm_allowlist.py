@@ -34,8 +34,16 @@ The pin's shape, honestly split (the sm_economy discipline):
     red row — the allowlist is closed exactly where the product's
     own behavior decides it.
 
-What the battery deliberately does NOT pin, stated: the COUNT of
-calls per name (the loader's mmap count is nobody's contract),
+Since night-frontier-Z16 (move 2) the COUNT is no longer unpinned
+where the estate's own SHAPE decides it: sm_floor.py derives each
+verb's floor from the tap's ELF (the maps and the program), the
+device the player creates and the pin plane those imply, and this
+battery's walk judges every verb's spend against it on the SAME
+trace — one row per verb after its closed-set row (a verb that does
+not name a floor is red), plus the plane's own row after attach (the
+pin directory holds exactly the ELF's maps, the program and the
+link). What stays deliberately unpinned is the count ABOVE the
+floor (the loader's mmap count is nobody's contract)
 and the player verb's long-run loop (on is pinned at its LIFTOFF
 window — spawn to gate-on — because the loop's poll cadence is
 the compositor's wake pattern, the same honesty note sm_economy
@@ -66,6 +74,7 @@ _PROOF_DIR = os.path.join(_REPO_ROOT, "scripts", "proof")
 if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
+import sm_floor  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 
 _TRACE_DIR = "/tmp/zenmass-allowlist"
@@ -358,6 +367,12 @@ def battery(led: Ledger, binary: str, user: str,
         subprocess.run(["chown", "-R", user, _TRACE_DIR],
                        check=True, timeout=15)
 
+        # The floor certificate's shape, derived ONCE from the tap's own
+        # ELF (night-frontier-Z16, move 2): every verb's count judged
+        # against the least its shape requires — a verb that does not
+        # name a floor is red. None here names itself in every row.
+        shape, shape_why = sm_floor.elf_shape()
+
         # The production privilege lane per verb: root verbs run
         # bare (the engine's own drain shape — [binary, verb]),
         # seat verbs ride the seat env (the sudo -u user prefix).
@@ -373,6 +388,10 @@ def battery(led: Ledger, binary: str, user: str,
             trace_path = os.path.join(_TRACE_DIR, f"{verb}.trace")
             if os.path.exists(trace_path):
                 os.remove(trace_path)
+            # The removal lane's floor is judged against the plane that
+            # STOOD before the verb ran: an absent plane is the honest
+            # no-op (the row names it), a standing one owes every pin.
+            stood = sm_floor.plane_stands() if verb == "detach" else True
             if verb == "on":
                 # The player verb parks: spawn it under strace, wait
                 # for the gate-on banner on its stdout, ring the off
@@ -479,3 +498,13 @@ def battery(led: Ledger, binary: str, user: str,
                     f"the {verb} verb's syscall set is a pinned closed set",
                     detail,
                 )
+            # The floor certificate (night-frontier-Z16, move 2): the
+            # same trace's COUNTS against the floor the estate's own
+            # shape derives — every map created, every pin planted,
+            # the hand-over made, the device born, the bell rung.
+            sm_floor.row(led, verb, trace_path, shape, shape_why,
+                         plane_stands=stood)
+            if verb == "attach":
+                # The live plane against the declared shape, right
+                # after the load lane planted it.
+                sm_floor.plane_row(led, shape, shape_why)
