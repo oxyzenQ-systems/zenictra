@@ -184,3 +184,19 @@ before success is reported, and a not-yet-landed unit re-fires
 instead of spending), and every earlier CI lane still exercises
 what it can. The new unit ships through `setup`/the installer's
 own include lane — one re-run installs it.
+
+## 4. The fleet
+
+The landing head (`baf3c13`) read twelve of thirteen lanes green
+(CI, CodeQL, arm64, Fuzz, Gate-keepers, Kani, Miri, Proof,
+Reproducible Release Chain, Resource Contract, Security Audit, the
+Supermassive host lane) and the E2E's 6.12-rt seat red on the
+ledger's own row — the frame write cost, 66 µs against the pin 26
+(band 14..38) — with the witness NAMING the load itself this time:
+PSI some avg10 1.20%, at or over the 1% line, the pressure visible
+in the class's record for the first time. The night's three
+product changes touch the scene's theme data, the drag's state
+machine and a systemd unit — not one byte of the tap, the touch
+lane or the batteries — so the red is the fleet's load, now read
+aloud by the witness; no band moved, no re-sample; the ledger's
+evening table carries the row.
