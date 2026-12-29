@@ -229,3 +229,18 @@ as the tracer itself felt it), and the E2E's 6.12-rt and 7.4
 seats on the evening's usual write row — the product bytes
 identical to the all-green window's, the classes the ledgers
 already carry.
+
+The fix's final window (`151e384`, read 20:17, every seat's
+annotations read to the last row) closed the story: the
+Gate-keepers wholesale lane GREEN (the codespell fix proven by
+the fleet a third time this night), the chaos root lane green,
+the whole product battery green — and the environment's wave
+three seats wide (6.8 at 42 µs against 23, band 13..33; 6.6 at
+63 µs against 28, band 16..40; 7.4 at 47 µs against 23, band
+11..35 — all write-row, every witness source calm), the
+night's widest wave on bytes whose product half is the
+all-green window's own. No band moved, no re-sample; the
+ledger's evening table carries the row. The version bump's
+mitigation is proven whole: the carry rides files, the recovery
+is a plain re-run, and the owner's half-bumped tree heals the
+moment the fix is pulled.
