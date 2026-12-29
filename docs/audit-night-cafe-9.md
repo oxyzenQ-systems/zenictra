@@ -255,3 +255,14 @@ wait share 0.01, PSI 0.28%, the tracer's own perturbation 383 µs).
 Twelve of thirteen lanes green; the class holding the same row it
 always holds, on the landing head's own docs-only bytes; no band
 moved, no re-sample; the ledger's evening table carries the row.
+
+The fifth follow-on window (`c59d8eb`, docs-only, read 17:22)
+moved the rotation's seats again: 6.8 green, 6.6 holding the
+write row at two µs past the edge (42 µs against the pin 28, band
+16..40, max 51), and 7.4's red moved to the witness-tax row (−8 µs
+against the pin 0, band −6..6 — the first-swing class the witness
+tax ledger records, beside a green write row), every witness
+source calm on both (steal 0.00%, wait share 0.00, PSI 0.24%).
+Two documented classes sharing one window; the wave still
+rotating on the landing head's own docs-only bytes; no band moved,
+no re-sample; the ledger's evening table carries the row.
