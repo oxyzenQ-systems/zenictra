@@ -2856,6 +2856,65 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cafe-9 (2026-12-29) — the drag confirms itself before it spends, the storm violet whole, the boot hand-over self-heals
+
+The owner's seventh UI night, three asks and a tool-chain probe.
+
+- **The trailer probe (the tool-chain's own honesty).** The owner
+  asked for a test commit before anything touched main: if any
+  commit comes out carrying a foreign `Co-Authored-By` trailer,
+  the injector is disabled first, then tested again. The
+  inventory: the repo's hooksPath carries ONE hook (the pre-commit
+  gate — it can reject, never rewrite), no commit template, no
+  message machinery in the environment. The probe, twice: a
+  scratch repo and the repo's own hook path on a throwaway branch,
+  both produced the supplied text byte-for-byte, zero injected
+  trailers (`grep -c z.ai` = 0). Every commit of the night carries
+  the same post-commit check before its push. The owner's trailer
+  rides every commit from here on; the night-cafe-8 heads keep
+  their historical trailers in place — no history rewrite.
+- **codename-storm is the storm violet whole (the owner's word:
+  "still gold - it should be cyber storm violet purple").** The
+  start is the W3C CSS darkviolet #9400D3 walking into #24122B —
+  the end that never moved, darkviolet's own hue at true dark all
+  along — the whole pair one violet family. dE 0.118 against
+  oQs's #A855F7 measured before the byte moved; the alternatives
+  computed and refused for cause. The gold stands retired, its
+  derivation line still printed by the instrument as history.
+- **adaptive-oQs-v7 (the owner's method, the owner's numbers): the
+  drag confirms itself before it spends.** The rim's 31 ambient
+  scene renders a second ran BESIDE the drag's paced move paints —
+  the overlap the owner read as heavy. A grip hold crosses 200 ms
+  and the window self-freezes (the rim's clock stops, the beats
+  stop); the move rides the paced paints alone; the release is
+  not an instant life — the freeze holds 200 ms past it. A hold
+  inside the confirm window is a click that never froze anything.
+  The machine is pure and pinned by five freeze pins; the A/B
+  measured: 1,590.8 ms of render per 10 seconds of dragging
+  unfrozen, 1,058.1 ms frozen — the freeze hands back 532.7 ms,
+  33% of the drag's render budget.
+- **The boot hand-over self-heals (the owner's real machine:
+  EACCES seven minutes after boot, CI green).** Three holes
+  composed into it: the udev retrigger hung on ExecStartPost
+  (skipped when the attach failed), the old loop verified nothing,
+  and a spent hand-over never re-fired. The unit now runs one
+  shell — the attach's exit code rides through, the
+  verify-and-land loop runs regardless — that triggers udev and
+  tests the REAL grant (each desktop-uid user opens the node
+  read-write via setpriv + faccessat, the kernel's own ACL
+  arithmetic), exiting 0 only when verified; a not-yet-landed run
+  exits non-zero and the path unit re-fires it (StartLimitIntervalSec=0,
+  paced by the loop's own runtime) until the grant holds. The
+  grant itself is never weakened. Proven against a mock sandbox
+  (land, never-land, failed-attach — all three); the real-machine
+  acceptance is the owner's next reboot, one setup re-run installs
+  the new unit.
+
+README, RULES (the theme row), CREDIBILITY (row 69 rewritten, 71
+added), INNOVATIONS, DEPENDENCIES and the audit record
+(audit-night-cafe-9.md: the trailer probe, the storm, the freeze,
+the hand-over) carry the night.
+
 ### night-cafe-8 (2026-12-29) — the corners passed whole, two crests at 2.5x, the blink audited, the blackhole, the themes measured
 
 The owner's sixth UI night on the set-master window, part one: the

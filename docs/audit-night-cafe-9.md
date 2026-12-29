@@ -128,3 +128,59 @@ bubble motion is the overlay's lane, not the window's, and rides
 as it always did. The maintenance point is the owner's own: the
 overlap this retires is the shape the blink-move bugs and the
 glitches fed on.
+
+## 3. The boot hand-over — three holes in the one-shot, one self-healing lane
+
+The owner's real machine, seven minutes after a boot: the rule
+installed, both units installed, and `zenictra on` still read
+`cannot open /dev/uinput: Permission denied` — while CI's lanes
+passed. The gap is structural, and the old unit carried three holes
+that compose into exactly that reality:
+
+1. **The trigger hung on ExecStartPost** — and systemd SKIPS
+   ExecStartPost when the main command fails. Any failed attach at
+   the hand-over spent the whole boot's shot: no trigger, no ACL,
+   and the refusal's remedy typed by hand.
+2. **The old loop verified nothing** — six triggers over twelve
+   seconds, success reported unconditionally. A trigger landing
+   before logind marked the session seat-active grants NOBODY (the
+   uaccess builtin asks logind for the active seat user at event
+   time), and the unit called it done.
+3. **A spent or failed hand-over never re-fired** — the start
+   limit would have bricked the path unit's re-arm loop, so the
+   real login got nothing.
+
+The unit now runs ONE shell that owns the whole flow (the attach's
+exit code rides through — a failed hand-over is visible, never
+swallowed — and the VERIFY-AND-LAND loop runs regardless of that
+exit: the ACL's landing must not depend on the pins' state and the
+pins' hand-over must not depend on the ACL's). The loop: trigger
+udev, then test the REAL grant — each desktop-uid runtime dir under
+`/run/user/[1-9]*` is resolved through getent and its user opens
+the node read-write via `setpriv` + faccessat, the kernel's own ACL
+arithmetic (the same real-open law the doctor lane carries, run as
+the user the grant is FOR — never a file-format guess, never
+getfacl's optional package), sleep two seconds, repeat. Ten rounds
+(~20 s) then exit non-zero with the remedy named — and
+`StartLimitIntervalSec=0` lets the path unit's re-arm re-fire the
+unit (paced by the loop's own runtime) until the session is
+seat-active and the grant holds. The spent-shot is retired: the
+hand-over now heals until it lands, and the grant itself is never
+weakened (no group, no mode change — the loop only re-applies the
+installed rule and VERIFIES it).
+
+The proof, run in a mock sandbox this night (the loop's own script
+text, its absolute paths swapped to a temp tree, a fake udevadm
+landing the grant marker on its third call, a fake setpriv reading
+the kernel-verdict marker, a fake getent): the landing case exits 0
+with the verified-grant line; the never-lands case exhausts its ten
+rounds and exits 1 with the remedy named; a failed attach (rc 7)
+rides through as exit 7 while the loop still ran its rounds. The
+honest limit: this sandbox cannot boot a real desktop under logind,
+so the real-machine acceptance is the owner's next reboot — the
+fix removes the three failure modes by construction (the trigger
+no longer depends on the attach's exit, the landing is VERIFIED
+before success is reported, and a not-yet-landed unit re-fires
+instead of spending), and every earlier CI lane still exercises
+what it can. The new unit ships through `setup`/the installer's
+own include lane — one re-run installs it.

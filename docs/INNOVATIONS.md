@@ -24,6 +24,37 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cafe-9 (2026-12-29) — the drag confirms itself before it spends, the storm violet whole, the boot hand-over self-heals, the trailer probe
+
+- **adaptive-oQs-v7 (the owner's method, the owner's numbers): the
+  set-master's drag freezes its own weight.** The rim's 31 ambient
+  scene renders a second ran beside the drag's paced move paints —
+  the overlap the owner read as heavy. A grip hold crosses 200 ms
+  and the window self-freezes (the rim's clock stops, the beats
+  stop); the move rides the paced paints alone; the release holds
+  the freeze 200 ms before life; a hold inside the confirm window
+  never froze anything. The machine is pure (`freeze_step`), pinned
+  by five freeze pins, and the A/B measured: 532.7 ms of render
+  handed back per 10 seconds of dragging — 33% of the drag's whole
+  render budget.
+- **codename-storm is the storm violet whole**: the W3C CSS
+  darkviolet #9400D3 into its own hue at true dark #24122B, the
+  first landing's gold start retired on the owner's word, dE 0.118
+  against the brand measured before the byte moved.
+- **The boot hand-over self-heals**: the unit's three holes (the
+  trigger hung on a skipped ExecStartPost; the loop verified
+  nothing; a spent shot never re-fired) retired by one shell — the
+  attach's exit code rides through, the verify-and-land loop tests
+  the REAL grant (each desktop-uid user opens the node read-write
+  via setpriv + faccessat) and a not-yet-landed run re-fires until
+  it holds (StartLimitIntervalSec=0, paced by the loop's own
+  runtime). Proven against a mock sandbox; the grant never
+  weakened.
+- **The trailer probe**: the repo's hooks can reject, never
+  rewrite; a scratch-repo commit and a throwaway-branch commit both
+  produced the supplied text byte-for-byte, zero injected trailers
+  — every commit of the night verified before its push.
+
 ### night-cafe-8 (2026-12-29) — the corners passed whole, two crests at 2.5x, the ambient lane never tears, the blackhole, the themes measured
 
 The owner's sixth UI night on the set-master window: the rim's
