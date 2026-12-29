@@ -208,3 +208,23 @@ The one thing this sandbox could not run is a real cargo — the
 lock lanes ran emulated, and the owner's real machine is the
 final seat for those (their locks had already verified past the
 death point).
+
+The first push of the fix (`7e0a32d`) was itself caught by the
+estate's gates a second time this night: the Gate-keepers
+wholesale lane went red on **codespell** — the fix's own
+variable name `htmp` read as a misspelling of "html" (seven
+occurrences; the gate's exit 65 named only the tool, the log
+named the lines). The variables are now `heading_file` /
+`body_file` (and the awk paths `heading_path` / `body_path`) —
+descriptive, dictionary-clean, verified locally with codespell
+2.4.3 under the repo's own `.codespellrc` before the push, and
+the whole chain re-proven with the renamed script (the pre-fix
+death, the recovery, the batteries 24+0 and 11+0). The same
+window read the environment's own reds beside it: the chaos
+root lane's deliver slice at -9 µs against the pin 22 (band
+-8..52) with the load NAMED by its own witness (the tracer's
+perturbation 783 µs over its 600 µs cap — the seat's scheduling
+as the tracer itself felt it), and the E2E's 6.12-rt and 7.4
+seats on the evening's usual write row — the product bytes
+identical to the all-green window's, the classes the ledgers
+already carry.

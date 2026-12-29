@@ -339,21 +339,21 @@ changelog_carry_detail() {
     # the bytes literally from the files — the same escape-safety
     # that kept the lane off `awk -v` (prose carries backslashes);
     # the paths themselves ride -v (a mktemp path carries no escapes).
-    local htmp btmp
-    htmp="$(mktemp)" || return 1
-    btmp="$(mktemp)" || { rm -f "${htmp}"; return 1; }
-    printf '%s\n' "${heading}" >"${htmp}"
-    printf '%s\n' "${body}" >"${btmp}"
+    local heading_file body_file
+    heading_file="$(mktemp)" || return 1
+    body_file="$(mktemp)" || { rm -f "${heading_file}"; return 1; }
+    printf '%s\n' "${heading}" >"${heading_file}"
+    printf '%s\n' "${body}" >"${body_file}"
     local tmp
-    tmp="$(mktemp)" || { rm -f "${htmp}" "${btmp}"; return 1; }
-    awk -v hfile="${htmp}" -v bfile="${btmp}" '
+    tmp="$(mktemp)" || { rm -f "${heading_file}" "${body_file}"; return 1; }
+    awk -v heading_path="${heading_file}" -v body_path="${body_file}" '
         BEGIN {
             h = ""
-            while ((getline line < hfile) > 0) h = h (h == "" ? "" : ORS) line
-            close(hfile)
+            while ((getline line < heading_path) > 0) h = h (h == "" ? "" : ORS) line
+            close(heading_path)
             b = ""
-            while ((getline line < bfile) > 0) b = b (b == "" ? "" : ORS) line
-            close(bfile)
+            while ((getline line < body_path) > 0) b = b (b == "" ? "" : ORS) line
+            close(body_path)
         }
         /^## \[Released\]$/ && !rseen {
             rseen = 1
@@ -414,7 +414,7 @@ changelog_carry_detail() {
         }
     ' CHANGELOG.md >"${tmp}"
     local awk_rc=$?
-    rm -f "${htmp}" "${btmp}"
+    rm -f "${heading_file}" "${body_file}"
     if [ "${awk_rc}" -ne 0 ]; then
         rm -f "${tmp}"
         return 1
