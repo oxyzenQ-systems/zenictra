@@ -9,7 +9,7 @@ use super::*;
 /// it over; the function never touches a proxy.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SceneStyle {
-    /// The bubble shape (night-masterzen-2, oxyzenQ-77ADC): one of the
+    /// The bubble shape (night-masterzen-2, oQs-ZADC): one of the
     /// seven shapes the set-master's style row offers — the paint's own
     /// law, the hit region's box-band law below stays
     /// shape-agnostic.
@@ -168,7 +168,7 @@ pub fn render_scene(
     }
     // The chrome: the set-master console at its live parked place
     // (night-masterzen-3: wherever the owner dragged it) and the
-    // oxyzenQ-77ADC window while it stands open (night-masterzen-3 —
+    // oQs-ZADC window while it stands open (night-masterzen-3 —
     // ONE complete panel, centered, its own surface; since
     // night-cybercryo-2 the window's own keyboard rides INSIDE the
     // panel — the typed-entry strips retired whole).

@@ -5,7 +5,7 @@
 use super::*;
 
 impl SceneState {
-    /// The oxyzenQ-77ADC window's cell actions (night-masterzen-3): every
+    /// The oQs-ZADC window's cell actions (night-masterzen-3): every
     /// click mutates the live state REALTIME — the row's own label
     /// carries the live value ("size: 56", "engine: adaptive"), the
     /// [active] mark moves to the clicked option, and the window

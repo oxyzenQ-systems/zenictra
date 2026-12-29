@@ -192,7 +192,7 @@ impl SceneState {
                 // open where it is. Only the cursor inside moves,
                 // touches and scrolls the set-master.
                 //
-                // The oxyzenQ-77ADC window (night-masterzen-3): the
+                // The oQs-ZADC window (night-masterzen-3): the
                 // shared surface build (one geometry law, the
                 // paint and the hit-test read the same truth),
                 // the cells route by ACTION (the dispatcher
@@ -353,7 +353,7 @@ impl SceneState {
                         ) {
                             // A play-mode press on the console is
                             // a click on the oQs face's door: the
-                            // oxyzenQ-77ADC window opens — and since
+                            // oQs-ZADC window opens — and since
                             // night-cybercryo-2 (the independence law:
                             // the console's box is the window's
                             // neighbor, no longer inside its

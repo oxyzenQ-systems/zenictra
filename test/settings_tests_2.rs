@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The oxyzenQ-77ADC settings store's pins (night-masterzen-2): the
+//! The oQs-ZADC settings store's pins (night-masterzen-2): the
 //! house-rolled SHA-512 against coreutils' own answers, the
 //! hash-verified round-trip, the tamper refusals (the whole point of
 //! the law), the parse vocabulary, the bands, the session layout

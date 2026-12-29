@@ -535,7 +535,7 @@ impl AdcTheme {
     ];
 }
 
-/// The oxyzenQ-77ADC engine profiles (night-masterzen-2): the touch lane's
+/// The oQs-ZADC engine profiles (night-masterzen-2): the touch lane's
 /// busy-spin budget — the tail of the precise-wait engine, the part
 /// of the click schedule the scheduler's wakeup jitter cannot touch.
 /// All three ride the same wire law (the click battery's 2 ms

@@ -67,7 +67,7 @@ index is the map, the files are the territory.
 - [LICENSING_FAQ.md](LICENSING_FAQ.md) — the licensing question
   bank: who needs a commercial license, which tier, how the two
   locks (source license and Marks) open.
-- [ENGINE.md](ENGINE.md) — the oxyzenQ-77ADC engine profiles,
+- [ENGINE.md](ENGINE.md) — the oQs-ZADC engine profiles,
   measured, not claimed: the question bank on the three profiles
   and where the law lives in code.
 - [GLOSSARY.md](GLOSSARY.md) — the shared vocabulary, defined once.

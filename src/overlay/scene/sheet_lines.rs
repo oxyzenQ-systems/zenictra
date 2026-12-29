@@ -375,7 +375,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     ]));
     lines.push(Line::Rule);
     lines.push(Line::Label(format!(
-        "oxyzenQ-77ADC engine: {}",
+        "oQs-ZADC engine: {}",
         view.engine.as_str()
     )));
     let engine_cells: Vec<SheetCell> = [

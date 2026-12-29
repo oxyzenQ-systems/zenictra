@@ -2,16 +2,18 @@
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
-# The oxyzenQ-77ADC engine profiles — measured, not claimed
+# The oQs-ZADC engine profiles — measured, not claimed
 
-oxyzenQ-77ADC — **A**daptive **D**ynamic **C**uriosity — is the ONE
-name the architecture and the eBPF-supercharger engine answer since
-night-cybergym-8 (what the estate used to split across the ZXQ-77
-settings system and the ZXQ-O2 engine profiles is one architecture,
-one engine, one name; the `[zxq]` file grammar is frozen by the
-seal's own byte-compatibility law).
+oQs-ZADC — **Z**enlysium **A**daptive **D**ynamic **C**uriosity —
+is the ONE name the architecture and the eBPF-supercharger engine
+answer, re-branded night-cybermaster-1 from oxyzenQ-77ADC (the
+night-cybergym-8 name; what the estate used to split across the
+ZXQ-77 settings system and the ZXQ-O2 engine profiles is one
+architecture, one engine, one name; the `[zxq]` file grammar is
+frozen by the seal's own byte-compatibility law). The dated
+records keep the oxyzenQ-77ADC spelling: history is not renamed.
 
-This is the FAQ for the three oxyzenQ-77ADC profiles the
+This is the FAQ for the three oQs-ZADC profiles the
 set-master window offers (`[advanced]` — the engine row:
 `adaptive / low-latency / balance`). Everything below is either a
 measured number (the table), a code law you can read in one jump

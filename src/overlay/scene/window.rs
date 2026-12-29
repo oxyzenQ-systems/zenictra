@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-//! The oxyzenQ-77ADC set-master's geometry — the surface build, its viewport, scroll and origin laws.
+//! The oQs-ZADC set-master's geometry — the surface build, its viewport, scroll and origin laws.
 
 use super::sheet_lines::{Line, label_w, pill_scale, sheet_lines};
 use super::*;
@@ -52,7 +52,7 @@ pub type WindowSurface = (
 /// FLOOR (the footer's line) — `window_rule_bars`.
 pub type RuleBars = [(i32, i32, i32, i32); 2];
 
-/// Build the oxyzenQ-77ADC window's surface (night-masterzen-3, the
+/// Build the oQs-ZADC window's surface (night-masterzen-3, the
 /// owner's engrave): ONE complete floating panel, CENTERED on the
 /// canvas — the title, the [main] / [advanced] /
 /// [program] sections, every lane as a label row (the live value,

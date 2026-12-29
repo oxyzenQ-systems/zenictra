@@ -125,7 +125,7 @@ fn the_style_cells_carry_the_owners_seven_words() {
 
 #[test]
 fn the_engine_cells_carry_the_active_mark() {
-    // The oxyzenQ-77ADC lane: the three profiles, the
+    // The oQs-ZADC lane: the three profiles, the
     // active one wearing [active] — the picker the owner asked for,
     // verbatim ("adaptive, low-latency, balance — mark it so it is
     // simple: it is already in use").
@@ -153,8 +153,8 @@ fn the_engine_cells_carry_the_active_mark() {
     assert!(
         labels
             .iter()
-            .any(|l| l.word == "oxyzenQ-77ADC engine: low-latency"),
-        "the oxyzenQ-77ADC label carries the live profile"
+            .any(|l| l.word == "oQs-ZADC engine: low-latency"),
+        "the oQs-ZADC label carries the live profile"
     );
 }
 
@@ -376,7 +376,7 @@ fn the_next_free_key_walks_the_key_domain() {
 
 #[test]
 fn the_adc_engine_spin_profiles_answer_their_budgets() {
-    // oxyzenQ-77ADC (night-masterzen-2): the three named profiles and
+    // oQs-ZADC (night-masterzen-2): the three named profiles and
     // their spin budgets — adaptive the shipped 200 µs law, the
     // low-latency posture 600, the balance posture 120. The row is
     // three pills, one per profile; nothing cycles them

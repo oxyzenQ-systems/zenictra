@@ -3,7 +3,7 @@
 
 //! The player — the M2 orchestration core: observed key events flow
 //! from the kernel ring buffer into the scene (press feedback) and
-//! into the virtual touchscreen (the touch lane, oxyzenQ-77ADC — every
+//! into the virtual touchscreen (the touch lane, oQs-ZADC — every
 //! bubble presses its OWN slot at the bubble's CENTER: tap mode is
 //! one touch down and up on a paced schedule, hold mode is down on
 //! keydown and up on keyup, and N bubbles are N simultaneous,
@@ -19,7 +19,7 @@
 //! rebinds instead of injecting (a press would otherwise teleport
 //! the absolute pointer onto the bubble and the two pointers would
 //! fight). The virtual pointer still carries the ring pass-through
-//! replays and the arrow-key lane in play mode (the oxyzenQ-77ADC split:
+//! replays and the arrow-key lane in play mode (the oQs-ZADC split:
 //! two virtual devices, one grant — see [`crate::mtouch`]).
 //!
 //! The loop (the zylaxion bridge shape, plus the compositor socket):
@@ -43,7 +43,7 @@
 //! died, protocol error) exits through [`ExitReason::DisplayGone`]
 //! — the task's "shutdown on display server disconnect" lane.
 //!
-//! The one-button law, RETIRED FOR PLAY MODE (oxyzenQ-77ADC,
+//! The one-button law, RETIRED FOR PLAY MODE (oQs-ZADC,
 //! night-cyberblade-2): the play mode's bubbles ride the virtual
 //! touchscreen, where every bubble owns a touch slot — two held
 //! bubbles are two touches on one screen, exactly the phone shape,
@@ -411,7 +411,7 @@ pub fn run(
 struct Session<'a> {
     scene: &'a mut Scene,
     injector: &'a Injector,
-    /// The virtual touchscreen (oxyzenQ-77ADC): every play-mode
+    /// The virtual touchscreen (oQs-ZADC): every play-mode
     /// pointer bubble presses its own touch slot.
     touch: &'a MultiTouch,
     config: &'a mut Config,
@@ -426,7 +426,7 @@ struct Session<'a> {
     /// mode — drag AND the keyboard rebind, the flow the proof
     /// battery pins.
     edit_scope: crate::overlay::scene::EditScope,
-    /// The held hold-keys (oxyzenQ-77ADC: the keys whose touch slots
+    /// The held hold-keys (oQs-ZADC: the keys whose touch slots
     /// are down — the book the exit resync, the edit-entry lift, and
     /// the overflow lift-all read; every bubble lifts its OWN slot
     /// now, the old one-button counting law is retired). Any domain

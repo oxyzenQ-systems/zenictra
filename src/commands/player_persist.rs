@@ -11,10 +11,10 @@ use super::Session;
 /// position; the file keeps the old one, and the refusal names it.
 /// The console bubble's drop rides the same lane
 /// (night-masterzen-3): one drop, one save, one banner.
-/// The oxyzenQ-77ADC persist lane (night-masterzen-2; the ONE writer since
+/// The oQs-ZADC persist lane (night-masterzen-2; the ONE writer since
 /// night-cybergym-3): the sheet's dirty settings land in the
 /// unified zenictra.toml — BOTH halves serialized, the whole file
-/// sealed, atomic write, read back, verify — and the oxyzenQ-77ADC
+/// sealed, atomic write, read back, verify — and the oQs-ZADC
 /// profile retunes the injector's spin tail realtime. A failed save
 /// prints and the live session keeps its changes (the same honesty
 /// the drag-save lane carries).

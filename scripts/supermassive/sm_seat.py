@@ -113,7 +113,7 @@ class Seat:
         """Bring the seat up; (runtime_dir, display) or None on a red seat."""
         if not os.path.exists(SWAY_CONF):
             raise RuntimeError(f"the sway fixture is missing: {SWAY_CONF}")
-        # The workdir plants OUTSIDE the danger lanes (the oxyzenQ-77ADC
+        # The workdir plants OUTSIDE the danger lanes (the oQs-ZADC
         # OPSEC law, night-masterzen-2): the config home this seat
         # sets must obey the product's own path law — under the
         # seat user's home, never /tmp.

@@ -59,7 +59,7 @@ fn the_default_layout_validates_and_round_trips() {
 
 #[test]
 fn path_for_prefers_xdg_and_falls_back_to_home() {
-    // A SAFE redirect (not a danger lane — the oxyzenQ-77ADC OPSEC law
+    // A SAFE redirect (not a danger lane — the oQs-ZADC OPSEC law
     // refuses /tmp and its kin, pinned in its own test below).
     let xdg = path_for(Some("/home/owner/xdg"), Some("/home/owner"));
     assert_eq!(

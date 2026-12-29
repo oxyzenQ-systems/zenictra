@@ -329,7 +329,7 @@ fn the_pass_through_replay_empties_the_region() {
 
 #[test]
 fn the_open_window_claims_only_its_own_rects() {
-    // night-cybercryo-2, the oxyzenQ-77ADC independence law: the
+    // night-cybercryo-2, the oQs-ZADC independence law: the
     // open set-master claims ONLY its own rects beside the mode's —
     // never the whole output. The desktop between and around it
     // stays the apps' own (the owner's ask: the cursor outside the

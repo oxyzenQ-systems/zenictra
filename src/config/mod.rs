@@ -26,7 +26,7 @@
 //! `$XDG_CONFIG_HOME/zenictra/zenictra.toml`, or `~/.config/...`
 //! when XDG is unset — ONE file since night-cybergym-3 (the
 //! owner's ask: "make the zenictra config one file"). The settings
-//! store (the oxyzenQ-77ADC sheet) lives in THIS file too, as the `[zxq]`,
+//! store (the oQs-ZADC sheet) lives in THIS file too, as the `[zxq]`,
 //! `[[colors]]`, `[[canvases]]`, and `[[sessions]]` sections under
 //! a trailing SHA-256 `hash-sha256` line that seals the WHOLE file
 //! (a legacy bare SHA-512 `hash` line still verifies on read; the

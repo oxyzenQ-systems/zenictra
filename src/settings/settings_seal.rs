@@ -65,7 +65,7 @@ pub enum SaveOutcome {
 pub fn unified_toml(config: &Config, settings: &Settings) -> String {
     let mut out = String::new();
     out.push_str("# zenictra configuration — ONE file (night-cybergym-3): the\n");
-    out.push_str("# bubbles, the chrome, and the oxyzenQ-77ADC settings, sealed by the\n");
+    out.push_str("# bubbles, the chrome, and the oQs-ZADC settings, sealed by the\n");
     out.push_str("# hash-sha256 line at the bottom (night-cybergym-4: sha256, the\n");
     out.push_str("# owner's simpler-and-faster law, the key explicit). The seal\n");
     out.push_str("# covers EVERY byte above it — hand edits are legal only while\n");

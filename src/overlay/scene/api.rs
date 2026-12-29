@@ -81,7 +81,7 @@ impl Scene {
         Ok(scene)
     }
 
-    /// The oxyzenQ-77ADC dirty lane: the settings changed since the last
+    /// The oQs-ZADC dirty lane: the settings changed since the last
     /// persist — the player saves (hash + verify) and re-arms; None
     /// when nothing changed.
     pub fn take_adc_change(&mut self) -> Option<crate::settings::Settings> {
@@ -93,12 +93,12 @@ impl Scene {
         }
     }
 
-    /// The live oxyzenQ-77ADC engine profile (the player's spin law).
+    /// The live oQs-ZADC engine profile (the player's spin law).
     pub fn adc_engine(&self) -> crate::settings::AdcEngine {
         self.state.settings.engine
     }
 
-    /// The live oxyzenQ-77ADC settings, snapshotted for the ONE writer
+    /// The live oQs-ZADC settings, snapshotted for the ONE writer
     /// (night-cybergym-3): the player's persist lanes write the
     /// whole estate — the bubbles AND the settings — so a drag-save
     /// and a sheet change land in the same sealed file, never two.

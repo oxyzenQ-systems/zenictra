@@ -213,7 +213,7 @@ drifts between docs is a bug.
   night-cybergym-3): reserved
   chrome, never a config bubble — no key, no binding, never
   colliding with the bubble list. Its single click opens the
-  oxyzenQ-77ADC settings window (the retired double-click's and
+  oQs-ZADC settings window (the retired double-click's and
   two-pill menu's replacement). In the edit mode it is
   DRAGGABLE under the bubble grab law (press, walk, release parks
   it; a click that never leaves the floor opens the window
@@ -247,7 +247,7 @@ drifts between docs is a bug.
   "gap seperti margin 2.5px" ask, rounded UP to the integer grid) —
   around every content rule, between the header's rule and the
   content, and between the scrolled rows and the floor bar.
-- **the independence law** (night-cybercryo-2, the oxyzenQ-77ADC
+- **the independence law** (night-cybercryo-2, the oQs-ZADC
   architecture) — an open set-master claims only its own panel as
   input, never the whole output: the cursor outside it belongs to
   the apps below, the window stays open where it is, and only the
@@ -273,7 +273,7 @@ drifts between docs is a bug.
   replayed click is not aimed (the pointer still stands there, so
   the button goes down in place with no motion on the wire). The
   touch lane never jitters — a touch-down with no motion is the
-  natural touchscreen shape (oxyzenQ-77ADC).
+  natural touchscreen shape (oQs-ZADC).
 - **the replay schedule** (night-cybergym-18) — the order the
   player talks to the compositor in when a ring click is replayed
   for the app below: the empty input region APPLIED (a sync
@@ -296,7 +296,7 @@ drifts between docs is a bug.
   overlay — so the cursor there is whatever the app below wears.
   The shape is named (`pointer`), never drawn: the theme's own hand,
   on any Wayland compositor that ships the cursor-shape extension.
-- **oxyzenQ-77ADC, the independent-channel architecture**
+- **oQs-ZADC, the independent-channel architecture**
   (night-cyberblade-2) — the play mode's device split: the virtual
   TOUCHSCREEN (a Linux multitouch device, 50 slots armed — the
   domain ceiling, live adds riding free — no motion ever on the
@@ -306,14 +306,14 @@ drifts between docs is a bug.
   and the drag walk for play mode (N bubbles are N simultaneous
   touches), and the aim jump (a touch needs no motion frame, so no
   swipe can be read from the wire — the owner's Free Fire law).
-- **the multitouch law** (oxyzenQ-77ADC) — every bubble owns its
+- **the multitouch law** (oQs-ZADC) — every bubble owns its
   touch slot: 'a' down + 'w' down are two simultaneous touches
   (exactly one BTN_TOUCH 1), each keyup lifts its own slot, and
   BTN_TOUCH 0 rides the LAST lift. The phone's own discipline. The
   wire carries N slots; a consumer below may cap simultaneous
   touch points below N (measured on Waydroid: ~2, the owner's beta
   run of 2026-12-20) — the consumer's law, not the wire's.
-- **the aim-jump retirement** (oxyzenQ-77ADC) — the pointer's
+- **the aim-jump retirement** (oQs-ZADC) — the pointer's
   evdev node records ZERO events while bubbles press: the old
   single-pointer lane walked the pointer to each bubble first, and
   a game read the walk as a swipe (the owner's Free Fire report);

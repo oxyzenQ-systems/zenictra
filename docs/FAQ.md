@@ -146,7 +146,7 @@ multitouch device (MT protocol B) where every bubble owns ONE touch
 slot — a key press becomes a touch-down at the bubble's center
 (slot, fresh tracking id, position, BTN_TOUCH), the keyup becomes
 the lift, and N bubbles are N simultaneous independent touches
-(oxyzenQ-77ADC). The wire carries all N slots at once; a consumer
+(oQs-ZADC). The wire carries all N slots at once; a consumer
 below the compositor may cap simultaneous touch points below N
 (measured on Waydroid: ~2, the owner's beta run of 2026-12-20) —
 test the target's input path before relying on more than 2
@@ -252,21 +252,21 @@ The owner's chess.com report, honestly split into its parts:
   move (or a deselect). The center-pixel law is the fix on the
   owner's side: in the edit mode, center the bubble's circle ON the
   square it must click.
-- The WIRE shape was the deeper problem — until oxyzenQ-77ADC retired
+- The WIRE shape was the deeper problem — until oQs-ZADC retired
   the whole lane it lived on: before
   night-masterclass-5, a hold-bubble keydown while another hold key
   was already down wrote BTN_LEFT 1 a SECOND time — a double-down
   no human input ever produces, and game engines are the pickiest
   readers of input shape. The drag law then made that keydown a PURE
   AIM (the pointer walked with the button held; the raw evdev shape
-  was one down, motions, one up). SINCE oxyzenQ-77ADC (night-cyberblade-2) the
+  was one down, motions, one up). SINCE oQs-ZADC (night-cyberblade-2) the
   question is gone at the root: every bubble owns its multitouch
   slot, so a hold key and a tap key are two touches on two slots —
   no shared button to double-press, no walk to a second bubble. The
   click battery's multitouch row proves the new wire: two
   simultaneous touches, exactly one BTN_TOUCH 1 and one 0 in the
   whole stroke.
-- THE METHOD NOW (the oxyzenQ-77ADC answer): click-click is the native phone
+- THE METHOD NOW (the oQs-ZADC answer): click-click is the native phone
   method — tap the piece bubble, tap the target bubble: two
   independent touches, the exact shape a touchscreen chess UI
   (chess.com, lichess in phone mode) reads every day. The DRAG
@@ -294,7 +294,7 @@ The owner's chess.com report, honestly split into its parts:
   jitter on a click was a tug on the cursor the owner could feel). A
   replayed drag keeps the aimed press, exactly the shape this report
   validated. The bubble half of the problem is
-  retired with oxyzenQ-77ADC: a touch-down with no motion is the NATURAL
+  retired with oQs-ZADC: a touch-down with no motion is the NATURAL
   touchscreen shape (a phone finger lands where it taps), so the
   touch lane never jitters and never needs to.
 
@@ -319,7 +319,7 @@ not apply to the current state renders dimmed, and an unmoved
 press on the panel's body is swallowed — the only-button law: the
 window resolves on its own verbs alone, never on a stray click.
 
-The window is INDEPENDENT (night-cybercryo-2, the oxyzenQ-77ADC
+The window is INDEPENDENT (night-cybercryo-2, the oQs-ZADC
 law): while it stands open, the input region claims only its own
 panel beside the bubbles and the console — never the whole
 output. The cursor outside it scrolls, clicks and types in any
@@ -420,7 +420,7 @@ the game did, and whether the banner printed "the tap overflowed".
 piece with the real mouse?
 
 That was the one-button law's blind side
-(night-masterzen-3), closed then and retired whole by oxyzenQ-77ADC.
+(night-masterzen-3), closed then and retired whole by oQs-ZADC.
 The virtual pointer carried ONE button, and
 the law already made a HOLD keydown while the button was down a
 pure aim — but a TAP bubble's keydown still interleaved its full
@@ -430,7 +430,7 @@ engine chokes on. The chess flow bit it exactly: hold `a` on the
 piece (down at a), tap `c` at the target (the second down) — the
 game's button state desynced and the knight stuck at `a` until a
 real click on the piece reset it. The law since was: EVERY bubble
-keydown while the button was down was a pure aim. SINCE oxyzenQ-77ADC
+keydown while the button was down was a pure aim. SINCE oQs-ZADC
 (night-cyberblade-2) the shape cannot exist: the hold key and the
 tap key are two touches on two slots — the tap's touch rides beside
 the held one, no button to double-press, no walk to the target
@@ -537,7 +537,7 @@ the character walks; two held arrows walk a diagonal. The default
 movement square (W/A/S/D on a fresh install) ships with the four
 arrows — hold `w` and the character walks up. Delete the `inject`
 line to get the touch back. The four arrow keycodes ride the
-POINTER device (the oxyzenQ-77ADC split: keys are the pointer's, touches are
+POINTER device (the oQs-ZADC split: keys are the pointer's, touches are
 the touchscreen's — the kernel-side
 tap still observes LETTERS ONLY — the arrow lane is pure output,
 the privacy story is untouched). Verified by: the click battery's

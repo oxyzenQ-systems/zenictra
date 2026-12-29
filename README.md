@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  A passive eBPF input tap hears every keystroke; a floating layer-shell field of carryable bubbles (press to select, press-and-hold to drag, a letter rebinds) turns each bound key into a touch at the bubble's center on one virtual touchscreen — every bubble its own multitouch finger (oxyzenQ-77ADC). Personal tool, not a product.
+  A passive eBPF input tap hears every keystroke; a floating layer-shell field of carryable bubbles (press to select, press-and-hold to drag, a letter rebinds) turns each bound key into a touch at the bubble's center on one virtual touchscreen — every bubble its own multitouch finger (oQs-ZADC). Personal tool, not a product.
 </p>
 
 <div align="center">
@@ -269,7 +269,7 @@ The locked decisions every milestone builds against:
   halves; autorepeat (2) dies in the kernel (F1 left the domain
   when the edit mode moved to the terminal lane: the key goes
   back to the apps that own it).
-- The injection lane is TWO virtual devices on one grant (the oxyzenQ-77ADC
+- The injection lane is TWO virtual devices on one grant (the oQs-ZADC
   split): the multitouch touchscreen every bubble presses with — a
   kernel-created uinput device speaking Linux MT protocol B (one
   slot per bubble, a fresh tracking id per press, no motion ever —
@@ -289,7 +289,7 @@ buffer) is planted once per boot and stays as pinned kernel
 state; the player reads the ring, paints the bubble field on a
 Wayland layer-shell surface, and writes each bound key as a touch
 at its bubble's center on one virtual touchscreen (the
-oxyzenQ-77ADC split - every bubble its own multitouch finger).
+oQs-ZADC split - every bubble its own multitouch finger).
 The deep accounting - what the daemon-less choice wins, what it
 costs - is [docs/EBPF_ONLY_VS_DAEMON.md](docs/EBPF_ONLY_VS_DAEMON.md);
 the Wayland sharp edges it rides are
@@ -384,7 +384,7 @@ release at a time, found by the people who need it.
   hears every keystroke; a floating layer-shell field of carryable
   bubbles turns each bound key into a touch at the bubble's center
   on one virtual touchscreen (every bubble its own multitouch
-  finger, oxyzenQ-77ADC) or a real injected key.
+  finger, oQs-ZADC) or a real injected key.
 - **Zero daemon** — the tap is pinned kernel state; the player is a
   foreground process; nothing runs in between, because nothing
   exists.
@@ -496,7 +496,7 @@ surface's sig verdict contract).
 file plants the default movement square and names the path), raises
 the scene — every configured bubble on one click-through layer-shell
 surface, the purple gradient at the configured opacity — creates the
-virtual pointer and the virtual touchscreen (oxyzenQ-77ADC: one
+virtual pointer and the virtual touchscreen (oQs-ZADC: one
 multitouch slot per bubble, the same `/dev/uinput` grant), opens the
 gate, and runs the player in the foreground. Since night-cybergym-12
 the verb has TWO modes (the owner's ask, translated: "split the
@@ -635,7 +635,7 @@ two-tier hierarchy — the
 brand line and the section titles lead a notch above the body
 labels, never one flat size. From there:
 
-- **Play mode (oxyzenQ-77ADC, the independent-channel architecture)**
+- **Play mode (oQs-ZADC, the independent-channel architecture)**
   — press a key with a bubble, and the bubble's OWN finger lands on
   the virtual touchscreen at that bubble's center. `mode = "tap"` is
   one touch per press; `mode = "hold"` plants the touch on keydown
@@ -745,8 +745,8 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   that never leaves a few pixels is a click, not a drag); the place
   persists as `console_x` / `console_y` under `[global]`.
 
-  **The window.** One click on the console opens the oxyzenQ-77ADC
-  (Adaptive Dynamic Curiosity) window: ONE floating panel, 554
+  **The window.** One click on the console opens the oQs-ZADC
+  (Zenlysium Adaptive Dynamic Curiosity) window: ONE floating panel, 554
   wide — the width is fixed — and 530 tall by default, a phone
   screen's frame in three pinned-free parts:
 
@@ -843,7 +843,7 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       night-cybercryo-1 rebrand), box. `button-size: N` with
       `size+` / `size-` (steps of 4, clamped 12..=64).
       `button-fade: N.N` with `fade+` / `fade-` (steps of 0.1,
-      clamped 0.3..=1.0). `oxyzenQ-77ADC engine: <profile>`: three
+      clamped 0.3..=1.0). `oQs-ZADC engine: <profile>`: three
       pills — adaptive (the
       default), low-latency, balance — the touch lane's busy-spin
       budget; a click retunes the live spin tail on the spot (the
@@ -922,7 +922,7 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   its own verbs alone, never on a stray click; it closes by
   `close`, a second click on the console, `turn-off-zenictra`,
   `save-setup` or `setup-float-position` alone. The window is
-  INDEPENDENT (night-cybercryo-2, the oxyzenQ-77ADC law): while it
+  INDEPENDENT (night-cybercryo-2, the oQs-ZADC law): while it
   stands open, the input region claims only its own panel beside
   the bubbles and the console — never the whole output — so the
   cursor outside it scrolls, clicks and types in any app as if
@@ -1030,7 +1030,7 @@ hand-written (the serde law): the zenictra SUBSET of TOML, and
 anything outside the subset refuses with the line number and the
 reason.
 
-### The oxyzenQ-77ADC settings file — `zenictra.toml`
+### The oQs-ZADC settings file — `zenictra.toml`
 
 The set-master's realtime settings ride the ONE file,
 `~/.config/zenictra/zenictra.toml`: the bubbles, the chrome and the
@@ -1045,7 +1045,7 @@ every byte above the seal line. What it carries:
 - the whole-look theme (eleven presets, `oQs` the default;
   at boot the picked pair wins over the legacy `[global]`
   gradient), the active color and at most fifty saved color slots;
-- the oxyzenQ-77ADC engine profile (adaptive / low-latency /
+- the oQs-ZADC engine profile (adaptive / low-latency /
   balance), the opening cinematic (oQs the default | oqs-laser |
   blackhole-birth), the bubble animation (oQs the default
   | aurora-lift | ripple | pulse | comet | liquid-sink) — every
@@ -1175,7 +1175,7 @@ measured), the scene rendering pixel-by-pixel from screenshots
 (at startup, under a press, under the edit-mode flip), a 60-key
 ring-buffer burst with zero drops, and `off` reaping the player
 through its own banner. The click battery reads the virtual
-TOUCHSCREEN's evdev node back (oxyzenQ-77ADC): a tap keydown lands
+TOUCHSCREEN's evdev node back (oQs-ZADC): a tap keydown lands
 ABS_MT_SLOT + a fresh tracking id + the position at the bubble's
 center + BTN_TOUCH 1 -> 0 with no motion axis anywhere on the wire,
 a hold keydown plants the touch until the keyup, and the
@@ -1217,7 +1217,7 @@ behaves as the tap-passive law predicts — a focused text field (the
 in-game chat) receives the letters, so the owner disables the
 bubbles to type. The record and its scope live in
 [docs/audit-night-cyberblade-1.md](docs/audit-night-cyberblade-1.md).
-For oxyzenQ-77ADC the owner's run has happened too (2026-12-20, the
+For oQs-ZADC the owner's run has happened too (2026-12-20, the
 beta): a host browser multitouch test registered every point the
 virtual touchscreen emits — the wire holds all slots, witnessed
 independently of the battery — while the Waydroid consumption
@@ -1414,7 +1414,7 @@ lets an independent host rebuild the published bytes from source.
   the pinned control map and ring buffer, the layer-shell rendering.
 - M1 — DONE: the uinput injection lane — one virtual pointer with
   absolute axes and BTN_LEFT; the tap carries press AND release so
-  hold mode has both halves. Superseded for play mode by the oxyzenQ-77ADC
+  hold mode has both halves. Superseded for play mode by the oQs-ZADC
   multitouch lane (night-cyberblade-2): the pointer stays the
   replay/arrow/edit device while the touchscreen takes the bubbles.
 - M2 — DONE: the configurable bubbles (the serde-free TOML config,

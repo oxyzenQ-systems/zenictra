@@ -15,7 +15,7 @@ pub(super) const HASH: [u8; 8] = [
 ];
 
 /// The ten digits, the same 5x7 domain (night-masterzen-2: the
-/// oxyzenQ-77ADC input strip paints hex colors and session names — the
+/// oQs-ZADC input strip paints hex colors and session names — the
 /// digits are ink now, not a refusal).
 pub(super) const DIGITS: [[u8; 8]; 10] = [
     // 0

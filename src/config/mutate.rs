@@ -103,7 +103,7 @@ impl Config {
         self.bubbles.iter_mut().find(|b| b.key == key)
     }
 
-    /// The bubble's touch slot (oxyzenQ-77ADC, night-cyberblade-2):
+    /// The bubble's touch slot (oQs-ZADC, night-cyberblade-2):
     /// the bubble's ORDER in the list is its multitouch identity —
     /// slot i is bubble i, one touch slot per bubble on the virtual
     /// touchscreen. The order is stable for the session's life (a

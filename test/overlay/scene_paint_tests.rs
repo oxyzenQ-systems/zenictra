@@ -463,7 +463,7 @@ fn the_letter_paints_its_ink() {
 
 #[test]
 fn the_seven_styles_paint_distinct_silhouettes() {
-    // night-masterzen-2, oxyzenQ-77ADC: one bubble, seven styles — the fill
+    // night-masterzen-2, oQs-ZADC: one bubble, seven styles — the fill
     // counts are pairwise distinct (each shape's silhouette is its
     // own) and the ring paints on every shape.
     //

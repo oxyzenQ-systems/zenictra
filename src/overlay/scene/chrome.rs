@@ -13,7 +13,7 @@ use super::*;
 pub struct Chrome {
     /// The console bubble's live parked place.
     pub console: (i32, i32),
-    /// The oxyzenQ-77ADC window's view (night-masterzen-3): Some while the
+    /// The oQs-ZADC window's view (night-masterzen-3): Some while the
     /// window stands open — the live values its labels and cells
     /// paint, the whole set-master estate in one panel.
     pub window: Option<WindowView>,
@@ -222,7 +222,7 @@ pub(super) fn in_rect(px: i32, py: i32, rect: (i32, i32, i32, i32)) -> bool {
 /// carried out past its own box — the whole-output region keeps
 /// every motion and the drop-click arriving on the surface).
 ///
-/// night-cybercryo-2, the oxyzenQ-77ADC independence law (the
+/// night-cybercryo-2, the oQs-ZADC independence law (the
 /// owner's ask: with the floating set-master open, the cursor
 /// outside it must be free to touch any app, the window stays
 /// where it is, and only the cursor INSIDE it moves, touches and

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The touch lane — the virtual touchscreen every bubble presses
-//! with (oxyzenQ-77ADC, the independent-channel architecture,
+//! with (oQs-ZADC, the independent-channel architecture,
 //! night-cyberblade-2).
 //!
 //! The single virtual pointer served the desktop well, but a game
@@ -21,7 +21,7 @@
 //! bubbles are N independent touches the game consumes the way it
 //! consumes the phone's own fingers.
 //!
-//! ## The device topology (the oxyzenQ-77ADC split)
+//! ## The device topology (the oQs-ZADC split)
 //!
 //! Play mode carries TWO virtual devices beside the host's own
 //! mouse: the touchscreen (this lane — the bubbles, one slot each)
@@ -501,7 +501,7 @@ impl MultiTouch {
 
     /// Touch down (the hold lane's down half): plant a fresh tracking
     /// id on the bubble's own slot at its fixed coordinates. This is
-    /// the whole oxyzenQ-77ADC move — no aim, no settle, no jitter, no motion
+    /// the whole oQs-ZADC move — no aim, no settle, no jitter, no motion
     /// frame: the touch lands where it lives, and the pointer never
     /// moves for it.
     pub fn press(&self, slot: usize, x: i32, y: i32) -> Result<(), TouchError> {

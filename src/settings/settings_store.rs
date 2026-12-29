@@ -205,7 +205,7 @@ impl Settings {
     /// unified shape only ([`unified_toml`]).
     pub fn to_toml(&self) -> String {
         let mut out = String::new();
-        out.push_str("# zenictra oxyzenQ-77ADC settings (night-masterzen-2) — generated and\n");
+        out.push_str("# zenictra oQs-ZADC settings (night-masterzen-2) — generated and\n");
         out.push_str("# hash-verified. Hand edits are legal only while zenictra is\n");
         out.push_str("# off (the file rides read-only while the player lives); every\n");
         out.push_str("# change the product writes re-hashes the file, and a load that\n");

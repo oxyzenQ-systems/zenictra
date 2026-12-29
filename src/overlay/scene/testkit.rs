@@ -127,7 +127,7 @@ pub(crate) fn window_view() -> WindowView {
     }
 }
 
-/// A chrome view carrying the oxyzenQ-77ADC window
+/// A chrome view carrying the oQs-ZADC window
 /// (night-masterzen-3): the window's live view at a console
 /// place.
 pub(crate) fn chrome_window(view: WindowView, console: (i32, i32)) -> Chrome {

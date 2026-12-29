@@ -1,19 +1,21 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The oxyzenQ-77ADC settings store (night-cybergym-8 unified the
-//! architecture and the engine under ONE name: oxyzenQ-77ADC,
-//! Adaptive Dynamic Curiosity; night-masterzen-2; ONE file since
+//! The oQs-ZADC settings store (night-cybergym-8 unified the
+//! architecture and the engine under ONE name: oQs-ZADC,
+//! Zenlysium Adaptive Dynamic Curiosity; night-masterzen-2; ONE file since
 //! night-cybergym-3): the realtime settings the set-master console
 //! drives — bubble style, size, opacity, the active color and its
-//! saved slots, the oxyzenQ-77ADC engine profile, and the named edit
+//! saved slots, the oQs-ZADC engine profile, and the named edit
 //! sessions.
 //!
-//! The name law (night-cybergym-8): what the product used to split
-//! across two identities — the ZXQ-77 settings system and the
-//! ZXQ-O2 eBPF-supercharger engine profiles — is ONE architecture,
-//! one engine, one name: oxyzenQ-77ADC, Adaptive Dynamic Curiosity.
-//! The file grammar is FROZEN — `[zxq]` stays `[zxq]` (a sealed file
+//! The name law (night-cybermaster-1): one architecture, one
+//! engine, one name — oQs-ZADC, Zenlysium Adaptive Dynamic
+//! Curiosity (re-branded from oxyzenQ-77ADC, the night-cybergym-8
+//! name that had unified what the product used to split across
+//! two identities, the ZXQ-77 settings system and the ZXQ-O2
+//! eBPF-supercharger engine profiles). The file grammar is
+//! FROZEN — `[zxq]` stays `[zxq]` (a sealed file
 //! on disk must keep loading byte-compatible, the seal's own law);
 //! every name a human READS (banners, windows, docs) carries the
 //! one name.
@@ -21,7 +23,7 @@
 //! # The file — ONE file
 //!
 //! `~/.config/zenictra/zenictra.toml` (XDG respected, the SAME root
-//! law the bubble config carries — including the oxyzenQ-77ADC danger-path
+//! law the bubble config carries — including the oQs-ZADC danger-path
 //! refusal: a redirect into `/tmp` or its kin is refused named).
 //! The owner's law, night-cybergym-3: "make the zenictra config
 //! one file" — the settings live in the BUBBLE config's own file, as the
@@ -77,7 +79,7 @@
 //! rebrand; hexagon until then); size 12..=64 px;
 //! opacity 0.3..=1.0 (the 30 percent floor, night-cybergym-4: below
 //! it the scene is hard to see); engine: the three
-//! oxyzenQ-77ADC profiles (adaptive the default); theme: the eleven whole-look
+//! oQs-ZADC profiles (adaptive the default); theme: the eleven whole-look
 //! presets (oQs the default, the shipped pair); color:
 //! `#rrggbb`; at
 //! most 50 saved color slots and 50 named sessions (a session's
@@ -324,7 +326,7 @@ impl Session {
     }
 }
 
-/// The whole oxyzenQ-77ADC settings model.
+/// The whole oQs-ZADC settings model.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Settings {
     /// The bubble shape (the paint's own law).
@@ -340,7 +342,7 @@ pub struct Settings {
     /// rule): the set-master console and the floating window paint
     /// at full opacity whatever this field holds.
     pub opacity: f64,
-    /// The oxyzenQ-77ADC engine profile.
+    /// The oQs-ZADC engine profile.
     pub engine: AdcEngine,
     /// The opening cinematic (night-cybergym-13): the animation
     /// identity the world answers at the spawn — the brand flash or
@@ -396,7 +398,7 @@ impl Default for Settings {
     }
 }
 
-/// Every classified failure of the oxyzenQ-77ADC lane.
+/// Every classified failure of the oQs-ZADC lane.
 #[derive(Debug)]
 pub enum SettingsError {
     /// The settings path was refused by the path law (relative XDG,

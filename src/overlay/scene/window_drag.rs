@@ -344,7 +344,7 @@ impl SceneState {
     /// The console carry's settle (night-masterzen-3): the release
     /// ALWAYS resolves the stroke — a DRAG parks the console at its
     /// live place and queues the config write (exactly a bubble's
-    /// drop); a CLICK (inside the floor) opens the oxyzenQ-77ADC window
+    /// drop); a CLICK (inside the floor) opens the oQs-ZADC window
     /// (the oQs face's single-click door, the complete floating
     /// panel at the canvas's center).
     pub(super) fn settle_console(&mut self) {

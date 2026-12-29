@@ -344,7 +344,7 @@ pub(super) fn poll_loop(
         }
 
         // The carry lane's output: every completed drop persists to
-        // the config file; the oxyzenQ-77ADC sheet's realtime changes
+        // the config file; the oQs-ZADC sheet's realtime changes
         // persist to the ONE sealed file (hash + verify, the store's
         // own law) — the two writes the player ever makes, plus the
         // bubble-edit lane's writes (a deleted bubble leaves, a

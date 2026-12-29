@@ -7,8 +7,8 @@ use super::*;
 /// The console bubble's margin from the output's edges, px
 /// (night-masterzen-2).
 pub const CONSOLE_MARGIN_PX: i32 = 12;
-/// The set-master's menu stack (night-masterzen-2, oxyzenQ-77ADC): the
-/// console's click opens the oxyzenQ-77ADC window — the realtime
+/// The set-master's menu stack (night-masterzen-2, oQs-ZADC): the
+/// console's click opens the oQs-ZADC window — the realtime
 /// settings surface, ONE floating panel, INDEPENDENT since
 /// night-cybercryo-2 (the window claims only its own panel's
 /// rect in the input region; the cursor outside it owns the apps
@@ -23,7 +23,7 @@ pub enum MenuState {
     /// Closed — the console paints alone.
     #[default]
     Closed,
-    /// The oxyzenQ-77ADC window (night-masterzen-3, the owner's engrave):
+    /// The oQs-ZADC window (night-masterzen-3, the owner's engrave):
     /// ONE complete floating panel, CENTERED on the canvas until the
     /// header grip parks it elsewhere — every lane the set-master
     /// owns as a row: the main setup rows (save-setup, the float
@@ -288,7 +288,7 @@ pub struct WindowView {
     /// the bubbles' own alpha since night-cybercryo-21; the window
     /// and the console paint at full opacity whatever it reads.
     pub opacity: f64,
-    /// The active engine profile (the oxyzenQ-77ADC row's live
+    /// The active engine profile (the oQs-ZADC row's live
     /// value).
     pub engine: crate::settings::AdcEngine,
     /// The saved whole-look theme (night-masterzen-4) — the word

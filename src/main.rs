@@ -30,19 +30,19 @@
 //!   letters, the digits, the no-shift symbols, the four arrows)
 //!   the player renders.
 //! - [`mtouch`] — the virtual touchscreen: the uinput multitouch
-//!   device every bubble presses with (oxyzenQ-77ADC — one touch
+//!   device every bubble presses with (oQs-ZADC — one touch
 //!   slot per bubble, Linux MT protocol B).
 //! - [`output`] — the color/lane system (errors, warnings, brand
 //!   tiers), one palette, one gate per stream.
 //! - [`overlay`] — the layer-shell scene: the bubbles on the
 //!   desktop, the compositor protocol, the shm rendering.
-//! - [`settings`] — the oxyzenQ-77ADC (Adaptive Dynamic Curiosity)
+//! - [`settings`] — the oQs-ZADC (Zenlysium Adaptive Dynamic Curiosity)
 //!   settings store (the [zxq] sections of
 //!   the one zenictra.toml): the
 //!   realtime settings the set-master drives, hash-verified
 //!   (night-masterzen-2). Since night-cybergym-8 the architecture
 //!   and the eBPF-supercharger engine answer ONE name:
-//!   oxyzenQ-77ADC — the file grammar stays `[zxq]` (frozen, the
+//!   oQs-ZADC — the file grammar stays `[zxq]` (frozen, the
 //!   seal's own byte-compatibility law).
 //! - [`update`] — the `--check-update` lane (night-cybergym-8, the
 //!   zyntralium reference contract): the one network surface — a

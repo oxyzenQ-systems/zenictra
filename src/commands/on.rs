@@ -6,7 +6,7 @@
 //!
 //! The start order is the contract: the control map, the foreign-
 //! player check, the config, the scene, the virtual pointer, the
-//! virtual touchscreen (oxyzenQ-77ADC — every bubble's own touch
+//! virtual touchscreen (oQs-ZADC — every bubble's own touch
 //! slot), and the ring buffer all open BEFORE the gate flips — a
 //! player that fails to start never leaves the gate open (the exit
 //! path always cleans the gate, the task's own acceptance
@@ -267,7 +267,7 @@ pub fn run(verbose: bool) -> i32 {
 
     // 4. The scene: the product renderer, opened BEFORE the gate
     //    flips (a player that cannot render never opens the gate).
-    // The oxyzenQ-77ADC settings (night-masterzen-2): load and VERIFY — a
+    // The oQs-ZADC settings (night-masterzen-2): load and VERIFY — a
     // tampered or corrupt file REFUSES TO RUN here (the OPSEC
     // law's own refusal, named, with the fix), and the config plane
     // arms read-only while the player lives.
@@ -286,7 +286,7 @@ pub fn run(verbose: bool) -> i32 {
     if first_run {
         config = Config::default_config_for(settings.canvas);
     }
-    // The oxyzenQ-77ADC profile's own law (night-masterzen-2): the
+    // The oQs-ZADC profile's own law (night-masterzen-2): the
     // injector's spin tail starts from the settings' engine, and
     // retunes realtime on every sheet change (the player's persist
     // lane).
@@ -427,7 +427,7 @@ pub fn run(verbose: bool) -> i32 {
         }
     };
 
-    // 5b. The virtual touchscreen: oxyzenQ-77ADC's touch lane (one
+    // 5b. The virtual touchscreen: oQs-ZADC's touch lane (one
     //     multitouch slot per bubble), opened BEFORE the gate flips
     //     for the same fail-before-start law — a player that cannot
     //     touch never opens the gate. night-cybergym-5, the realtime

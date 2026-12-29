@@ -264,10 +264,10 @@ pub(super) struct SceneState {
     /// The farewell's last painted frame (elapsed / the adaptive
     /// frame pace) — the tick's own pace gate.
     pub(super) farewell_frame: u64,
-    /// The set-master's menu stack (night-masterzen-2, oxyzenQ-77ADC): the
+    /// The set-master's menu stack (night-masterzen-2, oQs-ZADC): the
     /// open menu state — modal, any press resolves it.
     pub(super) menu: MenuState,
-    /// The live oxyzenQ-77ADC settings (night-masterzen-2): the sheet's
+    /// The live oQs-ZADC settings (night-masterzen-2): the sheet's
     /// pills mutate these realtime; the player polls the dirty flag
     /// and saves (hash + verify) on its own loop.
     pub(super) settings: crate::settings::Settings,

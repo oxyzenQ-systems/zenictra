@@ -175,7 +175,7 @@ pub(super) fn toggle_edit(
         }
     }
     if session.edit_mode && !session.held.is_empty() {
-        // No held touch may survive into the edit lane (the oxyzenQ-77ADC
+        // No held touch may survive into the edit lane (the oQs-ZADC
         // shape of the old held-button law): the touches lift
         // ATOMICALLY (the lift-all frame drops every slot in one
         // report) and the carry lane receives a clean pointer and a
@@ -451,7 +451,7 @@ pub(super) fn rebind_lane(
 /// The injection lane (play mode, a domain key's down/up halves).
 /// The arrow injects ride the echo law ([`arrow_press`] /
 /// [`arrow_release`]); the pointer injects press the bubble's OWN
-/// multitouch slot (oxyzenQ-77ADC); the press feedback rides both.
+/// multitouch slot (oQs-ZADC); the press feedback rides both.
 pub(super) fn inject_lane(
     control: &mut Array<MapData, u32>,
     session: &mut Session<'_>,
@@ -503,7 +503,7 @@ pub(super) fn inject_lane(
                 // touch — the FPS movement pad. Keys are
                 // independent: a held arrow rides its keydown,
                 // two held arrows walk a diagonal. The arrow
-                // lane still rides the pointer device (the oxyzenQ-77ADC
+                // lane still rides the pointer device (the oQs-ZADC
                 // split: keys are the pointer's, touches are
                 // the touchscreen's). (night-cybergym-3: the
                 // arrow tap — press, pause, release off one
@@ -523,7 +523,7 @@ pub(super) fn inject_lane(
                     session.held_arrows.insert(key, code);
                 }
             } else {
-                // The touch lane (oxyzenQ-77ADC): the bubble's OWN
+                // The touch lane (oQs-ZADC): the bubble's OWN
                 // slot takes the touch at the bubble's CENTER
                 // (the click-center law, night-masterclass-1 —
                 // the eye aims at the circle, the touch lands
@@ -558,7 +558,7 @@ pub(super) fn inject_lane(
         }
     } else {
         // The up half: every bubble lifts its OWN touch slot
-        // (the oxyzenQ-77ADC law: every bubble's keyup lifts its own
+        // (the oQs-ZADC law: every bubble's keyup lifts its own
         // finger — the one-button "last held key" law is
         // retired, two held bubbles are two touches and the
         // first to lift never disturbs the other), arrows

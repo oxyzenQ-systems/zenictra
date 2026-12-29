@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The oxyzenQ-77ADC settings store's pins, part three (night-kafein-1,
+//! The oQs-ZADC settings store's pins, part three (night-kafein-1,
 //! the 600-line split): the parse vocabulary — the opening, motion,
 //! theme, style and engine words, the default pair, the landing
 //! lines, the legacy session shape, the rebrand aliases, the full

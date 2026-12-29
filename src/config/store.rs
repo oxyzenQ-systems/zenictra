@@ -378,7 +378,7 @@ pub(crate) fn path_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf>
         if !Path::new(xdg).is_absolute() {
             return None;
         }
-        // The oxyzenQ-77ADC OPSEC law (night-masterzen-2): the config root
+        // The oQs-ZADC OPSEC law (night-masterzen-2): the config root
         // must not live in a world-writable danger lane — /tmp and
         // its kin are where planted files and symlink farms live.
         // The redirect is refused, named.
@@ -395,7 +395,7 @@ pub(crate) fn path_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf>
     })
 }
 
-/// The oxyzenQ-77ADC danger-path table (night-masterzen-2, the OPSEC law):
+/// The oQs-ZADC danger-path table (night-masterzen-2, the OPSEC law):
 /// the config root (the one zenictra.toml) must
 /// never live in a shared scratch lane. `/tmp` and `/var/tmp` are
 /// world-writable by design (planted files, symlink farms);
@@ -411,7 +411,7 @@ pub(crate) fn config_root_is_dangerous(xdg: &str) -> bool {
         .any(|d| xdg == *d || xdg.starts_with(&format!("{d}/")))
 }
 
-/// The config ROOT directory (the oxyzenQ-77ADC OPSEC law's shared
+/// The config ROOT directory (the oQs-ZADC OPSEC law's shared
 /// resolver): the same XDG/HOME rule [`path_for`] carries, minus the
 /// file name — the settings store resolves against the
 /// SAME root the bubble config does, one law for both files.

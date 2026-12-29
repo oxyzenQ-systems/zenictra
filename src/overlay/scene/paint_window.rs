@@ -4,7 +4,7 @@
 
 use super::*;
 
-/// Paint the oxyzenQ-77ADC window (night-masterzen-3): ONE complete
+/// Paint the oQs-ZADC window (night-masterzen-3): ONE complete
 /// floating panel, centered — the dark scrim box with the menu
 /// window's own rounding (radius 14, the sheet's law), the label
 /// rows as plain text on it, and the cell rows as the pill craft

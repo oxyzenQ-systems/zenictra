@@ -4,7 +4,7 @@
 
 use super::*;
 
-/// The shape engine (night-masterzen-2, oxyzenQ-77ADC): the signed
+/// The shape engine (night-masterzen-2, oQs-ZADC): the signed
 /// distance to a shape's boundary, centered coordinates, `r` the
 /// shape's circumradius (the box's half). `d <= 0` is inside;
 /// `d <= 0 && d > -ring_w` is the ring band. The seven shapes:

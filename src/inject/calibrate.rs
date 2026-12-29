@@ -5,7 +5,7 @@
 //! move 4) — the seat's own wake jitter, measured once at boot,
 //! sets the tail.
 //!
-//! The three oxyzenQ-77ADC profiles shipped fixed tails since
+//! The three oQs-ZADC profiles shipped fixed tails since
 //! night-masterzen-2 (adaptive 200 us, low-latency 600, balance
 //! 120): the words promised adaptation, the number was a
 //! constant. This file makes the name true without moving any

@@ -44,7 +44,7 @@ competitive outcome the multitouch lane was built to carry.
 Each row below is the engineering-side corroboration, with its
 instrument named - none of it is this record's claim:
 
-- **Every bubble its own finger** - the oxyzenQ-77ADC split: one
+- **Every bubble its own finger** - the oQs-ZADC split: one
   kernel multitouch slot per bubble, protocol B, a fresh tracking
   id per keydown, no motion ever riding a press
   (`src/mtouch`, `EBPF_ONLY_VS_DAEMON.md`).

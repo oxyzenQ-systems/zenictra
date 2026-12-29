@@ -97,7 +97,7 @@ impl SceneState {
         surface.commit();
 
         // The live style is the SETTINGS' own law (night-masterzen-2,
-        // oxyzenQ-77ADC): the shape, size, opacity, and the active color ride
+        // oQs-ZADC): the shape, size, opacity, and the active color ride
         // the settings store; the gradient's END is the THEME's own
         // (night-masterzen-4: the whole-look pair wins at boot — the
         // default theme's pair IS the shipped constants, the
