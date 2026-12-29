@@ -295,3 +295,29 @@ the tracer's own perturbation 476/479 µs) — the evening's load
 still waving across the seats on the landing head's own docs-only
 bytes; no band moved, no re-sample; the ledger's evening table
 carries the row.
+
+The eighth follow-on window (`9b1ee80`, docs-only, read 18:04)
+was the night's last watched window: 6.12-rt held the write row at
+50 µs against the pin 26 (band 14..38, max 91) with the witness
+ELEVATED again (PSI some avg10 1.10%, at or over the 1% line —
+the load named a second time tonight), and 6.8's red sat on the
+witness-tax row (-3 µs against the pin 4, band -2..10, the
+first-swing class, its write green) — two documented classes,
+one wave.
+
+The night's standing state, recorded: the landing head's own
+bytes (`baf3c13`'s, unchanged through every recording above) read
+twelve of thirteen lanes green in every window of the watch —
+ten windows through the evening, the red rotating among five
+seats (6.12-rt, 6.8, 7.4, the archive's head, 6.6), never deeper
+than two at once, every red on the ledger's documented classes
+(the loaded seat's write, the witness tax's first-swing, the load
+twice named by PSI at or over the 1% line), every other witness
+source calm. The night's one product-side defect — the recording's
+own U+2212 — was caught by the [7] language gate, fixed, and
+verified by the next window's green gate lanes and by the gate's
+own logic run locally over the whole tree. The closure record
+(all thirteen lanes green on a single window) is the fleet's to
+give: the same ledger's 14:16 UTC window stands as the shape of
+the calm that closes it. No band moved, no re-sample, the whole
+night through.
