@@ -283,3 +283,15 @@ rides this very recording; the yamllint comment-spacing warnings
 the same window carried are the workflows' own pre-existing
 warnings, not failures. No band moved, no re-sample; the ledger's
 evening table carries the row.
+
+The seventh follow-on window (`0e7d0a2`, docs-only, read 17:50)
+carried the charset fix's own verification: the Gate-keepers
+wholesale and the tap build lanes back green on the ASCII
+hyphen's first push. The E2E wave rose again — 7.4 green, the
+archive's head at 50 µs against the pin 25 (band 13..37, max 102)
+and 6.8 at 55 µs against 23 (band 13..33, max 140), every witness
+source calm (steal 0.00%, wait share 0.01/0.02, PSI 0.69/0.41%,
+the tracer's own perturbation 476/479 µs) — the evening's load
+still waving across the seats on the landing head's own docs-only
+bytes; no band moved, no re-sample; the ledger's evening table
+carries the row.
