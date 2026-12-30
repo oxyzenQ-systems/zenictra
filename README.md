@@ -557,8 +557,10 @@ the oQs-control's `opening-cinematic` row in the look group (since
 night-cybermaster-5; the canvas pills it once stood below are
 retired) — a click is the save (the reload stays the owner's own
 verb). The DEFAULT is the master
-class **oQs** — the brand flash (the default), spelled `o-flash`
-from night-cybergym-14 until the night-cybercryo-1 rebrand:
+class **oQs** — the brand flash (the default; its older
+      names `o-flash` and `brand-flash` are retired spellings and
+      REFUSE with this word named — the LTS close,
+      night-cybermaster-6):
 `oxyzenQ-systems` at the canvas's exact center,
 ONLY the `Q` in the brand purple #A855F7 and every other glyph white,
 as large as the output allows (a 112 px cap; a narrow canvas scales
@@ -597,8 +599,8 @@ synchronized on one clock, picked on the oQs-control's
 — a click applies REALTIME (no reload, no turn-off; the save rides
 the sheet's dirty flag). Six doors
 (night-cybergym-14, the owner's count): **oQs** (the DEFAULT —
-the luxury one, spelled `halo-shimmer` until the night-cybercryo-1
-rebrand; night-cybergym-16: two aura rings breathe
+the luxury one; the retired `halo-shimmer` spelling refuses with
+      this word named — the LTS close, night-cybermaster-6; night-cybergym-16: two aura rings breathe
 around the pressed bubble in counter-phase — one swelling while the
 other retracts, the quiet luxury of a halo that never rests; the
 second ring was MADE REAL at night-cybergym-16 after shipping as a
@@ -903,8 +905,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       pick the button's look): seven pills, one per shape —
       hexagon, octagon, circle, orion (the four-point star),
       rounded-square, oQs (the default: the cut-corner square,
-      spelled `cut-corner-square` and `cyber-45-degre` until the
-      night-cybercryo-1 rebrand), box. `button-size: N` with
+      its retired spellings `cut-corner-square` and
+      `cyber-45-degre` refuse with this word named — the LTS close,
+      night-cybermaster-6), box. `button-size: N` with
       `size+` / `size-` (steps of 4, clamped 12..=64).
       `button-fade: N.N` with `fade+` / `fade-` (steps of 0.1,
       clamped 0.3..=1.0).
@@ -913,7 +916,8 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       #8fa9c9 into hull black #141a22), `z-cyber-blade` (cyan
       #00c8ff over near-black #0d1520), `oQs` (the brand pair #a855f7 into
       #281838 — the default, Tailwind CSS v3's purple-500 byte for
-      byte; `neon-purple` loads as it), `laser` (a REAL
+      byte; the retired `neon-purple` spelling refuses with this
+      word named), `laser` (a REAL
       laser's red, measured at night-cafe-8: the He-Ne 632.8 nm line
       at the sRGB gamut's edge, #ff0048 over #2d1118), `mariana` (ocean
       steel #0e3a5f into #030a10), `forest` (Material Design's Light
@@ -932,8 +936,10 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       median #f6f6f4 into the grid's night #22221c). The four
       night-cafe-8
       retired on the owner's word (`terminal-amber`, `atomic`,
-      `cafe`, `depth-sea`) load as the default pair — a sealed file
-      never bricks. Every pair rides the dark-end law (no end lighter
+      `cafe`, `depth-sea`) REFUSE with the row's live words named —
+      the LTS close, night-cybermaster-6: a file that still names one
+      is told the word to write, never silently booted on a pair it
+      never named. Every pair rides the dark-end law (no end lighter
       than 25% lightness); at boot the picked theme's pair wins
       over the legacy `[global]` gradient end. The window's own
       panel stays pure black whatever the theme. The silent
@@ -946,11 +952,13 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       once. The hovered cell lifts one pixel and its bevel catches
       more light (night-cafe-5) — the press sink's quiet sibling.
       The bubble-animation row: six pills, `oQs` (the default —
-      `halo-shimmer` loads as it) | aurora-lift | ripple | pulse |
+      the retired `halo-shimmer` spelling refuses with this word
+      named) | aurora-lift | ripple | pulse |
       comet | liquid-sink, a
       click applied realtime — the next pressed bubble and cell
       ride it, no reload. The opening-cinematic row: three pills,
-      `oQs` (the default — `o-flash` and `brand-flash` load as it) |
+      `oQs` (the default; the retired `o-flash` and `brand-flash`
+      spellings refuse with this word named) |
       `oqs-laser` (the oQs word led by a dim violet beam that drops
       from the canvas's top-center to its bottom first) |
       `blackhole-birth`.

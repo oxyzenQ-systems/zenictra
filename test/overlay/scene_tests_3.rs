@@ -105,13 +105,14 @@ fn the_style_cells_carry_the_owners_seven_words() {
         "the style label carries the live value"
     );
     // The file spelling rides its own law (the settings store): the
-    // display words parse too (the aliases), the file words stay
-    // the canonical five plus the two new.
+    // rounded DISPLAY word still names the rounded shape, and the
+    // cut's retired spellings REFUSE with the canonical word named
+    // (night-cybermaster-6, the LTS close).
     for (word, style) in [
         ("hexagon", crate::settings::AdcStyle::Hexagon),
+        ("rounded", crate::settings::AdcStyle::Rounded),
         ("rounded-square", crate::settings::AdcStyle::Rounded),
         ("oQs", crate::settings::AdcStyle::OQs),
-        ("cut-corner-square", crate::settings::AdcStyle::OQs),
         ("orion", crate::settings::AdcStyle::Orion),
         ("box", crate::settings::AdcStyle::Box),
     ] {

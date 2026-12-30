@@ -157,6 +157,9 @@ pub const CANVAS_SLOTS_MAX: usize = 10;
 #[path = "settings_enums.rs"]
 mod enums;
 
+#[path = "settings_theme.rs"]
+mod theme;
+
 #[path = "settings_codec.rs"]
 mod codec;
 
@@ -171,9 +174,7 @@ mod hash;
 
 #[cfg_attr(not(test), allow(unused_imports))]
 pub(crate) use codec::ordinal;
-pub use enums::{
-    AdcEngine, AdcMotion, AdcOpening, AdcStyle, AdcTheme, canvas_to_string, parse_canvas,
-};
+pub use enums::{AdcEngine, AdcMotion, AdcOpening, AdcStyle, canvas_to_string, parse_canvas};
 #[cfg_attr(not(test), allow(unused_imports))]
 pub(crate) use hash::{sha256, sha512};
 #[allow(unused_imports)]
@@ -181,6 +182,7 @@ pub use seal::{
     SaveOutcome, arm_readonly, disarm_readonly, plant_fresh, save_unified, save_unified_at,
     unified_toml,
 };
+pub use theme::AdcTheme;
 
 /// One named edit session: a saved bubble layout under a name the
 /// owner gives it ("my pubg setup 1"), plus the ADVANCED look

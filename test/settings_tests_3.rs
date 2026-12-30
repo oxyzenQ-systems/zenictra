@@ -29,18 +29,18 @@ fn the_opening_parses_both_doors_and_refuses_the_unknown() {
         assert_eq!(AdcOpening::parse(text).expect("the two parse"), want);
         assert_eq!(want.as_str(), text, "the spelling round-trips");
     }
-    // night-cybercryo-1, the rebrand's own migration law: the two
-    // retired spellings (`o-flash`, the name before the rebrand, and
-    // `brand-flash`, its name before night-cybergym-14) must never
-    // brick a sealed config — night-cybergym-16 learned that the hard
-    // way (the owner's live session refused line 59 and needed
-    // `rm ~/.config/zenictra/*` to start again). Both load as the oQs
-    // opening; the next save writes the current spelling clean.
+    // night-cybermaster-6, the owner's LTS close: the two retired
+    // spellings (`o-flash`, the name before the rebrand, and
+    // `brand-flash`, its name before night-cybergym-14) REFUSE with
+    // the canonical word named - the load-any-old-word lane is gone.
+    // (night-cybergym-16's lesson - a hand-edited file refusing a
+    // line with no fix named - is answered by the refusal's own
+    // words now: the exact word to write.)
     for retired in ["o-flash", "brand-flash"] {
-        assert_eq!(
-            AdcOpening::parse(retired).expect("the retired spelling tolerates"),
-            AdcOpening::OQs,
-            "{retired} is the oQs opening's retired spelling"
+        let refusal = AdcOpening::parse(retired).expect_err("the retired spelling refuses");
+        assert!(
+            refusal.contains("named `oQs`"),
+            "the refusal names the canonical word: {refusal}"
         );
     }
     let refusal = AdcOpening::parse("big-bang").expect_err("the unknown refuses");
@@ -59,8 +59,9 @@ fn the_motion_parses_all_six_and_refuses_the_unknown() {
     // set of six — the oQs breath the default (the `halo-shimmer`
     // name until night-cybercryo-1). The file spellings parse back; an
     // unknown word refuses with the fix naming all six. The retired
-    // `halo-shimmer` spelling loads as the same motion (the rebrand's
-    // migration law: a sealed file never bricks).
+    // `halo-shimmer` spelling REFUSES with the canonical word named
+    // (night-cybermaster-6, the LTS close: the load-any-old-word
+    // lane is gone).
     use crate::settings::AdcMotion;
     for (text, want) in [
         ("oQs", AdcMotion::OQs),
@@ -73,10 +74,10 @@ fn the_motion_parses_all_six_and_refuses_the_unknown() {
         assert_eq!(AdcMotion::parse(text).expect("the six parse"), want);
         assert_eq!(want.as_str(), text, "the spelling round-trips");
     }
-    assert_eq!(
-        AdcMotion::parse("halo-shimmer").expect("the retired spelling tolerates"),
-        AdcMotion::OQs,
-        "halo-shimmer is the oQs motion's retired spelling"
+    let halo = AdcMotion::parse("halo-shimmer").expect_err("the retired spelling refuses");
+    assert!(
+        halo.contains("named `oQs`"),
+        "the refusal names the canonical word: {halo}"
     );
     let refusal = AdcMotion::parse("bounce").expect_err("the unknown refuses");
     for word in [
@@ -221,20 +222,26 @@ fn the_rebrand_unifies_the_four_names_under_oqs() {
     // night-cybercryo-1, the owner's rebrand: the style button
     // (cut-corner-square, cyber-45-degre), the opening (o-flash),
     // the motion (halo-shimmer) and the theme (neon-purple) all
-    // answer to one word — the estate's own name. Every retired
-    // spelling still loads as the same value (the migration law: a
-    // sealed file never bricks), the writer spells the current word,
-    // and the refusal lines name it first.
+    // answer to one word — the estate's own name. Since
+    // night-cybermaster-6 (the owner's LTS close) every retired
+    // spelling REFUSES with the canonical word named — the
+    // load-any-old-word lane is gone, the file the owner edits by
+    // hand says what the window would show — and the writer spells
+    // the current word.
     use crate::settings::{AdcMotion, AdcOpening, AdcStyle, AdcTheme};
     for retired in ["cut", "cut-corner-square", "cyber-45-degre"] {
-        assert_eq!(
-            AdcStyle::parse(retired).expect("the retired style spelling tolerates"),
-            AdcStyle::OQs,
-            "{retired} is the oQs style's retired spelling"
+        let refusal = AdcStyle::parse(retired).expect_err("the retired style spelling refuses");
+        assert!(
+            refusal.contains("named `oQs`"),
+            "the refusal names the canonical word: {refusal}"
         );
     }
+    let neon = AdcTheme::parse("neon-purple").expect_err("the retired theme spelling refuses");
+    assert!(
+        neon.contains("named `oQs`"),
+        "the refusal names the canonical word: {neon}"
+    );
     assert_eq!(AdcStyle::parse("oQs"), Ok(AdcStyle::OQs));
-    assert_eq!(AdcTheme::parse("neon-purple"), Ok(AdcTheme::OQs));
     assert_eq!(AdcTheme::parse("oQs"), Ok(AdcTheme::OQs));
     for (text, want) in [
         (AdcStyle::OQs.as_str(), "oQs"),
