@@ -213,3 +213,8 @@ What the lane cannot prove, it says: the checksums-only shape (no
 repository — the release is still shippable, and the checksum verdict
 stands on its own. No claim in the release body outruns the files
 that ship beside it.
+
+Since night-cybermaster-3 the release page carries no authored
+claim at all: it is GitHub's own default — the tag as the title and
+GitHub's generated notes as the body. This document is where the
+verify recipe lives, and the CHANGELOG carries the dated notes.

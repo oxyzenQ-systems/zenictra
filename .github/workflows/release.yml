@@ -581,24 +581,21 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Create Release (draft)
+        # The release page is GitHub's own default (night-cybermaster-3,
+        # the owner's word): no custom title - the tag names the
+        # release, the action's own default when `name` is omitted -
+        # and no authored body. `generate_release_notes` hands the
+        # notes to GitHub itself (the "What's Changed" block and the
+        # Full Changelog compare link), so the page reads the way
+        # GitHub renders a release and nothing else. The former
+        # authored body - the title repeated, the tagline, the verify
+        # paragraph - read as noise to the owner; the verify recipe
+        # lives where it is kept whole, docs/VERIFY_RELEASE.md, and
+        # the dated notes in the CHANGELOG.
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3, estate SHA pin
         with:
           tag_name: ${{ needs.validate.outputs.tag }}
-          name: zenictra ${{ needs.validate.outputs.tag }}
-          body: |
-            zenictra ${{ needs.validate.outputs.tag }} — Kernel-level
-            Wayland-only macro engine. Pure eBPF input tap, synthetic
-            input injection. Zero daemon. Boring and serious.
-
-            Verify at least one checksum before trusting the binary, and
-            the GPG signature when it is present: docs/VERIFY_RELEASE.md
-            carries the exact commands and the pinned fingerprints. The
-            reproducible rebuild recipe is scripts/release/repro-build.sh
-            — the published bytes are the bytes an independent host
-            rebuilds from source.
-
-            dated notes: the CHANGELOG carries the entry for this
-            release line.
+          generate_release_notes: true
           draft: true
           prerelease: ${{ needs.validate.outputs.prerelease == 'true' }}
           fail_on_unmatched_files: true
