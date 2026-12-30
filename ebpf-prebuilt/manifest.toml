@@ -19,11 +19,11 @@
 # These are the bytes a registry-install build embeds.
 
 schema = 2
-generated = "2026-12-29T18:27:26Z"
+generated = "2026-12-30T04:41:40Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "78ddd46128b728fa03ed3a0ef5c8af31ee4173f2cfd03ae39f6eafa45ecc690e"
-built_by = "unknown identity (no git config)"
+ebpf_tree_blake3 = "e2752624b8bd63da60a1d5b6ffc827229dd8525d1b81461d7b05210468ee3842"
+built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
 name = "zenictra-tap"
@@ -36,4 +36,4 @@ size = 2488
 # consumer; a chain change rewrites this list in the same commit
 # that changes the ebpf/ tree.
 attach_targets = ["fentry:input_event"]
-version = "1.1.0-alpha.1"
+version = "80.0.0-alpha.1"

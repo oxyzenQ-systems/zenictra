@@ -14,6 +14,7 @@ the running cycle under `## [Unreleased]` at the bottom.
 
 ## [Released]
 
+v80.0.0-alpha.1
 v1.1.0-alpha.1
 v1.0.1
 v1.0.0
@@ -25,2836 +26,7 @@ v1.0.0-alpha.1
 v0.2.0
 v0.1.0
 
-## [v1.1.0-alpha.1] — 2026-12-21
-
-### night-cafe, round three (2026-12-27) — the second master: the owner's new artwork takes every seat, the first master archives, the evidence system re-pins the new bytes
-
-The owner's ask: swap the project logo to the newly uploaded
-artwork, round its corners per the documented toolkit recipe
-(`assets/tools.md`: the 1254x1254 canvas, the 68px corner radius),
-refresh the checksum lanes, and leave the detached `.asc`
-signature to the owner's own console (git pull, then sign). What
-landed, one seat at a time:
-
-- **The rounding.** The new raw pick (1,447,142 bytes, 1254x1254,
-  corners opaque) took the toolkit's round-corner mask - rendered
-  through the recipe's Pillow expression (this seat carries no
-  ImageMagick binary, the same honesty note the conversion record
-  carries), verified at the exact arc geometry and pixel-compared
-  against the first master's mask: zero differing alpha pixels
-  over the whole 1,572,516-pixel canvas. The rounded master is
-  1,209,099 bytes.
-- **Every seat.** The active asset
-  (`assets/zenictra-original-logo-2026.png`), the evidence mirror
-  (`IP-EVIDENCE/02-selected-master/`, byte-identical by `cmp` and
-  by the gate), and the raw pick seat
-  (`IP-EVIDENCE/00-original-master/zenictra-logo-master.png`, the
-  new un-rounded bytes) all carry the new artwork; the superseded
-  first master is archived at
-  `IP-EVIDENCE/01-design-iterations/zenictra-original-logo-2026-superseded-2026-12-27.png`
-  - the archive seat's first occupant, per the governance
-  standard's section 4.
-- **The registries.** The three signature sidecars
-  (`assets/signature.b3sum`, `sha512sum`, `shake256`) and the
-  three evidence manifests (`IP-EVIDENCE/manifests/`) are
-  regenerated over the new bytes by the one recipe each lane
-  names; all six lanes verify clean (`b3sum -c`, `sha512sum -c`,
-  the SHAKE256 check, and the evidence gate end to end).
-- **The `.asc`.** The stale first-master signature is REMOVED in
-  this commit: a signature over the superseded bytes is not
-  evidence for the new master. The owner cuts the fresh signature
-  at their console after pulling (`gpg --local-user
-  825D1B98FC8233A21FDF33266CB3A1E31A796990 --armor --detach-sign
-  --output assets/zenictra-original-logo-2026.png.asc
-  assets/zenictra-original-logo-2026.png`) and commits it under
-  their signing lane; `signature-assets.md` carries the whole
-  state, including the interim (three sidecar lanes are the
-  complete integrity record until the fresh `.asc` lands).
-- **The signature landed (`aa438d6`, 2026-12-28).** The owner
-  cut the fresh `.asc` at their console (03:11 WIB, EDDSA over
-  the new master bytes) and pushed it under their signing lane.
-  Verified end to end from the repo-pinned key alone
-  (`gpg --import assets/gpg/maintainer-9877FF11433117A3.asc`
-  then `gpg --verify`): Good signature from the SIGN-LOCAL
-  subkey `825D1B98FC8233A21FDF33266CB3A1E31A796990`, primary
-  fingerprint
-  `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` - the
-  fourth evidence lane is whole again, the record above now reads
-  as history: the interim closed the same day it opened.
-- **The prose.** `signature-assets.md` (the row and the detached
-  section), `MASTER-ASSET-GOVERNANCE.md` (the archive seat's
-  first occupant), and the evidence records (timeline,
-  human-record, decisions, conversion recipe, the directory
-  README) all tell the change once, where each fact lives.
-
-Docs and assets only; no code, no pins, no version move.
-
-### night-cybergym-3 (2026-12-23) — the precision pass: the 50-key domain, the one config file, the window engrave
-
-The owner's verdict — "task ini belum benar benar done end to end,
-serious dan precision" — answered end to end, honestly:
-
-- **The 50-key domain, real arrows.** A bubble key is any of the 50
-  natively-supported keys: a..z, 0..9, the ten no-shift symbols
-  -=[]\;',./, and the four arrows — engraved as a design contract
-  (shift, esc, F1-F10, prt sc, poweroff, delete, tab, capslock,
-  ctrl, fn, super, alt, space, enter, backspace never ride the tap).
-  The default movement pad is arrow-keyed (the arrows fire their own
-  real arrow events; the a..z alphabet stays free), the edit lane
-  turns a selected bubble into an arrow's own button on an arrow
-  press, and the kernel filter admits exactly the domain (pinned
-  against the userspace table by tests and Kani).
-- **The echo law.** uinput's write path re-enters input_event() —
-  the tap's own probe — so admitting the arrows needed a
-  discriminator or the player would have chased its own injected
-  arrows forever. The control map grew an ECHO_SUPPRESS slot the
-  player arms before each arrow write and clears after; `on` probes
-  it at startup and names the re-attach fix for a stale pin.
-- **The ONE config file.** zen.toml is retired: the ZXQ-77 settings
-  live in zenictra.toml's [zxq]/[[colors]]/[[canvases]]/[[sessions]]
-  sections under one SHA-512 seal covering the WHOLE file (a
-  tampered bubble byte now refuses too). Old installs migrate
-  automatically (the old store's own seal verified first), and the
-  old file renames itself out of the .toml lane; a leftover foreign
-  toml beside the one file warns on every load, exactly as the owner
-  drew the law.
-- **The window engrave.** The floating window carries a dashes grip
-  (press-drag-release to move and park it, persisted like any
-  drop), a permanent grey rounded border that no theme or custom
-  color can touch (by design), the owner's exact three-line banner,
-  and the premium press sink: cells and bubbles dip two rows under a
-  press and restore on release. The width never moves with a style
-  switch; the height never sinks below the floor.
-- **The retired-mode warning is wired** (the counter existed but no
-  lane printed it — the honest fix), the shipped example carries the
-  arrow-keyed pad, the prebuilt tap object is regenerated, and the
-  fuzz and Kani harnesses follow the new table.
-
-### night-frontier-Z8 (2026-12-21) — the setup ledger: `zenictra setup`, the recipe printed, never applied
-
-The owner's opsec call, landed as a verb (no product line moved
-besides the CLI surface, no version bump):
-
-- `zenictra setup` — the full read-only ledger: the kernel
-  quartet probed (release + the 6.6 floor, lockdown, bpffs, BTF),
-  the uinput capability probe (the OPEN, not the ACL text), each
-  canonical file's path, blake3, and content verbatim (the udev
-  rule and the three systemd units ride the binary via
-  include_str! — the repo's bytes ARE the ledger's bytes, and
-  the four files join Cargo.toml's package include list), the
-  copy-paste command block, the verification hints, and the
-  five-line never-does contract (no /etc writes, no sudo
-  subprocesses, no unit enablement, no uinput ACL edits, no
-  udev reloads — pinned by tests).
-- `zenictra setup --check` — honest verdicts per row (OK /
-  MISSING / STALE / DENIED / INCONCLUSIVE), exit 0 only when
-  every row is OK; a file that exists but is not the canonical
-  bytes is STALE, the drift named, never assumed fine; the
-  uinput row tries the OPEN (the exact capability `on` needs)
-  and names its refusal (DENIED when the uaccess grant has not
-  landed or no local seat holds it).
-- `zenictra setup --emit <section>` — one canonical file
-  verbatim (udev, attach, handover-path, handover-service), or
-  the unit set separator-prefixed (systemd, all) — print-only,
-  the packager's redirection lane
-  (`zenictra setup --emit udev | sudo tee /etc/udev/rules.d/60-zenictra-uinput.rules`).
-- `zenictra setup --json` — the machine-readable verdict surface
-  (the four blake3 fingerprints, every probe row by name,
-  verdict, and note).
-- The pure-law suite `test/setup_tests.rs`: the content
-  judgement (MISSING / OK / STALE), the fingerprint's shape and
-  pairwise distinctness, the JSON escaping, the --emit
-  vocabulary's refusals, the never-does contract, and the four
-  canonical target paths.
-- Docs synced in the same landing: README's CLI section, the
-  INNOVATIONS row, the CREDIBILITY claim 28, docs/README's
-  dated record, and this entry. The audit record:
-  docs/audit-night-frontier-Z8.md.
-
-The same push carries the Z6 one-line finding the ninth round's
-own stamps named: the hold rounds' lift extraction was missing
-(the wait was there, the frames were landing, `t_lift` stayed 0
-— the assignment is the fix).
-
-### night-frontier-Z7 (2026-12-21) — the drain knee: the sustained half of the zero-drop law gets its number
-
-The reliability lane's one empty promise closed; landed as
-battery rows, a dry-run, and a living ledger; no product line
-moved:
-
-- The knee rows (scripts/supermassive/sm_storm.py, riding the
-  storm's existing player window): the consumer's own drain
-  floor, measured live from the letter stream the zero-drop row
-  already waits for — the storm's pacing keeps the ring
-  saturated, so the letters arrive at the player's own
-  per-record cost, and the whole-window rate IS the sustained
-  drain (the mechanism read from the player's own loop: every
-  tap-mode keydown runs a whole touch lifecycle inline, the
-  40 ms hold included). The uname-keyed pin table (the Z5/Z6
-  keying) ships calibration-open by law; the forcing red covers
-  an unpinned line; a drift below the band is red the push it
-  moves.
-- The paced ladder: three sustained rounds at 40/80/160 keys/s,
-  rates that bracket the known seat drains, the dropped ledger
-  bracketed flat through all of them (the ladder's demand sits
-  under the ring's capacity by construction — a growth in the
-  ledger is the drain collapsing mid-ladder, named red), every
-  letter observed inside a window sized to the slowest honest
-  seat. The ladder's actual paced rates are measured and
-  published per round.
-- The honest bounds, stated: the floor is a floor, not a
-  ceiling (a seat that keeps pace reads the injector's own
-  pacing, named as a bound); the post-injection tail is
-  published where a backlog phase exists and refused where the
-  drain kept pace; the old "sustained half" NOTE — the sentence
-  with no number — is retired by the rows that give it one.
-- The local dry-run (scripts/dev/dryrun-storm.py): the drain
-  floor's whole-window arithmetic over synthetic letter streams
-  (the slow leg's saturated drain, the fast leg's pacing-bound
-  floor, the degenerate spans refused), the tail's honest
-  refusal, the knee judge's every verdict shape, and the
-  ladder's own ring arithmetic — all green before the push,
-  every negative control red as designed.
-- Docs synced in the same landing: INNOVATIONS.md (the Z7 row),
-  RULES.md (the honesty law), CREDIBILITY.md (claim 27),
-  DRAIN_KNEE_LEDGER.md (the living ledger), the engine's own
-  docstring, the supermassive workflow's lane description,
-  docs/README.md's dated records, and this entry.
-
-See docs/audit-night-frontier-Z7.md for the full record.
-
-### night-frontier-Z6 (2026-12-21) — the latency physics pass: the propagation chain kernel-stamped at both ends, decomposed hop by hop, pinned per kernel line
-
-The owner approved the depth consultation's chosen row; landed
-as a battery, a dry-run, and a living ledger; no product line
-moved:
-
-- The latency battery (scripts/supermassive/sm_latency.py): two
-  windows over one paced ladder (the engine's own MASS row plus
-  one hold bubble, planted for the battery's own player and
-  restored on every exit path). The untraced window carries the
-  PINNED propagation rows — the press chain from the input
-  core's own stamp on the injected keydown (the moment
-  input_event() ran, the very call the fentry tap hooks) to its
-  own stamp on the touchscreen's down frame, one clock both
-  ends, and the hold bubble's keyup-to-lift release half. The
-  straced twin window (the economy lane's trace set plus -tt
-  and -T) carries the decomposition: the wake slice, the
-  decision slice (a same-log difference), the write cost (the
-  kernel's own measured duration), and the deliver slice — each
-  an independently measured difference of independently measured
-  moments, each pinned per kernel line, each red the push it
-  drifts. The pin table ships calibration-open by law (the RRC
-  discipline): the first green run's logged readings — the day's
-  readings line, one greppable line per leg — are the pins,
-  baked with their provenance; from that push an unpinned line
-  is red as its own forcing row.
-- The two witnesses that license the arithmetic: the domain
-  witness (every keyboard stamp inside the battery's own
-  monotonic bracket — the input core's stamps proven monotonic
-  by inclusion, red the day a kernel line changes its stamping
-  clock) and the closure row (the two independently sampled
-  bridge offsets' agreement inside a labeled 250 us engineering
-  band; a mid-window clock step is the environment's own
-  finding, named red).
-- The refusal the battery is proudest of, stated: the naive sum
-  identity (wake + decision + write + deliver reconstructed
-  against the endpoints) is algebraically tautological — the
-  middle segments telescope, any pairing closes to zero by
-  construction — an instrument that cannot fail is theater, and
-  it is refused the way the loom lane was refused. The tracer's
-  own cost is the published A/B observation, never a pin; the
-  compositor's wake pattern stays the Z2 note it always was;
-  the 100 ms fast phase's coalescing shape is observed only.
-- The local dry-run (scripts/dev/dryrun-latency.py): 33
-  controls, the Z3/Z4 discipline — the strace line splitter over
-  every spelling (the plain line, the interleaved
-  unfinished/resumed pair, the tracer's markers, the midnight
-  wrap), the trace parser over a synthetic log (the touch fd's
-  discovery, the frame writes, every named refusal), the frame
-  discriminators over a synthetic wire, the domain witness's
-  inclusion law, the band judge's every verdict shape, and the
-  segment arithmetic against hand-computed expectations — all
-  green before the push, every negative control red as
-  designed.
-- Docs synced in the same landing: INNOVATIONS.md (the Z6 row),
-  RULES.md (the honesty law), CREDIBILITY.md (claim 26),
-  LATENCY_PHYSICS_LEDGER.md (the living ledger), the engine's
-  own docstring and stage comment, the supermassive workflow's
-  lane description, docs/README.md's dated records, and this
-  entry.
-
-See docs/audit-night-frontier-Z6.md for the full record.
-
-### night-frontier-Z5 (2026-12-21) — the verifier-drift pass: the admission-cost signal made fail-able, the kernel-side history quoted for real
-
-The sharp skill's first row, landed as instruments and a living
-doc; no product line moved:
-
-- The drift battery (scripts/supermassive/sm_drift.py): the Z2
-  signal's one fail line (the 1000 ceiling) was too wide to name
-  the drift it published. The Z5 table pins the admission cost
-  per kernel LINE (7.0 at 65, 6.6 at 70, 6.8 at 70 — the Z2
-  day-one readings, provenance in the table), a tight +-4 band
-  around each pin, drift between pushes red the push it moves,
-  and an UNPINNED kernel line red as its own forcing row — a new
-  LTS cannot land silently; the pin always comes from a measured
-  green run, never a widened band. The reading rides the Z2
-  instrument's own lane; no second program is ever loaded.
-- The kernel-side ledger (docs/VERIFIER_DRIFT_LEDGER.md, built
-  by scripts/dev/build_drift_ledger.py): the upstream history of
-  verifier.c and evdev.c between line tags, quoted exactly as
-  the GitHub API returned. Day-one findings, all real: the
-  verifier absorbed 119 commits across v6.6...v6.8 (the whole
-  state-pruning and scalar-spill family) and 476 across
-  v6.8...v7.0, while evdev.c absorbed zero and eight — the input
-  path did not move between these lines; the drift's home is
-  the verifier. The instrument story is honest in the doc: the
-  compare API refused the whole-cycle range with its documented
-  404, so the commits-with-path listing became the instrument.
-- Docs synced: INNOVATIONS.md (the Z5 row under Landed), RULES.md
-  (the drift-table honesty law), CREDIBILITY.md (claim 25),
-  GLOSSARY.md (the drift table, the kernel-side ledger), and this
-  entry.
-
-See docs/audit-night-frontier-Z5.md for the full record.
-
-### night-frontier-Z4 (2026-12-21) — the crash-physics pass: the torn-save impossibility storm-proven, the whole-binary syscall allowlist pinned
-
-The owner approved the vault's two depth rows. Both landed as
-instruments that can fail, riding the existing supermassive
-lanes; none grows the CLI surface, the kernel state, or the
-version:
-
-- The torn-save impossibility is empirical now: a new battery
-  (scripts/supermassive/sm_crash.py) storms the product's own
-  drag-save lane — a valid OLD config planted and loaded by the
-  player's own parser, the edit mode entered through the
-  product's own verb, the 'w' bubble dragged to a new home
-  through the seat's virtual pointer (press, walk, release; the
-  release drops the carry and the loop-top persist_drops runs
-  Config::save with the NEW bytes), and a SIGKILL landing at a
-  randomized offset inside that window, cycle after cycle. The
-  judge accepts only the two exact byte streams: a splice, a
-  truncation, a garbage tail, or a missing file is a red row
-  with the cycle and the bytes named. Every judge failure shape
-  is dry-run locally, and the stranded-temp census rides its own
-  row (a crashed save MAY strand its temp — the law promises the
-  config, not the corpse — but the census is published, so a
-  leak the product ever grows is named in the numbers). What it
-  does NOT prove, stated: the fsync's power-loss domain (a host
-  power cut behind the page cache is the hardware's contract;
-  the law pinned is the crash window, which is what a SIGKILL
-  is).
-- The whole-binary syscall allowlist: each lifecycle verb
-  (attach, on, off, detach) runs under an UNFILTERED stock
-  strace and its syscall names are pinned as a closed set
-  (scripts/supermassive/sm_allowlist.py). The pin is honestly
-  split, the sm_economy discipline: the pinned core (the
-  product's own contract — bpf, the pin plane's files, the
-  config's atomic save, the signal bell, the exit lane) is red
-  on drift; the environment-open categories (the
-  allocator/loader terrain, the futex park lane, the socket
-  family) ride observed NOTE rows; a name outside both is red
-  the push it lands — the LTS drift signal at the whole-binary
-  level, a signal no competitor publishes. The 'on' row pins
-  the lift-off window (spawn to gate-on), honestly named: the
-  parked loop's cadence is the compositor's wake pattern. The
-  parser (pid-prefixed lines, resumed continuations, signal
-  markers, ENOSYS entries) and the classifier (red/note/spent)
-  are dry-run locally. The pinned core was derived from the
-  product's source contract; a first-push red naming a
-  missing-but-legitimate core name is the open loop doing its
-  job — the fix pins the name only if the source contract
-  justifies it, never by closing the row.
-- Verified locally before the push (the standing posture — the
-  sandbox kernel is below the 6.6 floor, so the full battery
-  stays CI-carried): the Python compile of both modules and the
-  edited engine; the engine import chain with both batteries
-  wired; the reachability audit; codespell over the files and
-  the whole tree; and the local controls — the crash judge's
-  six shapes (old, new, splice, truncate, garbage tail,
-  missing) and the allowlist's parser/classifier shapes
-  (pid-prefixed, resumed, signals, ENOSYS, red/note/spent).
-- Docs synced: INNOVATIONS.md (the Z4 row under Landed), RULES.md
-  (two honesty-law rows), CREDIBILITY.md (claims 23-24 with
-  instruments), README.md (the atomic-save law's battery pin,
-  the scripts inventory, the lane inventory), GLOSSARY.md (the
-  torn-save impossibility, the syscall allowlist), and the
-  audit record (audit-night-frontier-Z4.md).
-
-See docs/audit-night-frontier-Z4.md for the full record.
-
-### night-frontier-Z3 (2026-12-20) — the environment-survival pass: "hotplug-safe and suspend-safe" instrumented
-
-The owner approved the out-hunt's single finding: the README's
-licensing claim "hotplug-safe and suspend-safe" was the tree's one
-claim without an instrument — architecture's word, sitting in the
-section a license buyer reads first. Both words now carry
-instruments that can fail; none grows the CLI surface, the kernel
-state, or the version:
-
-- The input churn rows (every seat): a new battery module
-  (scripts/supermassive/sm_survival.py, hotplug_battery) drives a
-  second keyboard through ten plug/unplug rounds around the live
-  tap and destroys one keyboard mid-press (the yanked-dongle
-  shape — a keydown whose release never exists). The rows pin,
-  empirically: the surviving keyboard's letter arrives after
-  every round, the churn's own letter is counted in the reader
-  (the churn letter 'a' is deliberately NOT the awaited letter
-  'q' — the ring is FIFO and the total count tells the whole
-  story in both directions), the destroyed keyboard's press
-  arrived exactly once with its missing release changing nothing,
-  and the dropped ledger — read through bpf(BPF_MAP_LOOKUP_ELEM)
-  on the pin's own fd, the sm_tap discipline — brackets the whole
-  churn at zero. The fentry-ahead-of-every-device posture stops
-  being an argument and becomes a measured fact.
-- The suspend row (the KVM legs, the ZENMASS_SUSPEND gate): the
-  guest performs one REAL ACPI S3 suspend-to-memory with an RTC
-  alarm wake on the q35 machine the e2e lane boots. The guest's
-  init (scripts/ci/zenictra-init.sh, arm_suspend_row) arms the
-  flag only after the kernel's own power surface proves out —
-  the mem state listed in /sys/power/state AND the RTC wake alarm
-  present — so an armed leg whose surface then vanishes mid-run
-  is a red contradiction, never a quiet skip. The battery plants
-  its own hold row (one hold bubble, one tap bubble — the
-  pr_click battery-owned-config discipline), plants the hold's
-  touch on the touchscreen wire BEFORE the freeze, and after the
-  thaw four claims pin: the pin plane's object ids are the SAME
-  objects (map_id/prog_id read from the pins' own fdinfo through
-  bpf(BPF_OBJ_GET) — a re-created object would carry a new id),
-  the post-thaw letter arrives (the ring buffer's wakeup and the
-  player's loop both survived), the held touch lifts on the wire
-  (the post-thaw keyup's BTN_TOUCH 0 edge, read raw from the
-  touchscreen's evdev node — no stuck finger survives the
-  resume), and the dropped ledger never grew. The freeze itself
-  is classified, not assumed: the monotonic clock's jump across
-  the blocked state write is the sleep's own proof, and a no-op
-  write (instant return, clock standing) is a refused cycle —
-  red, never a pass. The runner lane never suspends a hypervisor
-  it does not own: the row rides a named NOTE there (printed,
-  never counted — a SKIP would be wrong twice over: the full lane
-  is strict, and the runner's posture is a standing fact, not a
-  missing instrument).
-- Verified locally before the push (the sandbox kernel is below
-  the 6.6 floor, so the full battery stays CI-carried — the
-  standing posture): the Python compile of the new module and the
-  edited engine and init; the full engine import chain with both
-  batteries wired; the reachability audit over every touched
-  python file; the bash syntax of the edited init; and the local
-  dry-run (scripts/dev/dryrun-survival.py) whose controls all
-  behave — the S3 classifier over a fake sysfs tree names
-  absent, refused-with-reason, catches the no-op mem write, and
-  names a real freeze thawed; the dropped row passes on a clean
-  ledger and fails red when the ledger grows or the read is
-  lost; the id-drift comparison names a re-created program.
-- The first live run (1f9ba13) caught three instrument bugs the
-  dry-run could not see — the open loop doing exactly its job,
-  with the storm row passing 500/819 on the same seat proving the
-  delivery was never in doubt: (1) the churn count was blind
-  (await_letter is consumptive — it had eaten the churn letters
-  before the count looked; now both letters are awaited directly,
-  per round); (2) the replant import was impossible (the engine's
-  filename carries a dash — a script, not a package name; the
-  importlib file loader now reads MASS_CONFIG from the engine
-  file); (3) the freeze's clock was the wrong clock (the 6.6
-  leg's kernel froze for real — its own log carried the S3 wake
-  five dmesg seconds apart — while CLOCK_MONOTONIC read 0.12 s,
-  because monotonic stops under suspend by design; the jump is
-  now read on CLOCK_BOOTTIME, the clock that includes suspend
-  time, and the dry-run gained the exact split shape as a
-  standing control). The fixes changed the instrument, never a
-  product line; the second push carries them.
-- Docs synced: INNOVATIONS.md (the Z3 row under Landed), RULES.md
-  (one honesty-law row), CREDIBILITY.md (claims 21-22 with
-  instruments), README.md (the licensing claim's instrument pin,
-  the scripts inventory, the lane inventory), and the audit
-  record (audit-night-frontier-Z3.md).
-
-See docs/audit-night-frontier-Z3.md for the full record.
-
-### night-frontier-Z2 (2026-12-21) — the countable-precision pass: the syscall economy of one touch pinned exact, the verifier's admission cost pinned per kernel leg
-
-The owner approved the vault's two remaining deferred moves (D and
-E; the vault is empty now). Both landed as instruments that can
-fail, riding the existing supermassive lanes; none grows the CLI
-surface, the kernel state, or the version:
-
-- The syscall economy of one touch lifecycle is exact, not an
-  adjective: a new battery (scripts/supermassive/sm_economy.py)
-  spawns its own player under the stock strace, types the five
-  planted tap-mode keys through the real kernel filter, and pins
-  the count from the trace itself — K = 3 syscalls per COMPLETE
-  touch (press to ABS_MT frames to lift): exactly two write(2)
-  calls on the touchscreen (one whole 144-byte down frame, one
-  whole 96-byte lift frame — every event in one write) and exactly
-  one clock_nanosleep (the 40 ms hold), with zero ioctls, zero
-  reads, and no third write on the device fd inside the
-  trace-anchored window (from UI_DEV_CREATE to the last lift
-  write — setup and teardown never pollute it). Five keys must
-  produce exactly 10 writes and 5 sleeps, every run, every kernel:
-  the count is not an average and not a band. The loop's own
-  bookkeeping (poll wakes, bpf book lookups) rides an observed NOTE
-  row, honestly not pinned — the compositor's wake pattern is not
-  this estate's contract, and the ring's own consume stays mmap
-  (zero syscalls per record is the point). strace joins the runner
-  lane's apt set and the KVM guest's rootfs build.
-- The verifier's admission cost is pinned per kernel leg per push:
-  the tap battery's new verifier row reads verified_insns — the
-  verifier's own processed-instruction count — from the pinned
-  program's own fdinfo (v5.16's own field, commit aba64c7da983; the
-  kernel-side spelling was read from the v6.6 source before the
-  parser was written). A pinned program cannot be open(2)ed (the
-  pin's fops answer -EIO — kernel/bpf/inode.c) and no stock tool
-  prints the field yet (the bpftool-side patch was still under
-  review upstream), so the battery holds the pin's fd itself
-  through the kernel's own bpf(BPF_OBJ_GET) syscall ABI — one
-  documented syscall, closed the moment the fdinfo is read (the
-  leave-no-residue law). The row pins: the tracing-family type, the
-  id cross-checked against the bpftool budget row's own program,
-  the count nonzero and at least the whole final image (the
-  verifier never admits an image it never walked), and inside a
-  labeled engineering band of 1000
-  processed instructions (16x the straight line's 62-insn xlated
-  image — a band, stated as one, never a law). The published
-  number — the kernel release beside the count, on the runner lane
-  and every full-battery KVM leg — is the LTS-drift signal: a bump
-  that silently changes the admission cost is named before a user
-  meets it. The first push caught the row's own design flaw in the
-  open: the runner measured zero program fds in the live player —
-  the player holds only the pinned MAP fds; the program fd lived
-  and died inside the attach process — so the row reads the PIN's
-  own fd instead (BPF_OBJ_GET), and the local dry-run now proves the
-  syscall mechanics live (the kernel answers the unprivileged call
-  with a named refusal) and the leave-no-residue closure.
-- Verified locally before the push (the sandbox kernel is below
-  the 6.6 floor, so the full battery stays CI-carried — the
-  standing posture): the Python compile of the three edited
-  battery modules and the engine import with the economy battery
-  wired; the live dry-run of the economy parser against synthetic
-  strace fixtures in BOTH spellings (symbolic BTN_TOUCH and raw
-  0x14a) pinning exactly, with all three negative controls
-  FAILING as designed (the per-event write lane, the split-frame
-  drift, the stray mid-lifecycle ioctl); the live dry-run of the
-  verifier rows against a synthetic fdinfo in the kernel's own
-  output shape (the healthy case pins, six breach shapes — wrong
-  type, short walk, zero fill, past the band, id mismatch, a pin
-  not holding a program — each fail with the breach named, the fd
-  closure asserted); the syscall mechanics proven live (the kernel
-  answers the unprivileged BPF_OBJ_GET with a named refusal); the
-  YAML parse of both edited workflows; and the wholesale
-  gate-keepers green end to end. The runner lane's first live run
-  of the economy battery PASSED on real strace (K = 3 pinned:
-  "5 touches typed cost exactly 10 writes and 5 clock_nanosleep")
-  while catching the verifier row's fd-holder flaw — the open loop
-  doing exactly its job. The first measured admission costs per leg
-  land in the CI logs on the fixed commit's runs; the board is
-  watched to green before the record closes.
-- Docs synced: INNOVATIONS.md (D and E moved to landed; the vault
-  is empty), RULES.md (two honesty-law rows), CREDIBILITY.md
-  (claims 19-20 with instruments), README.md (the scripts
-  inventory and the lane inventory), GLOSSARY.md (the syscall
-  economy, the admission cost), NOTES.md, the docs index, and the
-  audit record (audit-night-frontier-Z2.md).
-
-See docs/audit-night-frontier-Z2.md for the full record. The board
-closed GREEN (13 runs, none red) with the instruments' first
-measured readings off the green logs: the economy row pins K = 3
-identically on every seat (the runner's 7.0.0-1018-aws, the 6.6.162
-floor leg, the 6.8.0-155 noble leg, the 7.0.0-44 head leg), and the
-admission cost reads 65 on the 7.0 kernels against 70 on the 6.6
-and 6.8 LTS legs over the same 62-insn image — the LTS-drift
-signal, visible on day one.
-
-### night-frontier-Z1 (2026-12-20) — the proof-depth pass: the zero-drop law as arithmetic, the per-event budget counted, the touch wire machine-checked
-
-The owner approved three depth innovations from the vault (A, B, C;
-D and E stay deferred in the innovation ledger, untouched). All
-three landed with instruments that can fail; none grows the CLI
-surface, the kernel state, or the version:
-
-- The zero-drop law is arithmetic now, not an empirical surprise:
-  `src/ebpf/ring.rs` (NEW, the `filter.rs` single-source discipline,
-  `#[path]`-included by the ebpf crate, which plants the ring at the
-  shared constant) derives the burst capacity — 65536 bytes of ring
-  data, 16-byte records on the 8-byte kernel header, a 24-byte
-  stride, 2730 whole records in flight. A demand under the capacity
-  is lossless by construction however instantaneously it arrives; a
-  rate past the drain is the kernel's honest backpressure — counted
-  in the dropped ledger, healed by the anti-tornado resync, never
-  silent (the row names the 6.8 leg's 214-drop finding as that
-  shape). The Kani lane gains the ring-capacity family (the floor
-  law over the whole (ring, record) space, the shipped 2730 cell,
-  the record ABI), the unit suite pins the constants and the ABI,
-  and the storm battery gains the construction row — it re-derives
-  the capacity from the source literals (a mirror drift is a FAIL
-  with the diff named) and asserts the 500-key storm's whole demand
-  (1000 records, even as one burst) rides under it with 1730 records
-  of margin. The changed ebpf tree carries its regenerated prebuilt
-  lane (the one writer's own output: the 2192-byte object, the
-  refreshed manifest pins — ebpf-prebuilt/ rides this commit). The
-  Kani family's floor law rides the two orthogonal whole-space
-  windows (the whole u16 ring window at the shipped stride, and
-  every record shape 1..=64 at the shipped ring) after the first
-  shape — the theoretical whole-(ring, record) cross-product with a
-  symbolic divisor — outmeasured the leg's twelve-minute cap
-  (measured, the workflow's own honest signal), with the reshape
-  named in the follow-up commit.
-- The tap's per-event kernel budget is counted and measured: the tap
-  metrics battery arms the kernel's own BPF run-time accounting for
-  the 26-letter typing window (read, armed, RESTORED in the finally
-  — the leave-no-residue law now covers sysctls), then reads the
-  loaded program through the stock bpftool (named, never wrapped):
-  the xlated instruction count (a straight line the verifier admits
-  — no loops to walk) beside the measured average run time, with the
-  ceiling's margin labeled conservative (an engineering assumption
-  stated as one, never a cycles-per-instruction law). The runner and
-  arm64 lanes stage `linux-tools-generic` for the instrument; the
-  KVM guest already did.
-- The touch wire is machine-checked whole-space: nine new Kani
-  harnesses in two families — the tracking-id wheel's band over the
-  whole i32 space, BTN_TOUCH's empty-screen edge over the whole
-  count space, the down/up frame laws over their whole input spaces
-  (no motion axis ever — the aim-jump retirement as an invariant),
-  the 26-slot lift-all cell, and the books law's induction step
-  (arbitrary state, arbitrary legal action, the invariant preserved
-  — which owns every interleaving of every length). The books
-  harness's count-blindness is the argument's own shape, stated in
-  the harness doc.
-- Docs synced: INNOVATIONS.md (NEW — the estate's depth ledger:
-  landed with instruments, deferred awaiting the owner's word, the
-  refused-for-good never-list, and the bar a depth move must clear),
-  the audit record (audit-night-frontier-Z1.md), RULES (three
-  honesty-law rows), CREDIBILITY (claims 16-18 with instruments),
-  README (the dropped-ledger paragraph, the lane inventory), the
-  glossary (the burst capacity, the budget law), NOTES, and the
-  docs index (whose newest pointer was itself stale — cyberblade-2
-  had never taken it; fixed in the same commit).
-- Verified on this machine (the sandbox bootstrapped the estate's own
-  build pair this session — the dated nightly, bpf-linker, b3sum):
-  the ebpf crate compiled clean with the ring module included and the
-  prebuilt lane was regenerated by its one writer (the ebpf tree
-  changed; the parity gate reads green standalone), `cargo fmt` and
-  clippy -D warnings clean on both lanes, the unit suite green at 188
-  passed / 0 failed (the four new ring rows among them), the
-  wholesale gate-keepers green end to end, the Python compile of both
-  edited battery modules, the YAML parse of the three edited
-  workflows, and the live dry-run of the storm row's source-grep
-  mirror — 2730 records, stride 24, demand 1000, margin 1730. The
-  Kani proofs, the proof battery, and both supermassive lanes remain
-  the CI fleet's verdict on the landed commit, and the board is
-  watched to green before the record closes. The first kani run went
-  red on a genuine blind spot of the no-verifier posture — a parse
-  error inside cfg(kani) code (`as usize < (...)`, which the parser
-  reads as a generic type) that no local lane can see because
-  cfg(kani) code does not exist to the normal compiler; the fix rides
-  its own commit with the class named, and the posture gained the
-  honest mitigation: `RUSTFLAGS=--cfg=kani cargo check --lib` runs as
-  the local cfg-kani parse gate, expecting exactly the
-  unresolved-kani name errors and nothing else. The supermassive e2e
-  lane's mainline legs (6.6 and head; the 6.8 noble GA leg and the
-  runner and arm64 lanes passed) caught the budget rows' second
-  lesson: the linux-tools dispatcher keys on `uname -r` and refuses
-  on mainline guest kernels (the log's own words: "bpftool not found
-  for kernel 6.6.162-0606162") — the resolver now PROBES each
-  candidate instead of trusting PATH, and the probe logic was
-  verified live against the refusing dispatcher's exact shape, a
-  working PATH binary, and no bpftool at all. The kani lane's
-  second substantive run then outmeasured the twelve-minute cap on
-  two legs — the nonlinear floor law and the 53-event lift-all walk
-  (the shipped cell, the ABI cell, and the books law PROVED in
-  seconds) — and the reshape is the estate's own corpus discipline:
-  the floor law walks its two orthogonal whole-space windows
-  (concrete divisors, both real axes), the lift-all pattern law
-  rides the 4-slot cell with the domain-ceiling length, and the unit
-  suite keeps byte-pinning the full 26-slot frame. Every doc's claim
-  shape now states the windows, never the theoretical
-  cross-product. The fourth catch closed the loop the honest way:
-  the verifier itself was installed locally (kani-verifier 0.68.0
-  through the crates.io lane the CI action drives), the wall was
-  MEASURED here — the 4-slot lift-all cell with a single symbolic
-  bool ran 11m40s without finishing while its fully-concrete twins
-  proved in seconds — so the frame laws ride concrete cells now
-  (the floor-corpus discipline), and the local run caught a REAL
-  harness bug before CI could: the wheel harness quantified over
-  all i32 and failed on the negative flank, a state the wheel
-  never receives — fixed with the reachable-band precondition
-  stated in the harness doc. All fourteen new harnesses PROVED
-  locally in 1m57s before the push.
-
-See docs/audit-night-frontier-Z1.md for the full record.
-
-### night-cyberblade-2 (2026-12-20) — zenictra-oxyzenQ-77ADC, the independent-channel architecture: the virtual touchscreen
-
-The owner's Free Fire report named the single-pointer lane's
-design limit: a second bubble's press had to WALK the one pointer
-to the new bubble first, the game read the walk as a swipe, and
-the aim snapped toward the last bubble; two held bubbles were one
-gesture by law. The phone never had that problem — so zenictra now
-speaks the phone's own wire:
-
-- src/mtouch.rs — the virtual touchscreen: a kernel-created uinput
-  device speaking Linux MT protocol B (one slot per bubble, a
-  fresh tracking id per press, the position pinned at the bubble's
-  center, BTN_TOUCH on the first down and the last lift, the
-  lift-all frame for the anti-tornado resyncs). NO motion ever
-  rides the wire — a touch lands where it lives, so no swipe can
-  be read from it and the aim jump is retired by construction.
-  inject.rs refactored to shared uinput primitives: one
-  open/set-bit/create/destroy/setup-write/frame-write wire for
-  both devices, each lane keeping its own honest error vocabulary.
-- The player rides the touchscreen: every play-mode pointer bubble
-  presses its OWN slot (tap: one paced touch; hold: down on
-  keydown, lift on keyup), the one-button law and the drag walk
-  are retired for play mode (N bubbles are N simultaneous
-  touches), the arrow keys and the ring pass-through replays keep
-  the pointer device, and the edit-mode entry, the overflow resync,
-  and the exit resync all drop every active touch atomically.
-- The proof battery follows: the click battery's rows re-aimed at
-  the touchscreen's evdev node — the tap row (slot, tracking id,
-  the center position, the BTN_TOUCH pair, no motion axis), the
-  precise wait re-proven on the touch gap, the hold row, the
-  MULTITOUCH row (two simultaneous touches, each lift its own,
-  exactly one BTN_TOUCH 1 and one 0 in the stroke), and the
-  AIM-JUMP RETIREMENT row (the pointer's evdev node at zero
-  events while bubbles press). The retired rows (one-button +
-  drag walk, tap-mid-hold, grab-jitter) are documented with their
-  laws' new homes; the grab-jitter law stays alive in the pointer
-  lane's replay press.
-- Docs synced: README (the oxyzenQ-77ADC play-mode contract, the proof
-  battery description, the tagline), FAQ (the touches' origin,
-  the chess answers under the multitouch law — click-click is the
-  native phone method now, the two-bubble drag retired with the
-  one-pointer lane), CREDIBILITY row 7, the glossary (oxyzenQ-77ADC, the
-  multitouch law, the aim-jump retirement), QA's proof lane.
-- Verified: nine new unit rows pin the protocol frames (184
-  green total), clippy/fmt clean, and the landed tree's CI board
-  is fully green — thirteen workflows, zero red, including the
-  proof battery on BOTH arches: the touchscreen registers beside
-  the pointer, the multitouch row proves two simultaneous touches
-  with each lift its own and exactly one BTN_TOUCH 1/0 in the
-  stroke, the precise wait holds the touch gap at worst 0.00 ms
-  over 8 taps, and the aim-jump retirement row proves the pointer's
-  evdev node stays at ZERO events while bubbles press. NOT proven
-  here, said plainly: the Waydroid/Android consumption of the
-  touchscreen's touches — the owner's in-game run owns that
-  verdict (the same acceptance split the pointer lane has always
-  carried), and the ARM-only game's pointer ceiling above 26 slots
-  is the consumer's law, not the wire's.
-- The owner's beta run, recorded (2026-12-20): the wire verified
-  independently — a host browser multitouch test registered every
-  point the virtual touchscreen emits, outside the battery — and
-  the consumer's ceiling measured: Waydroid's input path delivers
-  ~2 simultaneous touches (the host compositor sees them all; the
-  drop sits in Waydroid's host-touch-to-Android-touch translation,
-  ahead of the game — the game-side 10-16 ceiling stays behind it,
-  untested). The docs now carry the consumer law with the datum:
-  the wire supports N slots; a consumer may cap simultaneous touch
-  points — test the target's input path before relying on more
-  than 2 simultaneous bubbles.
-
-See docs/audit-night-cyberblade-2.md for the full record.
-
-### night-cyberblade-1 (2026-12-20) — the registry commit-id lane, and the Waydroid acceptance recorded
-
-- The live finding: the published v1.0.0 tarball rode crates.io
-  with no commit id at all (a `cargo install` build answered
-  GIT_HASH `unknown`), while the serde and zyntralium controls
-  carry theirs — zyntralium's names its own HEAD exactly. Root
-  cause, proven by a four-probe matrix on cargo 1.98.1: this
-  repository's sha256 object format is invisible to cargo's
-  libgit2 VCS discovery, so `.cargo_vcs_info.json` is never
-  embedded (and the reserved name cannot be authored by hand; an
-  include-listed, gitignored file does ride the tarball through
-  cargo's git-blind walk; no dirty refusal applies either).
-- The fix — the authored registry lane: the publish lane writes
-  the exact release commit id into `assets/release-commit.txt`
-  (scripts/gates/check-package-vcs.py --write, a new workflow step
-  ahead of the size gate), the manifest's include allowlist ships
-  it, and build/vcs.rs reads it as the chain's registry step (the
-  normalizer's hex band widened to the 64-hex ids this repo's
-  commits actually carry). check-package-vcs.py rewritten
-  dual-lane: native vcs document on a sha1 checkout, authored
-  carrier on this one, both must name HEAD — the night-focus-1
-  SHA-1-only requirement (which would have kept every future
-  publish red on this sha256 checkout) retired. The answer to the
-  owner's question: the installer needs no VCS — the publish lane
-  carries the commit id for it.
-- Two poison paths found live in the registry-lane simulation and
-  closed by the repo-root law (`git rev-parse --show-toplevel`
-  must equal the package root, or the git probes answer nothing):
-  a registry extract inside an enclosing repository (the
-  dotfiles-managed home) would stamp the foreign repo's commit
-  and dirt, and the GITHUB_SHA env lane — ambient CI identity, not
-  package provenance — would stamp a third-party runner's own
-  commit on an in-workflow `cargo install`. The env lane is
-  retired; the git and dirty probes are root-scoped; and
-  build/gpg.rs's signature classifier answers its honest no-vcs
-  state instead of naming a foreign HEAD.
-- Verified live on this machine: the standalone build.rs suite
-  (21 rows green), the real `cargo package` carrying the carrier
-  with the gate matching HEAD, and the full registry-lane
-  simulation — extract, build, `-V` — reporting
-  `Build: local-linux-amd64-gnu (ed75ca6)`, the exact release
-  commit, clean.
-- The owner's acceptance run recorded (2026-12-19, the published
-  v1.0.0, Waydroid on amd64 through libhoudini, Free Fire): the
-  run-sprint bubble bound to `a` runs the character to the keyup,
-  fire and jump likewise, and the letter passthrough behaves as
-  the tap-passive law predicts (the in-game chat receives the
-  letters). README and the credibility ledger now carry the
-  record with its scope kept honest — an owner's run, not a CI
-  instrument.
-
-- The landing, re-verified (2026-12-20): the tree landed as
-  `1f5d7f2` on origin/main and the battery re-ran on the exact
-  landed commit — the build.rs suite 21 green, the carrier
-  authored with the landed HEAD and matched by the gate in the
-  packaged tarball, the size gate green (383498 bytes), and both
-  registry-lane simulation lanes answering `Build:
-  local-linux-amd64-gnu (1f5d7f2)`: the clean-directory extract,
-  and the poison-path extract inside a foreign repository (no
-  foreign sha, no dirt — the repo-root law held). The CI board on
-  the landed commit: thirteen runs, all green. Surfaced and
-  recorded: the v1.0.1 tag push had refused at the OLD gate's
-  SHA-1 requirement (`found sha256`, run 50525209160) — the
-  exact refusal this lane retired — and the registry still holds
-  no 1.0.1 (404, max 1.0.0), so the tag must be re-cut on the
-  landed tree (parity already holds) or the carrier starts with
-  the next version's tag forward.
-
-See docs/audit-night-cyberblade-1.md for the full record.
-
-## [v1.0.0] — 2026-12-19
-
-### night-masterclass-elegance-1, the third session (2026-12-19) — the status report proven live, and the zylaxion verbose example answered
-
-- The live honesty test: `zenictra status` run on a below-floor
-  host (kernel 5.10, unprivileged, no pins) prints the refusal by
-  name — `kernel: 5.10.134-... (below the 6.6 floor — attach
-  refuses)`, `tap: not attached (no pins...)`, exit 1 — never a
-  fake `verified supported`. The supported direction is proven
-  where it runs: the proof battery on the runner kernel every
-  push, the KVM matrix on the 6.6/6.8/head legs. Six unit rows pin
-  every verdict text byte-for-byte, including the anti-drift tap
-  row (5 pins read from pin::ALL_PINS); the player row is a
-  control-map read plus a signal-0 liveness probe with the
-  stale-slot wording for a dead pid.
-- The owner's zylaxion `status --verbose` example, evaluated row
-  by row (docs/audit-night-masterclass-elegance-3.md): the family
-  shape is fully adopted (kernel verdict row, tap row with the pin
-  count, player row, introspection closer); the audio rows are
-  domain-specific; the telemetry block stays refused — the M2
-  contract keeps the control map and the ring buffer as the only
-  kernel state, and the owner's own side-channel analysis of the
-  zylaxion output (an accumulated keystroke distribution behind a
-  readable pin, with no window anchor) is exactly the reason. The
-  skipped conveniences are named and refused with reasons: no
-  --verbose flag, no per-pin listing row, no player-uptime window
-  (nothing accumulates here to anchor), no --dump-control wrapper
-  (the introspection row names the stock bpftool instrument
-  instead of duplicating it).
-- Verdict: nothing to fix, nothing to adopt — the report is at
-  peak for its contract. Docs only; no code change.
-
-### night-depth-cleanup-Z-3 (2026-12-19) — the end-to-end depth cleaning: source code is the truth
-
-- The verification pass (the owner's ask: prove the estate's
-  precision is real, not gimmick): every path reference in the
-  27 cleanup-scope docs was checked against the tree (144 unique
-  refs, one genuinely dead: QA's src/overlay/bubble.rs, the
-  renderer has lived in scene.rs since the overlay split); the
-  lockfile re-counted (65 crates, QA said 60); the runnable
-  instruments executed live — gate-keepers all 14 sections green,
-  build.sh check-all -q green inside the two-minute budget (175
-  tests, 0 failed, the eBPF object staged through the nested
-  nightly lane), the contract selftest 24 rows PASS, the proof
-  pointer's codec selftest PASS. The gates are real; the residue
-  below was wording that lagged the code, never code that lagged
-  the claims.
-- The F1 residue sweep: the observation domain has been
-  letters-only since night-masterclass-5, but nine surfaces still
-  named F1 — three comments in ebpf/src/main.rs, the ebpf
-  manifest's stage note (which also carried the superseded 16 KiB
-  ring size and missed the overflow ledger), the RULES law row,
-  two CREDIBILITY ledger rows, the EBPF-only win row, the
-  PHILOSOPHY domain sentence, the SECURITY contract bullet, and
-  the GLOSSARY entry. All now state the filter's truth: EV_KEY
-  presses and releases of A-Z, nothing else. No behavior change.
-- The pin-plane inventory: the README's bpftool list and the
-  GLOSSARY's pin plane said four pins; the dropped-ledger pin
-  (night-masterzen-4) makes five, and status prints that count
-  from pin::ALL_PINS. Both inventories now name it.
-- The verb and state surface: BRANDING.md and the clap comment in
-  Cargo.toml said "the five verbs"; the Commands enum carries
-  seven (edit since night-masterclass-5, sig since
-  night-signature-advanced-1). BRANDING.md also named a state home
-  at ~/.local/state/zenictra/ that nothing in the tree references;
-  the only persistent state is the config file.
-- The floor law residue: CONTRIBUTING's proof-battery line and
-  law list still said 6.1+ (attach refuses 6.1); QA's local-run
-  line said the same; QA and both KERNEL_COMPATIBILITY witness
-  lists omitted the 5.4 focal GA refusal leg the supermassive-e2e
-  matrix actually boots. All now state the 6.6 law and the
-  six-pocket matrix.
-- The mirrored use-case bullet (README and COMMERCIAL_LICENSE)
-  said "key DOWNS only"; the domain is press AND release of the
-  letters, and the no-storage law never depended on the downs-only
-  reading. Both mirrors now say what the filter admits.
-- The dependency lists in PHILOSOPHY section 6 and the FAQ now
-  name blake3 (first-party since night-signature-advanced-1);
-  PHILOSOPHY's state exception says "bubble config file" (the
-  file carries keys, places, modes, injects, and the look);
-  LICENSING_FAQ's not-echoed sentence says "tier matrix", which is
-  what it means.
-- The records index (docs/README.md) said the newest audit was
-  night-infra-1; the two elegance sessions landed after it and are
-  now the named newest. NOTES.md's pointer chain gained the three
-  records it never carried: frontier-1 and both elegance sessions.
-  This entry rides the same commit, the ledger-first convention
-  every night task follows.
-
-## [v1.0.0-rc.1] — 2026-12-18
-
-### night-masterclass-elegance-1 (2026-12-18) — the nanosecond verdict proven twice, and the deps bot stopped publishing the private address
-
-- The verification (the owner's ask: prove the nanosecond claim
-  honestly or name it a gimmick): the wait chain re-audited
-  arithmetic-step by arithmetic-step — `now_ns` is a raw u64 VDSO
-  read, the `TIMER_ABSTIME` timespec split is exact by definition,
-  the schedule's ms-to-ns step is an exact x1,000,000 multiply, no
-  float or rounding sits anywhere on the path, and every failure
-  mode (a sleeping wakeup, an EINTR race, a preempted spin) can
-  only LENGTHEN a wait, never shorten it. The claim stayed exactly
-  as wide as its executable proof — no prose row claims more than
-  the three inject rows pin — so the verdict is NOT a gimmick, and
-  the no-over-engineering law closed the session with zero engine
-  changes. The full record lives in
-  docs/audit-night-masterclass-elegance-1.md.
-- Verified live, twice. The suite ran green on this session's tree
-  (169 passed, 0 failed; the inject lane's 11 rows and all three
-  nanosecond rows among them), and an independent C harness — no
-  Rust, no shared code, the same two claims re-measured — landed a
-  21 ns minimum clock step across 4000 reads, +112/+146/+95 ns
-  overshoot on 250 us/2 ms/5 ms waits (never early), and a 113 ns
-  median / 239 ns p95 landing over 200 runs on the session's quiet
-  2-core VM. CI re-proves the Rust rows on shared runners against
-  the pinned 1 ms / 2 ms bounds; this host's margin is evidence the
-  bounds are honest, not tight.
-- The hygiene fix (the owner's violation report): the maintenance
-  ship job authored its weekly lane commits as
-  `zenictra-deps-bot <oxyzenQ@proton.me>` — the git identity and
-  the DCO trailer both — publishing the private address in every
-  automated commit's public trailer (first seen on commit 52f8455).
-  Both seats now carry the owner's public GitHub noreply identity
-  (130107241+oxyzenQ@users.noreply.github.com): attribution holds,
-  the DCO gate's sign-off regex is satisfied, the leak is closed.
-  Deliberately untouched: the licensing contact rows (README,
-  SECURITY, CLA, COMMERCIAL_LICENSE, TRADEMARK,
-  AI_AGENTS_READ_THIS) and the signature estate's identity (the
-  AUTHORS_ORACLE pins, the provenance generator) — those are the
-  published, fingerprint-bound public surfaces; only the automation
-  seat leaked.
-
-### night-masterclass-branding-1 (2026-12-18) — the brand origin record, bound and timestamped
-
-- BRAND_ORIGIN.md (the zyntralium reference's record shape, sized to
-  this estate): the signed-name origin record for the zenictra brand
-  - the creator and maintainer declaration, the first documented
-  adoption (2026-12-18, stated honestly as the record's own date:
-  the name's earlier use rides the dated CHANGELOG lineage, this
-  record is the earliest provenance-bound declaration of the name,
-  and no earlier date is invented for it), the origin statement (a
-  declaration of origin and use, never a trademark registration),
-  and the provenance-chain map (TRADEMARK.md's ownership claim,
-  the IP-EVIDENCE vault, assets/signature-assets.md, the pinned
-  maintainer GPG anchors, docs/VERIFY_RELEASE.md's runtime ladder).
-- BRAND_ORIGIN.md.ots: the real OpenTimestamps receipt, stamped at
-  commit time - the file's SHA-256
-  (14ef675d03e480e3c7681e41ae5891fe92ecbc4260491195c5ddc6eb18278c0a)
-  is bound to four calendar
-  attestations (alice, bob, finney, catallaxy) pending confirmation
-  in the Bitcoin blockchain; the owner upgrades it with `ots upgrade`
-  once the block lands and `ots verify` answers the verdict. The
-  timestamp binds the document to a time; it does not prove
-  authorship - the GPG signature does that, and it stays the owner's
-  act by design (this record is committed unsigned by the working
-  session, the DCO trailer carries the session's authorship, and the
-  owner's -S commit / -s tag binds it to the maintainer key).
-- The docs sync: TRADEMARK.md section 1 and the README's
-  Intellectual Property & Trademark section now point at the origin
-  record (the provenance chain is discoverable from the surfaces a
-  reader actually opens); .gitignore carries the *.bak law (session
-  debris never rides the tree). Deliberately untouched: the name's
-  spelling laws (BRANDING.md owns them), every dated historical
-  record, and the version ledger - no version bump, no tag; the
-  owner's signature and the release cadence stay the owner's moves.
-
-### night-master-infra-1 (2026-12-18) — the nanosecond proof made executable, and the lane hygiene reunified with the zylaxion family
-
-- The nanosecond claim moved from prose to executable rows (the
-  no-claims-without-proof law): three unit rows in the inject lane
-  now pin the precise wait on every CI push. The monotonic clock
-  row proves sub-microsecond resolution across 4000 consecutive
-  reads (a microsecond-quantized source fails the row by
-  construction); the wait row proves it never lands early on every
-  branch (the zero fast path, the sub-tail pure spin, the
-  sleep-plus-spin path - preemption can only lengthen a wait, so
-  shared-runner contention cannot turn the row red); the battery
-  row pins the median landing over 200 waits inside the 200 us
-  spin tail's class and the p95 inside the 2 ms scheduler-jitter
-  class the click battery rides on the kernel's own evdev stamps.
-  Verified live: 11/11 inject rows green across repeated local
-  runs, and the host clock's raw VDSO deltas measured a 385 ns
-  minimum positive step. The FAQ now names the executable proof;
-  the millisecond honesty of the measurement lane is untouched -
-  the estate claims the wait, never the measurement.
-- The dependency lane's hygiene seats reunified bit-to-bit with the
-  zylaxion reference (the night-master-infra-1 port): the lane
-  family renamed to the dated `chore/deps-YYYY-MM-DD` shape (the
-  exact regex the expiry and janitor scripts judge; the retired
-  `chore/deps-weekly-` spelling stays covered by the ship's
-  supersede prefix), the verdict seat extracted to the shared
-  `scripts/ci/lane-watchdog.sh` engine (the zylaxion post-ship
-  witness: both endings watched, the merged branch deleted by the
-  engine's own hand, the gate dispatched onto the base branch when
-  the merge commit carries no check runs, the zero-parked-PR law -
-  a window timeout exits green only when auto-merge stands armed
-  server-side, a lane neither armed nor ended fails visibly), the
-  witness window widened to the engine's 1050 seconds (the fast
-  lane's full 15-minute budget now lands inside the ship's own run;
-  the old 720-second window let a full-budget lane merge after the
-  run died, leaving the branch to the next day's janitor), the ship
-  job's wall raised to 30 minutes to hold that window, and the
-  weekly queue-reset job added to maintenance.yml (the expiry pass
-  and the janitor sweep on EVERY Sunday run - a schedule GitHub has
-  not registered cannot be the only seat that closes an unapproved
-  lane; the zejtron reference and this estate both missed a daily
-  anchor live). The expiry TTL stays the owner's 24-hour number;
-  the janitor's tip-age guard and the
-  never-expire-what-cannot-be-proven-old hygiene ride unchanged.
-- Deliberately untouched: the daily janitor's 03:00 UTC anchor and
-  the ubuntu-24.04 runner class (the estate's own facts - the
-  zylaxion 03:30 and 26.04 spellings belong to that estate), the
-  zero-secret ship shape (the approval-required state, the
-  workflow_dispatch exception, the auto-delete gap ride exactly as
-  proven), and the historical CHANGELOG records (the
-  chore/deps-weekly- entries describe the past; they stay as
-  written).
-
-### night-masterzen-4 (2026-12-17) — the last tornado lane, the config's walls, and the nanosecond clock
-
-The owner graded masterzen-3 8/10 and named the last asks: the
-tornado still lived somewhere, the config example hid the arrow
-pad, the engine should be depth-gaming-ready (realtime,
-nanoseconds, hardening, LTS), and the config file's path security
-should follow the mature cosmostrix reference.
-
-- The tornado's last known lane, closed twice over. The tap could
-  DROP events silently (a full ring buffer refused the reservation
-  and the event vanished) — a lost RELEASE leaked the held button
-  and the desktop dragged until a real click, the exact reported
-  shape. The tap still drops (blocking the input path is never an
-  option) but it COUNTS: a dropped-events ledger map the player
-  polls every loop, and the moment it grows the player lifts the
-  button and every held arrow in one honest resync. The ring
-  itself grew 16 KiB -> 64 KiB (~4000 keystrokes of headroom), and
-  the player's exit became a full release of everything held on
-  every exit path — Ctrl+C mid-hold, `off` mid-drag, a compositor
-  death: the desktop never inherits a held button.
-- The config's walls (the cosmostrix reference applied): the file
-  lives in exactly one place (~/.config/zenictra, an ABSOLUTE
-  XDG_CONFIG_HOME may redirect the root, a relative value is
-  refused); the read is size-capped at 1 MiB through take() (no
-  stat-then-read TOCTOU); a foreign-owned or group/world-writable
-  config is a planted config and is refused by name; the save is
-  atomic (O_EXCL temp + fsync on the same handle + rename, one
-  retry over a stale temp, self-cleaning on failure). The
-  accepted symlink residual is documented honestly, the reference
-  project's own stance.
-- The nanosecond clock (the gaming lane's ask): the injector's
-  pauses are now precise waits — clock_nanosleep to the ABSOLUTE
-  deadline (no drift accumulation) plus a busy spin over the last
-  200 us. The click battery measures the press-to-release gap on
-  the kernel's own evdev timestamps across 8 taps and pins the
-  worst error under 2 ms; the schedule's shape itself is unchanged
-  (a human drag, not a machine burst).
-- The example file grew the arrow pad in plain sight: W/A/S/D
-  hold bubbles each carrying its inject line (up / left / down /
-  right), the pointer-vs-arrow law in one comment block, and a
-  unit pin that the shipped example always parses with its arrow
-  pad intact.
-
-### night-masterzen-3 (2026-12-17) — the empty pills, the stuck knight, and the movable console
-
-The owner graded masterzen-2 6/10 with three reports: the option
-menu showed two EMPTY pills (no "edit", no "save" inside), the
-chess knight stuck on its second move until a real click on the
-piece reset the game, and the console bubble should not be fixed
-to the corner — it should move with the rest.
-
-- The empty pills, a coordinate-frame bug found by the owner's
-  eye: the pill's word box was computed in the CANVAS frame but
-  compared against the PILL's own frame pixels — never true at
-  any canvas size, so the words never painted anywhere (the
-  battery had counted BOX pixels, and any pill-shaped diff
-  passed). The word box lives in the pill's own frame now,
-  exactly the way a bubble's letter box does, and the unit suite
-  counts the WORDS' INK pixels inside each pill at the owner's
-  own 1920x1200.
-- The stuck knight, the one-button law's blind side: a HOLD
-  keydown while the button was down was already a pure aim, but a
-  TAP bubble's keydown still interleaved its full click — the wire
-  carried BTN 1 ... BTN 1 BTN 0 while the drag held the button,
-  the double-down an engine chokes on. The chess flow bit it
-  (hold on the piece, tap at the target): the game's button state
-  desynced and the knight stuck until a real click reset it. The
-  law now covers EVERY bubble keydown mid-hold: a tap aims too,
-  never owns the button, and its click is impossible while the
-  button is down. The click battery pins it on the raw evdev
-  node (no BTN event mid-hold, the aim walks, one press one
-  release for the whole stroke).
-- The movable console, the owner's ask: the ">_-" bubble parks
-  wherever the owner drags it. In the edit mode it carries the
-  bubble grab law — press, walk with the button held, release
-  parks (a press that never leaves the 4 px click floor is a
-  CLICK and opens the option menu instead); the place persists as
-  console_x/console_y under [global] (half a pair is an honest
-  parse refusal, an unparked console writes no lines, the
-  drag-save writes both), the config's place seeds the first
-  configure clamped to the output, and the option menu follows
-  the parked chrome — the pill stack flips above a low-parked
-  console and clamps at the edges. Either carry — a dragged
-  bubble or a dragged console — owns the whole output mid-air,
-  and a press while the console is mid-air completes ITS stroke
-  first (the Drop law's mirror).
-
-### night-masterzen-2 (2026-12-17) — the tornado retired, and the ">_-" console bubble
-
-The owner's desktop report: trying to edit-save with a double-click
-put the cursor through a tornado — it thrashed stuck near the
-bubble, moving the mouse anywhere did nothing, and `zenictra off`
-was the only way out. The ask that replaced it: a dedicated
-floating bubble that shows edit/save options when clicked —
-easy, masterclass simple — with the ">_-" face, built so it can
-never collide with the real bubbles.
-
-- The tornado, diagnosed in code and retired: the old
-  double-click flow kept the carried bubble ATTACHED to a free
-  cursor (an unmoved release kept the carry, no button held) and
-  asked the compositor to keep delivering ungrabbed motion — the
-  compositor's choice, and the owner's KWin answered with the
-  thrash (the whole-output input region swallowing every click
-  while the surface committed per motion). The law since: the
-  release ALWAYS settles the carry; the carry exists only while
-  the button is held. The hand-jitter floor and its moved-verdict
-  died with the lane (nothing left to verdict), and the held
-  press-drag-release — the one lane the Wayland protocol
-  guarantees on every compositor — is the only carry lane that
-  remains.
-- The console bubble: the ">_-" bubble pinned to the top-right
-  corner — reserved chrome, never a config bubble (no key, no
-  binding, never dragged or rebound, never colliding with the
-  bubble list by construction). Its click opens a two-pill option
-  menu: `edit` enters the edit mode, `save` settles the session
-  and returns. The open menu is modal (any click resolves it, a
-  click on anything but a pill just closes it), and the pill that
-  does not apply to the current mode renders dimmed. Three new
-  glyphs ('>', '_', '-') in a separate font table; the letter
-  laws untouched.
-- The battery follows the new truth: the double-click/park rows
-  are gone, the walk they served rides the held drag (a select
-  click, an attach press, the walk, the settling release), and
-  three console rows prove the chrome end to end — the pills
-  paint, the edit pill enters, the save pill returns through the
-  settle lane's own banner. The region law grew its fourth
-  boolean and finally became a NAMED struct (RegionInputs —
-  positional booleans breed transposition bugs), with the console
-  box in every mode and the modal menu as the whole output. 162
-  unit tests pass (the geometry pins, the modal pin, the region
-  rewrite; the render canvas widened to the proof output so the
-  console paints far from every assertion).
-- The session opened on another sandbox recycle (the /tmp
-  toolchain and the rustup home vanish between days now — the
-  bootstrap re-ran in the background while the surgery proceeded).
-
-### night-masterzen-1 (2026-12-17) — the ns audit, the stuck reverse drag, the ring gesture, and the arrow pad
-
-The owner graded masterclass-5 9/10, reported the chess drag WORKED
-(the knight jumped, no mouse) but the REVERSE drag stuck until the
-real mouse stirred, asked for the edit/save lane to become "3-4
-right-clicks near a bubble" instead of a terminal verb, and asked
-for arrow-key bubbles to move FPS characters. Plus the standing
-ask: verify the nanosecond-precision claim, honestly.
-
-- The ns audit's verdict: NO nanosecond claim exists anywhere in
-  the estate — the audit grepped every surface (README, FAQ,
-  glossary, changelog, sources, scripts, workflows, tests, fuzz)
-  and found exactly one `nano` in the tree: a test-fixture name
-  built from `Duration::as_nanos()` — a uniqueness stamp, not a
-  precision claim. What the estate measures is per-key latency on
-  a nanosecond-resolution clock read at millisecond honesty, and
-  click pacing on the kernel's microsecond evdev stamps reported
-  in whole milliseconds. A ns claim on this pipeline would be a
-  gimmick; the FAQ now says so permanently, so the question never
-  floats again.
-- The stuck reverse drag, named and closed: a grab at the
-  pointer's own position carries no motion (the kernel drops a
-  no-op axis write), so the second down arrived with no fresh
-  pointermove since the drop — the wire shape no human produces.
-  The grab-jitter law: a same-position press jitters one pixel
-  and back first (two kernel-forwarded motion frames, the settle
-  a hand always makes), proven by the click battery's grab-jitter
-  row (X 323 -> 324 ahead of the down, Y's no-op dropped).
-- The arrow bubbles: `inject = "up" | "down" | "left" | "right"`
-  on a bubble makes its key hold a real arrow key on the virtual
-  device (KEY_UP/DOWN/LEFT/RIGHT keybits beside the axes and the
-  button) instead of a click. Hold arrows are independent — two
-  held arrows walk a diagonal — and the DEFAULT movement square
-  ships with the four arrows: hold `w` and the FPS character
-  walks up. The kernel-side tap still observes LETTERS ONLY; the
-  privacy story is untouched. Arrow bubbles render their arrow
-  glyph (four new 5x7 patterns in a separate table — the Kani
-  letter-glyph laws stay exactly as they were).
-- The ring gesture: three right-clicks on a bubble's ring within
-  1.5 s toggles the edit mode — the play-mode input region now
-  carries the bubbles' outer RING BANDS (a quarter of the bubble,
-  12 px on the default 48) and nothing else; every center stays
-  click-through. A LEFT click that lands on a ring is replayed on
-  the virtual pointer (region emptied for the synthetic press,
-  motions walked, release restores) so the app below still
-  receives it — a ring is an affordance, never a dead pixel. The
-  gesture cannot fire mid-game: a pointer-locked game never
-  delivers clicks to the overlay at all, and the cadence is a
-  pure law (three presses inside the window, firing clears — a
-  happy fourth click never double-toggles). `zenictra edit`
-  stays as the scriptable lane.
-- The session itself hit a mid-flight sandbox recycle: /tmp and
-  the rustup home vanished between commands (two "clean" checks
-  were cargo not found, filtered out by an over-eager grep — the
-  recovery re-ran the bootstrap and re-verified with raw output
-  before trusting anything). 161 unit tests pass, the prebuilt
-  object is untouched (the ebpf tree did not change), and the
-  fleet's batteries carry the new rows: the click battery's
-  grab-jitter and arrow rows (the diagonal, the pointer's wire
-  untouched), the edit battery's two gesture rows (seat-level
-  right-clicks entering and saving through the mode markers).
-- The fleet earned its keep twice before the green. Round 1: the
-  fuzz include law caught font.rs importing crate::config (the
-  fuzz harnesses compile the file standalone — the font now owns
-  its own ArrowKind and the bridge lives in the scene), and the
-  first-configure gap surfaced (the configure handler applied the
-  input region only in edit mode, so the play-mode rings never
-  landed — the surface kept the empty region from its setup
-  commit). Round 2: the palette gate caught a literal arrow in the
-  ArrowKind doc, and the gesture row itself clicked the ring where
-  the 'q' bubble STARTED — the drag rows had moved it long before,
-  so the clicks fell on empty desktop; the row now clicks the
-  bubble that is live at its point in the flow. The verdict this
-  entry can honestly claim: 30/30 check-runs green on 6fe4534,
-  58 proof rows PASS on both x86_64 and aarch64 — including the
-  ring gesture ("no terminal, no key"), the grab-jitter law
-  ("X 324 -> 323 -> 324 ahead of the down"), and the diagonal
-  ("no button, no axes"). The desktop feel stays the owner's
-  verdict on the next pull.
-
-### night-masterclass-5 (2026-12-17) — the edit mode leaves the keyboard, and the drag law answers the chess report
-
-The owner graded the masterclass-4 desktop session 9/10 and asked
-for two things: the edit/save lane must leave F1 (the key collides
-with every app that owns it — a browser opens its help on it
-first) for a terminal verb — "open a terminal for `zenictra
-edit/save` and nothing else" — and the isolated click was still
-not smooth on chess.com: the knight selected but never moved, and
-the game later aborted. Was there a masterclass method beyond the
-click?
-
-- The edit mode rides the terminal now: `zenictra edit` rings
-  SIGUSR2 on the live player (the same shape `off` rides with
-  SIGUSR1 — the verb owns nothing, the player owns the toggle and
-  its banner), one call enters the mode, the next saves the
-  session and returns to play, the player stays live throughout.
-  F1 leaves the tap's observation domain — the kernel never wakes
-  for it again, the key goes back to the apps that own it, and the
-  observation story is letters-only, stricter than it ever was.
-  The whole pin chain followed: filter tests, keys tests, the Kani
-  domain law (letters exactly, over the full 2^32 keycode space),
-  both fuzz targets, and the player's wake-law pins. 157 unit
-  tests, zero warnings.
-- The drag law answers the chess report. The honest split: the
-  click WAS precise (chess.com's selection highlight proved the
-  press landed on the knight), but click-click demands TWO
-  pixel-exact presses on ~75 px squares, and the OLD hold-mode
-  wire shape wrote BTN_LEFT 1 a second time on a keydown while the
-  button was already held — a double-down no human input produces,
-  and game engines are the pickiest readers of input shape. A
-  hold-bubble keydown while another held key owns the button is
-  now a PURE AIM (Injector::aim goes public: move plus settle, no
-  press), so the full stroke on the wire is a human drag: ONE down
-  at the grab bubble, motions to every walked bubble, ONE up at
-  the last. The chess recipe: both bubbles hold-mode, press-hold
-  the piece's key, press the target's key, release — a real
-  OS-level drag, the gesture chess UIs treat as primary. The
-  abort was chess.com's own rule for a non-moving player.
-- Two CI rounds taught the drag row real kernel facts, both caught
-  by the fleet itself: first the row's own walk window sliced from
-  before the grab and read 'a's own press as the walk's (a false
-  positive, identical on both arches); then the real one — the
-  proof bubbles share the same Y, and the kernel's input core DROPS
-  a no-op axis write, so the walk legitimately carried ABS_X only.
-  The row now pins the honest shape: X reaches the walked center,
-  any forwarded Y must agree, no button event on the walk, and the
-  whole stroke is exactly one press and one release.
-- Every battery now drives the REAL edit verb: pr_edit's
-  enter/save/re-enter rows, pr_window's mode-flip row, and the
-  whole fleet's texts (the supermassive render battery, the
-  resource contract's keybit, the Kani lane comment, the
-  settle-lane docs) name the terminal lane. The prebuilt object is
-  regenerated in lockstep (2032 -> 2024 bytes — the filter shrank
-  with the domain). The FAQ carries the chess answer and the
-  center-pixel law; README and the glossary follow.
-- The verdict this entry can honestly claim: 30/30 check-runs
-  green on 0782d99, the proof battery's 54 rows PASS on both x86_64
-  and aarch64 — including the drag-law stroke row with its honest
-  message. The desktop feel stays the owner's verdict on the next
-  pull.
-
-### night-masterclass-4 (2026-12-17) — the wake byte's signal, the green ring, and the KRunner answer
-
-The owner ran the masterclass-3 desktop build and reported the
-drag lane working — then three asks: Ctrl+C does nothing to the
-foreground player (a second terminal and `off` were the only way
-out), the edit indicator should be GREEN (the amber read as
-'yellow'; done/normal stays the purple brand #a855f7), and the
-bubble clicks "collide with krunner" — its window pops above the
-panel exactly when a bubble key is pressed, and clicks at the
-terminal's close button only sometimes land.
-
-- Ctrl+C was a real bug, caught in the pure core. The wake byte
-  was anonymous — every signal wrote the same 1 — and after every
-  wake the loop read the control map alone. For SIGINT the map
-  still held gate=1 with the player's own pid, the verdict
-  answered None, and the loop ran on; `off` worked only because it
-  flips the gate BEFORE ringing its SIGUSR1 bell. The handler now
-  writes the signal's number as the byte, and the new pure law
-  (wake_is_termination) exits outright on SIGINT or SIGTERM
-  regardless of the map — the terminal's own stop must never
-  depend on the control plane. Pinned by unit cells and proven end
-  to end by a new window-battery row: a second session, a real
-  SIGINT to the player pid, the 'player stopped (terminated)'
-  banner, a reaped exit — green on both x86_64 and aarch64.
-- The selection ring is green (SELECTION_GREEN, #22C55E). The
-  owner's law: the edit/move signal is green, done/normal stays the
-  purple brand the gradient already wears. The one-indicator law
-  holds — the green stays distinct from the play dark, the edit
-  bright, the carry white, and now also from the brand purple
-  itself: the unit test pins the exact premultiplied bytes AND
-  asserts the selected ring can never read as the purple. The
-  hint, the battery texts, and the README follow.
-- The KRunner collision is named honestly in the FAQ (the
-  two-halves answer). A bubble press is a CLICK half and a KEY
-  half. The click half is precise and isolated by construction —
-  one exact pixel, a click-through overlay, the exact evdev bytes
-  proven by the click battery. The key half is never consumed,
-  and by the estate's own law it never will be: the tap is passive
-  (no grab, no blocking — the same posture that makes "it never
-  records text" provable). On Plasma, when no window holds
-  keyboard focus — for example right after a bubble's click closed
-  the last focused window — Plasma routes the typed letter into
-  KRunner's desktop search (KDE bug 318538), KRunner's floating
-  window pops above the panel, and if the bubble's pixel sits
-  under it the next click lands on KRunner: a z-order change
-  beneath the click, not an aiming error. The FAQ names the
-  desktop-side levers (System Settings -> Search -> Plasma Search;
-  KRunner 6.30's type-on-desktop cannot be fully disabled while
-  KRunner stays enabled, per the KDE brainstorm threads; removing
-  the krunner package breaks the plasma-workspace login — the
-  owner's own crash round trip) and the practical habit: fire at
-  a focused window's buttons.
-- One CI catch on the way up, honestly owed to the gate: the
-  language discipline lane caught the FAQ's settings path riding
-  Unicode arrows (U+2192) — outside the estate's Latin+English
-  palette; the house convention is ASCII '->', and the palette
-  check now reads 0 violations over the whole tracked tree.
-- The verdict this entry can honestly claim: 30/30 check-runs
-  green on e4bd86a, the whole proof battery on both architectures
-  (54 PASS rows, including the new Ctrl+C row), every gate, Kani,
-  Miri, the fuzz targets, the supermassive KVM legs, and the
-  reproducible chain. The desktop feel stays the owner's verdict
-  on the next pull.
-
-### night-masterclass-3 (2026-12-17) — the flush law, the hand-jitter floor, and F1: the whole edit lane proven in CI
-
-The owner re-ran the desktop session (KDE Plasma 6.8.4, KWin, kernel
-6.18.67-cachyos-lts) and split the report: the F8 edit/rebind/save
-lanes now worked (the masterclass-2 rebuild held on the real
-desktop), but the double-click still never attached the bubble to the
-cursor — it "stays stuck in place" — the hold-drag was "very hard",
-and the ask changed: F1 for the edit key. Two root causes, both real,
-both in the pointer lane; plus the key swap; plus three honest CI
-catches on the way to 30/30 green.
-
-- The flush law (the stuck bubble). The wayland client backend
-  buffers every request until an explicit flush, and no
-  pointer-event path ever issued one. The seat's get_pointer —
-  queued the moment a late pointer capability was announced — sat in
-  the out-buffer forever, so the compositor had no wl_pointer to
-  deliver to and every pointer event died unread. That is why the
-  proof seat's press row had been red since night-masterclass-2 (the
-  headless seat gains its pointer only when the battery's virtual
-  pointer attaches; the owner's desktop worked because its seat owns
-  a pointer from boot, so the bind rode the startup roundtrip). The
-  same law froze every pointer-driven repaint — the amber selection
-  ring, the carry's follow — until 4 KiB of commits filled the
-  out-buffer, so on a live desktop a carried bubble rendered stuck
-  at its home for the first ~60 motions of a drag and then caught up
-  in a burst: the "stuck in place" the owner reported, and the
-  likeliest author of masterclass-2's "the bubble never left the few
-  pixels around its home on KWin" note — that report was this bug,
-  not KWin refusing ungrabbed motion. One law, one place:
-  dispatch_pending flushes after its handlers run (src/overlay/
-  scene.rs). A USB mouse plugged in after `on` binds never — this
-  was a live-desktop bug too, not a CI-only one.
-- The hand-jitter floor (the double-click that never stuck). A human
-  double-click jitters a few pixels between its second press and the
-  release; the moved verdict tripped on ANY motion, so the second
-  release always dropped the carry the double-click had just
-  attached. The carry now anchors the pointer position at the attach
-  and only counts as moved once the pointer leaves a 12 px
-  neighborhood of it (CARRY_MOVE_FLOOR_PX / carry_moved, pure, pinned
-  by its own test cells). A deliberate drag out-travels the floor by
-  an order of magnitude, so the release-after-drag still drops; a
-  double-click's wobble stays inside, so the attach sticks, the
-  bubble follows the free cursor, and the next click parks it.
-- F1 is the edit key (the owner's ask). The kernel-side filter admits
-  keycode 59 (KEY_F1) instead of 66 (KEY_F8): the observation domain,
-  its unit tests, its two fuzz targets, and its Kani harnesses moved
-  atomically, the proof batteries press F1 through the same uinput
-  keyboard, and the prebuilt tap object was regenerated with the
-  repo's own pinned pair (nightly-2026-09-18, bpf-linker 0.11.1
-  verified against the committed sha256) — the first CI round caught
-  the stale tree pin, as the parity gate is designed to. Every
-  banner and doc that names the edit key follows; the dated history
-  keeps its F8 mentions by design.
-- The CI catches, honestly owed to the gates. Round 1: the press row
-  went green for the first time (the flush law proven: 9 px of ring
-  pixel), and the attach row failed — reading the rim box, which IS
-  the ring, whose amber -> white flip is by design; the measured
-  "82 px moved" was the exact count of the ring's own pixels in that
-  box (verified geometrically: an actual 15 px jump reads 76 px,
-  fewer than the color flip), and the row as written could never
-  pass — its ring pixel sits inside the rim box, so "rim still" and
-  "ring changed" were mutually exclusive. The row now reads a box of
-  pure gradient fill (color-stable across the attach, clear of the
-  glyph ink and the compositor's cursor): 0 px moved means the grab
-  offset kept. Round 2: 21 of 22 rows passed and the last row failed
-  on its own constant — the parking click at (500, 600) with the
-  grab offset (24, 24) parks at (476, 576), the file said exactly
-  that, and the row expected 572. Arithmetic slip in the battery,
-  not the product.
-- The verdict this entry can honestly claim. On ba247f1: 30/30
-  check-runs green — the whole proof battery on x86_64 AND aarch64
-  (both running the full 22-row edit battery: the player starts, the
-  bubble renders, F1 enters, a press selects, the attach moves the
-  fill zero pixels, the bubble follows the held pointer, the release
-  drops it and it stays, the rebind announces and repaints, the
-  second drag keeps its offset, F1 saves exactly (882, 282), F1
-  re-enters, the double-click attaches on the free cursor, the click
-  parks it, the second save persists exactly (476, 576)), the eBPF
-  tap build, the wholesale gate-keepers, Kani, Miri, the three fuzz
-  targets, the five supermassive KVM legs, CodeQL, the CVE scan, the
-  reproducible chain, and the resource contract. What no CI lane can
-  claim: the owner's KWin desktop feel — the flush law and the floor
-  explain both reported desktop symptoms, the press/attach/follow/
-  drop/double-click lanes are proven on a real headless sway seat on
-  both architectures, and the desktop verdict stays the owner's to
-  make on the next `git pull`.
-
-### night-masterclass-2 (2026-12-17) — the edit lane rebuilt on the implicit grab, and a hollow proof caught
-
-The owner ran night-masterclass-1 on the desktop (KDE Plasma 6.8.4,
-KWin, Wayland) and reported the same defects: F8 editing and saving
-still failed, the bubble never attached to the cursor, and the
-click was not smooth in every application. The session log said
-why: every saved carry landed a few pixels from the bubble's home,
-and most letter presses answered "press a bubble first". Three
-causes, each fixed at its root.
-
-- The press law has no clock. night-masterclass-1 judged a carry by
-  two presses inside 500 ms and a rebind by a click inside the same
-  window. A human "press the bubble, then press the letter" is
-  slower than that, and the attach cleared the selection, so the
-  rebind lane refused honestly and often. The law is now
-  press_verdict (src/overlay/scene.rs, pure): a press SELECTS the
-  bubble under the pointer (the amber ring), a press on the
-  selected bubble ATTACHES it whenever it comes, a press while
-  carrying parks it, a press on the empty scene clears the
-  selection. The selection stands until another bubble is pressed,
-  the empty scene is pressed, or F8 leaves the mode - there is no
-  time window anywhere in the lane.
-- The carry rides the implicit grab with a grab offset. The old
-  carry re-centered the bubble under the pointer on attach (every
-  grab moved the bubble by the distance between the press and its
-  center - the small jump) and then relied on UNGRABBED motion
-  reaching the surface after the release. That delivery is the
-  compositor's choice, not the protocol's promise, and on the
-  owner's KWin session the carried bubble never left the few pixels
-  around its home. The bubble is now held at the point it was
-  pressed (grab_offset / carry_pos, pure: the attach moves it zero
-  pixels), follows every motion while the button is down (the
-  Wayland implicit grab - a compositor delivers every motion to the
-  surface that saw the press), and the release after a move drops
-  it. A release without a move keeps it attached, so the
-  double-click flow (attach, follow the free cursor, press to park)
-  still works where the compositor delivers ungrabbed motion. The
-  KWin compositor itself was NOT reproduced or tested: the sandbox
-  has no KWin, no root and no /dev/uinput. What is proven is the
-  lane the protocol guarantees on every compositor.
-- The click is paced. The tap moved, pressed and released inside a
-  few microseconds, all stamped with the same millisecond - a
-  click shape no real button produces. The injector now runs
-  click_schedule (src/inject.rs, the same list the unit suite pins):
-  both aim axes in ONE frame (no intermediate corner), a 15 ms
-  settle, the press, a 40 ms hold, the release. A tap now costs
-  about 55 ms more than before; no benchmark suite exists in this
-  repository, so that figure is the schedule's arithmetic, not a
-  measurement. Whether this removes the owner's "not smooth in
-  Brave and the IDE" report is unverified until the owner retries.
-- A CORRECTION to the night-masterclass-1 entry below. It says the
-  edit battery drives the double-click / carry / drop / rebind
-  lanes on the sway seat. It did not. The battery's whole row block
-  sat indented past a return statement, so the CI run printed two
-  residue rows, counted no failure, and went green while not one
-  edit law was ever proven; the entry's "the failure was in the
-  proof, not the product" was true only of the window and click
-  batteries. The unreachable-block bug also carried a wrong
-  XDG_CONFIG_HOME (one directory too deep, so the player would have
-  loaded its default config instead of the proof layout).
-- The edit battery (scripts/proof/pr_edit.py) is rebuilt and now
-  runs: seventeen declared rows - the player starts, the bubble
-  renders, F8 enters, a press selects (the ring pixel changes), the
-  attach moves the bubble's rim zero pixels, the bubble follows the
-  HELD pointer, the release drops it (the ring returns from white to
-  amber) and it stays put, a letter press 1.5 s after the drop with
-  no fresh click rebinds it (stdout and glyph), a second drag
-  grabbed 18 px off the corner parks the bubble at
-  release-minus-offset and F8 saves exactly (882, 282) to the file,
-  F8 re-enters, the double-click lane follows the free cursor and
-  parks, and the second save persists exactly (476, 572). The
-  click battery gains a pacing row: the kernel's own evdev stamps
-  show the aim-to-press and press-to-release gaps.
-- The battery's pointer is a virtual pointer on the compositor's
-  seat, not a uinput mouse. The first two CI runs of the rebuilt
-  battery failed the press row: the seat never advertised a
-  pointer. The cause is in wlroots' source, not in a race: the
-  proof seat boots sway with WLR_BACKENDS=headless, and wlroots
-  creates ONLY the backends named there. The session owns no
-  libinput backend, so no /dev/uinput mouse can ever reach the
-  seat - it has no pointer device, advertises no pointer
-  capability, and the player, by the Wayland contract, never binds
-  a wl_pointer. The night-masterclass-1 entry's "REAL uinput
-  mouse" never reached the compositor either. The battery now puts
-  a zwlr_virtual_pointer_v1 on the seat
-  (scripts/proof/pr_pointer.py, a hand-written Wayland client):
-  sway adds it to the seat as an input device, which raises the
-  pointer capability, and every motion and button rides the
-  compositor's own seat dispatch - the focus by input region, the
-  enter and motion events, the implicit grab - with a round trip
-  after each request. Every gesture is therefore a protocol fact,
-  not a kernel evdev fact; the evdev lane stays proven on the
-  player's own injector in the click battery. The attach row reads
-  the bubble's rim, a box clear of the seat's cursor image. The
-  codec has a selftest against a fake compositor on a socket
-  (`python3 scripts/proof/pr_pointer.py --selftest`), held to
-  libwayland's own marshalling rules by a literal message (its
-  first CI run lost the seat to a string length that left out the
-  terminating NUL, which a fake built on the same codec could not
-  see) and the request opcodes pinned to the protocol XMLs' request
-  order (its second CI run sent bind as opcode 3, its `since`
-  version, instead of its index 0), and gate-keepers section 2 runs
-  it on every seat.
-- Two guards so a hollow proof cannot pass again. A battery now
-  DECLARES its rows to the ledger (Ledger.require); at the verdict
-  every promised row that never concluded is a FAIL by name
-  (scripts/proof/pr_report.py). And gate-keepers section 2 runs a
-  static reachability sweep over every proof battery
-  (scripts/proof/audit_reachability.py): a statement Python can
-  never execute fails the gate on every seat, before any CI run.
-  The sweep was run against the shipped shape of the edit battery
-  and fails on it by line number.
-
-### night-masterclass-1 (2026-12-16) — the owner's four defects, fixed and proven (the McLaren pass)
-
-- The click-center law: a key press now clicks the bubble's CENTER,
-  not its top-left corner. The corner click was the money defect -
-  the bubble parked over a window's X button missed it by up to
-  half the bubble (the eye aims with the visible circle; the
-  injector aimed at the corner). click_center (src/overlay/
-  scene.rs, pure, pinned by the unit suite) is the single law both
-  the tap and hold paths ride; pr_click's motion rows now pin the
-  center coordinates (724, 324) and (324, 424) - read back from
-  the virtual pointer's own evdev node, not asserted from hope.
-- The grab law: a DOUBLE-CLICK attaches a bubble to the cursor
-  (it follows wherever the pointer goes - the whole output turns
-  into the input region while one is carried, so it never
-  escapes), and a CLICK drops it exactly there and it stays put.
-  The old lane was press-and-HOLD drag; the owner's flow is
-  double-click and carry, and a bare double-click moved nothing.
-  The 500 ms double-click window, the same-bubble verdict, and
-  the region's three shapes (empty / boxes / whole output) are the
-  pure helpers the unit suite pins.
-- The rebind lane: a letter press while editing REBINDS the
-  selected bubble (double-click a, press b - the bubble a becomes
-  b at the same place, same mode, the lowercase glyph). A collision
-  refuses honestly (every key maps to ONE bubble); a no-selection
-  press prints the honest hint instead of a phantom rebind. F8
-  leaving the edit mode settles the session: a carried bubble
-  parks where it stands, every carry and rebind persists in the one
-  settle save.
-- The lowercase law: the bubbles render LOWERCASE glyphs (a bubble
-  bound to b shows b, not B) - 26 hand-drawn 5x7 lowercase shapes
-  join the font, the glyph() fold is gone, and the unit suite pins
-  that lowercase answers the lowercase table.
-- The proof battery grows the edit battery (scripts/proof/
-  pr_edit.py): a REAL uinput mouse (absolute axes + button, the
-  same ABI the player's injector rides) drives the double-click /
-  carry / drop / rebind lanes on the real headless sway seat, and
-  the verdicts are pixel facts (grim screenshots, region diffs)
-  plus file facts (the config's key/x/y rows) plus the player's
-  own stdout. nightproof runs it as the fourth battery. The
-  first CI run caught the battery's own two races - the warm
-  shot was never taken before the player started (the render row
-  compared the player frame against itself: 0 px changed), and
-  every pixel row trusted the first post-event grim frame (the
-  player's repaint lands a hair after the event flush). Both
-  lanes now poll the pair against a deadline, and the rebind
-  row gates on the player's own marker instead of a blind
-  sleep. The CI catch is the battery working exactly as
-  designed: the failure was in the proof, not the product.
-- The letters-are-silent-while-editing law is retired with the
-  drag lane it was written for: the rebind lane replaces it, and
-  the phantom crossfire the silence guarded against stays guarded
-  (the rebind injects nothing - lane_for pins the routing).
-
-### night-depth-cleanup-Z-2 (2026-12-16) — the residue sweep after the hardening and the infra pair
-
-- The fmt residue the SPDX sweep left in the tree's one
-  rustfmt-governed spot: test/cli/version_report_tests.rs's license
-  line assert grew past the 100-column shape when the convention
-  lengthened the string, and check-all's cargo fmt --check refused
-  the tree (the CI catch - the local gate seat that owns this run
-  is the fmt lane, now part of the local battery too). Wrapped to
-  rustfmt's shape; cargo fmt --all --check is clean tree-wide and
-  the release probe's license line stays the contiguous bytes every
-  lane greps (src constant and all three test rows name the same
-  string).
-- The documentation index (docs/README.md) gains the licensing FAQ
-  row - the hardening commit ported the file and the index is the
-  map: one line per file, one claim per file.
-- The residual sweep over the living tree (the dated audit records
-  excluded, history stays as written): zero pr-hygiene references
-  outside the two seats that name it truthfully (the working notes'
-  pointer to the dated audit that recorded it, and the maintenance
-  workflow's supersession note); zero chore/deps-YYYY-MM-DD
-  namespace references in living docs; the CLA/DCO, licensing, and
-  lane references in README, CONTRIBUTING, QA, docs/FAQ,
-  docs/CREDIBILITY, and the docs index each verified against the
-  files and scripts they name (every path exists, every section
-  anchor resolves, the pricing mirror matches the canonical table
-  line-for-line).
-- The re-verification pass over the first pass's own claim (the
-  honest second look): the hardening entry's "zero residual" did
-  not hold the tree - thirteen files still carried pre-hardening
-  header shapes, and the sweep that missed them was the sweep that
-  declared them clean. Nine files rode the bare `OR Commercial`
-  expression (the whole ebpf/ subtree's four - config, manifest,
-  toolchain, and the tap source itself - plus five IP-EVIDENCE
-  records, the trademark provenance among them), three systemd
-  units carried the legacy `Copyright (C)` form under a single
-  AGPL-3.0-only license, and the config example carried no header
-  at all. All thirteen now carry the tree-wide dual expression and
-  the canonical copyright form; the only bare-expression mention
-  left standing is this ledger's own dated record of the convention
-  change.
-- The escape hatch closed behind them, not just the symptom:
-  gate-keepers section 3 had checked only that an identifier line
-  was PRESENT, never what it said, and its file-type case missed
-  .service/.path/.rules/.conf entirely - exactly how the unit files
-  drifted. The section now enforces the reference estate's
-  check-headers law inline: the expression must be the tree-wide
-  AGPL-3.0-only OR LicenseRef-Commercial, the copyright line the
-  canonical SPDX-FileCopyrightText form, exactly one identifier
-  line per file (a duplicate is parse ambiguity to every compliance
-  scanner), every *.sh the OS line, and the case gained the four
-  config types. RULES.md's section-3 row names the strengthened
-  law.
-- The CI catch on the header fix itself: the wholesale battery
-  refused the first push of the thirteen header edits. The
-  evidence manifests (IP-EVIDENCE/manifests/, three lanes) pin the
-  evidence files' bytes - a header-byte change is a covered change
-  with a named recalculation recipe, not a free edit - and the
-  prebuilt manifest's ebpf_tree_blake3 pins the ebpf/ tree the
-  object was built from (section 13's lag). The evidence manifests
-  regenerated through the one recipe (scripts/dev/
-  generate-evidence-manifests.sh, the digest-refresh ritual), all
-  three lanes re-verified 7/7 with the frozen master
-  byte-identical; the prebuilt lane rides the maintenance lane's
-  parity rider - the ONE WRITER rebuilds on the CI toolchain and
-  ships the rebuilt lane as the validated pull request the design
-  intends, the same self-heal a lock sweep rides.
-
-### night-master-infra-1 (2026-12-16) — the dependency lane ships itself (the zejtron machinery, bit-to-bit)
-
-- The weekly lock refresh gains the zero-secret ship lane the
-  reference estate runs: maintenance.yml is the validate + ship
-  pair now. The validate job refreshes every tracked lock
-  (scripts/dev/update-deps.sh), proves the refreshed tree with
-  build.sh check-all -q, and uploads the validated lane as an
-  artifact; the ship job (contents/pull-requests/actions write on
-  the job token alone — no stored token, no bypass actor) restores
-  the lane out-of-tree, commits it, and hands it to
-  scripts/ci/ship-dependency-lane.sh: supersede every stale lane,
-  push the branch, open the pull request, approve the pending
-  pull_request run, dispatch the fast lane on the branch, arm
-  auto-merge (REBASE - one of the two merge methods the quality
-  ruleset allows), and ride the watchdog - green merges the lane,
-  red closes it and deletes the branch with one decision left to
-  the owner. The repo facts the design needs were verified before
-  the port: the ruleset's required check is literally
-  `build.sh check-all -q` (the ci.yml job name), auto-merge is
-  enabled, and ci.yml checks out the pull request's own head
-  commit.
-- The parity rider (night-zen-2, the reference estate's
-  second-order fix) rides the validate job: a sweep that moves
-  ebpf/Cargo.lock lags the ebpf-prebuilt manifest pin, and a
-  lock-only lane would ship a stale provenance pin. The rider
-  proves the lane with regenerate-ebpf-prebuilt.sh --check first
-  and rebuilds only when the pin lags, so the prebuilt lane rides
-  the artifact and a sweep never ships a lane it cannot prove.
-- The never-linger law is closed on the day scale:
-  .github/workflows/lane-janitor.yml (daily 03:00 UTC, the estate's
-  one clock hour) opens with scripts/ci/lane-expiry.sh - every open
-  chore/deps-weekly- pull request older than 86400s (the owner's
-  24h number) closes with an explanatory comment; the draft and
-  unreadable-clock guards never close what cannot be proven stale -
-  and then scripts/ci/lane-janitor.sh sweeps every lane branch no
-  open pull request claims (the open-pull guard and the 90-minute
-  tip-age guard keep a live ship untouched; the deletion rides the
-  git refs endpoint, the nested-name law). The workflow_dispatch
-  input is the owner's instant expiry lever.
-- The retired pr-hygiene lane (workflow + script) is superseded by
-  exactly these two passes: its namespace regex
-  (chore/deps-YYYY-MM-DD) never matched the ship lane's family, its
-  24h law lives on in lane-expiry.sh, and its branch-delete seat
-  lives on in the janitor sweep. No open pull request existed at
-  the migration (verified live: the queue was empty).
-- The static battery's SHA-pin probe gains the local-composite-
-  action exemption the port demanded: `uses: ./.github/actions/...`
-  carries no remote identity to pin against — its bytes ride the
-  commit itself, so the tree hash IS its pin (the same integrity law
-  the evidence manifests enforce); only a remote ref can drift, so
-  only a remote ref must carry the `@`. The whole-chaos lane's
-  "every workflow action rides a SHA pin" row now reads "every
-  remote uses: carries @, local actions ride the tree", and the
-  wholesale gate's own pin sweep (gate-keepers section 9) already
-  held the same shape.
-- Docs sync: the README lane inventory and the on-the-clock
-  paragraph, docs/MAINTENANCE.md's dependency-refresh section, and
-  docs/RULES.md's lane law row now describe the ship + janitor
-  contract; the dated audit records stay as written (history).
-
-### night-master-hardening-1 (2026-12-16) — the legal framework hardened to the portfolio's LTS standard
-
-- The whole legal layer was lifted to the mature reference shape the
-  estate's flagship carries, sized to zenictra's own facts — the
-  pre-lock audit found the framework one generation behind its own
-  manifests: Cargo.toml and ebpf/Cargo.toml already stated
-  `AGPL-3.0-only OR LicenseRef-Commercial` while 187 tracked files
-  still carried the bare `OR Commercial` expression. The convention
-  is now one expression tree-wide, zero residual (bare `Commercial`
-  is not SPDX; the LicenseRef-* namespace is locally defined and
-  needs no registry resolution).
-- LICENSE is the canonical GNU AGPL-3.0 text (the FSF's own
-  formatting, byte-for-byte the reference file), replacing the
-  re-wrapped variant. No hash manifest pins the file; the packaging
-  include list is unchanged.
-- NOTICE is rewritten to the versioned one-page form: the license
-  pointer, the trademark pointer, the two-door forking summary
-  (§2.3/§3.1 of the new trademark policy), the embedded-eBPF-object
-  clause with the three distribution lanes, the repository URL, and
-  the revision footer — Notice revision 1.0 (2026-12-16).
-- TRADEMARK.md is the full versioned policy (v1.0, 2026-12-16):
-  ownership with the IP-EVIDENCE provenance record named, permitted
-  uses (attribution, unmodified redistribution, contribution forks —
-  "unchanged" made mechanically checkable through
-  assets/signature-assets.md's three checksums and the
-  IP-EVIDENCE manifests), the approval-required class, the two
-  fork doors (§4a/§4b), enforcement, and contact. The old file's
-  substance survives verbatim where it was already law; the new
-  sections close what it left implicit.
-- COMMERCIAL_LICENSE.md gains the versioned revision header (the
-  price-move notes below are its change ledger) and the closing
-  documentation disclaimer; its pricing, payment, and tier content
-  is zenictra's own and stands unchanged.
-- CLA.md gains §5 Notification and the gate-backed §6 Acceptance
-  (renumbered from the old §5/§6); the acceptance is now enforced,
-  not wished: `.github/workflows/cla-dco.yml` runs
-  scripts/ci/cla-dco-gate.sh on every pull request, whose verdict
-  is fixture-proven by `--self-test` (11/11 cases green locally).
-  Exemptions are the owner's PRs, bot PRs, and the cla-exempt
-  label.
-- docs/LICENSING_FAQ.md is ported (the reference document's
-  question set, answered with zenictra's tiers, prices, and
-  payment law — the tier table there points at the license's own
-  matrix as the single home of the numbers, and the year-3
-  perpetual crossover is recomputed for zenictra's ladder).
-- `.github/actions/harden-dns` is transplanted (the poisoned-
-  resolver doctrine, L1+L2) as the shared composite action the
-  new lane uses.
-- Docs sync: the README's forking-policy summary now states the
-  two-door law, its pricing mirror re-verified against the
-  canonical table line-for-line, and every touched document
-  carries the closing disclaimer marker the estate's flagship
-  uses.
-- The live gate's cleanup trap rode the function scope it cannot
-  survive (the zylaxium fc1b8a0 catch, ported identical): `live()`
-  built its work dir in a function-local `tmp` and armed the EXIT
-  trap on it — a trap that fires after the function returns, when
-  the local is gone and `set -u` reads it unbound. The port had
-  carried the pre-fix shape, so a live run's PASS verdict still
-  exited 1 (the trap's rm -rf on the unbound name) and the work
-  dir with the PR's JSON shapes leaked. The path now lives at
-  script scope (CLA_DCO_TMP_DIR) and the EXIT trap cleans it; the
-  proof is the A/B live-mode harness (a stub gh feeding the same
-  shapes): pre-fix exits 1 with the dir left behind, fixed exits 0
-  with nothing left in /tmp, and the self-test matrix still holds
-  11/11.
-
-### night-edit-hint-2 (2026-12-15) — the hint yields the line to the mode marker
-
-- The Proof lane caught hint-1 live (the run's only red): the
-  battery's marker reader (`pr_window.py` `_PlayerReader._read`)
-  keeps a 16-char tail of the player's stdout and fires the F8
-  `f8_seen` event when `[edit]`/`[play]` lands inside it — the
-  contract is "the mode marker is the toggle's last print". hint-1
-  printed the law AFTER the marker on the same stream, and the two
-  flushes coalesced into one pipe chunk: the marker sat 90+ chars
-  behind the tail's window, the `[edit]` wait timed out, the row
-  failed early, the session STAYED in edit mode, and the burst below
-  it went silent under the edit lane (60 injected, 0 observed — the
-  letter silence working exactly as night-edit-lane-1 built it, as
-  the wrong side of a stuck mode). The hint now prints BEFORE the
-  marker, so the marker is again the toggle's final token; the
-  marker-first contract is named in the comment (the battery's tail
-  is evidence infrastructure — the product honors it, the evidence
-  does not bend). The exit toggle never carried a hint; `[play]`
-  was and stays the last print on the way out.
-
-### night-edit-hint-1 (2026-12-15) — the edit entry announces the drag law
-
-- The owner's live report ("double click on the bubble, it won't
-  move") was the drag law's discovery gap, not a dead drag lane: the
-  grab is a HOLD (press on the bubble, keep the button down, move,
-  release to drop) — a bare double-click holds nothing and moves
-  nothing, and the mode never said so. Entering the edit mode now
-  prints the law where the session already speaks (the terminal):
-  "zenictra: edit mode — press and HOLD a bubble to drag it, release
-  to drop; F8 back to play". The README's edit-mode paragraph
-  carries the same sentence (landed with night-edit-region-1's
-  paragraph rework). The double-click-and-hold shape the owner
-  described works unchanged: the second press is the grab.
-
-### night-edit-region-1 (2026-12-15) — the edit lane's input region shrinks to the bubbles themselves
-
-- The owner's "dynamic" order, delivered: the edit mode's input
-  region is now EXACTLY the bubbles' own boxes (the pure
-  `input_rects` helper grew the bubble list), not the whole output.
-  Presses on the bubbles arrive and the drag lane works; every other
-  pixel stays with the windows below — the browser, the terminal,
-  Alt-Tab all keep answering while the edit mode is up. Mid-drag the
-  button's implicit grab keeps the event stream on the surface
-  wherever the pointer goes (the Wayland law), and the drop lane now
-  re-applies the region so the settled bubble's NEW box is the one
-  that grabs — without it, the next press would land on the OLD rect
-  while the new home passed clicks through (both the button release
-  and the mid-air `Leave` drop follow the law). Pinned by
-  `the_edit_region_is_exactly_the_bubbles` (two bubbles, and the
-  zero-bubble case: even the edit mode stays click-through).
-
-### night-input-ratchet-1 (2026-12-15) — the play lane regains its click-through after the first edit trip
-
-- The owner's live report ("can't switch window from terminal to
-  browser, must turn zenictra off first") traced to a one-way
-  ratchet in the overlay's input-region lane: `apply_input_region`
-  wrote the whole-output region on BOTH edit transitions, so the
-  first F8 round-trip (edit in, edit out) left the play-mode overlay
-  swallowing every click on the output — the empty click-through
-  region never came back, and window switching stayed dead until the
-  player died. The region rects are now the pure `input_rects`
-  helper (`src/overlay/scene.rs`): play is the EMPTY region (the
-  owner's first law, click-through by construction, restored every
-  time), edit covers the output. Pinned both ways by the scene
-  tests (`the_play_region_is_empty`,
-  `the_edit_region_covers_the_output`).
-
-### night-edit-lane-1 (2026-12-15) — the edit lane silences the injection crossfire
-
-- The owner's live session hit it on the first edit attempt: while
-  the edit mode was up, the injection lane kept firing — a letter
-  press teleported the absolute pointer onto the bubble and the
-  drag lane (the input region open) grabbed it, so every letter
-  press while editing became a phantom drag-and-save (the capture:
-  'w' saved at (52, 499) three times, each save exactly where the
-  previous one left the bubble), a hold-keyup fired a phantom
-  release that could drop a real drag mid-flight, and a deliberate
-  drag kept losing to the teleports. The pure classifier (`lane_for`)
-  now routes a letter in the edit mode to silence — no injection, no
-  held mutation, no print; the drag lane owns the pointer while it
-  is up, and the handler carries only the IO its lane names.
-- Entering the edit mode releases a held button first: the
-  play-mode click completes honestly (the release lands in
-  click-through, on the app it was pressed on), then the input
-  region opens with a clean pointer — a held virtual button would
-  have fought every drag.
-- The F8 release and autorepeat now classify as silence: the
-  release rides the observed domain by design (the filter passes F8
-  press AND release), so the honest drift mark must not fire for it
-  — the `[edit][66]` noise on every F8 press is gone; the marker
-  stays for a genuine observed-domain stranger.
-- Play mode is untouched: the classifier routes the same events to
-  the same halves it always did, pinned on both sides by the lane
-  tests (`the_edit_mode_swallows_the_letter_lane`,
-  `the_play_mode_keeps_the_injection_lane`,
-  `the_f8_toggle_rides_the_down_edge_only`,
-  `an_observed_domain_stranger_is_the_drift_mark`). Verified: the
-  lane tests + check-all + gate-keepers green in the sandbox; the
-  live edit-drag verdict belongs to the owner's compositor seat and
-  the CI battery.
-
-### night-description-1 (2026-12-15) — the total description lands
-
-- The owner's chat order, applied as the project's one total
-  description: "Kernel-level macro engine for Wayland, tapped by
-  pure eBPF, clicked by one virtual pointer. Zero daemon. Boring and
-  serious." Every echo site moved in one change: the README tagline,
-  the Cargo.toml description, the CLI about line, the crate doc
-  comment, NOTICE, and the release body template
-  (.github/workflows/release.yml) — the one echo frontier-1 left on
-  the table. The registry echo cannot move in the tree: crates.io
-  still serves the alpha.3 metadata (alpha.4 never published), and
-  the new description rides the owner's next publish (alpha.5+).
-  The GitHub repository description did NOT move: the session's
-  token carries contents-write, not administration — PATCH /repos
-  answered "Resource not accessible by personal access token" (the
-  night-frontier-1 precedent) — the owner's one click in the
-  repository settings completes that echo.
-- Deliberately untouched: the PHILOSOPHY epigraph (the "quiet kernel
-  witness" motif — its own device, not the description), the
-  GLOSSARY term definitions (what the mechanism is, not how the
-  project speaks), the COMMERCIAL_LICENSE constraint enumeration
-  ("zero daemon, no device grab, Wayland-only" — the legal scope,
-  not the description), and every dated record (the CHANGELOG
-  history, the audits — superseded facts get named, not rewritten).
-
-### night-signature-1 (2026-12-15) — the asset signature lane and the registry verdict contract
-
-- The master logo's detached OpenPGP signature
-  (`assets/zenictra-original-logo-2026.png.asc`, commit c637205):
-  cut with the owner's local SIGN-LOCAL subkey
-  (`825D1B98FC8233A21FDF33266CB3A1E31A796990`, the 2-year-cycle
-  local signing subkey of the pinned master, expiring 2028-12-01),
-  verified live against the repo-pinned key (Good signature, primary
-  fingerprint 42A3...17A3), and documented with the verification
-  ritual in assets/signature-assets.md (the zelynic dff6e1aa shape:
-  the .asc stays outside the three sidecars on purpose).
-- The registry verdict contract, written once in
-  docs/VERIFY_RELEASE.md and pointed at from the README (the zelynic
-  b7e33bb shape): `cargo install zenictra` then `zenictra sig`
-  answers TAMPERED, exit 1, by design — D5 refuses the no-VCS
-  snapshot while D0-D4 pass from the embedded evidence. Proven live
-  from a `cargo package` extract (no .git), and from the sibling's
-  published registry binary (zelynic 80.6.0 from crates.io: 4/6
-  TAMPERED — the D4 proof-pack miss plus the D5 no-vcs refusal —
-  exactly as its own contract documents).
-
-### night-depth-cleanup-Z-1 (2026-12-15) — the digest-refresh ritual tracks the detached-signature law
-
-- assets/tools.md: the SHAKE256 sidecar ritual selected by suffix
-  (`.png`, `.asc`, `.txt` over the whole assets tree) — the shape
-  that predated the master logo's detached signature. After commit
-  c637205 the glob matches the logo's `.png.asc` too, and the ritual
-  verbatim drifts from the committed three-row sidecar. The
-  selection now names exactly the set the b3sum and sha512sum lanes
-  select (the gpg trust anchors plus the tracked png masters), so
-  all three lanes stay one set and the detached signature stays
-  outside it — the law signature-assets.md carries. Verified live:
-  the fixed ritual reproduces the committed
-  `assets/signature.shake256` byte-for-byte, and the triple-lane
-  check reads all OK.
-- The whole-tree docs/comments sweep (the archives excluded): zero
-  stale version references, zero dead file references, zero residual
-  overclaims, zero TODO/FIXME markers; the verdict-class and
-  fingerprint tells consistent everywhere; the no-vcs registry
-  verdict pinned by tests at the policy, ladder, and stamp layers.
-  The tree reads clean.
-
-## [v1.0.0-alpha.4] — 2026-12-15
-
-### night-signature-advanced-1, the family's masked depth matrix (2026-12-15)
-
-The `-V` / `sig` surfaces render the zylaxion estate's exact family
-shape over zenictra's own provenance layers — the port the owner
-asked for after the alpha.3 end-to-end verification (the
-`unrecognized subcommand 'sig'` gap, the bare `zenictra 1.0.0-alpha.3`
-version line next to the sibling's full banner).
-
-What landed:
-
-- the masked provenance layers (D0/D1/D2): the ownership claim embeds
-  as opaque XOR-masked u64 words (`scripts/release/
-  generate-provenance-words.py`, zenictra's own seeds and its own
-  `zenictra/depth-matrix/v1` anchor domain), materializes on `-V`
-  only, and seals with the blake3 anchor over the framed clear
-  payload — at rest the claim exists only as masked words (no
-  printable ASCII run of four or more bytes in either layer, the
-  `masked_words_are_strings_invisible` pin), while the public
-  Copyright and Source credit lines ride plain by the sibling's
-  precedent (`src/cli.rs`), and a patched word breaks
-  `status=verified` by name.
-- the `-V` report: brand header, the build-facts body (`Build:`,
-  `Build-time:` — the Hinnant clock, no time crate —, `Signature:`,
-  `Depth-matrix:`, `Copyright`, `License:`, `Source:`), one shared
-  body for the intercepted `-V` path and clap's own rendering.
-- `zenictra sig`: the six-depth ladder — runtime identity, layer
-  binding, anchor integrity, the running image's own blake3
-  self-hash, the embedded tap object against its build-time stamp,
-  and the build's commit-signature verdict — with the family's
-  three-state rows (`pass` / `unavailable` / `refused`) and the
-  verdict classes AUTHENTIC (6/6, exit 0), UNSIGNED (5/6, the honest
-  missing-provenance-link class, exit 1) and TAMPERED (named first
-  refusing depth, exit 1).
-- the build stamps (night-frontier-2B + night-dragon-maintenance-T1):
-  the three-step commit-sha chain (git, then `GITHUB_SHA`, then
-  `.cargo_vcs_info.json`), the dirty-tree suffix, the
-  `SOURCE_DATE_EPOCH`-honoring build time (the reproducible chain's
-  own bytes carry the same stamp), the lockfile fingerprint, the
-  `ZENICTRA_BUILD` label (release.yml stamps `pro-<platform>`), and
-  the GPG commit-signature verdict verified in an isolated throwaway
-  keyring against the repo's own pinned public key (build/gpg.rs).
-- the supply-chain anchor gate (night-netrunner-Z1): the loader
-  re-hashes the embedded tap object against the build-time
-  `ZENICTRA_TAP_OBJECT_B3` stamp and refuses an unsealed object
-  BEFORE any probe or syscall — the same verdict the sig ladder's D4
-  row renders, one core in `src/ebpf/attest`, so the report and the
-  gate can never disagree.
-- the transparency log (night-netrunner-Z1): every successful attach
-  appends one hash-chained record (timestamp, commit, tap digest,
-  signature state, chain step) to
-  `/var/lib/zenictra/attestation.log` — replayable by any reader,
-  edited lines named by number, fail-open (the log is evidence, not
-  a gate).
-- the registry lane's prebuilt object now verifies its manifest
-  blake3 pin at build time (the dependency-free blake3 lives in
-  build/blake3.rs; the committed-time gate already enforced the pin).
-- the release lane's verify step greps the MATERIALIZED `-V` surface
-  (the build label, the tag version, the manifest, `status=verified`,
-  the license bytes) and gates the sig verdict on the class —
-  AUTHENTIC or the honest UNSIGNED pass; TAMPERED dies before
-  publish.
-
-Honest state of D5: this cycle's commits carry no GPG signature (the
-key-holding host signs the estate's releases; the ladder reports the
-fact as UNSIGNED (5/6), never hides it). When the maintainer's
-signed commits ride the release tag, the same binary grammar reads
-AUTHENTIC (6/6) — the verdict upgrade needs no code change, only the
-signed-commit provenance it verifies.
-
-### the alpha.4 tag's first live runs — two latent lanes, the honest recovery (2026-12-15)
-
-The v1.0.0-alpha.4 tag was the signature tree's first execution of
-both tag-event lanes, and each returned a verdict worth its bytes:
-
-- The registry lane went red at the verify build: couldn't read
-  build/vcs.rs (build.rs:82, exit 101) — the include allowlist
-  predates the stamp suite, so the tarball carried a build script
-  naming five `#[path = "build/..."]` modules it did not carry, with
-  the pinned fingerprint (the D5 stamp's and the attest policy's
-  compile-time include_str!) missing one line behind. The fix ports
-  the sibling's exact shape: build/*.rs and
-  assets/gpg/pinned-maintainer-fpr.txt ride; the armored public key
-  stays a repo-side lane on the fail-close law (a tarball build has
-  no HEAD to verify). The local proof, by the registry lane's own
-  standard: the packed extract builds a complete running
-  zenictra 1.0.0-alpha.4 on plain stable with bpf-linker absent from
-  PATH — -V renders the masked matrix status=verified, sig renders
-  the ladder with the honest exit contract.
-- The release lane went green end to end (the release object, the
-  full five-asset estate, the materialized -V surface, the
-  sig-class gate). Gate-keepers returned the honest pair: the
-  sig-class gate's ::error line tripped the yamllint 120 law
-  (138 > 120) — and the step's bash -e order died there, masking
-  the next failure one command behind: the pinned codespell 2.4.3
-  flags fpr in 27 places across the stamp suite. fpr is the GPG
-  --with-colons field the sign lanes parse (/^fpr:/ is the
-  protocol's own string, unrenamable) — it joins the
-  project-vocabulary ignore list beside bpffs/evdev/uinput. The
-  ::error message hoists into two assignments; the emitted verdict
-  text is byte-identical.
-- The registry verdict for alpha.4 itself: NOT published — the
-  version never reached crates.io (the idempotency probe's own 404
-  is the record), the tag's lanes ran on the pre-fix tree, and the
-  no-re-cut law holds (a tag whose release object exists is final;
-  the alpha.1 lesson). The GitHub release stands verified; the
-  registry leg rides the next sanctioned cut, which packages from
-  the fixed include list. The fixes ride main as one commit whose
-  own gate re-proved the mirror, the staged modes, and the pinned
-  lint quad clean (actionlint 1.7.7, yamllint 1.38.0, codespell
-  2.4.3).
-
-## [v1.0.0-alpha.3] — the redacted static musl release — 2026-12-15
-
-### the byte-compare that caught a pre-existing leak (2026-12-15)
-
-alpha.2's release shipped, and the end-to-end verification went one
-step deeper than any earlier release's: the shipped binary's sha was
-compared against the reproducible chain's bytes on the SAME commit —
-and they differed. The bisect (local builds isolating each flag and
-epoch, byte-region analysis, string extraction) found the cause, and
-it is OLDER than the musl migration: the release matrix's
-rustflags ride an Actions `env:` value, and GitHub Actions passes
-`${HOME}` / `${GITHUB_WORKSPACE}` through env values LITERALLY — the
-runner never shell-expands them. The redaction prefixes therefore
-matched nothing, and every release binary since the first gnu cut
-embedded the build machine's absolute paths (74 `/home/runner/...`
-strings in alpha.2's artifact — the reproducible chain's bytes carry
-ZERO; its recipe exports in bash, where the variables expand). The
-rebuild-equality claim in VERIFY_RELEASE.md was never true for any
-released binary; no lane had ever compared the two before. alpha.2's
-published bytes stay exactly as shipped (crates.io versions are
-permanent; the GitHub release tarball stays up with this record) —
-the defect is a build-hygiene leak, not a runtime defect: the binary
-verified static, execution-proven, checksummed, and signed.
-
-### what alpha.3 fixes (2026-12-15)
-
-- The release lane composes its RUSTFLAGS in a bash step — where
-  `${HOME}` and `${GITHUB_WORKSPACE}` expand exactly like the
-  reproducible recipe's export — and pins the composed string into
-  GITHUB_ENV. The matrix's rustflags stay the documented token
-  source the parity gate reads. The e2e payload lane carries the
-  same compose law.
-- The redaction contract is now a VERIFIED lane step, not an
-  assumption: the release verify greps the shipped binary for
-  `/home/` and fails loud on a single hit (the payload verify
-  carries the same check). The rebuild-equality claim in
-  VERIFY_RELEASE.md becomes true as stated for alpha.3 onward.
-
-## [v1.0.0-alpha.2] — the static musl release — 2026-12-15
-
-### the name law, and the first real ship (2026-12-15)
-
-The v1.0.0-alpha.1 tag name is platform-locked: the prior session's
-recovery deleted a published release to free its tag, and GitHub's
-released-tag-name protection has declined the name's re-creation
-through every programmatic shape since (annotated, lightweight,
-API-ref — the fresh-name probe stays accepted; both probes deleted
-immediately). The estate's own record named the two doors: the
-owner's hand, or the sanctioned next prerelease. This ship takes
-the sanctioned door: the tree carries v1.0.0-alpha.2 and it is the
-FIRST release that actually reaches the public — no tag, release,
-or registry version ever shipped under the alpha.1 name.
-
-### what alpha.2 ships (2026-12-15)
-
-The static musl release (the full record rides the
-night-supercharger-musl subsection below, in the alpha.1 section —
-the same tree lineage, its work lands here as the shipped bytes):
-
-- one release leg: linux-amd64-v3-musl — x86-64-v3, fully static
-  (static-pie musl: no dynamic loader, no glibc version floor, no
-  distribution package prerequisite; zenictra is pure Rust and
-  bakes its whole libc in — the estate-honest split from zylaxion,
-  whose dynamic pipewire/alsa stack demands glibc);
-- the static posture is verified where it ships: no INTERP program
-  header, no DT_NEEDED entry — in the release lane, the e2e
-  payload, and the reproducible chain alike;
-- the release tarball: zenictra-v1.0.0-alpha.2-linux-amd64-v3-musl
-  .tar.gz, three checksums (SHA-512, BLAKE3, SHAKE256), the pinned
-  SIGN-CI GPG signature when the secrets are configured;
-- the crates.io publish rides the same tag: 1.0.0-alpha.2 on top
-  of the 0.0.1 name-reservation placeholder, same crate, same
-  owner.
-
-## [v1.0.0-alpha.1] — the uaccess grant, the v3-only contract, and the registry lane made real — 2026-12-15
-
-### night-supercharger-musl (2026-12-15) - the release goes fully static (musl); the estate's libc split from zylaxion becomes law (the bytes ship as alpha.2 — the alpha.1 name never reached the public)
-
-The owner's supercharger mandate: the release is musl, not glibc —
-and the estate-honest reason it CAN be: zylaxion's dynamic
-pipewire/alsa stack demands glibc, zenictra is pure Rust (aya,
-clap, nix, the pure-Rust wayland backend — no C dependency anywhere
-in the graph) and bakes its whole libc into the binary. The
-shipping shape becomes static-pie musl; zylaxion keeps its glibc
-shape. Verified locally BEFORE the commit: the alias binary is
-static-pie-linked, stripped, 1.7M, `zenictra -V` runs, no INTERP
-program header, `ldd` refuses it.
-
-- The release matrix ships one leg: linux-amd64-v3-musl
-  (x86_64-unknown-linux-musl, -C target-cpu=x86-64-v3). The gnu
-  leg's eager-RELRO token (-Wl,-z,now) retires with it — a static
-  binary has no GOT for it to protect; the ASLR posture rides
-  static-pie itself. The static contract is VERIFIED in the lane
-  (no INTERP program header + no DT_NEEDED entry — the ABI truth,
-  phrasing-independent), never assumed.
-- The alias estate renames with it: pro-linux-amd64-v3-gnu ->
-  pro-linux-amd64-v3-musl (own profile seat, parity-checked), and
-  pro-native-gnu stays the desktop dev tier (dynamic glibc, never
-  shipped). The parity gate compares the target-cpu token set —
-  green.
-- The reproducible recipe (scripts/release/repro-build.sh) carries
-  the same flag string on the musl target, and the two-host chain
-  verifies the reproduced bytes ARE the static shape —
-  reproducibility of the wrong shape would be a perfect
-  reproduction of a mistake.
-- The e2e payload builds the shipping shape (static musl) so the
-  KVM kernel matrix tests what the release ships — the payload
-  verifies its own static posture before the VMs boot it, and
-  static is the only shape that boots identically in every VM
-  pocket whatever userspace the guest image carries.
-- The installer builds through the renamed alias (idempotent
-  rustup target add for the musl std; no musl-gcc anywhere —
-  rustc's self-contained linking supplies the whole runtime from
-  the rust-std component).
-- One portability finding the gnu build could never see: musl's
-  headers type ioctl(2)'s request `int` where glibc types it
-  `unsigned long` — src/inject.rs now carries a cfg-paired
-  request-dialect conversion, value-preserving on both sides (every
-  uinput request number is a small fixed constant).
-- The docs (README, VERIFY_RELEASE, MAINTENANCE) carry the new
-  shape and the user-verifiable static checks; the release
-  tarball is zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.
-
-### night-independent-4 (2026-12-15) - the uaccess grant, the v3-only contract, and the registry lane made real
-
-The owner's five mandates, landed and proven (the dated record:
-docs/audit-night-independent-4.md): the daily verbs lose their last
-group membership, the release output collapses to one v3 package,
-the registry lane stops being a promise and starts being a fact,
-and the tree carries v1.0.0-alpha.1.
-
-- The /dev/uinput grant moves to the udev uaccess rule (the REV 5/6
-  law): scripts/package/60-zenictra-uinput.rules plants a
-  session-scoped logind ACL for the active seat user - no permanent
-  group, no sudo for `on`, no `/dev/input` read anywhere. The
-  installer plants it (step 5/6), the uninstaller removes it, and
-  the injector's refusal names the rule recipe.
-- The release contract becomes v3-only: the release matrix, the
-  alias estate, the parity gate, the installer's CPU floor, and the
-  docs all carry one shipping tier - and every release artifact is
-  now execution-proven (`--help` runs on the runner; the byte-wise
-  v4 arm is gone with the tier).
-- The crates.io lane stops being structurally dead: cargo's package
-  walk cannot carry the nested ebpf/ package, so the first tag
-  would have panicked the publish's verify build. The zylaxion
-  ebpf-prebuilt shape lands - the one-writer regenerate script, the
-  blake3-pinned manifest, the dual-lane build.rs, the parity battery
-  (wholesale gate section 13), the pinned reference b3sum in the
-  bootstrap - and the packed extract now builds a complete running
-  binary on the stable toolchain alone (proven locally, bpf-linker
-  absent from PATH).
-- The vendored wlr layer-shell XML rides the registry tarball (the
-  live extract finding: the wayland-scanner macros panic without
-  it).
-- The first release cut surfaced two latent tag-lane defects (both
-  lanes had never executed anywhere before): the wait-for-ci poll's
-  f-string expressions carried escaped quotes (a syntax error on
-  every CPython), and the release asset enumeration collapsed its
-  list to one space-joined pattern that matched nothing. Both fixed
-  on the repaired head the tag re-cuts from; the record rides
-  docs/audit-night-independent-4.md.
-
-- The publish gate's own semantics were corrected on its second
-  live run: the watcher now reads the branch CI lane (ci.yml,
-  matched by workflow path) instead of every Dragon Guard run on
-  the tagged commit - the tag-event lanes run in parallel with the
-  gate and could never be all-green while it polled.
-
-- SECURITY.md loses two stale lines (the 6.1 floor -> the 6.6 law;
-  "no udev rules" -> the uaccess grant) and the bump lane learns to
-  carry the prebuilt manifest it now stales.
-
-## [v0.2.0] — the machine setup estate — 2026-12-14
-
-### night-infra-1 (2026-12-15) - the machine setup estate: the one-command installer, the version manager, the parity gates
-
-The zylaxion maturity port, sized to this tree's truth: the owner's
-mandates — infra setup one-click install-on-my-machine, the version
-bump machinery, the dependency maintenance update — land as the
-family's standard shapes (the dated record:
-docs/audit-night-infra-1.md):
-
-- The build shapes become named (the build-from-source law, the
-  zylaxion night-dragon-maintenance-3 standard): `.cargo/config.toml`
-  carries the pro- alias family — pro-native-gnu (the host dev
-  tier), pro-linux-amd64-gnu (the portable baseline),
-  pro-linux-amd64-v3-gnu / pro-linux-amd64-v4-gnu (the two release
-  matrix legs) — and the root Cargo.toml gains the profile estate
-  ([profile.release] at fat LTO + codegen-units 1 + strip, the
-  alias profiles inheriting it unchanged), so no script lane ever
-  rides a bare `cargo build --release`. The parity contract is
-  held by a new gate (scripts/gates/check-release-parity.sh):
-  each matrix leg's -C codegen tokens in the alias must equal
-  release.yml's matrix rustflags — green on its first run, both
-  legs, and wired as gate-keepers section 11.
-- The one-command installer (scripts/package/
-  install-on-my-machine.sh + uninstall.sh, the zejtron family
-  shape): CPU-level detection (x86-64 v3/v4) picks the
-  parity-checked alias, the binary lands in /usr/bin/, and the
-  systemd estate installs with it — assets/zenictra-attach.service
-  (the boot oneshot that plants the tap every boot; NOT a daemon)
-  and assets/zenictra-handover.{path,service} (the first-login
-  hand-over that re-runs the attach so the boot pins land owned by
-  the desktop user — the loader's hand-over lane already spoke
-  this protocol; the units only drive it). The estate-honest
-  difference from the zylaxion installer: zenictra has NO
-  prebuilt eBPF lane (the tap object is source-built at build
-  time, never committed), so the one-command promise includes the
-  prerequisites — the installer runs the bootstrap when the eBPF
-  lane is missing, and the next-steps block names the ONE account
-  permission `on` asks (the uinput group). The uninstaller
-  sweeps the binary seats (/usr/bin, ~/.local/bin,
-  ~/.cargo/bin), the units, and the kernel side (detach), and
-  PRESERVES the live config by default (the bubbles are the
-  owner's, not the installer's) — --purge removes them.
-- The version manager (scripts/dev/version-to.sh, the zylaxion
-  shape adapted): one command moves the root manifest, every
-  own-version sibling manifest (the scan discovers ebpf/ and
-  fuzz/, never names them), every sibling's own Cargo.lock
-  (two-speed offline/online resync, verified per entry), the
-  README version surface (probed honestly — none exists to
-  rewrite), and the CHANGELOG ledger; --commit rides the release
-  commit with its tagline. The prebuilt-lane refresh of the
-  zylaxion bump is replaced by the source-build law: nothing
-  committed, nothing to regenerate. The after-the-fact arm is a
-  new gate (scripts/gates/check-version-parity.sh, wired as
-  section 12) and two batteries — the changelog carry battery and
-  the sibling-scan battery (ten fixtures each, functions
-  extracted verbatim from the shipped script, wired as section
-  13) — all green on the shipped tree.
-- The ledger adoption: the CHANGELOG migrates to the family's
-  ledger format — the `## [Released]` list, each release's own
-  section, the running cycle under `## [Unreleased]` - and the
-  0.1.0 record moves under `## [v0.1.0] — the M0 estate —
-  2026-12-13` unchanged (its prose is history; only its heading
-  shape moves).
-- The dependency maintenance update rides the one recipe
-  (scripts/dev/update-deps.sh): all three tracked lock surfaces
-  (root, ebpf, fuzz) refreshed through the recipe this cycle —
-  zero packages moved, every lock already at its latest
-  MSRV-compatible versions (the tree was bootstrapped fresh), and
-  cargo-check clean on the checked tree. The weekly maintenance
-  lane (maintenance.yml) keeps running the same recipe on its
-  Sunday seat.
-- The doc surface brought current with the estate: the maintenance
-  handbook gains the version ladder (the one sanctioned bump tool,
-  its five lanes), the gate-keepers section table (1-13, the
-  unwired-gate law named), and the release moves ride the bump; the
-  README gains the release-shapes section (the alias law), the
-  one-command install, and the uninstall; CONTRIBUTING names the
-  sanctioned bump tool and the alias law; the law inventory gains
-  the bump-tool row and the alias-law row; the docs index and NOTES
-  pointer chains carry the new record (docs/
-  audit-night-infra-1.md).
-- The bump: v0.2.0 (the owner's call) — the first release of the
-  machine setup era, cut by the version manager itself: the
-  ledger line, the detail carry, the manifests, the locks, one
-  command.
-
-## [v0.1.0] — the M0 estate — 2026-12-13
-
-### night-art-master-1 (2026-12-15) — the master identity lands: the logo, the evidence estate, the freeze
-
-The owner contributes the 2026 original artwork and the identity
-estate ports from the sibling zylaxion standard, sized to this
-tree's truth (the dated record: docs/audit-night-art-master-1.md).
-Six commits, one task:
-
-- The artwork lane: the raw pick (1,162,455 bytes, 1254x1254)
-  enters verbatim; the active master
-  `assets/zenictra-original-logo-2026.png` takes the family's
-  round-corner canvas (1254x1254, the 68px corner radius recipe,
-  `assets/tools.md`) - corners transparent, edges and interior
-  opaque, verified at the exact arc geometry.
-- The integrity lanes: the live-estate sidecars
-  (`signature.b3sum`, `signature.sha512sum`, `signature.shake256`)
-  pin every active asset; the anchor rows hash byte-identically
-  with the zylaxion registry on all three lanes, so the two
-  ledgers cross-pin each other on the shared trust anchors.
-- The provenance record: `IP-EVIDENCE/` opens with the raw pick's
-  verbatim archive, the selected master's byte-identical twin, the
-  human record, the decision log, the conversion recipe (with the
-  Pillow render-lane honesty note), the timeline, and the
-  triple-hash manifests over seven evidence files - 7/7 on all
-  three lanes. The archive seat stays honestly empty (no
-  superseded state exists; an empty scaffold would be theater).
-- The freeze becomes law: `scripts/gates/check-evidence-hashes.sh`
-  (structure + three lanes + the master's byte-identity, first run
-  green) and the one recalculation recipe
-  `scripts/dev/generate-evidence-manifests.sh` land; gate-keepers
-  grows to ten sections with the honest skip contract (b3sum
-  absent locally warns and skips), and the Dragon Guard lane
-  installs the sha256-pinned b3sum 1.8.7 so the evidence seat
-  never sleeps on a push. RULES gains the freeze's rows;
-  MAINTENANCE's pin table grows to three tables.
-- The tree wears the identity: the README takes the family header
-  shape (the centered master at the 260px seat, the tagline, the
-  blockquote, the linked badge, the trademark footer), the layout
-  gains the `assets/` and `IP-EVIDENCE/` rows, and the trademark
-  section points at the governance page and the provenance record.
-- The ledger closes the standing deferral the right way - by
-  landing: the logo/IP-EVIDENCE claim enters the credibility table
-  with its instrument (gate section 10), the rendered-look honesty
-  note replaces the out-of-scope row, and a numbering bug found on
-  the way (row 7 twice, the tail rows off by one) is fixed with
-  the same edit. The docs index's stale newest pointer is healed
-  to the current newest.
-- Verified on this machine: the three evidence lanes read back
-  clean (b3sum -c, sha512sum -c, the explicit-squeeze SHAKE256
-  check), the evidence gate green on its first run, the sidecar
-  lanes green, and the wholesale gates green with the new section.
-  The live lane verdicts belong to the CI lanes this push
-  re-burns. Docs/assets only: no code, no lockfile, no law that
-  the cargo lanes police moved - the A/B benchmark is skipped by
-  the estate's own rule.
-
-### night-catch-1 (2026-12-14) — the first M2 push's CI catch: five red lanes, five named roots
-
-The first `night-vision-1` push burned five of the thirteen lanes;
-this lane names each root and fixes it at the layer that owns it
-(the dated record: docs/audit-night-catch-1.md). No law moved:
-
-- Gate-keepers (codespell): the same misspelled word twice in the M2
-  doc comments (config.rs, on.rs) — the dictionary's own word,
-  "unparsable", lands instead (not an ignore-list entry: it is not
-  project vocabulary). The same word then appeared QUOTED in this
-  lane's own records; the second gate-keepers catch rewrote the
-  quotes out of the tree — the gate scans what the file says, not
-  what the author meant.
-- Cross-Arch Parity (arm64): the injector built its device name as
-  a hard-coded `[i8; 80]`, but `uinput_user_dev`'s `name` is C
-  `char[80]` — signed on x86, UNSIGNED on aarch64, so the arm64
-  build died on `expected [u8; 80], found [i8; 80]`. The name now
-  builds in the kernel's own char width (`libc::c_char`), as a
-  pure unit-pinned builder; the local `cargo check --target
-  aarch64-unknown-linux-gnu` walks the same verdict as the lane.
-- Proof (the python battery): pr_click.py still imported `EV_ABS`
-  from pr_inject, whose M2 rewrite carries only the writer's half
-  of the ABI. `EV_ABS` is the reader's own constant (the click's
-  aim half) and now lives in pr_click's local ABI block, beside
-  ABS_X/ABS_Y/BTN_LEFT; the full fleet import chain is green
-  locally (the exact failure the lane died on).
-- Supermassive + Supermassive E2E (one Rust root, one harness
-  root, both killed every player spawn):
-  - The scene called `wl_seat.get_pointer` at bind time — a
-    protocol error on a seat that never advertised the pointer
-    capability (the headless CI seats advertise none), which kills
-    the whole connection. The bind now rides the seat's capability
-    event, exactly once per scene; a pointerless session simply
-    keeps its edit lane closed while play mode works untouched.
-  - The E2E legs ran the engine under a micro-VM init whose HOME is
-    "/", and the `sudo -E` player spawns inherit it — so the M2
-    config seed parked itself at `/.config/zenictra` and every
-    player refused to start. The shared seat now owns a session
-    config home (chowned with the workdir, torn down with it) and
-    every spawn carries `XDG_CONFIG_HOME` explicitly — the same
-    discipline the proof battery's own fixtures already rode.
-- Verified on this machine: cargo fmt --check, clippy
-  `--all-targets -D warnings`, 82/82 unit tests (the name builder
-  gained one), codespell clean, gate-keepers 9/9, the proof fleet
-  import chain, and the aarch64 cross-check. The live seat verdicts
-  (sway spawn, tap, click readback) belong to the CI lanes this
-  push re-burns.
-
-The second wave — the render rows, and one real bug behind them:
-
-- The first fixes held (players spawn on every seat now); the red
-  moved one layer deeper, to the render rows. A throwaway probe
-  branch (probe/render-catch, four pushes, deleted after) replayed
-  the batteries' exact fixtures while KEEPING what the standing
-  lanes throw away — the screenshots, the player's own words, and
-  finally the reader's internal state, logged call by call. The
-  findings, each named at the layer that owns it (the dated record:
-  docs/audit-night-catch-1.md):
-  - pr_window's A_REGION packed width/height into diff_region's
-    documented (x0, y0, x1, y1) convention — every render row
-    compared an EMPTY range while the probe's kept shots showed the
-    bubbles painting exactly at their proof coordinates. The region
-    packs the convention it was documented to carry; row 1 now
-    measures 1804 px of real bubble.
-  - The row-2 ghost: the await's clock started AFTER the press plus
-    the keyboard's UI_DEV_DESTROY (a slow sysfs teardown) while the
-    player answers in under a millisecond — the await discarded the
-    already-arrived letter as stale and timed out on a letter the
-    reader held. The clock now starts before the stimulus, the
-    contract every other caller already kept, and await_letter's
-    docstring names it.
-  - sm_bubble sampled the retired M1 spike's top-left corner while
-    the M2 scene plants its bubbles elsewhere. The engine now
-    plants a known row after the journey (five tap bubbles, q..t,
-    in the seat's own config home — the proof fleet's
-    battery-owned-config discipline) and the battery samples that
-    exact window with exactly those keys.
-  - The micro-VM's hand-made /dev/uinput node is root-only; the
-    E2E legs' players died at the injector door with the honest,
-    named refusal. The engine makes the uinput grant itself — the
-    mode bit, named in the ledger, the CI shape of the owner's
-    documented uinput group.
-  - ONE REAL PRODUCT BUG: set_edit wired only the state's edit
-    flag; the style snapshot's flag — the one the pure renderer
-    reads for the ring color — never flipped, so the edit ring
-    never brightened. The pure tests could not see it (they set
-    the style field by hand); the live battery did. One setter,
-    both flags.
-- The close: 13/13 Dragon Guard lanes green on the pushed head —
-  the full proof battery on x86 and arm64, the whole supermassive
-  chaos on the runner, and the FULL battery on the 6.6/6.8/latest
-  guest kernels through the KVM E2E legs. The probe branch is
-  deleted; the method it stood for stays in the audit doc: keep
-  what the lane looked at, and replay the claim with the evidence
-  in hand.
-
-### night-vision-1 (2026-12-14) — the owner vision build-out (M1 + M2)
-
-The owner's product vision landed end to end: zenictra is now the
-personal multi-typing macro tool the discussions specified — a
-config of bubbles, keys that click them through one virtual pointer,
-and an edit mode that persists drags (the dated record:
-docs/audit-night-vision-1.md):
-
-- The config file (`~/.config/zenictra/zenictra.toml`, XDG
-  respected) landed with a HAND-WRITTEN TOML subset parser and
-  writer — the serde family stays banned and the estate
-  serializes nothing (30 tests pin the parser, the bands, and the
-  round-trip). The bands are the owner's spec: at most 100 bubbles,
-  one per key a..z, opacity 0.1..=1.0, size_px 12..=64, tap|hold
-  modes, pixel coordinates. A missing file plants the default
-  movement square on first `on`; the example file carries the
-  W/A/S/D-hold + Q-tap shape.
-- The tap's value law moved to M2: presses AND releases pass
-  (autorepeat still dies in-kernel) — a hold bubble needs the up
-  half. Single-sourced in filter.rs, pinned by the userspace tests,
-  and re-embedded through the nested nightly build.
-- The injection lane (M1): ONE virtual pointer — a kernel-created
-  uinput device with absolute axes spanning the session's output
-  plus BTN_LEFT (the ydotool shape, the only aiming that works on
-  Wayland). tap() = move+press+release; press()/release() are the
-  hold halves; the axis guard refuses out-of-range aims; the open
-  refusal names the uinput-group fix. The five uinput ioctl
-  numbers are spelled with their _IOW/_IO derivation (libc does not
-  export them on every target).
-- The scene (the renderer): every configured bubble on ONE
-  fullscreen layer-shell surface — the purple gradient (#a855f7
-  into the config's grey), the config's opacity through
-  premultiplied ARGB, the letter scaled to fit, the press
-  brightening, the grab wearing a white ring, the edit ring
-  brightened. Play mode is click-through by construction (the
-  empty input region precedes the first frame). The edit mode
-  flips the input region, the pointer drags (hit-test pinned, the
-  grab offset kept, the clamp law shared with placement), and a
-  release hands (key, x, y) drops to the player, which persists
-  them into the config file — the only write the player ever makes.
-- The player switch: `on` loads the config, raises the scene,
-  creates the virtual pointer, opens the ring — all BEFORE the gate
-  flips (fail-before-start; every refusal names its fix). F8
-  toggles the edit mode; the one-button law bookkeeps the held set
-  (the virtual button lifts when the LAST held key lifts). The M0
-  single-bubble lane retired (bubble.rs deleted; BubbleError lives
-  in the scene; the spike rides the scene on the default layout).
-- The proof battery grew the click battery: pr_click.py reads
-  zenictra-virtual-pointer's EVDEV NODE back — tap = ABS(700,300) +
-  BTN_LEFT 1 -> 0; hold = pressed until the keyup; the one-button
-  law byte for byte. pr_window.py rides the M2 semantics (startup
-  render, pressed-vs-released pair, F8 flip + restore) and grants
-  /dev/uinput the way the owner's uinput group does.
-- Deliberately not claimed: the compositor's consumption of the
-  injected pointer and the KWin seat (the owner's acceptance run);
-  overlapping gestures share one button by the one-button law —
-  named, not hidden.
-
-### night-independent-3 re-verification (2026-12-14) — the source-only law armed
-
-The fresh-session verification pass over the standing head, and
-the hunt's one real find (the dated record:
-docs/audit-night-independent-3.md):
-
-- The live fleet re-verified before any change: thirteen of
-  thirteen lanes green on 99f1f1d; the proof battery's verdict
-  re-read from the log archive (PASS, 29 probes, 0 skipped — the
-  bubble renders 5024 px, F8 hides it, the burst rides 60/60); the
-  pricing and contact parity re-measured against zylaxion cell for
-  cell. The claim held: not a gimmick.
-- The find: fourteen committed .pyc files (two __pycache__
-  directories) had ridden the ledger commit itself past every
-  standing gate — the .gitignore parity gap (zylaxion's rule never
-  ported), the language sweep's designed binary-skip, and the
-  spawn-side-only PYTHONDONTWRITEBYTECODE guard, each named.
-- The fix: the residue removed; the zylaxion .gitignore rule
-  landed; gate-keepers section 2 gained the tracked-bytecode sweep
-  (proven by its own A/B: RED with fourteen findings on the
-  residue, GREEN after the removal; no section renumbering);
-  RULES.md carries the law row.
-- The fix commit's fleet: thirteen of thirteen lanes green on the
-  first run (ad6d13c), the proof battery's numbers identical to
-  the standing head's — the zero-delta prediction answered by the
-  fleet, the benchmark law's A/B.
-
-### night-independent-3 (2026-12-13) — the total infra parity
-
-The owner's mandates landed end to end: the kernel floor to 6.6
-LTS, the release era, the proven-laws lane, the resource contract,
-the supermassive engine, the KVM kernel matrix, the cross-arch
-battery, and the docs estate (the dated record:
-docs/audit-night-independent-3.md):
-
-- The kernel floor moved to 6.6 LTS (the owner's law: ">6.6 lts+"):
-  the loader's comparison cell, its messages, the tests (6.1 is the
-  pinned supersession case and refuses), the floor's dated history
-  entry, and the KVM refusal witnesses that prove the refusal live.
-- The proven-laws lane (kani.yml + src/ebpf/kani_proofs.rs):
-  twenty-two bounded-model-checking proofs in five legs — six
-  symbolic harnesses (the 6.6 floor verdict equal to the numeric
-  law, the rc suffix verdict-neutral, the observation domain EXACT
-  over all 2^32 keycodes, the filter/keys/glyph cross-file drift
-  laws) plus sixteen boundary cells riding ONE HARNESS PER CELL (a
-  literal release, literal numbers - the corpus-array walk's
-  solver wall retired with the per-cell reshape, the twelve-minute
-  cap universal). Solver boundedness is a design law: every
-  symbolic string a harness walks is a one- or two-digit release
-  component, and no harness body carries a corpus array or a
-  byte index.
-- The release era, dormant until the owner tags: the strict-tag
-  Release lane (v3/v4 gnu tiers, full RELRO, the reproducible
-  chain's own redacted flag string, flat-archive invariant, three
-  checksums, the fail-closed pinned-signer GPG import,
-  inventory-asserted draft-then-publish), the two-host reproducible
-  chain with the committed deterministic recipe, the CI-gated
-  crates.io publish with the 413 size gate and the registry
-  idempotency probe, and the release verification record with the
-  pinned fingerprints.
-- The resource contract: the RRC session over the release binary
-  (SURFACE/TAP/SEAT/COLD/WARMUP/HIGH-OP/DRAIN), the parser tier
-  selftested rootless (24 checks), the first-contract RSS ceiling
-  named calibration-open, the machine-readable report as an
-  artifact.
-- The supermassive engine: the whole-chaos battery (journey with
-  every refusal shape named, tap metrics over all 26 letters with
-  percentiles, bubble render metrics — dirty cells, density,
-  entropy, cadence —, the 500-key storm, the idle witness, the
-  static/repro/BTF batteries, the no-residue drain). The self-test
-  lane ran for real in-session on the built release binary (15
-  probes, PASS); sm_ux is named-skipped (no UX layer exists to
-  audit).
-- The KVM kernel matrix (supermassive-e2e.yml): six legs — the
-  5.4/5.15/6.1 refusal witnesses (the superseded floor refusing
-  live) and the 6.6/6.8/head full batteries, the guest init as
-  PID 1 under the sentinel relay contract, the sha256-pinned
-  foreign kernel artifacts.
-- The cross-arch parity lane: the whole proof battery on the arm64
-  runner (the bootstrap and the pinned bpf-linker carry aarch64
-  prebuilts).
-- The docs estate: FAQ, PHILOSOPHY, GLOSSARY, MAINTENANCE,
-  UNPRIVILEGED_BPF_STANCE, EBPF_ONLY_VS_DAEMON, BRANDING,
-  CREDIBILITY, and the docs index — written from this tree's own
-  facts, every claim naming its instrument.
-- The fleet's verification, live: THIRTEEN of thirteen lanes green on
-  the standing head (the dated record carries the run ids), the
-  kernel matrix's six legs green end to end - the 5.4/5.15/6.1
-  refusal witnesses AND the 6.6/6.8/head full batteries - the arm64
-  battery green, the two-host reproducible chain byte-identical,
-  the proof battery PASS (29 probes), the resource contract session
-  PASS, the supermassive whole-chaos PASS on the runner, and the
-  Kani lane's first full green (five legs, 65-81 s each - the deep
-  leg's 30-minute carve-out retired with the corpus-array walk it
-  measured).
-
-### night-independent-2 (2026-12-13) — the infra fleet completion
-
-The zylaxion total-infra parity finished, sized honestly to this
-estate (the dated record: docs/audit-night-independent-2.md):
-
-- The fuzz lane: a separate fuzz workspace whose three targets
-  path-include the exact pure sources the binary ships (keys.rs,
-  ebpf/filter.rs, overlay/font.rs) — the keycode table's F8
-  coherence and renderability, the observation-domain predicate's
-  exact composition, the glyph table's 5-bit row domain. Local
-  smoke: 3.3M/3.5M/3.5M execs, zero crashes (the first build caught
-  a real harness bug — the renderability law named the wrong
-  module — fixed to span both included sources).
-- The miri lane: scripts/lib/miri.sh (the audited pure families,
-  the admission law, the target/miri-stamp contract) dispatched by
-  build.sh miri, miri.yml the CI surface. Local verdict: PASSED,
-  25 tests, 0 fail. The admission law caught the player's kill(2)
-  test on the first run — it carries the named miri ignore now.
-- The CodeQL lane: the Rust security analysis, unfiltered, the one
-  moving-tag exception named (codeql-action).
-- The maintenance lane: Sunday 03:00 UTC (10:00 WIB), the scan_only
-  dispatch, update-deps.sh refreshing EVERY tracked lock, the drift
-  shipped as a pull request (chore/deps-YYYY-MM-DD) gated by
-  check-all before the branch pushes.
-- The pr-hygiene lane: the daily 03:30 UTC sweep that expires the
-  un-merged weekly namespace, honesty rules carried whole.
-- The gates growth: gate-keepers.sh at nine sections — section 0
-  self-installs core.hooksPath=.githooks (the commit-time gate:
-  check-commit-gate.sh runs the version mirror and the staged
-  permissions law fail-closed, the actions-pin sweep advisory), and
-  section 9 is the actions-pin freshness engine
-  (check-actions-pins.sh: warn default, honest skips, CURRENT
-  verdicts cached). The authenticated sweep reported 4/4 pins
-  current; the hook fired live on every commit of this task.
-- The docs estate completion: CODE_OF_CONDUCT.md, CLA.md, QA.md
-  (zenictra-shaped, not copies), the README/RULES/NOTES sync.
-
-Named deferrals, each needing content that does not exist yet
-(copied files would be the gimmick): the Kani lane (needs a proofs
-module), the release-era lanes (release/reproducible/
-resource-contract/crates-io — need the artifacts era), and the
-supermassive-e2e KVM kernel matrix (the below-floor leg; the proof
-battery already owns the above-floor runner verdict).
-
-### night-independent-2, the live verdict (2026-12-13, later)
-
-The push landed and all seven push lanes went green on the FIRST
-run — CI, CodeQL (first analysis), Fuzz (three sessions),
-Gate-keepers (nine sections), Miri (first interpreted run), Proof,
-Security Audit. The proof battery's verdict on the new head: PASS,
-29 probes, zero skips — the floating bubble renders, F8 hides it,
-every injected keydown is observed, the tap-to-player path is fast,
-the 60-key burst drops nothing. The two clock lanes were dispatched
-by hand and greened (the maintenance scan_only verdict over the
-three locks, the hygiene sweep's honest empty queue). The first
-ledger commit's Proof lane then failed at apt-get update - the
-runner image's packages.microsoft.com repo answering 403 "no
-longer signed", the zylaxion-documented third-party-repo class -
-and the hardened apt idiom landed (b7c1c12): the standing head's
-fleet is fully green. The full run ledger lives in
-docs/audit-night-independent-2.md.
-
-### night-frontier, the live verdict (2026-12-13, later)
-
-The standing head (4a0729a) burned every lane green — CI,
-Gate-keepers, Security Audit, Proof — with the proof battery's
-verdict unchanged in shape: PASS, 29 probes, zero skips, median
-0.1 ms / max 0.3 ms (bound 200 ms), burst 60/60 with zero
-dropped, no kernel residue. The floor-parse change is invisible
-to the runner's three-part release, as designed; the unit suite
-owns the rc shapes.
-
-### night-frontier-3 (2026-12-13) — the floor-verdict parse honesty
-
-- kernel_floor_verdict parsed each version component as a whole
-  u32, so a two-part rc release ("6.13-rc5" — the shape a git
-  build of the merge window reports) failed the parse and was
-  refused as "below the 6.1 minimum": a false claim about a
-  kernel above the floor, in the estate's own classified-refusal
-  vocabulary. Each component now reads by its leading digits —
-  the way the distro three-part shapes always parsed — and a
-  suffix can never change the verdict. Digit-free components
-  refuse exactly as before (the safe direction). The suite grew
-  36 -> 37, pinning the rc shapes, the below-floor rc shape,
-  and the digit-free refusals.
-
-### night-frontier-2 (2026-12-13) — the stale-reference sweep
-
-- ebpf/Cargo.toml still promised "the kprobe fallback arrives
-  with the M0 loader chain" — a plan the one-lane law killed
-  before it shipped: there is no fallback lane, and a manifest
-  must not advertise one. The parenthetical now states the law
-  instead of the dead plan.
-- src/ebpf/bpf_syscall.rs and src/ebpf/args.rs still named the
-  M0-era 5.15 floor that night-independent-1 raised to 6.1. The
-  audit records keep their dated 5.15 facts (the honesty law:
-  superseded laws get named, not rewritten); the living comments
-  do not, and now read 6.1.
-
-### night-frontier-1 (2026-12-13) — the LTS description lands
-
-- The description the owner finalized in session: "Pure
-  kernel-level eBPF input tap, floating Wayland overlay. Zero
-  daemon, zero X11. Personal tool, not a product. Linux only."
-  Each claim now scopes what it names — the kernel level is the
-  tap's (the overlay is a userspace layer-shell surface, not a
-  kernel one), and the platform clause split carries Wayland
-  with the overlay while Linux stands alone (eBPF and uinput
-  are Linux-only whatever the display server runs). "Personal
-  weapon" became "Personal tool" — the owner's own edit from the
-  same session that finalized the wording.
-- Every echo site moved in the same change: the README tagline,
-  the Cargo.toml description, the CLI about line with its doc
-  comment, CONTRIBUTING's opening echo, NOTICE's identity line.
-  The GitHub repository description did not move — the session's
-  token carries contents-write, not administration (PATCH /repos
-  was refused); the owner's one click in the repository settings
-  completes that echo.
-
-### night-independent-1 (2026-12-13) — the total infra pass
-
-- The kernel floor moved to 6.1 LTS (the owner's law: no 5.x, no
-  legacy systems) — the attach pre-flight, the tests, and every doc
-  now state the 6.1 floor.
-- The serde family law landed, enforced two ways: deny.toml (the
-  name tripwire on the root resolve) and
-  scripts/gates/check-dep-bans.sh (the reachability law over every
-  tracked lock; the ebpf lock's passengers ride upstream's
-  aya-build chain only — the documented carve-out).
-- The supply-chain pair in CI: audit.yml (cargo-audit over every
-  lock, cargo-deny graph gate) and build.sh's advisory [5/5]
-  cargo-deny step.
-- The wholesale non-code gate in CI: gate-keepers.yml (the lint quad
-  — actionlint, yamllint, codespell, pinned — plus the full
-  gate-keepers.sh, now 8 sections with the dep-ban law).
-- The proof battery: scripts/proof/ — the python harness that runs
-  the REAL binary against a REAL kernel, a REAL uinput keyboard,
-  and a REAL headless sway seat: the tap lifecycle, per-key latency
-  measurements, the bubble's pixel facts from screenshots, the F8
-  hide, a 60-key ring burst, and the off/detach cleanup. CI runs it
-  on every push (proof.yml).
-- The commercial and support estate, at portfolio parity:
-  COMMERCIAL_LICENSE.md with the published pricing ladder,
-  README's support/IP/licensing sections, SECURITY.md,
-  TRADEMARK.md, CONTRIBUTING.md, AI_AGENTS_READ_THIS.md, NOTICE,
-  FUNDING.yml (Open Collective).
-
-### night-init-engine-2 (2026-12-13) — the M0 vertical
-
-- The M0 terminal spike through the combined M0: the attach/on/off/
-  detach lifecycle with the fentry:input_event tap, the pinned
-  control plane (gate + player pid), the EV_KEY A-Z + F8 kernel
-  filter, the ring-buffer player with the terminal diagnostic lane,
-  and the layer-shell bubble as the product renderer (the overlay
-  spike landed separately first, as ordered). See
-  docs/audit-night-init-engine-2.md for the honest verification
-  matrix.
-
-### night-init-engine-1 (2026-12-13) — the pipeline
-
-- The build pipeline: the detached ebpf workspace on its dated
-  nightly pin, the bpf-linker staging, the bootstrap script, the
-  first gates and CI. See docs/audit-night-init-engine-1.md.
-
-### night-independent-1, the live verdict (2026-12-13, later)
-
-The proof lane (proof.yml) is green on the runner kernel after five
-live iterations that found and fixed: a grim presence-probe trap,
-the injector's uinput base letter ('U' read from the header), the
-bubble's two-queue split (the configure starved — the bubble never
-rendered), and the player's dangling wake-pipe fds (a recycled-fd
-spin that never exited on off). The standing verdict: 29 probes
-green, zero skips — tap lifecycle, injected letters (median latency
-0.0 ms, max 1.7 ms), the bubble pixel-proven (5024 px), F8 hidden
-(0 px residue), the 60-key burst (zero drops), off/detach clean.
-
-
-## [Unreleased]
+## [v80.0.0-alpha.1] — 2026-12-30
 
 ### night-cybermaster-2 (2026-12-30) — oQs-control is the control surface's name, the write row's band calibrated, the trailer gate
 
@@ -6686,3 +3858,2835 @@ version bump):
 - The no-mercy warning law: rustc warnings denied in all three
   manifests — every cargo lane fails on any warning, and the
   verifier lanes (kani, miri, the e2e compile) meet the same law.
+
+## [v1.1.0-alpha.1] — 2026-12-21
+
+### night-cafe, round three (2026-12-27) — the second master: the owner's new artwork takes every seat, the first master archives, the evidence system re-pins the new bytes
+
+The owner's ask: swap the project logo to the newly uploaded
+artwork, round its corners per the documented toolkit recipe
+(`assets/tools.md`: the 1254x1254 canvas, the 68px corner radius),
+refresh the checksum lanes, and leave the detached `.asc`
+signature to the owner's own console (git pull, then sign). What
+landed, one seat at a time:
+
+- **The rounding.** The new raw pick (1,447,142 bytes, 1254x1254,
+  corners opaque) took the toolkit's round-corner mask - rendered
+  through the recipe's Pillow expression (this seat carries no
+  ImageMagick binary, the same honesty note the conversion record
+  carries), verified at the exact arc geometry and pixel-compared
+  against the first master's mask: zero differing alpha pixels
+  over the whole 1,572,516-pixel canvas. The rounded master is
+  1,209,099 bytes.
+- **Every seat.** The active asset
+  (`assets/zenictra-original-logo-2026.png`), the evidence mirror
+  (`IP-EVIDENCE/02-selected-master/`, byte-identical by `cmp` and
+  by the gate), and the raw pick seat
+  (`IP-EVIDENCE/00-original-master/zenictra-logo-master.png`, the
+  new un-rounded bytes) all carry the new artwork; the superseded
+  first master is archived at
+  `IP-EVIDENCE/01-design-iterations/zenictra-original-logo-2026-superseded-2026-12-27.png`
+  - the archive seat's first occupant, per the governance
+  standard's section 4.
+- **The registries.** The three signature sidecars
+  (`assets/signature.b3sum`, `sha512sum`, `shake256`) and the
+  three evidence manifests (`IP-EVIDENCE/manifests/`) are
+  regenerated over the new bytes by the one recipe each lane
+  names; all six lanes verify clean (`b3sum -c`, `sha512sum -c`,
+  the SHAKE256 check, and the evidence gate end to end).
+- **The `.asc`.** The stale first-master signature is REMOVED in
+  this commit: a signature over the superseded bytes is not
+  evidence for the new master. The owner cuts the fresh signature
+  at their console after pulling (`gpg --local-user
+  825D1B98FC8233A21FDF33266CB3A1E31A796990 --armor --detach-sign
+  --output assets/zenictra-original-logo-2026.png.asc
+  assets/zenictra-original-logo-2026.png`) and commits it under
+  their signing lane; `signature-assets.md` carries the whole
+  state, including the interim (three sidecar lanes are the
+  complete integrity record until the fresh `.asc` lands).
+- **The signature landed (`aa438d6`, 2026-12-28).** The owner
+  cut the fresh `.asc` at their console (03:11 WIB, EDDSA over
+  the new master bytes) and pushed it under their signing lane.
+  Verified end to end from the repo-pinned key alone
+  (`gpg --import assets/gpg/maintainer-9877FF11433117A3.asc`
+  then `gpg --verify`): Good signature from the SIGN-LOCAL
+  subkey `825D1B98FC8233A21FDF33266CB3A1E31A796990`, primary
+  fingerprint
+  `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` - the
+  fourth evidence lane is whole again, the record above now reads
+  as history: the interim closed the same day it opened.
+- **The prose.** `signature-assets.md` (the row and the detached
+  section), `MASTER-ASSET-GOVERNANCE.md` (the archive seat's
+  first occupant), and the evidence records (timeline,
+  human-record, decisions, conversion recipe, the directory
+  README) all tell the change once, where each fact lives.
+
+Docs and assets only; no code, no pins, no version move.
+
+### night-cybergym-3 (2026-12-23) — the precision pass: the 50-key domain, the one config file, the window engrave
+
+The owner's verdict — "task ini belum benar benar done end to end,
+serious dan precision" — answered end to end, honestly:
+
+- **The 50-key domain, real arrows.** A bubble key is any of the 50
+  natively-supported keys: a..z, 0..9, the ten no-shift symbols
+  -=[]\;',./, and the four arrows — engraved as a design contract
+  (shift, esc, F1-F10, prt sc, poweroff, delete, tab, capslock,
+  ctrl, fn, super, alt, space, enter, backspace never ride the tap).
+  The default movement pad is arrow-keyed (the arrows fire their own
+  real arrow events; the a..z alphabet stays free), the edit lane
+  turns a selected bubble into an arrow's own button on an arrow
+  press, and the kernel filter admits exactly the domain (pinned
+  against the userspace table by tests and Kani).
+- **The echo law.** uinput's write path re-enters input_event() —
+  the tap's own probe — so admitting the arrows needed a
+  discriminator or the player would have chased its own injected
+  arrows forever. The control map grew an ECHO_SUPPRESS slot the
+  player arms before each arrow write and clears after; `on` probes
+  it at startup and names the re-attach fix for a stale pin.
+- **The ONE config file.** zen.toml is retired: the ZXQ-77 settings
+  live in zenictra.toml's [zxq]/[[colors]]/[[canvases]]/[[sessions]]
+  sections under one SHA-512 seal covering the WHOLE file (a
+  tampered bubble byte now refuses too). Old installs migrate
+  automatically (the old store's own seal verified first), and the
+  old file renames itself out of the .toml lane; a leftover foreign
+  toml beside the one file warns on every load, exactly as the owner
+  drew the law.
+- **The window engrave.** The floating window carries a dashes grip
+  (press-drag-release to move and park it, persisted like any
+  drop), a permanent grey rounded border that no theme or custom
+  color can touch (by design), the owner's exact three-line banner,
+  and the premium press sink: cells and bubbles dip two rows under a
+  press and restore on release. The width never moves with a style
+  switch; the height never sinks below the floor.
+- **The retired-mode warning is wired** (the counter existed but no
+  lane printed it — the honest fix), the shipped example carries the
+  arrow-keyed pad, the prebuilt tap object is regenerated, and the
+  fuzz and Kani harnesses follow the new table.
+
+### night-frontier-Z8 (2026-12-21) — the setup ledger: `zenictra setup`, the recipe printed, never applied
+
+The owner's opsec call, landed as a verb (no product line moved
+besides the CLI surface, no version bump):
+
+- `zenictra setup` — the full read-only ledger: the kernel
+  quartet probed (release + the 6.6 floor, lockdown, bpffs, BTF),
+  the uinput capability probe (the OPEN, not the ACL text), each
+  canonical file's path, blake3, and content verbatim (the udev
+  rule and the three systemd units ride the binary via
+  include_str! — the repo's bytes ARE the ledger's bytes, and
+  the four files join Cargo.toml's package include list), the
+  copy-paste command block, the verification hints, and the
+  five-line never-does contract (no /etc writes, no sudo
+  subprocesses, no unit enablement, no uinput ACL edits, no
+  udev reloads — pinned by tests).
+- `zenictra setup --check` — honest verdicts per row (OK /
+  MISSING / STALE / DENIED / INCONCLUSIVE), exit 0 only when
+  every row is OK; a file that exists but is not the canonical
+  bytes is STALE, the drift named, never assumed fine; the
+  uinput row tries the OPEN (the exact capability `on` needs)
+  and names its refusal (DENIED when the uaccess grant has not
+  landed or no local seat holds it).
+- `zenictra setup --emit <section>` — one canonical file
+  verbatim (udev, attach, handover-path, handover-service), or
+  the unit set separator-prefixed (systemd, all) — print-only,
+  the packager's redirection lane
+  (`zenictra setup --emit udev | sudo tee /etc/udev/rules.d/60-zenictra-uinput.rules`).
+- `zenictra setup --json` — the machine-readable verdict surface
+  (the four blake3 fingerprints, every probe row by name,
+  verdict, and note).
+- The pure-law suite `test/setup_tests.rs`: the content
+  judgement (MISSING / OK / STALE), the fingerprint's shape and
+  pairwise distinctness, the JSON escaping, the --emit
+  vocabulary's refusals, the never-does contract, and the four
+  canonical target paths.
+- Docs synced in the same landing: README's CLI section, the
+  INNOVATIONS row, the CREDIBILITY claim 28, docs/README's
+  dated record, and this entry. The audit record:
+  docs/audit-night-frontier-Z8.md.
+
+The same push carries the Z6 one-line finding the ninth round's
+own stamps named: the hold rounds' lift extraction was missing
+(the wait was there, the frames were landing, `t_lift` stayed 0
+— the assignment is the fix).
+
+### night-frontier-Z7 (2026-12-21) — the drain knee: the sustained half of the zero-drop law gets its number
+
+The reliability lane's one empty promise closed; landed as
+battery rows, a dry-run, and a living ledger; no product line
+moved:
+
+- The knee rows (scripts/supermassive/sm_storm.py, riding the
+  storm's existing player window): the consumer's own drain
+  floor, measured live from the letter stream the zero-drop row
+  already waits for — the storm's pacing keeps the ring
+  saturated, so the letters arrive at the player's own
+  per-record cost, and the whole-window rate IS the sustained
+  drain (the mechanism read from the player's own loop: every
+  tap-mode keydown runs a whole touch lifecycle inline, the
+  40 ms hold included). The uname-keyed pin table (the Z5/Z6
+  keying) ships calibration-open by law; the forcing red covers
+  an unpinned line; a drift below the band is red the push it
+  moves.
+- The paced ladder: three sustained rounds at 40/80/160 keys/s,
+  rates that bracket the known seat drains, the dropped ledger
+  bracketed flat through all of them (the ladder's demand sits
+  under the ring's capacity by construction — a growth in the
+  ledger is the drain collapsing mid-ladder, named red), every
+  letter observed inside a window sized to the slowest honest
+  seat. The ladder's actual paced rates are measured and
+  published per round.
+- The honest bounds, stated: the floor is a floor, not a
+  ceiling (a seat that keeps pace reads the injector's own
+  pacing, named as a bound); the post-injection tail is
+  published where a backlog phase exists and refused where the
+  drain kept pace; the old "sustained half" NOTE — the sentence
+  with no number — is retired by the rows that give it one.
+- The local dry-run (scripts/dev/dryrun-storm.py): the drain
+  floor's whole-window arithmetic over synthetic letter streams
+  (the slow leg's saturated drain, the fast leg's pacing-bound
+  floor, the degenerate spans refused), the tail's honest
+  refusal, the knee judge's every verdict shape, and the
+  ladder's own ring arithmetic — all green before the push,
+  every negative control red as designed.
+- Docs synced in the same landing: INNOVATIONS.md (the Z7 row),
+  RULES.md (the honesty law), CREDIBILITY.md (claim 27),
+  DRAIN_KNEE_LEDGER.md (the living ledger), the engine's own
+  docstring, the supermassive workflow's lane description,
+  docs/README.md's dated records, and this entry.
+
+See docs/audit-night-frontier-Z7.md for the full record.
+
+### night-frontier-Z6 (2026-12-21) — the latency physics pass: the propagation chain kernel-stamped at both ends, decomposed hop by hop, pinned per kernel line
+
+The owner approved the depth consultation's chosen row; landed
+as a battery, a dry-run, and a living ledger; no product line
+moved:
+
+- The latency battery (scripts/supermassive/sm_latency.py): two
+  windows over one paced ladder (the engine's own MASS row plus
+  one hold bubble, planted for the battery's own player and
+  restored on every exit path). The untraced window carries the
+  PINNED propagation rows — the press chain from the input
+  core's own stamp on the injected keydown (the moment
+  input_event() ran, the very call the fentry tap hooks) to its
+  own stamp on the touchscreen's down frame, one clock both
+  ends, and the hold bubble's keyup-to-lift release half. The
+  straced twin window (the economy lane's trace set plus -tt
+  and -T) carries the decomposition: the wake slice, the
+  decision slice (a same-log difference), the write cost (the
+  kernel's own measured duration), and the deliver slice — each
+  an independently measured difference of independently measured
+  moments, each pinned per kernel line, each red the push it
+  drifts. The pin table ships calibration-open by law (the RRC
+  discipline): the first green run's logged readings — the day's
+  readings line, one greppable line per leg — are the pins,
+  baked with their provenance; from that push an unpinned line
+  is red as its own forcing row.
+- The two witnesses that license the arithmetic: the domain
+  witness (every keyboard stamp inside the battery's own
+  monotonic bracket — the input core's stamps proven monotonic
+  by inclusion, red the day a kernel line changes its stamping
+  clock) and the closure row (the two independently sampled
+  bridge offsets' agreement inside a labeled 250 us engineering
+  band; a mid-window clock step is the environment's own
+  finding, named red).
+- The refusal the battery is proudest of, stated: the naive sum
+  identity (wake + decision + write + deliver reconstructed
+  against the endpoints) is algebraically tautological — the
+  middle segments telescope, any pairing closes to zero by
+  construction — an instrument that cannot fail is theater, and
+  it is refused the way the loom lane was refused. The tracer's
+  own cost is the published A/B observation, never a pin; the
+  compositor's wake pattern stays the Z2 note it always was;
+  the 100 ms fast phase's coalescing shape is observed only.
+- The local dry-run (scripts/dev/dryrun-latency.py): 33
+  controls, the Z3/Z4 discipline — the strace line splitter over
+  every spelling (the plain line, the interleaved
+  unfinished/resumed pair, the tracer's markers, the midnight
+  wrap), the trace parser over a synthetic log (the touch fd's
+  discovery, the frame writes, every named refusal), the frame
+  discriminators over a synthetic wire, the domain witness's
+  inclusion law, the band judge's every verdict shape, and the
+  segment arithmetic against hand-computed expectations — all
+  green before the push, every negative control red as
+  designed.
+- Docs synced in the same landing: INNOVATIONS.md (the Z6 row),
+  RULES.md (the honesty law), CREDIBILITY.md (claim 26),
+  LATENCY_PHYSICS_LEDGER.md (the living ledger), the engine's
+  own docstring and stage comment, the supermassive workflow's
+  lane description, docs/README.md's dated records, and this
+  entry.
+
+See docs/audit-night-frontier-Z6.md for the full record.
+
+### night-frontier-Z5 (2026-12-21) — the verifier-drift pass: the admission-cost signal made fail-able, the kernel-side history quoted for real
+
+The sharp skill's first row, landed as instruments and a living
+doc; no product line moved:
+
+- The drift battery (scripts/supermassive/sm_drift.py): the Z2
+  signal's one fail line (the 1000 ceiling) was too wide to name
+  the drift it published. The Z5 table pins the admission cost
+  per kernel LINE (7.0 at 65, 6.6 at 70, 6.8 at 70 — the Z2
+  day-one readings, provenance in the table), a tight +-4 band
+  around each pin, drift between pushes red the push it moves,
+  and an UNPINNED kernel line red as its own forcing row — a new
+  LTS cannot land silently; the pin always comes from a measured
+  green run, never a widened band. The reading rides the Z2
+  instrument's own lane; no second program is ever loaded.
+- The kernel-side ledger (docs/VERIFIER_DRIFT_LEDGER.md, built
+  by scripts/dev/build_drift_ledger.py): the upstream history of
+  verifier.c and evdev.c between line tags, quoted exactly as
+  the GitHub API returned. Day-one findings, all real: the
+  verifier absorbed 119 commits across v6.6...v6.8 (the whole
+  state-pruning and scalar-spill family) and 476 across
+  v6.8...v7.0, while evdev.c absorbed zero and eight — the input
+  path did not move between these lines; the drift's home is
+  the verifier. The instrument story is honest in the doc: the
+  compare API refused the whole-cycle range with its documented
+  404, so the commits-with-path listing became the instrument.
+- Docs synced: INNOVATIONS.md (the Z5 row under Landed), RULES.md
+  (the drift-table honesty law), CREDIBILITY.md (claim 25),
+  GLOSSARY.md (the drift table, the kernel-side ledger), and this
+  entry.
+
+See docs/audit-night-frontier-Z5.md for the full record.
+
+### night-frontier-Z4 (2026-12-21) — the crash-physics pass: the torn-save impossibility storm-proven, the whole-binary syscall allowlist pinned
+
+The owner approved the vault's two depth rows. Both landed as
+instruments that can fail, riding the existing supermassive
+lanes; none grows the CLI surface, the kernel state, or the
+version:
+
+- The torn-save impossibility is empirical now: a new battery
+  (scripts/supermassive/sm_crash.py) storms the product's own
+  drag-save lane — a valid OLD config planted and loaded by the
+  player's own parser, the edit mode entered through the
+  product's own verb, the 'w' bubble dragged to a new home
+  through the seat's virtual pointer (press, walk, release; the
+  release drops the carry and the loop-top persist_drops runs
+  Config::save with the NEW bytes), and a SIGKILL landing at a
+  randomized offset inside that window, cycle after cycle. The
+  judge accepts only the two exact byte streams: a splice, a
+  truncation, a garbage tail, or a missing file is a red row
+  with the cycle and the bytes named. Every judge failure shape
+  is dry-run locally, and the stranded-temp census rides its own
+  row (a crashed save MAY strand its temp — the law promises the
+  config, not the corpse — but the census is published, so a
+  leak the product ever grows is named in the numbers). What it
+  does NOT prove, stated: the fsync's power-loss domain (a host
+  power cut behind the page cache is the hardware's contract;
+  the law pinned is the crash window, which is what a SIGKILL
+  is).
+- The whole-binary syscall allowlist: each lifecycle verb
+  (attach, on, off, detach) runs under an UNFILTERED stock
+  strace and its syscall names are pinned as a closed set
+  (scripts/supermassive/sm_allowlist.py). The pin is honestly
+  split, the sm_economy discipline: the pinned core (the
+  product's own contract — bpf, the pin plane's files, the
+  config's atomic save, the signal bell, the exit lane) is red
+  on drift; the environment-open categories (the
+  allocator/loader terrain, the futex park lane, the socket
+  family) ride observed NOTE rows; a name outside both is red
+  the push it lands — the LTS drift signal at the whole-binary
+  level, a signal no competitor publishes. The 'on' row pins
+  the lift-off window (spawn to gate-on), honestly named: the
+  parked loop's cadence is the compositor's wake pattern. The
+  parser (pid-prefixed lines, resumed continuations, signal
+  markers, ENOSYS entries) and the classifier (red/note/spent)
+  are dry-run locally. The pinned core was derived from the
+  product's source contract; a first-push red naming a
+  missing-but-legitimate core name is the open loop doing its
+  job — the fix pins the name only if the source contract
+  justifies it, never by closing the row.
+- Verified locally before the push (the standing posture — the
+  sandbox kernel is below the 6.6 floor, so the full battery
+  stays CI-carried): the Python compile of both modules and the
+  edited engine; the engine import chain with both batteries
+  wired; the reachability audit; codespell over the files and
+  the whole tree; and the local controls — the crash judge's
+  six shapes (old, new, splice, truncate, garbage tail,
+  missing) and the allowlist's parser/classifier shapes
+  (pid-prefixed, resumed, signals, ENOSYS, red/note/spent).
+- Docs synced: INNOVATIONS.md (the Z4 row under Landed), RULES.md
+  (two honesty-law rows), CREDIBILITY.md (claims 23-24 with
+  instruments), README.md (the atomic-save law's battery pin,
+  the scripts inventory, the lane inventory), GLOSSARY.md (the
+  torn-save impossibility, the syscall allowlist), and the
+  audit record (audit-night-frontier-Z4.md).
+
+See docs/audit-night-frontier-Z4.md for the full record.
+
+### night-frontier-Z3 (2026-12-20) — the environment-survival pass: "hotplug-safe and suspend-safe" instrumented
+
+The owner approved the out-hunt's single finding: the README's
+licensing claim "hotplug-safe and suspend-safe" was the tree's one
+claim without an instrument — architecture's word, sitting in the
+section a license buyer reads first. Both words now carry
+instruments that can fail; none grows the CLI surface, the kernel
+state, or the version:
+
+- The input churn rows (every seat): a new battery module
+  (scripts/supermassive/sm_survival.py, hotplug_battery) drives a
+  second keyboard through ten plug/unplug rounds around the live
+  tap and destroys one keyboard mid-press (the yanked-dongle
+  shape — a keydown whose release never exists). The rows pin,
+  empirically: the surviving keyboard's letter arrives after
+  every round, the churn's own letter is counted in the reader
+  (the churn letter 'a' is deliberately NOT the awaited letter
+  'q' — the ring is FIFO and the total count tells the whole
+  story in both directions), the destroyed keyboard's press
+  arrived exactly once with its missing release changing nothing,
+  and the dropped ledger — read through bpf(BPF_MAP_LOOKUP_ELEM)
+  on the pin's own fd, the sm_tap discipline — brackets the whole
+  churn at zero. The fentry-ahead-of-every-device posture stops
+  being an argument and becomes a measured fact.
+- The suspend row (the KVM legs, the ZENMASS_SUSPEND gate): the
+  guest performs one REAL ACPI S3 suspend-to-memory with an RTC
+  alarm wake on the q35 machine the e2e lane boots. The guest's
+  init (scripts/ci/zenictra-init.sh, arm_suspend_row) arms the
+  flag only after the kernel's own power surface proves out —
+  the mem state listed in /sys/power/state AND the RTC wake alarm
+  present — so an armed leg whose surface then vanishes mid-run
+  is a red contradiction, never a quiet skip. The battery plants
+  its own hold row (one hold bubble, one tap bubble — the
+  pr_click battery-owned-config discipline), plants the hold's
+  touch on the touchscreen wire BEFORE the freeze, and after the
+  thaw four claims pin: the pin plane's object ids are the SAME
+  objects (map_id/prog_id read from the pins' own fdinfo through
+  bpf(BPF_OBJ_GET) — a re-created object would carry a new id),
+  the post-thaw letter arrives (the ring buffer's wakeup and the
+  player's loop both survived), the held touch lifts on the wire
+  (the post-thaw keyup's BTN_TOUCH 0 edge, read raw from the
+  touchscreen's evdev node — no stuck finger survives the
+  resume), and the dropped ledger never grew. The freeze itself
+  is classified, not assumed: the monotonic clock's jump across
+  the blocked state write is the sleep's own proof, and a no-op
+  write (instant return, clock standing) is a refused cycle —
+  red, never a pass. The runner lane never suspends a hypervisor
+  it does not own: the row rides a named NOTE there (printed,
+  never counted — a SKIP would be wrong twice over: the full lane
+  is strict, and the runner's posture is a standing fact, not a
+  missing instrument).
+- Verified locally before the push (the sandbox kernel is below
+  the 6.6 floor, so the full battery stays CI-carried — the
+  standing posture): the Python compile of the new module and the
+  edited engine and init; the full engine import chain with both
+  batteries wired; the reachability audit over every touched
+  python file; the bash syntax of the edited init; and the local
+  dry-run (scripts/dev/dryrun-survival.py) whose controls all
+  behave — the S3 classifier over a fake sysfs tree names
+  absent, refused-with-reason, catches the no-op mem write, and
+  names a real freeze thawed; the dropped row passes on a clean
+  ledger and fails red when the ledger grows or the read is
+  lost; the id-drift comparison names a re-created program.
+- The first live run (1f9ba13) caught three instrument bugs the
+  dry-run could not see — the open loop doing exactly its job,
+  with the storm row passing 500/819 on the same seat proving the
+  delivery was never in doubt: (1) the churn count was blind
+  (await_letter is consumptive — it had eaten the churn letters
+  before the count looked; now both letters are awaited directly,
+  per round); (2) the replant import was impossible (the engine's
+  filename carries a dash — a script, not a package name; the
+  importlib file loader now reads MASS_CONFIG from the engine
+  file); (3) the freeze's clock was the wrong clock (the 6.6
+  leg's kernel froze for real — its own log carried the S3 wake
+  five dmesg seconds apart — while CLOCK_MONOTONIC read 0.12 s,
+  because monotonic stops under suspend by design; the jump is
+  now read on CLOCK_BOOTTIME, the clock that includes suspend
+  time, and the dry-run gained the exact split shape as a
+  standing control). The fixes changed the instrument, never a
+  product line; the second push carries them.
+- Docs synced: INNOVATIONS.md (the Z3 row under Landed), RULES.md
+  (one honesty-law row), CREDIBILITY.md (claims 21-22 with
+  instruments), README.md (the licensing claim's instrument pin,
+  the scripts inventory, the lane inventory), and the audit
+  record (audit-night-frontier-Z3.md).
+
+See docs/audit-night-frontier-Z3.md for the full record.
+
+### night-frontier-Z2 (2026-12-21) — the countable-precision pass: the syscall economy of one touch pinned exact, the verifier's admission cost pinned per kernel leg
+
+The owner approved the vault's two remaining deferred moves (D and
+E; the vault is empty now). Both landed as instruments that can
+fail, riding the existing supermassive lanes; none grows the CLI
+surface, the kernel state, or the version:
+
+- The syscall economy of one touch lifecycle is exact, not an
+  adjective: a new battery (scripts/supermassive/sm_economy.py)
+  spawns its own player under the stock strace, types the five
+  planted tap-mode keys through the real kernel filter, and pins
+  the count from the trace itself — K = 3 syscalls per COMPLETE
+  touch (press to ABS_MT frames to lift): exactly two write(2)
+  calls on the touchscreen (one whole 144-byte down frame, one
+  whole 96-byte lift frame — every event in one write) and exactly
+  one clock_nanosleep (the 40 ms hold), with zero ioctls, zero
+  reads, and no third write on the device fd inside the
+  trace-anchored window (from UI_DEV_CREATE to the last lift
+  write — setup and teardown never pollute it). Five keys must
+  produce exactly 10 writes and 5 sleeps, every run, every kernel:
+  the count is not an average and not a band. The loop's own
+  bookkeeping (poll wakes, bpf book lookups) rides an observed NOTE
+  row, honestly not pinned — the compositor's wake pattern is not
+  this estate's contract, and the ring's own consume stays mmap
+  (zero syscalls per record is the point). strace joins the runner
+  lane's apt set and the KVM guest's rootfs build.
+- The verifier's admission cost is pinned per kernel leg per push:
+  the tap battery's new verifier row reads verified_insns — the
+  verifier's own processed-instruction count — from the pinned
+  program's own fdinfo (v5.16's own field, commit aba64c7da983; the
+  kernel-side spelling was read from the v6.6 source before the
+  parser was written). A pinned program cannot be open(2)ed (the
+  pin's fops answer -EIO — kernel/bpf/inode.c) and no stock tool
+  prints the field yet (the bpftool-side patch was still under
+  review upstream), so the battery holds the pin's fd itself
+  through the kernel's own bpf(BPF_OBJ_GET) syscall ABI — one
+  documented syscall, closed the moment the fdinfo is read (the
+  leave-no-residue law). The row pins: the tracing-family type, the
+  id cross-checked against the bpftool budget row's own program,
+  the count nonzero and at least the whole final image (the
+  verifier never admits an image it never walked), and inside a
+  labeled engineering band of 1000
+  processed instructions (16x the straight line's 62-insn xlated
+  image — a band, stated as one, never a law). The published
+  number — the kernel release beside the count, on the runner lane
+  and every full-battery KVM leg — is the LTS-drift signal: a bump
+  that silently changes the admission cost is named before a user
+  meets it. The first push caught the row's own design flaw in the
+  open: the runner measured zero program fds in the live player —
+  the player holds only the pinned MAP fds; the program fd lived
+  and died inside the attach process — so the row reads the PIN's
+  own fd instead (BPF_OBJ_GET), and the local dry-run now proves the
+  syscall mechanics live (the kernel answers the unprivileged call
+  with a named refusal) and the leave-no-residue closure.
+- Verified locally before the push (the sandbox kernel is below
+  the 6.6 floor, so the full battery stays CI-carried — the
+  standing posture): the Python compile of the three edited
+  battery modules and the engine import with the economy battery
+  wired; the live dry-run of the economy parser against synthetic
+  strace fixtures in BOTH spellings (symbolic BTN_TOUCH and raw
+  0x14a) pinning exactly, with all three negative controls
+  FAILING as designed (the per-event write lane, the split-frame
+  drift, the stray mid-lifecycle ioctl); the live dry-run of the
+  verifier rows against a synthetic fdinfo in the kernel's own
+  output shape (the healthy case pins, six breach shapes — wrong
+  type, short walk, zero fill, past the band, id mismatch, a pin
+  not holding a program — each fail with the breach named, the fd
+  closure asserted); the syscall mechanics proven live (the kernel
+  answers the unprivileged BPF_OBJ_GET with a named refusal); the
+  YAML parse of both edited workflows; and the wholesale
+  gate-keepers green end to end. The runner lane's first live run
+  of the economy battery PASSED on real strace (K = 3 pinned:
+  "5 touches typed cost exactly 10 writes and 5 clock_nanosleep")
+  while catching the verifier row's fd-holder flaw — the open loop
+  doing exactly its job. The first measured admission costs per leg
+  land in the CI logs on the fixed commit's runs; the board is
+  watched to green before the record closes.
+- Docs synced: INNOVATIONS.md (D and E moved to landed; the vault
+  is empty), RULES.md (two honesty-law rows), CREDIBILITY.md
+  (claims 19-20 with instruments), README.md (the scripts
+  inventory and the lane inventory), GLOSSARY.md (the syscall
+  economy, the admission cost), NOTES.md, the docs index, and the
+  audit record (audit-night-frontier-Z2.md).
+
+See docs/audit-night-frontier-Z2.md for the full record. The board
+closed GREEN (13 runs, none red) with the instruments' first
+measured readings off the green logs: the economy row pins K = 3
+identically on every seat (the runner's 7.0.0-1018-aws, the 6.6.162
+floor leg, the 6.8.0-155 noble leg, the 7.0.0-44 head leg), and the
+admission cost reads 65 on the 7.0 kernels against 70 on the 6.6
+and 6.8 LTS legs over the same 62-insn image — the LTS-drift
+signal, visible on day one.
+
+### night-frontier-Z1 (2026-12-20) — the proof-depth pass: the zero-drop law as arithmetic, the per-event budget counted, the touch wire machine-checked
+
+The owner approved three depth innovations from the vault (A, B, C;
+D and E stay deferred in the innovation ledger, untouched). All
+three landed with instruments that can fail; none grows the CLI
+surface, the kernel state, or the version:
+
+- The zero-drop law is arithmetic now, not an empirical surprise:
+  `src/ebpf/ring.rs` (NEW, the `filter.rs` single-source discipline,
+  `#[path]`-included by the ebpf crate, which plants the ring at the
+  shared constant) derives the burst capacity — 65536 bytes of ring
+  data, 16-byte records on the 8-byte kernel header, a 24-byte
+  stride, 2730 whole records in flight. A demand under the capacity
+  is lossless by construction however instantaneously it arrives; a
+  rate past the drain is the kernel's honest backpressure — counted
+  in the dropped ledger, healed by the anti-tornado resync, never
+  silent (the row names the 6.8 leg's 214-drop finding as that
+  shape). The Kani lane gains the ring-capacity family (the floor
+  law over the whole (ring, record) space, the shipped 2730 cell,
+  the record ABI), the unit suite pins the constants and the ABI,
+  and the storm battery gains the construction row — it re-derives
+  the capacity from the source literals (a mirror drift is a FAIL
+  with the diff named) and asserts the 500-key storm's whole demand
+  (1000 records, even as one burst) rides under it with 1730 records
+  of margin. The changed ebpf tree carries its regenerated prebuilt
+  lane (the one writer's own output: the 2192-byte object, the
+  refreshed manifest pins — ebpf-prebuilt/ rides this commit). The
+  Kani family's floor law rides the two orthogonal whole-space
+  windows (the whole u16 ring window at the shipped stride, and
+  every record shape 1..=64 at the shipped ring) after the first
+  shape — the theoretical whole-(ring, record) cross-product with a
+  symbolic divisor — outmeasured the leg's twelve-minute cap
+  (measured, the workflow's own honest signal), with the reshape
+  named in the follow-up commit.
+- The tap's per-event kernel budget is counted and measured: the tap
+  metrics battery arms the kernel's own BPF run-time accounting for
+  the 26-letter typing window (read, armed, RESTORED in the finally
+  — the leave-no-residue law now covers sysctls), then reads the
+  loaded program through the stock bpftool (named, never wrapped):
+  the xlated instruction count (a straight line the verifier admits
+  — no loops to walk) beside the measured average run time, with the
+  ceiling's margin labeled conservative (an engineering assumption
+  stated as one, never a cycles-per-instruction law). The runner and
+  arm64 lanes stage `linux-tools-generic` for the instrument; the
+  KVM guest already did.
+- The touch wire is machine-checked whole-space: nine new Kani
+  harnesses in two families — the tracking-id wheel's band over the
+  whole i32 space, BTN_TOUCH's empty-screen edge over the whole
+  count space, the down/up frame laws over their whole input spaces
+  (no motion axis ever — the aim-jump retirement as an invariant),
+  the 26-slot lift-all cell, and the books law's induction step
+  (arbitrary state, arbitrary legal action, the invariant preserved
+  — which owns every interleaving of every length). The books
+  harness's count-blindness is the argument's own shape, stated in
+  the harness doc.
+- Docs synced: INNOVATIONS.md (NEW — the estate's depth ledger:
+  landed with instruments, deferred awaiting the owner's word, the
+  refused-for-good never-list, and the bar a depth move must clear),
+  the audit record (audit-night-frontier-Z1.md), RULES (three
+  honesty-law rows), CREDIBILITY (claims 16-18 with instruments),
+  README (the dropped-ledger paragraph, the lane inventory), the
+  glossary (the burst capacity, the budget law), NOTES, and the
+  docs index (whose newest pointer was itself stale — cyberblade-2
+  had never taken it; fixed in the same commit).
+- Verified on this machine (the sandbox bootstrapped the estate's own
+  build pair this session — the dated nightly, bpf-linker, b3sum):
+  the ebpf crate compiled clean with the ring module included and the
+  prebuilt lane was regenerated by its one writer (the ebpf tree
+  changed; the parity gate reads green standalone), `cargo fmt` and
+  clippy -D warnings clean on both lanes, the unit suite green at 188
+  passed / 0 failed (the four new ring rows among them), the
+  wholesale gate-keepers green end to end, the Python compile of both
+  edited battery modules, the YAML parse of the three edited
+  workflows, and the live dry-run of the storm row's source-grep
+  mirror — 2730 records, stride 24, demand 1000, margin 1730. The
+  Kani proofs, the proof battery, and both supermassive lanes remain
+  the CI fleet's verdict on the landed commit, and the board is
+  watched to green before the record closes. The first kani run went
+  red on a genuine blind spot of the no-verifier posture — a parse
+  error inside cfg(kani) code (`as usize < (...)`, which the parser
+  reads as a generic type) that no local lane can see because
+  cfg(kani) code does not exist to the normal compiler; the fix rides
+  its own commit with the class named, and the posture gained the
+  honest mitigation: `RUSTFLAGS=--cfg=kani cargo check --lib` runs as
+  the local cfg-kani parse gate, expecting exactly the
+  unresolved-kani name errors and nothing else. The supermassive e2e
+  lane's mainline legs (6.6 and head; the 6.8 noble GA leg and the
+  runner and arm64 lanes passed) caught the budget rows' second
+  lesson: the linux-tools dispatcher keys on `uname -r` and refuses
+  on mainline guest kernels (the log's own words: "bpftool not found
+  for kernel 6.6.162-0606162") — the resolver now PROBES each
+  candidate instead of trusting PATH, and the probe logic was
+  verified live against the refusing dispatcher's exact shape, a
+  working PATH binary, and no bpftool at all. The kani lane's
+  second substantive run then outmeasured the twelve-minute cap on
+  two legs — the nonlinear floor law and the 53-event lift-all walk
+  (the shipped cell, the ABI cell, and the books law PROVED in
+  seconds) — and the reshape is the estate's own corpus discipline:
+  the floor law walks its two orthogonal whole-space windows
+  (concrete divisors, both real axes), the lift-all pattern law
+  rides the 4-slot cell with the domain-ceiling length, and the unit
+  suite keeps byte-pinning the full 26-slot frame. Every doc's claim
+  shape now states the windows, never the theoretical
+  cross-product. The fourth catch closed the loop the honest way:
+  the verifier itself was installed locally (kani-verifier 0.68.0
+  through the crates.io lane the CI action drives), the wall was
+  MEASURED here — the 4-slot lift-all cell with a single symbolic
+  bool ran 11m40s without finishing while its fully-concrete twins
+  proved in seconds — so the frame laws ride concrete cells now
+  (the floor-corpus discipline), and the local run caught a REAL
+  harness bug before CI could: the wheel harness quantified over
+  all i32 and failed on the negative flank, a state the wheel
+  never receives — fixed with the reachable-band precondition
+  stated in the harness doc. All fourteen new harnesses PROVED
+  locally in 1m57s before the push.
+
+See docs/audit-night-frontier-Z1.md for the full record.
+
+### night-cyberblade-2 (2026-12-20) — zenictra-oxyzenQ-77ADC, the independent-channel architecture: the virtual touchscreen
+
+The owner's Free Fire report named the single-pointer lane's
+design limit: a second bubble's press had to WALK the one pointer
+to the new bubble first, the game read the walk as a swipe, and
+the aim snapped toward the last bubble; two held bubbles were one
+gesture by law. The phone never had that problem — so zenictra now
+speaks the phone's own wire:
+
+- src/mtouch.rs — the virtual touchscreen: a kernel-created uinput
+  device speaking Linux MT protocol B (one slot per bubble, a
+  fresh tracking id per press, the position pinned at the bubble's
+  center, BTN_TOUCH on the first down and the last lift, the
+  lift-all frame for the anti-tornado resyncs). NO motion ever
+  rides the wire — a touch lands where it lives, so no swipe can
+  be read from it and the aim jump is retired by construction.
+  inject.rs refactored to shared uinput primitives: one
+  open/set-bit/create/destroy/setup-write/frame-write wire for
+  both devices, each lane keeping its own honest error vocabulary.
+- The player rides the touchscreen: every play-mode pointer bubble
+  presses its OWN slot (tap: one paced touch; hold: down on
+  keydown, lift on keyup), the one-button law and the drag walk
+  are retired for play mode (N bubbles are N simultaneous
+  touches), the arrow keys and the ring pass-through replays keep
+  the pointer device, and the edit-mode entry, the overflow resync,
+  and the exit resync all drop every active touch atomically.
+- The proof battery follows: the click battery's rows re-aimed at
+  the touchscreen's evdev node — the tap row (slot, tracking id,
+  the center position, the BTN_TOUCH pair, no motion axis), the
+  precise wait re-proven on the touch gap, the hold row, the
+  MULTITOUCH row (two simultaneous touches, each lift its own,
+  exactly one BTN_TOUCH 1 and one 0 in the stroke), and the
+  AIM-JUMP RETIREMENT row (the pointer's evdev node at zero
+  events while bubbles press). The retired rows (one-button +
+  drag walk, tap-mid-hold, grab-jitter) are documented with their
+  laws' new homes; the grab-jitter law stays alive in the pointer
+  lane's replay press.
+- Docs synced: README (the oxyzenQ-77ADC play-mode contract, the proof
+  battery description, the tagline), FAQ (the touches' origin,
+  the chess answers under the multitouch law — click-click is the
+  native phone method now, the two-bubble drag retired with the
+  one-pointer lane), CREDIBILITY row 7, the glossary (oxyzenQ-77ADC, the
+  multitouch law, the aim-jump retirement), QA's proof lane.
+- Verified: nine new unit rows pin the protocol frames (184
+  green total), clippy/fmt clean, and the landed tree's CI board
+  is fully green — thirteen workflows, zero red, including the
+  proof battery on BOTH arches: the touchscreen registers beside
+  the pointer, the multitouch row proves two simultaneous touches
+  with each lift its own and exactly one BTN_TOUCH 1/0 in the
+  stroke, the precise wait holds the touch gap at worst 0.00 ms
+  over 8 taps, and the aim-jump retirement row proves the pointer's
+  evdev node stays at ZERO events while bubbles press. NOT proven
+  here, said plainly: the Waydroid/Android consumption of the
+  touchscreen's touches — the owner's in-game run owns that
+  verdict (the same acceptance split the pointer lane has always
+  carried), and the ARM-only game's pointer ceiling above 26 slots
+  is the consumer's law, not the wire's.
+- The owner's beta run, recorded (2026-12-20): the wire verified
+  independently — a host browser multitouch test registered every
+  point the virtual touchscreen emits, outside the battery — and
+  the consumer's ceiling measured: Waydroid's input path delivers
+  ~2 simultaneous touches (the host compositor sees them all; the
+  drop sits in Waydroid's host-touch-to-Android-touch translation,
+  ahead of the game — the game-side 10-16 ceiling stays behind it,
+  untested). The docs now carry the consumer law with the datum:
+  the wire supports N slots; a consumer may cap simultaneous touch
+  points — test the target's input path before relying on more
+  than 2 simultaneous bubbles.
+
+See docs/audit-night-cyberblade-2.md for the full record.
+
+### night-cyberblade-1 (2026-12-20) — the registry commit-id lane, and the Waydroid acceptance recorded
+
+- The live finding: the published v1.0.0 tarball rode crates.io
+  with no commit id at all (a `cargo install` build answered
+  GIT_HASH `unknown`), while the serde and zyntralium controls
+  carry theirs — zyntralium's names its own HEAD exactly. Root
+  cause, proven by a four-probe matrix on cargo 1.98.1: this
+  repository's sha256 object format is invisible to cargo's
+  libgit2 VCS discovery, so `.cargo_vcs_info.json` is never
+  embedded (and the reserved name cannot be authored by hand; an
+  include-listed, gitignored file does ride the tarball through
+  cargo's git-blind walk; no dirty refusal applies either).
+- The fix — the authored registry lane: the publish lane writes
+  the exact release commit id into `assets/release-commit.txt`
+  (scripts/gates/check-package-vcs.py --write, a new workflow step
+  ahead of the size gate), the manifest's include allowlist ships
+  it, and build/vcs.rs reads it as the chain's registry step (the
+  normalizer's hex band widened to the 64-hex ids this repo's
+  commits actually carry). check-package-vcs.py rewritten
+  dual-lane: native vcs document on a sha1 checkout, authored
+  carrier on this one, both must name HEAD — the night-focus-1
+  SHA-1-only requirement (which would have kept every future
+  publish red on this sha256 checkout) retired. The answer to the
+  owner's question: the installer needs no VCS — the publish lane
+  carries the commit id for it.
+- Two poison paths found live in the registry-lane simulation and
+  closed by the repo-root law (`git rev-parse --show-toplevel`
+  must equal the package root, or the git probes answer nothing):
+  a registry extract inside an enclosing repository (the
+  dotfiles-managed home) would stamp the foreign repo's commit
+  and dirt, and the GITHUB_SHA env lane — ambient CI identity, not
+  package provenance — would stamp a third-party runner's own
+  commit on an in-workflow `cargo install`. The env lane is
+  retired; the git and dirty probes are root-scoped; and
+  build/gpg.rs's signature classifier answers its honest no-vcs
+  state instead of naming a foreign HEAD.
+- Verified live on this machine: the standalone build.rs suite
+  (21 rows green), the real `cargo package` carrying the carrier
+  with the gate matching HEAD, and the full registry-lane
+  simulation — extract, build, `-V` — reporting
+  `Build: local-linux-amd64-gnu (ed75ca6)`, the exact release
+  commit, clean.
+- The owner's acceptance run recorded (2026-12-19, the published
+  v1.0.0, Waydroid on amd64 through libhoudini, Free Fire): the
+  run-sprint bubble bound to `a` runs the character to the keyup,
+  fire and jump likewise, and the letter passthrough behaves as
+  the tap-passive law predicts (the in-game chat receives the
+  letters). README and the credibility ledger now carry the
+  record with its scope kept honest — an owner's run, not a CI
+  instrument.
+
+- The landing, re-verified (2026-12-20): the tree landed as
+  `1f5d7f2` on origin/main and the battery re-ran on the exact
+  landed commit — the build.rs suite 21 green, the carrier
+  authored with the landed HEAD and matched by the gate in the
+  packaged tarball, the size gate green (383498 bytes), and both
+  registry-lane simulation lanes answering `Build:
+  local-linux-amd64-gnu (1f5d7f2)`: the clean-directory extract,
+  and the poison-path extract inside a foreign repository (no
+  foreign sha, no dirt — the repo-root law held). The CI board on
+  the landed commit: thirteen runs, all green. Surfaced and
+  recorded: the v1.0.1 tag push had refused at the OLD gate's
+  SHA-1 requirement (`found sha256`, run 50525209160) — the
+  exact refusal this lane retired — and the registry still holds
+  no 1.0.1 (404, max 1.0.0), so the tag must be re-cut on the
+  landed tree (parity already holds) or the carrier starts with
+  the next version's tag forward.
+
+See docs/audit-night-cyberblade-1.md for the full record.
+
+## [v1.0.0] — 2026-12-19
+
+### night-masterclass-elegance-1, the third session (2026-12-19) — the status report proven live, and the zylaxion verbose example answered
+
+- The live honesty test: `zenictra status` run on a below-floor
+  host (kernel 5.10, unprivileged, no pins) prints the refusal by
+  name — `kernel: 5.10.134-... (below the 6.6 floor — attach
+  refuses)`, `tap: not attached (no pins...)`, exit 1 — never a
+  fake `verified supported`. The supported direction is proven
+  where it runs: the proof battery on the runner kernel every
+  push, the KVM matrix on the 6.6/6.8/head legs. Six unit rows pin
+  every verdict text byte-for-byte, including the anti-drift tap
+  row (5 pins read from pin::ALL_PINS); the player row is a
+  control-map read plus a signal-0 liveness probe with the
+  stale-slot wording for a dead pid.
+- The owner's zylaxion `status --verbose` example, evaluated row
+  by row (docs/audit-night-masterclass-elegance-3.md): the family
+  shape is fully adopted (kernel verdict row, tap row with the pin
+  count, player row, introspection closer); the audio rows are
+  domain-specific; the telemetry block stays refused — the M2
+  contract keeps the control map and the ring buffer as the only
+  kernel state, and the owner's own side-channel analysis of the
+  zylaxion output (an accumulated keystroke distribution behind a
+  readable pin, with no window anchor) is exactly the reason. The
+  skipped conveniences are named and refused with reasons: no
+  --verbose flag, no per-pin listing row, no player-uptime window
+  (nothing accumulates here to anchor), no --dump-control wrapper
+  (the introspection row names the stock bpftool instrument
+  instead of duplicating it).
+- Verdict: nothing to fix, nothing to adopt — the report is at
+  peak for its contract. Docs only; no code change.
+
+### night-depth-cleanup-Z-3 (2026-12-19) — the end-to-end depth cleaning: source code is the truth
+
+- The verification pass (the owner's ask: prove the estate's
+  precision is real, not gimmick): every path reference in the
+  27 cleanup-scope docs was checked against the tree (144 unique
+  refs, one genuinely dead: QA's src/overlay/bubble.rs, the
+  renderer has lived in scene.rs since the overlay split); the
+  lockfile re-counted (65 crates, QA said 60); the runnable
+  instruments executed live — gate-keepers all 14 sections green,
+  build.sh check-all -q green inside the two-minute budget (175
+  tests, 0 failed, the eBPF object staged through the nested
+  nightly lane), the contract selftest 24 rows PASS, the proof
+  pointer's codec selftest PASS. The gates are real; the residue
+  below was wording that lagged the code, never code that lagged
+  the claims.
+- The F1 residue sweep: the observation domain has been
+  letters-only since night-masterclass-5, but nine surfaces still
+  named F1 — three comments in ebpf/src/main.rs, the ebpf
+  manifest's stage note (which also carried the superseded 16 KiB
+  ring size and missed the overflow ledger), the RULES law row,
+  two CREDIBILITY ledger rows, the EBPF-only win row, the
+  PHILOSOPHY domain sentence, the SECURITY contract bullet, and
+  the GLOSSARY entry. All now state the filter's truth: EV_KEY
+  presses and releases of A-Z, nothing else. No behavior change.
+- The pin-plane inventory: the README's bpftool list and the
+  GLOSSARY's pin plane said four pins; the dropped-ledger pin
+  (night-masterzen-4) makes five, and status prints that count
+  from pin::ALL_PINS. Both inventories now name it.
+- The verb and state surface: BRANDING.md and the clap comment in
+  Cargo.toml said "the five verbs"; the Commands enum carries
+  seven (edit since night-masterclass-5, sig since
+  night-signature-advanced-1). BRANDING.md also named a state home
+  at ~/.local/state/zenictra/ that nothing in the tree references;
+  the only persistent state is the config file.
+- The floor law residue: CONTRIBUTING's proof-battery line and
+  law list still said 6.1+ (attach refuses 6.1); QA's local-run
+  line said the same; QA and both KERNEL_COMPATIBILITY witness
+  lists omitted the 5.4 focal GA refusal leg the supermassive-e2e
+  matrix actually boots. All now state the 6.6 law and the
+  six-pocket matrix.
+- The mirrored use-case bullet (README and COMMERCIAL_LICENSE)
+  said "key DOWNS only"; the domain is press AND release of the
+  letters, and the no-storage law never depended on the downs-only
+  reading. Both mirrors now say what the filter admits.
+- The dependency lists in PHILOSOPHY section 6 and the FAQ now
+  name blake3 (first-party since night-signature-advanced-1);
+  PHILOSOPHY's state exception says "bubble config file" (the
+  file carries keys, places, modes, injects, and the look);
+  LICENSING_FAQ's not-echoed sentence says "tier matrix", which is
+  what it means.
+- The records index (docs/README.md) said the newest audit was
+  night-infra-1; the two elegance sessions landed after it and are
+  now the named newest. NOTES.md's pointer chain gained the three
+  records it never carried: frontier-1 and both elegance sessions.
+  This entry rides the same commit, the ledger-first convention
+  every night task follows.
+
+## [v1.0.0-rc.1] — 2026-12-18
+
+### night-masterclass-elegance-1 (2026-12-18) — the nanosecond verdict proven twice, and the deps bot stopped publishing the private address
+
+- The verification (the owner's ask: prove the nanosecond claim
+  honestly or name it a gimmick): the wait chain re-audited
+  arithmetic-step by arithmetic-step — `now_ns` is a raw u64 VDSO
+  read, the `TIMER_ABSTIME` timespec split is exact by definition,
+  the schedule's ms-to-ns step is an exact x1,000,000 multiply, no
+  float or rounding sits anywhere on the path, and every failure
+  mode (a sleeping wakeup, an EINTR race, a preempted spin) can
+  only LENGTHEN a wait, never shorten it. The claim stayed exactly
+  as wide as its executable proof — no prose row claims more than
+  the three inject rows pin — so the verdict is NOT a gimmick, and
+  the no-over-engineering law closed the session with zero engine
+  changes. The full record lives in
+  docs/audit-night-masterclass-elegance-1.md.
+- Verified live, twice. The suite ran green on this session's tree
+  (169 passed, 0 failed; the inject lane's 11 rows and all three
+  nanosecond rows among them), and an independent C harness — no
+  Rust, no shared code, the same two claims re-measured — landed a
+  21 ns minimum clock step across 4000 reads, +112/+146/+95 ns
+  overshoot on 250 us/2 ms/5 ms waits (never early), and a 113 ns
+  median / 239 ns p95 landing over 200 runs on the session's quiet
+  2-core VM. CI re-proves the Rust rows on shared runners against
+  the pinned 1 ms / 2 ms bounds; this host's margin is evidence the
+  bounds are honest, not tight.
+- The hygiene fix (the owner's violation report): the maintenance
+  ship job authored its weekly lane commits as
+  `zenictra-deps-bot <oxyzenQ@proton.me>` — the git identity and
+  the DCO trailer both — publishing the private address in every
+  automated commit's public trailer (first seen on commit 52f8455).
+  Both seats now carry the owner's public GitHub noreply identity
+  (130107241+oxyzenQ@users.noreply.github.com): attribution holds,
+  the DCO gate's sign-off regex is satisfied, the leak is closed.
+  Deliberately untouched: the licensing contact rows (README,
+  SECURITY, CLA, COMMERCIAL_LICENSE, TRADEMARK,
+  AI_AGENTS_READ_THIS) and the signature estate's identity (the
+  AUTHORS_ORACLE pins, the provenance generator) — those are the
+  published, fingerprint-bound public surfaces; only the automation
+  seat leaked.
+
+### night-masterclass-branding-1 (2026-12-18) — the brand origin record, bound and timestamped
+
+- BRAND_ORIGIN.md (the zyntralium reference's record shape, sized to
+  this estate): the signed-name origin record for the zenictra brand
+  - the creator and maintainer declaration, the first documented
+  adoption (2026-12-18, stated honestly as the record's own date:
+  the name's earlier use rides the dated CHANGELOG lineage, this
+  record is the earliest provenance-bound declaration of the name,
+  and no earlier date is invented for it), the origin statement (a
+  declaration of origin and use, never a trademark registration),
+  and the provenance-chain map (TRADEMARK.md's ownership claim,
+  the IP-EVIDENCE vault, assets/signature-assets.md, the pinned
+  maintainer GPG anchors, docs/VERIFY_RELEASE.md's runtime ladder).
+- BRAND_ORIGIN.md.ots: the real OpenTimestamps receipt, stamped at
+  commit time - the file's SHA-256
+  (14ef675d03e480e3c7681e41ae5891fe92ecbc4260491195c5ddc6eb18278c0a)
+  is bound to four calendar
+  attestations (alice, bob, finney, catallaxy) pending confirmation
+  in the Bitcoin blockchain; the owner upgrades it with `ots upgrade`
+  once the block lands and `ots verify` answers the verdict. The
+  timestamp binds the document to a time; it does not prove
+  authorship - the GPG signature does that, and it stays the owner's
+  act by design (this record is committed unsigned by the working
+  session, the DCO trailer carries the session's authorship, and the
+  owner's -S commit / -s tag binds it to the maintainer key).
+- The docs sync: TRADEMARK.md section 1 and the README's
+  Intellectual Property & Trademark section now point at the origin
+  record (the provenance chain is discoverable from the surfaces a
+  reader actually opens); .gitignore carries the *.bak law (session
+  debris never rides the tree). Deliberately untouched: the name's
+  spelling laws (BRANDING.md owns them), every dated historical
+  record, and the version ledger - no version bump, no tag; the
+  owner's signature and the release cadence stay the owner's moves.
+
+### night-master-infra-1 (2026-12-18) — the nanosecond proof made executable, and the lane hygiene reunified with the zylaxion family
+
+- The nanosecond claim moved from prose to executable rows (the
+  no-claims-without-proof law): three unit rows in the inject lane
+  now pin the precise wait on every CI push. The monotonic clock
+  row proves sub-microsecond resolution across 4000 consecutive
+  reads (a microsecond-quantized source fails the row by
+  construction); the wait row proves it never lands early on every
+  branch (the zero fast path, the sub-tail pure spin, the
+  sleep-plus-spin path - preemption can only lengthen a wait, so
+  shared-runner contention cannot turn the row red); the battery
+  row pins the median landing over 200 waits inside the 200 us
+  spin tail's class and the p95 inside the 2 ms scheduler-jitter
+  class the click battery rides on the kernel's own evdev stamps.
+  Verified live: 11/11 inject rows green across repeated local
+  runs, and the host clock's raw VDSO deltas measured a 385 ns
+  minimum positive step. The FAQ now names the executable proof;
+  the millisecond honesty of the measurement lane is untouched -
+  the estate claims the wait, never the measurement.
+- The dependency lane's hygiene seats reunified bit-to-bit with the
+  zylaxion reference (the night-master-infra-1 port): the lane
+  family renamed to the dated `chore/deps-YYYY-MM-DD` shape (the
+  exact regex the expiry and janitor scripts judge; the retired
+  `chore/deps-weekly-` spelling stays covered by the ship's
+  supersede prefix), the verdict seat extracted to the shared
+  `scripts/ci/lane-watchdog.sh` engine (the zylaxion post-ship
+  witness: both endings watched, the merged branch deleted by the
+  engine's own hand, the gate dispatched onto the base branch when
+  the merge commit carries no check runs, the zero-parked-PR law -
+  a window timeout exits green only when auto-merge stands armed
+  server-side, a lane neither armed nor ended fails visibly), the
+  witness window widened to the engine's 1050 seconds (the fast
+  lane's full 15-minute budget now lands inside the ship's own run;
+  the old 720-second window let a full-budget lane merge after the
+  run died, leaving the branch to the next day's janitor), the ship
+  job's wall raised to 30 minutes to hold that window, and the
+  weekly queue-reset job added to maintenance.yml (the expiry pass
+  and the janitor sweep on EVERY Sunday run - a schedule GitHub has
+  not registered cannot be the only seat that closes an unapproved
+  lane; the zejtron reference and this estate both missed a daily
+  anchor live). The expiry TTL stays the owner's 24-hour number;
+  the janitor's tip-age guard and the
+  never-expire-what-cannot-be-proven-old hygiene ride unchanged.
+- Deliberately untouched: the daily janitor's 03:00 UTC anchor and
+  the ubuntu-24.04 runner class (the estate's own facts - the
+  zylaxion 03:30 and 26.04 spellings belong to that estate), the
+  zero-secret ship shape (the approval-required state, the
+  workflow_dispatch exception, the auto-delete gap ride exactly as
+  proven), and the historical CHANGELOG records (the
+  chore/deps-weekly- entries describe the past; they stay as
+  written).
+
+### night-masterzen-4 (2026-12-17) — the last tornado lane, the config's walls, and the nanosecond clock
+
+The owner graded masterzen-3 8/10 and named the last asks: the
+tornado still lived somewhere, the config example hid the arrow
+pad, the engine should be depth-gaming-ready (realtime,
+nanoseconds, hardening, LTS), and the config file's path security
+should follow the mature cosmostrix reference.
+
+- The tornado's last known lane, closed twice over. The tap could
+  DROP events silently (a full ring buffer refused the reservation
+  and the event vanished) — a lost RELEASE leaked the held button
+  and the desktop dragged until a real click, the exact reported
+  shape. The tap still drops (blocking the input path is never an
+  option) but it COUNTS: a dropped-events ledger map the player
+  polls every loop, and the moment it grows the player lifts the
+  button and every held arrow in one honest resync. The ring
+  itself grew 16 KiB -> 64 KiB (~4000 keystrokes of headroom), and
+  the player's exit became a full release of everything held on
+  every exit path — Ctrl+C mid-hold, `off` mid-drag, a compositor
+  death: the desktop never inherits a held button.
+- The config's walls (the cosmostrix reference applied): the file
+  lives in exactly one place (~/.config/zenictra, an ABSOLUTE
+  XDG_CONFIG_HOME may redirect the root, a relative value is
+  refused); the read is size-capped at 1 MiB through take() (no
+  stat-then-read TOCTOU); a foreign-owned or group/world-writable
+  config is a planted config and is refused by name; the save is
+  atomic (O_EXCL temp + fsync on the same handle + rename, one
+  retry over a stale temp, self-cleaning on failure). The
+  accepted symlink residual is documented honestly, the reference
+  project's own stance.
+- The nanosecond clock (the gaming lane's ask): the injector's
+  pauses are now precise waits — clock_nanosleep to the ABSOLUTE
+  deadline (no drift accumulation) plus a busy spin over the last
+  200 us. The click battery measures the press-to-release gap on
+  the kernel's own evdev timestamps across 8 taps and pins the
+  worst error under 2 ms; the schedule's shape itself is unchanged
+  (a human drag, not a machine burst).
+- The example file grew the arrow pad in plain sight: W/A/S/D
+  hold bubbles each carrying its inject line (up / left / down /
+  right), the pointer-vs-arrow law in one comment block, and a
+  unit pin that the shipped example always parses with its arrow
+  pad intact.
+
+### night-masterzen-3 (2026-12-17) — the empty pills, the stuck knight, and the movable console
+
+The owner graded masterzen-2 6/10 with three reports: the option
+menu showed two EMPTY pills (no "edit", no "save" inside), the
+chess knight stuck on its second move until a real click on the
+piece reset the game, and the console bubble should not be fixed
+to the corner — it should move with the rest.
+
+- The empty pills, a coordinate-frame bug found by the owner's
+  eye: the pill's word box was computed in the CANVAS frame but
+  compared against the PILL's own frame pixels — never true at
+  any canvas size, so the words never painted anywhere (the
+  battery had counted BOX pixels, and any pill-shaped diff
+  passed). The word box lives in the pill's own frame now,
+  exactly the way a bubble's letter box does, and the unit suite
+  counts the WORDS' INK pixels inside each pill at the owner's
+  own 1920x1200.
+- The stuck knight, the one-button law's blind side: a HOLD
+  keydown while the button was down was already a pure aim, but a
+  TAP bubble's keydown still interleaved its full click — the wire
+  carried BTN 1 ... BTN 1 BTN 0 while the drag held the button,
+  the double-down an engine chokes on. The chess flow bit it
+  (hold on the piece, tap at the target): the game's button state
+  desynced and the knight stuck until a real click reset it. The
+  law now covers EVERY bubble keydown mid-hold: a tap aims too,
+  never owns the button, and its click is impossible while the
+  button is down. The click battery pins it on the raw evdev
+  node (no BTN event mid-hold, the aim walks, one press one
+  release for the whole stroke).
+- The movable console, the owner's ask: the ">_-" bubble parks
+  wherever the owner drags it. In the edit mode it carries the
+  bubble grab law — press, walk with the button held, release
+  parks (a press that never leaves the 4 px click floor is a
+  CLICK and opens the option menu instead); the place persists as
+  console_x/console_y under [global] (half a pair is an honest
+  parse refusal, an unparked console writes no lines, the
+  drag-save writes both), the config's place seeds the first
+  configure clamped to the output, and the option menu follows
+  the parked chrome — the pill stack flips above a low-parked
+  console and clamps at the edges. Either carry — a dragged
+  bubble or a dragged console — owns the whole output mid-air,
+  and a press while the console is mid-air completes ITS stroke
+  first (the Drop law's mirror).
+
+### night-masterzen-2 (2026-12-17) — the tornado retired, and the ">_-" console bubble
+
+The owner's desktop report: trying to edit-save with a double-click
+put the cursor through a tornado — it thrashed stuck near the
+bubble, moving the mouse anywhere did nothing, and `zenictra off`
+was the only way out. The ask that replaced it: a dedicated
+floating bubble that shows edit/save options when clicked —
+easy, masterclass simple — with the ">_-" face, built so it can
+never collide with the real bubbles.
+
+- The tornado, diagnosed in code and retired: the old
+  double-click flow kept the carried bubble ATTACHED to a free
+  cursor (an unmoved release kept the carry, no button held) and
+  asked the compositor to keep delivering ungrabbed motion — the
+  compositor's choice, and the owner's KWin answered with the
+  thrash (the whole-output input region swallowing every click
+  while the surface committed per motion). The law since: the
+  release ALWAYS settles the carry; the carry exists only while
+  the button is held. The hand-jitter floor and its moved-verdict
+  died with the lane (nothing left to verdict), and the held
+  press-drag-release — the one lane the Wayland protocol
+  guarantees on every compositor — is the only carry lane that
+  remains.
+- The console bubble: the ">_-" bubble pinned to the top-right
+  corner — reserved chrome, never a config bubble (no key, no
+  binding, never dragged or rebound, never colliding with the
+  bubble list by construction). Its click opens a two-pill option
+  menu: `edit` enters the edit mode, `save` settles the session
+  and returns. The open menu is modal (any click resolves it, a
+  click on anything but a pill just closes it), and the pill that
+  does not apply to the current mode renders dimmed. Three new
+  glyphs ('>', '_', '-') in a separate font table; the letter
+  laws untouched.
+- The battery follows the new truth: the double-click/park rows
+  are gone, the walk they served rides the held drag (a select
+  click, an attach press, the walk, the settling release), and
+  three console rows prove the chrome end to end — the pills
+  paint, the edit pill enters, the save pill returns through the
+  settle lane's own banner. The region law grew its fourth
+  boolean and finally became a NAMED struct (RegionInputs —
+  positional booleans breed transposition bugs), with the console
+  box in every mode and the modal menu as the whole output. 162
+  unit tests pass (the geometry pins, the modal pin, the region
+  rewrite; the render canvas widened to the proof output so the
+  console paints far from every assertion).
+- The session opened on another sandbox recycle (the /tmp
+  toolchain and the rustup home vanish between days now — the
+  bootstrap re-ran in the background while the surgery proceeded).
+
+### night-masterzen-1 (2026-12-17) — the ns audit, the stuck reverse drag, the ring gesture, and the arrow pad
+
+The owner graded masterclass-5 9/10, reported the chess drag WORKED
+(the knight jumped, no mouse) but the REVERSE drag stuck until the
+real mouse stirred, asked for the edit/save lane to become "3-4
+right-clicks near a bubble" instead of a terminal verb, and asked
+for arrow-key bubbles to move FPS characters. Plus the standing
+ask: verify the nanosecond-precision claim, honestly.
+
+- The ns audit's verdict: NO nanosecond claim exists anywhere in
+  the estate — the audit grepped every surface (README, FAQ,
+  glossary, changelog, sources, scripts, workflows, tests, fuzz)
+  and found exactly one `nano` in the tree: a test-fixture name
+  built from `Duration::as_nanos()` — a uniqueness stamp, not a
+  precision claim. What the estate measures is per-key latency on
+  a nanosecond-resolution clock read at millisecond honesty, and
+  click pacing on the kernel's microsecond evdev stamps reported
+  in whole milliseconds. A ns claim on this pipeline would be a
+  gimmick; the FAQ now says so permanently, so the question never
+  floats again.
+- The stuck reverse drag, named and closed: a grab at the
+  pointer's own position carries no motion (the kernel drops a
+  no-op axis write), so the second down arrived with no fresh
+  pointermove since the drop — the wire shape no human produces.
+  The grab-jitter law: a same-position press jitters one pixel
+  and back first (two kernel-forwarded motion frames, the settle
+  a hand always makes), proven by the click battery's grab-jitter
+  row (X 323 -> 324 ahead of the down, Y's no-op dropped).
+- The arrow bubbles: `inject = "up" | "down" | "left" | "right"`
+  on a bubble makes its key hold a real arrow key on the virtual
+  device (KEY_UP/DOWN/LEFT/RIGHT keybits beside the axes and the
+  button) instead of a click. Hold arrows are independent — two
+  held arrows walk a diagonal — and the DEFAULT movement square
+  ships with the four arrows: hold `w` and the FPS character
+  walks up. The kernel-side tap still observes LETTERS ONLY; the
+  privacy story is untouched. Arrow bubbles render their arrow
+  glyph (four new 5x7 patterns in a separate table — the Kani
+  letter-glyph laws stay exactly as they were).
+- The ring gesture: three right-clicks on a bubble's ring within
+  1.5 s toggles the edit mode — the play-mode input region now
+  carries the bubbles' outer RING BANDS (a quarter of the bubble,
+  12 px on the default 48) and nothing else; every center stays
+  click-through. A LEFT click that lands on a ring is replayed on
+  the virtual pointer (region emptied for the synthetic press,
+  motions walked, release restores) so the app below still
+  receives it — a ring is an affordance, never a dead pixel. The
+  gesture cannot fire mid-game: a pointer-locked game never
+  delivers clicks to the overlay at all, and the cadence is a
+  pure law (three presses inside the window, firing clears — a
+  happy fourth click never double-toggles). `zenictra edit`
+  stays as the scriptable lane.
+- The session itself hit a mid-flight sandbox recycle: /tmp and
+  the rustup home vanished between commands (two "clean" checks
+  were cargo not found, filtered out by an over-eager grep — the
+  recovery re-ran the bootstrap and re-verified with raw output
+  before trusting anything). 161 unit tests pass, the prebuilt
+  object is untouched (the ebpf tree did not change), and the
+  fleet's batteries carry the new rows: the click battery's
+  grab-jitter and arrow rows (the diagonal, the pointer's wire
+  untouched), the edit battery's two gesture rows (seat-level
+  right-clicks entering and saving through the mode markers).
+- The fleet earned its keep twice before the green. Round 1: the
+  fuzz include law caught font.rs importing crate::config (the
+  fuzz harnesses compile the file standalone — the font now owns
+  its own ArrowKind and the bridge lives in the scene), and the
+  first-configure gap surfaced (the configure handler applied the
+  input region only in edit mode, so the play-mode rings never
+  landed — the surface kept the empty region from its setup
+  commit). Round 2: the palette gate caught a literal arrow in the
+  ArrowKind doc, and the gesture row itself clicked the ring where
+  the 'q' bubble STARTED — the drag rows had moved it long before,
+  so the clicks fell on empty desktop; the row now clicks the
+  bubble that is live at its point in the flow. The verdict this
+  entry can honestly claim: 30/30 check-runs green on 6fe4534,
+  58 proof rows PASS on both x86_64 and aarch64 — including the
+  ring gesture ("no terminal, no key"), the grab-jitter law
+  ("X 324 -> 323 -> 324 ahead of the down"), and the diagonal
+  ("no button, no axes"). The desktop feel stays the owner's
+  verdict on the next pull.
+
+### night-masterclass-5 (2026-12-17) — the edit mode leaves the keyboard, and the drag law answers the chess report
+
+The owner graded the masterclass-4 desktop session 9/10 and asked
+for two things: the edit/save lane must leave F1 (the key collides
+with every app that owns it — a browser opens its help on it
+first) for a terminal verb — "open a terminal for `zenictra
+edit/save` and nothing else" — and the isolated click was still
+not smooth on chess.com: the knight selected but never moved, and
+the game later aborted. Was there a masterclass method beyond the
+click?
+
+- The edit mode rides the terminal now: `zenictra edit` rings
+  SIGUSR2 on the live player (the same shape `off` rides with
+  SIGUSR1 — the verb owns nothing, the player owns the toggle and
+  its banner), one call enters the mode, the next saves the
+  session and returns to play, the player stays live throughout.
+  F1 leaves the tap's observation domain — the kernel never wakes
+  for it again, the key goes back to the apps that own it, and the
+  observation story is letters-only, stricter than it ever was.
+  The whole pin chain followed: filter tests, keys tests, the Kani
+  domain law (letters exactly, over the full 2^32 keycode space),
+  both fuzz targets, and the player's wake-law pins. 157 unit
+  tests, zero warnings.
+- The drag law answers the chess report. The honest split: the
+  click WAS precise (chess.com's selection highlight proved the
+  press landed on the knight), but click-click demands TWO
+  pixel-exact presses on ~75 px squares, and the OLD hold-mode
+  wire shape wrote BTN_LEFT 1 a second time on a keydown while the
+  button was already held — a double-down no human input produces,
+  and game engines are the pickiest readers of input shape. A
+  hold-bubble keydown while another held key owns the button is
+  now a PURE AIM (Injector::aim goes public: move plus settle, no
+  press), so the full stroke on the wire is a human drag: ONE down
+  at the grab bubble, motions to every walked bubble, ONE up at
+  the last. The chess recipe: both bubbles hold-mode, press-hold
+  the piece's key, press the target's key, release — a real
+  OS-level drag, the gesture chess UIs treat as primary. The
+  abort was chess.com's own rule for a non-moving player.
+- Two CI rounds taught the drag row real kernel facts, both caught
+  by the fleet itself: first the row's own walk window sliced from
+  before the grab and read 'a's own press as the walk's (a false
+  positive, identical on both arches); then the real one — the
+  proof bubbles share the same Y, and the kernel's input core DROPS
+  a no-op axis write, so the walk legitimately carried ABS_X only.
+  The row now pins the honest shape: X reaches the walked center,
+  any forwarded Y must agree, no button event on the walk, and the
+  whole stroke is exactly one press and one release.
+- Every battery now drives the REAL edit verb: pr_edit's
+  enter/save/re-enter rows, pr_window's mode-flip row, and the
+  whole fleet's texts (the supermassive render battery, the
+  resource contract's keybit, the Kani lane comment, the
+  settle-lane docs) name the terminal lane. The prebuilt object is
+  regenerated in lockstep (2032 -> 2024 bytes — the filter shrank
+  with the domain). The FAQ carries the chess answer and the
+  center-pixel law; README and the glossary follow.
+- The verdict this entry can honestly claim: 30/30 check-runs
+  green on 0782d99, the proof battery's 54 rows PASS on both x86_64
+  and aarch64 — including the drag-law stroke row with its honest
+  message. The desktop feel stays the owner's verdict on the next
+  pull.
+
+### night-masterclass-4 (2026-12-17) — the wake byte's signal, the green ring, and the KRunner answer
+
+The owner ran the masterclass-3 desktop build and reported the
+drag lane working — then three asks: Ctrl+C does nothing to the
+foreground player (a second terminal and `off` were the only way
+out), the edit indicator should be GREEN (the amber read as
+'yellow'; done/normal stays the purple brand #a855f7), and the
+bubble clicks "collide with krunner" — its window pops above the
+panel exactly when a bubble key is pressed, and clicks at the
+terminal's close button only sometimes land.
+
+- Ctrl+C was a real bug, caught in the pure core. The wake byte
+  was anonymous — every signal wrote the same 1 — and after every
+  wake the loop read the control map alone. For SIGINT the map
+  still held gate=1 with the player's own pid, the verdict
+  answered None, and the loop ran on; `off` worked only because it
+  flips the gate BEFORE ringing its SIGUSR1 bell. The handler now
+  writes the signal's number as the byte, and the new pure law
+  (wake_is_termination) exits outright on SIGINT or SIGTERM
+  regardless of the map — the terminal's own stop must never
+  depend on the control plane. Pinned by unit cells and proven end
+  to end by a new window-battery row: a second session, a real
+  SIGINT to the player pid, the 'player stopped (terminated)'
+  banner, a reaped exit — green on both x86_64 and aarch64.
+- The selection ring is green (SELECTION_GREEN, #22C55E). The
+  owner's law: the edit/move signal is green, done/normal stays the
+  purple brand the gradient already wears. The one-indicator law
+  holds — the green stays distinct from the play dark, the edit
+  bright, the carry white, and now also from the brand purple
+  itself: the unit test pins the exact premultiplied bytes AND
+  asserts the selected ring can never read as the purple. The
+  hint, the battery texts, and the README follow.
+- The KRunner collision is named honestly in the FAQ (the
+  two-halves answer). A bubble press is a CLICK half and a KEY
+  half. The click half is precise and isolated by construction —
+  one exact pixel, a click-through overlay, the exact evdev bytes
+  proven by the click battery. The key half is never consumed,
+  and by the estate's own law it never will be: the tap is passive
+  (no grab, no blocking — the same posture that makes "it never
+  records text" provable). On Plasma, when no window holds
+  keyboard focus — for example right after a bubble's click closed
+  the last focused window — Plasma routes the typed letter into
+  KRunner's desktop search (KDE bug 318538), KRunner's floating
+  window pops above the panel, and if the bubble's pixel sits
+  under it the next click lands on KRunner: a z-order change
+  beneath the click, not an aiming error. The FAQ names the
+  desktop-side levers (System Settings -> Search -> Plasma Search;
+  KRunner 6.30's type-on-desktop cannot be fully disabled while
+  KRunner stays enabled, per the KDE brainstorm threads; removing
+  the krunner package breaks the plasma-workspace login — the
+  owner's own crash round trip) and the practical habit: fire at
+  a focused window's buttons.
+- One CI catch on the way up, honestly owed to the gate: the
+  language discipline lane caught the FAQ's settings path riding
+  Unicode arrows (U+2192) — outside the estate's Latin+English
+  palette; the house convention is ASCII '->', and the palette
+  check now reads 0 violations over the whole tracked tree.
+- The verdict this entry can honestly claim: 30/30 check-runs
+  green on e4bd86a, the whole proof battery on both architectures
+  (54 PASS rows, including the new Ctrl+C row), every gate, Kani,
+  Miri, the fuzz targets, the supermassive KVM legs, and the
+  reproducible chain. The desktop feel stays the owner's verdict
+  on the next pull.
+
+### night-masterclass-3 (2026-12-17) — the flush law, the hand-jitter floor, and F1: the whole edit lane proven in CI
+
+The owner re-ran the desktop session (KDE Plasma 6.8.4, KWin, kernel
+6.18.67-cachyos-lts) and split the report: the F8 edit/rebind/save
+lanes now worked (the masterclass-2 rebuild held on the real
+desktop), but the double-click still never attached the bubble to the
+cursor — it "stays stuck in place" — the hold-drag was "very hard",
+and the ask changed: F1 for the edit key. Two root causes, both real,
+both in the pointer lane; plus the key swap; plus three honest CI
+catches on the way to 30/30 green.
+
+- The flush law (the stuck bubble). The wayland client backend
+  buffers every request until an explicit flush, and no
+  pointer-event path ever issued one. The seat's get_pointer —
+  queued the moment a late pointer capability was announced — sat in
+  the out-buffer forever, so the compositor had no wl_pointer to
+  deliver to and every pointer event died unread. That is why the
+  proof seat's press row had been red since night-masterclass-2 (the
+  headless seat gains its pointer only when the battery's virtual
+  pointer attaches; the owner's desktop worked because its seat owns
+  a pointer from boot, so the bind rode the startup roundtrip). The
+  same law froze every pointer-driven repaint — the amber selection
+  ring, the carry's follow — until 4 KiB of commits filled the
+  out-buffer, so on a live desktop a carried bubble rendered stuck
+  at its home for the first ~60 motions of a drag and then caught up
+  in a burst: the "stuck in place" the owner reported, and the
+  likeliest author of masterclass-2's "the bubble never left the few
+  pixels around its home on KWin" note — that report was this bug,
+  not KWin refusing ungrabbed motion. One law, one place:
+  dispatch_pending flushes after its handlers run (src/overlay/
+  scene.rs). A USB mouse plugged in after `on` binds never — this
+  was a live-desktop bug too, not a CI-only one.
+- The hand-jitter floor (the double-click that never stuck). A human
+  double-click jitters a few pixels between its second press and the
+  release; the moved verdict tripped on ANY motion, so the second
+  release always dropped the carry the double-click had just
+  attached. The carry now anchors the pointer position at the attach
+  and only counts as moved once the pointer leaves a 12 px
+  neighborhood of it (CARRY_MOVE_FLOOR_PX / carry_moved, pure, pinned
+  by its own test cells). A deliberate drag out-travels the floor by
+  an order of magnitude, so the release-after-drag still drops; a
+  double-click's wobble stays inside, so the attach sticks, the
+  bubble follows the free cursor, and the next click parks it.
+- F1 is the edit key (the owner's ask). The kernel-side filter admits
+  keycode 59 (KEY_F1) instead of 66 (KEY_F8): the observation domain,
+  its unit tests, its two fuzz targets, and its Kani harnesses moved
+  atomically, the proof batteries press F1 through the same uinput
+  keyboard, and the prebuilt tap object was regenerated with the
+  repo's own pinned pair (nightly-2026-09-18, bpf-linker 0.11.1
+  verified against the committed sha256) — the first CI round caught
+  the stale tree pin, as the parity gate is designed to. Every
+  banner and doc that names the edit key follows; the dated history
+  keeps its F8 mentions by design.
+- The CI catches, honestly owed to the gates. Round 1: the press row
+  went green for the first time (the flush law proven: 9 px of ring
+  pixel), and the attach row failed — reading the rim box, which IS
+  the ring, whose amber -> white flip is by design; the measured
+  "82 px moved" was the exact count of the ring's own pixels in that
+  box (verified geometrically: an actual 15 px jump reads 76 px,
+  fewer than the color flip), and the row as written could never
+  pass — its ring pixel sits inside the rim box, so "rim still" and
+  "ring changed" were mutually exclusive. The row now reads a box of
+  pure gradient fill (color-stable across the attach, clear of the
+  glyph ink and the compositor's cursor): 0 px moved means the grab
+  offset kept. Round 2: 21 of 22 rows passed and the last row failed
+  on its own constant — the parking click at (500, 600) with the
+  grab offset (24, 24) parks at (476, 576), the file said exactly
+  that, and the row expected 572. Arithmetic slip in the battery,
+  not the product.
+- The verdict this entry can honestly claim. On ba247f1: 30/30
+  check-runs green — the whole proof battery on x86_64 AND aarch64
+  (both running the full 22-row edit battery: the player starts, the
+  bubble renders, F1 enters, a press selects, the attach moves the
+  fill zero pixels, the bubble follows the held pointer, the release
+  drops it and it stays, the rebind announces and repaints, the
+  second drag keeps its offset, F1 saves exactly (882, 282), F1
+  re-enters, the double-click attaches on the free cursor, the click
+  parks it, the second save persists exactly (476, 576)), the eBPF
+  tap build, the wholesale gate-keepers, Kani, Miri, the three fuzz
+  targets, the five supermassive KVM legs, CodeQL, the CVE scan, the
+  reproducible chain, and the resource contract. What no CI lane can
+  claim: the owner's KWin desktop feel — the flush law and the floor
+  explain both reported desktop symptoms, the press/attach/follow/
+  drop/double-click lanes are proven on a real headless sway seat on
+  both architectures, and the desktop verdict stays the owner's to
+  make on the next `git pull`.
+
+### night-masterclass-2 (2026-12-17) — the edit lane rebuilt on the implicit grab, and a hollow proof caught
+
+The owner ran night-masterclass-1 on the desktop (KDE Plasma 6.8.4,
+KWin, Wayland) and reported the same defects: F8 editing and saving
+still failed, the bubble never attached to the cursor, and the
+click was not smooth in every application. The session log said
+why: every saved carry landed a few pixels from the bubble's home,
+and most letter presses answered "press a bubble first". Three
+causes, each fixed at its root.
+
+- The press law has no clock. night-masterclass-1 judged a carry by
+  two presses inside 500 ms and a rebind by a click inside the same
+  window. A human "press the bubble, then press the letter" is
+  slower than that, and the attach cleared the selection, so the
+  rebind lane refused honestly and often. The law is now
+  press_verdict (src/overlay/scene.rs, pure): a press SELECTS the
+  bubble under the pointer (the amber ring), a press on the
+  selected bubble ATTACHES it whenever it comes, a press while
+  carrying parks it, a press on the empty scene clears the
+  selection. The selection stands until another bubble is pressed,
+  the empty scene is pressed, or F8 leaves the mode - there is no
+  time window anywhere in the lane.
+- The carry rides the implicit grab with a grab offset. The old
+  carry re-centered the bubble under the pointer on attach (every
+  grab moved the bubble by the distance between the press and its
+  center - the small jump) and then relied on UNGRABBED motion
+  reaching the surface after the release. That delivery is the
+  compositor's choice, not the protocol's promise, and on the
+  owner's KWin session the carried bubble never left the few pixels
+  around its home. The bubble is now held at the point it was
+  pressed (grab_offset / carry_pos, pure: the attach moves it zero
+  pixels), follows every motion while the button is down (the
+  Wayland implicit grab - a compositor delivers every motion to the
+  surface that saw the press), and the release after a move drops
+  it. A release without a move keeps it attached, so the
+  double-click flow (attach, follow the free cursor, press to park)
+  still works where the compositor delivers ungrabbed motion. The
+  KWin compositor itself was NOT reproduced or tested: the sandbox
+  has no KWin, no root and no /dev/uinput. What is proven is the
+  lane the protocol guarantees on every compositor.
+- The click is paced. The tap moved, pressed and released inside a
+  few microseconds, all stamped with the same millisecond - a
+  click shape no real button produces. The injector now runs
+  click_schedule (src/inject.rs, the same list the unit suite pins):
+  both aim axes in ONE frame (no intermediate corner), a 15 ms
+  settle, the press, a 40 ms hold, the release. A tap now costs
+  about 55 ms more than before; no benchmark suite exists in this
+  repository, so that figure is the schedule's arithmetic, not a
+  measurement. Whether this removes the owner's "not smooth in
+  Brave and the IDE" report is unverified until the owner retries.
+- A CORRECTION to the night-masterclass-1 entry below. It says the
+  edit battery drives the double-click / carry / drop / rebind
+  lanes on the sway seat. It did not. The battery's whole row block
+  sat indented past a return statement, so the CI run printed two
+  residue rows, counted no failure, and went green while not one
+  edit law was ever proven; the entry's "the failure was in the
+  proof, not the product" was true only of the window and click
+  batteries. The unreachable-block bug also carried a wrong
+  XDG_CONFIG_HOME (one directory too deep, so the player would have
+  loaded its default config instead of the proof layout).
+- The edit battery (scripts/proof/pr_edit.py) is rebuilt and now
+  runs: seventeen declared rows - the player starts, the bubble
+  renders, F8 enters, a press selects (the ring pixel changes), the
+  attach moves the bubble's rim zero pixels, the bubble follows the
+  HELD pointer, the release drops it (the ring returns from white to
+  amber) and it stays put, a letter press 1.5 s after the drop with
+  no fresh click rebinds it (stdout and glyph), a second drag
+  grabbed 18 px off the corner parks the bubble at
+  release-minus-offset and F8 saves exactly (882, 282) to the file,
+  F8 re-enters, the double-click lane follows the free cursor and
+  parks, and the second save persists exactly (476, 572). The
+  click battery gains a pacing row: the kernel's own evdev stamps
+  show the aim-to-press and press-to-release gaps.
+- The battery's pointer is a virtual pointer on the compositor's
+  seat, not a uinput mouse. The first two CI runs of the rebuilt
+  battery failed the press row: the seat never advertised a
+  pointer. The cause is in wlroots' source, not in a race: the
+  proof seat boots sway with WLR_BACKENDS=headless, and wlroots
+  creates ONLY the backends named there. The session owns no
+  libinput backend, so no /dev/uinput mouse can ever reach the
+  seat - it has no pointer device, advertises no pointer
+  capability, and the player, by the Wayland contract, never binds
+  a wl_pointer. The night-masterclass-1 entry's "REAL uinput
+  mouse" never reached the compositor either. The battery now puts
+  a zwlr_virtual_pointer_v1 on the seat
+  (scripts/proof/pr_pointer.py, a hand-written Wayland client):
+  sway adds it to the seat as an input device, which raises the
+  pointer capability, and every motion and button rides the
+  compositor's own seat dispatch - the focus by input region, the
+  enter and motion events, the implicit grab - with a round trip
+  after each request. Every gesture is therefore a protocol fact,
+  not a kernel evdev fact; the evdev lane stays proven on the
+  player's own injector in the click battery. The attach row reads
+  the bubble's rim, a box clear of the seat's cursor image. The
+  codec has a selftest against a fake compositor on a socket
+  (`python3 scripts/proof/pr_pointer.py --selftest`), held to
+  libwayland's own marshalling rules by a literal message (its
+  first CI run lost the seat to a string length that left out the
+  terminating NUL, which a fake built on the same codec could not
+  see) and the request opcodes pinned to the protocol XMLs' request
+  order (its second CI run sent bind as opcode 3, its `since`
+  version, instead of its index 0), and gate-keepers section 2 runs
+  it on every seat.
+- Two guards so a hollow proof cannot pass again. A battery now
+  DECLARES its rows to the ledger (Ledger.require); at the verdict
+  every promised row that never concluded is a FAIL by name
+  (scripts/proof/pr_report.py). And gate-keepers section 2 runs a
+  static reachability sweep over every proof battery
+  (scripts/proof/audit_reachability.py): a statement Python can
+  never execute fails the gate on every seat, before any CI run.
+  The sweep was run against the shipped shape of the edit battery
+  and fails on it by line number.
+
+### night-masterclass-1 (2026-12-16) — the owner's four defects, fixed and proven (the McLaren pass)
+
+- The click-center law: a key press now clicks the bubble's CENTER,
+  not its top-left corner. The corner click was the money defect -
+  the bubble parked over a window's X button missed it by up to
+  half the bubble (the eye aims with the visible circle; the
+  injector aimed at the corner). click_center (src/overlay/
+  scene.rs, pure, pinned by the unit suite) is the single law both
+  the tap and hold paths ride; pr_click's motion rows now pin the
+  center coordinates (724, 324) and (324, 424) - read back from
+  the virtual pointer's own evdev node, not asserted from hope.
+- The grab law: a DOUBLE-CLICK attaches a bubble to the cursor
+  (it follows wherever the pointer goes - the whole output turns
+  into the input region while one is carried, so it never
+  escapes), and a CLICK drops it exactly there and it stays put.
+  The old lane was press-and-HOLD drag; the owner's flow is
+  double-click and carry, and a bare double-click moved nothing.
+  The 500 ms double-click window, the same-bubble verdict, and
+  the region's three shapes (empty / boxes / whole output) are the
+  pure helpers the unit suite pins.
+- The rebind lane: a letter press while editing REBINDS the
+  selected bubble (double-click a, press b - the bubble a becomes
+  b at the same place, same mode, the lowercase glyph). A collision
+  refuses honestly (every key maps to ONE bubble); a no-selection
+  press prints the honest hint instead of a phantom rebind. F8
+  leaving the edit mode settles the session: a carried bubble
+  parks where it stands, every carry and rebind persists in the one
+  settle save.
+- The lowercase law: the bubbles render LOWERCASE glyphs (a bubble
+  bound to b shows b, not B) - 26 hand-drawn 5x7 lowercase shapes
+  join the font, the glyph() fold is gone, and the unit suite pins
+  that lowercase answers the lowercase table.
+- The proof battery grows the edit battery (scripts/proof/
+  pr_edit.py): a REAL uinput mouse (absolute axes + button, the
+  same ABI the player's injector rides) drives the double-click /
+  carry / drop / rebind lanes on the real headless sway seat, and
+  the verdicts are pixel facts (grim screenshots, region diffs)
+  plus file facts (the config's key/x/y rows) plus the player's
+  own stdout. nightproof runs it as the fourth battery. The
+  first CI run caught the battery's own two races - the warm
+  shot was never taken before the player started (the render row
+  compared the player frame against itself: 0 px changed), and
+  every pixel row trusted the first post-event grim frame (the
+  player's repaint lands a hair after the event flush). Both
+  lanes now poll the pair against a deadline, and the rebind
+  row gates on the player's own marker instead of a blind
+  sleep. The CI catch is the battery working exactly as
+  designed: the failure was in the proof, not the product.
+- The letters-are-silent-while-editing law is retired with the
+  drag lane it was written for: the rebind lane replaces it, and
+  the phantom crossfire the silence guarded against stays guarded
+  (the rebind injects nothing - lane_for pins the routing).
+
+### night-depth-cleanup-Z-2 (2026-12-16) — the residue sweep after the hardening and the infra pair
+
+- The fmt residue the SPDX sweep left in the tree's one
+  rustfmt-governed spot: test/cli/version_report_tests.rs's license
+  line assert grew past the 100-column shape when the convention
+  lengthened the string, and check-all's cargo fmt --check refused
+  the tree (the CI catch - the local gate seat that owns this run
+  is the fmt lane, now part of the local battery too). Wrapped to
+  rustfmt's shape; cargo fmt --all --check is clean tree-wide and
+  the release probe's license line stays the contiguous bytes every
+  lane greps (src constant and all three test rows name the same
+  string).
+- The documentation index (docs/README.md) gains the licensing FAQ
+  row - the hardening commit ported the file and the index is the
+  map: one line per file, one claim per file.
+- The residual sweep over the living tree (the dated audit records
+  excluded, history stays as written): zero pr-hygiene references
+  outside the two seats that name it truthfully (the working notes'
+  pointer to the dated audit that recorded it, and the maintenance
+  workflow's supersession note); zero chore/deps-YYYY-MM-DD
+  namespace references in living docs; the CLA/DCO, licensing, and
+  lane references in README, CONTRIBUTING, QA, docs/FAQ,
+  docs/CREDIBILITY, and the docs index each verified against the
+  files and scripts they name (every path exists, every section
+  anchor resolves, the pricing mirror matches the canonical table
+  line-for-line).
+- The re-verification pass over the first pass's own claim (the
+  honest second look): the hardening entry's "zero residual" did
+  not hold the tree - thirteen files still carried pre-hardening
+  header shapes, and the sweep that missed them was the sweep that
+  declared them clean. Nine files rode the bare `OR Commercial`
+  expression (the whole ebpf/ subtree's four - config, manifest,
+  toolchain, and the tap source itself - plus five IP-EVIDENCE
+  records, the trademark provenance among them), three systemd
+  units carried the legacy `Copyright (C)` form under a single
+  AGPL-3.0-only license, and the config example carried no header
+  at all. All thirteen now carry the tree-wide dual expression and
+  the canonical copyright form; the only bare-expression mention
+  left standing is this ledger's own dated record of the convention
+  change.
+- The escape hatch closed behind them, not just the symptom:
+  gate-keepers section 3 had checked only that an identifier line
+  was PRESENT, never what it said, and its file-type case missed
+  .service/.path/.rules/.conf entirely - exactly how the unit files
+  drifted. The section now enforces the reference estate's
+  check-headers law inline: the expression must be the tree-wide
+  AGPL-3.0-only OR LicenseRef-Commercial, the copyright line the
+  canonical SPDX-FileCopyrightText form, exactly one identifier
+  line per file (a duplicate is parse ambiguity to every compliance
+  scanner), every *.sh the OS line, and the case gained the four
+  config types. RULES.md's section-3 row names the strengthened
+  law.
+- The CI catch on the header fix itself: the wholesale battery
+  refused the first push of the thirteen header edits. The
+  evidence manifests (IP-EVIDENCE/manifests/, three lanes) pin the
+  evidence files' bytes - a header-byte change is a covered change
+  with a named recalculation recipe, not a free edit - and the
+  prebuilt manifest's ebpf_tree_blake3 pins the ebpf/ tree the
+  object was built from (section 13's lag). The evidence manifests
+  regenerated through the one recipe (scripts/dev/
+  generate-evidence-manifests.sh, the digest-refresh ritual), all
+  three lanes re-verified 7/7 with the frozen master
+  byte-identical; the prebuilt lane rides the maintenance lane's
+  parity rider - the ONE WRITER rebuilds on the CI toolchain and
+  ships the rebuilt lane as the validated pull request the design
+  intends, the same self-heal a lock sweep rides.
+
+### night-master-infra-1 (2026-12-16) — the dependency lane ships itself (the zejtron machinery, bit-to-bit)
+
+- The weekly lock refresh gains the zero-secret ship lane the
+  reference estate runs: maintenance.yml is the validate + ship
+  pair now. The validate job refreshes every tracked lock
+  (scripts/dev/update-deps.sh), proves the refreshed tree with
+  build.sh check-all -q, and uploads the validated lane as an
+  artifact; the ship job (contents/pull-requests/actions write on
+  the job token alone — no stored token, no bypass actor) restores
+  the lane out-of-tree, commits it, and hands it to
+  scripts/ci/ship-dependency-lane.sh: supersede every stale lane,
+  push the branch, open the pull request, approve the pending
+  pull_request run, dispatch the fast lane on the branch, arm
+  auto-merge (REBASE - one of the two merge methods the quality
+  ruleset allows), and ride the watchdog - green merges the lane,
+  red closes it and deletes the branch with one decision left to
+  the owner. The repo facts the design needs were verified before
+  the port: the ruleset's required check is literally
+  `build.sh check-all -q` (the ci.yml job name), auto-merge is
+  enabled, and ci.yml checks out the pull request's own head
+  commit.
+- The parity rider (night-zen-2, the reference estate's
+  second-order fix) rides the validate job: a sweep that moves
+  ebpf/Cargo.lock lags the ebpf-prebuilt manifest pin, and a
+  lock-only lane would ship a stale provenance pin. The rider
+  proves the lane with regenerate-ebpf-prebuilt.sh --check first
+  and rebuilds only when the pin lags, so the prebuilt lane rides
+  the artifact and a sweep never ships a lane it cannot prove.
+- The never-linger law is closed on the day scale:
+  .github/workflows/lane-janitor.yml (daily 03:00 UTC, the estate's
+  one clock hour) opens with scripts/ci/lane-expiry.sh - every open
+  chore/deps-weekly- pull request older than 86400s (the owner's
+  24h number) closes with an explanatory comment; the draft and
+  unreadable-clock guards never close what cannot be proven stale -
+  and then scripts/ci/lane-janitor.sh sweeps every lane branch no
+  open pull request claims (the open-pull guard and the 90-minute
+  tip-age guard keep a live ship untouched; the deletion rides the
+  git refs endpoint, the nested-name law). The workflow_dispatch
+  input is the owner's instant expiry lever.
+- The retired pr-hygiene lane (workflow + script) is superseded by
+  exactly these two passes: its namespace regex
+  (chore/deps-YYYY-MM-DD) never matched the ship lane's family, its
+  24h law lives on in lane-expiry.sh, and its branch-delete seat
+  lives on in the janitor sweep. No open pull request existed at
+  the migration (verified live: the queue was empty).
+- The static battery's SHA-pin probe gains the local-composite-
+  action exemption the port demanded: `uses: ./.github/actions/...`
+  carries no remote identity to pin against — its bytes ride the
+  commit itself, so the tree hash IS its pin (the same integrity law
+  the evidence manifests enforce); only a remote ref can drift, so
+  only a remote ref must carry the `@`. The whole-chaos lane's
+  "every workflow action rides a SHA pin" row now reads "every
+  remote uses: carries @, local actions ride the tree", and the
+  wholesale gate's own pin sweep (gate-keepers section 9) already
+  held the same shape.
+- Docs sync: the README lane inventory and the on-the-clock
+  paragraph, docs/MAINTENANCE.md's dependency-refresh section, and
+  docs/RULES.md's lane law row now describe the ship + janitor
+  contract; the dated audit records stay as written (history).
+
+### night-master-hardening-1 (2026-12-16) — the legal framework hardened to the portfolio's LTS standard
+
+- The whole legal layer was lifted to the mature reference shape the
+  estate's flagship carries, sized to zenictra's own facts — the
+  pre-lock audit found the framework one generation behind its own
+  manifests: Cargo.toml and ebpf/Cargo.toml already stated
+  `AGPL-3.0-only OR LicenseRef-Commercial` while 187 tracked files
+  still carried the bare `OR Commercial` expression. The convention
+  is now one expression tree-wide, zero residual (bare `Commercial`
+  is not SPDX; the LicenseRef-* namespace is locally defined and
+  needs no registry resolution).
+- LICENSE is the canonical GNU AGPL-3.0 text (the FSF's own
+  formatting, byte-for-byte the reference file), replacing the
+  re-wrapped variant. No hash manifest pins the file; the packaging
+  include list is unchanged.
+- NOTICE is rewritten to the versioned one-page form: the license
+  pointer, the trademark pointer, the two-door forking summary
+  (§2.3/§3.1 of the new trademark policy), the embedded-eBPF-object
+  clause with the three distribution lanes, the repository URL, and
+  the revision footer — Notice revision 1.0 (2026-12-16).
+- TRADEMARK.md is the full versioned policy (v1.0, 2026-12-16):
+  ownership with the IP-EVIDENCE provenance record named, permitted
+  uses (attribution, unmodified redistribution, contribution forks —
+  "unchanged" made mechanically checkable through
+  assets/signature-assets.md's three checksums and the
+  IP-EVIDENCE manifests), the approval-required class, the two
+  fork doors (§4a/§4b), enforcement, and contact. The old file's
+  substance survives verbatim where it was already law; the new
+  sections close what it left implicit.
+- COMMERCIAL_LICENSE.md gains the versioned revision header (the
+  price-move notes below are its change ledger) and the closing
+  documentation disclaimer; its pricing, payment, and tier content
+  is zenictra's own and stands unchanged.
+- CLA.md gains §5 Notification and the gate-backed §6 Acceptance
+  (renumbered from the old §5/§6); the acceptance is now enforced,
+  not wished: `.github/workflows/cla-dco.yml` runs
+  scripts/ci/cla-dco-gate.sh on every pull request, whose verdict
+  is fixture-proven by `--self-test` (11/11 cases green locally).
+  Exemptions are the owner's PRs, bot PRs, and the cla-exempt
+  label.
+- docs/LICENSING_FAQ.md is ported (the reference document's
+  question set, answered with zenictra's tiers, prices, and
+  payment law — the tier table there points at the license's own
+  matrix as the single home of the numbers, and the year-3
+  perpetual crossover is recomputed for zenictra's ladder).
+- `.github/actions/harden-dns` is transplanted (the poisoned-
+  resolver doctrine, L1+L2) as the shared composite action the
+  new lane uses.
+- Docs sync: the README's forking-policy summary now states the
+  two-door law, its pricing mirror re-verified against the
+  canonical table line-for-line, and every touched document
+  carries the closing disclaimer marker the estate's flagship
+  uses.
+- The live gate's cleanup trap rode the function scope it cannot
+  survive (the zylaxium fc1b8a0 catch, ported identical): `live()`
+  built its work dir in a function-local `tmp` and armed the EXIT
+  trap on it — a trap that fires after the function returns, when
+  the local is gone and `set -u` reads it unbound. The port had
+  carried the pre-fix shape, so a live run's PASS verdict still
+  exited 1 (the trap's rm -rf on the unbound name) and the work
+  dir with the PR's JSON shapes leaked. The path now lives at
+  script scope (CLA_DCO_TMP_DIR) and the EXIT trap cleans it; the
+  proof is the A/B live-mode harness (a stub gh feeding the same
+  shapes): pre-fix exits 1 with the dir left behind, fixed exits 0
+  with nothing left in /tmp, and the self-test matrix still holds
+  11/11.
+
+### night-edit-hint-2 (2026-12-15) — the hint yields the line to the mode marker
+
+- The Proof lane caught hint-1 live (the run's only red): the
+  battery's marker reader (`pr_window.py` `_PlayerReader._read`)
+  keeps a 16-char tail of the player's stdout and fires the F8
+  `f8_seen` event when `[edit]`/`[play]` lands inside it — the
+  contract is "the mode marker is the toggle's last print". hint-1
+  printed the law AFTER the marker on the same stream, and the two
+  flushes coalesced into one pipe chunk: the marker sat 90+ chars
+  behind the tail's window, the `[edit]` wait timed out, the row
+  failed early, the session STAYED in edit mode, and the burst below
+  it went silent under the edit lane (60 injected, 0 observed — the
+  letter silence working exactly as night-edit-lane-1 built it, as
+  the wrong side of a stuck mode). The hint now prints BEFORE the
+  marker, so the marker is again the toggle's final token; the
+  marker-first contract is named in the comment (the battery's tail
+  is evidence infrastructure — the product honors it, the evidence
+  does not bend). The exit toggle never carried a hint; `[play]`
+  was and stays the last print on the way out.
+
+### night-edit-hint-1 (2026-12-15) — the edit entry announces the drag law
+
+- The owner's live report ("double click on the bubble, it won't
+  move") was the drag law's discovery gap, not a dead drag lane: the
+  grab is a HOLD (press on the bubble, keep the button down, move,
+  release to drop) — a bare double-click holds nothing and moves
+  nothing, and the mode never said so. Entering the edit mode now
+  prints the law where the session already speaks (the terminal):
+  "zenictra: edit mode — press and HOLD a bubble to drag it, release
+  to drop; F8 back to play". The README's edit-mode paragraph
+  carries the same sentence (landed with night-edit-region-1's
+  paragraph rework). The double-click-and-hold shape the owner
+  described works unchanged: the second press is the grab.
+
+### night-edit-region-1 (2026-12-15) — the edit lane's input region shrinks to the bubbles themselves
+
+- The owner's "dynamic" order, delivered: the edit mode's input
+  region is now EXACTLY the bubbles' own boxes (the pure
+  `input_rects` helper grew the bubble list), not the whole output.
+  Presses on the bubbles arrive and the drag lane works; every other
+  pixel stays with the windows below — the browser, the terminal,
+  Alt-Tab all keep answering while the edit mode is up. Mid-drag the
+  button's implicit grab keeps the event stream on the surface
+  wherever the pointer goes (the Wayland law), and the drop lane now
+  re-applies the region so the settled bubble's NEW box is the one
+  that grabs — without it, the next press would land on the OLD rect
+  while the new home passed clicks through (both the button release
+  and the mid-air `Leave` drop follow the law). Pinned by
+  `the_edit_region_is_exactly_the_bubbles` (two bubbles, and the
+  zero-bubble case: even the edit mode stays click-through).
+
+### night-input-ratchet-1 (2026-12-15) — the play lane regains its click-through after the first edit trip
+
+- The owner's live report ("can't switch window from terminal to
+  browser, must turn zenictra off first") traced to a one-way
+  ratchet in the overlay's input-region lane: `apply_input_region`
+  wrote the whole-output region on BOTH edit transitions, so the
+  first F8 round-trip (edit in, edit out) left the play-mode overlay
+  swallowing every click on the output — the empty click-through
+  region never came back, and window switching stayed dead until the
+  player died. The region rects are now the pure `input_rects`
+  helper (`src/overlay/scene.rs`): play is the EMPTY region (the
+  owner's first law, click-through by construction, restored every
+  time), edit covers the output. Pinned both ways by the scene
+  tests (`the_play_region_is_empty`,
+  `the_edit_region_covers_the_output`).
+
+### night-edit-lane-1 (2026-12-15) — the edit lane silences the injection crossfire
+
+- The owner's live session hit it on the first edit attempt: while
+  the edit mode was up, the injection lane kept firing — a letter
+  press teleported the absolute pointer onto the bubble and the
+  drag lane (the input region open) grabbed it, so every letter
+  press while editing became a phantom drag-and-save (the capture:
+  'w' saved at (52, 499) three times, each save exactly where the
+  previous one left the bubble), a hold-keyup fired a phantom
+  release that could drop a real drag mid-flight, and a deliberate
+  drag kept losing to the teleports. The pure classifier (`lane_for`)
+  now routes a letter in the edit mode to silence — no injection, no
+  held mutation, no print; the drag lane owns the pointer while it
+  is up, and the handler carries only the IO its lane names.
+- Entering the edit mode releases a held button first: the
+  play-mode click completes honestly (the release lands in
+  click-through, on the app it was pressed on), then the input
+  region opens with a clean pointer — a held virtual button would
+  have fought every drag.
+- The F8 release and autorepeat now classify as silence: the
+  release rides the observed domain by design (the filter passes F8
+  press AND release), so the honest drift mark must not fire for it
+  — the `[edit][66]` noise on every F8 press is gone; the marker
+  stays for a genuine observed-domain stranger.
+- Play mode is untouched: the classifier routes the same events to
+  the same halves it always did, pinned on both sides by the lane
+  tests (`the_edit_mode_swallows_the_letter_lane`,
+  `the_play_mode_keeps_the_injection_lane`,
+  `the_f8_toggle_rides_the_down_edge_only`,
+  `an_observed_domain_stranger_is_the_drift_mark`). Verified: the
+  lane tests + check-all + gate-keepers green in the sandbox; the
+  live edit-drag verdict belongs to the owner's compositor seat and
+  the CI battery.
+
+### night-description-1 (2026-12-15) — the total description lands
+
+- The owner's chat order, applied as the project's one total
+  description: "Kernel-level macro engine for Wayland, tapped by
+  pure eBPF, clicked by one virtual pointer. Zero daemon. Boring and
+  serious." Every echo site moved in one change: the README tagline,
+  the Cargo.toml description, the CLI about line, the crate doc
+  comment, NOTICE, and the release body template
+  (.github/workflows/release.yml) — the one echo frontier-1 left on
+  the table. The registry echo cannot move in the tree: crates.io
+  still serves the alpha.3 metadata (alpha.4 never published), and
+  the new description rides the owner's next publish (alpha.5+).
+  The GitHub repository description did NOT move: the session's
+  token carries contents-write, not administration — PATCH /repos
+  answered "Resource not accessible by personal access token" (the
+  night-frontier-1 precedent) — the owner's one click in the
+  repository settings completes that echo.
+- Deliberately untouched: the PHILOSOPHY epigraph (the "quiet kernel
+  witness" motif — its own device, not the description), the
+  GLOSSARY term definitions (what the mechanism is, not how the
+  project speaks), the COMMERCIAL_LICENSE constraint enumeration
+  ("zero daemon, no device grab, Wayland-only" — the legal scope,
+  not the description), and every dated record (the CHANGELOG
+  history, the audits — superseded facts get named, not rewritten).
+
+### night-signature-1 (2026-12-15) — the asset signature lane and the registry verdict contract
+
+- The master logo's detached OpenPGP signature
+  (`assets/zenictra-original-logo-2026.png.asc`, commit c637205):
+  cut with the owner's local SIGN-LOCAL subkey
+  (`825D1B98FC8233A21FDF33266CB3A1E31A796990`, the 2-year-cycle
+  local signing subkey of the pinned master, expiring 2028-12-01),
+  verified live against the repo-pinned key (Good signature, primary
+  fingerprint 42A3...17A3), and documented with the verification
+  ritual in assets/signature-assets.md (the zelynic dff6e1aa shape:
+  the .asc stays outside the three sidecars on purpose).
+- The registry verdict contract, written once in
+  docs/VERIFY_RELEASE.md and pointed at from the README (the zelynic
+  b7e33bb shape): `cargo install zenictra` then `zenictra sig`
+  answers TAMPERED, exit 1, by design — D5 refuses the no-VCS
+  snapshot while D0-D4 pass from the embedded evidence. Proven live
+  from a `cargo package` extract (no .git), and from the sibling's
+  published registry binary (zelynic 80.6.0 from crates.io: 4/6
+  TAMPERED — the D4 proof-pack miss plus the D5 no-vcs refusal —
+  exactly as its own contract documents).
+
+### night-depth-cleanup-Z-1 (2026-12-15) — the digest-refresh ritual tracks the detached-signature law
+
+- assets/tools.md: the SHAKE256 sidecar ritual selected by suffix
+  (`.png`, `.asc`, `.txt` over the whole assets tree) — the shape
+  that predated the master logo's detached signature. After commit
+  c637205 the glob matches the logo's `.png.asc` too, and the ritual
+  verbatim drifts from the committed three-row sidecar. The
+  selection now names exactly the set the b3sum and sha512sum lanes
+  select (the gpg trust anchors plus the tracked png masters), so
+  all three lanes stay one set and the detached signature stays
+  outside it — the law signature-assets.md carries. Verified live:
+  the fixed ritual reproduces the committed
+  `assets/signature.shake256` byte-for-byte, and the triple-lane
+  check reads all OK.
+- The whole-tree docs/comments sweep (the archives excluded): zero
+  stale version references, zero dead file references, zero residual
+  overclaims, zero TODO/FIXME markers; the verdict-class and
+  fingerprint tells consistent everywhere; the no-vcs registry
+  verdict pinned by tests at the policy, ladder, and stamp layers.
+  The tree reads clean.
+
+## [v1.0.0-alpha.4] — 2026-12-15
+
+### night-signature-advanced-1, the family's masked depth matrix (2026-12-15)
+
+The `-V` / `sig` surfaces render the zylaxion estate's exact family
+shape over zenictra's own provenance layers — the port the owner
+asked for after the alpha.3 end-to-end verification (the
+`unrecognized subcommand 'sig'` gap, the bare `zenictra 1.0.0-alpha.3`
+version line next to the sibling's full banner).
+
+What landed:
+
+- the masked provenance layers (D0/D1/D2): the ownership claim embeds
+  as opaque XOR-masked u64 words (`scripts/release/
+  generate-provenance-words.py`, zenictra's own seeds and its own
+  `zenictra/depth-matrix/v1` anchor domain), materializes on `-V`
+  only, and seals with the blake3 anchor over the framed clear
+  payload — at rest the claim exists only as masked words (no
+  printable ASCII run of four or more bytes in either layer, the
+  `masked_words_are_strings_invisible` pin), while the public
+  Copyright and Source credit lines ride plain by the sibling's
+  precedent (`src/cli.rs`), and a patched word breaks
+  `status=verified` by name.
+- the `-V` report: brand header, the build-facts body (`Build:`,
+  `Build-time:` — the Hinnant clock, no time crate —, `Signature:`,
+  `Depth-matrix:`, `Copyright`, `License:`, `Source:`), one shared
+  body for the intercepted `-V` path and clap's own rendering.
+- `zenictra sig`: the six-depth ladder — runtime identity, layer
+  binding, anchor integrity, the running image's own blake3
+  self-hash, the embedded tap object against its build-time stamp,
+  and the build's commit-signature verdict — with the family's
+  three-state rows (`pass` / `unavailable` / `refused`) and the
+  verdict classes AUTHENTIC (6/6, exit 0), UNSIGNED (5/6, the honest
+  missing-provenance-link class, exit 1) and TAMPERED (named first
+  refusing depth, exit 1).
+- the build stamps (night-frontier-2B + night-dragon-maintenance-T1):
+  the three-step commit-sha chain (git, then `GITHUB_SHA`, then
+  `.cargo_vcs_info.json`), the dirty-tree suffix, the
+  `SOURCE_DATE_EPOCH`-honoring build time (the reproducible chain's
+  own bytes carry the same stamp), the lockfile fingerprint, the
+  `ZENICTRA_BUILD` label (release.yml stamps `pro-<platform>`), and
+  the GPG commit-signature verdict verified in an isolated throwaway
+  keyring against the repo's own pinned public key (build/gpg.rs).
+- the supply-chain anchor gate (night-netrunner-Z1): the loader
+  re-hashes the embedded tap object against the build-time
+  `ZENICTRA_TAP_OBJECT_B3` stamp and refuses an unsealed object
+  BEFORE any probe or syscall — the same verdict the sig ladder's D4
+  row renders, one core in `src/ebpf/attest`, so the report and the
+  gate can never disagree.
+- the transparency log (night-netrunner-Z1): every successful attach
+  appends one hash-chained record (timestamp, commit, tap digest,
+  signature state, chain step) to
+  `/var/lib/zenictra/attestation.log` — replayable by any reader,
+  edited lines named by number, fail-open (the log is evidence, not
+  a gate).
+- the registry lane's prebuilt object now verifies its manifest
+  blake3 pin at build time (the dependency-free blake3 lives in
+  build/blake3.rs; the committed-time gate already enforced the pin).
+- the release lane's verify step greps the MATERIALIZED `-V` surface
+  (the build label, the tag version, the manifest, `status=verified`,
+  the license bytes) and gates the sig verdict on the class —
+  AUTHENTIC or the honest UNSIGNED pass; TAMPERED dies before
+  publish.
+
+Honest state of D5: this cycle's commits carry no GPG signature (the
+key-holding host signs the estate's releases; the ladder reports the
+fact as UNSIGNED (5/6), never hides it). When the maintainer's
+signed commits ride the release tag, the same binary grammar reads
+AUTHENTIC (6/6) — the verdict upgrade needs no code change, only the
+signed-commit provenance it verifies.
+
+### the alpha.4 tag's first live runs — two latent lanes, the honest recovery (2026-12-15)
+
+The v1.0.0-alpha.4 tag was the signature tree's first execution of
+both tag-event lanes, and each returned a verdict worth its bytes:
+
+- The registry lane went red at the verify build: couldn't read
+  build/vcs.rs (build.rs:82, exit 101) — the include allowlist
+  predates the stamp suite, so the tarball carried a build script
+  naming five `#[path = "build/..."]` modules it did not carry, with
+  the pinned fingerprint (the D5 stamp's and the attest policy's
+  compile-time include_str!) missing one line behind. The fix ports
+  the sibling's exact shape: build/*.rs and
+  assets/gpg/pinned-maintainer-fpr.txt ride; the armored public key
+  stays a repo-side lane on the fail-close law (a tarball build has
+  no HEAD to verify). The local proof, by the registry lane's own
+  standard: the packed extract builds a complete running
+  zenictra 1.0.0-alpha.4 on plain stable with bpf-linker absent from
+  PATH — -V renders the masked matrix status=verified, sig renders
+  the ladder with the honest exit contract.
+- The release lane went green end to end (the release object, the
+  full five-asset estate, the materialized -V surface, the
+  sig-class gate). Gate-keepers returned the honest pair: the
+  sig-class gate's ::error line tripped the yamllint 120 law
+  (138 > 120) — and the step's bash -e order died there, masking
+  the next failure one command behind: the pinned codespell 2.4.3
+  flags fpr in 27 places across the stamp suite. fpr is the GPG
+  --with-colons field the sign lanes parse (/^fpr:/ is the
+  protocol's own string, unrenamable) — it joins the
+  project-vocabulary ignore list beside bpffs/evdev/uinput. The
+  ::error message hoists into two assignments; the emitted verdict
+  text is byte-identical.
+- The registry verdict for alpha.4 itself: NOT published — the
+  version never reached crates.io (the idempotency probe's own 404
+  is the record), the tag's lanes ran on the pre-fix tree, and the
+  no-re-cut law holds (a tag whose release object exists is final;
+  the alpha.1 lesson). The GitHub release stands verified; the
+  registry leg rides the next sanctioned cut, which packages from
+  the fixed include list. The fixes ride main as one commit whose
+  own gate re-proved the mirror, the staged modes, and the pinned
+  lint quad clean (actionlint 1.7.7, yamllint 1.38.0, codespell
+  2.4.3).
+
+## [v1.0.0-alpha.3] — the redacted static musl release — 2026-12-15
+
+### the byte-compare that caught a pre-existing leak (2026-12-15)
+
+alpha.2's release shipped, and the end-to-end verification went one
+step deeper than any earlier release's: the shipped binary's sha was
+compared against the reproducible chain's bytes on the SAME commit —
+and they differed. The bisect (local builds isolating each flag and
+epoch, byte-region analysis, string extraction) found the cause, and
+it is OLDER than the musl migration: the release matrix's
+rustflags ride an Actions `env:` value, and GitHub Actions passes
+`${HOME}` / `${GITHUB_WORKSPACE}` through env values LITERALLY — the
+runner never shell-expands them. The redaction prefixes therefore
+matched nothing, and every release binary since the first gnu cut
+embedded the build machine's absolute paths (74 `/home/runner/...`
+strings in alpha.2's artifact — the reproducible chain's bytes carry
+ZERO; its recipe exports in bash, where the variables expand). The
+rebuild-equality claim in VERIFY_RELEASE.md was never true for any
+released binary; no lane had ever compared the two before. alpha.2's
+published bytes stay exactly as shipped (crates.io versions are
+permanent; the GitHub release tarball stays up with this record) —
+the defect is a build-hygiene leak, not a runtime defect: the binary
+verified static, execution-proven, checksummed, and signed.
+
+### what alpha.3 fixes (2026-12-15)
+
+- The release lane composes its RUSTFLAGS in a bash step — where
+  `${HOME}` and `${GITHUB_WORKSPACE}` expand exactly like the
+  reproducible recipe's export — and pins the composed string into
+  GITHUB_ENV. The matrix's rustflags stay the documented token
+  source the parity gate reads. The e2e payload lane carries the
+  same compose law.
+- The redaction contract is now a VERIFIED lane step, not an
+  assumption: the release verify greps the shipped binary for
+  `/home/` and fails loud on a single hit (the payload verify
+  carries the same check). The rebuild-equality claim in
+  VERIFY_RELEASE.md becomes true as stated for alpha.3 onward.
+
+## [v1.0.0-alpha.2] — the static musl release — 2026-12-15
+
+### the name law, and the first real ship (2026-12-15)
+
+The v1.0.0-alpha.1 tag name is platform-locked: the prior session's
+recovery deleted a published release to free its tag, and GitHub's
+released-tag-name protection has declined the name's re-creation
+through every programmatic shape since (annotated, lightweight,
+API-ref — the fresh-name probe stays accepted; both probes deleted
+immediately). The estate's own record named the two doors: the
+owner's hand, or the sanctioned next prerelease. This ship takes
+the sanctioned door: the tree carries v1.0.0-alpha.2 and it is the
+FIRST release that actually reaches the public — no tag, release,
+or registry version ever shipped under the alpha.1 name.
+
+### what alpha.2 ships (2026-12-15)
+
+The static musl release (the full record rides the
+night-supercharger-musl subsection below, in the alpha.1 section —
+the same tree lineage, its work lands here as the shipped bytes):
+
+- one release leg: linux-amd64-v3-musl — x86-64-v3, fully static
+  (static-pie musl: no dynamic loader, no glibc version floor, no
+  distribution package prerequisite; zenictra is pure Rust and
+  bakes its whole libc in — the estate-honest split from zylaxion,
+  whose dynamic pipewire/alsa stack demands glibc);
+- the static posture is verified where it ships: no INTERP program
+  header, no DT_NEEDED entry — in the release lane, the e2e
+  payload, and the reproducible chain alike;
+- the release tarball: zenictra-v1.0.0-alpha.2-linux-amd64-v3-musl
+  .tar.gz, three checksums (SHA-512, BLAKE3, SHAKE256), the pinned
+  SIGN-CI GPG signature when the secrets are configured;
+- the crates.io publish rides the same tag: 1.0.0-alpha.2 on top
+  of the 0.0.1 name-reservation placeholder, same crate, same
+  owner.
+
+## [v1.0.0-alpha.1] — the uaccess grant, the v3-only contract, and the registry lane made real — 2026-12-15
+
+### night-supercharger-musl (2026-12-15) - the release goes fully static (musl); the estate's libc split from zylaxion becomes law (the bytes ship as alpha.2 — the alpha.1 name never reached the public)
+
+The owner's supercharger mandate: the release is musl, not glibc —
+and the estate-honest reason it CAN be: zylaxion's dynamic
+pipewire/alsa stack demands glibc, zenictra is pure Rust (aya,
+clap, nix, the pure-Rust wayland backend — no C dependency anywhere
+in the graph) and bakes its whole libc into the binary. The
+shipping shape becomes static-pie musl; zylaxion keeps its glibc
+shape. Verified locally BEFORE the commit: the alias binary is
+static-pie-linked, stripped, 1.7M, `zenictra -V` runs, no INTERP
+program header, `ldd` refuses it.
+
+- The release matrix ships one leg: linux-amd64-v3-musl
+  (x86_64-unknown-linux-musl, -C target-cpu=x86-64-v3). The gnu
+  leg's eager-RELRO token (-Wl,-z,now) retires with it — a static
+  binary has no GOT for it to protect; the ASLR posture rides
+  static-pie itself. The static contract is VERIFIED in the lane
+  (no INTERP program header + no DT_NEEDED entry — the ABI truth,
+  phrasing-independent), never assumed.
+- The alias estate renames with it: pro-linux-amd64-v3-gnu ->
+  pro-linux-amd64-v3-musl (own profile seat, parity-checked), and
+  pro-native-gnu stays the desktop dev tier (dynamic glibc, never
+  shipped). The parity gate compares the target-cpu token set —
+  green.
+- The reproducible recipe (scripts/release/repro-build.sh) carries
+  the same flag string on the musl target, and the two-host chain
+  verifies the reproduced bytes ARE the static shape —
+  reproducibility of the wrong shape would be a perfect
+  reproduction of a mistake.
+- The e2e payload builds the shipping shape (static musl) so the
+  KVM kernel matrix tests what the release ships — the payload
+  verifies its own static posture before the VMs boot it, and
+  static is the only shape that boots identically in every VM
+  pocket whatever userspace the guest image carries.
+- The installer builds through the renamed alias (idempotent
+  rustup target add for the musl std; no musl-gcc anywhere —
+  rustc's self-contained linking supplies the whole runtime from
+  the rust-std component).
+- One portability finding the gnu build could never see: musl's
+  headers type ioctl(2)'s request `int` where glibc types it
+  `unsigned long` — src/inject.rs now carries a cfg-paired
+  request-dialect conversion, value-preserving on both sides (every
+  uinput request number is a small fixed constant).
+- The docs (README, VERIFY_RELEASE, MAINTENANCE) carry the new
+  shape and the user-verifiable static checks; the release
+  tarball is zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.
+
+### night-independent-4 (2026-12-15) - the uaccess grant, the v3-only contract, and the registry lane made real
+
+The owner's five mandates, landed and proven (the dated record:
+docs/audit-night-independent-4.md): the daily verbs lose their last
+group membership, the release output collapses to one v3 package,
+the registry lane stops being a promise and starts being a fact,
+and the tree carries v1.0.0-alpha.1.
+
+- The /dev/uinput grant moves to the udev uaccess rule (the REV 5/6
+  law): scripts/package/60-zenictra-uinput.rules plants a
+  session-scoped logind ACL for the active seat user - no permanent
+  group, no sudo for `on`, no `/dev/input` read anywhere. The
+  installer plants it (step 5/6), the uninstaller removes it, and
+  the injector's refusal names the rule recipe.
+- The release contract becomes v3-only: the release matrix, the
+  alias estate, the parity gate, the installer's CPU floor, and the
+  docs all carry one shipping tier - and every release artifact is
+  now execution-proven (`--help` runs on the runner; the byte-wise
+  v4 arm is gone with the tier).
+- The crates.io lane stops being structurally dead: cargo's package
+  walk cannot carry the nested ebpf/ package, so the first tag
+  would have panicked the publish's verify build. The zylaxion
+  ebpf-prebuilt shape lands - the one-writer regenerate script, the
+  blake3-pinned manifest, the dual-lane build.rs, the parity battery
+  (wholesale gate section 13), the pinned reference b3sum in the
+  bootstrap - and the packed extract now builds a complete running
+  binary on the stable toolchain alone (proven locally, bpf-linker
+  absent from PATH).
+- The vendored wlr layer-shell XML rides the registry tarball (the
+  live extract finding: the wayland-scanner macros panic without
+  it).
+- The first release cut surfaced two latent tag-lane defects (both
+  lanes had never executed anywhere before): the wait-for-ci poll's
+  f-string expressions carried escaped quotes (a syntax error on
+  every CPython), and the release asset enumeration collapsed its
+  list to one space-joined pattern that matched nothing. Both fixed
+  on the repaired head the tag re-cuts from; the record rides
+  docs/audit-night-independent-4.md.
+
+- The publish gate's own semantics were corrected on its second
+  live run: the watcher now reads the branch CI lane (ci.yml,
+  matched by workflow path) instead of every Dragon Guard run on
+  the tagged commit - the tag-event lanes run in parallel with the
+  gate and could never be all-green while it polled.
+
+- SECURITY.md loses two stale lines (the 6.1 floor -> the 6.6 law;
+  "no udev rules" -> the uaccess grant) and the bump lane learns to
+  carry the prebuilt manifest it now stales.
+
+## [v0.2.0] — the machine setup estate — 2026-12-14
+
+### night-infra-1 (2026-12-15) - the machine setup estate: the one-command installer, the version manager, the parity gates
+
+The zylaxion maturity port, sized to this tree's truth: the owner's
+mandates — infra setup one-click install-on-my-machine, the version
+bump machinery, the dependency maintenance update — land as the
+family's standard shapes (the dated record:
+docs/audit-night-infra-1.md):
+
+- The build shapes become named (the build-from-source law, the
+  zylaxion night-dragon-maintenance-3 standard): `.cargo/config.toml`
+  carries the pro- alias family — pro-native-gnu (the host dev
+  tier), pro-linux-amd64-gnu (the portable baseline),
+  pro-linux-amd64-v3-gnu / pro-linux-amd64-v4-gnu (the two release
+  matrix legs) — and the root Cargo.toml gains the profile estate
+  ([profile.release] at fat LTO + codegen-units 1 + strip, the
+  alias profiles inheriting it unchanged), so no script lane ever
+  rides a bare `cargo build --release`. The parity contract is
+  held by a new gate (scripts/gates/check-release-parity.sh):
+  each matrix leg's -C codegen tokens in the alias must equal
+  release.yml's matrix rustflags — green on its first run, both
+  legs, and wired as gate-keepers section 11.
+- The one-command installer (scripts/package/
+  install-on-my-machine.sh + uninstall.sh, the zejtron family
+  shape): CPU-level detection (x86-64 v3/v4) picks the
+  parity-checked alias, the binary lands in /usr/bin/, and the
+  systemd estate installs with it — assets/zenictra-attach.service
+  (the boot oneshot that plants the tap every boot; NOT a daemon)
+  and assets/zenictra-handover.{path,service} (the first-login
+  hand-over that re-runs the attach so the boot pins land owned by
+  the desktop user — the loader's hand-over lane already spoke
+  this protocol; the units only drive it). The estate-honest
+  difference from the zylaxion installer: zenictra has NO
+  prebuilt eBPF lane (the tap object is source-built at build
+  time, never committed), so the one-command promise includes the
+  prerequisites — the installer runs the bootstrap when the eBPF
+  lane is missing, and the next-steps block names the ONE account
+  permission `on` asks (the uinput group). The uninstaller
+  sweeps the binary seats (/usr/bin, ~/.local/bin,
+  ~/.cargo/bin), the units, and the kernel side (detach), and
+  PRESERVES the live config by default (the bubbles are the
+  owner's, not the installer's) — --purge removes them.
+- The version manager (scripts/dev/version-to.sh, the zylaxion
+  shape adapted): one command moves the root manifest, every
+  own-version sibling manifest (the scan discovers ebpf/ and
+  fuzz/, never names them), every sibling's own Cargo.lock
+  (two-speed offline/online resync, verified per entry), the
+  README version surface (probed honestly — none exists to
+  rewrite), and the CHANGELOG ledger; --commit rides the release
+  commit with its tagline. The prebuilt-lane refresh of the
+  zylaxion bump is replaced by the source-build law: nothing
+  committed, nothing to regenerate. The after-the-fact arm is a
+  new gate (scripts/gates/check-version-parity.sh, wired as
+  section 12) and two batteries — the changelog carry battery and
+  the sibling-scan battery (ten fixtures each, functions
+  extracted verbatim from the shipped script, wired as section
+  13) — all green on the shipped tree.
+- The ledger adoption: the CHANGELOG migrates to the family's
+  ledger format — the `## [Released]` list, each release's own
+  section, the running cycle under `## [Unreleased]` - and the
+  0.1.0 record moves under `## [v0.1.0] — the M0 estate —
+  2026-12-13` unchanged (its prose is history; only its heading
+  shape moves).
+- The dependency maintenance update rides the one recipe
+  (scripts/dev/update-deps.sh): all three tracked lock surfaces
+  (root, ebpf, fuzz) refreshed through the recipe this cycle —
+  zero packages moved, every lock already at its latest
+  MSRV-compatible versions (the tree was bootstrapped fresh), and
+  cargo-check clean on the checked tree. The weekly maintenance
+  lane (maintenance.yml) keeps running the same recipe on its
+  Sunday seat.
+- The doc surface brought current with the estate: the maintenance
+  handbook gains the version ladder (the one sanctioned bump tool,
+  its five lanes), the gate-keepers section table (1-13, the
+  unwired-gate law named), and the release moves ride the bump; the
+  README gains the release-shapes section (the alias law), the
+  one-command install, and the uninstall; CONTRIBUTING names the
+  sanctioned bump tool and the alias law; the law inventory gains
+  the bump-tool row and the alias-law row; the docs index and NOTES
+  pointer chains carry the new record (docs/
+  audit-night-infra-1.md).
+- The bump: v0.2.0 (the owner's call) — the first release of the
+  machine setup era, cut by the version manager itself: the
+  ledger line, the detail carry, the manifests, the locks, one
+  command.
+
+## [v0.1.0] — the M0 estate — 2026-12-13
+
+### night-art-master-1 (2026-12-15) — the master identity lands: the logo, the evidence estate, the freeze
+
+The owner contributes the 2026 original artwork and the identity
+estate ports from the sibling zylaxion standard, sized to this
+tree's truth (the dated record: docs/audit-night-art-master-1.md).
+Six commits, one task:
+
+- The artwork lane: the raw pick (1,162,455 bytes, 1254x1254)
+  enters verbatim; the active master
+  `assets/zenictra-original-logo-2026.png` takes the family's
+  round-corner canvas (1254x1254, the 68px corner radius recipe,
+  `assets/tools.md`) - corners transparent, edges and interior
+  opaque, verified at the exact arc geometry.
+- The integrity lanes: the live-estate sidecars
+  (`signature.b3sum`, `signature.sha512sum`, `signature.shake256`)
+  pin every active asset; the anchor rows hash byte-identically
+  with the zylaxion registry on all three lanes, so the two
+  ledgers cross-pin each other on the shared trust anchors.
+- The provenance record: `IP-EVIDENCE/` opens with the raw pick's
+  verbatim archive, the selected master's byte-identical twin, the
+  human record, the decision log, the conversion recipe (with the
+  Pillow render-lane honesty note), the timeline, and the
+  triple-hash manifests over seven evidence files - 7/7 on all
+  three lanes. The archive seat stays honestly empty (no
+  superseded state exists; an empty scaffold would be theater).
+- The freeze becomes law: `scripts/gates/check-evidence-hashes.sh`
+  (structure + three lanes + the master's byte-identity, first run
+  green) and the one recalculation recipe
+  `scripts/dev/generate-evidence-manifests.sh` land; gate-keepers
+  grows to ten sections with the honest skip contract (b3sum
+  absent locally warns and skips), and the Dragon Guard lane
+  installs the sha256-pinned b3sum 1.8.7 so the evidence seat
+  never sleeps on a push. RULES gains the freeze's rows;
+  MAINTENANCE's pin table grows to three tables.
+- The tree wears the identity: the README takes the family header
+  shape (the centered master at the 260px seat, the tagline, the
+  blockquote, the linked badge, the trademark footer), the layout
+  gains the `assets/` and `IP-EVIDENCE/` rows, and the trademark
+  section points at the governance page and the provenance record.
+- The ledger closes the standing deferral the right way - by
+  landing: the logo/IP-EVIDENCE claim enters the credibility table
+  with its instrument (gate section 10), the rendered-look honesty
+  note replaces the out-of-scope row, and a numbering bug found on
+  the way (row 7 twice, the tail rows off by one) is fixed with
+  the same edit. The docs index's stale newest pointer is healed
+  to the current newest.
+- Verified on this machine: the three evidence lanes read back
+  clean (b3sum -c, sha512sum -c, the explicit-squeeze SHAKE256
+  check), the evidence gate green on its first run, the sidecar
+  lanes green, and the wholesale gates green with the new section.
+  The live lane verdicts belong to the CI lanes this push
+  re-burns. Docs/assets only: no code, no lockfile, no law that
+  the cargo lanes police moved - the A/B benchmark is skipped by
+  the estate's own rule.
+
+### night-catch-1 (2026-12-14) — the first M2 push's CI catch: five red lanes, five named roots
+
+The first `night-vision-1` push burned five of the thirteen lanes;
+this lane names each root and fixes it at the layer that owns it
+(the dated record: docs/audit-night-catch-1.md). No law moved:
+
+- Gate-keepers (codespell): the same misspelled word twice in the M2
+  doc comments (config.rs, on.rs) — the dictionary's own word,
+  "unparsable", lands instead (not an ignore-list entry: it is not
+  project vocabulary). The same word then appeared QUOTED in this
+  lane's own records; the second gate-keepers catch rewrote the
+  quotes out of the tree — the gate scans what the file says, not
+  what the author meant.
+- Cross-Arch Parity (arm64): the injector built its device name as
+  a hard-coded `[i8; 80]`, but `uinput_user_dev`'s `name` is C
+  `char[80]` — signed on x86, UNSIGNED on aarch64, so the arm64
+  build died on `expected [u8; 80], found [i8; 80]`. The name now
+  builds in the kernel's own char width (`libc::c_char`), as a
+  pure unit-pinned builder; the local `cargo check --target
+  aarch64-unknown-linux-gnu` walks the same verdict as the lane.
+- Proof (the python battery): pr_click.py still imported `EV_ABS`
+  from pr_inject, whose M2 rewrite carries only the writer's half
+  of the ABI. `EV_ABS` is the reader's own constant (the click's
+  aim half) and now lives in pr_click's local ABI block, beside
+  ABS_X/ABS_Y/BTN_LEFT; the full fleet import chain is green
+  locally (the exact failure the lane died on).
+- Supermassive + Supermassive E2E (one Rust root, one harness
+  root, both killed every player spawn):
+  - The scene called `wl_seat.get_pointer` at bind time — a
+    protocol error on a seat that never advertised the pointer
+    capability (the headless CI seats advertise none), which kills
+    the whole connection. The bind now rides the seat's capability
+    event, exactly once per scene; a pointerless session simply
+    keeps its edit lane closed while play mode works untouched.
+  - The E2E legs ran the engine under a micro-VM init whose HOME is
+    "/", and the `sudo -E` player spawns inherit it — so the M2
+    config seed parked itself at `/.config/zenictra` and every
+    player refused to start. The shared seat now owns a session
+    config home (chowned with the workdir, torn down with it) and
+    every spawn carries `XDG_CONFIG_HOME` explicitly — the same
+    discipline the proof battery's own fixtures already rode.
+- Verified on this machine: cargo fmt --check, clippy
+  `--all-targets -D warnings`, 82/82 unit tests (the name builder
+  gained one), codespell clean, gate-keepers 9/9, the proof fleet
+  import chain, and the aarch64 cross-check. The live seat verdicts
+  (sway spawn, tap, click readback) belong to the CI lanes this
+  push re-burns.
+
+The second wave — the render rows, and one real bug behind them:
+
+- The first fixes held (players spawn on every seat now); the red
+  moved one layer deeper, to the render rows. A throwaway probe
+  branch (probe/render-catch, four pushes, deleted after) replayed
+  the batteries' exact fixtures while KEEPING what the standing
+  lanes throw away — the screenshots, the player's own words, and
+  finally the reader's internal state, logged call by call. The
+  findings, each named at the layer that owns it (the dated record:
+  docs/audit-night-catch-1.md):
+  - pr_window's A_REGION packed width/height into diff_region's
+    documented (x0, y0, x1, y1) convention — every render row
+    compared an EMPTY range while the probe's kept shots showed the
+    bubbles painting exactly at their proof coordinates. The region
+    packs the convention it was documented to carry; row 1 now
+    measures 1804 px of real bubble.
+  - The row-2 ghost: the await's clock started AFTER the press plus
+    the keyboard's UI_DEV_DESTROY (a slow sysfs teardown) while the
+    player answers in under a millisecond — the await discarded the
+    already-arrived letter as stale and timed out on a letter the
+    reader held. The clock now starts before the stimulus, the
+    contract every other caller already kept, and await_letter's
+    docstring names it.
+  - sm_bubble sampled the retired M1 spike's top-left corner while
+    the M2 scene plants its bubbles elsewhere. The engine now
+    plants a known row after the journey (five tap bubbles, q..t,
+    in the seat's own config home — the proof fleet's
+    battery-owned-config discipline) and the battery samples that
+    exact window with exactly those keys.
+  - The micro-VM's hand-made /dev/uinput node is root-only; the
+    E2E legs' players died at the injector door with the honest,
+    named refusal. The engine makes the uinput grant itself — the
+    mode bit, named in the ledger, the CI shape of the owner's
+    documented uinput group.
+  - ONE REAL PRODUCT BUG: set_edit wired only the state's edit
+    flag; the style snapshot's flag — the one the pure renderer
+    reads for the ring color — never flipped, so the edit ring
+    never brightened. The pure tests could not see it (they set
+    the style field by hand); the live battery did. One setter,
+    both flags.
+- The close: 13/13 Dragon Guard lanes green on the pushed head —
+  the full proof battery on x86 and arm64, the whole supermassive
+  chaos on the runner, and the FULL battery on the 6.6/6.8/latest
+  guest kernels through the KVM E2E legs. The probe branch is
+  deleted; the method it stood for stays in the audit doc: keep
+  what the lane looked at, and replay the claim with the evidence
+  in hand.
+
+### night-vision-1 (2026-12-14) — the owner vision build-out (M1 + M2)
+
+The owner's product vision landed end to end: zenictra is now the
+personal multi-typing macro tool the discussions specified — a
+config of bubbles, keys that click them through one virtual pointer,
+and an edit mode that persists drags (the dated record:
+docs/audit-night-vision-1.md):
+
+- The config file (`~/.config/zenictra/zenictra.toml`, XDG
+  respected) landed with a HAND-WRITTEN TOML subset parser and
+  writer — the serde family stays banned and the estate
+  serializes nothing (30 tests pin the parser, the bands, and the
+  round-trip). The bands are the owner's spec: at most 100 bubbles,
+  one per key a..z, opacity 0.1..=1.0, size_px 12..=64, tap|hold
+  modes, pixel coordinates. A missing file plants the default
+  movement square on first `on`; the example file carries the
+  W/A/S/D-hold + Q-tap shape.
+- The tap's value law moved to M2: presses AND releases pass
+  (autorepeat still dies in-kernel) — a hold bubble needs the up
+  half. Single-sourced in filter.rs, pinned by the userspace tests,
+  and re-embedded through the nested nightly build.
+- The injection lane (M1): ONE virtual pointer — a kernel-created
+  uinput device with absolute axes spanning the session's output
+  plus BTN_LEFT (the ydotool shape, the only aiming that works on
+  Wayland). tap() = move+press+release; press()/release() are the
+  hold halves; the axis guard refuses out-of-range aims; the open
+  refusal names the uinput-group fix. The five uinput ioctl
+  numbers are spelled with their _IOW/_IO derivation (libc does not
+  export them on every target).
+- The scene (the renderer): every configured bubble on ONE
+  fullscreen layer-shell surface — the purple gradient (#a855f7
+  into the config's grey), the config's opacity through
+  premultiplied ARGB, the letter scaled to fit, the press
+  brightening, the grab wearing a white ring, the edit ring
+  brightened. Play mode is click-through by construction (the
+  empty input region precedes the first frame). The edit mode
+  flips the input region, the pointer drags (hit-test pinned, the
+  grab offset kept, the clamp law shared with placement), and a
+  release hands (key, x, y) drops to the player, which persists
+  them into the config file — the only write the player ever makes.
+- The player switch: `on` loads the config, raises the scene,
+  creates the virtual pointer, opens the ring — all BEFORE the gate
+  flips (fail-before-start; every refusal names its fix). F8
+  toggles the edit mode; the one-button law bookkeeps the held set
+  (the virtual button lifts when the LAST held key lifts). The M0
+  single-bubble lane retired (bubble.rs deleted; BubbleError lives
+  in the scene; the spike rides the scene on the default layout).
+- The proof battery grew the click battery: pr_click.py reads
+  zenictra-virtual-pointer's EVDEV NODE back — tap = ABS(700,300) +
+  BTN_LEFT 1 -> 0; hold = pressed until the keyup; the one-button
+  law byte for byte. pr_window.py rides the M2 semantics (startup
+  render, pressed-vs-released pair, F8 flip + restore) and grants
+  /dev/uinput the way the owner's uinput group does.
+- Deliberately not claimed: the compositor's consumption of the
+  injected pointer and the KWin seat (the owner's acceptance run);
+  overlapping gestures share one button by the one-button law —
+  named, not hidden.
+
+### night-independent-3 re-verification (2026-12-14) — the source-only law armed
+
+The fresh-session verification pass over the standing head, and
+the hunt's one real find (the dated record:
+docs/audit-night-independent-3.md):
+
+- The live fleet re-verified before any change: thirteen of
+  thirteen lanes green on 99f1f1d; the proof battery's verdict
+  re-read from the log archive (PASS, 29 probes, 0 skipped — the
+  bubble renders 5024 px, F8 hides it, the burst rides 60/60); the
+  pricing and contact parity re-measured against zylaxion cell for
+  cell. The claim held: not a gimmick.
+- The find: fourteen committed .pyc files (two __pycache__
+  directories) had ridden the ledger commit itself past every
+  standing gate — the .gitignore parity gap (zylaxion's rule never
+  ported), the language sweep's designed binary-skip, and the
+  spawn-side-only PYTHONDONTWRITEBYTECODE guard, each named.
+- The fix: the residue removed; the zylaxion .gitignore rule
+  landed; gate-keepers section 2 gained the tracked-bytecode sweep
+  (proven by its own A/B: RED with fourteen findings on the
+  residue, GREEN after the removal; no section renumbering);
+  RULES.md carries the law row.
+- The fix commit's fleet: thirteen of thirteen lanes green on the
+  first run (ad6d13c), the proof battery's numbers identical to
+  the standing head's — the zero-delta prediction answered by the
+  fleet, the benchmark law's A/B.
+
+### night-independent-3 (2026-12-13) — the total infra parity
+
+The owner's mandates landed end to end: the kernel floor to 6.6
+LTS, the release era, the proven-laws lane, the resource contract,
+the supermassive engine, the KVM kernel matrix, the cross-arch
+battery, and the docs estate (the dated record:
+docs/audit-night-independent-3.md):
+
+- The kernel floor moved to 6.6 LTS (the owner's law: ">6.6 lts+"):
+  the loader's comparison cell, its messages, the tests (6.1 is the
+  pinned supersession case and refuses), the floor's dated history
+  entry, and the KVM refusal witnesses that prove the refusal live.
+- The proven-laws lane (kani.yml + src/ebpf/kani_proofs.rs):
+  twenty-two bounded-model-checking proofs in five legs — six
+  symbolic harnesses (the 6.6 floor verdict equal to the numeric
+  law, the rc suffix verdict-neutral, the observation domain EXACT
+  over all 2^32 keycodes, the filter/keys/glyph cross-file drift
+  laws) plus sixteen boundary cells riding ONE HARNESS PER CELL (a
+  literal release, literal numbers - the corpus-array walk's
+  solver wall retired with the per-cell reshape, the twelve-minute
+  cap universal). Solver boundedness is a design law: every
+  symbolic string a harness walks is a one- or two-digit release
+  component, and no harness body carries a corpus array or a
+  byte index.
+- The release era, dormant until the owner tags: the strict-tag
+  Release lane (v3/v4 gnu tiers, full RELRO, the reproducible
+  chain's own redacted flag string, flat-archive invariant, three
+  checksums, the fail-closed pinned-signer GPG import,
+  inventory-asserted draft-then-publish), the two-host reproducible
+  chain with the committed deterministic recipe, the CI-gated
+  crates.io publish with the 413 size gate and the registry
+  idempotency probe, and the release verification record with the
+  pinned fingerprints.
+- The resource contract: the RRC session over the release binary
+  (SURFACE/TAP/SEAT/COLD/WARMUP/HIGH-OP/DRAIN), the parser tier
+  selftested rootless (24 checks), the first-contract RSS ceiling
+  named calibration-open, the machine-readable report as an
+  artifact.
+- The supermassive engine: the whole-chaos battery (journey with
+  every refusal shape named, tap metrics over all 26 letters with
+  percentiles, bubble render metrics — dirty cells, density,
+  entropy, cadence —, the 500-key storm, the idle witness, the
+  static/repro/BTF batteries, the no-residue drain). The self-test
+  lane ran for real in-session on the built release binary (15
+  probes, PASS); sm_ux is named-skipped (no UX layer exists to
+  audit).
+- The KVM kernel matrix (supermassive-e2e.yml): six legs — the
+  5.4/5.15/6.1 refusal witnesses (the superseded floor refusing
+  live) and the 6.6/6.8/head full batteries, the guest init as
+  PID 1 under the sentinel relay contract, the sha256-pinned
+  foreign kernel artifacts.
+- The cross-arch parity lane: the whole proof battery on the arm64
+  runner (the bootstrap and the pinned bpf-linker carry aarch64
+  prebuilts).
+- The docs estate: FAQ, PHILOSOPHY, GLOSSARY, MAINTENANCE,
+  UNPRIVILEGED_BPF_STANCE, EBPF_ONLY_VS_DAEMON, BRANDING,
+  CREDIBILITY, and the docs index — written from this tree's own
+  facts, every claim naming its instrument.
+- The fleet's verification, live: THIRTEEN of thirteen lanes green on
+  the standing head (the dated record carries the run ids), the
+  kernel matrix's six legs green end to end - the 5.4/5.15/6.1
+  refusal witnesses AND the 6.6/6.8/head full batteries - the arm64
+  battery green, the two-host reproducible chain byte-identical,
+  the proof battery PASS (29 probes), the resource contract session
+  PASS, the supermassive whole-chaos PASS on the runner, and the
+  Kani lane's first full green (five legs, 65-81 s each - the deep
+  leg's 30-minute carve-out retired with the corpus-array walk it
+  measured).
+
+### night-independent-2 (2026-12-13) — the infra fleet completion
+
+The zylaxion total-infra parity finished, sized honestly to this
+estate (the dated record: docs/audit-night-independent-2.md):
+
+- The fuzz lane: a separate fuzz workspace whose three targets
+  path-include the exact pure sources the binary ships (keys.rs,
+  ebpf/filter.rs, overlay/font.rs) — the keycode table's F8
+  coherence and renderability, the observation-domain predicate's
+  exact composition, the glyph table's 5-bit row domain. Local
+  smoke: 3.3M/3.5M/3.5M execs, zero crashes (the first build caught
+  a real harness bug — the renderability law named the wrong
+  module — fixed to span both included sources).
+- The miri lane: scripts/lib/miri.sh (the audited pure families,
+  the admission law, the target/miri-stamp contract) dispatched by
+  build.sh miri, miri.yml the CI surface. Local verdict: PASSED,
+  25 tests, 0 fail. The admission law caught the player's kill(2)
+  test on the first run — it carries the named miri ignore now.
+- The CodeQL lane: the Rust security analysis, unfiltered, the one
+  moving-tag exception named (codeql-action).
+- The maintenance lane: Sunday 03:00 UTC (10:00 WIB), the scan_only
+  dispatch, update-deps.sh refreshing EVERY tracked lock, the drift
+  shipped as a pull request (chore/deps-YYYY-MM-DD) gated by
+  check-all before the branch pushes.
+- The pr-hygiene lane: the daily 03:30 UTC sweep that expires the
+  un-merged weekly namespace, honesty rules carried whole.
+- The gates growth: gate-keepers.sh at nine sections — section 0
+  self-installs core.hooksPath=.githooks (the commit-time gate:
+  check-commit-gate.sh runs the version mirror and the staged
+  permissions law fail-closed, the actions-pin sweep advisory), and
+  section 9 is the actions-pin freshness engine
+  (check-actions-pins.sh: warn default, honest skips, CURRENT
+  verdicts cached). The authenticated sweep reported 4/4 pins
+  current; the hook fired live on every commit of this task.
+- The docs estate completion: CODE_OF_CONDUCT.md, CLA.md, QA.md
+  (zenictra-shaped, not copies), the README/RULES/NOTES sync.
+
+Named deferrals, each needing content that does not exist yet
+(copied files would be the gimmick): the Kani lane (needs a proofs
+module), the release-era lanes (release/reproducible/
+resource-contract/crates-io — need the artifacts era), and the
+supermassive-e2e KVM kernel matrix (the below-floor leg; the proof
+battery already owns the above-floor runner verdict).
+
+### night-independent-2, the live verdict (2026-12-13, later)
+
+The push landed and all seven push lanes went green on the FIRST
+run — CI, CodeQL (first analysis), Fuzz (three sessions),
+Gate-keepers (nine sections), Miri (first interpreted run), Proof,
+Security Audit. The proof battery's verdict on the new head: PASS,
+29 probes, zero skips — the floating bubble renders, F8 hides it,
+every injected keydown is observed, the tap-to-player path is fast,
+the 60-key burst drops nothing. The two clock lanes were dispatched
+by hand and greened (the maintenance scan_only verdict over the
+three locks, the hygiene sweep's honest empty queue). The first
+ledger commit's Proof lane then failed at apt-get update - the
+runner image's packages.microsoft.com repo answering 403 "no
+longer signed", the zylaxion-documented third-party-repo class -
+and the hardened apt idiom landed (b7c1c12): the standing head's
+fleet is fully green. The full run ledger lives in
+docs/audit-night-independent-2.md.
+
+### night-frontier, the live verdict (2026-12-13, later)
+
+The standing head (4a0729a) burned every lane green — CI,
+Gate-keepers, Security Audit, Proof — with the proof battery's
+verdict unchanged in shape: PASS, 29 probes, zero skips, median
+0.1 ms / max 0.3 ms (bound 200 ms), burst 60/60 with zero
+dropped, no kernel residue. The floor-parse change is invisible
+to the runner's three-part release, as designed; the unit suite
+owns the rc shapes.
+
+### night-frontier-3 (2026-12-13) — the floor-verdict parse honesty
+
+- kernel_floor_verdict parsed each version component as a whole
+  u32, so a two-part rc release ("6.13-rc5" — the shape a git
+  build of the merge window reports) failed the parse and was
+  refused as "below the 6.1 minimum": a false claim about a
+  kernel above the floor, in the estate's own classified-refusal
+  vocabulary. Each component now reads by its leading digits —
+  the way the distro three-part shapes always parsed — and a
+  suffix can never change the verdict. Digit-free components
+  refuse exactly as before (the safe direction). The suite grew
+  36 -> 37, pinning the rc shapes, the below-floor rc shape,
+  and the digit-free refusals.
+
+### night-frontier-2 (2026-12-13) — the stale-reference sweep
+
+- ebpf/Cargo.toml still promised "the kprobe fallback arrives
+  with the M0 loader chain" — a plan the one-lane law killed
+  before it shipped: there is no fallback lane, and a manifest
+  must not advertise one. The parenthetical now states the law
+  instead of the dead plan.
+- src/ebpf/bpf_syscall.rs and src/ebpf/args.rs still named the
+  M0-era 5.15 floor that night-independent-1 raised to 6.1. The
+  audit records keep their dated 5.15 facts (the honesty law:
+  superseded laws get named, not rewritten); the living comments
+  do not, and now read 6.1.
+
+### night-frontier-1 (2026-12-13) — the LTS description lands
+
+- The description the owner finalized in session: "Pure
+  kernel-level eBPF input tap, floating Wayland overlay. Zero
+  daemon, zero X11. Personal tool, not a product. Linux only."
+  Each claim now scopes what it names — the kernel level is the
+  tap's (the overlay is a userspace layer-shell surface, not a
+  kernel one), and the platform clause split carries Wayland
+  with the overlay while Linux stands alone (eBPF and uinput
+  are Linux-only whatever the display server runs). "Personal
+  weapon" became "Personal tool" — the owner's own edit from the
+  same session that finalized the wording.
+- Every echo site moved in the same change: the README tagline,
+  the Cargo.toml description, the CLI about line with its doc
+  comment, CONTRIBUTING's opening echo, NOTICE's identity line.
+  The GitHub repository description did not move — the session's
+  token carries contents-write, not administration (PATCH /repos
+  was refused); the owner's one click in the repository settings
+  completes that echo.
+
+### night-independent-1 (2026-12-13) — the total infra pass
+
+- The kernel floor moved to 6.1 LTS (the owner's law: no 5.x, no
+  legacy systems) — the attach pre-flight, the tests, and every doc
+  now state the 6.1 floor.
+- The serde family law landed, enforced two ways: deny.toml (the
+  name tripwire on the root resolve) and
+  scripts/gates/check-dep-bans.sh (the reachability law over every
+  tracked lock; the ebpf lock's passengers ride upstream's
+  aya-build chain only — the documented carve-out).
+- The supply-chain pair in CI: audit.yml (cargo-audit over every
+  lock, cargo-deny graph gate) and build.sh's advisory [5/5]
+  cargo-deny step.
+- The wholesale non-code gate in CI: gate-keepers.yml (the lint quad
+  — actionlint, yamllint, codespell, pinned — plus the full
+  gate-keepers.sh, now 8 sections with the dep-ban law).
+- The proof battery: scripts/proof/ — the python harness that runs
+  the REAL binary against a REAL kernel, a REAL uinput keyboard,
+  and a REAL headless sway seat: the tap lifecycle, per-key latency
+  measurements, the bubble's pixel facts from screenshots, the F8
+  hide, a 60-key ring burst, and the off/detach cleanup. CI runs it
+  on every push (proof.yml).
+- The commercial and support estate, at portfolio parity:
+  COMMERCIAL_LICENSE.md with the published pricing ladder,
+  README's support/IP/licensing sections, SECURITY.md,
+  TRADEMARK.md, CONTRIBUTING.md, AI_AGENTS_READ_THIS.md, NOTICE,
+  FUNDING.yml (Open Collective).
+
+### night-init-engine-2 (2026-12-13) — the M0 vertical
+
+- The M0 terminal spike through the combined M0: the attach/on/off/
+  detach lifecycle with the fentry:input_event tap, the pinned
+  control plane (gate + player pid), the EV_KEY A-Z + F8 kernel
+  filter, the ring-buffer player with the terminal diagnostic lane,
+  and the layer-shell bubble as the product renderer (the overlay
+  spike landed separately first, as ordered). See
+  docs/audit-night-init-engine-2.md for the honest verification
+  matrix.
+
+### night-init-engine-1 (2026-12-13) — the pipeline
+
+- The build pipeline: the detached ebpf workspace on its dated
+  nightly pin, the bpf-linker staging, the bootstrap script, the
+  first gates and CI. See docs/audit-night-init-engine-1.md.
+
+### night-independent-1, the live verdict (2026-12-13, later)
+
+The proof lane (proof.yml) is green on the runner kernel after five
+live iterations that found and fixed: a grim presence-probe trap,
+the injector's uinput base letter ('U' read from the header), the
+bubble's two-queue split (the configure starved — the bubble never
+rendered), and the player's dangling wake-pipe fds (a recycled-fd
+spin that never exited on off). The standing verdict: 29 probes
+green, zero skips — tap lifecycle, injected letters (median latency
+0.0 ms, max 1.7 ms), the bubble pixel-proven (5024 px), F8 hidden
+(0 px residue), the 60-key burst (zero drops), off/detach clean.
+
+
+## [Unreleased]
+
