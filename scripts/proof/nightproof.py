@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from pr_click import battery as click_battery  # noqa: E402
 from pr_edit import battery as edit_battery  # noqa: E402
+from pr_pristine import battery as pristine_battery  # noqa: E402
 from pr_report import Ledger, Step  # noqa: E402
 from pr_tap import battery as tap_battery  # noqa: E402
 from pr_window import battery as window_battery  # noqa: E402
@@ -113,6 +114,9 @@ def main() -> int:
     window_battery(ledger, binary, args.user, sway_conf)
     click_battery(ledger, binary, args.user, sway_conf)
     edit_battery(ledger, binary, args.user, sway_conf)
+    # night-cybermaster-5: the adaptive canvas read back from the
+    # sealed file, the seat's own screenshot and a second boot.
+    pristine_battery(ledger, binary, args.user, sway_conf)
 
     ledger.info("wall clock", f"{time.monotonic() - started:.1f} s")
     return ledger.finish()
