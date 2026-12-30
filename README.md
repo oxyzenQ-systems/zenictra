@@ -813,7 +813,12 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       `setup-float-position`, the edit mode's door — drag only, the
       keyboard silent, so a game key pressed mid-drag can never
       rebind a bubble; the three-right-press gesture keeps the
-      classic FULL mode. The key list: `list-bubble-keys: N/50` and
+      classic FULL mode (the two rows are one group since
+      night-cybermaster-5: the gap lines separate GROUPS, never two
+      rows of one group). Two guide rows lead the key list —
+      `// click a key row, then confirm to save` and
+      `// click add-bubble+ if no key row exists` — then
+      `list-bubble-keys: N/50` and
       one row per live bubble (`key-1: a` ...) — an indicator AND a
       button: a click selects the row (the bracket mark
       `[key-2: b]` rides it, `selected key: 2` names it below). Then
@@ -844,25 +849,37 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       UNDERLINE since night-cafe-5 — a 2 px live-color bar inside
       its plate, never a word suffix; a click loads it) — and the
       session lane's keyboard with its
-      three verbs: `add-session` ARMS the keyboard (the click comes
-      first, then the typing), `save-session` commits the typed name
-      (the live layout saves under it; a duplicate refuses on the
-      indicator, `debug: duplicate name session found`), and
+      three verbs, in the owner's order since night-cybermaster-5 —
+      add, del, save: `add-session` ARMS the keyboard (the click
+      comes first, then the typing; the guide row says so),
       `del-session` erases a wrong input — or, with nothing typed,
-      deletes the active session.
-    - **ADVANCED.** The color row: `color: #rrggbb` (the default
-      branding color named as the one slot that never drops), the
+      deletes the active session — and `save-session` commits the
+      typed name
+      (the live layout saves under it; a duplicate refuses on the
+      indicator, `debug: duplicate name session found`).
+    - **ADVANCED.** The color row: `color: #rrggbb` — the LIVE
+      color alone (the "default, never removed" suffix retired at
+      night-cybermaster-5: the dimmed `del-color` carries that
+      floor), the
       LIVE color dot — a mini box filled with the live color, a
       dot at its center, a click cycling to the next saved slot —
       the saved swatches (at most fifty, the live one carrying the
       center dot), and the color lane's keyboard with its three
-      verbs: `add-colors` ARMS the keyboard (the grid is `#`,
-      `a`-`f`, `0`-`9`), `save-colors` commits the hex (it applies
+      verbs, add, del, save (the singular since
+      night-cybermaster-5): `add-color` ARMS the keyboard (the
+      grid is `#`,
+      `a`-`f`, `0`-`9`; the two guide rows name the hex and the
+      verdict on an unknown format), `del-color` erases a wrong
+      input — or, with nothing typed, frees the active slot (dimmed
+      at one color) — and `save-color` commits the hex (it applies
       realtime and its slot saves; a wrong format answers "wrong
       format colors", a duplicate "duplicate colors", a full palette
-      "slots full remove one"), and `del-colors` erases a wrong
-      input — or, with nothing typed, frees the active slot (dimmed
-      at one color). The deprecated `type` button is gone. The
+      "slots full remove one"). The deprecated `type` button is
+      gone.
+      The LOOK group follows — one group since
+      night-cybermaster-5, no gap line between its rows (the six
+      bars that stood there cut the blackhole backdrop the owner
+      watches): the
       button-style row (night-cafe-4's disambiguation — the rows
       pick the button's look): seven pills, one per shape —
       hexagon, octagon, circle, orion (the four-point star),
@@ -871,11 +888,7 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       night-cybercryo-1 rebrand), box. `button-size: N` with
       `size+` / `size-` (steps of 4, clamped 12..=64).
       `button-fade: N.N` with `fade+` / `fade-` (steps of 0.1,
-      clamped 0.3..=1.0). `oQs-ZADC engine: <profile>`: three
-      pills — adaptive (the
-      default), low-latency, balance — the touch lane's busy-spin
-      budget; a click retunes the live spin tail on the spot (the
-      mechanism in [docs/ENGINE.md](docs/ENGINE.md)).
+      clamped 0.3..=1.0).
       `theme: <name>`: eleven pills, the gradient pair every bubble
       and the console paint applying realtime — `spaceship` (steel
       #8fa9c9 into hull black #141a22), `z-cyber-blade` (cyan
@@ -913,20 +926,30 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       `theme: custom` — a theme click underlines its own pill at
       once. The hovered cell lifts one pixel and its bevel catches
       more light (night-cafe-5) — the press sink's quiet sibling.
-    - **PROGRAM.** `canvas-screen-autodetect: WxH` names the LIVE
-      output, read from the compositor, never a stored guess. The
-      canvas preset pills (at most ten, the live one underlined) —
-      curated by hand in the file while zenictra is
-      off; there are no `add-custom` / `del-custom` cells, because
-      the coordinate limit is the kernel's, not zenictra's. The
-      bubble-animation row: six pills, `oQs` (the default — `halo-shimmer`
-      loads as it) | aurora-lift | ripple | pulse | comet | liquid-sink, a
+      The bubble-animation row: six pills, `oQs` (the default —
+      `halo-shimmer` loads as it) | aurora-lift | ripple | pulse |
+      comet | liquid-sink, a
       click applied realtime — the next pressed bubble and cell
       ride it, no reload. The opening-cinematic row: three pills,
       `oQs` (the default — `o-flash` and `brand-flash` load as it) |
       `oqs-laser` (the oQs word led by a dim violet beam that drops
       from the canvas's top-center to its bottom first) |
       `blackhole-birth`.
+    - **MASTER.** (The old PROGRAM section's name since
+      night-cybermaster-5.) `autodetect-canvas-screen: WxH` names
+      the LIVE
+      output, read from the compositor, never a stored guess — an
+      INDICATOR alone: the canvas preset pills are retired with
+      their action, because zenictra is adaptive and nothing about
+      the screen size is switched from the window (the file's
+      preset table stays the sealed file's own lane, and the
+      coordinate limit is the kernel's). `oQs-ZADC engine tune:
+      <profile>`: three
+      pills — adaptive (the
+      default), low-latency, balance — the touch lane's busy-spin
+      budget; a click retunes the live spin tail on the spot (the
+      mechanism in [docs/ENGINE.md](docs/ENGINE.md)). The parting
+      guide `// click close when you need a rest` stands under it.
   - **The footer**, never scrolled — every row on the panel's
     midline, like the header's title (night-cafe-4's dynamic
     centering): `close` (the panel folds
@@ -937,7 +960,11 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
     turn-off — and the overlay leaves the desktop through the same
     teardown the compositor-gone path walks at the word's bound;
     `zenictra off` keeps its own synchronous exit, the scripted
-    contract; the tap's on/off stays the CLI verb's lane), and
+    contract; the tap's on/off stays the CLI verb's lane), the
+    footer's own gap line (a smooth rule bar between the verbs and
+    the version rows since night-cybermaster-5 — the owner's
+    sketch; the bare dash glyph night-cybergym-10 retired stays
+    retired), and
     the two identity rows
     `v<CARGO_PKG_VERSION> (<GIT_HASH>)` and
     `by rezky_nightky (oxyzenQ)` — the manifest's version and the
@@ -972,7 +999,8 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   **The keyboard.** One shared virtual keyboard serves all three
   typed lanes inside the window (the typed-entry strips retired at
   night-cybercryo-2; the arm / judge / commit flow landed at
-  night-cybercryo-21): a guide line, the input field, the
+  night-cybercryo-21): the guide lines (one or two, naming the
+  lane's flow), the input field, the
   always-visible cell grid (never a pop-up), the LIVE debug
   indicator, and the lane's verbs. The strict grammar holds on every
   lane — the keys and session lanes carry `a`-`z`, `0`-`9` and the
@@ -984,7 +1012,7 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   delete 1" at fifty sessions — the 50-slot law, night-cybercryo-3),
   seven for a hex. The indicator judges the buffer as it is typed
   and every wrong input blinks the one muted yellow; the commit
-  verbs — `confirm`, `save-session`, `save-colors` — land the
+  verbs — `confirm`, `save-session`, `save-color` — land the
   change only when it reads fine.
 
   The edit mode, while it stands:

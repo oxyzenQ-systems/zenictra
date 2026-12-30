@@ -150,7 +150,18 @@ the lift, and N bubbles are N simultaneous independent touches
 below the compositor may cap simultaneous touch points below N
 (measured on Waydroid: ~2, the owner's beta run of 2026-12-20) —
 test the target's input path before relying on more than 2
-simultaneous bubbles. NO motion ever rides the wire — a touch lands
+simultaneous bubbles. The SHAPE of that cap, read from Waydroid's
+own source (night-cybermaster-5): Waydroid's Wayland client turns
+the compositor's pointer and its touches into TWO different virtual
+devices inside Android — the pointer pipe (`wl_pointer_events`:
+absolute axes, relative deltas, the button) and the touch pipe
+(`wl_touch_events`: a protocol-B touchscreen carrying up to ten
+contacts, `MAX_TOUCHPOINTS 10`). zenictra's bubbles ride the touch
+pipe; a held mouse drag — the aim sweep — rides the pointer pipe;
+so a game holding both sees pointers arriving from two devices, and
+how a game marries two devices is the game's own law. The bridge's
+own ceiling is ten, so the ~2 above lives in Android's or the
+game's reading, never in the kernel and never on this wire. NO motion ever rides the wire — a touch lands
 where it lives, so the game below can never read a bubble press as
 a swipe. Beside it rides the virtual pointer
 (`zenictra-virtual-pointer`, absolute axes plus BTN_LEFT — the
@@ -161,6 +172,47 @@ keys; the two devices share one grant. Writing
 injector's own refusal). Verified by: the
 click battery, which reads the touchscreen's evdev node back
 (the tap, hold, and multitouch laws, byte for byte).
+
+### Why does fire not answer while I hold scope and sweep the aim?
+
+The owner's shape (night-cybermaster-5, PUBG on Waydroid): `e`
+held for the scope, the mouse sweeping the aim, `f` pressed to
+fire — "sometimes it fires, sometimes not; release `e` first and
+`f` answers". The halves, by what is proven:
+
+- **zenictra's wire is not where it lives.** Scope held, fire
+  pressed, fire released, scope released is exactly the two-key
+  pin (`two_held_keys_are_two_independent_fingers_through_any_interleaving`):
+  the scope's down frame, the fire's down frame on its own slot with
+  a fresh tracking id and no button edge, the fire's lift leaving
+  the scope's finger on the wire, the scope's lift lowering the
+  button — whichever order the keys arrive and leave in. The same
+  pin covers `r` beside a held `w`. Nothing on that path reads
+  another slot's state, and the kernel's multitouch core carries
+  every slot the device declares (50).
+- **The aim sweep rides another device.** The mouse's drag reaches
+  Waydroid through the POINTER pipe, the bubbles through the TOUCH
+  pipe (the previous answer): inside Android they are two input
+  devices. Three live pointers across two devices — the mouse, the
+  scope, the fire — is the shape a phone never produces, and the
+  platform's measured ceiling on Waydroid is about two (above).
+  Releasing the scope first leaves the mouse and the fire: two, and
+  the fire answers — the owner's own observation, read by the
+  numbers.
+- **The keyboard is the third candidate.** A board that never
+  reports the third key of a chord sends no keydown for the tap to
+  hear.
+
+One minute names which: press the chord and watch the bubbles —
+a bubble whose press motion does not play never reached the kernel
+(the keyboard: `sudo libinput debug-events` while holding the
+keys); bubbles that play while the game stays silent have reached
+the wire, and the drop is downstream of zenictra (`sudo evtest` on
+`zenictra-virtual-touchscreen` while the chord is held shows every
+frame). A build that routes the aim sweep through the SAME
+touchscreen as the bubbles would hand the game one device, the
+phone's own shape — it is a design decision for the owner, not a
+bug fix, and nothing here claims it was built.
 
 ### Why do I top out at five concurrent touches or keys?
 

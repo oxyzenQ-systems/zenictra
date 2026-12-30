@@ -6776,3 +6776,49 @@ checksums.
   first excursion's pin re-derived (the schedule's own 60-degree
   rung).
 - The night's record: audit-night-cybermaster-4.md.
+
+### night-cybermaster-5 (2026-12-30) — the window's content follows the owner's sketch, the laser pair named laser, the PUBG chord read whole
+
+The owner's word, one night: verify the whole works with complete
+precision - proof, not a gimmick - and leave the peak alone; probe
+the commit tool-chain in raw bytes before anything lands; revise the
+oQs-control's content - the laser theme named `laser`, fewer gap
+lines, the canvas row an indicator alone, professional wording; and
+answer why fire does not always answer while the scope is held and
+the aim swept in PUBG on Waydroid.
+
+- **The theme row's laser pair is named `laser`** - the pair's bytes
+  untouched, a sealed file spelling `laser-nanoseconds` still boots
+  on the laser pair (never the default), the save side writes the
+  new word. Pinned by the rename's own settings pin.
+- **The window's content follows the sketch** - a rule separates
+  groups and nothing else (eight seams; the rule between the two
+  save rows and the six between the look rows retired), the canvas
+  row an indicator alone (`autodetect-canvas-screen: WxH`, no pill,
+  no switch action), MASTER replacing PROGRAM and carrying
+  `oQs-ZADC engine tune`, the typed lanes reading add / del / save
+  in the singular with the owner's second guide lines, the color
+  label bare, the footer carrying its gap line as a smooth bar (the
+  bare dash stays retired). Proven by a line-for-line pin of the
+  shipped view's 41 labels, the verb-order pin, the rewritten rule
+  and canvas pins, the suite at 532 green, `check-all -q` and
+  `gate-keepers.sh` green, a three-depth render read by eye, and the
+  proof battery's float-door pixel moved with the row.
+- **The trailer gate is real, not a gimmick** - in a throwaway clone
+  a planted vendor trailer was refused with HEAD unchanged, the
+  owner's shape landed byte-for-byte, the sandbox was shown to add
+  nothing on its own, and the gate's fixture matrix passed 10/10.
+- **The owner's PUBG chord, read whole** - scope held plus fire is
+  the two-key independence pin, passing byte-exact; the aim sweep
+  rides Waydroid's POINTER pipe while the bubbles ride its TOUCH
+  pipe (two devices inside Android, read from Waydroid's own source;
+  the bridge's ceiling ten, the owner's measured ~2 below it), so
+  the collision lives in the platform's or the game's reading of two
+  devices or in the keyboard's rollover - never in the kernel and
+  never on zenictra's wire. The FAQ carries the one-minute test that
+  names which.
+- Findings reported, not silently fixed: the first-run layout still
+  spaces for the STORED canvas (the one place the retired pills'
+  setting still decides something); one Supermassive deliver-slice
+  reading at the band's edge on the 7.0 runner.
+- The night's record: audit-night-cybermaster-5.md.

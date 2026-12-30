@@ -91,6 +91,12 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-cybermaster-5.md](audit-night-cybermaster-5.md) (2026-12-30) — the oQs-control's
+    content follows the owner's sketch (gap lines between groups only,
+    the canvas row an indicator alone, MASTER carries the engine tune,
+    the verbs read add del save), the laser theme named `laser`, the
+    trailer gate proven in raw bytes, and the owner's PUBG chord read
+    on the wire and against Waydroid's own input bridge
   - [audit-night-cybermaster-4.md](audit-night-cybermaster-4.md) (2026-12-30) — the whole
     header is the drag grip (the title drags too, proven on a real
     seat), the blackhole's event horizon seesaws around a still ring
