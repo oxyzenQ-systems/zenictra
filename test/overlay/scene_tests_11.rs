@@ -5,7 +5,8 @@
 //! seat (night-cafe-4) — the body flows left and the frame's chrome
 //! centers on the panel's midline, one pin for both laws. Split
 //! from part two at the test boundary (the 600-LOC law's pure
-//! move, every test byte-identical).
+//! move, every test byte-identical). night-cybermaster-4 adds the
+//! header handle's own pin: the grip is the WHOLE header block.
 
 use super::testkit::window_view;
 use super::*;
@@ -22,9 +23,9 @@ fn the_body_flows_left_and_the_frame_chrome_centers() {
     // the FRAME'S OWN CHROME centers dynamically on the panel's
     // midline whatever the width: the header's title, and the
     // footer's every row (the close and turn-off buttons, the
-    // version, the author's line). The grip (the whole first row
-    // is the handle) and the rules (full-width bars) take no
-    // centering.
+    // version, the author's line). The grip (the whole header block
+    // is the handle since night-cybermaster-4, the first row before)
+    // and the rules (full-width bars) take no centering.
     let (w, h) = (1920, 1200);
     let view = window_view();
     let (panel, _grip, cells, labels) = window_surface_centered(&view, w, h);
@@ -238,4 +239,94 @@ fn no_label_ever_exceeds_the_fixed_content_width() {
         debug.word,
         debug.scale
     );
+}
+
+#[test]
+fn the_grip_is_the_whole_header_block() {
+    // night-cybermaster-4, the owner's revision of the drag-by-
+    // header law: before it the handle was the header's first row
+    // alone (the strip above the title); now EVERY block of the
+    // header is the handle, the title included - one block from
+    // the panel's top pad to the viewport's top, content wide:
+    // the grip row, the title row, the rule's row and the ceiling
+    // bar below it, every gap between them. The paint and the
+    // pointer's hit-test read this one rect (`window_surface` is
+    // the shared build), so the title moving the window is this
+    // rect's arithmetic and nothing else. The proof battery's
+    // window row drags by the title on a real seat (pr_window.py).
+    let (w, h) = (1920, 1200);
+    let view = window_view();
+    let (panel, grip, cells, labels) = window_surface_centered(&view, w, h);
+    let (gx, gy, gw, gh) = grip;
+    let header_h = (SHEET_HEADER_ROWS * SHEET_ROW_H) + ((SHEET_HEADER_ROWS - 1) * SHEET_GAP);
+    assert_eq!(
+        (gx, gw),
+        (panel.0 + SHEET_PAD, SHEET_CONTENT_FLOOR_W),
+        "the handle is content wide from the left pad"
+    );
+    assert_eq!(
+        gy,
+        panel.1 + SHEET_PAD,
+        "the handle starts at the panel's top pad"
+    );
+    let (viewport_top, _viewport_bottom) = window_viewport(panel);
+    assert_eq!(
+        gy + gh,
+        viewport_top,
+        "the handle ends exactly at the viewport's top"
+    );
+    assert!(
+        gh > header_h,
+        "the handle spans every header row ({header_h} px) and the ceiling's margin"
+    );
+    // The title lies inside the handle - the night's own point.
+    let title = &labels[0];
+    assert_eq!(
+        title.word, "zenictra oQs-control",
+        "the header's first label is the title"
+    );
+    assert!(!title.rule, "the title is a word, not a rule");
+    let (tx, ty, tw, th) = title.rect;
+    assert!(
+        tx >= gx && tx + tw <= gx + gw && ty >= gy && ty + th <= gy + gh,
+        "the title's rect {title_rect:?} lies inside the grip {grip:?}",
+        title_rect = title.rect
+    );
+    // The header's rule paints the viewport's ceiling bar, below the
+    // rule's own row: its vertical span is inside the handle too (a
+    // press on the gap line drags, never scrolls), and it starts at
+    // the handle's left edge.
+    let rule = &labels[1];
+    assert!(rule.rule, "the header's second label is its rule");
+    let (rx, ry, rw, rh) = rule.rect;
+    assert_eq!(
+        ry + rh + SHEET_RULE_MARGIN,
+        viewport_top,
+        "the ceiling bar rides its rule margin above the stage (the standing law)"
+    );
+    assert!(
+        ry >= gy && ry + rh <= gy + gh,
+        "the ceiling bar's vertical span {rule_rect:?} lies inside the grip {grip:?}",
+        rule_rect = rule.rect
+    );
+    assert!(
+        rx >= gx && rx <= gx + gw,
+        "the bar starts at the handle's left edge"
+    );
+    let _ = rw;
+    // No cell is ever inside the handle (the header holds no cell
+    // by the frame law - pinned here against the block's own rect).
+    for cell in &cells {
+        let (cx, cy, cw, ch) = cell.rect;
+        let inside = cx >= gx && cx + cw <= gx + gw && cy >= gy && cy + ch <= gy + gh;
+        assert!(
+            !inside,
+            "no cell lies inside the handle: {cell_rect:?}",
+            cell_rect = cell.rect
+        );
+    }
+    // The block pins under the scroll, as the first row did.
+    let max = window_scroll_max(&view, w, h);
+    let (_, grip_scrolled, _, _) = window_surface_centered_at(&view, w, h, max);
+    assert_eq!(grip, grip_scrolled, "the whole block pins under the scroll");
 }

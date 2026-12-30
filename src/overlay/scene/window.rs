@@ -38,8 +38,10 @@ pub struct WindowLabel {
 }
 
 /// The window's whole surface: the panel rect, the header's drag
-/// grip, the interactive cells, and the plain-text labels — the
-/// shared build the paint and the pointer's hit-test both read.
+/// grip (the WHOLE header block since night-cybermaster-4 - the grip
+/// row, the title and the header's rule), the interactive cells, and
+/// the plain-text labels — the shared build the paint and the
+/// pointer's hit-test both read.
 pub type WindowSurface = (
     (i32, i32, i32, i32),
     (i32, i32, i32, i32),
@@ -237,7 +239,7 @@ pub fn window_surface(
         // odd width), while the BODY keeps night-cafe-3's
         // left-to-right law (the content starts at the left pad,
         // flows ascending x, wraps back to the left pad). The grip
-        // (the whole first row is the handle) and the rules
+        // (the whole header block is the handle) and the rules
         // (full-width bars) carry no centering to take.
         let frame_centered = (index > 0 && index < header_len) || index >= footer_start;
         let center_x = |word_w: i32| -> i32 {
@@ -249,8 +251,23 @@ pub fn window_surface(
         };
         match line {
             Line::Grip => {
-                // The whole first row, content-wide: the handle.
-                grip = (x + SHEET_PAD, cy, content_w, SHEET_ROW_H);
+                // The handle. night-cybermaster-4, the owner's
+                // revision ("made simple": every block of the
+                // header, the title included, now moves the window
+                // on a press): the WHOLE header is the grip - one
+                // block from the panel's top pad down to the
+                // viewport's top, content wide: the grip row, the
+                // title row, the header's rule row and the ceiling
+                // bar the rule paints below it, every gap between
+                // them included - where the first row alone was the
+                // handle before. The header holds no cell (labels
+                // and rules alone), so the block takes no press from
+                // any control; its bottom IS the viewport's top, so
+                // no content row is ever inside it. The paint is
+                // untouched (the title and the bar still paint
+                // themselves - the handle lives in the hit-test,
+                // never in the paint).
+                grip = (x + SHEET_PAD, cy, content_w, viewport_top - cy);
             }
             Line::Label(word) => {
                 // night-cafe-5: the adaptive fit — the text yields to

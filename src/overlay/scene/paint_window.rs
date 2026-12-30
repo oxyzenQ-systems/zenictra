@@ -163,7 +163,9 @@ pub(super) fn paint_window(
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
     // The grip (night-cybergym-3, the drag-by-header law): the
     // owner's header strip — the whole row is the handle (press it
-    // anywhere to move the window). night-caffeine-2, the owner's
+    // anywhere to move the window; since night-cybermaster-4 the
+    // whole header block is the handle, the title included).
+    // night-caffeine-2, the owner's
     // ask ("header yang diatas set-master floating window itu
     // hapus aja, ganti ke background black biar konsisten sama
     // parentnya"): the grey band RETIRES — the strip paints

@@ -324,9 +324,11 @@ law): while it stands open, the input region claims only its own
 panel beside the bubbles and the console — never the whole
 output. The cursor outside it scrolls, clicks and types in any
 app as if zenictra were not there; the window stays where it is
-and never closes on its own; the cursor inside moves it (the grip),
-scrolls it (a body drag) and presses its cells. Only a window
-dragged by its grip, scrolled or resized owns the whole output,
+and never closes on its own; the cursor inside moves it (the grip -
+the whole header block, the title included, since
+night-cybermaster-4), scrolls it (a body drag) and presses its
+cells. Only a window dragged by its grip, scrolled or resized owns
+the whole output,
 for as long as the button is held. It closes by `close`, by a
 second click on the console, `turn-off-zenictra`, `save-setup` or
 `setup-float-position`. The console is MOVABLE: in the edit mode,
@@ -334,8 +336,10 @@ press it and walk with the button held — it parks wherever the
 release lands, the place persists in the config (`console_x` /
 `console_y`), and the window opens wherever the console stands.
 A press that never leaves a few pixels is a click — the window
-opens instead. The window itself moves by its header grip and
-parks the same way (`window_x` / `window_y`); its height is
+opens instead. The window itself moves by its header grip - the
+whole header block, the strip, the title and the gap line
+(night-cybermaster-4) - and parks the same way
+(`window_x` / `window_y`); its height is
 resized by the bar in the bottom edge, 300..=900, and never
 persisted. Every row of the window, top to bottom, is walked once,
 in the root README's oQs-control passage. The older ring lane still
@@ -350,7 +354,9 @@ the overlay's own lanes are the mode's only entries. Verified by:
 the edit battery's console rows in `scripts/proof/pr_edit.py` (the
 click paints the panel, the console drag parks and persists) and
 the window row in `scripts/proof/pr_window.py` (the header-grip
-drag parks the window and the park persists in the file), beside
+drag parks the window and the park persists in the file; since
+night-cybermaster-4 the row drags by the title as well and reads
+the second park back), beside
 the gesture rows.
 
 ### What protects the config file itself?

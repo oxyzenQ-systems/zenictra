@@ -950,19 +950,85 @@ def _window_rows(
             f"window_x = {park[0]}" in config_text
             and f"window_y = {park[1]}" in config_text
         )
-        if moved > REGION_CHANGED_MIN and has_place:
+        # night-cybermaster-4, the owner's revision: the TITLE is a
+        # handle too - the whole header block is the grip now (the
+        # first row alone before). The panel stands parked at
+        # (174, 95); the title is the header's second row (y 136..162,
+        # its center line 149) riding the panel's midline (x 450). The
+        # grab offset is (450 - 174, 149 - 95) = (276, 54), so a
+        # release at (560, 149) parks the panel at (560 - 276,
+        # 149 - 54) = (284, 95) - the second park is the evidence
+        # that the press on the title grabbed the window at all (a
+        # press the header did not take would scroll nothing and park
+        # nothing: no banner, no place).
+        title = (450, 149)
+        title_waypoint = (560, 149)
+        title_park = (284, 95)
+        shot_titled = os.path.join(shots, "window_titled.png")
+        pointer.move(*title)
+        time.sleep(SETTLE_S)
+        pointer.press()
+        time.sleep(SETTLE_S)
+        pointer.move(*title_waypoint)
+        time.sleep(SETTLE_S)
+        pointer.release()
+        # The second park's save banner names the second place.
+        deadline = time.monotonic() + 5.0
+        title_banner = None
+        wanted_banner = f"window saved at ({title_park[0]}, {title_park[1]})"
+        while time.monotonic() < deadline:
+            for line in "".join(reader.text).splitlines():
+                if wanted_banner in line:
+                    title_banner = line.strip()
+                    break
+            if title_banner is not None:
+                break
+            time.sleep(0.02)
+        if title_banner is None:
+            _fail("the title drag's save banner never arrived")
+            return
+        if not _grim(handover_user, runtime_dir, display, shot_titled):
+            _fail("grim failed on the titled shot")
+            return
+        _, _, _, titled_rows = read_png(shot_titled)
+        title_moved = diff_region(parked_rows, titled_rows, (0, 0, 1280, 720))
+        try:
+            with open(
+                os.path.join(config_dir, "zenictra", "zenictra.toml"),
+                encoding="utf-8",
+            ) as fh:
+                title_text = fh.read()
+        except OSError as exc:
+            _fail(f"the unified config does not read after the title drag: {exc}")
+            return
+        title_has_place = (
+            f"window_x = {title_park[0]}" in title_text
+            and f"window_y = {title_park[1]}" in title_text
+        )
+        if (
+            moved > REGION_CHANGED_MIN
+            and has_place
+            and title_moved > REGION_CHANGED_MIN
+            and title_has_place
+        ):
             ledger.pass_row(
                 "the window drags by its header grip and the park persists",
-                f"{moved} px moved on the drag; the banner "
+                f"{moved} px moved on the grip-row drag; the banner "
                 f"'{banner_line}' printed and the unified config "
                 f"carries window_x = {park[0]}, window_y = {park[1]} "
-                "— the next `on` opens the window where it was parked",
+                "— the next `on` opens the window where it was parked; "
+                f"{title_moved} px moved on the TITLE drag (the whole "
+                "header block is the handle, night-cybermaster-4); the "
+                f"banner '{title_banner}' printed and the unified config "
+                f"carries window_x = {title_park[0]}, window_y = {title_park[1]}",
             )
         else:
             _fail(
-                f"moved {moved} px (wanted > {REGION_CHANGED_MIN}); the "
-                f"config carries the place: {has_place}; the banner "
-                f"said '{banner_line}'"
+                f"grip-row drag moved {moved} px, the config carries its "
+                f"place: {has_place}, the banner said '{banner_line}'; "
+                f"the title drag moved {title_moved} px (wanted > "
+                f"{REGION_CHANGED_MIN} each), the config carries its "
+                f"place: {title_has_place}, the banner said '{title_banner}'"
             )
         # The settle before the burst rows (the pointer still, the
         # banner printed); the window stays open — nothing under it

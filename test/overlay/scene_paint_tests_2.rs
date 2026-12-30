@@ -491,15 +491,21 @@ fn the_grip_paints_nothing_the_panels_black_is_its_face() {
     let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
     chrome.window_origin = (px, py);
     render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
-    let (gx, gy, gw, gh) = grip;
-    // The strip's whole middle: the panel's black scrim, solid —
-    // no band, no wash, nothing but the parent's own face.
+    let (gx, gy, gw, _gh) = grip;
+    // The strip's own row, sampled across its width: the panel's
+    // black scrim, solid — no band, no wash, nothing but the
+    // parent's own face. (night-cybermaster-4: the grip rect is the
+    // whole header block now; the strip this pin reads is its FIRST
+    // row, the one row that paints nothing - the title and the rule
+    // below it paint their own ink, by their own pins.)
     let scrim = premultiplied(BLACK, 1.0);
-    for dy in [4, gh / 2, gh - 5] {
-        assert_eq!(
-            pixels[((gy + dy) * w + gx + gw / 2) as usize],
-            scrim,
-            "the grip's row {dy} paints the panel's own black"
-        );
+    for dy in [4, SHEET_ROW_H / 2, SHEET_ROW_H - 5] {
+        for dx in [4, gw / 2, gw - 5] {
+            assert_eq!(
+                pixels[((gy + dy) * w + gx + dx) as usize],
+                scrim,
+                "the grip strip's row {dy} paints the panel's own black at x offset {dx}"
+            );
+        }
     }
 }

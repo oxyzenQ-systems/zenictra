@@ -767,8 +767,11 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   wide — the width is fixed — and 530 tall by default, a phone
   screen's frame in three pinned-free parts:
 
-  - **The header**, never scrolled: a plain drag grip (press and
-    walk to move the window; the place persists as `window_x` /
+  - **The header**, never scrolled: one plain drag grip - the
+    whole header block, the strip, the title and the gap line
+    (night-cybermaster-4: the title moved nothing before; now a
+    press anywhere in the header and a walk moves the window); the
+    place persists as `window_x` /
     `window_y` under `[global]`; **adaptive-oQs-v7** — night-cafe-9,
     the owner's method: a hold past 200 ms self-freezes the window's
     heavy effects for the drag's whole life, the move rides the

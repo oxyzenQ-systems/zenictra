@@ -35,7 +35,10 @@ pub(super) fn label_w(word: &str, scale: i32) -> i32 {
 // bottom-border indicator's style").
 pub(super) enum Line {
     /// The header's drag grip (the owner's "----------" strip:
-    /// the whole row is the handle that moves the window).
+    /// the whole row is the handle that moves the window; since
+    /// night-cybermaster-4 the handle is the whole header block,
+    /// this row and the title together - `window_surface` records
+    /// the block's rect on this row).
     Grip,
     Label(String),
     /// A titled row — the size tier above the body labels.
