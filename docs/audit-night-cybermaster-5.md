@@ -504,3 +504,21 @@ The wording follows: the source's own doc, the README's console
 and window paragraphs and its `on` paragraph, the glossary's
 console entry, the FAQ's window passage, RULES' new law row, the
 credibility ledger's row 74, the changelog and this record.
+
+**The fleet's own reading (the commit that carries the law,
+`fb5cc78`): thirteen of thirteen green on the FIRST run, no red
+row, no re-sample.** The Proof lane's new rows read on both
+architectures alike: "the window stands open at boot" - 57600 px
+of the panel's interior painted before any click, the whole slice
+- and "the console click folds the standing window" - 57600 px
+left, 0 px of residue - twice (pr_window's seat and pr_edit's),
+`PROOF-VERDICT: PASS (93 probes, 0 skipped)`. The idle contract's
+own ledger carries the fold note and then reads idle CPU 0.00%
+against its 1.0% ceiling; the supermassive idle witness reads
+0.00% over its 10 s window the same way; the render metrics read
+on the folded desktop; the latency legs (Supermassive E2E) held
+every band with the window folded nowhere near their key-anchored
+slices - the seats that boot the player with the window standing
+are the ones whose rows measure it, and every one of them green.
+(The closing commit that writes this line cannot record its own
+wave; its reading is the owner's to read on the fleet's page.)
