@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The settings seal (night-cybercryo-3, the 600-LOC split): the unified writer moved whole from settings/mod.rs — carries_the_seal, seal_is_legacy, unified_toml, save_unified_at, save_unified, plant_fresh, and the arm/disarm mode lanes. One concern one file: the hash-verified envelope and its write verbs.
+//! The settings seal (night-cybercryo-3, the 600-LOC split): the unified writer moved whole from settings/mod.rs — unified_toml, save_unified_at, save_unified, plant_fresh, and the arm/disarm mode lanes. One concern one file: the hash-verified envelope and its write verbs. (The seal markers and the legacy SHA-512 lane are retired — night-cybermaster-6, the LTS close: the parse itself judges the seal, and `hash-sha256` is the only kind.)
 
 use crate::config::{Config, atomic_write};
 use std::path::{Path, PathBuf};
@@ -10,31 +10,6 @@ use super::codec::read_settings_file;
 use super::hash::{sha256, to_hex64};
 
 use super::*;
-
-/// True when the file's last meaningful line is the hash seal — the
-/// unified shape's own marker (a seal-less file is the legacy shape
-/// or the first-run plant, the migration lane's business). Both the
-/// sha256 seal and the legacy sha512 one carry it.
-pub(crate) fn carries_the_seal(text: &str) -> bool {
-    text.lines()
-        .rev()
-        .find(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
-        .is_some_and(|l| l.trim_start().starts_with("hash"))
-}
-
-/// True when the file's seal is the LEGACY one — a bare `hash =
-/// "<128 hex>"` line (SHA-512, the pre-cybergym-4 spelling). The
-/// load's one-time re-seal reads this: honest bytes under the older
-/// seal, re-sealed as sha256 on the first successful write.
-pub(crate) fn seal_is_legacy(text: &str) -> bool {
-    text.lines()
-        .rev()
-        .find(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
-        .is_some_and(|l| {
-            let line = l.trim_start();
-            line.starts_with("hash") && !line.starts_with("hash-sha256")
-        })
-}
 
 /// The unified save's verdict (night-kafein-1, the owner's diff
 /// law: "if there is no byte-to-byte change, skip — a user can

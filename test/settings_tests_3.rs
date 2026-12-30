@@ -4,15 +4,15 @@
 //! The oQs-ZADC settings store's pins, part three (night-kafein-1,
 //! the 600-line split): the parse vocabulary — the opening, motion,
 //! theme, style and engine words, the default pair, the landing
-//! lines, the legacy session shape, the rebrand aliases, the full
-//! 50x50 estate round trip, and the one-file migration.
+//! lines, the retired shapes' refusals (the LTS close), the rebrand
+//! aliases, the full 50x50 estate round trip, and the one-file law.
 
 use std::path::Path;
 
 use super::hash::to_hex64;
-use super::tests::legacy_fixture;
+use super::tests::write_fixture;
 use super::tests_2::hex32;
-use super::{AdcEngine, AdcStyle, Session, Settings, save_unified_at, sha256, unified_toml};
+use super::{AdcEngine, Session, Settings, SettingsError, save_unified_at, sha256, unified_toml};
 use crate::config::{Bubble, BubbleInject, Config};
 
 #[test]
@@ -385,51 +385,37 @@ fn the_full_50x50_estate_round_trips_under_the_read_cap() {
 }
 
 #[test]
-fn the_migration_lands_the_old_values_and_retires_the_old_file() {
-    // The owner's ask, one file: the old zen.toml's LIVE values (its
-    // own seal verified) land in the unified file, and the old file
-    // renames itself out of the .toml lane — the collision warning
-    // never fires on zenictra's own retired store.
-    let dir = std::env::temp_dir().join(format!("adc-migrate-{}", std::process::id()));
+fn a_pre_unification_bubbles_only_file_refuses_whole() {
+    // night-cybermaster-6, the LTS close: the migration lane is
+    // GONE — a hash-less bubbles-only file (the pre-unification
+    // shape) is REFUSED with the recovery named, never silently
+    // re-planted from a store that no longer exists, and the file
+    // on disk is untouched by the refusal.
+    let dir = std::env::temp_dir().join(format!("adc-preunified-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    let legacy_settings = Settings {
-        style: AdcStyle::OQs,
-        size_px: 32,
-        opacity: 0.5,
-        engine: AdcEngine::Balance,
-        color: crate::config::Rgb::parse("#00ff88").unwrap(),
-        ..Settings::default()
-    };
-    let unified = legacy_fixture(&dir, &legacy_settings);
+    std::fs::create_dir_all(&dir).expect("the fixture dir");
+    let unified = dir.join("zenictra.toml");
+    // The OLD bubble-config shape: no seal, no [zxq].
+    write_fixture(&unified, Config::default_config().to_toml());
     let config = Config::default_config();
-    let migrated = Settings::load_unified(&unified, &config).expect("the migration runs");
-    assert_eq!(migrated, legacy_settings, "the old store's values win");
-    // The unified file now carries the whole estate, sealed.
-    let text = std::fs::read_to_string(&unified).expect("the unified file");
-    assert!(text.contains("[zxq]"), "the settings landed: {text}");
+    let verdict = Settings::load_unified(&unified, &config);
+    match &verdict {
+        Err(SettingsError::Tampered { detail, .. }) => {
+            assert!(
+                detail.contains("no hash-sha256 seal") && detail.contains("config-setup-new"),
+                "the refusal names the missing seal and the fix: {detail}"
+            );
+        }
+        other => panic!("a hash-less file must refuse: {other:?}"),
+    }
+    // The refusal wrote nothing — no seal planted, no settings
+    // half appeared.
+    let text = std::fs::read_to_string(&unified).expect("the untouched file");
+    assert!(!text.contains("hash-sha256"), "no seal was planted: {text}");
     assert!(
-        text.contains("[[bubbles]]"),
-        "the bubbles kept their place: {text}"
+        !text.contains("[zxq]"),
+        "no settings half was planted: {text}"
     );
-    assert!(
-        text.contains("hash-sha256 = \""),
-        "the whole-file seal: {text}"
-    );
-    assert!(text.contains("size_px = 32"), "the live value: {text}");
-    // The old file retired — renamed out of the .toml lane.
-    assert!(
-        !dir.join("zen.toml").exists(),
-        "the old store left the .toml lane"
-    );
-    assert!(
-        dir.join("zen.toml.migrated").exists(),
-        "the old store renamed itself away"
-    );
-    // A second load is a plain sealed load — the same settings, the
-    // old file still gone.
-    let again = Settings::load_unified(&unified, &config).expect("the sealed reload");
-    assert_eq!(again, migrated);
-    assert!(!dir.join("zen.toml").exists());
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -482,7 +468,8 @@ fn a_semicolon_keyed_bubble_round_trips_a_session_layout() {
     // semicolon - itself one of the fifty keys - so a bubble keyed `;`
     // was written as its own separator and misparsed on load. The
     // separator is the pipe now (a character the domain never spells),
-    // and a legacy semicolon-separated layout still loads whole.
+    // and the legacy semicolon spelling REFUSES with the fix named
+    // (night-cybermaster-6, the LTS close).
     let layout = [
         Bubble {
             key: crate::keys::Key::Char(';'),
@@ -501,10 +488,17 @@ fn a_semicolon_keyed_bubble_round_trips_a_session_layout() {
     assert!(text.split('|').count() == 2, "the pipe separates: {text}");
     let back = Session::parse_layout(&text).expect("the `;` key reloads");
     assert_eq!(back, layout, "the `;` key round-trips whole");
-    // The legacy spelling (semicolons, no `;` key) still loads.
-    let legacy = Session::parse_layout("a 10 20 pointer;b 30 40 pointer").expect("legacy loads");
-    assert_eq!(legacy.len(), 2);
-    assert_eq!(legacy[1].key, crate::keys::Key::Char('b'));
+    // night-cybermaster-6, the LTS close: the legacy semicolon
+    // spelling REFUSES with the fix named — `;` is a key and the
+    // old separator reading is ambiguous by construction, while
+    // the `;`-KEYED shape above stays legal (its `;` is a whole
+    // word, never a glue).
+    let refused =
+        Session::parse_layout("a 10 20 pointer;b 30 40 pointer").expect_err("legacy refuses");
+    assert!(
+        refused.contains("pipe-separated") && refused.contains("rewrite the separators"),
+        "the refusal names the grammar and the fix: {refused}"
+    );
 }
 
 #[test]

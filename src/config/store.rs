@@ -144,7 +144,12 @@ impl Config {
 
     /// The load half at an explicit path (the seam the tests use):
     /// the path-security read, then the parse; a missing file is
-    /// the first-run shape (the default layout plants itself).
+    /// the first-run shape — the DEFAULT layout returns UNGROW,
+    /// and the SETTINGS lane plants the one unified sealed file
+    /// (night-cybermaster-6, the LTS close: the bubbles-only
+    /// intermediate file is gone with the migration lane that
+    /// consumed it; the first `zenictra on` writes exactly one
+    /// file, whole and sealed).
     pub fn load_at(path: &Path) -> Result<Self, ConfigError> {
         match read_config_file(path) {
             Ok(text) => Self::parse(&text).map_err(|e| match e {
@@ -153,11 +158,7 @@ impl Config {
                 ConfigError::Parse { line, detail } => ConfigError::Parse { line, detail },
                 other => other,
             }),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                let config = Self::default_config();
-                config.save_at(path)?;
-                Ok(config)
-            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Self::default_config()),
             Err(e) => Err(ConfigError::Read {
                 path: path.to_owned(),
                 detail: e.to_string(),

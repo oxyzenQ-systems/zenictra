@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The oQs-ZADC settings store's pins (night-masterzen-2): the
-//! house-rolled SHA-512 against coreutils' own answers, the
+//! house-rolled SHA-256 against coreutils' own answers, the
 //! hash-verified round-trip, the tamper refusals (the whole point of
 //! the law), the parse vocabulary, the bands, the session layout
 //! codec, and the fresh-plant verb's verdicts.
@@ -10,7 +10,7 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
-use super::{SaveOutcome, Settings, SettingsError, save_unified_at, sha512, unified_toml};
+use super::{SaveOutcome, Settings, SettingsError, save_unified_at, unified_toml};
 use crate::config::Config;
 
 /// Plant a fixture the way the store's own writer leaves it: mode
@@ -22,10 +22,6 @@ pub(super) fn write_fixture(path: &Path, bytes: impl AsRef<[u8]>) {
     std::fs::write(path, bytes).expect("the fixture write");
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
         .expect("the fixture mode");
-}
-
-pub(super) fn hex(bytes: &[u8; 64]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 pub(super) fn hex32(bytes: &[u8; 32]) -> String {
@@ -160,7 +156,6 @@ fn the_config_parser_skips_the_settings_sections_and_vice_versa() {
     let text = unified_toml(&config, &settings);
     let parsed_config = Config::parse(&text).expect("the config reads the unified file");
     assert_eq!(parsed_config.bubbles, config.bubbles);
-    assert_eq!(parsed_config.retired_mode_lines, 0);
     let parsed_settings =
         Settings::parse(&text, Path::new("/tmp/zenictra.toml")).expect("the settings read it");
     assert_eq!(parsed_settings, settings);
@@ -210,39 +205,40 @@ fn the_seal_names_its_algorithm_in_its_own_key() {
 }
 
 #[test]
-fn a_legacy_sha512_seal_loads_then_reseals_as_sha256() {
-    // night-cybergym-4: an install from before the sha256 law
-    // carries a bare `hash = "<128 hex>"` line (SHA-512). The load
-    // VERIFIES the legacy seal (honest bytes under the older law),
-    // then re-seals the same values with sha256 on the spot — the
-    // owner sees `hash-sha256 =` in the file after the very next
-    // run, and a second load is a plain sha256 load.
-    let dir = std::env::temp_dir().join(format!("adc-reseal-{}", std::process::id()));
+fn a_legacy_bare_hash_seal_refuses_whole() {
+    // night-cybermaster-6, the LTS close: the bare `hash` seal (the
+    // pre-cybergym-4 SHA-512 kind) is RETIRED — the values cannot
+    // carry over (a SHA-512 digest is not a SHA-256 one), so the
+    // load REFUSES with the recovery named instead of verifying an
+    // older law, and the file on disk is untouched (the refusal
+    // never writes).
+    let dir = std::env::temp_dir().join(format!("adc-legacy-seal-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("the fixture dir");
     let path = dir.join("zenictra.toml");
-    // The legacy file: today's body, yesterday's seal.
+    // The legacy shape: today's body, yesterday's bare key. The
+    // digest's WIDTH is the legacy kind's own — the refusal fires
+    // on the KEY before the digest is ever read.
     let sealed = unified_toml(&Config::default_config(), &Settings::default());
     let (body, _) = sealed
         .rsplit_once("hash-sha256 = ")
         .expect("the fresh seal line");
-    let legacy_text = format!("{}hash = \"{}\"\n", body, hex(&sha512(body.as_bytes())));
+    let legacy_text = format!("{}hash = \"{}\"\n", body, "0".repeat(128));
     write_fixture(&path, &legacy_text);
     let config = Config::default_config();
-    let loaded = Settings::load_unified(&path, &config).expect("the legacy seal verifies");
-    assert_eq!(loaded, Settings::default(), "the values ride unchanged");
-    let on_disk = std::fs::read_to_string(&path).expect("the re-sealed file");
-    assert!(
-        on_disk.contains("hash-sha256 = \""),
-        "the one-time re-seal landed: {on_disk}"
-    );
-    assert!(
-        !on_disk.contains("\nhash = \""),
-        "the legacy line left the file"
-    );
-    // A second load: the plain sha256 lane, the same values.
-    let again = Settings::load_unified(&path, &config).expect("the sha256 reload");
-    assert_eq!(again, Settings::default());
+    let verdict = Settings::load_unified(&path, &config);
+    match &verdict {
+        Err(SettingsError::Tampered { detail, .. }) => {
+            assert!(
+                detail.contains("the bare `hash`") && detail.contains("config-setup-new"),
+                "the refusal names the retired seal and the fix: {detail}"
+            );
+        }
+        other => panic!("the legacy seal must refuse: {other:?}"),
+    }
+    // The refusal wrote nothing — the legacy bytes stand.
+    let on_disk = std::fs::read_to_string(&path).expect("the untouched file");
+    assert_eq!(on_disk, legacy_text, "the refusal never writes");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

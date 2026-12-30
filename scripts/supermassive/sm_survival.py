@@ -102,8 +102,8 @@ _CHURN_ROUNDS = 10
 # one hold bubble (w) and one tap bubble (e), both well inside the
 # 1280x720 proof seat.
 _SUSPEND_CONFIG = (
-    '[[bubbles]]\nkey = "w"\nx = 300\ny = 400\nmode = "hold"\n\n'
-    '[[bubbles]]\nkey = "e"\nx = 700\ny = 300\nmode = "tap"\n\n'
+    '[[bubbles]]\nkey = "w"\nx = 300\ny = 400\n\n'
+    '[[bubbles]]\nkey = "e"\nx = 700\ny = 300\n\n'
 )
 _HOLD_CODE = 17   # w — the hold carried across the freeze
 _HOLD_LETTER = "w"

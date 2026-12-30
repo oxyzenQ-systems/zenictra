@@ -273,8 +273,9 @@ The locked decisions every milestone builds against:
   persistent runtime state: hand-editable bubbles (key, place, and
   since night-masterzen-1 what the key INJECTS — the touch at the
   bubble's center or one of the four arrow keys; the old `tap`/`hold`
-  mode line is retired since night-cybergym-3 — hold is the only
-  behavior, the line is accepted and ignored) and the look; a
+  mode line is retired WHOLE — night-cybermaster-6, the LTS close:
+  hold is the only behavior, and a file that still carries the line
+  is REFUSED with the line named and the fix told) and the look; a
   carry drop or an edit-exit settle
   regenerates it. Nothing
   else ever writes a byte. Two toml files in the directory are a
@@ -510,7 +511,8 @@ is the maintainer-signed build; the contract is written once in
 surface's sig verdict contract).
 
 `on` loads the config (`~/.config/zenictra/zenictra.toml`; a missing
-file plants the default movement square and names the path — and a
+file is planted WHOLE once — the default movement square and the
+default settings under the one seal, the path named — and a
 still-PRISTINE pad, the one the first run or `config-setup-new`
 plants, is spaced for the LIVE output the moment the compositor
 names it: proportionally, every bubble on screen whatever the panel,
@@ -667,9 +669,10 @@ labels, never one flat size. From there:
 
 - **Play mode (oQs-ZADC, the independent-channel architecture)**
   — press a key with a bubble, and the bubble's OWN finger lands on
-  the virtual touchscreen at that bubble's center. `mode = "tap"` is
-  one touch per press; `mode = "hold"` plants the touch on keydown
-  and lifts it on keyup — every bubble owns its multitouch slot, so N
+  the virtual touchscreen at that bubble's center: the keydown plants
+  the touch and the keyup lifts it — hold is the ONLY behavior (the
+  retired `mode` line refuses whole, night-cybermaster-6) — every
+  bubble owns its multitouch slot, so N
   held bubbles are N simultaneous, independent touches (the phone
   shape — the old "one virtual mouse, one gesture at a time" limit
   is retired for play mode: run and jump and fire hold together).
@@ -1185,8 +1188,10 @@ next frame, and every change lands in the file on the player's own
 loop — realtime, no restart.
 
 The OPSEC posture, two fences deep: the file carries a SHA-256
-hash of its own bytes (a legacy bare `hash` line from the retired
-`zen.toml` still verifies on read and migrates), and every load
+hash of its own bytes under the explicit `hash-sha256` key — the
+ONLY kind (a legacy bare `hash` line REFUSES with the recovery
+named, and the retired `zen.toml` is a stray the collision warning
+names, never a store), and every load
 mismatch (tampering, corruption, a collision attempt, injected
 content) REFUSES TO RUN, named, with the fix: repair the file by
 hand while zenictra is off, or `zenictra config-setup-new` plants

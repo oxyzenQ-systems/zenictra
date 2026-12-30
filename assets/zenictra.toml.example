@@ -5,7 +5,8 @@
 #
 # Copy this file to $XDG_CONFIG_HOME/zenictra/zenictra.toml (or
 # ~/.config/zenictra/zenictra.toml) — or just run `zenictra on` once:
-# a missing file is planted with the default movement square.
+# a missing file is planted WHOLE — the default movement square and
+# the default settings, sealed as the one file.
 #
 # LOCAL FIRST, BY DESIGN (night-cafe-1, the owner's law): this file
 # is NOT meant to be imported or exported. The settings half below
@@ -25,13 +26,11 @@
 # prt sc, poweroff, delete, tab, capslock, ctrl, fn, super/windows,
 # alt, space, enter, backspace.
 #
-# THE BUBBLE KINDS (the `inject` line decides; night-cybergym-3:
-# the old `mode` line is RETIRED — hold is the only behavior, the
-# key holds the touch down and the keyup lifts it. The parser still
-# accepts the line in any old file and ignores it; the writer never
-# writes it back). NOTE: the LTS close (night-cybermaster-6) is
-# coming for this lane too — the accepted `mode` line retires whole
-# short; keep your file clean:
+# THE BUBBLE KINDS (the `inject` line decides; night-cybermaster-6,
+# the LTS close: the old `mode` line is RETIRED WHOLE — a file that
+# still carries it is REFUSED with the line named and the fix told;
+# delete the line. Hold is the only behavior: the key holds the
+# touch down and the keyup lifts it):
 #   - TOUCH bubble (no `inject` line, the default): the bubble owns
 #     one slot on the virtual touchscreen — a key press plants a
 #     touch at the bubble's center and the keyup lifts it; two held

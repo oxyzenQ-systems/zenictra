@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The settings store (night-cybercryo-3, the 600-LOC split): the persistence lanes moved whole from settings/mod.rs — load, load_unified, migrate, settings_body, to_toml, save_at — plus the read fence and its byte cap. One concern one file.
+//! The settings store (night-cybercryo-3, the 600-LOC split): the persistence lanes moved whole from settings/mod.rs — load, load_unified, settings_body, to_toml, save_at — plus the read fence and its byte cap. One concern one file. (The zen.toml migration lane is RETIRED — night-cybermaster-6, the LTS close.)
 
 use crate::config::Config;
 #[cfg(test)]
@@ -11,8 +11,6 @@ use std::path::Path;
 use super::codec::fmt_opacity;
 use super::codec::read_settings_file;
 use super::hash::to_hex64;
-use super::seal::{carries_the_seal, seal_is_legacy};
-
 use super::*;
 
 impl Settings {
@@ -22,54 +20,29 @@ impl Settings {
     }
 
     /// The unified load at an explicit path (the seam the tests
-    /// use): the seal's verdict decides the lane.
+    /// use). Since night-cybermaster-6 (the LTS close) there is ONE
+    /// lane: the parse's own first verdict judges the seal — a
+    /// missing `hash-sha256` and the retired bare `hash` (SHA-512)
+    /// both refuse with the recovery named, the legacy re-seal and
+    /// the zen.toml migration lanes are gone whole, and a missing
+    /// FILE is the first run: the settings' own defaults, planted
+    /// as the one unified sealed file (the bubbles-only
+    /// intermediate died with the migration that consumed it).
     pub fn load_unified(path: &Path, config: &Config) -> Result<Self, SettingsError> {
         match read_settings_file(path) {
             Ok(text) => {
-                if carries_the_seal(&text) {
-                    // The unified shape: the seal covers the WHOLE
-                    // file — bubbles and settings together (a wider
-                    // seal than the old store ever had).
-                    let settings = Self::parse(&text, path)?;
-                    settings.validate()?;
-                    // night-cybergym-4, the one-time re-seal: a file
-                    // whose seal is the LEGACY bare `hash` (SHA-512)
-                    // verified honestly, but the owner's law names
-                    // sha256 under its explicit `hash-sha256` key.
-                    // The same values re-seal now (best-effort: a
-                    // read-only plane keeps its legacy seal and its
-                    // run — the next successful save re-seals it).
-                    if seal_is_legacy(&text) {
-                        match save_unified_at(path, config, &settings) {
-                            Ok(SaveOutcome::Written) => eprintln!(
-                                "zenictra: {} re-sealed with sha256 (the hash-sha256 line — \
-                                 the legacy sha512 seal verified first)",
-                                path.display()
-                            ),
-                            // The diff law cannot answer Unchanged here
-                            // (the legacy seal's bytes differ by
-                            // construction) — the arm stays total anyway.
-                            Ok(SaveOutcome::Unchanged) => {}
-                            Err(e) => eprintln!(
-                                "zenictra: the sha256 re-seal did not land ({e}) — the \
-                                 legacy seal stays, the run continues"
-                            ),
-                        }
-                    }
-                    Ok(settings)
-                } else {
-                    // The legacy shape: a pre-unification
-                    // zenictra.toml (or the first-run's bubbles-only
-                    // plant) — the migration lane owns it.
-                    Self::migrate(path, config)
-                }
+                // The unified shape: the seal covers the WHOLE
+                // file — bubbles and settings together.
+                let settings = Self::parse(&text, path)?;
+                settings.validate()?;
+                Ok(settings)
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                // The first-run shape: seed, plant, seal. Since
-                // night-cybermaster-6 the seed is the settings' own
-                // default whole — the [global] look trio that once
-                // carried a user's size and opacity over is retired
-                // (one knob, one home: [zxq] owns the look).
+                // The first-run shape: seed, plant, seal. The seed
+                // is the settings' own default whole — the [global]
+                // look trio that once carried a user's size and
+                // opacity over is retired (one knob, one home:
+                // [zxq] owns the look).
                 let settings = Settings::default();
                 settings.validate()?;
                 save_unified_at(path, config, &settings)?;
@@ -82,65 +55,16 @@ impl Settings {
         }
     }
 
-    /// The migration (night-cybergym-3, the one-file law): the
-    /// values come from the old `zen.toml` when it exists — its own
-    /// seal verified FIRST (the tamper law rides the migration; a
-    /// tampered old file refuses the run with the fix named, never
-    /// silently defaults) — else from the legacy `[global]` seed.
-    /// The unified write lands both halves under the new whole-file
-    /// seal, and the old file renames itself out of the `.toml`
-    /// lane (`zen.toml.migrated`) so the collision warning never
-    /// fires on zenictra's own retired store.
-    fn migrate(path: &Path, config: &Config) -> Result<Self, SettingsError> {
-        let legacy = path
-            .parent()
-            .map(|dir| dir.join(LEGACY_FILE_NAME))
-            .ok_or_else(|| SettingsError::Path("the config root has no parent".to_string()))?;
-        let from_legacy = match read_settings_file(&legacy) {
-            Ok(text) => Some(Self::parse(&text, &legacy)?),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-            Err(e) => {
-                return Err(SettingsError::Read {
-                    path: legacy,
-                    detail: e.to_string(),
-                });
-            }
-        };
-        let settings = from_legacy.unwrap_or_else(Settings::default);
-        settings.validate()?;
-        save_unified_at(path, config, &settings)?;
-        // The old store's retirement: renamed away (best-effort — a
-        // refused rename leaves the file as a stray, and the
-        // collision warning names it honestly on the next load).
-        if legacy.exists() {
-            let retired = legacy.with_file_name(format!("{LEGACY_FILE_NAME}.migrated"));
-            let mut target = retired.clone();
-            let mut serial = 0;
-            while target.exists() {
-                serial += 1;
-                target = legacy.with_file_name(format!("{LEGACY_FILE_NAME}.migrated.{serial}"));
-            }
-            if let Err(e) = std::fs::rename(&legacy, &target) {
-                eprintln!(
-                    "zenictra: WARNING: the retired {} could not be renamed away ({e}) — it \
-                     stays as a collision the next load will warn about; remove it by hand",
-                    legacy.display()
-                );
-            }
-        }
-        Ok(settings)
-    }
-
     /// Parse the settings subset, verifying the hash line first (the
     /// seal covers the WHOLE unified file's bytes above it).
     /// night-cybergym-4, the owner's law: the seal is SHA-256 under
     /// its own EXPLICIT key — `hash-sha256 = "<64 hex>"` (a digest
     /// names its algorithm; a bare `hash` once left the owner
     /// comparing the seal against `sha512sum` of the whole file).
-    /// The legacy `hash = "<128 hex>"` (SHA-512) line still VERIFIES
-    /// on read — an old install is honest bytes under an older
-    /// seal — and the next write re-seals it as sha256 (see
-    /// [`seal_is_legacy`]).
+    /// night-cybermaster-6, the LTS close: `hash-sha256` is the
+    /// ONLY kind — a legacy bare `hash` line REFUSES with the
+    /// recovery named (the values cannot carry over; a SHA-512
+    /// digest is not a SHA-256 one), never verifies an older law.
     pub(crate) fn settings_body(&self) -> String {
         let mut out = String::new();
         out.push_str("[zxq]\n");
@@ -166,8 +90,8 @@ impl Settings {
             ));
             // The advanced look lanes (night-cybergym-11): the
             // end-to-end session — theme, style, engine, opening —
-            // written only where the session carries one (a legacy
-            // session stays lean, loading with its Nones).
+            // written only where the session carries one (a session
+            // without them stays lean, loading with its Nones).
             if let Some(theme) = session.theme {
                 out.push_str(&format!("theme = \"{}\"\n", theme.as_str()));
             }
@@ -187,10 +111,11 @@ impl Settings {
         out
     }
 
-    /// The old standalone shape (the pre-unification `zen.toml`):
-    /// the settings half alone under its own seal. The migration
-    /// reads this grammar; the tests pin it; the PRODUCT writes the
-    /// unified shape only ([`unified_toml`]).
+    /// The standalone shape: the settings half alone under its own
+    /// seal — the tests' fixture grammar (night-cybermaster-6, the
+    /// LTS close: the pre-unification `zen.toml` store is retired
+    /// whole; the PRODUCT writes the unified shape only,
+    /// [`unified_toml`]).
     pub fn to_toml(&self) -> String {
         let mut out = String::new();
         out.push_str("# zenictra oQs-ZADC settings (night-masterzen-2) — generated and\n");

@@ -20,13 +20,11 @@ console_y = 40
 key = "a"
 x = 120
 y = 720
-mode = "hold"
 
 [[bubbles]]
 key = "q"
 x = 1600
 y = 90
-mode = "tap"
 "##;
 
 #[test]
@@ -133,11 +131,7 @@ fn rgb_lerp_walks_and_clamps() {
 
 #[test]
 fn rebind_moves_the_key_and_keeps_the_box() {
-    let mut config = Config::parse(
-        "[[bubbles]]\nkey = \"a\"\nx = 300\ny = 400\nmode = \
-         \"hold\"\n",
-    )
-    .expect("parses");
+    let mut config = Config::parse("[[bubbles]]\nkey = \"a\"\nx = 300\ny = 400\n").expect("parses");
     config
         .rebind(Key::Char('a'), Key::Char('b'))
         .expect("a free letter rebinds");
@@ -155,8 +149,7 @@ fn rebind_moves_the_key_and_keeps_the_box() {
 #[test]
 fn rebind_refuses_a_collision() {
     let mut config = Config::parse(
-        "[[bubbles]]\nkey = \"a\"\nx = 10\ny = 20\nmode = \
-         \"tap\"\n\n[[bubbles]]\nkey = \"b\"\nx = 30\ny = 40\nmode = \"tap\"\n",
+        "[[bubbles]]\nkey = \"a\"\nx = 10\ny = 20\n\n[[bubbles]]\nkey = \"b\"\nx = 30\ny = 40\n",
     )
     .expect("parses");
     assert!(
@@ -170,11 +163,7 @@ fn rebind_refuses_a_collision() {
 
 #[test]
 fn rebind_refuses_the_same_key_and_a_stranger() {
-    let mut config = Config::parse(
-        "[[bubbles]]\nkey = \"a\"\nx = 10\ny = 20\nmode = \
-         \"tap\"\n",
-    )
-    .expect("parses");
+    let mut config = Config::parse("[[bubbles]]\nkey = \"a\"\nx = 10\ny = 20\n").expect("parses");
     assert!(
         config.rebind(Key::Char('a'), Key::Char('a')).is_err(),
         "a same-key rebind is a no-op refusal"

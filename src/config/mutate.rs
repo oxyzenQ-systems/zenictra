@@ -31,8 +31,6 @@ impl Config {
             // The window stands at the canvas's center until the
             // owner drags its header grip (night-cybergym-3).
             window: None,
-            // A planted default carries no retired mode lines.
-            retired_mode_lines: 0,
             bubbles: vec![
                 Bubble {
                     key: Key::Arrow(Arrow::Up),

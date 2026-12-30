@@ -27,10 +27,10 @@ pub(crate) fn bubbles_body(config: &Config) -> String {
         ));
         out.push_str(&format!("x = {}\n", bubble.x));
         out.push_str(&format!("y = {}\n", bubble.y));
-        // The retired `mode` line is never written back
-        // (night-cybergym-3): the next save migrates the file to
-        // the mode-less shape — old files keep parsing, new
-        // files stay clean.
+        // The retired `mode` line is never written AND never
+        // accepted (night-cybermaster-6, the LTS close: a file
+        // that still carries one refuses with the line named; the
+        // writer has been mode-less since night-cybergym-3).
         // The pointer default stays silent: old files never see a
         // new line, and the arrow lines are the only novelty.
         if bubble.inject.is_arrow() {
@@ -95,10 +95,6 @@ impl Config {
         let mut bubbles: Vec<Bubble> = Vec::new();
         let mut pending: Option<Bubble> = None;
         let mut seen_in_pending: [bool; 3] = [false; 3]; // key, x, y
-        // night-cybergym-3: every retired `mode` line the file still
-        // carries — the load lane's warning fuel (old configs keep
-        // running, told once what stopped mattering).
-        let mut retired_mode_lines: usize = 0;
         let mut section = Section::None;
 
         for (index, raw) in text.lines().enumerate() {
@@ -294,14 +290,18 @@ impl Config {
                             })?;
                             seen_in_pending[2] = true;
                         }
-                        // night-cybergym-3: `mode` is RETIRED — hold
-                        // is the only behavior. The line is accepted
-                        // (any spelling — "tap" and "hold" alike, so
-                        // every old file keeps running) and ignored;
-                        // the load lane warns once from the counter.
+                        // night-cybermaster-6, the LTS close: `mode`
+                        // is RETIRED and now REFUSES — hold has been
+                        // the only behavior since night-cybergym-3,
+                        // and the accepted-and-warned line is gone
+                        // with the rest of the legacy lanes; the
+                        // refusal names the fix (delete the line).
                         "mode" => {
-                            let _ = expect_string(value_text, line_no)?;
-                            retired_mode_lines += 1;
+                            return Err(err(
+                                line_no,
+                                "`mode` is retired — hold is the only touch behavior; \
+                                 delete the line",
+                            ));
                         }
                         "inject" => {
                             // Optional by design (night-masterzen-1):
@@ -368,7 +368,6 @@ impl Config {
             bubbles,
             console,
             window,
-            retired_mode_lines,
         };
         config.validate()?;
         Ok(config)
@@ -384,7 +383,7 @@ fn err(line: usize, detail: &str) -> ConfigError {
 }
 
 /// Close the pending [[bubbles]] entry: it must exist and name key,
-/// x, and y (mode rides the "tap" default). Called on every header
+/// x, and y. Called on every header
 /// switch and at EOF.
 fn close_pending(
     pending: &mut Option<Bubble>,

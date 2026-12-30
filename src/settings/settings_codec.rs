@@ -6,7 +6,7 @@
 use crate::config::{Bubble, Rgb};
 use std::path::Path;
 
-use super::hash::{hex64, hex128};
+use super::hash::hex64;
 
 use super::*;
 
@@ -23,25 +23,32 @@ impl Settings {
             .filter(|(_, l)| l.trim_start().starts_with("hash"))
             .ok_or_else(|| SettingsError::Tampered {
                 path: path.to_owned(),
-                detail: "the file carries no hash line",
+                detail: "the file carries no hash-sha256 seal — the one-file law; \
+                        run `zenictra config-setup-new` to plant a fresh one",
             })?;
         let line_no = hash_line.0 + 1;
         // The seal's kind by its own key: `hash-sha256` is the law,
-        // a bare `hash` is the legacy SHA-512 read lane.
-        let (prefix, legacy) = if hash_line.1.trim_start().starts_with("hash-sha256") {
-            ("hash-sha256", false)
-        } else {
-            ("hash", true)
-        };
+        // and since night-cybermaster-6 (the LTS close) the ONLY
+        // kind — a bare `hash` (the retired SHA-512 spelling) and a
+        // missing seal both refuse with the recovery named, never
+        // silently load.
+        if !hash_line.1.trim_start().starts_with("hash-sha256") {
+            return Err(SettingsError::Tampered {
+                path: path.to_owned(),
+                detail: "the bare `hash` (SHA-512) seal is retired — the seal is \
+                        `hash-sha256`; the values cannot carry over, run `zenictra \
+                        config-setup-new` to plant a fresh one",
+            });
+        }
         let want = hash_line
             .1
             .trim_start()
-            .strip_prefix(prefix)
+            .strip_prefix("hash-sha256")
             .and_then(|rest| rest.trim_start().strip_prefix('='))
             .map(|rest| rest.trim().trim_matches('"').to_ascii_lowercase())
             .ok_or_else(|| SettingsError::Parse {
                 line: line_no,
-                detail: format!("the hash line is `{prefix} = \"<{prefix} hex>\"`"),
+                detail: "the seal line is `hash-sha256 = \"<sha256 hex>\"`".to_string(),
             })?;
         // The covered bytes: everything before the hash line's own
         // first byte (the newline that closes the previous line
@@ -53,30 +60,16 @@ impl Settings {
             .map(|l| l.len() + 1)
             .sum::<usize>()
             .min(text.len());
-        if legacy {
-            let want_bytes = hex128(&want).ok_or_else(|| SettingsError::Tampered {
+        let want_bytes = hex64(&want).ok_or_else(|| SettingsError::Tampered {
+            path: path.to_owned(),
+            detail: "the hash-sha256 line is not a sha256 hex digest",
+        })?;
+        let got = sha256(&text.as_bytes()[..cover_end]);
+        if got != want_bytes {
+            return Err(SettingsError::Tampered {
                 path: path.to_owned(),
-                detail: "the legacy hash line is not a sha512 hex digest",
-            })?;
-            let got = sha512(&text.as_bytes()[..cover_end]);
-            if got != want_bytes {
-                return Err(SettingsError::Tampered {
-                    path: path.to_owned(),
-                    detail: "the legacy sha512 does not match the bytes above it",
-                });
-            }
-        } else {
-            let want_bytes = hex64(&want).ok_or_else(|| SettingsError::Tampered {
-                path: path.to_owned(),
-                detail: "the hash-sha256 line is not a sha256 hex digest",
-            })?;
-            let got = sha256(&text.as_bytes()[..cover_end]);
-            if got != want_bytes {
-                return Err(SettingsError::Tampered {
-                    path: path.to_owned(),
-                    detail: "the sha256 does not match the bytes above it",
-                });
-            }
+                detail: "the sha256 does not match the bytes above it",
+            });
         }
         Self::parse_values(text)
     }
@@ -241,8 +234,9 @@ impl Settings {
                     }
                     // The advanced look lanes (night-cybergym-11): a
                     // session saves the theme, the style, the engine,
-                    // and the opening end to end — a legacy block
-                    // without them simply keeps its Nones.
+                    // and the opening end to end — a block without
+                    // them (the lean shape the writer itself spells)
+                    // simply keeps its Nones.
                     "theme" => {
                         pending.theme =
                             Some(AdcTheme::parse(&value).map_err(|e| err(line_no, &e))?);

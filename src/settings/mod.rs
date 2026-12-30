@@ -34,20 +34,20 @@
 //! WHOLE file (bubbles and settings together — a wider seal than
 //! the old store ever had). The bubble parser skips these sections;
 //! this parser skips `[global]` and `[[bubbles]]`; the two readers
-//! meet at one file. A legacy bare `hash` line (the pre-cybergym-4
-//! SHA-512 seal) still verifies on read; the first successful load
-//! re-seals the file as sha256.
+//! meet at one file. (night-cybermaster-6, the LTS close: the
+//! seal is `hash-sha256`, the ONLY kind — a legacy bare `hash`
+//! line REFUSES with the recovery named instead of verifying an
+//! older law.)
 //!
-//! The migration (the honest upgrade path): an install from before
-//! the unification carries a hash-less `zenictra.toml` beside a
-//! sealed `zen.toml`. On the first load the old store's values
-//! (its own seal verified — the tamper law rides the migration)
-//! land in the unified file, the unified write seals them, and the
-//! old `zen.toml` renames itself to `zen.toml.migrated` — out of
-//! the `.toml` lane, so the collision warning (the config loader's
-//! own law) never fires on zenictra's own retired file. A leftover
-//! foreign `.toml` beside the one file still warns, exactly as the
-//! owner drew the law.
+//! The LTS close (night-cybermaster-6): the legacy load lanes are
+//! GONE whole. The zen.toml migration (an install from before the
+//! unification carried a hash-less `zenictra.toml` beside a sealed
+//! `zen.toml`) is deleted, so a hash-less file REFUSES with the
+//! recovery named (`zenictra config-setup-new`), a leftover
+//! `zen.toml` is a stray the collision warning names and nothing
+//! reads, and the file that runs is the one sealed file or
+//! nothing. A leftover foreign `.toml` beside the one file still
+//! warns, exactly as the owner drew the law.
 //!
 //! One hand-written TOML subset, no serde (the estate's dependency
 //! law), parsed by a line scanner like the bubble config's own.
@@ -90,12 +90,6 @@ use std::fmt;
 use std::path::PathBuf;
 
 use crate::config::{Bubble, BubbleInject, Rgb};
-
-/// The RETIRED store's name (night-cybergym-3, the one-file law):
-/// a pre-unification install's `zen.toml`, read once during the
-/// migration and renamed away after — never written, never read
-/// past the migration.
-const LEGACY_FILE_NAME: &str = "zen.toml";
 
 /// The maximum saved color slots (the owner's law, walked from ten
 /// to fifty at night-cybercryo-21 — the color lane's own 50-slot
@@ -148,7 +142,7 @@ pub const DEFAULT_CANVAS: (u32, u32) = (1920, 1200);
 /// names.
 // The four split children (night-cybercryo-3, the 600-LOC law's
 // remedy): the look-lane enums, the parse codec, the store (load/
-// migrate/serialize/save), the seal (the unified writer and its
+// serialize/save), the seal (the unified writer and its
 // arms), and the hash estate. Every pub name re-exported unchanged
 // at every call site — crate::settings::<name> stays true everywhere.
 #[path = "settings_enums.rs"]
@@ -173,7 +167,7 @@ mod hash;
 pub(crate) use codec::ordinal;
 pub use enums::{AdcEngine, AdcMotion, AdcOpening, AdcStyle, canvas_to_string, parse_canvas};
 #[cfg_attr(not(test), allow(unused_imports))]
-pub(crate) use hash::{sha256, sha512};
+pub(crate) use hash::sha256;
 #[allow(unused_imports)]
 pub use seal::{
     SaveOutcome, arm_readonly, disarm_readonly, plant_fresh, save_unified, save_unified_at,
@@ -186,14 +180,14 @@ pub use theme::AdcTheme;
 /// lanes night-cybergym-11 asked the save to carry end to end —
 /// the theme, the style, the scheduler engine, and the opening
 /// cinematic. The layout serializes in the compact grammar
-/// `key x y inject` per bubble, `;`-separated — the same facts
+/// `key x y inject` per bubble, `|`-separated — the same facts
 /// zenictra.toml's [[bubbles]] rows carry, one line.
-/// (night-cybergym-3) The retired mode word left the grammar; the
-/// parser still accepts the old 4- and 5-field shapes below. The
-/// look lanes are Option: a LEGACY session (saved before the
-/// advanced lanes) carries None on each — loading it keeps the
-/// live values, the honest migration (the owner's old files keep
-/// running).
+/// (night-cybermaster-6, the LTS close) The grammar is the pipe
+/// alone: the retired mode word and the legacy semicolon spelling
+/// REFUSE with the fix named. The look lanes are Option: a session
+/// block without them (the lean shape — the writer spells a lane
+/// only where the session carries one) loads with its Nones and
+/// keeps the live values.
 #[derive(Debug, Clone, PartialEq)]
 
 pub struct Session {
@@ -239,28 +233,25 @@ impl Session {
     /// Parse the layout line (the inverse; each bubble's grammar is
     /// `key x y [inject]`, the inject defaulting to the click).
     ///
-    /// night-cybergym-3 migration: the retired mode word is still
-    /// accepted where it used to sit — a 5-field row reads
-    /// `key x y <mode> [inject]` (the mode ignored), and a 4-field
-    /// row is read as the NEW shape when the last word parses as an
-    /// inject and as the OLD shape when it does not ("tap"/"hold"
-    /// never name an inject). Old session files keep loading; the
-    /// next save writes them clean.
+    /// night-cybermaster-6, the LTS close: the grammar is the pipe
+    /// ALONE — the legacy semicolon spelling (from before the `;`
+    /// key joined the fifty-key domain) refuses with the fix named,
+    /// and the retired mode word refuses in any seat: a row is
+    /// `key x y` or `key x y inject`, and a fourth word that does
+    /// not name an inject refuses with the word named, never
+    /// silently loads as the pointer default.
     ///
     /// The key itself is the 50-key domain's spelling (the arrow
     /// words `left` `right` `up` `down` or one character), pinned by
     /// [`crate::keys::Key::parse`].
     pub fn parse_layout(text: &str) -> Result<Vec<Bubble>, String> {
         let mut out = Vec::new();
-        // A layout carrying a pipe is the current spelling; a layout
-        // without one is a LEGACY semicolon-separated layout (written
-        // before the pipe, when no `;` key could be encoded) and still
-        // loads whole.
-        let parts: Vec<&str> = if text.contains('|') {
-            text.split('|').collect()
-        } else {
-            text.split(';').collect()
-        };
+        // night-cybermaster-6, the LTS close: the separator is the
+        // pipe ALONE — the legacy semicolon spelling (from before
+        // the `;` key joined the fifty-key domain) refuses below
+        // with the fix named; a one-bubble layout carries no
+        // separator at all and parses as itself.
+        let parts: Vec<&str> = text.split('|').collect();
         for part in parts {
             let part = part.trim();
             if part.is_empty() {
@@ -268,10 +259,21 @@ impl Session {
             }
             let fields: Vec<&str> = part.split_whitespace().collect();
             let parse_err = |what: &str| format!("`{part}` — {what}");
-            if !(3..=5).contains(&fields.len()) {
+            // The retired separator's own shape: inside ONE bubble a
+            // `;` only ever arrives glued to another word — a `;`
+            // KEY is its own whitespace word, and the pipe already
+            // split the bubbles apart.
+            if fields.iter().any(|word| word.contains(';') && *word != ";") {
                 return Err(parse_err(
-                    "a layout bubble is `key x y [inject]` (a retired mode word is \
-                     still accepted between y and inject)",
+                    "the layout grammar is pipe-separated (`key x y [inject]` per \
+                     bubble, `|` between) — the legacy semicolon spelling is retired \
+                     and `;` is a key; rewrite the separators",
+                ));
+            }
+            if !(3..=4).contains(&fields.len()) {
+                return Err(parse_err(
+                    "a layout bubble is `key x y [inject]` (the retired mode word \
+                     refuses — hold is the only behavior)",
                 ));
             }
             let key = crate::keys::Key::parse(fields[0])
@@ -282,19 +284,15 @@ impl Session {
             let y: i32 = fields[2]
                 .parse()
                 .map_err(|_| parse_err("y is a whole number of pixels"))?;
-            // The inject word's seat depends on the row's age: a
-            // 5-field row carries the retired mode word third and
-            // the inject last; a 4-field row is the new shape when
-            // the last word names an inject and the old shape when
-            // it does not (the mode words never name an inject); a
-            // 3-field row is the new minimum (the pointer default).
-            let inject = match fields.len() {
-                5 => BubbleInject::parse(fields[4]).map_err(|e| parse_err(&e))?,
-                4 => match BubbleInject::parse(fields[3]) {
-                    Ok(inject) => inject,
-                    Err(_) => BubbleInject::Pointer,
-                },
-                _ => BubbleInject::Pointer,
+            // The inject word is the ONLY optional fourth field
+            // (night-cybermaster-6, the LTS close): a word in the
+            // seat that does not name an inject — the retired mode
+            // word or any stray — refuses with the word named,
+            // never silently loads as the pointer default.
+            let inject = if fields.len() == 4 {
+                BubbleInject::parse(fields[3]).map_err(|e| parse_err(&e))?
+            } else {
+                BubbleInject::Pointer
             };
             out.push(Bubble { key, x, y, inject });
         }

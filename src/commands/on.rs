@@ -252,18 +252,6 @@ pub fn run(verbose: bool) -> i32 {
                 .unwrap_or_else(|_| "the config path".to_string())
         );
     }
-    // night-cybergym-3, the load lane's warning: the retired `mode`
-    // lines the file still carries — told once, tidily, with the
-    // fix (the next drag-save writes the file clean; hold is the
-    // only touch behavior there is).
-    if config.retired_mode_lines > 0 {
-        eprintln!(
-            "zenictra: {} retired `mode` line(s) ignored — hold is the only touch \
-             behavior; the next save writes the file clean",
-            config.retired_mode_lines
-        );
-    }
-
     // 4. The scene: the product renderer, opened BEFORE the gate
     //    flips (a player that cannot render never opens the gate).
     // The oQs-ZADC settings (night-masterzen-2): load and VERIFY — a

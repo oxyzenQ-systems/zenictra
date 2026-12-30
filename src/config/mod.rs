@@ -27,18 +27,21 @@
 //! when XDG is unset — ONE file since night-cybergym-3 (the
 //! owner's ask: "make the zenictra config one file"). The settings
 //! store (the oQs-ZADC sheet) lives in THIS file too, as the `[zxq]`,
-//! `[[colors]]`, `[[canvases]]`, and `[[sessions]]` sections under
+//! `[[colors]]`, and `[[sessions]]` sections under
 //! a trailing SHA-256 `hash-sha256` line that seals the WHOLE file
-//! (a legacy bare SHA-512 `hash` line still verifies on read; the
-//! old `zen.toml` migrates in on the first load, then renames
-//! itself out of the way). The settings sections are THIS parser's
+//! (night-cybermaster-6, the LTS close: the seal is `hash-sha256`,
+//! the only kind — a legacy bare `hash` line REFUSES with the
+//! recovery named, and the retired `zen.toml` store is GONE: a
+//! leftover is a stray the collision warning names, never a lane
+//! this loader reads). The settings sections are THIS parser's
 //! none-of-its-business: they are accepted and skipped here, parsed
 //! and verified by the settings store's own lane — one file, two
 //! readers, one seal.
 //!
-//! A missing file is a FIRST-RUN shape: the player plants the
-//! default layout (four hold bubbles, the movement square) and
-//! names the path it wrote. An unparsable file is a hard refusal
+//! A missing file is a FIRST-RUN shape: the settings lane plants
+//! the ONE file whole — the default layout (the movement square)
+//! and the default settings under the one seal — and this lane
+//! reads the same defaults ungrown. An unparsable file is a hard refusal
 //! naming the line — a half-applied config would place bubbles the
 //! owner did not ask for.
 //!
@@ -297,10 +300,6 @@ pub struct Config {
     pub bubbles: Vec<Bubble>,
     pub console: Option<(i32, i32)>,
     pub window: Option<(i32, i32)>,
-    /// night-cybergym-3: how many retired `mode` lines the loaded
-    /// file still carries — the load lane's warning fuel (the
-    /// writer never emits the line; the field is never serialized).
-    pub retired_mode_lines: usize,
 }
 
 /// Every classified failure of the config lane. A parse refusal

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The oQs-ZADC settings store's pins (night-masterzen-2): the
-//! house-rolled SHA-512 against coreutils' own answers, the
+//! house-rolled SHA-256 against coreutils' own answers, the
 //! hash-verified round-trip, the tamper refusals (the whole point of
 //! the law), the parse vocabulary, the bands, the session layout
 //! codec, and the fresh-plant verb's verdicts.
@@ -10,7 +10,8 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
-use super::{AdcEngine, AdcStyle, Session, Settings, SettingsError, sha256, sha512};
+use super::hash::to_hex64;
+use super::{AdcEngine, AdcStyle, Session, Settings, SettingsError, sha256, unified_toml};
 use crate::config::{Bubble, BubbleInject, Config};
 
 /// Plant a fixture the way the store's own writer leaves it: mode
@@ -22,10 +23,6 @@ pub(super) fn write_fixture(path: &Path, bytes: impl AsRef<[u8]>) {
     std::fs::write(path, bytes).expect("the fixture write");
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
         .expect("the fixture mode");
-}
-
-pub(super) fn hex(bytes: &[u8; 64]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 pub(super) fn hex32(bytes: &[u8; 32]) -> String {
@@ -58,34 +55,6 @@ pub(super) fn sha256_matches_coreutils_own_answers() {
     assert_eq!(
         hex32(&sha256(&payload)),
         "41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3"
-    );
-}
-
-#[test]
-pub(super) fn sha512_matches_coreutils_own_answers() {
-    // The vectors were computed with the platform's own sha512sum
-    // (coreutils) — the house-rolled implementation must agree with
-    // the system's tool, byte for byte.
-    assert_eq!(
-        hex(&sha512(b"")),
-        "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13\
-         c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
-            .replace(' ', "")
-    );
-    assert_eq!(
-        hex(&sha512(b"abc")),
-        "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a2\
-         74fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f"
-            .replace(' ', "")
-    );
-    // The multi-block payload (1000 bytes: 8 blocks minus the
-    // padding overlap).
-    let payload = vec![b'a'; 1000];
-    assert_eq!(
-        hex(&sha512(&payload)),
-        "67ba5535a46e3f86dbfbed8cbbaf0125c76ed549ff8b0b9e03e0c88cf90fa634fa7b12b47d7\
-         7b694de488ace8d9a65967dc96df599727d3292a8d9d447709c97"
-            .replace(' ', "")
     );
 }
 
@@ -128,33 +97,35 @@ pub(super) fn the_round_trip_carries_the_hash() {
 }
 
 #[test]
-pub(super) fn a_legacy_sub_floor_fade_loads_at_the_floor() {
-    // night-cybergym-4, the owner's 0.3 law: a file written under
-    // the old 10% floor (say 0.15) still verifies — its seal covers
-    // its own bytes — and LOADS AT THE FLOOR (the parse-side
-    // clamp). An old install keeps running; the next save writes
-    // the clamped value. The alternative (refusing the whole
-    // estate over one faded knob) is not the owner's law.
+pub(super) fn a_sub_floor_fade_loads_at_the_floor() {
+    // night-cybergym-4, the owner's 0.3 law (re-pinned under the
+    // LTS close): a file whose opacity rides below the 0.3 floor
+    // (written under the old 10% law) still verifies — its seal
+    // covers its own bytes, re-sealed HONEST here — and LOADS AT
+    // THE FLOOR (the parse-side clamp). An old install keeps
+    // running; the next save writes the clamped value. The
+    // alternative (refusing the whole estate over one faded knob)
+    // is not the owner's law.
     let sealed = Settings::default().to_toml();
     let (body, _) = sealed.rsplit_once("hash-sha256 = ").expect("the seal line");
     let body = body.replace("opacity = 1.0", "opacity = 0.15");
-    // The LEGACY shape: a bare `hash` line carrying the SHA-512
-    // digest — exactly what a pre-cybergym-4 install's file looked
-    // like. The legacy read lane verifies it, then the clamp rides.
-    let text = format!("{}hash = \"{}\"\n", body, hex(&sha512(body.as_bytes())));
-    let parsed = Settings::parse(&text, Path::new("/tmp/zen.toml"))
-        .expect("the legacy fade verifies and parses");
+    let text = format!(
+        "{}hash-sha256 = \"{}\"\n",
+        body,
+        to_hex64(&sha256(body.as_bytes()))
+    );
+    let parsed = Settings::parse(&text, Path::new("/tmp/zenictra.toml"))
+        .expect("the faded file verifies and parses");
     assert_eq!(
         parsed.opacity,
         crate::settings::OPACITY_FLOOR,
-        "the legacy 0.15 rides at the 0.3 floor"
+        "the faded 0.15 rides at the 0.3 floor"
     );
     // The band itself still refuses a constructed sub-floor value.
     let mut below = parsed;
     below.opacity = 0.2;
     assert!(matches!(below.validate(), Err(SettingsError::Validate(_))));
 }
-
 #[test]
 pub(super) fn a_tampered_byte_refuses_to_run() {
     // THE law: a byte changed above the hash line (injected content,
@@ -210,8 +181,8 @@ pub(super) fn a_missing_or_broken_hash_line_refuses() {
 /// Re-hash a modified body so the value parser is reached (the
 /// hash gate has its own tamper tests). The PRIMARY seal shape —
 /// `hash-sha256` — so the value-parser lanes ride the law the
-/// product actually writes (the legacy sha512 read lane has its
-/// own dedicated tests below).
+/// product actually writes (the retired bare-`hash` lane's
+/// REFUSAL has its own dedicated pin in part two).
 pub(super) fn rehash(text: &str) -> String {
     let cover: String = text
         .lines()
@@ -354,17 +325,21 @@ pub(super) fn the_session_layout_codec_round_trips() {
     let back = Session::parse_layout(&text).expect("the codec round trips");
     assert_eq!(back, layout);
     // The inject word is optional (the pointer default) — and a
-    // bare retired mode word still parses as the OLD 4-field shape
-    // (the migration law: old session lines keep loading).
+    // retired mode word in its seat REFUSES with the word named
+    // (night-cybermaster-6, the LTS close: the grammar is
+    // `key x y [inject]`, never a mode word, never a silent
+    // pointer default).
     assert_eq!(
         Session::parse_layout("a 10 20").unwrap()[0].inject,
         BubbleInject::Pointer
     );
-    assert_eq!(
-        Session::parse_layout("a 10 20 tap").unwrap()[0].inject,
-        BubbleInject::Pointer
+    let refused = Session::parse_layout("a 10 20 tap").expect_err("the mode word refuses");
+    assert!(
+        refused.starts_with("`a 10 20 tap` — "),
+        "the refusal names the row and the reason: {refused}"
     );
-    // A bad grammar refuses with the reason.
+    // A bad grammar refuses with the reason (the 5-field shape —
+    // the mode word's old seat — refuses whole).
     assert!(Session::parse_layout("a 10 tap").is_err());
     assert!(Session::parse_layout("!! 10 20 tap").is_err());
     assert!(Session::parse_layout("a ten 20 tap").is_err());
@@ -538,48 +513,33 @@ pub(super) fn the_spaceship_steel_reads_not_the_mariana_trench() {
 }
 
 // =============================================================================
-// night-cybergym-3 — the ONE-file law: the migration from the old
-// zen.toml, the whole-file seal, and the one writer.
+// night-cybermaster-6 — the LTS close: the zen.toml migration is
+// GONE whole. A leftover old store is a STRAY the collision warning
+// names; the load reads the one sealed file and nothing else, and
+// no file zenictra ever retired is opened again.
 // =============================================================================
 
-/// A pre-unification install: a bubbles-only zenictra.toml (the old
-/// config's own writer shape) beside a sealed zen.toml.
-pub(super) fn legacy_fixture(dir: &std::path::Path, settings: &Settings) -> std::path::PathBuf {
-    std::fs::create_dir_all(dir).expect("the fixture dir");
-    let unified = dir.join("zenictra.toml");
-    // The OLD bubble-config shape: no seal, no [zxq].
-    let config = Config::default_config();
-    write_fixture(&unified, config.to_toml());
-    // The OLD settings store: sealed on its own.
-    write_fixture(&dir.join("zen.toml"), settings.to_toml());
-    unified
-}
-
 #[test]
-fn a_tampered_old_store_refuses_the_migration() {
-    // The tamper law rides the migration: a tampered zen.toml
-    // refuses the run (the fix named), never silently defaults.
-    let dir = std::env::temp_dir().join(format!("adc-migrate-tamper-{}", std::process::id()));
+fn a_retired_zen_toml_is_a_stray_alone() {
+    // The migration lane is deleted: a healthy unified file loads
+    // on its own seal, and a leftover `zen.toml` beside it is
+    // neither read nor renamed — the collision warning's own law
+    // names it, the load never touches it.
+    let dir = std::env::temp_dir().join(format!("adc-stray-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    let legacy_settings = Settings {
-        size_px: 32,
-        ..Settings::default()
-    };
-    let unified = legacy_fixture(&dir, &legacy_settings);
-    // Flip one byte in the old store's body.
-    let old = dir.join("zen.toml");
-    let mut text = std::fs::read_to_string(&old).expect("the old store");
-    let idx = text.find("size_px").expect("the body carries size_px");
-    text.replace_range(idx..idx + 1, "sizE_px");
-    write_fixture(&old, text);
-    let config = Config::default_config();
-    let verdict = Settings::load_unified(&unified, &config);
-    assert!(
-        matches!(verdict, Err(SettingsError::Tampered { .. })),
-        "a tampered old store must refuse the migration: {verdict:?}"
+    std::fs::create_dir_all(&dir).expect("the fixture dir");
+    let path = dir.join("zenictra.toml");
+    write_fixture(
+        &path,
+        unified_toml(&Config::default_config(), &Settings::default()),
     );
-    // The unified file was NOT written by the refusal.
-    let text = std::fs::read_to_string(&unified).expect("the untouched bubble file");
-    assert!(!text.contains("hash = "), "no seal on a refused migration");
+    write_fixture(&dir.join("zen.toml"), "hash = \"nope\"\n");
+    let config = Config::default_config();
+    let loaded = Settings::load_unified(&path, &config).expect("the one file loads");
+    assert_eq!(loaded, Settings::default());
+    assert!(
+        dir.join("zen.toml").exists(),
+        "the stray is never consumed or renamed now"
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }

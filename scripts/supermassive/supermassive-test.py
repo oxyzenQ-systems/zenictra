@@ -128,7 +128,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 # are one contract; change them together.
 MASS_CONFIG = (
     + "".join(
-        f'[[bubbles]]\nkey = "{ch}"\nx = {100 + 60 * i}\ny = 560\nmode = "tap"\n\n'
+        f'[[bubbles]]\nkey = "{ch}"\nx = {100 + 60 * i}\ny = 560\n\n'
         for i, ch in enumerate("qwert")
     )
 )

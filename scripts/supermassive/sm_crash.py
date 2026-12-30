@@ -93,10 +93,10 @@ from sm_report import Ledger, Step  # noqa: E402
 # crash ran). The 'w' bubble sits at (300, 400), well inside the
 # 1280x720 proof seat.
 _OLD_CONFIG = (
-    '[[bubbles]]\nkey = "w"\nx = 300\ny = 400\nmode = "hold"\n\n'
-    '[[bubbles]]\nkey = "a"\nx = 240\ny = 460\nmode = "hold"\n\n'
-    '[[bubbles]]\nkey = "s"\nx = 300\ny = 520\nmode = "hold"\n\n'
-    '[[bubbles]]\nkey = "d"\nx = 360\ny = 460\nmode = "hold"\n\n'
+    '[[bubbles]]\nkey = "w"\nx = 300\ny = 400\n\n'
+    '[[bubbles]]\nkey = "a"\nx = 240\ny = 460\n\n'
+    '[[bubbles]]\nkey = "s"\nx = 300\ny = 520\n\n'
+    '[[bubbles]]\nkey = "d"\nx = 360\ny = 460\n\n'
 )
 
 # The drag's waypoint: the grabbed position the release drops is

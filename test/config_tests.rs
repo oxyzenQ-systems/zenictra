@@ -20,13 +20,11 @@ console_y = 40
 key = "a"
 x = 120
 y = 720
-mode = "hold"
 
 [[bubbles]]
 key = "q"
 x = 1600
 y = 90
-mode = "tap"
 "##;
 
 #[test]
@@ -76,9 +74,6 @@ pub(super) fn parses_the_full_sample() {
     assert_eq!(config.bubbles[0].key, Key::Char('a'));
     assert_eq!(config.bubbles[0].x, 120);
     assert_eq!(config.bubbles[0].y, 720);
-    // night-cybergym-3: the mode lines are RETIRED — accepted,
-    // ignored, and counted for the load lane's warning.
-    assert_eq!(config.retired_mode_lines, 2);
     assert_eq!(config.bubbles[1].key, Key::Char('q'));
 }
 
@@ -87,13 +82,10 @@ pub(super) fn round_trips_through_the_writer() {
     let config = Config::parse(SAMPLE).expect("the sample parses");
     let text = config.to_toml();
     let again = Config::parse(&text).expect("the written file parses");
-    // night-cybergym-3: the round trip is a MIGRATION now — the
-    // sample's two retired mode lines (the warning fuel) do not
-    // survive the writer; everything the product still reads rides
-    // through identical.
-    let mut migrated = config;
-    migrated.retired_mode_lines = 0;
-    assert_eq!(migrated, again);
+    // night-cybermaster-6, the LTS close: the round trip is EXACT
+    // — no legacy lane rides out of the file, nothing the parser
+    // reads is dropped by the writer.
+    assert_eq!(config, again);
     // Deterministic: two renders of the same state are identical.
     assert_eq!(text, again.to_toml());
 }
@@ -109,8 +101,8 @@ pub(super) fn the_inject_lane_parses_and_round_trips() {
     assert_eq!(plain.bubbles[0].inject, BubbleInject::Pointer);
 
     let arrows = Config::parse(
-        "[[bubbles]]\nkey = \"w\"\nx = 1\ny = 2\nmode = \"hold\"\ninject = \"up\"\n\n\
-         [[bubbles]]\nkey = \"d\"\nx = 3\ny = 4\nmode = \"hold\"\ninject = \"right\"\n",
+        "[[bubbles]]\nkey = \"w\"\nx = 1\ny = 2\ninject = \"up\"\n\n\
+         [[bubbles]]\nkey = \"d\"\nx = 3\ny = 4\ninject = \"right\"\n",
     )
     .expect("the arrow spellings parse");
     assert_eq!(arrows.bubbles[0].inject, BubbleInject::ArrowUp);
@@ -133,20 +125,14 @@ pub(super) fn the_inject_lane_parses_and_round_trips() {
         "the explicit default is still the pointer"
     );
     let again = Config::parse(&text).expect("the written arrows parse");
-    // The sample rows carry retired mode lines (the warning fuel);
-    // the written file drops them — the migration the round trip
-    // now is.
-    let mut migrated = arrows;
-    migrated.retired_mode_lines = 0;
-    assert_eq!(migrated, again, "the arrow lane round-trips");
+    // night-cybermaster-6, the LTS close: the round trip is exact.
+    assert_eq!(arrows, again, "the arrow lane round-trips");
 }
 
 #[test]
 pub(super) fn the_inject_lane_refuses_unknown_spellings() {
-    let e = Config::parse(
-        "[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\nmode = \"hold\"\ninject = \"sideways\"\n",
-    )
-    .expect_err("sideways is not a direction");
+    let e = Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\ninject = \"sideways\"\n")
+        .expect_err("sideways is not a direction");
     assert!(
         e.to_string().contains("sideways"),
         "the refusal names the bad spelling: {e}"
@@ -190,12 +176,31 @@ pub(super) fn the_global_look_trio_is_retired_and_refuses() {
 }
 
 #[test]
-pub(super) fn a_missing_mode_line_is_the_clean_new_shape() {
-    // night-cybergym-3: the mode field is retired — a row without
-    // it is the CLEAN shape (no warning fuel, no behavior choice:
-    // hold is the only behavior).
-    let config = Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n").expect("parses");
-    assert_eq!(config.retired_mode_lines, 0);
+pub(super) fn a_retired_mode_line_refuses_whole() {
+    // night-cybermaster-6, the owner's LTS close: the `mode` line
+    // is retired WHOLE — hold has been the only behavior since
+    // night-cybergym-3, and the accepted-and-warned line is gone
+    // with the other legacy lanes: a file that still carries it
+    // (any spelling) is REFUSED with the line named and the fix
+    // told, never silently accepted-and-ignored.
+    for word in ["tap", "hold", "press"] {
+        let e = Config::parse(&format!(
+            "[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\nmode = \"{word}\"\n"
+        ))
+        .expect_err("the retired mode line refuses in any spelling");
+        let text = e.to_string();
+        assert!(
+            text.contains("`mode` is retired") && text.contains("delete the line"),
+            "the refusal names the retirement and the fix: {text}"
+        );
+        assert!(
+            matches!(e, ConfigError::Parse { line: 5, .. }),
+            "the refusal names the line: {text}"
+        );
+    }
+    // The clean shape — a row with no mode line — is the only one
+    // that parses.
+    Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n").expect("the clean shape parses");
 }
 
 #[test]
@@ -319,35 +324,6 @@ pub(super) fn the_fifty_domain_keys_validate_at_the_ceiling() {
     config
         .validate()
         .expect("the full domain validates at the ceiling");
-}
-
-#[test]
-pub(super) fn a_retired_mode_line_is_accepted_in_any_spelling() {
-    // night-cybergym-3: the mode key never refuses anymore — every
-    // old file ("tap", "hold", or a stray word) keeps running, the
-    // line counted as the warning's fuel. The retirement accepts
-    // ALL spellings on purpose: a refusal would break every config
-    // written before tonight.
-    for word in ["tap", "hold", "press"] {
-        let config = Config::parse(&format!(
-            "[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\nmode = \"{word}\"\n"
-        ))
-        .expect("the retired line accepts any spelling");
-        assert_eq!(config.retired_mode_lines, 1, "the word {word} counts once");
-    }
-    // The writer never writes the line back: one save migrates an
-    // old file to the clean shape.
-    let mut config = Config::parse(SAMPLE).expect("the sample parses");
-    assert_eq!(config.retired_mode_lines, 2);
-    let text = config.to_toml();
-    assert!(
-        !text.contains("mode ="),
-        "the writer dropped the retired line: {text}"
-    );
-    let reloaded = Config::parse(&text).expect("the migrated file parses");
-    assert_eq!(reloaded.retired_mode_lines, 0, "the migrated file is clean");
-    config.set_position(Key::Char('a'), 500, 600);
-    let _ = config;
 }
 
 #[test]
