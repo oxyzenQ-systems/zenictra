@@ -147,6 +147,16 @@ def _stop(ledger: Ledger, binary: str, handover_user: str, player: subprocess.Po
 
 
 def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> None:
+    # The tap first (the edit battery's own shape): `on` opens the
+    # pinned control map before it opens the gate, and the player
+    # refuses without it — the battery's first live run read exactly
+    # that refusal, named.
+    with Step(ledger, "the pristine battery plants the tap"):
+        rc, out = _run(binary, ["attach"], sudo_user=handover_user)
+        if not (rc == 0 and "tap attached" in out):
+            ledger.fail_row("the pristine battery plants the tap", f"rc={rc}: {out[:200]}")
+            return
+
     # The workdir plants OUTSIDE the danger lanes (the product's path
     # law): an EMPTY config home — the first run is the shape under
     # test, so no settings are planted by hand.
