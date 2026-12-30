@@ -249,10 +249,11 @@ Janitor on its own schedule. Read from the GitHub API, by commit:
   leg - the frame write cost (section 4) - and green on its
   re-sample (174 probes, 0 skipped), its Supermassive run green
   after the re-run section 4 names. Fourteen of fourteen.
-- **The docs commit** (this record, the rules inventory, the FAQ,
-  the README and the changelog): a wave cannot record its own
-  reading - the night's closing commit names it, read from the API
-  once the lanes finished.
+- **`68f3380`** (this record, the rules inventory, the FAQ, the
+  README and the changelog): thirteen lanes green on the first run,
+  no red row, no re-sample - the whole night's bytes read whole.
+  (The closing commit that writes this line cannot record its own
+  wave; its reading is the owner's to read on the fleet's page.)
 
 Two red rows in two waves, both latency readings on tight bands
 with a calm witness, both inside their bands on the one re-sample
