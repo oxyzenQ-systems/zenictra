@@ -1101,10 +1101,15 @@ def _window_rows(
         lit_before = lit(titled_rows, title_band, floor)
         lit_covered = lit(covered_rows, title_band, floor)
         lit_reopened = lit(reopened_rows, title_band, floor)
-        # The panel grew under the cover: the strip of the seat the
-        # taller panel now covers (y 630..700, inside its new extent)
-        # differs between the parked frame and the covered one.
-        grew = diff_region(titled_rows, covered_rows, (300, 630, 820, 700))
+        # The panel grew under the cover: the taller panel's new BOTTOM
+        # RIM (the band 2 px outside its bottom edge, y 703..707 at
+        # the height 610 - the rim wears the live color's dark twin,
+        # never the scrim, so it differs from whatever the seat shows
+        # beneath: a black desktop would hide the scrim's growth) and
+        # the strip it now covers differ between the parked frame
+        # (the panel 530 tall, its bottom rim at y 623..627, outside
+        # this region) and the covered one.
+        grew = diff_region(titled_rows, covered_rows, (280, 630, 840, 712))
         # The estate came back: the covered and reopened frames differ
         # where the rows are.
         reopened = diff_region(covered_rows, reopened_rows, (300, 130, 820, 600))
