@@ -343,3 +343,32 @@ handoffs); the seat's other 288 rows passed. One red in three
 completed windows is not a population: recorded here for the
 ledger's retune lane, no pin moved.
 
+## 7. The CodeQL follow-up: the schedule's mixer is the estate's own
+
+CodeQL opened two Critical "Hard-coded cryptographic value" alerts on
+the see-saw's `window_roll.rs` - the two literals of the reference's
+schedule mixer (`2_654_435_761` = 0x9E3779B1, Knuth's golden-ratio
+multiplier, and `40_503` = 0x9E37). They are not cryptographic values
+and never were - a see-saw's rung pick has no key, no cipher, no
+secret - but the constant family (the golden-ratio words 0x9E37...)
+is on the analyzer's known-constant list, and the tree's own evidence
+agrees: the estate's splitmix64 mixer (`star_hash`, the still-sky
+field; `signature.rs`'s golden increment) has carried the same-shaped
+constants unflagged since before this night.
+
+The fix is the estate's own mixer, not a name dodge: the schedule's
+picks now come from the same splitmix64 finalizer the sky field reads
+- one hash family across the tree, deterministic, no RNG - and the
+reference's Knuth multiply retired. The choreography's shape is
+unchanged (the same holds, the same rate, the same menu, the same
+chain chance, the sign alternating); the SEQUENCE of rungs differs,
+so the one pin that named a pick was re-derived: the first excursion
+is now the schedule's own 60-degree rung, the right end up (the
+smoothstep's quarter and half, the step-size equivalence, the
+alternating signs, the chain's minority share over an hour, the
+floored 15-degree return and the twice-identical schedule all read
+green unchanged). The suite read 529 passed, 0 failed, 9 ignored;
+fmt, clippy, check-all and gate-keepers green; no golden-ratio
+literal remains in the Rust tree (the provenance-words generator's
+own SLSA constant predates this night and is not a Rust source).
+

@@ -6768,4 +6768,11 @@ checksums.
   stage rebuild per height change. Proven by the freeze pins' two
   cover pins, the covered-panel paint pin and the proof battery's
   resize row on a real seat.
+- **The see-saw's schedule mixer is the estate's own splitmix64** -
+  CodeQL read the reference's Knuth golden-ratio constants as
+  hard-coded cryptographic values (they are not - a rung pick has no
+  key and no secret); the picks now come from the same finalizer the
+  still-sky field reads, the choreography's shape unchanged, the
+  first excursion's pin re-derived (the schedule's own 60-degree
+  rung).
 - The night's record: audit-night-cybermaster-4.md.

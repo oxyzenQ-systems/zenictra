@@ -90,11 +90,12 @@ fn the_rest_line_holds_its_flat_hold_then_sweeps_eased() {
         seesaw.turning,
         "the flat hold's end arms the first excursion"
     );
-    // The first excursion is the hash's own: seq 0 picks the menu's
-    // second rung (50 degrees) and the first sign lifts the RIGHT end
-    // (a negative angle - the left end drops). The sweep runs at the
-    // fixed rate: 50 degrees in 50/180*pi / 0.42 seconds.
-    let rung = 50.0_f64.to_radians();
+    // The first excursion is the schedule's own: seq 0's rung pick
+    // lands on the menu's ceiling (60 degrees) and the first sign
+    // lifts the RIGHT end (a negative angle - the left end drops).
+    // The sweep runs at the fixed rate: 60 degrees in 60/180*pi /
+    // 0.42 seconds.
+    let rung = 60.0_f64.to_radians();
     assert!(
         near(seesaw.target, -rung),
         "the first excursion: {}",

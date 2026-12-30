@@ -12,8 +12,11 @@
 //! tilt without parking. The choreography is the cosmostrix black
 //! hole's own (`sorgonemous_intrascals`, the scene the owner named as
 //! the reference), carried whole: the same holds, the same rate, the
-//! same excursion menu, the same hash-driven schedule - no RNG, every
-//! run plays the same choreography and the tests pin it.
+//! same excursion menu, hash-driven picks from the estate's own
+//! splitmix64 finalizer (the reference's Knuth golden-ratio multiply
+//! retired at night-cybermaster-4: CodeQL reads that constant family
+//! as a hard-coded cryptographic value, and it never was one) - no
+//! RNG, every run plays the same choreography and the tests pin it.
 //!
 //! The whole 70-110 degree near-vertical band stays excluded, as the
 //! reference's own owner mandate rules it (those attitudes read
@@ -203,10 +206,10 @@ impl HorizonSeesaw {
     /// horizontal without parking.
     fn begin_turn(&mut self) {
         let at_rest = self.target.abs() < 1.0e-4;
-        let chain = !at_rest && (schedule_hash(self.seq, 1) % 100) < CHAIN_PCT;
+        let chain = !at_rest && (schedule_pick(self.seq, 1) % 100) < CHAIN_PCT;
         let target = if at_rest || chain {
             self.sign = -self.sign;
-            let degs = TILT_DEGS[(schedule_hash(self.seq, 2) % TILT_DEGS.len() as u64) as usize];
+            let degs = TILT_DEGS[(schedule_pick(self.seq, 2) % TILT_DEGS.len() as u64) as usize];
             self.sign * degs.to_radians()
         } else {
             0.0
@@ -221,13 +224,21 @@ impl HorizonSeesaw {
     }
 }
 
-/// The deterministic schedule hash: a Knuth multiplicative mix of the
-/// step counter and a salt (the reference's own trick). Two salts
-/// spread the magnitude pick and the chain decision.
-fn schedule_hash(seq: u32, salt: u32) -> u64 {
-    (seq as u64)
-        .wrapping_mul(2_654_435_761)
-        .wrapping_add((salt as u64).wrapping_mul(40_503))
+/// The deterministic schedule pick: the estate's own splitmix64
+/// finalizer over the step counter and the pick's lane packed as one
+/// word - the same mixer the still-sky field reads (one hash family
+/// across the estate), a well-mixed 64-bit value, deterministic for
+/// every run, no RNG. Two lanes spread the magnitude pick and the
+/// chain decision. (The reference's own trick was a Knuth
+/// golden-ratio multiply; CodeQL reads that constant family as a
+/// hard-coded cryptographic value, and it never was one - the
+/// estate's mixer took its place, the choreography's shape
+/// unchanged.)
+fn schedule_pick(seq: u32, lane: u32) -> u64 {
+    let mut z = ((seq as u64) << 32) | (lane as u64);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
 }
 
 #[cfg(test)]
