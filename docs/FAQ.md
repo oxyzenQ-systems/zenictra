@@ -371,7 +371,11 @@ not apply to the current state renders dimmed, and an unmoved
 press on the panel's body is swallowed — the only-button law: the
 window resolves on its own verbs alone, never on a stray click.
 
-The window is INDEPENDENT (night-cybercryo-2, the oQs-ZADC
+The window STANDS OPEN from `zenictra on` itself
+(night-cybermaster-5, the owner's ask: the controls are there, no
+console click needed) — the world's first frame after the opening
+cinematic carries it at its parked-or-centered place. The window
+is INDEPENDENT (night-cybercryo-2, the oQs-ZADC
 law): while it stands open, the input region claims only its own
 panel beside the bubbles and the console — never the whole
 output. The cursor outside it scrolls, clicks and types in any
@@ -382,7 +386,8 @@ night-cybermaster-4), scrolls it (a body drag) and presses its
 cells. Only a window dragged by its grip, scrolled or resized owns
 the whole output,
 for as long as the button is held. It closes by `close`, by a
-second click on the console, `turn-off-zenictra`, `save-setup` or
+click on the console (the door toggles — a second click stands it
+open again), `turn-off-zenictra`, `save-setup` or
 `setup-float-position`. The console is MOVABLE: in the edit mode,
 press it and walk with the button held — it parks wherever the
 release lands, the place persists in the config (`console_x` /

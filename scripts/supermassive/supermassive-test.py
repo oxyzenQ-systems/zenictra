@@ -509,9 +509,15 @@ def full(binary: str, user: str) -> int:
         # night-cybergym-8: the player's stdout feeds the landing
         # reader — the black-hole birth's welcome is a bounded one-
         # shot startup (~2-3 s of 30 fps frames), and this lane
-        # measures the PARKED (landed, quiet) player. The window
-        # opens after the landing line. night-cybergym-11: the marker
-        # is "the world stands" — every opening's line ends in it.
+        # measures the PARKED (landed, quiet) player.
+        # night-cybergym-11: the marker is "the world stands" —
+        # every opening's line ends in it. night-cybermaster-5: the
+        # oQs-control window stands open from the boot now, and the
+        # idle witness measures the ENGINE's floor (the zero-timer
+        # law: the poll loop wakes on events, never on timers) — so
+        # the standing window folds on the console's own click
+        # first: its living backdrop repaints at the rim's own pace
+        # BY DESIGN, and that liveliness is UI, never the idle floor.
         player = subprocess.Popen(
             seat.env_for() + [binary, "on"],
             stdout=subprocess.PIPE,
@@ -538,6 +544,11 @@ def full(binary: str, user: str) -> int:
         if pid:
             if _idle_reader is not None:
                 _idle_reader.landed_seen.wait(12)
+            from pr_pointer import fold_boot_window  # the proof estate's pointer
+            ledger.info(
+                "the idle witness folds the standing window",
+                fold_boot_window(seat.runtime_dir, seat.display, 1280, 720),
+            )
             idle_battery(ledger, pid)
             run(seat.env_for() + [binary, "off"])
             player.wait(timeout=15)

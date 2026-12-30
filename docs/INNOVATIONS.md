@@ -82,6 +82,22 @@ instrument and the day its verdict last ran.
   shape (both run this night), Waydroid's own client source, the
   FAQ's one-minute test; no Android seat was available to measure
   the game's reading, and the record says so.
+- **The window stands open from the boot** - the owner's ask that
+  `zenictra on` start with the controls already there, no console
+  click needed. One named const (`MenuState::BOOT`) carries the
+  law; the console's click becomes the fold (the door toggles).
+  The honest cost was MEASURED before the fleet ran: a standing
+  window's living backdrop repaints a full-canvas frame every
+  32 ms by design - ~1.7 ms a frame in release on a 1280x720
+  seat (~5.4% of one core while it stands, against ~0.1% folded) -
+  so the measurement lanes fold the window on the console's own
+  click before their windows (their rows measure the ENGINE's
+  floor and the bubbles' pixels, never the window's liveliness)
+  and say so in their ledgers.
+  Instrument: `the_window_stands_open_at_boot` (the named law) +
+  the Proof lane's rows (pr_window and pr_edit: the panel's paint
+  before any click, the fold's ink leaving, on real seats) + the
+  measurement lanes' own fold notes.
 - The night's record: audit-night-cybermaster-5.md.
 
 ### night-cybermaster-4 (2026-12-30) — the whole header is the grip, the event horizon's see-saw around a still ring, the demo stills signed

@@ -514,8 +514,11 @@ file plants the default movement square and names the path — and a
 still-PRISTINE pad, the one the first run or `config-setup-new`
 plants, is spaced for the LIVE output the moment the compositor
 names it: proportionally, every bubble on screen whatever the panel,
-written once; a bubble the owner moved never re-scales,
-night-cybermaster-5), raises
+written once; a bubble the owner moved never re-scales;
+night-cybermaster-5), and the oQs-control window stands OPEN from
+this verb itself (the owner's ask: the controls are there, no
+console click needed; the console's click folds it, a second click
+  reopens it), raises
 the scene — every configured bubble on one click-through layer-shell
 surface, the purple gradient at the configured opacity — creates the
 virtual pointer and the virtual touchscreen (oQs-ZADC: one
@@ -773,13 +776,20 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   **The console.** The oQs-control is always on screen, never part of
   the config's bubble list, never colliding with it (reserved
   chrome). Its face is the engraved `oQs`, wearing the active shape,
-  never a stale circle. In the edit mode, press it and walk with
+  never a stale circle. In PLAY mode its single click is the
+  window's door, and the door TOGGLES: the window stands open from
+  `on` itself (night-cybermaster-5, the owner's ask — no click
+  needed to see the controls), so the click's usual work is the
+  FOLD through the 180 ms fade, and a second click stands it open
+  again. In the edit mode, press it and walk with
   the button held to park it wherever the release lands (a press
   that never leaves a few pixels is a click, not a drag); the place
   persists as `console_x` / `console_y` under `[global]`.
 
-  **The window.** One click on the console opens the oQs-ZADC
-  (Zenlysium Adaptive Dynamic Curiosity) window: ONE floating panel, 554
+  **The window.** The oQs-ZADC (Zenlysium Adaptive Dynamic Curiosity)
+  window STANDS OPEN from the boot itself (night-cybermaster-5, the
+  owner's ask: `zenictra on` starts with the controls already
+  there): ONE floating panel, 554
   wide — the width is fixed — and 530 tall by default, a phone
   screen's frame in three pinned-free parts:
 

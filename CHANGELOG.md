@@ -6875,7 +6875,22 @@ anything moved.
   as notes; `list-bubble-keys`, `rounded-square`, the theme row's
   lineage order and the keys grid's domain symbols against the
   sketch's spellings.
+- **The window stands open from the boot itself** - the owner's
+  small ask after the big ones: `zenictra on` used to start with
+  the oQs-control folded away, one console click away from view.
+  The boot state is a named law (`MenuState::BOOT`), the world's
+  first frame after the opening cinematic carries the panel, and
+  the console's click folds it (the door toggles). The standing
+  window's living backdrop repaints at the rim's 32 ms pace by
+  design - a full-canvas frame measured at ~1.7 ms in release,
+  ~5.4% of one core while it stands - so the measurement lanes
+  (the idle contract, the render metrics, the idle witness) fold
+  it on the console's own click before their windows and say so in
+  their ledgers; the Proof lane pins the law on the seat instead:
+  pr_window and pr_edit each read the panel's paint before any
+  click, then fold it and read the ink leave.
 - The unit suite 536 passed, 10 ignored; `check-all -q` green in
   17 s; `gate-keepers.sh` green through all sixteen sections.
-- The night's record: audit-night-cybermaster-5.md, sections 6 and
-  7 (the question answered, the two chords read separately).
+- The night's record: audit-night-cybermaster-5.md, sections 6-8
+  (the question answered, the two chords read separately, the
+  boot-open window).

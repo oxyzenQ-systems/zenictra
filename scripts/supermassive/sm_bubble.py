@@ -42,6 +42,7 @@ if _PROOF_DIR not in sys.path:
 
 from pr_inject import UinputKeyboard, _letter_codes  # noqa: E402
 from pr_png import read_png  # noqa: E402
+from pr_pointer import fold_boot_window  # noqa: E402
 from pr_window import _PlayerReader  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 
@@ -125,6 +126,19 @@ def battery(led: Ledger, binary: str, user: str, runtime_dir: str,
                 )
                 return
             time.sleep(1.0)  # the first paint settle
+
+            # night-cybermaster-5: the window stands open from the
+            # boot, and the sample region's right side (x 363..400)
+            # crosses the standing panel's left border — a border
+            # that repaints at the rim's own pace BY DESIGN. The
+            # metrics' bands were calibrated on the folded desktop:
+            # fold it on the console's own click before the
+            # baseline, so the anchored region reads the BUBBLES
+            # alone, never the window's living edge.
+            led.info(
+                "the standing window folds for the metrics",
+                fold_boot_window(runtime_dir, display, 1280, 720),
+            )
 
             base = os.path.join(shots, "mass-base.png")
             if not _shot(user, runtime_dir, display, base):

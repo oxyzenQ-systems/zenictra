@@ -607,6 +607,82 @@ def _scene_rows(
         shot_released = os.path.join(shots, "released.png")
         shot_edit = os.path.join(shots, "edit.png")
         shot_play2 = os.path.join(shots, "play2.png")
+        # The boot-open rows' own slice (night-cybermaster-5): the
+        # panel's interior clear of every bubble — the header's
+        # chrome and the first rows' ink live here and nothing else
+        # does, so the slice reads the WINDOW alone, never a bubble
+        # that happens to sit under the panel's edge.
+        boot_slice = (400, 120, 880, 240)
+
+        # Row: the window stands open at boot (night-cybermaster-5,
+        # the owner's ask: `zenictra on` starts with the oQs-control
+        # already standing — no console click needed). The opening
+        # cinematic owns the canvas until it lands; the world's
+        # first frame after the landing carries the panel, read
+        # here against the sway-empty warm frame BEFORE any click.
+        if not reader.landed_seen.wait(12.0):
+            ledger.fail_row(
+                "the window stands open at boot",
+                f"the opening never landed within 12 s — the player's own output: "
+                f"{reader.snapshot()}",
+            )
+            return
+        time.sleep(SETTLE_S)
+        shot_open_boot = os.path.join(shots, "open_boot.png")
+        if not _grim(handover_user, runtime_dir, display, shot_open_boot):
+            ledger.fail_row(
+                "the window stands open at boot", "grim never answered on the boot shot"
+            )
+            return
+        _, _, _, warm_rows = read_png(os.path.join(shots, "warm.png"))
+        _, _, _, boot_rows = read_png(shot_open_boot)
+        painted_boot = diff_region(warm_rows, boot_rows, boot_slice)
+        if painted_boot > REGION_CHANGED_MIN:
+            ledger.pass_row(
+                "the window stands open at boot",
+                f"{painted_boot} px of the panel's interior painted before any click — "
+                "the world's first frame carries the window",
+            )
+        else:
+            ledger.fail_row(
+                "the window stands open at boot",
+                f"only {painted_boot} px painted in the panel's slice — the window "
+                "did not stand open at the boot",
+            )
+            return
+
+        # Row: the console click folds the standing window — the
+        # door toggles (the click that OPENED it before
+        # night-cybermaster-5 now FOLDS it). The fold's fade is
+        # 180 ms; the settle carries it. The evidence is twofold:
+        # the panel's ink LEFT (a big diff against the open frame)
+        # and the slice reads the bare desktop again (quiet against
+        # the warm frame).
+        pointer.click(1244, 36)
+        time.sleep(SETTLE_S)
+        shot_fold_boot = os.path.join(shots, "fold_boot.png")
+        if not _grim(handover_user, runtime_dir, display, shot_fold_boot):
+            ledger.fail_row(
+                "the console click folds the standing window",
+                "grim never answered on the fold shot",
+            )
+            return
+        _, _, _, fold_rows = read_png(shot_fold_boot)
+        left_boot = diff_region(boot_rows, fold_rows, boot_slice)
+        residue_boot = diff_region(warm_rows, fold_rows, boot_slice)
+        if left_boot > REGION_CHANGED_MIN and 0 <= residue_boot <= REGION_QUIET_MAX:
+            ledger.pass_row(
+                "the console click folds the standing window",
+                f"{left_boot} px left the panel's slice on the console's click, "
+                f"{residue_boot} px of residue — the door toggles",
+            )
+        else:
+            ledger.fail_row(
+                "the console click folds the standing window",
+                f"{left_boot} px left (want > {REGION_CHANGED_MIN}), "
+                f"{residue_boot} px of residue (want <= {REGION_QUIET_MAX})",
+            )
+            return
 
         # Baseline: the player is live in play mode — the configured
         # bubbles sit at their proof coordinates, no key has arrived.

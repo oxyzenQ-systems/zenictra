@@ -437,3 +437,70 @@ beside it, and the owner's two chords read separately:
   game stays silent have reached the wire (`sudo evtest` on
   `zenictra-virtual-touchscreen` shows every frame), and the drop
   is downstream of zenictra.
+
+## 8. The small ask, third of the night: the window stands open from the boot
+
+The owner's word, small and exact: when `zenictra on` runs, the
+oQs-control window is already standing, open at once - until now
+it always started folded away, one console click from view.
+
+**The law.** One named const carries it: `MenuState::BOOT` (the
+Window state), read by the scene's constructor in place of the
+old Closed literal, so the unit pin and the constructor read one
+law. The world's first frame after the opening cinematic carries
+the panel at its parked-or-centered place; the console's single
+click now FOLDS it (the door toggles - the click that opened it
+before this night), a second click stands it open again, and a
+mode flip's settle folds it as it always did. The unit pin
+`the_window_stands_open_at_boot` holds the const's value, so the
+constructor's word cannot drift back to Closed without a named row
+reading red.
+
+**The honest cost, measured before the fleet ran.** A standing
+window is a LIVING window by design (night-cybermaster-4's
+see-saw, the rim's walking crest, night-cafe-1's 32 ms tick): every
+tick is a full-canvas clear, render and commit. Benched in RELEASE
+on this sandbox at the proof seat's 1280x720: an open-window frame
+costs ~1737 us against a closed frame's ~171 us - the window's own
+paint is the whole cost - so a standing window spends ~5.4% of one
+core while it lives, against ~0.1% folded. The owner already pays
+this whenever the window is open today; the change makes it the
+DEFAULT state, and the record states the number rather than hiding
+it.
+
+**What that means for the instruments.** Three measurement lanes
+measure the quiet player their rows pin, and a standing window is
+not quiet:
+- The idle contract (resource-contract.yml): "the landed player is
+  the quiet player by construction" was the row's own premise -
+  5.4% against its 1.0% ceiling is a deterministic red. The window
+  now folds on the console's own click before the sampler opens,
+  the fold named in the ledger: the contract keeps its ceiling's
+  meaning, the ENGINE alone, idle.
+- The render metrics (sm_bubble): the sample region's right side
+  crosses the standing panel's left border, a border that repaints
+  at the rim's pace - the window folds before the baseline, the
+  region reading the bubbles alone as its bands were calibrated.
+- The idle witness (supermassive-test): the zero-timer law's
+  parked player folds the same way before its 10 s window.
+The seat-load witness (steal, runqueue wait) measures host
+contention, never the guest's own CPU - a standing window does not
+elevate it; the latency slices are key-anchored and the frame-write
+row samples the uinput write lane - none of them reads the
+ambient.
+
+**What proves it on the seats.** The Proof lane's own batteries
+gained two rows each, before any of their old flows: "the window
+stands open at boot" (the panel's own slice - its interior, clear
+of every bubble - read against the sway-empty warm frame, painted)
+and "the console click folds the standing window" (the ink left
+the slice, the residue quiet against the warm frame). After the
+fold each battery's whole existing flow runs on the folded desktop
+its pixels were calibrated against, byte for byte the rows that
+already passed. The measurement folds are named in their own
+ledgers, never silent.
+
+The wording follows: the source's own doc, the README's console
+and window paragraphs and its `on` paragraph, the glossary's
+console entry, the FAQ's window passage, RULES' new law row, the
+credibility ledger's row 74, the changelog and this record.

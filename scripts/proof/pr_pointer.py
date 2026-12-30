@@ -546,3 +546,37 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def fold_boot_window(
+    runtime_dir: str,
+    display: str,
+    width: int,
+    height: int,
+    settle_s: float = 0.5,
+) -> str:
+    """Fold the boot-open oQs-control window on a seat
+    (night-cybermaster-5, the owner's ask: `zenictra on` starts with
+    the window already standing). One console click folds it through
+    its own fade — the measurement batteries (the idle contract, the
+    render metrics) fold it to keep measuring the QUIET player their
+    rows pin: a standing window repaints its living backdrop at the
+    rim's own pace by design, and that liveliness is UI, never the
+    engine's idle floor. Returns the note for the caller's ledger;
+    raises SeatPointerError when the pointer cannot open. The console
+    parks in the reserved top-right corner until it is dragged (the
+    config's own law), so its center is (width - 36, 36) — the corner
+    at (width - 60, 12) plus half the 48 px bubble.
+    """
+    pointer = SeatPointer(runtime_dir, display, width, height)
+    pointer.open()
+    try:
+        time.sleep(settle_s)  # the player's wl_pointer bind settle
+        pointer.click(width - 36, 36)
+        time.sleep(settle_s)  # the fold's fade (180 ms) and repaint
+    finally:
+        pointer.close()
+    return (
+        f"the standing window folded on one console click at "
+        f"({width - 36}, 36) — the idle floor is the engine's alone"
+    )

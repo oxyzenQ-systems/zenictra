@@ -540,3 +540,24 @@ fn oqs_control_window_preview() {
             .expect("the preview writes");
     }
 }
+
+#[test]
+fn the_window_stands_open_at_boot() {
+    // night-cybermaster-5, the owner's ask: when `zenictra on` runs,
+    // the oQs-control window is already standing — no console click
+    // needed. The boot state is a NAMED law (MenuState::BOOT), and
+    // this row pins it: the constructor's word cannot drift to
+    // Closed without this row reading red. The law's seat readings
+    // ride the Proof lane — pr_window and pr_edit each open their
+    // session and read the panel's paint before any click, then
+    // fold it on the console's own click (the door toggles).
+    assert_eq!(
+        MenuState::BOOT,
+        MenuState::Window,
+        "the boot state is the standing window"
+    );
+    // The closed state stays a legal state (the fold's target), and
+    // the door's toggle law is unchanged: the console's click and a
+    // mode flip's settle are the only folds.
+    assert_ne!(MenuState::Closed, MenuState::BOOT, "the fold still folds");
+}

@@ -214,9 +214,12 @@ drifts between docs is a bug.
   night-cybermaster-2, 2026-12-30 — the owner's rename of the
   whole surface, window, console, cells and passage alike): reserved
   chrome, never a config bubble — no key, no binding, never
-  colliding with the bubble list. Its single click opens the
+  colliding with the bubble list. Its single click TOGGLES the
   oQs-ZADC settings window (the retired double-click's and
-  two-pill menu's replacement). In the edit mode it is
+  two-pill menu's replacement; since night-cybermaster-5 the
+  window STANDS OPEN from `on` itself, so the click's usual work
+  is the fold — a second click stands it open again). In the edit
+  mode it is
   DRAGGABLE under the bubble grab law (press, walk, release parks
   it; a click that never leaves the floor opens the window
   instead), and its place persists as `console_x`/`console_y`.

@@ -173,7 +173,11 @@ impl SceneState {
             farewell: None,
             farewell_frame: 0,
             window_hover: None,
-            menu: MenuState::Closed,
+            // The window stands open from the boot itself
+            // (night-cybermaster-5, [`MenuState::BOOT`]): `on`
+            // means the controls are THERE, no console click
+            // needed.
+            menu: MenuState::BOOT,
             settings: settings.clone(),
             adc_dirty: false,
             kbd_form: None,

@@ -20,7 +20,9 @@ pub const CONSOLE_MARGIN_PX: i32 = 12;
 /// night-cybergym-5): a stray click is swallowed, never a close.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum MenuState {
-    /// Closed — the console paints alone.
+    /// Closed — the console paints alone. Never the boot's own
+    /// state (see [`Self::BOOT`]); the fold's two doors live here:
+    /// the console's own click and a mode flip's settle.
     #[default]
     Closed,
     /// The oQs-ZADC window (night-masterzen-3, the owner's engrave):
@@ -31,13 +33,29 @@ pub enum MenuState {
     /// the sessions), the advanced rows (colors, the seven shapes,
     /// size, fade, the engine, the themes), and the program rows
     /// (the canvas presets, the bubble animation, the opening,
-    /// close, turn-off). A single click on the oQs console opens it;
-    /// a row's click applies realtime, the window stays open across
-    /// its own rows (the tuning law the sheet already carried).
+    /// close, turn-off). The window STANDS OPEN from the boot
+    /// itself (night-cybermaster-5, the owner's ask: `on` means
+    /// the controls are there, no console click needed — see
+    /// [`Self::BOOT`]); a single click on the oQs console then
+    /// FOLDS it (the door toggles — a second click reopens it),
+    /// and a row's click applies realtime, the window staying open
+    /// across its own rows (the tuning law the sheet already
+    /// carried).
     Window,
 }
 
 impl MenuState {
+    /// The BOOT state (night-cybermaster-5, the owner's ask: when
+    /// `zenictra on` runs, the oQs-control window is already
+    /// standing — open at once, no console click needed). The
+    /// world's first frame after the opening cinematic carries the
+    /// window at its parked-or-centered place; the console's own
+    /// click then FOLDS it (the door toggles), a second click
+    /// reopens it, and a mode flip's settle folds it as it always
+    /// did. A named const, not a literal, so the unit pin and the
+    /// state's constructor read one law.
+    pub const BOOT: Self = Self::Window;
+
     /// The static pill words this state paints, top to bottom —
     /// always none today: the window is its own surface
     /// (window_surface). The method stays for the tests that pin

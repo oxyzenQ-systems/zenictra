@@ -105,6 +105,11 @@ _PROOF_DIR = os.path.join(
 if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
+# The pointer lane's fold helper (night-cybermaster-5): the
+# oQs-control window stands open from the boot, and the idle
+# contract folds it on the console's own click before its window.
+from pr_pointer import fold_boot_window  # noqa: E402
+
 from pr_inject import UinputKeyboard, _letter_codes  # noqa: E402
 from pr_tap import safe_workdir  # noqa: E402
 
@@ -695,6 +700,21 @@ words: {tail!r}",
             # quiet player by construction.
             if _landing_reader is not None:
                 _landing_reader.landed_seen.wait(12)
+            # night-cybermaster-5: the oQs-control window stands
+            # open from the boot, and the idle contract measures the
+            # ENGINE's floor (the landed player, zero keystrokes —
+            # the design premise "the landed player is the quiet
+            # player" is the engine's, not the window's UI). The
+            # standing window's living backdrop repaints at the
+            # rim's own pace BY DESIGN (~a full-canvas frame every
+            # 32 ms while it stands) — that liveliness is the
+            # owner's UI choice, never the idle floor, so the
+            # window folds on the console's own click before the
+            # sampler opens and the contract keeps its ceiling's
+            # meaning: the engine alone, idle.
+            led.info(
+                fold_boot_window(runtime_dir, display, 1280, 720)
+            )
             sampler = Sampler(pid)
             sampler.start()
             time.sleep(2)  # the sampler's first window settle

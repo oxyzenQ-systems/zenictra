@@ -279,6 +279,8 @@ ROWS = (
     "`on` starts the player for the edit battery",
     "the bubble renders at its proof home",
     "the battery's seat pointer binds",
+    "the window stands open at boot",
+    "the console click folds the standing window",
     "the ring gesture enters the edit mode",
     "a press selects the bubble",
     "the attach never moves the bubble",
@@ -552,6 +554,78 @@ def _edit_rows(
         # gesture needs it landed (the CI round-2 catch: a click
         # fired at the open raced the bind and lost).
         time.sleep(POINTER_BIND_S)
+
+        # Row: the window stands open at boot (night-cybermaster-5,
+        # the owner's ask: `zenictra on` starts with the oQs-control
+        # already standing). The boot rows' own slice is the panel's
+        # interior clear of every bubble — the header's chrome and
+        # the first rows' ink live here, nothing else does, so the
+        # slice reads the WINDOW alone (the 'b' proof bubble's corner
+        # sits under the panel's right edge and must not answer for
+        # it). Read against the sway-empty warm frame BEFORE any
+        # click — the world's first frame after the opening lands.
+        boot_slice = (400, 120, 880, 240)
+        if not reader.landed_seen.wait(12.0):
+            ledger.fail_row(
+                "the window stands open at boot",
+                f"the opening never landed within 12 s — the player's own output: "
+                f"{reader.snapshot()}",
+            )
+            return
+        time.sleep(SETTLE_S)
+        open_boot_rows = _shot(handover_user, runtime_dir, display,
+                               os.path.join(shots, "open_boot.png"))
+        if open_boot_rows is None:
+            ledger.fail_row(
+                "the window stands open at boot", "grim never answered on the boot shot"
+            )
+            return
+        painted_boot = diff_region(warm_rows, open_boot_rows, boot_slice)
+        if painted_boot > REGION_CHANGED_MIN:
+            ledger.pass_row(
+                "the window stands open at boot",
+                f"{painted_boot} px of the panel's interior painted before any click — "
+                "the world's first frame carries the window",
+            )
+        else:
+            ledger.fail_row(
+                "the window stands open at boot",
+                f"only {painted_boot} px painted in the panel's slice — the window "
+                "did not stand open at the boot",
+            )
+            return
+
+        # Row: the console click folds the standing window — the door
+        # toggles. The fold frees this battery's whole flow below:
+        # the ring rows and the window rows run on the folded
+        # desktop their pixels were calibrated against, and the
+        # standing window (whose living backdrop repaints at the
+        # rim's own pace) can never bleed into a compared frame.
+        pointer.click(*CONSOLE_CENTER)
+        time.sleep(SETTLE_S)
+        fold_boot_rows = _shot(handover_user, runtime_dir, display,
+                               os.path.join(shots, "fold_boot.png"))
+        if fold_boot_rows is None:
+            ledger.fail_row(
+                "the console click folds the standing window",
+                "grim never answered on the fold shot",
+            )
+            return
+        left_boot = diff_region(open_boot_rows, fold_boot_rows, boot_slice)
+        residue_boot = diff_region(warm_rows, fold_boot_rows, boot_slice)
+        if left_boot > REGION_CHANGED_MIN and 0 <= residue_boot <= REGION_QUIET_MAX:
+            ledger.pass_row(
+                "the console click folds the standing window",
+                f"{left_boot} px left the panel's slice on the console's click, "
+                f"{residue_boot} px of residue — the door toggles",
+            )
+        else:
+            ledger.fail_row(
+                "the console click folds the standing window",
+                f"{left_boot} px left (want > {REGION_CHANGED_MIN}), "
+                f"{residue_boot} px of residue (want <= {REGION_QUIET_MAX})",
+            )
+            return
 
         # The ring gesture enters the edit mode — the ring repaints
         # (the 'q' bubble is still at its proof home here).
