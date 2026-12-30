@@ -244,6 +244,19 @@ working tree stashed to that commit, and `cargo check
 read green on the committed bytes alone before the push. History was
 not rewritten - the red window stands as recorded.
 
-The fix's window (`a1ddb0f`) and this record's own window are
-watched to every seat's last annotation row; their readings are
-recorded by the follow-up that closes the night.
+The fix's own window (`a1ddb0f`) was superseded in flight by this
+record's push and is never called green.
+
+This record's first window (`e946495`, read to every lane's last
+row) answered WHOLE: ALL THIRTEEN LANES GREEN - zero failures, zero
+cancellations, the bytes carrying the see-saw and its declaration.
+The write row read green on all five battery seats (LTS_span 32 us,
+the archive's head 23, the PREEMPT_RT witness 27, the floor's own
+seat 29, the current mainline witness 24 - each against the pin 44
+and the band 9..79) and the witness tax read 0, 2, 3, 3 and 2 us
+against its pins (4, 0, 1, 2, 0), every seat PASS. The Proof lane
+read the window row PASS on the final bytes (250,986 px moved on the
+grip-row drag, parked at (174, 95); 164,550 px on the title drag,
+parked at (284, 95)) with zero FAIL rows in the battery. The CI watch
+is closed: all passed, all green, on the bytes that carry every one
+of the night's commits.
