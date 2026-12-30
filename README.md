@@ -38,6 +38,20 @@
 
 ## Demo
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zenictra/main/assets/zenictra-theme-codename-storm.png"
+       alt="zyntralium eagle-eyes"
+       width="800"
+       style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zenictra/main/assets/zenictra-theme-aurora-borealis.png"
+       alt="zyntralium eagle-eyes depth"
+       width="800"
+       style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
+</p>
+
 No screenshot yet - the overlay is a live Wayland layer-shell field,
 and a static capture flattens what matters (the press, the drag, the
 rebind, the touch landing where the bubble sits). The text contract:
