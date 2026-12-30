@@ -9,9 +9,11 @@ about O_EXCL + write + fsync + rename that no battery has ever
 made fail. This battery is the physics proof, and every write it
 storms rides the PRODUCT's own save lane:
 
-  - A valid OLD config is planted (four hold bubbles at known
+  - A valid OLD row is planted SEALED (four bubbles at known
     homes — the layout the player LOADS at spawn, through its own
-    parser).
+    parser; night-cybermaster-6, the LTS close: a seal-less file
+    refuses at spawn now, so the plant rides the same sealed lane
+    the product's own writer leaves).
   - The player enters the edit mode through the ring gesture (the
     terminal verb retired with its bell, night-masterzen-1 — the
     overlay's own lanes are the mode's only entries), and the battery
@@ -24,11 +26,15 @@ storms rides the PRODUCT's own save lane:
     drag-and-save window, and the cycle repeats: plant, spawn,
     edit, drag, kill, judge. Dozens of rounds, every offset the
     OS RNG throws — the crash window is hit from every side.
+  - The boot law is proven first, as bytes: a healthy sealed file
+    boots UNTOUCHED — the boot-side write died with the migration
+    lane (night-cybermaster-6), so the planted row survives a
+    whole boot byte-for-byte, and the battery reads it back
+    before any storm runs.
   - The judge is the law itself, per cycle: the config on disk
-    must equal one of the cycle's OWN three real byte streams —
-    the planted legacy bytes, the boot migration's unified write,
-    or the drag-save's unified write. The three streams are
-    captured LIVE from un-killed reference cycles this very run
+    must equal one of the cycle's OWN two real byte streams —
+    the planted bytes or the drag-save's write. The two streams
+    are captured LIVE from un-killed reference cycles this very run
     (the 2026-12-23 lesson, named: the judge once hardcoded the
     new stream as a naive text replace of the old one, the
     ONE-file unification changed the save lane's whole shape,
@@ -36,7 +42,7 @@ storms rides the PRODUCT's own save lane:
     template lying about the product's atomicity; the bytes the
     reference cycles capture cannot go stale because they ARE
     the product's own output, this run, this binary). A file
-    that matches none of the three is a torn save (the new
+    that matches neither is a torn save (the new
     prefix over the old tail, a truncated write); a MISSING
     file fails harder (the save never deletes what it did not
     write). The strongest possible equality, no parser
@@ -84,6 +90,7 @@ if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
 from pr_pointer import SeatPointer, SeatPointerError  # noqa: E402
+from pr_tap import plant_settings  # noqa: E402
 from pr_window import _PlayerReader  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 
@@ -198,8 +205,8 @@ def _clean_temps(prefix: str) -> None:
 def _judge_cycle(cycle: int, config_path: str,
                   lanes: list[tuple[str, bytes]]) -> tuple[str, str]:
     """The law itself, one cycle: the config on disk is one of the
-    run's own real byte streams (the planted legacy, the boot
-    migration's write, the drag-save's write — all captured live),
+    run's own real byte streams (the planted bytes, the
+    drag-save's write — all captured live),
     or the row is red with the evidence.
 
     Returns (verdict, detail): a file whose bytes equal none of the
@@ -322,11 +329,12 @@ def _reference_cycle(led: Ledger, binary: str, user: str,
                      cycle: int, drag: bool) -> bytes | None:
     """One UN-KILLED cycle that captures a real byte stream the
     storm's judge compares against (the 2026-12-23 stale-template
-    fix): `drag=False` captures the
-    BOOT MIGRATION's unified write (the legacy plant rewritten
-    sealed at spawn), `drag=True` captures the DRAG-SAVE's write
-    (the same cycle shape the kill cycles run, minus the kill,
-    awaited to its own save banner).
+    fix): `drag=False` boots against the planted row and captures
+    the LTS world's own boot law — the healthy sealed file comes
+    back UNTOUCHED (the boot-side write died with the migration
+    lane, night-cybermaster-6); `drag=True` captures the
+    DRAG-SAVE's write (the same cycle shape the kill cycles run,
+    minus the kill, awaited to its own save banner).
 
     Returns the bytes, or None with the row already red (an
     assembly failure — the yardstick the judge needs never
@@ -377,9 +385,10 @@ def _reference_cycle(led: Ledger, binary: str, user: str,
                 )
                 return None
         else:
-            # The boot migration writes at Settings::load — before
-            # the gate flips; a short settle covers the seal's
-            # read-back verify.
+            # The LTS world: the boot writes NOTHING on a healthy
+            # sealed file (the migration lane is gone —
+            # night-cybermaster-6); the settle covers the spawn's
+            # own settling.
             time.sleep(0.5)
         # The reference stream (read BEFORE the kill: the settled
         # state is the yardstick, the corpse merely keeps it).
@@ -495,18 +504,20 @@ def battery(led: Ledger, binary: str, user: str,
             seat_env: list[str]) -> None:
     """The torn-save impossibility, storm-proven.
 
-    Row 0 (the yardsticks): two un-killed reference cycles
-    capture the real byte streams the judge compares against —
-    the boot migration's unified write and the drag-save's write,
-    both the product's own output THIS RUN (never a hardcoded
-    template; the 2026-12-23 stale-template lesson). Row 1: the
-    law holds through every kill cycle — the config is always
-    one of the run's own three streams (planted legacy, boot
-    migration, drag-save), never torn, never missing. Row 2:
-    the stranded-temp census, honestly counted (a crashed save
-    MAY strand its own temp — the law promises the config, not
-    the temp's corpse — but the census is the number the next
-    leak hunt reads).
+    Row 0 (the LTS close's own boot law): a healthy sealed file
+    boots UNTOUCHED — the boot-side write died with the migration
+    lane (night-cybermaster-6), so the planted bytes survive a
+    whole boot byte-for-byte, read back before any storm runs.
+    Row 1 (the yardstick): an un-killed drag cycle captures the
+    drag-save's write, the product's own output THIS RUN (never a
+    hardcoded template; the 2026-12-23 stale-template lesson).
+    Row 2: the law holds through every kill cycle — the config is
+    always one of the run's own two streams (the planted file or
+    the saved one), never torn, never missing. Row 3: the
+    stranded-temp census, honestly counted (a crashed save MAY
+    strand its own temp — the law promises the config, not the
+    temp's corpse — but the census is the number the next leak
+    hunt reads).
     """
     rng = random.SystemRandom()
 
@@ -528,31 +539,56 @@ def battery(led: Ledger, binary: str, user: str,
         config_path, temp_prefix = _config_paths(config_home)
         os.makedirs(os.path.dirname(config_path), exist_ok=True)
 
-        def _plant_old() -> None:
-            with open(config_path, "w", encoding="utf-8") as fh:
-                fh.write(_OLD_CONFIG)
-            os.chmod(config_path, 0o600)
+        def _plant_old() -> bytes:
+            # night-cybermaster-6, the LTS close: the product
+            # refuses a seal-less file at spawn, so the planted row
+            # rides the sealed lane — the same shape the product's
+            # own writer leaves, mode 0600 — and the planted BYTES
+            # return as the judge's own yardstick, read from the
+            # disk, never reconstructed.
+            plant_settings(config_home, _OLD_CONFIG,
+                           style="oQs", opacity="1.0")
             _clean_temps(temp_prefix)
+            with open(config_path, "rb") as fh:
+                return fh.read()
 
-        verdicts = {"legacy": 0, "migrated": 0, "saved": 0, "torn": 0}
+        verdicts = {"planted": 0, "saved": 0, "torn": 0}
         torn_detail = ""
         temps_total = 0
         try:
-            # The yardsticks first (the 2026-12-23 reference-capture
-            # law): two un-killed cycles, one per real transition
-            # the crash window can leave behind — the boot
-            # migration's write and the drag-save's write. The bytes
+            # The LTS close's boot law first, then the yardstick
+            # (the 2026-12-23 reference-capture law): the boot
+            # cycle proves the no-write law, the un-killed drag
+            # cycle captures the one real write left — the
+            # drag-save's. The bytes
             # are the product's own output this run, so the judge
             # can never drift from the save lane's shape again (the
             # hardcoded NEW template went stale the day the
             # ONE-file unification landed and twenty-five honest
             # saves read as 'torn').
-            _plant_old()
-            migrated = _reference_cycle(
+            planted = _plant_old()
+            booted = _reference_cycle(
                 led, binary, user, seat_env, config_path, 0, drag=False,
             )
-            if migrated is None:
+            if booted is None:
                 return
+            if booted != planted:
+                led.fail_row(
+                    "the boot writes nothing on a healthy sealed file",
+                    "the LTS close removed the boot-side write (the "
+                    "migration lane is gone), so a boot against the "
+                    "planted row must leave the bytes untouched — the "
+                    "file changed across a whole boot with no save "
+                    "gesture",
+                )
+                return
+            led.pass_row(
+                "the boot writes nothing on a healthy sealed file",
+                "the LTS close's own law, read as bytes: the planted "
+                "row survived a whole boot untouched (the boot-side "
+                "write died with the migration lane — "
+                "night-cybermaster-6)",
+            )
             _plant_old()
             saved = _reference_cycle(
                 led, binary, user, seat_env, config_path, 0, drag=True,
@@ -560,19 +596,16 @@ def battery(led: Ledger, binary: str, user: str,
             if saved is None:
                 return
             lanes: list[tuple[str, bytes]] = [
-                ("legacy", _OLD_CONFIG.encode()),
-                ("migrated", migrated),
+                ("planted", planted),
                 ("saved", saved),
             ]
-            if migrated == saved or migrated == _OLD_CONFIG.encode() \
-                    or saved == _OLD_CONFIG.encode():
+            if saved == planted:
                 led.fail_row(
                     "the reference streams tell the transitions apart",
-                    "the boot-migration and drag-save reference bytes "
-                    "collapsed into one stream (or into the planted "
-                    "legacy) — the judge cannot tell the crash window's "
-                    "real states apart, and the row refuses to run on a "
-                    "yardstick that proves nothing",
+                    "the drag-save's reference bytes collapsed into the "
+                    "planted stream — the judge cannot tell the crash "
+                    "window's real states apart, and the row refuses to "
+                    "run on a yardstick that proves nothing",
                 )
                 return
             for cycle in range(1, _CRASH_CYCLES + 1):
@@ -607,8 +640,7 @@ def battery(led: Ledger, binary: str, user: str,
                     f"{_CRASH_CYCLES} SIGKILL cycles at randomized "
                     f"offsets inside the drag-save window, every one "
                     f"landed on one of the run's own real byte "
-                    f"streams ({verdicts['legacy']} legacy, "
-                    f"{verdicts['migrated']} migrated, "
+                    f"streams ({verdicts['planted']} planted, "
                     f"{verdicts['saved']} saved — the streams "
                     f"captured live from un-killed reference cycles, "
                     f"never a hardcoded template) — the rename's "
@@ -650,9 +682,11 @@ def battery(led: Ledger, binary: str, user: str,
                 if spec is not None and spec.loader is not None:
                     engine = importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(engine)
-                    with open(config_path, "w", encoding="utf-8") as fh:
-                        fh.write(engine.MASS_CONFIG)
-                    os.chmod(config_path, 0o600)
+                    # night-cybermaster-6, the LTS close: the
+                    # contract row replants sealed — a seal-less
+                    # restore would refuse the next battery's `on`.
+                    plant_settings(config_home, engine.MASS_CONFIG,
+                                   style="oQs", opacity="1.0")
                     subprocess.run(["chown", "-R", user, config_home],
                                    check=True, timeout=15)
             except (OSError, ValueError) as exc:
