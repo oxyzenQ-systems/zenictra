@@ -527,6 +527,11 @@ impl Scene {
         // gone for the frozen window's whole life).
         let rim_painted = if self.state.menu == MenuState::Window && !self.state.window_frozen {
             self.state.rim_us = self.state.rim_us.saturating_add(dt_us);
+            // night-cybermaster-4: the blackhole's see-saw rides this
+            // same clock - the frozen drag stands it down with the
+            // rim (the lever holds mid-swing) and the drag's paced
+            // paints copy the frozen attitude's cached stage.
+            self.state.horizon.tick(dt_us as f64 / 1_000_000.0);
             // The tick gate: one repaint per RIM_TICK_MS of measured
             // time — the crests' own designed cadence, never the
             // loop's (a drag at 1000 Hz paid 1000 full frame builds

@@ -204,7 +204,17 @@ fn the_star_fields_render_on_a_black_stage_and_yield_to_the_cells() {
         // rect — the frame's own black-backed plate shows through).
         let sentinel = 0x5A_A5_12_34;
         let mut px = vec![sentinel; (w * h) as usize];
-        paint_window_backdrop(&mut px, w, h, STAGE, &[exclusion], variant, ink, 1.0);
+        paint_window_backdrop(
+            &mut px,
+            w,
+            h,
+            STAGE,
+            &[exclusion],
+            variant,
+            ink,
+            1.0,
+            HorizonRoll::FLAT,
+        );
         let mut lit = 0;
         for y in 0..h {
             for x in 0..w {
@@ -283,6 +293,7 @@ fn the_star_field_paints_the_viewports_stage_and_yields_to_the_cells() {
             pick,
             backdrop_ink(pick, s.gradient_start),
             1.0,
+            HorizonRoll::FLAT,
         );
         let sh = viewport_bottom - viewport_top;
         // A lit pixel reads by its OWN channels (the void is the painter's

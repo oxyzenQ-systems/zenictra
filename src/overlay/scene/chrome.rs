@@ -21,6 +21,12 @@ pub struct Chrome {
     /// drag-by-header law): the parked place, else the canvas's
     /// center — the grip row moves it, the release parks it.
     pub window_origin: (i32, i32),
+    /// The blackhole's attitude for this frame (night-cybermaster-4,
+    /// the see-saw): the event horizon's line's sine and cosine read
+    /// once per frame from the scene's scheduler - the backdrop's
+    /// paint and its stage cache read this pair, never the clock.
+    /// The rest line while the window stands closed.
+    pub horizon: HorizonRoll,
     /// The window's live scroll (night-cybergym-4, the frame law):
     /// the content's offset inside the viewport — the wheel and the
     /// panel-drag lane own it, the open resets it.

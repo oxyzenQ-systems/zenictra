@@ -71,6 +71,7 @@ pub(crate) fn chrome(console: (i32, i32)) -> Chrome {
         motion: crate::settings::AdcMotion::AuroraLift,
         motion_ms: 0,
         rim_ms: 0,
+        horizon: HorizonRoll::FLAT,
     }
 }
 
@@ -146,6 +147,7 @@ pub(crate) fn chrome_window(view: WindowView, console: (i32, i32)) -> Chrome {
         motion: crate::settings::AdcMotion::AuroraLift,
         motion_ms: 0,
         rim_ms: 0,
+        horizon: HorizonRoll::FLAT,
     }
 }
 

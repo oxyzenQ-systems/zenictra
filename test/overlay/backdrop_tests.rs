@@ -77,6 +77,7 @@ fn the_aurora_keeps_the_header_black_and_pools_the_base() {
         WindowBackdrop::AuroraVault,
         BACKDROP_INK,
         1.0,
+        HorizonRoll::FLAT,
     );
     let read = |x: i32, y: i32| px[(y * w + x) as usize];
     let header_y = panel.1 + 8;
@@ -118,6 +119,7 @@ fn the_nebula_renders_the_vault_and_the_breath() {
         WindowBackdrop::NebulaVignette,
         BACKDROP_INK,
         1.0,
+        HorizonRoll::FLAT,
     );
     let read = |x: i32, y: i32| px[(y * w + x) as usize];
     let mid_x = panel.0 + panel.2 / 2;
@@ -162,6 +164,7 @@ fn the_light_yields_to_the_machinerys_rects() {
         WindowBackdrop::AuroraVault,
         BACKDROP_INK,
         1.0,
+        HorizonRoll::FLAT,
     );
     let read = |x: i32, y: i32| px[(y * w + x) as usize];
     // Inside the rect: untouched (the ink's own black-backed stage).
@@ -392,6 +395,7 @@ fn the_backdrop_follows_the_ambient_ink_pixel_by_pixel() {
         WindowBackdrop::NebulaVignette,
         BACKDROP_INK,
         1.0,
+        HorizonRoll::FLAT,
     );
     paint_window_backdrop(
         &mut under_steel,
@@ -402,6 +406,7 @@ fn the_backdrop_follows_the_ambient_ink_pixel_by_pixel() {
         WindowBackdrop::NebulaVignette,
         steel,
         1.0,
+        HorizonRoll::FLAT,
     );
     let lit = |buf: &[u32]| buf.iter().filter(|&&p| p != 0).count();
     assert!(
@@ -466,6 +471,7 @@ fn the_staged_backdrop_copies_the_same_light_at_any_offset() {
             WindowBackdrop::NebulaVignette,
             BACKDROP_INK,
             1.0,
+            HorizonRoll::FLAT,
         );
         px
     };

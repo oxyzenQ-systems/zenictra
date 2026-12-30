@@ -8,6 +8,8 @@
 //! the owner's pick, the still sky and the settling dust. Pure; the
 //! painter's span walk and the stage cache read the names.
 
+use crate::overlay::scene::window_roll::HorizonRoll;
+
 // ── The long-horizon stars, ONE line (night-cafe-6, the owner's
 // review of the night-cafe-5 family) ──────────────────────────────
 //
@@ -230,8 +232,9 @@ pub(crate) fn dust_weight(x: i32, y: i32, sh: i32) -> f64 {
 // glow LEANS: the side of the horizon a disk's matter approaches
 // from glows brighter (the beaming the first M87 image made famous),
 // a share of the glow's own weight, never of the ring's. Still (a
-// pure function of the pixel's place in the stage), never a line,
-// never a wash under a cell (the cells' rects yield as every field's
+// pure function of the pixel's place in the stage and, since
+// night-cybermaster-4, of the frame's attitude - the see-saw), never
+// a wash under a cell (the cells' rects yield as every field's
 // do), and the hole is black on black - the shape reads by its ring,
 // the ring's own ink the live color at [`super::RING_LUMINANCE`] (the
 // blackhole is the one field that wears more than the mid twin: a
@@ -256,6 +259,27 @@ pub(crate) const HORIZON_PEAK: f64 = 0.35;
 pub(crate) const HORIZON_REACH: f64 = 30.0;
 pub(crate) const HORIZON_LEAN: f64 = 0.35;
 
+/// The event horizon's LINE (night-cybermaster-4, the see-saw): the
+/// glow's energy gathered onto one axis through the hole - the disk
+/// seen edge-on, two arms leaning out of the ring and hidden by the
+/// hole between them (the hole stays black; the ring's own radial
+/// profile is untouched). Its peak weight at the ring's edge - the
+/// core plus its halo may MEET the ring's light where an arm leaves
+/// the ring (the disk's inner edge is its brightest), never rise
+/// above it (the law clamps at 1) - its e-fold reach along the axis
+/// as a share of the hole's radius (the arms fade out before the
+/// frame), the core's half-width in px, the soft halo's half-width,
+/// and the halo's peak as a share of the core's. The approaching
+/// arm leans brighter by
+/// [`HORIZON_LEAN`], the glow's own share. At the rest line the arms
+/// are horizontal - the owner's "180 degrees" - and the whole line
+/// pivots around the hole with the frame's [`HorizonRoll`].
+pub(crate) const LINE_PEAK: f64 = 0.70;
+pub(crate) const LINE_REACH_SHARE: f64 = 0.36;
+pub(crate) const LINE_CORE_HALF: f64 = 1.8;
+pub(crate) const LINE_HALO_HALF: f64 = 12.0;
+pub(crate) const LINE_HALO_SHARE: f64 = 0.6;
+
 /// The hole's radius for a stage, px.
 #[must_use]
 pub(crate) fn hole_radius(sw: i32, sh: i32) -> f64 {
@@ -267,10 +291,14 @@ pub(crate) fn hole_radius(sw: i32, sh: i32) -> f64 {
 /// light at the hole's edge, the event horizon's glow outward - a
 /// raised cosine up over [`RING_INNER`] and down over
 /// [`RING_WIDTH`], the glow an exponential from the ring's outer
-/// edge leaning toward its approaching side (the stage's RIGHT, the
-/// disk's matter rising toward the viewer there). Never above 1.
+/// edge leaning toward its approaching side, and the event horizon's
+/// LINE (night-cybermaster-4) on the frame's attitude `roll`: at the
+/// rest line the glow leans toward the stage's RIGHT (the disk's
+/// matter rising toward the viewer there) and the line is
+/// horizontal; a tilted roll turns both with it, the ring never
+/// moving (a circle has no attitude). Never above 1.
 #[must_use]
-pub(crate) fn blackhole_weight(px: i32, py: i32, sw: i32, sh: i32) -> f64 {
+pub(crate) fn blackhole_weight(px: i32, py: i32, sw: i32, sh: i32, roll: HorizonRoll) -> f64 {
     let hole = hole_radius(sw, sh);
     if hole <= 0.0 {
         return 0.0;
@@ -293,11 +321,49 @@ pub(crate) fn blackhole_weight(px: i32, py: i32, sw: i32, sh: i32) -> f64 {
     // Five reaches out the glow lands on exactly nothing (the void
     // is black by law, as every field's is; the step is below the
     // byte's own resolution - the tail there reads 0.4% of the ink).
+    // The frame's attitude: the pixel's offset from the center read
+    // along the line's axis (u) and across it (v). At the rest line
+    // u is dx and v is dy - the glow's law reads exactly as it did
+    // before the see-saw.
+    let u = dx * roll.cos + dy * roll.sin;
+    let v = dy * roll.cos - dx * roll.sin;
     let reach = d - hole - RING_WIDTH;
     let glow = if d <= hole || reach > 5.0 * HORIZON_REACH {
         0.0
     } else {
-        HORIZON_PEAK * (-reach / HORIZON_REACH).exp() * (1.0 + HORIZON_LEAN * dx / d)
+        HORIZON_PEAK * (-reach / HORIZON_REACH).exp() * (1.0 + HORIZON_LEAN * u / d)
     };
-    ring.max(glow).clamp(0.0, 1.0)
+    ring.max(glow)
+        .max(horizon_line(d, u, v, hole))
+        .clamp(0.0, 1.0)
+}
+
+/// The event horizon's line at a pixel outside the hole: an
+/// exponential along the axis from the ring's edge (an arm fading as
+/// it leans out), a narrow Gaussian core across it with a soft halo
+/// behind it, the approaching arm the brighter. Past five e-folds the
+/// arm lands on exactly nothing - the void stays byte-black by law,
+/// the cut eased over the fifth fold so the line never ends on a
+/// step. Zero inside the hole, and zero far off the axis without an
+/// exponential paid (the halo there is below the byte's resolution).
+fn horizon_line(d: f64, u: f64, v: f64, hole: f64) -> f64 {
+    if d <= hole || v.abs() > 6.0 * LINE_HALO_HALF {
+        return 0.0;
+    }
+    let e_fold = LINE_REACH_SHARE * hole;
+    let reach = (u.abs() - hole).max(0.0);
+    let cut = if reach <= 4.0 * e_fold {
+        1.0
+    } else if reach < 5.0 * e_fold {
+        let t = reach / e_fold - 4.0;
+        1.0 - t * t * (3.0 - 2.0 * t)
+    } else {
+        return 0.0;
+    };
+    let across = {
+        let core = v / LINE_CORE_HALF;
+        let halo = v / LINE_HALO_HALF;
+        (-(core * core)).exp() + LINE_HALO_SHARE * (-(halo * halo)).exp()
+    };
+    LINE_PEAK * cut * (-reach / e_fold).exp() * across * (1.0 + HORIZON_LEAN * u / d)
 }

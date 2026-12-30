@@ -238,6 +238,12 @@ pub(super) struct SceneState {
     /// the repaint's own pace gate, so a fast loop never repaints
     /// the window faster than the crest's own tick.
     pub(super) rim_step: u64,
+    /// The blackhole's see-saw (night-cybermaster-4): the event
+    /// horizon's line's scheduler, advanced by the same measured
+    /// wall time as the rim's clock while the window stands open
+    /// and unfrozen — a frozen drag holds the lever mid-swing and
+    /// the schedule resumes where it stood.
+    pub(super) horizon: HorizonSeesaw,
     /// The accumulator clocks' wall anchor (night-cafe-4): the
     /// Instant the last tick measured from — the rim and the motion
     /// accumulate the REAL elapsed time between passes, in

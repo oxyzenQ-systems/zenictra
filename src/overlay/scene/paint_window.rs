@@ -159,6 +159,7 @@ pub(super) fn paint_window(
         // its mid twin, the candidates the 30% ambient one).
         backdrop_ink(WINDOW_BACKDROP, style.gradient_start),
         style.opacity,
+        chrome.horizon,
     );
     let pill_scale = ((SHEET_ROW_H - 8) / 7).max(1);
     // The grip (night-cybergym-3, the drag-by-header law): the

@@ -6,7 +6,12 @@
 //! ink and the alpha alone - never on the frame - so it
 //! is rendered ONCE per that key and every frame copies the lit spans
 //! out of the cache. A child of the painter: the cache and the copy
-//! read the painter's private weight laws.
+//! read the painter's private weight laws. night-cybermaster-4: the
+//! blackhole's stage depends on one more thing - the frame's
+//! attitude (the see-saw) - so the attitude joins the key: a hold
+//! reads the cached stage, a sweep rebuilds it per tick, and the
+//! other fields (rotation-free) key on the rest line and never
+//! rebuild for a sweep.
 
 use super::*;
 
@@ -40,7 +45,7 @@ pub(super) fn copy_lit_span(
 
 /// The staged light: the whole stage rendered once, stage-local.
 pub(super) struct StageCache {
-    key: (i32, i32, WindowBackdrop, Rgb, u64),
+    key: (i32, i32, WindowBackdrop, Rgb, u64, HorizonRoll),
     pub(super) cells: Vec<u32>,
 }
 
@@ -51,19 +56,29 @@ thread_local! {
 
 /// The stage cache for this key: the one staged light the thread
 /// holds (a window shows one stage at a time), rebuilt when the size,
-/// the variant, the ink or the alpha moves.
+/// the variant, the ink, the alpha or - for the blackhole alone - the
+/// frame's attitude moves.
 pub(super) fn backdrop_stage(
     sw: i32,
     sh: i32,
     variant: WindowBackdrop,
     ink: Rgb,
     alpha: f64,
+    roll: HorizonRoll,
     lut: &[Rgb; BACKDROP_LUT_LEN],
 ) -> std::rc::Rc<StageCache> {
     STAGED_BACKDROP.with(|slot| {
         let mut slot = slot.borrow_mut();
+        // The attitude is the blackhole's alone: every other field is
+        // rotation-free, so the key reads the rest line for them and a
+        // sweep never rebuilds their stage.
+        let roll = if variant == WindowBackdrop::BlackHole {
+            roll
+        } else {
+            HorizonRoll::FLAT
+        };
         if let Some(held) = slot.as_ref()
-            && held.key == (sw, sh, variant, ink, alpha.to_bits())
+            && held.key == (sw, sh, variant, ink, alpha.to_bits(), roll)
         {
             return std::rc::Rc::clone(held);
         }
@@ -96,13 +111,14 @@ pub(super) fn backdrop_stage(
                 ly,
                 sh,
                 variant,
+                roll,
                 glow_radius,
                 lut,
                 alpha,
             );
         }
         let built = std::rc::Rc::new(StageCache {
-            key: (sw, sh, variant, ink, alpha.to_bits()),
+            key: (sw, sh, variant, ink, alpha.to_bits(), roll),
             cells,
         });
         *slot = Some(std::rc::Rc::clone(&built));

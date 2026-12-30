@@ -723,8 +723,16 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   ring of the live color's RING twin (75% of the live color) at its
   edge, the event horizon's glow falling outward from the ring and
   leaning toward its approaching side (the beaming the first M87 image
-  made famous) — a pure function of each pixel's place, never a line,
-  never a wash, the cells' black-backed plates alone yielding to it;
+  made famous), and the event horizon's LINE — the glow's energy
+  gathered on one axis through the hole, two arms leaning out of the
+  ring — pivoting around the hole on a see-saw (night-cybermaster-4,
+  the choreography of the cosmostrix `sorgonemous_intrascals` scene):
+  the horizontal rest line holds the longest, then eased sweeps tilt
+  it left-end-up or right-end-up and hold there, the ring never
+  moving; a drag holds the lever mid-swing with the window's other
+  heavy effects (adaptive-oQs-v7). A pure function of each pixel's
+  place and the frame's attitude, never a wash, the cells'
+  black-backed plates alone yielding to it;
   the still sky and the settling dust (night-cafe-7) stay one word
   away, implemented and pinned. A click goes down
   in place, with no motion on the wire; only a drag, a touch-born

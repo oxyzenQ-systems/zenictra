@@ -66,6 +66,7 @@ fn the_light_flows_under_the_labels_and_yields_to_the_cells() {
             // render_scene paints the window at FULL opacity (the fade
             // row is a bubble property, never the window's).
             1.0,
+            HorizonRoll::FLAT,
         );
         solo
     };
@@ -283,6 +284,7 @@ fn the_frame_wears_the_active_backdrop_in_the_viewport_alone() {
         // render_scene paints the window at FULL opacity (the fade row
         // is a bubble property, never the window's).
         1.0,
+        HorizonRoll::FLAT,
     );
     // The left pad's inner column (x = panel.0 + 4): the content's
     // cells, labels and rule bars all start at the pad's own edge

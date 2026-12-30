@@ -167,6 +167,7 @@ impl SceneState {
             motion_step: 0,
             rim_us: 0,
             rim_step: 0,
+            horizon: HorizonSeesaw::new(),
             clock_mark: std::time::Instant::now(),
             window_closing: None,
             farewell: None,

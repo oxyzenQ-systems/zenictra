@@ -297,6 +297,7 @@ fn the_window_frame_cost_is_measured() {
             super::window_backdrop::WindowBackdrop::NebulaVignette,
             ink,
             1.0,
+            HorizonRoll::FLAT,
         );
     }
     let backdrop = t3.elapsed() / n;

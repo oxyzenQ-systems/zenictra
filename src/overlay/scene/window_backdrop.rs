@@ -395,6 +395,7 @@ pub(crate) fn paint_window_backdrop(
     variant: WindowBackdrop,
     ink: Rgb,
     alpha: f64,
+    roll: HorizonRoll,
 ) {
     // The ambient light's own ramp (night-cafe-1): resolved ONCE per
     // paint - the cached LUT for this ink - and the pixel lane reads it.
@@ -421,7 +422,7 @@ pub(crate) fn paint_window_backdrop(
     // the per-pixel weight walk was the frame. The walk now runs on a
     // resize, a color click or a variant flip - a handful of times a
     // session - and the drag's frame pays the copy alone.
-    let staged = backdrop_stage(sw, sh, variant, ink, alpha, lut);
+    let staged = backdrop_stage(sw, sh, variant, ink, alpha, roll, lut);
     let x_lo = sx.max(0);
     let x_hi = sx2.min(width);
     if x_hi <= x_lo {
@@ -495,8 +496,9 @@ mod fields;
 #[cfg(test)]
 use fields::{
     DUST_FLOOR, HOLE_SHARE, HORIZON_CORE_AA, HORIZON_CORE_HALF, HORIZON_GLOW_PEAK,
-    HORIZON_GLOW_SIGMA, HORIZON_LEAN, HORIZON_PEAK, HORIZON_REACH, HORIZON_SAG, RING_INNER,
-    RING_WIDTH, SKY_DEN, SKY_MAG_FLOOR, SKY_MAG_POWER, hole_radius, horizon_line_y,
+    HORIZON_GLOW_SIGMA, HORIZON_LEAN, HORIZON_PEAK, HORIZON_REACH, HORIZON_SAG, LINE_CORE_HALF,
+    LINE_HALO_HALF, LINE_HALO_SHARE, LINE_PEAK, LINE_REACH_SHARE, RING_INNER, RING_WIDTH, SKY_DEN,
+    SKY_MAG_FLOOR, SKY_MAG_POWER, hole_radius, horizon_line_y,
 };
 use fields::{blackhole_weight, dust_weight, horizon_weight, sky_weight};
 
@@ -518,6 +520,7 @@ fn paint_lit_span(
     py: i32,
     sh: i32,
     variant: WindowBackdrop,
+    roll: HorizonRoll,
     glow_radius: f64,
     lut: &[Rgb; BACKDROP_LUT_LEN],
     alpha: f64,
@@ -549,8 +552,9 @@ fn paint_lit_span(
             WindowBackdrop::StillSky => sky_weight(px, py),
             WindowBackdrop::SettlingDust => dust_weight(px, py, sh),
             // The blackhole is stage-local by the same construction:
-            // its center is the stage's.
-            WindowBackdrop::BlackHole => blackhole_weight(px, py, width, sh),
+            // its center is the stage's. night-cybermaster-4: its
+            // event horizon's line reads the frame's attitude.
+            WindowBackdrop::BlackHole => blackhole_weight(px, py, width, sh, roll),
         };
         let color = ink_at(weight, lut);
         let index = base + px as usize;

@@ -267,6 +267,7 @@ fn the_long_horizon_renders_one_glowing_line_at_the_center() {
         WindowBackdrop::LongHorizonStars,
         ink,
         1.0,
+        HorizonRoll::FLAT,
     );
     let sum = |p: u32| -> u32 { ((p >> 16) & 0xFF) + ((p >> 8) & 0xFF) + (p & 0xFF) };
     let at = |x: i32, y: i32| px[(y * w + x) as usize];
@@ -417,6 +418,7 @@ fn the_long_horizon_renders_one_glowing_line_at_the_center() {
         WindowBackdrop::LongHorizonStars,
         ink,
         1.0,
+        HorizonRoll::FLAT,
     );
     assert_eq!(
         canvas[0], 0xFF_12_34_56,
@@ -460,6 +462,7 @@ fn the_horizon_paints_its_ridge_on_the_viewports_stage() {
         // render_scene paints the window at FULL opacity (the fade
         // row is a bubble property, never the window's).
         1.0,
+        HorizonRoll::FLAT,
     );
     let brightness = |x: i32, y: i32| -> u32 {
         let v = stage[(y * w + x) as usize];
