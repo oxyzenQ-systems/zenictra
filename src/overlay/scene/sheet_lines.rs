@@ -324,6 +324,8 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     // singular since night-cybermaster-5 — add-color ARMS the
     // keyboard, del-color erases a wrong input (or, with nothing
     // typed, frees the active slot), save-color commits the hex.
+    // Three guides since the owner's sketch: the hex and its
+    // commit verb, the arm step, the unknown format's verdict.
     // The deprecated `type` button stays retired.
     kbd_block::kbd_block(
         &mut lines,
@@ -331,6 +333,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         KbdLane::Color,
         &[
             "// type a color e.g #a855f7, then save-color",
+            "// click add-color first to type",
             "// an unknown format is ignored (a warning)",
         ],
         &[
@@ -497,10 +500,13 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     })
     .collect();
     lines.push(Line::Row(engine_cells));
-    // The owner's parting guide (night-cybermaster-5): close rests
-    // the window — the player keeps running.
+    // The owner's parting guide (night-cybermaster-5, the owner's
+    // word kept): turn-off-zenictra is the rest — the goodbye plays
+    // and the overlay leaves the desktop. Worded to the body size
+    // tier (the sketch's "when you need a rest" ran three glyphs
+    // past the content width and would have stepped a tier down).
     lines.push(Line::Label(
-        "// click close when you need a rest".to_string(),
+        "// click turn-off-zenictra for a rest".to_string(),
     ));
     // The pinned footer (the frame's bottom bar): the two exit
     // verbs, the footer's own gap line, and the VERSION rows —

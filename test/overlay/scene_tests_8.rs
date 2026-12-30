@@ -351,7 +351,7 @@ fn the_windows_labels_follow_the_owners_sketch() {
             }
         })
         .collect();
-    let expected: [&str; 41] = [
+    let expected: [&str; 42] = [
         "zenictra oQs-control",
         "<ceiling>",
         "MAIN",
@@ -376,6 +376,7 @@ fn the_windows_labels_follow_the_owners_sketch() {
         "color: #a855f7",
         "// virtual keyboard",
         "// type a color e.g #a855f7, then save-color",
+        "// click add-color first to type",
         "// an unknown format is ignored (a warning)",
         "debug: none all fine",
         "button-style: oQs",
@@ -389,7 +390,7 @@ fn the_windows_labels_follow_the_owners_sketch() {
         "<rule>",
         "autodetect-canvas-screen: 1920x1200",
         "oQs-ZADC engine tune: adaptive",
-        "// click close when you need a rest",
+        "// click turn-off-zenictra for a rest",
         "<rule>",
         "v…",
         "by rezky_nightky (oxyzenQ)",
@@ -488,20 +489,39 @@ fn the_first_content_row_clears_the_header_bar_like_any_seam() {
 }
 
 #[test]
-#[ignore = "the local visual preview lane — the oQs-control at three scroll depths to /tmp for the eye"]
+#[ignore = "the local visual preview lane — the oQs-control at four scroll depths to /tmp for the eye"]
 fn oqs_control_window_preview() {
     // night-cybermaster-5: the revised window rendered whole, at
-    // scroll zero and at the scroll ceiling, for the eye that reads
-    // the gap lines against the blackhole.
+    // scroll zero, the middle, the ADVANCED group's own depth and
+    // the scroll ceiling, for the eye that reads the gap lines
+    // against the blackhole.
     let (w, h) = (1280, 800);
     let s = style();
-    for (name, scroll) in [("top", 0), ("middle", -2), ("bottom", -1)] {
+    // The ADVANCED group brought to the first row's place: the
+    // scroll that lands its title where MAIN stands at scroll zero.
+    let advanced_scroll = {
+        let view = window_view();
+        let (_, _, _, labels) = window_surface(&view, w, h, (180, 60), 0);
+        let title = labels
+            .iter()
+            .find(|l| l.word == "ADVANCED")
+            .expect("the title rides");
+        let (panel, ..) = window_surface(&view, w, h, (180, 60), 0);
+        let (viewport_top, _) = window_viewport(panel);
+        title.rect.1 - (viewport_top + SHEET_CONTENT_LEAD)
+    };
+    for (name, scroll) in [
+        ("top", 0),
+        ("middle", -2),
+        ("advanced", advanced_scroll),
+        ("bottom", -1),
+    ] {
         let view = window_view();
         let max = window_scroll_max(&view, w, h);
         let scroll = match scroll {
             -1 => max,
             -2 => max / 2,
-            other => other,
+            other => other.min(max),
         };
         let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
         let mut chrome = chrome_window(view, (w - 70, 20));

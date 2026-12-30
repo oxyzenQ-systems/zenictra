@@ -223,7 +223,7 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
     }
     assert!(
         seq.windows(3)
-            .any(|w| w[0] == "// click close when you need a rest"
+            .any(|w| w[0] == "// click turn-off-zenictra for a rest"
                 && w[1] == "<rule>"
                 && w[2].starts_with('v')),
         "the footer's gap line stands between the parting guide and the version row: {seq:?}"

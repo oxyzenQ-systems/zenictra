@@ -868,8 +868,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       verbs, add, del, save (the singular since
       night-cybermaster-5): `add-color` ARMS the keyboard (the
       grid is `#`,
-      `a`-`f`, `0`-`9`; the two guide rows name the hex and the
-      verdict on an unknown format), `del-color` erases a wrong
+      `a`-`f`, `0`-`9`; the three guide rows name the hex and its
+      commit verb, the arm step, and the verdict on an unknown
+      format), `del-color` erases a wrong
       input — or, with nothing typed, frees the active slot (dimmed
       at one color) — and `save-color` commits the hex (it applies
       realtime and its slot saves; a wrong format answers "wrong
@@ -949,7 +950,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       default), low-latency, balance — the touch lane's busy-spin
       budget; a click retunes the live spin tail on the spot (the
       mechanism in [docs/ENGINE.md](docs/ENGINE.md)). The parting
-      guide `// click close when you need a rest` stands under it.
+      guide `// click turn-off-zenictra for a rest` stands under it
+      (the owner's sketch kept: the rest is the turn-off verb, not
+      the fold).
   - **The footer**, never scrolled — every row on the panel's
     midline, like the header's title (night-cafe-4's dynamic
     centering): `close` (the panel folds
@@ -1005,7 +1008,7 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   **The keyboard.** One shared virtual keyboard serves all three
   typed lanes inside the window (the typed-entry strips retired at
   night-cybercryo-2; the arm / judge / commit flow landed at
-  night-cybercryo-21): the guide lines (one or two, naming the
+  night-cybercryo-21): the guide lines (one to three, naming the
   lane's flow), the input field, the
   always-visible cell grid (never a pop-up), the LIVE debug
   indicator, and the lane's verbs. The strict grammar holds on every

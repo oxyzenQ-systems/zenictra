@@ -18,8 +18,9 @@ use super::*;
 // is clicked", never a pop-up), the debug indicator ("none all
 // fine" / the refusal's own word, judging LIVE on every stroke
 // since night-cybercryo-21), and the lane's verbs. The guide is
-// one or two comment lines (night-cybermaster-5, the owner's two
-// where the lane has a second step to name). The glyph lane
+// one to three comment lines (night-cybermaster-5: the owner's
+// second and third where a lane has more steps to name — the
+// color lane's arm verb rides its own line). The glyph lane
 // is the STRICT grammar: only what the lane's cells carry can
 // land (a..z 0..9 the symbols and the four arrows for the keys
 // lane, the same without the arrows for the session lane; # a-f
