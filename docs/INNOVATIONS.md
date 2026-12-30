@@ -24,6 +24,46 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cybermaster-3 (2026-12-30) — oQs Guard, the stable pin at 1.101.0 read from one file, the release page left to GitHub
+
+- **The stable pin is single-sourced** - the owner's upgrade to
+  Rust 1.101.0 exposed that thirteen workflow steps and three musl
+  target-add lines carried the version as a literal; every lane now
+  reads it through `scripts/ci/stable-pin.sh` (the file that owns
+  the pin; no channel named is a red), so a bump is the two-file
+  change the pairing law names. Instrument: the lanes' exact command
+  shape run against the new pin (the script printed 1.101.0; rustup
+  installed that toolchain and its musl std), and the fleet's window
+  on the new bytes - all thirteen lanes green.
+- **The verifier moves in lockstep with the MSRV, and the reason is
+  written beside its pin** - Kani compiles the crate with the rustc
+  its bundle carries and cargo refuses a crate whose rust-version is
+  newer: 0.68.0 carried a 1.100 nightly, below 1.101.0; the pin is
+  0.69.0 (the first 1.102 beta). Instrument: the Kani lane green on
+  the new pair (36 proof harnesses, no contracts touched by the
+  verifier's breaking changes).
+- **The tree follows the pinned formatter, proven token-identical**
+  - rustfmt 1.101.0 lays a documented macro invocation's arguments
+  one per line; sixteen harness macros in the Kani proofs moved.
+  Instrument: the digest of the file with every space, tab and
+  newline removed is identical before and after; every harness name
+  the lane pins still resolves; 478 lines under the 600 cap; 517
+  passed, 0 failed, 9 ignored with zero warnings (warnings denied at
+  the manifest).
+- **oQs Guard is the CI fleet's name** - the live tree renamed (45
+  replacements, 27 files), the dated records kept. Instrument: the
+  rulesets read before the rename (one required check, a job name
+  that does not move; the release gate matches by workflow path);
+  yamllint, actionlint and codespell clean; the fleet's lanes green
+  under their new names.
+- **The release page is GitHub's own default** - no authored title
+  or body; GitHub's generated notes. Instrument: the pinned action's
+  source read at its SHA (the name defaults to the tag; the notes
+  are composed from GitHub's generate-notes endpoint), the endpoint
+  previewed read-only for this repository's tag, and the published
+  page set to that shape and read back (five assets, prerelease and
+  immutable flags unchanged).
+
 ### night-cybermaster-2 (2026-12-30) — the control surface named oQs-control, the write row calibrated from its population, the trailer gate
 
 - **oQs-control is the control surface's one name** — the owner's

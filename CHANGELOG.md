@@ -6690,3 +6690,37 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybermaster-3 (2026-12-30) — oQs Guard, Rust 1.101.0, the release page left to GitHub
+
+The owner's word, one night: every CI name carrying "Dragon Guard"
+becomes oQs Guard; the minimum and the default Rust become 1.101.0,
+understood from its release notes; the GitHub release page carries
+GitHub's own default, nothing authored.
+
+- **oQs Guard is the CI fleet's name** - 45 replacements over 27
+  live files: the eighteen workflow names (and the CodeQL job's
+  name), the header comments, the scripts that name the fleet, the
+  live docs. The dated records keep the old spelling. Read before
+  the rename: the rulesets require exactly one status check, a job
+  name that does not move, and the release gate matches runs by
+  workflow path.
+- **The stable pin is 1.101.0** - rust-toolchain.toml's channel and
+  Cargo.toml's rust-version in lockstep (the pairing law), the
+  dated eBPF nightly unmoved. Every lane now reads the pin through
+  `scripts/ci/stable-pin.sh` instead of a literal (thirteen install
+  lines and three musl target-add lines), so a bump is the
+  two-file change the law always named. Kani moves to 0.69.0 in
+  lockstep: its 0.68.0 bundle carried a rustc below the new MSRV.
+  rustfmt 1.101.0 reformats sixteen macro invocations in the Kani
+  proofs, the token stream proven identical. Proven on the
+  toolchain: 517 passed, 0 failed, 9 ignored with zero warnings;
+  clippy, fmt, `build.sh check-all` and gate-keepers sixteen of
+  sixteen green; the fleet's window on the new bytes read all
+  thirteen lanes green.
+- **The release page is GitHub's default**: the workflow omits the
+  title and the authored body and asks GitHub for its notes (the
+  tag as the title, the "What's Changed" block and the Full
+  Changelog link). The published v80.0.0-alpha.1 page was set to
+  that shape through the releases API - title and notes only, its
+  assets and flags read back unchanged.
+- The night's record: audit-night-cybermaster-3.md.
