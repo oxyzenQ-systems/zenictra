@@ -167,13 +167,15 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
     // boundary is there" — every group separator is a RULE row: an
     // empty word on the rule flag, one full row slot, the bar
     // spanning the content's width; the banner's rule leads below
-    // the copyright; the footer's dash rule RETIRES with
-    // night-cybergym-10 (the owner's verdict, "ada stale '-' di
-    // bawah button turn-off-zenictra" — the pinned footer is the
-    // two verbs and the version row, nothing between). The
-    // slot law: a rule occupies exactly the row the dash label
-    // occupied — the estate's depth and every row's place are
-    // unchanged, the scroll's measure honest.
+    // the title. night-cybermaster-5, the owner's revision: a rule
+    // separates GROUPS and nothing else — the rule between the save
+    // row and the float door and the six that stood between every
+    // two look rows are gone (too many bars cut the blackhole
+    // backdrop), and the footer carries the owner's gap line again,
+    // as one of these smooth bars between the verbs and the version
+    // (the BARE DASH glyph night-cybergym-10 retired stays retired).
+    // The slot law: a rule occupies one full row slot — the
+    // estate's depth and every row's place are honest.
     let view = window_view();
     let (panel, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     // night-cafe-6: the banner's rule is the viewport's CEILING bar —
@@ -184,11 +186,67 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
         .iter()
         .filter(|l| l.rule && l.rect != ceiling)
         .collect();
+    // The owner's eight seams (night-cybermaster-5), each named by
+    // the labels it stands between; the header's ceiling bar is a
+    // boundary and rides apart.
+    assert_eq!(rules.len(), 8, "eight group seams and not one bar more");
+    let seq: Vec<String> = labels
+        .iter()
+        .map(|l| {
+            if l.rect == ceiling {
+                "<ceiling>".to_string()
+            } else if l.rule {
+                "<rule>".to_string()
+            } else {
+                l.word.clone()
+            }
+        })
+        .collect();
+    // Each seam as (the label ABOVE the rule, the label BELOW it);
+    // the footer seam's lower neighbor is the version row, matched
+    // by its leading `v` (the row is cut at compile time).
+    let seams: [(&str, &str); 7] = [
+        ("MAIN", "<rule>"),
+        ("<rule>", "// click a key row, then confirm to save"),
+        ("debug: none all fine", "session: zenictra"),
+        ("debug: none all fine", "ADVANCED"),
+        ("ADVANCED", "color: #a855f7"),
+        ("opening-cinematic: oQs", "MASTER"),
+        ("MASTER", "autodetect-canvas-screen: 1920x1200"),
+    ];
+    for (above, below) in seams {
+        assert!(
+            seq.windows(3)
+                .any(|w| w[0] == above && w[1] == "<rule>" && w[2] == below),
+            "a rule stands between {above:?} and {below:?}: {seq:?}"
+        );
+    }
     assert!(
-        rules.len() >= 11,
-        "every group separator is a rule (found {})",
-        rules.len()
+        seq.windows(3)
+            .any(|w| w[0] == "// click close when you need a rest"
+                && w[1] == "<rule>"
+                && w[2].starts_with('v')),
+        "the footer's gap line stands between the parting guide and the version row: {seq:?}"
     );
+    // The retired bars: none stands under any look row (the look
+    // group is one group).
+    for look in [
+        "button-style: oQs",
+        "button-size: 48",
+        "button-fade: 1.0",
+        "theme: oQs",
+        "bubble-animation: aurora-lift",
+    ] {
+        let at = seq
+            .iter()
+            .position(|w| w == look)
+            .expect("the look row rides");
+        assert_ne!(
+            seq[at + 1],
+            "<rule>",
+            "no rule stands under {look} (the look group is one group)"
+        );
+    }
     for label in &rules {
         assert!(
             label.word.is_empty(),
@@ -237,11 +295,13 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
         viewport_bottom - viewport_top + 2 * SHEET_RULE_MARGIN + RULE_BAR_H,
         "the bars stand a viewport's height apart, margin to margin"
     );
-    // The footer's dash rule: RETIRED (night-cybergym-10, the
+    // The footer's BARE DASH: RETIRED (night-cybergym-10, the
     // owner's verdict, "ada stale '-' di bawah button
     // turn-off-zenictra") — not one dash label stands anywhere in
-    // the estate: every group boundary is a rule bar now, and the
-    // pinned footer is close, turn-off, version, nothing else.
+    // the estate: every group boundary is a rule bar now (the
+    // footer's own gap since night-cybermaster-5 is one of them),
+    // and the pinned footer is close, turn-off, the gap line, the
+    // version rows, nothing else.
     let dashes: Vec<&super::WindowLabel> =
         labels.iter().filter(|l| !l.rule && l.word == "-").collect();
     assert!(
@@ -266,23 +326,23 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
         version.word.starts_with('v') && version.word.contains('('),
         "the version row carries the package's version and the commit"
     );
-    // The slot law: the estate's own depth is unchanged — the
-    // deepest content pixel rides where the dash-label estate put
-    // it (every rule row holds the row a dash label held, the one
-    // rule-per-slot exchange never growing the scroll).
-    let deepest = cells
+    // The footer's own order (night-cybermaster-5): the gap line's
+    // slot stands below the last verb's row, the version and the
+    // author's rows below it. The old depth equality here (the
+    // deepest content cell beside the footer's last label at scroll
+    // zero) was the dash-label estate's own arithmetic and retires
+    // with that estate's shape; the scroll ceiling's pin owns the
+    // depth law now, over cells and labels together.
+    let last_verb = cells
         .iter()
-        .map(|c| c.rect.1 + c.rect.3)
-        .max()
-        .expect("the estate carries cells");
-    let deepest_label = labels
-        .iter()
-        .map(|l| l.rect.1 + l.rect.3)
-        .max()
-        .expect("the estate carries labels");
+        .find(|c| c.word == "turn-off-zenictra")
+        .expect("the turn-off verb rides the footer");
+    let footer_rule = rules.last().expect("the footer's gap line rides").rect;
+    let author = labels.last().expect("the author's row rides").rect;
     assert!(
-        deepest >= deepest_label - SHEET_ROW_H,
-        "the estate's depth rides the same rows"
+        last_verb.rect.1 + last_verb.rect.3 <= footer_rule.1
+            && footer_rule.1 + footer_rule.3 <= author.1,
+        "the footer's gap line stands between the verbs and the version rows"
     );
 }
 

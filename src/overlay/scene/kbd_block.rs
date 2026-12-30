@@ -17,7 +17,9 @@ use super::*;
 // digits, symbols, the arrows — "already there before it
 // is clicked", never a pop-up), the debug indicator ("none all
 // fine" / the refusal's own word, judging LIVE on every stroke
-// since night-cybercryo-21), and the lane's verbs. The glyph lane
+// since night-cybercryo-21), and the lane's verbs. The guide is
+// one or two comment lines (night-cybermaster-5, the owner's two
+// where the lane has a second step to name). The glyph lane
 // is the STRICT grammar: only what the lane's cells carry can
 // land (a..z 0..9 the symbols and the four arrows for the keys
 // lane, the same without the arrows for the session lane; # a-f
@@ -28,11 +30,11 @@ use super::*;
 // and the grid carries no button for it.
 //
 // night-cybercryo-21, the owner's corrected flow: the lane's ARM
-// verb opens the keyboard (add-session / add-colors; the keys
+// verb opens the keyboard (add-session / add-color; the keys
 // lane's arm is the key-x row itself), the debug indicator judges
 // the buffer as it is typed, and the COMMIT verb lands the change
 // only when the indicator reads fine (confirm / save-session /
-// save-colors). The old verify button retired: the indicator IS
+// save-color). The old verify button retired: the indicator IS
 // the double-check now, live.
 
 /// The letters row, a..z (the grid's first line).
@@ -61,15 +63,16 @@ pub(crate) const KEYBOARD_ARROWS: [crate::keys::Arrow; 4] = [
 ];
 
 /// Build the shared keyboard block onto the lines: the guide, the
-/// field, the grid, the debug row, and the two verbs. The lane
-/// names the grammar (the cells the grid carries, the cap, the
-/// refusal words); the verbs are the caller's own pair. Pure —
-/// the same law the keys, session and color lanes paint.
+/// field, the grid, the debug row, and the verbs. The lane names
+/// the grammar (the cells the grid carries, the cap, the refusal
+/// words); the guides and the verbs are the caller's own (one or
+/// two guide lines, two or three verbs, in the caller's order).
+/// Pure — the same law the keys, session and color lanes paint.
 pub(super) fn kbd_block(
     lines: &mut Vec<Line>,
     view: &WindowView,
     lane: KbdLane,
-    guide: &str,
+    guides: &[&str],
     verbs: &[(&str, SheetAction)],
 ) {
     let kbd = view.kbd_form.as_ref().filter(|f| f.lane == lane);
@@ -77,9 +80,12 @@ pub(super) fn kbd_block(
     // lane carries the # a-f 0-9 cells, the other two the full
     // domain grammar).
     let (cells, cap) = kbd_cells_and_cap(lane);
-    // The guide (the owner's comment line, verbatim placement).
+    // The guide (the owner's comment lines, verbatim placement:
+    // the block's own name, then the lane's flow).
     lines.push(Line::Label("// virtual keyboard".to_string()));
-    lines.push(Line::Label(guide.to_string()));
+    for guide in guides {
+        lines.push(Line::Label(guide.to_string()));
+    }
     // The input field: the buffer the lane holds, the blink on a
     // standing refusal.
     let input_word = kbd
@@ -148,8 +154,9 @@ pub(super) fn kbd_block(
         .unwrap_or_else(|| "none all fine".to_string());
     lines.push(Line::Debug(format!("debug: {debug_word}")));
     // The verbs: the caller's own row (confirm / del for the keys
-    // lane; add-session / save-session / del-session; add-colors
-    // / save-colors / del-colors), each dimming on the empty state
+    // lane; add-session / del-session / save-session; add-color /
+    // del-color / save-color — the owner's order since
+    // night-cybermaster-5), each dimming on the empty state
     // its own law names — the commit verbs and the buffer eraser
     // on an empty buffer, the session and color deleters when
     // there is nothing to delete (no typed buffer AND no active

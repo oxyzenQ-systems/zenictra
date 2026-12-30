@@ -113,11 +113,14 @@ fn the_window_centers_on_the_canvas() {
     );
     assert!(words.contains(&"MAIN"));
     assert!(words.contains(&"ADVANCED"));
-    assert!(words.contains(&"PROGRAM"));
+    assert!(
+        words.contains(&"MASTER"),
+        "the old PROGRAM title is renamed MASTER"
+    );
     assert!(words.contains(&"list-bubble-keys: 4/50"));
     assert!(words.contains(&"button-size: 48"));
     assert!(words.contains(&"button-fade: 1.0"));
-    assert!(words.contains(&"canvas-screen-autodetect: 1920x1200"));
+    assert!(words.contains(&"autodetect-canvas-screen: 1920x1200"));
     assert!(words.contains(&"session: zenictra"));
     // night-cybergym-7's dynamic law, completed at
     // night-caffeine-2: the version row rides the pinned footer
@@ -181,8 +184,8 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     // window's own keyboard replaced it), remove-colors renamed.
     assert!(!has("type"), "the type button is retired");
     assert!(!has("remove-colors"), "the remove-colors word retired");
-    assert!(has("add-colors"), "the color lane's arm verb");
-    assert!(has("save-colors"), "the color lane's commit verb");
+    assert!(has("add-color"), "the color lane's arm verb");
+    assert!(has("save-color"), "the color lane's commit verb");
     for style_word in [
         "hexagon",
         "octagon",
@@ -201,11 +204,12 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert!(has("adaptive"));
     assert!(has("low-latency"));
     assert!(has("balance"));
-    // [program]
-    assert!(has("1920x1200"), "the default canvas pill");
-    // night-cybergym-4, the adaptive law: the adoption cells are
-    // GONE — the live output names itself in the label, the kernel
-    // is the limit, and no custom needs a button to be adopted.
+    // [master] — night-cybergym-4's adaptive law, carried to its
+    // end at night-cybermaster-5: the live output names itself in
+    // the label alone (no canvas pill, no adoption cell — zenictra
+    // is adaptive, the kernel is the limit, nothing about the
+    // screen size is switched from the window).
+    assert!(!has("1920x1200"), "the canvas preset pill is retired");
     assert!(!has("add-custom"), "the add-custom cell is retired");
     assert!(!has("del-custom"), "the del-custom cell is retired");
     assert!(has("close"));
@@ -241,9 +245,9 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert_eq!(action_of("add-session"), Some(SheetAction::AddSession));
     assert_eq!(action_of("save-session"), Some(SheetAction::SaveSession));
     assert_eq!(action_of("del-session"), Some(SheetAction::DelSession));
-    assert_eq!(action_of("add-colors"), Some(SheetAction::AddColors));
-    assert_eq!(action_of("save-colors"), Some(SheetAction::SaveColors));
-    assert_eq!(action_of("del-colors"), Some(SheetAction::DropColor));
+    assert_eq!(action_of("add-color"), Some(SheetAction::AddColors));
+    assert_eq!(action_of("save-color"), Some(SheetAction::SaveColors));
+    assert_eq!(action_of("del-color"), Some(SheetAction::DropColor));
     assert_eq!(
         action_of("orion"),
         Some(SheetAction::SetStyle(crate::settings::AdcStyle::Orion))
@@ -270,11 +274,11 @@ fn the_window_carries_every_lane_the_owner_engraved() {
     assert!(dim_of("confirm"), "an empty buffer dims the commit");
     assert!(dim_of("del"), "an empty buffer dims the eraser");
     assert!(
-        dim_of("save-session") && dim_of("save-colors"),
+        dim_of("save-session") && dim_of("save-color"),
         "the commits dim"
     );
     assert!(!dim_of("add-session"), "the arm verb stays lit");
-    assert!(!dim_of("add-colors"), "the arm verb stays lit");
+    assert!(!dim_of("add-color"), "the arm verb stays lit");
     assert!(
         !cells
             .iter()

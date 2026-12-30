@@ -146,8 +146,6 @@ impl SceneState {
                 refusal_word: form.refusal.as_ref().map(|r| r.word.clone()),
                 blink_on: form.blink_on,
             }),
-            canvases: self.settings.canvases.clone(),
-            canvas: self.settings.canvas,
             live: (self.width, self.height),
             panel_height: self.window_height,
         }

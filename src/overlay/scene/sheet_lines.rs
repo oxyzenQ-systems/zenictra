@@ -122,20 +122,33 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     // ── MAIN (night-cybergym-7, the owner's total redesign: the
     // titled sections carry the rule between the groups — since
     // night-cybergym-9 the smooth rule lines, the sub-box gaps the
-    // scroll reads, never the dash glyphs the eye misread as
-    // noise) ─────────────────────────────────────────────────
+    // scroll reads). night-cybermaster-5, the owner's revision of
+    // the gap lines: a rule separates GROUPS and nothing else — the
+    // rule between the save row and the float door, and the six
+    // that stood between every two look rows, are gone (too many
+    // bars cut the blackhole backdrop the owner watches) ─────────
     lines.push(Line::Title("MAIN".to_string()));
     lines.push(Line::Rule);
     // The owner's vertical order (night-cybergym-5, carried): the
     // save FIRST — the row the flow touches most — then the float
-    // door on its own row.
+    // door under it; one group since night-cybermaster-5.
     lines.push(Line::Row(vec![cell("save-setup", SheetAction::SaveSetup)]));
-    lines.push(Line::Rule);
     lines.push(Line::Row(vec![cell(
         "setup-float-position",
         SheetAction::SetupFloat,
     )]));
     lines.push(Line::Rule);
+    // The guide rows (night-cybercryo-2's one comment line, the
+    // owner's two since night-cybermaster-5): the flow named before
+    // the rows it rides — click a key row and confirm to save; click
+    // add-bubble+ when there is no key row yet. LABELS (plain ink,
+    // never buttons).
+    lines.push(Line::Label(
+        "// click a key row, then confirm to save".to_string(),
+    ));
+    lines.push(Line::Label(
+        "// click add-bubble+ if no key row exists".to_string(),
+    ));
     // The counter (night-cybergym-7, the owner's own word): the
     // live count over the 50-key domain's ceiling — the slot law's
     // own indicator (the estate saves up to fifty bubbles).
@@ -144,13 +157,6 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         view.bubble_keys.len(),
         crate::keys::DOMAIN_SIZE
     )));
-    // The guide row (night-cybercryo-2, the owner's new simple
-    // layout): one comment line naming the flow — click a key row
-    // to select it, click confirm to save the setting. The guide
-    // is a LABEL (plain ink, never a button).
-    lines.push(Line::Label(
-        "// click a key row, then confirm to save".to_string(),
-    ));
     // The selection's law (night-cybercryo-2): the row the edit
     // rides — the clicked key row writes it into the view (the
     // default 1 while nothing stands), the selected row carrying
@@ -194,7 +200,7 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         &mut lines,
         view,
         KbdLane::Keys,
-        "// type the new key e.g \"a\" for bubble 1",
+        &["// type a new key e.g a for bubble number 1"],
         &[
             ("confirm", SheetAction::KbdConfirm),
             ("del", SheetAction::KbdDel),
@@ -227,9 +233,12 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     // layout): the live-or-named indicator, the rows as buttons
     // (a click loads, realtime), then the shared virtual-keyboard
     // block — same grammar as the keys page: guide, input field,
-    // grid, debug, and the two verbs. The shared blocks come from
-    // one builder (the same law painted three times over three
-    // lanes, one place).
+    // grid, debug, and the three verbs in the owner's order since
+    // night-cybermaster-5 (add-session ARMS the keyboard,
+    // del-session erases a wrong input — or, with nothing typed,
+    // the active session —, save-session commits the typed name).
+    // The shared blocks come from one builder (the same law painted
+    // three times over three lanes, one place).
     lines.push(Line::Rule);
     lines.push(Line::Label(format!("session: {session_active}")));
     // The named sessions: one pill each, the active one wears the
@@ -245,47 +254,36 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     if !session_cells.is_empty() {
         lines.push(Line::Row(session_cells));
     }
-    // The session lane's virtual keyboard (night-cybercryo-2; the
-    // owner's corrected flow, night-cybercryo-21): the SAME grammar
-    // the keys page rides — the input field, the grid, the LIVE
-    // debug indicator — with the lane's three verbs: add-session
-    // ARMS the keyboard, save-session commits the typed name,
-    // del-session erases a wrong input (or, with nothing typed,
-    // the active session).
     kbd_block::kbd_block(
         &mut lines,
         view,
         KbdLane::Session,
-        "// type the session name e.g \"my pubg-v2\"",
+        &[
+            "// type the session name e.g pubg-1",
+            "// click add-session first to type",
+        ],
         &[
             ("add-session", SheetAction::AddSession),
-            ("save-session", SheetAction::SaveSession),
             ("del-session", SheetAction::DelSession),
+            ("save-session", SheetAction::SaveSession),
         ],
     );
     // The session group's own closing rule (night-cybergym-9, the
     // owner's report: "bagian ADVANCED section tertimpa session
     // live" — the ADVANCED title stood glued to the del-session
-    // row, no boundary between the groups; the owner's own sketch
-    // names the shape: del-session, gap, rule, gap, ADVANCED). The
-    // rule gives the session estate its sub-box floor and the
-    // ADVANCED title its own air — the group boundary every other
-    // seam already carries.
+    // row, no boundary between the groups): the group boundary
+    // every other seam carries.
     lines.push(Line::Rule);
 
     // ── ADVANCED ──────────────────────────────────────────────
     lines.push(Line::Title("ADVANCED".to_string()));
     lines.push(Line::Rule);
     // The color indicator (night-cybercryo-2, the owner's law):
-    // "color: #a855f7" — the LIVE color, spelled #rrggbb, with the
-    // DEFAULT branding color named as the one slot that never
-    // drops (the floor law the del-colors dim carries).
-    let color_word = if view.color.to_hex() == crate::config::DEFAULT_GRADIENT_START {
-        format!("color: {} (default, never removed)", view.color.to_hex())
-    } else {
-        format!("color: {}", view.color.to_hex())
-    };
-    lines.push(Line::Label(color_word));
+    // "color: #a855f7" — the LIVE color, spelled #rrggbb, and
+    // nothing else (the "(default, never removed)" suffix retired
+    // at night-cybermaster-5 on the owner's sketch: the del-color
+    // dim carries that floor, a word never had to).
+    lines.push(Line::Label(format!("color: {}", view.color.to_hex())));
     // The active color dot (night-cybercryo-2, the owner's
     // indicator + button): a mini box like every other button,
     // filled with the LIVE color — the switchable realtime door
@@ -321,23 +319,30 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     }
     // The color lane's virtual keyboard (night-cybercryo-2; the
     // owner's corrected flow, night-cybercryo-21): the SAME shared
-    // grammar, the lane's own guide naming the hex format, and the
-    // three verbs — add-colors ARMS the keyboard, save-colors
-    // commits the hex, del-colors erases a wrong input (or, with
-    // nothing typed, frees the active slot). The deprecated `type`
-    // button stays retired; `remove-colors` stays renamed.
+    // grammar, the lane's own two guides (the hex format, the
+    // unknown-format verdict), and the three verbs in the owner's
+    // singular since night-cybermaster-5 — add-color ARMS the
+    // keyboard, del-color erases a wrong input (or, with nothing
+    // typed, frees the active slot), save-color commits the hex.
+    // The deprecated `type` button stays retired.
     kbd_block::kbd_block(
         &mut lines,
         view,
         KbdLane::Color,
-        "// type a color e.g \"#a855f7\", save-colors",
         &[
-            ("add-colors", SheetAction::AddColors),
-            ("save-colors", SheetAction::SaveColors),
-            ("del-colors", SheetAction::DropColor),
+            "// type a color e.g #a855f7, then save-color",
+            "// an unknown format is ignored (a warning)",
+        ],
+        &[
+            ("add-color", SheetAction::AddColors),
+            ("del-color", SheetAction::DropColor),
+            ("save-color", SheetAction::SaveColors),
         ],
     );
-    lines.push(Line::Rule);
+    // ── the look group (night-cybermaster-5: ONE group, no rule
+    // between its rows — the style, the size, the fade, the theme,
+    // the bubble animation and the opening cinematic, in the
+    // owner's order) ──────────────────────────────────────────
     lines.push(Line::Label(format!(
         "button-style: {}",
         view.style.as_str()
@@ -364,54 +369,29 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         })
         .collect();
     lines.push(Line::Row(style_cells));
-    lines.push(Line::Rule);
     lines.push(Line::Label(format!("button-size: {}", view.size_px)));
     lines.push(Line::Row(vec![
         cell("size+", SheetAction::SizeStep(4)),
         cell("size-", SheetAction::SizeStep(-4)),
     ]));
-    lines.push(Line::Rule);
     lines.push(Line::Label(format!("button-fade: {:.1}", view.opacity)));
     lines.push(Line::Row(vec![
         cell("fade+", SheetAction::FadeStep(0.1)),
         cell("fade-", SheetAction::FadeStep(-0.1)),
     ]));
-    lines.push(Line::Rule);
-    lines.push(Line::Label(format!(
-        "oQs-ZADC engine: {}",
-        view.engine.as_str()
-    )));
-    let engine_cells: Vec<SheetCell> = [
-        AdcEngine::Adaptive,
-        AdcEngine::LowLatency,
-        AdcEngine::Balance,
-    ]
-    .iter()
-    .map(|engine| {
-        if *engine == view.engine {
-            live(engine.as_str(), SheetAction::SetEngine(*engine))
-        } else {
-            cell(engine.as_str(), SheetAction::SetEngine(*engine))
-        }
-    })
-    .collect();
-    lines.push(Line::Row(engine_cells));
-    lines.push(Line::Rule);
     // The theme lane: the estate's six plus the zyntralium ports
     // (night-cybergym-7) and the measured themes (night-cafe-8, the
     // aurora/storm pair and the Tron: Legacy pair) — one row of
     // cells (wrapping inside the fixed frame's own wrap law), a
-    // click applying the
-    // pair realtime, the ACTIVE one wearing [active]. The window's
-    // own panel stays pure black whatever the theme (the owner's
-    // law: no color conflicts behind the rows).
-    // night-kafein-1, the owner's catch: the [active] mark and the
+    // click applying the pair realtime, the ACTIVE one wearing the
+    // silent mark. The window's own panel stays pure black whatever
+    // the theme (the owner's law: no color conflicts behind the
+    // rows). night-kafein-1, the owner's catch: the mark and the
     // label follow the LIVE color, never the last saved theme word
     // — a custom grey set through the color lane leaves every
     // theme cell plain and the label names the custom look, while
     // a theme click (whose law sets the color to the pair's start)
-    // lights its own cell. The stale `oQs [active]` on a grey
-    // estate dies here.
+    // lights its own cell.
     let live_theme = crate::settings::AdcTheme::for_color(view.color);
     let theme_word = match live_theme {
         Some(theme) => theme.as_str().to_string(),
@@ -429,44 +409,14 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         })
         .collect();
     lines.push(Line::Row(theme_cells));
-    lines.push(Line::Rule);
-
-    // ── PROGRAM ───────────────────────────────────────────────
-    lines.push(Line::Title("PROGRAM".to_string()));
-    lines.push(Line::Rule);
-    // The canvas row's label names the LIVE output (the machine's
-    // own truth, read from the compositor — never a stored guess).
-    lines.push(Line::Label(format!(
-        "canvas-screen-autodetect: {}x{}",
-        view.live.0, view.live.1
-    )));
-    // The canvas presets: the default plus the owner's adopted
-    // customs — the active one wears [active], a click makes a
-    // preset active. night-cybergym-4's adaptive law: the
-    // add-custom/del-custom cells are GONE — the LIVE output size
-    // is the label's own truth, and the coordinate limit is the
-    // KERNEL's, not zenictra's.
-    let mut canvas_cells: Vec<SheetCell> = Vec::new();
-    for preset in &view.canvases {
-        let word = format!("{}x{}", preset.0, preset.1);
-        if *preset == view.canvas {
-            canvas_cells.push(live(&word, SheetAction::SetCanvas(*preset)));
-        } else {
-            canvas_cells.push(cell(&word, SheetAction::SetCanvas(*preset)));
-        }
-    }
-    lines.push(Line::Row(canvas_cells));
-    // ── the bubble animation (night-cybergym-13, the owner's ask:
-    // "put this animation below the
-    // canvas-screen-autodetect button") — the row rides BELOW the canvas
-    // presets, exactly where the owner drew it: a label naming the
-    // live choice, then the six doors (the oQs first — the
-    // default, the luxury one, night-cybergym-16), the active one
-    // wearing [active].
-    // A click applies REALTIME — the next pressed bubble and cell
-    // ride the new motion at once, no reload and no turn-off — and
-    // saves with the sheet's dirty flag.
-    lines.push(Line::Rule);
+    // The bubble animation (night-cybergym-13): a label naming the
+    // live choice, then the six doors (the oQs first — the default,
+    // the luxury one, night-cybergym-16), the active one wearing
+    // the silent mark. A click applies REALTIME — the next pressed
+    // bubble and cell ride the new motion at once, no reload and no
+    // turn-off — and saves with the sheet's dirty flag. It rides in
+    // the look group since night-cybermaster-5 (it stood under the
+    // canvas row before).
     lines.push(Line::Label(format!(
         "bubble-animation: {}",
         view.motion.as_str()
@@ -482,17 +432,13 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         })
         .collect();
     lines.push(Line::Row(motion_cells));
-    // ── the opening cinematic (night-cybergym-13, the owner's ask:
-    // "put this opening-cinematic below the
-    // canvas-screen-autodetect button") — the row rides BELOW the canvas
-    // presets, exactly where the owner drew it: a label naming the
-    // saved choice, then the two doors (the brand flash first — the
-    // default — then the heritage birth), the saved one wearing
-    // [active]. A click SAVES the choice at once (the owner's flow:
-    // "click the button ... save, turn zenictra off and reload" —
-    // the reload the owner's own verb; both openings are startup
-    // shapes, naming the next start honestly).
-    lines.push(Line::Rule);
+    // The opening cinematic (night-cybergym-13): a label naming the
+    // saved choice, then the doors (the brand flash first — the
+    // default — then the laser, then the heritage birth), the saved
+    // one wearing the mark. A click SAVES the choice at once (the
+    // owner's flow: "click the button ... save, turn zenictra off
+    // and reload" — the reload the owner's own verb; every opening
+    // is a startup shape, naming the next start honestly).
     lines.push(Line::Label(format!(
         "opening-cinematic: {}",
         view.opening.as_str()
@@ -508,44 +454,85 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         })
         .collect();
     lines.push(Line::Row(opening_cells));
+    lines.push(Line::Rule);
+
+    // ── MASTER (the owner's rename of the old PROGRAM section,
+    // night-cybermaster-5) ────────────────────────────────────
+    lines.push(Line::Title("MASTER".to_string()));
+    lines.push(Line::Rule);
+    // The canvas row is an INDICATOR alone (night-cybermaster-5, the
+    // owner's word: autodetect canvas screen is an indicator now —
+    // no button switches between screens any more, because zenictra
+    // is adaptive and nothing about the screen size needs editing):
+    // the label names the LIVE output, the machine's own truth read
+    // from the compositor — never a stored guess — and no cell
+    // rides under it. The preset pills night-cybergym-4 left (and
+    // the adoption cells it retired before them) are gone with
+    // their action; the file's preset table stays the sealed file's
+    // own lane, read by the settings law, switched by nothing.
+    lines.push(Line::Label(format!(
+        "autodetect-canvas-screen: {}x{}",
+        view.live.0, view.live.1
+    )));
+    // The engine tune (the oQs-ZADC profile — the owner's word for
+    // the row since night-cybermaster-5): the label names the live
+    // profile, the three doors carry their file spellings, the live
+    // one wearing the silent mark.
+    lines.push(Line::Label(format!(
+        "oQs-ZADC engine tune: {}",
+        view.engine.as_str()
+    )));
+    let engine_cells: Vec<SheetCell> = [
+        AdcEngine::Adaptive,
+        AdcEngine::LowLatency,
+        AdcEngine::Balance,
+    ]
+    .iter()
+    .map(|engine| {
+        if *engine == view.engine {
+            live(engine.as_str(), SheetAction::SetEngine(*engine))
+        } else {
+            cell(engine.as_str(), SheetAction::SetEngine(*engine))
+        }
+    })
+    .collect();
+    lines.push(Line::Row(engine_cells));
+    // The owner's parting guide (night-cybermaster-5): close rests
+    // the window — the player keeps running.
+    lines.push(Line::Label(
+        "// click close when you need a rest".to_string(),
+    ));
     // The pinned footer (the frame's bottom bar): the two exit
-    // verbs and the VERSION row — dynamic, cut from the package's
-    // own version (night-cybergym-7, the owner's ask: "jangan sampai
-    // stale/hardcoded harus dynamic ngeikuti package" —
-    // env!("CARGO_PKG_VERSION") at compile time, the same constant
-    // -V prints; a version bump moves it with the package, never by
-    // hand). night-cybergym-10: the dash rule between the verbs and
-    // the version row RETIRES — the owner's verdict, "ada stale '-'
-    // di bawah button turn-off-zenictra": a bare `-` glyph was
-    // decoration left behind by the night-cybergym-7 footer craft,
-    // stale the day the rule lines arrived (the sub-box seams are
-    // the smooth bars now), and the footer speaks without it. The
-    // row the dash occupied leaves with it — the footer is three
-    // rows (close, turn-off, version), the pinned band that much
-    // shorter, the viewport that much taller.
+    // verbs, the footer's own gap line, and the VERSION rows —
+    // dynamic, cut from the package's own version (night-cybergym-7,
+    // the owner's ask: "jangan sampai stale/hardcoded harus dynamic
+    // ngeikuti package" — env!("CARGO_PKG_VERSION") at compile time,
+    // the same constant -V prints; a version bump moves it with the
+    // package, never by hand). The gap line between the verbs and
+    // the version is the owner's own sketch (night-cybermaster-5):
+    // a smooth rule bar, the sub-box seam every group wears — the
+    // BARE DASH GLYPH night-cybergym-10 retired below the turn-off
+    // button was decoration, and stays retired.
     // night-cybergym-11, the theme-unified verbs: the owner retired
-    // the engraved red and yellow — "the style must now follow the
-    // theme, so remove the red and yellow styles — in my view they
-    // are out of sync and inconsistent" — close and turn-off-zenictra paint
-    // the THEME gradient like every other row (the tone lane is
-    // deleted whole; the refusal blink keeps its own pair).
+    // the engraved red and yellow — close and turn-off-zenictra
+    // paint the THEME gradient like every other row (the tone lane
+    // is deleted whole; the refusal blink keeps its own pair).
     lines.push(Line::Row(vec![cell("close", SheetAction::CloseWindow)]));
     lines.push(Line::Row(vec![cell(
         "turn-off-zenictra",
         SheetAction::TurnOff,
     )]));
+    lines.push(Line::Rule);
     // The VERSION rows (night-cybergym-7's dynamic law, completed
     // at night-caffeine-2 by the owner's ask: the copyright retired
     // from the header, the identity moves to the footer —
     // "v1.0.0 (id commit) by rezky_nightky (oxyzenQ)"): the
     // package's own version and the build's own commit hash, both
     // cut at compile time (build.rs's GIT_HASH, the same constant
-    // info::build::build_hash reads — kept INLINE so the spike
-    // binary's tree needs no info module, the version row's own
-    // precedent), followed by the author's own line. A
-    // version bump moves the pair with the package, every commit
-    // moves the hash, never by hand — and the author's name rides
-    // the same estate the copyright once owned.
+    // info::build::build_hash reads), followed by the author's own
+    // line. A version bump moves the pair with the package, every
+    // commit moves the hash, never by hand — and the author's name
+    // rides the same estate the copyright once owned.
     lines.push(Line::Label(format!(
         "v{} ({})",
         env!("CARGO_PKG_VERSION"),

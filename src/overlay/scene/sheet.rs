@@ -175,20 +175,17 @@ pub enum SheetAction {
     /// walks the saved list forward, wrapping — the realtime
     /// switch the mini box owns.
     CycleColor,
-    /// Make a saved canvas preset the active one (the preset pill's
-    /// click — the default-layout coordinate space).
-    SetCanvas((u32, u32)),
-    /// Arm the color lane's keyboard (the add-colors verb,
-    /// night-cybercryo-21's flow: click add-colors, THEN type the
+    /// Arm the color lane's keyboard (the add-color verb,
+    /// night-cybercryo-21's flow: click add-color, THEN type the
     /// hex); the commit is [`Self::SaveColors`].
     AddColors,
-    /// Commit the color lane (the save-colors verb): the typed hex
+    /// Commit the color lane (the save-color verb): the typed hex
     /// applies REALTIME and its slot saves when the law allows (a
     /// duplicate refuses on the debug indicator, "duplicate
     /// colors"; a standing refusal keeps its blip and saves
     /// nothing).
     SaveColors,
-    /// Delete (the del-colors verb — the owner's rename of the
+    /// Delete (the del-color verb — the owner's rename of the
     /// remove-colors row, and night-cybercryo-21's "delete if
     /// wrong input"): a typed buffer clears whole; with nothing
     /// typed, the active color's saved slot frees (the default
@@ -331,10 +328,6 @@ pub struct WindowView {
     /// lane holds a typed buffer (the blocks still paint, on
     /// their empty placeholders).
     pub kbd_form: Option<KbdFormView>,
-    /// The canvas presets, at most ten (the canvas rows).
-    pub canvases: Vec<(u32, u32)>,
-    /// The active canvas preset (the row that carries [active]).
-    pub canvas: (u32, u32),
     /// The LIVE output size (the canvas-screen row's own value —
     /// the machine's truth, read from the compositor).
     pub live: (i32, i32),
@@ -401,18 +394,24 @@ pub const SHEET_HEADER_ROWS: i32 = 3;
 /// dash rule that once split the verbs from the version row left
 /// with its row: the sub-box seams are the rule lines' smooth bars,
 /// and a bare `-` glyph below the turn-off button was the last
-/// stale decoration in the pinned band.
-pub const SHEET_FOOTER_ROWS: i32 = 4;
+/// stale decoration in the pinned band. night-cybermaster-5, the
+/// owner's sketch: the gap is back as one of those smooth bars —
+/// close, turn-off, the footer's GAP LINE, the version row and the
+/// author's row.
+pub const SHEET_FOOTER_ROWS: i32 = 5;
 /// The footer's cell count — the LAST cells of the surface's vec
 /// (the hit-test's viewport guard names them; a test pins the
 /// count against the window's own build).
 pub const SHEET_FOOTER_CELLS: usize = 2;
 /// The footer's LABEL count (night-cybergym-7, narrowed by
-/// night-cybergym-10, widened by night-caffeine-2): the version
-/// row and the author's row — the LAST TWO labels of the surface's
-/// vec, pinned chrome beside the footer cells (the dash rule label
-/// retired with its row).
-pub const SHEET_FOOTER_LABELS: usize = 2;
+/// night-cybergym-10, widened by night-caffeine-2 and by
+/// night-cybermaster-5): the footer's own gap line, the version
+/// row and the author's row — the LAST THREE labels of the
+/// surface's vec, pinned chrome beside the footer cells. The gap
+/// line is the owner's sketch of night-cybermaster-5 (a smooth
+/// rule bar between the verbs and the version); the BARE DASH
+/// glyph night-cybergym-10 retired stays retired.
+pub const SHEET_FOOTER_LABELS: usize = 3;
 /// The rule lines' own breathing margin, px (night-caffeine-2, the
 /// owner's ask: "gap gap antara border line itu sempit ... gue mau
 /// ada gap seperti margin 2.5px gitu biar nggak terlalu berdekatan

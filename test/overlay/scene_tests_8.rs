@@ -109,7 +109,7 @@ fn the_lane_verbs_dim_on_their_own_empty_states() {
     lone.active_session = None;
     lone.colors.truncate(1);
     assert_eq!(
-        row_words(&lone, &["del-session", "del-colors"]),
+        row_words(&lone, &["del-session", "del-color"]),
         [true, true],
         "no active session and one color: the deleters dim"
     );
@@ -122,7 +122,7 @@ fn the_lane_verbs_dim_on_their_own_empty_states() {
         blink_on: false,
     });
     assert_eq!(
-        row_words(&color_typed, &["save-colors", "del-colors"]),
+        row_words(&color_typed, &["save-color", "del-color"]),
         [false, false],
         "a typed hex lights the commit and the eraser"
     );
@@ -167,7 +167,7 @@ fn keyboard_lanes_visual_preview() {
         refusal_word: None,
         blink_on: false,
     });
-    views.push((color, "color: #a855f7 (default, never removed)"));
+    views.push((color, "color: #a855f7"));
     for (i, (view, anchor)) in views.iter().enumerate() {
         let (panel, _, cells, labels) = window_surface_centered(view, w, h);
         let viewport_top = window_viewport(panel).0;
@@ -281,4 +281,189 @@ fn the_live_color_dot_wears_its_center_dot() {
         crate::settings::COLOR_SLOTS_MAX + 1,
         "the live dot plus one swatch per saved slot"
     );
+}
+
+#[test]
+fn the_lane_verbs_stand_in_the_owners_order() {
+    // night-cybermaster-5, the owner's sketch: every typed lane's
+    // verb row reads add, del, save — arm, erase, commit — in the
+    // singular the session lane always spelled (the color lane's
+    // plural -colors retired with it); the keys lane keeps its own
+    // pair, confirm then del.
+    let (_, _, cells, _) = window_surface_centered(&window_view(), 1920, 1200);
+    let row = |verbs: &[&str]| -> Vec<usize> {
+        verbs
+            .iter()
+            .map(|word| {
+                cells
+                    .iter()
+                    .position(|c| c.word == *word)
+                    .unwrap_or_else(|| panic!("{word} rides the estate"))
+            })
+            .collect()
+    };
+    for verbs in [
+        &["confirm", "del"][..],
+        &["add-session", "del-session", "save-session"][..],
+        &["add-color", "del-color", "save-color"][..],
+    ] {
+        let at = row(verbs);
+        assert!(
+            at.windows(2).all(|w| w[0] < w[1]),
+            "the verbs stand in the owner's order {verbs:?}: {at:?}"
+        );
+        let same_row = at.windows(2).all(|w| {
+            cells[w[0]].rect.1 == cells[w[1]].rect.1 && cells[w[0]].rect.0 < cells[w[1]].rect.0
+        });
+        assert!(
+            same_row,
+            "the verbs share one row, left to right: {verbs:?}"
+        );
+    }
+    for retired in ["add-colors", "save-colors", "del-colors"] {
+        assert!(
+            !cells.iter().any(|c| c.word == retired),
+            "the plural {retired} is retired"
+        );
+    }
+}
+
+#[test]
+fn the_windows_labels_follow_the_owners_sketch() {
+    // night-cybermaster-5: the owner's sketch of the oQs-control's
+    // content, line for line — the shipped view's whole label
+    // sequence (titles, guides, values, the gap lines), so a row
+    // that moves, a guide that changes or a bar that returns fails
+    // here by its own name. The cells carry their own pins (the
+    // row-order pins, the verb order, the footer pair); this one
+    // pins what stands BETWEEN them.
+    let (panel, _, cells, labels) = window_surface_centered(&window_view(), 1920, 1200);
+    let ceiling = window_rule_bars(panel)[0];
+    let words: Vec<String> = labels
+        .iter()
+        .map(|l| {
+            if l.rect == ceiling {
+                "<ceiling>".to_string()
+            } else if l.rule {
+                "<rule>".to_string()
+            } else {
+                l.word.clone()
+            }
+        })
+        .collect();
+    let expected: [&str; 41] = [
+        "zenictra oQs-control",
+        "<ceiling>",
+        "MAIN",
+        "<rule>",
+        "<rule>",
+        "// click a key row, then confirm to save",
+        "// click add-bubble+ if no key row exists",
+        "list-bubble-keys: 4/50",
+        "selected key: 1",
+        "// virtual keyboard",
+        "// type a new key e.g a for bubble number 1",
+        "debug: none all fine",
+        "<rule>",
+        "session: zenictra",
+        "// virtual keyboard",
+        "// type the session name e.g pubg-1",
+        "// click add-session first to type",
+        "debug: none all fine",
+        "<rule>",
+        "ADVANCED",
+        "<rule>",
+        "color: #a855f7",
+        "// virtual keyboard",
+        "// type a color e.g #a855f7, then save-color",
+        "// an unknown format is ignored (a warning)",
+        "debug: none all fine",
+        "button-style: oQs",
+        "button-size: 48",
+        "button-fade: 1.0",
+        "theme: oQs",
+        "bubble-animation: aurora-lift",
+        "opening-cinematic: oQs",
+        "<rule>",
+        "MASTER",
+        "<rule>",
+        "autodetect-canvas-screen: 1920x1200",
+        "oQs-ZADC engine tune: adaptive",
+        "// click close when you need a rest",
+        "<rule>",
+        "v…",
+        "by rezky_nightky (oxyzenQ)",
+    ];
+    assert_eq!(
+        words.len(),
+        expected.len(),
+        "the shipped view carries the sketch's {} labels: {words:?}",
+        expected.len()
+    );
+    for (got, want) in words.iter().zip(expected) {
+        let alike = if want == "v…" {
+            got.starts_with('v') && got.contains('(')
+        } else {
+            got == want
+        };
+        assert!(
+            alike,
+            "the sketch names {want:?}, the window paints {got:?}"
+        );
+    }
+    // Every guide rides the BODY size tier: a guide worded past the
+    // fixed width would step a tier down under the adaptive fit
+    // (night-cafe-5's law, honest but uneven beside its siblings),
+    // so the owner's guides are worded to fit — none steps down.
+    let pill_scale = super::sheet_lines::pill_scale;
+    for label in labels.iter().filter(|l| l.word.starts_with("//")) {
+        assert_eq!(
+            label.scale,
+            pill_scale(),
+            "the guide {:?} paints at the body tier",
+            label.word
+        );
+    }
+    // The cells around the labels: the two save rows lead, the two
+    // verbs close, and no canvas pill rides anywhere.
+    assert_eq!(cells[0].word, "save-setup");
+    assert_eq!(cells[1].word, "setup-float-position");
+    assert!(
+        !cells.iter().any(|c| c.word.ends_with("x1200")),
+        "no canvas pill"
+    );
+}
+
+#[test]
+#[ignore = "the local visual preview lane — the oQs-control at three scroll depths to /tmp for the eye"]
+fn oqs_control_window_preview() {
+    // night-cybermaster-5: the revised window rendered whole, at
+    // scroll zero and at the scroll ceiling, for the eye that reads
+    // the gap lines against the blackhole.
+    let (w, h) = (1280, 800);
+    let s = style();
+    for (name, scroll) in [("top", 0), ("middle", -2), ("bottom", -1)] {
+        let view = window_view();
+        let max = window_scroll_max(&view, w, h);
+        let scroll = match scroll {
+            -1 => max,
+            -2 => max / 2,
+            other => other,
+        };
+        let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
+        let mut chrome = chrome_window(view, (w - 70, 20));
+        chrome.window_origin = (180, 60);
+        chrome.window_scroll = scroll;
+        render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
+        let mut out = Vec::with_capacity((w * h * 3) as usize);
+        for px in &pixels {
+            out.push(((px >> 16) & 0xFF) as u8);
+            out.push(((px >> 8) & 0xFF) as u8);
+            out.push((px & 0xFF) as u8);
+        }
+        let mut ppm = format!("P6\n{w} {h}\n255\n").into_bytes();
+        ppm.extend_from_slice(&out);
+        std::fs::write(format!("/tmp/oqs_control_window_{name}.ppm"), ppm)
+            .expect("the preview writes");
+    }
 }

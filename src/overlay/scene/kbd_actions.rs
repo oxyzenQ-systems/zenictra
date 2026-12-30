@@ -201,7 +201,7 @@ impl SceneState {
                     }
                 }
             }
-            // The add-colors verb (night-cybercryo-21, the ARM): the
+            // The add-color verb (night-cybercryo-21, the ARM): the
             // click opens the color lane's keyboard — a fresh Color
             // form while none stands, the indicator judging the
             // buffer at once (a complete hex only: a prefix is a
@@ -215,7 +215,7 @@ impl SceneState {
                     self.kbd_form = Some(KbdForm::new(KbdLane::Color));
                 }
             }
-            // The save-colors verb (the COMMIT): the color lane's
+            // The save-color verb (the COMMIT): the color lane's
             // judge runs on the click — the hex applies REALTIME and
             // its slot saves when the law allows; a duplicate refuses
             // on the debug row ("duplicate colors"), a wrong format
@@ -252,7 +252,7 @@ impl SceneState {
                     }
                 }
             }
-            // The del-colors verb (the owner's rename of
+            // The del-color verb (the owner's rename of
             // remove-colors, and night-cybercryo-21's "delete if
             // wrong input"): a TYPED buffer clears whole first; with
             // nothing typed, the active color's saved slot frees —

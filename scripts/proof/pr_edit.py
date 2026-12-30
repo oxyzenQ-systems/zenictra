@@ -213,7 +213,11 @@ WINDOW_REGION = (363, 95, 917, 625)
 # and added the rule-margin law (the header one row shorter, 3 px of
 # breathing around every content rule) — the unit pin (the edit
 # battery row centers test) and these pixels moved together.
-WINDOW_SETUP_ROW_CENTER = (500, 350)
+# night-cybermaster-5, the owner's gap-line revision retired the
+# rule that stood between the save row and the float door: the
+# save row holds (440, 282), the float door rose one rule slot to
+# (500, 313) — the unit pin and these pixels moved together again.
+WINDOW_SETUP_ROW_CENTER = (500, 313)
 WINDOW_SAVE_ROW_CENTER = (440, 282)
 # The settle lane's two honest verdicts (night-kafein-1, the diff
 # law): a settle that moved bytes prints SAVED, a settle over an

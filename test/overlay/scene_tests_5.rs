@@ -8,12 +8,14 @@
 use super::testkit::window_view;
 use super::*;
 #[test]
-fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
-    // night-cybergym-13, the owner's ask: "put this animation below
-    // the canvas-screen-autodetect button" — the motion's label
-    // row stands BELOW the canvas preset cells and ABOVE the opening
-    // doors, the six doors carry their file spellings, the default
-    // wears [active], and every cell's click is the SetMotion door.
+fn the_bubble_animation_row_rides_below_the_theme_and_above_the_opening() {
+    // night-cybergym-13, the owner's ask stood the motion below the
+    // canvas presets; night-cybermaster-5, the owner's revision put
+    // it in the LOOK group — below the theme cells, above the
+    // opening doors (the canvas row is an indicator with no cell
+    // now). The six doors carry their file spellings, the default
+    // wears the silent mark, and every cell's click is the SetMotion
+    // door.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
     for word in [
@@ -29,10 +31,6 @@ fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
             "the motion row carries `{word}`"
         );
     }
-    let canvas = cells
-        .iter()
-        .position(|c| c.word == "1920x1200")
-        .expect("the canvas preset row rides the estate");
     let motion = cells
         .iter()
         .position(|c| c.word == "aurora-lift")
@@ -48,9 +46,13 @@ fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
         cells[opening].word, "oQs",
         "the default door wears the mark"
     );
+    let theme = cells
+        .iter()
+        .position(|c| c.action == SheetAction::SetTheme(crate::settings::AdcTheme::OQs))
+        .expect("the theme row rides the estate");
     assert!(
-        canvas < motion && motion < opening,
-        "the motion row stands between the canvas presets and the opening"
+        theme < motion && motion < opening,
+        "the motion row stands between the theme and the opening"
     );
     assert!(
         opening < cells.len() - SHEET_FOOTER_CELLS,
@@ -86,14 +88,13 @@ fn the_bubble_animation_row_rides_below_the_canvas_and_above_the_opening() {
 #[test]
 fn a_taller_estate_scrolls_inside_the_same_frame() {
     // The owner's law in the large (night-cybergym-4): a fat estate
-    // — ten canvas presets, ten saved colors, eight named sessions
-    // — rides the SAME fixed frame the shipped one does, its rows
-    // wrapping inside the fixed content width and scrolling inside
-    // the same viewport; the ceiling grows, the window does not.
+    // — ten saved colors, eight named sessions — rides the SAME
+    // fixed frame the shipped one does, its rows wrapping inside the
+    // fixed content width and scrolling inside the same viewport;
+    // the ceiling grows, the window does not. (The ten canvas
+    // presets it once carried left the estate at night-cybermaster-5:
+    // the canvas row is an indicator alone.)
     let mut view = window_view();
-    view.canvases = (0..10)
-        .map(|i| (1280u32 + i * 64, 720u32 + i * 32))
-        .collect();
     view.colors = (0..10)
         .map(|i| Rgb {
             r: 10 * i as u8,
@@ -114,14 +115,16 @@ fn a_taller_estate_scrolls_inside_the_same_frame() {
     );
     // The ceiling still lands the deepest row on the viewport's
     // floor (the arithmetic holds at any estate size).
-    let (panel, _, cells, _) = window_surface_centered_at(&view, 1920, 1200, fat_max);
+    let (panel, _, cells, labels) = window_surface_centered_at(&view, 1920, 1200, fat_max);
     let (_viewport_top, viewport_bottom) = window_viewport(panel);
     let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
+    let labels_to = labels.len().saturating_sub(SHEET_FOOTER_LABELS);
     let deepest = cells[..footer_from]
         .iter()
         .map(|c| c.rect.1 + c.rect.3)
+        .chain(labels[..labels_to].iter().map(|l| l.rect.1 + l.rect.3))
         .max()
-        .expect("the fat estate carries content cells");
+        .expect("the fat estate carries content rows");
     assert_eq!(
         deepest, viewport_bottom,
         "the fat estate's deepest row lands on the floor"
@@ -369,7 +372,7 @@ fn the_type_button_stays_inside_the_color_sections_window() {
             })
             .collect();
         let (panel, _, cells, _) = window_surface_centered(&view, 1920, 1200);
-        for word in ["add-colors", "del-colors"] {
+        for word in ["add-color", "del-color"] {
             let cell = cells
                 .iter()
                 .find(|c| c.word == word)

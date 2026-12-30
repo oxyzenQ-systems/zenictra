@@ -81,7 +81,7 @@ pub(crate) fn chrome(console: (i32, i32)) -> Chrome {
 /// fixture's stale hexagon retired at night-cafe-3, the shapes
 /// following the style now), 48 px, full fade, adaptive — with
 /// two saved color slots, one named session (the active one),
-/// four live bubbles, the default canvas preset, and a
+/// four live bubbles, and a
 /// 1920x1200 live output (the estate's own machine).
 pub(crate) fn window_view() -> WindowView {
     WindowView {
@@ -122,8 +122,6 @@ pub(crate) fn window_view() -> WindowView {
         ],
         selected_key: 1,
         kbd_form: None,
-        canvases: vec![crate::settings::DEFAULT_CANVAS],
-        canvas: crate::settings::DEFAULT_CANVAS,
         live: (1920, 1200),
         panel_height: None,
     }

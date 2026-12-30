@@ -153,7 +153,7 @@ fn the_engine_cells_carry_the_active_mark() {
     assert!(
         labels
             .iter()
-            .any(|l| l.word == "oQs-ZADC engine: low-latency"),
+            .any(|l| l.word == "oQs-ZADC engine tune: low-latency"),
         "the oQs-ZADC label carries the live profile"
     );
 }
@@ -213,22 +213,22 @@ fn the_color_cells_paint_their_swatches() {
     assert!(
         cells
             .iter()
-            .any(|c| c.word == "add-colors" && c.action == SheetAction::AddColors),
+            .any(|c| c.word == "add-color" && c.action == SheetAction::AddColors),
         "the color lane's save verb rides the row"
     );
     assert!(
         cells
             .iter()
-            .any(|c| c.word == "del-colors" && c.action == SheetAction::DropColor),
-        "the del-colors verb rides the row (the owner's rename)"
+            .any(|c| c.word == "del-color" && c.action == SheetAction::DropColor),
+        "the del-color verb rides the row (the owner's rename)"
     );
     let mut lone = window_view();
     lone.colors.truncate(1);
     let (_, _, cells, _) = window_surface_centered(&lone, 1920, 1200);
     let drop = cells
         .iter()
-        .find(|c| c.word == "del-colors")
-        .expect("the del-colors cell");
+        .find(|c| c.word == "del-color")
+        .expect("the del-color cell");
     assert!(drop.dimmed, "the last slot never drops (the dim names it)");
 }
 
@@ -278,47 +278,44 @@ fn the_session_pills_carry_the_active_mark() {
 }
 
 #[test]
-fn the_canvas_cells_and_their_floor_law() {
-    // The canvas lane (night-cybergym-4, the adaptive law): the
-    // LIVE output names itself in the label (the machine's own
-    // truth, read from the compositor — never a stored guess),
-    // the presets ride as pills with [active] on the active one,
-    // and the add-custom/del-custom cells are GONE: zenictra is
-    // dynamic and aware of the OS's own condition (a 4K/8K gaming
-    // panel is the same truth, the kernel the only limit), so a
-    // curated preset list needs no adoption buttons. The preset
-    // table is the file's own lane (hand edits while zenictra is
-    // off).
-    let mut view = window_view();
-    view.canvases = vec![crate::settings::DEFAULT_CANVAS, (2560, 1600)];
-    view.canvas = (2560, 1600);
+fn the_canvas_row_is_an_indicator_alone() {
+    // The canvas lane (night-cybermaster-5, the owner's word): the
+    // row is an INDICATOR alone. The label names the LIVE output —
+    // the machine's own truth, read from the compositor, never a
+    // stored guess — and no cell rides under it: the preset pills
+    // night-cybermaster-4 left, the [active] flag they carried and
+    // the add-custom/del-custom cells retired before them are all
+    // gone with their action, because zenictra is adaptive and
+    // nothing about the screen size needs editing. The word order
+    // is the owner's: autodetect first.
+    let view = window_view();
     let (_, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
     assert!(
         labels
             .iter()
-            .any(|l| l.word == "canvas-screen-autodetect: 1920x1200"),
-        "the label names the LIVE output, not the preset"
+            .any(|l| l.word == "autodetect-canvas-screen: 1920x1200"),
+        "the label names the LIVE output in the owner's word order"
     );
-    let canvas_words: Vec<&str> = cells
+    assert!(
+        !labels
+            .iter()
+            .any(|l| l.word.starts_with("canvas-screen-autodetect")),
+        "the old word order is retired"
+    );
+    let preset_cells: Vec<&str> = cells
         .iter()
-        .filter(|c| matches!(c.action, SheetAction::SetCanvas(_)))
+        .filter(|c| c.word.ends_with("x1200") || c.word.ends_with("x1600"))
         .map(|c| c.word.as_str())
         .collect();
-    assert_eq!(canvas_words, ["1920x1200", "2560x1600"]);
-    // night-cafe-5: the live preset's flag alone (the silent state).
-    let actives: Vec<bool> = cells
-        .iter()
-        .filter(|c| matches!(c.action, SheetAction::SetCanvas(_)))
-        .map(|c| c.active)
-        .collect();
-    assert_eq!(actives, [false, true], "the live preset alone is flagged");
-    // The retirement: no adoption cell, no drop cell — the canvas
-    // rows carry preset pills only.
+    assert!(
+        preset_cells.is_empty(),
+        "no canvas preset cell rides the window any more: {preset_cells:?}"
+    );
     assert!(
         !cells
             .iter()
             .any(|c| c.word == "add-custom" || c.word == "del-custom"),
-        "the adoption cells are retired"
+        "the adoption cells stay retired"
     );
 }
 

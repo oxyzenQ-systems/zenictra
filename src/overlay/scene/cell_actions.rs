@@ -25,7 +25,7 @@ impl SceneState {
         // action OUTSIDE the form resolves it — a click IS the
         // intent marker, and the form's own cells (the input field,
         // the grid, the verbs — the ARM verbs included since
-        // night-cybercryo-21: add-session and add-colors OPEN the
+        // night-cybercryo-21: add-session and add-color OPEN the
         // keyboard, they never close it) are the only ones that
         // keep it standing.
         if !matches!(
@@ -192,15 +192,6 @@ impl SceneState {
             SheetAction::SetColor(color) => {
                 self.settings.color = color;
                 self.style.gradient_start = color;
-            }
-            // A canvas preset pill: it becomes the active one (the
-            // default-layout coordinate space). night-cybergym-4: the
-            // adoption/drop lanes are retired with their cells — the
-            // OS's own condition is the truth the label names, the
-            // kernel is the limit, and the preset list is the file's
-            // own curated lane (hand edits while zenictra is off).
-            SheetAction::SetCanvas(preset) => {
-                self.settings.canvas = preset;
             }
             // The color dot's cycle (night-cybercryo-2): the live
             // color walks the saved list forward, wrapping — the

@@ -66,7 +66,7 @@ fn the_commit_law_judges_the_owners_own_examples() {
     }
     // The owner's duplicate law (night-cybercryo-2): the debug row
     // says "duplicate colors" — the re-apply lane retired with the
-    // del-colors verb owning the cleanup.
+    // del-color verb owning the cleanup.
     match color_commit_judge("#a855f7", &colors) {
         ColorVerdict::Refuse(word) => {
             assert_eq!(word, verdicts::DUPLICATE_COLOR, "the owner's own word")

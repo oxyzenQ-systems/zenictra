@@ -196,9 +196,14 @@ fn the_edit_battery_row_centers_hit_their_cells() {
     // pair settled at save-setup 282, the float door 350 — both
     // still INSIDE the viewport at scroll zero, the battery never
     // scrolls.
+    // still INSIDE the viewport at scroll zero, the battery never
+    // scrolls. night-cybermaster-5, the owner's gap-line revision
+    // retired the rule between the two rows: the save holds its
+    // center (440, 282), the float door rose one rule slot to
+    // (500, 313) — pr_edit.py's two constants moved with it.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1280, 720);
-    for (x, y, word) in [(500, 350, "setup-float-position"), (440, 282, "save-setup")] {
+    for (x, y, word) in [(500, 313, "setup-float-position"), (440, 282, "save-setup")] {
         let hit = cells.iter().find(|c| {
             let (cx, cy, cw, ch) = c.rect;
             x >= cx && x < cx + cw && y >= cy && y < cy + ch
@@ -439,14 +444,19 @@ fn the_scroll_ceiling_lands_the_deepest_row_on_the_viewports_floor() {
     let view = window_view();
     let max = window_scroll_max(&view, 1920, 1200);
     assert!(max > 0, "the shipped estate scrolls");
-    let (panel, _, cells, _) = window_surface_centered_at(&view, 1920, 1200, max);
+    let (panel, _, cells, labels) = window_surface_centered_at(&view, 1920, 1200, max);
     let (_viewport_top, viewport_bottom) = window_viewport(panel);
+    // The deepest content row is a cell or a label, whichever sits
+    // lower (since night-cybermaster-5 the owner's parting guide —
+    // a label — stands under the last cell row of MASTER).
     let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
+    let labels_to = labels.len().saturating_sub(SHEET_FOOTER_LABELS);
     let deepest = cells[..footer_from]
         .iter()
         .map(|c| c.rect.1 + c.rect.3)
+        .chain(labels[..labels_to].iter().map(|l| l.rect.1 + l.rect.3))
         .max()
-        .expect("the estate carries content cells");
+        .expect("the estate carries content rows");
     assert_eq!(
         deepest, viewport_bottom,
         "the deepest row's bottom lands on the viewport's floor"
@@ -493,16 +503,21 @@ fn the_footer_pair_is_the_vecs_last_two_cells() {
 }
 
 #[test]
-fn the_opening_row_rides_below_the_canvas_presets() {
-    // night-cybergym-11, the owner's ask: "put this opening-cinematic
-    // below the canvas-screen-autodetect button" — the
-    // opening's label row stands BELOW the canvas preset cells, the
-    // two doors carry their file spellings, the saved one wears
-    // [active], and every cell's click is the SetOpening door.
+fn the_opening_row_rides_in_the_look_group_above_the_master_section() {
+    // night-cybergym-11, the owner's ask stood the opening below
+    // the canvas presets. night-cybermaster-5, the owner's revision:
+    // the bubble animation and the opening cinematic ride the LOOK
+    // group (style, size, fade, theme, motion, opening — no rule
+    // between them), the canvas row is an indicator with no cell,
+    // and the engine tune rides under MASTER — so the opening's
+    // doors stand BELOW the theme and motion cells and ABOVE the
+    // engine cells and the pinned footer. The doors carry their file
+    // spellings, the saved one wears the silent mark, and every
+    // cell's click is the SetOpening door.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
-    // The two doors, in the sheet's own listing order.
-    let doors = ["oQs", "blackhole-birth"];
+    // The owner's three doors (the sketch of night-cybermaster-5).
+    let doors = ["oQs", "oqs-laser", "blackhole-birth"];
     for word in doors {
         assert!(
             cells.iter().any(|c| c.word == word),
@@ -520,20 +535,19 @@ fn the_opening_row_rides_below_the_canvas_presets() {
             "a cell carries the {opening:?} door"
         );
     }
-    // The order: the opening cells sit BELOW the canvas preset row
-    // and ABOVE the pinned footer (the footer pair stays the vec's
-    // last two cells — pinned by its own test above).
-    let canvas = cells
-        .iter()
-        .position(|c| c.word == "1920x1200")
-        .expect("the canvas preset row rides the estate");
-    // The word alone is ambiguous since the rebrand — the theme
-    // cell spells the same `oQs [active]` — so the door is found by
-    // its action, and the action's cell carries the word.
-    let opening = cells
-        .iter()
-        .position(|c| c.action == SheetAction::SetOpening(crate::settings::AdcOpening::OQs))
-        .expect("the opening row rides the estate");
+    // The word alone is ambiguous since the rebrand — the theme and
+    // the motion cells spell the same `oQs` — so every row is found
+    // by its action.
+    let at = |action: SheetAction| {
+        cells
+            .iter()
+            .position(|c| c.action == action)
+            .expect("the row rides the estate")
+    };
+    let theme = at(SheetAction::SetTheme(crate::settings::AdcTheme::OQs));
+    let motion = at(SheetAction::SetMotion(crate::settings::AdcMotion::OQs));
+    let opening = at(SheetAction::SetOpening(crate::settings::AdcOpening::OQs));
+    let engine = at(SheetAction::SetEngine(crate::settings::AdcEngine::Adaptive));
     assert_eq!(
         cells[opening].word, "oQs",
         "the default door's word is bare (night-cafe-5)"
@@ -543,12 +557,16 @@ fn the_opening_row_rides_below_the_canvas_presets() {
         "the default door wears the silent mark"
     );
     assert!(
-        canvas < opening,
-        "the opening doors stand below the canvas presets"
+        theme < motion && motion < opening,
+        "the opening doors stand below the theme and the motion"
     );
     assert!(
-        opening < cells.len() - SHEET_FOOTER_CELLS,
-        "the opening row stands above the pinned footer"
+        opening < engine,
+        "the opening doors stand above the MASTER section's engine row"
+    );
+    assert!(
+        engine < cells.len() - SHEET_FOOTER_CELLS,
+        "the engine row stands above the pinned footer"
     );
     // A different saved opening moves the [active] mark — the mark
     // follows the sheet's own value.

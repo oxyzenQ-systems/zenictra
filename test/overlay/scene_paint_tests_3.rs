@@ -295,15 +295,17 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
         footer_zero.iter().any(|p| *p != scrim),
         "the footer's own cells paint (the theme cells over the scrim)"
     );
-    // The deep canvas row: at the ceiling it stands INSIDE the
-    // band and paints; at scroll zero its place is clipped empty
-    // (the region it would occupy below the viewport stays the
-    // panel's own scrim — asserted by the gap band above).
+    // The deep engine row (the last CELL row of the estate since
+    // night-cybermaster-5 — the canvas preset pill it once was is
+    // retired): at the ceiling it stands INSIDE the band and paints;
+    // at scroll zero its place is clipped empty (the region it would
+    // occupy below the viewport stays the panel's own scrim —
+    // asserted by the gap band above).
     let (_, _, cells_max, _) = window_surface(&view, w, h, (px, py), max);
     let deep = cells_max
         .iter()
-        .find(|c| c.word == "1920x1200")
-        .expect("the canvas preset row rides the estate");
+        .find(|c| c.action == SheetAction::SetEngine(crate::settings::AdcEngine::Balance))
+        .expect("the engine tune row rides the estate");
     assert!(
         deep.rect.1 >= viewport_top && deep.rect.1 + deep.rect.3 <= viewport_bottom,
         "the deepest row stands fully inside the band at the ceiling"
