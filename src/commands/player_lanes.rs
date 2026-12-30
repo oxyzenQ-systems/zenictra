@@ -382,7 +382,7 @@ pub(super) fn rebind_lane(
                         // the ONE writer now, the same lane every
                         // persist rides: both halves, one seal.
                         match crate::settings::save_unified(
-                            &session.config,
+                            session.config,
                             &session.scene.settings_snapshot(),
                         ) {
                             Ok(_) => {
