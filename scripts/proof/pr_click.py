@@ -154,12 +154,6 @@ PROOF_CONFIG = """\
 # zenictra proof config (night-vision-1): the click battery's fixed
 # layout. Written by the battery, never by hand.
 
-[global]
-opacity = 0.9
-gradient_start = "#a855f7"
-gradient_end = "#808080"
-size_px = 48
-
 [[bubbles]]
 key = "a"
 x = 300

@@ -13,10 +13,6 @@ use crate::keys::{Arrow, Key};
 pub(super) const SAMPLE: &str = r##"
 # zenictra configuration
 [global]
-opacity = 0.8
-gradient_start = "#a855f7"
-gradient_end = "#808080"
-size_px = 48
 console_x = 640
 console_y = 40
 
@@ -50,8 +46,8 @@ pub(super) fn the_console_place_parses_parks_and_persists() {
     );
     // A file that never parked it stays silent (None — the scene
     // falls back to the reserved top-right corner).
-    let bare = Config::parse("[global]\nsize_px = 48\n\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 1\n")
-        .expect("the bare file parses");
+    let bare =
+        Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 1\n").expect("the bare file parses");
     assert_eq!(bare.console, None, "no console keys, no park");
     assert!(
         !bare.to_toml().contains("console_x"),
@@ -71,24 +67,11 @@ pub(super) fn the_console_place_parses_parks_and_persists() {
 #[test]
 pub(super) fn parses_the_full_sample() {
     let config = Config::parse(SAMPLE).expect("the sample parses");
-    assert_eq!(config.global.opacity, 0.8);
-    assert_eq!(
-        config.global.gradient_start,
-        Rgb {
-            r: 0xa8,
-            g: 0x55,
-            b: 0xf7
-        }
-    );
-    assert_eq!(
-        config.global.gradient_end,
-        Rgb {
-            r: 0x80,
-            g: 0x80,
-            b: 0x80
-        }
-    );
-    assert_eq!(config.global.size_px, 48);
+    // night-cybermaster-6, the LTS close: the [global] look trio is
+    // RETIRED - the file's [global] carries the parked places alone
+    // and the look lives in [zxq]. The trio's own refusal is pinned
+    // in its own row below.
+    assert_eq!(config.console, Some((640, 40)));
     assert_eq!(config.bubbles.len(), 2);
     assert_eq!(config.bubbles[0].key, Key::Char('a'));
     assert_eq!(config.bubbles[0].x, 120);
@@ -178,18 +161,32 @@ pub(super) fn uppercase_keys_normalize_to_lowercase() {
 }
 
 #[test]
-pub(super) fn defaults_apply_when_global_is_missing() {
-    let config = Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n").expect("parses");
-    assert_eq!(config.global.opacity, DEFAULT_OPACITY);
-    assert_eq!(config.global.size_px, DEFAULT_SIZE_PX);
-    assert_eq!(
-        config.global.gradient_start,
-        Rgb::parse(DEFAULT_GRADIENT_START).unwrap()
-    );
-    assert_eq!(
-        config.global.gradient_end,
-        Rgb::parse(DEFAULT_GRADIENT_END).unwrap()
-    );
+pub(super) fn the_global_look_trio_is_retired_and_refuses() {
+    // night-cybermaster-6, the owner's LTS close: the [global] look
+    // trio (opacity, gradient pair, size) is RETIRED - one knob, one
+    // home, [zxq] owns the look - and a file that still carries one
+    // of the three is REFUSED with the line named and the fix told,
+    // never silently loaded from a dead mirror. The touch center
+    // reads the LIVE settings size (the desync fix), so no consumer
+    // of the mirror remains.
+    // The size and opacity BANDS are the settings lane's own law
+    // now (the [zxq] pins: 12..=64 and 0.3..=1.0, refused at the
+    // settings validate).
+    for key in ["opacity", "gradient_start", "gradient_end", "size_px"] {
+        let e = Config::parse(&format!(
+            "[global]\n{key} = 48\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n"
+        ))
+        .expect_err("the retired trio key refuses");
+        let text = e.to_string();
+        assert!(
+            text.contains("retired") && text.contains("[zxq]"),
+            "the refusal names the retirement and the fix: {text}"
+        );
+        assert!(
+            matches!(e, ConfigError::Parse { line: 2, .. }),
+            "the refusal names the line: {text}"
+        );
+    }
 }
 
 #[test]
@@ -202,43 +199,36 @@ pub(super) fn a_missing_mode_line_is_the_clean_new_shape() {
 }
 
 #[test]
-pub(super) fn integer_in_a_float_field_is_accepted() {
-    let config = Config::parse("[global]\nopacity = 1\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n")
-        .expect("opacity = 1 parses as 1.0");
-    assert_eq!(config.global.opacity, 1.0);
-}
-
-#[test]
 pub(super) fn comments_outside_strings_are_ignored() {
     let config = Config::parse(
-        "# top note\n[global] # table note\nopacity = 0.5 # half\n\
-         [[bubbles]]\nkey = \"a\" # the letter\nx = 3\ny = 4\n",
+        "# top note\n[global] # table note\nconsole_x = 640 # the station\n\
+         console_y = 40 # the pair\n[[bubbles]]\nkey = \"a\" # the letter\nx = 3\ny = 4\n",
     )
     .expect("comments parse");
-    assert_eq!(config.global.opacity, 0.5);
+    assert_eq!(config.console, Some((640, 40)));
     assert_eq!(config.bubbles[0].x, 3);
 }
 
 #[test]
 pub(super) fn hash_inside_a_string_is_data() {
-    let config = Config::parse(
-        "[global]\ngradient_start = \"#a855f7\" # not a comment inside\n\
-         [[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n",
+    // The `#` inside a quoted value is DATA, never a comment cut:
+    // the quoted `#` reaches Key::parse whole (a strip at the `#`
+    // would read a never-closing string instead), and the refusal
+    // names the value the string carried.
+    let e = Config::parse(
+        "[global]\nconsole_x = 640\nconsole_y = 40\n\
+         [[bubbles]]\nkey = \"#\"\nx = 1\ny = 2\n",
     )
-    .expect("the in-string # survives");
-    assert_eq!(
-        config.global.gradient_start,
-        Rgb {
-            r: 0xa8,
-            g: 0x55,
-            b: 0xf7
-        }
+    .expect_err("the hash is not a domain key");
+    assert!(
+        e.to_string().contains("`#` — a key is"),
+        "the refusal names the in-string value it carried: {e}"
     );
 }
 
 #[test]
 pub(super) fn parse_errors_name_the_line() {
-    let bad = "[global]\nopacity = 0.5\nnonsense\n";
+    let bad = "[global]\nconsole_x = 640\nnonsense\n";
     let e = Config::parse(bad).expect_err("the stray word refuses");
     match e {
         ConfigError::Parse { line, .. } => assert_eq!(line, 3),
@@ -329,52 +319,6 @@ pub(super) fn the_fifty_domain_keys_validate_at_the_ceiling() {
     config
         .validate()
         .expect("the full domain validates at the ceiling");
-}
-
-#[test]
-pub(super) fn size_px_out_of_band_refuses() {
-    for bad in [11, 65] {
-        let e = Config::parse(&format!("[global]\nsize_px = {bad}\n")).and_then(|c| c.validate());
-        assert!(
-            matches!(e, Err(ConfigError::Validate(ref t)) if t.contains("size_px")),
-            "size {bad} must refuse"
-        );
-    }
-}
-
-#[test]
-pub(super) fn opacity_out_of_band_refuses() {
-    for bad in ["0.05", "1.5"] {
-        let e = Config::parse(&format!("[global]\nopacity = {bad}\n")).and_then(|c| c.validate());
-        assert!(
-            matches!(e, Err(ConfigError::Validate(ref t)) if t.contains("opacity")),
-            "opacity {bad} must refuse"
-        );
-    }
-}
-
-#[test]
-pub(super) fn opacity_floor_is_inclusive() {
-    // night-cybergym-4: the floor rose to 0.3 (the owner's law —
-    // below it the overlay is hard to see); the parse still accepts
-    // the byte (the mirror is a seed lane), the VALIDATE band
-    // refuses what the floor now names.
-    let config = Config::parse("[global]\nopacity = 0.3\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n")
-        .expect("0.3 is legal");
-    assert_eq!(config.global.opacity, 0.3);
-    let legacy = Config::parse("[global]\nopacity = 0.1\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 2\n");
-    assert!(
-        legacy.and_then(|c| c.validate()).is_err(),
-        "0.1 is now below the owner's floor"
-    );
-}
-
-#[test]
-pub(super) fn bad_color_refuses() {
-    for bad in ["a855f7", "#a85", "#a855f", "purple"] {
-        let e = Config::parse(&format!("[global]\ngradient_start = \"{bad}\"\n"));
-        assert!(e.is_err(), "color {bad} must refuse");
-    }
 }
 
 #[test]
@@ -484,7 +428,7 @@ pub(super) fn negative_coordinates_refuse() {
 
 #[test]
 pub(super) fn empty_bubble_list_refuses() {
-    let e = Config::parse("[global]\nopacity = 0.5\n").expect_err("no bubbles");
+    let e = Config::parse("[global]\nconsole_x = 1\nconsole_y = 1\n").expect_err("no bubbles");
     match e {
         ConfigError::Validate(text) => {
             assert!(text.contains("no [[bubbles]]"), "got {text}")

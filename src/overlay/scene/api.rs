@@ -98,6 +98,17 @@ impl Scene {
         self.state.settings.engine
     }
 
+    /// The LIVE bubble size, pixels (night-cybermaster-6, the desync
+    /// fix): the touch center must land at the center of the bubble
+    /// the SCENE renders — the size row changes `settings.size_px`
+    /// realtime, and the touch lane reading a stale mirror (the
+    /// retired [global] trio's boot-time copy) landed the press off
+    /// the rendered center by half the difference for the rest of
+    /// the session. One source of truth: the settings, read live.
+    pub fn adc_size_px(&self) -> i32 {
+        self.state.settings.size_px
+    }
+
     /// The live oQs-ZADC settings, snapshotted for the ONE writer
     /// (night-cybergym-3): the player's persist lanes write the
     /// whole estate — the bubbles AND the settings — so a drag-save

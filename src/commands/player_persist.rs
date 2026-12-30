@@ -132,13 +132,6 @@ pub(crate) fn setting_changes(
             old.canvas.0, old.canvas.1, new.canvas.0, new.canvas.1
         ));
     }
-    if old.canvases != new.canvases {
-        out.push(format!(
-            "canvas presets {} -> {}",
-            old.canvases.len(),
-            new.canvases.len()
-        ));
-    }
     out
 }
 

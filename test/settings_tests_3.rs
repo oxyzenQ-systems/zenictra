@@ -9,6 +9,7 @@
 
 use std::path::Path;
 
+use super::hash::to_hex64;
 use super::tests::legacy_fixture;
 use super::tests_2::hex32;
 use super::{AdcEngine, AdcStyle, Session, Settings, save_unified_at, sha256, unified_toml};
@@ -504,4 +505,47 @@ fn a_semicolon_keyed_bubble_round_trips_a_session_layout() {
     let legacy = Session::parse_layout("a 10 20 pointer;b 30 40 pointer").expect("legacy loads");
     assert_eq!(legacy.len(), 2);
     assert_eq!(legacy[1].key, crate::keys::Key::Char('b'));
+}
+
+#[test]
+fn the_canvases_presets_table_is_retired_and_refuses() {
+    // night-cybermaster-6, the owner's LTS close: the [[canvases]]
+    // presets table is RETIRED with the pills that once switched it
+    // - the sealed file's own lane is gone, and a file that still
+    // carries the table is REFUSED with the fix named, never
+    // silently loaded. The active `canvas` in [zxq] stays (the
+    // pristine pad's fallback), its grammar unchanged.
+    use super::*;
+    let base = Settings::default();
+    let sealed = base.to_toml();
+    assert!(
+        !sealed.contains("[[canvases]]"),
+        "the writer ships no presets table: {sealed}"
+    );
+    // A file that still carries the table, honestly re-sealed over
+    // the doctored bytes (the refusal must be the TABLE's own, not
+    // the seal's - the hash lane is the first verdict, so the test
+    // seals its own forgery with the crate's own digest lane).
+    let doctored = sealed.replace(
+        "\n[[colors]]",
+        "[[canvases]]\nsize = \"2560x1600\"\n\n[[colors]]",
+    );
+    let (body, _) = doctored.split_once("hash-sha256").expect("the seal marker");
+    let cover_end = body.len();
+    let digest = to_hex64(&sha256(&doctored.as_bytes()[..cover_end]));
+    let text = format!("{body}hash-sha256 = \"{digest}\"\n");
+    let refusal =
+        Settings::parse(&text, Path::new("/tmp/zen.toml")).expect_err("the retired table refuses");
+    let words = refusal.to_string();
+    assert!(
+        words.contains("`[[canvases]]` is retired") && words.contains("delete the table"),
+        "the refusal names the retirement and the fix: {words}"
+    );
+    // The active canvas keeps its own grammar and default.
+    assert_eq!(base.canvas, crate::settings::DEFAULT_CANVAS);
+    assert_eq!(
+        crate::settings::parse_canvas("2560x1600"),
+        Ok((2560, 1600)),
+        "the WxH grammar stands for the active canvas"
+    );
 }

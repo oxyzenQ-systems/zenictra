@@ -27,7 +27,7 @@
 //! refusal: a redirect into `/tmp` or its kin is refused named).
 //! The owner's law, night-cybergym-3: "make the zenictra config
 //! one file" — the settings live in the BUBBLE config's own file, as the
-//! `[zxq]`, `[[colors]]`, `[[canvases]]`, and `[[sessions]]`
+//! `[zxq]`, `[[colors]]`, and `[[sessions]]`
 //! sections under a trailing SHA-256 `hash-sha256` line (the key
 //! names its algorithm — night-cybergym-4, the owner's
 //! simpler-and-faster law) that seals the
@@ -131,9 +131,6 @@ pub const SESSION_NAME_MAX: usize = 24;
 /// the machine the estate was built on — 1920x1200, the coordinate
 /// space the default layout generates for.
 pub const DEFAULT_CANVAS: (u32, u32) = (1920, 1200);
-
-/// The maximum canvas presets (the owner's law).
-pub const CANVAS_SLOTS_MAX: usize = 10;
 
 /// The opening cinematic (night-cybergym-11, the owner's ask; trimmed
 /// to two at night-cybergym-13 by the owner's own verdict; the
@@ -366,14 +363,13 @@ pub struct Settings {
     /// The named sessions, at most 50 (the owner's 50-slot law,
     /// night-cybercryo-3).
     pub sessions: Vec<Session>,
-    /// The canvas presets, at most 10 (night-masterzen-3): the
-    /// layout coordinate spaces the estate assumes — the default
-    /// 1920x1200 plus whatever the owner adopts for a bigger
-    /// machine.
-    pub canvases: Vec<(u32, u32)>,
-    /// The active canvas preset — the coordinate space the default
-    /// layout generates for (a fresh machine's bubbles space
-    /// themselves for this canvas).
+    /// The active canvas (night-cybermaster-6, the LTS close: the
+    /// `[[canvases]]` presets table is RETIRED with the pills that
+    /// once switched it — the sealed file's own lane, refused on
+    /// load with the fix named): the coordinate space a
+    /// still-pristine pad falls back to when the compositor has
+    /// named no output, and nothing else — the LIVE output owns the
+    /// spacing (`player_persist`'s `space_pristine_pad`).
     pub canvas: (u32, u32),
 }
 
@@ -394,7 +390,6 @@ impl Default for Settings {
             theme: AdcTheme::default(),
             colors: vec![Rgb::parse("#a855f7").expect("the built-in default color")],
             sessions: Vec::new(),
-            canvases: vec![DEFAULT_CANVAS],
             canvas: DEFAULT_CANVAS,
         }
     }

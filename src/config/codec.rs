@@ -7,7 +7,6 @@
 //! concern one file: mod.rs owns the types, this file owns the
 //! text-to-Config grammar.
 
-use super::mutate::expect_default_color;
 use super::*;
 
 /// The [[bubbles]] rows alone, the shared half of every writer
@@ -69,14 +68,14 @@ impl Config {
             Sessions,
         }
 
-        // The [global] table: every field optional, defaults applied
-        // at the end (a partial [global] is legal — the field the
-        // file omits rides the default).
-        let mut opacity: Option<f64> = None;
-        let mut gradient_start: Option<Rgb> = None;
-        let mut gradient_end: Option<Rgb> = None;
-        let mut size_px: Option<i32> = None;
-
+        // The [global] table since night-cybermaster-6 (the LTS
+        // close): the two parked PLACES alone. The look trio that
+        // once mirrored [zxq] (opacity, gradient pair, size) is
+        // RETIRED — one knob, one home, [zxq] owns the look — and a
+        // file that still carries one of the three is REFUSED with
+        // the line named and the fix told, never silently loaded
+        // from a dead mirror.
+        //
         // The oQs-control console's parked place (night-masterzen-3):
         // the console is movable chrome — one pair of keys under
         // [global]. The oQs-control WINDOW's parked place
@@ -214,27 +213,14 @@ impl Config {
                     ));
                 }
                 Section::Global => match key {
-                    "opacity" => {
-                        let v = expect_float(value_text, line_no)?;
-                        opacity = Some(v);
-                    }
-                    "gradient_start" => {
-                        let s = expect_string(value_text, line_no)?;
-                        let c = Rgb::parse(&s)
-                            .map_err(|e| err(line_no, &format!("gradient_start: {e}")))?;
-                        gradient_start = Some(c);
-                    }
-                    "gradient_end" => {
-                        let s = expect_string(value_text, line_no)?;
-                        let c = Rgb::parse(&s)
-                            .map_err(|e| err(line_no, &format!("gradient_end: {e}")))?;
-                        gradient_end = Some(c);
-                    }
-                    "size_px" => {
-                        let v = expect_int(value_text, line_no)?;
-                        size_px = Some(i32::try_from(v).map_err(|_| {
-                            err(line_no, "size_px does not fit in 12..=64 — absurd value")
-                        })?);
+                    "opacity" | "gradient_start" | "gradient_end" | "size_px" => {
+                        return Err(err(
+                            line_no,
+                            &format!(
+                                "`{key}` in [global] is retired — the look lives in [zxq] \
+                                 (one knob, one home); delete the line"
+                            ),
+                        ));
                     }
                     "console_x" => {
                         let v = expect_int(value_text, line_no)?;
@@ -264,9 +250,9 @@ impl Config {
                         return Err(err(
                             line_no,
                             &format!(
-                                "`{other}` — [global] names opacity, gradient_start, \
-                                 gradient_end, size_px, console_x, console_y, window_x, \
-                                 window_y"
+                                "`{other}` — [global] names console_x, console_y, \
+                                 window_x, window_y (the parked places alone; the look \
+                                 lives in [zxq])"
                             ),
                         ));
                     }
@@ -342,14 +328,6 @@ impl Config {
             text.lines().count(),
         )?;
 
-        let global = GlobalStyle {
-            opacity: opacity.unwrap_or(DEFAULT_OPACITY),
-            gradient_start: gradient_start
-                .unwrap_or_else(|| expect_default_color(DEFAULT_GRADIENT_START)),
-            gradient_end: gradient_end
-                .unwrap_or_else(|| expect_default_color(DEFAULT_GRADIENT_END)),
-            size_px: size_px.unwrap_or(DEFAULT_SIZE_PX),
-        };
         let console = match (console_x, console_y) {
             (Some(x), Some(y)) => Some((x, y)),
             (None, None) => None,
@@ -387,7 +365,6 @@ impl Config {
             }
         };
         let config = Self {
-            global,
             bubbles,
             console,
             window,

@@ -29,7 +29,9 @@
 # the old `mode` line is RETIRED — hold is the only behavior, the
 # key holds the touch down and the keyup lifts it. The parser still
 # accepts the line in any old file and ignores it; the writer never
-# writes it back):
+# writes it back). NOTE: the LTS close (night-cybermaster-6) is
+# coming for this lane too — the accepted `mode` line retires whole
+# short; keep your file clean:
 #   - TOUCH bubble (no `inject` line, the default): the bubble owns
 #     one slot on the virtual touchscreen — a key press plants a
 #     touch at the bubble's center and the keyup lifts it; two held
@@ -40,26 +42,22 @@
 #     keyboard. An ARROW-KEYED bubble is the arrow's own button —
 #     the arrow key fires it and the arrow event is real.
 #
-# The bands: opacity 0.3..=1.0 (the 30% floor, night-cybergym-4 —
-# below it the overlay is hard to see), size_px 12..=64, at most 50
-# bubbles, one bubble per key, coordinates are output pixels.
-# In-game, lower opacity keeps the overlay out of your eyesight.
-
-[global]
-opacity = 0.8
-# The LEGACY gradient lanes: still read at boot, and overwritten by
-# the picked theme's pair (the `[zxq]` theme and color rows below)
-# the first time the oQs-control writes the file. A fresh install
-# paints the oQs pair — the brand purple start, the deep slate end.
-gradient_start = "#a855f7"
-gradient_end = "#281838"
-size_px = 48
-# The oQs-control's parked places: the console chrome parks here once
-# dragged in the edit mode (absent keys mean the reserved top-right
-# corner); the settings window parks where its header grip is
-# released. The window's height is never written — 530 until the
-# bottom grip resizes it (300..=900), kept for the player's life,
-# 530 again on the next start.
+# THE LOOK (night-cybermaster-6, the LTS close): one knob, one
+# home — the look lives in [zxq] below (opacity 0.3..=1.0 with the
+# 30% floor, night-cybergym-4; size_px 12..=64). The [global] look
+# trio that once MIRRORED [zxq] here (opacity, gradient_start,
+# gradient_end, size_px) is RETIRED: a file that still carries one
+# of the three is refused with the line named and the fix told, and
+# the product never writes them again. A fresh file carries no
+# [global] at all until a place is parked.
+#
+# [global] carries the PARKED PLACES alone: the console chrome
+# parks here once dragged in the edit mode (absent keys mean the
+# reserved top-right corner); the settings window parks where its
+# header grip is released. The window's height is never written —
+# 530 until the bottom grip resizes it (300..=900), kept for the
+# player's life, 530 again on the next start. At most 50 bubbles,
+# one bubble per key, coordinates are output pixels.
 # console_x = 1220
 # console_y = 12
 # window_x = 640
@@ -118,16 +116,15 @@ y = 90
 # opening = "oQs"      # oQs | oqs-laser | blackhole-birth
 # motion = "oQs"       # oQs | aurora-lift | ripple | pulse | comet | liquid-sink
 # theme = "oQs"        # oQs | spaceship | z-cyber-blade | laser |
-#                      # mariana | terminal-amber | forest | carbon | atomic |
-#                      # cafe | depth-sea
+#                      # mariana | forest | carbon | aurora-borealis |
+#                      # codename-storm | tron-legacy-white | tron-legacy-blue
+#                      # (a RETIRED spelling refuses with the live word named)
 # color = "#a855f7"    # the live color: a theme's start, or your own #rrggbb
-# canvas = "1920x1200" # the active canvas preset
+# canvas = "1920x1200" # the active canvas — a still-pristine pad's
+#                      # fallback until the compositor names the output
 #
 # [[colors]]           # the saved color slots, at most fifty, one block each
 # hex = "#a855f7"
-#
-# [[canvases]]         # the canvas presets, at most ten
-# size = "1920x1200"
 #
 # [[sessions]]         # the named sessions, at most fifty: a layout
 # name = "..."         # with the look lanes riding beside it

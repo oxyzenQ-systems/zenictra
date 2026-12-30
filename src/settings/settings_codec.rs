@@ -93,7 +93,6 @@ impl Settings {
             Adc,
             Color,
             Session,
-            Canvas,
             /// The bubble config's lane: skipped whole.
             Foreign,
         }
@@ -107,7 +106,6 @@ impl Settings {
         let mut color: Option<Rgb> = None;
         let mut colors: Vec<Rgb> = Vec::new();
         let mut sessions: Vec<Session> = Vec::new();
-        let mut canvases: Vec<(u32, u32)> = Vec::new();
         let mut canvas: Option<(u32, u32)> = None;
         let mut section = Section::None;
         let mut pending = PendingSession::default();
@@ -126,7 +124,19 @@ impl Settings {
                 section = match name.trim() {
                     "colors" => Section::Color,
                     "sessions" => Section::Session,
-                    "canvases" => Section::Canvas,
+                    // night-cybermaster-6, the LTS close: the canvas
+                    // presets table is RETIRED with the pills that
+                    // once switched it — a file that still carries
+                    // the table is REFUSED with the fix named, never
+                    // silently loaded.
+                    "canvases" => {
+                        return Err(err(
+                            line_no,
+                            "`[[canvases]]` is retired — the canvas pills are gone \
+                             (night-cybermaster-5); the active canvas is `canvas` in \
+                             [zxq]; delete the table",
+                        ));
+                    }
                     // The bubble lane's arrays (night-cybergym-3, the
                     // unified file): skipped whole.
                     "bubbles" => Section::Foreign,
@@ -135,7 +145,7 @@ impl Settings {
                             line_no,
                             &format!(
                                 "unknown table `[[{other}]]` — the settings \
-                                      carry [zxq], [[colors]], [[sessions]], [[canvases]]"
+                                      carry [zxq], [[colors]], [[sessions]]"
                             ),
                         ));
                     }
@@ -213,15 +223,6 @@ impl Settings {
                         return Err(err(line_no, &format!("unknown key `{other}` in [zxq]")));
                     }
                 },
-                Section::Canvas => {
-                    if key != "size" {
-                        return Err(err(
-                            line_no,
-                            &format!("unknown key `{key}` in [[canvases]]"),
-                        ));
-                    }
-                    canvases.push(parse_canvas(&value).map_err(|e| err(line_no, &e))?);
-                }
                 Section::Color => {
                     if key != "hex" {
                         return Err(err(line_no, &format!("unknown key `{key}` in [[colors]]")));
@@ -284,11 +285,6 @@ impl Settings {
                 .unwrap_or_else(|| Rgb::parse("#a855f7").expect("the built-in default color")),
             colors,
             sessions,
-            canvases: if canvases.is_empty() {
-                vec![DEFAULT_CANVAS]
-            } else {
-                canvases
-            },
             canvas: canvas.unwrap_or(DEFAULT_CANVAS),
         })
     }
@@ -328,26 +324,6 @@ impl Settings {
                 "{} sessions — the law is at most {SESSION_SLOTS_MAX}; delete one \
                  before saving a new session",
                 self.sessions.len()
-            )));
-        }
-        if self.canvases.len() > CANVAS_SLOTS_MAX {
-            return Err(SettingsError::Validate(format!(
-                "{} canvas presets — the law is at most {CANVAS_SLOTS_MAX}; delete one \
-                 before adopting a new canvas",
-                self.canvases.len()
-            )));
-        }
-        if !self.canvases.contains(&DEFAULT_CANVAS) {
-            return Err(SettingsError::Validate(format!(
-                "the canvas presets carry no {} — the default canvas is the floor \
-                 law, it cannot be deleted",
-                canvas_to_string(DEFAULT_CANVAS)
-            )));
-        }
-        if !self.canvases.contains(&self.canvas) {
-            return Err(SettingsError::Validate(format!(
-                "the active canvas {} is not one of the saved presets",
-                canvas_to_string(self.canvas)
             )));
         }
         for session in &self.sessions {
@@ -477,7 +453,7 @@ pub(crate) fn read_settings_file(path: &Path) -> std::io::Result<String> {
     }
     if buf.len() as u64 > SETTINGS_FILE_MAX_BYTES {
         return Err(std::io::Error::other(
-            "the settings file exceeds the 64 KiB cap",
+            "the settings file exceeds the 128 KiB cap",
         ));
     }
     Ok(buf)

@@ -6,7 +6,7 @@
 use crate::config::{Config, atomic_write};
 use std::path::{Path, PathBuf};
 
-use super::codec::{fmt_opacity, read_settings_file};
+use super::codec::read_settings_file;
 use super::hash::{sha256, to_hex64};
 
 use super::*;
@@ -53,15 +53,14 @@ pub enum SaveOutcome {
 }
 
 /// The ONE writer (night-cybergym-3): the whole estate in one file
-/// — the bubbles and their `[global]` chrome, the settings' own
-/// `[zxq]` family — sealed by one SHA-256 hash over every byte
-/// above the seal line (night-cybergym-4: the owner's
-/// simpler-and-faster law, the key explicit — `hash-sha256`). The
-/// `[global]` legacy trio (opacity,
-/// gradient pair, size) mirrors the LIVE settings values, so the
-/// file never shows two numbers for one knob: `[zxq]` owns them,
-/// the `[global]` block is the old-file seed kept in sync at every
-/// write.
+/// — the bubbles, the parked chrome, and the settings' own `[zxq]`
+/// family — sealed by one SHA-256 hash over every byte above the
+/// seal line (night-cybergym-4: the owner's simpler-and-faster law,
+/// the key explicit — `hash-sha256`). Since night-cybermaster-6
+/// (the LTS close) `[global]` carries the parked places ALONE, and
+/// only once one exists: the look trio that once mirrored `[zxq]`
+/// here is retired — one knob, one home, `[zxq]` owns the look, and
+/// no dead mirror ships in the file ever again.
 pub fn unified_toml(config: &Config, settings: &Settings) -> String {
     let mut out = String::new();
     out.push_str("# zenictra configuration — ONE file (night-cybergym-3): the\n");
@@ -73,21 +72,13 @@ pub fn unified_toml(config: &Config, settings: &Settings) -> String {
     out.push_str("# `zenictra config-setup-new` plants a fresh one. NOTE: sha256sum\n");
     out.push_str("# of the WHOLE file will not match the seal BY DESIGN — a line\n");
     out.push_str("# cannot hash itself; verify the bytes ABOVE the seal line.\n\n");
-    out.push_str("[global]\n");
-    // The legacy trio, mirrored from the live settings: one truth,
-    // one mirror, never two numbers for one knob.
-    out.push_str(&format!("opacity = {}\n", fmt_opacity(settings.opacity)));
-    out.push_str(&format!(
-        "gradient_start = \"{}\"\n",
-        settings.color.to_hex()
-    ));
-    out.push_str(&format!(
-        "gradient_end = \"{}\"\n",
-        settings.theme.pair().1.to_hex()
-    ));
-    out.push_str(&format!("size_px = {}\n", settings.size_px));
-    // The console chrome's parked place: written only once it left
-    // the reserved corner (a fresh install's file stays lean).
+    // The parked chrome (night-cybermaster-6, the LTS close): the
+    // [global] table rides ONLY when a place exists — a fresh
+    // install's file carries no [global] at all (the look lives in
+    // [zxq], one knob one home; the trio mirror is retired).
+    if config.console.is_some() || config.window.is_some() {
+        out.push_str("[global]\n");
+    }
     if let Some((x, y)) = config.console {
         out.push_str(&format!("console_x = {x}\n"));
         out.push_str(&format!("console_y = {y}\n"));

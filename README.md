@@ -940,8 +940,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       the LTS close, night-cybermaster-6: a file that still names one
       is told the word to write, never silently booted on a pair it
       never named. Every pair rides the dark-end law (no end lighter
-      than 25% lightness); at boot the picked theme's pair wins
-      over the legacy `[global]` gradient end. The window's own
+      than 25% lightness); the `[zxq]` pair is the look's one home
+      (the `[global]` gradient mirror is retired,
+      night-cybermaster-6). The window's own
       panel stays pure black whatever the theme. The silent
       underline follows the LIVE color, never the saved theme word
       (night-kafein-1, the mark text retiring at night-cafe-5): a
@@ -1143,9 +1144,10 @@ every byte above the seal line. What it carries:
   to see; the fade is a BUBBLE property since night-cybercryo-21 —
   the console and the floating window paint at full opacity
   whatever it reads);
-- the whole-look theme (eleven presets, `oQs` the default;
-  at boot the picked pair wins over the legacy `[global]`
-  gradient), the active color and at most fifty saved color slots;
+- the whole-look theme (eleven presets, `oQs` the default; the
+  `[zxq]` pair is the look's ONE home since night-cybermaster-6 —
+  the `[global]` gradient mirror is retired with its lanes), the
+  active color and at most fifty saved color slots;
 - the oQs-ZADC engine profile (adaptive / low-latency /
   balance), the opening cinematic (oQs the default | oqs-laser |
   blackhole-birth), the bubble animation (oQs the default
@@ -1160,12 +1162,14 @@ every byte above the seal line. What it carries:
   lanes, a load applies them realtime; a session saved before the
   look lanes existed loads with its Nones, keeping the live values,
   nothing forced;
-- the canvas presets (at most ten: the default 1920x1200 plus the
-  customs adopted by hand — since night-cybermaster-5 the sealed
-  file's own lane: a still-pristine pad follows the LIVE output at
-  `on` (proportionally, written once) and the stored canvas is
-  only the fallback for a compositor that has named no output
-  yet; the pills that once switched it are retired).
+- the active canvas (`canvas` in `[zxq]`, the default 1920x1200):
+  a still-pristine pad follows the LIVE output at `on`
+  (proportionally, written once) and the stored canvas is only the
+  fallback for a compositor that has named no output yet. The
+  `[[canvases]]` presets table is RETIRED whole
+  (night-cybermaster-6, the LTS close: the pills that once
+  switched it are gone, and a file that still carries the table is
+  refused with the fix named).
 
 The window's session rows wire them live: `add-session` opens the
 name keyboard and `save-session` saves under the typed name (a

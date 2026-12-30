@@ -13,10 +13,6 @@ use crate::keys::{Arrow, Key};
 const SAMPLE: &str = r##"
 # zenictra configuration
 [global]
-opacity = 0.8
-gradient_start = "#a855f7"
-gradient_end = "#808080"
-size_px = 48
 console_x = 640
 console_y = 40
 
@@ -138,7 +134,7 @@ fn rgb_lerp_walks_and_clamps() {
 #[test]
 fn rebind_moves_the_key_and_keeps_the_box() {
     let mut config = Config::parse(
-        "[global]\nopacity = 0.8\n\n[[bubbles]]\nkey = \"a\"\nx = 300\ny = 400\nmode = \
+        "[[bubbles]]\nkey = \"a\"\nx = 300\ny = 400\nmode = \
          \"hold\"\n",
     )
     .expect("parses");
@@ -159,7 +155,7 @@ fn rebind_moves_the_key_and_keeps_the_box() {
 #[test]
 fn rebind_refuses_a_collision() {
     let mut config = Config::parse(
-        "[global]\nopacity = 0.8\n\n[[bubbles]]\nkey = \"a\"\nx = 10\ny = 20\nmode = \
+        "[[bubbles]]\nkey = \"a\"\nx = 10\ny = 20\nmode = \
          \"tap\"\n\n[[bubbles]]\nkey = \"b\"\nx = 30\ny = 40\nmode = \"tap\"\n",
     )
     .expect("parses");
@@ -175,7 +171,7 @@ fn rebind_refuses_a_collision() {
 #[test]
 fn rebind_refuses_the_same_key_and_a_stranger() {
     let mut config = Config::parse(
-        "[global]\nopacity = 0.8\n\n[[bubbles]]\nkey = \"a\"\nx = 10\ny = 20\nmode = \
+        "[[bubbles]]\nkey = \"a\"\nx = 10\ny = 20\nmode = \
          \"tap\"\n",
     )
     .expect("parses");
@@ -544,14 +540,10 @@ fn the_stray_toml_scan_names_every_collision_but_the_chosen_one() {
 }
 
 #[test]
-fn the_global_mirror_floor_equals_the_adc_truth_floor() {
-    // night-cybergym-4: the `[global]` mirror and the `[zxq]` truth
-    // carry ONE fade band — the two floors are pinned against each
-    // other so they cannot drift (the keys/filter law's own
-    // discipline, now the fade's too).
-    assert_eq!(
-        crate::config::MIN_OPACITY,
-        crate::settings::OPACITY_FLOOR,
-        "one knob, one floor — the mirror and the truth must agree"
-    );
+fn the_adc_floor_is_the_one_fade_band() {
+    // night-cybergym-6, the LTS close: the `[global]` mirror is
+    // retired — the fade band has ONE home, the settings' own
+    // `OPACITY_FLOOR`, and the band refusal is the settings
+    // validate's law (pinned in the settings suite).
+    assert_eq!(crate::settings::OPACITY_FLOOR, 0.3);
 }

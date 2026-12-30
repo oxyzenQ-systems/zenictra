@@ -120,7 +120,6 @@ pub(super) fn the_round_trip_carries_the_hash() {
             opening: Some(crate::settings::AdcOpening::BlackholeBirth),
             motion: Some(crate::settings::AdcMotion::Comet),
         }],
-        canvases: vec![crate::settings::DEFAULT_CANVAS, (2560, 1600)],
         canvas: (2560, 1600),
     };
     let text = settings.to_toml();
@@ -373,19 +372,20 @@ pub(super) fn the_session_layout_codec_round_trips() {
 }
 
 #[test]
-pub(super) fn the_first_run_seeds_from_the_legacy_config() {
-    // The migration law: an existing user's size and opacity carry
-    // into the planted settings; zen.toml owns them from here on.
-    let mut config = Config::default_config();
-    config.global.size_px = 32;
-    config.global.opacity = 0.5;
+pub(super) fn the_first_run_plants_the_settings_defaults() {
+    // night-cybermaster-6, the LTS close: the first run's seed is
+    // the settings' own DEFAULT whole — the [global] look trio that
+    // once carried a user's size and opacity over is retired (one
+    // knob, one home: [zxq] owns the look, and a fresh estate has
+    // no look to carry).
+    let config = Config::default_config();
     let dir = std::env::temp_dir().join(format!("adc-seed-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("the fixture dir");
     let path = dir.join("zen.toml");
     let planted = Settings::load_unified(&path, &config).expect("the first run plants");
-    assert_eq!(planted.size_px, 32);
-    assert_eq!(planted.opacity, 0.5);
+    assert_eq!(planted.size_px, 48);
+    assert_eq!(planted.opacity, 1.0);
     assert_eq!(
         planted.style,
         AdcStyle::OQs,
@@ -414,13 +414,12 @@ pub(super) fn the_fresh_plant_refuses_a_healthy_file_and_fixes_a_broken_one() {
     // through XDG only via load_at's explicit path seam; the verb's
     // own path law is pinned in the config tests.
     let path = dir.join("zenictra.toml");
-    // Missing -> plants (seeded from the default config's own
-    // opacity — the movement-square example's 0.8 — the seed law's
-    // own truth).
+    // Missing -> plants (the settings' own defaults — the seed law
+    // since the LTS close, night-cybermaster-6).
     let config = Config::default_config();
     let planted = Settings::load_unified(&path, &config).expect("the plant");
     let _ = std::fs::remove_dir_all(&dir);
-    assert_eq!(planted.opacity, config.global.opacity);
+    assert_eq!(planted.opacity, 1.0);
     assert_eq!(planted.style, AdcStyle::OQs);
     assert_eq!(planted.engine, AdcEngine::Adaptive);
     // (plant_fresh's own healthy-refuses verdict is exercised through
@@ -449,14 +448,13 @@ pub(super) fn the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_lo
         seen.push(pair);
     }
     assert_eq!(seen.len(), 11, "eleven themes, eleven distinct pairs");
-    // The default: the shipped constants themselves.
+    // The default: the shipped brand pair itself (the [global]
+    // mirror consts are retired — night-cybermaster-6, the LTS
+    // close; the bytes are pinned here in their one home).
     let (start, end) = AdcTheme::default().pair();
     assert_eq!(
         (start.to_hex(), end.to_hex()),
-        (
-            crate::config::DEFAULT_GRADIENT_START.to_string(),
-            crate::config::DEFAULT_GRADIENT_END.to_string()
-        ),
+        ("#a855f7".to_string(), "#281838".to_string()),
         "the default theme is the shipped look, byte for byte"
     );
     // The spelling round-trips (the file law).

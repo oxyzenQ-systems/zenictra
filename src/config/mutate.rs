@@ -25,12 +25,6 @@ impl Config {
     /// result back).
     pub fn default_config() -> Self {
         Self {
-            global: GlobalStyle {
-                opacity: DEFAULT_OPACITY,
-                gradient_start: expect_default_color(DEFAULT_GRADIENT_START),
-                gradient_end: expect_default_color(DEFAULT_GRADIENT_END),
-                size_px: DEFAULT_SIZE_PX,
-            },
             // The console parks in the reserved top-right corner
             // until the owner drags it (night-masterzen-3).
             console: None,
@@ -299,11 +293,4 @@ impl Config {
             ))),
         }
     }
-}
-
-/// The default colors are compile-time constants the parser and the
-/// default layout share; this helper keeps the unwrap out of two
-/// call sites and panics only on a typo in THIS file.
-pub(crate) fn expect_default_color(hex: &str) -> Rgb {
-    Rgb::parse(hex).expect("the built-in default colors are valid #rrggbb")
 }

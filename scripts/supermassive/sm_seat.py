@@ -39,23 +39,16 @@ if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
 
-# The seat's bubble half (night-depth-cleanup-2): the product's own
-# default layout — the arrow pad the seat's batteries' pixel rows
-# were calibrated on — under the battery's [global] mirror (the
-# settings' own trio, one truth, never two numbers for one knob).
-# Exactly the state the legacy flow's first load produced: the
-# player seeded the default config, the migration merged it with the
-# fixture's settings, one unified file sealed the whole estate.
+# The seat's bubble half (night-depth-cleanup-2; the [global] look
+# mirror retired at night-cybermaster-6, the LTS close): the
+# product's own default layout — the arrow pad the seat's
+# batteries' pixel rows were calibrated on — with the look's one
+# home in the [zxq] block plant_settings seals below. Exactly the
+# state the product's own first load produces today.
 SEAT_BUBBLE_CONFIG = """\
 # zenictra proof config (night-depth-cleanup-2): the supermassive
 # seat's bubble half — the product's default arrow pad, the shape
 # every seat battery's rows were calibrated against.
-
-[global]
-opacity = 0.9
-gradient_start = "#a855f7"
-gradient_end = "#281838"
-size_px = 48
 
 [[bubbles]]
 key = "up"

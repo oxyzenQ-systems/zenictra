@@ -110,36 +110,11 @@ pub fn inject_for_arrow(arrow: Arrow) -> BubbleInject {
     }
 }
 
-/// The bubble edge-length floor, pixels (the owner's spec).
+/// The bubble edge-length band, pixels (the owner's spec — the
+/// settings' `size_px` carries it; named here for the tests that pin
+/// the config lane's own laws against the same numbers).
 pub const MIN_SIZE_PX: i32 = 12;
-
-/// The bubble edge-length ceiling, pixels (the owner's spec).
 pub const MAX_SIZE_PX: i32 = 64;
-
-/// The opacity floor (night-cybergym-4, the owner's spec: 0.3 —
-/// below it the overlay is hard to see). The `[global]` mirror and
-/// the `[zxq]` truth carry ONE band: this equals
-/// [`crate::settings::OPACITY_FLOOR`], and the tests pin the two
-/// against each other so they cannot drift (the keys/filter law's
-/// own discipline).
-pub const MIN_OPACITY: f64 = 0.3;
-
-/// The brand purple, hex (the default gradient start — the owner's
-/// spec).
-pub const DEFAULT_GRADIENT_START: &str = "#a855f7";
-
-/// The deep slate, hex (the default gradient end — night-cybergym-6,
-/// oQs DEEP, the owner's pick: the brand purple's own hue held at
-/// true dark, the white letter ink riding 16.4:1 over it; the retired
-/// grey #808080 carried the estate's lowest ink contrast, 3.95:1
-/// under the WCAG AA body-text bar).
-pub const DEFAULT_GRADIENT_END: &str = "#281838";
-
-/// The default opacity (the owner's spec: 0.8).
-pub const DEFAULT_OPACITY: f64 = 0.8;
-
-/// The default bubble size, pixels (inside the 12..=64 band).
-pub const DEFAULT_SIZE_PX: i32 = 48;
 
 /// One parsed color: the `#rrggbb` text becomes three channels once,
 /// at validation, so the renderer never parses hex on a hot path.
@@ -284,19 +259,6 @@ impl fmt::Display for BubbleInject {
     }
 }
 
-/// The `[global]` table — the look every bubble shares.
-#[derive(Debug, Clone, PartialEq)]
-pub struct GlobalStyle {
-    /// The whole-bubble alpha, 0.3..=1.0 (see [`MIN_OPACITY`]).
-    pub opacity: f64,
-    /// The gradient's top color (the brand purple by default).
-    pub gradient_start: Rgb,
-    /// The gradient's bottom color (the grey by default).
-    pub gradient_end: Rgb,
-    /// The bubble edge length, `12..=64` pixels.
-    pub size_px: i32,
-}
-
 /// One `[[bubbles]]` entry: a physical key bound to a place on
 /// screen.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -317,19 +279,21 @@ pub struct Bubble {
     pub inject: BubbleInject,
 }
 
-/// The whole configuration: one `[global]` table plus the bubble
-/// list, in file order. `console` carries the oQs-control console's
-/// parked place (night-masterzen-3: the console is movable
-/// chrome — dragged in the edit mode, persisted here like any
-/// bubble's drop); `None` means the file never placed it and the
-/// scene parks it in the reserved top-right corner. `window`
-/// carries the oQs-control WINDOW's parked place (night-cybergym-3,
-/// the drag-by-header law — the grip row parks it, the same
-/// one-save lane); `None` means the window stands at the canvas's
-/// center.
+/// The whole configuration: the bubble list in file order plus the
+/// two parked places. `[global]` carries the places alone since
+/// night-cybermaster-6 (the LTS close: the look trio that once
+/// mirrored `[zxq]` is retired — one knob, one home, `[zxq]` owns
+/// the look; the touch center reads the LIVE settings size, never a
+/// mirror). `console` carries the oQs-control console's parked place
+/// (night-masterzen-3: the console is movable chrome — dragged in
+/// the edit mode, persisted here like any bubble's drop); `None`
+/// means the file never placed it and the scene parks it in the
+/// reserved top-right corner. `window` carries the oQs-control
+/// WINDOW's parked place (night-cybergym-3, the drag-by-header law —
+/// the grip row parks it, the same one-save lane); `None` means the
+/// window stands at the canvas's center.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Config {
-    pub global: GlobalStyle,
     pub bubbles: Vec<Bubble>,
     pub console: Option<(i32, i32)>,
     pub window: Option<(i32, i32)>,

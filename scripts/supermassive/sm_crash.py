@@ -93,11 +93,6 @@ from sm_report import Ledger, Step  # noqa: E402
 # crash ran). The 'w' bubble sits at (300, 400), well inside the
 # 1280x720 proof seat.
 _OLD_CONFIG = (
-    "[global]\n"
-    "opacity = 0.8\n"
-    'gradient_start = "#a855f7"\n'
-    'gradient_end = "#808080"\n'
-    "size_px = 48\n\n"
     '[[bubbles]]\nkey = "w"\nx = 300\ny = 400\nmode = "hold"\n\n'
     '[[bubbles]]\nkey = "a"\nx = 240\ny = 460\nmode = "hold"\n\n'
     '[[bubbles]]\nkey = "s"\nx = 300\ny = 520\nmode = "hold"\n\n'

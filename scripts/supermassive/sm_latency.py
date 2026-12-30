@@ -142,11 +142,6 @@ _HOLD_LETTER, _HOLD_CODE, _HOLD_SLOT = "a", 30, 5
 # battery's discipline; the restore on the way out is the engine's
 # own constant, imported, no mirror to drift).
 _LATENCY_CONFIG = (
-    "[global]\n"
-    "opacity = 0.8\n"
-    'gradient_start = "#a855f7"\n'
-    'gradient_end = "#808080"\n'
-    "size_px = 48\n\n"
     + "".join(
         f'[[bubbles]]\nkey = "{ch}"\nx = {100 + 60 * i}\ny = 560\nmode = "tap"\n\n'
         for i, ch in enumerate("qwert")

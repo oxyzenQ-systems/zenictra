@@ -475,6 +475,9 @@ mod lanes;
 #[path = "player_persist.rs"]
 mod persist;
 
+#[path = "player_rebind.rs"]
+mod rebind;
+
 use feed::poll_loop;
 
 // The tests' reach (night-cybercryo-3 split): the suite pins the moved

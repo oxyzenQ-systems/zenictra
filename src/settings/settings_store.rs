@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The settings store (night-cybercryo-3, the 600-LOC split): the persistence lanes moved whole from settings/mod.rs — load, load_unified, migrate, seeded_from, settings_body, to_toml, save_at — plus the read fence and its byte cap. One concern one file.
+//! The settings store (night-cybercryo-3, the 600-LOC split): the persistence lanes moved whole from settings/mod.rs — load, load_unified, migrate, settings_body, to_toml, save_at — plus the read fence and its byte cap. One concern one file.
 
 use crate::config::Config;
 #[cfg(test)]
@@ -65,8 +65,12 @@ impl Settings {
                 }
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                // The first-run shape: seed, plant, seal.
-                let settings = Self::seeded_from(config);
+                // The first-run shape: seed, plant, seal. Since
+                // night-cybermaster-6 the seed is the settings' own
+                // default whole — the [global] look trio that once
+                // carried a user's size and opacity over is retired
+                // (one knob, one home: [zxq] owns the look).
+                let settings = Settings::default();
                 settings.validate()?;
                 save_unified_at(path, config, &settings)?;
                 Ok(settings)
@@ -102,7 +106,7 @@ impl Settings {
                 });
             }
         };
-        let settings = from_legacy.unwrap_or_else(|| Self::seeded_from(config));
+        let settings = from_legacy.unwrap_or_else(Settings::default);
         settings.validate()?;
         save_unified_at(path, config, &settings)?;
         // The old store's retirement: renamed away (best-effort — a
@@ -125,18 +129,6 @@ impl Settings {
             }
         }
         Ok(settings)
-    }
-
-    /// The first-run defaults, seeded from the legacy bubble config:
-    /// a user's existing size and opacity carry over (the settings
-    /// file OWNS them live from here on — the legacy keys in
-    /// zenictra.toml were the migration seed, never a second source).
-    pub(crate) fn seeded_from(config: &Config) -> Self {
-        Settings {
-            size_px: config.global.size_px,
-            opacity: config.global.opacity,
-            ..Settings::default()
-        }
     }
 
     /// Parse the settings subset, verifying the hash line first (the
@@ -164,10 +156,6 @@ impl Settings {
         for slot in &self.colors {
             out.push_str("\n[[colors]]\n");
             out.push_str(&format!("hex = \"{}\"\n", slot.to_hex()));
-        }
-        for preset in &self.canvases {
-            out.push_str("\n[[canvases]]\n");
-            out.push_str(&format!("size = \"{}\"\n", canvas_to_string(*preset)));
         }
         for session in &self.sessions {
             out.push_str("\n[[sessions]]\n");

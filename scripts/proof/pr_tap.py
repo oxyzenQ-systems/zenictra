@@ -421,7 +421,8 @@ def safe_workdir(prefix: str, for_user: str | None = None) -> str:
 
 def plant_settings(config_dir: str, bubble_config: str, style: str = "circle") -> None:
     """Plant the battery's own settings: the caller's bubble half
-    (its curated [global] chrome and [[bubbles]] rows) sealed
+    (its [[bubbles]] rows; the [global] look mirror is retired -
+    night-cybermaster-6, the LTS close) sealed
     together with the battery's pinned [zxq] block under the CURRENT
     seal (night-depth-cleanup, the legacy fixture retired): the file
     is the unified zenictra.toml, and the seal is `hash-sha256` —

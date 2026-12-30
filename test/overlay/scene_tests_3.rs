@@ -40,26 +40,26 @@ fn the_click_center_law() {
 }
 
 #[test]
-fn the_style_carries_the_config_bands() {
-    // The scene style is the config's global table, verbatim.
-    let config = Config::parse(
-        "[global]\nopacity = 0.5\ngradient_start = \"#ff0000\"\ngradient_end = \
-         \"#0000ff\"\nsize_px = 24\n\n[[bubbles]]\nkey = \"z\"\nx = 3\ny = 4\nmode = \
-         \"tap\"\n",
-    )
-    .expect("parses");
+fn the_style_carries_the_settings_bands() {
+    // night-cybermaster-6, the LTS close: the style's one home is
+    // the SETTINGS (the [global] mirror is retired). The scene
+    // style is cut from the settings' own values, verbatim.
+    let settings = crate::settings::Settings {
+        size_px: 24,
+        opacity: 0.5,
+        theme: crate::settings::AdcTheme::ZCyberBlade,
+        ..crate::settings::Settings::default()
+    };
     let s = SceneStyle {
         shape: crate::settings::AdcStyle::Circle,
-        gradient_start: config.global.gradient_start,
-        gradient_end: config.global.gradient_end,
-        opacity: config.global.opacity,
-        size: config.global.size_px,
+        gradient_start: settings.color,
+        gradient_end: settings.theme.pair().1,
+        opacity: settings.opacity,
+        size: settings.size_px,
         edit_mode: false,
     };
     assert_eq!(s.size, 24);
     assert_eq!(s.opacity, 0.5);
-    assert_eq!(s.gradient_start.r, 0xFF);
-    assert_eq!(s.gradient_end.b, 0xFF);
 }
 
 #[test]

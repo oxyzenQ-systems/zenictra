@@ -52,9 +52,10 @@ fn the_seal_covers_the_whole_file_bubbles_and_all() {
 #[test]
 fn the_one_writer_round_trips_and_the_legacy_trio_mirrors() {
     // The unified writer: both halves round-trip through the seal,
-    // and the [global] legacy trio mirrors the LIVE settings (one
-    // truth, one mirror — the file never shows two numbers for one
-    // knob).
+    // and since night-cybermaster-6 (the LTS close) [global]
+    // carries the parked places ALONE: the look trio's mirror is
+    // retired — one knob, one home, [zxq] owns the look — and the
+    // file never ships a dead copy of a live number.
     let mut config = Config::default_config();
     config.console = Some((300, 200));
     let settings = Settings {
@@ -64,14 +65,14 @@ fn the_one_writer_round_trips_and_the_legacy_trio_mirrors() {
         ..Settings::default()
     };
     let text = unified_toml(&config, &settings);
-    // The mirror: the [global] trio answers the LIVE values.
-    assert!(text.contains("opacity = 0.4"), "the mirror: {text}");
-    assert!(text.contains("size_px = 60"), "the mirror: {text}");
+    // The mirror is GONE: no [global] look line ships, the look's
+    // one home is [zxq] (pinned by the round trip below).
+    assert!(!text.contains("[global]\nopacity"), "no mirror: {text}");
     assert!(
-        text.contains("gradient_start = \"#2eff7b\""),
-        "the mirror: {text}"
+        !text.contains("gradient_start"),
+        "the look's gradient never ships in [global]: {text}"
     );
-    // The console park rides along.
+    // The parked place rides along — the table's one cargo.
     assert!(text.contains("console_x = 300"), "{text}");
     // The round trip: the settings parse back identical.
     let back =
@@ -149,9 +150,11 @@ fn the_diff_law_skips_the_write_when_no_byte_moved() {
 #[test]
 fn the_config_parser_skips_the_settings_sections_and_vice_versa() {
     // One file, two readers: the config parser accepts [zxq],
-    // [[colors]], [[canvases]], [[sessions]], and the hash line; the
-    // settings parser accepts [global] and [[bubbles]]. Both halves
-    // read the SAME text without refusals.
+    // [[colors]], [[sessions]], and the hash line; the settings
+    // parser accepts [global] and [[bubbles]]. Both halves read the
+    // SAME text without refusals. (The [[canvases]] presets table is
+    // retired — night-cybermaster-6, the LTS close; its refusal is
+    // pinned in the settings suite.)
     let config = Config::default_config();
     let settings = Settings::default();
     let text = unified_toml(&config, &settings);

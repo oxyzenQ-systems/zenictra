@@ -17,18 +17,6 @@ impl Config {
     /// names the field, the value, and the band.
     pub fn validate(&self) -> Result<(), ConfigError> {
         let mut problems: Vec<String> = Vec::new();
-        if !(MIN_OPACITY..=1.0).contains(&self.global.opacity) {
-            problems.push(format!(
-                "global.opacity = {} — the band is {MIN_OPACITY}..=1.0",
-                self.global.opacity
-            ));
-        }
-        if !(MIN_SIZE_PX..=MAX_SIZE_PX).contains(&self.global.size_px) {
-            problems.push(format!(
-                "global.size_px = {} — the band is {MIN_SIZE_PX}..={MAX_SIZE_PX}",
-                self.global.size_px
-            ));
-        }
         if self.bubbles.is_empty() {
             problems.push(
                 "no [[bubbles]] — a session with zero bubbles has nothing to \
@@ -90,17 +78,13 @@ impl Config {
         let mut out = String::with_capacity(256 + self.bubbles.len() * 64);
         out.push_str("# zenictra configuration — regenerated on bubble drag-save.\n");
         out.push_str("# Hand-edit freely; comments do not survive a drag-save.\n\n");
-        out.push_str("[global]\n");
-        out.push_str(&format!("opacity = {}\n", self.global.opacity));
-        out.push_str(&format!(
-            "gradient_start = \"{}\"\n",
-            self.global.gradient_start.to_hex()
-        ));
-        out.push_str(&format!(
-            "gradient_end = \"{}\"\n",
-            self.global.gradient_end.to_hex()
-        ));
-        out.push_str(&format!("size_px = {}\n", self.global.size_px));
+        // The [global] table since night-cybermaster-6 (the LTS
+        // close): the parked places alone, and only once one exists —
+        // a fresh file carries no [global] at all (the look lives in
+        // [zxq], one knob one home; the trio mirror is retired).
+        if self.console.is_some() || self.window.is_some() {
+            out.push_str("[global]\n");
+        }
         // The console's parked place (night-masterzen-3): written
         // only once it left the reserved corner (a fresh install's
         // file stays lean; the corner is the silent default).

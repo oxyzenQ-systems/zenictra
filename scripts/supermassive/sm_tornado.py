@@ -148,11 +148,6 @@ _RESYNC_WORDS = "anti-tornado resync"
 # past the seat's own 719 edge — the player named it ("a bubble sits
 # beyond the session's output size") and the touch never pressed.
 _DRILL_CONFIG = (
-    "[global]\n"
-    "opacity = 0.9\n"
-    'gradient_start = "#a855f7"\n'
-    'gradient_end = "#808080"\n'
-    "size_px = 48\n\n"
     '[[bubbles]]\nkey = "up"\nx = 400\ny = 250\n\n'
     '[[bubbles]]\nkey = "left"\nx = 300\ny = 350\n\n'
     '[[bubbles]]\nkey = "down"\nx = 400\ny = 450\n\n'
