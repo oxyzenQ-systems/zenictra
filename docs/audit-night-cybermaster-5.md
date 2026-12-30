@@ -202,7 +202,8 @@ the wire).
   the stored canvas still decides something. A first run on a
   larger panel would plant the default bubbles in the smaller
   space. The fix is small (space for the live output the overlay
-  lane reads) and waits for the owner's word.
+  lane reads) and waits for the owner's word. (It landed in the
+  continuation - section 6.)
 - **The Supermassive lane's deliver-slice row on the 7.0 AWS
   runner** read red once on `c09fe80`'s wave: a median of -10 us
   (the largest of nine records 9 us) against the pin 22 us, band
@@ -262,3 +263,177 @@ here by their numbers, not smoothed over. The proof battery's
 moved pixel was read on a real seat by the Proof lane and by the
 eight full legs of the E2E fleet; the KVM fleet, not this sandbox,
 is where the touch wire's bytes were read back this night.
+
+## 6. The continuation (2026-12-30 into 12-31) - the owner's word a second time: the gap above MAIN made real, the owner's two lines kept, the adaptive canvas made real
+
+The owner sent the night's ask again with the sketch whole. Nothing
+was taken on the record's word: every claim above was re-read against
+the tree and the fleet before anything moved. The session check ran
+again on a recycled sandbox (the clone at `222fd2e`, the identity,
+`commit.gpgsign` false, the credential helper, `ls-remote`), the
+trailer probe ran again in a throwaway clone (A: armed + the vendor
+trailer REFUSED, HEAD unchanged; B: armed + the owner's shape landed
+with zero vendor lines; C: hooks off + the vendor trailer landed
+unchecked - one line - so the gate is the thing standing guard; D:
+hooks off + a bare message, nothing added; the fixture matrix 10 of
+10), and the fleet read 13 of 13 green at `222fd2e`, attempt 1, none
+in flight.
+
+**The sketch against the window, line by line.** The rename, the
+eight seams, the indicator row, MASTER, the typed lanes, the footer
+and its version row all stood as section 2 says. Three things did not:
+
+- **The gap above MAIN was still too small - the owner's own
+  catch, and the eye confirmed it.** The window was rendered whole
+  (`oqs_control_window_preview`) and read: MAIN stood the 3 px rule
+  margin under the header's ceiling bar while ADVANCED and MASTER
+  stood 19 px clear under their own rules. The content now opens with
+  a LEAD (`SHEET_CONTENT_LEAD`: a rule slot's slack under its bar
+  plus the row gap, 16 px on today's constants), so MAIN clears the
+  header's bar by exactly the air a row keeps under any seam - 19 px,
+  bar bottom to row top. Pinned by
+  `the_first_content_row_clears_the_header_bar_like_any_seam`
+  (MAIN's clearance measured equal to the seam's, and the lead equal
+  to its own arithmetic); the proof battery's two click centers
+  moved with the rows ((440, 298) and (500, 329) on the 1280x720
+  seat, the unit pin and `pr_edit.py` in one move); rendered again
+  and read by eye before the push (`b43680f`).
+- **The parting guide named the fold, not the rest.** The sketch's
+  line is the turn-off verb; the window read `click close`. It reads
+  `// click turn-off-zenictra for a rest` now - the sketch's own
+  clause ("when you need a rest") ran three glyphs past the 44 the
+  body tier holds at the content width and would have stepped a size
+  tier down, so the clause is shortened and the verb kept.
+- **The color lane lacked its arm step.** The sketch's third guide
+  (`click add-color first`) was missing; `// click add-color first to
+  type` rides under the hex line now, the shared block's guide count
+  reads one to three, the label pin follows (42 labels, every guide at
+  the body tier), the seam pin names the new parting word, and the
+  preview lane renders a fourth depth that lands on ADVANCED
+  (`6a6b9da`).
+
+**The adaptive canvas was a claim until this continuation.** The
+owner's law says zenictra is adaptive and nothing about the screen
+size is switched by hand - and the canvas pills were retired on that
+word. Section 4 named the one place the law did not reach; read
+whole, it was worse than a first-run wrinkle. The stored `canvas` had
+exactly ONE functional reader in the tree - the first-run layout in
+`on` - and on a first run that canvas is always the base 1920x1200
+whatever the panel (the file that would carry another preset does not
+exist yet). So the pad was spaced for 1920x1200 on every panel, and
+on a smaller one its lower arrow row stood off screen - with no pill
+left to correct it, and `config-setup-new` the second door to the
+same staleness. The lane now lives after the scene's connect
+(`player_persist`'s `space_pristine_pad`, `e7dbef0`): a still-PRISTINE
+layout - bubble for bubble the default pad, what a first run or
+`config-setup-new` plants - takes the canvas the compositor just
+configured, the scene repaints on it (`Scene::replace_layout`), and
+the sealed file is written once through the one writer. Three
+verdicts, each by law: a bubble the owner moved never re-scales; the
+base canvas rewrites nothing; a compositor that has named no valid
+output (the canvas grammar's own verdict, `canvas_for_output`) leaves
+the pad to the stored canvas - which is a fallback now and nothing
+more. Pinned in `test/config_tests_3.rs`: the base identity, the
+proportion, the reach (every bubble whole on screen on five canvases
+from 640x480 to 3840x2160 at the largest button, 64 px), the
+live-output verdict, and the pristine law ending at the owner's
+first move.
+
+**What proves it on a seat: the pristine battery** (`b144fb6`,
+`76159ae` - `scripts/proof/pr_pristine.py`, run by `nightproof.py`
+after the edit battery). It boots the player on an EMPTY config home
+against the headless sway seat and reads all three halves back: the
+sealed file's four arrows at the places the proportion law names for
+the canvas THE PLAYER itself reported (never the battery's
+assumption; a seat the base canvas fits exactly refuses to pass); the
+screenshot's ink in the spaced pad's box and nothing at the base
+canvas's place once the opening lands; and `off`, `on` again - the
+file's bytes and its modification time standing. Its first live run
+failed closed and named the cause in its own row: the player refused
+to start, "cannot open the pinned control map (is the tap attached?)"
+- the battery booted `on` without planting the tap; the edit battery
+it follows plants it first, and it now does the same (`76159ae`). The
+readings after the fix, x86_64 and arm64 alike: the live output
+1280x720; the file reads `up (80, 336)`, `left (80, 432)`,
+`down (153, 432)`, `right (153, 336)` - the proportion law's places,
+not the base's; 5836 px of ink in the pad's box and 0 px at the base
+canvas's place; the second boot leaves 1182 bytes and the
+modification time standing; `PROOF-VERDICT: PASS (89 probes,
+0 skipped)`. The unit pins ran in the sandbox (536 passed, 10
+ignored); the seat's reading is the Proof lane's, both architectures.
+
+**Read as the sketch's notes, not rows; kept one line away.** The
+words `focus` and `end` after the version row. Four names the sketch
+spells one way and the tree another, each a one-line change if the
+owner reads them otherwise: `list-bubble-keys` (the sketch's
+`list-bubbles-keys`, the night-cybergym-7 word); `rounded-square`
+(the sketch's `round-square` - the grammar fix the owner delegated);
+the theme row's lineage order (spaceship, z-cyber-blade, oQs, laser,
+mariana, forest, carbon, aurora-borealis, codename-storm, the Tron
+pair) against the sketch's listing (oQs first, codename-storm second);
+and the keys grid's ten no-shift symbols (the sketch's backtick is
+not a key in the 50-key domain - a domain change, never this
+revision's).
+
+**The fleet, by commit.** Every push burns every lane and each lane
+runs one at a time per branch (`cancel-in-progress: true`), so four
+commits inside ten minutes supersede their own waves; what each wave
+read before the next push cancelled it is recorded as it read:
+`b43680f` seven green, six cancelled; `6a6b9da` twelve green, Miri
+in flight when the next push landed; `e7dbef0` thirteen cancelled
+within the minute; `b144fb6` six green then the Proof lane red on
+both architectures - the battery's own fail-closed row, section
+above - with five lanes in flight when the fix pushed; `76159ae`
+(the fix): thirteen of thirteen green on the FIRST run - CI, CodeQL,
+Cross-Arch Parity (arm64), Fuzz, Gate-keepers, Proof, Reproducible
+Release Chain, Resource Contract, Security Audit, Supermassive, Kani,
+Miri and Supermassive E2E - no red row, no re-sample, the latency rows
+quiet on a path this continuation never touched. (The docs commit
+that writes this line cannot record its own wave; its reading is
+the owner's to read on the fleet's page.) The lesson of section 4
+stands: let the running lane finish before any re-run, and the latest
+push's wave is the one that reads whole.
+
+## 7. The question, answered
+
+The answer stands as section 3 read it, the FAQ's one-minute test
+beside it, and the owner's two chords read separately:
+
+- **It is none of the four as a FAULT.** Not the Linux kernel: the
+  multitouch core carries every slot the device declares and the
+  click battery reads each frame back byte for byte. Not the PC. Not
+  zenictra's wire: scope held, fire pressed, fire released, scope
+  released is the two-key interleaving pin (and the same pin covers
+  `r` beside a held `w`) - two independent fingers through any order
+  of arrival, nothing in the press or the lift path reading another
+  slot. What the sandbox could not measure is named in section 3: no
+  Android seat, no game - the record claims the pins, the source
+  read, and nothing more.
+- **Scope held, aim swept, fire pressed: the SHAPE is one a phone
+  never makes.** On Waydroid the mouse's sweep rides the compositor's
+  POINTER pipe and the bubbles ride the TOUCH pipe - two virtual
+  devices inside Android (Waydroid's own client, read from its
+  source). Three live pointers across two devices (the mouse, the
+  scope, the fire) stand over the platform's measured ceiling of
+  about two, and the collision lives in Android's or the game's
+  reading of two devices at once. Release the scope first and the
+  mouse and the fire are two: the fire answers - the owner's own
+  observation, read by the numbers. A build that routes the aim
+  through the SAME touchscreen as the bubbles would hand the game
+  one device, the phone's shape; the tap observes letters only by
+  the privacy law, so that is a design decision for the owner, not a
+  bug fix, and nothing here claims it was built.
+- **Reload beside run: one device, two touches, and still
+  "sometimes".** With no mouse in the chord two touches ride ONE
+  device - at the measured ceiling of about two, and a chord that
+  fails sometimes yet answers when one key is pressed first is also
+  the keyboard's own signature: a board that never reports the
+  second keydown of a near-simultaneous pair sends nothing for the
+  tap to hear (the FAQ's third candidate).
+- **One minute names which half drops** (the FAQ): press the chord
+  and watch the bubbles - a bubble whose press motion never plays
+  never reached the kernel (`sudo libinput debug-events` while
+  holding the keys names the board); bubbles that play while the
+  game stays silent have reached the wire (`sudo evtest` on
+  `zenictra-virtual-touchscreen` shows every frame), and the drop
+  is downstream of zenictra.

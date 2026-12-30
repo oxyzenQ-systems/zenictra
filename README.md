@@ -550,8 +550,10 @@ The welcome is the **opening cinematic** (night-cybergym-13, the
 owner's verdict on the five doors: only the black-hole birth was
 real, the four ambient modes painted nothing): the world answers ONE
 animation identity the `[zxq]` sheet's `opening` key names, picked on
-the sheet's own row below the canvas presets — a click is the save
-(the reload stays the owner's own verb). The DEFAULT is the master
+the oQs-control's `opening-cinematic` row in the look group (since
+night-cybermaster-5; the canvas pills it once stood below are
+retired) — a click is the save (the reload stays the owner's own
+verb). The DEFAULT is the master
 class **oQs** — the brand flash (the default), spelled `o-flash`
 from night-cybergym-14 until the night-cybercryo-1 rebrand:
 `oxyzenQ-systems` at the canvas's exact center,
@@ -587,9 +589,10 @@ batteries' stable marker.
 translated: "four animations, synchronized on every bubble and the
 focused button"): one motion law
 every pressed bubble AND every pressed window cell ride,
-synchronized on one clock, picked on the sheet's own row below the
-canvas presets — a click applies REALTIME (no reload, no turn-off;
-the save rides the sheet's dirty flag). Six doors
+synchronized on one clock, picked on the oQs-control's
+`bubble-animation` row in the look group (since night-cybermaster-5)
+— a click applies REALTIME (no reload, no turn-off; the save rides
+the sheet's dirty flag). Six doors
 (night-cybergym-14, the owner's count): **oQs** (the DEFAULT —
 the luxury one, spelled `halo-shimmer` until the night-cybercryo-1
 rebrand; night-cybergym-16: two aura rings breathe

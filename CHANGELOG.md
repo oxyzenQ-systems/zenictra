@@ -6822,3 +6822,60 @@ the aim swept in PUBG on Waydroid.
   setting still decides something); one Supermassive deliver-slice
   reading at the band's edge on the 7.0 runner.
 - The night's record: audit-night-cybermaster-5.md.
+
+### night-cybermaster-5, continued (2026-12-31) — the gap above MAIN made real, the owner's two lines kept, the adaptive canvas made real and proven on a seat
+
+The owner's word a second time, the sketch whole: the same asks,
+nothing taken on the record's word. The session check, the
+trailer probe (armed: the vendor trailer REFUSED with HEAD unchanged,
+the owner's shape landed byte-for-byte; hooks off: the vendor line
+lands unchecked, so the gate is the guard; the fixture matrix 10/10)
+and the fleet at the last commit (13 of 13) were re-read before
+anything moved.
+
+- **The gap above MAIN is real** - the owner's own catch, confirmed
+  by a whole render: MAIN stood the 3 px rule margin under the
+  header's bar while ADVANCED and MASTER stood 19 px clear. The
+  content opens with a lead (`SHEET_CONTENT_LEAD`: a rule slot's
+  slack under its bar plus the row gap, 16 px), so MAIN clears the
+  header's bar by the air a row keeps under any seam. Pinned by the
+  new clearance pin; the proof battery's two click centers moved
+  with the rows, the unit pin and `pr_edit.py` in one move.
+- **The owner's two lines kept** - the parting guide names the
+  turn-off verb again (`// click turn-off-zenictra for a rest`; the
+  sketch's clause overran the body tier by three glyphs), and the
+  color lane carries its arm step (`// click add-color first to
+  type`). The label pin reads 42 labels, every guide at the body
+  tier; the preview lane renders a fourth depth.
+- **The adaptive canvas is real, not a word** - the stored canvas
+  had one functional reader, the first-run layout, and on a first
+  run that canvas is always the base 1920x1200: every panel got the
+  base pad and a smaller one lost its lower arrow row off screen,
+  with the pills retired and no way to correct it. A still-pristine
+  pad (what a first run or `config-setup-new` plants) now follows
+  the output the compositor names at `on` - proportionally, every
+  bubble on screen, the scene repainted, the sealed file written
+  once; a bubble the owner moved never re-scales; the stored canvas
+  is a fallback for a silent compositor and nothing more. Pinned in
+  `config_tests_3.rs` (the base identity, the proportion, the reach
+  on every canvas, the live-output verdict by the one canvas
+  grammar, the pristine law).
+- **The proof is a battery on a real seat** - `pr_pristine.py`, run
+  by `nightproof.py`: the sealed file read back against the canvas
+  THE PLAYER named, the screenshot's ink where the file says and
+  nothing at the base canvas's place, a second boot leaving the
+  bytes and the modification time standing. Its first live run
+  failed closed on both architectures and named the cause (the
+  battery had not planted the tap before `on`); fixed, the readings
+  on x86_64 and arm64 alike: 1280x720 named, the pad at
+  (80, 336) / (80, 432) / (153, 432) / (153, 336), 5836 px of ink
+  and 0 px stray, 1182 bytes unmoved, `PROOF-VERDICT: PASS (89
+  probes, 0 skipped)`.
+- Read as the sketch's notes, kept one line away: `focus` and `end`
+  as notes; `list-bubble-keys`, `rounded-square`, the theme row's
+  lineage order and the keys grid's domain symbols against the
+  sketch's spellings.
+- The unit suite 536 passed, 10 ignored; `check-all -q` green in
+  17 s; `gate-keepers.sh` green through all sixteen sections.
+- The night's record: audit-night-cybermaster-5.md, sections 6 and
+  7 (the question answered, the two chords read separately).

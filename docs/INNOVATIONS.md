@@ -24,6 +24,66 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cybermaster-5 (2026-12-30 into 12-31) — the adaptive canvas made real and read back on a seat, the window's gap above MAIN, the owner's two lines, the laser pair named
+
+- **The adaptive canvas is real, not a word** - the owner's law
+  (zenictra is adaptive; nothing about the screen size is switched
+  by hand; the canvas pills retired on that word) had one place it
+  did not reach: the stored canvas's only functional reader was the
+  first-run layout, and on a first run that canvas is always the
+  base 1920x1200, so every panel got the base pad and a smaller one
+  lost its lower arrow row off screen. A still-pristine pad now
+  follows the output the compositor names at `on` - proportionally,
+  every bubble on screen, the scene repainted, the sealed file
+  written once - while a bubble the owner moved never re-scales and
+  the stored canvas is a fallback for a silent compositor. No new
+  verb, no flag: a lane inside `on`.
+  Instrument: `config_tests_3.rs` (the base identity, the
+  proportion, the reach on every canvas, the live-output verdict by
+  the one canvas grammar, the pristine law) and the pristine
+  battery (`scripts/proof/pr_pristine.py` through `nightproof.py`,
+  the Proof lane and the arm64 whole-battery lane, every push): on
+  the 1280x720 seat the file reads the pad at (80, 336) / (80, 432)
+  / (153, 432) / (153, 336) for the canvas the player itself
+  named, 5836 px of screenshot ink in the pad's box and 0 px at
+  the base canvas's place, a second boot leaving 1182 bytes and the
+  modification time standing. The battery's first live run failed
+  closed (it had not planted the tap before `on`) and was fixed
+  where it named - the instrument can fail, and did.
+- **The gap above MAIN is an air, not a margin** - the owner's
+  catch on the rendered window: MAIN stood the 3 px rule margin
+  under the header's bar while the lower titles stood 19 px clear.
+  The content opens with a lead (a rule slot's slack under its bar
+  plus the row gap, 16 px), so the first row clears the header's bar
+  by exactly the air a row keeps under any seam.
+  Instrument: `the_first_content_row_clears_the_header_bar_like_any_seam`
+  (MAIN's clearance measured equal to the seam's below it), the
+  whole-window render read by eye, the proof battery's two click
+  centers moved with the rows and pinned together.
+- **The owner's two lines kept** - the parting guide names the
+  turn-off verb again (the sketch's clause overran the body size
+  tier by three glyphs, so it is shortened and the verb kept); the
+  color lane carries its arm step.
+  Instrument: the 42-label sketch pin, every guide at the body
+  tier, the seam pin.
+- **The laser pair is named `laser`** - the theme row's word, the
+  retired spelling still loading the pair it always named.
+  Instrument: the settings pins (the round trip, the old spelling's
+  landing, the refusal naming the new word alone).
+- **The PUBG chord read whole** - zenictra's wire is not where a
+  held scope plus a swept aim plus a fire collides: two held keys
+  are two independent fingers, byte-exact; the sweep rides
+  Waydroid's POINTER pipe while the bubbles ride its TOUCH pipe -
+  two devices inside Android, three live pointers, over the
+  platform's measured ceiling of about two. Not the kernel, not the
+  PC, not the wire; the platform's two-device reading, or the
+  keyboard's rollover for a chord with no mouse in it.
+  Instrument: the two-key interleaving pin and the seven-key
+  shape (both run this night), Waydroid's own client source, the
+  FAQ's one-minute test; no Android seat was available to measure
+  the game's reading, and the record says so.
+- The night's record: audit-night-cybermaster-5.md.
+
 ### night-cybermaster-4 (2026-12-30) — the whole header is the grip, the event horizon's see-saw around a still ring, the demo stills signed
 
 - **The header is one handle** - the drag-by-header law widened from
