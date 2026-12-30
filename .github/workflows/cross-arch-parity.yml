@@ -3,7 +3,7 @@
 # OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
 #
 # =============================================================================
-# Dragon Guard - Cross-Arch Parity (arm64) (night-independent-3)
+# oQs Guard - Cross-Arch Parity (arm64) (night-independent-3)
 # =============================================================================
 #
 # The multi-arch verdict, zenictra's content: the zylaxion estate's
@@ -22,7 +22,7 @@
 # and the apt idiom are the proof battery's own.
 
 ---
-name: Dragon Guard - Cross-Arch Parity (arm64)
+name: oQs Guard - Cross-Arch Parity (arm64)
 
 "on":
   push:

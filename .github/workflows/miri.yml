@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # =============================================================================
-# DRAGON GUARD - MIRI — undefined-behavior verification of the pure-Rust core
+# oQs GUARD - MIRI — undefined-behavior verification of the pure-Rust core
 # =============================================================================
 #
 # The runner contract (night-independent-2, the zylaxion mature shape
@@ -103,7 +103,7 @@
 # burden test that slipped the admission law dies inside it, loudly,
 # with its log uploaded - at half the waste the 24-minute wall paid.
 
-name: Dragon Guard - Miri
+name: oQs Guard - Miri
 
 on:
   push:

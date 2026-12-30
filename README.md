@@ -1234,7 +1234,7 @@ than 2 simultaneous bubbles. The record:
     ./scripts/build.sh check-all -q
     ./scripts/gate-keepers.sh
 
-CI (Dragon Guard) runs, on every push: the stable gate via
+CI (oQs Guard) runs, on every push: the stable gate via
 `build.sh check-all -q` and the eBPF lane standalone (ci.yml); the
 supply-chain pair — cargo-audit over every lock and the cargo-deny
 graph gate (audit.yml); the wholesale non-code gates plus the lint

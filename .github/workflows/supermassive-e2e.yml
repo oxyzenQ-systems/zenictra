@@ -3,7 +3,7 @@
 # OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
 #
 # =============================================================================
-# Dragon Guard - Supermassive E2E (night-independent-3, the KVM matrix)
+# oQs Guard - Supermassive E2E (night-independent-3, the KVM matrix)
 # =============================================================================
 #
 # The kernel-matrix lane: the REAL binary booted on REAL kernels
@@ -66,7 +66,7 @@
 # reaps it in its own teardown.
 
 ---
-name: Dragon Guard - Supermassive E2E
+name: oQs Guard - Supermassive E2E
 
 "on":
   push:

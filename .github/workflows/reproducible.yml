@@ -3,7 +3,7 @@
 # OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
 #
 # =============================================================================
-# Dragon Guard - Reproducible Release Chain (night-independent-3)
+# oQs Guard - Reproducible Release Chain (night-independent-3)
 # =============================================================================
 #
 # The claim: the published release bytes are the bytes an independent
@@ -40,7 +40,7 @@
 # (one host, two cold builds, cmp) — documented in VERIFY_RELEASE.md.
 
 ---
-name: Dragon Guard - Reproducible Release Chain
+name: oQs Guard - Reproducible Release Chain
 
 "on":
   push:

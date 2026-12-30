@@ -61,7 +61,7 @@ import json, sys
 data = json.load(sys.stdin)
 runs = data.get("workflow_runs", [])
 # The gate waits for the BRANCH CI lane only (the ci.yml run on the
-# tagged commit, the zylaxion shape). The other Dragon Guard lanes
+# tagged commit, the zylaxion shape). The other oQs Guard lanes
 # on a tag push run IN PARALLEL with this gate - Release, the
 # publish itself, the tag-event legs - so counting them would be
 # self-defeating: the board can never be all-green while the gate
@@ -99,7 +99,7 @@ else:
         EMPTY)
             # The runs may not exist yet in the first seconds after a
             # push; an empty board is a wait, not a verdict.
-            echo "wait-for-ci: no Dragon Guard runs visible yet - keep waiting"
+            echo "wait-for-ci: no oQs Guard runs visible yet - keep waiting"
             ;;
         FAILED*)
             echo "wait-for-ci: ${verdict}"

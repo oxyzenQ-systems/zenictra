@@ -6,7 +6,7 @@
 #
 # update-deps.sh (night-independent-2, the zylaxion recipe ported) —
 # refresh EVERY Cargo.lock in the repo, not just the root one. The
-# weekly lane (Dragon Guard - Dependency Maintenance) must never run
+# weekly lane (oQs Guard - Dependency Maintenance) must never run
 # a bare root-only `cargo update`: the ebpf/ workspace and the fuzz/
 # workspace each carry their own lock, and a root-only refresh lets
 # exactly those two drift silently. This script auto-detects every

@@ -3,7 +3,7 @@
 # OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
 #
 # =============================================================================
-# Dragon Guard - Resource Contract (night-independent-3)
+# oQs Guard - Resource Contract (night-independent-3)
 # =============================================================================
 #
 # The contract lane: the compiled release binary measured end-to-end
@@ -34,7 +34,7 @@
 # tightening is a measured follow-up, never a wish.
 
 ---
-name: Dragon Guard - Resource Contract
+name: oQs Guard - Resource Contract
 
 "on":
   push:

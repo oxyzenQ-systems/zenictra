@@ -3,7 +3,7 @@
 # OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
 #
 # =============================================================================
-# Dragon Guard - Release (night-independent-3, the release era opens)
+# oQs Guard - Release (night-independent-3, the release era opens)
 # =============================================================================
 #
 # The tag-gated release lane: it runs ONLY on a v-prefixed semver tag
@@ -45,7 +45,7 @@
 # maintainer lane lives in docs/MAINTENANCE.md.
 
 ---
-name: Dragon Guard - Release
+name: oQs Guard - Release
 
 "on":
   push:

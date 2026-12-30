@@ -7,7 +7,7 @@
 #
 # Every section is a hard gate: a non-zero exit anywhere fails the run.
 # All warnings are failures; none are ignored. Run it before every
-# commit; CI (Dragon Guard) runs the cargo lane via build.sh
+# commit; CI (oQs Guard) runs the cargo lane via build.sh
 # check-all and this gate's full run on the eBPF lane of every push.
 #
 # Sections:

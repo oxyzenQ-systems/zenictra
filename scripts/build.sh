@@ -55,7 +55,7 @@
 # first-ever run pays the nested build (~1 min; the ebpf/target
 # cache makes every later run fast). The standalone lane still
 # exists unchanged:   cd ebpf && cargo build --release
-# and CI (Dragon Guard) proves both lanes on every push.
+# and CI (oQs Guard) proves both lanes on every push.
 #
 # -q / --quiet is the essentials-only shape: the per-step banners
 # are suppressed, verdict-bearing lines still emit. A quiet run

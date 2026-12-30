@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # =============================================================================
-# DRAGON GUARD - FUZZ — the fuzzer/hacker mode (night-independent-2)
+# oQs GUARD - FUZZ — the fuzzer/hacker mode (night-independent-2)
 # =============================================================================
 #
 # The zylaxion mature fuzz lane ported to this estate. The lane is the
@@ -55,7 +55,7 @@
 # asset. A dispatch run and a push on the same ref share the
 # concurrency group, the newer run wins (the estate shape).
 
-name: Dragon Guard - Fuzz
+name: oQs Guard - Fuzz
 
 'on':
   push:

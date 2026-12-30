@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # =============================================================================
-# DRAGON GUARD - CODEQL — the security-scanning lane
+# oQs GUARD - CODEQL — the security-scanning lane
 # =============================================================================
 #
 # night-independent-2 (the zylaxion mature CodeQL workflow ported to
@@ -36,7 +36,7 @@
 # entirely - the DNS hardening below exists for the bootstrap's
 # toolchain fetches only.
 
-name: Dragon Guard - CodeQL
+name: oQs Guard - CodeQL
 
 'on':
   push:
@@ -63,7 +63,7 @@ env:
 
 jobs:
   analyze:
-    name: Dragon Guard - CodeQL Analyze
+    name: oQs Guard - CodeQL Analyze
     # The estate's pinned runner label (never a floating
     # ubuntu-latest): OS upgrades here stay deliberate, matrix-tested
     # changes, the same law the rest of the estate carries.

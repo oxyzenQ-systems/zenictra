@@ -584,7 +584,7 @@ witness.
 
 ### How do I know it works before I try it?
 
-You do not have to trust anyone: the Dragon Guard fleet runs the
+You do not have to trust anyone: the oQs Guard fleet runs the
 REAL binary against a REAL kernel on every push — the proof battery
 (attach/on/letters/pixels/burst), the static key-domain audit,
 the resource contract session, the

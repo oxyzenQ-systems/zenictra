@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # =============================================================================
-# DRAGON GUARD - DEPENDENCY MAINTENANCE — the weekly lock refresh lane
+# oQs GUARD - DEPENDENCY MAINTENANCE — the weekly lock refresh lane
 # =============================================================================
 #
 # night-independent-2 (the zylaxion weekly lane ported, sized to this
@@ -68,7 +68,7 @@
 # opens a pull request at all - the honest failure is a red
 # scheduled run, not a red review queue.
 
-name: Dragon Guard - Dependency Maintenance
+name: oQs Guard - Dependency Maintenance
 
 "on":
   workflow_dispatch:
@@ -373,7 +373,7 @@ jobs:
           parity rider proved the prebuilt lane against the swept
           ebpf/ tree; build.sh check-all -q ran green on this tree
           before this branch pushed. The pull_request triggers give
-          every Dragon Guard lane the full verdict; the required
+          every oQs Guard lane the full verdict; the required
           check green merges this lane automatically, red closes it
           with one decision left to the owner.
 

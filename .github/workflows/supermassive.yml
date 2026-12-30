@@ -3,7 +3,7 @@
 # OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
 #
 # =============================================================================
-# Dragon Guard - Supermassive (night-independent-3)
+# oQs Guard - Supermassive (night-independent-3)
 # =============================================================================
 #
 # The whole-chaos lane on the runner: the compiled release binary
@@ -32,7 +32,7 @@
 # every lane carries. No schedule rides the test lanes.
 
 ---
-name: Dragon Guard - Supermassive
+name: oQs Guard - Supermassive
 
 "on":
   push:

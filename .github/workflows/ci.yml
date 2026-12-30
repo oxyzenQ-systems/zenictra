@@ -32,7 +32,7 @@
 # rustc warning; no per-lane RUSTFLAGS to drift out of sync.
 
 ---
-name: Dragon Guard - CI
+name: oQs Guard - CI
 
 "on":
   push:

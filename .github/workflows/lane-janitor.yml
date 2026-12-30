@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 ---
-name: Dragon Guard - Lane Janitor
+name: oQs Guard - Lane Janitor
 
 # The merged-lane linger fix (night-master-infra-1, the zejtron
 # machinery ported bit-to-bit): GitHub's "Automatically delete head

@@ -338,7 +338,9 @@ drifts between docs is a bug.
 
 ## The estate
 
-- **Dragon Guard** — the CI fleet's name: every lane on every push.
+- **oQs Guard** — the CI fleet's name: every lane on every push
+  (named Dragon Guard until night-cybermaster-3, 2026-12-30 — the
+  owner's rename; the dated records keep the old spelling).
 - **the proof battery** — `scripts/proof/` (the python harness: tap
   lifecycle, latency, pixel facts, burst).
 - **the resource contract** — `scripts/resource-contract/` (the RRC

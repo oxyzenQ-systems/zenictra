@@ -153,7 +153,7 @@ release tag, and network access for the lockfile-resolved crates:
 That hash must equal the hash of the `zenictra` binary inside the
 release tarball (the recipe carries the release matrix's own flag
 string, including the redacted path prefixes). The CI lane
-`Dragon Guard - Reproducible Release Chain` runs the same recipe on
+`oQs Guard - Reproducible Release Chain` runs the same recipe on
 two independent runner hosts per push and `cmp`s the binaries
 byte-for-byte — the standing proof the recipe is deterministic.
 

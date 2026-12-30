@@ -3,7 +3,7 @@
 # OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
 #
 # =============================================================================
-# Dragon Guard - crates.io publish (night-independent-3, the release era)
+# oQs Guard - crates.io publish (night-independent-3, the release era)
 # =============================================================================
 #
 # The registry lane: a v-prefixed semver tag on the main line (the
@@ -45,7 +45,7 @@
 # publish.
 
 ---
-name: Dragon Guard - crates.io publish
+name: oQs Guard - crates.io publish
 
 "on":
   push:

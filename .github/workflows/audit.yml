@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # =============================================================================
-# DRAGON GUARD - SECURITY AUDIT — the supply-chain watch
+# oQs GUARD - SECURITY AUDIT — the supply-chain watch
 # =============================================================================
 #
 # night-independent-1 (the zylaxion audit.yml lineage, sized to
@@ -33,7 +33,7 @@
 # scripts/gates/check-dep-bans.sh in the Gate-keepers lane.
 # =============================================================================
 ---
-name: Dragon Guard - Security Audit
+name: oQs Guard - Security Audit
 
 "on":
   push:

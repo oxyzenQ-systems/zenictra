@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # =============================================================================
-# DRAGON GUARD - PROOF — the runner-host battery, the owner's no-3
+# oQs GUARD - PROOF — the runner-host battery, the owner's no-3
 # =============================================================================
 #
 # night-independent-1 (the owner's explicit ask): PROOF that zenictra
@@ -34,7 +34,7 @@
 # the log — never a silent skip.
 # =============================================================================
 ---
-name: Dragon Guard - Proof
+name: oQs Guard - Proof
 
 "on":
   push:
