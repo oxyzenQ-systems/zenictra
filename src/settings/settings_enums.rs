@@ -315,8 +315,11 @@ pub enum AdcTheme {
     /// gamut carries along that ray (an excitation purity of 68.8%
     /// against the pure line's 100%). The neon green it wore until
     /// night-cafe-8 was a design, not a laser; the deep red housing
-    /// is the line's own hue at true dark.
-    LaserNanoseconds,
+    /// is the line's own hue at true dark. `laser` on the file since
+    /// night-cybermaster-5 (the owner's shorter word; the pair's
+    /// bytes are untouched) — the retired `laser-nanoseconds`
+    /// spelling loads as this same pair.
+    Laser,
     /// The agent's first design: the mariana — the ledger's own
     /// depth rule, deep-ocean steel fading to the trench black.
     Mariana,
@@ -397,7 +400,7 @@ impl AdcTheme {
             AdcTheme::Spaceship => "spaceship",
             AdcTheme::ZCyberBlade => "z-cyber-blade",
             AdcTheme::OQs => "oQs",
-            AdcTheme::LaserNanoseconds => "laser-nanoseconds",
+            AdcTheme::Laser => "laser",
             AdcTheme::Mariana => "mariana",
             AdcTheme::Forest => "forest",
             AdcTheme::Carbon => "carbon",
@@ -411,17 +414,19 @@ impl AdcTheme {
     /// Parse the file spelling (unknown words refused, the fix
     /// names the eleven). The retired `neon-purple` spelling loads as
     /// the default pair it always named (night-cybercryo-1, the
-    /// rebrand's own migration law: a sealed file never bricks), and
-    /// so do the four themes night-cafe-8 retired on the owner's
-    /// word (terminal-amber, atomic, cafe, depth-sea) — the same
-    /// law: a file that names a retired theme still boots, on the
-    /// default pair.
+    /// rebrand's own migration law: a sealed file never bricks), the
+    /// retired `laser-nanoseconds` spelling as the laser pair it
+    /// always named (night-cybermaster-5, the same law for a
+    /// renamed theme), and so do the four themes night-cafe-8
+    /// retired on the owner's word (terminal-amber, atomic, cafe,
+    /// depth-sea) — a file that names a retired theme still boots,
+    /// on the default pair.
     pub fn parse(text: &str) -> Result<Self, String> {
         match text {
             "spaceship" => Ok(AdcTheme::Spaceship),
             "z-cyber-blade" => Ok(AdcTheme::ZCyberBlade),
             "oQs" | "neon-purple" => Ok(AdcTheme::OQs),
-            "laser-nanoseconds" => Ok(AdcTheme::LaserNanoseconds),
+            "laser" | "laser-nanoseconds" => Ok(AdcTheme::Laser),
             "mariana" => Ok(AdcTheme::Mariana),
             "forest" => Ok(AdcTheme::Forest),
             "carbon" => Ok(AdcTheme::Carbon),
@@ -433,7 +438,7 @@ impl AdcTheme {
             "terminal-amber" | "atomic" | "cafe" | "depth-sea" => Ok(AdcTheme::OQs),
             _ => Err(format!(
                 "`{text}` — a theme is oQs | spaceship | z-cyber-blade | \
-                 laser-nanoseconds | mariana | forest | carbon | \
+                 laser | mariana | forest | carbon | \
                  aurora-borealis | codename-storm | tron-legacy-white | \
                  tron-legacy-blue"
             )),
@@ -471,7 +476,7 @@ impl AdcTheme {
             // retired end held the green too bright at the bottom).
             // The He-Ne line measured (night-cafe-8): 632.8 nm to the
             // gamut's edge, and its hue at true dark.
-            AdcTheme::LaserNanoseconds => (hex("#ff0048"), hex("#2d1118")),
+            AdcTheme::Laser => (hex("#ff0048"), hex("#2d1118")),
             AdcTheme::Mariana => (hex("#0e3a5f"), hex("#030a10")),
             // The zyntralium ports (night-cybergym-7, the owner's
             // ask): each pair walks zyntralium's own brand RGB into
@@ -524,7 +529,7 @@ impl AdcTheme {
         AdcTheme::Spaceship,
         AdcTheme::ZCyberBlade,
         AdcTheme::OQs,
-        AdcTheme::LaserNanoseconds,
+        AdcTheme::Laser,
         AdcTheme::Mariana,
         AdcTheme::Forest,
         AdcTheme::Carbon,

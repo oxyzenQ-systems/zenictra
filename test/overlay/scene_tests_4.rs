@@ -34,7 +34,7 @@ fn the_theme_row_carries_the_eleven_presets() {
             "spaceship",
             "z-cyber-blade",
             "oQs",
-            "laser-nanoseconds",
+            "laser",
             "mariana",
             "forest",
             "carbon",

@@ -463,7 +463,15 @@ pub(super) fn the_six_theme_pairs_are_distinct_and_the_default_is_the_shipped_lo
     for theme in AdcTheme::ALL {
         assert_eq!(AdcTheme::parse(theme.as_str()), Ok(theme));
     }
-    assert!(AdcTheme::parse("laser").is_err(), "unknown words refuse");
+    // Unknown words refuse. This line once pinned the refusal on
+    // "laser" - a word no theme spelled until night-cybermaster-5
+    // made it the laser pair's own name (the rename's pin lives in
+    // settings_tests_2); the refusal now rides a word no spelling
+    // ever named.
+    assert!(
+        AdcTheme::parse("not-a-theme").is_err(),
+        "unknown words refuse"
+    );
 }
 
 /// HSL lightness (0.0..=1.0) — the dark-end law's own measure.

@@ -881,7 +881,7 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       #8fa9c9 into hull black #141a22), `z-cyber-blade` (cyan
       #00c8ff over near-black #0d1520), `oQs` (the brand pair #a855f7 into
       #281838 — the default, Tailwind CSS v3's purple-500 byte for
-      byte; `neon-purple` loads as it), `laser-nanoseconds` (a REAL
+      byte; `neon-purple` loads as it), `laser` (a REAL
       laser's red, measured at night-cafe-8: the He-Ne 632.8 nm line
       at the sRGB gamut's edge, #ff0048 over #2d1118), `mariana` (ocean
       steel #0e3a5f into #030a10), `forest` (Material Design's Light

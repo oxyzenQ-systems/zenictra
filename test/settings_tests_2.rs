@@ -244,6 +244,33 @@ fn a_legacy_sha512_seal_loads_then_reseals_as_sha256() {
 }
 
 #[test]
+pub(super) fn the_laser_pair_is_named_laser_and_its_old_spelling_still_loads() {
+    // night-cybermaster-5, the owner's word: the theme row's
+    // `laser-nanoseconds` is `laser` from now on. The pair's bytes
+    // are untouched (the measured pin below holds them); the NAME
+    // moves, and the old spelling keeps loading as the laser pair it
+    // always named - a sealed file written before the rename boots
+    // on the same red, never silently on the default purple.
+    use crate::settings::AdcTheme;
+    assert_eq!(AdcTheme::Laser.as_str(), "laser");
+    assert_eq!(AdcTheme::parse("laser"), Ok(AdcTheme::Laser));
+    assert_eq!(
+        AdcTheme::parse("laser-nanoseconds"),
+        Ok(AdcTheme::Laser),
+        "the old spelling is the laser pair, not the default"
+    );
+    let fix = AdcTheme::parse("laserr").expect_err("an unknown word is refused");
+    assert!(
+        fix.contains("| laser |"),
+        "the fix names the new word: {fix}"
+    );
+    assert!(
+        !fix.contains("laser-nanoseconds"),
+        "the fix never offers the retired spelling: {fix}"
+    );
+}
+
+#[test]
 pub(super) fn the_measured_themes_carry_their_sources_bytes() {
     // night-cafe-8, the owner's word: "aurora-borealis (the colors
     // must match the real aurora borealis, 99% identical, measured
@@ -261,9 +288,9 @@ pub(super) fn the_measured_themes_carry_their_sources_bytes() {
     let hex = |t: &str| Rgb::parse(t).expect("the measured hex parses");
     // The He-Ne line 632.8 nm at the gamut's edge, its hue at true dark.
     assert_eq!(
-        AdcTheme::LaserNanoseconds.pair(),
+        AdcTheme::Laser.pair(),
         (hex("#ff0048"), hex("#2d1118")),
-        "laser-nanoseconds is the He-Ne red"
+        "laser is the He-Ne red"
     );
     // OI 557.7 nm at the gamut's edge, the N2+ 427.8 nm hue at true dark.
     assert_eq!(
@@ -281,7 +308,7 @@ pub(super) fn the_measured_themes_carry_their_sources_bytes() {
     );
     // The hue of the laser is a RED: its green channel is zero and
     // its red is full - never the neon green it wore before.
-    let (laser, _) = AdcTheme::LaserNanoseconds.pair();
+    let (laser, _) = AdcTheme::Laser.pair();
     assert!(
         laser.r == 0xFF && laser.g == 0 && laser.b < 0x80,
         "the laser reads red: {laser:?}"
@@ -326,7 +353,7 @@ pub(super) fn the_measured_themes_carry_their_sources_bytes() {
     // The dark-end law rides the measured pairs too (the loop pin
     // covers them through ALL; the numbers named here for the record).
     for theme in [
-        AdcTheme::LaserNanoseconds,
+        AdcTheme::Laser,
         AdcTheme::AuroraBorealis,
         AdcTheme::CodenameStorm,
         AdcTheme::TronLegacyWhite,

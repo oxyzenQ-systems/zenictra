@@ -117,7 +117,7 @@ y = 90
 # engine = "adaptive"  # adaptive | low-latency | balance
 # opening = "oQs"      # oQs | oqs-laser | blackhole-birth
 # motion = "oQs"       # oQs | aurora-lift | ripple | pulse | comet | liquid-sink
-# theme = "oQs"        # oQs | spaceship | z-cyber-blade | laser-nanoseconds |
+# theme = "oQs"        # oQs | spaceship | z-cyber-blade | laser |
 #                      # mariana | terminal-amber | forest | carbon | atomic |
 #                      # cafe | depth-sea
 # color = "#a855f7"    # the live color: a theme's start, or your own #rrggbb
