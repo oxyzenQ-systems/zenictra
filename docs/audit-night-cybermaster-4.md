@@ -315,3 +315,31 @@ to the pointer's press lane splits the file first. The README's
 frame passage, the FAQ's resize sentence, RULES' ambient-lane row and
 CREDIBILITY's row 72 carry the law.
 
+**The fleet on the follow-up.** Three commits: the law and its pins
+(`6498b19`), the proof row's growth check moved to the taller panel's
+bottom rim (`7785773` - a black seat would hide a scrim's growth
+under it), and the covered-panel pin gated to its file's not-miri
+canvas (`8248ce4` - the Miri lane had read "cannot find function
+canvas" on the ungated pin while every plain lane read green). The
+Proof lane read the new resize row PASS on the real seat
+(`7785773`): the title's band lit 2,097 px with the window parked, 0
+px under the cover (a resize held past the confirm, the height grown
+from 530 to 610), 2,094 px after the release lag; the taller panel
+covered 42,932 px more of the seat and the estate's return moved
+41,717 px - zero FAIL rows in the battery. Twelve of thirteen lanes
+read green on `7785773` (its E2E superseded in flight) and on
+`8248ce4`; the one red was the E2E's 6.6 seat, on the tap's identity
+row - "the tax closes as an identity": tax 8 us = body 0.33 us +
+dispatch -11 us + residual +18.7 us, the residual outside its band
+(-14.2..+9.8) - with the seat's write median at 44 us (max 94) and
+its witness tax at 8 us, the band's top. The same seat on the
+night's green window (`0b8ac07`) read the same row PASS (tax 3 us =
+body 0.24 us + dispatch 0 us + residual +2.8 us, 174 probes passed)
+with the write median at 24 us. The row measures the eBPF tap's
+kernel-side decomposition - the overlay is not in its path - and the
+shape is the loaded-host one the latency ledger names (a cost the
+body and the measured dispatch do not explain riding the host's
+handoffs); the seat's other 288 rows passed. One red in three
+completed windows is not a population: recorded here for the
+ledger's retune lane, no pin moved.
+
