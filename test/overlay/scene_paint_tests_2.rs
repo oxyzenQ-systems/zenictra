@@ -510,6 +510,9 @@ fn the_grip_paints_nothing_the_panels_black_is_its_face() {
     }
 }
 
+// The 1280x720 canvas this pin reads is the file's not-miri one
+// (the compactness law's 160x90 twin cannot hold the panel).
+#[cfg(not(miri))]
 #[test]
 fn a_covered_panel_paints_its_own_black_alone() {
     // night-cybermaster-4's follow-up (the owner's curtain over a
