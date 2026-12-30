@@ -24,6 +24,73 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cybermaster-6 (2026-12-31) — the LTS close is a refusal grammar, not a deprecation list; the release lanes verified end to end
+
+- **A retired lane refuses with its fix named** - the owner's law
+  (a retired spelling never loads as an alias; the config fresh,
+  no legacy left) landed as a GRAMMAR: every retired shape is
+  refused at the parse with the live word, the line, and the fix
+  in the refusal text itself - the look spellings, the `mode`
+  line, the `[global]` trio, the `[[canvases]]` table, the bare
+  SHA-512 seal, the hash-less pre-unification file (the zen.toml
+  migration deleted whole - a leftover old store is a stray the
+  collision warning names, never read), the session layout's
+  semicolon spelling and mode words. The refusals are the
+  hardening the owner asked for: a wrong hand-edited or pasted
+  value fails closed at the exact line on `zenictra on`'s console.
+  Instrument: the refusal pins across the settings and config
+  suites assert the exact refusal text (the fix named, the line
+  named), plus `a_retired_zen_toml_is_a_stray_alone`,
+  `a_pre_unification_bubbles_only_file_refuses_whole` (the
+  refusal never writes), `a_legacy_bare_hash_seal_refuses_whole`,
+  and `a_retired_mode_line_refuses_whole`.
+- **The one-writer law closed its last bypass** - the keyboard add
+  lane's bubbles-only save was an unsealed write whose crash could
+  cost the whole settings estate; it rides `save_unified` now.
+  Instrument: the one-writer pin suite over the unified file's
+  bytes.
+- **The release verified by its own four lanes plus one
+  independent recheck** - the v80.0.0-beta.1 assets: the API
+  digests, sha512, b3, shake256, the pinned-key GPG (exactly the
+  pinned SIGN-CI subkey), the flat static archive, and the
+  binary's own `-V` / `sig` / `doctor` surfaces read whole - with
+  D3's self-hash RECOMPUTED outside the binary from the bytes on
+  disk (it reproduces). Instrument: the review transcript in
+  audit-night-cybermaster-6.md section 3, re-runnable line for
+  line.
+- **A lesson the CI caught that the compiler could not** - the
+  trio's regex removal orphaned a unary `+` in two seat fixtures:
+  valid to `py_compile`, a `TypeError` at import, caught only by
+  the first Supermassive lane to actually run (the canceled waves
+  in between never executed the code). The fix carried a
+  whole-estate scan for the same shape and a module-import sweep.
+  Instrument: the leading-plus scan + `exec_module` over every
+  supermassive battery.
+- **The close's own law caught the estate's own fixture — the
+  enforcement is real, not a word** - one fix later the chaos
+  lane planted its five-bubble row as a seal-less bubbles-only
+  file and ran `on`, and the refusal the owner asked for fired on
+  it: eleven probes red behind the player's own one-file-law
+  words. The fix law the catch left behind: the batteries plant
+  the way the product writes - sealed, through the one helper,
+  with the look pins explicit (the style pin's own law extended
+  to opacity; the proof fleet's calibrated bytes unchanged).
+  Instrument: the Supermassive lane's own rows + the local plant
+  verification (the seal recomputes, the look is the product
+  default, mode 0600, no retired lane rides the plant, the proof
+  fleet's default call byte-identical).
+- **The crash battery's yardstick was the deleted lane — the
+  restatement made the law STRONGER** - the torn-save battery's
+  first reference cycle captured the boot-migration write, a
+  lane the LTS close deleted, so the close red its own crash
+  battery (and its raw restore poisoned two batteries behind
+  it). Restated: the plant rides the sealed lane with the
+  planted bytes read back from the disk, a NEW row proves the
+  boot-writes-nothing law as bytes (the close's own law, now
+  storm-tested), and the judge holds the two real streams -
+  planted or saved, never torn. Instrument: the crash lane's
+  own rows + the local sealed-plant verification.
+
 ### night-cybermaster-5 (2026-12-30 into 12-31) — the adaptive canvas made real and read back on a seat, the window's gap above MAIN, the owner's two lines, the laser pair named
 
 - **The adaptive canvas is real, not a word** - the owner's law

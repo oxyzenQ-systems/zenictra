@@ -110,6 +110,17 @@ index is the map, the files are the territory.
     lockstep), the write row's band calibrated from 60 logged
     readings (the red day closed by its own provenance), the
     commit-msg trailer gate, and the storm dry-run repaired
+  - [audit-night-cybermaster-6.md](audit-night-cybermaster-6.md) (2026-12-31) — the
+    LTS close: every legacy load lane in the config refuses with
+    its fix named (the retired spellings, the mode line, the
+    [global] trio, the canvases table, the bare SHA-512 seal, the
+    zen.toml migration, the session layout's old shapes), the add
+    lane closed onto the ONE writer, the hardening read as the
+    fence table it already was, the release v80.0.0-beta.1
+    verified asset by asset (four checksum lanes, the pinned-key
+    GPG, the binary's own three verbs, one independent recompute),
+    the trailer gate re-proven at the final state, and the honest
+    red the first Supermassive lane to run caught in a fixture
   - [audit-night-cybermaster-1.md](audit-night-cybermaster-1.md) (2026-12-30) — the
     rebrand: oQs-ZADC is the one name (the engine, live tree only,
     migration-safe by the seal's own law), oQs-BW1 the estate's

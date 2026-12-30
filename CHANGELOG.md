@@ -234,6 +234,90 @@ anything moved.
   (the question answered, the two chords read separately, the
   boot-open window).
 
+### night-cybermaster-6 (2026-12-31) — the LTS close: every legacy load lane in the config refuses with its fix named
+
+The owner's word, one night: the backward compatibility in the
+config is removed total (a retired spelling never loads as an
+alias); the config is audited whole - fresh, no old lane left;
+the TOML plane hardened so a wrong hand-edited or pasted value
+refuses to run with the fix on the `zenictra on` console; the
+release v80.0.0-beta.1's assets reviewed (checksums, GPG, the
+binary's own three verbs, in chat only); the trailer gate
+re-proven; the CI watched to its last row.
+
+- **The retired look spellings refuse** (d4e0b75) - the retired
+  theme, opening, motion and style words refuse at the parse with
+  the live word named, never a silent alias load.
+- **The add lane rides the ONE writer** (8d117c7 + 9cc5a1f) - the
+  keyboard add lane's bubbles-only save was an unsealed write
+  whose crash could cost the whole settings estate; it rides
+  `save_unified` now, and the follow-up names the sequencing
+  rule: the gates finish green before the commit command runs.
+- **One knob, one home** (1a351e8) - the `[global]` look trio and
+  the `[[canvases]]` presets table are retired with refusals
+  naming the fix; the touch center reads the LIVE settings size
+  (the desync the dead mirror left); a first run plants the
+  settings' own defaults whole - no bubbles-only intermediate,
+  ever.
+- **The legacy load lanes refuse whole** (08e7129) - the `mode`
+  line in any spelling; the bare `hash` (SHA-512) seal; the
+  hash-less pre-unification file (the zen.toml migration is gone
+  - a leftover is a stray the collision warning names, never
+  read, never renamed); the session layout's semicolon spelling
+  and mode words (a fourth word that names no inject refuses with
+  the word named, never a silent pointer default). The SHA-512
+  hash half is deleted with its last reader.
+- **The hardening is the close** - the fences pre-exist and are
+  pinned (tamper, wrong owner, loose modes, the 128 KiB cap, the
+  danger-path law, the bands, half pairs, the collision warning);
+  the close removed the lanes that let a wrong shape load through
+  compatibility. The sub-floor opacity keeps its owner-law
+  softness: it loads at the floor, re-pinned under an honest
+  re-seal.
+- **The honest red, fixed forward** (9e97cde) - the trio's regex
+  removal had orphaned a `+` in two seat fixtures; `py_compile`
+  cannot see it, the first Supermassive lane to run since caught
+  it in its self-test, and the fix landed the same hour with a
+  whole-script scan proving no other orphan and every supermassive
+  module importing and evaluating its constants.
+- **The close refused the estate's own fixture** (f2d47bfa) - the
+  chaos lane planted its five-bubble row as a seal-less
+  bubbles-only file and ran `on`, the exact wrong shape the close
+  refuses: eleven probes red behind the player's own one-file-law
+  refusal. Every raw plant (the engine's contract row, the
+  latency row and its restore, the suspend row, the tornado
+  drill) now rides the proof fleet's sealed `plant_settings`
+  lane, the opacity pin added beside the style pin - the proof
+  fleet's calibrated 0.9 unchanged byte-for-byte, the supermassive
+  rows planting the product's own defaults (the oQs silhouette at
+  opacity 1.0, the render rows' calibrated shape).
+- **The crash battery's law restated for the LTS world**
+  (3c7f3a06) - its first yardstick WAS the deleted
+  boot-migration write, and its raw restore poisoned two more
+  batteries behind it (three red rows, one root). The battery
+  now plants sealed, reads the planted bytes back as its own
+  yardstick, PROVES the close's boot law as a new row (a
+  healthy sealed file boots UNTOUCHED, byte-for-byte), holds
+  the two real streams left (planted or saved, never torn - 25
+  SIGKILL cycles unchanged), and restores sealed.
+- **The release reviewed, in chat only** - v80.0.0-beta.1's five
+  assets downloaded and verified: the API digests 5/5, sha512,
+  b3, shake256 all OK; the GPG `.asc` verified against the
+  repository's pinned key, made with exactly the pinned SIGN-CI
+  subkey; the archive flat (binary, LICENSE, README only) and
+  static (the readelf pair prints nothing); `-V` reads
+  `status=verified`, `sig` reads AUTHENTIC 6/6, `doctor` refuses
+  honestly below the 6.6 floor on this kernel; and D3's self-hash
+  recomputed independently from the bytes on disk - it reproduces.
+- **The trailer gate re-proven at the final state** - armed hooks
+  refused a planted vendor trailer with HEAD unchanged; the
+  owner's shape landed byte-for-byte; the sandbox added nothing
+  on its own; the fixture matrix 10/10.
+- The unit suite 531 passed, 10 ignored; `check-all -q` green
+  under its two-minute law; `gate-keepers.sh` green through all
+  sixteen sections; the final CI wave 13/13 green, first attempt.
+- The night's record: audit-night-cybermaster-6.md.
+
 ## [v80.0.0-alpha.1] — 2026-12-30
 
 ### night-cybermaster-2 (2026-12-30) — oQs-control is the control surface's name, the write row's band calibrated, the trailer gate
