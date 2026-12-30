@@ -121,9 +121,11 @@ mod window;
 mod window_backdrop;
 mod window_drag;
 mod window_rim;
+mod window_roll;
 use window_rim::RIM_TICK_MS;
 #[cfg(test)]
 use window_rim::{on_rim, rim_color, rim_crest, rim_perimeter, rim_pos, rim_wave};
+use window_roll::{HorizonRoll, HorizonSeesaw};
 
 pub use api::{Carry, Scene};
 #[cfg(test)]
