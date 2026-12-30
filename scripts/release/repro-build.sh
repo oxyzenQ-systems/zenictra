@@ -11,7 +11,7 @@
 # from source — the "modified build without a trace" class retires here.
 #
 # What is pinned on every host that runs this recipe:
-#   - toolchain: rust-toolchain.toml (1.98.1, the repo's single version
+#   - toolchain: rust-toolchain.toml (the repo's single version
 #     source), the x86_64-unknown-linux-musl target (rustup — the
 #     exact rust-std the pin carries), and the dated
 #     nightly + bpf-linker the nested eBPF staging needs (the

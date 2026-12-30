@@ -135,7 +135,8 @@ jobs:
         if: inputs.scan_only != true
         run: |
           # The root lane's pin (the gate-keepers section-1 contract):
-          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          STABLE="$(bash scripts/ci/stable-pin.sh)"
+          rustup toolchain install "${STABLE}" --profile minimal --component rustfmt --component clippy
           # The eBPF prerequisites - the check-all gate builds the
           # root crate, whose build.rs stages the tap object:
           ./scripts/dev/bootstrap-ebpf.sh

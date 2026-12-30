@@ -80,7 +80,7 @@ policy decision, not an import.
 ## 7. LTS or nothing
 
 The kernel floor is 6.6 LTS. The toolchains are pinned (stable
-1.98.1 root, dated nightly eBPF). The MSRV is the pin. Upgrade
+1.101.0 root, dated nightly eBPF). The MSRV is the pin. Upgrade
 trains matter more than feature trains: zenictra is built to run
 unchanged for years on the machines its owner controls, and the
 pinned-pair law means the declared floor and the tested floor cannot

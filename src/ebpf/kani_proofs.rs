@@ -139,61 +139,100 @@ mod proofs {
 
     floor_verdict_cell!(
         /// The below-floor major flank: 4.x refuses.
-        floor_verdict_cell_4_0, "4.0", 4, 0
+        floor_verdict_cell_4_0,
+        "4.0",
+        4,
+        0
     );
     floor_verdict_cell!(
         /// The below-floor major flank: 5.x refuses.
-        floor_verdict_cell_5_9, "5.9", 5, 9
+        floor_verdict_cell_5_9,
+        "5.9",
+        5,
+        9
     );
     floor_verdict_cell!(
         /// The minor flank at zero: 6.0 refuses.
-        floor_verdict_cell_6_0, "6.0", 6, 0
+        floor_verdict_cell_6_0,
+        "6.0",
+        6,
+        0
     );
     floor_verdict_cell!(
         /// The superseded night-independent-1 floor: 6.1 stays a
         /// refusal under the 6.6 law (the compatibility record's own
         /// history entry, now a proven cell).
-        floor_verdict_cell_6_1, "6.1", 6, 1
+        floor_verdict_cell_6_1,
+        "6.1",
+        6,
+        1
     );
     floor_verdict_cell!(
         /// The last one-digit below-floor minor: 6.5 refuses.
-        floor_verdict_cell_6_5, "6.5", 6, 5
+        floor_verdict_cell_6_5,
+        "6.5",
+        6,
+        5
     );
     floor_verdict_cell!(
         /// The two-digit minor reads as the whole number: 6.59
         /// admits (minor 59 - a first-digit-only parse regression
         /// would refuse this cell).
-        floor_verdict_cell_6_59, "6.59", 6, 59
+        floor_verdict_cell_6_59,
+        "6.59",
+        6,
+        59
     );
     floor_verdict_cell!(
         /// The floor itself: 6.6 admits.
-        floor_verdict_cell_6_6, "6.6", 6, 6
+        floor_verdict_cell_6_6,
+        "6.6",
+        6,
+        6
     );
     floor_verdict_cell!(
         /// One minor above the floor: 6.7 admits.
-        floor_verdict_cell_6_7, "6.7", 6, 7
+        floor_verdict_cell_6_7,
+        "6.7",
+        6,
+        7
     );
     floor_verdict_cell!(
         /// The one-digit minor ceiling: 6.9 admits.
-        floor_verdict_cell_6_9, "6.9", 6, 9
+        floor_verdict_cell_6_9,
+        "6.9",
+        6,
+        9
     );
     floor_verdict_cell!(
         /// The major rollover: 7.0 admits.
-        floor_verdict_cell_7_0, "7.0", 7, 0
+        floor_verdict_cell_7_0,
+        "7.0",
+        7,
+        0
     );
     floor_verdict_cell!(
         /// The high-major flank: 8.9 admits.
-        floor_verdict_cell_8_9, "8.9", 8, 9
+        floor_verdict_cell_8_9,
+        "8.9",
+        8,
+        9
     );
     floor_verdict_cell!(
         /// The corner cell: 9.9 admits.
-        floor_verdict_cell_9_9, "9.9", 9, 9
+        floor_verdict_cell_9_9,
+        "9.9",
+        9,
+        9
     );
     floor_verdict_cell!(
         /// The patch-suffix shape: 6.6.1 admits as its line (6, 6) -
         /// the minor component reads its leading digits and the
         /// suffix never moves the number.
-        floor_verdict_cell_6_6_1, "6.6.1", 6, 6
+        floor_verdict_cell_6_6_1,
+        "6.6.1",
+        6,
+        6
     );
 
     /// One boundary cell of the two-digit minor law: the verdict of
@@ -222,15 +261,21 @@ mod proofs {
     two_digit_minor_cell!(
         /// The two-digit whole-number cell: 6.59 admits - minor 59
         /// is the whole number, not its first digit.
-        two_digit_cell_6_59, "6.59", 59
+        two_digit_cell_6_59,
+        "6.59",
+        59
     );
     two_digit_minor_cell!(
         /// The two-digit floor shape: 6.60 admits (minor 60).
-        two_digit_cell_6_60, "6.60", 60
+        two_digit_cell_6_60,
+        "6.60",
+        60
     );
     two_digit_minor_cell!(
         /// The two-digit floor shape, one above: 6.61 admits.
-        two_digit_cell_6_61, "6.61", 61
+        two_digit_cell_6_61,
+        "6.61",
+        61
     );
 
     const RC_BARE_CORPUS: [&str; 3] = ["6.5", "6.6", "6.9"];

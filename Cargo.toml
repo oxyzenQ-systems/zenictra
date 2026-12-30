@@ -7,7 +7,8 @@
 # no [workspace] table, and the eBPF crate under ebpf/ is a DETACHED
 # workspace (its own Cargo.toml carries an empty [workspace] table).
 # The boundary is the stable/nightly law: every cargo invocation from
-# this directory resolves this file's 1.98.1 stable pin, never the
+# this directory resolves this file's stable pin (read it here and
+# in rust-toolchain.toml alone), never the
 # ebpf/ nightly pin — and no root-level build (build.sh check-all,
 # the gatekeepers) ever enters the nightly path. The eBPF object is
 # built standalone from inside ebpf/ (see the ebpf crate's own
@@ -30,7 +31,7 @@ edition = "2024"
 # of the pair is a two-file change: this field and that channel —
 # never one alone, or the declared floor and the tested floor drift
 # apart.
-rust-version = "1.98.1"
+rust-version = "1.101.0"
 # Both doors, the SPDX-honest expression: the registry never has to
 # resolve the LicenseRef-* namespace; the commercial door ships as
 # COMMERCIAL_LICENSE.md beside this manifest.

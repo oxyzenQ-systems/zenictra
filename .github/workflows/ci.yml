@@ -80,7 +80,8 @@ jobs:
       - name: Install the pinned toolchains and bpf-linker
         run: |
           # The root lane's pin (gate-keepers section 1 verifies it):
-          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          STABLE="$(bash scripts/ci/stable-pin.sh)"
+          rustup toolchain install "${STABLE}" --profile minimal --component rustfmt --component clippy
           # The M0 root build stages the eBPF object via build.rs (a
           # nested nightly cross-build inside ebpf/), so the root
           # lane needs the eBPF prerequisites too — the same
@@ -117,7 +118,8 @@ jobs:
       - name: Install the pinned toolchains and bpf-linker
         run: |
           # The root lane's pin (gate-keepers section 1 verifies it):
-          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          STABLE="$(bash scripts/ci/stable-pin.sh)"
+          rustup toolchain install "${STABLE}" --profile minimal --component rustfmt --component clippy
           # The eBPF lane's prerequisites (idempotent, reads the
           # pins from their repo files):
           ./scripts/dev/bootstrap-ebpf.sh

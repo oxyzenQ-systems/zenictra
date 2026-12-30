@@ -239,7 +239,7 @@ jobs:
         with:
           path: |
             ~/.kani
-          key: kani-verifier-0.68.0-${{ runner.os }}-${{ runner.arch }}
+          key: kani-verifier-0.69.0-${{ runner.os }}-${{ runner.arch }}
 
       - name: Restore the verifier's compile cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin
@@ -253,7 +253,8 @@ jobs:
       - name: Install the pinned toolchains and bpf-linker
         run: |
           # The root lane's pin (gate-keepers section 1 verifies it):
-          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          STABLE="$(bash scripts/ci/stable-pin.sh)"
+          rustup toolchain install "${STABLE}" --profile minimal --component rustfmt --component clippy
           # The Kani build compiles the same build.rs every lane runs,
           # so the nested nightly staging needs its prerequisites:
           ./scripts/dev/bootstrap-ebpf.sh
@@ -263,7 +264,13 @@ jobs:
       # above the use; the bare "# v1.1" token rides the pin line
       # itself so the actions-pin health sweep enlists it). The version
       # is pinned with the bundle cache above — 'latest' would float
-      # under a fixed cache key. The args ride the matrix family:
+      # under a fixed cache key. The verifier moves in LOCKSTEP with
+      # the root MSRV (night-cybermaster-3): Kani compiles this crate
+      # with the rustc its bundle carries, and cargo refuses a crate
+      # whose rust-version is newer than that rustc — 0.68.0 carried
+      # a 1.100 nightly, below the 1.101.0 MSRV; 0.69.0 rides the
+      # 1.102 betas. A bump of the stable pin checks this pin too.
+      # The args ride the matrix family:
       # --exact plus the family's fully qualified harness names, so
       # each leg proves exactly its own laws and nothing else (the
       # multi-filter semantics are the verifier's own documented
@@ -271,5 +278,5 @@ jobs:
       - name: Install the Kani verifier and prove the family
         uses: model-checking/kani-github-action@f838096619a707b0f6b2118cf435eaccfa33e51f  # v1.1
         with:
-          kani-version: '0.68.0'
+          kani-version: '0.69.0'
           args: --output-format terse --exact ${{ matrix.family.args }}

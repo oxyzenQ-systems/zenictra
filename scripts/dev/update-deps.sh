@@ -15,7 +15,7 @@
 # workspace directory.
 #
 # The toolchain note: every lock refresh resolves the toolchain the
-# manifest beside it pins - the root's rust-toolchain.toml (1.98.1)
+# manifest beside it pins - the root's rust-toolchain.toml (the stable pin)
 # and the ebpf/'s dated nightly. The maintenance workflow installs
 # the stable pin and runs the eBPF bootstrap BEFORE this script, so
 # every resolution rides an installed toolchain; the script itself

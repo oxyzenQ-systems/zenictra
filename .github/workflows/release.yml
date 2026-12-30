@@ -173,13 +173,14 @@ jobs:
       - name: Install the pinned toolchains
         run: |
           # The root lane's pin (gate-keepers section 1 verifies it).
-          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          STABLE="$(bash scripts/ci/stable-pin.sh)"
+          rustup toolchain install "${STABLE}" --profile minimal --component rustfmt --component clippy
           # The musl std for the shipping target, from rustup itself
-          # (the exact rust-std the 1.98.1 pin carries). No musl-gcc
+          # (the exact rust-std the root pin carries). No musl-gcc
           # anywhere: the tree is pure Rust, rustc's self-contained
           # linking supplies the whole musl runtime from the rust-std
           # component.
-          rustup target add x86_64-unknown-linux-musl --toolchain 1.98.1
+          rustup target add x86_64-unknown-linux-musl --toolchain "${STABLE}"
 
       - name: Restore the eBPF build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin

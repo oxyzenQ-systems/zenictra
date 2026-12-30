@@ -113,11 +113,12 @@ jobs:
 
       - name: Install the pinned toolchains and bpf-linker
         run: |
-          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          STABLE="$(bash scripts/ci/stable-pin.sh)"
+          rustup toolchain install "${STABLE}" --profile minimal --component rustfmt --component clippy
           # The musl std for the shipping target (rustup — the exact
           # rust-std the pin carries; no musl-gcc needed anywhere, the
           # tree is pure Rust and rustc self-contains the link).
-          rustup target add x86_64-unknown-linux-musl --toolchain 1.98.1
+          rustup target add x86_64-unknown-linux-musl --toolchain "${STABLE}"
           ./scripts/dev/bootstrap-ebpf.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 

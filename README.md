@@ -302,7 +302,7 @@ measured crate graph in
 ### Repository layout
 
 - `/` — the userspace package. Single package on the pinned stable
-  toolchain (`rust-toolchain.toml`, 1.98.1). No workspace table: the
+  toolchain (`rust-toolchain.toml`, 1.101.0). No workspace table: the
   root build graph never enters the eBPF path. `build.rs` stages the
   eBPF object (a nested `rustup run <nightly> cargo` build inside
   ebpf/) into `OUT_DIR` for the loader to embed.

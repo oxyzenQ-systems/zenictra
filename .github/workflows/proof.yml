@@ -182,7 +182,8 @@ jobs:
       - name: Install the pinned toolchains and bpf-linker
         run: |
           # The root lane's pin (gate-keepers section 1 verifies it):
-          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          STABLE="$(bash scripts/ci/stable-pin.sh)"
+          rustup toolchain install "${STABLE}" --profile minimal --component rustfmt --component clippy
           # The eBPF prerequisites — the root build stages the tap
           # object via build.rs (the nested nightly lane):
           ./scripts/dev/bootstrap-ebpf.sh

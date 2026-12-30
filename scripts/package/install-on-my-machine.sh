@@ -210,7 +210,7 @@ case "${ARCH}:${LEVEL}" in
         # tree is pure Rust, rustc's self-contained linking supplies
         # the whole musl runtime from the rust-std component.
         if command -v rustup >/dev/null 2>&1; then
-            rustup target add x86_64-unknown-linux-musl --toolchain 1.98.1
+            rustup target add x86_64-unknown-linux-musl --toolchain "$(bash scripts/ci/stable-pin.sh)"
         else
             echo "error: rustup not found — the shipping target's musl std installs through rustup." >&2
             exit 1

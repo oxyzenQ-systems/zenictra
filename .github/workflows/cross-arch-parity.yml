@@ -114,7 +114,8 @@ jobs:
           # The aarch64 prebuilts ride the bootstrap (the same script
           # the x86 lanes run — the bpf-linker asset picks the host
           # arch itself).
-          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          STABLE="$(bash scripts/ci/stable-pin.sh)"
+          rustup toolchain install "${STABLE}" --profile minimal --component rustfmt --component clippy
           ./scripts/dev/bootstrap-ebpf.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 

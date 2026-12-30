@@ -1,11 +1,11 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-# Default toolchain: pinned to 1.98.1 (with rustfmt + clippy).
+# Default toolchain: pinned to 1.101.0 (with rustfmt + clippy).
 #
 # Pinned to a specific version instead of "stable" so a future
 # stable release cannot silently break the build. The channel
-# mirrors the MSRV in Cargo.toml (rust-version = "1.98.1") — bump
+# mirrors the MSRV in Cargo.toml (rust-version = "1.101.0") — bump
 # both together in one change, then run the gates:
 #   ./scripts/build.sh check-all -q
 #   ./scripts/gate-keepers.sh
@@ -16,6 +16,6 @@
 # either — the stable/nightly boundary is a directory law.
 
 [toolchain]
-channel = "1.98.1"
+channel = "1.101.0"
 profile = "minimal"
 components = ["rustfmt", "clippy"]

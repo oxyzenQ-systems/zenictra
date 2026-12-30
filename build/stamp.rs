@@ -56,8 +56,8 @@ pub(super) fn lockfile_hash() -> Option<String> {
 
 /// The rustc that compiled this binary (night-cybergym-13, the
 /// zyntralium doctor parity): runs `RUSTC --version` against the
-/// compiler cargo itself drives, answering the "rustc 1.98.1
-/// (48a229cea 2026-09-01)" shape the sibling's doctor prints.
+/// compiler cargo itself drives, answering the "rustc 1.101.0
+/// (4fe83d837 2026-12-22)" shape the sibling's doctor prints.
 /// "unknown" only when the compiler could not answer — which cannot
 /// produce a binary either.
 pub(super) fn rustc_version_report() -> String {

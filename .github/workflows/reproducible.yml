@@ -17,7 +17,7 @@
 #   passing verdict — sha equality is the claim, cmp is the proof.
 #
 # The recipe carries the determinism:
-#   - toolchain: rust-toolchain.toml (1.98.1) + the dated nightly and
+#   - toolchain: rust-toolchain.toml (the root pin) + the dated nightly and
 #     bpf-linker the nested eBPF staging needs (the bootstrap);
 #   - epoch: SOURCE_DATE_EPOCH = the HEAD commit timestamp;
 #   - flags: the release matrix's own string (v3, the static musl
@@ -81,11 +81,12 @@ jobs:
 
       - name: Install the pinned toolchains
         run: |
-          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+          STABLE="$(bash scripts/ci/stable-pin.sh)"
+          rustup toolchain install "${STABLE}" --profile minimal --component rustfmt --component clippy
           # The musl std for the shipping target (rustup — the exact
           # rust-std the pin carries; no musl-gcc needed anywhere,
           # the tree is pure Rust and rustc self-contains the link).
-          rustup target add x86_64-unknown-linux-musl --toolchain 1.98.1
+          rustup target add x86_64-unknown-linux-musl --toolchain "${STABLE}"
 
       - name: Restore the eBPF build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, estate SHA pin

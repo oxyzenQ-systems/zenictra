@@ -131,7 +131,7 @@ pub(crate) fn build_time() -> &'static str {
 
 /// The rustc that compiled this binary (night-cybergym-13, the
 /// zyntralium doctor parity), stamped by build.rs from the `RUSTC`
-/// env cargo itself drives — "rustc 1.98.1 (48a229cea 2026-09-01)"
+/// env cargo itself drives — "rustc 1.101.0 (4fe83d837 2026-12-22)"
 /// shape, or "unknown" only when the compiler could not answer
 /// `--version` (which cannot produce a binary either).
 pub(crate) fn rustc_version() -> &'static str {
