@@ -141,13 +141,10 @@ _HOLD_LETTER, _HOLD_CODE, _HOLD_SLOT = "a", 30, 5
 # never a hand edit of the shared seat's state (the suspend
 # battery's discipline; the restore on the way out is the engine's
 # own constant, imported, no mirror to drift).
-_LATENCY_CONFIG = (
-    + "".join(
-        f'[[bubbles]]\nkey = "{ch}"\nx = {100 + 60 * i}\ny = 560\n\n'
-        for i, ch in enumerate("qwert")
-    )
-    + f'[[bubbles]]\nkey = "{_HOLD_LETTER}"\nx = 400\ny = 460\n\n'
-)
+_LATENCY_CONFIG = "".join(
+    f'[[bubbles]]\nkey = "{ch}"\nx = {100 + 60 * i}\ny = 560\n\n'
+    for i, ch in enumerate("qwert")
+) + f'[[bubbles]]\nkey = "{_HOLD_LETTER}"\nx = 400\ny = 460\n\n' 
 
 # The paced ladder's own clock: 500 ms between clean presses (one
 # record per wake, the pinned identity regime), a 300 ms hold, and

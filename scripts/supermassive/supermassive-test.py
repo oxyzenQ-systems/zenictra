@@ -126,11 +126,9 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 # over this exact row - five tap bubbles, q..t, along y = 560,
 # sixty pixels apart. The layout and sm_bubble's SAMPLE_* constants
 # are one contract; change them together.
-MASS_CONFIG = (
-    + "".join(
-        f'[[bubbles]]\nkey = "{ch}"\nx = {100 + 60 * i}\ny = 560\n\n'
-        for i, ch in enumerate("qwert")
-    )
+MASS_CONFIG = "".join(
+    f'[[bubbles]]\nkey = "{ch}"\nx = {100 + 60 * i}\ny = 560\n\n'
+    for i, ch in enumerate("qwert")
 )
 
 
