@@ -24,6 +24,35 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-cybermaster-4 (2026-12-30) — the whole header is the grip, the event horizon's see-saw around a still ring, the demo stills signed
+
+- **The header is one handle** - the drag-by-header law widened from
+  the strip above the title to the whole header block, down to the
+  viewport's top, so the title and the gap line drag too. No new
+  surface: the same rect the paint and the hit-test already read.
+  Instrument: the scene pin on the block's geometry (the title's
+  rect and the ceiling bar inside it, no cell inside it, the block
+  pinned under the scroll) and the proof battery's window row, which
+  now drags by the title on a real seat and reads the second park
+  back from the save banner and the config (the fleet's Proof lane:
+  164,757 px moved, parked at (284, 95)).
+- **The event horizon seesaws, and the ring does not** - rendered
+  locally, the glow's rotated lean read as no motion (a radial halo
+  asymmetrical by 35 percent), so the horizon gained a line with an
+  axis; the choreography is the cosmostrix reference's scheduler
+  carried whole, and the freeze is the rim lane's own gate (a frozen
+  drag stops the clock and copies the cached stage). Instrument: the
+  scheduler's six pins, the law's pins against two independent
+  replicas (the pre-see-saw ring and glow, the line) at rest and at
+  60 degrees, the hole and the ring's inner ramp identical at every
+  attitude, the paint byte-identical per attitude; the cost measured
+  in release (a sweep rebuilds the stage per ambient tick, 3.7 ms on
+  the shipped stage against a 16 us copy on a hold).
+- **The signed set follows the assets** - the owner's two demo
+  stills entered the three-lane digest ritual whole, the registry's
+  table pinning their bytes. Instrument: `b3sum -c`, `sha512sum -c`
+  and the SHAKE256 check read back clean on five rows each.
+
 ### night-cybermaster-3 (2026-12-30) — oQs Guard, the stable pin at 1.101.0 read from one file, the release page left to GitHub
 
 - **The stable pin is single-sourced** - the owner's upgrade to

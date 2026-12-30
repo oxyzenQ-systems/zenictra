@@ -6724,3 +6724,40 @@ GitHub's own default, nothing authored.
   that shape through the releases API - title and notes only, its
   assets and flags read back unchanged.
 - The night's record: audit-night-cybermaster-3.md.
+
+### night-cybermaster-4 (2026-12-30) — the whole header is the grip, the blackhole's event horizon seesaws, the demo stills signed
+
+The owner's word, one night: every block of the oQs-control's
+header, the title included, moves the window on a press; the
+blackhole's event horizon moves like a spring seesaw from its
+horizontal rest toward the vertical while the ring stands still, and
+freezes while the window is dragged; the two demo stills get their
+checksums.
+
+- **The whole header is the drag grip** - one block from the
+  panel's top pad to the viewport's top: the strip, the title, the
+  gap line. The paint and the hit-test read the one rect; the
+  header holds no cell, so no control loses a press. Proven by a
+  scene pin on the block's geometry and by the proof battery's
+  window row on a real seat: a press on the title row parks the
+  window where the arithmetic says (164,757 px moved, the park read
+  back at (284, 95)).
+- **The event horizon seesaws around a still ring** - the glow
+  alone could not (a rotated lean renders as no motion), so the
+  horizon carries a LINE: two arms leaning out of the ring on one
+  axis through the hole, a core over a halo, exactly nothing past
+  the fifth e-fold, the approaching arm brighter. The line and the
+  glow's lean pivot on the cosmostrix `sorgonemous_intrascals`
+  choreography carried whole (the rest line held 36 s, the menu
+  60/50/45/30/15 degrees held 30 s, smoothstep sweeps at 0.42 rad/s,
+  alternating signs, a 35 percent hash-driven chain, the near-vertical
+  band excluded); the scheduler advances inside the rim's own gate,
+  so adaptive-oQs-v7's frozen drag holds the lever mid-swing and the
+  drag's paints copy the cached stage. Measured: a sweep rebuilds
+  the stage per ambient tick (3.7 ms on the shipped stage, 6.8 ms on
+  a tall one) against a 16/90 us copy on a hold and through a drag.
+- **The demo stills are signed** - the three sidecars carry five
+  rows each (BLAKE3, SHA-512, SHAKE256), every lane read back clean;
+  the README's alt texts name the stills' themes and the stale "No
+  screenshot yet" sentence is gone.
+- The night's record: audit-night-cybermaster-4.md.

@@ -91,6 +91,10 @@ index is the map, the files are the territory.
   (its date and the subject of its CHANGELOG heading — its own H1
   when the CHANGELOG carries no heading for it), newest first; a
   record that carries no date sits at the end, by name:
+  - [audit-night-cybermaster-4.md](audit-night-cybermaster-4.md) (2026-12-30) — the whole
+    header is the drag grip (the title drags too, proven on a real
+    seat), the blackhole's event horizon seesaws around a still ring
+    and freezes with the window under a drag, the demo stills signed
   - [audit-night-cybermaster-3.md](audit-night-cybermaster-3.md) (2026-12-30) — oQs Guard
     is the CI fleet's name, the stable pin is 1.101.0 and read from
     one file by every lane (Kani in lockstep at 0.69.0), and the
