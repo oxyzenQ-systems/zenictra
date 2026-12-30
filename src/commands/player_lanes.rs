@@ -369,15 +369,31 @@ pub(super) fn rebind_lane(
                     inject: crate::config::default_inject_for(key),
                 };
                 match session.config.add_bubble(bubble) {
-                    Ok(()) => match session.config.save() {
-                        Ok(()) => {
-                            say!("bubble '{key}' added at ({x}, {y}) — drag it home")
+                    Ok(()) => {
+                        // night-cybermaster-6, the one-writer law made
+                        // whole: the add lane once called the config's
+                        // OWN save - a bubbles-only text with no [zxq]
+                        // half and no hash-sha256 seal - so an add
+                        // through the keyboard left the file unsealed
+                        // until the next unified write, and a crash in
+                        // that window cost the owner the WHOLE settings
+                        // estate on the next boot (the no-seal lane
+                        // seeded defaults). The add persists through
+                        // the ONE writer now, the same lane every
+                        // persist rides: both halves, one seal.
+                        match crate::settings::save_unified(
+                            &session.config,
+                            &session.scene.settings_snapshot(),
+                        ) {
+                            Ok(_) => {
+                                say!("bubble '{key}' added at ({x}, {y}) — drag it home")
+                            }
+                            Err(e) => fail!(
+                                "the add-save failed: {e} — '{key}' lives for this \
+                                 session only"
+                            ),
                         }
-                        Err(e) => fail!(
-                            "the add-save failed: {e} — '{key}' lives for this \
-                             session only"
-                        ),
-                    },
+                    }
                     Err(e) => fail!("{e}"),
                 }
             }
