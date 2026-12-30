@@ -359,6 +359,16 @@ pub(super) struct SceneState {
     /// drag's release instant — the unfreeze lag's only input,
     /// recorded by the settle when a frozen drag ends.
     pub(super) window_release_at: Option<std::time::Instant>,
+    /// The resize's cover (night-cybermaster-4, the owner's
+    /// follow-up: the contents go blank black and freeze while the
+    /// height is resized, the cover lifting 200 ms after the
+    /// release): true while the panel's interior paints its own
+    /// black alone - no backdrop, rows, cells or furniture, the rim
+    /// and its (frozen) crest alone beside it. Rises when the freeze
+    /// ENGAGES under a resize carry (a move's confirm never covers),
+    /// holds through the release lag, clears when the window lives
+    /// again — `cover_step`'s verdict, read by the paint.
+    pub(super) window_blank: bool,
     /// The window drag's paint coalescing (night-cybergym-4, the
     /// "kesetrum" glitch fix): true when a motion moved the window
     /// and the frame has not painted it yet — the Frame event (the

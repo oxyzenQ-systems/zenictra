@@ -509,3 +509,84 @@ fn the_grip_paints_nothing_the_panels_black_is_its_face() {
         }
     }
 }
+
+#[test]
+fn a_covered_panel_paints_its_own_black_alone() {
+    // night-cybermaster-4's follow-up (the owner's curtain over a
+    // resize): with the cover up, every pixel of the panel's
+    // interior is the panel's own scrim - no title, no cells, no
+    // backdrop, no furniture - while the rim still stands around
+    // it; with the cover down the same pixels carry the estate. The
+    // paint reads the chrome view's flag alone, so the frozen
+    // resize's paced paints (which hand the flag) pay a box.
+    let (mut pixels, w, h) = canvas();
+    let s = style();
+    let view = window_view();
+    let (panel, _grip, _cells, labels) = window_surface_centered(&view, w, h);
+    let (px, py, pw, ph) = panel;
+    let title = labels[0].rect;
+    let render = |blank: bool| {
+        let mut buf = vec![0u32; (w * h) as usize];
+        let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
+        chrome.window_origin = (px, py);
+        chrome.window_blank = blank;
+        render_scene(&mut buf, w, h, &[], &[], None, None, &chrome, &s);
+        buf
+    };
+    let open = render(false);
+    let covered = render(true);
+    let at = |buf: &[u32], x: i32, y: i32| buf[(y * w + x) as usize];
+    let scrim = at(&covered, px + pw / 2, py + ph / 2);
+    // The interior, inset past the corners' curves: one colour.
+    for y in (py + 20)..(py + ph - 20) {
+        for x in (px + 20)..(px + pw - 20) {
+            assert_eq!(
+                at(&covered, x, y),
+                scrim,
+                "the covered panel is its own black at ({x},{y})"
+            );
+        }
+    }
+    // The same estate lit when the cover is down: the title's band
+    // and the viewport both carry ink.
+    let lit = |buf: &[u32], x0: i32, y0: i32, x1: i32, y1: i32| {
+        (y0..y1)
+            .flat_map(|y| (x0..x1).map(move |x| (x, y)))
+            .filter(|&(x, y)| at(buf, x, y) != scrim)
+            .count()
+    };
+    let (tx, ty, tw, th) = title;
+    assert!(
+        lit(&open, tx, ty, tx + tw, ty + th) > 50,
+        "the title's band carries the estate's ink when the cover is down"
+    );
+    assert_eq!(
+        lit(&covered, tx, ty, tx + tw, ty + th),
+        0,
+        "and nothing when the cover is up"
+    );
+    let (viewport_top, viewport_bottom) = window_viewport(panel);
+    assert!(
+        lit(&open, px + 20, viewport_top, px + pw - 20, viewport_bottom) > 1_000,
+        "the viewport carries the estate when the cover is down"
+    );
+    assert_eq!(
+        lit(
+            &covered,
+            px + 20,
+            viewport_top,
+            px + pw - 20,
+            viewport_bottom
+        ),
+        0,
+        "and the panel's black alone when it is up"
+    );
+    // The rim stands around the curtain: the band just outside the
+    // panel's left edge still paints.
+    assert_ne!(
+        at(&covered, px - 1, py + ph / 2),
+        0,
+        "the rim's band paints beside a covered panel"
+    );
+    let _ = &mut pixels;
+}

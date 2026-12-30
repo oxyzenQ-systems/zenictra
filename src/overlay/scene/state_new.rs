@@ -202,6 +202,7 @@ impl SceneState {
             scroll_carry: None,
             resize_carry: None,
             window_height: None,
+            window_blank: false,
             window_from_config: config.window,
             window_carry: None,
             // adaptive-oQs-v7 (night-cafe-9): the freeze lane's

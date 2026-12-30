@@ -6760,4 +6760,12 @@ checksums.
   rows each (BLAKE3, SHA-512, SHAKE256), every lane read back clean;
   the README's alt texts name the stills' themes and the stale "No
   screenshot yet" sentence is gone.
+- **A resize confirms, freezes and covers like a move** (the
+  follow-up, later the same night) - the bottom-edge press starts
+  adaptive-oQs-v7's confirm clock; a hold past 200 ms freezes the
+  window and covers the panel (its own black alone until 200 ms after
+  the release), so a resize's paced paints pay a box instead of a
+  stage rebuild per height change. Proven by the freeze pins' two
+  cover pins, the covered-panel paint pin and the proof battery's
+  resize row on a real seat.
 - The night's record: audit-night-cybermaster-4.md.

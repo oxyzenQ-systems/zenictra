@@ -35,7 +35,7 @@ impl SceneState {
         // ONLY on a change of hovered cell (a motion inside one
         // cell paints nothing; the cursor's own lane is the
         // compositor's).
-        if self.menu == MenuState::Window && self.window_press.is_none() {
+        if self.menu == MenuState::Window && self.window_press.is_none() && !self.window_blank {
             let (px, py) = (surface_x as i32, surface_y as i32);
             let view = self.window_view();
             let (panel, _grip, cells, _labels) = window_surface(

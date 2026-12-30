@@ -341,7 +341,10 @@ whole header block, the strip, the title and the gap line
 (night-cybermaster-4) - and parks the same way
 (`window_x` / `window_y`); its height is
 resized by the bar in the bottom edge, 300..=900, and never
-persisted. Every row of the window, top to bottom, is walked once,
+persisted - a drag held past 200 ms freezes the window as a move
+does and covers it (the panel's own black alone until 200 ms after
+the release; night-cybermaster-4's follow-up). Every row of the
+window, top to bottom, is walked once,
 in the root README's oQs-control passage. The older ring lane still
 works beside it:
 three right-clicks on any bubble's ring (within 1.5 s) toggle the

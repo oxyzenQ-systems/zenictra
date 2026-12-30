@@ -21,6 +21,11 @@ pub struct Chrome {
     /// drag-by-header law): the parked place, else the canvas's
     /// center — the grip row moves it, the release parks it.
     pub window_origin: (i32, i32),
+    /// The resize's cover (night-cybermaster-4's follow-up): true
+    /// while the panel's interior paints its own black alone - the
+    /// rows, the cells, the backdrop and the furniture all held
+    /// back, the rim and its crest alone beside the curtain.
+    pub window_blank: bool,
     /// The blackhole's attitude for this frame (night-cybermaster-4,
     /// the see-saw): the event horizon's line's sine and cosine read
     /// once per frame from the scene's scheduler - the backdrop's

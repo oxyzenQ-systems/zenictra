@@ -309,6 +309,7 @@ impl SceneState {
                 // night-cybermaster-4: the see-saw's attitude, read
                 // once per frame for the backdrop's paint.
                 horizon: self.horizon.frame(),
+                window_blank: self.window_blank,
                 window_origin,
                 window_scroll: self.window_scroll,
                 window_press: self.window_press.clone(),

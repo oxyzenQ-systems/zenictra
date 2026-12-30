@@ -944,7 +944,14 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
     build's own commit, both cut at compile time, never hand-stale.
 
   **The frame.** Height only: drag the bar in the bottom edge
-  inside a 300..=900 band; the height is not persisted. A row that
+  inside a 300..=900 band; the height is not persisted. A drag
+  held past 200 ms freezes the window exactly as a move does
+  (adaptive-oQs-v7's confirm) and COVERS it: the panel paints its
+  own black alone while the height follows the finger, the estate
+  showing again 200 ms after the release (night-cybermaster-4's
+  follow-up — the rows reflowing under a changing height read as a
+  glitch, and a covered panel repaints for the price of a box). A
+  row that
   does not apply renders dimmed. The only-button law: an unmoved
   press on the panel's body is swallowed — the window resolves on
   its own verbs alone, never on a stray click; it closes by

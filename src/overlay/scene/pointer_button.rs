@@ -286,6 +286,7 @@ impl SceneState {
                                 press_y: sy,
                                 start_h: panel.3,
                             });
+                            self.window_press_at = Some(std::time::Instant::now());
                             self.chrome_changed();
                             return;
                         }

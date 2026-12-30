@@ -260,3 +260,58 @@ grip-row drag, parked at (174, 95); 164,550 px on the title drag,
 parked at (284, 95)) with zero FAIL rows in the battery. The CI watch
 is closed: all passed, all green, on the bytes that carry every one
 of the night's commits.
+
+## 6. The follow-up: a resize confirms, freezes and covers
+
+The owner's word, later the same night: the height-only resize is by
+design, but a resize lagged and the contents showed the rows
+reflowing as a glitch; rather than fixing the reflow, cover it - the
+contents go blank black and freeze like a move's self-freeze, and
+the cover opens again 200 ms after the release ("like curtaining a
+building's private area so the dust does not settle on it").
+
+The cause, read from the code: the resize carry never owned
+adaptive-oQs-v7's confirm clock, so a resize never froze - and every
+height change changed the backdrop stage's key, so every paced frame
+of the resize rebuilt the stage (the 3.7 to 6.8 ms the see-saw's
+section measured) and repainted the whole estate on top of it.
+
+The law now: the bottom-edge press starts the confirm clock exactly
+as the grip does; a hold past 200 ms freezes the window (the rim's
+clock, the see-saw and the ambient beats stand still); a freeze that
+ENGAGES under a resize carry also covers the panel - the interior
+paints the panel's own black alone, no backdrop, rows, cells or
+furniture, the rim and its frozen crest alone beside it; the cover
+holds through the 200 ms release lag and lifts when the window
+lives again. A move's freeze never covers. A press released inside
+the confirm window never froze or covered. The verdict is one pure
+function beside the freeze's (`cover_step`: the cover rises when the
+freeze engages under a resize, holds while the freeze holds, is down
+whenever the window is not frozen), stepped in the same tick, and a
+change of verdict repaints - the curtain rises at the confirm's
+instant and lifts at the lag's end whether or not the pointer moves.
+The painter returns after the scrim and the rim when the cover is
+up, so a resize's paced paints pay a box. The hover lane lifts no
+plate under the cover.
+
+Proven: two pure pins (the verdict's truth table; a resize's whole
+life under the two 200 ms clocks read step by step against a move's
+- nothing inside the confirm window, frozen and covered past it, held
+through the lag with the carry gone, lifted when the window lives);
+the paint pin (every pixel of the covered interior is the one scrim
+colour, the title's band and the viewport lit when the cover is down
+and empty when it is up, the rim's band still painted beside the
+curtain); and the proof battery's new resize row on a real seat - a
+press on the bottom strip held past the confirm, the height grown
+from 530 to 610 under the cover, the title's band read dark under
+the cover and lit again after the lag, the taller panel covering
+more of the seat. The suite read 529 passed, 0 failed, 9 ignored;
+fmt and clippy clean; check-all green; gate-keepers all passed.
+
+One file stands at the cap: `pointer_button.rs` reached exactly 600
+lines with the one line it gained (the confirm clock's start); the
+law's documentation lives in `window_drag.rs`, and the next addition
+to the pointer's press lane splits the file first. The README's
+frame passage, the FAQ's resize sentence, RULES' ambient-lane row and
+CREDIBILITY's row 72 carry the law.
+

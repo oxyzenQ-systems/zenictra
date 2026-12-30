@@ -136,6 +136,16 @@ pub(super) fn paint_window(
         style.opacity,
         chrome.rim_ms,
     );
+    // night-cybermaster-4's follow-up, the owner's curtain (rather
+    // than fixing the rows reflowing under a resize, cover them): a
+    // covered panel paints its own black alone. The scrim and the
+    // rim (its crest frozen with the window) are already up; the
+    // backdrop, the labels, the cells, the furniture and the
+    // scrollbar all wait for the cover to lift - so a resize's paced
+    // paints pay a box, never a stage rebuild and a full estate.
+    if chrome.window_blank {
+        return;
+    }
     let exclusions: Vec<(i32, i32, i32, i32)> = cells.iter().map(|c| c.rect).collect();
     paint_window_backdrop(
         pixels,

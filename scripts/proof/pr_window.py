@@ -1035,6 +1035,103 @@ def _window_rows(
         # answers a stray click while it stands.
         time.sleep(SETTLE_S)
 
+    with Step(ledger, "a held resize covers the window and the cover lifts after the release"):
+        # night-cybermaster-4's follow-up (the owner's curtain over a
+        # resize): the panel stands parked at (284, 95) by the title
+        # drag, 554 wide and 530 tall. The bottom-edge strip (the
+        # resize grip, the panel's last 10 px pad) spans y 615..625;
+        # its center x is the panel's midline, 284 + 277 = 561. A
+        # press there starts the confirm clock; a hold past 200 ms
+        # freezes the window and covers its contents; the height
+        # follows the finger under the cover; the release holds the
+        # cover 200 ms more, then the estate shows again.
+        strip = (561, 620)
+        grown = (561, 700)  # +80 px: 530 -> 610, inside the band and under the seat's ceiling
+        # The title's band (the centered title, its row's full height)
+        # and the viewport's middle: where the estate's ink lives.
+        title_band = (370, 136, 730, 162)
+        shot_covered = os.path.join(shots, "window_resize_covered.png")
+        shot_reopened = os.path.join(shots, "window_resize_reopened.png")
+        row_name = "a held resize covers the window and the cover lifts after the release"
+
+        def _fail_cover(detail: str) -> None:
+            ledger.fail_row(row_name, f"{detail} — the player's own output: {reader.snapshot()}")
+
+        def bright(rows: list[list[int]], x: int, y: int) -> int:
+            pixel = rows[y][x]
+            return ((pixel >> 16) & 0xFF) + ((pixel >> 8) & 0xFF) + (pixel & 0xFF)
+
+        def lit(rows: list[list[int]], region: tuple[int, int, int, int], floor: int) -> int:
+            # A lit pixel reads brighter than the covered panel's own
+            # scrim by a clear margin - whatever the seat's desktop
+            # shows through the panel's opacity.
+            x0, y0, x1, y1 = region
+            return sum(
+                1
+                for y in range(y0, y1)
+                for x in range(x0, x1)
+                if bright(rows, x, y) > floor + 24
+            )
+
+        def scrim_level(rows: list[list[int]], region: tuple[int, int, int, int]) -> int:
+            x0, y0, x1, y1 = region
+            levels = sorted(bright(rows, x, y) for y in range(y0, y1) for x in range(x0, x1))
+            return levels[len(levels) // 2]
+
+        pointer.move(*strip)
+        time.sleep(SETTLE_S)
+        pointer.press()
+        # The hold crosses the confirm window: frozen and covered.
+        time.sleep(SETTLE_S)
+        pointer.move(*grown)
+        time.sleep(SETTLE_S)
+        if not _grim(handover_user, runtime_dir, display, shot_covered):
+            _fail_cover("grim failed on the covered shot")
+            return
+        pointer.release()
+        # The release lag elapses: the cover lifts.
+        time.sleep(SETTLE_S)
+        if not _grim(handover_user, runtime_dir, display, shot_reopened):
+            _fail_cover("grim failed on the reopened shot")
+            return
+        _, _, _, titled_rows = read_png(shot_titled)
+        _, _, _, covered_rows = read_png(shot_covered)
+        _, _, _, reopened_rows = read_png(shot_reopened)
+        floor = scrim_level(covered_rows, title_band)
+        lit_before = lit(titled_rows, title_band, floor)
+        lit_covered = lit(covered_rows, title_band, floor)
+        lit_reopened = lit(reopened_rows, title_band, floor)
+        # The panel grew under the cover: the strip of the seat the
+        # taller panel now covers (y 630..700, inside its new extent)
+        # differs between the parked frame and the covered one.
+        grew = diff_region(titled_rows, covered_rows, (300, 630, 820, 700))
+        # The estate came back: the covered and reopened frames differ
+        # where the rows are.
+        reopened = diff_region(covered_rows, reopened_rows, (300, 130, 820, 600))
+        # The pointer parked away from the window for the rows that follow.
+        pointer.move(*CURSOR_PARK)
+        if (
+            lit_before > 100
+            and lit_covered < lit_before // 10
+            and lit_reopened > lit_before // 2
+            and grew > REGION_CHANGED_MIN
+            and reopened > REGION_CHANGED_MIN
+        ):
+            ledger.pass_row(
+                row_name,
+                f"the title's band lit {lit_before} px parked, {lit_covered} px under the "
+                f"cover (frozen resize, the height 530 -> 610), {lit_reopened} px after the "
+                f"release lag; the taller panel covers {grew} px more of the seat and the "
+                f"estate's return moved {reopened} px",
+            )
+        else:
+            _fail_cover(
+                f"the title's band lit {lit_before} px parked, {lit_covered} px under the "
+                f"cover, {lit_reopened} px after the release (wanted > 100, < a tenth, > a "
+                f"half); the taller panel covers {grew} px more of the seat and the "
+                f"estate's return moved {reopened} px (wanted > {REGION_CHANGED_MIN} each)"
+            )
+
 
 def _burst_rows(ledger: Ledger, reader: "_PlayerReader") -> None:
     with Step(ledger, f"a {BURST_KEYS}-key burst rides the ring buffer"):

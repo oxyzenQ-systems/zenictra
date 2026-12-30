@@ -48,6 +48,18 @@ instrument and the day its verdict last ran.
   attitude, the paint byte-identical per attitude; the cost measured
   in release (a sweep rebuilds the stage per ambient tick, 3.7 ms on
   the shipped stage against a 16 us copy on a hold).
+- **A resize confirms, freezes and covers like a move** - the
+  height-only resize joins adaptive-oQs-v7's two clocks (the 200 ms
+  confirm, the 200 ms release lag) and adds the owner's curtain: a
+  freeze engaged under a resize paints the panel's own black alone,
+  so the laggy reflow of the rows under a changing height is never
+  shown and every paced frame of the resize costs a box, not the
+  backdrop stage's rebuild. No new surface: the same confirm clock,
+  the same tick, one pure verdict (`cover_step`) beside the freeze's.
+  Instrument: the verdict's truth table and a resize's whole life
+  under the two clocks against a move's (which never covers), the
+  covered-panel paint pin, and the proof battery's resize row on a
+  real seat.
 - **The signed set follows the assets** - the owner's two demo
   stills entered the three-lane digest ritual whole, the registry's
   table pinning their bytes. Instrument: `b3sum -c`, `sha512sum -c`

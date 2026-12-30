@@ -77,3 +77,103 @@ fn the_freeze_survives_a_confirm_clock_the_lag_ignores() {
         "a fresh release inside the lag holds the freeze whatever the old confirm says"
     );
 }
+
+#[test]
+fn the_cover_rises_under_a_resize_and_never_under_a_move() {
+    // night-cybermaster-4's follow-up (the owner's resize ask): a
+    // freeze engaged while a RESIZE carry is held covers the panel;
+    // a move's confirm never does. The cover holds for as long as
+    // the freeze holds - the release lag included, the carry long
+    // gone - and is down whenever the window is not frozen.
+    let cover = super::window_drag::cover_step;
+    assert!(
+        !cover(false, false, false, true),
+        "a window that never froze is never covered"
+    );
+    assert!(
+        cover(false, false, true, true),
+        "the freeze engaging under a resize covers"
+    );
+    assert!(
+        !cover(false, false, true, false),
+        "the freeze engaging under a move never covers"
+    );
+    assert!(
+        cover(true, true, true, false),
+        "the cover holds through the lag with the carry gone"
+    );
+    assert!(
+        !cover(false, true, true, false),
+        "a cover the window never raised stays down"
+    );
+    assert!(
+        !cover(true, true, false, true),
+        "the window living again lifts the cover"
+    );
+    assert!(
+        !cover(true, false, false, true),
+        "a cover with no freeze behind it is down"
+    );
+}
+
+#[test]
+fn a_resizes_life_under_the_two_hundred_clocks() {
+    // The whole life, step by step, on the owner's two clocks: the
+    // press starts the confirm; inside the window nothing froze and
+    // nothing covered; past it the freeze engages and - the resize
+    // carry still held - the cover rises; the release records the
+    // lag and the cover holds through it; past the lag the window
+    // lives and the cover lifts. The same life under a MOVE never
+    // covers.
+    let (freeze, cover) = (
+        super::window_drag::freeze_step,
+        super::window_drag::cover_step,
+    );
+    for resizing in [true, false] {
+        // The press, then 199 ms of hold.
+        let (frozen, release) = freeze(false, Some(past(199)), None);
+        assert!(
+            !frozen && release.is_none(),
+            "inside the confirm window: nothing froze"
+        );
+        assert!(
+            !cover(false, false, frozen, resizing),
+            "and nothing covered"
+        );
+        // 201 ms of hold: the confirm.
+        let (frozen, release) = freeze(frozen, Some(past(201)), release);
+        let _ = release;
+        assert!(frozen, "past the confirm the resize freezes like a move");
+        let covered = cover(false, false, frozen, resizing);
+        assert_eq!(
+            covered, resizing,
+            "the cover rises under a resize and never under a move (resizing {resizing})"
+        );
+        // The release at once: the settle records the lag's clock.
+        let (frozen, release) = freeze(frozen, None, Some(past(0)));
+        assert!(
+            frozen && release.is_some(),
+            "the release holds the freeze through the lag"
+        );
+        assert_eq!(
+            cover(covered, true, frozen, false),
+            resizing,
+            "the cover holds through the lag, the carry gone"
+        );
+        // 199 ms of lag.
+        let (frozen, _release) = freeze(frozen, None, Some(past(199)));
+        assert!(frozen, "the lag holds");
+        assert_eq!(
+            cover(covered, true, frozen, false),
+            resizing,
+            "the cover holds to the lag's end"
+        );
+        // 201 ms of lag: the window lives again.
+        let (frozen, release) = freeze(frozen, None, Some(past(201)));
+        assert!(
+            !frozen && release.is_none(),
+            "past the lag the window lives"
+        );
+        assert!(!cover(covered, true, frozen, false), "and the cover lifts");
+    }
+}

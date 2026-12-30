@@ -16,6 +16,15 @@
 //! BESIDE the drag's paced paints (the overlap the owner read as
 //! heavy, fast or slow) — and the maintenance cost of the
 //! blink-move shapes that overlap fed.
+//!
+//! night-cybermaster-4's follow-up (the owner's resize ask): the
+//! height-only resize rides the SAME confirm clock — a hold on the
+//! bottom grip past the window freezes the window like a move — and
+//! a freeze engaged under a resize also COVERS the panel: the
+//! interior paints its own black alone until the release lag ends
+//! (the owner's curtain: the rows reflowing under a changing height
+//! read as a glitch, and a covered panel repaints for the price of
+//! a box). [`cover_step`] is the cover's pure verdict.
 
 use super::*;
 
@@ -60,13 +69,30 @@ pub(super) fn freeze_step(
     (engaged, release_at)
 }
 
+/// The resize's cover verdict (night-cybermaster-4's follow-up),
+/// PURE: the cover rises when the freeze ENGAGES while a resize
+/// carry is held (a move's confirm never covers the window), holds
+/// for as long as the freeze holds - the release lag included - and
+/// is down whenever the window is not frozen. Pinned beside the
+/// freeze pins.
+pub(super) fn cover_step(covered: bool, was_frozen: bool, frozen: bool, resizing: bool) -> bool {
+    if !frozen {
+        return false;
+    }
+    if was_frozen { covered } else { resizing }
+}
+
 impl SceneState {
     /// adaptive-oQs-v7's tick (night-cafe-9): one state-machine
     /// step per frame, called from the scene's clock lane before
     /// the rim's arm reads the verdict. The drag's own paints and
     /// the park ride untouched — the freeze takes the effects, not
-    /// the move.
+    /// the move. night-cybermaster-4's follow-up: the cover's
+    /// verdict steps here too, and a change of verdict repaints -
+    /// the curtain rises at the confirm's instant and lifts at the
+    /// lag's end whether or not the pointer moves.
     pub(super) fn window_freeze_tick(&mut self) {
+        let was_frozen = self.window_frozen;
         let (frozen, release_at) = freeze_step(
             self.window_frozen,
             self.window_press_at,
@@ -74,6 +100,18 @@ impl SceneState {
         );
         self.window_frozen = frozen;
         self.window_release_at = release_at;
+        let covered = cover_step(
+            self.window_blank,
+            was_frozen,
+            frozen,
+            self.resize_carry.is_some(),
+        );
+        if covered != self.window_blank {
+            self.window_blank = covered;
+            if self.repaint().is_err() {
+                self.closed = true;
+            }
+        }
     }
 
     pub(super) fn window_view(&self) -> WindowView {
@@ -270,9 +308,16 @@ impl SceneState {
     /// The resize carry's settle (night-cybergym-5): the height
     /// stands where the finger left it — session-only (the config
     /// writes the park, never the height; a fresh open rides the
-    /// floor).
+    /// floor). night-cybermaster-4's follow-up: the confirm clock
+    /// closes here as the move's does — a frozen resize keeps its
+    /// freeze (and its cover) the release lag long, a hold inside
+    /// the confirm window never froze or covered at all.
     pub(super) fn settle_resize(&mut self) {
         self.resize_carry = None;
+        self.window_press_at = None;
+        if self.window_frozen {
+            self.window_release_at = Some(std::time::Instant::now());
+        }
         if self.apply_input_region().is_err() {
             self.closed = true;
         }
