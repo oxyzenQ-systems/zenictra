@@ -419,7 +419,8 @@ def safe_workdir(prefix: str, for_user: str | None = None) -> str:
     return tempfile.mkdtemp(prefix=prefix, dir=base)
 
 
-def plant_settings(config_dir: str, bubble_config: str, style: str = "circle") -> None:
+def plant_settings(config_dir: str, bubble_config: str, style: str = "circle",
+                   opacity: str = "0.9") -> None:
     """Plant the battery's own settings: the caller's bubble half
     (its [[bubbles]] rows; the [global] look mirror is retired -
     night-cybermaster-6, the LTS close) sealed
@@ -434,8 +435,11 @@ def plant_settings(config_dir: str, bubble_config: str, style: str = "circle") -
     the product's default shape (the oQs since night-cybercryo-1,
     the hexagon before) stays the product's law, proven by the unit
     pins; a fixture chooses the shape its own pixels were calibrated
-    against. The default argument keeps the CIRCLE the tap battery's
-    rows were measured on."""
+    against. The opacity rides the same law (night-cybermaster-6):
+    the default keeps the proof fleet's calibrated 0.9, and the
+    supermassive rows that ride the product's own defaults plant
+    1.0 — the oQs silhouette at full alpha, the exact state the
+    retired migration lane once wrote for them."""
     import hashlib
     planted = os.path.join(config_dir, "zenictra")
     os.makedirs(planted, exist_ok=True)
@@ -445,7 +449,7 @@ def plant_settings(config_dir: str, bubble_config: str, style: str = "circle") -
         "[zxq]\n"
         f'style = "{style}"\n'
         "size_px = 48\n"
-        "opacity = 0.9\n"
+        f"opacity = {opacity}\n"
         'engine = "adaptive"\n'
         'color = "#a855f7"\n'
     )

@@ -106,6 +106,7 @@ from sm_env import (  # noqa: E402
 from sm_idle import battery as idle_battery  # noqa: E402
 from sm_journey import battery as journey_battery  # noqa: E402
 from sm_latency import battery as latency_battery  # noqa: E402
+from pr_tap import plant_settings  # noqa: E402
 from sm_minimal import battery as minimal_battery  # noqa: E402
 from sm_multitouch import battery as multitouch_battery  # noqa: E402
 from sm_repro import battery as repro_battery  # noqa: E402
@@ -402,15 +403,16 @@ def full(binary: str, user: str) -> int:
     # instead - the same battery-owned-config discipline the proof
     # fleet's own window lane rides, and the window the bubble
     # render metrics sample.
-    planted_dir = os.path.join(seat.config_dir, "zenictra")
-    os.makedirs(planted_dir, exist_ok=True)
-    with open(os.path.join(planted_dir, "zenictra.toml"), "w") as fh:
-        fh.write(MASS_CONFIG)
-    # night-masterzen-4: the product now refuses a group/world-writable
-    # config (the path-security law), and a runner umask of 002 can
-    # leave this write group-writable — the battery obeys the law it
-    # proves.
-    os.chmod(os.path.join(planted_dir, "zenictra.toml"), 0o600)
+    # night-cybermaster-6, the LTS close: the product REFUSES a
+    # seal-less file now (the one-file law — the old migration lane
+    # that once sealed this row is gone), so the row plants the way
+    # the product's own writer would: the bubble half sealed
+    # together with the [zxq] look the retired migration planted
+    # (the product's defaults — the oQs silhouette at opacity 1.0,
+    # the render rows' calibrated shape) under the current
+    # hash-sha256 seal, mode 0600 (the path-security law the
+    # battery obeys).
+    plant_settings(seat.config_dir, MASS_CONFIG, style="oQs", opacity="1.0")
     subprocess.run(["chown", "-R", user, seat.config_dir], check=True, timeout=15)
 
     from pr_inject import UinputKeyboard  # the proof estate's injector

@@ -108,6 +108,7 @@ from pr_inject import (  # noqa: E402
     SYN_REPORT,
     UinputKeyboard,
 )
+from pr_tap import plant_settings  # noqa: E402
 from pr_window import _PlayerReader  # noqa: E402
 from sm_drift import _major_minor  # noqa: E402
 from sm_survival import _read_control_slot  # noqa: E402
@@ -1273,14 +1274,12 @@ def _plant_config(led: Ledger, seat_env: list[str]) -> bool:
             "cannot plant its own layout",
         )
         return False
-    planted_dir = os.path.join(config_home, "zenictra")
-    os.makedirs(planted_dir, exist_ok=True)
-    planted = os.path.join(planted_dir, "zenictra.toml")
-    with open(planted, "w", encoding="utf-8") as fh:
-        fh.write(_LATENCY_CONFIG)
-    # The path-security law (night-masterzen-4): the battery obeys
-    # the law it proves.
-    os.chmod(planted, 0o600)
+    # night-cybermaster-6, the LTS close: a seal-less file refuses
+    # at `on` now (the one-file law), so the row plants sealed —
+    # the product's own default look (the oQs silhouette at
+    # opacity 1.0), mode 0600 (the path-security law the battery
+    # obeys).
+    plant_settings(config_home, _LATENCY_CONFIG, style="oQs", opacity="1.0")
     user = seat_env[seat_env.index("-u") + 1] if "-u" in seat_env else "root"
     subprocess.run(["chown", "-R", user, config_home], check=True, timeout=15)
     return True
@@ -1312,10 +1311,12 @@ def _restore_config(seat_env: list[str]) -> None:
             return
         engine = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(engine)
-        planted = os.path.join(config_home, "zenictra", "zenictra.toml")
-        with open(planted, "w", encoding="utf-8") as fh:
-            fh.write(engine.MASS_CONFIG)
-        os.chmod(planted, 0o600)
+        # night-cybermaster-6, the LTS close: the contract row
+        # plants sealed too — a seal-less restore would refuse the
+        # render batteries' next `on`.
+        plant_settings(
+            config_home, engine.MASS_CONFIG, style="oQs", opacity="1.0"
+        )
         user = seat_env[seat_env.index("-u") + 1] if "-u" in seat_env \
             else "root"
         subprocess.run(["chown", "-R", user, config_home],

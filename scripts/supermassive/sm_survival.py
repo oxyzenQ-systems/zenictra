@@ -76,6 +76,7 @@ if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
 from pr_inject import EV_KEY, UinputKeyboard, letter_for_code  # noqa: E402
+from pr_tap import plant_settings  # noqa: E402
 from pr_window import _PlayerReader  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 
@@ -743,15 +744,12 @@ def suspend_battery(led: Ledger, binary: str, user: str,
             "cannot plant its own layout",
         )
         return
-    planted_dir = os.path.join(config_home, "zenictra")
-    os.makedirs(planted_dir, exist_ok=True)
-    planted = os.path.join(planted_dir, "zenictra.toml")
-    with open(planted, "w", encoding="utf-8") as fh:
-        fh.write(_SUSPEND_CONFIG)
-    # The path-security law (night-masterzen-4): the config must
-    # be owned by the running user and never group/world-writable
-    # — the battery obeys the law it proves.
-    os.chmod(planted, 0o600)
+    # night-cybermaster-6, the LTS close: a seal-less file refuses
+    # at `on` now (the one-file law), so the row plants sealed —
+    # the product's own default look (the oQs silhouette at
+    # opacity 1.0), mode 0600 (the path-security law the battery
+    # obeys).
+    plant_settings(config_home, _SUSPEND_CONFIG, style="oQs", opacity="1.0")
     subprocess.run(["chown", "-R", user, config_home], check=True, timeout=15)
 
     player = _spawn_player(seat_env, binary)
