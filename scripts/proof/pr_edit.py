@@ -217,8 +217,12 @@ WINDOW_REGION = (363, 95, 917, 625)
 # rule that stood between the save row and the float door: the
 # save row holds (440, 282), the float door rose one rule slot to
 # (500, 313) — the unit pin and these pixels moved together again.
-WINDOW_SETUP_ROW_CENTER = (500, 313)
-WINDOW_SAVE_ROW_CENTER = (440, 282)
+# Then the owner's gap above the MAIN title: the
+# content's lead (SHEET_CONTENT_LEAD, 16 px) stands every row down by
+# the air a row keeps under a seam — (440, 298) and (500, 329), the
+# unit pin and these pixels moved together a third time.
+WINDOW_SETUP_ROW_CENTER = (500, 329)
+WINDOW_SAVE_ROW_CENTER = (440, 298)
 # The settle lane's two honest verdicts (night-kafein-1, the diff
 # law): a settle that moved bytes prints SAVED, a settle over an
 # unchanged estate prints UNCHANGED and writes nothing — both prove

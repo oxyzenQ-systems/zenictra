@@ -200,10 +200,15 @@ fn the_edit_battery_row_centers_hit_their_cells() {
     // scrolls. night-cybermaster-5, the owner's gap-line revision
     // retired the rule between the two rows: the save holds its
     // center (440, 282), the float door rose one rule slot to
-    // (500, 313) — pr_edit.py's two constants moved with it.
+    // (500, 313) — pr_edit.py's two constants moved with it. Then
+    // the owner's gap above the MAIN title (the owner's own catch,
+    // the rendered window read it glued to the header bar): the
+    // content's lead (SHEET_CONTENT_LEAD, 16 px) stands every row
+    // down by the same air under the header's bar — the pair reads
+    // (440, 298) and (500, 329), the constants moved with it again.
     let view = window_view();
     let (_, _, cells, _) = window_surface_centered(&view, 1280, 720);
-    for (x, y, word) in [(500, 313, "setup-float-position"), (440, 282, "save-setup")] {
+    for (x, y, word) in [(500, 329, "setup-float-position"), (440, 298, "save-setup")] {
         let hit = cells.iter().find(|c| {
             let (cx, cy, cw, ch) = c.rect;
             x >= cx && x < cx + cw && y >= cy && y < cy + ch

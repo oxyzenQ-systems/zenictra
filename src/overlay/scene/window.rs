@@ -212,11 +212,14 @@ pub fn window_surface(
     let mut after_rule = false;
     for (index, line) in lines.iter().enumerate() {
         if index == header_len && index < footer_start {
-            // The content's own start: the viewport's top, the scroll
-            // riding above it (rows scrolled past the top keep their
-            // true rects — the paint clips, the hit-test honors the
-            // viewport, nothing hidden ever fires).
-            cy = viewport_top - scroll.max(0);
+            // The content's own start: the viewport's top plus
+            // [`SHEET_CONTENT_LEAD`] (the owner's gap above MAIN —
+            // the first row clears the ceiling bar like every row
+            // clears a seam), the scroll riding above it (rows
+            // scrolled past the top keep their true rects — the
+            // paint clips, the hit-test honors the viewport, nothing
+            // hidden ever fires).
+            cy = viewport_top - scroll.max(0) + SHEET_CONTENT_LEAD;
             after_rule = false;
         }
         if index == footer_start {

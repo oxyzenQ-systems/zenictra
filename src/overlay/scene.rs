@@ -186,9 +186,10 @@ use render::birth_warp;
 pub use render::{MotionPaint, SceneStyle, render_scene};
 pub use sheet::{
     CONSOLE_MARGIN_PX, KbdFormView, MenuState, RULE_BAR_H, SHEET_CONTENT_FLOOR_W,
-    SHEET_FOOTER_CELLS, SHEET_FOOTER_GAP, SHEET_FOOTER_LABELS, SHEET_FOOTER_ROWS, SHEET_GAP,
-    SHEET_HEADER_ROWS, SHEET_PAD, SHEET_PANEL_FLOOR_H, SHEET_PANEL_MAX_H, SHEET_PANEL_MIN_H,
-    SHEET_ROW_H, SHEET_RULE_MARGIN, SHEET_SWATCH_W, SheetAction, SheetCell, WindowView,
+    SHEET_CONTENT_LEAD, SHEET_FOOTER_CELLS, SHEET_FOOTER_GAP, SHEET_FOOTER_LABELS,
+    SHEET_FOOTER_ROWS, SHEET_GAP, SHEET_HEADER_ROWS, SHEET_PAD, SHEET_PANEL_FLOOR_H,
+    SHEET_PANEL_MAX_H, SHEET_PANEL_MIN_H, SHEET_ROW_H, SHEET_RULE_MARGIN, SHEET_SWATCH_W,
+    SheetAction, SheetCell, WindowView,
 };
 use state::{SceneState, ShmMapping};
 // The frame-pace law's own read rides the tests only (the adaptive

@@ -435,6 +435,59 @@ fn the_windows_labels_follow_the_owners_sketch() {
 }
 
 #[test]
+fn the_first_content_row_clears_the_header_bar_like_any_seam() {
+    // night-cybermaster-5, the owner's word: a gap must stand above
+    // the MAIN title, and the one it had was too small. The
+    // rendered window read the MAIN title glued to the header's
+    // ceiling bar — the 3 px rule margin the whole distance — while
+    // ADVANCED and MASTER stood clear under their own rules. The
+    // content's lead (SHEET_CONTENT_LEAD) gives the first row the
+    // SAME air a title keeps under a content seam: measured bar
+    // bottom to title top, MAIN under the ceiling reads what
+    // ADVANCED reads under the rule above it, and the lead is
+    // exactly the air a content rule leaves under its bar.
+    let (panel, _, cells, labels) = window_surface_centered(&window_view(), 1280, 720);
+    let ceiling = window_rule_bars(panel)[0];
+    let main = labels
+        .iter()
+        .find(|l| l.word == "MAIN")
+        .expect("the MAIN title rides the shipped view");
+    let under_header = main.rect.1 - (ceiling.1 + ceiling.3);
+    // The first content rule under MAIN (the seam under the save
+    // group): its slot carries the bar at the vertical center; the
+    // row right under it — a cell or a label, whichever rides —
+    // is the row that seam leads.
+    let (_, cy, _, ch) = main.rect;
+    let seam = labels
+        .iter()
+        .find(|l| l.rule && l.rect != ceiling && l.rect.1 >= cy + ch)
+        .expect("a content rule rides under MAIN");
+    let bar_bottom = seam.rect.1 + (seam.rect.3 + RULE_BAR_H) / 2;
+    let next_row_top = cells
+        .iter()
+        .map(|c| c.rect.1)
+        .chain(labels.iter().filter(|l| !l.rule).map(|l| l.rect.1))
+        .filter(|top| *top >= seam.rect.1 + seam.rect.3)
+        .min()
+        .expect("a row rides under the seam");
+    let under_seam = next_row_top - bar_bottom;
+    assert_eq!(
+        under_header, under_seam,
+        "MAIN clears the header's bar by the air a row keeps under a seam"
+    );
+    assert_eq!(
+        under_header,
+        SHEET_RULE_MARGIN + SHEET_CONTENT_LEAD,
+        "the lead plus the rule margin is the whole distance"
+    );
+    assert_eq!(
+        SHEET_CONTENT_LEAD,
+        (SHEET_ROW_H - RULE_BAR_H) / 2 + SHEET_GAP,
+        "the lead is a rule row's own slack under its bar plus the row gap"
+    );
+}
+
+#[test]
 #[ignore = "the local visual preview lane — the oQs-control at three scroll depths to /tmp for the eye"]
 fn oqs_control_window_preview() {
     // night-cybermaster-5: the revised window rendered whole, at

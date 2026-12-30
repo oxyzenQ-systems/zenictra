@@ -430,6 +430,19 @@ pub const SHEET_RULE_MARGIN: i32 = 3;
 /// CEILING and FLOOR bars at [`SHEET_RULE_MARGIN`] outside the stage
 /// — `window_rule_bars`, one law, two consumers).
 pub const RULE_BAR_H: i32 = 4;
+/// The content's LEAD, px (night-cybermaster-5, the owner's word:
+/// make sure a gap stands above the MAIN title, the one it has is
+/// still too small): the FIRST content row stands this far under the
+/// viewport's top, so the MAIN title clears the header's ceiling bar
+/// by the air every row clears a content rule — the half-row slack
+/// under a rule bar plus the row gap ((26 - 4) / 2 + 5 = 16 on
+/// today's constants; with the ceiling's own [`SHEET_RULE_MARGIN`]
+/// that is the 19 px a row stands under any seam). Before it the
+/// margin alone was the whole distance and MAIN read glued to the
+/// bar while every lower title stood clear under its own rule. The
+/// lead is the first row's air, never chrome: it scrolls with the
+/// content and the scroll ceiling measures it like any other row.
+pub const SHEET_CONTENT_LEAD: i32 = (SHEET_ROW_H - RULE_BAR_H) / 2 + SHEET_GAP;
 /// The band between the viewport's floor and the footer's top, px
 /// (night-cybergym-10, the owner's ask: "leave a gap above the
 /// close button so it never collides with the border line";

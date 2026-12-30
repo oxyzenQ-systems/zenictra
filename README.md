@@ -994,7 +994,13 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   scrolled or resized owns the whole output, like any carry, for
   as long as the button is held. Every click answers on the next
   frame, and every change lands in `zenictra.toml` (see below) on
-  the player's own loop.
+  the player's own loop. The content's first row stands a LEAD
+  under the viewport's top (night-cybermaster-5, the owner's ask
+  that a real gap stand above the MAIN title): MAIN clears the
+  header's ceiling bar by the same 19 px a row keeps under any
+  seam — a rule slot's own slack under its bar plus the row gap,
+  pinned beside the seam it mirrors; the lead scrolls with the
+  content and the scroll ceiling measures it like any other row.
 
   **The keyboard.** One shared virtual keyboard serves all three
   typed lanes inside the window (the typed-entry strips retired at
