@@ -14,6 +14,7 @@ the running cycle under `## [Unreleased]` at the bottom.
 
 ## [Released]
 
+v80.0.0-beta.1
 v80.0.0-alpha.1
 v1.1.0-alpha.1
 v1.0.1
@@ -25,6 +26,213 @@ v1.0.0-alpha.2
 v1.0.0-alpha.1
 v0.2.0
 v0.1.0
+
+## [v80.0.0-beta.1] — 2026-12-30
+
+### night-cybermaster-3 (2026-12-30) — oQs Guard, Rust 1.101.0, the release page left to GitHub
+
+The owner's word, one night: every CI name carrying "Dragon Guard"
+becomes oQs Guard; the minimum and the default Rust become 1.101.0,
+understood from its release notes; the GitHub release page carries
+GitHub's own default, nothing authored.
+
+- **oQs Guard is the CI fleet's name** - 45 replacements over 27
+  live files: the eighteen workflow names (and the CodeQL job's
+  name), the header comments, the scripts that name the fleet, the
+  live docs. The dated records keep the old spelling. Read before
+  the rename: the rulesets require exactly one status check, a job
+  name that does not move, and the release gate matches runs by
+  workflow path.
+- **The stable pin is 1.101.0** - rust-toolchain.toml's channel and
+  Cargo.toml's rust-version in lockstep (the pairing law), the
+  dated eBPF nightly unmoved. Every lane now reads the pin through
+  `scripts/ci/stable-pin.sh` instead of a literal (thirteen install
+  lines and three musl target-add lines), so a bump is the
+  two-file change the law always named. Kani moves to 0.69.0 in
+  lockstep: its 0.68.0 bundle carried a rustc below the new MSRV.
+  rustfmt 1.101.0 reformats sixteen macro invocations in the Kani
+  proofs, the token stream proven identical. Proven on the
+  toolchain: 517 passed, 0 failed, 9 ignored with zero warnings;
+  clippy, fmt, `build.sh check-all` and gate-keepers sixteen of
+  sixteen green; the fleet's window on the new bytes read all
+  thirteen lanes green.
+- **The release page is GitHub's default**: the workflow omits the
+  title and the authored body and asks GitHub for its notes (the
+  tag as the title, the "What's Changed" block and the Full
+  Changelog link). The published v80.0.0-alpha.1 page was set to
+  that shape through the releases API - title and notes only, its
+  assets and flags read back unchanged.
+- The night's record: audit-night-cybermaster-3.md.
+
+### night-cybermaster-4 (2026-12-30) — the whole header is the grip, the blackhole's event horizon seesaws, the demo stills signed
+
+The owner's word, one night: every block of the oQs-control's
+header, the title included, moves the window on a press; the
+blackhole's event horizon moves like a spring seesaw from its
+horizontal rest toward the vertical while the ring stands still, and
+freezes while the window is dragged; the two demo stills get their
+checksums.
+
+- **The whole header is the drag grip** - one block from the
+  panel's top pad to the viewport's top: the strip, the title, the
+  gap line. The paint and the hit-test read the one rect; the
+  header holds no cell, so no control loses a press. Proven by a
+  scene pin on the block's geometry and by the proof battery's
+  window row on a real seat: a press on the title row parks the
+  window where the arithmetic says (164,757 px moved, the park read
+  back at (284, 95)).
+- **The event horizon seesaws around a still ring** - the glow
+  alone could not (a rotated lean renders as no motion), so the
+  horizon carries a LINE: two arms leaning out of the ring on one
+  axis through the hole, a core over a halo, exactly nothing past
+  the fifth e-fold, the approaching arm brighter. The line and the
+  glow's lean pivot on the cosmostrix `sorgonemous_intrascals`
+  choreography carried whole (the rest line held 36 s, the menu
+  60/50/45/30/15 degrees held 30 s, smoothstep sweeps at 0.42 rad/s,
+  alternating signs, a 35 percent hash-driven chain, the near-vertical
+  band excluded); the scheduler advances inside the rim's own gate,
+  so adaptive-oQs-v7's frozen drag holds the lever mid-swing and the
+  drag's paints copy the cached stage. Measured: a sweep rebuilds
+  the stage per ambient tick (3.7 ms on the shipped stage, 6.8 ms on
+  a tall one) against a 16/90 us copy on a hold and through a drag.
+- **The demo stills are signed** - the three sidecars carry five
+  rows each (BLAKE3, SHA-512, SHAKE256), every lane read back clean;
+  the README's alt texts name the stills' themes and the stale "No
+  screenshot yet" sentence is gone.
+- **A resize confirms, freezes and covers like a move** (the
+  follow-up, later the same night) - the bottom-edge press starts
+  adaptive-oQs-v7's confirm clock; a hold past 200 ms freezes the
+  window and covers the panel (its own black alone until 200 ms after
+  the release), so a resize's paced paints pay a box instead of a
+  stage rebuild per height change. Proven by the freeze pins' two
+  cover pins, the covered-panel paint pin and the proof battery's
+  resize row on a real seat.
+- **The see-saw's schedule mixer is the estate's own splitmix64** -
+  CodeQL read the reference's Knuth golden-ratio constants as
+  hard-coded cryptographic values (they are not - a rung pick has no
+  key and no secret); the picks now come from the same finalizer the
+  still-sky field reads, the choreography's shape unchanged, the
+  first excursion's pin re-derived (the schedule's own 60-degree
+  rung).
+- The night's record: audit-night-cybermaster-4.md.
+
+### night-cybermaster-5 (2026-12-30) — the window's content follows the owner's sketch, the laser pair named laser, the PUBG chord read whole
+
+The owner's word, one night: verify the whole works with complete
+precision - proof, not a gimmick - and leave the peak alone; probe
+the commit tool-chain in raw bytes before anything lands; revise the
+oQs-control's content - the laser theme named `laser`, fewer gap
+lines, the canvas row an indicator alone, professional wording; and
+answer why fire does not always answer while the scope is held and
+the aim swept in PUBG on Waydroid.
+
+- **The theme row's laser pair is named `laser`** - the pair's bytes
+  untouched, a sealed file spelling `laser-nanoseconds` still boots
+  on the laser pair (never the default), the save side writes the
+  new word. Pinned by the rename's own settings pin.
+- **The window's content follows the sketch** - a rule separates
+  groups and nothing else (eight seams; the rule between the two
+  save rows and the six between the look rows retired), the canvas
+  row an indicator alone (`autodetect-canvas-screen: WxH`, no pill,
+  no switch action), MASTER replacing PROGRAM and carrying
+  `oQs-ZADC engine tune`, the typed lanes reading add / del / save
+  in the singular with the owner's second guide lines, the color
+  label bare, the footer carrying its gap line as a smooth bar (the
+  bare dash stays retired). Proven by a line-for-line pin of the
+  shipped view's 41 labels, the verb-order pin, the rewritten rule
+  and canvas pins, the suite at 532 green, `check-all -q` and
+  `gate-keepers.sh` green, a three-depth render read by eye, and the
+  proof battery's float-door pixel moved with the row.
+- **The trailer gate is real, not a gimmick** - in a throwaway clone
+  a planted vendor trailer was refused with HEAD unchanged, the
+  owner's shape landed byte-for-byte, the sandbox was shown to add
+  nothing on its own, and the gate's fixture matrix passed 10/10.
+- **The owner's PUBG chord, read whole** - scope held plus fire is
+  the two-key independence pin, passing byte-exact; the aim sweep
+  rides Waydroid's POINTER pipe while the bubbles ride its TOUCH
+  pipe (two devices inside Android, read from Waydroid's own source;
+  the bridge's ceiling ten, the owner's measured ~2 below it), so
+  the collision lives in the platform's or the game's reading of two
+  devices or in the keyboard's rollover - never in the kernel and
+  never on zenictra's wire. The FAQ carries the one-minute test that
+  names which.
+- Findings reported, not silently fixed: the first-run layout still
+  spaces for the STORED canvas (the one place the retired pills'
+  setting still decides something); one Supermassive deliver-slice
+  reading at the band's edge on the 7.0 runner.
+- The night's record: audit-night-cybermaster-5.md.
+
+### night-cybermaster-5, continued (2026-12-31) — the gap above MAIN made real, the owner's two lines kept, the adaptive canvas made real and proven on a seat
+
+The owner's word a second time, the sketch whole: the same asks,
+nothing taken on the record's word. The session check, the
+trailer probe (armed: the vendor trailer REFUSED with HEAD unchanged,
+the owner's shape landed byte-for-byte; hooks off: the vendor line
+lands unchecked, so the gate is the guard; the fixture matrix 10/10)
+and the fleet at the last commit (13 of 13) were re-read before
+anything moved.
+
+- **The gap above MAIN is real** - the owner's own catch, confirmed
+  by a whole render: MAIN stood the 3 px rule margin under the
+  header's bar while ADVANCED and MASTER stood 19 px clear. The
+  content opens with a lead (`SHEET_CONTENT_LEAD`: a rule slot's
+  slack under its bar plus the row gap, 16 px), so MAIN clears the
+  header's bar by the air a row keeps under any seam. Pinned by the
+  new clearance pin; the proof battery's two click centers moved
+  with the rows, the unit pin and `pr_edit.py` in one move.
+- **The owner's two lines kept** - the parting guide names the
+  turn-off verb again (`// click turn-off-zenictra for a rest`; the
+  sketch's clause overran the body tier by three glyphs), and the
+  color lane carries its arm step (`// click add-color first to
+  type`). The label pin reads 42 labels, every guide at the body
+  tier; the preview lane renders a fourth depth.
+- **The adaptive canvas is real, not a word** - the stored canvas
+  had one functional reader, the first-run layout, and on a first
+  run that canvas is always the base 1920x1200: every panel got the
+  base pad and a smaller one lost its lower arrow row off screen,
+  with the pills retired and no way to correct it. A still-pristine
+  pad (what a first run or `config-setup-new` plants) now follows
+  the output the compositor names at `on` - proportionally, every
+  bubble on screen, the scene repainted, the sealed file written
+  once; a bubble the owner moved never re-scales; the stored canvas
+  is a fallback for a silent compositor and nothing more. Pinned in
+  `config_tests_3.rs` (the base identity, the proportion, the reach
+  on every canvas, the live-output verdict by the one canvas
+  grammar, the pristine law).
+- **The proof is a battery on a real seat** - `pr_pristine.py`, run
+  by `nightproof.py`: the sealed file read back against the canvas
+  THE PLAYER named, the screenshot's ink where the file says and
+  nothing at the base canvas's place, a second boot leaving the
+  bytes and the modification time standing. Its first live run
+  failed closed on both architectures and named the cause (the
+  battery had not planted the tap before `on`); fixed, the readings
+  on x86_64 and arm64 alike: 1280x720 named, the pad at
+  (80, 336) / (80, 432) / (153, 432) / (153, 336), 5836 px of ink
+  and 0 px stray, 1182 bytes unmoved, `PROOF-VERDICT: PASS (89
+  probes, 0 skipped)`.
+- Read as the sketch's notes, kept one line away: `focus` and `end`
+  as notes; `list-bubble-keys`, `rounded-square`, the theme row's
+  lineage order and the keys grid's domain symbols against the
+  sketch's spellings.
+- **The window stands open from the boot itself** - the owner's
+  small ask after the big ones: `zenictra on` used to start with
+  the oQs-control folded away, one console click away from view.
+  The boot state is a named law (`MenuState::BOOT`), the world's
+  first frame after the opening cinematic carries the panel, and
+  the console's click folds it (the door toggles). The standing
+  window's living backdrop repaints at the rim's 32 ms pace by
+  design - a full-canvas frame measured at ~1.7 ms in release,
+  ~5.4% of one core while it stands - so the measurement lanes
+  (the idle contract, the render metrics, the idle witness) fold
+  it on the console's own click before their windows and say so in
+  their ledgers; the Proof lane pins the law on the seat instead:
+  pr_window and pr_edit each read the panel's paint before any
+  click, then fold it and read the ink leave.
+- The unit suite 536 passed, 10 ignored; `check-all -q` green in
+  17 s; `gate-keepers.sh` green through all sixteen sections.
+- The night's record: audit-night-cybermaster-5.md, sections 6-8
+  (the question answered, the two chords read separately, the
+  boot-open window).
 
 ## [v80.0.0-alpha.1] — 2026-12-30
 
@@ -6690,207 +6898,3 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
-### night-cybermaster-3 (2026-12-30) — oQs Guard, Rust 1.101.0, the release page left to GitHub
-
-The owner's word, one night: every CI name carrying "Dragon Guard"
-becomes oQs Guard; the minimum and the default Rust become 1.101.0,
-understood from its release notes; the GitHub release page carries
-GitHub's own default, nothing authored.
-
-- **oQs Guard is the CI fleet's name** - 45 replacements over 27
-  live files: the eighteen workflow names (and the CodeQL job's
-  name), the header comments, the scripts that name the fleet, the
-  live docs. The dated records keep the old spelling. Read before
-  the rename: the rulesets require exactly one status check, a job
-  name that does not move, and the release gate matches runs by
-  workflow path.
-- **The stable pin is 1.101.0** - rust-toolchain.toml's channel and
-  Cargo.toml's rust-version in lockstep (the pairing law), the
-  dated eBPF nightly unmoved. Every lane now reads the pin through
-  `scripts/ci/stable-pin.sh` instead of a literal (thirteen install
-  lines and three musl target-add lines), so a bump is the
-  two-file change the law always named. Kani moves to 0.69.0 in
-  lockstep: its 0.68.0 bundle carried a rustc below the new MSRV.
-  rustfmt 1.101.0 reformats sixteen macro invocations in the Kani
-  proofs, the token stream proven identical. Proven on the
-  toolchain: 517 passed, 0 failed, 9 ignored with zero warnings;
-  clippy, fmt, `build.sh check-all` and gate-keepers sixteen of
-  sixteen green; the fleet's window on the new bytes read all
-  thirteen lanes green.
-- **The release page is GitHub's default**: the workflow omits the
-  title and the authored body and asks GitHub for its notes (the
-  tag as the title, the "What's Changed" block and the Full
-  Changelog link). The published v80.0.0-alpha.1 page was set to
-  that shape through the releases API - title and notes only, its
-  assets and flags read back unchanged.
-- The night's record: audit-night-cybermaster-3.md.
-
-### night-cybermaster-4 (2026-12-30) — the whole header is the grip, the blackhole's event horizon seesaws, the demo stills signed
-
-The owner's word, one night: every block of the oQs-control's
-header, the title included, moves the window on a press; the
-blackhole's event horizon moves like a spring seesaw from its
-horizontal rest toward the vertical while the ring stands still, and
-freezes while the window is dragged; the two demo stills get their
-checksums.
-
-- **The whole header is the drag grip** - one block from the
-  panel's top pad to the viewport's top: the strip, the title, the
-  gap line. The paint and the hit-test read the one rect; the
-  header holds no cell, so no control loses a press. Proven by a
-  scene pin on the block's geometry and by the proof battery's
-  window row on a real seat: a press on the title row parks the
-  window where the arithmetic says (164,757 px moved, the park read
-  back at (284, 95)).
-- **The event horizon seesaws around a still ring** - the glow
-  alone could not (a rotated lean renders as no motion), so the
-  horizon carries a LINE: two arms leaning out of the ring on one
-  axis through the hole, a core over a halo, exactly nothing past
-  the fifth e-fold, the approaching arm brighter. The line and the
-  glow's lean pivot on the cosmostrix `sorgonemous_intrascals`
-  choreography carried whole (the rest line held 36 s, the menu
-  60/50/45/30/15 degrees held 30 s, smoothstep sweeps at 0.42 rad/s,
-  alternating signs, a 35 percent hash-driven chain, the near-vertical
-  band excluded); the scheduler advances inside the rim's own gate,
-  so adaptive-oQs-v7's frozen drag holds the lever mid-swing and the
-  drag's paints copy the cached stage. Measured: a sweep rebuilds
-  the stage per ambient tick (3.7 ms on the shipped stage, 6.8 ms on
-  a tall one) against a 16/90 us copy on a hold and through a drag.
-- **The demo stills are signed** - the three sidecars carry five
-  rows each (BLAKE3, SHA-512, SHAKE256), every lane read back clean;
-  the README's alt texts name the stills' themes and the stale "No
-  screenshot yet" sentence is gone.
-- **A resize confirms, freezes and covers like a move** (the
-  follow-up, later the same night) - the bottom-edge press starts
-  adaptive-oQs-v7's confirm clock; a hold past 200 ms freezes the
-  window and covers the panel (its own black alone until 200 ms after
-  the release), so a resize's paced paints pay a box instead of a
-  stage rebuild per height change. Proven by the freeze pins' two
-  cover pins, the covered-panel paint pin and the proof battery's
-  resize row on a real seat.
-- **The see-saw's schedule mixer is the estate's own splitmix64** -
-  CodeQL read the reference's Knuth golden-ratio constants as
-  hard-coded cryptographic values (they are not - a rung pick has no
-  key and no secret); the picks now come from the same finalizer the
-  still-sky field reads, the choreography's shape unchanged, the
-  first excursion's pin re-derived (the schedule's own 60-degree
-  rung).
-- The night's record: audit-night-cybermaster-4.md.
-
-### night-cybermaster-5 (2026-12-30) — the window's content follows the owner's sketch, the laser pair named laser, the PUBG chord read whole
-
-The owner's word, one night: verify the whole works with complete
-precision - proof, not a gimmick - and leave the peak alone; probe
-the commit tool-chain in raw bytes before anything lands; revise the
-oQs-control's content - the laser theme named `laser`, fewer gap
-lines, the canvas row an indicator alone, professional wording; and
-answer why fire does not always answer while the scope is held and
-the aim swept in PUBG on Waydroid.
-
-- **The theme row's laser pair is named `laser`** - the pair's bytes
-  untouched, a sealed file spelling `laser-nanoseconds` still boots
-  on the laser pair (never the default), the save side writes the
-  new word. Pinned by the rename's own settings pin.
-- **The window's content follows the sketch** - a rule separates
-  groups and nothing else (eight seams; the rule between the two
-  save rows and the six between the look rows retired), the canvas
-  row an indicator alone (`autodetect-canvas-screen: WxH`, no pill,
-  no switch action), MASTER replacing PROGRAM and carrying
-  `oQs-ZADC engine tune`, the typed lanes reading add / del / save
-  in the singular with the owner's second guide lines, the color
-  label bare, the footer carrying its gap line as a smooth bar (the
-  bare dash stays retired). Proven by a line-for-line pin of the
-  shipped view's 41 labels, the verb-order pin, the rewritten rule
-  and canvas pins, the suite at 532 green, `check-all -q` and
-  `gate-keepers.sh` green, a three-depth render read by eye, and the
-  proof battery's float-door pixel moved with the row.
-- **The trailer gate is real, not a gimmick** - in a throwaway clone
-  a planted vendor trailer was refused with HEAD unchanged, the
-  owner's shape landed byte-for-byte, the sandbox was shown to add
-  nothing on its own, and the gate's fixture matrix passed 10/10.
-- **The owner's PUBG chord, read whole** - scope held plus fire is
-  the two-key independence pin, passing byte-exact; the aim sweep
-  rides Waydroid's POINTER pipe while the bubbles ride its TOUCH
-  pipe (two devices inside Android, read from Waydroid's own source;
-  the bridge's ceiling ten, the owner's measured ~2 below it), so
-  the collision lives in the platform's or the game's reading of two
-  devices or in the keyboard's rollover - never in the kernel and
-  never on zenictra's wire. The FAQ carries the one-minute test that
-  names which.
-- Findings reported, not silently fixed: the first-run layout still
-  spaces for the STORED canvas (the one place the retired pills'
-  setting still decides something); one Supermassive deliver-slice
-  reading at the band's edge on the 7.0 runner.
-- The night's record: audit-night-cybermaster-5.md.
-
-### night-cybermaster-5, continued (2026-12-31) — the gap above MAIN made real, the owner's two lines kept, the adaptive canvas made real and proven on a seat
-
-The owner's word a second time, the sketch whole: the same asks,
-nothing taken on the record's word. The session check, the
-trailer probe (armed: the vendor trailer REFUSED with HEAD unchanged,
-the owner's shape landed byte-for-byte; hooks off: the vendor line
-lands unchecked, so the gate is the guard; the fixture matrix 10/10)
-and the fleet at the last commit (13 of 13) were re-read before
-anything moved.
-
-- **The gap above MAIN is real** - the owner's own catch, confirmed
-  by a whole render: MAIN stood the 3 px rule margin under the
-  header's bar while ADVANCED and MASTER stood 19 px clear. The
-  content opens with a lead (`SHEET_CONTENT_LEAD`: a rule slot's
-  slack under its bar plus the row gap, 16 px), so MAIN clears the
-  header's bar by the air a row keeps under any seam. Pinned by the
-  new clearance pin; the proof battery's two click centers moved
-  with the rows, the unit pin and `pr_edit.py` in one move.
-- **The owner's two lines kept** - the parting guide names the
-  turn-off verb again (`// click turn-off-zenictra for a rest`; the
-  sketch's clause overran the body tier by three glyphs), and the
-  color lane carries its arm step (`// click add-color first to
-  type`). The label pin reads 42 labels, every guide at the body
-  tier; the preview lane renders a fourth depth.
-- **The adaptive canvas is real, not a word** - the stored canvas
-  had one functional reader, the first-run layout, and on a first
-  run that canvas is always the base 1920x1200: every panel got the
-  base pad and a smaller one lost its lower arrow row off screen,
-  with the pills retired and no way to correct it. A still-pristine
-  pad (what a first run or `config-setup-new` plants) now follows
-  the output the compositor names at `on` - proportionally, every
-  bubble on screen, the scene repainted, the sealed file written
-  once; a bubble the owner moved never re-scales; the stored canvas
-  is a fallback for a silent compositor and nothing more. Pinned in
-  `config_tests_3.rs` (the base identity, the proportion, the reach
-  on every canvas, the live-output verdict by the one canvas
-  grammar, the pristine law).
-- **The proof is a battery on a real seat** - `pr_pristine.py`, run
-  by `nightproof.py`: the sealed file read back against the canvas
-  THE PLAYER named, the screenshot's ink where the file says and
-  nothing at the base canvas's place, a second boot leaving the
-  bytes and the modification time standing. Its first live run
-  failed closed on both architectures and named the cause (the
-  battery had not planted the tap before `on`); fixed, the readings
-  on x86_64 and arm64 alike: 1280x720 named, the pad at
-  (80, 336) / (80, 432) / (153, 432) / (153, 336), 5836 px of ink
-  and 0 px stray, 1182 bytes unmoved, `PROOF-VERDICT: PASS (89
-  probes, 0 skipped)`.
-- Read as the sketch's notes, kept one line away: `focus` and `end`
-  as notes; `list-bubble-keys`, `rounded-square`, the theme row's
-  lineage order and the keys grid's domain symbols against the
-  sketch's spellings.
-- **The window stands open from the boot itself** - the owner's
-  small ask after the big ones: `zenictra on` used to start with
-  the oQs-control folded away, one console click away from view.
-  The boot state is a named law (`MenuState::BOOT`), the world's
-  first frame after the opening cinematic carries the panel, and
-  the console's click folds it (the door toggles). The standing
-  window's living backdrop repaints at the rim's 32 ms pace by
-  design - a full-canvas frame measured at ~1.7 ms in release,
-  ~5.4% of one core while it stands - so the measurement lanes
-  (the idle contract, the render metrics, the idle witness) fold
-  it on the console's own click before their windows and say so in
-  their ledgers; the Proof lane pins the law on the seat instead:
-  pr_window and pr_edit each read the panel's paint before any
-  click, then fold it and read the ink leave.
-- The unit suite 536 passed, 10 ignored; `check-all -q` green in
-  17 s; `gate-keepers.sh` green through all sixteen sections.
-- The night's record: audit-night-cybermaster-5.md, sections 6-8
-  (the question answered, the two chords read separately, the
-  boot-open window).
