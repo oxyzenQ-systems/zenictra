@@ -483,6 +483,9 @@ use feed::poll_loop;
 pub(crate) use lanes::{KeyLane, lane_for};
 #[cfg(test)]
 pub(crate) use persist::setting_changes;
+// The boot's pristine-pad lane (night-cybermaster-5): `on` reaches
+// it before the player loop ever runs, so it rides every build.
+pub(crate) use persist::space_pristine_pad;
 
 #[cfg(test)]
 #[path = "../../test/commands/player_tests.rs"]

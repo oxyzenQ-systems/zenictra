@@ -241,6 +241,22 @@ impl Scene {
         Ok((x, y))
     }
 
+    /// Replace the whole live layout (night-cybermaster-5, the
+    /// pristine pad's lane): the scene's list becomes the caller's
+    /// and the input region and the pixels follow at once — the
+    /// same tail `spawn_bubble` rides. The caller keeps the config's
+    /// own copy (the two lists never drift).
+    pub fn replace_layout(
+        &mut self,
+        layout: Vec<crate::config::Bubble>,
+    ) -> Result<(), BubbleError> {
+        self.state.bubbles = layout;
+        if self.state.apply_input_region().is_err() {
+            self.state.closed = true;
+        }
+        self.state.repaint()
+    }
+
     /// Hide the whole scene: the buffer detaches and the surface
     /// presents nothing (the M0 spike's hide phase, the diagnostic
     /// lane's eyes-off mode). `set_hidden(false)` repaints.

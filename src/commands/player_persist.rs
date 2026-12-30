@@ -4,6 +4,47 @@
 //! The player's PERSIST half (night-cybercryo-3, the 600-LOC split): the settle writes moved whole from player.rs — setting_changes (the verbose ledger's diff), persist_adc, persist_drops, persist_bubble_edits. One concern one file.
 
 use super::Session;
+use crate::config::Config;
+use crate::overlay::scene::Scene;
+use crate::settings::Settings;
+
+/// Space the PRISTINE pad for the live output (night-cybermaster-5,
+/// the owner's law: zenictra is adaptive, nothing about the screen
+/// size is switched by hand). The pad a first run or
+/// `config-setup-new` plants is spaced for the base 1920x1200; the
+/// moment the compositor has named the output this lane gives a
+/// still-pristine pad that output's canvas — proportionally, every
+/// bubble on screen — the scene repaints on the spaced layout and
+/// the sealed file is written ONCE with it, so the next boot reads
+/// the pad this boot shows (a written layout is no longer pristine;
+/// the lane never fires twice for one estate). Three verdicts, each
+/// by law: a layout the owner has touched never re-scales; the base
+/// canvas rewrites nothing; a compositor that has named no valid
+/// output yet leaves the pad to the file's stored canvas. A refused
+/// write is named and the pad lives for the session only — the
+/// player's own honesty for every save.
+pub(crate) fn space_pristine_pad(scene: &mut Scene, config: &mut Config, settings: &Settings) {
+    let canvas =
+        Config::canvas_for_output(scene.width(), scene.height()).unwrap_or(settings.canvas);
+    let Some(spaced) = config.pristine_for(canvas) else {
+        return;
+    };
+    let layout = spaced.bubbles;
+    if let Err(e) = scene.replace_layout(layout.clone()) {
+        eprintln!("zenictra: the pristine pad could not follow this output: {e}");
+        return;
+    }
+    if let Err(e) = config.set_layout(layout) {
+        eprintln!("zenictra: the pristine pad could not be taken: {e}");
+        return;
+    }
+    if let Err(e) = crate::settings::save_unified(config, settings) {
+        eprintln!(
+            "zenictra: the pristine pad could not be saved for this output ({e}) — it lives \
+             for this session only"
+        );
+    }
+}
 
 /// Persist the completed carries: the scene hands out (key, x, y)
 /// drops, the config takes the positions, the file is regenerated.

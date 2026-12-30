@@ -68,19 +68,22 @@ impl Config {
         }
     }
 
-    /// The default layout for the ACTIVE canvas preset
-    /// (night-masterzen-3): the arrow pad below the canvas's center,
-    /// proportionally spaced — the same pad `default_config` plants
-    /// for 1920x1200, scaled to the owner's machine. A fresh bigger
-    /// screen spreads the pad out instead of parking it in the
-    /// 1200-tall corner; the owner drags it to its real home and the
-    /// drag-save writes the result back.
+    /// The default layout for a canvas (night-masterzen-3): the
+    /// arrow pad below the canvas's center, proportionally spaced —
+    /// the same pad `default_config` plants for
+    /// [`crate::settings::DEFAULT_CANVAS`], scaled to the canvas.
+    /// A bigger canvas spreads the pad out instead of parking it in
+    /// the 1200-tall corner; the owner drags it to its real home and
+    /// the drag-save writes the result back. Pure; the config tests
+    /// pin the base identity, the proportion and the reach — every
+    /// bubble whole on screen, whatever the canvas.
     pub fn default_config_for(canvas: (u32, u32)) -> Self {
         let mut config = Self::default_config();
         let (w, h) = (i64::from(canvas.0), i64::from(canvas.1));
+        let (base_w, base_h) = crate::settings::DEFAULT_CANVAS;
         let scale = |x: i32, y: i32| -> (i32, i32) {
-            let x = i32::try_from(x as i64 * w / 1920).unwrap_or(x);
-            let y = i32::try_from(y as i64 * h / 1200).unwrap_or(y);
+            let x = i32::try_from(x as i64 * w / i64::from(base_w)).unwrap_or(x);
+            let y = i32::try_from(y as i64 * h / i64::from(base_h)).unwrap_or(y);
             (x, y)
         };
         for bubble in &mut config.bubbles {
@@ -89,6 +92,41 @@ impl Config {
             bubble.y = y;
         }
         config
+    }
+
+    /// The canvas the compositor's LIVE output names
+    /// (night-cybermaster-5): `Some(WxH)` when the configured output
+    /// reads inside the canvas grammar (`settings_enums::parse_canvas`
+    /// — the one law, at least 640x480), `None` when it does not. A
+    /// compositor that has named no output yet (a silent seat, a
+    /// headless leg) is no canvas to space a layout for; the caller
+    /// falls back to the file's stored canvas. Pure.
+    pub fn canvas_for_output(width: i32, height: i32) -> Option<(u32, u32)> {
+        crate::settings::parse_canvas(&format!("{width}x{height}")).ok()
+    }
+
+    /// True while the layout is PRISTINE — exactly the pad the
+    /// default plants, bubble for bubble, the shape a first run and
+    /// `config-setup-new` both plant. A pristine pad has never been
+    /// the owner's arrangement: it still follows the panel.
+    pub fn layout_is_pristine(&self) -> bool {
+        self.bubbles == Self::default_config().bubbles
+    }
+
+    /// The estate a PRISTINE layout takes for `canvas`
+    /// (night-cybermaster-5, the owner's law: zenictra is adaptive,
+    /// nothing about the screen size is switched by hand). The
+    /// planted pad is spaced for the base 1920x1200; on a panel of
+    /// another size it follows the panel the moment the output is
+    /// known. `Some` only when the layout IS pristine and the canvas
+    /// is another — a bubble the owner moved is the owner's truth
+    /// and never re-scales, and the base canvas rewrites nothing.
+    /// Pure; the config tests pin every verdict.
+    pub fn pristine_for(&self, canvas: (u32, u32)) -> Option<Self> {
+        if !self.layout_is_pristine() || canvas == crate::settings::DEFAULT_CANVAS {
+            return None;
+        }
+        Some(Self::default_config_for(canvas))
     }
 
     /// The bubble a keycode's key maps to, if any. The player's

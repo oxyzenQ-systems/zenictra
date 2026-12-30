@@ -510,7 +510,12 @@ is the maintainer-signed build; the contract is written once in
 surface's sig verdict contract).
 
 `on` loads the config (`~/.config/zenictra/zenictra.toml`; a missing
-file plants the default movement square and names the path), raises
+file plants the default movement square and names the path — and a
+still-PRISTINE pad, the one the first run or `config-setup-new`
+plants, is spaced for the LIVE output the moment the compositor
+names it: proportionally, every bubble on screen whatever the panel,
+written once; a bubble the owner moved never re-scales,
+night-cybermaster-5), raises
 the scene — every configured bubble on one click-through layer-shell
 surface, the purple gradient at the configured opacity — creates the
 virtual pointer and the virtual touchscreen (oQs-ZADC: one
@@ -943,8 +948,11 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       INDICATOR alone: the canvas preset pills are retired with
       their action, because zenictra is adaptive and nothing about
       the screen size is switched from the window (the file's
-      preset table stays the sealed file's own lane, and the
-      coordinate limit is the kernel's). `oQs-ZADC engine tune:
+      preset table stays the sealed file's own lane — the stored
+      canvas is only a still-pristine pad's fallback for a
+      compositor that has named no output yet; the live output
+      wins — and the coordinate limit is the kernel's). `oQs-ZADC
+      engine tune:
       <profile>`: three
       pills — adaptive (the
       default), low-latency, balance — the touch lane's busy-spin
@@ -1132,9 +1140,11 @@ every byte above the seal line. What it carries:
   look lanes existed loads with its Nones, keeping the live values,
   nothing forced;
 - the canvas presets (at most ten: the default 1920x1200 plus the
-  customs adopted by hand — the active one is the coordinate
-  space the default layout generates for, so a fresh bigger
-  machine spreads the pad).
+  customs adopted by hand — since night-cybermaster-5 the sealed
+  file's own lane: a still-pristine pad follows the LIVE output at
+  `on` (proportionally, written once) and the stored canvas is
+  only the fallback for a compositor that has named no output
+  yet; the pills that once switched it are retired).
 
 The window's session rows wire them live: `add-session` opens the
 name keyboard and `save-session` saves under the typed name (a

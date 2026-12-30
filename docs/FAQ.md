@@ -605,6 +605,20 @@ the privacy story is untouched). Verified by: the click battery's
 arrow rows (KEY_UP and KEY_RIGHT on the wire, held together and
 lifted independently, no button, no axes).
 
+### Does the first-run layout fit my screen?
+
+Yes, since night-cybermaster-5. A missing config plants the
+default arrow pad, and the moment the compositor names the output
+`on` spaces that pad for the output it named — proportionally,
+every bubble on screen whatever the panel — and writes the file
+once. The `canvas` line in the file is only the fallback for a
+compositor that reports no output (a headless seat). Once you have
+moved a bubble the layout is yours and never re-scales. Verified
+by: `config_tests_3.rs` (the proportion, the reach on every canvas,
+the pristine law) and the pristine battery on the Proof lane
+(`scripts/proof/pr_pristine.py` through nightproof: the sealed file
+read back on the seat, the screenshot, a second boot).
+
 ### Does zenictra have nanosecond precision?
 
 No — and it never claimed it. The night-masterzen-1 audit grepped

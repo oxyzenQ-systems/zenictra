@@ -187,11 +187,10 @@ pub fn run(verbose: bool) -> i32 {
     // 3. The config: the bubbles and their places. A missing file is
     //    the first-run shape (the default movement square plants
     //    itself); an unparsable file refuses with the line number.
-    //    The first-run flag rides ahead of the load: a missing file
-    //    means the default layout plants itself, and that layout
-    //    spaces for the ACTIVE CANVAS preset (night-masterzen-3) once
-    //    the settings load below — a bigger machine spreads the pad.
-    let first_run = Config::path().map(|p| !p.exists()).unwrap_or(true);
+    //    A missing file means the default layout plants itself; the
+    //    pad it plants follows the LIVE output once the scene below
+    //    has named it (night-cybermaster-5 — the pristine-layout lane
+    //    under the scene's connect).
     let mut config = match Config::load() {
         Ok(config) => config,
         Err(e) => {
@@ -278,14 +277,6 @@ pub fn run(verbose: bool) -> i32 {
             return 1;
         }
     };
-    // The first-run layout spaces for the settings' active canvas
-    // (night-masterzen-3): the arrow pad plants proportionally —
-    // 1920x1200 stays byte-identical to the old default, a bigger
-    // canvas spreads the pad out. A config file that exists is the
-    // owner's own truth; it never re-scales.
-    if first_run {
-        config = Config::default_config_for(settings.canvas);
-    }
     // The oQs-ZADC profile's own law (night-masterzen-2): the
     // injector's spin tail starts from the settings' engine, and
     // retunes realtime on every sheet change (the player's persist
@@ -320,6 +311,20 @@ pub fn run(verbose: bool) -> i32 {
             return 1;
         }
     };
+    // 4b. The pristine pad follows the panel (night-masterzen-3
+    //     spaced a first run for the settings' STORED canvas —
+    //     always the base 1920x1200 on a first run, whatever the
+    //     panel; night-cybermaster-5, the owner's law: zenictra is
+    //     adaptive and the canvas pills are retired): the pad a
+    //     first run or config-setup-new plants is spaced for the
+    //     output the compositor just configured — every bubble on
+    //     screen — and the sealed file is written once with it,
+    //     so the next boot reads the pad this boot shows. The
+    //     file's stored canvas is the fallback for a compositor that
+    //     has named no output yet; a bubble the owner moved is the
+    //     owner's own truth and never re-scales (the lane's own
+    //     law, `player::space_pristine_pad`).
+    player::space_pristine_pad(&mut scene, &mut config, &settings);
     // The scene's own fact lines (the tidy lane, night-cybergym-3):
     // the old single-paragraph wall became four facts, one line
     // each — the canvas, the touch lane's law, the play-mode law,
