@@ -7227,24 +7227,32 @@ green, zero skips — tap lifecycle, injected letters (median latency
   void exactly black beyond every field, the arms exactly nothing
   past their fifth fold on the axis, the weight finite inside
   [0, 1] everywhere, and the rest line's coordinate mirror exact
-  over both named cells' whole grids. Five CI rounds measured the
+Five CI rounds measured the
   whole-stage and whole-grid walks past every cap, and the root
   cause has a name: the SAT solver cannot cross a multiplier
   miter with a symbolic bound - the classical wall for
   bit-blasted arithmetic, unbudged by solver swaps and by the
-  root and exponential brackets the earlier rounds tried. The
-  corpus discipline the floor family taught is the answer the
-  lane took: the stage cells and the pixel points are literal
-  (the pins' own probe points, named in per-law tables with a
-  sanity assert that reds the leg the day a point drifts out of
-  its region), the whole attitude square stays symbolic, and the
-  hole, the void, the arms and the mirror prove against the REAL
-  field - no stubs, no solver swap; the bounds law alone stubs
-  the exponential (sound by the superset: the real function
-  positive everywhere, NaN only for a NaN argument) on the
-  pinned verifier's experimental -Z stubbing lane, and partitions
-  the attitude square (the finite box symbolic, the NaN and
-  infinite corners literal). The region cuts carry a half-pixel
+  root and exponential brackets the earlier rounds tried, and
+  the point tables multiplied the cost past the cap again. The
+  round that isolated the cause read the durations whole: the
+  old families prove in one to three minutes a leg, the mirror
+  (pure coordinate arithmetic, no field, no models) in six -
+  the pipeline's own price for a float miter, and every field
+  walk is a stack of them. The lane takes: one field walk per
+  point, two points per law (the deepest and the edge, named in
+  per-law tables with a sanity assert that reds the leg the day
+  a point drifts out of its region), the stage cells and the
+  points literal so every bound is a constant, and the two named
+  brackets - the root and the exponential, each sound by the
+  superset: the shipped functions live inside their brackets by
+  IEEE's own tolerance and by the exponential's own sign, each
+  replacing verifier model machinery the rounds measured past
+  every cap - on all four field-calling laws, on the pinned
+  verifier's experimental -Z stubbing lane; the whole attitude
+  square stays symbolic (the bounds law partitioning it: the
+  finite box symbolic, the NaN and infinite corners literal),
+  the mirror keeps the real transcendentals and the default
+  solver, and the region cuts carry a half-pixel margin.
   margin. The verifier's own limits named beside them: cos and
   exp are ranged over-approximations in its float models (read
   from the verifier's source at the 0.69.0 tag), so the

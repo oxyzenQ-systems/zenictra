@@ -51,23 +51,27 @@ with a symbolic bound — the squared radius's bound is itself a
 product of the symbolic pixel, the classical wall for bit-blasted
 arithmetic, unbudged by solver swaps and by the root and
 exponential brackets the earlier rounds tried. The corpus
-discipline the floor family taught is the answer the lane took:
-the stage cells AND the pixel points are LITERAL — the pins' own
-probe points and the margins' edge pixels, named in per-law
+discipline the floor family taught is the answer the lane took,
+and the round that isolated the cause read the durations whole:
+the old families prove in one to three minutes a leg, the MIRROR
+(pure coordinate arithmetic, no field, no models) in six — the
+pipeline's own price for a float miter, and every field walk is
+a stack of them. So the lane takes: one field walk per point,
+TWO points per law (the deepest and the edge, named in per-law
 tables with a sanity assert that reds the leg the day a point
-drifts out of its region — so every bound is a constant and the
-heavy arithmetic folds before the solver ever sees it. What
-stays symbolic is what the laws actually claim: the WHOLE
-attitude square, and the hole, the void, the arms and the mirror
-prove against the REAL field — no stubs, no solver swap, the
-literal points folding the guards' inputs ahead of the proof.
-The bounds law alone stubs the exponential (its argument rides
-the symbolic attitude through the axis arithmetic) with a
-bracket whose admitted set contains the real function by its own
-sign — positive everywhere, NaN only for a NaN argument, sound
-by the superset — on the pinned verifier's experimental
-`-Z stubbing` lane, and partitions the attitude square honestly
-(the finite box symbolic, the NaN and infinite corners literal).
+drifts out of its region), the stage cells and the points
+LITERAL so every bound is a constant, and the two named brackets
+— the root and the exponential, each sound by the superset: the
+shipped functions live inside their brackets by IEEE's own
+tolerance and by the exponential's own sign — on all four
+field-calling laws, replacing verifier model machinery the
+rounds measured past every cap, on the pinned verifier's
+experimental `-Z stubbing` lane. What stays symbolic is what the
+laws actually claim: the WHOLE attitude square (the bounds law
+partitioning it honestly — the finite box symbolic, the NaN and
+infinite corners literal), and the mirror, which never enters
+the field, proving against the real transcendentals under the
+default solver, keeping all three.
 The region cuts carry a half-pixel margin so no rounding sliver
 can name a pixel the field's own guard does not (the exact
 boundary pixel and the whole-grid sweep stay with the pins):

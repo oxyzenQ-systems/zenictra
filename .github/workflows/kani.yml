@@ -228,22 +228,26 @@ jobs:
           # of the symbolic pixel) - the classical wall for
           # bit-blasted arithmetic, unbudged by solver swaps and by
           # the root and exponential brackets the earlier rounds
-          # tried. The corpus discipline the floor family taught is
-          # the answer the lane takes: the stage cells AND the
-          # pixel points are LITERAL (the pins' own probe points
-          # and the margins' edge pixels, named in the harness
-          # tables with a per-table sanity assert), so every bound
-          # is a constant and the heavy arithmetic folds before the
-          # solver ever sees it; the whole attitude square stays
-          # symbolic - the claim's teeth - and the hole, the void,
-          # the arms and the mirror prove against the REAL field,
-          # no stubs, no solver swap. The bounds law alone stubs
-          # the exponential (its argument rides the symbolic
-          # attitude; the bracket's admitted set contains the real
-          # function by its own sign, sound by the superset) on the
-          # pinned verifier's experimental -Z stubbing lane, and
-          # partitions the attitude square (the finite box
-          # symbolic, the NaN and infinite corners literal). The
+          # tried, and the point tables multiplied the cost past the
+          # cap again. The round that isolated the cause read the
+          # durations whole: the old families prove in one to three
+          # minutes a leg, the mirror (pure coordinate arithmetic,
+          # no field, no models) in six - the pipeline's own price
+          # for a float miter, and every field walk is a stack of
+          # them. The answer the lane takes: one field walk per
+          # point, two points per law (the deepest and the edge,
+          # named in per-law tables with a sanity assert), the
+          # stage cells and the points LITERAL so every bound is a
+          # constant, and the two named brackets - the root and the
+          # exponential, each sound by the superset, each replacing
+          # verifier model machinery the rounds measured past
+          # every cap - on all four field-calling laws, on the
+          # pinned verifier's experimental -Z stubbing lane; the
+          # whole attitude square stays symbolic, the claim's
+          # teeth, and the mirror keeps the real transcendentals
+          # and the default solver. The bounds law partitions the
+          # attitude square (the finite box symbolic, the NaN and
+          # infinite corners literal). The
           # harnesses ride the field's own shared arithmetic
           # (seesaw_args), never a re-derivation; the byte-equal
           # layer through cos and exp stays with the whole-grid
@@ -252,12 +256,15 @@ jobs:
           # doc.
           - name: scene-hole-law (the hole is black at every attitude, Z20)
             args: >-
+              -Z stubbing
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_hole_is_black_at_every_attitude
           - name: scene-void-law (the void is exactly black beyond every field, Z20)
             args: >-
+              -Z stubbing
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_void_is_black_beyond_every_field
           - name: scene-arms-law (the arms end past their fifth fold, Z20)
             args: >-
+              -Z stubbing
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_arms_end_past_the_fifth_fold
           - name: scene-bounds-law (the weight is bounded everywhere, Z20)
             args: >-
