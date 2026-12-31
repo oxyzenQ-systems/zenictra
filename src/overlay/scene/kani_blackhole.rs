@@ -20,6 +20,22 @@
 //!   proofs ride pure IEEE arithmetic and the shipped guard
 //!   structure alone: the hole, the void, the fifth fold and the
 //!   mirror never evaluate cos or exp on their proven paths.
+//! - The RADIUS half rides the ARGUMENT level: the harnesses read
+//!   the squared radius out of the shared `seesaw_args` and the
+//!   root is named as the mathematical step it is (correctly
+//!   rounded - a function of its argument's bits - so equal
+//!   arguments give equal radii). The first CI run MEASURED the
+//!   alternative - asserting through the root itself - past ten
+//!   minutes on one harness without a verdict: the verifier's
+//!   float model pins the root with fma constraints around a
+//!   nondeterministic candidate, and proving two instances of
+//!   that pin agree is the cost the argument level does not pay.
+//! - The region cuts carry a HALF-PIXEL margin (the squared bound
+//!   a full bound-term generous): a knife-edge selection could
+//!   name a pixel the field's own rounded guard does not, and the
+//!   margin makes that impossible by arithmetic slack rather than
+//!   by luck. The exact boundary pixel stays with the whole-grid
+//!   pins, which sweep every pixel of the shipped stages.
 //! - What the verifier CANNOT prove here is named, not hidden: the
 //!   ring's ramp values, the glow's curve and the line's arms
 //!   cross cos and exp, and the verifier's own float models treat
@@ -40,9 +56,10 @@
 //! One concern one file: this group proves the blackhole field's
 //! laws; the tap's laws stay in their own seats under
 //! ebpf::kani_proofs. The harnesses run under cargo kani
-//! (.github/workflows/kani.yml, the scene-seesaw-laws family);
-//! cfg(kani) keeps them invisible to every build, test and lint
-//! lane.
+//! (.github/workflows/kani.yml, the scene legs - one harness per
+//! leg, the floor corpus's own medicine for a family the first
+//! run measured past a shared cap); cfg(kani) keeps them
+//! invisible to every build, test and lint lane.
 
 use super::{
     HORIZON_REACH, LINE_HALO_HALF, LINE_REACH_SHARE, RING_INNER, RING_WIDTH, blackhole_weight,
@@ -75,18 +92,21 @@ fn any_roll() -> HorizonRoll {
 }
 
 /// The hole is black at every attitude: any pixel whose center
-/// sits inside the ramp's start answers EXACTLY nothing - the
-/// field returns before it ever reads the attitude, so no pair
-/// (garbage and NaN included) can light the hole. Whole-space over
-/// every stage and every grid pixel; the pins sampled four rolls
-/// on the shipped stage.
+/// sits at least half a pixel deeper than the ramp's start
+/// answers EXACTLY nothing - the field returns before it ever
+/// reads the attitude, so no pair (garbage and NaN included) can
+/// light the hole. The squared cut is one bound-term generous of
+/// the field's own edge (the rounding-sliver margin); whole-space
+/// over every stage and every grid pixel, while the exact
+/// boundary pixel stays with the whole-grid pins.
 #[kani::proof]
 fn the_hole_is_black_at_every_attitude() {
     let (px, py, sw, sh) = any_grid_pixel();
     let roll = any_roll();
     let hole = hole_radius(sw, sh);
-    let (d, _, _) = seesaw_args(px, py, sw, sh, roll);
-    if d <= hole - RING_INNER {
+    let (d2, _, _) = seesaw_args(px, py, sw, sh, roll);
+    let inner = hole - RING_INNER;
+    if inner >= 1.0 && d2 <= inner * inner - inner {
         assert_eq!(
             blackhole_weight(px, py, sw, sh, roll),
             0.0,
@@ -96,24 +116,21 @@ fn the_hole_is_black_at_every_attitude() {
 }
 
 /// The void is exactly black beyond every field: past the ring's
-/// band, past the glow's five reaches and off the line's halo
-/// band, the field answers 0.0 - not a tail below the byte's
-/// resolution, exactly nothing - whatever the attitude (the
-/// off-axis test rides the negated comparison, so a NaN attitude's
-/// pixel walks this leg too: the max law drops its arms and the
-/// void holds). The pins sampled the shipped stages' corners; this
-/// leg walks the whole void of every stage.
+/// band and the glow's five reaches by at least half a pixel, and
+/// off the line's halo band, the field answers 0.0 - not a tail
+/// below the byte's resolution, exactly nothing - whatever the
+/// attitude (the off-axis test rides the negated comparison, so a
+/// NaN attitude's pixel walks this leg too: the max law drops its
+/// arms and the void holds). The pins sample the shipped stages'
+/// corners; this leg walks the whole void of every stage.
 #[kani::proof]
 fn the_void_is_black_beyond_every_field() {
     let (px, py, sw, sh) = any_grid_pixel();
     let roll = any_roll();
     let hole = hole_radius(sw, sh);
-    let (d, _, v) = seesaw_args(px, py, sw, sh, roll);
-    let glow_reach = d - hole - RING_WIDTH;
-    if d >= hole + RING_WIDTH
-        && glow_reach > 5.0 * HORIZON_REACH
-        && !(v.abs() <= 6.0 * LINE_HALO_HALF)
-    {
+    let (d2, _, v) = seesaw_args(px, py, sw, sh, roll);
+    let rim = hole + RING_WIDTH + 5.0 * HORIZON_REACH;
+    if d2 >= rim * rim + rim && !(v.abs() <= 6.0 * LINE_HALO_HALF) {
         assert_eq!(
             blackhole_weight(px, py, sw, sh, roll),
             0.0,
@@ -124,20 +141,21 @@ fn the_void_is_black_beyond_every_field() {
 
 /// The arms are exactly nothing past their fifth fold: ON the
 /// axis, inside the halo band, past the eased cut's fifth e-fold -
-/// with the ring dead beyond its band and the glow past its
-/// reaches - the field answers 0.0, whatever the attitude. The
-/// pins sampled one wide stage's axis at rest; this leg walks
+/// with the ring and the glow half a pixel dead beyond their own
+/// edges - the field answers 0.0, whatever the attitude. The line
+/// cut rides the axis arithmetic exactly (u and v carry no root);
+/// the pins sampled one wide stage's axis at rest, this leg walks
 /// every stage's fold.
 #[kani::proof]
 fn the_arms_end_past_the_fifth_fold() {
     let (px, py, sw, sh) = any_grid_pixel();
     let roll = any_roll();
     let hole = hole_radius(sw, sh);
-    let (d, u, v) = seesaw_args(px, py, sw, sh, roll);
+    let (d2, u, v) = seesaw_args(px, py, sw, sh, roll);
+    let rim = hole + RING_WIDTH + 5.0 * HORIZON_REACH;
     let e_fold = LINE_REACH_SHARE * hole;
     let line_reach = (u.abs() - hole).max(0.0);
-    if d >= hole + RING_WIDTH
-        && d - hole - RING_WIDTH > 5.0 * HORIZON_REACH
+    if d2 >= rim * rim + rim
         && v.abs() <= 6.0 * LINE_HALO_HALF
         && line_reach >= 5.0 * e_fold
     {
@@ -171,21 +189,25 @@ fn the_weight_is_bounded_everywhere() {
     assert!(w <= 1.0, "the weight is never above one");
 }
 
-/// The rest line mirrors the coordinates: at the rest attitude,
-/// the pixel mirrored about the stage's middle row reads the SAME
-/// radius and the SAME along-axis offset, with the across-axis
-/// offset exactly negated - the coordinate half of "the rest line
-/// is level", proven whole-space through the field's own shared
-/// arithmetic. The byte half (the rendered field mirrors with it)
-/// stays with the pins: the verifier's cos and exp models are
-/// ranged over-approximations, so a byte-equality through them is
-/// the pins' own instrument, not this lane's.
+/// The rest line mirrors the field's arguments: at the rest
+/// attitude, the pixel mirrored about the stage's middle row reads
+/// the SAME squared radius and the SAME along-axis offset, with
+/// the across-axis offset exactly negated - the coordinate half of
+/// "the rest line is level", proven whole-space through the
+/// field's own shared arithmetic. The radius's root is correctly
+/// rounded - a function of its argument's bits - so the radii
+/// mirror with the arguments (the step named here, not paid in the
+/// solver: the first run measured the root-level shape past the
+/// cap). The byte half (the rendered field mirrors with it) stays
+/// with the pins: the verifier's cos and exp models are ranged
+/// over-approximations, so a byte-equality through them is the
+/// pins' own instrument, not this lane's.
 #[kani::proof]
 fn the_rest_line_mirrors_the_coordinates() {
     let (px, py, sw, sh) = any_grid_pixel();
-    let (d, u, v) = seesaw_args(px, py, sw, sh, HorizonRoll::FLAT);
-    let (mirror_d, mirror_u, mirror_v) = seesaw_args(px, sh - 1 - py, sw, sh, HorizonRoll::FLAT);
-    assert_eq!(mirror_d, d, "the mirrored pixel reads the same radius");
+    let (d2, u, v) = seesaw_args(px, py, sw, sh, HorizonRoll::FLAT);
+    let (mirror_d2, mirror_u, mirror_v) = seesaw_args(px, sh - 1 - py, sw, sh, HorizonRoll::FLAT);
+    assert_eq!(mirror_d2, d2, "the radius argument mirrors exactly");
     assert_eq!(mirror_u, u, "and the same along-axis offset");
     assert_eq!(mirror_v, -v, "with the across-axis offset exactly negated");
 }

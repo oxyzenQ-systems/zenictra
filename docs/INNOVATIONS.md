@@ -41,28 +41,40 @@ the Z19 law). Byte-identical by the existing whole-grid pins (the
 replica sweeps, the mirror, the rendered bytes), which now guard
 the extraction too.
 
-**2. The five whole-space laws** (each a harness on its own leg
-line, each able to fail on the shipped object, every push):
+**2. The five whole-space laws** (each a harness on its own leg,
+each able to fail on the shipped object, every push). The first
+run MEASURED the family's shared leg past its cap — one harness
+over ten minutes with no verdict, the float root model's
+uniqueness the named cost — so the family walks the per-harness
+split the floor corpus taught, and the harnesses assert at the
+ARGUMENT level: the radius half rides the squared radius out of
+the shared `seesaw_args`, with the root named as the mathematical
+step it is (correctly rounded — a function of its argument's
+bits), and the region cuts carry a half-pixel margin so no
+rounding sliver can name a pixel the field's own guard does not
+(the exact boundary pixel stays with the whole-grid pins):
 
 1. **The hole is black at every attitude** — any pixel whose
-   center sits inside the ramp's start answers exactly 0.0 for
-   EVERY attitude pair the f64 square holds (garbage and NaN
-   included: the field answers before it ever reads the
-   attitude). The pins sampled four rolls on the shipped stage;
-   the leg walks every stage, every grid pixel, every pair.
+   center sits at least half a pixel deeper than the ramp's start
+   answers exactly 0.0 for EVERY attitude pair the f64 square
+   holds (garbage and NaN included: the field answers before it
+   ever reads the attitude). The pins sampled four rolls on the
+   shipped stage; the leg walks every stage, every grid pixel,
+   every pair.
 2. **The void is exactly black beyond every field** — past the
-   ring's band, past the glow's five reaches, off the line's halo
-   band: exactly 0.0 (not a sub-byte tail — nothing), whatever
-   the attitude; a NaN attitude's pixel walks this leg too (the
-   off-axis test rides the negated comparison), the max law
-   dropping its arms. The pins sampled the shipped stages'
-   corners.
+   ring's band and the glow's five reaches by at least half a
+   pixel, off the line's halo band: exactly 0.0 (not a sub-byte
+   tail — nothing), whatever the attitude; a NaN attitude's pixel
+   walks this leg too (the off-axis test rides the negated
+   comparison), the max law dropping its arms. The pins sampled
+   the shipped stages' corners.
 3. **The arms are exactly nothing past their fifth fold** — ON
    the axis, inside the halo band, past the eased cut's fifth
-   e-fold, with the ring and the glow dead beyond their own
-   edges: exactly 0.0, whatever the attitude. The pins sampled
-   one wide stage's axis at rest; the leg walks every stage's
-   fold.
+   e-fold, with the ring and the glow half a pixel dead beyond
+   their own edges: exactly 0.0, whatever the attitude. The line
+   cut rides the axis arithmetic exactly (u and v carry no
+   root). The pins sampled one wide stage's axis at rest; the leg
+   walks every stage's fold.
 4. **The weight is bounded everywhere** — every stage, every grid
    pixel, EVERY attitude pair (the whole f64 square, pairs no
    scheduler can produce): a finite weight inside [0, 1] — the
@@ -72,10 +84,10 @@ line, each able to fail on the shipped object, every push):
    and that is the guards' and the max law's own.
 5. **The rest line mirrors the coordinates** — at the rest
    attitude, the pixel mirrored about the stage's middle row
-   reads the same radius and the same along-axis offset, with the
-   across-axis offset exactly negated, through the field's own
-   shared arithmetic, whole-space over every stage and pixel.
-   The geometric half of "the rest line is level".
+   reads the same squared radius and the same along-axis offset,
+   with the across-axis offset exactly negated, through the
+   field's own shared arithmetic, whole-space over every stage
+   and pixel. The geometric half of "the rest line is level".
 
 **3. The honesty row, stated.** What this lane CANNOT prove is
 named, not hidden: the ring's ramp values, the glow's curve and
@@ -93,13 +105,15 @@ the leg evaluates the shipped field — a guard shrunk, a constant
 widened, the clamp or the mirror arithmetic moved reds the leg it
 broke).
 
-Instruments: the Kani lane's scene-seesaw-laws family
-(src/overlay/scene/kani_blackhole.rs, its eleven-leg matrix in
-.github/workflows/kani.yml) + the extraction the proofs and the
-painter share (window_fields.rs's `seesaw_args`) + the existing
-whole-grid pins (test/overlay/backdrop_tests_5.rs) unchanged —
-the runtime lanes ride untouched (no shipped behavior moves; the
-stage build, the paint and the wire are byte-identical).
+Instruments: the Kani lane's scene legs (one harness per leg,
+the family split the floor corpus taught after the first run's
+measurement; src/overlay/scene/kani_blackhole.rs pinned by name
+in .github/workflows/kani.yml) + the extraction the proofs and
+the painter share (window_fields.rs's `seesaw_args`) + the
+existing whole-grid pins (test/overlay/backdrop_tests_5.rs)
+unchanged — the runtime lanes ride untouched (no shipped behavior
+moves; the stage build, the paint and the wire are
+byte-identical).
 
 ### night-frontier-Z19 (2027-01-01) — the kill matrix: the fleet's own guard dogs, drilled live
 

@@ -7228,10 +7228,16 @@ green, zero skips — tap lifecycle, injected letters (median latency
   exactly nothing past their fifth fold on the axis, the weight
   finite inside [0, 1] everywhere, and the rest line's coordinate
   mirror exact — each sampled by pins before, whole-space now.
-  The verifier's own limits named beside them: cos and exp are
-  ranged over-approximations in its float models (read from the
+  The first run measured the shared leg past its cap (one harness
+  over ten minutes, no verdict — the float root model's uniqueness
+  the named cost), so the family walks the per-harness split the
+  floor corpus taught, the radius half asserts at the argument
+  level (the root correctly rounded, named as the mathematical
+  step) and the region cuts carry a half-pixel margin. The
+  verifier's own limits named beside them: cos and exp are ranged
+  over-approximations in its float models (read from the
   verifier's source at the 0.69.0 tag), so the byte-equal layer
   stays with the whole-grid pins.
-- The Kani lane's eleventh leg (scene-seesaw-laws), the overlay's
-  first seat under the verifier; no shipped behavior moves and
-  the runtime lanes ride untouched.
+- The Kani lane's five scene legs, the overlay's first seat under
+  the verifier; no shipped behavior moves and the runtime lanes
+  ride untouched.

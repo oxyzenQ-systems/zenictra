@@ -288,12 +288,15 @@ pub(crate) fn hole_radius(sw: i32, sh: i32) -> f64 {
 
 /// The pixel's place in the see-saw's frame, PURE (night-frontier-Z20,
 /// the second estate): the offset from the stage's center read as the
-/// radius `d` and as the attitude-carried pair - `u` along the line's
-/// axis, `v` across it. At the rest line u is dx and v is dy (the
-/// glow's law reads exactly as it did before the see-saw); a tilted
-/// roll turns both with the field, the radius never moving. The
-/// field's own arithmetic, extracted whole so the Kani lane's
-/// whole-space laws ride the SAME expressions the painter reads - a
+/// SQUARED radius `d2` and as the attitude-carried pair - `u` along
+/// the line's axis, `v` across it. At the rest line u is dx and v is
+/// dy (the glow's law reads exactly as it did before the see-saw); a
+/// tilted roll turns the pair with the field, the radius never
+/// moving. The square root is the caller's single resolution point
+/// (the field takes it once, beside the same line it always took
+/// it): the root is correctly rounded - a function of its argument's
+/// bits - so the Kani lane's whole-space laws ride the argument
+/// level through these SAME expressions the painter reads, and a
 /// re-derivation in the harness would be a second way for the proof
 /// to disagree with the product (the kill-matrix law: an instrument
 /// that naps on the real thing is theater).
@@ -307,10 +310,10 @@ pub(crate) fn seesaw_args(
 ) -> (f64, f64, f64) {
     let dx = f64::from(px) + 0.5 - f64::from(sw) / 2.0;
     let dy = f64::from(py) + 0.5 - f64::from(sh) / 2.0;
-    let d = (dx * dx + dy * dy).sqrt();
+    let d2 = dx * dx + dy * dy;
     let u = dx * roll.cos + dy * roll.sin;
     let v = dy * roll.cos - dx * roll.sin;
-    (d, u, v)
+    (d2, u, v)
 }
 
 /// The blackhole's weight at a stage-local pixel, PURE (night-cafe-8):
@@ -330,7 +333,8 @@ pub(crate) fn blackhole_weight(px: i32, py: i32, sw: i32, sh: i32, roll: Horizon
     if hole <= 0.0 {
         return 0.0;
     }
-    let (d, u, v) = seesaw_args(px, py, sw, sh, roll);
+    let (d2, u, v) = seesaw_args(px, py, sw, sh, roll);
+    let d = d2.sqrt();
     if d <= hole - RING_INNER {
         return 0.0;
     }
