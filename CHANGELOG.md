@@ -7239,7 +7239,10 @@ green, zero skips — tap lifecycle, injected letters (median latency
   infinite corners as literal rolls), the radius half asserting
   at the argument level (the root correctly rounded, named as the
   mathematical step) and the region cuts carrying a half-pixel
-  margin. The
+  margin. The four field-calling harnesses carry their own solver
+  (#[kani::solver(kissat)] - the float root model's fma cones
+  measured past the cap under the lane's default cadical; the
+  mirror proved under the default and keeps it). The
   verifier's own limits named beside them: cos and exp are ranged
   over-approximations in its float models (read from the
   verifier's source at the 0.69.0 tag), so the byte-equal layer

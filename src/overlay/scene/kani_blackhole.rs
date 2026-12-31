@@ -31,6 +31,13 @@
 //!
 //! What rides here, and what deliberately does not:
 //!
+//! - The four field-calling harnesses ride their own solver
+//!   (`#[kani::solver(kissat)]`): the float root model's fma cones
+//!   measured past the leg cap under the lane's default cadical on
+//!   the literal cells too, and kissat is the bundle's own modern
+//!   SAT - a solver choice, never a semantic one (the mirror, which
+//!   never enters the field, proved under the default and keeps
+//!   it).
 //! - The five laws are the field's STRUCTURAL claims - the regions
 //!   where the shipped guards answer an exact 0.0, the bounds the
 //!   clamp holds, and the rest line's coordinate mirror. Their
@@ -150,6 +157,7 @@ fn inf_roll() -> HorizonRoll {
 /// generous of the field's own edge (the rounding-sliver margin),
 /// and the exact boundary pixel stays with the whole-grid pins.
 #[kani::proof]
+#[kani::solver(kissat)]
 fn the_hole_is_black_at_every_attitude() {
     the_hole_on(SHIPPED_CELL);
     the_hole_on(WIDE_CELL);
@@ -181,6 +189,7 @@ fn the_hole_on(cell: (i32, i32)) {
 /// NaN attitude's pixel walks this leg too: the max law drops its
 /// arms and the void holds). Every pixel of both named cells.
 #[kani::proof]
+#[kani::solver(kissat)]
 fn the_void_is_black_beyond_every_field() {
     the_void_on(SHIPPED_CELL);
     the_void_on(WIDE_CELL);
@@ -212,6 +221,7 @@ fn the_void_on(cell: (i32, i32)) {
 /// the wide stage at rest, walked here on both cells at every
 /// attitude.
 #[kani::proof]
+#[kani::solver(kissat)]
 fn the_arms_end_past_the_fifth_fold() {
     the_arms_on(SHIPPED_CELL);
     the_arms_on(WIDE_CELL);
@@ -248,6 +258,7 @@ fn the_arms_on(cell: (i32, i32)) {
 /// law's real content is the never-NaN half - and that is the
 /// guards' and the max law's own.)
 #[kani::proof]
+#[kani::solver(kissat)]
 fn the_weight_is_bounded_everywhere() {
     the_weight_on(SHIPPED_CELL, any_boxed_roll());
     the_weight_on(WIDE_CELL, any_boxed_roll());

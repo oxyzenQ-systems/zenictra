@@ -234,11 +234,14 @@ jobs:
           # partitions the square (the finite box walked symbolically,
           # the NaN and infinite corners as literal rolls). The
           # harnesses ride the field's own shared arithmetic
-          # (seesaw_args), never a re-derivation; the byte-equal
-          # layer through cos and exp stays with the whole-grid pins
-          # - the solver's float models are ranged
-          # over-approximations, named in the harness module's own
-          # doc.
+          # (seesaw_args), never a re-derivation; the four
+          # field-calling harnesses carry their own solver
+          # (#[kani::solver(kissat)] - the float root model's fma
+          # cones measured past the cap under the lane's default
+          # cadical); the byte-equal layer through cos and exp stays
+          # with the whole-grid pins - the solver's float models are
+          # ranged over-approximations, named in the harness
+          # module's own doc.
           - name: scene-hole-law (the hole is black at every attitude, Z20)
             args: >-
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_hole_is_black_at_every_attitude
