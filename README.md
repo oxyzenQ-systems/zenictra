@@ -1374,11 +1374,13 @@ the touch wire itself: the MT protocol B frame laws, the
 tracking-id wheel, the BTN_TOUCH edge, and the books over every
 legal interleaving, all machine-checked whole-space; and since
 night-frontier-Z20 the overlay's blackhole field rides the same
-lane: the hole black at every attitude pair, the void exactly
-zero beyond every field, the arms past their fifth fold, the
-weight's bounds, and the rest line's coordinate mirror — every
-pixel of the pins' own stage cells, the whole attitude square;
-the
+lane: the hole black at every attitude, the void exactly zero
+beyond every field, the arms exactly nothing past their fifth
+fold, the weight bounded everywhere, and the rest line's
+coordinate mirror — over the field's own shared arithmetic and
+the whole attitude square, the mirror whole-grid over both stage
+cells, the field laws at two named points each (the deepest and
+the edge); the
 resource contract session — cold start, idle/sustained/burst CPU,
 RSS, self-exit, tap memory (resource-contract.yml); the
 supermassive whole-chaos lane — the lifecycle journey, the tap

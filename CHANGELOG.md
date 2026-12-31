@@ -7240,7 +7240,7 @@ Five CI rounds measured the
   the pipeline's own price for a float miter, and every field
   walk is a stack of them. The lane takes: one field walk per
   point, two points per law (the deepest and the edge, named in
-  per-law tables with a sanity assert that reds the leg the day
+  the calls with a sanity assert that reds the leg the day
   a point drifts out of its region), the stage cells and the
   points literal so every bound is a constant, and the two named
   brackets - the root and the exponential, each sound by the

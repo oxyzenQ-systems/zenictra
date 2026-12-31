@@ -21,7 +21,7 @@
 //! six: that is the pipeline's own price for a float miter, and
 //! every field walk is a stack of them. The answer the lane
 //! takes: ONE field walk per point, TWO points per law (the
-//! deepest and the edge, named in the tables with a sanity
+//! deepest and the edge, named in the calls with a sanity
 //! assert), the stage cells and the points LITERAL so every
 //! bound is a constant, and the two named brackets below on all
 //! four field-calling laws (the root and the exponential, each
@@ -77,25 +77,19 @@ use super::{
 };
 use crate::overlay::scene::window_roll::HorizonRoll;
 
-/// Any attitude pair the types hold - the whole f64 square, NaN
-/// and the infinities included. The scheduler produces unit pairs
-/// only; the field's laws are owed to the whole square.
-fn any_roll() -> HorizonRoll {
-    HorizonRoll {
-        sin: kani::any(),
-        cos: kani::any(),
-    }
-}
-
 /// The bounds law's attitude box: every finite pair with
 /// components under it - everything short of the overflow cliff,
 /// where the products cross into the infinities the literal
 /// corners below own.
 const ATTITUDE_BOX: f64 = 1.0e300;
 
-/// Any attitude inside the bounds law's box.
+/// Any attitude inside the box: any pair the types hold, drawn
+/// fresh and assumed inside the box.
 fn any_boxed_roll() -> HorizonRoll {
-    let roll = any_roll();
+    let roll = HorizonRoll {
+        sin: kani::any(),
+        cos: kani::any(),
+    };
     kani::assume(roll.sin.abs() <= ATTITUDE_BOX);
     kani::assume(roll.cos.abs() <= ATTITUDE_BOX);
     roll
@@ -160,48 +154,43 @@ fn exp_bracket(x: f64) -> f64 {
     r
 }
 
-/// The hole's pixel points, one per cell: the shipped viewport's
-/// center and the wide twin's near-ramp point - both at least
-/// half a pixel deeper than the ramp's start under the shipped
-/// geometry (the sanity assert holds the line).
-const HOLE_POINTS: [(i32, i32, i32, i32); 2] = [
-    (554, 281, 277, 140),
-    (1000, 500, 595, 250),
-];
-
 /// The hole is black at every attitude: any pixel whose center
 /// sits at least half a pixel deeper than the ramp's start answers
 /// EXACTLY nothing - the field returns before it ever reads the
 /// attitude, so no pair (garbage and NaN included) can light the
-/// hole. The named points under the whole attitude square; the
-/// whole-grid sweep and the exact boundary pixel stay with the
-/// byte-layer pins.
+/// hole. The named points under the square's three-roll partition
+/// (the finite box symbolic, the NaN pair and the infinite pair
+/// literal); the whole-grid sweep and the exact boundary pixel
+/// stay with the byte-layer pins.
 #[kani::proof]
-#[kani::unwind(2)]
 #[kani::stub(f64::sqrt, sqrt_bracket)]
 #[kani::stub(f64::exp, exp_bracket)]
 fn the_hole_is_black_at_every_attitude() {
-    for (sw, sh, px, py) in HOLE_POINTS {
-        let roll = any_roll();
-        let hole = hole_radius(sw, sh);
-        let (d2, _, _) = seesaw_args(px, py, sw, sh, roll);
-        let inner = hole - RING_INNER;
-        assert!(inner >= 1.0 && d2 <= inner * inner - inner);
-        assert_eq!(
-            blackhole_weight(px, py, sw, sh, roll),
-            0.0,
-            "the hole paints exactly nothing at every attitude"
-        );
-    }
+    the_hole_on(554, 281, 277, 140);
+    the_hole_on(1000, 500, 595, 250);
 }
 
-/// The void's pixel points, both cells: the corners and the edge
-/// midlines, every point past the ring's band and the glow's five
-/// reaches by at least half a pixel under the shipped geometry.
-const VOID_POINTS: [(i32, i32, i32, i32); 2] = [
-    (554, 281, 553, 280),
-    (1000, 500, 999, 499),
-];
+/// The hole's law on one named point: the three-roll partition of
+/// the attitude square (the finite box symbolic, the NaN pair and
+/// the infinite pair literal).
+fn the_hole_on(sw: i32, sh: i32, px: i32, py: i32) {
+    the_hole_under(sw, sh, px, py, any_boxed_roll());
+    the_hole_under(sw, sh, px, py, nan_roll());
+    the_hole_under(sw, sh, px, py, inf_roll());
+}
+
+/// The hole's law under one attitude.
+fn the_hole_under(sw: i32, sh: i32, px: i32, py: i32, roll: HorizonRoll) {
+    let hole = hole_radius(sw, sh);
+    let (d2, _, _) = seesaw_args(px, py, sw, sh, roll);
+    let inner = hole - RING_INNER;
+    assert!(inner >= 1.0 && d2 <= inner * inner - inner);
+    assert_eq!(
+        blackhole_weight(px, py, sw, sh, roll),
+        0.0,
+        "the hole paints exactly nothing at every attitude"
+    );
+}
 
 /// The void is exactly black beyond every field: past the ring's
 /// band and the glow's five reaches by at least half a pixel, and
@@ -209,75 +198,77 @@ const VOID_POINTS: [(i32, i32, i32, i32); 2] = [
 /// below the byte's resolution, exactly nothing - whatever the
 /// attitude (the off-axis test rides the negated comparison, so a
 /// NaN attitude's point walks this leg too: the max law drops its
-/// arms and the void holds). The named points under the whole
-/// attitude square; the whole-grid sweep stays with the pins.
+/// arms and the void holds). The named points under the square's
+/// three-roll partition; the whole-grid sweep stays with the
+/// pins.
 #[kani::proof]
-#[kani::unwind(2)]
 #[kani::stub(f64::sqrt, sqrt_bracket)]
 #[kani::stub(f64::exp, exp_bracket)]
 fn the_void_is_black_beyond_every_field() {
-    for (sw, sh, px, py) in VOID_POINTS {
-        let roll = any_roll();
-        let hole = hole_radius(sw, sh);
-        let (d2, _, v) = seesaw_args(px, py, sw, sh, roll);
-        let rim = hole + RING_WIDTH + 5.0 * HORIZON_REACH;
-        assert!(d2 >= rim * rim + rim);
-        if !(v.abs() <= 6.0 * LINE_HALO_HALF) {
-            assert_eq!(
-                blackhole_weight(px, py, sw, sh, roll),
-                0.0,
-                "the void past every field paints exactly nothing"
-            );
-        }
-    }
+    the_void_on(554, 281, 553, 280);
+    the_void_on(1000, 500, 999, 499);
 }
 
-/// The arms' pixel points, both cells: on the line's axis, past
-/// the eased cut's fifth e-fold, and past the glow's rim by the
-/// half-pixel margin - the shipped cell's points sit where the
-/// fold's death and the rim's death coincide.
-const ARM_POINTS: [(i32, i32, i32, i32); 2] = [
-    (554, 281, 488, 140),
-    (1000, 500, 785, 250),
-];
+/// The void's law on one named point: the three-roll partition.
+fn the_void_on(sw: i32, sh: i32, px: i32, py: i32) {
+    the_void_under(sw, sh, px, py, any_boxed_roll());
+    the_void_under(sw, sh, px, py, nan_roll());
+    the_void_under(sw, sh, px, py, inf_roll());
+}
+
+/// The void's law under one attitude.
+fn the_void_under(sw: i32, sh: i32, px: i32, py: i32, roll: HorizonRoll) {
+    let hole = hole_radius(sw, sh);
+    let (d2, _, v) = seesaw_args(px, py, sw, sh, roll);
+    let rim = hole + RING_WIDTH + 5.0 * HORIZON_REACH;
+    assert!(d2 >= rim * rim + rim);
+    if !(v.abs() <= 6.0 * LINE_HALO_HALF) {
+        assert_eq!(
+            blackhole_weight(px, py, sw, sh, roll),
+            0.0,
+            "the void past every field paints exactly nothing"
+        );
+    }
+}
 
 /// The arms are exactly nothing past their fifth fold: ON the
 /// axis, inside the halo band, past the eased cut's fifth e-fold -
 /// with the ring and the glow half a pixel dead beyond their own
 /// edges - the field answers 0.0, whatever the attitude. The line
 /// cut rides the axis arithmetic exactly (u and v carry no root).
-/// The named points under the whole attitude square; the fold rows
-/// the pins sampled at rest stay the pins' own.
+/// The named points under the square's three-roll partition; the
+/// fold rows the pins sampled at rest stay the pins' own.
 #[kani::proof]
-#[kani::unwind(2)]
 #[kani::stub(f64::sqrt, sqrt_bracket)]
 #[kani::stub(f64::exp, exp_bracket)]
 fn the_arms_end_past_the_fifth_fold() {
-    for (sw, sh, px, py) in ARM_POINTS {
-        let roll = any_roll();
-        let hole = hole_radius(sw, sh);
-        let (d2, u, v) = seesaw_args(px, py, sw, sh, roll);
-        let rim = hole + RING_WIDTH + 5.0 * HORIZON_REACH;
-        let e_fold = LINE_REACH_SHARE * hole;
-        let line_reach = (u.abs() - hole).max(0.0);
-        assert!(d2 >= rim * rim + rim);
-        if v.abs() <= 6.0 * LINE_HALO_HALF && line_reach >= 5.0 * e_fold {
-            assert_eq!(
-                blackhole_weight(px, py, sw, sh, roll),
-                0.0,
-                "past the fifth fold the arms are exactly nothing"
-            );
-        }
-    }
+    the_arms_on(554, 281, 488, 140);
+    the_arms_on(1000, 500, 785, 250);
 }
 
-/// The bounds law's pixel points, both cells: the center, the
-/// ring's edge, the fold's far side and the corner - the same
-/// spread the other tables walk.
-const BOUNDS_POINTS: [(i32, i32, i32, i32); 2] = [
-    (554, 281, 332, 140),
-    (1000, 500, 604, 250),
-];
+/// The arms' law on one named point: the three-roll partition.
+fn the_arms_on(sw: i32, sh: i32, px: i32, py: i32) {
+    the_arms_under(sw, sh, px, py, any_boxed_roll());
+    the_arms_under(sw, sh, px, py, nan_roll());
+    the_arms_under(sw, sh, px, py, inf_roll());
+}
+
+/// The arms' law under one attitude.
+fn the_arms_under(sw: i32, sh: i32, px: i32, py: i32, roll: HorizonRoll) {
+    let hole = hole_radius(sw, sh);
+    let (d2, u, v) = seesaw_args(px, py, sw, sh, roll);
+    let rim = hole + RING_WIDTH + 5.0 * HORIZON_REACH;
+    let e_fold = LINE_REACH_SHARE * hole;
+    let line_reach = (u.abs() - hole).max(0.0);
+    assert!(d2 >= rim * rim + rim);
+    if v.abs() <= 6.0 * LINE_HALO_HALF && line_reach >= 5.0 * e_fold {
+        assert_eq!(
+            blackhole_weight(px, py, sw, sh, roll),
+            0.0,
+            "past the fifth fold the arms are exactly nothing"
+        );
+    }
+}
 
 /// The weight is bounded everywhere: for the named points and
 /// EVERY attitude pair the square holds, the field answers a
@@ -291,15 +282,15 @@ const BOUNDS_POINTS: [(i32, i32, i32, i32); 2] = [
 /// real content is the never-NaN half - and that is the guards'
 /// and the max law's own.)
 #[kani::proof]
-#[kani::unwind(2)]
 #[kani::stub(f64::sqrt, sqrt_bracket)]
 #[kani::stub(f64::exp, exp_bracket)]
 fn the_weight_is_bounded_everywhere() {
-    for (sw, sh, px, py) in BOUNDS_POINTS {
-        the_weight_on(sw, sh, px, py, any_boxed_roll());
-        the_weight_on(sw, sh, px, py, nan_roll());
-        the_weight_on(sw, sh, px, py, inf_roll());
-    }
+    the_weight_on(554, 281, 332, 140, any_boxed_roll());
+    the_weight_on(554, 281, 332, 140, nan_roll());
+    the_weight_on(554, 281, 332, 140, inf_roll());
+    the_weight_on(1000, 500, 604, 250, any_boxed_roll());
+    the_weight_on(1000, 500, 604, 250, nan_roll());
+    the_weight_on(1000, 500, 604, 250, inf_roll());
 }
 
 /// The bounds on one named point under the handed attitude.

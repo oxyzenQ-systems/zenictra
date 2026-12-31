@@ -57,8 +57,8 @@ the old families prove in one to three minutes a leg, the MIRROR
 (pure coordinate arithmetic, no field, no models) in six — the
 pipeline's own price for a float miter, and every field walk is
 a stack of them. So the lane takes: one field walk per point,
-TWO points per law (the deepest and the edge, named in per-law
-tables with a sanity assert that reds the leg the day a point
+TWO points per law (the deepest and the edge, named in the
+calls with a sanity assert that reds the leg the day a point
 drifts out of its region), the stage cells and the points
 LITERAL so every bound is a constant, and the two named brackets
 — the root and the exponential, each sound by the superset: the

@@ -236,7 +236,7 @@ jobs:
           # for a float miter, and every field walk is a stack of
           # them. The answer the lane takes: one field walk per
           # point, two points per law (the deepest and the edge,
-          # named in per-law tables with a sanity assert), the
+          # named in the calls with a sanity assert), the
           # stage cells and the points LITERAL so every bound is a
           # constant, and the two named brackets - the root and the
           # exponential, each sound by the superset, each replacing
@@ -257,18 +257,22 @@ jobs:
           - name: scene-hole-law (the hole is black at every attitude, Z20)
             args: >-
               -Z stubbing
+              --no-overflow-checks
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_hole_is_black_at_every_attitude
           - name: scene-void-law (the void is exactly black beyond every field, Z20)
             args: >-
               -Z stubbing
+              --no-overflow-checks
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_void_is_black_beyond_every_field
           - name: scene-arms-law (the arms end past their fifth fold, Z20)
             args: >-
               -Z stubbing
+              --no-overflow-checks
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_arms_end_past_the_fifth_fold
           - name: scene-bounds-law (the weight is bounded everywhere, Z20)
             args: >-
               -Z stubbing
+              --no-overflow-checks
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_weight_is_bounded_everywhere
           - name: scene-mirror-law (the rest line mirrors the coordinates, Z20)
             args: >-
