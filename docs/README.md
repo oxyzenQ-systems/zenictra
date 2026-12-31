@@ -130,6 +130,16 @@ index is the map, the files are the territory.
     the docs index made whole behind a gate, the wall behind
     .gitignore, the labeled lanes in the reference's grammar, and
     four shapes the writer never spells refused
+  - [audit-night-cybermaster-7.md](audit-night-cybermaster-7.md) (2026-12-31) — the
+    fresh-install pad is the a/b/c pointer row (the arrow square an
+    install carries kept whole), the cargo aliases stamp their
+    local-pro build label so -V names the tier (the parity gate
+    holds the stamp, proven through the musl alias build), and the
+    bump re-cut on the zyntralium shape: the version line under
+    Released and nothing carried, behind a four-law pre-flight
+    (shape, semver, verified splice, history) proven by a re-cut
+    battery, mutation runs and a fault-injected splice; the
+    reference's relocation blind spot named, not acted on
   - [audit-night-cybermaster-1.md](audit-night-cybermaster-1.md) (2026-12-30) — the
     rebrand: oQs-ZADC is the one name (the engine, live tree only,
     migration-safe by the seal's own law), oQs-BW1 the estate's

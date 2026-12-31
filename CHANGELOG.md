@@ -7100,3 +7100,29 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-cybermaster-7 (2026-12-31) — the a/b/c pad, the build label, the simple bump
+
+- The fresh-install pad is three pointer bubbles keyed `a`, `b`,
+  `c` (the owner's word), no longer the arrow-keyed square; an
+  install that already carries the square keeps its layout whole
+  and is never re-scaled into the new default. The arrow lane is
+  unchanged (one retarget or one `inject` line away).
+- The cargo aliases stamp `env.ZENICTRA_BUILD` with their own
+  `local-pro-<shape>` name, so `-V` reports
+  `Build: local-pro-linux-amd64-v3-musl` for the musl alias build
+  (the zyntralium spelling) instead of the tierless fallback; the
+  release-parity gate holds the stamp beside the `-C` token
+  contract.
+- The version bump takes the zyntralium shape: it writes the bare
+  version line under `## [Released]` and carries nothing — the
+  detail carry and `--tagline` are gone, `--force` records a
+  deliberate release-line reset, and a four-law pre-flight (shape,
+  SemVer precedence, the verified splice with restore, the release
+  history) answers before any manifest moves. The battery is re-cut
+  to the law (52 checks over thirteen fixtures) and proven by
+  mutation runs and a fault-injected splice.
+- The tool-chain probe re-proven first: without the hook wiring a
+  vendor attribution trailer commits; wired, it is refused and the
+  owner's shape lands byte for byte. See
+  docs/audit-night-cybermaster-7.md.
+
