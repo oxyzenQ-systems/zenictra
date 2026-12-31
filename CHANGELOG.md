@@ -383,6 +383,56 @@ ACCEPTED and one lane HUNG. After: zero and zero.
   through all sixteen sections at every commit.
 - The night's record: audit-night-cybermaster-6.md, section 7.
 
+### night-cybermaster-6, the third read (2026-12-31) — the two nights' asks re-run; the docs index made whole, the wall behind .gitignore, the labeled lanes in the reference's grammar, four shapes the writer never spells refused
+
+The sandbox recycled again and the session restarted from zero;
+cybermaster-1's list and cybermaster-6's close were read as claims
+to re-run against the tree. Every item that stood at its peak was
+left alone and is named in the record; each residual found was
+closed in its own commit.
+
+- **The docs index made whole and kept whole** (45f4bc0) - nine
+  dated records and the dependency ledger sat unindexed and two
+  lines read `()` where a subject belongs; every page is indexed
+  now and `scripts/gates/check-docs-index.sh` (the reference's
+  index-gate twin) refuses an unindexed page and a dangling link as
+  gate-keepers section seventeen.
+- **The wall behind .gitignore** (42957dd) - the release recipe
+  stages `dist/` in the work tree and nothing ignored it; the ignore
+  file now carries every class the reference carries, and
+  `scripts/gates/check-tracked-names.sh` refuses a secret or junk
+  name on a tracked path whatever put it there (`git add -f`, a
+  rename, a tool). The gate table in MAINTENANCE.md, stale at
+  thirteen rows, names all seventeen sections.
+- **The labeled lanes speak the reference's grammar** (98aac8d) -
+  `error: <message>` and `! <message>` lead the line with nothing
+  before them (the reference prints exactly these and no program-
+  name prefix anywhere); thirty-four refusals and warnings across
+  the verbs route through the pure renderer, eight pins hold it
+  byte for byte, and the piped `--check-update` is the report alone
+  - its failure lane byte-identical to the reference binary's.
+- **Four shapes the writer never spells refuse** (f0106f5) - a
+  fresh eighty-row adversarial matrix over the production pair
+  found `opacity = -inf` riding the floor's clamp, a negative
+  parked place loading although the drag lane clamps every drop, an
+  empty `[[colors]]` slot and an empty `[[sessions]]` block loading
+  as nothing. All four refuse with the fix named; the finite
+  sub-floor opacity still loads at the floor (the owner's law);
+  the bubble codec's text helpers split into `config/lex.rs` under
+  the 600-line cap.
+- **Re-proven and left alone** - the trailer gate (the sandbox's
+  git injects nothing; armed, the vendor line is refused with HEAD
+  unchanged), the kernel pin (kernel.org names 7.4 the mainline on
+  this day; 7.5 does not exist), warnings-as-failures at the
+  manifests, Rust 1.101.0, the release page (GitHub's own body),
+  the renames, the laser alias (it refuses), `ebpf-prebuilt/`, the
+  Philosophy line, and the v80.0.0-beta.1 assets verified lane by
+  lane a third time.
+- The unit suite 549 passed, 10 ignored; `check-all -q` green
+  under its two-minute law at every commit; `gate-keepers.sh` green
+  through all seventeen sections at every commit.
+- The night's record: audit-night-cybermaster-6.md, section 8.
+
 ## [v80.0.0-alpha.1] — 2026-12-30
 
 ### night-cybermaster-2 (2026-12-30) — oQs-control is the control surface's name, the write row's band calibrated, the trailer gate

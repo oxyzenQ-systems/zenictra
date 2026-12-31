@@ -118,6 +118,35 @@ instrument and the day its verdict last ran.
   before the flags and 0/0 after; the lane's own tag law refuses
   a hand dispatch on a non-tag ref, so the lane proof rides the
   next tag.
+- **The close's third read: the shapes the writer never spells**
+  - a fresh eighty-row matrix over the production pair (shapes
+  beyond the second read's 108) found four accepted shapes: a
+  negative-infinite opacity riding the floor's clamp, a negative
+  parked place loading although the drag lane clamps every drop to
+  the canvas, an empty `[[colors]]` slot and an empty
+  `[[sessions]]` block loading as nothing. The clamp is the finite
+  sub-floor value's alone, a parked place is a screen coordinate,
+  and both array tables refuse an empty block at the header or
+  the file's end that closes it. Instrument: the refusal pins
+  (`the_shapes_the_writer_never_spells_refuse`,
+  `a_parked_place_is_a_screen_coordinate_and_refuses_a_negative`)
+  assert the exact refusal text and the legal shapes beside it.
+- **Two walls the reference carries, ported** - the docs index is
+  read against the directory (`check-docs-index.sh`: nine records
+  and the dependency ledger were unindexed; a planted stale link
+  refuses), and a secret or junk name on a TRACKED path fails the
+  wholesale run (`check-tracked-names.sh`: the release recipe's
+  `dist/` staging was ignored by nothing; a planted `.env` and
+  bytecode pushed past the ignore with `git add -f` refuse).
+  Instrument: both gates read red on the planted shape before
+  they were wired, green on the tree after.
+- **The labeled lanes in the reference's grammar** - the bytes
+  of the reference binary were compared: `error:` and `!` lead
+  the line, no program-name prefix anywhere. The renderer is pure
+  with eight byte pins; the piped `--check-update` failure lane is
+  byte-identical to the reference's. Instrument: the pins, and the
+  byte comparison recorded in audit-night-cybermaster-6.md
+  section 8.
 
 ### night-cybermaster-5 (2026-12-30 into 12-31) — the adaptive canvas made real and read back on a seat, the window's gap above MAIN, the owner's two lines, the laser pair named
 

@@ -126,7 +126,10 @@ index is the map, the files are the territory.
     red the first Supermassive lane to run caught in a fixture; the
     second read: the close re-verified as a 108-row adversarial
     matrix (ten accepted shapes and one hang closed), the release
-    re-reviewed, and the archive ownership fixed
+    re-reviewed, and the archive ownership fixed; the third read:
+    the docs index made whole behind a gate, the wall behind
+    .gitignore, the labeled lanes in the reference's grammar, and
+    four shapes the writer never spells refused
   - [audit-night-cybermaster-1.md](audit-night-cybermaster-1.md) (2026-12-30) — the
     rebrand: oQs-ZADC is the one name (the engine, live tree only,
     migration-safe by the seal's own law), oQs-BW1 the estate's

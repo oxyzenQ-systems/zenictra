@@ -402,3 +402,144 @@ as base); the release lanes all verified; the final CI wave
 catches all named, all fixed, all re-proven. The night's record:
 this file, the CHANGELOG entry, the INNOVATIONS rows, the
 CREDIBILITY row, and the RULES row.
+
+## 8. The third read (2026-12-31, the sandbox recycled again) — the two nights' asks re-run, the residuals closed
+
+The session restarted from zero (no toolchain, no clone, no
+credential file), the session check re-ran whole (the clone at the
+owner's `main`, the owner's identity, `commit.gpgsign` unset,
+`core.hooksPath .githooks` armed, the fine-grained credential in
+`~/.secret` behind a repository-local helper, `ls-remote` equal to
+HEAD), and the two asks the night received - cybermaster-1's list
+and cybermaster-6's close - were read as claims to re-run against
+the tree. What stood at its peak was left alone and is named
+below; every residual found was closed in its own commit.
+
+**The trailer gate, re-proven on this sandbox's own git.** The
+sandbox's git carries no injection point: the global config holds
+the identity alone, no `core.hooksPath`, no `commit.template`, no
+`init.templateDir`, the default template's hooks are every one a
+`.sample`, and `GIT_*` carries only the editor. The vendor line
+therefore arrives only through the harness instruction the owner's
+rule overrides, and the armed hook is the guard: armed, a planted
+`Co-Authored-By: Z CLI <noreply@z.ai>` was REFUSED with HEAD
+unchanged and the line named; armed, the owner's shape landed with
+exactly the two trailers and zero vendor lines; disarmed, the same
+vendor line landed unchecked; disarmed, a bare message landed
+byte-for-byte with nothing appended. Six evasive spellings (the
+lower-case key, the vendor address under a foreign name, the
+uppercase domain, a subdomain address, the identity under another
+trailer key, a quoted display name) were all refused and two
+look-alikes (a human named Zoltan Clip, a plain human co-author)
+accepted; the fixture matrix read 10/10. The history is what it
+is: of 802 commits, 20 (2026-12-29, 15:02 to 22:55) carry the
+vendor line and cannot be rewritten under the owner's law; every
+commit since carries the owner's two trailers, each read back from
+the formed object before its push.
+
+**Left at its peak, verified and untouched:** the kernel pin (the
+`main-7.4` pocket; kernel.org's own `releases.json` on this day
+names 7.4 the mainline, released 2026-12-20, and the Ubuntu mainline
+archive lists v7.0 through v7.4 alone - 7.5 does not exist, so the
+frontier leg stays on 7.4 until it does); warnings-as-failures
+(`[lints.rust] warnings = "deny"` in the root, ebpf and fuzz
+manifests, clippy `-D warnings` in `check-all`, no per-lane
+RUSTFLAGS to drift); Rust 1.101.0 (the toolchain file, the MSRV,
+the commit gate's pairing check); the release page (v80.0.0-beta.1's
+body is GitHub's own "What's Changed" block, no authored body); the
+renames (oQs-ZADC, oQs-BW1, oQs Guard - the old spellings live
+only in the dated records, the ledger's dated rows, and the notes
+that name the rebrand); the `laser-nanoseconds` alias (the retired
+spelling refuses with `laser` named, pinned); `ebpf-prebuilt/`;
+and the Philosophy line.
+
+**The release, re-verified asset by asset.** The five assets
+downloaded over the public URL: every sha256 equal to the API's own
+digest (5/5); `sha512sum -c` OK; the BLAKE3 digest recomputed and
+equal; the SHAKE256 digest recomputed by two instruments (Python's
+hashlib and OpenSSL) and equal; the `.asc` a GOOD signature by the
+EDDSA key `04A4E2E83F008DB5EDD3E3C8FE651912005874A7` under the
+pinned primary fingerprint `42A3 798A 67CA A831 A6B3  A926 9877
+FF11 4331 17A3`; the archive exactly the binary, the LICENSE and
+the README.md, static (readelf prints no NEEDED and no INTERP).
+`-V` and `--version` print the same ten lines; `sig` reads AUTHENTIC
+6/6 with D3 equal to the BLAKE3 of the extracted file recomputed
+outside the binary; `doctor` refuses honestly below the 6.6 floor
+(exit 1). Two facts beside the verdicts: the archive's members are
+still owned 1001/1001 (the fix landed in `a6a2749` and rides the
+owner's next tag), and `--check-update` on this sandbox meets
+GitHub's unauthenticated rate limit (a shared address) - the
+throttle lane answered exit 0 as documented.
+
+**The residuals, each closed in one commit:**
+
+- **`45f4bc0` - the docs index made whole and kept whole.** The
+  dated-records index stopped at 2026-12-28: nine records (the
+  cafe rounds three through nine, frontier Z16 and Z17) and
+  `DEPENDENCIES.md` carried no line, and two lines read `()` where
+  a subject belongs. `scripts/gates/check-docs-index.sh` (the
+  reference's `check-audits-index` twin) now refuses an unindexed
+  page and a dangling relative link; it read the ten gaps before
+  the backfill and a planted stale link before it was wired, and
+  rides `gate-keepers.sh` as section seventeen.
+- **`42957dd` - the wall behind `.gitignore`.** The release recipe
+  stages `dist/` inside the work tree and nothing ignored it.
+  The ignore file now carries every class the reference carries
+  (the release and CI staging, the session workspaces, the other
+  toolchains' caches), and `scripts/gates/check-tracked-names.sh`
+  refuses a secret or junk name on a TRACKED path - proven red on a
+  planted `.env`, `__pycache__` bytecode, a `dist/` archive and a
+  stray `.pyo` pushed past the ignore with `git add -f`. It
+  replaces section two's bytecode-only sweep. MAINTENANCE.md's gate
+  table, stale at thirteen rows, names all seventeen.
+- **`98aac8d` - the labeled lanes speak the reference's grammar.**
+  The bytes were compared: the reference prints `error: <message>`
+  and `! <message>` and carries no program-name prefix anywhere;
+  zenictra's labeled lane read `zenictra: error:` and thirty-four
+  refusals and warnings across the verbs were spelled by hand as
+  `zenictra: ...` (the commit's own message says thirty-one - the
+  tree's count is thirty-four). The renderer is pure and
+  reference-shaped with eight byte pins; the verbs' errors and
+  warnings route through it; `--check-update` prints its narration
+  on a terminal alone, so the piped lane is the report alone and
+  the failure lane (`error: connection refused`, exit 1) is byte
+  identical to the reference binary's. The run's own narration
+  keeps its voice.
+- **`f0106f5` - four shapes the writer never spells refuse.** A
+  fresh adversarial matrix (eighty rows over the production pair,
+  shapes beyond the second read's 108) found four accepted shapes
+  against the law: `opacity = -inf` rode the floor's clamp to 0.3
+  (the clamp is the finite sub-floor value's alone now; a finite
+  0.2 still loads at the floor - the owner's law unchanged); a
+  negative parked place loaded although the drag lane clamps every
+  drop to the canvas (a parked place is a screen coordinate and
+  refuses the way a bubble's does); an empty `[[colors]]` slot and
+  an empty `[[sessions]]` block loaded as nothing (both refuse at
+  the header or the file's end that closes them). The parked
+  place's law pushed `config/codec.rs` past the 600-line cap, so
+  its pure text helpers moved whole to `config/lex.rs` (the
+  `settings_lex.rs` precedent). The matrix's other rows already
+  refused with the line and the fix named; left at its peak and
+  named: an uppercase seal digest, a CRLF file re-sealed over its
+  own bytes, whitespace after the seal line, the `+48`, `048`,
+  `.5`, `+0.5` and `5e-1` spellings of legal numbers (the
+  product's own stated grammar - an optional sign and digits - and
+  the band judges the value), tab and indentation whitespace, a
+  trailing comment after a value, and a single uppercase letter in
+  a bubble key reading as its lowercase (a documented
+  normalization; a repeated key still refuses).
+
+**The CI.** Every commit ran `build.sh check-all -q` green under
+its two-minute law (80 s on the first build, 17 to 33 s after) and
+`gate-keepers.sh` green through all seventeen sections before it
+was pushed. The wave over `98aac8d` (the labeled lanes) read
+twelve lanes green with Miri cancelled by the next push's wave -
+the per-workflow law, not a failure. The wave over `f0106f5` (the
+final code state) read all thirteen lanes GREEN on its first
+attempt, read from the API's own conclusions: CI, CodeQL, the arm64
+parity, Fuzz, Gate-keepers (section seventeen and the tracked-names
+wall green on a CI seat), Kani, Miri, Proof, the reproducible chain,
+the resource contract, the security audit, Supermassive, and the
+Supermassive E2E on the real seats. The unit suite at the final
+code state: 549 passed, 10 ignored. This recording push carries
+docs alone - its product bytes are `f0106f5`'s.
