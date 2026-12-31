@@ -45,7 +45,18 @@ impl Settings {
             .trim_start()
             .strip_prefix("hash-sha256")
             .and_then(|rest| rest.trim_start().strip_prefix('='))
-            .map(|rest| rest.trim().trim_matches('"').to_ascii_lowercase())
+            // The seal's shape is exact: a quoted digest, nothing
+            // else on the line (an unquoted digest is a hand shape
+            // the writer never spelled — the refusal names the
+            // line). The digest's WIDTH is judged below, where the
+            // wrong width stays the tampered verdict it always was.
+            .map(|rest| rest.trim())
+            .and_then(|rest| {
+                let inner = rest.strip_prefix('"')?;
+                let digest = inner.strip_suffix('"')?;
+                Some(digest)
+            })
+            .map(|digest| digest.to_ascii_lowercase())
             .ok_or_else(|| SettingsError::Parse {
                 line: line_no,
                 detail: "the seal line is `hash-sha256 = \"<sha256 hex>\"`".to_string(),
@@ -164,9 +175,18 @@ impl Settings {
                 };
                 continue;
             }
-            let (key, value) = split_assignment(line)
+            let (key, raw) = split_assignment(line)
                 .ok_or_else(|| err(line_no, "a settings line is `key = value`"))?;
-            let value = value.trim().trim_matches('"').to_string();
+            // night-cybermaster-6, the LTS close's second read: a
+            // settings value keeps its TYPE. A number is bare (a
+            // quoted number is a string in a number's place — the
+            // parse refuses it); a word is a quoted string read by
+            // `quoted` below (an unquoted word, a single-quoted
+            // word, a doubled quote, or a string that never closes
+            // are hand shapes the writer never spelled). The old
+            // lane trimmed quotes off every value, which read
+            // `theme = oQs` and `size_px = "48"` as legal.
+            let bare = raw.trim();
             match section {
                 // The bubble lane's sections: every assignment
                 // inside them is the config parser's grammar —
@@ -178,40 +198,69 @@ impl Settings {
                     return Err(err(line_no, "a value before any table — open [zxq] first"));
                 }
                 Section::Adc => match key.as_str() {
-                    "style" => style = Some(AdcStyle::parse(&value).map_err(|e| err(line_no, &e))?),
+                    "style" => {
+                        style = Some(
+                            AdcStyle::parse(&quoted(bare, line_no)?)
+                                .map_err(|e| err(line_no, &e))?,
+                        )
+                    }
                     "size_px" => {
                         size_px = Some(
-                            value
-                                .parse()
+                            bare.parse()
                                 .map_err(|_| err(line_no, "size_px is a whole number"))?,
                         )
                     }
                     "opacity" => {
-                        let v: f64 = value
+                        let v: f64 = bare
                             .parse()
                             .map_err(|_| err(line_no, "opacity is a number 0.3..=1.0"))?;
                         // night-cybergym-4, the parse-side clamp: a
-                        // legacy file below the 0.3 floor loads AT
-                        // the floor (an old install keeps running; the
-                        // next save writes the clamped value).
-                        opacity = Some(v.clamp(OPACITY_FLOOR, 1.0));
+                        // file below the 0.3 floor loads AT the
+                        // floor (an old install keeps running; the
+                        // next save writes the clamped value). The
+                        // clamp is the FLOOR's alone: past 1.0 is no
+                        // legacy shape, so the value rides on to
+                        // validate and refuses with the band named
+                        // (the old lane clamped both ends and read
+                        // 1.5 as 1.0 without a word). NaN stays NaN
+                        // (the comparison is false) and refuses there.
+                        opacity = Some(if v < OPACITY_FLOOR { OPACITY_FLOOR } else { v });
                     }
                     "engine" => {
-                        engine = Some(AdcEngine::parse(&value).map_err(|e| err(line_no, &e))?)
-                    }
-                    "opening" => {
-                        opening = Some(AdcOpening::parse(&value).map_err(|e| err(line_no, &e))?)
-                    }
-                    "motion" => {
-                        motion = Some(AdcMotion::parse(&value).map_err(|e| err(line_no, &e))?)
-                    }
-                    "theme" => theme = Some(AdcTheme::parse(&value).map_err(|e| err(line_no, &e))?),
-                    "color" => {
-                        color = Some(
-                            Rgb::parse(&value).map_err(|e| err(line_no, &format!("color {e}")))?,
+                        engine = Some(
+                            AdcEngine::parse(&quoted(bare, line_no)?)
+                                .map_err(|e| err(line_no, &e))?,
                         )
                     }
-                    "canvas" => canvas = Some(parse_canvas(&value).map_err(|e| err(line_no, &e))?),
+                    "opening" => {
+                        opening = Some(
+                            AdcOpening::parse(&quoted(bare, line_no)?)
+                                .map_err(|e| err(line_no, &e))?,
+                        )
+                    }
+                    "motion" => {
+                        motion = Some(
+                            AdcMotion::parse(&quoted(bare, line_no)?)
+                                .map_err(|e| err(line_no, &e))?,
+                        )
+                    }
+                    "theme" => {
+                        theme = Some(
+                            AdcTheme::parse(&quoted(bare, line_no)?)
+                                .map_err(|e| err(line_no, &e))?,
+                        )
+                    }
+                    "color" => {
+                        color = Some(
+                            Rgb::parse(&quoted(bare, line_no)?)
+                                .map_err(|e| err(line_no, &format!("color {e}")))?,
+                        )
+                    }
+                    "canvas" => {
+                        canvas = Some(
+                            parse_canvas(&quoted(bare, line_no)?).map_err(|e| err(line_no, &e))?,
+                        )
+                    }
                     other => {
                         return Err(err(line_no, &format!("unknown key `{other}` in [zxq]")));
                     }
@@ -220,17 +269,21 @@ impl Settings {
                     if key != "hex" {
                         return Err(err(line_no, &format!("unknown key `{key}` in [[colors]]")));
                     }
-                    colors
-                        .push(Rgb::parse(&value).map_err(|e| err(line_no, &format!("color {e}")))?);
+                    colors.push(
+                        Rgb::parse(&quoted(bare, line_no)?)
+                            .map_err(|e| err(line_no, &format!("color {e}")))?,
+                    );
                 }
                 Section::Session => match key.as_str() {
                     "name" => {
                         close_pending_session(&mut pending, &mut sessions, line_no)?;
-                        pending.name = Some(value);
+                        pending.name = Some(quoted(bare, line_no)?);
                     }
                     "layout" => {
-                        pending.layout =
-                            Some(Session::parse_layout(&value).map_err(|e| err(line_no, &e))?);
+                        pending.layout = Some(
+                            Session::parse_layout(&quoted(bare, line_no)?)
+                                .map_err(|e| err(line_no, &e))?,
+                        );
                     }
                     // The advanced look lanes (night-cybergym-11): a
                     // session saves the theme, the style, the engine,
@@ -238,24 +291,34 @@ impl Settings {
                     // them (the lean shape the writer itself spells)
                     // simply keeps its Nones.
                     "theme" => {
-                        pending.theme =
-                            Some(AdcTheme::parse(&value).map_err(|e| err(line_no, &e))?);
+                        pending.theme = Some(
+                            AdcTheme::parse(&quoted(bare, line_no)?)
+                                .map_err(|e| err(line_no, &e))?,
+                        );
                     }
                     "style" => {
-                        pending.style =
-                            Some(AdcStyle::parse(&value).map_err(|e| err(line_no, &e))?);
+                        pending.style = Some(
+                            AdcStyle::parse(&quoted(bare, line_no)?)
+                                .map_err(|e| err(line_no, &e))?,
+                        );
                     }
                     "engine" => {
-                        pending.engine =
-                            Some(AdcEngine::parse(&value).map_err(|e| err(line_no, &e))?);
+                        pending.engine = Some(
+                            AdcEngine::parse(&quoted(bare, line_no)?)
+                                .map_err(|e| err(line_no, &e))?,
+                        );
                     }
                     "opening" => {
-                        pending.opening =
-                            Some(AdcOpening::parse(&value).map_err(|e| err(line_no, &e))?);
+                        pending.opening = Some(
+                            AdcOpening::parse(&quoted(bare, line_no)?)
+                                .map_err(|e| err(line_no, &e))?,
+                        );
                     }
                     "motion" => {
-                        pending.motion =
-                            Some(AdcMotion::parse(&value).map_err(|e| err(line_no, &e))?);
+                        pending.motion = Some(
+                            AdcMotion::parse(&quoted(bare, line_no)?)
+                                .map_err(|e| err(line_no, &e))?,
+                        );
                     }
                     other => {
                         return Err(err(
@@ -266,7 +329,10 @@ impl Settings {
                 },
             }
         }
-        close_pending_session(&mut pending, &mut sessions, usize::MAX)?;
+        // The file's last line is the address of a block the EOF
+        // closes (the old lane passed usize::MAX, and the console
+        // read "line 18446744073709551615").
+        close_pending_session(&mut pending, &mut sessions, text.lines().count().max(1))?;
         Ok(Settings {
             style: style.unwrap_or_default(),
             size_px: size_px.unwrap_or(48),
@@ -390,6 +456,33 @@ fn split_assignment(line: &str) -> Option<(String, String)> {
         return None;
     }
     Some((key, value))
+}
+
+/// A settings string: a quoted basic string and nothing else. The
+/// subset carries NO escapes — a backslash is a backslash (the
+/// keyboard's symbol row types one into a session name, and the
+/// writer spells it plain), so the value is every byte between the
+/// opening quote and the next one; whatever stands after that
+/// closing quote is junk, refused by name.
+fn quoted(text: &str, line: usize) -> Result<String, SettingsError> {
+    let body = text.trim();
+    let Some(rest) = body.strip_prefix('"') else {
+        return Err(err(
+            line,
+            &format!("`{body}` — this field takes a quoted string"),
+        ));
+    };
+    let (value, after) = rest
+        .split_once('"')
+        .ok_or_else(|| err(line, "the string never closes — a `\"` is missing"))?;
+    let trailing = after.trim();
+    if !trailing.is_empty() {
+        return Err(err(
+            line,
+            &format!("trailing `{trailing}` after the closing quote"),
+        ));
+    }
+    Ok(value.to_string())
 }
 
 /// The comment stripper (a `#` outside a quoted value ends the line).

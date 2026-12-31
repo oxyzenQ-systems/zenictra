@@ -375,3 +375,144 @@ pub(super) fn the_measured_themes_carry_their_sources_bytes() {
         );
     }
 }
+
+/// night-cybermaster-6, the LTS close's second read: a settings
+/// value keeps its TYPE. Every fixture is re-sealed, so the VALUE
+/// fences are under test (never the seal), and every pin reads the
+/// exact refusal the console carries. The old lane trimmed the
+/// quotes off every value, which read `theme = oQs`, `theme = "oQs`
+/// (never closed), `size_px = "48"`, and an unquoted seal as
+/// legal; the clamp also ate every opacity past 1.0 without a word.
+#[test]
+fn a_settings_value_keeps_its_type_and_the_hand_shapes_refuse() {
+    let base = Settings::default().to_toml();
+    let parse =
+        |edited: &str| Settings::parse(&super::tests::rehash(edited), Path::new("/tmp/zen.toml"));
+    fn detail(r: Result<Settings, SettingsError>) -> String {
+        match r {
+            Err(SettingsError::Parse { line, detail }) => {
+                assert!(line > 0, "the refusal names its line");
+                detail
+            }
+            other => panic!("expected a parse refusal, got {other:?}"),
+        }
+    }
+    let unquoted = "this field takes a quoted string";
+    assert_eq!(
+        detail(parse(&base.replace("theme = \"oQs\"", "theme = oQs"))),
+        format!("`oQs` — {unquoted}")
+    );
+    assert_eq!(
+        detail(parse(&base.replace("theme = \"oQs\"", "theme = 'oQs'"))),
+        format!("`'oQs'` — {unquoted}")
+    );
+    assert_eq!(
+        detail(parse(
+            &base.replace("theme = \"oQs\"", "theme = \"\"oQs\"\"")
+        )),
+        "trailing `oQs\"\"` after the closing quote"
+    );
+    assert_eq!(
+        detail(parse(&base.replace("theme = \"oQs\"", "theme = \"oQs"))),
+        "the string never closes — a `\"` is missing"
+    );
+    assert_eq!(
+        detail(parse(
+            &base.replace("canvas = \"1920x1200\"", "canvas = 1920x1200")
+        )),
+        format!("`1920x1200` — {unquoted}")
+    );
+    assert_eq!(
+        detail(parse(&base.replace("size_px = 48", "size_px = \"48\""))),
+        "size_px is a whole number"
+    );
+    assert_eq!(
+        detail(parse(&base.replace("opacity = 1.0", "opacity = \"0.8\""))),
+        "opacity is a number 0.3..=1.0"
+    );
+    // Past 1.0 is no legacy shape: the value rides past the parse
+    // to the band and refuses, named (the FLOOR's clamp alone
+    // survives). The pair is the production sequence itself —
+    // `load_unified` parses, then validates.
+    let band = |edited: &str| {
+        parse(edited)
+            .and_then(|s| s.validate())
+            .map_err(|e| e.to_string())
+    };
+    let refusal = band(&base.replace("opacity = 1.0", "opacity = 1.5")).unwrap_err();
+    assert!(
+        refusal.starts_with("opacity 1.5 is outside 0.3..=1.0"),
+        "{refusal}"
+    );
+    let refusal = band(&base.replace("opacity = 1.0", "opacity = 1e999")).unwrap_err();
+    assert!(
+        refusal.starts_with("opacity inf is outside 0.3..=1.0"),
+        "{refusal}"
+    );
+    // The floor still loads at the floor (the owner's own law, unchanged).
+    assert_eq!(
+        parse(&base.replace("opacity = 1.0", "opacity = 0.1"))
+            .unwrap()
+            .opacity,
+        crate::settings::OPACITY_FLOOR
+    );
+
+    // The seal line keeps its shape: a quoted digest and nothing else.
+    let unquoted_seal = base
+        .lines()
+        .map(|l| {
+            if l.starts_with("hash-sha256") {
+                l.replace('"', "")
+            } else {
+                l.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n";
+    assert_eq!(
+        detail(Settings::parse(&unquoted_seal, Path::new("/tmp/zen.toml"))),
+        "the seal line is `hash-sha256 = \"<sha256 hex>\"`"
+    );
+
+    // A block the EOF closes names the file's last line — never
+    // usize::MAX, which the console once printed as
+    // "line 18446744073709551615".
+    let body = || -> String {
+        base.lines()
+            .filter(|l| !l.starts_with("hash"))
+            .map(|l| format!("{l}\n"))
+            .collect()
+    };
+    // (rehash replaces a seal line in place — it never appends one,
+    // so the block rides above a placeholder seal)
+    let sealed = super::tests::rehash(&format!(
+        "{}[[sessions]]\nname = \"s\"\nhash-sha256 = \"\"\n",
+        body()
+    ));
+    match Settings::parse(&sealed, Path::new("/tmp/zen.toml")) {
+        Err(SettingsError::Parse { line, detail }) => {
+            assert_eq!(
+                line,
+                sealed.lines().count(),
+                "the EOF's address is the last line"
+            );
+            assert_eq!(
+                detail,
+                "session \"s\" carries no layout — both `name` and `layout` are required"
+            );
+        }
+        other => panic!("a layout-less session must refuse: {other:?}"),
+    }
+
+    // A backslash is a backslash: the keyboard's symbol row types
+    // one into a session name and the writer spells it plain, so
+    // the product's own file must always load back.
+    let named = format!(
+        "{}[[sessions]]\nname = \"a\\b\"\nlayout = \"a 1 1\"\nhash-sha256 = \"\"\n",
+        body()
+    );
+    let back = parse(&named).expect("a product-written backslash name loads");
+    assert_eq!(back.sessions.len(), 1);
+    assert_eq!(back.sessions[0].name, r"a\b");
+}
