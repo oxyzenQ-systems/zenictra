@@ -46,11 +46,13 @@ shipping instrument refuse it:
    planted digest): the drift battery's agreement judge refuses
    with both values named; the log restored byte for byte, the
    agreement green again.
-2. **The foreign pin on the real plane** — one stray object
-   planted on the estate's own pin directory: the floor
-   certificate's plane judge refuses it against the ELF's own
-   declaration; the restored plane holds exactly what the ELF
-   names.
+2. **The foreign pin on the real plane** — one stray pin
+   planted on the estate's own plane through bpf(2) (the only
+   lane bpffs accepts — a regular open(2) create is refused by
+   the filesystem itself; the estate's ABI law holds for writes
+   the way it holds for reads): the floor certificate's plane
+   judge refuses it against the ELF's own declaration; the
+   restored plane holds exactly what the ELF names.
 3. **The mutated image's seal** — a one-instruction mutant of the
    REAL tap object (the inert 64-bit constant the filter's
    arithmetic rides, its immediate bumped by one — a change the

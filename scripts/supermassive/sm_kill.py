@@ -21,7 +21,10 @@ what was planted:
     on the real log — is refused with both values named, and the
     restored log agrees again.
   - The pin plane (the floor certificate's plane judge): a
-    foreign pin planted on the real plane is refused against the
+    foreign pin planted on the real plane — through bpf(2), the
+    only lane bpffs accepts (a regular open(2) create is refused
+    by the filesystem itself; the estate's own ABI law holds for
+    writes the way it holds for reads) — is refused against the
     ELF's own declaration, and the restored plane holds.
   - The admission-image seal (the kernel's own digest): a
     one-instruction mutant of the REAL tap object — the inert
@@ -50,6 +53,8 @@ residue row follows and judges the same).
 
 from __future__ import annotations
 
+import ctypes
+import errno
 import os
 import subprocess
 import sys
@@ -68,12 +73,69 @@ import sm_drift  # noqa: E402
 import sm_floor  # noqa: E402
 from sm_env import run  # noqa: E402
 from sm_mutate import (  # noqa: E402
+    _bpf,
     _btf_id_for_input_event,
     _create_drill_maps,
     elf_body_and_roles,
     _load_prog,
     _patch_maps,
 )
+from sm_tap import _bpf_obj_get  # noqa: E402
+
+# BPF_OBJ_PIN's attr (the kernel's own union member): the pathname
+# pointer, the fd, the flags. The plant rides the SAME lane every
+# real pin lands through — bpf(2) — never open(2): bpffs refuses a
+# regular create, and the estate's own ABI law (sm_tap's: a pin is
+# read through bpf(2), never open(2)) holds for writes the same way.
+_BPF_OBJ_PIN = 6
+
+
+class _ObjPinAttr(ctypes.Structure):
+    """BPF_OBJ_PIN's attr: { __aligned_u64 pathname; __u32 bpf_fd;
+    __u32 file_flags; } — the 128-byte carrier rides _bpf's own
+    zero-padding law."""
+
+    _fields_ = [
+        ("pathname", ctypes.c_uint64),
+        ("bpf_fd", ctypes.c_uint32),
+        ("file_flags", ctypes.c_uint32),
+    ]
+
+
+def _plant_foreign_pin(path: str) -> tuple[int, str]:
+    """A REAL foreign pin on the live plane, planted the only way
+    bpffs accepts one: BPF_OBJ_GET the estate's own control map
+    (the reader lane), BPF_OBJ_PIN that fd under the stray name.
+    No new object is created — the estate's own map pinned twice
+    is the foreign pin the plane judge refuses. Returns (0, "") or
+    (-1, the named reason)."""
+    fd, why = _bpf_obj_get(os.path.join(sm_floor.PIN_DIR, "control"))
+    if fd < 0:
+        return -1, f"the control pin never opened for the plant: {why}"
+    try:
+        attr = _ObjPinAttr()
+        attr.pathname = ctypes.cast(
+            ctypes.create_string_buffer(path.encode()), ctypes.c_void_p
+        ).value or 0
+        attr.bpf_fd = fd
+        attr.file_flags = 0
+        rc, err = _bpf(_BPF_OBJ_PIN, attr)
+        if rc != 0:
+            if err == errno.EEXIST:
+                return -1, (
+                    f"the stray pin {path} already stands — a prior drill "
+                    "never cleaned up; remove it by hand and re-run"
+                )
+            return -1, (
+                f"BPF_OBJ_PIN of the stray refused (errno {err}): "
+                f"{os.strerror(err)}"
+            )
+        return 0, ""
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
 
 
 def _fdinfo_tag(fd: int) -> tuple[str | None, str]:
@@ -236,10 +298,12 @@ def battery(led: Ledger, binary: str, user: str) -> None:
             return
 
         # ── Row 2: the foreign pin on the real plane. ────────────
-        # One stray object planted on the estate's own pin plane,
-        # and the floor certificate's plane judge must refuse the
-        # plane against the ELF's declaration; the restored plane
-        # must hold exactly what the ELF names.
+        # One stray pin planted on the estate's own pin plane —
+        # through bpf(2) the only lane bpffs accepts, the estate's
+        # own map re-pinned under a foreign name — and the floor
+        # certificate's plane judge must refuse the plane against
+        # the ELF's declaration; the restored plane must hold
+        # exactly what the ELF names.
         shape, shape_why = sm_floor.elf_shape()
         if shape is None:
             led.fail_row(
@@ -248,17 +312,22 @@ def battery(led: Ledger, binary: str, user: str) -> None:
             )
             return
         stray = os.path.join(sm_floor.PIN_DIR, "kill-stray")
+        why = _plant_foreign_pin(stray)
+        if why[0] < 0:
+            led.fail_row(
+                "the foreign pin on the plane is refused", why[1]
+            )
+            return
         try:
-            open(stray, "w").close()
             ok, detail = sm_floor.plane_holds(
                 shape, os.listdir(sm_floor.PIN_DIR)
             )
             if not ok and "kill-stray" in detail:
                 led.pass_row(
                     "the foreign pin on the plane is refused",
-                    "a stray pin planted on the estate's own plane — the "
-                    f"plane judge refused it against the ELF's declaration: "
-                    f"{detail}",
+                    "a real stray pin planted through bpf(2) on the "
+                    "estate's own plane — the plane judge refused it "
+                    f"against the ELF's declaration: {detail}",
                 )
             else:
                 led.fail_row(
