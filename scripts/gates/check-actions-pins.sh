@@ -153,6 +153,36 @@ def latest_release_commit(repo):
 # asking the repo whether the commit exists at all).
 pins = {}
 workflows = sorted(Path(".github/workflows").glob("*.yml"))
+
+# ── the pin-shape law (night-oQs-1) ────────────────────────────────────
+# Every `uses:` in the tree is one of exactly three shapes: a remote
+# action pinned to a full 40-hex commit SHA, a local action under
+# ./.github/actions/, or the ONE documented moving-tag exception
+# (github/codeql-action on a major @vN tag — codeql.yml's own header
+# names the reason: SHA-pinning would freeze the security scanner).
+# Anything else — @v1, @main, a short sha, an image by tag — is an
+# action an upstream push can change under a green lane. The sweep
+# below only ever SAW sha-shaped pins (its regex demands 40 hex
+# digits), so a workflow with one real pin and five moving tags
+# reported "pins=1" and passed. This is a local fact: it refuses in
+# every mode, before any network verdict.
+USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)", re.M)
+SHA_PIN_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}$")
+LOCAL_ACTION_RE = re.compile(r"^\.?/\.github/actions/[A-Za-z0-9_./-]+$")
+CODEQL_EXCEPTION_RE = re.compile(r"^github/codeql-action/[A-Za-z0-9_.-]+@v[0-9]+$")
+unpinned = []
+for workflow in workflows:
+    text = workflow.read_text(encoding="utf-8", errors="replace")
+    for uses in USES_RE.findall(text):
+        if SHA_PIN_RE.match(uses) or LOCAL_ACTION_RE.match(uses) or CODEQL_EXCEPTION_RE.match(uses):
+            continue
+        unpinned.append(f"{workflow}: uses: {uses}")
+if unpinned:
+    print(f"[actions-pins] FAIL: {len(unpinned)} action reference(s) ride no commit SHA - blocking in every mode:", file=sys.stderr)
+    for line in unpinned:
+        print(f"  {line}", file=sys.stderr)
+    sys.exit(1)
+
 for workflow in workflows:
     text = workflow.read_text(encoding="utf-8", errors="replace")
     for repo, sha in PIN_RE.findall(text):
@@ -175,9 +205,14 @@ cached = {}
 if cache_file.is_file():
     try:
         data = json.loads(cache_file.read_text(encoding="utf-8"))
-        if data.get("digest") == digest and (time.time() - data.get("ts", 0)) < ttl:
-            cached = data.get("verdicts", {})
-    except (OSError, json.JSONDecodeError, ValueError):
+        # A cache this script did not write the shape of (a list, a
+        # bare string) is ignored, never allowed to raise: the cache
+        # is an optimization, and a malformed one must not refuse a
+        # commit through the hook that runs this gate.
+        if isinstance(data, dict) and data.get("digest") == digest and (time.time() - data.get("ts", 0)) < ttl:
+            verdicts = data.get("verdicts", {})
+            cached = verdicts if isinstance(verdicts, dict) else {}
+    except (OSError, json.JSONDecodeError, ValueError, TypeError):
         cached = {}
 
 # ── resolve, classify, report ───────────────────────────────────────────

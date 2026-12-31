@@ -54,17 +54,22 @@ if [ ! -f "$BUMP_SCRIPT" ]; then
         exit 2
 fi
 
-# Extract the two functions verbatim from the shipped script.
+# Extract the two functions verbatim from the shipped script. The
+# extracted text is SOURCED below, so it lands in a mktemp file
+# (night-oQs-1: it used to be /tmp/<name>.$$ — a PID-predictable
+# path in a world-writable directory, exactly the shape a planted
+# file or symlink on a multi-user host is waiting for).
+FUNCS_FILE="$(mktemp)"
+trap 'rm -f "${FUNCS_FILE}"' EXIT
 sed -n '/^sibling_scan() {/,/^}/p;/^current_version() {/,/^}/p' \
-        "$BUMP_SCRIPT" > /tmp/zenictra-version-parity-funcs.$$
-trap 'rm -f /tmp/zenictra-version-parity-funcs.$$' EXIT
-if ! grep -q '^sibling_scan() {' /tmp/zenictra-version-parity-funcs.$$; then
+        "$BUMP_SCRIPT" > "${FUNCS_FILE}"
+if ! grep -q '^sibling_scan() {' "${FUNCS_FILE}"; then
         echo "FATAL: the sibling_scan extraction from $BUMP_SCRIPT produced nothing — the scan's shape moved, fix the extraction"
         exit 2
 fi
 
-# shellcheck disable=SC1090 source=/tmp/zenictra-version-parity-funcs
-. /tmp/zenictra-version-parity-funcs.$$
+# shellcheck disable=SC1090 source=the mktemp file written above
+. "${FUNCS_FILE}"
 
 FAILED=0
 ROOT_VERSION="$(current_version)"

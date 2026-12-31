@@ -80,9 +80,12 @@ echo "  evidence structure: 7 files + the active master present"
 
 # 2. The BLAKE3 lane. b3sum resolves manifest paths against the
 # current directory, so the check runs from IP-EVIDENCE/, the same
-# base the generator wrote the paths against.
+# base the generator wrote the paths against. The count is READ from
+# the manifest (night-oQs-1: it used to be the literal "7/7", so a
+# manifest that lost a row still printed a full house).
+B3_ROWS="$(wc -l < "${EVIDENCE_DIR}/manifests/BLAKE3SUMS")"
 if (cd "${EVIDENCE_DIR}" && b3sum -c manifests/BLAKE3SUMS >.verify-b3.out 2>&1); then
-	echo "  BLAKE3 lane: 7/7 files OK"
+	echo "  BLAKE3 lane: ${B3_ROWS}/${B3_ROWS} files OK"
 else
 	cat "${EVIDENCE_DIR}/.verify-b3.out"
 	fail_line "BLAKE3 lane mismatch - regenerate with scripts/dev/generate-evidence-manifests.sh after a documented change, or restore the bytes"
@@ -90,8 +93,9 @@ fi
 rm -f "${EVIDENCE_DIR}/.verify-b3.out"
 
 # 3. The SHA-512 lane.
+SHA_ROWS="$(wc -l < "${EVIDENCE_DIR}/manifests/SHA512SUMS")"
 if (cd "${EVIDENCE_DIR}" && sha512sum -c --quiet manifests/SHA512SUMS); then
-	echo "  SHA-512 lane: 7/7 files OK"
+	echo "  SHA-512 lane: ${SHA_ROWS}/${SHA_ROWS} files OK"
 else
 	fail_line "SHA-512 lane mismatch"
 fi
@@ -121,6 +125,27 @@ PYEOF
 	:
 else
 	fail_line "SHAKE256 lane mismatch"
+fi
+
+# 4b. The coverage law (night-oQs-1): every lane above verifies the
+# rows a manifest CARRIES, so a row deleted from all three manifests
+# verified green while the file it named stood unhashed. The covered
+# set — the paths of the BLAKE3 manifest, which the other two lanes
+# must mirror row for row — must EQUAL the tracked evidence files:
+# everything under IP-EVIDENCE/ but the manifests themselves.
+COVERED="$(awk 'NF { print $2 }' "${EVIDENCE_DIR}/manifests/BLAKE3SUMS" | sort)"
+for lane in SHA512SUMS SHAKE256-512SUMS; do
+	LANE_PATHS="$(awk 'NF { print $2 }' "${EVIDENCE_DIR}/manifests/${lane}" | sort)"
+	if [ "${LANE_PATHS}" != "${COVERED}" ]; then
+		fail_line "${lane} does not cover the same files as BLAKE3SUMS - the three lanes must mirror one path set"
+	fi
+done
+TRACKED="$(git ls-files "${EVIDENCE_DIR}" | grep -v "^${EVIDENCE_DIR}/manifests/" | sed "s|^${EVIDENCE_DIR}/||" | sort)"
+if [ "${COVERED}" = "${TRACKED}" ]; then
+	echo "  coverage: every tracked evidence file is hashed ($(printf '%s\n' "${COVERED}" | wc -l) files, three lanes, one path set)"
+else
+	fail_line "coverage - the manifests and the tracked evidence files disagree:"
+	diff <(printf '%s\n' "${TRACKED}") <(printf '%s\n' "${COVERED}") | sed 's/^/    /'
 fi
 
 # 5. The frozen master's byte identity with the active asset.
