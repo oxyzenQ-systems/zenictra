@@ -312,6 +312,84 @@ def main() -> int:
     ok, detail = sm_drift._family_row(A, "6.8.0-155-generic", "6.8")
     check("the live row is green again on the restored table", ok, detail)
 
+    # ── The derived-walk law (night-frontier-Z18) ─────────────────
+    # The cost's CENTER is arithmetic: the tracked object's census
+    # plus the family's walk expansion. The census is pinned
+    # against the REAL ELF every push (the same object the parity
+    # gate holds against the source build); the expansion table
+    # must explain every line the pin table carries; the judge is
+    # planted on every shape — the exact green with the scope
+    # named, the image-moved red, the kernel-moved red, and the
+    # forcing red for a family the table does not carry.
+    census, census_why = sm_drift._image_census()
+    check("the tracked object's census reads from the real ELF",
+          census is not None, census_why)
+    if census is not None:
+        check("the census is the shipped image's own: 83 logical, 88 slots",
+              census.logical == 83 and census.slots == 88,
+              repr(census))
+        check("the census counts the 5 ldimm64 pairs as one walk unit each",
+              census.pairs == 5, repr(census))
+        check("the census names the branch structure the verifier re-walks",
+              census.cond_jumps == 12 and census.gotos == 2, repr(census))
+    for line, pin in sm_drift._DRIFT_TABLE.items():
+        digest = sm_drift._SEAL_TABLE[line]
+        expansion, baked_at = sm_drift._WALK_EXPANSION[digest]
+        check(f"the pin table's {line} IS its family's derived center",
+              pin == baked_at + expansion,
+              f"pin {pin} against {baked_at}+{expansion}")
+    check("every expansion is baked against the live census",
+          all(baked_at == census.logical
+              for _expansion, baked_at in sm_drift._WALK_EXPANSION.values()),
+          repr(sm_drift._WALK_EXPANSION))
+
+    # The judge: the exact green, both scopes named.
+    ok, detail = sm_drift._judge_derived_walk(
+        107, sm_drift._Census(83, 88, 5, 12, 2), B,
+        "7.0.0-1020-azure", "7.0", sm_drift._WALK_EXPANSION, families)
+    check("a measured 7.x reading IS the derived arithmetic, the span named",
+          ok and "derived" in detail and "exact" in detail
+          and "measured span" in detail, detail)
+    ok, detail = sm_drift._judge_derived_walk(
+        107, sm_drift._Census(83, 88, 5, 12, 2), B,
+        "7.5.0-generic", "7.5", sm_drift._WALK_EXPANSION, families)
+    check("a 7.5 reading IS the derived arithmetic, the forward reach named",
+          ok and "forward reach" in detail, detail)
+    ok, detail = sm_drift._judge_derived_walk(
+        114, sm_drift._Census(83, 88, 5, 12, 2), A,
+        "6.8.0-155-generic", "6.8", sm_drift._WALK_EXPANSION, families)
+    check("a measured 6.x reading IS the derived arithmetic",
+          ok and "31" in detail, detail)
+
+    # The judge: the image moved — the census no longer matches the bake.
+    ok, detail = sm_drift._judge_derived_walk(
+        107, sm_drift._Census(90, 95, 5, 12, 2), B,
+        "7.0.0-1020-azure", "7.0", sm_drift._WALK_EXPANSION, families)
+    check("a changed census ATTRIBUTES the red to the image, never the kernel",
+          not ok and "IMAGE moved" in detail and "90" in detail and "83" in detail,
+          detail)
+    # The judge: the kernel moved — the census stands, the count does not follow.
+    ok, detail = sm_drift._judge_derived_walk(
+        111, sm_drift._Census(83, 88, 5, 12, 2), B,
+        "7.0.0-1020-azure", "7.0", sm_drift._WALK_EXPANSION, families)
+    check("a reading off the expansion ATTRIBUTES the red to the kernel",
+          not ok and "KERNEL moved" in detail and "111" in detail
+          and "=107" in detail, detail)
+    # The judge: a family the table does not carry is its own forcing row.
+    ok, detail = sm_drift._judge_derived_walk(
+        99, sm_drift._Census(83, 88, 5, 12, 2), C,
+        "8.0.0", "8.0", sm_drift._WALK_EXPANSION, families)
+    check("a new digest is the derived law's own forcing row, the bake named",
+          not ok and "forcing" in detail and "99" in detail
+          and "minus the census 83" in detail, detail)
+    # A line past the family's span that does not follow: red, never a green.
+    ok, detail = sm_drift._judge_derived_walk(
+        110, sm_drift._Census(83, 88, 5, 12, 2), B,
+        "7.5.0-generic", "7.5", sm_drift._WALK_EXPANSION, families)
+    check("a predicted line off the arithmetic is red with the derived value named",
+          not ok and "KERNEL moved" in detail and "110" in detail
+          and "=107" in detail, detail)
+
     print()
     if FAILURES:
         print(f"{FAILURES} control(s) failed — the seal battery's judges are not proven")

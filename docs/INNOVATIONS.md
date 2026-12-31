@@ -24,6 +24,63 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z18 (2027-01-01) — the derived walk and the root window
+
+The owner approved the depth menu's first two lanes: the Mariana
+move (the derived admission cost — Z15's own named open end) and
+the cheap sharpener (the root-lifetime certificate).
+
+**1. The derived-walk law.** Z15's scope statement read: "The
+cost table carries the same family shape and stays its own
+instrument — a counted reading with a band, never a law." The
+law that replaces the counted reading: the admission cost's
+CENTER is arithmetic over the object the estate ships — the
+tracked tap's instruction CENSUS (83 logical instructions, 88
+slots, 5 ldimm64 pairs walked as one, 12 conditional jumps, 2
+gotos — pure, re-derived from the ELF every run through the same
+decoder sm_minimal's certificate rides) plus the family's WALK
+EXPANSION (24 for the 7.x digest family, 31 for the 6.x — the
+verifier's own re-walk over the image's branch structure, keyed
+by the family digest the family law itself derives, baked from
+the measured readings with the provenance in the table, never
+typed from a model). The derived row judges EXACT — the family
+evidence is exact (two 7.x builds and three 6.x lines all
+answered their family's count) — publishes BEFORE the pin row,
+and on a red ATTRIBUTES the move: the IMAGE moved (the census
+differs from the census-at-bake — a program change moved the
+walk; re-derive the expansion from a measured reading) or the
+KERNEL moved (the census stands, the family's expansion no longer
+explains the count — the drift, named). A new line of a KNOWN
+family answers its expected cost PREDICTED before any pin exists
+— the same forward reach the digest law carries, now for the
+count. The pin row stays exactly as it was (the ±4 band the
+gross sentinel, the forcing row the new-line discipline): the
+tighter row reds first, and a band never widens around it.
+
+**2. The root-lifetime certificate.** The privilege matrix's root
+window becomes a pinned quantity: the attach verb's whole wall
+life under the same stock trace the allowlist and floor rows
+ride (no second instrument), the tracer's overhead inside it —
+an upper bound on the untraced root window, named in the row.
+CALIBRATION-OPEN by the Z4 law: the table starts empty, the first
+run's forcing row publishes the reading, the pin is baked from
+that measured green run. The band is the window's own judgment,
+stated in the table: past TWICE the pin red (the root window
+GREW — a blocking wait, a retry loop, a hung write: TIME the
+syscall counts cannot see), under HALF the pin red the other way
+(the instrument lost the window — a verb that exits before doing
+the load lane's whole job).
+
+Instruments: sm_drift.py `_image_census` + `_judge_derived_walk`
+(the derived row, every full leg and the runner) + the dry-run's
+controls (scripts/dev/dryrun-admission.py — the census against the
+real ELF, the expansion arithmetic against every pin, and the
+judge's every shape, 67 controls) + sm_allowlist.py
+`_judge_lifetime` (the root-lifetime row, the full lane's own
+walk) + the dry-run's controls (scripts/dev/dryrun-floor.py's
+lifetime controls) + the living ledger
+(VERIFIER_DRIFT_LEDGER.md's derived-walk section).
+
 ### night-cybermaster-6 (2026-12-31) — the LTS close is a refusal grammar, not a deprecation list; the release lanes verified end to end
 
 - **A retired lane refuses with its fix named** - the owner's law

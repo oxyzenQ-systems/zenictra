@@ -75,6 +75,7 @@ if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
 
 import sm_floor  # noqa: E402
+from sm_drift import _major_minor  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
 
 _TRACE_DIR = "/tmp/zenmass-allowlist"
@@ -257,6 +258,71 @@ _CORE: dict[str, tuple[str, ...]] = {
 # product drift actually lands (a smuggled inotify_add_watch, a
 # surprise clone3, a quiet io_uring_setup).
 
+# ── The root-lifetime certificate (night-frontier-Z18) ──────────────────
+#
+# The privilege matrix's root surface is a CONTRACT ("no root
+# beyond the documented surface, once per boot") — this table makes
+# its LIFETIME a pinned quantity: the attach verb's whole wall
+# time under the stock trace, the load lane's own root window (the
+# boot's one privileged job: three maps, the program, five pins,
+# six hand-overs, the record). CALIBRATION-OPEN by law (the Z4
+# discipline the drift table rides): the table starts EMPTY, the
+# first run's forcing row publishes the reading, and the pin is
+# baked from that measured green run with its provenance in the
+# comment — never guessed, never widened. The band is the window's
+# own judgment, stated here: a reading past TWICE the pin is red
+# (the root window grew — a blocking wait, a retry loop, a hung
+# fsync: TIME the syscall counts cannot see); a reading under
+# HALF the pin is red the other way (the instrument lost the
+# window — a verb that exits before doing the load lane's whole
+# job); the tracer's overhead rides inside the reading, an upper
+# bound on the untraced root window, named in the row.
+_LIFETIME_TABLE: dict[str, int] = {}
+
+
+def _judge_lifetime(reading_ms: float, pin: int | None,
+                    release: str, line: str) -> tuple[bool, str]:
+    """The root-lifetime row's verdict: (ok, detail). Pure over the
+    reading and the pin so the dry-run plants every shape — the
+    forcing row (a line the table does not name, the reading
+    published for the bake), the green window (the root verb's
+    life inside its band), the grown window (red: root lived
+    past twice the pin), and the lost window (red: under half —
+    the instrument no longer sees the verb's whole job)."""
+    if pin is None:
+        return False, (
+            f"kernel {release} (line {line}) is NOT in the root-lifetime "
+            f"table — the attach verb's traced wall life read "
+            f"{reading_ms:.0f} ms this run; pin it from a measured green "
+            "run with its provenance in the comment (the Z4 calibration "
+            "law), so the root window's ceiling is named before it grows"
+        )
+    ceiling = pin * 2
+    floor = pin / 2
+    if reading_ms > ceiling:
+        return False, (
+            f"kernel {release} (line {line}): the root window read "
+            f"{reading_ms:.0f} ms against the pin {pin} ms (ceiling "
+            f"{ceiling} ms) — the attach verb's life GREW past twice "
+            "its pin: a blocking wait, a retry loop, a hung write — "
+            "time the syscall counts cannot see; red the push it grew"
+        )
+    if reading_ms < floor:
+        return False, (
+            f"kernel {release} (line {line}): the root window read "
+            f"{reading_ms:.0f} ms against the pin {pin} ms (floor "
+            f"{floor:.0f} ms) — the reading LOST the window: the verb "
+            "exited before doing the load lane's whole job; an "
+            "instrument that no longer sees the work is red the same way"
+        )
+    return True, (
+        f"kernel {release} (line {line}): the root window read "
+        f"{reading_ms:.0f} ms against the pin {pin} ms "
+        f"(band {floor:.0f}..{ceiling} ms) — the attach verb's whole "
+        "life, the tracer's overhead inside it: root lives this long "
+        "per boot, and no longer"
+    )
+
 _RE_LINE = re.compile(r"^(?:\d+\s+)?([a-zA-Z_][a-zA-Z0-9_]*)\(")
 _RE_RESUMED = re.compile(r"^(?:\d+\s+)?<\.\.\. [a-zA-Z_]+ resumed>")
 _SIGNAL_EXIT = re.compile(r"^(?:\d+\s+)?\+\+\+ (?:killed|exited)")
@@ -304,9 +370,14 @@ def _classify(live: dict[str, int], verb: str) -> tuple[list[str], list[str], li
 
 def _trace_verb(strace: str, trace_path: str, seat_env: list[str],
                 binary: str, verb: str,
-                sudo_user: str | None = None) -> tuple[bool, str]:
+                sudo_user: str | None = None) -> tuple[bool, str, float]:
     """Run one verb under an unfiltered strace, waiting for its
-    exit. The prefix splits by privilege lane, the first live
+    exit, and time the process's whole wall life under the trace
+    (night-frontier-Z18: the root-lifetime certificate's own
+    reading — a root verb IS its process, euid 0 from execve to
+    exit, so the verb's wall time under the trace is the root
+    window, the tracer's overhead inside it, honestly named in
+    the row). The prefix splits by privilege lane, the first live
     run's lesson: the ROOT verbs (attach/detach) run bare —
     [strace, binary, verb] — the way the engine's own drain calls
     them; the SEAT verbs (off) ride the seat env with strace
@@ -316,24 +387,28 @@ def _trace_verb(strace: str, trace_path: str, seat_env: list[str],
     chowns the pins to the seat user, and without it the pins
     land root-owned and the seat's `on` dies on BPF_OBJ_GET, the
     fourth live run's catch). The short verbs return; on is the
-    exception — the caller parks it under its own spawn."""
+    exception — the caller parks it under its own spawn. Returns
+    (ok, why, elapsed_ms) — the elapsed measured around the
+    subprocess alone, never the caller's surrounding work."""
     argv = seat_env + [strace, "-f", "-o", trace_path, binary, verb]
     env = None
     if sudo_user is not None:
         env = dict(os.environ)
         env["SUDO_USER"] = sudo_user
+    started = time.monotonic()
     try:
         proc = subprocess.run(
             argv, capture_output=True, timeout=60, env=env
         )
     except subprocess.TimeoutExpired:
-        return False, f"the {verb} run never exited under strace (60 s)"
+        return False, f"the {verb} run never exited under strace (60 s)", 0.0
+    elapsed_ms = (time.monotonic() - started) * 1000.0
     if proc.returncode != 0:
         return False, (
             f"the {verb} verb refused (rc={proc.returncode}): "
             f"{(proc.stdout + proc.stderr)[-200:]!r}"
-        )
-    return True, ""
+        ), elapsed_ms
+    return True, "", elapsed_ms
 
 
 def battery(led: Ledger, binary: str, user: str,
@@ -382,6 +457,7 @@ def battery(led: Ledger, binary: str, user: str,
         # The detach-first walk gives attach a FRESH pin plane so
         # its trace is the load lane's own spend.
         bell_traced = False  # the on branch's own stop lands off.trace
+        attach_ms: float | None = None  # the load lane's wall life (Z18)
         for verb in ("detach", "attach", "on", "off", "detach"):
             if verb == "detach" and os.path.isdir("/sys/fs/bpf/zenictra"):
                 # The plane stands: the removal lane is the verb's
@@ -460,10 +536,15 @@ def battery(led: Ledger, binary: str, user: str,
                 # handover chowns the pins to the seat user — the
                 # fourth live run's catch: a root-owned pin kills
                 # the seat's `on` on BPF_OBJ_GET.
-                ok, why = _trace_verb(
+                ok, why, elapsed_ms = _trace_verb(
                     strace, trace_path, [], binary, verb,
                     sudo_user=user if verb == "attach" else None,
                 )
+                if verb == "attach":
+                    # The root-lifetime certificate's own reading
+                    # (night-frontier-Z18): the load lane's wall
+                    # life, judged after the walk.
+                    attach_ms = elapsed_ms
                 if not ok:
                     led.fail_row(
                         f"the {verb} verb's allowlist window runs", why
@@ -478,7 +559,7 @@ def battery(led: Ledger, binary: str, user: str,
                 # The seat verbs (off, when no player parked) ride the
                 # seat env: strace goes INSIDE the sudo prefix so the
                 # traced process is the verb itself, not sudo.
-                ok, why = _trace_verb(
+                ok, why, _elapsed_ms = _trace_verb(
                     strace, trace_path, seat_env, binary, verb
                 )
                 if not ok:
@@ -532,3 +613,43 @@ def battery(led: Ledger, binary: str, user: str,
                 # The live plane against the declared shape, right
                 # after the load lane planted it.
                 sm_floor.plane_row(led, shape, shape_why)
+
+        # The root-lifetime certificate (night-frontier-Z18): the
+        # privilege matrix's root window, a pinned quantity. The
+        # reading is the attach verb's own wall life under the same
+        # stock trace every other row rides — no second instrument;
+        # the row's band and the tracer's overhead are named in the
+        # table's comment. Calibration-open: an unnamed line is the
+        # forcing row, the reading published for the bake.
+        with Step(led, "the root-lifetime certificate (night-frontier-Z18)"):
+            if attach_ms is None:
+                led.fail_row(
+                    "the attach verb's wall life reads",
+                    "the walk never ran the load lane — the root window "
+                    "cannot be judged without the attach verb's own run",
+                )
+                return
+            try:
+                with open("/proc/sys/kernel/osrelease", encoding="utf-8") as fh:
+                    release = fh.read().strip()
+            except OSError as exc:
+                led.fail_row(
+                    "the root-lifetime table reads the kernel's own uname",
+                    f"/proc/sys/kernel/osrelease does not read: {exc}",
+                )
+                return
+            line = _major_minor(release)
+            if line is None:
+                led.fail_row(
+                    "the root-lifetime table reads the kernel's own uname",
+                    f"the osrelease {release!r} does not parse as a "
+                    "kernel version",
+                )
+                return
+            ok, detail = _judge_lifetime(
+                attach_ms, _LIFETIME_TABLE.get(line), release, line
+            )
+            if ok:
+                led.pass_row("the root window holds its band on this kernel line", detail)
+            else:
+                led.fail_row("the root window holds its band on this kernel line", detail)

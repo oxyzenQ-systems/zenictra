@@ -354,11 +354,25 @@ def _walk(plane_dir: str, *, attach_trace: str | None = None,
     fake_pr._PlayerReader = lambda fd: types.SimpleNamespace(
         gate_on_seen=types.SimpleNamespace(wait=lambda t: True), snapshot=lambda: "gate on")
     saved = (sm_allowlist._trace_verb, sm_allowlist.subprocess, sm_allowlist.shutil.which,
-             sm_allowlist.time.sleep, sm_floor.PIN_DIR, sm_floor.PINS, sys.modules.get("pr_window"))
+             sm_allowlist.time.sleep, sm_floor.PIN_DIR, sm_floor.PINS,
+             sm_allowlist._LIFETIME_TABLE, sys.modules.get("pr_window"))
     sm_allowlist.shutil.which = lambda name: "/usr/bin/strace"
     sm_allowlist.time.sleep = lambda s: None
     sm_allowlist.subprocess = _FakeSub()
     sys.modules["pr_window"] = fake_pr
+    # The root-lifetime table planted for THIS host's line (the
+    # dry-run's walk must judge the row green against a planted
+    # pin — the real table is calibration-open, its forcing red is
+    # the LIVE lane's own first-run shape, planted in the judge's
+    # direct controls below).
+    try:
+        with open("/proc/sys/kernel/osrelease", encoding="utf-8") as fh:
+            _release = fh.read().strip()
+    except OSError:
+        _release = ""
+    _line = sm_allowlist._major_minor(_release)
+    if _line is not None:
+        sm_allowlist._LIFETIME_TABLE = {_line: 120}
     sm_floor.PIN_DIR = plane_dir
     sm_floor.PINS = tuple(os.path.join(plane_dir, n) for n in
                          ("tap", "tap_link", "control", "events", "dropped"))
@@ -386,7 +400,9 @@ def _walk(plane_dir: str, *, attach_trace: str | None = None,
             text = _OFF_TRACE
         with open(trace_path, "w", encoding="utf-8") as fh:
             fh.write(text)
-        return True, ""
+        # The root verb's wall life under the fake trace: the load
+        # lane's own plausible reading against the planted pin.
+        return True, "", (120.0 if verb == "attach" else 40.0)
 
     sm_allowlist._trace_verb = fake_trace
     saved_shape = sm_floor.elf_shape
@@ -400,7 +416,8 @@ def _walk(plane_dir: str, *, attach_trace: str | None = None,
             return led
     finally:
         (sm_allowlist._trace_verb, sm_allowlist.subprocess, sm_allowlist.shutil.which,
-         sm_allowlist.time.sleep, sm_floor.PIN_DIR, sm_floor.PINS, _pr) = saved
+         sm_allowlist.time.sleep, sm_floor.PIN_DIR, sm_floor.PINS,
+         sm_allowlist._LIFETIME_TABLE, _pr) = saved
         if _pr is None:
             sys.modules.pop("pr_window", None)
         else:
@@ -459,10 +476,39 @@ def walk_controls() -> None:
               and all("no floor can be derived" in d for _k, r, d in rows if "meets" in r), str([r[:40] for _k, r, _d in rows]))
 
 
+def lifetime_controls() -> None:
+    """The root-lifetime certificate's judges (night-frontier-Z18),
+    planted on every shape: the forcing row (a line the table does
+    not name, the reading published for the bake), the green
+    window (the pin's band named), the grown window (red past
+    twice the pin — the time the counts cannot see), and the lost
+    window (red under half — the instrument no longer sees the
+    verb's whole job)."""
+    ok, detail = sm_allowlist._judge_lifetime(120.0, 120, "7.4.0-070400", "7.4")
+    check("a reading at the pin is green, the band named",
+          ok and "band 60..240" in detail and "root lives this long" in detail,
+          detail)
+    ok, detail = sm_allowlist._judge_lifetime(230.0, 120, "7.4.0-070400", "7.4")
+    check("a reading inside the ceiling is green",
+          ok and "230 ms" in detail, detail)
+    ok, detail = sm_allowlist._judge_lifetime(241.0, 120, "7.4.0-070400", "7.4")
+    check("a reading past twice the pin is red — the root window grew",
+          not ok and "GREW" in detail and "241" in detail and "blocking wait" in detail,
+          detail)
+    ok, detail = sm_allowlist._judge_lifetime(59.0, 120, "7.4.0-070400", "7.4")
+    check("a reading under half the pin is red — the instrument lost the window",
+          not ok and "LOST the window" in detail and "59" in detail, detail)
+    ok, detail = sm_allowlist._judge_lifetime(120.0, None, "7.5.0-generic", "7.5")
+    check("an unnamed line is the forcing row, the reading published for the bake",
+          not ok and "NOT in the root-lifetime" in detail and "120 ms" in detail
+          and "Z4 calibration" in detail, detail)
+
+
 def main() -> int:
     shape_controls()
     floor_controls()
     parser_controls()
+    lifetime_controls()
     walk_controls()
     print()
     if FAILURES:

@@ -7178,3 +7178,23 @@ green, zero skips — tap lifecycle, injected letters (median latency
   11), `cargo test` 554 passed, and the alias build's
   `Build: local-pro-linux-amd64-v3-musl` label. See
   docs/audit-night-cybermaster-7.md, section 7.
+
+### night-frontier-Z18 (2027-01-01) — the derived walk, the root window
+
+- The admission cost's center is derived arithmetic now: the
+  tracked object's instruction census (pure, re-derived from the
+  ELF every run through the minimality certificate's own decoder)
+  plus the family's walk expansion (keyed by the family digest,
+  baked from measured readings) — judged exact, with a red
+  attributing the move to the image or the kernel, and a new line
+  of a known family answering its expected cost PREDICTED before
+  any pin exists. The band row keeps the ±4 gross sentinel and
+  the forcing discipline. The dry-run's controls grew to 67.
+- The root lifetime is a pinned quantity: the attach verb's whole
+  wall life under the stock trace (the tracer's overhead inside
+  it — an upper bound named in the row), calibration-open (the
+  first run's forcing row publishes the reading for the bake),
+  past twice the pin red — the root window grew: a blocking wait,
+  a retry loop, a hung write, time the syscall counts cannot see.
+
+

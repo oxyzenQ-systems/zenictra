@@ -150,6 +150,60 @@ the live table, the four scopes planted, the window's three bakes
 narrowing exactly as the law says, an interleaved table refused, and
 every refutation shape caught red).
 
+## The derived-walk law (night-frontier-Z18)
+
+The counted reading became arithmetic. The admission cost's CENTER
+is no longer a typed number: it is the tracked object's
+instruction CENSUS plus the family's WALK EXPANSION —
+
+- the census (pure, re-derived from the tracked ELF every run, the
+  same decoder sm_minimal's certificate rides): 83 logical
+  instructions (the 5 ldimm64 pairs walked as one), 88 raw slots,
+  12 conditional jumps, 2 unconditional gotos — the branch
+  structure the verifier's state exploration re-walks;
+- the expansion, keyed by the family digest the family law itself
+  derives: 24 for the 7.x family, 31 for the 6.x — the verifier's
+  own re-walk over the image's branch structure, baked from the
+  measured readings (the 2026-12-23 re-bake: 107 on both 7.x
+  lines, 114 on all three 6.x lines) with the provenance in the
+  table, never typed from a model.
+
+Expected cost = census + expansion, judged EXACT (the family
+evidence is exact — every line of a family answered its family's
+count). A red ATTRIBUTES the move: the IMAGE moved (the census
+differs from the census-at-bake — a program change moved the
+walk; the expected cost is the new census plus a re-derived
+expansion from a measured reading, never the old pair) or the
+KERNEL moved (the census stands, the family's expansion no longer
+explains the count — a verifier rewrite the table does not know,
+red as the drift it is). A new line of a KNOWN family answers its
+expected cost PREDICTED before its pin exists — the digest law's
+forward reach, now for the count. The pin row keeps its own
+discipline (the ±4 band the gross sentinel for point-release
+breathing, the forcing row the new-line bake); the derived row
+publishes before it, and a band never widens around the tighter
+law.
+
+**Scope, stated.** The arithmetic is CONFIRMED on the five
+measured lines (all five pins equal their family's derived
+center). The expansion is a FAMILY property stable for the census
+it was baked against; when the image changes, the census moves
+and the expansion must re-derive from a measured reading — the
+law's own attribution row, never a silent center. The microphysics
+(the verifier's per-instruction rewrite rules that sum to the
+expansion) stays unmodeled by design: the expansion is measured
+per family, and the count's law is the arithmetic, not a
+simulation.
+
+Instruments: the derived row in the drift battery
+(`sm_drift.py` `_image_census` + `_judge_derived_walk`, riding
+every full leg and the runner) + the local dry-run's controls
+(`scripts/dev/dryrun-admission.py` — the census against the real
+ELF, the expansion arithmetic against every pin, the baked-at
+census check, and the judge's every shape: the exact green both
+scopes, the image-moved red, the kernel-moved red, the new-family
+forcing row).
+
 ## The upstream history (the quoted API results)
 
 Built by the dev tool (scripts/dev/build_drift_ledger.py), which

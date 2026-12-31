@@ -93,12 +93,47 @@ until the families are re-derived from that reading. The row is
 the ledger's falsifier — a table that only records what each line
 answered can never be wrong; a law that predicts what the next
 line will answer can be, and that is the whole point.
+
+night-frontier-Z18 turns the COST table's own named open end
+(Z15's scope: "a counted reading with a band, never a law") into
+the DERIVED-WALK LAW: the admission cost's CENTER is no longer a
+typed number — it is ARITHMETIC over the object the estate ships.
+The image's instruction census (pure, from the tracked ELF through
+the same decoder sm_minimal's certificate rides) plus the family's
+walk expansion (the verifier's own re-walk over the image's branch
+structure — the family property the Z15 harvest measured: the 7.x
+digest's lines all answer census+24, the 6.x digest's lines all
+answer census+31, three lines exact, two lines exact) IS the
+expected cost. Three things a typed pin cannot do follow:
+
+  - ATTRIBUTION: a red names WHICH side moved — the image (the
+    census reads differently than the census the expansion was
+    baked against: a program change moved the walk, re-derive the
+    expansion from a measured reading) or the kernel (the census
+    stands, the family's expansion no longer explains the reading:
+    a verifier rewrite the table does not know, red as the drift);
+  - PREDICTION: a new kernel line of a KNOWN family answers its
+    expected cost before any pin exists (the same forward reach
+    the digest law carries, for the count);
+  - IMAGE-FOLLOWING: the object changes, the census moves, the
+    expected cost moves with it — the law cannot go stale the way
+    a typed pin does (a pin reds on every image change until a
+    hand re-bakes it; the derivation re-derives, and only a
+    genuine semantic change — the expansion itself moving — is
+    red).
+
+The pin row above stays exactly as it is (the band the gross
+sentinel, the forcing row the new-line discipline); the derived
+row is the LAW beside it — judged EXACT (the family evidence is
+exact: 107 on two 7.x builds, 114 on three 6.x lines), so the
+tighter row reds first and the band never widens around it.
 """
 
 from __future__ import annotations
 
 import os
 import sys
+from typing import NamedTuple
 
 sys.dont_write_bytecode = True
 
@@ -108,9 +143,20 @@ _REPO_ROOT = os.path.dirname(
 _PROOF_DIR = os.path.join(_REPO_ROOT, "scripts", "proof")
 if _PROOF_DIR not in sys.path:
     sys.path.insert(0, _PROOF_DIR)
+_SUPERMASSIVE_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SUPERMASSIVE_DIR not in sys.path:
+    sys.path.insert(0, _SUPERMASSIVE_DIR)
 
 from sm_env import run  # noqa: E402
 from sm_report import Ledger, Step  # noqa: E402
+# The census's own pure lanes (night-frontier-Z18): the object's
+# words and map roles from the tracked ELF (elf_body_and_roles —
+# pure file arithmetic, the same reader sm_mutate's drill rides),
+# and the instruction decoder sm_minimal's certificate carries.
+# Imported at module level the way the dry-run needs them; neither
+# touches a kernel.
+from sm_minimal import parse_insns  # noqa: E402
+from sm_mutate import elf_body_and_roles  # noqa: E402
 from sm_tap import _bpf_obj_get, _PROG_PIN  # noqa: E402
 
 # The pin table, uname-keyed by major.minor: the measured
@@ -204,6 +250,132 @@ _SEAL_TABLE: dict[str, str] = {
 
 # The attestation log's path (src/ebpf/attest/log.rs's own).
 _ATTEST_LOG = "/var/lib/zenictra/attestation.log"
+
+# ── The derived-walk law (night-frontier-Z18) ──────────────────────────
+#
+# The image's instruction census — pure arithmetic over the tracked
+# ELF, the same decoder sm_minimal's certificate rides (no kernel,
+# no pin: the object the parity gate holds byte-for-byte against
+# the source build). The law's arithmetic names the pieces that
+# move the verifier's walk: the logical count (ldimm64 pairs one),
+# the raw slot count, the ldimm64 pairs, and the branch structure
+# the verifier's state exploration re-walks (conditional jumps and
+# unconditional gotos).
+class _Census(NamedTuple):
+    logical: int
+    slots: int
+    pairs: int
+    cond_jumps: int
+    gotos: int
+
+
+def _image_census() -> tuple[_Census | None, str]:
+    """The tracked tap object's instruction census (pure). The one
+    error lane is the object's own readability — a file the
+    battery cannot read is named, never guessed at."""
+    words, _roles, err = elf_body_and_roles()
+    if err:
+        return None, err
+    insns, perr = parse_insns(words)
+    if perr:
+        return None, perr
+    cond_jumps = 0
+    gotos = 0
+    pairs = 0
+    for insn in insns:
+        code = insn.code
+        if code == 0x05:  # BPF_JMP | BPF_JA — the unconditional goto
+            gotos += 1
+        elif code & 0x07 == 0x05:  # the BPF_JMP class, conditional
+            cond_jumps += 1
+        if insn.wide:
+            pairs += 1
+    return _Census(len(insns), len(words), pairs, cond_jumps, gotos), ""
+
+
+# The walk-expansion table (night-frontier-Z18), keyed by the family
+# identity the family law itself derives — the DIGEST the kernel
+# answers for the family — each value (the expansion, the census
+# the expansion was baked against): measured verified_insns minus
+# the census, with the provenance named per family. The expansion is
+# the verifier's own re-walk over the image's branch structure — a
+# FAMILY property (every line of the family measured the same
+# count: two 7.x builds exact, three 6.x lines exact), never a
+# line property. Baked from measured readings (the Z4 law), never
+# typed from a model; a new family lands as the derived row's own
+# forcing red, publishing measured minus census for the bake.
+_WALK_EXPANSION: dict[str, tuple[int, int]] = {
+    # The 7.x verifier family (digest 2ac4fab20a3f9c9d, measured on
+    # 7.0.0-44, 7.0.0-1020-azure, 7.4.0-070400): the 2026-12-23
+    # re-bake's readings, 107 against the census 83 — expansion 24.
+    "2ac4fab20a3f9c9d": (24, 83),
+    # The 6.x verifier family (digest 67deda2234a6afd1, measured on
+    # 6.6.162, 6.8.0-155, 6.12.117+deb13-rt): the same re-bake's
+    # readings, 114 against the census 83 — expansion 31 (the RT
+    # build walks the same image for the same count).
+    "67deda2234a6afd1": (31, 83),
+}
+
+
+def _judge_derived_walk(measured: int, census: _Census,
+                        tag: str, release: str, line: str,
+                        table: dict[str, tuple[int, int]],
+                        families: list[_Family] | None
+                        ) -> tuple[bool, str]:
+    """The derived-walk law's verdict over one live reading: (ok,
+    detail). Pure over the readings and the tables so the dry-run
+    plants every shape: the exact green (with the family law's own
+    scope — CONFIRMED inside the family's measured span, PREDICTED
+    beyond it), the image-moved red (the census no longer matches
+    the census the expansion was baked against — a program change
+    moved the walk; re-derive the expansion from a measured
+    reading), the kernel-moved red (the census stands, the count
+    does not follow the family's expansion — a verifier rewrite
+    the table does not know), and the forcing red (a family whose
+    expansion is not baked)."""
+    if tag not in table:
+        return False, (
+            f"kernel {release} (line {line}): the tag reads {tag}, a "
+            "family the walk-expansion table does not carry — the "
+            f"derived law's own forcing row: bake the expansion from "
+            f"this reading (measured {measured} minus the census "
+            f"{census.logical}) with its provenance"
+        )
+    expansion, census_at_bake = table[tag]
+    if census.logical != census_at_bake:
+        return False, (
+            f"kernel {release} (line {line}): the IMAGE moved the walk — "
+            f"the census reads {census.logical} against the census "
+            f"{census_at_bake} the expansion was baked on; the "
+            "expected cost is the NEW census plus a re-derived "
+            "expansion from a measured reading, never the old pair"
+        )
+    expected = census_at_bake + expansion
+    if measured != expected:
+        return False, (
+            f"kernel {release} (line {line}): the KERNEL moved the walk — "
+            f"the reading is {measured} against the derived "
+            f"{census_at_bake}+{expansion}={expected}: the census "
+            "stands, the family's expansion no longer explains the "
+            "count (a verifier rewrite the table does not know); the "
+            "drift is named here the push it moved"
+        )
+    scope = "the family's measured span"
+    if families is not None:
+        version = _release_version(release)
+        if version is not None:
+            _predicted, scope_name = _predict_family(version, families)
+            if scope_name == "predicted":
+                scope = (
+                    "PAST the family's last measured line — the law's "
+                    "forward reach, held before any pin existed"
+                )
+    return True, (
+        f"kernel {release} (line {line}): the admission cost {measured} "
+        f"IS the derived arithmetic — the census {census_at_bake} plus "
+        f"the family's walk expansion {expansion}, the reading exact "
+        f"inside {scope}"
+    )
 
 # The floor's minimum: kernels below 5.6 carry no verified_insns
 # field at all (v5.16's aba64c7da983); the refusal legs name that
@@ -668,6 +840,39 @@ def battery(led: Ledger, binary: str, user: str) -> None:
                 why,
             )
             return
+
+        # The derived-walk law's row (night-frontier-Z18): the
+        # cost's CENTER is arithmetic — the image's census plus the
+        # family's walk expansion — judged EXACT, with the red
+        # ATTRIBUTING which side moved. It publishes BEFORE the pin
+        # row (the pin row's forcing red on an unpinned line must
+        # not hide the law's own verdict on the reading).
+        census, census_why = _image_census()
+        if census is None:
+            led.fail_row(
+                "the admission cost IS the derived arithmetic",
+                census_why,
+            )
+            return
+        tag, tag_why = _read_prog_tag()
+        if tag is None:
+            led.fail_row(
+                "the admission cost IS the derived arithmetic",
+                f"{tag_why} — the family the expansion keys on "
+                "never read",
+            )
+            return
+        ok, detail = _judge_derived_walk(
+            reading, census, tag, release, line, _WALK_EXPANSION, _FAMILIES
+        )
+        if ok:
+            led.pass_row(
+                "the admission cost IS the derived arithmetic", detail
+            )
+        else:
+            led.fail_row(
+                "the admission cost IS the derived arithmetic", detail
+            )
 
         pin = _DRIFT_TABLE.get(line)
         if pin is None:
