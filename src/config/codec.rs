@@ -64,7 +64,6 @@ impl Config {
             // contract); unknown tables still refuse.
             Adc,
             Colors,
-            Canvases,
             Sessions,
         }
 
@@ -122,10 +121,19 @@ impl Config {
                         section = Section::Colors;
                         continue;
                     }
+                    // night-cybermaster-6, the LTS close's second read:
+                    // the retired presets table REFUSES here too (the
+                    // settings codec judges it, but this codec reads
+                    // the file first — the old lane accepted and
+                    // skipped it, and the unknown-table message still
+                    // advertised it as a table the file names).
                     "canvases" => {
-                        close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
-                        section = Section::Canvases;
-                        continue;
+                        return Err(err(
+                            line_no,
+                            "`[[canvases]]` is retired — the canvas pills are gone \
+                             (night-cybermaster-5); the active canvas is `canvas` in [zxq]; \
+                             delete the table",
+                        ));
                     }
                     "sessions" => {
                         close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
@@ -137,7 +145,7 @@ impl Config {
                             line_no,
                             &format!(
                                 "`[[{other}]]` — the only array-of-tables this file names are \
-                                 [[bubbles]], [[colors]], [[canvases]], [[sessions]]"
+                                 [[bubbles]], [[colors]], [[sessions]]"
                             ),
                         ));
                     }
@@ -181,7 +189,7 @@ impl Config {
                         return Err(err(
                             line_no,
                             &format!(
-                                "`[{other}]` — the only tables this file names are [global]                                  and [zxq]"
+                                "`[{other}]` — the only tables this file names are [global] and [zxq]"
                             ),
                         ));
                     }
@@ -211,7 +219,7 @@ impl Config {
                 // The settings store's own sections (night-cybergym-3,
                 // the unified file): every assignment inside them is
                 // the settings parser's grammar — skipped whole.
-                Section::Adc | Section::Colors | Section::Canvases | Section::Sessions => {
+                Section::Adc | Section::Colors | Section::Sessions => {
                     continue;
                 }
                 Section::None => {

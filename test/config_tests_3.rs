@@ -136,3 +136,34 @@ fn a_repeated_key_refuses_in_bubbles_and_global() {
     )
     .expect("a parked pair loads");
 }
+
+/// night-cybermaster-6, the LTS close's second read: the retired
+/// presets table refuses in the bubble codec too (this codec reads the
+/// file first), and the unknown-table messages name the live tables
+/// alone — never the retired one, never a run of stray spaces.
+#[test]
+fn the_retired_table_refuses_in_the_bubble_codec_and_the_table_lists_are_live() {
+    let dup = |text: &str, detail: &str| match Config::parse(text) {
+        Err(ConfigError::Parse {
+            line,
+            detail: found,
+        }) => {
+            assert_eq!(found, detail);
+            assert!(line > 0, "the refusal names its line");
+        }
+        other => panic!("{detail}: expected a parse refusal, got {other:?}"),
+    };
+    let retired = "`[[canvases]]` is retired — the canvas pills are gone (night-cybermaster-5); the active canvas is `canvas` in [zxq]; delete the table";
+    dup(
+        "[[bubbles]]\nkey = \"a\"\nx = 1\ny = 1\n[[canvases]]\nw = 1920\n",
+        retired,
+    );
+    dup(
+        "[[bubbles]]\nkey = \"a\"\nx = 1\ny = 1\n[[foo]]\n",
+        "`[[foo]]` — the only array-of-tables this file names are [[bubbles]], [[colors]], [[sessions]]",
+    );
+    dup(
+        "[[bubbles]]\nkey = \"a\"\nx = 1\ny = 1\n[foo]\n",
+        "`[foo]` — the only tables this file names are [global] and [zxq]",
+    );
+}
