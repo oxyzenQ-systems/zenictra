@@ -1372,7 +1372,12 @@ bounded-model-checking lane over the pure laws (kani.yml) — since
 night-frontier-Z1 that includes the ring's capacity arithmetic and
 the touch wire itself: the MT protocol B frame laws, the
 tracking-id wheel, the BTN_TOUCH edge, and the books over every
-legal interleaving, all machine-checked whole-space; the
+legal interleaving, all machine-checked whole-space; and since
+night-frontier-Z20 the overlay's blackhole field rides the same
+lane: the hole black at every attitude pair, the void exactly
+zero beyond every field, the arms past their fifth fold, the
+weight's bounds, and the rest line's coordinate mirror,
+whole-space over every stage; the
 resource contract session — cold start, idle/sustained/burst CPU,
 RSS, self-exit, tap memory (resource-contract.yml); the
 supermassive whole-chaos lane — the lifecycle journey, the tap

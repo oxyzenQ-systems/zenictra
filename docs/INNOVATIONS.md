@@ -24,6 +24,83 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z20 (2027-01-01) — the second estate: the blackhole field's laws under Kani, whole-space
+
+The owner approved the depth menu's first lane: the scene's
+strongest named claims moved from sampled pins to whole-space
+machine-checked law — the overlay's FIRST seat under the verifier
+(the lane until this night proved the tap and the wire alone).
+
+**1. The shared-predicate law.** The field's coordinate arithmetic
+— the radius `d` and the see-saw's `u`/`v` pair — is extracted
+whole into `seesaw_args`, pure, and the painter reads it through
+the same call: the proofs ride the EXPRESSIONS THE PAINTER READS,
+never a re-derivation (a harness arithmetic that could drift
+behind the product is an instrument that naps on the real thing —
+the Z19 law). Byte-identical by the existing whole-grid pins (the
+replica sweeps, the mirror, the rendered bytes), which now guard
+the extraction too.
+
+**2. The five whole-space laws** (each a harness on its own leg
+line, each able to fail on the shipped object, every push):
+
+1. **The hole is black at every attitude** — any pixel whose
+   center sits inside the ramp's start answers exactly 0.0 for
+   EVERY attitude pair the f64 square holds (garbage and NaN
+   included: the field answers before it ever reads the
+   attitude). The pins sampled four rolls on the shipped stage;
+   the leg walks every stage, every grid pixel, every pair.
+2. **The void is exactly black beyond every field** — past the
+   ring's band, past the glow's five reaches, off the line's halo
+   band: exactly 0.0 (not a sub-byte tail — nothing), whatever
+   the attitude; a NaN attitude's pixel walks this leg too (the
+   off-axis test rides the negated comparison), the max law
+   dropping its arms. The pins sampled the shipped stages'
+   corners.
+3. **The arms are exactly nothing past their fifth fold** — ON
+   the axis, inside the halo band, past the eased cut's fifth
+   e-fold, with the ring and the glow dead beyond their own
+   edges: exactly 0.0, whatever the attitude. The pins sampled
+   one wide stage's axis at rest; the leg walks every stage's
+   fold.
+4. **The weight is bounded everywhere** — every stage, every grid
+   pixel, EVERY attitude pair (the whole f64 square, pairs no
+   scheduler can produce): a finite weight inside [0, 1] — the
+   guards cut the dead regions, `f64::max` drops a NaN arm or
+   glow, the clamp holds both edges. The pins swept the shipped
+   stage at rest; the law's real content is the never-NaN half,
+   and that is the guards' and the max law's own.
+5. **The rest line mirrors the coordinates** — at the rest
+   attitude, the pixel mirrored about the stage's middle row
+   reads the same radius and the same along-axis offset, with the
+   across-axis offset exactly negated, through the field's own
+   shared arithmetic, whole-space over every stage and pixel.
+   The geometric half of "the rest line is level".
+
+**3. The honesty row, stated.** What this lane CANNOT prove is
+named, not hidden: the ring's ramp values, the glow's curve and
+the line's arms cross `cos`/`exp`, and the verifier's own float
+models treat those as ranged over-approximations (a fresh value
+per call — read from the verifier's own source at the 0.69.0
+tag), so a byte-equality THROUGH them is not a thing the solver
+can state. The byte-exact layer stays where it lives
+(backdrop_tests_5: the whole shipped grid swept against the
+independent replicas, the mirror, the rendered bytes) on the
+host's deterministic libm. Two instruments, two scopes, both
+named. The kill-matrix class for the five legs:
+BY-CONSTRUCTION-ON-LEG, every push (the assert is in the leg and
+the leg evaluates the shipped field — a guard shrunk, a constant
+widened, the clamp or the mirror arithmetic moved reds the leg it
+broke).
+
+Instruments: the Kani lane's scene-seesaw-laws family
+(src/overlay/scene/kani_blackhole.rs, its eleven-leg matrix in
+.github/workflows/kani.yml) + the extraction the proofs and the
+painter share (window_fields.rs's `seesaw_args`) + the existing
+whole-grid pins (test/overlay/backdrop_tests_5.rs) unchanged —
+the runtime lanes ride untouched (no shipped behavior moves; the
+stage build, the paint and the wire are byte-identical).
+
 ### night-frontier-Z19 (2027-01-01) — the kill matrix: the fleet's own guard dogs, drilled live
 
 The owner approved the depth menu's meta-proof lane: sm_mutate

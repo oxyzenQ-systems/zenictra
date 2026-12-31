@@ -286,6 +286,33 @@ pub(crate) fn hole_radius(sw: i32, sh: i32) -> f64 {
     HOLE_SHARE * f64::from(sw.min(sh).max(0))
 }
 
+/// The pixel's place in the see-saw's frame, PURE (night-frontier-Z20,
+/// the second estate): the offset from the stage's center read as the
+/// radius `d` and as the attitude-carried pair - `u` along the line's
+/// axis, `v` across it. At the rest line u is dx and v is dy (the
+/// glow's law reads exactly as it did before the see-saw); a tilted
+/// roll turns both with the field, the radius never moving. The
+/// field's own arithmetic, extracted whole so the Kani lane's
+/// whole-space laws ride the SAME expressions the painter reads - a
+/// re-derivation in the harness would be a second way for the proof
+/// to disagree with the product (the kill-matrix law: an instrument
+/// that naps on the real thing is theater).
+#[must_use]
+pub(crate) fn seesaw_args(
+    px: i32,
+    py: i32,
+    sw: i32,
+    sh: i32,
+    roll: HorizonRoll,
+) -> (f64, f64, f64) {
+    let dx = f64::from(px) + 0.5 - f64::from(sw) / 2.0;
+    let dy = f64::from(py) + 0.5 - f64::from(sh) / 2.0;
+    let d = (dx * dx + dy * dy).sqrt();
+    let u = dx * roll.cos + dy * roll.sin;
+    let v = dy * roll.cos - dx * roll.sin;
+    (d, u, v)
+}
+
 /// The blackhole's weight at a stage-local pixel, PURE (night-cafe-8):
 /// nothing inside the hole (the panel's black), the ring's raised
 /// light at the hole's edge, the event horizon's glow outward - a
@@ -303,9 +330,7 @@ pub(crate) fn blackhole_weight(px: i32, py: i32, sw: i32, sh: i32, roll: Horizon
     if hole <= 0.0 {
         return 0.0;
     }
-    let dx = f64::from(px) + 0.5 - f64::from(sw) / 2.0;
-    let dy = f64::from(py) + 0.5 - f64::from(sh) / 2.0;
-    let d = (dx * dx + dy * dy).sqrt();
+    let (d, u, v) = seesaw_args(px, py, sw, sh, roll);
     if d <= hole - RING_INNER {
         return 0.0;
     }
@@ -321,12 +346,10 @@ pub(crate) fn blackhole_weight(px: i32, py: i32, sw: i32, sh: i32, roll: Horizon
     // Five reaches out the glow lands on exactly nothing (the void
     // is black by law, as every field's is; the step is below the
     // byte's own resolution - the tail there reads 0.4% of the ink).
-    // The frame's attitude: the pixel's offset from the center read
-    // along the line's axis (u) and across it (v). At the rest line
-    // u is dx and v is dy - the glow's law reads exactly as it did
-    // before the see-saw.
-    let u = dx * roll.cos + dy * roll.sin;
-    let v = dy * roll.cos - dx * roll.sin;
+    // The frame's attitude: u and v are the pixel's offsets along
+    // and across the line's axis, read once with the radius in
+    // [`seesaw_args`]. At the rest line u is dx and v is dy - the
+    // glow's law reads exactly as it did before the see-saw.
     let reach = d - hole - RING_WIDTH;
     let glow = if d <= hole || reach > 5.0 * HORIZON_REACH {
         0.0
@@ -367,3 +390,16 @@ fn horizon_line(d: f64, u: f64, v: f64, hole: f64) -> f64 {
     };
     LINE_PEAK * cut * (-reach / e_fold).exp() * across * (1.0 + HORIZON_LEAN * u / d)
 }
+
+// The Kani lane's blackhole harness group (night-frontier-Z20, the
+// second estate): the field's whole-space laws live in their own
+// file under this module -
+// overlay::scene::window_backdrop::fields::kani_blackhole::... -
+// and kani.yml's scene-seesaw-laws family pins exactly that path.
+// The group reads this module's own pure arithmetic (the field, its
+// coordinate extraction and the shipped constants), so its imports
+// exist for the VERIFIER alone, under --cfg kani like the tap's own
+// proof seats.
+#[cfg(kani)]
+#[path = "kani_blackhole.rs"]
+mod kani_blackhole;

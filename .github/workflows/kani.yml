@@ -3,9 +3,11 @@
 # OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
 #
 # oQs Guard - Kani (night-independent-3): the proven-laws lane.
-# The bounded-model-checking verifier compiles the pure law harnesses
-# in src/ebpf/kani_proofs.rs - forty of them across the matrix's
-# nine legs - and proves each invariant, not a sampled slice of it.
+# The bounded-model-checking verifier compiles the pure law
+# harnesses - fifty-five of them across the matrix's eleven legs,
+# the tap's seats under src/ebpf/ and the scene's first seat
+# (night-frontier-Z20, the second estate) - and proves each
+# invariant, not a sampled slice of it.
 # Unit tests sample; this lane quantifies or, where the law is a
 # concrete boundary cell, it proves the cell whole: the floor corpus
 # rides ONE HARNESS PER CELL (a literal release, literal numbers), so
@@ -31,6 +33,16 @@
 # the BTN_TOUCH edge, the down/up/lift-all frames — no motion axis
 # ever), and the books law's induction step (every legal
 # interleaving preserves the active-touch book).
+#
+# The scene's first seat (night-frontier-Z20, the second estate):
+# the blackhole field's structural laws whole-space - the hole
+# black at every attitude (the whole f64 square), the void exactly
+# zero beyond every field, the arms exactly nothing past their
+# fifth fold, the weight finite inside [0, 1] at every attitude
+# pair, and the rest line's coordinate mirror - proven over the
+# field's own shared arithmetic (seesaw_args, never a
+# re-derivation); the byte-equal layer through cos and exp stays
+# with the whole-grid pins, named in the harness module's own doc.
 #
 # The lane rides push and PR unfiltered (the estate's blind posture —
 # no path filter, no branch filter, the same shape ci.yml and
@@ -207,6 +219,22 @@ jobs:
               --harness ebpf::kani_proofs::dispatch_proofs::the_echo_boundary_judges_the_same_press_by_its_order
               --harness ebpf::kani_proofs::dispatch_proofs::the_modal_boundary_judges_the_same_press_by_the_door
               --harness ebpf::kani_proofs::dispatch_proofs::the_mode_boundary_judges_the_same_press_by_the_mode
+          # night-frontier-Z20: the scene's first seat under the
+          # verifier - the blackhole field's structural laws,
+          # whole-space over every stage, every grid pixel and every
+          # attitude pair the f64 square holds (NaN included). The
+          # leg rides the field's own shared arithmetic (seesaw_args),
+          # never a re-derivation; the byte-equal layer through cos
+          # and exp stays with the whole-grid pins - the solver's
+          # float models are ranged over-approximations, named in the
+          # harness module's own doc.
+          - name: scene-seesaw-laws (the blackhole field family, night-frontier-Z20)
+            args: >-
+              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_hole_is_black_at_every_attitude
+              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_void_is_black_beyond_every_field
+              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_arms_end_past_the_fifth_fold
+              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_weight_is_bounded_everywhere
+              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_rest_line_mirrors_the_coordinates
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin

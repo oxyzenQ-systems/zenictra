@@ -7215,3 +7215,23 @@ green, zero skips — tap lifecycle, injected letters (median latency
   green), the ring's construction number by-construction-on-leg,
   the pin tables by the dry-runs' judge controls. No bare
   assertions.
+
+### night-frontier-Z20 (2027-01-01) — the second estate: the scene under Kani
+
+- The blackhole field's coordinate arithmetic extracted whole
+  into a shared pure `seesaw_args` (the painter reads it through
+  the same call — the proofs ride the shipped expressions, never
+  a re-derivation), byte-identical by the whole-grid pins.
+- Five whole-space laws proven every push on the shipped field:
+  the hole black at every attitude pair the f64 square holds (NaN
+  included), the void exactly black beyond every field, the arms
+  exactly nothing past their fifth fold on the axis, the weight
+  finite inside [0, 1] everywhere, and the rest line's coordinate
+  mirror exact — each sampled by pins before, whole-space now.
+  The verifier's own limits named beside them: cos and exp are
+  ranged over-approximations in its float models (read from the
+  verifier's source at the 0.69.0 tag), so the byte-equal layer
+  stays with the whole-grid pins.
+- The Kani lane's eleventh leg (scene-seesaw-laws), the overlay's
+  first seat under the verifier; no shipped behavior moves and
+  the runtime lanes ride untouched.
