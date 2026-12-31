@@ -67,6 +67,12 @@ jobs:
           curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
             -o /tmp/actionlint.tgz \
             https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          # The artifact pin (night-oQs-1): the archive is verified
+          # against the sha256 of the v1.7.7 linux_amd64 asset BEFORE
+          # it is extracted and installed as root — the same law
+          # bpf-linker rides in scripts/dev/bootstrap-ebpf.sh. A
+          # mismatch refuses the install instead of running it.
+          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  /tmp/actionlint.tgz" | sha256sum -c -
           tar -xzf /tmp/actionlint.tgz -C /tmp actionlint
           sudo install -m755 /tmp/actionlint /usr/local/bin/actionlint
           yamllint --version

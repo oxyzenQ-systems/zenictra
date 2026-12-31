@@ -54,6 +54,13 @@ jobs:
           # GITHUB_TOKEN hardening (the estate-wide rule): the token
           # never persists into the workspace's .git/config.
           persist-credentials: false
+          # The gate judges the PR from the DEFAULT BRANCH's own script
+          # (night-oQs-1): on a pull_request event a plain checkout
+          # fetches the PR's merge ref, so the PR's own edits to
+          # scripts/ci/cla-dco-gate.sh would be the gate judging that
+          # very PR. The PR's commits, body and comments still reach
+          # the verdict through the API by PR number.
+          ref: ${{ github.event.repository.default_branch }}
           # The gate reads no history — the checkout exists so the
           # script and the harden-dns action below are on disk.
           fetch-depth: 1

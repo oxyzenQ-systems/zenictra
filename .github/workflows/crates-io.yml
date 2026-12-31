@@ -115,9 +115,16 @@ jobs:
           rustup toolchain install "${STABLE}" --profile minimal --component rustfmt --component clippy
 
       - name: Verify tag matches Cargo.toml version
+        # The tag name rides the step's ENV, never the script text
+        # (night-oQs-1): a `${{ }}` inside `run:` is expanded into
+        # the bash source before bash sees it, so a crafted tag name
+        # would run as code in the one job that holds the publish
+        # token — before the strict-semver line below ever judged it.
+        # release.yml carries the same law; this lane now matches it.
+        env:
+          REF: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          REF="${{ github.ref_name }}"
           if ! printf '%s' "${REF}" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$'; then
             echo "::error::tag ${REF} is not a strict v-prefixed semver"
             exit 1

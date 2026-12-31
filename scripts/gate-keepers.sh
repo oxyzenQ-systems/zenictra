@@ -569,6 +569,14 @@ if bash scripts/dev/test-version-to-sibling-scan.sh; then
 else
     section_fail 14 "the sibling-scan battery failed — run scripts/dev/test-version-to-sibling-scan.sh for the findings"
 fi
+# night-oQs-1: the CLA/DCO gate's own fixture matrix (the author's
+# sign-off, the third-party sign-off, the missing identity, the
+# exemptions) rode no lane before — the gate could regress unnoticed.
+if bash scripts/ci/cla-dco-gate.sh --self-test | tail -1 | grep -q ' 0 failed'; then
+    ok "[14] cla-dco gate battery: green"
+else
+    section_fail 14 "the CLA/DCO gate self-test failed — run scripts/ci/cla-dco-gate.sh --self-test for the findings"
+fi
 
 # ── [15/17] Rust source LOC cap + src root layout (night-cybercryo-3) ───────
 echo "==> [15/17] Rust source LOC cap + src root layout (check-loc.sh)"

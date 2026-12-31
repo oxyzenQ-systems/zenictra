@@ -86,19 +86,38 @@ gate_verdict() {
 		return 0
 	fi
 
-	# Acceptance option 1: the DCO sign-off on every commit.
+	# Acceptance option 1: the DCO sign-off on every commit. The
+	# certificate is the AUTHOR's (developercertificate.org, and what
+	# `git commit -s` writes): a Signed-off-by line counts only when it
+	# names the commit's own author — the same name and the same email
+	# the API reports for commit.author. A line signed by anyone else
+	# certifies nothing about the author (night-oQs-1: the gate used to
+	# accept any well-shaped line).
 	count="$(jq 'length' "${dir}/commits.json")"
 	unsigned=0
 	for ((i = 0; i < count; i++)); do
 		msg="$(jq -r ".[${i}].commit.message" "${dir}/commits.json")"
-		if ! grep -qE '^Signed-off-by: .+ <.+@.+>$' <<<"$msg"; then
-			sha="$(jq -r ".[${i}].sha" "${dir}/commits.json")"
-			echo "  missing Signed-off-by: commit ${sha:0:12}"
+		sha="$(jq -r ".[${i}].sha" "${dir}/commits.json")"
+		name="$(jq -r ".[${i}].commit.author.name // empty" "${dir}/commits.json")"
+		email="$(jq -r ".[${i}].commit.author.email // empty" "${dir}/commits.json")"
+		if [ -z "${name}" ] || [ -z "${email}" ]; then
+			echo "  no author identity on commit ${sha:0:12} — the API named neither name nor email"
+			unsigned=$((unsigned + 1))
+			continue
+		fi
+		want="Signed-off-by: ${name} <${email}>"
+		if ! grep -qxF -- "${want}" <<<"$msg"; then
+			if grep -qE '^Signed-off-by: .+ <.+@.+>$' <<<"$msg"; then
+				echo "  Signed-off-by by someone else on commit ${sha:0:12}: want '${want}', read:"
+				grep -E '^Signed-off-by: ' <<<"$msg" | sed 's/^/    /'
+			else
+				echo "  missing Signed-off-by: commit ${sha:0:12}"
+			fi
 			unsigned=$((unsigned + 1))
 		fi
 	done
 	if [ "$unsigned" -eq 0 ]; then
-		echo "[PASS] DCO sign-off: every commit carries a Signed-off-by line"
+		echo "[PASS] DCO sign-off: every commit carries its own author's Signed-off-by line"
 		return 0
 	fi
 
@@ -166,12 +185,15 @@ self_test() {
 		fi
 	}
 
-	local signed='[{"sha":"aaaa1111aaaa","commit":{"message":"fix: one\n\nSigned-off-by: Dev <dev@example.com>"}}]'
-	local unsigned='[{"sha":"bbbb2222bbbb","commit":{"message":"fix: no sign-off here"}}]'
-	local mixed='[{"sha":"cccc3333cccc","commit":{"message":"fix: signed\n\nSigned-off-by: Dev <dev@example.com>"}},{"sha":"dddd4444dddd","commit":{"message":"fix: unsigned"}}]'
+	local signed='[{"sha":"aaaa1111aaaa","commit":{"author":{"name":"Dev","email":"dev@example.com"},"message":"fix: one\n\nSigned-off-by: Dev <dev@example.com>"}}]'
+	local unsigned='[{"sha":"bbbb2222bbbb","commit":{"author":{"name":"Dev","email":"dev@example.com"},"message":"fix: no sign-off here"}}]'
+	local mixed='[{"sha":"cccc3333cccc","commit":{"author":{"name":"Dev","email":"dev@example.com"},"message":"fix: signed\n\nSigned-off-by: Dev <dev@example.com>"}},{"sha":"dddd4444dddd","commit":{"author":{"name":"Dev","email":"dev@example.com"},"message":"fix: unsigned"}}]'
 	local empty_comments='[]'
 	local accepted='[{"user":{"login":"dev"},"body":"I HAVE READ the CLA and I agree"}]'
 	local stranger='[{"user":{"login":"someone-else"},"body":"I have read the CLA and I agree"}]'
+	# night-oQs-1: the sign-off must be the AUTHOR's own.
+	local noauthor='[{"sha":"ffff6666ffff","commit":{"message":"fix: no author identity\n\nSigned-off-by: Dev <dev@example.com>"}}]'
+	local thirdparty='[{"sha":"eeee5555eeee","commit":{"author":{"name":"Dev","email":"dev@example.com"},"message":"fix: someone else signed\n\nSigned-off-by: Someone Else <other@example.com>"}}]'
 
 	fixture owner-pr rezky_nightky '[]' 'null' "$unsigned" "$empty_comments" pass
 	fixture owner-pr-2 oxyzenQ '[]' 'null' "$unsigned" "$empty_comments" pass
@@ -184,8 +206,11 @@ self_test() {
 	fixture body-pr dev '[]' '"please merge, I have read the CLA and I agree"' "$unsigned" "$empty_comments" pass
 	fixture stranger-fail dev '[]' 'null' "$unsigned" "$stranger" fail
 	fixture mixed-no-comment-fail dev '[]' 'null' "$mixed" "$empty_comments" fail
+	fixture thirdparty-signoff-fail dev '[]' 'null' "$thirdparty" "$empty_comments" fail
+	fixture no-author-identity-fail dev '[]' 'null' "$noauthor" "$empty_comments" fail
+	fixture thirdparty-with-comment dev '[]' 'null' "$thirdparty" "$accepted" pass
 
-	echo "self-test: ${pass_count} passed, ${fail_count} failed (11 cases)"
+	echo "self-test: ${pass_count} passed, ${fail_count} failed (14 cases)"
 	[ "$fail_count" -eq 0 ]
 }
 

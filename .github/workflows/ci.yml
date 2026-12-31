@@ -172,3 +172,28 @@ jobs:
             exit 1
           }
           echo "eBPF object structural validation: OK"
+
+      - name: The committed prebuilt object is what this tree builds
+        # (night-oQs-1) scripts/gates/check-prebuilt-parity.sh matches
+        # ebpf-prebuilt/zenictra-tap.o against the pins the SAME writer
+        # put in its manifest, and nothing rebuilt the object to compare
+        # the bytes: an object replaced together with its pins stayed
+        # green, although it is the kernel-side payload every registry
+        # install embeds. This step builds nothing new — the step above
+        # already built the tap from THIS tree — it only compares those
+        # bytes to the committed ones. A difference is a stale or a
+        # tampered lane, refused by name.
+        run: |
+          set -euo pipefail
+          BUILT="ebpf/target/bpfel-unknown-none/release/zenictra-tap"
+          COMMITTED="ebpf-prebuilt/zenictra-tap.o"
+          if cmp -s "$BUILT" "$COMMITTED"; then
+            echo "prebuilt parity: the committed object is byte-identical to the source build"
+            echo "  sha256 $(sha256sum "$COMMITTED" | cut -c1-16)"
+          else
+            echo "FAIL: $COMMITTED is NOT what this tree's ebpf/ builds"
+            echo "  built:     $(sha256sum "$BUILT" | cut -c1-64)"
+            echo "  committed: $(sha256sum "$COMMITTED" | cut -c1-64)"
+            echo "  regenerate the lane through its one writer: ./scripts/dev/regenerate-ebpf-prebuilt.sh"
+            exit 1
+          fi
