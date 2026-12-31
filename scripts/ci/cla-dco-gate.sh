@@ -193,7 +193,7 @@ self_test() {
 	local stranger='[{"user":{"login":"someone-else"},"body":"I have read the CLA and I agree"}]'
 	# night-oQs-1: the sign-off must be the AUTHOR's own.
 	local noauthor='[{"sha":"ffff6666ffff","commit":{"message":"fix: no author identity\n\nSigned-off-by: Dev <dev@example.com>"}}]'
-	local thirdparty='[{"sha":"eeee5555eeee","commit":{"author":{"name":"Dev","email":"dev@example.com"},"message":"fix: someone else signed\n\nSigned-off-by: Someone Else <other@example.com>"}}]'
+	local third_party='[{"sha":"eeee5555eeee","commit":{"author":{"name":"Dev","email":"dev@example.com"},"message":"fix: someone else signed\n\nSigned-off-by: Someone Else <other@example.com>"}}]'
 
 	fixture owner-pr rezky_nightky '[]' 'null' "$unsigned" "$empty_comments" pass
 	fixture owner-pr-2 oxyzenQ '[]' 'null' "$unsigned" "$empty_comments" pass
@@ -206,9 +206,9 @@ self_test() {
 	fixture body-pr dev '[]' '"please merge, I have read the CLA and I agree"' "$unsigned" "$empty_comments" pass
 	fixture stranger-fail dev '[]' 'null' "$unsigned" "$stranger" fail
 	fixture mixed-no-comment-fail dev '[]' 'null' "$mixed" "$empty_comments" fail
-	fixture thirdparty-signoff-fail dev '[]' 'null' "$thirdparty" "$empty_comments" fail
+	fixture third-party-signoff-fail dev '[]' 'null' "$third_party" "$empty_comments" fail
 	fixture no-author-identity-fail dev '[]' 'null' "$noauthor" "$empty_comments" fail
-	fixture thirdparty-with-comment dev '[]' 'null' "$thirdparty" "$accepted" pass
+	fixture third-party-with-comment dev '[]' 'null' "$third_party" "$accepted" pass
 
 	echo "self-test: ${pass_count} passed, ${fail_count} failed (14 cases)"
 	[ "$fail_count" -eq 0 ]
