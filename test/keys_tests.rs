@@ -56,7 +56,7 @@ fn the_arrows_are_first_class_keys() {
     // night-cybergym-3, the owner's law: the four arrows are their
     // own keys (103/105/106/108) — first-class members of the
     // 50-key domain, bindable like any letter (the default pad
-    // since night-cybermaster-7 spends a, b, c instead; an arrow
+    // since night-cybermaster-7 spends a, b, c, d instead; an arrow
     // bubble is one retarget away).
     let cases = [
         (103u32, Key::Arrow(Arrow::Up)),

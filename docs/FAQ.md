@@ -600,7 +600,7 @@ Since night-masterzen-1: yes — an ARROW bubble injects the real
 arrow key instead of a click. Set `inject = "up"` (or `"down"`,
 `"left"`, `"right"`) on a hold bubble, press-and-hold its key, and
 the character walks; two held arrows walk a diagonal. The fresh
-pad is the a/b/c pointer row (night-cybermaster-7) and owns no
+pad is the a/b/c/d pointer row (night-cybermaster-7) and owns no
 arrow: in the edit mode, press an arrow on the selected bubble and
 it becomes that arrow's button (key and inject both), or write the
 `inject` line by hand — then hold the bubble's key and the
@@ -616,7 +616,7 @@ lifted independently, no button, no axes).
 ### Does the first-run layout fit my screen?
 
 Yes, since night-cybermaster-5. A missing config plants the
-default pad (the a/b/c pointer row since night-cybermaster-7), and
+default pad (the a/b/c/d pointer row since night-cybermaster-7), and
 the moment the compositor names the output
 `on` spaces that pad for the output it named — proportionally,
 every bubble on screen whatever the panel — and writes the file

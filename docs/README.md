@@ -131,7 +131,7 @@ index is the map, the files are the territory.
     .gitignore, the labeled lanes in the reference's grammar, and
     four shapes the writer never spells refused
   - [audit-night-cybermaster-7.md](audit-night-cybermaster-7.md) (2026-12-31) — the
-    fresh-install pad is the a/b/c pointer row (the arrow square an
+    fresh-install pad is the a/b/c/d pointer row (the arrow square an
     install carries kept whole), the cargo aliases stamp their
     local-pro build label so -V names the tier (the parity gate
     holds the stamp, proven through the musl alias build), and the

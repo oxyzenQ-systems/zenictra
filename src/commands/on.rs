@@ -184,7 +184,7 @@ pub fn run(verbose: bool) -> i32 {
     }
 
     // 3. The config: the bubbles and their places. A missing file is
-    //    the first-run shape (the default a/b/c pad plants
+    //    the first-run shape (the default a/b/c/d pad plants
     //    itself); an unparsable file refuses with the line number.
     //    A missing file means the default layout plants itself; the
     //    pad it plants follows the LIVE output once the scene below

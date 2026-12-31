@@ -27,7 +27,7 @@ use super::*;
 /// the real arrow event (the owner's ask: "press the right arrow
 /// and the bubble becomes ->"). The letters never collide with the
 /// arrows: a retarget trades the letter FOR the arrow in place (the
-/// bubble keeps its slot), and the fresh pad owns only a, b, c
+/// bubble keeps its slot), and the fresh pad owns only a, b, c, d
 /// (night-cybermaster-7) — every arrow is free on a fresh install.
 pub(super) fn rebind_lane(
     session: &mut Session<'_>,

@@ -15,7 +15,7 @@ compositor just configured, repaints the scene on it, and writes the
 sealed file once. This battery reads all three halves back:
 
   Row A — the first run plants the pad on the LIVE output: the
-          sealed file read back, the three a/b/c bubbles
+          sealed file read back, the four a/b/c/d bubbles
           (night-cybermaster-7) at the places the product's own
           proportion law names for the canvas THE PLAYER ITSELF
           reported (never the battery's assumption).
@@ -67,7 +67,7 @@ from pr_window import (  # noqa: E402
 )
 
 # The default pad on the BASE canvas (src/config/mutate.rs
-# default_config, night-cybermaster-7): the a/b/c pointer row — a
+# default_config, night-cybermaster-7): the a/b/c/d pointer row — a
 # bubble's file word and its top-left corner. A pointer bubble
 # writes no `inject` line; the reader below keys on the three
 # lines every bubble carries.
@@ -75,6 +75,7 @@ BASE_PAD: dict[str, tuple[int, int]] = {
     "a": (120, 560),
     "b": (230, 560),
     "c": (340, 560),
+    "d": (450, 560),
 }
 BASE_CANVAS = (1920, 1200)
 BUBBLE_PX = 48  # the settings' default button size
@@ -110,7 +111,7 @@ def _box(pad: dict[str, tuple[int, int]]) -> tuple[int, int, int, int]:
 
 # The oQs-control window stands at the canvas's center, and on a small
 # seat its left edge reaches into the BASE-canvas place of the pad (the
-# a/b/c row's base place runs to x = 388; on the 1280x720 CI seat the
+# a/b/c/d row's base place runs to x = 498; on the 1280x720 CI seat the
 # window starts painting inside that — the arm64 and x86 proof runs of
 # 2026-12-31 read 1296 px there with the pad correctly spaced). The
 # stray metric therefore reads the base place OUTSIDE the central half

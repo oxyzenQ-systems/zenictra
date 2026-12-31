@@ -39,7 +39,7 @@
 //! readers, one seal.
 //!
 //! A missing file is a FIRST-RUN shape: the settings lane plants
-//! the ONE file whole — the default layout (the a/b/c pointer row)
+//! the ONE file whole — the default layout (the a/b/c/d pointer row)
 //! and the default settings under the one seal — and this lane
 //! reads the same defaults ungrown. An unparsable file is a hard refusal
 //! naming the line — a half-applied config would place bubbles the

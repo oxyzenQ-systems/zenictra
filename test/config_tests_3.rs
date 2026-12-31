@@ -100,7 +100,7 @@ fn a_pristine_layout_follows_another_canvas_and_never_the_owner_s() {
 
 #[test]
 fn the_retired_arrow_square_keeps_its_layout_and_is_no_longer_pristine() {
-    // night-cybermaster-7: the default pad became the a/b/c row.
+    // night-cybermaster-7: the default pad became the a/b/c/d row.
     // An install that still carries the arrow-keyed square the
     // earlier default planted (night-cybergym-3) is a valid layout
     // the owner may have been using for weeks: it loads whole, it
@@ -142,7 +142,7 @@ fn the_retired_arrow_square_keeps_its_layout_and_is_no_longer_pristine() {
         .expect("the retired square still validates");
     assert!(
         !retired.layout_is_pristine(),
-        "the new default is the a/b/c row"
+        "the new default is the a/b/c/d row"
     );
     assert!(
         retired.pristine_for((1280, 720)).is_none(),

@@ -1634,7 +1634,7 @@ full lane right after the storm), one player, one window:
 1. **A real held finger** — KEY_LEFT down with no release (the
    default layout of that night planted bubbles for the four
    arrows only; since night-cybermaster-7 the fresh pad is the
-   a/b/c pointer row, and the drill plants its own arrow layout): the touch lane
+   a/b/c/d pointer row, and the drill plants its own arrow layout): the touch lane
    presses the left bubble's finger (the virtual touchscreen's
    BTN_TOUCH answers 1 on its own wire, EVIOCGKEY on the node's
    fd) AND the bubble's injected arrow is down on the pointer's

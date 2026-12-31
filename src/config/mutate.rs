@@ -11,16 +11,16 @@
 use super::*;
 
 impl Config {
-    /// The default layout — the three-button row the first run
+    /// The default layout — the four-button row the first run
     /// plants (night-cybermaster-7, the owner's law: a fresh setup
-    /// uses the keys `a`, `b`, `c`, not the arrows). Each bubble is
+    /// uses the keys `a`, `b`, `c`, `d`, not the arrows). Each bubble is
     /// keyed by its own letter and is a POINTER bubble — the touch
     /// at its center, the default a character key carries
     /// ([`crate::config::default_inject_for`]) — so the fresh pad
-    /// reads as three letter buttons the owner drags, rebinds, or
+    /// reads as four letter buttons the owner drags, rebinds, or
     /// retargets into a real arrow button (the retarget lane below).
-    /// Three letters of the 50-key domain are spent on purpose; the
-    /// other 47 stay free for the owner's binds. A pointer bubble is
+    /// Four letters of the 50-key domain are spent on purpose; the
+    /// other 46 stay free for the owner's binds. A pointer bubble is
     /// one deleted `inject` line away. The owner drags the pad to
     /// its real home (and the drag-save writes the result back).
     ///
@@ -59,6 +59,12 @@ impl Config {
                 Bubble {
                     key: Key::Char('c'),
                     x: 340,
+                    y: 560,
+                    inject: BubbleInject::Pointer,
+                },
+                Bubble {
+                    key: Key::Char('d'),
+                    x: 450,
                     y: 560,
                     inject: BubbleInject::Pointer,
                 },
@@ -270,7 +276,7 @@ impl Config {
     /// the arrow's glyph, the function the real arrow event ("press
     /// the right arrow on the selected bubble and it is the
     /// right-arrow button now"). The default pad owns only the
-    /// letters a, b and c (night-cybermaster-7): every other key of
+    /// letters a, b, c and d (night-cybermaster-7): every other key of
     /// the 50-key domain answers nobody on a fresh install but the
     /// owner. A collision refuses honestly (another bubble already
     /// owns that arrow key). The caller saves.

@@ -35,12 +35,17 @@ fn the_default_layout_validates_and_round_trips() {
     let again = Config::parse(&text).expect("the written default parses");
     assert_eq!(config, again);
     // The default pad (night-cybermaster-7, the owner's law: a fresh
-    // setup uses the keys a, b, c, not the arrows): three LETTER
+    // setup uses the keys a, b, c, d, not the arrows): four LETTER
     // bubbles, each a pointer bubble — the touch at its center, the
     // default a character key carries — and no arrow on the pad.
     assert_eq!(
         config.bubbles.iter().map(|b| b.key).collect::<Vec<_>>(),
-        vec![Key::Char('a'), Key::Char('b'), Key::Char('c')]
+        vec![
+            Key::Char('a'),
+            Key::Char('b'),
+            Key::Char('c'),
+            Key::Char('d')
+        ]
     );
     assert!(
         config
@@ -50,8 +55,8 @@ fn the_default_layout_validates_and_round_trips() {
         "{:?}",
         config.bubbles
     );
-    // The file spells the three letters; no arrow word rides the pad.
-    for letter in ['a', 'b', 'c'] {
+    // The file spells the four letters; no arrow word rides the pad.
+    for letter in ['a', 'b', 'c', 'd'] {
         let line = format!("key = \"{letter}\"\n");
         assert!(text.contains(&line), "{text}");
         assert_eq!(
@@ -236,7 +241,7 @@ fn retarget_arrow_makes_the_bubble_the_arrows_own_button() {
 fn retarget_arrow_refuses_the_taken_arrow_and_the_same_target() {
     // A layout that already owns the up arrow: retargeting a letter
     // bubble onto that taken arrow refuses honestly, nothing moves.
-    // The fixture is explicit — the default pad owns a, b, c since
+    // The fixture is explicit — the default pad owns a, b, c, d since
     // night-cybermaster-7, so the taken-arrow law is pinned on a
     // layout that really holds the arrow, not assumed from the pad.
     let mut config = Config::parse(
@@ -267,9 +272,9 @@ fn retarget_arrow_refuses_the_taken_arrow_and_the_same_target() {
 
 #[test]
 fn a_fresh_default_bubble_retargets_onto_a_free_arrow() {
-    // night-cybermaster-7: the fresh pad is the a/b/c row and owns
+    // night-cybermaster-7: the fresh pad is the a/b/c/d row and owns
     // no arrow, so the owner's first retarget lands — the `a`
-    // bubble becomes the real up-arrow button in place, and b, c
+    // bubble becomes the real up-arrow button in place, and b, c, d
     // stay letter bubbles.
     let mut config = Config::default_config();
     config

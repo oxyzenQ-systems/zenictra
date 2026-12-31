@@ -17,8 +17,8 @@
 //! - the four arrows, `up` `down` `left` `right` — REAL arrow keys
 //!   (night-cybergym-3: an arrow bubble fires on the arrow key
 //!   itself and injects its real arrow event; the fresh pad owns
-//!   only a, b, c since night-cybermaster-7, so the arrows and the
-//!   other 23 letters stay free for the owner's binds).
+//!   only a, b, c, d since night-cybermaster-7, so the arrows and the
+//!   other 22 letters stay free for the owner's binds).
 //!
 //! # What the domain refuses (the owner's design contract)
 //!
@@ -41,7 +41,7 @@ use std::fmt;
 /// letter in disguise (night-cybergym-3: an older default faked the
 /// movement pad onto the WASD letters; the arrows are their own keys
 /// now, and the letters belong to the owner — the fresh pad spends
-/// a, b, c and leaves every arrow free).
+/// a, b, c, d and leaves every arrow free).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Arrow {
     Up,
