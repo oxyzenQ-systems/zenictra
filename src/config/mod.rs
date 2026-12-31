@@ -318,6 +318,9 @@ pub enum ConfigError {
     /// No home directory is knowable — the config path cannot be
     /// built.
     NoHome,
+    /// The XDG redirect itself was refused by the path law (relative,
+    /// or a danger lane) — the message names the law and the value.
+    Redirect(String),
 }
 
 impl fmt::Display for ConfigError {
@@ -336,6 +339,7 @@ impl fmt::Display for ConfigError {
                 "no home directory is knowable (HOME unset) — the config path cannot be \
                  built"
             ),
+            ConfigError::Redirect(detail) => write!(f, "{detail}"),
         }
     }
 }
@@ -357,7 +361,7 @@ pub(crate) use codec::{bubbles_body, ordinal};
 #[cfg_attr(not(test), allow(unused_imports))]
 pub use store::CONFIG_FILE_MAX_BYTES;
 #[allow(unused_imports)]
-pub(crate) use store::{atomic_write, config_root_for, path_for, stray_tomls_in};
+pub(crate) use store::{atomic_write, config_root_for, path_for, read_guarded, stray_tomls_in};
 
 impl std::error::Error for ConfigError {}
 

@@ -6,8 +6,8 @@
 use crate::config::{Config, atomic_write};
 use std::path::{Path, PathBuf};
 
-use super::codec::read_settings_file;
 use super::hash::{sha256, to_hex64};
+use super::store::read_settings_file;
 
 use super::*;
 

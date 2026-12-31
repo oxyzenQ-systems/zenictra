@@ -110,6 +110,26 @@ impl Config {
     pub fn path() -> Result<PathBuf, ConfigError> {
         let xdg = std::env::var("XDG_CONFIG_HOME").ok();
         let home = std::env::var("HOME").ok();
+        // night-cybermaster-6, the LTS close's second read: a refused
+        // XDG redirect names ITS OWN cause. The old lane folded the
+        // refusal into NoHome, and a user whose HOME was set read
+        // "HOME unset" for a redirect into /tmp.
+        if let Some(xdg) = xdg.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            if !Path::new(xdg).is_absolute() {
+                return Err(ConfigError::Redirect(format!(
+                    "XDG_CONFIG_HOME={xdg:?} is relative — the config root must be an \
+                     absolute path (a relative root would land every save wherever the \
+                     shell points)"
+                )));
+            }
+            if config_root_is_dangerous(xdg) {
+                return Err(ConfigError::Redirect(format!(
+                    "XDG_CONFIG_HOME={xdg:?} is a world-writable scratch lane or a pseudo \
+                     filesystem — the config root refuses it; point it at a directory you \
+                     own"
+                )));
+            }
+        }
         path_for(xdg.as_deref(), home.as_deref()).ok_or(ConfigError::NoHome)
     }
 
@@ -193,7 +213,7 @@ impl Config {
         self.validate()?;
         let parent = path.parent().filter(|p| !p.as_os_str().is_empty());
         if let Some(parent) = parent {
-            std::fs::create_dir_all(parent)
+            create_private_dir_all(parent)
                 .map_err(|e| ConfigError::Write(format!("{}: {e}", parent.display())))?;
         }
         let text = self.to_toml();
@@ -224,7 +244,7 @@ impl Config {
 pub(crate) fn atomic_write(path: &Path, text: &str, mode: u32) -> std::io::Result<()> {
     let parent = path.parent().filter(|p| !p.as_os_str().is_empty());
     if let Some(parent) = parent {
-        std::fs::create_dir_all(parent)?;
+        create_private_dir_all(parent)?;
     }
     let pid = std::process::id();
     let tmp_path = parent.unwrap_or_else(|| Path::new(".")).join(format!(
@@ -284,52 +304,81 @@ pub(crate) fn atomic_write(path: &Path, text: &str, mode: u32) -> std::io::Resul
 /// the parser's own ceiling is far lower.
 pub const CONFIG_FILE_MAX_BYTES: u64 = 1 << 20;
 
-/// Read the config file under the path-security law
-/// (night-masterzen-4): owned by the running user, writable by
-/// nobody else, and size-capped through `Read::take` (bounded
-/// syscalls — no stat-then-read TOCTOU; a file growing past the
-/// cap mid-read is still bounded, and MAX+1 is read so "at the
-/// cap" and "past the cap" are distinguishable without a second
-/// stat). `NotFound` passes through untouched (the first-run
-/// shape's own lane).
-pub(crate) fn read_config_file(path: &Path) -> std::io::Result<String> {
-    // Ownership and mode, BEFORE the bytes: the config belongs to
-    // the user alone. A foreign owner (root, another user, a
-    // planted file) or a group/world-writable mode is a planted
-    // config — refused by name. A missing file falls through to
-    // the open (NotFound below), which the first-run lane owns.
-    if let Ok(md) = std::fs::metadata(path) {
-        use std::os::unix::fs::MetadataExt;
-        let euid = nix::unistd::geteuid().as_raw();
-        if md.uid() != euid {
-            return Err(std::io::Error::other(format!(
-                "owned by uid {} — this process runs as {euid}; a config someone \
-                 else owns is a planted config",
-                md.uid()
-            )));
-        }
-        if md.mode() & 0o022 != 0 {
-            return Err(std::io::Error::other(
-                "group- or world-writable — the config directory is not a shared \
-                 notepad; chmod the file down (go-w)",
-            ));
-        }
+/// The ONE read fence both halves of the file ride (night-cybermaster-6,
+/// the LTS close's second read): open ONCE, judge the inode the open
+/// returned, read from that same handle. The old lane stated the path
+/// first and opened it afterwards — a window between the two — and
+/// its `open` parked forever on a FIFO planted at the path, with no
+/// refusal and no word. Now the open carries O_NONBLOCK (a FIFO or a
+/// socket returns at once; a regular file ignores the flag), the
+/// verdict reads the OPEN handle's own metadata (the inode judged is
+/// the inode read — no second look at the path), a non-regular file
+/// refuses by name, ownership and mode follow, and the byte cap rides
+/// `Read::take` (bounded syscalls: MAX+1 is read so "at the cap" and
+/// "past the cap" stay distinguishable without a stat). `NotFound`
+/// passes through untouched (the first-run shape's own lane).
+pub(crate) fn read_guarded(path: &Path, cap: u64, cap_words: &str) -> std::io::Result<String> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_CLOEXEC | libc::O_NONBLOCK)
+        .open(path)?;
+    let md = file.metadata()?;
+    if !md.is_file() {
+        return Err(std::io::Error::other(
+            "not a regular file — the config is a file; remove the entry and run \
+             `zenictra config-setup-new` to plant a fresh one",
+        ));
     }
-    let file = std::fs::File::open(path)?;
+    use std::os::unix::fs::MetadataExt;
+    let euid = nix::unistd::geteuid().as_raw();
+    if md.uid() != euid {
+        return Err(std::io::Error::other(format!(
+            "owned by uid {} — this process runs as {euid}; a file someone else \
+             owns is a planted file",
+            md.uid()
+        )));
+    }
+    if md.mode() & 0o022 != 0 {
+        return Err(std::io::Error::other(
+            "group- or world-writable — the config is not a shared notepad; chmod \
+             the file down (go-w)",
+        ));
+    }
     let mut buf = String::new();
     {
         use std::io::Read;
-        file.take(CONFIG_FILE_MAX_BYTES + 1)
-            .read_to_string(&mut buf)?;
+        file.take(cap + 1).read_to_string(&mut buf)?;
     }
-    if buf.len() as u64 > CONFIG_FILE_MAX_BYTES {
+    if buf.len() as u64 > cap {
         return Err(std::io::Error::other(format!(
-            "the config exceeds the {} byte cap — treating as unreadable (defaults \
-             or a hand fix apply)",
-            CONFIG_FILE_MAX_BYTES
+            "the file exceeds the {cap_words} cap — treating as unreadable (defaults \
+             or a hand fix apply)"
         )));
     }
     Ok(buf)
+}
+
+/// The bubble lane's read: the fence at the config plane's own cap.
+pub(crate) fn read_config_file(path: &Path) -> std::io::Result<String> {
+    read_guarded(
+        path,
+        CONFIG_FILE_MAX_BYTES,
+        &format!("{CONFIG_FILE_MAX_BYTES} byte"),
+    )
+}
+
+/// Create the config directory chain PRIVATE: every level this call
+/// creates lands 0700 (a level that already exists keeps its mode).
+/// `create_dir_all` inherited the process umask — under a umask of
+/// 002 the planted directory was group-writable, a door the file
+/// fence (which judges the file alone) never saw.
+pub(crate) fn create_private_dir_all(path: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::DirBuilderExt;
+    std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(path)
 }
 
 /// The stray-toml scan (night-cybergym-3, the owner's collision

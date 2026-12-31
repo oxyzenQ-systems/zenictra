@@ -9,9 +9,23 @@ use crate::config::atomic_write;
 use std::path::Path;
 
 use super::codec::fmt_opacity;
-use super::codec::read_settings_file;
 use super::hash::to_hex64;
 use super::*;
+
+/// The settings half's read cap: 128 KiB covers the FULL legal
+/// estate — fifty sessions of fifty bubbles with every look lane
+/// ridden along — with headroom. The 64 KiB era died with the
+/// 50-slot law (night-cybercryo-3): a full 50x50 estate serializes
+/// to ~68 KiB, so the old cap would refuse the very file the law
+/// allows the owner to save.
+pub(crate) const SETTINGS_FILE_MAX_BYTES: u64 = 128 << 10;
+
+/// The settings half's read: the ONE fence (crate::config::read_guarded
+/// — opened once, judged on the open handle, regular files alone) at
+/// this half's own cap.
+pub(crate) fn read_settings_file(path: &Path) -> std::io::Result<String> {
+    crate::config::read_guarded(path, SETTINGS_FILE_MAX_BYTES, "128 KiB")
+}
 
 impl Settings {
     pub fn load(config: &Config) -> Result<Self, SettingsError> {

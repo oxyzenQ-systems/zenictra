@@ -167,3 +167,139 @@ fn the_retired_table_refuses_in_the_bubble_codec_and_the_table_lists_are_live() 
         "`[foo]` — the only tables this file names are [global] and [zxq]",
     );
 }
+
+/// Run one helper test of this binary in a child process under the
+/// given environment; `false` when it had to be killed (a hang).
+fn in_child(test: &str, env: &[(&str, &str)]) -> (bool, String) {
+    let mut cmd = std::process::Command::new(std::env::current_exe().unwrap());
+    cmd.args([test, "--exact", "--nocapture", "--test-threads=1"])
+        .env("ZENICTRA_PROBE_CHILD", "1");
+    for (k, v) in env {
+        cmd.env(k, v);
+    }
+    cmd.stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    let mut child = cmd.spawn().unwrap();
+    let start = std::time::Instant::now();
+    loop {
+        if child.try_wait().unwrap().is_some() {
+            let out = child.wait_with_output().unwrap();
+            return (
+                true,
+                format!(
+                    "{}{}",
+                    String::from_utf8_lossy(&out.stdout),
+                    String::from_utf8_lossy(&out.stderr)
+                ),
+            );
+        }
+        if start.elapsed() > std::time::Duration::from_secs(5) {
+            let _ = child.kill();
+            let _ = child.wait();
+            return (false, String::new());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+}
+
+/// The child lanes: one read of a planted path, one path verdict.
+#[test]
+fn fence_child_read() {
+    if std::env::var("ZENICTRA_PROBE_CHILD").is_err() {
+        return;
+    }
+    let path = std::path::PathBuf::from(std::env::var("ZENICTRA_PROBE_PATH").unwrap());
+    match super::store::read_config_file(&path) {
+        Ok(_) => println!("READ: accepted"),
+        Err(e) => println!("READ: {e}"),
+    }
+}
+
+#[test]
+fn fence_child_path() {
+    if std::env::var("ZENICTRA_PROBE_CHILD").is_err() {
+        return;
+    }
+    match Config::path() {
+        Ok(p) => println!("PATH: accepted {}", p.display()),
+        Err(e) => println!("PATH: {e}"),
+    }
+}
+
+/// night-cybermaster-6, the LTS close's second read: the ONE read
+/// fence. A FIFO at the config path parked the old `open` forever
+/// (the child is killed at five seconds — the pin reads a refusal
+/// instead), a directory refused as a read error instead of by name,
+/// the planted directory inherited the umask (group-writable under
+/// 002), and a refused XDG redirect read "HOME unset" while HOME
+/// stood set. Every lane runs in a child: a hang must fail, never
+/// park the suite.
+#[test]
+fn the_read_fence_opens_once_judges_the_inode_and_names_the_redirect() {
+    use std::os::unix::fs::PermissionsExt;
+    let fifo = std::env::temp_dir().join(format!("zenictra-fifo-{}", std::process::id()));
+    let _ = std::fs::remove_file(&fifo);
+    use std::os::unix::ffi::OsStrExt;
+    let c = std::ffi::CString::new(fifo.as_os_str().as_bytes()).unwrap();
+    assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
+    let (finished, text) = in_child(
+        "config::tests_3::fence_child_read",
+        &[("ZENICTRA_PROBE_PATH", fifo.to_str().unwrap())],
+    );
+    let _ = std::fs::remove_file(&fifo);
+    assert!(
+        finished,
+        "the read of a FIFO parked: the fence must refuse it"
+    );
+    assert!(text.contains("not a regular file"), "{text}");
+
+    let dir = std::env::temp_dir().join(format!("zenictra-dir-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("zenictra.toml")).unwrap();
+    let (finished, text) = in_child(
+        "config::tests_3::fence_child_read",
+        &[(
+            "ZENICTRA_PROBE_PATH",
+            dir.join("zenictra.toml").to_str().unwrap(),
+        )],
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(finished && text.contains("not a regular file"), "{text}");
+
+    let root = std::env::temp_dir().join(format!("zenictra-plant-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    crate::settings::Settings::load_unified(
+        &root.join("zenictra").join("zenictra.toml"),
+        &Config::default_config(),
+    )
+    .expect("the first-run plant");
+    let mode = std::fs::metadata(root.join("zenictra"))
+        .unwrap()
+        .permissions()
+        .mode()
+        & 0o777;
+    let file_mode = std::fs::metadata(root.join("zenictra").join("zenictra.toml"))
+        .unwrap()
+        .permissions()
+        .mode()
+        & 0o777;
+    let _ = std::fs::remove_dir_all(&root);
+    assert_eq!(mode, 0o700, "a planted directory is private");
+    assert_eq!(file_mode, 0o600, "a planted file is private");
+
+    for (value, cause) in [
+        ("/tmp", "is a world-writable scratch lane"),
+        ("/var/tmp/cfg", "is a world-writable scratch lane"),
+        ("relative/dir", "is relative"),
+    ] {
+        let (finished, text) = in_child(
+            "config::tests_3::fence_child_path",
+            &[("XDG_CONFIG_HOME", value)],
+        );
+        assert!(finished, "the path verdict parked");
+        assert!(
+            text.contains(cause) && text.contains("XDG_CONFIG_HOME"),
+            "{value}: {text}"
+        );
+    }
+}
