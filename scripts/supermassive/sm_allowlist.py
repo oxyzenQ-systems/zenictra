@@ -277,7 +277,26 @@ _CORE: dict[str, tuple[str, ...]] = {
 # window — a verb that exits before doing the load lane's whole
 # job); the tracer's overhead rides inside the reading, an upper
 # bound on the untraced root window, named in the row.
-_LIFETIME_TABLE: dict[str, int] = {}
+_LIFETIME_TABLE: dict[str, int] = {
+    # The line's first live readings (2027-01-01, the calibration
+    # harvest): the chaos runner (7.0.0-1020-azure) read 110 ms,
+    # the archive head guest (7.0.0-56-generic) read 130 — the
+    # pair's higher reading baked so both seats hold the band with
+    # their own margin, both readings named here.
+    "7.0": 130,
+    # The floor's own seat (the 6.6.162 mainline guest): 327 ms,
+    # its own first live reading (2027-01-01).
+    "6.6": 327,
+    # The noble LTS span guest (6.8.0-155): 257 ms (2027-01-01).
+    "6.8": 257,
+    # The mainline witness guest (7.4.0-070400): 172 ms
+    # (2027-01-01).
+    "7.4": 172,
+    # The PREEMPT_RT witness guest (6.12.117+deb13-rt): 511 ms
+    # (2027-01-01) — the RT seat's own physics, keyed as its own
+    # line the way every uname-keyed table rides.
+    "6.12-rt": 511,
+}
 
 
 def _judge_lifetime(reading_ms: float, pin: int | None,
