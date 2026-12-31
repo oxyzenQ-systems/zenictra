@@ -67,7 +67,14 @@ shipped functions live inside their brackets by IEEE's own
 tolerance and by the exponential's own sign — on all four
 field-calling laws, replacing verifier model machinery the
 rounds measured past every cap, on the pinned verifier's
-experimental `-Z stubbing` lane. What stays symbolic is what the
+experimental `-Z stubbing` lane. The root's bracket completed
+the design the wide leg starved for: its square is itself a
+multiplier miter over the symbolic candidate, the legs' own
+times scaling with the argument's width — so the void corners'
+literal arguments ride named constant root ranges (the
+correctly rounded root of each corner's exact squared radius,
+padded eight ulps, both ends constants), the miter deleted at
+its widest. What stays symbolic is what the
 laws actually claim: the WHOLE attitude square (the bounds law
 partitioning it honestly — the finite box symbolic, the NaN and
 infinite corners literal), and the mirror, which never enters
@@ -96,7 +103,11 @@ boundary pixel and the whole-grid sweep stay with the pins):
    and v two-term combinations of the symbolic attitude and so
    the field's deepest miter — at every attitude, one corner per
    leg under the carve-out, the pair in one instance having
-   outmeasured the wall and the carve-out both.
+   outmeasured the wall and the carve-out both. The split fed
+   the shipped corner inside nineteen minutes; the wide twin
+   alone still starved, and the root's bracket completed the
+   design for it — the corners' literal arguments ride named
+   constant root ranges, the product miter deleted.
 3. **The arms are exactly nothing past their fifth fold** — ON
    the axis, inside the halo band, past the eased cut's fifth
    e-fold, with the ring and the glow half a pixel dead beyond

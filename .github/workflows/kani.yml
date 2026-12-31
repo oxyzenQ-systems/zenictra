@@ -252,7 +252,10 @@ jobs:
           # off-axis points in the set, the deepest miter, the
           # pair in one instance outmeasuring the wall and then
           # the carve-out - while every other leg keeps the
-          # twelve-minute wall. The harnesses ride the field's
+          # twelve-minute wall; the root's bracket carries the
+          # corners' literal arguments as named constant ranges,
+          # the product miter the legs' own times scaled with,
+          # deleted at its widest. The harnesses ride the field's
           # own shared arithmetic (seesaw_args), never a
           # re-derivation; the byte-equal layer through cos and
           # exp stays with the whole-grid pins - the solver's
@@ -264,16 +267,18 @@ jobs:
               --no-overflow-checks
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_hole_is_black_at_every_attitude
           - name: scene-void-law (the void is exactly black beyond every field, Z20)
-            # The void's corners are the only off-axis points in the
-            # set - their u and v two-term combinations of the
-            # symbolic attitude, twice the bit-blasted multiplies of
-            # the on-axis points the other field legs ride - and the
-            # pair in one SAT instance outmeasured the twelve-minute
-            # wall and then this carve-out's own twenty-five, the
-            # solver alive at both cuts. The corner is the honest
-            # name for the law, so the law keeps both points and
-            # each rides its own leg - the floor corpus's own
-            # family-split idiom - the whole carve-out for one walk.
+            # The void's corners are the only off-axis points in
+            # the set - their u and v two-term combinations of
+            # the symbolic attitude, twice the bit-blasted
+            # multiplies of the on-axis points the other field
+            # legs ride. The pair in one SAT instance
+            # outmeasured the wall and then this carve-out's own
+            # twenty-five, the solver alive at both cuts; split
+            # one corner per leg, this one proved inside
+            # nineteen minutes. The root's bracket now carries
+            # the corner's literal argument as a named constant
+            # range - the product miter the legs' own times
+            # scaled with, deleted.
             timeout: 25
             args: >-
               -Z stubbing
@@ -281,8 +286,12 @@ jobs:
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_void_is_black_beyond_every_field
           - name: scene-void-wide-law (the wide cell's void, Z20)
             # The same law's second corner, on its own leg: one
-            # corner walk per SAT instance, the heaviest walk the
-            # rounds measured split into.
+            # corner walk per SAT instance, the family split the
+            # heaviest walk measured into. Alone it still
+            # outmeasured the carve-out - the widest squared
+            # radius in the set - so the root's bracket carries
+            # this corner's literal argument as a named constant
+            # range too, the miter gone from the widest walk.
             timeout: 25
             args: >-
               -Z stubbing

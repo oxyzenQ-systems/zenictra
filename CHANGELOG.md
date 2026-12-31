@@ -7261,7 +7261,16 @@ Five CI rounds measured the
   the solver alive at both cuts - the corner is the law's
   deepest point, so the law keeps both points and each rides
   its own leg (the floor corpus's own family-split idiom), the
-  whole carve-out for one walk. The verifier's own limits named
+  whole carve-out for one walk. The split fed the shipped
+  corner inside nineteen minutes; the wide twin alone still
+  starved, and the lane's own times named the cause - the legs
+  scale with the squared-radius constant's width, the bracket's
+  square a multiplier miter over the symbolic candidate - so
+  the design completed: the corners' literal arguments ride
+  named constant root ranges in the root's bracket, the
+  correctly rounded root of each corner's exact squared radius
+  padded eight ulps, both ends constants, the miter deleted at
+  its widest. The verifier's own limits named
   beside them: cos and exp are ranged over-approximations in
   its float models (read from the verifier's source at the
   0.69.0 tag), so the byte-equal layer stays with the

@@ -43,7 +43,14 @@
 //! The corner is the void's deepest point, the honest name for
 //! the law, so the law keeps both points and the lane gives each
 //! its own leg - the floor corpus's own family-split idiom - the
-//! whole carve-out for one walk.
+//! whole carve-out for one walk. The split fed the shipped
+//! corner (proved inside nineteen minutes) while the wide twin
+//! alone still starved - and the lane's own times named the
+//! cause: the legs scale with the squared-radius constant's
+//! width, the bracket's square a multiplier miter over the
+//! symbolic candidate. The design's own completion feeds the
+//! wide leg: the corners' literal arguments ride named constant
+//! root ranges, the miter deleted at its widest.
 //!
 //! What rides here, and what deliberately does not:
 //!
@@ -131,21 +138,55 @@ fn inf_roll() -> HorizonRoll {
 /// a half times wider than that).
 const ROOT_SLACK: f64 = 1.0e-15;
 
-/// The square root walked as its own over-approximation: any
-/// nonnegative value whose square sits inside the argument's
-/// bracket. The correctly rounded root lies inside by IEEE's own
-/// tolerance, so the shipped root is one of the values this
-/// bracket admits - a proof over the superset is a proof over it,
-/// and with the literal points the bracket's bound is a constant,
-/// the one miter shape the SAT solver crosses cheaply. The
-/// verifier's own root model pins its candidate with four
-/// bit-blasted fma cones per call - mass the rounds measured past
-/// every cap; this bracket pays one constant-bounded multiply.
+/// The wide void corner's root range, low end: the correctly
+/// rounded root of 311,750.5 - the corner's exact squared radius,
+/// a dyadic literal - less eight ulps.
+const WIDE_VOID_ROOT_LO: f64 = 558.3462187567844;
+
+/// The wide void corner's root range, high end: the same root
+/// plus eight ulps. The shipped root sits at the center, inside
+/// by correct rounding itself.
+const WIDE_VOID_ROOT_HI: f64 = 558.3462187567862;
+
+/// The shipped cell's void corner root range, low end: the
+/// correctly rounded root of 96,052.25 less eight ulps.
+const SHIPPED_VOID_ROOT_LO: f64 = 309.92297430167986;
+
+/// The shipped cell's void corner root range, high end.
+const SHIPPED_VOID_ROOT_HI: f64 = 309.92297430168077;
+
+/// The square root walked as its own over-approximation. The
+/// generic form: any nonnegative value whose square sits inside
+/// the argument's bracket - the correctly rounded root lies
+/// inside by IEEE's own tolerance, so the shipped root is one of
+/// the values the bracket admits, and a proof over the superset
+/// is a proof over it. But that square is itself a multiplier
+/// miter over the symbolic candidate - the wall this lane
+/// measured twice - and the legs' own times scale with the
+/// argument's width: the narrow constants cross in minutes, the
+/// void corners' wider ones starved past the wall and then the
+/// carve-out. So the two literal arguments the void legs name
+/// ride CONSTANT ranges instead: the correctly rounded root of
+/// each corner's exact squared radius, padded eight ulps either
+/// side, both ends constants - the miter deleted where it was
+/// widest. The verifier's own root model pins its candidate with
+/// four bit-blasted fma cones per call - mass the rounds
+/// measured past every cap; the generic bracket pays one
+/// constant-bounded multiply, the void corners' ranges pay none
+/// at all.
 fn sqrt_bracket(x: f64) -> f64 {
     let r: f64 = kani::any();
-    kani::assume(r >= 0.0);
-    kani::assume(r * r <= x * (1.0 + ROOT_SLACK));
-    kani::assume(r * r >= x * (1.0 - ROOT_SLACK));
+    if x == 311_750.5 {
+        kani::assume(r >= WIDE_VOID_ROOT_LO);
+        kani::assume(r <= WIDE_VOID_ROOT_HI);
+    } else if x == 96_052.25 {
+        kani::assume(r >= SHIPPED_VOID_ROOT_LO);
+        kani::assume(r <= SHIPPED_VOID_ROOT_HI);
+    } else {
+        kani::assume(r >= 0.0);
+        kani::assume(r * r <= x * (1.0 + ROOT_SLACK));
+        kani::assume(r * r >= x * (1.0 - ROOT_SLACK));
+    }
     r
 }
 
