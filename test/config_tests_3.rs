@@ -97,3 +97,42 @@ fn a_pristine_layout_follows_another_canvas_and_never_the_owner_s() {
         "the owner's arrangement never re-scales"
     );
 }
+
+/// night-cybermaster-6, the LTS close's second read: the one-spelling
+/// law. The writer spells each key a single time; the old lane let a
+/// repeated line win silently as "the last one".
+#[test]
+fn a_repeated_key_refuses_in_bubbles_and_global() {
+    let dup = |text: &str, detail: &str| match Config::parse(text) {
+        Err(ConfigError::Parse {
+            line,
+            detail: found,
+        }) => {
+            assert_eq!(found, detail);
+            assert!(line > 0, "the refusal names its line");
+        }
+        other => panic!("{detail}: expected a parse refusal, got {other:?}"),
+    };
+    dup(
+        "[[bubbles]]\nkey = \"a\"\nx = 1\nx = 2\ny = 1\n",
+        "duplicate `x` — a [[bubbles]] entry names it once; delete the extra line",
+    );
+    dup(
+        "[[bubbles]]\nkey = \"up\"\nx = 1\ny = 1\ninject = \"up\"\ninject = \"down\"\n",
+        "duplicate `inject` — a [[bubbles]] entry names it once; delete the extra line",
+    );
+    dup(
+        "[global]\nconsole_x = 1\nconsole_x = 2\nconsole_y = 2\n",
+        "duplicate `console_x` — [global] parks it once; delete the extra line",
+    );
+    dup(
+        "[global]\nconsole_x = 1\nconsole_y = 2\n[global]\n",
+        "a second [global] table — the file names it once; delete the repeated header",
+    );
+    // The legal shapes still load.
+    Config::parse("[[bubbles]]\nkey = \"a\"\nx = 1\ny = 1\n").expect("one spelling each loads");
+    Config::parse(
+        "[global]\nconsole_x = 1\nconsole_y = 2\n[[bubbles]]\nkey = \"a\"\nx = 1\ny = 1\n",
+    )
+    .expect("a parked pair loads");
+}

@@ -533,29 +533,38 @@ fn only_the_seals_exact_key_is_skipped_and_a_leftover_hash_line_refuses() {
     };
     // (the shared rehash helper stops its cover at any line SPELLED
     // with a hash head — the very lane this pin retires — so the
-    // seal is computed here over every byte above the exact key)
-    let with = |extra: &str| {
-        let whole = format!("{}{extra}", body());
+    // seal is computed here over every byte above the exact key; the
+    // lines ride INSIDE the file's own [zxq] table, which opens once)
+    let seal = |whole: String| {
         let digest = super::hash::to_hex64(&super::hash::sha256(whole.as_bytes()));
         format!("{whole}hash-sha256 = \"{digest}\"\n")
     };
-    match Settings::parse(&with("[zxq]\nhashtable = 1\n"), Path::new("/tmp/zen.toml")) {
+    let in_zxq =
+        |line: &str| seal(body().replacen("size_px = 48", &format!("size_px = 48\n{line}"), 1));
+    match Settings::parse(&in_zxq("hashtable = 1"), Path::new("/tmp/zen.toml")) {
         Err(SettingsError::Parse { line, detail }) => {
             assert_eq!(detail, "unknown key `hashtable` in [zxq]");
             assert!(line > 0);
         }
         other => panic!("a key spelled with a hash head must refuse: {other:?}"),
     }
-    for leftover in ["hash = \"abcd\"\n", "[zxq]\nhash = \"abcd\"\n"] {
-        match Settings::parse(&with(leftover), Path::new("/tmp/zen.toml")) {
+    for (text, spot) in [
+        (in_zxq("hash = \"abcd\""), "inside [zxq]"),
+        (
+            seal(format!("{}hash = \"abcd\"\n", body())),
+            "the last line",
+        ),
+    ] {
+        match Settings::parse(&text, Path::new("/tmp/zen.toml")) {
             Err(SettingsError::Parse { line, detail }) => {
                 assert_eq!(
                     detail,
-                    "a bare `hash` line is the retired SHA-512 seal — delete the line; the seal is the one `hash-sha256` line at the bottom of the file (run `zenictra config-setup-new` to plant a fresh sealed file)"
+                    "a bare `hash` line is the retired SHA-512 seal — delete the line; the seal is the one `hash-sha256` line at the bottom of the file (run `zenictra config-setup-new` to plant a fresh sealed file)",
+                    "{spot}"
                 );
-                assert!(line > 0);
+                assert!(line > 0, "{spot}");
             }
-            other => panic!("a leftover bare hash line must refuse: {other:?}"),
+            other => panic!("a leftover bare hash line must refuse ({spot}): {other:?}"),
         }
     }
 }

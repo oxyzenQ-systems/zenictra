@@ -115,6 +115,13 @@ impl Settings {
         let mut canvas: Option<(u32, u32)> = None;
         let mut section = Section::None;
         let mut pending = PendingSession::default();
+        // The one-spelling law (night-cybermaster-6, the LTS close's
+        // second read): [zxq] opens once, a [[colors]] slot names its
+        // hex once, and a [[sessions]] block names each of its keys
+        // once — the writer spells each a single time, and the old
+        // lane let a repeated line win silently as "the last one".
+        let mut zxq_seen = false;
+        let mut hex_seen = false;
 
         for (index, raw) in text.lines().enumerate() {
             let line_no = index + 1;
@@ -144,6 +151,7 @@ impl Settings {
                     .strip_suffix("]]")
                     .ok_or_else(|| err(line_no, "an unterminated table header (missing ]])"))?;
                 close_pending_session(&mut pending, &mut sessions, line_no)?;
+                hex_seen = false;
                 section = match name.trim() {
                     "colors" => Section::Color,
                     "sessions" => Section::Session,
@@ -178,7 +186,17 @@ impl Settings {
             if let Some(name) = line.strip_prefix('[').and_then(|r| r.strip_suffix(']')) {
                 close_pending_session(&mut pending, &mut sessions, line_no)?;
                 section = match name.trim() {
-                    "zxq" => Section::Adc,
+                    "zxq" => {
+                        if zxq_seen {
+                            return Err(err(
+                                line_no,
+                                "a second [zxq] table — the file names it once; delete the \
+                                 repeated header",
+                            ));
+                        }
+                        zxq_seen = true;
+                        Section::Adc
+                    }
                     // The bubble lane's table (night-cybergym-3, the
                     // unified file): skipped whole.
                     "global" => Section::Foreign,
@@ -218,18 +236,21 @@ impl Settings {
                 }
                 Section::Adc => match key.as_str() {
                     "style" => {
+                        once(&mut style, "style", "[zxq]", line_no)?;
                         style = Some(
                             AdcStyle::parse(&quoted(bare, line_no)?)
                                 .map_err(|e| err(line_no, &e))?,
                         )
                     }
                     "size_px" => {
+                        once(&mut size_px, "size_px", "[zxq]", line_no)?;
                         size_px = Some(
                             bare.parse()
                                 .map_err(|_| err(line_no, "size_px is a whole number"))?,
                         )
                     }
                     "opacity" => {
+                        once(&mut opacity, "opacity", "[zxq]", line_no)?;
                         let v: f64 = bare
                             .parse()
                             .map_err(|_| err(line_no, "opacity is a number 0.3..=1.0"))?;
@@ -246,36 +267,42 @@ impl Settings {
                         opacity = Some(if v < OPACITY_FLOOR { OPACITY_FLOOR } else { v });
                     }
                     "engine" => {
+                        once(&mut engine, "engine", "[zxq]", line_no)?;
                         engine = Some(
                             AdcEngine::parse(&quoted(bare, line_no)?)
                                 .map_err(|e| err(line_no, &e))?,
                         )
                     }
                     "opening" => {
+                        once(&mut opening, "opening", "[zxq]", line_no)?;
                         opening = Some(
                             AdcOpening::parse(&quoted(bare, line_no)?)
                                 .map_err(|e| err(line_no, &e))?,
                         )
                     }
                     "motion" => {
+                        once(&mut motion, "motion", "[zxq]", line_no)?;
                         motion = Some(
                             AdcMotion::parse(&quoted(bare, line_no)?)
                                 .map_err(|e| err(line_no, &e))?,
                         )
                     }
                     "theme" => {
+                        once(&mut theme, "theme", "[zxq]", line_no)?;
                         theme = Some(
                             AdcTheme::parse(&quoted(bare, line_no)?)
                                 .map_err(|e| err(line_no, &e))?,
                         )
                     }
                     "color" => {
+                        once(&mut color, "color", "[zxq]", line_no)?;
                         color = Some(
                             Rgb::parse(&quoted(bare, line_no)?)
                                 .map_err(|e| err(line_no, &format!("color {e}")))?,
                         )
                     }
                     "canvas" => {
+                        once(&mut canvas, "canvas", "[zxq]", line_no)?;
                         canvas = Some(
                             parse_canvas(&quoted(bare, line_no)?).map_err(|e| err(line_no, &e))?,
                         )
@@ -288,6 +315,14 @@ impl Settings {
                     if key != "hex" {
                         return Err(err(line_no, &format!("unknown key `{key}` in [[colors]]")));
                     }
+                    if hex_seen {
+                        return Err(err(
+                            line_no,
+                            "duplicate `hex` — a [[colors]] slot names it once; delete the extra \
+                             line",
+                        ));
+                    }
+                    hex_seen = true;
                     colors.push(
                         Rgb::parse(&quoted(bare, line_no)?)
                             .map_err(|e| err(line_no, &format!("color {e}")))?,
@@ -295,10 +330,16 @@ impl Settings {
                 }
                 Section::Session => match key.as_str() {
                     "name" => {
-                        close_pending_session(&mut pending, &mut sessions, line_no)?;
+                        once(&mut pending.name, "name", "a [[sessions]] block", line_no)?;
                         pending.name = Some(quoted(bare, line_no)?);
                     }
                     "layout" => {
+                        once(
+                            &mut pending.layout,
+                            "layout",
+                            "a [[sessions]] block",
+                            line_no,
+                        )?;
                         pending.layout = Some(
                             Session::parse_layout(&quoted(bare, line_no)?)
                                 .map_err(|e| err(line_no, &e))?,
@@ -310,30 +351,50 @@ impl Settings {
                     // them (the lean shape the writer itself spells)
                     // simply keeps its Nones.
                     "theme" => {
+                        once(&mut pending.theme, "theme", "a [[sessions]] block", line_no)?;
                         pending.theme = Some(
                             AdcTheme::parse(&quoted(bare, line_no)?)
                                 .map_err(|e| err(line_no, &e))?,
                         );
                     }
                     "style" => {
+                        once(&mut pending.style, "style", "a [[sessions]] block", line_no)?;
                         pending.style = Some(
                             AdcStyle::parse(&quoted(bare, line_no)?)
                                 .map_err(|e| err(line_no, &e))?,
                         );
                     }
                     "engine" => {
+                        once(
+                            &mut pending.engine,
+                            "engine",
+                            "a [[sessions]] block",
+                            line_no,
+                        )?;
                         pending.engine = Some(
                             AdcEngine::parse(&quoted(bare, line_no)?)
                                 .map_err(|e| err(line_no, &e))?,
                         );
                     }
                     "opening" => {
+                        once(
+                            &mut pending.opening,
+                            "opening",
+                            "a [[sessions]] block",
+                            line_no,
+                        )?;
                         pending.opening = Some(
                             AdcOpening::parse(&quoted(bare, line_no)?)
                                 .map_err(|e| err(line_no, &e))?,
                         );
                     }
                     "motion" => {
+                        once(
+                            &mut pending.motion,
+                            "motion",
+                            "a [[sessions]] block",
+                            line_no,
+                        )?;
                         pending.motion = Some(
                             AdcMotion::parse(&quoted(bare, line_no)?)
                                 .map_err(|e| err(line_no, &e))?,
@@ -425,6 +486,18 @@ impl Settings {
 }
 /// Close the pending [[sessions]] entry (both name and layout are
 /// required — half a session is an honest mistake, refused).
+/// The one-spelling law: a key fills its slot once. `home` names the
+/// table the key belongs to, for the refusal's own words.
+fn once<T>(slot: &mut Option<T>, key: &str, home: &str, line: usize) -> Result<(), SettingsError> {
+    if slot.is_some() {
+        return Err(err(
+            line,
+            &format!("duplicate `{key}` — {home} names it once; delete the extra line"),
+        ));
+    }
+    Ok(())
+}
+
 fn close_pending_session(
     pending: &mut PendingSession,
     sessions: &mut Vec<Session>,

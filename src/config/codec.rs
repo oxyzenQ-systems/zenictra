@@ -94,7 +94,11 @@ impl Config {
         // accumulate until the next header (or EOF) closes it.
         let mut bubbles: Vec<Bubble> = Vec::new();
         let mut pending: Option<Bubble> = None;
-        let mut seen_in_pending: [bool; 3] = [false; 3]; // key, x, y
+        // key, x, y, inject — each named ONCE per entry (a repeated
+        // key is a hand shape the writer never spells: the old lane
+        // let the last one win without a word).
+        let mut seen_in_pending: [bool; 4] = [false; 4];
+        let mut global_seen = false;
         let mut section = Section::None;
 
         for (index, raw) in text.lines().enumerate() {
@@ -139,7 +143,7 @@ impl Config {
                     }
                 }
                 close_pending(&mut pending, &seen_in_pending, &mut bubbles, line_no)?;
-                seen_in_pending = [false; 3];
+                seen_in_pending = [false; 4];
                 pending = Some(Bubble {
                     key: Key::Char(' '),
                     x: 0,
@@ -156,7 +160,16 @@ impl Config {
                     return Err(err(line_no, "`[` without the closing `]`"));
                 };
                 match name.trim() {
-                    "global" => {}
+                    "global" => {
+                        if global_seen {
+                            return Err(err(
+                                line_no,
+                                "a second [global] table — the file names it once; delete the \
+                                 repeated header",
+                            ));
+                        }
+                        global_seen = true;
+                    }
                     // The settings store's table (night-cybergym-3,
                     // the unified file): skipped whole.
                     "zxq" => {
@@ -219,24 +232,28 @@ impl Config {
                         ));
                     }
                     "console_x" => {
+                        park_once(&console_x, "console_x", line_no)?;
                         let v = expect_int(value_text, line_no)?;
                         console_x = Some(i32::try_from(v).map_err(|_| {
                             err(line_no, "console_x does not fit a screen — absurd value")
                         })?);
                     }
                     "console_y" => {
+                        park_once(&console_y, "console_y", line_no)?;
                         let v = expect_int(value_text, line_no)?;
                         console_y = Some(i32::try_from(v).map_err(|_| {
                             err(line_no, "console_y does not fit a screen — absurd value")
                         })?);
                     }
                     "window_x" => {
+                        park_once(&window_x, "window_x", line_no)?;
                         let v = expect_int(value_text, line_no)?;
                         window_x = Some(i32::try_from(v).map_err(|_| {
                             err(line_no, "window_x does not fit a screen — absurd value")
                         })?);
                     }
                     "window_y" => {
+                        park_once(&window_y, "window_y", line_no)?;
                         let v = expect_int(value_text, line_no)?;
                         window_y = Some(i32::try_from(v).map_err(|_| {
                             err(line_no, "window_y does not fit a screen — absurd value")
@@ -262,6 +279,7 @@ impl Config {
                     };
                     match key {
                         "key" => {
+                            once(&mut seen_in_pending, 0, "key", line_no)?;
                             let s = expect_string(value_text, line_no)?;
                             // Uppercase normalizes — the OLD law,
                             // single letters only ("A" reads as
@@ -274,21 +292,20 @@ impl Config {
                                 s
                             };
                             bubble.key = Key::parse(&normalized).map_err(|e| err(line_no, &e))?;
-                            seen_in_pending[0] = true;
                         }
                         "x" => {
+                            once(&mut seen_in_pending, 1, "x", line_no)?;
                             let v = expect_int(value_text, line_no)?;
                             bubble.x = i32::try_from(v).map_err(|_| {
                                 err(line_no, "x does not fit in a screen coordinate")
                             })?;
-                            seen_in_pending[1] = true;
                         }
                         "y" => {
+                            once(&mut seen_in_pending, 2, "y", line_no)?;
                             let v = expect_int(value_text, line_no)?;
                             bubble.y = i32::try_from(v).map_err(|_| {
                                 err(line_no, "y does not fit in a screen coordinate")
                             })?;
-                            seen_in_pending[2] = true;
                         }
                         // night-cybermaster-6, the LTS close: `mode`
                         // is RETIRED and now REFUSES — hold has been
@@ -305,8 +322,11 @@ impl Config {
                         }
                         "inject" => {
                             // Optional by design (night-masterzen-1):
-                            // no seen bit — a bubble without the line
-                            // is a pointer bubble.
+                            // a bubble without the line is a touch
+                            // bubble (close_pending judges the three
+                            // required keys alone); the fourth bit
+                            // holds the one-spelling law for it.
+                            once(&mut seen_in_pending, 3, "inject", line_no)?;
                             let s = expect_string(value_text, line_no)?;
                             bubble.inject =
                                 BubbleInject::parse(&s).map_err(|e| err(line_no, &e))?;
@@ -385,9 +405,36 @@ fn err(line: usize, detail: &str) -> ConfigError {
 /// Close the pending [[bubbles]] entry: it must exist and name key,
 /// x, and y. Called on every header
 /// switch and at EOF.
+/// The one-spelling law for a [[bubbles]] entry: every key is named
+/// once (the writer spells each a single time; a repeated line is a
+/// hand edit that would otherwise win silently as "the last one").
+fn once(seen: &mut [bool; 4], slot: usize, key: &str, line: usize) -> Result<(), ConfigError> {
+    if seen[slot] {
+        return Err(err(
+            line,
+            &format!(
+                "duplicate `{key}` — a [[bubbles]] entry names it once; delete the extra line"
+            ),
+        ));
+    }
+    seen[slot] = true;
+    Ok(())
+}
+
+/// The same law for a parked place in [global].
+fn park_once(slot: &Option<i32>, key: &str, line: usize) -> Result<(), ConfigError> {
+    if slot.is_some() {
+        return Err(err(
+            line,
+            &format!("duplicate `{key}` — [global] parks it once; delete the extra line"),
+        ));
+    }
+    Ok(())
+}
+
 fn close_pending(
     pending: &mut Option<Bubble>,
-    seen: &[bool; 3],
+    seen: &[bool; 4],
     bubbles: &mut Vec<Bubble>,
     line: usize,
 ) -> Result<(), ConfigError> {
