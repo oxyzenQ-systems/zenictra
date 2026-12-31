@@ -379,10 +379,22 @@ jobs:
           cp "target/${{ matrix.target }}/release/zenictra" "${STAGE}/"
           chmod +x "${STAGE}/zenictra"
           cp README.md LICENSE "${STAGE}/"
-          tar -czf "dist/${PKG}.tar.gz" -C "${STAGE}" zenictra LICENSE README.md
+          # The archive owns NOTHING: every member lands root:root BY
+          # NUMBER (night-cybermaster-6 - the review of v80.0.0-beta.1
+          # found the runner's uid/gid 1001 baked into the archive, and
+          # an extraction as root keeps that owner: whichever local user
+          # happens to be uid 1001 would own the binary `sudo zenictra
+          # attach` runs). The tripwire reads the owners back.
+          tar -czf "dist/${PKG}.tar.gz" -C "${STAGE}" \
+            --owner=0 --group=0 --numeric-owner zenictra LICENSE README.md
           ACTUAL=$(tar -tzf "dist/${PKG}.tar.gz" | sort | tr '\n' ' ')
           if [ "${ACTUAL}" != "LICENSE README.md zenictra " ]; then
             echo "::error::tarball invariant violated for ${PKG}: ${ACTUAL}"
+            exit 1
+          fi
+          OWNERS=$(tar --numeric-owner -tvzf "dist/${PKG}.tar.gz" | awk '{print $2}' | sort -u | tr '\n' ' ')
+          if [ "${OWNERS}" != "0/0 " ]; then
+            echo "::error::tarball ownership invariant violated for ${PKG}: ${OWNERS}"
             exit 1
           fi
           rm -rf "${STAGE}"
