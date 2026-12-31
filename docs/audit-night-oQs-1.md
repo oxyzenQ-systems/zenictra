@@ -230,8 +230,14 @@ earlier heads' runs in favour of the latest. Two reds surfaced and
 both closed: the Gate-keepers lane's lint quad refused the word
 `third party` in a fixture name (`952643f`), and the LOC gate caught
 two test files this night pushed over the 600-line cap (`3d71051`).
-The final head's verdicts are recorded in the night's closing entry
-of the changelog.
+On the head `0bfe106` every one of the thirteen lanes is green.
+One lane needed a second attempt and the record keeps both numbers:
+the Supermassive E2E's 7.4 witness leg first read a witness tax of
+8 us against the pin 0 us (band -6..6) — two microseconds past the
+band, on a tap object that is byte-identical to the committed one
+and an `ebpf/` tree this night never touched. The failed jobs were
+re-run on the SAME commit through the API and the same row read
+0 us against the pin 0 us: a runner reading, not a regression.
 
 ## 8. The night's commits
 
@@ -242,4 +248,8 @@ of the changelog.
 5. `bf5e5b5` — the stdout writer law and its gate.
 6. `952643f` — the DCO fixtures' names satisfy codespell.
 7. `3d71051` — the two added tests moved back under the LOC cap.
-8. This record, its index row, and the changelog's running entry.
+8. `7db3e19` — this record, its index row, and the changelog's
+   running entry.
+9. `0bfe106` — the record's spelling satisfies codespell.
+10. This closing edit: the final head's CI verdict, both E2E
+    readings kept.
