@@ -154,6 +154,9 @@ mod theme;
 #[path = "settings_codec.rs"]
 mod codec;
 
+#[path = "settings_lex.rs"]
+mod lex;
+
 #[path = "settings_store.rs"]
 mod store;
 

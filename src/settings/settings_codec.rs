@@ -8,6 +8,8 @@ use std::path::Path;
 
 use super::hash::hex64;
 
+pub(crate) use super::lex::ordinal;
+use super::lex::{err, key_of, quoted, split_assignment, strip_comment};
 use super::*;
 
 impl Settings {
@@ -463,63 +465,6 @@ struct PendingSession {
     motion: Option<AdcMotion>,
 }
 
-/// `key = "value"` / `key = value` splitter (no escapes — the values
-/// are plain words and hex).
-fn split_assignment(line: &str) -> Option<(String, String)> {
-    let eq = line.find('=')?;
-    let key = line[..eq].trim().to_string();
-    let value = line[eq + 1..].trim().to_string();
-    if key.is_empty() {
-        return None;
-    }
-    Some((key, value))
-}
-
-/// The key of a `key = value` line, trimmed (empty when no `=`).
-fn key_of(line: &str) -> &str {
-    line.split('=').next().unwrap_or("").trim()
-}
-
-/// A settings string: a quoted basic string and nothing else. The
-/// subset carries NO escapes — a backslash is a backslash (the
-/// keyboard's symbol row types one into a session name, and the
-/// writer spells it plain), so the value is every byte between the
-/// opening quote and the next one; whatever stands after that
-/// closing quote is junk, refused by name.
-fn quoted(text: &str, line: usize) -> Result<String, SettingsError> {
-    let body = text.trim();
-    let Some(rest) = body.strip_prefix('"') else {
-        return Err(err(
-            line,
-            &format!("`{body}` — this field takes a quoted string"),
-        ));
-    };
-    let (value, after) = rest
-        .split_once('"')
-        .ok_or_else(|| err(line, "the string never closes — a `\"` is missing"))?;
-    let trailing = after.trim();
-    if !trailing.is_empty() {
-        return Err(err(
-            line,
-            &format!("trailing `{trailing}` after the closing quote"),
-        ));
-    }
-    Ok(value.to_string())
-}
-
-/// The comment stripper (a `#` outside a quoted value ends the line).
-fn strip_comment(raw: &str) -> &str {
-    let mut in_quotes = false;
-    for (i, c) in raw.char_indices() {
-        match c {
-            '"' => in_quotes = !in_quotes,
-            '#' if !in_quotes => return &raw[..i],
-            _ => {}
-        }
-    }
-    raw
-}
-
 /// The opacity's stable file form (always one decimal place — the
 /// bytes are deterministic for the same value).
 pub(crate) fn fmt_opacity(v: f64) -> String {
@@ -566,16 +511,4 @@ pub(crate) fn read_settings_file(path: &Path) -> std::io::Result<String> {
         ));
     }
     Ok(buf)
-}
-
-pub(crate) fn ordinal(line: usize) -> String {
-    format!("line {line}")
-}
-
-/// A parse refusal with its line number.
-fn err(line: usize, detail: &str) -> SettingsError {
-    SettingsError::Parse {
-        line,
-        detail: detail.to_string(),
-    }
 }
