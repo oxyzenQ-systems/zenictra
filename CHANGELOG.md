@@ -7196,5 +7196,18 @@ green, zero skips — tap lifecycle, injected letters (median latency
   first run's forcing row publishes the reading for the bake),
   past twice the pin red — the root window grew: a blocking wait,
   a retry loop, a hung write, time the syscall counts cannot see.
+### night-frontier-Z19 (2027-01-01) — the kill matrix
 
-
+- The fleet's guard dogs drilled live on the product's own state:
+  a tampered seal record refused by the agreement judge (the log
+  restored byte for byte, green again), a foreign pin on the real
+  plane refused against the ELF's declaration, and a
+  one-instruction verifier-accepted mutant of the real object
+  carrying a prog_tag the estate's seal never answers — the
+  kernel's own digest cannot be spoofed by a verifying image.
+- The matrix publishes every claim family's catcher with its
+  drill class stated (live / dry-run / leg / drilled once) — the
+  echo slop constant drilled once on this host (red, restored
+  green), the ring's construction number by-construction-on-leg,
+  the pin tables by the dry-runs' judge controls. No bare
+  assertions.

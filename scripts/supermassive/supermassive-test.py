@@ -105,6 +105,7 @@ from sm_env import (  # noqa: E402
 )
 from sm_idle import battery as idle_battery  # noqa: E402
 from sm_journey import battery as journey_battery  # noqa: E402
+from sm_kill import battery as kill_battery  # noqa: E402
 from sm_latency import battery as latency_battery  # noqa: E402
 from pr_tap import plant_settings  # noqa: E402
 from sm_minimal import battery as minimal_battery  # noqa: E402
@@ -593,6 +594,15 @@ def full(binary: str, user: str) -> int:
     static_battery(ledger, binary, REPO_ROOT, root_lane=True)
     repro_battery(ledger, REPO_ROOT)
     btf_battery(ledger, binary, REPO_ROOT, root_lane=True)
+
+    # The kill-matrix (night-frontier-Z19): the fleet's guard dogs
+    # drilled live on the product's own state — a tampered seal
+    # record, a foreign pin on the real plane, a one-instruction
+    # mutant of the real object — each refused by the shipping
+    # instrument that owns the law. The battery builds and
+    # dismantles its own estate (the drain row below judges the
+    # residue after it).
+    kill_battery(ledger, binary, user)
 
     with Step(ledger, "the drain leaves no residue"):
         # off once more (idempotent), then the two-detach walk: the

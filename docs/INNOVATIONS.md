@@ -24,6 +24,77 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-frontier-Z19 (2027-01-01) — the kill matrix: the fleet's own guard dogs, drilled live
+
+The owner approved the depth menu's meta-proof lane: sm_mutate
+proves the image mutation-minimal against the kernel's own
+verifier, and every battery's dry-run proves its judges bite
+their fixtures — but no lane had drilled the META-claim, that the
+instruments bite the PRODUCT, not only their fixtures. A guard
+dog that salutes fixtures but naps on the real thing is theater —
+the one refusal this estate holds above all others.
+
+The battery (sm_kill.py, riding the full lane after the BTF
+surface): it builds its own estate (an absent plane, then a real
+attach — the load lane's own work), asserts the standing state is
+honest (the record's seal and the live pin agree), then plants
+one REAL product-level mutation per law family and demands the
+shipping instrument refuse it:
+
+1. **The tampered seal record** — one hand edit of the product's
+   own evidence file (the last record's seal rewritten to a
+   planted digest): the drift battery's agreement judge refuses
+   with both values named; the log restored byte for byte, the
+   agreement green again.
+2. **The foreign pin on the real plane** — one stray object
+   planted on the estate's own pin directory: the floor
+   certificate's plane judge refuses it against the ELF's own
+   declaration; the restored plane holds exactly what the ELF
+   names.
+3. **The mutated image's seal** — a one-instruction mutant of the
+   REAL tap object (the inert 64-bit constant the filter's
+   arithmetic rides, its immediate bumped by one — a change the
+   verifier still ACCEPTS, so the drill reads a live admitted
+   image), loaded through the mutate lane's own protocol with
+   fresh maps: its prog_tag is NOT the estate's. The kernel's
+   own digest over the admitted stream cannot be spoofed by a
+   verifying image — any instruction change IS a different
+   admitted image.
+
+The rebuild-class rows carry their drill class in the matrix,
+never a bare assertion: the echo window's slop constant (mutated
+5 to 6 on this host, the pass_through pins RED, restored green —
+drilled once, 2027-01-01) and the ring's construction number (the
+Kani ring-capacity leg asserts the shipped constant equals the
+construction number every push — a flip reds the leg by the
+harness's own assert; by-construction-on-leg, named as such). The
+pin-table centers are planted by the dry-runs' judge controls.
+
+**The matrix** (the claim families, their catchers, where each
+drill lives):
+
+| The law | The planted mutation | The catcher | The drill |
+| --- | --- | --- | --- |
+| The seal chain (the log is the kernel's evidence) | an edited seal token on the real record | sm_drift's agreement row | LIVE, every push (sm_kill row 1) |
+| The pin plane (the plane holds what the ELF declares) | a foreign pin on the real plane | sm_floor's plane row | LIVE, every push (sm_kill row 2) |
+| The admission seal (the digest names the admitted image) | a one-instruction mutant of the real object, verifier-accepted | the kernel's prog_tag against the seal pin | LIVE, every push (sm_kill row 3) |
+| The echo window's edges | the slop constant 5 to 6 (a rebuild) | the pass_through unit pins | DRILLED once on this host, red then restored green |
+| The ring's capacity is the construction number | the capacity constant flipped (a rebuild) | the Kani ring-capacity leg's own assert | BY-CONSTRUCTION-ON-LEG, every push |
+| The pin tables' centers | a drifted pin value | the live reading against the pin, and the derived arithmetic (Z18) | dry-run (the judges' planted reds) |
+| The commit trailer law | a vendor trailer planted in a message | the commit-msg gate | the wired probe (unwired, it commits — the wiring is the gate) |
+
+Scope, stated: the live rows drill the RUNTIME-visible mutations
+(the log, the plane, the object); the rebuild-class rows name
+their catchers with the drill class in the table, and a row whose
+drill has not run is written as such, never as a claim.
+
+Instruments: the live battery (sm_kill.py — the full lane, its
+own estate built and dismantled, the drain residue row judging
+behind it) + the local dry-run's controls
+(scripts/dev/dryrun-kill.py: the tamper editor over planted logs,
+the inert-constant finder against the real ELF, the fdinfo
+reader's honest refusal) + the matrix above (this section).
+
 ### night-frontier-Z18 (2027-01-01) — the derived walk and the root window
 
 The owner approved the depth menu's first two lanes: the Mariana
