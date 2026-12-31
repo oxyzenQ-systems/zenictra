@@ -168,10 +168,14 @@ pub fn plant_fresh() -> Result<PathBuf, SettingsError> {
         }
     };
     match verdict {
-        Err(refusal) => {
-            eprintln!("error: {refusal}");
-            Err(SettingsError::Validate(refusal))
-        }
+        // The refusal rides the error lane ONCE, from the caller:
+        // the verb (config_setup) owns the print. The `error:`
+        // eprintln that stood here printed the line a second time
+        // — plain white before the verb's styled red copy
+        // (night-cybermaster-7, the owner's law: the healthy-file
+        // refusal showed twice and only the bottom one was red).
+        // The Err IS the report; nothing prints inside a Result.
+        Err(refusal) => Err(SettingsError::Validate(refusal)),
         Ok(()) => {
             save_unified_at(&path, &fresh_config, &fresh_settings)?;
             Ok(path)
