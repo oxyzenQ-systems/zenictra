@@ -68,7 +68,10 @@ fn any_grid_pixel() -> (i32, i32, i32, i32) {
 /// and the infinities included. The scheduler produces unit pairs
 /// only; the field's laws are owed to the whole square.
 fn any_roll() -> HorizonRoll {
-    HorizonRoll { sin: kani::any(), cos: kani::any() }
+    HorizonRoll {
+        sin: kani::any(),
+        cos: kani::any(),
+    }
 }
 
 /// The hole is black at every attitude: any pixel whose center
@@ -160,7 +163,10 @@ fn the_weight_is_bounded_everywhere() {
     let (px, py, sw, sh) = any_grid_pixel();
     let roll = any_roll();
     let w = blackhole_weight(px, py, sw, sh, roll);
-    assert!(!w.is_nan(), "the weight is never NaN, whatever the attitude");
+    assert!(
+        !w.is_nan(),
+        "the weight is never NaN, whatever the attitude"
+    );
     assert!(w >= 0.0, "the weight is never negative");
     assert!(w <= 1.0, "the weight is never above one");
 }
