@@ -34,7 +34,14 @@ readelf pair is the stable instrument.)
 
 Each archive is the flat invariant the release lane asserts before it
 ships: the binary, the LICENSE, and the README.md, at archive root —
-nothing else.
+nothing else. Since night-cybermaster-6 the lane also packs every
+member root:root BY NUMBER and refuses the lane on any other owner
+(read it back with `tar --numeric-owner -tvf <archive>`): an
+extraction as root keeps the archive's owner, and an archive owned by
+the CI runner's uid would hand the binary to whichever local user
+happens to carry that uid. The v80.0.0-beta.1 archive predates that
+tripwire and carries the runner's uid (1001/1001); the fix reaches
+the next tag.
 
 | Companion file | Algorithm | Notes |
 | --- | --- | --- |
@@ -51,7 +58,7 @@ or, for BLAKE3:
 
     b3sum -c zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.b3sum
 
-or, for SHAKE256 (the digest is 64 hex bytes):
+or, for SHAKE256 (the digest is 64 bytes, 128 hex characters):
 
     python3 -c "import hashlib; d=open('zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz','rb').read(); print(hashlib.shake_256(d).hexdigest(64))"
 
@@ -109,9 +116,12 @@ renders the six-depth ladder over the artifact's own provenance:
     D1 embedded-marker    the masked authors layer binds to it
     D2 anchor-integrity   the blake3 anchor recomputes from the bytes
     D3 binary-self-hash   the running image's own blake3 fingerprint
-                          (compare it against the release `.b3sum`
-                          digest of the archive you unpacked — it is
-                          a fingerprint, never a self-verifying seal)
+                          (recompute it yourself over the extracted
+                          file — `b3sum zenictra` — and compare; the
+                          release `.b3sum` digest covers the ARCHIVE,
+                          a different byte stream, so the two never
+                          match — and it is a fingerprint, never a
+                          self-verifying seal)
     D4 tap-object         the embedded eBPF object re-hashes to the
                           build-time stamp
     D5 commit-signature   the build's verified verdict over the
