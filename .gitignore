@@ -112,3 +112,39 @@ Thumbs.db
 # the reference's identical shape: it ignores *.o and commits its
 # embedded objects).
 *.o
+
+# Release artifact staging (the reference's shape): release.yml's
+# "Prepare release artifact" step builds dist/ in the work tree when
+# the flow runs outside CI - never tracked.
+dist/
+
+# CI artifact staging: the maintenance lane's download-artifact step
+# lands its staging directory outside the work tree (RUNNER_TEMP);
+# this line is the second wall should a future edit move it in-tree.
+.auto-update/
+
+# Session workspaces: a harness or a contributor's working folder
+# (uploads, downloads, skills, tool output) never rides the tree.
+/upload/
+/download/
+/skills/
+/tool-results/
+
+# The cache and build trees of toolchains with no seat in the project
+# today - the wall goes up before the first file, not after it. The
+# tracked-names gate (scripts/gates/check-tracked-names.sh) carries
+# the same classes as its second wall.
+*.pyo
+.hypothesis/
+.nox/
+*.egg-info/
+*.profraw
+*.gcda
+*.gcno
+.eslintcache
+*.tsbuildinfo
+.direnv/
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+compile_commands.json

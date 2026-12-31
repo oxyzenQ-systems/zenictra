@@ -19,8 +19,10 @@
 #      ebpf nightly pin + components, bpf-linker — the tools
 #      ./scripts/dev/bootstrap-ebpf.sh installs)
 #   2. File permissions (the exact 644/755 contract, shebang parity)
-#      + the tracked-bytecode sweep (the engine estate is source,
-#      never bytecode)
+#      + the tracked-names sweep (the wall behind .gitignore —
+#      scripts/gates/check-tracked-names.sh: no tracked file carries
+#      a secret name or a junk name, whatever put it there; the one
+#      tracked object under ebpf-prebuilt/ excepted)
 #   3. SPDX headers (the SPDX form on every code/config/doc file)
 #   4. Version mirror (root Cargo.toml version == ebpf/Cargo.toml
 #      version, the provenance law; plus the MSRV pairing — the root
@@ -181,7 +183,7 @@ fi
 [ "$fail" -ne 0 ] && echo -e "${YELLOW}[gate-keepers]${NC} [1] run ./scripts/dev/bootstrap-ebpf.sh and re-run this gate." >&2
 
 # ── [2/17] File permissions (644/755, shebang parity) + bytecode ─────────────
-echo "==> [2/17] file permissions (644/755) + the tracked-bytecode sweep"
+echo "==> [2/17] file permissions (644/755) + the tracked-names sweep"
 
 while IFS= read -r line; do
     meta="${line%%$'\t'*}"
@@ -218,18 +220,21 @@ while IFS= read -r line; do
     fi
 done < <(git ls-files -s)
 
-# The tracked-bytecode sweep (the source-only law): the engine
-# estate is python source, never bytecode. A __pycache__ directory
-# or a .pyc file in the tracked set is committed build residue —
-# the failure mode is real, not theoretical (fourteen .pyc files
-# rode the night-independent-3 ledger commit past every standing
-# gate: the language sweep skips binaries by design, and the
-# spawn-side PYTHONDONTWRITEBYTECODE guard cannot see files a
-# previous session already committed). The .gitignore rule and
-# this sweep landed together with the removal.
-while IFS= read -r path; do
-    section_fail 2 "${path}: tracked python bytecode — the engine estate is source, never bytecode"
-done < <(git ls-files -- '*__pycache__*' '*.pyc')
+# The tracked-names sweep (the zyntralium check-tracked-names
+# twin, night-cybermaster-6's third read): .gitignore is the first
+# wall against a careless `git add`; this sweep is the second
+# against the path around it — `git add -f`, a rename, a tool
+# writing into the tree. It refuses every SECRET name and every
+# JUNK name on the tracked path itself (the bytecode class it
+# grew from is the real failure mode: fourteen .pyc files rode the
+# night-independent-3 ledger commit past every standing gate). The
+# two lists mirror .gitignore by design; the one tracked object
+# under ebpf-prebuilt/ is the exception.
+if bash scripts/gates/check-tracked-names.sh 2>&1; then
+    :
+else
+    section_fail 2 "a secret or junk name is tracked — untrack it: git rm --cached <path> (see the list above)"
+fi
 
 # The proof-reachability sweep (night-masterclass-2): a proof
 # battery's rows must be statements Python can reach. The failure
@@ -270,7 +275,7 @@ else
     section_fail 2 "the proof pointer's codec failed its selftest — see the findings above"
 fi
 
-[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the two git hooks excepted by name; no tracked python bytecode; every proof battery's rows reachable; the proof pointer's codec proves itself"
+[ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the two git hooks excepted by name; no secret or junk name tracked; every proof battery's rows reachable; the proof pointer's codec proves itself"
 
 # ── [3/17] SPDX headers ──────────────────────────────────────────────────────
 echo "==> [3/17] SPDX headers"

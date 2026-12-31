@@ -53,7 +53,7 @@ manifest before anything builds.
 
 ```bash
 ./scripts/build.sh check-all -q    # fmt, clippy -D warnings, tests, the eBPF build
-./scripts/gate-keepers.sh          # the thirteen wholesale sections
+./scripts/gate-keepers.sh          # the seventeen wholesale sections
 ```
 
 The pre-commit hook (gate-keepers section 0 self-installs it) runs
@@ -66,7 +66,7 @@ The sections and their home gates:
 | # | Section | Gate |
 |---|---------|------|
 | 1 | Build prerequisites (rustup pins, components, bpf-linker) | inline in `gate-keepers.sh` |
-| 2 | File permissions (644/755, shebang parity) + the bytecode sweep + the proof-reachability sweep + the key-domain audit + the proof pointer's codec selftest | inline + `scripts/proof/audit_reachability.py` + `scripts/proof/audit_keys.py` + `scripts/proof/pr_pointer.py` |
+| 2 | File permissions (644/755, shebang parity) + the tracked-names sweep + the proof-reachability sweep + the key-domain audit + the proof pointer's codec selftest | inline + `scripts/gates/check-tracked-names.sh` + `scripts/proof/audit_reachability.py` + `scripts/proof/audit_keys.py` + `scripts/proof/pr_pointer.py` |
 | 3 | SPDX headers | inline |
 | 4 | Version mirror + MSRV pairing | inline |
 | 5 | Manifest hygiene (names, bin, repository URLs) | inline |
@@ -77,7 +77,11 @@ The sections and their home gates:
 | 10 | Evidence hashes (the master identity's freeze) | `scripts/gates/check-evidence-hashes.sh` |
 | 11 | Release parity (the alias/matrix optimization-tier contract) | `scripts/gates/check-release-parity.sh` |
 | 12 | Version parity (the read-only CI arm of the bump) | `scripts/gates/check-version-parity.sh` |
-| 13 | Version-to batteries (the bump's regression tests) | `scripts/dev/test-version-to-changelog.sh` + `test-version-to-sibling-scan.sh` |
+| 13 | Prebuilt eBPF parity (the registry lane's provenance pins) | `scripts/gates/check-prebuilt-parity.sh` |
+| 14 | Version-to batteries (the bump's regression tests) | `scripts/dev/test-version-to-changelog.sh` + `test-version-to-sibling-scan.sh` |
+| 15 | Rust source LOC cap (600) + src root layout | `scripts/gates/check-loc.sh` |
+| 16 | Scripts LOC cap (1000) | `scripts/gates/check-scripts-loc.sh` |
+| 17 | Docs index completeness (every docs/ page indexed, every relative link resolving) | `scripts/gates/check-docs-index.sh` |
 
 A new gate joins this table and the orchestrator in the same commit —
 a gate that is not wired is a wish, not a gate.
