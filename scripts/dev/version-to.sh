@@ -4,20 +4,23 @@
 # OS: Linux only — zenictra is a Linux input-tap tool; no other OS is supported.
 # =============================================================================
 # THE VERSION MANAGER — ONE COMMAND, EVERY LANE (night-infra-1, the
-# zylaxion version-to.sh ported)
+# zylaxion version-to.sh ported; the changelog lane re-cut on the
+# zyntralium shape at night-cybermaster-7)
 # =============================================================================
 # Centralized version management — update ALL files from a single command.
 #
 # Usage:
 #   ./scripts/dev/version-to.sh v0.2.0          # Update to v0.2.0
 #   ./scripts/dev/version-to.sh v0.2.0 --commit # Update and auto-commit
-#   ./scripts/dev/version-to.sh                  # Show current version
+#   ./scripts/dev/version-to.sh v0.2.0 --force  # Record a deliberate
+#                                               # release-line reset
+#   ./scripts/dev/version-to.sh                 # Show current version
 #
 # Single source of truth: the root Cargo.toml [package] version.
 # Files updated:
 #   Cargo.toml                     (the source of truth itself)
 #   Cargo.lock                     (the root package entry, cargo-synced)
-#   CHANGELOG.md                   (the release ledger line + the detail carry)
+#   CHANGELOG.md                   (the release ledger line — and nothing else)
 #   any sibling Cargo.toml that carries its OWN version line
 #                                  (the sibling_scan() law honors every
 #                                  such manifest the find turns up; today
@@ -29,36 +32,34 @@
 #                                  wherever it sits, so cargo-package
 #                                  extractions and vendored upstream
 #                                  manifests are never rewritten as if
-#                                  they were lanes)
+#                                  they were a lane)
 # Files auto-derived: scripts/build.sh (reads from Cargo.toml), the binary
 # (env!("CARGO_PKG_VERSION")). README.md is probed for a version surface and
 # reported honestly either way (the zelynic NIGHT-hunt-32 rule: never claim a
 # rewrite that did not happen — the README carries the self-resolving
 # download lanes and zero hardcoded versions, so the probe's honest
 # no-surface verdict is the expected steady state here).
-# The source-build law (the estate-honest difference from the zylaxion
-# bump): zenictra has NO prebuilt eBPF lane — the tap object is built
-# from source at build time, never committed, so a bump stales no
-# committed artifact and regenerates nothing. The version mirror
-# (gate-keepers section 4) and the version-parity gate
-# (scripts/gates/check-version-parity.sh) hold the after-the-fact
-# verdict; this script holds the write.
-# The changelog ledger (night-ledger-1, the zylaxion shape ported):
-# a bump is a release event — the ledger records it the same way the
-# Cargo files do: a "## [Released]" heading with the bare version line
-# under it, newest first, pre-release and stable alike, above "## [Unreleased]".
-# The bump also CARRIES the release detail — the notes the cycle
-# accumulated under "## [Unreleased]" move verbatim into the version's
-# own section ("## [vX.Y.Z] — tagline — date", newest first), spliced
-# directly UNDER the "## [Released]" ledger and ABOVE the running
-# section: everything released sits above "## [Unreleased]", so a
-# shipped record is never read from the unreleased zone. The tagline is
-# optional (--tagline "...", the same words the release commit carries);
-# the date is read from the system clock in UTC, never hardcoded.
-# Probed honestly: a missing file, a missing anchor, an ambiguous
-# ledger (more than one "## [Unreleased]" heading), or a "## [Released]"
-# section without this tool's own shape warns and writes nothing — a
-# ledger this script did not create is not one it rewrites.
+# The registry lane (night-independent-4): a git checkout builds the tap
+# object from source; the ebpf-prebuilt/ pins serve the registry install
+# and are re-verified after the manifest rewrite — regenerated through the
+# one-writer script when the bump itself staled them, never when a lane
+# was already stale before the bump.
+# The changelog ledger (night-ledger-1, re-cut on the zyntralium shape at
+# night-cybermaster-7 — the owner's word: the bump is SIMPLE, it writes the
+# bumped version under the release section and moves nothing): a bump is a
+# release event, and the ledger records it the same way the Cargo files do
+# — the bare version line under the "## [Released]" heading, newest first,
+# pre-release and stable alike. That is the WHOLE write. The running notes
+# under "## [Unreleased]" stay where the owner wrote them; no section is
+# carried, spliced, dated or titled by this tool (the detail carry it once
+# performed is gone). The release-detail sections the ledger carries below
+# the version lines are the owner's record and are never touched.
+# The ledger work runs as a PRE-FLIGHT before any file is mutated (the
+# zyntralium NIGHT-bump-1 law), under four laws — shape, semver, the
+# verified splice, the release history — documented at ledger_preflight.
+# The version mirror (gate-keepers section 4) and the version-parity gate
+# (scripts/gates/check-version-parity.sh) hold the after-the-fact verdict;
+# this script holds the write.
 # =============================================================================
 set -euo pipefail
 
@@ -121,306 +122,340 @@ validate_version() {
     fi
 }
 
-# Write the release record to CHANGELOG.md. Two steps, each with its
-# own honest verdict:
-#   1. the ledger line — a "## [Released]" heading with the bare version
-#      line under it, newest first (the owner's shape, created above
-#      "## [Unreleased]" when absent);
-#   2. the detail carry — the cycle's notes move verbatim out of
-#      "## [Unreleased]" into the version's own section, so the release
-#      record never stays filed under "Unreleased".
-# Honest probes: a missing file, a missing "## [Unreleased]" anchor, an
-# ambiguous ledger, or a "## [Released]" section without this tool's
-# own shape warns and writes nothing — a ledger this script did not
-# create is not one it rewrites. A failed ledger line also skips the
-# carry: the record lands whole or not at all.
-changelog_release() {
+# ── The changelog ledger (the zyntralium shape, night-cybermaster-7) ───────
+#
+# The ledger BLOCK: from the "## [Released]" heading down to the first
+# "## " heading that follows it — the next entry is a release-detail
+# section ("## [vX.Y.Z] — ...") or "## [Unreleased]". Inside the block
+# the owner's shape is pure: blank spacers and bare version lines. The
+# detail sections below the version lines are the owner's record: they
+# sit outside the block and no law here reads or rewrites them.
+
+# The block's bare version lines, in file order (parsed, never assumed).
+ledger_versions() {
+    awk '/^## \[Released\]$/{f=1;next} f&&/^## /{exit} f&&/^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/' CHANGELOG.md
+}
+
+# ver_lt A B — true when A < B in SemVer 2.0.0 precedence.
+# The comparator is hand-rolled on purpose (the zyntralium
+# night-bump-1 lesson): GNU sort -V orders a shorter string before its
+# own extensions, so the FINAL release v80.5.0 sorted BEFORE its own
+# pre-release v80.5.0-rc.3 and a legitimate promotion read as a
+# stale-tree downgrade. SemVer section 11 is the law instead:
+#   - major/minor/patch compare numerically (leading zeros tolerated
+#     via the 10# base);
+#   - at a tied core, a pre-release sorts BEFORE the release it
+#     belongs to (1.0.0-rc.3 < 1.0.0) — the promotion case;
+#   - pre-release identifiers compare numerically when numeric,
+#     lexically when not, numeric < alphanumeric, and the longer
+#     identifier list sorts after when every preceding pair ties
+#     (1.0.0-alpha < 1.0.0-alpha.1).
+# Both inputs are validate_version-shaped X.Y.Z[-label]; a leading v
+# is tolerated defensively. The comparator has its own fixtures in
+# scripts/dev/test-version-to-changelog.sh — the promotion, the
+# identifier rules, and the equality case.
+ver_lt() {
+    local a="${1#v}" b="${2#v}"
+    local acore bcore apre bpre
+    acore="${a}"
+    bcore="${b}"
+    apre=""
+    bpre=""
+    [[ "${acore}" == *-* ]] && {
+        apre="${acore#*-}"
+        acore="${acore%%-*}"
+    }
+    [[ "${bcore}" == *-* ]] && {
+        bpre="${bcore#*-}"
+        bcore="${bcore%%-*}"
+    }
+    local -a A B
+    IFS=. read -r -a A <<<"${acore}"
+    IFS=. read -r -a B <<<"${bcore}"
+    local i
+    for i in 0 1 2; do
+        if ((10#${A[i]:-0} < 10#${B[i]:-0})); then return 0; fi
+        if ((10#${A[i]:-0} > 10#${B[i]:-0})); then return 1; fi
+    done
+    # Tied core: a pre-release sorts BEFORE the release it belongs to.
+    if [ -z "${apre}" ] && [ -z "${bpre}" ]; then return 1; fi
+    if [ -n "${apre}" ] && [ -z "${bpre}" ]; then return 0; fi
+    if [ -z "${apre}" ] && [ -n "${bpre}" ]; then return 1; fi
+    # Both pre-release: the dot-separated identifiers, one past the
+    # other; the loop always terminates — an exhausted side returns
+    # inside the first three branches.
+    local -a PA PB
+    IFS=. read -r -a PA <<<"${apre}"
+    IFS=. read -r -a PB <<<"${bpre}"
+    local na nb
+    local idx=0
+    while :; do
+        na="${PA[idx]:-}"
+        nb="${PB[idx]:-}"
+        if [ -z "${na}" ] && [ -z "${nb}" ]; then return 1; fi
+        if [ -z "${na}" ]; then return 0; fi
+        if [ -z "${nb}" ]; then return 1; fi
+        if [[ "${na}" =~ ^[0-9]+$ && "${nb}" =~ ^[0-9]+$ ]]; then
+            if ((10#${na} < 10#${nb})); then return 0; fi
+            if ((10#${na} > 10#${nb})); then return 1; fi
+        elif [[ "${na}" =~ ^[0-9]+$ ]]; then
+            return 0
+        elif [[ "${nb}" =~ ^[0-9]+$ ]]; then
+            return 1
+        else
+            if [[ "${na}" < "${nb}" ]]; then return 0; fi
+            if [[ "${na}" > "${nb}" ]]; then return 1; fi
+        fi
+        idx=$((idx + 1))
+    done
+}
+
+# Relocate a ## [Released] block that sits BELOW ## [Unreleased] (law
+# 1b): only the owner's pure shape relocates — heading, blank
+# spacers, bare version lines, down to the next heading. The block
+# moves above Unreleased and the result is re-verified; anything
+# less honest refuses. Blank lines are part of the pure shape: a
+# filter that read them as foreign content would refuse every real
+# ledger (the reference's relocation carries exactly that blind spot
+# — the blank spacer under the heading trips it).
+LEDGER_MUTATED=false
+ledger_relocate_released_block() {
+    local rline="$1" block bad tmp end rnew uline
+    end="$(awk -v s="${rline}" 'NR > s && /^## / { print NR - 1; exit }' CHANGELOG.md)"
+    [ -n "${end}" ] || end="$(wc -l < CHANGELOG.md)"
+    block="$(sed -n "${rline},${end}p" CHANGELOG.md)"
+    bad="$(printf '%s\n' "${block}" | grep -vE '^(## \[Released\]|v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?)$' | grep -v '^$' | head -3 || true)"
+    if [ -n "${bad}" ]; then
+        echo -e "${RED}FAIL:${NC} CHANGELOG.md        -> ## [Released] sits below ## [Unreleased] AND carries foreign content:" >&2
+        printf '%s\n' "${bad}" >&2
+        echo -e "  a ledger this script did not create is not one it rewrites — repair the shape by hand, then re-run." >&2
+        exit 1
+    fi
+    local rest_file tail_file
+    rest_file="$(mktemp)"
+    tail_file="$(mktemp)"
+    sed -n "1,$((rline - 1))p" CHANGELOG.md >"${rest_file}"
+    sed -n "$((end + 1)),\$p" CHANGELOG.md >"${tail_file}"
+    # The seam where the block stood: one blank line at most.
+    if [ -s "${rest_file}" ] && [ -z "$(tail -n 1 "${rest_file}")" ] &&
+        [ -s "${tail_file}" ] && [ -z "$(head -n 1 "${tail_file}")" ]; then
+        sed -i '1{/^$/d}' "${tail_file}"
+    fi
+    cat "${tail_file}" >>"${rest_file}"
+    tmp="$(mktemp)"
+    # The block is the pure shape (heading, versions, blanks — no
+    # backslashes), so awk -v carries it literally.
+    awk -v blk="${block}" '
+        /^## \[Unreleased\]$/ && !done {
+            printf "%s\n\n", blk
+            done = 1
+        }
+        { print }
+    ' "${rest_file}" >"${tmp}"
+    rm -f "${rest_file}" "${tail_file}"
+    mv "${tmp}" CHANGELOG.md
+    rnew="$(grep -n '^## \[Released\]$' CHANGELOG.md | cut -d: -f1)"
+    uline="$(grep -n '^## \[Unreleased\]$' CHANGELOG.md | cut -d: -f1)"
+    if [ -z "${rnew}" ] || [ -z "${uline}" ] || [ "${rnew}" -gt "${uline}" ]; then
+        echo -e "${RED}FAIL:${NC} CHANGELOG.md        -> the relocation did not verify (## [Released] not above ## [Unreleased]) — the file was left as found." >&2
+        exit 1
+    fi
+    LEDGER_MUTATED=true
+    echo -e "  ${GREEN}OK${NC} CHANGELOG.md        -> ## [Released] relocated above ## [Unreleased] (the owner shape restored)"
+}
+
+# The release's git history (law 4): the commits since the previous
+# release commit, printed at bump time — the association between the
+# ledger line and the work it releases is verifiable in the same
+# breath. The release commit is found by the family's subject shape
+# ("release: vX.Y.Z"); a shallow clone or a hand-made release prints
+# the honest fallback, never a guess.
+git_release_history() {
+    local ver="$1" prev prev_esc rel_commit count
+    prev="$(ledger_versions | sed -n '2p')"
+    if [ -z "${prev}" ]; then
+        echo -e "  ${YELLOW}!${NC} release history     -> no previous release line under ## [Released] — nothing to diff against"
+        return 0
+    fi
+    prev_esc="${prev//./\\.}"
+    rel_commit="$(git log -E --grep "^release: ${prev_esc}( |$)" --format=%H -n 1 2>/dev/null || true)"
+    if [ -z "${rel_commit}" ]; then
+        echo -e "  ${YELLOW}!${NC} release history     -> no 'release: ${prev}' commit found in git history — showing the last 10 commits instead:"
+        git log --oneline -10 2>/dev/null | sed 's/^/    /' || true
+        return 0
+    fi
+    count="$(git log --oneline "${rel_commit}..HEAD" 2>/dev/null | wc -l)"
+    echo -e "  ${GREEN}OK${NC} release history     -> ${count} commit(s) since ${prev} (${rel_commit:0:8}):"
+    git log --oneline "${rel_commit}..HEAD" 2>/dev/null | head -15 | sed 's/^/    /' || true
+    if [ "${count}" -gt 15 ]; then
+        echo -e "    ... and $((count - 15)) more"
+    fi
+    return 0
+}
+
+# The whole ledger work, run as a PRE-FLIGHT before any file is
+# mutated: the shape checks, the one healable repair, the semver
+# gate, the verified splice, and the history summary. A re-run at a
+# version the ledger already records is the idempotent recovery door:
+# it heals the shape if it can and writes nothing.
+#
+#   Law 1 — shape: exactly one "## [Released]" and one
+#   "## [Unreleased]" heading; Released FIRST (the pure block below
+#   Unreleased relocates, loudly); inside the Released block nothing
+#   but blank spacers and bare version lines, and the blank spacer
+#   under the heading present. Foreign content inside the block
+#   refuses — a ledger this script did not create is not one it
+#   rewrites.
+#
+#   Law 2 — semver: a bump that is NOT a step up from the ledger's
+#   top refuses (the stale-tree downgrade) unless --force records the
+#   deliberate release-line reset. The gate runs ALWAYS, recorded or
+#   not: an already-recorded version below the top is still a
+#   downgrade of every manifest the bump would rewrite.
+#
+#   Law 3 — the verified splice: write, then VERIFY — the version
+#   line must sit inside the Released block exactly once afterwards
+#   with Released above Unreleased; any other outcome restores the
+#   backup and fails the run. A version line never repeats; one
+#   stranded OUTSIDE the block (the broken state) is deleted and the
+#   splice records it where it belongs.
+#
+#   Law 4 — the release's git history, printed while it is made.
+ledger_preflight() {
     local ver="v$1"
-    local tagline="${2:-}"
     if [ ! -f CHANGELOG.md ]; then
         echo -e "  ${YELLOW}!${NC} CHANGELOG.md        -> file absent, nothing to write"
         return 0
     fi
-    # A version line never repeats: the re-run at a version the ledger
-    # already carries (the usual stale-tree re-entry) writes nothing.
-    if grep -qxF "${ver}" CHANGELOG.md; then
-        echo -e "  ${YELLOW}!${NC} CHANGELOG.md        -> ${ver} already recorded, nothing to write"
-        return 0
-    fi
-    local tmp
-    tmp="$(mktemp)"
-    if grep -q '^## \[Released\]$' CHANGELOG.md; then
-        # The section exists. This tool's own shape puts one blank
-        # spacer between the heading and the version lines — the new
-        # version splices in under it, above the current top line.
-        if [ -z "$(sed -n '/^## \[Released\]$/{n;p;}' CHANGELOG.md)" ]; then
-            awk -v ver="${ver}" '
-                /^## \[Released\]$/ && !done {
-                    print
-                    getline spacer
-                    print spacer
-                    print ver
-                    done = 1
-                    next
-                }
-                { print }
-            ' CHANGELOG.md >"${tmp}"
-            mv "${tmp}" CHANGELOG.md
-            echo -e "  ${GREEN}OK${NC} CHANGELOG.md        -> ${ver} (## [Released], newest first)"
-        else
-            rm -f "${tmp}"
-            echo -e "  ${YELLOW}!${NC} CHANGELOG.md        -> unexpected ## [Released] shape (no blank spacer under the heading) — nothing to write"
-            return 0
-        fi
-    else
-        # No section yet — create it above "## [Unreleased]" (the
-        # unreleased work keeps its own section below the ledger).
-        if grep -q '^## \[Unreleased\]$' CHANGELOG.md; then
-            awk -v ver="${ver}" '
-                /^## \[Unreleased\]$/ && !done {
-                    print "## [Released]"
-                    print ""
-                    print ver
-                    print ""
-                    done = 1
-                }
-                { print }
-            ' CHANGELOG.md >"${tmp}"
-            mv "${tmp}" CHANGELOG.md
-            echo -e "  ${GREEN}OK${NC} CHANGELOG.md        -> ${ver} (section created above ## [Unreleased])"
-        else
-            rm -f "${tmp}"
-            echo -e "  ${YELLOW}!${NC} CHANGELOG.md        -> no ## [Unreleased] anchor found — nothing to write"
-            return 0
-        fi
-    fi
-    # The ledger line landed — now carry the release detail. The raw
-    # version rides across: the carry adds its own "v" prefix.
-    changelog_carry_detail "$1" "${tagline}"
-}
 
-# Carry the unreleased detail into the released section. The bare
-# ledger line is not the whole bump record: the notes the running
-# section holds move verbatim into the version's own section:
-# "## [vX.Y.Z] — tagline — date", newest first, spliced directly
-# UNDER the "## [Released]" ledger and ABOVE the running section, so
-# nothing released ever sits below "## [Unreleased]". The running
-# header stays behind for the fresh cycle; the date comes from the
-# system clock in UTC, never hardcoded. Probes: an ambiguous ledger
-# (more than one "## [Released]" or "## [Unreleased]" heading) writes
-# nothing; an empty running section is the expected steady state
-# after a clean carry, not a failure. Bare stray anchors heal first
-# (the heal documents its own law below); only content-bearing strays
-# stay ambiguous.
-
-# The bare stray anchor heal. A "## [Released]" or "## [Unreleased]"
-# heading whose whole body is blank lines is locally provable as
-# litter, and every carry bails into "detail not carried" while the
-# bump walks on. The heal retires bare strays before the honesty
-# probe runs. The keep-one law: a content-bearing anchor keeps the
-# post; when every anchor of the kind is bare, the first one keeps
-# it (the probe still needs its single anchor). Two anchors that
-# BOTH hold notes stay human work — that ambiguity the machine must
-# not resolve by guess, so the probe below keeps refusing exactly as
-# it always has.
-heal_bare_ledger_anchors() {
-    local kind scan tmp starts ends
-    local total own_count content_bearing first_bare is_own i
-    local -a s_lines s_own s_body
-    for kind in Released Unreleased; do
-        scan="$(awk -v kind="${kind}" '
-            /^## / {
-                if (hdr != "") print hdr, k, body
-                hdr = NR
-                k = ($0 == "## [" kind "]") ? "own" : "other"
-                body = 0
-                next
-            }
-            hdr != "" && $0 !~ /^[[:space:]]*$/ { body++ }
-            END { if (hdr != "") print hdr, k, body }
-        ' CHANGELOG.md)"
-        total=0; own_count=0; content_bearing=0; first_bare=""
-        s_lines=(); s_own=(); s_body=()
-        while IFS=' ' read -r line s_kind s_body_count; do
-            is_own=0
-            [ "${s_kind}" = "own" ] && is_own=1
-            s_lines+=("${line}"); s_own+=("${is_own}"); s_body+=("${s_body_count}")
-            if [ "${is_own}" = "1" ]; then
-                own_count=$((own_count + 1))
-                if [ "${s_body_count}" -gt 0 ]; then
-                    content_bearing=$((content_bearing + 1))
-                elif [ -z "${first_bare}" ]; then
-                    first_bare="${line}"
-                fi
-            fi
-        done <<< "${scan}"
-        total="${own_count}"
-        [ "${total}" -gt 1 ] || continue
-        [ "${content_bearing}" -lt 2 ] || continue
-        starts=""
-        ends=""
-        total="$(wc -l < CHANGELOG.md)"
-        for i in "${!s_lines[@]}"; do
-            [ "${s_own[$i]}" = "1" ] || continue
-            [ "${s_body[$i]}" = "0" ] || continue
-            if [ "${content_bearing}" = "0" ] && [ "${s_lines[$i]}" = "${first_bare}" ]; then
-                continue
-            fi
-            if [ $((i + 1)) -lt "${#s_lines[@]}" ]; then
-                starts+="${s_lines[$i]} "
-                ends+="$((s_lines[i + 1] - 1)) "
-            else
-                starts+="${s_lines[$i]} "
-                ends+="${total} "
-            fi
-        done
-        [ -n "${starts}" ] || continue
-        tmp="$(mktemp)"
-        ZENICTRA_HEAL_STARTS="${starts% }" ZENICTRA_HEAL_ENDS="${ends% }" awk '
-            BEGIN {
-                n = split(ENVIRON["ZENICTRA_HEAL_STARTS"], S, " ")
-                m = split(ENVIRON["ZENICTRA_HEAL_ENDS"], E, " ")
-                for (i = 1; i <= n && i <= m; i++) delstart[S[i]] = E[i]
-            }
-            skipping { if (NR <= skipto) next; skipping = 0 }
-            NR in delstart { skipto = delstart[NR]; skipping = 1; next }
-            { print }
-        ' CHANGELOG.md >"${tmp}" && mv "${tmp}" CHANGELOG.md
-        echo -e "  ${GREEN}OK${NC} CHANGELOG.md        -> bare stray ## [${kind}] anchor(s) retired — the ledger heals to its one ${kind}"
-    done
-}
-
-changelog_carry_detail() {
-    heal_bare_ledger_anchors
-    local ver="v$1"
-    local tagline="${2:-}"
-    local date_stamp
-    date_stamp="$(date -u +%Y-%m-%d)"
-    local heading
-    if [ -n "${tagline}" ]; then
-        heading="## [${ver}] — ${tagline} — ${date_stamp}"
-    else
-        heading="## [${ver}] — ${date_stamp}"
-    fi
+    # Law 1a: exactly one of each heading.
     local rcount ucount
     rcount="$(grep -c '^## \[Released\]$' CHANGELOG.md || true)"
     ucount="$(grep -c '^## \[Unreleased\]$' CHANGELOG.md || true)"
-    if [ "${rcount}" != "1" ] || [ "${ucount}" != "1" ]; then
-        echo -e "  ${YELLOW}!${NC} CHANGELOG.md        -> ambiguous ledger (${rcount:-0} ## [Released], ${ucount:-0} ## [Unreleased] headings) — detail not carried"
+    if [ "${rcount}" -gt 1 ] || [ "${ucount}" -gt 1 ]; then
+        echo -e "${RED}FAIL:${NC} CHANGELOG.md        -> ${rcount} '## [Released]' heading(s) and ${ucount} '## [Unreleased]' heading(s); expected exactly one of each. Repair the headings by hand, then re-run." >&2
+        exit 1
+    fi
+
+    # Law 1b: Released must PRECEDE Unreleased.
+    if [ "${rcount}" -eq 1 ] && [ "${ucount}" -eq 1 ]; then
+        local rline uline
+        rline="$(grep -n '^## \[Released\]$' CHANGELOG.md | cut -d: -f1)"
+        uline="$(grep -n '^## \[Unreleased\]$' CHANGELOG.md | cut -d: -f1)"
+        if [ "${rline}" -gt "${uline}" ]; then
+            ledger_relocate_released_block "${rline}"
+        fi
+    fi
+
+    # Law 1c: the owner's pure shape inside the Released block, and
+    # the spacer under its heading (the shape the splice relies on).
+    if [ "${rcount}" -eq 1 ]; then
+        local junk
+        junk="$(awk '/^## \[Released\]$/{f=1;next} f&&/^## /{exit} f&&!/^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/&&!/^$/' CHANGELOG.md | head -3 || true)"
+        if [ -n "${junk}" ]; then
+            echo -e "${RED}FAIL:${NC} CHANGELOG.md        -> foreign content inside ## [Released] (the owner's shape is blank spacers + bare version lines):" >&2
+            printf '%s\n' "${junk}" >&2
+            echo -e "  a ledger this script did not create is not one it rewrites — repair the shape by hand, then re-run." >&2
+            exit 1
+        fi
+        if [ -n "$(sed -n '/^## \[Released\]$/{n;p;}' CHANGELOG.md)" ]; then
+            echo -e "${RED}FAIL:${NC} CHANGELOG.md        -> the blank spacer under ## [Released] is gone (the owner shape is heading, blank line, version lines). Restore the blank line, then re-run." >&2
+            exit 1
+        fi
+    fi
+
+    # Law 2: the semver gate.
+    local top
+    top="$(ledger_versions | head -1)"
+    if [ -n "${top}" ] && ver_lt "${ver}" "${top}" && [ "${FORCE}" != true ]; then
+        echo -e "${RED}FAIL:${NC} ${ver} is not a step up from the ledger's top (${top}) — a stale-tree downgrade, refused. A deliberate release-line reset is recorded with: ./scripts/dev/version-to.sh ${ver#v} --force" >&2
+        exit 1
+    fi
+    if [ -n "${top}" ] && ver_lt "${ver}" "${top}" && [ "${FORCE}" = true ]; then
+        echo -e "  ${YELLOW}!${NC} CHANGELOG.md        -> release-line reset recorded (--force): ${ver} takes the ledger's top position while sorting below ${top}"
+    fi
+
+    # The version line never repeats — and a line stranded OUTSIDE the
+    # block heals in place: the strays go now, the splice below writes
+    # the line where it belongs.
+    local total inside tmp backup
+    total="$(grep -cxF "${ver}" CHANGELOG.md || true)"
+    inside="$(awk '/^## \[Released\]$/{f=1;next} f&&/^## /{exit} f' CHANGELOG.md | grep -cxF "${ver}" || true)"
+    if [ "${total}" -gt 0 ] && [ "${inside}" -eq "${total}" ]; then
+        echo -e "  ${GREEN}OK${NC} CHANGELOG.md        -> ${ver} already recorded in ## [Released]"
         return 0
     fi
-    # The running body: between the "## [Unreleased]" heading and the
-    # next "## " heading, trimmed of its blank frame. A "## " line at
-    # column zero reads as the boundary — the ledger prose keeps its
-    # fences indented, the same shape every heading probe here trusts.
-    local body
-    body="$(awk '
-        /^## \[Unreleased\]$/ { insec = 1; next }
-        insec && /^## / { exit }
-        insec { print }
-    ' CHANGELOG.md | awk 'NF && !s { s = NR } NF { e = NR } { l[NR] = $0 } END { for (i = s; i <= e; i++) print l[i] }')"
-    if [ -z "${body}" ]; then
-        echo -e "  ${GREEN}OK${NC} CHANGELOG.md        -> unreleased section already clean — nothing to carry"
+    if [ "${total}" -gt 0 ]; then
+        tmp="$(mktemp)"
+        grep -vxF "${ver}" CHANGELOG.md >"${tmp}"
+        mv "${tmp}" CHANGELOG.md
+        LEDGER_MUTATED=true
+        echo -e "  ${YELLOW}!${NC} CHANGELOG.md        -> ${ver} recorded OUTSIDE ## [Released] (${total} line(s), ${inside} inside) — deleted; the verified splice below records it properly"
+    fi
+
+    # Law 3: the splice, verified.
+    tmp="$(mktemp)"
+    backup="$(mktemp)"
+    cp CHANGELOG.md "${backup}"
+    if [ "${rcount}" -eq 1 ]; then
+        # The block exists with its verified spacer — the new version
+        # splices in under it, above the current top line.
+        awk -v ver="${ver}" '
+            /^## \[Released\]$/ && !done {
+                print
+                getline spacer
+                print spacer
+                print ver
+                done = 1
+                next
+            }
+            { print }
+        ' CHANGELOG.md >"${tmp}"
+        mv "${tmp}" CHANGELOG.md
+    elif [ "${ucount}" -eq 1 ]; then
+        # No block yet — create it above "## [Unreleased]".
+        awk -v ver="${ver}" '
+            /^## \[Unreleased\]$/ && !done {
+                print "## [Released]"
+                print ""
+                print ver
+                print ""
+                done = 1
+            }
+            { print }
+        ' CHANGELOG.md >"${tmp}"
+        mv "${tmp}" CHANGELOG.md
+    else
+        rm -f "${tmp}" "${backup}"
+        echo -e "  ${YELLOW}!${NC} CHANGELOG.md        -> no ## [Unreleased] anchor found — nothing to write"
         return 0
     fi
-    # One pass, two splices: the carried section lands UNDER the
-    # "## [Released]" ledger — after the heading, its spacer and the
-    # bare version lines, before the first heading that follows (a
-    # previous version section or "## [Unreleased]") — and the running
-    # body drops out of "## [Unreleased]" (the header keeps one blank
-    # spacer for the fresh cycle). Held blanks normalize to exactly one
-    # blank line at every seam. Heading and body ride through temp
-    # FILES, never the environment: a single environment string is
-    # kernel-capped at 128 KiB (MAX_ARG_STRLEN — E2BIG at the exec,
-    # "Argument list too long"), and the carried body is the whole
-    # [Unreleased] section, which grows with every night the ledger
-    # runs (the v1.1.0-alpha.1 cycle crossed 220 KiB and the awk exec
-    # died mid-bump, leaving the tree half-versioned). getline reads
-    # the bytes literally from the files — the same escape-safety
-    # that kept the lane off `awk -v` (prose carries backslashes);
-    # the paths themselves ride -v (a mktemp path carries no escapes).
-    local heading_file body_file
-    heading_file="$(mktemp)" || return 1
-    body_file="$(mktemp)" || { rm -f "${heading_file}"; return 1; }
-    printf '%s\n' "${heading}" >"${heading_file}"
-    printf '%s\n' "${body}" >"${body_file}"
-    local tmp
-    tmp="$(mktemp)" || { rm -f "${heading_file}" "${body_file}"; return 1; }
-    awk -v heading_path="${heading_file}" -v body_path="${body_file}" '
-        BEGIN {
-            h = ""
-            while ((getline line < heading_path) > 0) h = h (h == "" ? "" : ORS) line
-            close(heading_path)
-            b = ""
-            while ((getline line < body_path) > 0) b = b (b == "" ? "" : ORS) line
-            close(body_path)
-        }
-        /^## \[Released\]$/ && !rseen {
-            rseen = 1
-            print
-            next
-        }
-        rseen && !rdone {
-            if ($0 ~ /^## /) {
-                print ""
-                print h
-                print ""
-                print b
-                print ""
-                print
-                if ($0 == "## [Unreleased]") useen = 1
-                rdone = 1
-                next
-            }
-            if ($0 ~ /^[ \t]*$/) {
-                rpending = 1
-                next
-            }
-            if (rpending) {
-                print ""
-                rpending = 0
-            }
-            print
-            next
-        }
-        /^## \[Unreleased\]$/ && !useen {
-            useen = 1
-            print
-            next
-        }
-        useen && !udone {
-            if ($0 ~ /^## /) {
-                print ""
-                print
-                udone = 1
-                next
-            }
-            next
-        }
-        { print }
-        END {
-            if (rseen && !rdone) {
-                print ""
-                print h
-                print ""
-                print b
-            }
-            if (useen && !udone) {
-                # The running section is the last section in the file:
-                # the dropped body leaves the header alone at EOF - close
-                # it with the one blank spacer the fresh cycle rides on.
-                print ""
-            }
-        }
-    ' CHANGELOG.md >"${tmp}"
-    local awk_rc=$?
-    rm -f "${heading_file}" "${body_file}"
-    if [ "${awk_rc}" -ne 0 ]; then
-        rm -f "${tmp}"
-        return 1
+    LEDGER_MUTATED=true
+    total="$(grep -cxF "${ver}" CHANGELOG.md || true)"
+    inside="$(awk '/^## \[Released\]$/{f=1;next} f&&/^## /{exit} f' CHANGELOG.md | grep -cxF "${ver}" || true)"
+    local order_ok=true rnow unow
+    if [ "$(grep -c '^## \[Released\]$' CHANGELOG.md || true)" -eq 1 ] && [ "$(grep -c '^## \[Unreleased\]$' CHANGELOG.md || true)" -eq 1 ]; then
+        rnow="$(grep -n '^## \[Released\]$' CHANGELOG.md | cut -d: -f1)"
+        unow="$(grep -n '^## \[Unreleased\]$' CHANGELOG.md | cut -d: -f1)"
+        [ "${rnow}" -lt "${unow}" ] || order_ok=false
+    else
+        order_ok=false
     fi
-    mv "${tmp}" CHANGELOG.md
-    echo -e "  ${GREEN}OK${NC} CHANGELOG.md        -> detail carried under ## [Released] as ## [${ver}] (${date_stamp})"
+    if [ "${total}" -ne 1 ] || [ "${inside}" -ne 1 ] || [ "${order_ok}" != true ]; then
+        mv "${backup}" CHANGELOG.md
+        echo -e "${RED}FAIL:${NC} CHANGELOG.md        -> the ledger write did not verify (the version line must sit inside ## [Released] exactly once, with Released above Unreleased) — the file was restored, nothing kept." >&2
+        exit 1
+    fi
+    rm -f "${tmp}" "${backup}"
+    if [ "${rcount}" -eq 1 ]; then
+        echo -e "  ${GREEN}OK${NC} CHANGELOG.md        -> ${ver} (## [Released], verified in place)"
+    else
+        echo -e "  ${GREEN}OK${NC} CHANGELOG.md        -> ${ver} (section created above ## [Unreleased], verified in place)"
+    fi
+
+    # Law 4: the release's git history, printed while it is being made.
+    git_release_history "${ver}"
+    return 0
 }
 
 # Sync Cargo.lock to the bumped package. cargo is the authority on
@@ -515,7 +550,7 @@ sibling_lock_sync() {
 if [ $# -eq 0 ]; then
     echo -e "Current version: ${GREEN}v$(current_version)${NC}"
     echo ""
-    echo "Usage: ./scripts/dev/version-to.sh v<VERSION> [--commit] [--tagline \"...\"]"
+    echo "Usage: ./scripts/dev/version-to.sh v<VERSION> [--commit] [--force]"
     exit 0
 fi
 
@@ -523,18 +558,11 @@ NEW_VERSION="${1#v}"
 shift
 
 COMMIT=false
-TAGLINE=""
+FORCE=false
 while [ $# -gt 0 ]; do
     case "${1}" in
     --commit | -c) COMMIT=true ;;
-    --tagline)
-        if [ $# -lt 2 ]; then
-            echo -e "${RED}Error: --tagline needs a value (the words the release commit carries)${NC}" >&2
-            exit 1
-        fi
-        TAGLINE="${2}"
-        shift
-        ;;
+    --force | -f) FORCE=true ;;
     *)
         echo -e "${RED}Unknown option: ${1}${NC}" >&2
         exit 1
@@ -563,16 +591,24 @@ else
     done <<< "${SIBLINGS}"
 fi
 
+# --- The changelog ledger, as a PRE-FLIGHT (before any file is mutated;
+#     the zyntralium NIGHT-bump-1 law): the shape checks, the semver
+#     gate and the verified splice all answer BEFORE a manifest moves.
+#     A refused ledger (a broken shape, a downgrade without --force)
+#     leaves the tree exactly as found. The ledger write is the bare
+#     version line under ## [Released] — nothing is carried. ---
+ledger_preflight "${NEW_VERSION}"
+
 if [ "${ALREADY}" = "true" ]; then
     # The re-run is a recovery door, not a shrug. A bump that died at
     # the resync leaves a half-bumped tree — manifests at target,
     # locks stale — the exact wreckage the recovery must heal. A
     # re-run now runs the same healing legs the fresh bump runs:
-    # locks resync at two speeds, the ledger carries what it refused
-    # when the run died (bare stray anchors heal first). An honest
-    # completed bump re-runs to a quiet no-op — an empty running
-    # section carries nothing. The source-build law keeps this door
-    # lane-free: no committed object stales, nothing regenerates.
+    # the ledger pre-flight above (idempotent — a recorded version
+    # writes nothing, a broken shape heals or refuses), then the
+    # locks resync at two speeds. An honest completed bump re-runs
+    # to a quiet no-op. The registry lane keeps this door honest: a
+    # lane already in parity regenerates nothing.
     echo -e "${YELLOW}Already at v${NEW_VERSION} (root + all own-version siblings) — healing any half-bumped tree, not just reporting.${NC}"
     if [ -f Cargo.lock ]; then
         lock_sync_and_verify "${NEW_VERSION}" || {
@@ -584,7 +620,7 @@ if [ "${ALREADY}" = "true" ]; then
         [ -z "${f}" ] && continue
         sibling_lock_sync "${f}"
     done <<< "${SIBLINGS}"
-    changelog_carry_detail "${NEW_VERSION}" "${TAGLINE}"
+
     exit 0
 fi
 
@@ -664,8 +700,12 @@ else
     echo -e "  ${YELLOW}!${NC} README.md           -> no version surface found (no release URL / versioned example / Version line) — nothing to rewrite"
 fi
 
-# --- Update CHANGELOG.md (the ledger line + the detail carry) ---
-changelog_release "${NEW_VERSION}" "${TAGLINE}"
+
+# --- CHANGELOG.md: written by the ledger pre-flight above ---
+# The version line under ## [Released] is the whole changelog write
+# (night-cybermaster-7, the zyntralium shape); the running notes and
+# the release-detail sections are the owner's and never move.
+echo -e "  ${GREEN}OK${NC} CHANGELOG.md       -> the version line under ## [Released] (written by the ledger pre-flight; nothing carried)"
 
 # --- scripts/build.sh reads dynamically from Cargo.toml, no update needed ---
 echo -e "  ${GREEN}OK${NC} scripts/build.sh    -> auto (reads from Cargo.toml)"
@@ -712,18 +752,14 @@ for f in "${SIBLING_LOCKS[@]:-}"; do
 done
 echo "next: git add ${STAGE_FILES[*]} && git commit"
 
+
 if [ "${COMMIT}" = "true" ]; then
     for f in "${STAGE_FILES[@]}"; do
         [ -e "$f" ] && git add "$f"
     done
-    # The tagline rides the commit subject (the family's release
-    # shape), so the amend-after-bump the tagline used to need is
-    # gone.
-    if [ -n "${TAGLINE}" ]; then
-        git commit -m "release: v${NEW_VERSION} ${TAGLINE}"
-        echo -e "${GREEN}OK Committed: release: v${NEW_VERSION} ${TAGLINE}${NC}"
-    else
-        git commit -m "release: v${NEW_VERSION}"
-        echo -e "${GREEN}OK Committed: release: v${NEW_VERSION}${NC}"
-    fi
+    # The release commit carries the version alone (the family's
+    # release shape); the ledger line and the commit name the same
+    # version, so the history lane finds it by its subject.
+    git commit -m "release: v${NEW_VERSION}"
+    echo -e "${GREEN}OK Committed: release: v${NEW_VERSION}${NC}"
 fi

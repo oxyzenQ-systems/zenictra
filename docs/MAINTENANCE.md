@@ -16,32 +16,42 @@ the owner alone moves the release surface, through the single
 sanctioned tool (`scripts/dev/version-to.sh`, night-infra-1):
 
 ```bash
-./scripts/dev/version-to.sh v0.2.0 --tagline "the machine setup estate" --commit
+./scripts/dev/version-to.sh v0.2.0 --commit
 ```
 
 What it does (all lanes verified in-situ):
 
 1. Validates the version shape (strict v-semver).
-2. Rewrites the root manifest and every own-version sibling
+2. Runs the changelog ledger as a PRE-FLIGHT before any file moves
+   (the zyntralium shape, night-cybermaster-7): the ledger must
+   carry exactly one `## [Released]` and one `## [Unreleased]`
+   heading, Released first, nothing but blank lines and bare
+   version lines inside the Released block (a block sitting below
+   Unreleased relocates above it, loudly; anything else refuses);
+   the bump must be a step up from the ledger's top line by SemVer
+   2.0.0 precedence — a pre-release promotes to its own release,
+   any lower version refuses unless `--force` records the
+   deliberate release-line reset.
+3. Rewrites the root manifest and every own-version sibling
    manifest the scan discovers, wherever it sits (today `ebpf/`
    and `fuzz/`, each carrying its own `version =` line; discovery
    is dynamic — a manifest added tomorrow rides the next bump
    with zero script changes — and segment-scoped: any `/target/`,
    `/vendor/` or `/.git/` path component is excluded at any depth).
-3. Syncs the root `Cargo.lock` and every touched sibling's own
+4. Syncs the root `Cargo.lock` and every touched sibling's own
    lock (two-speed offline/online resync), then verifies every
    member's lock entry actually moved.
-4. Writes the `## [Released]` ledger line into CHANGELOG.md and
-   CARRIES the release detail: the notes the cycle accumulated
-   under `## [Unreleased]` move verbatim into the version's own
-   section (`## [vX.Y.Z] — tagline — date`), spliced directly
-   under the `[Released]` ledger. Probed honestly: a missing file,
-   a missing anchor, an already-recorded version, or an ambiguous
-   ledger warns and writes nothing — a ledger this tool did not
-   create is not one it rewrites. The README version surface is
-   probed the same way (none exists — the honest no-surface
-   verdict is the expected steady state).
-5. `--commit` rides the release commit with its tagline.
+5. Writes the bare version line under `## [Released]` in
+   CHANGELOG.md, newest first — and NOTHING else. The running
+   notes under `## [Unreleased]` stay where the owner wrote them;
+   no section is carried, spliced, dated or titled by the tool (the
+   detail carry it once performed is gone). The write is verified
+   (the line inside the block exactly once, Released above
+   Unreleased) and a failed verification restores the file. A
+   re-run at a recorded version writes nothing. The README version
+   surface is probed the same way (none exists — the honest
+   no-surface verdict is the expected steady state).
+6. `--commit` rides the release commit (`release: vX.Y.Z`).
 
 The MSRV pairing (the root `rust-version` must equal the stable
 channel pin) moves only when the toolchain pin moves. The commit
@@ -134,11 +144,13 @@ answers the question you are asking.
 ## Cutting a release (the owner's moves, in order)
 
 1. Bump through the one command — `./scripts/dev/version-to.sh
-   vX.Y.Z --tagline "..." --commit` moves the root manifest, both
-   sibling manifests, every lock, and the CHANGELOG ledger with
-   its carry in one change (the tool above; the two-file rule it
-   replaces is still the law it enforces — never one file alone).
-2. The commit rides with its tagline; let the fleet run green.
+   vX.Y.Z --commit` moves the root manifest, both sibling
+   manifests, every lock, and the CHANGELOG ledger line in one
+   change (the tool above; the two-file rule it replaces is still
+   the law it enforces — never one file alone). The ledger write
+   is the version line alone; the notes and the release-detail
+   sections are yours to place.
+2. The release commit lands; let the fleet run green.
 3. Tag `vX.Y.Z` (strict v-semver; a hyphen suffix marks the
    pre-release — the hyphen law classifies it).
 4. The Release lane builds the v3 static-musl artifact (the one

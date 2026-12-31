@@ -57,9 +57,10 @@
 #      scripts/gates/check-prebuilt-parity.sh: the ebpf-prebuilt/
 #      object vs the ebpf/ tree it claims to carry)
 #  14. Version-to batteries (the bump's regression tests —
-#      scripts/dev/test-version-to-changelog.sh: the ledger carry
-#      lane, ten fixtures; scripts/dev/test-version-to-sibling-scan.sh:
-#      the adaptive discovery lane, ten fixtures)
+#      scripts/dev/test-version-to-changelog.sh: the ledger
+#      pre-flight lane (shape, semver gate, verified splice, the
+#      no-carry law), thirteen fixtures; scripts/dev/test-version-to-sibling-scan.sh:
+#      the adaptive discovery lane, eleven fixtures)
 #  15. Rust source LOC cap + src root layout (night-cybercryo-3, the
 #      zyntralium twin — scripts/gates/check-loc.sh: every .rs file
 #      tree-wide under the hard 600-line cap, no exemptions; src/
@@ -549,17 +550,19 @@ fi
 echo "==> [14/17] version-to batteries (the bump's regression tests)"
 
 # night-infra-1: the bump lane is code, and code regresses — the
-# carry battery (ten fixtures over the ledger line and the
-# [Unreleased] carry: placement, verbatim body, idempotence, refusal
-# shapes) and the discovery battery (ten fixtures over the sibling
-# scan: deep lanes, /target//vendor//.git invisibility, deterministic
-# rewrites). Both green means the one sanctioned bump tool still
-# moves every lane it claims to move. The batteries print their own
-# fixture verdicts; the orchestrator shows them through.
+# ledger battery (thirteen fixtures over the changelog pre-flight:
+# the one-line write, the no-carry law, idempotence, the refusal
+# shapes, the relocation, the semver gate, the comparator, the
+# stranded-line heal) and the discovery battery (eleven fixtures
+# over the sibling scan: deep lanes, /target//vendor//.git
+# invisibility, deterministic rewrites). Both green means the one
+# sanctioned bump tool still moves every lane it claims to move —
+# and nothing it does not. The batteries print their own fixture
+# verdicts; the orchestrator shows them through.
 if bash scripts/dev/test-version-to-changelog.sh; then
     ok "[14] version-to changelog battery: green"
 else
-    section_fail 14 "the changelog carry battery failed — run scripts/dev/test-version-to-changelog.sh for the findings"
+    section_fail 14 "the changelog ledger battery failed — run scripts/dev/test-version-to-changelog.sh for the findings"
 fi
 if bash scripts/dev/test-version-to-sibling-scan.sh; then
     ok "[14] version-to sibling-scan battery: green"

@@ -8,9 +8,12 @@ Dated, honest, and owner-written. Versions are bumped by the owner
 only (scripts/dev/version-to.sh, the one command); the format
 follows the estate's free-form standard: what landed, what it
 proved, what it deliberately did not. The family ledger shape (the
-zylaxion night-ledger-1 standard, adopted night-infra-1): the
-`## [Released]` list above, each release's own section under it,
-the running cycle under `## [Unreleased]` at the bottom.
+zylaxion night-ledger-1 standard, adopted night-infra-1; re-cut on
+the zyntralium shape at night-cybermaster-7): the `## [Released]`
+list above — the bump tool writes the bare version line there and
+nothing else — the release-detail sections under it, and the
+running cycle under `## [Unreleased]` at the bottom, where the
+owner's notes stay until the owner moves them.
 
 ## [Released]
 
