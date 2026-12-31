@@ -2,18 +2,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! Centralised error/warning formatting and the semantic color tiers
-//! (the zylaxion lane, trimmed to zenictra's surfaces).
+//! (the zyntralium labeled lane — the estate's one grammar).
 //!
 //! All user-facing error and warning messages go through these helpers
-//! to guarantee a consistent prefix and one palette:
+//! to guarantee one labeled shape and one palette:
 //!
-//!   - errors:   `zenictra: error: <message>` — bold red label, red body
-//!   - warnings: `zenictra: warning: <message>` — bold yellow label,
-//!     yellow body
+//!   - errors:   `error: <message>` — bold red label, red body
+//!   - warnings: `! <message>` — bold yellow label, yellow body
 //!
-//! This matches the GNU coding-standard convention used by `gcc`,
-//! `clang`, `make`, etc., and makes it trivial for users to `grep`
-//! zenictra's output for errors.
+//! The label leads the line and nothing precedes it (the GNU
+//! program-name prefix the zylaxion lineage carried is retired —
+//! night-cybermaster-6's third read: the reference prints `error:`
+//! and `!`, byte for byte, and a user greps the label). The run's
+//! own narration (the verbose ledger, the scene facts) is not an
+//! error or a warning and keeps its own voice on its own stream.
 //!
 //! # The palette (night-improve-6, the family contract)
 //!
@@ -120,46 +122,68 @@ pub(crate) fn emit(text: &str) {
 
 /// Print an error message to stderr in the standard format.
 ///
-/// Format: `zenictra: error: <message>\n` — bold red label, red body.
+/// Format: `error: <message>\n` — bold red label, red body.
 /// Suggestion lines inside a multi-line body (`tip:`, `hint:`, `fix:`)
 /// ride the calm-grey tier; a tip quoting a runnable command rides the
 /// status-green tier.
 #[inline]
 pub fn error(msg: impl AsRef<str>) {
-    emit_labeled("error", ERROR_BOLD_OPEN, ERROR_OPEN, msg.as_ref());
+    emit(&render_labeled(
+        "error:",
+        ERROR_BOLD_OPEN,
+        ERROR_OPEN,
+        msg.as_ref(),
+        color_enabled(),
+    ));
 }
 
 /// Print a warning message to stderr in the standard format.
 ///
-/// Format: `zenictra: warning: <message>\n` — bold yellow label,
-/// yellow body, the same suggestion-line classification as errors.
+/// Format: `! <message>\n` — bold yellow label, yellow body, the
+/// same suggestion-line classification as errors.
 #[inline]
 pub fn warning(msg: impl AsRef<str>) {
-    emit_labeled("warning", WARN_BOLD_OPEN, WARN_OPEN, msg.as_ref());
+    emit(&render_labeled(
+        "!",
+        WARN_BOLD_OPEN,
+        WARN_OPEN,
+        msg.as_ref(),
+        color_enabled(),
+    ));
 }
 
-/// The labeled lane renderer. Line 0 carries the GNU label; the body
-/// is wrapped per line — suggestion lines demote to the calm tier,
-/// runnable tips promote to green, everything else rides the lane
-/// color. Mono mode reproduces the exact plain prefix byte-for-byte.
-fn emit_labeled(label: &str, label_open: &str, body_open: &str, msg: &str) {
-    if !color_enabled() {
-        emit(&format!("zenictra: {label}: {msg}"));
-        return;
-    }
+/// The labeled lane renderer, pure (the reference's
+/// `render_labeled_block` shape). Line 0 carries the label and the
+/// first body line; every later line is classified — suggestion lines
+/// demote to the calm tier, runnable tips promote to green, everything
+/// else rides the lane color. Mono mode is the exact plain text,
+/// byte for byte: `error: <message>`, `! <message>`.
+fn render_labeled(
+    label: &str,
+    label_open: &str,
+    body_open: &str,
+    msg: &str,
+    colored: bool,
+) -> String {
     let mut out = String::with_capacity(msg.len() + 64);
     for (i, line) in msg.lines().enumerate() {
         if i == 0 {
-            out.push_str(&format!(
-                "{label_open}zenictra: {label}:{RESET} {body_open}{line}{RESET}"
-            ));
-        } else {
+            if colored {
+                out.push_str(&format!(
+                    "{label_open}{label}{RESET} {body_open}{line}{RESET}"
+                ));
+            } else {
+                out.push_str(&format!("{label} {line}"));
+            }
+        } else if colored {
             out.push_str(&wrap_body_line(line, body_open));
+        } else {
+            out.push_str(line);
         }
         out.push('\n');
     }
     out.pop(); // no trailing newline — emit adds it
-    emit(&out);
+    out
 }
 
 /// Classify and color one continuation line of a labeled block.
@@ -295,3 +319,7 @@ pub(crate) fn print_stderr_render(rendered: &clap::builder::StyledStr) {
     let mut err = std::io::stderr().lock();
     let _ = err.write_all(text.as_bytes());
 }
+
+#[cfg(test)]
+#[path = "../../test/output_labeled_tests.rs"]
+mod labeled_tests;

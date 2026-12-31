@@ -109,24 +109,24 @@ pub fn run(verbose: bool) -> i32 {
     match crate::ebpf::floor::kernel_floor_verdict(release.as_deref()) {
         None => {}
         Some(crate::ebpf::floor::FloorVerdict::TooOld { release: seen }) => {
-            eprintln!(
-                "zenictra: kernel {seen} is below the 6.6 LTS minimum — this build refuses \
+            crate::output::error(format!(
+                "kernel {seen} is below the 6.6 LTS minimum — this build refuses \
                  to run here (the fentry input tap needs the 6.6+ kernel lane)"
-            );
+            ));
             return 1;
         }
         Some(crate::ebpf::floor::FloorVerdict::Unverifiable { detail }) => {
-            eprintln!("zenictra: {detail}");
+            crate::output::error(detail);
             return 1;
         }
     }
     if let Some(crate::ebpf::floor::CeilingVerdict::BeyondTested { release: seen }) =
         crate::ebpf::floor::kernel_ceiling_verdict(release.as_deref())
     {
-        eprintln!(
-            "zenictra: kernel {seen} is newer than the newest tested line (7.4) — too \
+        crate::output::warning(format!(
+            "kernel {seen} is newer than the newest tested line (7.4) — too \
              latest: no smooth-run promise at this line, running with care, as tuned"
-        );
+        ));
     }
 
     // 1. The control plane: refuse honestly when the tap is not
@@ -134,7 +134,7 @@ pub fn run(verbose: bool) -> i32 {
     let mut control = match open_control_array() {
         Ok(map) => map,
         Err(e) => {
-            eprintln!("zenictra: {e}");
+            crate::output::error(e);
             return 1;
         }
     };
@@ -148,21 +148,20 @@ pub fn run(verbose: bool) -> i32 {
             if pid == my_pid_u32 {
                 // Impossible (we did not write it yet) — but the
                 // honest branch names it rather than unwrapping.
-                eprintln!("zenictra: the pid slot already holds this process");
+                crate::output::error("the pid slot already holds this process");
                 return 1;
             }
             if player::pid_is_alive(pid) {
-                eprintln!(
-                    "zenictra: a player is already running (pid {pid}) — run `zenictra off` \
-                     first"
-                );
+                crate::output::error(format!(
+                    "a player is already running (pid {pid}) — run `zenictra off` first"
+                ));
                 return 1;
             }
             eprintln!("zenictra: taking over a stale player slot (pid {pid} is gone)");
         }
         Ok(_) => {}
         Err(e) => {
-            eprintln!("zenictra: the player pid slot is unreadable: {e}");
+            crate::output::error(format!("the player pid slot is unreadable: {e}"));
             return 1;
         }
     }
@@ -176,11 +175,11 @@ pub fn run(verbose: bool) -> i32 {
     //     input_event()). Refuse honestly, naming the re-attach.
     let zero: u32 = 0;
     if let Err(e) = control.set(control::ECHO_SUPPRESS, &zero, 0) {
-        eprintln!(
-            "zenictra: the pinned control map predates the 50-key echo lane (slot write \
+        crate::output::error(format!(
+            "the pinned control map predates the 50-key echo lane (slot write \
              failed: {e}) — run `zenictra detach` then `zenictra attach` (the pin owner) \
              to re-pin the current control plane"
-        );
+        ));
         return 1;
     }
 
@@ -194,7 +193,7 @@ pub fn run(verbose: bool) -> i32 {
     let mut config = match Config::load() {
         Ok(config) => config,
         Err(e) => {
-            eprintln!("zenictra: {e}");
+            crate::output::error(e.to_string());
             return 1;
         }
     };
@@ -204,7 +203,8 @@ pub fn run(verbose: bool) -> i32 {
     // the run's own facts land one line each — a fact a line, no
     // paragraph walls, no double blank runs. Everything a line says
     // stays true for the whole run; everything transient (warnings,
-    // errors) keeps the "zenictra:" prefix on stderr.
+    // errors) rides the labeled lanes on stderr (`error:`, `!` — the
+    // reference's grammar, night-cybermaster-6's third read).
     //
     // night-cybergym-12, the two-modes law (the owner's ask: "separate
     // the 'zenictra on' clean non-debug mode from 'zenictra on
@@ -261,7 +261,7 @@ pub fn run(verbose: bool) -> i32 {
     let settings = match crate::settings::Settings::load(&config) {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("zenictra: {e}");
+            crate::output::error(e.to_string());
             return 1;
         }
     };
@@ -295,7 +295,7 @@ pub fn run(verbose: bool) -> i32 {
     let mut scene = match Scene::connect(&config, &settings) {
         Ok(scene) => scene,
         Err(e) => {
-            eprintln!("zenictra: the Wayland scene cannot start: {e}");
+            crate::output::error(format!("the Wayland scene cannot start: {e}"));
             return 1;
         }
     };
@@ -415,7 +415,7 @@ pub fn run(verbose: bool) -> i32 {
     ) {
         Ok(injector) => injector,
         Err(e) => {
-            eprintln!("zenictra: {e}");
+            crate::output::error(e.to_string());
             return 1;
         }
     };
@@ -443,7 +443,7 @@ pub fn run(verbose: bool) -> i32 {
     ) {
         Ok(touch) => touch,
         Err(e) => {
-            eprintln!("zenictra: {e}");
+            crate::output::error(e.to_string());
             return 1;
         }
     };
@@ -489,7 +489,7 @@ pub fn run(verbose: bool) -> i32 {
     let mut events = match open_events_ring() {
         Ok(ring) => ring,
         Err(e) => {
-            eprintln!("zenictra: {e}");
+            crate::output::error(e);
             return 1;
         }
     };
@@ -500,12 +500,14 @@ pub fn run(verbose: bool) -> i32 {
     //    without a bell. From this point on, EVERY exit path cleans
     //    the gate.
     if let Err(e) = control.set(control::PLAYER_PID, &my_pid_u32, 0) {
-        eprintln!("zenictra: registering the player pid failed: {e} — the gate stays closed");
+        crate::output::error(format!(
+            "registering the player pid failed: {e} — the gate stays closed"
+        ));
         return 1;
     }
     let one: u32 = 1;
     if let Err(e) = control.set(control::ENABLED, &one, 0) {
-        eprintln!("zenictra: opening the gate failed: {e}");
+        crate::output::error(format!("opening the gate failed: {e}"));
         // The pid write is ours — undo it.
         let zero: u32 = 0;
         let _ = control.set(control::PLAYER_PID, &zero, 0);
@@ -519,7 +521,7 @@ pub fn run(verbose: bool) -> i32 {
     let mut dropped = match open_dropped_ledger() {
         Ok(ledger) => ledger,
         Err(e) => {
-            eprintln!("zenictra: {e}");
+            crate::output::error(e);
             return 1;
         }
     };
@@ -552,18 +554,16 @@ pub fn run(verbose: bool) -> i32 {
     //    writes: another verb may have written the same zeros already.
     let zero: u32 = 0;
     if let Err(e) = control.set(control::ENABLED, &zero, 0) {
-        eprintln!(
-            "zenictra: WARNING: closing the gate on exit failed: {e} — run `zenictra off` \
-             by hand"
-        );
+        crate::output::warning(format!(
+            "closing the gate on exit failed: {e} — run `zenictra off` by hand"
+        ));
     }
     if let Ok(pid) = control.get(&control::PLAYER_PID, 0)
         && pid == my_pid_u32
         && control.set(control::PLAYER_PID, &zero, 0).is_err()
     {
-        eprintln!(
-            "zenictra: WARNING: clearing the player pid slot failed — the next `on` \
-             handles the stale slot"
+        crate::output::warning(
+            "clearing the player pid slot failed — the next `on` handles the stale slot",
         );
     }
 

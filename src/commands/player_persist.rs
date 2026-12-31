@@ -31,18 +31,20 @@ pub(crate) fn space_pristine_pad(scene: &mut Scene, config: &mut Config, setting
     };
     let layout = spaced.bubbles;
     if let Err(e) = scene.replace_layout(layout.clone()) {
-        eprintln!("zenictra: the pristine pad could not follow this output: {e}");
+        crate::output::warning(format!(
+            "the pristine pad could not follow this output: {e}"
+        ));
         return;
     }
     if let Err(e) = config.set_layout(layout) {
-        eprintln!("zenictra: the pristine pad could not be taken: {e}");
+        crate::output::warning(format!("the pristine pad could not be taken: {e}"));
         return;
     }
     if let Err(e) = crate::settings::save_unified(config, settings) {
-        eprintln!(
-            "zenictra: the pristine pad could not be saved for this output ({e}) — it lives \
+        crate::output::warning(format!(
+            "the pristine pad could not be saved for this output ({e}) — it lives \
              for this session only"
-        );
+        ));
     }
 }
 

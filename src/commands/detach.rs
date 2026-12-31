@@ -23,9 +23,9 @@ pub fn run() -> i32 {
     if !loader::current_user_is_root()
         && !(pin::pins_removable_by_current_user() && pin::pin_dir_removable_by_current_user())
     {
-        eprintln!(
-            "zenictra: this user cannot detach — the pins are not theirs to unlink (root \
-             always can: sudo zenictra detach)"
+        crate::output::error(
+            "this user cannot detach — the pins are not theirs to unlink (root \
+             always can: sudo zenictra detach)",
         );
         return 1;
     }
@@ -43,19 +43,19 @@ pub fn run() -> i32 {
             0
         }
         pin::PinDirRemoval::LeftForeignEntries => {
-            eprintln!(
-                "zenictra: the pin directory {} holds entries zenictra did not create — \
+            crate::output::warning(format!(
+                "the pin directory {} holds entries zenictra did not create — \
                  the pins are removed, the foreign entries stay; remove them by hand",
                 pin::PIN_DIR
-            );
+            ));
             1
         }
         pin::PinDirRemoval::Unexpected(e) => {
-            eprintln!(
-                "zenictra: the pin directory {} could not be removed: {e} — the pins are \
+            crate::output::warning(format!(
+                "the pin directory {} could not be removed: {e} — the pins are \
                  removed and the tap is detached; an empty directory stub may remain",
                 pin::PIN_DIR
-            );
+            ));
             1
         }
     }

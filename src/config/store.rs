@@ -150,13 +150,16 @@ impl Config {
         let strays = stray_tomls_in(path.parent(), path.file_name());
         if !strays.is_empty() {
             let chosen = path.display();
+            // The mono label spelled directly: the overlay-spike
+            // binary compiles this file too, where no output module
+            // exists — the text is the labeled lane's own.
             eprintln!(
-                "zenictra: WARNING: config collision detected — {} runs; {} other toml \
+                "! config collision detected — {} runs; {} other toml \
                  file(s) in the same directory are IGNORED: {}. The law is ONE config \
                  file; move or delete the strays (they are never read)",
                 chosen,
                 strays.len(),
-                strays.join(", ")
+                strays.join(", "),
             );
         }
         Self::load_at(&path)

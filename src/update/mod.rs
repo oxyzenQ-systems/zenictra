@@ -28,6 +28,7 @@
 //!   answers with a disclosed verdict and exit 0, never a second
 //!   fetch; every failure fails open.
 
+use std::io::IsTerminal as _;
 use std::process::Command;
 
 mod cooldown;
@@ -218,10 +219,15 @@ pub fn check_update(current_version: &str) -> Result<(), String> {
     }
 
     // The honest slow-path lane: a 15 s network load must not sit
-    // silent (a silent fetch reads as a hang). One plain line — no
-    // spinner games, no erase — the "clean, not dumped" law; the
-    // verdict banner prints after, from a fresh line.
-    crate::output::print_stdout_line("zenictra: checking for updates (up to 15 s)...");
+    // silent on a terminal (a silent fetch reads as a hang). One
+    // plain line, nothing before it — the reference's piped-run law
+    // (a captured stream never sees narration, so the piped output
+    // is the report alone, byte for byte) and zenictra's own
+    // no-spinner law; the verdict banner prints after, from a fresh
+    // line.
+    if std::io::stdout().is_terminal() {
+        crate::output::print_stdout_line("checking for updates (up to 15 s)...");
+    }
     let output = Command::new("curl")
         .args([
             "--silent",

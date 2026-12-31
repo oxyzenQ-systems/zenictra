@@ -14,7 +14,7 @@ pub fn run() -> i32 {
             0
         }
         Err(e) => {
-            eprintln!("zenictra: attach failed: {e}");
+            crate::output::error(format!("attach failed: {e}"));
             1
         }
     }

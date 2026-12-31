@@ -150,14 +150,18 @@ pub fn plant_fresh() -> Result<PathBuf, SettingsError> {
                 path.display()
             )),
             Err(e) => {
-                eprintln!("zenictra: {e} — planting the fresh estate");
+                // The mono labels in this file are spelled directly:
+                // the overlay-spike binary compiles it too, where no
+                // output module exists — the text is the labeled
+                // lane's own.
+                eprintln!("! {e} — planting the fresh estate");
                 Ok(())
             }
         },
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(e) => {
             eprintln!(
-                "zenictra: {} is unreadable ({e}) — planting the fresh estate",
+                "! {} is unreadable ({e}) — planting the fresh estate",
                 path.display()
             );
             Ok(())
@@ -165,7 +169,7 @@ pub fn plant_fresh() -> Result<PathBuf, SettingsError> {
     };
     match verdict {
         Err(refusal) => {
-            eprintln!("zenictra: {refusal}");
+            eprintln!("error: {refusal}");
             Err(SettingsError::Validate(refusal))
         }
         Ok(()) => {
@@ -206,7 +210,7 @@ fn set_mode(path: &Path, mode: u32) {
             perms.set_mode(mode);
             if let Err(e) = std::fs::set_permissions(path, perms) {
                 eprintln!(
-                    "zenictra: could not set mode {mode:o} on {} ({e}) — the hash \
+                    "! could not set mode {mode:o} on {} ({e}) — the hash \
                      verification stays the tamper detector",
                     path.display()
                 );

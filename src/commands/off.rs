@@ -27,7 +27,7 @@ pub fn run() -> i32 {
     let mut control = match open_control_array() {
         Ok(map) => map,
         Err(e) => {
-            eprintln!("zenictra: {e}");
+            crate::output::error(e);
             return 1;
         }
     };
@@ -36,10 +36,10 @@ pub fn run() -> i32 {
     // the same write, and the kernel gate reads ONLY this slot.
     let zero: u32 = 0;
     if let Err(e) = control.set(control::ENABLED, &zero, 0) {
-        eprintln!(
-            "zenictra: closing the gate failed: {e} — the pins may not be writable \
+        crate::output::warning(format!(
+            "closing the gate failed: {e} — the pins may not be writable \
                    (is this the user the pins were handed to?)"
-        );
+        ));
         return 1;
     }
 

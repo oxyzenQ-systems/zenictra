@@ -23,7 +23,7 @@ pub fn run() -> i32 {
             0
         }
         Err(e) => {
-            eprintln!("zenictra: {e}");
+            crate::output::error(e.to_string());
             1
         }
     }
