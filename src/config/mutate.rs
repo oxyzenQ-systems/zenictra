@@ -11,18 +11,26 @@
 use super::*;
 
 impl Config {
-    /// The default layout — the movement square the first run
-    /// plants. Since night-cybergym-3 the pad is ARROW-KEYED (the
-    /// owner's law: "the default arrows use the real arrow function,
-    /// not the key 'a' — that was a lie"): each bubble fires on its
-    /// own arrow key and injects that real arrow event, so the fresh
-    /// install scrolls on the arrow keys themselves — and the whole
-    /// a..z alphabet stays FREE for the owner's binds (the old pad
-    /// consumed w/a/s/d; the "key 'a' is already bound" wall the
-    /// owner hit on a fresh install is gone by construction). A
-    /// pointer bubble is one deleted `inject` line away. The owner
-    /// drags the pad to its real home (and the drag-save writes the
-    /// result back).
+    /// The default layout — the three-button row the first run
+    /// plants (night-cybermaster-7, the owner's law: a fresh setup
+    /// uses the keys `a`, `b`, `c`, not the arrows). Each bubble is
+    /// keyed by its own letter and is a POINTER bubble — the touch
+    /// at its center, the default a character key carries
+    /// ([`crate::config::default_inject_for`]) — so the fresh pad
+    /// reads as three letter buttons the owner drags, rebinds, or
+    /// retargets into a real arrow button (the retarget lane below).
+    /// Three letters of the 50-key domain are spent on purpose; the
+    /// other 47 stay free for the owner's binds. A pointer bubble is
+    /// one deleted `inject` line away. The owner drags the pad to
+    /// its real home (and the drag-save writes the result back).
+    ///
+    /// History, so the law is not re-litigated by accident: the
+    /// arrow-keyed square (night-cybergym-3) replaced an older
+    /// w/a/s/d pad; the owner's later word (night-cybermaster-7)
+    /// replaced the square with this row. An install that still
+    /// carries the arrow square is simply no longer PRISTINE
+    /// ([`Self::layout_is_pristine`]): it keeps its layout as
+    /// written and is never re-scaled or rewritten by this default.
     pub fn default_config() -> Self {
         Self {
             // The console parks in the reserved top-right corner
@@ -31,37 +39,35 @@ impl Config {
             // The window stands at the canvas's center until the
             // owner drags its header grip (night-cybergym-3).
             window: None,
+            // A horizontal row on the 1920x1200 base canvas, the
+            // 110 px pitch the earlier pad used; every bubble whole
+            // on screen down to the 640x480 canvas floor (the
+            // proportion tests pin it).
             bubbles: vec![
                 Bubble {
-                    key: Key::Arrow(Arrow::Up),
+                    key: Key::Char('a'),
                     x: 120,
                     y: 560,
-                    inject: BubbleInject::ArrowUp,
+                    inject: BubbleInject::Pointer,
                 },
                 Bubble {
-                    key: Key::Arrow(Arrow::Left),
-                    x: 120,
-                    y: 720,
-                    inject: BubbleInject::ArrowLeft,
-                },
-                Bubble {
-                    key: Key::Arrow(Arrow::Down),
-                    x: 230,
-                    y: 720,
-                    inject: BubbleInject::ArrowDown,
-                },
-                Bubble {
-                    key: Key::Arrow(Arrow::Right),
+                    key: Key::Char('b'),
                     x: 230,
                     y: 560,
-                    inject: BubbleInject::ArrowRight,
+                    inject: BubbleInject::Pointer,
+                },
+                Bubble {
+                    key: Key::Char('c'),
+                    x: 340,
+                    y: 560,
+                    inject: BubbleInject::Pointer,
                 },
             ],
         }
     }
 
     /// The default layout for a canvas (night-masterzen-3): the
-    /// arrow pad below the canvas's center, proportionally spaced —
+    /// default row below the canvas's center, proportionally spaced —
     /// the same pad `default_config` plants for
     /// [`crate::settings::DEFAULT_CANVAS`], scaled to the canvas.
     /// A bigger canvas spreads the pad out instead of parking it in
@@ -263,10 +269,11 @@ impl Config {
     /// arrow button — key and inject both the named arrow, the icon
     /// the arrow's glyph, the function the real arrow event ("press
     /// the right arrow on the selected bubble and it is the
-    /// right-arrow button now"). The letters stay free: the default
-    /// pad owns no letter, so a fresh install's a..z answer nobody
-    /// but the owner. A collision refuses honestly (another bubble
-    /// already owns that arrow key). The caller saves.
+    /// right-arrow button now"). The default pad owns only the
+    /// letters a, b and c (night-cybermaster-7): every other key of
+    /// the 50-key domain answers nobody on a fresh install but the
+    /// owner. A collision refuses honestly (another bubble already
+    /// owns that arrow key). The caller saves.
     pub fn retarget_arrow(&mut self, from: Key, arrow: Arrow) -> Result<(), ConfigError> {
         let to = Key::Arrow(arrow);
         if from == to {

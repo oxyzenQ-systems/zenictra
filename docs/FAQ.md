@@ -599,9 +599,12 @@ enter's own serial is the only legal argument for the shape).
 Since night-masterzen-1: yes — an ARROW bubble injects the real
 arrow key instead of a click. Set `inject = "up"` (or `"down"`,
 `"left"`, `"right"`) on a hold bubble, press-and-hold its key, and
-the character walks; two held arrows walk a diagonal. The default
-movement square (W/A/S/D on a fresh install) ships with the four
-arrows — hold `w` and the character walks up. Delete the `inject`
+the character walks; two held arrows walk a diagonal. The fresh
+pad is the a/b/c pointer row (night-cybermaster-7) and owns no
+arrow: in the edit mode, press an arrow on the selected bubble and
+it becomes that arrow's button (key and inject both), or write the
+`inject` line by hand — then hold the bubble's key and the
+character walks. Delete the `inject`
 line to get the touch back. The four arrow keycodes ride the
 POINTER device (the oQs-ZADC split: keys are the pointer's, touches are
 the touchscreen's — the kernel-side
@@ -613,7 +616,8 @@ lifted independently, no button, no axes).
 ### Does the first-run layout fit my screen?
 
 Yes, since night-cybermaster-5. A missing config plants the
-default arrow pad, and the moment the compositor names the output
+default pad (the a/b/c pointer row since night-cybermaster-7), and
+the moment the compositor names the output
 `on` spaces that pad for the output it named — proportionally,
 every bubble on screen whatever the panel — and writes the file
 once. The `canvas` line in the file is only the fallback for a

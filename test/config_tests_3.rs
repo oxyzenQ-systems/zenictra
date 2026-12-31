@@ -85,7 +85,7 @@ fn a_pristine_layout_follows_another_canvas_and_never_the_owner_s() {
         Config::default_config_for((1280, 720)).bubbles
     );
     assert!(
-        config.set_position(Key::Arrow(Arrow::Up), 121, 560),
+        config.set_position(Key::Char('a'), 121, 560),
         "the move lands"
     );
     assert!(
@@ -96,6 +96,62 @@ fn a_pristine_layout_follows_another_canvas_and_never_the_owner_s() {
         config.pristine_for((1280, 720)).is_none(),
         "the owner's arrangement never re-scales"
     );
+}
+
+#[test]
+fn the_retired_arrow_square_keeps_its_layout_and_is_no_longer_pristine() {
+    // night-cybermaster-7: the default pad became the a/b/c row.
+    // An install that still carries the arrow-keyed square the
+    // earlier default planted (night-cybergym-3) is a valid layout
+    // the owner may have been using for weeks: it loads whole, it
+    // validates, and it is NOT pristine — so the adaptive canvas
+    // never re-spaces it and nothing ever rewrites it into the new
+    // default behind the owner's back.
+    let retired = Config {
+        console: None,
+        window: None,
+        bubbles: vec![
+            Bubble {
+                key: Key::Arrow(Arrow::Up),
+                x: 120,
+                y: 560,
+                inject: BubbleInject::ArrowUp,
+            },
+            Bubble {
+                key: Key::Arrow(Arrow::Left),
+                x: 120,
+                y: 720,
+                inject: BubbleInject::ArrowLeft,
+            },
+            Bubble {
+                key: Key::Arrow(Arrow::Down),
+                x: 230,
+                y: 720,
+                inject: BubbleInject::ArrowDown,
+            },
+            Bubble {
+                key: Key::Arrow(Arrow::Right),
+                x: 230,
+                y: 560,
+                inject: BubbleInject::ArrowRight,
+            },
+        ],
+    };
+    retired
+        .validate()
+        .expect("the retired square still validates");
+    assert!(
+        !retired.layout_is_pristine(),
+        "the new default is the a/b/c row"
+    );
+    assert!(
+        retired.pristine_for((1280, 720)).is_none(),
+        "a layout the owner may have lived with is never re-scaled"
+    );
+    // And the written form of the retired square still parses back
+    // whole — the file on disk is not stranded by the default change.
+    let again = Config::parse(&retired.to_toml()).expect("the retired square parses");
+    assert_eq!(again, retired);
 }
 
 /// night-cybermaster-6, the LTS close's second read: the one-spelling

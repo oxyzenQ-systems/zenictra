@@ -34,21 +34,50 @@ fn the_default_layout_validates_and_round_trips() {
     let text = config.to_toml();
     let again = Config::parse(&text).expect("the written default parses");
     assert_eq!(config, again);
-    // The movement square, ARROW-KEYED (night-cybergym-3): the pad
-    // fires on the arrow keys themselves and the letters stay free.
+    // The default pad (night-cybermaster-7, the owner's law: a fresh
+    // setup uses the keys a, b, c, not the arrows): three LETTER
+    // bubbles, each a pointer bubble — the touch at its center, the
+    // default a character key carries — and no arrow on the pad.
     assert_eq!(
         config.bubbles.iter().map(|b| b.key).collect::<Vec<_>>(),
-        vec![
-            Key::Arrow(Arrow::Up),
-            Key::Arrow(Arrow::Left),
-            Key::Arrow(Arrow::Down),
-            Key::Arrow(Arrow::Right),
-        ]
+        vec![Key::Char('a'), Key::Char('b'), Key::Char('c')]
     );
-    assert!(config.bubbles.iter().all(|b| b.inject.is_arrow()));
-    // The file spells the arrow words.
-    assert!(text.contains("key = \"up\""), "{text}");
-    assert!(text.contains("key = \"left\""), "{text}");
+    assert!(
+        config
+            .bubbles
+            .iter()
+            .all(|b| b.inject == BubbleInject::Pointer),
+        "{:?}",
+        config.bubbles
+    );
+    // The file spells the three letters; no arrow word rides the pad.
+    for letter in ['a', 'b', 'c'] {
+        let line = format!("key = \"{letter}\"\n");
+        assert!(text.contains(&line), "{text}");
+        assert_eq!(
+            config
+                .bubbles
+                .iter()
+                .filter(|b| b.key.file_spelling() == letter.to_string())
+                .count(),
+            1,
+            "one bubble per default letter"
+        );
+    }
+    for word in ["up", "down", "left", "right"] {
+        assert!(
+            !text.contains(&format!("key = \"{word}\"\n")),
+            "the default pad carries no arrow key: {text}"
+        );
+    }
+    // The default row is whole on screen at the largest button the
+    // size lane allows, on the base canvas.
+    for bubble in &config.bubbles {
+        assert!(
+            bubble.x >= 0 && bubble.y >= 0 && bubble.x + 64 <= 1920 && bubble.y + 64 <= 1200,
+            "{bubble:?}"
+        );
+    }
 }
 
 #[test]
@@ -205,20 +234,19 @@ fn retarget_arrow_makes_the_bubble_the_arrows_own_button() {
 
 #[test]
 fn retarget_arrow_refuses_the_taken_arrow_and_the_same_target() {
-    // The default pad owns all four arrows: retargeting a letter
-    // bubble onto a taken arrow refuses honestly, nothing moves.
-    let mut config = Config::default_config();
-    config
-        .add_bubble(Bubble {
-            key: Key::Char('y'),
-            x: 300,
-            y: 400,
-            inject: BubbleInject::Pointer,
-        })
-        .expect("a free letter adds");
+    // A layout that already owns the up arrow: retargeting a letter
+    // bubble onto that taken arrow refuses honestly, nothing moves.
+    // The fixture is explicit — the default pad owns a, b, c since
+    // night-cybermaster-7, so the taken-arrow law is pinned on a
+    // layout that really holds the arrow, not assumed from the pad.
+    let mut config = Config::parse(
+        "[[bubbles]]\nkey = \"up\"\nx = 120\ny = 560\ninject = \"up\"\n\
+         [[bubbles]]\nkey = \"y\"\nx = 300\ny = 400\n",
+    )
+    .expect("parses");
     let e = config
         .retarget_arrow(Key::Char('y'), Arrow::Up)
-        .expect_err("the up arrow is the default pad's own key");
+        .expect_err("the up arrow is another bubble's key");
     assert!(
         e.to_string().contains("already bound"),
         "the refusal names the law: {e}"
@@ -234,6 +262,32 @@ fn retarget_arrow_refuses_the_taken_arrow_and_the_same_target() {
     assert!(
         e.to_string().contains("already the"),
         "the refusal names itself: {e}"
+    );
+}
+
+#[test]
+fn a_fresh_default_bubble_retargets_onto_a_free_arrow() {
+    // night-cybermaster-7: the fresh pad is the a/b/c row and owns
+    // no arrow, so the owner's first retarget lands — the `a`
+    // bubble becomes the real up-arrow button in place, and b, c
+    // stay letter bubbles.
+    let mut config = Config::default_config();
+    config
+        .retarget_arrow(Key::Char('a'), Arrow::Up)
+        .expect("every arrow is free on the fresh pad");
+    let bubble = config
+        .bubble_for_key(Key::Arrow(Arrow::Up))
+        .expect("the bubble answers to the up arrow now");
+    assert_eq!(bubble.x, 120, "the same box, same place");
+    assert_eq!(bubble.inject, BubbleInject::ArrowUp, "the real function");
+    assert!(
+        config.bubble_for_key(Key::Char('a')).is_none(),
+        "the letter is free again"
+    );
+    assert!(config.validate().is_ok(), "the retargeted pad validates");
+    assert!(
+        !config.layout_is_pristine(),
+        "a retarget is the owner's arrangement, never re-scaled"
     );
 }
 

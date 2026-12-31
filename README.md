@@ -511,7 +511,8 @@ is the maintainer-signed build; the contract is written once in
 surface's sig verdict contract).
 
 `on` loads the config (`~/.config/zenictra/zenictra.toml`; a missing
-file is planted WHOLE once — the default movement square and the
+file is planted WHOLE once — the default pad (the a/b/c pointer
+row, night-cybermaster-7) and the
 default settings under the one seal, the path named — and a
 still-PRISTINE pad, the one the first run or `config-setup-new`
 plants, is spaced for the LIVE output the moment the compositor
@@ -764,9 +765,12 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   night-masterzen-1) injects the real arrow key on the POINTER
   device instead of a touch: a hold arrow rides its keydown and
   keyup, two held
-  arrows walk a diagonal, and the default movement square (W/A/S/D)
-  ships with them — press-and-hold `w` and the FPS character walks
-  up. The letter itself is never
+  arrows walk a diagonal. The fresh pad is the a/b/c pointer row
+  (night-cybermaster-7) and owns no arrow; a bubble becomes an
+  arrow button by the edit mode's retarget (press an arrow on the
+  selected bubble — key and inject both the real arrow), or by the
+  `inject` line above — press-and-hold that bubble's key and the
+  FPS character walks. The letter itself is never
   consumed (the tap is passive by law) — on KDE that half meets
   Plasma's desktop search when no window holds focus; see the
   FAQ's KRunner answer before aiming bubbles at close buttons.
@@ -1547,8 +1551,9 @@ lets an independent host rebuild the published bytes from source.
   (night-masterzen-2, MAX_BUBBLES), the hold behavior (the tap
   mode retired in night-cybergym-3), the purple
   gradient at the configured
-  opacity, the arrow injects since night-masterzen-1 — the default
-  movement square holds the four arrows) and the edit mode —
+  opacity, the arrow injects since night-masterzen-1 — a bubble
+  becomes an arrow button by retarget or the `inject` line; the
+  default pad is the a/b/c pointer row) and the edit mode —
   the ring gesture or the window's `setup-float-position` row
   toggles it
   (the terminal verb retired with its bell, night-masterzen-1; the

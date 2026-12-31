@@ -86,7 +86,8 @@ pub fn is_digit_or_symbol(code: u32) -> bool {
 
 /// True when `code` is one of the four arrow keys — 103 (up), 105
 /// (left), 106 (right), 108 (down). REAL arrows since
-/// night-cybergym-3: the default movement pad is arrow-keyed, so the
+/// night-cybergym-3: an arrow bubble fires on the arrow key itself
+/// (the owner binds one by retarget or the `inject` line), so the
 /// tap must observe the arrow keys themselves.
 #[allow(dead_code, reason = "the production caller lives in the ebpf crate")]
 pub fn is_arrow(code: u32) -> bool {

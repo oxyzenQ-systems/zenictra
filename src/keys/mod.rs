@@ -15,9 +15,10 @@
 //!   layout types without Shift — the owner's PUBG lane: "=" for the
 //!   medkit reload, "-" for the mic mute),
 //! - the four arrows, `up` `down` `left` `right` — REAL arrow keys
-//!   (night-cybergym-3: the default movement pad is arrow-keyed, so
-//!   an arrow bubble fires on the arrow key itself and injects its
-//!   real arrow event; the letters stay free for the owner's binds).
+//!   (night-cybergym-3: an arrow bubble fires on the arrow key
+//!   itself and injects its real arrow event; the fresh pad owns
+//!   only a, b, c since night-cybermaster-7, so the arrows and the
+//!   other 23 letters stay free for the owner's binds).
 //!
 //! # What the domain refuses (the owner's design contract)
 //!

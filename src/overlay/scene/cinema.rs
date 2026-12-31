@@ -22,12 +22,13 @@ pub const BIRTH_EMERGE_MS: u64 = 750;
 pub const BIRTH_STAGGER_MS: u64 = 25;
 // The whole welcome's budget: the CI resource contract's idle
 // window opens ~2.6 s after the spawn (its sampler settles 2 s
-// after the cold lane); the DEFAULT estate (four arrow bubbles)
+// after the cold lane); the DEFAULT estate (the three a/b/c
+// bubbles, night-cybermaster-7)
 // must finish its welcome before that window opens, or the
 // one-shot animation's frames bill into the idle CPU budget that
 // is not theirs (the first CI run measured exactly that: 1.10%
 // against the 1.0% contract). The default total lands at
-// 120+300+390+250+750+25*4 = 1910 ms — the welcome ends before
+// 120+300+390+250+750+25*3 = 1885 ms — the welcome ends before
 // the measuring begins. A 50-bubble custom estate rides past it;
 // the contract measures the default shape, and an owner who
 // plants fifty reborn bubbles buys their own animation.

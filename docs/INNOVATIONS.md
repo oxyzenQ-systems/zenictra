@@ -1632,8 +1632,9 @@ the wire. The drill (scripts/supermassive/sm_tornado.py, riding the
 full lane right after the storm), one player, one window:
 
 1. **A real held finger** — KEY_LEFT down with no release (the
-   default layout plants bubbles for the four arrows only; the
-   a..z alphabet stays free for the owner's binds): the touch lane
+   default layout of that night planted bubbles for the four
+   arrows only; since night-cybermaster-7 the fresh pad is the
+   a/b/c pointer row, and the drill plants its own arrow layout): the touch lane
    presses the left bubble's finger (the virtual touchscreen's
    BTN_TOUCH answers 1 on its own wire, EVIOCGKEY on the node's
    fd) AND the bubble's injected arrow is down on the pointer's
@@ -1670,7 +1671,8 @@ no tap).
 
 The drill's live rounds, recorded: nine pushes to green, every red
 named by the log itself — the held letter touched nothing (the
-default layout plants arrow bubbles only); the seat's shared config
+default layout of that night planted arrow bubbles only; the drill
+plants its own); the seat's shared config
 home is the render metrics' letter layout (the drill plants its own
 arrow layout); the input core silently drops an undeclared key (the
 drill spawns its own arrow-capable injector); the first config's

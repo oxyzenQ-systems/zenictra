@@ -54,8 +54,10 @@ fn the_digit_and_symbol_islands_render_the_evdev_layout() {
 #[test]
 fn the_arrows_are_first_class_keys() {
     // night-cybergym-3, the owner's law: the four arrows are their
-    // own keys (103/105/106/108) — the default movement pad is
-    // arrow-keyed and the letters stay free.
+    // own keys (103/105/106/108) — first-class members of the
+    // 50-key domain, bindable like any letter (the default pad
+    // since night-cybermaster-7 spends a, b, c instead; an arrow
+    // bubble is one retarget away).
     let cases = [
         (103u32, Key::Arrow(Arrow::Up)),
         (105, Key::Arrow(Arrow::Left)),
