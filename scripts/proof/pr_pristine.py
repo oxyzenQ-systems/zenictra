@@ -108,6 +108,33 @@ def _box(pad: dict[str, tuple[int, int]]) -> tuple[int, int, int, int]:
     return (min(xs), min(ys), max(xs) + BUBBLE_PX, max(ys) + BUBBLE_PX)
 
 
+# The oQs-control window stands at the canvas's center, and on a small
+# seat its left edge reaches into the BASE-canvas place of the pad (the
+# a/b/c row's base place runs to x = 388; on the 1280x720 CI seat the
+# window starts painting inside that — the arm64 and x86 proof runs of
+# 2026-12-31 read 1296 px there with the pad correctly spaced). The
+# stray metric therefore reads the base place OUTSIDE the central half
+# of the canvas: the pad's own base bubbles a (x 120..168) and b
+# (x 230..278) stand whole left of it, so a pad painted at the base
+# place still reads loud (a whole bubble is ~1500 px against the 250 px
+# ceiling), while the window's ink is never mistaken for a stray pad.
+# A seat whose base place sits entirely inside the lane cannot tell
+# the two apart and is refused by the caller, never passed.
+WINDOW_LANE = (0.25, 0.75)  # fractions of the canvas width
+
+
+def _stray_box(pad: dict[str, tuple[int, int]], canvas: tuple[int, int]) -> tuple[int, int, int, int]:
+    """The base-canvas place of the pad, left of the window lane."""
+    x0, y0, x1, y1 = _box(pad)
+    return (x0, y0, min(x1, int(canvas[0] * WINDOW_LANE[0])), y1)
+
+
+def _whole_bubbles_outside_lane(pad: dict[str, tuple[int, int]], canvas: tuple[int, int]) -> int:
+    """How many of the pad's bubbles stand whole left of the window lane."""
+    lane = int(canvas[0] * WINDOW_LANE[0])
+    return sum(1 for x, _ in pad.values() if x + BUBBLE_PX <= lane)
+
+
 def _boot(binary: str, handover_user: str, runtime_dir: str, display: str,
           config_dir: str, verbose: bool) -> tuple[subprocess.Popen, _PlayerReader]:
     argv = _env_user(handover_user, runtime_dir, display) + [
@@ -232,6 +259,18 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
             )
             return
         want = _spaced_pad(canvas)
+        if _whole_bubbles_outside_lane(BASE_PAD, canvas) == 0:
+            # The stray metric's own precondition (WINDOW_LANE): with no
+            # base bubble standing outside the window lane, a misplaced
+            # pad and the oQs-control window read the same — the battery
+            # refuses to pass on a seat that cannot tell them apart.
+            ledger.fail_row(
+                "the seat leaves the base pad's place outside the window lane",
+                f"on {canvas[0]}x{canvas[1]} every base bubble of the pad stands inside the central "
+                f"{WINDOW_LANE[0]:.0%}-{WINDOW_LANE[1]:.0%} lane — a stray pad and the oQs-control "
+                "window cannot be told apart here; run on a wider output",
+            )
+            return
         try:
             got = _read_pad(config_path)
             first = open(config_path, "rb").read()
@@ -272,17 +311,19 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
                 _, _, _, warm_rows = read_png(warm)
                 _, _, _, live_rows = read_png(live_shot)
                 ink = diff_region(warm_rows, live_rows, _box(want))
-                stray = diff_region(warm_rows, live_rows, _box(BASE_PAD))
+                stray = diff_region(warm_rows, live_rows, _stray_box(BASE_PAD, canvas))
                 if ink > REGION_CHANGED_MIN and 0 <= stray <= REGION_QUIET_MAX:
                     ledger.pass_row(
                         "the scene paints the spaced pad where the file says",
-                        f"{ink} px of ink in the pad's box, {stray} px at the base canvas's place",
+                        f"{ink} px of ink in the pad's box, {stray} px at the base canvas's place "
+                        f"left of the window lane {sorted(_stray_box(BASE_PAD, canvas))}",
                     )
                 else:
                     ledger.fail_row(
                         "the scene paints the spaced pad where the file says",
                         f"{ink} px in the pad's box (want > {REGION_CHANGED_MIN}), "
-                        f"{stray} px at the base canvas's place (want <= {REGION_QUIET_MAX})",
+                        f"{stray} px at the base canvas's place left of the window lane "
+                        f"(want <= {REGION_QUIET_MAX})",
                     )
 
         if not _stop(ledger, binary, handover_user, player, reader,
