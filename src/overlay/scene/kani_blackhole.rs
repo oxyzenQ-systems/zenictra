@@ -32,12 +32,20 @@
 //! What rides here, and what deliberately does not:
 //!
 //! - The four field-calling harnesses ride their own solver
-//!   (`#[kani::solver(kissat)]`): the float root model's fma cones
-//!   measured past the leg cap under the lane's default cadical on
-//!   the literal cells too, and kissat is the bundle's own modern
-//!   SAT - a solver choice, never a semantic one (the mirror, which
-//!   never enters the field, proved under the default and keeps
-//!   it).
+//!   (`#[kani::solver(kissat)]`) and the ROOT's own bracket: the
+//!   verifier's root model pins its candidate with four
+//!   bit-blasted fma cones per call, the cost four CI rounds
+//!   measured past every cap (under the lane's default cadical and
+//!   under kissat, on literal cells and on symbolic stages), so
+//!   the harnesses stub `f64::sqrt` with [`sqrt_bracket`] - an
+//!   over-approximation whose admitted set CONTAINS the correctly
+//!   rounded root by IEEE's own tolerance, making the proof over
+//!   the superset a proof over the shipped root. The stubbing is
+//!   the pinned verifier's own experimental lane (`-Z stubbing`,
+//!   named in the workflow's args) - the same class of named
+//!   model the dispatch diamond rides. The mirror, which never
+//!   enters the field, proved under the default solver and the
+//!   real root, and keeps both.
 //! - The five laws are the field's STRUCTURAL claims - the regions
 //!   where the shipped guards answer an exact 0.0, the bounds the
 //!   clamp holds, and the rest line's coordinate mirror. Their
@@ -148,6 +156,34 @@ fn inf_roll() -> HorizonRoll {
     }
 }
 
+/// The root bracket's slack, one part in a quadrillion: the IEEE
+/// tolerance of a correctly rounded root, squared, with room to
+/// spare (a root within half an ulp of the true one squares to
+/// within 2^-52 relative of its argument - the bracket is four and
+/// a half times wider than that).
+const ROOT_SLACK: f64 = 1.0e-15;
+
+/// The square root walked as its own over-approximation, for the
+/// four field-calling harnesses (the mirror never enters the
+/// field): any nonnegative value whose square sits inside the
+/// argument's bracket. The correctly rounded root lies inside by
+/// IEEE's own tolerance, so the shipped root is one of the values
+/// this bracket admits - a proof over the superset is a proof over
+/// it. The verifier's own root model pins its candidate with four
+/// bit-blasted fma cones per call, the cost four CI rounds
+/// measured past every cap; this bracket pays two comparisons
+/// instead, and the half-pixel margins the region cuts carry
+/// swallow the slack whole. The same class of named model the
+/// dispatch diamond rides (a pure law standing for a heavier
+/// body), sound by containment rather than by equality.
+fn sqrt_bracket(x: f64) -> f64 {
+    let r: f64 = kani::any();
+    kani::assume(r >= 0.0);
+    kani::assume(r * r <= x * (1.0 + ROOT_SLACK));
+    kani::assume(r * r >= x * (1.0 - ROOT_SLACK));
+    r
+}
+
 /// The hole is black at every attitude: any pixel whose center
 /// sits at least half a pixel deeper than the ramp's start
 /// answers EXACTLY nothing - the field returns before it ever
@@ -158,6 +194,7 @@ fn inf_roll() -> HorizonRoll {
 /// and the exact boundary pixel stays with the whole-grid pins.
 #[kani::proof]
 #[kani::solver(kissat)]
+#[kani::stub(f64::sqrt, sqrt_bracket)]
 fn the_hole_is_black_at_every_attitude() {
     the_hole_on(SHIPPED_CELL);
     the_hole_on(WIDE_CELL);
@@ -190,6 +227,7 @@ fn the_hole_on(cell: (i32, i32)) {
 /// arms and the void holds). Every pixel of both named cells.
 #[kani::proof]
 #[kani::solver(kissat)]
+#[kani::stub(f64::sqrt, sqrt_bracket)]
 fn the_void_is_black_beyond_every_field() {
     the_void_on(SHIPPED_CELL);
     the_void_on(WIDE_CELL);
@@ -222,6 +260,7 @@ fn the_void_on(cell: (i32, i32)) {
 /// attitude.
 #[kani::proof]
 #[kani::solver(kissat)]
+#[kani::stub(f64::sqrt, sqrt_bracket)]
 fn the_arms_end_past_the_fifth_fold() {
     the_arms_on(SHIPPED_CELL);
     the_arms_on(WIDE_CELL);
@@ -259,6 +298,7 @@ fn the_arms_on(cell: (i32, i32)) {
 /// guards' and the max law's own.)
 #[kani::proof]
 #[kani::solver(kissat)]
+#[kani::stub(f64::sqrt, sqrt_bracket)]
 fn the_weight_is_bounded_everywhere() {
     the_weight_on(SHIPPED_CELL, any_boxed_roll());
     the_weight_on(WIDE_CELL, any_boxed_roll());

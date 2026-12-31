@@ -7240,10 +7240,15 @@ green, zero skips — tap lifecycle, injected letters (median latency
   at the argument level (the root correctly rounded, named as the
   mathematical step) and the region cuts carrying a half-pixel
   margin. The four field-calling harnesses carry their own solver
-  (#[kani::solver(kissat)] - the float root model's fma cones
-  measured past the cap under the lane's default cadical; the
-  mirror proved under the default and keeps it). The
-  verifier's own limits named beside them: cos and exp are ranged
+  (#[kani::solver(kissat)]) and the root's own bracket
+  (#[kani::stub(f64::sqrt, sqrt_bracket)] under -Z stubbing, the
+  pinned verifier's experimental stubbing lane: the float root
+  model's four bit-blasted fma cones per call measured past every
+  cap under both solvers, and the bracket's admitted set contains
+  the correctly rounded root by IEEE's own tolerance - a proof
+  over the superset is a proof over the shipped root; the mirror
+  proved under the default solver and the real root, and keeps
+  both). The verifier's own limits named beside them: cos and exp are ranged
   over-approximations in its float models (read from the
   verifier's source at the 0.69.0 tag), so the byte-equal layer
   stays with the whole-grid pins.
