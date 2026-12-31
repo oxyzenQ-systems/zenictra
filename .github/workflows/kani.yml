@@ -4,7 +4,7 @@
 #
 # oQs Guard - Kani (night-independent-3): the proven-laws lane.
 # The bounded-model-checking verifier compiles the pure law
-# harnesses - fifty-five of them across the matrix's fifteen legs,
+# harnesses - fifty-six of them across the matrix's sixteen legs,
 # the tap's seats under src/ebpf/ and the scene's first seat
 # (night-frontier-Z20, the second estate) - and proves each
 # invariant, not a sampled slice of it.
@@ -247,10 +247,12 @@ jobs:
           # teeth, and the mirror keeps the real transcendentals
           # and the default solver. The bounds law partitions the
           # attitude square (the finite box symbolic, the NaN and
-          # infinite corners literal). The void's corner leg alone
-          # rides a carve-out - the only off-axis points in the
-          # set, the deepest miter - while every other leg keeps
-          # the twelve-minute wall. The harnesses ride the field's
+          # infinite corners literal). The void's corner legs alone
+          # ride the carve-out, one leg per point - the only
+          # off-axis points in the set, the deepest miter, the
+          # pair in one instance outmeasuring the wall and then
+          # the carve-out - while every other leg keeps the
+          # twelve-minute wall. The harnesses ride the field's
           # own shared arithmetic (seesaw_args), never a
           # re-derivation; the byte-equal layer through cos and
           # exp stays with the whole-grid pins - the solver's
@@ -262,21 +264,30 @@ jobs:
               --no-overflow-checks
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_hole_is_black_at_every_attitude
           - name: scene-void-law (the void is exactly black beyond every field, Z20)
-            # The one leg the twelve-minute wall starves, by its own
-            # geometry: the void's deepest points are the stage
-            # corners, the only off-axis points in the set, and their
-            # u and v are two-term combinations of the symbolic
-            # attitude - twice the bit-blasted multiplies of the
-            # on-axis points the hole, the bounds and the arms legs
-            # ride. The corner is the honest name for the law, so the
-            # leg keeps the points and takes the carve-out instead:
-            # the solver died mid-verification at the cap, ten
-            # minutes forty seconds in, both brackets live.
+            # The void's corners are the only off-axis points in the
+            # set - their u and v two-term combinations of the
+            # symbolic attitude, twice the bit-blasted multiplies of
+            # the on-axis points the other field legs ride - and the
+            # pair in one SAT instance outmeasured the twelve-minute
+            # wall and then this carve-out's own twenty-five, the
+            # solver alive at both cuts. The corner is the honest
+            # name for the law, so the law keeps both points and
+            # each rides its own leg - the floor corpus's own
+            # family-split idiom - the whole carve-out for one walk.
             timeout: 25
             args: >-
               -Z stubbing
               --no-overflow-checks
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_void_is_black_beyond_every_field
+          - name: scene-void-wide-law (the wide cell's void, Z20)
+            # The same law's second corner, on its own leg: one
+            # corner walk per SAT instance, the heaviest walk the
+            # rounds measured split into.
+            timeout: 25
+            args: >-
+              -Z stubbing
+              --no-overflow-checks
+              --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_void_on_the_wide_cell_is_black
           - name: scene-arms-law (the arms end past their fifth fold, Z20)
             args: >-
               -Z stubbing

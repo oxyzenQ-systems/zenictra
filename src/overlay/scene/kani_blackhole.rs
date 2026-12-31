@@ -33,15 +33,17 @@
 //! mirror, which never enters the field, proves against the real
 //! transcendentals under the default solver and keeps all three.
 //!
-//! The void's leg alone rides the lane's one carve-out: its named
-//! points are the stage corners, the only off-axis points in the
-//! set, and their u and v are two-term combinations of the
-//! symbolic attitude - twice the bit-blasted multiplies of the
-//! on-axis points the other three field laws ride. The corner is
-//! the void's deepest point, the honest name for the law, so the
-//! leg keeps the points and the lane gives the leg the time its
-//! own geometry costs: the solver died mid-verification at the
-//! twelve-minute wall, both brackets live.
+//! The void's corners alone ride the lane's carve-out, one leg
+//! per point: the corners are the only off-axis points in the
+//! set, their u and v two-term combinations of the symbolic
+//! attitude - twice the bit-blasted multiplies of the on-axis
+//! points the other three field laws ride - and the pair in one
+//! SAT instance outmeasured the twelve-minute wall and then the
+//! twenty-five-minute carve-out, the solver alive at both cuts.
+//! The corner is the void's deepest point, the honest name for
+//! the law, so the law keeps both points and the lane gives each
+//! its own leg - the floor corpus's own family-split idiom - the
+//! whole carve-out for one walk.
 //!
 //! What rides here, and what deliberately does not:
 //!
@@ -208,15 +210,18 @@ fn the_hole_under(sw: i32, sh: i32, px: i32, py: i32, roll: HorizonRoll) {
 /// below the byte's resolution, exactly nothing - whatever the
 /// attitude (the off-axis test rides the negated comparison, so a
 /// NaN attitude's point walks this leg too: the max law drops its
-/// arms and the void holds). The named points under the square's
-/// three-roll partition; the whole-grid sweep stays with the
-/// pins.
+/// arms and the void holds). The void's corner walks are the
+/// lane's heaviest - the only off-axis points in the set, their u
+/// and v two-term combinations of the symbolic attitude - so the
+/// law's two points split one per leg (the floor corpus's own
+/// family-split idiom): this leg the shipped cell's corner, the
+/// wide twin its own leg below. The whole-grid sweep stays with
+/// the pins.
 #[kani::proof]
 #[kani::stub(f64::sqrt, sqrt_bracket)]
 #[kani::stub(f64::exp, exp_bracket)]
 fn the_void_is_black_beyond_every_field() {
     the_void_on(554, 281, 553, 280);
-    the_void_on(1000, 500, 999, 499);
 }
 
 /// The void's law on one named point: the three-roll partition.
@@ -224,6 +229,16 @@ fn the_void_on(sw: i32, sh: i32, px: i32, py: i32) {
     the_void_under(sw, sh, px, py, any_boxed_roll());
     the_void_under(sw, sh, px, py, nan_roll());
     the_void_under(sw, sh, px, py, inf_roll());
+}
+
+/// The void on the wide cell: the same law's second named
+/// point, on its own leg - one corner walk per SAT instance,
+/// the family split the heaviest walk measured into.
+#[kani::proof]
+#[kani::stub(f64::sqrt, sqrt_bracket)]
+#[kani::stub(f64::exp, exp_bracket)]
+fn the_void_on_the_wide_cell_is_black() {
+    the_void_on(1000, 500, 999, 499);
 }
 
 /// The void's law under one attitude.

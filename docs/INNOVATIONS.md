@@ -44,7 +44,8 @@ replica sweeps, the mirror, the rendered bytes), which now guard
 the extraction too.
 
 **2. The five laws, solver-judged** (each a harness on its own
-leg, each able to fail on the shipped object, every push). The
+leg — the void's law one corner per leg — each able to fail on
+the shipped object, every push). The
 scope was measured into shape over five CI rounds, and the root
 cause has a name: the SAT solver cannot cross a MULTIPLIER MITER
 with a symbolic bound — the squared radius's bound is itself a
@@ -93,8 +94,9 @@ boundary pixel and the whole-grid sweep stay with the pins):
    the cells' corners; the legs walk the corners — the void's
    deepest points, the only off-axis points in the set, their u
    and v two-term combinations of the symbolic attitude and so
-   the field's deepest miter — at every attitude, under the
-   lane's one carve-out.
+   the field's deepest miter — at every attitude, one corner per
+   leg under the carve-out, the pair in one instance having
+   outmeasured the wall and the carve-out both.
 3. **The arms are exactly nothing past their fifth fold** — ON
    the axis, inside the halo band, past the eased cut's fifth
    e-fold, with the ring and the glow half a pixel dead beyond
@@ -130,7 +132,7 @@ can state. The byte-exact layer stays where it lives
 (backdrop_tests_5: the whole shipped grid swept against the
 independent replicas, the mirror, the rendered bytes) on the
 host's deterministic libm. Two instruments, two scopes, both
-named. The kill-matrix class for the five legs:
+named. The kill-matrix class for the six legs:
 BY-CONSTRUCTION-ON-LEG, every push (the assert is in the leg and
 the leg evaluates the shipped field — a guard shrunk, a constant
 widened, the clamp or the mirror arithmetic moved reds the leg it
