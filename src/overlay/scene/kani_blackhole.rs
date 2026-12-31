@@ -163,7 +163,7 @@ const HOLE_POINTS: [(i32, i32, i32, i32); 12] = [
 /// byte-layer pins.
 #[kani::proof]
 #[kani::unwind(12)]
-fn () {
+fn the_hole_is_black_at_every_attitude() {
     for (sw, sh, px, py) in HOLE_POINTS {
         let roll = any_roll();
         let hole = hole_radius(sw, sh);
@@ -204,7 +204,7 @@ const VOID_POINTS: [(i32, i32, i32, i32); 10] = [
 /// attitude square; the whole-grid sweep stays with the pins.
 #[kani::proof]
 #[kani::unwind(10)]
-fn () {
+fn the_void_is_black_beyond_every_field() {
     for (sw, sh, px, py) in VOID_POINTS {
         let roll = any_roll();
         let hole = hole_radius(sw, sh);
@@ -243,7 +243,7 @@ const ARM_POINTS: [(i32, i32, i32, i32); 6] = [
 /// the pins sampled at rest stay the pins' own.
 #[kani::proof]
 #[kani::unwind(6)]
-fn () {
+fn the_arms_end_past_the_fifth_fold() {
     for (sw, sh, px, py) in ARM_POINTS {
         let roll = any_roll();
         let hole = hole_radius(sw, sh);
