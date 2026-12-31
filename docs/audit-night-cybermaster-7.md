@@ -226,3 +226,87 @@ followed this one on the same head line.
 5. `33c068a` — the pristine-pad proof reads the base place left of
    the window lane (both proof lanes' red).
 6. This record, its index row, and the changelog's running entry.
+
+## 7. The second wave — the re-read prompt: the fourth key, the once-printed refusal
+
+The prompt arrived again the same night. Read against what had
+landed (section 0's law: a re-read is audited, never redone), the
+deltas were two: ask (1) now names FOUR keys — `a`, `b`, `c`, `d`,
+where wave 1 received three — and a new ask rides it: `zenictra
+config-setup-new` on a healthy file printed its refusal TWICE, the
+first copy white, the second red.
+
+**The fourth key (`ad03043`).** The row's fourth bubble is a
+pointer bubble keyed `d` at the 110 px pitch, base x 450 — four of
+the 50-key domain spent on purpose, 22 letters free. Everything the
+three-key row had re-derived: the welcome budget (the stagger is
+`25*4`; the total lands at 1910 ms, still under the ~2.6 s idle
+window its comment must name), the pristine-pad battery's math
+(the base place runs to x = 498; on the 1280x720 CI seat the
+window lane still clips the stray box at 320 and the base bubbles
+a and b stand whole left of it — the precondition holds as
+before), the reach at the 640x480 floor (d spaces to 150, 224;
+whole at the 64 px size cap), and the docs (README's three
+passages, FAQ's two, INNOVATIONS, the keys/config/on/rebind
+comments — and the letters' own arithmetic: 23 free letters became
+22). The retired arrow square's survival law needed nothing: it
+was already not pristine since the row landed.
+
+**The once-printed refusal (`f938f51`).** Root cause, read in the
+code: `plant_fresh`'s refusal arm did `eprintln!("error:
+{refusal}")` AND returned the refusal as `SettingsError::Validate`
+— the verb (`config_setup::run`) then printed it again through
+`output::error`, the styled red lane. The inner print was the white
+first copy the owner saw. The fix is the shape the labeled-lane
+law already taught: the Err IS the report; nothing prints inside
+a Result, the caller owns the print — one home per fact. The
+planting warnings (`! {e} — planting the fresh estate`) stay: they
+are progress notes on the Ok paths, printed once, and the
+overlay-spike lane's own (that bin compiles this file without an
+output module).
+
+**The depth audit the ask demanded.** Every stderr lane, end to
+end: the nine `eprintln!` sites (the config collision warning, the
+stale-slot notice, the loader's diagnostic interface, the spike's
+own exit, the player's `fail!` retry lane, the two planting
+warnings, the one duplicate — fixed) and every `output::error` /
+`output::warning` call site (the verbs, main's update lane, the
+UX bridge — each prints at its own point of failure and returns an
+exit code; no callee of these prints first; the update lane is
+silent inside). Verdict: exactly ONE print-plus-propagate
+duplicate existed, and this wave closed it.
+
+**Proven on this host**, through the full toolchain
+(bootstrap-ebpf.sh; the zstandard extractor gap closed by the
+module install): `cargo test` 554 passed, 0 failed; `cargo fmt
+--check` and clippy clean; the 600-line law holds (the widest
+touched file at 597). Through the musl alias build (the working
+tree at `d503f1c` carrying this wave's two changes, the label
+reading `d503f1c-dirty`):
+`Build: local-pro-linux-amd64-v3-musl`, statically
+linked — and the two binary runs: a fresh plant writes the sealed
+file with `a`, `b`, `c`, `d` at the base places, hash-verified on
+the disk; the second `config-setup-new` on that healthy file
+refuses with EXACTLY ONE stderr line, exit 1 — the pty transcript
+carries the bold-red label bytes (`ESC[1;38;2;255;90;90m error:`
+`ESC[0m` `ESC[38;2;255;90;90m ...`), the same red the second line
+always had, now the only line. The sandbox's own `NO_COLOR=1` and
+`TERM=dumb` had to be unset for the color proof — the gate's
+refusal there is its own law working.
+
+**The trailer gate, re-proven this wave** (the standing ask): a
+throwaway clone, three runs — hooks unwired, the vendor trailer
+commits (control proves the wiring is the gate); wired, the same
+message is refused with HEAD unchanged; wired, the owner's shape
+lands, its trailer block read back byte for byte. The fixture
+matrix: 10 passed. The bump batteries re-run on the final tree:
+52 and 11 passed.
+
+## 8. The second wave's commits
+
+1. `f938f51` — the healthy-file refusal prints once; the depth
+   audit's verdict recorded.
+2. `ad03043` — the fresh pad spends the fourth key (a/b/c/d); the
+   battery's math re-derived, the docs synced.
+3. This record's second wave, its index row, and the changelog's
+   running entry.

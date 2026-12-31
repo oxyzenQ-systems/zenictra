@@ -132,14 +132,19 @@ index is the map, the files are the territory.
     four shapes the writer never spells refused
   - [audit-night-cybermaster-7.md](audit-night-cybermaster-7.md) (2026-12-31) — the
     fresh-install pad is the a/b/c/d pointer row (the arrow square an
-    install carries kept whole), the cargo aliases stamp their
+    install carries kept whole; the fourth key joined in the second
+    wave), the cargo aliases stamp their
     local-pro build label so -V names the tier (the parity gate
-    holds the stamp, proven through the musl alias build), and the
+    holds the stamp, proven through the musl alias build), the
     bump re-cut on the zyntralium shape: the version line under
     Released and nothing carried, behind a four-law pre-flight
     (shape, semver, verified splice, history) proven by a re-cut
     battery, mutation runs and a fault-injected splice; the
-    reference's relocation blind spot named, not acted on
+    reference's relocation blind spot named, not acted on; and the
+    second wave: the healthy-file refusal of config-setup-new
+    printed once (the white first copy closed, the verb's red lane
+    owns the print; the end-to-end stderr audit found no other
+    print-plus-propagate duplicate)
   - [audit-night-oQs-1.md](audit-night-oQs-1.md) (2026-12-31) — the
     depth audit of the infrastructure and the sharpest skill, three
     read-only sweeps with every finding re-verified before a change:

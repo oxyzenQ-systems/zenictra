@@ -7157,3 +7157,24 @@ green, zero skips — tap lifecycle, injected letters (median latency
   scene repaints the whole canvas while a key is held, and the
   attach services run unhardened. See docs/audit-night-oQs-1.md.
 
+
+### night-cybermaster-7 — the second wave (2026-12-31) — the fourth key, the refusal printed once
+
+- The fresh-install pad spends the fourth key: `d` joins the row
+  (a/b/c/d, four pointer bubbles at the 110 px pitch, 22 letters
+  left free), the pristine-pad battery's window-lane precondition
+  re-derived and holding, the welcome budget following (1910 ms,
+  under the idle window).
+- The healthy-file refusal of `config-setup-new` prints once: the
+  plain white first copy (an `error:` eprintln inside plant_fresh
+  beside the returned Err) is gone, the verb's red lane owns the
+  print. The end-to-end stderr audit (every eprintln site, every
+  output lane) found exactly one print-plus-propagate duplicate —
+  this one, closed; proven through the alias-built binary on a pty:
+  one bold-red line, exit 1.
+- Re-proven this wave on the final tree: the trailer gate (unwired
+  forms the vendor trailer, wired refuses with HEAD unchanged, the
+  owner's shape lands byte for byte), the bump batteries (52 and
+  11), `cargo test` 554 passed, and the alias build's
+  `Build: local-pro-linux-amd64-v3-musl` label. See
+  docs/audit-night-cybermaster-7.md, section 7.
