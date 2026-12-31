@@ -480,24 +480,26 @@ def lifetime_controls() -> None:
     """The root-lifetime certificate's judges (night-frontier-Z18),
     planted on every shape: the forcing row (a line the table does
     not name, the reading published for the bake), the green
-    window (the pin's band named), the grown window (red past
-    twice the pin — the time the counts cannot see), and the lost
-    window (red under half — the instrument no longer sees the
+    window (the pin's sixteen-wide band named — the spawn-time
+    physics: the same seat swings more than two-fold with load),
+    the grown window (red past four times the pin — a real growth
+    rides past seconds, not the seat's load), and the lost window
+    (red under a quarter — the instrument no longer sees the
     verb's whole job)."""
     ok, detail = sm_allowlist._judge_lifetime(120.0, 120, "7.4.0-070400", "7.4")
     check("a reading at the pin is green, the band named",
-          ok and "band 60..240" in detail and "root lives this long" in detail,
+          ok and "band 30..480" in detail and "root lives this long" in detail,
           detail)
     ok, detail = sm_allowlist._judge_lifetime(230.0, 120, "7.4.0-070400", "7.4")
-    check("a reading inside the ceiling is green",
+    check("a reading inside the ceiling is green — the measured swing rides inside the band",
           ok and "230 ms" in detail, detail)
-    ok, detail = sm_allowlist._judge_lifetime(241.0, 120, "7.4.0-070400", "7.4")
-    check("a reading past twice the pin is red — the root window grew",
-          not ok and "GREW" in detail and "241" in detail and "blocking wait" in detail,
+    ok, detail = sm_allowlist._judge_lifetime(481.0, 120, "7.4.0-070400", "7.4")
+    check("a reading past four times the pin is red — the root window grew",
+          not ok and "GREW" in detail and "481" in detail and "blocking wait" in detail,
           detail)
-    ok, detail = sm_allowlist._judge_lifetime(59.0, 120, "7.4.0-070400", "7.4")
-    check("a reading under half the pin is red — the instrument lost the window",
-          not ok and "LOST the window" in detail and "59" in detail, detail)
+    ok, detail = sm_allowlist._judge_lifetime(29.0, 120, "7.4.0-070400", "7.4")
+    check("a reading under a quarter of the pin is red — the instrument lost the window",
+          not ok and "LOST the window" in detail and "29" in detail, detail)
     ok, detail = sm_allowlist._judge_lifetime(120.0, None, "7.5.0-generic", "7.5")
     check("an unnamed line is the forcing row, the reading published for the bake",
           not ok and "NOT in the root-lifetime" in detail and "120 ms" in detail

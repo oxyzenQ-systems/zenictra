@@ -7194,8 +7194,12 @@ green, zero skips — tap lifecycle, injected letters (median latency
   wall life under the stock trace (the tracer's overhead inside
   it — an upper bound named in the row), calibration-open (the
   first run's forcing row publishes the reading for the bake),
-  past twice the pin red — the root window grew: a blocking wait,
-  a retry loop, a hung write, time the syscall counts cannot see.
+  the band sixteen wide from the measured physics (the same seat
+  swings more than two-fold with load — the runner read 110 and
+  51 ms, the RT guest 511 and 216, the first bake's two-wide band
+  the noise the second run's red named): past four times the pin
+  red — a real growth rides past seconds, time the syscall counts
+  cannot see.
 ### night-frontier-Z19 (2027-01-01) — the kill matrix
 
 - The fleet's guard dogs drilled live on the product's own state:

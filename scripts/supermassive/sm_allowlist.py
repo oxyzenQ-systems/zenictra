@@ -270,10 +270,17 @@ _CORE: dict[str, tuple[str, ...]] = {
 # first run's forcing row publishes the reading, and the pin is
 # baked from that measured green run with its provenance in the
 # comment — never guessed, never widened. The band is the window's
-# own judgment, stated here: a reading past TWICE the pin is red
-# (the root window grew — a blocking wait, a retry loop, a hung
-# fsync: TIME the syscall counts cannot see); a reading under
-# HALF the pin is red the other way (the instrument lost the
+# own judgment, STATED FROM THE MEASURED PHYSICS (the calibration
+# harvest's own lesson, 2027-01-01): a spawn-time reading under
+# the tracer swings more than two-fold with the seat's load —
+# the same chaos runner read 110 and 51 ms on two runs of one
+# head, the RT guest 511 and 216 — so a two-wide band around one
+# reading is noise, not law. The band is therefore SIXTEEN wide,
+# centered on the pin: a reading past FOUR TIMES the pin is red
+# (a REAL growth — a blocking wait, a retry loop, a hung write
+# rides past seconds, not milliseconds: TIME the syscall counts
+# cannot see); a reading under a QUARTER of the pin is red the
+# other way (the instrument lost the
 # window — a verb that exits before doing the load lane's whole
 # job); the tracer's overhead rides inside the reading, an upper
 # bound on the untraced root window, named in the row.
@@ -305,9 +312,11 @@ def _judge_lifetime(reading_ms: float, pin: int | None,
     reading and the pin so the dry-run plants every shape — the
     forcing row (a line the table does not name, the reading
     published for the bake), the green window (the root verb's
-    life inside its band), the grown window (red: root lived
-    past twice the pin), and the lost window (red: under half —
-    the instrument no longer sees the verb's whole job)."""
+    life inside its sixteen-wide band, the spawn-time physics),
+    the grown window (red: past four times the pin — a real
+    growth rides past seconds, not the seat's load), and the
+    lost window (red: under a quarter — the instrument no longer
+    sees the verb's whole job)."""
     if pin is None:
         return False, (
             f"kernel {release} (line {line}) is NOT in the root-lifetime "
@@ -316,15 +325,16 @@ def _judge_lifetime(reading_ms: float, pin: int | None,
             "run with its provenance in the comment (the Z4 calibration "
             "law), so the root window's ceiling is named before it grows"
         )
-    ceiling = pin * 2
-    floor = pin / 2
+    ceiling = pin * 4
+    floor = pin / 4
     if reading_ms > ceiling:
         return False, (
             f"kernel {release} (line {line}): the root window read "
             f"{reading_ms:.0f} ms against the pin {pin} ms (ceiling "
-            f"{ceiling} ms) — the attach verb's life GREW past twice "
-            "its pin: a blocking wait, a retry loop, a hung write — "
-            "time the syscall counts cannot see; red the push it grew"
+            f"{ceiling} ms) — the attach verb's life GREW past four "
+            "times its pin: a blocking wait, a retry loop, a hung "
+            "write — time the syscall counts cannot see; red the push "
+            "it grew"
         )
     if reading_ms < floor:
         return False, (

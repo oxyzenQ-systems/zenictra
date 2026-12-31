@@ -137,12 +137,18 @@ ride (no second instrument), the tracer's overhead inside it —
 an upper bound on the untraced root window, named in the row.
 CALIBRATION-OPEN by the Z4 law: the table starts empty, the first
 run's forcing row publishes the reading, the pin is baked from
-that measured green run. The band is the window's own judgment,
-stated in the table: past TWICE the pin red (the root window
-GREW — a blocking wait, a retry loop, a hung write: TIME the
-syscall counts cannot see), under HALF the pin red the other way
-(the instrument lost the window — a verb that exits before doing
-the load lane's whole job).
+that measured green run. The band is sixteen wide, STATED FROM
+THE MEASURED PHYSICS — the calibration harvest's own lesson: a
+spawn-time reading under the tracer swings more than two-fold
+with the seat's load (the same chaos runner read 110 and 51 ms on
+two runs of one head, the RT guest 511 and 216 — the first bake,
+a two-wide band around one reading, was noise, not law, and the
+second run's red said so). Past FOUR TIMES the pin red (a REAL
+growth — a blocking wait, a retry loop, a hung write rides past
+seconds, not milliseconds: TIME the syscall counts cannot see),
+under a QUARTER of the pin red the other way (the instrument
+lost the window — a verb that exits before doing the load lane's
+whole job).
 
 Instruments: sm_drift.py `_image_census` + `_judge_derived_walk`
 (the derived row, every full leg and the runner) + the dry-run's
