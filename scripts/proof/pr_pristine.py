@@ -9,15 +9,16 @@ screen size is switched by hand, and the canvas pills are retired.
 Until this night the law was a claim: the pad a first run plants was
 spaced for the file's STORED canvas — always the base 1920x1200 on a
 first run, whatever the panel — and on a smaller panel the lower
-arrow row stood off screen. The lane under test (player_persist's
+row stood off screen. The lane under test (player_persist's
 `space_pristine_pad`) gives a still-pristine pad the output the
 compositor just configured, repaints the scene on it, and writes the
 sealed file once. This battery reads all three halves back:
 
   Row A — the first run plants the pad on the LIVE output: the
-          sealed file read back, the four arrows at the places the
-          product's own proportion law names for the canvas THE
-          PLAYER ITSELF reported (never the battery's assumption).
+          sealed file read back, the three a/b/c bubbles
+          (night-cybermaster-7) at the places the product's own
+          proportion law names for the canvas THE PLAYER ITSELF
+          reported (never the battery's assumption).
   Row B — the scene paints the spaced pad: the seat's screenshot
           against the warm frame, ink where the file says, nothing
           at the base canvas's place.
@@ -66,12 +67,14 @@ from pr_window import (  # noqa: E402
 )
 
 # The default pad on the BASE canvas (src/config/mutate.rs
-# default_config): the arrow's file word and its top-left corner.
+# default_config, night-cybermaster-7): the a/b/c pointer row — a
+# bubble's file word and its top-left corner. A pointer bubble
+# writes no `inject` line; the reader below keys on the three
+# lines every bubble carries.
 BASE_PAD: dict[str, tuple[int, int]] = {
-    "up": (120, 560),
-    "left": (120, 720),
-    "down": (230, 720),
-    "right": (230, 560),
+    "a": (120, 560),
+    "b": (230, 560),
+    "c": (340, 560),
 }
 BASE_CANVAS = (1920, 1200)
 BUBBLE_PX = 48  # the settings' default button size
@@ -243,7 +246,7 @@ def battery(ledger: Ledger, binary: str, handover_user: str, sway_conf: str) -> 
         if got == want:
             ledger.pass_row(
                 "the first run plants the pad on the LIVE output",
-                f"the file reads {len(got)} arrows at {sorted(got.items())} — the proportion law "
+                f"the file reads {len(got)} bubbles at {sorted(got.items())} — the proportion law "
                 f"for {canvas[0]}x{canvas[1]}, not the base's {sorted(BASE_PAD.items())}",
             )
         else:

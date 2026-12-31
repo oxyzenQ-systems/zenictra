@@ -105,10 +105,12 @@ _PID_SLOT = 1
 _KEY_BITMAP_BYTES = 96
 _EVIOCGKEY = (0x80000000 | (_KEY_BITMAP_BYTES << 16) | (0x45 << 8) | 0x18)
 
-# The held key must be an ARROW: the default layout plants bubbles for
-# the four arrows only (src/config/mutate.rs default_config — the
-# a..z alphabet stays FREE for the owner's binds), so a letter press
-# touches nothing. The drill holds KEY_LEFT (its bubble's finger on
+# The held key must be an ARROW: the drill's OWN layout (planted
+# below) puts arrow bubbles on the four arrow keys and nothing on a
+# letter, so a letter press touches nothing (the product's default
+# is the a/b/c pointer row since night-cybermaster-7 — the drill
+# plants its own arrow layout for exactly this reason). The drill
+# holds KEY_LEFT (its bubble's finger on
 # the touchscreen AND the arrow it injects on the pointer — the exact
 # desktop-drag state the anti-tornado resync exists to lift), and the
 # recovery rides KEY_UP.

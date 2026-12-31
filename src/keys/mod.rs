@@ -38,9 +38,10 @@
 use std::fmt;
 
 /// One of the four arrow keys — a first-class domain member, not a
-/// letter in disguise (night-cybergym-3: the old default faked the
+/// letter in disguise (night-cybergym-3: an older default faked the
 /// movement pad onto the WASD letters; the arrows are their own keys
-/// now, and the letters belong to the owner).
+/// now, and the letters belong to the owner — the fresh pad spends
+/// a, b, c and leaves every arrow free).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Arrow {
     Up,

@@ -40,15 +40,18 @@ if _PROOF_DIR not in sys.path:
 
 
 # The seat's bubble half (night-depth-cleanup-2; the [global] look
-# mirror retired at night-cybermaster-6, the LTS close): the
-# product's own default layout — the arrow pad the seat's
-# batteries' pixel rows were calibrated on — with the look's one
-# home in the [zxq] block plant_settings seals below. Exactly the
-# state the product's own first load produces today.
+# mirror retired at night-cybermaster-6, the LTS close): the arrow
+# pad the seat's batteries' pixel rows were calibrated on — the
+# product's default until night-cybermaster-7 replaced it with the
+# a/b/c pointer row; the seat keeps ITS fixture on purpose (the rows
+# were calibrated on these four arrow bubbles, and the battery pins
+# its fixture's shape) — with the look's one home in the [zxq] block
+# plant_settings seals below.
 SEAT_BUBBLE_CONFIG = """\
 # zenictra proof config (night-depth-cleanup-2): the supermassive
-# seat's bubble half — the product's default arrow pad, the shape
-# every seat battery's rows were calibrated against.
+# seat's bubble half — the arrow pad every seat battery's pixel rows
+# were calibrated against (the seat's own fixture; the product's
+# default is the a/b/c pointer row since night-cybermaster-7).
 
 [[bubbles]]
 key = "up"
@@ -125,9 +128,10 @@ class Seat:
         os.mkdir(self.config_dir)
         # The fixture's own estate, planted sealed under the CURRENT
         # lane (night-depth-cleanup-2): the bubble half is the
-        # product's default arrow pad (the pixel rows were calibrated
+        # seat's arrow pad (the pixel rows were calibrated
         # on the circle silhouette; the battery pins its fixture's
-        # shape), the settings half the battery's pins, one
+        # shape — the product's own default is the a/b/c row since
+        # night-cybermaster-7), the settings half the battery's pins, one
         # hash-sha256 seal over the whole file.
         plant_settings(self.config_dir, SEAT_BUBBLE_CONFIG)
         subprocess.run(["chown", "-R", self.user, self.workdir], check=True, timeout=15)
