@@ -128,5 +128,18 @@ pub(crate) fn now_ns() -> u64 {
 /// that stamp to the client as the event's time — so a stamp read
 /// just before a write brackets the stamp the write comes home with.
 pub fn monotonic_ms() -> u32 {
-    u32::try_from(now_ns() / 1_000_000).unwrap_or(u32::MAX)
+    ms_u32(now_ns() / 1_000_000)
+}
+
+/// Nanoseconds-over-milliseconds as the u32 the kernel's own stamps
+/// use (night-oQs-1): the value WRAPS at 2^32 ms, exactly like the
+/// CLOCK_MONOTONIC millisecond the compositor hands back — the
+/// comparator that reads it (`echo_identity`) is wrap-aware. The old
+/// lane saturated at u32::MAX instead, so after 49.7 days of uptime
+/// every stamp read the same number, no injected arrow matched its
+/// echo window any more, and the re-injection loop the echo law
+/// exists to prevent came back on every long-lived machine.
+#[must_use]
+pub const fn ms_u32(ms: u64) -> u32 {
+    ms as u32
 }

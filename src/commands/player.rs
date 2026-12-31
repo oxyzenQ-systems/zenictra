@@ -384,8 +384,12 @@ pub fn run(
         stdin_lane,
         stdin_wake_fd,
     );
-    // The handlers go back to default before the exit path runs, so
-    // the cleanup writes below can be interrupted the normal way.
+    // The wake fd is closed first (night-oQs-1, the comment corrected:
+    // the handlers themselves stay installed through the exit path —
+    // a second Ctrl+C during the cleanup is absorbed on purpose, so
+    // the resync below always runs whole; a cleanup that truly hangs
+    // is ended from another terminal, and the kernel releases a
+    // uinput device's buttons when the device's fd closes).
     WAKE_WRITE_FD.store(-1, std::sync::atomic::Ordering::Relaxed);
     // THE EXIT RESYNC (night-masterzen-4, the anti-tornado law):
     // whatever the reason — Ctrl+C mid-hold, `off` with a key down,

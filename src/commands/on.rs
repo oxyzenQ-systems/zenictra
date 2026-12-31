@@ -494,6 +494,20 @@ pub fn run(verbose: bool) -> i32 {
         }
     };
 
+    // The dropped-events ledger opens BEFORE the gate (night-oQs-1):
+    // a failure here used to return with the gate already open and
+    // the pid slot filled — the one exit path that skipped the
+    // cleanup lane below, leaving the tap forwarding keys to a
+    // player that had gone. Opened first, its refusal leaves the
+    // gate exactly as it was: closed.
+    let mut dropped = match open_dropped_ledger() {
+        Ok(ledger) => ledger,
+        Err(e) => {
+            crate::output::error(e);
+            return 1;
+        }
+    };
+
     // 7. Open the gate and register this process. The writes are
     //    ordered: the pid first, then the gate — a window where the
     //    gate is open but the pid slot is empty would leave `off`
@@ -518,13 +532,6 @@ pub fn run(verbose: bool) -> i32 {
         "gate: on — hold a key, its bubble holds the touch (independent fingers); \
          Ctrl+C or `off` stops the player"
     );
-    let mut dropped = match open_dropped_ledger() {
-        Ok(ledger) => ledger,
-        Err(e) => {
-            crate::output::error(e);
-            return 1;
-        }
-    };
     // The OPSEC arming (night-masterzen-2): while the player lives,
     // the config plane (the ONE zenictra.toml — bubbles and settings
     // together) rides 0444 — hand

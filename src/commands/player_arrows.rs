@@ -33,15 +33,22 @@ pub(crate) fn arrow_code(inject: crate::config::BubbleInject) -> Option<u16> {
 /// published, and re-injected forever. The slot is armed BEFORE the
 /// write — uinput calls input_event inside write(2), so the arm is
 /// always visible to the probe — and cleared after
-/// ([`arrow_echo_clear`]). Best-effort by design here: the startup
-/// probe in `on` already refused the stale-pin shape (a control map
-/// without the slot), so a failure at this depth is a transient
-/// write hiccup that prints and plays on.
-pub(crate) fn arrow_echo_arm(control: &mut Array<MapData, u32>, code: u16) {
+/// ([`arrow_echo_clear`]). The arm FAILS CLOSED (night-oQs-1): the
+/// startup probe in `on` already refused the stale-pin shape, so a
+/// failure at this depth is rare — but an arrow written without its
+/// arm would be observed, published, and re-injected forever, which
+/// is the exact loop the law prevents. A failed arm therefore skips
+/// the write and returns the injector's error; the callers print it.
+pub(crate) fn arrow_echo_arm(
+    control: &mut Array<MapData, u32>,
+    code: u16,
+) -> Result<(), crate::inject::InjectError> {
     let armed = u32::from(code);
-    if let Err(e) = control.set(control::ECHO_SUPPRESS, &armed, 0) {
-        fail!("arming the arrow echo slot failed: {e}");
-    }
+    control.set(control::ECHO_SUPPRESS, &armed, 0).map_err(|e| {
+        crate::inject::InjectError::Write(format!(
+            "the arrow echo slot could not be armed ({e}) — the arrow was NOT injected"
+        ))
+    })
 }
 
 /// Clear the echo-suppression slot after the injection's write
@@ -61,19 +68,26 @@ pub(crate) fn arrow_press(
     injector: &Injector,
     code: u16,
 ) -> Result<(), crate::inject::InjectError> {
-    arrow_echo_arm(control, code);
+    arrow_echo_arm(control, code)?;
     let outcome = injector.press_key(code);
     arrow_echo_clear(control);
     outcome
 }
 
-/// Release one arrow key under the echo law (arm, write, clear).
+/// Release one arrow key under the echo law (arm, write, clear). The
+/// release is NEVER skipped for a failed arm (night-oQs-1): a held
+/// arrow that stays held is the walked-character fault the law
+/// exists to prevent, while the echo of a release is idempotent — a
+/// second release of an already-lifted key changes no state and
+/// re-echoes nothing. The failed arm prints; the release rides.
 pub(crate) fn arrow_release(
     control: &mut Array<MapData, u32>,
     injector: &Injector,
     code: u16,
 ) -> Result<(), crate::inject::InjectError> {
-    arrow_echo_arm(control, code);
+    if let Err(e) = arrow_echo_arm(control, code) {
+        fail!("{} — the release rides anyway", e);
+    }
     let outcome = injector.release_key(code);
     arrow_echo_clear(control);
     outcome
