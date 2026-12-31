@@ -345,9 +345,9 @@ pub(super) fn inject_lane(
             // onto the line before them. Tokens ride space-separated,
             // so a run reads "a b up down" and never "aabaupupdown".
             if LETTER_LINE_OPEN.swap(true, Ordering::SeqCst) {
-                print!(" ");
+                crate::output::print_stdout_raw(" ");
             }
-            print!("{key}");
+            crate::output::print_stdout_raw(&key.to_string());
             let _ = std::io::stdout().flush();
         }
         if let Some(slot) = session.config.slot_for_key(key) {

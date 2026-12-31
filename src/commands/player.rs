@@ -98,15 +98,22 @@ static LETTER_LINE_OPEN: AtomicBool = AtomicBool::new(false);
 /// the next letter run opens its own fresh line.
 pub(crate) fn close_letter_line() {
     if LETTER_LINE_OPEN.swap(false, Ordering::SeqCst) {
-        println!();
+        crate::output::print_stdout_raw("\n");
     }
 }
+
+// Every stdout emitter below rides the broken-pipe-safe writer
+// (night-oQs-1): these run while the gate is OPEN, and a raw
+// println! on a dead reader (`zenictra on | head`) panicked, unwound
+// through the loop, and skipped the caller's cleanup — the gate
+// left open, the pid slot stale, the config left 0444. The bytes
+// are unchanged; only the panic is gone.
 
 /// A notice on stdout — `zenictra: ` at column 0, one line.
 macro_rules! say {
     ($($arg:tt)*) => {{
         crate::commands::player::close_letter_line();
-        println!("zenictra: {}", format!($($arg)*));
+        crate::output::print_stdout_line(&format!("zenictra: {}", format!($($arg)*)));
     }};
 }
 
@@ -124,7 +131,7 @@ macro_rules! fail {
 macro_rules! mark {
     ($($arg:tt)*) => {{
         crate::commands::player::close_letter_line();
-        println!("{}", format!($($arg)*));
+        crate::output::print_stdout_line(&format!($($arg)*));
     }};
 }
 

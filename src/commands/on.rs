@@ -528,9 +528,12 @@ pub fn run(verbose: bool) -> i32 {
         return 1;
     }
 
-    println!(
+    // The broken-pipe-safe writer (night-oQs-1): this line lands with
+    // the gate already open, and a raw println! on a dead reader
+    // would panic past the cleanup lane below.
+    crate::output::print_stdout_line(
         "gate: on — hold a key, its bubble holds the touch (independent fingers); \
-         Ctrl+C or `off` stops the player"
+         Ctrl+C or `off` stops the player",
     );
     // The OPSEC arming (night-masterzen-2): while the player lives,
     // the config plane (the ONE zenictra.toml — bubbles and settings
@@ -577,6 +580,6 @@ pub fn run(verbose: bool) -> i32 {
     // night-cybercryo-1: the player's writer owns the letter line —
     // its close lands the newline, the stop line starts at column 0.
     crate::commands::player::close_letter_line();
-    println!("zenictra: player stopped ({reason}) — gate off");
+    crate::output::print_stdout_line(&format!("zenictra: player stopped ({reason}) — gate off"));
     0
 }

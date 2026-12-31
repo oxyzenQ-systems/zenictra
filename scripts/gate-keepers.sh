@@ -64,7 +64,9 @@
 #  15. Rust source LOC cap + src root layout (night-cybercryo-3, the
 #      zyntralium twin — scripts/gates/check-loc.sh: every .rs file
 #      tree-wide under the hard 600-line cap, no exemptions; src/
-#      root holds only main.rs)
+#      root holds only main.rs) + the stdout writer law
+#      (night-oQs-1 — scripts/gates/check-stdout-print.sh: no raw
+#      stdout write inside the player's open-gate lane)
 #  16. Scripts LOC cap (night-cybercryo-3, the zyntralium twin —
 #      scripts/gates/check-scripts-loc.sh: every script under
 #      scripts/ under the hard 1000-line cap, an over-cap script
@@ -600,6 +602,16 @@ if bash scripts/gates/check-loc.sh 2>&1 | tail -25; then
     ok "[15] LOC cap + src root layout: all Rust files within the 600-line law"
 else
     section_fail 15 "LOC cap + src root layout: over-cap file(s) named above (the no-mercy law is hard: SPLIT before pushing)"
+fi
+
+# night-oQs-1: the stdout writer law — every stdout write that can run
+# while the gate is OPEN rides the broken-pipe-safe writer. A raw
+# println! there panics on a dead reader, unwinds through the player
+# loop, and skips the gate cleanup; the gate names the line.
+if bash scripts/gates/check-stdout-print.sh; then
+    ok "[15] stdout writer: every open-gate stdout write is broken-pipe-safe"
+else
+    section_fail 15 "raw stdout writes inside the player's open-gate lane (named above) — a dead reader would panic past the gate cleanup"
 fi
 
 # ── [16/17] Scripts LOC cap (night-cybercryo-3) ──────────────────────────────
