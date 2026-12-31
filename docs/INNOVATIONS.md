@@ -82,7 +82,7 @@ boundary pixel and the whole-grid sweep stay with the pins):
    square holds (garbage and NaN included: the field answers
    before it ever reads the attitude). The pins sampled four
    rolls on the shipped stage; the legs walk the named points
-   under the whole square, each table carrying its sanity
+   under the whole square, each call carrying its sanity
    assert.
 2. **The void is exactly black beyond every field** — past the
    ring's band and the glow's five reaches by at least half a
@@ -90,7 +90,11 @@ boundary pixel and the whole-grid sweep stay with the pins):
    tail — nothing), whatever the attitude; a NaN attitude's
    pixel walks the leg too (the off-axis test rides the negated
    comparison), the max law dropping its arms. The pins sampled
-   the cells' corners; the legs walk their whole voids.
+   the cells' corners; the legs walk the corners — the void's
+   deepest points, the only off-axis points in the set, their u
+   and v two-term combinations of the symbolic attitude and so
+   the field's deepest miter — at every attitude, under the
+   lane's one carve-out.
 3. **The arms are exactly nothing past their fifth fold** — ON
    the axis, inside the halo band, past the eased cut's fifth
    e-fold, with the ring and the glow half a pixel dead beyond
@@ -98,8 +102,8 @@ boundary pixel and the whole-grid sweep stay with the pins):
    cut rides the axis arithmetic exactly (u and v carry no
    root). The pins sampled the wide stage's axis at rest; the
    legs walk both cells' folds at every attitude.
-4. **The weight is bounded everywhere** — every pixel of both
-   cells, the attitude square partitioned and named: the finite
+4. **The weight is bounded everywhere** — the named points of
+   both cells, the attitude square partitioned and named: the finite
    box (components under 1e300 — everything short of the
    overflow cliff) walks symbolically, and the cliff's far
    corners — the NaN pair and the infinite pair — walk as their

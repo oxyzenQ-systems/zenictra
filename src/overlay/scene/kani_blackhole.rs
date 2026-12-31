@@ -33,6 +33,16 @@
 //! mirror, which never enters the field, proves against the real
 //! transcendentals under the default solver and keeps all three.
 //!
+//! The void's leg alone rides the lane's one carve-out: its named
+//! points are the stage corners, the only off-axis points in the
+//! set, and their u and v are two-term combinations of the
+//! symbolic attitude - twice the bit-blasted multiplies of the
+//! on-axis points the other three field laws ride. The corner is
+//! the void's deepest point, the honest name for the law, so the
+//! leg keeps the points and the lane gives the leg the time its
+//! own geometry costs: the solver died mid-verification at the
+//! twelve-minute wall, both brackets live.
+//!
 //! What rides here, and what deliberately does not:
 //!
 //! - The five laws are the field's STRUCTURAL claims - the regions

@@ -7252,11 +7252,17 @@ Five CI rounds measured the
   square stays symbolic (the bounds law partitioning it: the
   finite box symbolic, the NaN and infinite corners literal),
   the mirror keeps the real transcendentals and the default
-  solver, and the region cuts carry a half-pixel margin.
-  margin. The verifier's own limits named beside them: cos and
-  exp are ranged over-approximations in its float models (read
-  from the verifier's source at the 0.69.0 tag), so the
-  byte-equal layer stays with the whole-grid pins.
+  solver, and the region cuts carry a half-pixel margin. The
+  void's corner leg alone rides the lane's one carve-out: the
+  stage corners are the only off-axis points in the set, their
+  u and v two-term combinations of the symbolic attitude, and
+  the solver died mid-verification at the twelve-minute wall -
+  the corner is the law's deepest point, so the leg keeps the
+  points and takes the time. The verifier's own limits named
+  beside them: cos and exp are ranged over-approximations in
+  its float models (read from the verifier's source at the
+  0.69.0 tag), so the byte-equal layer stays with the
+  whole-grid pins.
 - The Kani lane's five scene legs, the overlay's first seat under
   the verifier; no shipped behavior moves and the runtime lanes
   ride untouched.

@@ -247,19 +247,32 @@ jobs:
           # teeth, and the mirror keeps the real transcendentals
           # and the default solver. The bounds law partitions the
           # attitude square (the finite box symbolic, the NaN and
-          # infinite corners literal). The
-          # harnesses ride the field's own shared arithmetic
-          # (seesaw_args), never a re-derivation; the byte-equal
-          # layer through cos and exp stays with the whole-grid
-          # pins - the solver's float models are ranged
-          # over-approximations, named in the harness module's own
-          # doc.
+          # infinite corners literal). The void's corner leg alone
+          # rides a carve-out - the only off-axis points in the
+          # set, the deepest miter - while every other leg keeps
+          # the twelve-minute wall. The harnesses ride the field's
+          # own shared arithmetic (seesaw_args), never a
+          # re-derivation; the byte-equal layer through cos and
+          # exp stays with the whole-grid pins - the solver's
+          # float models are ranged over-approximations, named in
+          # the harness module's own doc.
           - name: scene-hole-law (the hole is black at every attitude, Z20)
             args: >-
               -Z stubbing
               --no-overflow-checks
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_hole_is_black_at_every_attitude
           - name: scene-void-law (the void is exactly black beyond every field, Z20)
+            # The one leg the twelve-minute wall starves, by its own
+            # geometry: the void's deepest points are the stage
+            # corners, the only off-axis points in the set, and their
+            # u and v are two-term combinations of the symbolic
+            # attitude - twice the bit-blasted multiplies of the
+            # on-axis points the hole, the bounds and the arms legs
+            # ride. The corner is the honest name for the law, so the
+            # leg keeps the points and takes the carve-out instead:
+            # the solver died mid-verification at the cap, ten
+            # minutes forty seconds in, both brackets live.
+            timeout: 25
             args: >-
               -Z stubbing
               --no-overflow-checks
