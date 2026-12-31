@@ -140,6 +140,20 @@ index is the map, the files are the territory.
     (shape, semver, verified splice, history) proven by a re-cut
     battery, mutation runs and a fault-injected splice; the
     reference's relocation blind spot named, not acted on
+  - [audit-night-oQs-1.md](audit-night-oQs-1.md) (2026-12-31) — the
+    depth audit of the infrastructure and the sharpest skill, three
+    read-only sweeps with every finding re-verified before a change:
+    closed and proven (the publish lane's template injection, the
+    root-installed actionlint without a checksum, the prebuilt object
+    never compared to the source build, a DCO gate that took any
+    sign-off and ran from the PR's own checkout, three gates that
+    could not fail, a relative HOME, a curl that read ~/.curlrc, the
+    echo clock saturating after 49.7 days, a gate left open by one
+    exit path, raw stdout writes past the cleanup); reported for
+    the owner's word (the unreproducible release bytes, the
+    auto-merging dependency lane, the system-wide tap on a
+    multi-user host, the whole-canvas repaint while a key is held,
+    unhardened systemd units); the rest read at its peak
   - [audit-night-cybermaster-1.md](audit-night-cybermaster-1.md) (2026-12-30) — the
     rebrand: oQs-ZADC is the one name (the engine, live tree only,
     migration-safe by the seal's own law), oQs-BW1 the estate's

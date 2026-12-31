@@ -7126,3 +7126,34 @@ green, zero skips — tap lifecycle, injected letters (median latency
   owner's shape lands byte for byte. See
   docs/audit-night-cybermaster-7.md.
 
+### night-oQs-1 (2026-12-31) — the depth audit: the trust fixes, the gates made real, the exit paths
+
+- The CI lanes' trust: the publish lane no longer expands the tag
+  name into its script (the one job holding the publish token), the
+  root-installed actionlint is checked against a sha256 computed
+  from the asset, the committed eBPF object is compared byte for
+  byte with the object the tree builds, and the CLA/DCO gate
+  requires the commit's own author's sign-off and runs from the
+  default branch, not the pull request's checkout.
+- Three gates that could not fail now do: every `uses:` must ride a
+  commit SHA (or the one documented exception), the evidence
+  manifests must cover every tracked evidence file (the counts are
+  read, not typed — eight rows, not "7/7"), and sourced text lands
+  in a `mktemp` file.
+- The config plane's residuals: a relative or non-UTF-8 HOME refuses
+  by name, the update probe's curl reads no user config and accepts
+  https only, a session layout's places obey the coordinate law, the
+  cooldown stamp follows no symlink, the press center saturates.
+- The player's exit and echo paths: the dropped-events ledger opens
+  before the gate, the echo clock wraps instead of saturating after
+  49.7 days of uptime, a failed echo arm skips the press, and every
+  open-gate stdout write rides the broken-pipe-safe writer (a dead
+  reader no longer panics past the gate cleanup) — held by the new
+  `check-stdout-print.sh` gate.
+- Reported, not changed, with the reason for each: the release
+  bytes as published are not reproducible (`SOURCE_DATE_EPOCH` is
+  never set in the release build), the dependency lane auto-merges
+  unreviewed, the tap is system-wide on a multi-user host, the
+  scene repaints the whole canvas while a key is held, and the
+  attach services run unhardened. See docs/audit-night-oQs-1.md.
+
