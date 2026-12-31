@@ -242,6 +242,7 @@ impl Config {
                     "console_x" => {
                         park_once(&console_x, "console_x", line_no)?;
                         let v = expect_int(value_text, line_no)?;
+                        park_coordinate(v, "console_x", line_no)?;
                         console_x = Some(i32::try_from(v).map_err(|_| {
                             err(line_no, "console_x does not fit a screen — absurd value")
                         })?);
@@ -249,6 +250,7 @@ impl Config {
                     "console_y" => {
                         park_once(&console_y, "console_y", line_no)?;
                         let v = expect_int(value_text, line_no)?;
+                        park_coordinate(v, "console_y", line_no)?;
                         console_y = Some(i32::try_from(v).map_err(|_| {
                             err(line_no, "console_y does not fit a screen — absurd value")
                         })?);
@@ -256,6 +258,7 @@ impl Config {
                     "window_x" => {
                         park_once(&window_x, "window_x", line_no)?;
                         let v = expect_int(value_text, line_no)?;
+                        park_coordinate(v, "window_x", line_no)?;
                         window_x = Some(i32::try_from(v).map_err(|_| {
                             err(line_no, "window_x does not fit a screen — absurd value")
                         })?);
@@ -263,6 +266,7 @@ impl Config {
                     "window_y" => {
                         park_once(&window_y, "window_y", line_no)?;
                         let v = expect_int(value_text, line_no)?;
+                        park_coordinate(v, "window_y", line_no)?;
                         window_y = Some(i32::try_from(v).map_err(|_| {
                             err(line_no, "window_y does not fit a screen — absurd value")
                         })?);
@@ -403,7 +407,7 @@ impl Config {
 }
 
 /// A parse refusal with its line number.
-fn err(line: usize, detail: &str) -> ConfigError {
+pub(crate) fn err(line: usize, detail: &str) -> ConfigError {
     ConfigError::Parse {
         line,
         detail: detail.to_string(),
@@ -430,6 +434,23 @@ fn once(seen: &mut [bool; 4], slot: usize, key: &str, line: usize) -> Result<(),
 }
 
 /// The same law for a parked place in [global].
+/// A parked place is a screen coordinate (night-cybermaster-6, the
+/// third read): the drag lane clamps every drop to the canvas
+/// (`clamp_pos`, 0 at the low edge), so the writer never lands a
+/// negative — a negative here is a hand edit the file never wrote,
+/// refused the way a bubble's coordinate is.
+fn park_coordinate(v: i64, key: &str, line: usize) -> Result<(), ConfigError> {
+    if v < 0 {
+        return Err(err(
+            line,
+            &format!(
+                "`{key}` is a screen coordinate, >= 0 — the drag lane never parks a place off the canvas"
+            ),
+        ));
+    }
+    Ok(())
+}
+
 fn park_once(slot: &Option<i32>, key: &str, line: usize) -> Result<(), ConfigError> {
     if slot.is_some() {
         return Err(err(
@@ -472,128 +493,4 @@ fn close_pending(
     }
     bubbles.push(bubble);
     Ok(())
-}
-
-/// Strip a trailing comment: the first `#` OUTSIDE a basic string.
-/// A `#` inside quotes is data, not a comment.
-fn strip_comment(line: &str) -> &str {
-    let mut in_string = false;
-    let mut escaped = false;
-    for (index, ch) in line.char_indices() {
-        match ch {
-            '\\' if in_string => {
-                escaped = !escaped;
-                continue;
-            }
-            '"' if !escaped => in_string = !in_string,
-            '#' if !in_string => return &line[..index],
-            _ => {}
-        }
-        escaped = false;
-    }
-    line
-}
-
-/// Split `key = value`: the bare key (ASCII letters, digits, `_`,
-/// `-`), one or more spaces around `=`, and the rest verbatim.
-fn split_assignment(line: &str) -> Option<(&str, &str)> {
-    let eq = line.find('=')?;
-    let key = line[..eq].trim_end();
-    if key.is_empty()
-        || !key
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
-    {
-        return None;
-    }
-    let value = line[eq + 1..].trim_start();
-    if value.is_empty() {
-        return None;
-    }
-    Some((key, value))
-}
-
-/// Parse a quoted basic string (the zenictra subset of escapes:
-/// `\\`, `\"`, `\n`, `\t` — anything else is refused).
-fn expect_string(text: &str, line: usize) -> Result<String, ConfigError> {
-    let body = text.trim();
-    let Some(rest) = body.strip_prefix('"') else {
-        return Err(err(
-            line,
-            &format!("`{body}` — this field takes a quoted string"),
-        ));
-    };
-    let mut out = String::new();
-    let mut chars = rest.chars();
-    while let Some(ch) = chars.next() {
-        match ch {
-            '"' => {
-                let trailing = chars.as_str().trim();
-                if !trailing.is_empty() {
-                    return Err(err(
-                        line,
-                        &format!("trailing `{trailing}` after the closing quote"),
-                    ));
-                }
-                return Ok(out);
-            }
-            '\\' => match chars.next() {
-                Some('\\') => out.push('\\'),
-                Some('"') => out.push('"'),
-                Some('n') => out.push('\n'),
-                Some('t') => out.push('\t'),
-                other => {
-                    return Err(err(
-                        line,
-                        &format!(
-                            "unsupported escape `\\{}` — the subset carries \\\\, \\\" , \
-                             \\n, \\t",
-                            other.map(|c| c.to_string()).unwrap_or_default()
-                        ),
-                    ));
-                }
-            },
-            plain => out.push(plain),
-        }
-    }
-    Err(err(line, "the string never closes — a `\"` is missing"))
-}
-
-/// Parse a TOML integer: optional sign, ASCII digits, i64.
-fn expect_int(text: &str, line: usize) -> Result<i64, ConfigError> {
-    let body = text.trim();
-    let digits = body.strip_prefix('+').unwrap_or(body);
-    let (sign, digits) = match digits.strip_prefix('-') {
-        Some(rest) => (-1i64, rest),
-        None => (1i64, digits),
-    };
-    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
-        return Err(err(
-            line,
-            &format!("`{body}` — an integer is an optional sign and ASCII digits"),
-        ));
-    }
-    digits
-        .parse::<i64>()
-        .map(|v| sign * v)
-        .map_err(|_| err(line, &format!("`{body}` — the integer does not fit in i64")))
-}
-
-/// Parse a TOML float: the integer shape plus a fraction or an
-/// exponent (a bare integer in a float field is ACCEPTED — `opacity
-/// = 1` is 1.0; the fields are typed by name, not by punctuation).
-fn expect_float(text: &str, line: usize) -> Result<f64, ConfigError> {
-    let body = text.trim();
-    let ok_shape = body
-        .trim_start_matches(['+', '-'])
-        .chars()
-        .all(|c| c.is_ascii_digit() || c == '.' || c == 'e' || c == 'E' || c == '+' || c == '-');
-    if !ok_shape {
-        return Err(err(
-            line,
-            &format!("`{body}` — a float is digits with a fraction or exponent"),
-        ));
-    }
-    body.parse::<f64>()
-        .map_err(|_| err(line, &format!("`{body}` — the float does not parse")))
 }

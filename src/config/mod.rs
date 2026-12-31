@@ -357,7 +357,12 @@ mod store;
 #[path = "mutate.rs"]
 mod mutate;
 
-pub(crate) use codec::{bubbles_body, ordinal};
+// The lexer (the settings_lex.rs precedent): the pure text helpers.
+#[path = "lex.rs"]
+mod lex;
+
+pub(crate) use codec::{bubbles_body, err, ordinal};
+pub(crate) use lex::{expect_int, expect_string, split_assignment, strip_comment};
 #[cfg_attr(not(test), allow(unused_imports))]
 pub use store::CONFIG_FILE_MAX_BYTES;
 #[allow(unused_imports)]

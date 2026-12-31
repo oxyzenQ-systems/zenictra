@@ -122,6 +122,13 @@ impl Settings {
         // lane let a repeated line win silently as "the last one".
         let mut zxq_seen = false;
         let mut hex_seen = false;
+        // The no-empty-block law (night-cybermaster-6, the third
+        // read): the writer never opens a [[colors]] slot without
+        // its `hex` nor a [[sessions]] block without its `name`, so
+        // an empty one refuses with the fix named instead of loading
+        // as nothing.
+        let mut color_slot_open = false;
+        let mut session_block_open = false;
 
         for (index, raw) in text.lines().enumerate() {
             let line_no = index + 1;
@@ -150,6 +157,7 @@ impl Settings {
                 let name = rest
                     .strip_suffix("]]")
                     .ok_or_else(|| err(line_no, "an unterminated table header (missing ]])"))?;
+                close_open_blocks(color_slot_open, session_block_open, &pending, line_no)?;
                 close_pending_session(&mut pending, &mut sessions, line_no)?;
                 hex_seen = false;
                 section = match name.trim() {
@@ -181,10 +189,15 @@ impl Settings {
                         ));
                     }
                 };
+                color_slot_open = section == Section::Color;
+                session_block_open = section == Section::Session;
                 continue;
             }
             if let Some(name) = line.strip_prefix('[').and_then(|r| r.strip_suffix(']')) {
+                close_open_blocks(color_slot_open, session_block_open, &pending, line_no)?;
                 close_pending_session(&mut pending, &mut sessions, line_no)?;
+                color_slot_open = false;
+                session_block_open = false;
                 section = match name.trim() {
                     "zxq" => {
                         if zxq_seen {
@@ -263,8 +276,17 @@ impl Settings {
                         // validate and refuses with the band named
                         // (the old lane clamped both ends and read
                         // 1.5 as 1.0 without a word). NaN stays NaN
-                        // (the comparison is false) and refuses there.
-                        opacity = Some(if v < OPACITY_FLOOR { OPACITY_FLOOR } else { v });
+                        // (the comparison is false) and refuses there;
+                        // so does a NEGATIVE infinity (the third read):
+                        // the clamp is the finite sub-floor value's
+                        // alone — `-inf` is not a low opacity but a
+                        // pasted word, and it rides on to validate,
+                        // which names the band.
+                        opacity = Some(if v < OPACITY_FLOOR && v.is_finite() {
+                            OPACITY_FLOOR
+                        } else {
+                            v
+                        });
                     }
                     "engine" => {
                         once(&mut engine, "engine", "[zxq]", line_no)?;
@@ -323,6 +345,7 @@ impl Settings {
                         ));
                     }
                     hex_seen = true;
+                    color_slot_open = false;
                     colors.push(
                         Rgb::parse(&quoted(bare, line_no)?)
                             .map_err(|e| err(line_no, &format!("color {e}")))?,
@@ -412,7 +435,9 @@ impl Settings {
         // The file's last line is the address of a block the EOF
         // closes (the old lane passed usize::MAX, and the console
         // read "line 18446744073709551615").
-        close_pending_session(&mut pending, &mut sessions, text.lines().count().max(1))?;
+        let last_line = text.lines().count().max(1);
+        close_open_blocks(color_slot_open, session_block_open, &pending, last_line)?;
+        close_pending_session(&mut pending, &mut sessions, last_line)?;
         Ok(Settings {
             style: style.unwrap_or_default(),
             size_px: size_px.unwrap_or(48),
@@ -493,6 +518,34 @@ fn once<T>(slot: &mut Option<T>, key: &str, home: &str, line: usize) -> Result<(
         return Err(err(
             line,
             &format!("duplicate `{key}` — {home} names it once; delete the extra line"),
+        ));
+    }
+    Ok(())
+}
+
+/// The no-empty-block verdict (night-cybermaster-6, the third read):
+/// a `[[colors]]` slot the writer would have given a `hex`, a
+/// `[[sessions]]` block it would have given a `name`, refused the
+/// moment the next header or the file's end closes them empty — the
+/// shape the product never wrote never loads as nothing.
+fn close_open_blocks(
+    color_slot_open: bool,
+    session_block_open: bool,
+    pending: &PendingSession,
+    line: usize,
+) -> Result<(), SettingsError> {
+    if color_slot_open {
+        return Err(err(
+            line,
+            "a `[[colors]]` slot carries no `hex` line — a slot names its color once; delete \
+             the empty table",
+        ));
+    }
+    if session_block_open && pending.name.is_none() {
+        return Err(err(
+            line,
+            "a `[[sessions]]` block carries no `name` — a block names its session; delete \
+             the empty table",
         ));
     }
     Ok(())

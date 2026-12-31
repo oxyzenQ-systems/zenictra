@@ -303,3 +303,36 @@ fn the_read_fence_opens_once_judges_the_inode_and_names_the_redirect() {
         );
     }
 }
+
+#[test]
+fn a_parked_place_is_a_screen_coordinate_and_refuses_a_negative() {
+    // night-cybermaster-6, the third read: the drag lane clamps every
+    // drop to the canvas (`clamp_pos`, 0 at the low edge), so the
+    // writer never lands a negative parked place — a negative in the
+    // file is a hand edit the product never wrote, refused the way a
+    // bubble's coordinate is, with the key named.
+    for (key, other, value) in [
+        ("console_x", "console_y", 20),
+        ("console_y", "console_x", 10),
+        ("window_x", "window_y", 20),
+        ("window_y", "window_x", 10),
+    ] {
+        let text = format!(
+            "[[bubbles]]\nkey = \"a\"\nx = 1\ny = 1\n\n[global]\n{key} = -1\n{other} = {value}\n"
+        );
+        let refusal = Config::parse(&text).expect_err("a negative parked place refuses");
+        assert_eq!(
+            refusal.to_string(),
+            format!(
+                "line 7: `{key}` is a screen coordinate, >= 0 — the drag lane never parks a place off the canvas"
+            ),
+            "{key}"
+        );
+    }
+    // The pair at the canvas's edge is the legal shape (0 is a place).
+    let edge = Config::parse(
+        "[[bubbles]]\nkey = \"a\"\nx = 1\ny = 1\n\n[global]\nconsole_x = 0\nconsole_y = 0\n",
+    )
+    .expect("the edge parks");
+    assert_eq!(edge.console, Some((0, 0)));
+}
