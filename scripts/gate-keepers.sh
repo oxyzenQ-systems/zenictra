@@ -67,6 +67,10 @@
 #      scripts/ under the hard 1000-line cap, an over-cap script
 #      passing only with its own # LOC_EXEMPT: marker and a
 #      one-line justification)
+#  17. Docs index completeness (night-cybermaster-6, the third read
+#      — the zyntralium check-audits-index twin —
+#      scripts/gates/check-docs-index.sh: every tracked docs/ page
+#      linked from docs/README.md, every relative link resolving)
 #
 # Usage:
 #   bash scripts/gate-keepers.sh
@@ -105,8 +109,8 @@ section_fail() {
     fail=1
 }
 
-# ── [0/16] Commit hooks self-install (the wiring, not a check) ────────────
-echo "==> [0/16] commit hooks self-install"
+# ── [0/17] Commit hooks self-install (the wiring, not a check) ────────────
+echo "==> [0/17] commit hooks self-install"
 
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     hook_path="$(git config --local core.hooksPath 2>/dev/null || true)"
@@ -129,8 +133,8 @@ else
     section_fail 0 "the commit-msg trailer gate's fixture matrix is red"
 fi
 
-# ── [1/16] Build prerequisites ───────────────────────────────────────────────
-echo "==> [1/16] build prerequisites"
+# ── [1/17] Build prerequisites ───────────────────────────────────────────────
+echo "==> [1/17] build prerequisites"
 
 STABLE_PIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' rust-toolchain.toml | head -n 1)"
 EBPF_PIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' ebpf/rust-toolchain.toml | head -n 1)"
@@ -176,8 +180,8 @@ fi
 [ "$fail" -eq 0 ] && ok "[1] stable ${STABLE_PIN} (rustfmt, clippy), ebpf ${EBPF_PIN} (rust-src, rustfmt), bpf-linker ${BPF_LINKER_VERSION}: all present"
 [ "$fail" -ne 0 ] && echo -e "${YELLOW}[gate-keepers]${NC} [1] run ./scripts/dev/bootstrap-ebpf.sh and re-run this gate." >&2
 
-# ── [2/16] File permissions (644/755, shebang parity) + bytecode ─────────────
-echo "==> [2/16] file permissions (644/755) + the tracked-bytecode sweep"
+# ── [2/17] File permissions (644/755, shebang parity) + bytecode ─────────────
+echo "==> [2/17] file permissions (644/755) + the tracked-bytecode sweep"
 
 while IFS= read -r line; do
     meta="${line%%$'\t'*}"
@@ -268,8 +272,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[2] permissions: every tracked file 644, every script 755 with shebang, the two git hooks excepted by name; no tracked python bytecode; every proof battery's rows reachable; the proof pointer's codec proves itself"
 
-# ── [3/16] SPDX headers ──────────────────────────────────────────────────────
-echo "==> [3/16] SPDX headers"
+# ── [3/17] SPDX headers ──────────────────────────────────────────────────────
+echo "==> [3/17] SPDX headers"
 
 # The value checks the presence-only arm could not make (the
 # cleanup sweep's find: headers merely PRESENT rode the bare
@@ -309,8 +313,8 @@ done < <(git ls-files -z)
 
 [ "$fail" -eq 0 ] && ok "[3] SPDX headers: one expression, one copyright form, on every code/config/doc file"
 
-# ── [4/16] Version mirror + MSRV pairing ─────────────────────────────────────
-echo "==> [4/16] version mirror"
+# ── [4/17] Version mirror + MSRV pairing ─────────────────────────────────────
+echo "==> [4/17] version mirror"
 
 ROOT_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
 EBPF_VERSION="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' ebpf/Cargo.toml | head -n 1)"
@@ -326,8 +330,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[4] version mirror intact (${ROOT_VERSION}) and MSRV pairing intact (${RUST_VERSION})"
 
-# ── [5/16] Manifest hygiene ───────────────────────────────────────────────────
-echo "==> [5/16] manifest hygiene"
+# ── [5/17] Manifest hygiene ───────────────────────────────────────────────────
+echo "==> [5/17] manifest hygiene"
 
 expect() {
     # expect <file> <key> <expected value>
@@ -350,8 +354,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[5] manifests: package names, bin name, and repository URLs all name this tree"
 
-# ── [6/16] Name casing ───────────────────────────────────────────────────────
-echo "==> [6/16] name casing"
+# ── [6/17] Name casing ───────────────────────────────────────────────────────
+echo "==> [6/17] name casing"
 
 # The patterns are assembled from halves so this gate's own source
 # never matches itself.
@@ -373,8 +377,8 @@ fi
 
 [ "$fail" -eq 0 ] && ok "[6] the project name is lowercase in every context"
 
-# ── [7/16] Language discipline ───────────────────────────────────────────────
-echo "==> [7/16] language discipline (English-only tree)"
+# ── [7/17] Language discipline ───────────────────────────────────────────────
+echo "==> [7/17] language discipline (English-only tree)"
 
 python3 - <<'PYEOF'
 import subprocess
@@ -436,8 +440,8 @@ PYEOF
 
 [ "$fail" -eq 0 ] && ok "[7] language: every tracked file stays inside the English/Latin palette, no emoji"
 
-# ── [8/16] Dependency bans (the serde family law) ─────────────────────────────
-echo "==> [8/16] dependency bans (the serde family law)"
+# ── [8/17] Dependency bans (the serde family law) ─────────────────────────────
+echo "==> [8/17] dependency bans (the serde family law)"
 
 # night-independent-1: the owner's family law, enforced. Root lock
 # banned outright, ebpf lock admitted only through the guarded
@@ -449,8 +453,8 @@ else
     section_fail 8 "the serde family law was violated — see the findings above"
 fi
 
-# ── [9/16] Actions pins health (the remote freshness sweep) ─────────────────
-echo "==> [9/16] actions pins health (honest skips offline; warn by default)"
+# ── [9/17] Actions pins health (the remote freshness sweep) ─────────────────
+echo "==> [9/17] actions pins health (honest skips offline; warn by default)"
 
 # night-independent-2: the SHA-pins law's automatic seat. The engine
 # classifies every `uses:` SHA pin against upstream releases; the
@@ -464,8 +468,8 @@ else
     section_fail 9 "the actions-pin health sweep blocked (strict mode on a known-stale pin)"
 fi
 
-# ── [10/16] Evidence hashes (IP-EVIDENCE) ────────────────────────────────────
-echo "==> [10/16] evidence hashes (the master identity's integrity lanes)"
+# ── [10/17] Evidence hashes (IP-EVIDENCE) ────────────────────────────────────
+echo "==> [10/17] evidence hashes (the master identity's integrity lanes)"
 
 # night-art-master-1: the asset-governance standard's enforcement
 # seat (docs/MASTER-ASSET-GOVERNANCE.md). Three independent hash
@@ -487,8 +491,8 @@ else
     echo -e "${YELLOW}[gate-keepers]${NC} [10] SKIP: b3sum or python3 not installed — the CI seat installs the pinned 1.8.7 tool so this lane never sleeps on a push (locally: cargo install b3sum)." >&2
 fi
 
-# ── [11/16] Release parity (the alias/matrix optimization-tier contract) ────
-echo "==> [11/16] release parity (the alias/matrix optimization-tier contract)"
+# ── [11/17] Release parity (the alias/matrix optimization-tier contract) ────
+echo "==> [11/17] release parity (the alias/matrix optimization-tier contract)"
 
 # night-infra-1: the build-from-source law's enforcement seat. Every
 # release matrix leg in .github/workflows/release.yml must ride a
@@ -502,8 +506,8 @@ else
     section_fail 11 "the alias/matrix parity gate failed — see the findings above"
 fi
 
-# ── [12/16] Version parity (the read-only CI arm of the bump) ────────────────
-echo "==> [12/16] version parity (the read-only CI arm of the bump)"
+# ── [12/17] Version parity (the read-only CI arm of the bump) ────────────────
+echo "==> [12/17] version parity (the read-only CI arm of the bump)"
 
 # night-infra-1: between bumps, the root version must equal every
 # own-version sibling manifest the bump's scan discovers, every
@@ -516,8 +520,8 @@ else
     section_fail 12 "the version parity gate failed — see the findings above"
 fi
 
-# ── [13/16] Prebuilt eBPF parity (the registry lane's provenance pins) ──────
-echo "==> [13/16] prebuilt eBPF parity (the registry lane's provenance pins)"
+# ── [13/17] Prebuilt eBPF parity (the registry lane's provenance pins) ──────
+echo "==> [13/17] prebuilt eBPF parity (the registry lane's provenance pins)"
 
 # night-independent-4: the ebpf-prebuilt/ lane carries the
 # maintainer-built tap object a registry extract stages (cargo's
@@ -532,8 +536,8 @@ else
     section_fail 13 "the prebuilt parity gate failed — regenerate the lane: ./scripts/dev/regenerate-ebpf-prebuilt.sh"
 fi
 
-# ── [14/16] Version-to batteries (the bump's regression tests) ───────────────
-echo "==> [14/16] version-to batteries (the bump's regression tests)"
+# ── [14/17] Version-to batteries (the bump's regression tests) ───────────────
+echo "==> [14/17] version-to batteries (the bump's regression tests)"
 
 # night-infra-1: the bump lane is code, and code regresses — the
 # carry battery (ten fixtures over the ledger line and the
@@ -554,8 +558,8 @@ else
     section_fail 14 "the sibling-scan battery failed — run scripts/dev/test-version-to-sibling-scan.sh for the findings"
 fi
 
-# ── [15/16] Rust source LOC cap + src root layout (night-cybercryo-3) ───────
-echo "==> [15/16] Rust source LOC cap + src root layout (check-loc.sh)"
+# ── [15/17] Rust source LOC cap + src root layout (night-cybercryo-3) ───────
+echo "==> [15/17] Rust source LOC cap + src root layout (check-loc.sh)"
 
 # night-cybercryo-3 (the zyntralium twin, NIGHT-improve-44's law
 # carried over): every .rs file in the tree stays under the hard
@@ -578,8 +582,8 @@ else
     section_fail 15 "LOC cap + src root layout: over-cap file(s) named above (the no-mercy law is hard: SPLIT before pushing)"
 fi
 
-# ── [16/16] Scripts LOC cap (night-cybercryo-3) ──────────────────────────────
-echo "==> [16/16] Scripts LOC cap (check-scripts-loc.sh, limit 1000)"
+# ── [16/17] Scripts LOC cap (night-cybercryo-3) ──────────────────────────────
+echo "==> [16/17] Scripts LOC cap (check-scripts-loc.sh, limit 1000)"
 
 # night-cybercryo-3 (the zyntralium twin, NIGHT-lts-2's law carried
 # over): every script under scripts/ stays under the hard 1000-line
@@ -590,6 +594,18 @@ if bash scripts/gates/check-scripts-loc.sh 2>&1 | tail -25; then
     ok "[16] scripts LOC cap: every script within 1000 lines or declared exempt"
 else
     section_fail 16 "scripts LOC cap: script(s) over 1000 lines without a valid exemption marker"
+fi
+
+# ── [17/17] Docs index completeness (night-cybermaster-6) ───────────────────
+echo "==> [17/17] Docs index completeness (check-docs-index.sh)"
+
+# The index is the map, the files are the territory. The failure
+# mode is real: nine dated records and the dependency ledger sat
+# unindexed because nothing read the directory against the index.
+if bash scripts/gates/check-docs-index.sh 2>&1; then
+    :
+else
+    section_fail 17 "docs index: a docs/ page unindexed or a relative link dangling — see the findings above"
 fi
 
 # ── Verdict ─────────────────────────────────────────────────────────────────

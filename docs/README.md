@@ -59,6 +59,9 @@ index is the map, the files are the territory.
   every deepening move with its instrument, the deferred awaiting
   the owner's word, and the refused-for-good never-list (the bar a
   depth move must clear).
+- [DEPENDENCIES.md](DEPENDENCIES.md) — the dependency ledger: the
+  measured crate graph, the "no GUI toolkit" answer, and the gates
+  that keep the tree lean.
 
 ## The reader's maps
 
@@ -129,6 +132,32 @@ index is the map, the files are the territory.
     migration-safe by the seal's own law), oQs-BW1 the estate's
     bot, and the correction the night owed first (a misread
     window corrected in the record, read to the last row)
+  - [audit-night-cafe-9.md](audit-night-cafe-9.md) (2026-12-29) — the drag
+    confirms itself before it spends, the storm violet whole, the
+    boot hand-over self-heals
+  - [audit-night-cafe-8.md](audit-night-cafe-8.md) (2026-12-29) — the corners
+    passed whole, two crests at 2.5x, the blink audited, the
+    blackhole, the themes measured; the second landing: the Tron:
+    Legacy pair, measured from the film's own light
+  - [audit-night-frontier-Z17.md](audit-night-frontier-Z17.md) (2026-12-29) — the
+    confluence law completed: the whole dispatch, the boundary as
+    a law
+  - [audit-night-frontier-Z16.md](audit-night-frontier-Z16.md) (2026-12-29) — the
+    seat-load witness and the non-widening arbiter, the per-verb
+    syscall certificate
+  - [audit-night-cafe-7.md](audit-night-cafe-7.md) (2026-12-29) — the still
+    sky, a rim at twice the pace with a long body, the furniture
+    ambient
+  - [audit-night-cafe-6.md](audit-night-cafe-6.md) (2026-12-29) — one glowing
+    line, a rim at twice the pace, the ceiling bar
+  - [audit-night-cafe-5.md](audit-night-cafe-5.md) (2026-12-29) — the
+    two-sided kernel contract, the crest that plays, the silent
+    states
+  - [audit-night-cafe-4.md](audit-night-cafe-4.md) (2026-12-29) — the centered
+    frame, the wall-clock cure, the ledger audited
+  - [audit-night-cafe-3.md](audit-night-cafe-3.md) (2026-12-29) — the
+    set-master's own name, the shapes follow the style, the
+    goodbye word
   - [audit-night-cafe-2-lts.md](audit-night-cafe-2-lts.md) (2026-12-28) — the second
     close-LTS round: five audits (CI warnings denied, the adaptive
     refresh, the multitouch band, the design verdict with its named
@@ -262,11 +291,11 @@ index is the map, the files are the territory.
     last tornado lane, the config's walls, and the nanosecond clock
   - [audit-night-masterzen-3.md](audit-night-masterzen-3.md) (2026-12-17) — the
     empty pills, the stuck knight, and the movable console
-  - [audit-night-infra-1.md](audit-night-infra-1.md) (2026-12-15) — () - the
+  - [audit-night-infra-1.md](audit-night-infra-1.md) (2026-12-15) — the
     machine setup estate: the one-command installer, the version manager,
     the parity gates
-  - [audit-night-independent-4.md](audit-night-independent-4.md) (2026-12-15) — ()
-    - the uaccess grant, the v3-only contract, and the registry lane made
+  - [audit-night-independent-4.md](audit-night-independent-4.md) (2026-12-15) —
+    the uaccess grant, the v3-only contract, and the registry lane made
     real
   - [audit-night-art-master-1.md](audit-night-art-master-1.md) (2026-12-15) — the
     master identity lands: the logo, the evidence estate, the freeze
