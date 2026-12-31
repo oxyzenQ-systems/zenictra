@@ -228,7 +228,7 @@ The night's commits were pushed one at a time behind the
 cybermaster-7 commits; the fleet's concurrency rule cancelled the
 earlier heads' runs in favour of the latest. Two reds surfaced and
 both closed: the Gate-keepers lane's lint quad refused the word
-`thirdparty` in a fixture name (`952643f`), and the LOC gate caught
+`third party` in a fixture name (`952643f`), and the LOC gate caught
 two test files this night pushed over the 600-line cap (`3d71051`).
 The final head's verdicts are recorded in the night's closing entry
 of the changelog.
