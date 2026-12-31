@@ -91,6 +91,34 @@ instrument and the day its verdict last ran.
   planted or saved, never torn. Instrument: the crash lane's
   own rows + the local sealed-plant verification.
 
+- **The close's second read: an adversarial matrix over the
+  production pair** - a temporary probe walked `Config::load_at`
+  then `Settings::load_unified` (the two reads `zenictra on`
+  runs) over 108 planted files, re-sealing every forgery so the
+  VALUE fences were under test; ten shapes the law refuses were
+  accepted (an unquoted or never-closed word, a quoted number, an
+  unquoted seal, an opacity past 1.0 clamped in silence, a
+  hash-headed key skipped, a repeated key winning as "the last
+  one", the retired presets table accepted by the first reader) and
+  one lane hung (a FIFO at the config path). Five commits closed
+  them: the strict value reader (a backslash stays a backslash -
+  the keyboard types one into a session name), the exact seal key,
+  one spelling per key, the retired table refused by the bubble
+  codec, and the ONE read fence (opened once, judged on the open
+  handle, regular files alone; the planted directory 0700; a
+  refused XDG redirect named). Instrument: the matrix reads zero
+  and zero after; the pins assert the exact refusal texts; the
+  fence pins run in child processes so a regression fails instead
+  of parking the suite.
+- **The release archive owns nothing** - the v80.0.0-beta.1 review
+  found the runner's uid/gid (1001/1001) baked into the archive;
+  the lane now packs every member root:root by number and a second
+  invariant reads the owners back. Instrument: the identical
+  command over the release's own three members reads 1001/1001
+  before the flags and 0/0 after; the lane's own tag law refuses
+  a hand dispatch on a non-tag ref, so the lane proof rides the
+  next tag.
+
 ### night-cybermaster-5 (2026-12-30 into 12-31) — the adaptive canvas made real and read back on a seat, the window's gap above MAIN, the owner's two lines, the laser pair named
 
 - **The adaptive canvas is real, not a word** - the owner's law

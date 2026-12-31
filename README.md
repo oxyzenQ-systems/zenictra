@@ -1201,8 +1201,21 @@ The honest statement: the permissions are the fence, the hash is
 the detector — defense in depth, not a cryptographic seal against
 a sophisticated root attacker. The same root law the bubble
 config carries applies: a redirect into `/tmp` or its kin is
-refused, named. The parser is the same hand-written TOML subset
-(the serde law holds for both files).
+refused, named — and since the close's second read the refusal
+names its own cause (the redirect, never a home directory that
+stands set). The parser is the same hand-written TOML subset
+(the serde law holds for both files), and the second read gave it
+four more laws, each refusing at its line on `zenictra on`'s
+console: a value keeps its TYPE (a settings word is a quoted
+string, a number is bare — an unquoted word, a never-closed
+quote, or a quoted number refuses); every key is named ONCE (a
+repeated key, a repeated table, or a repeated slot line refuses —
+the last line never wins silently); an opacity past 1.0 refuses
+with the band named (only the floor's clamp stays, the owner's
+own law); and the read fence opens the file once and judges the
+open handle (a FIFO or a directory at the path refuses by name
+instead of parking the loader, and the planted directory lands
+0700).
 
 ## Limitations (honest)
 

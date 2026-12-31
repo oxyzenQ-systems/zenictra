@@ -120,7 +120,10 @@ index is the map, the files are the territory.
     verified asset by asset (four checksum lanes, the pinned-key
     GPG, the binary's own three verbs, one independent recompute),
     the trailer gate re-proven at the final state, and the honest
-    red the first Supermassive lane to run caught in a fixture
+    red the first Supermassive lane to run caught in a fixture; the
+    second read: the close re-verified as a 108-row adversarial
+    matrix (ten accepted shapes and one hang closed), the release
+    re-reviewed, and the archive ownership fixed
   - [audit-night-cybermaster-1.md](audit-night-cybermaster-1.md) (2026-12-30) — the
     rebrand: oQs-ZADC is the one name (the engine, live tree only,
     migration-safe by the seal's own law), oQs-BW1 the estate's

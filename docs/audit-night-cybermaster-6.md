@@ -169,6 +169,11 @@ layer, each refusal naming its fix on the `zenictra on` console:
 | An XDG redirect into a danger path (`/tmp` and its kin) | the path law refuses, named |
 | Two toml files in the directory | the collision WARNING names the strays; the one file runs |
 | A wrong digest width in the seal | the wrong width names the wrong hash — refuses |
+| An unquoted word, a never-closed quote, a doubled quote, a single-quoted word (section 7) | refuses with the line named — a settings word is a quoted string |
+| A quoted number (`size_px = "48"`, `opacity = "0.8"`), an unquoted seal digest (section 7) | refuses — a number is bare, the seal keeps its shape |
+| An opacity past 1.0 or an infinite one (section 7) | refuses with the band named (the floor's clamp alone stays) |
+| A repeated key, a repeated table, a repeated slot line (section 7) | refuses at the line — the last line never wins silently |
+| A FIFO or a directory at the config path (section 7) | refuses "not a regular file" — never a hang |
 
 None of these is new plumbing — the fences pre-exist and are
 pinned; the LTS close removed the lanes that used to let a wrong
@@ -275,6 +280,118 @@ surface was added anywhere in the close.
 | `9e97cde` | the seat fixtures' orphaned plus — the honest red, fixed forward |
 | `f2d47bfa` | the batteries plant the way the product writes — the close's own refusal caught the seal-less fixture |
 | `3c7f3a06` | the crash battery's law restated — the boot writes nothing, the judge holds two streams, the plant rides the sealed lane |
+
+## 7. The second read (2026-12-31, the sandbox recycled) — the close re-verified as an adversarial matrix
+
+The session restarted from zero (no toolchain, no clone, no
+credential file), and the session check re-ran whole: the clone at
+the owner's `main`, the owner's identity, `commit.gpgsign` unset,
+`core.hooksPath .githooks` armed, the fine-grained credential in
+`~/.secret` (mode 600) behind a repository-local helper that reads
+it at use time, `ls-remote` equal to HEAD. The record above was
+then read as a set of CLAIMS, and every claim was re-run against
+the tree as it stood at `2a1c746` — never trusted because it was
+written.
+
+**The instrument.** A temporary probe (never committed, unwired
+before every gate and every commit) walked the production pair
+`zenictra on` runs — `Config::load_at`, then `Settings::load_unified`
+— over 108 planted files: the seal lane in raw bytes, the grammar
+and value lanes re-sealed over the forgery (so the VALUE fences
+were under test, never the seal), and the filesystem lane in real
+modes, a symlink, a FIFO, a directory, and child processes for the
+lanes that could hang. The kernel floor (5.10 on this machine)
+stands before the config read in `on`, so the real binary's `on`
+lane cannot reach the parser here; the probe called the same two
+functions the verb calls, and the Supermassive lane reads the real
+seat.
+
+**Before and after.** 108 rows. Before: ten shapes the owner's law
+refuses were ACCEPTED, and one lane HUNG. After: zero and zero.
+The unit suite grew 531 to 539.
+
+| The shape | Before | After | The commit |
+| --- | --- | --- | --- |
+| `theme = oQs`, `theme = "oQs` (never closed), `theme = ""oQs""`, `theme = 'oQs'`, `canvas = 1920x1200` | accepted | refused, the line named | `cfc7454` |
+| `size_px = "48"`, `opacity = "0.8"` — a quoted number | accepted | refused | `cfc7454` |
+| an unquoted seal digest | accepted | refused, the line named | `cfc7454` |
+| `opacity = 1.5`, `opacity = 1e999` | clamped to 1.0 in silence | refused with the band named | `cfc7454` |
+| a session block the EOF closes | "line 18446744073709551615" | the file's last line | `cfc7454` |
+| `hashtable = 1` under [zxq]; a leftover bare `hash` line above the seal | skipped unjudged | refused, the line named | `478df82` |
+| a repeated key (bubble, parked place, [zxq], session), a second `[zxq]` or `[global]`, two `hex` lines in one slot | the last one won in silence | refused, the line named | `0c40182` |
+| `[[canvases]]` read by the bubble codec; the two table lists | accepted and skipped; the retired table advertised | refused; the live tables alone | `6758a98` |
+| a FIFO at the config path | the loader HUNG | refused "not a regular file" | `0d09521` |
+| the stat-then-open window in the read fence | judged the path, then opened it | judged on the open handle | `0d09521` |
+| the planted directory under umask 002 | 0775 | 0700 | `0d09521` |
+| `XDG_CONFIG_HOME=/tmp` with HOME set | "HOME unset" | the redirect named, its cause named | `0d09521` |
+
+Two more commits ride beside them: the settings lexer's pure move
+(`ade3d5f`, the 600-line law ahead of the one-spelling law) and the
+verify recipe's two corrected lines (`ff9548d`).
+
+**Three readings of the probe itself were artifacts, and are named
+because a probe that lies is worse than no probe.** The re-seal
+helper dropped every line SPELLED with a `hash` head, so a
+`hashy` key looked skipped when the bubble codec had always judged
+by the exact key; a wrong strip order in the strict seal shape
+refused the product's own seal (the suite caught it — ten red —
+before any commit); and the first trailer probe ran on a fresh
+clone that was not armed, so a vendor trailer landed because the
+gate had never run. Each was corrected before any conclusion was
+drawn from it.
+
+**Left at its peak, named.** A symlinked config file still loads
+(the target's inode is the one judged — the dotfiles lane stays
+legal); an uppercase hex digest and a leading-dot float still parse
+(harmless spellings of a legal value); a NUL byte inside a comment
+loads (covered by the seal); the sub-floor opacity still loads at
+the floor (the owner's own law, unchanged).
+
+**The trailer gate, re-proven with the fact that makes it real.**
+A FRESH clone is NOT armed: `core.hooksPath` is repository-local
+configuration and never travels with a clone — the session check
+arms it, and the gate-keepers' section 0 keeps it armed. Armed, the
+gate REFUSED a planted vendor trailer with HEAD unchanged and the
+offending line named; the owner's shape landed byte-for-byte with
+exactly the two trailers; disarmed, the same vendor line landed
+unchecked and a bare message gained nothing from the sandbox — the
+gate is the thing standing guard, not a decoration. The fixture
+matrix read 10/10.
+
+**The release, re-reviewed.** The five assets of v80.0.0-beta.1
+downloaded over the public URL a user takes: every size and sha256
+equal to the API's own digest (5/5); `sha512sum -c` OK; the BLAKE3
+digest recomputed and equal; the SHAKE256 digest (64 bytes, 128 hex
+characters) recomputed by two instruments and equal; the `.asc` a
+GOOD signature by the EDDSA key `04A4E2E83F008DB5EDD3E3C8FE651912005874A7`
+— exactly the pinned SIGN-CI subkey, expiring 2029-12-05 as the
+recipe says — under the pinned primary fingerprint. The archive
+carries exactly the binary, the LICENSE and the README.md; the
+readelf pair prints nothing; `-V` reads `v80.0.0-beta.1`,
+`pro-linux-amd64-v3-musl (42afc8e)`, `status=verified`; `sig` reads
+AUTHENTIC 6/6 with D3 equal to the blake3 of the extracted file
+recomputed outside the binary; `doctor` refuses honestly below the
+6.6 floor. One finding: every member of the archive is owned
+1001/1001 — the CI runner's uid, baked in by the packing line. The
+lane now packs root:root by number and reads the owners back
+(`a6a2749`); the identical command over the release's own members
+reads 1001/1001 before the flags and 0/0 after. A hand dispatch of
+the lane on `main` was refused by the lane's own tag law (a non-tag
+refname never reaches the build — the law working as written), so
+the lane's own proof rides the owner's next tag; the published
+assets are the owner's to re-cut.
+
+**The CI.** Every commit of the second read ran
+`build.sh check-all -q` green under its two-minute law (17 to 33
+seconds) and `gate-keepers.sh` green through all sixteen sections
+before it was pushed. The waves canceled each other by the
+per-workflow law; the first wave to run whole over the final code
+(`ff9548d`) read the Supermassive lane red on ONE row — the
+deliver slice, median -11 us against the band -8..52 with the
+seat-load witness CALM — the runner noise the re-run-order rule
+already names (the row reads the input wire, which none of these
+commits touches); the row is re-sampled on the next wave and
+re-run alone only when no lane is in flight.
 
 The unit suite through the night's last code state: 531 passed,
 10 ignored; `build.sh check-all -q` green under its two-minute

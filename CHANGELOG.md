@@ -318,6 +318,71 @@ re-proven; the CI watched to its last row.
   sixteen sections; the final CI wave 13/13 green, first attempt.
 - The night's record: audit-night-cybermaster-6.md.
 
+### night-cybermaster-6, continued (2026-12-31) — the second read: the close re-verified as an adversarial matrix, ten accepted shapes and one hang closed, the release re-reviewed
+
+The sandbox recycled and the session restarted from zero; the
+night's record was read as a set of claims and every claim was
+re-run against the tree. The instrument: a temporary probe (never
+committed) walking the production pair `zenictra on` runs -
+`Config::load_at`, then `Settings::load_unified` - over 108 planted
+files, the value lanes re-sealed over the forgery so the VALUE
+fences were under test and the filesystem lane run in real modes and
+child processes. Before: ten shapes the owner's law refuses were
+ACCEPTED and one lane HUNG. After: zero and zero.
+
+- **A settings value keeps its type** (cfc7454) - the settings codec
+  trimmed the quotes off every value, so `theme = oQs`, a never-
+  closed `theme = "oQs`, `size_px = "48"`, and an unquoted seal read
+  as legal while the bubble lane refused the same shapes; an opacity
+  past 1.0 was clamped in silence; a block the EOF closed named its
+  line as usize::MAX. A settings word is now a quoted string (no
+  escapes: the keyboard types a backslash into a session name and
+  the writer spells it plain), a number is bare, the seal line keeps
+  its exact shape, the FLOOR's clamp alone stays, and the EOF names
+  the file's last line.
+- **Only the seal's exact key is skipped** (478df82) - `hashtable = 1`
+  rode under [zxq] unjudged and a leftover bare `hash` line above the
+  seal was ignored; both refuse now.
+- **One spelling per key** (ade3d5f the lexer's pure move, 0c40182
+  the law) - a repeated key, a repeated table, or a repeated slot
+  line won silently as "the last one" in both halves; each refuses
+  at its line.
+- **The retired presets table refuses in the bubble codec too**
+  (6758a98) - the first reader accepted and skipped `[[canvases]]`
+  and its unknown-table message advertised it; the table lists name
+  the live tables alone.
+- **The one read fence** (0d09521) - a FIFO at the config path parked
+  the loader forever (the fence stated the path, then opened it);
+  the open now carries O_NONBLOCK, the verdict reads the open
+  handle's own metadata, a non-regular file refuses by name, the
+  planted directory lands 0700 (create_dir_all inherited the umask),
+  and a refused XDG redirect names its own cause instead of "HOME
+  unset". The fence pins run in child processes, so a regression
+  fails instead of parking the suite.
+- **The release re-reviewed, in chat only** - v80.0.0-beta.1's five
+  assets: the API digests 5/5, sha512, b3, shake256 OK, the GPG
+  `.asc` a GOOD signature by exactly the pinned SIGN-CI subkey, the
+  archive flat and static, `-V` / `sig` (AUTHENTIC 6/6) / `doctor`
+  read whole, D3 recomputed from the bytes on disk. One finding: the
+  archive carried the runner's uid/gid (1001/1001). The lane now
+  packs every member root:root by number and reads the owners back
+  (a6a2749), proven with the identical command over the release's
+  own members; the lane's tag law refuses a hand dispatch on a non-
+  tag ref, so the lane's own proof rides the next tag.
+- **The verify recipe's two stale lines corrected** (ff9548d) - D3 is
+  compared against the extracted file, never the archive's digest;
+  the SHAKE256 digest is 64 bytes, 128 hex characters.
+- **The trailer gate re-proven, with the fact that makes it real** -
+  a FRESH clone is not armed (core.hooksPath never travels with a
+  clone); armed, the gate refused a planted vendor trailer with HEAD
+  unchanged and landed the owner's shape byte-for-byte; disarmed,
+  the vendor line landed unchecked and the sandbox appended nothing
+  of its own - the gate is the thing standing guard.
+- The unit suite 539 passed, 10 ignored; `check-all -q` green under
+  its two-minute law at every commit; `gate-keepers.sh` green
+  through all sixteen sections at every commit.
+- The night's record: audit-night-cybermaster-6.md, section 7.
+
 ## [v80.0.0-alpha.1] — 2026-12-30
 
 ### night-cybermaster-2 (2026-12-30) — oQs-control is the control surface's name, the write row's band calibrated, the trailer gate
