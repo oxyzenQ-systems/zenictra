@@ -366,7 +366,9 @@ pub(crate) use lex::{expect_int, expect_string, split_assignment, strip_comment}
 #[cfg_attr(not(test), allow(unused_imports))]
 pub use store::CONFIG_FILE_MAX_BYTES;
 #[allow(unused_imports)]
-pub(crate) use store::{atomic_write, config_root_for, path_for, read_guarded, stray_tomls_in};
+pub(crate) use store::{
+    atomic_write, config_root_for, home_refusal, path_for, read_guarded, stray_tomls_in,
+};
 
 impl std::error::Error for ConfigError {}
 

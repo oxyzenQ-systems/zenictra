@@ -230,10 +230,20 @@ pub fn check_update(current_version: &str) -> Result<(), String> {
     }
     let output = Command::new("curl")
         .args([
+            // --disable comes FIRST and reads no ~/.curlrc (night-oQs-1):
+            // a user config carrying `insecure` silently turned off the
+            // TLS verification this probe's whole verdict rests on.
+            "--disable",
             "--silent",
             // --location follows the API's 301 when a repository moves
             // (owner rename or org transfer) so the probe survives both.
             "--location",
+            // A redirect may follow, but only to https; and the answer
+            // is a small JSON document — a larger body is not the API.
+            "--proto",
+            "=https",
+            "--max-filesize",
+            "1048576",
             "--max-time",
             "15",
             "--header",

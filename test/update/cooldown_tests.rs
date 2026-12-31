@@ -147,3 +147,33 @@ fn stamp_roundtrip_is_fail_open() {
     let _ = std::fs::remove_file(&path);
     let _ = std::fs::remove_dir(&dir);
 }
+
+/// night-oQs-1: the stamp write follows no symlink. A link planted at
+/// the predictable stamp path used to aim the plain `fs::write` at any
+/// file the user can write; the write now lands in a fresh file that
+/// is renamed over the path, and the link's target keeps its bytes.
+#[test]
+fn the_stamp_write_follows_no_symlink() {
+    use std::os::unix::fs::symlink;
+    let dir = std::env::temp_dir().join(format!("zenictra-stamp-nofollow-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("the fixture dir");
+    let victim = dir.join("victim");
+    std::fs::write(&victim, "VICTIM-ORIGINAL").expect("the victim");
+    let stamp = dir.join("zenictra-update.stamp");
+    symlink(&victim, &stamp).expect("the planted link");
+
+    write_stamp(&stamp, 1_700_000_000);
+
+    assert_eq!(
+        std::fs::read_to_string(&victim).unwrap(),
+        "VICTIM-ORIGINAL",
+        "the link's target is untouched"
+    );
+    assert!(
+        !stamp.symlink_metadata().unwrap().file_type().is_symlink(),
+        "the stamp path holds a regular file now"
+    );
+    assert_eq!(read_stamp(&stamp), Some(1_700_000_000));
+    let _ = std::fs::remove_dir_all(&dir);
+}

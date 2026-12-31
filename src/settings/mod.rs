@@ -287,6 +287,15 @@ impl Session {
             let y: i32 = fields[2]
                 .parse()
                 .map_err(|_| parse_err("y is a whole number of pixels"))?;
+            // The coordinate law every bubble follows (night-oQs-1): a
+            // sealed layout once carried a negative or an overflowing
+            // place and read as healthy; it refuses with the law named.
+            if x < 0 || y < 0 {
+                return Err(parse_err(&format!(
+                    "bubble `{}` at ({x}, {y}) — a screen coordinate is >= 0",
+                    fields[0]
+                )));
+            }
             // The inject word is the ONLY optional fourth field
             // (night-cybermaster-6, the LTS close): a word in the
             // seat that does not name an inject — the retired mode

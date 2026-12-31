@@ -108,8 +108,12 @@ impl Config {
     /// (`path_for`) is what the tests pin; this wrapper reads the
     /// environment.
     pub fn path() -> Result<PathBuf, ConfigError> {
-        let xdg = std::env::var("XDG_CONFIG_HOME").ok();
-        let home = std::env::var("HOME").ok();
+        // A value the environment carries as bytes that are not UTF-8
+        // is refused by name (night-oQs-1): env::var(..).ok() reads such
+        // a value as "unset", and the old lane silently fell back to
+        // ~/.config for an XDG_CONFIG_HOME it merely could not decode.
+        let xdg = env_text("XDG_CONFIG_HOME")?;
+        let home = env_text("HOME")?;
         // night-cybermaster-6, the LTS close's second read: a refused
         // XDG redirect names ITS OWN cause. The old lane folded the
         // refusal into NoHome, and a user whose HOME was set read
@@ -129,6 +133,9 @@ impl Config {
                      own"
                 )));
             }
+        }
+        if let Some(detail) = home_refusal(home.as_deref()) {
+            return Err(ConfigError::Redirect(detail));
         }
         path_for(xdg.as_deref(), home.as_deref()).ok_or(ConfigError::NoHome)
     }
@@ -424,11 +431,50 @@ pub(crate) fn path_for(xdg: Option<&str>, home: Option<&str>) -> Option<PathBuf>
         }
         return Some(Path::new(xdg).join("zenictra").join("zenictra.toml"));
     }
-    home.map(str::trim).filter(|s| !s.is_empty()).map(|home| {
-        Path::new(home)
-            .join(".config")
-            .join("zenictra")
-            .join("zenictra.toml")
+    home.map(str::trim)
+        .filter(|s| !s.is_empty())
+        .and_then(|home| {
+            // The same path-security law the XDG redirect follows
+            // (night-oQs-1): a relative HOME would plant the config
+            // wherever the working directory points. Refused.
+            if !Path::new(home).is_absolute() {
+                return None;
+            }
+            Some(
+                Path::new(home)
+                    .join(".config")
+                    .join("zenictra")
+                    .join("zenictra.toml"),
+            )
+        })
+}
+
+/// One environment value as text, or a named refusal when its bytes
+/// are not UTF-8 (night-oQs-1): the config root is never guessed from
+/// a value the process cannot read.
+fn env_text(name: &str) -> Result<Option<String>, ConfigError> {
+    match std::env::var_os(name) {
+        None => Ok(None),
+        Some(raw) => raw.into_string().map(Some).map_err(|_| {
+            ConfigError::Redirect(format!(
+                "{name} is not valid UTF-8 — the config root cannot be read from it"
+            ))
+        }),
+    }
+}
+
+/// The HOME law's named refusal (pure, pinned by the tests): a set
+/// HOME must be an ABSOLUTE path — a relative one would plant the
+/// config, and every drag-save's writes, wherever the working
+/// directory points (night-oQs-1: the XDG redirect refused this by
+/// name since night-cybermaster-6; HOME accepted it).
+pub(crate) fn home_refusal(home: Option<&str>) -> Option<String> {
+    let home = home.map(str::trim).filter(|s| !s.is_empty())?;
+    (!Path::new(home).is_absolute()).then(|| {
+        format!(
+            "HOME={home:?} is relative — the home directory must be an absolute path (a \
+             relative HOME would land the config wherever the shell points)"
+        )
     })
 }
 

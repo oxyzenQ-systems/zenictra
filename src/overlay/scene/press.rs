@@ -139,7 +139,11 @@ pub(super) fn arrow_kind_of(arrow: crate::keys::Arrow) -> crate::overlay::font::
 /// right, the corner click missed it by up to half the bubble;
 /// night-masterclass-1's money fix). Pure, pinned by the tests.
 pub fn click_center(x: i32, y: i32, size: i32) -> (i32, i32) {
-    (x + size / 2, y + size / 2)
+    // Saturating (night-oQs-1): a config coordinate may legally be any
+    // non-negative i32, and i32::MAX + size / 2 overflowed in a debug
+    // build; the saturating sum keeps the point off every real bubble
+    // instead of panicking on the press.
+    (x.saturating_add(size / 2), y.saturating_add(size / 2))
 }
 
 /// One play-mode pointer replay (night-masterzen-1): the pass-through

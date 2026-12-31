@@ -90,9 +90,28 @@ pub(crate) fn read_stamp(path: &std::path::Path) -> Option<u64> {
 
 /// Record `now_secs` as the last completed exchange. Write errors
 /// are ignored (fail-open): an unwritable stamp costs a redundant
-/// fetch, never a suppressed check.
+/// fetch, never a suppressed check. The stamp is written through a
+/// fresh file that is renamed into place (night-oQs-1): the old
+/// `fs::write` followed a symlink planted at the predictable stamp
+/// path and overwrote whatever it pointed at.
 pub(crate) fn write_stamp(path: &std::path::Path, now_secs: u64) {
-    let _ = std::fs::write(path, now_secs.to_string());
+    let tmp = path.with_extension("tmp");
+    let write = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&tmp)
+        .and_then(|mut file| {
+            use std::io::Write;
+            file.write_all(now_secs.to_string().as_bytes())
+        });
+    match write {
+        Ok(()) => {
+            let _ = std::fs::rename(&tmp, path);
+        }
+        Err(_) => {
+            let _ = std::fs::remove_file(&tmp);
+        }
+    }
 }
 
 // The cooldown pins live under the single test/ tree (the

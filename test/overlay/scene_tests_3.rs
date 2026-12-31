@@ -33,6 +33,9 @@ fn the_click_center_law() {
     assert_eq!(click_center(300, 400, 48), (324, 424));
     assert_eq!(click_center(0, 0, 12), (6, 6));
     assert_eq!(click_center(700, 300, 48), (724, 324));
+    // night-oQs-1: a legal i32 coordinate never overflows the center —
+    // the saturating sum keeps the point at the top of the range.
+    assert_eq!(click_center(i32::MAX, i32::MAX, 48), (i32::MAX, i32::MAX));
     // Odd sizes: integer center, always inside the box.
     let (cx, cy) = click_center(0, 0, 13);
     assert_eq!((cx, cy), (6, 6));

@@ -458,6 +458,20 @@ fn a_session_layout_refuses_the_two_laws_the_config_lane_holds() {
     let twice =
         Session::parse_layout("a 10 20|b 30 40|a 50 60").expect_err("a key twice is refused");
     assert!(twice.contains("`a` appears twice"), "{twice}");
+    // night-oQs-1: the coordinate law — a negative place refuses at the
+    // parse, the same words the config lane's own bubbles hear; a
+    // sealed layout once carried one and read as healthy.
+    for layout in ["a -5 20", "a 10 -900", "a -1 -1 up"] {
+        let refused = Session::parse_layout(layout).expect_err("a negative place is refused");
+        assert!(
+            refused.contains("a screen coordinate is >= 0"),
+            "{layout}: {refused}"
+        );
+    }
+    assert_eq!(
+        Session::parse_layout("a 0 0|b 2147483647 0").unwrap().len(),
+        2
+    );
     // The laws hold at exactly the boundary and below it.
     assert_eq!(Session::parse_layout("a 10 20|b 30 40").unwrap().len(), 2);
 }
