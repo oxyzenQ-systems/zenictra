@@ -27,9 +27,11 @@ instrument and the day its verdict last ran.
 ### night-frontier-Z20 (2027-01-01) — the second estate: the blackhole field's laws under Kani, whole-space
 
 The owner approved the depth menu's first lane: the scene's
-strongest named claims moved from sampled pins to whole-space
-machine-checked law — the overlay's FIRST seat under the verifier
-(the lane until this night proved the tap and the wire alone).
+strongest named claims moved from sampled pins to solver-judged
+law — every pixel of the pins' own stage cells and every attitude
+pair the f64 square holds, machine-checked — the overlay's FIRST
+seat under the verifier (the lane until this night proved the tap
+and the wire alone).
 
 **1. The shared-predicate law.** The field's coordinate arithmetic
 — the radius `d` and the see-saw's `u`/`v` pair — is extracted
@@ -41,53 +43,64 @@ the Z19 law). Byte-identical by the existing whole-grid pins (the
 replica sweeps, the mirror, the rendered bytes), which now guard
 the extraction too.
 
-**2. The five whole-space laws** (each a harness on its own leg,
-each able to fail on the shipped object, every push). The first
-run MEASURED the family's shared leg past its cap — one harness
-over ten minutes with no verdict, the float root model's
-uniqueness the named cost — so the family walks the per-harness
-split the floor corpus taught, and the harnesses assert at the
-ARGUMENT level: the radius half rides the squared radius out of
-the shared `seesaw_args`, with the root named as the mathematical
-step it is (correctly rounded — a function of its argument's
-bits), and the region cuts carry a half-pixel margin so no
-rounding sliver can name a pixel the field's own guard does not
-(the exact boundary pixel stays with the whole-grid pins):
+**2. The five laws, solver-judged** (each a harness on its own
+leg, each able to fail on the shipped object, every push). The
+scope was measured into shape over two CI rounds: the
+whole-STAGE walk (symbolic sizes) outmeasured every cap it was
+given — one harness past ten minutes with no verdict at the root
+level, then past a thirty-minute carve-out at the argument
+level — the float circuits' divisions and root the named costs.
+The corpus discipline the floor family taught is the answer the
+lane takes: the stage cells are LITERAL (the two cells the pins
+themselves name — the shipped viewport and the wide fold stage,
+so the byte layer and the proof layer read the same geometry),
+every pixel of both cells walks symbolically, the attitude
+square stays whole, and the radius half asserts at the ARGUMENT
+level — the squared radius out of the shared `seesaw_args`, the
+root named as the mathematical step it is (correctly rounded, a
+function of its argument's bits). The region cuts carry a
+half-pixel margin so no rounding sliver can name a pixel the
+field's own guard does not (the exact boundary pixel stays with
+the whole-grid pins):
 
 1. **The hole is black at every attitude** — any pixel whose
-   center sits at least half a pixel deeper than the ramp's start
-   answers exactly 0.0 for EVERY attitude pair the f64 square
-   holds (garbage and NaN included: the field answers before it
-   ever reads the attitude). The pins sampled four rolls on the
-   shipped stage; the leg walks every stage, every grid pixel,
-   every pair.
+   center sits at least half a pixel deeper than the ramp's
+   start answers exactly 0.0 for EVERY attitude pair the f64
+   square holds (garbage and NaN included: the field answers
+   before it ever reads the attitude). The pins sampled four
+   rolls on the shipped stage; the legs walk both named cells'
+   every pixel, every pair.
 2. **The void is exactly black beyond every field** — past the
    ring's band and the glow's five reaches by at least half a
    pixel, off the line's halo band: exactly 0.0 (not a sub-byte
-   tail — nothing), whatever the attitude; a NaN attitude's pixel
-   walks this leg too (the off-axis test rides the negated
+   tail — nothing), whatever the attitude; a NaN attitude's
+   pixel walks the leg too (the off-axis test rides the negated
    comparison), the max law dropping its arms. The pins sampled
-   the shipped stages' corners.
+   the cells' corners; the legs walk their whole voids.
 3. **The arms are exactly nothing past their fifth fold** — ON
    the axis, inside the halo band, past the eased cut's fifth
    e-fold, with the ring and the glow half a pixel dead beyond
    their own edges: exactly 0.0, whatever the attitude. The line
    cut rides the axis arithmetic exactly (u and v carry no
-   root). The pins sampled one wide stage's axis at rest; the leg
-   walks every stage's fold.
-4. **The weight is bounded everywhere** — every stage, every grid
-   pixel, EVERY attitude pair (the whole f64 square, pairs no
-   scheduler can produce): a finite weight inside [0, 1] — the
-   guards cut the dead regions, `f64::max` drops a NaN arm or
-   glow, the clamp holds both edges. The pins swept the shipped
-   stage at rest; the law's real content is the never-NaN half,
-   and that is the guards' and the max law's own.
+   root). The pins sampled the wide stage's axis at rest; the
+   legs walk both cells' folds at every attitude.
+4. **The weight is bounded everywhere** — every pixel of both
+   cells, the attitude square partitioned and named: the finite
+   box (components under 1e300 — everything short of the
+   overflow cliff) walks symbolically, and the cliff's far
+   corners — the NaN pair and the infinite pair — walk as their
+   own literal rolls. A finite weight inside [0, 1] for all of
+   them: the guards cut the dead regions, `f64::max` drops a NaN
+   arm or glow, the clamp holds both edges. The pins swept the
+   shipped stage at rest; the law's real content is the
+   never-NaN half, and that is the guards' and the max law's
+   own.
 5. **The rest line mirrors the coordinates** — at the rest
    attitude, the pixel mirrored about the stage's middle row
    reads the same squared radius and the same along-axis offset,
    with the across-axis offset exactly negated, through the
-   field's own shared arithmetic, whole-space over every stage
-   and pixel. The geometric half of "the rest line is level".
+   field's own shared arithmetic, over every pixel of both named
+   cells. The geometric half of "the rest line is level".
 
 **3. The honesty row, stated.** What this lane CANNOT prove is
 named, not hidden: the ring's ramp values, the glow's curve and

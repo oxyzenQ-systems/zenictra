@@ -220,21 +220,25 @@ jobs:
               --harness ebpf::kani_proofs::dispatch_proofs::the_modal_boundary_judges_the_same_press_by_the_door
               --harness ebpf::kani_proofs::dispatch_proofs::the_mode_boundary_judges_the_same_press_by_the_mode
           # night-frontier-Z20: the scene's first seat under the
-          # verifier - the blackhole field's structural laws,
-          # whole-space over every stage, every grid pixel and every
-          # attitude pair the f64 square holds (NaN included). The
-          # legs ride the field's own shared arithmetic (seesaw_args),
-          # never a re-derivation; the byte-equal layer through cos
-          # and exp stays with the whole-grid pins - the solver's
-          # float models are ranged over-approximations, named in the
-          # harness module's own doc. The first run MEASURED one
-          # shared leg past its cap (one harness over ten minutes,
-          # no verdict - the float root model's uniqueness the named
-          # cost), so the family walks the per-harness split the
-          # floor corpus taught, and the harnesses assert at the
-          # ARGUMENT level with the root named as the mathematical
-          # step (the module's doc carries the shape and the
-          # margins).
+          # verifier - the blackhole field's structural laws. Two CI
+          # rounds MEASURED the whole-stage walk (symbolic sizes)
+          # past every cap it was given - one harness past ten
+          # minutes at the root level, then past a thirty-minute
+          # carve-out at the argument level - the float circuits'
+          # divisions and root the named costs. The corpus
+          # discipline the floor family taught is the answer this
+          # family takes: the stage cells are LITERAL (the two cells
+          # the pins themselves name, so the byte layer and the
+          # proof layer read the same geometry), the pixel grid and
+          # the attitude square stay whole, and the bounds law alone
+          # partitions the square (the finite box walked symbolically,
+          # the NaN and infinite corners as literal rolls). The
+          # harnesses ride the field's own shared arithmetic
+          # (seesaw_args), never a re-derivation; the byte-equal
+          # layer through cos and exp stays with the whole-grid pins
+          # - the solver's float models are ranged
+          # over-approximations, named in the harness module's own
+          # doc.
           - name: scene-hole-law (the hole is black at every attitude, Z20)
             args: >-
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_hole_is_black_at_every_attitude
@@ -248,13 +252,6 @@ jobs:
             args: >-
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_weight_is_bounded_everywhere
           - name: scene-mirror-law (the rest line mirrors the coordinates, Z20)
-            # The one harness the first run measured directly (10.6
-            # minutes on the root-level shape, no verdict): the
-            # argument-level reshape should collapse the cost, and
-            # the carve-out is the insurance while the leg's own
-            # measurement lands - the same measured exception the
-            # floor family once carried, for the same reason.
-            timeout: 30
             args: >-
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_rest_line_mirrors_the_coordinates
     steps:

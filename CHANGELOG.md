@@ -7228,12 +7228,18 @@ green, zero skips — tap lifecycle, injected letters (median latency
   exactly nothing past their fifth fold on the axis, the weight
   finite inside [0, 1] everywhere, and the rest line's coordinate
   mirror exact — each sampled by pins before, whole-space now.
-  The first run measured the shared leg past its cap (one harness
-  over ten minutes, no verdict — the float root model's uniqueness
-  the named cost), so the family walks the per-harness split the
-  floor corpus taught, the radius half asserts at the argument
-  level (the root correctly rounded, named as the mathematical
-  step) and the region cuts carry a half-pixel margin. The
+  Two CI rounds measured the whole-stage walk past every cap it
+  was given (one harness past ten minutes at the root level, then
+  past a thirty-minute carve-out at the argument level — the float
+  circuits' divisions and root the named costs), so the family
+  walks the corpus discipline the floor family taught: the stage
+  cells literal (the two cells the pins themselves name), every
+  pixel and the whole attitude square symbolic, the bounds law
+  partitioning the square (the finite box, plus the NaN and
+  infinite corners as literal rolls), the radius half asserting
+  at the argument level (the root correctly rounded, named as the
+  mathematical step) and the region cuts carrying a half-pixel
+  margin. The
   verifier's own limits named beside them: cos and exp are ranged
   over-approximations in its float models (read from the
   verifier's source at the 0.69.0 tag), so the byte-equal layer

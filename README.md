@@ -1376,8 +1376,9 @@ legal interleaving, all machine-checked whole-space; and since
 night-frontier-Z20 the overlay's blackhole field rides the same
 lane: the hole black at every attitude pair, the void exactly
 zero beyond every field, the arms past their fifth fold, the
-weight's bounds, and the rest line's coordinate mirror,
-whole-space over every stage; the
+weight's bounds, and the rest line's coordinate mirror — every
+pixel of the pins' own stage cells, the whole attitude square;
+the
 resource contract session — cold start, idle/sustained/burst CPU,
 RSS, self-exit, tap memory (resource-contract.yml); the
 supermassive whole-chaos lane — the lifecycle journey, the tap
