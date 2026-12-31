@@ -7222,39 +7222,33 @@ green, zero skips — tap lifecycle, injected letters (median latency
   into a shared pure `seesaw_args` (the painter reads it through
   the same call — the proofs ride the shipped expressions, never
   a re-derivation), byte-identical by the whole-grid pins.
-- Five whole-space laws proven every push on the shipped field:
-  the hole black at every attitude pair the f64 square holds (NaN
-  included), the void exactly black beyond every field, the arms
-  exactly nothing past their fifth fold on the axis, the weight
-  finite inside [0, 1] everywhere, and the rest line's coordinate
-  mirror exact — each sampled by pins before, whole-space now.
-  Two CI rounds measured the whole-stage walk past every cap it
-  was given (one harness past ten minutes at the root level, then
-  past a thirty-minute carve-out at the argument level — the float
-  circuits' divisions and root the named costs), so the family
-  walks the corpus discipline the floor family taught: the stage
-  cells literal (the two cells the pins themselves name), every
-  pixel and the whole attitude square symbolic, the bounds law
-  partitioning the square (the finite box, plus the NaN and
-  infinite corners as literal rolls), the radius half asserting
-  at the argument level (the root correctly rounded, named as the
-  mathematical step) and the region cuts carrying a half-pixel
-  margin. The four field-calling harnesses carry their own solver
-  (#[kani::solver(kissat)]) and the transcendentals' own brackets
-  (#[kani::stub(f64::sqrt, sqrt_bracket)] and
-  #[kani::stub(f64::exp, exp_bracket)] under -Z stubbing, the
-  pinned verifier's experimental stubbing lane: the root model's
-  four bit-blasted fma cones and the exponential's Schraudolph
-  machinery measured past every cap under both solvers - CNF mass
-  the SAT solver cannot ignore even on dead paths - and each
-  bracket's admitted set contains the shipped function, the root
-  by IEEE's own tolerance, the exponential by its own sign: a
-  proof over the superset is a proof over the shipped functions;
-  the mirror proved under the default solver and the real
-  transcendentals, and keeps all three). The verifier's own limits named beside them: cos and exp are ranged
-  over-approximations in its float models (read from the
-  verifier's source at the 0.69.0 tag), so the byte-equal layer
-  stays with the whole-grid pins.
+- Five laws proven every push, solver-judged: the hole black at
+  every attitude pair the f64 square holds (NaN included), the
+  void exactly black beyond every field, the arms exactly nothing
+  past their fifth fold on the axis, the weight finite inside
+  [0, 1] everywhere, and the rest line's coordinate mirror exact
+  over both named cells' whole grids. Five CI rounds measured the
+  whole-stage and whole-grid walks past every cap, and the root
+  cause has a name: the SAT solver cannot cross a multiplier
+  miter with a symbolic bound - the classical wall for
+  bit-blasted arithmetic, unbudged by solver swaps and by the
+  root and exponential brackets the earlier rounds tried. The
+  corpus discipline the floor family taught is the answer the
+  lane took: the stage cells and the pixel points are literal
+  (the pins' own probe points, named in per-law tables with a
+  sanity assert that reds the leg the day a point drifts out of
+  its region), the whole attitude square stays symbolic, and the
+  hole, the void, the arms and the mirror prove against the REAL
+  field - no stubs, no solver swap; the bounds law alone stubs
+  the exponential (sound by the superset: the real function
+  positive everywhere, NaN only for a NaN argument) on the
+  pinned verifier's experimental -Z stubbing lane, and partitions
+  the attitude square (the finite box symbolic, the NaN and
+  infinite corners literal). The region cuts carry a half-pixel
+  margin. The verifier's own limits named beside them: cos and
+  exp are ranged over-approximations in its float models (read
+  from the verifier's source at the 0.69.0 tag), so the
+  byte-equal layer stays with the whole-grid pins.
 - The Kani lane's five scene legs, the overlay's first seat under
   the verifier; no shipped behavior moves and the runtime lanes
   ride untouched.

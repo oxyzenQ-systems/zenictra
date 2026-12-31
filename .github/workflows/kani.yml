@@ -220,50 +220,44 @@ jobs:
               --harness ebpf::kani_proofs::dispatch_proofs::the_modal_boundary_judges_the_same_press_by_the_door
               --harness ebpf::kani_proofs::dispatch_proofs::the_mode_boundary_judges_the_same_press_by_the_mode
           # night-frontier-Z20: the scene's first seat under the
-          # verifier - the blackhole field's structural laws. Two CI
-          # rounds MEASURED the whole-stage walk (symbolic sizes)
-          # past every cap it was given - one harness past ten
-          # minutes at the root level, then past a thirty-minute
-          # carve-out at the argument level - the float circuits'
-          # divisions and root the named costs. The corpus
-          # discipline the floor family taught is the answer this
-          # family takes: the stage cells are LITERAL (the two cells
-          # the pins themselves name, so the byte layer and the
-          # proof layer read the same geometry), the pixel grid and
-          # the attitude square stay whole, and the bounds law alone
-          # partitions the square (the finite box walked symbolically,
-          # the NaN and infinite corners as literal rolls). The
+          # verifier - the blackhole field's structural laws. Five
+          # CI rounds measured the whole-stage and whole-grid walks
+          # past every cap, and the root cause has a name: the SAT
+          # solver cannot cross a multiplier miter with a symbolic
+          # bound (the squared radius's bound is itself a product
+          # of the symbolic pixel) - the classical wall for
+          # bit-blasted arithmetic, unbudged by solver swaps and by
+          # the root and exponential brackets the earlier rounds
+          # tried. The corpus discipline the floor family taught is
+          # the answer the lane takes: the stage cells AND the
+          # pixel points are LITERAL (the pins' own probe points
+          # and the margins' edge pixels, named in the harness
+          # tables with a per-table sanity assert), so every bound
+          # is a constant and the heavy arithmetic folds before the
+          # solver ever sees it; the whole attitude square stays
+          # symbolic - the claim's teeth - and the hole, the void,
+          # the arms and the mirror prove against the REAL field,
+          # no stubs, no solver swap. The bounds law alone stubs
+          # the exponential (its argument rides the symbolic
+          # attitude; the bracket's admitted set contains the real
+          # function by its own sign, sound by the superset) on the
+          # pinned verifier's experimental -Z stubbing lane, and
+          # partitions the attitude square (the finite box
+          # symbolic, the NaN and infinite corners literal). The
           # harnesses ride the field's own shared arithmetic
-          # (seesaw_args), never a re-derivation; the four
-          # field-calling harnesses carry their own solver
-          # (#[kani::solver(kissat)]) and the root's own bracket
-          # (#[kani::stub(f64::sqrt, sqrt_bracket)] and
-          # #[kani::stub(f64::exp, exp_bracket)] under -Z
-          # stubbing, the pinned verifier's experimental stubbing
-          # lane - the root model's four bit-blasted fma cones and
-          # the exponential's Schraudolph machinery (a symbolic
-          # division, a cast and a bit-cast per call, three calls
-          # per field walk) measured past every cap under both
-          # solvers; each bracket's admitted set contains the
-          # shipped function - the root by IEEE's own tolerance,
-          # the exponential by its own sign - so the proof over
-          # the superset is a proof over the shipped functions,
-          # the same class of named model the dispatch diamond
-          # rides); the byte-equal layer through cos and
-          # exp stays with the whole-grid pins - the solver's
-          # float models are ranged over-approximations, named in
-          # the harness module's own doc.
+          # (seesaw_args), never a re-derivation; the byte-equal
+          # layer through cos and exp stays with the whole-grid
+          # pins - the solver's float models are ranged
+          # over-approximations, named in the harness module's own
+          # doc.
           - name: scene-hole-law (the hole is black at every attitude, Z20)
             args: >-
-              -Z stubbing
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_hole_is_black_at_every_attitude
           - name: scene-void-law (the void is exactly black beyond every field, Z20)
             args: >-
-              -Z stubbing
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_void_is_black_beyond_every_field
           - name: scene-arms-law (the arms end past their fifth fold, Z20)
             args: >-
-              -Z stubbing
               --harness overlay::scene::window_backdrop::fields::kani_blackhole::the_arms_end_past_the_fifth_fold
           - name: scene-bounds-law (the weight is bounded everywhere, Z20)
             args: >-

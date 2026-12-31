@@ -45,47 +45,41 @@ the extraction too.
 
 **2. The five laws, solver-judged** (each a harness on its own
 leg, each able to fail on the shipped object, every push). The
-scope was measured into shape over two CI rounds: the
-whole-STAGE walk (symbolic sizes) outmeasured every cap it was
-given — one harness past ten minutes with no verdict at the root
-level, then past a thirty-minute carve-out at the argument
-level — the float circuits' divisions and root the named costs.
-The corpus discipline the floor family taught is the answer the
-lane takes: the stage cells are LITERAL (the two cells the pins
-themselves name — the shipped viewport and the wide fold stage,
-so the byte layer and the proof layer read the same geometry),
-every pixel of both cells walks symbolically, the attitude
-square stays whole, and the radius half asserts at the ARGUMENT
-level — the squared radius out of the shared `seesaw_args`, the
-root named as the mathematical step it is (correctly rounded, a
-function of its argument's bits). The region cuts carry a
-half-pixel margin so no rounding sliver can name a pixel the
-field's own guard does not (the exact boundary pixel stays with
-the whole-grid pins). The transcendentals themselves ride named
-brackets for the four field-calling laws: the verifier's own root
-model pins its candidate with four bit-blasted fma cones per
-call, and its exponential walks Schraudolph's machinery (a
-symbolic division, a cast and a bit-cast per call, three calls
-per field walk) — CNF mass the SAT solver cannot ignore even on
-dead paths, the cost four CI rounds measured past every cap,
-under both the lane's default cadical and kissat. So the
-harnesses stub `f64::sqrt` and `f64::exp` with over-approximations
-whose admitted sets CONTAIN the shipped functions — the root by
-IEEE's own tolerance, the exponential by its own sign (positive
-everywhere, NaN only for a NaN argument) — a proof over the
-superset is a proof over the shipped functions (the same class of
-named model the dispatch diamond rides, on the pinned verifier's
-experimental `-Z stubbing` lane). The mirror proved under the
-default solver and the real transcendentals, and keeps all
-three:
+scope was measured into shape over five CI rounds, and the root
+cause has a name: the SAT solver cannot cross a MULTIPLIER MITER
+with a symbolic bound — the squared radius's bound is itself a
+product of the symbolic pixel, the classical wall for bit-blasted
+arithmetic, unbudged by solver swaps and by the root and
+exponential brackets the earlier rounds tried. The corpus
+discipline the floor family taught is the answer the lane took:
+the stage cells AND the pixel points are LITERAL — the pins' own
+probe points and the margins' edge pixels, named in per-law
+tables with a sanity assert that reds the leg the day a point
+drifts out of its region — so every bound is a constant and the
+heavy arithmetic folds before the solver ever sees it. What
+stays symbolic is what the laws actually claim: the WHOLE
+attitude square, and the hole, the void, the arms and the mirror
+prove against the REAL field — no stubs, no solver swap, the
+literal points folding the guards' inputs ahead of the proof.
+The bounds law alone stubs the exponential (its argument rides
+the symbolic attitude through the axis arithmetic) with a
+bracket whose admitted set contains the real function by its own
+sign — positive everywhere, NaN only for a NaN argument, sound
+by the superset — on the pinned verifier's experimental
+`-Z stubbing` lane, and partitions the attitude square honestly
+(the finite box symbolic, the NaN and infinite corners literal).
+The region cuts carry a half-pixel margin so no rounding sliver
+can name a pixel the field's own guard does not (the exact
+boundary pixel and the whole-grid sweep stay with the pins):
 
 1. **The hole is black at every attitude** — any pixel whose
    center sits at least half a pixel deeper than the ramp's
    start answers exactly 0.0 for EVERY attitude pair the f64
    square holds (garbage and NaN included: the field answers
    before it ever reads the attitude). The pins sampled four
-   rolls on the shipped stage; the legs walk both named cells'
-   every pixel, every pair.
+   rolls on the shipped stage; the legs walk the named points
+   under the whole square, each table carrying its sanity
+   assert.
 2. **The void is exactly black beyond every field** — past the
    ring's band and the glow's five reaches by at least half a
    pixel, off the line's halo band: exactly 0.0 (not a sub-byte

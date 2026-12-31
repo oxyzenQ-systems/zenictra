@@ -6,71 +6,45 @@
 //! The lane until this night proved the tap and the wire - the key
 //! domain, the ring, the touch frames, the books - and this group
 //! brings the overlay's deepest named claims up from the sampled
-//! pins (four rolls on whole grids) to solver-judged law: EVERY
-//! pixel of the stage cells the claims name, and EVERY attitude
-//! pair the f64 square holds, the garbage and NaN pairs no
-//! scheduler ever produces included (the field owes its laws to
-//! the whole square, and the bounds law below proves it).
+//! pins (four rolls on whole grids) to solver-judged law: the
+//! pixel points the claims name, and EVERY attitude pair the f64
+//! square holds, the garbage and NaN pairs no scheduler ever
+//! produces included (the field owes its laws to the whole square,
+//! and the bounds law below proves it).
 //!
-//! The scope, measured into shape over two CI rounds: the
-//! whole-STAGE walk (symbolic sizes) outmeasured every cap it was
-//! given - one harness past ten minutes with no verdict at the
-//! root level, then past a thirty-minute carve-out at the
-//! argument level - the float circuits' divisions and root the
-//! named costs. The corpus discipline the floor family taught is
-//! the answer the lane takes here: the stage cells are LITERAL
-//! (the two cells the pins themselves name - the shipped viewport
-//! and the wide fold stage, so the byte layer and the proof layer
-//! read the same geometry), the pixel grid and the attitude
-//! square stay whole, and the divisions by the stage's halves
-//! fold away with the literals. The bounds law alone boxes the
-//! attitude (the finite box, components under 1e300 - everything
-//! short of the overflow cliff) and walks the cliff's far corners
-//! - the NaN pair and the infinite pair - as their own literal
-//! rolls, so the f64 square is partitioned, not pretended.
+//! The scope, measured into shape over five CI rounds: the
+//! whole-stage walk (symbolic sizes) outmeasured every cap it was
+//! given, and the root cause has a name - the SAT solver cannot
+//! cross a MULTIPLIER MITER with a symbolic bound (the squared
+//! radius's bound is itself a product of the symbolic pixel), the
+//! classical wall for bit-blasted arithmetic. The corpus
+//! discipline the floor family taught is the answer: the stage
+//! cells and the pixel points are LITERAL (the pins' own probe
+//! points and the margins' edge pixels, named in the tables
+//! below), so every bound is a constant, the heavy folds happen
+//! before the solver ever sees them, and what stays symbolic is
+//! what the laws actually claim: the whole attitude square. The
+//! hole, the void, the arms and the mirror prove against the REAL
+//! field, no stubs, no brackets, no solver swap; the bounds law
+//! alone stubs the exponential (its argument rides the symbolic
+//! attitude through the axis arithmetic, and the verifier's
+//! Schraudolph model would ride with it) with a bracket whose
+//! admitted set contains the real function by its own sign.
 //!
 //! What rides here, and what deliberately does not:
 //!
-//! - The four field-calling harnesses ride their own solver
-//!   (`#[kani::solver(kissat)]`) and the ROOT's own bracket: the
-//!   verifier's root model pins its candidate with four
-//!   bit-blasted fma cones per call, the cost four CI rounds
-//!   measured past every cap (under the lane's default cadical and
-//!   under kissat, on literal cells and on symbolic stages), so
-//!   the harnesses stub `f64::sqrt` with [`sqrt_bracket`] - an
-//!   over-approximation whose admitted set CONTAINS the correctly
-//!   rounded root by IEEE's own tolerance, making the proof over
-//!   the superset a proof over the shipped root - and `f64::exp`
-//!   with [`exp_bracket`] (the real exponential positive
-//!   everywhere, NaN only for a NaN argument: the superset again,
-//!   and the CNF mass of the verifier's Schraudolph model gone
-//!   with it, mass the SAT solver cannot ignore even on dead
-//!   paths). The stubbing is
-//!   the pinned verifier's own experimental lane (`-Z stubbing`,
-//!   named in the workflow's args) - the same class of named
-//!   model the dispatch diamond rides. The mirror, which never
-//!   enters the field, proved under the default solver and the
-//!   real root, and keeps both.
 //! - The five laws are the field's STRUCTURAL claims - the regions
 //!   where the shipped guards answer an exact 0.0, the bounds the
-//!   clamp holds, and the rest line's coordinate mirror. Their
-//!   proofs ride pure IEEE arithmetic and the shipped guard
-//!   structure alone: the hole, the void, the fifth fold and the
-//!   mirror never evaluate cos or exp on their proven paths.
-//! - The RADIUS half rides the ARGUMENT level: the harnesses read
-//!   the squared radius out of the shared `seesaw_args` and the
-//!   root is named as the mathematical step it is (correctly
-//!   rounded - a function of its argument's bits - so equal
-//!   arguments give equal radii; the verifier's own root model
-//!   pins its candidate with fma constraints, and asking the
-//!   solver to re-derive that pin's uniqueness is the cost the
-//!   argument level does not pay).
+//!   clamp holds, and the rest line's coordinate mirror. The hole,
+//!   the void, the arms and the mirror never evaluate cos or exp
+//!   on their proven paths (the literal pixels fold the guards'
+//!   inputs before the solver arrives).
 //! - The region cuts carry a HALF-PIXEL margin (the squared bound
 //!   a full bound-term generous): a knife-edge selection could
 //!   name a pixel the field's own rounded guard does not, and the
 //!   margin makes that impossible by arithmetic slack rather than
-//!   by luck. The exact boundary pixel stays with the whole-grid
-//!   pins, which sweep every pixel of the same cells.
+//!   by luck. The exact boundary pixel and the whole-grid sweep
+//!   stay with the byte-layer pins.
 //! - What the verifier CANNOT prove here is named, not hidden: the
 //!   ring's ramp values, the glow's curve and the line's arms
 //!   cross cos and exp, and the verifier's own float models treat
@@ -92,33 +66,14 @@
 //! laws; the tap's laws stay in their own seats under
 //! ebpf::kani_proofs. The harnesses run under cargo kani
 //! (.github/workflows/kani.yml, the scene legs - one harness per
-//! leg, the floor corpus's own medicine for a family two rounds
-//! measured past a shared cap); cfg(kani) keeps them invisible to
-//! every build, test and lint lane.
+//! leg); cfg(kani) keeps them invisible to every build, test and
+//! lint lane.
 
 use super::{
     HORIZON_REACH, LINE_HALO_HALF, LINE_REACH_SHARE, RING_INNER, RING_WIDTH, blackhole_weight,
     hole_radius, seesaw_args,
 };
 use crate::overlay::scene::window_roll::HorizonRoll;
-
-/// The shipped viewport's stage cell - the pins' own STAGE_SIZE,
-/// so the byte layer and the proof layer read the same geometry.
-const SHIPPED_CELL: (i32, i32) = (554, 281);
-
-/// The wide fold stage - the pin's own wide cell (the arms' fold
-/// rows live there, and the leg's fold walk covers it too).
-const WIDE_CELL: (i32, i32) = (1000, 500);
-
-/// Any pixel on a named cell's grid (the painter is only ever
-/// called on the grid).
-fn any_cell_pixel(sw: i32, sh: i32) -> (i32, i32) {
-    let px: i32 = kani::any();
-    let py: i32 = kani::any();
-    kani::assume(px >= 0 && px < sw);
-    kani::assume(py >= 0 && py < sh);
-    (px, py)
-}
 
 /// Any attitude pair the types hold - the whole f64 square, NaN
 /// and the infinities included. The scheduler produces unit pairs
@@ -161,82 +116,60 @@ fn inf_roll() -> HorizonRoll {
     }
 }
 
-/// The root bracket's slack, one part in a quadrillion: the IEEE
-/// tolerance of a correctly rounded root, squared, with room to
-/// spare (a root within half an ulp of the true one squares to
-/// within 2^-52 relative of its argument - the bracket is four and
-/// a half times wider than that).
-const ROOT_SLACK: f64 = 1.0e-15;
-
-/// The square root walked as its own over-approximation, for the
-/// four field-calling harnesses (the mirror never enters the
-/// field): any nonnegative value whose square sits inside the
-/// argument's bracket. The correctly rounded root lies inside by
-/// IEEE's own tolerance, so the shipped root is one of the values
-/// this bracket admits - a proof over the superset is a proof over
-/// it. The verifier's own root model pins its candidate with four
-/// bit-blasted fma cones per call, the cost four CI rounds
-/// measured past every cap; this bracket pays two comparisons
-/// instead, and the half-pixel margins the region cuts carry
-/// swallow the slack whole. The same class of named model the
-/// dispatch diamond rides (a pure law standing for a heavier
-/// body), sound by containment rather than by equality.
-fn sqrt_bracket(x: f64) -> f64 {
-    let r: f64 = kani::any();
-    kani::assume(r >= 0.0);
-    kani::assume(r * r <= x * (1.0 + ROOT_SLACK));
-    kani::assume(r * r >= x * (1.0 - ROOT_SLACK));
-    r
-}
-
-/// The exponential walked as its own over-approximation: any
-/// nonnegative value for a non-NaN argument, anything at all for a
-/// NaN one. The real exponential is positive everywhere and NaN
-/// only for a NaN argument, so the shipped function is one of the
-/// values this bracket admits - a proof over the superset is a
-/// proof over it. The verifier's own model walks Schraudolph's
-/// approximation (a symbolic f64 division, an int32 cast and a
-/// bit-cast union per call, three of them per field call) - CNF
-/// mass the SAT solver cannot ignore even where the calls sit on
-/// dead paths, but a two-instruction stub never generates it. What
-/// the four laws need from the exponential is exactly this
-/// bracket: the hole, the void and the arms never reach it on
-/// their proven paths, and the bounds law needs only
-/// nonnegativity - the max law and the clamp handle every value
-/// the bracket admits.
+/// The exponential walked as its own over-approximation, for the
+/// bounds law alone: any nonnegative value for a non-NaN argument,
+/// anything at all for a NaN one. The real exponential is positive
+/// everywhere and NaN only for a NaN argument, so the shipped
+/// function is one of the values this bracket admits - a proof
+/// over the superset is a proof over it - and the bounds law needs
+/// exactly that: nonnegativity, the max law and the clamp handling
+/// every value the bracket admits. The verifier's own model walks
+/// Schraudolph's approximation (a symbolic f64 division, an int32
+/// cast and a bit-cast union per call), and the bounds law's
+/// argument rides the symbolic attitude - CNF mass this two-line
+/// bracket never generates.
 fn exp_bracket(x: f64) -> f64 {
     let r: f64 = kani::any();
     kani::assume(x.is_nan() || r >= 0.0);
     r
 }
 
-/// The hole is black at every attitude: any pixel whose center
-/// sits at least half a pixel deeper than the ramp's start
-/// answers EXACTLY nothing - the field returns before it ever
-/// reads the attitude, so no pair (garbage and NaN included) can
-/// light the hole. Every pixel of both named cells, every attitude
-/// pair the square holds; the squared cut is one bound-term
-/// generous of the field's own edge (the rounding-sliver margin),
-/// and the exact boundary pixel stays with the whole-grid pins.
-#[kani::proof]
-#[kani::solver(kissat)]
-#[kani::stub(f64::sqrt, sqrt_bracket)]
-#[kani::stub(f64::exp, exp_bracket)]
-fn the_hole_is_black_at_every_attitude() {
-    the_hole_on(SHIPPED_CELL);
-    the_hole_on(WIDE_CELL);
-}
+/// The hole's pixel points, both cells: the pins' own probe
+/// pattern (the center, the four arms, near the ramp's edge) on
+/// the shipped viewport, and the wide twin - every point at least
+/// half a pixel deeper than the ramp's start under the shipped
+/// geometry.
+const HOLE_POINTS: [(i32, i32, i32, i32); 12] = [
+    (554, 281, 277, 140),
+    (554, 281, 317, 140),
+    (554, 281, 237, 140),
+    (554, 281, 277, 180),
+    (554, 281, 277, 100),
+    (554, 281, 330, 140),
+    (1000, 500, 500, 250),
+    (1000, 500, 580, 250),
+    (1000, 500, 420, 250),
+    (1000, 500, 500, 330),
+    (1000, 500, 500, 170),
+    (1000, 500, 595, 250),
+];
 
-/// The hole's law on one named cell: the whole grid, every
-/// attitude pair.
-fn the_hole_on(cell: (i32, i32)) {
-    let (sw, sh) = cell;
-    let (px, py) = any_cell_pixel(sw, sh);
-    let roll = any_roll();
-    let hole = hole_radius(sw, sh);
-    let (d2, _, _) = seesaw_args(px, py, sw, sh, roll);
-    let inner = hole - RING_INNER;
-    if inner >= 1.0 && d2 <= inner * inner - inner {
+/// The hole is black at every attitude: any pixel whose center
+/// sits at least half a pixel deeper than the ramp's start answers
+/// EXACTLY nothing - the field returns before it ever reads the
+/// attitude, so no pair (garbage and NaN included) can light the
+/// hole. The named points under the whole attitude square; the
+/// whole-grid sweep and the exact boundary pixel stay with the
+/// byte-layer pins.
+#[kani::proof]
+#[kani::unwind(12)]
+fn () {
+    for (sw, sh, px, py) in HOLE_POINTS {
+        let roll = any_roll();
+        let hole = hole_radius(sw, sh);
+        let (d2, _, _) = seesaw_args(px, py, sw, sh, roll);
+        let inner = hole - RING_INNER;
+        assert!(inner >= 1.0 && d2 <= inner * inner - inner);
         assert_eq!(
             blackhole_weight(px, py, sw, sh, roll),
             0.0,
@@ -245,104 +178,128 @@ fn the_hole_on(cell: (i32, i32)) {
     }
 }
 
+/// The void's pixel points, both cells: the corners and the edge
+/// midlines, every point past the ring's band and the glow's five
+/// reaches by at least half a pixel under the shipped geometry.
+const VOID_POINTS: [(i32, i32, i32, i32); 10] = [
+    (554, 281, 0, 0),
+    (554, 281, 553, 280),
+    (554, 281, 0, 140),
+    (554, 281, 553, 140),
+    (554, 281, 10, 10),
+    (1000, 500, 0, 0),
+    (1000, 500, 999, 499),
+    (1000, 500, 0, 250),
+    (1000, 500, 999, 250),
+    (1000, 500, 20, 20),
+];
+
 /// The void is exactly black beyond every field: past the ring's
 /// band and the glow's five reaches by at least half a pixel, and
 /// off the line's halo band, the field answers 0.0 - not a tail
 /// below the byte's resolution, exactly nothing - whatever the
 /// attitude (the off-axis test rides the negated comparison, so a
-/// NaN attitude's pixel walks this leg too: the max law drops its
-/// arms and the void holds). Every pixel of both named cells.
+/// NaN attitude's point walks this leg too: the max law drops its
+/// arms and the void holds). The named points under the whole
+/// attitude square; the whole-grid sweep stays with the pins.
 #[kani::proof]
-#[kani::solver(kissat)]
-#[kani::stub(f64::sqrt, sqrt_bracket)]
-#[kani::stub(f64::exp, exp_bracket)]
-fn the_void_is_black_beyond_every_field() {
-    the_void_on(SHIPPED_CELL);
-    the_void_on(WIDE_CELL);
-}
-
-/// The void's law on one named cell.
-fn the_void_on(cell: (i32, i32)) {
-    let (sw, sh) = cell;
-    let (px, py) = any_cell_pixel(sw, sh);
-    let roll = any_roll();
-    let hole = hole_radius(sw, sh);
-    let (d2, _, v) = seesaw_args(px, py, sw, sh, roll);
-    let rim = hole + RING_WIDTH + 5.0 * HORIZON_REACH;
-    if d2 >= rim * rim + rim && !(v.abs() <= 6.0 * LINE_HALO_HALF) {
-        assert_eq!(
-            blackhole_weight(px, py, sw, sh, roll),
-            0.0,
-            "the void past every field paints exactly nothing"
-        );
+#[kani::unwind(10)]
+fn () {
+    for (sw, sh, px, py) in VOID_POINTS {
+        let roll = any_roll();
+        let hole = hole_radius(sw, sh);
+        let (d2, _, v) = seesaw_args(px, py, sw, sh, roll);
+        let rim = hole + RING_WIDTH + 5.0 * HORIZON_REACH;
+        assert!(d2 >= rim * rim + rim);
+        if !(v.abs() <= 6.0 * LINE_HALO_HALF) {
+            assert_eq!(
+                blackhole_weight(px, py, sw, sh, roll),
+                0.0,
+                "the void past every field paints exactly nothing"
+            );
+        }
     }
 }
+
+/// The arms' pixel points, both cells: on the line's axis, past
+/// the eased cut's fifth e-fold, and past the glow's rim by the
+/// half-pixel margin - the shipped cell's points sit where the
+/// fold's death and the rim's death coincide.
+const ARM_POINTS: [(i32, i32, i32, i32); 6] = [
+    (554, 281, 488, 140),
+    (554, 281, 65, 140),
+    (554, 281, 488, 152),
+    (1000, 500, 785, 250),
+    (1000, 500, 215, 250),
+    (1000, 500, 785, 270),
+];
 
 /// The arms are exactly nothing past their fifth fold: ON the
 /// axis, inside the halo band, past the eased cut's fifth e-fold -
 /// with the ring and the glow half a pixel dead beyond their own
 /// edges - the field answers 0.0, whatever the attitude. The line
 /// cut rides the axis arithmetic exactly (u and v carry no root).
-/// Every pixel of both named cells - the fold the pins sampled on
-/// the wide stage at rest, walked here on both cells at every
-/// attitude.
+/// The named points under the whole attitude square; the fold rows
+/// the pins sampled at rest stay the pins' own.
 #[kani::proof]
-#[kani::solver(kissat)]
-#[kani::stub(f64::sqrt, sqrt_bracket)]
-#[kani::stub(f64::exp, exp_bracket)]
-fn the_arms_end_past_the_fifth_fold() {
-    the_arms_on(SHIPPED_CELL);
-    the_arms_on(WIDE_CELL);
-}
-
-/// The arms' law on one named cell.
-fn the_arms_on(cell: (i32, i32)) {
-    let (sw, sh) = cell;
-    let (px, py) = any_cell_pixel(sw, sh);
-    let roll = any_roll();
-    let hole = hole_radius(sw, sh);
-    let (d2, u, v) = seesaw_args(px, py, sw, sh, roll);
-    let rim = hole + RING_WIDTH + 5.0 * HORIZON_REACH;
-    let e_fold = LINE_REACH_SHARE * hole;
-    let line_reach = (u.abs() - hole).max(0.0);
-    if d2 >= rim * rim + rim && v.abs() <= 6.0 * LINE_HALO_HALF && line_reach >= 5.0 * e_fold {
-        assert_eq!(
-            blackhole_weight(px, py, sw, sh, roll),
-            0.0,
-            "past the fifth fold the arms are exactly nothing"
-        );
+#[kani::unwind(6)]
+fn () {
+    for (sw, sh, px, py) in ARM_POINTS {
+        let roll = any_roll();
+        let hole = hole_radius(sw, sh);
+        let (d2, u, v) = seesaw_args(px, py, sw, sh, roll);
+        let rim = hole + RING_WIDTH + 5.0 * HORIZON_REACH;
+        let e_fold = LINE_REACH_SHARE * hole;
+        let line_reach = (u.abs() - hole).max(0.0);
+        assert!(d2 >= rim * rim + rim);
+        if v.abs() <= 6.0 * LINE_HALO_HALF && line_reach >= 5.0 * e_fold {
+            assert_eq!(
+                blackhole_weight(px, py, sw, sh, roll),
+                0.0,
+                "past the fifth fold the arms are exactly nothing"
+            );
+        }
     }
 }
 
-/// The weight is bounded everywhere: for every pixel of both named
-/// cells and EVERY attitude pair the square holds, the field
-/// answers a finite weight inside [0, 1] - the guards cut the dead
-/// regions, f64::max drops a NaN arm or glow, and the clamp holds
-/// both edges. The square is partitioned, not pretended: the
-/// finite box (components under 1e300 - everything short of the
-/// overflow cliff) walks symbolically, and the cliff's far corners
-/// - the NaN pair and the infinite pair - walk as their own
-/// literal rolls. (The bounds ride the clamp by construction; the
-/// law's real content is the never-NaN half - and that is the
-/// guards' and the max law's own.)
+/// The bounds law's pixel points, both cells: the center, the
+/// ring's edge, the fold's far side and the corner - the same
+/// spread the other tables walk.
+const BOUNDS_POINTS: [(i32, i32, i32, i32); 8] = [
+    (554, 281, 277, 140),
+    (554, 281, 332, 140),
+    (554, 281, 488, 140),
+    (554, 281, 0, 0),
+    (1000, 500, 500, 250),
+    (1000, 500, 604, 250),
+    (1000, 500, 900, 250),
+    (1000, 500, 0, 0),
+];
+
+/// The weight is bounded everywhere: for the named points and
+/// EVERY attitude pair the square holds, the field answers a
+/// finite weight inside [0, 1] - the guards cut the dead regions,
+/// f64::max drops a NaN arm or glow, and the clamp holds both
+/// edges. The square is partitioned, not pretended: the finite box
+/// (components under 1e300 - everything short of the overflow
+/// cliff) walks symbolically, and the cliff's far corners - the
+/// NaN pair and the infinite pair - walk as their own literal
+/// rolls. (The bounds ride the clamp by construction; the law's
+/// real content is the never-NaN half - and that is the guards'
+/// and the max law's own.)
 #[kani::proof]
-#[kani::solver(kissat)]
-#[kani::stub(f64::sqrt, sqrt_bracket)]
+#[kani::unwind(8)]
 #[kani::stub(f64::exp, exp_bracket)]
 fn the_weight_is_bounded_everywhere() {
-    the_weight_on(SHIPPED_CELL, any_boxed_roll());
-    the_weight_on(WIDE_CELL, any_boxed_roll());
-    the_weight_on(SHIPPED_CELL, nan_roll());
-    the_weight_on(WIDE_CELL, nan_roll());
-    the_weight_on(SHIPPED_CELL, inf_roll());
-    the_weight_on(WIDE_CELL, inf_roll());
+    for (sw, sh, px, py) in BOUNDS_POINTS {
+        the_weight_on(sw, sh, px, py, any_boxed_roll());
+        the_weight_on(sw, sh, px, py, nan_roll());
+        the_weight_on(sw, sh, px, py, inf_roll());
+    }
 }
 
-/// The bounds on one named cell under the handed attitude: the
-/// whole grid.
-fn the_weight_on(cell: (i32, i32), roll: HorizonRoll) {
-    let (sw, sh) = cell;
-    let (px, py) = any_cell_pixel(sw, sh);
+/// The bounds on one named point under the handed attitude.
+fn the_weight_on(sw: i32, sh: i32, px: i32, py: i32, roll: HorizonRoll) {
     let w = blackhole_weight(px, py, sw, sh, roll);
     assert!(
         !w.is_nan(),
@@ -352,10 +309,17 @@ fn the_weight_on(cell: (i32, i32), roll: HorizonRoll) {
     assert!(w <= 1.0, "the weight is never above one");
 }
 
+/// The shipped viewport's stage cell - the pins' own STAGE_SIZE,
+/// so the byte layer and the proof layer read the same geometry.
+const SHIPPED_CELL: (i32, i32) = (554, 281);
+
+/// The wide fold stage - the pin's own wide cell.
+const WIDE_CELL: (i32, i32) = (1000, 500);
+
 /// The rest line mirrors the field's arguments: at the rest
 /// attitude, the pixel mirrored about the stage's middle row reads
-/// the SAME squared radius and the SAME along-axis offset, with
-/// the across-axis offset exactly negated - the coordinate half of
+/// the SAME squared radius and the SAME along-axis offset, with the
+/// across-axis offset exactly negated - the coordinate half of
 /// "the rest line is level", proven over every pixel of both named
 /// cells through the field's own shared arithmetic. The radius's
 /// root is correctly rounded - a function of its argument's bits -
@@ -373,7 +337,10 @@ fn the_rest_line_mirrors_the_coordinates() {
 /// The mirror on one named cell: the whole grid, at rest.
 fn the_mirror_on(cell: (i32, i32)) {
     let (sw, sh) = cell;
-    let (px, py) = any_cell_pixel(sw, sh);
+    let px: i32 = kani::any();
+    let py: i32 = kani::any();
+    kani::assume(px >= 0 && px < sw);
+    kani::assume(py >= 0 && py < sh);
     let (d2, u, v) = seesaw_args(px, py, sw, sh, HorizonRoll::FLAT);
     let (mirror_d2, mirror_u, mirror_v) = seesaw_args(px, sh - 1 - py, sw, sh, HorizonRoll::FLAT);
     assert_eq!(mirror_d2, d2, "the radius argument mirrors exactly");
