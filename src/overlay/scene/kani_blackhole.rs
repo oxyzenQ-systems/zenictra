@@ -155,10 +155,7 @@ fn the_arms_end_past_the_fifth_fold() {
     let rim = hole + RING_WIDTH + 5.0 * HORIZON_REACH;
     let e_fold = LINE_REACH_SHARE * hole;
     let line_reach = (u.abs() - hole).max(0.0);
-    if d2 >= rim * rim + rim
-        && v.abs() <= 6.0 * LINE_HALO_HALF
-        && line_reach >= 5.0 * e_fold
-    {
+    if d2 >= rim * rim + rim && v.abs() <= 6.0 * LINE_HALO_HALF && line_reach >= 5.0 * e_fold {
         assert_eq!(
             blackhole_weight(px, py, sw, sh, roll),
             0.0,
