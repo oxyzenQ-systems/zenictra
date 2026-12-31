@@ -516,3 +516,46 @@ fn a_settings_value_keeps_its_type_and_the_hand_shapes_refuse() {
     assert_eq!(back.sessions.len(), 1);
     assert_eq!(back.sessions[0].name, r"a\b");
 }
+
+/// night-cybermaster-6, the LTS close's second read: the unknown-key
+/// law holds for every key SPELLED with a `hash` head. The old lane
+/// skipped any line starting with `hash`, so `hashtable = 1` rode
+/// under [zxq] unjudged and a leftover bare `hash` line anywhere above
+/// the seal was ignored; only the seal's own exact key is skipped now.
+#[test]
+fn only_the_seals_exact_key_is_skipped_and_a_leftover_hash_line_refuses() {
+    let base = Settings::default().to_toml();
+    let body = || -> String {
+        base.lines()
+            .filter(|l| !l.starts_with("hash"))
+            .map(|l| format!("{l}\n"))
+            .collect()
+    };
+    // (the shared rehash helper stops its cover at any line SPELLED
+    // with a hash head — the very lane this pin retires — so the
+    // seal is computed here over every byte above the exact key)
+    let with = |extra: &str| {
+        let whole = format!("{}{extra}", body());
+        let digest = super::hash::to_hex64(&super::hash::sha256(whole.as_bytes()));
+        format!("{whole}hash-sha256 = \"{digest}\"\n")
+    };
+    match Settings::parse(&with("[zxq]\nhashtable = 1\n"), Path::new("/tmp/zen.toml")) {
+        Err(SettingsError::Parse { line, detail }) => {
+            assert_eq!(detail, "unknown key `hashtable` in [zxq]");
+            assert!(line > 0);
+        }
+        other => panic!("a key spelled with a hash head must refuse: {other:?}"),
+    }
+    for leftover in ["hash = \"abcd\"\n", "[zxq]\nhash = \"abcd\"\n"] {
+        match Settings::parse(&with(leftover), Path::new("/tmp/zen.toml")) {
+            Err(SettingsError::Parse { line, detail }) => {
+                assert_eq!(
+                    detail,
+                    "a bare `hash` line is the retired SHA-512 seal — delete the line; the seal is the one `hash-sha256` line at the bottom of the file (run `zenictra config-setup-new` to plant a fresh sealed file)"
+                );
+                assert!(line > 0);
+            }
+            other => panic!("a leftover bare hash line must refuse: {other:?}"),
+        }
+    }
+}

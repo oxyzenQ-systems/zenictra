@@ -117,8 +117,25 @@ impl Settings {
         for (index, raw) in text.lines().enumerate() {
             let line_no = index + 1;
             let line = strip_comment(raw).trim();
-            if line.is_empty() || line.starts_with("hash") {
+            if line.is_empty() {
                 continue;
+            }
+            // The seal line itself is the parse's first verdict's
+            // business — skipped here by its EXACT key. The old lane
+            // skipped every line SPELLED with a `hash` head, which
+            // read `hashtable = 1` as legal and let a leftover bare
+            // `hash` line ride unjudged anywhere above the seal.
+            match key_of(line) {
+                "hash-sha256" => continue,
+                "hash" => {
+                    return Err(err(
+                        line_no,
+                        "a bare `hash` line is the retired SHA-512 seal — delete the line; the \
+                         seal is the one `hash-sha256` line at the bottom of the file (run \
+                         `zenictra config-setup-new` to plant a fresh sealed file)",
+                    ));
+                }
+                _ => {}
             }
             if let Some(rest) = line.strip_prefix("[[") {
                 let name = rest
@@ -456,6 +473,11 @@ fn split_assignment(line: &str) -> Option<(String, String)> {
         return None;
     }
     Some((key, value))
+}
+
+/// The key of a `key = value` line, trimmed (empty when no `=`).
+fn key_of(line: &str) -> &str {
+    line.split('=').next().unwrap_or("").trim()
 }
 
 /// A settings string: a quoted basic string and nothing else. The
