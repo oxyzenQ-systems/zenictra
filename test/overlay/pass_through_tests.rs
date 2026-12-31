@@ -544,3 +544,30 @@ fn model_the_loop_terminates_on_every_seat() {
         assert_eq!(played, 1, "one real gesture, one synthetic gesture");
     }
 }
+
+/// night-oQs-1: the echo ruler wraps like the kernel's own millisecond
+/// stamps instead of saturating. 49.7 days of uptime once pinned every
+/// stamp to u32::MAX and blinded the echo window.
+#[test]
+fn the_echo_clock_wraps_instead_of_saturating() {
+    use crate::inject::ms_u32;
+    assert_eq!(ms_u32(0), 0);
+    assert_eq!(
+        ms_u32(u64::from(u32::MAX)),
+        u32::MAX,
+        "the last ms before the wrap"
+    );
+    assert_eq!(
+        ms_u32(u64::from(u32::MAX) + 1),
+        0,
+        "the wrap is the kernel's own"
+    );
+    let past = u64::from(u32::MAX) + 5;
+    assert_eq!(ms_u32(past), 4);
+    // The identity window survives a stamp taken past the wrap: the
+    // comparator is wrap-aware, and the stamp now wraps with it.
+    let start = ms_u32(past);
+    let end = ms_u32(past + 2);
+    assert!(echo_identity(Some((start, end)), start + 1));
+    assert!(!echo_identity(Some((start, end)), start + 3));
+}

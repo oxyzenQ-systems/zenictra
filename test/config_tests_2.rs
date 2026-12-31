@@ -98,18 +98,6 @@ fn path_for_prefers_xdg_and_falls_back_to_home() {
     assert_eq!(empty_xdg, home, "a blank XDG falls through to HOME");
     assert_eq!(path_for(None, None), None);
     assert_eq!(path_for(None, Some("")), None);
-    // night-oQs-1: a relative HOME is no home — the pure shape builds
-    // no path from it, and the named refusal says why (the XDG
-    // redirect refused the same shape since night-cybermaster-6).
-    assert_eq!(path_for(None, Some("relative-home")), None);
-    let named = crate::config::home_refusal(Some("relative-home")).expect("refused by name");
-    assert!(
-        named.contains("HOME=\"relative-home\" is relative"),
-        "{named}"
-    );
-    assert_eq!(crate::config::home_refusal(Some("/home/owner")), None);
-    assert_eq!(crate::config::home_refusal(Some("  ")), None);
-    assert_eq!(crate::config::home_refusal(None), None);
 }
 
 #[test]

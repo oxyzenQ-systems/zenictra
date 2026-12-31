@@ -392,3 +392,19 @@ fn a_parked_place_is_a_screen_coordinate_and_refuses_a_negative() {
     .expect("the edge parks");
     assert_eq!(edge.console, Some((0, 0)));
 }
+
+#[test]
+fn a_relative_home_is_no_home_and_refuses_by_name() {
+    // night-oQs-1: the pure shape builds no path from a relative HOME,
+    // and the named refusal says why (the XDG redirect refused the same
+    // shape since night-cybermaster-6).
+    assert_eq!(path_for(None, Some("relative-home")), None);
+    let named = crate::config::home_refusal(Some("relative-home")).expect("refused by name");
+    assert!(
+        named.contains("HOME=\"relative-home\" is relative"),
+        "{named}"
+    );
+    assert_eq!(crate::config::home_refusal(Some("/home/owner")), None);
+    assert_eq!(crate::config::home_refusal(Some("  ")), None);
+    assert_eq!(crate::config::home_refusal(None), None);
+}

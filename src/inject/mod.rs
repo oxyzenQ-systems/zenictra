@@ -339,7 +339,7 @@ mod calibrate;
 // across both binary targets (night-cybercryo-3 split); the two
 // targets' uses differ, so the line carries the honest allow.
 #[allow(unused_imports)]
-pub use pacing::{AIM_SETTLE_MS, monotonic_ms, pause_ns, set_spin_tail_ns, spin_tail_ns};
+pub use pacing::{AIM_SETTLE_MS, monotonic_ms, ms_u32, pause_ns, set_spin_tail_ns, spin_tail_ns};
 // The allow mirrors the pacing re-export's own: the two binary
 // targets' uses differ (the player's on verb adopts, the tests
 // pin), so the line carries the honest allow.
