@@ -23,12 +23,18 @@
 # which compares the -C codegen tokens (the target-cpu tier) against
 # .github/workflows/release.yml.
 #
-# The estate-honest difference from the zylaxion shape: zenictra
-# carries no compile-time build-label subsystem (no src/info/build.rs
-# env! reader, no Build: line in -V), so these aliases carry NO
-# env.ZENICTRA_BUILD stamp — the parity contract here is the -C
-# token set, nothing else. The label law is zylaxion's answer to a
-# question zenictra has not asked yet.
+# The build label (the zyntralium shape, night-cybermaster-7): every
+# alias stamps env.ZENICTRA_BUILD with its own name — the local-
+# marker already inside (local-pro-linux-amd64-v3-musl,
+# local-pro-native-gnu) — and build.rs forwards the stamp to the
+# `Build:` line of -V (src/info/build.rs reads it). A build that
+# carries no stamp reports the compile-time fallback instead
+# (local-linux-amd64-musl: the target's os-arch-libc, no tier
+# named), which is exactly what a plain `cargo build` should say and
+# what an alias build never should: the alias knows its tier, and
+# the label must name it. The parity contract with release.yml stays
+# the -C token set (scripts/gates/check-release-parity.sh); the
+# stamp is the label lane alone and rides no rustflags.
 #
 # The x86-64-v3 tier is the one release-matrix leg (release.yml,
 # the v3-only contract of night-independent-4): a local
@@ -76,6 +82,8 @@ pro-native-gnu = [
   "x86_64-unknown-linux-gnu",
   "--config",
   "build.rustflags=[\"-C\",\"target-cpu=native\",\"-C\",\"link-arg=-Wl,-z,now\"]",
+  "--config",
+  "env.ZENICTRA_BUILD=\"local-pro-native-gnu\"",
 ]
 
 # ── the arch-baseline release alias (the zylaxion pro-linux
@@ -99,6 +107,12 @@ pro-native-gnu = [
 # flag of its own: static-pie is the musl target's own default,
 # and the release lane verifies it (no INTERP + ldd's refusal)
 # instead of assuming it.
+#
+# The label stamp (night-cybermaster-7): the alias names its own
+# tier on the `Build:` line of -V — local-pro-linux-amd64-v3-musl,
+# the zyntralium spelling. Before the stamp the alias build reported
+# the plain-build fallback (local-linux-amd64-musl), hiding the v3
+# tier it had just compiled for.
 pro-linux-amd64-v3-musl = [
   "build",
   "--profile",
@@ -107,4 +121,6 @@ pro-linux-amd64-v3-musl = [
   "x86_64-unknown-linux-musl",
   "--config",
   "build.rustflags=[\"-C\",\"target-cpu=x86-64-v3\"]",
+  "--config",
+  "env.ZENICTRA_BUILD=\"local-pro-linux-amd64-v3-musl\"",
 ]

@@ -504,11 +504,15 @@ echo "==> [11/17] release parity (the alias/matrix optimization-tier contract)"
 # named .cargo/config.toml alias carrying the SAME -C codegen tokens
 # (the target-cpu tier AND the -Wl,-z,now full-RELRO hardening) — a
 # local alias build is then the same optimization tier the release
-# ships, and no script lane ever invents ad-hoc RUSTFLAGS.
+# ships, and no script lane ever invents ad-hoc RUSTFLAGS. Since
+# night-cybermaster-7 the same gate holds the label-stamp law: each
+# alias stamps env.ZENICTRA_BUILD="local-pro-<platform>", the value
+# -V's Build: line reports — an alias without it compiles the tier
+# and then reports the plain-build fallback.
 if bash scripts/gates/check-release-parity.sh; then
-    ok "[11] release parity: every live matrix leg's -C tokens equal its alias's"
+    ok "[11] release parity: every live matrix leg's -C tokens equal its alias's, and every alias stamps its local-pro build label"
 else
-    section_fail 11 "the alias/matrix parity gate failed — see the findings above"
+    section_fail 11 "the alias/matrix parity gate or the label-stamp law failed — see the findings above"
 fi
 
 # ── [12/17] Version parity (the read-only CI arm of the bump) ────────────────

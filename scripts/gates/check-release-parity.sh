@@ -29,6 +29,15 @@
 # recipe's RUSTFLAGS channel, never the alias, and the -C token
 # set is the contract.
 #
+# The second assertion (night-cybermaster-7): the alias must STAMP
+# its build label — an env.ZENICTRA_BUILD --config value spelled
+# exactly "local-pro-<platform>" — because -V's `Build:` line reads
+# that stamp (build.rs forwards it, src/info/build.rs resolves it).
+# An alias without the stamp still compiles the right tier but
+# REPORTS the plain-build fallback (local-linux-amd64-musl: no tier
+# named), and the owner reads a v3 build as a plain one. The stamp
+# is checked by its own verdict, per platform, beside the -C one.
+#
 # The estate-honest adaptation: zenictra's release.yml writes the
 # matrix rustflags in the folded `rustflags: >-` style (a scalar
 # continuation), not the zylaxion single-line `rustflags: "..."`
@@ -145,19 +154,64 @@ PYEOF
                 continue
         fi
 
-        # ── The verdict.
+        # ── The label stamp: the env.ZENICTRA_BUILD --config value of
+        # the same alias, verbatim (quotes included). Exactly one
+        # stamp is the law; none or two is reported as such.
+        ALIAS_LABEL="$(
+                python3 - "$platform" <<'PYEOF'
+import sys
+import tomllib
+
+platform = sys.argv[1]
+with open(".cargo/config.toml", "rb") as f:
+    cfg = tomllib.load(f)
+alias = cfg.get("alias", {}).get(f"pro-{platform}")
+if alias is None:
+    print("MISSING-ALIAS")
+    sys.exit(0)
+prefix = "env.ZENICTRA_BUILD="
+stamps = [a[len(prefix):] for a in alias if a.startswith(prefix)]
+if len(stamps) == 1:
+    print(stamps[0])
+else:
+    print("MISSING" if not stamps else f"DUPLICATE:{len(stamps)}")
+PYEOF
+        )"
+
+        # ── The verdict: the -C tokens, then the label stamp.
+        PLATFORM_OK=1
         if [ -z "$MATRIX_C" ]; then
                 echo "FAIL: $platform matrix rustflags carry no -C tokens: '$MATRIX_FLAGS'"
                 FAILED=$((FAILED + 1))
+                PLATFORM_OK=0
         elif [ -z "$ALIAS_C" ]; then
                 echo "FAIL: pro-$platform alias carries no -C tokens in its rustflags"
                 FAILED=$((FAILED + 1))
+                PLATFORM_OK=0
         elif [ "$MATRIX_C" != "$ALIAS_C" ]; then
                 echo "FAIL: $platform -C token drift — release matrix: '$MATRIX_C' vs local alias: '$ALIAS_C'"
                 echo "      a local pro-$platform build would NOT reproduce the release optimization tier"
                 FAILED=$((FAILED + 1))
-        else
-                echo "OK: $platform parity — matrix and pro-$platform alias share -C tokens: '$MATRIX_C'"
+                PLATFORM_OK=0
+        fi
+        WANT_LABEL="\"local-pro-${platform}\""
+        case "$ALIAS_LABEL" in
+        "$WANT_LABEL") ;;
+        MISSING)
+                echo "FAIL: pro-$platform alias stamps no build label (no env.ZENICTRA_BUILD --config value)"
+                echo "      -V would report the plain-build fallback on its Build: line, not local-pro-$platform"
+                FAILED=$((FAILED + 1))
+                PLATFORM_OK=0
+                ;;
+        *)
+                echo "FAIL: pro-$platform build-label drift — want env.ZENICTRA_BUILD=${WANT_LABEL}, read '$ALIAS_LABEL'"
+                echo "      exactly one env.ZENICTRA_BUILD --config value, spelled local-pro-$platform, is the law"
+                FAILED=$((FAILED + 1))
+                PLATFORM_OK=0
+                ;;
+        esac
+        if [ "$PLATFORM_OK" -eq 1 ]; then
+                echo "OK: $platform parity — matrix and pro-$platform alias share -C tokens: '$MATRIX_C'; label stamp local-pro-$platform"
         fi
 done
 
