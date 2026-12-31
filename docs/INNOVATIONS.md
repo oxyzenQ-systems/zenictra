@@ -61,17 +61,23 @@ root named as the mathematical step it is (correctly rounded, a
 function of its argument's bits). The region cuts carry a
 half-pixel margin so no rounding sliver can name a pixel the
 field's own guard does not (the exact boundary pixel stays with
-the whole-grid pins). The root itself rides a named bracket for
-the four field-calling laws: the verifier's own root model pins
-its candidate with four bit-blasted fma cones per call — the cost
-four CI rounds measured past every cap, under both the lane's
-default cadical and kissat — so the harnesses stub `f64::sqrt`
-with an over-approximation whose admitted set CONTAINS the
-correctly rounded root by IEEE's own tolerance (a proof over the
-superset is a proof over the shipped root; the same class of
+the whole-grid pins). The transcendentals themselves ride named
+brackets for the four field-calling laws: the verifier's own root
+model pins its candidate with four bit-blasted fma cones per
+call, and its exponential walks Schraudolph's machinery (a
+symbolic division, a cast and a bit-cast per call, three calls
+per field walk) — CNF mass the SAT solver cannot ignore even on
+dead paths, the cost four CI rounds measured past every cap,
+under both the lane's default cadical and kissat. So the
+harnesses stub `f64::sqrt` and `f64::exp` with over-approximations
+whose admitted sets CONTAIN the shipped functions — the root by
+IEEE's own tolerance, the exponential by its own sign (positive
+everywhere, NaN only for a NaN argument) — a proof over the
+superset is a proof over the shipped functions (the same class of
 named model the dispatch diamond rides, on the pinned verifier's
 experimental `-Z stubbing` lane). The mirror proved under the
-default solver and the real root, and keeps both:
+default solver and the real transcendentals, and keeps all
+three:
 
 1. **The hole is black at every attitude** — any pixel whose
    center sits at least half a pixel deeper than the ramp's

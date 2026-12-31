@@ -40,7 +40,12 @@
 //!   the harnesses stub `f64::sqrt` with [`sqrt_bracket`] - an
 //!   over-approximation whose admitted set CONTAINS the correctly
 //!   rounded root by IEEE's own tolerance, making the proof over
-//!   the superset a proof over the shipped root. The stubbing is
+//!   the superset a proof over the shipped root - and `f64::exp`
+//!   with [`exp_bracket`] (the real exponential positive
+//!   everywhere, NaN only for a NaN argument: the superset again,
+//!   and the CNF mass of the verifier's Schraudolph model gone
+//!   with it, mass the SAT solver cannot ignore even on dead
+//!   paths). The stubbing is
 //!   the pinned verifier's own experimental lane (`-Z stubbing`,
 //!   named in the workflow's args) - the same class of named
 //!   model the dispatch diamond rides. The mirror, which never
@@ -184,6 +189,27 @@ fn sqrt_bracket(x: f64) -> f64 {
     r
 }
 
+/// The exponential walked as its own over-approximation: any
+/// nonnegative value for a non-NaN argument, anything at all for a
+/// NaN one. The real exponential is positive everywhere and NaN
+/// only for a NaN argument, so the shipped function is one of the
+/// values this bracket admits - a proof over the superset is a
+/// proof over it. The verifier's own model walks Schraudolph's
+/// approximation (a symbolic f64 division, an int32 cast and a
+/// bit-cast union per call, three of them per field call) - CNF
+/// mass the SAT solver cannot ignore even where the calls sit on
+/// dead paths, but a two-instruction stub never generates it. What
+/// the four laws need from the exponential is exactly this
+/// bracket: the hole, the void and the arms never reach it on
+/// their proven paths, and the bounds law needs only
+/// nonnegativity - the max law and the clamp handle every value
+/// the bracket admits.
+fn exp_bracket(x: f64) -> f64 {
+    let r: f64 = kani::any();
+    kani::assume(x.is_nan() || r >= 0.0);
+    r
+}
+
 /// The hole is black at every attitude: any pixel whose center
 /// sits at least half a pixel deeper than the ramp's start
 /// answers EXACTLY nothing - the field returns before it ever
@@ -195,6 +221,7 @@ fn sqrt_bracket(x: f64) -> f64 {
 #[kani::proof]
 #[kani::solver(kissat)]
 #[kani::stub(f64::sqrt, sqrt_bracket)]
+#[kani::stub(f64::exp, exp_bracket)]
 fn the_hole_is_black_at_every_attitude() {
     the_hole_on(SHIPPED_CELL);
     the_hole_on(WIDE_CELL);
@@ -228,6 +255,7 @@ fn the_hole_on(cell: (i32, i32)) {
 #[kani::proof]
 #[kani::solver(kissat)]
 #[kani::stub(f64::sqrt, sqrt_bracket)]
+#[kani::stub(f64::exp, exp_bracket)]
 fn the_void_is_black_beyond_every_field() {
     the_void_on(SHIPPED_CELL);
     the_void_on(WIDE_CELL);
@@ -261,6 +289,7 @@ fn the_void_on(cell: (i32, i32)) {
 #[kani::proof]
 #[kani::solver(kissat)]
 #[kani::stub(f64::sqrt, sqrt_bracket)]
+#[kani::stub(f64::exp, exp_bracket)]
 fn the_arms_end_past_the_fifth_fold() {
     the_arms_on(SHIPPED_CELL);
     the_arms_on(WIDE_CELL);
@@ -299,6 +328,7 @@ fn the_arms_on(cell: (i32, i32)) {
 #[kani::proof]
 #[kani::solver(kissat)]
 #[kani::stub(f64::sqrt, sqrt_bracket)]
+#[kani::stub(f64::exp, exp_bracket)]
 fn the_weight_is_bounded_everywhere() {
     the_weight_on(SHIPPED_CELL, any_boxed_roll());
     the_weight_on(WIDE_CELL, any_boxed_roll());

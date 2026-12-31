@@ -237,15 +237,19 @@ jobs:
           # (seesaw_args), never a re-derivation; the four
           # field-calling harnesses carry their own solver
           # (#[kani::solver(kissat)]) and the root's own bracket
-          # (#[kani::stub(f64::sqrt, sqrt_bracket)] under -Z
+          # (#[kani::stub(f64::sqrt, sqrt_bracket)] and
+          # #[kani::stub(f64::exp, exp_bracket)] under -Z
           # stubbing, the pinned verifier's experimental stubbing
-          # lane - the float root model's four bit-blasted fma
-          # cones per call measured past every cap under both
-          # solvers; the bracket's admitted set contains the
-          # correctly rounded root by IEEE's own tolerance, so the
-          # proof over the superset is a proof over the shipped
-          # root, the same class of named model the dispatch
-          # diamond rides); the byte-equal layer through cos and
+          # lane - the root model's four bit-blasted fma cones and
+          # the exponential's Schraudolph machinery (a symbolic
+          # division, a cast and a bit-cast per call, three calls
+          # per field walk) measured past every cap under both
+          # solvers; each bracket's admitted set contains the
+          # shipped function - the root by IEEE's own tolerance,
+          # the exponential by its own sign - so the proof over
+          # the superset is a proof over the shipped functions,
+          # the same class of named model the dispatch diamond
+          # rides); the byte-equal layer through cos and
           # exp stays with the whole-grid pins - the solver's
           # float models are ranged over-approximations, named in
           # the harness module's own doc.
