@@ -11,14 +11,34 @@
 use super::*;
 use std::path::PathBuf;
 
-/// One temp log path per test (the append/verify round-trips must
-/// never share state through a fixed name).
+/// One temp log HOME per test (the append/verify round-trips must
+/// never share state through a fixed name), created 0755 by law: the
+/// writer's fence judges the log's parent (a world-writable parent
+/// such as the system temp dir itself is refused by name), so every
+/// test gives its log the shape the shipped path has — a 0755 home
+/// the effective user owns, never the umask's answer.
 fn temp_log(tag: &str) -> PathBuf {
-    std::env::temp_dir().join(format!(
+    use std::os::unix::fs::DirBuilderExt;
+    let home = std::env::temp_dir().join(format!(
         "zenictra-attest-log-test-{tag}-{}-{}",
         std::process::id(),
         line!()
-    ))
+    ));
+    let _ = std::fs::remove_dir_all(&home);
+    std::fs::DirBuilder::new()
+        .mode(0o755)
+        .create(&home)
+        .expect("the test's log home");
+    home.join("attestation.log")
+}
+
+/// The tests' own cleanup: the log and its home leave together (the
+/// home is a per-test directory since the fence judges the parent;
+/// remove_dir_all never follows a link inside it).
+fn cleanup(path: &Path) {
+    if let Some(home) = path.parent() {
+        let _ = std::fs::remove_dir_all(home);
+    }
 }
 
 /// The fixture seal: a stable tag and the three counts. The digests
@@ -64,7 +84,7 @@ fn v1_line(prev_b3: &str, rec: &AttestRecord) -> String {
 )]
 fn the_genesis_log_verifies_as_empty_and_honest() {
     let path = temp_log("genesis");
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
     let verdict = verify_chain(&path);
     assert!(verdict.intact, "{}", verdict.reason);
     assert_eq!(verdict.records, 0);
@@ -74,7 +94,7 @@ fn the_genesis_log_verifies_as_empty_and_honest() {
         "the empty verdict states the absence:\n{}",
         verdict.reason
     );
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
 }
 
 #[test]
@@ -84,7 +104,7 @@ fn the_genesis_log_verifies_as_empty_and_honest() {
 )]
 fn append_then_replay_answers_one_intact_record() {
     let path = temp_log("one");
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
     let rec = sample_record("089badd", &"a".repeat(64));
     append(&path, &rec).expect("append works in a writable temp dir");
     let verdict = verify_chain(&path);
@@ -110,7 +130,7 @@ fn append_then_replay_answers_one_intact_record() {
         tokens[6], "0123456789abcdef:114:912:880",
         "the seal token is the kernel's verdict:\n{text}"
     );
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
 }
 
 #[test]
@@ -120,7 +140,7 @@ fn append_then_replay_answers_one_intact_record() {
 )]
 fn the_second_record_chains_onto_the_firsts_digest() {
     let path = temp_log("chain");
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("first append");
     let first_head = verify_chain(&path).head;
     append(&path, &sample_record("81f24b6", &"b".repeat(64))).expect("second append");
@@ -135,7 +155,7 @@ fn the_second_record_chains_onto_the_firsts_digest() {
         second.contains(&first_head),
         "the second line links the first head:\n{text}"
     );
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
 }
 
 #[test]
@@ -145,7 +165,7 @@ fn the_second_record_chains_onto_the_firsts_digest() {
 )]
 fn an_edited_field_breaks_the_chain_by_line_number() {
     let path = temp_log("tamper");
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("first append");
     append(&path, &sample_record("81f24b6", &"b".repeat(64))).expect("second append");
     // The tamper: rewrite the FIRST record's commit (a splice that
@@ -162,7 +182,7 @@ fn an_edited_field_breaks_the_chain_by_line_number() {
         "the reason names the drift:\n{}",
         verdict.reason
     );
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
 }
 
 /// The seal is INSIDE the digest: an edited tag is a broken line the
@@ -175,7 +195,7 @@ fn an_edited_field_breaks_the_chain_by_line_number() {
 )]
 fn an_edited_seal_breaks_the_chain_by_line_number() {
     let path = temp_log("seal-tamper");
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("append");
     let text = std::fs::read_to_string(&path).expect("the log exists");
     let tampered = text.replace("0123456789abcdef", "fedcba9876543210");
@@ -184,7 +204,7 @@ fn an_edited_seal_breaks_the_chain_by_line_number() {
     let verdict = verify_chain(&path);
     assert!(!verdict.intact, "an edited seal must break the chain");
     assert_eq!(verdict.break_line, Some(1));
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
 }
 
 #[test]
@@ -194,7 +214,7 @@ fn an_edited_seal_breaks_the_chain_by_line_number() {
 )]
 fn a_spliced_record_breaks_the_prev_linkage() {
     let path = temp_log("splice");
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("first append");
     // The splice: a second line whose prev link is NOT the first
     // record's digest (a record lifted from another host's log).
@@ -216,7 +236,7 @@ fn a_spliced_record_breaks_the_prev_linkage() {
         "the reason names the linkage break:\n{}",
         verdict.reason
     );
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
 }
 
 #[test]
@@ -226,7 +246,7 @@ fn a_spliced_record_breaks_the_prev_linkage() {
 )]
 fn a_torn_tail_line_is_named_not_swallowed() {
     let path = temp_log("torn");
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("append");
     // The torn tail: a partial line, the shape a lost race or a full
     // disk leaves behind. The verifier names it by line number — the
@@ -243,7 +263,7 @@ fn a_torn_tail_line_is_named_not_swallowed() {
         "the reason names the shape:\n{}",
         verdict.reason
     );
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
 }
 
 /// The v1 grammar replays byte-exact after the seal landed: the hosts
@@ -256,7 +276,7 @@ fn a_torn_tail_line_is_named_not_swallowed() {
 )]
 fn a_v1_line_replays_byte_exact_after_the_grammar_change() {
     let path = temp_log("v1-replay");
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
     let rec = sample_record("089badd", &"a".repeat(64));
     let line = v1_line(&"0".repeat(64), &rec);
     std::fs::write(&path, format!("{line}\n")).expect("write the v1 log");
@@ -268,7 +288,7 @@ fn a_v1_line_replays_byte_exact_after_the_grammar_change() {
         record_digest(&"0".repeat(64), &rec),
         "the v1 head recomputes with the frozen v1 payload"
     );
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
 }
 
 /// One log carries both eras: a v2 record and a v1 record chain onto
@@ -280,7 +300,7 @@ fn a_v1_line_replays_byte_exact_after_the_grammar_change() {
 )]
 fn a_mixed_chain_links_the_grammar_change() {
     let path = temp_log("mixed");
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("the v2 append");
     let head = verify_chain(&path).head;
     let old = sample_record("81f24b6", &"b".repeat(64));
@@ -297,7 +317,7 @@ fn a_mixed_chain_links_the_grammar_change() {
         record_digest(&head, &old),
         "the mixed head is the v1 line's digest"
     );
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
 }
 
 /// A malformed seal token is a named break, never a silent pass: the
@@ -309,7 +329,7 @@ fn a_mixed_chain_links_the_grammar_change() {
 )]
 fn a_malformed_seal_token_is_a_named_break() {
     let path = temp_log("seal-malformed");
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
     let mut rec = sample_record("089badd", &"a".repeat(64));
     rec.seal = Some(AdmissionSeal {
         tag: 0,
@@ -331,7 +351,7 @@ fn a_malformed_seal_token_is_a_named_break() {
         "the reason names the parse:\n{}",
         verdict.reason
     );
-    let _ = std::fs::remove_file(&path);
+    cleanup(&path);
 }
 
 /// The digest is domain-separated and byte-exact: the same fields
@@ -392,4 +412,93 @@ fn the_seal_token_round_trips_and_refuses_malformed_shapes() {
             "the malformed token {malformed:?} must not parse"
         );
     }
+}
+
+// ── night-oQs-1: the path-security law on the write side ──────────────────
+//
+// attach runs as root and the attestation log is the tree's one
+// ROOT-privileged writer at a fixed path. The config plane's read and
+// the cooldown stamp's write already ride this fence; these pins hold
+// the writer to it: the kernel refuses a link at the path, the fence
+// refuses a home or a file someone else could plant in, and a new log
+// takes the unprivileged readers' mode by law.
+
+#[test]
+#[cfg_attr(
+    miri,
+    ignore = "real file I/O in the system temp dir - the native CI lane owns it"
+)]
+fn a_symlink_planted_at_the_log_path_is_refused_and_its_target_untouched() {
+    let path = temp_log("symlink");
+    let target = path.with_file_name("the-target");
+    std::fs::write(&target, b"untouched\n").expect("the target plants");
+    std::os::unix::fs::symlink(&target, &path).expect("the symlink plants");
+    let rec = sample_record("089badd", &"a".repeat(64));
+    let err = append(&path, &rec).expect_err("a symlink at the log path refuses");
+    assert_eq!(
+        err.raw_os_error(),
+        Some(libc::ELOOP),
+        "the kernel's own refusal names the link: {err}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(&target).expect("the target reads"),
+        "untouched\n",
+        "the target the link named is never written through it"
+    );
+    cleanup(&path);
+}
+
+#[test]
+#[cfg_attr(
+    miri,
+    ignore = "real file I/O in the system temp dir - the native CI lane owns it"
+)]
+fn a_world_writable_log_home_is_refused_by_name() {
+    use std::os::unix::fs::PermissionsExt;
+    let path = temp_log("loose-home");
+    std::fs::set_permissions(
+        path.parent().expect("the home"),
+        std::fs::Permissions::from_mode(0o777),
+    )
+    .expect("the home loosens");
+    let rec = sample_record("089badd", &"a".repeat(64));
+    let err = append(&path, &rec).expect_err("a loose home refuses");
+    assert!(err.to_string().contains("world-writable"), "the refusal names the loose home: {err}");
+    assert!(!path.exists(), "nothing is written into a loose home");
+    cleanup(&path);
+}
+
+#[test]
+#[cfg_attr(
+    miri,
+    ignore = "real file I/O in the system temp dir - the native CI lane owns it"
+)]
+fn a_link_at_the_log_home_is_refused_by_name() {
+    let path = temp_log("link-home");
+    let home = path.parent().expect("the home").to_path_buf();
+    let real = home.with_file_name("the-real-home");
+    let _ = std::fs::remove_dir_all(&real);
+    std::fs::create_dir(&real).expect("the real home plants");
+    std::fs::remove_dir(&home).expect("the home clears");
+    std::os::unix::fs::symlink(&real, &home).expect("the link plants");
+    let rec = sample_record("089badd", &"a".repeat(64));
+    let err = append(&path, &rec).expect_err("a linked home refuses");
+    assert!(err.to_string().contains("not a directory"), "the refusal names the link: {err}");
+    assert!(!real.join("attestation.log").exists(), "nothing is written through a linked home");
+    let _ = std::fs::remove_file(&home);
+    let _ = std::fs::remove_dir_all(&real);
+}
+
+#[test]
+#[cfg_attr(
+    miri,
+    ignore = "real file I/O in the system temp dir - the native CI lane owns it"
+)]
+fn a_new_log_takes_the_readers_mode_by_law() {
+    use std::os::unix::fs::PermissionsExt;
+    let path = temp_log("mode");
+    append(&path, &sample_record("089badd", &"a".repeat(64))).expect("append works");
+    let mode = std::fs::metadata(&path).expect("the log exists").permissions().mode() & 0o777;
+    assert_eq!(mode, 0o644, "the unprivileged readers' mode by law, never the umask's answer");
+    cleanup(&path);
 }

@@ -230,19 +230,98 @@ fn record_line(prev_b3: &str, rec: &AttestRecord) -> String {
 /// evidence, not a gate — an unwritable state directory (a read-only
 /// host, a stripped container) must never block a legitimate attach.
 /// The caller warns on `Err`; the attach proceeds.
+///
+/// The path-security law (night-oQs-1): attach runs as root, and this
+/// is the tree's one ROOT-privileged writer at a fixed path — the
+/// fence the config plane's read and the cooldown stamp's write
+/// already ride, on the write side. The parent is created 0755 when
+/// absent and judged whenever it stands (a real directory, never a
+/// link; owned by the effective user; writable by no one else) — a
+/// directory someone else can plant in is a door, not a home. The
+/// open carries O_NOFOLLOW: a symlink planted at the log path is
+/// refused by the kernel and the target it names is never touched;
+/// the handle's own inode must be a regular file the effective user
+/// owns, writable by no one else; and a NEW log takes the 0644 the
+/// unprivileged readers (sig, the doctor) depend on by law — never
+/// the umask's answer, which a stricter mask would turn into a lockout.
 pub(crate) fn append(path: &Path, rec: &AttestRecord) -> std::io::Result<()> {
+    use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
     let prev = current_head(path).unwrap_or_else(|| GENESIS.to_string());
     let line = record_line(&prev, rec);
     if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
+        ensure_state_dir(parent)?;
     }
+    let euid = nix::unistd::geteuid().as_raw();
     let mut file = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
+        .mode(0o644)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_CLOEXEC)
         .open(path)?;
+    let md = file.metadata()?;
+    if !md.is_file() {
+        return Err(std::io::Error::other(
+            "not a regular file — the attestation log is a file; remove the entry and \
+             attach again",
+        ));
+    }
+    if md.uid() != euid {
+        return Err(std::io::Error::other(format!(
+            "owned by uid {} — this process runs as {euid}; a file someone else \
+             owns is a planted file",
+            md.uid()
+        )));
+    }
+    if md.mode() & 0o022 != 0 {
+        return Err(std::io::Error::other(
+            "group- or world-writable — the attestation log is evidence, not a \
+             shared notepad; chmod the file down (go-w)",
+        ));
+    }
+    if md.len() == 0 {
+        // A new (or still empty) log takes the readers' 0644 by law:
+        // the mode above still meets the umask at creation, and a
+        // stricter one would lock sig and the doctor out of the evidence.
+        file.set_permissions(std::fs::Permissions::from_mode(0o644))?;
+    }
     file.write_all(line.as_bytes())?;
     file.write_all(b"\n")?;
     file.sync_all()
+}
+
+/// The state directory's own fence: created 0755 when absent (the
+/// unprivileged readers must traverse it), judged whenever it stands
+/// — a real directory (never a link), owned by the effective user,
+/// writable by no one else.
+fn ensure_state_dir(parent: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::{DirBuilderExt, MetadataExt};
+    if let Err(e) = std::fs::DirBuilder::new().recursive(true).mode(0o755).create(parent) {
+        if e.kind() != std::io::ErrorKind::AlreadyExists {
+            return Err(e);
+        }
+    }
+    let md = std::fs::symlink_metadata(parent)?;
+    if !md.is_dir() {
+        return Err(std::io::Error::other(
+            "not a directory — the attestation log's home is a directory, never a \
+             link; remove the entry and attach again",
+        ));
+    }
+    let euid = nix::unistd::geteuid().as_raw();
+    if md.uid() != euid {
+        return Err(std::io::Error::other(format!(
+            "owned by uid {} — this process runs as {euid}; a directory someone \
+             else owns is a door, not a home",
+            md.uid()
+        )));
+    }
+    if md.mode() & 0o022 != 0 {
+        return Err(std::io::Error::other(
+            "group- or world-writable — a directory anyone can plant in is a door; \
+             chmod it down (go-w)",
+        ));
+    }
+    Ok(())
 }
 
 /// The current head digest (the last record's `record-b3`), `None`
