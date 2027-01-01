@@ -23,6 +23,7 @@ use aya::maps::{Array, Map, MapData, RingBuf};
 
 use super::off::open_control_array;
 use super::player;
+use crate::cli::COPYRIGHT_LINE;
 use crate::config::Config;
 use crate::ebpf::loader::control;
 use crate::ebpf::pin;
@@ -213,7 +214,9 @@ pub fn run(verbose: bool) -> i32 {
     // ledger) answer only `-v`. Bare `on` says the scene, the bubbles,
     // the opening, and the gate — nothing else.
     println!("zenictra, A realtime setup.");
-    println!("Copyright (c) 2026 rezky_nightky (oxyzenQ)");
+    // The one copyright literal (the `-V` report's own line), never a
+    // second spelled year.
+    println!("{COPYRIGHT_LINE}");
     println!("{:-<42}", "");
     // night-cybergym-10, the owner's ask: "the verbose output could
     // be more detailed — the commit id, time, wayland, ebpf, etc,

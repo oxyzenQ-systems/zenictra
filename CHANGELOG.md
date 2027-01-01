@@ -7372,3 +7372,22 @@ Five CI rounds measured the
   before the record moved: the published v80.0.0-rc.1 archive's
   checksum lane reads OK and every member extracts 0/0 (the flat
   invariant whole). The record now says so.
+
+### night-engrave-1 — the second read (2027-01-01) — the one copyright literal, the family's archive state on record
+
+- The `zenictra on` banner still spelled its own year (`2026`)
+  beside the `-V` report's `2025-2027` - the one-literal law was
+  broken by a second place to update. The banner now prints
+  `COPYRIGHT_LINE` itself (the constant is `pub(crate)`), the stale
+  spelling is gone from every live source and from the built binary
+  (`strings` reads zero), and the two comments that quoted the old
+  spelling name the literal now.
+- docs/VERIFY_RELEASE.md carries the repository family's archive
+  state as of this date: this release lane is the only one packing
+  its archive by number; the sibling Rust release lanes still bake
+  the CI runner's uid (1001/1001) into their archives and their own
+  verify pages make no tripwire claim - the hardening has not
+  spread, no claim is broken. Read by hand over the published
+  archives with the page's own instrument: zenictra v80.0.0-rc.1
+  reads 0/0 on every member, zyntralium v80.8.1 reads 1001/1001 on
+  every member.

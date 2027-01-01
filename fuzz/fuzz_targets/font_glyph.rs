@@ -63,11 +63,11 @@ fuzz_target!(|data: &[u8]| {
     // bubble may bind: = \ ; ' , / — the owner's PUBG lane, "="
     // reloads and "-" mutes the mic) — and the banner
     // punctuation ( ) _ the owner's own header rows paint with
-    // ("Copyright (c) 2026 rezky_nightky (oxyzenQ)", the
-    // underscore in the owner's name). (The mirror once ended at
-    // the marks; night-cybergym-3 added the symbol glyphs and the
-    // fuzzer named the drift on the first semicolon — the job the
-    // lane exists for.)
+    // (`COPYRIGHT_LINE`, the one literal the `on` banner and the
+    // `-V` report print, the underscore in the owner's name). (The
+    // mirror once ended at the marks; night-cybergym-3 added the
+    // symbol glyphs and the fuzzer named the drift on the first
+    // semicolon — the job the lane exists for.)
     let mark = matches!(c, '[' | ']' | '+' | '-' | ':' | '.');
     let symbol = matches!(c, '=' | '\\' | ';' | '\'' | ',' | '/');
     let banner = matches!(c, '(' | ')' | '_');

@@ -105,9 +105,8 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
 
     let mut lines: Vec<Line> = Vec::new();
     // The banner (night-cybergym-3's trio, narrowed at
-    // night-caffeine-2 by the owner's ask: "sekalian hapus
-    // copyright (c) 2026 rezky_nightky (oxyzenQ)" — the copyright
-    // row retired whole, the author's name lives in the version
+    // night-caffeine-2 by the owner's ask: drop the copyright
+    // row — it retired whole, the author's name lives in the version
     // footer now): the GRIP row (the drag handle — press it
     // anywhere to move the window), the product line on the TITLE
     // tier (night-cybergym-8, the oQs size hierarchy — the brand

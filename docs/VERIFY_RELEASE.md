@@ -43,7 +43,13 @@ happens to carry that uid. The v80.0.0-beta.1 archive predates that
 tripwire and carries the runner's uid (1001/1001); v80.0.0-rc.1 is
 the first release to ship the tripwire — verified by hand at
 release time: the published archive's checksum lane reads OK and
-every member extracts as 0/0.
+every member extracts as 0/0. The instrument travels across the
+owner's repository family, and the family's state as of
+2027-01-01 is on record: this lane is the only one packing by
+number — the sibling Rust release lanes still bake the runner's
+uid (1001/1001) into their archives, and their own verify pages
+make no tripwire claim, so no claim is broken; the hardening has
+not spread yet.
 
 | Companion file | Algorithm | Notes |
 | --- | --- | --- |

@@ -52,8 +52,9 @@ pub(crate) const LICENSE_LINE: &str = "License: AGPL-3.0-only OR LicenseRef-Comm
 /// here by the sibling's precedent: every source header already
 /// carries it, and the masking law (night-signature-advanced-1)
 /// protects the Signature manifest's claim wording, not the owner
-/// credit.
-const COPYRIGHT_LINE: &str = "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)";
+/// credit. The `on` banner prints this same literal (night-engrave-1,
+/// the second read: its own year once drifted from this one place).
+pub(crate) const COPYRIGHT_LINE: &str = "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)";
 
 /// The plain-text body of the version report (everything after the
 /// brand header). Separated from [`long_version`] /
