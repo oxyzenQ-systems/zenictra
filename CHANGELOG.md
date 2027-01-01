@@ -17,6 +17,7 @@ owner's notes stay until the owner moves them.
 
 ## [Released]
 
+v80.0.0-rc.1
 v80.0.0-beta.1
 v80.0.0-alpha.1
 v1.1.0-alpha.1
