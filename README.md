@@ -822,6 +822,9 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
     no copyright (both retired at night-caffeine-2; the panel's own
     black is the strip's face, the identity lives in the footer).
   - **The body**, scrolling between the header and the footer: the
+    section titles (MAIN, ADVANCED, MASTER) ride the panel's
+    ABSOLUTE midline (night-engrave-1, the owner's word), every
+    other body row keeps the left pad and flows left to right; the
     wheel, or a press-drag on the body, scrolls it; a smooth thumb
     on the right border's inside edge shows the viewport's share of
     the content, and nothing paints while the content fits. Every

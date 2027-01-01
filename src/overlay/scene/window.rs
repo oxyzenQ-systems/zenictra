@@ -241,9 +241,12 @@ pub fn window_surface(
         // true midline, never half a pixel off the content floor's
         // odd width), while the BODY keeps night-cafe-3's
         // left-to-right law (the content starts at the left pad,
-        // flows ascending x, wraps back to the left pad). The grip
-        // (the whole header block is the handle) and the rules
-        // (full-width bars) carry no centering to take.
+        // flows ascending x, wraps back to the left pad) — with the
+        // owner's exceptions of night-engrave-1: the body's SECTION
+        // TITLES (MAIN, ADVANCED, MASTER) and the exit verbs stand
+        // on the panel's absolute midline. The grip (the whole
+        // header block is the handle) and the rules (full-width
+        // bars) carry no centering to take.
         let frame_centered = (index > 0 && index < header_len) || index >= footer_start;
         let center_x = |word_w: i32| -> i32 {
             if frame_centered {
@@ -298,10 +301,18 @@ pub fn window_surface(
                 });
             }
             Line::Title(word) => {
+                // The size tier's row centers on the panel's ABSOLUTE
+                // midline (night-engrave-1, the owner's word: MAIN,
+                // ADVANCED and MASTER stand dead center — the header
+                // title's own centering law carried into the body;
+                // every other body label keeps the left pad). The
+                // centering reads panel_w, the even-law's rounded
+                // pixel included, so a title never sits half a pixel
+                // off the panel's true center.
                 let (text, scale, w) = fit_label(word, title_scale, content_w);
                 labels.push(WindowLabel {
                     word: text,
-                    rect: (center_x(w), cy, w, SHEET_ROW_H),
+                    rect: ((x + (panel_w - w).max(0) / 2).max(x + SHEET_PAD), cy, w, SHEET_ROW_H),
                     scale,
                     rule: false,
                     blink: false,

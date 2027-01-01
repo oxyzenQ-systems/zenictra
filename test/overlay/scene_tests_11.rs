@@ -52,11 +52,26 @@ fn the_body_flows_left_and_the_frame_chrome_centers() {
                 label.word
             );
         } else {
-            assert_eq!(
-                label.rect.0, left,
-                "the body label '{}' starts at the left pad, never centered",
-                label.word
-            );
+            // night-engrave-1, the owner's word: the body's SECTION
+            // TITLES (MAIN, ADVANCED, MASTER) ride the panel's
+            // absolute midline; every other body label keeps the
+            // left pad.
+            let is_body_title =
+                matches!(label.word.as_str(), "MAIN" | "ADVANCED" | "MASTER");
+            if is_body_title {
+                assert_eq!(
+                    label.rect.0,
+                    (panel.0 + (panel.2 - word_w).max(0) / 2).max(left),
+                    "the body title '{}' rides the panel's absolute midline",
+                    label.word
+                );
+            } else {
+                assert_eq!(
+                    label.rect.0, left,
+                    "the body label '{}' starts at the left pad, never centered",
+                    label.word
+                );
+            }
         }
     }
     // The cells: the exit verbs center their span (judged by the

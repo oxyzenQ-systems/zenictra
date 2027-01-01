@@ -7322,6 +7322,13 @@ Five CI rounds measured the
   centered on the panel's midline), the rule pin's exit seam and
   its real footer-range check, the sketch pin's label sequence,
   the paint probes on the verbs at the scroll's ceiling.
+- The body's section titles ride the panel's ABSOLUTE midline (the
+  owner's follow-up: the MAIN, ADVANCED and MASTER titles belong
+  absolutely centered): the title tier's own centering law carried into
+  the body, the centering reading panel_w so the even-law's rounded
+  pixel never leaves a title half a pixel off the true center; every
+  other body label keeps the left pad (the body-flow pin names the
+  three titles' exception).
 
 ### night-oQs-1, second pass (2027-01-01) — the re-sent brief audited, the one root writer fenced
 

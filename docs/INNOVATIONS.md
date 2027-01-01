@@ -51,7 +51,9 @@ parting guide, then `close` and `turn-off-zenictra` as CENTERED
 body rows: they scroll with the content (the viewport guard owns
 them — a verb scrolled out of the stage fires nothing), each
 centering its span on the panel's true midline, the footer's
-centering law following the verbs into the body. The footer holds
+centering law following the verbs into the body; and on the
+owner's follow-up the body's section titles (MAIN, ADVANCED,
+MASTER) ride that same absolute midline. The footer holds
 the two identity rows alone and no rule of its own: the gap line
 that once stood between the verbs and the version rows left with
 the verbs (the viewport's floor bar is the seam; a second bar a
