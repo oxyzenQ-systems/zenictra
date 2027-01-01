@@ -1626,6 +1626,9 @@ Support is optional. The project remains open-source.
   provenance record and its enforced freeze live in
   [IP-EVIDENCE/](IP-EVIDENCE/README.md) under
   [docs/MASTER-ASSET-GOVERNANCE.md](docs/MASTER-ASSET-GOVERNANCE.md).
+- Business contact: the official channels, and the approaches this
+  project declines by design, live in
+  [PUBLICATION_POLICY.md](PUBLICATION_POLICY.md).
 - This project is **NOT for sale**. Unauthorized rebranding,
   relicensing, or source-code theft is strictly prohibited.
 

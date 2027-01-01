@@ -75,3 +75,7 @@ address at its domain) never rides a commit — the `commit-msg` gate
 (`.githooks/commit-msg` -> `scripts/gates/check-commit-trailers.sh`)
 refuses it by name, the same `core.hooksPath` wiring the commit gate
 rides.
+
+Business inquiries are not contributions: the official channels and
+the approaches this project declines by design live in
+[PUBLICATION_POLICY.md](PUBLICATION_POLICY.md).

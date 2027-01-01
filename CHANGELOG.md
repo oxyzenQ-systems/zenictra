@@ -7391,3 +7391,24 @@ Five CI rounds measured the
   archives with the page's own instrument: zenictra v80.0.0-rc.1
   reads 0/0 on every member, zyntralium v80.8.1 reads 1001/1001 on
   every member.
+
+### night-twilight (2027-01-01) — the publication policy: the channels by pointer, the declines by name
+
+- PUBLICATION_POLICY.md joins the root documents (policy version
+  1.0): the official channels are named by pointer to the documents
+  that own them - commercial licensing (COMMERCIAL_LICENSE.md
+  section 9), security reports (SECURITY.md), code of conduct
+  reports (CODE_OF_CONDUCT.md), trademark inquiries (TRADEMARK.md
+  section 6), and the licensing email for everything else
+  business-related - and the declines stand once, in their own
+  section: unsolicited investment, acquisition, or equity offers;
+  physical visits, lab tours, or location inquiries; partnership or
+  representation claims made outside the channels; business
+  solicitations through DMs, Telegram, Discord, or social media.
+  No channel is listed twice and no price rides the page.
+- The pointers were read against their targets before the page
+  landed (the licensing contact is section 9 in this tree, the
+  trademark contact section 6; a repository issue stays an open
+  channel where TRADEMARK.md names it, so the page never lists
+  issues among the ignored channels). README's intellectual-property
+  section and CONTRIBUTING.md each carry one pointer.
