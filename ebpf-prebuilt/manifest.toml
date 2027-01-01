@@ -19,10 +19,10 @@
 # These are the bytes a registry-install build embeds.
 
 schema = 2
-generated = "2026-12-31T06:57:31Z"
+generated = "2027-01-01T06:08:36Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "110dc74f015ed8e421cf11d8b64196fee5d3fc7b392f36c5127082b6ad5b310f"
+ebpf_tree_blake3 = "6571d920d77eccdb8266f13f31eccbfd24ef914281497fdf709ce92e255140e7"
 built_by = "unknown identity (no git config)"
 
 [[object]]
