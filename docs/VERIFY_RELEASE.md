@@ -40,8 +40,10 @@ member root:root BY NUMBER and refuses the lane on any other owner
 extraction as root keeps the archive's owner, and an archive owned by
 the CI runner's uid would hand the binary to whichever local user
 happens to carry that uid. The v80.0.0-beta.1 archive predates that
-tripwire and carries the runner's uid (1001/1001); the fix reaches
-the next tag.
+tripwire and carries the runner's uid (1001/1001); v80.0.0-rc.1 is
+the first release to ship the tripwire — verified by hand at
+release time: the published archive's checksum lane reads OK and
+every member extracts as 0/0.
 
 | Companion file | Algorithm | Notes |
 | --- | --- | --- |

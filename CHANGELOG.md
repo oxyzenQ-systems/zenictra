@@ -7356,3 +7356,19 @@ Five CI rounds measured the
   moved lock reds the parity gate by name until a human regenerates
   - making that automatic is the auto-merge question the first pass
   already reported.
+
+### night-cleaning (2027-01-01) — the master depth cleaning: the release record caught up with the shipped truth
+
+- The tree-wide sweeps read the source as the truth and hunted the
+  known drift classes: version strings (every `beta.1` mention is a
+  dated record, not a living claim), the zombie commented code (none
+  in `src/`), the TODO/FIXME markers (none), the retired laws in
+  present tense (none outside history), the count claims (the Kani
+  matrix's sixteen legs and fifty-six harnesses, the gate's
+  [17/17] section labels, the band's 238, the docs index's 99
+  pages) — all true. The one residual: the release-verification
+  record still said the archive-owner tripwire "reaches the next
+  tag". The next tag shipped, and the claim was proven by hand
+  before the record moved: the published v80.0.0-rc.1 archive's
+  checksum lane reads OK and every member extracts 0/0 (the flat
+  invariant whole). The record now says so.
