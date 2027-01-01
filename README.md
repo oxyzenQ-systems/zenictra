@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 > **AI Agents:** before reading or generating code from this
@@ -1782,7 +1782,7 @@ AGPL-3.0-only OR LicenseRef-Commercial — see [LICENSE](LICENSE) and
 
 ---
 
-© 2026 rezky_nightky (oxyzenQ). All rights reserved. zenictra and the
+© 2025-2027 rezky_nightky (oxyzenQ). All rights reserved. zenictra and the
 zenictra logo are trademarks of rezky_nightky (oxyzenQ).
 
 <p align="center">

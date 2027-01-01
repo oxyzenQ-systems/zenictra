@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The paint lane's pins, part five of five: the lanes and the brand estate - the close fade, the touch adoption, the cursor serial, the brand flash and word, the press motions' lanes, the lift landing home, the distinct cybergym canvases and the shimmer's rings and pool.

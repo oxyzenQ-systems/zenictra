@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The paint lane's pins, part two of five: the style and window cell estate - the seven silhouettes, the whole letter and corner inkers across the size band, the half-row lift, the keyboard field's buffer, the pressed cell's sink, the grey rim and the solid grip.

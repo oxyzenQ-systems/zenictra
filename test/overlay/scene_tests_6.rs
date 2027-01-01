@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The scene lane's tests, part six of six: the judge and resize estate - the confirm judge's domain and strays, the edit constants, the oQs size hierarchy, the rule lines' gaps, and the panel_left fixture helper.

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The version report (night-improve-13, the zelynic reference
@@ -46,14 +46,14 @@ pub(crate) const LICENSE_LINE: &str = "License: AGPL-3.0-only OR LicenseRef-Comm
 /// shape every auditor recognizes), the year range naming the first
 /// and the current year of the holder's claim, and the holder the
 /// Signature manifest names. One place to update: the trailing year
-/// moves when a release lands in a new calendar year (2025-2027 for a
-/// 2027 release) and freezes the day the claim changes hands — the
+/// moves when a release lands in a new calendar year (2025-2028 for a
+/// 2028 release) and freezes the day the claim changes hands — the
 /// range never loses its first year. The owner's name rides plain
 /// here by the sibling's precedent: every source header already
 /// carries it, and the masking law (night-signature-advanced-1)
 /// protects the Signature manifest's claim wording, not the owner
 /// credit.
-const COPYRIGHT_LINE: &str = "Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)";
+const COPYRIGHT_LINE: &str = "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)";
 
 /// The plain-text body of the version report (everything after the
 /// brand header). Separated from [`long_version`] /

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 """night-cybercryo-1: the key-domain audit — run it before a gaming
 session. The contract is a SMALL, deliberate domain: the letters a..z,

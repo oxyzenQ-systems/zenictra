@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The player's FEED half (night-cybercryo-3, the 600-LOC split): the poll loop's own lanes moved whole from player.rs — the ring verdict, the overflow ledger, the held-state resync, the region swap, the replay press, the play schedule, the replay drain, and the poll(2) loop itself. One concern one file: player.rs owns the session and the entry, this file owns the loop.

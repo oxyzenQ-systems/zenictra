@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The settings hash estate (night-cybercryo-3, the 600-LOC split): the dependency-free SHA-256 with its hex helpers moved whole from settings/mod.rs — the seal's own crypto, pinned by the test suite against coreutils' answers. One concern one file. (The SHA-512 half is RETIRED — night-cybermaster-6, the LTS close: `hash-sha256` is the only seal, and the retired bare-`hash` lane refuses rather than verifies.)

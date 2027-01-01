@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The scene lane's tests, part two: the window estate - the centered window, the engraved lanes and the panel labels. The console face and the gesture laws ride part nine (night-cybercryo-21, the 600-LOC law's split of this part).

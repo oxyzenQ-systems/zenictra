@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The scene lane's tests, part four of six: the placement and scroll estate - the add lanes' cascade, the theme row, the window size's stillness, the battery rows, the parked origin, the frame viewport, the fixed frame, the content rows, the scroll ceiling, the footer pair and the opening row.

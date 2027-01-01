@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The paint lane's pins, part four of five: the birth walk and the visual evidence - the oQs preview, the five phases, the stagger, the dot and the thrice breath, the fade-not-burst, the eased emergence, the warp, the seed, the emergence paint, the standing world, the birth preview and the render bench.

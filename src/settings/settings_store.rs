@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The settings store (night-cybercryo-3, the 600-LOC split): the persistence lanes moved whole from settings/mod.rs — load, load_unified, settings_body, to_toml, save_at — plus the read fence and its byte cap. One concern one file. (The zen.toml migration lane is RETIRED — night-cybermaster-6, the LTS close.)

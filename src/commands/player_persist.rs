@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The player's PERSIST half (night-cybercryo-3, the 600-LOC split): the settle writes moved whole from player.rs — setting_changes (the verbose ledger's diff), persist_adc, persist_drops, persist_bubble_edits. One concern one file.

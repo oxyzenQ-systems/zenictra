@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The settings codec (night-cybercryo-3, the 600-LOC split): the TOML parse lane moved whole from settings/mod.rs — parse, parse_values, validate — with its grammar helpers (close_pending_session, split_assignment, strip_comment, fmt_opacity, ordinal, err). One concern one file.

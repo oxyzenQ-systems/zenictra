@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The scene lane's tests, part one of six: the region and hit-test estate - the topmost-first walk, the clamp, the play/edit/carry regions, the press-echo drop, the deferral and replay laws, the open window's rect claims, the resync watch and the console home.

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The scene lane's tests, part eight: the night-cybercryo-21 typed lanes - the arrow cells and the strict filter, the verbs' dim laws, the digits row, the live color dot, and the three-lane contact sheet.

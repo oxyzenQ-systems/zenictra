@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only - zenictra is a Linux input-tap tool; no other OS is supported.
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 #
 # Fast one-command machine setup (night-infra-1, the zylaxion
 # night-master-2 installer lineage ported): detect the CPU's x86-64

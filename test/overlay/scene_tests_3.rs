@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The scene lane's tests, part three of six: the sheet's cell estate - the grab offset and click center, the style bands and the owner's seven words, the engine mark, the steppers, the color swatches, the session pills, the canvas floor, the menu stack, the free-key walk, the spin budgets, the style store, the keyboard grammar and form, and the commit law.

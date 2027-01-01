@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The player's LANES half (night-cybercryo-3, the 600-LOC split): the key-event verdict surface moved whole from player.rs — lane_for, the arrow code and echo lanes, the arrow press/release, toggle_edit, handle_key_event, inject_lane. One concern one file. The REBIND lane lives in its own file since night-cybermaster-6 (the 600-LOC law): `player_rebind.rs`.

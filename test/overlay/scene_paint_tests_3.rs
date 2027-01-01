@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The paint lane's pins, part three of five: the miri-heavy boxes - the dim law's dead button, the swatch row's leaks, the scrolled viewport's nowhere-else, the banner's krypton title face, the scroll indicator and the refused field's blink.

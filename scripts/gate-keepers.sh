@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only — zenictra is a Linux eBPF tool; no other OS is supported.
 #
@@ -290,7 +290,7 @@ echo "==> [3/17] SPDX headers"
 # law is the reference estate's check-headers shape, inlined:
 # one expression, one copyright form, exactly one identifier
 # line per file.
-EXPECTED_COPYRIGHT="SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)"
+EXPECTED_COPYRIGHT="SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)"
 EXPECTED_LICENSE="SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial"
 
 while IFS= read -r -d '' path; do

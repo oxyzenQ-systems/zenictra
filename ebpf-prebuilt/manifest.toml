@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
 # zenictra prebuilt eBPF object manifest (night-independent-4, the
@@ -22,7 +22,7 @@ schema = 2
 generated = "2026-12-31T06:57:31Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "ed6b12a3d73c2e27ab2b636b193e86c2ce9c86de7422b2eb268fbbeef7be1d9d"
+ebpf_tree_blake3 = "3bf3efeef9018f8fa16cb778580d3d45c4a28c2e4bdb0f144c3641789d1f8c0f"
 built_by = "unknown identity (no git config)"
 
 [[object]]

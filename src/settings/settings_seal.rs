@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The settings seal (night-cybercryo-3, the 600-LOC split): the unified writer moved whole from settings/mod.rs — unified_toml, save_unified_at, save_unified, plant_fresh, and the arm/disarm mode lanes. One concern one file: the hash-verified envelope and its write verbs. (The seal markers and the legacy SHA-512 lane are retired — night-cybermaster-6, the LTS close: the parse itself judges the seal, and `hash-sha256` is the only kind.)

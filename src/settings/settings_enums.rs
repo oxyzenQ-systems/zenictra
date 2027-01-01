@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The look-lane vocabulary (night-cybercryo-3, the 600-LOC split): the whole-look enums and their parse/spell lanes moved whole from settings/mod.rs — opening, motion, style, engine — plus the canvas grammar. One concern one file: mod.rs owns the types, this file owns the look words. The theme vocabulary lives in its own file since night-cybermaster-6 (the 600-LOC law): `settings_theme.rs`.

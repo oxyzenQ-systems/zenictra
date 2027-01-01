@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The paint lane's pins, part one of five: the fill and ring estate - the corner transparency, the console's style, the gradient walk, opacity's premultiply, the press brightening, the carried and selected rings, the clip, the clean repaint and the letter's ink.
