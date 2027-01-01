@@ -394,12 +394,33 @@ fn the_window_paints_its_panel_labels_and_cells() {
         // out of sync and inconsistent" — both exit rows
         // paint the THEME gradient with LETTER ink, exactly like
         // every other row (the tone lane is deleted whole).
-        let close = cells.iter().find(|c| c.word == "close").unwrap();
+        // night-engrave-1: the verbs ride the content's LAST group
+        // inside the sub-box — a SECOND render, scrolled to the
+        // estate's end, lifts both into the viewport (the frame
+        // law's own lane, the color swatch's pattern below).
+        let max = window_scroll_max(&window_view(), w, h);
+        let (mut pixels_v, _w2, _h2) = (vec![0xFF_00_00_00u32; (w * h) as usize], w, h);
+        let mut chrome_v = chrome_window(window_view(), console_home(w, s.size));
+        chrome_v.window_origin = (px, py);
+        chrome_v.window_scroll = max;
+        render_scene(
+            &mut pixels_v,
+            w,
+            h,
+            &bubbles,
+            &[],
+            None,
+            None,
+            &chrome_v,
+            &s,
+        );
+        let (_, _, cells_v, _) = window_surface(&window_view(), w, h, (px, py), max);
+        let close = cells_v.iter().find(|c| c.word == "close").unwrap();
         let (cx, cy, cw, ch) = close.rect;
         let dark_ink = premultiplied(LETTER_INK, 1.0);
         let close_ink = (cy..cy + ch)
             .flat_map(|yy| (cx..cx + cw).map(move |xx| (yy, xx)))
-            .filter(|&(yy, xx)| pixels[(yy * w + xx) as usize] == dark_ink)
+            .filter(|&(yy, xx)| pixels_v[(yy * w + xx) as usize] == dark_ink)
             .count();
         assert!(
             close_ink > 30,
@@ -419,18 +440,18 @@ fn the_window_paints_its_panel_labels_and_cells() {
             )
         };
         assert_eq!(
-            pixels[((cy + SHEET_ROW_H / 2) * w + cx + 4) as usize],
+            pixels_v[((cy + SHEET_ROW_H / 2) * w + cx + 4) as usize],
             theme_at(SHEET_ROW_H / 2),
             "the 'close' cell wears the theme gradient like every other row"
         );
         // The turn-off row: the same theme law.
-        let off = cells
+        let off = cells_v
             .iter()
             .find(|c| c.word == "turn-off-zenictra")
             .unwrap();
         let (ox, oy, _ow, oh) = off.rect;
         assert_eq!(
-            pixels[((oy + oh / 2) * w + ox + 4) as usize],
+            pixels_v[((oy + oh / 2) * w + ox + 4) as usize],
             theme_at(oh / 2),
             "the 'turn-off' cell wears the theme gradient like every other row"
         );

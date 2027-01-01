@@ -469,42 +469,37 @@ fn the_scroll_ceiling_lands_the_deepest_row_on_the_viewports_floor() {
 }
 
 #[test]
-fn the_footer_pair_is_the_vecs_last_two_cells() {
-    // The footer guard's own contract (night-cybergym-4): the
-    // hit-test and the paint name the pinned footer as the vec's
-    // LAST SHEET_FOOTER_CELLS cells — this row pins that the
-    // surface's build actually ends with close and turn-off, in
-    // that order, whatever the estate above them.
+fn the_exit_verbs_ride_the_contents_end_centered() {
+    // night-engrave-1, the owner's word: the close and
+    // turn-off-zenictra buttons ride INSIDE the sub-box, not above
+    // the footer's copyright rows — "for position keep center".
+    // The verbs are the estate's LAST cells (the content's own last
+    // group, in that order), they are BODY cells — the footer holds
+    // no cell — and each centers its span on the panel's midline.
     let view = window_view();
-    let (_, _, cells, _) = window_surface_centered(&view, 1920, 1200);
-    assert!(
-        cells.len() >= SHEET_FOOTER_CELLS,
-        "the estate carries the footer"
-    );
+    let (panel, _, cells, _) = window_surface_centered(&view, 1920, 1200);
+    assert_eq!(SHEET_FOOTER_CELLS, 0, "no cell rides the footer");
     let last = cells.len();
-    assert_eq!(
-        cells[last - 2].word,
-        "close",
-        "the second-to-last cell is close"
-    );
-    assert_eq!(
-        cells[last - 1].word,
-        "turn-off-zenictra",
-        "the last cell is turn-off"
-    );
-    // night-cybergym-11, the theme-unified verbs: the tone lane is
-    // RETIRED — close and turn-off are plain word cells (no fill
-    // swatch, no blink), painting the theme gradient like every
-    // other row. The paint-side pin (the theme pair at the box's
-    // own middle) lives in the window paint test above.
-    assert!(
-        cells[last - 2].fill.is_none() && cells[last - 2].blink.is_none(),
-        "the close cell is a plain theme word cell"
-    );
-    assert!(
-        cells[last - 1].fill.is_none() && cells[last - 1].blink.is_none(),
-        "the turn-off cell is a plain theme word cell"
-    );
+    assert!(last >= 2, "the estate carries the two exit verbs");
+    assert_eq!(cells[last - 2].word, "close", "the second-to-last cell");
+    assert_eq!(cells[last - 1].word, "turn-off-zenictra", "the last cell");
+    // night-cybergym-11, the theme-unified verbs: plain word cells
+    // (no fill swatch, no blink); the paint pin lives in the paint test.
+    for cell in &cells[last - 2..] {
+        assert!(
+            cell.fill.is_none() && cell.blink.is_none(),
+            "the verb {:?} is a plain theme word cell",
+            cell.word
+        );
+        let (cx, _cy, cw, _ch) = cell.rect;
+        let midline = panel.0 + panel.2 / 2;
+        assert!(
+            (cx + cw / 2 - midline).abs() <= 1,
+            "the verb {:?} centers on the panel's midline ({cx}..{} vs {midline})",
+            cell.word,
+            cx + cw
+        );
+    }
 }
 
 #[test]

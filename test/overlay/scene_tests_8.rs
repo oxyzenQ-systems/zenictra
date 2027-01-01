@@ -390,8 +390,8 @@ fn the_windows_labels_follow_the_owners_sketch() {
         "<rule>",
         "autodetect-canvas-screen: 1920x1200",
         "oQs-ZADC engine tune: adaptive",
-        "// click turn-off-zenictra for a rest",
         "<rule>",
+        "// click turn-off-zenictra for a rest",
         "v…",
         "by rezky_nightky (oxyzenQ)",
     ];

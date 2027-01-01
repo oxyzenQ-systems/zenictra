@@ -438,10 +438,16 @@ fn the_cells_wear_the_crystal_cut() {
     let (w, h) = (1920, 1200);
     let s = style();
     let view = window_view();
-    let (panel, _, cells, _) = window_surface_centered(&view, w, h);
+    let (panel, _, _, _) = window_surface_centered(&view, w, h);
+    // night-engrave-1: the verbs ride the content's end inside the
+    // sub-box, so the render rides the scroll's ceiling — where the
+    // close row stands whole in the viewport.
+    let max = window_scroll_max(&view, w, h);
+    let (_, _, cells, _) = window_surface(&view, w, h, (panel.0, panel.1), max);
     let mut pixels = vec![0xFF_00_00_00u32; (w * h) as usize];
     let mut chrome = chrome_window(view, console_home(w, s.size));
     chrome.window_origin = (panel.0, panel.1);
+    chrome.window_scroll = max;
     render_scene(&mut pixels, w, h, &[], &[], None, None, &chrome, &s);
     let close = cells
         .iter()

@@ -171,13 +171,16 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
     // separates GROUPS and nothing else — the rule between the save
     // row and the float door and the six that stood between every
     // two look rows are gone (too many bars cut the blackhole
-    // backdrop), and the footer carries the owner's gap line again,
-    // as one of these smooth bars between the verbs and the version
+    // backdrop). night-engrave-1, the owner's revision: the exit
+    // verbs ride INSIDE the sub-box as the content's last group, so
+    // the footer's gap line between the verbs and the version left
+    // with them and the exit group opens with its own seam instead
+    // (a rule separates GROUPS); the count of bars stands at eight
     // (the BARE DASH glyph night-cybergym-10 retired stays retired).
     // The slot law: a rule occupies one full row slot — the
     // estate's depth and every row's place are honest.
     let view = window_view();
-    let (panel, _, cells, labels) = window_surface_centered(&view, 1920, 1200);
+    let (panel, _, _cells, labels) = window_surface_centered(&view, 1920, 1200);
     // night-cafe-6: the banner's rule is the viewport's CEILING bar —
     // a boundary bar (its rect IS the bar, the floor bar's mirror), not
     // a content separator; the content rules keep their row slots.
@@ -203,8 +206,9 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
         })
         .collect();
     // Each seam as (the label ABOVE the rule, the label BELOW it);
-    // the footer seam's lower neighbor is the version row, matched
-    // by its leading `v` (the row is cut at compile time).
+    // the exit group's own seam stands between the engine row and
+    // the parting guide (night-engrave-1: the verbs ride the content
+    // now, so the group opens like every group).
     let seams: [(&str, &str); 7] = [
         ("MAIN", "<rule>"),
         ("<rule>", "// click a key row, then confirm to save"),
@@ -223,10 +227,10 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
     }
     assert!(
         seq.windows(3)
-            .any(|w| w[0] == "// click turn-off-zenictra for a rest"
+            .any(|w| w[0] == "oQs-ZADC engine tune: adaptive"
                 && w[1] == "<rule>"
-                && w[2].starts_with('v')),
-        "the footer's gap line stands between the parting guide and the version row: {seq:?}"
+                && w[2] == "// click turn-off-zenictra for a rest"),
+        "the exit group's rule stands between the engine row and the parting guide: {seq:?}"
     );
     // The retired bars: none stands under any look row (the look
     // group is one group).
@@ -298,10 +302,9 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
     // The footer's BARE DASH: RETIRED (night-cybergym-10, the
     // owner's verdict, "ada stale '-' di bawah button
     // turn-off-zenictra") — not one dash label stands anywhere in
-    // the estate: every group boundary is a rule bar now (the
-    // footer's own gap since night-cybermaster-5 is one of them),
-    // and the pinned footer is close, turn-off, the gap line, the
-    // version rows, nothing else.
+    // the estate: every group boundary is a rule bar now, and the
+    // pinned footer is the version rows alone, nothing else (the
+    // verbs ride the content since night-engrave-1).
     let dashes: Vec<&super::WindowLabel> =
         labels.iter().filter(|l| !l.rule && l.word == "-").collect();
     assert!(
@@ -326,24 +329,53 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
         version.word.starts_with('v') && version.word.contains('('),
         "the version row carries the package's version and the commit"
     );
-    // The footer's own order (night-cybermaster-5): the gap line's
-    // slot stands below the last verb's row, the version and the
-    // author's rows below it. The old depth equality here (the
-    // deepest content cell beside the footer's last label at scroll
-    // zero) was the dash-label estate's own arithmetic and retires
-    // with that estate's shape; the scroll ceiling's pin owns the
-    // depth law now, over cells and labels together.
-    let last_verb = cells
+    // The exit group's own order (night-engrave-1, read at the
+    // scroll's ceiling where the group stands in the viewport): the
+    // group's seam (the estate's last content rule) above the
+    // parting guide, the guide above the verbs, the last verb's row
+    // landed on the viewport's floor, and the footer's version rows
+    // below the floor bar — the footer carries no rule of its own
+    // (the gap line left with the verbs). The scroll ceiling's pin
+    // owns the depth law, over cells and labels together.
+    let max = window_scroll_max(&view, 1920, 1200);
+    let (panel_end, _, cells_end, labels_end) = window_surface_centered_at(&view, 1920, 1200, max);
+    let (_top, floor) = window_viewport(panel_end);
+    let ceiling_end = window_rule_bars(panel_end)[0];
+    let exit_rule = labels_end
+        .iter()
+        .rev()
+        .find(|l| l.rule && l.rect != ceiling_end)
+        .expect("the exit group's seam rides")
+        .rect;
+    let guide = labels_end
+        .iter()
+        .find(|l| l.word == "// click turn-off-zenictra for a rest")
+        .expect("the parting guide rides")
+        .rect;
+    let close = cells_end
+        .iter()
+        .find(|c| c.word == "close")
+        .expect("the close verb rides the content's end")
+        .rect;
+    let last_verb = cells_end
         .iter()
         .find(|c| c.word == "turn-off-zenictra")
-        .expect("the turn-off verb rides the footer");
-    let footer_rule = rules.last().expect("the footer's gap line rides").rect;
-    let author = labels.last().expect("the author's row rides").rect;
+        .expect("the turn-off verb rides the content's end")
+        .rect;
+    let author = labels_end.last().expect("the author's row rides").rect;
     assert!(
-        last_verb.rect.1 + last_verb.rect.3 <= footer_rule.1
-            && footer_rule.1 + footer_rule.3 <= author.1,
-        "the footer's gap line stands between the verbs and the version rows"
+        exit_rule.1 + exit_rule.3 <= guide.1
+            && guide.1 + guide.3 <= close.1
+            && close.1 + close.3 <= last_verb.1
+            && last_verb.1 + last_verb.3 == floor
+            && floor <= author.1,
+        "the exit group reads seam, guide, close, turn-off on the floor, the footer below"
     );
+    // No rule rides the footer: its two labels are the version and
+    // the author's rows alone.
+    for footer in &labels_end[labels_end.len() - SHEET_FOOTER_LABELS..] {
+        assert!(!footer.rule, "no rule rides the footer ({:?})", footer.word);
+    }
 }
 
 /// The panel's left edge at the canvas's center — the helper the

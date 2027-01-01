@@ -60,6 +60,12 @@ pub(super) enum Line {
     /// itself answers a wrong input, beside the field's own box.
     Debug(String),
     Row(Vec<SheetCell>),
+    /// A row the BODY centers on the panel's midline (night-engrave-1,
+    /// the owner's word: the exit verbs ride INSIDE the sub-box now,
+    /// "for position keep center") — the footer's own centering law
+    /// carried into the content for the rows that ask for it; every
+    /// other body row keeps the left-to-right law.
+    Centered(Vec<SheetCell>),
 }
 /// The panel's lines from the view — the build half of `window_surface`: pure,
 /// the paint and the hit-test read the SAME cells it leads to (one geometry
@@ -500,35 +506,40 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     })
     .collect();
     lines.push(Line::Row(engine_cells));
-    // The owner's parting guide (night-cybermaster-5, the owner's
-    // word kept): turn-off-zenictra is the rest — the goodbye plays
-    // and the overlay leaves the desktop. Worded to the body size
-    // tier (the sketch's "when you need a rest" ran three glyphs
-    // past the content width and would have stepped a tier down).
+    // The exit group (night-engrave-1, the owner's word: the close
+    // and turn-off-zenictra buttons belong INSIDE the sub-box, not
+    // bare above the footer's copyright rows — "for position keep
+    // center"). The group opens with its own rule like every group
+    // (a rule separates GROUPS), the owner's parting guide leads
+    // (night-cybermaster-5's word kept: turn-off-zenictra is the
+    // rest — the goodbye plays and the overlay leaves the desktop),
+    // and the two verbs ride as CENTERED rows: they scroll with the
+    // content like every body cell, and the hit-test's viewport
+    // guard owns them (a verb scrolled out of the stage fires
+    // nothing). night-cybergym-11's theme-unified verbs stand: both
+    // paint the THEME gradient like every other row.
+    lines.push(Line::Rule);
     lines.push(Line::Label(
         "// click turn-off-zenictra for a rest".to_string(),
     ));
-    // The pinned footer (the frame's bottom bar): the two exit
-    // verbs, the footer's own gap line, and the VERSION rows —
-    // dynamic, cut from the package's own version (night-cybergym-7,
-    // the owner's ask: "jangan sampai stale/hardcoded harus dynamic
-    // ngeikuti package" — env!("CARGO_PKG_VERSION") at compile time,
-    // the same constant -V prints; a version bump moves it with the
-    // package, never by hand). The gap line between the verbs and
-    // the version is the owner's own sketch (night-cybermaster-5):
-    // a smooth rule bar, the sub-box seam every group wears — the
-    // BARE DASH GLYPH night-cybergym-10 retired below the turn-off
-    // button was decoration, and stays retired.
-    // night-cybergym-11, the theme-unified verbs: the owner retired
-    // the engraved red and yellow — close and turn-off-zenictra
-    // paint the THEME gradient like every other row (the tone lane
-    // is deleted whole; the refusal blink keeps its own pair).
-    lines.push(Line::Row(vec![cell("close", SheetAction::CloseWindow)]));
-    lines.push(Line::Row(vec![cell(
+    lines.push(Line::Centered(vec![cell(
+        "close",
+        SheetAction::CloseWindow,
+    )]));
+    lines.push(Line::Centered(vec![cell(
         "turn-off-zenictra",
         SheetAction::TurnOff,
     )]));
-    lines.push(Line::Rule);
+    // The pinned footer (the frame's bottom bar): the VERSION rows
+    // alone — dynamic, cut from the package's own version
+    // (night-cybergym-7, the owner's ask: "jangan sampai
+    // stale/hardcoded harus dynamic ngeikuti package" —
+    // env!("CARGO_PKG_VERSION") at compile time, the same constant
+    // -V prints; a version bump moves it with the package, never by
+    // hand). The gap line that once stood between the verbs and the
+    // version rows left with the verbs: the viewport's floor bar is
+    // the seam now, and a second bar a row under it would read as a
+    // doubled line.
     // The VERSION rows (night-cybergym-7's dynamic law, completed
     // at night-caffeine-2 by the owner's ask: the copyright retired
     // from the header, the identity moves to the footer —

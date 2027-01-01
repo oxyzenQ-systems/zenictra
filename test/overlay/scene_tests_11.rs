@@ -21,9 +21,10 @@ fn the_body_flows_left_and_the_frame_chrome_centers() {
     // pad and flows left to right (labels, titles, rules, rows;
     // ascending x; a wrapped row returning to the left pad) — and
     // the FRAME'S OWN CHROME centers dynamically on the panel's
-    // midline whatever the width: the header's title, and the
-    // footer's every row (the close and turn-off buttons, the
-    // version, the author's line). The grip (the whole header block
+    // midline whatever the width: the header's title, the footer's
+    // every row (the version, the author's line), and the exit
+    // verbs — body rows since night-engrave-1 (the owner's "for
+    // position keep center"). The grip (the whole header block
     // is the handle since night-cybermaster-4, the first row before)
     // and the rules (full-width bars) take no centering.
     let (w, h) = (1920, 1200);
@@ -58,9 +59,10 @@ fn the_body_flows_left_and_the_frame_chrome_centers() {
             );
         }
     }
-    // The cells: the footer's rows center their span (judged by
-    // the row's own ACTION identity — CloseWindow | TurnOff), the
-    // body's rows keep the left pad and flow ascending.
+    // The cells: the exit verbs center their span (judged by the
+    // row's own ACTION identity — CloseWindow | TurnOff; they ride
+    // the content's end as CENTERED rows since night-engrave-1),
+    // every other body row keeps the left pad and flows ascending.
     let mut rows: std::collections::BTreeMap<i32, Vec<&crate::overlay::scene::SheetCell>> =
         std::collections::BTreeMap::new();
     for cell in &cells {
@@ -76,15 +78,15 @@ fn the_body_flows_left_and_the_frame_chrome_centers() {
         let span: i32 = sorted.iter().map(|c| c.rect.2).sum::<i32>()
             + SHEET_GAP * (sorted.len().saturating_sub(1)) as i32;
         let first = &sorted[0];
-        let is_footer = matches!(
+        let is_verb = matches!(
             first.action,
             SheetAction::CloseWindow | SheetAction::TurnOff
         );
-        if is_footer {
+        if is_verb {
             assert_eq!(
                 first.rect.0,
                 (panel.0 + (panel.2 - span).max(0) / 2).max(left),
-                "the footer row at y={y} ('{}') centers its span on the panel's midline",
+                "the exit verb at y={y} ('{}') centers its span on the panel's midline",
                 first.word
             );
         } else {

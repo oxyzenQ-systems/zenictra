@@ -987,31 +987,44 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
       default), low-latency, balance — the touch lane's busy-spin
       budget; a click retunes the live spin tail on the spot (the
       mechanism in [docs/ENGINE.md](docs/ENGINE.md)). The parting
-      guide `// click turn-off-zenictra for a rest` stands under it
-      (the owner's sketch kept: the rest is the turn-off verb, not
-      the fold).
-  - **The footer**, never scrolled — every row on the panel's
-    midline, like the header's title (night-cafe-4's dynamic
-    centering): `close` (the panel folds
-    through a 180 ms fade, the setup untouched),
+      guide `// click turn-off-zenictra for a rest` opens the EXIT
+      GROUP under it (the owner's sketch kept: the rest is the
+      turn-off verb, not the fold).
+  - **The exit group**, the body's last group (night-engrave-1, the
+    owner's word: the close and turn-off-zenictra buttons belong
+    INSIDE the sub-box, not bare above the footer's copyright rows
+    — "for position keep center"): its own smooth rule seam, the
+    parting guide, then `close` (the panel folds
+    through a 180 ms fade, the setup untouched) and
     `turn-off-zenictra` (night-cafe-3: the goodbye plays FIRST —
     the oQs opening cinematic replayed as the leaving word, the
     canvas inert under it, the opening shown twice from start to
     turn-off — and the overlay leaves the desktop through the same
     teardown the compositor-gone path walks at the word's bound;
     `zenictra off` keeps its own synchronous exit, the scripted
-    contract; the tap's on/off stays the CLI verb's lane), the
-    footer's own gap line (a smooth rule bar between the verbs and
-    the version rows since night-cybermaster-5 — the owner's
-    sketch; the bare dash glyph night-cybergym-10 retired stays
-    retired), and
-    the two identity rows
+    contract; the tap's on/off stays the CLI verb's lane). The two
+    verbs scroll with the content like every body cell — the
+    hit-test's viewport guard owns them, a verb scrolled out of
+    the stage fires nothing — and each centers its span on the
+    panel's TRUE midline (the footer's centering law following
+    the verbs into the body; every other body row keeps the left
+    pad).
+  - **The footer**, never scrolled — every row on the panel's
+    midline, like the header's title (night-cafe-4's dynamic
+    centering): the two identity rows
     `v<CARGO_PKG_VERSION> (<GIT_HASH>)` and
     `by rezky_nightky (oxyzenQ)` — the manifest's version and the
     build's own commit, both cut at compile time, never hand-stale.
+    The footer's gap line that once stood between the verbs and
+    these rows left with the verbs: the viewport's floor bar is
+    the seam above the footer, and a second bar a row under it
+    would read as a doubled line (the bare dash glyph
+    night-cybergym-10 retired stays retired).
 
   **The frame.** Height only: drag the bar in the bottom edge
-  inside a 300..=900 band; the height is not persisted. A drag
+  inside a 238..=900 band (the floor recomputed at
+  night-engrave-1 for the two-row footer: the chrome plus a
+  two-row viewport); the height is not persisted. A drag
   held past 200 ms freezes the window exactly as a move does
   (adaptive-oQs-v7's confirm) and COVERS it: the panel paints its
   own black alone while the height follows the finger, the estate

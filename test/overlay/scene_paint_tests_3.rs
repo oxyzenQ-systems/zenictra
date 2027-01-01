@@ -200,7 +200,12 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
         - SHEET_PAD
         - (SHEET_FOOTER_ROWS * SHEET_ROW_H + (SHEET_FOOTER_ROWS - 1) * SHEET_GAP)
         - SHEET_FOOTER_GAP;
-    let interior = (panel.0, viewport_bottom, panel.0 + panel.2, footer_top);
+    // The gap band: the fourteen pixels under the viewport's floor,
+    // across the floor bar's own span (night-engrave-1 made it real:
+    // its first cut bounded an empty range — footer_top above IS the
+    // viewport's formula — so the assertion had been vacuous).
+    let band_x1 = px + panel.2 - SHEET_PAD;
+    let interior = (px + SHEET_PAD, viewport_bottom, band_x1, viewport_bottom + SHEET_FOOTER_GAP);
     let below_rim = (panel.0, panel.1 + panel.3 + 4, panel.0 + panel.2, h - 2);
     // The scroll-zero render.
     let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
@@ -272,7 +277,7 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
         "nothing paints below the rim at the ceiling"
     );
     // The pinned footer: the IDENTICAL pixels at zero and at the
-    // ceiling — close and turn-off never move with the scroll.
+    // ceiling (the version rows never move; the verbs left at engrave-1).
     let footer_band = (
         panel.0,
         footer_top,

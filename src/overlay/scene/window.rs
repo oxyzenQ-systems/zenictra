@@ -343,16 +343,21 @@ pub fn window_surface(
                     });
                 }
             }
-            Line::Row(cells) => {
+            Line::Row(cells) | Line::Centered(cells) => {
                 // A frame row centers its whole span on the midline
                 // (night-cafe-4 — the footer's verb rows); a body
                 // row keeps the left pad. The span is the cells plus
                 // their gaps; the wrap law below still owns any row
                 // that outgrows the content (a wrapped line returns
-                // to the left pad, the body's own law).
+                // to the left pad, the body's own law). A CENTERED
+                // row (night-engrave-1, the exit verbs inside the
+                // sub-box) takes the midline inside the body: the
+                // owner's "for position keep center" — the footer's
+                // centering law following the verbs into the content.
+                let row_centered = frame_centered || matches!(line, Line::Centered(_));
                 let span: i32 = cells.iter().map(|c| c.rect.2).sum::<i32>()
                     + SHEET_GAP * (cells.len().saturating_sub(1)) as i32;
-                let mut cx = if frame_centered {
+                let mut cx = if row_centered {
                     (x + (panel_w - span).max(0) / 2).max(x + SHEET_PAD)
                 } else {
                     x + SHEET_PAD

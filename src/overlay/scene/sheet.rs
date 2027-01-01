@@ -386,16 +386,16 @@ pub const SHEET_PANEL_FLOOR_H: i32 = 530;
 /// The height-resize band's floor (night-cybergym-5, the owner's
 /// height-only-resize ask — recomputed by night-cybergym-7's
 /// widened footer, again by night-cybergym-10's three-row footer
-/// and its own footer gap): the header (4 rows) plus the footer (3
-/// rows — the two verbs and the version, the dash rule retired)
-/// plus the pads, the content seams, the footer gap, and a two-row
-/// viewport — a phone screen folded nearly shut, but never past its
-/// own chrome. The arithmetic (night-cafe-6, the current constants):
-/// 10 pad + 88 header (3 rows) + 5 gap + 3 rule margin + 51
-/// viewport (two rows less a seam) + 14 footer gap (the 3 px margin,
-/// the 4 px floor bar and 7 px of air) + 119 footer (4 rows) + 10
-/// pad = 300 — even, the law's own number.
-pub const SHEET_PANEL_MIN_H: i32 = 300;
+/// and its own footer gap, again by night-engrave-1's two-row
+/// footer): the header plus the footer plus the pads, the content
+/// seams, the footer gap, and a two-row viewport — a phone screen
+/// folded nearly shut, but never past its own chrome. The
+/// arithmetic (the current constants): 10 pad + 88 header (3 rows)
+/// + 5 gap + 3 rule margin + 51 viewport (two rows less a seam) +
+/// 14 footer gap (the 3 px margin, the 4 px floor bar and 7 px of
+/// air) + 57 footer (2 rows) + 10 pad = 238 — even, the law's own
+/// number.
+pub const SHEET_PANEL_MIN_H: i32 = 238;
 /// The height-resize band's ceiling: a tall phone screen; the
 /// content still scrolls inside whatever the height (a bub-50
 /// estate outgrows any panel — the scroll law owns it).
@@ -405,31 +405,33 @@ pub const SHEET_PANEL_MAX_H: i32 = 900;
 /// window's own chrome, never scrolled.
 pub const SHEET_HEADER_ROWS: i32 = 3;
 /// The frame's FIXED footer rows (night-cybergym-4's scroll law,
-/// widened by night-cybergym-7, narrowed by night-cybergym-10, the
-/// owner's "ada stale '-'" verdict): close, turn-off, and the
-/// VERSION row — pinned to the frame's bottom, always reachable
-/// whatever the scroll (the phone-screen bottom-bar law). The
-/// dash rule that once split the verbs from the version row left
-/// with its row: the sub-box seams are the rule lines' smooth bars,
-/// and a bare `-` glyph below the turn-off button was the last
-/// stale decoration in the pinned band. night-cybermaster-5, the
-/// owner's sketch: the gap is back as one of those smooth bars —
-/// close, turn-off, the footer's GAP LINE, the version row and the
-/// author's row.
-pub const SHEET_FOOTER_ROWS: i32 = 5;
+/// widened by night-cybergym-7, narrowed by night-cybergym-10,
+/// widened by night-cybermaster-5, narrowed to two by
+/// night-engrave-1): the VERSION row and the author's row —
+/// pinned to the frame's bottom, always readable whatever the
+/// scroll. The two exit verbs left the footer for the sub-box (the
+/// owner's word: "the close and turn-off-zenictra buttons should be
+/// put into the sub-box, not above the footer copyright; for
+/// position keep center") — they ride the content's last group as
+/// centered rows now and scroll with it. The gap line that once
+/// split the verbs from the version rows left with them: the
+/// viewport's floor bar is the seam above the footer, and a second
+/// bar a row under it would read as a doubled line.
+pub const SHEET_FOOTER_ROWS: i32 = 2;
 /// The footer's cell count — the LAST cells of the surface's vec
-/// (the hit-test's viewport guard names them; a test pins the
-/// count against the window's own build).
-pub const SHEET_FOOTER_CELLS: usize = 2;
+/// (the hit-test's viewport guard names them). Zero since
+/// night-engrave-1: no cell rides the footer anymore, so every
+/// cell of the surface is content and the viewport guard owns them
+/// all (the constant stays because the guard, the paint and the
+/// tests read one name for the footer's boundary).
+pub const SHEET_FOOTER_CELLS: usize = 0;
 /// The footer's LABEL count (night-cybergym-7, narrowed by
 /// night-cybergym-10, widened by night-caffeine-2 and by
-/// night-cybermaster-5): the footer's own gap line, the version
-/// row and the author's row — the LAST THREE labels of the
-/// surface's vec, pinned chrome beside the footer cells. The gap
-/// line is the owner's sketch of night-cybermaster-5 (a smooth
-/// rule bar between the verbs and the version); the BARE DASH
-/// glyph night-cybergym-10 retired stays retired.
-pub const SHEET_FOOTER_LABELS: usize = 3;
+/// night-cybermaster-5, narrowed by night-engrave-1): the version
+/// row and the author's row — the LAST TWO labels of the surface's
+/// vec, pinned chrome below the scrolled estate. The gap line that
+/// rode here as a third label left with the verbs it separated.
+pub const SHEET_FOOTER_LABELS: usize = 2;
 /// The rule lines' own breathing margin, px (night-caffeine-2, the
 /// owner's ask: "gap gap antara border line itu sempit ... gue mau
 /// ada gap seperti margin 2.5px gitu biar nggak terlalu berdekatan
