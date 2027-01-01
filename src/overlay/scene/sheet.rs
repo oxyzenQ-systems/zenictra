@@ -390,11 +390,10 @@ pub const SHEET_PANEL_FLOOR_H: i32 = 530;
 /// footer): the header plus the footer plus the pads, the content
 /// seams, the footer gap, and a two-row viewport — a phone screen
 /// folded nearly shut, but never past its own chrome. The
-/// arithmetic (the current constants): 10 pad + 88 header (3 rows)
-/// + 5 gap + 3 rule margin + 51 viewport (two rows less a seam) +
-/// 14 footer gap (the 3 px margin, the 4 px floor bar and 7 px of
-/// air) + 57 footer (2 rows) + 10 pad = 238 — even, the law's own
-/// number.
+/// arithmetic (the current constants): 10 pad + 88 header (3 rows) +
+/// 5 gap + 3 rule margin + 51 viewport (two rows less a seam) + 14
+/// footer gap (the 3 px margin, the 4 px floor bar and 7 px of air) +
+/// 57 footer (2 rows) + 10 pad = 238 — even, the law's own number.
 pub const SHEET_PANEL_MIN_H: i32 = 238;
 /// The height-resize band's ceiling: a tall phone screen; the
 /// content still scrolls inside whatever the height (a bub-50
