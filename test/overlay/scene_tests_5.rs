@@ -523,6 +523,16 @@ fn the_height_resize_band_keeps_the_frame_chrome_inside() {
         viewport_top < viewport_bottom,
         "the viewport stays a band at the minimum height"
     );
+    // night-oQs-1: the floor's own arithmetic, pinned — at the band's
+    // floor the viewport stands at least 51 px (two rows less a pixel,
+    // the law's number), so a footer that grows without the floor
+    // following reds here instead of folding the viewport shut (the
+    // fifth footer row once left it twenty pixels tall, unread).
+    assert!(
+        viewport_bottom - viewport_top >= 2 * SHEET_ROW_H - 1,
+        "the minimum height keeps the law's two-row viewport ({} px)",
+        viewport_bottom - viewport_top
+    );
     let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
     for (_index, cell) in cells.iter().enumerate().skip(footer_from) {
         let (cx, cy, cw, ch) = cell.rect;
