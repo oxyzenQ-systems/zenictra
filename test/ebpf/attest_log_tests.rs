@@ -84,7 +84,6 @@ fn v1_line(prev_b3: &str, rec: &AttestRecord) -> String {
 )]
 fn the_genesis_log_verifies_as_empty_and_honest() {
     let path = temp_log("genesis");
-    cleanup(&path);
     let verdict = verify_chain(&path);
     assert!(verdict.intact, "{}", verdict.reason);
     assert_eq!(verdict.records, 0);
@@ -104,7 +103,6 @@ fn the_genesis_log_verifies_as_empty_and_honest() {
 )]
 fn append_then_replay_answers_one_intact_record() {
     let path = temp_log("one");
-    cleanup(&path);
     let rec = sample_record("089badd", &"a".repeat(64));
     append(&path, &rec).expect("append works in a writable temp dir");
     let verdict = verify_chain(&path);
@@ -140,7 +138,6 @@ fn append_then_replay_answers_one_intact_record() {
 )]
 fn the_second_record_chains_onto_the_firsts_digest() {
     let path = temp_log("chain");
-    cleanup(&path);
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("first append");
     let first_head = verify_chain(&path).head;
     append(&path, &sample_record("81f24b6", &"b".repeat(64))).expect("second append");
@@ -165,7 +162,6 @@ fn the_second_record_chains_onto_the_firsts_digest() {
 )]
 fn an_edited_field_breaks_the_chain_by_line_number() {
     let path = temp_log("tamper");
-    cleanup(&path);
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("first append");
     append(&path, &sample_record("81f24b6", &"b".repeat(64))).expect("second append");
     // The tamper: rewrite the FIRST record's commit (a splice that
@@ -195,7 +191,6 @@ fn an_edited_field_breaks_the_chain_by_line_number() {
 )]
 fn an_edited_seal_breaks_the_chain_by_line_number() {
     let path = temp_log("seal-tamper");
-    cleanup(&path);
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("append");
     let text = std::fs::read_to_string(&path).expect("the log exists");
     let tampered = text.replace("0123456789abcdef", "fedcba9876543210");
@@ -214,7 +209,6 @@ fn an_edited_seal_breaks_the_chain_by_line_number() {
 )]
 fn a_spliced_record_breaks_the_prev_linkage() {
     let path = temp_log("splice");
-    cleanup(&path);
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("first append");
     // The splice: a second line whose prev link is NOT the first
     // record's digest (a record lifted from another host's log).
@@ -246,7 +240,6 @@ fn a_spliced_record_breaks_the_prev_linkage() {
 )]
 fn a_torn_tail_line_is_named_not_swallowed() {
     let path = temp_log("torn");
-    cleanup(&path);
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("append");
     // The torn tail: a partial line, the shape a lost race or a full
     // disk leaves behind. The verifier names it by line number — the
@@ -276,7 +269,6 @@ fn a_torn_tail_line_is_named_not_swallowed() {
 )]
 fn a_v1_line_replays_byte_exact_after_the_grammar_change() {
     let path = temp_log("v1-replay");
-    cleanup(&path);
     let rec = sample_record("089badd", &"a".repeat(64));
     let line = v1_line(&"0".repeat(64), &rec);
     std::fs::write(&path, format!("{line}\n")).expect("write the v1 log");
@@ -300,7 +292,6 @@ fn a_v1_line_replays_byte_exact_after_the_grammar_change() {
 )]
 fn a_mixed_chain_links_the_grammar_change() {
     let path = temp_log("mixed");
-    cleanup(&path);
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("the v2 append");
     let head = verify_chain(&path).head;
     let old = sample_record("81f24b6", &"b".repeat(64));
@@ -329,7 +320,6 @@ fn a_mixed_chain_links_the_grammar_change() {
 )]
 fn a_malformed_seal_token_is_a_named_break() {
     let path = temp_log("seal-malformed");
-    cleanup(&path);
     let mut rec = sample_record("089badd", &"a".repeat(64));
     rec.seal = Some(AdmissionSeal {
         tag: 0,
