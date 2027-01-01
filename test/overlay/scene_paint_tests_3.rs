@@ -200,12 +200,12 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
         - SHEET_PAD
         - (SHEET_FOOTER_ROWS * SHEET_ROW_H + (SHEET_FOOTER_ROWS - 1) * SHEET_GAP)
         - SHEET_FOOTER_GAP;
-    // The gap band: the fourteen pixels under the viewport's floor,
-    // across the floor bar's own span (night-engrave-1 made it real:
-    // its first cut bounded an empty range — footer_top above IS the
-    // viewport's formula — so the assertion had been vacuous).
-    let band_x1 = px + panel.2 - SHEET_PAD;
-    let interior = (px + SHEET_PAD, viewport_bottom, band_x1, viewport_bottom + SHEET_FOOTER_GAP);
+    let interior = (
+        px + SHEET_PAD,
+        viewport_bottom,
+        px + panel.2 - SHEET_PAD,
+        viewport_bottom + SHEET_FOOTER_GAP,
+    );
     let below_rim = (panel.0, panel.1 + panel.3 + 4, panel.0 + panel.2, h - 2);
     // The scroll-zero render.
     let mut chrome = chrome_window(view.clone(), console_home(w, s.size));
@@ -217,13 +217,13 @@ fn the_scrolled_content_paints_inside_the_viewport_and_nowhere_else() {
     chrome_max.window_origin = (px, py);
     chrome_max.window_scroll = max;
     render_scene(&mut pixels_max, w, h, &[], &[], None, None, &chrome_max, &s);
-    // The GAP band (the viewport's floor to the footer's top),
-    // night-cybergym-9's revised law: the band carries EXACTLY the
-    // viewport's floor line — the smooth 4 px bar the owner asked
-    // for ("and below it, above the close button, because the last
-    // gap boundary is there") — and pure SCRIM everywhere else, at
-    // either scroll (the line is frame chrome, it never moves with
-    // the content; the retired law called the whole band empty).
+    // The GAP band (the 14 px under the viewport's floor — real
+    // since night-engrave-1: the first cut bounded an EMPTY range,
+    // its footer top the viewport's own formula): the band carries
+    // EXACTLY the viewport's floor line — the smooth 4 px bar the
+    // owner asked for ("and below it, above the close button,
+    // because the last gap boundary is there") — and pure SCRIM
+    // everywhere else, at either scroll (frame chrome never moves).
     let scrim = premultiplied(BLACK, 1.0);
     // night-cafe-7: the floor bar paints the furniture's ambient ink
     // (the live color's dark twin), never the retired grey.
