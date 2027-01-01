@@ -299,10 +299,9 @@ fn ensure_state_dir(parent: &Path) -> std::io::Result<()> {
         .recursive(true)
         .mode(0o755)
         .create(parent)
+        && e.kind() != std::io::ErrorKind::AlreadyExists
     {
-        if e.kind() != std::io::ErrorKind::AlreadyExists {
-            return Err(e);
-        }
+        return Err(e);
     }
     let md = std::fs::symlink_metadata(parent)?;
     if !md.is_dir() {
