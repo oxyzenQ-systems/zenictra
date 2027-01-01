@@ -53,6 +53,12 @@ ritual's `zenictra-*.png` selector picks them up whole, and the two
 rows below pin their bytes. A still re-captured for the README is a
 new signed asset: the ritual runs again in the same commit.
 
+The 2027-01-01 re-capture (night-engrave-1): the two demo stills
+re-shot for the README after the control window's revision (the
+section titles MAIN, ADVANCED and MASTER absolutely centered, the
+exit verbs riding the sub-box) - both stills 1143 x 987, the three
+other entries byte-identical through the refresh.
+
 Tools: `b3sum` (the BLAKE3 team's canonical CLI),
 `sha512sum` (coreutils), and any SHA-3 implementation with an
 explicit output length (Python's `hashlib.shake_256` below).
@@ -70,8 +76,8 @@ python3 -c "import hashlib,sys; bad=[p for l in open('assets/signature.shake256'
 |------|-------|--------|
 | gpg/maintainer-9877FF11433117A3.asc | 2,395 | `ed1bc60b5ef7abbdb6dc281af7111ba6b7cb0769c9c97221f681407cdf25bb89` |
 | gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
-| zenictra-theme-aurora-borealis.png | 64,640 | `46ce8222906c31d2ddfc63736d1ca20b491ae8328fa4a86b4727cdfb5a114e59` |
-| zenictra-theme-codename-storm.png | 62,561 | `73e196a9f80afd7ccc48cefce9055d9529c798aa358ae80e262a372cf0c3658e` |
+| zenictra-theme-aurora-borealis.png | 67,605 | `da054408bba57532b53a48621910f6e988bb5e9f7d27d6f4ccb4e3d086a8f9f7` |
+| zenictra-theme-codename-storm.png | 68,252 | `52217ee52bfb42136b16d71af3ef8ac25d114f364a94d635cf7490369f37fdf2` |
 | zenictra-original-logo-2026.png | 1,209,099 | `62253579f3ce471c03f18488bbfaa1f2667518dd9526ffde280270eca9fe2f28` |
 
 ## the logo's detached signature (assets/zenictra-original-logo-2026.png.asc)
