@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Copyright (C) 2026-2027 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# PLATFORM: UNIX-only (Linux). zenictra is a Linux-only tool.
+# OS: Linux only — zenictra is a Linux eBPF tool; no other OS is supported.
 #
 # Git pre-commit hook shim (night-independent-2, the zylaxion
 # night-improve-31 shape).

@@ -19,8 +19,8 @@ pub struct WindowLabel {
     pub rect: (i32, i32, i32, i32),
     /// The paint scale — the size tier the row rides: the brand
     /// line and the section titles one notch above the body
-    /// (night-cybergym-8, the owner's ask: "jangan disama ratakan
-    /// semua" — one flat size is hard to read; a title leads, the
+    /// (night-cybergym-8, the owner's ask: "do not make everything
+    /// the same size" — one flat size is hard to read; a title leads, the
     /// body names).
     pub scale: i32,
     /// The RULE row's own flag (night-cybergym-9): true paints the
@@ -72,9 +72,9 @@ pub type RuleBars = [(i32, i32, i32, i32); 2];
 /// cells are the vec's LAST [`SHEET_FOOTER_CELLS`] so the guard can
 /// name them).
 /// The label's adaptive fit into the FIXED content width
-/// (night-cafe-5, the owner's ask: "textnya harus adaptive terhadap
-/// width nya karena width di floating window itu emang by design
-/// fixed"). The frame never moves; the TEXT adapts, in two honest
+/// (night-cafe-5, the owner's ask: "the text must adapt to its
+/// width, because the floating window's width is fixed by
+/// design"). The frame never moves; the TEXT adapts, in two honest
 /// steps: a word wider than the content at its own tier first steps
 /// ONE scale tier down (a title reads at the body size, a body word
 /// at the small size — the size hierarchy's own ladder, one rung),

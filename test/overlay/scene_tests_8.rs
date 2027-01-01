@@ -10,8 +10,8 @@ use super::*;
 #[test]
 fn the_keys_grid_carries_the_arrows_and_the_strict_filter_holds() {
     // night-cybercryo-21: the keys lane's grid carries the four
-    // arrow words as cells (the owner's "jangan lupa arrow left,
-    // up, down, right"), each pressing its whole word; the STRICT
+    // arrow words as cells (the owner's "do not forget the arrow
+    // left, up, down, right"), each pressing its whole word; the STRICT
     // grammar still holds — a "$" on the physical row never lands,
     // and an arrow word replaces the buffer whole.
     let (_, _, cells, _) = window_surface_centered(&window_view(), 1920, 1200);
@@ -231,8 +231,8 @@ fn the_digits_row_counts_ten_with_no_stray_zero() {
 )]
 fn the_live_color_dot_wears_its_center_dot() {
     // night-cybercryo-21: the live color's mini box paints a center
-    // dot like the active swatch (the owner's "isinya cuma dots di
-    // center"), its fill the live color whatever it stands at.
+    // dot like the active swatch (the owner's "the contents are just dots in
+    // the center"), its fill the live color whatever it stands at.
     let (w, h) = (1920, 1200);
     let s = style();
     let view = window_view();

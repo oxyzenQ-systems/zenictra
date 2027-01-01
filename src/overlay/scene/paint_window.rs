@@ -124,8 +124,8 @@ pub(super) fn paint_window(
     // night-cafe-1, the border's life: the crests walk the rim from
     // the front top-left corner, one turn every RIM_PERIOD_MS; the
     // rounded corners are walked too since night-cafe-8 (the owner's
-    // "kereta masuk rel bawah tanah" - the crest no longer drops into
-    // a corner: the arc's every pixel carries its place).
+    // "a train entering an underground rail" - the crest no longer
+    // drops into a corner: the arc's every pixel carries its place).
     paint_rim_life(
         pixels,
         width,
@@ -177,9 +177,9 @@ pub(super) fn paint_window(
     // anywhere to move the window; since night-cybermaster-4 the
     // whole header block is the handle, the title included).
     // night-caffeine-2, the owner's
-    // ask ("header yang diatas set-master floating window itu
-    // hapus aja, ganti ke background black biar konsisten sama
-    // parentnya"): the grey band RETIRES — the strip paints
+    // ask ("the header above the set-master floating window:
+    // drop it, switch to a black background consistent with its
+    // parent"): the grey band RETIRES — the strip paints
     // nothing, the panel's own pure black scrim IS the header's
     // face, consistent with its parent. The handle lives in the
     // hit-test, never in the paint.
@@ -281,7 +281,7 @@ pub(super) fn paint_window(
     }
     for (index, cell) in cells.iter().enumerate() {
         // night-cybergym-4, the SOLID law (the owner's report:
-        // "transparent background masih ada di beberapa button"): a
+        // "a transparent background still shows on some buttons"): a
         // cell's BOX never rides below the chrome's own opacity — the
         // dim law dims the INK, and no lane leaves a translucent hole
         // the eye reads as a missing button. Since night-cybercryo-21
@@ -292,8 +292,8 @@ pub(super) fn paint_window(
         // pinned footer never clips.
         let cell_clip = (index < footer_from).then_some(viewport);
         // The press sink (night-cybergym-3, the premium touch): the
-        // pressed cell paints two rows lower — "turun sedikit, lalu
-        // balik lagi". The rect itself never moves (the hit-test
+        // pressed cell paints two rows lower — "it drops a little,
+        // then comes back". The rect itself never moves (the hit-test
         // stays honest); only the ink sinks. The match rides the
         // cell's ACTION (the identity that survives its own click's
         // relayout), never a stale rect. night-cybergym-13: the
@@ -321,8 +321,8 @@ pub(super) fn paint_window(
         // realtime (the default the estate's own oQs).
         if let Some(blink_color) = cell.blink {
             // The blink law (night-cybergym-7's shape, one color
-            // since night-cybercryo-21 — the owner's "salah input
-            // blink yellow"): the refused field paints its own
+            // since night-cybercryo-21 — the owner's "a wrong input
+            // blinks yellow"): the refused field paints its own
             // deep dimmed YELLOW, SOLID, dark ink, immune to every
             // theme and custom color (a field's verdict color,
             // never a button style). The phase (the blip) rides the
@@ -351,9 +351,9 @@ pub(super) fn paint_window(
                 cell_clip, view.style, hovered,
             );
             // night-cybercryo-21: the LIVE color dot (the owner's
-            // "isinya cuma dots di center") wears the same center
-            // dot the active swatch carries — the mini box reads as
-            // a color with a mark, never a bare square.
+            // "the contents are just dots in the center") wears the
+            // same center dot the active swatch carries — the mini
+            // box reads as a color with a mark, never a bare square.
             let active = !cell.word.is_empty() || cell.action == SheetAction::CycleColor;
             if active {
                 // The active mark: a white dot at the swatch's

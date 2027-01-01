@@ -156,7 +156,7 @@ include = [
 # -D-warnings lanes from reading that verifier-only cfg as unexpected.
 unexpected_cfgs = { level = "allow", check-cfg = ['cfg(kani)'] }
 # The no-mercy warning law (night-caffeine-3, the owner's CI ask:
-# "kalo ada indicator build punya warning = failed bro, biar clean
+# "any indication of a build warning = failed, so it stays clean,
 # no mercy"): rustc's own warnings are DENIED at the manifest, so
 # every compile lane — clippy, cargo build, cargo test, the doc
 # builds, the release matrix — fails on ANY warning, not only the

@@ -29,14 +29,12 @@ estate - the same build the CI lanes verdict.
 
 ## The verdict, the owner's words
 
-> "gue udah coba dan test zenictra 1 minggu itu hasilnya luar
-> biasa diluar expectations gue. test pubg, mobile legends bang
-> bang and documented its works smooth until owner can push rank
-> to highest levels."
+> "I tried and tested zenictra for a week and the result was
+> extraordinary, beyond my expectations. Tested in PUBG and Mobile
+> Legends: Bang Bang, and it worked smoothly until the owner could
+> push rank to the highest levels."
 
-The owner's report, rendered: one week of testing; the results
-extraordinary, beyond expectations; the play smooth in both
-titles; the owner pushed rank to the highest levels - the
+One week of play, two titles, the rank pushed to its ceiling - the
 competitive outcome the multitouch lane was built to carry.
 
 ## Why the estate expects this result (the measured rows)

@@ -7412,3 +7412,30 @@ Five CI rounds measured the
   channel where TRADEMARK.md names it, so the page never lists
   issues among the ignored channels). README's intellectual-property
   section and CONTRIBUTING.md each carry one pointer.
+
+### night-cleaning — the second read (2027-01-01) — the owner's quotes in English, the hook shims under the header law, the stale counts
+
+- The owner's quoted word rides English in every live comment,
+  workflow, manifest, test and document (the dated records and the
+  changelog keep their history as written): sixty-six quote sites
+  across thirty-seven files, each paraphrased once and checked
+  against a census that now reads zero - the four "electric shock"
+  fixes, the train entering the underground rail, the wrong input
+  that blinks yellow, the laser that drops from the top of the
+  screen's center, and the rest. No behavior moved; the pins that
+  quote the owner's law in their names are untouched.
+- The two git hook shims join the header law they sat outside of:
+  their headers carry the canonical SPDX form and the OS line every
+  other shell script carries (the legacy copyright form and its own
+  year range are gone), and the header gate names both shims by
+  path - the extension scan could never see them. Proven by a
+  planted drift: a moved year in one shim and a removed OS line in
+  the other turn section 3 red by name; the canonical headers read
+  green.
+- The stale counts and paths: CONTRIBUTING.md named thirteen
+  wholesale sections where the gate runs seventeen; the release-
+  verification record pointed at a sibling's `src/cli.rs` where
+  this tree's line lives in `src/cli/mod.rs`; the innovations
+  ledger still said the archive-owner proof "rides the next tag"
+  after the tag shipped; the trailer gate's fixture carried a
+  retired co-author identity.

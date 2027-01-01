@@ -12,8 +12,8 @@ use super::*;
 // ── the crystal-cut cell (night-caffeine-2, the owner's ask;
 //    night-cafe-3, the shapes follow the style) ────────────────────
 //
-// The owner retired the rounded pill ("gue bosen bro lihat
-// buttonnya cuma rounded kek gitu") and asked for the rare,
+// The owner retired the rounded pill ("I am tired of buttons
+// that are only rounded like that") and asked for the rare,
 // not-yet-a-product look: sharper, futuristic, masterclass LTS. The
 // answer is the face's own cut vocabulary — the oQs letters wear
 // chamfered terminals, the crystal cut; the buttons wear it too:

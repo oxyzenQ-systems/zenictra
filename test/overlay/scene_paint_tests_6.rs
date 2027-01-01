@@ -137,8 +137,8 @@ fn the_cell_silhouette_follows_the_style_realtime() {
 
 #[test]
 fn the_farewell_paints_the_word_alone_and_closes_at_the_bound() {
-    // night-cafe-3, the owner's ask: "jadi total ada 2x opening
-    // cinematic show mulai dari start sampai turn off zenictra" —
+    // night-cafe-3, the owner's ask: "so in total the opening
+    // cinematic shows 2x, from start to turn-off zenictra" —
     // the turn-off replays the oQs opening as its goodbye, and the
     // WORD ALONE owns the canvas while it runs: the bubbles do not
     // paint, the console does not paint, the panel does not paint —

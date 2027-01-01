@@ -370,7 +370,7 @@ pub(super) struct SceneState {
     /// again — `cover_step`'s verdict, read by the paint.
     pub(super) window_blank: bool,
     /// The window drag's paint coalescing (night-cybergym-4, the
-    /// "kesetrum" glitch fix): true when a motion moved the window
+    /// "electric shock" glitch fix): true when a motion moved the window
     /// and the frame has not painted it yet — the Frame event (the
     /// compositor's own batch boundary) flushes it.
     pub(super) window_pending: bool,

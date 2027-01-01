@@ -224,7 +224,7 @@ pub fn oqs_glyph(c: char) -> Option<[u8; 8]> {
 // boundary pixels OVERWROTE the fill they rode (a premultiplied
 // blit that stored its own half-alpha and threw the fill's away, so
 // every soft edge was also a soft HOLE: the compositor showed the
-// desktop through the letter's rim; the "kotak kotak" the eye read
+// desktop through the letter's rim; the "boxy squares" the eye read
 // as blocks was partly ink and partly the world behind it).
 //
 // The masterclass answer is the estate's own reference read honest

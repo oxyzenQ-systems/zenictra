@@ -23,7 +23,7 @@ the binary through a nested nightly build inside `ebpf/`.
     cargo pro-native-gnu        # the host-CPU dev tier (the named alias law)
     cd ebpf && cargo build --release   # the nightly lane, standalone
     ./scripts/build.sh check-all -q    # fmt, clippy, tests, audit, deny
-    ./scripts/gate-keepers.sh          # the thirteen wholesale sections
+    ./scripts/gate-keepers.sh          # the seventeen wholesale sections
 
 Every check is a hard gate locally — same contract CI runs on every
 push. Shipping shapes are the parity-checked pro- aliases only

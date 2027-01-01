@@ -10,7 +10,7 @@ use super::*;
 // ── night-caffeine-3, the owner's backdrop ask ──────────────────────
 //
 // "background set-master floating window: gradient purple branding +
-// pure black — bukan gradient biasa kayak teknik css" — two
+// pure black — not an ordinary gradient like the css technique" — two
 // candidates, both implemented and pinned, ONE word carries the
 // owner's pick:
 //
@@ -110,9 +110,9 @@ pub(crate) fn ambient_ink(color: Rgb) -> Rgb {
 // ── The oklab light engine (night-caffeine-3, the cosmostrix
 // craft) ─────────────────────────────────────────────────────────
 //
-// The owner's question: "apakah pakai oklab color agar smooth
-// seperti di project gue cosmostrix" — measured, the answer is
-// yes: the gamma-space ramp's WORST adjacent perceptual step
+// The owner's question: "should the oklab color space be used, for
+// the smoothness it has in my cosmostrix project" — measured, the
+// answer is yes: the gamma-space ramp's WORST adjacent perceptual step
 // (oklab distance between consecutive weight levels) reads 0.0564
 // while the oklab interpolation reads 0.0045 — a 12.5x smoother
 // fade — and the purple's identity HOLDS through the whole band

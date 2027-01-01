@@ -14,10 +14,10 @@ use super::*;
 #[test]
 fn the_body_flows_left_and_the_frame_chrome_centers() {
     // night-cafe-3's left-to-right law, refined by night-cafe-4's
-    // ask ("header ... titlenya harus dynamic center ... footer
-    // yang include button close, turn-off-zenictra, version id
-    // commit, by rezky_nightky (oxyzenQ) juga"): TWO laws, one
-    // placement pass. The BODY starts at the panel's left content
+    // ask ("header ... the title must center dynamically ... a
+    // footer that includes the close button, turn-off-zenictra,
+    // the version id and commit, by rezky_nightky (oxyzenQ)
+    // too"): TWO laws, one placement pass. The BODY starts at the panel's left content
     // pad and flows left to right (labels, titles, rules, rows;
     // ascending x; a wrapped row returning to the left pad) — and
     // the FRAME'S OWN CHROME centers dynamically on the panel's

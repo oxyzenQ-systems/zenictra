@@ -725,8 +725,8 @@ down. NO MOTION EVER RIDES THE TOUCH WIRE: a touch lands where it
   damages the WHOLE surface; no diff engine lives in this tree). The
   perimeter is the ROUNDED box's own since night-cafe-8 (the straight
   runs by length, the four corner arcs by their angle), so the crests
-  pass the rounded corners whole — the owner's "kereta masuk rel
-  bawah tanah" was the walk visiting the frame band alone, never the
+  pass the rounded corners whole — the owner's "a train entering an
+  underground rail" was the walk visiting the frame band alone, never the
   corner squares; never a Wayland limit. The ambient lane never
   draws into a busy buffer slot (night-cafe-8, the blink audit's
   one tree-side tear lane): a beat every slot is held is a beat

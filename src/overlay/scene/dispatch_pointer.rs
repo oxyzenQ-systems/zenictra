@@ -51,7 +51,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for SceneState {
                 state.cursor_follow(surface_x as i32, surface_y as i32);
             }
             // The compositor's own batch boundary (night-cybergym-4,
-            // the "kesetrum" fix): the pointer's event group closes
+            // the "electric shock" fix): the pointer's event group closes
             // here — the window drag's coalesced motion (many Motion
             // events, one repaint at the batch's end) flushes its
             // final position on the Frame, so the window lands where

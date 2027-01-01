@@ -73,8 +73,8 @@ pub enum KbdField {
 }
 
 /// The standing refusal's color — ONE color since
-/// night-cybercryo-21 (the owner's law: "indicator kalo salah
-/// input itu blink yellow"): every wrong input blinks the same
+/// night-cybercryo-21 (the owner's law: "an indicator: a wrong
+/// input blinks yellow"): every wrong input blinks the same
 /// muted yellow, the invalid key and the taken key alike. The
 /// two-color pair (red the invalid, yellow the taken) retired with
 /// the round; the enum keeps the field's shape so the view, the

@@ -77,7 +77,7 @@ The sections and their home gates:
 |---|---------|------|
 | 1 | Build prerequisites (rustup pins, components, bpf-linker) | inline in `gate-keepers.sh` |
 | 2 | File permissions (644/755, shebang parity) + the tracked-names sweep + the proof-reachability sweep + the key-domain audit + the proof pointer's codec selftest | inline + `scripts/gates/check-tracked-names.sh` + `scripts/proof/audit_reachability.py` + `scripts/proof/audit_keys.py` + `scripts/proof/pr_pointer.py` |
-| 3 | SPDX headers | inline |
+| 3 | SPDX headers (every code/config/doc file, the two hook shims named by path) | inline |
 | 4 | Version mirror + MSRV pairing | inline |
 | 5 | Manifest hygiene (names, bin, repository URLs) | inline |
 | 6 | Name casing (the lowercase law) | inline |

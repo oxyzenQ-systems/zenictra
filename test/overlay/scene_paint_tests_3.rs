@@ -471,8 +471,8 @@ fn the_scroll_indicator_rides_the_right_border() {
 #[cfg(not(miri))]
 #[test]
 fn the_refused_field_blinks_its_own_color() {
-    // The owner's one-color law (night-cybercryo-21: "indicator
-    // kalo salah input itu blink yellow"): a wrong input blinks the
+    // The owner's one-color law (night-cybercryo-21: "an indicator:
+    // a wrong input blinks yellow"): a wrong input blinks the
     // field YELLOW — a solid box, dark ink (a field's verdict
     // color, never a button style) — and the debug row wears the
     // same yellow while the blip stands. The form rides DEEP in the

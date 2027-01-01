@@ -21,8 +21,8 @@ pub enum AdcOpening {
     /// The oQs laser (night-cybercryo-21, the owner's new opening):
     /// the oQs word's own ramp, led by a beam — a dim violet neon
     /// line drops from the canvas's top-center to its bottom, the
-    /// owner's "laser yang turun dari atas center screen sampai
-    /// bawah", and only once it has landed does `oxyzenQ-systems`
+    /// owner's "a laser that drops from the top of the screen's
+    /// center to the bottom", and only once it has landed does `oxyzenQ-systems`
     /// flash in exactly as the oQs opening paints it. A bounded
     /// one-shot; any input skips to the world.
     OQsLaser,

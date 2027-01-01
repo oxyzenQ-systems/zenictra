@@ -115,7 +115,7 @@ pub fn render_scene(
         // The oQs laser (night-cybercryo-21): the beam leads the word
         // — it drops the canvas's center column first, and the word's
         // own clock starts only once the beam has landed (the owner's
-        // "laser turun dari atas sampai bawah, lalu munculah nama").
+        // "the laser drops from top to bottom, then the name appears").
         if chrome.brand_laser {
             paint_laser(pixels, width, height, elapsed);
             paint_brand(
@@ -347,7 +347,7 @@ impl MotionPaint {
             }
             // The liquid sink (night-cybergym-14): the pressed ink
             // eases DOWN and rises back — the mirrored arc of the
-            // aurora lift, the owner's "naik turun" run in reverse —
+            // aurora lift, the owner's "up and down" run in reverse —
             // while the aura pools beneath it and follows the sink
             // in counter-breath (the pool thins as the ink sinks,
             // thickens as it rises).

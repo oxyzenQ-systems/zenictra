@@ -23,7 +23,8 @@
 #      scripts/gates/check-tracked-names.sh: no tracked file carries
 #      a secret name or a junk name, whatever put it there; the one
 #      tracked object under ebpf-prebuilt/ excepted)
-#   3. SPDX headers (the SPDX form on every code/config/doc file)
+#   3. SPDX headers (the SPDX form on every code/config/doc file,
+#      the two extensionless hook shims named by path)
 #   4. Version mirror (root Cargo.toml version == ebpf/Cargo.toml
 #      version, the provenance law; plus the MSRV pairing — the root
 #      rust-version field must equal the stable toolchain channel)
@@ -289,13 +290,17 @@ echo "==> [3/17] SPDX headers"
 # the unit files sat outside the file-type case entirely). The
 # law is the reference estate's check-headers shape, inlined:
 # one expression, one copyright form, exactly one identifier
-# line per file.
+# line per file. The two hook shims carry no extension (git's own
+# requirement), so the extension scan cannot see them; they are
+# named by path instead (night-cleaning: their header had drifted
+# to the legacy copyright form and a second year range, unseen).
 EXPECTED_COPYRIGHT="SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)"
 EXPECTED_LICENSE="SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial"
 
 while IFS= read -r -d '' path; do
     case "$path" in
     *.rs | *.toml | *.sh | *.yml | *.yaml | *.md | *.py | *.service | *.path | *.rules | *.conf) ;;
+    .githooks/commit-msg | .githooks/pre-commit) ;;
     *) continue ;;
     esac
     case "$path" in
@@ -314,12 +319,12 @@ while IFS= read -r -d '' path; do
     if [ "$(grep -c 'SPDX-License-Identifier' <<<"${header}")" -gt 1 ]; then
         section_fail 3 "${path}: more than one SPDX-License-Identifier line (parse ambiguity to every compliance scanner)"
     fi
-    if [[ "$path" == *.sh ]] && ! grep -q '^# OS: Linux only' <<<"$(head -n 10 "$path")"; then
+    if [[ "$path" == *.sh || "$path" == .githooks/* ]] && ! grep -q '^# OS: Linux only' <<<"$(head -n 10 "$path")"; then
         section_fail 3 "${path}: a shell script carries no OS line (the owner's header rule)"
     fi
 done < <(git ls-files -z)
 
-[ "$fail" -eq 0 ] && ok "[3] SPDX headers: one expression, one copyright form, on every code/config/doc file"
+[ "$fail" -eq 0 ] && ok "[3] SPDX headers: one expression, one copyright form, on every code/config/doc file and the two hook shims"
 
 # ── [4/17] Version mirror + MSRV pairing ─────────────────────────────────────
 echo "==> [4/17] version mirror"

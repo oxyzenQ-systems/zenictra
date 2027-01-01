@@ -303,7 +303,7 @@ fn the_keyboard_field_paints_the_buffer_in_the_window() {
 fn the_pressed_window_cell_sinks_its_ink_and_only_its_own() {
     // night-cybergym-3, the premium touch's paint law (the
     // completion pass): the pressed cell's INK paints
-    // PRESS_SINK_PX rows lower — "turun sedikit, lalu balik lagi"
+    // PRESS_SINK_PX rows lower — "it drops a little, then comes back"
     // — while the cell's RECT (the hit-test's own truth) never
     // moves, and NO other cell sinks with it. The press identity
     // is the cell's ACTION: a click may rewrite the very row it
@@ -473,9 +473,9 @@ fn the_rim_is_ambient_under_any_color() {
 #[cfg(not(miri))]
 #[test]
 fn the_grip_paints_nothing_the_panels_black_is_its_face() {
-    // night-caffeine-2, the owner's ask ("header yang diatas
-    // set-master floating window itu hapus aja, ganti ke background
-    // black biar konsisten sama parentnya"): the grey band RETIRES
+    // night-caffeine-2, the owner's ask ("the header above the
+    // set-master floating window: drop it, switch to a black
+    // background consistent with its parent"): the grey band RETIRES
     // whole — the strip paints nothing, the panel's own pure black
     // scrim IS the header's face, consistent with its parent. The
     // handle lives on in the hit-test (the drag law never moved);

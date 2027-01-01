@@ -54,7 +54,7 @@ pub(super) enum Line {
     /// scrolled).
     Rule,
     /// The debug indicator row (night-cybercryo-21, the owner's
-    /// "indicator kalo salah input itu blink yellow"): the debug
+    /// "an indicator: a wrong input blinks yellow"): the debug
     /// word paints the refusal's YELLOW while its blip stands,
     /// the letter ink while nothing is refused — the indicator
     /// itself answers a wrong input, beside the field's own box.
@@ -274,8 +274,8 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
         ],
     );
     // The session group's own closing rule (night-cybergym-9, the
-    // owner's report: "bagian ADVANCED section tertimpa session
-    // live" — the ADVANCED title stood glued to the del-session
+    // owner's report: "the ADVANCED section is covered by the
+    // live session" — the ADVANCED title stood glued to the del-session
     // row, no boundary between the groups): the group boundary
     // every other seam carries.
     lines.push(Line::Rule);
@@ -531,8 +531,8 @@ pub(super) fn sheet_lines(view: &WindowView) -> Vec<Line> {
     )]));
     // The pinned footer (the frame's bottom bar): the VERSION rows
     // alone — dynamic, cut from the package's own version
-    // (night-cybergym-7, the owner's ask: "jangan sampai
-    // stale/hardcoded harus dynamic ngeikuti package" —
+    // (night-cybergym-7, the owner's ask: "it must never go stale
+    // or hardcoded - it must follow the package dynamically" —
     // env!("CARGO_PKG_VERSION") at compile time, the same constant
     // -V prints; a version bump moves it with the package, never by
     // hand). The gap line that once stood between the verbs and the

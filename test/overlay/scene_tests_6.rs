@@ -101,7 +101,7 @@ fn the_confirm_judge_binds_the_domain_and_refuses_the_strays() {
 fn the_edit_form_constants_carry_the_owners_clocks() {
     // night-cybergym-7: the 3-second settle retired with the old
     // lane (the confirm button owns the judging now — the owner's
-    // own ask, "realtime tanpa wait jeda 3 detik"); the clocks that
+    // own ask, "realtime, without the 3-second wait"); the clocks that
     // remain are the blip's cadence and the two buffers' caps.
     assert_eq!(EDIT_BLINK_MS, 400, "the blip's own pace");
     assert_eq!(
@@ -112,9 +112,9 @@ fn the_edit_form_constants_carry_the_owners_clocks() {
 
 #[test]
 fn the_oqs_size_hierarchy_leads_with_the_titles() {
-    // night-cybergym-8, the owner's ask ("pastikan sesuaikan sizenya
-    // — jangan disama ratakan semua, bahaya bisa sulit dibaca"): the
-    // window's rows ride TWO tiers, never one flat size — the brand
+    // night-cybergym-8, the owner's ask ("make sure the sizes are
+    // adjusted - do not make everything the same size, it could
+    // become hard to read"): the window's rows ride TWO tiers, never one flat size — the brand
     // line and the section titles lead a tier above the body labels,
     // and the body rides the cells' own scale (one glyph law for a
     // row and its verb). The lead tier is 21 px of glyph (5x7 at
@@ -300,8 +300,8 @@ fn the_rule_lines_carry_the_sub_box_gaps() {
         "the bars stand a viewport's height apart, margin to margin"
     );
     // The footer's BARE DASH: RETIRED (night-cybergym-10, the
-    // owner's verdict, "ada stale '-' di bawah button
-    // turn-off-zenictra") — not one dash label stands anywhere in
+    // owner's verdict, "a stale '-' sits under the
+    // turn-off-zenictra button") — not one dash label stands anywhere in
     // the estate: every group boundary is a rule bar now, and the
     // pinned footer is the version rows alone, nothing else (the
     // verbs ride the content since night-engrave-1).

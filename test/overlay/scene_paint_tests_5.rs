@@ -35,9 +35,9 @@ fn the_cursor_lane_records_the_serial_and_degrades_honestly() {
 
 #[test]
 fn the_brand_flash_flashes_holds_and_fades_slow_to_nothing() {
-    // The owner's words: "startnya fade flash lalu fade slow sampai
-    // gone dan munculah bubbles". The alpha law: a fast ease-in
-    // reaches full presence at BRAND_FLASH_MS, holds until
+    // The owner's words: "it starts with a flash fade, then fades
+    // slowly until gone, and the bubbles appear". The alpha law: a
+    // fast ease-in reaches full presence at BRAND_FLASH_MS, holds until
     // BRAND_HOLD_UNTIL_MS, then eases away slowly and lands exactly
     // zero at BRAND_TOTAL_MS.
     assert_eq!(brand_alpha(0), 0.0, "the flash starts from nothing");

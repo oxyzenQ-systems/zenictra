@@ -173,7 +173,7 @@ jobs:
     needs: legs
     runs-on: ubuntu-24.04
     # The compactness law's runaway cap, the owner's ten-minute law
-    # (night-caffeine-3: "run each min 10 menit jangan lebih" - a
+    # (night-caffeine-3: "run each within 10 minutes, not more" - a
     # leg that cannot finish inside ten minutes is a leg whose seat
     # needs the fix, not a wider cap; the split and the priced
     # named-ignores keep every leg's interpreted payload inside it).

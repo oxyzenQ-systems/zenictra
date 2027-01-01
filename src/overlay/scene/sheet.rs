@@ -133,7 +133,7 @@ pub enum SheetAction {
     /// the STRICT grammar, only what a lane's own cells carry.
     KbdPress(char),
     /// One virtual ARROW cell press (night-cybercryo-21, the
-    /// owner's "jangan lupa arrow left, up, down, right"): the
+    /// owner's "do not forget the arrow left, up, down, right"): the
     /// arrow's whole word lands in the keys lane's buffer — the
     /// same law a physical arrow stroke rides.
     KbdPressArrow(crate::keys::Arrow),
@@ -257,7 +257,7 @@ pub struct SheetCell {
     /// geometry+light, never as text).
     pub active: bool,
     /// The blink law (night-cybergym-7's shape; ONE color since
-    /// night-cybercryo-21, the owner's "salah input blink yellow"):
+    /// night-cybercryo-21, the owner's "a wrong input blinks yellow"):
     /// the field carrying a standing refusal blinks the muted
     /// YELLOW whatever the verdict kind — the paint reads the phase
     /// the view carries, the tick flips it, and a clean verdict
@@ -432,9 +432,9 @@ pub const SHEET_FOOTER_CELLS: usize = 0;
 /// rode here as a third label left with the verbs it separated.
 pub const SHEET_FOOTER_LABELS: usize = 2;
 /// The rule lines' own breathing margin, px (night-caffeine-2, the
-/// owner's ask: "gap gap antara border line itu sempit ... gue mau
-/// ada gap seperti margin 2.5px gitu biar nggak terlalu berdekatan
-/// kek collision"): every rule line carries this much EXTRA air on
+/// owner's ask: "the gaps between the border lines are narrow ...
+/// I want a gap like a 2.5px margin so they are not so close they
+/// collide"): every rule line carries this much EXTRA air on
 /// each side — above and below in the content's flow, between the
 /// header's rule and the content, and between the scrolled rows
 /// and the viewport's floor bar. The owner asked for 2.5; the

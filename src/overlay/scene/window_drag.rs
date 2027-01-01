@@ -180,7 +180,7 @@ impl SceneState {
     /// offset, clamped to the output — the same grab law a console
     /// and a carried bubble ride. The release ALWAYS parks it.
     ///
-    /// night-cybergym-4, the "kesetrum" fix: the ORIGIN updates on
+    /// night-cybergym-4, the "electric shock" fix: the ORIGIN updates on
     /// every motion (cheap state — the hit-test and the park read
     /// the truth, never a stale frame), but the REPAINT — the full
     /// software render of the whole scene — rides the pace law
@@ -190,8 +190,8 @@ impl SceneState {
     /// event-batch boundary). The old lane repainted per motion: a
     /// high-rate pointer outran the compositor's frame pacing, the
     /// commit queue backed up, and the window hopped after the
-    /// cursor in bursts — the owner's "move-nya ngeglitch kek
-    /// orang kesetrum" report. The bubbles' own carry stays
+    /// cursor in bursts — the owner's "the movement glitches like
+    /// an electric shock" report. The bubbles' own carry stays
     /// per-motion (the owner measured it smooth — one bubble's
     /// paint is a fraction of the window's).
     pub(super) fn window_follow(&mut self) {

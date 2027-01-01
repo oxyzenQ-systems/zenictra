@@ -249,7 +249,7 @@ drifts between docs is a bug.
   by the buttons; the window's furniture keeps the rounding law.
 - **the rule margin** (night-caffeine-2): SHEET_RULE_MARGIN, 3 px
   of breathing every rule line carries on each side (the owner's
-  "gap seperti margin 2.5px" ask, rounded UP to the integer grid) —
+  "a gap like a 2.5px margin" ask, rounded UP to the integer grid) —
   around every content rule, between the header's rule and the
   content, and between the scrolled rows and the floor bar.
 - **the independence law** (night-cybercryo-2, the oQs-ZADC

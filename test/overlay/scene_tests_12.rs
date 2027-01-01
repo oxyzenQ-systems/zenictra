@@ -97,7 +97,7 @@ fn the_rim_crest_walks_the_rounded_perimeter_from_the_front_top_left_corner() {
         "the left edge walks bottom to top, toward the turn's close"
     );
     // The crests: two long lights, half a turn apart (night-cafe-8,
-    // the owner's "harus ada 2 animasi rim", "bodynya long/panjang").
+    // the owner's "there must be 2 rim animations", "the body is long").
     let half = super::window_rim::RIM_CREST_HALF;
     assert!(
         (half - 1.0 / 8.0).abs() < 1e-12,
@@ -190,10 +190,10 @@ fn the_rim_crest_walks_the_rounded_perimeter_from_the_front_top_left_corner() {
 
 #[test]
 fn the_rim_is_the_ring_the_painter_drew() {
-    // night-cafe-8, the owner's report ("kalo animasi rimnya melewati
-    // round corner itu gue lihat seperti dia terpotong - kereta masuk
-    // rel bawah tanah"): the night-cafe-7 walk visited the frame band
-    // alone; the rounded corners' diagonal pixels kept the resting
+    // night-cafe-8, the owner's report ("when the rim animation
+    // passes the round corner it looks cut off to me - a train
+    // entering an underground rail"): the night-cafe-7 walk visited
+    // the frame band alone; the rounded corners' diagonal pixels kept the resting
     // shade while the crest passed. The rim is now NAMED by the
     // painter's own geometry - inside the rim box's corner circle and
     // outside the panel's - and the walk visits every corner square.
@@ -347,7 +347,7 @@ fn the_window_rim_lives_and_turns_with_the_ambient_clock() {
 #[cfg(not(miri))]
 #[test]
 fn the_crests_pass_the_rounded_corners_whole() {
-    // night-cafe-8, the owner's "kereta masuk rel bawah tanah" - is it
+    // night-cafe-8, the owner's "a train entering an underground rail" - is it
     // a Wayland limit or ours? Ours, and retired: at every phase of
     // the turn the paint IS the law on the WHOLE ring (the corner
     // squares' arcs included, pixel for pixel), and every rim pixel -
@@ -416,8 +416,8 @@ fn the_crests_pass_the_rounded_corners_whole() {
 #[cfg(not(miri))]
 #[test]
 fn the_crest_plays_the_full_360_on_rendered_bytes() {
-    // night-cafe-5, the owner's report ("the rim reads stuck, ngak
-    // play 360deg") answered with the pin the report deserves: the
+    // night-cafe-5, the owner's report ("the rim reads stuck, it does
+    // not play 360deg") answered with the pin the report deserves: the
     // first crest's PEAK, found on the rendered bytes at every phase
     // of the turn, advances MONOTONE around the perimeter and wraps
     // past the seam — the full 360 plays, frame by frame, proven on

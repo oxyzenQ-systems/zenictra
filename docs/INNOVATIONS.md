@@ -433,8 +433,9 @@ lifetime controls) + the living ledger
   invariant reads the owners back. Instrument: the identical
   command over the release's own three members reads 1001/1001
   before the flags and 0/0 after; the lane's own tag law refuses
-  a hand dispatch on a non-tag ref, so the lane proof rides the
-  next tag.
+  a hand dispatch on a non-tag ref, so the proof rode the next
+  tag - v80.0.0-rc.1, whose published archive extracts 0/0 on
+  every member (docs/VERIFY_RELEASE.md).
 - **The close's third read: the shapes the writer never spells**
   - a fresh eighty-row matrix over the production pair (shapes
   beyond the second read's 108) found four accepted shapes: a
@@ -675,8 +676,8 @@ lifetime controls) + the living ledger
 ### night-cybermaster-1 (2026-12-30) — the one name re-branded, the estate's bots one identity
 
 - **oQs-ZADC (Zenlysium Adaptive Dynamic Curiosity) is the one
-  name** — the owner's word: "total semua nama architecture/engine
-  ke ini biar konsisten dan simple sesuai branding gue." The rename
+  name** — the owner's word: "gather every architecture/engine
+  name into this one, consistent and simple, matching my branding." The rename
   is live-tree-only by law (the estate's own d7ed309 precedent:
   the dated records keep their spelling, history is not renamed),
   and migration-safe by construction: the settings seal hashes the
@@ -740,7 +741,7 @@ blackhole, the themes measured against their sources. The record is
 [audit-night-cafe-8.md](audit-night-cafe-8.md).
 
 1. **The corners are walked, and the perimeter is the rounded
-   box's** — the owner's "kereta masuk rel bawah tanah" read in the
+   box's** — the owner's "a train entering an underground rail" read in the
    code: the night-cafe-7 walk visited the frame band (the outer two
    rows and columns) and never the corner squares; the arcs'
    diagonal pixels kept the resting shade while the crest passed. A
@@ -761,8 +762,8 @@ blackhole, the themes measured against their sources. The record is
    would have jumped the peak ~32 px a step), the body a quarter of
    the rim each (1/8 each way: the constant lands what the record
    had claimed since night-cafe-7 - a twelfth each way had read as a
-   sixth) and the second crest half a turn ahead (the owner's "harus
-   ada 2 animasi rim"). The measured cost, stated: the window frame
+   sixth) and the second crest half a turn ahead (the owner's "there must
+   be 2 rim animations"). The measured cost, stated: the window frame
    1.59 -> 1.76 ms on the audit seat (the rim's own walk 220 us - the
    corner squares and the atan2 positions), the dirty cells per tick
    686 -> 2110 and the ticks 2.5x, so the open window pays ~55 ms of
@@ -2119,8 +2120,8 @@ the 60 Hz budget) + the contact sheets looked at each iteration.
 
 ### night-cybercryo-22 (2026-12-26) — the oQs smooth twin: the face's curves as strokes
 
-The owner's question — "apakah bisa dibuat smooth tanpa ada kotak
-kotak renderingnya? apakah itu kena limitasi?" — answered: not a
+The owner's question — "can it be made smooth without a boxy
+rendering? is that a limitation?" — answered: not a
 limitation. The buffer already carries per-pixel alpha; the boxes
 were the 5x7 grid's own law. The twin derives 2x from the source
 face (no-removal, diagonal bridges), a coverage ink law softens the
@@ -2428,8 +2429,8 @@ its controls were dishonest by construction:
 
 1. **The engine pill cycled invisibly** — `adaptive` became
    `low-latency` with nothing on the screen ever naming which
-   profile was live (the owner's report: "gue sentuh nothing
-   efek"). The sheet now expands the engine row to a PICKER: the
+   profile was live (the owner's report: "I touched nothing,
+   no effect"). The sheet now expands the engine row to a PICKER: the
    three oxyzenQ-77ADC profiles with the active one carrying its `[x]`
    mark, one click apart, the row's own word carrying the live
    value (`engine: low-latency`).
@@ -2451,7 +2452,7 @@ its controls were dishonest by construction:
    carrying the mark), the typed-hex door, and the drop.
 4. **The console was a stale circle** — the set-master button
    hardcoded the original circle silhouette whatever the theme
-   ("jangan stale"). It paints with the same shape SDF a bubble
+   ("never stale"). It paints with the same shape SDF a bubble
    paints with: hexagon theme, hexagon set button, realtime.
 
 Instrument: the scene tests' tree pins (twelve cells — seven rows

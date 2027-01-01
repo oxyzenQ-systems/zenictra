@@ -86,7 +86,7 @@ buffer as the only kernel state.
   still describe 5.15 as their contemporaneous fact, superseded by
   this entry.
 - night-independent-3 (2026-12-13) raised it to 6.6 LTS per the
-  owner's mandate ("minimum support kernel itu versi >6.6 lts+").
+  owner's mandate ("the minimum supported kernel is version >6.6 lts+").
   The comparison cell, its messages, the tests (6.1 now refuses —
   the pinned supersession case), and the docs moved in the same
   change; the 6.1 references in the night-independent-1 records and

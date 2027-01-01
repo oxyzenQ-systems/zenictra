@@ -399,8 +399,9 @@ pub fn cursor_is_finger(window_open: bool, over_control: bool) -> bool {
 }
 
 /// The brand flash's timeline, pure (night-cybergym-13): the owner's
-/// words — "startnya fade flash lalu fade slow sampai gone dan
-/// munculah bubbles". A fast ease-in flash reaches full presence at
+/// words — "it starts with a flash fade, then fades slowly until
+/// gone, and the bubbles appear". A fast ease-in flash reaches full
+/// presence at
 /// [`BRAND_FLASH_MS`], holds until [`BRAND_HOLD_UNTIL_MS`], then eases
 /// away slowly to nothing at [`BRAND_TOTAL_MS`] (the bubbles paint
 /// from the very next frame). The alpha answer is 0.0 past the end.
@@ -425,8 +426,8 @@ pub const BRAND_FLASH_MS: u64 = 180;
 pub const BRAND_HOLD_UNTIL_MS: u64 = 700;
 /// The brand flash's whole sequence, ms — the slow fade's own bound.
 pub const BRAND_TOTAL_MS: u64 = 2200;
-/// The brand word's cap height, px — the owner's own figure ("bisa
-/// sampai 112px"): the glyph is 7 rows, so the scale is 16 at the
+/// The brand word's cap height, px — the owner's own figure ("it can
+/// go up to 112px"): the glyph is 7 rows, so the scale is 16 at the
 /// cap, less on a narrow canvas so the word always fits.
 pub const BRAND_CAP_PX: i32 = 112;
 /// The brand word itself — only the `Q` wears the brand purple.
@@ -456,7 +457,7 @@ pub const LASER_DROP_MS: u64 = 500;
 /// nothing over this window while the word flashes in beside it.
 pub const LASER_AFTERGLOW_MS: u64 = 220;
 /// The laser's violet neon — the brand purple's own hue, dimmed
-/// (the owner's word: "violet neon purple agak dim"): the beam's
+/// (the owner's word: "violet neon purple, somewhat dim"): the beam's
 /// body rides this color at a reduced alpha, the head brighter.
 pub const LASER_PURPLE: Rgb = Rgb {
     r: 0x7C,

@@ -278,8 +278,8 @@ impl SceneState {
     /// The standing refusal on the keyboard's field
     /// (night-cybercryo-2; one color since night-cybercryo-21): the
     /// word lands on the debug row and the blip wears the one
-    /// YELLOW whatever the verdict kind (the owner's "salah input
-    /// blink yellow"). The buffer keeps its word (the eye reads
+    /// YELLOW whatever the verdict kind (the owner's "a wrong input
+    /// blinks yellow"). The buffer keeps its word (the eye reads
     /// what it typed); only a clean verdict resolves the refusal.
     pub(super) fn kbd_refuse(&mut self, word: String) {
         let Some(form) = self.kbd_form.as_mut() else {

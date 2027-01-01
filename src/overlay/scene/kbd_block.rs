@@ -53,8 +53,8 @@ pub(crate) const KEYBOARD_DIGITS: [char; 10] = ['0', '1', '2', '3', '4', '5', '6
 /// order (` - = [ ] \\ ; ' , . /`), the keys domain's own set.
 pub(crate) const KEYBOARD_SYMBOLS: [char; 10] =
     ['-', '=', '[', ']', '\\', ';', '\'', ',', '.', '/'];
-/// The arrows row (night-cybercryo-21, the owner's "jangan lupa
-/// ini arrow left, up, down, right") — the keys lane's four word
+/// The arrows row (night-cybercryo-21, the owner's "do not forget
+/// the arrow left, up, down, right") — the keys lane's four word
 /// cells, the same spellings a physical arrow stroke lands.
 pub(crate) const KEYBOARD_ARROWS: [crate::keys::Arrow; 4] = [
     crate::keys::Arrow::Left,

@@ -237,7 +237,7 @@ fn the_keyboard_form_carries_its_field_the_selected_row_and_the_blink() {
     );
 
     // The refused blink (one YELLOW since night-cybercryo-21 — the
-    // owner's "salah input blink yellow"): the invalid input and
+    // owner's "a wrong input blinks yellow"): the invalid input and
     // the taken key wear the same color — on the INPUT FIELD only,
     // the dark half of the blip painting nothing, the debug row
     // carrying the word.

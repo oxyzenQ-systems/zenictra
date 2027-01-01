@@ -79,7 +79,7 @@ fn rim_radius(outer: (i32, i32, i32, i32)) -> f64 {
 /// corner square's covered pixels are never the rim. This is the law
 /// the walk reads (night-cafe-7's walk visited the frame band alone -
 /// the rounded corners' diagonal pixels kept the resting shade while
-/// the crest passed, the owner's "kereta masuk rel bawah tanah").
+/// the crest passed, the owner's "a train entering an underground rail").
 #[must_use]
 pub(crate) fn on_rim(x: i32, y: i32, outer: (i32, i32, i32, i32)) -> bool {
     let (ox, oy, ow, oh) = outer;
@@ -204,7 +204,7 @@ pub(crate) fn rim_crest(pos: f64, phase: f64) -> f64 {
 }
 
 /// The rim's light at one perimeter position, pure (night-cafe-8, the
-/// owner's "harus ada 2 animasi rim"): TWO crests, the second half a
+/// owner's "there must be 2 rim animations"): TWO crests, the second half a
 /// turn ahead of the first, the pair walking together - two long
 /// lights on opposite edges of the frame, the brighter of the two
 /// where their tails could ever meet (they cannot: a quarter turn of

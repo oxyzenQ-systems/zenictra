@@ -225,7 +225,7 @@ const WHITE: Rgb = Rgb {
 
 /// The refusal blink's yellow (night-cybergym-7's color, the ONE
 /// verdict color since night-cybercryo-21 — the owner's law:
-/// "indicator kalo salah input itu blink yellow"; the red that
+/// "an indicator: a wrong input blinks yellow"; the red that
 /// once split the invalid input from the taken key retired with
 /// the round): the refused field and the debug row blink this
 /// muted brass yellow, the field SOLID with dark ink.
@@ -260,8 +260,8 @@ fn dim_ink() -> Rgb {
 /// restores it).
 pub const PRESS_SINK_PX: i32 = 2;
 
-/// The window drag's repaint pace (night-cybergym-4, the "kesetrum"
-/// fix): the coalescing's time gate — one full-scene repaint per
+/// The window drag's repaint pace (night-cybergym-4, the "electric
+/// shock" fix): the coalescing's time gate — one full-scene repaint per
 /// frame interval while the header grip is held, the Frame event
 /// flushing the batch's final position. Compositor-independent (a
 /// seat too old for Frame events still rides the pace alone).

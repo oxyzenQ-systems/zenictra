@@ -126,7 +126,7 @@ self_test() {
 
     echo "==> commit-trailers: the fixture matrix"
     expect "the owner's shape is accepted (Signed-off-by and the owner's co-author trailer)" accept \
-        "${subject}\n\nA body sentence.\n\nSigned-off-by: rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>\nCo-Authored-By: oQs-7.1-cosmic (796T-p custom neuralzen) <noreply@oxyzenQ-systems.private>\n"
+        "${subject}\n\nA body sentence.\n\nSigned-off-by: rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>\nCo-Authored-By: oQs-8.0-specialized (796T-p custom) <noreply@oxyzenQ-systems.private>\n"
     expect "the vendor display name in a Co-Authored-By trailer is refused" refuse \
         "${subject}\n\nA body sentence.\n\nSigned-off-by: rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>\nCo-Authored-By: Z CLI <noreply@z.ai>\n"
     expect "the lower-case key spelling is refused too (git's parser is case-blind)" refuse \
