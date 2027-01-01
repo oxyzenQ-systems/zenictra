@@ -295,7 +295,11 @@ pub(crate) fn append(path: &Path, rec: &AttestRecord) -> std::io::Result<()> {
 /// writable by no one else.
 fn ensure_state_dir(parent: &Path) -> std::io::Result<()> {
     use std::os::unix::fs::{DirBuilderExt, MetadataExt};
-    if let Err(e) = std::fs::DirBuilder::new().recursive(true).mode(0o755).create(parent) {
+    if let Err(e) = std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o755)
+        .create(parent)
+    {
         if e.kind() != std::io::ErrorKind::AlreadyExists {
             return Err(e);
         }

@@ -312,7 +312,12 @@ pub fn window_surface(
                 let (text, scale, w) = fit_label(word, title_scale, content_w);
                 labels.push(WindowLabel {
                     word: text,
-                    rect: ((x + (panel_w - w).max(0) / 2).max(x + SHEET_PAD), cy, w, SHEET_ROW_H),
+                    rect: (
+                        (x + (panel_w - w).max(0) / 2).max(x + SHEET_PAD),
+                        cy,
+                        w,
+                        SHEET_ROW_H,
+                    ),
                     scale,
                     rule: false,
                     blink: false,

@@ -56,8 +56,7 @@ fn the_body_flows_left_and_the_frame_chrome_centers() {
             // TITLES (MAIN, ADVANCED, MASTER) ride the panel's
             // absolute midline; every other body label keeps the
             // left pad.
-            let is_body_title =
-                matches!(label.word.as_str(), "MAIN" | "ADVANCED" | "MASTER");
+            let is_body_title = matches!(label.word.as_str(), "MAIN" | "ADVANCED" | "MASTER");
             if is_body_title {
                 assert_eq!(
                     label.rect.0,

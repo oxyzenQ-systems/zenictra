@@ -463,7 +463,10 @@ fn a_world_writable_log_home_is_refused_by_name() {
     .expect("the home loosens");
     let rec = sample_record("089badd", &"a".repeat(64));
     let err = append(&path, &rec).expect_err("a loose home refuses");
-    assert!(err.to_string().contains("world-writable"), "the refusal names the loose home: {err}");
+    assert!(
+        err.to_string().contains("world-writable"),
+        "the refusal names the loose home: {err}"
+    );
     assert!(!path.exists(), "nothing is written into a loose home");
     cleanup(&path);
 }
@@ -483,8 +486,14 @@ fn a_link_at_the_log_home_is_refused_by_name() {
     std::os::unix::fs::symlink(&real, &home).expect("the link plants");
     let rec = sample_record("089badd", &"a".repeat(64));
     let err = append(&path, &rec).expect_err("a linked home refuses");
-    assert!(err.to_string().contains("not a directory"), "the refusal names the link: {err}");
-    assert!(!real.join("attestation.log").exists(), "nothing is written through a linked home");
+    assert!(
+        err.to_string().contains("not a directory"),
+        "the refusal names the link: {err}"
+    );
+    assert!(
+        !real.join("attestation.log").exists(),
+        "nothing is written through a linked home"
+    );
     let _ = std::fs::remove_file(&home);
     let _ = std::fs::remove_dir_all(&real);
 }
@@ -498,7 +507,14 @@ fn a_new_log_takes_the_readers_mode_by_law() {
     use std::os::unix::fs::PermissionsExt;
     let path = temp_log("mode");
     append(&path, &sample_record("089badd", &"a".repeat(64))).expect("append works");
-    let mode = std::fs::metadata(&path).expect("the log exists").permissions().mode() & 0o777;
-    assert_eq!(mode, 0o644, "the unprivileged readers' mode by law, never the umask's answer");
+    let mode = std::fs::metadata(&path)
+        .expect("the log exists")
+        .permissions()
+        .mode()
+        & 0o777;
+    assert_eq!(
+        mode, 0o644,
+        "the unprivileged readers' mode by law, never the umask's answer"
+    );
     cleanup(&path);
 }
