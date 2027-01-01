@@ -158,7 +158,10 @@ index is the map, the files are the territory.
     the owner's word (the unreproducible release bytes, the
     auto-merging dependency lane, the system-wide tap on a
     multi-user host, the whole-canvas repaint while a key is held,
-    unhardened systemd units); the rest read at its peak
+    unhardened systemd units); the rest read at its peak; a second
+    pass on 2027-01-01 audited what landed and fenced the one writer
+    the first pass missed — the attestation log's root-privileged
+    append
   - [audit-night-cybermaster-1.md](audit-night-cybermaster-1.md) (2026-12-30) — the
     rebrand: oQs-ZADC is the one name (the engine, live tree only,
     migration-safe by the seal's own law), oQs-BW1 the estate's

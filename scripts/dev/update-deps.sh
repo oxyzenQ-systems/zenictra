@@ -22,12 +22,16 @@
 # adds ~/.cargo/bin and ~/.local/bin to PATH because cron runs
 # non-login shells.
 #
-# The ebpf caveat: zenictra has NO prebuilt lane (the tap object is
-# source-built at build time, never committed), so an ebpf/ lock
-# refresh needs no manifest rewrite - the refreshed lock and the
-# source-built object cannot drift apart the way a committed binary
-# would. The version mirror (gate-keepers section 4) stays the
-# provenance law.
+# The ebpf caveat (night-oQs-1's second pass - this line once said
+# the tree had NO prebuilt lane): the committed prebuilt lane exists
+# (ebpf-prebuilt/, night-independent-4) and its manifest pins the
+# ebpf/ tree by digest, ebpf/Cargo.lock included. A refresh that
+# moves that lock therefore lags the tree pin, and the parity gate
+# reds this lane by name until scripts/dev/regenerate-ebpf-prebuilt.sh
+# has rewritten the manifest - deliberately NOT automatic here: a
+# rebuilt kernel payload inside an auto-merging lane is the owner's
+# word (audit-night-oQs-1.md, section 5, item 2). The version mirror
+# (gate-keepers section 4) stays the provenance law.
 #
 # Usage: scripts/dev/update-deps.sh
 # Exit codes: 0 all locks refreshed; 1 a cargo update failed.

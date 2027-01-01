@@ -7322,3 +7322,29 @@ Five CI rounds measured the
   centered on the panel's midline), the rule pin's exit seam and
   its real footer-range check, the sketch pin's label sequence,
   the paint probes on the verbs at the scroll's ceiling.
+
+### night-oQs-1, second pass (2027-01-01) — the re-sent brief audited, the one root writer fenced
+
+- The re-sent depth-audit brief was audited against its first pass
+  (docs/audit-night-oQs-1.md, section 9), never redone: the first
+  pass's commits stand, its reported items are unchanged and still
+  the owner's word. Beyond it: the attestation log's append - the
+  tree's one ROOT-privileged write at a fixed path - was opened
+  bare (the umask's directory mode, a plain append open following a
+  planted symlink, a default-mode file). It now rides the config
+  plane's path-security law on the write side: the home created
+  0755 and judged whenever it stands, O_NOFOLLOW and O_CLOEXEC on
+  the open, the handle's own inode judged (regular, owned, no group
+  or world write), a new log set to the readers' 0644 by law; every
+  refusal fail-open. Four pins hold it on a real filesystem, and the
+  log tests now write inside a 0755 home the fence judges.
+- The minimum height's viewport arithmetic is pinned (at the floor
+  the viewport stands at least 51 px); the footer's retired law is
+  swept from nine source comments; two stale claims from the first
+  pass's reported list are corrected in place (the eBPF toolchain
+  comment, the dependency script's "NO prebuilt lane"). One new
+  reported item for the owner's word: the dependency lane refreshes
+  ebpf/Cargo.lock without rewriting the prebuilt manifest, so a
+  moved lock reds the parity gate by name until a human regenerates
+  - making that automatic is the auto-merge question the first pass
+  already reported.

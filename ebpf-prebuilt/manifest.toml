@@ -22,7 +22,7 @@ schema = 2
 generated = "2026-12-31T06:57:31Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "3bf3efeef9018f8fa16cb778580d3d45c4a28c2e4bdb0f144c3641789d1f8c0f"
+ebpf_tree_blake3 = "110dc74f015ed8e421cf11d8b64196fee5d3fc7b392f36c5127082b6ad5b310f"
 built_by = "unknown identity (no git config)"
 
 [[object]]

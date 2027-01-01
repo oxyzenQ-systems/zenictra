@@ -253,3 +253,92 @@ re-run on the SAME commit through the API and the same row read
 9. `0bfe106` — the record's spelling satisfies codespell.
 10. This closing edit: the final head's CI verdict, both E2E
     readings kept.
+
+## 9. Second pass (2027-01-01) — the re-sent prompt, audited rather than redone
+
+The owner re-sent the night-oQs-1 brief on the year's first day. The
+standing rule for a re-sent prompt: audit what landed, never redo it.
+The first pass's commits stand in history (`e953bed`..`0bfe106`), the
+tree is green across its lanes on the night-engrave-1 head, and every
+item of section 5 was re-read and found unchanged - still the owner's
+word (the release's `SOURCE_DATE_EPOCH`, the auto-merging dependency
+lane, the single-account tap handover, the inferred hot path, the
+units' hardening, the floating verdict tools, the by-file items). What
+follows is only what this pass found beyond the first.
+
+### 9.1 Closed — the one root-privileged writer was unfenced (`2681f21`)
+
+The first pass fenced the config plane's read and the cooldown stamp's
+write and recorded, at section 6, that "a planted temp symlink is not
+written through". It did not walk the attestation log. `attach` runs
+as root and the log's append was the tree's one ROOT-privileged write
+at a fixed path, opened bare: `create_dir_all` for the home (the
+umask's mode), a plain append open that follows a symlink planted at
+the path (CWE-59), a default-mode file. The fence now mirrors the
+config plane's idiom - the home created 0755 and judged whenever it
+stands (a real directory, never a link; owned by the effective user;
+writable by no one else), `O_NOFOLLOW` and `O_CLOEXEC` on the open
+(a planted link refuses with `ELOOP`, its target never written
+through), the handle's own inode judged (regular, owned, no group or
+world write), a new log set to the readers' 0644 by law rather than
+the umask's answer - and every refusal stays fail-open. Four pins on a
+real filesystem hold it: the planted symlink (ELOOP, the target
+byte-identical), the world-writable home, the linked home, the new
+log's mode. Miri's shim was read at its source: it honors
+`O_NOFOLLOW`; the log tests are the native lane's own either way.
+
+### 9.2 Closed — latent pins made honest (with night-engrave-1; `7b156a8`)
+
+Three pins that could not fail, found in the neighborhood of the
+owner's window revision and closed there or here:
+
+- The height band's floor had drifted from its own arithmetic since
+  the fifth footer row - 300 promised a two-row viewport and delivered
+  twenty pixels, and nothing read the viewport's height. Recomputed
+  for the two-row footer at night-engrave-1 (238) and pinned here: at
+  the floor the viewport stands at least 51 px, so a footer that grows
+  without the floor following reds by name.
+- The window paint's gap-band pin had bounded an EMPTY range since
+  its first cut (its footer top was the viewport's own formula). It
+  reads its fourteen real pixels now.
+- Two file-level stale claims from section 5's item 8 corrected in
+  place: the eBPF toolchain comment named a retired stable pin, and
+  the dependency script's header said the tree had NO prebuilt lane.
+
+### 9.3 Closed — the retired law swept from the source (`4541bef`)
+
+Nine comments in the scene still described the footer's retired law
+in the present tense after the exit verbs moved into the sub-box.
+Each names the standing law; the owner's historical quotes stay
+quotes.
+
+### 9.4 Reported — new, the owner's word
+
+- The dependency lane and the prebuilt pin: `update-deps.sh` refreshes
+  every manifest's lock, `ebpf/Cargo.lock` included, but never rewrites
+  the prebuilt manifest whose tree pin covers that lock. A refresh that
+  moves it therefore reds the lane's parity gate by name - fail-safe,
+  the PR waits for a human - until `regenerate-ebpf-prebuilt.sh` has
+  run. Making that automatic would put a rebuilt kernel payload inside
+  an auto-merging lane, which is section 5's item 2 and the owner's
+  word; the script's header now states the truth of it.
+
+### 9.5 At peak — re-checked, nothing to do
+
+- Panic sites in the shipped source: two (`ebpf/kani_wire.rs`'s
+  `unreachable!`, bounded by the verifier; a `#[cfg(test)]` helper's
+  refusal). Every `.expect` is an internal invariant or a compile-time
+  literal; both codecs answer `Err` with the line and the reason.
+- Determinism: the only hash map in the tree is the font's glyph
+  table, never iterated into output; the version report, the render
+  and the config writer are byte-pinned.
+- The writers the first pass fenced (the config's atomic write, the
+  cooldown stamp, the config read) hold as recorded.
+
+### 9.6 This pass's commits
+
+1. `2681f21` — the attestation log's write fence and its four pins.
+2. `7b156a8` — the minimum height's viewport arithmetic, pinned.
+3. `4541bef` — the footer's retired law swept from the source comments.
+4. This record, with the two corrected stale claims and the prebuilt
+   tree pin re-derived for the comment edit under `ebpf/`.
