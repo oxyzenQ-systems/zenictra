@@ -204,8 +204,8 @@ impl SceneState {
                 // its realtime action (the release arm above
                 // restores it). night-cybergym-4 adds the
                 // frame law: the hit honors the VIEWPORT (a
-                // row scrolled out of the band never fires;
-                // the pinned footer always does), and a press
+                // row scrolled out of the band never fires, the
+                // exit verbs included since night-engrave-1), and a press
                 // on the panel's own body rides the SCROLL
                 // CARRY — an unmoved release is swallowed (the
                 // only-button law), a moved one scrolled.
@@ -235,8 +235,8 @@ impl SceneState {
                 let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
                 // The viewport law: a CONTENT cell fires only
                 // inside the band (a row scrolled out never
-                // fires, whatever its rect still spans); the
-                // pinned FOOTER cells fire wherever they stand.
+                // fires, whatever its rect still spans; the
+                // footer's labels carry no cell to fire.
                 let hit = cells.iter().enumerate().position(|(i, c)| {
                     in_rect(px, py, c.rect)
                         && (i >= footer_from || (py >= viewport_top && py < viewport_bottom))
@@ -272,7 +272,7 @@ impl SceneState {
                         // night-cybergym-5, the height-only
                         // resize: a press on the panel's
                         // bottom-edge strip (the last pad's
-                        // own band, below the pinned footer)
+                        // own band, below the footer's rows)
                         // starts the RESIZE CARRY — the
                         // bottom edge follows the finger, the
                         // width never moves (the fixed-frame

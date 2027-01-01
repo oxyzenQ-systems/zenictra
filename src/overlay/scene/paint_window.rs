@@ -44,8 +44,8 @@ pub(super) fn paint_window(
     let (viewport_top, viewport_bottom) = window_viewport(panel);
     let viewport = (panel.0, viewport_top, panel.0 + panel.2, viewport_bottom);
     // The footer's boundary in the cells vec: the LAST
-    // SHEET_FOOTER_CELLS cells are the pinned footer (close,
-    // turn-off) — everything before them is scrolling content.
+    // SHEET_FOOTER_CELLS cells are the pinned footer (none since
+    // night-engrave-1 — every cell is scrolling content).
     let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
     // The engraved border (night-cybergym-3's law had it a permanent
     // grey, theme-proof by design; night-cafe-1, the owner's new
@@ -198,7 +198,8 @@ pub(super) fn paint_window(
     // The footer's own labels (night-cybergym-7, narrowed by
     // night-cybergym-10): the LAST SHEET_FOOTER_LABELS labels — the
     // version row alone, the dash label retired with its row — are
-    // pinned chrome like the footer cells. INDEX-based,
+    // pinned chrome (the footer's only chrome since night-engrave-1).
+    // INDEX-based,
     // never geometry: a deep content label sits below the footer
     // band at scroll zero too, and a geometry test would unclip
     // the whole deep estate under the rim (the leak the scrolled-

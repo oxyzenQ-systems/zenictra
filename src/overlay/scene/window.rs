@@ -66,7 +66,7 @@ pub type RuleBars = [(i32, i32, i32, i32); 2];
 /// night-cybergym-4, the frame law: the panel is a FIXED iPhone-like
 /// frame — the header (the banner's trio: the grip, the title, the
 /// rule) and the footer
-/// (close, turn-off) pinned, the sections scrolling between them
+/// (the identity rows) pinned, the sections scrolling between them
 /// under `scroll` (the wheel and the panel-drag lane own it; the
 /// paint clips the viewport, the hit-test honors it, and the footer
 /// cells are the vec's LAST [`SHEET_FOOTER_CELLS`] so the guard can
@@ -179,9 +179,9 @@ pub fn window_surface(
     // The frame's own zones (night-cybergym-4, the scroll law): the
     // FIXED header (the grip + the banner trio — the window's own
     // chrome, never scrolled), the SCROLLING viewport (the
-    // sections), and the FIXED footer (close and turn-off — always
-    // reachable whatever the scroll, the phone-screen bottom-bar
-    // law).
+    // sections), and the FIXED footer (the identity rows — always
+    // readable whatever the scroll; the exit verbs ride the content
+    // since night-engrave-1, the owner's word).
     let header_h = (SHEET_HEADER_ROWS * SHEET_ROW_H) + ((SHEET_HEADER_ROWS - 1) * SHEET_GAP);
     let footer_h = (SHEET_FOOTER_ROWS * SHEET_ROW_H) + ((SHEET_FOOTER_ROWS - 1) * SHEET_GAP);
     // The viewport's own band is [`window_viewport`]'s law — the
@@ -224,7 +224,7 @@ pub fn window_surface(
         }
         if index == footer_start {
             // The footer's pin: the frame's bottom whatever the
-            // scroll — close and turn-off are always on screen.
+            // scroll — the identity rows are always on screen.
             cy = y + panel_h - SHEET_PAD - footer_h;
             after_rule = false;
         }
@@ -394,8 +394,9 @@ pub fn window_viewport(panel: (i32, i32, i32, i32)) -> (i32, i32) {
         // border line's home) and the footer's top is the footer
         // gap, wider than the content's 5 px seams. The 4 px bar
         // rides the band's top; the rest is clean air above the
-        // close button — the owner's ask, "leave a gap above the
-        // close button so it never collides with the border line":
+        // footer's rows — the owner's ask, "leave a gap above the
+        // close button so it never collides with the border line"
+        // (the verbs lived here when it was made):
         // the old 5 px seam left ONE pixel between the bar's bottom
         // edge and the close row's top, the eye read it as a
         // collision.
@@ -444,14 +445,16 @@ pub fn window_rule_bars(panel: (i32, i32, i32, i32)) -> RuleBars {
 /// zero-scroll placement left it — a row placed below the viewport
 /// (clipped by the paint, guarded by the hit-test) is exactly the
 /// row the ceiling exists to reach; only the FOOTER cells (the
-/// vec's LAST [`SHEET_FOOTER_CELLS`], the pinned pair) stand
-/// outside the measure — they never move with the scroll.
+/// vec's LAST [`SHEET_FOOTER_CELLS`] — none since night-engrave-1,
+/// the constant stays the boundary's one name) stand outside the
+/// measure — they never move with the scroll.
 pub fn window_scroll_max(view: &WindowView, width: i32, height: i32) -> i32 {
     let (panel, _grip, cells, labels) = window_surface(view, width, height, (0, 0), 0);
     let (_viewport_top, viewport_bottom) = window_viewport(panel);
     // The footer's boundary in the cells vec: the LAST
-    // SHEET_FOOTER_CELLS cells are the pinned footer — everything
-    // before them is scrolling content, wherever it was placed.
+    // SHEET_FOOTER_CELLS cells are the pinned footer (zero since
+    // night-engrave-1 — every cell scrolls) — everything before
+    // them is scrolling content, wherever it was placed.
     let footer_from = cells.len().saturating_sub(SHEET_FOOTER_CELLS);
     // The footer's own labels (night-cybergym-7, narrowed by
     // night-cybergym-10: the version row — the dash label retired
