@@ -72,7 +72,7 @@ pub fn build_target() -> &'static str {
 /// (`local-linux-amd64-musl` style). The local- marker marks every
 /// build that carried no `ZENICTRA_BUILD` env stamp: compiled on this
 /// machine, not a downloaded release artifact.
-fn build_string() -> String {
+pub(crate) fn build_string() -> String {
     format!("local-{}-{}", std::env::consts::OS, build_target())
 }
 

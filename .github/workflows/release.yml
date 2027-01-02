@@ -333,6 +333,29 @@ jobs:
           "${BIN}" -V | grep -F "License: AGPL-3.0-only OR LicenseRef-Commercial" \
             || { echo "::error::Expected license bytes in -V"; exit 1; }
           echo "${PLATFORM}: materialized -V surface verified (identity, depth-matrix, license)"
+          # The embedded owner mark (night-critical-estate-2): the
+          # structured identity record must sit in the FINAL stripped
+          # artifact, in its own allocated section, and carry the
+          # canonical identity — proven with standard tooling on the
+          # shipped bytes, never on a source constant or an
+          # intermediate object. The reader is independent of the
+          # crate (scripts/release/inspect-owner-mark.py: objcopy
+          # dumps the section, the standard library decodes it and
+          # recomputes the trailing SHA-256).
+          if ! readelf -S -W "${BIN}" | grep -q '\.oxyzenq\.owner'; then
+            echo "::error::the owner mark section .oxyzenq.owner is absent from the release binary"
+            exit 1
+          fi
+          python3 scripts/release/inspect-owner-mark.py --exe "${BIN}" \
+            --expect project=zenictra \
+            --expect author="rezky_nightky (oxyzenQ)" \
+            --expect publisher=oxyzenQ-systems \
+            --expect repository=https://github.com/oxyzenQ-systems/zenictra \
+            --expect "build=pro-${PLATFORM}" \
+            || { echo "::error::the owner mark in the release binary does not carry the"
+                 echo "canonical identity (see the reader's output above)"; exit 1; }
+          echo "${PLATFORM}: owner mark present in the stripped artifact"
+          echo "  (section .oxyzenq.owner, trailing digest OK, canonical identity)"
           # The sig ladder's verdict gate (night-netrunner-Z1): the
           # ladder runs over the artifact's OWN provenance — D0-D4 are
           # artifact bytes (identity, layers, anchor, self-hash, tap

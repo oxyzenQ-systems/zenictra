@@ -108,6 +108,13 @@ mod blake3;
 #[path = "build/tapstamp.rs"]
 mod tapstamp;
 
+// The owner-mark writer (night-critical-estate-2): the embedded
+// identity record, assembled from the canonical identity module and
+// the stamps above, encoded by the shared codec, written to OUT_DIR
+// for the crate to embed in its own ELF section.
+#[path = "build/owner_mark.rs"]
+mod owner_mark;
+
 // The eBPF staging lane (night-cybercryo-3, the 600-LOC split): both
 // staging lanes' whole eBPF half — the source-build's nested
 // cross-compile, the registry lane's prebuilt staging, the shared
@@ -224,6 +231,14 @@ fn main() {
         "cargo:rustc-env=ZENICTRA_OPT_LEVEL={}",
         std::env::var("OPT_LEVEL").unwrap_or_else(|_| "?".to_string())
     );
+    // night-critical-estate-2: the cargo target triple, stamped so the
+    // runtime and its tests name the exact target the owner mark and
+    // the build label were resolved for (cargo exposes TARGET to the
+    // build script alone, never to the crate's own compile-time env).
+    println!(
+        "cargo:rustc-env=ZENICTRA_TARGET={}",
+        std::env::var("TARGET").unwrap_or_else(|_| "unknown".to_string())
+    );
 
     // night-netrunner-Z1: the GPG commit-signature verdict over HEAD.
     // Stamped AFTER the commit-sha chain above — the signature verdict
@@ -232,6 +247,17 @@ fn main() {
     // commit-signature row, the attestation record). The stamp grammar
     // and the isolated-keyring verification live in build/gpg.rs.
     gpg::stamp_commit_signature();
+
+    // night-critical-estate-2: the owner-mark record — the canonical
+    // identity plus the commit stamp, the build label, and the target
+    // the build resolves for. Written after the commit stamp so the
+    // record names the exact revision (the `-dirty` qualifier included).
+    owner_mark::write_owner_mark(
+        &PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")),
+        &hash,
+        &std::env::var("TARGET").expect("TARGET"),
+        std::env::var("ZENICTRA_BUILD").ok().as_deref(),
+    );
 
     // The lane selector, one fact: does the nested package exist. A
     // git checkout and every CI lane carry it (source build); a
