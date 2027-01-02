@@ -7143,6 +7143,41 @@ green, zero skips — tap lifecycle, injected letters (median latency
   `GPG_SUBKEY_PW` sign every release archive, and the release job
   verifies every `.asc` with the tracked public key.
 
+### night-critical-estate-12..16 (2027-01-03) — the correction pass: GPG asset signing restored, per-archive sidecars, D4 back in sig, the toolchain in the metadata, quiet surfaces
+
+- The owner audited the redesign and returned targeted corrections
+  (docs/audit-night-critical-estate-2.md, section 7); the core stood.
+- The release lane signs every archive again — mandatory, fail-closed:
+  the build job imports the dedicated release-signing subkey
+  (`GPG_SUBKEY_SEC` / `GPG_SUBKEY_PW`, never revoked) into an isolated
+  keyring, checks its fingerprint against the pinned SIGN-CI key, and
+  writes `<archive>.tar.gz.asc`; the release job verifies every `.asc`
+  with the tracked public key and the pinned subkey. A missing secret,
+  a wrong fingerprint, or a failed signature fails the release.
+- The checksum interface is per archive: `<archive>.tar.gz.sha256sum`
+  (basename + digest) replaces `SHA256SUMS`; the attestation covers the
+  archive and its sidecar. `scripts/dev/dryrun-release-signing.sh`
+  proves the three workflow steps with a throwaway subkey in ten cases.
+- D4 returns to `zenictra sig`: the embedded eBPF object is re-hashed
+  in-process with the standard SHA-256 against the digest the build
+  stamped over the staged bytes -
+  `D4 eBPF-object-integrity  PASS — zenictra-tap SHA-256 <digest>` -
+  PASS only on a match; `sig` exits 1 otherwise. The loader's
+  attach-time gate stays retired. A flipped bit of the embedded object
+  turns the row to FAIL (proved on a copy of the binary).
+- The toolchain is bound into the build metadata and stated by `-V`
+  and `sig`: `Compiler` (the rustc that built the binary), `eBPF rustc`
+  (the dated nightly), `bpf-linker` (the version) - stamped by both
+  lanes, never probed at runtime.
+- `-V` and `sig` render one row per fact in one geometry (label padded
+  to fifteen columns); the digest rides its own row; `sig` names the
+  three external verification commands. No verdict shows, no
+  redundant fields.
+- Two latent release-lane defects fixed: a stale block still required
+  the retired `SIGNATURE: AUTHENTIC (6/6)` line, and GNU grep refuses
+  a pattern beginning with a double dash (the `--repo` expectation) -
+  either would have failed every real release.
+
 ### night-critical-estate-1 (2027-01-02) — the Kani lane split by estate, the proof lanes ride their subjects, the seat battery's failures name themselves
 
 - The proven-laws lane splits by SUBJECT (the owner's speed law,

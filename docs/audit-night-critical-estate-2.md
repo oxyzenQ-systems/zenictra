@@ -51,14 +51,14 @@ with exactly two trailers. CONFIRMED.
 | D2 fingerprints | `src/info/signature.rs` | FNV-1a 64 digests over the clear bytes, const-evaluated, recomputed at runtime | remove: a non-cryptographic custom fingerprint system |
 | D3 anchor | `src/info/signature.rs`, `scripts/release/generate-provenance-words.py` | a BLAKE3 digest over the framed clear payload, mirrored by a 464-line pure-Python BLAKE3 | remove: custom cryptography maintained on two sides |
 | build-side BLAKE3 | `build/blake3.rs` (512 lines) | a hand-written BLAKE3 so the build script could stamp without dependencies | remove |
-| D4 tap-object seal | `build/tapstamp.rs`, `src/ebpf/attest/mod.rs`, `src/ebpf/loader.rs` | a BLAKE3 stamp over the staged eBPF object; the loader refuses to attach when the embedded bytes do not re-hash to it | remove the runtime gate: the stamp is a plain hex string in the same binary, so the attacker the gate names patches both in one pass; the real parity proof stays in CI (`check-prebuilt-parity.sh`) |
+| D4 tap-object seal | `build/tapstamp.rs`, `src/ebpf/attest/mod.rs`, `src/ebpf/loader.rs` | a BLAKE3 stamp over the staged eBPF object; the loader refuses to attach when the embedded bytes do not re-hash to it | remove the runtime gate: the stamp is a plain hex string in the same binary, so the attacker the gate names patches both in one pass; the real parity proof stays in CI (`check-prebuilt-parity.sh`). Corrected in section 7: the LOADER gate stays retired, the D4 row returned to `sig` |
 | D5 commit signature | `build/gpg.rs`, `src/ebpf/attest/mod.rs` | the build runs `gpg` against HEAD in a throwaway keyring and stamps the verdict; `sig` refuses on it | remove: the owner's signature belongs to the release tag, verified in the trusted release pipeline, never an engine inside the product |
 | `sig` verdict ladder | `src/commands/sig.rs`, `sig_report.rs` | six rows, AUTHENTIC / UNSIGNED / TAMPERED, exit 1 on anything but 6/6 | replace: a registry install read TAMPERED by design; the new surface states facts and never a self-issued authenticity verdict |
 | attestation log | `src/ebpf/attest/log.rs` | a local append-only record of each attach, sealed into a BLAKE3 hash chain | keep the record, drop the chain: the proof-seat harness (`sm_drift.py`) reads the kernel's admission seal from the record; the chain itself detects nothing a privileged editor cannot rebuild, as its own doc states |
 | lockfile fingerprint | `build/stamp.rs` | an FNV-1a 64 over `Cargo.lock`, stamped as `ZENICTRA_LOCK_HASH` | remove: no runtime consumer exists |
 | release checksums | `.github/workflows/release.yml` | three digests per archive (SHA-512, BLAKE3, SHAKE256) | replace with `SHA256SUMS` |
 | release tag gate | `.github/workflows/release.yml` | the tag's textual shape only | add GPG signature verification against the pinned maintainer key and the tag-to-commit binding |
-| CI artifact signing | `.github/workflows/release.yml` | the SIGN-CI subkey imported from a secret and used to sign archives | remove: the owner's private key material never belongs in CI; the signed tag authorizes the source, the attestation authorizes the artifact |
+| CI artifact signing | `.github/workflows/release.yml` | the SIGN-CI subkey imported from a secret and used to sign archives | remove: the owner's private key material never belongs in CI; the signed tag authorizes the source, the attestation authorizes the artifact. **Reversed in section 7** — the removal was not authorized; the signing lane is mandatory |
 | artifact attestation | — | none | add GitHub Artifact Attestation over the final archive and the checksum manifest |
 | evidence manifests | `IP-EVIDENCE/manifests/` | three manifests (BLAKE3SUMS, SHA512SUMS, SHAKE256-512SUMS) | replace with one `SHA256SUMS` |
 | asset sidecars | `assets/signature.{b3sum,sha512sum,shake256}` | three digest sidecars over the images and GPG trust anchors | replace with one `assets/SHA256SUMS` |
@@ -111,11 +111,13 @@ claim that the binary is authentic.
 The trust chain is the standard's: an owner-signed GPG tag, verified
 in the release workflow against the pinned fingerprint and bound to
 the commit being built; the pinned toolchain and locked
-dependencies; the release build; `SHA256SUMS` over the final
-archive; a GitHub Artifact Attestation over the archive and the
-manifest; and the published release. Consumers verify with the
-GitHub CLI. The CI-side GPG signing step is removed with the
-secret it consumed; the owner's key never enters CI.
+dependencies; the release build; each archive's `.sha256sum`
+sidecar and its detached GPG signature by the dedicated
+release-signing subkey; a GitHub Artifact Attestation over the
+archive; and the published release. Consumers verify with GPG, the
+checksum, and the GitHub CLI. (The paragraph originally read that
+the CI-side signing step was removed; section 7 records the
+owner's reversal of that decision.)
 
 ## 4. What is deliberately not changed
 
@@ -145,7 +147,7 @@ wholesale gate sweep green.
 | Prebuilt parity under SHA-256 | PASS | the manifest's pins cross-checked against the shell recipe; a flipped object byte and a tree edit each fail the gate |
 | Commit-trailer law | PASS | section 1 |
 | `gh attestation verify` against a published artifact | BLOCKED | needs an owner-signed release tag and a run of the release workflow on GitHub; the owner cuts the tag. The action is pinned to a full commit SHA, the workflow lints clean, and the lane verifies its own attestation before publishing |
-| The `GPG_SUBKEY_SEC` / `GPG_SUBKEY_PW` repository secrets | OWNER-CONTROLLED | unused since this series; revoking them is the owner's decision |
+| The `GPG_SUBKEY_SEC` / `GPG_SUBKEY_PW` repository secrets | IN USE | the correction pass (section 7) restored the signing lane that consumes them; they are the release's signing key and must not be revoked |
 | Release on a real tag | OWNER-CONTROLLED | no tag was cut and no version was bumped, by the owner's law |
 
 ## 6. The A/B measurement
@@ -170,3 +172,71 @@ computed rather than stamped — and the binary is smaller, because the
 masked layers, the hand-written BLAKE3, the GPG engine and the
 ladder's rendering outweigh the standard sha2 crate and its five
 small companions.
+
+Measured again after the correction pass (night-critical-estate-16,
+the same recipe and host): 2,328,456 bytes — 4,096 over the cutover
+(the D4 judge, the toolchain rows and the verification commands'
+text), still 49,072 under the pre-series artifact; `--help` 1 ms,
+`-V` 2 ms, `sig` 3 ms (the report now also hashes the embedded
+object and reads the attestation log).
+
+## 7. The correction pass (2027-01-03, night-critical-estate-12..16)
+
+The owner audited the series and returned targeted corrections:
+the core redesign stood (head `abe6b57`, twelve CI lanes green),
+four decisions in it did not. This is not a redesign; each item
+below is a correction with its reason.
+
+| The owner's correction | What was wrong | What changed |
+| --- | --- | --- |
+| Restore the GPG detached release-asset signing — mandatory | The cutover removed the CI-side signing step as "a private key in CI", which was never authorized: the dedicated release-signing subkey (SIGN-CI) is the owner's chosen instrument for asset signatures, under the primary key that signs the tag | The build job imports `GPG_SUBKEY_SEC` into an isolated keyring, checks the imported signing fingerprint against the pinned SIGN-CI key, and signs every archive (`.tar.gz.asc`); a missing secret, a wrong fingerprint, or a failed signature fails the release — there is no unsigned release. The release job verifies every `.asc` with the tracked public key and the pinned subkey before anything uploads. The secrets were never revoked |
+| Exact asset names | `SHA256SUMS` was a manifest shape of the cutover's own invention | Each archive ships with `zenictra-v<VERSION>-<platform>.tar.gz`, `.tar.gz.sha256sum` (basename + digest, so `sha256sum --check` works beside it), and `.tar.gz.asc`; the attestation covers the archive and its sidecar |
+| Restore D4 in `sig` | D4 was dropped whole when the loader's attach-time gate was retired | The row returned — `D4 eBPF-object-integrity  PASS — zenictra-tap SHA-256 <digest>` — the embedded object re-hashed in-process with the standard SHA-256 against the digest the build stamped over the bytes it staged; PASS only on a match; `sig` exits 1 otherwise. The row claims no authorship; the loader gate stays retired (its reason stands); no BLAKE3, no tapstamp, no hash chain |
+| Toolchain metadata | The rustc version existed as a stamp and never reached the output | `-V` and `sig` state the rustc that built the binary, the eBPF dated nightly, and the bpf-linker version — stamped at build time by both lanes (the registry lane from the manifest's pins), never probed at runtime |
+| Quiet surfaces | the reports carried a two-line digest block, a blank-line layout and fields the spec does not ask for | `-V` and `sig` render one row per fact in one geometry (label padded to fifteen columns); no verdict shows, no ASCII art, no redundant fields. The `attest-log` line stays: it is the kernel admission seal of the last attach, a genuine eBPF operational record the proof-seat harness reads |
+
+Two latent defects the pass found in the release lane, which had
+not run on a tag since the cutover: a stale block still required
+`SIGNATURE: AUTHENTIC (6/6 depths verified)` and would have failed
+every real release, and GNU grep refuses a pattern that begins with
+a double dash, so the `--repo` expectation would have failed the
+same way. Both are fixed; every row assertion of the lane was
+replayed against the live reports with GNU grep before the push.
+
+### Validation of the correction pass
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Project tests | PASS | 553 passed, 0 failed, 10 ignored (the D4 judge's three arms, the embedded object's real verdict, the row's failing shapes, the toolchain rows in both contracts) |
+| Quality gates | PASS | `build.sh check-all -q` exit 0 under the two-minute cap; `gate-keepers.sh` all seventeen sections green on every commit of the pass |
+| GPG asset signing | PASS (local) | `scripts/dev/dryrun-release-signing.sh`: the three workflow steps extracted verbatim and run against a throwaway passphrase-protected subkey and a temporary archive. Ten cases — the import and signer id, the signed archive, the release job's verification, a consumer's `gpg --verify` and sidecar check, a wrong passphrase (no `.asc`), a missing secret, a foreign key, a valid signature by a different signer (refused by the signer pin), a tampered archive, a sign step with no archive. 10 passed, 0 failed; nothing published; the owner's key never touched. The dry-run exposed two real defects in the first draft (the signer read from the wrong VALIDSIG field; a stale keyring satisfying the pin), both fixed before it passed |
+| Workflow refuses a missing or invalid key | PASS | dry-run cases 5 to 8 and 10, each failing by name |
+| Checksum sidecar | PASS | `sha256sum --check <archive>.sha256sum` beside the archive (dry-run case 4); the release job re-checks it before publishing |
+| Attestation configured | PASS | `actions/attest` pinned to a full commit SHA over the archive and its sidecar in the release job alone (`id-token: write`, `attestations: write`), verified with `gh attestation verify` before publishing; yamllint and actionlint clean |
+| D4 on the debug binary | PASS | the row reads PASS; its digest equals `sha256sum ebpf-prebuilt/zenictra-tap.o`, the manifest's pin |
+| D4 mutation | PASS | one flipped bit of the embedded object in a copy of the binary: the row reads FAIL naming both digests, exit 1 |
+| D4 and the toolchain through the registry lane | PASS | a `cargo package` extract (no `ebpf/` tree, the prebuilt lane) built and reported the manifest's toolchain pins and the same D4 digest as the source build |
+| Toolchain stamps | PASS | `Compiler: rustc 1.101.0 (...)`, `eBPF rustc: nightly-2026-09-18`, `bpf-linker: 0.11.1` in both surfaces; no runtime rustc invocation |
+| Release-shaped musl artifact | PASS | the reproducible recipe's artifact (`Build: pro-linux-amd64-v3-musl`, a clean commit): fully static (no INTERP, no NEEDED); the `-V` digest equals `sha256sum` of the file; `sig` reports the mark EMBEDDED and D4 PASS with the manifest's digest, exit 0; `.oxyzenq.owner` is listed by `readelf`, decoded by `inspect-owner-mark.py` (digest OK, canonical identity), and still present after a further `strip --strip-all`; a flipped bit of the embedded object turns D4 to FAIL (exit 1) and a flipped byte inside the section turns the mark to DIGEST MISMATCH (exit 1); all eighteen release-lane row assertions replayed against this artifact with GNU grep |
+| Stale-object and parity | PASS | `check-prebuilt-parity.sh` green in the keeper sweep; the manifest's object pin, tree pin, toolchain pin and bpf-linker pin all in sync |
+| `gh attestation verify` against a published artifact | BLOCKED | needs an owner-signed release tag and a run of the release workflow on GitHub; the owner cuts the tag |
+| A required-reviewers GitHub environment on the release job | OWNER-CONTROLLED | no environment exists and none was created; the signing runs in the build job under the workflow's least privilege today |
+| A real release | OWNER-CONTROLLED | no tag was cut, no version bumped, nothing published |
+
+### The final architecture
+
+- D0 — runtime owner identity: `-V` and `sig` state the owner's
+  identity as plain facts.
+- D1 — the embedded owner mark: one structured record in
+  `.oxyzenq.owner` with a trailing SHA-256.
+- D3 — the binary's SHA-256, computed on request from
+  `/proc/self/exe`.
+- D4 — the embedded eBPF object's SHA-256 integrity, conditional
+  on the build's stamp: PASS on a match, FAIL otherwise, never an
+  authorship claim.
+- D5 — external provenance: the GPG-signed tag AND the GPG
+  detached asset signature are both mandatory, beside the artifact
+  attestation.
+- One digest standard: SHA-256 — coreutils on the host and in the
+  gates, the `sha2` crate in the tree.
+

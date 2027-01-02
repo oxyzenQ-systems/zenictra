@@ -460,7 +460,9 @@ jobs:
           # SHA-256 the binary prints for ITSELF must equal what
           # coreutils' sha256sum reads off the same file — the digest
           # is computed for real, never stamped or folded.
-          # The digest is the Binary SHA-256 row's value.
+          # The digest is the Binary SHA-256 row's value ($NF is
+          # awk's last field, deliberately unexpanded by the shell).
+          # shellcheck disable=SC2016
           DIGEST_LINE_AWK='/^Binary SHA-256:/ { print $NF; exit }'
           REPORTED="$(printf '%s\n' "${REPORT}" | awk "${DIGEST_LINE_AWK}")"
           MEASURED="$(sha256sum "${BIN}" | awk '{print $1}')"

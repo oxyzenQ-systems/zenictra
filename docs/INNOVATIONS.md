@@ -44,18 +44,27 @@ docs/audit-night-critical-estate-2.md.
    lesson: an unreferenced static is dropped by the linker, and the
    `#[used]` attribute is what keeps the mark in the file.
 2. **Plain identity surfaces** - `-V` states the build facts, the
-   owner, and the running executable's SHA-256 (computed only on
-   request); `sig` states the mark's state and the external
-   verification commands, exit 0 when intact. No "Official Build",
-   no AUTHENTIC or TAMPERED verdict a binary issues about itself.
-   Instrument: the reported digest equals `sha256sum` of the same
-   file on the release artifact, asserted in the release lane.
+   toolchain (the rustc, the eBPF nightly, the bpf-linker, stamped
+   at build time), the owner, and the running executable's SHA-256
+   (computed only on request); `sig` states the mark's state, the
+   same facts, the D4 row - the embedded eBPF object's SHA-256
+   against the digest the build stamped over it, PASS only on a
+   match - and the three external verification commands, exit 0
+   when the mark is intact and D4 passes. One row per fact, one
+   geometry; no "Official Build", no AUTHENTIC or TAMPERED verdict
+   a binary issues about itself. Instrument: the reported digest
+   equals `sha256sum` of the same file on the release artifact, a
+   flipped bit of the embedded object turns the D4 row to FAIL and
+   the exit to 1, both asserted (the lane and the unit pins).
+   Corrected at night-critical-estate-13..15; the audit's section 7
+   records the owner's corrections.
 3. **Retired, each for a named reason** - the XOR-masked identity
    layers, the FNV-1a fingerprints, the BLAKE3 anchor with its two
    hand-written implementations, the build-time GPG engine, the
-   tap-object stamp the loader refused on (a hex string in the same
-   binary), the lockfile fingerprint nothing read, the BLAKE3 chain
-   over the attestation log, and the three-lane checksum manifests.
+   tap-object gate the LOADER refused on (a hex string in the same
+   binary; the D4 row stays, the attach-time gate does not), the
+   lockfile fingerprint nothing read, the BLAKE3 chain over the
+   attestation log, and the three-lane checksum manifests.
    The blake3 dependency is gone; the hand-rolled SHA-256
    in the settings seal delegates to the standard sha2 crate.
    Instrument: the mutation proofs recorded in the audit (each
