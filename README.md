@@ -489,7 +489,7 @@ The lifecycle, once per boot then per session:
 Identity and integrity, offline on every binary:
 
     zenictra -V             # the build facts, the owner identity, the executable's SHA-256
-    zenictra sig            # the embedded owner mark, the same digest, the verify commands
+    zenictra sig            # the owner mark, the toolchain, the digest, the D4 row, the verify commands
 
 Upstream, online and throttled (night-cybergym-8, the zyntralium
 reference contract): one curl round-trip per hour per user, a root
