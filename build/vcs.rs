@@ -57,10 +57,10 @@
 //! foreign HEAD.
 //!
 //! One normalizer keeps the sources in one canonical lowercase
-//! 7-char shape, and "unknown" survives only when every step fails
-//! (a tarball built from a non-git source with no authored
-//! carrier, unreachable in the shipping pipeline).
-
+//! 7-char shape, and the fallback survives only when every step
+//! fails: a registry extract answers "unavailable (registry
+//! package)" by name (night-critical-estate-20), a git-less source
+//! checkout answers the plain "unknown" it always carried.
 use std::process::Command;
 
 /// The repo-root law's probe (night-cyberblade-1): `git rev-parse

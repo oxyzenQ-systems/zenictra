@@ -108,25 +108,35 @@ fn main() {
     // The commit-sha resolution chain, first hit wins (the module doc
     // names the lane each step serves). One normalizer keeps the
     // sources in one canonical 7-char lowercase shape.
-    let hash = vcs::git_short_sha()
+    let resolved = vcs::git_short_sha()
         .or_else(vcs::packaged_vcs_sha)
-        .or_else(vcs::authored_release_sha)
-        .unwrap_or_else(|| "unknown".to_string());
+        .or_else(vcs::authored_release_sha);
 
     // night-depth-hardening-1: provenance precision. A dirty work
     // tree must not present itself as the clean commit — the version
     // report and `sig` read this stamp as the binary's provenance.
     // The git-checkout lane answers `git status --porcelain`; the
     // registry lane answers the cargo-written `dirty` flag (git is
-    // absent there). "unknown" stays untouched — there is no commit
-    // to qualify.
+    // absent there). Only a resolved commit is qualified — an
+    // unavailable one never borrows dirt it cannot name.
     let tree_dirty = vcs::git_tree_dirty()
         .or_else(vcs::packaged_vcs_dirty)
         .unwrap_or(false);
-    let hash = if hash != "unknown" && tree_dirty {
-        format!("{hash}-dirty")
-    } else {
-        hash
+    let hash = match resolved {
+        Some(sha) if tree_dirty => format!("{sha}-dirty"),
+        Some(sha) => sha,
+        // night-critical-estate-20: the honest fallback. A registry
+        // extract (this build rides the prebuilt lane: no nested
+        // package exists) has no `.git` to ask, and when neither
+        // vcs carrier rode the tarball the commit is genuinely
+        // unknown - the report says so by name, never a bare
+        // "unknown" that reads like a malformed hash. A source
+        // checkout without git keeps the plain "unknown" it always
+        // carried.
+        None if !manifest_dir.join("ebpf").join("Cargo.toml").exists() => {
+            "unavailable (registry package)".to_string()
+        }
+        None => "unknown".to_string(),
     };
 
     println!("cargo:rustc-env=GIT_HASH={}", hash);
