@@ -29,22 +29,26 @@ fn strip_brand_spans(line: &str) -> String {
     out
 }
 
-/// The version report's line contract (night-critical-estate-2, the
-/// oQs standard): every identity line exactly once, in order —
-/// Build, Commit, Build-time, Author, Publisher, License, the
-/// Copyright line, Source, then the Binary SHA-256 block — and no
-/// verdict wording anywhere: no "Official Build", no
-/// "Depth-matrix", no "Signature:" line.
 #[test]
 fn version_report_carries_the_identity_line_contract() {
     let body = version_body_with(fixture_digest());
+    // The geometry (night-critical-estate-15): every fact row is the
+    // identity row — the label padded to fifteen columns, one space.
+    for (label, value) in [
+        ("Build:", crate::info::build::build_label()),
+        (
+            "Owner:",
+            crate::info::identity::author_display().to_string(),
+        ),
+        ("Publisher:", crate::info::identity::PUBLISHER.to_string()),
+    ] {
+        let row = crate::output::row(label, &value);
+        let count = body.matches(&row).count();
+        assert_eq!(count, 1, "row must appear exactly once: {row:?}");
+    }
     for line in [
-        "Author: rezky_nightky (oxyzenQ)",
-        "Publisher: oxyzenQ-systems",
-        "License: AGPL-3.0-only OR LicenseRef-Commercial",
+        "License:",
         "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)",
-        "Source: https://github.com/oxyzenQ-systems/zenictra",
-        "Binary SHA-256:",
     ] {
         let count = body.lines().filter(|l| l.contains(line)).count();
         assert_eq!(count, 1, "line must appear exactly once: {line}");
@@ -69,40 +73,71 @@ fn version_report_carries_the_identity_line_contract() {
             .unwrap_or_else(|| panic!("{prefix} line present: {lines:?}"))
     };
     let order = [
-        position("Build: "),
-        position("Commit: "),
-        position("Build-time: "),
-        position("Author: "),
-        position("Publisher: "),
-        position("License: "),
+        position("Build:"),
+        position("Commit:"),
+        position("Build-time:"),
+        position("Compiler:"),
+        position("eBPF rustc:"),
+        position("bpf-linker:"),
+        position("Owner:"),
+        position("Publisher:"),
+        position("License:"),
         position("Copyright (c) "),
-        position("Source: "),
+        position("Source:"),
         position("Binary SHA-256:"),
     ];
     assert!(
         order.windows(2).all(|w| w[0] < w[1]),
         "documented order, got {order:?}"
     );
-    // The supplied digest renders verbatim under its label; a named
-    // failure renders as a named absence, never as a digest.
-    assert!(body.contains(&format!("             {}", "ab".repeat(32))));
+    // One row per fact, no blank line inside the body, and the digest
+    // on its own row — the supplied digest verbatim; a named failure
+    // renders as a named absence, never as a digest.
+    assert!(!body.contains("\n\n"), "compact: {body:?}");
+    assert!(body.contains(&format!("Binary SHA-256: {}", "ab".repeat(32))));
     let absent = version_body_with(Err("cannot open the image".into()));
-    assert!(absent.contains("             unavailable: cannot open the image"));
+    assert!(absent.contains("Binary SHA-256: unavailable: cannot open the image"));
 }
 
-/// The identity lines are the canonical identity module's facts —
-/// the single source — never literals maintained beside it.
 #[test]
 fn version_report_identity_lines_come_from_the_canonical_module() {
     let body = version_body_with(fixture_digest());
-    assert!(body.contains(&format!(
-        "Author: {}",
+    assert!(body.contains(&crate::output::row(
+        "Owner:",
         crate::info::identity::author_display()
     )));
-    assert!(body.contains(&format!("Publisher: {}", crate::info::identity::PUBLISHER)));
-    assert!(body.contains(&format!("Source: {}", crate::info::identity::REPOSITORY)));
+    assert!(body.contains(&crate::output::row(
+        "Publisher:",
+        crate::info::identity::PUBLISHER
+    )));
+    assert!(body.contains(&crate::output::row(
+        "Source:",
+        crate::info::identity::REPOSITORY
+    )));
     assert!(body.contains(crate::info::identity::COPYRIGHT_LINE));
-    assert!(body.contains(&format!("License: {}", crate::info::identity::LICENSE_SPDX)));
+    assert!(body.contains(&crate::output::row(
+        "License:",
+        crate::info::identity::LICENSE_SPDX
+    )));
+    // The toolchain rows are the compile-time stamps — the userspace
+    // rustc cargo drove, the eBPF nightly and the bpf-linker the
+    // build script bound in — never literals maintained beside them.
+    let toolchain = crate::info::build::Toolchain::current();
+    assert!(
+        toolchain.ebpf_rustc.is_some(),
+        "the test build stamps the eBPF toolchain"
+    );
+    assert!(
+        toolchain.bpf_linker.is_some(),
+        "the test build stamps the bpf-linker"
+    );
+    for (label, value) in [
+        ("Compiler:", toolchain.rustc),
+        ("eBPF rustc:", toolchain.ebpf_rustc.unwrap_or_default()),
+        ("bpf-linker:", toolchain.bpf_linker.unwrap_or_default()),
+    ] {
+        assert!(body.contains(&crate::output::row(label, value)), "{label}");
+    }
 }
 
 /// The Binary SHA-256 block carries a 64-hex digest of THIS test
@@ -113,9 +148,6 @@ fn fixture_digest() -> Result<String, String> {
     Ok("ab".repeat(32))
 }
 
-/// The digest cross-check, against the REAL image: the block carries
-/// the 64-hex SHA-256 of this test binary, equal to an independent
-/// read of the image. File-backed, so Miri skips it by name.
 #[test]
 #[cfg_attr(
     miri,
@@ -125,9 +157,9 @@ fn the_binary_digest_block_is_a_sha256_fingerprint() {
     let body = version_body();
     let digest = body
         .lines()
-        .find(|l| l.starts_with("            ") && l.trim().len() == 64)
-        .expect("the indented digest line present")
-        .trim();
+        .find_map(|l| l.strip_prefix("Binary SHA-256: "))
+        .expect("the digest row present");
+    assert_eq!(digest.len(), 64, "{digest}");
     assert!(
         digest
             .bytes()
@@ -139,19 +171,20 @@ fn the_binary_digest_block_is_a_sha256_fingerprint() {
     assert_eq!(digest, expected);
 }
 
-/// night-ux-orion-2 contract: the License line exists in the exact
-/// contiguous form the release probe greps — assembled once from the
-/// manifest's own SPDX expression, both doors in the same bytes.
 #[test]
 fn license_line_is_the_contiguous_bytes_the_release_probe_greps() {
-    assert_eq!(
-        license_line(),
-        "License: AGPL-3.0-only OR LicenseRef-Commercial"
-    );
-    assert!(
-        version_body_with(fixture_digest())
-            .contains("License: AGPL-3.0-only OR LicenseRef-Commercial")
-    );
+    // The row: the label, whitespace only, the manifest's own SPDX
+    // expression to the end of the line — the shape the release
+    // probe greps (`^License:[[:space:]]+AGPL-...$`), assembled once.
+    let line = license_line();
+    let (label, value) = line
+        .trim_end()
+        .split_once(char::is_whitespace)
+        .expect("a label");
+    assert_eq!(label, "License:");
+    assert_eq!(value.trim_start(), "AGPL-3.0-only OR LicenseRef-Commercial");
+    assert!(line.ends_with('\n'));
+    assert!(version_body_with(fixture_digest()).contains(&line));
 }
 
 /// The Copyright line is the masterclass form — ONE contiguous
@@ -210,16 +243,15 @@ fn version_report_header_is_two_single_brand_lines() {
     assert_eq!(strip_brand_spans(second), ABOUT);
 }
 
-/// The Build-time stamp carries the Hinnant ISO 8601 shape
-/// (`YYYY-MM-DD HH:MMZ`) or the honest "unknown".
 #[test]
 fn build_time_stamp_shape_is_iso8601_yyyy_mm_dd_hh_mm_z() {
     let body = version_body_with(fixture_digest());
     let line = body
         .lines()
-        .find(|l| l.starts_with("Build-time: "))
+        .find(|l| l.starts_with("Build-time:"))
         .expect("Build-time line present")
-        .trim_start_matches("Build-time: ");
+        .trim_start_matches("Build-time:")
+        .trim();
     assert!(
         line == "unknown"
             || (line.len() == 17
@@ -241,5 +273,8 @@ fn one_renderer_carries_the_version_constant() {
         strip_brand_spans(header.lines().next().unwrap()),
         format!("zenictra: v{}", crate::info::identity::VERSION)
     );
-    assert!(body.contains(&format!("Build: {}", crate::info::build::build_label())));
+    assert!(body.contains(&crate::output::row(
+        "Build:",
+        &crate::info::build::build_label()
+    )));
 }

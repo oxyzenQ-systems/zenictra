@@ -177,17 +177,21 @@ both offline:
 
 renders the version, the build label (`pro-<platform>` on a release
 download, `local-...` on a self-built binary), the commit, the build
-time, the author, the publisher, the license, the copyright, the
-source URL, and the **SHA-256 of the running executable**, computed
-when you ask:
+time, the compiler (the rustc that built the binary; the eBPF Rust
+toolchain and the bpf-linker that built the embedded object), the
+owner, the publisher, the license, the copyright, the source URL,
+and the **SHA-256 of the running executable**, computed when you ask:
 
     ./zenictra sig
 
 renders the embedded owner mark's state (`EMBEDDED` when the record
 in the ELF section `.oxyzenq.owner` decodes and its trailing digest
-agrees), the identity fields it carries, the same executable digest,
-and the exact `gh attestation verify` command for this release. It
-exits 0 when the mark is intact and 1 when it is not.
+agrees), the identity fields it carries, the toolchain, the same
+executable digest, the D4 row — the SHA-256 of the embedded eBPF
+object, `PASS` when it equals the digest the build stamped over those
+bytes — and the exact `gpg --verify`, `sha256sum --check` and
+`gh attestation verify` commands for this release. It exits 0 when
+the mark is intact and D4 passes, and 1 otherwise.
 
 Two honest limits:
 
@@ -199,6 +203,11 @@ Two honest limits:
   archive — the two must match (the release lane asserts this on
   every shipped binary). A binary cannot contain the hash of itself,
   so this line is never a self-check.
+- The D4 row is the same kind of fact one level down: the embedded
+  eBPF object's SHA-256 against the digest the build stamped for it.
+  It catches a damaged or swapped object; the stamp rides in the
+  same binary, so it is no proof against a capable editor — the
+  signature and the attestation are.
 
 You can also inspect the owner mark without running the binary, with
 standard tooling only:

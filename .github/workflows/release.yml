@@ -417,17 +417,33 @@ jobs:
           # and the source URL all ride the same report.
           VERSION="${GITHUB_REF_NAME#v}"
           REPORT="$("${BIN}" -V)" || { echo "::error::the version report refuses to render"; exit 1; }
+          # The report's geometry (night-critical-estate-15): one row
+          # per fact, the label padded to fifteen columns — so the
+          # labeled rows are matched as whole rows with any padding,
+          # and the free-standing lines as fixed strings.
           for expected in \
             "zenictra: v${VERSION}" \
-            "Build: pro-${PLATFORM}" \
-            "Build-time: " \
-            "Author: rezky_nightky (oxyzenQ)" \
-            "Publisher: oxyzenQ-systems" \
-            "License: AGPL-3.0-only OR LicenseRef-Commercial" \
-            "Source: https://github.com/oxyzenQ-systems/zenictra" \
-            "Binary SHA-256:"; do
-            if ! printf '%s\n' "${REPORT}" | grep -Fq "${expected}"; then
+            "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)"; do
+            if ! printf '%s\n' "${REPORT}" | grep -Fq -e "${expected}"; then
               echo "::error::Expected '${expected}' in -V"
+              printf '%s\n' "${REPORT}"
+              exit 1
+            fi
+          done
+          for row in \
+            "^Build:[[:space:]]+pro-${PLATFORM}\$" \
+            "^Commit:[[:space:]]+[0-9a-f]{7,}(-dirty)?\$" \
+            "^Build-time:[[:space:]]+[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}Z\$" \
+            "^Compiler:[[:space:]]+rustc [0-9][^ ]* \(" \
+            "^eBPF rustc:[[:space:]]+nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}\$" \
+            "^bpf-linker:[[:space:]]+[0-9]+\.[0-9]+\.[0-9]+\$" \
+            "^Owner:[[:space:]]+rezky_nightky \(oxyzenQ\)\$" \
+            "^Publisher:[[:space:]]+oxyzenQ-systems\$" \
+            "^License:[[:space:]]+AGPL-3\.0-only OR LicenseRef-Commercial\$" \
+            "^Source:[[:space:]]+https://github\.com/oxyzenQ-systems/zenictra\$" \
+            "^Binary SHA-256:[[:space:]]+[0-9a-f]{64}\$"; do
+            if ! printf '%s\n' "${REPORT}" | grep -Eq -e "${row}"; then
+              echo "::error::Expected a row matching '${row}' in -V"
               printf '%s\n' "${REPORT}"
               exit 1
             fi
@@ -444,8 +460,8 @@ jobs:
           # SHA-256 the binary prints for ITSELF must equal what
           # coreutils' sha256sum reads off the same file — the digest
           # is computed for real, never stamped or folded.
-          # The digest line is the indented line under the label.
-          DIGEST_LINE_AWK='/^Binary SHA-256:/ { getline; gsub(/^[[:space:]]+/, ""); print; exit }'
+          # The digest is the Binary SHA-256 row's value.
+          DIGEST_LINE_AWK='/^Binary SHA-256:/ { print $NF; exit }'
           REPORTED="$(printf '%s\n' "${REPORT}" | awk "${DIGEST_LINE_AWK}")"
           MEASURED="$(sha256sum "${BIN}" | awk '{print $1}')"
           if [ -z "${REPORTED}" ] || [ "${REPORTED}" != "${MEASURED}" ]; then
@@ -461,14 +477,27 @@ jobs:
             exit 1
           fi
           for expected in \
-            "Owner Mark:  EMBEDDED" \
-            "Author:      rezky_nightky (oxyzenQ)" \
-            "Publisher:   oxyzenQ-systems" \
             "--repo oxyzenQ-systems/zenictra" \
             "--signer-workflow .github/workflows/release.yml" \
+            "gpg --verify zenictra-v${VERSION}-linux-amd64-v3-musl.tar.gz.asc" \
+            "sha256sum --check zenictra-v${VERSION}-linux-amd64-v3-musl.tar.gz.sha256sum" \
             "Embedded identity is attribution, not proof of authenticity."; do
-            if ! printf '%s\n' "${SIG_REPORT}" | grep -Fq "${expected}"; then
+            if ! printf '%s\n' "${SIG_REPORT}" | grep -Fq -e "${expected}"; then
               echo "::error::Expected '${expected}' in the sig report"
+              printf '%s\n' "${SIG_REPORT}"
+              exit 1
+            fi
+          done
+          for row in \
+            "^Owner Mark:[[:space:]]+EMBEDDED " \
+            "^Project:[[:space:]]+zenictra ${VERSION}\$" \
+            "^Build:[[:space:]]+pro-${PLATFORM}\$" \
+            "^Compiler:[[:space:]]+rustc [0-9]" \
+            "^Owner:[[:space:]]+rezky_nightky \(oxyzenQ\)\$" \
+            "^Publisher:[[:space:]]+oxyzenQ-systems\$" \
+            "^Binary SHA-256:[[:space:]]+[0-9a-f]{64}\$"; do
+            if ! printf '%s\n' "${SIG_REPORT}" | grep -Eq -e "${row}"; then
+              echo "::error::Expected a row matching '${row}' in the sig report"
               printf '%s\n' "${SIG_REPORT}"
               exit 1
             fi
@@ -507,7 +536,7 @@ jobs:
           # readable on a refusal.
           SIG_REPORT="$("${BIN}" sig || true)"
           D4_ROW='^D4 eBPF-object-integrity  PASS — zenictra-tap SHA-256 [0-9a-f]{64}$'
-          if ! printf '%s\n' "${SIG_REPORT}" | grep -Eq "${D4_ROW}"; then
+          if ! printf '%s\n' "${SIG_REPORT}" | grep -Eq -e "${D4_ROW}"; then
             echo "::error::the sig report carries no D4 PASS row for the embedded eBPF"
             echo "object"
             printf '%s\n' "${SIG_REPORT}"

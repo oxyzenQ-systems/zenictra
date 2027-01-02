@@ -23,15 +23,18 @@ fn repo_slug() -> &'static str {
 
 /// Render the full report. The text is stable by contract (the tests
 /// pin its shape, like the `-V` report): the section header, the
-/// owner mark's state and the identity fields, the build facts, the
-/// running image's SHA-256, the external verification commands, the
-/// closing honesty note, then the host's attestation log summary.
+/// owner mark's state, the identity rows and the toolchain rows in
+/// the shared fifteen-column geometry, the running image's SHA-256,
+/// the D4 row, the external verification commands, the closing
+/// honesty note, then the host's attestation log summary.
 pub(crate) fn render(facts: &SigFacts) -> String {
+    use crate::output::row;
     let mut text = String::new();
     text.push_str(&crate::output::section("zenictra — identity and integrity"));
     text.push('\n');
     text.push_str(&format!(
-        "Owner Mark:  {}   (section {}, record v{}, trailing SHA-256 {})\n",
+        "{:<15} {}  ({}, record v{}, trailing SHA-256 {})\n",
+        "Owner Mark:",
         facts.mark_word,
         crate::info::mark::SECTION,
         crate::info::mark::VERSION,
@@ -42,48 +45,55 @@ pub(crate) fn render(facts: &SigFacts) -> String {
         }
     ));
     if let Some(f) = &facts.fields {
-        text.push_str(&format!("Project:     {} {}\n", f.project, f.version));
-        text.push_str(&format!("Author:      {}\n", f.author));
-        text.push_str(&format!("Publisher:   {}\n", f.publisher));
-        text.push_str(&format!("License:     {}\n", f.license));
-        text.push('\n');
-        text.push_str(&format!("Build:       {}\n", f.build));
-        text.push_str(&format!("Commit:      {}\n", f.commit));
-        text.push_str(&format!("Target:      {}\n", f.target));
-        text.push_str(&format!("Source:      {}\n", f.repository));
         let [[compiler, ebpf_rustc, bpf_linker]] = [facts.toolchain.values()];
-        text.push_str(&format!(
-            "Compiler:     {compiler}\n\
-             eBPF rustc:   {ebpf_rustc}\n\
-             bpf-linker:   {bpf_linker}\n"
-        ));
+        for (label, value) in [
+            ("Project:", format!("{} {}", f.project, f.version)),
+            ("Commit:", f.commit.clone()),
+            ("Build:", f.build.clone()),
+            ("Compiler:", compiler.to_string()),
+            ("eBPF rustc:", ebpf_rustc.to_string()),
+            ("bpf-linker:", bpf_linker.to_string()),
+            ("Owner:", f.author.clone()),
+            ("Publisher:", f.publisher.clone()),
+            ("License:", f.license.clone()),
+            ("Source:", f.repository.clone()),
+        ] {
+            text.push_str(&row(label, &value));
+        }
     } else {
-        text.push_str("             the record's fields cannot be read — see the state above\n");
+        text.push_str(&format!(
+            "{:<15} the record's fields cannot be read — see the state above\n",
+            ""
+        ));
     }
-    text.push('\n');
-    text.push_str("Binary SHA-256:\n");
-    match &facts.binary_sha256 {
-        Ok(hex) => text.push_str(&format!("             {hex}\n")),
-        Err(why) => text.push_str(&format!("             unavailable: {why}\n")),
-    }
+    let digest = match &facts.binary_sha256 {
+        Ok(hex) => hex.clone(),
+        Err(why) => format!("unavailable: {why}"),
+    };
+    text.push_str(&row("Binary SHA-256:", &digest));
     text.push_str(&tap_object_line(
         crate::ebpf::attest::TAP_OBJECT_NAME,
         &facts.tap_object,
     ));
     text.push('\n');
+    let archive = format!(
+        "zenictra-v{}-linux-amd64-v3-musl.tar.gz",
+        crate::info::identity::VERSION
+    );
     text.push_str(
-        "Embedded identity is attribution, not proof of authenticity. To verify a\n\
-         downloaded release against the published record:\n",
+        "Verify a downloaded release against the published record (docs/VERIFY_RELEASE.md):\n",
     );
     text.push_str(&format!(
-        "  gh attestation verify ./zenictra-v{}-linux-amd64-v3-musl.tar.gz \\\n\
-         \x20   --repo {} \\\n\
-         \x20   --signer-workflow .github/workflows/release.yml\n",
-        crate::info::identity::VERSION,
+        "  gpg --verify {archive}.asc \\\n\x20     {archive}\n"
+    ));
+    text.push_str(&format!("  sha256sum --check {archive}.sha256sum\n"));
+    text.push_str(&format!(
+        "  gh attestation verify ./{archive} \\\n\
+         \x20     --repo {} \\\n\
+         \x20     --signer-workflow .github/workflows/release.yml\n",
         repo_slug()
     ));
-    text.push_str("  sha256sum -c SHA256SUMS\n");
-    text.push('\n');
+    text.push_str("Embedded identity is attribution, not proof of authenticity.\n");
     text.push_str(&attest_log_line(facts));
     text
 }

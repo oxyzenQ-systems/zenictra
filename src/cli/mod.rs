@@ -48,8 +48,11 @@ pub(crate) use crate::info::identity::COPYRIGHT_LINE;
 /// grepping the rendered report, so the line is assembled once here
 /// from the manifest's own SPDX expression — the exact string every
 /// source header carries, both doors in the same bytes.
+/// The License row, in the identity surfaces' geometry: the label,
+/// whitespace, the manifest's own SPDX expression — nothing else
+/// between (the release probe greps exactly that shape).
 pub(crate) fn license_line() -> String {
-    format!("License: {}", crate::info::identity::LICENSE_SPDX)
+    crate::output::row("License:", crate::info::identity::LICENSE_SPDX)
 }
 
 /// The header clap's `version` attribute carries: the brand line
@@ -81,33 +84,29 @@ fn version_body_with(executable_digest: Result<String, String>) -> String {
     use crate::info::{build, identity};
     let toolchain = build::Toolchain::current();
     let [[compiler, ebpf_rustc, bpf_linker]] = [toolchain.values()];
-    format!(
-        "Build: {}\n\
-         Commit: {}\n\
-         Compiler: {compiler}\n\
-         eBPF rustc: {ebpf_rustc}\n\
-         bpf-linker: {bpf_linker}\n\
-         Build-time: {}\n\
-         Author: {}\n\
-         Publisher: {}\n\
-         {}\n\
-         {}\n\
-         Source: {}\n\n\
-         Binary SHA-256:\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20{}",
-        build::build_label(),
-        build::build_hash(),
-        build::build_time(),
-        identity::author_display(),
-        identity::PUBLISHER,
-        license_line(),
-        identity::COPYRIGHT_LINE,
-        identity::REPOSITORY,
-        match executable_digest {
-            Ok(hex) => hex,
-            Err(why) => format!("unavailable: {why}"),
-        },
-    )
+    let digest = match executable_digest {
+        Ok(hex) => hex,
+        Err(why) => format!("unavailable: {why}"),
+    };
+    let mut body = String::new();
+    for (label, value) in [
+        ("Build:", build::build_label()),
+        ("Commit:", build::build_hash().to_string()),
+        ("Build-time:", build::build_time().to_string()),
+        ("Compiler:", compiler.to_string()),
+        ("eBPF rustc:", ebpf_rustc.to_string()),
+        ("bpf-linker:", bpf_linker.to_string()),
+        ("Owner:", identity::author_display().to_string()),
+        ("Publisher:", identity::PUBLISHER.to_string()),
+    ] {
+        body.push_str(&crate::output::row(label, &value));
+    }
+    body.push_str(&license_line());
+    body.push_str(identity::COPYRIGHT_LINE);
+    body.push('\n');
+    body.push_str(&crate::output::row("Source:", identity::REPOSITORY));
+    body.push_str(&crate::output::row("Binary SHA-256:", &digest));
+    body
 }
 
 /// Print the full version report for `-V` / `--version`: the brand
@@ -119,7 +118,7 @@ fn version_body_with(executable_digest: Result<String, String>) -> String {
 pub fn print_version_report() {
     let (header, body) = version_report_payload();
     crate::output::print_stdout_line(&header);
-    crate::output::print_stdout_line(&body);
+    crate::output::print_stdout_line(body.trim_end_matches('\n'));
 }
 
 /// The `-V` payload in its two terminal shapes, separated so the color
@@ -267,9 +266,10 @@ pub enum Commands {
     /// Render the identity and integrity report.
     ///
     /// The embedded owner mark's state, the identity fields, the
-    /// build facts, the running executable's SHA-256, and the
-    /// external verification commands. Exit 0 when the mark is
-    /// intact, 1 when it is not — a fact about the binary, never an
+    /// toolchain, the running executable's SHA-256, the embedded
+    /// eBPF object's integrity row (D4), and the external
+    /// verification commands. Exit 0 when the mark is intact and
+    /// D4 passes, 1 otherwise — facts about the binary, never an
     /// authenticity verdict.
     Sig,
 

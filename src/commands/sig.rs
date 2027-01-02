@@ -11,16 +11,16 @@
 //! - the embedded owner mark's state (`EMBEDDED` when the record in
 //!   `.oxyzenq.owner` decodes and its trailing SHA-256 agrees) and
 //!   the identity fields it carries;
-//! - the build facts (label, commit, target) and the running
-//!   executable's SHA-256, computed here and now from
-//!   `/proc/self/exe`;
+//! - the build facts (label, commit), the toolchain (rustc, the
+//!   eBPF nightly, bpf-linker), and the running executable's
+//!   SHA-256, computed here and now from `/proc/self/exe`;
 //! - D4, the embedded eBPF object's integrity: the embedded bytes
 //!   re-hashed in-process and compared with the digest the build
 //!   stamped over them (one row per embedded object);
 //! - the exact external verification commands for this repository —
-//!   the GitHub CLI attestation check and the published checksum
-//!   manifest — because a binary reading its own metadata proves
-//!   attribution, never authenticity;
+//!   the archive's GPG signature, its checksum sidecar, and the
+//!   GitHub CLI attestation check — because a binary reading its
+//!   own metadata proves attribution, never authenticity;
 //! - the host's attestation log summary (how many attaches this
 //!   host recorded, and the kernel seal of the last one) — host
 //!   state, not artifact integrity.
@@ -84,7 +84,7 @@ pub(crate) fn collect_facts() -> SigFacts {
 pub fn cmd_sig() {
     let facts = collect_facts();
     let text = sig_report::render(&facts);
-    crate::output::print_stdout_line(&text);
+    crate::output::print_stdout_line(text.trim_end_matches('\n'));
     if !facts.intact || !facts.tap_object.passes() {
         use std::io::Write;
         let _ = std::io::stdout().flush();

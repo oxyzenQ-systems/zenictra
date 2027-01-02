@@ -179,7 +179,7 @@ def main() -> int:
 
     # ── The log-line judge (the sig report's attest-log line) ─────
     ok_line, why = sm_drift._judge_log_line(
-        "Binary SHA-256:\n             " + "a" * 64 + "\n\n"
+        "Binary SHA-256: " + "a" * 64 + "\n\n"
         "attest-log  3 records on this host, last seal "
         "0123456789abcdef:114:912:880\n"
     )

@@ -265,6 +265,16 @@ pub fn field(label: &str, value: &str) -> String {
     format!("  {:<11} {}", label, value)
 }
 
+/// The identity surfaces' row (night-critical-estate-15): no indent,
+/// the label left-padded to fifteen columns, one space, the value,
+/// the newline — `Binary SHA-256: <64 hex>` is the widest row and
+/// fits an eighty-column terminal. `-V` and `sig` render every
+/// fact through this one helper, so the two surfaces share one
+/// geometry.
+pub(crate) fn row(label: &str, value: &str) -> String {
+    format!("{label:<15} {value}\n")
+}
+
 /// Broken-pipe-safe stdout write + newline: a failed write is dropped,
 /// never a panic (the zelynic `println_safe` semantic — `zenictra -V |
 /// head -1` must not kill the process with SIGPIPE-by-panic).

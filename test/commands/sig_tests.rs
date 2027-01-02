@@ -58,29 +58,28 @@ fn report_shape_is_stable() {
     let text = sig_report::render(&fixture_facts());
     let digest = "ab".repeat(32);
     for line in [
-        "Owner Mark:  EMBEDDED",
-        ".oxyzenq.owner",
-        "Project:     zenictra ",
-        "Author:      rezky_nightky (oxyzenQ)",
-        "Publisher:   oxyzenQ-systems",
-        "License:     AGPL-3.0-only OR LicenseRef-Commercial",
-        "Build:       local-linux-amd64-musl",
-        "Commit:      0123456",
-        "Target:      x86_64-unknown-linux-musl",
-        "Compiler:     rustc 1.101.0 (4fe83d837 2026-12-22)\n",
-        "eBPF rustc:   nightly-2026-09-18\n",
-        "bpf-linker:   0.11.1\n",
-        "Binary SHA-256:",
+        "Owner Mark:     EMBEDDED  (.oxyzenq.owner, record v1, trailing SHA-256 agrees)\n",
+        "Project:        zenictra 80.0.0\n",
+        "Commit:         0123456\n",
+        "Build:          local-linux-amd64-musl\n",
+        "Owner:          rezky_nightky (oxyzenQ)\n",
+        "Publisher:      oxyzenQ-systems\n",
+        "License:        AGPL-3.0-only OR LicenseRef-Commercial\n",
+        "Compiler:       rustc 1.101.0 (4fe83d837 2026-12-22)\n",
+        "eBPF rustc:     nightly-2026-09-18\n",
+        "bpf-linker:     0.11.1\n",
+        "Binary SHA-256: ",
         digest.as_str(),
         &format!(
-            "D4 eBPF-object-integrity  PASS — zenictra-tap SHA-256 {}",
+            "D4 eBPF-object-integrity  PASS — zenictra-tap SHA-256 {}\n",
             "cd".repeat(32)
         ),
+        "gpg --verify zenictra-v80.0.0-linux-amd64-v3-musl.tar.gz.asc \\\n",
+        "sha256sum --check zenictra-v80.0.0-linux-amd64-v3-musl.tar.gz.sha256sum\n",
         "gh attestation verify ./zenictra-v",
         "--repo oxyzenQ-systems/zenictra",
         "--signer-workflow .github/workflows/release.yml",
-        "sha256sum -c SHA256SUMS",
-        "Embedded identity is attribution, not proof of authenticity.",
+        "Embedded identity is attribution, not proof of authenticity.\n",
         "attest-log  1 record on this host, last seal 0123456789abcdef:114:912:880",
     ] {
         assert!(text.contains(line), "the report carries {line:?}:\n{text}");
@@ -116,9 +115,9 @@ fn unavailable_facts_render_as_named_absences() {
     facts.fields = None;
     facts.intact = false;
     let text = sig_report::render(&facts);
-    assert!(text.contains("Owner Mark:  UNREADABLE"));
+    assert!(text.contains("Owner Mark:     UNREADABLE"));
     assert!(text.contains("the record's fields cannot be read"));
-    assert!(!text.contains("Author:"));
+    assert!(!text.contains("Owner:          "));
 }
 
 /// The D4 row's failing shapes: a mismatch names the embedded digest
