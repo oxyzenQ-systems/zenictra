@@ -7143,6 +7143,26 @@ green, zero skips — tap lifecycle, injected letters (median latency
   `GPG_SUBKEY_PW` sign every release archive, and the release job
   verifies every `.asc` with the tracked public key.
 
+### night-critical-estate-18..20 (2027-01-03) — the final micro-corrections: copyright last, .oxyzenQ.owner, an honest registry commit
+
+- `-V` ends with the copyright line and nothing follows it: Build,
+  Commit, Build-time, the toolchain rows, Owner, Publisher, License,
+  Source, Binary SHA-256, then
+  `Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)` as the last output
+  line (a regression test pins it twice). `sig` keeps its own shape.
+- The owner-mark section's canonical, case-sensitive name is
+  `.oxyzenQ.owner` (capital Q) - renamed in the codec's SECTION
+  constant, the link_section attribute, the independent reader, the
+  release lane's readelf assertion, the tests, and the active
+  documentation. The record schema and its trailing SHA-256
+  verification are untouched.
+- A registry extract with no vcs carrier reports
+  `Commit: unavailable (registry package)` in `-V`, `sig`, the
+  doctor, and the owner mark's commit field - never a bare "unknown"
+  that reads like a malformed hash; a git-less source checkout keeps
+  "unknown", and a tarball carrying the authored release commit still
+  reports the real commit id.
+
 ### night-critical-estate-12..16 (2027-01-03) — the correction pass: GPG asset signing restored, per-archive sidecars, D4 back in sig, the toolchain in the metadata, quiet surfaces
 
 - The owner audited the redesign and returned targeted corrections

@@ -243,3 +243,17 @@ replayed against the live reports with GNU grep before the push.
 - One digest standard: SHA-256 — coreutils on the host and in the
   gates, the `sha2` crate in the tree.
 
+## 8. The final micro-corrections (2027-01-03, night-critical-estate-18..20)
+
+Narrowly scoped, per the owner's list; no redesign.
+
+| Correction | What changed | Proof |
+| --- | --- | --- |
+| Copyright placement in `-V` | the copyright line moved to the ABSOLUTE bottom - after Build, Commit, Build-time, the toolchain rows, Owner, Publisher, License, Source, Binary SHA-256 - and nothing follows it | the regression test pins the body's last line to the exact masterclass form and to the canonical constant; replayed on the release-shaped musl artifact |
+| Canonical D1 section name | `.oxyzenQ.owner` (capital Q) everywhere the name lives: the SECTION constant, the link_section attribute, the independent reader, the release lane's readelf assertion, the tests, the active docs; the record schema and the trailing SHA-256 untouched | readelf lists `.oxyzenQ.owner`; `inspect-owner-mark.py` decodes the record (digest OK); `sig` reports EMBEDDED with the new name, exit 0; the section survives a further `strip --strip-all` |
+| Registry package metadata | an extract with no vcs carrier reports `Commit: unavailable (registry package)` in `-V`, `sig`, the doctor and the owner mark's commit field; a git-less source checkout keeps "unknown"; a carried release commit still reports the real id | a real `cargo package` extract built and verified: the three surfaces and the mark all carry the honest string, digest OK, exit 0 |
+
+Validation of the pass: 554 tests, both gates, and the release-shaped
+musl artifact (the rows are recorded in section 7's table, re-run on
+the renamed artifact). No release tag, no publish.
+
