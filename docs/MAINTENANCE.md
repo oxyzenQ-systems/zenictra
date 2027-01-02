@@ -152,13 +152,20 @@ answers the question you are asking.
    sections are yours to place.
 2. The release commit lands; let the fleet run green.
 3. Tag `vX.Y.Z` (strict v-semver; a hyphen suffix marks the
-   pre-release — the hyphen law classifies it).
+   pre-release — the hyphen law classifies it) with an ANNOTATED,
+   GPG-signed tag, cut at your own console: `git tag -s vX.Y.Z`. The
+   Release lane refuses a lightweight or unsigned tag, a tag whose
+   signature does not verify under the pinned primary fingerprint
+   (`assets/gpg/pinned-maintainer-fpr.txt`), and a tag that does not
+   point at the commit it builds. Your private key never enters CI.
 4. The Release lane builds the v3 static-musl artifact (the one
    musl leg — the shipping shape is fully static, no glibc floor),
-   the three
-   checksums, and (when the signing secrets are configured) the
-   pinned-signer GPG signatures; the release job asserts the
-   inventory, ships the draft, and publishes.
+   writes `SHA256SUMS` over the final archive, verifies the binary's
+   own identity surfaces and its embedded owner mark, and — in the
+   release job alone — mints the artifact attestation over the
+   archive and the manifest and verifies it with the GitHub CLI; the
+   release job then asserts the inventory, ships the draft, and
+   publishes.
 5. The crates-io lane waits for the whole board to be green, runs
    the 413 size gate, probes the registry for idempotency, and
    publishes with the token secret.

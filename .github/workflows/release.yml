@@ -28,14 +28,22 @@
 #     release binary and the rebuilt binary are the same bytes;
 #   - the nested eBPF staging rides the same bootstrap every lane
 #     carries (build.rs's env-cleaned nested lane is deterministic);
+#   - the authorization (night-critical-estate-2): the tag must be
+#     an annotated, GPG-signed tag whose signature verifies against
+#     the owner's pinned public key (assets/gpg/, the primary
+#     fingerprint 42A3798A67CAA831A6B3A9269877FF11433117A3) in an
+#     isolated keyring, and it must point at the exact commit being
+#     built. The owner's private key never enters CI: the signed tag
+#     authorizes the SOURCE, cut at the owner's console;
 #   - the artifact: one flat tarball per platform (zenictra + LICENSE
 #     + README.md, the flat-archive invariant, asserted after packing)
-#     with three checksums (SHA-512 classical, BLAKE3-256, SHAKE256
-#     quantum-resistant);
-#   - the signature: GPG detached ASCII-armored signatures, signed by
-#     the owner's SIGN-CI subkey with the fingerprint pinned below —
-#     a PUBLIC fingerprint, never a secret. When the secrets are not
-#     configured the release ships checksums-only, never blocked;
+#     with one checksum manifest, SHA256SUMS (coreutils' sha256sum,
+#     the owner's single standard digest);
+#   - the provenance: a GitHub artifact attestation (SLSA build
+#     provenance through actions/attest, OIDC-bound to this workflow
+#     and this repository) over the final archive and the checksum
+#     manifest, minted in the release job over the exact files being
+#     uploaded and verified with the GitHub CLI before the publish;
 #   - the publish: the release job asserts the asset inventory before
 #     the upload (the upload list is what dist/ actually holds), then
 #     creates the draft and un-drafts it — a failed upload never
@@ -121,6 +129,86 @@ jobs:
               exit 1
               ;;
           esac
+
+      - name: Checkout the tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
+        with:
+          persist-credentials: false
+          # The tag object itself must be present: a lightweight
+          # checkout of the commit carries no signature to verify.
+          fetch-depth: 0
+
+      # ── The owner's release authorization (night-critical-estate-2) ──
+      # A tag's textual shape authorizes nothing. The release tag must
+      # be an ANNOTATED tag carrying an OpenPGP signature that verifies
+      # against the owner's pinned public key — the key this
+      # repository tracks under assets/gpg/ — and it must point at the
+      # exact commit the build will check out. Verification runs in an
+      # isolated, throwaway keyring and reads gpg's machine status
+      # protocol (never prose): GOODSIG and VALIDSIG, with the primary
+      # key fingerprint pinned. Any subkey of the pinned primary may
+      # sign; no other key can. The owner's private key is never here:
+      # the tag is cut at the owner's console.
+      - name: Verify the owner's signed release tag
+        env:
+          REF: ${{ github.ref_name }}
+          BUILT_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          TAG="${REF}"
+          PINNED="$(tr -d '[:space:]' < assets/gpg/pinned-maintainer-fpr.txt)"
+          [ "${#PINNED}" -eq 40 ] || { echo "::error::the pinned fingerprint file is malformed"; exit 1; }
+          if [ "$(git cat-file -t "refs/tags/${TAG}")" != "tag" ]; then
+            echo "::error::${TAG} is a lightweight tag - the release tag must be"
+            echo "an annotated, GPG-signed tag cut by the owner"
+            exit 1
+          fi
+          export GNUPGHOME="${RUNNER_TEMP}/gnupg-verify"
+          mkdir -p "${GNUPGHOME}"
+          chmod 700 "${GNUPGHOME}"
+          gpg --batch --quiet --import assets/gpg/maintainer-9877FF11433117A3.asc
+          # Split the tag object: everything before the armored
+          # signature is the signed body; the armor itself is the
+          # detached signature gpg verifies over that body.
+          git cat-file tag "refs/tags/${TAG}" > "${RUNNER_TEMP}/tag.object"
+          awk '/^-----BEGIN PGP SIGNATURE-----$/ { exit } { print }' \
+            "${RUNNER_TEMP}/tag.object" > "${RUNNER_TEMP}/tag.body"
+          awk '/^-----BEGIN PGP SIGNATURE-----$/ { armed = 1 } armed { print }' \
+            "${RUNNER_TEMP}/tag.object" > "${RUNNER_TEMP}/tag.signature"
+          [ -s "${RUNNER_TEMP}/tag.signature" ] \
+            || { echo "::error::${TAG} carries no OpenPGP signature - cut it signed: git tag -s ${TAG}"; exit 1; }
+          set +e
+          STATUS="$(gpg --batch --status-fd 1 --trust-model always \
+            --verify "${RUNNER_TEMP}/tag.signature" "${RUNNER_TEMP}/tag.body" 2>"${RUNNER_TEMP}/tag.gpg.err")"
+          RC=$?
+          set -e
+          # Every status line carries the "[GNUPG:] " prefix; the
+          # patterns and the field positions below count it.
+          printf '%s\n' "${STATUS}" \
+            | grep -E '^\[GNUPG:\] (GOODSIG|VALIDSIG|BADSIG|ERRSIG|NODATA|EXPKEYSIG|REVKEYSIG) ' \
+            || true
+          sed 's/^/  gpg: /' "${RUNNER_TEMP}/tag.gpg.err" || true
+          if [ "${RC}" -ne 0 ] || ! printf '%s\n' "${STATUS}" | grep -q '^\[GNUPG:\] GOODSIG '; then
+            echo "::error::the signature on tag ${TAG} did not verify (gpg exit ${RC})"
+            exit 1
+          fi
+          # VALIDSIG's last field is the PRIMARY key fingerprint (the
+          # second field is the signing key or subkey).
+          SIGNER_PRIMARY="$(printf '%s\n' "${STATUS}" \
+            | awk '/^\[GNUPG:\] VALIDSIG / { print $NF }' | head -n 1 | tr 'A-F' 'a-f')"
+          if [ "${SIGNER_PRIMARY}" != "$(printf '%s' "${PINNED}" | tr 'A-F' 'a-f')" ]; then
+            echo "::error::tag ${TAG} is signed under primary key ${SIGNER_PRIMARY:-unknown},"
+            echo "not the pinned maintainer key ${PINNED}"
+            exit 1
+          fi
+          TAGGED_COMMIT="$(git rev-parse "refs/tags/${TAG}^{commit}")"
+          if [ "${TAGGED_COMMIT}" != "${BUILT_COMMIT}" ]; then
+            echo "::error::tag ${TAG} points at ${TAGGED_COMMIT}, but this workflow runs on ${BUILT_COMMIT}"
+            exit 1
+          fi
+          echo "tag ${TAG}: Good signature by the pinned maintainer key ${PINNED}, pointing at ${BUILT_COMMIT}"
+          rm -rf "${GNUPGHOME}" "${RUNNER_TEMP}/tag.object" "${RUNNER_TEMP}/tag.body" \
+            "${RUNNER_TEMP}/tag.signature" "${RUNNER_TEMP}/tag.gpg.err"
 
   # ===========================================================================
   # Build (the x86-64 tier matrix, the release contract)
@@ -460,113 +548,18 @@ jobs:
           fi
           rm -rf "${STAGE}"
           cd dist
-          # Checksums: SHA-512 (classical) + BLAKE3-256 + SHAKE256
-          # (quantum-resistant). The b3sum lane: the official CLI from
-          # crates.io, version-pinned so the release digest is
-          # reproducible, --locked so its dependency graph can't drift
-          # under us. cargo install builds for the runner host (the
-          # matrix --target only affects the zenictra builds).
-          cargo install --locked b3sum@1.8.7 --quiet
-          command -v b3sum >/dev/null \
-            || { echo "::error::b3sum missing from PATH after install"; exit 1; }
-          sha512sum "${PKG}.tar.gz" > "${PKG}.tar.gz.sha512sum"
-          b3sum "${PKG}.tar.gz" > "${PKG}.tar.gz.b3sum"
-          python3 -c "
-          import hashlib
-          data = open('${PKG}.tar.gz', 'rb').read()
-          h = hashlib.shake_256(data).hexdigest(64)
-          print(f'{h}  ${PKG}.tar.gz')
-          " > "${PKG}.tar.gz.shake256"
+          # The checksum manifest (night-critical-estate-2): ONE file,
+          # SHA256SUMS, written by coreutils' own sha256sum over the
+          # final archive - the owner's single standard digest. The
+          # three former lanes (SHA-512, BLAKE3, SHAKE256) verified
+          # the same bytes three ways and are retired; the manifest
+          # is the artifact the attestation binds beside the archive.
+          sha256sum "${PKG}.tar.gz" > SHA256SUMS
+          sha256sum -c SHA256SUMS
 
           echo ""
           echo "=== Release artifacts ==="
           ls -lh
-
-      # =========================================================================
-      # GPG detached ASCII-armored signatures for every release tarball.
-      #
-      # Placement: signing runs HERE, in the build job, which holds no
-      # `contents: write` token (top-level default is read). The signing
-      # subkey therefore never enters the environment of the job that
-      # publishes the GitHub release — least privilege for the most
-      # sensitive secret in the pipeline.
-      #
-      # Contract: when the GPG_SUBKEY_SEC secret is not configured, the
-      # Import step exits 0 without exporting a signer, the Sign step's
-      # if-gate never fires, and the release ships checksums-only — no
-      # release is ever blocked on signing configuration.
-      #
-      # Signer pin: the import no longer picks whatever signing-capable
-      # key happens to land in the keyring — the release signs ONLY
-      # with the maintainer's SIGN-CI subkey, the fingerprint pinned
-      # below (ed25519, sign-only, expires 2029-12-05, primary
-      # 42A3798A67CAA831A6B3A9269877FF11433117A3 — the same pinned
-      # identity assets/gpg/ carries). The value is a PUBLIC
-      # fingerprint, not a secret; after the import the step greps the
-      # secret-key listing for that exact fingerprint and fails closed
-      # on any other keyring shape.
-      #
-      # Passphrase confinement: the passphrase NEVER enters
-      # GITHUB_ENV. The Import step keeps it in step-scoped env +
-      # stdin (--passphrase-fd 0, never a command line), the Sign
-      # step re-reads it from secrets directly in its own step env.
-      # =========================================================================
-      - name: Import GPG signing key
-        env:
-          GPG_SUBKEY_SEC: ${{ secrets.GPG_SUBKEY_SEC }}
-          GPG_SUBKEY_PW: ${{ secrets.GPG_SUBKEY_PW }}
-        run: |
-          set -euo pipefail
-          if [ -z "${GPG_SUBKEY_SEC}" ]; then
-            echo "GPG_SUBKEY_SEC secret not configured — skipping GPG signing"
-            exit 0
-          fi
-          EXPECTED_SIGNER_FPR="04A4E2E83F008DB5EDD3E3C8FE651912005874A7"
-          export GNUPGHOME="$RUNNER_TEMP/gnupg-sign"
-          # SC2174 split: with -p, mkdir's -m only applies to the deepest
-          # directory — create first, then pin the mode, so every level
-          # that materializes lands at 700 regardless.
-          mkdir -p "$GNUPGHOME"
-          chmod 700 "$GNUPGHOME"
-          if [ -n "${GPG_SUBKEY_PW}" ]; then
-            echo "${GPG_SUBKEY_PW}" | gpg --import --batch --yes \
-              --pinentry-mode loopback --passphrase-fd 0 \
-              <(echo "${GPG_SUBKEY_SEC}")
-          else
-            echo "${GPG_SUBKEY_SEC}" | gpg --import --batch --yes \
-              --pinentry-mode loopback
-          fi
-          # Fail closed on any keyring shape that does not hold the
-          # pinned SIGN-CI fingerprint — a wrong, partial, or absent
-          # import never graduates to signing.
-          if ! gpg --list-secret-keys --with-colons \
-              | awk -F: '/^fpr:/ {print $10}' \
-              | grep -qx "${EXPECTED_SIGNER_FPR}"; then
-            echo "::error::Imported keyring does not hold the pinned SIGN-CI subkey ${EXPECTED_SIGNER_FPR}"
-            gpg --list-secret-keys --with-colons 2>&1 | awk -F: '/^fpr:/ {print $10}' || true
-            exit 1
-          fi
-          echo "GPG_KEY_ID=${EXPECTED_SIGNER_FPR}" >> "$GITHUB_ENV"
-          echo "Imported GPG signing subkey: ${EXPECTED_SIGNER_FPR}"
-
-      - name: Sign artifacts (detached GPG signatures)
-        if: env.GPG_KEY_ID != ''
-        env:
-          GPG_SUBKEY_PW: ${{ secrets.GPG_SUBKEY_PW }}
-        run: |
-          set -euo pipefail
-          export GNUPGHOME="$RUNNER_TEMP/gnupg-sign"
-          for artifact in dist/*.tar.gz; do
-            if [ -n "${GPG_SUBKEY_PW}" ]; then
-              echo "${GPG_SUBKEY_PW}" | gpg --batch --yes --pinentry-mode loopback \
-                --passphrase-fd 0 --local-user "${GPG_KEY_ID}" \
-                --armor --detach-sign --output "${artifact}.asc" "${artifact}"
-            else
-              gpg --batch --yes --local-user "${GPG_KEY_ID}" \
-                --armor --detach-sign --output "${artifact}.asc" "${artifact}"
-            fi
-            echo "signed: ${artifact}.asc"
-          done
 
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, estate SHA pin
@@ -579,6 +572,10 @@ jobs:
   # ===========================================================================
   # Create GitHub Release — the publish half (the only write-token holder)
   # ===========================================================================
+  # The attestation permissions ride THIS job alone (least privilege):
+  # the OIDC token mints the short-lived signing certificate and the
+  # attestations permission stores the result. No pull-request
+  # workflow ever holds them, and the build job never does.
   release:
     name: Create GitHub Release
     needs: [validate, build]
@@ -586,6 +583,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, estate SHA pin
@@ -609,7 +608,7 @@ jobs:
           EXPECTED=()
           for platform in linux-amd64-v3-musl; do
             PKG="zenictra-v${VERSION}-${platform}"
-            EXPECTED+=("${PKG}.tar.gz" "${PKG}.tar.gz.sha512sum" "${PKG}.tar.gz.b3sum" "${PKG}.tar.gz.shake256")
+            EXPECTED+=("${PKG}.tar.gz" "SHA256SUMS")
           done
           MISSING=0
           for file in "${EXPECTED[@]}"; do
@@ -619,12 +618,11 @@ jobs:
             fi
           done
           if [ "$MISSING" != "0" ]; then exit 1; fi
-          echo "inventory: every expected artifact and checksum is present"
-          # The signature files are present when signing ran; their
-          # absence is the documented checksums-only shape, never an
-          # error.
-          ls dist/*.asc 2>/dev/null && echo "signatures: present" \
-            || echo "signatures: absent (the checksums-only shape — the signing secrets are not configured)"
+          echo "inventory: every expected artifact and the checksum manifest are present"
+          # The manifest must verify against the archive that came
+          # through the artifact round-trip - the bytes about to be
+          # uploaded are the bytes the manifest names.
+          (cd dist && sha256sum -c SHA256SUMS)
 
       - name: Enumerate release assets
         id: assets
@@ -653,6 +651,35 @@ jobs:
             echo "${LIST}"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
+
+      # ── The artifact attestation (night-critical-estate-2) ──────────
+      # A SLSA build provenance attestation over the EXACT files the
+      # upload below enumerates: the archive and the checksum
+      # manifest. actions/attest binds each subject's sha256 digest to
+      # this repository and this workflow through the job's OIDC
+      # token; a consumer verifies with the GitHub CLI. The action is
+      # pinned to a full commit SHA like every action in this tree.
+      - name: Attest the release artifacts
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2, estate SHA pin
+        with:
+          subject-path: |
+            dist/zenictra-v${{ needs.validate.outputs.version }}-linux-amd64-v3-musl.tar.gz
+            dist/SHA256SUMS
+
+      # The attestation is verified with the official GitHub CLI
+      # against the artifact still on disk BEFORE anything publishes:
+      # a provenance record the consumer's own command cannot verify
+      # is no provenance. The signer is pinned to this repository and
+      # this workflow file, so a valid attestation minted by any other
+      # workflow would fail here by name.
+      - name: Verify the attestation with the GitHub CLI
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh attestation verify "dist/zenictra-v${{ needs.validate.outputs.version }}-linux-amd64-v3-musl.tar.gz" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --signer-workflow .github/workflows/release.yml
 
       - name: Create Release (draft)
         # The release page is GitHub's own default (night-cybermaster-3,

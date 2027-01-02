@@ -4,154 +4,192 @@
 -->
 # Verifying Release Artifacts
 
-Every zenictra release ships **three** checksum files per archive,
-covering classical + post-quantum algorithms — and, when the owner's
-signing key is configured for the release lane, a GPG detached
-ASCII-armored signature (`.asc`) per archive. Verify at least one
-checksum before trusting a downloaded binary; verify the signature
-when it is present.
+Every zenictra release ships one archive, one checksum manifest
+(`SHA256SUMS`), and a GitHub artifact attestation over both. The
+trust chain is short and entirely external to the binary:
+
+    owner-signed GPG release tag
+        |
+    v
+    release workflow verifies the tag signature and its commit
+        |
+    v
+    pinned toolchain, locked dependencies, the project's gates
+        |
+    v
+    release build  ->  SHA256SUMS over the final archive
+        |
+    v
+    GitHub artifact attestation (actions/attest, OIDC-bound)
+        |
+    v
+    published release
+
+This page is the consumer's half: what to download, what to run,
+and what each check does and does not prove. The maintainer's half
+(cutting the signed tag) lives in [MAINTENANCE.md](MAINTENANCE.md).
 
 ## Artifacts
 
 One archive ships — the x86-64-v3 tier is the only one the release
-matrix compiles (the v3-only shipping contract, night-independent-4).
-The tarball name carries the platform tier the build matrix compiled:
+matrix compiles (the v3-only shipping contract). The tarball name
+carries the platform tier:
 
     zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz
 
 The binary inside is **fully static** (`static-pie` musl: no dynamic
 loader, no glibc version floor — zenictra is pure Rust, so the whole
 musl runtime is baked into the file). It runs on any Linux
-distribution with an x86-64-v3 CPU, no distribution package is a
-prerequisite. Verify the static posture yourself after unpacking:
+distribution with an x86-64-v3 CPU. Verify the static posture
+yourself after unpacking:
 
     readelf -l zenictra | grep INTERP || echo "static — no dynamic loader"
     readelf -d zenictra | grep NEEDED || echo "static — names no shared library"
 
 (Both must print nothing — the ABI truth; `ldd`'s refusal text varies
-with the binary shape, static-pie prints "statically linked", so the
-readelf pair is the stable instrument.)
+with the binary shape, so the readelf pair is the stable instrument.)
 
 Each archive is the flat invariant the release lane asserts before it
-ships: the binary, the LICENSE, and the README.md, at archive root —
-nothing else. Since night-cybermaster-6 the lane also packs every
-member root:root BY NUMBER and refuses the lane on any other owner
-(read it back with `tar --numeric-owner -tvf <archive>`): an
-extraction as root keeps the archive's owner, and an archive owned by
-the CI runner's uid would hand the binary to whichever local user
-happens to carry that uid. The v80.0.0-beta.1 archive predates that
-tripwire and carries the runner's uid (1001/1001); v80.0.0-rc.1 is
-the first release to ship the tripwire — verified by hand at
-release time: the published archive's checksum lane reads OK and
-every member extracts as 0/0. The instrument travels across the
-owner's repository family, and the family's state as of
-2027-01-01 is on record: this lane is the only one packing by
-number — the sibling Rust release lanes still bake the runner's
-uid (1001/1001) into their archives, and their own verify pages
-make no tripwire claim, so no claim is broken; the hardening has
-not spread yet.
+ships: the binary, the LICENSE, and the README.md, at archive root,
+every member owned root:root by number (`tar --numeric-owner -tvf
+<archive>` reads it back) — nothing else.
 
-| Companion file | Algorithm | Notes |
-| --- | --- | --- |
-| `.tar.gz.sha512sum` | SHA-512 | the classical checksum (`sha512sum -c`) |
-| `.tar.gz.b3sum` | BLAKE3-256 | the fast hash (`b3sum -c`) |
-| `.tar.gz.shake256` | SHAKE256-512 | the quantum-resistant digest (python3, below) |
-| `.tar.gz.asc` | GPG detached signature | present when the signing secrets are configured; its absence is the documented checksums-only shape, never a silent gap |
+| Companion file | What it is |
+| --- | --- |
+| `SHA256SUMS` | the archive's SHA-256, written by coreutils' `sha256sum` over the final archive |
+| artifact attestation | not a download: a signed provenance record GitHub stores for the archive and for `SHA256SUMS`, bound to this repository and to `.github/workflows/release.yml` |
+
+SHA-256 is the project's single digest. Earlier releases carried
+three checksum lanes per archive (SHA-512, BLAKE3, SHAKE256) and a
+GPG-signed tarball cut by a key held in CI; both are retired since
+night-critical-estate-2 — the same bytes verified three ways proved
+nothing once, and the owner's private key never belongs in CI. The
+historical sidecars on those releases remain valid for the files
+they shipped with.
 
 ## Verify a checksum
 
-    sha512sum -c zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.sha512sum
+    sha256sum -c SHA256SUMS
 
-or, for BLAKE3:
+The manifest names the archive by its file name, so run it in the
+directory that holds both files. A mismatch means the archive is
+not the one the release workflow hashed.
 
-    b3sum -c zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.b3sum
+## Verify the provenance (recommended)
 
-or, for SHAKE256 (the digest is 64 bytes, 128 hex characters):
+The checksum proves the bytes match what the workflow recorded. The
+attestation proves **which workflow, on which commit, in which
+repository** produced the record — and GitHub signs that record with
+a short-lived certificate bound to the workflow run. Verify both the
+archive and the manifest with the GitHub CLI:
 
-    python3 -c "import hashlib; d=open('zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz','rb').read(); print(hashlib.shake_256(d).hexdigest(64))"
+    gh attestation verify ./zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz \
+      --repo oxyzenQ-systems/zenictra \
+      --signer-workflow .github/workflows/release.yml
+    gh attestation verify ./SHA256SUMS \
+      --repo oxyzenQ-systems/zenictra \
+      --signer-workflow .github/workflows/release.yml
 
-and compare the output against the `.shake256` file's first field.
+What each flag pins:
 
-## Verify the GPG signature
+- `--repo oxyzenQ-systems/zenictra` — the attestation must come from
+  this repository. An attestation minted anywhere else fails by name.
+- `--signer-workflow .github/workflows/release.yml` — the attestation
+  must have been minted by the release workflow, the only workflow
+  that holds the attestation permission. The release workflow itself
+  verifies the owner's signed tag before it builds, so a verified
+  attestation also means: the source was a commit the owner tagged
+  with their pinned GPG key.
+- The artifact digest — `gh` hashes the file you point it at and
+  requires the attestation to name exactly that SHA-256.
 
-The release signs with the maintainer's SIGN-CI subkey. The identity
-is pinned in two places in this tree — `assets/gpg/pinned-maintainer-fpr.txt`
-(the primary fingerprint) and the pinned value inside the release
-lane itself:
+The verification needs the GitHub CLI (`gh`) and network access to
+GitHub; it is an online check against GitHub's attestation store. The
+checksum verification above is offline and independent of GitHub —
+run both when you can, and treat a downloaded binary that passes
+neither as untrusted.
+
+### The owner's key
+
+The release tag is signed with the maintainer's key, whose primary
+fingerprint is pinned in this repository:
 
 - primary key fingerprint: `42A3798A67CAA831A6B3A9269877FF11433117A3`
-- SIGN-CI signing subkey: `04A4E2E83F008DB5EDD3E3C8FE651912005874A7`
-  (ed25519, sign-only, expires 2029-12-05)
+- public key: `assets/gpg/maintainer-9877FF11433117A3.asc`
+- fingerprint file: `assets/gpg/pinned-maintainer-fpr.txt`
 
-Import the public key from this repository (the same bytes the release
-lane trusts) and verify:
+The release workflow imports that public key into an isolated
+keyring, requires the tag to be an annotated tag whose OpenPGP
+signature verifies (`GOODSIG` and `VALIDSIG` in gpg's status
+protocol) under that primary fingerprint, and requires the tag to
+point at the commit it is building. The owner's private key is never
+in CI: the tag is cut at the owner's console. You can perform the
+same check yourself against a checkout of the release tag:
 
     gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
-    gpg --verify zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz.asc \
-        zenictra-v<VERSION>-linux-amd64-v3-musl.tar.gz
+    git tag -v v<VERSION>
 
-The verify output must name the pinned SIGN-CI subkey
-(`04A4E2E83F008DB5EDD3E3C8FE651912005874A7`) as the signature key. A
-signature naming anything else is not this project's signature —
-report it.
+A `Good signature` line whose primary key fingerprint is the pinned
+one is the owner's release authorization.
 
-## Verify the binary's own signature surface
+## The binary's own identity surfaces
 
-The artifact carries its own provenance (night-signature-advanced-1,
-the family's masked depth matrix): the ownership claim rides masked
-u64 words in the binary — no printable ASCII run of four or more
-bytes exists in either masked layer, so a `strings`/`rg` sweep has
-no claim wording to strip (the public Copyright and Source credit
-lines ride plain, `src/cli/mod.rs`'s `COPYRIGHT_LINE`) — and
-materializes only on the version-report surface. Two commands, both offline:
+The artifact carries its owner's identity embedded, and it states
+plain facts about itself — it never certifies itself. Two commands,
+both offline:
 
     ./zenictra -V
 
-renders the full report: the build label (`pro-<platform>` on a
-release download, `local-...` on a self-built binary), the build
-time, the materialized `Signature:` line, the `Depth-matrix:` line
-(`fp=` fingerprint, `status=verified`, the `b3:` anchor, the storage
-layers), the copyright, the license, and the source URL. A pristine
-build reports `status=verified`; `status=tampered` means the masked
-layers no longer recompute their own fingerprints and anchor — do
-not trust the binary.
+renders the version, the build label (`pro-<platform>` on a release
+download, `local-...` on a self-built binary), the commit, the build
+time, the author, the publisher, the license, the copyright, the
+source URL, and the **SHA-256 of the running executable**, computed
+when you ask:
 
     ./zenictra sig
 
-renders the six-depth ladder over the artifact's own provenance:
+renders the embedded owner mark's state (`EMBEDDED` when the record
+in the ELF section `.oxyzenq.owner` decodes and its trailing digest
+agrees), the identity fields it carries, the same executable digest,
+and the exact `gh attestation verify` command for this release. It
+exits 0 when the mark is intact and 1 when it is not.
 
-    D0 runtime-identity   the materialized manifest's identity claim
-    D1 embedded-marker    the masked authors layer binds to it
-    D2 anchor-integrity   the blake3 anchor recomputes from the bytes
-    D3 binary-self-hash   the running image's own blake3 fingerprint
-                          (recompute it yourself over the extracted
-                          file — `b3sum zenictra` — and compare; the
-                          release `.b3sum` digest covers the ARCHIVE,
-                          a different byte stream, so the two never
-                          match — and it is a fingerprint, never a
-                          self-verifying seal)
-    D4 tap-object         the embedded eBPF object re-hashes to the
-                          build-time stamp
-    D5 commit-signature   the build's verified verdict over the
-                          commit the binary was built from
+Two honest limits:
 
-The verdict classes, exactly as the family renders them:
+- The embedded mark is **attribution**. It names the owner; it cannot
+  prove who built the file, because anyone who can edit the binary
+  can rebuild the record. Authenticity comes from the checks above.
+- The digest `-V` prints is a **fingerprint**: compare it with
+  `sha256sum zenictra` over the file you extracted from a verified
+  archive — the two must match (the release lane asserts this on
+  every shipped binary). A binary cannot contain the hash of itself,
+  so this line is never a self-check.
 
-- `SIGNATURE: AUTHENTIC (6/6 depths verified)` — every depth verified,
-  including the maintainer-signed commit; exit 0.
-- `SIGNATURE: UNSIGNED (5/6 depths verified)` — every integrity depth
-  (D0-D4) verified, and the provenance chain stops at an unbound
-  commit: a missing GPG signature is a missing provenance link, not a
-  modification (exit 1). A build from a commit the maintainer signed
-  reads AUTHENTIC; check D5's own row for the exact state.
-- `SIGNATURE: TAMPERED (D<n> <depth> — <reason>)` — an integrity depth
-  refused, a foreign signer, or a failed cryptographic check (exit
-  1). Do not trust the binary; report it.
+You can also inspect the owner mark without running the binary, with
+standard tooling only:
 
-The release lane runs both surfaces on every artifact it ships: the
-`-V` identity greps and the sig verdict gate live in
-`.github/workflows/release.yml`'s verify step — the published bytes
-are the bytes whose ladder CI watched render.
+    readelf -S -W zenictra | grep oxyzenq
+    objcopy --dump-section .oxyzenq.owner=mark.bin zenictra /dev/null
+    python3 scripts/release/inspect-owner-mark.py mark.bin
+
+The reader decodes the record (project, version, author, publisher,
+repository, license, copyright, build, commit, target) and
+recomputes its trailing SHA-256.
+
+## Which builds are official releases
+
+- The archive on the GitHub release page, verified as above: an
+  **official release**.
+- `cargo install zenictra` (the crates.io registry): a **local
+  build**. The registry builds the executable on your machine from
+  the published source; it is not the published artifact and carries
+  no artifact attestation. Its `-V` says `local-...`, its `sig` says
+  the mark is `EMBEDDED` (the record is as intact as a release
+  build's), and that is the whole truth about it.
+- A build from a source checkout: a **local build**, the same way.
+- The self-built binary reproduces the release bytes bit for bit
+  when built with the recipe below — that is a property you can
+  check, not a claim the binary makes about itself.
 
 ## Reproducible rebuild
 
@@ -169,10 +207,9 @@ release tag, and network access for the lockfile-resolved crates:
     sha256sum reproducible-zenictra
 
 That hash must equal the hash of the `zenictra` binary inside the
-release tarball (the recipe carries the release matrix's own flag
-string, including the redacted path prefixes). The CI lane
-`oQs Guard - Reproducible Release Chain` runs the same recipe on
-two independent runner hosts per push and `cmp`s the binaries
+release tarball (and the `Binary SHA-256` line its `-V` prints). The
+CI lane `oQs Guard - Reproducible Release Chain` runs the same recipe
+on two independent runner hosts per push and `cmp`s the binaries
 byte-for-byte — the standing proof the recipe is deterministic.
 
 ## The registry surface
@@ -182,57 +219,7 @@ lane runs after the tagged commit's CI board is fully green, the
 package size gate measured the real tarball against the crates.io
 upload cap, and a re-pushed tag is an honest no-op (the registry
 already holding the version ends the lane without a second upload).
-
-### The sig verdict contract for this channel
-
-A registry build reports what the registry can prove, and the honest
-answer is the fail-closed one: `cargo install zenictra` then
-`zenictra sig` answers **TAMPERED, exit 1 — by design, never a
-defect** (verified live from a `cargo package` extract with no
-`.git`, the registry's own physics). D0-D4 all pass: the masked
-identity layers, the anchor, the self-hash, and the tap-object stamp
-are embedded in the binary and carry their own evidence — nothing
-rides beside it, so unlike the sibling's proof-pack lane nothing is
-missing here. D5 refuses by name: "built from a source snapshot
-without VCS evidence - the commit signature cannot be verified
-here". A crates.io source tarball carries no `.git` directory, so
-the commit-signature binding has nothing to verify at build time;
-the build stamps that state and the row refuses it. The verdict law
-stays fail-closed: the registry build is never diluted into an
-"unverified" tier, and the report itself names the exact missing
-evidence. The `-V` surface stays honest the same way: the masked layers still
-read `status=verified`, and since night-cyberblade-1 the Build line
-names the release commit — `local-linux-amd64-gnu (<short id>)` —
-recovered from the authored provenance carrier
-`assets/release-commit.txt` the publish lane writes and the include
-allowlist ships (this repository's sha256 object format blocks
-cargo's native `.cargo_vcs_info.json` embedding; the lane's gate is
-`scripts/gates/check-package-vcs.py`, and the live registry-lane
-simulation is recorded in
-[audit-night-cyberblade-1.md](audit-night-cyberblade-1.md)).
-`unknown` survives only from a source snapshot without the carrier
-— the absent commit named, never guessed.
-
-The full verdict ladder, for contrast: the 6/6 AUTHENTIC lane is the
-maintainer-signed build (a git checkout whose HEAD carries the
-pinned maintainer key's signature, verified at build time in an
-isolated keyring); the 5/6 UNSIGNED lane is a real-commit build
-whose HEAD carries no GPG signature — a missing provenance link,
-not a modification; the registry's no-VCS refusal is tampering-class
-(there is no commit to bind, only a snapshot to trust blind), so it
-reads TAMPERED and names D5. One contract, three honest states; the
-source is the truth (`src/ebpf/attest/mod.rs` is the policy the row
-renders).
-
-## The rule of the lane
-
-What the lane cannot prove, it says: the checksums-only shape (no
-`.asc` files) means the signing secrets are not configured for the
-repository — the release is still shippable, and the checksum verdict
-stands on its own. No claim in the release body outruns the files
-that ship beside it.
-
-Since night-cybermaster-3 the release page carries no authored
-claim at all: it is GitHub's own default — the tag as the title and
-GitHub's generated notes as the body. This document is where the
-verify recipe lives, and the CHANGELOG carries the dated notes.
+A registry build embeds the maintainer-built eBPF object whose
+manifest pins the exact `ebpf/` tree it was built from, and the
+parity gate proves on every push that the staged object equals the
+source build.
