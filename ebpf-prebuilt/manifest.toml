@@ -4,8 +4,7 @@
 # zenictra prebuilt eBPF object manifest (night-independent-4, the
 # zylaxion night-improve-23 shape; schema 3 - the digest algorithm
 # is SHA-256, coreutils' own sha256sum, since
-# night-critical-estate-2; the object bytes and the generation
-# stamp are unchanged from schema 2). Regenerated ONLY by
+# night-critical-estate-2). Regenerated ONLY by
 # scripts/dev/regenerate-ebpf-prebuilt.sh - the one writer of the
 # lane; scripts/gates/check-prebuilt-parity.sh enforces the pins
 # through the same script's read-only --check verdict, and build.rs's
@@ -21,10 +20,10 @@
 # These are the bytes a registry-install build embeds.
 
 schema = 3
-generated = "2027-01-01T11:00:47Z"
+generated = "2027-01-02T19:30:01Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_sha256 = "a6f1cf852125778178feeb09b249b5e0bfc9e9561f910fe36446556506e717a3"
+ebpf_tree_sha256 = "56661337f24b230a7b1d2a86371086125d9eb79be43df2e89345a86bcf79d92e"
 built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
@@ -38,4 +37,4 @@ size = 2488
 # consumer; a chain change rewrites this list in the same commit
 # that changes the ebpf/ tree.
 attach_targets = ["fentry:input_event"]
-version = "80.0.0"
+version = "80.1.0-rc.1"

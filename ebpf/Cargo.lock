@@ -249,7 +249,7 @@ dependencies = [
 
 [[package]]
 name = "zenictra-ebpf"
-version = "80.0.0"
+version = "80.1.0-rc.1"
 dependencies = [
  "aya-ebpf",
 ]
