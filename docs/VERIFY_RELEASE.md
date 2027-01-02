@@ -175,23 +175,32 @@ both offline:
 
     ./zenictra -V
 
-renders the version, the build label (`pro-<platform>` on a release
+renders the build identity card: the version and description, one
+blank line, then the build label (`pro-<platform>` on a release
 download, `local-...` on a self-built binary), the commit, the build
 time, the compiler (the rustc that built the binary; the eBPF Rust
 toolchain and the bpf-linker that built the embedded object), the
-owner, the publisher, the license, the copyright, the source URL,
-and the **SHA-256 of the running executable**, computed when you ask:
+owner, the publisher, the license, the source URL, and the **SHA-256
+of the running executable**, computed when you ask — ending with the
+`Copyright:` row, the absolute last line:
 
     ./zenictra sig
 
-renders the embedded owner mark's state (`EMBEDDED` when the record
-in the ELF section `.oxyzenQ.owner` decodes and its trailing digest
-agrees), the identity fields it carries, the toolchain, the same
-executable digest, the D4 row — the SHA-256 of the embedded eBPF
-object, `PASS` when it equals the digest the build stamped over those
-bytes — and the exact `gpg --verify`, `sha256sum --check` and
-`gh attestation verify` commands for this release. It exits 0 when
-the mark is intact and D4 passes, and 1 otherwise.
+renders the compact integrity report, one row per fact:
+
+    [D0] Owner Mark:     EMBEDDED  (.oxyzenQ.owner, record v1, trailing SHA-256 agrees)
+    [D1] Owner:          rezky_nightky (oxyzenQ)
+    [D2] Binary SHA-256: <the digest of this exact binary>
+    [D3] eBPF-object-integrity  PASS — zenictra-tap SHA-256 <the object's digest>
+
+[D3] reads PASS when the embedded object's bytes, re-hashed in
+process, equal the digest the build stamped over them; a mismatched
+or unstamped object renders FAIL and the exit is 1. A non-eBPF
+project renders `[D3] skip non-ebpf-project from estate oQs`
+instead — zenictra always embeds its object. The report carries the
+exact `gpg --verify`, `sha256sum --check` and `gh attestation verify`
+commands for this release and the host's attest-log summary. It
+exits 0 when the mark is intact and D3 passes, and 1 otherwise.
 
 Two honest limits:
 
@@ -203,7 +212,7 @@ Two honest limits:
   archive — the two must match (the release lane asserts this on
   every shipped binary). A binary cannot contain the hash of itself,
   so this line is never a self-check.
-- The D4 row is the same kind of fact one level down: the embedded
+- The D3 row is the same kind of fact one level down: the embedded
   eBPF object's SHA-256 against the digest the build stamped for it.
   It catches a damaged or swapped object; the stamp rides in the
   same binary, so it is no proof against a capable editor — the

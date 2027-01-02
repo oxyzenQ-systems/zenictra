@@ -7143,6 +7143,28 @@ green, zero skips — tap lifecycle, injected letters (median latency
   `GPG_SUBKEY_PW` sign every release archive, and the release job
   verifies every `.asc` with the tracked public key.
 
+### night-critical-estate-22..24 (2027-01-03) — the UX polish: -V the build identity card, sig the compact D0-D3 integrity report
+
+- Presentation only; no integrity machinery changed. `-V` gains one
+  blank line under the tagline and ends with the `Copyright:` row -
+  `Copyright:      (c) 2025-2027 rezky_nightky (oxyzenQ)` - the
+  absolute last line; the row's value is derived from the canonical
+  masterclass constant the embedded record carries, so the two cannot
+  drift. The release lane pins the Copyright row and asserts it is
+  the report's LAST line.
+- `zenictra sig` renders the owner's D0-D3 presentation: `[D0] Owner
+  Mark`, `[D1] Owner`, `[D2] Binary SHA-256`, `[D3]
+  eBPF-object-integrity` (PASS/FAIL against the build stamp), then
+  the verification commands, the honesty note, and the attest-log
+  line. The build facts stay on the identity card; the old D4
+  wording is retired from the display. A non-eBPF project renders
+  `[D3] skip non-ebpf-project from estate oQs` - the estate
+  template's exact skip row, pinned by a test.
+- The release lane's sig assertions follow the rows; the D3
+  cross-check against the prebuilt manifest's pin is fixed (the awk
+  field split left a closing quote on the pin, which would have
+  failed every real release).
+
 ### night-critical-estate-18..20 (2027-01-03) — the final micro-corrections: copyright last, .oxyzenQ.owner, an honest registry commit
 
 - `-V` ends with the copyright line and nothing follows it: Build,

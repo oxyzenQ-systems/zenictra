@@ -257,3 +257,18 @@ Validation of the pass: 554 tests, both gates, and the release-shaped
 musl artifact (the rows are recorded in section 7's table, re-run on
 the renamed artifact). No release tag, no publish.
 
+## 9. The UX polish (2027-01-03, night-critical-estate-22..24)
+
+The owner approved the presentation direction and requested the
+final polish: `-V` is the build identity card, `sig` is the compact
+integrity report. Presentation only - the cryptographic
+architecture, the embedded record, the signing, the SHA-256
+calculations, the eBPF integrity validation and the external
+provenance are untouched.
+
+| Change | What it is | Proof |
+| --- | --- | --- |
+| `-V` the identity card | one blank line under the tagline; the field block ends with the `Copyright:` row, the absolute last line; the value derives from the masterclass constant the record carries | the regression tests pin the row and the blank line; the release lane asserts the Copyright row and that it is the report's LAST line |
+| `sig` the D0-D3 report | `[D0] Owner Mark`, `[D1] Owner`, `[D2] Binary SHA-256`, `[D3] eBPF-object-integrity` (PASS/FAIL against the build stamp); the estate's exact skip row for a non-eBPF project; then the verification commands, the honesty note, the attest-log line | the shape tests pin every row, the skip row verbatim, the failing shapes and the named absences; the release lane asserts the rows on the shipped binary |
+| The lane follows | the sig assertions match the new rows; the D3 manifest cross-check's pin reader is fixed (the awk split left a closing quote on the pin) | the assertions replayed against the live reports with GNU grep |
+

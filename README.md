@@ -488,8 +488,8 @@ The lifecycle, once per boot then per session:
 
 Identity and integrity, offline on every binary:
 
-    zenictra -V             # the build facts, the owner identity, the executable's SHA-256
-    zenictra sig            # the owner mark, the toolchain, the digest, the D4 row, the verify commands
+    zenictra -V             # the build identity card (facts, toolchain, digest; copyright last)
+    zenictra sig            # the compact integrity report: [D0] mark, [D1] owner, [D2] digest, [D3] object
 
 Upstream, online and throttled (night-cybergym-8, the zyntralium
 reference contract): one curl round-trip per hour per user, a root
@@ -512,13 +512,14 @@ is one ACL entry on `/dev/uinput`, written, read back, and proven
 by a real open as your user inside `attach` — gone at `detach` or
 at the next boot.
 
-What the two surfaces do, and do not, establish: they attribute
-the binary to its owner (the identity is embedded in an allocated
-ELF section, `.oxyzenQ.owner`), state the toolchain that built it,
-print the SHA-256 of the running executable — a fingerprint to
-compare against the published archive's `.sha256sum` sidecar — and
-(`sig`) the SHA-256 of the embedded eBPF object against the digest
-the build stamped for it. They cannot prove who built the
+What the two surfaces do, and do not, establish: `-V` is the build
+identity card (the facts, the toolchain, the digest, the copyright
+last), and `sig` is the compact integrity report — [D0] the owner
+mark embedded in the allocated ELF section `.oxyzenQ.owner`, [D1]
+the owner it names, [D2] the SHA-256 of the running executable (a
+fingerprint to compare against the published archive's `.sha256sum`
+sidecar), [D3] the SHA-256 of the embedded eBPF object against the
+digest the build stamped for it. They cannot prove who built the
 file; that is the published signature, the checksum, and the GitHub
 artifact attestation's business,
 and the contract is written once in
@@ -1574,9 +1575,9 @@ release-signing subkey (`.asc`), both verified by the release
 workflow before publishing, plus a GitHub artifact attestation over
 the archive. The consumer checks are `gpg --verify` and
 `sha256sum --check` (offline) and `gh attestation verify` (online).
-The binary's own `-V` and `sig` state its
-identity and the SHA-256 of the running executable — attribution,
-never a self-issued authenticity verdict. The reproducible rebuild
+The binary's own `-V` and `sig` state the
+identity and the D0-D3 integrity facts — attribution, never a
+self-issued authenticity verdict. The reproducible rebuild
 recipe ([scripts/release/repro-build.sh](scripts/release/repro-build.sh))
 lets an independent host rebuild the published bytes from source.
 
