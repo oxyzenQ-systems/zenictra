@@ -448,7 +448,8 @@ jobs:
           # The copyright is the ABSOLUTE bottom of the report: the
           # last line, the Copyright row, nothing after it.
           LAST="$(printf '%s\n' "${REPORT}" | tail -n 1)"
-          if ! printf '%s\n' "${LAST}" | grep -Eq -e "^Copyright:[[:space:]]+\(c\) 2025-2027 rezky_nightky \(oxyzenQ\)\$"; then
+          LAST_ROW='^Copyright:[[:space:]]+\(c\) 2025-2027 rezky_nightky \(oxyzenQ\)$'
+          if ! printf '%s\n' "${LAST}" | grep -Eq -e "${LAST_ROW}"; then
             echo "::error::the -V report must end with the Copyright row - got: ${LAST}"
             exit 1
           fi
@@ -475,11 +476,12 @@ jobs:
             exit 1
           fi
           echo "${PLATFORM}: -V identity verified; the reported digest equals sha256sum"
-          # The sig report: the owner mark EMBEDDED, the identity
-          # fields, the external verification commands naming this
-          # repository and this workflow — and exit 0 (an intact mark).
+          # The sig report: the compact D0-D3 rows - the owner mark
+          # EMBEDDED, the owner named, the digest, the embedded
+          # object's integrity - the external verification commands
+          # naming this repository and this workflow, and exit 0.
           if ! SIG_REPORT="$("${BIN}" sig)"; then
-            echo "::error::the sig report refused - the owner mark is not intact"
+            echo "::error::the sig report refused - the owner mark or the D3 row does not pass"
             exit 1
           fi
           for expected in \
@@ -495,13 +497,9 @@ jobs:
             fi
           done
           for row in \
-            "^Owner Mark:[[:space:]]+EMBEDDED " \
-            "^Project:[[:space:]]+zenictra ${VERSION}\$" \
-            "^Build:[[:space:]]+pro-${PLATFORM}\$" \
-            "^Compiler:[[:space:]]+rustc [0-9]" \
-            "^Owner:[[:space:]]+rezky_nightky \(oxyzenQ\)\$" \
-            "^Publisher:[[:space:]]+oxyzenQ-systems\$" \
-            "^Binary SHA-256:[[:space:]]+[0-9a-f]{64}\$"; do
+            "^\[D0\] Owner Mark:[[:space:]]+EMBEDDED " \
+            "^\[D1\] Owner:[[:space:]]+rezky_nightky \(oxyzenQ\)\$" \
+            "^\[D2\] Binary SHA-256:[[:space:]]+[0-9a-f]{64}\$"; do
             if ! printf '%s\n' "${SIG_REPORT}" | grep -Eq -e "${row}"; then
               echo "::error::Expected a row matching '${row}' in the sig report"
               printf '%s\n' "${SIG_REPORT}"
@@ -532,18 +530,19 @@ jobs:
                  echo "canonical identity (see the reader's output above)"; exit 1; }
           echo "${PLATFORM}: owner mark present in the stripped artifact"
           echo "  (section .oxyzenQ.owner, trailing digest OK, canonical identity)"
-          # D4 — the embedded eBPF object's integrity (restored at
-          # night-critical-estate-13, SHA-256): the sig report's D4
-          # row must read PASS on the shipped binary — the embedded
+          # D3 — the embedded eBPF object's integrity (the SHA-256
+          # judge restored at night-critical-estate-13; the D0-D3
+          # presentation since estate-23): the sig report's D3 row
+          # must read PASS on the shipped binary — the embedded
           # object bytes, re-hashed in-process, equal the digest the
           # build stamped over the bytes it staged. `sig` exits 1
           # when the row does not pass (the block above already
           # refused that); the captured form keeps the report
           # readable on a refusal.
           SIG_REPORT="$("${BIN}" sig || true)"
-          D4_ROW='^D4 eBPF-object-integrity  PASS — zenictra-tap SHA-256 [0-9a-f]{64}$'
-          if ! printf '%s\n' "${SIG_REPORT}" | grep -Eq -e "${D4_ROW}"; then
-            echo "::error::the sig report carries no D4 PASS row for the embedded eBPF"
+          D3_ROW='^\[D3\] eBPF-object-integrity  PASS — zenictra-tap SHA-256 [0-9a-f]{64}$'
+          if ! printf '%s\n' "${SIG_REPORT}" | grep -Eq -e "${D3_ROW}"; then
+            echo "::error::the sig report carries no D3 PASS row for the embedded eBPF"
             echo "object"
             printf '%s\n' "${SIG_REPORT}"
             exit 1
@@ -553,14 +552,14 @@ jobs:
           # SHA-256 pin — the staged object the parity gate proves
           # equal to the source build on every push, read here with
           # coreutils' own tools, never through the binary.
-          D4_REPORTED="$(printf '%s\n' "${SIG_REPORT}" | awk '/^D4 eBPF-object-integrity / { print $NF; exit }')"
-          D4_PINNED="$(awk -F' = "' '/^sha256 = / { print $2; exit }' ebpf-prebuilt/manifest.toml)"
-          if [ -z "${D4_PINNED}" ] || [ "${D4_REPORTED}" != "${D4_PINNED}" ]; then
-            echo "::error::D4 mismatch - the binary reports ${D4_REPORTED:-no digest} for its embedded object,"
-            echo "the prebuilt manifest pins ${D4_PINNED:-nothing} (regenerate the lane: scripts/dev/regenerate-ebpf-prebuilt.sh)"
+          D3_REPORTED="$(printf '%s\n' "${SIG_REPORT}" | awk '/^\[D3\] eBPF-object-integrity / { print $NF; exit }')"
+          D3_PINNED="$(awk -F'"' '/^sha256 = / { print $2; exit }' ebpf-prebuilt/manifest.toml)"
+          if [ -z "${D3_PINNED}" ] || [ "${D3_REPORTED}" != "${D3_PINNED}" ]; then
+            echo "::error::D3 mismatch - the binary reports ${D3_REPORTED:-no digest} for its embedded object,"
+            echo "the prebuilt manifest pins ${D3_PINNED:-nothing} (regenerate the lane: scripts/dev/regenerate-ebpf-prebuilt.sh)"
             exit 1
           fi
-          echo "${PLATFORM}: D4 verified (the embedded object hashes to its build stamp"
+          echo "${PLATFORM}: D3 verified (the embedded object hashes to its build stamp"
           echo "  and to the prebuilt manifest pin)"
 
       - name: Prepare release artifact

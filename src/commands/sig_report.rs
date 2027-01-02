@@ -21,60 +21,21 @@ fn repo_slug() -> &'static str {
         .unwrap_or(path)
 }
 
-/// Render the full report. The text is stable by contract (the tests
-/// pin its shape, like the `-V` report): the section header, the
-/// owner mark's state, the identity rows and the toolchain rows in
-/// the shared fifteen-column geometry, the running image's SHA-256,
-/// the D4 row, the external verification commands, the closing
-/// honesty note, then the host's attestation log summary.
+/// Render the compact integrity report. The text is stable by
+/// contract (the tests pin its shape, like the `-V` identity card):
+/// the section header, the four presentation rows [D0]-[D3], the
+/// external verification commands, the closing honesty note, then
+/// the host's attestation log summary. One row, one fact; nothing
+/// `-V` already states is repeated.
 pub(crate) fn render(facts: &SigFacts) -> String {
-    use crate::output::row;
     let mut text = String::new();
     text.push_str(&crate::output::section("zenictra — identity and integrity"));
     text.push('\n');
-    text.push_str(&format!(
-        "{:<15} {}  ({}, record v{}, trailing SHA-256 {})\n",
-        "Owner Mark:",
-        facts.mark_word,
-        crate::info::mark::SECTION,
-        crate::info::mark::VERSION,
-        if facts.intact {
-            "agrees"
-        } else {
-            "disagrees or unreadable"
-        }
-    ));
-    if let Some(f) = &facts.fields {
-        let [[compiler, ebpf_rustc, bpf_linker]] = [facts.toolchain.values()];
-        for (label, value) in [
-            ("Project:", format!("{} {}", f.project, f.version)),
-            ("Commit:", f.commit.clone()),
-            ("Build:", f.build.clone()),
-            ("Compiler:", compiler.to_string()),
-            ("eBPF rustc:", ebpf_rustc.to_string()),
-            ("bpf-linker:", bpf_linker.to_string()),
-            ("Owner:", f.author.clone()),
-            ("Publisher:", f.publisher.clone()),
-            ("License:", f.license.clone()),
-            ("Source:", f.repository.clone()),
-        ] {
-            text.push_str(&row(label, &value));
-        }
-    } else {
-        text.push_str(&format!(
-            "{:<15} the record's fields cannot be read — see the state above\n",
-            ""
-        ));
-    }
-    let digest = match &facts.binary_sha256 {
-        Ok(hex) => hex.clone(),
-        Err(why) => format!("unavailable: {why}"),
-    };
-    text.push_str(&row("Binary SHA-256:", &digest));
-    text.push_str(&tap_object_line(
-        crate::ebpf::attest::TAP_OBJECT_NAME,
-        &facts.tap_object,
-    ));
+    text.push('\n');
+    text.push_str(&owner_mark_row(facts));
+    text.push_str(&owner_row(facts));
+    text.push_str(&binary_row(facts));
+    text.push_str(&object_integrity_row(facts.tap_object.as_ref()));
     text.push('\n');
     let archive = format!(
         "zenictra-v{}-linux-amd64-v3-musl.tar.gz",
@@ -98,24 +59,84 @@ pub(crate) fn render(facts: &SigFacts) -> String {
     text
 }
 
-/// D4 — one row per embedded object: the object's name and the
-/// SHA-256 of its embedded bytes, PASS only when that digest equals
-/// the build's stamp. A mismatch names both digests; a binary built
-/// without a stamp names that. The row states a fact about the
-/// bytes in this binary and nothing about who built them.
-pub(crate) fn tap_object_line(name: &str, verdict: &TapObjectVerdict) -> String {
+/// [D0] — the embedded owner mark's state: `EMBEDDED` when the
+/// record in `.oxyzenQ.owner` decodes and its trailing SHA-256
+/// agrees; the named state word otherwise.
+pub(crate) fn owner_mark_row(facts: &SigFacts) -> String {
+    format!(
+        "[D0] {}",
+        crate::output::row(
+            "Owner Mark:",
+            &format!(
+                "{}  ({}, record v{}, trailing SHA-256 {})",
+                facts.mark_word,
+                crate::info::mark::SECTION,
+                crate::info::mark::VERSION,
+                if facts.intact {
+                    "agrees"
+                } else {
+                    "disagrees or unreadable"
+                }
+            ),
+        )
+    )
+}
+
+/// [D1] — the owner identity the record carries; an unreadable
+/// record names the gap, never a guess.
+pub(crate) fn owner_row(facts: &SigFacts) -> String {
+    format!(
+        "[D1] {}",
+        crate::output::row(
+            "Owner:",
+            facts
+                .owner
+                .as_deref()
+                .unwrap_or("unavailable — the record's fields cannot be read"),
+        )
+    )
+}
+
+/// [D2] — the running executable's SHA-256, computed on request; a
+/// digest that cannot be computed renders as a named absence.
+pub(crate) fn binary_row(facts: &SigFacts) -> String {
+    format!(
+        "[D2] {}",
+        crate::output::row(
+            "Binary SHA-256:",
+            &match &facts.binary_sha256 {
+                Ok(hex) => hex.clone(),
+                Err(why) => format!("unavailable: {why}"),
+            },
+        )
+    )
+}
+
+/// [D3] — the embedded eBPF object's integrity, one row per
+/// embedded object: the object's name and the SHA-256 of its
+/// embedded bytes, PASS only when that digest equals the build's
+/// stamp. A mismatch names both digests; a binary built without a
+/// stamp names that; a NON-eBPF PROJECT renders the estate's exact
+/// skip row — a verdict the project cannot make is never faked.
+/// The row states a fact about the bytes in this binary and nothing
+/// about who built them.
+pub(crate) fn object_integrity_row(verdict: Option<&TapObjectVerdict>) -> String {
     match verdict {
-        TapObjectVerdict::Intact { sha256 } => {
-            format!("D4 eBPF-object-integrity  PASS — {name} SHA-256 {sha256}\n")
-        }
-        TapObjectVerdict::Mismatch { embedded, stamped } => format!(
-            "D4 eBPF-object-integrity  FAIL — {name} SHA-256 {embedded}, the build stamped \
-             {stamped}\n"
+        Some(TapObjectVerdict::Intact { sha256 }) => format!(
+            "[D3] eBPF-object-integrity  PASS — {} SHA-256 {sha256}\n",
+            crate::ebpf::attest::TAP_OBJECT_NAME
         ),
-        TapObjectVerdict::Unstamped { embedded } => format!(
-            "D4 eBPF-object-integrity  FAIL — {name} SHA-256 {embedded}, the build stamped no \
-             digest\n"
+        Some(TapObjectVerdict::Mismatch { embedded, stamped }) => format!(
+            "[D3] eBPF-object-integrity  FAIL — {} SHA-256 {embedded}, the build stamped \
+             {stamped}\n",
+            crate::ebpf::attest::TAP_OBJECT_NAME
         ),
+        Some(TapObjectVerdict::Unstamped { embedded }) => format!(
+            "[D3] eBPF-object-integrity  FAIL — {} SHA-256 {embedded}, the build stamped no \
+             digest\n",
+            crate::ebpf::attest::TAP_OBJECT_NAME
+        ),
+        None => "[D3] skip non-ebpf-project from estate oQs\n".to_string(),
     }
 }
 
