@@ -69,6 +69,15 @@ const SHORT_VERSION: &str = concat!("zenictra: v", env!("CARGO_PKG_VERSION"));
 /// the former `Signature:` and `Depth-matrix:` lines are retired
 /// with the masked layers they rendered.
 fn version_body() -> String {
+    version_body_with(crate::info::digest::executable_sha256())
+}
+
+/// The pure half of the report: the same identity lines over a digest
+/// the caller supplies. Every line but the digest is a compile-time
+/// or build-time fact, so the tests pin this half without reading a
+/// file; the digest cross-check against the real image is the one
+/// file-backed pin.
+fn version_body_with(executable_digest: Result<String, String>) -> String {
     use crate::info::{build, identity};
     format!(
         "Build: {}\n\
@@ -89,7 +98,7 @@ fn version_body() -> String {
         license_line(),
         identity::COPYRIGHT_LINE,
         identity::REPOSITORY,
-        match crate::info::digest::executable_sha256() {
+        match executable_digest {
             Ok(hex) => hex,
             Err(why) => format!("unavailable: {why}"),
         },
@@ -114,13 +123,18 @@ pub fn print_version_report() {
 /// own brand wrap — the single-line law — and the body carries no
 /// color wrap by construction.
 fn version_report_payload() -> (String, String) {
+    version_report_payload_with(crate::info::digest::executable_sha256())
+}
+
+/// The payload over a supplied digest (the pure half, for the tests).
+fn version_report_payload_with(executable_digest: Result<String, String>) -> (String, String) {
     (
         format!(
             "{}\n{}",
             crate::output::brand(&format!("zenictra: v{}", crate::info::identity::VERSION)),
             crate::output::brand(ABOUT),
         ),
-        version_body(),
+        version_body_with(executable_digest),
     )
 }
 

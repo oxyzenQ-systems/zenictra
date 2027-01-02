@@ -37,7 +37,7 @@ fn strip_brand_spans(line: &str) -> String {
 /// "Depth-matrix", no "Signature:" line.
 #[test]
 fn version_report_carries_the_identity_line_contract() {
-    let body = version_body();
+    let body = version_body_with(fixture_digest());
     for line in [
         "Author: rezky_nightky (oxyzenQ)",
         "Publisher: oxyzenQ-systems",
@@ -83,13 +83,18 @@ fn version_report_carries_the_identity_line_contract() {
         order.windows(2).all(|w| w[0] < w[1]),
         "documented order, got {order:?}"
     );
+    // The supplied digest renders verbatim under its label; a named
+    // failure renders as a named absence, never as a digest.
+    assert!(body.contains(&format!("             {}", "ab".repeat(32))));
+    let absent = version_body_with(Err("cannot open the image".into()));
+    assert!(absent.contains("             unavailable: cannot open the image"));
 }
 
 /// The identity lines are the canonical identity module's facts —
 /// the single source — never literals maintained beside it.
 #[test]
 fn version_report_identity_lines_come_from_the_canonical_module() {
-    let body = version_body();
+    let body = version_body_with(fixture_digest());
     assert!(body.contains(&format!(
         "Author: {}",
         crate::info::identity::author_display()
@@ -103,7 +108,19 @@ fn version_report_identity_lines_come_from_the_canonical_module() {
 /// The Binary SHA-256 block carries a 64-hex digest of THIS test
 /// image — the fingerprint law: computed on request, lowercase hex,
 /// equal to an independent read of the image.
+/// A fixture digest: the render tests are pure and read no file.
+fn fixture_digest() -> Result<String, String> {
+    Ok("ab".repeat(32))
+}
+
+/// The digest cross-check, against the REAL image: the block carries
+/// the 64-hex SHA-256 of this test binary, equal to an independent
+/// read of the image. File-backed, so Miri skips it by name.
 #[test]
+#[cfg_attr(
+    miri,
+    ignore = "real file I/O - the executable digest reads the running image"
+)]
 fn the_binary_digest_block_is_a_sha256_fingerprint() {
     let body = version_body();
     let digest = body
@@ -131,7 +148,10 @@ fn license_line_is_the_contiguous_bytes_the_release_probe_greps() {
         license_line(),
         "License: AGPL-3.0-only OR LicenseRef-Commercial"
     );
-    assert!(version_body().contains("License: AGPL-3.0-only OR LicenseRef-Commercial"));
+    assert!(
+        version_body_with(fixture_digest())
+            .contains("License: AGPL-3.0-only OR LicenseRef-Commercial")
+    );
 }
 
 /// The Copyright line is the masterclass form — ONE contiguous
@@ -157,7 +177,7 @@ fn copyright_line_is_the_masterclass_form() {
 /// decision, never the payload's.
 #[test]
 fn version_report_body_is_plain_estate_parity() {
-    let (_header, body) = version_report_payload();
+    let (_header, body) = version_report_payload_with(fixture_digest());
     assert!(
         !body.contains('\x1b'),
         "the -V payload must print plain — color wraps are the print \
@@ -171,7 +191,7 @@ fn version_report_body_is_plain_estate_parity() {
 /// gate is environment law (Miri's isatty answer is nightly-dependent).
 #[test]
 fn version_report_header_is_two_single_brand_lines() {
-    let (header, _body) = version_report_payload();
+    let (header, _body) = version_report_payload_with(fixture_digest());
     let mut lines = header.lines();
     let first = lines.next().expect("the name+version line");
     let second = lines.next().expect("the tagline line");
@@ -194,7 +214,7 @@ fn version_report_header_is_two_single_brand_lines() {
 /// (`YYYY-MM-DD HH:MMZ`) or the honest "unknown".
 #[test]
 fn build_time_stamp_shape_is_iso8601_yyyy_mm_dd_hh_mm_z() {
-    let body = version_body();
+    let body = version_body_with(fixture_digest());
     let line = body
         .lines()
         .find(|l| l.starts_with("Build-time: "))
@@ -216,7 +236,7 @@ fn build_time_stamp_shape_is_iso8601_yyyy_mm_dd_hh_mm_z() {
 /// module names.
 #[test]
 fn one_renderer_carries_the_version_constant() {
-    let (header, body) = version_report_payload();
+    let (header, body) = version_report_payload_with(fixture_digest());
     assert_eq!(
         strip_brand_spans(header.lines().next().unwrap()),
         format!("zenictra: v{}", crate::info::identity::VERSION)

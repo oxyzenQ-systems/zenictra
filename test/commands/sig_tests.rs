@@ -3,30 +3,41 @@
 
 // sig_tests.rs — the `sig` command's pins (the Pattern C test tree),
 // re-cut at night-critical-estate-2 for the identity and integrity
-// display. The facts are collected from the REAL test binary and the
-// REAL host log path (absent on a build seat), so these pins run
-// against the shipped surfaces, never a fixture ladder.
+// display. The render tests build their facts directly — the render
+// half is pure, so no test of it touches a file (the `commands::`
+// family runs under Miri, where file access is refused). One test
+// collects the REAL facts of the test binary and is ignored under
+// Miri by name, the way every file-backed pin in this tree is.
 
 use super::*;
 
-/// The facts of this test binary: the owner mark is intact, its
-/// fields are the canonical identity, and the executable digest is a
-/// 64-hex SHA-256.
-#[test]
-fn the_facts_of_this_binary_are_intact() {
-    let facts = collect_facts();
-    assert!(facts.intact, "state: {}", facts.mark_word);
-    assert_eq!(facts.mark_word, "EMBEDDED");
-    let f = facts.fields.expect("an intact mark carries its fields");
-    assert_eq!(f.author, "rezky_nightky (oxyzenQ)");
-    assert_eq!(f.publisher, "oxyzenQ-systems");
-    assert_eq!(f.commit, crate::info::build::build_hash());
-    let hex = facts.binary_sha256.expect("the test image hashes");
-    assert_eq!(hex.len(), 64);
-    assert!(
-        hex.bytes()
-            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
-    );
+/// A fixture seal: a stable tag and the three counts.
+fn fixture_seal() -> crate::ebpf::attest::log::AdmissionSeal {
+    crate::ebpf::attest::log::AdmissionSeal {
+        tag: 0x0123_4567_89ab_cdef,
+        verified_insns: 114,
+        xlated_len: 912,
+        jited_len: 880,
+    }
+}
+
+/// Fixture facts: an intact mark carrying the canonical identity, a
+/// fixed digest, and a log with one sealed record.
+fn fixture_facts() -> SigFacts {
+    SigFacts {
+        mark_word: "EMBEDDED",
+        fields: Some(crate::info::mark::MarkFields::canonical(
+            "local-linux-amd64-musl".into(),
+            "0123456".into(),
+            "x86_64-unknown-linux-musl".into(),
+        )),
+        binary_sha256: Ok("ab".repeat(32)),
+        log: crate::ebpf::attest::log::LogSummary {
+            records: 1,
+            last_seal: Ok(Some(fixture_seal())),
+        },
+        intact: true,
+    }
 }
 
 /// The report's shape: the section banner, the owner mark's state,
@@ -36,21 +47,26 @@ fn the_facts_of_this_binary_are_intact() {
 /// no verdict wording from the retired ladder.
 #[test]
 fn report_shape_is_stable() {
-    let facts = collect_facts();
-    let text = sig_report::render(&facts);
+    let text = sig_report::render(&fixture_facts());
+    let digest = "ab".repeat(32);
     for line in [
         "Owner Mark:  EMBEDDED",
         ".oxyzenq.owner",
+        "Project:     zenictra ",
         "Author:      rezky_nightky (oxyzenQ)",
         "Publisher:   oxyzenQ-systems",
         "License:     AGPL-3.0-only OR LicenseRef-Commercial",
+        "Build:       local-linux-amd64-musl",
+        "Commit:      0123456",
+        "Target:      x86_64-unknown-linux-musl",
         "Binary SHA-256:",
+        digest.as_str(),
         "gh attestation verify ./zenictra-v",
         "--repo oxyzenQ-systems/zenictra",
         "--signer-workflow .github/workflows/release.yml",
         "sha256sum -c SHA256SUMS",
         "Embedded identity is attribution, not proof of authenticity.",
-        "attest-log  ",
+        "attest-log  1 record on this host, last seal 0123456789abcdef:114:912:880",
     ] {
         assert!(text.contains(line), "the report carries {line:?}:\n{text}");
     }
@@ -60,21 +76,34 @@ fn report_shape_is_stable() {
             "no verdict wording may return: {retired}"
         );
     }
-    assert!(
-        !text.contains('\x1b') || text.contains("[0;"),
-        "color only through the banner lane"
-    );
 }
 
 /// The external verification command names the exact published
-/// artifact name this release lane ships (one musl leg).
+/// artifact this release lane ships (one musl leg).
 #[test]
 fn the_attestation_command_names_the_shipped_archive() {
-    let text = sig_report::render(&collect_facts());
+    let text = sig_report::render(&fixture_facts());
     assert!(text.contains(&format!(
         "./zenictra-v{}-linux-amd64-v3-musl.tar.gz",
         crate::info::identity::VERSION
     )));
+}
+
+/// A digest that cannot be computed renders as a named absence, never
+/// as a digest; a mark that is not intact renders its state word and
+/// no fields.
+#[test]
+fn unavailable_facts_render_as_named_absences() {
+    let mut facts = fixture_facts();
+    facts.binary_sha256 = Err("cannot open the image".into());
+    assert!(sig_report::render(&facts).contains("unavailable: cannot open the image"));
+    facts.mark_word = "UNREADABLE";
+    facts.fields = None;
+    facts.intact = false;
+    let text = sig_report::render(&facts);
+    assert!(text.contains("Owner Mark:  UNREADABLE"));
+    assert!(text.contains("the record's fields cannot be read"));
+    assert!(!text.contains("Author:"));
 }
 
 /// The log line's honest shapes: absent, a record with a seal, a
@@ -82,10 +111,9 @@ fn the_attestation_command_names_the_shipped_archive() {
 /// its text.
 #[test]
 fn attest_log_line_renders_its_honest_shapes() {
-    let base = collect_facts();
     let with = |records, last_seal| SigFacts {
         log: crate::ebpf::attest::log::LogSummary { records, last_seal },
-        ..collect_facts()
+        ..fixture_facts()
     };
     let absent = sig_report::attest_log_line(&with(0, Ok(None)));
     assert_eq!(
@@ -93,18 +121,12 @@ fn attest_log_line_renders_its_honest_shapes() {
         "attest-log  absent — attach has not run on this host\n"
     );
 
-    let seal = crate::ebpf::attest::log::AdmissionSeal {
-        tag: 0x0123_4567_89ab_cdef,
-        verified_insns: 114,
-        xlated_len: 912,
-        jited_len: 880,
-    };
-    let one = sig_report::attest_log_line(&with(1, Ok(Some(seal))));
+    let one = sig_report::attest_log_line(&with(1, Ok(Some(fixture_seal()))));
     assert_eq!(
         one,
         "attest-log  1 record on this host, last seal 0123456789abcdef:114:912:880\n"
     );
-    let many = sig_report::attest_log_line(&with(3, Ok(Some(seal))));
+    let many = sig_report::attest_log_line(&with(3, Ok(Some(fixture_seal()))));
     assert!(
         many.starts_with("attest-log  3 records on this host, last seal "),
         "{many}"
@@ -124,5 +146,30 @@ fn attest_log_line_renders_its_honest_shapes() {
         torn.contains("2 records on this host, the last record is not a well-shaped"),
         "{torn}"
     );
-    let _ = base;
+}
+
+/// The facts of this test binary, collected for real: the owner mark
+/// is intact, its fields are the canonical identity, the commit is
+/// the build stamp, and the executable digest is a 64-hex SHA-256.
+/// File-backed (the digest reads the running image), so Miri skips
+/// it by name.
+#[test]
+#[cfg_attr(
+    miri,
+    ignore = "real file I/O - the executable digest reads the running image"
+)]
+fn the_facts_of_this_binary_are_intact() {
+    let facts = collect_facts();
+    assert!(facts.intact, "state: {}", facts.mark_word);
+    assert_eq!(facts.mark_word, "EMBEDDED");
+    let f = facts.fields.expect("an intact mark carries its fields");
+    assert_eq!(f.author, "rezky_nightky (oxyzenQ)");
+    assert_eq!(f.publisher, "oxyzenQ-systems");
+    assert_eq!(f.commit, crate::info::build::build_hash());
+    let hex = facts.binary_sha256.expect("the test image hashes");
+    assert_eq!(hex.len(), 64);
+    assert!(
+        hex.bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+    );
 }
