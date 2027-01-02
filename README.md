@@ -486,10 +486,10 @@ The lifecycle, once per boot then per session:
     zenictra off            # close the gate (idempotent)
     sudo zenictra detach    # remove every pin
 
-Provenance, offline on every downloaded binary:
+Identity and integrity, offline on every binary:
 
-    zenictra -V             # the build facts + the masked signature
-    zenictra sig            # the six-depth provenance ladder, verdict-gated
+    zenictra -V             # the build facts, the owner identity, the executable's SHA-256
+    zenictra sig            # the embedded owner mark, the same digest, the verify commands
 
 Upstream, online and throttled (night-cybergym-8, the zyntralium
 reference contract): one curl round-trip per hour per user, a root
@@ -512,14 +512,17 @@ is one ACL entry on `/dev/uinput`, written, read back, and proven
 by a real open as your user inside `attach` — gone at `detach` or
 at the next boot.
 
-One expectation to carry before checking provenance on a registry
-install: `zenictra sig` there answers TAMPERED, exit 1, by design —
-D5 refuses because a crates.io source snapshot carries no `.git`, so
-the commit-signature binding has nothing to verify at build time,
-while the embedded depths (D0-D4) all pass. The 6/6 AUTHENTIC lane
-is the maintainer-signed build; the contract is written once in
-[docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) (the registry
-surface's sig verdict contract).
+What the two surfaces do, and do not, establish: they attribute
+the binary to its owner (the identity is embedded in an allocated
+ELF section, `.oxyzenq.owner`) and print the SHA-256 of the running
+executable — a fingerprint to compare against the published
+`SHA256SUMS`. They cannot prove who built the file; that is the
+published checksum and the GitHub artifact attestation's business,
+and the contract is written once in
+[docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md). A registry install
+(`cargo install zenictra`) is a local build: its identity surfaces
+read the same as any build's, and it is never called TAMPERED for
+lacking a signature it was never given.
 
 `on` loads the config (`~/.config/zenictra/zenictra.toml`; a missing
 file is planted WHOLE once — the default pad (the a/b/c/d pointer
@@ -543,7 +546,7 @@ the verb has TWO modes (the owner's ask, translated: "split the
 -v/--verbose' fully depth debug"): bare `on` is the CLEAN lane — the brand, the scene, the
 bubbles, the opening, the gate, nothing else — while `on -v` (or
 `--verbose`) is the DEPTH lane: the build's version, commit and built
-stamp, the target shape and the commit-signature verdict, the run's
+stamp and the target shape, the run's
 own UTC clock and pid, the Wayland socket and the negotiated
 compositor/layer-shell versions, the eBPF tap's live pinned entries,
 the sealed-config verdict, and the virtual touchscreen's declared
@@ -1558,15 +1561,17 @@ named facts, never a mood.
 
 ## Release verification
 
-A downloaded binary proves itself before you run it — the commands,
-the pinned fingerprints, and the per-depth contract live in
-[docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md). `zenictra -V`
-prints the build facts and the masked signature on any machine
-(offline); `zenictra sig` recomputes the blake3 anchor and binds the
-running image to the commit's signature — the 6/6 AUTHENTIC lane is
-the maintainer-signed build, and a registry build answers TAMPERED
-honestly by design (D5 has no `.git` to verify against). The
-reproducible rebuild recipe ([scripts/release/repro-build.sh](scripts/release/repro-build.sh))
+A downloaded binary is verified against records it cannot forge —
+the commands and the pinned fingerprint live in
+[docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md). The release tag is
+signed by the owner's pinned GPG key and the release workflow
+refuses anything else; the archive ships with a `SHA256SUMS`
+manifest and a GitHub artifact attestation over the archive and the
+manifest (`gh attestation verify`, online), and `sha256sum -c
+SHA256SUMS` (offline). The binary's own `-V` and `sig` state its
+identity and the SHA-256 of the running executable — attribution,
+never a self-issued authenticity verdict. The reproducible rebuild
+recipe ([scripts/release/repro-build.sh](scripts/release/repro-build.sh))
 lets an independent host rebuild the published bytes from source.
 
 ## Roadmap

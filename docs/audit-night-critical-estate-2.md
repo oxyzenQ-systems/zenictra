@@ -124,3 +124,49 @@ verifier and instruction-budget gates, the reproducible-build
 recipe, the Bitcoin-anchored `BRAND_ORIGIN.md` and its sidecar, the
 dated audit records, and the changelog history. Git history, tags,
 and the repository's SHA-256 object format are untouched.
+
+## 5. Validation record
+
+Each row states what was actually run, and on what. The series is
+commits `00e196a` through the docs sweep; the baseline before it was
+561 tests passed, the check-all gate green under its cap, and the
+wholesale gate sweep green.
+
+| Area | Result | Evidence |
+| --- | --- | --- |
+| Project tests preserved | PASS | 549 passed, 0 failed, 10 ignored after the cutover (the retired ladder's and chain's pins left with their code; 19 identity, codec, mark and digest pins, and the log's v3 pins, replaced them); every domain suite untouched |
+| Quality gates | PASS | `build.sh check-all -q` exit 0 under the two-minute cap; `gate-keepers.sh` all sections green on every commit of the series |
+| D0 metadata | PASS | `-V` on the release-shaped musl artifact renders the identity lines from the single source; the line-contract tests pin order and wording |
+| D1 in the stripped, LTO'd artifact | PASS | `readelf -S -W` lists `.oxyzenq.owner` in the read-only load segment; the section survives a further `strip --strip-all` |
+| Standard tooling reads D1 | PASS | `objcopy --dump-section` plus `scripts/release/inspect-owner-mark.py` decode all ten fields and recompute the digest; `readelf -x` shows the documented layout |
+| Runtime digest is real | PASS | the `Binary SHA-256` the binary prints equals `sha256sum` of the same file; the release lane asserts it |
+| Signed-tag gate | PASS (local) | the workflow step's script, run verbatim in a disposable clone with a throwaway key: the signed annotated tag passes; lightweight, unsigned, foreign-signed, mispointed, and wrong-primary tags each fail by name. A first run exposed a real defect (the gpg status prefix), fixed and re-proven |
+| Evidence and asset manifests | PASS | `sha256sum -c` over both; the evidence gate's three mutations (corrupt digest, deleted row, edited byte) each fail by name |
+| Prebuilt parity under SHA-256 | PASS | the manifest's pins cross-checked against the shell recipe; a flipped object byte and a tree edit each fail the gate |
+| Commit-trailer law | PASS | section 1 |
+| `gh attestation verify` against a published artifact | BLOCKED | needs an owner-signed release tag and a run of the release workflow on GitHub; the owner cuts the tag. The action is pinned to a full commit SHA, the workflow lints clean, and the lane verifies its own attestation before publishing |
+| The `GPG_SUBKEY_SEC` / `GPG_SUBKEY_PW` repository secrets | OWNER-CONTROLLED | unused since this series; revoking them is the owner's decision |
+| Release on a real tag | OWNER-CONTROLLED | no tag was cut and no version was bumped, by the owner's law |
+
+## 6. The A/B measurement
+
+The release-shaped musl artifact before (the parent commit of this
+series) and after (the cutover), each the minimum of thirty runs on
+the same host:
+
+| Measure | Before | After |
+| --- | --- | --- |
+| binary size | 2,377,528 bytes | 2,324,360 bytes (minus 53,168) |
+| a normal invocation (`--help`) | 1 ms | 1 ms |
+| the version request (`-V`) | 1 ms | 2 ms |
+| the identity report (`sig`) | 2 ms | 2 ms |
+| `.oxyzenq.owner` in the artifact | absent | one section, read-only |
+| crates in the resolve graph | 57 | 60 |
+
+The reading: a normal invocation pays nothing for the digest (the
+on-request law holds on the clock), the version request pays about a
+millisecond for hashing its own image — the cost of a digest that is
+computed rather than stamped — and the binary is smaller, because the
+masked layers, the hand-written BLAKE3, the GPG engine and the
+ladder's rendering outweigh the standard sha2 crate and its five
+small companions.

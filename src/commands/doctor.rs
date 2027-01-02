@@ -12,9 +12,9 @@
 //! never a whole line); and the report-level cautions close in the
 //! `Warnings:` block with `!` bullets whose fix advice rides inline,
 //! exactly the way the zyntralium doctor renders the same classes.
-//! The provenance rows (Signature, Depth-matrix) moved off the
-//! doctor — the version report and `sig` own them there too, the
-//! sibling's own split.
+//! The identity rows (author, publisher, the owner mark, the
+//! executable digest) are not the doctor's — the version report and
+//! `sig` own them, the sibling's own split.
 //!
 //! The stations stay zenictra's own (the zylaxion night-masterzen-1
 //! shape, ported and trimmed): the KERNEL station (the attach

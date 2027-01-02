@@ -69,9 +69,8 @@ marketing.
 
 ## 6. Minimal dependencies, easy to audit
 
-The root crate carries aya, clap, nix, blake3 (the masked
-provenance seal's hash lane), libc, and the wayland client
-stack. The serde family is banned by name (the estate serializes
+The root crate carries aya, clap, nix, sha2 (the tree's one
+SHA-256), libc, and the wayland client stack. The serde family is banned by name (the estate serializes
 nothing); the eBPF lane's four aya-build passengers are documented,
 version-exact, and shape-guarded. A dependency is a security
 surface, an LTS surface, and an audit surface — every addition is a

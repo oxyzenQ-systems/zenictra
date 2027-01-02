@@ -24,6 +24,54 @@ instrument and the day its verdict last ran.
 
 ## Landed (proven, with its instrument)
 
+### night-critical-estate-2 (2027-01-02) — the provenance redesign: identity embedded once, authenticity verified outside, SHA-256 everywhere
+
+The owner's engineering standard for release identity, executed
+against this tree; the inventory and every verdict are in
+docs/audit-night-critical-estate-2.md.
+
+1. **One canonical identity and one structured owner mark** - the
+   identity strings defined once (`src/info/identity.rs`, the
+   package facts read from the manifest's own environment) and
+   embedded as a binary record with a trailing SHA-256 in the
+   allocated ELF section `.oxyzenq.owner`, written by the build
+   script through the same two source files the crate compiles.
+   Instrument: `readelf -S`, `objcopy --dump-section`, and the
+   independent reader `scripts/release/inspect-owner-mark.py`
+   over the real stripped, LTO'd musl artifact; nineteen unit pins;
+   the release lane asserts the section and the canonical identity
+   on every shipped binary. The first release build proved the
+   lesson: an unreferenced static is dropped by the linker, and the
+   `#[used]` attribute is what keeps the mark in the file.
+2. **Plain identity surfaces** - `-V` states the build facts, the
+   owner, and the running executable's SHA-256 (computed only on
+   request); `sig` states the mark's state and the external
+   verification commands, exit 0 when intact. No "Official Build",
+   no AUTHENTIC or TAMPERED verdict a binary issues about itself.
+   Instrument: the reported digest equals `sha256sum` of the same
+   file on the release artifact, asserted in the release lane.
+3. **Retired, each for a named reason** - the XOR-masked identity
+   layers, the FNV-1a fingerprints, the BLAKE3 anchor with its two
+   hand-written implementations, the build-time GPG engine, the
+   tap-object stamp the loader refused on (a hex string in the same
+   binary), the lockfile fingerprint nothing read, the BLAKE3 chain
+   over the attestation log, the three-lane checksum manifests, and
+   the CI-side GPG signing that imported a private key into a
+   workflow. The blake3 dependency is gone; the hand-rolled SHA-256
+   in the settings seal delegates to the standard sha2 crate.
+   Instrument: the mutation proofs recorded in the audit (each
+   retired gate's replacement caught its planted fault), the full
+   test suite, the wholesale gate sweep.
+4. **The trust chain moved outside the binary** - the release lane
+   verifies an annotated, GPG-signed tag under the owner's pinned
+   primary fingerprint and binds it to the built commit (six live
+   cases with a throwaway key: one pass, five named refusals),
+   writes one `SHA256SUMS`, mints a GitHub artifact attestation over
+   the archive and the manifest in the release job alone, and
+   verifies it with the GitHub CLI before publishing. Instrument:
+   the release workflow's own steps; the consumer's recipe in
+   docs/VERIFY_RELEASE.md.
+
 ### night-latenight-1 (2027-01-02) — the grant is the attach's own work; udev, systemd, and the setup ledger retired
 
 The owner's two-command contract, `sudo zenictra attach` then

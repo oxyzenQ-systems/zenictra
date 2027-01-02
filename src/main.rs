@@ -21,8 +21,9 @@
 //!   drag-save write-back.
 //! - [`ebpf`] — the loader lane: the embedded tap, the pin
 //!   discipline, and the wire contracts shared with the kernel side.
-//! - [`info`] — the binary's self-knowledge: the build facts and the
-//!   masked provenance depth matrix (night-signature-advanced-1).
+//! - [`info`] — the binary's self-knowledge: the build facts, the
+//!   canonical owner identity, the embedded owner mark, and the
+//!   executable's digest (night-critical-estate-2).
 //! - [`inject`] — the virtual pointer: the uinput device the
 //!   ring replays and the arrow keys ride (tap and hold, absolute
 //!   axes).

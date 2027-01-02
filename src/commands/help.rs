@@ -150,9 +150,9 @@ pub(crate) fn render_reference(color: bool) -> String {
     push("    The one-screen truth: kernel verdict, pins, gate, player.".into());
     push(String::new());
     push(grey("  zenictra sig"));
-    push("    Provenance depth-matrix report: the embedded masked".into());
-    push("    signature, verified layer by layer (exit 1 on tamper".into());
-    push("    or an unsigned commit).".into());
+    push("    Identity and integrity: the embedded owner mark, the".into());
+    push("    build facts, the executable's SHA-256, and the verify".into());
+    push("    commands (exit 1 if the mark is not intact).".into());
     push(String::new());
     push(grey("  zenictra --check-update"));
     push("    Check the latest upstream GitHub release (15 s fetch,".into());

@@ -7102,6 +7102,40 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-critical-estate-2 (2027-01-02) — the provenance redesign: identity embedded once, authenticity verified outside, SHA-256 everywhere
+
+- The owner's engineering standard for release identity is executed
+  against the tree (the inventory and every verdict:
+  docs/audit-night-critical-estate-2.md). Every identity string is
+  defined once in `src/info/identity.rs`, read from the manifest's
+  own environment, and embedded as one structured owner mark - a
+  binary record with a trailing SHA-256 in the allocated ELF section
+  `.oxyzenq.owner` - that standard tooling reads off the stripped
+  release artifact (`readelf`, `objcopy`, and the independent
+  `scripts/release/inspect-owner-mark.py`).
+- `zenictra -V` states plain facts: the build label, the commit, the
+  build time, the author, the publisher, the license, the copyright,
+  the source, and the SHA-256 of the running executable (computed
+  only when asked). `zenictra sig` states the owner mark's state and
+  the external verification commands, exit 0 when the mark is intact.
+  Neither issues an authenticity verdict; a registry install is no
+  longer reported TAMPERED by design.
+- Retired: the masked identity layers, the FNV fingerprints, the
+  BLAKE3 anchor and its two hand-written implementations, the
+  build-time GPG engine, the loader's tap-object stamp gate, the
+  lockfile fingerprint, the BLAKE3 chain over the attestation log
+  (the kernel's admission seal per attach stays, now a v3 record),
+  the three-lane checksum manifests (one `SHA256SUMS` each for the
+  evidence record, the assets, and the release), the pinned b3sum
+  tool everywhere, and the blake3 dependency; the settings seal's
+  SHA-256 delegates to the standard sha2 crate.
+- The release lane verifies an annotated, GPG-signed tag under the
+  owner's pinned primary fingerprint, bound to the built commit;
+  ships one `SHA256SUMS`; mints a GitHub artifact attestation over
+  the archive and the manifest in the release job alone and verifies
+  it with the GitHub CLI before publishing. The CI-side GPG signing
+  step is gone with the secrets it consumed.
+
 ### night-critical-estate-1 (2027-01-02) — the Kani lane split by estate, the proof lanes ride their subjects, the seat battery's failures name themselves
 
 - The proven-laws lane splits by SUBJECT (the owner's speed law,

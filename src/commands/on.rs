@@ -224,10 +224,8 @@ pub fn run(verbose: bool) -> i32 {
     // run's identity facts, one line each: the build (the package's
     // version, the commit it was cut from, the build's own UTC
     // stamp — all compile-time truth the info lane already carried
-    // for the version report), the target and the commit-signature
-    // verdict (the sig ladder's honest degraded states print as
-    // themselves — `unsigned` is a fact, not an apology), and the
-    // run's own clock and pid (the clock lane's ISO stamp, the
+    // for the version report), the target, and the run's own clock
+    // and pid (the clock lane's ISO stamp, the
     // pid the control map registered). Same tidy law as
     // night-cybergym-3: a fact a line, no paragraph walls.
     if verbose {

@@ -245,11 +245,13 @@ pub enum Commands {
     /// Report the tap, the gate, and the player (read-only).
     Status,
 
-    /// Render the provenance depth-matrix report.
+    /// Render the identity and integrity report.
     ///
-    /// The six verification depths over the masked signature
-    /// layers. Only AUTHENTIC exits 0; UNSIGNED and TAMPERED exit 1,
-    /// so release lanes and scripts gate on the verdict's exit code.
+    /// The embedded owner mark's state, the identity fields, the
+    /// build facts, the running executable's SHA-256, and the
+    /// external verification commands. Exit 0 when the mark is
+    /// intact, 1 when it is not — a fact about the binary, never an
+    /// authenticity verdict.
     Sig,
 
     /// Plant a fresh config file (the one sealed zenictra.toml).
