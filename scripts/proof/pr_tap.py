@@ -392,9 +392,21 @@ def battery(ledger: Ledger, binary: str, handover_user: str) -> None:
                 "the revoked user can no longer write the node",
                 "test -w as the user still exits 0",
             )
-        # The plane stays clear for the batteries that follow (the
-        # proof lane's orchestration law): each plants its own tap,
-        # and each one's attach arms the grant again.
+        # The tap again, for the read-back step that follows (the
+        # battery's own invariant: this lane hands the next step a
+        # live tap, the way the retired heal lane did): one command
+        # re-arms both.
+        rc, out = _run(binary, ["attach"], sudo_user=handover_user)
+        if rc == 0 and "holds rw on /dev/uinput" in out:
+            ledger.pass_row(
+                "attach re-arms the tap and the grant together",
+                "tap attached + the grant verified",
+            )
+        else:
+            ledger.fail_row(
+                "attach re-arms the tap and the grant together",
+                f"rc={rc}: {out[:240]}",
+            )
 
     with Step(ledger, "unprivileged read-back — the handover's whole point"):
         rc, out = _run_as_user(binary, ["status"], handover_user)
