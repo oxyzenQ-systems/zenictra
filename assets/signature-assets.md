@@ -21,8 +21,8 @@ tarballs' own triple-checksum proof (SHA-512 + BLAKE3 + SHAKE256,
 standard across the project.
 
 night-art-master-1 (2026-12-15) opens the registry the day the
-master identity lands: the owner-contributed logo
-(`assets/zenictra-original-logo-2026.png`, the frozen master under
+master identity lands: the owner-contributed logo (the frozen
+master under
 [MASTER-ASSET-GOVERNANCE.md](../docs/MASTER-ASSET-GOVERNANCE.md))
 and the two GPG trust anchors — the two files the release
 verification lane reads as its pinned maintainer identity
@@ -59,6 +59,20 @@ section titles MAIN, ADVANCED and MASTER absolutely centered, the
 exit verbs riding the sub-box) - both stills 1143 x 987, the three
 other entries byte-identical through the refresh.
 
+The 2027-01-02 third-master change (night-latenight-2): the owner
+picked the 2027 artwork master, rendered on the same 1254x1254
+canvas with the same 68px round-corner recipe of
+[tools.md](tools.md) - the logo row above pins the new bytes
+(1,200,757, BLAKE3
+`a88b4d45650cd1f8f8bc3483501457c421adc6c4e8b8dc67c6c7dbeba502f504`),
+the active asset takes the year's name
+(`zenictra-original-logo-2027.png`), the superseded second master is
+archived under
+`IP-EVIDENCE/01-design-iterations/zenictra-original-logo-2026-superseded-2027-01-02.png`,
+and the stale second-master `.asc` is removed in the same commit -
+the owner cuts the fresh signature at their own console after
+pulling (the command below, spelled for the 2027 name).
+
 Tools: `b3sum` (the BLAKE3 team's canonical CLI),
 `sha512sum` (coreutils), and any SHA-3 implementation with an
 explicit output length (Python's `hashlib.shake_256` below).
@@ -78,9 +92,9 @@ python3 -c "import hashlib,sys; bad=[p for l in open('assets/signature.shake256'
 | gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
 | zenictra-theme-aurora-borealis.png | 67,605 | `da054408bba57532b53a48621910f6e988bb5e9f7d27d6f4ccb4e3d086a8f9f7` |
 | zenictra-theme-codename-storm.png | 68,252 | `52217ee52bfb42136b16d71af3ef8ac25d114f364a94d635cf7490369f37fdf2` |
-| zenictra-original-logo-2026.png | 1,209,099 | `62253579f3ce471c03f18488bbfaa1f2667518dd9526ffde280270eca9fe2f28` |
+| zenictra-original-logo-2027.png | 1,200,757 | `a88b4d45650cd1f8f8bc3483501457c421adc6c4e8b8dc67c6c7dbeba502f504` |
 
-## the logo's detached signature (assets/zenictra-original-logo-2026.png.asc)
+## the logo's detached signature (pending: assets/zenictra-original-logo-2027.png.asc)
 
 The master logo carries a fourth evidence lane the sidecar set does
 not and cannot own: a detached OpenPGP signature made by the owner's
@@ -92,8 +106,8 @@ tracked PNG bytes at commit time, and its verification needs only the
 repo-pinned key:
 
     gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
-    gpg --verify assets/zenictra-original-logo-2026.png.asc \
-                 assets/zenictra-original-logo-2026.png
+    gpg --verify assets/zenictra-original-logo-2027.png.asc \
+                 assets/zenictra-original-logo-2027.png
 
 A `Good signature from "rezky_nightky (oxyzenQ)"` line with the
 primary fingerprint
@@ -125,6 +139,21 @@ alone: Good signature, subkey `825D1B98FC8233A21FDF33266CB3A1E3
 1A796990`, primary `42A3 798A 67CA A831 A6B3  A926 9877 FF11
 4331 17A3`). The fourth lane is whole again: the three sidecar
 lanes pin the bytes, the `.asc` binds the owner to them.
+
+The 2027-01-02 third-master change repeats that ritual: the stale
+second-master `.asc` is removed in the same commit that lands the
+new bytes (a signature over a superseded master is not evidence for
+the new one), and the owner re-cuts the signature at their own
+console after pulling —
+
+    gpg --local-user 825D1B98FC8233A21FDF33266CB3A1E31A796990 \
+        --armor --detach-sign --output \
+        assets/zenictra-original-logo-2027.png.asc \
+        assets/zenictra-original-logo-2027.png
+
+— and commits it under their signing lane. Until that commit lands,
+the three sidecar lanes carry the whole pinned-bytes proof; the
+fourth lane resumes the day the fresh `.asc` arrives.
 
 When an asset legitimately changes, refresh the matching row in the
 same commit that replaces the file, and regenerate all three sidecar

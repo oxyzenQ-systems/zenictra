@@ -18,9 +18,11 @@ The layout:
   than deleted (the archive policy, section 4 of the governance
   standard); the git history remains the canonical chronology, these
   files are the self-contained snapshot. The seat was born empty at
-  adoption; its first occupant is the superseded first master
+  adoption; its occupants are the superseded masters
   (`zenictra-original-logo-2026-superseded-2026-12-27.png`, archived
-  by the 2026-12-27 second-master change).
+  by the 2026-12-27 second-master change, and
+  `zenictra-original-logo-2026-superseded-2027-01-02.png`, archived
+  by the 2027-01-02 third-master change).
 - `02-selected-master/` - the one selected master, byte-identical to
   the active asset; the gate `scripts/gates/check-evidence-hashes.sh`
   fails the build the moment these two diverge.
@@ -33,7 +35,7 @@ The layout:
 - `manifests/` - the triple-hash manifests: BLAKE3, SHA-512, and
   SHAKE256 (64-byte output), one lane per algorithm family. The three
   manifests exclude each other by design; every other file under
-  `IP-EVIDENCE/` (eight files since the archive seat's first
+  `IP-EVIDENCE/` (nine files since the archive seat's second
   occupant) is covered by all three.
 - `timeline.md` - the chronological record, pinned to commits.
 

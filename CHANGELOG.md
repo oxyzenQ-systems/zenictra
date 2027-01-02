@@ -7102,6 +7102,33 @@ green, zero skips — tap lifecycle, injected letters (median latency
 
 ## [Unreleased]
 
+### night-latenight-2 (2027-01-02) — the 2027 master logo: the owner's third pick, the round-corner form, the evidence regenerated
+
+- The owner approved the 2027 artwork master ahead of the LTS
+  release: the active asset takes the year's name
+  (`assets/zenictra-original-logo-2027.png`, 1254x1254, 1,200,757
+  bytes, the same 68px round-corner recipe `assets/tools.md`
+  documents — the corners transparent, the artwork untouched), and
+  `IP-EVIDENCE/02-selected-master/` mirrors the bytes
+  byte-identically, as the governance standard requires.
+- The superseded second master is archived under
+  `IP-EVIDENCE/01-design-iterations/zenictra-original-logo-2026-superseded-2027-01-02.png`
+  (the archive policy, section 4); the vault's README, timeline,
+  human-record, decision log, and conversion recipe record the
+  change, and the three evidence manifests regenerate over the nine
+  tracked files.
+- The three signature sidecars regenerate over the new bytes in the
+  same commit (BLAKE3
+  `a88b4d45650cd1f8f8bc3483501457c421adc6c4e8b8dc67c6c7dbeba502f504`
+  for the new master), every living reference moves to the 2027
+  name (README's logo seat, BRANDING, the governance page,
+  `assets/tools.md`, the signature registry, the evidence gate's
+  two seat paths), and the stale second-master `.asc` is removed —
+  the owner cuts the fresh detached signature at their own console
+  after pulling (the command is spelled in
+  `assets/signature-assets.md`). See
+  `IP-EVIDENCE/timeline.md`'s 2027-01-02 row.
+
 ### night-latenight-1 (2027-01-02) — sudo attach + zenictra on: the grant is the attach's own work, the udev/systemd plumbing retired
 
 - The owner's two-command contract, landed: `sudo zenictra attach`

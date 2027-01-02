@@ -34,6 +34,17 @@ tooling executing the mechanical steps those choices specified.
   change. The tooling executed only the mechanical steps: the
   documented rounding recipe, the manifest and sidecar
   regeneration, the archive move.
+- The third-master selection (2027-01-02, night-latenight-2, ahead
+  of the LTS release): the owner produced and approved the 2027
+  artwork pick (1254x1254 as uploaded) and chose it as the
+  project's third master — the second master's seat moves to the
+  archive, the new artwork takes the active master under the
+  year's name (`assets/zenictra-original-logo-2027.png`) on the
+  same round-corner canvas, and the owner cuts the fresh detached
+  signature at their own console after pulling the change. The
+  tooling executed only the mechanical steps: the documented
+  rounding recipe, the manifest and sidecar regeneration, the
+  archive move.
 
 No external party contributed to the identity's design; the
 repository's signed commits and the owner's release key

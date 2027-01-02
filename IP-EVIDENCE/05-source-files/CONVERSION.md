@@ -24,12 +24,13 @@ magick input.png \
   with a 68-pixel corner radius, composed as the alpha mask
   (`CopyOpacity`) - the corners become transparent, every interior
   pixel keeps its original color.
-- Input: the raw artwork pick (1,447,142 bytes, 1254x1254, the
-  2026-12-27 second-master pick), recorded in
-  `00-original-master/`.
-- Output: the selected master (1,209,099 bytes, 1254x1254), recorded
-  in `02-selected-master/` and active at
-  `assets/zenictra-original-logo-2026.png`.
+- Input: the raw artwork pick (1254x1254, the owner's upload for
+  the change at hand), recorded in `00-original-master/`.
+- Output: the selected master (1254x1254), recorded in
+  `02-selected-master/` and active at the year's
+  `assets/zenictra-original-logo-<year>.png` —
+  `zenictra-original-logo-2027.png` (1,200,757 bytes) since the
+  2027-01-02 third-master change.
 
 Honesty notes, on purpose:
 
@@ -43,6 +44,12 @@ Honesty notes, on purpose:
   opaque, boundary at distance 68 from each corner arc center) and
   the alpha channel was verified pixel-identical to the first
   master's mask (zero differing pixels over the full 1,572,516-pixel
+  canvas). The 2027-01-02 third-master bytes rode the same Pillow
+  expression (the host again carried no ImageMagick binary): the
+  uploaded 1254x1254 pick masked by the same 4x-supersampled
+  rounded rectangle, the corners verified transparent, the edges
+  and interior opaque, the artwork pixels untouched outside the
+  alpha.
   canvas) before the bytes were pinned.
 - Byte-identity across ImageMagick versions is deliberately not
   claimed - encoder metadata can differ between builds - because the

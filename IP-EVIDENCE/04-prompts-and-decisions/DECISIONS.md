@@ -42,3 +42,15 @@ expression of each decision.
    bytes in the same commit, and the stale first-master `.asc` is
    removed — the owner cuts the fresh signature at their own
    console after pulling this commit.
+7. **Select the third master** (2027-01-02, this commit,
+   night-latenight-2, ahead of the LTS release): the owner approves
+   the 2027 artwork pick; the active master takes the year's name
+   (`assets/zenictra-original-logo-2027.png`) and its evidence
+   mirror follows, both carrying the new artwork on the same
+   round-corner canvas, the superseded second master is archived
+   under `01-design-iterations/`
+   (`zenictra-original-logo-2026-superseded-2027-01-02.png`), the
+   three manifests and three sidecars are regenerated over the new
+   bytes in the same commit, and the stale second-master `.asc` is
+   removed — the owner cuts the fresh signature at their own
+   console after pulling this commit.

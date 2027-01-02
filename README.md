@@ -8,7 +8,7 @@
 > license — nothing between.
 
 <p align="center">
-  <img src="assets/zenictra-original-logo-2026.png" alt="zenictra logo" width="260">
+  <img src="assets/zenictra-original-logo-2027.png" alt="zenictra logo" width="260">
 </p>
 
 <h1 align="center">zenictra</h1>

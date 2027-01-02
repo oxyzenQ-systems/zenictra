@@ -39,7 +39,7 @@ of the contract surface and do not get renamed between releases.
 ## The Marks
 
 The name, the logo (shipped: the frozen master
-`assets/zenictra-original-logo-2026.png`, governed by
+`assets/zenictra-original-logo-2027.png`, governed by
 [TRADEMARK.md](../TRADEMARK.md), frozen under
 [MASTER-ASSET-GOVERNANCE.md](MASTER-ASSET-GOVERNANCE.md), provenance
 in [IP-EVIDENCE/](../IP-EVIDENCE/README.md)), and the phrase family

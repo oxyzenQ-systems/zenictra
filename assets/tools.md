@@ -8,7 +8,7 @@ The owner's local image toolkit, carried from the sibling zylaxion
 estate's assets/tools.md (which carries it from the zejtron
 estate). These are the commands that produce the assets this repo
 ships — the rounded-corner logo
-(`assets/zenictra-original-logo-2026.png`, 1254x1254 with the 68px
+(`assets/zenictra-original-logo-2027.png`, 1254x1254 with the 68px
 corner radius). Nothing here builds or tests the binary; the tools
 page exists so the asset shapes reproduce exactly instead of
 drifting by hand.
